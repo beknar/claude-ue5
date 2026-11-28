@@ -33,6 +33,9 @@ int32 ARDDungeonGenerator::TentDesignFor18(const FRDWildPlace& P) const
 	if (!Wild || !RDTents18On() || TentDesigns18.Num() == 0 || !WildPoiKinds.IsValidIndex(P.Poi)) return -1;
 	const FName Kn = WildPoiKinds[P.Poi].Name;
 	if (!RDT18Wanted(Kn)) return -1;
+	// (the world's own spots only (ids under 2^29): a camp the encounter director or a story lays 45 to 70 m before her is checked for water,
+	// lava and walls alone, and keeps the old small tent (PR #151's review: a wrecked house across a road, a clearing in view))
+	if (P.Id >= (1 << 29)) return -1;
 	if (TentDesigns18.IsValidIndex(TentDesignTest18)) return TentDesignTest18;
 	const FString Bn = Wild->Biomes.IsValidIndex(P.Biome) ? Wild->Biomes[P.Biome].Name : FString();
 	TArray<float> W; W.SetNumZeroed(TentDesigns18.Num());
@@ -62,6 +65,13 @@ FVector ARDDungeonGenerator::LayTent18(ARDWildChunk* C, const FRDWildPlace& P, i
 {
 	const FRDTentDesign18& D = TentDesigns18[Di];
 	FRandomStream R((int32)FRDWildWorld::Hash(P.Id, 0x7E19, Wild ? Wild->Seed : 0));
+	// (a spot laid again before its chunk went: its first pieces taken away with its record (PR #151's review: they were orphaned))
+	for (const FRuinLaid& X : WildTentsLaid18)
+		if (X.Id == P.Id)
+		{
+			for (const TWeakObjectPtr<UPrimitiveComponent>& Cp : X.Comps) if (Cp.IsValid()) Cp->DestroyComponent();
+			for (const TWeakObjectPtr<UNiagaraComponent>& Fx : X.Fx) if (Fx.IsValid()) Fx->DestroyComponent();
+		}
 	FRuinLaid Rec; Rec.Id = P.Id; Rec.Kind = Di; Rec.Yaw = P.Yaw; Rec.At = P.At; Rec.Name = P.Name;
 	LayWildParts(C, P, D, P.At, P.At, P.Yaw, R, (12LL << 40), Rec);
 	WildTentsLaid18.RemoveAll([&](const FRuinLaid& X) { return X.Id == P.Id || !X.Comps.ContainsByPredicate([](const TWeakObjectPtr<UPrimitiveComponent>& Cp) { return Cp.IsValid(); }); });
@@ -94,7 +104,7 @@ TArray<FString> ARDDungeonGenerator::GetTents18() const
 
 TArray<FString> ARDDungeonGenerator::TentSpotsIn18(float Xm, float Ym, float HalfM) const
 {
-	// (tests: every abandoned camp and guarded cache of the world in a square: "<id>|<kind>|<x m>|<y m>|<biome>|<design index or -1>")
+	// (tests: every abandoned camp and guarded cache of the world in a square: "<id>|<kind>|<x m>|<y m>|<biome>|<design index or -1>|<yaw>")
 	TArray<FString> Out;
 	if (!Wild) return Out;
 	const FIntPoint A = Wild->PoiCellOf(Xm - HalfM, Ym - HalfM), B = Wild->PoiCellOf(Xm + HalfM, Ym + HalfM);
@@ -107,7 +117,7 @@ TArray<FString> ARDDungeonGenerator::TentSpotsIn18(float Xm, float Ym, float Hal
 			{
 				if (!WildPoiKinds.IsValidIndex(P.Poi) || !RDT18Wanted(WildPoiKinds[P.Poi].Name)) continue;
 				const FString Bn = Wild->Biomes.IsValidIndex(P.Biome) ? Wild->Biomes[P.Biome].Name : FString();
-				Out.Add(FString::Printf(TEXT("%d|%s|%.1f|%.1f|%s|%d"), P.Id, *WildPoiKinds[P.Poi].Name.ToString(), P.At.X, P.At.Y, *Bn, TentDesignFor18(P)));
+				Out.Add(FString::Printf(TEXT("%d|%s|%.1f|%.1f|%s|%d|%.2f"), P.Id, *WildPoiKinds[P.Poi].Name.ToString(), P.At.X, P.At.Y, *Bn, TentDesignFor18(P), P.Yaw));
 			}
 		}
 	return Out;
@@ -137,17 +147,27 @@ FString ARDDungeonGenerator::LayTentTest18(int32 Di, float Xm, float Ym, float Y
 	const FVector At = LayTent18(C, P, Di);
 	TArray<FName> Got; Got.Add(FName(TEXT("Bread")));
 	TArray<float> Wr; Wr.Init(-1.f, 1);
-	if (ARDLootPile* Lp = DropLoot(At, Got, Wr)) { Lp->bHers = false; Lp->bHarvest = false; Lp->WildKey = RDT18UsedKey(P.Id); C->Props.Add(Lp); }
+	ARDLootPile* Lp = DropLoot(At, Got, Wr);
+	if (!Lp) return FString();          // (no pile, nothing to measure (PR #151's review))
+	Lp->bHers = false; Lp->bHarvest = false; Lp->WildKey = RDT18UsedKey(P.Id); C->Props.Add(Lp);
 	return FString::Printf(TEXT("%d|%.0f|%.0f|%.0f"), P.Id, At.X, At.Y, At.Z);
 }
 
 void ARDDungeonGenerator::ClearTentTest18()
 {
-	// (the test's spots taken away: their pieces and piles)
+	// (the test's spots taken away: their pieces and piles, their "used" keys out of the game's kept list (PR #151's review: they went into
+	// the autosaves), the chunks' lists of what is gone pruned; what a design's clearing took out of the plants stays out)
+	URDGameInstance* GI = URDGameInstance::Of(this);
 	for (int32 I = WildTentsLaid18.Num() - 1; I >= 0; --I)
 	{
 		const FRuinLaid& X = WildTentsLaid18[I];
 		if (X.Id < 0x3FFFFF00) continue;
+		if (GI) GI->WildKilled.Remove(RDT18UsedKey(X.Id));
+		if (ARDWildChunk* C = WildChunkAtCm(FVector2D(X.At.X * 100.0, X.At.Y * 100.0)))
+		{
+			C->PlaceProps.RemoveAll([](const TObjectPtr<UStaticMeshComponent>& Pc) { return !IsValid(Pc) || Pc->IsBeingDestroyed(); });
+			C->Props.RemoveAll([&](const TObjectPtr<AActor>& A) { const ARDLootPile* Lp = Cast<ARDLootPile>(A.Get()); return !IsValid(A) || (Lp && Lp->WildKey == RDT18UsedKey(X.Id)); });
+		}
 		for (const TWeakObjectPtr<UPrimitiveComponent>& Cp : X.Comps) if (Cp.IsValid()) Cp->DestroyComponent();
 		for (const TWeakObjectPtr<UNiagaraComponent>& Fx : X.Fx) if (Fx.IsValid()) Fx->DestroyComponent();
 		for (const TObjectPtr<ARDLootPile>& Lp : LootPiles) if (IsValid(Lp) && Lp->WildKey == RDT18UsedKey(X.Id)) Lp->Destroy();

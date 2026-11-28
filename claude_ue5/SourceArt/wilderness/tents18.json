@@ -802,7 +802,7 @@
     "L=at;p=s12_overhang#;x=-2.0;h=4.0;yaw=fixed",
     "L=at;p=s12_furrug#;x=-0.4;y=0.6;h=0.1;yaw=rand;col=0",
     "L=at;p=campfire;x=1.8;s=1;yaw=rand;col=0",
-    "L=arc;p=rock;n=3;r=2.6;a=0;span=120;s=0.25;yaw=rand"
+    "L=arc;p=rock;n=3;r=2.6;a=0;span=120;s=0.25;yaw=rand;col=0"
    ]
   }
  ]

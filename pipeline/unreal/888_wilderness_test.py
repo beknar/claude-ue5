@@ -9186,6 +9186,11 @@ def step_tents18():
         # ---- the same things with and without the designs, at the camps nearest Brokenspire
         near = sorted((str(l).split("|") for l in g.tent_spots_in18(0.0, 0.0, 4000.0)), key=lambda f: math.hypot(float(f[2]), float(f[3])))
         near = [f for f in near if math.hypot(float(f[2]), float(f[3])) > 1500.0][:4]
+        # (and the nearest guarded cache (PR #151's review: its path, its guards off the design and its things, had never run))
+        caches = sorted((str(l).split("|") for l in g.tent_spots_in18(0.0, 0.0, 15000.0) if str(l).split("|")[1] == "bandit_cache"),
+                        key=lambda f: math.hypot(float(f[2]), float(f[3])))
+        if caches: near.append(caches[0])
+        piles = [d.get_editor_property("pile") for d in g.get_editor_property("tent_designs18")]
         res["loot"] = []
         for f in near:
             sid, x, y = int(f[0]), float(f[2]), float(f[3]); v = {"id": sid, "kind": f[1], "design": int(f[5])}
@@ -9197,26 +9202,38 @@ def step_tents18():
                 at = next((s[1:].split("|") for s in lo if s.startswith("@")), None)
                 if mode == 1:
                     t = next((str(l).split("|") for l in g.get_tents18() if str(l).startswith(f"{sid}|")), None)
-                    if t and at: v["pile_off_cm"] = round(math.hypot(float(at[0]) - float(t[7]) * 100.0, float(at[1]) - float(t[8]) * 100.0))
+                    # (where the design's numbers put it, worked out here from the spot's yaw and the design's pile)
+                    di = int(f[5]); yw = math.radians(float(f[6]))
+                    if di >= 0 and at:
+                        pl = piles[di]; ex = x * 100.0 + (pl.x * math.cos(yw) - pl.y * math.sin(yw)) * 100.0; ey = y * 100.0 + (pl.x * math.sin(yw) + pl.y * math.cos(yw)) * 100.0
+                        v["pile_off_cm"] = round(math.hypot(float(at[0]) - ex, float(at[1]) - ey))
                     v["laid"] = bool(t)
+                    if f[1] == "bandit_cache":
+                        # (its guards off the design's pieces: none standing inside one)
+                        v["guards"] = [round(math.hypot(m_.get_actor_location().x / 100.0 - x, m_.get_actor_location().y / 100.0 - y), 1)
+                                       for m_ in GS.get_all_actors_of_class(w, unreal.RDMonster) if not m_.is_dead() and math.hypot(m_.get_actor_location().x / 100.0 - x, m_.get_actor_location().y / 100.0 - y) < 25.0]
             v["same"] = v["things_1"] == v["things_0"]
             res["loot"].append(v)
         unreal.SystemLibrary.execute_console_command(w, "rd.Tents18 1")
-        # ---- every design at a spot near her: gentle, dry ground 2.5 km out
+        # ---- every design at a spot near her as the world's spots stand (PR #151's review: on flat ground at yaw 0 only): 2 to 6 m of rise over
+        # its 16 m (PoisIn takes up to 8 m over a 9 m ring), dry, 2.5 to 4 km out; the design turned 37 degrees
         g = G["gen"]
-        sx, sy = None, None
-        for k in range(24):
-            a = math.radians(k * 15.0); x, y = 2500.0 * math.cos(a), 2500.0 * math.sin(a)
-            hs = [g.wild_ground_z(V(x * 100.0 + dx, y * 100.0 + dy, 0)) for dx, dy in ((0, 0), (800, 0), (-800, 0), (0, 800), (0, -800))]
-            if max(hs) - min(hs) < 120.0: sx, sy = x, y; break
-        if sx is None: sx, sy = 2500.0, 0.0
-        res["spot"] = [round(sx), round(sy)]
+        sx, sy, rise = None, None, None
+        for r_ in (2500.0, 3200.0, 4000.0):
+            for k in range(36):
+                a = math.radians(k * 10.0); x, y = r_ * math.cos(a), r_ * math.sin(a)
+                hs = [g.wild_ground_z(V(x * 100.0 + dx, y * 100.0 + dy, 0)) for dx, dy in ((0, 0), (800, 0), (-800, 0), (0, 800), (0, -800))]
+                if 200.0 <= max(hs) - min(hs) <= 600.0: sx, sy, rise = x, y, max(hs) - min(hs); break
+            if sx is not None: break
+        if sx is None: sx, sy, rise = 2500.0, 0.0, None
+        yaw_d = 37.0; fx_, fy_ = math.cos(math.radians(yaw_d)), math.sin(math.radians(yaw_d)); face = yaw_d + 180.0
+        res["spot"] = [round(sx), round(sy), round(rise or 0), yaw_d]
         g.wild_drop_all(); g.wild_put_her(sx - 20.0, sy); yield from wait_chunks(30, 50); yield from rwait(2.0)
         res["laid"] = {}
         c = cb()
         for d in range(len(designs)):
             r = {"name": designs[d]}
-            ret = str(g.lay_tent_test18(d, sx, sy, 0.0)); yield from rwait(0.3)
+            ret = str(g.lay_tent_test18(d, sx, sy, yaw_d)); yield from rwait(0.3)
             if not ret: r["error"] = "not laid"; res["laid"][d] = r; continue
             sid, px, py, pz = ret.split("|"); sid = int(sid); px, py, pz = float(px), float(py), float(pz)
             t = next((str(l).split("|") for l in g.get_tents18() if str(l).startswith(f"{sid}|")), None)
@@ -9225,22 +9242,27 @@ def step_tents18():
             hit = unreal.SystemLibrary.line_trace_single(w, V(px, py, pz + 10.0), V(px, py, pz - 400.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
             hr = hit.to_tuple() if hit else None
             r["over_ground_cm"] = round(pz - hr[4].z) if hr and hr[0] else None
-            # (on foot from 7 m out in front (+X), to F's reach of the pile)
-            put(V(px + 700.0, py, 0), yaw=180.0, z=g.wild_ground_z(V(px + 700.0, py, 0))); yield from rwait(0.6)
-            ok_w = yield from walk_to(V(px + 90.0, py, 0), 8.0, 60.0)
+            # (on foot from 7 m out in front (its +X, turned), to F's reach of the pile)
+            st = V(px + fx_ * 700.0, py + fy_ * 700.0, 0)
+            put(st, yaw=face, z=g.wild_ground_z(st)); yield from rwait(0.6)
+            ok_w = yield from walk_to(V(px + fx_ * 90.0, py + fy_ * 90.0, 0), 8.0, 60.0)
             q = G["pawn"].get_actor_location(); r["walked_to_m"] = round(math.hypot(q.x - px, q.y - py) / 100.0, 2); r["walked"] = ok_w
             G["pawn"].get_movement_component().stop_movement_immediately()
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=180.0)); yield from rwait(0.4)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=face)); yield from rwait(0.4)
             r["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            n_b0 = c.get_item_count("Bread")
             l0 = {str(x_) for x_ in c.get_all_inventory_lines()}
             r["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.8)
             r["new"] = sorted({str(x_) for x_ in c.get_all_inventory_lines()} - l0)[:3]
-            r["took"] = any("Bread" in x_ for x_ in r["new"]) or "Bread" in str(last_found())
+            # (taken: one more Bread in her pack and the pile gone (PR #151's review: an earlier design's message had counted), then put back)
+            r["took"] = c.get_item_count("Bread") == n_b0 + 1
+            if r["took"]: c.remove_item("Bread", 1)
             r["pile_left"] = len([s for s in g.tent_loot18(sid) if not str(s).startswith("@")])
-            # (a picture from 10 m in front, her body hidden)
-            put(V(px + 1000.0, py + 300.0, 0), yaw=180.0, z=g.wild_ground_z(V(px + 1000.0, py + 300.0, 0)))
+            # (a picture from 10 m in front and 3 m aside, her body hidden)
+            cam = V(px + fx_ * 1000.0 - fy_ * 300.0, py + fy_ * 1000.0 + fx_ * 300.0, 0)
+            put(cam, yaw=face, z=g.wild_ground_z(cam))
             G["pawn"].set_actor_hidden_in_game(True)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(-300.0, -1000.0)))); yield from rwait(1.5)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(py - cam.y, px - cam.x)))); yield from rwait(1.5)
             p = yield from shot_wait13("tents18_%02d_%s" % (d, designs[d]), "1280x720"); r["pic"] = os.path.basename(p) if p else None
             G["pawn"].set_actor_hidden_in_game(False)
             g.clear_tent_test18(); yield from rwait(0.2)
@@ -9250,13 +9272,17 @@ def step_tents18():
         old = designs.index("old_tent") if "old_tent" in designs else 0
         res["fps"] = {}
         yield from rwait(8.0)          # (t18b: the first reading, 8 a second, was the chunks still settling: 36 at the third)
-        for tag, d in (("old", old), ("big", big), ("old_again", old), ("big_again", big)):
-            g.lay_tent_test18(d, sx, sy, 0.0)
-            put(V(sx * 100.0 + 1000.0, sy * 100.0, 0), yaw=180.0, z=g.wild_ground_z(V(sx * 100.0 + 1000.0, sy * 100.0, 0)))
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=180.0)); yield from rwait(2.0)
-            res["fps"][tag] = yield from fps(6.0)
-            g.clear_tent_test18(); yield from rwait(0.3)
-        res["fps"]["big_design"] = designs[big]
+        # (three pairs and their medians (PR #151's review: one high reading of four had passed the check))
+        reads = {"old": [], "big": []}
+        for k in range(3):
+            for tag, d in (("old", old), ("big", big)):
+                g.lay_tent_test18(d, sx, sy, yaw_d)
+                cam = V(sx * 100.0 + fx_ * 1000.0, sy * 100.0 + fy_ * 1000.0, 0)
+                put(cam, yaw=face, z=g.wild_ground_z(cam))
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=face)); yield from rwait(2.0)
+                v_ = yield from fps(5.0); reads[tag].append(v_)
+                g.clear_tent_test18(); yield from rwait(0.3)
+        res["fps"] = {"old": reads["old"], "big": reads["big"], "old_median": sorted(reads["old"])[1], "big_median": sorted(reads["big"])[1], "big_design": designs[big]}
     except Exception as e_:
         res["error"] = str(e_)
     finally:
@@ -9281,7 +9307,8 @@ def step_tents18():
     lo = res.get("loot", [])
     ok = ("error" not in res and res.get("designs", 0) >= 20 and len(L) == res["designs"] and not bad and not res.get("unseen")
           and len(lo) >= 3 and all(v["same"] and v.get("laid") and (not v["things_1"] or v.get("pile_off_cm", 999) < 60) for v in lo) and sum(1 for v in lo if v["things_1"]) >= 2
-          and max(res["fps"]["big"], res["fps"]["big_again"]) >= 0.8 * max(res["fps"]["old"], res["fps"]["old_again"]))
+          and res["fps"]["big_median"] >= 0.8 * res["fps"]["old_median"]
+          and all(not v.get("guards") or min(v["guards"]) > 1.0 for v in lo) and any(v["kind"] == "bandit_cache" for v in lo))
     step_result("tents18", ok, **res)
 
 

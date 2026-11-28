@@ -1122,9 +1122,9 @@ Rebuild note (the list of 2026-11-26's eighth phase): C++ only; check with `888_
 
 Each is laid by the ruins' layout language from a stream of its own, its pile at the design's own point (inside the mouth, under the canopy, beside the fire). A biome takes only the designs that suit it: the frozen tent and the hide shelter in the cold, the yurt on the steppes, the wagon on open land. The spot's old props are still drawn from its stream, laying nothing, so every spot holds what it held before (`RD/RDList18e.cpp`); a guarded cache's guards stand off the design's walls. `rd.Tents18 0` lays the old tent.
 
-`888 tents18` (`test_t18c.json`):
+`888 tents18` (`test_t18d.json`):
 
-- **Census:** five 30 km squares (round Brokenspire, the arctic, the canyons, the tundras and the savannahs) hold 113,278 tent spots, and every design is among them.
-- **Loot:** at four camps near Brokenspire the pile's things are the same with the designs and with the old tent, each pile where its design puts it.
-- **Each design laid in turn:** its pile under cover where the design says (a trace onto the pile meets the design's own pieces), resting on the ground, reached on foot from 7 m in front, taken by F; a picture from its front.
-- **Frame rate:** the largest design (the wrecked house, 15 pieces) against the old tent, 30.0 against 8.2 to 8.3 frames a second. The readings wander: the first three after a design is laid read 8 a second.
+- **Census:** five 30 km squares (round Brokenspire, the arctic, the canyons, the tundras and the savannahs) hold some 113,000 tent spots, and every design is among them.
+- **Loot:** at four camps near Brokenspire and the nearest guarded cache the pile's things are the same with the designs and with the old tent, each pile within 6 cm of where the design's own numbers put it; the cache's guards 8 to 10 m out. The camps the encounter director and the stories lay keep the old tent.
+- **Each design laid in turn** on a slope of 3 m over its 16 m, turned 37 degrees: its pile under cover where the design says (a trace onto the pile meets the design's own pieces), resting on the ground, reached on foot from 7 m in front, taken by F; a picture from its front.
+- **Frame rate:** the largest design (the wrecked house, 15 pieces) against the old tent, three readings each: medians 38.4 and 37.0 frames a second.
