@@ -2418,6 +2418,14 @@ public:
 	float Building17LoadMs = 0.f, Building17CaptureMs = 0.f;
 	FVector Building17ViewAt = FVector::ZeroVector;
 	bool bBuilding17Walked = false;
+	/** the list of 2026-11-27's fifth phase (RDList18d.cpp, 951 gates): the towns' gates' designs (rd.Gates18), one a town from a permutation of
+	 *  the game's world seed; a test's choice of one (GateDesignTest18, -1 none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDGateDesign18> GateDesigns18;
+	UPROPERTY(Transient, BlueprintReadWrite, Category = "RandomDungeon|List18") int32 GateDesignTest18 = -1;
+	int32 GateDesign18() const;
+	const FRDGateDesign18* GateDesignOf18() const;
+	/** tests: "<design index>|<id>|<frame parts>|<leaf parts>|<lift>|<wall cut>|<lintel>|<lever y>|<town index>|<world seed>" the town's gate */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") FString GetGate18() const;
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp, 951 stalls): the squares' stands' designs (rd.Stalls18) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDStallDesign18> StallDesigns18;
 	/** tests: "<x>|<y>|<yaw>|<trade>|<design index>|<design id>|<parts>" a stand of the town's square */

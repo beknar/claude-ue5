@@ -129,17 +129,47 @@ void ARDSection::TownGateWorks()
 	if (!bBuildInteractive || !Generator) return;
 	const FRDPiece* G = Generator->Piece(TEXT("Town.Gate"));
 	if (!G || !G->Mesh) return;
-	const float GYaw = TownGateOut.Rotation().Yaw;
+	// (the list of 2026-11-27: a gate of a design stands on its wall's line, turned to it (GateWallXf18: g18c's slit beside one end))
+	const FRDGateDesign18* Gd = Generator->GateDesignOf18();
+	LeafLaid18 = Gd ? Generator->GateDesign18() : -1;
+	FVector GAt = TownGate, GOut = TownGateOut;
+	if (FTransform Gw; Gd && GateWallXf18(Gw)) { GAt = Gw.GetLocation(); GOut = Gw.GetRotation().GetForwardVector(); }
+	const float GYaw = GOut.Rotation().Yaw;
 	const FRotator Rt(0, GYaw, 0);
 	const URDGameInstance* GI = URDGameInstance::Of(this);
 	// (Brokenspire's stays as she left it (shut at a new game); the small towns' stand open: she comes to them from outside)
 	const bool bUp = !Generator->bTownHome || (GI && GI->bPortcullisUp);
-	USceneComponent* Pv = AddPivot(RootComponent, FTransform(Rt, TownGate - GetActorLocation()));
-	UStaticMeshComponent* Pc = AddMesh(Pv, G->Mesh, G->Adjust, true);
-	FMover Mv; Mv.Pivot = Pv; Mv.Parts = { Pc }; Mv.bDoor = true; Mv.bLift = true; Mv.LiftZ = Generator->TownPortcullisLift;
+	USceneComponent* Pv = AddPivot(RootComponent, FTransform(Rt, GAt - GetActorLocation()));
+	// (the list of 2026-11-27: the gate design's leaf, its pieces one mover (the doors' list and its indices as before), its own lift)
+	TArray<UStaticMeshComponent*> Leaf;
+	if (Gd && Gd->Leaf.Num() > 0)
+	{
+		for (int32 K = 0; K < Gd->Leaf.Num(); ++K)
+			if (const FRDPiece* Lp = Generator->Piece(Gd->Leaf[K]); Lp && Lp->Mesh)
+				Leaf.Add(AddMesh(Pv, Lp->Mesh, Lp->Adjust * (Gd->LeafXf.IsValidIndex(K) ? Gd->LeafXf[K] : FTransform::Identity), true));
+	}
+	// (g18a: some leaves' pack meshes have no collision (she walked through two shut gates): a hidden box over each leaf piece's bounds, a part
+	// of the mover, rises and stops her with it)
+	if (Leaf.Num() > 0)
+	{
+		const FRDPiece* Cb = Generator->Piece(TEXT("Town.Collider"));
+		const int32 NLeaf = Leaf.Num();
+		for (int32 K = 0; K < NLeaf && Cb && Cb->Mesh; ++K)
+		{
+			const FRDPiece* Lp = Generator->Piece(Gd->Leaf[K]);
+			if (!Lp || !Lp->Mesh) continue;
+			const FTransform Lx = Lp->Adjust * (Gd->LeafXf.IsValidIndex(K) ? Gd->LeafXf[K] : FTransform::Identity);
+			const FBox Bx = Lp->Mesh->GetBoundingBox().TransformBy(Lx);
+			UStaticMeshComponent* Bc = AddMesh(Pv, Cb->Mesh, FTransform(FQuat::Identity, FVector(Bx.GetCenter().X, Bx.GetCenter().Y, Bx.Min.Z), FVector(FMath::Max(Bx.GetSize().X, 20.f), Bx.GetSize().Y, Bx.GetSize().Z) / 100.f), true);
+			if (Bc) { Bc->SetHiddenInGame(true); Bc->SetCastShadow(false); Leaf.Add(Bc); }
+		}
+	}
+	if (Leaf.Num() == 0) Leaf.Add(AddMesh(Pv, G->Mesh, G->Adjust, true));
+	UStaticMeshComponent* Pc = Leaf[0];
+	FMover Mv; Mv.Pivot = Pv; Mv.Parts = Leaf; Mv.bDoor = true; Mv.bLift = true; Mv.LiftZ = Gd && Gd->Leaf.Num() > 0 ? Gd->Lift : Generator->TownPortcullisLift;
 	Mv.ClosedLoc = Pv->GetRelativeLocation(); Mv.Closed = Pv->GetRelativeRotation().Quaternion(); Mv.Kind = TEXT("portcullis");
-	Mv.Center = TownGate + FVector(0, 0, 120.f); Mv.Normal = TownGateOut;
-	if (bUp) { Mv.Alpha = Mv.Target = 1.f; Pv->SetRelativeLocation(Mv.ClosedLoc + FVector(0, 0, Mv.LiftZ)); Pc->SetCollisionEnabled(ECollisionEnabled::NoCollision); }
+	Mv.Center = GAt + FVector(0, 0, 120.f); Mv.Normal = GOut;
+	if (bUp) { Mv.Alpha = Mv.Target = 1.f; Pv->SetRelativeLocation(Mv.ClosedLoc + FVector(0, 0, Mv.LiftZ)); for (UStaticMeshComponent* C : Leaf) C->SetCollisionEnabled(ECollisionEnabled::NoCollision); }
 	TownPortcullis = Doors.Add(Mv);
 	// (a lever each side, 3.2 m along the wall from the gate's middle: a post, its arm thrown from leaning out to leaning in)
 	const FRDPiece* Post = Generator->Piece(TEXT("Town.LeverPost"));
@@ -148,7 +178,7 @@ void ARDSection::TownGateWorks()
 	const FVector Across = Rt.RotateVector(FVector(0, 1, 0));
 	for (int32 Side = -1; Side <= 1; Side += 2)
 	{
-		const FVector Base = TownGate + Across * 320.f + TownGateOut * (Side * 105.f);
+		const FVector Base = GAt + Across * (Gd ? Gd->LeverY : 320.f) + GOut * (Side * 105.f);
 		AddMesh(RootComponent, Post->Mesh, Post->Adjust * FTransform(Rt, Base - GetActorLocation()), true);
 		const float PostH = FMath::Max((float)Post->Size.Z, 40.f);
 		USceneComponent* Ap = AddPivot(RootComponent, FTransform(Rt, Base + FVector(0, 0, PostH - 8.f) - GetActorLocation()));
@@ -157,7 +187,7 @@ void ARDSection::TownGateWorks()
 		// (about the gate's way across: from 40 degrees one way to 40 the other)
 		Lv.Axis = FVector(0, 1, 0); Lv.OpenAngle = 80.f;
 		Lv.Closed = Rt.Quaternion() * FQuat(FVector(0, 1, 0), FMath::DegreesToRadians(-40.f));
-		Lv.Center = Base + FVector(0, 0, 100.f); Lv.Normal = TownGateOut;
+		Lv.Center = Base + FVector(0, 0, 100.f); Lv.Normal = GOut;
 		Ap->SetRelativeRotation(Lv.Closed);
 		if (bUp) { Lv.Alpha = Lv.Target = 1.f; Ap->SetRelativeRotation(Lv.Closed * FQuat(Lv.Axis, FMath::DegreesToRadians(Lv.OpenAngle))); }
 		TownLevers.Add(Doors.Add(Lv));

@@ -325,6 +325,10 @@ public:
 	TArray<FTownFood> TownFoods;
 	/** the gate's portcullis (a door that lifts) and the levers that raise it, the pens' gates (all indices into the doors) */
 	int32 TownPortcullis = -1;
+	/** the list of 2026-11-27's fifth phase: the gate design the wall's frame and cut were laid for (saved with the build; -1 the gate of
+	 *  before) and the leaf's (laid in play) */
+	UPROPERTY() int32 GateLaid18 = -1;
+	int32 LeafLaid18 = -1;
 	TArray<int32> TownLevers, TownPenGates;
 	// ---- the list of 2026-11-07 (docs/improvements8.txt; RDTown8.cpp)
 	/** the barracks' training dummies and targets: a mesh of their own on a pivot at their foot (play only, never instanced), rocked
@@ -1055,6 +1059,12 @@ private:
 	/** the list of 2026-11-26's third phase (RDList17b.cpp): the square's twelve stands, their trades and keepers (no draw of the plan's
 	 *  streams); a stand's FTownSpot::Bld is its trade, 16 added for a new one (its mesh by a hash) */
 	void PlanStalls17();
+	/** the list of 2026-11-27's fifth phase (RDList18d.cpp): the town gate design's frame, laid with the wall */
+	void LayGateFrame18(const FTransform& GateT);
+	/** the gate's frame on the wall's line through it: its foot there, its +X the wall's outward normal (false: no gate on the wall) */
+public:
+	bool GateWallXf18(FTransform& Out) const;
+private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();
 	bool LayStall18(const FTownSpot& Sp);
