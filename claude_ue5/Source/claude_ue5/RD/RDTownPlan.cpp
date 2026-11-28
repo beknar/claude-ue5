@@ -1959,17 +1959,27 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 				LayGateFrame18(Gw);
 				bGateFrameLaid = true;
 			}
-			if (Runs.Num() == 2) GateLaid18 = Gd18 ? Generator->GateDesign18() : -1;
+			// (only where the wall is laid: play's own pass lays nothing static, and would have written the game's choice over the saved wall's (the
+			// second review))
+			if (Runs.Num() == 2 && bBuildStatic) GateLaid18 = Gd18 ? Generator->GateDesign18() : -1;
 			if (Runs.Num() == 2 && Generator->bWild && (!Gd18 || Gd18->bLintel))
 			{
 				const FVector2D Pg2 = A + Dir * ((Runs[0].Y + Runs[1].X) * 0.5f);
 				const FVector Pg3(Pg2.X, Pg2.Y, Z0);
 				const float Lz = 530.f, Hz = FMath::Max(2.f * Wh - Lz, 20.f);
 				// (across the whole cut: a design's cut wider than the gap left the wall's top open beside a 4 m lintel over a frame lower than the
-				// wall (g18i: from 5.3 m up, beside the gap))
-				const FVector Sc(1.f, (2.f * GCut + 14.f) / Wl, Hz / FMath::Max(Wh + 4.f, 1.f));
-				AddPiece(TEXT("Town.CityWall"), WallXf(TEXT("Town.CityWall"), FRotator(0, InYaw, 0), Pg3 + FVector(0, 0, Lz), Sc));
-				AddPiece(TEXT("Town.Parapet"), WallXf(TEXT("Town.Parapet"), FRotator(0, InYaw, 0), Pg3 + FVector(0, 0, 2 * Wh), FVector(1.f, (2.f * GCut + 14.f) / Wl, 1.f)), true);
+				// wall (g18i: from 5.3 m up, beside the gap); in pieces of about the wall's own length, not one stretched 3 times (the second review:
+				// g03's 10 m lintel smeared its stone))
+				const float Span = 2.f * GCut + 14.f;
+				const int32 Nl = FMath::Max(1, FMath::RoundToInt(Span / Wl));
+				const float Sl = Span / Nl;
+				for (int32 K = 0; K < Nl; ++K)
+				{
+					const FVector Pk = Pg3 + FVector(Dir.X, Dir.Y, 0.f) * (-Span * 0.5f + Sl * (K + 0.5f));
+					const FVector Sc(1.f, (Sl + (Nl > 1 ? 12.f : 0.f)) / Wl, Hz / FMath::Max(Wh + 4.f, 1.f));
+					AddPiece(TEXT("Town.CityWall"), WallXf(TEXT("Town.CityWall"), FRotator(0, InYaw, 0), Pk + FVector(0, 0, Lz), Sc));
+					AddPiece(TEXT("Town.Parapet"), WallXf(TEXT("Town.Parapet"), FRotator(0, InYaw, 0), Pk + FVector(0, 0, 2 * Wh), FVector(1.f, Sc.Y, 1.f)), true);
+				}
 			}
 		}
 		// the gate: its frame across the gap, two leaves shut, a beam barring them, a blocker; open (frame only) when the
