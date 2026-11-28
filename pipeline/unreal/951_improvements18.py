@@ -391,7 +391,9 @@ def frame_colliders(gid, parts, names, xfs, pieces, at):
         over = lo[1] < PASS_Y and hi[1] > -PASS_Y and lo[2] < PASS_Z and lo[0] < PASS_X and hi[0] > -PASS_X
         if over and not pc.get_editor_property("actor_class"):
             nm = str(names[i])
-            if nm.startswith("Gate18."): pc.set_editor_property("collision", False)
+            # (a shared piece (a box of the stands') over the passage would keep its collision, and stop her in the open gate)
+            assert nm.startswith("Gate18."), f"951 gates: {gid}'s frame part {nm} over the passage is a shared piece"
+            pc.set_editor_property("collision", False)
         for sg in (-1, 1):
             y0, y1 = (max(lo[1], 202.0), hi[1]) if sg > 0 else (lo[1], min(hi[1], -202.0))
             if y1 - y0 < 5.0: continue
@@ -414,6 +416,11 @@ def gates():
     data = json.load(open(GATES, encoding="utf-8"))
     pieces = {str(k): v for k, v in g.get_editor_property("pieces").items() if not str(k).startswith("Gate18.")}
     old = pieces.get("Town.Gate"); assert old and old.get_editor_property("mesh"), "951: the town's gate piece"
+    # (PR #150's review: what the stage relies on, asserted: the hidden collider piece (AddPiece skips a missing piece silently), the designs'
+    # count by style)
+    cb = pieces.get("Town.Collider"); assert cb and cb.get_editor_property("mesh") and cb.get_editor_property("hidden"), "951: Town.Collider, a hidden piece"
+    styles = [d["style"] for d in data["designs"]]
+    assert styles.count("medieval") >= 20 and styles.count("modern") >= 4, f"951 gates: {styles.count('medieval')} medieval, {styles.count('modern')} modern"
     designs, report = [], []
     at = unreal.Vector(20000, 0, 300000)
     for d in data["designs"]:
@@ -431,6 +438,8 @@ def gates():
                     # (a box shares the stands' piece of its material, Stall18.Box.<material>)
                     if nm is None:
                         nm = f"Gate18.{d['id']}.{role}{n}"; pieces[nm] = pc
+                    # (a leaf is laid by AddMesh, which takes no piece's material: a shared box in a leaf would lose its colour)
+                    assert not (role == "l" and nm.startswith("Stall18.Box.")), f"951: {d['id']}'s leaf has a shared box"
                 names.append(unreal.Name(nm)); xfs.append(px); parts.append((pc, px))
             lo, hi, acts = measure_design(parts, at) if parts else ([0] * 3, [0] * 3, [])
             for a in acts: eas.destroy_actor(a)
@@ -449,7 +458,7 @@ def gates():
         ds.set_editor_property("lintel", bool(d["lintel"])); ds.set_editor_property("lever_y", float(d.get("lever_y", 320)))
         designs.append(ds)
         report.append({"id": d["id"], "frame": out["frame"], "leaf": out["leaf"]})
-        REPORT.append(f"gates: {d['id']} {d['name']}: frame {len(d['frame'])} parts {out['frame']}, leaf {len(d['leaf'])} parts {out['leaf']}, lift {d['lift_cm']}, cut {d['wall_cut_cm']}")
+        REPORT.append(f"gates: {d['id']} {d['name']}: frame {len(d['frame'])} parts {out['frame']}, leaf {len(d['leaf'])} parts {out['leaf']}, lift {d['lift_cm']}, cut {out['cut']} (asked {d['wall_cut_cm']})")
     g.set_editor_property("pieces", pieces)
     g.set_editor_property("gate_designs18", designs)
     g.build_start_section()

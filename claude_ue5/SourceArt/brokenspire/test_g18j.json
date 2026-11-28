@@ -1,5 +1,5 @@
 {
- "tag": "g18g",
+ "tag": "g18j",
  "plan": [
   "gates18"
  ],
@@ -18,36 +18,47 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 987.5,
+     "open_past_cm": 606.8,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
         190,
-        212,
+        200,
         "-",
         null
        ],
        [
-        214,
+        202,
         272,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        19
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ]
       ],
       "1": [
        [
         190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
         272,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        47
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        -16
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g01_out.png",
-     "pic_in": "bs_g18g_gates18_g01_in.png",
+     "pic_out": "bs_g18j_gates18_g01_out.png",
+     "pic_in": "bs_g18j_gates18_g01_in.png",
      "ok": true,
      "id": "g01"
     },
@@ -60,10 +71,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1066.3,
+     "open_past_cm": 1010.8,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -81,8 +97,8 @@
        [
         318,
         382,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        53
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -101,13 +117,13 @@
        [
         318,
         382,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g02_out.png",
-     "pic_in": "bs_g18g_gates18_g02_in.png",
+     "pic_out": "bs_g18j_gates18_g02_out.png",
+     "pic_in": "bs_g18j_gates18_g02_in.png",
      "ok": true,
      "id": "g02"
     },
@@ -120,10 +136,21 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1026.3,
+     "open_past_cm": 1027.9,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       487,
+       580.0
+      ]
+     ],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -140,15 +167,9 @@
        ],
        [
         494,
-        514,
-        "-",
-        null
-       ],
-       [
-        516,
         564,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        2
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        43
        ]
       ],
       "1": [
@@ -167,13 +188,13 @@
        [
         494,
         564,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        43
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        49
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g03_out.png",
-     "pic_in": "bs_g18g_gates18_g03_in.png",
+     "pic_out": "bs_g18j_gates18_g03_out.png",
+     "pic_in": "bs_g18j_gates18_g03_in.png",
      "ok": true,
      "id": "g03"
     },
@@ -186,38 +207,28 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 987.5,
-     "wall_holes": [
-      [
-       -1,
-       242,
-       60.0
-      ],
-      [
-       -1,
-       242,
-       200.0
-      ],
-      [
-       -1,
-       242,
-       350.0
-      ],
-      [
-       -1,
-       242,
-       480.0
-      ]
-     ],
-     "wall_hole_n": 4,
+     "open_past_cm": 1019.8,
+     "wall_holes": [],
+     "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
         190,
-        202,
+        200,
         "-",
         null
+       ],
+       [
+        202,
+        202,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ],
        [
         204,
@@ -227,23 +238,23 @@
        ],
        [
         226,
-        246,
-        "-",
-        null
-       ],
-       [
-        248,
-        312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        30
+        272,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        52
        ]
       ],
       "1": [
        [
         190,
-        202,
+        198,
         "-",
         null
+       ],
+       [
+        200,
+        202,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        -16
        ],
        [
         204,
@@ -253,21 +264,15 @@
        ],
        [
         226,
-        232,
-        "-",
-        null
-       ],
-       [
-        234,
-        312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        272,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        52
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g04_out.png",
-     "pic_in": "bs_g18g_gates18_g04_in.png",
-     "ok": false,
+     "pic_out": "bs_g18j_gates18_g04_out.png",
+     "pic_in": "bs_g18j_gates18_g04_in.png",
+     "ok": true,
      "id": "g04"
     },
     "g05": {
@@ -279,54 +284,115 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1027.5,
+     "open_past_cm": 1030.1,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       277,
+       60.0
+      ],
+      [
+       -1,
+       277,
+       200.0
+      ],
+      [
+       -1,
+       277,
+       350.0
+      ],
+      [
+       -1,
+       277,
+       480.0
+      ],
+      [
+       -1,
+       277,
+       580.0
+      ],
+      [
+       1,
+       277,
+       60.0
+      ],
+      [
+       1,
+       277,
+       200.0
+      ],
+      [
+       1,
+       277,
+       350.0
+      ],
+      [
+       1,
+       277,
+       480.0
+      ],
+      [
+       1,
+       277,
+       580.0
+      ],
+      [
+       1,
+       282,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 130,
      "edge_scan": {
       "-1": [
        [
         190,
-        202,
+        200,
         "-",
         null
        ],
        [
-        204,
-        288,
+        202,
+        290,
         "InstancedStaticMeshComponent_3:Cube",
-        56
+        54
        ],
        [
-        290,
+        292,
         354,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
         51
        ]
       ],
       "1": [
        [
         190,
-        202,
+        200,
         "-",
         null
        ],
        [
-        204,
-        288,
+        202,
+        290,
         "InstancedStaticMeshComponent_3:Cube",
         56
        ],
        [
-        290,
+        292,
         354,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
         51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g05_out.png",
-     "pic_in": "bs_g18g_gates18_g05_in.png",
+     "pic_out": "bs_g18j_gates18_g05_out.png",
+     "pic_in": "bs_g18j_gates18_g05_in.png",
      "ok": true,
      "id": "g05"
     },
@@ -339,40 +405,101 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1015.3,
+     "open_past_cm": 1096.2,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       237,
+       60.0
+      ],
+      [
+       -1,
+       237,
+       200.0
+      ],
+      [
+       -1,
+       237,
+       350.0
+      ],
+      [
+       -1,
+       237,
+       480.0
+      ],
+      [
+       -1,
+       237,
+       580.0
+      ],
+      [
+       1,
+       237,
+       60.0
+      ],
+      [
+       1,
+       237,
+       200.0
+      ],
+      [
+       1,
+       237,
+       350.0
+      ],
+      [
+       1,
+       237,
+       480.0
+      ],
+      [
+       1,
+       237,
+       580.0
+      ],
+      [
+       1,
+       242,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 50,
      "edge_scan": {
       "-1": [
        [
         190,
-        202,
+        200,
         "-",
         null
        ],
        [
-        204,
+        202,
         250,
         "InstancedStaticMeshComponent_3:Cube",
-        120
+        -24
        ],
        [
         252,
         316,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        41
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
        [
         190,
-        202,
+        200,
         "-",
         null
        ],
        [
-        204,
+        202,
         250,
         "InstancedStaticMeshComponent_3:Cube",
         120
@@ -380,13 +507,13 @@
        [
         252,
         316,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        49
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g06_out.png",
-     "pic_in": "bs_g18g_gates18_g06_in.png",
+     "pic_out": "bs_g18j_gates18_g06_out.png",
+     "pic_in": "bs_g18j_gates18_g06_in.png",
      "ok": true,
      "id": "g06"
     },
@@ -399,28 +526,54 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1038.0,
+     "open_past_cm": 1031.1,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       -1,
+       287,
+       350.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 8,
      "edge_scan": {
       "-1": [
        [
         190,
-        202,
+        200,
         "-",
         null
        ],
        [
-        204,
+        202,
         294,
         "InstancedStaticMeshComponent_3:Cube",
-        52
+        44
        ],
        [
         296,
         306,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
         51
        ],
        [
@@ -446,7 +599,7 @@
        [
         296,
         306,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
         51
        ],
        [
@@ -457,8 +610,8 @@
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g07_out.png",
-     "pic_in": "bs_g18g_gates18_g07_in.png",
+     "pic_out": "bs_g18j_gates18_g07_out.png",
+     "pic_in": "bs_g18j_gates18_g07_in.png",
      "ok": true,
      "id": "g07"
     },
@@ -471,42 +624,47 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1024.6,
+     "open_past_cm": 1023.9,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
         190,
-        202,
+        200,
         "-",
         null
        ],
        [
-        204,
-        214,
-        "InstancedStaticMeshComponent_3:Cube",
-        35
-       ],
-       [
-        216,
+        202,
         272,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        46
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ]
       ],
       "1": [
        [
         190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
         272,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        47
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        -16
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g08_out.png",
-     "pic_in": "bs_g18g_gates18_g08_in.png",
+     "pic_out": "bs_g18j_gates18_g08_out.png",
+     "pic_in": "bs_g18j_gates18_g08_in.png",
      "ok": true,
      "id": "g08"
     },
@@ -519,10 +677,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1020.3,
+     "open_past_cm": 1027.4,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -539,15 +702,9 @@
        ],
        [
         226,
-        234,
-        "-",
-        null
-       ],
-       [
-        236,
         296,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        39
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        41
        ]
       ],
       "1": [
@@ -559,20 +716,20 @@
        ],
        [
         204,
-        214,
+        224,
         "InstancedStaticMeshComponent_3:Cube",
         14
        ],
        [
-        216,
+        226,
         296,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        45
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        49
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g09_out.png",
-     "pic_in": "bs_g18g_gates18_g09_in.png",
+     "pic_out": "bs_g18j_gates18_g09_out.png",
+     "pic_in": "bs_g18j_gates18_g09_in.png",
      "ok": true,
      "id": "g09"
     },
@@ -585,10 +742,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1021.2,
+     "open_past_cm": 1022.7,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 8,
      "edge_scan": {
       "-1": [
        [
@@ -599,15 +761,15 @@
        ],
        [
         204,
-        248,
+        240,
         "InstancedStaticMeshComponent_3:Cube",
         40
        ],
        [
-        250,
+        242,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -619,20 +781,20 @@
        ],
        [
         204,
-        232,
+        240,
         "InstancedStaticMeshComponent_3:Cube",
         40
        ],
        [
-        234,
+        242,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g10_out.png",
-     "pic_in": "bs_g18g_gates18_g10_in.png",
+     "pic_out": "bs_g18j_gates18_g10_out.png",
+     "pic_in": "bs_g18j_gates18_g10_in.png",
      "ok": true,
      "id": "g10"
     },
@@ -645,10 +807,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1020.4,
+     "open_past_cm": 1023.6,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -666,8 +833,8 @@
        [
         318,
         382,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        53
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -686,13 +853,13 @@
        [
         318,
         382,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g11_out.png",
-     "pic_in": "bs_g18g_gates18_g11_in.png",
+     "pic_out": "bs_g18j_gates18_g11_out.png",
+     "pic_in": "bs_g18j_gates18_g11_in.png",
      "ok": true,
      "id": "g11"
     },
@@ -705,10 +872,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1035.2,
+     "open_past_cm": 1021.6,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -726,8 +898,8 @@
        [
         234,
         286,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        47
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        52
        ]
       ],
       "1": [
@@ -746,13 +918,13 @@
        [
         234,
         286,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        49
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g12_out.png",
-     "pic_in": "bs_g18g_gates18_g12_in.png",
+     "pic_out": "bs_g18j_gates18_g12_out.png",
+     "pic_in": "bs_g18j_gates18_g12_in.png",
      "ok": true,
      "id": "g12"
     },
@@ -765,10 +937,133 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1026.9,
-     "wall_holes": [],
-     "wall_hole_n": 0,
-     "seams": [],
+     "open_past_cm": 1027.7,
+     "wall_holes": [
+      [
+       -1,
+       267,
+       580.0
+      ],
+      [
+       -1,
+       272,
+       580.0
+      ],
+      [
+       -1,
+       277,
+       580.0
+      ],
+      [
+       -1,
+       282,
+       580.0
+      ],
+      [
+       -1,
+       287,
+       580.0
+      ],
+      [
+       -1,
+       292,
+       580.0
+      ],
+      [
+       -1,
+       297,
+       580.0
+      ],
+      [
+       -1,
+       302,
+       580.0
+      ],
+      [
+       1,
+       267,
+       580.0
+      ],
+      [
+       1,
+       272,
+       580.0
+      ],
+      [
+       1,
+       277,
+       580.0
+      ],
+      [
+       1,
+       282,
+       580.0
+      ],
+      [
+       1,
+       287,
+       580.0
+      ],
+      [
+       1,
+       292,
+       580.0
+      ],
+      [
+       1,
+       297,
+       580.0
+      ],
+      [
+       1,
+       302,
+       580.0
+      ]
+     ],
+     "wall_hole_n": 16,
+     "seams": [
+      [
+       -1,
+       262,
+       580.0
+      ]
+     ],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       302,
+       200.0
+      ],
+      [
+       -1,
+       302,
+       480.0
+      ],
+      [
+       -1,
+       302,
+       580.0
+      ],
+      [
+       1,
+       302,
+       200.0
+      ],
+      [
+       1,
+       302,
+       350.0
+      ],
+      [
+       1,
+       302,
+       580.0
+      ]
+     ],
+     "seen_in_frame_n": 51,
      "edge_scan": {
       "-1": [
        [
@@ -786,8 +1081,8 @@
        [
         314,
         378,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -806,14 +1101,14 @@
        [
         314,
         378,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g13_out.png",
-     "pic_in": "bs_g18g_gates18_g13_in.png",
-     "ok": true,
+     "pic_out": "bs_g18j_gates18_g13_out.png",
+     "pic_in": "bs_g18j_gates18_g13_in.png",
+     "ok": false,
      "id": "g13"
     },
     "g14": {
@@ -825,10 +1120,61 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1021.3,
+     "open_past_cm": 1021.2,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       60.0
+      ],
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       -1,
+       287,
+       350.0
+      ],
+      [
+       -1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       287,
+       60.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       350.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       292,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 120,
      "edge_scan": {
       "-1": [
        [
@@ -841,13 +1187,13 @@
         202,
         300,
         "InstancedStaticMeshComponent_3:Cube",
-        56
+        32
        ],
        [
         302,
         364,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -859,20 +1205,20 @@
        ],
        [
         202,
-        300,
+        298,
         "InstancedStaticMeshComponent_3:Cube",
         56
        ],
        [
-        302,
+        300,
         364,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g14_out.png",
-     "pic_in": "bs_g18g_gates18_g14_in.png",
+     "pic_out": "bs_g18j_gates18_g14_out.png",
+     "pic_in": "bs_g18j_gates18_g14_in.png",
      "ok": true,
      "id": "g14"
     },
@@ -885,10 +1231,36 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1023.7,
+     "open_past_cm": 1029.1,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       417,
+       60.0
+      ],
+      [
+       -1,
+       417,
+       200.0
+      ],
+      [
+       -1,
+       417,
+       350.0
+      ],
+      [
+       -1,
+       417,
+       580.0
+      ]
+     ],
+     "seen_in_frame_n": 166,
      "edge_scan": {
       "-1": [
        [
@@ -906,8 +1278,8 @@
        [
         476,
         492,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        38
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -926,13 +1298,13 @@
        [
         430,
         492,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        41
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g15_out.png",
-     "pic_in": "bs_g18g_gates18_g15_in.png",
+     "pic_out": "bs_g18j_gates18_g15_out.png",
+     "pic_in": "bs_g18j_gates18_g15_in.png",
      "ok": true,
      "id": "g15"
     },
@@ -945,36 +1317,47 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1021.0,
+     "open_past_cm": 1024.8,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
         190,
-        212,
+        200,
         "-",
         null
        ],
        [
-        214,
+        202,
         272,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        19
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ]
       ],
       "1": [
        [
         190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
         272,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        47
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        -16
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g16_out.png",
-     "pic_in": "bs_g18g_gates18_g16_in.png",
+     "pic_out": "bs_g18j_gates18_g16_out.png",
+     "pic_in": "bs_g18j_gates18_g16_in.png",
      "ok": true,
      "id": "g16"
     },
@@ -987,9 +1370,50 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1014.7,
-     "wall_holes": [],
-     "wall_hole_n": 0,
+     "open_past_cm": 1037.5,
+     "wall_holes": [
+      [
+       -1,
+       282,
+       350.0
+      ],
+      [
+       -1,
+       282,
+       480.0
+      ],
+      [
+       -1,
+       287,
+       350.0
+      ],
+      [
+       -1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       282,
+       350.0
+      ],
+      [
+       1,
+       282,
+       480.0
+      ],
+      [
+       1,
+       287,
+       350.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ]
+     ],
+     "wall_hole_n": 8,
      "seams": [
       [
        1,
@@ -997,28 +1421,44 @@
        480.0
       ]
      ],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       -1,
+       287,
+       350.0
+      ],
+      [
+       -1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       350.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 28,
      "edge_scan": {
       "-1": [
-       [
-        190,
-        202,
-        "-",
-        null
-       ],
-       [
-        204,
-        290,
-        "InstancedStaticMeshComponent_3:Cube",
-        48
-       ],
-       [
-        292,
-        362,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        50
-       ]
-      ],
-      "1": [
        [
         190,
         202,
@@ -1034,14 +1474,34 @@
        [
         294,
         362,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
         51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        290,
+        "InstancedStaticMeshComponent_3:Cube",
+        48
+       ],
+       [
+        292,
+        362,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        49
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g17_out.png",
-     "pic_in": "bs_g18g_gates18_g17_in.png",
-     "ok": true,
+     "pic_out": "bs_g18j_gates18_g17_out.png",
+     "pic_in": "bs_g18j_gates18_g17_in.png",
+     "ok": false,
      "id": "g17"
     },
     "g18": {
@@ -1053,10 +1513,31 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1001.5,
+     "open_past_cm": 1018.4,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       297,
+       480.0
+      ],
+      [
+       1,
+       297,
+       480.0
+      ],
+      [
+       1,
+       302,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 34,
      "edge_scan": {
       "-1": [
        [
@@ -1080,8 +1561,8 @@
        [
         308,
         376,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -1106,13 +1587,13 @@
        [
         308,
         376,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        49
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g18_out.png",
-     "pic_in": "bs_g18g_gates18_g18_in.png",
+     "pic_out": "bs_g18j_gates18_g18_out.png",
+     "pic_in": "bs_g18j_gates18_g18_in.png",
      "ok": true,
      "id": "g18"
     },
@@ -1125,10 +1606,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1019.6,
+     "open_past_cm": 1033.6,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -1146,8 +1632,8 @@
        [
         306,
         370,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -1166,13 +1652,13 @@
        [
         308,
         370,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g19_out.png",
-     "pic_in": "bs_g18g_gates18_g19_in.png",
+     "pic_out": "bs_g18j_gates18_g19_out.png",
+     "pic_in": "bs_g18j_gates18_g19_in.png",
      "ok": true,
      "id": "g19"
     },
@@ -1185,10 +1671,71 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 999.1,
+     "open_past_cm": 1047.1,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       60.0
+      ],
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       -1,
+       287,
+       480.0
+      ],
+      [
+       -1,
+       287,
+       580.0
+      ],
+      [
+       -1,
+       292,
+       200.0
+      ],
+      [
+       1,
+       287,
+       60.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       287,
+       580.0
+      ],
+      [
+       1,
+       292,
+       200.0
+      ],
+      [
+       1,
+       292,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 150,
      "edge_scan": {
       "-1": [
        [
@@ -1201,13 +1748,13 @@
         202,
         300,
         "InstancedStaticMeshComponent_3:Cube",
-        56
+        32
        ],
        [
         302,
         366,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -1219,20 +1766,20 @@
        ],
        [
         202,
-        300,
+        298,
         "InstancedStaticMeshComponent_3:Cube",
         56
        ],
        [
-        302,
+        300,
         366,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        52
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_g20_out.png",
-     "pic_in": "bs_g18g_gates18_g20_in.png",
+     "pic_out": "bs_g18j_gates18_g20_out.png",
+     "pic_in": "bs_g18j_gates18_g20_in.png",
      "ok": true,
      "id": "g20"
     },
@@ -1245,10 +1792,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1026.8,
+     "open_past_cm": 1023.3,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -1259,15 +1811,15 @@
        ],
        [
         204,
-        246,
-        "InstancedStaticMeshComponent_75:Cube",
+        240,
+        "InstancedStaticMeshComponent_3:Cube",
         30
        ],
        [
-        248,
+        242,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        31
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -1279,20 +1831,20 @@
        ],
        [
         204,
-        232,
-        "InstancedStaticMeshComponent_75:Cube",
+        240,
+        "InstancedStaticMeshComponent_3:Cube",
         30
        ],
        [
-        234,
+        242,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_h1_out.png",
-     "pic_in": "bs_g18g_gates18_h1_in.png",
+     "pic_out": "bs_g18j_gates18_h1_out.png",
+     "pic_in": "bs_g18j_gates18_h1_in.png",
      "ok": true,
      "id": "h1"
     },
@@ -1305,10 +1857,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1025.3,
+     "open_past_cm": 1019.3,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -1319,15 +1876,15 @@
        ],
        [
         204,
-        246,
+        240,
         "InstancedStaticMeshComponent_3:Cube",
         30
        ],
        [
-        248,
+        242,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        31
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -1339,15 +1896,15 @@
        ],
        [
         204,
-        232,
+        240,
         "InstancedStaticMeshComponent_3:Cube",
         30
        ],
        [
-        234,
+        242,
         260,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ],
        [
         262,
@@ -1357,8 +1914,8 @@
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_h2_out.png",
-     "pic_in": "bs_g18g_gates18_h2_in.png",
+     "pic_out": "bs_g18j_gates18_h2_out.png",
+     "pic_in": "bs_g18j_gates18_h2_in.png",
      "ok": true,
      "id": "h2"
     },
@@ -1371,10 +1928,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1023.5,
+     "open_past_cm": 1047.3,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -1385,14 +1947,14 @@
        ],
        [
         204,
-        278,
-        "InstancedStaticMeshComponent_75:Cube",
+        276,
+        "InstancedStaticMeshComponent_3:Cube",
         45
        ],
        [
-        280,
+        278,
         348,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
         50
        ]
       ],
@@ -1405,20 +1967,20 @@
        ],
        [
         204,
-        274,
-        "InstancedStaticMeshComponent_75:Cube",
+        276,
+        "InstancedStaticMeshComponent_3:Cube",
         45
        ],
        [
-        276,
+        278,
         348,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_h3_out.png",
-     "pic_in": "bs_g18g_gates18_h3_in.png",
+     "pic_out": "bs_g18j_gates18_h3_out.png",
+     "pic_in": "bs_g18j_gates18_h3_in.png",
      "ok": true,
      "id": "h3"
     },
@@ -1431,10 +1993,15 @@
       "pull the lever (raise the portcullis)"
      ],
      "up": true,
-     "open_past_cm": 1026.6,
+     "open_past_cm": 1019.6,
      "wall_holes": [],
      "wall_hole_n": 0,
      "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
      "edge_scan": {
       "-1": [
        [
@@ -1445,15 +2012,15 @@
        ],
        [
         204,
-        246,
+        240,
         "InstancedStaticMeshComponent_3:Cube",
         31
        ],
        [
-        248,
+        242,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        31
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
        ]
       ],
       "1": [
@@ -1465,15 +2032,15 @@
        ],
        [
         204,
-        232,
+        240,
         "InstancedStaticMeshComponent_3:Cube",
         31
        ],
        [
-        234,
+        242,
         274,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        48
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        50
        ],
        [
         276,
@@ -1484,13 +2051,13 @@
        [
         290,
         312,
-        "InstancedStaticMeshComponent_62:SM_Castle_Stone_Wall_01a_NN",
-        51
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        55
        ]
       ]
      },
-     "pic_out": "bs_g18g_gates18_h4_out.png",
-     "pic_in": "bs_g18g_gates18_h4_in.png",
+     "pic_out": "bs_g18j_gates18_h4_out.png",
+     "pic_in": "bs_g18j_gates18_h4_in.png",
      "ok": true,
      "id": "h4"
     }
@@ -1498,96 +2065,110 @@
    "count": 24,
    "cities": {
     "Brokenspire": [
-     "g20",
-     0
+     "g18",
+     0,
+     17,
+     17
     ],
     "Vel Morrath": [
-     "g19",
-     3
+     "g10",
+     3,
+     9,
+     9
     ],
     "Ashenreach": [
-     "g12",
-     1
+     "g14",
+     1,
+     13,
+     13
     ],
     "Graymourne": [
      "g05",
-     2
-    ],
-    "Kethrys Spire": [
-     "g06",
+     2,
+     4,
      4
     ],
+    "Kethrys Spire": [
+     "g01",
+     4,
+     0,
+     0
+    ],
     "Heaven": [
-     "h4",
-     5
+     "h2",
+     5,
+     21,
+     21
     ]
    },
+   "laid_as_chosen": true,
    "distinct": 6,
    "heaven_modern": true,
    "same_again": true,
    "other_seeds": [
-    "g12",
-    "g07",
-    "g20",
-    "g09",
-    "g09"
+    "g08",
+    "g01",
+    "g11",
+    "g17",
+    "g16"
    ],
    "other_seeds_differ": true,
    "failed": [
-    "g04"
+    "g13",
+    "g17"
    ]
   }
  ],
  "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
  "shots": [
-  "bs_g18g_gates18_g01_out.png",
-  "bs_g18g_gates18_g01_in.png",
-  "bs_g18g_gates18_g02_out.png",
-  "bs_g18g_gates18_g02_in.png",
-  "bs_g18g_gates18_g03_out.png",
-  "bs_g18g_gates18_g03_in.png",
-  "bs_g18g_gates18_g04_out.png",
-  "bs_g18g_gates18_g04_in.png",
-  "bs_g18g_gates18_g05_out.png",
-  "bs_g18g_gates18_g05_in.png",
-  "bs_g18g_gates18_g06_out.png",
-  "bs_g18g_gates18_g06_in.png",
-  "bs_g18g_gates18_g07_out.png",
-  "bs_g18g_gates18_g07_in.png",
-  "bs_g18g_gates18_g08_out.png",
-  "bs_g18g_gates18_g08_in.png",
-  "bs_g18g_gates18_g09_out.png",
-  "bs_g18g_gates18_g09_in.png",
-  "bs_g18g_gates18_g10_out.png",
-  "bs_g18g_gates18_g10_in.png",
-  "bs_g18g_gates18_g11_out.png",
-  "bs_g18g_gates18_g11_in.png",
-  "bs_g18g_gates18_g12_out.png",
-  "bs_g18g_gates18_g12_in.png",
-  "bs_g18g_gates18_g13_out.png",
-  "bs_g18g_gates18_g13_in.png",
-  "bs_g18g_gates18_g14_out.png",
-  "bs_g18g_gates18_g14_in.png",
-  "bs_g18g_gates18_g15_out.png",
-  "bs_g18g_gates18_g15_in.png",
-  "bs_g18g_gates18_g16_out.png",
-  "bs_g18g_gates18_g16_in.png",
-  "bs_g18g_gates18_g17_out.png",
-  "bs_g18g_gates18_g17_in.png",
-  "bs_g18g_gates18_g18_out.png",
-  "bs_g18g_gates18_g18_in.png",
-  "bs_g18g_gates18_g19_out.png",
-  "bs_g18g_gates18_g19_in.png",
-  "bs_g18g_gates18_g20_out.png",
-  "bs_g18g_gates18_g20_in.png",
-  "bs_g18g_gates18_h1_out.png",
-  "bs_g18g_gates18_h1_in.png",
-  "bs_g18g_gates18_h2_out.png",
-  "bs_g18g_gates18_h2_in.png",
-  "bs_g18g_gates18_h3_out.png",
-  "bs_g18g_gates18_h3_in.png",
-  "bs_g18g_gates18_h4_out.png",
-  "bs_g18g_gates18_h4_in.png"
+  "bs_g18j_gates18_g01_out.png",
+  "bs_g18j_gates18_g01_in.png",
+  "bs_g18j_gates18_g02_out.png",
+  "bs_g18j_gates18_g02_in.png",
+  "bs_g18j_gates18_g03_out.png",
+  "bs_g18j_gates18_g03_in.png",
+  "bs_g18j_gates18_g04_out.png",
+  "bs_g18j_gates18_g04_in.png",
+  "bs_g18j_gates18_g05_out.png",
+  "bs_g18j_gates18_g05_in.png",
+  "bs_g18j_gates18_g06_out.png",
+  "bs_g18j_gates18_g06_in.png",
+  "bs_g18j_gates18_g07_out.png",
+  "bs_g18j_gates18_g07_in.png",
+  "bs_g18j_gates18_g08_out.png",
+  "bs_g18j_gates18_g08_in.png",
+  "bs_g18j_gates18_g09_out.png",
+  "bs_g18j_gates18_g09_in.png",
+  "bs_g18j_gates18_g10_out.png",
+  "bs_g18j_gates18_g10_in.png",
+  "bs_g18j_gates18_g11_out.png",
+  "bs_g18j_gates18_g11_in.png",
+  "bs_g18j_gates18_g12_out.png",
+  "bs_g18j_gates18_g12_in.png",
+  "bs_g18j_gates18_g13_out.png",
+  "bs_g18j_gates18_g13_in.png",
+  "bs_g18j_gates18_g14_out.png",
+  "bs_g18j_gates18_g14_in.png",
+  "bs_g18j_gates18_g15_out.png",
+  "bs_g18j_gates18_g15_in.png",
+  "bs_g18j_gates18_g16_out.png",
+  "bs_g18j_gates18_g16_in.png",
+  "bs_g18j_gates18_g17_out.png",
+  "bs_g18j_gates18_g17_in.png",
+  "bs_g18j_gates18_g18_out.png",
+  "bs_g18j_gates18_g18_in.png",
+  "bs_g18j_gates18_g19_out.png",
+  "bs_g18j_gates18_g19_in.png",
+  "bs_g18j_gates18_g20_out.png",
+  "bs_g18j_gates18_g20_in.png",
+  "bs_g18j_gates18_h1_out.png",
+  "bs_g18j_gates18_h1_in.png",
+  "bs_g18j_gates18_h2_out.png",
+  "bs_g18j_gates18_h2_in.png",
+  "bs_g18j_gates18_h3_out.png",
+  "bs_g18j_gates18_h3_in.png",
+  "bs_g18j_gates18_h4_out.png",
+  "bs_g18j_gates18_h4_in.png"
  ],
  "error": null,
  "saves_put_back": 1,

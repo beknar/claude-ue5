@@ -9187,6 +9187,7 @@ def gate18():
     p = str(G["gen"].get_gate18()).split("|")
     r = {"d": int(p[0]), "id": p[1], "frame": int(p[2]), "leaf": int(p[3]), "lift": float(p[4]), "cut": float(p[5]), "lintel": p[6] == "1", "lever_y": float(p[7]), "town": int(p[8]), "seed": int(p[9])}
     if len(p) >= 13: r.update({"x": float(p[10]), "y": float(p[11]), "yaw": float(p[12])})          # (the gate's frame on its wall)
+    if len(p) >= 15: r.update({"frame_laid": int(p[13]), "leaf_laid": int(p[14])})          # (the designs the wall and the leaf were laid for)
     return r
 def gate_levers18():
     out = []
@@ -9219,10 +9220,12 @@ def gate_trial18(tag, pics=False):
     while time.time() - t0 < 3.0:
         G["pawn"].add_movement_input(V(-d.x, -d.y, 0), 1.0, False); yield
     p = G["pawn"].get_actor_location(); r["shut_past_cm"] = round((p.x - gate.x) * -d.x + (p.y - gate.y) * -d.y, 1)
-    # (F at each lever from the town's side)
+    # (F at each lever from its own side of the wall: the town's lever from inside, the outer one from outside (PR #150's review: from inside the
+    # outer one was asked from within the wall))
     r["lever_prompts"] = []
     for l in lv:
-        put(V(l.x + d.x * 110, l.y + d.y * 110, 0)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+        sg = 1.0 if (l.x - gate.x) * d.x + (l.y - gate.y) * d.y > 0 else -1.0
+        put(V(l.x + d.x * 110 * sg, l.y + d.y * 110 * sg, 0)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
         r["lever_prompts"].append(str(g.describe_nearest(G["pawn"].get_actor_location())))
     if lv:
         put(V(lv[0].x + d.x * 110, lv[0].y + d.y * 110, 0)); yield from wait(0.3)
@@ -9233,27 +9236,46 @@ def gate_trial18(tag, pics=False):
     while time.time() - t0 < 4.0:
         G["pawn"].add_movement_input(V(-d.x, -d.y, 0), 1.0, False); yield
     p = G["pawn"].get_actor_location(); r["open_past_cm"] = round((p.x - gate.x) * -d.x + (p.y - gate.y) * -d.y, 1)
-    # (the wall beside the gap: no hole)
+    # (the wall beside the gap: no hole. PR #150's review: rays from the gap's very edge every 5 cm (25 cm apart they had missed 20 cm slits),
+    # up to the parapet (the lintel's side), twice: as she meets it (the hidden colliders on) and as it is seen (the colliders off: with them the
+    # frame's cut was covered by the colliders made over the same boxes, and could not fail). Seen holes are judged from 10 cm inside the cut out,
+    # where the frame meets the wall; inside the cut a frame mesh of no collision cannot be told from a hole by a trace, and is recorded only)
     cut = 202.0 + gd["cut"]
-    w = UES.get_game_world(); miss = []; seams = []
-    for side in (-1, 1):
-        # (from 15 cm past the gap's edge: at 3 cm even the gate of before showed a sliver between its leaf's frame and the wall's end (g18a))
-        u = 217.0
-        while u <= cut + 60.0:
-            for z in (60.0, 200.0, 350.0, 480.0):
-                c = V(gate.x + across.x * side * u, gate.y + across.y * side * u, gate.z + z)
-                a = V(c.x - d.x * 250, c.y - d.y * 250, c.z); b = V(c.x + d.x * 250, c.y + d.y * 250, c.z)
-                hit = unreal.SystemLibrary.line_trace_single(w, a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
-                if not (hit and hit.to_tuple()[0]):
+    w = UES.get_game_world()
+    def ray(c):
+        hit = unreal.SystemLibrary.line_trace_single(w, V(c.x - d.x * 250, c.y - d.y * 250, c.z), V(c.x + d.x * 250, c.y + d.y * 250, c.z), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        return bool(hit and hit.to_tuple()[0])
+    def scan():
+        miss, seams = [], []
+        for side in (-1, 1):
+            # (a design with a frame may stand its posts wider than the 4 m leaf (g03's at 212 cm): its passage scanned from there)
+            u = 202.0 if gd["cut"] <= 0 else 212.0
+            while u <= cut + 60.0:
+                # (up to the wall walk: the parapet's battlements are open between their merlons by design (g18i's 700 and 800 cm))
+                for z in (60.0, 200.0, 350.0, 480.0, 580.0):
+                    c = V(gate.x + across.x * side * u, gate.y + across.y * side * u, gate.z + z)
+                    if ray(c): continue
                     # (a ray along the seam of two pieces that touch can pass between them: a hole is one 2 cm either side misses too)
-                    real = True
-                    for du in (-2.0, 2.0):
-                        c2 = V(c.x + across.x * side * du, c.y + across.y * side * du, c.z)
-                        h2 = unreal.SystemLibrary.line_trace_single(w, V(c2.x - d.x * 250, c2.y - d.y * 250, c2.z), V(c2.x + d.x * 250, c2.y + d.y * 250, c2.z), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
-                        if h2 and h2.to_tuple()[0]: real = False
+                    real = not any(ray(V(c.x + across.x * side * du, c.y + across.y * side * du, c.z)) for du in (-2.0, 2.0))
                     (miss if real else seams).append([side, round(u), z])
-            u += 25.0
+                u += 5.0
+        return miss, seams
+    miss, seams = scan()
     r["wall_holes"] = miss[:24]; r["wall_hole_n"] = len(miss); r["seams"] = seams[:10]
+    hidden = []
+    for c in S.get_components_by_class(unreal.InstancedStaticMeshComponent):
+        m = c.get_editor_property("static_mesh")
+        if m and m.get_name() == "Cube" and c.get_editor_property("hidden_in_game"):
+            hidden.append((c, c.get_collision_enabled())); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    try:
+        seen, _s2 = scan()
+    finally:
+        for c, ce in hidden: c.set_collision_enabled(ce)
+    r["colliders_off"] = len(hidden)
+    # (judged beyond the frame colliders' reach (the cut and 5 cm): where the frame meets the wall a frame mesh of no collision of its own cannot be
+    # told from a hole by a trace (g18i: one ray at the cut's line in nine designs); recorded)
+    r["seen_holes"] = [h for h in seen if h[1] > cut + 5.0][:24]; r["seen_hole_n"] = sum(1 for h in seen if h[1] > cut + 5.0)
+    r["seen_at_frame"] = [h for h in seen if cut - 10.0 <= h[1] <= cut + 5.0][:12]; r["seen_in_frame_n"] = sum(1 for h in seen if h[1] < cut - 10.0)
     # (g18d: the holes stood at the first sample past the cut on one side only: each side scanned every 2 cm from the gap's edge at 200 cm,
     # the first hit's place and what it is)
     r["edge_scan"] = {}
@@ -9288,7 +9310,7 @@ def gate_trial18(tag, pics=False):
             G["pawn"].set_actor_hidden_in_game(False)
             r["pic_" + k] = os.path.basename(f) if f else None
     r["ok"] = (r["shut"] and r["shut_past_cm"] < -15 and r["levers"] == 2 and all("portcullis" in x for x in r["lever_prompts"]) and r["up"]
-               and r["open_past_cm"] > 300 and r["wall_hole_n"] == 0)
+               and r["open_past_cm"] > 300 and r["wall_hole_n"] == 0 and r["seen_hole_n"] == 0 and r["colliders_off"] > 0)
     return r
 
 
@@ -9313,23 +9335,32 @@ def step_gates18():
             r = yield from gate_trial18(gd["id"], pics=True)
             r["id"] = gd["id"]; res["designs"][gd["id"]] = r
         g.set_editor_property("gate_design_test18", -1)
+        # (g18i: Brokenspire was read with the last trial's design still laid: built again with the game's own first)
+        g.rebuild_town(seed0); yield from rwait(3.0); refresh(); g = G["gen"]
         if not only:
             # (the game's own choice in the six cities)
             ids = {}
             for city in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven"):
                 yield from to_town(city); refresh(); g = G["gen"]
                 ids[city] = gate18()
-            res["cities"] = {c: [v["id"], v["town"]] for c, v in ids.items()}
-            res["distinct"] = len(set(v["id"] for v in ids.values()))
+            # (what was laid, not only the formula (PR #150's review): each city's wall and leaf laid for its own design, six different designs laid)
+            res["cities"] = {c: [v["id"], v["town"], v.get("frame_laid"), v.get("leaf_laid")] for c, v in ids.items()}
+            res["laid_as_chosen"] = all(v.get("frame_laid") == v["d"] and v.get("leaf_laid") == v["d"] for v in ids.values())
+            res["distinct"] = len(set(v.get("frame_laid") for v in ids.values()))
             res["heaven_modern"] = ids["Heaven"]["id"].startswith("h")
             # (the same after the town is built again; other world seeds choose otherwise)
             yield from to_town("Brokenspire"); refresh(); g = G["gen"]
             g.rebuild_town(seed0); yield from rwait(3.0); refresh(); g = G["gen"]
             res["same_again"] = gate18()["id"] == ids["Brokenspire"]["id"]
-            others = []
-            for k in range(1, 6):
-                gi.set_editor_property("wild_seed", ws0 + 7919 * k); others.append(gate18()["id"])
-            gi.set_editor_property("wild_seed", ws0)
+            # (the world's own seed: the generator's fixed one where it has one, as the gates take it)
+            others = []; wf0 = g.get_editor_property("wild_seed_fixed")
+            try:
+                for k in range(1, 6):
+                    if wf0: g.set_editor_property("wild_seed_fixed", wf0 + 7919 * k)
+                    else: gi.set_editor_property("wild_seed", ws0 + 7919 * k)
+                    others.append(gate18()["id"])
+            finally:
+                g.set_editor_property("wild_seed_fixed", wf0); gi.set_editor_property("wild_seed", ws0)
             res["other_seeds"] = others
             res["other_seeds_differ"] = any(x != ids["Brokenspire"]["id"] for x in others)
     except Exception as e_:
@@ -9345,7 +9376,7 @@ def step_gates18():
         quiet(False)
     ds = res["designs"]
     res["failed"] = [k for k, v in ds.items() if not v.get("ok")]
-    ok = ("error" not in res and res.get("count", 0) >= 24 and len(ds) == res["count"] and not res["failed"] and res.get("distinct") == 6
+    ok = ("error" not in res and res.get("count", 0) >= 24 and len(ds) == res["count"] and not res["failed"] and res.get("distinct") == 6 and res.get("laid_as_chosen")
           and res.get("heaven_modern") and res.get("same_again") and res.get("other_seeds_differ"))
     step_result("gates18", ok, **res)
 

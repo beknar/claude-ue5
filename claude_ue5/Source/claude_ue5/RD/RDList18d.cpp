@@ -27,8 +27,10 @@ int32 ARDDungeonGenerator::GateDesign18() const
 	TArray<int32> Cand;
 	for (int32 I = 0; I < GateDesigns18.Num(); ++I) if (GateDesigns18[I].bModern == bModern) Cand.Add(I);
 	if (Cand.Num() == 0) return -1;
+	// (the world's own seed: a fixed world's, else the game's (PR #150's review: WildSeedFixed was passed by); StartSeed in the editor)
 	const URDGameInstance* GI = URDGameInstance::Of(const_cast<ARDDungeonGenerator*>(this));
-	FRandomStream R(HashCombine((uint32)(GI ? GI->WildSeed : StartSeed), 0x6A7Eu + (bModern ? 1u : 0u)));
+	const uint32 Ws = WildSeedFixed != 0 ? (uint32)WildSeedFixed : GI && GI->WildSeed != 0 ? (uint32)GI->WildSeed : (uint32)StartSeed;
+	FRandomStream R(HashCombine(Ws, 0x6A7Eu + (bModern ? 1u : 0u)));
 	for (int32 I = Cand.Num() - 1; I > 0; --I) Cand.Swap(I, R.RandRange(0, I));
 	const int32 Ti = bTownHome ? 0 : FMath::Max(0, WildTownIdx);
 	return Cand[Ti % Cand.Num()];
@@ -47,13 +49,14 @@ FString ARDDungeonGenerator::GetGate18() const
 	const URDGameInstance* GI = URDGameInstance::Of(const_cast<ARDDungeonGenerator*>(this));
 	if (!GateDesigns18.IsValidIndex(D)) return FString::Printf(TEXT("-1|-|0|0|0|0|0|0|%d|%d"), bTownHome ? 0 : WildTownIdx, GI ? GI->WildSeed : 0);
 	const FRDGateDesign18& G = GateDesigns18[D];
-	// (then "|<x>|<y>|<yaw>": the gate's frame on its wall, the town's own gate place when it has none)
+	// (then "|<x>|<y>|<yaw>": the gate's frame on its wall, the town's own gate place when it has none; then "|<frame laid>|<leaf laid>": the designs
+	// the town's wall and leaf were really laid for (PR #150's review: the cities' checks had read only this formula))
 	FTransform Gw;
 	const ARDSection* S = const_cast<ARDDungeonGenerator*>(this)->GetSection(FIntPoint::ZeroValue);
 	const bool bGw = S && S->GateWallXf18(Gw);
 	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%.0f|%d|%.0f|%d|%d|%.1f|%.1f|%.2f"), D, *G.Id.ToString(), G.Frame.Num(), G.Leaf.Num(), G.Lift, G.WallCut, G.bLintel ? 1 : 0, G.LeverY,
 		bTownHome ? 0 : WildTownIdx, GI ? GI->WildSeed : 0, bGw ? Gw.GetLocation().X : (S ? S->TownGate.X : 0.f), bGw ? Gw.GetLocation().Y : (S ? S->TownGate.Y : 0.f),
-		bGw ? Gw.Rotator().Yaw : (S ? S->TownGateOut.Rotation().Yaw : 0.f));
+		bGw ? Gw.Rotator().Yaw : (S ? S->TownGateOut.Rotation().Yaw : 0.f)) + FString::Printf(TEXT("|%d|%d"), S ? S->GateLaid18 : -2, S ? S->LeafLaid18 : -2);
 }
 
 bool ARDSection::GateWallXf18(FTransform& Out) const
@@ -76,7 +79,10 @@ bool ARDSection::GateWallXf18(FTransform& Out) const
 		if (FVector2D::DotProduct(Mid2 - (A + B) * 0.5f, Nin) < 0.f) Nin = -Nin;
 		const double Dg = FMath::PointDistToSegment(FVector(TownGate.X, TownGate.Y, 0), FVector(A, 0.f), FVector(B, 0.f));
 		const double Tg = FVector2D::DotProduct(FVector2D(TownGate.X, TownGate.Y) - A, Dir);
-		if (Dg >= 120.0 || Tg <= 202.0 || Tg >= Le - 202.0) continue;
+		// (the wall loop's own rule, the design's cut in it (PR #150's review: 202 here against up to 502 there))
+		const FRDGateDesign18* Gd = Generator && Generator->bWild ? Generator->GateDesignOf18() : nullptr;
+		const double GCut = 202.0 + (Gd ? FMath::Max(0.f, Gd->WallCut) : 0.f);
+		if (Dg >= 120.0 || Tg <= GCut || Tg >= Le - GCut) continue;
 		const FVector2D Foot = A + Dir * (float)Tg;
 		Out = FTransform(FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(-Nin.Y, -Nin.X)), 0.f), FVector(Foot.X, Foot.Y, TownGate.Z));
 		return true;

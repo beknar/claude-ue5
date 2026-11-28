@@ -1,0 +1,168 @@
+{
+ "tag": "g18k",
+ "plan": [
+  "gates18@g13+g17"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "gates18",
+   "ok": false,
+   "designs": {
+    "g13": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.4,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1002.0,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       1,
+       232,
+       200.0
+      ],
+      [
+       1,
+       232,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 20,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        312,
+        "InstancedStaticMeshComponent_3:Cube",
+        54
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        282,
+        "InstancedStaticMeshComponent_3:Cube",
+        54
+       ],
+       [
+        284,
+        292,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        54
+       ],
+       [
+        294,
+        312,
+        "InstancedStaticMeshComponent_3:Cube",
+        54
+       ]
+      ]
+     },
+     "pic_out": "bs_g18k_gates18_g13_out.png",
+     "pic_in": "bs_g18k_gates18_g13_in.png",
+     "ok": true,
+     "id": "g13"
+    },
+    "g17": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -133.5,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1002.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 12,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        256,
+        "InstancedStaticMeshComponent_3:Cube",
+        48
+       ],
+       [
+        258,
+        326,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        254,
+        "InstancedStaticMeshComponent_3:Cube",
+        48
+       ],
+       [
+        256,
+        326,
+        "InstancedStaticMeshComponent_65:SM_Castle_Stone_Wall_01a_NN",
+        49
+       ]
+      ]
+     },
+     "pic_out": "bs_g18k_gates18_g17_out.png",
+     "pic_in": "bs_g18k_gates18_g17_in.png",
+     "ok": true,
+     "id": "g17"
+    }
+   },
+   "count": 24,
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_g18k_gates18_g13_out.png",
+  "bs_g18k_gates18_g13_in.png",
+  "bs_g18k_gates18_g17_out.png",
+  "bs_g18k_gates18_g17_in.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

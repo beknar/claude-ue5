@@ -131,6 +131,7 @@ void ARDSection::TownGateWorks()
 	if (!G || !G->Mesh) return;
 	// (the list of 2026-11-27: a gate of a design stands on its wall's line, turned to it (GateWallXf18: g18c's slit beside one end))
 	const FRDGateDesign18* Gd = Generator->GateDesignOf18();
+	LeafLaid18 = Gd ? Generator->GateDesign18() : -1;
 	FVector GAt = TownGate, GOut = TownGateOut;
 	if (FTransform Gw; Gd && GateWallXf18(Gw)) { GAt = Gw.GetLocation(); GOut = Gw.GetRotation().GetForwardVector(); }
 	const float GYaw = GOut.Rotation().Yaw;

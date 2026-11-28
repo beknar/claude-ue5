@@ -697,7 +697,12 @@ void ARDDungeonGenerator::BeginTownPlay()
 			for (const int32 K : GI->TownLooted) LootedContainers.Add(FIntVector(0, 0, K));
 			for (const int32 T : GI->CastleTiers) TiersOpened.AddUnique(T);
 		}
-		if (Want != StartSeed)
+		// (the list of 2026-11-27's fifth phase: the saved wall was laid for the gate design the editor drew (no game, no world seed); one laid
+		// for another design than the game's would stand round another design's leaf (PR #150's review): it is built again, as another town)
+		const ARDSection* Saved0 = Sections.FindRef(FIntPoint::ZeroValue);
+		const bool bGateOther = Want == StartSeed && bWild && Saved0 && Saved0->GateLaid18 != GateDesign18();
+		if (bGateOther) UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN play: the saved wall's gate design %d is not the game's %d: built again"), Saved0->GateLaid18, GateDesign18());
+		if (Want != StartSeed || bGateOther)
 		{
 			// (another town than the one saved: the saved one goes, BeginPlay builds this one)
 			for (auto& KV : Sections) if (KV.Value) KV.Value->Destroy();

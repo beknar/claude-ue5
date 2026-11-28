@@ -2705,7 +2705,7 @@
     }
    ],
    "lift_cm": 300,
-   "wall_cut_cm": 120,
+   "wall_cut_cm": 40,
    "lintel": false,
    "look": "corner stones stacked as jambs, Eternal Mist's arch-stone band (1.4 thick) across the head; the tallest grating (Grating_3) lifts into the wall",
    "lever_y": 374
@@ -3050,7 +3050,7 @@
     }
    ],
    "lift_cm": 320,
-   "wall_cut_cm": 100,
+   "wall_cut_cm": 55,
    "lintel": true,
    "look": "the cemetery's wrought gate (size unmeasured) lifting between high stone pillars under the stretched lintel; for Vel Morrath",
    "lever_y": 358
