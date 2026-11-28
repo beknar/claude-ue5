@@ -1,0 +1,809 @@
+{
+ "_doc": "(list 18's sixth phase, docs/improvements18_plan.md): 20+ designs for the wilds' item spots under a tent (poi.json's abandoned_camp and bandit_cache), in the layout language of RDWildRuin12.cpp's LayWildParts (ruins12.json's _doc). Each design: id, name, biomes (['*'], a list, or {'not': [...]}), pile [x, y, z] in the design's frame (metres; +X the design's front, the spot's yaw; z over the game's own 40 cm), covered (whether a trace up from the pile must meet the design), parts, and pois (both kinds unless named). No part is a container (box=): the pile is the spot's only loot, under its own key. Pieces by prefix: the places' table (biomes.json 'pieces': tent, campfire, log, ...; keys <kind><n>), the r12_/s12_/l12_/n13_ tables (<pre><group>#<n>) and new_pieces below (t18_<group>#<n>, written by 951 tents (wild_tables.lay_table)). Every new mesh's .uasset was found under Content; none of their sizes, fronts or collisions is measured: 951 measures and pictures them first (see NOTES_wild.md).",
+ "pieces": {
+  "sherwoodc": [
+   "/Game/Hive_Sherwood/Meshes/SM_Tent_C"
+  ],
+  "sherwoodd": [
+   "/Game/Hive_Sherwood/Meshes/SM_Tent_D"
+  ],
+  "sherwoodbig": [
+   "/Game/Hive_Sherwood/Meshes/SM_Tent"
+  ],
+  "bonetent": [
+   "/Game/BoneTemple/Meshes/SM_Fabrics_Tents_Item08"
+  ],
+  "pavilion": [
+   "/Game/FantasyCastle/Mesh/SM_Tent_low"
+  ],
+  "mctent": [
+   "/Game/MC_Environment/Assets/SM_Tent_a"
+  ],
+  "tarpcrate": [
+   "/Game/MC_Environment/Assets/SM_TarpCrate_01",
+   "/Game/MC_Environment/Assets/SM_TarpCrate_02"
+  ],
+  "stylizedtent": [
+   "/Game/StylizedVillage/Meshes/SM_Tent_01"
+  ],
+  "wartent": [
+   "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_01",
+   "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_02",
+   "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_04_SM_Camp04"
+  ],
+  "coveredbox": [
+   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1",
+   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2",
+   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var3"
+  ],
+  "groundtarp": [
+   "/Game/Scene_Warehouse/Assets/MS/3D/Ind_Aba_Tarp_Wrinkled_01/SM_Ind_Aba_Tarp_Wrinkled_01"
+  ],
+  "awning": [
+   "/Game/ModularWoodenBuildings/StaticMeshes/WoodenShacks/SM_Awning_01",
+   "/Game/ModularWoodenBuildings/StaticMeshes/WoodenShacks/SM_Awning_02"
+  ],
+  "pole": [
+   "/Game/Wildlands/MESH/SM_Pole"
+  ],
+  "wagon": [
+   "/Game/Medieval_Lake_Village/Meshs/SM_WoodenWagon01",
+   "/Game/Medieval_Lake_Village/Meshs/SM_WoodenWagon02"
+  ],
+  "lowwall": [
+   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/LowWall/SM_LowWallSolo",
+   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/LowWall/SM_LowWallWindow",
+   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/LowWall/SM_LowWallDoor"
+  ],
+  "roof": [
+   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofSolo",
+   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofShort"
+  ],
+  "chimney": [
+   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Deco/SM_ChimneyBottom"
+  ],
+  "beam": [
+   "/Game/CastleofEternalMist/Meshes/Beam/SM_Beam_Single_300_DMG_A",
+   "/Game/CastleofEternalMist/Meshes/Beam/SM_Beam_Single_200_DMG_B",
+   "/Game/CastleofEternalMist/Meshes/Beam/SM_Beam_Single_200_DMG_A"
+  ]
+ },
+ "designs": [
+  {
+   "name": "old_tent",
+   "title": "Abandoned camp",
+   "text": "the old look (one of the four places' tents at 3 m) kept in the rotation; its pile where the old one lay (1.2 m out), now turned with the spot",
+   "biomes": [
+    "*"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.2,
+    0,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=tent;h=3;yaw=fixed;sink=10",
+    "L=at;p=campfire;x=3.4;y=1.2;s=1;yaw=rand;col=0",
+    "L=arc;p=log;n=2;r=1.4;x=3.4;y=1.2;a=90;span=100;h=0.6;yaw=tangent",
+    "L=at;p=bones;x=-1.5;y=3.5;h=0.4;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "sherwood_tent",
+   "title": "Woodsman's tent",
+   "text": "",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "savannahs",
+    "hills",
+    "mountains",
+    "tundras",
+    "plains",
+    "pine forests",
+    "temperate autumn forests",
+    "marshes",
+    "wetlands",
+    "mountains and peaks",
+    "volcanoes",
+    "coastal regions",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "cold steppes",
+    "highland moorland",
+    "boreal pine forest",
+    "temperate aspen",
+    "volcanic tundra",
+    "burned plain",
+    "geothermal caldera",
+    "taigas",
+    "rocky coastal"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.6,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_sherwoodbig#;h=3.4;yaw=fixed;yawadd=-90",
+    "L=at;p=campfire;x=3.8;y=-1.4;s=1;yaw=rand;col=0",
+    "L=at;p=s12_firewood#;x=-1.2;y=-2.6;h=0.8;yaw=rand",
+    "L=at;p=s12_stump#;x=3.6;y=0.4;h=0.5;yaw=rand",
+    "L=scatter;p=branch;n=3;r=5;r0=3;h=0.3;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "framed_tent",
+   "title": "Hunter's awning",
+   "text": "",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "savannahs",
+    "hills",
+    "mountains",
+    "tundras",
+    "plains",
+    "pine forests",
+    "temperate autumn forests",
+    "marshes",
+    "wetlands",
+    "mountains and peaks",
+    "coastal regions",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "cold steppes",
+    "highland moorland",
+    "boreal pine forest",
+    "temperate aspen",
+    "volcanic tundra",
+    "burned plain",
+    "taigas",
+    "rocky coastal"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_sherwoodd#;h=2.8;yaw=fixed",
+    "L=at;p=s12_fishrack#;x=2.2;y=2.6;h=1.8;yaw=fixed",
+    "L=at;p=s12_furrug#;x=2.4;y=-0.6;h=0.1;yaw=rand;col=0",
+    "L=at;p=campfire;x=3.6;y=-2.2;s=1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "marquee",
+   "title": "Abandoned marquee",
+   "text": "",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "plains",
+    "hills",
+    "temperate autumn forests",
+    "pine forests",
+    "temperate aspen",
+    "highland moorland",
+    "coastal regions"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    0.4,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=clear;r=6",
+    "L=at;p=t18_sherwoodc#;h=3.4;yaw=fixed",
+    "L=line;p=s12_crate#;a=90;r=1.6;n=2;x=-0.6;y=-1.6;h=0.8;yaw=rand",
+    "L=at;p=n13_barrel#;x=2.6;y=2.2;h=1.0;yaw=rand",
+    "L=at;p=n13_wheel#;x=-2.4;y=2.6;h=0.9;lie=1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "fabric_tent",
+   "title": "Corded shade",
+   "text": "",
+   "biomes": [
+    "savannahs",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "burned plain",
+    "cold steppes",
+    "volcanic tundra",
+    "geothermal caldera",
+    "volcanoes"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_bonetent#;h=2.6;yaw=fixed",
+    "L=line;p=s12_sack#;a=90;r=1.2;n=2;x=-1.8;y=1.8;h=0.7;yaw=rand",
+    "L=scatter;p=bones;n=2;r=5;r0=3;h=0.4;yaw=rand;col=0",
+    "L=at;p=campfire;x=3.4;s=1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "pavilion",
+   "title": "Ridge tent",
+   "text": "a fallen knight's camp; the skeleton piece is Dragon_graveyard's (the places' table lays it at 2 m: here 0.6 m high, check it reads as a body)",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "plains",
+    "hills",
+    "highland moorland",
+    "coastal regions"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_pavilion#;h=2.2;yaw=fixed;yawadd=-90",
+    "L=scatter;p=n13_shield#;n=2;r=4;r0=2.6;h=0.6;lie=1;yaw=rand;col=0",
+    "L=at;p=n13_rustblade#;x=3;y=-1.6;h=0.12;lie=1;yaw=rand;col=0",
+    "L=at;p=skeleton;x=3.6;y=1.4;h=0.6;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "canvas_tent",
+   "title": "Ridge tent",
+   "text": "",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "savannahs",
+    "hills",
+    "mountains",
+    "tundras",
+    "plains",
+    "pine forests",
+    "temperate autumn forests",
+    "marshes",
+    "wetlands",
+    "mountains and peaks",
+    "volcanoes",
+    "coastal regions",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "cold steppes",
+    "highland moorland",
+    "boreal pine forest",
+    "temperate aspen",
+    "volcanic tundra",
+    "burned plain",
+    "geothermal caldera",
+    "taigas",
+    "rocky coastal"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.8,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_mctent#;h=2.4;yaw=fixed;yawadd=-90",
+    "L=at;p=t18_tarpcrate#;x=-1.2;y=-1.6;h=0.9;yaw=fixed",
+    "L=at;p=campfire;x=4.6;y=-1.0;s=1;yaw=rand;col=0",
+    "L=at;p=log;x=4.6;y=1.4;h=0.5;yaw=fixed"
+   ]
+  },
+  {
+   "name": "striped_tent",
+   "title": "Pedlar's tent",
+   "text": "",
+   "biomes": [
+    "meadows",
+    "farms",
+    "grasslands",
+    "plains",
+    "coastal regions",
+    "rocky coastal",
+    "temperate aspen"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.8,
+    0,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_stylizedtent#;h=3.0;yaw=fixed;yawadd=180",
+    "L=at;p=n13_barrel#;x=1.8;y=2.2;h=1.0;yaw=rand",
+    "L=at;p=s12_sack#;x=2.4;y=-2.0;h=0.7;yaw=rand",
+    "L=arc;p=fence;n=3;r=4.5;a=180;span=110;s=1;yaw=tangent;keep=0.7"
+   ]
+  },
+  {
+   "name": "frozen_tent",
+   "title": "Snowed-in tent",
+   "text": "the kit's ridge tent: 2.4 m long along X, its two sloping sides one-sided quads, its ends open (the drift on -Y); the cover trace must hit a one-sided face from below",
+   "biomes": [
+    "tundras",
+    "arctic regions",
+    "glacial",
+    "mountains and peaks",
+    "taigas",
+    "boreal pine forest",
+    "cold steppes",
+    "mountains"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.6,
+    0,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=n13_frozentent#;s=1;yaw=fixed",
+    "L=scatter;p=s12_stakes#;n=3;r=3;r0=1.6;h=0.6;yaw=rand;col=0",
+    "L=at;p=n13_sledge#;x=2.4;y=-2.2;s=1;yaw=rand"
+   ]
+  },
+  {
+   "name": "war_tent",
+   "title": "Deserters' tent",
+   "text": "",
+   "biomes": [
+    "hills",
+    "plains",
+    "pine forests",
+    "temperate autumn forests",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "grasslands",
+    "mountains"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.0,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_wartent#;h=3.2;yaw=fixed;yawadd=-90",
+    "L=arc;p=s12_barricade#;n=2;r=4.2;a=180;span=70;h=1.4;yaw=face",
+    "L=line;p=t18_coveredbox#;a=0;r=1.4;n=2;x=-0.6;y=3.6;h=1.1;yaw=fixed",
+    "L=at;p=s12_campfire#;x=3.6;y=-1.8;h=0.4;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "collapsed_tent",
+   "title": "Collapsed tent",
+   "text": "the pile at the canvas's edge, in the open (a pile under a flat sheet lying on the ground has nothing over it)",
+   "biomes": [
+    "*"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.8,
+    0.6,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_groundtarp#;s=1;yaw=rand;col=0;sink=2",
+    "L=scatter;p=branch;n=3;r=2.4;h=0.25;yaw=rand;col=0",
+    "L=at;p=campfire;x=3.6;y=-1;s=1;yaw=rand;col=0",
+    "L=at;p=bones;x=-2.4;y=-1.6;h=0.4;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "lean_to",
+   "title": "Lean-to",
+   "text": "the awning is the roof (seen, walked under: col=2), the log stacks its back wall; check the awning has posts, or add t18_pole# under its front edge",
+   "biomes": [
+    "pine forests",
+    "temperate autumn forests",
+    "temperate aspen",
+    "boreal pine forest",
+    "taigas",
+    "marshes",
+    "wetlands",
+    "highland moorland"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0.2,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_awning#;h=2.2;yaw=fixed;col=2",
+    "L=line;p=n13_logpile#;a=90;r=2.6;n=2;x=-1.3;h=0.9;yaw=fixed",
+    "L=at;p=s12_bedding#;x=0.1;y=-0.8;h=0.15;yaw=fixed;col=0",
+    "L=at;p=campfire;x=2.6;s=1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "tarp_poles",
+   "title": "Tarp on poles",
+   "text": "the canvas's own size decides whether it reaches all four poles (grid 3.0 x 2.6 m): measure it and set its s or the grid",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "savannahs",
+    "hills",
+    "mountains",
+    "tundras",
+    "plains",
+    "pine forests",
+    "temperate autumn forests",
+    "marshes",
+    "wetlands",
+    "mountains and peaks",
+    "volcanoes",
+    "coastal regions",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "cold steppes",
+    "highland moorland",
+    "boreal pine forest",
+    "temperate aspen",
+    "volcanic tundra",
+    "burned plain",
+    "geothermal caldera",
+    "taigas",
+    "rocky coastal"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=grid;p=t18_pole#;n=2;n2=2;r=2.4;r2=1.2;h=2.1;yaw=rand",
+    "L=at;p=t18_groundtarp#;z=2.05;s=1;yaw=fixed;col=2",
+    "L=line;p=s12_sack#;a=90;r=1.4;n=2;x=-1.0;h=0.7;yaw=rand",
+    "L=at;p=campfire;x=3.4;y=1.0;s=1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "hide_shelter",
+   "title": "Hide shelter",
+   "text": "the lavvu is a closed cone (its door a box): the pile lies on a hide at its door (the door at +X, 2 m out at s 1; 1.7 m at 0.85)",
+   "biomes": [
+    "tundras",
+    "arctic regions",
+    "taigas",
+    "boreal pine forest",
+    "cold steppes",
+    "glacial",
+    "volcanic tundra"
+   ],
+   "weight": 1.0,
+   "pile": [
+    2.7,
+    0,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=n13_lavvu#;s=0.85;yaw=fixed;col=1",
+    "L=at;p=n13_furstretcher#;x=1.2;y=2.6;s=1;yaw=fixed",
+    "L=at;p=s12_furrug#;x=2.9;y=-0.4;h=0.1;yaw=rand;col=0",
+    "L=at;p=n13_antlerpile#;x=-1.4;y=-2.6;s=0.8;yaw=rand"
+   ]
+  },
+  {
+   "name": "two_tents",
+   "title": "Two tents round a fire",
+   "text": "the first tent stands at (3.6, 0) facing the fire (yaw=face); the pile 0.9 m inside its mouth, if its front is +X",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "savannahs",
+    "hills",
+    "mountains",
+    "tundras",
+    "plains",
+    "pine forests",
+    "temperate autumn forests",
+    "marshes",
+    "wetlands",
+    "mountains and peaks",
+    "volcanoes",
+    "coastal regions",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "cold steppes",
+    "highland moorland",
+    "boreal pine forest",
+    "temperate aspen",
+    "volcanic tundra",
+    "burned plain",
+    "geothermal caldera",
+    "taigas",
+    "rocky coastal"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    -1.4,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=clear;r=8",
+    "L=ring;p=tent;n=2;r=3.6;a=0;h=2.8;yaw=face",
+    "L=at;p=campfire;s=1;yaw=rand;col=0",
+    "L=arc;p=log;n=2;r=1.8;a=90;span=180;h=0.5;yaw=tangent",
+    "L=at;p=s12_firewood#;x=-0.6;y=3.4;h=0.8;yaw=rand"
+   ]
+  },
+  {
+   "name": "covered_wagon",
+   "title": "Wagon under canvas",
+   "text": "the pile under the wagon's bed (drawn at ground + 40 cm: the bed must stand higher, or move the pile beside it under the canvas)",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "plains",
+    "savannahs",
+    "hills",
+    "cold steppes",
+    "coastal regions",
+    "burned plain"
+   ],
+   "weight": 1.0,
+   "pile": [
+    0,
+    -1.8,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=t18_wagon#;h=1.4;yaw=fixed",
+    "L=at;p=t18_groundtarp#;z=1.5;s=1.4;yaw=fixed;yawadd=90;col=2",
+    "L=at;p=n13_wheel#;x=1.8;y=2.6;h=0.9;lie=1;yaw=rand;col=0",
+    "L=at;p=s12_crate#;x=-2.6;y=-1.2;h=0.8;yaw=rand",
+    "L=at;p=bones;x=2.6;y=-1.8;h=0.4;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "wrecked_house",
+   "title": "Wrecked house",
+   "text": "walls by rect (r 6 m along X, r2 4 m along Y; 3 and 2 a side), each kept at 0.65: the gaps are the walls that fell",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "plains",
+    "hills",
+    "temperate autumn forests",
+    "pine forests",
+    "temperate aspen",
+    "highland moorland",
+    "coastal regions",
+    "marshes",
+    "wetlands"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.5,
+    -1.0,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=clear;r=8",
+    "L=rect;p=t18_lowwall#;r=6;r2=4;n=3;n2=2;h=2.4;keep=0.65",
+    "L=at;p=t18_roof#;x=-0.6;y=0.8;h=1.2;tilt=18;yaw=rand;col=1",
+    "L=scatter;p=r12_rubble#;n=4;r=4;h=0.7;yaw=rand",
+    "L=scatter;p=t18_beam#;n=3;r=3.5;h=0.25;yaw=rand;tilt=8;col=0"
+   ]
+  },
+  {
+   "name": "burned_cottage",
+   "title": "Burned cottage",
+   "text": "mat=burnt (scenery13's m13_burnt, HouseForge_01's MI_Wood_Burnt) on the timber and roof only; the stone walls keep their own",
+   "biomes": [
+    "grasslands",
+    "meadows",
+    "farms",
+    "plains",
+    "hills",
+    "temperate autumn forests",
+    "pine forests",
+    "temperate aspen",
+    "highland moorland",
+    "coastal regions",
+    "burned plain"
+   ],
+   "weight": 1.0,
+   "pile": [
+    1.2,
+    0.8,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=clear;r=8",
+    "L=rect;p=t18_lowwall#;r=5;r2=4;n=2;n2=2;h=2.0;keep=0.7",
+    "L=at;p=t18_chimney#;x=-2.4;y=1.6;h=3.2;yaw=fixed",
+    "L=at;p=t18_roof#;x=0.4;y=-0.6;h=1.0;tilt=22;yaw=rand;col=1;mat=burnt",
+    "L=scatter;p=t18_beam#;n=5;r=3.2;h=0.3;yaw=rand;tilt=12;col=0;mat=burnt",
+    "L=at;fx=smoke;x=0.6;y=0.2;z=0.2;s=0.35"
+   ]
+  },
+  {
+   "name": "shepherd_hut",
+   "title": "Ruined shepherd's hut",
+   "text": "a ring of dry-stone walls (the kit's 3 m piece at 0.75: 2.2 m, 0.8 m high) open toward +X; if 926's pen (yaw=along) shows the wall's length is its Y, use along here",
+   "biomes": [
+    "hills",
+    "highland moorland",
+    "mountains",
+    "grasslands",
+    "tundras",
+    "volcanic tundra",
+    "rocky coastal",
+    "cold steppes"
+   ],
+   "weight": 1.0,
+   "pile": [
+    -0.8,
+    0,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=arc;p=n13_drystone#;n=6;r=2.6;a=180;span=290;s=0.75;yaw=tangent;keep=0.85",
+    "L=at;p=s12_bedding#;x=-1.0;y=0.6;h=0.15;yaw=rand;col=0",
+    "L=at;p=n13_turfstack#;x=-0.2;y=-1.6;s=0.5;yaw=rand",
+    "L=scatter;p=t18_beam#;n=2;r=2;h=0.2;yaw=rand;tilt=10;col=0"
+   ]
+  },
+  {
+   "name": "cave_hide",
+   "title": "Cave mouth with a hide door",
+   "text": "the cave's mouth at its +X (as ruins12 and scenery13 lay it); the hide stood up on its edge (lie=1, its X its height) beside the mouth, half drawn; 924 gave the cave its own shape as its collision, so she walks in",
+   "biomes": [
+    "hills",
+    "mountains",
+    "mountains and peaks",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "rocky coastal",
+    "highland moorland",
+    "volcanic tundra",
+    "volcanoes",
+    "geothermal caldera",
+    "glacial",
+    "arctic regions"
+   ],
+   "weight": 1.0,
+   "pile": [
+    -1.6,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=r12_cave#;x=-2.5;h=4.5;yaw=fixed;sink=60",
+    "L=at;p=s12_furrug#;x=0.4;y=1.4;h=2.0;lie=1;yaw=fixed;yawadd=90;col=0",
+    "L=at;p=campfire;x=1.8;y=-0.6;s=1;yaw=rand;col=0",
+    "L=scatter;p=bones;n=2;r=3;r0=1.5;h=0.4;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "abandoned_yurt",
+   "title": "Abandoned yurt",
+   "text": "the kit's yurt is closed (6 m across, its door a box at +X): the pile on a hide on its doorstep",
+   "biomes": [
+    "cold steppes",
+    "savannahs",
+    "grasslands",
+    "plains",
+    "tundras"
+   ],
+   "weight": 1.0,
+   "pile": [
+    3.7,
+    0.6,
+    0
+   ],
+   "covered": false,
+   "pois": [],
+   "parts": [
+    "L=at;p=n13_yurt#;s=1;yaw=fixed;col=1",
+    "L=at;p=s12_furrug#;x=3.9;y=0.6;h=0.1;yaw=rand;col=0",
+    "L=at;p=n13_sledge#;x=-1.0;y=4.4;s=1;yaw=rand",
+    "L=at;p=campfire;x=5.2;y=-2.0;s=1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "rock_shelter",
+   "title": "Rock shelter",
+   "text": "sites12's overhang (SM_Cliff01): which side overhangs is unmeasured; the cover trace decides",
+   "biomes": [
+    "mountains",
+    "mountains and peaks",
+    "canyons",
+    "mesas",
+    "canyon networks",
+    "rocky coastal",
+    "volcanoes",
+    "geothermal caldera",
+    "glacial",
+    "arctic regions"
+   ],
+   "weight": 1.0,
+   "pile": [
+    -0.4,
+    0,
+    0
+   ],
+   "covered": true,
+   "pois": [],
+   "parts": [
+    "L=at;p=s12_overhang#;x=-2.0;h=4.0;yaw=fixed",
+    "L=at;p=s12_furrug#;x=-0.4;y=0.6;h=0.1;yaw=rand;col=0",
+    "L=at;p=campfire;x=1.8;s=1;yaw=rand;col=0",
+    "L=arc;p=rock;n=3;r=2.6;a=0;span=120;s=0.25;yaw=rand;col=0"
+   ]
+  }
+ ]
+}

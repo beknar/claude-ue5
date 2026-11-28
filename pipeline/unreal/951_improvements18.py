@@ -19,6 +19,10 @@
                                     hidden Town.Collider; the wall's cut clamped to the frame's reach; the designs on the generator (GateDesigns18),
                                     the saved town built again (gates18_measured.json)
 
+    951_improvements18.py tents     phase 6: the wilds' tent spots' designs (SourceArt/wilderness/tents18.json) on the generator (TentDesigns18),
+                                    their new pieces as t18_<piece>#<n> by wild_tables.lay_table
+    951_improvements18.py tents_survey <dir>   their new pieces measured and pictured alone, from four sides, before their fronts are set
+
 Run on the editor with any level open: it opens brokenspire and saves it."""
 import sys, gc, json, os, math
 import unreal
@@ -468,7 +472,81 @@ def gates():
     del g
 
 
-PARTS = {"windows": windows, "stalls": stalls, "gates": gates}
+TENT_COPIES18 = ["SM_Tent_C", "SM_Tent_D", "SM_Tent", "SM_Fabrics_Tents_Item02", "SM_Fabrics_Tents_Item03", "SM_Fabrics_Tents_Item04", "SM_Fabrics_Tents_Item05",
+                 "SM_Fabrics_Tents_Item06", "SM_Fabrics_Tents_Item07", "SM_Fabrics_Tents_Item08", "SM_Tent_low", "SM_Tent_a", "SM_Tent_b", "SM_TarpCrate_01",
+                 "SM_TarpCrate_02", "SM_Camp_01", "SM_Camp_02", "SM_Camp_03_Blender", "SM_Camp_04_SM_Camp04", "SM_Camp_05_SM_Camp05", "SM_CoveredBoxes_Var1",
+                 "SM_CoveredBoxes_Var2", "SM_CoveredBoxes_Var3", "SM_Pole", "SM_WoodenWagon01", "SM_WoodenWagon02", "SM_RoofSolo", "SM_RoofShort"]
+TENTS = os.path.join(unreal.Paths.project_dir(), "SourceArt", "wilderness", "tents18.json")
+
+
+def tents_survey():
+    """the tents' new pieces measured and pictured alone (from +X, +Y, -X, -Y, in their base colour) before their fronts are set:
+    "951 tents_survey <dir>" writes <dir>/t18_<piece>_<n>_<view>.png and prints each mesh's box, simple shapes and trace flag"""
+    out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    J = json.load(open(TENTS, encoding="utf-8"))
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    sme = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    O = unreal.Vector(0.0, 0.0, 300000.0)
+    for name, paths in J["pieces"].items():
+        for i, p in enumerate(paths):
+            m = unreal.load_asset(p)
+            if not isinstance(m, unreal.StaticMesh): REPORT.append(f"tents_survey: {p} is no static mesh ({type(m).__name__})"); continue
+            b = m.get_bounding_box(); bs = m.get_editor_property("body_setup")
+            sz = b.max - b.min
+            REPORT.append(f"tents_survey: t18_{name}#{i + 1} {m.get_name()} size {sz.x:.0f} x {sz.y:.0f} x {sz.z:.0f} min ({b.min.x:.0f}, {b.min.y:.0f}, {b.min.z:.0f}) "
+                          f"simple {sme.get_simple_collision_count(m)} flag {bs.get_editor_property('collision_trace_flag') if bs else None} nanite {m.get_editor_property('nanite_settings').enabled}")
+            a = eas.spawn_actor_from_class(unreal.StaticMeshActor, O, unreal.Rotator(0, 0, 0))
+            try:
+                a.static_mesh_component.set_static_mesh(m)
+                c = (b.min + b.max) * 0.5; c = O + c
+                r = max(sz.x, sz.y, sz.z) * 1.1 + 50.0
+                for view, yaw in (("px", 180.0), ("py", -90.0), ("nx", 0.0), ("ny", 90.0)):
+                    d = unreal.Vector(math.cos(math.radians(yaw + 180.0)), math.sin(math.radians(yaw + 180.0)), 0.0)
+                    cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, c + d * r + unreal.Vector(0, 0, sz.z * 0.25), unreal.Rotator(roll=0, pitch=-12.0, yaw=yaw))
+                    try:
+                        comp = cam.capture_component2d
+                        rt = unreal.RenderingLibrary.create_render_target2d(world, 512, 512, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+                        comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
+                        comp.fov_angle = 60.0; comp.capture_every_frame = False; comp.capture_on_movement = False
+                        comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
+                        comp.show_only_actor_components(a)
+                        for _ in range(3): comp.capture_scene()
+                        unreal.RenderingLibrary.export_render_target(world, rt, out, f"t18_{name}_{i + 1}_{view}.png")
+                    finally:
+                        eas.destroy_actor(cam)
+            finally:
+                eas.destroy_actor(a)
+
+
+def tents():
+    """phase 6: the tent spots' designs (SourceArt/wilderness/tents18.json) on brokenspire's generator: their new pieces into WildPieces as
+    t18_<piece>#<n> (wild_tables.lay_table: a solid piece with no simple collision takes its own shape), the designs into TentDesigns18"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import importlib, wild_tables
+    importlib.reload(wild_tables)
+    def more(k, K):
+        x, y, z = (list(K.get("pile", [1.2, 0, 0])) + [0, 0, 0])[:3]
+        k.set_editor_property("pile", unreal.Vector(float(x), float(y), float(z)))
+        k.set_editor_property("covered", bool(K.get("covered", False)))
+        k.set_editor_property("pois", [unreal.Name(p) for p in K.get("pois", [])])
+    J, g = wild_tables.lay_table("tents18.json", "t18_", "tent_designs18", "designs", cls=unreal.RDTentDesign18, more=more)
+    for r in wild_tables.REPORT: REPORT.append("tents: " + r)
+    wild_tables.REPORT.clear()
+    # (the first run took the tents' own pieces for plants the wilds grow (tents18.json not yet among wild_tables' placed tables) and made
+    # solid copies of them: the copies nothing points at go)
+    used = {v.get_path_name().split(".")[0] for v in g.get_editor_property("wild_pieces").values() if v}
+    gone = []
+    for name in TENT_COPIES18:
+        c = f"{wild_tables.SOLID}/{name}_Solid"
+        if c not in used and EAL.does_asset_exist(c) and EAL.delete_asset(c): gone.append(name)
+    if gone: REPORT.append(f"tents: {len(gone)} solid copies of tents' pieces taken out")
+    n = len(g.get_editor_property("tent_designs18"))
+    assert n >= 20, f"tents: {n} designs"
+    REPORT.append(f"tents: {n} designs on brokenspire's generator")
+    del g
+
+
+PARTS = {"windows": windows, "stalls": stalls, "gates": gates, "tents": tents, "tents_survey": tents_survey}
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     if part: PARTS[part]()
 for r in REPORT: print("951", r)

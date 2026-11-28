@@ -4114,6 +4114,29 @@ public:
 	struct FWildLand { FVector2D At = FVector2D::ZeroVector; FString Type; float R = 1.f, R2 = 1.f, H = 0.f, Yaw = 0.f, Crater = 0.f; };
 	TArray<FWildLand> WildPartsLand;
 	float WildPartsGroundZ(const FVector& L) const;
+	// ---- the list of 2026-11-27's sixth phase (RDList18e.cpp, 951 tents): the tent spots' designs (rd.Tents18)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDTentDesign18> TentDesigns18;
+	/** a test's choice of design for every spot (-1 none) */
+	UPROPERTY(Transient, BlueprintReadWrite, Category = "RandomDungeon|List18") int32 TentDesignTest18 = -1;
+	/** the design a point of interest is laid as (-1: the old tent, or not a tent spot) */
+	int32 TentDesignFor18(const FRDWildPlace& P) const;
+	/** the old props loop's draw for one piece, laying nothing */
+	void TentDry18(const FString& Prefix, FRandomStream& R) const;
+	/** a spot's design laid round it from its own stream (into WildTentsLaid18); where its pile goes (cm) */
+	FVector LayTent18(class ARDWildChunk* C, const FRDWildPlace& P, int32 Di);
+	TArray<FRuinLaid> WildTentsLaid18;
+	int32 WildTents18 = 0;
+	/** tests: "<spot id>|<design index>|<design id>|<x m>|<y m>|<yaw>|<pieces>|<pile x m>|<pile y m>|<pile z cm>|<covered>" each laid spot */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> GetTents18() const;
+	/** tests: "<id>|<kind>|<x m>|<y m>|<biome>|<design or -1>" every tent spot of the world in a square */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> TentSpotsIn18(float Xm, float Ym, float HalfM) const;
+	/** tests: the things of the laid pile of a spot, then "@x|y|z" its place */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> TentLoot18(int32 Id) const;
+	/** tests: design Di laid at a point of a laid chunk with a pile of one Bread ("<id>|<pile x>|<y>|<z>" cm), and taken away again */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") FString LayTentTest18(int32 Di, float Xm, float Ym, float Yaw);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ClearTentTest18();
+	/** tests: "<1|0>|<piece>|<cm over the pile>" a trace up from a laid spot's pile meets its design's own pieces */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") FString TentCover18(int32 Id) const;
 	// ---- the list of 2026-11-12's fifth phase: the structures of the wilds (RDWildSite12.cpp, 924 sites) and their quests
 	/** the structures' kinds (924 sites, from SourceArt/wilderness/sites12.json): the world's SitesIn places them, a chunk lays
 	 *  them (LayWildSite) */

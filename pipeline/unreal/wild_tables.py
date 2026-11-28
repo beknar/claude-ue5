@@ -9,7 +9,7 @@ MAP = "/Game/RandomDungeon/Maps/brokenspire"
 REPORT = []
 SOLID = "/Game/RandomDungeon/Wild/Solid"
 # (the tables of placed things: their pieces are laid as places, not grown as plants)
-PLACED_TABLES = ("ruins12.json", "lairs12.json", "sites12.json", "quests12.json", "scenery13.json")
+PLACED_TABLES = ("ruins12.json", "lairs12.json", "sites12.json", "quests12.json", "scenery13.json", "tents18.json")
 # (meshes 924 once made solid in place that the biomes also grow as their instanced rocks: put back as they were (PR #57's review:
 # their instances would have taken per-triangle collision across whole regions); the ruins and lairs lay solid copies of them)
 RESTORE = ["/Game/FrozenNorseEnvironment/Meshes/SM_Boulder_01", "/Game/FrozenNorseEnvironment/Meshes/SM_Boulder_02",
