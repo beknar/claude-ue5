@@ -1111,3 +1111,20 @@ Rebuild note (the list of 2026-11-26's eighth phase): C++ only; check with `888_
 - every plant's height on its 2 m quad follows the drawn triangle's split, not a blend of the quad's corners.
 
 `888 scrub18` measures every bush on ground over 10 degrees in the hills, the mountains and the mountains and peaks against the drawn ground under its footprint (`GetWildFoliageGaps18`: the mesh box's bottom corners drawn in to 0.7; a tree's box is its crown, so trees are not judged), with the old rules and the new at the same place (`test_s18e.json`). Within 300 m the bushes' 95th percentile gaps went from 2 to 59 cm to under 3 cm, the largest from 59 cm to 10 cm (the hills' `SM_bush`; the bearberry's 7 cm), and as many bushes grow as before (the bearberry 552 against 551). Plants on far chunks drawn on 4 m or 8 m (past 250 m) still stand on the 2 m ground, over the coarse chord of a convex slope (bushes up to 1.9 m there, 2.3 m before): the bearberry grows near her only (TODO.md).
+
+## The list of 2026-11-27: the tent spots (its sixth phase)
+
+"The item locations in the wilderness that are under tents always look the same. Have at least 20 designs for these (tents, wrecked house, etc.)." The abandoned camps and guarded caches (the points of interest with a pile under a tent) are laid in 22 designs (`SourceArt/wilderness/tents18.json`, `951 tents`):
+
+- tents: the old camp's, the woodsman's bell tent, a hunter's awning, a canopy, a corded shade, a ridge tent, a canvas army tent, a striped stall, a frozen tent, a war tent, two tents round a fire;
+- shelters: a collapsed tent, a lean-to, a tarp on poles, a hide shelter, a covered wagon, an abandoned yurt, a cave's mouth with a hide, a rock shelter;
+- ruins: a wrecked house, a burned cottage, a shepherd's hut.
+
+Each is laid by the ruins' layout language from a stream of its own, its pile at the design's own point (inside the mouth, under the canopy, beside the fire). A biome takes only the designs that suit it: the frozen tent and the hide shelter in the cold, the yurt on the steppes, the wagon on open land. The spot's old props are still drawn from its stream, laying nothing, so every spot holds what it held before (`RD/RDList18e.cpp`); a guarded cache's guards stand off the design's walls. `rd.Tents18 0` lays the old tent.
+
+`888 tents18` (`test_t18c.json`):
+
+- **Census:** five 30 km squares (round Brokenspire, the arctic, the canyons, the tundras and the savannahs) hold 113,278 tent spots, and every design is among them.
+- **Loot:** at four camps near Brokenspire the pile's things are the same with the designs and with the old tent, each pile where its design puts it.
+- **Each design laid in turn:** its pile under cover where the design says (a trace onto the pile meets the design's own pieces), resting on the ground, reached on foot from 7 m in front, taken by F; a picture from its front.
+- **Frame rate:** the largest design (the wrecked house, 15 pieces) against the old tent, 30.0 against 8.2 to 8.3 frames a second. The readings wander: the first three after a design is laid read 8 a second.

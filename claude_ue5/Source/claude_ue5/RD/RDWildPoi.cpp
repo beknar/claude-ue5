@@ -59,7 +59,13 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 	if (!C || !WildPoiKinds.IsValidIndex(P.Poi)) return;
 	const FRDWildPoiKind& K = WildPoiKinds[P.Poi];
 	FRandomStream R((int32)FRDWildWorld::Hash(P.Id, 78, Wild->Seed));
-	auto Put = [&](const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide) { LayWildPiece(C, Prefix, At, Yaw, Scale, Sink, bCollide, K.Layer >= 2, R); };
+	// (the list of 2026-11-27's sixth phase: a tent spot of a design (RDList18e.cpp) still makes the old pieces' draws, laying nothing)
+	const int32 Tent18 = TentDesignFor18(P);
+	auto Put = [&](const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide)
+	{
+		if (Tent18 >= 0) TentDry18(Prefix, R);
+		else LayWildPiece(C, Prefix, At, Yaw, Scale, Sink, bCollide, K.Layer >= 2, R);
+	};
 	// ("prefix|count|ring radius m|scale|sink|collide"; radius 0: at its point, a little apart)
 	for (const FString& Ln : K.Props)
 	{
@@ -78,6 +84,8 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 			Put(F[0], At, Rr > 0.f ? FMath::RadiansToDegrees(A) + 180.f : P.Yaw + R.FRandRange(-25.f, 25.f), Sc > 0.f ? Sc : 1.f, Sink, bCollide);
 		}
 	}
+	// (its design laid from its own stream, and its pile's place)
+	const FVector TentPile = Tent18 >= 0 ? LayTent18(C, P, Tent18) : FVector::ZeroVector;
 	// ---- what it holds, who guards it
 	const bool bUsed = IsWildPoiUsed(P.Id);
 	if (!bUsed && (K.Use == TEXT("loot") || K.Use == TEXT("resource") || K.Use == TEXT("guarded")))
@@ -88,6 +96,7 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 		{
 			FVector At(P.At.X * 100.0 + 120.0, P.At.Y * 100.0, 0.0);
 			At.Z = WildGroundZ(At) + 40.f;
+			if (Tent18 >= 0) At = TentPile;
 			TArray<float> Wr; Wr.Init(-1.f, Got.Num());
 			LootPiles.RemoveAll([](const TObjectPtr<ARDLootPile>& Lp) { return !IsValid(Lp); });
 			if (ARDLootPile* Lp = DropLoot(At, Got, Wr))

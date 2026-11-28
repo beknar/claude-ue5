@@ -1065,6 +1065,21 @@ struct FRDWildRuinKind
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GapYaw = 0.f;
 };
 
+/** the list of 2026-11-27's sixth phase ("have at least 20 designs for these (tents, wrecked house, etc.)"): a design of the wilds' tent
+ *  spots (RDList18e.cpp; 951 tents from SourceArt/wilderness/tents18.json): a ruin kind's parts, biomes and weight, the points of interest
+ *  it lays for, where its pile lies in its frame and whether that point is under cover */
+USTRUCT(BlueprintType)
+struct FRDTentDesign18 : public FRDWildRuinKind
+{
+	GENERATED_BODY()
+	/** the pile's point in the design's frame (metres; +X its front, the spot's yaw), Z metres over the game's own 40 cm */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector Pile = FVector(1.2, 0.0, 0.0);
+	/** a trace up from the pile meets the design */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bCovered = false;
+	/** the points of interest's kinds it lays for (abandoned_camp, bandit_cache; none: both) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> Pois;
+};
+
 /** the list of 2026-11-12's fifth phase ("add these quest types that can be found in the wilderness ... they should have some
  *  kind of physical structure that holds them ... those structures can have containers, traps, hold prisoners"): a structure of
  *  the wilds (a cave system, a ruined fortress, a titan's carcass ...): a ruin kind's fields (its parts laid by the ruins'

@@ -1,0 +1,555 @@
+{
+ "tag": "t18c",
+ "plan": [
+  "tents18"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "tents18",
+   "ok": true,
+   "designs": 22,
+   "census": {
+    "squares": 5,
+    "spots": 113278,
+    "by_design": {
+     "tarp_poles": 8311,
+     "framed_tent": 7761,
+     "sherwood_tent": 8527,
+     "canvas_tent": 8302,
+     "cave_hide": 5678,
+     "fabric_tent": 3010,
+     "two_tents": 8345,
+     "collapsed_tent": 9653,
+     "old_tent": 9667,
+     "rock_shelter": 3552,
+     "war_tent": 4711,
+     "striped_tent": 3308,
+     "abandoned_yurt": 2976,
+     "marquee": 4390,
+     "burned_cottage": 4272,
+     "wrecked_house": 4324,
+     "covered_wagon": 4074,
+     "pavilion": 3840,
+     "shepherd_hut": 3055,
+     "frozen_tent": 1923,
+     "hide_shelter": 2446,
+     "lean_to": 1153
+    }
+   },
+   "unseen": [],
+   "loot": [
+    {
+     "id": 18891721,
+     "kind": "abandoned_camp",
+     "design": 12,
+     "things_1": [
+      "Straw Rope",
+      "Straw Rope",
+      "Straw Rope"
+     ],
+     "pile_off_cm": 0,
+     "laid": true,
+     "things_0": [
+      "Straw Rope",
+      "Straw Rope",
+      "Straw Rope"
+     ],
+     "same": true
+    },
+    {
+     "id": 18928622,
+     "kind": "abandoned_camp",
+     "design": 3,
+     "things_1": [
+      "Small Healing Potion"
+     ],
+     "pile_off_cm": 0,
+     "laid": true,
+     "things_0": [
+      "Small Healing Potion"
+     ],
+     "same": true
+    },
+    {
+     "id": 18916334,
+     "kind": "abandoned_camp",
+     "design": 15,
+     "things_1": [
+      "Bread",
+      "Bread",
+      "Small Healing Potion",
+      "Straw Rope"
+     ],
+     "pile_off_cm": 0,
+     "laid": true,
+     "things_0": [
+      "Bread",
+      "Bread",
+      "Small Healing Potion",
+      "Straw Rope"
+     ],
+     "same": true
+    },
+    {
+     "id": 19002340,
+     "kind": "abandoned_camp",
+     "design": 0,
+     "things_1": [
+      "Bread",
+      "Bread",
+      "Straw Rope",
+      "Straw Rope"
+     ],
+     "pile_off_cm": 0,
+     "laid": true,
+     "things_0": [
+      "Bread",
+      "Bread",
+      "Straw Rope",
+      "Straw Rope"
+     ],
+     "same": true
+    }
+   ],
+   "spot": [
+    1768,
+    1768
+   ],
+   "laid": {
+    "0": {
+     "name": "old_tent",
+     "pieces": 5,
+     "want_covered": false,
+     "covered": true,
+     "cover_piece": "SM_tent_1",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.28,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|1"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_00_old_tent.png"
+    },
+    "1": {
+     "name": "sherwood_tent",
+     "pieces": 7,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Tent",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.3,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|2"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_01_sherwood_tent.png"
+    },
+    "2": {
+     "name": "framed_tent",
+     "pieces": 4,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Tent_D",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.49,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|3"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_02_framed_tent.png"
+    },
+    "3": {
+     "name": "marquee",
+     "pieces": 5,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Tent_C",
+     "over_ground_cm": 39,
+     "walked_to_m": 2.05,
+     "walked": false,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|4"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_03_marquee.png"
+    },
+    "4": {
+     "name": "fabric_tent",
+     "pieces": 6,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Fabrics_Tents_Item08",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.5,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|5"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_04_fabric_tent.png"
+    },
+    "5": {
+     "name": "pavilion",
+     "pieces": 5,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Tent_low",
+     "over_ground_cm": 40,
+     "walked_to_m": 2.22,
+     "walked": false,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|6"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_05_pavilion.png"
+    },
+    "6": {
+     "name": "canvas_tent",
+     "pieces": 4,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Tent_a",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.41,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|7"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_06_canvas_tent.png"
+    },
+    "7": {
+     "name": "striped_tent",
+     "pieces": 5,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.48,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|8"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_07_striped_tent.png"
+    },
+    "8": {
+     "name": "frozen_tent",
+     "pieces": 5,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.4,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|9"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_08_frozen_tent.png"
+    },
+    "9": {
+     "name": "war_tent",
+     "pieces": 6,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Camp_04_SM_Camp04",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.47,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|10"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_09_war_tent.png"
+    },
+    "10": {
+     "name": "collapsed_tent",
+     "pieces": 6,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.41,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|11"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_10_collapsed_tent.png"
+    },
+    "11": {
+     "name": "lean_to",
+     "pieces": 5,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Awning_02",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.48,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|12"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_11_lean_to.png"
+    },
+    "12": {
+     "name": "tarp_poles",
+     "pieces": 8,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Ind_Aba_Tarp_Wrinkled_01",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.48,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|13"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_12_tarp_poles.png"
+    },
+    "13": {
+     "name": "hide_shelter",
+     "pieces": 4,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.44,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|14"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_13_hide_shelter.png"
+    },
+    "14": {
+     "name": "two_tents",
+     "pieces": 6,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.35,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|15"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_14_two_tents.png"
+    },
+    "15": {
+     "name": "covered_wagon",
+     "pieces": 5,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.44,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|16"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_15_covered_wagon.png"
+    },
+    "16": {
+     "name": "wrecked_house",
+     "pieces": 15,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.45,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|17"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_16_wrecked_house.png"
+    },
+    "17": {
+     "name": "burned_cottage",
+     "pieces": 11,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.5,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|18"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_17_burned_cottage.png"
+    },
+    "18": {
+     "name": "shepherd_hut",
+     "pieces": 10,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.42,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|19"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_18_shepherd_hut.png"
+    },
+    "19": {
+     "name": "cave_hide",
+     "pieces": 5,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Ind_Min_Cave",
+     "over_ground_cm": 40,
+     "walked_to_m": 1.69,
+     "walked": false,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|20"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_19_cave_hide.png"
+    },
+    "20": {
+     "name": "abandoned_yurt",
+     "pieces": 4,
+     "want_covered": false,
+     "covered": false,
+     "cover_piece": "-",
+     "over_ground_cm": 41,
+     "walked_to_m": 1.48,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|21"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_20_abandoned_yurt.png"
+    },
+    "21": {
+     "name": "rock_shelter",
+     "pieces": 6,
+     "want_covered": true,
+     "covered": true,
+     "cover_piece": "SM_Cliff01",
+     "over_ground_cm": 22,
+     "walked_to_m": 1.21,
+     "walked": true,
+     "prompt": "take the bread",
+     "f": "loot",
+     "new": [
+      "item|Bread|22"
+     ],
+     "took": true,
+     "pile_left": 0,
+     "pic": "wd_t18c_tents18_21_rock_shelter.png"
+    }
+   },
+   "fps": {
+    "old": 8.3,
+    "big": 8.2,
+    "old_again": 8.2,
+    "big_again": 30.0,
+    "big_design": "wrecked_house"
+   },
+   "failed": {}
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_t18c_tents18_00_old_tent.png",
+  "wd_t18c_tents18_01_sherwood_tent.png",
+  "wd_t18c_tents18_02_framed_tent.png",
+  "wd_t18c_tents18_03_marquee.png",
+  "wd_t18c_tents18_04_fabric_tent.png",
+  "wd_t18c_tents18_05_pavilion.png",
+  "wd_t18c_tents18_06_canvas_tent.png",
+  "wd_t18c_tents18_07_striped_tent.png",
+  "wd_t18c_tents18_08_frozen_tent.png",
+  "wd_t18c_tents18_09_war_tent.png",
+  "wd_t18c_tents18_10_collapsed_tent.png",
+  "wd_t18c_tents18_11_lean_to.png",
+  "wd_t18c_tents18_12_tarp_poles.png",
+  "wd_t18c_tents18_13_hide_shelter.png",
+  "wd_t18c_tents18_14_two_tents.png",
+  "wd_t18c_tents18_15_covered_wagon.png",
+  "wd_t18c_tents18_16_wrecked_house.png",
+  "wd_t18c_tents18_17_burned_cottage.png",
+  "wd_t18c_tents18_18_shepherd_hut.png",
+  "wd_t18c_tents18_19_cave_hide.png",
+  "wd_t18c_tents18_20_abandoned_yurt.png",
+  "wd_t18c_tents18_21_rock_shelter.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
