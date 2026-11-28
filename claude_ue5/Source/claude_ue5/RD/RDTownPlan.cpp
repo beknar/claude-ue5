@@ -1876,6 +1876,24 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 		FVector2D Mid2 = FVector2D::ZeroVector;
 		for (const FVector2D& P : TownBorder) Mid2 += P;
 		Mid2 /= FMath::Max(1, TownBorder.Num());
+		// (the list of 2026-11-27, gp18b: a piece's stretch in its frame (its Y along the wall) given in the mesh's own axes: AddPiece composes the
+		// piece's Adjust (a quarter turn for the castle wall) with the place by FTransform, whose scales multiply axis by axis, so the stretch
+		// went into the wall's thickness (114 to 125 cm) and every piece stayed its mesh's 315 cm: 17 cm between pieces along the whole wall,
+		// 22 cm open beside the gate where a run's segments were longer, and the lintel never across the gap)
+		auto WallScale = [&](const TCHAR* N, const FVector& S)
+		{
+			const FRDPiece* Pp = Pc(FName(N));
+			if (!Pp) return S;
+			const FQuat Q = Pp->Adjust.GetRotation();
+			FVector O;
+			for (int32 Ax = 0; Ax < 3; ++Ax)
+			{
+				FVector E = FVector::ZeroVector; E[Ax] = 1.0;
+				const FVector D = Q.RotateVector(E);
+				O[Ax] = FMath::Abs(D.X) * S.X + FMath::Abs(D.Y) * S.Y + FMath::Abs(D.Z) * S.Z;
+			}
+			return O;
+		};
 		for (int32 I = 0, J = TownBorder.Num() - 1; I < TownBorder.Num(); J = I++)
 		{
 			const FVector2D A = TownBorder[J], B = TownBorder[I];
@@ -1889,12 +1907,15 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 			// pieces and every one whose middle was within 1.6 m of the gate left out, a 6 m hole for a 4 m portcullis. The edge
 			// with the gate is laid in two runs, each stretched to meet the portcullis's sides)
 			const float GHalf = 202.f;
+			// (the list of 2026-11-27: the gate's design takes its length of wall each side of the gap for its frame)
+			const FRDGateDesign18* Gd18 = Generator->bWild ? Generator->GateDesignOf18() : nullptr;
+			const float GCut = GHalf + (Gd18 ? FMath::Max(0.f, Gd18->WallCut) : 0.f);
 			TArray<FVector2D, TInlineAllocator<2>> Runs;
 			{
 				double Tg = 0.0;
 				const double Dg = FMath::PointDistToSegment(FVector(TownGate.X, TownGate.Y, 0), FVector(A, 0.f), FVector(B, 0.f));
 				Tg = FVector2D::DotProduct(FVector2D(TownGate.X, TownGate.Y) - A, Dir);
-				if (Dg < 120.0 && Tg > GHalf && Tg < Le - GHalf) { Runs.Add(FVector2D(0.f, (float)Tg - GHalf)); Runs.Add(FVector2D((float)Tg + GHalf, Le)); }
+				if (Dg < 120.0 && Tg > GCut && Tg < Le - GCut) { Runs.Add(FVector2D(0.f, (float)Tg - GCut)); Runs.Add(FVector2D((float)Tg + GCut, Le)); }
 				else Runs.Add(FVector2D(0.f, Le));
 			}
 			for (const FVector2D& Run : Runs)
@@ -1915,20 +1936,28 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 					// one upper segment of three, by a hash of the place: until 2026-11-02 every piece was one with an arched doorway)
 					const uint32 Hh = HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(P.X), FMath::RoundToInt(P.Y))), 0x5117u);
 					const FVector Sc(1.f, (Seg + 12.f) / Wl, 1.f);
-					AddPiece(TEXT("Town.CityWall"), FTransform(FRotator(0, InYaw, 0), P, Sc));
-					AddPiece(Hh % 3 == 0 && Generator->Piece(TEXT("Town.CityWallSlit")) ? FName(TEXT("Town.CityWallSlit")) : FName(TEXT("Town.CityWall")), FTransform(FRotator(0, InYaw, 0), P + FVector(0, 0, Wh), Sc));
-					AddPiece(TEXT("Town.Parapet"), FTransform(FRotator(0, InYaw, 0), P + FVector(0, 0, 2 * Wh), Sc), true);
+					const bool bSlit = Hh % 3 == 0 && Generator->Piece(TEXT("Town.CityWallSlit"));
+					AddPiece(TEXT("Town.CityWall"), FTransform(FRotator(0, InYaw, 0), P, WallScale(TEXT("Town.CityWall"), Sc)));
+					AddPiece(bSlit ? FName(TEXT("Town.CityWallSlit")) : FName(TEXT("Town.CityWall")), FTransform(FRotator(0, InYaw, 0), P + FVector(0, 0, Wh), WallScale(bSlit ? TEXT("Town.CityWallSlit") : TEXT("Town.CityWall"), Sc)));
+					AddPiece(TEXT("Town.Parapet"), FTransform(FRotator(0, InYaw, 0), P + FVector(0, 0, 2 * Wh), WallScale(TEXT("Town.Parapet"), Sc)), true);
 				}
 			}
 			// (over the portcullis: the wall's upper part and its parapet across the gate, the portcullis rising into it)
-			if (Runs.Num() == 2 && Generator->bWild)
+			// (the list of 2026-11-27: the gate design's frame in the gap, and the stretched lintel over it only where the design keeps it)
+			if (Runs.Num() == 2 && Gd18)
+			{
+				FTransform Gw(FRotator(0, TownGateOut.Rotation().Yaw, 0), FVector(TownGate.X, TownGate.Y, Z0));
+				GateWallXf18(Gw);
+				LayGateFrame18(Gw);
+			}
+			if (Runs.Num() == 2 && Generator->bWild && (!Gd18 || Gd18->bLintel))
 			{
 				const FVector2D Pg2 = A + Dir * ((Runs[0].Y + Runs[1].X) * 0.5f);
 				const FVector Pg3(Pg2.X, Pg2.Y, Z0);
 				const float Lz = 530.f, Hz = FMath::Max(2.f * Wh - Lz, 20.f);
 				const FVector Sc(1.f, (2.f * GHalf + 14.f) / Wl, Hz / FMath::Max(Wh + 4.f, 1.f));
-				AddPiece(TEXT("Town.CityWall"), FTransform(FRotator(0, InYaw, 0), Pg3 + FVector(0, 0, Lz), Sc));
-				AddPiece(TEXT("Town.Parapet"), FTransform(FRotator(0, InYaw, 0), Pg3 + FVector(0, 0, 2 * Wh), FVector(1.f, (2.f * GHalf + 14.f) / Wl, 1.f)), true);
+				AddPiece(TEXT("Town.CityWall"), FTransform(FRotator(0, InYaw, 0), Pg3 + FVector(0, 0, Lz), WallScale(TEXT("Town.CityWall"), Sc)));
+				AddPiece(TEXT("Town.Parapet"), FTransform(FRotator(0, InYaw, 0), Pg3 + FVector(0, 0, 2 * Wh), WallScale(TEXT("Town.Parapet"), FVector(1.f, (2.f * GHalf + 14.f) / Wl, 1.f))), true);
 			}
 		}
 		// the gate: its frame across the gap, two leaves shut, a beam barring them, a blocker; open (frame only) when the

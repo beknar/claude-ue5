@@ -66,6 +66,26 @@ struct FRDStallDesign18
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FTransform> PartXf;
 };
 
+/** the list of 2026-11-27's fifth phase (951 gates, RDList18d.cpp): a town gate's design in the gate's frame (its way out +X, the wall along
+ *  Y, the 4 m gap about the origin): its frame's pieces (static), its leaf's pieces (the one portcullis mover), each placed by its piece's
+ *  Adjust and its own transform; how far the leaf rises, the length of wall it takes each side of the gap, whether the wall's stretched
+ *  lintel stands over it, and its levers' place along the wall */
+USTRUCT(BlueprintType)
+struct FRDGateDesign18
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") FName Id;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") bool bModern = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FName> Frame;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FTransform> FrameXf;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FName> Leaf;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FTransform> LeafXf;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float Lift = 275.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float WallCut = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") bool bLintel = true;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float LeverY = 320.f;
+};
+
 /** the list of 2026-11-27's third phase (951 windows, RDList18b.cpp): a window opening measured on its piece's or house mesh's own faces.
  *  Key: a window piece's name (Side 0: Box in the piece frame, X from its inner face to its outer, Y along the wall, Z up), or a village house
  *  mesh's path (Side 1 to 4: its +X, -X, +Y, -Y wall; Box's X the reveal's faces along that axis, Y the opening along the wall, Z up) */

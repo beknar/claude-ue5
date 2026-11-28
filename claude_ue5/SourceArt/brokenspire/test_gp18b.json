@@ -1,0 +1,148 @@
+{
+ "tag": "gp18b",
+ "plan": [
+  "gateprobe18"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "gateprobe18",
+   "ok": true,
+   "gate": {
+    "d": 0,
+    "id": "g01",
+    "frame": 0,
+    "leaf": 1,
+    "lift": 275.0,
+    "cut": 0.0,
+    "lintel": true,
+    "lever_y": 320.0,
+    "town": 0,
+    "seed": 758237311,
+    "x": 1650.0,
+    "y": -20700.0,
+    "yaw": -90.0
+   },
+   "pieces": [
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     -851,
+     -1,
+     180.0,
+     [
+      1.0,
+      1.0
+     ],
+     [
+      -957,
+      -843
+     ],
+     [
+      -308,
+      8
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     -538,
+     -49,
+     90.0,
+     [
+      1.0,
+      1.093
+     ],
+     [
+      -845,
+      -529
+     ],
+     [
+      -58,
+      67
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     -206,
+     -49,
+     90.0,
+     [
+      1.0,
+      1.093
+     ],
+     [
+      -512,
+      -197
+     ],
+     [
+      -58,
+      67
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     531,
+     -49,
+     90.0,
+     [
+      1.0,
+      1.093
+     ],
+     [
+      224,
+      540
+     ],
+     [
+      -58,
+      67
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     851,
+     1,
+     -0.0,
+     [
+      1.0,
+      1.0
+     ],
+     [
+      843,
+      957
+     ],
+     [
+      -8,
+      308
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     864,
+     -49,
+     90.0,
+     [
+      1.0,
+      1.093
+     ],
+     [
+      557,
+      873
+     ],
+     [
+      -58,
+      67
+     ]
+    ]
+   ],
+   "pic_-1": "bs_gp18b_gateprobe18_-1.png",
+   "pic_1": "bs_gp18b_gateprobe18_1.png"
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_gp18b_gateprobe18_-1.png",
+  "bs_gp18b_gateprobe18_1.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

@@ -13,6 +13,12 @@
                                     the editor's world and measured (one wider than the 2.6 m square drawn in), the designs and their trades on
                                     the generator (StallDesigns18); every trade suited by three or more of each style (asserted)
 
+    951_improvements18.py gates     phase 5: the towns' gates of 20 medieval and 4 modern designs (SourceArt/list18/gates18.json): each frame and
+                                    leaf part a piece (Gate18.<design>.f<n> / .l<n>; the first design's leaf the town's own Town.Gate), each part
+                                    measured alone in the editor's world: one over the passage takes no collision, every part's box outside it a
+                                    hidden Town.Collider; the wall's cut clamped to the frame's reach; the designs on the generator (GateDesigns18),
+                                    the saved town built again (gates18_measured.json)
+
 Run on the editor with any level open: it opens brokenspire and saves it."""
 import sys, gc, json, os, math
 import unreal
@@ -366,7 +372,94 @@ def stalls():
                   f"{sum(1 for n in pieces if n.startswith('Stall18.'))} pieces; the saved town built again (run 869 before a package)")
     del g
 
-PARTS = {"windows": windows, "stalls": stalls}
+GATES = os.path.join(unreal.Paths.project_dir(), "SourceArt", "list18", "gates18.json")
+
+
+PASS_Y, PASS_Z, PASS_X = 195.0, 420.0, 150.0
+
+
+def frame_colliders(gid, parts, names, xfs, pieces, at):
+    """g18a's frames: each part measured alone; a part over the passage (its box across |y| < 195 below 4.2 m within 1.5 m of the wall's line)
+    takes no collision (two arches stopped her in the open gate); every part's box outside the passage a hidden collider (Town.Collider, a
+    1 m cube on its bottom middle: several packs' meshes have no collision, and the wall beside them had holes). The frame's reach along
+    the wall on its shorter side"""
+    reach = {-1: 202.0, 1: 202.0}
+    names, xfs = list(names), list(xfs)
+    for i, (pc, px) in enumerate(parts):
+        lo, hi, acts = measure_design([(pc, px)], at)
+        for a in acts: eas.destroy_actor(a)
+        over = lo[1] < PASS_Y and hi[1] > -PASS_Y and lo[2] < PASS_Z and lo[0] < PASS_X and hi[0] > -PASS_X
+        if over and not pc.get_editor_property("actor_class"):
+            nm = str(names[i])
+            if nm.startswith("Gate18."): pc.set_editor_property("collision", False)
+        for sg in (-1, 1):
+            y0, y1 = (max(lo[1], 202.0), hi[1]) if sg > 0 else (lo[1], min(hi[1], -202.0))
+            if y1 - y0 < 5.0: continue
+            if sg > 0: reach[1] = max(reach[1], hi[1])
+            else: reach[-1] = max(reach[-1], -lo[1])
+            cx, cy = (lo[0] + hi[0]) / 2.0, (y0 + y1) / 2.0
+            names.append(unreal.Name("Town.Collider"))
+            xfs.append(unreal.Transform(location=unreal.Vector(cx, cy, lo[2]), rotation=unreal.Rotator(0, 0, 0),
+                                        scale=unreal.Vector(max(hi[0] - lo[0], 20.0) / 100.0, (y1 - y0) / 100.0, max(hi[2] - lo[2], 20.0) / 100.0)))
+    return names, xfs, min(reach[-1], reach[1])
+
+
+def gates():
+    """the towns' gates' designs (SourceArt/list18/gates18.json): each frame and leaf part a piece (Gate18.<design>.f<n> / .l<n>, Heaven's boxes
+    one piece a material placed by their own transform), the old gate (g01) the town's own Town.Gate as before; each design laid once in the
+    editor's world and its frame's and leaf's bounds recorded; the designs on the generator (GateDesigns18) and the saved town built again"""
+    les.load_level(MAP)
+    unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    data = json.load(open(GATES, encoding="utf-8"))
+    pieces = {str(k): v for k, v in g.get_editor_property("pieces").items() if not str(k).startswith("Gate18.")}
+    old = pieces.get("Town.Gate"); assert old and old.get_editor_property("mesh"), "951: the town's gate piece"
+    designs, report = [], []
+    at = unreal.Vector(20000, 0, 300000)
+    for d in data["designs"]:
+        ds = unreal.RDGateDesign18()
+        ds.set_editor_property("id", d["id"]); ds.set_editor_property("modern", d["style"] == "modern")
+        out = {}
+        for role, key in (("f", "frame"), ("l", "leaf")):
+            names, xfs, parts = [], [], []
+            for n, p in enumerate(d[key]):
+                assert not (role == "l" and p.get("actor")), f"951: {d['id']}'s leaf has a Blueprint (the mover lifts meshes)"
+                if d["id"] == "g01" and role == "l":
+                    nm, pc, px = "Town.Gate", old, IDENT          # (the gate of before, as the town has always laid it)
+                else:
+                    nm, pc, px = part_piece(p, pieces)
+                    # (a box shares the stands' piece of its material, Stall18.Box.<material>)
+                    if nm is None:
+                        nm = f"Gate18.{d['id']}.{role}{n}"; pieces[nm] = pc
+                names.append(unreal.Name(nm)); xfs.append(px); parts.append((pc, px))
+            lo, hi, acts = measure_design(parts, at) if parts else ([0] * 3, [0] * 3, [])
+            for a in acts: eas.destroy_actor(a)
+            out[key] = [round(v) for v in lo + hi]
+            if role == "f" and parts:
+                names, xfs, reach = frame_colliders(d["id"], parts, names, xfs, pieces, at)
+                out["reach"] = reach
+            ds.set_editor_property("frame" if role == "f" else "leaf", names)
+            ds.set_editor_property("frame_xf" if role == "f" else "leaf_xf", xfs)
+        # (the wall's run cut only as far as the frame reaches on its shorter side, less 5 cm: g18a's frames left the cut open between them and
+        # the wall)
+        cut = float(d["wall_cut_cm"])
+        if "reach" in out: cut = max(0.0, min(cut, out["reach"] - 202.0 - 5.0))
+        out["cut"] = round(cut)
+        ds.set_editor_property("lift", float(d["lift_cm"])); ds.set_editor_property("wall_cut", cut)
+        ds.set_editor_property("lintel", bool(d["lintel"])); ds.set_editor_property("lever_y", float(d.get("lever_y", 320)))
+        designs.append(ds)
+        report.append({"id": d["id"], "frame": out["frame"], "leaf": out["leaf"]})
+        REPORT.append(f"gates: {d['id']} {d['name']}: frame {len(d['frame'])} parts {out['frame']}, leaf {len(d['leaf'])} parts {out['leaf']}, lift {d['lift_cm']}, cut {d['wall_cut_cm']}")
+    g.set_editor_property("pieces", pieces)
+    g.set_editor_property("gate_designs18", designs)
+    g.build_start_section()
+    g.modify(); les.save_current_level()
+    with open(os.path.join(os.path.dirname(GATES), "gates18_measured.json"), "w", encoding="utf-8") as f: json.dump(report, f, indent=1)
+    REPORT.append(f"gates: {len(designs)} designs on brokenspire's generator, {sum(1 for n in pieces if n.startswith('Gate18.'))} pieces; the saved town built again (run 869 before a package)")
+    del g
+
+
+PARTS = {"windows": windows, "stalls": stalls, "gates": gates}
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     if part: PARTS[part]()
 for r in REPORT: print("951", r)

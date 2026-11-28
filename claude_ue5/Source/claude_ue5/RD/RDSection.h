@@ -1055,6 +1055,12 @@ private:
 	/** the list of 2026-11-26's third phase (RDList17b.cpp): the square's twelve stands, their trades and keepers (no draw of the plan's
 	 *  streams); a stand's FTownSpot::Bld is its trade, 16 added for a new one (its mesh by a hash) */
 	void PlanStalls17();
+	/** the list of 2026-11-27's fifth phase (RDList18d.cpp): the town gate design's frame, laid with the wall */
+	void LayGateFrame18(const FTransform& GateT);
+	/** the gate's frame on the wall's line through it: its foot there, its +X the wall's outward normal (false: no gate on the wall) */
+public:
+	bool GateWallXf18(FTransform& Out) const;
+private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();
 	bool LayStall18(const FTownSpot& Sp);
