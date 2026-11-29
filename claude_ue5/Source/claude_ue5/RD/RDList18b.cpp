@@ -7,7 +7,8 @@
 //     pieces' and village houses' own faces (951 windows: WindowHoles18), planks laid in rows across each (BoardMesh18, a plank of the packs,
 //     BoardAdjust18 turning it to the board's frame: thickness X, length Y, width Z), the rows overlapping, and one board across. Outside with
 //     the town (one instanced component), or the wild house; inside in the building's own level. The boards stop nothing but sight
-//     (Visibility only): the window's own collider holds her, and the inside boards stand in no furniture (left out where a laid piece is).
+//     (Visibility only): the window's own collider holds her; an inside board is left out where it would stand in a laid piece of furniture
+//     that lies across its line through the window (FilterBoards18), and kept, partly in a piece, where the piece covers only part of it.
 //   - rd.Windows18 0: list 17's room pictures and street cubes (RDList17e.cpp, RDBuilding17.cpp).
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
@@ -148,15 +149,37 @@ void ARDDungeonGenerator::BoardsOfHoles18(const FTransform& Frame, const TArray<
 	}
 }
 
-int32 ARDDungeonGenerator::FilterBoards18(TArray<FTransform>& Boards, const TArray<TPair<UStaticMesh*, FTransform>>& Laid) const
+int32 ARDDungeonGenerator::FilterBoards18(TArray<FTransform>& Boards, const TArray<TPair<UStaticMesh*, FTransform>>& Laid, const AActor* Furniture) const
 {
-	// (a board left out where it would stand in a piece of the room's furniture (that piece's own turned box), the boards' own pieces passed by)
+	// (a board left out where it would stand in a piece of the room's furniture (that piece's own turned box), the boards' own pieces passed by,
+	// and (with the furniture's actor given) only where that furniture is there to be seen instead: lines through the board's own place, across
+	// the wall, meet the actor's laid pieces at each of three points along the board (the 5.9 conversion's run: a shelf's box held three of a
+	// board's points while the shelf stood clear of the opening, and a Graymourne window showed the street). A board kept so may stand partly in
+	// a piece that covers only part of its opening: better than the street seen through it. Pieces laid without collision are not met.)
 	if (!BoardMesh18 || Boards.Num() == 0) return 0;
 	TArray<FRDL18bSolid> Solids;
 	for (const TPair<UStaticMesh*, FTransform>& P : Laid) if (P.Key && P.Key != BoardMesh18) Solids.Add({ P.Key->GetBoundingBox(), P.Value });
 	const FBox Bb = BoardMesh18->GetBoundingBox();
+	const FVector C = Bb.GetCenter(), E = Bb.GetExtent();
+	// (the board's thin axis is the way through the wall, its long axis along the opening)
+	const int32 Thin = E.X <= E.Y && E.X <= E.Z ? 0 : (E.Y <= E.Z ? 1 : 2), Long = E.X >= E.Y && E.X >= E.Z ? 0 : (E.Y >= E.Z ? 1 : 2);
+	auto Seen = [&](const FTransform& T)
+	{
+		if (!Furniture) return true;
+		const FVector Tn = T.TransformVectorNoScale(FVector(Thin == 0, Thin == 1, Thin == 2)).GetSafeNormal();
+		for (const float F : { -0.3f, 0.f, 0.3f })
+		{
+			const FVector Lv = FVector(Long == 0, Long == 1, Long == 2) * E[Long] * 2.f * F;
+			const FVector P = T.TransformPosition(C + Lv);
+			FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(RDBoardSeen18), true);
+			// (both ways from 1.2 m off: one start is outside the house, never inside a piece)
+			if (!Furniture->ActorLineTraceSingle(H, P + Tn * 120.f, P - Tn * 120.f, ECC_Visibility, Q)
+				&& !Furniture->ActorLineTraceSingle(H, P - Tn * 120.f, P + Tn * 120.f, ECC_Visibility, Q)) return false;
+		}
+		return true;
+	};
 	const int32 N0 = Boards.Num();
-	Boards.RemoveAll([&](const FTransform& T) { return RDL18bInSolid(Bb, T, Solids); });
+	Boards.RemoveAll([&](const FTransform& T) { return RDL18bInSolid(Bb, T, Solids) && Seen(T); });
 	return N0 - Boards.Num();
 }
 
@@ -212,50 +235,15 @@ int32 ARDDungeonGenerator::LayInnerBoards18(ARDSection* S, int32 BI, AActor* A)
 	if (const ARDSection::FBldRec17* Rc = S->BldRec17.Find(BI))
 		for (const TPair<FString, ARDSection::FBldRecPiece17>& Kv : Rc->Pieces)
 			for (const FTransform& T : Kv.Value.T) Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), T));
-	TArray<FRDL18bSolid> Solids;
-	for (const TPair<UStaticMesh*, FTransform>& P : Furn) if (P.Key && P.Key != BoardMesh18) Solids.Add({ P.Key->GetBoundingBox(), P.Value });
-	const FBox Bb = BoardMesh18 ? BoardMesh18->GetBoundingBox() : FBox(ForceInit);
-	// (a board left out for the furniture stays out only if the furniture is there to be seen instead: rays across the opening at the board's
-	// height, from the room out, all meet a piece of the building's level (the 5.9 conversion's run: a shelf's box held three of a board's
-	// points while the shelf stood clear of the opening, and 25 rays of a Graymourne window saw the street))
-	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDInnerBoards18), true);
-	if (APawn* P = UGameplayStatics::GetPlayerPawn(this, 0)) Q.AddIgnoredActor(P);
-	if (const FRDPiece* Cp = Piece(TEXT("Town.Collider")); Cp && Cp->Mesh)
-	{
-		TInlineComponentArray<UInstancedStaticMeshComponent*> Is(S);
-		for (UInstancedStaticMeshComponent* C : Is) if (C && C->GetStaticMesh() == Cp->Mesh) Q.AddIgnoredComponent(C);
-	}
-	if (UInstancedStaticMeshComponent* Ob = Boards18Out.Get()) Q.AddIgnoredComponent(Ob);
-	auto Covered = [&](const ARDSection::FTownWin16& Wn, const TArray<FBox>& Hs, const FTransform& Bt)
-	{
-		const FVector Pc = Wn.Xf.InverseTransformPosition(Bt.TransformPosition(Bb.GetCenter()));
-		for (const FBox& H : Hs)
-		{
-			if (Pc.Z < H.Min.Z - 8.f || Pc.Z > H.Max.Z + 8.f) continue;
-			const float Z = FMath::Clamp((float)Pc.Z, (float)H.Min.Z + 3.f, (float)H.Max.Z - 3.f);
-			for (int32 K = 0; K < 5; ++K)
-			{
-				const float Y = FMath::Lerp((float)H.Min.Y + 3.f, (float)H.Max.Y - 3.f, (K + 0.5f) / 5.f);
-				FHitResult Hit;
-				const FVector Pi = Wn.Xf.TransformPosition(FVector(H.Min.X - 40.f, Y, Z)), Po = Wn.Xf.TransformPosition(FVector(H.Max.X + 40.f, Y, Z));
-				if (!GetWorld()->LineTraceSingleByChannel(Hit, Pi, Po, ECC_Visibility, Q) || !Hit.GetActor() || (Hit.GetActor() != A && Hit.GetActor()->GetAttachParentActor() != A)) return false;
-			}
-		}
-		return true;
-	};
 	TArray<FTransform> All;
 	for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 	{
 		if (Wn.Bld != BI || IsGlassWindow18(S, Wn.Bld, Wn.Piece)) continue;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
-		TArray<FTransform> Wb;
-		BoardsOfHoles18(Wn.Xf, Hs, false, HashCombine(GetTypeHash(Wn.At), 1000u), Wb);
-		for (const FTransform& T : Wb)
-		{
-			if (BoardMesh18 && RDL18bInSolid(Bb, T, Solids) && Covered(Wn, Hs, T)) { ++Boards18InnerLeft; continue; }
-			All.Add(T);
-		}
+		BoardsOfHoles18(Wn.Xf, Hs, false, HashCombine(GetTypeHash(Wn.At), 1000u), All);
 	}
+	// (left out only where the furniture is there to be seen instead: FilterBoards18 with the building level's actor)
+	Boards18InnerLeft = FilterBoards18(All, Furn, A);
 	if (All.Num() == 0) return 0;
 	UInstancedStaticMeshComponent* H = RDL18bIsm(A, A->GetRootComponent(), BoardMesh18, All);
 	A->AddInstanceComponent(H);
@@ -370,6 +358,9 @@ FString ARDDungeonGenerator::TraceWindow18(int32 Index, bool bFromOutside, int32
 					FHitResult Hit; ++Rays;
 					if (!Wd->LineTraceSingleByChannel(Hit, bFromOutside ? Po : Pi, bFromOutside ? Pi : Po, ECC_Visibility, Q)) { ++None; continue; }
 					const UPrimitiveComponent* Hc = Hit.GetComponent();
+					// (from inside, what is met beyond the window's outer face is the street seen through it: counted as a ray meeting nothing
+					// (PR #155's review: "other" had taken a street thing as the furniture))
+					if (!bFromOutside && Wn.Xf.InverseTransformPosition(Hit.ImpactPoint).X > H.Max.X - 1.f) { ++None; continue; }
 					// (from outside, what stands before the window (a market tent, the invisible walking ground where the street rises to a low
 					// sill) is looked past: the ray is judged by what is behind it, a board or nothing (the 5.9 conversion's runs))
 					if (bFromOutside && Hc && !Hc->ComponentHasTag(TEXT("RDBoard18")))

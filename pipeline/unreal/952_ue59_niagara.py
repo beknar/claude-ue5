@@ -4,9 +4,9 @@ Systems saved by 5.8 hold compiled scripts of the old version, so every 5.9 edit
 play first asked for them (the generator's RequestCompile at play's start: 80 to 90 s queued, and the tests' first steps
 ran before it was done). Compiled once and saved, they load ready. Run it after importing a pack with Niagara systems.
 
-Args: [first] [count]: a slice of the systems under /Game in path order (default all), done in batches of 40, each
-compiled (URDEditorPlay.CompileNiagaraSystems, waiting for it) and saved. A system that will not compile is saved all the
-same (as 5.8 left it) and named. Prints one line per batch and a total.
+Args: [first] [count]: a slice of the systems under /Game in path order (default all), done in batches of 40, each asked
+to compile (URDEditorPlay.CompileNiagaraSystems, waiting for it) and saved. A compile's own failure is not reported here
+(the editor's log has it); a save that fails is named. Prints one line per batch and a total.
 """
 import gc
 import sys

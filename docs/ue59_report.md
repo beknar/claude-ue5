@@ -73,12 +73,13 @@ The repository itself on UE 5.9.0 Preview 2: what changed, and how it was tested
 - **The engine:** the `.uproject`'s `EngineAssociation` is "5.9"; `build_cpp.ps1`, `package_mistward.ps1`, `package_starship.ps1`, `799`, `ue_exec.py`, the hand-off launchers, `CLAUDE.md`, `README.md` and the documents name `UE_5.9`. The 5.8 engine's Fab plugins (`docs/assets.md`) are not in 5.9; nothing uses them.
 - **The build, with no warning left:** the Cascade module (`CascadeRuntime`) and plugin; the seven Cascade spawns through `UCascadeFunctionLibrary`; the three `int32` casts; `CountBits64` for a 64-bit mask (`RDList17.cpp`); `ReadFloat16Pixels` with `FReadSurfaceDataFlags`; the four C4701 locals given a value; the MCP ini section renamed.
 - **Python:** the 59 `TRACE_TYPE_QUERY1` / `2` uses are `ECC_VISIBILITY` / `ECC_CAMERA`; `EditorLevelLibrary` is gone from the pipeline.
-- **The assets:** `952` compiled and saved all 858 Niagara systems under `/Game` in 5.9 (0 failed), and `869` saved the materials' usages again. They no longer open in 5.8. In a fresh session 134 of the 183 systems play asks for load ready; 49 (MagicProjectilesVol4's and Hearthvale's) still compile once a session, why not found.
+- **The assets:** `952` asked all 858 Niagara systems under `/Game` to compile in 5.9 and saved them (0 saves failed; a compile's own failure is in the editor's log, not counted), and `869` saved the materials' usages again. They no longer open in 5.8. In a fresh session 134 of the 183 systems play asks for load ready; 49 (MagicProjectilesVol4's and Hearthvale's) still compile once a session, why not found.
 - **The tests:**
   - **The drivers wait for play to settle** (`868`, `884`, `888` through `settle_play.py`): no Niagara system still compiling (`URDEditorPlay::NiagaraCompilesPending`, which polls the ones nothing uses) and no set still building, before arming. A fresh session then settled in 1 to 7 s after the wilds' wait.
   - **`884 windows18`** waits for each city's boards, names what a stray ray meets (`TraceWindow18`'s fifth field), and from outside looks past what stands before a window (a market tent, the invisible walking ground where the street rises to a low sill).
   - **`884 panes17`** reads until the panes agree with the lights (they follow them half a second late), at 20:30: at 23:00 every household could be asleep and no light burn.
-- **A fault found on the way, fixed in the game:** an inside board left out for the furniture now stays out only when rays across the opening at its height all meet that furniture (`LayInnerBoards18`). A shelf's box had held three of a board's points while the shelf stood clear of the opening: a Graymourne window showed the street on 25 of its 525 inside rays.
+- **A fault found on the way, fixed in the game:** an inside board left out for the furniture (in the towns' buildings and the wild houses alike) now stays out only when the furniture lies across the board's own line through the window, at three points along it (`FilterBoards18`, a trace against the building level's actor only). A shelf's box had held three of a board's points while the shelf stood clear of the opening: a Graymourne window showed the street on 25 of its 525 inside rays. A board is now kept, partly in a piece, where the piece covers only part of it; a piece laid without collision never keeps a board out.
+- **PR #155's review:** the test's inside rays count what they meet beyond the window's outer face as seen through (before, any "other" passed, the street too, so the Graymourne fault would have passed the test).
 
 **The tests on 5.9, in the editor:**
 
@@ -88,7 +89,7 @@ The repository itself on UE 5.9.0 Preview 2: what changed, and how it was tested
 | `888 scrub18, lod16, closed17w, loading17, minimap17w, nanite16, trade16, tents18, giants18, giants18p` | all pass, first run |
 | `868 all` | as 5.8: the same 12 steps fail on both (section 4); `traps` failed once (the ward's throw read at 195 cm/s, sampled once a frame, as `.claude/rules/mistward.md` says) and passed with `tiers` |
 
-**The Shipping package** (`869`, then `package_mistward.ps1 -Test -Out buildsinal`):
+**The Shipping package** (`869`, then `package_mistward.ps1 -Test -Out builds\ue59final`):
 - **The cook:** 14 minutes (the copy's first 5.9 cook took 84); `BUILD SUCCESSFUL`, 0 errors, 162 warning lines (list 18's on 5.8: 161).
 - **The game:** 30.8 GB in 83 files.
 - **Its runs:** all 23 passed with no crash reports. The wilds' run out of Brokenspire's gate by its lever, the journey, a save and a load (0.0 m from where she saved), and 20 minutes' walk (3.87 km) at 61.5 to 84.2 frames a second (5.8: 62 to 89), its memory in use 6.5 GB at the start and 6.3 at the end. Peak memory 3.2 GB in the menu (5.8: 3.0), 5.8 to 7.6 elsewhere (5.8: 5.8 to 7.1).

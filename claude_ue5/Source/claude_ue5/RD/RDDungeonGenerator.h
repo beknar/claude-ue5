@@ -2441,7 +2441,7 @@ public:
 	void HolesOf18(FName Key, TArray<FBox>& Out, TArray<int32>* Sides = nullptr) const;
 	void BoardsFor18(const FTransform& Frame, const FBox& Hole, bool bOutside, uint32 Seed, TArray<FTransform>& Out, float MarginL = 8.f, float MarginR = 8.f) const;
 	void BoardsOfHoles18(const FTransform& Frame, const TArray<FBox>& Hs, bool bOutside, uint32 Seed, TArray<FTransform>& Out) const;
-	int32 FilterBoards18(TArray<FTransform>& Boards, const TArray<TPair<UStaticMesh*, FTransform>>& Laid) const;
+	int32 FilterBoards18(TArray<FTransform>& Boards, const TArray<TPair<UStaticMesh*, FTransform>>& Laid, const AActor* Furniture = nullptr) const;
 	void SyncWindowModes18();
 	int32 Wild17Boards18 = 0;
 	void TickBoards18(ARDSection* S);
