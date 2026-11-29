@@ -49,7 +49,7 @@ def fly_at(p, throttle=0.0, fire=False, missile=False, boost=False, gain=10.0, t
     (other than `target`) is flown round: the stick goes to the side its surface faces."""
     f = G["f"]; l = f.get_actor_location(); v = f.get_velocity(); sp = v.length()
     if sp > 500.0:
-        h = unreal.SystemLibrary.sphere_trace_single(G["w"], l, l + v.normal() * (sp * 1.7 + 2500.0), 520.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [f], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.sphere_trace_single(G["w"], l, l + v.normal() * (sp * 1.7 + 2500.0), 520.0, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [f], unreal.DrawDebugTrace.NONE, True)
         t = h.to_tuple() if h else None
         if t and t[0] and t[9] != target:
             n = t[7] if t[7].length() > 0.5 else (l - t[5]).normal()
@@ -72,7 +72,7 @@ def until_alive():
 def sight(target, ignore_extra=()):
     """is the way from the fighter to the target clear (the first thing a ray hits is the target itself)"""
     f = G["f"]; a = f.get_actor_location(); b = target.get_actor_location()
-    h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [f], unreal.DrawDebugTrace.NONE, True)
+    h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [f], unreal.DrawDebugTrace.NONE, True)
     if not h: return True
     t = h.to_tuple(); return (not t[0]) or t[9] == target
 def step_result(name, ok, **kw):
@@ -278,7 +278,7 @@ def step_collide():
     # afterwards: hands off for 3 s; it must be flying free (not grinding along the rock or stuck inside it)
     while now() - t1 < 3.0: yield
     moved = (f.get_actor_location() - p1).length(); hits_after = f.collisions - c0
-    h = unreal.SystemLibrary.line_trace_single(w_, f.get_actor_location(), f.get_actor_location() + V(0, 0, 1), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [f], unreal.DrawDebugTrace.NONE, True)
+    h = unreal.SystemLibrary.line_trace_single(w_, f.get_actor_location(), f.get_actor_location() + V(0, 0, 1), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [f], unreal.DrawDebugTrace.NONE, True)
     ok = st == "hit" and (hull_after < h0 or f.respawns > r0) and moved > 2000 and hits_after <= 4
     step_result("collide", ok, target=a.get_actor_label(), rock_radius_m=round(rr / 100), end=st, speed_at_hit=round(speed_hit), hull_before=round(h0), hull_after=round(hull_after), destroyed=f.respawns > r0,
                 moved_after_cm=round(moved), collisions=hits_after, seconds=round(t1 - t0, 1))

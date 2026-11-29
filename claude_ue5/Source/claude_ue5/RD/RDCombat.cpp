@@ -25,6 +25,7 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "CascadeFunctionLibrary.h"          // (UE 5.9: Cascade's spawns moved out of UGameplayStatics)
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -2419,8 +2420,8 @@ UFXSystemComponent* URDCombatComponent::SpawnFx(UFXSystemAsset* Asset, const FVe
 		C = AttachTo ? UNiagaraFunctionLibrary::SpawnSystemAttached(Ns, AttachTo, Socket, FVector::ZeroVector, FRotator::ZeroRotator, FVector(Scale), EAttachLocation::SnapToTarget, true, ENCPoolMethod::None)
 		             : UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Ns, At, Rot, FVector(Scale), true, true, ENCPoolMethod::None, false);
 	else if (UParticleSystem* Ps = Cast<UParticleSystem>(Asset))
-		C = AttachTo ? UGameplayStatics::SpawnEmitterAttached(Ps, AttachTo, Socket, FVector::ZeroVector, FRotator::ZeroRotator, FVector(Scale), EAttachLocation::SnapToTarget, true)
-		             : UGameplayStatics::SpawnEmitterAtLocation(this, Ps, At, Rot, FVector(Scale), true);
+		C = AttachTo ? UCascadeFunctionLibrary::SpawnEmitterAttached(Ps, AttachTo, Socket, FVector::ZeroVector, FRotator::ZeroRotator, FVector(Scale), EAttachLocation::SnapToTarget, true)
+		             : UCascadeFunctionLibrary::SpawnEmitterAtLocation(this, Ps, At, Rot, FVector(Scale), true);
 	if (C) SpellComps.Add(C);
 	return C;
 }

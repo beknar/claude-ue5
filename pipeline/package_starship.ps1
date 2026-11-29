@@ -11,7 +11,7 @@
 # Args: [-Config Shipping|Development] [-Out <directory>] [-Test] (run the packaged game's self test afterwards)
 param([string]$Config = "Shipping", [string]$Out = "", [switch]$Test)
 $repo = Split-Path -Parent $PSScriptRoot
-$ue = "E:\Program Files\Epic Games\UE_5.8"
+$ue = "E:\Program Files\Epic Games\UE_5.9"
 $proj = "$repo\claude_ue5\claude_ue5.uproject"
 if (-not $Out) { $Out = "$repo\builds\starship_level" }
 if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) { "close the editor first"; exit 1 }

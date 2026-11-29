@@ -17,6 +17,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Kismet/GameplayStatics.h"
+#include "CascadeFunctionLibrary.h"          // (UE 5.9: Cascade's spawns moved out of UGameplayStatics)
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
@@ -148,7 +149,7 @@ void ASSFighter::BeginPlay()
 				ENCPoolMethod::None, true))
 				Contrails.Add(C);
 		if (ThrusterPS)
-			if (UParticleSystemComponent* C = UGameplayStatics::SpawnEmitterAttached(ThrusterPS, Visual, NAME_None, T, ThrusterFXRotation, ThrusterFXScale, EAttachLocation::KeepRelativeOffset, false))
+			if (UParticleSystemComponent* C = UCascadeFunctionLibrary::SpawnEmitterAttached(ThrusterPS, Visual, NAME_None, T, ThrusterFXRotation, ThrusterFXScale, EAttachLocation::KeepRelativeOffset, false))
 				Contrails.Add(C);
 	}
 	UE_LOG(LogStarship, Log, TEXT("SSFIGHTER play: %d parts, %d cannons, %d missile rails, %d contrails, arena %s"), Parts.Num(), CannonMuzzles.Num(), MissileRails.Num(), Contrails.Num(),

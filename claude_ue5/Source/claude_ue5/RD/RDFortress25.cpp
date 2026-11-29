@@ -13,6 +13,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "Particles/ParticleSystem.h"
 #include "Kismet/GameplayStatics.h"
+#include "CascadeFunctionLibrary.h"          // (UE 5.9: Cascade's spawns moved out of UGameplayStatics)
 DEFINE_LOG_CATEGORY_STATIC(LogRDFortress25, Log, All);
 
 float RDClipLength(const UAnimationAsset* A);
@@ -92,7 +93,7 @@ void ARDMonster::ReleaseHeal()
 			if (UNiagaraComponent* C = UNiagaraFunctionLibrary::SpawnSystemAttached(N, T->GetRootComponent(), NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, FVector(1.f), EAttachLocation::KeepRelativeOffset, true, ENCPoolMethod::None, false))
 				C->SetVariableFloat(TEXT("User.Scale"), HealFxScale);
 		}
-		else if (UParticleSystem* Ps = Cast<UParticleSystem>(HealFx.Get())) UGameplayStatics::SpawnEmitterAttached(Ps, T->GetRootComponent(), NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, FVector(HealFxScale));
+		else if (UParticleSystem* Ps = Cast<UParticleSystem>(HealFx.Get())) UCascadeFunctionLibrary::SpawnEmitterAttached(Ps, T->GetRootComponent(), NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, FVector(HealFxScale));
 	}
 	UE_LOG(LogRDFortress25, Log, TEXT("RDFORTRESS25 %s healed %s: %.0f hit points (%d heals)"), *MonsterName.ToString(), *T->MonsterName.ToString(), Got, HealsGiven);
 }

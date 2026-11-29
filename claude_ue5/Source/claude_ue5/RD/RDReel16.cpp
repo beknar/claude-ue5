@@ -116,7 +116,7 @@ bool ARDDungeonGenerator::Reel16FindSpots()
 			const double An = 2.0 * PI * A / N, X = R * FMath::Cos(An), Y = R * FMath::Sin(An);
 			FRDWSample S; Wild->Sample(X, Y, S, false);
 			if (!(S.WaterKind >= 2 && S.WaterKind <= 4 && S.Water - S.H >= 2.f) || !Clear(X, Y)) continue;
-			double Best = 1e9; FVector2D Shore, Out;
+			double Best = 1e9; FVector2D Shore = FVector2D::ZeroVector, Out = FVector2D::ZeroVector;
 			for (int32 Ray = 0; Ray < 16; ++Ray)
 			{
 				const double Ra = Ray * PI / 8.0;

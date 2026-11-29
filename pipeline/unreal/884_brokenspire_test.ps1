@@ -45,7 +45,14 @@ for ($k = 0; $k -lt 24 -and -not $NoWildWait; $k++) {
     if ("$o" -match "READY True") { break }
     Start-Sleep 5
 }
-if (-not $NoWildWait) { Start-Sleep 8 }
+if (-not $NoWildWait) {
+    # (UE 5.9: a session's first play compiles its Niagara systems and builds its first set for minutes, and steps begun in that time read a
+    # town still building: armed once settle_play.py says play has settled, 6 minutes at most)
+    $settle = Join-Path $PSScriptRoot "settle_play.py"; $s0 = Get-Date; $so = ""
+    for ($k = 0; $k -lt 72; $k++) { $so = & $py $ex $settle 2>$null; if ("$so" -match "SETTLED True") { break }; Start-Sleep 5 }
+    "settled after {0:N0} s: {1}" -f ((Get-Date) - $s0).TotalSeconds, ("$so" -replace '.*(SETTLED.*)', '$1')
+    Start-Sleep 8
+}
 $o = & $py $ex (Join-Path $PSScriptRoot "884_brokenspire_test.py") $plan $tag 2>$null
 if (-not ("$o" -match "brokenspire test armed")) { & $py $ex -c $stop | Out-Null; Restore; & $py $ex -c $open 2>$null | Out-Null; "arm failed: $o"; exit 1 }
 $t = 0; $line = $null

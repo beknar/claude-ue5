@@ -575,7 +575,7 @@ def step_tiers():
     if near:
         b, _ = next(((b, k) for b, k in near if seal_out(s, b).x > 0), near[0]); out = seal_out(s, b)
         a0 = V(b.x - out.x * 150, b.y - out.y * 150, 110.0); a1 = V(b.x + out.x * 150, b.y + out.y * 150, 110.0)
-        h = unreal.SystemLibrary.capsule_trace_single(G["w"], a0, a1, 34.0, 80.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [p], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.capsule_trace_single(G["w"], a0, a1, 34.0, 80.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [p], unreal.DrawDebugTrace.NONE, True)
         hit = h.to_tuple() if h else None
         blocked = {"hit": bool(hit and hit[0]), "at_cm_from_border": round((hit[4].x - b.x) * out.x + (hit[4].y - b.y) * out.y, 1) if hit and hit[0] else None}
         p.set_actor_location(V(b.x - out.x * 260, b.y - out.y * 260, 100.0), False, True)

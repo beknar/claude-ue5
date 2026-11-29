@@ -19,9 +19,9 @@ namespace
 	/** a sign's figure: metres to 50 under a kilometre, a tenth of a km under ten, whole km beyond */
 	FString RDR14Dist(double M)
 	{
-		if (M < 950.0) return FString::Printf(TEXT("%d m"), FMath::Max(50, FMath::RoundToInt(M / 50.0) * 50));
+		if (M < 950.0) return FString::Printf(TEXT("%d m"), (int32)FMath::Max(50, FMath::RoundToInt(M / 50.0) * 50));
 		if (M < 9950.0) return FString::Printf(TEXT("%.1f km"), M / 1000.0);
-		return FString::Printf(TEXT("%d km"), FMath::RoundToInt(M / 1000.0));
+		return FString::Printf(TEXT("%d km"), (int32)FMath::RoundToInt(M / 1000.0));
 	}
 	/** a way found for a minor road: its points from the place's end to the join, and what its signs name */
 	struct FRDR14Link

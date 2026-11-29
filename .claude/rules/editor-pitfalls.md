@@ -42,3 +42,11 @@ paths:
 
 
 - **sf-city-level safety:** after changing anything walkable, re-run `708` (flood fill + barrier walls) and check it reports 0 remaining fall edges; the walk test (`709` plan, `710` in PIE) reports clipping, falls, doors and stuck legs.
+
+## UE 5.9 (the move of 2026-11-29, `docs/ue59_report.md`)
+
+- **Cascade is a plugin**: `UParticleSystem` and its spawns live in the `Cascade` plugin's `CascadeRuntime` module (in the module's dependencies and the uproject's plugins); spawn through `UCascadeFunctionLibrary`, not `UGameplayStatics`.
+- **`Printf`'s format is checked when it compiles**: `FMath::RoundToInt` / `FloorToInt` of a double are `int64`; given to `%d` they fail (C7595). Cast to `int32`.
+- **Python's trace channels have names**: `TraceTypeQuery.ECC_VISIBILITY` / `ECC_CAMERA` (the old `TRACE_TYPE_QUERY1` / `2`, the same values, warn); `EditorLevelLibrary` is `UnrealEditorSubsystem` / `LevelEditorSubsystem`.
+- **A Niagara system saved by 5.8 compiles again in every session** when play first asks for it: `952` compiles and saves them all; run it after importing a pack's systems.
+- **A session's first play is slow**: brokenspire's first load took 108 to 186 s against 5.8's 80. A test step reads what it measures once it is built (`IsBuilding()` false, its counters set), never after a fixed wait.

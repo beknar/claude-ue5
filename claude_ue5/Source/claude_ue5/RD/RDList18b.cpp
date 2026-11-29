@@ -212,14 +212,50 @@ int32 ARDDungeonGenerator::LayInnerBoards18(ARDSection* S, int32 BI, AActor* A)
 	if (const ARDSection::FBldRec17* Rc = S->BldRec17.Find(BI))
 		for (const TPair<FString, ARDSection::FBldRecPiece17>& Kv : Rc->Pieces)
 			for (const FTransform& T : Kv.Value.T) Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), T));
+	TArray<FRDL18bSolid> Solids;
+	for (const TPair<UStaticMesh*, FTransform>& P : Furn) if (P.Key && P.Key != BoardMesh18) Solids.Add({ P.Key->GetBoundingBox(), P.Value });
+	const FBox Bb = BoardMesh18 ? BoardMesh18->GetBoundingBox() : FBox(ForceInit);
+	// (a board left out for the furniture stays out only if the furniture is there to be seen instead: rays across the opening at the board's
+	// height, from the room out, all meet a piece of the building's level (the 5.9 conversion's run: a shelf's box held three of a board's
+	// points while the shelf stood clear of the opening, and 25 rays of a Graymourne window saw the street))
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDInnerBoards18), true);
+	if (APawn* P = UGameplayStatics::GetPlayerPawn(this, 0)) Q.AddIgnoredActor(P);
+	if (const FRDPiece* Cp = Piece(TEXT("Town.Collider")); Cp && Cp->Mesh)
+	{
+		TInlineComponentArray<UInstancedStaticMeshComponent*> Is(S);
+		for (UInstancedStaticMeshComponent* C : Is) if (C && C->GetStaticMesh() == Cp->Mesh) Q.AddIgnoredComponent(C);
+	}
+	if (UInstancedStaticMeshComponent* Ob = Boards18Out.Get()) Q.AddIgnoredComponent(Ob);
+	auto Covered = [&](const ARDSection::FTownWin16& Wn, const TArray<FBox>& Hs, const FTransform& Bt)
+	{
+		const FVector Pc = Wn.Xf.InverseTransformPosition(Bt.TransformPosition(Bb.GetCenter()));
+		for (const FBox& H : Hs)
+		{
+			if (Pc.Z < H.Min.Z - 8.f || Pc.Z > H.Max.Z + 8.f) continue;
+			const float Z = FMath::Clamp((float)Pc.Z, (float)H.Min.Z + 3.f, (float)H.Max.Z - 3.f);
+			for (int32 K = 0; K < 5; ++K)
+			{
+				const float Y = FMath::Lerp((float)H.Min.Y + 3.f, (float)H.Max.Y - 3.f, (K + 0.5f) / 5.f);
+				FHitResult Hit;
+				const FVector Pi = Wn.Xf.TransformPosition(FVector(H.Min.X - 40.f, Y, Z)), Po = Wn.Xf.TransformPosition(FVector(H.Max.X + 40.f, Y, Z));
+				if (!GetWorld()->LineTraceSingleByChannel(Hit, Pi, Po, ECC_Visibility, Q) || !Hit.GetActor() || (Hit.GetActor() != A && Hit.GetActor()->GetAttachParentActor() != A)) return false;
+			}
+		}
+		return true;
+	};
 	TArray<FTransform> All;
 	for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 	{
 		if (Wn.Bld != BI || IsGlassWindow18(S, Wn.Bld, Wn.Piece)) continue;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
-		BoardsOfHoles18(Wn.Xf, Hs, false, HashCombine(GetTypeHash(Wn.At), 1000u), All);
+		TArray<FTransform> Wb;
+		BoardsOfHoles18(Wn.Xf, Hs, false, HashCombine(GetTypeHash(Wn.At), 1000u), Wb);
+		for (const FTransform& T : Wb)
+		{
+			if (BoardMesh18 && RDL18bInSolid(Bb, T, Solids) && Covered(Wn, Hs, T)) { ++Boards18InnerLeft; continue; }
+			All.Add(T);
+		}
 	}
-	Boards18InnerLeft = FilterBoards18(All, Furn);
 	if (All.Num() == 0) return 0;
 	UInstancedStaticMeshComponent* H = RDL18bIsm(A, A->GetRootComponent(), BoardMesh18, All);
 	A->AddInstanceComponent(H);
@@ -314,6 +350,7 @@ FString ARDDungeonGenerator::TraceWindow18(int32 Index, bool bFromOutside, int32
 		if (++I != Index) continue;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
 		int32 Rays = 0, Board = 0, Other = 0, None = 0;
+		TArray<FString> OtherNames;          // (what the "other" rays met, a few by name: the 5.9 conversion's runs met something unnamed)
 		FCollisionQueryParams Q(SCENE_QUERY_STAT(RDTraceWindow18), true);
 		if (APawn* P = UGameplayStatics::GetPlayerPawn(Wd, 0)) Q.AddIgnoredActor(P);
 		// (the windows' hidden colliders (a box over each window piece's bounds) stand in every ray: left out, the boards and the pieces are met)
@@ -333,9 +370,30 @@ FString ARDDungeonGenerator::TraceWindow18(int32 Index, bool bFromOutside, int32
 					FHitResult Hit; ++Rays;
 					if (!Wd->LineTraceSingleByChannel(Hit, bFromOutside ? Po : Pi, bFromOutside ? Pi : Po, ECC_Visibility, Q)) { ++None; continue; }
 					const UPrimitiveComponent* Hc = Hit.GetComponent();
-					if (Hc && Hc->ComponentHasTag(TEXT("RDBoard18"))) ++Board; else ++Other;
+					// (from outside, what stands before the window (a market tent, the invisible walking ground where the street rises to a low
+					// sill) is looked past: the ray is judged by what is behind it, a board or nothing (the 5.9 conversion's runs))
+					if (bFromOutside && Hc && !Hc->ComponentHasTag(TEXT("RDBoard18")))
+					{
+						FCollisionQueryParams Q2 = Q;
+						for (int32 Again = 0; Again < 4 && Hc && !Hc->ComponentHasTag(TEXT("RDBoard18")); ++Again)
+						{
+							Q2.AddIgnoredComponent(Hc);
+							FHitResult H2;
+							if (!Wd->LineTraceSingleByChannel(H2, Po, Pi, ECC_Visibility, Q2)) { Hc = nullptr; break; }
+							Hit = H2; Hc = H2.GetComponent();
+						}
+						if (!Hc) { ++None; continue; }
+					}
+					if (Hc && Hc->ComponentHasTag(TEXT("RDBoard18"))) { ++Board; continue; }
+					++Other;
+					if (OtherNames.Num() < 4)
+					{
+						const UStaticMeshComponent* Sm = Cast<UStaticMeshComponent>(Hc);
+						OtherNames.AddUnique(FString::Printf(TEXT("%s.%s:%s@%.0f"), Hc && Hc->GetOwner() ? *Hc->GetOwner()->GetClass()->GetName() : TEXT("?"), Hc ? *Hc->GetName() : TEXT("?"),
+							Sm && Sm->GetStaticMesh() ? *Sm->GetStaticMesh()->GetName() : TEXT("-"), (Hit.ImpactPoint - (bFromOutside ? Po : Pi)).Size()));
+					}
 				}
-		return FString::Printf(TEXT("%d|%d|%d|%d"), Rays, Board, Other, None);
+		return FString::Printf(TEXT("%d|%d|%d|%d|%s"), Rays, Board, Other, None, *FString::Join(OtherNames, TEXT(";")));
 	}
 	return FString();
 }

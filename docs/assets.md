@@ -221,7 +221,7 @@ All in `random_dungeoncombat_level`. `claude_ue5/SourceArt/random_dungeon_combat
 | The Meshy biped; the JRPG characters Fem1, Fem3, Fem4 | generated with Meshy AI (supplied by the project owner) | L_Meshy_Meadow | `E:\code\claude-ue5\old models\jrpg-fem1-meshy.glb`<br>`E:\code\claude-ue5\old models\jrpg-fem3-meshy.glb`<br>`E:\code\claude-ue5\old models\jrpg-fem4-meshy.glb`<br>`E:\code\claude-ue5\claude_ue5\SourceArt\meshy_biped_src`<br>`E:\code\claude-ue5\claude_ue5\SourceArt\jrpg_fem1`<br>`E:\code\claude-ue5\claude_ue5\SourceArt\jrpg_fem3`<br>`E:\code\claude-ue5\claude_ue5\SourceArt\jrpg_fem4`<br>`E:\code\claude-ue5\claude_ue5\Content\Meshy`<br>`E:\code\claude-ue5\claude_ue5\Content\JRPG` |
 | fig4 | Epic Games MetaHuman, conformed to a 3D scan supplied by the project owner | L_Fig4_Studio, L_Fig4_Meadow | `E:\code\claude-ue5\claude_ue5\SourceArt\fig4`<br>`E:\code\claude-ue5\claude_ue5\Content\Fig4`<br>`E:\code\claude-ue5\claude_ue5\Content\MetaHumans\Fig4`<br>`E:\code\claude-ue5\claude_ue5\Content\MetaHumans\Common` |
 | UE5 mannequins (Manny, Quinn), the Third Person template and its animations | Epic Games (Unreal Engine) | locomotion retargeted onto every character; the template characters | `E:\code\claude-ue5\claude_ue5\Content\Characters\Mannequins`<br>`E:\code\claude-ue5\claude_ue5\Content\ThirdPerson`<br>`E:\code\claude-ue5\claude_ue5\Content\Input` |
-| Starter Content (P_Explosion), engine shapes, textures and materials, the HDRI Backdrop plugin | Epic Games (Unreal Engine) | starship_level explosions, the sci-fi city's sky, the gallery's stage, probes | `E:\code\claude-ue5\claude_ue5\Content\Feather\Demo\StarterContent`<br>`E:\Program Files\Epic Games\UE_5.8\Engine\Content`<br>`E:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Runtime\HDRIBackdrop` |
+| Starter Content (P_Explosion), engine shapes, textures and materials, the HDRI Backdrop plugin | Epic Games (Unreal Engine) | starship_level explosions, the sci-fi city's sky, the gallery's stage, probes | `E:\code\claude-ue5\claude_ue5\Content\Feather\Demo\StarterContent`<br>`E:\Program Files\Epic Games\UE_5.9\Engine\Content`<br>`E:\Program Files\Epic Games\UE_5.9\Engine\Plugins\Runtime\HDRIBackdrop` |
 | Saloon Interior (period-neutral furniture scans) | Quixel Megascans (Fab) | castle_level furniture | `I:\game assets\3d fab library data cache\VaultCache\SaloonInc266338d4316V1` |
 | Arial, Segoe UI Symbol | Microsoft (fonts installed with Windows) | the text drawn onto the demo reels and the monster gallery's labels | `C:\Windows\Fonts\arial.ttf`<br>`C:\Windows\Fonts\seguisym.ttf` |
 
@@ -577,7 +577,7 @@ Fab downloads in the launcher's vault (`I:\game assets\3d fab library data cache
 
 ## Engine plugins from Fab
 
-Installed into the engine (`UE_5.8/Engine/Plugins/Marketplace`), not into the project. None of them is used by the project's scripts. Cargo is KitBash3D's importer (see below).
+Installed into the 5.8 engine (`UE_5.8/Engine/Plugins/Marketplace`), not into the project; 5.9 has none of them (they would be installed again from Fab for 5.9). None of them is used by the project's scripts. Cargo is KitBash3D's importer (see below).
 
 | Plugin | Author | Version | Folder | What it does | Location on disk |
 |---|---|---|---|---|
@@ -761,9 +761,9 @@ Every directory the locations above are in, once each; none of them is inside an
 | `E:\code\claude-ue5\claude_ue5\Content` | the project's Unreal content: the packs added to it and the project's own folders |
 | `E:\code\claude-ue5\claude_ue5\SourceArt` | files the scripts made, converted or unpacked: characters' sources, Unity packs unpacked, converted sounds, interface art, fonts |
 | `E:\code\claude-ue5\old models` | the earlier Tripo and Meshy characters (`.glb`) |
-| `E:\Program Files\Epic Games\UE_5.8\Engine\Content` | the engine's own content (shapes, textures, materials) |
-| `E:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Marketplace` | engine plugins from Fab (Leartes Studios' tools, Cargo) |
-| `E:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Runtime\HDRIBackdrop` | the engine's HDRI Backdrop plugin |
+| `E:\Program Files\Epic Games\UE_5.9\Engine\Content` | the engine's own content (shapes, textures, materials) |
+| `E:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Marketplace` | engine plugins from Fab (Leartes Studios' tools, Cargo), in the 5.8 engine only |
+| `E:\Program Files\Epic Games\UE_5.9\Engine\Plugins\Runtime\HDRIBackdrop` | the engine's HDRI Backdrop plugin |
 | `G:\fab-quixel downloads` | archives not unpacked (not Unreal content; see above) |
 | `I:\game assets\3d epicgames media packs\VaultCache\FabLibrary` | Fab downloads as Unity packages or FBX files |
 | `I:\game assets\3d fab library data cache\VaultCache` | Fab downloads in Unreal's format (the launcher's vault) |

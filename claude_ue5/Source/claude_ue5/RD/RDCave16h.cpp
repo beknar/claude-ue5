@@ -623,7 +623,7 @@ FString ARDDungeonGenerator::DebugNearestTower16(float Xm, float Ym) const
 {
 	FVector2D S; double D = 0.0;
 	if (!IsWildReady() || !NearestTowerSite15(FVector2D(Xm, Ym), 2, S, D)) return FString();
-	return FString::Printf(TEXT("%d|%d|%.0f|%.0f|%.0f"), FMath::FloorToInt(S.X / WildLandmarkCellM), FMath::FloorToInt(S.Y / WildLandmarkCellM), S.X, S.Y, D);
+	return FString::Printf(TEXT("%d|%d|%.0f|%.0f|%.0f"), (int32)FMath::FloorToInt(S.X / WildLandmarkCellM), (int32)FMath::FloorToInt(S.Y / WildLandmarkCellM), S.X, S.Y, D);
 }
 
 void ARDDungeonGenerator::GatherPlacesAndSites16(const FVector2D& At, double RadiusM, TArray<FRDWildPlace>& Out) const

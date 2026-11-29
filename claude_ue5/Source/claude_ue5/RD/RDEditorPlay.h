@@ -17,4 +17,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static bool PlayInNewWindow(int32 W = 1280, int32 H = 720);
 	/** the level editor's viewports drawn live or not (they are put back to live with true) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 SetLevelViewportsRealtime(bool bOn);
+	/** (UE 5.9: systems saved by 5.8 hold compiled data of the old version, so every session compiled them again when play
+	 * asked (952)): asks each to compile and waits for it; returns how many were asked. The caller saves them. */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 CompileNiagaraSystems(const TArray<class UNiagaraSystem*>& Systems, bool bForce = false);
+	/** how many loaded Niagara systems still wait on a compile: the test drivers wait for 0 before arming (a 5.9 session's first play
+	 * compiles for minutes, and a step begun in it read a town still building) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 NiagaraCompilesPending();
 };

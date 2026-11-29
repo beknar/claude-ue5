@@ -1,0 +1,4739 @@
+{
+ "tag": "m59d",
+ "plan": [
+  "windows18",
+  "stalls18",
+  "gates18",
+  "gateprobe18",
+  "building17",
+  "closed17",
+  "panes17",
+  "services",
+  "shops17",
+  "minimap17",
+  "nanite16"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "windows18",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1166,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 18690,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1166,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 37850,
+     "bare_out": 0,
+     "board_out": 37850,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 648,
+       "left_out": 0,
+       "rays": 1800,
+       "bare": 0,
+       "board": 1800,
+       "other": 0,
+       "met": [],
+       "pic_in": "bs_m59d_windows18_Brokenspire_in.png"
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 429,
+       "left_out": 0,
+       "rays": 825,
+       "bare": 0,
+       "board": 825,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 321,
+       "left_out": 0,
+       "rays": 725,
+       "bare": 0,
+       "board": 725,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_m59d_windows18_Brokenspire_out.png"
+    },
+    "Vel Morrath": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1448,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 21634,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1448,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 50250,
+     "bare_out": 0,
+     "board_out": 50250,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 882,
+       "left_out": 0,
+       "rays": 2450,
+       "bare": 0,
+       "board": 2450,
+       "other": 0,
+       "met": [],
+       "pic_in": "bs_m59d_windows18_Vel_Morrath_in.png"
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 329,
+       "left_out": 0,
+       "rays": 725,
+       "bare": 0,
+       "board": 715,
+       "other": 10,
+       "met": [
+        "Actor.InstancedStaticMeshComponent_0:SM_Kit_Fireplace15@19"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 323,
+       "left_out": 0,
+       "rays": 775,
+       "bare": 0,
+       "board": 775,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_m59d_windows18_Vel_Morrath_out.png"
+    },
+    "Ashenreach": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1442,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 21491,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1442,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 49775,
+     "bare_out": 0,
+     "board_out": 49775,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 828,
+       "left_out": 0,
+       "rays": 2300,
+       "bare": 0,
+       "board": 2300,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 345,
+       "left_out": 0,
+       "rays": 725,
+       "bare": 0,
+       "board": 722,
+       "other": 3,
+       "met": [
+        "RDSection.TownWalk:-@5",
+        "RDSection.TownWalk:-@8",
+        "RDSection.TownWalk:-@11"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 372,
+       "left_out": 0,
+       "rays": 900,
+       "bare": 0,
+       "board": 900,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_m59d_windows18_Ashenreach_out.png"
+    },
+    "Graymourne": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1701,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 26438,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1701,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 52750,
+     "bare_out": 0,
+     "board_out": 52750,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 684,
+       "left_out": 0,
+       "rays": 1900,
+       "bare": 0,
+       "board": 1900,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 338,
+       "left_out": 0,
+       "rays": 650,
+       "bare": 0,
+       "board": 650,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 352,
+       "left_out": 0,
+       "rays": 800,
+       "bare": 0,
+       "board": 800,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_m59d_windows18_Graymourne_out.png"
+    },
+    "Kethrys Spire": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1778,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 26469,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1778,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 61225,
+     "bare_out": 0,
+     "board_out": 61225,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 612,
+       "left_out": 0,
+       "rays": 1700,
+       "bare": 0,
+       "board": 1700,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 329,
+       "left_out": 0,
+       "rays": 725,
+       "bare": 0,
+       "board": 711,
+       "other": 14,
+       "met": [
+        "Actor.InstancedStaticMeshComponent_1:SM_Kit_ShelfRack@27",
+        "Actor.InstancedStaticMeshComponent_0:SM_Kit_Fireplace15@19"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 323,
+       "left_out": 0,
+       "rays": 775,
+       "bare": 0,
+       "board": 775,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_m59d_windows18_Kethrys_Spire_out.png"
+    },
+    "Heaven": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 0,
+      "glass": 2483,
+      "unmeasured": 0,
+      "outside": 0,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 2483,
+     "glass": 2483,
+     "panes17": 0,
+     "rays_out": 0,
+     "bare_out": 0,
+     "board_out": 0,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [],
+     "pic_glass": "bs_m59d_windows18_Heaven_glass.png"
+    }
+   },
+   "fps_boards": {
+    "on": {
+     "fps": 24.2,
+     "p95_ms": 67.6
+    },
+    "off": {
+     "fps": 27.9,
+     "p95_ms": 42.9
+    },
+    "on2": {
+     "fps": 29.7,
+     "p95_ms": 37.6
+    }
+   },
+   "immersive_board_components": 0
+  },
+  {
+   "step": "stalls18",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "stands": 12,
+     "designs": [
+      "m11",
+      "m10",
+      "m01",
+      "m07",
+      "m14",
+      "m06",
+      "m09",
+      "m12",
+      "m08",
+      "m19",
+      "m03",
+      "m20"
+     ],
+     "distinct": 12,
+     "wrong_style": 0,
+     "unsuited": [],
+     "footprints": [
+      {
+       "n": 13,
+       "x": [
+        -108,
+        118
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m11",
+       "want": 13
+      },
+      {
+       "n": 8,
+       "x": [
+        -102,
+        90
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m10",
+       "want": 8
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m01",
+       "want": 0
+      },
+      {
+       "n": 10,
+       "x": [
+        -107,
+        128
+       ],
+       "y": [
+        -121,
+        121
+       ],
+       "keeper_blocked": false,
+       "id": "m07",
+       "want": 10
+      },
+      {
+       "n": 10,
+       "x": [
+        -102,
+        129
+       ],
+       "y": [
+        -105,
+        115
+       ],
+       "keeper_blocked": false,
+       "id": "m14",
+       "want": 10
+      },
+      {
+       "n": 10,
+       "x": [
+        -71,
+        85
+       ],
+       "y": [
+        -128,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m06",
+       "want": 10
+      },
+      {
+       "n": 5,
+       "x": [
+        -97,
+        127
+       ],
+       "y": [
+        -125,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m09",
+       "want": 5
+      },
+      {
+       "n": 11,
+       "x": [
+        -107,
+        129
+       ],
+       "y": [
+        -126,
+        96
+       ],
+       "keeper_blocked": false,
+       "id": "m12",
+       "want": 11
+      },
+      {
+       "n": 10,
+       "x": [
+        -108,
+        114
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m08",
+       "want": 10
+      },
+      {
+       "n": 14,
+       "x": [
+        -109,
+        114
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m19",
+       "want": 14
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m03",
+       "want": 0
+      },
+      {
+       "n": 10,
+       "x": [
+        -110,
+        125
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m20",
+       "want": 10
+      }
+     ],
+     "parts_missing": [],
+     "outside": [],
+     "opened": 12,
+     "stalls17": 12
+    },
+    "Vel Morrath": {
+     "stands": 12,
+     "designs": [
+      "m11",
+      "m15",
+      "m09",
+      "m06",
+      "m01",
+      "m05",
+      "m13",
+      "m19",
+      "m07",
+      "m10",
+      "m08",
+      "m18"
+     ],
+     "distinct": 12,
+     "wrong_style": 0,
+     "unsuited": [],
+     "footprints": [
+      {
+       "n": 13,
+       "x": [
+        -108,
+        118
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m11",
+       "want": 13
+      },
+      {
+       "n": 5,
+       "x": [
+        -71,
+        126
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m15",
+       "want": 5
+      },
+      {
+       "n": 5,
+       "x": [
+        -97,
+        127
+       ],
+       "y": [
+        -125,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m09",
+       "want": 5
+      },
+      {
+       "n": 10,
+       "x": [
+        -71,
+        85
+       ],
+       "y": [
+        -128,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m06",
+       "want": 10
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m01",
+       "want": 0
+      },
+      {
+       "n": 12,
+       "x": [
+        -91,
+        91
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m05",
+       "want": 12
+      },
+      {
+       "n": 12,
+       "x": [
+        -110,
+        127
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m13",
+       "want": 12
+      },
+      {
+       "n": 14,
+       "x": [
+        -109,
+        114
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m19",
+       "want": 14
+      },
+      {
+       "n": 10,
+       "x": [
+        -107,
+        128
+       ],
+       "y": [
+        -121,
+        121
+       ],
+       "keeper_blocked": false,
+       "id": "m07",
+       "want": 10
+      },
+      {
+       "n": 8,
+       "x": [
+        -102,
+        90
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m10",
+       "want": 8
+      },
+      {
+       "n": 10,
+       "x": [
+        -108,
+        114
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m08",
+       "want": 10
+      },
+      {
+       "n": 10,
+       "x": [
+        -107,
+        73
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m18",
+       "want": 10
+      }
+     ],
+     "parts_missing": [],
+     "outside": [],
+     "opened": 12,
+     "stalls17": 12
+    },
+    "Ashenreach": {
+     "stands": 12,
+     "designs": [
+      "m11",
+      "m14",
+      "m05",
+      "m09",
+      "m16",
+      "m17",
+      "m08",
+      "m01",
+      "m19",
+      "m03",
+      "m02",
+      "m15"
+     ],
+     "distinct": 12,
+     "wrong_style": 0,
+     "unsuited": [],
+     "footprints": [
+      {
+       "n": 13,
+       "x": [
+        -108,
+        118
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m11",
+       "want": 13
+      },
+      {
+       "n": 10,
+       "x": [
+        -102,
+        129
+       ],
+       "y": [
+        -105,
+        115
+       ],
+       "keeper_blocked": false,
+       "id": "m14",
+       "want": 10
+      },
+      {
+       "n": 12,
+       "x": [
+        -91,
+        91
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m05",
+       "want": 12
+      },
+      {
+       "n": 5,
+       "x": [
+        -97,
+        127
+       ],
+       "y": [
+        -125,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m09",
+       "want": 5
+      },
+      {
+       "n": 7,
+       "x": [
+        -107,
+        123
+       ],
+       "y": [
+        -125,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m16",
+       "want": 7
+      },
+      {
+       "n": 10,
+       "x": [
+        -105,
+        123
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m17",
+       "want": 10
+      },
+      {
+       "n": 10,
+       "x": [
+        -108,
+        114
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m08",
+       "want": 10
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m01",
+       "want": 0
+      },
+      {
+       "n": 14,
+       "x": [
+        -109,
+        114
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m19",
+       "want": 14
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m03",
+       "want": 0
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m02",
+       "want": 0
+      },
+      {
+       "n": 5,
+       "x": [
+        -71,
+        126
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m15",
+       "want": 5
+      }
+     ],
+     "parts_missing": [],
+     "outside": [],
+     "opened": 12,
+     "stalls17": 12
+    },
+    "Graymourne": {
+     "stands": 12,
+     "designs": [
+      "m07",
+      "m13",
+      "m14",
+      "m09",
+      "m16",
+      "m06",
+      "m02",
+      "m08",
+      "m12",
+      "m18",
+      "m20",
+      "m15"
+     ],
+     "distinct": 12,
+     "wrong_style": 0,
+     "unsuited": [],
+     "footprints": [
+      {
+       "n": 10,
+       "x": [
+        -107,
+        128
+       ],
+       "y": [
+        -121,
+        121
+       ],
+       "keeper_blocked": false,
+       "id": "m07",
+       "want": 10
+      },
+      {
+       "n": 12,
+       "x": [
+        -110,
+        127
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m13",
+       "want": 12
+      },
+      {
+       "n": 10,
+       "x": [
+        -102,
+        129
+       ],
+       "y": [
+        -105,
+        115
+       ],
+       "keeper_blocked": false,
+       "id": "m14",
+       "want": 10
+      },
+      {
+       "n": 5,
+       "x": [
+        -97,
+        127
+       ],
+       "y": [
+        -125,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m09",
+       "want": 5
+      },
+      {
+       "n": 7,
+       "x": [
+        -107,
+        123
+       ],
+       "y": [
+        -125,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m16",
+       "want": 7
+      },
+      {
+       "n": 10,
+       "x": [
+        -71,
+        85
+       ],
+       "y": [
+        -128,
+        129
+       ],
+       "keeper_blocked": false,
+       "id": "m06",
+       "want": 10
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m02",
+       "want": 0
+      },
+      {
+       "n": 10,
+       "x": [
+        -108,
+        114
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m08",
+       "want": 10
+      },
+      {
+       "n": 11,
+       "x": [
+        -107,
+        129
+       ],
+       "y": [
+        -126,
+        96
+       ],
+       "keeper_blocked": false,
+       "id": "m12",
+       "want": 11
+      },
+      {
+       "n": 10,
+       "x": [
+        -107,
+        73
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m18",
+       "want": 10
+      },
+      {
+       "n": 10,
+       "x": [
+        -110,
+        125
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m20",
+       "want": 10
+      },
+      {
+       "n": 5,
+       "x": [
+        -71,
+        126
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m15",
+       "want": 5
+      }
+     ],
+     "parts_missing": [],
+     "outside": [],
+     "opened": 12,
+     "stalls17": 12
+    },
+    "Kethrys Spire": {
+     "stands": 12,
+     "designs": [
+      "m10",
+      "m15",
+      "m03",
+      "m01",
+      "m14",
+      "m18",
+      "m05",
+      "m17",
+      "m02",
+      "m04",
+      "m13",
+      "m19"
+     ],
+     "distinct": 12,
+     "wrong_style": 0,
+     "unsuited": [],
+     "footprints": [
+      {
+       "n": 8,
+       "x": [
+        -102,
+        90
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m10",
+       "want": 8
+      },
+      {
+       "n": 5,
+       "x": [
+        -71,
+        126
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m15",
+       "want": 5
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m03",
+       "want": 0
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m01",
+       "want": 0
+      },
+      {
+       "n": 10,
+       "x": [
+        -102,
+        129
+       ],
+       "y": [
+        -105,
+        115
+       ],
+       "keeper_blocked": false,
+       "id": "m14",
+       "want": 10
+      },
+      {
+       "n": 10,
+       "x": [
+        -107,
+        73
+       ],
+       "y": [
+        -127,
+        127
+       ],
+       "keeper_blocked": false,
+       "id": "m18",
+       "want": 10
+      },
+      {
+       "n": 12,
+       "x": [
+        -91,
+        91
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m05",
+       "want": 12
+      },
+      {
+       "n": 10,
+       "x": [
+        -105,
+        123
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m17",
+       "want": 10
+      },
+      {
+       "n": 0,
+       "x": [
+        1000000000,
+        -1000000000
+       ],
+       "y": [
+        1000000000,
+        -1000000000
+       ],
+       "keeper_blocked": false,
+       "id": "m02",
+       "want": 0
+      },
+      {
+       "n": 7,
+       "x": [
+        -93,
+        126
+       ],
+       "y": [
+        -128,
+        128
+       ],
+       "keeper_blocked": false,
+       "id": "m04",
+       "want": 7
+      },
+      {
+       "n": 12,
+       "x": [
+        -110,
+        127
+       ],
+       "y": [
+        -126,
+        126
+       ],
+       "keeper_blocked": false,
+       "id": "m13",
+       "want": 12
+      },
+      {
+       "n": 14,
+       "x": [
+        -109,
+        114
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "m19",
+       "want": 14
+      }
+     ],
+     "parts_missing": [],
+     "outside": [],
+     "opened": 12,
+     "stalls17": 12
+    },
+    "Heaven": {
+     "stands": 12,
+     "designs": [
+      "h09",
+      "h14",
+      "h11",
+      "h18",
+      "h01",
+      "h07",
+      "h08",
+      "h13",
+      "h03",
+      "h16",
+      "h20",
+      "h06"
+     ],
+     "distinct": 12,
+     "wrong_style": 0,
+     "unsuited": [],
+     "footprints": [
+      {
+       "n": 9,
+       "x": [
+        -110,
+        64
+       ],
+       "y": [
+        -117,
+        117
+       ],
+       "keeper_blocked": false,
+       "id": "h09",
+       "want": 9
+      },
+      {
+       "n": 12,
+       "x": [
+        -110,
+        102
+       ],
+       "y": [
+        -125,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h14",
+       "want": 12
+      },
+      {
+       "n": 4,
+       "x": [
+        -99,
+        110
+       ],
+       "y": [
+        -112,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h11",
+       "want": 4
+      },
+      {
+       "n": 13,
+       "x": [
+        -110,
+        110
+       ],
+       "y": [
+        -125,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h18",
+       "want": 13
+      },
+      {
+       "n": 1,
+       "x": [
+        -126,
+        125
+       ],
+       "y": [
+        -130,
+        130
+       ],
+       "keeper_blocked": false,
+       "id": "h01",
+       "want": 1
+      },
+      {
+       "n": 14,
+       "x": [
+        -110,
+        110
+       ],
+       "y": [
+        -125,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h07",
+       "want": 14
+      },
+      {
+       "n": 8,
+       "x": [
+        -104,
+        130
+       ],
+       "y": [
+        -120,
+        120
+       ],
+       "keeper_blocked": false,
+       "id": "h08",
+       "want": 8
+      },
+      {
+       "n": 26,
+       "x": [
+        -100,
+        100
+       ],
+       "y": [
+        -125,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h13",
+       "want": 26
+      },
+      {
+       "n": 1,
+       "x": [
+        -115,
+        115
+       ],
+       "y": [
+        -120,
+        120
+       ],
+       "keeper_blocked": false,
+       "id": "h03",
+       "want": 1
+      },
+      {
+       "n": 4,
+       "x": [
+        -60,
+        60
+       ],
+       "y": [
+        -125,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h16",
+       "want": 4
+      },
+      {
+       "n": 4,
+       "x": [
+        -109,
+        87
+       ],
+       "y": [
+        -92,
+        92
+       ],
+       "keeper_blocked": false,
+       "id": "h20",
+       "want": 4
+      },
+      {
+       "n": 22,
+       "x": [
+        -115,
+        105
+       ],
+       "y": [
+        -125,
+        125
+       ],
+       "keeper_blocked": false,
+       "id": "h06",
+       "want": 22
+      }
+     ],
+     "parts_missing": [],
+     "outside": [],
+     "opened": 12,
+     "stalls17": 12
+    }
+   },
+   "streams_kept": {
+    "buildings": true,
+    "containers": true,
+    "spots": true
+   },
+   "fps": {
+    "on": {
+     "fps": 29.7,
+     "p95_ms": 38.6
+    },
+    "off": {
+     "fps": 29.9,
+     "p95_ms": 38.1
+    },
+    "on2": {
+     "fps": 29.3,
+     "p95_ms": 39.1
+    }
+   },
+   "seen_medieval": [
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19",
+    "m20"
+   ],
+   "seen_modern": [
+    "h01",
+    "h03",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h11",
+    "h13",
+    "h14",
+    "h16",
+    "h18",
+    "h20"
+   ]
+  },
+  {
+   "step": "gates18",
+   "ok": true,
+   "designs": {
+    "g01": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -52.4,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1026.6,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ],
+      "1": [
+       [
+        190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        -16
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g01_out.png",
+     "pic_in": "bs_m59d_gates18_g01_in.png",
+     "ok": true,
+     "id": "g01"
+    },
+    "g02": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1029.0,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        316,
+        "InstancedStaticMeshComponent_2:Cube",
+        58
+       ],
+       [
+        318,
+        382,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        316,
+        "InstancedStaticMeshComponent_2:Cube",
+        58
+       ],
+       [
+        318,
+        382,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g02_out.png",
+     "pic_in": "bs_m59d_gates18_g02_in.png",
+     "ok": true,
+     "id": "g02"
+    },
+    "g03": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -54.9,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1020.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        210,
+        "-",
+        null
+       ],
+       [
+        212,
+        492,
+        "InstancedStaticMeshComponent_2:Cube",
+        140
+       ],
+       [
+        494,
+        564,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        43
+       ]
+      ],
+      "1": [
+       [
+        190,
+        210,
+        "-",
+        null
+       ],
+       [
+        212,
+        492,
+        "InstancedStaticMeshComponent_2:Cube",
+        4
+       ],
+       [
+        494,
+        564,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        49
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g03_out.png",
+     "pic_in": "bs_m59d_gates18_g03_in.png",
+     "ok": true,
+     "id": "g03"
+    },
+    "g04": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1030.8,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        202,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ],
+       [
+        204,
+        224,
+        "InstancedStaticMeshComponent_2:Cube",
+        61
+       ],
+       [
+        226,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        52
+       ]
+      ],
+      "1": [
+       [
+        190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
+        202,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        -16
+       ],
+       [
+        204,
+        224,
+        "InstancedStaticMeshComponent_2:Cube",
+        61
+       ],
+       [
+        226,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        52
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g04_out.png",
+     "pic_in": "bs_m59d_gates18_g04_in.png",
+     "ok": true,
+     "id": "g04"
+    },
+    "g05": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1025.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       277,
+       60.0
+      ],
+      [
+       -1,
+       277,
+       200.0
+      ],
+      [
+       -1,
+       277,
+       350.0
+      ],
+      [
+       -1,
+       277,
+       480.0
+      ],
+      [
+       -1,
+       277,
+       580.0
+      ],
+      [
+       1,
+       277,
+       60.0
+      ],
+      [
+       1,
+       277,
+       200.0
+      ],
+      [
+       1,
+       277,
+       350.0
+      ],
+      [
+       1,
+       277,
+       480.0
+      ],
+      [
+       1,
+       277,
+       580.0
+      ]
+     ],
+     "seen_in_frame_n": 130,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        290,
+        "InstancedStaticMeshComponent_2:Cube",
+        56
+       ],
+       [
+        292,
+        354,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        290,
+        "InstancedStaticMeshComponent_2:Cube",
+        54
+       ],
+       [
+        292,
+        354,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g05_out.png",
+     "pic_in": "bs_m59d_gates18_g05_in.png",
+     "ok": true,
+     "id": "g05"
+    },
+    "g06": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -52.4,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1021.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       237,
+       60.0
+      ],
+      [
+       -1,
+       237,
+       200.0
+      ],
+      [
+       -1,
+       237,
+       350.0
+      ],
+      [
+       -1,
+       237,
+       480.0
+      ],
+      [
+       -1,
+       237,
+       580.0
+      ],
+      [
+       1,
+       237,
+       60.0
+      ],
+      [
+       1,
+       237,
+       200.0
+      ],
+      [
+       1,
+       237,
+       350.0
+      ],
+      [
+       1,
+       237,
+       480.0
+      ],
+      [
+       1,
+       237,
+       580.0
+      ],
+      [
+       1,
+       242,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 50,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        250,
+        "InstancedStaticMeshComponent_2:Cube",
+        120
+       ],
+       [
+        252,
+        316,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        250,
+        "InstancedStaticMeshComponent_2:Cube",
+        31
+       ],
+       [
+        252,
+        316,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g06_out.png",
+     "pic_in": "bs_m59d_gates18_g06_in.png",
+     "ok": true,
+     "id": "g06"
+    },
+    "g07": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.2,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1023.9,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 8,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        294,
+        "InstancedStaticMeshComponent_2:Cube",
+        52
+       ],
+       [
+        296,
+        306,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ],
+       [
+        308,
+        362,
+        "InstancedStaticMeshComponent_2:Cube",
+        148
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        294,
+        "InstancedStaticMeshComponent_2:Cube",
+        52
+       ],
+       [
+        296,
+        306,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ],
+       [
+        308,
+        362,
+        "InstancedStaticMeshComponent_2:Cube",
+        148
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g07_out.png",
+     "pic_in": "bs_m59d_gates18_g07_in.png",
+     "ok": true,
+     "id": "g07"
+    },
+    "g08": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -55.0,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1025.5,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ],
+      "1": [
+       [
+        190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        -16
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g08_out.png",
+     "pic_in": "bs_m59d_gates18_g08_in.png",
+     "ok": true,
+     "id": "g08"
+    },
+    "g09": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1021.6,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        224,
+        "InstancedStaticMeshComponent_2:Cube",
+        14
+       ],
+       [
+        226,
+        296,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        41
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        224,
+        "InstancedStaticMeshComponent_2:Cube",
+        14
+       ],
+       [
+        226,
+        296,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        49
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g09_out.png",
+     "pic_in": "bs_m59d_gates18_g09_in.png",
+     "ok": true,
+     "id": "g09"
+    },
+    "g10": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -52.4,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1022.5,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 8,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        40
+       ],
+       [
+        242,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        40
+       ],
+       [
+        242,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g10_out.png",
+     "pic_in": "bs_m59d_gates18_g10_in.png",
+     "ok": true,
+     "id": "g10"
+    },
+    "g11": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -54.2,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1023.5,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        316,
+        "InstancedStaticMeshComponent_2:Cube",
+        80
+       ],
+       [
+        318,
+        382,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        316,
+        "InstancedStaticMeshComponent_2:Cube",
+        80
+       ],
+       [
+        318,
+        382,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g11_out.png",
+     "pic_in": "bs_m59d_gates18_g11_in.png",
+     "ok": true,
+     "id": "g11"
+    },
+    "g12": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1024.7,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        232,
+        "InstancedStaticMeshComponent_2:Cube",
+        60
+       ],
+       [
+        234,
+        286,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        52
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        232,
+        "InstancedStaticMeshComponent_2:Cube",
+        60
+       ],
+       [
+        234,
+        286,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g12_out.png",
+     "pic_in": "bs_m59d_gates18_g12_in.png",
+     "ok": true,
+     "id": "g12"
+    },
+    "g13": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.2,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1028.6,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       1,
+       232,
+       200.0
+      ],
+      [
+       1,
+       232,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 20,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        312,
+        "InstancedStaticMeshComponent_2:Cube",
+        54
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        282,
+        "InstancedStaticMeshComponent_2:Cube",
+        54
+       ],
+       [
+        284,
+        292,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        54
+       ],
+       [
+        294,
+        312,
+        "InstancedStaticMeshComponent_2:Cube",
+        54
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g13_out.png",
+     "pic_in": "bs_m59d_gates18_g13_in.png",
+     "ok": true,
+     "id": "g13"
+    },
+    "g14": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.2,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1025.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       60.0
+      ],
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       -1,
+       287,
+       350.0
+      ],
+      [
+       -1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       287,
+       60.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       350.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       292,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 120,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        298,
+        "InstancedStaticMeshComponent_2:Cube",
+        56
+       ],
+       [
+        300,
+        364,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        300,
+        "InstancedStaticMeshComponent_2:Cube",
+        32
+       ],
+       [
+        302,
+        364,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g14_out.png",
+     "pic_in": "bs_m59d_gates18_g14_in.png",
+     "ok": true,
+     "id": "g14"
+    },
+    "g15": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1026.2,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       417,
+       60.0
+      ],
+      [
+       -1,
+       417,
+       200.0
+      ],
+      [
+       -1,
+       417,
+       350.0
+      ],
+      [
+       -1,
+       417,
+       580.0
+      ]
+     ],
+     "seen_in_frame_n": 166,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        474,
+        "InstancedStaticMeshComponent_2:Cube",
+        56
+       ],
+       [
+        476,
+        492,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        428,
+        "InstancedStaticMeshComponent_2:Cube",
+        61
+       ],
+       [
+        430,
+        492,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g15_out.png",
+     "pic_in": "bs_m59d_gates18_g15_in.png",
+     "ok": true,
+     "id": "g15"
+    },
+    "g16": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -54.9,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1021.9,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ],
+      "1": [
+       [
+        190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
+        272,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        -16
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g16_out.png",
+     "pic_in": "bs_m59d_gates18_g16_in.png",
+     "ok": true,
+     "id": "g16"
+    },
+    "g17": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -133.5,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1054.4,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 12,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        256,
+        "InstancedStaticMeshComponent_2:Cube",
+        48
+       ],
+       [
+        258,
+        326,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        254,
+        "InstancedStaticMeshComponent_2:Cube",
+        48
+       ],
+       [
+        256,
+        326,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        49
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g17_out.png",
+     "pic_in": "bs_m59d_gates18_g17_in.png",
+     "ok": true,
+     "id": "g17"
+    },
+    "g18": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -86.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1025.5,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       297,
+       480.0
+      ],
+      [
+       1,
+       297,
+       480.0
+      ],
+      [
+       1,
+       302,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 34,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
+        202,
+        "InstancedStaticMeshComponent_75:SM_Castle_Stone_Wall_1m_01b_NN",
+        134
+       ],
+       [
+        204,
+        306,
+        "InstancedStaticMeshComponent_2:Cube",
+        182
+       ],
+       [
+        308,
+        376,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        198,
+        "-",
+        null
+       ],
+       [
+        200,
+        202,
+        "InstancedStaticMeshComponent_75:SM_Castle_Stone_Wall_1m_01b_NN",
+        174
+       ],
+       [
+        204,
+        306,
+        "InstancedStaticMeshComponent_2:Cube",
+        182
+       ],
+       [
+        308,
+        376,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g18_out.png",
+     "pic_in": "bs_m59d_gates18_g18_in.png",
+     "ok": true,
+     "id": "g18"
+    },
+    "g19": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -52.8,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1029.6,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        304,
+        "InstancedStaticMeshComponent_2:Cube",
+        53
+       ],
+       [
+        306,
+        370,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        306,
+        "InstancedStaticMeshComponent_2:Cube",
+        53
+       ],
+       [
+        308,
+        370,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g19_out.png",
+     "pic_in": "bs_m59d_gates18_g19_in.png",
+     "ok": true,
+     "id": "g19"
+    },
+    "g20": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1043.7,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [
+      [
+       -1,
+       287,
+       60.0
+      ],
+      [
+       -1,
+       287,
+       200.0
+      ],
+      [
+       -1,
+       287,
+       480.0
+      ],
+      [
+       -1,
+       287,
+       580.0
+      ],
+      [
+       -1,
+       292,
+       200.0
+      ],
+      [
+       1,
+       287,
+       60.0
+      ],
+      [
+       1,
+       287,
+       200.0
+      ],
+      [
+       1,
+       287,
+       480.0
+      ],
+      [
+       1,
+       287,
+       580.0
+      ],
+      [
+       1,
+       292,
+       200.0
+      ],
+      [
+       1,
+       292,
+       480.0
+      ]
+     ],
+     "seen_in_frame_n": 150,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        298,
+        "InstancedStaticMeshComponent_2:Cube",
+        56
+       ],
+       [
+        300,
+        366,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        200,
+        "-",
+        null
+       ],
+       [
+        202,
+        300,
+        "InstancedStaticMeshComponent_2:Cube",
+        32
+       ],
+       [
+        302,
+        366,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_g20_out.png",
+     "pic_in": "bs_m59d_gates18_g20_in.png",
+     "ok": true,
+     "id": "g20"
+    },
+    "h1": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.2,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1021.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        30
+       ],
+       [
+        242,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        30
+       ],
+       [
+        242,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_h1_out.png",
+     "pic_in": "bs_m59d_gates18_h1_in.png",
+     "ok": true,
+     "id": "h1"
+    },
+    "h2": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -66.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1096.6,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        30
+       ],
+       [
+        242,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        30
+       ],
+       [
+        242,
+        260,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ],
+       [
+        262,
+        312,
+        "InstancedStaticMeshComponent_2:Cube",
+        210
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_h2_out.png",
+     "pic_in": "bs_m59d_gates18_h2_in.png",
+     "ok": true,
+     "id": "h2"
+    },
+    "h3": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -54.7,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1018.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        276,
+        "InstancedStaticMeshComponent_2:Cube",
+        45
+       ],
+       [
+        278,
+        348,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        276,
+        "InstancedStaticMeshComponent_2:Cube",
+        45
+       ],
+       [
+        278,
+        348,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_h3_out.png",
+     "pic_in": "bs_m59d_gates18_h3_in.png",
+     "ok": true,
+     "id": "h3"
+    },
+    "h4": {
+     "levers": 2,
+     "shut": true,
+     "shut_past_cm": -46.1,
+     "lever_prompts": [
+      "pull the lever (raise the portcullis)",
+      "pull the lever (raise the portcullis)"
+     ],
+     "up": true,
+     "open_past_cm": 1032.1,
+     "wall_holes": [],
+     "wall_hole_n": 0,
+     "seams": [],
+     "colliders_off": 1,
+     "seen_holes": [],
+     "seen_hole_n": 0,
+     "seen_at_frame": [],
+     "seen_in_frame_n": 0,
+     "edge_scan": {
+      "-1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        31
+       ],
+       [
+        242,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        51
+       ]
+      ],
+      "1": [
+       [
+        190,
+        202,
+        "-",
+        null
+       ],
+       [
+        204,
+        240,
+        "InstancedStaticMeshComponent_2:Cube",
+        31
+       ],
+       [
+        242,
+        274,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        50
+       ],
+       [
+        276,
+        288,
+        "InstancedStaticMeshComponent_2:Cube",
+        120
+       ],
+       [
+        290,
+        312,
+        "InstancedStaticMeshComponent_63:SM_Castle_Stone_Wall_01a_NN",
+        55
+       ]
+      ]
+     },
+     "pic_out": "bs_m59d_gates18_h4_out.png",
+     "pic_in": "bs_m59d_gates18_h4_in.png",
+     "ok": true,
+     "id": "h4"
+    }
+   },
+   "count": 24,
+   "cities": {
+    "Brokenspire": [
+     "g18",
+     0,
+     17,
+     17
+    ],
+    "Vel Morrath": [
+     "g10",
+     3,
+     9,
+     9
+    ],
+    "Ashenreach": [
+     "g14",
+     1,
+     13,
+     13
+    ],
+    "Graymourne": [
+     "g05",
+     2,
+     4,
+     4
+    ],
+    "Kethrys Spire": [
+     "g01",
+     4,
+     0,
+     0
+    ],
+    "Heaven": [
+     "h2",
+     5,
+     21,
+     21
+    ]
+   },
+   "laid_as_chosen": true,
+   "distinct": 6,
+   "heaven_modern": true,
+   "same_again": true,
+   "other_seeds": [
+    "g08",
+    "g01",
+    "g11",
+    "g17",
+    "g16"
+   ],
+   "other_seeds_differ": true,
+   "failed": []
+  },
+  {
+   "step": "gateprobe18",
+   "ok": true,
+   "gate": {
+    "d": 0,
+    "id": "g01",
+    "frame": 0,
+    "leaf": 1,
+    "lift": 275.0,
+    "cut": 0.0,
+    "lintel": true,
+    "lever_y": 320.0,
+    "town": 0,
+    "seed": 1799127739,
+    "x": -750.0,
+    "y": 19500.0,
+    "yaw": 90.0,
+    "frame_laid": 0,
+    "leaf_laid": 0
+   },
+   "pieces": [
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     -851,
+     -1,
+     -180.0,
+     [
+      1.0,
+      1.0
+     ],
+     [
+      -957,
+      -843
+     ],
+     [
+      -308,
+      8
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     -538,
+     -49,
+     -270.0,
+     [
+      1.093,
+      1.0
+     ],
+     [
+      -873,
+      -529
+     ],
+     [
+      -57,
+      57
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     -206,
+     -49,
+     -270.0,
+     [
+      1.093,
+      1.0
+     ],
+     [
+      -541,
+      -196
+     ],
+     [
+      -57,
+      57
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     531,
+     -49,
+     -270.0,
+     [
+      1.093,
+      1.0
+     ],
+     [
+      196,
+      541
+     ],
+     [
+      -57,
+      57
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     851,
+     1,
+     0.0,
+     [
+      1.0,
+      1.0
+     ],
+     [
+      843,
+      957
+     ],
+     [
+      -8,
+      308
+     ]
+    ],
+    [
+     "SM_Castle_Stone_Wall_01a_NN",
+     864,
+     -49,
+     -270.0,
+     [
+      1.093,
+      1.0
+     ],
+     [
+      529,
+      873
+     ],
+     [
+      -57,
+      57
+     ]
+    ]
+   ],
+   "pic_-1": "bs_m59d_gateprobe18_-1.png",
+   "pic_1": "bs_m59d_gateprobe18_1.png"
+  },
+  {
+   "step": "building17",
+   "ok": false,
+   "buildings": [
+    {
+     "city": "Brokenspire",
+     "i": 11,
+     "kind": "home",
+     "label": "home",
+     "rec": 13,
+     "windows": 17,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 0.46,
+     "state": {
+      "closed": 1,
+      "in": 11,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 13,
+      "panes": 17,
+      "load_ms": 398,
+      "capture_ms": 31,
+      "entered": 18,
+      "vx": -5700,
+      "vy": -19200,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 9.09,
+     "walked_m": 3.9,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 18.1,
+       "corr": 0.606,
+       "luma_diff": 2.6
+      }
+     ],
+     "window_box": [
+      0.399,
+      0.35,
+      0.54,
+      0.6
+     ],
+     "view_corr": 0.606,
+     "view_luma_diff": 2.6,
+     "view_spread": 18.1,
+     "prompt_out": "leave the home",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0
+    },
+    {
+     "city": "Brokenspire",
+     "i": 1,
+     "kind": "tavern",
+     "label": "tavern",
+     "rec": 45,
+     "windows": 26,
+     "prompt": "enter the tavern",
+     "f": "enter building",
+     "in_s": 0.39,
+     "state": {
+      "closed": 1,
+      "in": 1,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 45,
+      "panes": 26,
+      "load_ms": 357,
+      "capture_ms": 40,
+      "entered": 19,
+      "vx": -7050,
+      "vy": 8550,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 8.11,
+     "walked_m": 1.5,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 9.7,
+       "corr": 0.475,
+       "luma_diff": 7.3
+      },
+      {
+       "spread": 23.5,
+       "corr": 0.659,
+       "luma_diff": 0.2
+      }
+     ],
+     "window_box": [
+      0.4,
+      0.36,
+      0.54,
+      0.61
+     ],
+     "view_corr": 0.659,
+     "view_luma_diff": 0.2,
+     "view_spread": 23.5,
+     "prompt_out": "leave the tavern",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0
+    },
+    {
+     "city": "Brokenspire",
+     "i": 3,
+     "kind": "store",
+     "label": "store",
+     "rec": 6,
+     "windows": 19,
+     "prompt": "enter the store",
+     "f": "enter building",
+     "in_s": 0.31,
+     "state": {
+      "closed": 1,
+      "in": 3,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 6,
+      "panes": 19,
+      "load_ms": 280,
+      "capture_ms": 34,
+      "entered": 20,
+      "vx": -4500,
+      "vy": 8700,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 7.96,
+     "walked_m": 1.5,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 0.0,
+       "corr": 0.0,
+       "luma_diff": 0.0
+      },
+      {
+       "spread": 12.2,
+       "corr": 0.179,
+       "luma_diff": 0.7
+      }
+     ],
+     "window_box": [
+      0.4,
+      0.358,
+      0.54,
+      0.608
+     ],
+     "view_corr": 0.179,
+     "view_luma_diff": 0.7,
+     "view_spread": 12.2,
+     "prompt_out": "leave the store",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0,
+     "walked_in": true,
+     "walked_out": true
+    },
+    {
+     "city": "Vel Morrath",
+     "i": 13,
+     "kind": "home",
+     "label": "home",
+     "rec": 9,
+     "windows": 14,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 0.28,
+     "state": {
+      "closed": 1,
+      "in": 13,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 9,
+      "panes": 14,
+      "load_ms": 251,
+      "capture_ms": 28,
+      "entered": 22,
+      "vx": 2732300,
+      "vy": 3751500,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 3.97,
+     "walked_m": 3.86,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 14.5,
+       "corr": 0.845,
+       "luma_diff": 14.5
+      }
+     ],
+     "window_box": [
+      0.4,
+      0.394,
+      0.541,
+      0.644
+     ],
+     "view_corr": 0.845,
+     "view_luma_diff": 14.5,
+     "view_spread": 14.5,
+     "prompt_out": "leave the home",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0
+    }
+   ],
+   "enterable": 75,
+   "kinds": [
+    "barracks",
+    "chapel",
+    "healer",
+    "home",
+    "smithy",
+    "store",
+    "storehouse",
+    "tavern",
+    "temple",
+    "witch's hut"
+   ],
+   "record_same": 75,
+   "record_differs": [],
+   "recorded_pieces": 1050,
+   "drawn_pieces": 1050,
+   "closed_batches_in_town": 0,
+   "buildings_ok": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "views_measured": 4
+  },
+  {
+   "step": "closed17",
+   "ok": true,
+   "immersive_line": [
+    "Immersive Interiors",
+    "Every building has its rooms in the town: walk in at its door, see in at its windows."
+   ],
+   "note_cursor": [
+    7,
+    6,
+    8,
+    6
+   ],
+   "note_skipped": true,
+   "immersive": {
+    "containers": 521,
+    "spots": 71,
+    "beds": 71,
+    "buildings": 122
+   },
+   "immersive_closed": 0,
+   "closed_line": [
+    "Closed Structures",
+    "Each building a closed shell; its door opens a level of its own. Windows show pictures."
+   ],
+   "closed_state": 1,
+   "closed": {
+    "containers": 521,
+    "spots": 71,
+    "beds": 71,
+    "buildings": 122
+   },
+   "enterable": 75,
+   "batches_in_town": 0,
+   "tavern_f": "enter building",
+   "innkeeper_hidden": false,
+   "innkeeper_f": "bark",
+   "store_f": "enter building",
+   "counter_f": "store",
+   "counter_title": "The general store",
+   "counter_lines": 54,
+   "container_looted_closed": true,
+   "container": 116,
+   "load_chosen": true,
+   "loaded_off_door_m": 0.0,
+   "loaded_yaw_off": 0.0,
+   "loaded_in": -1,
+   "back_state": 0,
+   "back_line": [
+    "Immersive Interiors",
+    "Every building has its rooms in the town: walk in at its door, see in at its windows."
+   ],
+   "container_looted_immersive": true,
+   "immersive_again": {
+    "containers": 521,
+    "spots": 71,
+    "beds": 71,
+    "buildings": 122
+   }
+  },
+  {
+   "step": "panes17",
+   "ok": false,
+   "fps": {
+    "0_12": {
+     "fps": 9.8,
+     "p95_ms": 112.9
+    },
+    "0_0": {
+     "fps": 18.7,
+     "p95_ms": 96.2
+    },
+    "1_12": {
+     "fps": 18.0,
+     "p95_ms": 69.6
+    },
+    "1_0": {
+     "fps": 32.1,
+     "p95_ms": 34.1
+    }
+   },
+   "windows_closed": 1270,
+   "panes": 1270,
+   "panes_off_closed": 0,
+   "wrong_picture": [],
+   "keys_used": [
+    "barracks",
+    "chapel",
+    "healer",
+    "home",
+    "smithy",
+    "store",
+    "storehouse",
+    "tavern",
+    "temple",
+    "witchshut"
+   ],
+   "glowing": 14,
+   "dark": 1256,
+   "glow_mismatch": 14,
+   "glow_mismatch_blds": [
+    "79"
+   ],
+   "lit_lines": [
+    "0|temple|0|17|0|1|0",
+    "1|tavern|0|20|0|12|0",
+    "2|smithy|0|4|0|1|0"
+   ],
+   "pane_luma_night": 58.8,
+   "pane_luma_off": 0.2,
+   "pane_lit_building": 79,
+   "heaven_panes": 2495,
+   "heaven_pane_out_cm": 22.0,
+   "heaven_noon_on": 54.7,
+   "heaven_noon_off": 33.2
+  },
+  {
+   "step": "services",
+   "ok": true,
+   "buy": {
+    "ok": true,
+    "gold": -12,
+    "count": 1
+   },
+   "sell": {
+    "ok": true,
+    "gold": 4,
+    "count": 0
+   },
+   "heal": {
+    "ok": true,
+    "gold": -25,
+    "hp": 1.0
+   },
+   "weapon": "Viking Shortsword",
+   "repair": {
+    "line": 0,
+    "ok": true,
+    "gold": -9,
+    "wear": 1.0
+   },
+   "anvil_opens_crafting": true,
+   "bless": {
+    "ok": true,
+    "gold": -20,
+    "blessing": "Blessing of the Spire"
+   },
+   "deposit": {
+    "ok": true,
+    "carried": -1,
+    "stash": [
+     "Small Healing Potion"
+    ]
+   },
+   "withdraw": {
+    "ok": true,
+    "carried": 0,
+    "stash": 0
+   },
+   "circle": [
+    "here|Brokenspire|YOU ARE HERE|0",
+    "travel|Vel Morrath|TRAVEL|1",
+    "travel|Ashenreach|TRAVEL|1",
+    "travel|Graymourne|TRAVEL|1",
+    "travel|Kethrys Spire|TRAVEL|1",
+    "travel|Heaven|TRAVEL|1",
+    "castle|Mistward Castle|SEALED|0",
+    "bye|Step away||1"
+   ],
+   "board": [
+    "Quest: Rats in the Cellars",
+    "Quest: The Drinkers",
+    "Quest: Dead Soldiers Walking"
+   ],
+   "wild": true,
+   "circle_others_ok": true
+  },
+  {
+   "step": "shops17",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "stores": [
+      0,
+      1,
+      2
+     ],
+     "tier": 1,
+     "opened": [
+      {
+       "kind": 0,
+       "f": "store",
+       "panel": "store",
+       "title": "The general store",
+       "lines": 54,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Small Healing Potion",
+        "ok": true,
+        "paid": 12,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 1,
+       "f": "store",
+       "panel": "store",
+       "title": "The outfitter",
+       "lines": 22,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Viking Sword",
+        "ok": true,
+        "paid": 40,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 2,
+       "f": "store",
+       "panel": "store",
+       "title": "The apothecary",
+       "lines": 25,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Small Healing Potion",
+        "ok": true,
+        "paid": 12,
+        "count": 1
+       },
+       "stall": -1
+      }
+     ]
+    },
+    "Vel Morrath": {
+     "stores": [
+      0,
+      1,
+      2
+     ],
+     "tier": 5,
+     "opened": [
+      {
+       "kind": 0,
+       "f": "store",
+       "panel": "store",
+       "title": "The general store",
+       "lines": 52,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 1,
+       "f": "store",
+       "panel": "store",
+       "title": "The outfitter",
+       "lines": 10,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Dwarf Crossbow",
+        "ok": true,
+        "paid": 220,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 2,
+       "f": "store",
+       "panel": "store",
+       "title": "The apothecary",
+       "lines": 22,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      }
+     ]
+    },
+    "Ashenreach": {
+     "stores": [
+      0,
+      1,
+      2
+     ],
+     "tier": 10,
+     "opened": [
+      {
+       "kind": 0,
+       "f": "store",
+       "panel": "store",
+       "title": "The general store",
+       "lines": 52,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 1,
+       "f": "store",
+       "panel": "store",
+       "title": "The outfitter",
+       "lines": 10,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Fine Dwarf Crossbow",
+        "ok": true,
+        "paid": 600,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 2,
+       "f": "store",
+       "panel": "store",
+       "title": "The apothecary",
+       "lines": 22,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      }
+     ]
+    },
+    "Graymourne": {
+     "stores": [
+      0,
+      1,
+      2
+     ],
+     "tier": 15,
+     "opened": [
+      {
+       "kind": 0,
+       "f": "store",
+       "panel": "store",
+       "title": "The general store",
+       "lines": 52,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 1,
+       "f": "store",
+       "panel": "store",
+       "title": "The outfitter",
+       "lines": 10,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Masterwork Dwarf Crossbow",
+        "ok": true,
+        "paid": 1315,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 2,
+       "f": "store",
+       "panel": "store",
+       "title": "The apothecary",
+       "lines": 22,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      }
+     ]
+    },
+    "Kethrys Spire": {
+     "stores": [
+      0,
+      1,
+      2
+     ],
+     "tier": 20,
+     "opened": [
+      {
+       "kind": 0,
+       "f": "store",
+       "panel": "store",
+       "title": "The general store",
+       "lines": 52,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 1,
+       "f": "store",
+       "panel": "store",
+       "title": "The outfitter",
+       "lines": 10,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Exalted Dwarf Crossbow",
+        "ok": true,
+        "paid": 2882,
+        "count": 1
+       },
+       "stall": -1
+      },
+      {
+       "kind": 2,
+       "f": "store",
+       "panel": "store",
+       "title": "The apothecary",
+       "lines": 22,
+       "not_its_trade": [],
+       "sale": {
+        "item": "Legendary Healing Potion",
+        "ok": true,
+        "paid": 320,
+        "count": 1
+       },
+       "stall": -1
+      }
+     ]
+    }
+   },
+   "streams": {
+    "stores": [
+     1,
+     3
+    ],
+    "buildings": [
+     126,
+     122
+    ],
+    "buildings_same_place": 23,
+    "containers": [
+     552,
+     521
+    ]
+   },
+   "sign_faces": {
+    "Town.SignFace_OUTFITTER": true,
+    "Town.SignFace_APOTHECARY": true
+   },
+   "cities_ok": {
+    "Brokenspire": true,
+    "Vel Morrath": true,
+    "Ashenreach": true,
+    "Graymourne": true,
+    "Kethrys Spire": true
+   }
+  },
+  {
+   "step": "minimap17",
+   "ok": true,
+   "snap": {
+    "steps": [
+     {
+      "bx": 68250.0,
+      "by": 146302.0,
+      "lines": 120,
+      "fractions": 116,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146302.0,
+      "lines": 120,
+      "fractions": 116,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146303.0,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146303.0,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146303.0,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146303.0,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146303.0,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.0,
+      "by": 146303.0,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68249.0,
+      "by": 146303.0,
+      "lines": 117,
+      "fractions": 114,
+      "share_same": 0.982
+     },
+     {
+      "bx": 68249.0,
+      "by": 146303.0,
+      "lines": 117,
+      "fractions": 114,
+      "share_same": 0.982
+     },
+     {
+      "bx": 68249.0,
+      "by": 146303.0,
+      "lines": 117,
+      "fractions": 114,
+      "share_same": 0.982
+     }
+    ],
+    "wall_px": 1.0,
+    "clip_y": 724.0,
+    "centre": [
+     1121.29,
+     158.71
+    ],
+    "base_whole": true,
+    "least_share": 0.982,
+    "shift_diff": 0.346,
+    "shift": [
+     -1,
+     0
+    ]
+   },
+   "old": {
+    "steps": [
+     {
+      "bx": 68250.267,
+      "by": 146302.334,
+      "lines": 120,
+      "fractions": 116,
+      "share_same": 1.0
+     },
+     {
+      "bx": 68250.166,
+      "by": 146302.435,
+      "lines": 120,
+      "fractions": 116,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68250.066,
+      "by": 146302.535,
+      "lines": 120,
+      "fractions": 116,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68249.965,
+      "by": 146302.636,
+      "lines": 120,
+      "fractions": 116,
+      "share_same": 0.017
+     },
+     {
+      "bx": 68249.865,
+      "by": 146302.736,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68249.764,
+      "by": 146302.837,
+      "lines": 118,
+      "fractions": 115,
+      "share_same": 0.035
+     },
+     {
+      "bx": 68249.663,
+      "by": 146302.937,
+      "lines": 116,
+      "fractions": 113,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68249.563,
+      "by": 146303.038,
+      "lines": 115,
+      "fractions": 112,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68249.462,
+      "by": 146303.139,
+      "lines": 117,
+      "fractions": 114,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68249.362,
+      "by": 146303.239,
+      "lines": 117,
+      "fractions": 114,
+      "share_same": 0.0
+     },
+     {
+      "bx": 68249.261,
+      "by": 146303.34,
+      "lines": 117,
+      "fractions": 114,
+      "share_same": 0.351
+     }
+    ],
+    "wall_px": 1.07,
+    "clip_y": 724.0,
+    "centre": [
+     1121.29,
+     158.71
+    ],
+    "base_whole": false,
+    "least_share": 0.0,
+    "shift_diff": 3.061,
+    "shift": [
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "step": "nanite16",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "fps_on": 22.9,
+     "on_each": [
+      22.1,
+      23.0,
+      22.9
+     ],
+     "fps_off": 0.5,
+     "luma_diff": 0.45
+    },
+    "Vel Morrath": {
+     "fps_on": 22.6,
+     "on_each": [
+      22.3,
+      22.6,
+      22.9
+     ],
+     "fps_off": 1.1,
+     "luma_diff": 1.78
+    },
+    "Ashenreach": {
+     "fps_on": 24.9,
+     "on_each": [
+      24.9,
+      24.5,
+      25.9
+     ],
+     "fps_off": 1.5,
+     "luma_diff": 1.44
+    },
+    "Graymourne": {
+     "fps_on": 4.9,
+     "on_each": [
+      4.9,
+      5.0,
+      4.9
+     ],
+     "fps_off": 1.0,
+     "luma_diff": 1.37
+    },
+    "Kethrys Spire": {
+     "fps_on": 24.6,
+     "on_each": [
+      24.6,
+      24.9,
+      22.8
+     ],
+     "fps_off": 0.7,
+     "luma_diff": 2.13
+    },
+    "Heaven": {
+     "fps_on": 15.2,
+     "on_each": [
+      11.2,
+      15.2,
+      19.3
+     ],
+     "fps_off": 7.7,
+     "luma_diff": 4.81
+    }
+   },
+   "pieces": {
+    "meshes": 576,
+    "nanite": 520
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_m59d_windows18_Brokenspire_in.png",
+  "bs_m59d_windows18_Brokenspire_out.png",
+  "bs_m59d_windows18_Vel_Morrath_in.png",
+  "bs_m59d_windows18_Vel_Morrath_out.png",
+  "bs_m59d_windows18_Ashenreach_out.png",
+  "bs_m59d_windows18_Graymourne_out.png",
+  "bs_m59d_windows18_Kethrys_Spire_out.png",
+  "bs_m59d_windows18_Heaven_glass.png",
+  "bs_m59d_stalls17_18_Brokenspire.png",
+  "bs_m59d_stalls17_18_VelMorrath.png",
+  "bs_m59d_stalls17_18_Ashenreach.png",
+  "bs_m59d_stalls17_18_Graymourne.png",
+  "bs_m59d_stalls17_18_KethrysSpire.png",
+  "bs_m59d_stalls17_18_Heaven.png",
+  "bs_m59d_gates18_g01_out.png",
+  "bs_m59d_gates18_g01_in.png",
+  "bs_m59d_gates18_g02_out.png",
+  "bs_m59d_gates18_g02_in.png",
+  "bs_m59d_gates18_g03_out.png",
+  "bs_m59d_gates18_g03_in.png",
+  "bs_m59d_gates18_g04_out.png",
+  "bs_m59d_gates18_g04_in.png",
+  "bs_m59d_gates18_g05_out.png",
+  "bs_m59d_gates18_g05_in.png",
+  "bs_m59d_gates18_g06_out.png",
+  "bs_m59d_gates18_g06_in.png",
+  "bs_m59d_gates18_g07_out.png",
+  "bs_m59d_gates18_g07_in.png",
+  "bs_m59d_gates18_g08_out.png",
+  "bs_m59d_gates18_g08_in.png",
+  "bs_m59d_gates18_g09_out.png",
+  "bs_m59d_gates18_g09_in.png",
+  "bs_m59d_gates18_g10_out.png",
+  "bs_m59d_gates18_g10_in.png",
+  "bs_m59d_gates18_g11_out.png",
+  "bs_m59d_gates18_g11_in.png",
+  "bs_m59d_gates18_g12_out.png",
+  "bs_m59d_gates18_g12_in.png",
+  "bs_m59d_gates18_g13_out.png",
+  "bs_m59d_gates18_g13_in.png",
+  "bs_m59d_gates18_g14_out.png",
+  "bs_m59d_gates18_g14_in.png",
+  "bs_m59d_gates18_g15_out.png",
+  "bs_m59d_gates18_g15_in.png",
+  "bs_m59d_gates18_g16_out.png",
+  "bs_m59d_gates18_g16_in.png",
+  "bs_m59d_gates18_g17_out.png",
+  "bs_m59d_gates18_g17_in.png",
+  "bs_m59d_gates18_g18_out.png",
+  "bs_m59d_gates18_g18_in.png",
+  "bs_m59d_gates18_g19_out.png",
+  "bs_m59d_gates18_g19_in.png",
+  "bs_m59d_gates18_g20_out.png",
+  "bs_m59d_gates18_g20_in.png",
+  "bs_m59d_gates18_h1_out.png",
+  "bs_m59d_gates18_h1_in.png",
+  "bs_m59d_gates18_h2_out.png",
+  "bs_m59d_gates18_h2_in.png",
+  "bs_m59d_gates18_h3_out.png",
+  "bs_m59d_gates18_h3_in.png",
+  "bs_m59d_gates18_h4_out.png",
+  "bs_m59d_gates18_h4_in.png",
+  "bs_m59d_gateprobe18_-1.png",
+  "bs_m59d_gateprobe18_1.png",
+  "bs_m59d_building17_Brokenspire_11_0_pane.png",
+  "bs_m59d_building17_Brokenspire_11_0_open.png",
+  "bs_m59d_building17_Brokenspire_1_0_pane.png",
+  "bs_m59d_building17_Brokenspire_1_0_open.png",
+  "bs_m59d_building17_Brokenspire_1_1_pane.png",
+  "bs_m59d_building17_Brokenspire_1_1_open.png",
+  "bs_m59d_building17_Brokenspire_3_0_pane.png",
+  "bs_m59d_building17_Brokenspire_3_0_open.png",
+  "bs_m59d_building17_Brokenspire_3_1_pane.png",
+  "bs_m59d_building17_Brokenspire_3_1_open.png",
+  "bs_m59d_building17_VelMorrath_13_0_pane.png",
+  "bs_m59d_building17_VelMorrath_13_0_open.png",
+  "bs_m59d_panes17_night.png",
+  "bs_m59d_panes17_off.png",
+  "bs_m59d_panes17_heaven_on.png",
+  "bs_m59d_panes17_heaven_off.png",
+  "bs_m59d_shops17_Brokenspire_1.png",
+  "bs_m59d_shops17_Brokenspire_2.png",
+  "bs_m59d_shops17_VelMorrath_1.png",
+  "bs_m59d_shops17_VelMorrath_2.png",
+  "bs_m59d_shops17_Ashenreach_1.png",
+  "bs_m59d_shops17_Ashenreach_2.png",
+  "bs_m59d_shops17_Graymourne_1.png",
+  "bs_m59d_shops17_Graymourne_2.png",
+  "bs_m59d_shops17_KethrysSpire_1.png",
+  "bs_m59d_shops17_KethrysSpire_2.png",
+  "bs_m59d_minimap17_1_0.png",
+  "bs_m59d_minimap17_1_1.png",
+  "bs_m59d_minimap17_0_0.png",
+  "bs_m59d_minimap17_0_1.png",
+  "bs_m59d_nanite16_Brokenspire_on.png",
+  "bs_m59d_nanite16_Brokenspire_off.png",
+  "bs_m59d_nanite16_Vel_Morrath_on.png",
+  "bs_m59d_nanite16_Vel_Morrath_off.png",
+  "bs_m59d_nanite16_Ashenreach_on.png",
+  "bs_m59d_nanite16_Ashenreach_off.png",
+  "bs_m59d_nanite16_Graymourne_on.png",
+  "bs_m59d_nanite16_Graymourne_off.png",
+  "bs_m59d_nanite16_Kethrys_Spire_on.png",
+  "bs_m59d_nanite16_Kethrys_Spire_off.png",
+  "bs_m59d_nanite16_Heaven_on.png",
+  "bs_m59d_nanite16_Heaven_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 2,
+ "windows_shown_again": 2
+}

@@ -1520,7 +1520,7 @@ def ground_put(x, y, up=100.0, from_m=None):
         s0 = sample(x, y); z0 = s0["z"] + (max(0.0, s0["water_m"] - s0["h"]) * 100.0 if s0["water"] else 0.0)
         def trace(fm):
             hit = unreal.SystemLibrary.line_trace_single(G["w"], V(x * 100.0, y * 100.0, z0 + fm * 100.0), V(x * 100.0, y * 100.0, z0 - 300.0),
-                                                         unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                         unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             return hit.to_tuple() if hit else None
         ht = trace(from_m if from_m is not None else 30.0)
         if ht and ht[0] and from_m is None and "put_from_m" in G:
@@ -1621,7 +1621,7 @@ def step_scenery13():
                 if q[0] == "land" and not bOutline:
                     bx, by, zmin, zmax = float(q[1]), float(q[2]), float(q[3]), float(q[4])
                     hit = unreal.SystemLibrary.line_trace_single(G["w"], V(bx, by, zmax + 2000.0), V(bx, by, zmin - 300.0),
-                                                                 unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                                 unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                     ht = hit.to_tuple() if hit else None
                     comp = ht[10] if ht and ht[0] else None
                     nm = comp.get_name() if comp else ""
@@ -2293,7 +2293,7 @@ def step_ruins12():
             # (on whatever stands there, as she would come to it: put on the ground under a dune piece she was pushed out over it and
             # fell 9 m, and the fall's message hid the ruin's)
             hit = unreal.SystemLibrary.line_trace_single(G["w"], V(near[0] * 100.0, near[1] * 100.0, z20 + 3000.0), V(near[0] * 100.0, near[1] * 100.0, z20 - 300.0),
-                                                         unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                         unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             ht = hit.to_tuple() if hit else None
             if ht and ht[0]: z20 = max(z20, ht[4].z)
             G["pawn"].set_actor_location(V(near[0] * 100.0, near[1] * 100.0, z20 + 100.0), False, True); yield from watching(rwait(1.6), msgs)
@@ -2390,7 +2390,7 @@ def step_lairs12():
                 sp = sample(px, py)
                 if sp["water"]: continue
                 hit = unreal.SystemLibrary.line_trace_single(G["w"], V(px * 100.0, py * 100.0, sp["z"] + 250.0), V(cx * 100.0, cy * 100.0, gz0 + 150.0),
-                                                             unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                             unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 ht = hit.to_tuple() if hit else None
                 comp = ht[10] if ht and ht[0] else None
                 # (an earth bank is a procedural mesh too, but drawn: the ground's collision is hidden, its drawn ground named Ground)
@@ -3983,7 +3983,7 @@ def step_farmanimals14():
             for yw in (0.0, 90.0, 180.0, 270.0, 45.0, 135.0, 225.0, 315.0):
                 d_ = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0)
                 sp_ = V(l.x - d_.x * 350.0, l.y - d_.y * 350.0, 0); ez = g.wild_ground_z(sp_) + 250.0
-                hit = unreal.SystemLibrary.line_trace_single(w, V(sp_.x, sp_.y, ez), V(l.x, l.y, l.z + 30.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                hit = unreal.SystemLibrary.line_trace_single(w, V(sp_.x, sp_.y, ez), V(l.x, l.y, l.z + 30.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 ht = hit.to_tuple() if hit else None
                 if not ht or not ht[0] or math.hypot(ht[4].x - l.x, ht[4].y - l.y) < 120.0: pick_yaw = yw; break
             d_ = V(math.cos(math.radians(pick_yaw)), math.sin(math.radians(pick_yaw)), 0)
@@ -4164,7 +4164,7 @@ def step_npc14():
                 for yw in (15.0, 105.0, 195.0, 285.0, 60.0, 150.0, 240.0, 330.0):
                     d_ = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0)
                     sp_ = V(al.x - d_.x * 400.0, al.y - d_.y * 400.0, 0); ez = g.wild_ground_z(sp_) + 250.0
-                    hit = unreal.SystemLibrary.line_trace_single(w, V(sp_.x, sp_.y, ez), V(al.x, al.y, al.z - 40.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    hit = unreal.SystemLibrary.line_trace_single(w, V(sp_.x, sp_.y, ez), V(al.x, al.y, al.z - 40.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                     ht = hit.to_tuple() if hit else None
                     if not ht or not ht[0] or math.hypot(ht[4].x - al.x, ht[4].y - al.y) < 120.0: pick_yaw = yw; break
                 d_ = V(math.cos(math.radians(pick_yaw)), math.sin(math.radians(pick_yaw)), 0)
@@ -4311,7 +4311,7 @@ def step_locks14():
         # pieces' object types)
         ign = [G["pawn"]] + [g.get_wild_person14(f["i"]) for f in wild_folk14()]
         def first_hit(a, b, kind):
-            if kind == "vis": h_ = unreal.SystemLibrary.line_trace_single(w, a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, ign, unreal.DrawDebugTrace.NONE, True)
+            if kind == "vis": h_ = unreal.SystemLibrary.line_trace_single(w, a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, ign, unreal.DrawDebugTrace.NONE, True)
             else: h_ = unreal.SystemLibrary.line_trace_single_for_objects(w, a, b, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1] + ([unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2] if kind == "sd" else []), False, ign, unreal.DrawDebugTrace.NONE, True)
             ht = h_.to_tuple() if h_ else None
             if not ht or not ht[0]: return None
@@ -6339,7 +6339,7 @@ def laid_check(at, reach_m):
                 rec = {"mesh": m.get_name(), "owner": a.get_name(), "comp": c.get_name(), "x": round(loc.x / 100.0, 1), "y": round(loc.y / 100.0, 1)}
                 if is_open:
                     seen_open += 1
-                    h = unreal.SystemLibrary.line_trace_single(w, st, en, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    h = unreal.SystemLibrary.line_trace_single(w, st, en, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                     tt = h.to_tuple() if h else None
                     if not tt or not tt[0]: opn.append(rec)
                     continue
@@ -9239,7 +9239,7 @@ def step_tents18():
             t = next((str(l).split("|") for l in g.get_tents18() if str(l).startswith(f"{sid}|")), None)
             r["pieces"] = int(t[6]) if t else 0; r["want_covered"] = t[10] == "1" if t else None
             cv = str(g.tent_cover18(sid)).split("|"); r["covered"] = cv[0] == "1"; r["cover_piece"] = cv[1] if len(cv) > 1 else "-"
-            hit = unreal.SystemLibrary.line_trace_single(w, V(px, py, pz + 10.0), V(px, py, pz - 400.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
+            hit = unreal.SystemLibrary.line_trace_single(w, V(px, py, pz + 10.0), V(px, py, pz - 400.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [], unreal.DrawDebugTrace.NONE, True)
             hr = hit.to_tuple() if hit else None
             r["over_ground_cm"] = round(pz - hr[4].z) if hr and hr[0] else None
             # (on foot from 7 m out in front (its +X, turned), to F's reach of the pile)

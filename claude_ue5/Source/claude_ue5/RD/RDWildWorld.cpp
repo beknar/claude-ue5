@@ -2084,7 +2084,7 @@ void FRDWildWorld::PoisIn(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 		if (Dt < 700.0) return;
 	}
 	// (up to four tries in the cell: the first spot on dry ground, off the fields and the farmsteads' yards, and flat enough)
-	FVector2D At; FRDWSample S; bool bRoad = false, bOk = false;
+	FVector2D At = FVector2D::ZeroVector; FRDWSample S; bool bRoad = false, bOk = false;
 	for (int32 Try = 0; Try < 4 && !bOk; ++Try)
 	{
 		At = FVector2D(X0 + (0.15 + 0.7 * Rand01(Cell.X, Cell.Y, Seed + 912u + Try * 31u)) * PoiCellM, Y0 + (0.15 + 0.7 * Rand01(Cell.X, Cell.Y, Seed + 913u + Try * 31u)) * PoiCellM);

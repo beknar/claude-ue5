@@ -778,7 +778,7 @@ def step_layout():
             r_ = S.get_room_tiles(i); tl_ = r_[0] if isinstance(r_, tuple) else r_
             for p_ in tl_:
                 n_floor += 1
-                h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(p_.x + 37, p_.y + 23, 250), V(p_.x + 37, p_.y + 23, -400), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(p_.x + 37, p_.y + 23, 250), V(p_.x + 37, p_.y + 23, -400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 tt_ = h_.to_tuple() if h_ else None
                 if not tt_ or tt_[4].z < -60:
                     if len(no_floor) < 30: no_floor.append({"section": [sc.x, sc.y], "room": i, "kind": str(S.get_room_kind(i)), "at": [round(p_.x), round(p_.y)]})
@@ -1143,7 +1143,7 @@ def step_cells():
                 return V(mo["at"].x + f * math.cos(ya) - s_ * math.sin(ya), mo["at"].y + f * math.sin(ya) + s_ * math.cos(ya), mo["at"].z + z)
             ign = [G["pawn"]] + [m for m in mon]
             for lat in (40, 73, 100):
-                hit = unreal.SystemLibrary.capsule_trace_single(G["w"], at_local(108, lat, 95), at_local(300, lat, 95), 38.0, 80.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, ign, unreal.DrawDebugTrace.NONE, True)
+                hit = unreal.SystemLibrary.capsule_trace_single(G["w"], at_local(108, lat, 95), at_local(300, lat, 95), 38.0, 80.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, ign, unreal.DrawDebugTrace.NONE, True)
                 if hit:
                     # (BreakHitResult's order: blocking, initial overlap, time, distance, location, impact point, normal, impact
                     # normal, material, actor, component, ...)
@@ -3161,7 +3161,7 @@ def step_maarm():
 M5 = json.load(open(os.path.join(OUT, "monsters5.json"), encoding="utf-8"))
 def trace(a, b, ignore=()):
     """a line from a to b against the world (her ignored): (hit, where, the component's name)"""
-    h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]] + list(ignore), unreal.DrawDebugTrace.NONE, True)
+    h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]] + list(ignore), unreal.DrawDebugTrace.NONE, True)
     t = h.to_tuple() if h else None
     if not t or not t[0]: return False, None, None
     return True, t[4], (t[10].get_name() if t[10] else None)
@@ -4110,11 +4110,11 @@ def step_finalboss():
 
 # ------------------------------------------------------------------------------------------------ vel_morrath's catacombs (891)
 def floor_z(x, y, top=600.0, bottom=-3000.0):
-    h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, top), V(x, y, bottom), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, top), V(x, y, bottom), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
     t_ = h_.to_tuple() if h_ else None
     return round(t_[4].z, 1) if t_ and t_[0] else None
 def ceil_z(x, y, z0):
-    h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, z0 + 60), V(x, y, z0 + 2000), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, z0 + 60), V(x, y, z0 + 2000), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
     t_ = h_.to_tuple() if h_ else None
     return round(t_[4].z, 1) if t_ and t_[0] else None
 def step_catacombs():
@@ -4381,7 +4381,7 @@ def step_secondary():
     def here(): return G["pawn"].get_actor_location()
     def free_ahead(frm, dirv, maxcm):
         r = unreal.SystemLibrary.line_trace_single(G["w"], V(frm.x, frm.y, frm.z + 40), V(frm.x + dirv.x * maxcm, frm.y + dirv.y * maxcm, frm.z + 40),
-                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                   unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         if r is None: return maxcm
         t = r.to_tuple(); return t[3] if t[0] else maxcm
     def use(c, name):
@@ -5684,9 +5684,9 @@ def step_rogue12(only=None):
             # (her whole capsule swept along it (a line at her chest passed over the throne's steps, which stopped her 2.2 m short),
             # and a line at her eye to the same wall: the hook's)
             r = unreal.SystemLibrary.capsule_trace_single(G["w"], L, V(L.x + f.x * maxcm, L.y + f.y * maxcm, L.z), 36.0, 85.0,
-                                                          unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                          unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             r2 = unreal.SystemLibrary.line_trace_single(G["w"], V(L.x, L.y, L.z + 50), V(L.x + f.x * maxcm, L.y + f.y * maxcm, L.z + 50),
-                                                        unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                                                        unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             if r is None or r2 is None: continue
             t1, t2 = r.to_tuple(), r2.to_tuple()
             if t1[0] and t2[0] and mincm < t2[3] < maxcm and t1[3] > t2[3] - 120: return yaw, t2[3]
@@ -6947,7 +6947,7 @@ def step_hearth15():
         _s, P = hp[0]
         for a in range(0, 360, 30):
             d = V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
-            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(P.x + d.x * 40, P.y + d.y * 40, P.z + 80), V(P.x + d.x * 220, P.y + d.y * 220, P.z + 80), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn], unreal.DrawDebugTrace.NONE, True)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(P.x + d.x * 40, P.y + d.y * 40, P.z + 80), V(P.x + d.x * 220, P.y + d.y * 220, P.z + 80), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [pawn], unreal.DrawDebugTrace.NONE, True)
             if not (hit and hit.to_tuple()[0]):
                 yw = a + 180.0; put(V(P.x + d.x * 220, P.y + d.y * 220, P.z - 42), yaw=yw); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=yw))
                 pawn.set_actor_hidden_in_game(True); yield from rwait(2.5)
@@ -7048,15 +7048,15 @@ def step_curses13():
     # 60 cm of it, a wall between at waist height; every 15 degrees, 6 to 24 m (test_t13m1 found none at 9 to 16 m, 30 degrees))
     hm = {}; put(ctr, 0.0); yield from wait(0.5)
     her = G["pawn"].get_actor_location()
-    f0 = unreal.SystemLibrary.line_trace_single(G["w"], V(her.x, her.y, her.z), V(her.x, her.y, her.z - 400), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    f0 = unreal.SystemLibrary.line_trace_single(G["w"], V(her.x, her.y, her.z), V(her.x, her.y, her.z - 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
     f0 = f0.to_tuple() if f0 else None; fl = f0[4].z if f0 and f0[0] else her.z - 95
     for yaw_ in range(0, 360, 15):
         for dist in (600.0, 900.0, 1200.0, 1600.0, 2000.0, 2400.0):
             p = V(her.x + math.cos(math.radians(yaw_)) * dist, her.y + math.sin(math.radians(yaw_)) * dist, her.z)
-            fz = unreal.SystemLibrary.line_trace_single(G["w"], V(p.x, p.y, fl + 250), V(p.x, p.y, fl - 300), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            fz = unreal.SystemLibrary.line_trace_single(G["w"], V(p.x, p.y, fl + 250), V(p.x, p.y, fl - 300), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             fz = fz.to_tuple() if fz else None
             if not (fz and fz[0] and abs(fz[4].z - fl) < 60): continue
-            wall = unreal.SystemLibrary.line_trace_single(G["w"], V(her.x, her.y, fl + 100), V(p.x, p.y, fl + 100), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            wall = unreal.SystemLibrary.line_trace_single(G["w"], V(her.x, her.y, fl + 100), V(p.x, p.y, fl + 100), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             wall = wall.to_tuple() if wall else None
             if wall and wall[0] and dist2(wall[4], her) < dist - 150: hm = {"yaw": yaw_, "dist_cm": dist, "wall_at_cm": round(dist2(wall[4], her))}; break
         if hm: break
@@ -7345,18 +7345,18 @@ def step_stuck13():
         r = {"capsule": [round(cap.get_scaled_capsule_radius(), 1), round(cap.get_scaled_capsule_half_height(), 1)] if cap else None,
              "scale": [round(m.get_actor_scale3d().x, 2), round(m.get_component_by_class(unreal.SkeletalMeshComponent).get_editor_property("relative_scale3d").x, 2)], "frames": []}
         L0 = m.get_actor_location()
-        fd_ = unreal.SystemLibrary.line_trace_single(G["w"], L0, L0 - V(0, 0, 600), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [m], unreal.DrawDebugTrace.NONE, False)
+        fd_ = unreal.SystemLibrary.line_trace_single(G["w"], L0, L0 - V(0, 0, 600), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [m], unreal.DrawDebugTrace.NONE, False)
         fd_ = fd_.to_tuple() if fd_ else None
         r["bottom_over_floor_cm"] = round((L0.z - cap.get_scaled_capsule_half_height()) - fd_[4].z, 1) if fd_ and fd_[0] and cap else None
         r["floor_under"] = (fd_[9].get_name() + "." + fd_[10].get_name()) if fd_ and fd_[0] and fd_[10] else None
         r["mesh_z"] = round(m.get_component_by_class(unreal.SkeletalMeshComponent).get_editor_property("relative_location").z, 1)
-        up = unreal.SystemLibrary.line_trace_single(G["w"], L0, L0 + V(0, 0, 600), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [m], unreal.DrawDebugTrace.NONE, False)
+        up = unreal.SystemLibrary.line_trace_single(G["w"], L0, L0 + V(0, 0, 600), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [m], unreal.DrawDebugTrace.NONE, False)
         up = up.to_tuple() if up else None; r["ceiling_cm_over_middle"] = round(up[4].z - L0.z) if up and up[0] else None
         # (its own capsule swept 50 cm toward her: what stops it)
         if cap:
             dv = V(her.x - L0.x, her.y - L0.y, 0); nn = math.hypot(dv.x, dv.y) or 1.0
             sw = unreal.SystemLibrary.capsule_trace_single(G["w"], L0, L0 + V(dv.x / nn * 50, dv.y / nn * 50, 0), cap.get_scaled_capsule_radius(), cap.get_scaled_capsule_half_height(),
-                                                           unreal.TraceTypeQuery.TRACE_TYPE_QUERY2, False, [m], unreal.DrawDebugTrace.NONE, True)
+                                                           unreal.TraceTypeQuery.ECC_CAMERA, False, [m], unreal.DrawDebugTrace.NONE, True)
             sw = sw.to_tuple() if sw else None
             # (the tuple: blocking, initial overlap, time, distance, location, ... (PR #62's review: read as [2], [3] before))
             r["sweep"] = {"hit": bool(sw and sw[0]), "start_penetrating": bool(sw[1]) if sw else None, "what": (sw[9].get_name() + "." + sw[10].get_name()) if sw and sw[0] and sw[9] and sw[10] else None,
@@ -7454,7 +7454,7 @@ def cave15_inner():
     hc = g.get_start_room_center(); pawn = G["pawn"]
     for a in range(0, 360, 45):
         d = V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
-        h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(hc.x, hc.y, hc.z + 120), V(hc.x + d.x * 2500, hc.y + d.y * 2500, hc.z + 120), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn], unreal.DrawDebugTrace.NONE, True)
+        h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(hc.x, hc.y, hc.z + 120), V(hc.x + d.x * 2500, hc.y + d.y * 2500, hc.z + 120), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [pawn], unreal.DrawDebugTrace.NONE, True)
         t_ = h_.to_tuple() if h_ else None
         if not (t_ and t_[0]): continue
         hit_d = dist2(t_[4], hc); cm_ = t_[10]
@@ -7545,7 +7545,7 @@ def cave16_inner():
     res["start"] = {"at": [round(p0.x), round(p0.y), round(p0.z)], "room": S.room_at(p0), "moving": str(pawn.get_editor_property("character_movement").movement_mode)}
     # (what stands under her and under the first room's middle: every surface a ray down meets, its component and owner)
     def under(x, y, top, bottom):
-        hs = unreal.SystemLibrary.line_trace_multi(w, V(x, y, top), V(x, y, bottom), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True) or []
+        hs = unreal.SystemLibrary.line_trace_multi(w, V(x, y, top), V(x, y, bottom), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [pawn], unreal.DrawDebugTrace.NONE, True) or []
         out = []
         for h_ in hs:
             t_ = h_.to_tuple(); cm_ = t_[10]
@@ -7577,10 +7577,10 @@ def cave16_inner():
             for k in range(16):
                 a = math.radians(k * 22.5); r_ = V(side.x * math.cos(a), side.y * math.cos(a), math.sin(a))
                 e = V(o.x + r_.x * reach, o.y + r_.y * reach, o.z + r_.z * reach)
-                h_ = unreal.SystemLibrary.line_trace_single(w, o, e, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True)
+                h_ = unreal.SystemLibrary.line_trace_single(w, o, e, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [pawn], unreal.DrawDebugTrace.NONE, True)
                 rays += 1
                 if not (h_ and h_.to_tuple()[0]): holes.append([round(o.x), round(o.y), round(o.z), k * 22.5])
-            hf = unreal.SystemLibrary.line_trace_single(w, V(p.x, p.y, p.z + 250.0), V(p.x, p.y, p.z - 400.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True)
+            hf = unreal.SystemLibrary.line_trace_single(w, V(p.x, p.y, p.z + 250.0), V(p.x, p.y, p.z - 400.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [pawn], unreal.DrawDebugTrace.NONE, True)
             tf_ = hf.to_tuple() if hf else None
             fz = round(tf_[4].z, 1) if tf_ and tf_[0] else None
             if fz is None or abs(fz - p.z) > 80.0:
@@ -7590,7 +7590,7 @@ def cave16_inner():
                     f2 = floor_z(p.x + side.x * off, p.y + side.y * off, top=p.z + 250.0, bottom=p.z - 400.0)
                     if f2 is not None and abs(f2 - p.z) <= 80.0: ok2 = True; break
                 if not ok2: floors_off.append([round(p.x), round(p.y), round(p.z), fz, hit_name(tf_), t[1]])
-            hb = unreal.SystemLibrary.capsule_trace_single(w, V(p.x, p.y, p.z + 135.0), V(q.x, q.y, q.z + 135.0), 34.0, 88.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True)
+            hb = unreal.SystemLibrary.capsule_trace_single(w, V(p.x, p.y, p.z + 135.0), V(q.x, q.y, q.z + 135.0), 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [pawn], unreal.DrawDebugTrace.NONE, True)
             tb_ = hb.to_tuple() if hb else None
             if tb_ and tb_[0]:
                 # (blocked only if no way past: the same sweep 1 and 2 m to either side of the line (a bend's inner wall stands on
@@ -7598,7 +7598,7 @@ def cave16_inner():
                 clear_ = False
                 for off in (100.0, -100.0, 200.0, -200.0):
                     o2 = V(side.x * off, side.y * off, 0.0)
-                    h2 = unreal.SystemLibrary.capsule_trace_single(w, V(p.x + o2.x, p.y + o2.y, p.z + 135.0), V(q.x + o2.x, q.y + o2.y, q.z + 135.0), 34.0, 88.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True)
+                    h2 = unreal.SystemLibrary.capsule_trace_single(w, V(p.x + o2.x, p.y + o2.y, p.z + 135.0), V(q.x + o2.x, q.y + o2.y, q.z + 135.0), 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [pawn], unreal.DrawDebugTrace.NONE, True)
                     t2 = h2.to_tuple() if h2 else None
                     if not (t2 and t2[0]): clear_ = True; break
                 # (the rubble across a side tunnel blocks it on purpose (phase 12): counted apart)
@@ -7654,7 +7654,7 @@ def cave16_inner():
         if stuck:
             # (what holds her: her capsule swept 1.5 m on toward the path's point)
             to_ = to; d_ = V(to_.x - hp.x, to_.y - hp.y, 0.0); n_ = math.hypot(d_.x, d_.y) or 1.0
-            hs_ = unreal.SystemLibrary.capsule_trace_single(w, hp, V(hp.x + d_.x / n_ * 150.0, hp.y + d_.y / n_ * 150.0, hp.z), 34.0, 88.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True)
+            hs_ = unreal.SystemLibrary.capsule_trace_single(w, hp, V(hp.x + d_.x / n_ * 150.0, hp.y + d_.y / n_ * 150.0, hp.z), 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [pawn], unreal.DrawDebugTrace.NONE, True)
             ts_ = hs_.to_tuple() if hs_ else None
             if ts_ and ts_[0]: sweep = {"mesh": hit_name(ts_), "at_z": round(ts_[4].z - hp.z), "normal": [round(ts_[7].x, 2), round(ts_[7].y, 2), round(ts_[7].z, 2)], "toward": [round(to_.x), round(to_.y), round(to_.z)]}
         if stuck and len([v for v in reached.values() if isinstance(v, dict) and v.get("stuck_at")]) < 2:
