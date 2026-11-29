@@ -418,6 +418,8 @@ void ARDMonster::Empower(int32 InTier, float HealthMul, float DamageMul, float S
 		BaseMeshZ *= ScaleMul; HoverHeight *= ScaleMul; HoverBob *= ScaleMul; DeathDrop *= ScaleMul;     // (the final boss: it floats as high for its size)
 		AddActorWorldOffset(FVector(0, 0, H0 * (ScaleMul - 1.f) + 2.f));
 		Reach *= ScaleMul;
+		// (the list of 2026-11-27's seventh phase: its step its size: a giant stopped at every kerb a man steps over)
+		GetCharacterMovement()->MaxStepHeight *= ScaleMul;
 	}
 	if (!InTitle.IsEmpty()) Title = InTitle;
 }
@@ -650,6 +652,7 @@ AActor* ARDMonster::PickFoe(URDCombatComponent* Pc, bool& bFoePlayer) const
 	bFoePlayer = false;
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	if (!G) return nullptr;
+	if (IsPeaceful18()) return nullptr;          // (a peaceful giant takes no foe, no prey: the wilds' people and animals included)
 	const FVector L = GetActorLocation();
 	AActor* Best = nullptr; float BestD = 0.f;
 	if (bAlly)
@@ -660,6 +663,7 @@ AActor* ARDMonster::PickFoe(URDCombatComponent* Pc, bool& bFoePlayer) const
 		for (ARDMonster* Mo : G->GetMonsters())
 		{
 			if (!Mo || Mo->IsDead() || FMath::Abs(Mo->GetActorLocation().Z - L.Z) > 300.f) continue;
+			if (Mo->IsPeaceful18()) continue;          // (her allies leave a peaceful giant be)
 			if (Her && FVector::Dist2D(Mo->GetActorLocation(), Her->GetActorLocation()) > 1800.f) continue;
 			const float D = FVector::Dist2D(Mo->GetActorLocation(), L);
 			if (D < BestD) { BestD = D; Best = Mo; }
@@ -952,6 +956,8 @@ bool ARDMonster::TickCombat(float Dt)
 	if (bHunt && !bAggro) { bAggro = true; Path.Reset(); WaitTime = 0.f; ChaseTimer = 0.f; StuckTime = 0.f; Roar(); }
 	if (!bAggro && !bAlly)
 	{
+		// (a peaceful giant notices no one: it walks its round and grazes until it is struck (bAggro, set by any blow))
+		if (bPassive18) { CombatBranch = TEXT("graze"); return false; }
 		CombatBranch = TEXT("unseen");
 		// it notices its foe when it is near and there is a way to it that is not much longer than the straight line
 		// (open ground: seen from farther than in a hall; a test's quiet (0) holds there too)

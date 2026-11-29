@@ -461,8 +461,8 @@ bool URDCombatComponent::StartAttackWith(int32 Index)
 		{
 			if (!Mo || Mo->IsDead()) continue;
 			const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-			const float Dist = D.Size() - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius();
-			if (Dist < BestD && FMath::Abs(Mo->GetActorLocation().Z - L.Z) < 260.f && FVector::DotProduct(D.GetSafeNormal(), Fw) > -0.2f) { BestD = Dist; Best = Mo; }
+			const float Dist = D.Size() - Mo->ReachRadius18();
+			if (Dist < BestD && !Mo->IsPeaceful18() && Mo->SpanZ18(L.Z) < 260.f && FVector::DotProduct(D.GetSafeNormal(), Fw) > -0.2f) { BestD = Dist; Best = Mo; }
 		}
 		if (Best) O->SetActorRotation(FRotator(0.f, ((Best->GetActorLocation() - L) * FVector(1, 1, 0)).Rotation().Yaw, 0.f));
 	}
@@ -504,9 +504,9 @@ void URDCombatComponent::Strike()
 	{
 		if (!Mo || Mo->IsDead()) continue;
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Rad = Mo->GetCapsuleComponent()->GetScaledCapsuleRadius();
+		const float Rad = Mo->ReachRadius18();
 		const float Dist = D.Size() - Rad;
-		if (Dist > W->Reach || FMath::Abs(Mo->GetActorLocation().Z - L.Z) > 260.f) continue;
+		if (Dist > W->Reach || Mo->SpanZ18(L.Z) > 260.f) continue;
 		// (a big monster right against her is in the arc whatever the angle to its middle)
 		if (Dist > 40.f && FVector::DotProduct(D.GetSafeNormal(), Fw) < MinCos) continue;
 		Generator->PlaySoundAt(HitSound, Mo->GetActorLocation());
@@ -2466,9 +2466,9 @@ ARDMonster* URDCombatComponent::PickTarget(float Reach, bool bNeedSight) const
 	{
 		if (!Mo || Mo->IsDead()) continue;
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Dist = D.Size() - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius();
+		const float Dist = D.Size() - Mo->ReachRadius18();
 		const float Dot = FVector::DotProduct(D.GetSafeNormal(), Fw);
-		if (Dist > Reach || FMath::Abs(Mo->GetActorLocation().Z - L.Z) > 300.f || Dot < -0.5f) continue;
+		if (Dist > Reach || Mo->SpanZ18(L.Z) > 300.f || Dot < -0.5f) continue;
 		// (the nearest, but one in front of her before one to the side)
 		const float Score = Dist * (Dot > 0.5f ? 1.f : 1.8f);
 		if (Score >= BestScore || (bNeedSight && !CanSee(L + FVector(0, 0, 50.f), Mo))) continue;

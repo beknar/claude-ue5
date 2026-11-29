@@ -1128,3 +1128,22 @@ Each is laid by the ruins' layout language from a stream of its own, its pile at
 - **Loot:** at four camps near Brokenspire and the nearest guarded cache the pile's things are the same with the designs and with the old tent, each pile within 6 cm of where the design's own numbers put it; the cache's guards 8 to 10 m out. The camps the encounter director and the stories lay keep the old tent.
 - **Each design laid in turn** on a slope of 3 m over its 16 m, turned 37 degrees: its pile under cover where the design says (a trace onto the pile meets the design's own pieces), resting on the ground, reached on foot from 7 m in front, taken by F; a picture from its front.
 - **Frame rate:** the largest design (the wrecked house, 15 pieces) against the old tent, three readings each: medians 38.4 and 37.0 frames a second.
+
+## The list of 2026-11-27: the giants (its seventh phase)
+
+"There are occasionally giant beasts that roam the wilderness. Some are hostile and some are peaceful. The giants are at the top of the area's tier or the bottom of tier+1." In about one of the regions' cells in thirteen a giant walks a round of its own (300 to 750 m round a spot on dry land, off lava and 3.75 km from any town), laid as she comes within 900 m and taken away past 1.2 km while it hunts nobody (`RD/RDList18f.cpp`, `951 giants` from `SourceArt/wilderness/giants18.json`):
+
+- **Hostile:** thirteen of the monsters' own kinds made bigger, each to a height of its own: the Stonehide Colossus (the Rock), the Titan, the Knuckle Hulk, the Great Nasty, the Scythe Spider, the Hill Troll, the Daemon Giant, the Alfa Brood-Mother, the Orc Totem-Giant, the Exterminator, the Iron Colossus, the War Mech and the Drowned Leviathan.
+- **Peaceful** (35 % of the giants): the War Elephant (a kind of its own, made by the stage from the Fantasy Elephant's mesh and clips). It walks its round and grazes, notices no one and hunts no prey; her allies and her aim pass it by; struck, it fights. On her map it is marked green, the hostile ones red.
+- **Strength:** a giant's hit points and blow lie between those of the strongest kind laid at the area's tier and the weakest laid at the next, drawn from its seed; the difficulty on top, as for every monster.
+- **Kept:** slain, it stays dead for the game; seen within 300 m, it is marked on her map; its steps shake her view within 40 m.
+- **Reaching it:** her blows, aim and abilities take a big monster's whole height (its capsule's span) and its body's width (its mesh's, as laid), so a 7 m giant is struck from its feet.
+
+`888 giants18` (`test_gi18k.json`): the giants of an 80 km square counted (8 in 131 cells, 6.1 % against the 7.5 % drawn); three kinds laid in turn at the land's tier on a slope of 16 degrees:
+- their height (5.5 to 6.8 m: the Rock stands lower in its idle than the gallery's 3.3 m standing height times its scale);
+- their feet 6 to 7 cm over the ground;
+- their hit points and blow between the strongest kind of the tier and the weakest of the next, spawned at the same place in the same session;
+- struck by the Warrior's blade from 1.3 to 1.6 m of their middle and by the Mage's bolt;
+- hunting her from 15 m, their steps shaking her view.
+
+A giant of the world is laid as she comes, marked as seen, slain for the game, and not laid again after she goes 3 km off and comes back. `888 giants18p` (`test_pg18c.json`): the elephant 25 s beside her with the game's noticing on, never turning on her (her hit points whole); struck once, it fights back.

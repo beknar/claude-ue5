@@ -1,0 +1,159 @@
+{
+ "_doc": "(list 18, the seventh phase, docs/improvements18_plan.md): the giants of the wilds (951 giants -> GiantKinds18, RD/RDList18f.cpp): each a monster kind of brokenspire by name (def), laid bigger: scaled from its standing height (source_height_cm: the gallery's measure; null: its mesh's box) to target_height_cm. chance_per_cell: the share of the regions' cells with one (about 1 in 8 of the roamers'); its round 300 to 750 m round a spot on dry land 3 km from any town; laid within reach_m, taken away past remove_m hunting nobody, marked on her map once seen within map_m; its steps shake her view within shake_m. Its strength lies between the strongest kind laid at the area's tier t and the weakest at t+1.",
+ "chance_per_cell": 0.075,
+ "reach_m": 900,
+ "remove_m": 1200,
+ "map_m": 300,
+ "shake_m": 40,
+ "kinds": [
+  {
+   "id": "giant_rock",
+   "name": "Stonehide Colossus",
+   "def": "Rock",
+   "source_height_cm": 330.0,
+   "target_height_cm": 800,
+   "passive": false,
+   "notes": "the gallery's tallest playable kind (330 cm): spines on its back, long claws; Idle, Walk, Run, Attack_1-3, GetHit, Death, Jump, Shout on its own skeleton"
+  },
+  {
+   "id": "giant_titan",
+   "name": "Titan",
+   "def": "Titan",
+   "source_height_cm": 250.0,
+   "target_height_cm": 750,
+   "passive": false,
+   "notes": "massive clawed arms; Shout and Shout2 for a roar when it notices her; its voice is Aurorim's (889 took the Titan's)"
+  },
+  {
+   "id": "giant_hunter",
+   "name": "Knuckle Hulk",
+   "def": "Hunter",
+   "source_height_cm": 253.0,
+   "target_height_cm": 700,
+   "passive": false,
+   "notes": "walks on its knuckles: its 253 cm is its standing height in the gallery's pose; measured in its walk it may be lower: measure the walk's top"
+  },
+  {
+   "id": "giant_nasty",
+   "name": "Great Nasty",
+   "def": "Nasty",
+   "source_height_cm": 270.0,
+   "target_height_cm": 500,
+   "passive": false,
+   "notes": "a spider 6.7 m long at 270 cm high: at 500 cm it is 12.4 m long; its length, not its height, decides where it fits (keep its target low, and its slope limit by its length); has Strafe and Turn90"
+  },
+  {
+   "id": "giant_spider",
+   "name": "Scythe Spider",
+   "def": "Spider",
+   "source_height_cm": 250.0,
+   "target_height_cm": 600,
+   "passive": false,
+   "notes": "no Run clip (Walk only): its chase is its walk sped up; scythe legs"
+  },
+  {
+   "id": "giant_troll",
+   "name": "Hill Troll",
+   "def": "Troll",
+   "source_height_cm": 201.0,
+   "target_height_cm": 650,
+   "passive": false,
+   "notes": "Creatures_Pack's troll (the dungeon's first kind, its name kept by 859: tests and the Knight spell name it); 2 attacks"
+  },
+  {
+   "id": "giant_daemon",
+   "name": "Daemon Giant",
+   "def": "Daemon",
+   "source_height_cm": 219.0,
+   "target_height_cm": 700,
+   "passive": false,
+   "notes": "tall, bat-eared, clawed; 3 attacks"
+  },
+  {
+   "id": "giant_alfa",
+   "name": "Alfa Brood-Mother",
+   "def": "Alfa",
+   "source_height_cm": 217.0,
+   "target_height_cm": 650,
+   "passive": false,
+   "notes": "one arm a scythe; it has a second, standing clip set (Stand_*, Stand_Attack_Fire, Stand_Emergence) for a variant later"
+  },
+  {
+   "id": "giant_orc",
+   "name": "Orc Totem-Giant",
+   "def": "Orc_04",
+   "source_height_cm": 239.0,
+   "target_height_cm": 600,
+   "passive": false,
+   "notes": "UE4-mannequin rig with the Orcs pack's 92 shared clips and its weapon mesh on weapon_r (859); a shaman under a totem of skulls"
+  },
+  {
+   "id": "giant_exterminator",
+   "name": "Exterminator",
+   "def": "Exterminator",
+   "source_height_cm": 202.0,
+   "target_height_cm": 650,
+   "passive": false,
+   "notes": "3 attacks"
+  },
+  {
+   "id": "giant_golem",
+   "name": "Iron Colossus",
+   "def": "Iron_Golem",
+   "source_height_cm": null,
+   "target_height_cm": 750,
+   "passive": false,
+   "notes": "Fantasy_Pack's golem (war_engine scales it 1.15 and its Iron_Colossus 1.5); its source height is not in the gallery (unmeasured); the iron golem's rusted material needed the skeletal-mesh usage (869)"
+  },
+  {
+   "id": "giant_mech",
+   "name": "War Mech",
+   "def": "War_Mech",
+   "source_height_cm": null,
+   "target_height_cm": 800,
+   "passive": false,
+   "notes": "Dystopia's mech (also heaven_fortress's Kratos_Mech at 1.4 / 1.6): source height unmeasured"
+  },
+  {
+   "id": "giant_brute",
+   "name": "Drowned Leviathan",
+   "def": "Hammerhead_Brute",
+   "source_height_cm": 179,
+   "target_height_cm": 600,
+   "passive": false,
+   "notes": "Monsters Underwater Pack's fish-man on the UE4 mannequin: it plays the Fantasy Pack's clips ('compat', graymourne.md): check them at 3.4 times"
+  },
+  {
+   "id": "elephant",
+   "name": "War Elephant",
+   "def": "Elephant18",
+   "source_height_cm": 705,
+   "target_height_cm": 750,
+   "passive": true,
+   "make_def": {
+    "copy_from": "Troll",
+    "mesh": "/Game/Animals_Pack/Mesh/Fantasy_Elephant/Fantasy_Elephant_Mesh/Full/SK_Fantasy_Elephant_Full",
+    "parts": [],
+    "mesh_yaw": -90.0,
+    "walk_speed": 150.0,
+    "walk_clip_speed": 150.0,
+    "health_factor": 1.6,
+    "damage_factor": 1.3,
+    "reach": 160.0,
+    "attack_interval": 2.4,
+    "clips": {
+     "idle": "/Game/Animals_Pack/Animations/Fantasy_Elephant/Anim_Fantasy_Elephant_Idle_01",
+     "walk": "/Game/Animals_Pack/Animations/Fantasy_Elephant/Anim_Fantasy_Elephant_Walk",
+     "attacks": [
+      "/Game/Animals_Pack/Animations/Fantasy_Elephant/Anim_Fantasy_Elephant_Attack_01",
+      "/Game/Animals_Pack/Animations/Fantasy_Elephant/Anim_Fantasy_Elephant_Attack_02"
+     ],
+     "hit": "/Game/Animals_Pack/Animations/Fantasy_Elephant/Anim_Fantasy_Elephant_Get_Hit_01",
+     "death": "/Game/Animals_Pack/Animations/Fantasy_Elephant/Anim_Fantasy_Elephant_Dead_01"
+    }
+   },
+   "notes": "its head is along its mesh's +Y (sites12's lesson: turned by its way it walked sideways): the def's mesh yaw -90; Idle_02-04 for grazing; struck, it fights (bPassive until hurt)"
+  }
+ ],
+ "peaceful_share": 0.35
+}

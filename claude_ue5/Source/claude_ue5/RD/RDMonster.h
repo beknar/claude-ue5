@@ -56,6 +56,22 @@ public:
 	bool ApplyDamageAt(float Amount, AActor* From, const FVector* At);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetHealth() const { return Health; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetMaxHealth() const { return MaxHealth; }
+	/** the list of 2026-11-27's seventh phase: how far a height is from its body's span rather than its middle (its capsule over a normal
+	 *  monster's 1 m half height taken off): her blows, her aim and her abilities reach a giant 7 m tall from its feet, as any monster
+	 *  of 2 m is reached (unchanged for those) */
+	float SpanZ18(float Z) const;
+	const FString& GetTitle() const { return Title; }
+	/** the giants: the radius her blows reach it at (its body's, from its mesh's bounds as laid: a giant's body spreads past its capsule, and
+	 *  she could not come near enough with a short blade (gi18f)); its capsule's for every other monster */
+	float ReachRadius18() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetReachRadius18() const { return ReachRadius18(); }
+	float BodyRadius18 = 0.f;
+	/** the list of 2026-11-27's seventh phase, its second part: a peaceful giant: it notices no one, hunts no prey and is no one's target
+	 *  (her allies', her aim's) until it is struck; struck, it fights as any monster (bAggro) */
+	bool bPassive18 = false;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsPeaceful18() const { return bPassive18 && !bAggro; }
+	/** the giants: its walk and chase a share quicker for its stride (its speed set again by Empower and SetStrength comes before) */
+	void SetWalkScale18(float S);
 	/** the list of 2026-11-22's phase 25: a medic's heals given and the hit points they gave back (RDFortress25.cpp) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Fortress25") int32 GetHealsGiven() const { return HealsGiven; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Fortress25") float GetHealedTotal() const { return HealedTotal; }

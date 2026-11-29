@@ -186,6 +186,9 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 	};
 	// (the list of 2026-11-20's eleventh phase: the roamers she has seen and not slain, a skull at their rounds, named)
 	Gen->DrawRoamerMarks15([&](const FVector2D& AtM, const FString& Nm) { NamedMark(AtM, Nm, 15.f, FLinearColor(1.f, 0.35f, 0.30f, 1.f), FLinearColor(1.f, 0.55f, 0.48f, 1.f)); });
+	// (the list of 2026-11-27's seventh phase: the giants she has seen and not slain, a larger skull in a darker red)
+	// (a peaceful one in a calm green)
+	Gen->DrawGiantMarks18([&](const FVector2D& AtM, const FString& Nm, bool bPassive) { NamedMark(AtM, Nm, 19.f, bPassive ? FLinearColor(0.35f, 0.75f, 0.40f, 1.f) : FLinearColor(0.85f, 0.18f, 0.15f, 1.f), bPassive ? FLinearColor(0.55f, 0.95f, 0.60f, 1.f) : FLinearColor(1.f, 0.45f, 0.38f, 1.f)); });
 	// (the list of 2026-11-22's caves: the caves a cave painting showed her, at their towers)
 	KnownCavesDrawn16 = 0;
 	Gen->DrawKnownCaves16([&](const FVector2D& AtM)

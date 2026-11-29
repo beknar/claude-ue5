@@ -1415,7 +1415,8 @@ void ARDDungeonGenerator::OnMonsterKilled(ARDMonster* Monster)
 	if (bHers) ++MonstersKilled;
 	UE_LOG(LogRandomDungeonGen, Log, TEXT("RDCOMBAT %s killed (%d)%s"), Monster ? *Monster->MonsterName.ToString() : TEXT("?"), MonstersKilled, bHers ? TEXT("") : TEXT(" (not by her)"));
 	if (bHers && Secondaries.Num() > 0) SecondaryOnKill(Monster);          // (the sixth phase: the wilds' feathers, the soul harvest)
-	if (bWild && Roamers15.Num() > 0) OnRoamerKilled15(Monster, bHers);          // (the list of 2026-11-20's eleventh phase: a named roamer's death and ring)
+	if (bWild && Roamers15.Num() > 0) OnRoamerKilled15(Monster, bHers);
+	if (bWild && Giants18.Num() > 0) OnGiantKilled18(Monster, bHers);          // (the list of 2026-11-27's seventh phase: a giant slain stays dead)          // (the list of 2026-11-20's eleventh phase: a named roamer's death and ring)
 	if (bWild && ContractBeasts15.Num() > 0) OnContractKilled15(Monster, bHers);          // (the thirteenth phase: a contract's beast)
 	if (bCave16 && CaveContractBeast16.IsValid()) OnCaveContractKilled16(Monster, bHers);          // (the list of 2026-11-22's caves: one fled into its cave)
 	// (Brokenspire: its gold, the quests' counters)
