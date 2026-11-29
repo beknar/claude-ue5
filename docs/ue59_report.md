@@ -17,7 +17,7 @@ Nothing else needed changing: no Python stage, test or asset was edited for 5.9.
 
 - **Cascade's spawn functions are deprecated** in favour of `UCascadeFunctionLibrary` (C4996): `RDCombat.cpp:2422–2423`, `RDMistward.cpp:51–52`, `RDFortress25.cpp:95`, `SSArena.cpp:243, 253`, `SSFighter.cpp:151`.
 - **`ReadFloat16Pixels` is deprecated** (C4996): `RDTower24.cpp:1204`.
-- **Possibly uninitialised locals** (C4701, new with 5.9's compiler settings): `RDCave16g.cpp:164` `S`, `RDReel16.cpp:136` `Out` and `Shore`, `RDWildWorld.cpp:2120` `At`.
+- **Possibly uninitialised locals** (C4701; not new: 5.8's builds give the same four): `RDCave16g.cpp:164` `S`, `RDReel16.cpp:136` `Out` and `Shore`, `RDWildWorld.cpp:2120` `At`.
 - **An engine header's** `CountBits` 64-bit deprecation (not ours).
 - **The editor's Python**: a `DeprecationWarning` for `TraceTypeQuery.TRACE_TYPE_QUERY1`, and `EditorLevelLibrary` deprecated in favour of `UnrealEditorSubsystem`. Both still work.
 - **The cook**: an ini section renamed. `Config/DefaultEditorPerProjectUserSettings.ini`'s `[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]` should be `[/Script/ModelContextProtocol.ModelContextProtocolSettings]`.
@@ -27,7 +27,7 @@ Nothing else needed changing: no Python stage, test or asset was edited for 5.9.
 - **Each new editor session compiles before it plays.** The first play of a session compiles 112 Niagara effects (about 90 s, for example "NS_Hit_Arrow05 took 89 s"). It also waits on about 314 static meshes "being ready before playing" and creates pipeline states, which takes 2–3 minutes in all. Test steps that start in that window fail: their first city's windows not boarded, the first house not entered, `HighResShot` pictures missing, the `lod16` hitch, `closed17w` and `trade16`. Every one passed when the same run was repeated in the warm editor. 5.8 did not do this.
 - **The first-ever play of brokenspire on 5.9 blocked for 25 minutes** on mesh rebuilds, so the first `884` run reported NO_EDITOR. The assets were saved by 5.8 and were not re-saved in 5.9. Re-saving them would likely end this, but 5.8 could then no longer open them.
 - **A new ensure, not fatal:** `!Geometry->IsEvicted()` (`RayTracing.cpp:1105`), "Dynamic ray tracing instance skipped because geometry 'Ground' is evicted": the wilds' dynamic ground.
-- **Scalability defaults changed:** `r.VolumetricCloud` per Effects quality, MegaLights' transmission, the virtual shadow maps' PCSS for directional lights at High and Epic, Lumen's `CardClipSphereCulling`, and the media's HDR precision. Nothing in the project depends on the old values; the pictures looked the same.
+- **Scalability defaults changed:** `r.VolumetricCloud` per Effects quality, MegaLights' transmission, the virtual shadow maps' PCSS for directional lights at High and Epic, Lumen's `CardClipSphereCulling`, and the media's HDR precision. Their effect on the project's pictures was not compared with 5.8's.
 - **Five 5.8 Fab plugins are not in 5.9's engine.** The code uses none of them.
 - **Frame times differ.** The wilds were faster: `lod16`'s p50 was 24.1 ms with the drawn levels of detail and 25.0 ms without, against 35.2 and 33.6 ms in 5.8. The medieval square in `windows18` was slower: 11.9 fps with boards and 11.4 without, against 22.5 and 25.1 in 5.8. Those were measured in different sessions on a loaded machine, so treat them as a hint, not a measure.
 
@@ -52,14 +52,14 @@ Nothing else needed changing: no Python stage, test or asset was edited for 5.9.
   - the window's size and scaling, and the console.
   - **The wilds' long run:** 20 minutes and 3.88 km at 58–89 fps, its memory in use 6.5 to 6.6 GB.
   - **Peak memory:** 4.0 GB in the menu (5.8: 3.0), 5.7 to 7.3 GB elsewhere (5.8: 5.8 to 7.1).
-- **The package had no warm-up problem:** the cooked game's shaders and meshes are built in the cook.
+- **The package showed no warm-up problem:** every run passed on its first try (the cook builds the game's shaders and meshes beforehand).
 
 ## 6. What the current repository would need for 5.9
 
-1. **The Cascade module and plugin:** the `Build.cs` line (it can stay version-gated so 5.8 still builds) and the `.uproject`'s `Cascade` plugin entry. 5.8 has no plugin named `Cascade`, so that entry would need checking, or be added only when the project moves.
+1. **The Cascade module and plugin:** the `Build.cs` line (it can stay version-gated so 5.8 still builds) and the `.uproject`'s `Cascade` plugin entry. 5.8's engine has no `Cascade` plugin (no `Cascade*.uplugin` under its `Engine/Plugins`), so 5.8 would warn about the entry or refuse it (not tried): add it when the project moves.
 2. **The same three `int32` casts:** `RDWildRoads14.cpp:22, 24`, `RDCave16g.cpp:235`, `RDCave16h.cpp:626`. All are unchanged in the current code. A grep of one-line `Printf` calls found no others that are doubles (`RDCave16.cpp:1221` and `RDList15l.cpp:287` compiled in the copy).
 3. **Compile the 13 newer commits' code** under 5.9 (`RDList18d.cpp`, `RDList18e.cpp`, `RDList18f.cpp` and their hooks). They were never built against it, and a multi-line `Printf` would not show in the grep.
-4. **Soon, not now:** move the seven Cascade spawns to `UCascadeFunctionLibrary`, replace `ReadFloat16Pixels`, initialise the four C4701 locals, and rename the MCP ini section.
+4. **Soon, not now:** move the seven Cascade spawns to `UCascadeFunctionLibrary`, replace `ReadFloat16Pixels`, and rename the MCP ini section (the four C4701 locals can be initialised too, though 5.8 warns of them already).
 5. **The tests:** let the editor warm up (one play of the level, or wait for Niagara's compile) before a timed run, or have the drivers wait for it. Otherwise each session's first steps fail.
 6. **The assets:** decide whether to re-save them in 5.9 to avoid the long first-play rebuild. That cannot be undone for 5.8.
 
