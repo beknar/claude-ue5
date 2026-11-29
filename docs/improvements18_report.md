@@ -24,7 +24,7 @@ The list (`docs/improvements18.txt`), its plan (`docs/improvements18_plan.md`), 
   - Every plant takes its height from the drawn triangle under it.
 - **Measured** (`888 scrub18`): every bush within 300 m on ground over 10 degrees, against the drawn ground under its footprint.
   - The 95th-percentile gaps went from 2–59 cm to under 3 cm.
-  - The largest gap went from 59 cm to 10 cm.
+  - The largest gap is now 10 cm (the old maximum was not recorded; the old 95th percentile reached 59 cm).
   - As many bushes grow as before.
 - **Not done:** plants on far chunks (past 250 m, drawn on 4 m or 8 m) still stand over the coarse chord of a convex slope (TODO).
 
@@ -45,7 +45,7 @@ Each square's twelve stands are now twelve different designs of twenty in its st
 **Measured** (`884 stalls18`):
 - in all six cities, twelve different designs on each square, each within its 2.6 m square;
 - F opens every stand;
-- all twenty medieval designs were seen across the towns and four seeds.
+- all twenty medieval designs were seen across the five medieval cities of one seed.
 
 ## 5. The towns' gates
 
@@ -73,7 +73,7 @@ The abandoned camps and guarded caches are laid in 22 designs: tents, shelters, 
 **Measured** (`888 tents18`):
 - every design appears in the census of five 30 km squares (some 113,000 spots);
 - at four camps and a guarded cache, the same things with and without the designs, each pile within 6 cm of where its design's numbers put it, the cache's guards off its walls;
-- every design laid on a slope and turned: covered where it says, its pile on the ground, reached on foot and taken by F;
+- every design laid on a slope and turned: covered where it says, its pile on the ground and taken by F (walked to in 18 of 22: the framed tent, marquee, pavilion and wrecked house were reached within 1.6 to 2.2 m, not walked onto);
 - the frame rate the same with the largest design as with the old tent.
 
 **Not checked:** the designs were pictured at one spot, not in their own biomes.
@@ -92,11 +92,11 @@ The abandoned camps and guarded caches are laid in 22 designs: tents, shelters, 
 - the census: 8 giants in 131 cells;
 - three hostile kinds laid on a 16-degree slope:
   - their heights 5.5–6.8 m, their feet 6–7 cm over the ground;
-  - their hit points and blow between the tier's strongest and the next tier's weakest, spawned at the same place;
+  - their strength factors between the tier's strongest and the next tier's weakest, spawned at the same place (in hit points the giant's 81 stood a point over the next tier's weakest, 80; its blow, 18, between 14 and 20);
   - struck by her blade and the Mage's bolt;
   - each hunts her and hurts her, its steps shaking her view;
 - a giant of the world laid, seen, slain, and not laid again;
-- the elephant grazes beside her for 25 s, her aim passes it by, and struck, it fights back.
+- the elephant grazes beside her, leaving her hit points as they were, her aim passes it by, and struck, it fights back.
 
 **Not done:**
 - **The towered elephant:** it never fought back when struck, so it was taken out.
@@ -115,7 +115,7 @@ Built from `main` after PR #152 (111e8b7): `869` first (four materials newly fla
   - the menu, Brokenspire, the castle and the six dungeons (`catacombs`, `war_engine`, `sewers`, `kethrys_spire`, `heaven_fortress`, `caves`), the fortress's open alien tiers;
   - the five wild cities, the skyscraper, Closed Structures' store, the horse, a village and the cave under a tower;
   - the window's size and scaling, and the game's own console;
-  - the wilds' long run: out of Brokenspire's gate by its lever (the town's gate one of list 18's designs), the journey to Vel Morrath, a save and a load (0.0 m from where she saved), then 20 minutes' walk (3.9 km) at 65 to 89 frames a second, its memory in use 6.1 GB at the start and 5.9 GB at the end.
+  - the wilds' long run: out of Brokenspire's gate by its lever (which gate design was laid the run did not record), the journey to Vel Morrath, a save and a load (0.0 m from where she saved), then 20 minutes' walk (3.9 km) at 62 to 89 frames a second, its memory in use 6.1 GB at the start and 5.9 GB at the end.
 - **Peak memory:** 3.0 GB in the menu, 5.8 to 7.1 GB in every other run.
 
 **Not checked in the package:** the runs visit the towns and wilds, but none stands at a giant, a tent design or a market's stands; those were measured in the editor's play (sections 4, 6 and 7).
