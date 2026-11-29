@@ -71,7 +71,7 @@ public:
 	bool bPassive18 = false;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsPeaceful18() const { return bPassive18 && !bAggro; }
 	/** the giants: its walk and chase a share quicker for its stride (its speed set again by Empower and SetStrength comes before) */
-	void SetWalkScale18(float S);
+	void SetWalkScale18(float S, float ClipS);
 	/** the list of 2026-11-22's phase 25: a medic's heals given and the hit points they gave back (RDFortress25.cpp) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Fortress25") int32 GetHealsGiven() const { return HealsGiven; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Fortress25") float GetHealedTotal() const { return HealedTotal; }

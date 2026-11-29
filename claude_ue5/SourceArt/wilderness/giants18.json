@@ -10,10 +10,10 @@
    "id": "giant_rock",
    "name": "Stonehide Colossus",
    "def": "Rock",
-   "source_height_cm": 330.0,
+   "source_height_cm": null,
    "target_height_cm": 800,
    "passive": false,
-   "notes": "the gallery's tallest playable kind (330 cm): spines on its back, long claws; Idle, Walk, Run, Attack_1-3, GetHit, Death, Jump, Shout on its own skeleton"
+   "notes": "the gallery's tallest playable kind (330 cm): spines on its back, long claws; Idle, Walk, Run, Attack_1-3, GetHit, Death, Jump, Shout on its own skeleton (its height measured on its mesh: the gallery's 330 cm standing left it 5.5 m in its idle, PR #152's review)"
   },
   {
    "id": "giant_titan",

@@ -662,7 +662,7 @@ AActor* ARDMonster::PickFoe(URDCombatComponent* Pc, bool& bFoePlayer) const
 		BestD = G->AggroDistance * 0.9f;
 		for (ARDMonster* Mo : G->GetMonsters())
 		{
-			if (!Mo || Mo->IsDead() || FMath::Abs(Mo->GetActorLocation().Z - L.Z) > 300.f) continue;
+			if (!Mo || Mo->IsDead() || Mo->SpanZ18(L.Z) > 300.f) continue;
 			if (Mo->IsPeaceful18()) continue;          // (her allies leave a peaceful giant be)
 			if (Her && FVector::Dist2D(Mo->GetActorLocation(), Her->GetActorLocation()) > 1800.f) continue;
 			const float D = FVector::Dist2D(Mo->GetActorLocation(), L);
@@ -862,12 +862,14 @@ bool ARDMonster::TickCombat(float Dt)
 	if (!P || (bFoePlayer && Pc->IsDead()))
 	{
 		CurrentFoe = nullptr;
+		if (IsPeaceful18()) CombatBranch = TEXT("graze");          // (a peaceful giant: no foe taken, it grazes)
 		if (bAlly) return FollowPlayer(Dt, Pc);
 		if (bAggro || AttackTime >= 0.f) { bAggro = false; AttackTime = -1.f; Path.Reset(); WaitTime = 1.f; bWalkingAnim = true; SetWalkingAnim(false); GetCharacterMovement()->MaxWalkSpeed = WalkSpeed * SpeedMul(); }
 		return false;
 	}
 	const FVector L = GetActorLocation(), Pl = P->GetActorLocation();
-	FVector D = Pl - L; const float Dz = FMath::Abs(D.Z); D.Z = 0.f;
+	// (PR #152's review: by its capsule's span, as her blows reach it: a 6 m giant's middle stood 2 to 3 m over her and it swung and never hit)
+	FVector D = Pl - L; const float Dz = SpanZ18(Pl.Z); D.Z = 0.f;
 	const float Dist = D.Size();
 	const ARDMonster* FoeMo = Cast<ARDMonster>(P);
 	const float FoeRad = FoeMo ? FoeMo->GetCapsuleComponent()->GetScaledCapsuleRadius() : 36.f;

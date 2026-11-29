@@ -1,5 +1,5 @@
 {
- "tag": "pg18c",
+ "tag": "pg18d",
  "plan": [
   "giants18p"
  ],
@@ -14,9 +14,10 @@
      "height_cm": 754,
      "turned_on_her": false,
      "branches": [
-      "none"
+      "graze"
      ],
      "peaceful": true,
+     "aim_takes_it": false,
      "her_hp": [
       140.0,
       140.0
@@ -26,9 +27,9 @@
      "after_branches": [
       "swing"
      ],
-     "after_s": 0.2,
-     "after_gap_cm": 108,
-     "pic": "wd_pg18c_giants18p_elephant.png"
+     "after_s": 0.3,
+     "after_gap_cm": 107,
+     "pic": "wd_pg18d_giants18p_elephant.png"
     }
    },
    "peaceful_kinds": [
@@ -38,7 +39,7 @@
  ],
  "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
  "shots": [
-  "wd_pg18c_giants18p_elephant.png"
+  "wd_pg18d_giants18p_elephant.png"
  ],
  "error": null,
  "saves_put_back": 0,

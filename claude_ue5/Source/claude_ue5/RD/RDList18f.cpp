@@ -40,9 +40,9 @@ float ARDMonster::ReachRadius18() const
 	return FMath::Max(Cr, BodyRadius18);
 }
 
-void ARDMonster::SetWalkScale18(float S)
+void ARDMonster::SetWalkScale18(float S, float ClipS)
 {
-	WalkSpeed *= S; ClipSpeed *= S;
+	WalkSpeed *= S; ClipSpeed *= ClipS;
 	if (GetCharacterMovement()) GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
 
@@ -103,22 +103,22 @@ bool ARDDungeonGenerator::GiantStrength18(int32 Tier, int32 DefIdx, float U, flo
 	{
 		TArray<int32> Ks; WildKindsForTier(T, Ks);
 		Ks.RemoveAll([this](int32 K) { return !Monsters.IsValidIndex(K) || !Monsters[K].Mesh; });
-		float Mh = 1.f, Md = 1.f; MeanWildFactors(Mh, Md, T);
-		float Bh = bStrong ? -1.f : 1e9f, Bd = bStrong ? -1.f : 1e9f;
-		for (const int32 K : Ks)
-		{
-			const float H = Monsters[K].HealthFactor, D = Monsters[K].DamageFactor;
-			if (bStrong ? H > Bh : H < Bh) Bh = H;
-			if (bStrong ? D > Bd : D < Bd) Bd = D;
-		}
-		if (Ks.Num() == 0) { Bh = Bd = 1.f; }
-		Hk = TierValueAt(TierHealth, T, 1.f) * Bh / FMath::Max(Mh, 0.01f);
-		Dk = TierValueAt(TierDamage, T, 1.f) * Bd / FMath::Max(Md, 0.01f);
+		float Mh = 1.f, Md = 1.f;
+		if (!MeanWildFactors(Mh, Md, T)) MeanMonsterFactors(Mh, Md, FIntPoint(FMath::Max(T - 1, 0), 0));          // (as Empower falls back)
+		// (one kind, the strongest or weakest by its hit points, its blow its own (PR #152's review: the two factors had come from two kinds))
+		int32 Pick = -1;
+		for (const int32 K : Ks) if (Pick < 0 || (bStrong ? Monsters[K].HealthFactor > Monsters[Pick].HealthFactor : Monsters[K].HealthFactor < Monsters[Pick].HealthFactor)) Pick = K;
+		const float Bh = Pick >= 0 ? Monsters[Pick].HealthFactor : 1.f, Bd = Pick >= 0 ? Monsters[Pick].DamageFactor : 1.f;
+		// (the strongest laid at t is a lair's, laid 1.35 times as hardy and 1.2 times as hard (RDWildPlaces.cpp's SpawnWildMonsters))
+		const float Lh = bStrong ? 1.35f : 1.f, Ld = bStrong ? 1.2f : 1.f;
+		Hk = TierValueAt(TierHealth, T, 1.f) * Bh / FMath::Max(Mh, 0.01f) * Lh;
+		Dk = TierValueAt(TierDamage, T, 1.f) * Bd / FMath::Max(Md, 0.01f) * Ld;
 		return Ks.Num();
 	};
 	float Hs, Ds, Hw, Dw;
 	const int32 Ns = KindNumbers(Tier, true, Hs, Ds), Nw = KindNumbers(Tier + 1, false, Hw, Dw);
-	float Mh = 1.f, Md = 1.f; MeanWildFactors(Mh, Md, Tier);
+	float Mh = 1.f, Md = 1.f;
+	if (!MeanWildFactors(Mh, Md, Tier)) MeanMonsterFactors(Mh, Md, FIntPoint(FMath::Max(Tier - 1, 0), 0));
 	const float Hown = TierValueAt(TierHealth, Tier, 1.f) * Monsters[DefIdx].HealthFactor / FMath::Max(Mh, 0.01f);
 	const float Down = TierValueAt(TierDamage, Tier, 1.f) * Monsters[DefIdx].DamageFactor / FMath::Max(Md, 0.01f);
 	const float Ht = FMath::Lerp(FMath::Min(Hs, Hw), FMath::Max(Hs, Hw), U), Dt = FMath::Lerp(FMath::Min(Ds, Dw), FMath::Max(Ds, Dw), U);
@@ -141,7 +141,8 @@ ARDMonster* ARDDungeonGenerator::LayGiant18(const FGiant18& R, const FVector& Gr
 	const float Sc = Gk.SourceCm > 1.f ? FMath::Clamp(Gk.TargetCm / Gk.SourceCm, 1.f, 5.f) : 1.f;
 	M->Empower(R.Tier, Hm, Dm, Sc, Named);
 	M->bPassive18 = Gk.bPassive;
-	M->SetWalkScale18(FMath::Sqrt(Sc));
+	// (its clip's ground speed by its whole size: a stride Sc times as long; its walk by the root (PR #152's review: the feet slid))
+	M->SetWalkScale18(FMath::Sqrt(Sc), Sc);
 	// (its body's radius for her blows: the narrower half of its mesh's box across the ground, as laid)
 	if (const USkeletalMeshComponent* Mc = M->GetMesh())
 	{
@@ -168,7 +169,7 @@ void ARDDungeonGenerator::TickGiants18(float Dt, const FVector& Her)
 	{
 		FGiant18 R;
 		if (!GiantOf18(Lc + FIntPoint(I, J), R)) continue;
-		const bool bSlain = GI && GI->GiantsSlain18.Contains(R.Id);
+		const bool bSlain = (GI && GI->GiantsSlain18.Contains(R.Id)) || GiantsDown18.Contains(R.Id);
 		const double* Laid = GiantAngles18.Find(R.Id);
 		const double A0 = Laid ? *Laid : R.Phase + 2.0 * PI * (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0) / 900.0;
 		const FVector2D P = R.C + FVector2D(FMath::Cos(A0), FMath::Sin(A0)) * R.Radius;
@@ -222,6 +223,8 @@ void ARDDungeonGenerator::TickGiants18(float Dt, const FVector& Her)
 void ARDDungeonGenerator::ShakeGiants18(float Dt, const FVector& Her)
 {
 	// (the nearest walking giant within GiantShakeM18 shakes her camera: its footfall's rhythm, stronger the nearer; put back at once past it)
+	// (PR #152's review: nothing done with no giant laid and no shake left on the camera; a shake set is cleared only by this)
+	if (Giants18.Num() == 0 && !bGiantShakeOn18) return;
 	APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
 	UCameraComponent* Cam = P ? P->FindComponentByClass<UCameraComponent>() : nullptr;
 	if (!Cam) return;
@@ -233,13 +236,14 @@ void ARDDungeonGenerator::ShakeGiants18(float Dt, const FVector& Her)
 		const float D = FVector::Dist2D(M->GetActorLocation(), Her);
 		if (D < Best) { Best = D; Near = M; }
 	}
-	Cam->ClearAdditiveOffset();
+	if (bGiantShakeOn18) { Cam->ClearAdditiveOffset(); bGiantShakeOn18 = false; }
 	if (!Near) { GiantShake18 = 0.f; return; }
 	GiantShakeT18 += Dt;
 	const float Amp = 6.f * (1.f - Best / (GiantShakeM18 * 100.f));
 	const float Beat = FMath::Pow(FMath::Abs(FMath::Sin(GiantShakeT18 * PI * 1.3f)), 8.f);          // (a thud about every 0.77 s)
 	GiantShake18 = Amp * Beat;
 	Cam->AddAdditiveOffset(FTransform(FRotator(GiantShake18 * 0.15f * FMath::Sin(GiantShakeT18 * 37.f), 0.f, 0.f), FVector(0.f, 0.f, -GiantShake18)), 0.f);
+	bGiantShakeOn18 = true;
 }
 
 bool ARDDungeonGenerator::OnGiantKilled18(ARDMonster* Monster, bool bHers)
@@ -249,7 +253,8 @@ bool ARDDungeonGenerator::OnGiantKilled18(ARDMonster* Monster, bool bHers)
 	for (const auto& Kv : Giants18) if (Kv.Value.Get() == Monster) { Id = Kv.Key; break; }
 	if (Id < 0) return false;
 	// (a death that is no doing of hers (lightning) does not count: it walks again)
-	if (!bHers) { Giants18.Remove(Id); GiantAngles18.Remove(Id); return true; }
+	// (PR #152's review: taken out of the list, it was laid again at full health within a second beside its body: down for the session)
+	if (!bHers) { Giants18.Remove(Id); GiantAngles18.Remove(Id); GiantsDown18.Add(Id); return true; }
 	URDGameInstance* GI = URDGameInstance::Of(this);
 	if (GI) GI->GiantsSlain18.AddUnique(Id);
 	if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("The %s is slain"), *Monster->GetTitle()));
@@ -330,3 +335,20 @@ ARDMonster* ARDDungeonGenerator::SpawnTierProbe18(int32 DefIdx, float Xm, float 
 }
 
 float ARDDungeonGenerator::GetGiantShake18() const { return GiantShake18; }
+
+void ARDDungeonGenerator::ClearTestGiants18()
+{
+	for (auto It = Giants18.CreateIterator(); It; ++It)
+		if (It.Key() >= 0x3FFFF0) { if (ARDMonster* M = It.Value().Get()) M->Destroy(); GiantAngles18.Remove(It.Key()); It.RemoveCurrent(); }
+}
+
+void ARDDungeonGenerator::ForgetGiant18(int32 Id)
+{
+	if (URDGameInstance* GI = URDGameInstance::Of(this)) { GI->GiantsSlain18.Remove(Id); GI->GiantsSeen18.Remove(Id); }
+	GiantsDown18.Remove(Id);
+}
+
+ARDMonster* ARDDungeonGenerator::AimTarget18(float Reach) const
+{
+	return PlayerCombat ? PlayerCombat->PickTarget(Reach, false) : nullptr;
+}

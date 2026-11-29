@@ -572,6 +572,9 @@ def giants():
         base = next((m for m in mons if str(m.get_editor_property("name")) == mk["copy_from"]), None)
         assert base, f"951 giants: {k['id']}'s base kind {mk['copy_from']} is not on brokenspire"
         nd = unreal.RDMonsterDef(); nd.import_text(base.export_text())
+        # (none of the base kind's own: its ability, its weapon, its shot (PR #152's review: the Troll's came with the copy))
+        nd.set_editor_property("ability", unreal.RDMonsterAbility.NONE); nd.set_editor_property("shoots", False)
+        nd.set_editor_property("weapon_mesh", None); nd.set_editor_property("weapon_bone", "None")
         mesh = unreal.load_asset(mk["mesh"]); assert isinstance(mesh, unreal.SkeletalMesh), f"951 giants: {mk['mesh']}"
         b = mesh.get_bounds(); h = b.box_extent.z * 2.0
         nd.set_editor_property("name", k["def"]); nd.set_editor_property("title", k["name"]); nd.set_editor_property("mesh", mesh)

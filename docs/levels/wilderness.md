@@ -1139,11 +1139,11 @@ Each is laid by the ruins' layout language from a stream of its own, its pile at
 - **Kept:** slain, it stays dead for the game; seen within 300 m, it is marked on her map; its steps shake her view within 40 m.
 - **Reaching it:** her blows, aim and abilities take a big monster's whole height (its capsule's span) and its body's width (its mesh's, as laid), so a 7 m giant is struck from its feet.
 
-`888 giants18` (`test_gi18k.json`): the giants of an 80 km square counted (8 in 131 cells, 6.1 % against the 7.5 % drawn); three kinds laid in turn at the land's tier on a slope of 16 degrees:
+`888 giants18` (`test_gi18l.json`): the giants of an 80 km square counted (8 in 131 cells, 6.1 % against the 7.5 % drawn); three kinds laid in turn at the land's tier on a slope of 16 degrees:
 - their height (5.5 to 6.8 m: the Rock stands lower in its idle than the gallery's 3.3 m standing height times its scale);
 - their feet 6 to 7 cm over the ground;
 - their hit points and blow between the strongest kind of the tier and the weakest of the next, spawned at the same place in the same session;
 - struck by the Warrior's blade from 1.3 to 1.6 m of their middle and by the Mage's bolt;
-- hunting her from 15 m, their steps shaking her view.
+- hunting her from 15 m, their blows reaching her, their steps shaking her view.
 
-A giant of the world is laid as she comes, marked as seen, slain for the game, and not laid again after she goes 3 km off and comes back. `888 giants18p` (`test_pg18c.json`): the elephant 25 s beside her with the game's noticing on, never turning on her (her hit points whole); struck once, it fights back.
+A giant of the world is laid as she comes, marked as seen, slain for the game, and not laid again after she goes 3 km off and comes back. `888 giants18p` (`test_pg18d.json`): the elephant 25 s beside her with the game's noticing on, grazing and never turning on her (her hit points whole), her aim passing it by; struck once, it fights back.

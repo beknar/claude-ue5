@@ -9416,12 +9416,16 @@ def step_giants18():
             if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.2); refresh(); g = G["gen"]
             mo.get_movement_component().set_movement_mode(unreal.MovementMode.MOVE_WALKING)
             # (its hunt: the game's noticing back, she 15 m off; its steps shake her view as it comes (gi18e: read once it stood still, 0))
+            # (and its blows reach her (PR #152's review: its own height rule took its middle; "hunts" alone never asked whether it hit))
             quiet(False); loc = mo.get_actor_location()
             put(V(loc.x - 1500.0, loc.y, 0), yaw=0.0, z=g.wild_ground_z(V(loc.x - 1500.0, loc.y, 0)))
-            sh = 0.0; t0_ = time.time()
-            while time.time() - t0_ < 4.0:
-                sh = max(sh, g.get_giant_shake18()); yield
-            r["hunts"] = mo.is_aggro(); r["shake"] = round(sh, 2); quiet(True)
+            c = cb(); sh = 0.0; t0_ = time.time(); hurt = False; hp_ = c.get_health()
+            while time.time() - t0_ < 12.0:
+                sh = max(sh, g.get_giant_shake18())
+                if c.get_health() < hp_ - 0.5: hurt = True
+                c.set_health(c.get_max_health() if hasattr(c, "get_max_health") else 140.0); hp_ = c.get_health()
+                yield
+            r["hunts"] = mo.is_aggro(); r["shake"] = round(sh, 2); r["hit_her"] = hurt; quiet(True)
             # (a picture from 25 m)
             loc = mo.get_actor_location(); at = V(loc.x - 2500.0, loc.y - 600.0, 0)
             put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].set_actor_hidden_in_game(True)
@@ -9454,12 +9458,13 @@ def step_giants18():
             line = next((str(l).split("|") for l in g.get_giants18(cx, cy, 2000.0) if str(l).startswith(f"{gid}|")), None)
             rr["laid_again"] = bool(line and line[7] == "1")
             res["world_giant"] = rr
+            g.forget_giant18(gid)          # (what the test marked taken back: it went into the autosaves (PR #152's review))
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
         try:
-            G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0)
+            G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0); G["gen"].clear_test_giants18()
             if str(G["gen"].get_editor_property("current_hero")) != hero0: G["gen"].switch_hero(hero0)
         except Exception: pass
         quiet(False)
@@ -9469,7 +9474,7 @@ def step_giants18():
     res["share"] = round(share, 3)
     ok = ("error" not in res and len(ks) >= 3 and 0.02 <= share <= 0.2
           and all("error" not in r and abs(r["height_cm"] - r["target_cm"]) <= 0.35 * r["target_cm"] and abs(r["foot_over_ground_cm"]) <= 40
-                  and r.get("between") and all(h["took"] for h in r["hits"]) and r["hunts"] and r["shake"] > 0.5 for r in ks.values())
+                  and r.get("between") and all(h["took"] for h in r["hits"]) and r["hunts"] and r.get("hit_her") and r["shake"] > 0.5 for r in ks.values())
           and res.get("world_giant", {}).get("laid") and res["world_giant"].get("seen") and res["world_giant"].get("slain") and not res["world_giant"].get("laid_again"))
     step_result("giants18", ok, **res)
 
@@ -9513,6 +9518,9 @@ def step_giants18p():
                 except Exception: pass
                 yield
             r["turned_on_her"] = aggro; r["branches"] = sorted(branches)[:6]; r["peaceful"] = mo.is_peaceful18()
+            # (her aim passes it by: it stands before her within reach, and her aim takes nothing (PR #152's review))
+            G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0.0), False); yield from rwait(0.2)
+            aim = g.aim_target18(1500.0); r["aim_takes_it"] = bool(aim) and aim.get_name() == mo.get_name()
             r["her_hp"] = [hp0, c.get_health() if hasattr(c, "get_health") else None]
             # (struck once: it fights)
             mo.get_movement_component().set_movement_mode(unreal.MovementMode.MOVE_WALKING)
@@ -9544,12 +9552,12 @@ def step_giants18p():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
-        try: G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0)
+        try: G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0); G["gen"].clear_test_giants18()
         except Exception: pass
         quiet(False)
     ks = res.get("kinds", {})
     ok = ("error" not in res and len(ks) >= 1
-          and all("error" not in r and not r["turned_on_her"] and r["her_hp"][0] == r["her_hp"][1] and r["struck"] and r["fights_back"]
+          and all("error" not in r and not r["turned_on_her"] and "graze" in r["branches"] and not r["aim_takes_it"] and r["her_hp"][0] == r["her_hp"][1] and r["struck"] and r["fights_back"]
                   and abs(r["height_cm"] - r["target_cm"]) <= 0.35 * r["target_cm"] for r in ks.values()))
     step_result("giants18p", ok, **res)
 

@@ -4146,6 +4146,13 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> GiantTierKinds18(int32 Tier) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") class ARDMonster* SpawnTierProbe18(int32 DefIdx, float Xm, float Ym, int32 Tier);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") float GetGiantShake18() const;
+	/** tests: the test's giants taken away; a giant's slain and seen marks taken back; what her aim would take within a reach */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ClearTestGiants18();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ForgetGiant18(int32 Id);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") class ARDMonster* AimTarget18(float Reach) const;
+	/** giants killed by no doing of hers this session: not laid again until the game is loaded */
+	TSet<int32> GiantsDown18;
+	bool bGiantShakeOn18 = false;
 	// ---- the list of 2026-11-27's sixth phase (RDList18e.cpp, 951 tents): the tent spots' designs (rd.Tents18)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDTentDesign18> TentDesigns18;
 	/** a test's choice of design for every spot (-1 none) */
