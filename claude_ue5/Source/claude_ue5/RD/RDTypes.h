@@ -1065,6 +1065,23 @@ struct FRDWildRuinKind
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GapYaw = 0.f;
 };
 
+/** the list of 2026-11-27's seventh phase ("there are occasionally giant beasts that roam the wilderness"): a giant, one of the monsters'
+ *  own kinds by name laid bigger (RDList18f.cpp; 951 giants from SourceArt/wilderness/giants18.json) */
+USTRUCT(BlueprintType)
+struct FRDGiantKind18
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Name;
+	/** its monster kind (a Monsters def's name) and what she is told it is */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Title;
+	/** its kind's standing height and the height it is scaled to (cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SourceCm = 200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TargetCm = 600.f;
+	/** peaceful until struck (the seventh phase's second part) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
+};
+
 /** the list of 2026-11-27's sixth phase ("have at least 20 designs for these (tents, wrecked house, etc.)"): a design of the wilds' tent
  *  spots (RDList18e.cpp; 951 tents from SourceArt/wilderness/tents18.json): a ruin kind's parts, biomes and weight, the points of interest
  *  it lays for, where its pile lies in its frame and whether that point is under cover */

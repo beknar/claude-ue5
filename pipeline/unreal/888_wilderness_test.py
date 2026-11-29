@@ -9313,3 +9313,253 @@ def step_tents18():
 
 
 STEPS["tents18"] = step_tents18
+
+
+def step_giants18():
+    """the list of 2026-11-27's seventh phase (RD/RDList18f.cpp, 951 giants): giant beasts. The giants of a 40 km square round Brokenspire counted
+    (about GiantChance18 of the regions' cells); then for three kinds, each laid near her on ground of 15 to 25 degrees where one is found
+    (SpawnTestGiant18 at the land's tier t, half way): its height against its kind's target, its capsule's foot on the ground; its hit points and
+    blow between the strongest kind laid at t and the weakest at t+1, spawned at the same place in the same session; struck by the Warrior with
+    each of her weapons and by the Mage's bolt from in front of it (its hit points fall each time); it hunts her (noticed from 15 m); killed,
+    slain for the game and not laid again after she goes 3 km off and comes back; seen, on her map; its steps shake her view within 40 m; a picture"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True); w = UES.get_game_world(); hour0 = g.get_town_hour()
+    hero0 = str(g.get_editor_property("current_hero"))
+    yield from wait_ready(90)
+    try:
+        g.set_town_hour(12.0)
+        allk = list(g.get_editor_property("giant_kinds18"))
+        kinds = [(str(k.get_editor_property("name")), str(k.get_editor_property("def")), k.get_editor_property("target_cm")) for k in allk]
+        hostile = [i for i, k in enumerate(allk) if not k.get_editor_property("passive")]          # (the peaceful ones are giants18p's)
+        res["kind_count"] = len(kinds)
+        gs = [str(l).split("|") for l in g.get_giants18(0.0, 0.0, 40000.0)]          # (an 80 km square: a 40 km one held 33 cells, two or three giants)
+        cell = 7000.0
+        try: cell = float(g.get_wild_cell_m())
+        except Exception: pass
+        res["census"] = {"giants": len(gs), "cells": round((80000.0 / cell) ** 2), "by_kind": {}}
+        for f in gs: res["census"]["by_kind"][f[1]] = res["census"]["by_kind"].get(f[1], 0) + 1
+        # ---- a spot of 15 to 25 degrees, dry, 2 to 6 km out
+        spot = None; best = None
+        for r_ in (2500.0, 3500.0, 4500.0, 5500.0):
+            for k in range(36):
+                a = math.radians(k * 10.0); x, y = r_ * math.cos(a), r_ * math.sin(a)
+                z0 = g.wild_ground_z(V(x * 100, y * 100, 0)); z1 = g.wild_ground_z(V(x * 100 + 400, y * 100, 0)); z2 = g.wild_ground_z(V(x * 100, y * 100 + 400, 0))
+                sl = math.degrees(math.atan(math.hypot(z1 - z0, z2 - z0) / 400.0))
+                if 15.0 <= sl <= 25.0: spot = (x, y, sl); break
+                if best is None or abs(sl - 20.0) < abs(best[2] - 20.0): best = (x, y, sl)
+            if spot: break
+        spot = spot or best
+        res["spot"] = [round(spot[0]), round(spot[1]), round(spot[2], 1)]
+        sx, sy = spot[0], spot[1]
+        g.wild_drop_all(); g.wild_put_her(sx - 40.0, sy); yield from wait_chunks(30, 50); yield from rwait(3.0)
+        t = max(1, min(29, int(g.get_wild_tier_at(sx, sy))))
+        res["tier"] = t
+        picks = [hostile[0], hostile[len(hostile) // 2], hostile[-1]] if hostile else []
+        for ki in picks:
+            name, dname, tcm = kinds[ki]
+            r = {"def": dname, "target_cm": tcm}
+            mo = g.spawn_test_giant18(ki, sx, sy, t, 0.5); yield from rwait(2.0)
+            if not mo: r["error"] = "not laid"; res["kinds"][name] = r; continue
+            r["why"] = str(g.giant_strength_why18(ki, t, 0.5))
+            loc = mo.get_actor_location(); cap = mo.get_editor_property("capsule_component"); hh = cap.get_scaled_capsule_half_height()
+            gz = g.wild_ground_z(loc)
+            bo, be = mo.get_actor_bounds(False)          # (the mesh and the capsule: the mesh reaches higher)
+            r["height_cm"] = round(bo.z + be.z - gz); r["capsule_cm"] = round(2 * hh)
+            r["foot_over_ground_cm"] = round(loc.z - hh - gz)
+            r["hp"] = mo.get_max_health(); r["blow"] = mo.get_damage()
+            # (the strongest kind laid at t and the weakest at t+1, spawned here)
+            def tk(tt):
+                return [(int(p[0]), p[1], float(p[2]), float(p[3])) for p in (str(l).split("|") for l in g.giant_tier_kinds18(tt))]
+            kt, k1 = tk(t), tk(t + 1)
+            if kt and k1:
+                hs = max(kt, key=lambda e: e[2]); wk = min(k1, key=lambda e: e[2])
+                ps = g.spawn_tier_probe18(hs[0], sx + 30.0, sy, t); pw = g.spawn_tier_probe18(wk[0], sx + 30.0, sy + 10.0, t + 1); yield from rwait(0.5)
+                ds = max(kt, key=lambda e: e[3]); dw = min(k1, key=lambda e: e[3])
+                pds = g.spawn_tier_probe18(ds[0], sx + 30.0, sy + 20.0, t); pdw = g.spawn_tier_probe18(dw[0], sx + 30.0, sy + 30.0, t + 1); yield from rwait(0.5)
+                r["strong_t"] = [hs[1], ps.get_max_health() if ps else None, ds[1], pds.get_damage() if pds else None]
+                r["weak_t1"] = [wk[1], pw.get_max_health() if pw else None, dw[1], pdw.get_damage() if pdw else None]
+                for p_ in (ps, pw, pds, pdw):
+                    if p_: p_.destroy_actor()
+                lo_h, hi_h = sorted([r["strong_t"][1] or 0, r["weak_t1"][1] or 0]); lo_d, hi_d = sorted([r["strong_t"][3] or 0, r["weak_t1"][3] or 0])
+                r["between"] = lo_h - 1 <= r["hp"] <= hi_h + 1 and lo_d - 1 <= r["blow"] <= hi_d + 1
+            # (her blows: the Warrior with each of her weapons, then the Mage's bolt, from in front of it)
+            hits = []
+            # (held where it stands while she comes up and strikes (gi18h: quiet, it wandered off at a giant's pace faster than she closed);
+            # its body's reach is what is measured; let go before its hunt)
+            mo.get_movement_component().disable_movement()
+            for hero in ("Warrior", "Mage"):
+                if str(g.get_editor_property("current_hero")) != hero: g.switch_hero(hero); yield from rwait(1.2); refresh(); g = G["gen"]
+                c = cb(); n = c.get_weapon_count() if hasattr(c, "get_weapon_count") else 1
+                for wi in range(min(n, 4) if hero == "Warrior" else 1):
+                    # (gi18e: 60 cm off a wide capsule was past the start dagger's reach: 25 cm, facing the capsule's middle read just before)
+                    # (as a player comes: put 6 m off, then walked up to it until she stops (gi18g: put 25 cm off she stood 7 m out when the
+                    # blow fell), what she reached recorded)
+                    loc = mo.get_actor_location(); rad = cap.get_scaled_capsule_radius()
+                    stand = 600.0 if hero == "Warrior" else 700.0
+                    at = V(loc.x - rad - stand, loc.y, 0)
+                    put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
+                    walked = None
+                    if hero == "Warrior":
+                        yield from walk_to(V(loc.x, loc.y, 0), 4.0, rad + 20.0)
+                        G["pawn"].get_movement_component().stop_movement_immediately()
+                        q = G["pawn"].get_actor_location(); loc = mo.get_actor_location(); walked = round(math.hypot(q.x - loc.x, q.y - loc.y))
+                    loc = mo.get_actor_location(); q = G["pawn"].get_actor_location(); fy = math.degrees(math.atan2(loc.y - q.y, loc.x - q.x))
+                    G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=fy), False)
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=fy)); yield from rwait(0.3)
+                    h0 = mo.get_health() if hasattr(mo, "get_health") else None
+                    ok_ = c.start_attack_with(wi); yield from rwait(2.2)
+                    h1 = mo.get_health() if hasattr(mo, "get_health") else None
+                    q = G["pawn"].get_actor_location(); loc = mo.get_actor_location()
+                    hits.append({"hero": hero, "weapon": wi, "started": ok_, "hp": [h0, h1], "took": h0 is not None and h1 is not None and h1 < h0,
+                                 "from_middle_cm": round(math.hypot(q.x - loc.x, q.y - loc.y)), "walked_to_cm": walked, "capsule_r": round(rad), "body_r": round(mo.get_reach_radius18())})
+                    mo.heal_by(1e7)          # (whole again for the next blow)
+            r["hits"] = hits
+            if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.2); refresh(); g = G["gen"]
+            mo.get_movement_component().set_movement_mode(unreal.MovementMode.MOVE_WALKING)
+            # (its hunt: the game's noticing back, she 15 m off; its steps shake her view as it comes (gi18e: read once it stood still, 0))
+            # (and its blows reach her (PR #152's review: its own height rule took its middle; "hunts" alone never asked whether it hit))
+            quiet(False); loc = mo.get_actor_location()
+            put(V(loc.x - 1500.0, loc.y, 0), yaw=0.0, z=g.wild_ground_z(V(loc.x - 1500.0, loc.y, 0)))
+            c = cb(); sh = 0.0; t0_ = time.time(); hurt = False; hp_ = c.get_health()
+            while time.time() - t0_ < 12.0:
+                sh = max(sh, g.get_giant_shake18())
+                if c.get_health() < hp_ - 0.5: hurt = True
+                c.set_health(c.get_max_health() if hasattr(c, "get_max_health") else 140.0); hp_ = c.get_health()
+                yield
+            r["hunts"] = mo.is_aggro(); r["shake"] = round(sh, 2); r["hit_her"] = hurt; quiet(True)
+            # (a picture from 25 m)
+            loc = mo.get_actor_location(); at = V(loc.x - 2500.0, loc.y - 600.0, 0)
+            put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=5, yaw=math.degrees(math.atan2(600.0, 2500.0)))); yield from rwait(1.5)
+            p = yield from shot_wait13("giants18_%s" % name, "1280x720"); r["pic"] = os.path.basename(p) if p else None
+            G["pawn"].set_actor_hidden_in_game(False)
+            mo.destroy_actor(); yield from rwait(0.3)
+            res["kinds"][name] = r
+        # ---- a real giant of the world: found, laid as she comes, killed, slain for the game
+        near = sorted(gs, key=lambda f: math.hypot(float(f[4]), float(f[5])))
+        if near:
+            f = near[0]; gid = int(f[0]); cx, cy = float(f[4]), float(f[5])
+            g.wild_drop_all(); g.wild_put_her(cx, cy); yield from wait_chunks(30, 50); yield from rwait(4.0)
+            line = next((str(l).split("|") for l in g.get_giants18(cx, cy, 2000.0) if str(l).startswith(f"{gid}|")), None)
+            rr = {"id": gid, "laid": bool(line and line[7] == "1")}
+            # (seen from 100 m: she is put beside it (gi18e: the round's middle is 300 to 750 m from it))
+            if line and line[7] == "1":
+                bx, by = float(line[10]) / 100.0 - 100.0, float(line[11]) / 100.0
+                g.wild_put_her(bx, by); yield from wait_chunks(20, 30); yield from rwait(3.0)
+                line = next((str(l).split("|") for l in g.get_giants18(cx, cy, 2000.0) if str(l).startswith(f"{gid}|")), None)
+            rr["seen"] = bool(line and line[8] == "1")
+            ms = [m_ for m_ in GS.get_all_actors_of_class(w, unreal.RDMonster) if math.hypot(m_.get_actor_location().x - float(line[10]), m_.get_actor_location().y - float(line[11])) < 50.0] if line and line[7] == "1" else []
+            if ms:
+                ms[0].apply_damage(1e9, G["pawn"]) if hasattr(ms[0], "apply_damage") else None
+                yield from rwait(1.5)
+            line = next((str(l).split("|") for l in g.get_giants18(cx, cy, 2000.0) if str(l).startswith(f"{gid}|")), None)
+            rr["slain"] = bool(line and line[9] == "1")
+            g.wild_drop_all(); g.wild_put_her(cx + 3000.0, cy); yield from wait_chunks(30, 40); yield from rwait(2.0)
+            g.wild_drop_all(); g.wild_put_her(cx, cy); yield from wait_chunks(30, 50); yield from rwait(3.0)
+            line = next((str(l).split("|") for l in g.get_giants18(cx, cy, 2000.0) if str(l).startswith(f"{gid}|")), None)
+            rr["laid_again"] = bool(line and line[7] == "1")
+            res["world_giant"] = rr
+            g.forget_giant18(gid)          # (what the test marked taken back: it went into the autosaves (PR #152's review))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0); G["gen"].clear_test_giants18()
+            if str(G["gen"].get_editor_property("current_hero")) != hero0: G["gen"].switch_hero(hero0)
+        except Exception: pass
+        quiet(False)
+    ks = res.get("kinds", {})
+    cen = res.get("census", {})
+    share = cen.get("giants", 0) / max(cen.get("cells", 1), 1)
+    res["share"] = round(share, 3)
+    ok = ("error" not in res and len(ks) >= 3 and 0.02 <= share <= 0.2
+          and all("error" not in r and abs(r["height_cm"] - r["target_cm"]) <= 0.35 * r["target_cm"] and abs(r["foot_over_ground_cm"]) <= 40
+                  and r.get("between") and all(h["took"] for h in r["hits"]) and r["hunts"] and r.get("hit_her") and r["shake"] > 0.5 for r in ks.values())
+          and res.get("world_giant", {}).get("laid") and res["world_giant"].get("seen") and res["world_giant"].get("slain") and not res["world_giant"].get("laid_again"))
+    step_result("giants18", ok, **res)
+
+
+STEPS["giants18"] = step_giants18
+
+
+def step_giants18p():
+    """the list of 2026-11-27's seventh phase, its second part: the peaceful giants (the elephant and the towered elephant, kinds of their own made
+    by 951 giants). Each laid near her (SpawnTestGiant18), the game's noticing on: 25 s beside it at 6 m, it never turns on her (not aggro, its
+    branch "graze", her hit points whole), her aim passes it by (IsPeaceful18) and the map would mark it green; struck once, it fights her (aggro,
+    her hit points fall within 15 s); its height against its target; a picture"""
+    g = G["gen"]; res = {"kinds": {}}; hour0 = g.get_town_hour()
+    yield from wait_ready(90)
+    try:
+        g.set_town_hour(12.0)
+        kinds = [(i, str(k.get_editor_property("name")), k.get_editor_property("target_cm")) for i, k in enumerate(g.get_editor_property("giant_kinds18")) if k.get_editor_property("passive")]
+        res["peaceful_kinds"] = [k[1] for k in kinds]
+        sx, sy = 2500.0, 0.0
+        for k in range(36):
+            a = math.radians(k * 10.0); x, y = 2500.0 * math.cos(a), 2500.0 * math.sin(a)
+            hs = [g.wild_ground_z(V(x * 100.0 + dx, y * 100.0 + dy, 0)) for dx, dy in ((0, 0), (1500, 0), (-1500, 0), (0, 1500), (0, -1500))]
+            if max(hs) - min(hs) < 300.0: sx, sy = x, y; break
+        g.wild_drop_all(); g.wild_put_her(sx - 40.0, sy); yield from wait_chunks(30, 50); yield from rwait(3.0)
+        t = max(1, min(29, int(g.get_wild_tier_at(sx, sy))))
+        for ki, name, tcm in kinds:
+            r = {"target_cm": tcm}
+            quiet(True)
+            mo = g.spawn_test_giant18(ki, sx, sy, t, 0.5); yield from rwait(2.0)
+            if not mo: r["error"] = "not laid"; res["kinds"][name] = r; continue
+            mo.get_movement_component().disable_movement()
+            bo, be = mo.get_actor_bounds(False); r["height_cm"] = round(bo.z + be.z - g.wild_ground_z(mo.get_actor_location()))
+            # (beside it with the game's noticing on)
+            loc = mo.get_actor_location(); rad = mo.get_editor_property("capsule_component").get_scaled_capsule_radius()
+            at = V(loc.x - rad - 600.0, loc.y, 0); put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately()
+            c = cb(); hp0 = c.get_health() if hasattr(c, "get_health") else None
+            quiet(False); t0 = time.time(); aggro = False; branches = set()
+            while time.time() - t0 < 25.0:
+                aggro = aggro or mo.is_aggro()
+                try: branches.add(str(mo.get_editor_property("combat_branch")))
+                except Exception: pass
+                yield
+            r["turned_on_her"] = aggro; r["branches"] = sorted(branches)[:6]; r["peaceful"] = mo.is_peaceful18()
+            # (her aim passes it by: it stands before her within reach, and her aim takes nothing (PR #152's review))
+            G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0.0), False); yield from rwait(0.2)
+            aim = g.aim_target18(1500.0); r["aim_takes_it"] = bool(aim) and aim.get_name() == mo.get_name()
+            r["her_hp"] = [hp0, c.get_health() if hasattr(c, "get_health") else None]
+            # (struck once: it fights)
+            mo.get_movement_component().set_movement_mode(unreal.MovementMode.MOVE_WALKING)
+            loc = mo.get_actor_location(); body = mo.get_reach_radius18()
+            at = V(loc.x - body - 20.0, loc.y, 0); put(at, yaw=0.0, z=g.wild_ground_z(at)); yield from rwait(0.3)
+            q = G["pawn"].get_actor_location(); fy = math.degrees(math.atan2(loc.y - q.y, loc.x - q.x))
+            G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=fy), False); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=fy)); yield from rwait(0.2)
+            mh0 = mo.get_health(); c.start_attack_with(0); yield from rwait(1.5)
+            r["struck"] = mo.get_health() < mh0
+            h1 = c.get_health() if hasattr(c, "get_health") else None; t0 = time.time(); hurt = False
+            after = set()
+            while time.time() - t0 < 25.0:
+                c.set_health(max(c.get_health(), 1.0)) if hasattr(c, "set_health") else None
+                try: after.add(str(mo.get_editor_property("combat_branch")))
+                except Exception: pass
+                if h1 is not None and c.get_health() < h1 - 0.5: hurt = True; break
+                yield
+            r["fights_back"] = mo.is_aggro() and hurt; r["after_branches"] = sorted(after)[:8]; r["after_s"] = round(time.time() - t0, 1)
+            q = G["pawn"].get_actor_location(); loc = mo.get_actor_location(); r["after_gap_cm"] = round(math.hypot(q.x - loc.x, q.y - loc.y) - mo.get_reach_radius18())
+            # (a picture from 25 m)
+            quiet(True); loc = mo.get_actor_location(); at = V(loc.x - 2500.0, loc.y - 700.0, 0)
+            put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=5, yaw=math.degrees(math.atan2(700.0, 2500.0)))); yield from rwait(1.5)
+            p = yield from shot_wait13("giants18p_%s" % name, "1280x720"); r["pic"] = os.path.basename(p) if p else None
+            G["pawn"].set_actor_hidden_in_game(False)
+            mo.destroy_actor(); yield from rwait(0.3)
+            res["kinds"][name] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0); G["gen"].clear_test_giants18()
+        except Exception: pass
+        quiet(False)
+    ks = res.get("kinds", {})
+    ok = ("error" not in res and len(ks) >= 1
+          and all("error" not in r and not r["turned_on_her"] and "graze" in r["branches"] and not r["aim_takes_it"] and r["her_hp"][0] == r["her_hp"][1] and r["struck"] and r["fights_back"]
+                  and abs(r["height_cm"] - r["target_cm"]) <= 0.35 * r["target_cm"] for r in ks.values()))
+    step_result("giants18p", ok, **res)
+
+
+STEPS["giants18p"] = step_giants18p

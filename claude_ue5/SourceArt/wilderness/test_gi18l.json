@@ -1,0 +1,223 @@
+{
+ "tag": "gi18l",
+ "plan": [
+  "giants18"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "giants18",
+   "ok": true,
+   "kinds": {
+    "giant_rock": {
+     "def": "Rock",
+     "target_cm": 800.0,
+     "why": "1.6771|1.6759|t1 strongest 0.810/0.648 (8 kinds), t2 weakest 0.800/0.800 (8 kinds), own 0.480/0.432, giant 0.805/0.724",
+     "height_cm": 554,
+     "capsule_cm": 436,
+     "foot_over_ground_cm": 6,
+     "hp": 81.0,
+     "blow": 18.0,
+     "strong_t": [
+      "Soldier",
+      60.0,
+      "Soldier",
+      14.0
+     ],
+     "weak_t1": [
+      "Rat",
+      80.0,
+      "Rat",
+      20.0
+     ],
+     "between": true,
+     "hits": [
+      {
+       "hero": "Warrior",
+       "weapon": 0,
+       "started": true,
+       "hp": [
+        81.0,
+        66.69999694824219
+       ],
+       "took": true,
+       "from_middle_cm": 133,
+       "walked_to_cm": 133,
+       "capsule_r": 97,
+       "body_r": 111
+      },
+      {
+       "hero": "Mage",
+       "weapon": 0,
+       "started": true,
+       "hp": [
+        81.0,
+        56.0
+       ],
+       "took": true,
+       "from_middle_cm": 797,
+       "walked_to_cm": null,
+       "capsule_r": 97,
+       "body_r": 111
+      }
+     ],
+     "hunts": true,
+     "shake": 5.37,
+     "hit_her": true,
+     "pic": "wd_gi18l_giants18_giant_rock.png"
+    },
+    "giant_daemon": {
+     "def": "Daemon",
+     "target_cm": 700.0,
+     "why": "1.4210|1.4200|t1 strongest 0.810/0.648 (8 kinds), t2 weakest 0.800/0.800 (8 kinds), own 0.567/0.510, giant 0.805/0.724",
+     "height_cm": 675,
+     "capsule_cm": 575,
+     "foot_over_ground_cm": 7,
+     "hp": 81.0,
+     "blow": 18.0,
+     "strong_t": [
+      "Soldier",
+      60.0,
+      "Soldier",
+      14.0
+     ],
+     "weak_t1": [
+      "Rat",
+      80.0,
+      "Rat",
+      20.0
+     ],
+     "between": true,
+     "hits": [
+      {
+       "hero": "Warrior",
+       "weapon": 0,
+       "started": true,
+       "hp": [
+        81.0,
+        66.69999694824219
+       ],
+       "took": true,
+       "from_middle_cm": 158,
+       "walked_to_cm": 158,
+       "capsule_r": 128,
+       "body_r": 128
+      },
+      {
+       "hero": "Mage",
+       "weapon": 0,
+       "started": true,
+       "hp": [
+        81.0,
+        56.0
+       ],
+       "took": true,
+       "from_middle_cm": 828,
+       "walked_to_cm": null,
+       "capsule_r": 128,
+       "body_r": 128
+      }
+     ],
+     "hunts": true,
+     "shake": 5.2,
+     "hit_her": true,
+     "pic": "wd_gi18l_giants18_giant_daemon.png"
+    },
+    "giant_brute": {
+     "def": "Hammerhead_Brute",
+     "target_cm": 600.0,
+     "why": "1.6100|1.6089|t1 strongest 0.810/0.648 (8 kinds), t2 weakest 0.800/0.800 (8 kinds), own 0.500/0.450, giant 0.805/0.724",
+     "height_cm": 608,
+     "capsule_cm": 599,
+     "foot_over_ground_cm": 6,
+     "hp": 81.0,
+     "blow": 18.0,
+     "strong_t": [
+      "Soldier",
+      60.0,
+      "Soldier",
+      14.0
+     ],
+     "weak_t1": [
+      "Rat",
+      80.0,
+      "Rat",
+      20.0
+     ],
+     "between": true,
+     "hits": [
+      {
+       "hero": "Warrior",
+       "weapon": 0,
+       "started": true,
+       "hp": [
+        81.0,
+        66.69999694824219
+       ],
+       "took": true,
+       "from_middle_cm": 132,
+       "walked_to_cm": 132,
+       "capsule_r": 96,
+       "body_r": 96
+      },
+      {
+       "hero": "Mage",
+       "weapon": 0,
+       "started": true,
+       "hp": [
+        81.0,
+        56.0
+       ],
+       "took": true,
+       "from_middle_cm": 796,
+       "walked_to_cm": null,
+       "capsule_r": 96,
+       "body_r": 96
+      }
+     ],
+     "hunts": true,
+     "shake": 5.26,
+     "hit_her": true,
+     "pic": "wd_gi18l_giants18_giant_brute.png"
+    }
+   },
+   "kind_count": 14,
+   "census": {
+    "giants": 8,
+    "cells": 131,
+    "by_kind": {
+     "Great Nasty": 1,
+     "War Elephant": 2,
+     "War Mech": 1,
+     "Titan": 1,
+     "Knuckle Hulk": 1,
+     "Alfa Brood-Mother": 1,
+     "Iron Colossus": 1
+    }
+   },
+   "spot": [
+    4500,
+    0,
+    16.1
+   ],
+   "tier": 1,
+   "world_giant": {
+    "id": 5131,
+    "laid": true,
+    "seen": true,
+    "slain": true,
+    "laid_again": false
+   },
+   "share": 0.061
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_gi18l_giants18_giant_rock.png",
+  "wd_gi18l_giants18_giant_daemon.png",
+  "wd_gi18l_giants18_giant_brute.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

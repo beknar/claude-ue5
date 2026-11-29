@@ -211,6 +211,9 @@ public:
 	/** the eleventh phase: the roamers she has seen (their rounds on her map) and slain (dead for the game, their rings given) */
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<int32> RoamersSeen15;
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<int32> RoamersSlain15;
+	/** the list of 2026-11-27's seventh phase: the giants she has seen (marked on her map) and slain (never laid again) */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List18") TArray<int32> GiantsSeen18;
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List18") TArray<int32> GiantsSlain18;
 	/** the twelfth phase: the collectibles taken, the hit points and mana bought with them for good, the ruins' maps taken, the maps held
 	 *  (their chests not dug), the chests dug, the structures' kinds whose named item was given */
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<int32> CollectiblesTaken15;

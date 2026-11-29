@@ -1,0 +1,47 @@
+{
+ "tag": "pg18d",
+ "plan": [
+  "giants18p"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "giants18p",
+   "ok": true,
+   "kinds": {
+    "elephant": {
+     "target_cm": 750.0,
+     "height_cm": 754,
+     "turned_on_her": false,
+     "branches": [
+      "graze"
+     ],
+     "peaceful": true,
+     "aim_takes_it": false,
+     "her_hp": [
+      140.0,
+      140.0
+     ],
+     "struck": true,
+     "fights_back": true,
+     "after_branches": [
+      "swing"
+     ],
+     "after_s": 0.3,
+     "after_gap_cm": 107,
+     "pic": "wd_pg18d_giants18p_elephant.png"
+    }
+   },
+   "peaceful_kinds": [
+    "elephant"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_pg18d_giants18p_elephant.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

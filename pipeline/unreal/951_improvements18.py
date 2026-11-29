@@ -23,6 +23,9 @@
                                     their new pieces as t18_<piece>#<n> by wild_tables.lay_table
     951_improvements18.py tents_survey <dir>   their new pieces measured and pictured alone, from four sides, before their fronts are set
 
+    951_improvements18.py giants    phase 7: the giants (SourceArt/wilderness/giants18.json) on the generator (GiantKinds18): monster kinds of the map by
+                                    name with their heights, the peaceful elephant's kind made from the Troll's (appended, weight 0, band 99)
+
 Run on the editor with any level open: it opens brokenspire and saves it."""
 import sys, gc, json, os, math
 import unreal
@@ -546,7 +549,87 @@ def tents():
     del g
 
 
-PARTS = {"windows": windows, "stalls": stalls, "gates": gates, "tents": tents, "tents_survey": tents_survey}
+GIANTS = os.path.join(unreal.Paths.project_dir(), "SourceArt", "wilderness", "giants18.json")
+
+
+def giants():
+    """phase 7: the giants (SourceArt/wilderness/giants18.json) on brokenspire's generator (GiantKinds18): each a monster kind of the map by name,
+    its standing height (the gallery's, else its mesh's box at its def's scale) and the height it is scaled to; asserted: every kind's def is on
+    the map with a mesh, and every height between 1.5 and 5 times its kind's"""
+    les.load_level(MAP)
+    unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    J = json.load(open(GIANTS, encoding="utf-8"))
+    # (phase 7b: the kinds a giant needs that no map has (the elephants): made from a copy of a kind of the map (its sounds, its pace), its mesh,
+    # parts and clips its own; appended at the end of the monsters (no index of another kind moves), weight 0 and wild band 99 (no wild pick
+    # takes it); made again from the first run's place on every run)
+    mons = list(g.get_editor_property("monsters"))
+    # (the towered elephant of the first runs, taken out (pg18b: struck, it never fought); the last of the list, so no other kind moves)
+    if mons and str(mons[-1].get_editor_property("name")) == "Elephant18_Tower": mons.pop()
+    for k in J["kinds"]:
+        mk = k.get("make_def")
+        if not mk: continue
+        base = next((m for m in mons if str(m.get_editor_property("name")) == mk["copy_from"]), None)
+        assert base, f"951 giants: {k['id']}'s base kind {mk['copy_from']} is not on brokenspire"
+        nd = unreal.RDMonsterDef(); nd.import_text(base.export_text())
+        # (none of the base kind's own: its ability, its weapon, its shot (PR #152's review: the Troll's came with the copy))
+        nd.set_editor_property("ability", unreal.RDMonsterAbility.NONE); nd.set_editor_property("shoots", False)
+        nd.set_editor_property("weapon_mesh", None); nd.set_editor_property("weapon_bone", "None")
+        mesh = unreal.load_asset(mk["mesh"]); assert isinstance(mesh, unreal.SkeletalMesh), f"951 giants: {mk['mesh']}"
+        b = mesh.get_bounds(); h = b.box_extent.z * 2.0
+        nd.set_editor_property("name", k["def"]); nd.set_editor_property("title", k["name"]); nd.set_editor_property("mesh", mesh)
+        nd.set_editor_property("parts", [unreal.load_asset(p) for p in mk.get("parts", [])])
+        clips = mk["clips"]
+        def clip(p):
+            a = unreal.load_asset(p); assert a, f"951 giants: {p}"; return a
+        nd.set_editor_property("idle", clip(clips["idle"])); nd.set_editor_property("walk", clip(clips["walk"]))
+        nd.set_editor_property("attacks", [clip(p) for p in clips["attacks"]]); nd.set_editor_property("hit_times", [0.5] * len(clips["attacks"]))
+        nd.set_editor_property("get_hit", clip(clips["hit"])); nd.set_editor_property("death", clip(clips["death"]))
+        nd.set_editor_property("scale", 1.0); nd.set_editor_property("mesh_yaw", float(mk.get("mesh_yaw", -90.0)))
+        nd.set_editor_property("capsule_half_height", round(h * 0.5, 1)); nd.set_editor_property("mesh_z", -round(h * 0.5, 1))
+        nd.set_editor_property("capsule_radius", round(min(b.box_extent.x, b.box_extent.y) * 0.6, 1))
+        for key in ("walk_speed", "walk_clip_speed", "health_factor", "damage_factor", "reach", "attack_interval"):
+            if key in mk: nd.set_editor_property(key, float(mk[key]))
+        nd.set_editor_property("weight", 0.0); nd.set_editor_property("tier", 0)
+        nd.set_editor_property("wild_tier_min", 99); nd.set_editor_property("wild_tier_max", 99)
+        at = next((i for i, m in enumerate(mons) if str(m.get_editor_property("name")) == k["def"]), -1)
+        if at >= 0: mons[at] = nd
+        else: mons.append(nd)
+        REPORT.append(f"giants: kind {k['def']} made from {mk['copy_from']}: {round(h)} cm, capsule {round(h * 0.5)} / {round(min(b.box_extent.x, b.box_extent.y) * 0.6)}")
+    g.set_editor_property("monsters", mons)
+    defs = {str(d.get_editor_property("name")): d for d in g.get_editor_property("monsters")}
+    out = []
+    missing = [k["def"] for k in J["kinds"] if not (defs.get(k["def"]) and defs[k["def"]].get_editor_property("mesh"))]
+    assert not missing, f"951 giants: kinds not on brokenspire with a mesh: {missing} (it has {sorted(n for n in defs if n[:3] in [m[:3] for m in missing])})"
+    for k in J["kinds"]:
+        d = defs.get(k["def"])
+        assert d and d.get_editor_property("mesh"), f"951 giants: {k['id']}'s kind {k['def']} is not on brokenspire with a mesh"
+        src = k.get("source_height_cm")
+        if not src:
+            b = d.get_editor_property("mesh").get_bounds()
+            src = round(b.box_extent.z * 2.0 * d.get_editor_property("scale"), 1)
+            REPORT.append(f"giants: {k['id']}'s height from its mesh's box: {src} cm")
+        ratio = k["target_height_cm"] / src
+        # (a peaceful kind may be a beast already of a giant's size (the elephant, 7 m): at least 0.8 of itself)
+        assert (0.8 if k.get("passive") else 1.5) <= ratio <= 5.0, f"951 giants: {k['id']} {k['target_height_cm']} cm from {src}: {ratio:.2f} times"
+        gk = unreal.RDGiantKind18()
+        gk.set_editor_property("name", k["id"]); gk.set_editor_property("def", k["def"]); gk.set_editor_property("title", k["name"])
+        gk.set_editor_property("source_cm", float(src)); gk.set_editor_property("target_cm", float(k["target_height_cm"]))
+        gk.set_editor_property("passive", bool(k.get("passive", False)))
+        out.append(gk)
+        REPORT.append(f"giants: {k['id']} {k['name']}: {k['def']} {src} cm to {k['target_height_cm']} ({ratio:.2f} times){' peaceful' if k.get('passive') else ''}")
+    g.set_editor_property("giant_kinds18", out)
+    for key in ("chance_per_cell", "reach_m", "remove_m", "map_m", "shake_m"):
+        assert key in J, f"951 giants: {key}"
+    g.set_editor_property("giant_peaceful_share18", float(J.get("peaceful_share", 0.35)))
+    g.set_editor_property("giant_chance18", float(J["chance_per_cell"])); g.set_editor_property("giant_reach_m18", float(J["reach_m"]))
+    g.set_editor_property("giant_drop_m18", float(J["remove_m"])); g.set_editor_property("giant_map_m18", float(J["map_m"])); g.set_editor_property("giant_shake_m18", float(J["shake_m"]))
+    g.modify(); les.save_current_level()
+    REPORT.append(f"giants: {len(out)} kinds on brokenspire's generator")
+    del g
+
+
+PARTS = {"windows": windows, "stalls": stalls, "gates": gates, "tents": tents, "tents_survey": tents_survey, "giants": giants}
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     if part: PARTS[part]()
 for r in REPORT: print("951", r)

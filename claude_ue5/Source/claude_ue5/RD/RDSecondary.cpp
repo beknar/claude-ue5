@@ -245,10 +245,10 @@ ARDMonster* URDCombatComponent::SecTargetAhead(float Reach, float CosMin) const
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDSecSight), false, O);
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly()) continue;
+		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly() || Mo->IsPeaceful18()) continue;
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Dist = D.Size() - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius();
-		if (Dist > BestD || FMath::Abs(Mo->GetActorLocation().Z - L.Z) > 400.f) continue;
+		const float Dist = D.Size() - Mo->ReachRadius18();
+		if (Dist > BestD || Mo->SpanZ18(L.Z) > 400.f) continue;
 		if (Dist > 40.f && FVector::DotProduct(D.GetSafeNormal(), Fw.GetSafeNormal()) < CosMin) continue;
 		// (seen from her chest: not through a wall)
 		FHitResult H; Q.ClearIgnoredSourceObjects(); Q.AddIgnoredActor(O); Q.AddIgnoredActor(Mo);
@@ -269,8 +269,8 @@ TArray<ARDMonster*> URDCombatComponent::SecTargetsAround(float Reach, float CosM
 	{
 		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly()) continue;
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Dist = D.Size() - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius();
-		if (Dist > Reach || FMath::Abs(Mo->GetActorLocation().Z - L.Z) > 300.f) continue;
+		const float Dist = D.Size() - Mo->ReachRadius18();
+		if (Dist > Reach || Mo->SpanZ18(L.Z) > 300.f) continue;
 		if (CosMin > -1.f && Dist > 40.f && FVector::DotProduct(D.GetSafeNormal(), Fw.GetSafeNormal()) < CosMin) continue;
 		// (PR #35's review: not through a wall)
 		FHitResult H; Q.ClearIgnoredSourceObjects(); Q.AddIgnoredActor(O); Q.AddIgnoredActor(Mo);

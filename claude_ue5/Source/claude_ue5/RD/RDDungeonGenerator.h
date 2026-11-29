@@ -4114,6 +4114,45 @@ public:
 	struct FWildLand { FVector2D At = FVector2D::ZeroVector; FString Type; float R = 1.f, R2 = 1.f, H = 0.f, Yaw = 0.f, Crater = 0.f; };
 	TArray<FWildLand> WildPartsLand;
 	float WildPartsGroundZ(const FVector& L) const;
+	// ---- the list of 2026-11-27's seventh phase (RDList18f.cpp, 951 giants): giant beasts (rd.Giants18)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDGiantKind18> GiantKinds18;
+	/** the share of the regions' cells with a giant; laid within GiantReachM18 (m), taken away past GiantDropM18 hunting nobody, marked on her
+	 *  map once seen within GiantMapM18, its steps shaking her view within GiantShakeM18 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") float GiantChance18 = 0.075f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") float GiantReachM18 = 900.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") float GiantDropM18 = 1200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") float GiantMapM18 = 300.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") float GiantShakeM18 = 40.f;
+	/** the share of the giants that are peaceful kinds */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") float GiantPeacefulShare18 = 0.35f;
+	struct FGiant18 { int32 Id = 0; int32 Kind = -1, Tier = 1; FVector2D C = FVector2D::ZeroVector; float Radius = 500.f, Phase = 0.f, U = 0.5f; };
+	mutable TMap<FIntPoint, FGiant18> GiantCache18;
+	TMap<int32, TWeakObjectPtr<class ARDMonster>> Giants18;
+	TMap<int32, double> GiantAngles18;
+	float GiantLook18 = 0.f, GiantShake18 = 0.f, GiantShakeT18 = 0.f;
+	bool GiantOf18(FIntPoint Cell, FGiant18& Out) const;
+	/** the multipliers on a kind's own numbers at tier Tier that put it at U of the way between the strongest kind laid at Tier and the
+	 *  weakest laid at Tier + 1 */
+	bool GiantStrength18(int32 Tier, int32 DefIdx, float U, float& HealthMul, float& DamageMul, FString* Why = nullptr) const;
+	class ARDMonster* LayGiant18(const FGiant18& R, const FVector& Ground, const FString& Named);
+	void TickGiants18(float Dt, const FVector& Her);
+	void ShakeGiants18(float Dt, const FVector& Her);
+	bool OnGiantKilled18(class ARDMonster* Monster, bool bHers);
+	void DrawGiantMarks18(TFunctionRef<void(const FVector2D& AtM, const FString& Name, bool bPassive)> Each) const;
+	/** tests */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> GetGiants18(float Xm, float Ym, float HalfM) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") class ARDMonster* SpawnTestGiant18(int32 Kind, float Xm, float Ym, int32 Tier, float U);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") FString GiantStrengthWhy18(int32 Kind, int32 Tier, float U) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> GiantTierKinds18(int32 Tier) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") class ARDMonster* SpawnTierProbe18(int32 DefIdx, float Xm, float Ym, int32 Tier);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") float GetGiantShake18() const;
+	/** tests: the test's giants taken away; a giant's slain and seen marks taken back; what her aim would take within a reach */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ClearTestGiants18();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ForgetGiant18(int32 Id);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") class ARDMonster* AimTarget18(float Reach) const;
+	/** giants killed by no doing of hers this session: not laid again until the game is loaded */
+	TSet<int32> GiantsDown18;
+	bool bGiantShakeOn18 = false;
 	// ---- the list of 2026-11-27's sixth phase (RDList18e.cpp, 951 tents): the tent spots' designs (rd.Tents18)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDTentDesign18> TentDesigns18;
 	/** a test's choice of design for every spot (-1 none) */
