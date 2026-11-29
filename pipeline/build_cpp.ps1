@@ -1,11 +1,11 @@
 # Build the claude_ue5 C++ module (editor target). Close the editor first.
-# UE 5.8's SwarmInterface build rules demand a .NET Framework SDK (NETFXSDK) even though the engine module is
+# UE 5.8's and 5.9's SwarmInterface build rules demand a .NET Framework SDK (NETFXSDK) even though the engine module is
 # precompiled; without one installed, point UnrealBuildTool at a stand-in AutoSDK folder for this build only
 # (UE_SDKS_ROOT\HostWin64\Win64\Windows Kits\NETFXSDK\4.6.2\Include\um\mscoree.h). Installing the .NET Framework
 # 4.8.x Developer Pack makes this unnecessary.
 param([string]$Config = "Development")
 $repo = Split-Path -Parent $PSScriptRoot
-$ue = "E:\Program Files\Epic Games\UE_5.8"
+$ue = "E:\Program Files\Epic Games\UE_5.9"
 $hasNetFx = Test-Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK\4.6.2"
 if (-not $hasNetFx -and -not $env:UE_SDKS_ROOT) {
     $root = Join-Path $env:TEMP "claude_ue5_autosdk"

@@ -5,7 +5,7 @@
 # then reads the recording: is a placed sound there, on the right side, quieter with distance?
 # Args: [out_dir] [python with numpy]      e.g.  .\799_rdc_sound_test.ps1 C:\temp\rdc_sound
 param([string]$Out = (Join-Path $env:TEMP "rdc_sound_test"), [string]$Py = "python")
-$ue = "E:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe"
+$ue = "E:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe"
 $proj = Join-Path $PSScriptRoot "..\..\claude_ue5\claude_ue5.uproject" | Resolve-Path
 New-Item -ItemType Directory -Force $Out | Out-Null
 Remove-Item (Join-Path $Out "soundtest.*") -ErrorAction SilentlyContinue -Confirm:$false

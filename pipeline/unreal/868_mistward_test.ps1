@@ -38,6 +38,11 @@ for ($k = 0; $k -lt 30 -and -not $up; $k++) {
     elseif ($k % 6 -eq 5 -and "$o" -notmatch "UEDPIE") { & $py $ex -c $begin 2>$null | Out-Null }
 }
 if (-not $up) { & $py $ex -c $stop 2>$null | Out-Null; Restore; "PIE did not start on ${L}: $o"; exit 1 }
+# (UE 5.9: a session's first play compiles its Niagara systems and builds its first set for minutes, and steps begun in that time read a
+# town still building: armed once settle_play.py says play has settled, 6 minutes at most)
+$settle = Join-Path $PSScriptRoot "settle_play.py"; $s0 = Get-Date; $so = ""
+for ($k = 0; $k -lt 72; $k++) { $so = & $py $ex $settle 2>$null; if ("$so" -match "SETTLED True") { break }; Start-Sleep 5 }
+"settled after {0:N0} s: {1}" -f ((Get-Date) - $s0).TotalSeconds, ("$so" -replace '.*(SETTLED.*)', '$1')
 Start-Sleep 8
 $o = if ($opt) { & $py $ex (Join-Path $PSScriptRoot "868_mistward_test.py") $plan $tag $opt 2>$null } else { & $py $ex (Join-Path $PSScriptRoot "868_mistward_test.py") $plan $tag 2>$null }
 if (-not ("$o" -match "mistward test armed")) { & $py $ex -c $stop | Out-Null; Restore; "arm failed: $o"; exit 1 }

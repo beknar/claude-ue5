@@ -41,7 +41,7 @@ ter.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobili
 # verify heightfield orientation against the real collision
 def trace_z(x, y):
     hit = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 20000), unreal.Vector(x, y, -20000),
-                                                 unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
+                                                 unreal.TraceTypeQuery.ECC_VISIBILITY, True, [], unreal.DrawDebugTrace.NONE, True)
     if hit is None: return None
     t = hit.to_tuple()
     return t[4].z if t[0] or t[1] else None    # (blocking_hit, initial_overlap, time, distance, location, ...)

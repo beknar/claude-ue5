@@ -3,7 +3,7 @@ Usage: python ue_exec.py script.py [args...]   (args are exposed as sys.argv in 
        python ue_exec.py -c "print(1)"
        python ue_exec.py --ping"""
 import sys, os, time, json
-sys.path.insert(0, r"E:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Experimental\PythonScriptPlugin\Content\Python")
+sys.path.insert(0, r"E:\Program Files\Epic Games\UE_5.9\Engine\Plugins\Experimental\PythonScriptPlugin\Content\Python")
 import remote_execution as rex
 
 

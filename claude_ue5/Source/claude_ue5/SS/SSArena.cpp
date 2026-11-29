@@ -4,6 +4,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "CascadeFunctionLibrary.h"          // (UE 5.9: Cascade's spawns moved out of UGameplayStatics)
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -240,7 +241,7 @@ void ASSArena::Blast(const FVector& Location, float Radius, FLinearColor Color)
 	UWorld* W = GetWorld();
 	const float K = Radius / FMath::Max(ExplosionFXSize, 1.f);
 	if (ExplosionFX) UNiagaraFunctionLibrary::SpawnSystemAtLocation(W, ExplosionFX, Location, FRotator::ZeroRotator, FVector(K), true, true, ENCPoolMethod::None, true);
-	if (ExplosionPS) UGameplayStatics::SpawnEmitterAtLocation(W, ExplosionPS, FTransform(FRotator::ZeroRotator, Location, FVector(K)), true, EPSCPoolMethod::None, true);
+	if (ExplosionPS) UCascadeFunctionLibrary::SpawnEmitterAtLocation(W, ExplosionPS, FTransform(FRotator::ZeroRotator, Location, FVector(K)), true, EPSCPoolMethod::None, true);
 	FActorSpawnParameters P; P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	if (ASSBlast* B = W->SpawnActor<ASSBlast>(ASSBlast::StaticClass(), FTransform(Location), P)) B->Start(Radius, BlastMesh, BlastMaterial, Color, FMath::Clamp(0.45f + Radius / 6000.f, 0.5f, 1.4f));
 }
@@ -250,7 +251,7 @@ void ASSArena::Sparks(const FVector& Location, const FVector& Normal, float Scal
 	UWorld* W = GetWorld();
 	const FRotator Rot = Normal.IsNearlyZero() ? FRotator::ZeroRotator : Normal.Rotation();
 	if (ImpactFX) UNiagaraFunctionLibrary::SpawnSystemAtLocation(W, ImpactFX, Location, Rot, FVector(ImpactFXScale * Scale), true, true, ENCPoolMethod::None, true);
-	if (ImpactPS) UGameplayStatics::SpawnEmitterAtLocation(W, ImpactPS, FTransform(Rot, Location, FVector(ImpactFXScale * Scale)), true, EPSCPoolMethod::None, true);
+	if (ImpactPS) UCascadeFunctionLibrary::SpawnEmitterAtLocation(W, ImpactPS, FTransform(Rot, Location, FVector(ImpactFXScale * Scale)), true, EPSCPoolMethod::None, true);
 	FActorSpawnParameters P; P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	if (ASSBlast* B = W->SpawnActor<ASSBlast>(ASSBlast::StaticClass(), FTransform(Location), P)) B->Start(160.f * Scale, BlastMesh, BlastMaterial, FLinearColor(1.f, 0.8f, 0.45f), 0.18f);
 }

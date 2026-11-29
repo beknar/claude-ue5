@@ -1,0 +1,75 @@
+{
+ "tag": "m59i",
+ "plan": [
+  "panes17"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "panes17",
+   "ok": true,
+   "fps": {
+    "0_12": {
+     "fps": 26.6,
+     "p95_ms": 44.7
+    },
+    "0_0": {
+     "fps": 28.1,
+     "p95_ms": 40.1
+    },
+    "1_12": {
+     "fps": 30.4,
+     "p95_ms": 36.6
+    },
+    "1_0": {
+     "fps": 31.7,
+     "p95_ms": 34.6
+    }
+   },
+   "windows_closed": 1202,
+   "panes": 1202,
+   "panes_off_closed": 0,
+   "wrong_picture": [],
+   "keys_used": [
+    "barracks",
+    "chapel",
+    "healer",
+    "home",
+    "smithy",
+    "store",
+    "storehouse",
+    "tavern",
+    "temple",
+    "witchshut"
+   ],
+   "night_reads": 1,
+   "night_read_s": 0.0,
+   "glowing": 890,
+   "dark": 312,
+   "glow_mismatch": 0,
+   "glow_mismatch_blds": [],
+   "lit_lines": [
+    "0|temple|1|17|1|0|17",
+    "1|tavern|1|20|12|0|20",
+    "2|smithy|1|4|1|0|4"
+   ],
+   "pane_luma_night": 120.8,
+   "pane_luma_off": 2.3,
+   "pane_lit_building": 0,
+   "heaven_panes": 2517,
+   "heaven_pane_out_cm": 22.0,
+   "heaven_noon_on": 128.3,
+   "heaven_noon_off": 11.8
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_m59i_panes17_night.png",
+  "bs_m59i_panes17_off.png",
+  "bs_m59i_panes17_heaven_on.png",
+  "bs_m59i_panes17_heaven_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

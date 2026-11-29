@@ -160,7 +160,7 @@ TArray<FString> ARDDungeonGenerator::GetPaintings16() const
 		for (const FString& P : GI->Paintings16) Out.Add(TEXT("studied|") + P + (GI->PaintingsApplied16.Contains(P) ? TEXT("|applied") : TEXT("|waiting")));
 		for (const FIntPoint& C : GI->KnownCaves16)
 		{
-			FVector2D S; const bool bAt = bWild && Wild && WildTowerSite13(C.X, C.Y, S);
+			FVector2D S = FVector2D::ZeroVector; const bool bAt = bWild && Wild && WildTowerSite13(C.X, C.Y, S);
 			Out.Add(FString::Printf(TEXT("cave|%d|%d|%.0f|%.0f|%s"), C.X, C.Y, bAt ? S.X : 0.0, bAt ? S.Y : 0.0, bAt ? *Wild->BiomeName(Wild->BiomeAt(S.X, S.Y)) : TEXT("")));
 		}
 	}
@@ -232,7 +232,7 @@ FString ARDDungeonGenerator::DebugPaintingNear16(float Xm, float Ym)
 	const FString Biome = Wild->BiomeName(Wild->BiomeAt(S.X, S.Y));
 	const FRDCaveRegion16* Rg = CaveRegions16.FindByPredicate([&Biome](const FRDCaveRegion16& R) { return R.Biomes.Contains(Biome); });
 	if (!Rg) return FString();
-	const FString Entry = FString::Printf(TEXT("cave:%d_%d|%s"), FMath::FloorToInt(S.X / WildLandmarkCellM), FMath::FloorToInt(S.Y / WildLandmarkCellM), *Rg->Name.ToString());
+	const FString Entry = FString::Printf(TEXT("cave:%d_%d|%s"), (int32)FMath::FloorToInt(S.X / WildLandmarkCellM), (int32)FMath::FloorToInt(S.Y / WildLandmarkCellM), *Rg->Name.ToString());
 	GI->Paintings16.AddUnique(Entry);
 	return Entry + TEXT("|") + Biome;
 }

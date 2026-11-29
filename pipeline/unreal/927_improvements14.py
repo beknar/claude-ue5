@@ -280,7 +280,7 @@ def soft(name, m):
 
 def hit_dist(w, s, e, cplx):
     """how far from s a trace toward e first hits (cm), against the faces (cplx) or the collision shapes; None if nothing"""
-    h = unreal.SystemLibrary.line_trace_single(w, s, e, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, cplx, [], unreal.DrawDebugTrace.NONE, True)
+    h = unreal.SystemLibrary.line_trace_single(w, s, e, unreal.TraceTypeQuery.ECC_VISIBILITY, cplx, [], unreal.DrawDebugTrace.NONE, True)
     t_ = h.to_tuple() if h else None
     if not t_ or not t_[0]: return None
     L = t_[4]

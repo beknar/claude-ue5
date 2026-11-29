@@ -229,7 +229,7 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 			TArray<TPair<UStaticMesh*, FTransform>> Furn;
 			for (const TPair<FString, FWildPiece17>& Kv : B.Pieces) for (const FTransform& T : Kv.Value.T) Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), T));
 			TArray<FTransform> Bs = B.Boards18InT;
-			Boards18InnerLeft = FilterBoards18(Bs, Furn);
+			Boards18InnerLeft = FilterBoards18(Bs, Furn, A);          // (left out only where the furniture is there to be seen instead)
 			if (Bs.Num() > 0)
 			{
 				UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(A);

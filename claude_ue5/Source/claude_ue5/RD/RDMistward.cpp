@@ -19,6 +19,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "CascadeFunctionLibrary.h"          // (UE 5.9: Cascade's spawns moved out of UGameplayStatics)
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
@@ -48,8 +49,8 @@ UFXSystemComponent* RDMSpawnFx(UObject* Ctx, UFXSystemAsset* Asset, const FVecto
 		return C;
 	}
 	if (UParticleSystem* Ps = Cast<UParticleSystem>(Asset))
-		return AttachTo ? UGameplayStatics::SpawnEmitterAttached(Ps, AttachTo, NAME_None, At, Rot, FVector(Scale), EAttachLocation::KeepRelativeOffset, bAutoDestroy)
-		                : UGameplayStatics::SpawnEmitterAtLocation(Ctx, Ps, At, Rot, FVector(Scale), bAutoDestroy);
+		return AttachTo ? UCascadeFunctionLibrary::SpawnEmitterAttached(Ps, AttachTo, NAME_None, At, Rot, FVector(Scale), EAttachLocation::KeepRelativeOffset, bAutoDestroy)
+		                : UCascadeFunctionLibrary::SpawnEmitterAtLocation(Ctx, Ps, At, Rot, FVector(Scale), bAutoDestroy);
 	return nullptr;
 }
 

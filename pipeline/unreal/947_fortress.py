@@ -386,7 +386,7 @@ def study27():
         les.load_level(mp)
         parts = []
         # (the plants' holders are instanced placement partition actors, which the editor's actor list leaves out: every actor of the world)
-        for act in unreal.GameplayStatics.get_all_actors_of_class(unreal.EditorLevelLibrary.get_editor_world(), unreal.Actor):
+        for act in unreal.GameplayStatics.get_all_actors_of_class(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(), unreal.Actor):
             for c in act.get_components_by_class(unreal.StaticMeshComponent):
                 m = c.get_editor_property("static_mesh")
                 if not m or "TreesDecoration" in m.get_path_name() or "/Engine/" in m.get_path_name(): continue

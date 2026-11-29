@@ -6,6 +6,8 @@
 #include "Settings/LevelEditorPlaySettings.h"
 #include "LevelEditorViewport.h"
 #endif
+#include "NiagaraSystem.h"
+#include "UObject/UObjectIterator.h"
 
 bool URDEditorPlay::PlayInNewWindow(int32 W, int32 H)
 {
@@ -32,6 +34,28 @@ int32 URDEditorPlay::SetLevelViewportsRealtime(bool bOn)
 	if (!GEditor) return 0;
 	for (FLevelEditorViewportClient* C : GEditor->GetLevelViewportClients())
 		if (C) { C->SetRealtime(bOn); ++N; }
+#endif
+	return N;
+}
+
+int32 URDEditorPlay::CompileNiagaraSystems(const TArray<UNiagaraSystem*>& Systems, bool bForce)
+{
+	int32 N = 0;
+#if WITH_EDITOR
+	for (UNiagaraSystem* S : Systems) if (S && S->RequestCompile(bForce)) ++N;
+	for (UNiagaraSystem* S : Systems) if (S) S->WaitForCompilationComplete(true, false);
+#endif
+	return N;
+}
+
+int32 URDEditorPlay::NiagaraCompilesPending()
+{
+	int32 N = 0;
+#if WITH_EDITOR
+	// (a system asked to compile at play's start that no component uses is never polled, and stayed "pending" for good (15 of them held the
+	// drivers' wait to its 6 minutes): polled here, without waiting, so its finished compile is taken in)
+	for (TObjectIterator<UNiagaraSystem> It; It; ++It)
+		if (!It->HasAnyFlags(RF_ClassDefaultObject) && It->HasOutstandingCompilationRequests(false) && !It->PollForCompilationComplete(true)) ++N;
 #endif
 	return N;
 }

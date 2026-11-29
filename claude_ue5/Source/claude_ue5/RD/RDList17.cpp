@@ -145,7 +145,7 @@ namespace
 // (RDList16b.cpp's map-load hooks: the paints and the distinct phases of the ring between the start of a load and its end, "<paints>|<phases of 64>")
 // (Which: 0 the cover, 1 a map's load; a new cover starts its ring and tips from their beginning)
 void RDLoadingBegin17(int32 Which) { GRDLoading17Mask[Which & 1].store(0); GRDLoading17PaintsAt[Which & 1].store(GRDLoading17Paints.load()); if (Which == 0) GRDLoading17First.store(0.0); }
-FString RDLoadingEnd17(int32 Which) { return FString::Printf(TEXT("%d|%d"), GRDLoading17Paints.load() - GRDLoading17PaintsAt[Which & 1].load(), FMath::CountBits(GRDLoading17Mask[Which & 1].load())); }
+FString RDLoadingEnd17(int32 Which) { return FString::Printf(TEXT("%d|%d"), GRDLoading17Paints.load() - GRDLoading17PaintsAt[Which & 1].load(), FMath::CountBits64(GRDLoading17Mask[Which & 1].load())); }
 bool RDMinimapSnap17() { return CVarRDMinimapSnap.GetValueOnGameThread() != 0; }
 
 // (RDList16b.cpp's cover takes this widget for both of its paths)

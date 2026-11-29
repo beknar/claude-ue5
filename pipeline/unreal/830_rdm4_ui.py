@@ -132,7 +132,6 @@ def heroes_with_icons(heroes):
 
 
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-ELS = unreal.EditorLevelLibrary
 
 
 def actors(cls):

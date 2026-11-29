@@ -1201,7 +1201,7 @@ TArray<FString> ARDDungeonGenerator::GetTowerViewStats24() const
 		for (int32 F = 0; F < 6; ++F)
 		{
 			TArray<FFloat16Color> Px;
-			Rs->ReadFloat16Pixels(Px, (ECubeFace)F);
+			Rs->ReadFloat16Pixels(Px, FReadSurfaceDataFlags(RCM_UNorm, (ECubeFace)F));
 			double Sum = 0.0, Sum2 = 0.0; const int32 Nn = Px.Num();
 			for (int32 I = 0; I < Nn; I += 7) { const double Y = 0.2126 * Px[I].R.GetFloat() + 0.7152 * Px[I].G.GetFloat() + 0.0722 * Px[I].B.GetFloat(); Sum += Y; Sum2 += Y * Y; }
 			const double M = Nn ? Sum / ((Nn + 6) / 7) : 0.0, Var = Nn ? FMath::Max(0.0, Sum2 / ((Nn + 6) / 7) - M * M) : 0.0;

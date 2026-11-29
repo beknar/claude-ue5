@@ -27,7 +27,7 @@ param([string]$Config = "Shipping", [string]$Out = "", [switch]$Test, [switch]$T
 # (2026-11-08: two of the Favelas pack's level sequences are zeros as well; no map here uses them)
 $KNOWN_BAD = 'LogAssetRegistry: Error: Package is unloadable: .*/Content/(Kitchen_Asset_Kit/|Favelas/Sequencers/(LS_)?OverViewLevelSequence\.uasset)'
 $repo = Split-Path -Parent $PSScriptRoot
-$ue = "E:\Program Files\Epic Games\UE_5.8"
+$ue = "E:\Program Files\Epic Games\UE_5.9"
 $proj = "$repo\claude_ue5\claude_ue5.uproject"
 $maps = "/Game/RandomDungeon/Maps/mistward_castle_select", "/Game/RandomDungeon/Maps/brokenspire", "/Game/RandomDungeon/Maps/mistward_castle", "/Game/RandomDungeon/Maps/vel_morrath", "/Game/RandomDungeon/Maps/war_engine", "/Game/RandomDungeon/Maps/sewers", "/Game/RandomDungeon/Maps/kethrys_spire", "/Game/RandomDungeon/Maps/heaven_fortress", "/Game/RandomDungeon/Maps/caves", "/Game/RandomDungeon/Maps/heaven_tower", "/Game/RandomDungeon/Maps/town_building"
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" }

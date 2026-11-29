@@ -943,7 +943,7 @@ def step_castlewalls():
     for ix in range(9):
         for iy in range(9):
             x = x0 + 100 + (x1 - x0 - 200) * ix / 8.0; y = y0 + 100 + (y1 - y0 - 200) * iy / 8.0
-            h = unreal.SystemLibrary.line_trace_single(w, V(x, y, 3000), V(x, y, 0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            h = unreal.SystemLibrary.line_trace_single(w, V(x, y, 3000), V(x, y, 0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             h = h.to_tuple() if h else None
             if h and h[0]: hits.append(h[4].z)
             else: miss += 1
@@ -1157,7 +1157,7 @@ def step_watch():
         zs.append(G["pawn"].get_actor_location().z - C.z); yield
     res["onto_the_floor"] = {**r2, "z_after": round(min(zs), 1)}
     def down(q):
-        h = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, C.z + 960), V(q.x, q.y, C.z - 100), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, C.z + 960), V(q.x, q.y, C.z - 100), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         h = h.to_tuple() if h else None
         return round(h[4].z - C.z, 1) if h and h[0] else None
     # (the corners' floor beside the roof's posts (they stand at 45 degrees, 3 m out); the stairwell over its lower two turns
@@ -1533,7 +1533,7 @@ def step_windows():
         hit_both = True
         for sgn in (1, -1):
             a = mid_ + fwd * (90.0 * sgn) + V(0, 0, 105.0); b = mid_ + V(0, 0, 105.0)
-            h = unreal.SystemLibrary.capsule_trace_single(w, a, b, 20.0, 20.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            h = unreal.SystemLibrary.capsule_trace_single(w, a, b, 20.0, 20.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             h = h.to_tuple() if h else None
             if not (h and h[0]): hit_both = False
         if hit_both: stopped += 1
@@ -1852,7 +1852,7 @@ def step_list7():
             if best is None or h > best[2]: best = (P.x, P.y, h)
         if i % 30 == 4: yield
     # (the walked ground there: a trace straight down)
-    hit = unreal.SystemLibrary.line_trace_single(G["w"], V(best[0], best[1], 1500), V(best[0], best[1], -800), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], V(best[0], best[1], 1500), V(best[0], best[1], -800), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
     hz = None
     if hit:
         h = hit.to_tuple() if hasattr(hit, "to_tuple") else hit
@@ -2924,7 +2924,7 @@ def step_descendheaven():
         put(V(hc.x, hc.y, hc.z), yaw=yaw); yield from wait(0.3)
         her = G["pawn"].get_actor_location()
         fw = V(math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0)
-        hit = unreal.SystemLibrary.line_trace_single(G["w"], her, V(her.x + fw.x * 700.0, her.y + fw.y * 700.0, her.z), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], her, V(her.x + fw.x * 700.0, her.y + fw.y * 700.0, her.z), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         if hit is None or not hit.to_tuple()[0]: break
     tr = g.spawn_monster_named("Kratos_Trooper", V(her.x + fw.x * 700.0, her.y + fw.y * 700.0, her.z), 1, 50.0, 1.0, 1.0)
     if tr:
@@ -3084,7 +3084,7 @@ def step_port():
     # the water from 3 m inland for 2.5 s on each way, she must stop at the blocker on level ground)
     def gzd(x_, y_):
         """the ground's height at (x, y) and whether a pier's deck is what was hit"""
-        h = unreal.SystemLibrary.line_trace_single(G["w"], V(x_, y_, 400), V(x_, y_, -500), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(x_, y_, 400), V(x_, y_, -500), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         h = h.to_tuple() if h else None
         if not (h and h[0]): return None, False
         comp = next((x_ for x_ in h if isinstance(x_, unreal.PrimitiveComponent)), None)
@@ -3200,7 +3200,7 @@ def step_port11():
     quay = [(f_, t_) for f_, t_ in ramps if abs(f_.x - t_.x) > abs(f_.y - t_.y)]      # (the main quay's: down toward +X)
     for foot, top in quay:
         a = V(top.x, top.y, top.z + 250.0); b = V(top.x + 12000.0, top.y, top.z + 250.0)
-        h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         h = h.to_tuple() if h else None
         hit = bool(h and h[0])
         comp = next((q for q in (h or ()) if isinstance(q, unreal.PrimitiveComponent)), None) if hit else None
@@ -3592,7 +3592,7 @@ def step_planks():
         for ang in (0, 90, 180, 270):
             d = V(math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.0)
             a = p + d * 100.0
-            h = unreal.SystemLibrary.capsule_trace_single(w, a, p, 5.0, 5.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            h = unreal.SystemLibrary.capsule_trace_single(w, a, p, 5.0, 5.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             h = h.to_tuple() if h else None
             if not (h and h[0] and h[2] < 0.97): ok_all = False
         if ok_all: stopped += 1
@@ -3611,7 +3611,7 @@ def dummy_spot(d, offs):
     for off in offs:
         for a_ in range(0, 360, 30):
             pp = d["at"] + V(math.cos(math.radians(a_)), math.sin(math.radians(a_)), 0) * off
-            h = unreal.SystemLibrary.line_trace_single(G["w"], pp + V(0, 0, 100), d["at"] + V(0, 0, d["h"] * 0.6), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            h = unreal.SystemLibrary.line_trace_single(G["w"], pp + V(0, 0, 100), d["at"] + V(0, 0, d["h"] * 0.6), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             h = h.to_tuple() if h else None
             hc = h[10] if h else None; hm = hc.get_editor_property("static_mesh") if hc and isinstance(hc, unreal.StaticMeshComponent) else None
             if h and h[0] and hm and ("Dummy" in hm.get_name() or "Target" in hm.get_name()): return float(a_), off, True
@@ -3650,7 +3650,7 @@ def step_dummies():
             h0 = dummies()[i]["hits"]; a0 = cb().get_editor_property("attacks_made"); t0 = g.get_editor_property("town_dummy_hits")
             # (what a straight line from her hand's height meets first on the way: the dummy, or something before it)
             me = G["pawn"].get_actor_location()
-            hl = unreal.SystemLibrary.line_trace_single(G["w"], me + V(0, 0, 50), d["at"] + V(0, 0, d["h"] * 0.6), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hl = unreal.SystemLibrary.line_trace_single(G["w"], me + V(0, 0, 50), d["at"] + V(0, 0, d["h"] * 0.6), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             hl = hl.to_tuple() if hl else None
             first = (hl[10].get_owner().get_name() + "." + hl[10].get_name() + ":" + (hl[10].get_editor_property("static_mesh").get_name() if isinstance(hl[10], unreal.StaticMeshComponent) and hl[10].get_editor_property("static_mesh") else "")) if hl and hl[0] and hl[10] else None
             yield from press("LeftMouseButton", 0.12)
@@ -3884,7 +3884,7 @@ def step_fight11():
     for k in range(16):
         a = k * math.pi / 8; me_ = V(at.x + math.cos(a) * 1200, at.y + math.sin(a) * 1200, 0)
         mo_ = V(at.x + math.cos(a) * 500, at.y + math.sin(a) * 500, 0)
-        h = unreal.SystemLibrary.line_trace_single(G["w"], V(me_.x, me_.y, 150), V(at.x, at.y, 150), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(me_.x, me_.y, 150), V(at.x, at.y, 150), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         h = h.to_tuple() if h else None
         # (clear up to the guard itself: a hit on the guard's own capsule counts as clear)
         if not (h and h[0]) or dist2(h[4], at) < 80: best = (me_, mo_, a); break
@@ -4300,7 +4300,7 @@ def step_stair10():
         x = ft.x + run.x * (rl * (i + 0.5) / 30.0); y = ft.y + run.y * (rl * (i + 0.5) / 30.0)
         # (from just over its own tread: the lower steps are under the walk's roof, the stairwell is over the upper two tiles)
         z0 = min(walk + 300, (i + 1) * walk / 30.0 + 120)
-        h = unreal.SystemLibrary.line_trace_single(w, V(x, y, z0), V(x, y, -50), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = unreal.SystemLibrary.line_trace_single(w, V(x, y, z0), V(x, y, -50), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         h = h.to_tuple() if h else None
         tops.append(round(h[4].z, 1) if h and h[0] else None)
     res["tread_z"] = tops
@@ -4367,8 +4367,8 @@ def step_see10():
                             hs = unreal.SystemLibrary.line_trace_multi(w, a0, a1, ch, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) or []
                             if any(h.to_tuple()[10] and h.to_tuple()[10].component_has_tag("RDSeeProxy") for h in hs): return True
                         return False
-                    r["copy_blocks_sight"] = via(unreal.TraceTypeQuery.TRACE_TYPE_QUERY1)
-                    r["copy_blocks_camera"] = via(unreal.TraceTypeQuery.TRACE_TYPE_QUERY2)
+                    r["copy_blocks_sight"] = via(unreal.TraceTypeQuery.ECC_VISIBILITY)
+                    r["copy_blocks_camera"] = via(unreal.TraceTypeQuery.ECC_CAMERA)
             sn = f"see10_{nm}_{'on' if on else 'off'}"; shot(sn, "1280x720"); res["shots"].append(sn); yield from rwait(1.5)
         res[nm] = r
     g.set_editor_property("see_through", True)
@@ -4968,7 +4968,7 @@ def storeys20():
 
 
 def trace_floor20(x, y, top, bottom):
-    h = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, top), V(x, y, bottom), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, top), V(x, y, bottom), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
     h = h.to_tuple() if h else None
     return round(h[4].z, 1) if h and h[0] else None
 
@@ -5591,7 +5591,7 @@ def step_heaven16_sleep():
             put(V(b_.x + 200, b_.y, 0), yaw=180.0, z=0.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=180.0)); yield from rwait(1.5)
             pv = m.get_socket_location("pelvis")
             # (the mattress: the bed's mesh traced from above (complex), the sleeper left out)
-            h = unreal.SystemLibrary.line_trace_single(G["w"], V(pv.x, pv.y, pv.z + 150), V(pv.x, pv.y, pv.z - 200), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [t], unreal.DrawDebugTrace.NONE, True)
+            h = unreal.SystemLibrary.line_trace_single(G["w"], V(pv.x, pv.y, pv.z + 150), V(pv.x, pv.y, pv.z - 200), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [t], unreal.DrawDebugTrace.NONE, True)
             tt = h.to_tuple() if h else None
             top = tt[4].z if tt and tt[0] else None
             poses.append({"role": f["role"], "hips_over_mattress": round(pv.z - top, 1) if top is not None else None, "hit": (tt[10].get_name() if tt and tt[0] and tt[10] else None)})
@@ -6459,7 +6459,7 @@ def step_hearth15():
         for a in range(0, 360, 30):
             d = V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
             st = V(P.x + d.x * 250, P.y + d.y * 250, 0)
-            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(P.x + d.x * 40, P.y + d.y * 40, 120), V(st.x, st.y, 120), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn], unreal.DrawDebugTrace.NONE, True)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(P.x + d.x * 40, P.y + d.y * 40, 120), V(st.x, st.y, 120), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [pawn], unreal.DrawDebugTrace.NONE, True)
             if not (hit and hit.to_tuple()[0]): best = (st, a); break
         if not best: res[f"h{k}"] = "no clear spot"; continue
         st, a = best; yw = a + 180.0
@@ -6493,7 +6493,7 @@ def step_hearthfx15():
     P = pts[0]; st = None
     for a in range(0, 360, 30):
         d = V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
-        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(P.x + d.x * 40, P.y + d.y * 40, 120), V(P.x + d.x * 220, P.y + d.y * 220, 120), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn], unreal.DrawDebugTrace.NONE, True)
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(P.x + d.x * 40, P.y + d.y * 40, 120), V(P.x + d.x * 220, P.y + d.y * 220, 120), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [pawn], unreal.DrawDebugTrace.NONE, True)
         if not (hit and hit.to_tuple()[0]): st = (V(P.x + d.x * 220, P.y + d.y * 220, 0), a + 180.0); break
     put(st[0], yaw=st[1], z=0.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=st[1])); pawn.set_actor_hidden_in_game(True)
     g.set_town_hour(23.0)
@@ -6558,7 +6558,7 @@ def step_animals10():
         q0 = m.get_position(); t0 = time.time(); low = [None] * len(feet)
         while time.time() - t0 < 1.2:
             La = a.get_actor_location()
-            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(La.x, La.y, La.z + 60), V(La.x, La.y, La.z - 400), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, list(acts) + [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(La.x, La.y, La.z + 60), V(La.x, La.y, La.z - 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, list(acts) + [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             gz = hit.to_tuple()[4].z if hit and hit.to_tuple()[0] else None
             if gz is not None:
                 for i_, b in enumerate(feet):
@@ -7612,7 +7612,7 @@ def step_interior16():
         aw = res["away"]
         if aw and aw["why"] == "window" and aw["window"] is not None:
             cam = G["pc"].player_camera_manager.get_camera_location()
-            hit = unreal.SystemLibrary.line_trace_single(G["w"], cam, aw["window"], unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], cam, aw["window"], unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             hp = hit.to_tuple()[4] if hit and hit.to_tuple()[0] else None
             res["away_window_clear"] = hp is None or (hp - aw["window"]).length() < 100.0
             aw["window"] = [round(aw["window"].x), round(aw["window"].y), round(aw["window"].z)]
@@ -8782,12 +8782,23 @@ def step_panes17():
             if used != want: wrong.append([p[0], k, used, want])
         res["wrong_picture"] = wrong[:6]; res["keys_used"] = sorted({p[5] for p in pn})
         # ---- at midnight: glowing as their buildings' lights burn
-        g.set_town_hour(23.0); yield from rwait(3.0)
-        pn = [str(l).split("|") for l in g.get_panes17()]
-        lit = {int(l.split("|")[0]): l.split("|")[2] for l in (str(x) for x in g.get_town_light_lines())}
+        # (at 20:30, night (from 19:00) with the households home and awake: at 23:00 everyone could be asleep, the innkeeper too, and no
+        # building's lights burned (a run of the 5.9 conversion: 0 lit; the tavern's 12 all abed))
+        g.set_town_hour(20.5); yield from rwait(3.0)
+        # (the panes follow their buildings' lights twice a second and the lights are checked once a second: a read between the two saw a
+        # building's panes still glowing (14 of building 79), and 3 s after the hour was set no building was lit yet (the 5.9 conversion's
+        # runs). Read until the panes agree with the lights and some burn, 20 s at most; the reads it took are recorded)
+        t0 = time.time(); reads = 0
+        while True:
+            reads += 1
+            pn = [str(l).split("|") for l in g.get_panes17()]
+            lit = {int(l.split("|")[0]): l.split("|")[2] for l in (str(x) for x in g.get_town_light_lines())}
+            # (PR #143's review: each pane against its own building's lights, not only some of each)
+            mism = [p[0] for p in pn if (float(p[4]) > 0.5) != (lit.get(int(p[0])) in ("1", "lit", "True"))]
+            if (not mism and any(float(p[4]) > 0.5 for p in pn)) or time.time() - t0 > 20.0: break
+            yield from rwait(0.6)
+        res["night_reads"] = reads; res["night_read_s"] = round(time.time() - t0, 1)
         res["glowing"] = sum(1 for p in pn if float(p[4]) > 0.5); res["dark"] = sum(1 for p in pn if float(p[4]) <= 0.5)
-        # (PR #143's review: each pane against its own building's lights, not only some of each)
-        mism = [p[0] for p in pn if (float(p[4]) > 0.5) != (lit.get(int(p[0])) in ("1", "lit", "True"))]
         res["glow_mismatch"] = len(mism); res["glow_mismatch_blds"] = sorted(set(mism))[:8]
         res["lit_lines"] = [str(x) for x in g.get_town_light_lines()][:3]
         # (a glowing pane in a picture, against the same pane at noon)
@@ -8927,7 +8938,8 @@ def wins18():
     return out
 def trace18(idx, outside):
     p = str(G["gen"].trace_window18(idx, outside, 5)).split("|")
-    return {"rays": int(p[0]), "board": int(p[1]), "other": int(p[2]), "none": int(p[3])} if len(p) == 4 else None
+    # (the fifth field: what the "other" rays met, a few by name (the 5.9 conversion))
+    return {"rays": int(p[0]), "board": int(p[1]), "other": int(p[2]), "none": int(p[3]), "met": [m for m in p[4].split(";") if m] if len(p) > 4 else []} if len(p) >= 4 else None
 def win_pic18(w, tag, inside):
     """a picture of the window from 4 m outside (or 1.6 m inside), her body hidden"""
     o = w["out"]; d = -1.2 if inside else 2.5
@@ -8959,20 +8971,33 @@ def step_windows18():
             if city != "Brokenspire" or not section(): yield from to_town(city)
             refresh(); g = G["gen"]
             set_structures17(1); g.rebuild_town(G["gi"].get_editor_property("town_seed")); yield from rwait(4.0); refresh(); g = G["gen"]
+            # (the boards are laid once the rebuilt town is done building: in a 5.9 session's first minute the first city was still building
+            # after 4 s and was read with none (the conversion of 2026-11-29: 60 to 65 s in the first city of a session); wait for the build and
+            # the boards, four minutes at most)
+            t0 = time.time()
+            while time.time() - t0 < 240:
+                S_ = section(); b_ = boards18()
+                if S_ and not S_.is_building() and b_["boarded"] + b_["glass"] > 0: break
+                yield from rwait(0.5); refresh(); g = G["gen"]
+            r["built_wait_s"] = round(time.time() - t0, 1)
             g.set_town_hour(12.0); yield from rwait(2.0)
             r["state"] = boards18()
             ws = wins18()
             r["windows"] = len(ws); r["glass"] = sum(1 for w in ws if w["glass"])
             r["panes17"] = len(list(g.get_panes17()))
             bare, rays, board, glass_boarded, unmeas = 0, 0, 0, 0, 0
+            met_out = []
             for w in ws:
                 t = trace18(w["idx"], True)
                 if w["glass"]:
                     if t and t["board"] > 0: glass_boarded += 1
                     continue
                 if w["holes"] == 0: unmeas += 1; continue
-                if t: rays += t["rays"]; bare += t["none"]; board += t["board"]
-            r.update({"rays_out": rays, "bare_out": bare, "board_out": board, "glass_boarded": glass_boarded, "unmeasured": unmeas})
+                if t:
+                    rays += t["rays"]; bare += t["none"]; board += t["board"]
+                    for m in t["met"]:
+                        if len(met_out) < 12 and m not in met_out: met_out.append(m)
+            r.update({"rays_out": rays, "bare_out": bare, "board_out": board, "glass_boarded": glass_boarded, "unmeasured": unmeas, "met_out": met_out})
             # ---- inside: up to three buildings with boarded windows entered
             inside = []
             blds_w = []
@@ -8987,7 +9012,11 @@ def step_windows18():
                 for w in ws:
                     if w["bld"] != bi or w["glass"]: continue
                     t = trace18(w["idx"], False)
-                    if t: ri["rays"] += t["rays"]; ri["bare"] += t["none"]; ri["board"] += t["board"]; ri["other"] += t["other"]
+                    if t:
+                        ri["rays"] += t["rays"]; ri["bare"] += t["none"]; ri["board"] += t["board"]; ri["other"] += t["other"]
+                        ri.setdefault("met", [])
+                        for m in t["met"]:
+                            if len(ri["met"]) < 8 and m not in ri["met"]: ri["met"].append(m)
                 if not inside and city in ("Brokenspire", "Vel Morrath"):
                     sz = section().get_actor_location().z
                     w0 = next((w for w in ws if w["bld"] == bi and not w["glass"] and w["at"].z - sz < 250), None) or next(w for w in ws if w["bld"] == bi and not w["glass"])
@@ -9243,7 +9272,7 @@ def gate_trial18(tag, pics=False):
     cut = 202.0 + gd["cut"]
     w = UES.get_game_world()
     def ray(c):
-        hit = unreal.SystemLibrary.line_trace_single(w, V(c.x - d.x * 250, c.y - d.y * 250, c.z), V(c.x + d.x * 250, c.y + d.y * 250, c.z), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        hit = unreal.SystemLibrary.line_trace_single(w, V(c.x - d.x * 250, c.y - d.y * 250, c.z), V(c.x + d.x * 250, c.y + d.y * 250, c.z), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
         return bool(hit and hit.to_tuple()[0])
     def scan():
         miss, seams = [], []
@@ -9284,7 +9313,7 @@ def gate_trial18(tag, pics=False):
         u = 190.0
         while u <= cut + 70.0:
             c = V(gate.x + across.x * side * u, gate.y + across.y * side * u, gate.z + 200.0)
-            hit = unreal.SystemLibrary.line_trace_single(w, V(c.x - d.x * 250, c.y - d.y * 250, c.z), V(c.x + d.x * 250, c.y + d.y * 250, c.z), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hit = unreal.SystemLibrary.line_trace_single(w, V(c.x - d.x * 250, c.y - d.y * 250, c.z), V(c.x + d.x * 250, c.y + d.y * 250, c.z), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             t_ = hit.to_tuple() if hit else None
             if t_ and t_[0]:
                 comp = t_[10] if len(t_) > 10 else None          # (the hit component: to_tuple()'s 11th)
