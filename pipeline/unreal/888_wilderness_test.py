@@ -9050,28 +9050,31 @@ def step_modes30w():
     mode, the same. Ok when every building was entered in every reading, in Closed its level laid and let go, and the never-closed places'
     counts agree"""
     g = G["gen"]; res = {"visits": [], "never": []}; quiet(True)
-    yield from wait_ready(90)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
     def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
     def lay(x, y):
         g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(2.5)
-    # ---- the buildings to visit: (label, kind, x m, y m)
     goals = []
-    near = sorted([q for q in places_near(0, 0, 25000) if q["kind"] in ("house", "village")], key=lambda q: math.hypot(q["x"], q["y"]))
-    for pl in near[:2]: goals.append(("village " + pl["name"], "village house", pl["x"], pl["y"]))
-    fsite = str(g.find_wild_site("cabin", "None", 0.0, 0.0, 30.0))
-    if fsite:
-        sp = fsite.split("|", 4); goals.append(("cabin site " + sp[4], "village house", float(sp[1]), float(sp[2])))
-    con("rd.Structures17 0")
-    want = ["house", "barn", "shed", "coop", "granary"]
-    for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:6]:
-        if not want: break
-        fx, fy = float(f[2]), float(f[3])
-        yield from lay(fx, fy)
-        for b in wild_blds17():
-            if b["kind"] in want and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0:
-                goals.append((f"farmstead {f[1]} {b['kind']}", b["kind"], b["x"] / 100.0, b["y"] / 100.0)); want.remove(b["kind"])
-    res["kinds_not_found"] = want; res["goals"] = [list(gl) for gl in goals]
+    def find_goals():
+        # ---- the buildings to visit: (label, kind, x m, y m)
+        near = sorted([q for q in places_near(0, 0, 25000) if q["kind"] in ("house", "village")], key=lambda q: math.hypot(q["x"], q["y"]))
+        for pl in near[:2]: goals.append(("village " + pl["name"], "village house", pl["x"], pl["y"]))
+        fsite = str(g.find_wild_site("cabin", "None", 0.0, 0.0, 30.0))
+        if fsite:
+            sp = fsite.split("|", 4); goals.append(("cabin site " + sp[4], "village house", float(sp[1]), float(sp[2])))
+        con("rd.Structures17 0")
+        want = ["house", "barn", "shed", "coop", "granary"]
+        for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:6]:
+            if not want: break
+            fx, fy = float(f[2]), float(f[3])
+            yield from lay(fx, fy)
+            for b in wild_blds17():
+                if b["kind"] in want and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0:
+                    goals.append((f"farmstead {f[1]} {b['kind']}", b["kind"], b["x"] / 100.0, b["y"] / 100.0)); want.remove(b["kind"])
+        res["kinds_not_found"] = want; res["goals"] = [list(gl) for gl in goals]
     try:
+        yield from wait_ready(90)
+        yield from find_goals()
         for label, kind, x, y in goals:
             v = {"label": label, "kind": kind, "reads": []}; first = None
             for k, mode in enumerate((0, 1, 0)):
@@ -9153,13 +9156,13 @@ def step_modes30w():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
-        con("rd.Structures17 -1")
+        con(f"rd.Structures17 {cv0}")
         g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
         quiet(False)
     yield from wait_chunks(30, 40)
     def good(v):
         reads = v.get("reads", [])
-        return (len(reads) == 3 and all(q.get("inside") and q.get("same_building") for q in reads) and reads[1].get("closed") == 1
+        return (len(reads) == 3 and all(q.get("inside") and q.get("same_building") and (q.get("out_tries") or 0) >= 1 for q in reads) and reads[1].get("closed") == 1
                 and (reads[1].get("in_state") or {}).get("loaded") == 1 and (reads[1].get("out_state") or {}).get("in") == -1)
     rec = [v for v in res["visits"] if not v.get("not_recorded")]
     res["not_recorded"] = [v["label"] for v in res["visits"] if v.get("not_recorded")]

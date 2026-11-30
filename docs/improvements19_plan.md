@@ -71,10 +71,10 @@ Each city built on one seed three times, Immersive, Closed, Immersive again (the
 Heaven's upper storey (a home's first floor): 27.4 / 29.5 / 29.1.
 
 **What they say:**
-- **Inside, Closed is as fast or faster in 17 of 18 visits** (Heaven's home 23.1 against 26.0 and 26.6 the one slower), most where Immersive draws the most round her: Graymourne's tavern 31.3 against 9.8 and 12.6, Vel Morrath's tavern 24.3 against 12.9 and 19.6. Its p95 frame is steadier too (Vel Morrath's tavern 47.5 ms against 94.9 and 66.1).
+- **Inside, Closed reads above both of its Immersive readings in 12 of 18 visits, above at least one in 17** (Heaven's home, 23.1 against 26.0 and 26.6, below both); the gap is greatest where Immersive draws the most round her: Graymourne's tavern 31.3 against 9.8 and 12.6, Vel Morrath's tavern 24.3 against 12.9 and 19.6. Its p95 frame is steadier too (Vel Morrath's tavern 47.5 ms against 94.9 and 66.1).
 - **Outside, the modes draw the same town but for the interiors**, and the squares and streets mostly read alike within the session's drift. **Ashenreach's square is the exception**: slower in Closed in both runs (10.0 against 24.6 and 24.7 here, 14.2 against 24.8 and 19.9 in `test_m30c`). Piece 5 finds its cause.
 - **Graymourne's Immersive readings drift between the first and the third** (its home 26.0, then 6.8): the port's square is at 3 to 4 frames a second in both modes, and its readings move with it.
-- **Every count the same in all three readings** (buildings, containers, beds, spots, the never-closed halls' pieces); nothing of an enterable building drawn inside it in Closed (Immersive 1,405 to 1,820 pieces, Heaven 7,109).
+- **Every count the same in all three readings** (buildings, containers, spots, the never-closed halls' pieces; the record's "beds" is the spots' count again, not a count of beds); nothing of an enterable building drawn inside it in Closed (Immersive 1,405 to 1,820 pieces, Heaven 7,109).
 **The wilds** (`888 modes30w`, record `test_m30h` in `SourceArt/wilderness`): each building laid three times (the chunks dropped and laid again each time), the same building each time (its place and size); outside 12 m before its door facing it, inside at its middle facing the door.
 
 | Building | Outside I / C / I | Inside I / C / I | Its record (pieces) |
@@ -92,6 +92,10 @@ The never-closed places drew the same in both modes: the Old Watchtower 44 piece
 - **In the wilds the modes read alike** (Closed isolates nothing there yet: piece 3), most readings at the play window's 31 to 36. The single low readings (the farmhouse's Closed inside, the granary's first) are one of three each, not a mode's. Redmere's outside read 14 in Immersive in three readings of four over two runs (`test_m30e` too) against 35 to 38 in Closed: a lead for piece 5, not yet a measure.
 - **Every Closed visit laid the building's level by F and let it go outside**; the cabin site's house is not a building either mode records (piece 3).
 - **A resident can shut her out of isolation**: in `test_m30c` the tavern's door was opened again between the test's push and its reading. The reading shuts it and reads again (Brokenspire's home took three tries in `test_m30f`).
+
+**How far these readings go** (PR #157's review):
+- **They were taken before the step's review fixes**: `test_m30d` (Graymourne, Kethrys Spire, Heaven) before the isolation was read again after a resident reopened the door (all nine of its Closed visits were isolated at the first reading, so it would not have acted); none of the three records with the isolation read again after the frame rate, or the street's point checked to be open ground. Piece 5 therefore does not compare its AFTER against these records: every later piece has a switch (`rd.LitWhenIn`, `rd.ClearIndoors`, and pieces 3 and 4's), and piece 5 reads the reviewed steps with the pieces off and on in the same session.
+- **What they leave out**: the never-closed walk-ins measured are the cities' halls (the castle, the cathedral, the foundry, the sluice house, the spire, the research tower, the skyscrapers) and in the wilds the Old Watchtower and one ruin. The lookouts, keeps, tent designs and cave mouths are laid by code that never reads the mode (only `BeginWildRoom17`'s buildings do), and are not measured. The two village houses are the two nearest villages', their designs not told apart.
 
 ## The pieces, one PR each, in order
 
