@@ -313,7 +313,9 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 		for (int32 I = 0; I < WildBlds17.Num(); ++I)
 		{
 			if (!WildBlds17[I].bClosed || !WildRoomAt17(I, Hg, -20.f)) continue;
-			// (walked in at its door: up at once (its floor is up there), its level laid round her)
+			// (walked in at its door: up at once (its floor is up there), its level laid round her; its inside lifted first if it was not yet
+			// (a game loaded inside it: PR #163's review))
+			if (WildBlds17[I].bFar30 && WildBlds17[I].Lift30Pass == 0) { LiftWild30(I); ++WildBlds17[I].Lift30Pass; }
 			if (WildBlds17[I].bFar30 && !bUp30) { Move30(Up30); ++Wild30Ups; }
 			bool bOk = false;
 			Wild17Asked = FPlatformTime::Seconds();

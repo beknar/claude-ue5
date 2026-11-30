@@ -1,5 +1,5 @@
 {
- "tag": "w30c",
+ "tag": "w30e",
  "plan": [
   "far30w"
  ],
@@ -38,7 +38,7 @@
       "loaded": 1,
       "laid": 8,
       "entered": 1,
-      "ms": 95.0
+      "ms": 109.0
      },
      "up": true,
      "z_km": 20.01,
@@ -54,8 +54,8 @@
      },
      "iso": {
       "isolated": 1,
-      "actors": 556,
-      "comps": 4054,
+      "actors": 550,
+      "comps": 4053,
       "shell_shown": 0,
       "shell": 0,
       "times": 1,
@@ -63,10 +63,10 @@
       "in": 3,
       "within": 0,
       "doors": "299642:31169:1.00:1",
-      "pc_actors": 556,
-      "pc_comps": 4054
+      "pc_actors": 550,
+      "pc_comps": 4053
      },
-     "pic": "wd_w30c_far30w_0_inside.png",
+     "pic": "wd_w30e_far30w_0_inside.png",
      "walked_out": true,
      "door_prompts": [
       "close the door"
@@ -78,7 +78,7 @@
        "loaded": 0,
        "laid": 8,
        "entered": 1,
-       "ms": 95.0
+       "ms": 109.0
       },
       "up": false,
       "far": {
@@ -125,7 +125,7 @@
       "loaded": 1,
       "laid": 3,
       "entered": 2,
-      "ms": 89.0
+      "ms": 98.0
      },
      "up": true,
      "z_km": 20.0,
@@ -141,8 +141,8 @@
      },
      "iso": {
       "isolated": 1,
-      "actors": 597,
-      "comps": 4476,
+      "actors": 600,
+      "comps": 4540,
       "shell_shown": 1,
       "shell": 83,
       "times": 2,
@@ -150,10 +150,10 @@
       "in": 1,
       "within": 0,
       "doors": "-20391:-61859:1.00:1",
-      "pc_actors": 597,
-      "pc_comps": 4476
+      "pc_actors": 600,
+      "pc_comps": 4540
      },
-     "pic": "wd_w30c_far30w_1_inside.png",
+     "pic": "wd_w30e_far30w_1_inside.png",
      "walked_out": true,
      "door_prompts": [
       "close the door"
@@ -165,7 +165,7 @@
        "loaded": 0,
        "laid": 3,
        "entered": 2,
-       "ms": 89.0
+       "ms": 98.0
       },
       "up": false,
       "far": {
@@ -202,8 +202,8 @@
  ],
  "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
  "shots": [
-  "wd_w30c_far30w_0_inside.png",
-  "wd_w30c_far30w_1_inside.png"
+  "wd_w30e_far30w_0_inside.png",
+  "wd_w30e_far30w_1_inside.png"
  ],
  "error": null,
  "saves_put_back": 1,

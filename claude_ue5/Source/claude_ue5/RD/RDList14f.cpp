@@ -27,7 +27,7 @@ void ARDDungeonGenerator::SetWildFolkHome15(ARDTownsfolk* T, const TArray<FTrans
 	FHitResult Hit;
 	FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDFarmBed14), false); Qp.AddIgnoredActor(T);
 	// (a bed only recorded (Closed Structures) traces its floor: its mattress's height kept (the user's of 2026-11-30))
-	if (GetWorld()->LineTraceSingleByChannel(Hit, Lie + FVector(0, 0, 200.f), Lie - FVector(0, 0, 20.f), ECC_Visibility, Qp) && Hit.Location.Z > B.GetLocation().Z + 20.f) Top = Hit.Location.Z;
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Lie + FVector(0, 0, 200.f), Lie - FVector(0, 0, 20.f), ECC_Visibility, Qp) && (!Closed17() || Hit.Location.Z > B.GetLocation().Z + 20.f)) Top = Hit.Location.Z;
 	T->SetBed(FVector(Lie.X, Lie.Y, Top), B.Rotator().Yaw);
 }
 

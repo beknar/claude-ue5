@@ -2467,7 +2467,7 @@ public:
 	 *  ground's height: "<components>|<lights>|<effects>|<boxes>|<instances>|<people>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetWildFar30(int32 Ri) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetWildInside30(int32 Ri) const;
-	int32 Far30Ups = 0, Far30Downs = 0, Far30Colliders = 0;
+	int32 Far30Ups = 0, Far30Downs = 0, Far30Colliders = 0, Far30PeopleFixed = 0; float Far30PeopleT = 0.f;
 	/** tests: "<far on (the town)>|<she up>|<in>|<components lifted>|<instances lifted>|<places lifted>|<floors>|<buildings>|<ups>|<downs>|<window
 	 *  colliders>|<door copy>"; what stands inside a building's walls in the town (under its roof, not lifted): "<components>|<lights>|<effects>|
 	 *  <movers>|<instances>|<people>" */

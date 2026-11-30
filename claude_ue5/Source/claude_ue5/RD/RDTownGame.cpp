@@ -1473,8 +1473,8 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 	{
 		const float D = FVector::Dist2D(Sp.At, From);
 		if (D >= SpotD) continue;
-		// (the user's of 2026-11-30: a spot at her own height: a counter inside a building is not reached from the street through its wall)
-		if (FMath::Abs(Sp.At.Z - From.Z) > 400.f) continue;
+		// (the user's of 2026-11-30: a spot at her own height in a town of empty shells: a counter up there is not reached from the street)
+		if (S->BldFar30 && FMath::Abs(Sp.At.Z - From.Z) > 400.f) continue;
 		FString Says;
 		switch (Sp.Kind)
 		{
@@ -1582,7 +1582,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 	{
 		const float D = FVector::Dist2D(Sp.At, From);
 		if (D >= NearD) continue;
-		if (FMath::Abs(Sp.At.Z - From.Z) > 400.f) continue;          // (at her own height, as the prompt's)
+		if (S->BldFar30 && FMath::Abs(Sp.At.Z - From.Z) > 400.f) continue;          // (at her own height, as the prompt's)
 		FName Panel = NAME_None;
 		switch (Sp.Kind)
 		{

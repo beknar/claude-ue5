@@ -152,7 +152,8 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		float Top = Bd.At.Z + 55.f;
 		// (a bed only recorded (a closed building's furnishing, laid in its level while she is in it) traces its floor: its mattress's height kept
 		// (the user's of 2026-11-30))
-		if (GetWorld()->LineTraceSingleByChannel(Hit, Bd.At + FVector(0, 0, 200.f), Bd.At - FVector(0, 0, 20.f), ECC_Visibility, Q) && Hit.ImpactPoint.Z > Bd.At.Z + 20.f) Top = Hit.ImpactPoint.Z;
+		const bool bRec = S->HasRecord17(Bd.Bld);          // (only there: a low mattress elsewhere keeps its traced top (PR #163's review))
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Bd.At + FVector(0, 0, 200.f), Bd.At - FVector(0, 0, 20.f), ECC_Visibility, Q) && (!bRec || Hit.ImpactPoint.Z > Bd.At.Z + 20.f)) Top = Hit.ImpactPoint.Z;
 		const FVector Fwd = FRotator(0.f, Bd.Yaw, 0.f).Vector();
 		// (her hips a little toward the foot: the head lies on the pillow, the feet in the bed)
 		const FVector Lie = Bd.At + Fwd * 15.f;

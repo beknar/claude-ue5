@@ -64,10 +64,15 @@ bool ARDSection::Empties30(int32 BI) const
 
 int32 ARDSection::Far30BldAt(const FVector& P, float Inset) const
 {
-	if (!BldFar30 || Far30RoomBld.Num() == 0 || !Generator) return -1;
+	if (!BldFar30 || !Generator) return -1;
+	// (the building by its rooms, as the town finds it (TownBuildingAt); the map from rooms is the quick way, the town's own the sure one: f30f's
+	// child Pip stood in its home's shell, which the map did not name)
 	const int32 RI = RoomAt(P);
-	const int32* Bp = RI >= 0 ? Far30RoomBld.Find(RI) : nullptr;
-	if (!Bp || !TownBlds.IsValidIndex(*Bp)) return -1;
+	if (RI < 0) return -1;
+	const int32* Bq = Far30RoomBld.Find(RI);
+	const int32 Bi = Bq ? *Bq : TownBuildingAt(P);
+	if (!TownBlds.IsValidIndex(Bi) || !Empties30(Bi)) return -1;
+	const int32* Bp = &Bi;
 	const FTownBld& B = TownBlds[*Bp];
 	const FVector A = LocalToWorld(B.Min), C = LocalToWorld(B.Max - FIntPoint(1, 1));
 	const double H = Generator->TileSize * 0.5 - Inset;
@@ -109,6 +114,15 @@ void ARDSection::LiftInteriors30()
 		const int32 BI = Far30BldAt(P, 20.f);
 		return BI >= 0 && P.Z < Far30RoofZ(BI) - 20.0 ? BI : -1;
 	};
+	// (a light or effect stands up to the room's height (the fill light at RoomHeight - 120, over a single storey's roof line: PR #163's
+	// review); the town's pieces keep the roof line (its roof's pieces stand on it))
+	const double RoomTop = GetActorLocation().Z + (Generator ? Generator->RoomHeight : 600.0);
+	auto InsideC = [&](const FVector& P) -> int32
+	{
+		if (P.Z > Half) return -1;
+		const int32 BI = Far30BldAt(P, 20.f);
+		return BI >= 0 && P.Z < FMath::Max(Far30RoofZ(BI), RoomTop) - 20.0 ? BI : -1;
+	};
 	// (the buildings' own doors stay in their walls)
 	TSet<int32> Outer;
 	for (const FTownBld& B : TownBlds)
@@ -123,7 +137,7 @@ void ARDSection::LiftInteriors30()
 		if (!C || C == RootComponent || C->GetAttachParent() != RootComponent || Keep.Contains(C) || C->IsA<UInstancedStaticMeshComponent>()) continue;
 		if (const UPrimitiveComponent* Pc = Cast<UPrimitiveComponent>(C); Pc && Pc->Bounds.SphereRadius > 2500.f) continue;          // (the town's ground, walk and floor)
 		const FVector L = C->GetComponentLocation();
-		if (Inside(L) < 0) continue;
+		if (InsideC(L) < 0) continue;
 		if (C->Mobility == EComponentMobility::Static) C->SetMobility(EComponentMobility::Movable);
 		C->SetWorldLocation(L + UpV, false, nullptr, ETeleportType::TeleportPhysics);
 		++Nc;
@@ -182,11 +196,46 @@ void ARDSection::LiftInteriors30()
 	UE_LOG(LogRDList30, Log, TEXT("RDFAR30 %d buildings emptied: %d things, %d pieces, %d places lifted, %d floors laid"), Far30Blds, Nc, Ni, Nd, Nf);
 }
 
+// ================================================================================================ its people
+int32 ARDTownsfolk::Far30Check(ARDSection* S)
+{
+	// (by the town's own section, whatever this one holds)
+	if (!S || !S->BldFar30) return 0;
+	if (Section != S) UE_LOG(LogTemp, Warning, TEXT("RDFAR30 %s holds another section than the town's"), *Title);
+	const double Up = ARDSection::Far30Up;
+	const FVector L = GetActorLocation();
+	const bool bUp = S->IsUp30(L);
+	const bool bIn = S->Far30BldAt(bUp ? L - FVector(0.0, 0.0, Up) : L, 20.f) >= 0;
+	if (bIn && !bUp)
+	{
+		if (bHasBed && !S->IsUp30(BedAt) && S->Far30BldAt(BedAt, 20.f) >= 0) BedAt.Z += Up;
+		if (!S->IsUp30(PreBed) && S->Far30BldAt(PreBed, 20.f) >= 0) PreBed.Z += Up;
+		SetActorLocation(L + FVector(0.0, 0.0, Up));
+		return 1;
+	}
+	if (!bIn && bUp) { SetActorLocation(L - FVector(0.0, 0.0, Up)); return -1; }
+	return 0;
+}
+
 // ================================================================================================ she, in and out
 void ARDDungeonGenerator::TickFar30(ARDSection* S, APawn* Her)
 {
 	if (!S || !Her) return;
 	const double Up = ARDSection::Far30Up;
+	// (once a second every townsperson checked against the buildings' walls, whatever placed it (the townsperson's own tick lifts it as it
+	// steps; f30e's night found two children in bed on the ground inside their home's shell))
+	Far30PeopleT -= GetWorld()->GetDeltaSeconds();
+	if (Far30PeopleT <= 0.f)
+	{
+		Far30PeopleT = 1.f;
+		for (ARDTownsfolk* T : TownPeople)
+			if (IsValid(T))
+				if (const int32 Mv = T->Far30Check(S); Mv != 0)
+				{
+					++Far30PeopleFixed;
+					UE_LOG(LogRDList30, Log, TEXT("RDFAR30 %s (%s) put %s: in bed %d, asleep %d"), *T->Title, *T->GetRoleName(), Mv > 0 ? TEXT("up") : TEXT("down"), T->IsInBed() ? 1 : 0, T->IsSleeping() ? 1 : 0);
+				}
+	}
 	// (the door's copy up there follows the town's door: opened by a resident, it opens)
 	if (USceneComponent* Cp = Far30DoorCopy.Get())
 		if (const USceneComponent* Gd = Far30DoorOf.Get())
@@ -194,13 +243,20 @@ void ARDDungeonGenerator::TickFar30(ARDSection* S, APawn* Her)
 	const FVector L = Her->GetActorLocation();
 	const bool bUp = S->IsUp30(L);
 	const FVector Lg = bUp ? L - FVector(0.0, 0.0, Up) : L;          // (where she stands in the town)
-	int32 Here = S->Far30BldAt(Lg, 20.f);
-	if (Here >= 0 && Lg.Z > S->Far30RoofZ(Here) + 20.0) Here = -1;          // (on its roof: out in the town)
+	// (in: 20 cm within its walls; out: 40 cm past them (PR #163's review: one line both ways loaded and let go its level at every step in
+	// the doorway). Its roof (Heaven's) is the building's up there: nothing round it, as everywhere inside (the town's roof is open over the
+	// stair and the lift, so being put down on it dropped her into the empty stairwell)
+	const int32 Here = S->Far30BldAt(Lg, 20.f);
 	auto Move = [&](double Dz) { Her->SetActorLocation(L + FVector(0.0, 0.0, Dz), false, nullptr, ETeleportType::TeleportPhysics); };
-	if (PendingBuilding17 >= 0) return;
+	if (PendingBuilding17 >= 0)
+	{
+		// (walked in, its level on its way: she waits on the ground; out again before it came, it is not wanted)
+		if (bBuilding17Walked && S->Far30BldAt(Lg, -40.f) != PendingBuilding17) { UnloadBuilding17(); UE_LOG(LogRDList30, Log, TEXT("RDFAR30 out before its level came")); }
+		return;
+	}
 	if (InBuilding17 >= 0)
 	{
-		if (Here == InBuilding17) { if (!bUp) { Move(Up); ++Far30Ups; } return; }
+		if (S->Far30BldAt(Lg, -40.f) == InBuilding17) { if (!bUp) { Move(Up); ++Far30Ups; } return; }
 		// (out: through its door, or onto its roof: down where she stands, its level let go)
 		if (bUp) { Move(-Up); ++Far30Downs; }
 		UE_LOG(LogRDList30, Log, TEXT("RDFAR30 out of %d where she stood"), InBuilding17);
@@ -209,8 +265,8 @@ void ARDDungeonGenerator::TickFar30(ARDSection* S, APawn* Her)
 	}
 	if (Here >= 0 && S->Enterable17(Here) && !(PlayerCombat && PlayerCombat->IsDead()))
 	{
-		// (walked in at a door left open, or down from its roof: up at once (its floor's collision is there), its level laid round her)
-		if (!bUp) { Move(Up); ++Far30Ups; }
+		// (walked in at a door left open: its level asked for; she is put up there once it is laid round her (TickBuilding17); one up there
+		// already (a load) stays)
 		bBuilding17Walked = true;
 		if (!EnterBuilding17(Here)) bBuilding17Walked = false;
 		return;

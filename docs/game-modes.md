@@ -36,8 +36,8 @@ in the new mode. Everything else stays as it was: the town's seed, its buildings
   Nothing outside is drawn for her, whatever the door does. The camera is held as in Immersive Interiors: the copy's pieces between her and
   the camera are seen through as the town's are (`docs/improvements19_plan.md`'s piece 4).
 - **Leaving.** F at the door from inside puts her outside it in the town; walking out through the door when it is open puts her down where
-  she steps out. On Heaven's roofs (over the building's top storey) she is in the town. A save made inside a building is a save at its
-  door's outside, facing out of it.
+  she steps out (40 cm past its walls). Heaven's roofs, reached by the stair core or the lift, are the building's up there: nothing stands
+  round them. A save made inside a building is a save at its door's outside, facing out of it.
 - **The same place on the map.** Up there is straight over the building, so the minimap, the maps, the town's loading, the lights' and the
   people's rules and everything that goes by a building's rectangle go on as they did.
 - **Its windows are glass or boarded up** (the list of 2026-11-27: `RD/RDList18b.cpp`, `951 windows`). From the street a building with

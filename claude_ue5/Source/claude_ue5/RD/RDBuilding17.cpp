@@ -305,8 +305,12 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 		// (she is put inside its door, facing in)
 		const FVector Out(RDB17Dir4[B.DoorSide].X, RDB17Dir4[B.DoorSide].Y, 0.f);
 		const FVector In0 = S->LocalToWorld(B.DoorTile) - Out * 40.f;
-		// (up there: a walk-in is already up (TickFar30) and stays where she stands; F at the door puts her inside it, up there)
-		if (!(Up > 0.0 && bBuilding17Walked))
+		// (up there: a walk-in is put up where she stands, its walls round her now (PR #163's review); F at the door puts her inside it)
+		if (Up > 0.0 && bBuilding17Walked)
+		{
+			if (!S->IsUp30(Her->GetActorLocation())) { Her->SetActorLocation(Her->GetActorLocation() + FVector(0.0, 0.0, Up), false, nullptr, ETeleportType::TeleportPhysics); ++Far30Ups; }
+		}
+		else
 		{
 			const double Zg = S->IsUp30(Her->GetActorLocation()) ? Her->GetActorLocation().Z - Up : Her->GetActorLocation().Z;
 			Her->SetActorLocation(FVector(In0.X, In0.Y, Zg + Up), false, nullptr, ETeleportType::TeleportPhysics);
@@ -448,8 +452,8 @@ bool ARDDungeonGenerator::WantIsolation17(const ARDSection* S, const APawn* Her)
 	if (Cv == 0 || !S || !Her || !S->TownBlds.IsValidIndex(InBuilding17)) return false;
 	if (Cv == 2) return true;
 	const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
-	// (the user's of 2026-11-30: up there nothing outside is ever drawn, the door open or shut, under its roof's line)
-	if (S->BldFar30) return Her->GetActorLocation().Z - ARDSection::Far30Up < S->Far30RoofZ(InBuilding17) + 20.0;
+	// (the user's of 2026-11-30: up there nothing outside is ever drawn, the door open or shut, on its roof too)
+	if (S->BldFar30) return true;
 	// (the door neither open nor moving: from the first crack of an opening to the last of a closing the street is drawn)
 	if (B.Door >= 0 && (S->IsTargetOpen(true, B.Door) || S->GetDoorOpenAlpha(B.Door) > 0.01f)) return false;
 	// (under its roof: on Heaven's roofs, reached by the stair core, the city is there to be seen (PR #156's review))
