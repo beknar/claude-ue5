@@ -283,6 +283,9 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 		const FRDPiece* Pc = Piece(Name);
 		return Pc && Pc->Mesh && Mesh(Pc->Mesh, Pc->Adjust * T, Pc->bCollision, Pc->Material);
 	};
+	// (the user's of 2026-11-29, piece 3: the farm's batches as the building begins, its shell the instances added up to its furniture)
+	TMap<FString, int32> Snap19;
+	for (const TPair<FString, TWeakObjectPtr<UInstancedStaticMeshComponent>>& Kv : Rec.Batch) if (const UInstancedStaticMeshComponent* Is = Kv.Value.Get()) Snap19.Add(Kv.Key, Is->GetInstanceCount());
 	// (a hidden box over a piece's whole bounds: a window's sill stands out of the wall where its collision does not reach)
 	auto BoundsCollider = [&](FName Name, const FTransform& T)
 	{
@@ -419,6 +422,7 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 	const FVector2D Mn(-Hx + 30.f, -Hy + 30.f), Mx(Hx - 30.f, Hy - 30.f);
 	// (the list of 2026-11-26's eighth phase: what its inside adds to the farm's batches is recorded, taken out in Closed Structures)
 	const int32 Ri17 = BeginWildRoom17(C, O, Yaw, Mn, Mx, Base + 2.f, Kind.ToString(), Rec.Id);
+	RecordWildShell19(Ri17, Rec.Batch, Snap19);
 	TMap<FString, int32> Snap17;
 	for (const TPair<FString, TWeakObjectPtr<UInstancedStaticMeshComponent>>& Kv : Rec.Batch) if (const UInstancedStaticMeshComponent* Is = Kv.Value.Get()) Snap17.Add(Kv.Key, Is->GetInstanceCount());
 	const float Wd = Mx.X - Mn.X;

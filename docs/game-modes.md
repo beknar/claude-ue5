@@ -40,7 +40,12 @@ in the new mode. Everything else stays as it was: the town's seed, its buildings
   whole opening, outside and inside: rows of planks and a board across, sized to the opening measured on the window piece's own faces.
   The boards stop sight, not her (the window's own collider holds her). `rd.Windows18 0` brings back list 17's windows: a picture of a
   room of its kind from outside, glowing at night, and a picture of the street from inside.
-- **In the wilds.** A village or lone house and a farmstead's farmhouse, barn, shed, coop or granary are closed the same way: their furniture and lamp are laid in the building level as she walks in through the door F opens, and let go as she walks out (`RD/RDList17f.cpp`). A farmhouse's windows are boarded outside and in; the village houses' windows are painted on the packs' own meshes (no opening to see through), and only the dormers of the two houses that have open ones are boarded.
+- **In the wilds.** A village or lone house and a farmstead's farmhouse, barn, shed, coop or granary are closed the same way: their furniture and lamp are laid in the building level as she walks in through the door F opens, and let go as she walks out (`RD/RDList17f.cpp`). A farmhouse's windows are boarded outside and in; the village houses' windows are painted on the packs' own meshes (no opening to see through), and only the dormers of the two houses that have open ones are boarded. Inside is its own space there too (the user's of
+  2026-11-29, `docs/improvements19_plan.md`'s piece 3: `RD/RDList19b.cpp`): within its walls with every door of it shut and still, nothing
+  outside is drawn for her (the chunks, the people, the animals and the sky; judged within the building's turned walls, 60 cm out). A
+  farm building's walls and roof are its farm's shared pieces, hidden with the yard, so its level lays a copy of its shell round her,
+  stopping only the camera; a village house is the pack's one mesh standing within its own walls and stays drawn as it is. Within 50 cm
+  of its walls (its doorway) she is not shut in. `rd.Isolate17` as in the towns.
 - **Leaving.** She walks out through the door, or F at the door, and the building's level is let go. A save made inside a building is
   a save at its door's outside, facing out of it.
 - **Why choose it.** There is less to draw in a town: no furniture, lights or people of hidden rooms. The

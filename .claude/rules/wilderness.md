@@ -504,6 +504,14 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **The editor took one play session into the town, then no more** (2026-11-23, after Nanite foliage was turned on): the second `-Light` session's `OpenLevel brokenspire` was never browsed (no `UEngine::Browse` line), with no error, in four runs; a freshly started editor took it each time. The tests restart the editor before each run until the cause is found (`TODO.md`).
 - **A test's pictures and frames need its play window drawn**: with the machine in use the window was covered, five of six `HighResShot`s were dropped or saved late (one was the editor's empty viewport) and the frames read 58 to 65 a second against 31 to 34. A run whose pictures are missing measured nothing: run it again.
 
+## The wilds' closed buildings their own space (the user's of 2026-11-29: `RD/RDList19b.cpp`, `888 interior19w`)
+
+- **A farm building's walls are its farm's**: every piece of a farmstead is an instance of the farm's shared batches, so hiding what stands outside a building hides its own walls with the yard. Its shell is recorded as laid (the batches' counts as the building begins, up to its furniture; the hidden colliders left out) and laid as a copy in its level. A village house is one mesh whose middle is inside its own walls: kept by the same rule, no copy.
+- **Judge "inside" flat in the building's frame**: a component's middle is often metres over the floor (the house's 11 m mesh), and a farm building stands at a turn.
+- **A walk to a building's middle can stop at its door**: furniture and folk held her at the doorway, inside the walls' 50 cm margin, and the barn "never isolated" (w19a's reasons line: `within` 0). The test places her at the middle; the reasons line (`GetWildIsolation19`: within, each door's place, alpha and target) told it in one run.
+- **A farm hand nearer than the door takes F**: from inside the barn F talked to its farm hand and she never got out. The test tries F from 60, 40 and 90 cm, a second apart.
+- **The doorway is behind her in a picture looking out of it**: hide her body for a picture of what is seen through a door.
+
 ## The tent spots (the list of 2026-11-27's sixth phase: `951 tents`, `RD/RDList18e.cpp`, `888 tents18`)
 
 - **Picture a pack's pieces alone before a design uses them**: of BoneTemple's seven "fabric tents" six are drapes and awning cloths, Hive_Sherwood's `SM_Tent_C` is a canopy and `SM_Tent` the bell tent (the draft had them the other way), the shacks' "tarp" hangs straight down, and two WarCamp "tents" are whole camps 15 m across (`951 tents_survey`: each mesh from four sides in its base colour, its box and collision printed).

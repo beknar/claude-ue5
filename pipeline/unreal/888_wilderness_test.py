@@ -9271,6 +9271,158 @@ def step_indoors19w():
 STEPS["indoors19w"] = step_indoors19w
 
 
+# ================================================================================================ the user's of 2026-11-29: the wilds' closed buildings their own space
+def wild_iso19():
+    p = str(G["gen"].get_wild_isolation19()).split("|")
+    k = ["isolated", "actors", "comps", "shell_shown", "shell", "times", "doors_open", "in", "within"]
+    out = {a: int(b) for a, b in zip(k, p)}
+    out["doors"] = p[9] if len(p) > 9 else ""
+    return out
+def step_interior19w():
+    """A wild building of Closed Structures its own space while she is in it with its doors shut (docs/improvements19_plan.md, piece 3;
+    RD/RDList19b.cpp): the nearest village house and a farmstead's barn (laid at a turn), Closed. Each: entered by F at its door and walked
+    to its middle (its level laid); its door shut from inside by F (read back: no door of it open or moving): isolated, the outside's
+    actors and the chunks' components outside its turned walls hidden, the barn's shell copy shown (its instances recorded); the frame
+    rate inside isolated against rd.Isolate17 0 (three readings each, isolated, not, isolated); its door opened by F: not isolated within a
+    second, the copy hidden; facing out of the open door from its middle, a picture with the outside hidden (rd.Isolate17 2) against drawn
+    (0): the doorway's middle differs; walked out: the level let go and nothing left hidden. Ok when each building does all of it"""
+    g = G["gen"]; res = {"visits": []}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    iv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Isolate17")
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def lay(x, y):
+        g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(2.5)
+    def pic(name):
+        fp = os.path.join(SHOTS, f"wd_{TAG}_{name}.png")
+        if os.path.exists(fp): os.remove(fp)
+        shot(name, "1280x720"); t0 = time.time()
+        while time.time() - t0 < 12 and not os.path.exists(fp): yield
+        yield from rwait(1.0)
+        return fp if os.path.exists(fp) else None
+    def door_f(d, out, inside):
+        # (F at the door from inside (or out), 60 cm off it, when the prompt names it)
+        # (w19a: in the barn its farmhand stood nearer and took F ("talk to the farmhand"): tried from 60, 40 and 90 cm, a second apart)
+        sgn = -1.0 if inside else 1.0
+        pr = ""
+        for dist in (60.0, 40.0, 90.0, 60.0, 40.0, 90.0):
+            yield from walk_to(V(d["x"] + sgn * out.x * dist, d["y"] + sgn * out.y * dist, 0), 5.0, 25.0); yield from rwait(0.3)
+            pr = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            if "door" in pr: g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(1.8); break
+            yield from rwait(1.0)
+        return pr
+    goals = []
+    try:
+        yield from wait_ready(90)
+        con("rd.Structures17 1"); con("rd.Isolate17 1")
+        near = sorted([q for q in places_near(0, 0, 25000) if q["kind"] in ("house", "village")], key=lambda q: math.hypot(q["x"], q["y"]))
+        if near: goals.append(("village " + near[0]["name"], "village house", near[0]["x"], near[0]["y"]))
+        for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:4]:
+            fx, fy = float(f[2]), float(f[3])
+            yield from lay(fx, fy)
+            b = next((b for b in wild_blds17() if b["kind"] == "barn" and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0), None)
+            if b: goals.append((f"farmstead {f[1]} barn", "barn", b["x"] / 100.0, b["y"] / 100.0)); break
+        res["goals"] = [list(gl) for gl in goals]
+        for label, kind, x, y in goals:
+            v = {"label": label, "kind": kind}
+            yield from lay(x - 30.0, y)
+            bs = [b for b in wild_blds17() if b["kind"] == kind and b["closed"] == 1 and math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y) < 60.0]
+            if not bs: v["missing"] = True; res["visits"].append(v); continue
+            b = min(bs, key=lambda b: math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y)); v["yaw"] = b["yaw"]
+            hs, ds = wild_houses()
+            dd = [d for d in ds if math.hypot(d["x"] - b["x"], d["y"] - b["y"]) < max(b["hx"], b["hy"]) * 1.8]
+            if not dd: v["no_door"] = True; res["visits"].append(v); continue
+            d = min(dd, key=lambda d: math.hypot(d["x"] - b["x"], d["y"] - b["y"]))
+            out = V(d["x"] - b["x"], d["y"] - b["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+            yaw_in = math.degrees(math.atan2(-out.y, -out.x)); yaw_out = math.degrees(math.atan2(out.y, out.x))
+            stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
+            put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); yield from rwait(0.8)
+            v["f_in"] = yield from door_f(d, out, False)
+            yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+            yield from walk_to(V(b["x"], b["y"], 0), 6.0, 90.0)
+            t0 = time.time()
+            while time.time() - t0 < 15 and wild17_state()["in"] < 0: yield
+            v["level"] = wild17_state()
+            # (its door shut from inside; read back)
+            for t_ in range(3):
+                if wild_iso19()["doors_open"] == 0: break
+                v.setdefault("shut_prompts", []).append((yield from door_f(d, out, True)))
+                yield from walk_to(V(b["x"], b["y"], 0), 6.0, 90.0); yield from rwait(1.0)
+            mid = V(b["x"], b["y"], 0); put(mid, yaw=yaw_in, z=b["floor"] + 95.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.0)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw_in)); yield from rwait(2.0)
+            v["shut"] = wild_iso19()
+            f = yield from pic(f"interior19w_{len(res['visits'])}_shut"); v["pic_shut"] = os.path.basename(f) if f else None
+            # (the frame rate, isolated and not)
+            v["fps"] = {}
+            for k, iv in enumerate((1, 0, 1)):
+                con(f"rd.Isolate17 {iv}"); yield from rwait(2.0)
+                v["fps"][f"{k}_{iv}"] = (yield from frames3w())
+            con("rd.Isolate17 1"); yield from rwait(1.5)
+            # (its door opened: not isolated; facing out of it, the outside hidden against drawn)
+            v["f_open"] = yield from door_f(d, out, True)
+            put(mid, yaw=yaw_out, z=b["floor"] + 95.0); G["pawn"].get_movement_component().stop_movement_immediately()
+            yield from rwait(1.0)
+            v["open"] = wild_iso19()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yaw_out)); yield from rwait(1.5)
+            v["door_luma"] = {}
+            dz = b["floor"] + 100.0
+            pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(d["x"], d["y"], dz), False)
+            okp, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+            vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+            box = None
+            if okp and vs.x > 0:
+                cx, cy = sp.x / vs.x, sp.y / vs.y
+                box = (max(0.0, cx - 0.06), max(0.0, cy - 0.12), min(1.0, cx + 0.06), min(1.0, cy + 0.12))
+            v["door_box"] = [round(x, 3) for x in box] if box else None
+            # (her body hidden for the two pictures: the camera looks past her out of the door, and she stood in its box (w19a))
+            G["pawn"].set_actor_hidden_in_game(True)
+            try:
+                for iv in (2, 0):
+                    con(f"rd.Isolate17 {iv}"); yield from rwait(2.0)
+                    v[f"iso_{iv}"] = wild_iso19()
+                    f = yield from pic(f"interior19w_{len(res['visits'])}_door_{iv}")
+                    if f and box: v["door_luma"][str(iv)] = [round(q, 1) for q in png_stats(f, box)]
+            finally:
+                G["pawn"].set_actor_hidden_in_game(False)
+            con("rd.Isolate17 1")
+            # (out: the level let go, nothing left hidden)
+            tgt = V(d["x"] + out.x * 400, d["y"] + out.y * 400, 0); v["walked_out"] = False
+            for t_ in range(3):
+                yield from walk_to(tgt, 10.0)
+                q = G["pawn"].get_actor_location()
+                if math.hypot(q.x - tgt.x, q.y - tgt.y) < 150.0: v["walked_out"] = True; break
+                yield from door_f(d, out, True)
+            if not v["walked_out"]:
+                # (w19b: in the barn its folk or animals held her in the doorway each time and the door shut again: she is put out, and
+                # the letting go is still what is read)
+                put(tgt, yaw=yaw_out, z=g.wild_ground_z(tgt)); G["pawn"].get_movement_component().stop_movement_immediately()
+            yield from rwait(3.0)
+            v["out"] = {"level": wild17_state(), "iso": wild_iso19()}
+            res["visits"].append(v)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        con(f"rd.Isolate17 {iv0}"); con(f"rd.Structures17 {cv0}")
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
+        quiet(False)
+    yield from wait_chunks(30, 40)
+    def good(v):
+        s, o = v.get("shut") or {}, v.get("open") or {}
+        f = v.get("fps") or {}
+        dl = v.get("door_luma") or {}
+        v["iso_ok"] = s.get("isolated") == 1 and s.get("doors_open") == 0 and s.get("comps", 0) > 0 and (v["kind"] == "village house" or (s.get("shell", 0) > 0 and s.get("shell_shown") == 1))
+        v["open_ok"] = o.get("isolated") == 0 and o.get("doors_open", 0) > 0 and o.get("shell_shown") == 0
+        v["pic_ok"] = "2" in dl and "0" in dl and abs(dl["2"][0] - dl["0"][0]) > 6.0
+        v["fps_ok"] = len(f) == 3
+        v["out_ok"] = (v.get("out") or {}).get("level", {}).get("in") == -1 and (v.get("out") or {}).get("iso", {}).get("isolated") == 0
+        return v["iso_ok"] and v["open_ok"] and v["pic_ok"] and v["fps_ok"] and v["out_ok"]
+    ok = "error" not in res and len(res["visits"]) == 2 and all([good(v) for v in res["visits"]])
+    step_result("interior19w", ok, **res)
+
+
+STEPS["interior19w"] = step_interior19w
+
+
 def run():
     G["saves"] = saves_snapshot()
     o = G.get("gen"); R["windows_hidden"] = str(o.slate_clear_view()) if o else None

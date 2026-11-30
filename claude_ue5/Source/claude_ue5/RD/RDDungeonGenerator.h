@@ -2355,6 +2355,9 @@ public:
 		int32 Boarded18 = 0, Boards18 = 0, Boards18In = 0;
 		/** its inside boards, laid in its level apart from its furniture */
 		TArray<FTransform> Boards18InT;
+		/** the user's of 2026-11-29, piece 3 (RD/RDList19b.cpp): a farm building's shell (its farm's batch instances from its start to its
+		 *  furniture), laid as a copy in its level while she is isolated in it */
+		TMap<FString, FWildPiece17> Shell19; int32 NShell19 = 0;
 	};
 	TArray<FWildBld17> WildBlds17;
 	TWeakObjectPtr<class ULevelStreamingDynamic> WildStream17;
@@ -2376,6 +2379,18 @@ public:
 	bool WildRoomAt17(int32 Ri, const FVector& P, float Pad) const;
 	void UnloadWild17();
 	void TickWildBld17(float Dt, const FVector& Her);
+	/** the user's of 2026-11-29, piece 3 (RD/RDList19b.cpp): a wild building its own space while she is in it with its doors shut */
+	void RecordWildShell19(int32 Ri, const TMap<FString, TWeakObjectPtr<class UInstancedStaticMeshComponent>>& Batch, const TMap<FString, int32>& Snap0);
+	void LayWildShell19(int32 Ri, AActor* A, USceneComponent* Root);
+	bool WildInsideXY19(int32 Ri, const FVector& P, float Pad) const;
+	int32 WildDoorsOpen19(int32 Ri) const;
+	bool WantWildIsolation19(const FVector& Her) const;
+	void IsolateWild19(bool bOn);
+	void TickWildIsolation19(float Dt, const FVector& Her);
+	TSet<TWeakObjectPtr<AActor>> WildIso19Actors; TSet<TWeakObjectPtr<UPrimitiveComponent>> WildIso19Comps;
+	TArray<TWeakObjectPtr<class UInstancedStaticMeshComponent>> WildShell19;
+	bool bWildIso19 = false; float WildIso19T = 0.f; int32 WildIso19Times = 0;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List19") FString GetWildIsolation19() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") TArray<FString> GetWildBlds17() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") FString GetWild17State() const;
 	bool IsEnterable17(const ARDSection* S, int32 BI) const;

@@ -162,6 +162,9 @@ bool ARDDungeonGenerator::WildRoomAt17(int32 Ri, const FVector& P, float Pad) co
 
 void ARDDungeonGenerator::UnloadWild17()
 {
+	// (the user's of 2026-11-29, piece 3: what isolation hid is shown again before its level goes)
+	if (bWildIso19) IsolateWild19(false);
+	WildShell19.Reset();
 	if (AActor* A = WildActor17.Get()) A->Destroy();
 	WildActor17 = nullptr;
 	if (ULevelStreamingDynamic* L = WildStream17.Get()) { L->SetShouldBeLoaded(false); L->SetShouldBeVisible(false); L->SetIsRequestingUnloadAndRemoval(true); }
@@ -253,6 +256,7 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 			Lt->RegisterComponent(); Lt->SetWorldLocation(FVector(Lp.X, Lp.Y, Lp.Z));
 			A->AddInstanceComponent(Lt);
 		}
+		LayWildShell19(Ri, A, Root);          // (the user's of 2026-11-29, piece 3: its shell's copy, RDList19b.cpp)
 		WildActor17 = A; InWild17 = Ri; ++Wild17Entered;
 		Wild17LoadMs = (float)((FPlatformTime::Seconds() - Wild17Asked) * 1000.0);
 		UE_LOG(LogRDList17f, Log, TEXT("RDWILD17 in %s %d: %d pieces, %d lamps, %.0f ms"), *B.Kind, Ri, Wild17Pieces, B.Lamps.Num(), Wild17LoadMs);
@@ -262,6 +266,7 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 	if (InWild17 >= 0)
 	{
 		if (!WildRoomAt17(InWild17, Her, 150.f)) { UE_LOG(LogRDList17f, Log, TEXT("RDWILD17 out of %d"), InWild17); UnloadWild17(); }
+		else TickWildIsolation19(Dt, Her);          // (the user's of 2026-11-29, piece 3: nothing outside drawn with its doors shut)
 	}
 	else if (!BuildingLevel17.IsEmpty())
 	{
