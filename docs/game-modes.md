@@ -31,8 +31,10 @@ in the new mode. Everything else stays as it was: the town's seed, its buildings
 - **Inside is its own space** (the user's of 2026-11-29). While she is in a building with its door shut, nothing outside it is drawn
   for her: the town, the wilds, the people outside. The building's level then lays a copy of its shell round her. The game outside goes
   on as before; only her view changes. From the moment the door starts to open until it has shut again she sees the street through it,
-  and the copy is hidden; on Heaven's roofs (above the building's top storey) the city is drawn. Inside, the copy stops the camera, so
-  in a small room the camera stays closer than in Immersive Interiors, where the see-through rule lets it out past a wall.
+  and the copy is hidden; on Heaven's roofs (above the building's top storey) the city is drawn. Inside, the copy stops the camera,
+  yet measured in the smallest homes (`884 camera19`, `docs/improvements19_plan.md`'s piece 4) the camera stands as far from her as in
+  Immersive Interiors in every way it was turned: toward a side wall at its full 3.1 m in both, toward the door 0.87 m in both, held by
+  the door's own leaf.
   `rd.Isolate17 0` draws the town round her as before. A known limit: the flame and light of the sconce by a building's door stay the
   town's, while the sconce is drawn by the level, so from the street, through an open door, that flame has no sconce under it.
 - **Its windows are glass or boarded up** (the list of 2026-11-27: `RD/RDList18b.cpp`, `951 windows`). A building with glass, Heaven's,

@@ -136,13 +136,13 @@ The never-closed places drew the same in both modes: the Old Watchtower 44 piece
 - **Measured** as `884 interior29` does: isolated with the door shut, not with it open, the doorway's box in two pictures, and what is drawn of the outside.
 - **Docs:** `docs/game-modes.md`'s "In the wilds"; `wilderness.md`'s Closed lessons.
 
-**4. The camera in a closed room** (every copy, towns and wilds)
+**4. The camera in a closed room** (every copy, towns and wilds). *As done (`884 camera19`): the finding was not reproduced. In nine of the smallest homes over three runs the camera stood as far from her in Closed as in Immersive, toward the side walls (its full 3.1 m) and toward the door (0.87 m in both, held by the door's leaf, named by a camera trace). The copy's pieces were shrunk by a see-through pass written for this, with no change to the camera; the pass was taken out again and the piece is the test and the finding. The door's leaf holding the camera, in both modes, is in `TODO.md`.*
 - **The see-through rule takes a building level's copy too:** a grid of the copy's wall instances is made when the level is laid (the section's grid never sees it). The copy's instances between her and the camera are shrunk as the town's walls are. No camera-ignoring proxy is needed: the copy blocks only the camera, and her walls are the town's hidden collision.
 - **Measured:** the boom's length and her body's share of the picture in a small home, Closed against Immersive, from the same spot.
 - **Docs:** `docs/game-modes.md`'s camera line; the rules files.
 
 **5. Performance of the two modes, and the AFTER readings**
-- **In the editor:** piece 1's steps again, every city and the wilds, AFTER pieces 2 to 4.
+- **In the editor:** piece 1's steps again, every city and the wilds, AFTER pieces 2 to 4. *As done: once, with every piece on; each step already reads Immersive, Closed and Immersive again in one session. The pieces were not read off and on one by one (their own tests read each switch: `indoors19`, `indoors19w`, `interior19w`).*
 - **In the Shipping game:**
   - `-RDPerf` gains inside legs (game code): F at a home's door in each city and at a wild house's, measured inside, as `RDList17g`'s `closed` run enters the store.
   - `perf_mistward.ps1 -Structures closed|immersive -WildsOnly -PlacesFrom`, at 1080p and 4K, on the final package (piece 6's, built once).

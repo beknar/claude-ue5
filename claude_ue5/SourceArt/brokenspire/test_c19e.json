@@ -1,0 +1,194 @@
+{
+ "tag": "c19e",
+ "plan": [
+  "camera19"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "camera19",
+   "ok": true,
+   "homes": [
+    {
+     "i": 21,
+     "reads": {
+      "closed_see1": {
+       "entered": true,
+       "cam_0": 1.05,
+       "see_0": 2,
+       "hit_0": {
+        "m": 1.2,
+        "actor": "RDSection_2",
+        "comp": "StaticMeshComponent_21",
+        "mesh": "SM_Primitive_Door"
+       },
+       "pic_0": "bs_c19e_camera19_21_1_1_0.png",
+       "cam_90": 3.09,
+       "see_90": 0,
+       "hit_90": null,
+       "pic_90": "bs_c19e_camera19_21_1_1_90.png",
+       "cam_-90": 3.09,
+       "see_-90": 0,
+       "hit_-90": null,
+       "pic_-90": "bs_c19e_camera19_21_1_1_-90.png",
+       "iso": 1
+      },
+      "immersive_see1": {
+       "entered": null,
+       "cam_0": 1.05,
+       "see_0": 1,
+       "hit_0": {
+        "m": 1.2,
+        "actor": "RDSection_4",
+        "comp": "StaticMeshComponent_21",
+        "mesh": "SM_Primitive_Door"
+       },
+       "pic_0": "bs_c19e_camera19_21_0_1_0.png",
+       "cam_90": 3.09,
+       "see_90": 0,
+       "hit_90": null,
+       "pic_90": "bs_c19e_camera19_21_0_1_90.png",
+       "cam_-90": 3.09,
+       "see_-90": 0,
+       "hit_-90": null,
+       "pic_-90": "bs_c19e_camera19_21_0_1_-90.png"
+      }
+     },
+     "ok": true
+    },
+    {
+     "i": 25,
+     "reads": {
+      "closed_see1": {
+       "entered": true,
+       "cam_0": 0.86,
+       "see_0": 2,
+       "hit_0": {
+        "m": 0.99,
+        "actor": "RDSection_2",
+        "comp": "StaticMeshComponent_25",
+        "mesh": "SM_Reinforced_Door"
+       },
+       "pic_0": "bs_c19e_camera19_25_1_1_0.png",
+       "cam_90": 3.09,
+       "see_90": 0,
+       "hit_90": null,
+       "pic_90": "bs_c19e_camera19_25_1_1_90.png",
+       "cam_-90": 3.09,
+       "see_-90": 0,
+       "hit_-90": null,
+       "pic_-90": "bs_c19e_camera19_25_1_1_-90.png",
+       "iso": 1
+      },
+      "immersive_see1": {
+       "entered": null,
+       "cam_0": 0.86,
+       "see_0": 1,
+       "hit_0": {
+        "m": 0.99,
+        "actor": "RDSection_4",
+        "comp": "StaticMeshComponent_25",
+        "mesh": "SM_Reinforced_Door"
+       },
+       "pic_0": "bs_c19e_camera19_25_0_1_0.png",
+       "cam_90": 3.09,
+       "see_90": 0,
+       "hit_90": null,
+       "pic_90": "bs_c19e_camera19_25_0_1_90.png",
+       "cam_-90": 3.09,
+       "see_-90": 0,
+       "hit_-90": null,
+       "pic_-90": "bs_c19e_camera19_25_0_1_-90.png"
+      }
+     },
+     "ok": true
+    },
+    {
+     "i": 28,
+     "reads": {
+      "closed_see1": {
+       "entered": true,
+       "cam_0": 0.87,
+       "see_0": 2,
+       "hit_0": {
+        "m": 1.0,
+        "actor": "RDSection_2",
+        "comp": "StaticMeshComponent_30",
+        "mesh": "SM_Wood_Door"
+       },
+       "pic_0": "bs_c19e_camera19_28_1_1_0.png",
+       "cam_90": 3.09,
+       "see_90": 0,
+       "hit_90": null,
+       "pic_90": "bs_c19e_camera19_28_1_1_90.png",
+       "cam_-90": 3.09,
+       "see_-90": 0,
+       "hit_-90": null,
+       "pic_-90": "bs_c19e_camera19_28_1_1_-90.png",
+       "iso": 1
+      },
+      "immersive_see1": {
+       "entered": null,
+       "cam_0": 0.87,
+       "see_0": 1,
+       "hit_0": {
+        "m": 1.0,
+        "actor": "RDSection_4",
+        "comp": "StaticMeshComponent_30",
+        "mesh": "SM_Wood_Door"
+       },
+       "pic_0": "bs_c19e_camera19_28_0_1_0.png",
+       "cam_90": 3.09,
+       "see_90": 0,
+       "hit_90": null,
+       "pic_90": "bs_c19e_camera19_28_0_1_90.png",
+       "cam_-90": 3.09,
+       "see_-90": 0,
+       "hit_-90": null,
+       "pic_-90": "bs_c19e_camera19_28_0_1_-90.png"
+      }
+     },
+     "ok": true
+    }
+   ],
+   "picked": [
+    [
+     21,
+     10600.0
+    ],
+    [
+     25,
+     10600.0
+    ],
+    [
+     28,
+     10600.0
+    ]
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_c19e_camera19_21_1_1_0.png",
+  "bs_c19e_camera19_21_1_1_90.png",
+  "bs_c19e_camera19_21_1_1_-90.png",
+  "bs_c19e_camera19_25_1_1_0.png",
+  "bs_c19e_camera19_25_1_1_90.png",
+  "bs_c19e_camera19_25_1_1_-90.png",
+  "bs_c19e_camera19_28_1_1_0.png",
+  "bs_c19e_camera19_28_1_1_90.png",
+  "bs_c19e_camera19_28_1_1_-90.png",
+  "bs_c19e_camera19_21_0_1_0.png",
+  "bs_c19e_camera19_21_0_1_90.png",
+  "bs_c19e_camera19_21_0_1_-90.png",
+  "bs_c19e_camera19_25_0_1_0.png",
+  "bs_c19e_camera19_25_0_1_90.png",
+  "bs_c19e_camera19_25_0_1_-90.png",
+  "bs_c19e_camera19_28_0_1_0.png",
+  "bs_c19e_camera19_28_0_1_90.png",
+  "bs_c19e_camera19_28_0_1_-90.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
