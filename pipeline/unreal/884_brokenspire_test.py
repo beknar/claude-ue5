@@ -9641,3 +9641,177 @@ def step_interior29():
 
 STEPS["interior29"] = step_interior29
 
+
+# ================================================================================================ the user's of 2026-11-29: the two modes compared in every city
+CITIES30 = ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven")
+NEVER_CLOSED30 = ("castle", "cathedral", "foundry", "sluice", "spire", "research", "skytower", "tower")
+def frames3(sec=4.0):
+    """the frame rate as a measure: three readings, their medians; a reading whose p95 frame is shorter than its mean frame is impossible
+    (the first comparison's 29.1 fps with a p95 of 9.5 ms) and is read again once"""
+    rs = []
+    for _ in range(3):
+        f = yield from kit().frames(sec)
+        if f and f.get("fps") and f.get("p95_ms") is not None and f["p95_ms"] < 900.0 / f["fps"]:
+            f = yield from kit().frames(sec); f["reread"] = True
+        rs.append(f or {})
+    fps = sorted(r.get("fps", 0) for r in rs); p95 = sorted(r.get("p95_ms", 0) for r in rs)
+    return {"fps": fps[1], "p95_ms": p95[1], "fps_all": fps, "rereads": sum(1 for r in rs if r.get("reread"))}
+def step_modes30():
+    """Immersive Interiors against Closed Structures in the cities, as a measure (the user's of 2026-11-29: "re-test open versus closed
+    modes in all the major cities ... compare the performance"; docs/improvements19_plan.md, piece 1). Each city (all six, or those after
+    the step's @, "+" between, "_" for a space) built on one seed three times: Immersive, Closed, Immersive again (the town built again each
+    time, read once settled), so neither mode takes the session's warm-up alone. Each time: the buildings, containers, beds and spots;
+    the enterable buildings and the town's pieces drawn inside them; the never-closed buildings' pieces (the castle and the landmark
+    halls: the same in every mode); the frame rate (three readings, their medians) in the square and on open ground 20 to 50 m east of
+    it (no building there, its place recorded); then inside a home, the
+    temple and the tavern (and in Heaven an upper storey) 2 m in from the door facing in, the door set shut and read back first: the frame
+    rate and a picture; in Closed entered by F at its door, isolated before and after the frame rate, and left by F. Ok when every city
+    was read three times, the counts
+    and the never-closed buildings' pieces are the same in every reading, nothing of a closed building is drawn in Closed, and every
+    Closed visit entered, was isolated with its door shut and left"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True)
+    arg = G.get("arg") or ""
+    cities = [c.replace("_", " ") for c in arg.split("+")] if arg else list(CITIES30)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        return round(time.time() - t0, 1)
+    def kind_of(i):
+        b = next((x for x in blds() if x["i"] == i), None)
+        return b["kind"] if b else "?"
+    def set_door(di, pt, want):
+        S = section(); n_ = 0
+        while di >= 0 and S.is_target_open(True, di) != want and n_ < 4:
+            S.push_door(di, pt); n_ += 1; yield from rwait(1.5)
+        return n_
+    def upper_floor(e):
+        # (Heaven: the first upper storey's floor over the building's middle, traced down from over it; None when it has one storey)
+        b = next((x for x in blds() if x["i"] == e["i"]), None)
+        if not b: return None
+        z0 = section().get_actor_location().z
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(b["c"].x, b["c"].y, z0 + 480), V(b["c"].x, b["c"].y, z0 + 150), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = hit.to_tuple() if hit else None
+        if h and h[0] and 250 < h[4].z - z0 < 350: return V(b["c"].x, b["c"].y, h[4].z + 100)
+        return None
+    try:
+        for city in cities:
+            refresh()
+            if not section() or str(G["gen"].get_wild_town_state()).split("|")[1:2] != [city]: yield from to_town(city)
+            yield from built(); refresh(); g = G["gen"]
+            seed = G["gi"].get_editor_property("town_seed")
+            r = {"seed": seed, "reads": []}
+            picks = None; never = None
+            for k, mode in enumerate((0, 1, 0)):
+                set_structures17(mode); G["gen"].rebuild_town(seed); yield from rwait(3.0)
+                m = {"mode": ("immersive", "closed")[mode], "built_s": (yield from built())}; g = G["gen"]
+                m["counts"] = town_counts17()
+                en = enterable17(); m["enterable"] = len(en)
+                di = [g.count_town_instances_inside17(e["i"], True) for e in en]
+                m["drawn_inside"] = sum(max(0, x) for x in di); m["drawn_inside_unread"] = sum(1 for x in di if x < 0)
+                if never is None: never = [b["i"] for b in blds() if any(w in b["kind"].lower() for w in NEVER_CLOSED30)]
+                m["never_closed_drawn"] = {str(i): g.count_town_instances_inside17(i, True) for i in never}
+                # (the square, and 40 m or so east of it on open ground: the first of 40, 30, 50, 20 m that no building stands on)
+                sq = place("square")
+                put(sq, yaw=0.0); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=0.0)); yield from rwait(3.0)
+                m["square"] = (yield from frames3())
+                st = None
+                for off in (4000.0, 3000.0, 5000.0, 2000.0):
+                    q = V(sq.x + off, sq.y, 0)
+                    if section().town_building_at(q) < 0: st = q; break
+                m["street_at"] = [round((st or sq).x - sq.x), 0] if st else None
+                st = st or V(sq.x + 4000.0, sq.y, 0)
+                put(st, yaw=90.0); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=90.0)); yield from rwait(3.0)
+                m["street"] = (yield from frames3())
+                if picks is None:
+                    picks = []
+                    for want in ("home", "temple", "tavern"):
+                        e = next((x for x in en if kind_of(x["i"]) == want), None)
+                        if e: picks.append(e["i"])
+                m["visits"] = []
+                for bi in picks:
+                    e = next((x for x in en if x["i"] == bi), None)
+                    if not e: m["visits"].append({"i": bi, "missing": True}); continue
+                    v = {"i": bi, "kind": kind_of(bi)}
+                    yaw = math.degrees(math.atan2(-e["out"].y, -e["out"].x))
+                    at = V(e["door"].x - e["out"].x * 200.0, e["door"].y - e["out"].y * 200.0, 0)
+                    door_pt = V(at.x, at.y, 100.0)
+                    if mode == 1:
+                        put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=yaw)
+                        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+                        tp = time.time()
+                        while not str(g.describe_nearest(G["pawn"].get_actor_location())).startswith("enter") and time.time() - tp < 10: yield from rwait(1.0)
+                        v["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); t0 = time.time()
+                        while time.time() - t0 < 20 and bstate17()["in"] != bi: yield
+                        while time.time() - t0 < 40 and g.is_cover_up16(): yield
+                        v["entered"] = bstate17()["in"] == bi
+                    put(at, yaw=yaw); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+                    v["door_pushes"] = (yield from set_door(e["door_i"], door_pt, False))
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw)); yield from rwait(1.5)
+                    if mode == 1:
+                        # (a resident can open the door again between its push and the reading (m30c: the tavern's patrons): shut it
+                        # again and read again, up to three times, the door's state recorded at the reading)
+                        for t_ in range(3):
+                            v["iso"] = iso17(); v["door_open_at_iso"] = bool(section().is_target_open(True, e["door_i"])) if e["door_i"] >= 0 else None
+                            v["iso_tries"] = t_ + 1
+                            if v["iso"].get("isolated") == 1: break
+                            v["door_pushes"] += (yield from set_door(e["door_i"], door_pt, False)); yield from rwait(1.5)
+                    v["fps_reads"] = 0
+                    for t2 in range(3):
+                        v["fps"] = (yield from frames3()); v["fps_reads"] = t2 + 1
+                        if mode != 1: break
+                        v["iso_after"] = iso17().get("isolated")
+                        v["door_open_after"] = bool(section().is_target_open(True, e["door_i"])) if e["door_i"] >= 0 else None
+                        if v["iso_after"] == 1: break
+                        # (i19a: a resident opened the home's door during the reading: shut again and read again)
+                        v["door_pushes"] += (yield from set_door(e["door_i"], door_pt, False)); yield from rwait(1.5)
+                    f = yield from shot_file16(f"modes30_{city.replace(' ', '')}_{bi}_{k}"); v["pic"] = os.path.basename(f) if f else None
+                    # (Heaven: its first upper storey too, when it has one)
+                    if city == "Heaven" and v["kind"] == "home":
+                        up = upper_floor(e)
+                        if up:
+                            put(V(up.x, up.y, 0), yaw=yaw, z=up.z); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.5)
+                            v["upper"] = {"z": round(up.z - section().get_actor_location().z), "fps": (yield from frames3())}
+                            if mode == 1: v["upper"]["iso"] = iso17()
+                            f = yield from shot_file16(f"modes30_{city.replace(' ', '')}_{bi}_up_{k}"); v["upper"]["pic"] = os.path.basename(f) if f else None
+                    if mode == 1:
+                        put(V(e["door"].x - e["out"].x * 60.0, e["door"].y - e["out"].y * 60.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)))
+                        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+                        v["f_out"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.5)
+                        v["left"] = bstate17()["in"] == -1
+                    m["visits"].append(v)
+                r["reads"].append(m)
+            res["cities"][city] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: G["gen"].leave_building17()
+        except Exception: pass
+        set_structures17(cv0)
+        try: G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed"))
+        except Exception: pass
+        yield from rwait(3.0); quiet(False)
+    cs = res["cities"]
+    def good(r):
+        rd = r.get("reads", [])
+        if len(rd) != 3: return False
+        cl = rd[1]
+        return (rd[0]["counts"] == cl["counts"] == rd[2]["counts"] and rd[0]["never_closed_drawn"] == cl["never_closed_drawn"] == rd[2]["never_closed_drawn"]
+                and cl["drawn_inside"] == 0 and cl["enterable"] > 0 and len(cl["visits"]) >= 2
+                and all(rd_.get("drawn_inside_unread", 0) == 0 for rd_ in rd)
+                and all(v.get("entered") and (v.get("iso") or {}).get("isolated") == 1 and v.get("iso_after") == 1 and v.get("left") for v in cl["visits"]))
+    ok = "error" not in res and len(cs) == len(cities) and all(good(r) for r in cs.values())
+    step_result("modes30", ok, **res)
+
+
+STEPS["modes30"] = step_modes30
+

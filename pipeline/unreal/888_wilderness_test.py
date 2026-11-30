@@ -9012,6 +9012,168 @@ def step_closed17w():
 
 STEPS["closed17w"] = step_closed17w
 
+
+
+# ================================================================================================ the user's of 2026-11-29: the two modes compared in the wilds
+def frames3w(sec=4.0):
+    """three readings, their medians; one whose p95 frame is shorter than its mean frame is impossible and read again once"""
+    rs = []
+    for _ in range(3):
+        f = yield from kit().frames(sec)
+        if f and f.get("fps") and f.get("p95_ms") is not None and f["p95_ms"] < 900.0 / f["fps"]:
+            f = yield from kit().frames(sec); f["reread"] = True
+        rs.append(f or {})
+    fps = sorted(q.get("fps", 0) for q in rs); p95 = sorted(q.get("p95_ms", 0) for q in rs)
+    return {"fps": fps[1], "p95_ms": p95[1], "fps_all": fps, "rereads": sum(1 for q in rs if q.get("reread"))}
+def wild_census30(x, y, half=1500.0):
+    """the chunks' drawn pieces within half a side of a point (instances and components): a never-closed place's pieces, the same in either mode"""
+    box = unreal.Box(min=V(x - half, y - half, -1e6), max=V(x + half, y + half, 1e6)); n = 0
+    for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for sm in c.get_components_by_class(unreal.StaticMeshComponent):
+            if not sm.is_visible(): continue
+            if isinstance(sm, unreal.InstancedStaticMeshComponent):
+                if isinstance(sm, unreal.HierarchicalInstancedStaticMeshComponent): continue
+                n += len(sm.get_instances_overlapping_box(box, True) or [])
+            else:
+                q = sm.get_world_location()
+                if abs(q.x - x) < half and abs(q.y - y) < half: n += 1
+    return n
+def step_modes30w():
+    """Immersive Interiors against Closed Structures in the wilds, as a measure (the user's of 2026-11-29: "re-test open versus closed
+    modes ... in the portions of the wilds that have structures that players can enter ... compare the performance";
+    docs/improvements19_plan.md, piece 1). The wilds' enterable buildings (RD/RDList17f.cpp): two villages' houses, a cabin site's house
+    when one is near, and each of the farmsteads' five kinds (farmhouse, barn, shed, coop, granary, found over the nearest farmsteads),
+    each laid three times: Immersive, Closed, Immersive again (the chunks laid again each time), the same building each time (its place
+    within 3 m, its size). Each time: its record (furniture, lamps, boards), the frame rate 12 m before its door facing it and inside it
+    (three readings, their medians), a picture of each; in by F at its door and walking in (her place checked inside), in Closed its level
+    laid and let go once out. The never-closed walk-ins near Brokenspire (the Old Watchtower, a ruin): their drawn pieces counted in each
+    mode, the same. Ok when every building was entered in every reading, in Closed its level laid and let go, and the never-closed places'
+    counts agree"""
+    g = G["gen"]; res = {"visits": [], "never": []}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def lay(x, y):
+        g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(2.5)
+    goals = []
+    def find_goals():
+        # ---- the buildings to visit: (label, kind, x m, y m)
+        near = sorted([q for q in places_near(0, 0, 25000) if q["kind"] in ("house", "village")], key=lambda q: math.hypot(q["x"], q["y"]))
+        for pl in near[:2]: goals.append(("village " + pl["name"], "village house", pl["x"], pl["y"]))
+        fsite = str(g.find_wild_site("cabin", "None", 0.0, 0.0, 30.0))
+        if fsite:
+            sp = fsite.split("|", 4); goals.append(("cabin site " + sp[4], "village house", float(sp[1]), float(sp[2])))
+        con("rd.Structures17 0")
+        want = ["house", "barn", "shed", "coop", "granary"]
+        for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:6]:
+            if not want: break
+            fx, fy = float(f[2]), float(f[3])
+            yield from lay(fx, fy)
+            for b in wild_blds17():
+                if b["kind"] in want and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0:
+                    goals.append((f"farmstead {f[1]} {b['kind']}", b["kind"], b["x"] / 100.0, b["y"] / 100.0)); want.remove(b["kind"])
+        res["kinds_not_found"] = want; res["goals"] = [list(gl) for gl in goals]
+    try:
+        yield from wait_ready(90)
+        yield from find_goals()
+        for label, kind, x, y in goals:
+            v = {"label": label, "kind": kind, "reads": []}; first = None
+            for k, mode in enumerate((0, 1, 0)):
+                con(f"rd.Structures17 {mode}")
+                yield from lay(x - 30.0, y)
+                bs = [b for b in wild_blds17() if b["kind"] == kind and math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y) < 60.0]
+                if not bs:
+                    # (m30e: a cabin site's house is laid by the sites' own code, never recorded as a building of either mode
+                    # (BeginWildRoom17 is the village houses' and the farmsteads'): said so, and left out of the comparison)
+                    if k == 0: v["not_recorded"] = True; break
+                    v["reads"].append({"mode": mode, "missing": True}); continue
+                b = min(bs, key=lambda b: math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y))
+                yield from rwait(1.5)
+                b = next((q for q in wild_blds17() if abs(q["x"] - b["x"]) < 5 and abs(q["y"] - b["y"]) < 5), b)
+                if first is None: first = b
+                m = {"mode": ("immersive", "closed")[mode], "closed": b["closed"], "n": b["n"], "lamps": b["lamps"], "boards_in": b["boards_in"],
+                     "same_building": math.hypot(b["x"] - first["x"], b["y"] - first["y"]) < 300.0 and abs(b["hx"] - first["hx"]) < 5 and abs(b["hy"] - first["hy"]) < 5}
+                hs, ds = wild_houses()
+                dd = [d for d in ds if math.hypot(d["x"] - b["x"], d["y"] - b["y"]) < max(b["hx"], b["hy"]) * 1.8]
+                if not dd: m["no_door"] = True; v["reads"].append(m); continue
+                d = min(dd, key=lambda d: math.hypot(d["x"] - b["x"], d["y"] - b["y"]))
+                out = V(d["x"] - b["x"], d["y"] - b["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+                yaw_in = math.degrees(math.atan2(-out.y, -out.x))
+                stp = V(d["x"] + out.x * 1200, d["y"] + out.y * 1200, 0)
+                put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=yaw_in)); yield from rwait(2.5)
+                m["outside"] = (yield from frames3w())
+                sn = f"modes30w_{len(res['visits'])}_{k}_out"; shot(sn, "1280x720"); m["shot_out"] = sn; yield from rwait(1.5)
+                # (in: F at its door, from nearer if it does not name the door, then walking in to its middle)
+                stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
+                put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); yield from rwait(0.8)
+                m["f"] = ""; m["prompts"] = []
+                # (m30g: at the barn no prompt named its door from 110, 80 or 50 cm in one run: tried again after a pause, the
+                # prompts seen recorded)
+                for dist in (110.0, 80.0, 50.0, 80.0, 50.0):
+                    yield from walk_to(V(d["x"] + out.x * dist, d["y"] + out.y * dist, 0), 6.0, 30.0); yield from rwait(0.3)
+                    pr = str(g.describe_nearest(G["pawn"].get_actor_location())); m["prompts"].append(pr)
+                    if "door" in pr: m["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.6); break
+                    yield from rwait(1.0)
+                yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+                yield from walk_to(V(b["x"], b["y"], 0), 6.0, 90.0)
+                if mode == 1:
+                    t0 = time.time()
+                    while time.time() - t0 < 15 and wild17_state()["in"] < 0: yield
+                    yield from rwait(0.6); m["in_state"] = wild17_state()
+                h = {"x": b["x"], "y": b["y"], "hx": b["hx"], "hy": b["hy"], "yaw": b["yaw"]}
+                m["inside"] = in_house(h, G["pawn"].get_actor_location())
+                G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-15, yaw=math.degrees(math.atan2(out.y, out.x)))); yield from rwait(1.5)
+                m["inside_fps"] = (yield from frames3w())
+                sn = f"modes30w_{len(res['visits'])}_{k}_in"; shot(sn, "1280x720"); m["shot_in"] = sn; yield from rwait(1.5)
+                # (out: walked 4 m past the door; m30g: in the shed and the granary she was still inside after the walk (the door
+                # shut behind her): F at the door from inside, the walk again, until she stands outside)
+                tgt = V(d["x"] + out.x * 400, d["y"] + out.y * 400, 0); m["out_tries"] = -1
+                for t_ in range(3):
+                    yield from walk_to(tgt, 10.0)
+                    q = G["pawn"].get_actor_location()
+                    if math.hypot(q.x - tgt.x, q.y - tgt.y) < 150.0: m["out_tries"] = t_ + 1; break
+                    yield from walk_to(V(d["x"] - out.x * 60, d["y"] - out.y * 60, 0), 5.0, 30.0); yield from rwait(0.3)
+                    if "door" in str(g.describe_nearest(G["pawn"].get_actor_location())):
+                        g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(1.6)
+                yield from rwait(3.0)
+                if mode == 1: m["out_state"] = wild17_state()
+                v["reads"].append(m)
+            res["visits"].append(v)
+        # ---- the never-closed walk-ins: their drawn pieces in each mode
+        tw = wq().get("wild:patrol")
+        nev = [("Old Watchtower", tw["x"], tw["y"])] if tw else []
+        ru = [q for q in places_near(0, 0, 15000) if q["kind"] in ("ruin", "ruins")]
+        if ru: nev.append(("ruin " + ru[0]["name"], ru[0]["x"], ru[0]["y"]))
+        for label, x, y in nev:
+            nv = {"label": label}
+            for mode in (0, 1):
+                con(f"rd.Structures17 {mode}")
+                yield from lay(x - 30.0, y)
+                nv[("immersive", "closed")[mode]] = wild_census30(x * 100.0, y * 100.0)
+            res["never"].append(nv)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        con(f"rd.Structures17 {cv0}")
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
+        quiet(False)
+    yield from wait_chunks(30, 40)
+    def good(v):
+        reads = v.get("reads", [])
+        return (len(reads) == 3 and all(q.get("inside") and q.get("same_building") and (q.get("out_tries") or 0) >= 1 for q in reads) and reads[1].get("closed") == 1
+                and (reads[1].get("in_state") or {}).get("loaded") == 1 and (reads[1].get("out_state") or {}).get("in") == -1)
+    rec = [v for v in res["visits"] if not v.get("not_recorded")]
+    res["not_recorded"] = [v["label"] for v in res["visits"] if v.get("not_recorded")]
+    ok = ("error" not in res and len(rec) >= 6 and all(good(v) for v in rec)
+          and all(nv.get("immersive") == nv.get("closed") for nv in res["never"]))
+    step_result("modes30w", ok, **res)
+
+
+STEPS["modes30w"] = step_modes30w
+
+
 def run():
     G["saves"] = saves_snapshot()
     o = G.get("gen"); R["windows_hidden"] = str(o.slate_clear_view()) if o else None
