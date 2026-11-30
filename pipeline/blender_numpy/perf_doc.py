@@ -24,6 +24,19 @@ def read(path):
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
             p = line.rstrip("\n").split("|")
+            # (the user's of 2026-11-29, piece 5: "home|<city>|<building>|<closed>|<entered>|<isolated share>" after a home's row: a Closed
+            # home is filed only if she stood in its level, isolated throughout (the review: a plain stand would pass as Closed's))
+            if len(p) >= 6 and p[0] == "home":
+                for r in reversed(rows):
+                    if r["kind"] == "home" and r["name"] == p[1]:
+                        r["bld"] = p[2]
+                        if p[3] == "1" and "skipped" not in r and (p[4] != "1" or float(p[5]) < 0.95):
+                            for k in list(r):
+                                if k not in ("kind", "name", "hour"):
+                                    del r[k]
+                            r["skipped"] = f"not in its level isolated (entered {p[4]}, isolated {float(p[5]):.0%} of its frames)"
+                        break
+                continue
             if len(p) < 2 or p[0] != "perf":
                 continue
             if p[1] == "info":
@@ -48,6 +61,8 @@ def place(r):
     k = r["kind"]
     if k in ("square", "street"):
         return f"{r['name']}: {k}, {h}"
+    if k == "home":
+        return f"{r['name']}: inside a home, {h}"
     if k == "run":
         return f"{r['name']}: running"
     if k == "hall":
@@ -150,6 +165,12 @@ def closed_section(heading, files):
             cities = [(rows_i[k]["fps"], rows_c[k]["fps"]) for k in rows_c if rows_c[k].get("kind") in ("square", "street") and k in rows_i and "skipped" not in rows_i[k] and "skipped" not in rows_c[k]]
             lines += ["", f"Over the {len(means['closed'])} places measured in both modes: Immersive Interiors {mi:.1f} FPS on average, Closed Structures {mc:.1f} ({100.0 * (mc - mi) / mi:+.0f} %)."
                       + (f" In the cities' squares and streets alone: {sum(x for x, _ in cities) / len(cities):.1f} against {sum(y for _, y in cities) / len(cities):.1f} ({100.0 * (sum(y for _, y in cities) - sum(x for x, _ in cities)) / sum(x for x, _ in cities):+.0f} %)." if cities else "")]
+            # (the user's of 2026-11-29, piece 5: inside a home in each city)
+            homes = [(rows_i[k]["fps"], rows_c[k]["fps"]) for k in rows_c if rows_c[k].get("kind") == "home" and k in rows_i and "skipped" not in rows_i[k] and "skipped" not in rows_c[k]
+                     and rows_i[k].get("bld") == rows_c[k].get("bld")]          # (the same home in both)
+            if homes:
+                hi, hc = sum(x for x, _ in homes) / len(homes), sum(y for _, y in homes) / len(homes)
+                lines[-1] += f" Inside a home in each city: {hi:.1f} against {hc:.1f} ({100.0 * (hc - hi) / hi:+.0f} %)."
         lines.append("")
     return "\n".join(lines)
 

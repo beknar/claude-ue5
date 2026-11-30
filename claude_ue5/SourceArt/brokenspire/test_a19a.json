@@ -1,0 +1,1053 @@
+{
+ "tag": "a19a",
+ "plan": [
+  "modes30@Brokenspire+Vel_Morrath+Ashenreach"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "modes30",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "seed": 1232150001,
+     "reads": [
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 578,
+        "spots": 71,
+        "beds": 71,
+        "buildings": 128
+       },
+       "enterable": 76,
+       "drawn_inside": 1331,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "127": 664
+       },
+       "square": {
+        "fps": 8.9,
+        "p95_ms": 127.4,
+        "fps_all": [
+         8.9,
+         8.9,
+         10.7
+        ],
+        "rereads": 1
+       },
+       "street_at": [
+        4000,
+        0
+       ],
+       "street": {
+        "fps": 18.7,
+        "p95_ms": 66.3,
+        "fps_all": [
+         18.5,
+         18.7,
+         18.8
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 12,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 27.5,
+          "p95_ms": 48.1,
+          "fps_all": [
+           26.9,
+           27.5,
+           28.2
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Brokenspire_12_0.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.7,
+          "p95_ms": 40.6,
+          "fps_all": [
+           29.5,
+           29.7,
+           31.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Brokenspire_0_0.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 25.6,
+          "p95_ms": 51.5,
+          "fps_all": [
+           25.1,
+           25.6,
+           26.1
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Brokenspire_1_0.png"
+        }
+       ]
+      },
+      {
+       "mode": "closed",
+       "built_s": 2.3,
+       "counts": {
+        "containers": 578,
+        "spots": 71,
+        "beds": 71,
+        "buildings": 128
+       },
+       "enterable": 76,
+       "drawn_inside": 0,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "127": 664
+       },
+       "square": {
+        "fps": 9.8,
+        "p95_ms": 122.2,
+        "fps_all": [
+         9.4,
+         9.8,
+         9.9
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        4000,
+        0
+       ],
+       "street": {
+        "fps": 17.9,
+        "p95_ms": 67.3,
+        "fps_all": [
+         17.9,
+         17.9,
+         18.0
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 12,
+         "kind": "home",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 652,
+          "comps": 1806,
+          "shell_shown": 1,
+          "inner": 25,
+          "shell": 108,
+          "times": 2
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 33.7,
+          "p95_ms": 32.6,
+          "fps_all": [
+           33.6,
+           33.7,
+           34.3
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_Brokenspire_12_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 651,
+          "comps": 1805,
+          "shell_shown": 1,
+          "inner": 73,
+          "shell": 230,
+          "times": 3
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 33.0,
+          "p95_ms": 33.1,
+          "fps_all": [
+           32.8,
+           33.0,
+           33.5
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_Brokenspire_0_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 640,
+          "comps": 1800,
+          "shell_shown": 1,
+          "inner": 50,
+          "shell": 182,
+          "times": 4
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 31.0,
+          "p95_ms": 34.8,
+          "fps_all": [
+           30.7,
+           31.0,
+           31.5
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_Brokenspire_1_1.png",
+         "f_out": "leave building",
+         "left": true
+        }
+       ]
+      },
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 578,
+        "spots": 71,
+        "beds": 71,
+        "buildings": 128
+       },
+       "enterable": 76,
+       "drawn_inside": 1337,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "127": 664
+       },
+       "square": {
+        "fps": 27.8,
+        "p95_ms": 40.6,
+        "fps_all": [
+         27.5,
+         27.8,
+         28.6
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        4000,
+        0
+       ],
+       "street": {
+        "fps": 30.4,
+        "p95_ms": 37.1,
+        "fps_all": [
+         30.4,
+         30.4,
+         30.9
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 12,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.7,
+          "p95_ms": 44.1,
+          "fps_all": [
+           29.4,
+           29.7,
+           30.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Brokenspire_12_2.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 32.4,
+          "p95_ms": 35.4,
+          "fps_all": [
+           31.7,
+           32.4,
+           33.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Brokenspire_0_2.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 24.2,
+          "p95_ms": 49.6,
+          "fps_all": [
+           23.3,
+           24.2,
+           24.5
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Brokenspire_1_2.png"
+        }
+       ]
+      }
+     ]
+    },
+    "Vel Morrath": {
+     "seed": 1232150001,
+     "reads": [
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 402,
+        "spots": 93,
+        "beds": 93,
+        "buildings": 112
+       },
+       "enterable": 104,
+       "drawn_inside": 1617,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "111": 844
+       },
+       "square": {
+        "fps": 24.8,
+        "p95_ms": 45.8,
+        "fps_all": [
+         22.7,
+         24.8,
+         27.0
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 29.8,
+        "p95_ms": 37.4,
+        "fps_all": [
+         29.5,
+         29.8,
+         29.9
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 12,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 23.7,
+          "p95_ms": 51.1,
+          "fps_all": [
+           23.5,
+           23.7,
+           24.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_VelMorrath_12_0.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 32.2,
+          "p95_ms": 35.6,
+          "fps_all": [
+           28.1,
+           32.2,
+           32.2
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_VelMorrath_0_0.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 10.7,
+          "p95_ms": 103.7,
+          "fps_all": [
+           10.1,
+           10.7,
+           10.7
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_VelMorrath_1_0.png"
+        }
+       ]
+      },
+      {
+       "mode": "closed",
+       "built_s": 2.0,
+       "counts": {
+        "containers": 402,
+        "spots": 93,
+        "beds": 93,
+        "buildings": 112
+       },
+       "enterable": 104,
+       "drawn_inside": 0,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "111": 844
+       },
+       "square": {
+        "fps": 28.3,
+        "p95_ms": 39.1,
+        "fps_all": [
+         27.6,
+         28.3,
+         28.9
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 29.2,
+        "p95_ms": 37.8,
+        "fps_all": [
+         28.2,
+         29.2,
+         29.6
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 12,
+         "kind": "home",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 786,
+          "comps": 1384,
+          "shell_shown": 1,
+          "inner": 21,
+          "shell": 98,
+          "times": 6
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.8,
+          "p95_ms": 36.7,
+          "fps_all": [
+           29.6,
+           29.8,
+           30.0
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_VelMorrath_12_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 723,
+          "comps": 1381,
+          "shell_shown": 1,
+          "inner": 64,
+          "shell": 210,
+          "times": 7
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 32.3,
+          "p95_ms": 34.6,
+          "fps_all": [
+           30.9,
+           32.3,
+           32.5
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_VelMorrath_0_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 712,
+          "comps": 1384,
+          "shell_shown": 1,
+          "inner": 57,
+          "shell": 196,
+          "times": 8
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.5,
+          "p95_ms": 37.1,
+          "fps_all": [
+           28.9,
+           29.5,
+           30.4
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_VelMorrath_1_1.png",
+         "f_out": "leave building",
+         "left": true
+        }
+       ]
+      },
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 402,
+        "spots": 93,
+        "beds": 93,
+        "buildings": 112
+       },
+       "enterable": 104,
+       "drawn_inside": 1685,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "111": 844
+       },
+       "square": {
+        "fps": 9.4,
+        "p95_ms": 130.2,
+        "fps_all": [
+         6.9,
+         9.4,
+         10.0
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 12.7,
+        "p95_ms": 90.7,
+        "fps_all": [
+         12.6,
+         12.7,
+         12.7
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 12,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 30.8,
+          "p95_ms": 36.6,
+          "fps_all": [
+           24.1,
+           30.8,
+           30.8
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_VelMorrath_12_2.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.6,
+          "p95_ms": 37.6,
+          "fps_all": [
+           28.8,
+           29.6,
+           30.1
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_VelMorrath_0_2.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.3,
+          "p95_ms": 38.1,
+          "fps_all": [
+           29.1,
+           29.3,
+           30.2
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_VelMorrath_1_2.png"
+        }
+       ]
+      }
+     ]
+    },
+    "Ashenreach": {
+     "seed": 1232150001,
+     "reads": [
+      {
+       "mode": "immersive",
+       "built_s": 2.2,
+       "counts": {
+        "containers": 570,
+        "spots": 85,
+        "beds": 85,
+        "buildings": 111
+       },
+       "enterable": 85,
+       "drawn_inside": 1484,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "110": 1180
+       },
+       "square": {
+        "fps": 26.4,
+        "p95_ms": 42.5,
+        "fps_all": [
+         26.1,
+         26.4,
+         27.1
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 20.0,
+        "p95_ms": 64.6,
+        "fps_all": [
+         19.4,
+         20.0,
+         20.6
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 14,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 28.7,
+          "p95_ms": 43.2,
+          "fps_all": [
+           24.2,
+           28.7,
+           31.8
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Ashenreach_14_0.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.0,
+          "p95_ms": 39.0,
+          "fps_all": [
+           28.8,
+           29.0,
+           30.5
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Ashenreach_0_0.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.2,
+          "p95_ms": 40.1,
+          "fps_all": [
+           27.8,
+           29.2,
+           29.6
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Ashenreach_1_0.png"
+        }
+       ]
+      },
+      {
+       "mode": "closed",
+       "built_s": 2.6,
+       "counts": {
+        "containers": 570,
+        "spots": 85,
+        "beds": 85,
+        "buildings": 111
+       },
+       "enterable": 85,
+       "drawn_inside": 0,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "110": 1180
+       },
+       "square": {
+        "fps": 27.9,
+        "p95_ms": 41.1,
+        "fps_all": [
+         26.7,
+         27.9,
+         28.3
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 21.4,
+        "p95_ms": 56.2,
+        "fps_all": [
+         21.4,
+         21.4,
+         21.7
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 14,
+         "kind": "home",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 642,
+          "comps": 1632,
+          "shell_shown": 1,
+          "inner": 17,
+          "shell": 88,
+          "times": 10
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 30.7,
+          "p95_ms": 37.6,
+          "fps_all": [
+           29.7,
+           30.7,
+           31.8
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_Ashenreach_14_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 641,
+          "comps": 1631,
+          "shell_shown": 1,
+          "inner": 64,
+          "shell": 210,
+          "times": 11
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 30.7,
+          "p95_ms": 35.1,
+          "fps_all": [
+           29.2,
+           30.7,
+           31.5
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_Ashenreach_0_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 577,
+          "comps": 1612,
+          "shell_shown": 1,
+          "inner": 57,
+          "shell": 196,
+          "times": 12
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.7,
+          "p95_ms": 36.6,
+          "fps_all": [
+           28.9,
+           29.7,
+           30.2
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19a_modes30_Ashenreach_1_1.png",
+         "f_out": "leave building",
+         "left": true
+        }
+       ]
+      },
+      {
+       "mode": "immersive",
+       "built_s": 2.2,
+       "counts": {
+        "containers": 570,
+        "spots": 85,
+        "beds": 85,
+        "buildings": 111
+       },
+       "enterable": 85,
+       "drawn_inside": 1484,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "110": 1180
+       },
+       "square": {
+        "fps": 27.2,
+        "p95_ms": 40.6,
+        "fps_all": [
+         24.4,
+         27.2,
+         28.6
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 27.9,
+        "p95_ms": 39.1,
+        "fps_all": [
+         27.9,
+         27.9,
+         28.1
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 14,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 27.4,
+          "p95_ms": 43.6,
+          "fps_all": [
+           26.5,
+           27.4,
+           27.7
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Ashenreach_14_2.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.2,
+          "p95_ms": 38.6,
+          "fps_all": [
+           28.7,
+           29.2,
+           30.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Ashenreach_0_2.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 16.1,
+          "p95_ms": 79.0,
+          "fps_all": [
+           16.0,
+           16.1,
+           16.3
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19a_modes30_Ashenreach_1_2.png"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_a19a_modes30_Brokenspire_12_0.png",
+  "bs_a19a_modes30_Brokenspire_0_0.png",
+  "bs_a19a_modes30_Brokenspire_1_0.png",
+  "bs_a19a_modes30_Brokenspire_12_1.png",
+  "bs_a19a_modes30_Brokenspire_0_1.png",
+  "bs_a19a_modes30_Brokenspire_1_1.png",
+  "bs_a19a_modes30_Brokenspire_12_2.png",
+  "bs_a19a_modes30_Brokenspire_0_2.png",
+  "bs_a19a_modes30_Brokenspire_1_2.png",
+  "bs_a19a_modes30_VelMorrath_12_0.png",
+  "bs_a19a_modes30_VelMorrath_0_0.png",
+  "bs_a19a_modes30_VelMorrath_1_0.png",
+  "bs_a19a_modes30_VelMorrath_12_1.png",
+  "bs_a19a_modes30_VelMorrath_0_1.png",
+  "bs_a19a_modes30_VelMorrath_1_1.png",
+  "bs_a19a_modes30_VelMorrath_12_2.png",
+  "bs_a19a_modes30_VelMorrath_0_2.png",
+  "bs_a19a_modes30_VelMorrath_1_2.png",
+  "bs_a19a_modes30_Ashenreach_14_0.png",
+  "bs_a19a_modes30_Ashenreach_0_0.png",
+  "bs_a19a_modes30_Ashenreach_1_0.png",
+  "bs_a19a_modes30_Ashenreach_14_1.png",
+  "bs_a19a_modes30_Ashenreach_0_1.png",
+  "bs_a19a_modes30_Ashenreach_1_1.png",
+  "bs_a19a_modes30_Ashenreach_14_2.png",
+  "bs_a19a_modes30_Ashenreach_0_2.png",
+  "bs_a19a_modes30_Ashenreach_1_2.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
