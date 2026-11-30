@@ -9277,6 +9277,7 @@ def wild_iso19():
     k = ["isolated", "actors", "comps", "shell_shown", "shell", "times", "doors_open", "in", "within"]
     out = {a: int(b) for a, b in zip(k, p)}
     out["doors"] = p[9] if len(p) > 9 else ""
+    out["pc_actors"] = int(p[10]) if len(p) > 10 else -1; out["pc_comps"] = int(p[11]) if len(p) > 11 else -1
     return out
 def step_interior19w():
     """A wild building of Closed Structures its own space while she is in it with its doors shut (docs/improvements19_plan.md, piece 3;
@@ -9336,6 +9337,7 @@ def step_interior19w():
             yaw_in = math.degrees(math.atan2(-out.y, -out.x)); yaw_out = math.degrees(math.atan2(out.y, out.x))
             stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
             put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); yield from rwait(0.8)
+            v["before"] = wild_iso19()
             v["f_in"] = yield from door_f(d, out, False)
             yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
             yield from walk_to(V(b["x"], b["y"], 0), 6.0, 90.0)
@@ -9414,7 +9416,9 @@ def step_interior19w():
         v["open_ok"] = o.get("isolated") == 0 and o.get("doors_open", 0) > 0 and o.get("shell_shown") == 0
         v["pic_ok"] = "2" in dl and "0" in dl and abs(dl["2"][0] - dl["0"][0]) > 6.0
         v["fps_ok"] = len(f) == 3
-        v["out_ok"] = (v.get("out") or {}).get("level", {}).get("in") == -1 and (v.get("out") or {}).get("iso", {}).get("isolated") == 0
+        o2, b0 = (v.get("out") or {}).get("iso", {}), v.get("before") or {}
+        v["out_ok"] = ((v.get("out") or {}).get("level", {}).get("in") == -1 and o2.get("isolated") == 0
+                       and o2.get("pc_actors", -1) == b0.get("pc_actors", -2) and o2.get("pc_comps", -1) <= b0.get("pc_comps", -2))
         return v["iso_ok"] and v["open_ok"] and v["pic_ok"] and v["fps_ok"] and v["out_ok"]
     ok = "error" not in res and len(res["visits"]) == 2 and all([good(v) for v in res["visits"]])
     step_result("interior19w", ok, **res)

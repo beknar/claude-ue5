@@ -593,8 +593,12 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 		if (Op17 && Op17->Mesh) Keep17.Add(Op17->Mesh);
 		if (Fp17 && Fp17->Mesh) Keep17.Add(Fp17->Mesh);
 		TakeWildBatch17(Ri17, Rec.Batch, Snap17, Keep17);
+		RecordWildShell19(Ri17, Rec.Batch, Snap17, &Keep17);          // (the oven and fireplace stay the farm's: drawn in its copy too)
 		if (Windows18On()) AddWildBoards18(Ri17, Win18, nullptr, &Rec.Comps); else AddWildPanes17(Ri17, Win17, &Rec.Comps);
 	}
+	// (what it lays from here (a barn's stall fence) is its shell too: PR #159's review)
+	TMap<FString, int32> Snap19b;
+	for (const TPair<FString, TWeakObjectPtr<UInstancedStaticMeshComponent>>& Kv : Rec.Batch) if (const UInstancedStaticMeshComponent* Is = Kv.Value.Get()) Snap19b.Add(Kv.Key, Is->GetInstanceCount());
 	// ---- animals inside (a barn's stalls, a coop's hens): a fence across the far half, its gate by the front; the floor's height
 	// for their ground
 	const TArray<TPair<FString, int32>> In = RDWF11Animals(Pt.Animals);
@@ -639,6 +643,7 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 				const float Gm = (Ys + Mx.Y) * 0.5f;
 				Line(FVector2D(Mn.X, Ys), FVector2D(Xg, Ys));
 				Line(FVector2D(Xg, Ys), FVector2D(Xg, Gm - 65.f)); Line(FVector2D(Xg, Gm + 65.f), FVector2D(Xg, Mx.Y));
+				RecordWildShell19(Ri17, Rec.Batch, Snap19b);
 			}
 			const FVector2D Ctr = (SMin + SMax) * 0.5f, Half = (SMax - SMin) * 0.5f;
 			const FVector PenAt = At(Ctr.X, Ctr.Y, 2.f);

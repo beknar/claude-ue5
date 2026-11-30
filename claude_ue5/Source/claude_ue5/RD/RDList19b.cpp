@@ -19,8 +19,11 @@
 #include "HAL/IConsoleManager.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList19b, Log, All);
 
-void ARDDungeonGenerator::RecordWildShell19(int32 Ri, const TMap<FString, TWeakObjectPtr<UInstancedStaticMeshComponent>>& Batch, const TMap<FString, int32>& Snap0)
+void ARDDungeonGenerator::RecordWildShell19(int32 Ri, const TMap<FString, TWeakObjectPtr<UInstancedStaticMeshComponent>>& Batch, const TMap<FString, int32>& Snap0, const TArray<const UStaticMesh*>* Only)
 {
+	// (called three times for a building: its walls and roof as they are laid; what its furniture leaves in the farm's batches (the oven and
+	// the fireplace, Only); and what it lays after its furniture is taken (a barn's stall fence, in the batch of the yard's fences) (PR #159's
+	// review: hidden with the yard, the barn's fence vanished round her and its collision stayed))
 	// (the instances the farm's batches gained since the building began: its plinth, floor, walls, pillars, roof and gables; the hidden
 	// collider boxes (the batch key's last field "1": unseen) left out)
 	if (!WildBlds17.IsValidIndex(Ri)) return;
@@ -29,6 +32,7 @@ void ARDDungeonGenerator::RecordWildShell19(int32 Ri, const TMap<FString, TWeakO
 	{
 		const UInstancedStaticMeshComponent* Is = Kv.Value.Get();
 		if (!Is || !Is->GetStaticMesh() || Kv.Key.EndsWith(TEXT("|1"))) continue;
+		if (Only && !Only->Contains(Is->GetStaticMesh())) continue;
 		const int32* S0 = Snap0.Find(Kv.Key);
 		const int32 From = S0 ? *S0 : 0, To = Is->GetInstanceCount();
 		if (To <= From) continue;
@@ -164,6 +168,13 @@ FString ARDDungeonGenerator::GetWildIsolation19() const
 	if (WildBlds17.IsValidIndex(InWild17)) if (const ARDWildChunk* C = WildBlds17[InWild17].C.Get())
 		for (const ARDWildChunk::FDoor& D : C->Doors)
 			if (!D.bBox && WildInsideXY19(InWild17, D.At, 80.f)) Ds += FString::Printf(TEXT("%s%.0f:%.0f:%.2f:%.0f"), Ds.IsEmpty() ? TEXT("") : TEXT(";"), D.At.X, D.At.Y, D.Alpha, D.Target);
+	int32 PcA = -1, PcC = -1;
+	if (const APlayerController* Pc = UGameplayStatics::GetPlayerController(this, 0))
+	{
+		PcA = 0; for (const TObjectPtr<AActor>& A : Pc->HiddenActors) if (A) ++PcA;
+		PcC = 0; for (const TWeakObjectPtr<UPrimitiveComponent>& C : Pc->HiddenPrimitiveComponents) if (C.IsValid()) ++PcC;
+	}
+	Ds += FString::Printf(TEXT("|%d|%d"), PcA, PcC);
 	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%d|%s"), bWildIso19 ? 1 : 0, WildIso19Actors.Num(), WildIso19Comps.Num(), bShown ? 1 : 0,
 		WildBlds17.IsValidIndex(InWild17) ? WildBlds17[InWild17].NShell19 : 0, WildIso19Times, WildDoorsOpen19(InWild17), InWild17,
 		Her && WildBlds17.IsValidIndex(InWild17) && WildRoomAt17(InWild17, Her->GetActorLocation(), -20.f) ? 1 : 0, *Ds);

@@ -2380,7 +2380,7 @@ public:
 	void UnloadWild17();
 	void TickWildBld17(float Dt, const FVector& Her);
 	/** the user's of 2026-11-29, piece 3 (RD/RDList19b.cpp): a wild building its own space while she is in it with its doors shut */
-	void RecordWildShell19(int32 Ri, const TMap<FString, TWeakObjectPtr<class UInstancedStaticMeshComponent>>& Batch, const TMap<FString, int32>& Snap0);
+	void RecordWildShell19(int32 Ri, const TMap<FString, TWeakObjectPtr<class UInstancedStaticMeshComponent>>& Batch, const TMap<FString, int32>& Snap0, const TArray<const UStaticMesh*>* Only = nullptr);
 	void LayWildShell19(int32 Ri, AActor* A, USceneComponent* Root);
 	bool WildInsideXY19(int32 Ri, const FVector& P, float Pad) const;
 	int32 WildDoorsOpen19(int32 Ri) const;
