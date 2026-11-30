@@ -8436,7 +8436,7 @@ def step_building17():
             r["still_inside"] = section().town_building_at(a1) == e["i"]
             # (a window from inside: with its pane, and without it through the frame)
             ws = [str(l).split("|") for l in g.get_building_windows17(e["i"])]
-            # (a window with something to see: the street through its open frame with contrast (a grid's spread of 12 or more); a window
+            # (a window with something to see: the street through its open frame with contrast (a grid's spread of 20 or more); a window
             # onto a near wall is one flat colour both ways, and its correlation says nothing (the second run's -0.19 and -0.02); four tried)
             r["windows_tried"] = []
             for w in ws[:4]:
@@ -8461,7 +8461,7 @@ def step_building17():
                     spread = round((sum((x - m_) ** 2 for x in xs) / len(xs)) ** 0.5, 1)
                     c_, d_ = grid_corr(kit().grid(p_pane, bx, 6, 6, 2), go)
                     r["windows_tried"].append({"spread": spread, "corr": c_, "luma_diff": d_})
-                    if spread >= 12.0:
+                    if spread >= 20.0:          # (12.2 and 12.6 were near-flat views that correlate with nothing (0.18, 0.24); good views 28 to 75)
                         r["window_box"] = [round(v, 3) for v in bx]; r["view_corr"], r["view_luma_diff"], r["view_spread"] = c_, d_, spread
                         break
             # (out by the door from inside)
@@ -9086,7 +9086,19 @@ def with_windows17(step):
 
 
 # (the list of 2026-11-27's third phase: building17's views and panes17's pictures are list 17's windows)
-STEPS.update({"building17": with_windows17(step_building17), "panes17": with_windows17(step_panes17)})
+def with_town_drawn29(step):
+    """the street drawn round her inside a closed building (rd.Isolate17 0: building17 compares a pane's picture with the street seen
+    through the open frame, which the isolation of 2026-11-29 hides); put back after"""
+    def run_():
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Isolate17 0")
+        try:
+            yield from step()
+        finally:
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Isolate17 1")
+    return run_
+
+
+STEPS.update({"building17": with_windows17(with_town_drawn29(step_building17)), "panes17": with_windows17(step_panes17)})
 
 
 # ================================================================================================ the list of 2026-11-27's fourth phase
@@ -9460,3 +9472,153 @@ def step_gateprobe18():
 
 
 STEPS["gateprobe18"] = step_gateprobe18
+
+
+# ================================================================================================ the user's of 2026-11-29: a building's inside its own space
+def iso17():
+    p = str(G["gen"].get_isolation17()).split("|")
+    k = ["isolated", "actors", "comps", "shell_shown", "inner", "shell", "times"]
+    return {a: int(b) for a, b in zip(k, p)}
+def step_interior29():
+    """Closed Structures, a building's inside its own space (the user's of 2026-11-29: "the insides of structures do not get drawn. a new
+    level that represents the inside of that building is instanced when the player opens the door of that building and the player appears
+    inside of it"; RD/RDBuilding17.cpp, TownShellBuilding): Brokenspire on one seed, Immersive then Closed. In the town, Closed: every enterable
+    building's shell and inside recorded, nothing of the town's drawn within its walls under its roof (Immersive draws its floor and
+    furnishing there), its floor kept as hidden collision. Then a home and the tavern: F at the door from outside; inside, her level lays its
+    inside and a copy of its shell; with the door shut she is isolated (nothing outside drawn for her: a list of what is hidden, the shell copy
+    shown); with the door open the street is drawn and the copy hidden; shut again, isolated again. From the door, facing out of the open door
+    (rd.Isolate17 2, the outside hidden even with the door open, against 0): the townsfolk and wild chunks before her were rendered with 0 and
+    not with 2 (AActor.was_recently_rendered: the hiding measured by the renderer, not by our list). The frame rate inside, isolated and not.
+    F at the door from inside: she is out, nothing hidden"""
+    g = G["gen"]; res = {"buildings": []}; quiet(True)
+    seed0 = G["gi"].get_editor_property("town_seed")
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def built():
+        # (the town built again is done when no cover is up and its section is not building, still so 2 s later: a section read once, just
+        # after rebuild_town, said "not building" before the rebuild had begun, and the first visit came in the middle of it)
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        res["built_s"] = res.get("built_s", []) + [round(time.time() - t0, 1)]
+    def kind_of(i):
+        b = next((x for x in blds() if x["i"] == i), None)
+        return b["kind"] if b else "?"
+    try:
+        set_structures17(0); G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built(); g = G["gen"]
+        imm = {e["i"]: g.count_town_instances_inside17(e["i"], True) for e in enterable17()}
+        set_structures17(1); G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built(); g = G["gen"]
+        en = enterable17()
+        rows = []
+        for e in en:
+            n_, ns, ni = (int(x) for x in str(g.get_building_record17(e["i"])).split("|"))
+            rows.append({"i": e["i"], "furn": n_, "shell": ns, "inner": ni, "drawn": g.count_town_instances_inside17(e["i"], True), "all": g.count_town_instances_inside17(e["i"], False), "imm": imm.get(e["i"], -1)})
+        res["enterable"] = len(rows)
+        res["no_shell"] = [r["i"] for r in rows if r["shell"] <= 0][:8]; res["no_inner"] = [r["i"] for r in rows if r["inner"] <= 0][:8]
+        res["drawn_inside_closed"] = sum(r["drawn"] for r in rows); res["drawn_inside_immersive"] = sum(max(0, r["imm"]) for r in rows)
+        res["drawn_inside_blds"] = [r["i"] for r in rows if r["drawn"] > 0][:8]
+        res["collision_kept"] = sum(1 for r in rows if r["all"] > r["drawn"])
+        res["sample"] = rows[:4]
+        picks = []
+        for want in ("tavern", "home"):
+            e = next((x for x in en if kind_of(x["i"]) == want and x["i"] not in [p["i"] for p in picks]), None)
+            if e: picks.append(e)
+        for e in picks:
+            g = G["gen"]; S = section(); r = {"i": e["i"], "kind": kind_of(e["i"])}
+            # (the first visit after the town was built again found her in the square: the rebuilt town places her there once it is done; put
+            # before the door until she stays there)
+            stand = V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0); r["puts"] = 0
+            for _ in range(6):
+                r["puts"] += 1
+                put(stand, yaw=math.degrees(math.atan2(-e["out"].y, -e["out"].x)))
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.0)
+                h = G["pawn"].get_actor_location()
+                if math.hypot(h.x - stand.x, h.y - stand.y) < 60.0: break
+            # (F yields to someone standing at the door (BuildingDoorFirst17): asked again for up to 10 s)
+            tp = time.time(); r["prompt_tries"] = 0
+            while True:
+                r["prompt_tries"] += 1; r["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+                if r["prompt"].startswith("enter") or time.time() - tp > 10.0: break
+                yield from rwait(1.0)
+            t0 = time.time(); r["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+            while time.time() - t0 < 20 and bstate17()["in"] != e["i"]: yield
+            r["in_s"] = round(time.time() - t0, 2)
+            t2 = time.time()
+            while time.time() - t2 < 20 and g.is_cover_up16(): yield
+            yield from rwait(1.0)
+            r["inside"] = S.town_building_at(G["pawn"].get_actor_location()) == e["i"]
+            di = e["door_i"]
+            inner_pt = V(e["door"].x - e["out"].x * 120.0, e["door"].y - e["out"].y * 120.0, 100.0)
+            # (the door set to a state and read back: a push can be taken back by a resident at the door, or come while it swings)
+            def set_door(want):
+                n_ = 0
+                while S.is_target_open(True, di) != want and n_ < 4:
+                    S.push_door(di, inner_pt); n_ += 1; yield from rwait(1.5)
+                r.setdefault("door_pushes", []).append(n_)
+            yield from set_door(False)
+            r["shut"] = iso17(); r["door_open_at_shut"] = S.is_target_open(True, di)
+            # (a picture inside, facing in from the door)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(-e["out"].y, -e["out"].x)))); yield from wait(1.0)
+            f = yield from shot_file16(f"interior29_{e['i']}_in"); r["pic_in"] = os.path.basename(f) if f else None
+            # (the frame rate inside, isolated and not)
+            fr = {}
+            for k, v in (("isolated", 1), ("town_drawn", 0), ("isolated2", 1)):
+                unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Isolate17 {v}"); yield from rwait(1.2)
+                fr[k] = (yield from kit().frames(5.0))
+            r["fps"] = fr
+            # (the door opened: the street drawn, the copy hidden; shut again: isolated again)
+            yield from set_door(True)
+            r["open"] = iso17(); r["door_open"] = S.is_target_open(True, di)
+            # (facing out of the open door from just inside it: what the renderer drew of the outside, with the outside hidden (2) and not (0))
+            put(V(e["door"].x - e["out"].x * 80.0, e["door"].y - e["out"].y * 80.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)))
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(e["out"].y, e["out"].x))))
+            cand = []
+            for cls in (unreal.RDTownsfolk, unreal.RDWildChunk):
+                for a in unreal.GameplayStatics.get_all_actors_of_class(G["w"], cls):
+                    l = a.get_actor_location(); dx, dy = l.x - e["door"].x, l.y - e["door"].y; d = math.hypot(dx, dy)
+                    if 300.0 < d < 40000.0 and (dx * e["out"].x + dy * e["out"].y) / d > 0.85: cand.append(a)
+            seen = {}
+            for k, v in (("hidden2", 2), ("drawn0", 0)):
+                unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Isolate17 {v}"); yield from rwait(1.5)
+                seen[k] = sum(1 for a in cand if a.was_recently_rendered(0.3))
+                f = yield from shot_file16(f"interior29_{e['i']}_door{v}"); r["pic_door%d" % v] = os.path.basename(f) if f else None
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Isolate17 1")
+            r["out_candidates"] = len(cand); r["rendered"] = seen
+            yield from set_door(False)
+            r["shut_again"] = iso17()
+            # (out: F at the door from inside)
+            put(V(e["door"].x - e["out"].x * 60.0, e["door"].y - e["out"].y * 60.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
+            r["f_out"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.5)
+            r["after"] = iso17(); r["after_in"] = bstate17()["in"]
+            r["outside"] = S.town_building_at(G["pawn"].get_actor_location()) != e["i"]
+            res["buildings"].append(r)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Isolate17 1")
+        try: G["gen"].leave_building17()
+        except Exception: pass
+        set_structures17(cv0)
+        try: G["gen"].rebuild_town(seed0)
+        except Exception: pass
+        yield from rwait(2.5); refresh(); quiet(False)
+    bs = res["buildings"]
+    ok = ("error" not in res and res.get("enterable", 0) > 0 and not res.get("no_shell") and not res.get("no_inner")
+          and res.get("drawn_inside_closed") == 0 and res.get("drawn_inside_immersive", 0) > 0 and res.get("collision_kept", 0) > 0 and len(bs) == 2
+          and all(b.get("inside") and b["shut"]["isolated"] == 1 and b["shut"]["actors"] > 0 and b["shut"]["shell_shown"] == 1 and b["shut"]["inner"] > 0
+                  and b["shut"]["shell"] > 0 and b.get("door_open") and b["open"]["isolated"] == 0 and b["open"]["shell_shown"] == 0
+                  and b.get("out_candidates", 0) > 0 and b["rendered"]["drawn0"] > 0 and b["rendered"]["hidden2"] == 0
+                  and b["shut_again"]["isolated"] == 1 and b["after"]["isolated"] == 0 and b["after"]["actors"] == 0 and b["after"]["comps"] == 0
+                  and b.get("after_in") == -1 and b.get("outside") for b in bs))
+    step_result("interior29", ok, **res)
+
+
+STEPS["interior29"] = step_interior29
+

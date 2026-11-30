@@ -243,3 +243,11 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 
 - **A test that passes only on one kind of town proves nothing on the others**: `sleep10`'s "a keeper wakes to serve" had only ever met a trader with no bed. A keeper in bed served from it: F turned it to her and its next tick (after the panel, which pauses the game) took it out of bed. Put out of bed where it is woken (`FaceToward`), and awake while it faces her: its day's reset is past the facing's return. Pick the case the check is about (a keeper in bed) and record it.
 - **Read a body where it is drawn**: since the list of 2026-11-22's seventh phase an interior is hidden unless she is in it or sees in; a body behind its wall is not posed (it stood in its bed). Stand inside the building, and count one not drawn apart.
+
+## A closed building's inside its own space (the user's of 2026-11-29: `RD/RDBuilding17.cpp`, `TownShellBuilding`, `884 interior29`)
+
+- **Hide from one view, not from the world**: the outside is taken out of her view through her player controller's `HiddenActors` / `HiddenPrimitiveComponents` (only what this rule added is taken back out), so every rule that shows and hides townsfolk, interiors and LODs keeps working underneath. The town's shared instanced pieces are hidden whole, so the building's shell is drawn by a copy in its level while she is isolated.
+- **Measure hiding with the renderer**: `AActor.WasRecentlyRendered` facing out of an open door with the outside hidden (`rd.Isolate17 2`) against drawn (`0`), not the length of our own list.
+- **A rebuilt town is done when no cover is up and its section is not building, still so 2 s later**: read once right after `rebuild_town`, the section said "not building" before the rebuild began; a building entered then waited for a level that never came, and the cover waited for it until its minute ran out. A request for a building's level is given up after 15 s whatever else holds.
+- **A static piece will not attach to a movable root** ("AttachTo ... is not static"): the building level's root is static.
+- **A door pushed by a test is read back**: a resident at the door can take a push back; set it and check (`set_door`).

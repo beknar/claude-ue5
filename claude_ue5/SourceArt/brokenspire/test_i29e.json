@@ -1,0 +1,232 @@
+{
+ "tag": "i29e",
+ "plan": [
+  "interior29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "interior29",
+   "ok": true,
+   "buildings": [
+    {
+     "i": 1,
+     "kind": "tavern",
+     "puts": 1,
+     "prompt_tries": 1,
+     "prompt": "enter the tavern",
+     "f": "enter building",
+     "in_s": 0.4,
+     "inside": true,
+     "door_pushes": [
+      0,
+      1,
+      1
+     ],
+     "shut": {
+      "isolated": 1,
+      "actors": 647,
+      "comps": 1698,
+      "shell_shown": 1,
+      "inner": 65,
+      "shell": 216,
+      "times": 1
+     },
+     "door_open_at_shut": false,
+     "pic_in": "bs_i29e_interior29_1_in.png",
+     "fps": {
+      "isolated": {
+       "fps": 21.9,
+       "p95_ms": 59.5
+      },
+      "town_drawn": {
+       "fps": 17.9,
+       "p95_ms": 65.7
+      },
+      "isolated2": {
+       "fps": 21.5,
+       "p95_ms": 64.7
+      }
+     },
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 65,
+      "shell": 216,
+      "times": 2
+     },
+     "door_open": true,
+     "pic_door2": "bs_i29e_interior29_1_door2.png",
+     "pic_door0": "bs_i29e_interior29_1_door0.png",
+     "out_candidates": 12,
+     "rendered": {
+      "hidden2": 0,
+      "drawn0": 2
+     },
+     "shut_again": {
+      "isolated": 1,
+      "actors": 647,
+      "comps": 1704,
+      "shell_shown": 1,
+      "inner": 65,
+      "shell": 216,
+      "times": 4
+     },
+     "f_out": "leave building",
+     "after": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 0,
+      "shell": 0,
+      "times": 4
+     },
+     "after_in": -1,
+     "outside": true
+    },
+    {
+     "i": 11,
+     "kind": "home",
+     "puts": 1,
+     "prompt_tries": 1,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 0.67,
+     "inside": true,
+     "door_pushes": [
+      2,
+      1,
+      1
+     ],
+     "shut": {
+      "isolated": 1,
+      "actors": 741,
+      "comps": 1720,
+      "shell_shown": 1,
+      "inner": 31,
+      "shell": 128,
+      "times": 6
+     },
+     "door_open_at_shut": false,
+     "pic_in": "bs_i29e_interior29_11_in.png",
+     "fps": {
+      "isolated": {
+       "fps": 26.6,
+       "p95_ms": 48.1
+      },
+      "town_drawn": {
+       "fps": 19.3,
+       "p95_ms": 65.2
+      },
+      "isolated2": {
+       "fps": 27.6,
+       "p95_ms": 45.6
+      }
+     },
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 31,
+      "shell": 128,
+      "times": 7
+     },
+     "door_open": true,
+     "pic_door2": "bs_i29e_interior29_11_door2.png",
+     "pic_door0": "bs_i29e_interior29_11_door0.png",
+     "out_candidates": 2,
+     "rendered": {
+      "hidden2": 0,
+      "drawn0": 2
+     },
+     "shut_again": {
+      "isolated": 1,
+      "actors": 741,
+      "comps": 1711,
+      "shell_shown": 1,
+      "inner": 31,
+      "shell": 128,
+      "times": 9
+     },
+     "f_out": "leave building",
+     "after": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 0,
+      "shell": 0,
+      "times": 9
+     },
+     "after_in": -1,
+     "outside": true
+    }
+   ],
+   "built_s": [
+    76.2,
+    10.0
+   ],
+   "enterable": 76,
+   "no_shell": [],
+   "no_inner": [],
+   "drawn_inside_closed": 0,
+   "drawn_inside_immersive": 1260,
+   "drawn_inside_blds": [],
+   "collision_kept": 76,
+   "sample": [
+    {
+     "i": 0,
+     "furn": 26,
+     "shell": 238,
+     "inner": 78,
+     "drawn": 0,
+     "all": 65,
+     "imm": 66
+    },
+    {
+     "i": 1,
+     "furn": 50,
+     "shell": 216,
+     "inner": 65,
+     "drawn": 0,
+     "all": 48,
+     "imm": 49
+    },
+    {
+     "i": 2,
+     "furn": 9,
+     "shell": 140,
+     "inner": 36,
+     "drawn": 0,
+     "all": 26,
+     "imm": 33
+    },
+    {
+     "i": 3,
+     "furn": 12,
+     "shell": 158,
+     "inner": 43,
+     "drawn": 0,
+     "all": 35,
+     "imm": 48
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_i29e_interior29_1_in.png",
+  "bs_i29e_interior29_1_door2.png",
+  "bs_i29e_interior29_1_door0.png",
+  "bs_i29e_interior29_11_in.png",
+  "bs_i29e_interior29_11_door2.png",
+  "bs_i29e_interior29_11_door0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

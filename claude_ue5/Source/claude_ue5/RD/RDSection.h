@@ -849,7 +849,10 @@ public:
 	/** the list of 2026-11-26's fifth phase (RDBuilding17.cpp): an enterable building's furnishing recorded, not drawn, in Closed Structures (its
 	 *  level lays it): its pieces by mesh, material and collision, its blueprint props */
 	struct FBldRecPiece17 { UStaticMesh* Mesh = nullptr; UMaterialInterface* Mat = nullptr; bool bCol = false, bSmall = false; float Cull = 0.f; TArray<FTransform> T; };
-	struct FBldRec17 { TMap<FString, FBldRecPiece17> Pieces; TArray<TPair<TObjectPtr<UClass>, FTransform>> Actors; int32 N = 0; };
+	/** (the user's of 2026-11-29: a closed building's inside a level of its own) Shell: its walls, windows, pillars and roof, drawn in the
+	 *  town and copied for its level (shown there while its door is shut and the town is not drawn); Inner: its floor and storeys, kept
+	 *  in the town only as hidden collision and drawn by its level */
+	struct FBldRec17 { TMap<FString, FBldRecPiece17> Pieces; TArray<TPair<TObjectPtr<UClass>, FTransform>> Actors; int32 N = 0; TMap<FString, FBldRecPiece17> Shell, Inner; int32 NShell = 0, NInner = 0; };
 	TMap<int32, FBldRec17> BldRec17;
 	/** the record's meshes, materials and classes held for the collector (PR #141's review: its own pointers are plain) */
 	UPROPERTY(Transient) TArray<TObjectPtr<UObject>> BldRecRefs17;
@@ -861,6 +864,10 @@ public:
 	bool RecordsBuilding17(int32 BI) const;
 	void RecordPiece17(int32 BI, UStaticMesh* Mesh, UMaterialInterface* Mat, bool bCol, bool bSmall, float Cull, const FTransform& W);
 	void RecordActor17(int32 BI, UClass* Class, const FTransform& W);
+	/** while a closed building's shell is laid (TownShellBuilding): its index, and what is being laid (1 its shell, 2 its inside) */
+	int32 Shell17Bld = -1;
+	uint8 Shell17Kind = 0;
+	void RecordShell17(int32 BI, bool bInner, UStaticMesh* Mesh, UMaterialInterface* Mat, const FTransform& W);
 	FString StoreWord17(int32 BI) const;
 	int32 ShopOrder17(int32 BI) const;
 	int32 GondolaOf17(int32 Kind) const;

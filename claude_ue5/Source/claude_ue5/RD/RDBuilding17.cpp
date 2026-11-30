@@ -31,11 +31,15 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/WorldSettings.h"
+#include "EngineUtils.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDBuilding17, Log, All);
 
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDStructures17(TEXT("rd.Structures17"), -1, TEXT("Structures: Immersive Interiors (0), Closed Structures (1), or the Options page's choice (-1); read when a town is built"));
+	TAutoConsoleVariable<int32> CVarRDIsolate17(TEXT("rd.Isolate17"), 1, TEXT("Closed Structures: inside a building with its door shut, nothing outside it is drawn (1), the town drawn as before (0), or (tests) nothing outside drawn even with the door open (2)"));
 	const FIntPoint RDB17Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 }
 
@@ -76,6 +80,18 @@ void ARDSection::RecordPiece17(int32 BI, UStaticMesh* Mesh, UMaterialInterface* 
 	P.Mesh = Mesh; P.Mat = Mat; P.bCol = bCol; P.bSmall = bSmall; P.Cull = Cull;
 	P.T.Add(W);
 	++R.N;
+}
+
+void ARDSection::RecordShell17(int32 BI, bool bInner, UStaticMesh* Mesh, UMaterialInterface* Mat, const FTransform& W)
+{
+	FBldRec17& R = BldRec17.FindOrAdd(BI);
+	if (Mesh) BldRecRefs17.AddUnique(Mesh);
+	if (Mat) BldRecRefs17.AddUnique(Mat);
+	const FString Key = FString::Printf(TEXT("%s|%s"), Mesh ? *Mesh->GetPathName() : TEXT("-"), Mat ? *Mat->GetPathName() : TEXT("-"));
+	FBldRecPiece17& P = (bInner ? R.Inner : R.Shell).FindOrAdd(Key);
+	P.Mesh = Mesh; P.Mat = Mat; P.bCol = false; P.bSmall = false; P.Cull = 0.f;
+	P.T.Add(W);
+	++(bInner ? R.NInner : R.NShell);
 }
 
 void ARDSection::RecordActor17(int32 BI, UClass* Class, const FTransform& W)
@@ -169,6 +185,12 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
 	// (a town built again, or gone: its building's level goes)
 	if (Building17For.Get() != S) { if (InBuilding17 >= 0 || PendingBuilding17 >= 0 || BuildingActor17) UnloadBuilding17(); Building17For = S; }
+	// (a level asked for and never come is given up whatever else holds (the 2026-11-29 test: asked while the town was being built again, it
+	// waited for good, and the loading cover with it until its minute ran out))
+	if (PendingBuilding17 >= 0 && FPlatformTime::Seconds() - Building17Asked > 15.0 && !(BuildingStream17 && BuildingStream17->GetLoadedLevel() && BuildingStream17->IsLevelVisible()))
+	{
+		UE_LOG(LogRDBuilding17, Warning, TEXT("RDBUILDING17 the level never came: given up")); PendingBuilding17 = -1; UnloadBuilding17(); return;
+	}
 	if (!S || !Her) return;
 	// ---- the level asked for, loaded: its furnishing laid, the outside captured for its windows, she put inside its door
 	if (PendingBuilding17 >= 0)
@@ -185,7 +207,8 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 		FActorSpawnParameters Sp; Sp.OverrideLevel = Lv; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		AActor* A = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Sp);
 		if (!A) { UnloadBuilding17(); return; }
-		USceneComponent* Root = NewObject<USceneComponent>(A, TEXT("Root")); A->SetRootComponent(Root); Root->RegisterComponent();
+		USceneComponent* Root = NewObject<USceneComponent>(A, TEXT("Root")); Root->SetMobility(EComponentMobility::Static);          // (its pieces are static: a movable root refused them ("AttachTo ... is not static"))
+		A->SetRootComponent(Root); Root->RegisterComponent();
 		BuildingActor17 = A; Building17Pieces = 0; Building17Panes = 0;
 		if (const ARDSection::FBldRec17* R = S->BldRec17.Find(BI))
 		{
@@ -208,6 +231,31 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 			}
 			for (const TPair<TObjectPtr<UClass>, FTransform>& Ac : R->Actors)
 				if (Ac.Key) if (AActor* Pa = GetWorld()->SpawnActor<AActor>(Ac.Key, Ac.Value, Sp)) { Pa->AttachToActor(A, FAttachmentTransformRules::KeepWorldTransform); ++Building17Pieces; }
+			// (the user's of 2026-11-29: its floor and storeys, which the town keeps only as hidden collision, drawn here; and a copy of its
+			// shell, shown while the door is shut and the town is not drawn for her (IsolateBuilding17); neither collides: the town's does)
+			BuildingShell17.Reset(); Building17Inner = 0; Building17Shell = 0;
+			auto Lay = [&](const TMap<FString, ARDSection::FBldRecPiece17>& Map, bool bShellCopy)
+			{
+				for (const TPair<FString, ARDSection::FBldRecPiece17>& Kv : Map)
+				{
+					const ARDSection::FBldRecPiece17& P = Kv.Value;
+					if (!P.Mesh) continue;
+					UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(A);
+					H->SetStaticMesh(P.Mesh);
+					if (P.Mat) for (int32 Sl = 0; Sl < P.Mesh->GetStaticMaterials().Num(); ++Sl) H->SetMaterial(Sl, P.Mat);
+					H->SetMobility(EComponentMobility::Static);
+					H->SetupAttachment(Root);
+					H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					H->ComponentTags.Add(bShellCopy ? TEXT("RDShell17") : TEXT("RDInner17"));          // (not its furnishing: GetBuildingPieces17)
+					if (bShellCopy) H->SetVisibility(false);          // (shown once she is isolated)
+					H->RegisterComponent();
+					for (const FTransform& T : P.T) H->AddInstance(T, true);
+					A->AddInstanceComponent(H);
+					if (bShellCopy) { BuildingShell17.Add(H); Building17Shell += P.T.Num(); } else Building17Inner += P.T.Num();
+				}
+			};
+			Lay(R->Inner, false);
+			Lay(R->Shell, true);
 		}
 		// (the list of 2026-11-27: glass left as it is, every other window boarded on its inside; no street captured)
 		Building17Boards18 = Windows18On() ? LayInnerBoards18(S, BI, A) : 0;
@@ -248,10 +296,25 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 		}
 		bBuilding17Walked = false;
 		InBuilding17 = BI;
+		bIsolated17 = false; Isolate17T = 0.f;          // (isolated by the next tick, once she stands inside)
 		Building17LoadMs = (float)((FPlatformTime::Seconds() - Building17Asked) * 1000.0);
 		++Building17Entered;
 		UE_LOG(LogRDBuilding17, Log, TEXT("RDBUILDING17 in %d: %d pieces, %d panes, %.0f ms"), BI, Building17Pieces, Building17Panes, Building17LoadMs);
 		return;
+	}
+	// ---- inside: the outside not drawn while its door is shut (twice a second; the list of what is outside made again each second, for
+	// those who walk in or out)
+	if (InBuilding17 >= 0 && S->TownBlds.IsValidIndex(InBuilding17))
+	{
+		Isolate17T -= Dt;
+		if (Isolate17T <= 0.f)
+		{
+			const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
+			const int32 Cv = CVarRDIsolate17.GetValueOnGameThread();
+			const bool bWant = Cv == 2 || (Cv != 0 && !(B.Door >= 0 && S->IsDoorOpenIndex(B.Door)));
+			IsolateBuilding17(bWant);
+			Isolate17T = 0.5f;
+		}
 	}
 	if (!bTown || !S->BldClosed17) return;
 	// ---- walked in at a door left open: entered; walked from the one she is in into the next: that one; walked out: left
@@ -286,6 +349,8 @@ bool ARDDungeonGenerator::LeaveBuilding17()
 
 void ARDDungeonGenerator::UnloadBuilding17()
 {
+	IsolateBuilding17(false);
+	BuildingShell17.Reset(); Building17Inner = 0; Building17Shell = 0;
 	if (AActor* A = BuildingActor17.Get()) A->Destroy();
 	BuildingActor17 = nullptr;
 	if (ULevelStreamingDynamic* L = BuildingStream17.Get()) { L->SetShouldBeLoaded(false); L->SetShouldBeVisible(false); L->SetIsRequestingUnloadAndRemoval(true); }
@@ -343,6 +408,109 @@ void ARDDungeonGenerator::CaptureBuildingView17(int32 BI)
 	Building17ViewAt = FVector(Ctr.X, Ctr.Y, S->GetActorLocation().Z + 160.f);
 }
 
+// ================================================================================================ the inside, its own space
+namespace
+{
+	/** a building's walls' box in the world, Margin out from them (negative: in) */
+	FBox RDB17Box(const ARDSection* S, const ARDSection::FTownBld& B, float Tile, float Margin)
+	{
+		const FVector A = S->LocalToWorld(B.Min), C = S->LocalToWorld(B.Max - FIntPoint(1, 1));
+		const FVector Lo(FMath::Min(A.X, C.X), FMath::Min(A.Y, C.Y), -1e7), Hi(FMath::Max(A.X, C.X), FMath::Max(A.Y, C.Y), 1e7);
+		const float H = Tile * 0.5f + Margin;
+		return FBox(Lo - FVector(H, H, 0.f), Hi + FVector(H, H, 0.f));
+	}
+}
+
+void ARDDungeonGenerator::IsolateBuilding17(bool bOn)
+{
+	// (what this added to her hidden lists is taken out again first: only ours, never what another rule hid)
+	APlayerController* Pc = UGameplayStatics::GetPlayerController(this, 0);
+	if (Pc)
+	{
+		if (Isolated17Actors.Num() > 0) Pc->HiddenActors.RemoveAll([this](const TObjectPtr<AActor>& A) { return !A || Isolated17Actors.Contains(TWeakObjectPtr<AActor>(A.Get())); });
+		if (Isolated17Comps.Num() > 0) Pc->HiddenPrimitiveComponents.RemoveAll([this](const TWeakObjectPtr<UPrimitiveComponent>& C) { return !C.IsValid() || Isolated17Comps.Contains(C); });
+	}
+	Isolated17Actors.Reset(); Isolated17Comps.Reset();
+	const bool bWas = bIsolated17;
+	bIsolated17 = false;
+	ARDSection* S = GetSection(FIntPoint::ZeroValue);
+	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
+	AActor* Lv = BuildingActor17.Get();
+	if (bOn && Pc && S && Her && Lv && S->TownBlds.IsValidIndex(InBuilding17))
+	{
+		// (kept: her and what she holds, the building's level, and whatever stands within its walls (its people, containers, door, fires);
+		// the section, the generator and the world's settings (which own effects spawned at a place) are judged component by component, the
+		// town's shared instanced pieces hidden whole: the building's own shell is the level's copy now)
+		const FBox Box = RDB17Box(S, S->TownBlds[InBuilding17], TileSize, 60.f);
+		auto Inside = [&Box](const FVector& P) { return Box.IsInsideXY(P); };
+		auto Ours = [Her, Lv](const AActor* A)
+		{
+			for (const AActor* X = A; X; X = X->GetAttachParentActor()) if (X == Her || X == Lv) return true;
+			return false;
+		};
+		AActor* Ws = GetWorld()->GetWorldSettings();
+		for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+		{
+			AActor* A = *It;
+			if (!A || Ours(A) || A == Pc || A->IsA<APlayerController>()) continue;
+			if (A == S || A == this || A == Ws)
+			{
+				TInlineComponentArray<UPrimitiveComponent*> Ps(A);
+				const TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>>* Own = S->TownBldIsm16.Find(InBuilding17);
+				for (UPrimitiveComponent* C : Ps)
+				{
+					if (!C || !C->IsVisible()) continue;
+					const bool bIsm = C->IsA<UInstancedStaticMeshComponent>();
+					if (bIsm && Own && Own->Contains(TWeakObjectPtr<UInstancedStaticMeshComponent>(Cast<UInstancedStaticMeshComponent>(C)))) continue;
+					if (!bIsm && Inside(C->Bounds.Origin)) continue;
+					Isolated17Comps.Add(C); Pc->HiddenPrimitiveComponents.Add(C);
+				}
+				continue;
+			}
+			if (!A->FindComponentByClass<UPrimitiveComponent>()) continue;
+			if (Inside(A->GetActorLocation())) continue;
+			Isolated17Actors.Add(A); Pc->HiddenActors.Add(A);
+		}
+		bIsolated17 = true;
+		if (!bWas) ++Isolated17Times;
+	}
+	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (UInstancedStaticMeshComponent* C = W.Get()) C->SetVisibility(bIsolated17);
+	if (bWas != bIsolated17) UE_LOG(LogRDBuilding17, Log, TEXT("RDBUILDING17 %s: %d actors, %d components hidden"), bIsolated17 ? TEXT("isolated") : TEXT("open to the street"), Isolated17Actors.Num(), Isolated17Comps.Num());
+}
+
+FString ARDDungeonGenerator::GetIsolation17() const
+{
+	bool bShown = false;
+	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (const UInstancedStaticMeshComponent* C = W.Get()) bShown |= C->IsVisible();
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d"), bIsolated17 ? 1 : 0, Isolated17Actors.Num(), Isolated17Comps.Num(), bShown ? 1 : 0, Building17Inner, Building17Shell, Isolated17Times);
+}
+
+FString ARDDungeonGenerator::GetBuildingRecord17(int32 BI) const
+{
+	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
+	const ARDSection::FBldRec17* R = S ? S->BldRec17.Find(BI) : nullptr;
+	return R ? FString::Printf(TEXT("%d|%d|%d"), R->N, R->NShell, R->NInner) : FString(TEXT("0|0|0"));
+}
+
+int32 ARDDungeonGenerator::CountTownInstancesInside17(int32 BI, bool bVisibleOnly) const
+{
+	// (the town's own instances standing within a building's walls, 40 cm in from them: its floor, its storeys, its furniture as the town
+	// draws them (Immersive Interiors), none in Closed Structures)
+	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
+	if (!S || !S->TownBlds.IsValidIndex(BI)) return -1;
+	const FBox Box = RDB17Box(S, S->TownBlds[BI], TileSize, -40.f);
+	// (under its roof: the roof is its shell, drawn by the town)
+	const double Top = S->GetActorLocation().Z + 2.0 + S->TownBlds[BI].Storeys * 300.0 - 20.0;
+	int32 N = 0;
+	TInlineComponentArray<UInstancedStaticMeshComponent*> Is(S);
+	for (const UInstancedStaticMeshComponent* C : Is)
+	{
+		if (!C || (bVisibleOnly && (!C->IsVisible() || C->bHiddenInGame))) continue;
+		for (int32 I = 0; I < C->GetInstanceCount(); ++I) { FTransform T; C->GetInstanceTransform(I, T, true); if (Box.IsInsideXY(T.GetLocation()) && T.GetLocation().Z < Top) ++N; }
+	}
+	return N;
+}
+
 // ================================================================================================ the tests
 void ARDDungeonGenerator::SetBuildingPanes17(bool bShow)
 {
@@ -383,7 +551,11 @@ TArray<FString> ARDDungeonGenerator::GetBuildingPieces17(int32 BI, bool bLevel) 
 		if (const AActor* A = BuildingActor17.Get())
 		{
 			TInlineComponentArray<UInstancedStaticMeshComponent*> Is(A);
-			for (const UInstancedStaticMeshComponent* C : Is) for (int32 I = 0; I < C->GetInstanceCount(); ++I) { FTransform T; C->GetInstanceTransform(I, T, true); Line(C->GetStaticMesh(), T); }
+			for (const UInstancedStaticMeshComponent* C : Is)
+			{
+				if (C->ComponentHasTag(TEXT("RDShell17")) || C->ComponentHasTag(TEXT("RDInner17"))) continue;          // (its furnishing only)
+				for (int32 I = 0; I < C->GetInstanceCount(); ++I) { FTransform T; C->GetInstanceTransform(I, T, true); Line(C->GetStaticMesh(), T); }
+			}
 		}
 		return Out;
 	}

@@ -583,6 +583,33 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollisio
 		return true;
 	}
 	if (!P->Mesh) return true;
+	// (the user's of 2026-11-29: a closed building's inside is its own level's: its shell drawn here and copied for the level; its floor
+	// and storeys only hidden collision here (residents still walk them), drawn by the level)
+	if (Shell17Bld >= 0 && Shell17Kind != 0 && !P->bHidden && RecordsBuilding17(Shell17Bld))
+	{
+		RecordShell17(Shell17Bld, Shell17Kind == 2, P->Mesh, P->Material, W);
+		if (Shell17Kind == 2)
+		{
+			if (P->bCollision && !bForceNoCollision)
+			{
+				PendingHidden.FindOrAdd(P->Mesh).Add(W);
+				if (!HismsHidden.Contains(P->Mesh))
+				{
+					UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(this, NAME_None, RF_Transactional);
+					H->SetStaticMesh(P->Mesh);
+					H->SetMobility(EComponentMobility::Static);
+					H->SetupAttachment(RootComponent);
+					H->SetCollisionProfileName(TEXT("BlockAll"));
+					H->SetVisibility(false); H->SetHiddenInGame(true); H->SetCastShadow(false);
+					H->RegisterComponent();
+					AddInstanceComponent(H);
+					HismsHidden.Add(P->Mesh, H);
+				}
+			}
+			++NumInstances;
+			return true;
+		}
+	}
 	// (the list of 2026-11-26's fifth phase: a closed building's furnishing recorded, laid by its own level (RDBuilding17.cpp))
 	if (Bld16 >= 0 && !P->bHidden && RecordsBuilding17(Bld16))
 	{

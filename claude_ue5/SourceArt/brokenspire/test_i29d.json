@@ -1,0 +1,544 @@
+{
+ "tag": "i29d",
+ "plan": [
+  "interior29",
+  "building17",
+  "closed17"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "interior29",
+   "ok": false,
+   "buildings": [
+    {
+     "i": 1,
+     "kind": "tavern",
+     "puts": 1,
+     "prompt_tries": 1,
+     "prompt": "enter the tavern",
+     "f": "enter building",
+     "in_s": 0.26,
+     "inside": true,
+     "shut": {
+      "isolated": 1,
+      "actors": 663,
+      "comps": 1751,
+      "shell_shown": 1,
+      "inner": 65,
+      "shell": 216,
+      "times": 1
+     },
+     "door_open_at_shut": false,
+     "pic_in": "bs_i29d_interior29_1_in.png",
+     "fps": {
+      "isolated": {
+       "fps": 9.7,
+       "p95_ms": 133.8
+      },
+      "town_drawn": {
+       "fps": 7.5,
+       "p95_ms": 150.3
+      },
+      "isolated2": {
+       "fps": 9.8,
+       "p95_ms": 122.5
+      }
+     },
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 65,
+      "shell": 216,
+      "times": 2
+     },
+     "door_open": true,
+     "pic_door2": "bs_i29d_interior29_1_door2.png",
+     "pic_door0": "bs_i29d_interior29_1_door0.png",
+     "out_candidates": 62,
+     "rendered": {
+      "hidden2": 0,
+      "drawn0": 13
+     },
+     "shut_again": {
+      "isolated": 1,
+      "actors": 663,
+      "comps": 1758,
+      "shell_shown": 1,
+      "inner": 65,
+      "shell": 216,
+      "times": 4
+     },
+     "f_out": "leave building",
+     "after": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 0,
+      "shell": 0,
+      "times": 4
+     },
+     "after_in": -1,
+     "outside": true
+    },
+    {
+     "i": 12,
+     "kind": "home",
+     "puts": 1,
+     "prompt_tries": 1,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 1.86,
+     "inside": true,
+     "shut": {
+      "isolated": 1,
+      "actors": 675,
+      "comps": 1774,
+      "shell_shown": 1,
+      "inner": 21,
+      "shell": 98,
+      "times": 5
+     },
+     "door_open_at_shut": false,
+     "pic_in": "bs_i29d_interior29_12_in.png",
+     "fps": {
+      "isolated": {
+       "fps": 27.3,
+       "p95_ms": 47.1
+      },
+      "town_drawn": {
+       "fps": 24.7,
+       "p95_ms": 55.6
+      },
+      "isolated2": {
+       "fps": 30.2,
+       "p95_ms": 37.1
+      }
+     },
+     "open": {
+      "isolated": 1,
+      "actors": 675,
+      "comps": 1782,
+      "shell_shown": 1,
+      "inner": 21,
+      "shell": 98,
+      "times": 6
+     },
+     "door_open": false,
+     "pic_door2": "bs_i29d_interior29_12_door2.png",
+     "pic_door0": "bs_i29d_interior29_12_door0.png",
+     "out_candidates": 15,
+     "rendered": {
+      "hidden2": 0,
+      "drawn0": 6
+     },
+     "shut_again": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 21,
+      "shell": 98,
+      "times": 6
+     },
+     "f_out": "leave building",
+     "after": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 0,
+      "shell": 0,
+      "times": 6
+     },
+     "after_in": -1,
+     "outside": true
+    }
+   ],
+   "built_s": [
+    78.8,
+    10.6
+   ],
+   "enterable": 73,
+   "no_shell": [],
+   "no_inner": [],
+   "drawn_inside_closed": 0,
+   "drawn_inside_immersive": 2149,
+   "drawn_inside_blds": [],
+   "collision_kept": 73,
+   "sample": [
+    {
+     "i": 0,
+     "furn": 32,
+     "shell": 276,
+     "inner": 91,
+     "drawn": 0,
+     "all": 67,
+     "imm": 94
+    },
+    {
+     "i": 1,
+     "furn": 46,
+     "shell": 216,
+     "inner": 65,
+     "drawn": 0,
+     "all": 51,
+     "imm": 98
+    },
+    {
+     "i": 2,
+     "furn": 10,
+     "shell": 146,
+     "inner": 37,
+     "drawn": 0,
+     "all": 30,
+     "imm": 37
+    },
+    {
+     "i": 3,
+     "furn": 13,
+     "shell": 128,
+     "inner": 31,
+     "drawn": 0,
+     "all": 19,
+     "imm": 33
+    }
+   ]
+  },
+  {
+   "step": "building17",
+   "ok": true,
+   "buildings": [
+    {
+     "city": "Brokenspire",
+     "i": 12,
+     "kind": "home",
+     "label": "home",
+     "rec": 17,
+     "windows": 17,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 0.26,
+     "state": {
+      "closed": 1,
+      "in": 12,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 17,
+      "panes": 17,
+      "load_ms": 234,
+      "capture_ms": 23,
+      "entered": 3,
+      "vx": 9750,
+      "vy": -3900,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 8.3,
+     "walked_m": 4.04,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 34.8,
+       "corr": 0.861,
+       "luma_diff": 15.3
+      }
+     ],
+     "window_box": [
+      0.399,
+      0.354,
+      0.539,
+      0.604
+     ],
+     "view_corr": 0.861,
+     "view_luma_diff": 15.3,
+     "view_spread": 34.8,
+     "prompt_out": "leave the home",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0
+    },
+    {
+     "city": "Brokenspire",
+     "i": 1,
+     "kind": "tavern",
+     "label": "tavern",
+     "rec": 46,
+     "windows": 25,
+     "prompt": "enter the tavern",
+     "f": "enter building",
+     "in_s": 0.26,
+     "state": {
+      "closed": 1,
+      "in": 1,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 46,
+      "panes": 25,
+      "load_ms": 234,
+      "capture_ms": 40,
+      "entered": 4,
+      "vx": -1800,
+      "vy": 10200,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 10.9,
+     "walked_m": 3.95,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 16.7,
+       "corr": 0.705,
+       "luma_diff": 2.5
+      },
+      {
+       "spread": 37.8,
+       "corr": 0.899,
+       "luma_diff": 3.2
+      }
+     ],
+     "window_box": [
+      0.399,
+      0.0,
+      0.54,
+      0.139
+     ],
+     "view_corr": 0.899,
+     "view_luma_diff": 3.2,
+     "view_spread": 37.8,
+     "prompt_out": "leave the tavern",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0
+    },
+    {
+     "city": "Brokenspire",
+     "i": 3,
+     "kind": "store",
+     "label": "store",
+     "rec": 13,
+     "windows": 19,
+     "prompt": "enter the store",
+     "f": "enter building",
+     "in_s": 0.34,
+     "state": {
+      "closed": 1,
+      "in": 3,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 13,
+      "panes": 19,
+      "load_ms": 306,
+      "capture_ms": 31,
+      "entered": 5,
+      "vx": 2250,
+      "vy": 300,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 8.38,
+     "walked_m": 1.5,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 24.2,
+       "corr": 0.868,
+       "luma_diff": 2.5
+      }
+     ],
+     "window_box": [
+      0.399,
+      0.354,
+      0.54,
+      0.604
+     ],
+     "view_corr": 0.868,
+     "view_luma_diff": 2.5,
+     "view_spread": 24.2,
+     "prompt_out": "leave the store",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0,
+     "walked_in": true,
+     "walked_out": true
+    },
+    {
+     "city": "Vel Morrath",
+     "i": 13,
+     "kind": "home",
+     "label": "home",
+     "rec": 9,
+     "windows": 14,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 0.47,
+     "state": {
+      "closed": 1,
+      "in": 13,
+      "pending": -1,
+      "loaded": 1,
+      "pieces": 9,
+      "panes": 14,
+      "load_ms": 399,
+      "capture_ms": 39,
+      "entered": 7,
+      "vx": 2732300,
+      "vy": 3751500,
+      "vz": 160
+     },
+     "inside": true,
+     "level_same": true,
+     "cover_s": 12.13,
+     "walked_m": 3.99,
+     "still_inside": true,
+     "windows_tried": [
+      {
+       "spread": 35.5,
+       "corr": 0.804,
+       "luma_diff": 17.3
+      }
+     ],
+     "window_box": [
+      0.4,
+      0.394,
+      0.541,
+      0.644
+     ],
+     "view_corr": 0.804,
+     "view_luma_diff": 17.3,
+     "view_spread": 35.5,
+     "prompt_out": "leave the home",
+     "f_out": "leave building",
+     "after": {
+      "in": -1,
+      "loaded": 0
+     },
+     "out_off_m": 0.0
+    }
+   ],
+   "enterable": 73,
+   "kinds": [
+    "barracks",
+    "chapel",
+    "healer",
+    "home",
+    "smithy",
+    "store",
+    "storehouse",
+    "tavern",
+    "temple",
+    "witch's hut"
+   ],
+   "record_same": 73,
+   "record_differs": [],
+   "recorded_pieces": 941,
+   "drawn_pieces": 941,
+   "closed_batches_in_town": 0,
+   "buildings_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "views_measured": 4
+  },
+  {
+   "step": "closed17",
+   "ok": true,
+   "immersive_line": [
+    "Immersive Interiors",
+    "Every building has its rooms in the town: walk in at its door, see in at its windows."
+   ],
+   "note_cursor": [
+    7,
+    6,
+    8,
+    6
+   ],
+   "note_skipped": true,
+   "immersive": {
+    "containers": 524,
+    "spots": 73,
+    "beds": 73,
+    "buildings": 129
+   },
+   "immersive_closed": 0,
+   "closed_line": [
+    "Closed Structures",
+    "Each building a closed shell; its door opens a level of its own. Windows show pictures."
+   ],
+   "closed_state": 1,
+   "closed": {
+    "containers": 524,
+    "spots": 73,
+    "beds": 73,
+    "buildings": 129
+   },
+   "enterable": 73,
+   "batches_in_town": 0,
+   "tavern_f": "enter building",
+   "innkeeper_hidden": false,
+   "innkeeper_f": "bark",
+   "store_f": "enter building",
+   "counter_f": "store",
+   "counter_title": "The general store",
+   "counter_lines": 54,
+   "container_looted_closed": true,
+   "container": 105,
+   "load_chosen": true,
+   "loaded_off_door_m": 0.0,
+   "loaded_yaw_off": 0.0,
+   "loaded_in": -1,
+   "back_state": 0,
+   "back_line": [
+    "Immersive Interiors",
+    "Every building has its rooms in the town: walk in at its door, see in at its windows."
+   ],
+   "container_looted_immersive": true,
+   "immersive_again": {
+    "containers": 524,
+    "spots": 73,
+    "beds": 73,
+    "buildings": 129
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_i29d_interior29_1_in.png",
+  "bs_i29d_interior29_1_door2.png",
+  "bs_i29d_interior29_1_door0.png",
+  "bs_i29d_interior29_12_in.png",
+  "bs_i29d_interior29_12_door2.png",
+  "bs_i29d_interior29_12_door0.png",
+  "bs_i29d_building17_Brokenspire_12_0_pane.png",
+  "bs_i29d_building17_Brokenspire_12_0_open.png",
+  "bs_i29d_building17_Brokenspire_1_0_pane.png",
+  "bs_i29d_building17_Brokenspire_1_0_open.png",
+  "bs_i29d_building17_Brokenspire_1_1_pane.png",
+  "bs_i29d_building17_Brokenspire_1_1_open.png",
+  "bs_i29d_building17_Brokenspire_3_0_pane.png",
+  "bs_i29d_building17_Brokenspire_3_0_open.png",
+  "bs_i29d_building17_VelMorrath_13_0_pane.png",
+  "bs_i29d_building17_VelMorrath_13_0_open.png"
+ ],
+ "error": null,
+ "saves_put_back": 2,
+ "windows_shown_again": 2
+}
