@@ -54,7 +54,7 @@ void ARDDungeonGenerator::LayWildShell19(int32 Ri, AActor* A, USceneComponent* R
 		UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(A);
 		H->SetStaticMesh(P.Mesh);
 		if (P.Mat) H->SetMaterial(0, P.Mat);
-		H->SetMobility(EComponentMobility::Static);
+		H->SetMobility(EComponentMobility::Movable);          // (seen through as the towns' copy is: RDList19c.cpp)
 		H->SetupAttachment(Root);
 		H->SetCollisionResponseToAllChannels(ECR_Ignore);
 		H->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);

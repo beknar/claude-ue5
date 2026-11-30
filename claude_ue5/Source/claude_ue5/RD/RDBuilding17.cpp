@@ -243,7 +243,9 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 					UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(A);
 					H->SetStaticMesh(P.Mesh);
 					if (P.Mat) for (int32 Sl = 0; Sl < P.Mesh->GetStaticMaterials().Num(); ++Sl) H->SetMaterial(Sl, P.Mat);
-					H->SetMobility(EComponentMobility::Static);
+					// (the shell's copy movable from the start: the see-through rule shrinks its pieces (RDList19c.cpp), and a static component
+					// made movable then is made again whole, a hitch on every way in)
+					H->SetMobility(bShellCopy ? EComponentMobility::Movable : EComponentMobility::Static);
 					H->SetupAttachment(Root);
 					H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					if (bShellCopy) { H->SetCollisionResponseToAllChannels(ECR_Ignore); H->SetCollisionResponseToChannel(ECC_Camera, ECR_Block); }          // (the camera's only, while shown)
