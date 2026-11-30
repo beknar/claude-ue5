@@ -123,8 +123,12 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		if (bWild)
 		{
 			for (const FRDWildTown& T : Wild->Towns)
+			{
 				for (const TCHAR* K : { TEXT("square"), TEXT("street") })
 					for (const float H : { 12.f, 0.f }) { FPerf16Place Pl; Pl.Kind = K; Pl.Name = T.Name; Pl.SiteM = T.Site; Pl.Hour = H; Perf16Places.Add(Pl); }
+				// (the user's of 2026-11-29, piece 5: inside a home at noon, RDList19d.cpp)
+				FPerf16Place Ph; Ph.Kind = TEXT("home"); Ph.Name = T.Name; Ph.SiteM = T.Site; Ph.Hour = 12.f; Perf16Places.Add(Ph);
+			}
 			for (int32 B = 0; B < Wild->Biomes.Num(); ++B)
 			{
 				// (its nearest five sites to Brokenspire, nearest first: a site with no dry ground to stand on gives way to the next (PR #111's review))
@@ -162,7 +166,8 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		}
 	};
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	const bool bCity = Pl.Kind == TEXT("square") || Pl.Kind == TEXT("street");
+	const bool bHome = Pl.Kind == TEXT("home");
+	const bool bCity = Pl.Kind == TEXT("square") || Pl.Kind == TEXT("street") || bHome;
 	const bool bRun = Pl.Kind == TEXT("run");
 	switch (Perf16Stage)
 	{
@@ -171,6 +176,9 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		// (there: a city by the map's travel (forced: a run cannot wait out a fight), a biome by the map's put-down (the run goes on from
 		// where the biome's stand was); the hour, clear weather, held)
 		bool bOk = true;
+		// (out of a building's level she stood in for the place before; a home's stand chosen afresh)
+		if (InBuilding17 >= 0) LeaveBuilding17();
+		Perf19Bld = -1; bPerf19Asked = false;
 		if (bCity) { if (TownName != Pl.Name) { bTravelForced = true; bOk = WildTravelToTown(Pl.Name); bTravelForced = false; } }
 		else if (Pl.Kind == TEXT("biome"))
 		{
@@ -194,6 +202,15 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		if (bBusy) { Perf16Ready = 0.f; return; }
 		Perf16Ready += Dt;
 		if (Perf16Ready < 2.f) return;
+		if (bHome)
+		{
+			// (the home nearest the square, entered by its door in Closed Structures: its own place every run, not a replayed one)
+			const int32 Hm = PerfHome19(P, PC);
+			if (Hm < 0) { Next(Hm == -2 ? TEXT("its home not recorded for Closed Structures") : Hm == -3 ? TEXT("its home's level never came") : TEXT("no enterable home")); return; }
+			if (Hm == 0) return;
+			Perf16Stage = 2; Perf16T = 0.f;
+			return;
+		}
 		if (Pl.bFixed && !bRun)
 		{
 			P->SetActorLocation(Pl.At, false, nullptr, ETeleportType::TeleportPhysics);
@@ -231,7 +248,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		const FVector At = P->GetActorLocation();
 		RDPerf16Write(Perf16File, FString::Printf(TEXT("place|%s|%s|%.0f|%.0f|%.0f|%.0f|%.1f"), *Pl.Kind, *Pl.Name, Pl.Hour, At.X, At.Y, At.Z, P->GetActorRotation().Yaw));
 		if (bRun && PlayerCombat) PlayerCombat->SetRunMode(true);
-		Perf16Stage = 3; Perf16T = 0.f; Perf16Frames.Reset(); Perf16Game = Perf16Draw = Perf16Rhi = Perf16Gpu = 0.0; Perf16From = At;
+		Perf16Stage = 3; Perf16T = 0.f; Perf16Frames.Reset(); Perf16Game = Perf16Draw = Perf16Rhi = Perf16Gpu = 0.0; Perf16From = At; Perf19IsoN = 0;
 		Perf16Last = At; Perf16SecPos = At; Perf16SecT = 0.f; Perf16Turned = -10.f;
 		return;
 	}
@@ -261,6 +278,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 			}
 		}
 		Perf16Frames.Add(Dt);
+		if (bHome && bIsolated17) ++Perf19IsoN;          // (the share of the home's frames she was isolated in)
 		Perf16Game += FPlatformTime::ToMilliseconds(GGameThreadTime); Perf16Draw += FPlatformTime::ToMilliseconds(GRenderThreadTime);
 		Perf16Rhi += FPlatformTime::ToMilliseconds(GRHIThreadTime); Perf16Gpu += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0));
 		const int32 N = Perf16Frames.Num();
@@ -276,6 +294,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		const FString L = FString::Printf(TEXT("perf|%s|%s|%.0f|%.1f|%.1f|%.1f|%.2f|%.2f|%.2f|%.2f|%d|%.0f|%.0f|%s|%.0f"), *Pl.Kind, *Pl.Name, Pl.Hour, N / FMath::Max(Sum, 1e-6), Pct(0.95f), Pct(0.99f),
 			Perf16Game / N, Perf16Draw / N, Perf16Rhi / N, Perf16Gpu / N, N, Her.X / 100.0, Her.Y / 100.0, *Biome, bRun ? FVector::Dist2D(Her, Perf16From) / 100.0 : 0.0);
 		RDPerf16Write(Perf16File, L);
+		if (Pl.Kind == TEXT("home")) RDPerf16Write(Perf16File, PerfHomeLine19(Pl.Name));          // (which home, and whether she stood in its level, isolated)
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 %s"), *L);
 		// (its picture after the measure: the capture's stall falls outside the measured frames (PR #111's review))
 		if (!bRun)

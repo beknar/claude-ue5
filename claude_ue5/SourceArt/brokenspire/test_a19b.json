@@ -1,0 +1,1107 @@
+{
+ "tag": "a19b",
+ "plan": [
+  "modes30@Graymourne+Kethrys_Spire+Heaven"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "modes30",
+   "ok": true,
+   "cities": {
+    "Graymourne": {
+     "seed": 826680001,
+     "reads": [
+      {
+       "mode": "immersive",
+       "built_s": 2.5,
+       "counts": {
+        "containers": 676,
+        "spots": 112,
+        "beds": 112,
+        "buildings": 128
+       },
+       "enterable": 103,
+       "drawn_inside": 1910,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "127": 101
+       },
+       "square": {
+        "fps": 4.6,
+        "p95_ms": 303.0,
+        "fps_all": [
+         4.4,
+         4.6,
+         4.6
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 4.4,
+        "p95_ms": 255.5,
+        "fps_all": [
+         4.0,
+         4.4,
+         5.4
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 14,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.1,
+          "p95_ms": 53.6,
+          "fps_all": [
+           10.1,
+           29.1,
+           30.2
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Graymourne_14_0.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 20.6,
+          "p95_ms": 66.1,
+          "fps_all": [
+           20.0,
+           20.6,
+           20.6
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Graymourne_0_0.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 11.9,
+          "p95_ms": 103.3,
+          "fps_all": [
+           11.2,
+           11.9,
+           14.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Graymourne_1_0.png"
+        }
+       ]
+      },
+      {
+       "mode": "closed",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 676,
+        "spots": 112,
+        "beds": 112,
+        "buildings": 128
+       },
+       "enterable": 103,
+       "drawn_inside": 0,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "127": 101
+       },
+       "square": {
+        "fps": 6.2,
+        "p95_ms": 179.8,
+        "fps_all": [
+         5.7,
+         6.2,
+         6.2
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 8.0,
+        "p95_ms": 146.3,
+        "fps_all": [
+         7.8,
+         8.0,
+         8.1
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 14,
+         "kind": "home",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 537,
+          "comps": 1579,
+          "shell_shown": 1,
+          "inner": 26,
+          "shell": 116,
+          "times": 2
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 37.2,
+          "p95_ms": 30.6,
+          "fps_all": [
+           36.9,
+           37.2,
+           38.9
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_Graymourne_14_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 536,
+          "comps": 1575,
+          "shell_shown": 1,
+          "inner": 78,
+          "shell": 238,
+          "times": 3
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 36.3,
+          "p95_ms": 31.1,
+          "fps_all": [
+           35.5,
+           36.3,
+           38.9
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_Graymourne_0_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 525,
+          "comps": 1564,
+          "shell_shown": 1,
+          "inner": 73,
+          "shell": 230,
+          "times": 4
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 35.1,
+          "p95_ms": 31.6,
+          "fps_all": [
+           35.0,
+           35.1,
+           35.6
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_Graymourne_1_1.png",
+         "f_out": "leave building",
+         "left": true
+        }
+       ]
+      },
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 676,
+        "spots": 112,
+        "beds": 112,
+        "buildings": 128
+       },
+       "enterable": 103,
+       "drawn_inside": 1910,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "127": 101
+       },
+       "square": {
+        "fps": 7.8,
+        "p95_ms": 145.2,
+        "fps_all": [
+         7.7,
+         7.8,
+         7.9
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 16.8,
+        "p95_ms": 105.7,
+        "fps_all": [
+         8.2,
+         16.8,
+         21.2
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 14,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 21.9,
+          "p95_ms": 56.1,
+          "fps_all": [
+           21.7,
+           21.9,
+           28.3
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Graymourne_14_2.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.6,
+          "p95_ms": 50.7,
+          "fps_all": [
+           29.5,
+           29.6,
+           30.4
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Graymourne_0_2.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 12.5,
+          "p95_ms": 98.2,
+          "fps_all": [
+           12.3,
+           12.5,
+           12.7
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Graymourne_1_2.png"
+        }
+       ]
+      }
+     ]
+    },
+    "Kethrys Spire": {
+     "seed": 826680001,
+     "reads": [
+      {
+       "mode": "immersive",
+       "built_s": 2.2,
+       "counts": {
+        "containers": 374,
+        "spots": 83,
+        "beds": 83,
+        "buildings": 103
+       },
+       "enterable": 97,
+       "drawn_inside": 1688,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "102": 401
+       },
+       "square": {
+        "fps": 13.2,
+        "p95_ms": 88.7,
+        "fps_all": [
+         13.2,
+         13.2,
+         13.2
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 18.8,
+        "p95_ms": 65.6,
+        "fps_all": [
+         18.4,
+         18.8,
+         19.6
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 18,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.4,
+          "p95_ms": 38.1,
+          "fps_all": [
+           28.4,
+           29.4,
+           29.9
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_KethrysSpire_18_0.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 14.3,
+          "p95_ms": 91.2,
+          "fps_all": [
+           14.3,
+           14.3,
+           14.3
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_KethrysSpire_0_0.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 19.6,
+          "p95_ms": 93.2,
+          "fps_all": [
+           11.4,
+           19.6,
+           26.4
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_KethrysSpire_1_0.png"
+        }
+       ]
+      },
+      {
+       "mode": "closed",
+       "built_s": 2.5,
+       "counts": {
+        "containers": 374,
+        "spots": 83,
+        "beds": 83,
+        "buildings": 103
+       },
+       "enterable": 97,
+       "drawn_inside": 0,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "102": 401
+       },
+       "square": {
+        "fps": 22.0,
+        "p95_ms": 58.6,
+        "fps_all": [
+         12.7,
+         22.0,
+         22.5
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 13.0,
+        "p95_ms": 92.2,
+        "fps_all": [
+         12.7,
+         13.0,
+         13.0
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 18,
+         "kind": "home",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 1,
+         "iso": {
+          "isolated": 1,
+          "actors": 743,
+          "comps": 1263,
+          "shell_shown": 1,
+          "inner": 26,
+          "shell": 116,
+          "times": 6
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 2,
+         "fps": {
+          "fps": 30.0,
+          "p95_ms": 39.1,
+          "fps_all": [
+           29.4,
+           30.0,
+           31.9
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_KethrysSpire_18_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 673,
+          "comps": 1271,
+          "shell_shown": 1,
+          "inner": 78,
+          "shell": 238,
+          "times": 8
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 30.2,
+          "p95_ms": 37.6,
+          "fps_all": [
+           29.2,
+           30.2,
+           31.4
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_KethrysSpire_0_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 662,
+          "comps": 1258,
+          "shell_shown": 1,
+          "inner": 57,
+          "shell": 196,
+          "times": 9
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 29.9,
+          "p95_ms": 36.2,
+          "fps_all": [
+           29.9,
+           29.9,
+           30.3
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_KethrysSpire_1_1.png",
+         "f_out": "leave building",
+         "left": true
+        }
+       ]
+      },
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 374,
+        "spots": 83,
+        "beds": 83,
+        "buildings": 103
+       },
+       "enterable": 97,
+       "drawn_inside": 1737,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "102": 401
+       },
+       "square": {
+        "fps": 13.7,
+        "p95_ms": 88.2,
+        "fps_all": [
+         13.6,
+         13.7,
+         14.1
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 13.0,
+        "p95_ms": 95.2,
+        "fps_all": [
+         11.9,
+         13.0,
+         13.3
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 18,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 17.5,
+          "p95_ms": 70.6,
+          "fps_all": [
+           17.3,
+           17.5,
+           17.8
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_KethrysSpire_18_2.png"
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 23.9,
+          "p95_ms": 58.6,
+          "fps_all": [
+           18.0,
+           23.9,
+           30.6
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_KethrysSpire_0_2.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 14.0,
+          "p95_ms": 89.7,
+          "fps_all": [
+           13.7,
+           14.0,
+           14.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_KethrysSpire_1_2.png"
+        }
+       ]
+      }
+     ]
+    },
+    "Heaven": {
+     "seed": 826680001,
+     "reads": [
+      {
+       "mode": "immersive",
+       "built_s": 2.2,
+       "counts": {
+        "containers": 153,
+        "spots": 352,
+        "beds": 352,
+        "buildings": 105
+       },
+       "enterable": 95,
+       "drawn_inside": 8298,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "104": 392
+       },
+       "square": {
+        "fps": 25.3,
+        "p95_ms": 43.6,
+        "fps_all": [
+         18.9,
+         25.3,
+         25.4
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 27.0,
+        "p95_ms": 39.6,
+        "fps_all": [
+         26.8,
+         27.0,
+         27.2
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 41,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 26.4,
+          "p95_ms": 41.6,
+          "fps_all": [
+           26.1,
+           26.4,
+           28.0
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Heaven_41_0.png",
+         "upper": {
+          "z": 404,
+          "fps": {
+           "fps": 23.8,
+           "p95_ms": 47.1,
+           "fps_all": [
+            21.7,
+            23.8,
+            25.7
+           ],
+           "rereads": 0
+          },
+          "pic": "bs_a19b_modes30_Heaven_41_up_0.png"
+         }
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 28.0,
+          "p95_ms": 38.2,
+          "fps_all": [
+           27.1,
+           28.0,
+           28.5
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Heaven_0_0.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 26.7,
+          "p95_ms": 40.1,
+          "fps_all": [
+           25.9,
+           26.7,
+           26.9
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Heaven_1_0.png"
+        }
+       ]
+      },
+      {
+       "mode": "closed",
+       "built_s": 2.2,
+       "counts": {
+        "containers": 153,
+        "spots": 352,
+        "beds": 352,
+        "buildings": 105
+       },
+       "enterable": 95,
+       "drawn_inside": 0,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "104": 392
+       },
+       "square": {
+        "fps": 24.3,
+        "p95_ms": 47.1,
+        "fps_all": [
+         11.9,
+         24.3,
+         25.0
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 26.2,
+        "p95_ms": 41.6,
+        "fps_all": [
+         26.1,
+         26.2,
+         26.3
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 41,
+         "kind": "home",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 582,
+          "comps": 712,
+          "shell_shown": 1,
+          "inner": 77,
+          "shell": 101,
+          "times": 11
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 27.7,
+          "p95_ms": 42.1,
+          "fps_all": [
+           27.7,
+           27.7,
+           28.9
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_Heaven_41_1.png",
+         "upper": {
+          "z": 404,
+          "fps": {
+           "fps": 27.8,
+           "p95_ms": 41.6,
+           "fps_all": [
+            27.2,
+            27.8,
+            28.3
+           ],
+           "rereads": 0
+          },
+          "iso": {
+           "isolated": 1,
+           "actors": 593,
+           "comps": 710,
+           "shell_shown": 1,
+           "inner": 77,
+           "shell": 101,
+           "times": 11
+          },
+          "pic": "bs_a19b_modes30_Heaven_41_up_1.png"
+         },
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 593,
+          "comps": 737,
+          "shell_shown": 1,
+          "inner": 154,
+          "shell": 177,
+          "times": 12
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 26.8,
+          "p95_ms": 41.6,
+          "fps_all": [
+           26.2,
+           26.8,
+           27.8
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_Heaven_0_1.png",
+         "f_out": "leave building",
+         "left": true
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "f": "enter building",
+         "entered": true,
+         "door_pushes": 0,
+         "iso": {
+          "isolated": 1,
+          "actors": 578,
+          "comps": 726,
+          "shell_shown": 1,
+          "inner": 49,
+          "shell": 142,
+          "times": 13
+         },
+         "door_open_at_iso": false,
+         "iso_tries": 1,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 26.6,
+          "p95_ms": 40.6,
+          "fps_all": [
+           26.3,
+           26.6,
+           26.8
+          ],
+          "rereads": 0
+         },
+         "iso_after": 1,
+         "door_open_after": false,
+         "pic": "bs_a19b_modes30_Heaven_1_1.png",
+         "f_out": "leave building",
+         "left": true
+        }
+       ]
+      },
+      {
+       "mode": "immersive",
+       "built_s": 2.1,
+       "counts": {
+        "containers": 153,
+        "spots": 352,
+        "beds": 352,
+        "buildings": 105
+       },
+       "enterable": 95,
+       "drawn_inside": 8311,
+       "drawn_inside_unread": 0,
+       "never_closed_drawn": {
+        "104": 392
+       },
+       "square": {
+        "fps": 5.2,
+        "p95_ms": 217.3,
+        "fps_all": [
+         4.9,
+         5.2,
+         5.2
+        ],
+        "rereads": 0
+       },
+       "street_at": [
+        3000,
+        0
+       ],
+       "street": {
+        "fps": 6.2,
+        "p95_ms": 173.8,
+        "fps_all": [
+         6.1,
+         6.2,
+         6.7
+        ],
+        "rereads": 0
+       },
+       "visits": [
+        {
+         "i": 41,
+         "kind": "home",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 8.5,
+          "p95_ms": 139.4,
+          "fps_all": [
+           8.1,
+           8.5,
+           15.4
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Heaven_41_2.png",
+         "upper": {
+          "z": 404,
+          "fps": {
+           "fps": 15.9,
+           "p95_ms": 80.2,
+           "fps_all": [
+            15.6,
+            15.9,
+            16.1
+           ],
+           "rereads": 0
+          },
+          "pic": "bs_a19b_modes30_Heaven_41_up_2.png"
+         }
+        },
+        {
+         "i": 0,
+         "kind": "temple",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 18.4,
+          "p95_ms": 80.7,
+          "fps_all": [
+           15.2,
+           18.4,
+           27.6
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Heaven_0_2.png"
+        },
+        {
+         "i": 1,
+         "kind": "tavern",
+         "door_pushes": 0,
+         "fps_reads": 1,
+         "fps": {
+          "fps": 9.5,
+          "p95_ms": 137.6,
+          "fps_all": [
+           8.3,
+           9.5,
+           9.7
+          ],
+          "rereads": 0
+         },
+         "pic": "bs_a19b_modes30_Heaven_1_2.png"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_a19b_modes30_Graymourne_14_0.png",
+  "bs_a19b_modes30_Graymourne_0_0.png",
+  "bs_a19b_modes30_Graymourne_1_0.png",
+  "bs_a19b_modes30_Graymourne_14_1.png",
+  "bs_a19b_modes30_Graymourne_0_1.png",
+  "bs_a19b_modes30_Graymourne_1_1.png",
+  "bs_a19b_modes30_Graymourne_14_2.png",
+  "bs_a19b_modes30_Graymourne_0_2.png",
+  "bs_a19b_modes30_Graymourne_1_2.png",
+  "bs_a19b_modes30_KethrysSpire_18_0.png",
+  "bs_a19b_modes30_KethrysSpire_0_0.png",
+  "bs_a19b_modes30_KethrysSpire_1_0.png",
+  "bs_a19b_modes30_KethrysSpire_18_1.png",
+  "bs_a19b_modes30_KethrysSpire_0_1.png",
+  "bs_a19b_modes30_KethrysSpire_1_1.png",
+  "bs_a19b_modes30_KethrysSpire_18_2.png",
+  "bs_a19b_modes30_KethrysSpire_0_2.png",
+  "bs_a19b_modes30_KethrysSpire_1_2.png",
+  "bs_a19b_modes30_Heaven_41_0.png",
+  "bs_a19b_modes30_Heaven_41_up_0.png",
+  "bs_a19b_modes30_Heaven_0_0.png",
+  "bs_a19b_modes30_Heaven_1_0.png",
+  "bs_a19b_modes30_Heaven_41_1.png",
+  "bs_a19b_modes30_Heaven_41_up_1.png",
+  "bs_a19b_modes30_Heaven_0_1.png",
+  "bs_a19b_modes30_Heaven_1_1.png",
+  "bs_a19b_modes30_Heaven_41_2.png",
+  "bs_a19b_modes30_Heaven_41_up_2.png",
+  "bs_a19b_modes30_Heaven_0_2.png",
+  "bs_a19b_modes30_Heaven_1_2.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
