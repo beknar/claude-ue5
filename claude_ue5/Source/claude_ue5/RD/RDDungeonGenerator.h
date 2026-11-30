@@ -2418,6 +2418,24 @@ public:
 	float Building17LoadMs = 0.f, Building17CaptureMs = 0.f;
 	FVector Building17ViewAt = FVector::ZeroVector;
 	bool bBuilding17Walked = false;
+	/** the user's of 2026-11-29 (RDBuilding17.cpp): a closed building's inside its own space. While she is in it with its door shut, nothing
+	 *  outside it is drawn for her (her player controller's hidden actors and components: the town, the wilds, everyone outside), and the
+	 *  level's copy of its shell closes it in; with the door open the street is drawn again and the copy hidden. rd.Isolate17 0: never */
+	void IsolateBuilding17(bool bOn);
+	TSet<TWeakObjectPtr<AActor>> Isolated17Actors;
+	TSet<TWeakObjectPtr<UPrimitiveComponent>> Isolated17Comps;
+	/** her view's wish this frame: the door shut (neither open nor opening) and she under the building's roof */
+	bool WantIsolation17(const class ARDSection* S, const APawn* Her) const;
+	TArray<TWeakObjectPtr<class UInstancedStaticMeshComponent>> BuildingShell17;
+	bool bIsolated17 = false;
+	float Isolate17T = 0.f;
+	int32 Building17Inner = 0, Building17Shell = 0, Isolated17Times = 0;
+	/** tests: "<isolated>|<actors hidden>|<components hidden>|<shell copy shown>|<inner pieces laid>|<shell pieces laid>|<times isolated>";
+	 *  a building's record, "<furnishing>|<shell>|<inside>"; the town's drawn instances standing inside a building's walls (40 cm in from
+	 *  them, any height), visible ones only or all */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") FString GetIsolation17() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") FString GetBuildingRecord17(int32 BI) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") int32 CountTownInstancesInside17(int32 BI, bool bVisibleOnly) const;
 	/** the list of 2026-11-27's fifth phase (RDList18d.cpp, 951 gates): the towns' gates' designs (rd.Gates18), one a town from a permutation of
 	 *  the game's world seed; a test's choice of one (GateDesignTest18, -1 none) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDGateDesign18> GateDesigns18;

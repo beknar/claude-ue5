@@ -1424,11 +1424,17 @@ void ARDSection::TownShellBuilding(int32 BI)
 		return FTransform(FRotator(0, Ow.Rotation().Yaw, 0), TownBldPoint(B, P.X, P.Y, Z));
 	};
 	const bool bBurnt = B.State == 1, bBoarded = B.State == 2;
+	// (the user's of 2026-11-29: Closed Structures: an enterable building's inside is its own level's: its floor and storeys laid here as
+	// hidden collision only and drawn by its level; its shell drawn here and copied for the level (AddPiece, RDBuilding17.cpp))
+	Shell17Bld = RecordsBuilding17(BI) ? BI : -1;
+	ON_SCOPE_EXIT { Shell17Bld = -1; Shell17Kind = 0; };
 	// ---- floor
+	Shell17Kind = 2;
 	for (int32 I = 0; I < Nx; ++I)
 		for (int32 J = 0; J < Ny; ++J)
 			AddPieceAt(TownPiece(B, TEXT("Floor")), TownBldPoint(B, (I + 0.5f) * M - Hx, (J + 0.5f) * M - Hy, 2.f), Yaw0 + 90.f * R.RandRange(0, 3));
 	// ---- walls, storey by storey (a burned house loses some, the upper storey most)
+	Shell17Kind = 1;
 	struct FSide { FVector2D Out; int32 N; };
 	const FSide Sides[4] = { { FVector2D(1, 0), Ny }, { FVector2D(-1, 0), Ny }, { FVector2D(0, 1), Nx }, { FVector2D(0, -1), Nx } };
 	const FName Win2 = Generator->Piece(TownPiece(B, TEXT("WallWindow2"))) ? TownPiece(B, TEXT("WallWindow2")) : TownPiece(B, TEXT("WallWindow"));
@@ -1488,7 +1494,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 			for (int32 St = 0; St < B.Storeys; ++St)
 				AddPiece(TownPiece(B, TEXT("Pillar")), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, Cx * Hx, Cy * Hy, 2.f + St * WH)));
 	// (the list of 2026-11-22's twentieth phase: Heaven's floors between the storeys, its stair and lift core)
-	if (B.Style >= 7) HeavenStoreys20(BI);
+	if (B.Style >= 7) { Shell17Kind = 2; HeavenStoreys20(BI); Shell17Kind = 1; }
 	// ---- the roof: a gable along the building's longer side (none for a burned house: charred beams and a few rafters)
 	const float Top = 2.f + B.Storeys * WH;
 	// (Heaven: a flat roof with a parapet, a tower's floors over its lobby (RDHeaven.cpp), instead of the gable)
@@ -1533,6 +1539,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) AddPiece(TownPiece(B, TEXT("Wall")), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
 			}
 		}
+	Shell17Kind = 2;          // (its torch's sconce is its inside too (its flame and light stay the town's, shown while she is in it); its sign is the town's)
 	// (a torch inside beside the door of every building someone can be in: the store and the storehouse had none of the
 	// dungeon furnishing's, and their keepers stood in the dark; the town's lights burn while someone awake is inside)
 	// (Heaven's buildings: a white ceiling light, not a burning sconce)
@@ -1540,6 +1547,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 		AddLight(TownBldPoint(B, Hx - 160.f, (DoorK + 0.5f) * M - Hy, 270.f), FLinearColor(0.95f, 0.97f, 1.f), 120.f, 1000.f, false, 0.f);
 	else if (!bBurnt && !bBoarded)
 		AddTorch(TownBldPoint(B, Hx - 24.f, (DoorK + 0.5f) * M - Hy - 115.f, 235.f), Yaw0 + 180.f, 110.f);
+	Shell17Kind = 0;
 	// a burned house: rubble and charred beams inside
 	if (bBurnt)
 		for (int32 K = 0; K < 3 + Nx * Ny / 6; ++K)

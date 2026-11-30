@@ -20,13 +20,21 @@ in the new mode. Everything else stays as it was: the town's seed, its buildings
 
 > Each building a closed shell; its door opens a level of its own. Its windows are glass, or boarded up.
 
-- The town draws each building as a closed shell: its walls, roof, door and windows. Its furniture is recorded when the town is built,
-  but not drawn in the town (`RD/RDBuilding17.cpp`). The buildings, their containers and the places of work, beds and stalls are the same
-  as in Immersive Interiors.
+- The town draws each building as a closed shell: its walls, roof, door and windows, and nothing of its inside. Its furniture, floor,
+  storeys and the sconce by its door are recorded when the town is built, not drawn in the town (`RD/RDBuilding17.cpp`); its floor and
+  storeys stay in the town as hidden collision, so its people still walk them. The buildings, their containers and the places of work,
+  beds and stalls are the same as in Immersive Interiors.
 - **Its door opens a level of its own.** F at a building's door streams in the building level (`town_building`) at the building's place,
-  lays its recorded furniture, lights and containers in it, and puts her inside the door. The town's people who live or work there are
-  inside with her: the innkeeper behind the bar, the trader at the counter, sleepers in their beds. Containers looted inside stay looted
-  in either mode.
+  lays its recorded inside in it (floor, storeys, furniture) with its lights and containers, and puts her inside the door. The town's
+  people who live or work there are inside with her: the innkeeper behind the bar, the trader at the counter, sleepers in their beds.
+  Containers looted inside stay looted in either mode.
+- **Inside is its own space** (the user's of 2026-11-29). While she is in a building with its door shut, nothing outside it is drawn
+  for her: the town, the wilds, the people outside. The building's level then lays a copy of its shell round her. The game outside goes
+  on as before; only her view changes. From the moment the door starts to open until it has shut again she sees the street through it,
+  and the copy is hidden; on Heaven's roofs (above the building's top storey) the city is drawn. Inside, the copy stops the camera, so
+  in a small room the camera stays closer than in Immersive Interiors, where the see-through rule lets it out past a wall.
+  `rd.Isolate17 0` draws the town round her as before. A known limit: the flame and light of the sconce by a building's door stay the
+  town's, while the sconce is drawn by the level, so from the street, through an open door, that flame has no sconce under it.
 - **Its windows are glass or boarded up** (the list of 2026-11-27: `RD/RDList18b.cpp`, `951 windows`). A building with glass, Heaven's,
   keeps its glass: dark, metallic and opaque, reflecting the street, from outside and from inside. Every other window is boarded over its
   whole opening, outside and inside: rows of planks and a board across, sized to the opening measured on the window piece's own faces.
