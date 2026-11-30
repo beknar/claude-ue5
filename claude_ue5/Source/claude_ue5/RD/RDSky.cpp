@@ -410,22 +410,26 @@ void ARDDungeonGenerator::ApplySky7()
 		const float Want = FMath::Max(bPortNear ? 1.f - FMath::Clamp((LoadedTownDistM - 700.f) / 900.f, 0.f, 1.f) : 0.f, bWild ? WildMistWant : 0.f);
 		PortFog = FMath::FInterpConstantTo(PortFog, Want, 1.f, 0.04f);
 	}
+	// (the user's of 2026-11-29, piece 2: inside a building the fog the world thickens round her eases out within half a second (this is
+	// called four times a second), and back as she goes out (RD/RDList19.cpp))
+	Indoor19 = FMath::FInterpConstantTo(Indoor19, IsHerIndoors19() ? 1.f : 0.f, 1.f, 0.5f);
+	const float Out19 = 1.f - Indoor19;
 	// (the haze over the far land: the fog's opacity capped low in clear air, up to the level's own as the weather's and the port's
 	// fog thicken; set only when it differs, a render-thread update otherwise four times a second)
 	if (DayFog)
 	{
 		if (DayFogMax < 0.f) DayFogMax = DayFog->FogMaxOpacity;          // (the level's, read once)
-		const float Fogness = FMath::Clamp(FMath::Max(SkyFog, PortFog), 0.f, 1.f);
+		const float Fogness = FMath::Clamp(FMath::Max(SkyFog, PortFog) * Out19, 0.f, 1.f);
 		const float Cap = FogMaxOpacityWant >= 0.f ? FogMaxOpacityWant
 			: (bWild && FogClearMaxOpacity >= 0.f ? FMath::Lerp(FMath::Min(FogClearMaxOpacity, DayFogMax), DayFogMax, Fogness) : DayFogMax);
 		if (!FMath::IsNearlyEqual(DayFog->FogMaxOpacity, Cap, 0.002f)) DayFog->SetFogMaxOpacity(Cap);
 	}
 	if (DayFog)
 	{
-		DayFog->SetFogDensity(DayFogDensity * (1.f + 3.5f * SkyFog + 0.6f * SkyRain + PortFogBoost * PortFog));
+		DayFog->SetFogDensity(DayFogDensity * (1.f + (3.5f * SkyFog + 0.6f * SkyRain + PortFogBoost * PortFog) * Out19));
 		// (the port's fog reaches the town itself: the wilds' fog starts 250 m out, so at density x 9 the whole town stayed clear
 		// (884 gm1's pictures: the wall 80 m off sharp))
-		DayFog->SetStartDistance(FMath::Lerp(DayFogStart, FMath::Min(PortFogStart, DayFogStart), PortFog));
+		DayFog->SetStartDistance(FMath::Lerp(DayFogStart, FMath::Min(PortFogStart, DayFogStart), PortFog * Out19));
 	}
 	if (WindCollection) UKismetMaterialLibrary::SetScalarParameterValue(this, WindCollection, TEXT("Strength"), Wind);
 	// (the rain's and the wind's sounds: loops, not placed)

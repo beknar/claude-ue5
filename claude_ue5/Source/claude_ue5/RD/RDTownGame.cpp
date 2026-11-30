@@ -1126,10 +1126,13 @@ void ARDDungeonGenerator::TickTownLights(float Dt)
 		if (T->IsSleeping()) ++Pp.Y; else ++Pp.X;
 	}
 	TownBldPeople = People;
+	// (the user's of 2026-11-29, piece 2: the building she stands in is lit too, as for one of its people awake there (RD/RDList19.cpp))
+	int32 HerBld19 = -1;
+	if (LitWhenIn19()) if (const APawn* Her19 = UGameplayStatics::GetPlayerPawn(this, 0)) HerBld19 = HerTownBuilding19(Her19->GetActorLocation());          // (under its roof: PR #158's review)
 	for (auto& KV : TownBldLights)
 	{
 		const FIntPoint* Pp = People.Find(KV.Key);
-		const bool bLit = !bDayNight || (Pp && Pp->X > 0);
+		const bool bLit = !bDayNight || (Pp && Pp->X > 0) || KV.Key == HerBld19;
 		if (const bool* Was = TownBldLit.Find(KV.Key); Was && *Was == bLit) continue;
 		TownBldLit.Add(KV.Key, bLit);
 		for (const TWeakObjectPtr<USceneComponent>& W : KV.Value)

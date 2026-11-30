@@ -1,0 +1,583 @@
+{
+ "tag": "i19d",
+ "plan": [
+  "indoors19"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "indoors19",
+   "ok": true,
+   "lit": [
+    {
+     "i": 13,
+     "kind": "home",
+     "door_pushes": 2,
+     "city": "Brokenspire",
+     "mode": "immersive",
+     "reads": [
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 4,
+        "awake": 0,
+        "asleep": 0,
+        "on": 4
+       },
+       "pic": "bs_i19d_indoors19_lit_Brokenspire_0_0.png",
+       "luma": 39.51,
+       "step": 7.86
+      },
+      {
+       "rule": 0,
+       "lights": {
+        "lit": 0,
+        "n": 4,
+        "awake": 0,
+        "asleep": 2,
+        "on": 0
+       },
+       "pic": "bs_i19d_indoors19_lit_Brokenspire_0_1.png",
+       "luma": 12.64,
+       "step": 4.76
+      },
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 4,
+        "awake": 0,
+        "asleep": 2,
+        "on": 4
+       },
+       "pic": "bs_i19d_indoors19_lit_Brokenspire_0_2.png",
+       "luma": 39.44,
+       "step": 7.99
+      }
+     ],
+     "exposure_held": true,
+     "lit_ok": true,
+     "off_ok": true,
+     "contrast_ok": true
+    },
+    {
+     "i": 13,
+     "kind": "home",
+     "entered": true,
+     "door_pushes": 1,
+     "city": "Brokenspire",
+     "mode": "closed",
+     "reads": [
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 4,
+        "awake": 0,
+        "asleep": 2,
+        "on": 4
+       },
+       "pic": "bs_i19d_indoors19_lit_Brokenspire_1_0.png",
+       "luma": 36.65,
+       "step": 6.48
+      },
+      {
+       "rule": 0,
+       "lights": {
+        "lit": 0,
+        "n": 4,
+        "awake": 0,
+        "asleep": 2,
+        "on": 0
+       },
+       "pic": "bs_i19d_indoors19_lit_Brokenspire_1_1.png",
+       "luma": 12.42,
+       "step": 4.49
+      },
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 4,
+        "awake": 0,
+        "asleep": 2,
+        "on": 4
+       },
+       "pic": "bs_i19d_indoors19_lit_Brokenspire_1_2.png",
+       "luma": 36.81,
+       "step": 6.46
+      }
+     ],
+     "exposure_held": true,
+     "lit_ok": true,
+     "off_ok": true,
+     "contrast_ok": true
+    },
+    {
+     "i": 41,
+     "kind": "home",
+     "door_pushes": 0,
+     "city": "Heaven",
+     "mode": "immersive",
+     "reads": [
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 2,
+        "awake": 0,
+        "asleep": 0,
+        "on": 2
+       },
+       "pic": "bs_i19d_indoors19_lit_Heaven_0_0.png",
+       "luma": 174.27,
+       "step": 3.37
+      },
+      {
+       "rule": 0,
+       "lights": {
+        "lit": 0,
+        "n": 2,
+        "awake": 0,
+        "asleep": 0,
+        "on": 0
+       },
+       "pic": "bs_i19d_indoors19_lit_Heaven_0_1.png",
+       "luma": 116.9,
+       "step": 3.0
+      },
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 2,
+        "awake": 0,
+        "asleep": 0,
+        "on": 2
+       },
+       "pic": "bs_i19d_indoors19_lit_Heaven_0_2.png",
+       "luma": 178.65,
+       "step": 3.37
+      }
+     ],
+     "exposure_held": true,
+     "lit_ok": true,
+     "off_ok": true,
+     "contrast_ok": true
+    },
+    {
+     "i": 41,
+     "kind": "home",
+     "entered": true,
+     "door_pushes": 0,
+     "city": "Heaven",
+     "mode": "closed",
+     "reads": [
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 2,
+        "awake": 0,
+        "asleep": 0,
+        "on": 2
+       },
+       "pic": "bs_i19d_indoors19_lit_Heaven_1_0.png",
+       "luma": 184.11,
+       "step": 3.21
+      },
+      {
+       "rule": 0,
+       "lights": {
+        "lit": 0,
+        "n": 2,
+        "awake": 0,
+        "asleep": 0,
+        "on": 0
+       },
+       "pic": "bs_i19d_indoors19_lit_Heaven_1_1.png",
+       "luma": 114.3,
+       "step": 3.0
+      },
+      {
+       "rule": 1,
+       "lights": {
+        "lit": 1,
+        "n": 2,
+        "awake": 0,
+        "asleep": 0,
+        "on": 2
+       },
+       "pic": "bs_i19d_indoors19_lit_Heaven_1_2.png",
+       "luma": 181.01,
+       "step": 3.34
+      }
+     ],
+     "exposure_held": true,
+     "lit_ok": true,
+     "off_ok": true,
+     "contrast_ok": true
+    }
+   ],
+   "fog": [
+    {
+     "i": 14,
+     "kind": "home",
+     "door_pushes": 0,
+     "city": "Graymourne",
+     "weather": 0,
+     "mode": "immersive",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 14,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Graymourne_0_0.png",
+       "luma": 64.46,
+       "step": 9.69
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "town_bld": 14,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.18,
+         "start_m": 5.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Graymourne_0_1.png",
+       "luma": 76.07,
+       "step": 8.96
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 14,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Graymourne_0_2.png",
+       "luma": 64.31,
+       "step": 9.9
+      }
+     ],
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "town_bld": -1,
+       "wild_bld": -1
+      },
+      "fog": [
+       {
+        "density": 0.18,
+        "start_m": 5.0
+       }
+      ]
+     },
+     "indoors_ok": true,
+     "clear_ok": true,
+     "outside_ok": true
+    },
+    {
+     "i": 14,
+     "kind": "home",
+     "entered": true,
+     "door_pushes": 0,
+     "city": "Graymourne",
+     "weather": 0,
+     "mode": "closed",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 14,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Graymourne_1_0.png",
+       "luma": 65.06,
+       "step": 10.07
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "town_bld": 14,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.18,
+         "start_m": 5.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Graymourne_1_1.png",
+       "luma": 76.49,
+       "step": 9.18
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 14,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Graymourne_1_2.png",
+       "luma": 66.68,
+       "step": 10.05
+      }
+     ],
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "town_bld": -1,
+       "wild_bld": -1
+      },
+      "fog": [
+       {
+        "density": 0.18,
+        "start_m": 5.0
+       }
+      ]
+     },
+     "indoors_ok": true,
+     "clear_ok": true,
+     "outside_ok": true
+    },
+    {
+     "i": 13,
+     "kind": "home",
+     "door_pushes": 0,
+     "city": "Brokenspire",
+     "weather": 7,
+     "mode": "immersive",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 13,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Brokenspire_0_0.png",
+       "luma": 31.33,
+       "step": 6.88
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "town_bld": 13,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.09,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Brokenspire_0_1.png",
+       "luma": 36.83,
+       "step": 7.23
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 13,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Brokenspire_0_2.png",
+       "luma": 37.39,
+       "step": 7.22
+      }
+     ],
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "town_bld": -1,
+       "wild_bld": -1
+      },
+      "fog": [
+       {
+        "density": 0.09,
+        "start_m": 250.0
+       }
+      ]
+     },
+     "indoors_ok": true,
+     "clear_ok": true,
+     "outside_ok": true
+    },
+    {
+     "i": 13,
+     "kind": "home",
+     "entered": true,
+     "door_pushes": 0,
+     "city": "Brokenspire",
+     "weather": 7,
+     "mode": "closed",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 13,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Brokenspire_1_0.png",
+       "luma": 79.69,
+       "step": 5.63
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "town_bld": 13,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.09,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Brokenspire_1_1.png",
+       "luma": 28.08,
+       "step": 4.73
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "town_bld": 13,
+        "wild_bld": -1
+       },
+       "fog": [
+        {
+         "density": 0.02,
+         "start_m": 250.0
+        }
+       ],
+       "pic": "bs_i19d_indoors19_fog_Brokenspire_1_2.png",
+       "luma": 26.84,
+       "step": 4.66
+      }
+     ],
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "town_bld": -1,
+       "wild_bld": -1
+      },
+      "fog": [
+       {
+        "density": 0.09,
+        "start_m": 250.0
+       }
+      ]
+     },
+     "indoors_ok": true,
+     "clear_ok": true,
+     "outside_ok": true
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_i19d_indoors19_lit_Brokenspire_0_0.png",
+  "bs_i19d_indoors19_lit_Brokenspire_0_1.png",
+  "bs_i19d_indoors19_lit_Brokenspire_0_2.png",
+  "bs_i19d_indoors19_lit_Brokenspire_1_0.png",
+  "bs_i19d_indoors19_lit_Brokenspire_1_1.png",
+  "bs_i19d_indoors19_lit_Brokenspire_1_2.png",
+  "bs_i19d_indoors19_lit_Heaven_0_0.png",
+  "bs_i19d_indoors19_lit_Heaven_0_1.png",
+  "bs_i19d_indoors19_lit_Heaven_0_2.png",
+  "bs_i19d_indoors19_lit_Heaven_1_0.png",
+  "bs_i19d_indoors19_lit_Heaven_1_1.png",
+  "bs_i19d_indoors19_lit_Heaven_1_2.png",
+  "bs_i19d_indoors19_fog_Graymourne_0_0.png",
+  "bs_i19d_indoors19_fog_Graymourne_0_1.png",
+  "bs_i19d_indoors19_fog_Graymourne_0_2.png",
+  "bs_i19d_indoors19_fog_Graymourne_1_0.png",
+  "bs_i19d_indoors19_fog_Graymourne_1_1.png",
+  "bs_i19d_indoors19_fog_Graymourne_1_2.png",
+  "bs_i19d_indoors19_fog_Brokenspire_0_0.png",
+  "bs_i19d_indoors19_fog_Brokenspire_0_1.png",
+  "bs_i19d_indoors19_fog_Brokenspire_0_2.png",
+  "bs_i19d_indoors19_fog_Brokenspire_1_0.png",
+  "bs_i19d_indoors19_fog_Brokenspire_1_1.png",
+  "bs_i19d_indoors19_fog_Brokenspire_1_2.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
