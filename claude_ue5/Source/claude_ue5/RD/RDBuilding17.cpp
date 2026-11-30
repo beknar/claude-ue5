@@ -246,6 +246,7 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 					H->SetMobility(EComponentMobility::Static);
 					H->SetupAttachment(Root);
 					H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					if (bShellCopy) { H->SetCollisionResponseToAllChannels(ECR_Ignore); H->SetCollisionResponseToChannel(ECC_Camera, ECR_Block); }          // (the camera's only, while shown)
 					H->ComponentTags.Add(bShellCopy ? TEXT("RDShell17") : TEXT("RDInner17"));          // (not its furnishing: GetBuildingPieces17)
 					if (bShellCopy) H->SetVisibility(false);          // (shown once she is isolated)
 					H->RegisterComponent();
@@ -304,17 +305,13 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 	}
 	// ---- inside: the outside not drawn while its door is shut (twice a second; the list of what is outside made again each second, for
 	// those who walk in or out)
-	if (InBuilding17 >= 0 && S->TownBlds.IsValidIndex(InBuilding17))
+	// (PR #156's review: the door read every frame, the street drawn as soon as it moves (not at 80 % open, half a second late), and the
+	// lists made again only once a second while isolated, for those who walk in or out)
+	if (InBuilding17 >= 0 && S->TownBlds.IsValidIndex(InBuilding17) && PendingBuilding17 < 0)
 	{
 		Isolate17T -= Dt;
-		if (Isolate17T <= 0.f)
-		{
-			const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
-			const int32 Cv = CVarRDIsolate17.GetValueOnGameThread();
-			const bool bWant = Cv == 2 || (Cv != 0 && !(B.Door >= 0 && S->IsDoorOpenIndex(B.Door)));
-			IsolateBuilding17(bWant);
-			Isolate17T = 0.5f;
-		}
+		const bool bWant = WantIsolation17(S, Her);
+		if (bWant != bIsolated17 || (bWant && Isolate17T <= 0.f)) { IsolateBuilding17(bWant); Isolate17T = 1.f; }
 	}
 	if (!bTown || !S->BldClosed17) return;
 	// ---- walked in at a door left open: entered; walked from the one she is in into the next: that one; walked out: left
@@ -421,14 +418,27 @@ namespace
 	}
 }
 
+bool ARDDungeonGenerator::WantIsolation17(const ARDSection* S, const APawn* Her) const
+{
+	const int32 Cv = CVarRDIsolate17.GetValueOnGameThread();
+	if (Cv == 0 || !S || !Her || !S->TownBlds.IsValidIndex(InBuilding17)) return false;
+	if (Cv == 2) return true;
+	const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
+	// (the door neither open nor moving: from the first crack of an opening to the last of a closing the street is drawn)
+	if (B.Door >= 0 && (S->IsTargetOpen(true, B.Door) || S->GetDoorOpenAlpha(B.Door) > 0.01f)) return false;
+	// (under its roof: on Heaven's roofs, reached by the stair core, the city is there to be seen (PR #156's review))
+	const double Roof = S->GetActorLocation().Z + 2.0 + B.Storeys * 300.0 + 20.0;
+	return Her->GetActorLocation().Z < Roof;
+}
+
 void ARDDungeonGenerator::IsolateBuilding17(bool bOn)
 {
 	// (what this added to her hidden lists is taken out again first: only ours, never what another rule hid)
 	APlayerController* Pc = UGameplayStatics::GetPlayerController(this, 0);
 	if (Pc)
 	{
-		if (Isolated17Actors.Num() > 0) Pc->HiddenActors.RemoveAll([this](const TObjectPtr<AActor>& A) { return !A || Isolated17Actors.Contains(TWeakObjectPtr<AActor>(A.Get())); });
-		if (Isolated17Comps.Num() > 0) Pc->HiddenPrimitiveComponents.RemoveAll([this](const TWeakObjectPtr<UPrimitiveComponent>& C) { return !C.IsValid() || Isolated17Comps.Contains(C); });
+		if (Isolated17Actors.Num() > 0) Pc->HiddenActors.RemoveAll([this](const TObjectPtr<AActor>& A) { return A && Isolated17Actors.Contains(TWeakObjectPtr<AActor>(A.Get())); });
+		if (Isolated17Comps.Num() > 0) Pc->HiddenPrimitiveComponents.RemoveAll([this](const TWeakObjectPtr<UPrimitiveComponent>& C) { return C.IsValid() && Isolated17Comps.Contains(C); });
 	}
 	Isolated17Actors.Reset(); Isolated17Comps.Reset();
 	const bool bWas = bIsolated17;
@@ -474,7 +484,13 @@ void ARDDungeonGenerator::IsolateBuilding17(bool bOn)
 		bIsolated17 = true;
 		if (!bWas) ++Isolated17Times;
 	}
-	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (UInstancedStaticMeshComponent* C = W.Get()) C->SetVisibility(bIsolated17);
+	// (the copy shown stops the camera, so the boom never goes out past it (the see-through rule shrinks the town's walls, not the copy: from
+	// outside the copy the screen would show its outer face in an empty world (PR #156's review)); hidden, it stops nothing)
+	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (UInstancedStaticMeshComponent* C = W.Get())
+	{
+		C->SetVisibility(bIsolated17);
+		C->SetCollisionEnabled(bIsolated17 ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	}
 	if (bWas != bIsolated17) UE_LOG(LogRDBuilding17, Log, TEXT("RDBUILDING17 %s: %d actors, %d components hidden"), bIsolated17 ? TEXT("isolated") : TEXT("open to the street"), Isolated17Actors.Num(), Isolated17Comps.Num());
 }
 

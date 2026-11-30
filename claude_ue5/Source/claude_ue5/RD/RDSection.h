@@ -749,6 +749,10 @@ private:
 	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> HismsNoCol;
 	TMap<UStaticMesh*, TArray<FTransform>> Pending, PendingNoCol, PendingHidden;
 	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> HismsHidden;
+	/** (2026-11-29) a closed building's floor and storeys: hidden collision that ignores the camera (PR #156's review: a hidden slab got
+	 *  no see-through proxy and stopped the camera under Heaven's upper storeys) */
+	TMap<UStaticMesh*, TArray<FTransform>> PendingInner17;
+	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> HismsInner17;
 	TArray<FMover> Doors;
 	TArray<FMover> Containers;
 	TArray<FFlicker> Flickers;

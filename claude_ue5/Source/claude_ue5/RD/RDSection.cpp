@@ -592,18 +592,19 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollisio
 		{
 			if (P->bCollision && !bForceNoCollision)
 			{
-				PendingHidden.FindOrAdd(P->Mesh).Add(W);
-				if (!HismsHidden.Contains(P->Mesh))
+				PendingInner17.FindOrAdd(P->Mesh).Add(W);
+				if (!HismsInner17.Contains(P->Mesh))
 				{
 					UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(this, NAME_None, RF_Transactional);
 					H->SetStaticMesh(P->Mesh);
 					H->SetMobility(EComponentMobility::Static);
 					H->SetupAttachment(RootComponent);
 					H->SetCollisionProfileName(TEXT("BlockAll"));
+					H->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);          // (walked on, never a stop for the camera: the level draws it)
 					H->SetVisibility(false); H->SetHiddenInGame(true); H->SetCastShadow(false);
 					H->RegisterComponent();
 					AddInstanceComponent(H);
-					HismsHidden.Add(P->Mesh, H);
+					HismsInner17.Add(P->Mesh, H);
 				}
 			}
 			++NumInstances;
@@ -705,9 +706,10 @@ void ARDSection::FlushInstances()
 	for (auto& KV : Pending) if (UInstancedStaticMeshComponent** H = Hisms.Find(KV.Key)) (*H)->AddInstances(KV.Value, false, true);
 	for (auto& KV : PendingNoCol) if (UInstancedStaticMeshComponent** H = HismsNoCol.Find(KV.Key)) (*H)->AddInstances(KV.Value, false, true);
 	for (auto& KV : PendingHidden) if (UInstancedStaticMeshComponent** H = HismsHidden.Find(KV.Key)) (*H)->AddInstances(KV.Value, false, true);
+	for (auto& KV : PendingInner17) if (UInstancedStaticMeshComponent** H = HismsInner17.Find(KV.Key)) (*H)->AddInstances(KV.Value, false, true);
 	for (auto& KV : PendingMat) if (UInstancedStaticMeshComponent** H = HismsMat.Find(KV.Key)) (*H)->AddInstances(KV.Value, false, true);
 	for (auto& KV : PendingBld16) if (UInstancedStaticMeshComponent** H = HismsBld16.Find(KV.Key)) (*H)->AddInstances(KV.Value, false, true);
-	Pending.Reset(); PendingNoCol.Reset(); PendingHidden.Reset(); PendingMat.Reset(); PendingBld16.Reset();
+	Pending.Reset(); PendingNoCol.Reset(); PendingHidden.Reset(); PendingMat.Reset(); PendingBld16.Reset(); PendingInner17.Reset();
 }
 
 UPointLightComponent* ARDSection::AddLight(const FVector& Loc, const FLinearColor& Color, float Candelas, float Radius, bool bShadows, float Flicker)

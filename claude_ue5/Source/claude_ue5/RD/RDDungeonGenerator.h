@@ -2422,8 +2422,10 @@ public:
 	 *  outside it is drawn for her (her player controller's hidden actors and components: the town, the wilds, everyone outside), and the
 	 *  level's copy of its shell closes it in; with the door open the street is drawn again and the copy hidden. rd.Isolate17 0: never */
 	void IsolateBuilding17(bool bOn);
-	TArray<TWeakObjectPtr<AActor>> Isolated17Actors;
-	TArray<TWeakObjectPtr<UPrimitiveComponent>> Isolated17Comps;
+	TSet<TWeakObjectPtr<AActor>> Isolated17Actors;
+	TSet<TWeakObjectPtr<UPrimitiveComponent>> Isolated17Comps;
+	/** her view's wish this frame: the door shut (neither open nor opening) and she under the building's roof */
+	bool WantIsolation17(const class ARDSection* S, const APawn* Her) const;
 	TArray<TWeakObjectPtr<class UInstancedStaticMeshComponent>> BuildingShell17;
 	bool bIsolated17 = false;
 	float Isolate17T = 0.f;
