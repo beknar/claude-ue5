@@ -18,8 +18,8 @@ namespace
 	TArray<int32> RDL17gOrder(ARDSection* S)
 	{
 		TArray<int32> Out;
-		for (int32 I = 0; I < S->TownBlds.Num(); ++I) if (S->HasRecord17(I) && S->TownBlds[I].Kind == TK_Store && S->TownBlds[I].Door >= 0) Out.Add(I);
-		for (int32 I = 0; I < S->TownBlds.Num(); ++I) if (S->HasRecord17(I) && S->TownBlds[I].Kind != TK_Store && S->TownBlds[I].Door >= 0) Out.Add(I);
+		for (int32 I = 0; I < S->TownBlds.Num(); ++I) if (S->Enterable17(I) && S->TownBlds[I].Kind == TK_Store && S->TownBlds[I].Door >= 0) Out.Add(I);
+		for (int32 I = 0; I < S->TownBlds.Num(); ++I) if (S->Enterable17(I) && S->TownBlds[I].Kind != TK_Store && S->TownBlds[I].Door >= 0) Out.Add(I);
 		return Out;
 	}
 }

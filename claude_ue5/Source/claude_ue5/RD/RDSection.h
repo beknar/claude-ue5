@@ -863,6 +863,30 @@ public:
 	bool BldClosed17 = false;
 	/** a closed building entered so: one whose furnishing this town recorded */
 	bool HasRecord17(int32 BI) const { return BldClosed17 && BldRec17.Contains(BI); }
+	/** one she can go into: recorded and enterable (a burned or boarded house is recorded too under rd.Far30, never entered) */
+	bool Enterable17(int32 BI) const;
+	/** the user's of 2026-11-30 (RD/RDList30.cpp): Closed Structures' buildings empty shells. Everything inside a closed building (one she can
+	 *  enter, a burned or a boarded house; not the castle, the cities' halls or the skyscrapers) is lifted Far30Up straight up once the town is
+	 *  built (its furnishing's record laid up there when she comes in, its containers, doors, lights, fires, beds and stations moved there), and
+	 *  its people stand up there while they are within its walls. Read when the town is built (rd.Far30) */
+	bool BldFar30 = false;
+	static constexpr double Far30Up = 2000000.0;
+	bool Empties30(int32 BI) const;
+	/** the emptied building whose walls P stands within, Inset cm in from them (P's height not asked), or -1 */
+	int32 Far30BldAt(const FVector& P, float Inset) const;
+	/** the height of a building's roof line in the town (its walls' top) */
+	double Far30RoofZ(int32 BI) const;
+	/** up there: over half the lift */
+	bool IsUp30(const FVector& P) const { return BldFar30 && P.Z > GetActorLocation().Z + Far30Up * 0.5; }
+	/** what a person standing at P is lifted by: Far30Up within an emptied building's walls, else 0 */
+	double Far30PersonUp(const FVector& P) const { return Far30BldAt(P, 20.f) >= 0 ? Far30Up : 0.0; }
+	void LiftInteriors30();
+	/** a door's pivot and leaf (the copy of a building's door up there), and the doors and containers whose middle In takes (tests) */
+	USceneComponent* Far30DoorPivot(int32 D) const;
+	UStaticMeshComponent* Far30DoorLeaf(int32 D) const;
+	int32 Far30MoversIn(TFunctionRef<bool(const FVector&)> In, int32 SkipDoor) const;
+	TMap<int32, int32> Far30RoomBld;
+	int32 Far30Comps = 0, Far30Inst = 0, Far30Data = 0, Far30Floors = 0, Far30Blds = 0;
 	/** the seventh phase: a building's window piece as its kit and theme give it (its name too) */
 	const FRDPiece* WindowPiece17(int32 BI, FName& Name) const;
 	bool RecordsBuilding17(int32 BI) const;

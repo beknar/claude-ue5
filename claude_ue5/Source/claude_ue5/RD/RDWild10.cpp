@@ -194,6 +194,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	// ---- its furniture: the dungeon's pieces by name, against its back wall (across from the first door) and round a table
 	// (the list of 2026-11-26's eighth phase: recorded as laid, taken out of the chunk in Closed Structures)
 	const int32 Ri17 = BeginWildRoom17(C, O, Yaw, Mn, Mx, Base + 1.f, TEXT("village house"));
+	if (WildBlds17.IsValidIndex(Ri17)) WildBlds17[Ri17].House30 = Sm;          // (the user's of 2026-11-30: its walls, copied up there (RDList30.cpp))
 	// (the list of 2026-11-27: its windows, measured on its mesh, boarded outside and in)
 	AddWildBoards18(Ri17, {}, Sm, nullptr);
 	const int32 Props17 = C->PlaceProps.Num();
@@ -440,7 +441,9 @@ ARDWildChunk* ARDDungeonGenerator::WildDoorNear(const FVector& From, float Reach
 			if (!D.Pivot.IsValid()) continue;
 			if (D.bBox && D.Target > 0.5f) continue;          // (a container opened (and looted) takes F no more)
 			const float Dd = FVector::Dist2D(D.At, From);
-			if (Dd < Bd && FMath::Abs(D.At.Z - From.Z) < 220.f) { Bd = Dd; Best = C; Index = I; }
+			// (the user's of 2026-11-30: from inside a building up there, a door in its walls is judged at her height on the ground (RDList30.cpp))
+			const double Fz = !D.bBox && From.Z > ARDSection::Far30Up * 0.5 ? From.Z - ARDSection::Far30Up : From.Z;
+			if (Dd < Bd && FMath::Abs(D.At.Z - Fz) < 220.f) { Bd = Dd; Best = C; Index = I; }
 		}
 	}
 	return Best;

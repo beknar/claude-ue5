@@ -67,7 +67,8 @@ bool ARDDungeonGenerator::IsEnterable17(const ARDSection* S, int32 BI) const
 
 bool ARDSection::RecordsBuilding17(int32 BI) const
 {
-	return Generator && Generator->bTown && BldClosed17 && Generator->IsEnterable17(this, BI);
+	// (the user's of 2026-11-30: a burned or boarded house is recorded too, so nothing of it is drawn inside (RDList30.cpp); never entered)
+	return Generator && Generator->bTown && BldClosed17 && (Generator->IsEnterable17(this, BI) || Empties30(BI));
 }
 
 void ARDSection::RecordPiece17(int32 BI, UStaticMesh* Mesh, UMaterialInterface* Mat, bool bCol, bool bSmall, float Cull, const FTransform& W)
@@ -111,14 +112,16 @@ int32 ARDDungeonGenerator::BuildingDoorNear17(const FVector& From, bool bOut) co
 	int32 Best = -1; float BestD = 260.f;
 	for (int32 I = 0; I < S->TownBlds.Num(); ++I)
 	{
-		if (bOut ? I != InBuilding17 : !S->HasRecord17(I)) continue;
+		if (bOut ? I != InBuilding17 : !S->Enterable17(I)) continue;
 		const ARDSection::FTownBld& B = S->TownBlds[I];
 		if (B.Door < 0) continue;
 		const FVector Out(RDB17Dir4[B.DoorSide].X, RDB17Dir4[B.DoorSide].Y, 0.f);
 		const FVector Door = S->LocalToWorld(B.DoorTile) + Out * (TileSize * 0.5f);
 		const FVector Side = Door + Out * (bOut ? -110.f : 110.f);
 		const float D = FMath::Min(FVector::Dist2D(Door, From), FVector::Dist2D(Side, From));
-		if (D < BestD && FMath::Abs(From.Z - Door.Z) < 300.f && (FVector::DotProduct(From - Door, Out) > 0.f) != bOut) { BestD = D; Best = I; }
+		// (the user's of 2026-11-30: inside, up there, her height is judged where she stands in the town)
+		const double Fz = S->IsUp30(From) ? From.Z - ARDSection::Far30Up : From.Z;
+		if (D < BestD && FMath::Abs(Fz - Door.Z) < 300.f && (FVector::DotProduct(From - Door, Out) > 0.f) != bOut) { BestD = D; Best = I; }
 	}
 	return Best;
 }
@@ -167,7 +170,7 @@ bool ARDDungeonGenerator::EnterBuilding17(int32 BI)
 {
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S || !S->TownBlds.IsValidIndex(BI) || BuildingLevel17.IsEmpty() || (PlayerCombat && PlayerCombat->IsDead())) return false;
-	if (!S->HasRecord17(BI)) return false;
+	if (!S->Enterable17(BI)) return false;
 	if (InBuilding17 >= 0) UnloadBuilding17();
 	bool bOk = false;
 	Building17Asked = FPlatformTime::Seconds();
@@ -210,6 +213,9 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 		USceneComponent* Root = NewObject<USceneComponent>(A, TEXT("Root")); Root->SetMobility(EComponentMobility::Static);          // (its pieces are static: a movable root refused them ("AttachTo ... is not static"))
 		A->SetRootComponent(Root); Root->RegisterComponent();
 		BuildingActor17 = A; Building17Pieces = 0; Building17Panes = 0;
+		// (the user's of 2026-11-30: a town of empty shells lays the inside up there, where its things were lifted to (RDList30.cpp))
+		const double Up = S->BldFar30 ? ARDSection::Far30Up : 0.0;
+		const FVector UpV(0.0, 0.0, Up);
 		if (const ARDSection::FBldRec17* R = S->BldRec17.Find(BI))
 		{
 			for (const TPair<FString, ARDSection::FBldRecPiece17>& Kv : R->Pieces)
@@ -225,12 +231,15 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 				if (P.Cull > 0.f) { H->SetCullDistances(FMath::RoundToInt(P.Cull * 0.8f), FMath::RoundToInt(P.Cull)); H->SetCastShadow(false); }
 				if (P.bSmall) H->SetCastShadow(false);
 				H->RegisterComponent();
-				for (const FTransform& T : P.T) H->AddInstance(T, true);
+				for (const FTransform& T : P.T) { FTransform X = T; X.AddToTranslation(UpV); H->AddInstance(X, true); }
 				A->AddInstanceComponent(H);
 				Building17Pieces += P.T.Num();
 			}
 			for (const TPair<TObjectPtr<UClass>, FTransform>& Ac : R->Actors)
-				if (Ac.Key) if (AActor* Pa = GetWorld()->SpawnActor<AActor>(Ac.Key, Ac.Value, Sp)) { Pa->AttachToActor(A, FAttachmentTransformRules::KeepWorldTransform); ++Building17Pieces; }
+			{
+				FTransform X = Ac.Value; X.AddToTranslation(UpV);
+				if (Ac.Key) if (AActor* Pa = GetWorld()->SpawnActor<AActor>(Ac.Key, X, Sp)) { Pa->AttachToActor(A, FAttachmentTransformRules::KeepWorldTransform); ++Building17Pieces; }
+			}
 			// (the user's of 2026-11-29: its floor and storeys, which the town keeps only as hidden collision, drawn here; and a copy of its
 			// shell, shown while the door is shut and the town is not drawn for her (IsolateBuilding17); neither collides: the town's does)
 			BuildingShell17.Reset(); Building17Inner = 0; Building17Shell = 0;
@@ -249,10 +258,12 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 					H->SetupAttachment(Root);
 					H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					if (bShellCopy) { H->SetCollisionResponseToAllChannels(ECR_Ignore); H->SetCollisionResponseToChannel(ECC_Camera, ECR_Block); }          // (the camera's only, while shown)
+					// (up there the copy is its walls: shown and solid always (the camera sees through it as through the town's, RDList19c.cpp))
+					if (bShellCopy && Up > 0.0) { H->SetCollisionProfileName(TEXT("BlockAll")); H->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics); }
 					H->ComponentTags.Add(bShellCopy ? TEXT("RDShell17") : TEXT("RDInner17"));          // (not its furnishing: GetBuildingPieces17)
-					if (bShellCopy) H->SetVisibility(false);          // (shown once she is isolated)
+					if (bShellCopy && Up <= 0.0) H->SetVisibility(false);          // (shown once she is isolated)
 					H->RegisterComponent();
-					for (const FTransform& T : P.T) H->AddInstance(T, true);
+					for (const FTransform& T : P.T) { FTransform X = T; X.AddToTranslation(UpV); H->AddInstance(X, true); }
 					A->AddInstanceComponent(H);
 					if (bShellCopy) { BuildingShell17.Add(H); Building17Shell += P.T.Num(); } else Building17Inner += P.T.Num();
 				}
@@ -261,10 +272,13 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 			Lay(R->Shell, true);
 		}
 		// (the list of 2026-11-27: glass left as it is, every other window boarded on its inside; no street captured)
-		Building17Boards18 = Windows18On() ? LayInnerBoards18(S, BI, A) : 0;
-		if (!Windows18On()) CaptureBuildingView17(BI);
+		// (up there: every window boarded inside, glass too, nothing of the street captured (the user's choice of 2026-11-30); its windows' boxes
+		// and its door's copy (RDList30.cpp))
+		Building17Boards18 = (Windows18On() || Up > 0.0) ? LayInnerBoards18(S, BI, A, Up, Up > 0.0) : 0;
+		if (Up > 0.0) LayFar30(S, BI, A, Root, Up);
+		if (!Windows18On() && Up <= 0.0) CaptureBuildingView17(BI);
 		// (a pane in each window, on its inside, showing the street its own cube saw)
-		if (!Windows18On() && BuildingPaneMesh17 && BuildingViewMaterial17)
+		if (!Windows18On() && Up <= 0.0 && BuildingPaneMesh17 && BuildingViewMaterial17)
 		{
 			int32 Wk = 0;
 			for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
@@ -291,8 +305,11 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 		// (she is put inside its door, facing in)
 		const FVector Out(RDB17Dir4[B.DoorSide].X, RDB17Dir4[B.DoorSide].Y, 0.f);
 		const FVector In0 = S->LocalToWorld(B.DoorTile) - Out * 40.f;
+		// (up there: a walk-in is already up (TickFar30) and stays where she stands; F at the door puts her inside it, up there)
+		if (!(Up > 0.0 && bBuilding17Walked))
 		{
-			Her->SetActorLocation(FVector(In0.X, In0.Y, Her->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+			const double Zg = S->IsUp30(Her->GetActorLocation()) ? Her->GetActorLocation().Z - Up : Her->GetActorLocation().Z;
+			Her->SetActorLocation(FVector(In0.X, In0.Y, Zg + Up), false, nullptr, ETeleportType::TeleportPhysics);
 			if (ACharacter* Ch = Cast<ACharacter>(Her)) Ch->GetCharacterMovement()->StopMovementImmediately();
 			Her->SetActorRotation(FRotator(0.f, (-Out).Rotation().Yaw, 0.f));
 			if (AController* C = Her->GetController()) C->SetControlRotation(FRotator(-10.f, (-Out).Rotation().Yaw, 0.f));
@@ -316,9 +333,11 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 		if (bWant != bIsolated17 || (bWant && Isolate17T <= 0.f)) { IsolateBuilding17(bWant); Isolate17T = 1.f; }
 	}
 	if (!bTown || !S->BldClosed17) return;
+	// (the user's of 2026-11-30: a town of empty shells: she goes up and down as she comes in and leaves (RDList30.cpp))
+	if (S->BldFar30) { TickFar30(S, Her); return; }
 	// ---- walked in at a door left open: entered; walked from the one she is in into the next: that one; walked out: left
 	const int32 Here = S->TownBuildingAt(Her->GetActorLocation());
-	if (Here >= 0 && Here != InBuilding17 && S->HasRecord17(Here)) { bBuilding17Walked = true; if (!EnterBuilding17(Here)) bBuilding17Walked = false; return; }
+	if (Here >= 0 && Here != InBuilding17 && S->Enterable17(Here)) { bBuilding17Walked = true; if (!EnterBuilding17(Here)) bBuilding17Walked = false; return; }
 	if (InBuilding17 >= 0 && Here != InBuilding17)
 	{
 		const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
@@ -337,7 +356,10 @@ bool ARDDungeonGenerator::LeaveBuilding17()
 	const FVector Out(RDB17Dir4[B.DoorSide].X, RDB17Dir4[B.DoorSide].Y, 0.f);
 	const FVector Door = S->LocalToWorld(B.DoorTile) + Out * (TileSize * 0.5f);
 	const FVector At = Door + Out * 180.f;
-	Her->SetActorLocation(FVector(At.X, At.Y, Her->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+	// (the user's of 2026-11-30: from up there down into the town, outside its door)
+	const double Zg = S->IsUp30(Her->GetActorLocation()) ? Her->GetActorLocation().Z - ARDSection::Far30Up : Her->GetActorLocation().Z;
+	if (S->IsUp30(Her->GetActorLocation())) ++Far30Downs;
+	Her->SetActorLocation(FVector(At.X, At.Y, Zg), false, nullptr, ETeleportType::TeleportPhysics);
 	if (ACharacter* Ch = Cast<ACharacter>(Her)) Ch->GetCharacterMovement()->StopMovementImmediately();
 	Her->SetActorRotation(FRotator(0.f, Out.Rotation().Yaw, 0.f));
 	if (AController* C = Her->GetController()) C->SetControlRotation(FRotator(-10.f, Out.Rotation().Yaw, 0.f));
@@ -426,6 +448,8 @@ bool ARDDungeonGenerator::WantIsolation17(const ARDSection* S, const APawn* Her)
 	if (Cv == 0 || !S || !Her || !S->TownBlds.IsValidIndex(InBuilding17)) return false;
 	if (Cv == 2) return true;
 	const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
+	// (the user's of 2026-11-30: up there nothing outside is ever drawn, the door open or shut, under its roof's line)
+	if (S->BldFar30) return Her->GetActorLocation().Z - ARDSection::Far30Up < S->Far30RoofZ(InBuilding17) + 20.0;
 	// (the door neither open nor moving: from the first crack of an opening to the last of a closing the street is drawn)
 	if (B.Door >= 0 && (S->IsTargetOpen(true, B.Door) || S->GetDoorOpenAlpha(B.Door) > 0.01f)) return false;
 	// (under its roof: on Heaven's roofs, reached by the stair core, the city is there to be seen (PR #156's review))
@@ -490,8 +514,11 @@ void ARDDungeonGenerator::IsolateBuilding17(bool bOn)
 	// camera as it does the town's (RDList19c.cpp), so the boom goes out as in Immersive Interiors. PR #156's review feared an empty world
 	// round the copy from outside; measured from 3.25 m out (884 camera19's pictures) the room is framed by the copy's own outer faces and
 	// its floor, as Immersive's is by the town's; hidden, it stops nothing)
+	// (up there the copy is its walls: always shown and solid (RDList30.cpp))
+	const bool bFar = S && S->BldFar30;
 	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (UInstancedStaticMeshComponent* C = W.Get())
 	{
+		if (bFar) continue;
 		C->SetVisibility(bIsolated17);
 		C->SetCollisionEnabled(bIsolated17 ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
 	}

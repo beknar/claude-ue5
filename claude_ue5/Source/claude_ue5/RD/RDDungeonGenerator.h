@@ -2364,6 +2364,11 @@ public:
 		/** the user's of 2026-11-29, piece 3 (RD/RDList19b.cpp): a farm building's shell (its farm's batch instances from its start to its
 		 *  furniture), laid as a copy in its level while she is isolated in it */
 		TMap<FString, FWildPiece17> Shell19; int32 NShell19 = 0;
+		/** the user's of 2026-11-30 (RD/RDList30.cpp): empty, its inside lifted up (rd.Far30 as it was laid); the passes made (0.6 s and 4 s
+		 *  after it was laid: what its households and farm folk add after it, lifted too), what they lifted; a village house's own mesh (its
+		 *  walls, copied up there) */
+		bool bFar30 = false; int32 Lift30Pass = 0, Lifted30 = 0;
+		TWeakObjectPtr<class UStaticMeshComponent> House30;
 	};
 	TArray<FWildBld17> WildBlds17;
 	TWeakObjectPtr<class ULevelStreamingDynamic> WildStream17;
@@ -2387,7 +2392,7 @@ public:
 	void TickWildBld17(float Dt, const FVector& Her);
 	/** the user's of 2026-11-29, piece 3 (RD/RDList19b.cpp): a wild building its own space while she is in it with its doors shut */
 	void RecordWildShell19(int32 Ri, const TMap<FString, TWeakObjectPtr<class UInstancedStaticMeshComponent>>& Batch, const TMap<FString, int32>& Snap0, const TArray<const UStaticMesh*>* Only = nullptr);
-	void LayWildShell19(int32 Ri, AActor* A, USceneComponent* Root);
+	void LayWildShell19(int32 Ri, AActor* A, USceneComponent* Root, double Up = 0.0);
 	bool WildInsideXY19(int32 Ri, const FVector& P, float Pad) const;
 	int32 WildDoorsOpen19(int32 Ri) const;
 	bool WantWildIsolation19(const FVector& Her) const;
@@ -2443,6 +2448,31 @@ public:
 	 *  outside it is drawn for her (her player controller's hidden actors and components: the town, the wilds, everyone outside), and the
 	 *  level's copy of its shell closes it in; with the door open the street is drawn again and the copy hidden. rd.Isolate17 0: never */
 	void IsolateBuilding17(bool bOn);
+	/** the user's of 2026-11-30 (RD/RDList30.cpp): Closed Structures' buildings empty shells, each one's inside lifted ARDSection::Far30Up up
+	 *  (rd.Far30, read when a town is built; 0 the insides in place as 2026-11-29's). She is put up there as she comes in (F at the door, or
+	 *  walking in at a door left open) and down where she stands as she leaves (F at the door, out through it, onto Heaven's roofs); the level
+	 *  laid up there has its shell's copy solid, every window boarded inside, a copy of the door following the town's, its windows closed */
+	static bool Far30On();
+	void TickFar30(class ARDSection* S, APawn* Her);
+	void LayFar30(class ARDSection* S, int32 BI, AActor* A, USceneComponent* Root, double Up);
+	TWeakObjectPtr<USceneComponent> Far30DoorCopy, Far30DoorOf;
+	/** the wilds' (RDList30.cpp): a closed wild building's inside lifted up (its things, the chunk's pieces in it, its boxes, hearth, beds,
+	 *  stations and its people's places inside); its level up there (its shell's copy solid, a village house's own mesh copied, its doors'
+	 *  copies following the chunk's); she up and down through its walls. 0 under every height but the wilds' insides lifted */
+	void LiftWild30(int32 Ri);
+	void LayWild30(int32 Ri, AActor* A, USceneComponent* Root, double Up);
+	TArray<TPair<TWeakObjectPtr<USceneComponent>, TWeakObjectPtr<USceneComponent>>> WildDoorCopies30;
+	int32 Wild30Ups = 0, Wild30Downs = 0;
+	/** tests: "<far>|<lifted>|<passes>|<she up>|<in>|<ups>|<downs>|<door copies>" a wild building; what stands within its walls at the
+	 *  ground's height: "<components>|<lights>|<effects>|<boxes>|<instances>|<people>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetWildFar30(int32 Ri) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetWildInside30(int32 Ri) const;
+	int32 Far30Ups = 0, Far30Downs = 0, Far30Colliders = 0;
+	/** tests: "<far on (the town)>|<she up>|<in>|<components lifted>|<instances lifted>|<places lifted>|<floors>|<buildings>|<ups>|<downs>|<window
+	 *  colliders>|<door copy>"; what stands inside a building's walls in the town (under its roof, not lifted): "<components>|<lights>|<effects>|
+	 *  <movers>|<instances>|<people>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetFar30() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetTownInside30(int32 BI) const;
 	/** the user's of 2026-11-29, piece 2 (RD/RDList19.cpp): a room she is in lit and clear. Her wild building (its turned walls), whether
 	 *  she is indoors, the fog's ease out indoors (0 to 1), and for tests "<indoors>|<ease>|<town building>|<wild building>" */
 	static bool LitWhenIn19();
@@ -2492,7 +2522,7 @@ public:
 	void SyncWindowModes18();
 	int32 Wild17Boards18 = 0;
 	void TickBoards18(ARDSection* S);
-	int32 LayInnerBoards18(ARDSection* S, int32 BI, AActor* A);
+	int32 LayInnerBoards18(ARDSection* S, int32 BI, AActor* A, double Up = 0.0, bool bGlassToo = false);
 	void AddWildBoards18(int32 Ri, const TArray<TPair<FName, FTransform>>& Wins, class UStaticMeshComponent* House, TArray<TWeakObjectPtr<UActorComponent>>* Keep);
 	TWeakObjectPtr<ARDSection> Boards18For;
 	TWeakObjectPtr<class UInstancedStaticMeshComponent> Boards18Out;

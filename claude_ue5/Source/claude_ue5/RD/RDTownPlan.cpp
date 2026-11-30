@@ -138,6 +138,8 @@ void ARDSection::PlanTown(FRandomStream& R)
 	// (the list of 2026-11-26: Closed Structures read when the town is planned; the furnishing's record made anew with the static build)
 	// (PR #141's review: set with the static build only, so a replan after the option changed never disagrees with what was drawn)
 	if (bBuildStatic) { BldClosed17 = Generator->Closed17(); BldRec17.Reset(); BldRecRefs17.Reset(); }
+	// (the user's of 2026-11-30: its buildings empty shells, their insides lifted up (RDList30.cpp); read with the static build as the mode is)
+	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
 	Pickups.Reset();
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
@@ -1549,9 +1551,15 @@ void ARDSection::TownShellBuilding(int32 BI)
 		AddTorch(TownBldPoint(B, Hx - 24.f, (DoorK + 0.5f) * M - Hy - 115.f, 235.f), Yaw0 + 180.f, 110.f);
 	Shell17Kind = 0;
 	// a burned house: rubble and charred beams inside
+	// (the user's of 2026-11-30: a closed town's burned house is empty too: its rubble recorded with its inside, never drawn (RDList30.cpp))
 	if (bBurnt)
+	{
+		const int32 Bld0 = Bld16;
+		if (BldFar30 && RecordsBuilding17(BI)) Bld16 = BI;
 		for (int32 K = 0; K < 3 + Nx * Ny / 6; ++K)
 			AddPieceAt(R.RandBool() ? FName(TEXT("Debris")) : FName(TEXT("Town.CharredBeam")), TownBldPoint(B, R.FRandRange(-Hx + 80.f, Hx - 80.f), R.FRandRange(-Hy + 80.f, Hy - 80.f), 2.f), R.FRandRange(0, 360), 1.f, true);
+		Bld16 = Bld0;
+	}
 	// its sign over the door (the trades'), with what it is painted on both faces of its board (the user's of 2026-11-02: "if a
 	// building in Brokenspire has a purpose, there should be a sign outside the door saying what the building is")
 	if (B.Kind != TK_Home)

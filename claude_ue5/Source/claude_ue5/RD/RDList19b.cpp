@@ -42,15 +42,25 @@ void ARDDungeonGenerator::RecordWildShell19(int32 Ri, const TMap<FString, TWeakO
 	}
 }
 
-void ARDDungeonGenerator::LayWildShell19(int32 Ri, AActor* A, USceneComponent* Root)
+void ARDDungeonGenerator::LayWildShell19(int32 Ri, AActor* A, USceneComponent* Root, double Up)
 {
 	// (in the building's level: the copy, hidden and stopping nothing until she is isolated)
+	// (the user's of 2026-11-30: up there (Up, RDList30.cpp) the whole copy, shown and solid always: its floor, oven and fireplace were lifted
+	// up there in the farm's batches too, but those are hidden whole with the yard while she is isolated (their middle is the farm's): the
+	// copy draws them (w30b's barn had no floor))
 	WildShell19.Reset();
 	if (!WildBlds17.IsValidIndex(Ri) || !A || !Root) return;
+	const FVector UpV(0.0, 0.0, Up);
 	for (const TPair<FString, FWildPiece17>& Kv : WildBlds17[Ri].Shell19)
 	{
 		const FWildPiece17& P = Kv.Value;
 		if (!P.Mesh || P.T.Num() == 0) continue;
+		TArray<FTransform> Ts;
+		for (const FTransform& T : P.T)
+		{
+			FTransform X = T; X.AddToTranslation(UpV); Ts.Add(X);
+		}
+		if (Ts.Num() == 0) continue;
 		UInstancedStaticMeshComponent* H = NewObject<UInstancedStaticMeshComponent>(A);
 		H->SetStaticMesh(P.Mesh);
 		if (P.Mat) H->SetMaterial(0, P.Mat);
@@ -59,10 +69,11 @@ void ARDDungeonGenerator::LayWildShell19(int32 Ri, AActor* A, USceneComponent* R
 		H->SetCollisionResponseToAllChannels(ECR_Ignore);
 		H->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
 		H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		H->SetVisibility(false);
+		if (Up > 0.0) { H->SetCollisionProfileName(TEXT("BlockAll")); H->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics); }
+		else H->SetVisibility(false);
 		H->ComponentTags.Add(TEXT("RDShell19"));
 		H->RegisterComponent();
-		for (const FTransform& T : P.T) H->AddInstance(T, true);
+		for (const FTransform& T : Ts) H->AddInstance(T, true);
 		A->AddInstanceComponent(H);
 		WildShell19.Add(H);
 	}
@@ -94,6 +105,7 @@ bool ARDDungeonGenerator::WantWildIsolation19(const FVector& Her) const
 	const int32 Mode = V ? V->GetInt() : 1;
 	if (Mode == 0 || InWild17 < 0 || !WildActor17.IsValid() || !WildBlds17.IsValidIndex(InWild17)) return false;
 	if (!WildRoomAt17(InWild17, Her, -20.f)) return false;          // (within its walls, not in its doorway)
+	if (WildBlds17[InWild17].bFar30) return true;          // (the user's of 2026-11-30: up there nothing outside is ever drawn)
 	return Mode == 2 || WildDoorsOpen19(InWild17) == 0;
 }
 
@@ -140,8 +152,10 @@ void ARDDungeonGenerator::IsolateWild19(bool bOn)
 		bWildIso19 = true;
 		if (!bWas) ++WildIso19Times;
 	}
+	const bool bFar = WildBlds17.IsValidIndex(Ri) && WildBlds17[Ri].bFar30;          // (up there its copy is its walls: always shown and solid)
 	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : WildShell19) if (UInstancedStaticMeshComponent* C = W.Get())
 	{
+		if (bFar) continue;
 		C->SetVisibility(bWildIso19);
 		C->SetCollisionEnabled(bWildIso19 ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
 	}

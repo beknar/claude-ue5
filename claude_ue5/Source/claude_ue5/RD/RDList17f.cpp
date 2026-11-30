@@ -20,6 +20,7 @@
 #include "Components/PointLightComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "RD/RDSection.h"
 #include "HAL/PlatformTime.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList17f, Log, All);
 
@@ -47,6 +48,7 @@ int32 ARDDungeonGenerator::BeginWildRoom17(ARDWildChunk* C, const FVector& O, fl
 		if (!WildBlds17[I].C.IsValid() || (WildBlds17[I].C.Get() == C && FVector::Dist(WildBlds17[I].O, O) < 5.f)) RemoveWildRoom17(I);
 	FWildBld17& B = WildBlds17.AddDefaulted_GetRef();
 	B.C = C; B.O = O; B.Yaw = Yaw; B.Mn = Mn; B.Mx = Mx; B.Floor = Floor; B.Kind = Kind; B.bClosed = Closed17(); B.Farm = Farm; B.Made = FPlatformTime::Seconds();
+	B.bFar30 = B.bClosed && Far30On();          // (the user's of 2026-11-30: its inside lifted up (RDList30.cpp))
 	return WildBlds17.Num() - 1;
 }
 
@@ -193,6 +195,19 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 						if (UStaticMeshComponent* P = W.Get()) { C->PlaceProps.Remove(P); P->DestroyComponent(); }
 			B.Pend.Reset();
 		}
+	// (the user's of 2026-11-30: a closed building emptied, its inside lifted up (RDList30.cpp), once its households are laid and again
+	// later for what its farm's folk add)
+	if (VillageHouseQueue15.Num() == 0)
+		for (int32 I = 0; I < WildBlds17.Num(); ++I)
+		{
+			FWildBld17& B = WildBlds17[I];
+			if (!B.bFar30 || B.Lift30Pass >= 2 || !B.C.IsValid() || FPlatformTime::Seconds() - B.Made < (B.Lift30Pass == 0 ? 0.6 : 4.0)) continue;
+			LiftWild30(I); ++B.Lift30Pass;
+		}
+	// (its doors' copies up there follow the chunk's leaves)
+	for (const TPair<TWeakObjectPtr<USceneComponent>, TWeakObjectPtr<USceneComponent>>& Dc : WildDoorCopies30)
+		if (USceneComponent* Cp = Dc.Key.Get()) if (const USceneComponent* G = Dc.Value.Get())
+			Cp->SetWorldLocationAndRotation(G->GetComponentLocation() + FVector(0.0, 0.0, ARDSection::Far30Up), G->GetComponentQuat());
 	// ---- the level asked for, loaded: the furniture and lamp laid
 	if (PendingWild17 >= 0)
 	{
@@ -206,6 +221,8 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 		}
 		const int32 Ri = PendingWild17; PendingWild17 = -1;
 		const FWildBld17& B = WildBlds17[Ri];
+		const double Up = B.bFar30 ? ARDSection::Far30Up : 0.0;          // (the user's of 2026-11-30: laid up there)
+		const FVector UpV(0.0, 0.0, Up);
 		FActorSpawnParameters Sp; Sp.OverrideLevel = Lv; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		AActor* A = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Sp);
 		if (!A) { UnloadWild17(); return; }
@@ -222,7 +239,7 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 			H->SetupAttachment(Root);
 			H->SetCollisionProfileName(P.bCol ? TEXT("BlockAll") : TEXT("NoCollision"));
 			H->RegisterComponent();
-			for (const FTransform& T : P.T) H->AddInstance(T, true);
+			for (const FTransform& T : P.T) { FTransform X = T; X.AddToTranslation(UpV); H->AddInstance(X, true); }
 			A->AddInstanceComponent(H);
 			Wild17Pieces += P.T.Num();
 		}
@@ -230,8 +247,9 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 		if (B.Boards18InT.Num() > 0 && BoardMesh18)
 		{
 			TArray<TPair<UStaticMesh*, FTransform>> Furn;
-			for (const TPair<FString, FWildPiece17>& Kv : B.Pieces) for (const FTransform& T : Kv.Value.T) Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), T));
+			for (const TPair<FString, FWildPiece17>& Kv : B.Pieces) for (const FTransform& T : Kv.Value.T) { FTransform X = T; X.AddToTranslation(UpV); Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), X)); }
 			TArray<FTransform> Bs = B.Boards18InT;
+			for (FTransform& X : Bs) X.AddToTranslation(UpV);
 			Boards18InnerLeft = FilterBoards18(Bs, Furn, A);          // (left out only where the furniture is there to be seen instead)
 			if (Bs.Num() > 0)
 			{
@@ -253,26 +271,50 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 			Lt->SetupAttachment(Root);
 			Lt->SetIntensityUnits(ELightUnits::Candelas); Lt->SetIntensity(Lp.W);
 			Lt->SetAttenuationRadius(B.LampR); Lt->SetLightColor(FLinearColor(1.f, 0.72f, 0.45f)); Lt->SetCastShadows(false);
-			Lt->RegisterComponent(); Lt->SetWorldLocation(FVector(Lp.X, Lp.Y, Lp.Z));
+			Lt->RegisterComponent(); Lt->SetWorldLocation(FVector(Lp.X, Lp.Y, Lp.Z + Up));
 			A->AddInstanceComponent(Lt);
 		}
-		LayWildShell19(Ri, A, Root);          // (the user's of 2026-11-29, piece 3: its shell's copy, RDList19b.cpp)
+		LayWildShell19(Ri, A, Root, Up);          // (the user's of 2026-11-29, piece 3: its shell's copy, RDList19b.cpp)
+		if (Up > 0.0) LayWild30(Ri, A, Root, Up);          // (the user's of 2026-11-30: a village house's walls, the doors' copies)
 		WildActor17 = A; InWild17 = Ri; ++Wild17Entered;
 		Wild17LoadMs = (float)((FPlatformTime::Seconds() - Wild17Asked) * 1000.0);
 		UE_LOG(LogRDList17f, Log, TEXT("RDWILD17 in %s %d: %d pieces, %d lamps, %.0f ms"), *B.Kind, Ri, Wild17Pieces, B.Lamps.Num(), Wild17LoadMs);
 		return;
 	}
 	// ---- walked in: its level; walked out: let go
+	// (the user's of 2026-11-30: up there she is judged where she stands on the ground; through its walls she goes up and down (RDList30.cpp))
+	const double Up30 = ARDSection::Far30Up;
+	const bool bUp30 = Her.Z > Up30 * 0.5;
+	const FVector Hg = bUp30 ? Her - FVector(0.0, 0.0, Up30) : Her;
+	APawn* HerP = UGameplayStatics::GetPlayerPawn(this, 0);
+	auto Move30 = [&](double Dz) { if (HerP) HerP->SetActorLocation(HerP->GetActorLocation() + FVector(0.0, 0.0, Dz), false, nullptr, ETeleportType::TeleportPhysics); };
 	if (InWild17 >= 0)
 	{
-		if (!WildRoomAt17(InWild17, Her, 150.f)) { UE_LOG(LogRDList17f, Log, TEXT("RDWILD17 out of %d"), InWild17); UnloadWild17(); }
-		else TickWildIsolation19(Dt, Her);          // (the user's of 2026-11-29, piece 3: nothing outside drawn with its doors shut)
+		const bool bFar = WildBlds17.IsValidIndex(InWild17) && WildBlds17[InWild17].bFar30;
+		if (!WildRoomAt17(InWild17, Hg, bFar ? 10.f : 150.f))
+		{
+			UE_LOG(LogRDList17f, Log, TEXT("RDWILD17 out of %d"), InWild17);
+			if (bUp30) { Move30(-Up30); ++Wild30Downs; }
+			UnloadWild17();
+		}
+		else
+		{
+			if (bFar && !bUp30) { Move30(Up30); ++Wild30Ups; }
+			TickWildIsolation19(Dt, Hg);          // (the user's of 2026-11-29, piece 3: nothing outside drawn with its doors shut)
+		}
+	}
+	else if (bUp30 && InBuilding17 < 0 && PendingBuilding17 < 0 && !WildBlds17.ContainsByPredicate([&](const FWildBld17& B) { return B.bFar30 && B.C.IsValid() && WildRoomAt17((int32)(&B - WildBlds17.GetData()), Hg, 10.f); }))
+	{
+		// (up there with no wild building to be in (a load, a death, a chunk let go): down where she stands)
+		Move30(-Up30); ++Wild30Downs;
 	}
 	else if (!BuildingLevel17.IsEmpty())
 	{
 		for (int32 I = 0; I < WildBlds17.Num(); ++I)
 		{
-			if (!WildBlds17[I].bClosed || !WildRoomAt17(I, Her, -20.f)) continue;
+			if (!WildBlds17[I].bClosed || !WildRoomAt17(I, Hg, -20.f)) continue;
+			// (walked in at its door: up at once (its floor is up there), its level laid round her)
+			if (WildBlds17[I].bFar30 && !bUp30) { Move30(Up30); ++Wild30Ups; }
 			bool bOk = false;
 			Wild17Asked = FPlatformTime::Seconds();
 			ULevelStreamingDynamic* L = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(), BuildingLevel17, FVector::ZeroVector, FRotator::ZeroRotator, bOk, FString::Printf(TEXT("RDWild17_%d_%d"), I, ++Wild17Count));

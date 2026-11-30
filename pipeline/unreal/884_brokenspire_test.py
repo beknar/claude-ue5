@@ -10126,3 +10126,225 @@ def step_camera19():
 
 STEPS["camera19"] = step_camera19
 
+
+
+# ================================================================================================ the user's of 2026-11-30: empty shells
+UP30 = 2000000.0
+def with_far30_off(step):
+    """the insides in place (rd.Far30 0: Closed Structures as of 2026-11-29) for the steps written for it; put back after"""
+    def run_():
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Far30 0")
+        try:
+            yield from step()
+        finally:
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Far30 1")
+    return run_
+for _k in ("building17", "closed17", "panes17", "rooms17", "windows18", "interior29", "camera19", "modes30", "indoors19"):
+    if _k in STEPS: STEPS[_k] = with_far30_off(STEPS[_k])
+def far30():
+    p = str(G["gen"].get_far30()).split("|")
+    k = ["on", "up", "in", "comps", "inst", "data", "floors", "blds", "ups", "downs", "colliders", "door_copy"]
+    return {a: int(b) for a, b in zip(k, p)}
+def inside30(i):
+    p = [int(x) for x in str(G["gen"].get_town_inside30(i)).split("|")]
+    return dict(zip(["comps", "lights", "fx", "movers", "inst", "people"], p))
+def step_far30():
+    """Closed Structures' buildings empty shells (the user's of 2026-11-30: "every single building, when they are built to be entirely empty
+    ... when the player enters the building, the insides are to be built someplace else entirely, outside of the continent ... the player
+    teleports to that place"; RD/RDList30.cpp). Brokenspire built Closed on one seed: every closed building (enterable, burned, boarded) has
+    nothing within its walls in the town: no component, light, effect, door or container, none of the town's pieces, nobody (GetTownInside30
+    all 0); its things are up there (20 km). A container up there is not F's from the street outside its wall. A home, the tavern and a store:
+    F at the door; she is up there, inside its walls, isolated, the level's pieces the record's, its windows boarded inside and boxed, the
+    door's copy laid; a picture; a container of it opened by F where there is one; at the store F at its counter; F at the door leaves: down in
+    the town outside the door. The store walked into at its door pushed open (up) and out through it (down). At night its people stand up
+    there, none in the town's shells"""
+    g = G["gen"]; res = {"buildings": []}; quiet(True)
+    seed0 = G["gi"].get_editor_property("town_seed")
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    h0 = g.get_town_hour()
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    def kind_of(i):
+        b = next((x for x in blds() if x["i"] == i), None)
+        return b["kind"] if b else "?"
+    def her(): return G["pawn"].get_actor_location()
+    def up(): return her().z > UP30 * 0.5
+    def stand_put(at, yaw, z=None):
+        # (the rebuilt town places her in its square once: put again until she stays)
+        for _ in range(6):
+            put(at, yaw=yaw, z=z); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+            h = her()
+            if math.hypot(h.x - at.x, h.y - at.y) < 60.0: return True
+        return False
+    try:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Far30 1")
+        set_structures17(1); G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built(); g = G["gen"]; S = section()
+        res["far"] = far30()
+        # ---- the town: nothing inside any closed building
+        B = blds(); en = enterable17(); eni = {e["i"] for e in en}
+        closed = [b for b in B if b["i"] in eni or ((b["state"] in (1, 2) or b["boarded"]) and b["kind"] not in ("castle",))]
+        rows = [(b["i"], b["kind"], b["state"], inside30(b["i"])) for b in closed]
+        res["closed_buildings"] = len(rows); res["burned_or_boarded"] = sum(1 for r in rows if r[2] in (1, 2))
+        res["not_empty"] = [{"i": r[0], "kind": r[1], "state": r[2], **r[3]} for r in rows if any(r[3].values())][:10]
+        # (the castle's hall is left as it was: something of its own stands in it)
+        cb = next((b for b in B if b["kind"] == "castle"), None)
+        res["castle_inside"] = inside30(cb["i"]) if cb else None
+        # ---- the containers: up there, by their building
+        nc = S.get_num_containers(); cons = []
+        for k in range(nc):
+            L = S.get_container_location(k)
+            if L.z > UP30 * 0.5:
+                bi = S.town_building_at(V(L.x, L.y, L.z - UP30))
+                cons.append({"k": k, "at": L, "bi": bi})
+        res["containers"] = nc; res["containers_up"] = len(cons)
+        # ---- F through a wall: outside a building's wall within F's reach of a container up there
+        res["through_wall"] = None
+        for c in cons:
+            if c["bi"] < 0: continue
+            best = None
+            for ang in range(0, 360, 45):
+                dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                for d in range(40, 260, 20):
+                    p = V(c["at"].x + dx * d, c["at"].y + dy * d, 0)
+                    if S.town_building_at(p) != c["bi"]:
+                        q = V(c["at"].x + dx * (d + 60), c["at"].y + dy * (d + 60), 0)
+                        if S.town_building_at(q) < 0 and d + 60 < 240 and (best is None or d < best[0]): best = (d + 60, q)
+                        break
+            if not best: continue
+            yield from stand_put(best[1], 0.0)
+            yield from rwait(0.6)
+            a0 = S.get_container_open_alpha(c["k"])
+            pr = str(g.describe_nearest(her())); f_ = str(g.interact_nearest(her())); yield from rwait(1.2)
+            res["through_wall"] = {"k": c["k"], "bi": c["bi"], "kind": str(S.get_container_kind(c["k"])), "from_m": round(best[0] / 100.0, 2), "prompt": pr, "f": f_,
+                                   "alpha0": round(a0, 2), "alpha": round(S.get_container_open_alpha(c["k"]), 2), "she_up": up(), "in": bstate17()["in"]}
+            break
+        # ---- three buildings entered by F at the door
+        def visit(e):
+            g = G["gen"]; S = section(); r = {"i": e["i"], "kind": kind_of(e["i"]), "rec": e["rec"], "windows": e["windows"]}
+            yaw_in = math.degrees(math.atan2(-e["out"].y, -e["out"].x))
+            stand = V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0)
+            yield from stand_put(stand, yaw_in)
+            t0 = time.time(); r["f"] = ""
+            while time.time() - t0 < 10:
+                r["prompt"] = str(g.describe_nearest(her()))
+                if "enter" in r["prompt"]:
+                    r["f"] = str(g.interact_nearest(her())); break
+                yield from rwait(1.0)
+            t1 = time.time()
+            while time.time() - t1 < 25 and (bstate17()["in"] != e["i"] or bstate17()["pending"] >= 0 or g.is_cover_up16()): yield from rwait(0.3)
+            yield from rwait(1.0)
+            st = bstate17(); h = her()
+            r["in"] = st["in"] == e["i"]; r["up"] = up(); r["z_km"] = round(h.z / 100000.0, 2)
+            r["within"] = S.town_building_at(V(h.x, h.y, h.z - UP30)) == e["i"]
+            r["pieces"] = st["pieces"]; r["far"] = far30()
+            iso = str(g.get_isolation17()).split("|"); r["isolated"] = int(iso[0]); r["shell_shown"] = int(iso[3])
+            r["boards_state"] = str(g.get_boards18_state())
+            f = yield from shot_file16(f"far30_{e['i']}_inside"); r["pic"] = os.path.basename(f) if f else None
+            # (a container of its own, opened by F from beside it)
+            mine = [c for c in cons if c["bi"] == e["i"]]
+            r["own_containers"] = len(mine)
+            for c in mine[:3]:
+                opened = False
+                for ang in range(0, 360, 60):
+                    q = V(c["at"].x + math.cos(math.radians(ang)) * 110.0, c["at"].y + math.sin(math.radians(ang)) * 110.0, 0)
+                    if S.town_building_at(V(q.x, q.y, 0)) != e["i"]: continue
+                    put(q, yaw=math.degrees(math.atan2(c["at"].y - q.y, c["at"].x - q.x)), z=UP30); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.6)
+                    # (judged by the container's own part, not the prompt's words: F from beside it opens it)
+                    pr = str(g.describe_nearest(her()))
+                    a0 = S.get_container_open_alpha(c["k"]); f_ = str(g.interact_nearest(her())); yield from rwait(1.5)
+                    a1 = S.get_container_open_alpha(c["k"])
+                    r.setdefault("container_tries", []).append({"k": c["k"], "prompt": pr, "f": f_, "alpha0": round(a0, 2), "alpha": round(a1, 2)})
+                    if a1 > a0 + 0.1:
+                        r["container"] = {"k": c["k"], "prompt": pr, "f": f_, "alpha0": round(a0, 2), "alpha": round(a1, 2), "still_up": up()}
+                        opened = True; break
+                if opened: break
+            # (the store: F at its counter)
+            if r["kind"] == "store":
+                sp = next((x for x in spots() if x["kind"] in ("counter", "1") and x["bld"] == e["i"]), None)
+                if sp is None:
+                    sp = next((x for x in spots() if x["bld"] == e["i"]), None)
+                r["counter"] = None
+                if sp is not None:
+                    q = V(sp["at"].x + e["out"].x * 150.0, sp["at"].y + e["out"].y * 150.0, 0)
+                    put(q, yaw=math.degrees(math.atan2(sp["at"].y - q.y, sp["at"].x - q.x)), z=UP30); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+                    pr = str(g.describe_nearest(her())); f_ = str(g.interact_nearest(her())); yield from rwait(0.8)
+                    r["counter"] = {"spot_z_km": round(sp["at"].z / 100000.0, 2), "prompt": pr, "f": f_}
+                    try: g.close_town_panel()
+                    except Exception: pass
+                    yield from rwait(0.4)
+            # (out by the door from inside, up there)
+            put(V(e["door"].x - e["out"].x * 140.0, e["door"].y - e["out"].y * 140.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)), z=UP30)
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.6)
+            r["prompt_out"] = str(g.describe_nearest(her())); r["f_out"] = str(g.interact_nearest(her())); yield from rwait(1.5)
+            h = her(); want = V(e["door"].x + e["out"].x * 180.0, e["door"].y + e["out"].y * 180.0, 0)
+            r["out_in"] = bstate17()["in"]; r["out_up"] = up(); r["out_z"] = round(h.z); r["out_off_m"] = round(math.hypot(h.x - want.x, h.y - want.y) / 100.0, 2)
+            # (the store: walked into at its door pushed open, and out through it)
+            if r["kind"] == "store" and e["door_i"] >= 0:
+                yield from stand_put(stand, yaw_in)
+                S.push_door(e["door_i"], V(stand.x, stand.y, 100.0)); yield from rwait(1.5)
+                t3 = time.time(); got = False
+                while time.time() - t3 < 8 and not got:
+                    G["pawn"].add_movement_input(V(-e["out"].x, -e["out"].y, 0), 1.0); yield
+                    got = up()
+                while time.time() - t3 < 25 and bstate17()["pending"] >= 0: yield from rwait(0.3)
+                yield from rwait(1.0)
+                r["walked_in"] = {"up": up(), "in": bstate17()["in"]}
+                if not S.is_target_open(True, e["door_i"]): S.push_door(e["door_i"], V(stand.x, stand.y, 100.0)); yield from rwait(1.5)
+                put(V(e["door"].x - e["out"].x * 110.0, e["door"].y - e["out"].y * 110.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)), z=UP30)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+                t4 = time.time()
+                while time.time() - t4 < 8 and up():
+                    G["pawn"].add_movement_input(V(e["out"].x, e["out"].y, 0), 1.0); yield
+                yield from rwait(1.0)
+                r["walked_out"] = {"up": up(), "in": bstate17()["in"]}
+            return r
+        for want_kind in ("home", "tavern", "store"):
+            e = next((x for x in en if kind_of(x["i"]) == want_kind and x["rec"] > 0 and x["windows"] > 0 and x["door_i"] >= 0), None) or next((x for x in en if kind_of(x["i"]) == want_kind), None)
+            if e: res["buildings"].append((yield from visit(e)))
+        # ---- at night: its people up there, none in the town's shells
+        g.set_town_hour(23.5); yield from rwait(8.0)
+        F = folk(); up_n = 0; ground_in = 0
+        for p_ in F:
+            a = p_["at"]
+            if a.z > UP30 * 0.5: up_n += 1
+            elif S.town_building_at(a) in eni:
+                ground_in += 1
+                res.setdefault("ground_people", []).append({"role": p_["role"], "title": p_["title"], "at": [round(a.x), round(a.y), round(a.z)], "bld": S.town_building_at(a)})
+        res["night"] = {"people": len(F), "up": up_n, "ground_in_closed": ground_in, "people_inside_town": sum(inside30(i)["people"] for i in eni)}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].leave_building17()
+        except Exception: pass
+        try: G["gen"].set_town_hour(h0)
+        except Exception: pass
+        set_structures17(cv0)
+        try: G["gen"].rebuild_town(seed0)
+        except Exception: pass
+        yield from rwait(3.0); yield from built(); quiet(False)
+    def b_ok(r):
+        fa = r.get("far", {})
+        return bool("enter" in r.get("prompt", "") and r.get("f") == "enter building" and r.get("in") and r.get("up") and r.get("within") and r.get("isolated") == 1
+                    and r.get("shell_shown") == 1 and r.get("pieces") == r["rec"] and fa.get("door_copy") == 1 and fa.get("colliders", 0) >= 1 * (r["windows"] > 0)
+                    and "leave" in r.get("prompt_out", "") and r.get("f_out") == "leave building" and r.get("out_in") == -1 and not r.get("out_up") and r.get("out_off_m", 9) < 1.0
+                    and (r.get("own_containers", 0) == 0 or (r.get("container") and r["container"]["alpha"] > r["container"]["alpha0"] and r["container"]["still_up"]))
+                    and (r["kind"] != "store" or ((r.get("counter") or {}).get("f") in ("store", "bark", "trade") and r.get("walked_in", {}).get("up") and r.get("walked_in", {}).get("in") == r["i"]
+                                                  and not r.get("walked_out", {}).get("up", True) and r.get("walked_out", {}).get("in") == -1)))
+    res["buildings_ok"] = [b_ok(r) for r in res["buildings"]]
+    tw = res.get("through_wall") or {}
+    ok = ("error" not in res and res.get("far", {}).get("on") == 1 and res.get("closed_buildings", 0) > 20 and not res.get("not_empty") and res.get("containers_up", 0) > 10
+          and tw and "open" not in tw.get("prompt", "") and tw.get("alpha") == tw.get("alpha0") and not tw.get("she_up")
+          and len(res["buildings"]) == 3 and all(res["buildings_ok"])
+          and res.get("night", {}).get("up", 0) > 0 and res.get("night", {}).get("ground_in_closed", 1) == 0 and res.get("night", {}).get("people_inside_town", 1) == 0)
+    step_result("far30", ok, **res)
+
+
+STEPS["far30"] = step_far30

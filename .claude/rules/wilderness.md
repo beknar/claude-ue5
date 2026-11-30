@@ -529,3 +529,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A quiet monster still wanders**: put beside a giant she found it 7 to 12 m off when her blow fell; it walked its trips at a giant's pace. A test that measures her reach holds it still (`disable_movement`) and walks her up to it.
 - **A test that picks kinds by place in a list picks what was added last**: the peaceful elephant came last and the hostile test asked it to hunt.
 - **A character's capsule and mesh are not found by class from Python** (`get_component_by_class` gave None): `capsule_component`, the actor's bounds.
+## The wilds' closed buildings emptied (the user's of 2026-11-30: `RD/RDList30.cpp`, `888 far30w`)
+
+- **A farm building's shared batches are hidden whole while she is isolated** (their middle is the farm's): its floor, oven and fireplace lifted up there in those batches were not seen, and she stood over the clouds (w30b's barn). Up there the shell's whole copy (floor too) is laid, solid.
+- **The wild folk never walk indoors**: they are put at a place inside (`WildIn`) and in beds, so lifting those places (`ARDTownsfolk::Lift30`) is all their part; a lift waits for the village's households (0.6 s) and goes again at 4 s for the farm's folk.
+- **Through a door up there she is judged at her place on the ground** (`WildRoomAt17` with her height less the lift, `WildDoorNear` for the doors in its walls); out of its walls she is put down where she steps, before the void under her can drop her.
