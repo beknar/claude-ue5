@@ -9764,10 +9764,15 @@ def step_modes30():
                             v["iso_tries"] = t_ + 1
                             if v["iso"].get("isolated") == 1: break
                             v["door_pushes"] += (yield from set_door(e["door_i"], door_pt, False)); yield from rwait(1.5)
-                    v["fps"] = (yield from frames3())
-                    if mode == 1:
+                    v["fps_reads"] = 0
+                    for t2 in range(3):
+                        v["fps"] = (yield from frames3()); v["fps_reads"] = t2 + 1
+                        if mode != 1: break
                         v["iso_after"] = iso17().get("isolated")
                         v["door_open_after"] = bool(section().is_target_open(True, e["door_i"])) if e["door_i"] >= 0 else None
+                        if v["iso_after"] == 1: break
+                        # (i19a: a resident opened the home's door during the reading: shut again and read again)
+                        v["door_pushes"] += (yield from set_door(e["door_i"], door_pt, False)); yield from rwait(1.5)
                     f = yield from shot_file16(f"modes30_{city.replace(' ', '')}_{bi}_{k}"); v["pic"] = os.path.basename(f) if f else None
                     # (Heaven: its first upper storey too, when it has one)
                     if city == "Heaven" and v["kind"] == "home":
