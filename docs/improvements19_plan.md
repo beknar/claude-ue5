@@ -1,0 +1,169 @@
+# The two modes compared: the plan (the user's of 2026-11-29)
+
+> "re-test open versus closed modes in all the major cities and in the portions of the wilds that have structures that players can enter
+> ... compare the performance for Immersive vs Closed ... break up these changes into appropriate pieces, formulate a plan to implement it
+> ... create a PR for reasonably sized portion of the plan and execute each PR in order ... once the PR is merged, build the shipping binary."
+
+Immersive Interiors and Closed Structures are described in `docs/game-modes.md`. Closed's inside became a space of its own in PR #156. This plan was reviewed by an agent that did not write it; its points are taken in (the review's own words are not kept here).
+
+## What the first comparison found (`884 modes30`, `888 modes30w`, records `test_m30a`, `test_m30b`)
+
+Each city was built on one seed in both modes, Immersive first: the counts, the frame rate in its square, then a home and the temple, 2 m inside the door facing in. The wilds: a village house (Windholt) and a farmstead's farmhouse (Odric's Croft). All at the editor's 1280 x 720 play window.
+
+| City | Square fps, Immersive / Closed | Home fps, Immersive / Closed | Temple fps, Immersive / Closed |
+|---|---|---|---|
+| Brokenspire | 0.6 (warm-up) / 28.1 | 14.8 / 30.5 | 21.4 / 31.2 |
+| Vel Morrath | 26.0 / 23.3 | 29.8 / 28.8 | 29.5 / 30.9 |
+| Ashenreach | 25.1 / 25.1 | 30.4 / 27.8 | 25.8 / 29.9 |
+| Graymourne | 5.0 / 4.6 | 5.7 / 33.7 | 29.5 / 36.6 |
+| Kethrys Spire | 21.9 / 9.5 | 26.4 / 28.1 | 27.6 / 29.8 |
+| Heaven | 12.6 / 6.4 | 10.5 / 21.8 | 9.4 / 24.8 |
+
+**As designed:**
+- **Every city is the same in both modes:** the same buildings, containers, beds and spots.
+- **Closed draws nothing inside its enterable buildings:** 80 to 99 a city. Immersive draws 1,428 to 1,688 pieces there, and 7,772 in Heaven.
+- **Every Closed visit entered by F and left by F.**
+
+**Found:**
+1. **The camera is pressed against her in a small closed room.** The level's shell copy stops the camera, while the see-through rule's grid (`SeeGridOf`, made per section from its instanced meshes) never sees the copy on the building level's actor. In a Vel Morrath home the screen was her back.
+2. **A home with no one awake in it is dark in both modes,** black in Closed in Heaven. Its lights burn only while someone awake is inside (`TownBldLit`), and she does not count.
+3. **Fog fills the rooms in both modes.** In Graymourne it is the port's fog. The fog weather (`SkyFog`) and the scenery's mist (`WildMistWant`) would fill any room the same way.
+4. **The wilds' buildings are not their own space in Closed.**
+   - Nothing outside is hidden for her inside.
+   - A village house is the pack's one mesh, so its floor cannot be left out of the chunk as a town building's is.
+5. **The readings are not yet measures.**
+   - **One reading each:** the square frame rates were read once, and Immersive went first every time, so it took each session's warm-up (Brokenspire's square at 0.6).
+   - **Readings that disagree with themselves:**
+     - Ashenreach's square read identical numbers in both modes (25.1 fps, p95 46.6 ms), which looks stale.
+     - The Windholt house read 119.5 fps 12 m outside its door.
+     - Inside, 29.1 fps came with a p95 of 9.5 ms, and both cannot be true.
+   - **Two different houses:** Windholt's record counted 4 pieces in one mode and 8 in the other.
+6. **Why both steps reported "failed":**
+   - **The cities:** the Vel Morrath home's door stood open when it was read (a resident), so she was not isolated.
+   - **The wilds:**
+     - the Immersive village house was never entered, so she stood on the grass;
+     - the modes picked different houses.
+
+**The modes also differ, more or less, in:**
+- **Places that are never Closed:**
+  - **In the cities:** the castle, the cathedral, the foundry, the sluice house, the spire, the research tower and Heaven's skyscrapers.
+  - **In the wilds:** the Old Watchtower and lookout towers, the ruins and keeps, the tent designs (the wrecked house, the shepherd's hut), the cave mouths.
+- **Buildings that are Closed:**
+  - **In the cities:** the homes, the trades and the services. The keeper picked was the temple (index 0) in every city.
+  - **In the wilds,** built by `FitWildHouse` and `WildKitBuilding`:
+    - the village houses, in two designs, two of them with open dormers;
+    - the lone houses, the abandoned village and the cabins, laid by sites;
+    - the farmhouse, barn, shed, coop and granary.
+
+## The BEFORE readings (piece 1: `884 modes30`, records `test_m30f` and `test_m30d`; `888 modes30w`)
+
+Each city built on one seed three times, Immersive, Closed, Immersive again (the town built again each time, read once settled). Every frame rate is the median of three 4 s readings, at the editor's 1280 x 720 play window. The visits stand 2 m in from the door facing in, the door shut; in Closed entered by F and isolated (her view hidden from the outside).
+
+| City | Square I / C / I | Street I / C / I | Home I / C / I | Temple I / C / I | Tavern I / C / I |
+|---|---|---|---|---|---|
+| Brokenspire | 7.0 / 8.8 / 7.8 | 15.7 / 14.8 / 15.1 | 23.4 / 28.0 / 29.6 | 27.7 / 27.5 / 27.3 | 16.1 / 27.1 / 22.2 |
+| Vel Morrath | 26.9 / 26.3 / 26.9 | 28.6 / 22.5 / 26.4 | 18.6 / 28.8 / 26.3 | 20.7 / 28.3 / 23.7 | 12.9 / 24.3 / 19.6 |
+| Ashenreach | 24.6 / **10.0** / 24.7 | 27.6 / 25.2 / 25.3 | 22.7 / 27.7 / 28.8 | 30.1 / 27.9 / 27.8 | 25.2 / 26.7 / 26.5 |
+| Graymourne | 2.7 / 4.3 / 3.8 | 15.2 / 6.7 / 7.5 | 26.0 / 34.4 / 6.8 | 5.5 / 20.8 / 14.5 | 9.8 / 31.3 / 12.6 |
+| Kethrys Spire | 9.5 / 7.6 / 9.3 | 12.2 / 19.9 / 24.7 | 22.7 / 31.1 / 26.8 | 28.6 / 29.0 / 27.1 | 22.7 / 24.6 / 22.7 |
+| Heaven | 8.0 / 11.5 / 13.1 | 7.2 / 9.3 / 11.5 | 26.0 / 23.1 / 26.6 | 19.4 / 24.2 / 25.5 | 19.6 / 23.6 / 16.0 |
+
+Heaven's upper storey (a home's first floor): 27.4 / 29.5 / 29.1.
+
+**What they say:**
+- **Inside, Closed is as fast or faster in 17 of 18 visits** (Heaven's home 23.1 against 26.0 and 26.6 the one slower), most where Immersive draws the most round her: Graymourne's tavern 31.3 against 9.8 and 12.6, Vel Morrath's tavern 24.3 against 12.9 and 19.6. Its p95 frame is steadier too (Vel Morrath's tavern 47.5 ms against 94.9 and 66.1).
+- **Outside, the modes draw the same town but for the interiors**, and the squares and streets mostly read alike within the session's drift. **Ashenreach's square is the exception**: slower in Closed in both runs (10.0 against 24.6 and 24.7 here, 14.2 against 24.8 and 19.9 in `test_m30c`). Piece 5 finds its cause.
+- **Graymourne's Immersive readings drift between the first and the third** (its home 26.0, then 6.8): the port's square is at 3 to 4 frames a second in both modes, and its readings move with it.
+- **Every count the same in all three readings** (buildings, containers, beds, spots, the never-closed halls' pieces); nothing of an enterable building drawn inside it in Closed (Immersive 1,405 to 1,820 pieces, Heaven 7,109).
+**The wilds** (`888 modes30w`, record `test_m30h` in `SourceArt/wilderness`): each building laid three times (the chunks dropped and laid again each time), the same building each time (its place and size); outside 12 m before its door facing it, inside at its middle facing the door.
+
+| Building | Outside I / C / I | Inside I / C / I | Its record (pieces) |
+|---|---|---|---|
+| Windholt, a village house | 7.9 / 10.3 / 8.2 | 34.0 / 34.5 / 33.6 | 8 |
+| Redmere, a village house | 14.5 / 34.8 / 38.6 | 35.7 / 36.1 / 35.6 | 7 |
+| Elsa's Holding, the farmhouse | 20.0 / 20.7 / 30.9 | 32.1 / 19.0 / 31.1 | 7 |
+| Elsa's Holding, the barn | 32.6 / 34.2 / 29.9 | 33.1 / 32.2 / 33.3 | 3 |
+| Elsa's Holding, the shed | 32.2 / 32.1 / 32.7 | 31.2 / 32.2 / 31.7 | 2 |
+| Elsa's Holding, the granary | 32.6 / 33.1 / 32.8 | 18.6 / 32.9 / 33.3 | 1 |
+| Ilse's Farm, the coop | 32.4 / 32.4 / 30.6 | 31.3 / 31.2 / 31.1 | 1 |
+
+The never-closed places drew the same in both modes: the Old Watchtower 44 pieces, the Ruins of Hollowmere 70.
+
+- **In the wilds the modes read alike** (Closed isolates nothing there yet: piece 3), most readings at the play window's 31 to 36. The single low readings (the farmhouse's Closed inside, the granary's first) are one of three each, not a mode's. Redmere's outside read 14 in Immersive in three readings of four over two runs (`test_m30e` too) against 35 to 38 in Closed: a lead for piece 5, not yet a measure.
+- **Every Closed visit laid the building's level by F and let it go outside**; the cabin site's house is not a building either mode records (piece 3).
+- **A resident can shut her out of isolation**: in `test_m30c` the tavern's door was opened again between the test's push and its reading. The reading shuts it and reads again (Brokenspire's home took three tries in `test_m30f`).
+
+## The pieces, one PR each, in order
+
+**1. The comparison made a measure, and the BEFORE readings** (`884 modes30`, `888 modes30w`; tests only)
+- **Where, in the cities:** every city's square and a street; inside a home, the temple, the tavern (its people inside), and in Heaven an upper storey (the roof's exception).
+- **Where, in the wilds:**
+  - both village-house designs, one with open dormers;
+  - a house laid by a site;
+  - each of the five farm buildings.
+- **The never-Closed walk-ins:** the Old Watchtower, a lookout, a ruin's keep, the wrecked house and shepherd's hut tents, a cave mouth, the castle and a skyscraper. Each is checked to be the same in both modes (its pieces drawn, her way in and out), or the reason it is left out is stated.
+- **Frame rates:**
+  - **Order:** Immersive, Closed, Immersive again (the town or chunk built again each time), after it has settled.
+  - **Reading:** the median of three readings.
+  - **Checking the measure:** the frame rate is checked against the p95 (one reading whose p95 is shorter than its mean frame is thrown out and read again).
+  - **Batches:** the cities in two batches of three, the wilds in two, with the editor restarted between them (memory, and the second `OpenLevel`).
+- **The building is the same in both modes:** checked by its place and size.
+- **The door:** set shut and read back before an inside reading.
+- **The wilds' Immersive entry:** walked in through the door the step opens, with her place checked.
+- **Pictures:** at each place, in both modes.
+- **The record:** these are the BEFORE readings. Piece 5 reads AFTER with the same steps.
+- **Docs:** `TODO.md` names the steps.
+
+**2. Rooms lit and clear while she is in them** (both modes; lights and fog together: small, different files, measured by the same pictures)
+- **The lights:**
+  - A building's lights burn while she stands in it, as for a resident: the towns' torches and lamps, Heaven's lights, and the wild houses' lamps.
+  - **Measured:** the lights' state, and the picture's contrast in the same spot and hour with the rule on and off (`rd.LitWhenIn`). A brightness alone is no measure: exposure adapts.
+- **The fog:**
+  - Inside a building, closed or not, every fog the world thickens round her eases out within a second: the port's (`PortFog`), the fog weather's (`SkyFog`), the scenery's mist (`WildMistWant`).
+  - With the door open, the street keeps its fog (the world's, round the building).
+  - **Measured:** the picture's contrast inside, the rule on and off, in Graymourne and in fog weather in Brokenspire.
+- **Docs:** `docs/game-modes.md` (both modes); the rules files' Closed sections; the level docs' rebuild notes.
+
+**3. The wilds' buildings their own space in Closed** (`RD/RDList17f.cpp`)
+- **Isolation:** while she is in a wild building with its door shut, nothing outside is drawn for her (the towns' rule, through the player controller's hidden lists).
+- **The building's outline** is its turned footprint, not an axis-aligned box: farm buildings stand at a turn, and a box would take in the yard.
+- **The houses laid by sites** (a cabin site's) are not recorded as a building of either mode (`BeginWildRoom17` is the village houses' and the farmsteads' alone): found by `888 modes30w`, which leaves them out of its comparison and says so. They are recorded here too, or the reason they are not is said.
+- **What the level lays:** a copy of the house mesh (village houses) or of its kit pieces (farm buildings) to close her in. It is shown while isolated, hidden with the door open, and stops the camera only while shown.
+- **Measured** as `884 interior29` does: isolated with the door shut, not with it open, the doorway's box in two pictures, and what is drawn of the outside.
+- **Docs:** `docs/game-modes.md`'s "In the wilds"; `wilderness.md`'s Closed lessons.
+
+**4. The camera in a closed room** (every copy, towns and wilds)
+- **The see-through rule takes a building level's copy too:** a grid of the copy's wall instances is made when the level is laid (the section's grid never sees it). The copy's instances between her and the camera are shrunk as the town's walls are. No camera-ignoring proxy is needed: the copy blocks only the camera, and her walls are the town's hidden collision.
+- **Measured:** the boom's length and her body's share of the picture in a small home, Closed against Immersive, from the same spot.
+- **Docs:** `docs/game-modes.md`'s camera line; the rules files.
+
+**5. Performance of the two modes, and the AFTER readings**
+- **In the editor:** piece 1's steps again, every city and the wilds, AFTER pieces 2 to 4.
+- **In the Shipping game:**
+  - `-RDPerf` gains inside legs (game code): F at a home's door in each city and at a wild house's, measured inside, as `RDList17g`'s `closed` run enters the store.
+  - `perf_mistward.ps1 -Structures closed|immersive -WildsOnly -PlacesFrom`, at 1080p and 4K, on the final package (piece 6's, built once).
+- **Only measured causes:** if Closed is slower anywhere, its cause is found by switching its parts off one at a time (`rd.Windows18`, `rd.Isolate17`, the outside boards) and fixed here if small. Ashenreach's square is the first (piece 1's readings).
+- **Docs:** `docs/performance.md`'s "Closed Structures" section written again (`perf_doc.py`), with inside and outside readings and a paragraph on what differs and why.
+
+**6. The Shipping package**
+- **The build:** `869`, then `package_mistward.ps1 -Test` into `builds\list19final`, with every run. The package is built once, after piece 4 is merged and piece 5's game code is in, and piece 5's Shipping perf runs on it.
+- **The report:** `docs/improvements19_report.md`, what each piece did and what was not checked, in a docs-only PR.
+
+## Order and what runs side by side
+
+- **One game PR at a time:** 1, 2, 3, 4, then 5's game code. Then the package, then 5's Shipping readings and the report.
+- **The editor runs one thing at a time, and builds need it closed:** a build and a test run never overlap.
+- **Side by side, while the editor works:**
+  - the next piece is written;
+  - the last PR's review agent reads its diff;
+  - the records and pictures are analysed offline;
+  - `perf_doc.py` writes its tables.
+- `RDWildProbe` (an editor commandlet) is not run beside the editor.
+- **While a package cooks, or the Shipping game runs its perf:** only offline work.
+
+## Not in this plan
+
+- **Graymourne's square at about 5 frames a second:** the same in both modes, so not a difference between them. It belongs to a frame-rate list of its own. `TODO.md` names it.
+- **The castle's 12 stale `868` steps:** stale on 5.8 too.
+- **The Niagara systems that still compile once a session.**
+- **A move of the interiors far from the town:** the user chose isolation in place, 2026-11-29.
