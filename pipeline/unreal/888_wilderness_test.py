@@ -9978,3 +9978,119 @@ def step_giants18p():
 
 
 STEPS["giants18p"] = step_giants18p
+
+
+# ================================================================================================ the user's of 2026-11-30: empty shells in the wilds
+UP30 = 2000000.0
+def with_far30_off_w(step):
+    """the insides in place (rd.Far30 0: Closed Structures as of 2026-11-29) for the steps written for it; put back after"""
+    def run_():
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Far30 0")
+        try:
+            yield from step()
+        finally:
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Far30 1")
+    return run_
+for _k in ("closed17w", "interior19w", "indoors19w", "modes30w"):
+    if _k in STEPS: STEPS[_k] = with_far30_off_w(STEPS[_k])
+def step_far30w():
+    """The wilds' closed buildings empty shells (the user's of 2026-11-30; RD/RDList30.cpp): the nearest village house and a farmstead's barn,
+    Closed. Each, laid: lifted (twice: its households and folk after it), nothing within its walls at the ground's height (no component,
+    light, effect, box, piece or person: GetWildInside30 all 0). Entered by F at its door and walked in: she is up there (20 km) in its level,
+    isolated with its door open, its doors' copies laid (a village house's walls copied too); a picture; F at its door from inside opens it
+    (judged at her height on the ground) and she walks out: down on the ground outside, its level let go"""
+    g = G["gen"]; res = {"visits": []}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def lay(x, y):
+        g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(6.0)
+    def pic(name):
+        fp = os.path.join(SHOTS, f"wd_{TAG}_{name}.png")
+        if os.path.exists(fp): os.remove(fp)
+        shot(name, "1280x720"); t0 = time.time()
+        while time.time() - t0 < 12 and not os.path.exists(fp): yield
+        yield from rwait(1.0)
+        return fp if os.path.exists(fp) else None
+    def her(): return G["pawn"].get_actor_location()
+    def up(): return her().z > UP30 * 0.5
+    def wfar(i):
+        p = str(g.get_wild_far30(i)).split("|")
+        return dict(zip(["far", "lifted", "passes", "up", "in", "ups", "downs", "door_copies"], [int(x) for x in p]))
+    def winside(i):
+        p = [int(x) for x in str(g.get_wild_inside30(i)).split("|")]
+        return dict(zip(["comps", "lights", "fx", "boxes", "inst", "people"], p))
+    def door_f(d, out, inside):
+        sgn = -1.0 if inside else 1.0; pr = ""
+        for dist in (60.0, 40.0, 90.0, 60.0, 40.0, 90.0):
+            yield from walk_to(V(d["x"] + sgn * out.x * dist, d["y"] + sgn * out.y * dist, 0), 5.0, 25.0); yield from rwait(0.3)
+            pr = str(g.describe_nearest(her()))
+            if "door" in pr: g.interact_nearest(her()); yield from rwait(1.8); break
+            yield from rwait(1.0)
+        return pr
+    goals = []
+    try:
+        yield from wait_ready(90)
+        con("rd.Structures17 1"); con("rd.Far30 1")
+        near = sorted([q for q in places_near(0, 0, 25000) if q["kind"] in ("house", "village")], key=lambda q: math.hypot(q["x"], q["y"]))
+        if near: goals.append(("village " + near[0]["name"], "village house", near[0]["x"], near[0]["y"]))
+        for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:4]:
+            fx, fy = float(f[2]), float(f[3])
+            yield from lay(fx, fy)
+            b = next((b for b in wild_blds17() if b["kind"] == "barn" and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0), None)
+            if b: goals.append((f"farmstead {f[1]} barn", "barn", b["x"] / 100.0, b["y"] / 100.0)); break
+        res["goals"] = [list(gl) for gl in goals]
+        for label, kind, x, y in goals:
+            v = {"label": label, "kind": kind}
+            yield from lay(x - 30.0, y)
+            bs = [b for b in wild_blds17() if b["kind"] == kind and b["closed"] == 1 and math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y) < 60.0]
+            if not bs: v["missing"] = True; res["visits"].append(v); continue
+            b = min(bs, key=lambda b: math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y))
+            v["far"] = wfar(b["i"]); v["inside"] = winside(b["i"])
+            # (every closed building laid round her: none with anything inside at the ground's height)
+            v["others"] = [{"i": o["i"], "kind": o["kind"], **winside(o["i"])} for o in wild_blds17() if o["closed"] == 1 and any(winside(o["i"]).values())][:6]
+            hs, ds = wild_houses()
+            dd = [d for d in ds if math.hypot(d["x"] - b["x"], d["y"] - b["y"]) < max(b["hx"], b["hy"]) * 1.8]
+            if not dd: v["no_door"] = True; res["visits"].append(v); continue
+            d = min(dd, key=lambda d: math.hypot(d["x"] - b["x"], d["y"] - b["y"]))
+            out = V(d["x"] - b["x"], d["y"] - b["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+            yaw_in = math.degrees(math.atan2(-out.y, -out.x)); yaw_out = math.degrees(math.atan2(out.y, out.x))
+            stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
+            put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); yield from rwait(0.8)
+            v["f_in"] = yield from door_f(d, out, False)
+            yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+            t0 = time.time()
+            while time.time() - t0 < 15 and (wild17_state()["in"] < 0 or not up()): yield
+            yield from rwait(1.0)
+            v["level"] = wild17_state(); v["up"] = up(); v["z_km"] = round(her().z / 100000.0, 2); v["far_in"] = wfar(b["i"]); v["iso"] = wild_iso19()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw_in)); yield from rwait(1.5)
+            f = yield from pic(f"far30w_{len(res['visits'])}_inside"); v["pic"] = os.path.basename(f) if f else None
+            # (out: F at its door from inside (opened, or shut and opened again), and walked out)
+            tgt = V(d["x"] + out.x * 400, d["y"] + out.y * 400, 0); v["walked_out"] = False
+            for t_ in range(3):
+                v.setdefault("door_prompts", []).append((yield from door_f(d, out, True)))
+                yield from walk_to(tgt, 10.0)
+                q = her()
+                if not up() and math.hypot(q.x - tgt.x, q.y - tgt.y) < 200.0: v["walked_out"] = True; break
+            yield from rwait(2.0)
+            v["out"] = {"level": wild17_state(), "up": up(), "far": wfar(b["i"])}
+            res["visits"].append(v)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        con(f"rd.Structures17 {cv0}")
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
+        quiet(False)
+    yield from wait_chunks(30, 40)
+    def good(v):
+        fa, ins = v.get("far") or {}, v.get("inside") or {}
+        v["empty_ok"] = fa.get("far") == 1 and fa.get("lifted", 0) > 0 and fa.get("passes") == 2 and not any(ins.values()) and not v.get("others")
+        v["in_ok"] = bool(v.get("up") and (v.get("level") or {}).get("in", -1) >= 0 and (v.get("iso") or {}).get("isolated") == 1 and (v.get("far_in") or {}).get("door_copies", 0) > 0)
+        o = v.get("out") or {}
+        v["out_ok"] = bool(v.get("walked_out") and not o.get("up", True) and o.get("level", {}).get("in") == -1)
+        return v["empty_ok"] and v["in_ok"] and v["out_ok"]
+    ok = "error" not in res and len(res["visits"]) == 2 and all([good(v) for v in res["visits"]])
+    step_result("far30w", ok, **res)
+
+
+STEPS["far30w"] = step_far30w

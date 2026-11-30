@@ -1,0 +1,252 @@
+{
+ "tag": "f30f",
+ "plan": [
+  "far30"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "far30",
+   "ok": true,
+   "buildings": [
+    {
+     "i": 11,
+     "kind": "home",
+     "rec": 13,
+     "windows": 12,
+     "f": "enter building",
+     "prompt": "enter the home",
+     "in": true,
+     "up": true,
+     "z_km": 20.0,
+     "within": true,
+     "pieces": 13,
+     "far": {
+      "on": 1,
+      "up": 1,
+      "in": 11,
+      "comps": 1549,
+      "inst": 2027,
+      "data": 865,
+      "floors": 125,
+      "blds": 125,
+      "ups": 0,
+      "downs": 0,
+      "colliders": 12,
+      "door_copy": 1
+     },
+     "isolated": 1,
+     "shell_shown": 1,
+     "boards_state": "1106|0|0|18015|195|0|1",
+     "pic": "bs_f30f_far30_11_inside.png",
+     "own_containers": 1,
+     "container_tries": [
+      {
+       "k": 104,
+       "prompt": "open crate",
+       "f": "crate",
+       "alpha0": 0.0,
+       "alpha": 1.0
+      }
+     ],
+     "container": {
+      "k": 104,
+      "prompt": "open crate",
+      "f": "crate",
+      "alpha0": 0.0,
+      "alpha": 1.0,
+      "still_up": true
+     },
+     "prompt_out": "leave the home",
+     "f_out": "leave building",
+     "out_in": -1,
+     "out_up": false,
+     "out_z": 85,
+     "out_off_m": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tavern",
+     "rec": 47,
+     "windows": 28,
+     "f": "enter building",
+     "prompt": "enter the tavern",
+     "in": true,
+     "up": true,
+     "z_km": 20.0,
+     "within": true,
+     "pieces": 47,
+     "far": {
+      "on": 1,
+      "up": 1,
+      "in": 1,
+      "comps": 1549,
+      "inst": 2027,
+      "data": 865,
+      "floors": 125,
+      "blds": 125,
+      "ups": 0,
+      "downs": 1,
+      "colliders": 28,
+      "door_copy": 1
+     },
+     "isolated": 1,
+     "shell_shown": 1,
+     "boards_state": "1106|0|0|18015|348|16|1",
+     "pic": "bs_f30f_far30_1_inside.png",
+     "own_containers": 5,
+     "container_tries": [
+      {
+       "k": 0,
+       "prompt": "open crate",
+       "f": "crate",
+       "alpha0": 0.0,
+       "alpha": 1.0
+      }
+     ],
+     "container": {
+      "k": 0,
+      "prompt": "open crate",
+      "f": "crate",
+      "alpha0": 0.0,
+      "alpha": 1.0,
+      "still_up": true
+     },
+     "prompt_out": "leave the tavern",
+     "f_out": "leave building",
+     "out_in": -1,
+     "out_up": false,
+     "out_z": 88,
+     "out_off_m": 0.0
+    },
+    {
+     "i": 3,
+     "kind": "store",
+     "rec": 11,
+     "windows": 16,
+     "f": "enter building",
+     "prompt": "enter the store",
+     "in": true,
+     "up": true,
+     "z_km": 20.0,
+     "within": true,
+     "pieces": 11,
+     "far": {
+      "on": 1,
+      "up": 1,
+      "in": 3,
+      "comps": 1549,
+      "inst": 2027,
+      "data": 865,
+      "floors": 125,
+      "blds": 125,
+      "ups": 0,
+      "downs": 2,
+      "colliders": 16,
+      "door_copy": 1
+     },
+     "isolated": 1,
+     "shell_shown": 1,
+     "boards_state": "1106|0|0|18015|207|1|1",
+     "pic": "bs_f30f_far30_3_inside.png",
+     "own_containers": 12,
+     "container_tries": [
+      {
+       "k": 5,
+       "prompt": "open crate",
+       "f": "crate2",
+       "alpha0": 0.0,
+       "alpha": 1.0
+      }
+     ],
+     "container": {
+      "k": 5,
+      "prompt": "open crate",
+      "f": "crate2",
+      "alpha0": 0.0,
+      "alpha": 1.0,
+      "still_up": true
+     },
+     "counter": {
+      "spot_z_km": 20.0,
+      "prompt": "trade",
+      "f": "store"
+     },
+     "prompt_out": "leave the store",
+     "f_out": "leave building",
+     "out_in": -1,
+     "out_up": false,
+     "out_z": 85,
+     "out_off_m": 0.0,
+     "walked_in": {
+      "up": true,
+      "in": 3
+     },
+     "walked_out": {
+      "up": false,
+      "in": -1
+     }
+    }
+   ],
+   "far": {
+    "on": 1,
+    "up": 0,
+    "in": -1,
+    "comps": 1549,
+    "inst": 2027,
+    "data": 865,
+    "floors": 125,
+    "blds": 125,
+    "ups": 0,
+    "downs": 0,
+    "colliders": 0,
+    "door_copy": 0
+   },
+   "closed_buildings": 125,
+   "burned_or_boarded": 55,
+   "not_empty": [],
+   "castle_inside": {
+    "comps": 389,
+    "lights": 34,
+    "fx": 29,
+    "movers": 50,
+    "inst": 668,
+    "people": 0
+   },
+   "containers": 599,
+   "containers_up": 555,
+   "through_wall": {
+    "k": 0,
+    "bi": 1,
+    "kind": "crate",
+    "from_m": 1.6,
+    "prompt": "",
+    "f": "",
+    "alpha0": 0.0,
+    "alpha": 0.0,
+    "she_up": false,
+    "in": -1
+   },
+   "night": {
+    "people": 123,
+    "up": 36,
+    "ground_in_closed": 0,
+    "people_inside_town": 0
+   },
+   "buildings_ok": [
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_f30f_far30_11_inside.png",
+  "bs_f30f_far30_1_inside.png",
+  "bs_f30f_far30_3_inside.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

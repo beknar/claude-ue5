@@ -100,6 +100,8 @@ int32 ARDSection::AddTownBed(int32 Bld)
 		bFound = true; break;
 	}
 	if (!bFound) return -1;
+	// (the user's of 2026-11-30: in a town of empty shells the bed is made up there, where the building's inside is (RDList30.cpp))
+	if (BldFar30 && Empties30(Bld) && !IsUp30(At)) At.Z += Far30Up;
 	const FTransform World = P->Adjust * FTransform(FRotator(0.f, Yaw, 0.f), At);
 	UStaticMeshComponent* M = AddMesh(RootComponent, P->Mesh, World.GetRelativeTransform(GetActorTransform()), true);
 	if (!M) return -1;
@@ -148,7 +150,10 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		// (the bed's top under its middle, traced: the mattress, not its frame's foot)
 		FHitResult Hit;
 		float Top = Bd.At.Z + 55.f;
-		if (GetWorld()->LineTraceSingleByChannel(Hit, Bd.At + FVector(0, 0, 200.f), Bd.At - FVector(0, 0, 20.f), ECC_Visibility, Q)) Top = Hit.ImpactPoint.Z;
+		// (a bed only recorded (a closed building's furnishing, laid in its level while she is in it) traces its floor: its mattress's height kept
+		// (the user's of 2026-11-30))
+		const bool bRec = S->HasRecord17(Bd.Bld);          // (only there: a low mattress elsewhere keeps its traced top (PR #163's review))
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Bd.At + FVector(0, 0, 200.f), Bd.At - FVector(0, 0, 20.f), ECC_Visibility, Q) && (!bRec || Hit.ImpactPoint.Z > Bd.At.Z + 20.f)) Top = Hit.ImpactPoint.Z;
 		const FVector Fwd = FRotator(0.f, Bd.Yaw, 0.f).Vector();
 		// (her hips a little toward the foot: the head lies on the pillow, the feet in the bed)
 		const FVector Lie = Bd.At + Fwd * 15.f;

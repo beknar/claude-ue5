@@ -44,7 +44,7 @@ int32 ARDDungeonGenerator::PerfHome19(APawn* P, APlayerController* PC)
 	{
 		// (never a plain stand filed as Closed's: an unrecorded home is said so, and a level that never comes is given up on at once
 		// (the building's own 15 s), not after the place's 240 s (the review))
-		if (!S->HasRecord17(Perf19Bld)) return -2;
+		if (!S->Enterable17(Perf19Bld)) return -2;
 		if (InBuilding17 != Perf19Bld)
 		{
 			if (!bPerf19Asked)
@@ -57,7 +57,8 @@ int32 ARDDungeonGenerator::PerfHome19(APawn* P, APlayerController* PC)
 		}
 		if (PendingBuilding17 >= 0 || IsCoverUp16()) return 0;
 	}
-	P->SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
+	// (the user's of 2026-11-30: a town of empty shells: the home's inside is up there (RDList30.cpp))
+	P->SetActorLocation(At + FVector(0.0, 0.0, Closed17() && S->BldFar30 ? ARDSection::Far30Up : 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 	if (ACharacter* Ch = Cast<ACharacter>(P)) Ch->GetCharacterMovement()->StopMovementImmediately();
 	P->SetActorRotation(FRotator(0.f, Yaw, 0.f));
 	if (PC) PC->SetControlRotation(FRotator(-8.f, Yaw, 0.f));

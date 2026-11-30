@@ -145,6 +145,12 @@ public:
 	 *  door (DoorOut, on the ground) and its own place inside (In, on the floor): home at evening (it walks to the door and goes in),
 	 *  asleep at night (in its bed if it has one), out to its work in the morning */
 	void SetWildFarmHome(const FVector& DoorOut, const FVector& In) { WildDoorOut = DoorOut; WildIn = In; bWildFarm = true; }
+	/** the user's of 2026-11-30 (RDList30.cpp): a wild building's inside lifted Up: its place inside, its bed and (indoors) where it stands
+	 *  go up with it, those In takes; how many of them moved */
+	int32 Lift30(double Up, TFunctionRef<bool(const FVector&)> In);
+	/** a town of empty shells: up there within an emptied building's walls, in the town outside them, whatever put it where it is (its bed
+	 *  and the place it lay down from with it); 1 moved up, -1 down, 0 neither */
+	int32 Far30Check(class ARDSection* S);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List14") bool IsWildIndoors() const { return bWildIndoors; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") bool IsInBed() const { return bInBed; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") bool HasBed() const { return bHasBed; }

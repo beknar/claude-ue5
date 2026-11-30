@@ -184,14 +184,26 @@ void ARDTownsfolk::Tick(float Dt)
 	// (the list of 2026-11-16's eighth phase: a person of the wilds dead, or running from what struck it (RDList14h.cpp))
 	if (TickWild14(Dt, Now)) return;
 	// (the list of 2026-11-04: on the open ground's rise and fall, at its own height over it)
-	if (Section && Section->TownLiftW.Num() > 0 && !bInBed)          // (in bed it lies on the bed's top)
+	// (the user's of 2026-11-30: in a town of empty shells, within a building's walls it stands up there, where the building's inside is
+	// (RDList30.cpp); a step through its door takes it up or down)
+	// (in bed within an emptied building's walls on the ground (a bed placed before its building was emptied): the bed's place and it go up)
+	if (Section && Section->BldFar30 && bInBed && !Section->IsUp30(GetActorLocation()) && Section->Far30PersonUp(GetActorLocation()) > 0.0)
+	{
+		const FVector Upv(0.0, 0.0, ARDSection::Far30Up);
+		BedAt += Upv; if (!Section->IsUp30(PreBed)) PreBed += Upv;
+		SetActorLocation(GetActorLocation() + Upv);
+	}
+	if (Section && (Section->TownLiftW.Num() > 0 || Section->BldFar30) && !bInBed)          // (in bed it lies on the bed's top)
 	{
 		const FVector P = GetActorLocation();
-		const float Lz = Section->TownLiftAt(FVector2D(P));
+		const float Lz = Section->TownLiftW.Num() > 0 ? Section->TownLiftAt(FVector2D(P)) : 0.f;
+		const double Cur = Section->IsUp30(P) ? ARDSection::Far30Up : 0.0;
+		const double Want = Section->BldFar30 ? Section->Far30PersonUp(P) : 0.0;
 		// (spawned on the flat floor's height, the lift not in it: the PR review's find, taken off it a townsperson posted on a
 		// rise walked sunk by it everywhere, one in a hollow floating)
-		if (FloorZ0 < -1e8f) FloorZ0 = P.Z;
-		if (FMath::Abs(P.Z - (FloorZ0 + Lz)) > 0.5f) SetActorLocation(FVector(P.X, P.Y, FloorZ0 + Lz));
+		if (FloorZ0 < -1e8f) FloorZ0 = (float)(P.Z - Cur);
+		const double Z = FloorZ0 + Lz + Want;
+		if (FMath::Abs(P.Z - Z) > 0.5) SetActorLocation(FVector(P.X, P.Y, Z));
 	}
 	// (the list of 2026-11-11: a guard fights a monster that has come into its town (RDList11.cpp))
 	if (TickGuardFight(Dt, Now)) return;
@@ -760,6 +772,8 @@ void ARDDungeonGenerator::AfterTownBuilt()
 	};
 	if (bTown)
 	{
+		// (the user's of 2026-11-30: a town of empty shells: each closed building's inside lifted up before its people are laid (RDList30.cpp))
+		if (ARDSection* S0 = GetSection(FIntPoint::ZeroValue)) S0->LiftInteriors30();
 		SpawnTownPeople();
 		SpawnTownGuards();
 		ARDSection* S = GetSection(FIntPoint::ZeroValue);
@@ -876,6 +890,7 @@ void ARDDungeonGenerator::SpawnTownPeople()
 	if (bTownBeds) AssignTownBeds(S);          // (the list of 2026-11-10: a bed for each sleeper)
 	// (the third list: their rounds of work, the tavern's customers, the pens' animals, the spits)
 	SpawnTownLife();
+	S->LiftInteriors30();          // (the user's of 2026-11-30: what the people's laying made inside, up there too)
 }
 
 void ARDDungeonGenerator::SpawnTownGuards()
@@ -1458,6 +1473,8 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 	{
 		const float D = FVector::Dist2D(Sp.At, From);
 		if (D >= SpotD) continue;
+		// (the user's of 2026-11-30: a spot at her own height in a town of empty shells: a counter up there is not reached from the street)
+		if (S->BldFar30 && FMath::Abs(Sp.At.Z - From.Z) > 400.f) continue;
 		FString Says;
 		switch (Sp.Kind)
 		{
@@ -1565,6 +1582,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 	{
 		const float D = FVector::Dist2D(Sp.At, From);
 		if (D >= NearD) continue;
+		if (S->BldFar30 && FMath::Abs(Sp.At.Z - From.Z) > 400.f) continue;          // (at her own height, as the prompt's)
 		FName Panel = NAME_None;
 		switch (Sp.Kind)
 		{

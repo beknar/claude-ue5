@@ -18,41 +18,41 @@ in the new mode. Everything else stays as it was: the town's seed, its buildings
 
 ## Closed Structures
 
-> Each building a closed shell; its door opens a level of its own. Its windows are glass, or boarded up.
+> Each building an empty shell; its door takes her into a place of its own. Its windows are glass, or boarded up.
 
-- The town draws each building as a closed shell: its walls, roof, door and windows, and nothing of its inside. Its furniture, floor,
-  storeys and the sconce by its door are recorded when the town is built, not drawn in the town (`RD/RDBuilding17.cpp`); its floor and
-  storeys stay in the town as hidden collision, so its people still walk them. The buildings, their containers and the places of work,
-  beds and stalls are the same as in Immersive Interiors.
-- **Its door opens a level of its own.** F at a building's door streams in the building level (`town_building`) at the building's place,
-  lays its recorded inside in it (floor, storeys, furniture) with its lights and containers, and puts her inside the door. The town's
-  people who live or work there are inside with her: the innkeeper behind the bar, the trader at the counter, sleepers in their beds.
-  Containers looted inside stay looted in either mode.
-- **Inside is its own space** (the user's of 2026-11-29). While she is in a building with its door shut, nothing outside it is drawn
-  for her: the town, the wilds, the people outside. The building's level then lays a copy of its shell round her. The game outside goes
-  on as before; only her view changes. From the moment the door starts to open until it has shut again she sees the street through it,
-  and the copy is hidden; on Heaven's roofs (above the building's top storey) the city is drawn. The camera is held as in Immersive
-  Interiors: the copy's pieces between her and the camera are seen through as the town's are (`docs/improvements19_plan.md`'s piece 4),
-  so where the town's wall lets the camera out the copy does too, and outside the copy she is seen through its wall. Before it, in one
-  of the smallest homes the copy held the camera 1.2 m from her head toward a side wall where Immersive's stood at its full 3.2 m
-  (`884 camera19`); toward the door both stop on the door's own leaf.
-  `rd.Isolate17 0` draws the town round her as before. A known limit: the flame and light of the sconce by a building's door stay the
-  town's, while the sconce is drawn by the level, so from the street, through an open door, that flame has no sconce under it.
-- **Its windows are glass or boarded up** (the list of 2026-11-27: `RD/RDList18b.cpp`, `951 windows`). A building with glass, Heaven's,
-  keeps its glass: dark, metallic and opaque, reflecting the street, from outside and from inside. Every other window is boarded over its
-  whole opening, outside and inside: rows of planks and a board across, sized to the opening measured on the window piece's own faces.
-  The boards stop sight, not her (the window's own collider holds her). `rd.Windows18 0` brings back list 17's windows: a picture of a
-  room of its kind from outside, glowing at night, and a picture of the street from inside.
-- **In the wilds.** A village or lone house and a farmstead's farmhouse, barn, shed, coop or granary are closed the same way: their furniture and lamp are laid in the building level as she walks in through the door F opens, and let go as she walks out (`RD/RDList17f.cpp`). A farmhouse's windows are boarded outside and in; the village houses' windows are painted on the packs' own meshes (no opening to see through), and only the dormers of the two houses that have open ones are boarded. Inside is its own space there too (the user's of
-  2026-11-29, `docs/improvements19_plan.md`'s piece 3: `RD/RDList19b.cpp`): within its walls with every door of it shut and still, nothing
-  outside is drawn for her (the chunks, the people, the animals and the sky; judged within the building's turned walls, 60 cm out). A
-  farm building's walls and roof are its farm's shared pieces, hidden with the yard, so its level lays a copy of its shell round her,
-  stopping only the camera; a village house is the pack's one mesh standing within its own walls and stays drawn as it is. Within 50 cm
-  of its walls (its doorway) she is not shut in. `rd.Isolate17` as in the towns.
-- **Leaving.** She walks out through the door, or F at the door, and the building's level is let go. A save made inside a building is
-  a save at its door's outside, facing out of it.
-- **Why choose it.** There is less to draw in a town: no furniture, lights or people of hidden rooms. The
-  frame rates in every city and biome, at 1080p and 4K, are in `docs/performance.md`'s "Closed Structures" section.
+- **In the town every building is an empty shell** (the user's of 2026-11-30, `RD/RDList30.cpp`): its walls, roof, door and windows, and
+  nothing inside them. That is every building she can go into, and the burned and boarded houses too; the castle, the cities' halls (the
+  dungeons' ways in) and Heaven's skyscrapers keep their insides. The town is planned and furnished as in Immersive Interiors, every draw in
+  its place, so the buildings, containers, places of work, beds and stalls are the same; then everything inside a building is lifted
+  20 km straight up, over the clouds: its containers and inner doors, lights, fires, food, beds, stations, its service's counter, its floor's
+  and storeys' collision, and the places the game keeps for them. Its furniture is recorded, never drawn in the town (`RD/RDBuilding17.cpp`).
+  Up there nothing stands round it. Through a window or an open door the street sees an empty shell, and nothing inside can be reached
+  through a wall (F reached a container behind a wall before).
+- **Its people are inside it, up there.** A building's keeper, its residents and its sleepers stand up there while they are within its
+  walls, and in the town outside them: a step through its door takes them up or down. In the town nobody is inside a shell.
+- **Its door takes her there.** F at a building's door, or walking in at a door left open, puts her up there inside its door (or where she
+  walked in), and the building level (`town_building`) lays its recorded inside round her: furniture, floor, storeys and a copy of its shell,
+  solid, every window boarded on its inside (glass too), a hidden box in each window and a copy of its door that follows the town's door.
+  Nothing outside is drawn for her, whatever the door does. The camera is held as in Immersive Interiors: the copy's pieces between her and
+  the camera are seen through as the town's are (`docs/improvements19_plan.md`'s piece 4).
+- **Leaving.** F at the door from inside puts her outside it in the town; walking out through the door when it is open puts her down where
+  she steps out (40 cm past its walls). Heaven's roofs, reached by the stair core or the lift, are the building's up there: nothing stands
+  round them. A save made inside a building is a save at its door's outside, facing out of it.
+- **The same place on the map.** Up there is straight over the building, so the minimap, the maps, the town's loading, the lights' and the
+  people's rules and everything that goes by a building's rectangle go on as they did.
+- **Its windows are glass or boarded up** (the list of 2026-11-27: `RD/RDList18b.cpp`, `951 windows`). From the street a building with
+  glass, Heaven's, keeps its glass: dark, metallic and opaque, reflecting the street. Every other window is boarded over its whole opening,
+  outside: rows of planks and a board across, sized to the opening measured on the window piece's own faces. Inside, up there, every
+  window is boarded.
+- **The wilds' houses and farm buildings** (the list of 2026-11-26's eighth phase, `RD/RDList17f.cpp`; the user's of 2026-11-30) are
+  emptied the same way: a village house's or a farmstead's building's containers, hearth, floor, beds, oven and its folk's places inside
+  are lifted up there once its household and folk are laid; walking in at its door puts her up there, its furniture, lamp and inside
+  boards laid round her with its walls (a farm building's shell copied, a village house's own mesh copied) and copies of its doors that
+  follow the chunk's; walking out through a door puts her down outside it. Its farm folk and households go up and down with their door.
+- **Why choose it.** There is less to draw in a town: no furniture, lights or people of rooms she is not in. The frame rates in every
+  city and biome, at 1080p and 4K, are in `docs/performance.md`'s "Closed Structures" section (measured with the insides in place, 2026-11-30).
+- **`rd.Far30 0`** keeps the insides in place (Closed Structures as it was on 2026-11-29): the furniture recorded, the containers, lights
+  and people where they stand, hidden unless she is in the building's level, and her view isolated while its door is shut.
 
 ## In either mode: the room she is in (the user's of 2026-11-29, `docs/improvements19_plan.md`'s piece 2)
 

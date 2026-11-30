@@ -1,0 +1,211 @@
+{
+ "tag": "w30e",
+ "plan": [
+  "far30w"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "far30w",
+   "ok": true,
+   "visits": [
+    {
+     "label": "village Windholt",
+     "kind": "village house",
+     "far": {
+      "far": 1,
+      "lifted": 35,
+      "passes": 2,
+      "up": 0,
+      "in": -1,
+      "ups": 0,
+      "downs": 0,
+      "door_copies": 0
+     },
+     "inside": {
+      "comps": 0,
+      "lights": 0,
+      "fx": 0,
+      "boxes": 0,
+      "inst": 0,
+      "people": 0
+     },
+     "others": [],
+     "f_in": "open the door",
+     "level": {
+      "in": 3,
+      "pending": -1,
+      "loaded": 1,
+      "laid": 8,
+      "entered": 1,
+      "ms": 109.0
+     },
+     "up": true,
+     "z_km": 20.01,
+     "far_in": {
+      "far": 1,
+      "lifted": 35,
+      "passes": 2,
+      "up": 1,
+      "in": 3,
+      "ups": 1,
+      "downs": 0,
+      "door_copies": 1
+     },
+     "iso": {
+      "isolated": 1,
+      "actors": 550,
+      "comps": 4053,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 1,
+      "doors_open": 1,
+      "in": 3,
+      "within": 0,
+      "doors": "299642:31169:1.00:1",
+      "pc_actors": 550,
+      "pc_comps": 4053
+     },
+     "pic": "wd_w30e_far30w_0_inside.png",
+     "walked_out": true,
+     "door_prompts": [
+      "close the door"
+     ],
+     "out": {
+      "level": {
+       "in": -1,
+       "pending": -1,
+       "loaded": 0,
+       "laid": 8,
+       "entered": 1,
+       "ms": 109.0
+      },
+      "up": false,
+      "far": {
+       "far": 1,
+       "lifted": 35,
+       "passes": 2,
+       "up": 0,
+       "in": -1,
+       "ups": 1,
+       "downs": 1,
+       "door_copies": 1
+      }
+     },
+     "empty_ok": true,
+     "in_ok": true,
+     "out_ok": true
+    },
+    {
+     "label": "farmstead Elsa's Holding barn",
+     "kind": "barn",
+     "far": {
+      "far": 1,
+      "lifted": 20,
+      "passes": 2,
+      "up": 0,
+      "in": -1,
+      "ups": 1,
+      "downs": 1,
+      "door_copies": 1
+     },
+     "inside": {
+      "comps": 0,
+      "lights": 0,
+      "fx": 0,
+      "boxes": 0,
+      "inst": 0,
+      "people": 0
+     },
+     "others": [],
+     "f_in": "open the door",
+     "level": {
+      "in": 1,
+      "pending": -1,
+      "loaded": 1,
+      "laid": 3,
+      "entered": 2,
+      "ms": 98.0
+     },
+     "up": true,
+     "z_km": 20.0,
+     "far_in": {
+      "far": 1,
+      "lifted": 20,
+      "passes": 2,
+      "up": 1,
+      "in": 1,
+      "ups": 2,
+      "downs": 1,
+      "door_copies": 1
+     },
+     "iso": {
+      "isolated": 1,
+      "actors": 600,
+      "comps": 4540,
+      "shell_shown": 1,
+      "shell": 83,
+      "times": 2,
+      "doors_open": 1,
+      "in": 1,
+      "within": 0,
+      "doors": "-20391:-61859:1.00:1",
+      "pc_actors": 600,
+      "pc_comps": 4540
+     },
+     "pic": "wd_w30e_far30w_1_inside.png",
+     "walked_out": true,
+     "door_prompts": [
+      "close the door"
+     ],
+     "out": {
+      "level": {
+       "in": -1,
+       "pending": -1,
+       "loaded": 0,
+       "laid": 3,
+       "entered": 2,
+       "ms": 98.0
+      },
+      "up": false,
+      "far": {
+       "far": 1,
+       "lifted": 20,
+       "passes": 2,
+       "up": 0,
+       "in": -1,
+       "ups": 2,
+       "downs": 2,
+       "door_copies": 1
+      }
+     },
+     "empty_ok": true,
+     "in_ok": true,
+     "out_ok": true
+    }
+   ],
+   "goals": [
+    [
+     "village Windholt",
+     "village house",
+     3016.0,
+     335.0
+    ],
+    [
+     "farmstead Elsa's Holding barn",
+     "barn",
+     -208.39,
+     -618.96
+    ]
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_w30e_far30w_0_inside.png",
+  "wd_w30e_far30w_1_inside.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

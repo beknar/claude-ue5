@@ -26,6 +26,8 @@ int32 ARDDungeonGenerator::HerTownBuilding19(const FVector& L) const
 	if (!bTown) return -1;
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S) return -1;
+	// (the user's of 2026-11-30: up there she is in the building under her, at the town's height (RDList30.cpp))
+	if (S->IsUp30(L)) return HerTownBuilding19(L - FVector(0.0, 0.0, ARDSection::Far30Up));
 	const int32 BI = S->TownBuildingAt(L);
 	if (BI < 0 || !S->TownBlds.IsValidIndex(BI) || S->TownBlds[BI].State == 1) return -1;
 	const float Z0 = S->GetActorLocation().Z;
@@ -36,8 +38,10 @@ int32 ARDDungeonGenerator::HerTownBuilding19(const FVector& L) const
 int32 ARDDungeonGenerator::WildBuildingAt19(const FVector& At) const
 {
 	// (a wild building's walls, turned with it: Closed Structures' own test of its room (RDList17f.cpp), one rule for both (PR #158's review))
+	// (the user's of 2026-11-30: up there, the building under her on the ground (RDList30.cpp))
+	const FVector Ag = At.Z > ARDSection::Far30Up * 0.5 ? At - FVector(0.0, 0.0, ARDSection::Far30Up) : At;
 	for (int32 I = 0; I < WildBlds17.Num(); ++I)
-		if (WildBlds17[I].C.IsValid() && WildRoomAt17(I, At, 0.f)) return I;
+		if (WildBlds17[I].C.IsValid() && WildRoomAt17(I, Ag, 0.f)) return I;
 	return -1;
 }
 

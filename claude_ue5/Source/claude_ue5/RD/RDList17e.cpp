@@ -65,7 +65,7 @@ void ARDDungeonGenerator::TickPanes17(float Dt)
 		TMap<UMaterialInterface*, UInstancedStaticMeshComponent*> ByMat;
 		for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 		{
-			if (!S->HasRecord17(Wn.Bld)) continue;
+			if (!S->Enterable17(Wn.Bld)) continue;
 			FName Used;
 			UMaterialInterface* M = RoomPaneFor17(S, Wn.Bld, &Used);
 			if (!M) continue;

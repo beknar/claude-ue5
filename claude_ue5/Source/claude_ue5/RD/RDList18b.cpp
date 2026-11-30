@@ -211,7 +211,7 @@ void ARDDungeonGenerator::TickBoards18(ARDSection* S)
 	TArray<FTransform> All;
 	for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 	{
-		if (!S->HasRecord17(Wn.Bld)) continue;
+		if (!S->Enterable17(Wn.Bld)) continue;
 		if (IsGlassWindow18(S, Wn.Bld, Wn.Piece)) { ++Boards18Glass; continue; }
 		++Boards18Windows;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
@@ -225,22 +225,25 @@ void ARDDungeonGenerator::TickBoards18(ARDSection* S)
 	UE_LOG(LogRDList18b, Log, TEXT("RDBOARDS18 %d windows boarded with %d boards, %d glass, %d unmeasured"), Boards18Windows, All.Num(), Boards18Glass, Boards18Unmeasured);
 }
 
-int32 ARDDungeonGenerator::LayInnerBoards18(ARDSection* S, int32 BI, AActor* A)
+int32 ARDDungeonGenerator::LayInnerBoards18(ARDSection* S, int32 BI, AActor* A, double Up, bool bGlassToo)
 {
 	// (inside the building's level: its windows but glass, boarded on their inner faces, a board left out where it would stand in a laid
 	// piece of its furniture)
+	// (the user's of 2026-11-30: up there (Up, RDList30.cpp) every window is boarded, glass too, whatever rd.Windows18 says)
 	Boards18InnerLeft = 0;
-	if (!S || !A || !Windows18On()) return 0;
+	if (!S || !A || (!Windows18On() && !bGlassToo)) return 0;
+	const FVector UpV(0.0, 0.0, Up);
 	TArray<TPair<UStaticMesh*, FTransform>> Furn;
 	if (const ARDSection::FBldRec17* Rc = S->BldRec17.Find(BI))
 		for (const TPair<FString, ARDSection::FBldRecPiece17>& Kv : Rc->Pieces)
-			for (const FTransform& T : Kv.Value.T) Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), T));
+			for (const FTransform& T : Kv.Value.T) { FTransform X = T; X.AddToTranslation(UpV); Furn.Add(TPair<UStaticMesh*, FTransform>(const_cast<UStaticMesh*>(ToRawPtr(Kv.Value.Mesh)), X)); }
 	TArray<FTransform> All;
 	for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 	{
-		if (Wn.Bld != BI || IsGlassWindow18(S, Wn.Bld, Wn.Piece)) continue;
+		if (Wn.Bld != BI || (!bGlassToo && IsGlassWindow18(S, Wn.Bld, Wn.Piece))) continue;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
-		BoardsOfHoles18(Wn.Xf, Hs, false, HashCombine(GetTypeHash(Wn.At), 1000u), All);
+		FTransform Xf = Wn.Xf; Xf.AddToTranslation(UpV);
+		BoardsOfHoles18(Xf, Hs, false, HashCombine(GetTypeHash(Wn.At), 1000u), All);
 	}
 	// (left out only where the furniture is there to be seen instead: FilterBoards18 with the building level's actor)
 	Boards18InnerLeft = FilterBoards18(All, Furn, A);
@@ -314,7 +317,7 @@ TArray<FString> ARDDungeonGenerator::GetWindows18() const
 	if (!S) return Out;
 	for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 	{
-		if (!S->HasRecord17(Wn.Bld)) continue;
+		if (!S->Enterable17(Wn.Bld)) continue;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
 		Out.Add(FString::Printf(TEXT("%d|%d|%d|%s|%d|%.0f|%.0f|%.0f|%.3f|%.3f"), Wn.Bld, S->TownBlds.IsValidIndex(Wn.Bld) ? S->TownBlds[Wn.Bld].Style : -1,
 			IsGlassWindow18(S, Wn.Bld, Wn.Piece) ? 1 : 0, *Wn.Piece.ToString(), Hs.Num(), Wn.At.X, Wn.At.Y, Wn.At.Z, Wn.Out.X, Wn.Out.Y));
@@ -334,7 +337,7 @@ FString ARDDungeonGenerator::TraceWindow18(int32 Index, bool bFromOutside, int32
 	int32 I = -1;
 	for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 	{
-		if (!S->HasRecord17(Wn.Bld)) continue;
+		if (!S->Enterable17(Wn.Bld)) continue;
 		if (++I != Index) continue;
 		TArray<FBox> Hs; HolesOf18(Wn.Piece, Hs);
 		int32 Rays = 0, Board = 0, Other = 0, None = 0;

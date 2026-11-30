@@ -100,10 +100,13 @@ float ARDDungeonGenerator::SaveYaw17(float Yaw) const
 FVector ARDDungeonGenerator::SavePoint17(const FVector& Her) const
 {
 	// (inside a building's level: its door's outside, as she would leave it)
+	// (the user's of 2026-11-30: up in a building's inside (a wild one's too), at its place on the ground (RDList30.cpp))
+	const FVector Hg = Her.Z > ARDSection::Far30Up * 0.5 ? Her - FVector(0.0, 0.0, ARDSection::Far30Up) : Her;
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	if (InBuilding17 < 0 || !S || !S->TownBlds.IsValidIndex(InBuilding17)) return Her;
+	if (InBuilding17 < 0 || !S || !S->TownBlds.IsValidIndex(InBuilding17)) return Hg;
 	const ARDSection::FTownBld& B = S->TownBlds[InBuilding17];
 	const FVector Out(RDL17dDir4[B.DoorSide].X, RDL17dDir4[B.DoorSide].Y, 0.f);
 	const FVector At = S->LocalToWorld(B.DoorTile) + Out * (TileSize * 0.5f + 180.f);
-	return FVector(At.X, At.Y, Her.Z);
+	// (the user's of 2026-11-30: from up there, the town's height (RDList30.cpp))
+	return FVector(At.X, At.Y, Hg.Z);
 }
