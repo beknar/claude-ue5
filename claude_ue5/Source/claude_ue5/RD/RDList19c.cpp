@@ -19,7 +19,19 @@ namespace
 
 int32 ARDDungeonGenerator::SeeThroughCopies19(const FVector& Head, const FVector& Feet, const FVector& HerAt, const TArray<FVector>& Ends, float Above)
 {
-	if (CVarRDSeeCopy19.GetValueOnGameThread() == 0) return 0;
+	auto IsCopy = [&](const UInstancedStaticMeshComponent* C)
+	{
+		for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (W.Get() == C) return true;
+		for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : WildShell19) if (W.Get() == C) return true;
+		return false;
+	};
+	if (CVarRDSeeCopy19.GetValueOnGameThread() == 0)
+	{
+		// (turned off while some are shrunk: let them go now, or the line through them keeps them for as long as she looks that way
+		// (PR #160's review))
+		for (FSeeHidden& H : SeeHidden) if (H.C.IsValid() && IsCopy(H.C.Get())) H.Until = 0.f;
+		return 0;
+	}
 	int32 N = 0;
 	auto Look = [&](const TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>>& L)
 	{
@@ -34,9 +46,15 @@ int32 ARDDungeonGenerator::SeeThroughCopies19(const FVector& Head, const FVector
 				if (!C->GetInstanceTransform(I, T, true)) continue;
 				const FBox B = Mb.TransformBy(T);
 				if (B.Max.Z < Feet.Z + Above) continue;                                      // (what she stands on stays)
-				if (B.IsInsideXY(HerAt) && B.Min.Z < Feet.Z + 30.f) continue;                // (a piece round her feet)
+				// (judged in the piece's own frame: a farm building stands at any turn, and a turned wall's world box takes in a wedge of
+				// the room (PR #160's review); the towns' are square to the axes, the same either way)
+				if (Mb.IsInsideXY(T.InverseTransformPosition(HerAt)) && B.Min.Z < Feet.Z + 30.f) continue;          // (a piece round her feet)
+				const FVector Lh = T.InverseTransformPosition(Head);
 				for (const FVector& E : Ends)
-					if (FMath::LineBoxIntersection(B, Head, E, E - Head)) { HideSeeThrough(C, I); ++N; break; }
+				{
+					const FVector Le = T.InverseTransformPosition(E);
+					if (FMath::LineBoxIntersection(Mb, Lh, Le, Le - Lh)) { HideSeeThrough(C, I); ++N; break; }
+				}
 			}
 		}
 	};

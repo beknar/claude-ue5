@@ -486,8 +486,10 @@ void ARDDungeonGenerator::IsolateBuilding17(bool bOn)
 		bIsolated17 = true;
 		if (!bWas) ++Isolated17Times;
 	}
-	// (the copy shown stops the camera, so the boom never goes out past it (the see-through rule shrinks the town's walls, not the copy: from
-	// outside the copy the screen would show its outer face in an empty world (PR #156's review)); hidden, it stops nothing)
+	// (the copy shown stops the camera where the town's own pieces would; the see-through rule shrinks the copy's pieces between her and the
+	// camera as it does the town's (RDList19c.cpp), so the boom goes out as in Immersive Interiors. PR #156's review feared an empty world
+	// round the copy from outside; measured from 3.25 m out (884 camera19's pictures) the room is framed by the copy's own outer faces and
+	// its floor, as Immersive's is by the town's; hidden, it stops nothing)
 	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& W : BuildingShell17) if (UInstancedStaticMeshComponent* C = W.Get())
 	{
 		C->SetVisibility(bIsolated17);
