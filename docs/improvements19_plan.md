@@ -190,7 +190,7 @@ The never-closed places the same in both modes: the Old Watchtower 47 pieces, th
 - **The build:** `869`, then `package_mistward.ps1 -Test` into `builds\list19final`, with every run. The package is built once, after piece 4 is merged and piece 5's game code is in, and piece 5's Shipping perf runs on it.
 - **The report:** `docs/improvements19_report.md`, what each piece did and what was not checked, in a docs-only PR.
 
-*As done: `869` was not run (no piece made a mesh or material; every piece is game code). `package_mistward.ps1 -Test` built `builds\list19final` (a full cook, 0 cook errors) and its 22 runs passed with no crash report. The four perf runs, Closed and Immersive alternating at 1080p then 4K, took 3 h 49 m. Every Closed home stand was entered and isolated throughout but Brokenspire's at 4K, whose door stood open (left out of the tables). Inside a home Closed reads +22 % (1080p) and +23 % (4K); outside, the modes read alike. The tables are in `docs/performance.md`, what they say in the report.*
+*As done: `869` was not run (no piece made a mesh or material; every piece is game code). `package_mistward.ps1 -Test` built `builds\list19final` (a full cook, 0 cook errors) and its 23 runs passed with no crash report. The four perf runs, Closed and Immersive alternating at 1080p then 4K, took 3 h 49 m. Every Closed home stand was entered and isolated throughout but Brokenspire's at 4K, whose door stood open (left out of the tables). Inside a home Closed reads +22 % (1080p) and +23 % (4K); outside, the modes read alike. The tables are in `docs/performance.md`, what they say in the report.*
 
 ## Order and what runs side by side
 

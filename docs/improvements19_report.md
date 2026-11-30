@@ -23,7 +23,7 @@ The plan is [improvements19_plan.md](improvements19_plan.md), with its BEFORE an
 
 **5. The AFTER readings and the home stand (PR #161).** See below. `-RDPerf` stands in a home of each city at noon, entered by its door and isolated in Closed; `perf_doc.py` files a Closed home only if she was isolated throughout.
 
-**6. The Shipping package.** `builds\list19final\Windows\claude_ue5.exe` (30,760 MB in 83 files), a full cook in 756 s with no cook errors. Its 22 runs with `-Test` all passed with no crash report: the menu, the town, the six dungeons and the open fortress, the caves and the tower's cave, the five cities, Heaven's tower, the `closed` run (in by the store's door, its level laid), the display, the console, the horse, a village, and the 45-minute walk in the wilds (3.85 km, the most memory 7,451 MB). Then the frame rates of both modes at 1080p and 4K, below.
+**6. The Shipping package.** `builds\list19final\Windows\claude_ue5.exe` (30,760 MB in 83 files), a full cook in 756 s with no cook errors. Its 23 runs with `-Test` all passed with no crash report: the menu, the town, the six dungeons and the open fortress, the caves and the tower's cave, the five cities, Heaven's tower, the `closed` run (in by the store's door, its level laid), the display, the console, the horse, a village, and the wilds' 45-minute run (a 20-minute walk of 3.85 km, the most memory 7,451 MB). Then the frame rates of both modes at 1080p and 4K, below.
 
 ## Immersive against Closed
 
