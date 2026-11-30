@@ -9174,6 +9174,99 @@ def step_modes30w():
 STEPS["modes30w"] = step_modes30w
 
 
+# ================================================================================================ the user's of 2026-11-29: the wilds' rooms clear
+def step_indoors19w():
+    """The fog cleared inside the wilds' buildings (docs/improvements19_plan.md, piece 2; RD/RDList19.cpp's WildBuildingAt19: a wild
+    building's turned footprint from its floor to 4 m over it). In fog weather at noon: the nearest village house and a farmstead's barn
+    (laid at a turn), each in both modes, entered by F at its door and walked to its middle: GetIndoors19 (her wild building, the ease)
+    and the world's fog component with rd.ClearIndoors 1, 0, 1, then 4 m out of its door (outdoors, the fog back), and once 1.5 m outside
+    its wall beside the door (outdoors though within its box's reach: the turned footprint). Ok when inside the rule clears the fog (the
+    density under half of the rule off's), outside the door and beside the wall the fog stays"""
+    g = G["gen"]; res = {"visits": []}; quiet(True)
+    yield from wait_ready(90)
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def lay(x, y):
+        g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(2.5)
+    def fog_now():
+        fs = [c for a in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.ExponentialHeightFog) for c in a.get_components_by_class(unreal.ExponentialHeightFogComponent)]
+        return max((round(c.get_editor_property("fog_density"), 5) for c in fs if c.is_visible()), default=None)
+    def indoors():
+        p = str(g.get_indoors19()).split("|")
+        return {"in": int(p[0]), "ease": float(p[1]), "wild_bld": int(p[3])}
+    goals = []
+    near = sorted([q for q in places_near(0, 0, 25000) if q["kind"] in ("house", "village")], key=lambda q: math.hypot(q["x"], q["y"]))
+    if near: goals.append(("village " + near[0]["name"], "village house", near[0]["x"], near[0]["y"]))
+    con("rd.Structures17 0")
+    for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:4]:
+        fx, fy = float(f[2]), float(f[3])
+        yield from lay(fx, fy)
+        b = next((b for b in wild_blds17() if b["kind"] == "barn" and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0), None)
+        if b: goals.append((f"farmstead {f[1]} barn", "barn", b["x"] / 100.0, b["y"] / 100.0)); break
+    res["goals"] = [list(gl) for gl in goals]
+    try:
+        for label, kind, x, y in goals:
+            for mode in (0, 1):
+                v = {"label": label, "kind": kind, "mode": ("immersive", "closed")[mode], "reads": []}
+                con(f"rd.Structures17 {mode}")
+                yield from lay(x - 30.0, y)
+                g.set_weather(7, True); g.set_town_hour(12.0); yield from rwait(6.0)
+                bs = [b for b in wild_blds17() if b["kind"] == kind and math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y) < 60.0]
+                if not bs: v["missing"] = True; res["visits"].append(v); continue
+                b = min(bs, key=lambda b: math.hypot(b["x"] / 100.0 - x, b["y"] / 100.0 - y)); v["yaw"] = b["yaw"]
+                hs, ds = wild_houses()
+                dd = [d for d in ds if math.hypot(d["x"] - b["x"], d["y"] - b["y"]) < max(b["hx"], b["hy"]) * 1.8]
+                if not dd: v["no_door"] = True; res["visits"].append(v); continue
+                d = min(dd, key=lambda d: math.hypot(d["x"] - b["x"], d["y"] - b["y"]))
+                out = V(d["x"] - b["x"], d["y"] - b["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+                yaw_in = math.degrees(math.atan2(-out.y, -out.x))
+                stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
+                put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); yield from rwait(0.8)
+                for dist in (110.0, 80.0, 50.0):
+                    yield from walk_to(V(d["x"] + out.x * dist, d["y"] + out.y * dist, 0), 6.0, 30.0); yield from rwait(0.3)
+                    if "door" in str(g.describe_nearest(G["pawn"].get_actor_location())):
+                        g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(1.6); break
+                yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+                yield from walk_to(V(b["x"], b["y"], 0), 6.0, 90.0)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.0)
+                v["inside"] = in_house({"x": b["x"], "y": b["y"], "hx": b["hx"], "hy": b["hy"], "yaw": b["yaw"]}, G["pawn"].get_actor_location())
+                for k, ce in enumerate((1, 0, 1)):
+                    con(f"rd.ClearIndoors {ce}"); yield from rwait(2.5)
+                    v["reads"].append({"rule": ce, "indoors": indoors(), "density": fog_now()})
+                con("rd.ClearIndoors 1")
+                yield from walk_to(V(d["x"] + out.x * 400, d["y"] + out.y * 400, 0), 10.0); yield from rwait(2.5)
+                v["outside"] = {"indoors": indoors(), "density": fog_now()}
+                # (beside its wall, 1.5 m out, a quarter of the way along from the door's side: outdoors by the turned footprint)
+                side = V(-out.y, out.x, 0); ext = (b["hy"] if abs(math.cos(math.radians(b["yaw"]) - math.atan2(out.y, out.x))) > 0.7 else b["hx"])
+                bp = V(d["x"] + out.x * 150 + side.x * ext * 0.6, d["y"] + out.y * 150 + side.y * ext * 0.6, 0)
+                put(bp, yaw=yaw_in, z=g.wild_ground_z(bp)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(2.5)
+                v["beside"] = {"indoors": indoors(), "density": fog_now(), "in_box": in_house({"x": b["x"], "y": b["y"], "hx": b["hx"], "hy": b["hy"], "yaw": b["yaw"]}, G["pawn"].get_actor_location())}
+                res["visits"].append(v)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        con("rd.ClearIndoors 1"); con("rd.Structures17 -1")
+        g.set_weather(1, True)
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
+        quiet(False)
+    yield from wait_chunks(30, 40)
+    def good(v):
+        rd = v.get("reads", [])
+        if len(rd) != 3 or not v.get("inside"): return False
+        on1, off, on2 = rd
+        d_off = off["density"] or 0
+        in_ok = all(q["indoors"]["in"] == 1 and q["indoors"]["wild_bld"] >= 0 and q["indoors"]["ease"] > 0.95 for q in (on1, on2)) and off["indoors"]["in"] == 0
+        clear_ok = d_off > 0 and max(on1["density"] or 0, on2["density"] or 0) < 0.5 * d_off
+        out_ok = all((v.get(w) or {}).get("indoors", {}).get("in") == 0 and ((v.get(w) or {}).get("density") or 0) > 0.9 * d_off for w in ("outside", "beside"))
+        v["in_ok"], v["clear_ok"], v["out_ok"] = in_ok, clear_ok, out_ok
+        return in_ok and clear_ok and out_ok
+    ok = "error" not in res and len(res["visits"]) == 4 and all(good(v) for v in res["visits"])
+    step_result("indoors19w", ok, **res)
+
+
+STEPS["indoors19w"] = step_indoors19w
+
+
 def run():
     G["saves"] = saves_snapshot()
     o = G.get("gen"); R["windows_hidden"] = str(o.slate_clear_view()) if o else None

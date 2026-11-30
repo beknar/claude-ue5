@@ -1,0 +1,1290 @@
+{
+ "tag": "i19b",
+ "plan": [
+  "modes30w",
+  "indoors19w"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "modes30w",
+   "ok": true,
+   "visits": [
+    {
+     "label": "village Windholt",
+     "kind": "village house",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 8,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 8.1,
+        "p95_ms": 247.9,
+        "fps_all": [
+         8.0,
+         8.1,
+         8.4
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_0_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 34.0,
+        "p95_ms": 34.5,
+        "fps_all": [
+         32.7,
+         34.0,
+         34.6
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_0_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 8,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 10.3,
+        "p95_ms": 111.2,
+        "fps_all": [
+         10.0,
+         10.3,
+         10.4
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_0_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 3,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 8,
+        "entered": 1,
+        "ms": 105.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 33.4,
+        "p95_ms": 35.1,
+        "fps_all": [
+         32.5,
+         33.4,
+         33.4
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_0_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 8,
+        "entered": 1,
+        "ms": 105.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 8,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 35.7,
+        "p95_ms": 33.1,
+        "fps_all": [
+         34.6,
+         35.7,
+         36.4
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_0_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 32.7,
+        "p95_ms": 34.1,
+        "fps_all": [
+         30.8,
+         32.7,
+         33.2
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_0_2_in",
+       "out_tries": 1
+      }
+     ]
+    },
+    {
+     "label": "village Redmere",
+     "kind": "village house",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 7,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 14.9,
+        "p95_ms": 78.6,
+        "fps_all": [
+         14.7,
+         14.9,
+         15.1
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_1_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 35.2,
+        "p95_ms": 33.1,
+        "fps_all": [
+         33.7,
+         35.2,
+         36.2
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_1_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 7,
+       "lamps": 1,
+       "boards_in": 108,
+       "same_building": true,
+       "outside": {
+        "fps": 35.6,
+        "p95_ms": 34.6,
+        "fps_all": [
+         34.0,
+         35.6,
+         39.8
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_1_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 6,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 115,
+        "entered": 2,
+        "ms": 83.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 36.8,
+        "p95_ms": 31.6,
+        "fps_all": [
+         36.3,
+         36.8,
+         37.5
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_1_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 115,
+        "entered": 2,
+        "ms": 83.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 7,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 14.7,
+        "p95_ms": 78.1,
+        "fps_all": [
+         14.6,
+         14.7,
+         14.8
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_1_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 35.1,
+        "p95_ms": 33.6,
+        "fps_all": [
+         25.8,
+         35.1,
+         35.6
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_1_2_in",
+       "out_tries": 1
+      }
+     ]
+    },
+    {
+     "label": "cabin site A trapper's cabin",
+     "kind": "village house",
+     "reads": [],
+     "not_recorded": true
+    },
+    {
+     "label": "farmstead Elsa's Holding house",
+     "kind": "house",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 7,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 30.1,
+        "p95_ms": 39.1,
+        "fps_all": [
+         26.2,
+         30.1,
+         32.0
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_3_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 31.6,
+        "p95_ms": 36.1,
+        "fps_all": [
+         31.2,
+         31.6,
+         32.7
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_3_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 7,
+       "lamps": 1,
+       "boards_in": 104,
+       "same_building": true,
+       "outside": {
+        "fps": 33.9,
+        "p95_ms": 33.6,
+        "fps_all": [
+         32.0,
+         33.9,
+         33.9
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_3_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 0,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 111,
+        "entered": 3,
+        "ms": 93.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 32.7,
+        "p95_ms": 35.6,
+        "fps_all": [
+         32.2,
+         32.7,
+         33.2
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_3_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 111,
+        "entered": 3,
+        "ms": 93.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 7,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 16.7,
+        "p95_ms": 69.1,
+        "fps_all": [
+         15.7,
+         16.7,
+         16.9
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_3_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 31.4,
+        "p95_ms": 35.6,
+        "fps_all": [
+         31.0,
+         31.4,
+         32.4
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_3_2_in",
+       "out_tries": 1
+      }
+     ]
+    },
+    {
+     "label": "farmstead Elsa's Holding barn",
+     "kind": "barn",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 3,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 33.2,
+        "p95_ms": 35.1,
+        "fps_all": [
+         31.4,
+         33.2,
+         33.3
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_4_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 31.0,
+        "p95_ms": 36.6,
+        "fps_all": [
+         30.9,
+         31.0,
+         34.5
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_4_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 3,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 34.5,
+        "p95_ms": 34.0,
+        "fps_all": [
+         33.9,
+         34.5,
+         34.6
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_4_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 1,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 3,
+        "entered": 4,
+        "ms": 96.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 34.5,
+        "p95_ms": 33.6,
+        "fps_all": [
+         33.3,
+         34.5,
+         35.2
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_4_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 3,
+        "entered": 4,
+        "ms": 96.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 3,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 30.7,
+        "p95_ms": 39.1,
+        "fps_all": [
+         30.6,
+         30.7,
+         31.5
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_4_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 34.6,
+        "p95_ms": 33.1,
+        "fps_all": [
+         34.0,
+         34.6,
+         34.9
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_4_2_in",
+       "out_tries": 1
+      }
+     ]
+    },
+    {
+     "label": "farmstead Elsa's Holding shed",
+     "kind": "shed",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 2,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 31.8,
+        "p95_ms": 36.1,
+        "fps_all": [
+         31.7,
+         31.8,
+         32.5
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_5_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 32.1,
+        "p95_ms": 36.1,
+        "fps_all": [
+         31.9,
+         32.1,
+         33.1
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_5_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 2,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 33.0,
+        "p95_ms": 34.1,
+        "fps_all": [
+         32.3,
+         33.0,
+         34.5
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_5_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 2,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 2,
+        "entered": 5,
+        "ms": 96.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 32.3,
+        "p95_ms": 34.9,
+        "fps_all": [
+         31.9,
+         32.3,
+         32.9
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_5_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 2,
+        "entered": 5,
+        "ms": 96.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 2,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 16.7,
+        "p95_ms": 70.1,
+        "fps_all": [
+         16.6,
+         16.7,
+         16.7
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_5_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 31.6,
+        "p95_ms": 36.1,
+        "fps_all": [
+         31.5,
+         31.6,
+         32.0
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_5_2_in",
+       "out_tries": 1
+      }
+     ]
+    },
+    {
+     "label": "farmstead Elsa's Holding granary",
+     "kind": "granary",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 1,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 31.7,
+        "p95_ms": 35.2,
+        "fps_all": [
+         30.1,
+         31.7,
+         33.3
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_6_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 34.5,
+        "p95_ms": 33.1,
+        "fps_all": [
+         33.7,
+         34.5,
+         35.2
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_6_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 1,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 35.3,
+        "p95_ms": 32.6,
+        "fps_all": [
+         35.1,
+         35.3,
+         35.4
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_6_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 3,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 1,
+        "entered": 6,
+        "ms": 97.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 34.0,
+        "p95_ms": 34.6,
+        "fps_all": [
+         33.7,
+         34.0,
+         34.6
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_6_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 1,
+        "entered": 6,
+        "ms": 97.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 1,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 34.4,
+        "p95_ms": 33.6,
+        "fps_all": [
+         33.7,
+         34.4,
+         34.7
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_6_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 34.2,
+        "p95_ms": 33.6,
+        "fps_all": [
+         29.5,
+         34.2,
+         34.3
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_6_2_in",
+       "out_tries": 1
+      }
+     ]
+    },
+    {
+     "label": "farmstead Ilse's Farm coop",
+     "kind": "coop",
+     "reads": [
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 1,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 32.2,
+        "p95_ms": 36.1,
+        "fps_all": [
+         30.6,
+         32.2,
+         33.1
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_7_0_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 32.1,
+        "p95_ms": 35.6,
+        "fps_all": [
+         32.0,
+         32.1,
+         32.1
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_7_0_in",
+       "out_tries": 1
+      },
+      {
+       "mode": "closed",
+       "closed": 1,
+       "n": 1,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 32.2,
+        "p95_ms": 35.6,
+        "fps_all": [
+         31.2,
+         32.2,
+         32.9
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_7_1_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "in_state": {
+        "in": 2,
+        "pending": -1,
+        "loaded": 1,
+        "laid": 1,
+        "entered": 7,
+        "ms": 121.0
+       },
+       "inside": true,
+       "inside_fps": {
+        "fps": 32.2,
+        "p95_ms": 34.6,
+        "fps_all": [
+         31.5,
+         32.2,
+         32.5
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_7_1_in",
+       "out_tries": 1,
+       "out_state": {
+        "in": -1,
+        "pending": -1,
+        "loaded": 0,
+        "laid": 1,
+        "entered": 7,
+        "ms": 121.0
+       }
+      },
+      {
+       "mode": "immersive",
+       "closed": 0,
+       "n": 1,
+       "lamps": 1,
+       "boards_in": 0,
+       "same_building": true,
+       "outside": {
+        "fps": 29.8,
+        "p95_ms": 38.6,
+        "fps_all": [
+         29.7,
+         29.8,
+         30.3
+        ],
+        "rereads": 0
+       },
+       "shot_out": "modes30w_7_2_out",
+       "f": "door",
+       "prompts": [
+        "open the door"
+       ],
+       "inside": true,
+       "inside_fps": {
+        "fps": 31.6,
+        "p95_ms": 36.6,
+        "fps_all": [
+         31.5,
+         31.6,
+         32.2
+        ],
+        "rereads": 0
+       },
+       "shot_in": "modes30w_7_2_in",
+       "out_tries": 1
+      }
+     ]
+    }
+   ],
+   "never": [
+    {
+     "label": "Old Watchtower",
+     "immersive": 44,
+     "closed": 44
+    },
+    {
+     "label": "ruin Ruins of Hollowmere",
+     "immersive": 70,
+     "closed": 70
+    }
+   ],
+   "kinds_not_found": [],
+   "goals": [
+    [
+     "village Windholt",
+     "village house",
+     3016.0,
+     335.0
+    ],
+    [
+     "village Redmere",
+     "village house",
+     2506.0,
+     1897.0
+    ],
+    [
+     "cabin site A trapper's cabin",
+     "village house",
+     27446.0,
+     15766.3
+    ],
+    [
+     "farmstead Elsa's Holding house",
+     "house",
+     -206.13,
+     -640.25
+    ],
+    [
+     "farmstead Elsa's Holding barn",
+     "barn",
+     -208.39,
+     -618.96
+    ],
+    [
+     "farmstead Elsa's Holding shed",
+     "shed",
+     -187.66,
+     -630.7
+    ],
+    [
+     "farmstead Elsa's Holding granary",
+     "granary",
+     -195.75,
+     -606.78
+    ],
+    [
+     "farmstead Ilse's Farm coop",
+     "coop",
+     302.69,
+     697.59
+    ]
+   ],
+   "not_recorded": [
+    "cabin site A trapper's cabin"
+   ]
+  },
+  {
+   "step": "indoors19w",
+   "ok": true,
+   "visits": [
+    {
+     "label": "village Windholt",
+     "kind": "village house",
+     "mode": "immersive",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 3
+       },
+       "density": 0.02
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "wild_bld": 3
+       },
+       "density": 0.09
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 3
+       },
+       "density": 0.02
+      }
+     ],
+     "yaw": 53.7,
+     "inside": true,
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09
+     },
+     "beside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09,
+      "in_box": false
+     },
+     "in_ok": true,
+     "clear_ok": true,
+     "out_ok": true
+    },
+    {
+     "label": "village Windholt",
+     "kind": "village house",
+     "mode": "closed",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 3
+       },
+       "density": 0.02
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "wild_bld": 3
+       },
+       "density": 0.09
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 3
+       },
+       "density": 0.02
+      }
+     ],
+     "yaw": 53.7,
+     "inside": true,
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09
+     },
+     "beside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09,
+      "in_box": false
+     },
+     "in_ok": true,
+     "clear_ok": true,
+     "out_ok": true
+    },
+    {
+     "label": "farmstead Odric's Croft barn",
+     "kind": "barn",
+     "mode": "immersive",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 5
+       },
+       "density": 0.02
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "wild_bld": 5
+       },
+       "density": 0.09
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 5
+       },
+       "density": 0.02
+      }
+     ],
+     "yaw": 342.7,
+     "inside": true,
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09
+     },
+     "beside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09,
+      "in_box": false
+     },
+     "in_ok": true,
+     "clear_ok": true,
+     "out_ok": true
+    },
+    {
+     "label": "farmstead Odric's Croft barn",
+     "kind": "barn",
+     "mode": "closed",
+     "reads": [
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 5
+       },
+       "density": 0.02
+      },
+      {
+       "rule": 0,
+       "indoors": {
+        "in": 0,
+        "ease": 0.0,
+        "wild_bld": 5
+       },
+       "density": 0.09
+      },
+      {
+       "rule": 1,
+       "indoors": {
+        "in": 1,
+        "ease": 1.0,
+        "wild_bld": 5
+       },
+       "density": 0.02
+      }
+     ],
+     "yaw": 342.7,
+     "inside": true,
+     "outside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09
+     },
+     "beside": {
+      "indoors": {
+       "in": 0,
+       "ease": 0.0,
+       "wild_bld": -1
+      },
+      "density": 0.09,
+      "in_box": false
+     },
+     "in_ok": true,
+     "clear_ok": true,
+     "out_ok": true
+    }
+   ],
+   "goals": [
+    [
+     "village Windholt",
+     "village house",
+     3016.0,
+     335.0
+    ],
+    [
+     "farmstead Odric's Croft barn",
+     "barn",
+     137.43,
+     -590.1
+    ]
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_i19b_modes30w_0_0_out.png",
+  "wd_i19b_modes30w_0_0_in.png",
+  "wd_i19b_modes30w_0_1_out.png",
+  "wd_i19b_modes30w_0_1_in.png",
+  "wd_i19b_modes30w_0_2_out.png",
+  "wd_i19b_modes30w_0_2_in.png",
+  "wd_i19b_modes30w_1_0_out.png",
+  "wd_i19b_modes30w_1_0_in.png",
+  "wd_i19b_modes30w_1_1_out.png",
+  "wd_i19b_modes30w_1_1_in.png",
+  "wd_i19b_modes30w_1_2_out.png",
+  "wd_i19b_modes30w_1_2_in.png",
+  "wd_i19b_modes30w_3_0_out.png",
+  "wd_i19b_modes30w_3_0_in.png",
+  "wd_i19b_modes30w_3_1_out.png",
+  "wd_i19b_modes30w_3_1_in.png",
+  "wd_i19b_modes30w_3_2_out.png",
+  "wd_i19b_modes30w_3_2_in.png",
+  "wd_i19b_modes30w_4_0_out.png",
+  "wd_i19b_modes30w_4_0_in.png",
+  "wd_i19b_modes30w_4_1_out.png",
+  "wd_i19b_modes30w_4_1_in.png",
+  "wd_i19b_modes30w_4_2_out.png",
+  "wd_i19b_modes30w_4_2_in.png",
+  "wd_i19b_modes30w_5_0_out.png",
+  "wd_i19b_modes30w_5_0_in.png",
+  "wd_i19b_modes30w_5_1_out.png",
+  "wd_i19b_modes30w_5_1_in.png",
+  "wd_i19b_modes30w_5_2_out.png",
+  "wd_i19b_modes30w_5_2_in.png",
+  "wd_i19b_modes30w_6_0_out.png",
+  "wd_i19b_modes30w_6_0_in.png",
+  "wd_i19b_modes30w_6_1_out.png",
+  "wd_i19b_modes30w_6_1_in.png",
+  "wd_i19b_modes30w_6_2_out.png",
+  "wd_i19b_modes30w_6_2_in.png",
+  "wd_i19b_modes30w_7_0_out.png",
+  "wd_i19b_modes30w_7_0_in.png",
+  "wd_i19b_modes30w_7_1_out.png",
+  "wd_i19b_modes30w_7_1_in.png",
+  "wd_i19b_modes30w_7_2_out.png",
+  "wd_i19b_modes30w_7_2_in.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

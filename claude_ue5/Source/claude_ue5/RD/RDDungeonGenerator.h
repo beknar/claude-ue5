@@ -2422,6 +2422,13 @@ public:
 	 *  outside it is drawn for her (her player controller's hidden actors and components: the town, the wilds, everyone outside), and the
 	 *  level's copy of its shell closes it in; with the door open the street is drawn again and the copy hidden. rd.Isolate17 0: never */
 	void IsolateBuilding17(bool bOn);
+	/** the user's of 2026-11-29, piece 2 (RD/RDList19.cpp): a room she is in lit and clear. Her wild building (its turned walls), whether
+	 *  she is indoors, the fog's ease out indoors (0 to 1), and for tests "<indoors>|<ease>|<town building>|<wild building>" */
+	static bool LitWhenIn19();
+	int32 WildBuildingAt19(const FVector& At) const;
+	bool IsHerIndoors19() const;
+	float Indoor19 = 0.f;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List19") FString GetIndoors19() const;
 	TSet<TWeakObjectPtr<AActor>> Isolated17Actors;
 	TSet<TWeakObjectPtr<UPrimitiveComponent>> Isolated17Comps;
 	/** her view's wish this frame: the door shut (neither open nor opening) and she under the building's roof */

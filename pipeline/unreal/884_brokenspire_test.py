@@ -9815,3 +9815,169 @@ def step_modes30():
 
 STEPS["modes30"] = step_modes30
 
+
+# ================================================================================================ the user's of 2026-11-29: a room she is in lit and clear
+def step_indoors19():
+    """A room she is in is lit and clear, in both modes (docs/improvements19_plan.md, piece 2; RD/RDList19.cpp). The lights: in
+    Brokenspire and Heaven at 23:00 in clear weather, a home with nobody awake in it, Immersive then Closed (entered by F), she 2 m in
+    from its door facing in, the door shut: its lights' state (GetTownLightLines) and the picture's brightness and contrast with
+    rd.LitWhenIn 1, 0, 1 (a brightness alone is no measure: the exposure adapts; the contrast step and the lit state are read with
+    it). The fog: in Graymourne (the port's fog) and in Brokenspire in fog weather, at noon, in the same way: GetIndoors19, the
+    world's fog component (its density and start) and the picture's contrast with rd.ClearIndoors 1, 0, 1, then 4 m out of the door
+    (outdoors, the fog back). Ok when, in every reading, the rule on lights her room (lit, a light shown) and off leaves it as its
+    people do (unlit), the picture's contrast with the lights greater than without; and the rule on clears the fog indoors (eased
+    in, the density under half of the rule off's) and the street outside keeps it"""
+    g = G["gen"]; res = {"lit": [], "fog": []}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        return round(time.time() - t0, 1)
+    def kind_of(i):
+        b = next((x for x in blds() if x["i"] == i), None)
+        return b["kind"] if b else "?"
+    def lights_of(bi):
+        for l in G["gen"].get_town_light_lines():
+            p = str(l).split("|")
+            if int(p[0]) == bi: return {"lit": int(p[2]), "n": int(p[3]), "awake": int(p[4]), "asleep": int(p[5]), "on": int(p[6])}
+        return None
+    def set_door(di, pt, want):
+        S = section(); n_ = 0
+        while di >= 0 and S.is_target_open(True, di) != want and n_ < 4:
+            S.push_door(di, pt); n_ += 1; yield from rwait(1.5)
+        return n_
+    def fog_now():
+        fs = [c for a in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.ExponentialHeightFog) for c in a.get_components_by_class(unreal.ExponentialHeightFogComponent)]
+        return [{"density": round(c.get_editor_property("fog_density"), 5), "start_m": round(c.get_editor_property("start_distance") / 100, 1)} for c in fs if c.is_visible()]
+    def indoors():
+        p = str(G["gen"].get_indoors19()).split("|")
+        return {"in": int(p[0]), "ease": float(p[1]), "town_bld": int(p[2]), "wild_bld": int(p[3])}
+    def go_in(e, mode):
+        # (she stands 2 m in from the door facing in, the door shut; in Closed entered by F first)
+        yaw = math.degrees(math.atan2(-e["out"].y, -e["out"].x))
+        at = V(e["door"].x - e["out"].x * 200.0, e["door"].y - e["out"].y * 200.0, 0)
+        v = {"i": e["i"], "kind": kind_of(e["i"])}
+        if mode == 1:
+            put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=yaw)
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+            tp = time.time()
+            while not str(G["gen"].describe_nearest(G["pawn"].get_actor_location())).startswith("enter") and time.time() - tp < 10: yield from rwait(1.0)
+            G["gen"].interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] != e["i"]: yield
+            while time.time() - t0 < 40 and G["gen"].is_cover_up16(): yield
+            v["entered"] = bstate17()["in"] == e["i"]
+        put(at, yaw=yaw); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+        v["door_pushes"] = (yield from set_door(e["door_i"], V(at.x, at.y, 100.0), False))
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw)); yield from rwait(1.5)
+        return v
+    def go_out(e, mode):
+        if mode == 1:
+            put(V(e["door"].x - e["out"].x * 60.0, e["door"].y - e["out"].y * 60.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+            G["gen"].interact_nearest(G["pawn"].get_actor_location()); yield from rwait(1.5)
+        put(V(e["door"].x + e["out"].x * 400.0, e["door"].y + e["out"].y * 400.0, 0), yaw=math.degrees(math.atan2(-e["out"].y, -e["out"].x)))
+        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(2.0)
+    BOX = {"mid": (0.2, 0.15, 0.8, 0.85)}
+    try:
+        # ---- the lights
+        for city in ("Brokenspire", "Heaven"):
+            refresh()
+            if not section() or str(G["gen"].get_wild_town_state()).split("|")[1:2] != [city]: yield from to_town(city)
+            yield from built(); refresh(); g = G["gen"]
+            seed = G["gi"].get_editor_property("town_seed"); pick = None
+            for mode in (0, 1):
+                set_structures17(mode); G["gen"].rebuild_town(seed); yield from rwait(3.0); yield from built(); g = G["gen"]
+                g.set_weather(0, True); g.set_town_hour(23.0); yield from rwait(4.0)
+                en = enterable17()
+                if pick is None:
+                    # (a home whose lights are known to the rule, with nobody awake in it at night)
+                    for e_ in en:
+                        if kind_of(e_["i"]) != "home": continue
+                        l_ = lights_of(e_["i"])
+                        if l_ and l_["n"] > 0 and l_["awake"] == 0: pick = e_["i"]; break
+                e = next((x for x in en if x["i"] == pick), None)
+                if not e: res["lit"].append({"city": city, "mode": mode, "missing": True}); continue
+                v = yield from go_in(e, mode); v.update({"city": city, "mode": ("immersive", "closed")[mode], "reads": []})
+                con("r.EyeAdaptationQuality 0"); v["exposure_held"] = True
+                for k, lw in enumerate((1, 0, 1)):
+                    con(f"rd.LitWhenIn {lw}"); yield from rwait(3.0)          # (the lights are looked at once a second)
+                    r = {"rule": lw, "lights": lights_of(pick)}
+                    f = yield from shot_file16(f"indoors19_lit_{city.replace(' ', '')}_{mode}_{k}")
+                    r["pic"] = os.path.basename(f) if f else None
+                    if f: r["luma"], r["step"] = png_measure(f, BOX)["mid"]
+                    v["reads"].append(r)
+                con("rd.LitWhenIn 1"); con(f"r.EyeAdaptationQuality {ea0}")
+                yield from go_out(e, mode)
+                res["lit"].append(v)
+        # ---- the fog
+        for city, weather in (("Graymourne", 0), ("Brokenspire", 7)):
+            refresh(); yield from to_town(city); yield from built(); refresh(); g = G["gen"]
+            seed = G["gi"].get_editor_property("town_seed")
+            for mode in (0, 1):
+                set_structures17(mode); G["gen"].rebuild_town(seed); yield from rwait(3.0); yield from built(); g = G["gen"]
+                g.set_town_hour(12.0); g.set_weather(weather, True); yield from rwait(8.0)          # (the port's fog eases in over seconds)
+                en = enterable17()
+                e = next((x for x in en if kind_of(x["i"]) == "home"), None)
+                if not e: res["fog"].append({"city": city, "mode": mode, "missing": True}); continue
+                v = yield from go_in(e, mode); v.update({"city": city, "weather": weather, "mode": ("immersive", "closed")[mode], "reads": []})
+                for k, ce in enumerate((1, 0, 1)):
+                    con(f"rd.ClearIndoors {ce}"); yield from rwait(2.5)
+                    r = {"rule": ce, "indoors": indoors(), "fog": fog_now()}
+                    f = yield from shot_file16(f"indoors19_fog_{city.replace(' ', '')}_{mode}_{k}")
+                    r["pic"] = os.path.basename(f) if f else None
+                    if f: r["luma"], r["step"] = png_measure(f, BOX)["mid"]
+                    v["reads"].append(r)
+                con("rd.ClearIndoors 1")
+                yield from go_out(e, mode)
+                v["outside"] = {"indoors": indoors(), "fog": fog_now()}
+                res["fog"].append(v)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        con("rd.LitWhenIn 1"); con("rd.ClearIndoors 1")
+        con(f"r.EyeAdaptationQuality {ea0}")
+        try: G["gen"].leave_building17()
+        except Exception: pass
+        set_structures17(cv0)
+        try: G["gen"].set_weather(1, True)
+        except Exception: pass
+        quiet(False)
+    def dens(r): return max((f_["density"] for f_ in r.get("fog") or []), default=None)
+    def lit_good(v):
+        rd = v.get("reads", [])
+        if len(rd) != 3 or (v["mode"] == "closed" and not v.get("entered")): return False
+        on1, off, on2 = rd
+        lit_ok = all(q["lights"] and q["lights"]["lit"] == 1 and q["lights"]["on"] > 0 for q in (on1, on2))
+        off_ok = off["lights"] is not None and (off["lights"]["lit"] == 0 or off["lights"]["awake"] > 0)
+        # (the lights' rise against the two lit readings' own spread (2 at least), not a share: Heaven's rooms are lit by more than their
+        # own lamps at night, and with the exposure held its home read 191 lit against 167 (i19c), a rise of 24 against a spread of 0.1)
+        con_ok = all(q.get("luma") is not None for q in rd) and min(on1["luma"], on2["luma"]) - off["luma"] > 3.0 * max(abs(on1["luma"] - on2["luma"]), 2.0)
+        v["lit_ok"], v["off_ok"], v["contrast_ok"] = lit_ok, off_ok, con_ok
+        return lit_ok and off_ok and con_ok
+    def fog_good(v):
+        rd = v.get("reads", [])
+        if len(rd) != 3 or (v["mode"] == "closed" and not v.get("entered")): return False
+        on1, off, on2 = rd
+        d_on, d_off = max(dens(on1) or 0, dens(on2) or 0), dens(off)
+        in_ok = all(q["indoors"]["in"] == 1 and q["indoors"]["ease"] > 0.95 for q in (on1, on2)) and off["indoors"]["in"] == 0
+        clear_ok = d_off is not None and d_on < 0.5 * d_off
+        out = v.get("outside") or {}
+        out_ok = (out.get("indoors") or {}).get("in") == 0 and (dens(out) or 0) > 0.9 * d_off
+        v["indoors_ok"], v["clear_ok"], v["outside_ok"] = in_ok, clear_ok, out_ok
+        return in_ok and clear_ok and out_ok
+    lg = [lit_good(v) for v in res["lit"]]; fg = [fog_good(v) for v in res["fog"]]
+    ok = "error" not in res and len(lg) == 4 and all(lg) and len(fg) == 4 and all(fg)
+    step_result("indoors19", ok, **res)
+
+
+STEPS["indoors19"] = step_indoors19
+

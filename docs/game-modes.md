@@ -45,3 +45,13 @@ in the new mode. Everything else stays as it was: the town's seed, its buildings
   a save at its door's outside, facing out of it.
 - **Why choose it.** There is less to draw in a town: no furniture, lights or people of hidden rooms. The
   frame rates in every city and biome, at 1080p and 4K, are in `docs/performance.md`'s "Closed Structures" section.
+
+## In either mode: the room she is in (the user's of 2026-11-29, `docs/improvements19_plan.md`'s piece 2)
+
+- **Lit.** A town building's lights burn while she stands in it, as they do for one of its people awake there (`RD/RDList19.cpp`,
+  `RDTownGame.cpp`'s town lights, looked at once a second). Before, a home with nobody awake in it was dark round her, black in Closed
+  Structures in Heaven at night. The wild houses' lamps burn always. `rd.LitWhenIn 0`: only its people light it.
+- **Clear.** Inside a building (a town's under its roof and not burned, or a wild building within its turned walls, from its floor to
+  4 m over it) the fog the world thickens round her eases out within half a second: the fog weather's, the rain's, the port's (Graymourne)
+  and the scenery's mist. It comes back as she goes out. There is one fog for the world, so through an open door the street is seen
+  through the lighter fog too. `rd.ClearIndoors 0`: the fog stays.

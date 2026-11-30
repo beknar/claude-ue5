@@ -250,4 +250,10 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **Measure hiding in the picture**: facing out of an open door, the doorway's box on the screen with the outside hidden (`rd.Isolate17 2`) against drawn (`0`), not the length of our own list. Actors picked by direction (`WasRecentlyRendered`) were all behind houses, and by line of sight through a narrow door none were left.
 - **A rebuilt town is done when no cover is up and its section is not building, still so 2 s later**: read once right after `rebuild_town`, the section said "not building" before the rebuild began; a building entered then waited for a level that never came, and the cover waited for it until its minute ran out. A request for a building's level is given up after 15 s whatever else holds.
 - **A static piece will not attach to a movable root** ("AttachTo ... is not static"): the building level's root is static.
-- **A door pushed by a test is read back**: a resident at the door can take a push back; set it and check (`set_door`).
+- **A door pushed by a test is read back**: a resident at the door can take a push back; set it and check (`set_door`). It can also open again during a reading: `884 modes30` reads the isolation before and after each Closed frame rate and reads again when it broke.
+
+## A room she is in lit and clear (the user's of 2026-11-29: `RD/RDList19.cpp`, `884 indoors19`, `888 indoors19w`)
+
+- **Her own building counts as one of its people awake**: a home's lights burned only for a resident awake inside, so at night she stood in a dark room (black in Closed in Heaven). `rd.LitWhenIn`.
+- **A picture's brightness is no measure while the exposure adapts**: Heaven's home read 99 lit and 99 unlit. With `r.EyeAdaptationQuality 0` for the pictures, 191 against 167: Heaven's rooms have other light at night, so a share (15 %) failed it. Compare the rise against the lit readings' own spread (three times, 2 at least).
+- **The fog is the world's**: cleared round her indoors (`rd.ClearIndoors`), it is cleared for the street seen through an open door too. Read the fog component's density and start, not the generator's numbers (Graymourne: 0.18 from 5 m outside, 0.02 from 250 m inside).
