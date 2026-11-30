@@ -136,13 +136,13 @@ The never-closed places drew the same in both modes: the Old Watchtower 44 piece
 - **Measured** as `884 interior29` does: isolated with the door shut, not with it open, the doorway's box in two pictures, and what is drawn of the outside.
 - **Docs:** `docs/game-modes.md`'s "In the wilds"; `wilderness.md`'s Closed lessons.
 
-**4. The camera in a closed room** (every copy, towns and wilds)
+**4. The camera in a closed room** (every copy, towns and wilds). *As done (`884 camera19`, `RD/RDList19c.cpp`): the first test turned the camera toward the door and toward walls out of its reach, and the door's leaf (0.86 to 1.05 m in both modes, `test_c19e`) or the town's colliders held it in both; the pass read "no change" there and was taken out. PR #160's review found the test could not see the cause: it now stands her 1.2 m from a real side wall and traces the boom's own path. In one home of three (`test_c19f`) the copy's wall held the camera 1.18 m from her head in Closed against 3.25 m in Immersive, where the town's wall is seen through. The pass, put back, sees the copy through as the town's pieces are (`rd.SeeCopy19`), the copy laid movable so the first shrink makes no hitch: that home then read 3.25 m in both (`test_c19g`), and `test_c19i`'s three homes the same in both modes every way (1.18 to 3.25 m); `interior29` and `888 interior19w` still pass. The door's leaf holding the camera, in both modes, is in `TODO.md`.*
 - **The see-through rule takes a building level's copy too:** a grid of the copy's wall instances is made when the level is laid (the section's grid never sees it). The copy's instances between her and the camera are shrunk as the town's walls are. No camera-ignoring proxy is needed: the copy blocks only the camera, and her walls are the town's hidden collision.
 - **Measured:** the boom's length and her body's share of the picture in a small home, Closed against Immersive, from the same spot.
 - **Docs:** `docs/game-modes.md`'s camera line; the rules files.
 
 **5. Performance of the two modes, and the AFTER readings**
-- **In the editor:** piece 1's steps again, every city and the wilds, AFTER pieces 2 to 4.
+- **In the editor:** piece 1's steps again, every city and the wilds, AFTER pieces 2 to 4. *As done: once, with every piece on; each step already reads Immersive, Closed and Immersive again in one session. The pieces were not read off and on one by one (their own tests read each switch: `indoors19`, `indoors19w`, `interior19w`).*
 - **In the Shipping game:**
   - `-RDPerf` gains inside legs (game code): F at a home's door in each city and at a wild house's, measured inside, as `RDList17g`'s `closed` run enters the store.
   - `perf_mistward.ps1 -Structures closed|immersive -WildsOnly -PlacesFrom`, at 1080p and 4K, on the final package (piece 6's, built once).

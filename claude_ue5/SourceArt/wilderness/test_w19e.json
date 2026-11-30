@@ -1,0 +1,375 @@
+{
+ "tag": "w19e",
+ "plan": [
+  "interior19w"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "interior19w",
+   "ok": true,
+   "visits": [
+    {
+     "label": "village Windholt",
+     "kind": "village house",
+     "yaw": 53.7,
+     "before": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 0,
+      "doors_open": 0,
+      "in": -1,
+      "within": 0,
+      "doors": "",
+      "pc_actors": 0,
+      "pc_comps": 0
+     },
+     "f_in": "open the door",
+     "level": {
+      "in": 3,
+      "pending": -1,
+      "loaded": 1,
+      "laid": 8,
+      "entered": 1,
+      "ms": 95.0
+     },
+     "shut_prompts": [
+      "close the door"
+     ],
+     "shut": {
+      "isolated": 1,
+      "actors": 550,
+      "comps": 4056,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 1,
+      "doors_open": 0,
+      "in": 3,
+      "within": 1,
+      "doors": "299642:31169:0.00:0",
+      "pc_actors": 550,
+      "pc_comps": 4056
+     },
+     "pic_shut": "wd_w19e_interior19w_0_shut.png",
+     "fps": {
+      "0_1": {
+       "fps": 44.1,
+       "p95_ms": 26.1,
+       "fps_all": [
+        43.2,
+        44.1,
+        44.2
+       ],
+       "rereads": 0
+      },
+      "1_0": {
+       "fps": 39.9,
+       "p95_ms": 28.6,
+       "fps_all": [
+        39.4,
+        39.9,
+        40.5
+       ],
+       "rereads": 0
+      },
+      "2_1": {
+       "fps": 42.9,
+       "p95_ms": 26.6,
+       "fps_all": [
+        42.8,
+        42.9,
+        44.2
+       ],
+       "rereads": 0
+      }
+     },
+     "f_open": "open the door",
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 2,
+      "doors_open": 1,
+      "in": 3,
+      "within": 1,
+      "doors": "299642:31169:1.00:1",
+      "pc_actors": 0,
+      "pc_comps": 0
+     },
+     "door_luma": {
+      "2": [
+       26.3,
+       52.5
+      ],
+      "0": [
+       33.2,
+       49.9
+      ]
+     },
+     "door_box": [
+      0.414,
+      0.38,
+      0.534,
+      0.62
+     ],
+     "iso_2": {
+      "isolated": 1,
+      "actors": 552,
+      "comps": 4061,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 3,
+      "doors_open": 1,
+      "in": 3,
+      "within": 1,
+      "doors": "299642:31169:1.00:1",
+      "pc_actors": 552,
+      "pc_comps": 4061
+     },
+     "iso_0": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 3,
+      "doors_open": 1,
+      "in": 3,
+      "within": 1,
+      "doors": "299642:31169:1.00:1",
+      "pc_actors": 0,
+      "pc_comps": 0
+     },
+     "walked_out": true,
+     "out": {
+      "level": {
+       "in": -1,
+       "pending": -1,
+       "loaded": 0,
+       "laid": 8,
+       "entered": 1,
+       "ms": 95.0
+      },
+      "iso": {
+       "isolated": 0,
+       "actors": 0,
+       "comps": 0,
+       "shell_shown": 0,
+       "shell": 0,
+       "times": 3,
+       "doors_open": 0,
+       "in": -1,
+       "within": 0,
+       "doors": "",
+       "pc_actors": 0,
+       "pc_comps": 0
+      }
+     },
+     "iso_ok": true,
+     "open_ok": true,
+     "pic_ok": true,
+     "fps_ok": true,
+     "out_ok": true
+    },
+    {
+     "label": "farmstead Elsa's Holding barn",
+     "kind": "barn",
+     "yaw": 4.7,
+     "before": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "shell": 0,
+      "times": 3,
+      "doors_open": 0,
+      "in": -1,
+      "within": 0,
+      "doors": "",
+      "pc_actors": 0,
+      "pc_comps": 0
+     },
+     "f_in": "open the door",
+     "level": {
+      "in": 1,
+      "pending": -1,
+      "loaded": 1,
+      "laid": 3,
+      "entered": 2,
+      "ms": 93.0
+     },
+     "shut_prompts": [
+      "close the door"
+     ],
+     "shut": {
+      "isolated": 1,
+      "actors": 591,
+      "comps": 4646,
+      "shell_shown": 1,
+      "shell": 83,
+      "times": 4,
+      "doors_open": 0,
+      "in": 1,
+      "within": 1,
+      "doors": "-20391:-61859:0.00:0",
+      "pc_actors": 591,
+      "pc_comps": 4646
+     },
+     "pic_shut": "wd_w19e_interior19w_1_shut.png",
+     "fps": {
+      "0_1": {
+       "fps": 35.7,
+       "p95_ms": 32.1,
+       "fps_all": [
+        35.1,
+        35.7,
+        36.7
+       ],
+       "rereads": 0
+      },
+      "1_0": {
+       "fps": 35.0,
+       "p95_ms": 32.9,
+       "fps_all": [
+        34.4,
+        35.0,
+        36.0
+       ],
+       "rereads": 0
+      },
+      "2_1": {
+       "fps": 35.4,
+       "p95_ms": 31.6,
+       "fps_all": [
+        35.1,
+        35.4,
+        36.7
+       ],
+       "rereads": 0
+      }
+     },
+     "f_open": "open the door",
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "shell": 83,
+      "times": 5,
+      "doors_open": 1,
+      "in": 1,
+      "within": 1,
+      "doors": "-20391:-61859:1.00:1",
+      "pc_actors": 0,
+      "pc_comps": 0
+     },
+     "door_luma": {
+      "2": [
+       24.6,
+       27.5
+      ],
+      "0": [
+       48.1,
+       38.4
+      ]
+     },
+     "door_box": [
+      0.418,
+      0.55,
+      0.538,
+      0.79
+     ],
+     "iso_2": {
+      "isolated": 1,
+      "actors": 593,
+      "comps": 4646,
+      "shell_shown": 1,
+      "shell": 83,
+      "times": 6,
+      "doors_open": 1,
+      "in": 1,
+      "within": 1,
+      "doors": "-20391:-61859:1.00:1",
+      "pc_actors": 593,
+      "pc_comps": 4646
+     },
+     "iso_0": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "shell": 83,
+      "times": 6,
+      "doors_open": 1,
+      "in": 1,
+      "within": 1,
+      "doors": "-20391:-61859:1.00:1",
+      "pc_actors": 0,
+      "pc_comps": 0
+     },
+     "walked_out": false,
+     "out": {
+      "level": {
+       "in": -1,
+       "pending": -1,
+       "loaded": 0,
+       "laid": 3,
+       "entered": 2,
+       "ms": 93.0
+      },
+      "iso": {
+       "isolated": 0,
+       "actors": 0,
+       "comps": 0,
+       "shell_shown": 0,
+       "shell": 0,
+       "times": 8,
+       "doors_open": 0,
+       "in": -1,
+       "within": 0,
+       "doors": "",
+       "pc_actors": 0,
+       "pc_comps": 0
+      }
+     },
+     "iso_ok": true,
+     "open_ok": true,
+     "pic_ok": true,
+     "fps_ok": true,
+     "out_ok": true
+    }
+   ],
+   "goals": [
+    [
+     "village Windholt",
+     "village house",
+     3016.0,
+     335.0
+    ],
+    [
+     "farmstead Elsa's Holding barn",
+     "barn",
+     -208.39,
+     -618.96
+    ]
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_w19e_interior19w_0_shut.png",
+  "wd_w19e_interior19w_0_door_2.png",
+  "wd_w19e_interior19w_0_door_0.png",
+  "wd_w19e_interior19w_1_shut.png",
+  "wd_w19e_interior19w_1_door_2.png",
+  "wd_w19e_interior19w_1_door_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

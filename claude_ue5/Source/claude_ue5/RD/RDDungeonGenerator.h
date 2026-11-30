@@ -1947,6 +1947,8 @@ public:
 	TMap<TWeakObjectPtr<class ARDSection>, FSeeGrid> SeeGrids;
 	FSeeGrid& SeeGridOf(class ARDSection* S);
 	void HideSeeThrough(class UInstancedStaticMeshComponent* C, int32 Inst);
+	/** the user's of 2026-11-29, piece 4 (RD/RDList19c.cpp): a closed building's shell copy seen through as the town's pieces are */
+	int32 SeeThroughCopies19(const FVector& Head, const FVector& Feet, const FVector& HerAt, const TArray<FVector>& Ends, float Above);
 	float SeeThroughClock = 0.f, SeeThroughNext = 0.f;
 	void TickSeeThrough(float Dt);
 	void ClearSeeThrough();

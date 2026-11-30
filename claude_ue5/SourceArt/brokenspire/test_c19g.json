@@ -1,0 +1,458 @@
+{
+ "tag": "c19g",
+ "plan": [
+  "camera19",
+  "interior29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "camera19",
+   "ok": true,
+   "homes": [
+    {
+     "i": 11,
+     "reads": {
+      "closed": {
+       "door": [
+        -9900,
+        15750
+       ],
+       "entered": true,
+       "door_shut": true,
+       "wall_m": 7.32,
+       "at": [
+        -10100,
+        15138
+       ],
+       "cam_wall": 3.25,
+       "hit_wall": null,
+       "see_wall": 2,
+       "iso_wall": 1,
+       "pic_wall": "bs_c19g_camera19_11_closed_wall.png",
+       "cam_door": 3.25,
+       "hit_door": null,
+       "see_door": 2,
+       "iso_door": 1,
+       "pic_door": "bs_c19g_camera19_11_closed_door.png"
+      },
+      "immersive": {
+       "door": [
+        -9900,
+        15750
+       ],
+       "door_shut": true,
+       "wall_m": 7.32,
+       "at": [
+        -10100,
+        15138
+       ],
+       "cam_wall": 3.25,
+       "hit_wall": null,
+       "see_wall": 1,
+       "pic_wall": "bs_c19g_camera19_11_immersive_wall.png",
+       "cam_door": 3.25,
+       "hit_door": null,
+       "see_door": 1,
+       "pic_door": "bs_c19g_camera19_11_immersive_door.png"
+      }
+     },
+     "ok": true
+    },
+    {
+     "i": 12,
+     "reads": {
+      "closed": {
+       "door": [
+        11250,
+        -2100
+       ],
+       "entered": true,
+       "door_shut": true,
+       "wall_m": 6.58,
+       "at": [
+        10712,
+        -2300
+       ],
+       "cam_wall": 1.18,
+       "hit_wall": {
+        "m": 1.31,
+        "actor": "RDSection_2",
+        "comp": "StaticMeshComponent_452",
+        "mesh": "SM_Kit_WardrobeDoorL"
+       },
+       "see_wall": 2,
+       "iso_wall": 1,
+       "pic_wall": "bs_c19g_camera19_12_closed_wall.png",
+       "cam_door": 1.77,
+       "hit_door": {
+        "m": 1.9,
+        "actor": "RDSection_2",
+        "comp": "InstancedStaticMeshComponent_3",
+        "mesh": "Cube"
+       },
+       "see_door": 2,
+       "iso_door": 1,
+       "pic_door": "bs_c19g_camera19_12_closed_door.png"
+      },
+      "immersive": {
+       "door": [
+        11250,
+        -2100
+       ],
+       "door_shut": true,
+       "wall_m": 6.58,
+       "at": [
+        10712,
+        -2300
+       ],
+       "cam_wall": 1.18,
+       "hit_wall": {
+        "m": 1.31,
+        "actor": "RDSection_4",
+        "comp": "StaticMeshComponent_452",
+        "mesh": "SM_Kit_WardrobeDoorL"
+       },
+       "see_wall": 1,
+       "pic_wall": "bs_c19g_camera19_12_immersive_wall.png",
+       "cam_door": 1.77,
+       "hit_door": {
+        "m": 1.9,
+        "actor": "RDSection_4",
+        "comp": "InstancedStaticMeshComponent_3",
+        "mesh": "Cube"
+       },
+       "see_door": 1,
+       "pic_door": "bs_c19g_camera19_12_immersive_door.png"
+      }
+     },
+     "ok": true
+    },
+    {
+     "i": 13,
+     "reads": {
+      "closed": {
+       "door": [
+        -5550,
+        -3600
+       ],
+       "entered": true,
+       "door_shut": true,
+       "wall_m": 4.31,
+       "at": [
+        -5861,
+        -3400
+       ],
+       "cam_wall": 1.19,
+       "hit_wall": {
+        "m": 1.32,
+        "actor": "RDSection_2",
+        "comp": "InstancedStaticMeshComponent_3",
+        "mesh": "Cube"
+       },
+       "see_wall": 2,
+       "iso_wall": 1,
+       "pic_wall": "bs_c19g_camera19_13_closed_wall.png",
+       "cam_door": 3.25,
+       "hit_door": null,
+       "see_door": 2,
+       "iso_door": 1,
+       "pic_door": "bs_c19g_camera19_13_closed_door.png"
+      },
+      "immersive": {
+       "door": [
+        -5550,
+        -3600
+       ],
+       "door_shut": true,
+       "wall_m": 4.31,
+       "at": [
+        -5861,
+        -3400
+       ],
+       "cam_wall": 1.19,
+       "hit_wall": {
+        "m": 1.32,
+        "actor": "RDSection_4",
+        "comp": "InstancedStaticMeshComponent_3",
+        "mesh": "Cube"
+       },
+       "see_wall": 1,
+       "pic_wall": "bs_c19g_camera19_13_immersive_wall.png",
+       "cam_door": 3.25,
+       "hit_door": null,
+       "see_door": 1,
+       "pic_door": "bs_c19g_camera19_13_immersive_door.png"
+      }
+     },
+     "ok": true
+    }
+   ],
+   "picked": [
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "step": "interior29",
+   "ok": false,
+   "buildings": [
+    {
+     "i": 1,
+     "kind": "tavern",
+     "puts": 1,
+     "prompt_tries": 1,
+     "prompt": "enter the tavern",
+     "f": "enter building",
+     "in_s": 0.16,
+     "inside": true,
+     "door_pushes": [
+      0,
+      0,
+      4
+     ],
+     "shut": {
+      "isolated": 1,
+      "actors": 660,
+      "comps": 1811,
+      "shell_shown": 1,
+      "inner": 49,
+      "shell": 170,
+      "times": 5
+     },
+     "door_open_at_shut": false,
+     "pic_in": "bs_c19g_interior29_1_in.png",
+     "fps": {
+      "isolated": {
+       "fps": 28.6,
+       "p95_ms": 39.3
+      },
+      "town_drawn": {
+       "fps": 25.1,
+       "p95_ms": 44.2
+      },
+      "isolated2": {
+       "fps": 30.4,
+       "p95_ms": 36.1
+      }
+     },
+     "opening": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 49,
+      "shell": 170,
+      "times": 6
+     },
+     "opening_alpha": 0.43,
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 49,
+      "shell": 170,
+      "times": 6
+     },
+     "door_open": true,
+     "pic_door2": "bs_c19g_interior29_1_door2.png",
+     "pic_door0": "bs_c19g_interior29_1_door0.png",
+     "door_box": [
+      0.401,
+      0.353,
+      0.511,
+      0.658
+     ],
+     "door_luma_diff": 48.9,
+     "shut_again": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 49,
+      "shell": 170,
+      "times": 9
+     },
+     "f_out": "leave building",
+     "after": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 0,
+      "shell": 0,
+      "times": 9
+     },
+     "after_in": -1,
+     "outside": true
+    },
+    {
+     "i": 11,
+     "kind": "home",
+     "puts": 1,
+     "prompt_tries": 1,
+     "prompt": "enter the home",
+     "f": "enter building",
+     "in_s": 0.15,
+     "inside": true,
+     "door_pushes": [
+      0,
+      0,
+      1
+     ],
+     "shut": {
+      "isolated": 1,
+      "actors": 727,
+      "comps": 1817,
+      "shell_shown": 1,
+      "inner": 26,
+      "shell": 116,
+      "times": 10
+     },
+     "door_open_at_shut": false,
+     "pic_in": "bs_c19g_interior29_11_in.png",
+     "fps": {
+      "isolated": {
+       "fps": 28.3,
+       "p95_ms": 39.1
+      },
+      "town_drawn": {
+       "fps": 29.7,
+       "p95_ms": 36.9
+      },
+      "isolated2": {
+       "fps": 29.4,
+       "p95_ms": 37.1
+      }
+     },
+     "opening": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 26,
+      "shell": 116,
+      "times": 11
+     },
+     "opening_alpha": 0.43,
+     "open": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 26,
+      "shell": 116,
+      "times": 11
+     },
+     "door_open": true,
+     "pic_door2": "bs_c19g_interior29_11_door2.png",
+     "pic_door0": "bs_c19g_interior29_11_door0.png",
+     "door_box": [
+      0.401,
+      0.353,
+      0.511,
+      0.658
+     ],
+     "door_luma_diff": 71.0,
+     "shut_again": {
+      "isolated": 1,
+      "actors": 727,
+      "comps": 1814,
+      "shell_shown": 1,
+      "inner": 26,
+      "shell": 116,
+      "times": 13
+     },
+     "f_out": "leave building",
+     "after": {
+      "isolated": 0,
+      "actors": 0,
+      "comps": 0,
+      "shell_shown": 0,
+      "inner": 0,
+      "shell": 0,
+      "times": 13
+     },
+     "after_in": -1,
+     "outside": true
+    }
+   ],
+   "built_s": [
+    2.1,
+    2.1,
+    2.5
+   ],
+   "enterable": 84,
+   "no_shell": [],
+   "no_inner": [],
+   "drawn_inside_closed": 0,
+   "drawn_inside_immersive": 1358,
+   "drawn_inside_blds": [],
+   "collision_kept": 84,
+   "sample": [
+    {
+     "i": 0,
+     "furn": 38,
+     "shell": 224,
+     "inner": 71,
+     "drawn": 0,
+     "all": 57,
+     "imm": 88
+    },
+    {
+     "i": 1,
+     "furn": 46,
+     "shell": 170,
+     "inner": 49,
+     "drawn": 0,
+     "all": 34,
+     "imm": 81
+    },
+    {
+     "i": 2,
+     "furn": 9,
+     "shell": 128,
+     "inner": 31,
+     "drawn": 0,
+     "all": 20,
+     "imm": 21
+    },
+    {
+     "i": 3,
+     "furn": 3,
+     "shell": 146,
+     "inner": 37,
+     "drawn": 0,
+     "all": 25,
+     "imm": 26
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_c19g_camera19_11_closed_wall.png",
+  "bs_c19g_camera19_11_closed_door.png",
+  "bs_c19g_camera19_12_closed_wall.png",
+  "bs_c19g_camera19_12_closed_door.png",
+  "bs_c19g_camera19_13_closed_wall.png",
+  "bs_c19g_camera19_13_closed_door.png",
+  "bs_c19g_camera19_11_immersive_wall.png",
+  "bs_c19g_camera19_11_immersive_door.png",
+  "bs_c19g_camera19_12_immersive_wall.png",
+  "bs_c19g_camera19_12_immersive_door.png",
+  "bs_c19g_camera19_13_immersive_wall.png",
+  "bs_c19g_camera19_13_immersive_door.png",
+  "bs_c19g_interior29_1_in.png",
+  "bs_c19g_interior29_1_door2.png",
+  "bs_c19g_interior29_1_door0.png",
+  "bs_c19g_interior29_11_in.png",
+  "bs_c19g_interior29_11_door2.png",
+  "bs_c19g_interior29_11_door0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

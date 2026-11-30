@@ -347,6 +347,8 @@ void ARDDungeonGenerator::TickSeeThrough(float Dt)
 				}
 		}
 	}
+	// (the user's of 2026-11-29, piece 4: a closed building's shell copy, laid in its level, by the same test (RDList19c.cpp))
+	SeeThroughCopies19(Head, Feet, Her->GetActorLocation(), Ends, RDSeeAbove);
 	// (back as they were once no line has crossed them for a while)
 	for (int32 I = SeeHidden.Num() - 1; I >= 0; --I)
 	{

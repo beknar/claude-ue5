@@ -9990,3 +9990,139 @@ def step_indoors19():
 
 STEPS["indoors19"] = step_indoors19
 
+
+# ================================================================================================ the user's of 2026-11-29: the camera in a closed room
+def step_camera19():
+    """The camera in a small closed room (docs/improvements19_plan.md, piece 4): is Closed's camera held closer to her than Immersive's?
+    The first comparison saw her back fill the screen in a closed home and took the building level's shell copy (it stops the camera) for
+    the cause. Brokenspire on its seed, three enterable homes. In each, a trace across the room from 2 m in finds its nearer side wall;
+    she stands 1.2 m off that wall (so a wall is within the boom's 3 m behind her), and the camera is swung toward that wall and toward the
+    door. Closed (entered by F, isolated), then Immersive from the same place and turn (the place and door compared). Each time: the
+    camera's distance from the boom's pivot, how many pieces the see-through rule has shrunk, and a camera-channel trace along the boom's
+    own way (its pivot to the end its length and offsets give: RDList10b.cpp's) naming what it meets, a picture. Ok when in every home and
+    way Closed's camera stands as far from the pivot as Immersive's (within 5 % and 5 cm), in the same place, isolated"""
+    g = G["gen"]; res = {"homes": []}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        return round(time.time() - t0, 1)
+    def set_door(di, pt, want):
+        S = section(); n_ = 0
+        while di >= 0 and S.is_target_open(True, di) != want and n_ < 4:
+            S.push_door(di, pt); n_ += 1; yield from rwait(1.5)
+        return S.is_target_open(True, di) == want if di >= 0 else True
+    def boom():
+        # (the spring arm's pivot and the end its length and offsets give, as the see-through rule works them out)
+        arm = G["pawn"].get_component_by_class(unreal.SpringArmComponent)
+        rot = G["pc"].get_control_rotation()
+        fw, rt, up = unreal.MathLibrary.get_forward_vector(rot), unreal.MathLibrary.get_right_vector(rot), unreal.MathLibrary.get_up_vector(rot)
+        to = arm.get_editor_property("target_offset"); so = arm.get_editor_property("socket_offset"); ln = arm.get_editor_property("target_arm_length")
+        pl = arm.get_world_location(); piv = V(pl.x + to.x, pl.y + to.y, pl.z + to.z)
+        end = V(piv.x - fw.x * ln + fw.x * so.x + rt.x * so.y + up.x * so.z, piv.y - fw.y * ln + fw.y * so.x + rt.y * so.y + up.y * so.z,
+                piv.z - fw.z * ln + fw.z * so.x + rt.z * so.y + up.z * so.z)
+        return piv, end
+    def read_way():
+        piv, end = boom()
+        c = G["pc"].player_camera_manager.get_camera_location()
+        d = math.sqrt((c.x - piv.x) ** 2 + (c.y - piv.y) ** 2 + (c.z - piv.z) ** 2)
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], piv, end, unreal.TraceTypeQuery.ECC_CAMERA, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = hit.to_tuple() if hit else None
+        hr = None
+        if h and h[0]:
+            comp = h[10]; act = h[9]
+            hr = {"m": round(h[3] / 100.0, 2), "actor": act.get_name() if act else None, "comp": comp.get_name() if comp else None,
+                  "mesh": comp.static_mesh.get_name() if isinstance(comp, unreal.StaticMeshComponent) and comp.static_mesh else None}
+        return round(d / 100.0, 2), hr
+    def side_wall(at, out):
+        # (from 2 m in, a visibility trace each way across the room at her chest: the nearer wall, its way and distance)
+        best = None
+        for sgn in (1.0, -1.0):
+            sd = V(-out.y * sgn, out.x * sgn, 0)
+            a = V(at.x, at.y, section().get_actor_location().z + 120.0); b_ = V(a.x + sd.x * 1500.0, a.y + sd.y * 1500.0, a.z)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b_, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            h = hit.to_tuple() if hit else None
+            if h and h[0] and (best is None or h[3] < best[1]): best = (sd, h[3])
+        return best
+    try:
+        refresh()
+        if not section() or str(G["gen"].get_wild_town_state()).split("|")[1:2] != ["Brokenspire"]: yield from to_town("Brokenspire")
+        yield from built(); refresh(); g = G["gen"]
+        seed = G["gi"].get_editor_property("town_seed")
+        set_structures17(1); G["gen"].rebuild_town(seed); yield from rwait(3.0); yield from built(); g = G["gen"]
+        homes = [e for e in enterable17() if next((b for b in blds() if b["i"] == e["i"]), {}).get("kind") == "home"]
+        picks = homes[:3]
+        res["picked"] = [e["i"] for e in picks]
+        for mode in (1, 0):
+            if mode == 0:
+                set_structures17(0); G["gen"].rebuild_town(seed); yield from rwait(3.0); yield from built(); g = G["gen"]
+            en = {e["i"]: e for e in enterable17()}
+            for e0 in picks:
+                e = en.get(e0["i"])
+                if not e: continue
+                h = next((x for x in res["homes"] if x["i"] == e["i"]), None)
+                if h is None: h = {"i": e["i"], "reads": {}}; res["homes"].append(h)
+                yaw = math.degrees(math.atan2(-e["out"].y, -e["out"].x))
+                at0 = V(e["door"].x - e["out"].x * 200.0, e["door"].y - e["out"].y * 200.0, 0)
+                r = {"door": [round(e["door"].x), round(e["door"].y)]}
+                if mode == 1:
+                    if bstate17()["in"] != e["i"]:
+                        if bstate17()["in"] >= 0: G["gen"].leave_building17(); yield from rwait(1.5)
+                        put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=yaw)
+                        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+                        tp = time.time()
+                        while not str(g.describe_nearest(G["pawn"].get_actor_location())).startswith("enter") and time.time() - tp < 10: yield from rwait(1.0)
+                        g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+                        while time.time() - t0 < 20 and bstate17()["in"] != e["i"]: yield
+                        while time.time() - t0 < 40 and g.is_cover_up16(): yield
+                    r["entered"] = bstate17()["in"] == e["i"]
+                put(at0, yaw=yaw); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+                r["door_shut"] = (yield from set_door(e["door_i"], V(at0.x, at0.y, 100.0), False))
+                sw = side_wall(at0, e["out"])
+                if not sw: r["no_wall"] = True; h["reads"][("closed", "immersive")[1 - mode]] = r; continue
+                sd, dist = sw
+                at = V(at0.x + sd.x * max(0.0, dist - 120.0), at0.y + sd.y * max(0.0, dist - 120.0), 0)
+                r["wall_m"] = round(dist / 100.0, 2); r["at"] = [round(at.x), round(at.y)]
+                put(at, yaw=yaw); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+                # (the camera toward the wall 1.2 m off (she faces away from it), and toward the door)
+                for name, cyaw in (("wall", math.degrees(math.atan2(-sd.y, -sd.x))), ("door", yaw)):
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-15, yaw=cyaw)); yield from rwait(2.5)
+                    r[f"cam_{name}"], r[f"hit_{name}"] = read_way()
+                    r[f"see_{name}"] = g.get_see_through_count()
+                    if mode == 1: r[f"iso_{name}"] = iso17().get("isolated")
+                    f = yield from shot_file16(f"camera19_{e['i']}_{('immersive', 'closed')[mode]}_{name}"); r[f"pic_{name}"] = os.path.basename(f) if f else None
+                h["reads"][("immersive", "closed")[mode]] = r
+            if mode == 1:
+                try: G["gen"].leave_building17()
+                except Exception: pass
+                yield from rwait(1.5)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: G["gen"].leave_building17()
+        except Exception: pass
+        set_structures17(cv0)
+        try: G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed"))
+        except Exception: pass
+        yield from rwait(3.0); yield from built(); quiet(False)
+    def good(h):
+        a, c = h["reads"].get("closed"), h["reads"].get("immersive")
+        if not (a and c) or a.get("no_wall") or c.get("no_wall"): return False
+        same_place = a.get("at") and c.get("at") and math.hypot(a["at"][0] - c["at"][0], a["at"][1] - c["at"][1]) < 50 and a["door"] == c["door"]
+        h["ok"] = bool(a.get("entered") and same_place and all(a.get(f"iso_{k_}") == 1 for k_ in ("wall", "door"))
+                       and all(abs(a[f"cam_{k_}"] - c[f"cam_{k_}"]) <= 0.05 * c[f"cam_{k_}"] + 0.05 for k_ in ("wall", "door")))
+        return h["ok"]
+    gs = [good(h) for h in res["homes"]]
+    ok = "error" not in res and len(res["homes"]) == 3 and all(gs)
+    step_result("camera19", ok, **res)
+
+
+STEPS["camera19"] = step_camera19
+
