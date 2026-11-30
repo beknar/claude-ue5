@@ -2425,6 +2425,7 @@ public:
 	/** the user's of 2026-11-29, piece 2 (RD/RDList19.cpp): a room she is in lit and clear. Her wild building (its turned walls), whether
 	 *  she is indoors, the fog's ease out indoors (0 to 1), and for tests "<indoors>|<ease>|<town building>|<wild building>" */
 	static bool LitWhenIn19();
+	int32 HerTownBuilding19(const FVector& L) const;
 	int32 WildBuildingAt19(const FVector& At) const;
 	bool IsHerIndoors19() const;
 	float Indoor19 = 0.f;

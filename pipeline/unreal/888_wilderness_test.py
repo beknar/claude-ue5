@@ -9183,7 +9183,9 @@ def step_indoors19w():
     its wall beside the door (outdoors though within its box's reach: the turned footprint). Ok when inside the rule clears the fog (the
     density under half of the rule off's), outside the door and beside the wall the fog stays"""
     g = G["gen"]; res = {"visits": []}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
     yield from wait_ready(90)
+    h0 = g.get_town_hour()
     def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
     def lay(x, y):
         g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(2.5)
@@ -9200,7 +9202,8 @@ def step_indoors19w():
     for f in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:4]:
         fx, fy = float(f[2]), float(f[3])
         yield from lay(fx, fy)
-        b = next((b for b in wild_blds17() if b["kind"] == "barn" and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0), None)
+        b = next((b for b in wild_blds17() if b["kind"] == "barn" and math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 80.0
+                  and 10.0 <= b["yaw"] % 90.0 <= 80.0), None)
         if b: goals.append((f"farmstead {f[1]} barn", "barn", b["x"] / 100.0, b["y"] / 100.0)); break
     res["goals"] = [list(gl) for gl in goals]
     try:
@@ -9245,8 +9248,8 @@ def step_indoors19w():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
-        con("rd.ClearIndoors 1"); con("rd.Structures17 -1")
-        g.set_weather(1, True)
+        con("rd.ClearIndoors 1"); con(f"rd.Structures17 {cv0}")
+        g.set_weather(1, True); g.set_town_hour(h0)
         g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
         quiet(False)
     yield from wait_chunks(30, 40)
@@ -9260,7 +9263,8 @@ def step_indoors19w():
         out_ok = all((v.get(w) or {}).get("indoors", {}).get("in") == 0 and ((v.get(w) or {}).get("density") or 0) > 0.9 * d_off for w in ("outside", "beside"))
         v["in_ok"], v["clear_ok"], v["out_ok"] = in_ok, clear_ok, out_ok
         return in_ok and clear_ok and out_ok
-    ok = "error" not in res and len(res["visits"]) == 4 and all(good(v) for v in res["visits"])
+    res["turned"] = [round(v.get("yaw", 0.0) % 90.0, 1) for v in res["visits"] if v.get("kind") == "barn"]
+    ok = "error" not in res and len(res["visits"]) == 4 and all([good(v) for v in res["visits"]]) and all(10.0 <= y <= 80.0 for y in res["turned"])
     step_result("indoors19w", ok, **res)
 
 

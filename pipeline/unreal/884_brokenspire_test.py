@@ -9830,6 +9830,7 @@ def step_indoors19():
     g = G["gen"]; res = {"lit": [], "fog": []}; quiet(True)
     cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
     ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    h0 = G["gen"].get_town_hour()
     def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
     def built():
         t0 = time.time(); calm = None
@@ -9939,6 +9940,12 @@ def step_indoors19():
                 yield from go_out(e, mode)
                 v["outside"] = {"indoors": indoors(), "fog": fog_now()}
                 res["fog"].append(v)
+                if mode == 0:
+                    hall = next((b_ for b_ in blds() if any(w in b_["kind"].lower() for w in NEVER_CLOSED30)), None)
+                    if hall:
+                        put(V(hall["c"].x, hall["c"].y, 0), yaw=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(2.5)
+                        res.setdefault("halls", []).append({"city": city, "kind": hall["kind"], "i": hall["i"], "indoors": indoors(), "fog": fog_now(),
+                                                            "outside": v["outside"]})
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
@@ -9948,7 +9955,7 @@ def step_indoors19():
         try: G["gen"].leave_building17()
         except Exception: pass
         set_structures17(cv0)
-        try: G["gen"].set_weather(1, True)
+        try: G["gen"].set_weather(1, True); G["gen"].set_town_hour(h0)
         except Exception: pass
         quiet(False)
     def dens(r): return max((f_["density"] for f_ in r.get("fog") or []), default=None)
@@ -9956,8 +9963,9 @@ def step_indoors19():
         rd = v.get("reads", [])
         if len(rd) != 3 or (v["mode"] == "closed" and not v.get("entered")): return False
         on1, off, on2 = rd
-        lit_ok = all(q["lights"] and q["lights"]["lit"] == 1 and q["lights"]["on"] > 0 for q in (on1, on2))
-        off_ok = off["lights"] is not None and (off["lights"]["lit"] == 0 or off["lights"]["awake"] > 0)
+        # (nobody awake in it at any reading (PR #158's review: one coming in would have lit it with no help from the rule))
+        lit_ok = all(q["lights"] and q["lights"]["lit"] == 1 and q["lights"]["on"] > 0 and q["lights"]["awake"] == 0 for q in (on1, on2))
+        off_ok = off["lights"] is not None and off["lights"]["lit"] == 0 and off["lights"]["awake"] == 0
         # (the lights' rise against the two lit readings' own spread (2 at least), not a share: Heaven's rooms are lit by more than their
         # own lamps at night, and with the exposure held its home read 191 lit against 167 (i19c), a rise of 24 against a spread of 0.1)
         con_ok = all(q.get("luma") is not None for q in rd) and min(on1["luma"], on2["luma"]) - off["luma"] > 3.0 * max(abs(on1["luma"] - on2["luma"]), 2.0)
@@ -9975,7 +9983,8 @@ def step_indoors19():
         v["indoors_ok"], v["clear_ok"], v["outside_ok"] = in_ok, clear_ok, out_ok
         return in_ok and clear_ok and out_ok
     lg = [lit_good(v) for v in res["lit"]]; fg = [fog_good(v) for v in res["fog"]]
-    ok = "error" not in res and len(lg) == 4 and all(lg) and len(fg) == 4 and all(fg)
+    hl = [h["indoors"]["in"] == 1 and h["indoors"]["town_bld"] == h["i"] and (dens(h) or 1) < 0.5 * (dens(h["outside"]) or 0) for h in res.get("halls", [])]
+    ok = "error" not in res and len(lg) == 4 and all(lg) and len(fg) == 4 and all(fg) and len(hl) == 2 and all(hl)
     step_result("indoors19", ok, **res)
 
 
