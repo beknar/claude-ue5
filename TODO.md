@@ -22,6 +22,7 @@ Built and compiled, but no test has run it yet:
 - [ ] **A test that runs in Fullscreen switches the monitor's mode** (`display20f`, about 50 s at 2560 x 1440).
 - [ ] **`884 stalls18` run after `stalls17` lays Heaven's designs in Brokenspire** (l20i: twelve "h" designs, `wrong_style` 12): `stalls17` visits the cities and the generator's `TownPlan` stays Heaven's (5) when it comes back, so the test's `rebuild_town` in Brokenspire plans its square as Heaven's. Alone it passes (l20j). The test (or `RebuildTown`) should set the plan from the town it rebuilds.
 - [ ] **Seven of the twelve vendors share a body with Brokenspire's other townsfolk** (the townsmen, townswomen and refugees who walk the square): the NPC packs hold too few peasant bodies for twelve looks no one else wears. The twelve differ from each other and from the trader.
+- [ ] **Two engine ensures as Brokenspire loads in a Development package** (in `dlss31dev`'s log of 2026-11-30 too, before this list): `OriginX <= OriginMax` (DoubleFloat.cpp 19) and `Matrix.h` 468 from the mesh distance fields' object buffers (`UpdateDistanceFieldObjectBuffers`, `MakeToRelativeWorldMatrix`): a primitive with an origin past the float range or a degenerate matrix. Not yet found which; the Shipping game compiles ensures out and runs on.
 
 ## DLSS as the upscaler (the user's of 2026-11-30, `RD/RDUpscaler31.cpp`)
 

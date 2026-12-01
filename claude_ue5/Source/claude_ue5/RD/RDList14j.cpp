@@ -175,7 +175,9 @@ int32 ARDDungeonGenerator::Strike14(const FVector& Aim)
 	const float Grow = IsWildReady() ? FMath::Max((float)WildGoldAt(1000, At) / 1000.f, 1.f) : 1.f;
 	const float Dmg = RDStormAt(LightningDamage14, S, 60.f) * Grow;
 	auto Near = [&](const FVector& L) { return FVector::Dist2D(L, At) <= StrikeRadiusCm14 && FMath::Abs(L.Z - At.Z) < 400.f; };
-	if (PlayerCombat && Her && !PlayerCombat->IsDead() && Near(Her->GetActorLocation()) && !IsSheltered14(Her->GetActorLocation(), Her))
+	// (the packaged game's memory walk (RDWildSelfTest.cpp) is quiet: lightning spares her as the monsters do, or a storm on the way
+	// killed her three times and the walk measured the town she came back in (builds\list20's wild run, 2026-12-01))
+	if (PlayerCombat && Her && !PlayerCombat->IsDead() && WildTest.AggroWas < 0.f && Near(Her->GetActorLocation()) && !IsSheltered14(Her->GetActorLocation(), Her))
 	{
 		PlayerCombat->HurtByTrap(RDStormAt(StrikeHurtShare14, S, 0.2f), 0.f, 0.f, TEXT("Struck by lightning"));
 		++LightningOnHer14; ++Hit;

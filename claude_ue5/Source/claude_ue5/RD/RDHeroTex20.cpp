@@ -21,6 +21,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "Components/MeshComponent.h"
 #include "Engine/Texture2D.h"
+#include "UnrealEngine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -48,9 +49,13 @@ namespace
 	}
 
 	// (in: nothing more to come for it from the streamer)
+	// (IsFullyStreamedIn's own rule read from the texture's state, not called: in a cooked game it ensures whenever a texture holds every
+	// mip but its optional ones (StreamableRenderAsset.cpp 400), which the Development package's log showed at each hero screen)
 	bool RDHT20In(UTexture2D* T)
 	{
-		if (!T || !T->IsStreamable() || T->IsFullyStreamedIn()) return true;
+		if (!T || !T->IsStreamable()) return true;
+		const FStreamableRenderResourceState& S = T->GetStreamableResourceState();
+		if (!S.IsValid() || !S.bSupportsStreaming || S.NumResidentLODs >= S.MaxNumLODs - T->NumCinematicMipLevels) return true;
 		return !T->HasPendingInitOrStreaming() && T->GetNumResidentMips() >= T->GetNumMips() - T->GetCachedLODBias();
 	}
 
@@ -66,7 +71,9 @@ namespace
 			TArray<UMeshComponent*> Ms; A->GetComponents<UMeshComponent>(Ms);
 			for (UMeshComponent* M : Ms)
 			{
-				TArray<UTexture*> Ts; M->GetUsedTextures(Ts, EMaterialQualityLevel::Num);
+				// (at the game's material quality: Num, "any", is an ensure in UMaterialInterface::BuildQualityLevelRange since 5.9, seen in
+				// the Development package's log; the engine then fell back to the current level, so the textures gathered are the same)
+				TArray<UTexture*> Ts; M->GetUsedTextures(Ts, GetCachedScalabilityCVars().MaterialQualityLevel);
 				for (UTexture* T : Ts) if (T && !Seen.Contains(T) && Cast<UTexture2D>(T)) { Seen.Add(T); Out.Add(T); }
 			}
 		}
