@@ -1053,7 +1053,7 @@ void ARDDungeonGenerator::SetMenuOpen(bool bOpen)
 	bMenuOpen = bOpen; bMenuDragging = false;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	// (the list of 2026-11-30: the hero screen's menu host leaves the screen's pointer, input mode and clock as they are)
-	if (bMenuOnly20) { if (bOpen) { MenuCursor = 0; MenuPage = 0; } return; }
+	if (bMenuOnly20) { if (bOpen) { MenuCursor = 0; MenuPage = 0; MenuOpenedFrame20 = GFrameCounter; } return; }
 	if (bOpen)
 	{
 		// (the inventory or the anvil open under it are shut first: one panel at a time)
@@ -1265,7 +1265,10 @@ void ARDDungeonGenerator::TickMenu(APlayerController* PC)
 	if (bMenuOnly20)
 	{
 		if (!bMenuOpen) return;
-		if (PC->WasInputKeyJustPressed(EKeys::Escape) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left))
+		// (not in the frame it opened (PR #168's review: the key that opened it read again shut it); the pad's View opens it, so it is
+		// no close key here)
+		if (GFrameCounter <= MenuOpenedFrame20 + 1) return;
+		if (PC->WasInputKeyJustPressed(EKeys::Escape) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))
 		{ if (MenuPage > 0) BackToMainMenu(); else SetMenuOpen(false); return; }
 	}
 	else if (PC->WasInputKeyJustPressed(EKeys::Escape)) { if (bMenuOpen && MenuPage > 0) BackToMainMenu(); else SetMenuOpen(!bMenuOpen); return; }
@@ -1924,7 +1927,16 @@ void ARDDungeonGenerator::Tick(float Dt)
 	Super::Tick(Dt);
 	++GenTicks;
 	// (the list of 2026-11-30, PR 3: the hero screen's menu host: its menu only, on the real clock)
-	if (bMenuOnly20) { if (APlayerController* HPC = UGameplayStatics::GetPlayerController(this, 0)) TickMenu(HPC); return; }
+	if (bMenuOnly20)
+	{
+		if (APlayerController* HPC = UGameplayStatics::GetPlayerController(this, 0))
+		{
+			// (after the player controller, as the levels' menus with the pointer (PR #168's review): a quick click read once)
+			if (HPC != TickAfterController.Get()) { AddTickPrerequisiteActor(HPC); TickAfterController = HPC; }
+			TickMenu(HPC);
+		}
+		return;
+	}
 	if (bOptionsMenu) { TickDeferredDisplay16(); KeepWindowLimits(); TickDisplayReport20(); TickHeroMenuAfter20(); }
 	if (bOpeningMenu) return;
 	// (the list of 2026-11-22: -RDPerf, the frame rate in every city and biome, and the castle's and a dungeon's first hall)

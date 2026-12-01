@@ -1324,8 +1324,12 @@ def step_heromenu20():
         why = yield from click("Menu")
         res["open"] = {"why": why, "open": h.is_menu_open(), "lines": lines()}
         shot("heromenu20_main", "1920x1080"); yield from rwait(1.0)
-        # ---- Options
-        h.activate_menu_line(lines().index("button|Options")); yield from rwait(0.3)
+        # ---- Options, reached with the keys as they come (S twice, Enter: the host reads them after the controller)
+        for k_ in ("S", "S", "Enter"):
+            s.slate_key(key(k_), True); yield from rwait(0.08); s.slate_key(key(k_), False); yield from rwait(0.2)
+        if h.get_menu_page() != 1: h.activate_menu_line(lines().index("button|Options")); res["options_by_keys"] = False
+        else: res["options_by_keys"] = True
+        yield from rwait(0.3)
         L = lines(); res["options"] = {"page": h.get_menu_page(), "lines": L}
         shot("heromenu20_options", "1920x1080"); yield from rwait(1.0)
         def to(prefix):
@@ -1370,12 +1374,12 @@ def step_heromenu20():
         except Exception: pass
     o = res.get("open", {}); op = res.get("options", {}); ld = res.get("load", {})
     ok = (res["host"] and res.get("menu_button") and not o.get("why") and o.get("open") and o.get("lines") == ["button|Load a game", "button|Gameplay", "button|Options", "button|Back"]
-          and op.get("page") == 1 and [l.split("|")[0] for l in op.get("lines", [])] == ["volume"] * 4 + ["choice"] * 3 + ["note"] + ["choice"] * 3 + ["button"] * 2
+          and res.get("options_by_keys") and op.get("page") == 1 and [l.split("|")[0] for l in op.get("lines", [])] == ["volume"] * 4 + ["choice"] * 3 + ["note"] + ["choice"] * 3 + ["button"] * 2
           and abs(res["volume"]["before"] - res["volume"]["after"] - 0.1) < 0.011 and res["controls"]["after"] != res["controls"]["before"]
           and res["structures"]["after"] != res["structures"]["before"]
           and res["esc_page"]["open"] and res["esc_page"]["page"] == 0 and not res["esc_page"]["armed"]
           and [l.split("|")[1] for l in res["gameplay"]["lines"]][:2] == ["When you die", "Difficulty"] and res["gameplay"]["difficulty"][0] != res["gameplay"]["difficulty"][1]
-          and ld.get("page") == 2 and (ld.get("n", 0) <= 1 or str(ld.get("action", "")).startswith("load"))
+          and ld.get("page") == 2 and (ld.get("n", 0) <= 1 or str(ld.get("action", "")) not in ("", "load"))          # (PR #168's review: opening the page says "load")
           and not res["esc_closed"]["open"] and not res["esc_closed"]["armed"] and res["esc_closed"]["quits"] == 0 and res["esc_after"]["armed"]
           and res["m_opens"] and res["m_closed"])
     step_result("heromenu20", ok, **res)

@@ -91,7 +91,9 @@ void ARDHeroSelect::BeginPlay()
 		// (it ends with the menu's level: persisting across the travel, it played on in the town and the castle over their own
 		// music (the PR review's find))
 		MenuMusicComp = UGameplayStatics::CreateSound2D(this, MenuMusic, 1.f, 1.f, 0.f, nullptr, false, true);
-		if (MenuMusicComp) { MenuMusicComp->bIsUISound = true; MenuMusicComp->FadeIn(2.f, Vol); }
+		// (the user's volumes in the multiplier alone, the fade to the music's own: the Menu's sliders move it (PR #168's review: in both,
+		// they counted twice))
+		if (MenuMusicComp) { MenuMusicComp->bIsUISound = true; MenuMusicComp->SetVolumeMultiplier(Vol / FMath::Max(MenuMusicVolume, 0.001f)); MenuMusicComp->FadeIn(2.f, MenuMusicVolume); }
 		UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT music %s at %.2f"), *MenuMusic->GetName(), Vol);
 	}
 	UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT %d heroes, showing %s"), Heroes.Num(), *GetHeroName().ToString());
@@ -280,7 +282,7 @@ void ARDHeroSelect::Tick(float Dt)
 		// M or the pad's View opens them)
 		const bool bMenuNow20 = IsMenu20Open(), bMenu20 = bMenuNow20 || bMenu20OpenLast;
 		bMenu20OpenLast = bMenuNow20;
-		if (MenuHost20.IsValid() && MenuMusicComp && bMenu20) MenuMusicComp->SetVolumeMultiplier(MenuMusicVolume * MenuHost20->UserVolumeOf(TEXT("Music.Menu")));
+		if (MenuHost20.IsValid() && MenuMusicComp && bMenu20) MenuMusicComp->SetVolumeMultiplier(MenuHost20->UserVolumeOf(TEXT("Music.Menu")));
 		if (!bMenu20 && MenuHost20.IsValid() && (PC->WasInputKeyJustPressed(EKeys::M) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left))) { OpenMenu20(); return; }
 		if (bMenu20) Hovered = NAME_None;
 		if (!bMenu20)

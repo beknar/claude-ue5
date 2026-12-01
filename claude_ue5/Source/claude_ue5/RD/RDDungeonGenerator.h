@@ -3505,6 +3505,7 @@ public:
 	 *  its main page is Load a Game, Gameplay, Options, Back, Escape never opens it (the screen's QUIT keeps it), it does not pause or take
 	 *  the pointer away. A plain member set before the spawn finishes (no UPROPERTY: nothing saved changes) */
 	bool bMenuOnly20 = false;
+	uint64 MenuOpenedFrame20 = 0;
 	/** what the last button did ("quit", "hero", "resume"; tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Menu") FString LastMenuAction;
 	/** a test does not leave or quit: the button only says what it would do */

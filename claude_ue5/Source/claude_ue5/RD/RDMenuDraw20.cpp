@@ -8,7 +8,7 @@
 #include "Engine/Font.h"
 #include "Engine/Texture2D.h"
 
-namespace { const FLinearColor RDInk(0.92f, 0.86f, 0.72f, 1.f); }          // (RDHUD.cpp's)
+static const FLinearColor RDMenuInk20(0.92f, 0.86f, 0.72f, 1.f);          // (RDHUD.cpp's RDMenuInk20, named apart for the unity build (PR #168's review))
 
 static void RDMenuDrawGrid20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDungeonGenerator* Gen, float Sc, const TArray<FString>& Lines)
 {
@@ -40,7 +40,7 @@ static void RDMenuDrawGrid20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDunge
 	const TCHAR* Head = Gen->GetMenuPage() == 2 ? TEXT("LOAD A GAME") : TEXT("SAVE OVER WHICH SAVE?");
 	float Tw, Th;
 	UI.TextSize(Head, Tw, Th, Medium, Sc * 1.6f, ERDType::Title);
-	UI.Text(Head, RDInk, (A.X + B.X - Tw) * 0.5f, A.Y + 22.f * Sc, Medium, Sc * 1.6f, ERDType::Title);
+	UI.Text(Head, RDMenuInk20, (A.X + B.X - Tw) * 0.5f, A.Y + 22.f * Sc, Medium, Sc * 1.6f, ERDType::Title);
 	Gen->MenuRowBoxes.Reset(); Gen->MenuTrackBoxes.Reset();
 	const bool bPlate = UI.Has(TEXT("button"));
 	auto Plate = [&](const FVector2D& R0, const FVector2D& R1, bool bOn)
@@ -139,9 +139,9 @@ void RDMenuDraw20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDungeonGenerator
 		Frame(A, B, FLinearColor(0.75f, 0.65f, 0.45f, 0.9f), 2.f * Sc);
 	}
 	float Tw, Th;
-	const TCHAR* Head = Gen->GetMenuPage() == 1 ? TEXT("OPTIONS") : Gen->GetMenuPage() == 5 ? TEXT("GAMEPLAY") : Gen->GetMenuPage() == 2 ? TEXT("LOAD A GAME") : Gen->GetMenuPage() == 3 ? TEXT("SAVE THE GAME") : Gen->GetMenuPage() == 4 ? TEXT("SAVE OVER WHICH SAVE?") : TEXT("PAUSED");
+	const TCHAR* Head = Gen->GetMenuPage() == 1 ? TEXT("OPTIONS") : Gen->GetMenuPage() == 5 ? TEXT("GAMEPLAY") : Gen->GetMenuPage() == 2 ? TEXT("LOAD A GAME") : Gen->GetMenuPage() == 3 ? TEXT("SAVE THE GAME") : Gen->GetMenuPage() == 4 ? TEXT("SAVE OVER WHICH SAVE?") : Gen->bMenuOnly20 ? TEXT("MENU") : TEXT("PAUSED");
 	UI.TextSize(Head, Tw, Th, Medium, Sc * 1.6f, ERDType::Title);
-	UI.Text(Head, RDInk, (A.X + B.X - Tw) * 0.5f, A.Y + 22.f * Sc, Medium, Sc * 1.6f, ERDType::Title);
+	UI.Text(Head, RDMenuInk20, (A.X + B.X - Tw) * 0.5f, A.Y + 22.f * Sc, Medium, Sc * 1.6f, ERDType::Title);
 	Gen->MenuRowBoxes.Reset(); Gen->MenuTrackBoxes.Reset();
 	const bool bPlate = UI.Has(TEXT("button"));
 	float Y = A.Y + 100.f * Sc;
@@ -220,7 +220,8 @@ void RDMenuDraw20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDungeonGenerator
 	                   : Gen->GetMenuPage() == 4 ? FString(TEXT("W S  choose      Enter  this one      Esc  back to the Save page"))
 	                   : Gen->GetMenuPage() == 1 ? FString(TEXT("W S  choose      A D  change      Enter  press      mouse  click or drag      Esc  back"))
 	                   : Gen->GetMenuPage() == 5 ? FString(TEXT("W S  choose      A D  change      Esc  back          (the difficulty: the monsters met from now on)"))
-	                                             : FString(TEXT("W S  choose      Enter  press      mouse  click      Esc  back to the game"));
+	                                             : Gen->bMenuOnly20 ? FString(TEXT("W S  choose      Enter  press      mouse  click      Esc  back"))
+		                                             : FString(TEXT("W S  choose      Enter  press      mouse  click      Esc  back to the game"));
 	UI.TextSize(Keys, Tw, Th, Small, Sc);
 	UI.Text(Keys, Dim, (A.X + B.X - Tw) * 0.5f, B.Y - 48.f * Sc, Small, Sc);
 }
