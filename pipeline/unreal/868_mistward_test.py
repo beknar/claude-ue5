@@ -9310,6 +9310,71 @@ def saves_restore(snap):
         fp = os.path.join(SAVES, f)
         if not os.path.exists(fp) or open(fp, "rb").read() != b: open(fp, "wb").write(b); n += 1
     return n
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 1
+def step_quick21():
+    """the list of 2026-12-01: "enable ability to put armor into the quick slots": the Warrior with two sets she can wear and one she
+    cannot (none: the Mage wears no armour) put on the bar: hers taken, made ready and used with the attack button: the first set worn,
+    the second set used: it worn and the first off, the second used again: off; no blow struck by those uses; the Mage refused a set on the
+    bar; a picture of the bar with a set worn"""
+    yield from restart("Warrior"); c = cb(); g = G["gen"]; res = {}
+    sets = []
+    for it in g.get_editor_property("items"):
+        if "ARMOUR" in str(it.get_editor_property("kind")):
+            n = str(it.get_editor_property("name"))
+            c.add_item(n, 1)
+            if c.assign_quick_item(9, n): sets.append(n); c.assign_quick_item(9, n)          # (assigned to its own slot again: off the bar)
+            if len(sets) == 2: break
+    res["sets"] = sets
+    def ready(entry):
+        for _ in range(16):
+            if str(c.get_ready_ability()) == entry: return True
+            yield from press("Gamepad_DPad_Right")
+        return str(c.get_ready_ability()) == entry
+    def use():
+        a0 = c.attacks_made
+        c.simulate_key(key("LeftMouseButton"), True); yield from rwait(0.15); c.simulate_key(key("LeftMouseButton"), False); yield from rwait(0.8)
+        return c.attacks_made - a0
+    try:
+        if len(sets) == 2:
+            res["on_bar"] = [c.assign_quick_item(6, sets[0]), c.assign_quick_item(7, sets[1])]
+            res["ready0"] = yield from ready("#" + sets[0]); b = yield from use()
+            res["use0"] = {"worn": str(c.get_worn_armour()), "blows": b}
+            res["ready1"] = yield from ready("#" + sets[1]); b = yield from use()
+            res["use1"] = {"worn": str(c.get_worn_armour()), "blows": b}
+            shot("quick21_bar", "1280x720"); yield from rwait(1.2)
+            res["ready1b"] = yield from ready("#" + sets[1]); b = yield from use()
+            res["use1b"] = {"worn": str(c.get_worn_armour()), "blows": b}
+        yield from restart("Mage"); c = cb()
+        if sets:
+            c.add_item(sets[0], 1)
+            res["mage_refused"] = not c.assign_quick_item(6, sets[0])
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    ok = ("error" not in res and len(sets) == 2 and all(res.get("on_bar", [])) and res.get("ready0") and res["use0"]["worn"] == sets[0] and res["use0"]["blows"] == 0
+          and res.get("ready1") and res["use1"]["worn"] == sets[1] and res["use1"]["blows"] == 0 and res.get("ready1b") and res["use1b"]["worn"] == "None"
+          and res.get("mage_refused"))
+    step_result("quick21", ok, **res)
+
+
+def step_run21():
+    """the list of 2026-12-01: rd.RunSpeed reaches the castle too (rd.WildRunSpeed never did: the castle has no wilds): in the start hall
+    her movement's top speed five times at 5, her own at 1 again; put back"""
+    yield from restart("Warrior"); res = {}
+    p = G["pawn"]; mv = p.get_movement_component()
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.RunSpeed {v}")
+    try:
+        cv(1); yield from rwait(0.6); res["1x"] = mv.get_editor_property("max_walk_speed")
+        cv(5); yield from rwait(0.6); res["5x"] = mv.get_editor_property("max_walk_speed"); res["got"] = G["gen"].get_run_speed21()
+        cv(1); yield from rwait(0.6); res["back"] = mv.get_editor_property("max_walk_speed")
+    finally:
+        cv(1)
+    ok = res["1x"] > 0 and abs(res["5x"] / res["1x"] - 5.0) < 0.05 and abs(res["back"] - res["1x"]) < 1.0
+    step_result("run21", ok, **res)
+
+
+STEPS.update({"quick21": step_quick21, "run21": step_run21})
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

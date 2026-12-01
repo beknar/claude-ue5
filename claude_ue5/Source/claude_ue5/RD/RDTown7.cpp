@@ -211,6 +211,33 @@ void ARDSection::TownPenGate(const FVector& HingeW, float Yaw, float Len)
 	TownPenGates.Add(Doors.Add(Mv));
 }
 
+void ARDSection::CemeteryGate21(const FVector& HingeW, float Yaw, float Len)
+{
+	// (the list of 2026-12-01: the cemetery's gate shut and solid, on a hinge at its end, opened and shut with F: its pack mesh has no
+	// collision of its own, so a hidden box over it is a part of the mover and swings with it)
+	if (!bBuildInteractive || !Generator) return;
+	const FRDPiece* G = Generator->Piece(TEXT("Town.FenceGate"));
+	if (!G || !G->Mesh) return;
+	const FRotator Rt(0, Yaw, 0);
+	USceneComponent* Pv = AddPivot(RootComponent, FTransform(Rt, HingeW - GetActorLocation()));
+	// (the gate piece is centred on where it is put, along its frame's +Y: the hinge half its length back)
+	const FTransform Lx = G->Adjust * FTransform(FVector(0, Len * 0.5f, 0));
+	UStaticMeshComponent* Leaf = AddMesh(Pv, G->Mesh, Lx, true);
+	TArray<UStaticMeshComponent*> Parts; if (Leaf) Parts.Add(Leaf);
+	if (const FRDPiece* Cb = Generator->Piece(TEXT("Town.Collider")); Cb && Cb->Mesh)
+	{
+		const FBox Bx = G->Mesh->GetBoundingBox().TransformBy(Lx);
+		UStaticMeshComponent* Bc = AddMesh(Pv, Cb->Mesh, FTransform(FQuat::Identity, FVector(Bx.GetCenter().X, Bx.GetCenter().Y, Bx.Min.Z), FVector(FMath::Max(Bx.GetSize().X, 20.f), Bx.GetSize().Y, Bx.GetSize().Z) / 100.f), true);
+		if (Bc) { Bc->SetHiddenInGame(true); Bc->SetCastShadow(false); Parts.Add(Bc); }
+	}
+	if (Parts.Num() == 0) return;
+	FMover Mv; Mv.Pivot = Pv; Mv.Parts = Parts; Mv.Closed = Pv->GetRelativeRotation().Quaternion(); Mv.bDoor = true; Mv.Kind = TEXT("gate");
+	Mv.LeafSign = 1.f;
+	Mv.Center = HingeW + Rt.RotateVector(FVector(0, Len * 0.5f, 0)) + FVector(0, 0, 60.f);
+	Mv.Normal = Rt.RotateVector(FVector(1, 0, 0));
+	TownCemeteryGates21.Add(Doors.Add(Mv));
+}
+
 bool ARDSection::PullTownLever(int32 Lever, FVector Opener)
 {
 	if (!TownLevers.IsValidIndex(Lever)) return false;
@@ -314,6 +341,7 @@ TArray<FString> ARDSection::GetTownImproveLines() const
 	}
 	for (int32 I = 0; I < TownLevers.Num(); ++I) if (Doors.IsValidIndex(TownLevers[I])) { const FVector C = Doors[TownLevers[I]].Center; Out.Add(FString::Printf(TEXT("lever|%d|%.0f|%.0f|%.0f"), TownLevers[I], C.X, C.Y, C.Z)); }
 	for (const int32 Gi : TownPenGates) if (Doors.IsValidIndex(Gi)) { const FVector C = Doors[Gi].Center; Out.Add(FString::Printf(TEXT("pengate|%d|%d|%.0f|%.0f|%.0f"), Gi, Doors[Gi].Target > 0.5f ? 1 : 0, C.X, C.Y, C.Z)); }
+	for (const int32 Gi : TownCemeteryGates21) if (Doors.IsValidIndex(Gi)) { const FVector C = Doors[Gi].Center; Out.Add(FString::Printf(TEXT("cemeterygate|%d|%d|%.0f|%.0f|%.0f"), Gi, Doors[Gi].Target > 0.5f ? 1 : 0, C.X, C.Y, C.Z)); }
 	for (const FVector& O : TownOvens) Out.Add(FString::Printf(TEXT("oven|%.0f|%.0f|%.0f"), O.X, O.Y, O.Z));
 	for (int32 I = 0; I < TownFoods.Num(); ++I)
 	{

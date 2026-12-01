@@ -329,7 +329,7 @@ public:
 	 *  before) and the leaf's (laid in play) */
 	UPROPERTY() int32 GateLaid18 = -1;
 	int32 LeafLaid18 = -1;
-	TArray<int32> TownLevers, TownPenGates;
+	TArray<int32> TownLevers, TownPenGates, TownCemeteryGates21;
 	// ---- the list of 2026-11-07 (docs/improvements8.txt; RDTown8.cpp)
 	/** the barracks' training dummies and targets: a mesh of their own on a pivot at their foot (play only, never instanced), rocked
 	 *  away from a blow or a bolt that meets them (a swing that dies away) */
@@ -713,6 +713,8 @@ private:
 	void TownFoodOn(FRandomStream& R, const FVector& Top, float Yaw);
 	/** a swinging gate in a pen's fence: a fence segment hinged at its end (interactive build) */
 	void TownPenGate(const FVector& HingeW, float Yaw, float Len);
+	/** the list of 2026-12-01 (RDTown7.cpp): the cemetery's gate on a hinge, solid, opened with F */
+	void CemeteryGate21(const FVector& HingeW, float Yaw, float Len);
 	/** a single door leaf on a building's doorway (the kit's door piece, its hinge) */
 	void AddTownDoor(int32 BI, FIntPoint RoomTile, FIntPoint OutTile, FName Piece, int32 Room);
 	/** the pieces of a building's style ("Town.<Style>_<Part>") */

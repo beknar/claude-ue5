@@ -2228,7 +2228,8 @@ void URDCombatComponent::TickInventory(APlayerController* PC)
 		// (an ability's line: "@<name>" on the bar)
 		FName Ab = P.Num() >= 2 && P[0] == TEXT("ability") ? FName(*(TEXT("@") + P[1])) : NAME_None;
 		// (the list of 2026-11-10: a torch, a shield, a potion or the ankh: "#<item>" on the bar)
-		if (P.Num() >= 2 && (P[0] == TEXT("item") || P[0] == TEXT("shield") || P[0] == TEXT("torch")) && IsQuickableItem(FName(*P[1])))
+		// (the list of 2026-12-01: a set of armour too)
+		if (P.Num() >= 2 && (P[0] == TEXT("item") || P[0] == TEXT("shield") || P[0] == TEXT("torch") || P[0] == TEXT("armour")) && IsQuickableItem(FName(*P[1])))
 			Ab = FName(*(TEXT("#") + P[1]));
 		if (Generator->bQuickSlots)
 		{

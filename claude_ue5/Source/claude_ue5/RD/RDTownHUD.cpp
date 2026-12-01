@@ -255,8 +255,13 @@ void ARDHUD::DrawTownMinimap(float Sc, const FVector& L, float Yaw)
 		const float A = Fade(P);
 		if (A < 0.35f || FVector2D::Distance(P, C) > R * 0.86f) continue;
 		const float Ic = (B.Kind == TK_Castle ? 22.f : 15.f) * Sc;
-		if (!UI.Fit(RDTIconOf(B.Kind, B.State), P - FVector2D(Ic), P + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, A))) SoftDot(P, 5.f * Sc, RDTA(RDTGold, A));
+		// (the list of 2026-12-01: "in heaven, the city mini-map still displays the archaic map symbols": Heaven's modern pictograms, as its
+		// big map's (HeavenMapSymbol16), in that city only)
+		const FName Hv = Gen->TownPlan == 5 ? ARDDungeonGenerator::HeavenMapSymbol16(B.Kind) : NAME_None;
+		if (!UI.Fit(!Hv.IsNone() && UI.Has(Hv) ? Hv : RDTIconOf(B.Kind, B.State), P - FVector2D(Ic), P + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, A))) SoftDot(P, 5.f * Sc, RDTA(RDTGold, A));
+		if (!Hv.IsNone() && UI.Has(Hv)) ++TownMiniModern21; else ++TownMiniOld21;
 	}
+	TownMiniModernLast21 = TownMiniModern21; TownMiniOldLast21 = TownMiniOld21; TownMiniModern21 = TownMiniOld21 = 0;
 	// the circle, the board, the Mistgate
 	for (const ARDSection::FTownSpot& Sp : S->TownSpots)
 	{
@@ -264,7 +269,8 @@ void ARDHUD::DrawTownMinimap(float Sc, const FVector& L, float Yaw)
 		const FVector2D P = ToS(FVector2D(Sp.At.X, Sp.At.Y));
 		if (FVector2D::Distance(P, C) > R * 0.86f) continue;
 		const float Ic = 13.f * Sc;
-		UI.Fit(Sp.Kind == TS_Circle ? FName(TEXT("mapicon_circle")) : FName(TEXT("mapicon_board")), P - FVector2D(Ic), P + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Fade(P)));
+		const FName Bd = Gen->TownPlan == 5 && UI.Has(TEXT("hvmap_board")) ? FName(TEXT("hvmap_board")) : FName(TEXT("mapicon_board"));
+		UI.Fit(Sp.Kind == TS_Circle ? FName(TEXT("mapicon_circle")) : Bd, P - FVector2D(Ic), P + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Fade(P)));
 	}
 	if (!S->MistgateAt.IsZero())
 	{
