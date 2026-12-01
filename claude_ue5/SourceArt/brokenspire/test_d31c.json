@@ -1,0 +1,189 @@
+{
+ "tag": "d31c",
+ "plan": [
+  "dlss31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "dlss31",
+   "ok": true,
+   "start": {
+    "choice": 0,
+    "supported": true,
+    "dlss_enable": 0,
+    "screen_pct": 0.0,
+    "aa": 4,
+    "name": "TSR, the engine's own"
+   },
+   "pie_override_was": 1,
+   "supported": true,
+   "page": {
+    "lines": 13,
+    "upscaler_line": "choice|Upscaler|TSR, the engine's own",
+    "board_px_at_1080": 1048,
+    "after_step": "choice|Upscaler|DLAA (draws 100 %)",
+    "state": {
+     "choice": 1,
+     "supported": true,
+     "dlss_enable": 1,
+     "screen_pct": 100.0,
+     "aa": 4,
+     "name": "DLAA (draws 100 %)"
+    },
+    "features": [
+     {
+      "drawn": [
+       1280,
+       724
+      ],
+      "shown": [
+       1280,
+       724
+      ],
+      "quality": "DLAA"
+     }
+    ]
+   },
+   "modes": [
+    {
+     "mode": 4,
+     "state": {
+      "choice": 4,
+      "supported": true,
+      "dlss_enable": 1,
+      "screen_pct": 50.0,
+      "aa": 4,
+      "name": "DLSS Performance (draws 50 %)"
+     },
+     "features": [
+      {
+       "drawn": [
+        640,
+        362
+       ],
+       "shown": [
+        1280,
+        724
+       ],
+       "quality": "MaxPerf"
+      }
+     ],
+     "drawn_share": 50.0,
+     "ok": true
+    },
+    {
+     "mode": 2,
+     "state": {
+      "choice": 2,
+      "supported": true,
+      "dlss_enable": 1,
+      "screen_pct": 66.7,
+      "aa": 4,
+      "name": "DLSS Quality (draws 67 %)"
+     },
+     "features": [
+      {
+       "drawn": [
+        854,
+        483
+       ],
+       "shown": [
+        1280,
+        724
+       ],
+       "quality": "MaxQuality"
+      }
+     ],
+     "drawn_share": 66.72,
+     "ok": true
+    },
+    {
+     "mode": 5,
+     "state": {
+      "choice": 5,
+      "supported": true,
+      "dlss_enable": 1,
+      "screen_pct": 33.3,
+      "aa": 4,
+      "name": "DLSS Ultra Performance (draws 33 %)"
+     },
+     "features": [
+      {
+       "drawn": [
+        427,
+        242
+       ],
+       "shown": [
+        1280,
+        724
+       ],
+       "quality": "UltraPerformance"
+      }
+     ],
+     "drawn_share": 33.36,
+     "ok": true
+    },
+    {
+     "mode": 3,
+     "state": {
+      "choice": 3,
+      "supported": true,
+      "dlss_enable": 1,
+      "screen_pct": 58.0,
+      "aa": 4,
+      "name": "DLSS Balanced (draws 58 %)"
+     },
+     "features": [
+      {
+       "drawn": [
+        743,
+        420
+       ],
+       "shown": [
+        1280,
+        724
+       ],
+       "quality": "Balanced"
+      }
+     ],
+     "drawn_share": 58.05,
+     "ok": true
+    },
+    {
+     "mode": 0,
+     "state": {
+      "choice": 0,
+      "supported": true,
+      "dlss_enable": 0,
+      "screen_pct": 0.0,
+      "aa": 4,
+      "name": "TSR, the engine's own"
+     },
+     "features": [],
+     "ok": true
+    }
+   ],
+   "end": {
+    "choice": 0,
+    "supported": true,
+    "dlss_enable": 0,
+    "screen_pct": 0.0,
+    "aa": 4,
+    "name": "TSR, the engine's own"
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_d31c_dlss31_page.png",
+  "bs_d31c_dlss31_mode4.png",
+  "bs_d31c_dlss31_mode2.png",
+  "bs_d31c_dlss31_mode5.png",
+  "bs_d31c_dlss31_mode3.png",
+  "bs_d31c_dlss31_mode0.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

@@ -933,8 +933,9 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	}
 	// (the list of 2026-11-10: where there are quests (the towns and the game's dungeons), the quest window on or off)
 	// (the list of 2026-11-26: the Structures, Immersive Interiors or Closed Structures, and what the chosen one is)
-	if (bTown || bTownLink) return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("questwin"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("apply"), TEXT("back") };
-	return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("apply"), TEXT("back") };
+	// (the user's of 2026-11-30: the Upscaler, TSR or DLSS (RDUpscaler31.cpp), applied at once, by the display's lines)
+	if (bTown || bTownLink) return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("questwin"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("upscaler"), TEXT("apply"), TEXT("back") };
+	return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("upscaler"), TEXT("apply"), TEXT("back") };
 }
 
 static int32 RDMenuVolumeOf(const FName& Id)
@@ -991,6 +992,7 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 		else if (Id == TEXT("questwin")) Out.Add(FString::Printf(TEXT("choice|Quest window|%s"), bQuestWindowShown ? TEXT("On") : TEXT("Off")));
 		else if (Id == TEXT("structures")) Out.Add(FString::Printf(TEXT("choice|Structures|%s"), *StructuresName17(StructuresChoice17())));
 		else if (Id == TEXT("structnote")) Out.Add(FString::Printf(TEXT("note|%s"), *StructuresWords17(StructuresChoice17())));
+		else if (Id == TEXT("upscaler")) Out.Add(FString::Printf(TEXT("choice|Upscaler|%s"), *UpscalerName31(Upscaler31())));
 		else if (Id == TEXT("res"))
 			// (windowed fullscreen covers the screen whatever the size chosen: the engine sizes that window to the screen)
 			Out.Add(PendingWindowMode == 1 ? FString(TEXT("choice|Resolution|the screen's own (windowed fullscreen)"))
@@ -1098,6 +1100,7 @@ void ARDDungeonGenerator::StepMenuValue(int32 Step)
 	if (Id == TEXT("controls")) SetControlsHintShown(!bControlsShown);
 	else if (Id == TEXT("questwin")) SetQuestWindowShown(!bQuestWindowShown);
 	else if (Id == TEXT("structures")) SetStructures17(1 - StructuresChoice17(), true);
+	else if (Id == TEXT("upscaler") && DlssSupported31()) SetUpscaler31(((Upscaler31() + Step) % 6 + 6) % 6);
 	else if (Id == TEXT("deathdrop")) SetKeepItemsOnDeath(!bKeepItemsOnDeath);
 	else if (Id == TEXT("difficulty")) SetDifficulty(((Difficulty + Step) % NumDifficulties + NumDifficulties) % NumDifficulties);
 	else if (Id == TEXT("saveover"))
@@ -1173,7 +1176,7 @@ bool ARDDungeonGenerator::ActivateMenuLine(int32 Line)
 	if (Id.ToString().StartsWith(TEXT("load:"))) { LastMenuAction = Id.ToString(); return LoadGameFrom(Id.ToString().RightChop(5)); }
 	if (Id == TEXT("apply")) { LastMenuAction = TEXT("apply"); return ApplyDisplaySettings(); }
 	if (Id == TEXT("structnote")) return false;
-	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("difficulty")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
+	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("difficulty")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
 	if (Id == TEXT("town"))
 	{
 		LastMenuAction = TEXT("town");
@@ -1810,6 +1813,7 @@ void ARDDungeonGenerator::BeginPlay()
 		TSharedRef<FRDStartKeys> K = MakeShared<FRDStartKeys>(); K->Owner = this;
 		StartKeys = K; FSlateApplication::Get().RegisterInputPreProcessor(K);
 	}
+	ApplyUpscaler31(Upscaler31(), false);          // (the user's of 2026-11-30: the Options page's Upscaler, every level)
 	SessionSeed = FixedSessionSeed != 0 ? FixedSessionSeed : (int32)(FDateTime::Now().GetTicks() & 0x7fffffff);
 	if (bCave15) ApplyCave15();          // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
 	if (bTower24) ApplyTower24();          // (the list of 2026-11-22's phase 24: the skyscraper's seed, floors and name)

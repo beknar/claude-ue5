@@ -2320,6 +2320,16 @@ public:
 	void LoadStructures17();
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List17") bool SetStructures17(int32 Mode, bool bApply);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") int32 GetStructures17() const { return StructuresChoice17(); }
+	/** the user's of 2026-11-30 (RDUpscaler31.cpp): the Options page's Upscaler, TSR or NVIDIA DLSS by quality (0 TSR, 1 DLAA, 2 Quality,
+	 *  3 Balanced, 4 Performance, 5 Ultra Performance), the plugin reached by name only; tests: "<choice>|<dlss supported>|<r.NGX.DLSS.Enable>|
+	 *  <r.ScreenPercentage>|<r.AntiAliasingMethod>|<name>" */
+	static bool DlssSupported31();
+	static int32 Upscaler31();
+	static FString UpscalerName31(int32 Mode);
+	static void ApplyUpscaler31(int32 Mode, bool bKeep);
+	static FString UpscalerState31();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") bool SetUpscaler31(int32 Mode);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetUpscaler31() const { return UpscalerState31(); }
 	FVector SavePoint17(const FVector& Her) const;
 	float SaveYaw17(float Yaw) const;
 	void EnsureStructures17() const;

@@ -141,3 +141,7 @@ claude_ue5/SourceArt/list15/audio_items/
 
 # the FBX importer's unpacked textures (Tripo's, beside tripo_animals.py's FBX)
 *.fbm/
+
+# --- NVIDIA DLSS plugin (the user's download, 2026-11-30; NVIDIA's licence: never committed) ---
+claude_ue5/Plugins/DLSS/
+claude_ue5/Plugins/StreamlineNGXCommon/

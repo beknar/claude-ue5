@@ -10348,3 +10348,100 @@ def step_far30():
 
 
 STEPS["far30"] = step_far30
+
+
+# ================================================================================================ the user's of 2026-11-30: DLSS as the upscaler
+import re
+LOG31 = r"E:\code\claude-ue5\claude_ue5\Saved\Logs\claude_ue5.log"
+def log_size31():
+    try: return os.path.getsize(LOG31)
+    except OSError: return 0
+def dlss_features31(since):
+    """NVIDIA's own "Creating NGX DLSS Feature" lines written since a byte of the log: (drawn w, h, shown w, h, quality)"""
+    out = []
+    try:
+        with open(LOG31, "rb") as f:
+            f.seek(since); txt = f.read().decode("utf-8", "replace")
+    except OSError: return out
+    for l in txt.splitlines():
+        if "Creating   NGX DLSS Feature" not in l: continue
+        m = re.search(r"SrcRect=\[(\d+)x(\d+)->(\d+)x(\d+)\], DestRect=\[(\d+)x(\d+)->(\d+)x(\d+)\].*?NGXPerfQuality=(\w+)", l)
+        if m:
+            v = [int(x) for x in m.groups()[:8]]
+            out.append({"drawn": [v[2] - v[0], v[3] - v[1]], "shown": [v[6] - v[4], v[7] - v[5]], "quality": m.group(9)})
+    return out
+def upscaler31():
+    s = str(G["gen"].get_upscaler31()).split("|")
+    return {"choice": int(s[0]), "supported": s[1] == "1", "dlss_enable": int(s[2]), "screen_pct": float(s[3]), "aa": int(s[4]), "name": s[5]}
+
+def step_dlss31():
+    """the Options page's Upscaler (the user's of 2026-11-30: "install [the DLSS plugin] into my current 5.9 game"; RD/RDUpscaler31.cpp):
+    the plugin says DLSS is supported on this card; the page has the line, and the board still fits a 1080-line screen; chosen from the
+    page (TSR -> DLAA) and then each DLSS quality by the setter: its switches set (r.NGX.DLSS.Enable 1, r.ScreenPercentage the quality's),
+    and NVIDIA's own log line for the feature it makes says what it draws and what it shows (the share asked for, within 1 %); TSR again:
+    DLSS off and no feature made. A picture of the square in each. The choice found is put back."""
+    g = G["gen"]; res = {}; quiet(True)
+    st0 = upscaler31(); res["start"] = st0
+    # (play in the editor takes its screen percentage from the editor's settings, not r.ScreenPercentage: DLSS logged so and made no
+    # feature in d31a. A packaged game has no such override; the step lets the game's own share through and puts it back)
+    ov0 = unreal.SystemLibrary.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage")
+    unreal.SystemLibrary.execute_console_command(G["w"], "r.Editor.Viewport.OverridePIEScreenPercentage 0"); res["pie_override_was"] = ov0
+    sq = place("square")
+    if sq: put(sq, yaw=0.0)
+    yield from rwait(4.0)
+    try:
+        res["supported"] = st0["supported"]
+        # ---- the page
+        g.set_menu_open(True); l0 = [str(l) for l in g.get_menu_lines()]
+        if "button|Options" in l0: g.activate_menu_line(l0.index("button|Options"))
+        ls = [str(l) for l in g.get_menu_lines()]
+        k = next((i for i, l in enumerate(ls) if l.startswith("choice|Upscaler|")), -1)
+        kinds = [l.split("|")[0] for l in ls]
+        gaps = sum(1 for i in range(1, len(kinds)) if kinds[i] != kinds[i - 1])
+        res["page"] = {"lines": len(ls), "upscaler_line": ls[k] if k >= 0 else None, "board_px_at_1080": 120 + 58 * len(ls) + 26 * gaps + 70}
+        if k >= 0:
+            if st0["choice"] != 0: g.set_upscaler31(0)
+            shot("dlss31_page", "1920x1080"); yield from rwait(1.5)
+            at = log_size31()
+            g.activate_menu_line(k); yield from rwait(0.3)
+            res["page"]["after_step"] = [str(l) for l in g.get_menu_lines()][k]
+            res["page"]["state"] = upscaler31()
+        g.set_menu_open(False); yield from rwait(3.0)
+        if k >= 0: res["page"]["features"] = dlss_features31(at)
+        # ---- each quality by the setter
+        res["modes"] = []
+        for mode, share in ((4, 50.0), (2, 66.667), (5, 33.333), (3, 58.0), (0, 0.0)):
+            at = log_size31()
+            g.set_upscaler31(mode); yield from rwait(3.0)
+            r = {"mode": mode, "state": upscaler31(), "features": dlss_features31(at)}          # (the state prints the share to 0.1: d31b read 66.7 for 66.667)
+            shot(f"dlss31_mode{mode}", "1280x720"); yield from rwait(1.5)
+            fe = r["features"][-1] if r["features"] else None
+            if mode == 0:
+                r["ok"] = r["state"]["dlss_enable"] == 0 and r["state"]["screen_pct"] == 0.0 and not r["features"]
+            else:
+                ratio = fe["drawn"][0] / max(fe["shown"][0], 1) if fe else 0.0
+                r["drawn_share"] = round(ratio * 100.0, 2)
+                r["ok"] = (r["state"]["dlss_enable"] == 1 and abs(r["state"]["screen_pct"] - share) < 0.06 and fe is not None
+                           and abs(ratio * 100.0 - share) <= 1.0)
+            res["modes"].append(r)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_menu_open(False)
+        except Exception: pass
+        try: G["gen"].set_upscaler31(st0["choice"])
+        except Exception: pass
+        try: unreal.SystemLibrary.execute_console_command(None, f"r.Editor.Viewport.OverridePIEScreenPercentage {ov0}")
+        except Exception: pass
+        res["end"] = upscaler31(); quiet(False)
+    pg = res.get("page", {})
+    pf = pg.get("features") or []
+    ok = ("error" not in res and res.get("supported") and pg.get("upscaler_line") and pg.get("board_px_at_1080", 9999) <= 1080
+          and (pg.get("state") or {}).get("choice") == 1 and (pg.get("state") or {}).get("dlss_enable") == 1
+          and bool(pf) and pf[-1]["drawn"] == pf[-1]["shown"]
+          and len(res.get("modes", [])) == 5 and all(m["ok"] for m in res["modes"]) and res["end"]["choice"] == st0["choice"])
+    step_result("dlss31", ok, **res)
+
+
+STEPS["dlss31"] = step_dlss31
