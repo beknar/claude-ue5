@@ -161,7 +161,7 @@ public static class RDWin {
               # (the list of 2026-11-30 (RD/RDDisplay20.cpp): Fullscreen at 2560 x 1440 still offers the screen's own size (the choices
               #  were capped at the current mode); Windowed Fullscreen drawn at 1920 x 1080 and scaled up to fill the screen. The game
               #  writes what it shows 4 s after the apply: "display|mode=..|res=..|native=..|secondary=..|output=..|fs=..|bl=..")
-              @{ name = "display20f"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDApplyDisplay=2560x1440x0", "-RDDisplayReport=$drep"); secs = 40; disp = "f"; castle = $true },
+              @{ name = "display20f"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDApplyDisplay=2560x1440x0", "-RDApplyDisplayThen=0x0x0", "-RDDisplayReport=$drep"); secs = 50; disp = "f"; castle = $true },
               @{ name = "display20b"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDApplyDisplay=1920x1080x1", "-RDDisplayReport=$drep"); secs = 40; disp = "b"; castle = $true },
               # (2026-11-08: the game's own console (RD/RDConsole.cpp), in a window of its own (the keys go to its focused line):
               #  its self-test types into it through Slate and writes what it measured, and its picture beside it; -RDConsole: it is
@@ -254,11 +254,15 @@ public static class RDWin {
         if ($run.disp) {
             # (the list of 2026-11-30: what the game said it shows; Fullscreen 2560 x 1440 still lists the screen's own size; Windowed
             #  Fullscreen's window the screen's size, its view's output 1920 x 1080 (the secondary percentage the share of the screen's width))
-            $rep = if (Test-Path $drep) { (Get-Content $drep -Raw).Trim() } else { "" }
-            $kv = @{}; foreach ($f in $rep.Split('|')) { $q = $f.Split('=', 2); if ($q.Count -eq 2) { $kv[$q[0]] = $q[1] } }
+            # (display20f: in Fullscreen 2560 x 1440 (the monitor's mode, as Windows says) the screen's own size is still offered, then
+            #  chosen: the monitor back at it; display20b: the window the screen's own size, the view drawn at 1080 lines' share of it)
+            $reps = if (Test-Path $drep) { @(Get-Content $drep | Where-Object { $_ -like "display|*" }) } else { @() }
+            $kvs = @(foreach ($rp in $reps) { $kv = @{}; foreach ($f in $rp.Split('|')) { $q = $f.Split('=', 2); if ($q.Count -eq 2) { $kv[$q[0]] = $q[1] } }; $kv })
+            $rep = $reps -join "  ||  "
+            $kv = if ($kvs.Count) { $kvs[0] } else { @{} }
             $nat = $kv["native"]
-            if ($run.disp -eq "f") { $ok = $ok -and $kv["mode"] -eq "0" -and $kv["res"] -eq "2560x1440" -and $nat -and ($kv["fs"].Split(',') -contains $nat) }
-            else { $ok = $ok -and $kv["mode"] -eq "1" -and $kv["output"] -eq "1920x1080" -and $nat -and $dclient -eq $nat -and [double]$kv["secondary"] -gt 0 }
+            if ($run.disp -eq "f") { $ok = $ok -and $kvs.Count -ge 2 -and $kv["mode"] -eq "0" -and $kv["monitor"] -eq "2560x1440" -and $nat -and ($kv["fs"].Split(',') -contains $nat) -and $kvs[1]["monitor"] -eq $nat -and $kvs[1]["mode"] -eq "0" }
+            else { $ok = $ok -and $kv["mode"] -eq "1" -and $nat -and $dclient -eq $nat -and [math]::Abs([double]$kv["secondary"] - 100.0 * 1080 / [int]$nat.Split('x')[1]) -lt 0.01 }
             "TEST {0}: {1} | window inside {2} | {3}" -f $run.name, ($(if ($ok) { "ok" } else { "FAILED" })), $dclient, $rep
         }
         elseif ($run.window) {

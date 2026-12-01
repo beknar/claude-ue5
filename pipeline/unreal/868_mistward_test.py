@@ -3088,7 +3088,10 @@ def step_display20():
         for _ in range(len(bl)):
             g.step_menu_value(1); b["steps"].append(lines()[k])
         # (one below the screen's own, chosen, applied)
-        while (g.pending_resolution.x, g.pending_resolution.y) == natp: g.step_menu_value(1)
+        # (at most a lap of the choices: a screen with the screen's own alone would loop for ever (PR #166's review))
+        for _ in range(len(bl)):
+            if (g.pending_resolution.x, g.pending_resolution.y) != natp: break
+            g.step_menu_value(1)
         want = "%dx%d" % (g.pending_resolution.x, g.pending_resolution.y)
         ai = next(i for i, l in enumerate(lines()) if l == "button|Apply display settings")
         g.activate_menu_line(ai)
@@ -3109,7 +3112,8 @@ def step_display20():
     f = res.get("fullscreen", {}); b = res.get("borderless", {})
     asp = natp[0] / natp[1]
     ok = (bool(f) and nat in f["choices"] and f["start"] == (2560, 1440) and nat in f["seen"] and f["mode"] == 0
-          and bool(b) and b["choices"][0] == nat and all(abs(int(x.split("x")[0]) / int(x.split("x")[1]) - asp) < 0.01 for x in b["choices"])
+          and bool(b) and b["choices"][0] == nat and all(abs(int(x.split("x")[0]) / int(x.split("x")[1]) - asp) < 0.005 for x in b["choices"])
+          and [int(x.split("x")[1]) for x in b["choices"][1:]] == [h for h in (720, 900, 1080, 1440, 2160) if h < natp[1]]
           and len(b["choices"]) >= 2 and "screen's own" in b["start_line"]
           and all(("scaled to the screen" in l) or ("screen's own" in l) for l in b["steps"]) and any("scaled to the screen" in l for l in b["steps"])
           and b["kept"] == b["chosen"] and b["applied"].startswith("saved") and float(b["secondary_in_editor"]) == 0.0
