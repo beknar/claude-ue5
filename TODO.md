@@ -20,6 +20,8 @@ Built and compiled, but no test has run it yet:
 - [ ] **The hero screen's Menu is driven by a mouse only in its pictures**: `868 heromenu20` reaches the pages with the keys and calls; a click on a card or a row is the Escape menu's own code, tested on the castle.
 - [ ] **Windowed Fullscreen's output is worked out in the Shipping runs** (the fraction set times the window): the view's real output is DLSS's `DestRect` in a Development package's log.
 - [ ] **A test that runs in Fullscreen switches the monitor's mode** (`display20f`, about 50 s at 2560 x 1440).
+- [ ] **`884 stalls18` run after `stalls17` lays Heaven's designs in Brokenspire** (l20i: twelve "h" designs, `wrong_style` 12): `stalls17` visits the cities and the generator's `TownPlan` stays Heaven's (5) when it comes back, so the test's `rebuild_town` in Brokenspire plans its square as Heaven's. Alone it passes (l20j). The test (or `RebuildTown`) should set the plan from the town it rebuilds.
+- [ ] **Seven of the twelve vendors share a body with Brokenspire's other townsfolk** (the townsmen, townswomen and refugees who walk the square): the NPC packs hold too few peasant bodies for twelve looks no one else wears. The twelve differ from each other and from the trader.
 
 ## DLSS as the upscaler (the user's of 2026-11-30, `RD/RDUpscaler31.cpp`)
 

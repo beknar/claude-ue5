@@ -10480,11 +10480,14 @@ def step_vendors20():
             fwd = V(math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0)
             put(V(at.x + fwd.x * 130.0, at.y + fwd.y * 130.0, 0), yaw=yaw + 180.0)
             G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            # (a picture of the stand and its vendor, her body hidden)
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3); shot(f"vendors20_t{t}", "1280x720"); yield from rwait(1.0); G["pawn"].set_actor_hidden_in_game(False)
             f_ = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.4)
             title = str(g.get_town_title21())          # (the panel's title: the stand's name and its keeper)
+            panel = str(g.get_town_panel())
 
             k = by_trade.get(t)
-            res["stores"].append({"trade": t, "f": f_, "title": title, "keeper": (k[4] + ", " + k[5]) if k else None})
+            res["stores"].append({"trade": t, "f": f_, "panel": panel, "title": title, "keeper": (k[4] + ", " + k[5]) if k else None})
             try: g.close_town_panel()
             except Exception: pass
             yield from rwait(0.3)
@@ -10497,7 +10500,7 @@ def step_vendors20():
     finally:
         quiet(False)
     kp_ok = len(res.get("keepers", [])) == 12 and all(k[2] == "Stall20_%s" % k[0] for k in res["keepers"])
-    stores_ok = len(res.get("stores", [])) == 12 and all(s["keeper"] and s["keeper"].split(",")[0] in s["title"] for s in res["stores"])
+    stores_ok = len(res.get("stores", [])) == 12 and all(s["keeper"] and s["keeper"].split(",")[0] in s["title"] and s["panel"] == "store" for s in res["stores"])
     ok = ("error" not in res and res.get("trades") == list(range(12)) and kp_ok and res.get("distinct_meshes") == 12
           and res.get("town_trader_mesh") not in [k[3] for k in res.get("keepers", [])] and stores_ok)
     step_result("vendors20", ok, **res)

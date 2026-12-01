@@ -35,7 +35,12 @@
   "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Full/SK_UE5_NPC_Kid_05_Full_02",
   "/Game/NPC_King_And_Queen/Mesh/NPC_Servant/Mesh_UE5/Full/SK_UE5_NPC_Servant_Full_01",
   "/Game/NPC_King_And_Queen/Mesh/NPC_Servant/Mesh_UE5/Full/SK_UE5_NPC_Servant_Full_02",
-  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_06"
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_06",
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_01",
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_02",
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_03",
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_04",
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_05"
  ],
  "vendors": [
   {
@@ -64,8 +69,8 @@
   },
   {
    "trade": 2,
-   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_04",
-   "lineup": 3,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_03",
+   "lineup": 37,
    "name": "Osric Wenn",
    "calling": "the shieldmaker",
    "lines": [

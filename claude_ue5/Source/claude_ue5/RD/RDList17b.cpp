@@ -61,7 +61,9 @@ TArray<FString> ARDDungeonGenerator::GetStallKeepers20() const
 		const ARDTownsfolk* T = TownPeople[I];
 		if (!IsValid(T) || T->Stall17 < 0 || !Townsfolk.IsValidIndex(T->Def)) continue;
 		const FRDTownsfolkDef& D = Townsfolk[T->Def];
-		Out.Add(FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), T->Stall17, I, *D.Name.ToString(), D.Mesh ? *D.Mesh->GetName() : TEXT(""), *D.Title, *D.Calling));
+		// (the body drawn, not the def's (PR #169's review))
+		const USkinnedAsset* Drawn = T->Body ? T->Body->GetSkinnedAsset() : nullptr;
+		Out.Add(FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), T->Stall17, I, *D.Name.ToString(), Drawn ? *Drawn->GetName() : TEXT(""), *D.Title, *D.Calling));
 	}
 	return Out;
 }
