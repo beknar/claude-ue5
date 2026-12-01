@@ -17,7 +17,7 @@ Built and compiled, but no test has run it yet:
 ## DLSS as the upscaler (the user's of 2026-11-30, `RD/RDUpscaler31.cpp`)
 
 - [ ] **Its frame rate is not measured** (the user's "do not run any performance tests"): at 4K TSR already draws about half the screen's width and height (`r.ScreenPercentage` 0), as DLSS Performance does; the gain to expect is Ultra Performance's (33 %). `884 dlss31` measured only what DLSS draws and shows (NVIDIA's own feature line).
-- [ ] **The packaged game's DLSS is seen by nobody**: a Shipping game writes no log, so the package's runs cannot read NVIDIA's line; the package is checked to carry the plugin's DLSS library. A Development package's log would show it.
+- [x] **The packaged game's DLSS**: a Shipping game writes no log; a Development package from the same cook, started with `-RDUpscaler=4`, mounts the plugin and makes the feature on the hero menu (800 x 450 into 1600 x 900). The first package (`builds\dlss31`) had left the plugin out (named "Optional" in the uproject).
 - [ ] **The first play after the editor starts makes no DLSS feature** (d31a, d31d; the second play made all five, d31c, d31e): the cause is not found. The editor's play only; `884 dlss31` is run after a first play.
 - [ ] **The plugin is a beta for UE 5.9 Preview 2 only** (v8.9.1): another engine build needs NVIDIA's plugin for it. It lets NVIDIA's driver fetch newer DLSS models (its OTA update, the plugin's default).
 
