@@ -130,6 +130,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Heroes") int32 SlateRestoreView();
 	/** the HUD's buttons as drawn last frame: "<name>|<x0>|<y0>|<x1>|<y1>" (Hero_<i>, Prev, Next, Start) (tests) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") TArray<FString> GetButtons() const;
+	/** the list of 2026-11-30, PR 2 (RDHeroTex20.cpp): the figures' textures asked for in full, the screen behind the loading board until
+	 *  they are in; tests: "heromenu|<on>|<textures>|<not in when seen>|<seen at s>|<all in at s>" (plain members: no UPROPERTY, so a
+	 *  package may still be staged on the cook before it) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") FString GetHeroTex20() const;
+	void BeginHeroTex20();
+	void TickHeroTex20();
+	int32 HeroTexNotIn20(FString* Names = nullptr) const;
+	TArray<TWeakObjectPtr<class UTexture>> Tex20;
+	TArray<TWeakObjectPtr<AActor>> Tex20Actors;
+	TSharedPtr<class SWidget> Tex20Board;
+	double Tex20Start = -1.0, Tex20NextRead = 0.0, Tex20ShownAt = -1.0, Tex20AllInAt = -1.0;
+	int32 Tex20NotInAtShown = -1;
+	bool bTex20On = false;
+	TArray<FString> Tex20Lines;
 	TArray<TPair<FName, FBox2D>> Buttons;
 	/** a button the pointer is over (the HUD lights it) */
 	FName Hovered;

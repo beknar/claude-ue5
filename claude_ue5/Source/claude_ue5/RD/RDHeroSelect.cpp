@@ -67,6 +67,7 @@ void ARDHeroSelect::BeginPlay()
 	Super::BeginPlay();
 	ARDDungeonGenerator::ApplyUpscaler31(ARDDungeonGenerator::Upscaler31(), false);          // (the Upscaler from the first screen (PR #164's review))
 	ARDDungeonGenerator::ApplyBorderless20();          // (the list of 2026-11-30: windowed fullscreen's chosen size)
+	BeginHeroTex20();                                    // (the list of 2026-11-30: the figures' textures in before they are seen)
 	// (the window's least size from the first screen a packaged game shows (PR #51's review: only the levels set it, and a
 	// window dragged small on the menu was saved so))
 	ARDDungeonGenerator::ApplyWindowLimits();
@@ -189,6 +190,7 @@ void ARDHeroSelect::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	ARDDungeonGenerator::KeepWindowLimits();
+	TickHeroTex20();
 	if (bQuitButton && GetWorld()->GetRealTimeSeconds() - ContinueReadAt > 2.f)
 	{
 		ContinueReadAt = GetWorld()->GetRealTimeSeconds();
