@@ -112,6 +112,18 @@ resolution.
 `package_mistward.ps1 -Test` (a full cook and its runs, the display run's new parts among them), then a Development package from the same
 cook for the logs (the display's sizes, DLSS's `DestRect`, the hero screen's textures). The binary's place is reported.
 
+### PR 5 (found by the package's Development log): the hero textures gathered at the game's material quality
+
+The Development log showed a handled ensure each time the hero screen began: `GetUsedTextures(..., EMaterialQualityLevel::Num)` is
+refused by 5.9's `UMaterialInterface::BuildQualityLevelRange` (which then falls back to the current level, so the 37 textures were the
+same). PR 2's gather asks at `GetCachedScalabilityCVars().MaterialQualityLevel` now. Checked by a Development package on the same cook (no
+ensure, `RDHEROTEX20` unchanged) and a Shipping package with the hero screen's and the wild walk's runs.
+
+With it, the package's wild run: the 45-minute memory walk died 503 s in, struck by lightning three times (49 each) in the mountains'
+storm, and failed (a death ends the walk, which would otherwise measure the town she comes back in). The walk is quiet for the monsters
+already (`WildTest.AggroWas`); lightning now spares her while it is (`RDList14j.cpp`), and strikes everyone else as before. Play and the
+editor's `888 storm14` are unchanged (the flag holds a value only during the packaged walk).
+
 ## Order and what runs side by side
 
 - **PR 1 first** (the display, no property on a saved map). **PR 2 next**: its measure is a Development package on the existing cook,
