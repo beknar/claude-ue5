@@ -116,7 +116,9 @@ cook for the logs (the display's sizes, DLSS's `DestRect`, the hero screen's tex
 
 The Development log showed a handled ensure each time the hero screen began: `GetUsedTextures(..., EMaterialQualityLevel::Num)` is
 refused by 5.9's `UMaterialInterface::BuildQualityLevelRange` (which then falls back to the current level, so the 37 textures were the
-same). PR 2's gather asks at `GetCachedScalabilityCVars().MaterialQualityLevel` now. Checked by a Development package on the same cook (no
+same). PR 2's gather asks at `GetCachedScalabilityCVars().MaterialQualityLevel` now. A second ensure in the same log came from its "in"
+test: `IsFullyStreamedIn` ensures in a cooked game when a texture holds every mip but its optional ones (StreamableRenderAsset.cpp 400);
+the test reads the same rule from the texture's streaming state instead of calling it. Checked by a Development package on the same cook (no
 ensure, `RDHEROTEX20` unchanged) and a Shipping package with the hero screen's and the wild walk's runs.
 
 With it, the package's wild run: the 45-minute memory walk died 503 s in, struck by lightning three times (49 each) in the mountains'

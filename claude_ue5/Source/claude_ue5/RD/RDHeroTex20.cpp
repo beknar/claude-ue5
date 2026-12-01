@@ -49,9 +49,13 @@ namespace
 	}
 
 	// (in: nothing more to come for it from the streamer)
+	// (IsFullyStreamedIn's own rule read from the texture's state, not called: in a cooked game it ensures whenever a texture holds every
+	// mip but its optional ones (StreamableRenderAsset.cpp 400), which the Development package's log showed at each hero screen)
 	bool RDHT20In(UTexture2D* T)
 	{
-		if (!T || !T->IsStreamable() || T->IsFullyStreamedIn()) return true;
+		if (!T || !T->IsStreamable()) return true;
+		const FStreamableRenderResourceState& S = T->GetStreamableResourceState();
+		if (!S.IsValid() || !S.bSupportsStreaming || S.NumResidentLODs >= S.MaxNumLODs - T->NumCinematicMipLevels) return true;
 		return !T->HasPendingInitOrStreaming() && T->GetNumResidentMips() >= T->GetNumMips() - T->GetCachedLODBias();
 	}
 
