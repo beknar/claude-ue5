@@ -995,7 +995,9 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 		else if (Id == TEXT("upscaler")) Out.Add(FString::Printf(TEXT("choice|Upscaler|%s"), *UpscalerName31(Upscaler31())));
 		else if (Id == TEXT("res"))
 			// (windowed fullscreen covers the screen whatever the size chosen: the engine sizes that window to the screen)
-			Out.Add(PendingWindowMode == 1 ? FString(TEXT("choice|Resolution|the screen's own (windowed fullscreen)"))
+			// (the list of 2026-11-30: in windowed fullscreen a size below the screen's is drawn at and scaled up to fill it)
+			Out.Add(PendingWindowMode == 1 ? (PendingResolution.X <= 0 || PendingResolution.X >= ScreenNative20().X ? FString(TEXT("choice|Resolution|the screen's own (windowed fullscreen)"))
+			                                  : FString::Printf(TEXT("choice|Resolution|%d x %d, scaled to the screen"), PendingResolution.X, PendingResolution.Y))
 			                               : FString::Printf(TEXT("choice|Resolution|%d x %d"), PendingResolution.X, PendingResolution.Y));
 		else if (Id == TEXT("mode")) Out.Add(FString::Printf(TEXT("choice|Display mode|%s"), ModeName[FMath::Clamp(PendingWindowMode, 0, 2)]));
 		else if (Id == TEXT("apply")) Out.Add(TEXT("button|Apply display settings"));
@@ -1110,7 +1112,7 @@ void ARDDungeonGenerator::StepMenuValue(int32 Step)
 		// a screen of choices instead of scrolling choices": they open the screen of the saves instead)
 		ActivateMenuLine(MenuCursor);
 	}
-	else if (Id == TEXT("res") && PendingWindowMode != 1)
+	else if (Id == TEXT("res"))
 	{
 		const TArray<FString> Ch = GetResolutionChoices();
 		if (Ch.Num() == 0) return;
@@ -1119,7 +1121,20 @@ void ARDDungeonGenerator::StepMenuValue(int32 Step)
 		FString Xs, Ys; Ch[K].Split(TEXT("x"), &Xs, &Ys);
 		PendingResolution = FIntPoint(FCString::Atoi(*Xs), FCString::Atoi(*Ys));
 	}
-	else if (Id == TEXT("mode")) PendingWindowMode = ((PendingWindowMode + Step) % 3 + 3) % 3;
+	else if (Id == TEXT("mode"))
+	{
+		PendingWindowMode = ((PendingWindowMode + Step) % 3 + 3) % 3;
+		// (the list of 2026-11-30: the size kept a choice of the new mode: windowed fullscreen's own or its kept one, else the largest
+		// of the mode's no larger than the one chosen)
+		const TArray<FIntPoint> Ch = DisplayChoices20(PendingWindowMode);
+		if (PendingWindowMode == 1) { const FIntPoint B = BorderlessRes20(); PendingResolution = Ch.Contains(B) ? B : Ch[0]; }
+		else if (!Ch.Contains(PendingResolution))
+		{
+			FIntPoint Pick = Ch[0];
+			for (const FIntPoint& R : Ch) if (R.X <= PendingResolution.X && R.Y <= PendingResolution.Y) Pick = R;
+			PendingResolution = Pick;
+		}
+	}
 }
 
 bool ARDDungeonGenerator::ActivateMenuLine(int32 Line)
@@ -1815,6 +1830,7 @@ void ARDDungeonGenerator::BeginPlay()
 		StartKeys = K; FSlateApplication::Get().RegisterInputPreProcessor(K);
 	}
 	ApplyUpscaler31(Upscaler31(), false);          // (the user's of 2026-11-30: the Options page's Upscaler, every level)
+	ApplyBorderless20();                            // (the list of 2026-11-30: windowed fullscreen's chosen size, every level)
 	SessionSeed = FixedSessionSeed != 0 ? FixedSessionSeed : (int32)(FDateTime::Now().GetTicks() & 0x7fffffff);
 	if (bCave15) ApplyCave15();          // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
 	if (bTower24) ApplyTower24();          // (the list of 2026-11-22's phase 24: the skyscraper's seed, floors and name)
@@ -1892,7 +1908,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	++GenTicks;
-	if (bOptionsMenu) { TickDeferredDisplay16(); KeepWindowLimits(); }
+	if (bOptionsMenu) { TickDeferredDisplay16(); KeepWindowLimits(); TickDisplayReport20(); }
 	if (bOpeningMenu) return;
 	// (the list of 2026-11-22: -RDPerf, the frame rate in every city and biome, and the castle's and a dungeon's first hall)
 	if (bTown || bTownLink) TickPerf16(UGameplayStatics::GetPlayerPawn(this, 0));

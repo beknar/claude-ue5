@@ -1,0 +1,13 @@
+
+on the choose your hero screen, there should be a Menu button to: Load a Game, Gameplay, an Options button that leads to an Options screen for overall volume, action sounds, environment sounds, music, controls hint, quest window, structures, resolution, display mode and an apply display settings, as well as a back button.
+
+in the first town square, all of the tradesmen have the same name and the same 3d model.  have a different 3d model, name and a different occupation for each vendor that relates to what they're selling.  the vendor should still look like a peasant.
+
+in the main game, when pressing escape to choose another hero, not all of the textures will appear on the characters for a few seconds.  is there a way to have all of the textures pre-loaded so that when the choose screen appears, they're all there?
+
+for the display mode Windowed Fullscreen, the only resolution possible is the screen's own.  have some common choices there other than the default one for common resolutions for windowed full screen.
+
+in the options escape menu, when choosing a Fullscreen display mode, you can never go back to a higher resolution than the one you've chosen.  for example, when choosing 2560x1440, you can't go back to 4k.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+

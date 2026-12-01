@@ -886,7 +886,23 @@ public:
 	/** the Escape menu's page (0 the main one, 1 Options) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Mistward4") int32 GetMenuPage() const { return MenuPage; }
 	/** the resolutions the Options page offers (the common ones no larger than the screen), "1920x1080" each */
-	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Mistward4") TArray<FString> GetResolutionChoices() const;	/** the display settings chosen on the page (not applied yet) and what Apply did ("applied", or why not) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Mistward4") TArray<FString> GetResolutionChoices() const;
+	/** the list of 2026-11-30, PR 1 (RDDisplay20.cpp): the screen's own size (its EDID's, never its current mode), each mode's choices
+	 *  (0 Fullscreen, 1 Windowed Fullscreen: the screen's own first, 2 Windowed), Windowed Fullscreen's chosen size (drawn and scaled up
+	 *  to fill the screen: r.SecondaryScreenPercentage.GameViewport) and what the display shows now (tests: "display|mode=..|...") */
+	static FIntPoint ScreenNative20();
+	static TArray<FIntPoint> DisplayChoices20(int32 Mode);
+	static FIntPoint BorderlessRes20();
+	static void SetBorderlessRes20(FIntPoint Res);
+	static float BorderlessShare20();
+	static void ApplyBorderless20();
+	static FString DisplayState20();
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List20") TArray<FString> GetResolutionChoicesFor20(int32 Mode) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List20") FString GetDisplay20() const { return DisplayState20(); }
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List20") static void SetBorderlessResFor20(FIntPoint Res) { SetBorderlessRes20(Res); }
+	/** (a plain member, no UPROPERTY: a package may still be staged on the cook before it) */
+	double DisplayReportAt20 = 0.0;
+	void TickDisplayReport20();	/** the display settings chosen on the page (not applied yet) and what Apply did ("applied", or why not) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") FIntPoint PendingResolution = FIntPoint::ZeroValue;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") int32 PendingWindowMode = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") FString LastApplied;

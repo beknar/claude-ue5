@@ -3034,12 +3034,87 @@ def step_options():
     g.set_user_volume(1, kept[2]); g.set_controls_hint_shown(kept[3])
     o = res["open"]; op = res["options"]
     ok = (res["controls_before"] and not o["why"] and o["open"] and o["page"] == 0 and o["lines"] == ["button|Resume", "button|Save the game", "button|Load a game", "button|Options", "button|Gameplay", "button|Return to Brokenspire", "button|Choose another hero (a new game)", "button|Quit"]
-          and op["page"] == 1 and op["action"] == "options" and [l.split("|")[0] for l in op["lines"]] == ["volume"] * 4 + ["choice"] * 4 + ["button"] * 2          # (the quest window's choice since the list of 2026-11-10)
+          and op["page"] == 1 and op["action"] == "options"
+          # (the quest window's choice since the list of 2026-11-10; Structures and its words since the list of 2026-11-26; the Upscaler since 2026-11-30)
+          and [l.split("|")[0] for l in op["lines"]] == ["volume"] * 4 + ["choice"] * 3 + ["note"] + ["choice"] * 3 + ["button"] * 2
           and res["controls_off"]["shown"] is False and res["controls_off"]["line"].endswith("|Off") and abs(res["volume"]["before"] - res["volume"]["after"] - 0.1) < 0.011
           and res["display"]["mode"] == 2 and res["display"]["to"] != res["display"]["from"] and res["applied"]["said"].startswith("saved") and res["applied"]["saved"] == want
           and res["escape_back"]["open"] and res["escape_back"]["page"] == 0 and res["escape_back"]["cursor"] == oi and not res["escape_closed"]["open"] and not res["escape_closed"]["paused"]
           and res["controls_drawn_off"] is False and res["controls_drawn_on"] is True)
     step_result("options", ok, **res)
+
+def step_display20():
+    """the list of 2026-11-30 (RD/RDDisplay20.cpp): the Options page's resolutions. The screen's own size (its EDID's) leads Fullscreen's
+    choices whatever was saved: with the editor's settings at Fullscreen 2560 x 1440 the page starts there and D reaches the screen's own
+    size (the editor's desktop stays at its own mode, so the bug itself is the package's display20f run). Windowed Fullscreen: the screen's
+    own first, then the common sizes below it of its aspect; D steps through them, each line "<w> x <h>, scaled to the screen"; Apply keeps
+    the size ([RandomDungeon.Options] BorderlessRes, read back) and, in the editor, applies nothing to its play window (the package's
+    display20b run measures that). What was found is put back."""
+    c = yield from restart("Warrior"); g = G["gen"]
+    GUS = unreal.GameUserSettings.get_game_user_settings()
+    kept = (GUS.get_screen_resolution(), GUS.get_fullscreen_mode())
+    st0 = str(g.get_display20()); kv0 = dict(f.split("=", 1) for f in st0.split("|")[1:])
+    res = {"state": st0}
+    nat = kv0["native"]; natp = tuple(int(x) for x in nat.split("x"))
+    bl0 = kv0["borderless"]
+    def lines(): return [str(l) for l in g.get_menu_lines()]
+    def open_options():
+        g.set_menu_open(True); l0 = lines()
+        if "button|Options" in l0: g.activate_menu_line(l0.index("button|Options"))
+        return lines()
+    def to_line(prefix):
+        L = lines(); k = next(i for i, l in enumerate(L) if l.startswith(prefix))
+        for _ in range(30):
+            if g.get_menu_cursor() == k: break
+            g.move_menu_cursor(1 if g.get_menu_cursor() < k else -1)
+        return k
+    try:
+        # ---- Fullscreen at 2560 x 1440 saved: its page starts there and reaches the screen's own size
+        GUS.set_fullscreen_mode(unreal.WindowMode.FULLSCREEN); GUS.set_screen_resolution(unreal.IntPoint(2560, 1440)); GUS.save_settings()
+        open_options()
+        fs = [str(x) for x in g.get_resolution_choices_for20(0)]
+        r = {"choices": fs, "start": (g.pending_resolution.x, g.pending_resolution.y), "mode": g.pending_window_mode, "seen": []}
+        to_line("choice|Resolution")
+        for _ in range(len(fs) + 1):
+            g.step_menu_value(1); r["seen"].append("%dx%d" % (g.pending_resolution.x, g.pending_resolution.y))
+        res["fullscreen"] = r
+        g.set_menu_open(False)
+        # ---- Windowed Fullscreen: its choices and lines, one chosen and applied (kept in the ini)
+        GUS.set_fullscreen_mode(unreal.WindowMode.WINDOWED_FULLSCREEN); GUS.save_settings()
+        open_options()
+        bl = [str(x) for x in g.get_resolution_choices_for20(1)]
+        k = to_line("choice|Resolution")
+        b = {"choices": bl, "start_line": lines()[k], "steps": []}
+        for _ in range(len(bl)):
+            g.step_menu_value(1); b["steps"].append(lines()[k])
+        # (one below the screen's own, chosen, applied)
+        while (g.pending_resolution.x, g.pending_resolution.y) == natp: g.step_menu_value(1)
+        want = "%dx%d" % (g.pending_resolution.x, g.pending_resolution.y)
+        ai = next(i for i, l in enumerate(lines()) if l == "button|Apply display settings")
+        g.activate_menu_line(ai)
+        st1 = str(g.get_display20()); kv1 = dict(f.split("=", 1) for f in st1.split("|")[1:])
+        b.update({"chosen": want, "applied": str(g.last_applied), "kept": kv1["borderless"], "secondary_in_editor": kv1["secondary"]})
+        res["borderless"] = b
+        # (the mode stepped from Windowed Fullscreen to Fullscreen keeps a Fullscreen choice)
+        to_line("choice|Display mode"); g.step_menu_value(1); g.step_menu_value(1)
+        res["mode_back"] = {"mode": g.pending_window_mode, "res": "%dx%d" % (g.pending_resolution.x, g.pending_resolution.y)}
+        g.set_menu_open(False)
+    finally:
+        try: G["gen"].set_menu_open(False)
+        except Exception: pass
+        GUS.set_screen_resolution(kept[0]); GUS.set_fullscreen_mode(kept[1]); GUS.save_settings()
+        bx = tuple(int(x) for x in bl0.split("x"))
+        unreal.RDDungeonGenerator.set_borderless_res_for20(unreal.IntPoint(bx[0], bx[1]))
+        res["put_back"] = str(G["gen"].get_display20())
+    f = res.get("fullscreen", {}); b = res.get("borderless", {})
+    asp = natp[0] / natp[1]
+    ok = (bool(f) and nat in f["choices"] and f["start"] == (2560, 1440) and nat in f["seen"] and f["mode"] == 0
+          and bool(b) and b["choices"][0] == nat and all(abs(int(x.split("x")[0]) / int(x.split("x")[1]) - asp) < 0.01 for x in b["choices"])
+          and len(b["choices"]) >= 2 and "screen's own" in b["start_line"]
+          and all(("scaled to the screen" in l) or ("screen's own" in l) for l in b["steps"]) and any("scaled to the screen" in l for l in b["steps"])
+          and b["kept"] == b["chosen"] and b["applied"].startswith("saved") and float(b["secondary_in_editor"]) == 0.0
+          and res["mode_back"]["mode"] == 0 and res["mode_back"]["res"] in [str(x) for x in G["gen"].get_resolution_choices_for20(0)])
+    step_result("display20", ok, **res)
 
 def ally_gaps(g):
     """per pair of her living allies: the room between their capsules (cm; negative: one in the other)"""
@@ -6958,7 +7033,7 @@ def step_hearth15():
     step_result("hearth15", res["hearths"] > 0 and res["burning"] == res["hearths"] and cards == 0 and bool(res.get("fire_near")), **res)
 STEPS = {"hearth15": step_hearth15, "icons15": step_icons15, "runes15": step_runes15, "thud15": step_thud15, "ankh15": step_ankh15, "light15": step_light15, "trip15": step_trip15, "oven15": step_oven15, "shelf15": step_shelf15, "chapel15": step_chapel15, "zoom15": step_zoom15, "summon15": step_summon15, "unwield15": step_unwield15, "quick15": step_quick15, "allies15": step_allies15, "arena15": step_arena15, "recipes14": step_recipes14, "tables14": step_tables14, "block14": step_block14, "horsecall14": step_horsecall14, "log14": step_log14, "quick14": step_quick14, "rogue12": step_rogue12, "rogue12_smoke": lambda: step_rogue12(("SmokeBomb",)), "rogue12fx": step_rogue12fx, "list10": step_list10, "list11": step_list11, "list12": step_list12, "spells11": step_spells11, "spells11_cantrip": lambda: step_spells11(("cantrip",)),
          "spells11_spells": lambda: step_spells11(("spells",)), "spells11_curses": lambda: step_spells11(("curses",)), "spells11_slashes": lambda: step_spells11(("slashes",)), "list10b": step_list10b, "list10c": step_list10c, "list10c_forge": lambda: step_list10c(("forge",)), "list10c_oven": lambda: step_list10c(("oven",)),
-         "list10c_ankh": lambda: step_list10c(("ankh",)), "list10c_block": lambda: step_list10c(("block",)), "secondary": step_secondary, "tier25": step_tier25, "console": step_console,"catacombs": step_catacombs, "finalboss": step_finalboss, "stealth": step_stealth, "growth": step_growth, "balance": step_balance, "ranged": step_ranged, "names": step_names, "arena5": step_arena5, "ceilings": step_ceilings, "autoplay": step_autoplay, "chilook": step_chilook, "options": step_options, "allyspace": step_allyspace, "maarm": step_maarm, "quickbar": step_quickbar, "menu": step_menu, "menulook": step_menulook, "basics": step_basics, "shields": step_shields, "torch": step_torch, "armour": step_armour, "inventory": step_inventory, "open": step_open,
+         "list10c_ankh": lambda: step_list10c(("ankh",)), "list10c_block": lambda: step_list10c(("block",)), "secondary": step_secondary, "tier25": step_tier25, "console": step_console,"catacombs": step_catacombs, "finalboss": step_finalboss, "stealth": step_stealth, "growth": step_growth, "balance": step_balance, "ranged": step_ranged, "names": step_names, "arena5": step_arena5, "ceilings": step_ceilings, "autoplay": step_autoplay, "chilook": step_chilook, "options": step_options, "display20": step_display20, "allyspace": step_allyspace, "maarm": step_maarm, "quickbar": step_quickbar, "menu": step_menu, "menulook": step_menulook, "basics": step_basics, "shields": step_shields, "torch": step_torch, "armour": step_armour, "inventory": step_inventory, "open": step_open,
          "heights": step_heights, "tiers": step_tiers, "layout": step_layout, "traps": step_traps, "teleport": step_teleport, "cells": step_cells,
          "death": step_death, "outline": step_outline, "tabs": step_tabs, "slots": step_slots, "helmet": step_helmet, "block": step_block,
          "startgear": step_startgear, "pickups": step_pickups, "rooms": step_rooms, "slashes": step_slashes, "tomemana": step_tomemana,
