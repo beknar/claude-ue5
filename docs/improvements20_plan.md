@@ -69,10 +69,11 @@ resolution.
 
 ### PR 3 ? the hero screen's Menu (item 1)
 
-- **One menu for both screens**: a shared model (`RD/RDOptions20.cpp`: the pages' items, lines and actions over the same ini keys and the
-  display's pending state, with hooks for what only a host has) and one drawing function that takes the painted interface (`FRDUIDraw`), so
-  the Escape menu and the hero screen draw the same page (the generator's state, input and `ARDHUD::DrawMenu` move onto it; no copy of the
-  400 lines). What only a level has stays the generator's (Structures applied at once in a town, the save pages).
+- **One menu for both screens** (as built): the hero screen spawns a generator that runs only its menu (`bMenuOnly20`, a plain member
+  set before the spawn finishes: it builds nothing, its main page is Load a Game, Gameplay, Options, Back, Escape never opens it, it does
+  not pause or take the pointer). Its items, lines, keys, mouse, Load page and the options' settings are the Escape menu's own code; the
+  drawing moves out of `ARDHUD::DrawMenu` into `RD/RDMenuDraw20.cpp`, which any HUD calls with its canvas and painted interface, so the
+  hero screen draws the same pages. No copy of the menu's code, and no property on a saved map.
 - **A MENU button** on the hero screen below CONTINUE; also M and the pad's View. **Escape** shuts an open page and, with none open, arms
   QUIT as now (`868 menu`'s two Escapes still quit); the pad's **Start** stays START. While a page is open the screen's own keys (A D,
   arrows, wheel, Enter, P, C, [ ]) and the board's clicks go to the page. Pages:
@@ -84,8 +85,6 @@ resolution.
     instance's choice (`Structures17`, clearing a command line's) as well as the ini (the ini alone is not read again).
   - The menu music follows Overall and Music as they move. The select map's painted interface is checked for the menu's pieces
     (`panel_wide`, `button`); a missing one is drawn plain.
-- **A stage**: the switch for it (`bMenuButton20` on `ARDHeroSelect`) is a new property on a saved map: `953_improvements20.py heromenu`
-  sets it on `mistward_castle_select` (after `826` / `830` / `831`). From here no package is staged on an older cook.
 - **Tests**: `868 heromenu20 -lv mistward_castle_select`: each page's lines; a volume, the controls hint, structures (the game instance's
   too) and difficulty changed and read back, then put back; Escape on a page goes back, with none open arms QUIT; the Load page lists the
   saves and loads one (the level opened is the save's); pictures of every page at 1080 lines (the boards fit); `868 menu` and `868 options`

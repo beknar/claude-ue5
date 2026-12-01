@@ -134,6 +134,14 @@ public:
 	 *  they are in; tests: "heromenu|<on>|<textures>|<not in when seen>|<seen at s>|<all in at s>" (plain members: no UPROPERTY, so a
 	 *  package may still be staged on the cook before it) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") FString GetHeroTex20() const;
+	/** the list of 2026-11-30, PR 3 (RDHeroMenu20.cpp): the MENU button (M, the pad's View): the Escape menu's own pages (Load a Game,
+	 *  Gameplay, Options) run by a menu-only generator this screen spawns (where it has QUIT GAME: the game's menu) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Heroes") bool OpenMenu20();
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") class ARDDungeonGenerator* GetMenuHost20() const { return MenuHost20.Get(); }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") bool IsMenu20Open() const;
+	void BeginMenu20();
+	TWeakObjectPtr<class ARDDungeonGenerator> MenuHost20;
+	bool bMenu20OpenLast = false;
 	void BeginHeroTex20();
 	void TickHeroTex20();
 	void ForceHeroTex20();

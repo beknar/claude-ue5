@@ -1288,6 +1288,102 @@ def step_menulook():
         s.set_editor_property("front_yaw", front); s.set_editor_property("turn_rate", rate)
     yield from rwait(1.0)
     step_result("menulook", res["hero"] == WANT and res["shown"], **res)
+def step_heromenu20():
+    """(play in mistward_castle_select: 868_mistward_test.ps1 heromenu20 <tag> -lv mistward_castle_select) the list of 2026-11-30's
+    hero screen Menu (RD/RDHeroMenu20.cpp): MENU clicked opens the Escape menu's own pages over the screen, run by a menu-only
+    generator: Load a game, Gameplay, Options, Back. Options: the game's page (four volumes, the controls hint, the quest window,
+    Structures and its words, the resolution, the display mode, the Upscaler, Apply, Back), a volume, the controls hint and Structures
+    changed there and read back (the game instance's Structures too), then put back; Gameplay: when you die and the difficulty, the
+    difficulty stepped and put back; Load a game: the saves as cards, one chosen in a dry run (it would load that slot). Escape on a
+    page goes back, on the main page shuts it, and none of those Escapes asks to QUIT; with the menu shut Escape asks again. M opens it
+    too. Pictures of each page at 1080 lines."""
+    w = G["w"]; s = (GS.get_all_actors_of_class(w, unreal.RDHeroSelect) or [None])[0]
+    assert s, "open mistward_castle_select for the heromenu20 step"
+    s.set_editor_property("stay_on_confirm", True); yield from rwait(2.0)
+    h = s.get_menu_host20()
+    res = {"host": bool(h)}
+    def buttons(): return {str(l).split("|")[0]: tuple(float(v) for v in str(l).split("|")[1:5]) for l in s.get_buttons()}
+    def click(name):
+        b = buttons().get(name)
+        if not b: return f"no button {name}"
+        why = str(s.slate_mouse_move(mid(b))); yield from rwait(0.15)
+        why = why or str(s.slate_mouse_button(mid(b), key("LeftMouseButton"), True)); yield from rwait(0.1)
+        why = why or str(s.slate_mouse_button(mid(b), key("LeftMouseButton"), False)); yield from rwait(0.4)
+        return why
+    def esc():
+        w_ = str(s.slate_key(key("Escape"), True)); yield from rwait(0.08); w_ = w_ or str(s.slate_key(key("Escape"), False)); yield from rwait(0.3)
+        return w_
+    def lines(): return [str(l) for l in h.get_menu_lines()]
+    def armed(): return s.quit_armed_until > GS.get_time_seconds(G["w"])
+    if not h:
+        step_result("heromenu20", False, **res); return
+    kept = {"vol1": h.get_user_volume(1), "controls": h.is_controls_hint_shown(), "structures": h.get_structures17(), "difficulty": h.difficulty}
+    s.set_editor_property("quit_dry_run", True)
+    try:
+        res["menu_button"] = "Menu" in buttons()
+        why = yield from click("Menu")
+        res["open"] = {"why": why, "open": h.is_menu_open(), "lines": lines()}
+        shot("heromenu20_main", "1920x1080"); yield from rwait(1.0)
+        # ---- Options, reached with the keys as they come (S twice, Enter: the host reads them after the controller)
+        for k_ in ("S", "S", "Enter"):
+            s.slate_key(key(k_), True); yield from rwait(0.08); s.slate_key(key(k_), False); yield from rwait(0.2)
+        if h.get_menu_page() != 1: h.activate_menu_line(lines().index("button|Options")); res["options_by_keys"] = False
+        else: res["options_by_keys"] = True
+        yield from rwait(0.3)
+        L = lines(); res["options"] = {"page": h.get_menu_page(), "lines": L}
+        shot("heromenu20_options", "1920x1080"); yield from rwait(1.0)
+        def to(prefix):
+            k = next(i for i, l in enumerate(lines()) if l.startswith(prefix))
+            for _ in range(30):
+                if h.get_menu_cursor() == k: break
+                h.move_menu_cursor(1 if h.get_menu_cursor() < k else -1)
+            return k
+        to("volume|Action sounds"); h.step_menu_value(-1); h.step_menu_value(-1)
+        res["volume"] = {"before": round(kept["vol1"], 2), "after": round(h.get_user_volume(1), 2)}
+        to("choice|Controls hint"); h.step_menu_value(1); res["controls"] = {"before": kept["controls"], "after": h.is_controls_hint_shown()}
+        to("choice|Structures"); h.step_menu_value(1); res["structures"] = {"before": kept["structures"], "after": h.get_structures17()}
+        q0 = s.quits_asked
+        yield from esc(); res["esc_page"] = {"open": h.is_menu_open(), "page": h.get_menu_page(), "armed": armed()}
+        # ---- Gameplay
+        h.activate_menu_line(lines().index("button|Gameplay")); yield from rwait(0.3)
+        res["gameplay"] = {"lines": lines()}
+        shot("heromenu20_gameplay", "1920x1080"); yield from rwait(1.0)
+        to("choice|Difficulty"); h.step_menu_value(1); res["gameplay"]["difficulty"] = [kept["difficulty"], h.difficulty]
+        yield from esc()
+        # ---- Load a game: the cards, one chosen in a dry run
+        h.activate_menu_line(lines().index("button|Load a game")); yield from rwait(0.5)
+        LL = lines(); res["load"] = {"page": h.get_menu_page(), "lines": LL[:6], "n": len(LL)}
+        shot("heromenu20_load", "1920x1080"); yield from rwait(1.0)
+        if len(LL) > 1:
+            h.set_editor_property("menu_dry_run", True)
+            h.activate_menu_line(0); res["load"]["action"] = str(h.last_menu_action)
+            h.set_editor_property("menu_dry_run", False)
+        yield from esc(); yield from esc()
+        res["esc_closed"] = {"open": h.is_menu_open(), "armed": armed(), "quits": s.quits_asked - q0}
+        yield from rwait(0.5)
+        yield from esc(); res["esc_after"] = {"armed": armed()}
+        yield from rwait(3.5)
+        # ---- M opens it
+        s.slate_key(key("M"), True); yield from rwait(0.08); s.slate_key(key("M"), False); yield from rwait(0.4)
+        res["m_opens"] = h.is_menu_open()
+        yield from esc(); res["m_closed"] = not h.is_menu_open()
+    finally:
+        s.set_editor_property("quit_dry_run", False)
+        h.set_user_volume(1, kept["vol1"]); h.set_controls_hint_shown(kept["controls"]); h.set_structures17(kept["structures"], False); h.set_difficulty(kept["difficulty"])
+        try: h.set_menu_open(False)
+        except Exception: pass
+    o = res.get("open", {}); op = res.get("options", {}); ld = res.get("load", {})
+    ok = (res["host"] and res.get("menu_button") and not o.get("why") and o.get("open") and o.get("lines") == ["button|Load a game", "button|Gameplay", "button|Options", "button|Back"]
+          and res.get("options_by_keys") and op.get("page") == 1 and [l.split("|")[0] for l in op.get("lines", [])] == ["volume"] * 4 + ["choice"] * 3 + ["note"] + ["choice"] * 3 + ["button"] * 2
+          and abs(res["volume"]["before"] - res["volume"]["after"] - 0.1) < 0.011 and res["controls"]["after"] != res["controls"]["before"]
+          and res["structures"]["after"] != res["structures"]["before"]
+          and res["esc_page"]["open"] and res["esc_page"]["page"] == 0 and not res["esc_page"]["armed"]
+          and [l.split("|")[1] for l in res["gameplay"]["lines"]][:2] == ["When you die", "Difficulty"] and res["gameplay"]["difficulty"][0] != res["gameplay"]["difficulty"][1]
+          and ld.get("page") == 2 and (ld.get("n", 0) <= 1 or str(ld.get("action", "")) not in ("", "load"))          # (PR #168's review: opening the page says "load")
+          and not res["esc_closed"]["open"] and not res["esc_closed"]["armed"] and res["esc_closed"]["quits"] == 0 and res["esc_after"]["armed"]
+          and res["m_opens"] and res["m_closed"])
+    step_result("heromenu20", ok, **res)
+
 def step_menu():
     """(play in mistward_castle_select: 868_mistward_test.ps1 menu <tag>) the pointer shown and free; a click on a hero's name
     shows her, the arrows step, her name clicked again starts; START clicked opens mistward_castle as the hero shown, where
@@ -7037,7 +7133,7 @@ def step_hearth15():
     step_result("hearth15", res["hearths"] > 0 and res["burning"] == res["hearths"] and cards == 0 and bool(res.get("fire_near")), **res)
 STEPS = {"hearth15": step_hearth15, "icons15": step_icons15, "runes15": step_runes15, "thud15": step_thud15, "ankh15": step_ankh15, "light15": step_light15, "trip15": step_trip15, "oven15": step_oven15, "shelf15": step_shelf15, "chapel15": step_chapel15, "zoom15": step_zoom15, "summon15": step_summon15, "unwield15": step_unwield15, "quick15": step_quick15, "allies15": step_allies15, "arena15": step_arena15, "recipes14": step_recipes14, "tables14": step_tables14, "block14": step_block14, "horsecall14": step_horsecall14, "log14": step_log14, "quick14": step_quick14, "rogue12": step_rogue12, "rogue12_smoke": lambda: step_rogue12(("SmokeBomb",)), "rogue12fx": step_rogue12fx, "list10": step_list10, "list11": step_list11, "list12": step_list12, "spells11": step_spells11, "spells11_cantrip": lambda: step_spells11(("cantrip",)),
          "spells11_spells": lambda: step_spells11(("spells",)), "spells11_curses": lambda: step_spells11(("curses",)), "spells11_slashes": lambda: step_spells11(("slashes",)), "list10b": step_list10b, "list10c": step_list10c, "list10c_forge": lambda: step_list10c(("forge",)), "list10c_oven": lambda: step_list10c(("oven",)),
-         "list10c_ankh": lambda: step_list10c(("ankh",)), "list10c_block": lambda: step_list10c(("block",)), "secondary": step_secondary, "tier25": step_tier25, "console": step_console,"catacombs": step_catacombs, "finalboss": step_finalboss, "stealth": step_stealth, "growth": step_growth, "balance": step_balance, "ranged": step_ranged, "names": step_names, "arena5": step_arena5, "ceilings": step_ceilings, "autoplay": step_autoplay, "chilook": step_chilook, "options": step_options, "display20": step_display20, "allyspace": step_allyspace, "maarm": step_maarm, "quickbar": step_quickbar, "menu": step_menu, "menulook": step_menulook, "basics": step_basics, "shields": step_shields, "torch": step_torch, "armour": step_armour, "inventory": step_inventory, "open": step_open,
+         "list10c_ankh": lambda: step_list10c(("ankh",)), "list10c_block": lambda: step_list10c(("block",)), "secondary": step_secondary, "tier25": step_tier25, "console": step_console,"catacombs": step_catacombs, "finalboss": step_finalboss, "stealth": step_stealth, "growth": step_growth, "balance": step_balance, "ranged": step_ranged, "names": step_names, "arena5": step_arena5, "ceilings": step_ceilings, "autoplay": step_autoplay, "chilook": step_chilook, "options": step_options, "display20": step_display20, "heromenu20": step_heromenu20, "allyspace": step_allyspace, "maarm": step_maarm, "quickbar": step_quickbar, "menu": step_menu, "menulook": step_menulook, "basics": step_basics, "shields": step_shields, "torch": step_torch, "armour": step_armour, "inventory": step_inventory, "open": step_open,
          "heights": step_heights, "tiers": step_tiers, "layout": step_layout, "traps": step_traps, "teleport": step_teleport, "cells": step_cells,
          "death": step_death, "outline": step_outline, "tabs": step_tabs, "slots": step_slots, "helmet": step_helmet, "block": step_block,
          "startgear": step_startgear, "pickups": step_pickups, "rooms": step_rooms, "slashes": step_slashes, "tomemana": step_tomemana,

@@ -899,6 +899,8 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	if (MenuPage == 0 && bTownLink && !bTown && !TownLevel.IsEmpty()) return { TEXT("resume"), TEXT("save"), TEXT("load"), TEXT("options"), TEXT("gameplay"), TEXT("town"), TEXT("hero"), TEXT("quit") };
 	// (Brokenspire and the wilderness: the game saved and loaded (the user's choice of 2026-11-03))
 	if (MenuPage == 0 && bTown) return { TEXT("resume"), TEXT("save"), TEXT("load"), TEXT("options"), TEXT("gameplay"), TEXT("hero"), TEXT("quit") };
+	// (the list of 2026-11-30: the hero screen's Menu: Load a Game, Gameplay, Options, Back)
+	if (MenuPage == 0 && bMenuOnly20) return { TEXT("load"), TEXT("gameplay"), TEXT("options"), TEXT("back") };
 	if (MenuPage == 0) return { TEXT("resume"), TEXT("options"), TEXT("gameplay"), TEXT("hero"), TEXT("quit") };
 	if (MenuPage == 5) return { TEXT("deathdrop"), TEXT("difficulty"), TEXT("back") };
 	// (the list of 2026-11-04: the saves on disk by their names, newest first (the autosave among them); the Save page's name)
@@ -934,7 +936,7 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	// (the list of 2026-11-10: where there are quests (the towns and the game's dungeons), the quest window on or off)
 	// (the list of 2026-11-26: the Structures, Immersive Interiors or Closed Structures, and what the chosen one is)
 	// (the user's of 2026-11-30: the Upscaler, TSR or DLSS (RDUpscaler31.cpp), applied at once, by the display's lines)
-	if (bTown || bTownLink) return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("questwin"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("upscaler"), TEXT("apply"), TEXT("back") };
+	if (bTown || bTownLink || bMenuOnly20) return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("questwin"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("upscaler"), TEXT("apply"), TEXT("back") };
 	return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("upscaler"), TEXT("apply"), TEXT("back") };
 }
 
@@ -1050,6 +1052,8 @@ void ARDDungeonGenerator::SetMenuOpen(bool bOpen)
 	ResetStartHold();
 	bMenuOpen = bOpen; bMenuDragging = false;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	// (the list of 2026-11-30: the hero screen's menu host leaves the screen's pointer, input mode and clock as they are)
+	if (bMenuOnly20) { if (bOpen) { MenuCursor = 0; MenuPage = 0; MenuOpenedFrame20 = GFrameCounter; } return; }
 	if (bOpen)
 	{
 		// (the inventory or the anvil open under it are shut first: one panel at a time)
@@ -1149,6 +1153,7 @@ bool ARDDungeonGenerator::ActivateMenuLine(int32 Line)
 	if (Id == TEXT("gameplay")) { LastMenuAction = TEXT("gameplay"); MenuPage = 5; MenuCursor = 0; return true; }
 	// (the list of 2026-11-10: the drop-down's Back goes back to the Save page, not the main page)
 	if (Id == TEXT("back") && MenuPage == 4) { LastMenuAction = TEXT("back"); BackToMainMenu(); return true; }
+	if (Id == TEXT("back") && MenuPage == 0) { LastMenuAction = TEXT("back"); SetMenuOpen(false); return true; }          // (the hero screen's Menu)
 	if (Id == TEXT("back")) { LastMenuAction = TEXT("back"); BackToMainMenu(); return true; }
 	if (Id == TEXT("saveover")) { LastMenuAction = TEXT("saveover"); MenuPage = 4; MenuCursor = 0; SaveSlotsAt = -10.0; return true; }
 	if (Id == TEXT("overnew")) { LastMenuAction = TEXT("overnew"); SaveOverSlot.Reset(); MenuPage = 3; MenuCursor = 2; return true; }
@@ -1256,7 +1261,18 @@ void ARDDungeonGenerator::TickMenu(APlayerController* PC)
 	if (!bEscapeMenu || !PC) return;
 	if (PlayerCombat && PlayerCombat->IsScriptedOnly()) return;
 	// (mistward4: Escape on the Options page goes back to the main page; on the main page it closes the menu)
-	if (PC->WasInputKeyJustPressed(EKeys::Escape)) { if (bMenuOpen && MenuPage > 0) BackToMainMenu(); else SetMenuOpen(!bMenuOpen); return; }
+	// (the hero screen's menu host: Escape goes back a page or shuts it, never opens it (the screen's QUIT keeps Escape); no Start hold)
+	if (bMenuOnly20)
+	{
+		if (!bMenuOpen) return;
+		// (not in the frame it opened (PR #168's review: the key that opened it read again shut it); the pad's View opens it, so it is
+		// no close key here)
+		if (GFrameCounter <= MenuOpenedFrame20 + 1) return;
+		if (PC->WasInputKeyJustPressed(EKeys::Escape) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))
+		{ if (MenuPage > 0) BackToMainMenu(); else SetMenuOpen(false); return; }
+	}
+	else if (PC->WasInputKeyJustPressed(EKeys::Escape)) { if (bMenuOpen && MenuPage > 0) BackToMainMenu(); else SetMenuOpen(!bMenuOpen); return; }
+	if (!bMenuOnly20)
 	// (the list of 2026-11-08b: "the esc menu is inaccessible from the gamepad". Start opens the inventory; held half a second
 	// with nothing open it opens this menu instead (the inventory takes a shorter press when it is let go: bStartTapped). With
 	// the menu open, Start closes it (or goes back a page), as B does. Start's press and release come from the device itself
@@ -1821,6 +1837,8 @@ void ARDDungeonGenerator::UpdateDiscovery(const FVector& L)
 void ARDDungeonGenerator::BeginPlay()
 {
 	Super::BeginPlay();
+	// (the list of 2026-11-30, PR 3: the hero screen's menu host builds nothing; it reads the options the pages show)
+	if (bMenuOnly20) { LoadUserVolumes(); LoadOptions(); EnsureStructures17(); return; }
 	// (the list of 2026-11-22: the loading cover until the world round her is built and its textures streamed in)
 	if (bTown || bTownLink) ShowCover16(TEXT("level"));
 	// (the list of 2026-11-08b: the gamepad's Start as the device sends it, for the Escape menu's hold)
@@ -1908,6 +1926,17 @@ void ARDDungeonGenerator::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	++GenTicks;
+	// (the list of 2026-11-30, PR 3: the hero screen's menu host: its menu only, on the real clock)
+	if (bMenuOnly20)
+	{
+		if (APlayerController* HPC = UGameplayStatics::GetPlayerController(this, 0))
+		{
+			// (after the player controller, as the levels' menus with the pointer (PR #168's review): a quick click read once)
+			if (HPC != TickAfterController.Get()) { AddTickPrerequisiteActor(HPC); TickAfterController = HPC; }
+			TickMenu(HPC);
+		}
+		return;
+	}
 	if (bOptionsMenu) { TickDeferredDisplay16(); KeepWindowLimits(); TickDisplayReport20(); TickHeroMenuAfter20(); }
 	if (bOpeningMenu) return;
 	// (the list of 2026-11-22: -RDPerf, the frame rate in every city and biome, and the castle's and a dungeon's first hall)
