@@ -1,5 +1,5 @@
 {
- "tag": "l20a",
+ "tag": "l20c",
  "plan": [
   "options",
   "display20"
@@ -109,7 +109,7 @@
   {
    "step": "display20",
    "ok": true,
-   "state": "display|mode=1|res=1920x1080|native=3840x2160|borderless=3840x2160|secondary=0.00|screenpct=0.00|viewport=3042x1712|output=3042x1712|fs=1280x720,1600x900,1920x1080,2560x1440,3840x2160|bl=3840x2160,1280x720,1600x900,1920x1080,2560x1440|win=1280x720,1600x900,1920x1080,2560x1440,3840x2160",
+   "state": "display|mode=1|res=1920x1080|native=3840x2160|monitor=3840x2160|borderless=3840x2160|secondary=0.00|screenpct=0.00|viewport=3042x1712|output=3042x1712|fs=1280x720,1600x900,1920x1080,2560x1440,3840x2160|bl=3840x2160,1280x720,1600x900,1920x1080,2560x1440|win=1280x720,1600x900,1920x1080,2560x1440,3840x2160",
    "fullscreen": {
     "choices": [
      "1280x720",
@@ -157,12 +157,12 @@
     "mode": 0,
     "res": "1280x720"
    },
-   "put_back": "display|mode=1|res=1920x1080|native=3840x2160|borderless=3840x2160|secondary=0.00|screenpct=0.00|viewport=3042x1712|output=3042x1712|fs=1280x720,1600x900,1920x1080,2560x1440,3840x2160|bl=3840x2160,1280x720,1600x900,1920x1080,2560x1440|win=1280x720,1600x900,1920x1080,2560x1440,3840x2160"
+   "put_back": "display|mode=1|res=1920x1080|native=3840x2160|monitor=3840x2160|borderless=3840x2160|secondary=0.00|screenpct=0.00|viewport=3042x1712|output=3042x1712|fs=1280x720,1600x900,1920x1080,2560x1440,3840x2160|bl=3840x2160,1280x720,1600x900,1920x1080,2560x1440|win=1280x720,1600x900,1920x1080,2560x1440,3840x2160"
   }
  ],
  "windows_hidden": "",
  "shots": [
-  "mw_l20a_options_page.png"
+  "mw_l20c_options_page.png"
  ],
  "error": null,
  "saves_put_back": 0,
