@@ -238,6 +238,8 @@ void ARDMonster::PickTrip()
 
 bool ARDMonster::WaitForDoor(const FVector& L, const FVector& Dir2)
 {
+	// (the list of 2026-12-01: a town's cemetery gate, no door edge, pushed open as a door (PR #171's review))
+	if (Section->OpenGateAhead21(L, Dir2, 160.f, true) >= 0) { SetWalkingAnim(false); return true; }
 	const FIntPoint Cur = Section->WorldToLocal(L);
 	const FIntPoint Ahead = Section->WorldToLocal(L + Dir2.GetSafeNormal() * 160.f);
 	if (Ahead != Cur && FMath::Abs(Ahead.X - Cur.X) + FMath::Abs(Ahead.Y - Cur.Y) == 1)

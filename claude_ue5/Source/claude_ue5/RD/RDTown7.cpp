@@ -160,7 +160,8 @@ void ARDSection::TownGateWorks()
 			if (!Lp || !Lp->Mesh) continue;
 			const FTransform Lx = Lp->Adjust * (Gd->LeafXf.IsValidIndex(K) ? Gd->LeafXf[K] : FTransform::Identity);
 			const FBox Bx = Lp->Mesh->GetBoundingBox().TransformBy(Lx);
-			UStaticMeshComponent* Bc = AddMesh(Pv, Cb->Mesh, FTransform(FQuat::Identity, FVector(Bx.GetCenter().X, Bx.GetCenter().Y, Bx.Min.Z), FVector(FMath::Max(Bx.GetSize().X, 20.f), Bx.GetSize().Y, Bx.GetSize().Z) / 100.f), true);
+			// (the collider's Adjust stands the cube on its origin: without it the leaves' boxes were half under the ground (PR #171's review))
+			UStaticMeshComponent* Bc = AddMesh(Pv, Cb->Mesh, Cb->Adjust * FTransform(FQuat::Identity, FVector(Bx.GetCenter().X, Bx.GetCenter().Y, Bx.Min.Z), FVector(FMath::Max(Bx.GetSize().X, 20.f), Bx.GetSize().Y, Bx.GetSize().Z) / 100.f), true);
 			if (Bc) { Bc->SetHiddenInGame(true); Bc->SetCastShadow(false); Leaf.Add(Bc); }
 		}
 	}
@@ -227,7 +228,9 @@ void ARDSection::CemeteryGate21(const FVector& HingeW, float Yaw, float Len)
 	if (const FRDPiece* Cb = Generator->Piece(TEXT("Town.Collider")); Cb && Cb->Mesh)
 	{
 		const FBox Bx = G->Mesh->GetBoundingBox().TransformBy(Lx);
-		UStaticMeshComponent* Bc = AddMesh(Pv, Cb->Mesh, FTransform(FQuat::Identity, FVector(Bx.GetCenter().X, Bx.GetCenter().Y, Bx.Min.Z), FVector(FMath::Max(Bx.GetSize().X, 20.f), Bx.GetSize().Y, Bx.GetSize().Z) / 100.f), true);
+		// (the collider's Adjust stands the engine's cube on its origin (as AddMeshBoundsCollider lays it): without it the box was centred on the
+		// gate's foot, half under the ground (PR #171's review))
+		UStaticMeshComponent* Bc = AddMesh(Pv, Cb->Mesh, Cb->Adjust * FTransform(FQuat::Identity, FVector(Bx.GetCenter().X, Bx.GetCenter().Y, Bx.Min.Z), FVector(FMath::Max(Bx.GetSize().X, 20.f), Bx.GetSize().Y, Bx.GetSize().Z) / 100.f), true);
 		if (Bc) { Bc->SetHiddenInGame(true); Bc->SetCastShadow(false); Parts.Add(Bc); }
 	}
 	if (Parts.Num() == 0) return;

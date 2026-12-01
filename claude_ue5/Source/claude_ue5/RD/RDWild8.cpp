@@ -8,6 +8,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
 #include "RD/RDWild.h"
+#include "RD/RDGameInstance.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/IConsoleManager.h"
@@ -58,9 +59,14 @@ float ARDDungeonGenerator::GetRunSpeed21() const
 void ARDDungeonGenerator::TickRunSpeed21(APawn* P)
 {
 	// (the command line's once a game: a Shipping game's only way)
+	// (once a game, kept in the game instance: read by every level's new generator, it set the speed back over a console's at each trip
+	// (PR #171's review))
+	URDGameInstance* GiR = URDGameInstance::Of(this);
+	if (!bWildRunCmdRead && GiR && GiR->bRunCmdRead21) bWildRunCmdRead = true;
 	if (!bWildRunCmdRead)
 	{
 		bWildRunCmdRead = true;
+		if (GiR) GiR->bRunCmdRead21 = true;
 		float Cmd = 0.f;
 		if (FParse::Value(FCommandLine::Get(), TEXT("RDWildRunSpeed="), Cmd) && Cmd > 0.f) SetWildRunSpeed(Cmd);
 		if (FParse::Value(FCommandLine::Get(), TEXT("RDRunSpeed="), Cmd) && Cmd > 0.f) SetRunSpeed21(Cmd);

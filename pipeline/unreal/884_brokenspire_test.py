@@ -10561,7 +10561,7 @@ def step_run21():
     r = lambda a, b: res.get(a, {}).get("max_walk", 0) / max(res.get(b, {}).get("max_walk", 1), 1)
     ok = ("error" not in res and abs(r("bs_5x", "bs_1x") - 5.0) < 0.05 and abs(r("bs_back", "bs_1x") - 1.0) < 0.02
           and res["bs_5x"]["top"] > 2.0 * res["bs_1x"]["top"] and abs(r("bs_wild3", "bs_1x") - 3.0) < 0.05
-          and abs(r("hv_10x", "hv_1x") - 10.0) < 0.1)
+          and abs(r("hv_10x", "hv_1x") - 10.0) < 0.1 and res["hv_10x"]["top"] > 4.0 * res["hv_1x"]["top"] and res["bs_wild3"]["top"] > 2.0 * res["bs_1x"]["top"])
     step_result("run21", ok, **res)
 
 
@@ -10649,7 +10649,7 @@ def step_map21():
         set_structures17(cv0); quiet(False)
     def good(r): return r and r.get("luma", 0) > 60 and r.get("edges", 0) > 3 and r.get("camera_over_m", 1e9) < 1000 and r.get("drawn_satellite")
     im, cl, od = res.get("immersive"), res.get("closed"), res.get("closed_old")
-    ok = ("error" not in res and good(im) and good(cl) and abs(im["luma"] - cl["luma"]) < 15
+    ok = ("error" not in res and good(im) and good(cl) and abs(im["luma"] - cl["luma"]) < 15 and abs(im["state"]["camera_z"] - cl["state"]["camera_z"]) < 5
           and od and od.get("camera_over_m", 0) > 10000)
     res["old_rule_dark"] = bool(od and od.get("luma", 999) < cl.get("luma", 0) - 20) if od and cl else None
     step_result("map21", ok, **res)
@@ -10680,7 +10680,10 @@ def step_gate21():
     try:
         for town in ("Brokenspire", "Heaven"):
             if town == "Heaven": yield from heaven16_in(); refresh(); g = G["gen"]
-            yield from rwait(1.0)
+            # (the loading cover holds her input until the town has settled (l21d: in a run's first step she never moved))
+            t0 = time.time()
+            while time.time() - t0 < 120 and G["gen"].is_cover_up16(): yield from rwait(0.5)
+            yield from rwait(3.0)
             gy = [s for s in spots() if s["kind"] == "graveyard"]
             gl = improve().get("cemeterygate", [])
             r = {"gates": len(gl), "graveyards": len(gy)}
@@ -10688,6 +10691,14 @@ def step_gate21():
                 q = gl[0]; gi = int(q[0]); gc = V(float(q[2]), float(q[3]), float(q[4]))
                 ctr = min(gy, key=lambda s: dist2(s["at"], gc))["at"]
                 r["shut"] = yield from gate_walk21(gc, ctr)
+                # (its box over its whole height (PR #171's review: half of it had stood under the ground): rays across the shut gate at 40 cm and
+                # at 1.6 m over the ground meet it)
+                dn = V(ctr.x - gc.x, ctr.y - gc.y, 0); nn = math.hypot(dn.x, dn.y) or 1.0; dn = V(dn.x / nn, dn.y / nn, 0)
+                r["blocks_at"] = {}
+                for hz in (40.0, 160.0):
+                    a_ = V(gc.x - dn.x * 150, gc.y - dn.y * 150, gc.z - 60 + hz); b_ = V(gc.x + dn.x * 150, gc.y + dn.y * 150, gc.z - 60 + hz)
+                    h_ = unreal.SystemLibrary.line_trace_single(G["w"], a_, b_, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    r["blocks_at"][int(hz)] = bool(h_ and h_.to_tuple()[0])
                 shot(f"gate21_{town}_shut", "1280x720"); yield from rwait(1.0)
                 d = V(ctr.x - gc.x, ctr.y - gc.y, 0); n = math.hypot(d.x, d.y) or 1.0
                 put(V(gc.x - d.x / n * 120, gc.y - d.y / n * 120, gc.z - 60)); yield from rwait(0.3)
@@ -10705,7 +10716,7 @@ def step_gate21():
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
         quiet(False)
-    def good(r): return r and r.get("gates", 0) >= 1 and not r["shut"]["inside"] and "gate" in r.get("prompt", "").lower() and r["opened"] and r["open"]["inside"] and r["shut_again"]
+    def good(r): return r and r.get("gates", 0) == 1 and not r["shut"]["inside"] and all(r.get("blocks_at", {}).values()) and len(r.get("blocks_at", {})) == 2 and "gate" in r.get("prompt", "").lower() and r["opened"] and r["open"]["inside"] and r["shut_again"]
     ok = "error" not in res and good(res.get("Brokenspire")) and good(res.get("Heaven"))
     step_result("gate21", ok, **res)
 

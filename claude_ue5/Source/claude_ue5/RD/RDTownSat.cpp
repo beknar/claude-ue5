@@ -99,7 +99,20 @@ void ARDDungeonGenerator::TickTownSatellite(float Dt)
 			{
 				if (!Pc || !Pc->IsRegistered()) continue;
 				const FBox B = Pc->Bounds.GetBox();
-				if (B.IsValid && B.Max.Z < Half30) Bb += B;
+				if (!B.IsValid) continue;
+				if (B.Max.Z < Half30) { Bb += B; continue; }
+				// (a shared instanced component holding a lifted instance reaches up there whole: its instances on the ground counted one by one
+				// (PR #171's review: a whole piece's walls left out undercounted the town's tallest))
+				if (const UInstancedStaticMeshComponent* Ic = Cast<UInstancedStaticMeshComponent>(Pc); Ic && Ic->GetStaticMesh() && B.Min.Z < Half30)
+				{
+					const FBox Mb = Ic->GetStaticMesh()->GetBoundingBox();
+					for (int32 I = 0; I < Ic->GetInstanceCount(); ++I)
+					{
+						FTransform X; Ic->GetInstanceTransform(I, X, true);
+						const FBox Ib = Mb.TransformBy(X);
+						if (Ib.Max.Z < Half30) Bb += Ib;
+					}
+				}
 			}
 		}
 		// (rd.TownSatBounds21 0: the section's whole box as before, for the tests' with and without)
