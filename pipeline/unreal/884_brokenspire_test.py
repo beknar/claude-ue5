@@ -10445,3 +10445,65 @@ def step_dlss31():
 
 
 STEPS["dlss31"] = step_dlss31
+
+
+# ================================================================================================ the list of 2026-11-30, PR 4: the square's vendors
+def step_vendors20():
+    """the list of 2026-11-30 ("in the first town square, all of the tradesmen have the same name and the same 3d model. have a different
+    3d model, name and a different occupation for each vendor that relates to what they're selling. the vendor should still look like a
+    peasant"; 953 vendors, RDTownGame.cpp): Brokenspire's twelve stands, each with its keeper: twelve keepers, twelve different bodies,
+    none the town's own trader's; each keeper's def is its stand's trade's (Stall20_<trade>), its occupation the trade's; F at each stand
+    opens its store and the store's title names its keeper; the keepers' lines their trade's own. A base-colour lineup picture of the
+    twelve where they stand."""
+    g = G["gen"]; res = {}; quiet(True)
+    yield from rwait(2.0)
+    try:
+        st = [str(x).split("|") for x in g.get_stalls17()]
+        kp = [str(x).split("|") for x in g.get_stall_keepers20()]
+        res["stalls"] = len(st); res["keepers"] = [k[:6] for k in kp]
+        by_trade = {int(k[0]): k for k in kp}
+        trades = sorted(int(x[0]) for x in st if x[0] != "-1")
+        res["trades"] = trades
+        meshes = [k[3] for k in kp]
+        res["distinct_meshes"] = len(set(meshes))
+        trader_mesh = None
+        for d in g.get_editor_property("townsfolk"):
+            if d.get_editor_property("role") == unreal.RDTownRole.TRADER and not str(d.get_editor_property("town")):
+                trader_mesh = d.get_editor_property("mesh").get_name() if d.get_editor_property("mesh") else None
+        res["town_trader_mesh"] = trader_mesh
+        # (F at each stand: its store, and its title naming the keeper)
+        res["stores"] = []
+        for x in st[:12]:
+            t = int(x[0])
+            if t < 0: continue
+            at = V(float(x[2]), float(x[3]), float(x[4])); yaw = float(x[5])
+            fwd = V(math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0)
+            put(V(at.x + fwd.x * 130.0, at.y + fwd.y * 130.0, 0), yaw=yaw + 180.0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            # (a picture of the stand and its vendor, her body hidden)
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3); shot(f"vendors20_t{t}", "1280x720"); yield from rwait(1.0); G["pawn"].set_actor_hidden_in_game(False)
+            f_ = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.4)
+            title = str(g.get_town_title21())          # (the panel's title: the stand's name and its keeper)
+            panel = str(g.get_town_panel())
+
+            k = by_trade.get(t)
+            res["stores"].append({"trade": t, "f": f_, "panel": panel, "title": title, "keeper": (k[4] + ", " + k[5]) if k else None})
+            try: g.close_town_panel()
+            except Exception: pass
+            yield from rwait(0.3)
+        # (a picture of the keepers where they stand)
+        sq = place("square")
+        if sq: put(sq, yaw=0.0); yield from rwait(1.0); shot("vendors20_square", "1920x1080"); yield from rwait(1.0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    kp_ok = len(res.get("keepers", [])) == 12 and all(k[2] == "Stall20_%s" % k[0] for k in res["keepers"])
+    stores_ok = len(res.get("stores", [])) == 12 and all(s["keeper"] and s["keeper"].split(",")[0] in s["title"] and s["panel"] == "store" for s in res["stores"])
+    ok = ("error" not in res and res.get("trades") == list(range(12)) and kp_ok and res.get("distinct_meshes") == 12
+          and res.get("town_trader_mesh") not in [k[3] for k in res.get("keepers", [])] and stores_ok)
+    step_result("vendors20", ok, **res)
+
+
+STEPS["vendors20"] = step_vendors20

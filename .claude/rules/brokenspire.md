@@ -266,6 +266,13 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **A bed's traced top over a recorded bed is the floor**: the furnishing is not in the town, so the sleeper's mattress trace met the floor and it lay on it; a hit under the bed's own 20 cm keeps the bed's height.
 - **A person put in bed before the lift stays on the ground**: one sleeper of 121 stood in an empty shell at night (f30a) until a bed left below lifts itself and its sleeper.
 
+## The square's vendors (the list of 2026-11-30: `953 vendors`, `884 vendors20`)
+
+- **A pack's variants of one body look alike**: the NPC packs' `_Full_01` / `_Full_02` (the second headless, its head and hair a part) are one clothed figure; twelve vendors on twelve meshes would have shown six looks. They are chosen from a base-colour lineup (`953 lineup`), one look each, none the town trader's.
+- **A body's head is told by its height**: `_Full_02` bodies stop at 154 to 164 cm (their Separate folder's head, hair, beard and moustache go on as parts); whole ones stand 180 to 186. A cut at 160 missed four of them.
+- **Defs given a town of their own stay out of every other dealing** (`Town` "Brokenspire.Stalls": skipped by `SpawnTownPeople`'s pool and kept by `882`'s rebuild); a stand's keeper takes its trade's def after the trader is dealt, so no other post changes.
+- **A lineup on the scratch level leaves it dirty**: save it empty (a leftover body was saved with it once); a level with unsaved changes refuses `load_level`.
+
 ## DLSS as the upscaler (the user's of 2026-11-30: `RD/RDUpscaler31.cpp`, `884 dlss31`)
 
 - **Play in the editor takes its screen percentage from the editor**, not `r.ScreenPercentage` (`r.Editor.Viewport.OverridePIEScreenPercentage`): with DLSS on and the share set, no DLSS feature was made at all in play (d31a; the plugin says so once, as a warning). The test turns the override off and puts it back; a packaged game has none.

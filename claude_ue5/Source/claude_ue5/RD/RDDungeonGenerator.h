@@ -904,7 +904,11 @@ public:
 	double DisplayReportAt20 = 0.0;
 	void TickDisplayReport20();
 	/** PR 2 (RDHeroTex20.cpp): -RDHeroMenuAfter=<s>, the package's run: the hero screen opened as "Choose another hero" does */
-	void TickHeroMenuAfter20();	/** the display settings chosen on the page (not applied yet) and what Apply did ("applied", or why not) */
+	void TickHeroMenuAfter20();
+	/** PR 4 (RDTownGame.cpp): Brokenspire's stand keepers, one vendor a trade (953 vendors): its name and occupation ("" none of its own);
+	 *  tests: "<trade>|<keeper index>|<def name>|<mesh>|<title>|<calling>" a stand */
+	FString StallKeeperName20(int32 Trade) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List20") TArray<FString> GetStallKeepers20() const;	/** the display settings chosen on the page (not applied yet) and what Apply did ("applied", or why not) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") FIntPoint PendingResolution = FIntPoint::ZeroValue;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") int32 PendingWindowMode = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") FString LastApplied;
