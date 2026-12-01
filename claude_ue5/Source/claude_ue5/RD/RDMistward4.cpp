@@ -102,26 +102,8 @@ FString ARDDungeonGenerator::SaveNameOf(const FString& Slot) const
 
 TArray<FString> ARDDungeonGenerator::GetResolutionChoices() const
 {
-	// (the common sizes, none larger than the screen: a window larger than it would hang off its edges. The sizes are the
-	// screen's real pixels: the game handles the screen's scaling itself (DefaultEngine.ini's bAllowHighDPIInGameMode;
-	// without it Windows stretched a 1600 x 900 window to 3200 x 1800 on a 200 % screen, blurred))
-	static const FIntPoint Common[5] = { { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 } };
-	FIntPoint Desk(3840, 2160);
-	if (const UGameUserSettings* Gs = GEngine ? GEngine->GetGameUserSettings() : nullptr) Desk = Gs->GetDesktopResolution();
-	TArray<FIntPoint> Rs;
-	for (const FIntPoint& R : Common) if (Desk.X <= 0 || (R.X <= Desk.X && R.Y <= Desk.Y)) Rs.Add(R);
-	// (the list of 2026-11-11: a window grown or shrunk by its corner keeps its size: the engine saves it as the resolution, and
-	// it is a choice of its own here, or Apply would put the window back to a common size)
-	if (const UGameUserSettings* Gs = GEngine ? GEngine->GetGameUserSettings() : nullptr; Gs && Gs->GetFullscreenMode() == EWindowMode::Windowed)
-	{
-		const FIntPoint Now = Gs->GetScreenResolution();
-		if (Now.X >= RD4MinWindow.X && Now.Y >= RD4MinWindow.Y && !Rs.Contains(Now)) Rs.Add(Now);
-	}
-	Rs.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.X * A.Y < B.X * B.Y; });
-	TArray<FString> Out;
-	for (const FIntPoint& R : Rs) Out.Add(FString::Printf(TEXT("%dx%d"), R.X, R.Y));
-	if (Out.Num() == 0) Out.Add(TEXT("1280x720"));
-	return Out;
+	// (the list of 2026-11-30: each mode's own choices, up to the screen's own size, not its current mode (RDDisplay20.cpp))
+	return GetResolutionChoicesFor20(PendingWindowMode);
 }
 
 void ARDDungeonGenerator::OpenOptionsPage()
@@ -131,14 +113,10 @@ void ARDDungeonGenerator::OpenOptionsPage()
 	const UGameUserSettings* Gs = GEngine ? GEngine->GetGameUserSettings() : nullptr;
 	PendingWindowMode = Gs ? FMath::Clamp((int32)Gs->GetFullscreenMode(), 0, 2) : 1;
 	const FIntPoint Now = Gs ? Gs->GetScreenResolution() : FIntPoint(1920, 1080);
-	const TArray<FString> Ch = GetResolutionChoices();
+	// (Windowed Fullscreen: the size it is drawn at, the screen's own unless one was chosen)
+	if (PendingWindowMode == 1) { PendingResolution = BorderlessRes20(); return; }
 	PendingResolution = FIntPoint(1280, 720);
-	for (const FString& C : Ch)
-	{
-		FString Xs, Ys; C.Split(TEXT("x"), &Xs, &Ys);
-		const FIntPoint R(FCString::Atoi(*Xs), FCString::Atoi(*Ys));
-		if (R.X <= Now.X && R.Y <= Now.Y) PendingResolution = R;
-	}
+	for (const FIntPoint& R : DisplayChoices20(PendingWindowMode)) if (R.X <= Now.X && R.Y <= Now.Y) PendingResolution = R;
 }
 
 bool ARDDungeonGenerator::ApplyDisplaySettings()
@@ -148,7 +126,10 @@ bool ARDDungeonGenerator::ApplyDisplaySettings()
 	const EWindowMode::Type Mode = (EWindowMode::Type)FMath::Clamp(PendingWindowMode, 0, 2);
 	// (windowed fullscreen: the screen's own size, which is what that window is anyway; a window no smaller than the least size
 	// a drag can make (PR #51's review: a resize from code is clamped by Slate in other units))
-	FIntPoint Res = Mode == EWindowMode::WindowedFullscreen ? Gs->GetDesktopResolution() : PendingResolution;
+	// (the list of 2026-11-30: the screen's own size, not GetDesktopResolution's current mode (a fullscreen 2560 x 1440 left before);
+	// its chosen size kept apart, drawn and scaled up to fill the window)
+	FIntPoint Res = Mode == EWindowMode::WindowedFullscreen ? ScreenNative20() : PendingResolution;
+	if (Mode == EWindowMode::WindowedFullscreen) SetBorderlessRes20(PendingResolution);
 	if (Mode == EWindowMode::Windowed) Res = FIntPoint(FMath::Max(Res.X, RD4MinWindow.X), FMath::Max(Res.Y, RD4MinWindow.Y));
 	Gs->SetFullscreenMode(Mode);
 	Gs->SetScreenResolution(Res);
@@ -164,6 +145,7 @@ bool ARDDungeonGenerator::ApplyDisplaySettings()
 	{
 		Gs->ApplySettings(false); Gs->ConfirmVideoMode(); Gs->SaveSettings();
 		ApplyWindowLimits();            // (the frame came or went with the mode)
+		ApplyBorderless20();
 		LastApplied = FString::Printf(TEXT("applied %dx%d mode %d"), Res.X, Res.Y, (int32)Mode);
 	}
 	UE_LOG(LogRDMistward4, Log, TEXT("RDOPTIONS %s"), *LastApplied);
@@ -258,6 +240,7 @@ void ARDDungeonGenerator::ApplyDisplayFromCommandLine()
 		return;
 	}
 	ApplyDisplaySettings();
+	DisplayReportAt20 = FPlatformTime::Seconds() + 4.0;
 }
 
 void ARDDungeonGenerator::TickDeferredDisplay16()
@@ -267,6 +250,7 @@ void ARDDungeonGenerator::TickDeferredDisplay16()
 	bDisplayDeferred16 = false;
 	FlushRenderingCommands();
 	ApplyDisplaySettings();
+	DisplayReportAt20 = FPlatformTime::Seconds() + 4.0;          // (the list of 2026-11-30: the package's display runs read what it shows)
 }
 
 // ================================================================================================ her allies keep apart

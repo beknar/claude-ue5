@@ -1,0 +1,170 @@
+{
+ "tag": "l20c",
+ "plan": [
+  "options",
+  "display20"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "options",
+   "ok": true,
+   "controls_before": true,
+   "open": {
+    "why": "",
+    "open": true,
+    "page": 0,
+    "lines": [
+     "button|Resume",
+     "button|Save the game",
+     "button|Load a game",
+     "button|Options",
+     "button|Gameplay",
+     "button|Return to Brokenspire",
+     "button|Choose another hero (a new game)",
+     "button|Quit"
+    ]
+   },
+   "options": {
+    "page": 1,
+    "lines": [
+     "volume|Overall volume|1.00",
+     "volume|Action sounds|1.00",
+     "volume|Environment sounds|1.00",
+     "volume|Music|1.00",
+     "choice|Controls hint|On",
+     "choice|Quest window|On",
+     "choice|Structures|Immersive Interiors",
+     "note|Every building has its rooms in the town: walk in at its door, see in at its windows.",
+     "choice|Resolution|the screen's own (windowed fullscreen)",
+     "choice|Display mode|Windowed fullscreen",
+     "choice|Upscaler|TSR, the engine's own",
+     "button|Apply display settings",
+     "button|Back"
+    ],
+    "action": "options"
+   },
+   "controls_off": {
+    "shown": false,
+    "line": "choice|Controls hint|Off"
+   },
+   "volume": {
+    "before": 1.0,
+    "after": 0.9
+   },
+   "display": {
+    "choices": [
+     "1280x720",
+     "1600x900",
+     "1920x1080",
+     "2560x1440",
+     "3840x2160"
+    ],
+    "from": [
+     3840,
+     2160
+    ],
+    "to": [
+     1280,
+     720
+    ],
+    "mode": 2,
+    "lines": [
+     "volume|Overall volume|1.00",
+     "volume|Action sounds|0.90",
+     "volume|Environment sounds|1.00",
+     "volume|Music|1.00",
+     "choice|Controls hint|Off",
+     "choice|Quest window|On",
+     "choice|Structures|Immersive Interiors",
+     "note|Every building has its rooms in the town: walk in at its door, see in at its windows.",
+     "choice|Resolution|1280 x 720",
+     "choice|Display mode|Windowed",
+     "choice|Upscaler|TSR, the engine's own",
+     "button|Apply display settings",
+     "button|Back"
+    ]
+   },
+   "applied": {
+    "said": "saved 1280x720 mode 2 in the editor's user settings (the editor's play window keeps its size)",
+    "saved": [
+     1280,
+     720
+    ],
+    "mode": "<WindowMode.WINDOWED: 2>"
+   },
+   "escape_back": {
+    "open": true,
+    "page": 0,
+    "cursor": 3,
+    "options_at": 3
+   },
+   "escape_closed": {
+    "open": false,
+    "paused": false
+   },
+   "controls_drawn_off": false,
+   "controls_drawn_on": true
+  },
+  {
+   "step": "display20",
+   "ok": true,
+   "state": "display|mode=1|res=1920x1080|native=3840x2160|monitor=3840x2160|borderless=3840x2160|secondary=0.00|screenpct=0.00|viewport=3042x1712|output=3042x1712|fs=1280x720,1600x900,1920x1080,2560x1440,3840x2160|bl=3840x2160,1280x720,1600x900,1920x1080,2560x1440|win=1280x720,1600x900,1920x1080,2560x1440,3840x2160",
+   "fullscreen": {
+    "choices": [
+     "1280x720",
+     "1600x900",
+     "1920x1080",
+     "2560x1440",
+     "3840x2160"
+    ],
+    "start": [
+     2560,
+     1440
+    ],
+    "mode": 0,
+    "seen": [
+     "3840x2160",
+     "1280x720",
+     "1600x900",
+     "1920x1080",
+     "2560x1440",
+     "3840x2160"
+    ]
+   },
+   "borderless": {
+    "choices": [
+     "3840x2160",
+     "1280x720",
+     "1600x900",
+     "1920x1080",
+     "2560x1440"
+    ],
+    "start_line": "choice|Resolution|the screen's own (windowed fullscreen)",
+    "steps": [
+     "choice|Resolution|1280 x 720, scaled to the screen",
+     "choice|Resolution|1600 x 900, scaled to the screen",
+     "choice|Resolution|1920 x 1080, scaled to the screen",
+     "choice|Resolution|2560 x 1440, scaled to the screen",
+     "choice|Resolution|the screen's own (windowed fullscreen)"
+    ],
+    "chosen": "1280x720",
+    "applied": "saved 3840x2160 mode 1 in the editor's user settings (the editor's play window keeps its size)",
+    "kept": "1280x720",
+    "secondary_in_editor": "0.00"
+   },
+   "mode_back": {
+    "mode": 0,
+    "res": "1280x720"
+   },
+   "put_back": "display|mode=1|res=1920x1080|native=3840x2160|monitor=3840x2160|borderless=3840x2160|secondary=0.00|screenpct=0.00|viewport=3042x1712|output=3042x1712|fs=1280x720,1600x900,1920x1080,2560x1440,3840x2160|bl=3840x2160,1280x720,1600x900,1920x1080,2560x1440|win=1280x720,1600x900,1920x1080,2560x1440,3840x2160"
+  }
+ ],
+ "windows_hidden": "",
+ "shots": [
+  "mw_l20c_options_page.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 0
+}
