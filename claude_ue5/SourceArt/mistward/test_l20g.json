@@ -1,0 +1,116 @@
+{
+ "tag": "l20g",
+ "plan": [
+  "options"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "options",
+   "ok": true,
+   "controls_before": true,
+   "open": {
+    "why": "",
+    "open": true,
+    "page": 0,
+    "lines": [
+     "button|Resume",
+     "button|Save the game",
+     "button|Load a game",
+     "button|Options",
+     "button|Gameplay",
+     "button|Return to Brokenspire",
+     "button|Choose another hero (a new game)",
+     "button|Quit"
+    ]
+   },
+   "options": {
+    "page": 1,
+    "lines": [
+     "volume|Overall volume|1.00",
+     "volume|Action sounds|1.00",
+     "volume|Environment sounds|1.00",
+     "volume|Music|1.00",
+     "choice|Controls hint|On",
+     "choice|Quest window|On",
+     "choice|Structures|Immersive Interiors",
+     "note|Every building has its rooms in the town: walk in at its door, see in at its windows.",
+     "choice|Resolution|the screen's own (windowed fullscreen)",
+     "choice|Display mode|Windowed fullscreen",
+     "choice|Upscaler|TSR, the engine's own",
+     "button|Apply display settings",
+     "button|Back"
+    ],
+    "action": "options"
+   },
+   "controls_off": {
+    "shown": false,
+    "line": "choice|Controls hint|Off"
+   },
+   "volume": {
+    "before": 1.0,
+    "after": 0.9
+   },
+   "display": {
+    "choices": [
+     "1280x720",
+     "1600x900",
+     "1920x1080",
+     "2560x1440",
+     "3840x2160"
+    ],
+    "from": [
+     3840,
+     2160
+    ],
+    "to": [
+     1280,
+     720
+    ],
+    "mode": 2,
+    "lines": [
+     "volume|Overall volume|1.00",
+     "volume|Action sounds|0.90",
+     "volume|Environment sounds|1.00",
+     "volume|Music|1.00",
+     "choice|Controls hint|Off",
+     "choice|Quest window|On",
+     "choice|Structures|Immersive Interiors",
+     "note|Every building has its rooms in the town: walk in at its door, see in at its windows.",
+     "choice|Resolution|1280 x 720",
+     "choice|Display mode|Windowed",
+     "choice|Upscaler|TSR, the engine's own",
+     "button|Apply display settings",
+     "button|Back"
+    ]
+   },
+   "applied": {
+    "said": "saved 1280x720 mode 2 in the editor's user settings (the editor's play window keeps its size)",
+    "saved": [
+     1280,
+     720
+    ],
+    "mode": "<WindowMode.WINDOWED: 2>"
+   },
+   "escape_back": {
+    "open": true,
+    "page": 0,
+    "cursor": 3,
+    "options_at": 3
+   },
+   "escape_closed": {
+    "open": false,
+    "paused": false
+   },
+   "controls_drawn_off": false,
+   "controls_drawn_on": true
+  }
+ ],
+ "windows_hidden": "",
+ "shots": [
+  "mw_l20g_options_page.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 0
+}
