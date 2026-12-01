@@ -809,6 +809,9 @@ void ARDDungeonGenerator::AfterTownBuilt()
 			if (D < BestD) { BestD = D; Best = T; }
 		}
 		CastleWayBack = Best;
+		// (the list of 2026-12-01: a cave's way out is laid again over this, RDCave21.cpp)
+		bCaveExitDone21 = false; CaveExitAt21 = FVector::ZeroVector;
+		if (UStaticMeshComponent* Dk = CaveExitDark21.Get()) Dk->DestroyComponent();
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (CastleWayBackActor) CastleWayBackActor->Destroy();
 		if (ARDTeleporter* T = GetWorld()->SpawnActor<ARDTeleporter>(ARDTeleporter::StaticClass(), FTransform(Best + FVector(0, 0, 3.f)), Sp)) { T->Init(this, 0, false); CastleWayBackActor = T; }

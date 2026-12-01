@@ -476,6 +476,9 @@ public:
 	float CaveFloorAt16(FIntPoint Local) const { return In(Local) && CaveZ16.IsValidIndex(Idx(Local)) ? CaveZ16[Idx(Local)] : 0.f; }
 	/** the floor near a tile she may stand on off the tiles (FloorZAt's, the safety net's) */
 	float CaveFloorNear16(FIntPoint Local) const;
+	/** the list of 2026-12-01 (RDCave21.cpp): the set's walkable points traced for holes (ProbeCaveHoles21's lines); the first room's way out */
+	TArray<FString> CaveHoles21(float Step) const;
+	bool CaveExitOf21(FVector& At, FVector2D& Out) const { At = CaveExitAt21; Out = CaveExitOut21; return bCaveExit21; }
 	/** how long the set's plan took (ms; the planner runs in one frame) */
 	double PlanMs16 = 0.0, PlanStepMs16 = 0.0;
 
@@ -776,6 +779,9 @@ private:
 	TArray<FCavePlace16> CavePlaced16;          // (in step with Rooms: a tunnel's entry has no kit, Kit -1)
 	TArray<FCaveRun16> CaveRuns16;              // (each run's Room: its Rooms entry, its tiles' owner)
 	TArray<FTransform> CaveCaps16;
+	/** the list of 2026-12-01 (RDCave21.cpp): the first room's first opening no tunnel took (the set's frame, on its floor; its way out of
+	 *  the room): the cave's way out, a dark opening at its cap */
+	FVector CaveExitAt21 = FVector::ZeroVector; FVector2D CaveExitOut21 = FVector2D::ZeroVector; bool bCaveExit21 = false;
 	TArray<float> CaveZ16;
 	void PlanCave16(FRandomStream& R);
 	/** one try of the plan: the rooms cut off (no tunnel reached them) */

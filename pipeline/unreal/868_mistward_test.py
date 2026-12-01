@@ -9374,6 +9374,123 @@ def step_run21():
 
 
 STEPS.update({"quick21": step_quick21, "run21": step_run21})
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 2: the caves
+def cave_built21(sc, limit=90.0):
+    g = G["gen"]; t0 = time.time()
+    while time.time() - t0 < limit:
+        S_ = g.get_section(sc)
+        if S_ and not S_.is_building(): break
+        yield from rwait(0.5)
+    yield from rwait(1.0)
+
+
+def holes21(sc, step=50.0):
+    ls = [str(x) for x in G["gen"].probe_cave_holes21(sc, step)]
+    if not ls or ls[0] == "none": return {"none": True}
+    s = ls[0].split("|")
+    return {"points": int(s[1]), "tiles": int(s[2]), "run_points": int(s[3]), "holes": int(s[4]), "open": int(s[5]), "sphere_missed": int(s[6]), "tunnels": int(s[7]),
+            "by_mesh": {x.split("|")[1]: int(x.split("|")[2]) for x in ls if x.startswith("mesh|")},
+            "at": [x for x in ls if x.startswith(("hole|", "void|"))][:12]}
+
+
+def step_cave21holes():
+    """the list of 2026-12-01: "The cave inside the Broken Tower has holes in the floor mesh inside the tunnels. The player falls through
+    and is teleported back up. Check all other caves for holes": the cave's start set laid from eight session seeds (each a cave of its
+    own), and for two of them the next sets out (tier 2 opened): every walkable tile and each tunnel's walk width every 50 cm, its ends
+    included, traced down against the triangles, against simple collision (what her capsule stands on) and with a small sphere
+    (RD/RDCave21.cpp ProbeCaveHoles21): no point the triangles hold that simple collision lets through (a hole), none open to the void;
+    the count of "fell out" lines in the log while she walks the start set's tunnels"""
+    g = G["gen"]; res = {"sets": []}; quiet(True)
+    try:
+        for i, seed in enumerate((0, 13421, 13422, 13423, 13424, 13425, 13426, 13427)):
+            g.restart_play(seed); yield from wait(0.8); refresh(); g = G["gen"]
+            yield from cave_built21(I2(0, 0))
+            r = holes21(I2(0, 0)); r["seed"] = seed; r["set"] = [0, 0]; res["sets"].append(r)
+            if i < 2:
+                try: g.debug_open_tiers(2, True)
+                except Exception: pass
+                for sc in (I2(1, 0), I2(0, 1)):
+                    if not g.is_section_generated(sc): g.generate_section_now(sc)
+                    yield from cave_built21(sc)
+                    r2 = holes21(sc); r2["seed"] = seed; r2["set"] = [sc.x, sc.y]; res["sets"].append(r2)
+        res["total"] = {k: sum(s.get(k, 0) for s in res["sets"]) for k in ("points", "holes", "open", "sphere_missed")}
+        bm = {}
+        for s in res["sets"]:
+            for k_, v_ in s.get("by_mesh", {}).items(): bm[k_] = bm.get(k_, 0) + v_
+        res["by_mesh"] = bm
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    t = res.get("total", {})
+    ok = "error" not in res and len(res["sets"]) >= 12 and all(not s.get("none") for s in res["sets"]) and t.get("points", 0) > 0 and t.get("holes", 1) == 0 and t.get("open", 1) == 0
+    step_result("cave21holes", ok, **res)
+
+
+def step_cave21exit():
+    """the list of 2026-12-01: "Inside the first room of caves, there should be a door or a dark cave opening that leads to the outside":
+    the start set's first room has the way out: the dark arch laid over one of its capped openings, inside the room (its middle in the
+    room's own floor tiles' reach), no way-back circle; she walks to it from the room's middle along the tile path (no fall); before it F's
+    prompt names the way back (the Broken Tower), and F takes her out (a dry run: the travel recorded as "town"); four seeds; a picture of
+    the arch from the room for each"""
+    g = G["gen"]; res = {"runs": []}; quiet(True)
+    try:
+        for seed in (0, 13421, 13422, 13423):
+            g.restart_play(seed); yield from wait(0.8); refresh(); g = G["gen"]
+            yield from cave_built21(I2(0, 0)); yield from rwait(1.0)
+            ex = str(g.get_cave_exit21()).split("|")
+            r = {"seed": seed, "exit": ex}
+            if ex[0] == "1":
+                face = V(float(ex[1]), float(ex[2]), float(ex[3])); out = V(float(ex[4]), float(ex[5]), 0.0); wb = V(float(ex[6]), float(ex[7]), float(ex[8]))
+                S = g.get_section(I2(0, 0))
+                r["room_of_way_back"] = S.room_at(wb)
+                # (walked there along the game's path from where she starts)
+                p0 = G["pawn"].get_actor_location(); r["start_room"] = S.room_at(p0)
+                path = [V(p.x, p.y, p.z) for p in S.find_path_world(p0, wb)]
+                r["path_points"] = len(path)
+                t0 = time.time(); k = 0; fell = False
+                while time.time() - t0 < 40.0 and dist2(G["pawn"].get_actor_location(), wb) > 120.0:
+                    at = G["pawn"].get_actor_location()
+                    if path:
+                        while k < len(path) - 1 and dist2(at, path[k]) < 150.0: k += 1
+                        tgt = path[k]
+                    else: tgt = wb
+                    d = V(tgt.x - at.x, tgt.y - at.y, 0); n = math.hypot(d.x, d.y) or 1.0
+                    G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0); yield
+                    if at.z < wb.z - 350.0: fell = True
+                r["walked_to_m"] = round(dist2(G["pawn"].get_actor_location(), wb) / 100.0, 2); r["fell"] = fell
+                put(wb, yaw=math.degrees(math.atan2(out.y, out.x))); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+                r["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+                g.set_editor_property("travel_dry_run", True)
+                try:
+                    g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.4)
+                    r["travel"] = str(g.get_editor_property("last_travel"))
+                finally:
+                    g.set_editor_property("travel_dry_run", False)
+                # (a picture of the arch from 6 m into the room, her body hidden)
+                put(V(face.x - out.x * 600, face.y - out.y * 600, face.z), yaw=math.degrees(math.atan2(out.y, out.x)))
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(out.y, out.x))))
+                G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.8)
+                shot(f"cave21exit_{seed}", "1280x720"); yield from rwait(1.2)
+                G["pawn"].set_actor_hidden_in_game(False)
+            res["runs"].append(r)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+    def good(r):
+        ex = r["exit"]
+        return (ex[0] == "1" and ex[9] == "1" and ex[10] == "0" and r.get("room_of_way_back") == r.get("start_room") and r.get("walked_to_m", 99) < 2.0 and not r.get("fell")
+                and "return" in r.get("prompt", "").lower() and r.get("travel") == "town")
+    ok = "error" not in res and len(res["runs"]) == 4 and all(good(r) for r in res["runs"])
+    step_result("cave21exit", ok, **res)
+
+
+STEPS.update({"cave21holes": step_cave21holes, "cave21exit": step_cave21exit})
 
 def run():
     G["saves"] = saves_snapshot()
