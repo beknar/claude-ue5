@@ -265,3 +265,10 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **Lift what the town built, then what its people's laying adds** (`LiftInteriors30` at `AfterTownBuilt` and again after `SpawnTownPeople`): beds made for sleepers, spits and works come later. Every lift asks "under half the lift" first, so a second pass moves nothing twice.
 - **A bed's traced top over a recorded bed is the floor**: the furnishing is not in the town, so the sleeper's mattress trace met the floor and it lay on it; a hit under the bed's own 20 cm keeps the bed's height.
 - **A person put in bed before the lift stays on the ground**: one sleeper of 121 stood in an empty shell at night (f30a) until a bed left below lifts itself and its sleeper.
+
+## DLSS as the upscaler (the user's of 2026-11-30: `RD/RDUpscaler31.cpp`, `884 dlss31`)
+
+- **Play in the editor takes its screen percentage from the editor**, not `r.ScreenPercentage` (`r.Editor.Viewport.OverridePIEScreenPercentage`): with DLSS on and the share set, no DLSS feature was made at all in play (d31a; the plugin says so once, as a warning). The test turns the override off and puts it back; a packaged game has none.
+- **The first play after the editor starts makes no DLSS feature**, its switches set alike: d31a and d31d (each the session's first play) none, d31c and d31e (the second) all five at their sizes. Run `884 dlss31` in an editor that has played once; a packaged game is checked by a Development package's log.
+- **Measure DLSS by NVIDIA's own line**, not by its switches: `LogDLSSNGXRHI: Creating NGX DLSS Feature SrcRect=[...] DestRect=[...]` names what is drawn and what is shown (d31b: 640 x 362 into 1280 x 724 at Performance).
+- **The plugin is reached by name** (`/Script/DLSSBlueprint.DLSSLibrary`'s `IsDLSSSupported` through reflection, its console variables): the module neither links it nor needs it.

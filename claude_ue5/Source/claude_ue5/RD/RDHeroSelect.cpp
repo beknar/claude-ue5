@@ -65,6 +65,7 @@ ARDHeroSelect::ARDHeroSelect()
 void ARDHeroSelect::BeginPlay()
 {
 	Super::BeginPlay();
+	ARDDungeonGenerator::ApplyUpscaler31(ARDDungeonGenerator::Upscaler31(), false);          // (the Upscaler from the first screen (PR #164's review))
 	// (the window's least size from the first screen a packaged game shows (PR #51's review: only the levels set it, and a
 	// window dragged small on the menu was saved so))
 	ARDDungeonGenerator::ApplyWindowLimits();
