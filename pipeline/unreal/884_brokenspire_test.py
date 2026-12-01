@@ -10384,12 +10384,12 @@ def step_dlss31():
     st0 = upscaler31(); res["start"] = st0
     # (play in the editor takes its screen percentage from the editor's settings, not r.ScreenPercentage: DLSS logged so and made no
     # feature in d31a. A packaged game has no such override; the step lets the game's own share through and puts it back)
-    ov0 = unreal.SystemLibrary.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage")
-    unreal.SystemLibrary.execute_console_command(G["w"], "r.Editor.Viewport.OverridePIEScreenPercentage 0"); res["pie_override_was"] = ov0
-    sq = place("square")
-    if sq: put(sq, yaw=0.0)
-    yield from rwait(4.0)
+    ov0 = unreal.SystemLibrary.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage"); res["pie_override_was"] = ov0
     try:
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.Editor.Viewport.OverridePIEScreenPercentage 0")
+        sq = place("square")
+        if sq: put(sq, yaw=0.0)
+        yield from rwait(4.0)
         res["supported"] = st0["supported"]
         # ---- the page
         g.set_menu_open(True); l0 = [str(l) for l in g.get_menu_lines()]

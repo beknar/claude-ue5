@@ -1100,7 +1100,8 @@ void ARDDungeonGenerator::StepMenuValue(int32 Step)
 	if (Id == TEXT("controls")) SetControlsHintShown(!bControlsShown);
 	else if (Id == TEXT("questwin")) SetQuestWindowShown(!bQuestWindowShown);
 	else if (Id == TEXT("structures")) SetStructures17(1 - StructuresChoice17(), true);
-	else if (Id == TEXT("upscaler") && DlssSupported31()) SetUpscaler31(((Upscaler31() + Step) % 6 + 6) % 6);
+	// (without DLSS a choice kept from another card goes back to TSR (PR #164's review: the page could not clear it))
+	else if (Id == TEXT("upscaler")) SetUpscaler31(DlssSupported31() ? ((Upscaler31() + Step) % 6 + 6) % 6 : 0);
 	else if (Id == TEXT("deathdrop")) SetKeepItemsOnDeath(!bKeepItemsOnDeath);
 	else if (Id == TEXT("difficulty")) SetDifficulty(((Difficulty + Step) % NumDifficulties + NumDifficulties) % NumDifficulties);
 	else if (Id == TEXT("saveover"))

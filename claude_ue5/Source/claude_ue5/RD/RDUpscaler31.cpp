@@ -5,7 +5,8 @@
 //   The choices: 0 TSR (r.ScreenPercentage 0: the engine's own share by the display, about half a 4K screen's width), 1 DLAA (100 %),
 //   2 DLSS Quality (66.7 %), 3 Balanced (58 %), 4 Performance (50 %), 5 Ultra Performance (33.3 %). Kept in GameUserSettings.ini
 //   ([RandomDungeon.Options] Upscaler); -RDUpscaler=<0..5> on the command line for one session; rd.Upscaler <0..5> in the console for now.
-//   A DLSS choice on a card without DLSS draws with TSR and says so on the page.
+//   A DLSS choice on a card without DLSS draws with TSR and says so on the page (and the page's step puts it back to TSR).
+//   Applied by every level's generator and the hero menu as they begin.
 #include "RD/RDDungeonGenerator.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
@@ -17,11 +18,19 @@ namespace
 {
 	int32 RDUps31Choice = -1;          // (the session's choice: read once from the command line, else the ini)
 	int32 RDUps31Supported = -1;       // (asked once of the plugin, after the engine's start)
+	bool bRDUps31Plugin = false;       // (the plugin's library found: "not installed" otherwise)
 	const float RDUps31Share[6] = { 0.f, 100.f, 66.667f, 58.f, 50.f, 33.333f };
 
+	// (the player's latest choice wins: set at the variable's own priority when something higher set it before (the console, a
+	// render's settings, -ExecCmds), as the plugin's own SetCVarWithCurrentPriority does; at the game setting's it was outranked and
+	// "DLSS Performance" ran at a share of 100 (PR #164's review))
 	void RDUps31Set(const TCHAR* Name, float V)
 	{
-		if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(Name)) C->Set(V, ECVF_SetByGameSetting);
+		if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			const uint32 Now = uint32(C->GetFlags()) & uint32(ECVF_SetByMask);
+			C->Set(V, EConsoleVariableFlags(FMath::Max(Now, uint32(ECVF_SetByGameSetting))));
+		}
 	}
 
 	FAutoConsoleCommand RDUps31Cmd(TEXT("rd.Upscaler"),
@@ -38,6 +47,7 @@ bool ARDDungeonGenerator::DlssSupported31()
 	if (RDUps31Supported >= 0) return RDUps31Supported == 1;
 	UClass* C = FindObject<UClass>(nullptr, TEXT("/Script/DLSSBlueprint.DLSSLibrary"));
 	UFunction* F = C ? C->FindFunctionByName(TEXT("IsDLSSSupported")) : nullptr;
+	bRDUps31Plugin = F != nullptr;
 	if (!F || !GEngine) { RDUps31Supported = 0; return false; }          // (no plugin: TSR only, asked no more)
 	struct { bool bRet = false; } P;
 	C->GetDefaultObject()->ProcessEvent(F, &P);
@@ -63,7 +73,7 @@ FString ARDDungeonGenerator::UpscalerName31(int32 Mode)
 	static const TCHAR* N[6] = { TEXT("TSR, the engine's own"), TEXT("DLAA (draws 100 %)"), TEXT("DLSS Quality (draws 67 %)"), TEXT("DLSS Balanced (draws 58 %)"),
 		TEXT("DLSS Performance (draws 50 %)"), TEXT("DLSS Ultra Performance (draws 33 %)") };
 	const int32 M = FMath::Clamp(Mode, 0, 5);
-	if (M > 0 && !DlssSupported31()) return TEXT("TSR (DLSS needs an NVIDIA RTX card)");
+	if (M > 0 && !DlssSupported31()) return bRDUps31Plugin ? TEXT("TSR (DLSS needs an NVIDIA RTX card)") : TEXT("TSR (DLSS is not installed)");
 	return N[M];
 }
 
