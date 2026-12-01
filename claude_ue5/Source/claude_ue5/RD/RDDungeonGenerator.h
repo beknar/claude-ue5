@@ -2629,6 +2629,17 @@ public:
 	/** the driver's seat in the car's frame: X and Y as shares of its length and width (front +X, the left -Y), Z cm over the street */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heaven23") FVector DriverSeat23 = FVector(0.04f, -0.2f, 2.f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heaven23") FVector BusSeat23 = FVector(0.40f, -0.24f, 45.f);
+	/** the list of 2026-12-01 (954 heaven): a seated body's crown over its root in the Drive clip, the tallest body's (the cars are sized
+	 *  from it); each car kind's seat height (its floor before the seat, scaled), cm */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") float CarCrown21 = 146.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TMap<FName, float> CarSeatZ21;
+	/** the list of 2026-12-01: the lift panel's lift (the home's lift index in the town section, or the tower's lift index) */
+	int32 LiftPanel21 = -1; bool bLiftPanelTower21 = false;
+	/** tests: two pictures of one view in base colour, the camera 0.5 cm apart: the pixels that change past Threshold (z-fighting flips
+	 *  between two surfaces; anything else hardly moves), and the share of the frame; both pictures written to Folder */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List21") FString CaptureFlicker21(FVector At, FRotator Rot, float Fov, int32 Width, int32 Height, const FString& Folder, const FString& File, int32 Threshold = 40);
+	/** tests: the lift panel opened as F on a lift opens it, and a floor of it chosen */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List21") TArray<FString> GetLiftDoors21() const;
 	/** a bus's seconds at a stop */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heaven23") float BusDwell23 = 6.f;
 	struct FBusWait23 { int32 Stop = -1; TWeakObjectPtr<class ARDTownsfolk> F; };
@@ -2755,7 +2766,16 @@ public:
 		bool bExpress = false; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector, Door = FVector::ZeroVector; TArray<float> Floors;
 		int32 At = 0, Target = 0; float Z = 0.f; bool bMoving = false;
 		TWeakObjectPtr<UStaticMeshComponent> Platform; TArray<TWeakObjectPtr<UPrimitiveComponent>> Gates, Bars;
+		/** the list of 2026-12-01: each floor's two sliding leaves and how far open */
+		TArray<TWeakObjectPtr<UStaticMeshComponent>> Doors; TArray<float> DoorAlpha;
 	};
+	/** the list of 2026-12-01 (RDTower24.cpp): a lift's landing doors laid at their slide; its panel's floors; sent to a floor */
+	void PlaceTowerDoors24(FTowerLift24& L, int32 K);
+	bool LiftPanelTower24(int32 I, TArray<FString>& Names, int32& At, bool& bExpress) const;
+	bool LiftGoTower24(int32 I, int32 K);
+	/** tests: "towerdoor|<lift>|<floor>|<alpha>|<gap cm>" and "towerlift|<lift>|<express>|<floors>|<at>|<target>|<moving>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Tower24") TArray<FString> GetTowerLifts21() const;
+	float TowerDoorH24 = 245.f;
 	void UpdateTowerGates24(FTowerLift24& L);
 	void TickTower24(float Dt);
 	FString TowerLiftNear24(const FVector& From, int32& OutLift, int32& OutFloor, bool& bOnIt) const;

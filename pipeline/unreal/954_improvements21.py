@@ -1,0 +1,127 @@
+"""The user's list of 2026-12-01 (docs/improvements21.txt; the plan docs/improvements21_plan.md): its stage, by part.
+
+    954_improvements21.py heaven   PR 3 (Heaven's looks and lifts) on brokenspire:
+        - Heaven.Stair21: the core's flight with each step's dark nosing on its front 5 cm only, 0.5 cm proud of the step (the stair of
+          phase 20 laid the nosing over the whole tread at the step's own height: two faces on one plane, the shimmer the user saw);
+        - Heaven.LiftDoor21: a lift door's leaf (brushed steel, 6 cm thick) along its own +Y from 0 to 100 cm and up 100 cm, scaled by
+          the code to each landing's half opening; the header over the doors is the same leaf laid flat;
+        - the cars sized to the people in them: each Heaven.Car_<k>'s roof over the driver's seat and its floor before the seat traced on
+          its own triangles (a mesh laid in the editor's world), the car scaled up (never down) until the tallest townsfolk body seated in
+          the Drive clip (its crown CarCrown21 over its root, its feet on the floor) clears the roof by 8 cm; the scale goes into the
+          piece's Adjust (every user of the piece takes it: the traffic, the parked cars), its Size from the scaled bounds, and the seat's
+          height (the floor, scaled) into the generator's CarSeatZ21; the measures into SourceArt/heaven/cars21.json. Run again it
+          measures the scaled car and keeps it (a scale only grows past 1 from the car as 908 made it: the json keeps the base).
+Run on the editor with any level open (it opens brokenspire and saves it)."""
+import os, sys, json, importlib
+import unreal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import heaven_kit as hk; importlib.reload(hk)
+
+V = unreal.Vector
+EAL = unreal.EditorAssetLibrary
+les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+MAP = "/Game/RandomDungeon/Maps/brokenspire"
+SA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt"))
+REPORT = []
+
+
+def gen():
+    if not ues.get_editor_world().get_path_name().startswith(MAP + "."): les.load_level(MAP)
+    return next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+
+
+def set_pieces(g, add):
+    pcs = g.get_editor_property("pieces")
+    for k, p in add.items(): pcs[unreal.Name(k)] = p
+    g.set_editor_property("pieces", pcs)
+
+
+def raw(mesh, collision=False):
+    p = unreal.RDPiece(); p.mesh = mesh; p.adjust = unreal.Transform()
+    b = mesh.get_bounding_box()
+    p.size = V(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
+    p.collision = collision
+    return p
+
+
+def trace(w, a, b, ignore):
+    h = unreal.SystemLibrary.line_trace_single(w, a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, True, ignore, unreal.DrawDebugTrace.NONE, True)
+    t = h.to_tuple() if h else None
+    return t[4].z if t and t[0] else None
+
+
+def heaven(g):
+    mats = hk.materials()
+    B = lambda n, parts: hk.boxes(n, parts, mats)
+    add = {}
+    # ---- the stair: 15 steps of 20 by 40 over 300 rise, 250 wide; each step's nosing on its front 5 cm, 0.5 cm over the tread
+    steps = [(40 * i, 40 * (i + 1), -125, 125, 0, 20 * (i + 1), "concrete") for i in range(15)]
+    steps += [(40 * i, 40 * i + 5, -124, 124, 20 * (i + 1), 20 * (i + 1) + 0.5, "dark") for i in range(15)]
+    add["Heaven.Stair21"] = raw(B("SM_HV_Stair21", steps), collision=True)
+    # ---- a lift door's leaf: brushed steel along +Y 0..100, up 0..100, 6 thick, a dark seam down its free edge
+    add["Heaven.LiftDoor21"] = raw(B("SM_HV_LiftDoor21", [(-3, 3, 0, 99, 0, 100, "steel"), (-3.2, 3.2, 99, 100, 0, 100, "dark")]))
+    set_pieces(g, add)
+    REPORT.append(f"heaven: {', '.join(sorted(add))}")
+    cars(g)
+
+
+def cars(g):
+    crown = g.get_editor_property("car_crown21"); clear = 8.0
+    path = os.path.join(SA, "heaven", "cars21.json")
+    old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+    pcs = g.get_editor_property("pieces")
+    w = ues.get_editor_world()
+    out = {"crown_cm": crown, "clear_cm": clear, "cars": {}}
+    seats = g.get_editor_property("car_seat_z21")
+    ds = g.get_editor_property("driver_seat23"); bs = g.get_editor_property("bus_seat23")
+    for k in range(1, 7):
+        nm = f"Heaven.Car_{k}"
+        p = pcs.get(unreal.Name(nm))
+        if not p or not p.mesh: continue
+        # (the base: the car as 908 made it, its own Adjust's scale; kept in the json so a second run starts from it)
+        o_ = old.get("cars", {}).get(nm, {})
+        base, bt = o_.get("base_scale"), o_.get("base_translation")
+        adj = p.adjust; sc = adj.scale3d; tr = adj.translation
+        if base is None or bt is None: base, bt = [sc.x, sc.y, sc.z], [tr.x, tr.y, tr.z]
+        a = eas.spawn_actor_from_object(p.mesh, V(0, 0, 0))
+        a.set_actor_transform(unreal.Transform(V(*bt), adj.rotation.rotator(), V(*base)), False, False)
+        a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.QUERY_ONLY)
+        b = p.mesh.get_bounding_box()
+        L = (b.max.x - b.min.x) * base[0]; Wd = (b.max.y - b.min.y) * base[1]
+        bus = L > 900.0
+        sx, sy = (bs.x, bs.y) if bus else (ds.x, ds.y)
+        seat = V(L * sx, Wd * sy, 0.0)
+        # (from the box's middle: the piece is centred on its footprint by its Adjust)
+        o, e = a.get_actor_bounds(False)
+        seat = V(o.x + seat.x, o.y + seat.y, 0.0)
+        fwd = V(seat.x + (L * 0.12 if not bus else 60.0), seat.y, 0.0)
+        top = o.z + e.z
+        roof = trace(w, V(seat.x, seat.y, 60.0), V(seat.x, seat.y, top + 50.0), [])
+        floor = trace(w, V(fwd.x, fwd.y, 55.0), V(fwd.x, fwd.y, -20.0), [])
+        a.destroy_actor()
+        if floor is None or floor > 70.0: floor = 20.0
+        if roof is None: roof = top
+        need = max(1.0, (floor + crown + clear) / max(roof, 1.0)) if not bus else 1.0
+        # (scaled about the ground: the floor and roof scale with it)
+        s = min(need, 1.6)
+        p.adjust = unreal.Transform(V(bt[0] * s, bt[1] * s, bt[2] * s), adj.rotation.rotator(), V(base[0] * s, base[1] * s, base[2] * s))
+        p.size = V((b.max.x - b.min.x) * base[0] * s, (b.max.y - b.min.y) * base[1] * s, (b.max.z - b.min.z) * base[2] * s)
+        pcs[unreal.Name(nm)] = p
+        seats[unreal.Name(nm)] = floor * s
+        out["cars"][nm] = {"base_scale": base, "base_translation": bt, "length_cm": round(L, 1), "roof_at_seat_cm": round(roof, 1), "floor_cm": round(floor, 1), "bus": bus,
+                           "scale": round(s, 3), "seat_z_cm": round(floor * s, 1), "crown_z_cm": round(floor * s + crown, 1), "roof_scaled_cm": round(roof * s, 1)}
+    g.set_editor_property("pieces", pcs)
+    g.set_editor_property("car_seat_z21", seats)
+    with open(path, "w", encoding="utf-8", newline="\n") as f: json.dump(out, f, indent=1)
+    REPORT.append("cars: " + "; ".join(f"{k} x{v['scale']} (roof {v['roof_at_seat_cm']}, floor {v['floor_cm']})" for k, v in out["cars"].items()))
+
+
+PARTS = {"heaven": heaven}
+args = sys.argv[1:] or ["heaven"]
+g = gen()
+for t in args[0].split(","): PARTS[t](g)
+g.modify(); les.save_current_level()
+for l in REPORT: print("954", l)
+del g
+import gc; gc.collect()

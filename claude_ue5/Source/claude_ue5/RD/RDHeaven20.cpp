@@ -26,6 +26,11 @@ static TAutoConsoleVariable<int32> CVarRDStoreys20(TEXT("rd.Storeys20"), 1, TEXT
 // 4 + 300 k, its underside at 300 k - 28; the roof at 2 + 300 N, 24 thick)
 static float RDH20Floor(int32 K) { return 4.f + 300.f * K; }
 static float RDH20Roof(int32 N) { return 26.f + 300.f * N; }
+// (the list of 2026-12-01: "in citizens' homes, the floor of the lift shimmers": the platform's top stood at the ground floor's top (4 cm),
+// two faces on one plane; drawn 1.5 cm over the floor it stands at (her capsule rides it by its collision, the same lift))
+static constexpr float RDH21PlatformLift = 1.5f;
+// (a landing's doors: each leaf's width shut is half the opening; open, a leaf keeps 8 % of it at its outer edge (slid into the frame))
+static constexpr float RDH21DoorH = 215.f;
 
 // ------------------------------------------------------------------------------------------------ the core's place
 bool ARDSection::HeavenCorePlan20(int32 BI)
@@ -117,7 +122,8 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		const float Z0 = RDH20Floor(K), Rise = (K == B.Storeys - 1 ? RDH20Roof(B.Storeys) : RDH20Floor(K + 1)) - Z0;
 		const FVector Low = CorePoint20(C, S, bOut ? 0.5f : 2.5f, Z0);
 		const FVector Way = bOut ? Along : -Along;
-		AddPiece(TEXT("Heaven.Stair20"), FTransform(Way.Rotation(), Low, FVector(1.f, 1.f, Rise / 300.f)));
+		// (the list of 2026-12-01: the stair whose nosing stands proud on the step's front only (954 heaven), where it is made)
+		AddPiece(Generator->Piece(TEXT("Heaven.Stair21")) ? FName(TEXT("Heaven.Stair21")) : FName(TEXT("Heaven.Stair20")), FTransform(Way.Rotation(), Low, FVector(1.f, 1.f, Rise / 300.f)));
 		++Flights;
 		// (rails round the opening the flight comes up through: along both its long sides (none on the back wall's) and across its low end)
 		const float Top = Z0 + Rise;
@@ -143,6 +149,13 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		for (const FVector& Side : { -Across, Across })
 			AddPiece(TEXT("Heaven.LiftWall20"), FTransform(Side.Rotation(), Shaft + Side * (M * 0.5f) + FVector(0, 0, Z), FVector(1.f, 1.f, Hh / 300.f)));
 		if (K == B.Storeys) AddPiece(TEXT("Heaven.LiftWall20"), FTransform(Along.Rotation(), Shaft - Along * (M * 0.5f) + FVector(0, 0, Z), FVector(1.f, 1.f, Hh / 300.f)));
+		// (the list of 2026-12-01: "there should be double doors that slide open": over each landing's doors a steel header to the slab)
+		if (K < B.Storeys && Generator->Piece(TEXT("Heaven.LiftDoor21")))
+		{
+			const FVector DirY = FVector::CrossProduct(FVector::UpVector, Along);
+			const float Wd = M - 20.f, Hd = 300.f - 30.f - RDH21DoorH;
+			AddPiece(TEXT("Heaven.LiftDoor21"), FTransform(Along.Rotation(), Entry + Along * 12.f - DirY * (Wd * 0.5f) + FVector(0, 0, Z + RDH21DoorH), FVector(1.f, Wd / 100.f, Hd / 100.f)));
+		}
 	}
 	if (bBuildStatic)
 	{
@@ -164,7 +177,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 				AddInstanceComponent(P);
 				if (Pp->Material) P->SetMaterial(0, Pp->Material);
 				P->ComponentTags.Add(RDLiftTag20); P->ComponentTags.Add(FName(*FString::Printf(TEXT("Lift20_%d"), BI)));
-				P->SetWorldLocationAndRotation(FVector(Shaft.X, Shaft.Y, L.Z), FRotator(0, Yaw0, 0));
+				P->SetWorldLocationAndRotation(FVector(Shaft.X, Shaft.Y, L.Z + RDH21PlatformLift), FRotator(0, Yaw0, 0));
 				P->SetCanEverAffectNavigation(false);
 				L.Platform = P;
 			}
@@ -182,6 +195,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 			AddInstanceComponent(G);
 			L.Gates.Add(G);
 		}
+		LiftDoors20(L, BI, Entry, Along, true);
 		Lifts20.Add(L);
 		UpdateLiftGates20(Lifts20.Last());
 	}
@@ -200,8 +214,9 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		L.Gates.Sort([](const TWeakObjectPtr<UPrimitiveComponent>& A, const TWeakObjectPtr<UPrimitiveComponent>& Bb) { return A.Get() && Bb.Get() && A->GetComponentLocation().Z < Bb->GetComponentLocation().Z; });
 		// (a restart puts it back at the street, as the rest of the town at its start)
 		L.Z = L.Floors[0]; L.At = L.Target = 0;
-		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetWorldLocation(FVector(Shaft.X, Shaft.Y, L.Z));
+		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetWorldLocation(FVector(Shaft.X, Shaft.Y, L.Z + RDH21PlatformLift));
 		else UE_LOG(LogRDHeaven20, Warning, TEXT("RDHEAVEN20 lift %d: no platform found again"), BI);
+		LiftDoors20(L, BI, Entry, Along, false);
 		Lifts20.Add(L);
 		UpdateLiftGates20(Lifts20.Last());
 	}
@@ -329,12 +344,20 @@ void ARDSection::TickLifts20(float Dt)
 {
 	for (FLift20& L : Lifts20)
 	{
+		// (the list of 2026-12-01: a landing's doors open while the car stands there, shut while it moves or stands elsewhere)
+		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
+		{
+			const float Want = (!L.bMoving && L.At == K && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
+			if (L.DoorAlpha[K] == Want) continue;
+			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Want, Dt, 1.6f);
+			PlaceLiftDoors20(L, K);
+		}
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; UpdateLiftGates20(L); } continue; }
 		if (!L.bMoving) { L.bMoving = true; UpdateLiftGates20(L); }
 		L.Z = FMath::FInterpConstantTo(L.Z, Want, Dt, Generator->LiftSpeed20);
-		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetWorldLocation(FVector(L.Shaft.X, L.Shaft.Y, L.Z));
+		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetWorldLocation(FVector(L.Shaft.X, L.Shaft.Y, L.Z + RDH21PlatformLift));
 	}
 }
 
@@ -377,7 +400,7 @@ FString ARDSection::LiftDescribe20(const FVector& From, float NearerThan) const
 	if (I < 0 || LiftDist20(From) >= NearerThan) return FString();          // (a door or container nearer takes F (PR #127's review))
 	const FLift20& L = Lifts20[I];
 	if (L.bMoving) return TEXT("the lift is moving");
-	if (bOn) { const int32 Next = L.At + 1 < L.Floors.Num() ? L.At + 1 : 0; return FString::Printf(TEXT("ride the lift to %s"), *LiftFloorName20(L, Next)); }
+	if (bOn) return TEXT("choose a floor");          // (the list of 2026-12-01: up or down, by the lift's panel)
 	return L.At == F ? FString(TEXT("the lift is here: step on")) : FString(TEXT("call the lift"));
 }
 
@@ -388,7 +411,7 @@ FString ARDSection::LiftUse20(const FVector& From, float NearerThan)
 	if (I < 0 || LiftDist20(From) >= NearerThan) return FString();
 	FLift20& L = Lifts20[I];
 	if (L.bMoving) return TEXT("lift moving");
-	if (bOn) { L.Target = L.At + 1 < L.Floors.Num() ? L.At + 1 : 0; UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d: up from %d to %d"), L.Bld, L.At, L.Target); return TEXT("lift ride"); }
+	if (bOn) return TEXT("lift panel");          // (the generator opens the lift's panel: LiftPanel20, LiftGo20)
 	if (L.At == F) return TEXT("lift here");
 	L.Target = F;
 	UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d called to floor %d (from %d)"), L.Bld, F, L.At);
@@ -415,4 +438,109 @@ void ARDDungeonGenerator::TickLifts20(float Dt)
 {
 	if (TownPlan != 5) return;
 	if (ARDSection* S = GetSection(FIntPoint::ZeroValue); S && !S->IsBuilding()) S->TickLifts20(Dt);
+}
+
+// ------------------------------------------------------------------------------------------------ the list of 2026-12-01: doors and the panel
+void ARDSection::LiftDoors20(FLift20& L, int32 BI, const FVector& Entry, const FVector& Along, bool bMake)
+{
+	// (two leaves a landing, at the entry's line a hand's width out of the gate; made with the static build, found again by their tag)
+	const FRDPiece* Dp = Generator->Piece(TEXT("Heaven.LiftDoor21"));
+	if (!Dp || !Dp->Mesh) return;
+	L.Across = FVector::CrossProduct(FVector::UpVector, Along).GetSafeNormal();
+	L.DoorW = (Generator->TileSize - 20.f) * 0.5f;
+	const FVector EntryAt = Entry + Along * 12.f;
+	const FName Tg(*FString::Printf(TEXT("Lift20Door_%d"), BI));
+	TArray<UStaticMeshComponent*> Found;
+	if (!bMake) for (UActorComponent* Cp : GetComponentsByTag(UStaticMeshComponent::StaticClass(), Tg)) if (UStaticMeshComponent* Sm = Cast<UStaticMeshComponent>(Cp)) Found.Add(Sm);
+	Found.Sort([](const UStaticMeshComponent& A, const UStaticMeshComponent& B) { return A.ComponentTags.Num() > 2 && B.ComponentTags.Num() > 2 ? A.ComponentTags[2].LexicalLess(B.ComponentTags[2]) : &A < &B; });
+	L.Doors.Reset(); L.DoorAlpha.Reset();
+	for (int32 K = 0; K < L.Floors.Num() - 1; ++K)
+	{
+		for (int32 Sd = 0; Sd < 2; ++Sd)
+		{
+			const FName Key(*FString::Printf(TEXT("D%02d_%d"), K, Sd));
+			UStaticMeshComponent* Leaf = nullptr;
+			if (!bMake) { for (UStaticMeshComponent* F : Found) if (F->ComponentHasTag(Key)) { Leaf = F; break; } }
+			else
+			{
+				Leaf = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transactional);
+				Leaf->SetMobility(EComponentMobility::Movable);
+				Leaf->SetStaticMesh(Dp->Mesh);
+				Leaf->SetupAttachment(RootComponent);
+				Leaf->SetCollisionEnabled(ECollisionEnabled::NoCollision);          // (the gate's box stops her: the leaves are its look)
+				Leaf->SetCastShadow(false);
+				Leaf->ComponentTags.Add(RDLiftTag20); Leaf->ComponentTags.Add(Tg); Leaf->ComponentTags.Add(Key);
+				Leaf->RegisterComponent();
+				AddInstanceComponent(Leaf);
+			}
+			L.Doors.Add(Leaf);
+		}
+		L.DoorAlpha.Add(L.At == K ? 1.f : 0.f);
+	}
+	L.Entry = Along;          // (kept as before: the way out of the shaft)
+	LiftDoorAt20.Add(L.Bld, EntryAt);
+	for (int32 K = 0; K < L.DoorAlpha.Num(); ++K) PlaceLiftDoors20(L, K);
+}
+
+void ARDSection::PlaceLiftDoors20(FLift20& L, int32 K)
+{
+	const FVector* At = LiftDoorAt20.Find(L.Bld);
+	if (!At || !L.Floors.IsValidIndex(K)) return;
+	const float A = L.DoorAlpha.IsValidIndex(K) ? L.DoorAlpha[K] : 0.f;
+	const float Wv = L.DoorW * (1.f - 0.92f * A);          // (each leaf's width as it slides into its side of the frame)
+	const FRotator R = FRotationMatrix::MakeFromXZ(L.Entry, FVector::UpVector).Rotator();
+	for (int32 Sd = 0; Sd < 2; ++Sd)
+	{
+		UStaticMeshComponent* Leaf = L.Doors.IsValidIndex(K * 2 + Sd) ? L.Doors[K * 2 + Sd].Get() : nullptr;
+		if (!Leaf) continue;
+		// (the -Across leaf from the frame's -edge inward, the +Across one from its +edge inward: the mesh runs along its +Y from 0)
+		const float Y0 = Sd == 0 ? -L.DoorW : L.DoorW - Wv;
+		Leaf->SetWorldTransform(FTransform(R, *At + L.Across * Y0 + FVector(0, 0, L.Floors[K]), FVector(1.f, FMath::Max(Wv, 1.f) / 100.f, RDH21DoorH / 100.f)));
+	}
+}
+
+int32 ARDSection::LiftOn20(const FVector& From) const
+{
+	int32 F; bool bOn;
+	const int32 I = LiftNear20(From, F, bOn);
+	return I >= 0 && bOn ? I : -1;
+}
+
+bool ARDSection::LiftPanel20(int32 I, TArray<FString>& Names, int32& At) const
+{
+	if (!Lifts20.IsValidIndex(I)) return false;
+	const FLift20& L = Lifts20[I];
+	Names.Reset();
+	for (int32 K = 0; K < L.Floors.Num(); ++K) Names.Add(LiftFloorName20(L, K));
+	At = L.At;
+	return true;
+}
+
+bool ARDSection::LiftGo20(int32 I, int32 K)
+{
+	if (!Lifts20.IsValidIndex(I)) return false;
+	FLift20& L = Lifts20[I];
+	if (L.bMoving || !L.Floors.IsValidIndex(K) || K == L.At) return false;
+	L.Target = K;
+	UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d: %s from %d to %d"), L.Bld, K > L.At ? TEXT("up") : TEXT("down"), L.At, K);
+	return true;
+}
+
+TArray<FString> ARDSection::GetLiftDoors21() const
+{
+	TArray<FString> Out;
+	for (int32 I = 0; I < Lifts20.Num(); ++I)
+	{
+		const FLift20& L = Lifts20[I];
+		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
+		{
+			const UStaticMeshComponent* A = L.Doors.IsValidIndex(K * 2) ? L.Doors[K * 2].Get() : nullptr;
+			const UStaticMeshComponent* B = L.Doors.IsValidIndex(K * 2 + 1) ? L.Doors[K * 2 + 1].Get() : nullptr;
+			const FBox Ba = A ? A->Bounds.GetBox() : FBox(ForceInit), Bb = B ? B->Bounds.GetBox() : FBox(ForceInit);
+			// (the gap between the two leaves along the frame: 0 shut, nearly the opening open)
+			const float Gap = (A && B) ? FMath::Abs(FVector::DotProduct(Bb.GetCenter() - Ba.GetCenter(), L.Across)) - (FVector::DotProduct(Ba.GetExtent(), L.Across.GetAbs()) + FVector::DotProduct(Bb.GetExtent(), L.Across.GetAbs())) : -1.f;
+			Out.Add(FString::Printf(TEXT("liftdoor|%d|%d|%.2f|%.0f|%d|%d|%.0f|%.0f|%.0f"), I, K, L.DoorAlpha[K], Gap, A ? 1 : 0, B ? 1 : 0, Ba.GetCenter().X, Ba.GetCenter().Y, Ba.GetCenter().Z));
+		}
+	}
+	return Out;
 }

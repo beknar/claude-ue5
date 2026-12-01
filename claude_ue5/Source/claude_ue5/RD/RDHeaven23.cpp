@@ -395,6 +395,9 @@ void ARDSection::HeavenTraffic23()
 	if (Shops.Num() == 0) Shops = Works;
 	auto Pick = [](const TArray<int32>& A, uint32 H) { return A.Num() > 0 ? A[H % (uint32)A.Num()] : -1; };
 	const float Hour = Generator->GetTownHour();
+	// (the list of 2026-12-01: each kind's seat at its floor, the car sized to its people (954 heaven: CarSeatZ21))
+	TMap<const FRDPiece*, float> SeatZ;
+	for (int32 K = 0; K < Kinds.Num(); ++K) if (const float* Z = Generator->CarSeatZ21.Find(KindNames[K])) SeatZ.Add(Kinds[K], *Z);
 	auto Make = [&](const FRDPiece* P, int32 Lane, float S, uint32 Hh, bool bBus_) -> int32
 	{
 		USceneComponent* Pv = AddPivot(RootComponent, FTransform::Identity);
@@ -407,14 +410,15 @@ void ARDSection::HeavenTraffic23()
 		Cr.VMax = bBus_ ? 850.f : 950.f + (float)((Hh >> 12) % 300u);
 		Cr.Home = Pick(Homes, Hh >> 3); Cr.Work = Pick(Works, Hh >> 9); Cr.Lunch = Pick(Foods, Hh >> 15); Cr.Errand = Pick(Shops, Hh >> 21);
 		// (its driver, seated at the front left (the cars' front is their +X: right-hand traffic, the wheel on the left))
-		const FVector Seat = bBus_ ? FVector(Cr.Len * Generator->BusSeat23.X, Cr.Wid * Generator->BusSeat23.Y, Generator->BusSeat23.Z)
-		                           : FVector(Cr.Len * Generator->DriverSeat23.X, Cr.Wid * Generator->DriverSeat23.Y, Generator->DriverSeat23.Z);
+		const float* Sz = SeatZ.Find(P);
+		const FVector Seat = bBus_ ? FVector(Cr.Len * Generator->BusSeat23.X, Cr.Wid * Generator->BusSeat23.Y, Sz ? *Sz : Generator->BusSeat23.Z)
+		                           : FVector(Cr.Len * Generator->DriverSeat23.X, Cr.Wid * Generator->DriverSeat23.Y, Sz ? *Sz : Generator->DriverSeat23.Z);
 		if (Folk.Num() > 0) { Cr.Driver = SeatPerson23(Pv, Folk[(Hh >> 5) % (uint32)Folk.Num()], Seat, TEXT("Drive"), true); Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; }
 		if (bBus_)
 			for (int32 K = 0; K < 6; ++K)
 			{
 				// (its seats: two rows along the bus's length; shown as it carries people)
-				const FVector At(Cr.Len * (0.22f - 0.11f * (K / 2)), Cr.Wid * (K % 2 ? 0.24f : -0.24f), Generator->BusSeat23.Z);
+				const FVector At(Cr.Len * (0.22f - 0.11f * (K / 2)), Cr.Wid * (K % 2 ? 0.24f : -0.24f), Sz ? *Sz : Generator->BusSeat23.Z);
 				USkeletalMeshComponent* Sk = Folk.Num() > 0 ? SeatPerson23(Pv, Folk[(Hh >> (K + 2)) % (uint32)Folk.Num()], At, TEXT("SitTalk"), false) : nullptr;
 				if (Sk) Sk->SetVisibility(false);
 				Cr.Riders.Add(Sk);

@@ -588,7 +588,10 @@ void ARDDungeonGenerator::BuildTower24()
 						}
 					const bool bGlass = Ka == T24_Meeting || Kb == T24_Meeting || Ka == T24_Board || Kb == T24_Board;
 					UMaterialInterface* Wm = bGlass && (A == -1 || B == -1) ? TowerInnerGlassMat24 : (Ka == T24_Bath || Kb == T24_Bath) ? TowerTileWallMat24 : TowerWallMat24;
-					const FVector Ext = bAlongY ? FVector(WallT * 0.5f, C * 0.5f + WallT * 0.5f, 0.f) : FVector(C * 0.5f + WallT * 0.5f, WallT * 0.5f, 0.f);
+					// (the list of 2026-12-01: walls meet with their ends overlapping by half a wall's thickness; a tiled or glass wall is 6 mm thinner
+					// than the plain one, so where two of other materials overlap the plain one's face is in front, never on the same plane)
+					const float Tw = Wm == TowerWallMat24 ? WallT : WallT - 0.6f;
+					const FVector Ext = bAlongY ? FVector(Tw * 0.5f, C * 0.5f + WallT * 0.5f, 0.f) : FVector(C * 0.5f + WallT * 0.5f, Tw * 0.5f, 0.f);
 					if (bDoor)
 					{
 						TowerBox24(Mid - Ext + FVector(0, 0, Door), Mid + Ext + FVector(0, 0, Top - Z), TowerWallMat24, true);          // (the lintel)
@@ -665,7 +668,9 @@ void ARDDungeonGenerator::BuildTower24()
 		Lf.Entry = FVector(1, 0, 0);
 		// (its door: the row nearer the other lift (the core's east face is walled at its two ends))
 		Lf.Door = FVector(TowerCell24(Lx1 + 0.5f, 0, 0).X, TowerCell24(0, L == 0 ? C0 + 2 : C0 + 1, 0).Y, 0.f);
-		for (int32 K = 0; K < Nf; ++K) if (!Lf.bExpress || K == 0 || K == Nf - 1) Lf.Floors.Add(K * H);
+		// (the list of 2026-12-01: "if the express lift isn't already at the floor you're on, there's no way to call it": it is called from
+		// every floor and stops there; ridden, it goes straight to the lobby or the top, or the floor it was called to)
+		for (int32 K = 0; K < Nf; ++K) Lf.Floors.Add(K * H);
 		UStaticMeshComponent* P = NewObject<UStaticMeshComponent>(this);
 		P->SetMobility(EComponentMobility::Movable);
 		P->SetStaticMesh(TowerCube24);
@@ -687,21 +692,28 @@ void ARDDungeonGenerator::BuildTower24()
 			G->SetWorldLocation(FVector(Lf.Door.X + 20.f, Lf.Door.Y, Lf.Floors[K] + 132.f));
 			Lf.Gates.Add(G);
 		}
-		// (every other floor's opening barred for the express: a shut gate a floor it does not stop at)
-		if (Lf.bExpress)
-			for (int32 K = 1; K < Nf - 1; ++K)
+		// (the list of 2026-12-01: "there should be double doors that slide open": two steel leaves a floor before the gate, in the core's opening)
+		TowerDoorH24 = Door + 20.f;
+		for (int32 K = 0; K < Lf.Floors.Num(); ++K)
+		{
+			for (int32 Sd = 0; Sd < 2; ++Sd)
 			{
-				UBoxComponent* G = NewObject<UBoxComponent>(this);
-				G->SetBoxExtent(FVector(6.f, C * 0.5f - 10.f, 130.f));
-				G->SetCollisionProfileName(TEXT("BlockAll"));
-				G->SetHiddenInGame(true);
-				G->RegisterComponent();
-				G->SetWorldLocation(FVector(Lf.Door.X + 20.f, Lf.Door.Y, K * H + 132.f));
-				Lf.Bars.Add(G);
+				UStaticMeshComponent* Leaf = NewObject<UStaticMeshComponent>(this);
+				Leaf->SetMobility(EComponentMobility::Movable);
+				Leaf->SetStaticMesh(TowerCube24);
+				if (TowerMetalMat24) Leaf->SetMaterial(0, TowerMetalMat24);
+				Leaf->SetCollisionEnabled(ECollisionEnabled::NoCollision);          // (the gate's box stops her: the leaves are its look)
+				Leaf->SetCastShadow(false);
+				Leaf->ComponentTags.Add(TEXT("TowerLiftDoor24"));
+				Leaf->RegisterComponent();
+				Lf.Doors.Add(Leaf);
 			}
+			Lf.DoorAlpha.Add(K == 0 ? 1.f : 0.f);
+		}
 		Lf.Z = Lf.Floors[0];
 		TowerLifts24.Add(Lf);
 		UpdateTowerGates24(TowerLifts24.Last());
+		for (int32 K = 0; K < TowerLifts24.Last().DoorAlpha.Num(); ++K) PlaceTowerDoors24(TowerLifts24.Last(), K);
 	}
 	// ---- the city outside: a sphere round the tower drawn with the picture of its floor's height
 	if (TowerSphere24 && TowerViewMat24)
@@ -1039,6 +1051,14 @@ void ARDDungeonGenerator::TickTower24(float Dt)
 	// ---- the lifts
 	for (FTowerLift24& L : TowerLifts24)
 	{
+		// (the list of 2026-12-01: a floor's doors open while the car stands there)
+		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
+		{
+			const float Wd = (!L.bMoving && L.At == K && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
+			if (L.DoorAlpha[K] == Wd) continue;
+			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Wd, Dt, 1.6f);
+			PlaceTowerDoors24(L, K);
+		}
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; UpdateTowerGates24(L); } continue; }
@@ -1133,7 +1153,7 @@ FString ARDDungeonGenerator::TowerDescribeHere24(const FVector& From) const
 	{
 		const FTowerLift24& L = TowerLifts24[Li];
 		if (L.bMoving) return TEXT("the lift is moving");
-		if (bOn) return FString::Printf(TEXT("ride the %s to %s"), L.bExpress ? TEXT("express lift") : TEXT("lift"), *TowerFloorName24(L, TowerLiftNext24(L)));
+		if (bOn) return TEXT("choose a floor");          // (the list of 2026-12-01: up or down, by its panel)
 		return L.At == F ? FString(TEXT("the lift is here: step on")) : FString::Printf(TEXT("call the %s"), L.bExpress ? TEXT("express lift") : TEXT("lift"));
 	}
 	if (FVector::Dist2D(From, TowerExit24) < 260.f && From.Z < TowerStoreyH24 * 0.5f + 100.f) return FString::Printf(TEXT("leave %s for the street"), *TowerNameNow24);
@@ -1148,7 +1168,7 @@ FString ARDDungeonGenerator::TowerUseHere24(const FVector& From)
 	{
 		FTowerLift24& L = TowerLifts24[Li];
 		if (L.bMoving) return TEXT("lift moving");
-		if (bOn) { L.Target = TowerLiftNext24(L); UE_LOG(LogRDTower24, Log, TEXT("RDTOWER24 lift %d: from %d to %d"), Li, L.At, L.Target); return TEXT("lift ride"); }
+		if (bOn) { LiftPanel21 = Li; bLiftPanelTower21 = true; return OpenTownPanel(TEXT("lift")) ? FString(TEXT("lift panel")) : FString(); }
 		if (L.At == F) return TEXT("lift here");
 		L.Target = F;
 		UE_LOG(LogRDTower24, Log, TEXT("RDTOWER24 lift %d called to %d (from %d)"), Li, F, L.At);
@@ -1231,5 +1251,58 @@ TArray<FString> ARDDungeonGenerator::GetTower24() const
 	if (GI) for (int32 K = 0; K < GI->TowerViewAt24.Num(); ++K) Out.Add(FString::Printf(TEXT("view|%d|%d|%.0f|%.0f|%.0f|%.1f"), K, GI->TowerViewFloors24.IsValidIndex(K) ? GI->TowerViewFloors24[K] : -1, GI->TowerViewAt24[K].X, GI->TowerViewAt24[K].Y, GI->TowerViewAt24[K].Z, GI->TowerYaw24));
 	Out.Add(FString::Printf(TEXT("here|%d|%d|%d|%.1f"), TowerFloorNow24, TowerViewIndex24, GI && GI->TowerViewFloors24.IsValidIndex(TowerViewIndex24) ? GI->TowerViewFloors24[TowerViewIndex24] : -1, GI ? GI->TowerViewHour24 : -1.f));
 	Out.Add(FString::Printf(TEXT("count|%d|%d|%d|%d"), TowerBoxes24, TowerProps24, TowerIsms24.Num(), TowerMissing24.Num()));
+	return Out;
+}
+
+// ================================================================================================ the list of 2026-12-01: doors and the panel
+void ARDDungeonGenerator::PlaceTowerDoors24(FTowerLift24& L, int32 K)
+{
+	const float C = TowerCellSize24, A = L.DoorAlpha.IsValidIndex(K) ? L.DoorAlpha[K] : 0.f;
+	const float Half = C * 0.5f - 12.f, Wv = Half * (1.f - 0.92f * A);
+	for (int32 Sd = 0; Sd < 2; ++Sd)
+	{
+		UStaticMeshComponent* Leaf = L.Doors.IsValidIndex(K * 2 + Sd) ? L.Doors[K * 2 + Sd].Get() : nullptr;
+		if (!Leaf || !L.Floors.IsValidIndex(K)) continue;
+		// (along Y from the frame's edge inward: the cube is 100 cm about its middle)
+		const float Y = Sd == 0 ? L.Door.Y - Half + Wv * 0.5f : L.Door.Y + Half - Wv * 0.5f;
+		Leaf->SetWorldTransform(FTransform(FQuat::Identity, FVector(L.Door.X + 30.f, Y, L.Floors[K] + TowerDoorH24 * 0.5f), FVector(0.06f, FMath::Max(Wv, 1.f) / 100.f, TowerDoorH24 / 100.f)));
+	}
+}
+
+bool ARDDungeonGenerator::LiftPanelTower24(int32 I, TArray<FString>& Names, int32& At, bool& bExpress) const
+{
+	if (!TowerLifts24.IsValidIndex(I)) return false;
+	const FTowerLift24& L = TowerLifts24[I];
+	Names.Reset();
+	for (int32 K = 0; K < L.Floors.Num(); ++K) Names.Add(TowerFloorName24(L, K));
+	At = L.At; bExpress = L.bExpress;
+	return true;
+}
+
+bool ARDDungeonGenerator::LiftGoTower24(int32 I, int32 K)
+{
+	if (!TowerLifts24.IsValidIndex(I)) return false;
+	FTowerLift24& L = TowerLifts24[I];
+	if (L.bMoving || !L.Floors.IsValidIndex(K) || K == L.At) return false;
+	L.Target = K;
+	UE_LOG(LogRDTower24, Log, TEXT("RDTOWER24 lift %d: %s from %d to %d"), I, K > L.At ? TEXT("up") : TEXT("down"), L.At, K);
+	return true;
+}
+
+TArray<FString> ARDDungeonGenerator::GetTowerLifts21() const
+{
+	TArray<FString> Out;
+	for (int32 I = 0; I < TowerLifts24.Num(); ++I)
+	{
+		const FTowerLift24& L = TowerLifts24[I];
+		Out.Add(FString::Printf(TEXT("towerlift|%d|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f"), I, L.bExpress ? 1 : 0, L.Floors.Num(), L.At, L.Target, L.bMoving ? 1 : 0, L.Door.X, L.Door.Y, L.Z));
+		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
+		{
+			const UStaticMeshComponent* A = L.Doors.IsValidIndex(K * 2) ? L.Doors[K * 2].Get() : nullptr;
+			const UStaticMeshComponent* B = L.Doors.IsValidIndex(K * 2 + 1) ? L.Doors[K * 2 + 1].Get() : nullptr;
+			const float Gap = A && B ? (B->Bounds.Origin.Y - B->Bounds.BoxExtent.Y) - (A->Bounds.Origin.Y + A->Bounds.BoxExtent.Y) : -1.f;
+			Out.Add(FString::Printf(TEXT("towerdoor|%d|%d|%.2f|%.0f"), I, K, L.DoorAlpha[K], Gap));
+		}
+	}
 	return Out;
 }

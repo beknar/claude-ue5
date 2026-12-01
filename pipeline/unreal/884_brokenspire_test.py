@@ -5167,10 +5167,22 @@ def step_heaven20_stairs():
     step_result("heaven20_stairs", bool(ok), **res)
 
 
+def ride_panel21(name):
+    """the list of 2026-12-01: F on a lift's car opens its floor panel; the floor named is chosen there (its line's index), as a player
+    picks it; F's answer, the panel's floors and whether the car was sent"""
+    g = G["gen"]
+    f_ = str(g.interact_nearest(G["pawn"].get_actor_location()))
+    ls = panel()
+    i = next((k for k, p in enumerate(ls) if p[0] == "liftgo" and p[1] == name), -1)
+    sent = bool(g.activate_town_entry(i)) if i >= 0 else False
+    if g.is_town_panel_open(): g.close_town_panel()
+    return f_, [p[1] + ("*" if p[0] == "here" else "") for p in ls if p[0] in ("liftgo", "here")], sent
+
+
 def step_heaven20_lift():
-    """the list of 2026-11-22: each storey reached by the lift (a platform she rides): on its platform F rides it up a floor at a time to the
-    roof (her height read at each floor) and back down to the street; from a landing F calls it to her floor; while it is away its door
-    keeps her out of the shaft (pushed at it 2 s, she stays on her floor)"""
+    """the list of 2026-11-22: each storey reached by the lift (a platform she rides): on its platform F opens its floor panel (the list of
+    2026-12-01) and each floor up to the roof is chosen in turn (her height read at each floor), then the street; from a landing F calls it
+    to her floor; while it is away its door keeps her out of the shaft (pushed at it 2 s, she stays on her floor)"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); yield from wait(1.0)
     d = storeys20()
@@ -5192,15 +5204,14 @@ def step_heaven20_lift():
         if L:
             sh = L["shaft"]
             put(V(sh.x, sh.y, 0), z=L["floors"][0]); yield from wait(1.0)
-            for k in range(1, len(L["floors"])):
+            nf = len(L["floors"])
+            fname = lambda k_: "the street" if k_ == 0 else "the roof" if k_ == nf - 1 else f"floor {k_}"
+            for k in list(range(1, nf)) + [0]:
                 said = str(g.describe_nearest(G["pawn"].get_actor_location()))
-                f_ = str(g.interact_nearest(G["pawn"].get_actor_location()))
-                x = yield from settle()
+                f_, floors_, sent = ride_panel21(fname(k))
+                x = yield from settle(30.0)
                 hz = G["pawn"].get_actor_location().z
-                rides.append({"to": k, "said": said, "f": f_, "lift_at": x["at"] if x else None, "her_z_over_floor": round(hz - L["floors"][k], 1)})
-            said = str(g.describe_nearest(G["pawn"].get_actor_location())); f_ = str(g.interact_nearest(G["pawn"].get_actor_location()))
-            x = yield from settle(30.0)
-            rides.append({"to": 0, "said": said, "f": f_, "lift_at": x["at"] if x else None, "her_z_over_floor": round(G["pawn"].get_actor_location().z - L["floors"][0], 1)})
+                rides.append({"to": k, "said": said, "f": f_, "panel": floors_, "sent": sent, "lift_at": x["at"] if x else None, "her_z_over_floor": round(hz - L["floors"][k], 1)})
             res["rides"] = rides
             # (from floor 2's landing: the gate holds her while it is at the street, then F calls it up)
             r0 = d["routes"][b][0]
@@ -5233,9 +5244,9 @@ def step_heaven20_lift():
     finally:
         quiet(False)
     n = len(L["floors"]) if L else 0
-    ok = L is not None and L["platform"] and len(rides) == n and all(r["lift_at"] == r["to"] and 60 < r["her_z_over_floor"] < 130 for r in rides) \
+    ok = L is not None and L["platform"] and len(rides) == n and all(r["lift_at"] == r["to"] and r["f"] == "lift panel" and r["sent"] and len(r["panel"]) == n and 60 < r["her_z_over_floor"] < 130 for r in rides) \
         and res.get("gate", {}).get("nearest_to_shaft_middle_cm", 0) > 170 and abs(res.get("gate", {}).get("lowest_over_floor", -999) - 92) < 40 \
-        and res.get("edge", {}).get("said_at_edge", "").startswith("ride") is False and res.get("edge", {}).get("said_at_middle", "").startswith("ride") \
+        and res.get("edge", {}).get("said_at_edge", "").startswith("choose") is False and res.get("edge", {}).get("said_at_middle", "") == "choose a floor" \
         and res.get("call", {}).get("lift_at") == k2 and res.get("call", {}).get("f") == "lift called" \
         and res.get("stepped_on", {}).get("off_cm", 999) < 60 and 60 < res.get("stepped_on", {}).get("her_z_over_floor", 0) < 130
     step_result("heaven20_lift", bool(ok), **res)
@@ -7894,10 +7905,14 @@ def step_tower24_lifts():
             if x["at"] != 0:
                 put(V(sh.x + 330, dy, 0), z=L["floors"][0]); g.interact_nearest(G["pawn"].get_actor_location()); yield from settle(i, 30.0)
             put(V(sh.x, sh.y, 0), z=L["floors"][0]); yield from wait(1.0)
-            for k in list(range(1, len(L["floors"]))) + [0]:
-                said = str(g.describe_nearest(G["pawn"].get_actor_location())); f_ = str(g.interact_nearest(G["pawn"].get_actor_location()))
-                x = yield from settle(i, 30.0)
-                rides.append({"to": k, "said": said, "f": f_, "at": x["at"], "her_z_over": round(G["pawn"].get_actor_location().z - L["floors"][k], 1)})
+            nf = len(L["floors"]); H_ = tower24()["tower"]["storey"]
+            fname = lambda k_: "the lobby" if k_ == 0 else f"floor {round(L['floors'][k_] / H_)}"
+            # (the list of 2026-12-01: the panel; the express is ridden to its ends, the local lift floor by floor)
+            for k in ([nf - 1, 0] if L["express"] else list(range(1, nf)) + [0]):
+                said = str(g.describe_nearest(G["pawn"].get_actor_location()))
+                f_, floors_, sent = ride_panel21(fname(k))
+                x = yield from settle(i, 40.0)
+                rides.append({"to": k, "said": said, "f": f_, "panel": floors_, "sent": sent, "at": x["at"], "her_z_over": round(G["pawn"].get_actor_location().z - L["floors"][k], 1)})
             res["express" if L["express"] else "local"] = rides
         # (the local lift at the lobby: on floor 2 its door keeps her out, then F calls it)
         L = d["lifts"][0]; sh = L["shaft"]; k2 = min(2, len(L["floors"]) - 1)
@@ -7926,8 +7941,8 @@ def step_tower24_lifts():
         shot("t24_lift"); yield from rwait(1.2)
     finally:
         quiet(False)
-    def good(rs, n): return len(rs) == n and all(r_["f"] == "lift ride" and r_["at"] == r_["to"] and 75 < r_["her_z_over"] < 110 for r_ in rs)
-    ok = good(res.get("local", []), len(d["lifts"][0]["floors"])) and good(res.get("express", []), 2) and res["gate"]["nearest_x_to_shaft_cm"] > 100 \
+    def good(rs, n): return len(rs) == n and all(r_["f"] == "lift panel" and r_["sent"] and r_["at"] == r_["to"] and 75 < r_["her_z_over"] < 110 for r_ in rs)
+    ok = good(res.get("local", []), len(d["lifts"][0]["floors"])) and good(res.get("express", []), 2) and all(len(r_["panel"]) == 2 for r_ in res.get("express", [])) and res["gate"]["nearest_x_to_shaft_cm"] > 100 \
         and res["gate"]["lowest_over_floor"] > 60 and res["call"]["f"] == "lift called" and res["call"]["at"] == res["call"]["floor"] and res["stepped_on"]["off_cm"] < 60 \
         and res["express_call"]["said"] == "call the express lift" and res["express_call"]["at"] == 0
     step_result("tower24_lifts", bool(ok), **res)
@@ -10759,3 +10774,224 @@ def step_minimap21():
 
 
 STEPS["minimap21"] = step_minimap21
+
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 3: Heaven
+def flicker21(name, at, rot, fov=70.0):
+    r = str(G["gen"].capture_flicker21(at, rot, fov, 960, 540, SHOTS, f"bs_{TAG}_{name}", 40)).split("|")
+    R.setdefault("shots", []).append(f"bs_{TAG}_{name}_0.png")
+    return {"changed": int(r[0]), "patch": int(r[1]), "share": float(r[2])} if len(r) > 2 else {"none": True}
+
+
+def step_shimmer21():
+    """the list of 2026-12-01: "in the city of heaven, some corners, floors, and panels in heaven have shimmering aberrations where the
+    texture shifts constantly" and "in citizens' homes, the floor of the lift shimmers": two faces on one plane are drawn in turn as the
+    view moves. Each view pictured twice in base colour, the camera 5 mm aside (RD/RDList21h.cpp CaptureFlicker21): the patches of pixels
+    that swap (an edge moves a pixel, a z-fight swaps an area). Views: a home's lift platform at the street from above, a core's stair from
+    its foot, a skyscraper's storeys from the street, and a control view of a plain street; each under 0.1 % of the frame in patches"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        d = storeys20()
+        b, c = tallest_core20(d)
+        L = next((x for x in d["lifts"] if x["bld"] == b), None)
+        if L:
+            sh = L["shaft"]; z0 = L["floors"][0]
+            put(V(sh.x + 400, sh.y, 0), z=z0); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            res["lift_platform"] = flicker21("shimmer21_lift", V(sh.x + 60, sh.y + 60, z0 + 170), unreal.Rotator(roll=0, pitch=-70, yaw=225))
+            rt = d["routes"][b]
+            if len(rt) >= 4:
+                f0 = rt[3]
+                res["stair"] = flicker21("shimmer21_stair", V(f0.x, f0.y, f0.z + 170), unreal.Rotator(roll=0, pitch=-35, yaw=math.degrees(math.atan2(rt[4].y - f0.y, rt[4].x - f0.x)) if len(rt) > 4 else 0))
+        # (a skyscraper from the street: the storeys' joints)
+        tw = [x for x in blds() if x["kind"] == "skyscraper"]
+        if tw:
+            t0 = tw[0]; dv = V(t0["door"].x - t0["c"].x, t0["door"].y - t0["c"].y, 0); n = math.hypot(dv.x, dv.y) or 1.0
+            st = V(t0["door"].x + dv.x / n * 2500, t0["door"].y + dv.y / n * 2500, 300)
+            yaw = math.degrees(math.atan2(-dv.y, -dv.x))
+            res["tower"] = flicker21("shimmer21_tower", st, unreal.Rotator(roll=0, pitch=22, yaw=yaw), 50.0)
+        sq = place("square")
+        if sq: res["control_square"] = flicker21("shimmer21_square", V(sq.x, sq.y, 600), unreal.Rotator(roll=0, pitch=-25, yaw=0))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    views = [v for k, v in res.items() if isinstance(v, dict) and "share" in v]
+    ok = "error" not in res and len(views) >= 4 and all(v["share"] < 0.001 for v in views)
+    step_result("shimmer21", ok, **res)
+
+
+STEPS["shimmer21"] = step_shimmer21
+
+
+def step_cars21():
+    """the list of 2026-12-01: "in heaven, some of the NPC body parts stick out of the vehicles (heads, feet, etc). scale the vehicles large
+    enough so that the biggest NPCs can fit into them": every moving car and bus with its driver (and the bus's seated riders): the body's
+    head bone under the car's roof (a trace up from the head meets the car within 40 cm), its feet over the ground (the car's floor), the
+    head's top inside the car's box; the cars' sizes against 954's record; pictures of three cars beside them"""
+    g = G["gen"]; res = {"cars": []}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(4.0)
+        cars = [c for c in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar")]
+        drivers = [c for c in S.get_components_by_tag(unreal.SkeletalMeshComponent, "HeavenDriver23")]
+        res["n_cars"] = len(cars); res["n_drivers"] = len(drivers)
+        shots = 0
+        for dv in drivers[:40]:
+            par = dv.get_attach_parent()
+            car = next((c for c in cars if c.get_attach_parent() == par), None)
+            if not car: continue
+            hd = dv.get_socket_location("head"); fl = dv.get_socket_location("foot_l"); fr = dv.get_socket_location("foot_r")
+            o, e, _ = unreal.SystemLibrary.get_component_bounds(car)
+            up = car.line_trace_component(V(hd.x, hd.y, hd.z), V(hd.x, hd.y, hd.z + 200), True, False, False)
+            upz = up[1].z if up and up[0] else None
+            r = {"car": car.get_editor_property("static_mesh").get_name(), "head_z_over_ground": round(hd.z - (o.z - e.z), 1), "car_top_over_ground": round(2 * e.z, 1),
+                 "roof_over_head_cm": round(upz - hd.z, 1) if upz is not None else None, "feet_over_ground": round(min(fl.z, fr.z) - (o.z - e.z), 1)}
+            res["cars"].append(r)
+            if shots < 3 and r["roof_over_head_cm"] is not None:
+                side = V(o.x + 450, o.y + 450, o.z - e.z)
+                put(side, yaw=math.degrees(math.atan2(o.y - side.y, o.x - side.x)), z=o.z - e.z); G["pawn"].set_actor_hidden_in_game(True); yield from wait(0.6)
+                shot(f"cars21_{shots}", "1280x720"); shots += 1; yield from rwait(1.2)
+        p = os.path.join(os.path.dirname(OUT), "heaven", "cars21.json")
+        res["record"] = json.load(open(p, encoding="utf-8")).get("cars") if os.path.exists(p) else None
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    cs = res["cars"]
+    res["heads_out"] = [c for c in cs if c["roof_over_head_cm"] is None or c["roof_over_head_cm"] > 40 or c["head_z_over_ground"] + 12 > c["car_top_over_ground"]]
+    res["feet_under"] = [c for c in cs if c["feet_over_ground"] < 8]
+    ok = "error" not in res and len(cs) >= 10 and not res["heads_out"] and not res["feet_under"] and res.get("record")
+    step_result("cars21", ok, **res)
+
+
+STEPS["cars21"] = step_cars21
+
+
+def step_lift21():
+    """the list of 2026-12-01: "the lifts in heaven don't look like real elevators. there should be double doors that slide open and a way
+    to go either up or down": a home's lift at the street: its doors there open (their gap nearly the opening), every other floor's shut
+    (no gap); F on its car opens its floor panel listing every floor (the street marked); the roof chosen: on the way every floor's doors
+    shut, at the roof the roof's open; the street chosen from there: down; a picture of the doors shut and open"""
+    g = G["gen"]; res = {}; quiet(True)
+    def doors(b_):
+        out = {}
+        for l in g.get_lift_doors21():
+            q = str(l).split("|")
+            out.setdefault(int(q[1]), {})[int(q[2])] = {"alpha": float(q[3]), "gap": float(q[4]), "leaves": int(q[5]) + int(q[6])}
+        return out
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        d = storeys20()
+        b, c = tallest_core20(d)
+        L = next((x for x in d["lifts"] if x["bld"] == b), None)
+        li = L["i"] if L else -1
+        def lift():
+            return next((x for x in storeys20()["lifts"] if x["bld"] == b), None)
+        def settle(secs=30.0):
+            t1 = now()
+            while now() - t1 < secs:
+                yield from wait(0.25)
+                x = lift()
+                if x and not x["moving"] and x["at"] == x["target"]: return x
+            return lift()
+        if L:
+            nf = len(L["floors"]); sh = L["shaft"]
+            if lift()["at"] != 0:
+                put(V(sh.x, sh.y, 0), z=L["floors"][lift()["at"]]); yield from wait(0.5); ride_panel21("the street"); yield from settle()
+            yield from wait(1.5)
+            res["at_street"] = doors(b).get(li)
+            put(V(sh.x, sh.y, 0), z=L["floors"][0]); yield from wait(0.8)
+            res["said_on_car"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            # (the doors on the way: read while it moves)
+            f_, floors_, sent = ride_panel21("the roof")
+            res["panel"] = floors_; res["f"] = f_; res["sent"] = sent
+            mid = []; t1 = now()
+            while now() - t1 < 30.0:
+                yield from wait(0.3)
+                x = lift()
+                if x["moving"]: mid.append(max(v["alpha"] for v in doors(b)[li].values()))
+                elif x["at"] == x["target"]: break
+            yield from wait(1.5)
+            res["moving_max_alpha"] = max(mid) if mid else None
+            res["at_roof"] = doors(b).get(li); res["at"] = lift()["at"]
+            f2, floors2, sent2 = ride_panel21("the street")
+            x = yield from settle(); yield from wait(1.5)
+            res["down"] = {"f": f2, "panel": floors2, "sent": sent2, "at": x["at"]}
+            # (pictures: from the landing of floor 1, the doors shut; at the street, open)
+            ent = d["routes"][b][0]; ev = V(ent.x - sh.x, ent.y - sh.y, 0); n_ = math.hypot(ev.x, ev.y) or 1.0
+            if nf > 2:
+                put(V(sh.x + ev.x / n_ * 450, sh.y + ev.y / n_ * 450, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][1]); G["pawn"].set_actor_hidden_in_game(True); yield from wait(0.8)
+                shot("lift21_shut", "1280x720"); yield from rwait(1.2)
+            put(V(sh.x + ev.x / n_ * 450, sh.y + ev.y / n_ * 450, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][0]); yield from wait(0.8)
+            shot("lift21_open", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    st, rf = res.get("at_street") or {}, res.get("at_roof") or {}
+    def opened(m, k): return m.get(k, {}).get("alpha", 0) > 0.99 and m.get(k, {}).get("gap", 0) > 200
+    def shut(m, k): return m.get(k, {}).get("alpha", 1) < 0.01 and m.get(k, {}).get("gap", 1) <= 1
+    n = len(st)
+    ok = ("error" not in res and n >= 2 and opened(st, 0) and all(shut(st, k) for k in range(1, n)) and res.get("said_on_car") == "choose a floor"
+          and res.get("f") == "lift panel" and res.get("sent") and len(res.get("panel", [])) == n + 1 and (res.get("moving_max_alpha") or 0) < 0.05
+          and res.get("at") == n and all(shut(rf, k) for k in range(n)) and res.get("down", {}).get("at") == 0)
+    step_result("lift21", ok, **res)
+
+
+STEPS["lift21"] = step_lift21
+
+
+def step_tower21():
+    """the list of 2026-12-01: "in the heaven towers, if the express lift isn't already at the floor you're on, there's no way to call it":
+    in a tower, the express at the lobby; from its door on floor 2 F says "call the express lift" and calls it there; its doors there open
+    when it comes; on its car F's panel offers the lobby, the top and the floor it stands at; the top chosen: it goes there; the local lift's
+    doors and the express's shut while they are away; a picture of the express's doors open on floor 2"""
+    res = {}
+    yield from tower24_in()
+    g = G["gen"]; d = tower24(); quiet(True)
+    def lifts():
+        out = {}
+        for l in g.get_tower_lifts21():
+            q = str(l).split("|")
+            if q[0] == "towerlift": out[int(q[1])] = {"express": q[2] == "1", "floors": int(q[3]), "at": int(q[4]), "target": int(q[5]), "moving": q[6] == "1", "doors": {}}
+            elif q[0] == "towerdoor": out[int(q[1])]["doors"][int(q[2])] = {"alpha": float(q[3]), "gap": float(q[4])}
+        return out
+    def settle(i, secs=40.0):
+        t1 = now()
+        while now() - t1 < secs:
+            yield from wait(0.25)
+            x = lifts()[i]
+            if not x["moving"] and x["at"] == x["target"]: return x
+        return lifts()[i]
+    try:
+        E = d["lifts"][1]; H_ = d["tower"]["storey"]
+        res["floors"] = lifts()[1]["floors"]
+        k2 = min(2, res["floors"] - 1)
+        put(V(E["door"].x + 120, E["door"].y, 0), yaw=180.0, z=k2 * H_); yield from wait(0.8)
+        res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        x = yield from settle(1); yield from wait(1.5)
+        res["came_to"] = x["at"]; res["doors_here"] = lifts()[1]["doors"].get(k2)
+        G["pawn"].set_actor_hidden_in_game(True); yield from wait(0.5); shot("tower21_express_open", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        best, z = yield from walk20(V(E["shaft"].x, E["door"].y, 0), 5.0, 60.0)
+        res["on_car_cm"] = best
+        f_, floors_, sent = ride_panel21(f"floor {res['floors'] - 1}")
+        res["panel"] = floors_; res["panel_f"] = f_; res["sent"] = sent
+        x = yield from settle(1, 60.0); yield from wait(1.5)
+        res["went_to"] = x["at"]
+        lf = lifts(); res["doors_open"] = {i: [k for k, v in lf[i]["doors"].items() if v["alpha"] > 0.5] for i in lf}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    n = res.get("floors", 0)
+    ok = ("error" not in res and res.get("said") == "call the express lift" and res.get("f") == "lift called" and res.get("came_to") == k2
+          and (res.get("doors_here") or {}).get("alpha", 0) > 0.99 and res.get("panel_f") == "lift panel" and len(res.get("panel", [])) == 3
+          and res.get("went_to") == n - 1 and res["doors_open"].get(1) == [n - 1] and len(res["doors_open"].get(0, [])) == 1)
+    step_result("tower21", ok, **res)
+
+
+STEPS["tower21"] = step_tower21

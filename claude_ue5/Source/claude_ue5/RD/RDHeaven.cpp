@@ -186,8 +186,12 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 		const int32 Floors = 4 + (int32)(B.Seed % 7u);
 		float Z = Top + 30.f;
 		const float Step = FMath::Max((float)Mid->Size.Z - 22.f, 100.f);
+		// (the list of 2026-12-01: "some corners, floors, and panels in heaven have shimmering aberrations": each storey's piece overlaps the
+		// one under it by 22 cm, their faces on the same planes there; every other storey is drawn 2 cm wider each way, so the band where they
+		// meet is the wider one's face alone)
+		const float Gx = 1.f + 4.f / FMath::Max(Nx * M, 100.f), Gy = 1.f + 4.f / FMath::Max(Ny * M, 100.f);
 		for (int32 K = 0; K < Floors; ++K, Z += Step)
-			AddPiece(TEXT("Heaven.TowerMid"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, 0.f, 0.f, Z), FVector(Fx, Fy, 1.f)), true);
+			AddPiece(TEXT("Heaven.TowerMid"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, 0.f, 0.f, Z), FVector(Fx * (K % 2 ? Gx : 1.f), Fy * (K % 2 ? Gy : 1.f), 1.f)), true);
 		if (TopP) AddPiece(TEXT("Heaven.TowerTop"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, 0.f, 0.f, Z), FVector(Fx, Fy, 1.f)), true);
 		HeavenTallestZ = FMath::Max(HeavenTallestZ, Z + (TopP ? (float)TopP->Size.Z : 0.f));
 	}
