@@ -41,6 +41,9 @@ public:
 	/** the list of 2026-11-20's eleventh phase: the major roads' segments the big map drew by tier in its last frame, "x m|y m|r|g|b" (tests: the map itself, PR #103's review) */
 	TArray<FString> RoadsDrawn15;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") TArray<FString> GetRoadsDrawn15() const { return RoadsDrawn15; }
+	/** the list of 2026-12-01: the town minimap's last frame: its buildings drawn with Heaven's modern pictograms, and with the old ones (tests) */
+	int32 TownMiniModern21 = 0, TownMiniOld21 = 0, TownMiniModernLast21 = 0, TownMiniOldLast21 = 0;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") FString GetTownMinimapSymbols21() const { return FString::Printf(TEXT("%d|%d"), TownMiniModernLast21, TownMiniOldLast21); }
 	/** the list of 2026-11-26's second phase (RDList17.cpp): the minimap drawn on whole pixels; tests: "<town|wild|tactical>|<base x>|<base y>|<snapped 0/1>|<wall
 	 *  line px>|<clip y>|<centre x>|<centre y>" of the last frame's minimap (the base is where the world's origin lands on the screen: whole pixels when snapped) */
 	FString MinimapState17;

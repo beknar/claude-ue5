@@ -701,3 +701,8 @@ The user's words: "eventually opening up into a wider open world that uses the A
 - **Pictures**: one from each tier's first clearing.
 - **The packaged game**: `package_mistward.ps1`'s `fortress_open` run goes down into the fortress and opens tier 3 round her on a free tile (`-RDOpen27`); its mark is written once the sky is up.
 - **What could not be measured**: whether the world reads as alien to a player; the pictures show rock spires, white ice formations and dead trees under a violet sky over brown ground.
+
+## The list of 2026-12-01, its first PR: the minimap's pictograms and the cemetery's gate
+
+- "in heaven, the city mini-map still displays the archaic map symbols. use the more modern ones for the mini-map only in that city": the minimap's buildings take Heaven's pictograms (`HeavenMapSymbol16`, as the big map and the papyrus map do) and its quest board `hvmap_board`, in Heaven only (`RDTownHUD.cpp`'s `DrawTownMinimap`). Measured (`884 minimap21`, test_l21c): stood 12 m from four trades in Heaven, 3 to 5 buildings drawn with the pictograms and none with the old pictures; in Brokenspire 1 to 3 with the old ones, none with Heaven's. The teleport circle keeps its rune picture (Heaven has a circle too, and no modern picture for it).
+- "there is no collision layer for the cemetary gates in heaven": the cemetery's gate is a gate on a hinge, shut and solid, opened with F, in every town (`docs/levels/brokenspire.md`).

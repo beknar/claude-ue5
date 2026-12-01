@@ -3582,6 +3582,7 @@ public:
 	bool bTownSatLit = false;
 	float TownSatWait = 0.f, TownSatHourWas = 0.f;
 	double TownSatMs = 0.0;
+	float TownSatAbove21 = -1.f;          // (the list of 2026-12-01: the highest of the town on the ground, over its section, cm)
 	TArray<TPair<TWeakObjectPtr<class UInstancedStaticMeshComponent>, FIntPoint>> TownSatCulls;
 	int32 TownSatHidden = 0;
 	void TickTownSatellite(float Dt);
@@ -3851,6 +3852,11 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") float GetWildRunApplied() const { return WildRunApplied; }
 	static float WildRunSpeedChoice(float Asked);
 	void TickWildRunSpeed(APawn* P);
+	/** the list of 2026-12-01 (RDWild8.cpp): rd.RunSpeed, her run speed on every map (the towns, the castle, the dungeons, the
+	 *  wilds); rd.WildRunSpeed still sets it in the wilds and their towns. -RDRunSpeed= on the command line */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") void SetRunSpeed21(float Factor);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") float GetRunSpeed21() const;
+	void TickRunSpeed21(APawn* P);
 	float WildRunApplied = 1.f, WildRunBaseAccel = 1200.f, WildRunBaseBrake = 1000.f, WildRunLogged = 1.f;
 	/** the movement the run speed was applied to (a new pawn's is applied again from its own base) */
 	TWeakObjectPtr<UObject> WildRunMove;

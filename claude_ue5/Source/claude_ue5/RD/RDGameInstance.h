@@ -309,6 +309,7 @@ public:
 	FString FinalShowGo, FinalShowDone, FinalShowReady;
 	/** -RDTownGo has been read (once a game instance) */
 	bool bTownGoRead = false;
+	bool bRunCmdRead21 = false;          // (the list of 2026-12-01: -RDRunSpeed / -RDWildRunSpeed read once a game, RDWild8.cpp)
 	/** -RDAllKeys (every dungeon's way open: the packaged game's runs) has been read (once a game instance) */
 	bool bAllKeysRead = false;
 	/** every dungeon's way open (-RDAllKeys, DebugAllDungeonKeys): never saved (PR #31's review: as a counter it went into the saves) */

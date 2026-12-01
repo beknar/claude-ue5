@@ -2972,7 +2972,10 @@ void ARDHUD::DrawHotbar(float Sc)
 			const FVector2D A(X0 + Si * (S + Gp), Y0), B = A + FVector2D(S);
 			const int32 Cnt = Cb->GetItemCount(QIt);
 			const bool bReady = Cb->GetReadyAbility() == Qs[Q];
-			const bool bHeld = (Cb->IsTorchHeld() && Cb->GetTorchItem() == QIt) || Cb->GetWornShield() == QIt;
+			// (the list of 2026-12-01: a set of armour on the bar is held while she wears it, and shows no count (she carries one))
+			const bool bHeld = (Cb->IsTorchHeld() && Cb->GetTorchItem() == QIt) || Cb->GetWornShield() == QIt || Cb->GetWornArmour() == QIt;
+			const int32 QIx = Gen->FindItem(QIt);
+			const bool bArmourQ = QIx >= 0 && Gen->Items[QIx].Kind == ERDItemKind::Armour;
 			if (bSlot) { const FRDUIArt* Sa = UI.Find(TEXT("slot")); UI.Nine(TEXT("slot"), A, B, 12.f * Sc / FMath::Max((float)Sa->Border.X * Sa->Texture->GetSizeX(), 1.f), bReady || bHeld ? FLinearColor(1.15f, 1.05f, 0.85f) : FLinearColor(0.62f, 0.62f, 0.62f)); }
 			else Box(A, B, FLinearColor(0.06f, 0.06f, 0.08f, 0.85f));
 			const FName Ic = ItemIcon(QIt);
@@ -2985,9 +2988,12 @@ void ARDHUD::DrawHotbar(float Sc)
 				UI.TextSize(Ab, Tw, Th, Small, Sc * 1.4f, ERDType::Title);
 				UI.Text(Ab, Tint, (A.X + B.X - Tw) * 0.5f, (A.Y + B.Y - Th) * 0.5f, Small, Sc * 1.4f, ERDType::Title);
 			}
-			const FString Ct = FString::Printf(TEXT("%d"), Cnt);
-			UI.TextSize(Ct, Tw, Th, Small, Sc * 0.9f);
-			UI.Text(Ct, Cnt <= 0 ? FLinearColor(1.f, 0.4f, 0.35f) : FLinearColor(0.95f, 0.92f, 0.8f), B.X - Tw - 5.f * Sc, B.Y - Th - 2.f * Sc, Small, Sc * 0.9f);
+			if (!bArmourQ || Cnt <= 0)
+			{
+				const FString Ct = FString::Printf(TEXT("%d"), Cnt);
+				UI.TextSize(Ct, Tw, Th, Small, Sc * 0.9f);
+				UI.Text(Ct, Cnt <= 0 ? FLinearColor(1.f, 0.4f, 0.35f) : FLinearColor(0.95f, 0.92f, 0.8f), B.X - Tw - 5.f * Sc, B.Y - Th - 2.f * Sc, Small, Sc * 0.9f);
+			}
 			if (bHeld) Frame(A + FVector2D(3.f), B - FVector2D(3.f), FLinearColor(1.f, 0.6f, 0.25f, 0.95f), 2.f * Sc);
 			if (bReady) Frame(A + FVector2D(1.f), B - FVector2D(1.f), FLinearColor(0.55f, 0.85f, 1.f, 0.95f), 2.5f * Sc);
 			UI.Text(URDCombatComponent::SlotLabel(Q), Q < 10 ? FLinearColor(1.f, 0.82f, 0.35f) : FLinearColor(0.6f, 0.55f, 0.4f), A.X + 5.f * Sc, A.Y + 2.f * Sc, Small, Sc * 0.95f, ERDType::Title);

@@ -189,6 +189,9 @@ bool URDCombatComponent::IsQuickableItem(FName Item) const
 		const int32 Si = Generator->FindSpell(Generator->Items[Ix].Spell);
 		return Si >= 0 && Generator->HeroReadsScroll(Generator->Spells[Si].Type);
 	}
+	// (the list of 2026-12-01: "enable ability to put armor into the quick slots": a set her hero can wear (its weight hers and a fit made
+	// for her); used, it goes on (the worn one comes off), used again while worn it comes off, as the inventory does)
+	if (K == ERDItemKind::Armour) return Generator->ArmourRefusal(Generator->Items[Ix], Item.ToString()).IsEmpty();
 	return K == ERDItemKind::Torch || K == ERDItemKind::Light || K == ERDItemKind::Shield || K == ERDItemKind::Healing || K == ERDItemKind::Mana || K == ERDItemKind::Speed
 		|| (K == ERDItemKind::Food && Generator->bQuickUse14);
 }

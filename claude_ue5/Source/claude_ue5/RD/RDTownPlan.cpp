@@ -177,7 +177,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	TownInner = FIntRect(Ground.Min, Ground.Max);
 	TownBorder.Reset(); TownPaths.Reset(); TownRoadMask.Init(0, N * N); TownTowerDoors.Reset(); TownTowerMids.Reset();
 	TownWorks.Reset(); TownPens.Reset(); TownGardens.Reset(); TownSpits.Reset(); TownGrassClumps = 0; TownSmallBushes = 0;
-	TownOvens.Reset(); TownBeds.Reset(); TownFeet.Reset(); TownWindows16.Reset(); TownBldIsm16.Reset(); TownAdults2 = TownHomeKids = TownSquareKidsDropped = 0; TownFoods.Reset(); TownDummies.Reset(); TownPortcullis = -1; TownLevers.Reset(); TownPenGates.Reset(); TownLiftW.Reset(); bTownLiftOn = false;
+	TownOvens.Reset(); TownBeds.Reset(); TownFeet.Reset(); TownWindows16.Reset(); TownBldIsm16.Reset(); TownAdults2 = TownHomeKids = TownSquareKidsDropped = 0; TownFoods.Reset(); TownDummies.Reset(); TownPortcullis = -1; TownLevers.Reset(); TownPenGates.Reset(); TownCemeteryGates21.Reset(); TownLiftW.Reset(); bTownLiftOn = false;
 	CastleStairwell.Reset(); CastleStairRoom = -1; CastleStairFoot = CastleStairTop = FVector::ZeroVector;
 	// (a frame grid of what each tile is taken by: 0 free, 1 road, 2 square, 3 building or its margin, 4 kept clear, 9 outside)
 	TArray<uint8> Use; Use.Init(0, S * S);
@@ -1652,8 +1652,23 @@ int32 ARDSection::BoardedDoorBld(int32 Door) const
 	return -1;
 }
 
+int32 ARDSection::OpenGateAhead21(const FVector& L, const FVector& Dir, float Reach, bool bByMonster)
+{
+	// (the list of 2026-12-01: the cemetery's gate is no door edge (PR #171's review: townsfolk, guards and monsters stopped at it shut): one
+	// within reach ahead is pushed open as a door is)
+	const FVector Ahead = L + Dir.GetSafeNormal2D() * (Reach * 0.6f);
+	for (const int32 Gi : TownCemeteryGates21)
+		if (Doors.IsValidIndex(Gi) && !IsTargetOpen(true, Gi) && FVector::Dist2D(Doors[Gi].Center, Ahead) < 170.f && FMath::Abs(Doors[Gi].Center.Z - L.Z) < 250.f)
+		{
+			ToggleDoor(Gi, L, bByMonster);
+			return Gi;
+		}
+	return -1;
+}
+
 int32 ARDSection::OpenDoorAhead(const FVector& L, const FVector& Dir, float Reach, bool bByMonster)
 {
+	if (OpenGateAhead21(L, Dir, Reach, bByMonster) >= 0) return 0;
 	const FIntPoint Cur = WorldToLocal(L), Ahead = WorldToLocal(L + Dir.GetSafeNormal2D() * Reach);
 	if (Ahead == Cur || FMath::Abs(Ahead.X - Cur.X) + FMath::Abs(Ahead.Y - Cur.Y) != 1) return -1;
 	const int32 Dr = DoorBetween(Cur, Ahead);
@@ -2264,11 +2279,17 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 				const FVector2D D = (P1 - P0).GetSafeNormal();
 				const float Len = FVector2D::Distance(P0, P1);
 				const float FYaw = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)) - 90.f;
+				// (one gate: the segment nearest the side's middle (PR #171's review: the old test passed two of them about one graveyard in five))
+				float GateU = -1.f, GateBest = 1e9f;
+				for (float U = 0.f; U < Len - 10.f; U += Fl) if (FMath::Abs(U + Fl * 0.5f - Len * 0.5f) < GateBest) { GateBest = FMath::Abs(U + Fl * 0.5f - Len * 0.5f); GateU = U; }
 				for (float U = 0.f; U < Len - 10.f; U += Fl)
 				{
 					const FVector2D Q = P0 + D * (U + Fl * 0.5f);
-					const bool bGate = K == GateSide && FMath::Abs(U + Fl * 0.5f - Len * 0.5f) < Fl * 0.6f;
-					AddPieceAt(bGate ? FName(TEXT("Town.FenceGate")) : FName(TEXT("Town.Fence")), FVector(Q, 0.f), FYaw);
+					const bool bGate = K == GateSide && U == GateU;
+					// (the list of 2026-12-01: "there is no collision layer for the cemetary gates": the gate was laid without collision so
+					// she could walk in; it is a gate on a hinge now, shut, opened with F as the pens' are)
+					if (bGate) { CemeteryGate21(FVector(Q - D * (Fl * 0.5f), 0.f), FYaw, Fl); continue; }
+					AddPieceAt(FName(TEXT("Town.Fence")), FVector(Q, 0.f), FYaw);
 				}
 			}
 			AddPieceAt(TEXT("Town.DeadTree"), Sp.At + FVector(R.FRandRange(-300, 300), R.FRandRange(-300, 300), 0), R.FRandRange(0, 360));

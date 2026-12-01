@@ -10507,3 +10507,255 @@ def step_vendors20():
 
 
 STEPS["vendors20"] = step_vendors20
+
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 1
+def run_speed21(seconds=0.8):
+    """her movement's top speed and her speed after `seconds` pushed along the clearest of eight ways (cm/s)"""
+    p = G["pawn"]; mv = p.get_movement_component(); at = p.get_actor_location()
+    best = None
+    for k in range(8):
+        a = math.radians(k * 45.0); d = V(math.cos(a), math.sin(a), 0)
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(at.x, at.y, at.z), V(at.x + d.x * 6000, at.y + d.y * 6000, at.z), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [p], unreal.DrawDebugTrace.NONE, True)
+        free = 6000.0 if not (hit and hit.to_tuple()[0]) else dist2(hit.to_tuple()[4], at)
+        if best is None or free > best[0]: best = (free, d)
+    mv.stop_movement_immediately(); yield from rwait(0.2)
+    t0 = time.time(); top = 0.0
+    while time.time() - t0 < seconds:
+        p.add_movement_input(best[1], 1.0); yield
+        v = p.get_velocity(); top = max(top, math.hypot(v.x, v.y))
+    mv.stop_movement_immediately()
+    return {"max_walk": round(mv.get_editor_property("max_walk_speed"), 1), "top": round(top, 1), "clear_m": round(best[0] / 100, 1)}
+
+
+def step_run21():
+    """the list of 2026-12-01: "in the console, make an option to give much faster run speed in cities, just like in the wilderness":
+    rd.RunSpeed in Brokenspire's square (1, then 5, then 1): her movement's top speed five times, and her speed pushed along the square's
+    clearest way well over twice the 1x one; then in Heaven with rd.RunSpeed 10; rd.WildRunSpeed still works alone; put back"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+    try:
+        sq = place("square")
+        if sq: put(sq, yaw=0.0)
+        yield from rwait(1.0)
+        cv("rd.RunSpeed", 1); cv("rd.WildRunSpeed", 1); yield from rwait(0.6)
+        res["bs_1x"] = yield from run_speed21()
+        cv("rd.RunSpeed", 5); yield from rwait(0.6)
+        res["bs_5x"] = yield from run_speed21(); res["bs_5x"]["got"] = g.get_run_speed21()
+        cv("rd.RunSpeed", 1); yield from rwait(0.6)
+        res["bs_back"] = yield from run_speed21()
+        cv("rd.WildRunSpeed", 3); yield from rwait(0.6)
+        res["bs_wild3"] = yield from run_speed21()
+        cv("rd.WildRunSpeed", 1); yield from rwait(0.6)
+        S = yield from heaven16_in(); refresh(); g = G["gen"]
+        sq = place("square")
+        if sq: put(sq, yaw=0.0)
+        yield from rwait(1.5)
+        res["hv_1x"] = yield from run_speed21()
+        cv("rd.RunSpeed", 10); yield from rwait(0.6)
+        res["hv_10x"] = yield from run_speed21(0.6)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv("rd.RunSpeed", 1); cv("rd.WildRunSpeed", 1); quiet(False)
+    r = lambda a, b: res.get(a, {}).get("max_walk", 0) / max(res.get(b, {}).get("max_walk", 1), 1)
+    ok = ("error" not in res and abs(r("bs_5x", "bs_1x") - 5.0) < 0.05 and abs(r("bs_back", "bs_1x") - 1.0) < 0.02
+          and res["bs_5x"]["top"] > 2.0 * res["bs_1x"]["top"] and abs(r("bs_wild3", "bs_1x") - 3.0) < 0.05
+          and abs(r("hv_10x", "hv_1x") - 10.0) < 0.1 and res["hv_10x"]["top"] > 4.0 * res["hv_1x"]["top"] and res["bs_wild3"]["top"] > 2.0 * res["bs_1x"]["top"])
+    step_result("run21", ok, **res)
+
+
+STEPS["run21"] = step_run21
+
+
+def sat21():
+    st = str(G["gen"].get_town_satellite_state()).split("|")
+    return {"step": int(st[0]), "camera_z": float(st[9]), "above_m": round(float(st[11]) / 100, 1) if len(st) > 11 else None, "captures": int(st[6])}
+
+
+def sat_picture21(name):
+    """the town map's picture from above, exported and measured (luma and edges over the whole and its middle)"""
+    g = G["gen"]; t0 = time.time()
+    while time.time() - t0 < 60 and sat21()["step"] != 3: yield
+    st = sat21()
+    rt = g.get_editor_property("town_satellite_picture")
+    raw = f"bs_{TAG}_{name}.png"; p = os.path.join(SHOTS, raw)
+    if not rt: return {"state": st, "picture": None}
+    if os.path.exists(p): os.remove(p)
+    unreal.RenderingLibrary.export_render_target(G["w"], rt, SHOTS, raw)
+    t1 = time.time(); whole = False; last_n = -1
+    while time.time() - t1 < 60.0 and not whole:
+        yield from rwait(0.5)
+        try:
+            n = os.path.getsize(p)
+            if n == last_n and n > 0:
+                with open(p, "rb") as fh:
+                    fh.seek(max(0, n - 4 * 1024 * 1024)); whole = b"IEND" in fh.read()
+            last_n = n
+        except OSError: pass
+    m = png_measure(p, {"all": (0.0, 0.0, 1.0, 1.0), "middle": (0.4, 0.4, 0.6, 0.6)}) if whole else {}
+    R.setdefault("shots", []).append(raw)
+    return {"state": st, "luma": {k: v[0] for k, v in m.items()}, "edges": {k: v[1] for k, v in m.items()}}
+
+
+def step_map21():
+    """the list of 2026-12-01: "when enabling closed structures, all of the town maps have a black background. they should revert to their
+    previous colored/textured background": Brokenspire on one seed built Immersive, then Closed, then Closed with the capture's old height
+    (rd.TownSatBounds21 0: the section's whole box, which Closed's insides 20 km up stretch): the map's picture from above taken each time,
+    its camera's height over the town; M open, the map as drawn pictured and its middle's brightness and structure read. Immersive and
+    Closed alike and in colour, the camera under 1 km; the old rule's camera 20 km up and its map dark"""
+    g = G["gen"]; res = {}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    try:
+        # (in Brokenspire: a step before may have left her in another town)
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Brokenspire" and st[2] == "0" and st[3] == "1"): yield from to_town("Brokenspire"); refresh()
+        yield from rwait(2.0); res.setdefault("town_state", []).append(str(G["gen"].get_wild_town_state()))
+        seed0 = G["gi"].get_editor_property("town_seed")
+        for mode, nm, old in ((0, "immersive", 1), (1, "closed", 1), (1, "closed_old", 0)):
+            unreal.SystemLibrary.execute_console_command(G["w"], f"rd.TownSatBounds21 {old}")
+            set_structures17(mode); G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built(); g = G["gen"]
+            t0 = time.time()
+            while time.time() - t0 < 60 and sat21()["step"] != 3: yield
+            r = {"state": sat21()}
+            r["section_z"] = section().get_actor_location().z
+            r["camera_over_m"] = round((r["state"]["camera_z"] - r["section_z"]) / 100, 1)
+            sq = place("square")
+            if sq: put(sq, yaw=0.0)
+            g.set_map_open(True); yield from rwait(1.5)
+            r["drawn_satellite"] = "town_satellite" in {str(x) for x in G["pc"].get_hud().get_art_drawn()}
+            shot(f"map21_{nm}", "1280x720"); yield from rwait(2.5)
+            g.set_map_open(False); yield from rwait(0.5)
+            p = os.path.join(SHOTS, f"bs_{TAG}_map21_{nm}.png")
+            if os.path.exists(p):
+                m = png_measure(p, {"map": (0.3, 0.15, 0.7, 0.85)}); r["luma"], r["edges"] = m["map"]
+            res[nm] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: G["gen"].set_map_open(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.TownSatBounds21 1")
+        set_structures17(cv0); quiet(False)
+    def good(r): return r and r.get("luma", 0) > 60 and r.get("edges", 0) > 3 and r.get("camera_over_m", 1e9) < 1000 and r.get("drawn_satellite")
+    im, cl, od = res.get("immersive"), res.get("closed"), res.get("closed_old")
+    ok = ("error" not in res and good(im) and good(cl) and abs(im["luma"] - cl["luma"]) < 15 and abs(im["state"]["camera_z"] - cl["state"]["camera_z"]) < 5
+          and od and od.get("camera_over_m", 0) > 10000)
+    res["old_rule_dark"] = bool(od and od.get("luma", 999) < cl.get("luma", 0) - 20) if od and cl else None
+    step_result("map21", ok, **res)
+
+
+STEPS["map21"] = step_map21
+
+
+def gate_walk21(gate, centre):
+    """from 1.6 m outside the cemetery's gate, pushed toward the graveyard's middle for 2.5 s: whether she got inside (past the gate's
+    line toward the middle), and how far she got"""
+    p = G["pawn"]; d = V(centre.x - gate.x, centre.y - gate.y, 0); n = math.hypot(d.x, d.y) or 1.0; d = V(d.x / n, d.y / n, 0)
+    put(V(gate.x - d.x * 160, gate.y - d.y * 160, gate.z - 60), yaw=math.degrees(math.atan2(d.y, d.x)))
+    p.get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
+    t0 = time.time()
+    while time.time() - t0 < 2.5:
+        p.add_movement_input(d, 0.5); yield
+    at = p.get_actor_location()
+    past = (at.x - gate.x) * d.x + (at.y - gate.y) * d.y
+    return {"past_gate_cm": round(past, 1), "inside": past > 40.0}
+
+
+def step_gate21():
+    """the list of 2026-12-01: "there is no collision layer for the cemetary gates in heaven": the cemetery's gate is shut and stops her
+    (pushed at it from outside she stays out), F at it opens it (its prompt names a gate) and she walks in, F again shuts it; in
+    Brokenspire and in Heaven; pictures"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        for town in ("Brokenspire", "Heaven"):
+            if town == "Heaven": yield from heaven16_in(); refresh(); g = G["gen"]
+            # (the loading cover holds her input until the town has settled (l21d: in a run's first step she never moved))
+            t0 = time.time()
+            while time.time() - t0 < 120 and G["gen"].is_cover_up16(): yield from rwait(0.5)
+            yield from rwait(3.0)
+            gy = [s for s in spots() if s["kind"] == "graveyard"]
+            gl = improve().get("cemeterygate", [])
+            r = {"gates": len(gl), "graveyards": len(gy)}
+            if gl and gy:
+                q = gl[0]; gi = int(q[0]); gc = V(float(q[2]), float(q[3]), float(q[4]))
+                ctr = min(gy, key=lambda s: dist2(s["at"], gc))["at"]
+                r["shut"] = yield from gate_walk21(gc, ctr)
+                # (its box over its whole height (PR #171's review: half of it had stood under the ground): rays across the shut gate at 40 cm and
+                # at 1.6 m over the ground meet it)
+                dn = V(ctr.x - gc.x, ctr.y - gc.y, 0); nn = math.hypot(dn.x, dn.y) or 1.0; dn = V(dn.x / nn, dn.y / nn, 0)
+                r["blocks_at"] = {}
+                for hz in (40.0, 160.0):
+                    a_ = V(gc.x - dn.x * 150, gc.y - dn.y * 150, gc.z - 60 + hz); b_ = V(gc.x + dn.x * 150, gc.y + dn.y * 150, gc.z - 60 + hz)
+                    h_ = unreal.SystemLibrary.line_trace_single(G["w"], a_, b_, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    r["blocks_at"][int(hz)] = bool(h_ and h_.to_tuple()[0])
+                shot(f"gate21_{town}_shut", "1280x720"); yield from rwait(1.0)
+                d = V(ctr.x - gc.x, ctr.y - gc.y, 0); n = math.hypot(d.x, d.y) or 1.0
+                put(V(gc.x - d.x / n * 120, gc.y - d.y / n * 120, gc.z - 60)); yield from rwait(0.3)
+                r["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+                g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(1.6)
+                r["opened"] = [x for x in improve()["cemeterygate"] if x[0] == q[0]][0][1] == "1"
+                r["open"] = yield from gate_walk21(gc, ctr)
+                shot(f"gate21_{town}_open", "1280x720"); yield from rwait(1.0)
+                put(V(gc.x - d.x / n * 120, gc.y - d.y / n * 120, gc.z - 60)); yield from rwait(0.3)
+                g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(1.6)
+                r["shut_again"] = [x for x in improve()["cemeterygate"] if x[0] == q[0]][0][1] == "0"
+            res[town] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    def good(r): return r and r.get("gates", 0) == 1 and not r["shut"]["inside"] and all(r.get("blocks_at", {}).values()) and len(r.get("blocks_at", {})) == 2 and "gate" in r.get("prompt", "").lower() and r["opened"] and r["open"]["inside"] and r["shut_again"]
+    ok = "error" not in res and good(res.get("Brokenspire")) and good(res.get("Heaven"))
+    step_result("gate21", ok, **res)
+
+
+STEPS["gate21"] = step_gate21
+
+
+def step_minimap21():
+    """the list of 2026-12-01: "in heaven, the city mini-map still displays the archaic map symbols. use the more modern ones for the
+    mini-map only in that city": stood 12 m from each of four trade buildings of Heaven, the minimap's buildings are drawn with Heaven's
+    pictograms and none with the old ones; in Brokenspire, before four of its trades, none with Heaven's; a picture of each"""
+    g = G["gen"]; res = {"Brokenspire": [], "Heaven": []}; quiet(True)
+    def visit(town):
+        hud = G["pc"].get_hud()
+        trades = [b for b in blds() if b["kind"] not in ("home", "castle") and b["state"] == 0][:4]
+        for i, b in enumerate(trades):
+            d = V(b["door"].x - b["c"].x, b["door"].y - b["c"].y, 0); n = math.hypot(d.x, d.y) or 1.0
+            put(V(b["door"].x + d.x / n * 1200, b["door"].y + d.y / n * 1200, 0), yaw=math.degrees(math.atan2(-d.y, -d.x)))
+            yield from rwait(1.0)
+            a_, o_ = (int(x) for x in str(hud.get_town_minimap_symbols21()).split("|"))
+            res[town].append({"kind": b["kind"], "modern": a_, "old": o_})
+            if i == 0: shot(f"minimap21_{town.lower()}", "1280x720"); yield from rwait(1.2)
+    try:
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Brokenspire" and st[2] == "0" and st[3] == "1"): yield from to_town("Brokenspire"); refresh()
+        yield from rwait(2.0); res.setdefault("town_state", []).append(str(G["gen"].get_wild_town_state()))
+        yield from visit("Brokenspire")
+        yield from heaven16_in(); refresh(); g = G["gen"]
+        yield from visit("Heaven")
+        res["heaven_drawn"] = sorted({str(x) for x in G["pc"].get_hud().get_art_drawn()} & {"hvmap_board", "mapicon_board"})
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    hv, bs = res["Heaven"], res["Brokenspire"]
+    ok = ("error" not in res and len(hv) >= 3 and sum(x["modern"] for x in hv) >= 3 and all(x["old"] == 0 for x in hv)
+          and len(bs) >= 3 and all(x["modern"] == 0 for x in bs) and sum(x["old"] for x in bs) >= 3)
+    step_result("minimap21", ok, **res)
+
+
+STEPS["minimap21"] = step_minimap21

@@ -17,8 +17,10 @@
 #include "Kismet/KismetRenderingLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDTownSat, Log, All);
+static TAutoConsoleVariable<int32> CVarRDTownSatBounds21(TEXT("rd.TownSatBounds21"), 1, TEXT("The town map's picture from above taken over what stands on the ground (1), or over the section's whole box (0: before the list of 2026-12-01, 20 km up in Closed Structures)"));
 
 void ARDDungeonGenerator::TickTownSatellite(float Dt)
 {
@@ -86,7 +88,36 @@ void ARDDungeonGenerator::TickTownSatellite(float Dt)
 		TownSatCap->OrthoWidth = TownSatHalf * 2.f;
 		// (straight down from above everything the town has (its highest tower, 10 m more; 50 m at least): the picture's up
 		// is the world's +X (north, the map's up), its right +Y)
-		const FBox Bb = S->GetComponentsBoundingBox(true);
+		// (the list of 2026-12-01: "when enabling closed structures, all of the town maps have a black background": Closed Structures lifts
+		// the buildings' insides 20 km up in the same section (RDList30.cpp), so the section's whole box put the camera 20 km over the town.
+		// The town's highest is read from what stands on the ground only: a component whose box reaches over half the lift is left out)
+		const double Half30 = S->GetActorLocation().Z + ARDSection::Far30Up * 0.5;
+		FBox Bb(ForceInit);
+		{
+			TInlineComponentArray<UPrimitiveComponent*> Pcs(S);
+			for (const UPrimitiveComponent* Pc : Pcs)
+			{
+				if (!Pc || !Pc->IsRegistered()) continue;
+				const FBox B = Pc->Bounds.GetBox();
+				if (!B.IsValid) continue;
+				if (B.Max.Z < Half30) { Bb += B; continue; }
+				// (a shared instanced component holding a lifted instance reaches up there whole: its instances on the ground counted one by one
+				// (PR #171's review: a whole piece's walls left out undercounted the town's tallest))
+				if (const UInstancedStaticMeshComponent* Ic = Cast<UInstancedStaticMeshComponent>(Pc); Ic && Ic->GetStaticMesh() && B.Min.Z < Half30)
+				{
+					const FBox Mb = Ic->GetStaticMesh()->GetBoundingBox();
+					for (int32 I = 0; I < Ic->GetInstanceCount(); ++I)
+					{
+						FTransform X; Ic->GetInstanceTransform(I, X, true);
+						const FBox Ib = Mb.TransformBy(X);
+						if (Ib.Max.Z < Half30) Bb += Ib;
+					}
+				}
+			}
+		}
+		// (rd.TownSatBounds21 0: the section's whole box as before, for the tests' with and without)
+		if (IConsoleVariable* Cv = IConsoleManager::Get().FindConsoleVariable(TEXT("rd.TownSatBounds21")); Cv && Cv->GetInt() == 0) Bb = S->GetComponentsBoundingBox(true);
+		TownSatAbove21 = Bb.IsValid ? (float)(Bb.Max.Z - S->GetActorLocation().Z) : -1.f;
 		const float CamZ = FMath::Max(S->GetActorLocation().Z + 5000.f, Bb.IsValid ? (float)Bb.Max.Z + 1000.f : 0.f);
 		TownSatCap->SetWorldLocationAndRotation(FVector(TownSatCenter.X, TownSatCenter.Y, CamZ), FRotator(-90.f, 0.f, 0.f));
 		// (everything that moves or comes and goes is a mark of the map's own, not baked into the picture)
@@ -130,6 +161,6 @@ void ARDDungeonGenerator::ReleaseTownSatHold()
 
 FString ARDDungeonGenerator::GetTownSatelliteState() const
 {
-	return FString::Printf(TEXT("%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%.0f|%d"), TownSatStep, TownSatellitePicture ? TownSatellitePicture->SizeX : 0, TownSatCenter.X, TownSatCenter.Y, TownSatHalf, TownSatMs, TownSatCaptures,
-		TownSatHidden, TownSatellitePicture && TownSatellitePicture->bAutoGenerateMips ? 1 : 0, TownSatCap ? TownSatCap->GetComponentLocation().Z : 0.0, TownSatCulls.Num());
+	return FString::Printf(TEXT("%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%.0f|%d|%.0f"), TownSatStep, TownSatellitePicture ? TownSatellitePicture->SizeX : 0, TownSatCenter.X, TownSatCenter.Y, TownSatHalf, TownSatMs, TownSatCaptures,
+		TownSatHidden, TownSatellitePicture && TownSatellitePicture->bAutoGenerateMips ? 1 : 0, TownSatCap ? TownSatCap->GetComponentLocation().Z : 0.0, TownSatCulls.Num(), TownSatAbove21);
 }

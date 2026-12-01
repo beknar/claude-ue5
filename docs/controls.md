@@ -24,6 +24,7 @@ The game is the packaged one (`pipeline/package_mistward.ps1`): the hero menu, B
 | Run | Shift held; R switches walk / run | LT switches walk / run |
 | Quick bar | 1 to 0 use the first ten slots (an ability goes off at once) | D-pad left / right: the next or previous filled slot (an ability is made ready, the attack button makes it) |
 | A potion or food made ready on the quick bar | the left mouse button uses one (2026-11-16: every hero; food may go on the bar) | RB uses one |
+| A set of armour on the quick bar (2026-12-01) | its number key, or made ready and the attack button: puts it on (the worn set comes off), and again takes it off; only sets her hero can wear go on the bar | the same, by the D-pad and RB |
 | The last 20 messages | L opens and shuts them (2026-11-16) | D-pad down |
 | Call her horse | J (2026-11-16: anywhere but a dungeon) | D-pad up |
 | Next weapon or spell | the mouse wheel | Y |
@@ -93,7 +94,8 @@ In the editor Shift+Escape stops play.
 
 The console key (`, or the input settings' `ConsoleKeys`) opens it and shuts it, Escape shuts it; no gamepad button opens it. Enter runs the line; Up / Down bring back the lines typed before; Tab completes a command's name; PageUp / PageDown scroll; `help` (or `?`) lists the game's own commands (`rd.*`) with their values; `clear` (or `cls`) empties it. A command's name alone shows its value, a name and a value sets it. While it is open nothing typed or clicked reaches the game. In the editor and a Development game the engine's own console has the key (`rd.GameConsole 1` or `-RDConsole` puts this one on it).
 
-- `rd.WildRunSpeed <x>`: her running speed in the wilderness outside the towns' walls, for testing: 1, 5, 10, 15, 20, 30 or 40 (another number takes the nearest). `-RDWildRunSpeed=<x>` on the command line sets it too.
+- `rd.RunSpeed <x>`: her running speed on every map (the cities, the castle, the dungeons, the wilds), for testing: 1, 2, 3, 5, 10, 15, 20, 30 or 40 (another number takes the nearest), since the list of 2026-12-01. `-RDRunSpeed=<x>` on the command line sets it too.
+- `rd.WildRunSpeed <x>`: the same in the wilderness and its towns only (the greater of the two counts). `-RDWildRunSpeed=<x>` on the command line sets it too.
 - `rd.TimeSpeed <x>`: the day's clock x times faster (1 to 240; 60: an hour of the day a minute), since the list of 2026-11-08b.
 - `rd.GameSpeed <x>`: the whole game x times faster (0.1 to 10: the world's time dilation; the clock with it).
 
