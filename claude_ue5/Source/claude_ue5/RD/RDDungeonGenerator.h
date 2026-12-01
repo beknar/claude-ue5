@@ -902,7 +902,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List20") static void SetBorderlessResFor20(FIntPoint Res) { SetBorderlessRes20(Res); }
 	/** (a plain member, no UPROPERTY: a package may still be staged on the cook before it) */
 	double DisplayReportAt20 = 0.0;
-	void TickDisplayReport20();	/** the display settings chosen on the page (not applied yet) and what Apply did ("applied", or why not) */
+	void TickDisplayReport20();
+	/** PR 2 (RDHeroTex20.cpp): -RDHeroMenuAfter=<s>, the package's run: the hero screen opened as "Choose another hero" does */
+	void TickHeroMenuAfter20();	/** the display settings chosen on the page (not applied yet) and what Apply did ("applied", or why not) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") FIntPoint PendingResolution = FIntPoint::ZeroValue;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") int32 PendingWindowMode = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward4") FString LastApplied;

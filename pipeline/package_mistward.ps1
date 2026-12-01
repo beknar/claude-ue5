@@ -162,6 +162,12 @@ public static class RDWin {
               #  were capped at the current mode); Windowed Fullscreen drawn at 1920 x 1080 and scaled up to fill the screen. The game
               #  writes what it shows 4 s after the apply: "display|mode=..|res=..|native=..|secondary=..|output=..|fs=..|bl=..")
               @{ name = "display20f"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDApplyDisplay=2560x1440x0", "-RDApplyDisplayThen=0x0x0", "-RDDisplayReport=$drep"); secs = 50; disp = "f"; castle = $true },
+              # (the list of 2026-11-30's PR 2 (RD/RDHeroTex20.cpp): in the town 45 s, then the hero screen opened as the Escape menu's
+              #  "Choose another hero": its figures' textures measured from the frame they are seen, the prestream off then on
+              #  ("heromenu|<on>|<her textures>|<hers not in when seen>|<seen at s>|<hers in at s>|<all>|<all not in when seen>|<all in at s>");
+              #  on: hers all in when seen)
+              @{ name = "heromenu20off"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDHeroMenuAfter=45", "-RDHeroPrestream20=0"); secs = 90; castle = $true; want = "heromenu|0|*" },
+              @{ name = "heromenu20"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDHeroMenuAfter=45"); secs = 90; castle = $true; want = "heromenu|1|*|0|*|*|*|*|*" },
               @{ name = "display20b"; args = @("-RDStartHero=Warrior", "-RDMarkFile=$mark", "-RDApplyDisplay=1920x1080x1", "-RDDisplayReport=$drep"); secs = 40; disp = "b"; castle = $true },
               # (2026-11-08: the game's own console (RD/RDConsole.cpp), in a window of its own (the keys go to its focused line):
               #  its self-test types into it through Slate and writes what it measured, and its picture beside it; -RDConsole: it is
