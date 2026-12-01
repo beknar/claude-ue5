@@ -10,9 +10,8 @@
 
 namespace { const FLinearColor RDInk(0.92f, 0.86f, 0.72f, 1.f); }          // (RDHUD.cpp's)
 
-static void RDMenuDrawGrid20(AHUD* Hud, FRDUIDraw& UI, ARDDungeonGenerator* Gen, float Sc, const TArray<FString>& Lines)
+static void RDMenuDrawGrid20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDungeonGenerator* Gen, float Sc, const TArray<FString>& Lines)
 {
-	UCanvas* Canvas = Hud->Canvas;
 	auto Box = [Hud](const FVector2D& A, const FVector2D& B, const FLinearColor& C) { if (B.X > A.X && B.Y > A.Y) Hud->DrawRect(C, A.X, A.Y, B.X - A.X, B.Y - A.Y); };
 	auto Frame = [Hud](const FVector2D& A, const FVector2D& B, const FLinearColor& C, float T)
 	{
@@ -106,9 +105,8 @@ static void RDMenuDrawGrid20(AHUD* Hud, FRDUIDraw& UI, ARDDungeonGenerator* Gen,
 	if (UI.Drawn) UI.Drawn->AddUnique(TEXT("menu_grid"));
 }
 
-void RDMenuDraw20(AHUD* Hud, FRDUIDraw& UI, ARDDungeonGenerator* Gen, float Sc)
+void RDMenuDraw20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDungeonGenerator* Gen, float Sc)
 {
-	UCanvas* Canvas = Hud->Canvas;
 	auto Box = [Hud](const FVector2D& A, const FVector2D& B, const FLinearColor& C) { if (B.X > A.X && B.Y > A.Y) Hud->DrawRect(C, A.X, A.Y, B.X - A.X, B.Y - A.Y); };
 	auto Frame = [Hud](const FVector2D& A, const FVector2D& B, const FLinearColor& C, float T)
 	{
@@ -127,7 +125,7 @@ void RDMenuDraw20(AHUD* Hud, FRDUIDraw& UI, ARDDungeonGenerator* Gen, float Sc)
 	const FLinearColor Gold(1.f, 0.82f, 0.35f), Dim(0.70f, 0.68f, 0.62f);
 	Box(FVector2D(0, 0), FVector2D(Canvas->ClipX, Canvas->ClipY), FLinearColor(0.f, 0.f, 0.01f, 0.62f));
 	const TArray<FString> Lines = Gen->GetMenuLines();
-	if (Gen->IsMenuGridPage()) { RDMenuDrawGrid20(Hud, UI, Gen, Sc, Lines); return; }
+	if (Gen->IsMenuGridPage()) { RDMenuDrawGrid20(Hud, Canvas, UI, Gen, Sc, Lines); return; }
 	const float W = 760.f * Sc, Rh = 58.f * Sc, Pd = 34.f * Sc;
 	// (a gap where one kind of line gives way to another: the sliders, the choices, the buttons)
 	auto KindOf = [&Lines](int32 I) { FString K, Rest; Lines[I].Split(TEXT("|"), &K, &Rest); return K; };

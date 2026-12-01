@@ -718,5 +718,5 @@ void ARDHeroSelectHUD::DrawHUD()
 	Rect(FVector2D((Canvas->ClipX - Tw) * 0.5f - 16.f * Sc, Canvas->ClipY - 62.f * Sc), FVector2D((Canvas->ClipX + Tw) * 0.5f + 16.f * Sc, Canvas->ClipY - 50.f * Sc + Th), FLinearColor(0.03f, 0.035f, 0.05f, 0.75f));
 	UI.Text(Keys, RDHSInk, (Canvas->ClipX - Tw) * 0.5f, Canvas->ClipY - 56.f * Sc, Small, Sc * 1.1f);
 	// (the list of 2026-11-30: the Menu's open page over the screen, drawn as the Escape menu draws it)
-	if (ARDDungeonGenerator* Hm = Sel->GetMenuHost20(); Hm && Hm->IsMenuOpen()) { Sel->Buttons.Reset(); RDMenuDraw20(this, UI, Hm, Sc); }
+	if (ARDDungeonGenerator* Hm = Sel->GetMenuHost20(); Hm && Hm->IsMenuOpen()) { Sel->Buttons.Reset(); RDMenuDraw20(this, Canvas, UI, Hm, Sc); }
 }

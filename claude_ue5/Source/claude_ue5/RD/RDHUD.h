@@ -19,7 +19,7 @@
 class ARDDungeonGenerator;
 
 /** the Escape menu's pages drawn by any HUD (RDMenuDraw20.cpp: the game's and the hero screen's) */
-void RDMenuDraw20(class AHUD* Hud, struct FRDUIDraw& UI, class ARDDungeonGenerator* Gen, float Sc);
+void RDMenuDraw20(class AHUD* Hud, class UCanvas* Canvas, struct FRDUIDraw& UI, class ARDDungeonGenerator* Gen, float Sc);
 
 UCLASS()
 class CLAUDE_UE5_API ARDHUD : public AHUD

@@ -3075,6 +3075,6 @@ void ARDHUD::DrawHotbar(float Sc)
 void ARDHUD::DrawMenu(float Sc)
 {
 	// (the pages are drawn by RDMenuDraw20.cpp, shared with the hero screen)
-	RDMenuDraw20(this, UI, Gen, Sc);
+	RDMenuDraw20(this, Canvas, UI, Gen, Sc);
 }
 
