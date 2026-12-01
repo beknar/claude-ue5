@@ -154,6 +154,7 @@ FString ARDHeroSelect::GetAutoplayLabel() const
 bool ARDHeroSelect::ConfirmWith(const FString& More)
 {
 	if (TargetLevel.IsEmpty() || !Heroes.IsValidIndex(Index)) return false;
+	if (!bStayOnConfirm) LiftBoard20();          // (the list of 2026-11-30: the textures' board never outlives the screen)
 	const FString Options = FString::Printf(TEXT("Hero=%s%s"), *Heroes[Index].Name.ToString(), *More);
 	Opened = FString::Printf(TEXT("%s?%s"), *TargetLevel, *Options);
 	ConfirmTime = GetWorld()->GetTimeSeconds();
@@ -183,6 +184,7 @@ bool ARDHeroSelect::ContinueGame()
 {
 	if (ContinueSlot.IsEmpty()) return false;
 	UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT continue from %s: %s"), *ContinueSlot, *ContinueInfo);
+	LiftBoard20();
 	return URDSaveGame::LoadAndOpen(this, ContinueSlot);
 }
 
@@ -270,6 +272,8 @@ void ARDHeroSelect::Tick(float Dt)
 				if (ConfirmAutoplay()) return;
 			}
 		}
+		// (the list of 2026-11-30: the screen's keys wait while the textures' board is up)
+		if (Tex20Board.IsValid()) return;
 		if (bMouseUI) TickPointer(PC);
 		auto Pressed = [PC](std::initializer_list<FKey> Keys) { for (const FKey& K : Keys) if (PC->WasInputKeyJustPressed(K)) return true; return false; };
 		if (Pressed({ EKeys::A, EKeys::Left, EKeys::MouseScrollUp, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftShoulder })) Step(-1);

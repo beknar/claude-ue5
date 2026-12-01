@@ -136,8 +136,13 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") FString GetHeroTex20() const;
 	void BeginHeroTex20();
 	void TickHeroTex20();
-	int32 HeroTexNotIn20(FString* Names = nullptr) const;
-	TArray<TWeakObjectPtr<class UTexture>> Tex20;
+	void ForceHeroTex20();
+	void LiftBoard20();
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	int32 HeroTexNotIn20(const TArray<TWeakObjectPtr<class UTexture>>& Ts, FString* Names = nullptr) const;
+	TArray<TWeakObjectPtr<class UTexture>> Tex20, Tex20Shown;
+	double Tex20ShownAllInAt = -1.0, Tex20Forced = 0.0;
+	int32 Tex20AllNotInAtShown = -1;
 	TArray<TWeakObjectPtr<AActor>> Tex20Actors;
 	TSharedPtr<class SWidget> Tex20Board;
 	double Tex20Start = -1.0, Tex20NextRead = 0.0, Tex20ShownAt = -1.0, Tex20AllInAt = -1.0;
