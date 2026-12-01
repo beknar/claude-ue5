@@ -1,6 +1,7 @@
 #include "RD/RDHeroSelect.h"
 #include "RD/RDSave.h"
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDHUD.h"
 #include "RD/RDUIArt.h"
 #include "RD/RDInputSim.h"
 #include "RD/RDGameInstance.h"
@@ -68,6 +69,7 @@ void ARDHeroSelect::BeginPlay()
 	ARDDungeonGenerator::ApplyUpscaler31(ARDDungeonGenerator::Upscaler31(), false);          // (the Upscaler from the first screen (PR #164's review))
 	ARDDungeonGenerator::ApplyBorderless20();          // (the list of 2026-11-30: windowed fullscreen's chosen size)
 	BeginHeroTex20();                                    // (the list of 2026-11-30: the figures' textures in before they are seen)
+	BeginMenu20();                                       // (the list of 2026-11-30: the MENU button's pages)
 	// (the window's least size from the first screen a packaged game shows (PR #51's review: only the levels set it, and a
 	// window dragged small on the menu was saved so))
 	ARDDungeonGenerator::ApplyWindowLimits();
@@ -201,7 +203,7 @@ void ARDHeroSelect::Tick(float Dt)
 	}
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 	{
-		if (!ContinueSlot.IsEmpty() && (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))) { ContinueGame(); return; }
+		if (!ContinueSlot.IsEmpty() && !IsMenu20Open() && (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))) { ContinueGame(); return; }
 		if (!bViewSet && Camera)
 		{
 			PC->SetViewTarget(Camera);
@@ -274,6 +276,15 @@ void ARDHeroSelect::Tick(float Dt)
 		}
 		// (the list of 2026-11-30: the screen's keys wait while the textures' board is up)
 		if (Tex20Board.IsValid()) return;
+		// (the list of 2026-11-30: while the Menu's pages are open (and the frame they shut in) they have the keys and the pointer;
+		// M or the pad's View opens them)
+		const bool bMenuNow20 = IsMenu20Open(), bMenu20 = bMenuNow20 || bMenu20OpenLast;
+		bMenu20OpenLast = bMenuNow20;
+		if (MenuHost20.IsValid() && MenuMusicComp && bMenu20) MenuMusicComp->SetVolumeMultiplier(MenuMusicVolume * MenuHost20->UserVolumeOf(TEXT("Music.Menu")));
+		if (!bMenu20 && MenuHost20.IsValid() && (PC->WasInputKeyJustPressed(EKeys::M) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left))) { OpenMenu20(); return; }
+		if (bMenu20) Hovered = NAME_None;
+		if (!bMenu20)
+		{
 		if (bMouseUI) TickPointer(PC);
 		auto Pressed = [PC](std::initializer_list<FKey> Keys) { for (const FKey& K : Keys) if (PC->WasInputKeyJustPressed(K)) return true; return false; };
 		if (Pressed({ EKeys::A, EKeys::Left, EKeys::MouseScrollUp, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftShoulder })) Step(-1);
@@ -310,6 +321,7 @@ void ARDHeroSelect::Tick(float Dt)
 		for (const FKey& K : PadKeys) if (PC->IsInputKeyDown(K)) bUsingGamepad = true;
 		if (FMath::Abs(Sx) > 0.3f) bUsingGamepad = true;
 		for (const FKey& K : KeyKeys) if (PC->IsInputKeyDown(K)) bUsingGamepad = false;
+		}
 	}
 	// the turntable turns, and she with it
 	Yaw += TurnRate * Dt; Turned += TurnRate * Dt;
@@ -333,6 +345,7 @@ void ARDHeroSelect::TickPointer(APlayerController* PC)
 	else if (B == TEXT("Start")) Confirm();
 	else if (B == TEXT("Quit")) QuitGame();
 	else if (B == TEXT("Continue")) ContinueGame();
+	else if (B == TEXT("Menu")) OpenMenu20();
 	else if (B == TEXT("Auto")) ConfirmAutoplay();
 	else if (B == TEXT("AutoLess")) StepAutoplayLength(-1);
 	else if (B == TEXT("AutoMore")) StepAutoplayLength(1);
@@ -681,14 +694,29 @@ void ARDHeroSelectHUD::DrawHUD()
 			UI.TextSize(Line, Tw, Th, Small, Sc * 1.0f);
 			UI.Text(Line, RDHSInk, C1.X - Tw, C1.Y + 8.f * Sc, Small, Sc * 1.0f);
 		}
+		// (the list of 2026-11-30: MENU under them: Load a Game, Gameplay, Options)
+		if (Sel->GetMenuHost20())
+		{
+			const FString Mn = TEXT("MENU");
+			float Mw, Mh; UI.TextSize(Mn, Mw, Mh, Medium, Sc * 1.05f, ERDType::Title);
+			const float Below = Sel->ContinueSlot.IsEmpty() ? P1.Y : P1.Y + 46.f * Sc + Mh + 24.f * Sc + Wide * 0.5f + 34.f * Sc;
+			const FVector2D M1(P1.X, Below + 46.f * Sc + Mh + 24.f * Sc + Wide * 0.5f), M0(M1.X - Mw - 50.f * Sc - Wide, Below + 46.f * Sc);
+			if (UI.Has(TEXT("button"))) UI.Nine(TEXT("button"), M0, M1, HeightPx(TEXT("button"), M1.Y - M0.Y), FLinearColor(0.8f, 0.8f, 0.95f));
+			else { Rect(M0, M1, FLinearColor(0.04f, 0.045f, 0.065f, 0.88f)); Frame(M0, M1, RDHSLine, 2.f * Sc); }
+			UI.Text(Mn, RDHSInk, (M0.X + M1.X - Mw) * 0.5f, (M0.Y + M1.Y - Mh) * 0.5f, Medium, Sc * 1.05f, ERDType::Title);
+			Button(M0, M1, TEXT("Menu"));
+		}
 	}
 	// the keys
 	FString Keys = bPad ? TEXT("D-pad, left stick or LB / RB  another hero      A  start")
 	                    : Sel->bMouseUI ? TEXT("click a name  that hero      click START or her name again  start      A / D, arrows or wheel  another hero      Enter  start")
 	                                    : TEXT("A / D, arrows or wheel  another hero      Enter or Space  start      or click");
 	if (Sel->bAutoplayButton) Keys += bPad ? TEXT("      Y  autoplay") : TEXT("      P  autoplay   [ ]  its length");
+	if (Sel->GetMenuHost20()) Keys += bPad ? TEXT("      View  menu") : TEXT("      M  menu");
 	if (Sel->bQuitButton) Keys += bPad ? TEXT("      B  quit") : TEXT("      Esc  quit");
 	UI.TextSize(Keys, Tw, Th, Small, Sc * 1.1f);
 	Rect(FVector2D((Canvas->ClipX - Tw) * 0.5f - 16.f * Sc, Canvas->ClipY - 62.f * Sc), FVector2D((Canvas->ClipX + Tw) * 0.5f + 16.f * Sc, Canvas->ClipY - 50.f * Sc + Th), FLinearColor(0.03f, 0.035f, 0.05f, 0.75f));
 	UI.Text(Keys, RDHSInk, (Canvas->ClipX - Tw) * 0.5f, Canvas->ClipY - 56.f * Sc, Small, Sc * 1.1f);
+	// (the list of 2026-11-30: the Menu's open page over the screen, drawn as the Escape menu draws it)
+	if (ARDDungeonGenerator* Hm = Sel->GetMenuHost20(); Hm && Hm->IsMenuOpen()) { Sel->Buttons.Reset(); RDMenuDraw20(this, UI, Hm, Sc); }
 }

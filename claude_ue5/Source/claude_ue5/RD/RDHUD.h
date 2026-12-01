@@ -18,6 +18,9 @@
 
 class ARDDungeonGenerator;
 
+/** the Escape menu's pages drawn by any HUD (RDMenuDraw20.cpp: the game's and the hero screen's) */
+void RDMenuDraw20(class AHUD* Hud, struct FRDUIDraw& UI, class ARDDungeonGenerator* Gen, float Sc);
+
 UCLASS()
 class CLAUDE_UE5_API ARDHUD : public AHUD
 {
@@ -246,5 +249,4 @@ private:
 	/** level 5: the Escape menu: the four volumes as sliders, then its buttons (the generator keeps the boxes for the mouse) */
 	void DrawMenu(float Sc);
 	/** the list of 2026-11-12: the Load page and the saves to save over as a screen of cards */
-	void DrawMenuGrid(float Sc, const TArray<FString>& Lines);
 };
