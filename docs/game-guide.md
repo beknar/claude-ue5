@@ -257,14 +257,14 @@ She swims on the water's face by herself once it is deep enough (1.2 m, `SwimDep
 W / S, the arrows or the D-pad choose a line; A / D, the arrows or the D-pad change a setting; Enter, Space or A press it; the mouse clicks and drags. Escape or B go back a page or close it.
 
 - **Main page:** Resume, Save the game, Load a game, Options, Gameplay, (in a dungeon) Return to its town, Choose another hero (a new game), Quit.
-- **Options:** Overall volume, Action sounds, Environment sounds, Music, Controls hint, Quest window, Resolution, Display mode (fullscreen, windowed fullscreen, windowed), Apply display settings, Back.
+- **Options:** Overall volume, Action sounds, Environment sounds, Music, Controls hint, Quest window, Structures (Immersive Interiors / Closed Structures, `docs/game-modes.md`), Resolution, Display mode (fullscreen, windowed fullscreen, windowed), Upscaler (TSR, or with an NVIDIA RTX card DLAA and DLSS Quality, Balanced, Performance, Ultra Performance), Apply display settings, Back. Fullscreen offers the common sizes up to the screen's own (the desktop's size, whatever mode the game left the screen in); Windowed Fullscreen offers the screen's own and 720, 900, 1080 and 1440 lines at its aspect: the window covers the screen and the game draws at the size chosen, scaled up to fill it (the list of 2026-11-30, `RD/RDDisplay20.cpp`).
 - **Gameplay:** "When you die" (keep your items, or drop them where you fall); Difficulty: Easy, Fair (the default), Difficult, Hell. The monsters' hit points and blows are x 0.6, 1, 1.5 or 2.5; Hell also brings 1.25 times as many monsters and makes 20 % of them elites (x 1.6 hit points, x 1.25 blows). Her allies and summons are not scaled (`DifficultyScale`, `RDMistward4.cpp`, `RDMonster.cpp`).
 - **Save the game:** type a name (letters, digits, spaces, hyphens, apostrophes; 40 at most); Backspace deletes (held, it repeats), Delete clears; Up / Down choose a save to write over; Enter (A) saves.
 - **Load a game:** the autosave and the named saves as cards, newest first; Enter, Space or A loads one.
 
 ### The hero menu
 
-A / D, the arrows, the wheel, the D-pad, LB / RB, the left stick or a click: another hero. Enter, Space, A or Start (or her name clicked again): a new game in Brokenspire. C or X: CONTINUE, the newest save. P or Y: AUTOPLAY, the game plays her for 1, 2, 5, 10 or 30 minutes ([ / ], the D-pad down / up) or until any key. Escape or B: QUIT GAME (once asks, again within 3 s quits).
+A / D, the arrows, the wheel, the D-pad, LB / RB, the left stick or a click: another hero. Enter, Space, A or Start (or her name clicked again): a new game in Brokenspire. C or X: CONTINUE, the newest save. P or Y: AUTOPLAY, the game plays her for 1, 2, 5, 10 or 30 minutes ([ / ], the D-pad down / up) or until any key. M, the pad's View or MENU: the Menu (Load a Game, Gameplay, Options, Back: the Escape menu's own pages; Escape, B or Start go back a page or shut it). Escape or B with no page open: QUIT GAME (once asks, again within 3 s quits). The screen stays behind the loading board until the shown hero's textures are in (8 s at most), so she is never seen blurred (the list of 2026-11-30, `RD/RDHeroMenu20.cpp`, `RD/RDHeroTex20.cpp`).
 
 ### The console
 

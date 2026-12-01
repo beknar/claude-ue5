@@ -119,12 +119,16 @@ void ARDTownsfolk::FaceToward(const FVector& P, float Seconds)
 	if (bWasInBed && Body) { Body->TickAnimation(0.f, false); Body->RefreshBoneTransforms(); }
 }
 
+extern const TCHAR* RDStallsTown20;          // (RDList17b.cpp)
+
 void ARDDungeonGenerator::TownLinePool(int32 InDef, ERDTownRole InRole, TArray<FString>& Out) const
 {
 	// (its def's own lines, then its role's for the town she is in: that town's, and the shared ones unless that town's are
 	// its alone (Heaven's modern people))
 	Out.Reset();
 	if (Townsfolk.IsValidIndex(InDef)) Out.Append(Townsfolk[InDef].Lines);
+	// (the list of 2026-11-30: a stand's vendor says the lines of its own trade, not every trader's)
+	if (Townsfolk.IsValidIndex(InDef) && Townsfolk[InDef].Town == RDStallsTown20 && Out.Num() > 0) return;
 	const FString Here = bTownHome ? FString(TEXT("Brokenspire")) : TownName;
 	const FName Rn(*RDTRoleName(InRole));
 	const bool bOnlyHere = RoleLines.ContainsByPredicate([&](const FRDRoleLines& L) { return L.Role == Rn && L.Town == Here && L.bOnly; });
@@ -856,6 +860,16 @@ void ARDDungeonGenerator::SpawnTownPeople()
 		// (the list of 2026-11-26: a stand's keeper stands where posted, behind its stand, and never walks off it)
 		const bool bStallKeeper = Po.Role == ERDTownRole::Trader && Po.Index >= 4000 && Po.Index < 4016;
 		const int32 Stall17 = bStallKeeper ? Po.Index - 4000 : -1;
+		// (the list of 2026-11-30: in Brokenspire a stand's keeper is the vendor of its trade (953 vendors' defs of the town
+		// "Brokenspire.Stalls": a body, a name and an occupation each); the trader dealt above is counted as before, so no other post
+		// changes)
+		int32 Dk = D;
+		if (bStallKeeper && bTownHome)
+		{
+			const FName Want(*FString::Printf(TEXT("Stall20_%d"), Stall17));
+			for (int32 J = 0; J < Townsfolk.Num(); ++J)
+				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == RDStallsTown20 && Townsfolk[J].Mesh) { Dk = J; break; }
+		}
 		if (!S->IsWalkable(T0) && !bStallKeeper)
 			for (int32 Rr = 1; Rr <= 4; ++Rr)
 			{
@@ -871,7 +885,7 @@ void ARDDungeonGenerator::SpawnTownPeople()
 			}
 		ARDTownsfolk* T = GetWorld()->SpawnActor<ARDTownsfolk>(ARDTownsfolk::StaticClass(), FTransform(FRotator(0, Po.Yaw, 0), At + FVector(0, 0, 92.f)), Sp);
 		if (!T) continue;
-		T->Init(this, S, D, At + FVector(0, 0, 92.f), Po.Yaw, Po.Wander, HashCombine((uint32)StartSeed, (uint32)K * 7919u));
+		T->Init(this, S, Dk, At + FVector(0, 0, 92.f), Po.Yaw, Po.Wander, HashCombine((uint32)StartSeed, (uint32)K * 7919u));
 		T->Stall17 = Stall17;
 		// (its building: a keeper's where it works (its post inside); a resident's home, a step inside its door)
 		if (S->TownBlds.IsValidIndex(Po.Bld))
@@ -1987,6 +2001,9 @@ void ARDDungeonGenerator::BuildTownLines()
 		if (bStall)
 		{
 			TownTitle = StallName17(StoreStall17, TownPlan == 5);
+			// (the list of 2026-11-30: its vendor named, "Brannoc Hale, the weaponsmith")
+			const FString Keeper20 = StallKeeperName20(StoreStall17);
+			if (!Keeper20.IsEmpty()) TownTitle += FString::Printf(TEXT("  ·  %s"), *Keeper20);
 			TownSub = FString::Printf(TEXT("tier %d wares  ·  buy and sell  ·  you have %d gold"), TownTier17(), Gold);
 			if (TownBody.IsEmpty()) TownBody = StallBody17(StoreStall17);
 		}

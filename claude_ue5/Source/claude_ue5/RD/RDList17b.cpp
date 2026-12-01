@@ -43,6 +43,28 @@ namespace
 }
 
 bool RDStalls17On() { return CVarRDStalls17.GetValueOnGameThread() != 0; }
+const TCHAR* RDStallsTown20 = TEXT("Brokenspire.Stalls");          // (the list of 2026-11-30: the vendors' defs, 953 vendors)
+
+FString ARDDungeonGenerator::StallKeeperName20(int32 Trade) const
+{
+	for (const ARDTownsfolk* T : TownPeople)
+		if (IsValid(T) && T->Stall17 == Trade && Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].Town == RDStallsTown20)
+			return Townsfolk[T->Def].Calling.IsEmpty() ? Townsfolk[T->Def].Title : FString::Printf(TEXT("%s, %s"), *Townsfolk[T->Def].Title, *Townsfolk[T->Def].Calling);
+	return FString();
+}
+
+TArray<FString> ARDDungeonGenerator::GetStallKeepers20() const
+{
+	TArray<FString> Out;
+	for (int32 I = 0; I < TownPeople.Num(); ++I)
+	{
+		const ARDTownsfolk* T = TownPeople[I];
+		if (!IsValid(T) || T->Stall17 < 0 || !Townsfolk.IsValidIndex(T->Def)) continue;
+		const FRDTownsfolkDef& D = Townsfolk[T->Def];
+		Out.Add(FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), T->Stall17, I, *D.Name.ToString(), D.Mesh ? *D.Mesh->GetName() : TEXT(""), *D.Title, *D.Calling));
+	}
+	return Out;
+}
 
 // ================================================================================================ the town's tier
 int32 ARDDungeonGenerator::TownTierOf17(const FString& Town)

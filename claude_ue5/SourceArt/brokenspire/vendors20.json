@@ -1,0 +1,186 @@
+{
+ "_about": "the list of 2026-11-30 (docs/improvements20.txt): Brokenspire's twelve stand keepers. candidates: the peasant bodies pictured by 953 lineup; vendors: one per trade (RDList17b.cpp's twelve), chosen from the lineup",
+ "candidates": [
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_01",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_02",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_03",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_04",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_01",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_02",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_03",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_01",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_02",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_03",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_04",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_01",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_02",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_03",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_01",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_02",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_03",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_04",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_06/Mesh_UE5/Full/SK_UE5_NPC_Beggar_06_Full_01",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_06/Mesh_UE5/Full/SK_UE5_NPC_Beggar_06_Full_02",
+  "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_07/Mesh_UE5/Full/SK_UE5_NPC_Beggar_07_Full_01",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_01",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_02",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_01",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_02",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Full/SKM_NPC_Character_03_Full_02",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_01",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_02",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Full/SKM_NPC_Character_05_Full_01",
+  "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Full/SKM_NPC_Character_05_Full_02",
+  "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Full/SK_UE5_NPC_Kid_05_Full_01",
+  "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Full/SK_UE5_NPC_Kid_05_Full_02",
+  "/Game/NPC_King_And_Queen/Mesh/NPC_Servant/Mesh_UE5/Full/SK_UE5_NPC_Servant_Full_01",
+  "/Game/NPC_King_And_Queen/Mesh/NPC_Servant/Mesh_UE5/Full/SK_UE5_NPC_Servant_Full_02",
+  "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_06"
+ ],
+ "vendors": [
+  {
+   "trade": 0,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_01",
+   "lineup": 23,
+   "name": "Brannoc Hale",
+   "calling": "the weaponsmith",
+   "lines": [
+    "Every edge on this cloth I ground myself. Feel the balance before you pay.",
+    "A blade is a promise. Mine keep theirs.",
+    "Swords, axes, a spear or two. Ask if you want it sharper."
+   ]
+  },
+  {
+   "trade": 1,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_01",
+   "lineup": 0,
+   "name": "Torvald Brenn",
+   "calling": "the armourer",
+   "lines": [
+    "Mail, leather, plate. The forge took my hand, not my eye.",
+    "Strap it tight, or it will cost you more than coin.",
+    "Every ring riveted. Count them if you like."
+   ]
+  },
+  {
+   "trade": 2,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_04",
+   "lineup": 3,
+   "name": "Osric Wenn",
+   "calling": "the shieldmaker",
+   "lines": [
+    "Lime, oak and good hide. A shield to stand behind.",
+    "Paint it with your own colours, if you live long enough.",
+    "That one turned an axe. The other one did not, so I made it again."
+   ]
+  },
+  {
+   "trade": 3,
+   "mesh": "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Full/SK_UE5_NPC_Kid_05_Full_01",
+   "lineup": 30,
+   "name": "Ysolde Marrow",
+   "calling": "the jeweller",
+   "lines": [
+    "Rings with something in them, for those who can feel it.",
+    "Look with your eyes, traveller. The glass lid stays down.",
+    "Gold for the vain, stones for the wise."
+   ]
+  },
+  {
+   "trade": 4,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_03",
+   "lineup": 9,
+   "name": "Petronel Quaile",
+   "calling": "the apothecary",
+   "lines": [
+    "Red to close a wound, blue to clear the head. Shake before you drink.",
+    "Each seal is mine. A broken seal is not my potion.",
+    "I brew at night, when the herbs are kinder."
+   ]
+  },
+  {
+   "trade": 5,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_01",
+   "lineup": 14,
+   "name": "Hob Fennick",
+   "calling": "the cook",
+   "lines": [
+    "Bread this morning, the stew since dawn. Sit if you like.",
+    "Fill your pack. The road does not feed you.",
+    "Cheese, smoked meat, a pie with a secret. Two of them."
+   ]
+  },
+  {
+   "trade": 6,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_01",
+   "lineup": 21,
+   "name": "Aldous Pyne",
+   "calling": "the scribe",
+   "lines": [
+    "Scrolls copied fair, every word as the master wrote it.",
+    "Ink and patience. I sell both, the second dearer.",
+    "Read it aloud, and mind where you point it."
+   ]
+  },
+  {
+   "trade": 7,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_01",
+   "lineup": 26,
+   "name": "Wystan Crane",
+   "calling": "the bookseller",
+   "lines": [
+    "Old tomes, some older than this town.",
+    "The chained ones are not for sale. The rest are.",
+    "A book will teach you anything, if you finish it."
+   ]
+  },
+  {
+   "trade": 8,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_01",
+   "lineup": 7,
+   "name": "Gerda Sloe",
+   "calling": "the herbalist",
+   "lines": [
+    "Dried in the shade, never the sun. That is the whole secret.",
+    "Roots for the belly, leaves for the fever.",
+    "Bring me something from the wilds and I may buy it."
+   ]
+  },
+  {
+   "trade": 9,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_01",
+   "lineup": 11,
+   "name": "Jory Ruck",
+   "calling": "the tinker",
+   "lines": [
+    "Glue, rivets, a file. Whatever mends what you broke.",
+    "I fix pots, buckles and the odd soul.",
+    "Broken blade? Bring the pieces."
+   ]
+  },
+  {
+   "trade": 10,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_01",
+   "lineup": 4,
+   "name": "Edric Tallow",
+   "calling": "the chandler",
+   "lines": [
+    "Torches, oil and candles. The dark comes early out there.",
+    "A lamp is cheaper than a grave.",
+    "Recipes copied fair for a coin, too."
+   ]
+  },
+  {
+   "trade": 11,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Full/SKM_NPC_Character_05_Full_01",
+   "lineup": 28,
+   "name": "Corvane Liss",
+   "calling": "the enchanter",
+   "lines": [
+    "Strange edges for strange blades, sealed in little boxes.",
+    "Do not open the boxes here.",
+    "What it does, you will find out. What it costs, I will tell you now."
+   ]
+  }
+ ]
+}
