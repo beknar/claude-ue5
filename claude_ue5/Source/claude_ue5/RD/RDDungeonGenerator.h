@@ -2355,6 +2355,8 @@ public:
 	 *  <r.ScreenPercentage>|<r.AntiAliasingMethod>|<name>" */
 	static bool DlssSupported31();
 	static int32 Upscaler31();
+	/** the list of 2026-12-01 (RDUpscaler31.cpp): DLSS Ultra Performance is the upscaler and its rule is on (rd.UpWindows21): Immersive, see-through glass, no planks */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") static bool UpWindows21();
 	static FString UpscalerName31(int32 Mode);
 	static void ApplyUpscaler31(int32 Mode, bool bKeep);
 	static FString UpscalerState31();

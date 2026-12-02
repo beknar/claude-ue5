@@ -11,6 +11,11 @@
           piece's Adjust (every user of the piece takes it: the traffic, the parked cars), its Size from the scaled bounds, and the seat's
           height (the floor, scaled) into the generator's CarSeatZ21; the measures into SourceArt/heaven/cars21.json. Run again it
           measures the scaled car and keeps it (a scale only grows past 1 from the car as 908 made it: the json keeps the base).
+    954_improvements21.py glass    PR 5 (DLSS Ultra Performance's windows) on brokenspire: the clear glass (M_HV_GlassClear21: translucent,
+        lit as a surface (its reflection), a faint dark tint, 14 % opaque, used with instanced meshes) and a see-through copy of each of
+        Heaven's six window pieces (<piece>.See21: Modern, Modern2, Modern3 x WallWindow, WallWindow2), the same boxes as 908's with the
+        glass pane 1 cm thin in the clear glass. The town lays them in Heaven's buildings (not the skyscrapers, not the research facility)
+        while DLSS Ultra Performance is the upscaler (RDTownPlan.cpp, BldUp21).
 Run on the editor with any level open (it opens brokenspire and saves it)."""
 import os, sys, json, importlib
 import unreal
@@ -149,7 +154,56 @@ def cars(g):
     REPORT.append("cars: " + "; ".join(f"{k} x{v['scale']} body x{v['body_scale']} (roof {v['roof_at_seat_cm']}, floor {v['floor_cm']})" for k, v in out["cars"].items()))
 
 
-PARTS = {"heaven": heaven}
+def clear_glass():
+    path = "/Game/RandomDungeon/Heaven/List21/M_HV_GlassClear21"
+    MEL = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools()
+    if EAL.does_asset_exist(path): return unreal.load_asset(path)
+    m = AT.create_asset("M_HV_GlassClear21", "/Game/RandomDungeon/Heaven/List21", unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    try: m.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_FORWARD_SHADING)
+    except Exception as e: REPORT.append(f"glass: lighting mode not set ({e})")
+    m.set_editor_property("used_with_instanced_static_meshes", True)
+    def const(v, x, y):
+        n = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, x, y); n.set_editor_property("r", v); return n
+    c = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, -200)
+    c.set_editor_property("constant", unreal.LinearColor(0.03, 0.05, 0.07, 1.0))
+    MEL.connect_material_property(c, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(const(0.7, -400, 0), "", unreal.MaterialProperty.MP_METALLIC)
+    MEL.connect_material_property(const(0.05, -400, 100), "", unreal.MaterialProperty.MP_ROUGHNESS)
+    MEL.connect_material_property(const(0.14, -400, 200), "", unreal.MaterialProperty.MP_OPACITY)
+    MEL.recompile_material(m)
+    EAL.save_loaded_asset(m, False)
+    st = MEL.get_statistics(m)
+    REPORT.append(f"glass: M_HV_GlassClear21 made ({st.num_pixel_shader_instructions} pixel instructions)")
+    return m
+
+
+def glass(g):
+    mats = hk.materials()
+    mats["glassclear"] = clear_glass()
+    H = 151.0
+    add = {}
+    walls = {"Modern": ("concrete", ""), "Modern2": ("stone", "2"), "Modern3": ("brick", "3")}
+    for setn, (wall, sfx) in walls.items():
+        w1 = wall if setn != "Modern" else "concrete"
+        w2 = wall if setn != "Modern" else "dark"
+        add[f"{setn}.WallWindow.See21"] = hk.boxes(f"SM_HV{sfx}_Window_See21", [(-20, 20, -H, H, 0, 90, w1), (-20, 20, -H, H, 262, 300, w1),
+                                                                             (-20, 20, -H, -122, 90, 262, w1), (-20, 20, 122, H, 90, 262, w1),
+                                                                             (-0.5, 0.5, -122, 122, 90, 262, "glassclear"), (-7, 7, -4, 4, 90, 262, "steel"), (-7, 7, -122, 122, 174, 180, "steel")], mats)
+        add[f"{setn}.WallWindow2.See21"] = hk.boxes(f"SM_HV{sfx}_GlassWall_See21", [(-20, 20, -H, H, 0, 18, w2), (-20, 20, -H, H, 284, 300, w2),
+                                                                                   (-10, 10, -H, -146, 18, 284, "steel"), (-10, 10, 146, H, 18, 284, "steel"),
+                                                                                   (-0.5, 0.5, -146, 146, 18, 284, "glassclear"), (-8, 8, -3, 3, 18, 284, "steel")], mats)
+    pcs = g.get_editor_property("pieces")
+    for k, mesh in list(add.items()):
+        base = pcs.get(unreal.Name(k[:-len(".See21")]))
+        assert base and base.mesh, f"954 glass: no {k[:-6]} (908 first)"
+        p = raw(mesh, collision=base.collision); p.adjust = base.adjust; p.size = base.size
+        add[k] = p
+    set_pieces(g, add)
+    REPORT.append(f"glass: {len(add)} see-through windows ({', '.join(sorted(add))})")
+
+
+PARTS = {"heaven": heaven, "glass": glass}
 args = sys.argv[1:] or ["heaven"]
 g = gen()
 for t in args[0].split(","): PARTS[t](g)

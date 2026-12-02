@@ -46,6 +46,8 @@ namespace
 // ================================================================================================ the mode and what is enterable
 bool ARDDungeonGenerator::Closed17() const
 {
+	// (the list of 2026-12-01: "when the DLSS Ultra Performance Upscaler (draws 33%) is active, change to Immersive Interiors")
+	if (UpWindows21()) return false;
 	const int32 C = CVarRDStructures17.GetValueOnGameThread();
 	if (C >= 0) return C != 0;
 	EnsureStructures17();          // (the option read before the first town is planned)

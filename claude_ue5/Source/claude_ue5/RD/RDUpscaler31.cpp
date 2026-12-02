@@ -100,5 +100,18 @@ bool ARDDungeonGenerator::SetUpscaler31(int32 Mode)
 {
 	if (Mode < 0 || Mode > 5) return false;
 	ApplyUpscaler31(Mode, true);
+	// (the list of 2026-12-01: Ultra Performance on or off changes the town's buildings (Immersive, Heaven's glass, the planks): a town built
+	// the other way is built again where she stands, as the Structures line does)
+	if (!bMenuDryRun) SetStructures17(StructuresChoice17(), true);
 	return true;
+}
+
+namespace
+{
+	TAutoConsoleVariable<int32> CVarRDUpWindows21(TEXT("rd.UpWindows21"), 1, TEXT("While DLSS Ultra Performance is the upscaler: Immersive Interiors, Heaven's glass see-through, no window covered (1), or as with any other upscaler (0: tests' with and without); a town built after the change"));
+}
+
+bool ARDDungeonGenerator::UpWindows21()
+{
+	return Upscaler31() == 5 && CVarRDUpWindows21.GetValueOnGameThread() != 0;
 }

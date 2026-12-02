@@ -875,6 +875,9 @@ public:
 	/** the record's meshes, materials and classes held for the collector (PR #141's review: its own pointers are plain) */
 	UPROPERTY(Transient) TArray<TObjectPtr<UObject>> BldRecRefs17;
 	bool BldClosed17 = false;
+	/** the list of 2026-12-01 (RDUp21.cpp): built while DLSS Ultra Performance was the upscaler: Heaven's glass see-through, no window covered */
+	bool BldUp21 = false;
+	int32 See21 = 0;          // (the see-through windows laid)
 	/** a closed building entered so: one whose furnishing this town recorded */
 	bool HasRecord17(int32 BI) const { return BldClosed17 && BldRec17.Contains(BI); }
 	/** one she can go into: recorded and enterable (a burned or boarded house is recorded too under rd.Far30, never entered) */

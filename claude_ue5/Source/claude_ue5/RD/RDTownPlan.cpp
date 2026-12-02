@@ -139,7 +139,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	N = Generator->SectionTiles;
 	// (the list of 2026-11-26: Closed Structures read when the town is planned; the furnishing's record made anew with the static build)
 	// (PR #141's review: set with the static build only, so a replan after the option changed never disagrees with what was drawn)
-	if (bBuildStatic) { BldClosed17 = Generator->Closed17(); BldRec17.Reset(); BldRecRefs17.Reset(); }
+	if (bBuildStatic) { See21 = 0; BldClosed17 = Generator->Closed17(); BldUp21 = Generator->UpWindows21(); BldRec17.Reset(); BldRecRefs17.Reset(); }
 	// (the user's of 2026-11-30: its buildings empty shells, their insides lifted up (RDList30.cpp); read with the static build as the mode is)
 	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
@@ -1471,6 +1471,10 @@ void ARDSection::TownShellBuilding(int32 BI)
 				}
 				// (a burned house: the fire took this storey and all above it)
 				if (St >= Standing) break;
+				// (the list of 2026-12-01: while DLSS Ultra Performance is the upscaler, Heaven's glass windows see-through: a copy of the window
+				// whose glass slot is clear (954 glass); never the skyscrapers' (they lead to the tower level) nor the research facility's)
+				if (BldUp21 && B.Style >= 7 && B.Kind != TK_SkyTower && B.Kind != TK_Research && Nm != TownPiece(B, TEXT("Wall")) && Nm != TownPiece(B, TEXT("Doorway")))
+					if (const FName See(*(PcName(Nm).ToString() + TEXT(".See21"))); Generator->Piece(See)) { Nm = See; ++See21; }
 				AddPiece(Nm, WallT(P, Sd.Out, Z));
 				// (the list of 2026-11-22's seventh phase: a window, its middle and its way out, for the interiors' sight lines)
 				if (!bDoor && !bBoarded && Nm != TownPiece(B, TEXT("Wall")))
@@ -1485,7 +1489,8 @@ void ARDSection::TownShellBuilding(int32 BI)
 				// (a boarded house: planks across its lower windows (and the door, AddTownDoor))
 				// (the planks stand out of the wall past the window's box: a hidden box over their own bounds too (the user's
 				// of 2026-11-07: she walked through the boards under the windows))
-				if (bBoarded && St == 0 && !bDoor && Nm != TownPiece(B, TEXT("Wall")))
+				// (the list of 2026-12-01: while DLSS Ultra Performance is the upscaler, no window is covered, the boarded homes' too: their doors stay planked)
+				if (bBoarded && !BldUp21 && St == 0 && !bDoor && Nm != TownPiece(B, TEXT("Wall")))
 				{
 					AddPiece(TEXT("Town.Planks"), WallT(P + Sd.Out * 14.f, Sd.Out, Z + 120.f), true);
 					AddMeshBoundsCollider(TEXT("Town.Planks"), WallT(P + Sd.Out * 14.f, Sd.Out, Z + 120.f));

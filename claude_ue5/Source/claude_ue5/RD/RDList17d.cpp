@@ -76,7 +76,7 @@ bool ARDDungeonGenerator::SetStructures17(int32 Mode, bool bApply)
 	// (against the town as it was built (PR #141's review: the live setting can differ from it))
 	// (the list of 2026-11-26's eighth phase: in the wilds, the houses laid round her in the other mode are laid again too)
 	const bool bNow = Closed17();
-	const bool bTownDiff = bTown && S && S->BldClosed17 != bNow;
+	const bool bTownDiff = bTown && S && (S->BldClosed17 != bNow || S->BldUp21 != UpWindows21());
 	const bool bWildDiff = bWild && WildBlds17.ContainsByPredicate([&](const FWildBld17& B) { return B.C.IsValid() && B.bClosed != bNow; });
 	if (!bApply || (!bTownDiff && !bWildDiff) || (PlayerCombat && PlayerCombat->IsDead())) return true;
 	if (InBuilding17 >= 0) LeaveBuilding17();
