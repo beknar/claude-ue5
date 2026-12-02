@@ -71,14 +71,21 @@ bool ARDDungeonGenerator::SetStructures17(int32 Mode, bool bApply)
 	GI->Structures17 = Mode; GI->StructuresCmd17 = -1; GI->bStructuresRead17 = true; GI->bStructuresLoaded17 = true;
 	if (GConfig) { GConfig->SetInt(TEXT("RandomDungeon.Options"), TEXT("Structures"), Mode, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
 	UE_LOG(LogRDList17d, Log, TEXT("RDSTRUCTURES17 %s"), *StructuresName17(Mode));
+	return bApply ? RebuildForModes21() : true;
+}
+
+bool ARDDungeonGenerator::RebuildForModes21()
+{
+	if (bMenuDryRun) return true;
 	// (applied at once in a town whose build differs: the game saved and loaded where she stands, the town built again in the new mode)
+	// (the list of 2026-12-01: and the upscaler's rule (UpWindows21); called by the Structures line and the Upscaler line alike)
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	// (against the town as it was built (PR #141's review: the live setting can differ from it))
 	// (the list of 2026-11-26's eighth phase: in the wilds, the houses laid round her in the other mode are laid again too)
 	const bool bNow = Closed17();
-	const bool bTownDiff = bTown && S && S->BldClosed17 != bNow;
+	const bool bTownDiff = bTown && S && (S->BldClosed17 != bNow || S->BldUp21 != (UpWindows21() && !bNow));
 	const bool bWildDiff = bWild && WildBlds17.ContainsByPredicate([&](const FWildBld17& B) { return B.C.IsValid() && B.bClosed != bNow; });
-	if (!bApply || (!bTownDiff && !bWildDiff) || (PlayerCombat && PlayerCombat->IsDead())) return true;
+	if ((!bTownDiff && !bWildDiff) || (PlayerCombat && PlayerCombat->IsDead())) return true;
 	if (InBuilding17 >= 0) LeaveBuilding17();
 	if (InWild17 >= 0 || PendingWild17 >= 0) UnloadWild17();
 	SetMenuOpen(false);

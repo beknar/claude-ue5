@@ -11459,6 +11459,116 @@ def step_walk21():
 
 STEPS["walk21"] = step_walk21
 
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 5: DLSS Ultra Performance's windows
+def isms_named(sec, part):
+    out = []
+    for c in sec.get_components_by_class(unreal.InstancedStaticMeshComponent):
+        m = c.get_editor_property("static_mesh")
+        if m and part in m.get_name(): out.append(c)
+    return out
+
+
+def fps_for(secs=6.0):
+    t0 = time.time(); n = 0
+    while time.time() - t0 < secs: yield; n += 1
+    return round(n / (time.time() - t0), 1)
+
+
+def step_glass21():
+    """the list of 2026-12-01: "when the DLSS Ultra Performance Upscaler (draws 33%) is active, change to Immersive Interiors, make the glass
+    windows of heaven see-through, except for the towers and the building with the dungeon entrance, and remove all window coverings from
+    all other cities" (the user's choice: everything only while Ultra Performance is the upscaler): Closed Structures chosen, then Ultra
+    Performance chosen on the Options page's setter: Heaven built again Immersive (no building closed), its windows the see-through copies
+    (<piece>.See21) on its homes, offices and shops, none on a skyscraper or the research facility; Brokenspire with no window planks (its
+    boarded homes' doors still planked); TSR chosen: Heaven's windows the opaque glass again and Closed Structures back; pictures of a home
+    from the street both ways; the frame rate in Heaven's street with and without the clear glass (rd.UpWindows21)"""
+    g = G["gen"]; res = {}; quiet(True)
+    up0 = int(str(G["gen"].get_upscaler31()).split("|")[0])
+    st0 = G["gen"].get_structures17() if hasattr(G["gen"], "get_structures17") else None          # (put back in the finally: the setters write the ini)
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    def heaven_count():
+        S_ = section(); see = 0; bad = []
+        kinds = {b["i"]: b["kind"] for b in blds()}
+        for c in isms_named(S_, "_See21"):
+            n = c.get_instance_count(); see += n
+            for k in range(min(n, 400)):
+                t_ = c.get_instance_transform(k, True); bi = S_.town_building_at(t_.translation)
+                if kinds.get(bi) in ("skyscraper", "research facility", "Kratos Aurorim Research"): bad.append(kinds.get(bi))
+        opaque = sum(c.get_instance_count() for c in isms_named(S_, "SM_HV") if "_See21" not in c.get_editor_property("static_mesh").get_name()
+                     and ("Window" in c.get_editor_property("static_mesh").get_name() or "GlassWall" in c.get_editor_property("static_mesh").get_name()))
+        b_ = str(G["gen"].get_town_built21()).split("|")
+        return {"see": see, "opaque_windows": opaque, "see_on_towers_or_lab": bad[:6], "closed": b_[0] == "1", "built_up": b_[1] == "1" if len(b_) > 1 else None,
+                "see_laid": int(b_[2]) if len(b_) > 2 else None}
+    try:
+        S = yield from heaven16_in(); refresh(); g = G["gen"]
+        # ---- Closed chosen, TSR: as before
+        g.set_upscaler31(0); g.set_structures17(1, True); yield from rwait(3.0); refresh(); yield from built()
+        res["tsr_closed"] = heaven_count()
+        # ---- Ultra Performance chosen: built again
+        g = G["gen"]; g.set_upscaler31(5); yield from rwait(3.0); refresh(); yield from built(); g = G["gen"]
+        res["up"] = heaven_count(); res["up_state"] = str(g.get_upscaler31())
+        sq = place("square")
+        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
+        if homes:
+            b = homes[0]; dv = V(b["door"].x - b["c"].x, b["door"].y - b["c"].y, 0); n = math.hypot(dv.x, dv.y) or 1.0
+            put(V(b["door"].x + dv.x / n * 700, b["door"].y + dv.y / n * 700, 0), yaw=math.degrees(math.atan2(-dv.y, -dv.x))); G["pawn"].set_actor_hidden_in_game(True)
+            yield from rwait(2.0); shot("glass21_home_clear", "1280x720"); yield from rwait(1.5)
+            G["pawn"].set_actor_hidden_in_game(False)
+        if sq: put(sq, yaw=0.0)
+        yield from rwait(3.0); res["fps_clear"] = yield from fps_for()
+        # (PR #175's review: the rooms past the interiors' 45 m showed bare through the clear glass: under the rule a window seen shows its
+        # building's inside from 150 m (rd.UpSeeM21). The square's interiors shown with 150 m and with 45 m, and the frame rate of each)
+        yield from rwait(2.0); res["shown_150m"] = interiors16()["shown"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpSeeM21 4500"); yield from rwait(3.0)
+        res["shown_45m"] = interiors16()["shown"]; res["fps_clear_45m"] = yield from fps_for()
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpSeeM21 15000"); yield from rwait(2.0)
+        shot("glass21_square_clear", "1280x720"); yield from rwait(1.5)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpWindows21 0")
+        g.set_structures17(g.get_structures17() if hasattr(g, "get_structures17") else 1, True); yield from rwait(3.0); refresh(); yield from built(); g = G["gen"]
+        res["up_rule_off"] = heaven_count()
+        if sq: put(sq, yaw=0.0)
+        yield from rwait(3.0); res["fps_opaque_closed"] = yield from fps_for()
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpWindows21 1")
+        g.set_structures17(0, True); yield from rwait(3.0); refresh(); yield from built(); g = G["gen"]
+        if sq: put(sq, yaw=0.0)
+        yield from rwait(3.0); res["fps_clear_again"] = yield from fps_for()
+        # ---- Brokenspire's planks
+        yield from to_town("Brokenspire"); refresh(); g = G["gen"]; yield from built()
+        S_ = section()
+        pm = g.get_editor_property("pieces").get(unreal.Name("Town.Planks")).mesh.get_name()
+        res["planks_mesh"] = pm
+        res["bs_up"] = {"planks": sum(c.get_instance_count() for c in isms_named(S_, pm)), "boarded": sum(1 for b in blds() if b["boarded"])}
+        g.set_upscaler31(0); yield from rwait(3.0); refresh(); yield from built(); g = G["gen"]; S_ = section()
+        res["bs_tsr"] = {"planks": sum(c.get_instance_count() for c in isms_named(S_, pm)), "boarded": sum(1 for b in blds() if b["boarded"])}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpWindows21 1"); unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpSeeM21 15000")
+        try: G["gen"].set_upscaler31(up0)
+        except Exception: pass
+        try:
+            if st0 is not None: G["gen"].set_structures17(int(st0), False)
+        except Exception: pass
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    tc, up, off = res.get("tsr_closed", {}), res.get("up", {}), res.get("up_rule_off", {})
+    bu, bt = res.get("bs_up", {}), res.get("bs_tsr", {})
+    ok = ("error" not in res and tc.get("see") == 0 and tc.get("closed") and up.get("see", 0) > 50 and up.get("built_up") and not up.get("closed") and not up.get("see_on_towers_or_lab")
+          and up.get("opaque_windows", 0) > 0 and off.get("see") == 0 and res.get("shown_150m", 0) > res.get("shown_45m", 0) and bu.get("planks") == 0 and (bt.get("boarded", 0) == 0 or bt.get("planks", 0) > 0))
+    step_result("glass21", ok, **res)
+
+
+STEPS["glass21"] = step_glass21
+
+
 # ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 7: the sea's goods
 SEA21 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list21", "sea21.json"), encoding="utf-8"))
 

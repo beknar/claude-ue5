@@ -718,8 +718,11 @@ void ARDDungeonGenerator::BeginTownPlay()
 		// for another design than the game's would stand round another design's leaf (PR #150's review): it is built again, as another town)
 		const ARDSection* Saved0 = Sections.FindRef(FIntPoint::ZeroValue);
 		const bool bGateOther = Want == StartSeed && bWild && Saved0 && Saved0->GateLaid18 != GateDesign18();
+		// (PR #175's review: the saved town was built without the upscaler's rule (BldUp21 is not saved): under Ultra Performance it is built again)
+		const bool bUpOther = Want == StartSeed && Saved0 && UpWindows21() && !Closed17() && !Saved0->BldUp21;
+		if (bUpOther) UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN play: the saved town was built without DLSS Ultra Performance's rule: built again"));
 		if (bGateOther) UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN play: the saved wall's gate design %d is not the game's %d: built again"), Saved0->GateLaid18, GateDesign18());
-		if (Want != StartSeed || bGateOther)
+		if (Want != StartSeed || bGateOther || bUpOther)
 		{
 			// (another town than the one saved: the saved one goes, BeginPlay builds this one)
 			for (auto& KV : Sections) if (KV.Value) KV.Value->Destroy();

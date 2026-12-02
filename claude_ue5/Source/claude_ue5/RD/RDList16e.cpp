@@ -27,6 +27,9 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDInteriorHide(TEXT("rd.InteriorHide"), 1, TEXT("A town building's interior hidden unless she or the camera is in it, a door of it is open or a window of it is seen (1), or always drawn (0)"));
 	const FName RDInteractiveTag16(TEXT("RDInteractive"));
 	constexpr float RDInteriorSeeM16 = 4500.f;
+	// (the list of 2026-12-01, PR #175's review: Heaven's glass see-through under DLSS Ultra Performance showed the rooms past 45 m bare and
+	// dark: there a window seen shows its building's inside from farther)
+	TAutoConsoleVariable<float> CVarRDUpSeeM21(TEXT("rd.UpSeeM21"), 15000.f, TEXT("How far (cm) a window seen shows its building's inside in Heaven while its glass is see-through (DLSS Ultra Performance); 4500 elsewhere"));
 }
 
 bool ARDDungeonGenerator::InteriorBatch16() { return CVarRDInteriorBatch.GetValueOnGameThread() != 0; }
@@ -132,7 +135,8 @@ void ARDDungeonGenerator::TickTownInteriors16(float Dt)
 		if (!bShow) { bShow = Inside(Cam, 100.f) || Inside(Me, 100.f); if (bShow) Why = 2; }
 		const FVector2D Mid = (I.A + I.B) * 0.5f;
 		const float Far = (float)FVector2D::Distance(FVector2D(Cam), Mid) - (float)(I.B - I.A).Size() * 0.5f;
-		if (!bShow && Far < RDInteriorSeeM16)
+		const float SeeM = (S->BldUp21 && S->See21 > 0) ? FMath::Max(RDInteriorSeeM16, CVarRDUpSeeM21.GetValueOnGameThread()) : RDInteriorSeeM16;
+		if (!bShow && Far < SeeM)
 		{
 			for (const int32 D : I.Doors) if (S->GetDoorOpenAlpha(D) > 0.001f || S->IsTargetOpen(true, D)) { bShow = true; Why = 3; break; }
 			if (!bShow && bFull && CVarRDInteriorWindows.GetValueOnGameThread() != 0)
@@ -140,7 +144,7 @@ void ARDDungeonGenerator::TickTownInteriors16(float Dt)
 				{
 					const ARDSection::FTownWin16& Wn = S->TownWindows16[W];
 					const FVector To = Wn.At - Cam;
-					if (To.Size() > RDInteriorSeeM16 || FVector::DotProduct(-To, Wn.Out) <= 0.f) continue;          // (only from its outside)
+					if (To.Size() > SeeM || FVector::DotProduct(-To, Wn.Out) <= 0.f) continue;          // (only from its outside)
 					FHitResult H;
 					// (clear to the window: nothing struck before it (its own sill's collider stands at it: a hit within 1 m of it counts as there))
 					if (!GetWorld()->LineTraceSingleByChannel(H, Cam, Wn.At, ECC_Visibility, Q) || FVector::Dist(H.ImpactPoint, Wn.At) < 100.f) { bShow = true; Why = 4; WhyWin = W; break; }
