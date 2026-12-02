@@ -1524,6 +1524,11 @@ public:
 	/** "<phase>|<seconds in the phase's clock>|<path points left>|<to the Mistgate, m>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") FString GetTownTourState() const;
 	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|Brokenspire") bool bTravelDryRun = false;
+	int32 TownWoken21 = 0;
+	/** the list of 2026-12-01 (RDList21l.cpp): rd.HideFx21's effects hidden by name; the effects playing by system (tests) */
+	void TickHideFx21();
+	float HideFxT21 = 0.f; FString HideFxWas21;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List21") TArray<FString> GetFxCounts21() const;          // (the list of 2026-12-01: sleepers woken by F, for the next line)
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Brokenspire") FString LastTravel;
 	/** tests and the reels: the town built again from Seed (0: a new one), the townspeople and guards with it, her in the square */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Brokenspire") void RebuildTown(int32 Seed);

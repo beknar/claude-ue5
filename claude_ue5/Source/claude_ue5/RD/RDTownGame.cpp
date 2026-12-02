@@ -1477,7 +1477,7 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		if (TownPeople[Who]->IsSleeping() && !RDTServes(TownPeople[Who]->TownRole))
 		{
 			bTownSkipSleepers = true; const FString Else = TownDescribe(From); bTownSkipSleepers = false;
-			return Else.IsEmpty() ? FString::Printf(TEXT("%s (asleep)"), *TownPeople[Who]->Title) : Else;
+			return Else.IsEmpty() ? FString::Printf(TEXT("wake %s"), *RDTTheTitle(TownPeople[Who]->Title, false)) : Else;          // (the list of 2026-12-01: F wakes them)
 		}
 		return FString::Printf(TEXT("talk to %s"), *TownPeople[Who]->Title);
 	}
@@ -1569,8 +1569,18 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		{
 			bTownSkipSleepers = true; const FString Else = TownInteract(From); bTownSkipSleepers = false;
 			if (!Else.IsEmpty()) return Else;
-			if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("The %s is asleep"), *T->Title.ToLower()));
-			return TEXT("asleep");
+			// (the list of 2026-12-01: "give the player the ability to wake up the citizen": up out of its bed, turned to her, a sleepy line;
+			// awake while it faces her, back to its bed after)
+			T->FaceToward(From, 10.f);
+			static const TCHAR* Woken[] = { TEXT("Mm? Who's there... it's the middle of the night."), TEXT("What? Is something burning? No? Then let me sleep."),
+				TEXT("You woke me for this? Come back in the morning."), TEXT("Hngh... the night watch is that way. Good night."),
+				TEXT("Is it morning already? ...It is not. Go away."), TEXT("I was dreaming of warm bread. Thank you so much.") };
+			const FString Line = Woken[FMath::Abs((int32)HashCombine(GetTypeHash(T->Title), (uint32)TownWoken21)) % UE_ARRAY_COUNT(Woken)];
+			++TownWoken21;
+			TownCount(TEXT("woke"));
+			LastBark = FString::Printf(TEXT("%s|%s"), *T->Title, *Line);
+			if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("%s:  \"%s\""), *T->Title, *Line));
+			return TEXT("wake");
 		}
 		T->FaceToward(From, 8.f);
 		TownCount(FString::Printf(TEXT("talk:%s"), *RDTRoleName(T->TownRole)));
