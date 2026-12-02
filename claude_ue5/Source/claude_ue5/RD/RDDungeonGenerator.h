@@ -2359,6 +2359,8 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") static bool UpWindows21();
 	/** tests: what the town round her was built with: "<closed 0/1>|<under Ultra Performance's rule 0/1>|<see-through windows laid>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetTownBuilt21() const;
+	/** a town (or the wilds' houses) built in another mode than the live one (Structures, the upscaler's rule) built again where she stands */
+	bool RebuildForModes21();
 	static FString UpscalerName31(int32 Mode);
 	static void ApplyUpscaler31(int32 Mode, bool bKeep);
 	static FString UpscalerState31();

@@ -11484,6 +11484,7 @@ def step_glass21():
     from the street both ways; the frame rate in Heaven's street with and without the clear glass (rd.UpWindows21)"""
     g = G["gen"]; res = {}; quiet(True)
     up0 = int(str(G["gen"].get_upscaler31()).split("|")[0])
+    st0 = G["gen"].get_structures17() if hasattr(G["gen"], "get_structures17") else None          # (put back in the finally: the setters write the ini)
     def built():
         t0 = time.time(); calm = None
         while time.time() - t0 < 240:
@@ -11523,6 +11524,13 @@ def step_glass21():
             G["pawn"].set_actor_hidden_in_game(False)
         if sq: put(sq, yaw=0.0)
         yield from rwait(3.0); res["fps_clear"] = yield from fps_for()
+        # (PR #175's review: the rooms past the interiors' 45 m showed bare through the clear glass: under the rule a window seen shows its
+        # building's inside from 150 m (rd.UpSeeM21). The square's interiors shown with 150 m and with 45 m, and the frame rate of each)
+        yield from rwait(2.0); res["shown_150m"] = interiors16()["shown"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpSeeM21 4500"); yield from rwait(3.0)
+        res["shown_45m"] = interiors16()["shown"]; res["fps_clear_45m"] = yield from fps_for()
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpSeeM21 15000"); yield from rwait(2.0)
+        shot("glass21_square_clear", "1280x720"); yield from rwait(1.5)
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpWindows21 0")
         g.set_structures17(g.get_structures17() if hasattr(g, "get_structures17") else 1, True); yield from rwait(3.0); refresh(); yield from built(); g = G["gen"]
         res["up_rule_off"] = heaven_count()
@@ -11544,14 +11552,17 @@ def step_glass21():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpWindows21 1")
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpWindows21 1"); unreal.SystemLibrary.execute_console_command(G["w"], "rd.UpSeeM21 15000")
         try: G["gen"].set_upscaler31(up0)
+        except Exception: pass
+        try:
+            if st0 is not None: G["gen"].set_structures17(int(st0), False)
         except Exception: pass
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
     tc, up, off = res.get("tsr_closed", {}), res.get("up", {}), res.get("up_rule_off", {})
     bu, bt = res.get("bs_up", {}), res.get("bs_tsr", {})
     ok = ("error" not in res and tc.get("see") == 0 and tc.get("closed") and up.get("see", 0) > 50 and up.get("built_up") and not up.get("closed") and not up.get("see_on_towers_or_lab")
-          and up.get("opaque_windows", 0) > 0 and off.get("see") == 0 and bu.get("planks") == 0 and (bt.get("boarded", 0) == 0 or bt.get("planks", 0) > 0))
+          and up.get("opaque_windows", 0) > 0 and off.get("see") == 0 and res.get("shown_150m", 0) > res.get("shown_45m", 0) and bu.get("planks") == 0 and (bt.get("boarded", 0) == 0 or bt.get("planks", 0) > 0))
     step_result("glass21", ok, **res)
 
 
