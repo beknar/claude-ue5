@@ -10500,12 +10500,10 @@ def step_vendors20():
                 trader_mesh = d.get_editor_property("mesh").get_name() if d.get_editor_property("mesh") else None
         res["town_trader_mesh"] = trader_mesh
         # (the list of 2026-12-01's PR 8: the keepers are dyed looks of the sixty (953 peasants): two may share a body in other colours, so
-        # a look is its body and its swaps (vendors21 checks the sixty apart))
-        kdefs = [d_ for d_ in G["gen"].get_editor_property("townsfolk") if str(d_.get_editor_property("town")) == "Brokenspire.Stalls"]
-        res["dyed_keepers"] = sum(1 for d_ in kdefs if len(d_.get_editor_property("material_swaps")) > 0)
-        res["distinct_looks"] = len({(d_.get_editor_property("mesh").get_name() if d_.get_editor_property("mesh") else "-",
-                                      tuple(sorted(str(x.get_editor_property("material").get_name() if x.get_editor_property("material") else "-") for x in d_.get_editor_property("material_swaps"))))
-                                     for d_ in kdefs})
+        # a look is its body and its materials as drawn (the keepers' lines' seventh field: every skeletal component's, slot by slot), not
+        # the def's (PR #177's review); a keeper drawn with no dyed material is an undyed body, the trader's look possible)
+        res["dyed_keepers"] = sum(1 for k in kp if len(k) > 6 and "MI_P21_" in k[6])
+        res["distinct_looks"] = len({(k[3], k[6] if len(k) > 6 else "") for k in kp})
         # (F at each stand: its store, and its title naming the keeper)
         res["stores"] = []
         for x in st[:12]:

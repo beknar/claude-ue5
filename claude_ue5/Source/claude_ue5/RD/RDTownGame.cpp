@@ -85,6 +85,9 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 	{
 		USkeletalMeshComponent* C = Sw.Part < 0 ? Body.Get() : PartComps.IsValidIndex(Sw.Part) ? PartComps[Sw.Part] : nullptr;
 		if (C && Sw.Material && Sw.Slot >= 0 && Sw.Slot < C->GetNumMaterials()) C->SetMaterial(Sw.Slot, Sw.Material);
+		// (said, not skipped silently: a pack's slots or the def's parts changed under the look (PR #177's review))
+		else UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN a colourway's swap not applied: def %s, part %d, slot %d (%s)"), *D.Name.ToString(), Sw.Part, Sw.Slot,
+			!C ? TEXT("no such part") : !Sw.Material ? TEXT("no material") : TEXT("no such slot"));
 	}
 	IdleAnim = D.Idle; WalkAnim = D.Walk;
 	// (the walk clip's ground speed at this body's size: a child at 0.8 strides 0.8 as far. The clip plays at least 0.8 of its

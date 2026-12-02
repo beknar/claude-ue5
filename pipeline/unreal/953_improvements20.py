@@ -22,7 +22,7 @@ Parts (argv[1], comma-separated):
                  "<City>.Stalls" defs on looks of the sixty (twelve a city, none shared), with their names, occupations and lines;
                  Brokenspire's keepers keep their names on new looks. Run peasants first, then 869.
 """
-import unreal, sys, os, json, math, gc, re
+import unreal, sys, os, json, math, gc, re, zlib
 
 ARGS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
 REPORT = []
@@ -116,8 +116,11 @@ def mat_kind(m):
 
 
 def dyed_copy(src):
-    """the pack's material copied with the dye on its base colour (made once; a changed source takes a new run of 'peasants clean')"""
-    name = "M_P21_" + src.get_name().replace("M_", "", 1)
+    """the pack's material copied with the dye on its base colour (made once; after a change of the dye's graph run 'peasants clean' first,
+    which deletes the copies and instances nothing uses). Named by the source's name and a hash of its path: two packs' materials of one
+    name had shared one copy, and a body would have been drawn with the other pack's texture (PR #177's review)"""
+    sp = src.get_path_name().split(".")[0]
+    name = "M_P21_" + src.get_name().replace("M_", "", 1) + "_" + format(zlib.crc32(sp.encode("utf-8")) & 0xffffffff, "08x")
     path = f"{P21}/{name}"
     if eal.does_asset_exist(path): return unreal.load_asset(path)
     m = eal.duplicate_asset(src.get_path_name().split(".")[0], path)
@@ -153,8 +156,9 @@ def dyed_instance(look, n, parent, colour, amount):
 
 
 def peasants():
-    """sixty looks: each lineup body that has clothes of its own material in two dyes (its hair another colour each time), a body with
-    only its hair to dye in one; in the lineup's order until sixty, every look's (body, dye, hair) its own"""
+    """sixty looks: each lineup body that has clothes of its own material, its clothes in two dyes and its hair another colour, up to three
+    looks a body (a body with only its hair to dye is left out); in the lineup's order until sixty. No two looks of one figure (the packs'
+    _Full_NN variants of a body look alike: the key is the mesh's name without it) share their clothes' dyes and hair"""
     J = json.load(open(VENDORS, encoding="utf-8"))
     looks = []
     plans = []
@@ -187,7 +191,7 @@ def peasants():
             n_cloth = sum(1 for _, _, k, _ in slots if k == "cloth"); has_hair = any(k == "hair" for _, _, k, _ in slots)
             for o_ in range(len(DYES) * len(HAIRS)):
                 dye = DYES[(li * 5 + rnd * 7 + o_) % len(DYES)]; dye2 = DYES[(li * 5 + rnd * 7 + 4 + o_) % len(DYES)]; hair = HAIRS[(li + rnd * 3 + o_ // len(DYES)) % len(HAIRS)]
-                key = (path, dye[0] if n_cloth else None, dye2[0] if n_cloth > 1 else None, hair[0] if has_hair else None)
+                key = (re.sub(r"_Full_\d+$", "", path.split("/")[-1].split(".")[0]), dye[0] if n_cloth else None, dye2[0] if n_cloth > 1 else None, hair[0] if has_hair else None)
                 if key not in used_keys: break
             used_keys.add(key)
             swaps = []; nn = 0; cloth_n = 0
@@ -328,6 +332,17 @@ if "lineup" in ARGS:
     for a in eas.get_all_level_actors():
         if isinstance(a, (unreal.SkeletalMeshActor, unreal.SceneCapture2D)) and a.get_actor_location().z > 250000.0: eas.destroy_actor(a)
 if "vendors" in ARGS: vendors()
+def peasants_clean():
+    """the copies and instances under Peasants21 that nothing refers to (a run's left-overs) deleted; the ones a def uses kept"""
+    gone = 0
+    for a in eal.list_assets(P21, recursive=True, include_folder=False):
+        p = a.split(".")[0]
+        if not eal.find_package_referencers_for_asset(p, False):
+            if eal.delete_asset(p): gone += 1
+    REPORT.append(f"peasants clean: {gone} unused copies and instances deleted")
+
+
+if "peasants" in ARGS and "clean" in ARGS: peasants_clean()
 if "peasants" in ARGS: peasants()
 if "lineup21" in ARGS:
     lineup21()
