@@ -1531,7 +1531,7 @@ public:
 	 *  <its tile's type>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetTownPointInfo21(FVector P) const;
 	float HideFxT21 = 0.f; FString HideFxWas21;
-	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List21") TArray<FString> GetFxCounts21() const;          // (the list of 2026-12-01: sleepers woken by F, for the next line)
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List21") TArray<FString> GetFxCounts21() const;          // (tests: the Niagara components playing, by system: "fx|<system>|<n>|<within 60 m>|<active>")
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Brokenspire") FString LastTravel;
 	/** tests and the reels: the town built again from Seed (0: a new one), the townspeople and guards with it, her in the square */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Brokenspire") void RebuildTown(int32 Seed);

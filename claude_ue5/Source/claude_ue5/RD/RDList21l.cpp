@@ -19,6 +19,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList21l, Log, All);
 namespace
 {
 	FString RDL21HideFx;
+	// (what each effect hidden by it was before: shown again as it was, not shown and played whatever hid it meanwhile (PR #174's review))
+	TMap<TWeakObjectPtr<UNiagaraComponent>, uint8> RDL21HideFxWas;
 	FAutoConsoleCommand RDL21HideFxCmd(TEXT("rd.HideFx21"), TEXT("rd.HideFx21 <part of a Niagara system's name>: hide every effect playing whose system's name holds it (tests: an effect's cost); with nothing, show them all again"),
 		FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
 		{
@@ -84,8 +86,13 @@ void ARDDungeonGenerator::TickHideFx21()
 		if (!C || C->GetWorld() != GetWorld() || !C->GetAsset()) continue;
 		const bool bHide = !RDL21HideFx.IsEmpty() && C->GetAsset()->GetName().Contains(RDL21HideFx);
 		const bool bWas = C->ComponentTags.Contains(TEXT("RDHideFx21"));
-		if (bHide && !bWas) { C->ComponentTags.Add(TEXT("RDHideFx21")); C->SetHiddenInGame(true); C->SetPaused(true); }
-		else if (!bHide && bWas) { C->ComponentTags.Remove(TEXT("RDHideFx21")); C->SetHiddenInGame(false); C->SetPaused(false); }
+		if (bHide && !bWas) { RDL21HideFxWas.Add(C, (C->bHiddenInGame ? 1 : 0) | (C->IsPaused() ? 2 : 0)); C->ComponentTags.Add(TEXT("RDHideFx21")); C->SetHiddenInGame(true); C->SetPaused(true); }
+		else if (!bHide && bWas)
+		{
+			const uint8 Was = RDL21HideFxWas.FindRef(C);
+			RDL21HideFxWas.Remove(C);
+			C->ComponentTags.Remove(TEXT("RDHideFx21")); C->SetHiddenInGame((Was & 1) != 0); C->SetPaused((Was & 2) != 0);
+		}
 	}
 }
 

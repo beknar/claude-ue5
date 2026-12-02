@@ -17,7 +17,7 @@ Built and compiled, but no test has run it yet:
 ## The list of 2026-12-01 ([docs/improvements21.txt](docs/improvements21.txt), its plan [docs/improvements21_plan.md](docs/improvements21_plan.md))
 
 - [ ] **The old levels' ground keeps the engine's procedural mesh** (PR 6): the village's (`IVSection`) and the old town's (`RTCell`) ground are default subobjects of saved actors, left the engine's class, so under 5.9 their collision may be another mesh's (as every wild town's walked ground was until `URDProcMesh21`). Not measured; they are not in the game.
-- [ ] **Graymourne's frame rate after travel and Kethrys's square are measured in the package** (PR 10): the editor's play read Graymourne at 5 to 6 frames a second with the fog on or off, and Kethrys's square from 12 to 29 with the same effects in three runs.
+- [ ] **Graymourne's frame rate after travel and Kethrys's square are measured in the package** (PR 10): the editor's play read Graymourne at 5 to 6 frames a second with the height fog on or off, and Kethrys's square from 12 to 29 with the same effects in three runs.
 - [ ] **The other cities' mills are not walked** (PR 6): the stair is laid by the mill's spot in every town; `884 mill21` climbs Graymourne's.
 - [ ] **`884 port11`'s sea 2.3 km out reads 78 cm under the harbour's water** (test_f21w, 2026-12-02: -188 cm against -110; every sample to 1.5 km within 4 cm): read from the world's model (`PortLift`), not from any collision; the step had last run on 2026-11-12 (-110 there), before the continent went to 150 km (the list of 2026-11-16's eleventh phase). The harbour's own checks (falling in, wading, the ramps, the heads) pass.
 

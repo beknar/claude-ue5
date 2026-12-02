@@ -1579,7 +1579,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 			static const TCHAR* Woken[] = { TEXT("Mm? Who's there... it's the middle of the night."), TEXT("What? Is something burning? No? Then let me sleep."),
 				TEXT("You woke me for this? Come back in the morning."), TEXT("Hngh... the night watch is that way. Good night."),
 				TEXT("Is it morning already? ...It is not. Go away."), TEXT("I was dreaming of warm bread. Thank you so much.") };
-			const FString Line = Woken[FMath::Abs((int32)HashCombine(GetTypeHash(T->Title), (uint32)TownWoken21)) % UE_ARRAY_COUNT(Woken)];
+			const FString Line = Woken[HashCombine(GetTypeHash(T->Title), (uint32)TownWoken21) % UE_ARRAY_COUNT(Woken)];          // (unsigned: Abs of INT_MIN stays negative, PR #174's review)
 			++TownWoken21;
 			TownCount(TEXT("woke"));
 			LastBark = FString::Printf(TEXT("%s|%s"), *T->Title, *Line);

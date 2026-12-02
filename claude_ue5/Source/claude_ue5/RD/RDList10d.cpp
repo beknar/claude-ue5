@@ -160,7 +160,18 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		// (the list of 2026-12-01: "in every city, there are sleeping citizens that are still standing. they should be laying down": one
 		// with no bed (no building of its own: the square's traders, the drunks, the square's children; or no room left for a bed) lies on
 		// a bedroll where it sleeps, at its post (884 sleep21: 27 to 53 a city stood, nearly all with no bed))
-		if (Bi < 0 && bRollsOn21()) { Bi = S->AddTownBedroll21(T->Post, T->GetActorRotation().Yaw, bIndoors ? Hb : -1); if (Bi >= 0) { ++Made; ++Rolls; } }
+		if (Bi < 0 && bRollsOn21())
+		{
+			// (PR #174's review: a resident whose home has no room for another bed sleeps at home, not at its day's post; and the mat lies on the
+			// floor: the post and the home's inside point are the capsule's middle, 92 cm up. Traced down to what is under it (the townsfolk left
+			// out); with nothing under it (a home's inside lifted away by Closed Structures: the bed lifts itself with its building), 92 cm down)
+			FVector At = (bIndoors && T->IsResident() && !T->GetHomeIn().IsNearlyZero()) ? T->GetHomeIn() : T->Post;
+			FHitResult Gh;
+			if (GetWorld()->LineTraceSingleByChannel(Gh, At + FVector(0, 0, 20.f), At - FVector(0, 0, 300.f), ECC_Visibility, Q)) At.Z = Gh.ImpactPoint.Z;
+			else At.Z -= 92.f;
+			Bi = S->AddTownBedroll21(At, T->GetActorRotation().Yaw, bIndoors ? Hb : -1);
+			if (Bi >= 0) { ++Made; ++Rolls; }
+		}
 		if (Bi < 0) continue;
 		ARDSection::FTownBed& Bd = S->TownBeds[Bi];
 		Bd.Taken = I;

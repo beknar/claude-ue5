@@ -95,6 +95,8 @@ public:
 	void SetHome(int32 Bld, const FVector& Inside, bool bResident) { HomeBld = Bld; HomeIn = Inside; bResident_ = bResident; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") bool IsSleeping() const { return bSleeping; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") int32 GetHomeBuilding() const { return HomeBld; }
+	/** its home's inside point (by the door; the capsule's middle, 92 cm over the floor), zero if it has none */
+	const FVector& GetHomeIn() const { return HomeIn; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") bool IsResident() const { return bResident_; }
 	/** its round of work (the third list, 2026-11-02: "have a finite state machine that loops between at least 3 activities
 	 *  for NPCs and have different timers for each NPC so that they drift between at least 3 different jobs"): the places of
