@@ -907,6 +907,10 @@ void ARDDungeonGenerator::SpawnTownPeople()
 	if (bTownBeds) AssignTownBeds(S);          // (the list of 2026-11-10: a bed for each sleeper)
 	// (the third list: their rounds of work, the tavern's customers, the pens' animals, the spits)
 	SpawnTownLife();
+	// (the list of 2026-12-01: the taverns' customers and servers are made by SpawnTownLife, after the beds were given, and slept standing (884
+	// sleep21: 7 to 10 a city); a second pass gives a bed to those who have none, the first pass's left as they were)
+	extern bool RDBedrolls21On();
+	if (bTownBeds && RDBedrolls21On()) AssignTownBeds(S);
 	S->LiftInteriors30();          // (the user's of 2026-11-30: what the people's laying made inside, up there too)
 }
 
@@ -2557,7 +2561,7 @@ TArray<FString> ARDDungeonGenerator::GetTownSpotLines() const
 	TArray<FString> Out;
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S) return Out;
-	for (const ARDSection::FTownSpot& Sp : S->TownSpots) Out.Add(FString::Printf(TEXT("%s|%.0f|%.0f|%.0f|%d"), *RDTownSpotName(Sp.Kind), Sp.At.X, Sp.At.Y, Sp.At.Z, Sp.Bld));
+	for (const ARDSection::FTownSpot& Sp : S->TownSpots) Out.Add(FString::Printf(TEXT("%s|%.0f|%.0f|%.0f|%d|%.1f"), *RDTownSpotName(Sp.Kind), Sp.At.X, Sp.At.Y, Sp.At.Z, Sp.Bld, Sp.Yaw));          // (its yaw last: the list of 2026-12-01)
 	return Out;
 }
 

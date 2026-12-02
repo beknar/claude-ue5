@@ -115,6 +115,19 @@ int32 ARDSection::AddTownBed(int32 Bld)
 	return TownBeds.Add(Bd);
 }
 
+int32 ARDSection::AddTownBedroll21(const FVector& At, float Yaw, int32 Bld)
+{
+	const FRDPiece* P = Pc(TEXT("Town.Bedroll21"));
+	if (!P || !P->Mesh) return -1;
+	const FTransform World = P->Adjust * FTransform(FRotator(0.f, Yaw, 0.f), At);
+	UStaticMeshComponent* M = AddMesh(RootComponent, P->Mesh, World.GetRelativeTransform(GetActorTransform()), false);
+	if (!M) return -1;
+	if (P->Material) M->SetMaterial(0, P->Material);
+	TownBedMeshes.Add(M);
+	FTownBed Bd; Bd.At = At; Bd.Yaw = Yaw; Bd.Bld = Bld; Bd.bMade = true;
+	return TownBeds.Add(Bd);
+}
+
 void ARDSection::ClearMadeTownBeds()
 {
 	for (UStaticMeshComponent* Bm : TownBedMeshes) if (IsValid(Bm)) Bm->DestroyComponent();
@@ -128,22 +141,26 @@ void ARDSection::ClearMadeTownBeds()
 void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 {
 	if (!S || !GetWorld()) return;
-	int32 Sleepers = 0, Given = 0, Made = 0;
+	int32 Sleepers = 0, Given = 0, Made = 0, Rolls = 0;
+	extern bool RDBedrolls21On(); auto bRollsOn21 = [] { return RDBedrolls21On(); };
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDTownBed), true);          // (the mattress itself: Heaven's beds' simple collision stood over it (the list of 2026-11-22: "floating above the bed"))
 	for (ARDTownsfolk* T : TownPeople) if (IsValid(T)) Q.AddIgnoredActor(T);
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
 	{
 		ARDTownsfolk* T = TownPeople[I];
-		if (!IsValid(T) || T->GetHomeBuilding() < 0) continue;
+		if (!IsValid(T) || T->HasBed()) continue;          // (a second pass gives beds to those made since (the list of 2026-12-01))
 		const int32 Hb = T->GetHomeBuilding();
 		// (a resident sleeps at home; a keeper where it works if its post is inside (the trader at a stall outside never goes in))
-		if (!T->IsResident() && S->TownBuildingAt(T->Post) != Hb) continue;
-		// (one with no Sleep clip (the drunk's and the Dwarf smith's skeletons are not the clip's) sleeps where it stands, as before:
-		// put in a bed it stood upright on it)
+		const bool bIndoors = Hb >= 0 && (T->IsResident() || S->TownBuildingAt(T->Post) == Hb);
+		// (one with no Sleep clip sleeps where it stands, as before: put in a bed it stood upright on it (954's drunk's clip: 956 life))
 		if (!Townsfolk.IsValidIndex(T->Def) || !Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"))) continue;
 		++Sleepers;
-		int32 Bi = S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; });
-		if (Bi < 0) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
+		int32 Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
+		if (Bi < 0 && bIndoors) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
+		// (the list of 2026-12-01: "in every city, there are sleeping citizens that are still standing. they should be laying down": one
+		// with no bed (no building of its own: the square's traders, the drunks, the square's children; or no room left for a bed) lies on
+		// a bedroll where it sleeps, at its post (884 sleep21: 27 to 53 a city stood, nearly all with no bed))
+		if (Bi < 0 && bRollsOn21()) { Bi = S->AddTownBedroll21(T->Post, T->GetActorRotation().Yaw, bIndoors ? Hb : -1); if (Bi >= 0) { ++Made; ++Rolls; } }
 		if (Bi < 0) continue;
 		ARDSection::FTownBed& Bd = S->TownBeds[Bi];
 		Bd.Taken = I;
@@ -160,7 +177,7 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		T->SetBed(FVector(Lie.X, Lie.Y, Top), Bd.Yaw);
 		++Given;
 	}
-	UE_LOG(LogRDList10d, Log, TEXT("RDTOWNBEDS %d sleepers, %d given beds (%d of the town's beds, %d put for them)"), Sleepers, Given, S->TownBeds.Num() - Made, Made);
+	UE_LOG(LogRDList10d, Log, TEXT("RDTOWNBEDS %d sleepers, %d given beds (%d of the town's beds, %d put for them, %d of them bedrolls)"), Sleepers, Given, S->TownBeds.Num() - Made, Made, Rolls);
 }
 
 TArray<FString> ARDDungeonGenerator::GetTownSleepLines() const

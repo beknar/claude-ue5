@@ -1,0 +1,366 @@
+{
+ "tag": "f21p",
+ "plan": [
+  "walk21",
+  "mill21",
+  "edge21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "walk21",
+   "ok": true,
+   "cities": {
+    "Graymourne": {
+     "points": 1440,
+     "by": {
+      "ok": 1440
+     },
+     "worst": [],
+     "walk_grid": [
+      337,
+      150
+     ],
+     "ground_grid": [
+      505,
+      100
+     ]
+    },
+    "Vel Morrath": {
+     "points": 1533,
+     "by": {
+      "ok": 1533
+     },
+     "worst": [],
+     "walk_grid": [
+      337,
+      150
+     ],
+     "ground_grid": [
+      505,
+      100
+     ]
+    },
+    "Brokenspire": {
+     "points": 1425,
+     "by": {
+      "ok": 1425
+     },
+     "worst": [],
+     "walk_grid": [
+      337,
+      150
+     ],
+     "ground_grid": [
+      505,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "step": "mill21",
+   "ok": false,
+   "mills": 1,
+   "end": {
+    "to_inside_m": 1.95,
+    "feet_over_ground": -5,
+    "highest_feet": 137
+   }
+  },
+  {
+   "step": "edge21",
+   "ok": true,
+   "Vel Morrath": {
+    "wild": {
+     "SM_Pine_Medium_2_": {
+      "kind": "tree",
+      "n": 33,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Small_1_Snow": {
+      "kind": "tree",
+      "n": 13,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Boulder_03": {
+      "kind": "rock",
+      "n": 6,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_3": {
+      "kind": "grass",
+      "n": 1739,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bearberry_02": {
+      "kind": "bush",
+      "n": 206,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Boulder_01": {
+      "kind": "rock",
+      "n": 11,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush_Pine": {
+      "kind": "bush",
+      "n": 43,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_RockCluster_01": {
+      "kind": "rock",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_RockCliff_01": {
+      "kind": "rock",
+      "n": 3,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Medium_1_Snow": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     }
+    },
+    "town_float": [],
+    "points": 24,
+    "wild_floating": {},
+    "town_float_n": 0,
+    "over_walk_n": 0,
+    "over_walk": []
+   },
+   "Brokenspire": {
+    "wild": {
+     "SM_Bush01": {
+      "kind": "bush",
+      "n": 56,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush02": {
+      "kind": "bush",
+      "n": 12,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_bush": {
+      "kind": "bush",
+      "n": 40,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_GorseBushSmall_01": {
+      "kind": "bush",
+      "n": 7,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_2": {
+      "kind": "grass",
+      "n": 6158,
+      "largest": 1.1,
+      "whole5": 0
+     },
+     "SM_Grass_3": {
+      "kind": "grass",
+      "n": 865,
+      "largest": 6.2,
+      "whole5": 0
+     },
+     "SM_Bush_02": {
+      "kind": "bush",
+      "n": 24,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_flower_01": {
+      "kind": "flower",
+      "n": 45,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Tree05": {
+      "kind": "tree",
+      "n": 3,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Tree03": {
+      "kind": "tree",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Wild_Oats_A": {
+      "kind": "crop",
+      "n": 2530,
+      "largest": 0.7,
+      "whole5": 0
+     },
+     "SM_Wild_Oats_B": {
+      "kind": "crop",
+      "n": 2426,
+      "largest": 1.3,
+      "whole5": 0
+     },
+     "SM_Hay": {
+      "kind": "rock",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     }
+    },
+    "town_float": [],
+    "points": 24,
+    "wild_floating": {},
+    "town_float_n": 0,
+    "over_walk_n": 0,
+    "over_walk": []
+   },
+   "Ashenreach": {
+    "wild": {
+     "SM_TreeDead01": {
+      "kind": "tree",
+      "n": 12,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_DEAD_Tree_1": {
+      "kind": "tree",
+      "n": 3,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_TreeDead_Branch01": {
+      "kind": "log",
+      "n": 14,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_DeadWeed01": {
+      "kind": "grass",
+      "n": 620,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_DeadWeed02": {
+      "kind": "grass",
+      "n": 521,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_LavaRock05": {
+      "kind": "rock",
+      "n": 8,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush01": {
+      "kind": "bush",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_2": {
+      "kind": "grass",
+      "n": 48,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_TreeDead04": {
+      "kind": "tree",
+      "n": 4,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_EagleFern_01": {
+      "kind": "grass",
+      "n": 12,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush_Pine": {
+      "kind": "bush",
+      "n": 4,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush02": {
+      "kind": "bush",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Big_2_": {
+      "kind": "tree",
+      "n": 4,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Medium_1_": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_bush": {
+      "kind": "bush",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_TreeDead07": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Big_3_": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush_02": {
+      "kind": "bush",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_MossClump_01": {
+      "kind": "grass",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     }
+    },
+    "town_float": [],
+    "points": 24,
+    "wild_floating": {},
+    "town_float_n": 0,
+    "over_walk_n": 0,
+    "over_walk": []
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_f21p_mill21_stair.png",
+  "bs_f21p_mill21_in.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}

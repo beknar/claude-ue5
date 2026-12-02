@@ -1,0 +1,1032 @@
+{
+ "tag": "f21a",
+ "plan": [
+  "sleep21",
+  "kethrys21",
+  "mill21",
+  "edge21",
+  "graymourne21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "sleep21",
+   "ok": false,
+   "cities": {
+    "Brokenspire": {
+     "folk": 130,
+     "asleep": 0,
+     "in_bed": 0,
+     "standing": 0,
+     "standing_no_clip": [],
+     "standing_no_bed": 0,
+     "standing_with_bed": 0,
+     "standing_roles": []
+    },
+    "Vel Morrath": {
+     "folk": 164,
+     "asleep": 121,
+     "in_bed": 68,
+     "standing": 53,
+     "standing_no_clip": [
+      "Pell"
+     ],
+     "standing_no_bed": 52,
+     "standing_with_bed": 0,
+     "standing_roles": [
+      "Child",
+      "Drunk",
+      "Keeper",
+      "Townsfolk",
+      "Trader"
+     ]
+    },
+    "Ashenreach": {
+     "folk": 143,
+     "asleep": 104,
+     "in_bed": 58,
+     "standing": 46,
+     "standing_no_clip": [
+      "Pell"
+     ],
+     "standing_no_bed": 45,
+     "standing_with_bed": 0,
+     "standing_roles": [
+      "Child",
+      "Drunk",
+      "Townsfolk",
+      "Trader",
+      "Worker"
+     ]
+    },
+    "Graymourne": {
+     "folk": 166,
+     "asleep": 116,
+     "in_bed": 77,
+     "standing": 39,
+     "standing_no_clip": [
+      "Pell"
+     ],
+     "standing_no_bed": 38,
+     "standing_with_bed": 0,
+     "standing_roles": [
+      "Child",
+      "Dockhand",
+      "Drunk",
+      "Townsfolk",
+      "Trader"
+     ]
+    },
+    "Kethrys Spire": {
+     "folk": 181,
+     "asleep": 142,
+     "in_bed": 93,
+     "standing": 49,
+     "standing_no_clip": [
+      "Pell"
+     ],
+     "standing_no_bed": 48,
+     "standing_with_bed": 0,
+     "standing_roles": [
+      "Child",
+      "Drunk",
+      "Keeper",
+      "Townsfolk",
+      "Trader"
+     ]
+    },
+    "Heaven": {
+     "folk": 149,
+     "asleep": 104,
+     "in_bed": 77,
+     "standing": 27,
+     "standing_no_clip": [
+      "Pell"
+     ],
+     "standing_no_bed": 26,
+     "standing_with_bed": 0,
+     "standing_roles": [
+      "Child",
+      "Drunk",
+      "Keeper",
+      "Townsfolk"
+     ]
+    }
+   }
+  },
+  {
+   "step": "kethrys21",
+   "ok": false,
+   "views": [
+    {
+     "view": "square",
+     "all": 23.1,
+     "NS_Candle_Fire_A": 25.9,
+     "P_TorchFire": 26.7,
+     "NS_LightOrbs": 30.3,
+     "NS_Fireflies": 26.1,
+     "NS_Flies_01a": 26.3,
+     "NS_Mist01": 25.5,
+     "NS_ParticleRing_01": 27.2,
+     "NS_PassageFX_01": 26.6,
+     "NS_TeleportRing": 25.9,
+     "none_NS": 31.0,
+     "all_again": 26.6
+    }
+   ],
+   "fx": {
+    "NS_Candle_Fire_A": [
+     170,
+     17,
+     13
+    ],
+    "NS_Fireflies": [
+     3,
+     3,
+     3
+    ],
+    "NS_Fireplace_Low": [
+     49,
+     0,
+     49
+    ],
+    "NS_Flies_01a": [
+     2,
+     2,
+     2
+    ],
+    "NS_LightOrbs": [
+     14,
+     6,
+     14
+    ],
+    "NS_LightRayFX_01": [
+     1,
+     0,
+     1
+    ],
+    "NS_LootDrop03_lvl5_yellow": [
+     170,
+     0,
+     0
+    ],
+    "NS_MagicPotion": [
+     2,
+     0,
+     0
+    ],
+    "NS_Mist01": [
+     2,
+     2,
+     2
+    ],
+    "NS_ParticleRing_01": [
+     4,
+     2,
+     2
+    ],
+    "NS_PassageFX_01": [
+     1,
+     1,
+     1
+    ],
+    "NS_TeleportRing": [
+     2,
+     1,
+     2
+    ],
+    "P_TorchFire": [
+     182,
+     12,
+     75
+    ]
+   },
+   "measured": [
+    "NS_Candle_Fire_A",
+    "P_TorchFire",
+    "NS_LightOrbs",
+    "NS_Fireflies",
+    "NS_Flies_01a",
+    "NS_Mist01",
+    "NS_ParticleRing_01",
+    "NS_PassageFX_01",
+    "NS_TeleportRing"
+   ]
+  },
+  {
+   "step": "mill21",
+   "ok": true,
+   "sides": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "mills": 1,
+   "at": [
+    9920750,
+    -21750,
+    0
+   ],
+   "actors": [
+    [
+     "PlayerCameraManager",
+     "PlayerCameraManager_0",
+     0
+    ],
+    [
+     "BPP_L_PLA_Mill_C",
+     "BPP_L_PLA_Mill_C_6",
+     24
+    ],
+    [
+     "BP_windmill_C",
+     "BP_windmill_C_6",
+     10
+    ]
+   ]
+  },
+  {
+   "step": "edge21",
+   "ok": false,
+   "Vel Morrath": {
+    "wild": {
+     "SM_Pine_Medium_2_": {
+      "kind": "tree",
+      "n": 33,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Small_1_Snow": {
+      "kind": "tree",
+      "n": 13,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Boulder_03": {
+      "kind": "rock",
+      "n": 6,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_3": {
+      "kind": "grass",
+      "n": 1739,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bearberry_02": {
+      "kind": "bush",
+      "n": 206,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Boulder_01": {
+      "kind": "rock",
+      "n": 11,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush_Pine": {
+      "kind": "bush",
+      "n": 43,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_RockCluster_01": {
+      "kind": "rock",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_RockCliff_01": {
+      "kind": "rock",
+      "n": 3,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Medium_1_Snow": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     }
+    },
+    "town_float": [
+     [
+      "SM_Bush_02",
+      2763124,
+      3728888,
+      110
+     ],
+     [
+      "SM_Bush_02",
+      2744472,
+      3772663,
+      35
+     ],
+     [
+      "SM_Bush_02",
+      2737200,
+      3733012,
+      98
+     ],
+     [
+      "SM_Bush_02",
+      2765365,
+      3767587,
+      98
+     ],
+     [
+      "SM_Bush_02",
+      2728900,
+      3768363,
+      65
+     ],
+     [
+      "SM_Bush_02",
+      2742085,
+      3744115,
+      31
+     ],
+     [
+      "SM_Bush_02",
+      2735214,
+      3734228,
+      78
+     ],
+     [
+      "SM_Bush_02",
+      2767023,
+      3761184,
+      66
+     ],
+     [
+      "SM_Bush_02",
+      2754056,
+      3737787,
+      59
+     ],
+     [
+      "SM_Bush_02",
+      2765150,
+      3728909,
+      99
+     ]
+    ],
+    "points": 24,
+    "wild_floating": {},
+    "town_float_n": 109
+   },
+   "Brokenspire": {
+    "wild": {
+     "SM_Bush01": {
+      "kind": "bush",
+      "n": 59,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush02": {
+      "kind": "bush",
+      "n": 14,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_bush": {
+      "kind": "bush",
+      "n": 39,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_GorseBushSmall_01": {
+      "kind": "bush",
+      "n": 7,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_2": {
+      "kind": "grass",
+      "n": 6179,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_3": {
+      "kind": "grass",
+      "n": 867,
+      "largest": 1.9,
+      "whole5": 0
+     },
+     "SM_Bush_02": {
+      "kind": "bush",
+      "n": 28,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_flower_01": {
+      "kind": "flower",
+      "n": 45,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Tree05": {
+      "kind": "tree",
+      "n": 3,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Tree03": {
+      "kind": "tree",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Wild_Oats_A": {
+      "kind": "crop",
+      "n": 2530,
+      "largest": 0.7,
+      "whole5": 0
+     },
+     "SM_Wild_Oats_B": {
+      "kind": "crop",
+      "n": 2426,
+      "largest": 1.3,
+      "whole5": 0
+     },
+     "SM_Hay": {
+      "kind": "rock",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     }
+    },
+    "town_float": [
+     [
+      "SM_plant_ground",
+      8334,
+      11281,
+      30
+     ],
+     [
+      "SM_plant_ground",
+      8298,
+      11286,
+      31
+     ],
+     [
+      "SM_plant_ground",
+      8251,
+      11279,
+      34
+     ],
+     [
+      "SM_plant_ground",
+      8192,
+      11283,
+      31
+     ],
+     [
+      "SM_Bush_02",
+      -17530,
+      16575,
+      100
+     ],
+     [
+      "SM_Bush_02",
+      22423,
+      -4077,
+      51
+     ],
+     [
+      "SM_Bush_02",
+      -5271,
+      -16320,
+      83
+     ],
+     [
+      "SM_Bush_02",
+      20290,
+      -7088,
+      54
+     ],
+     [
+      "SM_Bush_02",
+      -16927,
+      15824,
+      130
+     ],
+     [
+      "SM_Bush_02",
+      13318,
+      22414,
+      47
+     ]
+    ],
+    "points": 24,
+    "wild_floating": {},
+    "town_float_n": 188
+   },
+   "Ashenreach": {
+    "wild": {
+     "SM_TreeDead01": {
+      "kind": "tree",
+      "n": 12,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_DEAD_Tree_1": {
+      "kind": "tree",
+      "n": 3,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_TreeDead_Branch01": {
+      "kind": "log",
+      "n": 14,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_DeadWeed01": {
+      "kind": "grass",
+      "n": 620,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_DeadWeed02": {
+      "kind": "grass",
+      "n": 521,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_LavaRock05": {
+      "kind": "rock",
+      "n": 8,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush01": {
+      "kind": "bush",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Grass_2": {
+      "kind": "grass",
+      "n": 48,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_TreeDead04": {
+      "kind": "tree",
+      "n": 4,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_EagleFern_01": {
+      "kind": "grass",
+      "n": 12,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush02": {
+      "kind": "bush",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush_Pine": {
+      "kind": "bush",
+      "n": 4,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Big_2_": {
+      "kind": "tree",
+      "n": 4,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Medium_1_": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_bush": {
+      "kind": "bush",
+      "n": 2,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_TreeDead07": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Pine_Big_3_": {
+      "kind": "tree",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_Bush_02": {
+      "kind": "bush",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     },
+     "SM_MossClump_01": {
+      "kind": "grass",
+      "n": 1,
+      "largest": 0.0,
+      "whole5": 0
+     }
+    },
+    "town_float": [
+     [
+      "SM_Bush_02",
+      3478019,
+      14596,
+      54
+     ],
+     [
+      "SM_Bush_02",
+      3500154,
+      9796,
+      86
+     ],
+     [
+      "SM_Bush_02",
+      3488822,
+      11767,
+      27
+     ],
+     [
+      "SM_Bush_02",
+      3483881,
+      -16086,
+      53
+     ],
+     [
+      "SM_Bush_02",
+      3490826,
+      -19633,
+      61
+     ],
+     [
+      "SM_Bush_02",
+      3503963,
+      21162,
+      50
+     ],
+     [
+      "SM_Bush_02",
+      3523238,
+      972,
+      47
+     ],
+     [
+      "SM_Bush_02",
+      3502832,
+      16042,
+      38
+     ],
+     [
+      "SM_Bush_02",
+      3497727,
+      8207,
+      27
+     ],
+     [
+      "SM_Bush_02",
+      3479092,
+      15493,
+      60
+     ]
+    ],
+    "points": 24,
+    "wild_floating": {},
+    "town_float_n": 123
+   }
+  },
+  {
+   "step": "graymourne21",
+   "ok": true,
+   "volumetric_fog": 1,
+   "arrive1_s": 1.2,
+   "fps1": [
+    [
+     5,
+     8.9
+    ],
+    [
+     10,
+     5.8
+    ],
+    [
+     15,
+     5.8
+    ],
+    [
+     20,
+     5.9
+    ],
+    [
+     25,
+     6.0
+    ],
+    [
+     31,
+     6.0
+    ],
+    [
+     36,
+     6.1
+    ],
+    [
+     41,
+     6.1
+    ],
+    [
+     46,
+     6.1
+    ],
+    [
+     51,
+     6.2
+    ],
+    [
+     56,
+     6.2
+    ],
+    [
+     61,
+     6.2
+    ],
+    [
+     66,
+     6.2
+    ],
+    [
+     71,
+     6.2
+    ],
+    [
+     76,
+     6.2
+    ],
+    [
+     82,
+     6.1
+    ],
+    [
+     87,
+     5.8
+    ],
+    [
+     92,
+     5.7
+    ],
+    [
+     97,
+     5.9
+    ],
+    [
+     102,
+     5.9
+    ],
+    [
+     107,
+     5.9
+    ],
+    [
+     112,
+     5.9
+    ],
+    [
+     117,
+     5.9
+    ],
+    [
+     122,
+     5.9
+    ],
+    [
+     127,
+     5.9
+    ],
+    [
+     132,
+     5.9
+    ],
+    [
+     137,
+     5.9
+    ],
+    [
+     142,
+     6.0
+    ],
+    [
+     147,
+     6.1
+    ],
+    [
+     152,
+     6.2
+    ],
+    [
+     158,
+     6.4
+    ],
+    [
+     163,
+     6.4
+    ],
+    [
+     168,
+     6.4
+    ],
+    [
+     173,
+     6.5
+    ],
+    [
+     178,
+     6.4
+    ],
+    [
+     183,
+     6.4
+    ]
+   ],
+   "fog_off": [
+    [
+     5,
+     6.4
+    ],
+    [
+     10,
+     6.2
+    ],
+    [
+     15,
+     6.1
+    ],
+    [
+     20,
+     6.0
+    ],
+    [
+     26,
+     6.0
+    ],
+    [
+     31,
+     6.2
+    ]
+   ],
+   "fog_on": [
+    [
+     5,
+     6.3
+    ],
+    [
+     10,
+     6.4
+    ],
+    [
+     15,
+     6.4
+    ],
+    [
+     20,
+     6.5
+    ],
+    [
+     25,
+     6.5
+    ],
+    [
+     31,
+     6.5
+    ]
+   ],
+   "arrive2_s": 1.0,
+   "fps2": [
+    [
+     5,
+     10.8
+    ],
+    [
+     10,
+     6.6
+    ],
+    [
+     15,
+     4.9
+    ],
+    [
+     20,
+     4.7
+    ],
+    [
+     25,
+     4.6
+    ],
+    [
+     30,
+     4.6
+    ],
+    [
+     36,
+     4.6
+    ],
+    [
+     41,
+     4.7
+    ],
+    [
+     46,
+     4.8
+    ],
+    [
+     51,
+     4.8
+    ],
+    [
+     56,
+     4.9
+    ],
+    [
+     61,
+     4.8
+    ],
+    [
+     66,
+     4.9
+    ],
+    [
+     71,
+     4.9
+    ],
+    [
+     76,
+     5.0
+    ],
+    [
+     81,
+     5.0
+    ],
+    [
+     87,
+     5.0
+    ],
+    [
+     92,
+     4.9
+    ],
+    [
+     97,
+     5.5
+    ],
+    [
+     102,
+     5.8
+    ],
+    [
+     107,
+     5.7
+    ],
+    [
+     112,
+     5.8
+    ],
+    [
+     117,
+     5.8
+    ],
+    [
+     122,
+     5.9
+    ]
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_f21a_kethrys21_square.png",
+  "bs_f21a_mill21_side0.png",
+  "bs_f21a_mill21_side1.png",
+  "bs_f21a_mill21_side2.png",
+  "bs_f21a_mill21_side3.png",
+  "bs_f21a_mill21_inside0.png",
+  "bs_f21a_mill21_inside1.png",
+  "bs_f21a_edge21_VelMorrath.png",
+  "bs_f21a_edge21_Brokenspire.png",
+  "bs_f21a_edge21_Ashenreach.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}

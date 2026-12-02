@@ -261,6 +261,7 @@ public:
 	/** a tile's road: 0 none, 1 cobbles, 2 an earth road, 3 the lane inside the wall */
 	TArray<uint8> TownRoadMask;
 	bool InsideTownBorder(const FVector2D& World) const;
+	FString PointInfo21(const FVector& P) const;          // (the list of 2026-12-01: tests)
 	float TownBorderDist(const FVector2D& World) const;
 	/** a trade's sign's words, painted on both faces of its board (SignT: the sign piece's transform) */
 	void AddSignText(const FTransform& SignT, const FString& Text);
@@ -427,6 +428,8 @@ public:
 	int32 TownAdults2 = 0, TownHomeKids = 0, TownSquareKidsDropped = 0;
 	/** a bed put in a building on a free tile of its rooms (no random draw); its index, -1 none */
 	int32 AddTownBed(int32 Bld);
+	/** the list of 2026-12-01: a bedroll (Town.Bedroll21, themed) laid where a sleeper with no bed sleeps, recorded as a made bed */
+	int32 AddTownBedroll21(const FVector& At, float Yaw, int32 Bld);
 	/** the households' second grown-ups and children (bMorePeople) */
 	void PlanHouseholds();
 	/** a piece FurnishWalls placed: where (its middle), its yaw, its size */
