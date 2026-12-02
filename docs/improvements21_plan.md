@@ -155,6 +155,9 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - Tests: `884 glass21,planks21 -Light` (a ray through a Heaven window reaches a lit room; a picture inside and out; a tower's and the
   facility's glass unchanged; no plank on any window of six cities), with UP and without. The frame rate in Heaven's street and a home
   with and without the clear glass (`rd.Glass21`).
+- **What it found**: one step does it (`884 glass21`): 2,129 see-through windows in Heaven under Ultra Performance, none on the towers or
+  the research facility, none under TSR; Brokenspire's 33 boarded homes without window planks; the frame rate unchanged by the clear glass
+  in the editor (26.2 against 26.8). The switch is `rd.UpWindows21`.
 
 ### PR 6: the towns' life and ground (items 8, 14, 36, 42, 44)
 

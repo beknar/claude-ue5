@@ -183,3 +183,9 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
   - **Read what a picture holds, not what a viewer shows**: the capture's PNGs have alpha 0 and look white; their colour is there.
   - **A bool UFUNCTION with out parameters gives Python its outs, or None**: `line_trace_component` read as (bool, location, ...) put the hit's normal (-1, 1) as the roof's and floor's heights and every car took the fallback size. Unpack (location, normal, bone, hit).
   - **A lift's doors open only for the floor it was sent to**: chosen a floor while standing, the gates opened at the floor it left (`Target == At` in the doors' rule).
+
+## The list of 2026-12-01: the windows with DLSS Ultra Performance (PR 5: `954 glass`, `RDUpscaler31.cpp`, `884 glass21`)
+
+- **Python sees only what is a UPROPERTY or a UFUNCTION**: the test read the section's `BldClosed17` (a plain member) and stopped; what a town was built with is read through `GetTownBuilt21`.
+- **An enum's name in Python is the engine's spelled out**: `TLM_SurfacePerPixelLighting` is `TLM_SURFACE_PER_PIXEL_LIGHTING`; the guessed `TLM_SURFACE_FORWARD_SHADING` failed and the glass kept the default volumetric lighting until the stage set it on the existing material.
+- **A rule on the upscaler changes what the town is built with**: choosing or leaving Ultra Performance builds a town built the other way again where she stands (`SetUpscaler31` calls the Structures line's own rebuild); the town remembers what it was built with (`BldUp21`).

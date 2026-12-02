@@ -11503,7 +11503,9 @@ def step_glass21():
                 if kinds.get(bi) in ("skyscraper", "research facility", "Kratos Aurorim Research"): bad.append(kinds.get(bi))
         opaque = sum(c.get_instance_count() for c in isms_named(S_, "SM_HV") if "_See21" not in c.get_editor_property("static_mesh").get_name()
                      and ("Window" in c.get_editor_property("static_mesh").get_name() or "GlassWall" in c.get_editor_property("static_mesh").get_name()))
-        return {"see": see, "opaque_windows": opaque, "see_on_towers_or_lab": bad[:6], "closed": section().get_editor_property("bld_closed17")}
+        b_ = str(G["gen"].get_town_built21()).split("|")
+        return {"see": see, "opaque_windows": opaque, "see_on_towers_or_lab": bad[:6], "closed": b_[0] == "1", "built_up": b_[1] == "1" if len(b_) > 1 else None,
+                "see_laid": int(b_[2]) if len(b_) > 2 else None}
     try:
         S = yield from heaven16_in(); refresh(); g = G["gen"]
         # ---- Closed chosen, TSR: as before
@@ -11548,7 +11550,7 @@ def step_glass21():
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
     tc, up, off = res.get("tsr_closed", {}), res.get("up", {}), res.get("up_rule_off", {})
     bu, bt = res.get("bs_up", {}), res.get("bs_tsr", {})
-    ok = ("error" not in res and tc.get("see") == 0 and tc.get("closed") and up.get("see", 0) > 50 and not up.get("closed") and not up.get("see_on_towers_or_lab")
+    ok = ("error" not in res and tc.get("see") == 0 and tc.get("closed") and up.get("see", 0) > 50 and up.get("built_up") and not up.get("closed") and not up.get("see_on_towers_or_lab")
           and up.get("opaque_windows", 0) > 0 and off.get("see") == 0 and bu.get("planks") == 0 and (bt.get("boarded", 0) == 0 or bt.get("planks", 0) > 0))
     step_result("glass21", ok, **res)
 

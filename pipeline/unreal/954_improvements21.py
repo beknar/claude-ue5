@@ -157,11 +157,17 @@ def cars(g):
 def clear_glass():
     path = "/Game/RandomDungeon/Heaven/List21/M_HV_GlassClear21"
     MEL = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools()
-    if EAL.does_asset_exist(path): return unreal.load_asset(path)
+    # (lit per pixel as a surface, so the glass shows its reflection: the engine's TLM_SurfacePerPixelLighting; set on a material made before too)
+    def lit(m_):
+        try: m_.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); return True
+        except Exception as e: REPORT.append(f"glass: lighting mode not set ({e})"); return False
+    if EAL.does_asset_exist(path):
+        m = unreal.load_asset(path)
+        if lit(m): MEL.recompile_material(m); EAL.save_loaded_asset(m, False)
+        return m
     m = AT.create_asset("M_HV_GlassClear21", "/Game/RandomDungeon/Heaven/List21", unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
-    try: m.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_FORWARD_SHADING)
-    except Exception as e: REPORT.append(f"glass: lighting mode not set ({e})")
+    lit(m)
     m.set_editor_property("used_with_instanced_static_meshes", True)
     def const(v, x, y):
         n = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, x, y); n.set_editor_property("r", v); return n

@@ -8,6 +8,7 @@
 //   A DLSS choice on a card without DLSS draws with TSR and says so on the page (and the page's step puts it back to TSR).
 //   Applied by every level's generator and the hero menu as they begin.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDSection.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
@@ -109,6 +110,12 @@ bool ARDDungeonGenerator::SetUpscaler31(int32 Mode)
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDUpWindows21(TEXT("rd.UpWindows21"), 1, TEXT("While DLSS Ultra Performance is the upscaler: Immersive Interiors, Heaven's glass see-through, no window covered (1), or as with any other upscaler (0: tests' with and without); a town built after the change"));
+}
+
+FString ARDDungeonGenerator::GetTownBuilt21() const
+{
+	const ARDSection* S = const_cast<ARDDungeonGenerator*>(this)->GetSection(FIntPoint::ZeroValue);
+	return S ? FString::Printf(TEXT("%d|%d|%d"), S->BldClosed17 ? 1 : 0, S->BldUp21 ? 1 : 0, S->See21) : FString(TEXT("none"));
 }
 
 bool ARDDungeonGenerator::UpWindows21()

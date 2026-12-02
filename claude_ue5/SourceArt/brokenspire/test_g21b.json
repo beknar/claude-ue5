@@ -1,0 +1,57 @@
+{
+ "tag": "g21b",
+ "plan": [
+  "glass21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "glass21",
+   "ok": true,
+   "tsr_closed": {
+    "see": 0,
+    "opaque_windows": 2239,
+    "see_on_towers_or_lab": [],
+    "closed": true,
+    "built_up": false,
+    "see_laid": 0
+   },
+   "up": {
+    "see": 2132,
+    "opaque_windows": 111,
+    "see_on_towers_or_lab": [],
+    "closed": false,
+    "built_up": true,
+    "see_laid": 2129
+   },
+   "up_state": "5|1|1|33.3|4|DLSS Ultra Performance (draws 33 %)",
+   "fps_clear": 26.2,
+   "up_rule_off": {
+    "see": 0,
+    "opaque_windows": 2239,
+    "see_on_towers_or_lab": [],
+    "closed": true,
+    "built_up": false,
+    "see_laid": 0
+   },
+   "fps_opaque_closed": 26.8,
+   "fps_clear_again": 26.7,
+   "planks_mesh": "SM_Wooden_Planks_B",
+   "bs_up": {
+    "planks": 0,
+    "boarded": 33
+   },
+   "bs_tsr": {
+    "planks": 254,
+    "boarded": 33
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_g21b_glass21_home_clear.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}
