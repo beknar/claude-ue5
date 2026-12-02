@@ -11567,3 +11567,90 @@ def step_glass21():
 
 
 STEPS["glass21"] = step_glass21
+
+
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 7: the sea's goods
+SEA21 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list21", "sea21.json"), encoding="utf-8"))
+
+
+def step_fish21():
+    """the list of 2026-12-01: "in the city of graymourne, there should be vendors selling fish and other products of the sea. make new
+    food items and new assets if necessary" (954 sea, RD/RDList21s.cpp): the twelve sea foods on the map, each with its own picture (in
+    the UI art) and words, weight 0 (never drawn in a chest); the cooked ones' recipes at the oven; in Graymourne the food stall is the
+    fishmonger's: F's prompt names it, F opens its store, its title is the fishmonger's and its stock is the sea list (none of the old
+    food), one thing bought (her gold down by its price, the thing in her pack), a picture of the open store; in Brokenspire the food
+    stall is still the food stall"""
+    g = G["gen"]; res = {}; quiet(True)
+    sells = SEA21["stall"]["sells"]; trade = SEA21["stall"]["trade"]
+    g.add_gold(50000, "the test"); g0 = gold()
+    try:
+        items = {str(i.get_editor_property("name")): i for i in g.get_editor_property("items")}
+        art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+        res["items"] = {x["name"]: {"there": x["name"] in items, "icon": str(items[x["name"]].get_editor_property("icon")) if x["name"] in items else None,
+                                    "weight": items[x["name"]].get_editor_property("weight") if x["name"] in items else None,
+                                    "looks": str(items[x["name"]].get_editor_property("looks")) == x["looks"] if x["name"] in items else False}
+                        for x in SEA21["items"]}
+        res["icons_missing"] = [x["icon"] for x in SEA21["items"] if x["icon"] not in art]
+        rec = {str(r.get_editor_property("item")): str(r.get_editor_property("station")) for r in g.get_editor_property("recipes")}
+        res["recipes"] = {x["name"]: rec.get(x["name"]) for x in SEA21["items"] if x.get("parts")}
+        # (Brokenspire's food stall unchanged)
+        res["brokenspire"] = str(g.get_sea_stall21(trade))
+        yield from to_town("Graymourne"); refresh(); g = G["gen"]; c = cb()
+        res["graymourne"] = str(g.get_sea_stall21(trade))
+        st = [s for s in stalls17() if s["trade"] == trade]
+        res["stands"] = len(st)
+        if st:
+            s = st[0]
+            # (its show laid: the Sea21 pieces' instances within 4 m of the stand, against the stage's list (PR #176's review))
+            pcs = g.get_editor_property("pieces")
+            meshes = {pcs.get(unreal.Name(k)).mesh for k in ("Sea21.Box", "Sea21.Box2", "Sea21.Bucket", "Sea21.Trap", "Sea21.Fish") if pcs.get(unreal.Name(k))}
+            n_show = 0
+            for c_ in section().get_components_by_class(unreal.InstancedStaticMeshComponent):
+                if c_.get_editor_property("static_mesh") not in meshes: continue
+                for k in range(c_.get_instance_count()):
+                    if dist2(c_.get_instance_transform(k, True).translation, s["at"]) < 400: n_show += 1
+            res["show"] = [n_show, len(g.get_editor_property("sea_stall_show21"))]
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            put(V(s["at"].x + f_.x * 170.0, s["at"].y + f_.y * 170.0, s["at"].z), yaw=s["yaw"] + 180.0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+            res["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.4)
+            res["panel"] = str(g.get_town_panel()); res["title"] = str(g.get_town_title21())
+            buys = [p[1] for p in panel() if p[0] == "buy"]
+            res["buys"] = buys
+            shot("fish21_store", "1280x720"); yield from rwait(1.2)
+            it = "Fresh Mackerel"
+            n0 = c.get_item_count(it); gb = gold()
+            i = line_of("buy", it)
+            okb = g.activate_town_entry(i) if i >= 0 else False
+            yield from rwait(0.2)
+            price = next((int(x.split(":")[1]) for x in res["graymourne"].split("|")[2].split(";") if x.startswith(it + ":")), -1)
+            res["bought"] = {"item": it, "ok": bool(okb), "price": price, "paid": gb - gold(), "count": c.get_item_count(it) - n0}
+            g.close_town_panel(); yield from rwait(0.3)
+            # (a picture of the stand from the square)
+            put(V(s["at"].x + f_.x * 500.0, s["at"].y + f_.y * 500.0, s["at"].z), yaw=s["yaw"] + 180.0)
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=s["yaw"] + 180.0)); yield from wait(1.0)
+            shot("fish21_stand", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            G["gen"].close_town_panel(); G["gen"].add_gold(-(gold() - g0) - 50000, "the test")
+        except Exception: pass
+        quiet(False)
+    its = res.get("items", {})
+    gm = res.get("graymourne", "0||").split("|")
+    ok = ("error" not in res and all(v["there"] and v["icon"] == x["icon"] and v["weight"] == 0 and v["looks"] for x in SEA21["items"] for v in [its.get(x["name"], {"there": False})])
+          and not res["icons_missing"] and all(v == "Oven" for v in res["recipes"].values()) and len(res["recipes"]) == 4
+          and res["brokenspire"].startswith("0|") and gm[0] == "1"
+          # (the sea's goods are the fishmonger's alone: Brokenspire's food stall sells none of them)
+          and not any(x.split(":")[0] in {y["name"] for y in SEA21["items"]} for x in res["brokenspire"].split("|")[2].split(";") if x) and [x.split(":")[0] for x in gm[2].split(";")] == sells
+          and res.get("show", [0, 1])[0] == res.get("show", [0, 1])[1] > 0
+          and res.get("panel") == "store" and "fishmonger" in res.get("prompt", "").lower() and "fishmonger" in res.get("title", "").lower()
+          and res.get("buys") == sells and res["bought"]["ok"] and res["bought"]["count"] == 1 and res["bought"]["paid"] == res["bought"]["price"] > 0)
+    step_result("fish21", ok, **res)
+
+
+STEPS["fish21"] = step_fish21
