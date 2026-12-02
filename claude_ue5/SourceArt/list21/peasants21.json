@@ -983,17 +983,17 @@
      "part": -1,
      "slot": 1,
      "material": "/Game/RandomDungeon/Peasants21/MI_P21_38_0",
-     "colour": "ash"
+     "colour": "bilberry"
     },
     {
      "part": -1,
      "slot": 2,
      "material": "/Game/RandomDungeon/Peasants21/MI_P21_38_1",
-     "colour": "teal"
+     "colour": "rust"
     }
    ],
-   "dye": "ash",
-   "dye2": "teal",
+   "dye": "bilberry",
+   "dye2": "rust",
    "hair": null
   },
   {
@@ -1141,17 +1141,17 @@
      "part": -1,
      "slot": 1,
      "material": "/Game/RandomDungeon/Peasants21/MI_P21_45_0",
-     "colour": "walnut"
+     "colour": "ash"
     },
     {
      "part": -1,
      "slot": 2,
      "material": "/Game/RandomDungeon/Peasants21/MI_P21_45_1",
-     "colour": "soot"
+     "colour": "teal"
     }
    ],
-   "dye": "walnut",
-   "dye2": "soot",
+   "dye": "ash",
+   "dye2": "teal",
    "hair": null
   },
   {
@@ -1283,10 +1283,10 @@
      "part": -1,
      "slot": 1,
      "material": "/Game/RandomDungeon/Peasants21/MI_P21_52_0",
-     "colour": "moss"
+     "colour": "walnut"
     }
    ],
-   "dye": "moss",
+   "dye": "walnut",
    "dye2": null,
    "hair": null
   },
