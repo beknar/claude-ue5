@@ -1,0 +1,125 @@
+{
+ "tag": "l21q",
+ "plan": [
+  "cave21exit"
+ ],
+ "level": "caves",
+ "steps": [
+  {
+   "step": "cave21exit",
+   "ok": true,
+   "runs": [
+    {
+     "seed": 0,
+     "exit": [
+      "1",
+      "-1827",
+      "1528",
+      "21",
+      "-1.000",
+      "-0.019",
+      "-1677",
+      "1531",
+      "21",
+      "1",
+      "0",
+      "2"
+     ],
+     "room_of_way_back": 0,
+     "room_of_face": 0,
+     "start_room": 0,
+     "path_points": 12,
+     "walked_to_m": 1.18,
+     "fell": false,
+     "prompt": "return to Brokenspire",
+     "travel": "town"
+    },
+    {
+     "seed": 13421,
+     "exit": [
+      "1",
+      "-1827",
+      "1528",
+      "21",
+      "-1.000",
+      "-0.019",
+      "-1677",
+      "1531",
+      "21",
+      "1",
+      "0",
+      "2"
+     ],
+     "room_of_way_back": 0,
+     "room_of_face": 0,
+     "start_room": 0,
+     "path_points": 12,
+     "walked_to_m": 1.13,
+     "fell": false,
+     "prompt": "return to Brokenspire",
+     "travel": "town"
+    },
+    {
+     "seed": 13422,
+     "exit": [
+      "1",
+      "-1827",
+      "1528",
+      "21",
+      "-1.000",
+      "-0.019",
+      "-1677",
+      "1531",
+      "21",
+      "1",
+      "0",
+      "2"
+     ],
+     "room_of_way_back": 0,
+     "room_of_face": 0,
+     "start_room": 0,
+     "path_points": 12,
+     "walked_to_m": 1.17,
+     "fell": false,
+     "prompt": "return to Brokenspire",
+     "travel": "town"
+    },
+    {
+     "seed": 13423,
+     "exit": [
+      "1",
+      "-1827",
+      "1528",
+      "21",
+      "-1.000",
+      "-0.019",
+      "-1677",
+      "1531",
+      "21",
+      "1",
+      "0",
+      "2"
+     ],
+     "room_of_way_back": 0,
+     "room_of_face": 0,
+     "start_room": 0,
+     "path_points": 12,
+     "walked_to_m": 1.16,
+     "fell": false,
+     "prompt": "return to Brokenspire",
+     "travel": "town"
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "",
+ "shots": [
+  "mw_l21q_cave21exit_0.png",
+  "mw_l21q_cave21exit_13421.png",
+  "mw_l21q_cave21exit_13422.png",
+  "mw_l21q_cave21exit_13423.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 0
+}
