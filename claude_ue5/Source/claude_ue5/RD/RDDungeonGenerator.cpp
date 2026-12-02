@@ -993,7 +993,9 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 		else if (Id == TEXT("controls")) Out.Add(FString::Printf(TEXT("choice|Controls hint|%s"), bControlsShown ? TEXT("On") : TEXT("Off")));
 		else if (Id == TEXT("questwin")) Out.Add(FString::Printf(TEXT("choice|Quest window|%s"), bQuestWindowShown ? TEXT("On") : TEXT("Off")));
 		else if (Id == TEXT("structures")) Out.Add(FString::Printf(TEXT("choice|Structures|%s"), *StructuresName17(StructuresChoice17())));
-		else if (Id == TEXT("structnote")) Out.Add(FString::Printf(TEXT("note|%s"), *StructuresWords17(StructuresChoice17())));
+		// (the list of 2026-12-01: while DLSS Ultra Performance is the upscaler the town is Immersive whatever the line says: its note says so)
+		else if (Id == TEXT("structnote")) Out.Add(FString::Printf(TEXT("note|%s"), UpWindows21() ? TEXT("With DLSS Ultra Performance: Immersive Interiors, every window open and Heaven's glass clear.")
+			: *StructuresWords17(StructuresChoice17())));
 		else if (Id == TEXT("upscaler")) Out.Add(FString::Printf(TEXT("choice|Upscaler|%s"), *UpscalerName31(Upscaler31())));
 		else if (Id == TEXT("res"))
 			// (windowed fullscreen covers the screen whatever the size chosen: the engine sizes that window to the screen)

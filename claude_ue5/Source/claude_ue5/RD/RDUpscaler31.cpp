@@ -8,11 +8,14 @@
 //   A DLSS choice on a card without DLSS draws with TSR and says so on the page (and the page's step puts it back to TSR).
 //   Applied by every level's generator and the hero menu as they begin.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDSection.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 #include "UObject/UObjectGlobals.h"
+#include "EngineUtils.h"
+#include "Engine/Engine.h"
 
 namespace
 {
@@ -37,7 +40,14 @@ namespace
 		TEXT("rd.Upscaler <0..5>: TSR (0), DLAA (1), DLSS Quality (2), Balanced (3), Performance (4), Ultra Performance (5), for this session (the Options page's Upscaler keeps a choice)"),
 		FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
 		{
-			if (A.Num() > 0) ARDDungeonGenerator::ApplyUpscaler31(FMath::Clamp(FCString::Atoi(*A[0]), 0, 5), false);
+			if (A.Num() > 0)
+			{
+				ARDDungeonGenerator::ApplyUpscaler31(FMath::Clamp(FCString::Atoi(*A[0]), 0, 5), false);
+				// (Ultra Performance on or off changes what a town is built with: built again as from the page (PR #175's review))
+				if (GEngine) for (const FWorldContext& Wc : GEngine->GetWorldContexts())
+					if (UWorld* Wd = Wc.World(); Wd && Wd->IsGameWorld())
+						for (TActorIterator<ARDDungeonGenerator> It(Wd); It; ++It) It->RebuildForModes21();
+			}
 			UE_LOG(LogTemp, Display, TEXT("rd.Upscaler: %s"), *ARDDungeonGenerator::UpscalerState31());
 		}));
 }
@@ -100,5 +110,26 @@ bool ARDDungeonGenerator::SetUpscaler31(int32 Mode)
 {
 	if (Mode < 0 || Mode > 5) return false;
 	ApplyUpscaler31(Mode, true);
+	// (the list of 2026-12-01: Ultra Performance on or off changes the town's buildings (Immersive, Heaven's glass, the planks): a town built
+	// the other way is built again where she stands, as the Structures line does)
+	// (PR #175's review: the rebuild alone: SetStructures17 would also write the Structures option and drop a -RDStructures= of the session)
+	if (!bMenuDryRun) RebuildForModes21();
 	return true;
+}
+
+namespace
+{
+	TAutoConsoleVariable<int32> CVarRDUpWindows21(TEXT("rd.UpWindows21"), 1, TEXT("While DLSS Ultra Performance is the upscaler: Immersive Interiors, Heaven's glass see-through, no window covered (1), or as with any other upscaler (0: tests' with and without); a town built after the change"));
+}
+
+FString ARDDungeonGenerator::GetTownBuilt21() const
+{
+	const ARDSection* S = const_cast<ARDDungeonGenerator*>(this)->GetSection(FIntPoint::ZeroValue);
+	return S ? FString::Printf(TEXT("%d|%d|%d"), S->BldClosed17 ? 1 : 0, S->BldUp21 ? 1 : 0, S->See21) : FString(TEXT("none"));
+}
+
+bool ARDDungeonGenerator::UpWindows21()
+{
+	// (where DLSS draws: a card without it draws Ultra Performance's choice with TSR, and the towns are as with TSR (PR #175's review))
+	return Upscaler31() == 5 && DlssSupported31() && CVarRDUpWindows21.GetValueOnGameThread() != 0;
 }
