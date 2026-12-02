@@ -1,0 +1,369 @@
+{
+ "tag": "v21h",
+ "plan": [
+  "vendors21",
+  "vendors20"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "vendors21",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "keepers": 12,
+     "towns": [
+      "Brokenspire.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Aldous Pyne",
+      "Brannoc Hale",
+      "Corvane Liss",
+      "Edric Tallow",
+      "Gerda Sloe",
+      "Hob Fennick",
+      "Jory Ruck",
+      "Osric Wenn",
+      "Petronel Quaile",
+      "Torvald Brenn",
+      "Wystan Crane",
+      "Ysolde Marrow"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Brannoc Hale, the weaponsmith",
+     "title_names_keeper": true
+    },
+    "Vel Morrath": {
+     "keepers": 12,
+     "towns": [
+      "Vel Morrath.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Agnes Pell",
+      "Benedek Rowe",
+      "Brother Callum",
+      "Edwin Quill",
+      "Father Ignace",
+      "Hilde Marrow",
+      "Magister Hollis",
+      "Mother Wenna",
+      "Osric Vane",
+      "Prudence Ashby",
+      "Sister Aveline",
+      "Tobin Fask"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Osric Vane, the swordsmith of the close",
+     "title_names_keeper": true
+    },
+    "Ashenreach": {
+     "keepers": 12,
+     "towns": [
+      "Ashenreach.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Brunhild Coke",
+      "Dace Iron",
+      "Gorran Slag",
+      "Hester Gearwell",
+      "Lysa Cinder",
+      "Marta Bellows",
+      "Master Kiln",
+      "Nell Ashroot",
+      "Old Pelt",
+      "Orla Wick",
+      "Rusk Spanner",
+      "Ulf Tally"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Gorran Slag, the bladesmith",
+     "title_names_keeper": true
+    },
+    "Graymourne": {
+     "keepers": 12,
+     "towns": [
+      "Graymourne.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Bram Salter",
+      "Captain Vey",
+      "Corwin Keel",
+      "Elias Driftwood",
+      "Finn Rigger",
+      "Haldor Brine",
+      "Lottie Wick",
+      "Mairen Pearl",
+      "Old Morgen",
+      "Tamsin Gull",
+      "Wren Inkfish",
+      "Ysolde Tar"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Haldor Brine, the cutlass-maker",
+     "title_names_keeper": true
+    },
+    "Kethrys Spire": {
+     "keepers": 12,
+     "towns": [
+      "Kethrys Spire.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Alchemist Pryce",
+      "Archivist Fenn",
+      "Briar Moss",
+      "Gwen Hearth",
+      "Iolo Glyph",
+      "Luce Lantern",
+      "Madame Sorrel",
+      "Mage Orrin",
+      "Rhosyn Ward",
+      "Scrivener Ode",
+      "Ser Talwyn",
+      "Tinker Quell"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Ser Talwyn, the spellblade-smith",
+     "title_names_keeper": true
+    }
+   },
+   "looks_total": 60,
+   "looks_distinct": 60
+  },
+  {
+   "step": "vendors20",
+   "ok": true,
+   "stalls": 12,
+   "keepers": [
+    [
+     "2",
+     "160",
+     "Stall20_2",
+     "SK_UE5_NPC_Beggar_05_Full_01",
+     "Iolo Glyph",
+     "the ward-shield maker"
+    ],
+    [
+     "7",
+     "161",
+     "Stall20_7",
+     "SK_UE5_NPC_Beggar_02_Full_01",
+     "Archivist Fenn",
+     "the tome-seller"
+    ],
+    [
+     "10",
+     "162",
+     "Stall20_10",
+     "SKM_NPC_Character_01_Full_02",
+     "Luce Lantern",
+     "the light-seller"
+    ],
+    [
+     "8",
+     "163",
+     "Stall20_8",
+     "SK_UE5_NPC_Beggar_03_Full_03",
+     "Briar Moss",
+     "the reagent-seller"
+    ],
+    [
+     "6",
+     "164",
+     "Stall20_6",
+     "SK_UE5_NPC_Sailor_custom_Full_05",
+     "Scrivener Ode",
+     "the spell-copyist"
+    ],
+    [
+     "4",
+     "165",
+     "Stall20_4",
+     "SKM_NPC_Character_04_Full_02",
+     "Alchemist Pryce",
+     "the potion-brewer"
+    ],
+    [
+     "11",
+     "166",
+     "Stall20_11",
+     "SKM_NPC_Character_04_Full_02",
+     "Mage Orrin",
+     "the edge-binder"
+    ],
+    [
+     "1",
+     "167",
+     "Stall20_1",
+     "SK_UE5_NPC_Beggar_03_Full_03",
+     "Rhosyn Ward",
+     "the armourer"
+    ],
+    [
+     "0",
+     "168",
+     "Stall20_0",
+     "SK_UE5_NPC_Beggar_02_Full_01",
+     "Ser Talwyn",
+     "the spellblade-smith"
+    ],
+    [
+     "5",
+     "169",
+     "Stall20_5",
+     "SK_UE5_NPC_Sailor_custom_Full_06",
+     "Gwen Hearth",
+     "who feeds the apprentices"
+    ],
+    [
+     "9",
+     "170",
+     "Stall20_9",
+     "SK_UE5_NPC_Beggar_05_Full_01",
+     "Tinker Quell",
+     "the artificer"
+    ],
+    [
+     "3",
+     "171",
+     "Stall20_3",
+     "SKM_NPC_Character_01_Full_02",
+     "Madame Sorrel",
+     "the ring-enchanter"
+    ]
+   ],
+   "trades": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "distinct_meshes": 7,
+   "town_trader_mesh": "SKM_NPC_Character_03_Full_01",
+   "dyed_keepers": 12,
+   "distinct_looks": 12,
+   "stores": [
+    {
+     "trade": 2,
+     "f": "store",
+     "panel": "store",
+     "title": "The shieldmaker's stand  ·  Iolo Glyph, the ward-shield maker",
+     "keeper": "Iolo Glyph, the ward-shield maker"
+    },
+    {
+     "trade": 7,
+     "f": "store",
+     "panel": "store",
+     "title": "The bookseller's stand  ·  Archivist Fenn, the tome-seller",
+     "keeper": "Archivist Fenn, the tome-seller"
+    },
+    {
+     "trade": 10,
+     "f": "store",
+     "panel": "store",
+     "title": "The chandler's stand  ·  Luce Lantern, the light-seller",
+     "keeper": "Luce Lantern, the light-seller"
+    },
+    {
+     "trade": 8,
+     "f": "store",
+     "panel": "store",
+     "title": "The herbalist's stand  ·  Briar Moss, the reagent-seller",
+     "keeper": "Briar Moss, the reagent-seller"
+    },
+    {
+     "trade": 6,
+     "f": "store",
+     "panel": "store",
+     "title": "The scribe's stand  ·  Scrivener Ode, the spell-copyist",
+     "keeper": "Scrivener Ode, the spell-copyist"
+    },
+    {
+     "trade": 4,
+     "f": "store",
+     "panel": "store",
+     "title": "The potion seller's stand  ·  Alchemist Pryce, the potion-brewer",
+     "keeper": "Alchemist Pryce, the potion-brewer"
+    },
+    {
+     "trade": 11,
+     "f": "store",
+     "panel": "store",
+     "title": "The enchanter's stand  ·  Mage Orrin, the edge-binder",
+     "keeper": "Mage Orrin, the edge-binder"
+    },
+    {
+     "trade": 1,
+     "f": "store",
+     "panel": "store",
+     "title": "The armourer's stand  ·  Rhosyn Ward, the armourer",
+     "keeper": "Rhosyn Ward, the armourer"
+    },
+    {
+     "trade": 0,
+     "f": "store",
+     "panel": "store",
+     "title": "The weaponsmith's stand  ·  Ser Talwyn, the spellblade-smith",
+     "keeper": "Ser Talwyn, the spellblade-smith"
+    },
+    {
+     "trade": 5,
+     "f": "store",
+     "panel": "store",
+     "title": "The food stall  ·  Gwen Hearth, who feeds the apprentices",
+     "keeper": "Gwen Hearth, who feeds the apprentices"
+    },
+    {
+     "trade": 9,
+     "f": "store",
+     "panel": "store",
+     "title": "The tinker's stand  ·  Tinker Quell, the artificer",
+     "keeper": "Tinker Quell, the artificer"
+    },
+    {
+     "trade": 3,
+     "f": "store",
+     "panel": "store",
+     "title": "The jeweller's stand  ·  Madame Sorrel, the ring-enchanter",
+     "keeper": "Madame Sorrel, the ring-enchanter"
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_v21h_stalls17_Brokenspire21.png",
+  "bs_v21h_stalls17_VelMorrath21.png",
+  "bs_v21h_stalls17_Ashenreach21.png",
+  "bs_v21h_stalls17_Graymourne21.png",
+  "bs_v21h_stalls17_KethrysSpire21.png",
+  "bs_v21h_vendors20_t2.png",
+  "bs_v21h_vendors20_t7.png",
+  "bs_v21h_vendors20_t10.png",
+  "bs_v21h_vendors20_t8.png",
+  "bs_v21h_vendors20_t6.png",
+  "bs_v21h_vendors20_t4.png",
+  "bs_v21h_vendors20_t11.png",
+  "bs_v21h_vendors20_t1.png",
+  "bs_v21h_vendors20_t0.png",
+  "bs_v21h_vendors20_t5.png",
+  "bs_v21h_vendors20_t9.png",
+  "bs_v21h_vendors20_t3.png",
+  "bs_v21h_vendors20_square.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

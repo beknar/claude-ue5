@@ -1,0 +1,148 @@
+{
+ "tag": "v21e",
+ "plan": [
+  "vendors21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "vendors21",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "keepers": 12,
+     "towns": [
+      "Brokenspire.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Aldous Pyne",
+      "Brannoc Hale",
+      "Corvane Liss",
+      "Edric Tallow",
+      "Gerda Sloe",
+      "Hob Fennick",
+      "Jory Ruck",
+      "Osric Wenn",
+      "Petronel Quaile",
+      "Torvald Brenn",
+      "Wystan Crane",
+      "Ysolde Marrow"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Brannoc Hale, the weaponsmith",
+     "title_names_keeper": true
+    },
+    "Vel Morrath": {
+     "keepers": 12,
+     "towns": [
+      "Vel Morrath.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Agnes Pell",
+      "Benedek Rowe",
+      "Brother Callum",
+      "Edwin Quill",
+      "Father Ignace",
+      "Hilde Marrow",
+      "Magister Hollis",
+      "Mother Wenna",
+      "Osric Vane",
+      "Prudence Ashby",
+      "Sister Aveline",
+      "Tobin Fask"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Osric Vane, the swordsmith of the close",
+     "title_names_keeper": true
+    },
+    "Ashenreach": {
+     "keepers": 12,
+     "towns": [
+      "Ashenreach.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Brunhild Coke",
+      "Dace Iron",
+      "Gorran Slag",
+      "Hester Gearwell",
+      "Lysa Cinder",
+      "Marta Bellows",
+      "Master Kiln",
+      "Nell Ashroot",
+      "Old Pelt",
+      "Orla Wick",
+      "Rusk Spanner",
+      "Ulf Tally"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Gorran Slag, the bladesmith",
+     "title_names_keeper": true
+    },
+    "Graymourne": {
+     "keepers": 12,
+     "towns": [
+      "Graymourne.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Bram Salter",
+      "Captain Vey",
+      "Corwin Keel",
+      "Elias Driftwood",
+      "Finn Rigger",
+      "Haldor Brine",
+      "Lottie Wick",
+      "Mairen Pearl",
+      "Old Morgen",
+      "Tamsin Gull",
+      "Wren Inkfish",
+      "Ysolde Tar"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Haldor Brine, the cutlass-maker",
+     "title_names_keeper": true
+    },
+    "Kethrys Spire": {
+     "keepers": 12,
+     "towns": [
+      "Kethrys Spire.Stalls"
+     ],
+     "names_ok": true,
+     "names": [
+      "Alchemist Pryce",
+      "Archivist Fenn",
+      "Briar Moss",
+      "Gwen Hearth",
+      "Iolo Glyph",
+      "Luce Lantern",
+      "Madame Sorrel",
+      "Mage Orrin",
+      "Rhosyn Ward",
+      "Scrivener Ode",
+      "Ser Talwyn",
+      "Tinker Quell"
+     ],
+     "distinct_looks": 12,
+     "title": "The weaponsmith's stand  ·  Ser Talwyn, the spellblade-smith",
+     "title_names_keeper": true
+    }
+   },
+   "looks_total": 60,
+   "looks_distinct": 60
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_v21e_stalls17_Brokenspire21.png",
+  "bs_v21e_stalls17_VelMorrath21.png",
+  "bs_v21e_stalls17_Ashenreach21.png",
+  "bs_v21e_stalls17_Graymourne21.png",
+  "bs_v21e_stalls17_KethrysSpire21.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

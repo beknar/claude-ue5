@@ -43,12 +43,13 @@ namespace
 }
 
 bool RDStalls17On() { return CVarRDStalls17.GetValueOnGameThread() != 0; }
-const TCHAR* RDStallsTown20 = TEXT("Brokenspire.Stalls");          // (the list of 2026-11-30: the vendors' defs, 953 vendors)
+// (the list of 2026-11-30: the vendors' defs, 953 vendors: "Brokenspire.Stalls"; the list of 2026-12-01: every city's own)
+FString ARDDungeonGenerator::StallsTown21() const { return (bTownHome ? FString(TEXT("Brokenspire")) : TownName) + TEXT(".Stalls"); }
 
 FString ARDDungeonGenerator::StallKeeperName20(int32 Trade) const
 {
 	for (const ARDTownsfolk* T : TownPeople)
-		if (IsValid(T) && T->Stall17 == Trade && Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].Town == RDStallsTown20)
+		if (IsValid(T) && T->Stall17 == Trade && Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].Town == StallsTown21())
 			return Townsfolk[T->Def].Calling.IsEmpty() ? Townsfolk[T->Def].Title : FString::Printf(TEXT("%s, %s"), *Townsfolk[T->Def].Title, *Townsfolk[T->Def].Calling);
 	return FString();
 }
@@ -63,7 +64,13 @@ TArray<FString> ARDDungeonGenerator::GetStallKeepers20() const
 		const FRDTownsfolkDef& D = Townsfolk[T->Def];
 		// (the body drawn, not the def's (PR #169's review))
 		const USkinnedAsset* Drawn = T->Body ? T->Body->GetSkinnedAsset() : nullptr;
-		Out.Add(FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), T->Stall17, I, *D.Name.ToString(), Drawn ? *Drawn->GetName() : TEXT(""), *D.Title, *D.Calling));
+		// (the list of 2026-12-01: its look as drawn: every skeletal component's materials, slot by slot, and its def's town)
+		TArray<FString> Look;
+		TArray<USkeletalMeshComponent*> Sk; const_cast<ARDTownsfolk*>(T)->GetComponents<USkeletalMeshComponent>(Sk);
+		for (const USkeletalMeshComponent* C : Sk)
+			for (int32 M = 0; C && M < C->GetNumMaterials(); ++M) Look.Add(C->GetMaterial(M) ? C->GetMaterial(M)->GetName() : TEXT("-"));
+		Out.Add(FString::Printf(TEXT("%d|%d|%s|%s|%s|%s|%s|%s"), T->Stall17, I, *D.Name.ToString(), Drawn ? *Drawn->GetName() : TEXT(""), *D.Title, *D.Calling,
+			*FString::Join(Look, TEXT(",")), *D.Town));
 	}
 	return Out;
 }

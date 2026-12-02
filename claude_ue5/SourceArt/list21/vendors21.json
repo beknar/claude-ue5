@@ -1,0 +1,61 @@
+{
+ "_about": "the list of 2026-12-01 (docs/improvements21.txt): 'the vendors in kethrys and graymourne all have the same name and the same 3d model. create 60 new peasants by re-texturing existing ones (clothing, colours, hair, heads, equipment)'. Twelve stand keepers a medieval city (RDList17b.cpp's twelve trades): Brokenspire's twelve keep their names and lines (vendors20.json) on new looks; the other four cities' are here. 953 peasants makes the sixty looks (a body of the lineup with new colours on its clothes and hair, none alike); 953 vendors gives each city's twelve their looks, names and lines as '<City>.Stalls' defs.",
+ "cities": {
+  "Vel Morrath": [
+   {"trade": 0, "name": "Osric Vane", "calling": "the swordsmith of the close", "lines": ["Blessed steel, or plain steel. The edge is the same; the price is not.", "The templars buy here. So can you.", "Every blade sworn on the altar before it leaves my cloth."]},
+   {"trade": 1, "name": "Hilde Marrow", "calling": "the armourer", "lines": ["Mail for pilgrims, plate for the faithful who can pay.", "The catacombs eat leather. Buy iron.", "Lace it tight; the dead below are patient."]},
+   {"trade": 2, "name": "Benedek Rowe", "calling": "the shieldwright", "lines": ["The sun on every face, painted by my own hand.", "A shield is a prayer you hold up.", "Oak and iron. Nothing else lasts down there."]},
+   {"trade": 3, "name": "Sister Aveline", "calling": "who sells blessed rings", "lines": ["Each ring blessed at dawn, and paid for by noon.", "The saints wore these. Or rings much like them.", "A ring is a small vow. Choose one you can keep."]},
+   {"trade": 4, "name": "Brother Callum", "calling": "the infirmarer", "lines": ["Holy water cut with honey and herbs. It heals what it can.", "Drink it slowly. The saints were never in a hurry.", "The red ones mend flesh. The blue ones mend faith."]},
+   {"trade": 5, "name": "Agnes Pell", "calling": "the baker by the cathedral", "lines": ["Pilgrim's bread, still warm. A copper to the poor box, if you will.", "Fast days are for the monks. Eat.", "Honey cakes on feast days; barley the rest."]},
+   {"trade": 6, "name": "Edwin Quill", "calling": "the copyist", "lines": ["Prayers and wards, copied fair. Mind the ink.", "Every letter checked twice. The third time costs extra.", "Read it aloud and mean it."]},
+   {"trade": 7, "name": "Magister Hollis", "calling": "the seller of sacred books", "lines": ["Psalters, lives of the saints, and a few things the abbot need not know of.", "Turn the pages gently. They are older than you.", "Knowledge is a lamp in the crypt."]},
+   {"trade": 8, "name": "Mother Wenna", "calling": "the herb-wife", "lines": ["Rue for the plague, sage for the soul.", "Grown in the cloister garden. Mostly.", "Dried on the bell tower, where the wind is clean."]},
+   {"trade": 9, "name": "Tobin Fask", "calling": "the tinker", "lines": ["Buckles, rivets, a censer chain mended.", "The pilgrims break everything. I fix everything.", "Glue that holds like a vow."]},
+   {"trade": 10, "name": "Prudence Ashby", "calling": "the chandler", "lines": ["Beeswax for the altar, tallow for the road.", "A torch for the catacombs. You will want two.", "Light a candle for the dead; they like to be remembered."]},
+   {"trade": 11, "name": "Father Ignace", "calling": "the reliquary keeper", "lines": ["Edges touched by relics. The faithful swear by them.", "A slash of holy fire. Do not ask where it came from.", "Sealed in wax, opened in need."]}
+  ],
+  "Ashenreach": [
+   {"trade": 0, "name": "Gorran Slag", "calling": "the bladesmith", "lines": ["Quenched in the river, tempered in the forges. Ashenreach steel.", "Lift it. Feel that? That is a real weight.", "Soot on the blade means it is fresh."]},
+   {"trade": 1, "name": "Brunhild Coke", "calling": "the plate-wright", "lines": ["Plate hammered on the great anvils. You can hear them from here.", "Hot from the forge. Well, warm.", "Dented ones are cheaper. They still work."]},
+   {"trade": 2, "name": "Dace Iron", "calling": "the shieldsmith", "lines": ["Iron rims, iron bosses, iron nerves.", "The machines below hit hard. Hold this up.", "Riveted twice. Cracks once."]},
+   {"trade": 3, "name": "Lysa Cinder", "calling": "the gem-setter", "lines": ["Stones from the deep seams, set in forge gold.", "Wipe the soot off and they shine.", "A ring for luck in the foundry."]},
+   {"trade": 4, "name": "Old Pelt", "calling": "the burn-healer", "lines": ["Salves for burns, draughts for the lungs. Everyone here needs both.", "Breathe in. Now cough. That will be a copper.", "The green one tastes of ash. They all do here."]},
+   {"trade": 5, "name": "Marta Bellows", "calling": "who feeds the forge crews", "lines": ["Pies hot as the furnaces, and twice as heavy.", "Smoked sausage, black bread, small beer.", "Eat now. The shift bell rings soon."]},
+   {"trade": 6, "name": "Ulf Tally", "calling": "the scribe of the guild hall", "lines": ["Scrolls inked with soot and oil. They will not smudge.", "Contracts, wards, the odd fire spell.", "Read it before you sign it. Few do."]},
+   {"trade": 7, "name": "Hester Gearwell", "calling": "the bookseller", "lines": ["Treatises on engines, and one or two on what lives under them.", "The War Engine's plans? Not for sale. Officially.", "Mind the oil stains."]},
+   {"trade": 8, "name": "Nell Ashroot", "calling": "the herbalist", "lines": ["Things that grow on slag heaps are tough. So are their cures.", "Soot-moss for the cough, ember-weed for the cold.", "Picked at dawn, before the smoke comes down."]},
+   {"trade": 9, "name": "Rusk Spanner", "calling": "the tinker", "lines": ["Cogs, springs, rivets, files. Name the broken thing.", "If it moves, I can mend it. If it moved, I can make it move again.", "Glue from the tanneries. It stinks, it holds."]},
+   {"trade": 10, "name": "Orla Wick", "calling": "the lamp-seller", "lines": ["Lamps for the deep works. The forges light nothing below.", "Oil, torches, and recipes the guild forgot to guard.", "Keep it trimmed or it smokes."]},
+   {"trade": 11, "name": "Master Kiln", "calling": "the edge-enchanter", "lines": ["Fire sealed into the steel itself.", "A slash that remembers the furnace.", "Carry it carefully. It is still hot inside."]}
+  ],
+  "Graymourne": [
+   {"trade": 0, "name": "Haldor Brine", "calling": "the cutlass-maker", "lines": ["Salt-proof steel. The sea eats everything else.", "Short blades for decks, long ones for fools.", "Every pirate in the north knows my mark."]},
+   {"trade": 1, "name": "Ysolde Tar", "calling": "the armourer of the docks", "lines": ["Leather oiled against the spray, mail that will not rust. Much.", "Heavy plate drowns you. Choose wisely.", "Fitted for sailors, sold to anyone."]},
+   {"trade": 2, "name": "Corwin Keel", "calling": "the shieldmaker", "lines": ["Shields from old ship planks. They have taken worse.", "Painted with the harbour gulls. Lucky, they say.", "Round, light, and they float."]},
+   {"trade": 3, "name": "Mairen Pearl", "calling": "the pearl-seller", "lines": ["Pearls from the reef, set in silver from the wrecks.", "The drowned do not need their rings.", "Hold it to the light. See the sea in it?"]},
+   {"trade": 4, "name": "Tamsin Gull", "calling": "the apothecary", "lines": ["Draughts against the fog-cough and the sewer-fever.", "Kelp in this one. It works, I swear.", "Drink before you go down the drain, not after."]},
+   {"trade": 5, "name": "Bram Salter", "calling": "the fishmonger", "lines": ["Mackerel this morning, herring smoked last week, cod salted for winter.", "Lobsters from the cages under the piers. Still kicking.", "Eels, oysters, mussels. The sea gives; I sell."]},
+   {"trade": 6, "name": "Wren Inkfish", "calling": "the scribe", "lines": ["Ink from squid, paper from the mill. Spells that stay dry.", "Charts, letters, and a ward or two against drowning.", "Fog gets into everything. Except my scrolls."]},
+   {"trade": 7, "name": "Elias Driftwood", "calling": "the bookseller", "lines": ["Books from wrecks, dried page by page.", "Logs of lost ships. The last entries are the interesting ones.", "Salt stains add character."]},
+   {"trade": 8, "name": "Old Morgen", "calling": "the seaweed-wife", "lines": ["Kelp, samphire, sea-holly. The shore is a garden.", "Dried on the sea wall in the wind.", "Good for the lungs, bad for the breath."]},
+   {"trade": 9, "name": "Finn Rigger", "calling": "the ropemaker", "lines": ["Rope, rivets, tar and pitch: what holds a ship holds your gear.", "Knots that will not slip, glue that will not crack.", "Bring me what broke; I have seen worse at sea."]},
+   {"trade": 10, "name": "Lottie Wick", "calling": "the lantern-seller", "lines": ["Lanterns for the fog. You will not see your feet without one.", "Whale oil, burns clean.", "The lighthouse buys from me. So should you."]},
+   {"trade": 11, "name": "Captain Vey", "calling": "who sells sea-charms", "lines": ["Edges cursed by drowned sailors. Or blessed. Hard to tell.", "A slash with the tide in it.", "Bought from a ship that never came home."]}
+  ],
+  "Kethrys Spire": [
+   {"trade": 0, "name": "Ser Talwyn", "calling": "the spellblade-smith", "lines": ["Blades that take a charm well. Most steel refuses.", "Forged under the tower's light.", "Even the mages carry a knife. Most of them."]},
+   {"trade": 1, "name": "Rhosyn Ward", "calling": "the armourer", "lines": ["Robes lined with mail, for the wizard who expects trouble.", "Runed plate. The runes are decorative. Mostly.", "Light enough to cast in."]},
+   {"trade": 2, "name": "Iolo Glyph", "calling": "the ward-shield maker", "lines": ["Each shield etched with a ward. Do not touch the etching.", "Stops a sword, slows a spell.", "The apprentices bring me the broken ones every week."]},
+   {"trade": 3, "name": "Madame Sorrel", "calling": "the ring-enchanter", "lines": ["Rings that hum when you are not looking.", "Focus, potency, a little luck. All in silver.", "Wear it on the left hand. It prefers the left."]},
+   {"trade": 4, "name": "Alchemist Pryce", "calling": "the potion-brewer", "lines": ["Mana draughts from the tower's own stills.", "The blue glows. That is how you know it is working.", "Do not mix them. I mean it."]},
+   {"trade": 5, "name": "Gwen Hearth", "calling": "who feeds the apprentices", "lines": ["Stew, bread, sweet buns. Even wizards get hungry.", "The tower's kitchens are worse. Trust me.", "Honey cakes for the exam weeks."]},
+   {"trade": 6, "name": "Scrivener Ode", "calling": "the spell-copyist", "lines": ["Scrolls copied from the tower's library. Legally.", "One wrong letter and it explodes. Mine have none.", "Read it in a clear voice."]},
+   {"trade": 7, "name": "Archivist Fenn", "calling": "the tome-seller", "lines": ["Tomes the tower sold off. Or lost. Or forgot.", "This one bites. Hold it by the spine.", "Every spell has a price. This one is printed on the cover."]},
+   {"trade": 8, "name": "Briar Moss", "calling": "the reagent-seller", "lines": ["Moonleaf, ghost-root, salts that glow.", "The mages pay well for these. So will you.", "Keep them dry and out of the light."]},
+   {"trade": 9, "name": "Tinker Quell", "calling": "the artificer", "lines": ["Gears, springs, a lens or two. The tower breaks things daily.", "I mend staves too. Do not tell the guild.", "Glue that sets in a heartbeat. Mind your fingers."]},
+   {"trade": 10, "name": "Luce Lantern", "calling": "the light-seller", "lines": ["Everburning lamps. Well, long-burning.", "Torches for the black tower's halls. You will need them.", "Recipes copied from the alchemists' margins."]},
+   {"trade": 11, "name": "Mage Orrin", "calling": "the edge-binder", "lines": ["Spells sealed into a sword's edge. A slash of starfire, perhaps?", "Break the seal on the blade, not in your hand.", "The tower frowns on this. The tower buys it anyway."]}
+  ]
+ }
+}

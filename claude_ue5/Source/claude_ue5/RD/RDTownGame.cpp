@@ -68,15 +68,26 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 	Body->SetSkeletalMeshAsset(D.Mesh);
 	Body->SetRelativeLocationAndRotation(FVector(0, 0, -HalfHeight + D.MeshZ), FRotator(0, D.MeshYaw, 0));
 	Body->SetRelativeScale3D(FVector(D.Scale));
+	TArray<USkeletalMeshComponent*> PartComps;
 	for (USkeletalMesh* P : D.Parts)
 	{
-		if (!P) continue;
+		if (!P) { PartComps.Add(nullptr); continue; }
 		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(Body);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->RegisterComponent();
 		C->SetLeaderPoseComponent(Body);
+		PartComps.Add(C);
+	}
+	// (the list of 2026-12-01: its colourway, slot by slot)
+	for (const FRDMatSwap21& Sw : D.MaterialSwaps)
+	{
+		USkeletalMeshComponent* C = Sw.Part < 0 ? Body.Get() : PartComps.IsValidIndex(Sw.Part) ? PartComps[Sw.Part] : nullptr;
+		if (C && Sw.Material && Sw.Slot >= 0 && Sw.Slot < C->GetNumMaterials()) C->SetMaterial(Sw.Slot, Sw.Material);
+		// (said, not skipped silently: a pack's slots or the def's parts changed under the look (PR #177's review))
+		else UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN a colourway's swap not applied: def %s, part %d, slot %d (%s)"), *D.Name.ToString(), Sw.Part, Sw.Slot,
+			!C ? TEXT("no such part") : !Sw.Material ? TEXT("no material") : TEXT("no such slot"));
 	}
 	IdleAnim = D.Idle; WalkAnim = D.Walk;
 	// (the walk clip's ground speed at this body's size: a child at 0.8 strides 0.8 as far. The clip plays at least 0.8 of its
@@ -119,7 +130,6 @@ void ARDTownsfolk::FaceToward(const FVector& P, float Seconds)
 	if (bWasInBed && Body) { Body->TickAnimation(0.f, false); Body->RefreshBoneTransforms(); }
 }
 
-extern const TCHAR* RDStallsTown20;          // (RDList17b.cpp)
 
 void ARDDungeonGenerator::TownLinePool(int32 InDef, ERDTownRole InRole, TArray<FString>& Out) const
 {
@@ -128,7 +138,7 @@ void ARDDungeonGenerator::TownLinePool(int32 InDef, ERDTownRole InRole, TArray<F
 	Out.Reset();
 	if (Townsfolk.IsValidIndex(InDef)) Out.Append(Townsfolk[InDef].Lines);
 	// (the list of 2026-11-30: a stand's vendor says the lines of its own trade, not every trader's)
-	if (Townsfolk.IsValidIndex(InDef) && Townsfolk[InDef].Town == RDStallsTown20 && Out.Num() > 0) return;
+	if (Townsfolk.IsValidIndex(InDef) && Townsfolk[InDef].Town.EndsWith(TEXT(".Stalls")) && Out.Num() > 0) return;
 	const FString Here = bTownHome ? FString(TEXT("Brokenspire")) : TownName;
 	const FName Rn(*RDTRoleName(InRole));
 	const bool bOnlyHere = RoleLines.ContainsByPredicate([&](const FRDRoleLines& L) { return L.Role == Rn && L.Town == Here && L.bOnly; });
@@ -871,11 +881,13 @@ void ARDDungeonGenerator::SpawnTownPeople()
 		// "Brokenspire.Stalls": a body, a name and an occupation each); the trader dealt above is counted as before, so no other post
 		// changes)
 		int32 Dk = D;
-		if (bStallKeeper && bTownHome)
+		// (the list of 2026-12-01: every city's stands their own keepers, "<City>.Stalls" (953 vendors); Brokenspire's as before)
+		if (bStallKeeper)
 		{
 			const FName Want(*FString::Printf(TEXT("Stall20_%d"), Stall17));
+			const FString StallsHere21 = StallsTown21();
 			for (int32 J = 0; J < Townsfolk.Num(); ++J)
-				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == RDStallsTown20 && Townsfolk[J].Mesh) { Dk = J; break; }
+				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == StallsHere21 && Townsfolk[J].Mesh) { Dk = J; break; }
 		}
 		if (!S->IsWalkable(T0) && !bStallKeeper)
 			for (int32 Rr = 1; Rr <= 4; ++Rr)
