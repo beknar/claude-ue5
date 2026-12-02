@@ -6,8 +6,9 @@
 //   collision (what her capsule meets) and with a small sphere swept as her feet would be. A point the triangles hold but the simple
 //   collision does not is a hole she falls through; one where nothing is met within 80 cm of the plan's floor is open to the void.
 //   "Inside the first room of caves, there should be a door or a dark cave opening that leads to the outside": the first room's first
-//   capped opening of the start set (RDCave16.cpp records it) takes the tower mouth's dark arch over its cap, and F before it takes her out
-//   to the tower she came down (the castle's way back, ReturnToTown); the way-back circle is not laid in a cave.
+//   capped opening of the start set (RDCave16.cpp records it) takes the tower mouth's dark arch over its cap, or, every opening taken by
+//   a tunnel (the cave level's own start room), a dark opening against the room's flattest stretch of wall; F before it takes her out to
+//   the tower she came down (the castle's way back, ReturnToTown); the way-back circle is not laid in a cave.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDMonster.h"
@@ -36,6 +37,7 @@ namespace
 	}
 }
 
+
 TArray<FString> ARDDungeonGenerator::ProbeCaveHoles21(FIntPoint Section, float Step)
 {
 	const ARDSection* S = GetSection(Section);
@@ -58,13 +60,17 @@ TArray<FString> ARDSection::CaveHoles21(float Step) const
 	if (Her) { Qc.AddIgnoredActor(Her); Qs.AddIgnoredActor(Her); }
 	for (const ARDMonster* M : G->GetMonsters()) if (M) { Qc.AddIgnoredActor(M); Qs.AddIgnoredActor(M); }
 	int32 Points = 0, Holes = 0, Void = 0, Sphere = 0, RunPts = 0, TilePts = 0;
+	FVector Lowest(0.f, 0.f, FLT_MAX);
 	TMap<FString, int32> ByMesh;
 	TArray<FString> Lines;
 	// (one point: the plan's floor at P (world); what each way meets under it)
 	auto Probe = [&](const FVector& P, const TCHAR* What, int32 Which)
 	{
 		++Points;
-		const FVector A = P + FVector(0.f, 0.f, 150.f), B = P - FVector(0.f, 0.f, 400.f);
+		if (P.Z < Lowest.Z) Lowest = P;
+		// (from her knees, 50 cm up: from 150 cm the rays began inside a tunnel's leaning wall, a room's overhang or the forge's hood
+		// over a tile, and 950 points of the first run were those, not the floor)
+		const FVector A = P + FVector(0.f, 0.f, 50.f), B = P - FVector(0.f, 0.f, 400.f);
 		FHitResult Hc, Hs, Hp;
 		const bool bC = W->LineTraceSingleByChannel(Hc, A, B, ECC_Visibility, Qc);
 		const bool bS = W->LineTraceSingleByChannel(Hs, A, B, ECC_Pawn, Qs);
@@ -72,7 +78,8 @@ TArray<FString> ARDSection::CaveHoles21(float Step) const
 		const bool bCOk = bC && FMath::Abs(Hc.ImpactPoint.Z - P.Z) < 80.f;
 		const bool bSOk = bS && FMath::Abs(Hs.ImpactPoint.Z - P.Z) < 80.f;
 		const bool bPOk = bP && FMath::Abs(Hp.ImpactPoint.Z - P.Z) < 80.f;
-		const bool bHole = bCOk && !bSOk, bVoid = !bCOk && !bSOk;
+		// (open: nothing met by any of the three: a seam a line slips through that the sphere (her feet are 35 cm round) meets is no hole)
+		const bool bHole = bCOk && !bSOk, bVoid = !bCOk && !bSOk && !bPOk;
 		if (bHole) ++Holes;
 		if (bVoid) ++Void;
 		if (bSOk && !bPOk) ++Sphere;
@@ -114,13 +121,20 @@ TArray<FString> ARDSection::CaveHoles21(float Step) const
 				const FVector C = FMath::Lerp(P0, P1, (float)K / Ns);
 				for (float O = -Hw; O <= Hw + 1.f; O += Step)
 				{
-					Probe(St.TransformPosition(C + Sd * O), TEXT("run"), Ri);
+					// (a portal's tunnel runs to the set's border, where the next set's goes on: the last metre is that set's ground (the
+					// second run's every "open" point, 33 a set, stood on the border with the set beyond not laid))
+					const FVector Lp = C + Sd * O;
+					const float Edge = N * Ts;
+					if (Lp.X < 100.f || Lp.Y < 100.f || Lp.X > Edge - 100.f || Lp.Y > Edge - 100.f) continue;
+					Probe(St.TransformPosition(Lp), TEXT("run"), Ri);
 					++RunPts;
 				}
 			}
 		}
 	}
 	Out.Add(FString::Printf(TEXT("summary|%d|%d|%d|%d|%d|%d|%d"), Points, TilePts, RunPts, Holes, Void, Sphere, CaveRuns16.Num()));
+	// (the lowest floor probed)
+	Out.Add(FString::Printf(TEXT("lowest|%.0f|%.0f|%.0f"), Lowest.X, Lowest.Y, Lowest.Z));
 	for (const auto& Kv : ByMesh) Out.Add(FString::Printf(TEXT("mesh|%s|%d"), *Kv.Key, Kv.Value));
 	Out.Append(Lines);
 	UE_LOG(LogRDCave21, Log, TEXT("RDCAVE21 holes in (%d,%d): %d points (%d tiles, %d along %d tunnels): %d holes (the triangles hold, simple collision does not), %d open, %d the sphere missed"),
@@ -128,57 +142,112 @@ TArray<FString> ARDSection::CaveHoles21(float Step) const
 	return Out;
 }
 
+bool ARDSection::CaveWallExit21(FVector& Face, FVector& OutDir) const
+{
+	// (the first room's flattest stretch of rock wall in reach of its floor: rays from the middle of its walkable tiles, 1.5 m up, 32 ways;
+	// a wall 4 m off or more, facing back along the ray, the floor 1.5 m before it the room's own; its flatness the farthest of nine rays'
+	// hits over a 2.4 x 1.9 m patch round it from the wall's plane; the flattest under 90 cm)
+	UWorld* W = GetWorld();
+	if (!Generator || !W || CavePlaced16.Num() == 0) return false;
+	const float S = Generator->TileSize;
+	FVector Sum = FVector::ZeroVector; int32 Nt = 0;
+	for (int32 Y = 0; Y < N; ++Y)
+		for (int32 X = 0; X < N; ++X)
+		{
+			const FIntPoint T(X, Y);
+			if (Type[Idx(T)] != 0 && Owner[Idx(T)] == 0) { Sum += FVector((X + 0.5f) * S, (Y + 0.5f) * S, CaveFloorAt16(T)); ++Nt; }
+		}
+	if (Nt == 0) return false;
+	const FVector C = GetActorTransform().TransformPosition(Sum / Nt);
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCave21Wall), true);
+	if (APawn* Her = W->GetFirstPlayerController() ? W->GetFirstPlayerController()->GetPawn() : nullptr) Q.AddIgnoredActor(Her);
+	for (const ARDMonster* M : Generator->GetMonsters()) if (M) Q.AddIgnoredActor(M);
+	const FVector O = C + FVector(0.f, 0.f, 150.f);
+	float BestDev = FLT_MAX;
+	for (int32 K = 0; K < 32; ++K)
+	{
+		const FVector D = FRotator(0.f, K * 360.f / 32.f, 0.f).Vector();
+		FHitResult H;
+		if (!W->LineTraceSingleByChannel(H, O, O + D * 3000.f, ECC_Visibility, Q)) continue;
+		const FVector Nrm = FVector(H.ImpactNormal.X, H.ImpactNormal.Y, 0.f).GetSafeNormal();
+		if (H.Distance < 400.f || FMath::Abs(H.ImpactNormal.Z) > 0.4f || FVector::DotProduct(Nrm, -D) < 0.5f) continue;
+		const FVector Tn(-Nrm.Y, Nrm.X, 0.f);
+		float Dev = 0.f; bool bAll = true;
+		for (const float A : { -120.f, 0.f, 120.f })
+			for (const float Bz : { -110.f, 0.f, 80.f })
+			{
+				const FVector Aim = H.ImpactPoint + Tn * A + FVector(0.f, 0.f, Bz);
+				FHitResult H2;
+				if (!W->LineTraceSingleByChannel(H2, O, O + (Aim - O).GetSafeNormal() * 3500.f, ECC_Visibility, Q)) { bAll = false; break; }
+				Dev = FMath::Max(Dev, FMath::Abs((float)FVector::DotProduct(H2.ImpactPoint - H.ImpactPoint, Nrm)));
+			}
+		if (!bAll) continue;
+		const FIntPoint Ft = WorldToLocal(H.ImpactPoint + Nrm * 150.f);
+		if (!In(Ft) || Type[Idx(Ft)] == 0 || Owner[Idx(Ft)] != 0) continue;
+		if (Dev < BestDev)
+		{
+			BestDev = Dev;
+			// (the dark stands a little before the wall's bumps, its middle on the floor there)
+			const FVector P = H.ImpactPoint + Nrm * (Dev * 0.5f + 10.f);
+			Face = FVector(P.X, P.Y, GetActorLocation().Z + CaveFloorAt16(Ft));
+			OutDir = -Nrm;
+		}
+	}
+	return BestDev < 90.f;
+}
+
 void ARDDungeonGenerator::TickCaveExit21()
 {
-	// (once a play, when the start set's shell stands: its first room's capped opening takes the tower mouth's dark arch, and the castle's
-	// way back is moved before it; the circle is taken away)
+	// (once a play, when the start set's shell stands: its first room's capped opening takes the tower mouth's dark arch, or, every
+	// opening taken by a tunnel (the cave level's own start room: all of them), a dark opening against its flattest stretch of wall;
+	// the castle's way back is moved before it; the circle is taken away. A planner that kept an opening for it changed the start
+	// set's layout, and each layout it made had a sloping tunnel the walk test stuck in (868 cave16, four tries): the wall leaves the
+	// layout as it was)
 	if (bCaveExitDone21 || !bCave16 || !bTownLink || bTown) return;
 	if (CVarRDCaveExit21.GetValueOnGameThread() == 0) { bCaveExitDone21 = true; return; }
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S || S->IsBuilding() || CastleWayBack.IsZero()) return;
 	FVector ExAt; FVector2D ExOut;
-	if (!S->CaveExitOf21(ExAt, ExOut))
+	FVector Face, Out;
+	float HalfW = 180.f, H = 480.f;          // (on a wall: 2.6 m across, 3 m high)
+	if (S->CaveExitOf21(ExAt, ExOut))
+	{
+		Out = FVector(ExOut.X, ExOut.Y, 0.f);
+		// (the cap's face toward the room: its mesh's nearest X (its +X is the way out))
+		float InX = 0.f; HalfW = 250.f; H = 400.f;
+		if (CaveCap16)
+		{
+			const FBox Cb = CaveCap16->GetBoundingBox();
+			InX = Cb.Min.X; HalfW = FMath::Max(Cb.GetSize().Y * 0.5f, 100.f); H = FMath::Max(Cb.GetSize().Z, 200.f);
+		}
+		Face = S->GetActorLocation() + ExAt + Out * (InX - 8.f);
+		CaveExitKind21 = 1;
+	}
+	else if (S->CaveWallExit21(Face, Out)) CaveExitKind21 = 2;
+	else
 	{
 		bCaveExitDone21 = true;
-		UE_LOG(LogRDCave21, Warning, TEXT("RDCAVE21 the first room has no opening free for the way out: the circle stays"));
+		UE_LOG(LogRDCave21, Warning, TEXT("RDCAVE21 the first room has no opening free and no flat wall for the way out: the circle stays"));
 		return;
 	}
 	bCaveExitDone21 = true;
-	const FVector O = S->GetActorLocation();
-	const FVector Out(ExOut.X, ExOut.Y, 0.f);
-	// (the cap's face toward the room: its mesh's nearest X (its +X is the way out))
-	float InX = 0.f, HalfW = 250.f, H = 400.f;
-	if (CaveCap16)
-	{
-		const FBox Cb = CaveCap16->GetBoundingBox();
-		InX = Cb.Min.X; HalfW = FMath::Max(Cb.GetSize().Y * 0.5f, 100.f); H = FMath::Max(Cb.GetSize().Z, 200.f);
-	}
-	const FVector Face = O + ExAt + Out * (InX - 8.f);
 	CaveExitAt21 = Face; CaveExitOut21 = Out;
 	// (the dark arch: the tower mouth's half disc, sized to the cap's opening, standing on the floor and facing into the room)
 	if (CaveDarkMesh15)
 	{
+		// (the tower mouth's dark is the engine's cylinder (935): its axis (Z) laid along the way out, flattened to 4 cm, its middle on the
+		// floor at the opening, so the half over the floor is a dark half disc filling the cap's arch; X across the room's side, Y up)
 		const FBox Db = CaveDarkMesh15->GetBoundingBox();
 		const FVector Ds = Db.GetSize();
-		// (its thin axis is its face's normal; of the other two the wider is across, the other up)
-		int32 Thin = Ds.X <= Ds.Y && Ds.X <= Ds.Z ? 0 : (Ds.Y <= Ds.Z ? 1 : 2);
-		const int32 A1 = Thin == 0 ? 1 : 0, A2 = Thin == 2 ? 1 : 2;
-		const int32 Across = Ds[A1] >= Ds[A2] ? A1 : A2, Up = Across == A1 ? A2 : A1;
 		const float K = CVarRDCaveExitScale21.GetValueOnGameThread();
-		FVector Sc(1.f);
-		Sc[Across] = (HalfW * 2.f * 0.72f * K) / FMath::Max(Ds[Across], 1.f);
-		Sc[Up] = (H * 0.62f * K) / FMath::Max(Ds[Up], 1.f);
-		Sc[Thin] = 1.f;
-		// (the mesh's axes onto the world's: Thin -> -Out (facing into the room), Across -> the room's side, Up -> Z)
-		FVector Ax[3]; Ax[Thin] = CVarRDCaveExitFlip21.GetValueOnGameThread() ? Out : -Out; Ax[Across] = FVector(-Out.Y, Out.X, 0.f); Ax[Up] = FVector(0.f, 0.f, 1.f);
-		if (((Ax[0] ^ Ax[1]) | Ax[2]) < 0.f) Ax[Across] = -Ax[Across];          // (a right-handed frame: a turn, never a mirror)
-		const FMatrix Mx(Ax[0], Ax[1], Ax[2], FVector::ZeroVector);
-		const FQuat Q(Mx);
-		// (its lowest point on the floor, its middle on the opening's line)
-		const FVector Mid = Db.GetCenter();
-		FVector LocalBottom = Mid; LocalBottom[Up] = Db.Min[Up];
+		const FVector Sc((HalfW * 2.f * 0.72f * K) / FMath::Max(Ds.X, 1.f), (H * 0.62f * 2.f * K) / FMath::Max(Ds.Y, 1.f), 4.f / FMath::Max(Ds.Z, 1.f));
+		const FVector Ax = FVector(-Out.Y, Out.X, 0.f), Ay = FVector(0.f, 0.f, 1.f);
+		const FVector Az = CVarRDCaveExitFlip21.GetValueOnGameThread() ? Out : -Out;
+		// (a right-handed frame: a turn, never a mirror)
+		const FVector AxR = ((Ax ^ Ay) | Az) < 0.f ? -Ax : Ax;
+		const FQuat Q(FMatrix(AxR, Ay, Az, FVector::ZeroVector));
 		const FTransform T(Q, FVector::ZeroVector, Sc);
-		const FVector At = Face - T.TransformPosition(LocalBottom);
+		const FVector At = Face - T.TransformPosition(Db.GetCenter());
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetStaticMesh(CaveDarkMesh15);
@@ -193,13 +262,13 @@ void ARDDungeonGenerator::TickCaveExit21()
 	// (the way back before it: F within reach there takes her out, as the castle's circle did)
 	CastleWayBack = Face - Out * 150.f;
 	if (CastleWayBackActor) { CastleWayBackActor->Destroy(); CastleWayBackActor = nullptr; }
-	UE_LOG(LogRDCave21, Log, TEXT("RDCAVE21 the way out: the first room's opening at (%.0f, %.0f, %.0f), facing (%.2f, %.2f); F within 2.6 m of (%.0f, %.0f) takes her to %s"),
-		Face.X, Face.Y, Face.Z, Out.X, Out.Y, CastleWayBack.X, CastleWayBack.Y, *WayBackName());
+	UE_LOG(LogRDCave21, Log, TEXT("RDCAVE21 the way out: the first room's %s at (%.0f, %.0f, %.0f), facing (%.2f, %.2f); F within 2.6 m of (%.0f, %.0f) takes her to %s"),
+		CaveExitKind21 == 1 ? TEXT("opening") : TEXT("wall"), Face.X, Face.Y, Face.Z, Out.X, Out.Y, CastleWayBack.X, CastleWayBack.Y, *WayBackName());
 }
 
 FString ARDDungeonGenerator::GetCaveExit21() const
 {
-	// (tests: "<laid 0/1>|<face x>|<y>|<z>|<out x>|<out y>|<way back x>|<y>|<z>|<dark arch 0/1>|<circle 0/1>")
-	return FString::Printf(TEXT("%d|%.0f|%.0f|%.0f|%.3f|%.3f|%.0f|%.0f|%.0f|%d|%d"), bCaveExitDone21 && !CaveExitAt21.IsZero() ? 1 : 0, CaveExitAt21.X, CaveExitAt21.Y, CaveExitAt21.Z,
-		CaveExitOut21.X, CaveExitOut21.Y, CastleWayBack.X, CastleWayBack.Y, CastleWayBack.Z, CaveExitDark21.IsValid() ? 1 : 0, CastleWayBackActor ? 1 : 0);
+	// (tests: "<laid 0/1>|<face x>|<y>|<z>|<out x>|<out y>|<way back x>|<y>|<z>|<dark arch 0/1>|<circle 0/1>|<1 an opening, 2 a wall>")
+	return FString::Printf(TEXT("%d|%.0f|%.0f|%.0f|%.3f|%.3f|%.0f|%.0f|%.0f|%d|%d|%d"), bCaveExitDone21 && !CaveExitAt21.IsZero() ? 1 : 0, CaveExitAt21.X, CaveExitAt21.Y, CaveExitAt21.Z,
+		CaveExitOut21.X, CaveExitOut21.Y, CastleWayBack.X, CastleWayBack.Y, CastleWayBack.Z, CaveExitDark21.IsValid() ? 1 : 0, CastleWayBackActor ? 1 : 0, CaveExitKind21);
 }

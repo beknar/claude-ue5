@@ -7,6 +7,9 @@ Parts:
 - collide: copies of the kit's tunnel meshes whose collision is a reduced LOD (a bent piece's collision is cooked in play)
 - level: the kit and bCave16 written onto the cave level's generator, its start set built again
 - measure: each room's walkable tiles and floor heights, each tunnel's floor, traced on the meshes
+- cpu21: the tunnels' collision copies and floor strips keep their triangles on the CPU (a cooked game cooks a bent piece's collision
+  from them in play; without, its tunnels had no floor: the list of 2026-12-01)
+- exit21: the first room's way out's dark (the tower mouth's cylinder and material) on the cave level's generator (the list of 2026-12-01)
 - study: the kit's example map (Map_Example_Caves) read once: each room kind's mesh, size and connection points (the Blueprints'
   arrows, where a tunnel meets the room), the roof hole and god-ray points, the stairs' two ends, the tunnels' meshes, their
   cross-section and segment length (the spline's tangent), the cap; written to SourceArt/caves/hyper16.json for the game.
@@ -711,6 +714,8 @@ def collide():
         o.set_editor_property("reduction_settings", [unreal.StaticMeshReductionSettings(1.0, 1.0), unreal.StaticMeshReductionSettings(0.1, 0.01)])
         n = sms.set_lods(m, o)
         m.set_editor_property("lod_for_collision", 1)
+        # (the list of 2026-12-01: a cooked game cooks a bent piece's collision from triangles it must keep on the CPU (cpu21))
+        m.set_editor_property("allow_cpu_access", True)
         eal.save_loaded_asset(m, only_if_is_dirty=False)
         e["collide"] = m.get_path_name()
         print("CAVE16 tunnel", k, "collision copy", dst, "| lods", n, "| triangles", sms.get_number_verts(m, 0), "->", sms.get_number_verts(m, 1), "vertices")
@@ -824,7 +829,40 @@ def level():
     del gen
 
 
-PARTS = {"study": study, "measure": measure, "dressing": dressing, "collide": collide, "level": level, "items": items, "icons": icons}
+def cpu21():
+    """the list of 2026-12-01 ("holes in the floor mesh inside the tunnels. The player falls through and is teleported back up", in the
+    packaged game): a tunnel piece and its floor strip are spline meshes, and a bent spline mesh's collision is cooked in play from the
+    mesh's triangles (USplineMeshComponent::RecreateCollision). In the editor the triangles are there; a cooked game keeps a mesh's
+    vertex and index buffers on the CPU only when its Allow CPU Access is on, so without it the pieces' collision cooked from nothing and
+    the floors let her through. On for every tunnel kind's collision copy (collide's _C) and floor strip (the kit's own meshes), saved"""
+    kit = json.load(open(OUT, encoding="utf-8"))
+    done = []
+    for k, e in kit["tunnels"].items():
+        for path in [e.get("collide")] + [FLOORS.get(k)]:
+            if not path: continue
+            m = unreal.load_asset(path.split(".")[0])
+            if not m: print("CAVE16 cpu21: no mesh", path); continue
+            m.set_editor_property("allow_cpu_access", True)
+            unreal.EditorAssetLibrary.save_loaded_asset(m, only_if_is_dirty=False)
+            done.append(m.get_name())
+    print("CAVE16 cpu21: Allow CPU Access on", len(done), "meshes:", ", ".join(done))
+
+
+def exit21():
+    """the list of 2026-12-01 (RD/RDCave21.cpp): the cave's way out in its first room is the tower mouth's dark (935's on brokenspire):
+    the engine's cylinder and M_RD_CaveDark on the cave level's generator (935 made the material; run it first)"""
+    les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); les.load_level(CAVES)
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    gen = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    m = unreal.load_asset("/Engine/BasicShapes/Cylinder"); mat = unreal.load_asset("/Game/RandomDungeon/Caves/Materials/M_RD_CaveDark")
+    assert m and mat, "no cylinder or M_RD_CaveDark (935 wild)"
+    gen.set_editor_property("cave_dark_mesh15", m); gen.set_editor_property("cave_dark_material15", mat)
+    gen.modify(); les.save_current_level()
+    print("CAVE16 exit21: the way out's dark", m.get_name(), mat.get_name(), "on", CAVES)
+    del gen
+
+
+PARTS = {"study": study, "measure": measure, "dressing": dressing, "collide": collide, "level": level, "items": items, "icons": icons, "exit21": exit21, "cpu21": cpu21}
 for p in [a for a in ARGS if a in PARTS] or ["study"]:
     PARTS[p]()
 gc.collect()
