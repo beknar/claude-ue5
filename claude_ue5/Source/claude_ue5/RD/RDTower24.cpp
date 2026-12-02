@@ -1054,7 +1054,7 @@ void ARDDungeonGenerator::TickTower24(float Dt)
 		// (the list of 2026-12-01: a floor's doors open while the car stands there)
 		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
 		{
-			const float Wd = (!L.bMoving && L.At == K && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
+			const float Wd = (!L.bMoving && L.At == K && L.Target == L.At && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;          // (sent elsewhere: shut first)
 			if (L.DoorAlpha[K] == Wd) continue;
 			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Wd, Dt, 1.6f);
 			PlaceTowerDoors24(L, K);
@@ -1062,7 +1062,13 @@ void ARDDungeonGenerator::TickTower24(float Dt)
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; UpdateTowerGates24(L); } continue; }
-		if (!L.bMoving) { L.bMoving = true; UpdateTowerGates24(L); }
+		if (!L.bMoving)
+		{
+			bool bShut = true;
+			for (const float A : L.DoorAlpha) bShut = bShut && A <= 0.01f;
+			if (!bShut) continue;          // (the car leaves once every door is shut)
+			L.bMoving = true; UpdateTowerGates24(L);
+		}
 		L.Z = FMath::FInterpConstantTo(L.Z, Want, Dt, TowerLiftSpeed24);
 		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetWorldLocation(FVector(L.Shaft.X, L.Shaft.Y, L.Z - 10.f));
 	}

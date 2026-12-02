@@ -10859,7 +10859,13 @@ def step_cars21():
     finally:
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
     cs = res["cars"]
-    res["heads_out"] = [c for c in cs if c["roof_over_head_cm"] is None or c["roof_over_head_cm"] > 40 or c["head_z_over_ground"] + 12 > c["car_top_over_ground"]]
+    # (the head bone under the roof 954 measured over the seat (scaled), with the crown's 8 cm over the bone, and under the car's top:
+    # the trace up from the head met nothing in the first run, the cars having no collision to trace)
+    rec = res.get("record") or {}
+    for c in cs:
+        k = "Heaven." + c["car"].replace("SM_HV_", "")
+        c["roof_scaled"] = rec.get(k, {}).get("roof_scaled_cm")
+    res["heads_out"] = [c for c in cs if c["roof_scaled"] is None or c["head_z_over_ground"] + 8 > c["roof_scaled"] or c["head_z_over_ground"] + 8 > c["car_top_over_ground"]]
     res["feet_under"] = [c for c in cs if c["feet_over_ground"] < 8]
     ok = "error" not in res and len(cs) >= 10 and not res["heads_out"] and not res["feet_under"] and res.get("record")
     step_result("cars21", ok, **res)

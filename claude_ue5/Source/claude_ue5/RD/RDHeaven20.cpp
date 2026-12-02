@@ -347,7 +347,8 @@ void ARDSection::TickLifts20(float Dt)
 		// (the list of 2026-12-01: a landing's doors open while the car stands there, shut while it moves or stands elsewhere)
 		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
 		{
-			const float Want = (!L.bMoving && L.At == K && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
+			// (sent elsewhere, they shut first; the car leaves once they are shut (lift21: it left with the street's 65 % open))
+			const float Want = (!L.bMoving && L.At == K && L.Target == L.At && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
 			if (L.DoorAlpha[K] == Want) continue;
 			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Want, Dt, 1.6f);
 			PlaceLiftDoors20(L, K);
@@ -355,7 +356,13 @@ void ARDSection::TickLifts20(float Dt)
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; UpdateLiftGates20(L); } continue; }
-		if (!L.bMoving) { L.bMoving = true; UpdateLiftGates20(L); }
+		if (!L.bMoving)
+		{
+			bool bShut = true;
+			for (const float A : L.DoorAlpha) bShut = bShut && A <= 0.01f;
+			if (!bShut) continue;
+			L.bMoving = true; UpdateLiftGates20(L);
+		}
 		L.Z = FMath::FInterpConstantTo(L.Z, Want, Dt, Generator->LiftSpeed20);
 		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetWorldLocation(FVector(L.Shaft.X, L.Shaft.Y, L.Z + RDH21PlatformLift));
 	}

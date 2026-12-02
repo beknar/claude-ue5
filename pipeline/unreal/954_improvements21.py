@@ -67,7 +67,11 @@ def heaven(g):
 
 
 def cars(g):
-    crown = g.get_editor_property("car_crown21"); clear = 8.0
+    # (the crown over the seat measured in play, not guessed: 884 cars21 (test_h21a) read the seated drivers' and riders' head bones 151
+    # to 164 cm over the road with the seat at the car's floor (-0.3 cm); the first guess, 146 cm, left heads through four roofs. The
+    # head bone is under the crown's top: 12 cm clear over it)
+    crown = 164.0; clear = 12.0
+    g.set_editor_property("car_crown21", crown)
     path = os.path.join(SA, "heaven", "cars21.json")
     old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     pcs = g.get_editor_property("pieces")

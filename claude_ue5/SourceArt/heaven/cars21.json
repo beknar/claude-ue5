@@ -1,0 +1,126 @@
+{
+ "crown_cm": 146.0,
+ "clear_cm": 8.0,
+ "cars": {
+  "Heaven.Car_1": {
+   "base_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_translation": [
+    -12.549774169921847,
+    -0.4644012451171875,
+    0.45805612206459045
+   ],
+   "length_cm": 215.7,
+   "roof_at_seat_cm": 147.6,
+   "floor_cm": -0.3,
+   "bus": false,
+   "scale": 1.041,
+   "seat_z_cm": -0.3,
+   "crown_z_cm": 145.7,
+   "roof_scaled_cm": 153.7
+  },
+  "Heaven.Car_2": {
+   "base_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_translation": [
+    -27.765037536621122,
+    0.26073074340822444,
+    -0.12967529892921448
+   ],
+   "length_cm": 214.4,
+   "roof_at_seat_cm": 161.3,
+   "floor_cm": -0.3,
+   "bus": false,
+   "scale": 1.0,
+   "seat_z_cm": -0.3,
+   "crown_z_cm": 145.7,
+   "roof_scaled_cm": 161.3
+  },
+  "Heaven.Car_3": {
+   "base_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_translation": [
+    -10.826438903808594,
+    0.17567062377929688,
+    -0.09488154202699661
+   ],
+   "length_cm": 215.6,
+   "roof_at_seat_cm": 169.8,
+   "floor_cm": -0.3,
+   "bus": false,
+   "scale": 1.0,
+   "seat_z_cm": -0.3,
+   "crown_z_cm": 145.7,
+   "roof_scaled_cm": 169.8
+  },
+  "Heaven.Car_4": {
+   "base_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_translation": [
+    -12.549774169921847,
+    -0.4644012451171875,
+    0.45805612206459045
+   ],
+   "length_cm": 215.7,
+   "roof_at_seat_cm": 162.8,
+   "floor_cm": -0.3,
+   "bus": false,
+   "scale": 1.0,
+   "seat_z_cm": -0.3,
+   "crown_z_cm": 145.7,
+   "roof_scaled_cm": 162.8
+  },
+  "Heaven.Car_5": {
+   "base_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_translation": [
+    -2.900680541992216,
+    -0.3514518737793111,
+    0.24674606323242188
+   ],
+   "length_cm": 208.4,
+   "roof_at_seat_cm": 168.7,
+   "floor_cm": -0.2,
+   "bus": false,
+   "scale": 1.0,
+   "seat_z_cm": -0.2,
+   "crown_z_cm": 145.8,
+   "roof_scaled_cm": 168.7
+  },
+  "Heaven.Car_6": {
+   "base_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_translation": [
+    6.678985595703182,
+    4.38744354248044,
+    -0.22214917838573456
+   ],
+   "length_cm": 288.2,
+   "roof_at_seat_cm": 315.2,
+   "floor_cm": -0.0,
+   "bus": false,
+   "scale": 1.0,
+   "seat_z_cm": -0.0,
+   "crown_z_cm": 146.0,
+   "roof_scaled_cm": 315.2
+  }
+ }
+}
