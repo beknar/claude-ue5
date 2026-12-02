@@ -11491,6 +11491,15 @@ def step_fish21():
         res["stands"] = len(st)
         if st:
             s = st[0]
+            # (its show laid: the Sea21 pieces' instances within 4 m of the stand, against the stage's list (PR #176's review))
+            pcs = g.get_editor_property("pieces")
+            meshes = {pcs.get(unreal.Name(k)).mesh for k in ("Sea21.Box", "Sea21.Box2", "Sea21.Bucket", "Sea21.Trap", "Sea21.Fish") if pcs.get(unreal.Name(k))}
+            n_show = 0
+            for c_ in section().get_components_by_class(unreal.InstancedStaticMeshComponent):
+                if c_.get_editor_property("static_mesh") not in meshes: continue
+                for k in range(c_.get_instance_count()):
+                    if dist2(c_.get_instance_transform(k, True).translation, s["at"]) < 400: n_show += 1
+            res["show"] = [n_show, len(g.get_editor_property("sea_stall_show21"))]
             f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
             put(V(s["at"].x + f_.x * 170.0, s["at"].y + f_.y * 170.0, s["at"].z), yaw=s["yaw"] + 180.0)
             G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
@@ -11528,6 +11537,7 @@ def step_fish21():
           and res["brokenspire"].startswith("0|") and gm[0] == "1"
           # (the sea's goods are the fishmonger's alone: Brokenspire's food stall sells none of them)
           and not any(x.split(":")[0] in {y["name"] for y in SEA21["items"]} for x in res["brokenspire"].split("|")[2].split(";") if x) and [x.split(":")[0] for x in gm[2].split(";")] == sells
+          and res.get("show", [0, 1])[0] == res.get("show", [0, 1])[1] > 0
           and res.get("panel") == "store" and "fishmonger" in res.get("prompt", "").lower() and "fishmonger" in res.get("title", "").lower()
           and res.get("buys") == sells and res["bought"]["ok"] and res["bought"]["count"] == 1 and res["bought"]["paid"] == res["bought"]["price"] > 0)
     step_result("fish21", ok, **res)

@@ -20,7 +20,7 @@
         - slashicons: the slashes' pictures (SourceArt/list21/slashes21/icons: slash_<the slash's first word>) into every map's UI art,
           set on every slash item and every slash def (FRDSlashDef::Icon) of the map (870 and 918 made them with none).
 Run on the editor with any level open (heaven opens brokenspire and saves it; sea and slashicons open every map and save each)."""
-import os, sys, json, importlib
+import os, sys, json, importlib, math
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import heaven_kit as hk; importlib.reload(hk)
@@ -244,8 +244,9 @@ def sea_stall(g):
     b_tr = piece("Trap", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Boat/SM_FishTrap")
     b_fi = piece("Fish", "/Game/Diner_Colection/Props/SM_Fish/Meshes/FBX/SM_Fish_SM_Fish_UV")
     def at(key, b, x, y, yaw, z=0.0):
-        c = (b.min + b.max) * 0.5
-        show.append(f"Sea21.{key}|{x - c.x:.0f}|{y - c.y:.0f}|{z - b.min.z:.0f}|{yaw:.0f}")
+        # (the mesh's middle at (x, y): its origin there less its middle turned by its yaw, the way the town lays it (PR #176's review))
+        c = (b.min + b.max) * 0.5; ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        show.append(f"Sea21.{key}|{x - (c.x * ca - c.y * sa):.0f}|{y - (c.x * sa + c.y * ca):.0f}|{z - b.min.z:.0f}|{yaw:.0f}")
     at("Box", b_box, 40.0, -185.0, 0.0); at("Box2", b_box2, 40.0, 185.0, 90.0)
     at("Bucket", b_bk, 110.0, -150.0, 0.0); at("Trap", b_tr, -60.0, 200.0, 30.0)
     top = b_box.max.z - b_box.min.z
@@ -302,6 +303,8 @@ def every_map(parts):
 
 PARTS = {"heaven": heaven}
 args = (sys.argv[1:] or ["heaven"])[0].split(",")
+bad = [t for t in args if t not in PARTS and t not in ("sea", "slashicons")]
+assert not bad, ("no such part", bad, sorted(PARTS) + ["sea", "slashicons"])          # (a misspelt part did nothing, silently: PR #176's review)
 if [t for t in args if t in PARTS]:
     g = gen()
     for t in args:

@@ -19,6 +19,6 @@
   {"name": "Eel Pie", "like": "Travel Cake", "amount": 60, "icon": "food_eel_pie", "looks": "Graymourne's eel pie under a thick crust, black pepper and all.",
    "parts": [["Eel", ["Eel"], 1], ["Bread", ["Bread"], 1]]}
  ],
- "stall": {"town": "Graymourne", "trade": 5, "keeper_calling": "who sells what the sea gives",
-           "sells": ["Fresh Mackerel", "Smoked Herring", "Salted Cod", "Eel", "Crab", "Lobster", "Oysters", "Mussels", "Fish Stew", "Eel Pie"]}
+ "stall": {"town": "Graymourne", "trade": 5,
+           "sells": ["Fresh Mackerel", "Smoked Herring", "Salted Cod", "Eel", "Crab", "Lobster", "Oysters", "Mussels"]}
 }

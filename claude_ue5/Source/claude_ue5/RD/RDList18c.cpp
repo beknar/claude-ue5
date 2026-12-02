@@ -84,7 +84,8 @@ bool ARDSection::LayStall18(const FTownSpot& Sp)
 		{
 			TArray<FString> P; L.ParseIntoArray(P, TEXT("|"));
 			if (P.Num() < 5) continue;
-			AddPiece(FName(*P[0]), FTransform(FRotator(0, FCString::Atof(*P[4]), 0), FVector(FCString::Atof(*P[1]), FCString::Atof(*P[2]), FCString::Atof(*P[3]))) * St);
+			// (without collision: the plan's blocked tiles know nothing of them, and a path beside the stand met them (PR #176's review))
+			AddPiece(FName(*P[0]), FTransform(FRotator(0, FCString::Atof(*P[4]), 0), FVector(FCString::Atof(*P[1]), FCString::Atof(*P[2]), FCString::Atof(*P[3]))) * St, true);
 		}
 	return true;
 }
