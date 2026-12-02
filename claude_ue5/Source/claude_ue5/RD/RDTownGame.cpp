@@ -1845,7 +1845,8 @@ int32 ARDDungeonGenerator::FindTownsfolk(ERDTownRole InRole) const
 
 bool ARDDungeonGenerator::OpenTownPanel(FName Kind, int32 Who)
 {
-	if (!bTown || !PlayerCombat || PlayerCombat->IsDead() || Kind.IsNone()) return false;
+	// (the list of 2026-12-01: the tower level's lifts have the panel too)
+	if (!(bTown || (bTower24 && Kind == TEXT("lift"))) || !PlayerCombat || PlayerCombat->IsDead() || Kind.IsNone()) return false;
 	if (PlayerCombat->IsInventoryOpen()) PlayerCombat->SetInventoryOpen(false);
 	if (PlayerCombat->IsCraftingOpen()) PlayerCombat->SetCraftingOpen(false);
 	const bool bWasOpen = IsTownPanelOpen();
@@ -2165,6 +2166,24 @@ void ARDDungeonGenerator::BuildTownLines()
 		if (TownLines.Num() == 0) Add(TEXT("none"), TownTab == 0 ? TEXT("You carry nothing to store") : TEXT("Your storage is empty"), FString(), FString(), false);
 		Add(TEXT("bye"), TEXT("Leave"), FString(), FString());
 	}
+	else if (TownPanel == TEXT("lift"))
+	{
+		// (the list of 2026-12-01: "a way to go either up or down if there are floors available in either direction": the car's floors top
+		// to bottom, the one it stands at marked; an express offers its ends and the floor it was called to)
+		TArray<FString> Names; int32 At = -1; bool bExpress = false;
+		if (bLiftPanelTower21) LiftPanelTower24(LiftPanel21, Names, At, bExpress);
+		else if (const ARDSection* Hs = GetSection(FIntPoint::ZeroValue)) Hs->LiftPanel20(LiftPanel21, Names, At);
+		TownTitle = bExpress ? TEXT("The express lift") : TEXT("The lift"); TownSub = Names.IsValidIndex(At) ? FString::Printf(TEXT("at %s"), *Names[At]) : FString();
+		for (int32 K = Names.Num() - 1; K >= 0; --K)
+		{
+			if (bExpress && K != 0 && K != Names.Num() - 1 && K != At) continue;
+			const bool bHere = K == At;
+			Add(bHere ? FName(TEXT("here")) : FName(TEXT("liftgo")), Names[K], bHere ? TEXT("HERE") : (K > At ? TEXT("UP") : TEXT("DOWN")),
+				bHere ? TEXT("The car stands at this floor") : FString::Printf(TEXT("The doors shut and the car goes %s to %s"), K > At ? TEXT("up") : TEXT("down"), *Names[K]), !bHere, FString::FromInt(K));
+		}
+		Add(TEXT("bye"), TEXT("Step away"), FString(), FString());
+		if (TownCursor == 0) TownCursor = FMath::Max(0, TownLines.IndexOfByPredicate([](const FTownLine& L) { return L.Act == TEXT("liftgo"); }));
+	}
 	else if (TownPanel == TEXT("circle"))
 	{
 		TownTitle = TEXT("The teleport circle"); TownSub = TEXT("the stones know the circles you have found");
@@ -2215,6 +2234,16 @@ bool ARDDungeonGenerator::ActivateTownEntry(int32 Line)
 		return WildFastTravel(FRDWildWorld::TownIdBase + Ti);
 	}
 	else if (E.Act == TEXT("bless")) bOk = TownBless();
+	else if (E.Act == TEXT("liftgo"))
+	{
+		// (the list of 2026-12-01: the car sent to the floor chosen)
+		const int32 K = FCString::Atoi(*E.Arg);
+		bool bSent = false;
+		if (bLiftPanelTower21) bSent = LiftGoTower24(LiftPanel21, K);
+		else if (ARDSection* Hs = GetSection(FIntPoint::ZeroValue)) bSent = Hs->LiftGo20(LiftPanel21, K);
+		CloseTownPanel();
+		return bSent;
+	}
 	else if (E.Act == TEXT("buyhorse")) { bOk = BuyHorse(); if (bOk) CloseTownPanel(); }
 	else if (E.Act == TEXT("swaphorse")) { bOk = SwapHorse(); if (bOk) CloseTownPanel(); }
 	else if (E.Act == TEXT("callhorse")) { bOk = CallHorse(); if (bOk) { SetTownNote(TEXT("Your horse comes")); CloseTownPanel(); } }

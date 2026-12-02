@@ -985,7 +985,7 @@ public:
 	int32 GoalOf23(const FCar23& Cr, float Hour) const;
 	int32 GoalBuilding23(const FCar23& Cr, int32 Goal) const;
 	void SetGoal23(int32 Ci, float Hour);
-	class USkeletalMeshComponent* SeatPerson23(USceneComponent* Pv, int32 Def, const FVector& At, FName Clip, bool bDriver);
+	class USkeletalMeshComponent* SeatPerson23(USceneComponent* Pv, int32 Def, const FVector& At, FName Clip, bool bDriver, float BodyScale = 1.f);
 	void HeavenTraffic23();
 	void PlaceCar23(FCar23& Cr);
 	void TickTraffic23(float Dt, const FVector& Her);
@@ -1001,9 +1001,15 @@ public:
 	struct FCore20 { int32 Bld = -1; int32 N = 0; float Sgn = 1.f; float X0 = 0.f, Y0 = 0.f; };
 	/** a lift: its shaft's middle (z 0), the way out of its door, each floor's height (the roof's last), where it stands and goes */
 	struct FLift20 { int32 Bld = -1; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector; TArray<float> Floors; int32 At = 0, Target = 0; float Z = 0.f; bool bMoving = false;
-		TWeakObjectPtr<class UStaticMeshComponent> Platform; TArray<TWeakObjectPtr<class UPrimitiveComponent>> Gates; };
+		TWeakObjectPtr<class UStaticMeshComponent> Platform; TArray<TWeakObjectPtr<class UPrimitiveComponent>> Gates;
+		/** the list of 2026-12-01: each landing's two sliding leaves (2 a floor: the -Across one, the +Across one) and how far open (0..1) */
+		TArray<TWeakObjectPtr<class UStaticMeshComponent>> Doors; TArray<float> DoorAlpha; FVector Across = FVector::ZeroVector; float DoorW = 0.f; };
 	TMap<int32, FCore20> Cores20;
 	TArray<FLift20> Lifts20;
+	/** the list of 2026-12-01 (RDHeaven20.cpp): a lift's landing doors made (bMake) or found again by their tag, and laid at their slide */
+	void LiftDoors20(FLift20& L, int32 BI, const FVector& Entry, const FVector& Along, bool bMake);
+	void PlaceLiftDoors20(FLift20& L, int32 K);
+	TMap<int32, FVector> LiftDoorAt20;
 	TArray<FString> Storeys20;
 	bool HeavenCorePlan20(int32 BI);
 	FVector CorePoint20(const FCore20& C, float Strip, float Tile, float Z) const;
@@ -1018,6 +1024,12 @@ public:
 	float LiftDist20(const FVector& From) const;
 	FString LiftDescribe20(const FVector& From, float NearerThan = 1e9f) const;
 	FString LiftUse20(const FVector& From, float NearerThan = 1e9f);
+	/** the list of 2026-12-01 (RDHeaven20.cpp): the lift she stands on (-1 none); its floors' names and the one it is at; sent to a floor */
+	int32 LiftOn20(const FVector& From) const;
+	bool LiftPanel20(int32 I, TArray<FString>& Names, int32& At) const;
+	bool LiftGo20(int32 I, int32 K);
+	/** tests: "liftdoor|<lift>|<floor>|<alpha>|<leaf -x>|<y>|<z>|<leaf +x>|<y>|<z>" */
+	TArray<FString> GetLiftDoors21() const;
 	TSet<FIntPoint> CoreTiles20;
 	/** a point over a stair and lift core's tiles (a lamp, a hung piece or a kitchen's fire kept out of it) */
 	bool InCore20(const FVector& P) const;

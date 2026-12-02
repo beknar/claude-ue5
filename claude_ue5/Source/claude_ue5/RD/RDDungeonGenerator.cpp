@@ -1666,7 +1666,13 @@ FString ARDDungeonGenerator::InteractNearest(FVector From, float MaxDistance)
 	if (bTower24) { const FString Tw = TowerUseHere24(From); if (!Tw.IsEmpty()) return Tw; }          // (phase 24: the tower's lifts and doors)
 	if (bTown && TownPlan == 5) { const FString Tw = TowerUse24(From, Best ? BestD : 1e9f, Best, bBestDoor, BestI); if (!Tw.IsEmpty()) return Tw; }          // (a tower's door: into the tower)
 	if (bTown) { const FString Bu = BuildingDoorUse17(From, Best ? BestD : 1e9f, Best, bBestDoor, BestI); if (!Bu.IsEmpty()) return Bu; }          // (the list of 2026-11-26: Closed Structures' doors)
-	if (bTown && TownPlan == 5) if (ARDSection* Hs = GetSection(FIntPoint::ZeroValue)) { const FString Lf = Hs->LiftUse20(From, Best ? BestD : 1e9f); if (!Lf.IsEmpty()) return Lf; }
+	if (bTown && TownPlan == 5) if (ARDSection* Hs = GetSection(FIntPoint::ZeroValue))
+	{
+		const FString Lf = Hs->LiftUse20(From, Best ? BestD : 1e9f);
+		// (the list of 2026-12-01: on the car, its floor panel: up or down)
+		if (Lf == TEXT("lift panel")) { LiftPanel21 = Hs->LiftOn20(From); bLiftPanelTower21 = false; return OpenTownPanel(TEXT("lift")) ? Lf : FString(); }
+		if (!Lf.IsEmpty()) return Lf;
+	}
 	if (bTown || bTownLink) { const FString Tw = TownInteract(From); if (!Tw.IsEmpty()) return Tw; }
 	// (the third list: an armory table's weapon, a shrine, a fountain, a vault's door)
 	if (bSpecialRooms || bWeaponPickups) { const FString Sp = UseSpecialNear(From); if (!Sp.IsEmpty()) return Sp; }
