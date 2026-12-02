@@ -2633,8 +2633,8 @@ public:
 	 *  from it); each car kind's seat height (its floor before the seat, scaled), cm */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") float CarCrown21 = 146.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TMap<FName, float> CarSeatZ21;
-	/** each car kind's seated people's size (1: as they are): a car grown as far as the streets allow (x1.25), the rest of the fit by a
-	 *  smaller seated body, no less than 0.8 (954 heaven) */
+	/** each car kind's seated people's size (1: as they are): a car grown as far as the streets allow (x1.25, and a bay's length where its
+	 *  people keep 0.72), the rest of the fit by a smaller seated body, no less than 0.75 (954 heaven) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TMap<FName, float> CarBodyScale21;
 	/** the list of 2026-12-01: the lift panel's lift (the home's lift index in the town section, or the tower's lift index) */
 	int32 LiftPanel21 = -1; bool bLiftPanelTower21 = false;

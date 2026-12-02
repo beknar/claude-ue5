@@ -66,6 +66,9 @@ def heaven(g):
     cars(g)
 
 
+BAY_CM = 580.0
+
+
 def cars(g):
     # (the crown over the seat measured in play, not guessed: 884 cars21 (test_h21a) read the seated drivers' and riders' head bones 151
     # to 164 cm over the road with the seat at the car's floor (-0.3 cm); the first guess, 146 cm, left heads through four roofs. The
@@ -107,8 +110,12 @@ def cars(g):
         seat = V(o.x + seat.x, o.y + seat.y, 0.0)
         fwd = V(seat.x + (L * 0.12 if not bus else 60.0), seat.y, 0.0)
         top = o.z + e.z
-        roof = trace(w, V(seat.x, seat.y, 60.0), V(seat.x, seat.y, top + 50.0), [])
-        floor = trace(w, V(fwd.x, fwd.y, 55.0), V(fwd.x, fwd.y, -20.0), [])
+        # (traced on the car alone, not the world at the origin (PR #173's review: the road or another thing there could answer))
+        def on_car(p0, p1):
+            h = a.static_mesh_component.line_trace_component(p0, p1, True, False, False)
+            return h[1].z if h and h[0] else None
+        roof = on_car(V(seat.x, seat.y, 60.0), V(seat.x, seat.y, top + 50.0))
+        floor = on_car(V(fwd.x, fwd.y, 55.0), V(fwd.x, fwd.y, -20.0))
         a.destroy_actor()
         if floor is None or floor > 70.0: floor = 20.0
         if roof is None: roof = top
@@ -118,10 +125,19 @@ def cars(g):
         # seated body, no smaller than 0.75: at 0.8 a driver in Car_2 had 7.9 cm under its roof)
         s = min(need, 1.25)
         body = 1.0 if bus else max(0.75, min(1.0, (roof * s - clear - floor * s) / crown))
+        # (PR #173's review: grown past a bay's length (2 tiles less 20 cm, 580 cm: the parked kinds' rule) a car is never parked, and
+        # at x1.25 four kinds of five were: grown only to the bay's length where its people then stay 0.72 of their size or more)
+        if not bus:
+            sb = min(s, BAY_CM / max(L, 1.0))
+            body_b = (roof * sb - clear - floor * sb) / crown
+            if sb < s and body_b >= 0.72: s, body = sb, min(1.0, body_b)
         p.adjust = unreal.Transform(V(bt[0] * s, bt[1] * s, bt[2] * s), adj.rotation.rotator(), V(base[0] * s, base[1] * s, base[2] * s))
         p.size = V(size0.x * s, size0.y * s, size0.z * s)
         pcs[unreal.Name(nm)] = p
-        seats[unreal.Name(nm)] = floor * s; bodies[unreal.Name(nm)] = body
+        # (the bus keeps its own seat height (BusSeat23): its floor found under the seat is its underbody's, not where its people sit)
+        if not bus: seats[unreal.Name(nm)] = floor * s
+        elif unreal.Name(nm) in seats: seats.pop(unreal.Name(nm))
+        bodies[unreal.Name(nm)] = body
         out["cars"][nm] = {"base_scale": base, "base_translation": bt, "length_cm": round(L, 1), "roof_at_seat_cm": round(roof, 1), "floor_cm": round(floor, 1), "bus": bus,
                            "scale": round(s, 3), "body_scale": round(body, 3), "seat_z_cm": round(floor * s, 1), "crown_z_cm": round(floor * s + crown * body, 1), "roof_scaled_cm": round(roof * s, 1)}
     g.set_editor_property("pieces", pcs)

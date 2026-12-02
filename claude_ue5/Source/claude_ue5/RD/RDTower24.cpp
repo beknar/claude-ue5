@@ -1030,7 +1030,7 @@ void ARDDungeonGenerator::UpdateTowerGates24(FTowerLift24& L)
 {
 	for (int32 K = 0; K < L.Gates.Num(); ++K)
 		if (UPrimitiveComponent* G = L.Gates[K].Get())
-			G->SetCollisionEnabled(!L.bMoving && L.At == K ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+			G->SetCollisionEnabled(!L.bMoving && L.At == K && L.Target == L.At ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);          // (shut from the moment another floor is chosen: PR #173's review)
 }
 
 void ARDDungeonGenerator::TickTower24(float Dt)
@@ -1175,8 +1175,8 @@ FString ARDDungeonGenerator::TowerUseHere24(const FVector& From)
 		FTowerLift24& L = TowerLifts24[Li];
 		if (L.bMoving) return TEXT("lift moving");
 		if (bOn) { LiftPanel21 = Li; bLiftPanelTower21 = true; return OpenTownPanel(TEXT("lift")) ? FString(TEXT("lift panel")) : FString(); }
-		if (L.At == F) return TEXT("lift here");
-		L.Target = F;
+		if (L.At == F) { L.Target = L.At; UpdateTowerGates24(L); return TEXT("lift here"); }          // (called back while its doors close)
+		L.Target = F; UpdateTowerGates24(L);
 		UE_LOG(LogRDTower24, Log, TEXT("RDTOWER24 lift %d called to %d (from %d)"), Li, F, L.At);
 		return TEXT("lift called");
 	}
@@ -1290,7 +1290,7 @@ bool ARDDungeonGenerator::LiftGoTower24(int32 I, int32 K)
 	if (!TowerLifts24.IsValidIndex(I)) return false;
 	FTowerLift24& L = TowerLifts24[I];
 	if (L.bMoving || !L.Floors.IsValidIndex(K) || K == L.At) return false;
-	L.Target = K;
+	L.Target = K; UpdateTowerGates24(L);
 	UE_LOG(LogRDTower24, Log, TEXT("RDTOWER24 lift %d: %s from %d to %d"), I, K > L.At ? TEXT("up") : TEXT("down"), L.At, K);
 	return true;
 }

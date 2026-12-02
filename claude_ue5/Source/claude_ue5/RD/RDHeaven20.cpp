@@ -9,6 +9,7 @@
 //   wall in a home, shelves and tables in a trade), batched as the building's interior (hidden unless seen, the seventh phase);
 // - its own random streams (each building's seed): the plan's streams and what is placed from them are unchanged.
 #include "RD/RDDungeonGenerator.h"
+#include "HAL/IConsoleManager.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
 #include "Components/BoxComponent.h"
@@ -28,7 +29,9 @@ static float RDH20Floor(int32 K) { return 4.f + 300.f * K; }
 static float RDH20Roof(int32 N) { return 26.f + 300.f * N; }
 // (the list of 2026-12-01: "in citizens' homes, the floor of the lift shimmers": the platform's top stood at the ground floor's top (4 cm),
 // two faces on one plane; drawn 1.5 cm over the floor it stands at (her capsule rides it by its collision, the same lift))
-static constexpr float RDH21PlatformLift = 1.5f;
+static TAutoConsoleVariable<int32> CVarRDShimmer21(TEXT("rd.Shimmer21"), 1, TEXT("Heaven's shimmer fixes (1): the lift platform 1.5 cm over the floor and the stair's nosing a piece of its own; 0 as before (tests: the probe's reading without them); read as a town is built"));
+static float RDH21Lift() { return CVarRDShimmer21.GetValueOnGameThread() ? 1.5f : 0.f; }
+#define RDH21PlatformLift RDH21Lift()
 // (a landing's doors: each leaf's width shut is half the opening; open, a leaf keeps 8 % of it at its outer edge (slid into the frame))
 static constexpr float RDH21DoorH = 215.f;
 
@@ -123,7 +126,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		const FVector Low = CorePoint20(C, S, bOut ? 0.5f : 2.5f, Z0);
 		const FVector Way = bOut ? Along : -Along;
 		// (the list of 2026-12-01: the stair whose nosing stands proud on the step's front only (954 heaven), where it is made)
-		AddPiece(Generator->Piece(TEXT("Heaven.Stair21")) ? FName(TEXT("Heaven.Stair21")) : FName(TEXT("Heaven.Stair20")), FTransform(Way.Rotation(), Low, FVector(1.f, 1.f, Rise / 300.f)));
+		AddPiece(Generator->Piece(TEXT("Heaven.Stair21")) && CVarRDShimmer21.GetValueOnGameThread() ? FName(TEXT("Heaven.Stair21")) : FName(TEXT("Heaven.Stair20")), FTransform(Way.Rotation(), Low, FVector(1.f, 1.f, Rise / 300.f)));
 		++Flights;
 		// (rails round the opening the flight comes up through: along both its long sides (none on the back wall's) and across its low end)
 		const float Top = Z0 + Rise;
@@ -335,7 +338,8 @@ void ARDSection::UpdateLiftGates20(FLift20& L)
 	for (int32 K = 0; K < L.Gates.Num(); ++K)
 		if (UPrimitiveComponent* G = L.Gates[K].Get())
 		{
-			const bool bOpen = !L.bMoving && L.At == K;
+			// (PR #173's review: shut from the moment another floor is chosen, while the doors close (she walked in through them))
+			const bool bOpen = !L.bMoving && L.At == K && L.Target == L.At;
 			G->SetCollisionEnabled(bOpen ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
 		}
 }
@@ -419,8 +423,8 @@ FString ARDSection::LiftUse20(const FVector& From, float NearerThan)
 	FLift20& L = Lifts20[I];
 	if (L.bMoving) return TEXT("lift moving");
 	if (bOn) return TEXT("lift panel");          // (the generator opens the lift's panel: LiftPanel20, LiftGo20)
-	if (L.At == F) return TEXT("lift here");
-	L.Target = F;
+	if (L.At == F) { L.Target = L.At; UpdateLiftGates20(L); return TEXT("lift here"); }          // (called back while its doors close: they open again)
+	L.Target = F; UpdateLiftGates20(L);
 	UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d called to floor %d (from %d)"), L.Bld, F, L.At);
 	return TEXT("lift called");
 }
@@ -529,6 +533,7 @@ bool ARDSection::LiftGo20(int32 I, int32 K)
 	FLift20& L = Lifts20[I];
 	if (L.bMoving || !L.Floors.IsValidIndex(K) || K == L.At) return false;
 	L.Target = K;
+	UpdateLiftGates20(L);
 	UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d: %s from %d to %d"), L.Bld, K > L.At ? TEXT("up") : TEXT("down"), L.At, K);
 	return true;
 }

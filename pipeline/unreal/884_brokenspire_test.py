@@ -5096,8 +5096,17 @@ def step_heaven20_restart():
         res["lifts"] = len(d["lifts"]); res["with_platform"] = sum(1 for x in d["lifts"] if x["platform"])
         if L:
             res["at"] = L["at"]; res["z_over_street"] = round(L["z"] - L["floors"][0], 1); res["gates_shut"] = L["shut"]
+            # (the list of 2026-12-01: the doors found again by their tags after the restart: two leaves at every landing, the street's open)
+            dl = {}
+            for l_ in g.get_lift_doors21():
+                q = str(l_).split("|")
+                if q[1] == str(L["i"]): dl[int(q[2])] = {"alpha": float(q[3]), "gap": float(q[4]), "leaves": int(q[5]) + int(q[6])}
+            res["doors"] = dl
             put(V(L["shaft"].x, L["shaft"].y, 0), z=L["floors"][0]); yield from wait(0.8)
-            res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+            # (ridden by its panel: on the car F opens it, and the panel pauses the game (PR #173's review: a bare F and a wait on the
+            # game's clock never ended))
+            f_, floors_, sent = ride_panel21("floor 1")
+            res["f"] = f_; res["sent"] = sent
             t1 = now(); x = None
             while now() - t1 < 8:
                 yield from wait(0.25)
@@ -5107,7 +5116,8 @@ def step_heaven20_restart():
     finally:
         quiet(False)
     ok = res.get("lifts", 0) > 0 and res["with_platform"] == res["lifts"] and res.get("at") == 0 and abs(res.get("z_over_street", 99)) < 1 \
-        and res.get("f") == "lift ride" and res.get("lift_at") == 1 and 75 < res.get("her_z_over_floor1", 0) < 100
+        and res.get("f") == "lift panel" and res.get("sent") and res.get("lift_at") == 1 and 75 < res.get("her_z_over_floor1", 0) < 100 \
+        and len(res.get("doors", {})) >= 2 and all(v["leaves"] == 2 for v in res["doors"].values()) and res["doors"].get(0, {}).get("alpha", 0) > 0.99
     step_result("heaven20_restart", bool(ok), **res)
 
 
@@ -10801,6 +10811,22 @@ def step_shimmer21():
             sh = L["shaft"]; z0 = L["floors"][0]
             put(V(sh.x + 400, sh.y, 0), z=z0); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
             res["lift_platform"] = flicker21("shimmer21_lift", V(sh.x + 60, sh.y + 60, z0 + 170), unreal.Rotator(roll=0, pitch=-70, yaw=225))
+            # (PR #173's review: the probe shown to tell the fault: the platform flush with the street's floor as before (rd.Shimmer21 0, the
+            # car ridden up and back so it is laid at the old height), pictured the same way, then the fix back)
+            def ride_round():
+                put(V(sh.x, sh.y, 0), z=z0); yield from wait(0.6)
+                for nm_ in ("floor 1", "the street"):
+                    ride_panel21(nm_); t1 = now()
+                    while now() - t1 < 25.0:
+                        yield from wait(0.25)
+                        x_ = next((y for y in storeys20()["lifts"] if y["bld"] == b), None)
+                        if x_ and not x_["moving"] and x_["at"] == x_["target"]: break
+                put(V(sh.x + 400, sh.y, 0), z=z0); yield from wait(1.0)
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Shimmer21 0")
+            yield from ride_round()
+            res["lift_platform_unfixed"] = flicker21("shimmer21_lift_unfixed", V(sh.x + 60, sh.y + 60, z0 + 170), unreal.Rotator(roll=0, pitch=-70, yaw=225))
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Shimmer21 1")
+            yield from ride_round()
             rt = d["routes"][b]
             if len(rt) >= 4:
                 f0 = rt[3]
@@ -10819,8 +10845,9 @@ def step_shimmer21():
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
-    views = [v for k, v in res.items() if isinstance(v, dict) and "share" in v]
-    ok = "error" not in res and len(views) >= 4 and all(v["share"] < 0.001 for v in views)
+    views = [v for k, v in res.items() if isinstance(v, dict) and "share" in v and not k.endswith("_unfixed")]
+    un = res.get("lift_platform_unfixed", {}).get("share", 0); fx = res.get("lift_platform", {}).get("share", 1)
+    ok = "error" not in res and len(views) >= 4 and all(v["share"] < 0.001 for v in views) and un > 3 * fx
     step_result("shimmer21", ok, **res)
 
 
@@ -10872,7 +10899,10 @@ def step_cars21():
         if rec.get(k, {}).get("bus"): c["roof_scaled"] = c["car_top_over_ground"] - 30.0
     res["heads_out"] = [c for c in cs if c["roof_scaled"] is None or c["head_z_over_ground"] + 8 > c["roof_scaled"] or c["head_z_over_ground"] + 8 > c["car_top_over_ground"]]
     # (the cars' floors measured at the road (954: -0.3 cm): a foot under them is through the floor; 7.7 cm over is on it)
-    res["feet_under"] = [c for c in cs if c["feet_over_ground"] < 0]
+    for c in cs:
+        k = "Heaven." + c["car"].replace("SM_HV_", "")
+        c["floor_scaled"] = (rec.get(k, {}).get("seat_z_cm") if not rec.get(k, {}).get("bus") else 0.0)
+    res["feet_under"] = [c for c in cs if c["floor_scaled"] is None or c["feet_over_ground"] < c["floor_scaled"] - 5.0]
     ok = "error" not in res and len(cs) >= 10 and not res["heads_out"] and not res["feet_under"] and res.get("record")
     step_result("cars21", ok, **res)
 

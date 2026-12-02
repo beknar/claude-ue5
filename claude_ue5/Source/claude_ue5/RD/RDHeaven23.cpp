@@ -313,7 +313,10 @@ void ARDSection::SetGoal23(int32 Ci, float Hour)
 	// (its bay: the free one nearest the address (within 120 m), else it drives on round the block and tries again)
 	int32 Bi = -1; float Bd = 12000.f;
 	const FVector Addr = Al >= 0 ? LanePoint23(Al, S) : FVector::ZeroVector;
-	for (int32 K = 0; K < Bays23.Num() && Al >= 0; ++K)
+	// (a car longer than a bay takes none (the parked kinds' rule, RDHeaven19.cpp: 2 tiles less 20 cm): it drives on round its block
+	// (PR #173's review: grown, a 7.1 m car pulled nose-in into a 6 m bay))
+	const bool bFits = Cr.Len <= Generator->TileSize * 2.f - 20.f;
+	for (int32 K = 0; K < Bays23.Num() && Al >= 0 && bFits; ++K)
 	{
 		if (Bays23[K].Car >= 0) continue;
 		const float D = FVector::Dist2D(Bays23[K].At, Addr);
