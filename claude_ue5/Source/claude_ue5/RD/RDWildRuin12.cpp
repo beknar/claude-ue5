@@ -7,6 +7,7 @@
 // (WildPieces, "r12_<name>#<n>") by a small layout language, from the place's own random stream (the world's other draws
 // untouched), with a container or two (the wild boxes, kept looted under keys of their own) and, for some, guardians.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDWild.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
@@ -282,7 +283,7 @@ UProceduralMeshComponent* ARDDungeonGenerator::LayWildBerm(ARDWildChunk* C, cons
 			Col[K] = Gv.C; U0[K] = Gv.UV0; U1[K] = Gv.UV1; U2[K] = Gv.UV2; U3[K] = Gv.UV3;
 		}
 	if (V.ContainsByPredicate([](const FVector& X) { return X.ContainsNaN(); })) { UE_LOG(LogRDRuin12, Warning, TEXT("RDBERM: a vertex is not a number: not laid")); return nullptr; }
-	UProceduralMeshComponent* Pm = NewObject<UProceduralMeshComponent>(C);
+	UProceduralMeshComponent* Pm = RDNewProcMesh21(C);
 	Pm->bUseAsyncCooking = false;
 	Pm->SetupAttachment(C->Ground);
 	Pm->SetRelativeLocation(FVector::ZeroVector);
@@ -439,7 +440,7 @@ UProceduralMeshComponent* ARDDungeonGenerator::LayWildLandform(ARDWildChunk* C, 
 		Col[K] = Gv.C; U0[K] = Gv.UV0; U1[K] = Gv.UV1; U2[K] = Gv.UV2; U3[K] = Gv.UV3;
 	}
 	if (V.ContainsByPredicate([](const FVector& X) { return X.ContainsNaN(); })) { UE_LOG(LogRDRuin12, Warning, TEXT("RDLANDFORM: a vertex is not a number: not laid")); return nullptr; }
-	UProceduralMeshComponent* Pm = NewObject<UProceduralMeshComponent>(C);
+	UProceduralMeshComponent* Pm = RDNewProcMesh21(C);
 	Pm->bUseAsyncCooking = false;
 	Pm->SetupAttachment(C->Ground);
 	Pm->SetRelativeLocation(FVector::ZeroVector);

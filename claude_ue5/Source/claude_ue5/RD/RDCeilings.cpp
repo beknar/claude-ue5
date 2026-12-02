@@ -8,6 +8,7 @@
 //             ceiling's material, springing from where its walls end (a band of its wall's material closes any wall that
 //             ends lower); the groin and barrel vaults carry ribs
 #include "RD/RDSection.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDDungeonGenerator.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -178,7 +179,7 @@ void ARDSection::ShellVaults()
 		const FBox2D B = RoomBox(Rm, -2.f);
 		const FVector2D C = B.GetCenter(), H = B.GetExtent();
 		const bool bAlongX = H.X >= H.Y;
-		UProceduralMeshComponent* M = NewObject<UProceduralMeshComponent>(this);
+		UProceduralMeshComponent* M = RDNewProcMesh21(this);
 		M->SetupAttachment(RootComponent);
 		// (query collision on the vault and its band: the camera stops under it as under a flat ceiling, and a test's traces find
 		// it (a gap shows as a trace that goes through); no physics)

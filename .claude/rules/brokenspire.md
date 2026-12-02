@@ -286,3 +286,10 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **A section's whole box is everything the section holds**: Closed Structures lifts the insides 20 km up in the town's own section, and the map's camera, set over the section's box, stood 20 km up and drew a black map in every town. A height for a view of the ground is read from what stands on the ground. Keep the old rule behind a switch (`rd.TownSatBounds21 0`) and measure both: 3.9 against 124.
 - **A step that needs a town checks the town by its state**, not by a name compared once: the session had begun in Heaven, and a "Brokenspire" visit ran over Heaven's buildings from the wilds' rocks (the town state's `<name>|0|1`, as `heaven16_in`).
 - **A minimap count from the square counts the square**: few trades stand within the minimap's reach there; stand before each trade.
+
+## The list of 2026-12-01, its sixth PR (`956`, `RD/RDList21l.cpp`, `RD/RDProcMesh21.cpp`, `884 sleep21,kethrys21,mill21,edge21,walk21`)
+
+- **F at a sleeping keeper serves**: a test that woke "the first sleeper in bed" met the temple's keeper, F opened the temple's panel, the game paused and the next travel waited for ever. Wake a resident, and shut any panel F opened in the step (`is_town_panel_open`).
+- **People made after a pass miss it**: the taverns' customers and servers are made by `SpawnTownLife`, after the beds are given; 7 to 10 a city slept standing until a second pass gave them beds. A pass over the townsfolk runs after the last that makes them, or again.
+- **A part's side measured in the world is the world's**: the mill's doorway lay at world -X at the spot's yaw 270, the house's own -Y; the stair went to +Y (a yaw of 90 assumed) and stood against a blank wall. Give a part's place in the piece's frame from the yaw it was measured at.
+- **A frame rate in the editor's play is no measure of one effect**: the same square read 23.1, 12.2 and 24.4 with every effect in three runs; only the step's own hide-one-at-a-time readings, taken together, named the orbs. The package measures the change.

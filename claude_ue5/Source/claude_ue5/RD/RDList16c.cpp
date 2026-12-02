@@ -6,6 +6,7 @@
 // workers (the plants, water and places it has are left as they are) and its ground is swapped when the job is done.
 // rd.WildLod 0 draws every chunk at 2 m with its collision, as before (the tests' and the measures' comparison).
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
 #include "RD/RDMonster.h"
@@ -90,7 +91,7 @@ void ARDDungeonGenerator::MakeWildCollision16(ARDWildChunk* C, const TArray<FVec
 {
 	// (she, the monsters, the camera and the traces stand on it as on the ground before: BlockAll, hidden, not in the scene)
 	if (!C || V.Num() == 0) return;
-	UProceduralMeshComponent* G = NewObject<UProceduralMeshComponent>(C, TEXT("GroundCollision"));          // (by name: 888's skin step finds it so)
+	UProceduralMeshComponent* G = RDNewProcMesh21(C, TEXT("GroundCollision"));          // (by name: 888's skin step finds it so)
 	G->SetupAttachment(C->Ground);
 	G->bUseAsyncCooking = !bSync;
 	G->SetCollisionProfileName(TEXT("BlockAll"));

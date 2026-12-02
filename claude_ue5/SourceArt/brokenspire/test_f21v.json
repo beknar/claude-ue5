@@ -1,0 +1,127 @@
+{
+ "tag": "f21v",
+ "plan": [
+  "mill21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "mill21",
+   "ok": true,
+   "mills": 1,
+   "blocks": [
+    [
+     "aisle",
+     "clear"
+    ],
+    [
+     "straight",
+     "clear"
+    ],
+    [
+     "left",
+     33,
+     "BPP_L_PLA_Mill_C_1",
+     "InstancedStaticMesh5",
+     "SM_wall_entrance",
+     "None",
+     [
+      -146,
+      -280,
+      240
+     ],
+     false
+    ],
+    [
+     "right",
+     7,
+     "BP_windmill_C_1",
+     "SM_wind_mill_system_Cube_034",
+     "SM_millstone_bottom",
+     "None",
+     [
+      -75,
+      -218,
+      182
+     ],
+     false
+    ]
+   ],
+   "capsule": [
+    36,
+    82
+   ],
+   "path_in": [
+    [
+     "door",
+     true,
+     -95,
+     -370,
+     148
+    ],
+    [
+     "aisle",
+     true,
+     -115,
+     -235,
+     146
+    ],
+    [
+     "back",
+     true,
+     -153,
+     -42,
+     146
+    ]
+   ],
+   "end": {
+    "doorway": true,
+    "round_the_box": -160,
+    "to_inside_m": 0.43,
+    "local": [
+     -153,
+     -42
+    ],
+    "feet_over_ground": 146,
+    "highest_feet": 148
+   },
+   "path_out": [
+    [
+     "put",
+     -160,
+     -60,
+     146
+    ],
+    [
+     "to_door",
+     true,
+     -128,
+     -211,
+     146
+    ],
+    [
+     "through",
+     true,
+     -69,
+     -362,
+     148
+    ],
+    [
+     "down",
+     true,
+     -11,
+     -875,
+     2
+    ]
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_f21v_mill21_stair.png",
+  "bs_f21v_mill21_in.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}

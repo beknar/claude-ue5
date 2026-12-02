@@ -907,6 +907,10 @@ void ARDDungeonGenerator::SpawnTownPeople()
 	if (bTownBeds) AssignTownBeds(S);          // (the list of 2026-11-10: a bed for each sleeper)
 	// (the third list: their rounds of work, the tavern's customers, the pens' animals, the spits)
 	SpawnTownLife();
+	// (the list of 2026-12-01: the taverns' customers and servers are made by SpawnTownLife, after the beds were given, and slept standing (884
+	// sleep21: 7 to 10 a city); a second pass gives a bed to those who have none, the first pass's left as they were)
+	extern bool RDBedrolls21On();
+	if (bTownBeds && RDBedrolls21On()) AssignTownBeds(S);
 	S->LiftInteriors30();          // (the user's of 2026-11-30: what the people's laying made inside, up there too)
 }
 
@@ -1477,7 +1481,7 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		if (TownPeople[Who]->IsSleeping() && !RDTServes(TownPeople[Who]->TownRole))
 		{
 			bTownSkipSleepers = true; const FString Else = TownDescribe(From); bTownSkipSleepers = false;
-			return Else.IsEmpty() ? FString::Printf(TEXT("%s (asleep)"), *TownPeople[Who]->Title) : Else;
+			return Else.IsEmpty() ? FString::Printf(TEXT("wake %s"), *RDTTheTitle(TownPeople[Who]->Title, false)) : Else;          // (the list of 2026-12-01: F wakes them)
 		}
 		return FString::Printf(TEXT("talk to %s"), *TownPeople[Who]->Title);
 	}
@@ -1569,8 +1573,18 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		{
 			bTownSkipSleepers = true; const FString Else = TownInteract(From); bTownSkipSleepers = false;
 			if (!Else.IsEmpty()) return Else;
-			if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("The %s is asleep"), *T->Title.ToLower()));
-			return TEXT("asleep");
+			// (the list of 2026-12-01: "give the player the ability to wake up the citizen": up out of its bed, turned to her, a sleepy line;
+			// awake while it faces her, back to its bed after)
+			T->FaceToward(From, 10.f);
+			static const TCHAR* Woken[] = { TEXT("Mm? Who's there... it's the middle of the night."), TEXT("What? Is something burning? No? Then let me sleep."),
+				TEXT("You woke me for this? Come back in the morning."), TEXT("Hngh... the night watch is that way. Good night."),
+				TEXT("Is it morning already? ...It is not. Go away."), TEXT("I was dreaming of warm bread. Thank you so much.") };
+			const FString Line = Woken[HashCombine(GetTypeHash(T->Title), (uint32)TownWoken21) % UE_ARRAY_COUNT(Woken)];          // (unsigned: Abs of INT_MIN stays negative, PR #174's review)
+			++TownWoken21;
+			TownCount(TEXT("woke"));
+			LastBark = FString::Printf(TEXT("%s|%s"), *T->Title, *Line);
+			if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("%s:  \"%s\""), *T->Title, *Line));
+			return TEXT("wake");
 		}
 		T->FaceToward(From, 8.f);
 		TownCount(FString::Printf(TEXT("talk:%s"), *RDTRoleName(T->TownRole)));
@@ -2547,7 +2561,7 @@ TArray<FString> ARDDungeonGenerator::GetTownSpotLines() const
 	TArray<FString> Out;
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S) return Out;
-	for (const ARDSection::FTownSpot& Sp : S->TownSpots) Out.Add(FString::Printf(TEXT("%s|%.0f|%.0f|%.0f|%d"), *RDTownSpotName(Sp.Kind), Sp.At.X, Sp.At.Y, Sp.At.Z, Sp.Bld));
+	for (const ARDSection::FTownSpot& Sp : S->TownSpots) Out.Add(FString::Printf(TEXT("%s|%.0f|%.0f|%.0f|%d|%.1f"), *RDTownSpotName(Sp.Kind), Sp.At.X, Sp.At.Y, Sp.At.Z, Sp.Bld, Sp.Yaw));          // (its yaw last: the list of 2026-12-01)
 	return Out;
 }
 

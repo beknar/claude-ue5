@@ -9,6 +9,7 @@
 //   - "what can be done to make the town / the wilderness more lively?": travellers on the roads between the towns, camped at night
 //     round a fire beside the road; hens loose in a town's square that run from her; the town's watch with lanterns at night.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDWild.h"
 #include "RD/RDTown.h"
 #include "RD/RDSection.h"
@@ -369,7 +370,7 @@ void ARDDungeonGenerator::FitWildTower(ARDWildChunk* C, const FVector& Mid, floa
 		Pm->CreateMeshSection(Sec, V, Tr, N, Uv, {}, {}, true);
 		if (Stone) Pm->SetMaterial(Sec, Stone);
 	};
-	UProceduralMeshComponent* Fl = NewObject<UProceduralMeshComponent>(C);
+	UProceduralMeshComponent* Fl = RDNewProcMesh21(C);
 	Fl->SetupAttachment(C->Ground);
 	Fl->bUseComplexAsSimpleCollision = true;
 	Fl->RegisterComponent();

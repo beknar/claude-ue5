@@ -2067,6 +2067,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 			&& !(bMapOpen && IsWildMapShown())) InteractNearest(P->GetActorLocation());
 		if (P) TickRunSpeed21(P);          // (the list of 2026-12-01: rd.RunSpeed on every map, RDWild8.cpp)
 		if (bCave16 && bTownLink && !bCaveExitDone21) TickCaveExit21();          // (the list of 2026-12-01: a cave's way out, RDCave21.cpp)
+		TickHideFx21();          // (the list of 2026-12-01: rd.HideFx21, RDList21l.cpp)
 		if (bTown || bTownLink) TickTown(Dt, PC);
 		if (bWild) TickWild(Dt, PC);
 		if (PC->WasInputKeyJustPressed(EKeys::M) || (bCasterControls && PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left))) SetMapOpen(!bMapOpen);
