@@ -16,6 +16,7 @@
 // "MageRune", "MageCrystal", "MageMist", "MageBeam", "CauldronFx" too.
 #include "RD/RDSection.h"
 #include "RD/RDDungeonGenerator.h"
+extern bool RDMageOrbs21On();          // (RDList21l.cpp: rd.MageOrbs21)
 #include "RD/RDTown.h"
 #include "Engine/World.h"
 #include "Misc/ScopeExit.h"
@@ -129,7 +130,21 @@ void ARDSection::SpireShell(int32 BI)
 						L->ComponentTags.Add(RDSpireWindowTag);
 						L->MaxDrawDistance = 0.f;                       // (seen from beyond the wall)
 					}
-					if (const TObjectPtr<UNiagaraSystem>* S = Generator->Effects.Find(TEXT("MageCrystal")); S && *S)
+					// (the list of 2026-12-01: "in kethrys, the dancing fire VFX are causing the frame rate to drop below 30. pick a different
+					// effect": these orbs, NS_LightOrbs at x2, two a storey; hidden, the square's frame rate went from 23 to 30 (884 kethrys21),
+					// the only effect that moved it past the run's own spread. A lit orb of our own (Mage.Orb21: a sphere in an emissive
+					// material, 956 orbs) on the same pivot, the same violet glow going from window to window, no particles)
+					const FRDPiece* Ob = RDMageOrbs21On() ? Generator->Piece(TEXT("Mage.Orb21")) : nullptr;
+					if (Ob && Ob->Mesh)
+					{
+						if (UStaticMeshComponent* Om = AddMesh(Pv, Ob->Mesh, Ob->Adjust * FTransform(Rel), false))
+						{
+							if (Ob->Material) Om->SetMaterial(0, Ob->Material);
+							Om->SetCastShadow(false);
+							Om->ComponentTags.Add(RDSpireWindowTag);
+						}
+					}
+					else if (const TObjectPtr<UNiagaraSystem>* S = Generator->Effects.Find(TEXT("MageCrystal")); S && *S)
 					{
 						UNiagaraComponent* C = NewObject<UNiagaraComponent>(this, NAME_None, RF_Transactional);
 						C->SetAsset(*S);
@@ -205,7 +220,8 @@ void ARDSection::MageSpotBuild(const FTownSpot& Sp)
 	const float Pz = Pl ? (float)Pl->Size.Z - 2.f : 100.f;
 	AddPieceAt(TEXT("Mage.Plinth"), Sp.At, Sp.Yaw);
 	AddPieceAt(TEXT("Mage.Crystal"), Sp.At + FVector(0, 0, Pz), Sp.Yaw, 1.f, true);
-	AddEffect(TEXT("MageCrystal"), Sp.At + FVector(0, 0, Pz + 80.f), 1.f);
+	if (RDMageOrbs21On() && Generator->Piece(TEXT("Mage.Orb21"))) AddPieceAt(TEXT("Mage.Orb21"), Sp.At + FVector(0, 0, Pz + 80.f), Sp.Yaw);          // (the list of 2026-12-01: the orb lit, not the orbs' particles)
+	else AddEffect(TEXT("MageCrystal"), Sp.At + FVector(0, 0, Pz + 80.f), 1.f);
 	AddLight(Sp.At + FVector(0, 0, Pz + 120.f), FLinearColor(0.45f, 0.6f, 1.f), 160.f, 800.f, false, 0.1f);
 }
 

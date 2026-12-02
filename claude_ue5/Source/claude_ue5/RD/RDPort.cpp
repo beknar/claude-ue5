@@ -9,6 +9,7 @@
 //   - each harbour spot's things ("Port.*" pieces: 896 sets them);
 //   - the sewer gate in the sluice house's far wall (walked into, it opens the sewers: RDTownGame.cpp, as the holy city's stair).
 #include "RD/RDSection.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDTown.h"
 #include "ProceduralMeshComponent.h"
@@ -80,7 +81,7 @@ void ARDSection::HarbourBuild()
 				const int32 Aa = I * Ny + J, Bb = (I + 1) * Ny + J, Cc = (I + 1) * Ny + J + 1, Dd = I * Ny + J + 1;
 				Tr.Append({ Aa, Cc, Bb, Aa, Dd, Cc });
 			}
-		UProceduralMeshComponent* W = NewObject<UProceduralMeshComponent>(this, TEXT("HarbourWater"), RF_Transactional);
+		UProceduralMeshComponent* W = RDNewProcMesh21(this, TEXT("HarbourWater"), RF_Transactional);
 		W->SetupAttachment(RootComponent);
 		W->SetMobility(EComponentMobility::Static);
 		W->RegisterComponent();

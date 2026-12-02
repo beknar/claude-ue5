@@ -14,6 +14,7 @@
 // The tiles: the ground is one hallway (Corrs[0]) so that monsters and townsfolk path over it; buildings are rooms whose
 // doors are the only way in; the wall's ring and what stands outside it are void.
 #include "RD/RDSection.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
 #include "RD/RDMistward.h"
@@ -28,6 +29,7 @@
 #include "Materials/MaterialInterface.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDTown, Log, All);
+extern bool RDMillStair21On();          // (RDList21l.cpp)
 
 // the town's building kinds and the things that stand outside (RDTown.h names them for the generator and the HUD)
 #include "RD/RDTown.h"
@@ -2206,7 +2208,18 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 				if (Generator->Piece(TEXT("Town.MillHouse")))
 				{
 					AddPieceAt(TEXT("Town.MillHouse"), Sp.At, Sp.Yaw);
-					AddPieceAt(TEXT("Town.Mill"), Sp.At + FRotator(0, Sp.Yaw, 0).RotateVector(FVector(23.f, 318.f, 1526.f)), Sp.Yaw + 180.f);
+					// (with the stair (below) the sails, shaft and millstones stand 40 cm further from the door: the millstones' square base
+					// stood 22 cm inside the doorway, 66 cm from its jamb, and her capsule is 72 across (884 mill21's sweep named both); the
+					// sails stay 3 m off the wall)
+					const float MillBack21 = (Generator->Piece(TEXT("Town.MillStair21")) && RDMillStair21On()) ? 40.f : 0.f;
+					AddPieceAt(TEXT("Town.Mill"), Sp.At + FRotator(0, Sp.Yaw, 0).RotateVector(FVector(23.f, 318.f + MillBack21, 1526.f)), Sp.Yaw + 180.f);
+					// (the list of 2026-12-01: "in the city of graymourne, there is no way to get inside the mill": the pack's house stands on
+					// posts, its floor 143 cm up and its doorway (SM_wall_entrance) in the wall on its own -Y side (884 mill21b, its parts measured
+					// in the world at the spot's yaw 270): a wooden stair (Town.MillStair21, Hearthvale's, 956 mill: it climbs toward its own -X)
+					// from the ground to the doorway, its top at the wall's outer face (y -337), its middle on the doorway (x -8), turned to climb
+					// toward the house (+Y); its 155 cm scaled to the floor's 143)
+					if (Generator->Piece(TEXT("Town.MillStair21")) && RDMillStair21On())
+						AddPiece(TEXT("Town.MillStair21"), FTransform(FRotator(0, Sp.Yaw + 270.f, 0), Sp.At + FRotator(0, Sp.Yaw, 0).RotateVector(FVector(142.f, -546.f, 0.f)), FVector(1.f, 1.f, 143.f / 155.f)), false);
 				}
 				else AddPieceAt(TEXT("Town.Mill"), Sp.At, Sp.Yaw);
 				break;
@@ -2397,7 +2410,14 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 			const FName Nm = U < (bOutside ? 0.5f : 0.22f) ? FName(*FString::Printf(TEXT("Town.Tree%d"), 1 + R.RandRange(0, 2))) : U < 0.6f ? FName(TEXT("Town.Bush")) : FName(TEXT("Town.Grass"));
 			// (Heaven: paved; only its street trees, no bushes or grass in or round it)
 			if (Generator->TownPlan == 5 && !Nm.ToString().Contains(TEXT("Tree"))) continue;
-			AddPieceAt(Nm, P, R.FRandRange(0, 360), R.FRandRange(0.85f, 1.2f), !Nm.ToString().Contains(TEXT("Tree")));
+			// (the list of 2026-12-01: "around the city of vel Morrath, there are bushes that float in the air": outside the wall of a town
+			// in the wilds the ground drawn is the wilds', not the town's, and these stood on the town's (884 edge21: 109 of Vel Morrath's
+			// bushes 31 to 110 cm over it); the wilds grow their own there. The draws are made all the same: nothing inside moves)
+			// (in the order the compiler drew them as AddPieceAt's arguments, last first)
+			const float Sc_ = R.FRandRange(0.85f, 1.2f); const float Yw_ = R.FRandRange(0, 360);
+			extern bool RDOutsideGreens21Off();
+			if (bOutside && Generator->bWild && RDOutsideGreens21Off()) continue;
+			AddPieceAt(Nm, P, Yw_, Sc_, !Nm.ToString().Contains(TEXT("Tree")));
 			// (the papyrus map draws the trees and bushes where they stand)
 			const FString Ns = Nm.ToString();
 			if (Ns.StartsWith(TEXT("Town.Tree"))) TownGreens.Add(FVector(P.X, P.Y, (float)FCString::Atoi(*Ns.RightChop(9))));
@@ -3006,7 +3026,7 @@ void ARDSection::TownGround()
 			// (front where cross(V1 - V0, V2 - V0) points away from the viewer: seen from above it points down)
 			Tri.Append({ A, C, B, A, D, C });
 		}
-	UProceduralMeshComponent* G = NewObject<UProceduralMeshComponent>(this, TEXT("TownGround"), RF_Transactional);
+	UProceduralMeshComponent* G = RDNewProcMesh21(this, TEXT("TownGround"), RF_Transactional);
 	G->SetupAttachment(RootComponent);
 	G->SetMobility(EComponentMobility::Static);
 	G->bUseComplexAsSimpleCollision = true;
@@ -3048,7 +3068,7 @@ void ARDSection::TownGround()
 				const int32 A = I * NvW + J, B = (I + 1) * NvW + J, C = (I + 1) * NvW + J + 1, D = I * NvW + J + 1;
 				Tw.Append({ A, C, B, A, D, C });
 			}
-		UProceduralMeshComponent* Wk = NewObject<UProceduralMeshComponent>(this, TEXT("TownWalk"), RF_Transactional);
+		UProceduralMeshComponent* Wk = RDNewProcMesh21(this, TEXT("TownWalk"), RF_Transactional);
 		Wk->SetupAttachment(RootComponent);
 		Wk->SetMobility(EComponentMobility::Static);
 		Wk->bUseComplexAsSimpleCollision = true;
@@ -3232,7 +3252,7 @@ void ARDSection::CastleStairBuild()
 			// (the wall under it, from the floor to the block, its face set back by the blocks' stand; the first block lies on the floor)
 			if (I > 0) Box(Wal, Wc, FVector(Xa, Ya, 0.f), FVector(Xa + RDTCStepRun, Yb, I * Rise), false, false);
 		}
-		UProceduralMeshComponent* Pm = NewObject<UProceduralMeshComponent>(this);
+		UProceduralMeshComponent* Pm = RDNewProcMesh21(this);
 		Pm->ComponentTags.Add(TEXT("RDCastleStair"));
 		Pm->SetupAttachment(RootComponent);
 		Pm->SetCollisionProfileName(TEXT("BlockAll"));

@@ -166,6 +166,14 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   in it; fixed where it points (plants' heights from the drawn triangle, the band past the town's square widened to the coarsest draw
   step, the town's bushes off its edge strip). 0 floating after.
 - Tests: `884 sleep21,mill21,edge21 -Light`, `884 kethrys21 -Light` (frame rates), the package's `graymourne21` run.
+- **What it found**: the standing sleepers had no bed (the square's traders, the drunks, the taverns' customers made after the beds were
+  given, homes with no room for another): a bedroll where each sleeps, and the Dwarf smith the drunks' lying clip. Kethrys's costly effect
+  was the tower's `NS_LightOrbs` (hidden: 23.1 to 30.3 in the editor's play); lit meshes now. Graymourne's frame rate did not move with the
+  fog in the editor's play (6 a second either way): its measure is the package's (PR 10, `-RDFpsLog21`, `-RDNoVolFog21`). The mill is
+  entered by a stair to its doorway, 143 cm up (a plot of its own was not needed: the pack's house has a room). The floating bushes round
+  Vel Morrath were the town's own plants outside its wall, over the wilds' ground; inside the towns the probe found every town's walked
+  ground one shape: UE 5.9 keys a procedural mesh's cooked collision by a mesh id the engine's component does not give, and the editor's
+  cache served the first one's triangles to all (40 to 45 % of the points 20 cm to 3.9 m off). `URDProcMesh21` names its triangles; 0 off.
 
 ### PR 7: pictures and the sea's goods (items 24, 40)
 

@@ -4,6 +4,7 @@
 // else of the terrain is kept), the grass and the trees' collision only round her; the map's fog lifted round her and the
 // places she comes to found.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDSave.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
@@ -341,7 +342,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 		ARDWildChunk* C = B.C.Get();
 		if (D->Block.Num() > 0)
 		{
-			UProceduralMeshComponent* W = NewObject<UProceduralMeshComponent>(C, TEXT("Wade"));
+			UProceduralMeshComponent* W = RDNewProcMesh21(C, TEXT("Wade"));
 			W->SetupAttachment(C->Ground);
 			W->bUseAsyncCooking = !D->bSyncCollision;
 			W->SetHiddenInGame(true); W->SetVisibility(false);

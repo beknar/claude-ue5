@@ -103,7 +103,7 @@ def blds():
 def spots():
     out = []
     for l in G["gen"].get_town_spot_lines():
-        p = str(l).split("|"); out.append({"kind": p[0], "at": V(float(p[1]), float(p[2]), float(p[3])), "bld": int(p[4])})
+        p = str(l).split("|"); out.append({"kind": p[0], "at": V(float(p[1]), float(p[2]), float(p[3])), "bld": int(p[4]), "yaw": float(p[5]) if len(p) > 5 else 0.0})
     return out
 def folk():
     out = []
@@ -10805,15 +10805,19 @@ def step_sleep21():
             res["cities"][city] = r
             if city == "Brokenspire":
                 # ---- waking one
-                inbed = [s for s in sl if s["asleep"] and s["in_bed"]]
+                # (a resident in its home first: a keeper asleep at its service (the temple's) is passed over for the service, and a bare F
+                # there opened the temple's panel, which pauses the game: the next travel waited for ever)
+                inbed = [s for s in sl if s["asleep"] and s["in_bed"] and s["role"] in ("Townsfolk", "Child")] or [s for s in sl if s["asleep"] and s["in_bed"]]
                 if inbed:
                     t_ = g.get_townsfolk(inbed[0]["i"]); at = t_.get_actor_location()
                     for dx, dy in ((120, 0), (-120, 0), (0, 120), (0, -120), (90, 90), (-90, -90)):
                         put(V(at.x + dx, at.y + dy, 0), z=at.z - 70.0); yield from rwait(0.4)
                         said = str(g.describe_nearest(G["pawn"].get_actor_location()))
                         if said.startswith("wake"): break
-                    w = {"said": said}
-                    w["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.0)
+                    w = {"said": said, "role": inbed[0]["role"]}
+                    w["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())) if said.startswith("wake") else "(not pressed)"
+                    if g.is_town_panel_open(): g.close_town_panel()
+                    yield from rwait(1.0)
                     s2 = next((x for x in sleepers21() if x["i"] == inbed[0]["i"]), {})
                     w["after_f"] = {"asleep": s2.get("asleep"), "in_bed": s2.get("in_bed")}
                     yield from rwait(15.0)
@@ -10880,7 +10884,20 @@ def step_kethrys21():
         try: G["gen"].set_town_hour(h0)
         except Exception: pass
         quiet(False)
-    ok = "error" not in res and res["views"] and all(v["all"] >= 30.0 or v["all_again"] >= 30.0 for v in res["views"])
+    # (the replacement checked, not the editor's frame rate: in play in the editor the square read 13 with every effect at the run's start and
+    # 8.9 at its end with nothing changed, so the frame rate is judged in the package (PR 10's perf run); here: no NS_LightOrbs left and the
+    # lit orbs (Mage.Orb21) on the tower's turning pivots)
+    try:
+        orbs = [c for c in section().get_components_by_tag(unreal.StaticMeshComponent, "SpireWindow") if c.get_editor_property("static_mesh") and c.get_editor_property("static_mesh").get_name() == "Sphere"]
+    except Exception:
+        orbs = []
+    try:
+        pivots = [c for c in section().get_components_by_tag(unreal.SceneComponent, "SpireWindow") if c.get_class().get_name() == "SceneComponent"]
+    except Exception:
+        pivots = []
+    # (two orbs a turning storey, as the effect was: RDMage.cpp's upper storeys)
+    res["orb_meshes"] = len(orbs); res["orb_pivots"] = len(pivots); res["lightorbs_left"] = res.get("fx", {}).get("NS_LightOrbs", [0])[0]
+    ok = "error" not in res and res["views"] and len(pivots) > 0 and res["orb_meshes"] == 2 * len(pivots) and res["lightorbs_left"] == 0
     step_result("kethrys21", ok, **res)
 
 
@@ -10920,9 +10937,19 @@ def step_edge21():
                     for h in hs:
                         tt = h.to_tuple()
                         if tt[10] is not None and tt[10] != c: gz = tt[4].z; break
-                    if gz is not None and at.z - gz > 25.0: r["town_float"].append([m.get_name(), round(at.x), round(at.y), round(at.z - gz)])
+                    if gz is not None and at.z - gz > 25.0:
+                        # (where it stands against the town: inside its wall, cm from the wall, its tile's type, the drawn ground's height; what
+                        # the ground trace met. The trace meets the invisible walking mesh (TownWalk), a 1.5 m grid under the drawn ground: a
+                        # plant over it is a plant over the walk, not over what is seen; it floats where it stands over the drawn ground too)
+                        pi = str(g.get_town_point_info21(at)).split("|")
+                        dz = float(pi[3]) if len(pi) > 3 else None
+                        gh = next((h.to_tuple()[10].get_name() + "/" + (h.to_tuple()[9].get_name() if h.to_tuple()[9] else "-") for h in hs if h.to_tuple()[10] is not None and h.to_tuple()[10] != c), "-")
+                        row = [m.get_name(), round(at.x), round(at.y), round(at.z - gz), "|".join(pi), gh, c.get_name(), round(at.z - dz) if dz is not None else None]
+                        r.setdefault("over_walk", []).append(row)
+                        if dz is None or at.z - dz > 25.0: r["town_float"].append(row)
             r["wild_floating"] = {k_: v_ for k_, v_ in r["wild"].items() if v_["whole5"] > 0}
             r["town_float_n"] = len(r["town_float"]); r["town_float"] = r["town_float"][:10]
+            r["over_walk_n"] = len(r.get("over_walk", [])); r["over_walk"] = r.get("over_walk", [])[:6]
             res[city] = r
             if r["town_float"]:
                 f0 = r["town_float"][0]; put(V(f0[1] + 600, f0[2], 0)); G["pawn"].set_actor_hidden_in_game(True)
@@ -10984,7 +11011,7 @@ def step_graymourne21():
 
 STEPS["graymourne21"] = step_graymourne21
 
-def step_mill21():
+def step_mill21a():
     """the list of 2026-12-01: "in the city of graymourne, there is no way to get inside the mill": the mill house in Graymourne pictured from
     its four sides at 14 m (her body hidden), and from its middle at head height; a ray from each side toward its middle at 1 m (where its
     walls are, how thick), the tiles it blocks; its actor's class and components (what the pack's house is made of)"""
@@ -11018,7 +11045,329 @@ def step_mill21():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
-    step_result("mill21", "error" not in res and res.get("mills", 0) > 0, **res)
+    step_result("mill21a", "error" not in res and res.get("mills", 0) > 0, **res)
+
+
+STEPS["mill21a"] = step_mill21a
+
+
+def step_mill21b():
+    """the mill's parts: every primitive component of the mill's actors (the Old Windmill pack's packed level and its sails), its mesh,
+    collision and box relative to the mill's spot; the doors (a mesh named like a door) among them"""
+    g = G["gen"]; res = {"parts": []}; quiet(True)
+    try:
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Graymourne" and st[2] == "0" and st[3] == "1"): yield from to_town("Graymourne"); refresh()
+        g = G["gen"]; yield from rwait(3.0)
+        mills = [s for s in spots() if s["kind"] == "mill"]
+        if mills:
+            m = mills[0]["at"]; res["at"] = [round(m.x), round(m.y), round(m.z)]
+            for a in GS.get_all_actors_of_class(G["w"], unreal.Actor):
+                if dist2(a.get_actor_location(), m) > 1500 or a == G["pawn"]: continue
+                for c in a.get_components_by_class(unreal.PrimitiveComponent):
+                    o, e, _ = unreal.SystemLibrary.get_component_bounds(c)
+                    mesh = c.get_editor_property("static_mesh").get_name() if isinstance(c, unreal.StaticMeshComponent) and c.get_editor_property("static_mesh") else c.get_class().get_name()
+                    n_ = c.get_instance_count() if isinstance(c, unreal.InstancedStaticMeshComponent) else 1
+                    res["parts"].append([a.get_class().get_name(), mesh, n_, str(c.get_collision_enabled()).split(".")[-1][:12], str(c.get_collision_profile_name()),
+                                         [round(o.x - m.x), round(o.y - m.y), round(o.z - m.z)], [round(e.x), round(e.y), round(e.z)]])
+            res["doors"] = [p for p in res["parts"] if "door" in p[1].lower()]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    step_result("mill21b", "error" not in res and len(res["parts"]) > 0, **res)
+
+
+STEPS["mill21b"] = step_mill21b
+
+
+def step_mill21():
+    """the list of 2026-12-01: "in the city of graymourne, there is no way to get inside the mill": the mill house stands on posts, its floor
+    143 cm up (mill21b); a wooden stair now rises to its doorway on its own -Y side. From 6 m before the stair's foot she walks straight up it and
+    on 2.5 m into the house: her feet end on the house's floor (140 to 160 cm over the ground) inside its walls; pictures of the stair and
+    from inside"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Graymourne" and st[2] == "0" and st[3] == "1"): yield from to_town("Graymourne"); refresh()
+        g = G["gen"]; g.set_town_hour(12.0); yield from rwait(3.0)
+        mills = [s for s in spots() if s["kind"] == "mill"]
+        res["mills"] = len(mills)
+        if mills:
+            m = mills[0]["at"]; yw = mills[0]["yaw"]
+            def H(x, y): c, s_ = math.cos(math.radians(yw)), math.sin(math.radians(yw)); return V(m.x + x * c - y * s_, m.y + x * s_ + y * c, m.z)
+            foot = H(-8, -1150); door = H(-8, -337); inside = H(-8, -90)
+            put(foot, yaw=math.degrees(math.atan2(door.y - foot.y, door.x - foot.x))); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-5, yaw=math.degrees(math.atan2(door.y - foot.y, door.x - foot.x)))); yield from rwait(1.0)
+            shot("mill21_stair", "1280x720"); yield from rwait(1.2)
+            # (up the stair to the doorway's inner side, then round the millstones' box just inside it to a point past them: the house's
+            # floor runs either side of the box (the first walk stopped against it, 2 m in front of a point behind it))
+            t0 = time.time(); zmax = -1e9; hh = G["pawn"].capsule_component.get_scaled_capsule_half_height()
+            def walk_to(q, secs):
+                nonlocal zmax
+                t1 = time.time()
+                while time.time() - t1 < secs:
+                    at = G["pawn"].get_actor_location(); zmax = max(zmax, at.z)
+                    d = V(q.x - at.x, q.y - at.y, 0); n = math.hypot(d.x, d.y)
+                    if n < 50: return True
+                    G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0); yield
+                return False
+            # (the room behind the door (mill21c's floor map): the millstones' box fills its middle from 15 cm inside the door, the floor runs
+            # along its left (local x -300 to -75) from the door to the back. In: to the doorway's left half, then up the aisle)
+            def lxy():
+                a_ = G["pawn"].get_actor_location(); c_, s_ = math.cos(math.radians(yw)), math.sin(math.radians(yw))
+                return [round((a_.x - m.x) * c_ + (a_.y - m.y) * s_), round(-(a_.x - m.x) * s_ + (a_.y - m.y) * c_), round(a_.z - hh - m.z)]
+            path = []
+            ok_ = yield from walk_to(H(-100, -330), 15.0); path.append(["door", ok_] + lxy())
+            a1 = yield from walk_to(H(-130, -200), 6.0); path.append(["aisle", a1] + lxy())
+            # (what stops her: her own capsule swept from where she stands toward the aisle, straight in and a little to each side)
+            blocks = []
+            cap = G["pawn"].capsule_component; rr = cap.get_scaled_capsule_radius()
+            at0 = G["pawn"].get_actor_location()
+            for nm_, (tx, ty) in {"aisle": (-130, -200), "straight": (lxy()[0], -150), "left": (-200, -260), "right": (0, -200)}.items():
+                q = H(tx, ty); q = V(q.x, q.y, at0.z)
+                h_ = unreal.SystemLibrary.capsule_trace_single(G["w"], at0, q, rr, hh, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                if h_ and h_.to_tuple()[0]:
+                    tt = h_.to_tuple(); cc = tt[10]
+                    mesh = cc.get_editor_property("static_mesh").get_name() if isinstance(cc, unreal.StaticMeshComponent) and cc.get_editor_property("static_mesh") else (cc.get_class().get_name() if cc else "-")
+                    ip = tt[5]; c_, s_ = math.cos(math.radians(yw)), math.sin(math.radians(yw))
+                    blocks.append([nm_, round(tt[3]), tt[9].get_name() if tt[9] else "-", cc.get_name() if cc else "-", mesh, tt[12] if len(tt) > 12 else "-",
+                                   [round((ip.x - m.x) * c_ + (ip.y - m.y) * s_), round(-(ip.x - m.x) * s_ + (ip.y - m.y) * c_), round(ip.z - m.z)], tt[1]])
+                else:
+                    blocks.append([nm_, "clear"])
+            res["blocks"] = blocks; res["capsule"] = [round(rr), round(hh)]
+            a2 = yield from walk_to(H(-160, 0), 6.0); path.append(["back", a2] + lxy())
+            reached = -160 if a2 else None
+            inside = H(-160, 0)
+            res["path_in"] = path
+            at = G["pawn"].get_actor_location()
+            lx = (at.x - m.x) * math.cos(math.radians(yw)) + (at.y - m.y) * math.sin(math.radians(yw)); ly = -(at.x - m.x) * math.sin(math.radians(yw)) + (at.y - m.y) * math.cos(math.radians(yw))
+            res["end"] = {"doorway": ok_, "round_the_box": reached, "to_inside_m": round(math.hypot(at.x - inside.x, at.y - inside.y) / 100.0, 2), "local": [round(lx), round(ly)],
+                          "feet_over_ground": round(at.z - hh - m.z), "highest_feet": round(zmax - hh - m.z)}
+            yield from rwait(1.0); shot("mill21_in", "1280x720"); yield from rwait(1.2)
+            # (and out: put on the aisle inside, she walks to the door, down the stair and onto the ground: the way both ways)
+            put(H(-160, -60), z=m.z + 150.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.5)
+            out = [["put"] + lxy()]
+            b1 = yield from walk_to(H(-120, -250), 6.0); out.append(["to_door", b1] + lxy())
+            b2 = yield from walk_to(H(-60, -400), 6.0); out.append(["through", b2] + lxy())
+            b3 = yield from walk_to(H(-8, -900), 8.0); out.append(["down", b3] + lxy())
+            res["path_out"] = out
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    e = res.get("end", {})
+    po = res.get("path_out", [])
+    out_ok = len(po) == 4 and po[0][3] > 120 and po[3][1] and abs(po[3][4]) < 25
+    step_result("mill21", "error" not in res and e.get("to_inside_m", 99) < 1.0 and 130 <= e.get("feet_over_ground", 0) <= 170 and abs(e.get("local", [0, 999])[1]) < 250 and out_ok, **res)
 
 
 STEPS["mill21"] = step_mill21
+
+
+def step_mill21c():
+    """the mill's stair measured where it stands: the spot (its place and yaw), the stair's component (place, turn, scale, box), traces down at
+    the stair's foot, its middle, the doorway and inside the house (what each hits and how high over the spot), and where she stands when put
+    at the stair's foot"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Graymourne" and st[2] == "0" and st[3] == "1"): yield from to_town("Graymourne"); refresh()
+        g = G["gen"]; yield from rwait(3.0)
+        mills = [s for s in spots() if s["kind"] == "mill"]
+        if mills:
+            m = mills[0]["at"]; yw = mills[0]["yaw"]; res["spot"] = [round(m.x), round(m.y), round(m.z), yw]
+            def H(x, y): c, s_ = math.cos(math.radians(yw)), math.sin(math.radians(yw)); return V(m.x + x * c - y * s_, m.y + x * s_ + y * c, m.z)
+            stairs = []
+            for a in GS.get_all_actors_of_class(G["w"], unreal.Actor):
+                for c in a.get_components_by_class(unreal.StaticMeshComponent):
+                    sm = c.get_editor_property("static_mesh")
+                    if not sm or "Stairs_Wooden" not in sm.get_name(): continue
+                    if isinstance(c, unreal.InstancedStaticMeshComponent):
+                        for i in range(c.get_instance_count()):
+                            xf = c.get_instance_transform(i, True)
+                            if dist2(xf.translation, m) < 2000: stairs.append({"inst": i, "at": [round(xf.translation.x - m.x), round(xf.translation.y - m.y), round(xf.translation.z - m.z)], "yaw": round(xf.rotation.rotator().yaw, 1), "scale": [round(xf.scale3d.x, 2), round(xf.scale3d.y, 2), round(xf.scale3d.z, 2)], "coll": str(c.get_collision_enabled()).split(".")[-1]})
+                    elif dist2(c.get_world_location(), m) < 2000:
+                        stairs.append({"at": [round(c.get_world_location().x - m.x), round(c.get_world_location().y - m.y), round(c.get_world_location().z - m.z)], "coll": str(c.get_collision_enabled()).split(".")[-1]})
+            res["stairs"] = stairs
+            tr = {}
+            for nm, (x, y) in {"foot_out": (8, 800), "foot": (8, 540), "mid": (8, 440), "top": (8, 350), "door": (8, 300), "inside": (8, 90), "under_side": (300, 600)}.items():
+                p = H(x, y)
+                hs = unreal.SystemLibrary.line_trace_multi(G["w"], V(p.x, p.y, m.z + 600), V(p.x, p.y, m.z - 600), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                tr[nm] = [[round(h.to_tuple()[4].z - m.z), h.to_tuple()[10].get_name() if h.to_tuple()[10] else "-", h.to_tuple()[9].get_name() if h.to_tuple()[9] else "-"] for h in (hs or [])][:5]
+            res["traces"] = tr
+            # (the ground against the spots: the section's height, the town's lift at the stair's foot, and the ground traced at every
+            # other spot's point against the spot's own height (is the mill's hollow its own, or every spot's?))
+            sec = section(); res["section_z"] = round(sec.get_actor_location().z); res["lift_at_foot"] = round(sec.get_town_lift_at(H(8, 800)), 1)
+            res["point_info_foot"] = str(g.get_town_point_info21(H(8, 800)))
+            others = {}
+            for s_ in spots():
+                if s_["kind"] in others or s_["kind"] == "mill": continue
+                p = s_["at"]
+                hs = unreal.SystemLibrary.line_trace_multi(G["w"], V(p.x + 150, p.y + 150, p.z + 600), V(p.x + 150, p.y + 150, p.z - 600), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) or []
+                pm = [[round(h.to_tuple()[4].z - p.z), h.to_tuple()[10].get_name() if h.to_tuple()[10] else "-"] for h in hs]
+                others[s_["kind"]] = [round(p.z), pm[:2], round(math.hypot(p.x - m.x, p.y - m.y) / 100.0)]
+            res["other_spots"] = others
+            # (the section's drawn and walked grounds read from their own vertices near the stair's foot and the mill's middle: which of them
+            # holds the hollow)
+            meshes = {}
+            for c in sec.get_components_by_class(unreal.ProceduralMeshComponent):
+                try:
+                    vs = unreal.ProceduralMeshLibrary.get_section_from_procedural_mesh(c, 0)[0]
+                except Exception as e3:
+                    meshes[c.get_name()] = str(e3)[:120]; continue
+                o_ = c.get_world_transform()
+                out = {}
+                for nm, (x, y) in {"foot": (8, 540), "mill": (0, 0), "out10m": (8, 1500)}.items():
+                    q = H(x, y); best = None
+                    for v in vs:
+                        w = o_.transform_location(v); d = (w.x - q.x) ** 2 + (w.y - q.y) ** 2
+                        if best is None or d < best[0]: best = (d, w.z)
+                    out[nm] = [round(best[1] - m.z), round(best[0] ** 0.5)] if best else None
+                meshes[c.get_name()] = {"verts": len(vs), **out}
+                if len(meshes) > 6: break
+            res["ground_meshes"] = meshes
+            # (the house's floor mapped: a line down every 25 cm over its inside (local x and y -300 to 300), each cell what it meets
+            # first: "." the floor (130 to 160 cm over the spot), "#" anything higher (a box, a barrel, a wall), " " nothing or lower)
+            rows = []
+            for yy in range(-325, 326, 25):
+                row = ""
+                for xx in range(-300, 301, 25):
+                    q = H(xx, yy)
+                    h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, m.z + 450), V(q.x, q.y, m.z - 50), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    z_ = (h_.to_tuple()[4].z - m.z) if h_ and h_.to_tuple()[0] else None
+                    row += " " if z_ is None or z_ < 120 else ("." if z_ <= 165 else "#")
+                rows.append(f"{yy:5d} {row}")
+            res["floor_map"] = rows
+            # (which section is which: every section actor near the mill, its walk's place)
+            secs = []
+            for a in GS.get_all_actors_of_class(G["w"], unreal.Actor):
+                if a.get_class().get_name() != "RDSection": continue
+                l_ = a.get_actor_location()
+                wk = [c for c in a.get_components_by_class(unreal.ProceduralMeshComponent) if c.get_name() == "TownWalk"]
+                secs.append([a.get_name(), round(l_.x), round(l_.y), round(l_.z), len(wk), a == sec, round(math.hypot(l_.x - m.x, l_.y - m.y) / 100.0)])
+            res["sections"] = secs[:12]
+            put(H(8, 800)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(4.0)
+            res["her_feet_at_foot_out"] = round(G["pawn"].get_actor_location().z - 90.0 - m.z)
+            try:
+                fl = G["pawn"].get_movement_component().get_editor_property("current_floor"); ht = fl.get_editor_property("hit_result").to_tuple()
+                res["her_floor"] = [round(ht[4].z - m.z), ht[10].get_name() if ht[10] else "-", ht[9].get_name() if ht[9] else "-", round(G["pawn"].capsule_component.get_scaled_capsule_half_height()), str(G["pawn"].get_movement_component().movement_mode)]
+            except Exception as e2:
+                res["her_floor"] = str(e2)[:200]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    step_result("mill21c", "error" not in res, **res)
+
+
+STEPS["mill21c"] = step_mill21c
+
+
+def step_walk21():
+    """the walked ground against its own vertices: in each city a grid of points over the town (every 12 m), at each a line down meeting
+    the section's walking mesh (TownWalk) against that mesh's own vertices there (bilinear on its 1.5 m grid) and the drawn ground's
+    (TownGround, 1 m grid). Where the collision stands apart from the vertices she walks above or under what is drawn (Graymourne's mill:
+    1.1 m under, mill21c). Counts and the worst places, per city"""
+    res = {"cities": {}}; quiet(True)
+    try:
+        for city in ("Graymourne", "Vel Morrath", "Brokenspire"):
+            st = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st) > 3 and st[1] == city and st[2] == "0" and st[3] == "1"): yield from to_town(city); refresh()
+            yield from rwait(3.0)
+            sec = section(); L = sec.get_actor_location(); r = {}
+            comps = {c.get_name(): c for c in sec.get_components_by_class(unreal.ProceduralMeshComponent)}
+            wv = unreal.ProceduralMeshLibrary.get_section_from_procedural_mesh(comps["TownWalk"], 0)[0]
+            gv = unreal.ProceduralMeshLibrary.get_section_from_procedural_mesh(comps["TownGround"], 0)[0]
+            nw = int(round(len(wv) ** 0.5)); ng = int(round(len(gv) ** 0.5))
+            side = wv[-1].x; sw = side / (nw - 1); sg = side / (ng - 1)
+            def bil(vs, n, st_, lx, ly):
+                i = min(max(int(lx // st_), 0), n - 2); j = min(max(int(ly // st_), 0), n - 2)
+                fx = lx / st_ - i; fy = ly / st_ - j
+                z = lambda a, b: vs[a * n + b].z
+                return (z(i, j) * (1 - fx) + z(i + 1, j) * fx) * (1 - fy) + (z(i, j + 1) * (1 - fx) + z(i + 1, j + 1) * fx) * fy
+            n_ = 0; off = []; hist = {}
+            x = 600.0
+            while x < side - 600:
+                y = 600.0
+                while y < side - 600:
+                    W = V(L.x + x, L.y + y, L.z)
+                    hs = unreal.SystemLibrary.line_trace_multi(G["w"], V(W.x, W.y, L.z + 3000), V(W.x, W.y, L.z - 3000), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) or []
+                    hz = next((h.to_tuple()[4].z for h in hs if h.to_tuple()[10] and h.to_tuple()[10].get_name() == "TownWalk"), None)
+                    if hz is not None:
+                        n_ += 1
+                        vz = L.z + bil(wv, nw, sw, x, y); gz = L.z + bil(gv, ng, sg, x, y)
+                        d = hz - vz
+                        k = "under" if d < -20 else ("over" if d > 20 else "ok"); hist[k] = hist.get(k, 0) + 1
+                        if abs(d) > 20:
+                            # (the corners the reading used, as a check of the grid's order; the lift's own formula there; a second line
+                            # down on the world's static channel)
+                            i_ = min(max(int(x // sw), 0), nw - 2); j_ = min(max(int(y // sw), 0), nw - 2)
+                            cv = wv[i_ * nw + j_]
+                            pi = str(G["gen"].get_town_point_info21(W)).split("|")
+                            h2 = unreal.SystemLibrary.line_trace_single(G["w"], V(W.x, W.y, L.z + 3000), V(W.x, W.y, L.z - 3000), unreal.TraceTypeQuery.ECC_CAMERA, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                            h2z = round(h2.to_tuple()[4].z - L.z) if h2 and h2.to_tuple()[0] else None
+                            off.append([round(x), round(y), round(d), round(hz - gz), "|".join(pi), round(hz - L.z), round(vz - L.z), round(float(pi[3]) - L.z) if len(pi) > 3 else None,
+                                        [round(cv.x), round(cv.y), round(cv.z)], [i_ * sw, j_ * sw], h2z])
+                    y += 1200.0
+                x += 1200.0
+            off.sort(key=lambda o: -abs(o[2]))
+            res["cities"][city] = {"points": n_, "by": hist, "worst": off[:8], "walk_grid": [nw, round(sw)], "ground_grid": [ng, round(sg)]}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        quiet(False)
+    ok = "error" not in res and all(c["by"].get("under", 0) + c["by"].get("over", 0) == 0 for c in res["cities"].values())
+    step_result("walk21", ok, **res)
+
+
+STEPS["walk21"] = step_walk21
+
+
+def step_walk21b():
+    """the walk's collision against its vertices in Graymourne at 60 points, then its collision switched off and on (the physics state made
+    again from its body setup) and read again: stale physics or a wrong cooking. Also every component in the world named like the walk"""
+    res = {}; quiet(True)
+    try:
+        city = "Graymourne"
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == city and st[2] == "0" and st[3] == "1"): yield from to_town(city); refresh()
+        yield from rwait(3.0)
+        sec = section(); L = sec.get_actor_location()
+        wk = [c for c in sec.get_components_by_class(unreal.ProceduralMeshComponent) if c.get_name() == "TownWalk"][0]
+        wv = unreal.ProceduralMeshLibrary.get_section_from_procedural_mesh(wk, 0)[0]
+        nw = int(round(len(wv) ** 0.5)); side = wv[-1].x; sw = side / (nw - 1)
+        def bil(lx, ly):
+            i = min(max(int(lx // sw), 0), nw - 2); j = min(max(int(ly // sw), 0), nw - 2); fx = lx / sw - i; fy = ly / sw - j
+            z = lambda a, b: wv[a * nw + b].z
+            return (z(i, j) * (1 - fx) + z(i + 1, j) * fx) * (1 - fy) + (z(i, j + 1) * (1 - fx) + z(i + 1, j + 1) * fx) * fy
+        pts = [(600.0 + 4800.0 * a, 600.0 + 4800.0 * b) for a in range(10) for b in range(10)]
+        def read():
+            out = []
+            for (x, y) in pts:
+                hs = unreal.SystemLibrary.line_trace_multi(G["w"], V(L.x + x, L.y + y, L.z + 3000), V(L.x + x, L.y + y, L.z - 3000), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) or []
+                hz = next((h.to_tuple()[4].z for h in hs if h.to_tuple()[10] == wk), None)
+                if hz is not None: out.append(round(hz - L.z - bil(x, y)))
+            return out
+        a = read(); res["before"] = {"n": len(a), "off20": sum(1 for d in a if abs(d) > 20), "max": max([abs(d) for d in a] or [0])}
+        wk.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); yield from rwait(0.5)
+        wk.set_collision_enabled(unreal.CollisionEnabled.QUERY_AND_PHYSICS); yield from rwait(0.5)
+        b = read(); res["after_toggle"] = {"n": len(b), "off20": sum(1 for d in b if abs(d) > 20), "max": max([abs(d) for d in b] or [0])}
+        names = []
+        for ac in GS.get_all_actors_of_class(G["w"], unreal.Actor):
+            for c in ac.get_components_by_class(unreal.PrimitiveComponent):
+                if "TownWalk" in c.get_name() or "TownGround" in c.get_name(): names.append([ac.get_name(), c.get_name(), str(c.get_collision_enabled()).split(".")[-1][:14]])
+        res["named"] = names[:12]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        quiet(False)
+    step_result("walk21b", "error" not in res, **res)
+
+
+STEPS["walk21b"] = step_walk21b

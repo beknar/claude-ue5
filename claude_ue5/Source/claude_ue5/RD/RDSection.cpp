@@ -1,4 +1,5 @@
 #include "RD/RDSection.h"
+#include "RD/RDProcMesh21.h"          // (the list of 2026-12-01: a procedural mesh whose collision is its own)
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
 #include "ProceduralMeshComponent.h"
@@ -2842,7 +2843,7 @@ FIntPoint ARDSection::RandomRoomTile(FRandomStream& R, int32 NotRoom) const
 void ARDSection::ShowCurtain(UMaterialInterface* Material, float StartTime, float Height, float Lifetime)
 {
 	if (!Generator || !Material) return;
-	UProceduralMeshComponent* C = NewObject<UProceduralMeshComponent>(this);
+	UProceduralMeshComponent* C = RDNewProcMesh21(this);
 	C->SetupAttachment(RootComponent);
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->SetCastShadow(false);
