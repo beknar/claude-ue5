@@ -293,3 +293,10 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **People made after a pass miss it**: the taverns' customers and servers are made by `SpawnTownLife`, after the beds are given; 7 to 10 a city slept standing until a second pass gave them beds. A pass over the townsfolk runs after the last that makes them, or again.
 - **A part's side measured in the world is the world's**: the mill's doorway lay at world -X at the spot's yaw 270, the house's own -Y; the stair went to +Y (a yaw of 90 assumed) and stood against a blank wall. Give a part's place in the piece's frame from the yaw it was measured at.
 - **A frame rate in the editor's play is no measure of one effect**: the same square read 23.1, 12.2 and 24.4 with every effect in three runs; only the step's own hide-one-at-a-time readings, taken together, named the orbs. The package measures the change.
+
+## The list of 2026-12-01, its eighth PR (`953 peasants,lineup21,vendors21`, `884 vendors21`)
+
+- **A pack's material is told by its slot and its name together**: the NPC Characters pack's clothes are `M_NPC_Character_<n>` in slots `Cloth_01` or `Character`; a rule by "cloth" in the material's name dyed only their hair, and those looks were their bodies as before. A material that holds the skin with the clothes is left alone.
+- **Look at a lineup before trusting its count**: the stage's own "none alike" held while ten looks were hair-only and looked alike. The captures are base colour with alpha 0: composited on their alpha they are blank; read their colour.
+- **A lineup is pictured on the scratch level and saved empty**: on the editor's start map it left the map changed, and the next part's load of brokenspire was refused.
+- **A rule about distinct keepers moves with what makes them distinct**: list 20's `vendors20` counted twelve meshes; dyed looks share bodies, so a look is its body and its swaps.

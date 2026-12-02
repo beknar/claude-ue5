@@ -882,9 +882,9 @@ void ARDDungeonGenerator::SpawnTownPeople()
 		if (bStallKeeper)
 		{
 			const FName Want(*FString::Printf(TEXT("Stall20_%d"), Stall17));
-			const FString Here = StallsTown21();
+			const FString StallsHere21 = StallsTown21();
 			for (int32 J = 0; J < Townsfolk.Num(); ++J)
-				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == Here && Townsfolk[J].Mesh) { Dk = J; break; }
+				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == StallsHere21 && Townsfolk[J].Mesh) { Dk = J; break; }
 		}
 		if (!S->IsWalkable(T0) && !bStallKeeper)
 			for (int32 Rr = 1; Rr <= 4; ++Rr)

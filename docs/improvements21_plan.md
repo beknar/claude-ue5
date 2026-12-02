@@ -203,6 +203,10 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - `953 vendors`: each medieval city's twelve stand keepers (`<City>.Stalls`), each a body of the 60, a name and a calling matching what
   its stand sells; the stand's store title names its keeper (as Brokenspire's).
 - Tests: `884 vendors21 -Light` (in each of five cities: twelve keepers, twelve names, twelve bodies, none shared with another city's).
+- **What it found**: the packs' materials have no colour parameter, so the dye is a copy of each garment's material with a tint on its base colour;
+  the NPC Characters pack's clothes are `M_NPC_Character_<n>` (no "cloth" in the name) and two bodies hold skin and clothes in one material
+  (left out: only their hair could change). The lineup's pictures are base-colour captures with alpha 0 (read their colour, not their alpha).
+  Sixty looks over 39 bodies, every one with dyed clothes.
 
 ### PR 9: Graymourne's ships (item 38)
 

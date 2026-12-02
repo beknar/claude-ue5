@@ -1,0 +1,1497 @@
+{
+ "_about": "953 peasants: the list of 2026-12-01's sixty peasant looks (body, parts, its slots' dyed materials)",
+ "looks": [
+  {
+   "look": 0,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_00_0",
+     "colour": "madder"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_00_1",
+     "colour": "walnut"
+    }
+   ],
+   "dye": "madder",
+   "dye2": "walnut",
+   "hair": null
+  },
+  {
+   "look": 1,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_01_0",
+     "colour": "ash"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_01_1",
+     "colour": "teal"
+    }
+   ],
+   "dye": "ash",
+   "dye2": "teal",
+   "hair": null
+  },
+  {
+   "look": 2,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_02_0",
+     "colour": "rust"
+    }
+   ],
+   "dye": "rust",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 3,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_04",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_03_0",
+     "colour": "moss"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_03_1",
+     "colour": "ochre"
+    }
+   ],
+   "dye": "moss",
+   "dye2": "ochre",
+   "hair": null
+  },
+  {
+   "look": 4,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_04_0",
+     "colour": "soot"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_04_1",
+     "colour": "grey"
+    }
+   ],
+   "dye": "soot",
+   "dye2": null,
+   "hair": "grey"
+  },
+  {
+   "look": 5,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_05_0",
+     "colour": "woad"
+    }
+   ],
+   "dye": "woad",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 6,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_03",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_02_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_06_0",
+     "colour": "bilberry"
+    }
+   ],
+   "dye": "bilberry",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 7,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_07_0",
+     "colour": "sky"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_07_1",
+     "colour": "moss"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_07_2",
+     "colour": "brown"
+    }
+   ],
+   "dye": "sky",
+   "dye2": "moss",
+   "hair": "brown"
+  },
+  {
+   "look": 8,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_08_0",
+     "colour": "walnut"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_08_1",
+     "colour": "soot"
+    }
+   ],
+   "dye": "walnut",
+   "dye2": "soot",
+   "hair": null
+  },
+  {
+   "look": 9,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_09_0",
+     "colour": "blond"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_09_1",
+     "colour": "teal"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_09_2",
+     "colour": "woad"
+    }
+   ],
+   "dye": "teal",
+   "dye2": "woad",
+   "hair": "blond"
+  },
+  {
+   "look": 10,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_04",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_03_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_10_0",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_10_1",
+     "colour": "bilberry"
+    }
+   ],
+   "dye": "weld",
+   "dye2": "bilberry",
+   "hair": null
+  },
+  {
+   "look": 11,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_11_0",
+     "colour": "ochre"
+    }
+   ],
+   "dye": "ochre",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 12,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_12_0",
+     "colour": "madder"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_12_1",
+     "colour": "black"
+    }
+   ],
+   "dye": "madder",
+   "dye2": null,
+   "hair": "black"
+  },
+  {
+   "look": 13,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_03",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_04_Hair"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_13_0",
+     "colour": "ash"
+    },
+    {
+     "part": 0,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_13_1",
+     "colour": "brown"
+    }
+   ],
+   "dye": "ash",
+   "dye2": null,
+   "hair": "brown"
+  },
+  {
+   "look": 14,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_14_0",
+     "colour": "rust"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_14_1",
+     "colour": "auburn"
+    }
+   ],
+   "dye": "rust",
+   "dye2": null,
+   "hair": "auburn"
+  },
+  {
+   "look": 15,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_02",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_05_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_15_0",
+     "colour": "moss"
+    }
+   ],
+   "dye": "moss",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 16,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_16_0",
+     "colour": "soot"
+    }
+   ],
+   "dye": "soot",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 17,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_04",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_05_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_17_0",
+     "colour": "woad"
+    }
+   ],
+   "dye": "woad",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 18,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_18_0",
+     "colour": "bilberry"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_18_1",
+     "colour": "black"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_18_2",
+     "colour": "black"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_18_3",
+     "colour": "rust"
+    }
+   ],
+   "dye": "bilberry",
+   "dye2": "rust",
+   "hair": "black"
+  },
+  {
+   "look": 19,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Separate/SKM_NPC_Character_01_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Separate/SKM_NPC_Character_01_Hair",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Separate/SKM_NPC_Character_01_Beard"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_19_0",
+     "colour": "sky"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_19_1",
+     "colour": "moss"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_19_2",
+     "colour": "brown"
+    },
+    {
+     "part": 2,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_19_3",
+     "colour": "brown"
+    }
+   ],
+   "dye": "sky",
+   "dye2": "moss",
+   "hair": "brown"
+  },
+  {
+   "look": 20,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_20_0",
+     "colour": "walnut"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_20_1",
+     "colour": "auburn"
+    }
+   ],
+   "dye": "walnut",
+   "dye2": null,
+   "hair": "auburn"
+  },
+  {
+   "look": 21,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Separate/SKM_NPC_Character_02_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Separate/SKM_NPC_Character_02_Hair",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Separate/SKM_NPC_Character_02_Mustache"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_21_0",
+     "colour": "teal"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_21_1",
+     "colour": "blond"
+    },
+    {
+     "part": 2,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_21_2",
+     "colour": "blond"
+    }
+   ],
+   "dye": "teal",
+   "dye2": null,
+   "hair": "blond"
+  },
+  {
+   "look": 22,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Full/SKM_NPC_Character_03_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Separate/SKM_NPC_Character_03_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Separate/SKM_NPC_Character_03_Hair"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_22_0",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_22_1",
+     "colour": "bilberry"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_22_2",
+     "colour": "grey"
+    }
+   ],
+   "dye": "weld",
+   "dye2": "bilberry",
+   "hair": "grey"
+  },
+  {
+   "look": 23,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_23_0",
+     "colour": "ochre"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_23_1",
+     "colour": "sky"
+    }
+   ],
+   "dye": "ochre",
+   "dye2": "sky",
+   "hair": null
+  },
+  {
+   "look": 24,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Separate/SKM_NPC_Character_04_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_24_0",
+     "colour": "madder"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_24_1",
+     "colour": "walnut"
+    }
+   ],
+   "dye": "madder",
+   "dye2": "walnut",
+   "hair": null
+  },
+  {
+   "look": 25,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Full/SKM_NPC_Character_05_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_25_0",
+     "colour": "ash"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_25_1",
+     "colour": "teal"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_25_2",
+     "colour": "brown"
+    }
+   ],
+   "dye": "ash",
+   "dye2": "teal",
+   "hair": "brown"
+  },
+  {
+   "look": 26,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Full/SKM_NPC_Character_05_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Separate/SKM_NPC_Character_05_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_05/Mesh_UE5/Separate/SKM_NPC_Character_05_Hair"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_26_0",
+     "colour": "rust"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_26_1",
+     "colour": "weld"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_26_2",
+     "colour": "auburn"
+    }
+   ],
+   "dye": "rust",
+   "dye2": "weld",
+   "hair": "auburn"
+  },
+  {
+   "look": 27,
+   "mesh": "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Full/SK_UE5_NPC_Kid_05_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_27_0",
+     "colour": "moss"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_27_1",
+     "colour": "blond"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_27_2",
+     "colour": "ochre"
+    }
+   ],
+   "dye": "moss",
+   "dye2": "ochre",
+   "hair": "blond"
+  },
+  {
+   "look": 28,
+   "mesh": "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Full/SK_UE5_NPC_Kid_05_Full_02",
+   "parts": [
+    "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Separate/SK_UE5_NPC_Kid_05_Head",
+    "/Game/NPC_Kids_Pack/Mesh/NPC_Kid_05/Mesh_UE5/Separate/SK_UE5_NPC_Kid_05_Hair"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_28_0",
+     "colour": "soot"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_28_1",
+     "colour": "madder"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_28_2",
+     "colour": "grey"
+    }
+   ],
+   "dye": "soot",
+   "dye2": "madder",
+   "hair": "grey"
+  },
+  {
+   "look": 29,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_06",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_29_0",
+     "colour": "woad"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_29_1",
+     "colour": "ash"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_29_2",
+     "colour": "woad"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_29_3",
+     "colour": "red"
+    }
+   ],
+   "dye": "woad",
+   "dye2": "ash",
+   "hair": "red"
+  },
+  {
+   "look": 30,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_30_0",
+     "colour": "black"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_30_1",
+     "colour": "bilberry"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_30_2",
+     "colour": "rust"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_30_3",
+     "colour": "bilberry"
+    },
+    {
+     "part": -1,
+     "slot": 5,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_30_4",
+     "colour": "black"
+    }
+   ],
+   "dye": "bilberry",
+   "dye2": "rust",
+   "hair": "black"
+  },
+  {
+   "look": 31,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_31_0",
+     "colour": "brown"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_31_1",
+     "colour": "brown"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_31_2",
+     "colour": "sky"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_31_3",
+     "colour": "moss"
+    },
+    {
+     "part": -1,
+     "slot": 5,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_31_4",
+     "colour": "sky"
+    }
+   ],
+   "dye": "sky",
+   "dye2": "moss",
+   "hair": "brown"
+  },
+  {
+   "look": 32,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_32_0",
+     "colour": "walnut"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_32_1",
+     "colour": "soot"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_32_2",
+     "colour": "walnut"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_32_3",
+     "colour": "auburn"
+    }
+   ],
+   "dye": "walnut",
+   "dye2": "soot",
+   "hair": "auburn"
+  },
+  {
+   "look": 33,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_04",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_33_0",
+     "colour": "blond"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_33_1",
+     "colour": "teal"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_33_2",
+     "colour": "woad"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_33_3",
+     "colour": "blond"
+    }
+   ],
+   "dye": "teal",
+   "dye2": "woad",
+   "hair": "blond"
+  },
+  {
+   "look": 34,
+   "mesh": "/Game/NPC_Sailor_custom/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Sailor_custom_Full_05",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_34_0",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_34_1",
+     "colour": "bilberry"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_34_2",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_34_3",
+     "colour": "grey"
+    }
+   ],
+   "dye": "weld",
+   "dye2": "bilberry",
+   "hair": "grey"
+  },
+  {
+   "look": 35,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_35_0",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_35_1",
+     "colour": "bilberry"
+    }
+   ],
+   "dye": "weld",
+   "dye2": "bilberry",
+   "hair": null
+  },
+  {
+   "look": 36,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_36_0",
+     "colour": "ochre"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_36_1",
+     "colour": "sky"
+    }
+   ],
+   "dye": "ochre",
+   "dye2": "sky",
+   "hair": null
+  },
+  {
+   "look": 37,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_37_0",
+     "colour": "madder"
+    }
+   ],
+   "dye": "madder",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 38,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_01/Mesh_UE5/Full/SK_UE5_NPC_Beggar_01_Full_04",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_38_0",
+     "colour": "ash"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_38_1",
+     "colour": "teal"
+    }
+   ],
+   "dye": "ash",
+   "dye2": "teal",
+   "hair": null
+  },
+  {
+   "look": 39,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_39_0",
+     "colour": "rust"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_39_1",
+     "colour": "black"
+    }
+   ],
+   "dye": "rust",
+   "dye2": null,
+   "hair": "black"
+  },
+  {
+   "look": 40,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_40_0",
+     "colour": "moss"
+    }
+   ],
+   "dye": "moss",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 41,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Full/SK_UE5_NPC_Beggar_02_Full_03",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_02/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_02_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_41_0",
+     "colour": "soot"
+    }
+   ],
+   "dye": "soot",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 42,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_42_0",
+     "colour": "woad"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_42_1",
+     "colour": "ash"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_42_2",
+     "colour": "blond"
+    }
+   ],
+   "dye": "woad",
+   "dye2": "ash",
+   "hair": "blond"
+  },
+  {
+   "look": 43,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_43_0",
+     "colour": "bilberry"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_43_1",
+     "colour": "rust"
+    }
+   ],
+   "dye": "bilberry",
+   "dye2": "rust",
+   "hair": null
+  },
+  {
+   "look": 44,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_44_0",
+     "colour": "red"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_44_1",
+     "colour": "sky"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_44_2",
+     "colour": "moss"
+    }
+   ],
+   "dye": "sky",
+   "dye2": "moss",
+   "hair": "red"
+  },
+  {
+   "look": 45,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Full/SK_UE5_NPC_Beggar_03_Full_04",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_03/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_03_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_45_0",
+     "colour": "walnut"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_45_1",
+     "colour": "soot"
+    }
+   ],
+   "dye": "walnut",
+   "dye2": "soot",
+   "hair": null
+  },
+  {
+   "look": 46,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_46_0",
+     "colour": "teal"
+    }
+   ],
+   "dye": "teal",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 47,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_02",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_47_0",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_47_1",
+     "colour": "auburn"
+    }
+   ],
+   "dye": "weld",
+   "dye2": null,
+   "hair": "auburn"
+  },
+  {
+   "look": 48,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Full/SK_UE5_NPC_Beggar_04_Full_03",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_04/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_04_Hair"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_48_0",
+     "colour": "ochre"
+    },
+    {
+     "part": 0,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_48_1",
+     "colour": "blond"
+    }
+   ],
+   "dye": "ochre",
+   "dye2": null,
+   "hair": "blond"
+  },
+  {
+   "look": 49,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_49_0",
+     "colour": "madder"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_49_1",
+     "colour": "grey"
+    }
+   ],
+   "dye": "madder",
+   "dye2": null,
+   "hair": "grey"
+  },
+  {
+   "look": 50,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_02",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_05_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_50_0",
+     "colour": "ash"
+    }
+   ],
+   "dye": "ash",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 51,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_03",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_51_0",
+     "colour": "rust"
+    }
+   ],
+   "dye": "rust",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 52,
+   "mesh": "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Full/SK_UE5_NPC_Beggar_05_Full_04",
+   "parts": [
+    "/Game/NPC_Beggars_Pack/Mesh/NPC_Beggar_05/Mesh_UE5/Separate/SK_UE5_NPC_Beggar_05_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_52_0",
+     "colour": "moss"
+    }
+   ],
+   "dye": "moss",
+   "dye2": null,
+   "hair": null
+  },
+  {
+   "look": 53,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_53_0",
+     "colour": "soot"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_53_1",
+     "colour": "auburn"
+    },
+    {
+     "part": -1,
+     "slot": 3,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_53_2",
+     "colour": "auburn"
+    },
+    {
+     "part": -1,
+     "slot": 4,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_53_3",
+     "colour": "madder"
+    }
+   ],
+   "dye": "soot",
+   "dye2": "madder",
+   "hair": "auburn"
+  },
+  {
+   "look": 54,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Full/SKM_NPC_Character_01_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Separate/SKM_NPC_Character_01_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Separate/SKM_NPC_Character_01_Hair",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_01/Mesh_UE5/Separate/SKM_NPC_Character_01_Beard"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_54_0",
+     "colour": "woad"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_54_1",
+     "colour": "ash"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_54_2",
+     "colour": "blond"
+    },
+    {
+     "part": 2,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_54_3",
+     "colour": "blond"
+    }
+   ],
+   "dye": "woad",
+   "dye2": "ash",
+   "hair": "blond"
+  },
+  {
+   "look": 55,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_55_0",
+     "colour": "bilberry"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_55_1",
+     "colour": "grey"
+    }
+   ],
+   "dye": "bilberry",
+   "dye2": null,
+   "hair": "grey"
+  },
+  {
+   "look": 56,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Full/SKM_NPC_Character_02_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Separate/SKM_NPC_Character_02_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Separate/SKM_NPC_Character_02_Hair",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_02/Mesh_UE5/Separate/SKM_NPC_Character_02_Mustache"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_56_0",
+     "colour": "sky"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_56_1",
+     "colour": "red"
+    },
+    {
+     "part": 2,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_56_2",
+     "colour": "red"
+    }
+   ],
+   "dye": "sky",
+   "dye2": null,
+   "hair": "red"
+  },
+  {
+   "look": 57,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Full/SKM_NPC_Character_03_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Separate/SKM_NPC_Character_03_Head",
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_03/Mesh_UE5/Separate/SKM_NPC_Character_03_Hair"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_57_0",
+     "colour": "walnut"
+    },
+    {
+     "part": -1,
+     "slot": 2,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_57_1",
+     "colour": "soot"
+    },
+    {
+     "part": 1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_57_2",
+     "colour": "black"
+    }
+   ],
+   "dye": "walnut",
+   "dye2": "soot",
+   "hair": "black"
+  },
+  {
+   "look": 58,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_01",
+   "parts": [],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_58_0",
+     "colour": "teal"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_58_1",
+     "colour": "woad"
+    }
+   ],
+   "dye": "teal",
+   "dye2": "woad",
+   "hair": null
+  },
+  {
+   "look": 59,
+   "mesh": "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Full/SKM_NPC_Character_04_Full_02",
+   "parts": [
+    "/Game/NPC_Characters_Pack/Mesh/NPC_Character_04/Mesh_UE5/Separate/SKM_NPC_Character_04_Head"
+   ],
+   "swaps": [
+    {
+     "part": -1,
+     "slot": 0,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_59_0",
+     "colour": "weld"
+    },
+    {
+     "part": -1,
+     "slot": 1,
+     "material": "/Game/RandomDungeon/Peasants21/MI_P21_59_1",
+     "colour": "bilberry"
+    }
+   ],
+   "dye": "weld",
+   "dye2": "bilberry",
+   "hair": null
+  }
+ ]
+}

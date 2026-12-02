@@ -22,7 +22,7 @@ Parts (argv[1], comma-separated):
                  "<City>.Stalls" defs on looks of the sixty (twelve a city, none shared), with their names, occupations and lines;
                  Brokenspire's keepers keep their names on new looks. Run peasants first, then 869.
 """
-import unreal, sys, os, json, math, gc
+import unreal, sys, os, json, math, gc, re
 
 ARGS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
 REPORT = []
@@ -105,10 +105,13 @@ HAIRS = [("black", (0.05, 0.04, 0.035)), ("brown", (0.2, 0.11, 0.05)), ("auburn"
 
 
 def mat_kind(m):
-    """'cloth', 'hair' or None (skin, heads, eyes: left alone) by the material's name"""
+    """'cloth', 'hair' or None (skin, heads, eyes: left alone) by the material's name: the NPC Characters pack's clothes are its
+    M_NPC_Character_<n> (its heads are M_NPC_Characters_Heads); a material that holds the skin as well (the Beggar 06's and the Servant's
+    body) is left alone, or the dye would tint the skin (the first sixty dyed only those bodies' hair: they looked as before)"""
     n = m.get_name().lower() if m else ""
     if any(k in n for k in ("hair", "beard", "mustache")): return "hair"
     if any(k in n for k in ("clothes", "cloth")): return "cloth"
+    if re.fullmatch(r"m_npc_character_\d+", n): return "cloth"
     return None
 
 
@@ -169,15 +172,24 @@ def peasants():
             for i, sm in enumerate(pm.get_editor_property("materials")):
                 k = mat_kind(sm.material_interface)
                 if k: slots.append((pi, i, k, sm.material_interface))
-        if not slots: continue
-        plans.append((path, prts, slots, 2 if any(k == "cloth" for _, _, k, _ in slots) else 1))
-    # (two passes: every body's first look, then the second looks of the bodies with clothes, until sixty)
-    for rnd in (0, 1):
+        # (a body with no clothes to dye is left out: its hair alone changed, it looked as before (the lineup's Beggar 06 and Servant))
+        if not any(k == "cloth" for _, _, k, _ in slots): continue
+        plans.append((path, prts, slots, 3))
+    # (passes: every body's first look, then its second, then its third, until sixty)
+    used_keys = set()
+    for rnd in (0, 1, 2):
         for path, prts, slots, n in plans:
             if len(looks) >= 60: break
             if rnd >= n: continue
             li = len(looks)
-            dye = DYES[(li * 5 + rnd * 7) % len(DYES)]; dye2 = DYES[(li * 5 + rnd * 7 + 4) % len(DYES)]; hair = HAIRS[(li + rnd * 3) % len(HAIRS)]
+            # (the colours stepped on until this body has not had them: two looks of one body by the index alone could match ("two looks
+            # alike": the stage's own check))
+            n_cloth = sum(1 for _, _, k, _ in slots if k == "cloth"); has_hair = any(k == "hair" for _, _, k, _ in slots)
+            for o_ in range(len(DYES) * len(HAIRS)):
+                dye = DYES[(li * 5 + rnd * 7 + o_) % len(DYES)]; dye2 = DYES[(li * 5 + rnd * 7 + 4 + o_) % len(DYES)]; hair = HAIRS[(li + rnd * 3 + o_ // len(DYES)) % len(HAIRS)]
+                key = (path, dye[0] if n_cloth else None, dye2[0] if n_cloth > 1 else None, hair[0] if has_hair else None)
+                if key not in used_keys: break
+            used_keys.add(key)
             swaps = []; nn = 0; cloth_n = 0
             for part, slot, kind, mat in slots:
                 if kind == "cloth":
@@ -200,6 +212,9 @@ def peasants():
 
 def lineup21():
     out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    # (on the scratch level, saved empty after: pictured on the editor's start map it was left changed, and the next part's load of
+    # brokenspire was refused ("unsaved level changes"))
+    unreal.EditorLoadingAndSavingUtils.load_map("/Game/RandomLevel/Test/rl_scratch")
     L = json.load(open(LOOKS, encoding="utf-8"))["looks"]
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     O = unreal.Vector(0.0, 0.0, 300000.0)
@@ -231,6 +246,7 @@ def lineup21():
                     eas.destroy_actor(cam)
         finally:
             for x in acts: eas.destroy_actor(x)
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()          # (empty again)
     REPORT.append(f"lineup21: {len(L)} looks pictured into {out}")
 
 

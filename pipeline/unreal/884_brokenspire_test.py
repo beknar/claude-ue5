@@ -10499,6 +10499,13 @@ def step_vendors20():
             if d.get_editor_property("role") == unreal.RDTownRole.TRADER and not str(d.get_editor_property("town")):
                 trader_mesh = d.get_editor_property("mesh").get_name() if d.get_editor_property("mesh") else None
         res["town_trader_mesh"] = trader_mesh
+        # (the list of 2026-12-01's PR 8: the keepers are dyed looks of the sixty (953 peasants): two may share a body in other colours, so
+        # a look is its body and its swaps (vendors21 checks the sixty apart))
+        kdefs = [d_ for d_ in G["gen"].get_editor_property("townsfolk") if str(d_.get_editor_property("town")) == "Brokenspire.Stalls"]
+        res["dyed_keepers"] = sum(1 for d_ in kdefs if len(d_.get_editor_property("material_swaps")) > 0)
+        res["distinct_looks"] = len({(d_.get_editor_property("mesh").get_name() if d_.get_editor_property("mesh") else "-",
+                                      tuple(sorted(str(x.get_editor_property("material").get_name() if x.get_editor_property("material") else "-") for x in d_.get_editor_property("material_swaps"))))
+                                     for d_ in kdefs})
         # (F at each stand: its store, and its title naming the keeper)
         res["stores"] = []
         for x in st[:12]:
@@ -10529,8 +10536,9 @@ def step_vendors20():
         quiet(False)
     kp_ok = len(res.get("keepers", [])) == 12 and all(k[2] == "Stall20_%s" % k[0] for k in res["keepers"])
     stores_ok = len(res.get("stores", [])) == 12 and all(s["keeper"] and s["keeper"].split(",")[0] in s["title"] and s["panel"] == "store" for s in res["stores"])
-    ok = ("error" not in res and res.get("trades") == list(range(12)) and kp_ok and res.get("distinct_meshes") == 12
-          and res.get("town_trader_mesh") not in [k[3] for k in res.get("keepers", [])] and stores_ok)
+    dyed = res.get("dyed_keepers", 0) == 12
+    ok = ("error" not in res and res.get("trades") == list(range(12)) and kp_ok and (res.get("distinct_meshes") == 12 or (dyed and res.get("distinct_looks") == 12))
+          and (dyed or res.get("town_trader_mesh") not in [k[3] for k in res.get("keepers", [])]) and stores_ok)
     step_result("vendors20", ok, **res)
 
 
