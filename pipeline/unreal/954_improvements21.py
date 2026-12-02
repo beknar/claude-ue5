@@ -11,7 +11,15 @@
           piece's Adjust (every user of the piece takes it: the traffic, the parked cars), its Size from the scaled bounds, and the seat's
           height (the floor, scaled) into the generator's CarSeatZ21; the measures into SourceArt/heaven/cars21.json. Run again it
           measures the scaled car and keeps it (a scale only grows past 1 from the car as 908 made it: the json keeps the base).
-Run on the editor with any level open (it opens brokenspire and saves it)."""
+    954_improvements21.py sea,slashicons   PR 7 (pictures and the sea's goods) on every map of the game (sea21.json's "maps"):
+        - sea: the twelve sea foods of SourceArt/list21/sea21.json, each a copy of its "like" (weight 0, no tiers: never drawn in a chest),
+          its own amount, picture and words; the cooked ones' recipes at the oven (a part's items those the map has); their pictures
+          (SourceArt/list21/seafood21/icons, cut by rdm4_ui_cut.py --export) into every map's UI art; on brokenspire Graymourne's food
+          stall made the fishmonger's (SeaStallTown21, Trade, Items, Name, Body). The ones of an earlier run are taken out first, by name.
+          Run it after 928, 929 and 943 (which write the maps' items and recipes anew).
+        - slashicons: the slashes' pictures (SourceArt/list21/slashes21/icons: slash_<the slash's first word>) into every map's UI art,
+          set on every slash item and every slash def (FRDSlashDef::Icon) of the map (870 and 918 made them with none).
+Run on the editor with any level open (heaven opens brokenspire and saves it; sea and slashicons open every map and save each)."""
 import os, sys, json, importlib
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -149,11 +157,152 @@ def cars(g):
     REPORT.append("cars: " + "; ".join(f"{k} x{v['scale']} body x{v['body_scale']} (roof {v['roof_at_seat_cm']}, floor {v['floor_cm']})" for k, v in out["cars"].items()))
 
 
+# ================================================================================================ PR 7: the sea's goods and the slashes' pictures
+L21 = os.path.join(SA, "list21")
+SEA = json.load(open(os.path.join(L21, "sea21.json"), encoding="utf-8"))
+MAPS = "/Game/RandomDungeon/Maps/"
+TEMPLATE = {}
+
+
+def import_icons(folder, names):
+    """each picture as T_RDM4_<name> under /Game/RandomDungeon/UI (943's way), the textures by name"""
+    at = unreal.AssetToolsHelpers.get_asset_tools(); tex = {}
+    for n in names:
+        f = os.path.join(folder, f"{n}.png")
+        assert os.path.exists(f), ("no picture", f)
+        tk = unreal.AssetImportTask(); tk.set_editor_property("filename", f); tk.set_editor_property("destination_path", "/Game/RandomDungeon/UI")
+        tk.set_editor_property("destination_name", f"T_RDM4_{n}"); tk.set_editor_property("replace_existing", True); tk.set_editor_property("automated", True); tk.set_editor_property("save", False)
+        at.import_asset_tasks([tk])
+        t = unreal.load_asset(f"/Game/RandomDungeon/UI/T_RDM4_{n}")
+        t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON); t.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+        t.set_editor_property("never_stream", True); t.set_editor_property("srgb", True)
+        EAL.save_loaded_asset(t, False); tex[n] = t
+    return tex
+
+
+def put_art(g, tex):
+    ua = g.get_editor_property("ui_art")
+    for n, t in tex.items():
+        art = unreal.RDUIArt(); art.set_editor_property("texture", t)
+        art.set_editor_property("border", unreal.Vector4(0, 0, 0, 0)); art.set_editor_property("inner", unreal.Vector4(0, 0, 1, 1))
+        ua[unreal.Name(n)] = art
+    g.set_editor_property("ui_art", ua)
+
+
+def sea_items(g):
+    mine = {x["name"] for x in SEA["items"]}
+    its = [i for i in g.get_editor_property("items") if str(i.get_editor_property("name")) not in mine]
+    names = {str(i.get_editor_property("name")) for i in its}
+    for i in its:
+        n = str(i.get_editor_property("name"))
+        if n in {x["like"] for x in SEA["items"]}: TEMPLATE.setdefault(n, i.export_text())
+    added = []
+    for X in SEA["items"]:
+        assert X["like"] in TEMPLATE, ("no item like", X["like"], "on this map or the ones before it")
+        d = unreal.RDItemDef(); d.import_text(TEMPLATE[X["like"]])
+        d.set_editor_property("name", X["name"]); d.set_editor_property("weight", 0.0); d.set_editor_property("tiers", []); d.set_editor_property("found_max", 1)
+        d.set_editor_property("amount", float(X["amount"])); d.set_editor_property("icon", unreal.Name(X["icon"])); d.set_editor_property("looks", X["looks"])
+        added.append(d)
+    g.set_editor_property("items", its + added)
+    names |= mine
+    recs = [r for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) not in mine]
+    made = 0; skipped = []
+    for X in SEA["items"]:
+        if not X.get("parts"): continue
+        r = unreal.RDRecipe(); r.set_editor_property("item", unreal.Name(X["name"])); r.set_editor_property("station", unreal.Name("Oven")); r.set_editor_property("tier", 0)
+        ps = []; missing = []
+        for lab, anyof, n in X["parts"]:
+            have = [a for a in anyof if a in names]
+            if not have: missing.append(lab); continue
+            p = unreal.RDRecipePart(); p.set_editor_property("label", lab); p.set_editor_property("any_of", [unreal.Name(a) for a in have]); p.set_editor_property("count", int(n))
+            ps.append(p)
+        if missing: skipped.append(f"{X['name']} (no {', '.join(missing)})"); continue
+        r.set_editor_property("parts", ps); recs.append(r); made += 1
+    g.set_editor_property("recipes", recs)
+    return f"{len(added)} sea foods, {made} recipes" + (f", left off: {'; '.join(skipped)}" if skipped else "")
+
+
+def sea_stall(g):
+    st = SEA["stall"]
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}
+    for n in st["sells"]: assert n in have, ("the stall sells what the map lacks", n)
+    g.set_editor_property("sea_stall_town21", st["town"]); g.set_editor_property("sea_stall_trade21", int(st["trade"]))
+    g.set_editor_property("sea_stall_items21", [unreal.Name(n) for n in st["sells"]])
+    g.set_editor_property("sea_stall_name21", st.get("name", "The fishmonger's stand"))
+    g.set_editor_property("sea_stall_body21", st.get("body", "Mackerel on wet slate, eels in a bucket, crabs and lobsters still moving in their basket; the smell of the harbour."))
+    # (its goods shown beside it: the Docks' fish boxes and buckets, a fish trap, fish laid on the boxes' tops; each a piece Sea21.<name>
+    # at its mesh's own scale, its place in the stand's frame (+X its front, the keeper 2 m behind), stood on the ground by its bounds)
+    show = []; pcs = {}
+    def piece(key, path):
+        m = unreal.load_asset(path)
+        assert m, ("no mesh", path)
+        pcs[f"Sea21.{key}"] = raw(m, True); return m.get_bounding_box()
+    b_box = piece("Box", "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Boxes_NN_01B")
+    b_box2 = piece("Box2", "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Boxes_NN_01c")
+    b_bk = piece("Bucket", "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Buckets_NN_01c")
+    b_tr = piece("Trap", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Boat/SM_FishTrap")
+    b_fi = piece("Fish", "/Game/Diner_Colection/Props/SM_Fish/Meshes/FBX/SM_Fish_SM_Fish_UV")
+    def at(key, b, x, y, yaw, z=0.0):
+        c = (b.min + b.max) * 0.5
+        show.append(f"Sea21.{key}|{x - c.x:.0f}|{y - c.y:.0f}|{z - b.min.z:.0f}|{yaw:.0f}")
+    at("Box", b_box, 40.0, -185.0, 0.0); at("Box2", b_box2, 40.0, 185.0, 90.0)
+    at("Bucket", b_bk, 110.0, -150.0, 0.0); at("Trap", b_tr, -60.0, 200.0, 30.0)
+    top = b_box.max.z - b_box.min.z
+    at("Fish", b_fi, 30.0, -195.0, 20.0, top); at("Fish", b_fi, 50.0, -170.0, -15.0, top)
+    set_pieces(g, pcs)
+    g.set_editor_property("sea_stall_show21", show)
+    return f"{st['town']}'s stand {st['trade']}: {len(st['sells'])} things, {len(show)} shown"
+
+
+def slash_icons(g, keys):
+    def key(name): return "slash_" + str(name).split(" ")[0].lower()
+    its = list(g.get_editor_property("items")); n_it = 0; missing = set()
+    for i in its:
+        if i.get_editor_property("kind") != unreal.RDItemKind.SLASH: continue
+        k = key(i.get_editor_property("name"))
+        if k in keys: i.set_editor_property("icon", unreal.Name(k)); n_it += 1
+        else: missing.add(str(i.get_editor_property("name")))
+    g.set_editor_property("items", its)
+    sl = list(g.get_editor_property("slashes")); n_sl = 0
+    for d in sl:
+        k = key(d.get_editor_property("name"))
+        if k in keys: d.set_editor_property("icon", unreal.Name(k)); n_sl += 1
+        else: missing.add(str(d.get_editor_property("name")))
+    g.set_editor_property("slashes", sl)
+    assert not missing, ("slashes with no picture", sorted(missing))
+    return f"{n_it} slash items, {n_sl} slash defs"
+
+
+def every_map(parts):
+    tex = {}
+    if "sea" in parts: tex.update(import_icons(os.path.join(L21, "seafood21", "icons"), [x["icon"] for x in SEA["items"]]))
+    skeys = set()
+    if "slashicons" in parts:
+        folder = os.path.join(L21, "slashes21", "icons")
+        skeys = {f[:-4] for f in os.listdir(folder) if f.startswith("slash_") and f.endswith(".png")}
+        tex.update(import_icons(folder, sorted(skeys)))
+    for m in SEA["maps"]:
+        if not EAL.does_asset_exist(MAPS + m): REPORT.append(f"no map {m}"); continue
+        les.load_level(MAPS + m); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+        what = []
+        if "sea" in parts: what.append(sea_items(g))
+        if "slashicons" in parts: what.append(slash_icons(g, skeys))
+        if "sea" in parts and m == "brokenspire": what.append(sea_stall(g))
+        put_art(g, tex)
+        g.modify(); les.save_current_level()
+        g = None; import gc; gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        REPORT.append(f"{m}: " + "; ".join(what) + f"; {len(tex)} pictures")
+
+
 PARTS = {"heaven": heaven}
-args = sys.argv[1:] or ["heaven"]
-g = gen()
-for t in args[0].split(","): PARTS[t](g)
-g.modify(); les.save_current_level()
+args = (sys.argv[1:] or ["heaven"])[0].split(",")
+if [t for t in args if t in PARTS]:
+    g = gen()
+    for t in args:
+        if t in PARTS: PARTS[t](g)
+    g.modify(); les.save_current_level()
+    del g
+if [t for t in args if t in ("sea", "slashicons")]: every_map(args)
 for l in REPORT: print("954", l)
-del g
 import gc; gc.collect()

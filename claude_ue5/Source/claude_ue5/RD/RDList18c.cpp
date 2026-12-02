@@ -77,6 +77,15 @@ bool ARDSection::LayStall18(const FTownSpot& Sp)
 	const FRDStallDesign18& Ds = Generator->StallDesigns18[*D];
 	const FTransform St(FRotator(0, Sp.Yaw, 0), Sp.At);
 	for (int32 K = 0; K < Ds.Parts.Num(); ++K) AddPiece(Ds.Parts[K], (Ds.PartXf.IsValidIndex(K) ? Ds.PartXf[K] : FTransform::Identity) * St);
+	// (the list of 2026-12-01, PR 7: the fishmonger's stand shows its goods: boxes of fish, buckets, a trap beside it (954 sea's
+	// SeaStallShow21, <piece>|x|y|z|yaw in the stand's frame))
+	if (Sp.Bld >= 0 && Generator->IsSeaStall21(Sp.Bld & 15))
+		for (const FString& L : Generator->SeaStallShow21)
+		{
+			TArray<FString> P; L.ParseIntoArray(P, TEXT(|));
+			if (P.Num() < 5) continue;
+			AddPiece(FName(*P[0]), FTransform(FRotator(0, FCString::Atof(*P[4]), 0), FVector(FCString::Atof(*P[1]), FCString::Atof(*P[2]), FCString::Atof(*P[3]))) * St);
+		}
 	return true;
 }
 

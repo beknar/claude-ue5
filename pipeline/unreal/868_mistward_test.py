@@ -9604,6 +9604,48 @@ def step_cave21cross():
 
 STEPS.update({"cave21holes": step_cave21holes, "cave21exit": step_cave21exit, "cave21walk": step_cave21walk, "cave21cross": step_cave21cross})
 
+
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 7: the slashes' pictures
+def step_slashicons21():
+    """the list of 2026-12-01: "the vendors' slash items have no icons" (954 slashicons): every slash item and every slash def of the
+    level has a picture (slash_<its first word>) and the UI art holds it; with three slashes in her pack (a tier 1, 3 and 5 one) the
+    inventory's slashes tab draws their pictures (the HUD's drawn art), a picture of it"""
+    c = yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    try:
+        art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+        its = [i for i in g.get_editor_property("items") if i.get_editor_property("kind") == unreal.RDItemKind.SLASH]
+        res["items"] = len(its)
+        res["items_without"] = [str(i.get_editor_property("name")) for i in its if str(i.get_editor_property("icon")) in ("None", "") or str(i.get_editor_property("icon")) not in art]
+        sl = list(g.get_editor_property("slashes")); res["defs"] = len(sl)
+        res["defs_without"] = [str(d.get_editor_property("name")) for d in sl if str(d.get_editor_property("icon")) in ("None", "") or str(d.get_editor_property("icon")) not in art]
+        give = ["Ember Slash", "Storm Slash", "Void Slash"]
+        for n in give: c.add_item(n, 1)
+        yield from wait(0.3)
+        c.set_inventory_open(True)
+        tab = None
+        for t in range(6):
+            c.set_inventory_tab(t); yield from rwait(0.3)
+            if any(str(l).startswith("slash|") for l in c.get_inventory_lines()): tab = t; break
+        res["tab"] = tab; yield from rwait(0.4)
+        drawn = {str(x) for x in G["pc"].get_hud().get_art_drawn()}
+        want = {"slash_" + n.split(" ")[0].lower() for n in give}
+        res["drawn"] = sorted(drawn & want)
+        shot("slashicons21", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: cb().set_inventory_open(False)
+        except Exception: pass
+        quiet(False)
+    ok = ("error" not in res and res["items"] >= 30 and not res["items_without"] and res["defs"] >= 30 and not res["defs_without"]
+          and res.get("tab") is not None and len(res.get("drawn", [])) == 3)
+    step_result("slashicons21", ok, **res)
+
+
+STEPS["slashicons21"] = step_slashicons21
+
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

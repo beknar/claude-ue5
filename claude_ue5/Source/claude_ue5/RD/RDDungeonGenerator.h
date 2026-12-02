@@ -3383,6 +3383,20 @@ public:
 	mutable TSet<FName> Reagents17;
 	mutable int32 Reagents17N = -1;
 	TArray<FName> StallStock17(int32 Trade, bool* bAllFit = nullptr, bool bFitOnly = false) const;
+	/** the list of 2026-12-01, PR 7 (RDList21s.cpp): a city's stand of one trade sells what the sea gives (Graymourne's food stall: the
+	 *  fishmonger's), its name, words and stock its own (954 sea, from SourceArt/list21/sea21.json); every other stand as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") FString SeaStallTown21;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") int32 SeaStallTrade21 = -1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TArray<FName> SeaStallItems21;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") FString SeaStallName21;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") FString SeaStallBody21;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TArray<FString> SeaStallShow21;
+	bool IsSeaStall21(int32 Trade) const;
+	FString StallTitle21(int32 Trade) const;
+	FString StallWords21(int32 Trade) const;
+	TArray<FName> StallStockAt21(int32 Trade, bool* bAllFit = nullptr) const;
+	/** tests: "<sea 0/1>|<the stand's name>|<item>;<item>..." for a trade of the town she is in */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetSeaStall21(int32 Trade) const;
 	static FString StallName17(int32 Trade, bool bModern);
 	static FString StallBody17(int32 Trade);
 	/** the trade of the stand nearest a point within R (-1: none), and where it stands */

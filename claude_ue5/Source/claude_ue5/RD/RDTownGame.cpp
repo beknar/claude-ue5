@@ -1500,7 +1500,7 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		switch (Sp.Kind)
 		{
 		case TS_Counter: if (D < 260.f) Says = TEXT("trade"); break;
-		case TS_Stall: if (D < 260.f && Sp.Bld >= 0) Says = FString::Printf(TEXT("trade at %s"), *StallName17(Sp.Bld & 15, TownPlan == 5).ToLower()); break;
+		case TS_Stall: if (D < 260.f && Sp.Bld >= 0) Says = FString::Printf(TEXT("trade at %s"), *StallTitle21(Sp.Bld & 15).ToLower()); break;
 		case TS_Basin: if (D < 260.f) Says = TEXT("be healed"); break;
 		case TS_Altar: if (D < 330.f) Says = TEXT("pray at the altar"); break;
 		case TS_Stable: if (D < 420.f && !bMounted) Says = HasHorse() ? FString(TEXT("the stable: call your horse")) : FString::Printf(TEXT("the stable: a horse for %d gold"), HorsePriceNow()); break;
@@ -2018,12 +2018,12 @@ void ARDDungeonGenerator::BuildTownLines()
 		const bool bStall = StoreStall17 >= 0;
 		if (bStall)
 		{
-			TownTitle = StallName17(StoreStall17, TownPlan == 5);
+			TownTitle = StallTitle21(StoreStall17);          // (the list of 2026-12-01: Graymourne's fishmonger)
 			// (the list of 2026-11-30: its vendor named, "Brannoc Hale, the weaponsmith")
 			const FString Keeper20 = StallKeeperName20(StoreStall17);
 			if (!Keeper20.IsEmpty()) TownTitle += FString::Printf(TEXT("  ·  %s"), *Keeper20);
 			TownSub = FString::Printf(TEXT("tier %d wares  ·  buy and sell  ·  you have %d gold"), TownTier17(), Gold);
-			if (TownBody.IsEmpty()) TownBody = StallBody17(StoreStall17);
+			if (TownBody.IsEmpty()) TownBody = StallWords21(StoreStall17);
 		}
 		// (the list of 2026-11-26: a store of the town's three (or Heaven's nine kinds) sells its trades at the town's tier)
 		extern bool RDShops17On();
@@ -2042,7 +2042,7 @@ void ARDDungeonGenerator::BuildTownLines()
 			TownTitle = Titles[FMath::Clamp(Sk + 1, 0, 3)];
 		}
 		bool bFits = true;
-		const TArray<FName> Stock = bStall ? StallStock17(StoreStall17, &bFits) : bStore17 ? StoreStock17(StoreTrades17(Mk17, Hk17), &bFits) : TownStock();
+		const TArray<FName> Stock = bStall ? StallStockAt21(StoreStall17, &bFits) : bStore17 ? StoreStock17(StoreTrades17(Mk17, Hk17), &bFits) : TownStock();
 		if (TownTab == 0 && (bStall || bStore17) && !bFits && Stock.Num()) Add(TEXT("none"), TEXT("None of these is for you"), FString(), FString::Printf(TEXT("Nothing of this trade fits the %s: it can still be bought, and sold again."), *CurrentHero.ToString().ToLower()), false);
 		if (TownTab == 0)
 			for (const FName& It : Stock)
