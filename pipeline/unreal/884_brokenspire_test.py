@@ -11053,7 +11053,8 @@ def sleepers21():
         q = str(l).split("|")
         if q[0] != "folk": continue
         out.append({"i": int(q[1]), "role": q[2], "asleep": q[3] == "1", "in_bed": q[4] == "1", "clip": q[8], "has_bed": q[10] == "1",
-                    "sleep_clip": (q[14] == "1") if len(q) > 14 else None, "def": q[15] if len(q) > 15 else "-"})
+                    "sleep_clip": (q[14] == "1") if len(q) > 14 else None, "def": q[15] if len(q) > 15 else "-",
+                    "bed": V(float(q[5]), float(q[6]), float(q[7])), "home": int(q[9]), "in_bld": int(q[11]), "walking": q[12] == "1", "act": int(q[13])})
     return out
 
 
@@ -11087,7 +11088,9 @@ def step_sleep21():
                  "standing_no_clip": sorted({s["def"] for s in standing if s["sleep_clip"] is False}),
                  "standing_no_bed": sum(1 for s in standing if s["sleep_clip"] and not s["has_bed"]),
                  "standing_with_bed": sum(1 for s in standing if s["has_bed"]),
-                 "standing_roles": sorted({s["role"] for s in standing})}
+                 "standing_roles": sorted({s["role"] for s in standing}),
+                 # (each standing one: why (its bed's place against where it stands, walking, what it does))
+                 "standing_why": [[s["role"], s["def"], s["walking"], s["act"], s["home"], s["in_bld"], round(dist2(g.get_townsfolk(s["i"]).get_actor_location(), s["bed"]) / 100.0, 1) if s["has_bed"] and g.get_townsfolk(s["i"]) else None] for s in standing][:6]}
             # (PR #174's review: a bedroll laid at the capsule's middle hung 92 cm up and its sleeper 2.2 m over the ground, and "in bed" still
             # read true: each sleeper in bed is measured against the floor under it (a line down past its body, the townsfolk left out); a body
             # lying in a bed or on a mat has its middle under 1.2 m over that floor)
