@@ -11654,3 +11654,55 @@ def step_fish21():
 
 
 STEPS["fish21"] = step_fish21
+
+
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 8: sixty peasants
+def step_vendors21():
+    """the list of 2026-12-01: "the vendors in kethrys and graymourne all have the same name and the same 3d model. create 60 new
+    peasants by re-texturing existing ones" (953 peasants, vendors21; RDTownGame.cpp's keepers by "<City>.Stalls"): in each of the five
+    medieval cities the twelve stands' keepers: twelve, of the city's own defs, twelve names (vendors21.json's, Brokenspire's
+    vendors20.json's), twelve looks (the body and every slot's material as drawn); the sixty looks all different; F at one stand per city
+    names its keeper in the store's title; a picture of each city's keepers"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True)
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt")
+    J21 = json.load(open(os.path.join(src, "list21", "vendors21.json"), encoding="utf-8"))["cities"]
+    J20 = json.load(open(os.path.join(src, "brokenspire", "vendors20.json"), encoding="utf-8"))["vendors"]
+    names = {"Brokenspire": {v["name"] for v in J20}}; names.update({c: {v["name"] for v in vs} for c, vs in J21.items()})
+    looks_all = []
+    try:
+        for city in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire"):
+            st = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st) > 3 and st[1] == city and st[3] == "1"): yield from to_town(city)
+            refresh(); g = G["gen"]; yield from rwait(3.0)
+            kp = [str(x).split("|") for x in g.get_stall_keepers20()]
+            r = {"keepers": len(kp), "towns": sorted({k[7] for k in kp if len(k) > 7}), "names_ok": {k[4] for k in kp} == names[city],
+                 "names": sorted(k[4] for k in kp)}
+            lk = [k[3] + "|" + k[6] for k in kp if len(k) > 7]
+            r["distinct_looks"] = len(set(lk)); looks_all += lk
+            # (F at the first stand: its title names its keeper)
+            s0 = next((s for s in stalls17() if s["trade"] == 0), None)
+            if s0:
+                f_ = V(math.cos(math.radians(s0["yaw"])), math.sin(math.radians(s0["yaw"])), 0)
+                put(V(s0["at"].x + f_.x * 170.0, s0["at"].y + f_.y * 170.0, s0["at"].z), yaw=s0["yaw"] + 180.0)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+                g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.4)
+                r["title"] = str(g.get_town_title21())
+                g.close_town_panel(); yield from rwait(0.3)
+                k0 = next((k for k in kp if k[0] == "0"), None)
+                r["title_names_keeper"] = bool(k0) and k0[4] in r["title"]
+            yield from stalls17_picture(city + "21", stalls17())
+            res["cities"][city] = r
+        res["looks_total"] = len(looks_all); res["looks_distinct"] = len(set(looks_all))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["gen"].close_town_panel()
+        except Exception: pass
+        quiet(False)
+    def good(c, r): return r["keepers"] == 12 and r["towns"] == [c + ".Stalls"] and r["names_ok"] and r["distinct_looks"] == 12 and r.get("title_names_keeper")
+    ok = "error" not in res and len(res["cities"]) == 5 and all(good(c, r) for c, r in res["cities"].items()) and res["looks_distinct"] == 60
+    step_result("vendors21", ok, **res)
+
+
+STEPS["vendors21"] = step_vendors21
