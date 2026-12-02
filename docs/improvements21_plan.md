@@ -136,6 +136,11 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - **The express called from any floor**: a call point at the express's doors on every floor. Called, it comes to her floor and opens
   there (otherwise it still runs straight between the lobby and the top), and the prompt says so.
 - Tests: `884 heaven20_lift,lift21 -Light` (doors' leaves measured open and shut, up and down), `884 tower24_lifts,tower21_call -Light`.
+- **What it found**: the drivers' crown was guessed 146 cm over the seat; seated in play their head bones stood 151 to 164 cm, and measured
+  at the seat the cars' roofs were 137 to 142 cm over 22 to 26 cm floors: a fit by the car alone wanted x1.4 to x1.5 (6.5 m long, out of
+  the bays and over the lanes), so the cars grow to x1.25 and the seated bodies take the rest (0.80 to 0.84). A size read from a car's mesh
+  was a quarter turned (the bus became a car and was parked in a bay). The lift left with its doors 65 % open: it waits for them now.
+  An old tower step pressed F on the express's car, which opens the panel now and pauses the game: it hung two runs.
 
 ### PR 5: DLSS Ultra Performance's windows (item 32)
 

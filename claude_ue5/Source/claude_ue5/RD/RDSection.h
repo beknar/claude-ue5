@@ -985,7 +985,7 @@ public:
 	int32 GoalOf23(const FCar23& Cr, float Hour) const;
 	int32 GoalBuilding23(const FCar23& Cr, int32 Goal) const;
 	void SetGoal23(int32 Ci, float Hour);
-	class USkeletalMeshComponent* SeatPerson23(USceneComponent* Pv, int32 Def, const FVector& At, FName Clip, bool bDriver);
+	class USkeletalMeshComponent* SeatPerson23(USceneComponent* Pv, int32 Def, const FVector& At, FName Clip, bool bDriver, float BodyScale = 1.f);
 	void HeavenTraffic23();
 	void PlaceCar23(FCar23& Cr);
 	void TickTraffic23(float Dt, const FVector& Her);

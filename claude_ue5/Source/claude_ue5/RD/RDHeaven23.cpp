@@ -328,7 +328,7 @@ void ARDSection::SetGoal23(int32 Ci, float Hour)
 }
 
 // ------------------------------------------------------------------------------------------------ the cars made
-USkeletalMeshComponent* ARDSection::SeatPerson23(USceneComponent* Pv, int32 Def, const FVector& At, FName Clip, bool bDriver)
+USkeletalMeshComponent* ARDSection::SeatPerson23(USceneComponent* Pv, int32 Def, const FVector& At, FName Clip, bool bDriver, float BodyScale)
 {
 	if (!Generator->Townsfolk.IsValidIndex(Def)) return nullptr;
 	const FRDTownsfolkDef& Df = Generator->Townsfolk[Def];
@@ -340,7 +340,7 @@ USkeletalMeshComponent* ARDSection::SeatPerson23(USceneComponent* Pv, int32 Def,
 	Sk->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Sk->SetCastShadow(false);
 	Sk->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
-	Sk->SetRelativeTransform(FTransform(FRotator(0.f, Df.MeshYaw, 0.f), At + FVector(0, 0, Df.MeshZ * 0.f), FVector(Df.Scale)));
+	Sk->SetRelativeTransform(FTransform(FRotator(0.f, Df.MeshYaw, 0.f), At + FVector(0, 0, Df.MeshZ * 0.f), FVector(Df.Scale * BodyScale)));
 	Sk->ComponentTags.Add(bDriver ? FName(TEXT("HeavenDriver23")) : FName(TEXT("HeavenRider23")));
 	Sk->ComponentTags.Add(TEXT("RDInteractive"));          // (RestartPlay's ClearInteractive takes them with their cars' pivots)
 	Sk->RegisterComponent();
@@ -398,6 +398,8 @@ void ARDSection::HeavenTraffic23()
 	// (the list of 2026-12-01: each kind's seat at its floor, the car sized to its people (954 heaven: CarSeatZ21))
 	TMap<const FRDPiece*, float> SeatZ;
 	for (int32 K = 0; K < Kinds.Num(); ++K) if (const float* Z = Generator->CarSeatZ21.Find(KindNames[K])) SeatZ.Add(Kinds[K], *Z);
+	TMap<const FRDPiece*, float> BodyK;
+	for (int32 K = 0; K < Kinds.Num(); ++K) if (const float* B = Generator->CarBodyScale21.Find(KindNames[K])) BodyK.Add(Kinds[K], *B);
 	auto Make = [&](const FRDPiece* P, int32 Lane, float S, uint32 Hh, bool bBus_) -> int32
 	{
 		USceneComponent* Pv = AddPivot(RootComponent, FTransform::Identity);
@@ -413,13 +415,14 @@ void ARDSection::HeavenTraffic23()
 		const float* Sz = SeatZ.Find(P);
 		const FVector Seat = bBus_ ? FVector(Cr.Len * Generator->BusSeat23.X, Cr.Wid * Generator->BusSeat23.Y, Sz ? *Sz : Generator->BusSeat23.Z)
 		                           : FVector(Cr.Len * Generator->DriverSeat23.X, Cr.Wid * Generator->DriverSeat23.Y, Sz ? *Sz : Generator->DriverSeat23.Z);
-		if (Folk.Num() > 0) { Cr.Driver = SeatPerson23(Pv, Folk[(Hh >> 5) % (uint32)Folk.Num()], Seat, TEXT("Drive"), true); Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; }
+		const float Bk = BodyK.Contains(P) ? BodyK[P] : 1.f;
+		if (Folk.Num() > 0) { Cr.Driver = SeatPerson23(Pv, Folk[(Hh >> 5) % (uint32)Folk.Num()], Seat, TEXT("Drive"), true, Bk); Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; }
 		if (bBus_)
 			for (int32 K = 0; K < 6; ++K)
 			{
 				// (its seats: two rows along the bus's length; shown as it carries people)
 				const FVector At(Cr.Len * (0.22f - 0.11f * (K / 2)), Cr.Wid * (K % 2 ? 0.24f : -0.24f), Sz ? *Sz : Generator->BusSeat23.Z);
-				USkeletalMeshComponent* Sk = Folk.Num() > 0 ? SeatPerson23(Pv, Folk[(Hh >> (K + 2)) % (uint32)Folk.Num()], At, TEXT("SitTalk"), false) : nullptr;
+				USkeletalMeshComponent* Sk = Folk.Num() > 0 ? SeatPerson23(Pv, Folk[(Hh >> (K + 2)) % (uint32)Folk.Num()], At, TEXT("SitTalk"), false, Bk) : nullptr;
 				if (Sk) Sk->SetVisibility(false);
 				Cr.Riders.Add(Sk);
 			}
@@ -791,13 +794,24 @@ void ARDSection::TickTraffic23(float Dt, const FVector& Her)
 		if (Ln.ToJ >= 0 || Lanes23.IsValidIndex(Ln.Reverse)) Vt = FMath::Min(Vt, FMath::Sqrt(650.f * 650.f + 2.f * RDH23Dec * 0.8f * FMath::Max(Ln.Len - Cr.S, 0.f)));
 		Cr.V = Cr.V < Vt ? FMath::Min(Vt, Cr.V + RDH23Acc * Ddt) : FMath::Max(Vt, Cr.V - RDH23Dec * 1.6f * Ddt);
 		if (Room < -30.f) Cr.V = 0.f;
+		// (held for a red with its stop point already behind it and its front still short of the line, it stops there: creeping in a
+		// queue at 1.7 m/s, two cars 6.1 m long found their stop point 23 and 28 cm behind them as the light turned and rolled over the
+		// line (the list of 2026-12-01: red runs from 0 to 2 a run with the cars at x1.25))
+		if (Why == 4 && Room < 0.f && Ln.Len - Cr.S - Cr.Len * 0.5f >= 0.f) Cr.V = 0.f;
 		Cr.Why = Room < 3000.f ? Why : 0;
 		if (Cr.V < 15.f) { if (Cr.StillSince < 0.f) Cr.StillSince = Now; } else Cr.StillSince = -1.f;
 		const float LineWas = Ln.Len - Cr.S - Cr.Len * 0.5f;
 		Cr.S = FMath::Min(Cr.S + Cr.V * Ddt, Ln.Len);
 		// (a red run: its front over the line while the light is red (counted where it happens, not at the curve's start))
 		if (Ln.Signal >= 0 && Signals19.IsValidIndex(Ln.Signal) && LineWas >= 0.f && Ln.Len - Cr.S - Cr.Len * 0.5f < 0.f
-			&& Generator->SignalPhase19(Now, Signals19[Ln.Signal].Offset, Ln.bAlongX) == 0) ++RedRuns23;
+			&& Generator->SignalPhase19(Now, Signals19[Ln.Signal].Offset, Ln.bAlongX) == 0)
+		{
+			++RedRuns23;
+			// (the list of 2026-12-01: what the car knew as it ran it (red runs rose from 0 to 2 or 3 with the cars at x1.25))
+			UE_LOG(LogRDHeaven23, Log, TEXT("RDH23 red run: car %d (%s, %.0f cm) at %.0f cm/s, line %.0f cm before, committed %d, held by %d, stop at %.0f, room %.0f, amber left %.2f s, go left %.2f s"),
+				I, Cr.bBus ? TEXT("bus") : TEXT("car"), Cr.Len, Cr.V, LineWas, Cr.bGoing ? 1 : 0, (int32)Why, StopS, Room,
+				Generator->SignalAmberLeft23(Now - Ddt, Signals19[Ln.Signal].Offset, Ln.bAlongX), Generator->SignalGoLeft23(Now - Ddt, Signals19[Ln.Signal].Offset, Ln.bAlongX));
+		}
 		// ---- what happens at the stop
 		if (StopS >= 0.f && Cr.V < 15.f && StopS - Cr.S < 160.f + (Cr.bBus || Cr.Bay >= 0 ? 0.f : Cr.Len * 0.5f))
 		{

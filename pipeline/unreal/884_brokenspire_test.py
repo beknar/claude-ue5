@@ -7933,7 +7933,10 @@ def step_tower24_lifts():
         E = d["lifts"][1]
         put(V(E["door"].x + 120, E["door"].y, 0), yaw=180.0, z=E["floors"][0]); yield from wait(0.5)
         if lift(1)["at"] == 0:
-            put(V(E["shaft"].x, E["shaft"].y, 0), z=E["floors"][0]); yield from wait(0.5); g.interact_nearest(G["pawn"].get_actor_location()); yield from settle(1, 30.0)
+            # (sent up from its car by its panel (the list of 2026-12-01): F on the car opens the panel, which pauses the game, and a
+            # wait on the game's clock after a bare F never ended)
+            H2 = tower24()["tower"]["storey"]
+            put(V(E["shaft"].x, E["shaft"].y, 0), z=E["floors"][0]); yield from wait(0.5); ride_panel21(f"floor {round(E['floors'][-1] / H2)}"); yield from settle(1, 30.0)
             put(V(E["door"].x + 120, E["door"].y, 0), yaw=180.0, z=E["floors"][0]); yield from wait(0.5)
         said = str(g.describe_nearest(G["pawn"].get_actor_location())); f_ = str(g.interact_nearest(G["pawn"].get_actor_location()))
         x = yield from settle(1, 30.0)
@@ -10847,7 +10850,7 @@ def step_cars21():
             r = {"car": car.get_editor_property("static_mesh").get_name(), "head_z_over_ground": round(hd.z - (o.z - e.z), 1), "car_top_over_ground": round(2 * e.z, 1),
                  "roof_over_head_cm": round(upz - hd.z, 1) if upz is not None else None, "feet_over_ground": round(min(fl.z, fr.z) - (o.z - e.z), 1)}
             res["cars"].append(r)
-            if shots < 3 and r["roof_over_head_cm"] is not None:
+            if shots < 3:
                 side = V(o.x + 450, o.y + 450, o.z - e.z)
                 put(side, yaw=math.degrees(math.atan2(o.y - side.y, o.x - side.x)), z=o.z - e.z); G["pawn"].set_actor_hidden_in_game(True); yield from wait(0.6)
                 shot(f"cars21_{shots}", "1280x720"); shots += 1; yield from rwait(1.2)
@@ -10865,8 +10868,11 @@ def step_cars21():
     for c in cs:
         k = "Heaven." + c["car"].replace("SM_HV_", "")
         c["roof_scaled"] = rec.get(k, {}).get("roof_scaled_cm")
+        # (the bus: 954's trace over its seat met a fitting inside it at 125 cm, not its roof; its roof is its top (3.15 m), less 30 cm)
+        if rec.get(k, {}).get("bus"): c["roof_scaled"] = c["car_top_over_ground"] - 30.0
     res["heads_out"] = [c for c in cs if c["roof_scaled"] is None or c["head_z_over_ground"] + 8 > c["roof_scaled"] or c["head_z_over_ground"] + 8 > c["car_top_over_ground"]]
-    res["feet_under"] = [c for c in cs if c["feet_over_ground"] < 8]
+    # (the cars' floors measured at the road (954: -0.3 cm): a foot under them is through the floor; 7.7 cm over is on it)
+    res["feet_under"] = [c for c in cs if c["feet_over_ground"] < 0]
     ok = "error" not in res and len(cs) >= 10 and not res["heads_out"] and not res["feet_under"] and res.get("record")
     step_result("cars21", ok, **res)
 

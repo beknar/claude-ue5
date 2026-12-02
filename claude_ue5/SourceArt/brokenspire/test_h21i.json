@@ -1,0 +1,291 @@
+{
+ "tag": "h21i",
+ "plan": [
+  "heaven23_laws",
+  "heaven23_laws"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "heaven23_laws",
+   "ok": true,
+   "least_gap_pair": {
+    "cars": [
+     11,
+     22
+    ],
+    "states": [
+     1,
+     3
+    ],
+    "lanes": [
+     97,
+     2
+    ],
+    "at": [
+     5715261.0,
+     -5557197.0
+    ],
+    "cm": 70.0,
+    "bus": [
+     "0",
+     "0"
+    ]
+   },
+   "least_gap_cars_now": [
+    {
+     "i": 11,
+     "yaw": -90.0,
+     "len": 709.0,
+     "wid": 260.0,
+     "state": 0,
+     "lane": 2,
+     "s": 2727.0,
+     "v": 0.0,
+     "bus": false,
+     "side_cm": 0.0
+    },
+    {
+     "i": 22,
+     "yaw": 0.0,
+     "len": 612.0,
+     "wid": 270.0,
+     "state": 3,
+     "lane": 2,
+     "s": 430.0,
+     "v": 0.0,
+     "bus": false,
+     "side_cm": 530.0
+    }
+   ],
+   "longest_still": [
+    {
+     "i": 19,
+     "s": 109,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 97
+    },
+    {
+     "i": 6,
+     "s": 100,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 70
+    },
+    {
+     "i": 9,
+     "s": 92,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 20
+    },
+    {
+     "i": 2,
+     "s": 90,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 57
+    },
+    {
+     "i": 36,
+     "s": 88,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 123
+    },
+    {
+     "i": 37,
+     "s": 87,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 34
+    }
+   ],
+   "head": {
+    "lanes": 142,
+    "bays": 68,
+    "stops": 16,
+    "cars": 40,
+    "buses": 2,
+    "drivers": 40,
+    "red_runs": 0,
+    "stop_sign_stops": 0,
+    "stop_rolls": 0,
+    "boarded": 9,
+    "alighted": 1,
+    "parked": 21,
+    "arrived": 21,
+    "min_gap": 70.0,
+    "loops": 2
+   },
+   "cars_waited_at_red": 37,
+   "speed_jumps": 0,
+   "least_gap_cm_test": 117,
+   "least_following_gap_cm": 244,
+   "lanes_visited": {
+    "median": 7,
+    "cars_on_3_or_more": 40,
+    "cars": 40
+   },
+   "stood_over_the_line_at_red": 0,
+   "held_over_the_line_by_the_queue": 1,
+   "lanes_to_a_stop_sign": 0
+  },
+  {
+   "step": "heaven23_laws",
+   "ok": false,
+   "jumps_seen": [
+    {
+     "i": 11,
+     "from": 855,
+     "to": 0,
+     "states": [
+      0,
+      0
+     ],
+     "why": 6,
+     "bus": false
+    }
+   ],
+   "least_gap_pair": {
+    "cars": [
+     0,
+     22
+    ],
+    "states": [
+     1,
+     3
+    ],
+    "lanes": [
+     97,
+     2
+    ],
+    "at": [
+     5715256.0,
+     -5557152.0
+    ],
+    "cm": 4.0,
+    "bus": [
+     "1",
+     "0"
+    ]
+   },
+   "least_gap_cars_now": [
+    {
+     "i": 0,
+     "yaw": 69.5,
+     "len": 1239.0,
+     "wid": 288.0,
+     "state": 1,
+     "lane": 61,
+     "s": 2710.0,
+     "v": 650.0,
+     "bus": true,
+     "side_cm": -101.0
+    },
+    {
+     "i": 22,
+     "yaw": 0.0,
+     "len": 612.0,
+     "wid": 270.0,
+     "state": 3,
+     "lane": 2,
+     "s": 430.0,
+     "v": 0.0,
+     "bus": false,
+     "side_cm": 530.0
+    }
+   ],
+   "longest_still": [
+    {
+     "i": 19,
+     "s": 231,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 97
+    },
+    {
+     "i": 6,
+     "s": 222,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 70
+    },
+    {
+     "i": 9,
+     "s": 214,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 20
+    },
+    {
+     "i": 2,
+     "s": 212,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 57
+    },
+    {
+     "i": 36,
+     "s": 211,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 123
+    },
+    {
+     "i": 37,
+     "s": 209,
+     "why": 9,
+     "state": 3,
+     "bus": false,
+     "lane": 34
+    }
+   ],
+   "head": {
+    "lanes": 142,
+    "bays": 68,
+    "stops": 16,
+    "cars": 40,
+    "buses": 2,
+    "drivers": 40,
+    "red_runs": 0,
+    "stop_sign_stops": 0,
+    "stop_rolls": 0,
+    "boarded": 8,
+    "alighted": 7,
+    "parked": 3,
+    "arrived": 3,
+    "min_gap": 4.0,
+    "loops": 2
+   },
+   "cars_waited_at_red": 18,
+   "speed_jumps": 1,
+   "least_gap_cm_test": 133,
+   "least_following_gap_cm": 244,
+   "lanes_visited": {
+    "median": 1,
+    "cars_on_3_or_more": 19,
+    "cars": 40
+   },
+   "stood_over_the_line_at_red": 0,
+   "held_over_the_line_by_the_queue": 0,
+   "lanes_to_a_stop_sign": 0
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}

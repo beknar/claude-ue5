@@ -1,6 +1,6 @@
 {
- "crown_cm": 146.0,
- "clear_cm": 8.0,
+ "crown_cm": 164.0,
+ "clear_cm": 12.0,
  "cars": {
   "Heaven.Car_1": {
    "base_scale": [
@@ -13,14 +13,15 @@
     -0.4644012451171875,
     0.45805612206459045
    ],
-   "length_cm": 215.7,
-   "roof_at_seat_cm": 147.6,
-   "floor_cm": -0.3,
+   "length_cm": 489.7,
+   "roof_at_seat_cm": 136.6,
+   "floor_cm": 24.5,
    "bus": false,
-   "scale": 1.041,
-   "seat_z_cm": -0.3,
-   "crown_z_cm": 145.7,
-   "roof_scaled_cm": 153.7
+   "scale": 1.25,
+   "body_scale": 0.781,
+   "seat_z_cm": 30.7,
+   "crown_z_cm": 158.8,
+   "roof_scaled_cm": 170.8
   },
   "Heaven.Car_2": {
    "base_scale": [
@@ -33,14 +34,15 @@
     0.26073074340822444,
     -0.12967529892921448
    ],
-   "length_cm": 214.4,
-   "roof_at_seat_cm": 161.3,
-   "floor_cm": -0.3,
+   "length_cm": 423.0,
+   "roof_at_seat_cm": 138.4,
+   "floor_cm": 26.4,
    "bus": false,
-   "scale": 1.0,
-   "seat_z_cm": -0.3,
-   "crown_z_cm": 145.7,
-   "roof_scaled_cm": 161.3
+   "scale": 1.25,
+   "body_scale": 0.781,
+   "seat_z_cm": 33.0,
+   "crown_z_cm": 161.0,
+   "roof_scaled_cm": 173.0
   },
   "Heaven.Car_3": {
    "base_scale": [
@@ -53,14 +55,15 @@
     0.17567062377929688,
     -0.09488154202699661
    ],
-   "length_cm": 215.6,
-   "roof_at_seat_cm": 169.8,
-   "floor_cm": -0.3,
+   "length_cm": 508.1,
+   "roof_at_seat_cm": 142.3,
+   "floor_cm": 22.4,
    "bus": false,
-   "scale": 1.0,
-   "seat_z_cm": -0.3,
-   "crown_z_cm": 145.7,
-   "roof_scaled_cm": 169.8
+   "scale": 1.25,
+   "body_scale": 0.841,
+   "seat_z_cm": 28.0,
+   "crown_z_cm": 165.9,
+   "roof_scaled_cm": 177.9
   },
   "Heaven.Car_4": {
    "base_scale": [
@@ -73,14 +76,15 @@
     -0.4644012451171875,
     0.45805612206459045
    ],
-   "length_cm": 215.7,
-   "roof_at_seat_cm": 162.8,
-   "floor_cm": -0.3,
+   "length_cm": 489.7,
+   "roof_at_seat_cm": 136.6,
+   "floor_cm": 24.5,
    "bus": false,
-   "scale": 1.0,
-   "seat_z_cm": -0.3,
-   "crown_z_cm": 145.7,
-   "roof_scaled_cm": 162.8
+   "scale": 1.25,
+   "body_scale": 0.781,
+   "seat_z_cm": 30.7,
+   "crown_z_cm": 158.8,
+   "roof_scaled_cm": 170.8
   },
   "Heaven.Car_5": {
    "base_scale": [
@@ -93,14 +97,15 @@
     -0.3514518737793111,
     0.24674606323242188
    ],
-   "length_cm": 208.4,
-   "roof_at_seat_cm": 168.7,
-   "floor_cm": -0.2,
+   "length_cm": 567.5,
+   "roof_at_seat_cm": 139.3,
+   "floor_cm": 26.3,
    "bus": false,
-   "scale": 1.0,
-   "seat_z_cm": -0.2,
-   "crown_z_cm": 145.8,
-   "roof_scaled_cm": 168.7
+   "scale": 1.25,
+   "body_scale": 0.788,
+   "seat_z_cm": 32.9,
+   "crown_z_cm": 162.1,
+   "roof_scaled_cm": 174.1
   },
   "Heaven.Car_6": {
    "base_scale": [
@@ -113,14 +118,15 @@
     4.38744354248044,
     -0.22214917838573456
    ],
-   "length_cm": 288.2,
-   "roof_at_seat_cm": 315.2,
-   "floor_cm": -0.0,
-   "bus": false,
+   "length_cm": 1238.6,
+   "roof_at_seat_cm": 125.0,
+   "floor_cm": -0.2,
+   "bus": true,
    "scale": 1.0,
-   "seat_z_cm": -0.0,
-   "crown_z_cm": 146.0,
-   "roof_scaled_cm": 315.2
+   "body_scale": 1.0,
+   "seat_z_cm": -0.2,
+   "crown_z_cm": 163.8,
+   "roof_scaled_cm": 125.0
   }
  }
 }

@@ -77,7 +77,7 @@ def cars(g):
     pcs = g.get_editor_property("pieces")
     w = ues.get_editor_world()
     out = {"crown_cm": crown, "clear_cm": clear, "cars": {}}
-    seats = g.get_editor_property("car_seat_z21")
+    seats = g.get_editor_property("car_seat_z21"); bodies = {}
     ds = g.get_editor_property("driver_seat23"); bs = g.get_editor_property("bus_seat23")
     for k in range(1, 7):
         nm = f"Heaven.Car_{k}"
@@ -92,7 +92,13 @@ def cars(g):
         a.set_actor_transform(unreal.Transform(V(*bt), adj.rotation.rotator(), V(*base)), False, False)
         a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.QUERY_ONLY)
         b = p.mesh.get_bounding_box()
-        L = (b.max.x - b.min.x) * base[0]; Wd = (b.max.y - b.min.y) * base[1]
+        # (the size in the piece's frame, through its Adjust's turn: the cars' meshes face +Y and their Adjust turns them to +X. Read in
+        # the mesh's axes, the first run wrote every car's size a quarter turned: the 12.4 m bus "288 cm long", so the traffic laid no
+        # bus (heaven23_buses) and parked it in a car's bay (heaven19_parking))
+        rot = adj.rotation.rotator()
+        cs_ = [V(x * base[0], y * base[1], z * base[2]).rotate(rot) for x in (b.min.x, b.max.x) for y in (b.min.y, b.max.y) for z in (b.min.z, b.max.z)]
+        size0 = V(max(c.x for c in cs_) - min(c.x for c in cs_), max(c.y for c in cs_) - min(c.y for c in cs_), max(c.z for c in cs_) - min(c.z for c in cs_))
+        L = size0.x; Wd = size0.y
         bus = L > 900.0
         sx, sy = (bs.x, bs.y) if bus else (ds.x, ds.y)
         seat = V(L * sx, Wd * sy, 0.0)
@@ -107,18 +113,22 @@ def cars(g):
         if floor is None or floor > 70.0: floor = 20.0
         if roof is None: roof = top
         need = max(1.0, (floor + crown + clear) / max(roof, 1.0)) if not bus else 1.0
-        # (scaled about the ground: the floor and roof scale with it)
-        s = min(need, 1.6)
+        # (scaled about the ground: the floor and roof scale with it; at most x1.25 (measured at the seat the cars needed x1.4 to x1.5:
+        # 6.5 m long, 3.1 m wide, out of the 6 m bays (heaven19_parking parked none) and over the 3 m lanes); the rest of the fit by the
+        # seated body, no smaller than 0.75: at 0.8 a driver in Car_2 had 7.9 cm under its roof)
+        s = min(need, 1.25)
+        body = 1.0 if bus else max(0.75, min(1.0, (roof * s - clear - floor * s) / crown))
         p.adjust = unreal.Transform(V(bt[0] * s, bt[1] * s, bt[2] * s), adj.rotation.rotator(), V(base[0] * s, base[1] * s, base[2] * s))
-        p.size = V((b.max.x - b.min.x) * base[0] * s, (b.max.y - b.min.y) * base[1] * s, (b.max.z - b.min.z) * base[2] * s)
+        p.size = V(size0.x * s, size0.y * s, size0.z * s)
         pcs[unreal.Name(nm)] = p
-        seats[unreal.Name(nm)] = floor * s
+        seats[unreal.Name(nm)] = floor * s; bodies[unreal.Name(nm)] = body
         out["cars"][nm] = {"base_scale": base, "base_translation": bt, "length_cm": round(L, 1), "roof_at_seat_cm": round(roof, 1), "floor_cm": round(floor, 1), "bus": bus,
-                           "scale": round(s, 3), "seat_z_cm": round(floor * s, 1), "crown_z_cm": round(floor * s + crown, 1), "roof_scaled_cm": round(roof * s, 1)}
+                           "scale": round(s, 3), "body_scale": round(body, 3), "seat_z_cm": round(floor * s, 1), "crown_z_cm": round(floor * s + crown * body, 1), "roof_scaled_cm": round(roof * s, 1)}
     g.set_editor_property("pieces", pcs)
     g.set_editor_property("car_seat_z21", seats)
+    g.set_editor_property("car_body_scale21", bodies)
     with open(path, "w", encoding="utf-8", newline="\n") as f: json.dump(out, f, indent=1)
-    REPORT.append("cars: " + "; ".join(f"{k} x{v['scale']} (roof {v['roof_at_seat_cm']}, floor {v['floor_cm']})" for k, v in out["cars"].items()))
+    REPORT.append("cars: " + "; ".join(f"{k} x{v['scale']} body x{v['body_scale']} (roof {v['roof_at_seat_cm']}, floor {v['floor_cm']})" for k, v in out["cars"].items()))
 
 
 PARTS = {"heaven": heaven}
