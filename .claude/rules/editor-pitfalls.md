@@ -34,6 +34,9 @@ paths:
 - A TextureSample on an sRGB-off grayscale texture needs `SAMPLERTYPE_LINEAR_GRAYSCALE`. Otherwise the compile fails silently: `MaterialEditingLibrary.get_statistics(m).num_pixel_shader_instructions == 0`.
 - The landscape grass mask (`383`) must be `never_stream` with no mipmaps. After changing it, run `grass.FlushCache`.
 
+**Collision cooked in play** (the list of 2026-12-01)
+- A spline mesh (or anything whose collision is cooked at run time from triangles) has its collision in the editor and none in a cooked game unless its mesh has Allow CPU Access: the game logs "UStaticMesh::GetPhysicsTriMeshData: Triangle data from ... cannot be accessed at runtime". The caves' tunnels let her through in the package only. `package_mistward.ps1` fails a Development run whose log has the line.
+
 **castle_level**
 - Run `340` before `380`.
 - `340`'s traces skip pack foliage and props (`trace_to`).

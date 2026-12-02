@@ -1,0 +1,260 @@
+{
+ "tag": "l21o",
+ "plan": [
+  "cave21cross"
+ ],
+ "level": "caves",
+ "steps": [
+  {
+   "step": "cave21cross",
+   "ok": true,
+   "runs": [
+    {
+     "seed": 0,
+     "speed": 1,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.59,
+     "laid_s": 2.93,
+     "border_s": 6.82,
+     "zmin": -62,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 0,
+     "speed": 1,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.09,
+     "laid_s": 2.67,
+     "border_s": 7.08,
+     "zmin": 24,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 0,
+     "speed": 3,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.6,
+     "laid_s": 3.13,
+     "border_s": 2.31,
+     "zmin": -62,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 0,
+     "speed": 3,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.04,
+     "laid_s": 2.69,
+     "border_s": 2.52,
+     "zmin": 12,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13421,
+     "speed": 1,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 1.68,
+     "laid_s": 4.59,
+     "border_s": 7.5,
+     "zmin": -53,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13421,
+     "speed": 1,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.09,
+     "laid_s": 2.6,
+     "border_s": 7.09,
+     "zmin": 41,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13421,
+     "speed": 3,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 1.73,
+     "laid_s": 4.5,
+     "border_s": 3.51,
+     "zmin": -36,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13421,
+     "speed": 3,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.06,
+     "laid_s": 2.58,
+     "border_s": 2.58,
+     "zmin": 41,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13422,
+     "speed": 1,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.76,
+     "laid_s": 2.95,
+     "border_s": 6.75,
+     "zmin": -54,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13422,
+     "speed": 1,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.08,
+     "laid_s": 2.91,
+     "border_s": 7.06,
+     "zmin": 19,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13422,
+     "speed": 3,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.83,
+     "laid_s": 3.38,
+     "border_s": 2.79,
+     "zmin": -37,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13422,
+     "speed": 3,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.06,
+     "laid_s": 3.07,
+     "border_s": 2.6,
+     "zmin": 19,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13423,
+     "speed": 1,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.74,
+     "laid_s": 3.19,
+     "border_s": 7.11,
+     "zmin": -59,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13423,
+     "speed": 1,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.08,
+     "laid_s": 2.88,
+     "border_s": 7.08,
+     "zmin": 64,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13423,
+     "speed": 3,
+     "to": [
+      -1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.71,
+     "laid_s": 3.01,
+     "border_s": 2.57,
+     "zmin": -54,
+     "end_z": 0,
+     "done_s": 30.0
+    },
+    {
+     "seed": 13423,
+     "speed": 3,
+     "to": [
+      1,
+      0
+     ],
+     "falls": 0,
+     "made_s": 0.06,
+     "laid_s": 2.63,
+     "border_s": 2.55,
+     "zmin": 61,
+     "end_z": 0,
+     "done_s": 30.0
+    }
+   ],
+   "falls": 0
+  }
+ ],
+ "windows_hidden": "",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 0
+}

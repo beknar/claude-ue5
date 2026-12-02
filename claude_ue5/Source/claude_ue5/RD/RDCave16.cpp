@@ -126,7 +126,7 @@ int32 ARDSection::PlanCaveOnce16(FRandomStream& R, int32 Try)
 	ARDDungeonGenerator* G = Generator;
 	const float S = G->TileSize;
 	const int32 B = G->BlockTiles;
-	CavePlaced16.Reset(); CaveRuns16.Reset(); CaveCaps16.Reset();
+	CavePlaced16.Reset(); CaveRuns16.Reset(); CaveCaps16.Reset(); bCaveExit21 = false;
 	CaveZ16.Init(0.f, N * N);
 	if (G->CaveRooms16.Num() == 0 || G->CaveTunnels16.Num() == 0) { UE_LOG(LogRDCave16, Warning, TEXT("RDCAVE16 no kit on the generator (945 level)")); return 0; }
 	const int32 Tier = G->TierOf(Coord);
@@ -785,6 +785,8 @@ int32 ARDSection::PlanCaveOnce16(FRandomStream& R, int32 Try)
 			{
 				FVector At; FVector2D Out; Joint(RI, J, At, Out);
 				CaveCaps16.Add(FTransform(FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(Out.Y, Out.X)), 0.f), At));
+				// (the list of 2026-12-01: the first room's first capped opening is the cave's way out (RDCave21.cpp))
+				if (RI == 0 && !bCaveExit21) { CaveExitAt21 = At; CaveExitOut21 = Out; bCaveExit21 = true; }
 			}
 	UE_LOG(LogRDCave16, Log, TEXT("RDCAVE16 (%d,%d) try %d tier %d: %d rooms (%d stairs), %d tunnels, %d portals, %d caps, %d joins failed (%d out of the set, %d no route, %d no opening, %d crossings refused, %d bends refused), %d rooms cut off; stairs tried %d (%d places without room)"), Coord.X, Coord.Y, Try, Tier, NumRooms,
 		CavePlaced16.Num() - NumRooms - CaveRuns16.Num(), CaveRuns16.Num(), Portals.Num(), CaveCaps16.Num(), Failed, FailOut, FailRoute, FailJoint, FailCross, FailBend, Cut, StairsTried, StairsNoRoom);

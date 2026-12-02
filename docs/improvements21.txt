@@ -1,0 +1,50 @@
+
+The cave inside the Broken Tower has holes in the floor mesh inside the tunnels.  The player falls through and is teleported back up.  Check all other caves for holes in the mesh inside the tunnels. Is there an algorithmic way to figure out if the procedurally generated terrain
+
+Inside the first room of caves, there should be a door or a dark cave opening that leads to the outside
+
+in the console, make an option to give much faster run speed in cities, just like in the wilderness
+
+in kethrys, the dancing fire VFX are causing the frame rate to drop below 30.  pick a different effect that doesn't cause as much slowdown.
+
+in kethrys, all of the vendors have the same name and model.  change this to match what's going on in brokenspire - the vendors should have different names, different models.  create new NPCs from existing ones by re-texturing old models with different clothing, differently colored clothing, different hairstyles, different heads and different equipment.  there should be 60 different newly available peasants for use for the city vendors in the city square.  the same condition exists in graymourne.
+
+when enabling closed structures, all of the town maps have a black background.  they should revert to their previous colored/textured background.
+
+when teleporting to graymourne, the fps drops below the target of 30, but then climbs above after a few minutes.  is this the volumetric fog?
+
+enable ability to put armor into the quick slots
+
+the lifts in heaven don't look like real elevators.  there should be double doors that slide open and a way to go either up or down if there are floors available in either direction
+
+in the city of heaven, some corners, floors, and panels in heaven have shimmering aberrations where the texture shifts constantly
+
+in the city of heaven, in citizens' homes, the floor of the lift shimmers and the texture shifts constantly
+
+vendors selling slashes don't provide custom icons for them.  these should have custom icons
+
+in heaven, some of the NPC body parts stick out of the vehicles (heads, feet, etc).  scale the vehicles large enough so that the biggest NPCs can fit into them.
+
+in the heaven towers, if the express lift isn't already at the floor you're on, there's no way to call it
+
+there is no collision layer for the cemetary gates in heaven
+
+when the DLSS Ultra Performance Upscaler (draws 33%) is active, change to Immersive Interiors, make the glass windows of heaven see-through, except for the towers and the building with the dungeon entrance, and remove all window coverings from all other cities.
+
+in heaven, the city mini-map still displays the archaic map symbols.  use the more modern ones for the mini-map only in that city.
+
+in every city, there are sleeping citizens that are still standing.  they should be laying down on the bed.  give the player the ability to wake up the citizen.
+
+in the city of graymourne, instead of having small boats, have large models of medieval ships that are capable of crossing the ocean, such as the Knarr, the Cog, the Hulk, Caravel and Carrack.  the player should be able to board these ships.
+
+in the city of graymourne, there should be vendors selling fish and other products of the sea.  make new food items and new assets if necessary.
+
+in the city of graymourne, there is no way to get inside the mill
+
+around the city of vell Morath, there are bushes that float in the air
+
+once all changes are done, test performance with the DLSS Ultra Performance Upscaler in immersive interiors game mode in the most crowded parts of the cities, the most crowded parts of the wilderness and compare that performance against previously logged performance without DLSS Ultra Performance Upscaler and log it in the performance MD file.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

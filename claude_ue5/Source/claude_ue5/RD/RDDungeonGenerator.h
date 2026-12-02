@@ -2853,6 +2853,16 @@ public:
 	/** a test's: the tiles of a set she can stand on, "x|y|z|owner" (world cm, the floor's height; the owner: its Rooms index, a
 	 *  tunnel's its own Junction entry, as GetCavePieces16's tunnel lines say) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") TArray<FString> GetCaveTiles16(FIntPoint Section) const;
+	/** the list of 2026-12-01 (RDCave21.cpp): a set's walkable points traced for holes: "summary|<points>|<tiles>|<along tunnels>|<holes>|<open>|<sphere
+	 *  missed>|<tunnels>", "mesh|<hole or void>:<mesh>|<n>", then up to 60 "<hole|void>|<tile|run>|<owner or run>|<x>|<y>|<z>|<complex z>|<simple z>|<sphere z>|<mesh>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave21") TArray<FString> ProbeCaveHoles21(FIntPoint Section, float Step = 50.f);
+	/** tests: the cave's way out in its first room (RDCave21.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Cave21") FString GetCaveExit21() const;
+	void TickCaveExit21();
+	bool bCaveExitDone21 = false;
+	int32 CaveExitKind21 = 0, CaveExitTries21 = 0;
+	FVector CaveExitAt21 = FVector::ZeroVector, CaveExitOut21 = FVector::ZeroVector;
+	TWeakObjectPtr<UStaticMeshComponent> CaveExitDark21;
 	/** a test's: the set seen from above (an orthographic capture Height cm over its floor looking down, the kit's colours unlit:
 	 *  the roofs over the camera are not drawn), written to a PNG; false if it could not be */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") bool CaptureAbove16(FIntPoint Section, const FString& Folder, const FString& File, float Height = 700.f, int32 Pixels = 2048);
