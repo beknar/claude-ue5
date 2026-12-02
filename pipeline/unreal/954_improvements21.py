@@ -204,6 +204,7 @@ def sea_items(g):
         d.set_editor_property("amount", float(X["amount"])); d.set_editor_property("icon", unreal.Name(X["icon"])); d.set_editor_property("looks", X["looks"])
         added.append(d)
     g.set_editor_property("items", its + added)
+    g.set_editor_property("sea_foods21", [unreal.Name(x["name"]) for x in SEA["items"]])          # (sold by the fishmonger alone)
     names |= mine
     recs = [r for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) not in mine]
     made = 0; skipped = []
@@ -255,7 +256,11 @@ def sea_stall(g):
 
 
 def slash_icons(g, keys):
-    def key(name): return "slash_" + str(name).split(" ")[0].lower()
+    # (the first word's letters only: "Headsman's Slash" is slash_headsman)
+    def key(name):
+        w = str(name).split(" ")[0].lower()
+        if w.endswith("'s"): w = w[:-2]
+        return "slash_" + "".join(ch for ch in w if ch.isalnum())
     its = list(g.get_editor_property("items")); n_it = 0; missing = set()
     for i in its:
         if i.get_editor_property("kind") != unreal.RDItemKind.SLASH: continue

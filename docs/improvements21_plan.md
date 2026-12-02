@@ -189,6 +189,8 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   foods (smoked herring, salted cod, eel, crab, oysters, mussels, a lobster, fish stew and the like; raw ones cooked at the oven) with
   pictures, their meshes from the packs already in the project (the docks' fish, crabs, lobster cages) on the stand's table.
 - Tests: `868 slashicons21`, `884 fish21 -Light`.
+- **What it found**: the sea foods, weight 0 so never in a chest, were still in every food stall's and store's stock by their kind (Brokenspire's food stall sold
+  fresh mackerel): they are the fishmonger's alone now (`SeaFoods21`). "Headsman's Slash" keyed its picture `slash_headsman's`: the keys are letters only.
 
 ### PR 8: sixty new peasants for the squares (item 10)
 

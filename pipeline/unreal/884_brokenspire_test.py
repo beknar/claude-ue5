@@ -11525,7 +11525,9 @@ def step_fish21():
     gm = res.get("graymourne", "0||").split("|")
     ok = ("error" not in res and all(v["there"] and v["icon"] == x["icon"] and v["weight"] == 0 and v["looks"] for x in SEA21["items"] for v in [its.get(x["name"], {"there": False})])
           and not res["icons_missing"] and all(v == "Oven" for v in res["recipes"].values()) and len(res["recipes"]) == 4
-          and res["brokenspire"].startswith("0|") and gm[0] == "1" and [x.split(":")[0] for x in gm[2].split(";")] == sells
+          and res["brokenspire"].startswith("0|") and gm[0] == "1"
+          # (the sea's goods are the fishmonger's alone: Brokenspire's food stall sells none of them)
+          and not any(x.split(":")[0] in {y["name"] for y in SEA21["items"]} for x in res["brokenspire"].split("|")[2].split(";") if x) and [x.split(":")[0] for x in gm[2].split(";")] == sells
           and res.get("panel") == "store" and "fishmonger" in res.get("prompt", "").lower() and "fishmonger" in res.get("title", "").lower()
           and res.get("buys") == sells and res["bought"]["ok"] and res["bought"]["count"] == 1 and res["bought"]["paid"] == res["bought"]["price"] > 0)
     step_result("fish21", ok, **res)

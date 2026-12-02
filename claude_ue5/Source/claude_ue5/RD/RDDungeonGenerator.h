@@ -3388,6 +3388,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") FString SeaStallTown21;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") int32 SeaStallTrade21 = -1;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TArray<FName> SeaStallItems21;
+	/** the list of 2026-12-01 (954 sea): every sea food of the map: sold by the fishmonger alone (no other stall nor store sells them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TArray<FName> SeaFoods21;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") FString SeaStallName21;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") FString SeaStallBody21;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TArray<FString> SeaStallShow21;

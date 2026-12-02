@@ -9628,7 +9628,7 @@ def step_slashicons21():
             if any(str(l).startswith("slash|") for l in c.get_inventory_lines()): tab = t; break
         res["tab"] = tab; yield from rwait(0.4)
         drawn = {str(x) for x in G["pc"].get_hud().get_art_drawn()}
-        want = {"slash_" + n.split(" ")[0].lower() for n in give}
+        want = {"slash_" + "".join(ch for ch in n.split(" ")[0].lower().removesuffix("'s") if ch.isalnum()) for n in give}          # (954's key: letters only)
         res["drawn"] = sorted(drawn & want)
         shot("slashicons21", "1280x720"); yield from rwait(1.2)
     except Exception as e_:

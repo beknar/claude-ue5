@@ -82,7 +82,7 @@ bool ARDSection::LayStall18(const FTownSpot& Sp)
 	if (Sp.Bld >= 0 && Generator->IsSeaStall21(Sp.Bld & 15))
 		for (const FString& L : Generator->SeaStallShow21)
 		{
-			TArray<FString> P; L.ParseIntoArray(P, TEXT(|));
+			TArray<FString> P; L.ParseIntoArray(P, TEXT("|"));
 			if (P.Num() < 5) continue;
 			AddPiece(FName(*P[0]), FTransform(FRotator(0, FCString::Atof(*P[4]), 0), FVector(FCString::Atof(*P[1]), FCString::Atof(*P[2]), FCString::Atof(*P[3]))) * St);
 		}

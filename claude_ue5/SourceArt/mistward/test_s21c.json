@@ -1,0 +1,30 @@
+{
+ "tag": "s21c",
+ "plan": [
+  "slashicons21"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "slashicons21",
+   "ok": true,
+   "items": 30,
+   "items_without": [],
+   "defs": 30,
+   "defs_without": [],
+   "tab": 4,
+   "drawn": [
+    "slash_ember",
+    "slash_storm",
+    "slash_void"
+   ]
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_s21c_slashicons21.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

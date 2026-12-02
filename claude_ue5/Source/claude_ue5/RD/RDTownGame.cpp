@@ -521,6 +521,7 @@ TArray<FName> ARDDungeonGenerator::TownStock() const
 	{
 		if (RDLowTier(It) > T) continue;
 		if (!CaveItemAllowed16(It)) continue;          // (the list of 2026-11-22's caves: their things are found or made, never sold (PR #117's review))
+		if (SeaFoods21.Contains(It.Name)) continue;          // (the list of 2026-12-01: the sea's goods are the fishmonger's alone)
 		const bool bScroll = It.Kind == ERDItemKind::Scroll;
 		// (a scroll of the last two tiers the game has reached: by its copy's tier (910's), else none past tier 6)
 		const int32 Ti = RDReachedTier(It, T);

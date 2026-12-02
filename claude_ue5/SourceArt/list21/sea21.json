@@ -1,0 +1,24 @@
+{
+ "_note": "the list of 2026-12-01 (docs/improvements21.txt): 'in the city of graymourne, there should be vendors selling fish and other products of the sea. make new food items and new assets if necessary'. 954 sea: each item a copy of its 'like' on every map of the game, weight 0 (never drawn in a chest: sold at Graymourne's fishmonger's stand and cooked at the oven), its own amount, picture and words; the cooked ones' recipes at the oven. The stand's table shows 'show' meshes (the docks' packs' fish, crabs, lobster cages).",
+ "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "heaven_tower", "martial_arts"],
+ "items": [
+  {"name": "Fresh Mackerel", "like": "Fish", "amount": 22, "icon": "food_fresh_mackerel", "looks": "A mackerel off this morning's boat, striped blue and silver. Eat it raw if you must; grilled is better."},
+  {"name": "Smoked Herring", "like": "Fish", "amount": 26, "icon": "food_smoked_herring", "looks": "Herring hung in the smokehouse until golden. Keeps for weeks."},
+  {"name": "Salted Cod", "like": "Jerky", "amount": 30, "icon": "food_salted_cod", "looks": "A side of cod packed in salt, stiff as a board: the sailors' bread."},
+  {"name": "Eel", "like": "Fish", "amount": 24, "icon": "food_eel", "looks": "A harbour eel, still glistening. Graymourne bakes them in pies."},
+  {"name": "Crab", "like": "Fish", "amount": 28, "icon": "food_crab", "looks": "A shore crab, boiled red, cracked open at the claws."},
+  {"name": "Lobster", "like": "Fish", "amount": 30, "icon": "food_lobster", "looks": "A live lobster from the cages under the piers. Boil it before you eat it."},
+  {"name": "Oysters", "like": "Fruit", "amount": 26, "icon": "food_oysters", "looks": "A dozen oysters from the rocks past the sea wall, shucked."},
+  {"name": "Mussels", "like": "Fruit", "amount": 24, "icon": "food_mussels", "looks": "A pail of black mussels scraped off the piers' piles."},
+  {"name": "Grilled Mackerel", "like": "Well Done Steak", "amount": 55, "icon": "food_grilled_mackerel", "looks": "Mackerel grilled over the coals, its skin crackling.",
+   "parts": [["Fresh Mackerel", ["Fresh Mackerel"], 1]]},
+  {"name": "Boiled Lobster", "like": "Well Done Steak", "amount": 70, "icon": "food_boiled_lobster", "looks": "A whole lobster boiled scarlet, the port's feast.",
+   "parts": [["Lobster", ["Lobster"], 1]]},
+  {"name": "Fish Stew", "like": "Travel Cake", "amount": 65, "icon": "food_fish_stew", "looks": "A pot of fish, mussels and onions stewed in their broth.",
+   "parts": [["Fish", ["Fresh Mackerel", "Fish", "Salted Cod", "Smoked Herring"], 1], ["Shellfish", ["Mussels", "Oysters", "Crab"], 1]]},
+  {"name": "Eel Pie", "like": "Travel Cake", "amount": 60, "icon": "food_eel_pie", "looks": "Graymourne's eel pie under a thick crust, black pepper and all.",
+   "parts": [["Eel", ["Eel"], 1], ["Bread", ["Bread"], 1]]}
+ ],
+ "stall": {"town": "Graymourne", "trade": 5, "keeper_calling": "who sells what the sea gives",
+           "sells": ["Fresh Mackerel", "Smoked Herring", "Salted Cod", "Eel", "Crab", "Lobster", "Oysters", "Mussels", "Fish Stew", "Eel Pie"]}
+}

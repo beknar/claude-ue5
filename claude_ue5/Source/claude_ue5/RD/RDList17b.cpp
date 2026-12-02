@@ -171,6 +171,7 @@ TArray<FName> ARDDungeonGenerator::StallStock17(int32 Trade, bool* bAllFit, bool
 	{
 		if (!StallSells17(Trade, It) || !CaveItemAllowed16(It) || PriceOf(It.Name) <= 0) continue;
 		if (bRecipes14 && IsLockedRecipe14(It.Name)) continue;          // (what only a found recipe makes is not sold)
+		if (SeaFoods21.Contains(It.Name)) continue;          // (the list of 2026-12-01: the sea's goods are the fishmonger's alone)
 		Pool.Add(&It);
 	}
 	// (the town's own tier, else the nearest tier below that the trade holds any of: an item of the band copies (910's potions, food and
