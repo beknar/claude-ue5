@@ -212,6 +212,8 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - `896 ships` imports them as `Port.Ship21.<kind>`; each pier's ship a different kind; a gangplank from the pier to the deck. She walks
   aboard, the decks and the hold; the ships sit at the water at their draught (the harbour's bed under them is lowered where they lie).
 - Tests: `884 ships21 -Light` (each ship boarded by the gangplank, its decks and hold walked, no fall; a picture of each).
+- **What it found**: the ships were laid with `AddPiece`'s last argument true, which forces no collision: she reached each gangway
+  3.5 m under the deck, in the water, and fell through the holds. The hulls and the gangplank collide now; the rig does not.
 
 ### PR 10: the Shipping package and the frame rate with DLSS Ultra Performance (item 46)
 

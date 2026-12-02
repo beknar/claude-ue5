@@ -1,0 +1,136 @@
+{
+ "tag": "p21d",
+ "plan": [
+  "ships21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "ships21",
+   "ok": true,
+   "ships": [
+    {
+     "kind": "Cog",
+     "at": [
+      9923430,
+      -12722,
+      50
+     ],
+     "yaw": 180.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 0.52,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Hulk",
+     "at": [
+      9923635,
+      -6095,
+      60
+     ],
+     "yaw": 0.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 0.55,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Caravel",
+     "at": [
+      9923332,
+      427,
+      50
+     ],
+     "yaw": 0.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 1.24,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Carrack",
+     "at": [
+      9923981,
+      7205,
+      0
+     ],
+     "yaw": 180.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 0.53,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Knarr",
+     "at": [
+      9923037,
+      13439,
+      -110
+     ],
+     "yaw": 180.0,
+     "plank_m": 2.84,
+     "plank_deg": -16.8,
+     "boarded": {
+      "to_m": 0.26,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 25
+     }
+    }
+   ],
+   "count": 5,
+   "kinds": [
+    "Caravel",
+    "Carrack",
+    "Cog",
+    "Hulk",
+    "Knarr"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_p21d_ships21_Cog.png",
+  "bs_p21d_ships21_Hulk.png",
+  "bs_p21d_ships21_Caravel.png",
+  "bs_p21d_ships21_Carrack.png",
+  "bs_p21d_ships21_hold.png",
+  "bs_p21d_ships21_Knarr.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

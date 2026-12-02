@@ -89,14 +89,15 @@ bool ARDSection::ShipBuild21(const FTownSpot& Sp)
 {
 	FTransform Xf; FVector2D H; FString K; FVector Pa, Pb;
 	if (!ShipXf21(Sp, Xf, H, K, Pa, Pb)) return false;
-	AddPiece(FName(*FString::Printf(TEXT("Ship21.%s.Hull"), *K)), Xf, true);
+	// (AddPiece's last argument forces no collision: the hull and the gangplank collide (she walks their decks, rails and hold), the rig not)
+	AddPiece(FName(*FString::Printf(TEXT("Ship21.%s.Hull"), *K)), Xf, false);
 	AddPiece(FName(*FString::Printf(TEXT("Ship21.%s.Rig"), *K)), Xf, true);
 	// (the gangplank: its origin at its pier end on its underside, along +X, 600 cm long and 11 cm thick: its top meets the pier's)
 	const FRDPiece* Gp = Generator->Piece(TEXT("Ship21.Gangplank"));
 	const float Gl = Gp ? FMath::Max((float)Gp->Size.X, 1.f) : 600.f, Gt = Gp ? (float)Gp->Size.Z : 11.f;
 	const FVector D = Pb - Pa;
 	const FRotator Ro = D.Rotation();
-	AddPiece(TEXT("Ship21.Gangplank"), FTransform(Ro, Pa - Ro.RotateVector(FVector(0, 0, Gt)), FVector(D.Size() / Gl, 1.f, 1.f)), true);
+	AddPiece(TEXT("Ship21.Gangplank"), FTransform(Ro, Pa - Ro.RotateVector(FVector(0, 0, Gt)), FVector(D.Size() / Gl, 1.f, 1.f)), false);
 	return true;
 }
 
