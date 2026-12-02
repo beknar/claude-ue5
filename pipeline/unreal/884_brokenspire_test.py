@@ -11656,6 +11656,37 @@ def step_fish21():
 STEPS["fish21"] = step_fish21
 
 
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 9: Graymourne's ships
+SHIPS21 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list21", "ships21.json"), encoding="utf-8"))
+
+
+def ships21():
+    out = []
+    for l in G["gen"].get_ships21():
+        p = str(l).split("|")
+        a = [float(x) for x in p[7].split(",")]; b = [float(x) for x in p[8].split(",")]
+        out.append({"kind": p[0], "at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4]), "half": (float(p[5]), float(p[6])),
+                    "plank_a": V(*a), "plank_b": V(*b), "pier": int(p[9])})
+    return out
+
+
+def ship_world(s, local):
+    """a point of a ship's frame (ships21.json's: the origin on its waterline, the bow +X) in the world, its raise taken in"""
+    c, sn = math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"]))
+    return V(s["at"].x + local[0] * c - local[1] * sn, s["at"].y + local[0] * sn + local[1] * c, s["at"].z + local[2])
+
+
+def walk_to(target, seconds, done_r=60.0):
+    """she walks straight at a point (pushed every frame), the lowest she went and whether she got there"""
+    t0 = time.time(); low = 1e9
+    while time.time() - t0 < seconds:
+        at = G["pawn"].get_actor_location(); low = min(low, at.z)
+        d = V(target.x - at.x, target.y - at.y, 0); n = math.hypot(d.x, d.y)
+        if n < done_r: break
+        G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0); yield
+    return low
+
+
 def step_ships21():
     """the list of 2026-12-01: "in graymourne, add large ships such as the knarr, cog, hulk, caravel and carrack that the player can
     board" (955 ships, RD/RDPort21.cpp): Graymourne's five piers each moor a ship, five kinds; each ship boarded by its gangplank from
