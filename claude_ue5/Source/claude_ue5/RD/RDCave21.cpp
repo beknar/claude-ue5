@@ -2,9 +2,11 @@
 //   "The cave inside the Broken Tower has holes in the floor mesh inside the tunnels. The player falls through and is teleported back up.
 //   Check all other caves for holes in the mesh inside the tunnels. Is there an algorithmic way to figure out if the procedurally generated
 //   terrain [has holes]": ProbeCaveHoles21 traces every walkable point of a set (every tile a room or tunnel owns, and each tunnel's walk
-//   width across its line every Step cm, its ends included) down three ways: against the triangles (what is drawn), against simple
-//   collision (what her capsule meets) and with a small sphere swept as her feet would be. A point the triangles hold but the simple
-//   collision does not is a hole she falls through; one where nothing is met within 80 cm of the plan's floor is open to the void.
+//   width across its line every Step cm, its ends included) down three ways: against complex collision (the collision mesh's triangles:
+//   a tunnel copy's are its LOD 1, a tenth of what is drawn), against simple collision (what her capsule meets) and with a small sphere
+//   swept as her feet would be. A point complex collision holds and simple does not is a hole she falls through; one where nothing is
+//   met within 80 cm of the plan's floor is open to the void. It measures the collision of the world it runs in: in the editor every
+//   piece's collision is cooked, so it cannot see the packaged game's fault (the bent pieces' collision not cooked there: 945 cpu21).
 //   "Inside the first room of caves, there should be a door or a dark cave opening that leads to the outside": the first room's first
 //   capped opening of the start set (RDCave16.cpp records it) takes the tower mouth's dark arch over its cap, or, every opening taken by
 //   a tunnel (the cave level's own start room), a dark opening against the room's flattest stretch of wall; F before it takes her out to
@@ -145,8 +147,9 @@ TArray<FString> ARDSection::CaveHoles21(float Step) const
 bool ARDSection::CaveWallExit21(FVector& Face, FVector& OutDir) const
 {
 	// (the first room's flattest stretch of rock wall in reach of its floor: rays from the middle of its walkable tiles, 1.5 m up, 32 ways;
-	// a wall 4 m off or more, facing back along the ray, the floor 1.5 m before it the room's own; its flatness the farthest of nine rays'
-	// hits over a 2.4 x 1.9 m patch round it from the wall's plane; the flattest under 90 cm)
+	// a wall 4 m off or more, facing back along the ray, the floor 1.5 m before it the room's own; its flatness the farthest of twelve rays'
+	// hits over the opening's own 2.6 x 3 m (40 cm to 3 m over the floor) from the wall's plane; the flattest under 90 cm. Only the
+	// cave's own shell counts as wall (PR #172's review: a container's flat front 4 m out, pushed to the wall, could have won))
 	UWorld* W = GetWorld();
 	if (!Generator || !W || CavePlaced16.Num() == 0) return false;
 	const float S = Generator->TileSize;
@@ -169,16 +172,18 @@ bool ARDSection::CaveWallExit21(FVector& Face, FVector& OutDir) const
 		const FVector D = FRotator(0.f, K * 360.f / 32.f, 0.f).Vector();
 		FHitResult H;
 		if (!W->LineTraceSingleByChannel(H, O, O + D * 3000.f, ECC_Visibility, Q)) continue;
+		auto Shell = [this](const FHitResult& X) { return X.GetComponent() && CaveComps16.Contains(Cast<USceneComponent>(X.GetComponent())); };
+		if (!Shell(H)) continue;
 		const FVector Nrm = FVector(H.ImpactNormal.X, H.ImpactNormal.Y, 0.f).GetSafeNormal();
 		if (H.Distance < 400.f || FMath::Abs(H.ImpactNormal.Z) > 0.4f || FVector::DotProduct(Nrm, -D) < 0.5f) continue;
 		const FVector Tn(-Nrm.Y, Nrm.X, 0.f);
 		float Dev = 0.f; bool bAll = true;
-		for (const float A : { -120.f, 0.f, 120.f })
-			for (const float Bz : { -110.f, 0.f, 80.f })
+		for (const float A : { -130.f, 0.f, 130.f })
+			for (const float Bz : { -110.f, 0.f, 80.f, 150.f })
 			{
 				const FVector Aim = H.ImpactPoint + Tn * A + FVector(0.f, 0.f, Bz);
 				FHitResult H2;
-				if (!W->LineTraceSingleByChannel(H2, O, O + (Aim - O).GetSafeNormal() * 3500.f, ECC_Visibility, Q)) { bAll = false; break; }
+				if (!W->LineTraceSingleByChannel(H2, O, O + (Aim - O).GetSafeNormal() * 3500.f, ECC_Visibility, Q) || !Shell(H2)) { bAll = false; break; }
 				Dev = FMath::Max(Dev, FMath::Abs((float)FVector::DotProduct(H2.ImpactPoint - H.ImpactPoint, Nrm)));
 			}
 		if (!bAll) continue;
@@ -226,6 +231,8 @@ void ARDDungeonGenerator::TickCaveExit21()
 	else if (S->CaveWallExit21(Face, Out)) CaveExitKind21 = 2;
 	else
 	{
+		// (tried again for a second or so (a ray can start on a monster walking by): then the circle stays (PR #172's review))
+		if (++CaveExitTries21 < 60) return;
 		bCaveExitDone21 = true;
 		UE_LOG(LogRDCave21, Warning, TEXT("RDCAVE21 the first room has no opening free and no flat wall for the way out: the circle stays"));
 		return;

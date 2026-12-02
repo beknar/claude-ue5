@@ -106,7 +106,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - **A way out in the first room**: one of room 0's capped openings gets the mouth's dark opening (`CaveDarkMesh15`), and F there takes her
   out to the tower (`ReturnToTown`), with its prompt. If room 0 has no free opening the planner keeps one.
 - Tests: `868 cave21holes,cave21exit -lv caves` (the probe in play on several keys; the exit walked to and used), `cave16`, `cave15`.
-- **What it found**: in the editor the probe (24 sets, 354,459 points) found every floor solid, 48 tunnel walks and 16 runs across
+- **What it found**: in the editor the probe (17 sets, 354,459 points: collision against collision) found every floor solid, 48 tunnel walks and 16 runs across
   the borders no fall. The holes are the packaged game's: list 20's Development package, played into the cave, logged 258 times that
   the tunnels' and floor strips' triangles "cannot be accessed at runtime on a mesh that isn't flagged as Allow CPU Access": a bent
   spline mesh's collision is cooked in play from its triangles, which a cooked game keeps only with that flag, so every tunnel piece

@@ -2860,7 +2860,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Cave21") FString GetCaveExit21() const;
 	void TickCaveExit21();
 	bool bCaveExitDone21 = false;
-	int32 CaveExitKind21 = 0;
+	int32 CaveExitKind21 = 0, CaveExitTries21 = 0;
 	FVector CaveExitAt21 = FVector::ZeroVector, CaveExitOut21 = FVector::ZeroVector;
 	TWeakObjectPtr<UStaticMeshComponent> CaveExitDark21;
 	/** a test's: the set seen from above (an orthographic capture Height cm over its floor looking down, the kit's colours unlit:

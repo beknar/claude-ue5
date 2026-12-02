@@ -9435,8 +9435,9 @@ def step_cave21exit():
     the start set's first room has the way out: the dark arch laid over one of its capped openings, or against its flattest stretch of
     wall when tunnels take every opening (the cave level's own start room), inside the room (its middle in the
     room's own floor tiles' reach), no way-back circle; she walks to it from the room's middle along the tile path (no fall); before it F's
-    prompt names the way back (the Broken Tower), and F takes her out (a dry run: the travel recorded as "town"); four seeds; a picture of
-    the arch from the room for each"""
+    prompt names the way back (the game instance's way-back town: Brokenspire in the editor), and F takes her out (a dry run: the
+    travel recorded as "town"); the opening's foot and the way back on the room's own floor; four session seeds (the start set and its
+    way out are the level's own and a restart keeps them: the four read one laid exit); a picture of the arch from the room for each"""
     g = G["gen"]; res = {"runs": []}; quiet(True)
     try:
         for seed in (0, 13421, 13422, 13423):
@@ -9448,6 +9449,8 @@ def step_cave21exit():
                 face = V(float(ex[1]), float(ex[2]), float(ex[3])); out = V(float(ex[4]), float(ex[5]), 0.0); wb = V(float(ex[6]), float(ex[7]), float(ex[8]))
                 S = g.get_section(I2(0, 0))
                 r["room_of_way_back"] = S.room_at(wb)
+                # (the opening's foot on the room's own floor (PR #172's review: only the way back's room was asked))
+                r["room_of_face"] = S.room_at(V(face.x - out.x * 50.0, face.y - out.y * 50.0, face.z))
                 # (walked there along the game's path from where she starts)
                 p0 = G["pawn"].get_actor_location(); r["start_room"] = S.room_at(p0)
                 path = [V(p.x, p.y, p.z) for p in S.find_path_world(p0, wb)]
@@ -9487,7 +9490,7 @@ def step_cave21exit():
         except Exception: pass
     def good(r):
         ex = r["exit"]
-        return (ex[0] == "1" and ex[9] == "1" and ex[10] == "0" and r.get("room_of_way_back") == r.get("start_room") and r.get("walked_to_m", 99) < 2.0 and not r.get("fell")
+        return (ex[0] == "1" and ex[9] == "1" and ex[10] == "0" and r.get("room_of_way_back") == r.get("start_room") == r.get("room_of_face") and r.get("walked_to_m", 99) < 2.0 and not r.get("fell")
                 and "return" in r.get("prompt", "").lower() and r.get("travel") == "town")
     ok = "error" not in res and len(res["runs"]) == 4 and all(good(r) for r in res["runs"])
     step_result("cave21exit", ok, **res)

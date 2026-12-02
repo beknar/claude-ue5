@@ -247,14 +247,6 @@ public static class RDWin {
             "    picture: $(if (Test-Path $png) { $png } else { 'none' })"
             $ok = $ok -and $lines.Count -gt 0 -and $lines[-1] -eq "result|ok"
         }
-        # (the list of 2026-12-01: a Development game's log names every mesh whose collision it could not cook in play; the caves'
-        #  bent tunnels and floors were all of them in list 20's package (258 in the cave's first set: no floor to stand on, the
-        #  user's "holes"; 945 cpu21). Any such line fails the run)
-        if ($Config -eq "Development") {
-            $glog = Join-Path $Out "Windows\claude_ue5\Saved\Logs\claude_ue5.log"
-            $tri = if (Test-Path $glog) { @(Select-String -Path $glog -Pattern "GetPhysicsTriMeshData: Triangle data from '([^']+)'") } else { @() }
-            if ($tri.Count) { "    collision not cooked ($($tri.Count)): $(($tri | ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique) -join ', ')"; $ok = $false }
-        }
         if ($run.wild) {
             # (its lines: "stage|<name>|ok/FAILED|<measured>", "mem|<s>|<MB>|<km>|<chunks>|<fps>", the last "result|ok"; the game
             #  is stopped once the result is written, so "alive" is not asked of it)
@@ -264,6 +256,15 @@ public static class RDWin {
             $alive = $alive -or $ok
             & $putSaves; $savesTaken = $false
             "    the game's saves put back as they were"
+        }
+        # (the list of 2026-12-01: a Development game's log names every mesh whose collision it could not cook in play; the caves'
+        #  bent tunnels and floors were all of them in list 20's package (258 in the cave's first set: no floor to stand on, the
+        #  user's "holes"; 945 cpu21). Any such line fails the run; after the wild run's own result (PR #172's review: it set $ok
+        #  anew), and only from a log this run's game wrote (one that never started left the last run's))
+        if ($Config -eq "Development") {
+            $glog = Join-Path $Out "Windows\claude_ue5\Saved\Logs\claude_ue5.log"
+            $tri = if ((Test-Path $glog) -and (Get-Item $glog).LastWriteTime -ge $t0) { @(Select-String -Path $glog -Pattern "GetPhysicsTriMeshData: Triangle data from '([^']+)'") } else { @() }
+            if ($tri.Count) { "    collision not cooked ($($tri.Count)): $(($tri | ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique) -join ', ')"; $ok = $false }
         }
         if ($run.disp) {
             # (the list of 2026-11-30: what the game said it shows; Fullscreen 2560 x 1440 still lists the screen's own size; Windowed
