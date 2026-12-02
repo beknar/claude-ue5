@@ -1,0 +1,129 @@
+{
+ "tag": "s21e",
+ "plan": [
+  "fish21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "fish21",
+   "ok": true,
+   "items": {
+    "Fresh Mackerel": {
+     "there": true,
+     "icon": "food_fresh_mackerel",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Smoked Herring": {
+     "there": true,
+     "icon": "food_smoked_herring",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Salted Cod": {
+     "there": true,
+     "icon": "food_salted_cod",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Eel": {
+     "there": true,
+     "icon": "food_eel",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Crab": {
+     "there": true,
+     "icon": "food_crab",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Lobster": {
+     "there": true,
+     "icon": "food_lobster",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Oysters": {
+     "there": true,
+     "icon": "food_oysters",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Mussels": {
+     "there": true,
+     "icon": "food_mussels",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Grilled Mackerel": {
+     "there": true,
+     "icon": "food_grilled_mackerel",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Boiled Lobster": {
+     "there": true,
+     "icon": "food_boiled_lobster",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Fish Stew": {
+     "there": true,
+     "icon": "food_fish_stew",
+     "weight": 0.0,
+     "looks": true
+    },
+    "Eel Pie": {
+     "there": true,
+     "icon": "food_eel_pie",
+     "weight": 0.0,
+     "looks": true
+    }
+   },
+   "icons_missing": [],
+   "recipes": {
+    "Grilled Mackerel": "Oven",
+    "Boiled Lobster": "Oven",
+    "Fish Stew": "Oven",
+    "Eel Pie": "Oven"
+   },
+   "brokenspire": "0|The food stall|Field Mushrooms:4;Fish:4;Cheese:4;Wild Honey:4;Wild Apples:4;Wild Plums:4;Bird's Eggs:4;Bread:4;Morels:4;Pumpkin:4;Wild Berries:4;Grapes:4;Eggs:4;Frostleaf Stew:4;Sandroot Cooler:4",
+   "graymourne": "1|The fishmonger's stand|Fresh Mackerel:4;Smoked Herring:4;Salted Cod:4;Eel:4;Crab:4;Lobster:4;Oysters:4;Mussels:4",
+   "stands": 1,
+   "show": [
+    6,
+    6
+   ],
+   "prompt": "trade at the fishmonger's stand",
+   "panel": "store",
+   "title": "The fishmonger's stand",
+   "buys": [
+    "Fresh Mackerel",
+    "Smoked Herring",
+    "Salted Cod",
+    "Eel",
+    "Crab",
+    "Lobster",
+    "Oysters",
+    "Mussels"
+   ],
+   "bought": {
+    "item": "Fresh Mackerel",
+    "ok": true,
+    "price": 4,
+    "paid": 4,
+    "count": 1
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_s21e_fish21_store.png",
+  "bs_s21e_fish21_stand.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}
