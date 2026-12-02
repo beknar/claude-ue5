@@ -37,3 +37,9 @@ The city is a wilderness town on `brokenspire` with the port plan (`FRDWildTown:
 - **A vault took its mesh's material, not its piece's** (`RDCeilings.cpp`): the damp concrete reached the floors and walls but not the vaults over them (gd2). A piece's `Material` comes first now; only rooms built by the dungeon's shell have vaults, so the towns are unchanged.
 - **The saved start section keeps the castle's great-hall furniture** (throne, carpet, banners) whatever the theme: as The War Engine's.
 - **The drowned**: none of the castle's 56 kinds comes from the sea. Underwater Odyssey's crew have every clip on their own skeletons; the Monsters Underwater Pack's fish-men are on the UE4 mannequin rig with only rifle locomotion: they play the Fantasy Pack's idle, walk, warrior swings, hits and deaths (`compat`, as The War Engine's robots). The deepman's shell is a part (`FRDMonsterDef::Parts`).
+
+## The ships (the list of 2026-12-01, PR 9: `955 ships`, `RD/RDPort21.cpp`, `884 ships21`)
+
+- **`AddPiece`'s last argument forces no collision**: true laid the hulls and gangplanks with none (she walked the gangplank into the water and through the holds); the mill's stair had the same slip in PR 6. Check what a piece is laid with, not only its mesh's collision.
+- **A ship rides at its hold's floor**: the harbour's water is one sheet at the waterline and would show inside a hold below it; each ship is raised so its hold's floor is 10 cm over the water (moored empty, riding light).
+- **A branch's untracked copies block its checkout**: a file made in the main tree before its branch committed it stops `git checkout` (quietly with `-q`); compare its hash with the branch's before removing it.

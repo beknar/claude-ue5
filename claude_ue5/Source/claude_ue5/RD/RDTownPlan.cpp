@@ -1192,8 +1192,13 @@ void ARDSection::PlanTown(FRandomStream& R)
 			{
 				const int32 Pv = Hv0 + 10 + K * ((Hv1 - Hv0 - 22) / 4);
 				FTownSpot Pr; Pr.Kind = TS_Pier; Pr.At = Wp(Hu0, Pv + 1.f); Pr.Yaw = AlongU; Pr.Bld = K; TownSpots.Add(Pr);
-				const bool bLeft = (K % 2) == 0;
-				FTownSpot Sh; Sh.Kind = TS_Ship; Sh.At = Wp(Hu0 + 8.f + RP.FRandRange(-1.5f, 1.5f), bLeft ? Pv - 2.6f : Pv + 4.6f); Sh.Yaw = AlongU + (RP.RandBool() ? 0.f : 180.f); TownSpots.Add(Sh);
+				// (the list of 2026-12-01: with 955's ships every ship on the pier's +V side and every rowboat on its other (two ships
+				// across one gap would not fit), the ship's pier its Bld (RDPort21.cpp places it by its size); the draws as before)
+				const bool bShips21 = Generator->Ships21.Num() > 0;
+				const bool bLeft = bShips21 ? false : (K % 2) == 0;
+				FTownSpot Sh; Sh.Kind = TS_Ship; Sh.At = Wp(Hu0 + 8.f + RP.FRandRange(-1.5f, 1.5f), bLeft ? Pv - 2.6f : Pv + 4.6f); Sh.Yaw = AlongU + (RP.RandBool() ? 0.f : 180.f);
+				if (bShips21) Sh.Bld = K;
+				TownSpots.Add(Sh);
 				FTownSpot Bt; Bt.Kind = TS_Boat; Bt.At = Wp(Hu0 + 3.f + RP.FRandRange(0.f, 6.f), bLeft ? Pv + 3.3f : Pv - 1.3f); Bt.Yaw = AlongU + RP.FRandRange(-25.f, 25.f); TownSpots.Add(Bt);
 				for (int32 J = 0; J < 2; ++J) { FTownPost Sa; Sa.Role = ERDTownRole::Sailor; Sa.At = Wp(Hu0 + 4.f + J * 8.f, Pv + 1.f); Sa.Yaw = AlongU + (J ? 0.f : 180.f); Sa.Wander = 400.f; Sa.Index = Sl++; TownPosts.Add(Sa); }
 			}

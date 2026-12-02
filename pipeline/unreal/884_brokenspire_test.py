@@ -3060,7 +3060,7 @@ def step_port():
         res["pier_walk"] = {"z_on_deck": round(z0), "z_min_pushed": round(zmin), "on_ground": G["pawn"].get_editor_property("character_movement").is_moving_on_ground()}
         # (nothing grows on a pier: every instance on the first pier's deck that is not the port's own (884 gm1's picture had
         # grass and flowers on them))
-        own = ("Gangway", "Pier_Pilings", "Mooring", "VikingBoat", "SmallBoat", "Collider", "Cube", "Castle_Stone_Wall")
+        own = ("Gangway", "Pier_Pilings", "Mooring", "VikingBoat", "SmallBoat", "Collider", "Cube", "Castle_Stone_Wall", "Ship21")          # (the list of 2026-12-01's ships and gangplanks: the port's own)
         on = {}
         for c in isms(S):
             m_ = c.get_editor_property("static_mesh")
@@ -3167,7 +3167,7 @@ def step_port():
     ok = (res["sea_north_m"] is not None and res["sea_north_m"] < 1500 and res["plan"] == 3 and sh is not None and res["sluice_house"]["from_middle_m"] < 120
           and "sewers" in res["dungeon_level"] and res["harbour_water"]
           and sk.get("pier", 0) == 5 and sk.get("ship", 0) == 5 and sk.get("boat", 0) == 5 and sk.get("wreck", 0) == 2 and sk.get("gibbet", 0) == 3 and sk.get("body", 0) >= 8 and sk.get("dock props", 0) >= 3
-          and pc_["SM_Gangway_01"] >= 5 * 14 and pc_["SM_VikingBoat_01a"] == 5 and pc_["SM_SmallBoat"] == 5 and pc_["SM_BrokenShip"] == 2 and pc_["SM_Sewer_Tube_Gate_01a"] == 1
+          and pc_["SM_Gangway_01"] >= 5 * 14 and (pc_["SM_VikingBoat_01a"] == 5 or (len(G["gen"].get_ships21()) == 5 and pc_["SM_VikingBoat_01a"] == 0)) and pc_["SM_SmallBoat"] == 5 and pc_["SM_BrokenShip"] == 2 and pc_["SM_Sewer_Tube_Gate_01a"] == 1
           and k.get("warehouse", 0) >= 3 and k.get("store", 0) == 3 and all(k.get(t, 0) == 1 for t in ("smithy", "healer", "storehouse", "tavern", "barracks", "temple"))
           and k.get("cathedral", 0) == 0 and k.get("foundry", 0) == 0 and res["homes"]["all"] >= 40
           and all(e["with_rooms"] == e["n"] and e["with_door"] == e["n"] for e in per.values()) and n_cont > 100
@@ -11712,3 +11712,98 @@ def step_vendors21():
 
 
 STEPS["vendors21"] = step_vendors21
+
+
+# ================================================================================================ the list of 2026-12-01 (docs/improvements21.txt), PR 9: Graymourne's ships
+SHIPS21 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list21", "ships21.json"), encoding="utf-8"))
+
+
+def ships21():
+    out = []
+    for l in G["gen"].get_ships21():
+        p = str(l).split("|")
+        a = [float(x) for x in p[7].split(",")]; b = [float(x) for x in p[8].split(",")]
+        out.append({"kind": p[0], "at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4]), "half": (float(p[5]), float(p[6])),
+                    "plank_a": V(*a), "plank_b": V(*b), "pier": int(p[9])})
+    return out
+
+
+def ship_world(s, local):
+    """a point of a ship's frame (ships21.json's: the origin on its waterline, the bow +X) in the world, its raise taken in"""
+    c, sn = math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"]))
+    return V(s["at"].x + local[0] * c - local[1] * sn, s["at"].y + local[0] * sn + local[1] * c, s["at"].z + local[2])
+
+
+def walk_to(target, seconds, done_r=60.0):
+    """she walks straight at a point (pushed every frame), the lowest she went and whether she got there"""
+    t0 = time.time(); low = 1e9
+    while time.time() - t0 < seconds:
+        at = G["pawn"].get_actor_location(); low = min(low, at.z)
+        d = V(target.x - at.x, target.y - at.y, 0); n = math.hypot(d.x, d.y)
+        if n < done_r: break
+        G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0); yield
+    return low
+
+
+def step_ships21():
+    """the list of 2026-12-01: "in graymourne, add large ships such as the knarr, cog, hulk, caravel and carrack that the player can
+    board" (955 ships, RD/RDPort21.cpp): Graymourne's five piers each moor a ship, five kinds; each ship boarded by its gangplank from
+    the pier (walked: she ends on its deck, 30 cm or less off the deck's height, inside its hull's box, never in the water on the way),
+    and for the ships with a hold, walked down the hatch's stair from the deck (she ends at the hold's floor); a picture of each from its pier and one of a hold"""
+    g = G["gen"]; res = {"ships": []}; quiet(True)
+    try:
+        yield from to_town("Graymourne"); refresh(); g = G["gen"]
+        yield from rwait(3.0)
+        sh = ships21(); res["count"] = len(sh); res["kinds"] = sorted(s["kind"] for s in sh)
+        water = section().get_actor_location().z - 110.0
+        for s in sh:
+            J_ = SHIPS21["ships"][s["kind"]]
+            r = {"kind": s["kind"], "at": [round(s["at"].x), round(s["at"].y), round(s["at"].z)], "yaw": s["yaw"]}
+            # (her on the pier 2 m back from the plank, walked up it onto the deck)
+            a, b = s["plank_a"], s["plank_b"]
+            d = V(b.x - a.x, b.y - a.y, 0); n = math.hypot(d.x, d.y) or 1.0
+            r["plank_m"] = round(math.hypot(b.x - a.x, b.y - a.y) / 100.0, 2); r["plank_deg"] = round(math.degrees(math.atan2(b.z - a.z, n)), 1)
+            put(V(a.x - d.x / n * 200.0, a.y - d.y / n * 200.0, a.z + 100.0), yaw=math.degrees(math.atan2(d.y, d.x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+            # (a picture of it from the pier)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(s["at"].y - a.y, s["at"].x - a.x))))
+            G["pawn"].set_actor_hidden_in_game(True); yield from wait(0.6); shot(f"ships21_{s['kind']}", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            onto = V(b.x + d.x / n * 150.0, b.y + d.y / n * 150.0, b.z)
+            low = yield from walk_to(onto, 10.0)
+            at = G["pawn"].get_actor_location()
+            loc = [(at.x - s["at"].x) * math.cos(math.radians(-s["yaw"])) - (at.y - s["at"].y) * math.sin(math.radians(-s["yaw"])),
+                   (at.x - s["at"].x) * math.sin(math.radians(-s["yaw"])) + (at.y - s["at"].y) * math.cos(math.radians(-s["yaw"]))]
+            feet = at.z - 90.0
+            r["boarded"] = {"to_m": round(math.hypot(at.x - onto.x, at.y - onto.y) / 100.0, 2), "feet_over_deck": round(feet - b.z),
+                            "inside": abs(loc[0]) < s["half"][0] and abs(loc[1]) < s["half"][1], "lowest_feet_over_water": round(low - 90.0 - water)}
+            # (the hold: down the hatch's stair from its head on the deck)
+            hs = next((x for x in J_["stairs"] if x["name"].endswith("_hatch")), None)
+            if hs:
+                head = ship_world(s, hs["head_ue_cm"]); foot = ship_world(s, hs["foot_ue_cm"])
+                hd = V(foot.x - head.x, foot.y - head.y, 0); hn = math.hypot(hd.x, hd.y) or 1.0
+                put(V(head.x - hd.x / hn * 60.0, head.y - hd.y / hn * 60.0, head.z + 100.0), yaw=math.degrees(math.atan2(hd.y, hd.x)))
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+                yield from walk_to(V(foot.x + hd.x / hn * 120.0, foot.y + hd.y / hn * 120.0, foot.z), 8.0)
+                at = G["pawn"].get_actor_location()
+                r["hold"] = {"feet_over_floor": round(at.z - 90.0 - foot.z), "floor_over_water": round(foot.z - water)}
+                if s["kind"] == "Carrack":
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(hd.y, hd.x))))
+                    yield from wait(0.6); shot("ships21_hold", "1280x720"); yield from rwait(1.2)
+            res["ships"].append(r)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    def good(r):
+        bo = r.get("boarded", {})
+        h = r.get("hold")
+        return (bo.get("inside") and abs(bo.get("feet_over_deck", 99)) <= 30 and bo.get("lowest_feet_over_water", -1) > 0 and abs(r.get("plank_deg", 99)) <= 26
+                and (h is None or (abs(h["feet_over_floor"]) <= 30 and h["floor_over_water"] > 0)))
+    ok = "error" not in res and res.get("count") == 5 and res.get("kinds") == sorted(SHIPS21["ships"]) and all(good(r) for r in res["ships"])
+    step_result("ships21", ok, **res)
+
+
+STEPS["ships21"] = step_ships21

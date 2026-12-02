@@ -1,0 +1,396 @@
+{
+ "tag": "p21e",
+ "plan": [
+  "ships21",
+  "port"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "ships21",
+   "ok": true,
+   "ships": [
+    {
+     "kind": "Cog",
+     "at": [
+      9923430,
+      -12572,
+      50
+     ],
+     "yaw": 180.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 0.03,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Hulk",
+     "at": [
+      9923635,
+      -5945,
+      60
+     ],
+     "yaw": 0.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 0.54,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Caravel",
+     "at": [
+      9923332,
+      577,
+      50
+     ],
+     "yaw": 0.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 1.24,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Carrack",
+     "at": [
+      9923981,
+      7355,
+      0
+     ],
+     "yaw": 180.0,
+     "plank_m": 3.19,
+     "plank_deg": 24.3,
+     "boarded": {
+      "to_m": 0.38,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 111
+     },
+     "hold": {
+      "feet_over_floor": -5,
+      "floor_over_water": 10
+     }
+    },
+    {
+     "kind": "Knarr",
+     "at": [
+      9923037,
+      13589,
+      -110
+     ],
+     "yaw": 180.0,
+     "plank_m": 2.84,
+     "plank_deg": -16.8,
+     "boarded": {
+      "to_m": 0.37,
+      "feet_over_deck": -5,
+      "inside": true,
+      "lowest_feet_over_water": 25
+     }
+    }
+   ],
+   "count": 5,
+   "kinds": [
+    "Caravel",
+    "Carrack",
+    "Cog",
+    "Hulk",
+    "Knarr"
+   ]
+  },
+  {
+   "step": "port",
+   "ok": true,
+   "site_km": [
+    99.0,
+    0.0
+   ],
+   "sea_north_m": 200,
+   "state": [
+    "2",
+    "Graymourne",
+    "0",
+    "1",
+    "0",
+    "8.6",
+    "1",
+    "1",
+    "1",
+    "9905000",
+    "0",
+    "0"
+   ],
+   "plan": 3,
+   "dungeon_level": "/Game/RandomDungeon/Maps/sewers",
+   "kinds": {
+    "temple": 1,
+    "tavern": 1,
+    "smithy": 1,
+    "store": 3,
+    "healer": 1,
+    "storehouse": 1,
+    "barracks": 1,
+    "chapel": 1,
+    "warehouse": 4,
+    "home": 106,
+    "sluice house": 1
+   },
+   "homes": {
+    "all": 106,
+    "burned": 2,
+    "boarded": 22
+   },
+   "sluice_house": {
+    "label": "The Sluice House",
+    "rooms": 1,
+    "from_middle_m": 14
+   },
+   "spots": {
+    "circle": 1,
+    "mill": 1,
+    "tower": 18,
+    "gate": 1,
+    "well": 1,
+    "board": 1,
+    "stall": 12,
+    "lamp": 4,
+    "grave": 16,
+    "graveyard": 1,
+    "stable": 1,
+    "tent": 3,
+    "pier": 5,
+    "ship": 5,
+    "boat": 5,
+    "wreck": 2,
+    "body": 14,
+    "gibbet": 3,
+    "dock props": 4,
+    "still": 1,
+    "altar": 1,
+    "bar": 1,
+    "smith": 1,
+    "counter": 3,
+    "basin": 1,
+    "stash": 1
+   },
+   "inside": {
+    "temple": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "tavern": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 4
+    },
+    "smithy": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "store": {
+     "n": 3,
+     "with_rooms": 3,
+     "with_door": 3,
+     "containers": 60
+    },
+    "healer": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 7
+    },
+    "storehouse": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 13
+    },
+    "barracks": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 14
+    },
+    "chapel": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "warehouse": {
+     "n": 4,
+     "with_rooms": 4,
+     "with_door": 4,
+     "containers": 141
+    },
+    "home": {
+     "n": 104,
+     "with_rooms": 104,
+     "with_door": 104,
+     "containers": 408
+    },
+    "sluice house": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    }
+   },
+   "containers": 647,
+   "doors": 138,
+   "piece_counts": {
+    "SM_Gangway_01": 80,
+    "SM_Pier_Pilings_01a": 80,
+    "SM_Mooring_post_NN_01h": 10,
+    "SM_VikingBoat_01a": 0,
+    "SM_SmallBoat": 5,
+    "SM_BrokenShip": 2,
+    "SM_Dead_Pirate_01c": 6,
+    "SM_Dead_Pirate_01d": 8,
+    "SM_Gibbet_A": 3,
+    "SM_FishRack_SM_FishRack_Wood": 4,
+    "SM_FishRack_SM_FishRack_Fish": 4,
+    "SM_BigFishNet": 4,
+    "SM_Crab_Cages_01a": 4,
+    "SM_Sewer_Tube_Gate_01a": 1
+   },
+   "harbour_water": [
+    "HarbourWater"
+   ],
+   "roles": {
+    "Preacher": 1,
+    "Idiot": 1,
+    "Mourner": 4,
+    "Guard": 4,
+    "Captain": 1,
+    "Militia": 4,
+    "Refugee": 4,
+    "Sailor": 10,
+    "Fisher": 4,
+    "Elder": 1,
+    "Priest": 1,
+    "Innkeeper": 1,
+    "Drunk": 1,
+    "Scholar": 1,
+    "Smith": 1,
+    "Trader": 15,
+    "Healer": 1,
+    "Keeper": 1,
+    "Soldier": 3,
+    "Dockhand": 8,
+    "Townsfolk": 84,
+    "Child": 15
+   },
+   "titles": [
+    "Bram Salter",
+    "Captain Vey",
+    "Coroner Thaddeus Pell",
+    "Corwin Keel",
+    "Elias Driftwood",
+    "Finn Rigger",
+    "Haldor Brine",
+    "Harbourmaster Edda Strand",
+    "Lottie Wick",
+    "Mags Fennick",
+    "Mairen Pearl",
+    "Mother Wren of the Tides",
+    "Old Gull",
+    "Old Morgen",
+    "Osric Tarr",
+    "Rosamund Brine",
+    "Sister Morwenna",
+    "Tamsin Gull",
+    "Watch-Captain Bram Hollow",
+    "Wren Inkfish",
+    "Ysolde Tar"
+   ],
+   "harbourmaster": {
+    "found": true,
+    "said": "talk",
+    "panel": [
+     "Where do the bodies come from?",
+     "What is under the town?",
+     "How do I get down?",
+     "Quest: Down the Old Grate",
+     "Farewell"
+    ]
+   },
+   "port_fog": 1.0,
+   "port_fog_wait_s": 0.0,
+   "fog": [
+    {
+     "start_m": 5.0,
+     "density": 0.18
+    }
+   ],
+   "pier_walk": {
+    "z_on_deck": 91,
+    "z_min_pushed": -165,
+    "on_ground": true
+   },
+   "pier_push": [
+    {
+     "side": 1.0,
+     "off_middle_m": 5.7,
+     "z": -165
+    },
+    {
+     "side": -1.0,
+     "off_middle_m": 7.8,
+     "z": -165
+    }
+   ],
+   "on_pier": {},
+   "harbour_edges": {},
+   "deck_edges": {},
+   "gate_from_sluice_m": 14,
+   "gate_travel": "catacombs",
+   "open": true
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_p21e_ships21_Cog.png",
+  "bs_p21e_ships21_Hulk.png",
+  "bs_p21e_ships21_Caravel.png",
+  "bs_p21e_ships21_Carrack.png",
+  "bs_p21e_ships21_hold.png",
+  "bs_p21e_ships21_Knarr.png",
+  "bs_p21e_gm_harbour.png",
+  "bs_p21e_gm_quay.png",
+  "bs_p21e_gm_mouth.png",
+  "bs_p21e_gm_dead.png",
+  "bs_p21e_gm_sewer_gate.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

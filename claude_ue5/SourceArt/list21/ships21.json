@@ -1,0 +1,1245 @@
+{
+ "ships": {
+  "Knarr": {
+   "length_cm": 1674.0,
+   "beam_cm": 537.6,
+   "hull_length_at_sheer_cm": 1640.0,
+   "keel_depth_cm": 110.0,
+   "draught_cm": 146.0,
+   "deck_heights_cm": {
+    "well": 30.0,
+    "halfdeck_fore": 100.0,
+    "halfdeck_aft": 100.0
+   },
+   "hold_floor_cm": null,
+   "hold_x_cm": null,
+   "hatch_ue_cm": null,
+   "gangway_landings_cm": {
+    "starboard": [
+     -270.0,
+     164.9,
+     30.0
+    ],
+    "port": [
+     -270.0,
+     -164.9,
+     30.0
+    ]
+   },
+   "gangway_gap_x_cm": [
+    -330,
+    -210
+   ],
+   "gangway_gap_width_cm": 120,
+   "doors": [],
+   "strakes_a_side": 11,
+   "hull_uv": "Hull_Wood planks 33 cm: 6 rows a UV unit along the girth (clinker: one strake a row), 1 UV unit = 2 m",
+   "masts_x_cm": [
+    80
+   ],
+   "hull_bounds_cm": {
+    "min": [
+     -837.0,
+     -272.7,
+     -146.0
+    ],
+    "max": [
+     837.0,
+     272.7,
+     426.1
+    ]
+   },
+   "rig_bounds_cm": {
+    "min": [
+     -791.9,
+     -525.0,
+     22.0
+    ],
+    "max": [
+     822.3,
+     525.0,
+     1460.0
+    ]
+   },
+   "hull_triangles": 19450,
+   "rig_triangles": 1764,
+   "deck_camber_cm": 0,
+   "stairs": [
+    {
+     "name": "Knarr_halfdeck_fore",
+     "risers": 3,
+     "riser_cm": 23.3,
+     "tread_cm": 28.0,
+     "run_cm": 56.0,
+     "head_ue_cm": [
+      460,
+      0,
+      100
+     ],
+     "foot_ue_cm": [
+      404,
+      0,
+      30
+     ],
+     "measured_risers": 3,
+     "max_riser_cm": 23.3,
+     "min_riser_cm": 23.3,
+     "all_up": true,
+     "clear_width_cm": 111.0,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Knarr_halfdeck_aft",
+     "risers": 3,
+     "riser_cm": 23.3,
+     "tread_cm": 28.0,
+     "run_cm": 56.0,
+     "head_ue_cm": [
+      -440,
+      0,
+      100
+     ],
+     "foot_ue_cm": [
+      -384,
+      0,
+      30
+     ],
+     "measured_risers": 3,
+     "max_riser_cm": 23.3,
+     "min_riser_cm": 23.3,
+     "all_up": true,
+     "clear_width_cm": 111.0,
+     "min_headroom_cm": "open"
+    }
+   ],
+   "walk": {
+    "area_m2_by_level": {
+     "0.3": 26.9,
+     "0.5": 0.7,
+     "0.8": 0.6,
+     "1.0": 6.9,
+     "1.2": 0.0
+    },
+    "reached": {
+     "well": true,
+     "halfdeck_fore": true,
+     "halfdeck_aft": true
+    },
+    "overboard_edges_ue_cm": [
+     [
+      -350.0,
+      -100
+     ],
+     [
+      -350.0,
+      100
+     ],
+     [
+      -300.0,
+      -100
+     ],
+     [
+      -300.0,
+      100
+     ],
+     [
+      -250.0,
+      -100
+     ],
+     [
+      -250.0,
+      100
+     ],
+     [
+      -200.0,
+      -100
+     ],
+     [
+      -200.0,
+      100
+     ]
+    ],
+    "overboard_outside_gangways": 0,
+    "inner_drops": 8,
+    "inner_drop_max_cm": 70.0,
+    "inner_drops_at_ue_cm": [
+     [
+      -450,
+      -100,
+      100
+     ],
+     [
+      -450,
+      -50,
+      100
+     ],
+     [
+      -450,
+      50,
+      100
+     ],
+     [
+      -450,
+      100,
+      100
+     ],
+     [
+      450,
+      -100,
+      100
+     ],
+     [
+      450,
+      -50,
+      100
+     ],
+     [
+      450,
+      50,
+      100
+     ],
+     [
+      450,
+      100,
+      100
+     ]
+    ],
+    "rails": 268,
+    "min_rail_cm": 99.2,
+    "min_rail_at_ue_cm": [
+     -440,
+     57,
+     100
+    ],
+    "rails_under_90cm": 0,
+    "rails_under_90_at": [],
+    "cells_outside_hull": 0,
+    "outside_at": []
+   }
+  },
+  "Cog": {
+   "length_cm": 2461.0,
+   "beam_cm": 760.0,
+   "hull_length_at_sheer_cm": 2400.0,
+   "keel_depth_cm": 230.0,
+   "draught_cm": 252.0,
+   "deck_heights_cm": {
+    "main": 100.0,
+    "aftcastle": 345.0
+   },
+   "hold_floor_cm": -150.0,
+   "hold_x_cm": [
+    -760,
+    640
+   ],
+   "hatch_ue_cm": [
+    240,
+    -62,
+    527,
+    62
+   ],
+   "gangway_landings_cm": {
+    "starboard": [
+     -300.0,
+     369.2,
+     100.0
+    ],
+    "port": [
+     -300.0,
+     -369.2,
+     100.0
+    ]
+   },
+   "gangway_gap_x_cm": [
+    -360,
+    -240
+   ],
+   "gangway_gap_width_cm": 120,
+   "doors": [
+    {
+     "castle": "aftcastle",
+     "ue_cm": [
+      -500,
+      75,
+      100
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    }
+   ],
+   "strakes_a_side": 22,
+   "hull_uv": "Hull_Wood planks 33 cm: 6 rows a UV unit along the girth (clinker: one strake a row), 1 UV unit = 2 m",
+   "masts_x_cm": [
+    60
+   ],
+   "hull_bounds_cm": {
+    "min": [
+     -1244.0,
+     -401.0,
+     -252.0
+    ],
+    "max": [
+     1217.0,
+     401.0,
+     483.0
+    ]
+   },
+   "rig_bounds_cm": {
+    "min": [
+     -1234.2,
+     -775.0,
+     -155.9
+    ],
+    "max": [
+     1557.0,
+     775.0,
+     2560.0
+    ]
+   },
+   "hull_triangles": 44112,
+   "rig_triangles": 5788,
+   "deck_camber_cm": 0,
+   "stairs": [
+    {
+     "name": "Cog_aftcastle",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      -500,
+      -145,
+      345
+     ],
+     "foot_ue_cm": [
+      -248,
+      -145,
+      100
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Cog_hatch",
+     "risers": 10,
+     "riser_cm": 25.0,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      240,
+      0,
+      100
+     ],
+     "foot_ue_cm": [
+      492,
+      0,
+      -150
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 25.0,
+     "min_riser_cm": 25.0,
+     "all_up": true,
+     "clear_width_cm": 111.0,
+     "min_headroom_cm": 235.0
+    }
+   ],
+   "hold": {
+    "floor_points": 998,
+    "floor_area_m2": 62.4,
+    "min_headroom_cm": 235.0,
+    "median_headroom_cm": 235.0,
+    "length_m": 14.0
+   },
+   "walk": {
+    "area_m2_by_level": {
+     "-1.5": 71.3,
+     "-1.2": 0.3,
+     "-1.0": 0.3,
+     "-0.8": 0.3,
+     "-0.7": 0.1,
+     "-0.5": 0.3,
+     "-0.3": 0.2,
+     "-0.2": 0.2,
+     "0.0": 0.3,
+     "0.2": 0.3,
+     "0.3": 0.1,
+     "0.5": 0.3,
+     "0.7": 0.0,
+     "0.8": 0.3,
+     "1.0": 104.3,
+     "1.2": 0.3,
+     "1.5": 0.3,
+     "1.7": 0.3,
+     "2.0": 0.3,
+     "2.2": 0.2,
+     "2.5": 0.3,
+     "2.7": 0.3,
+     "3.0": 0.3,
+     "3.2": 0.3,
+     "3.5": 23.0
+    },
+    "reached": {
+     "main": true,
+     "aftcastle": true,
+     "hold": true
+    },
+    "overboard_edges_ue_cm": [
+     [
+      -350.0,
+      -100
+     ],
+     [
+      -350.0,
+      100
+     ],
+     [
+      -300.0,
+      -100
+     ],
+     [
+      -300.0,
+      100
+     ],
+     [
+      -250.0,
+      -100
+     ],
+     [
+      -250.0,
+      100
+     ]
+    ],
+    "overboard_outside_gangways": 0,
+    "inner_drops": 0,
+    "inner_drop_max_cm": 0,
+    "inner_drops_at_ue_cm": [],
+    "rails": 786,
+    "min_rail_cm": 100.0,
+    "min_rail_at_ue_cm": [
+     -998,
+     127,
+     345
+    ],
+    "rails_under_90cm": 0,
+    "rails_under_90_at": [],
+    "cells_outside_hull": 0,
+    "outside_at": []
+   }
+  },
+  "Hulk": {
+   "length_cm": 2869.5,
+   "beam_cm": 807.5,
+   "hull_length_at_sheer_cm": 2800.0,
+   "keel_depth_cm": 250.0,
+   "draught_cm": 266.0,
+   "deck_heights_cm": {
+    "main": 90.0,
+    "forecastle": 335.0,
+    "aftcastle": 335.0
+   },
+   "hold_floor_cm": -160.0,
+   "hold_x_cm": [
+    -695,
+    705
+   ],
+   "hatch_ue_cm": [
+    220,
+    -62,
+    507,
+    62
+   ],
+   "gangway_landings_cm": {
+    "starboard": [
+     -280.0,
+     395.5,
+     90.0
+    ],
+    "port": [
+     -280.0,
+     -395.5,
+     90.0
+    ]
+   },
+   "gangway_gap_x_cm": [
+    -340,
+    -220
+   ],
+   "gangway_gap_width_cm": 120,
+   "doors": [
+    {
+     "castle": "forecastle",
+     "ue_cm": [
+      800,
+      75,
+      90
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    },
+    {
+     "castle": "aftcastle",
+     "ue_cm": [
+      -750,
+      75,
+      90
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    }
+   ],
+   "strakes_a_side": 21,
+   "hull_uv": "Hull_Wood planks 33 cm: 6 rows a UV unit along the girth (clinker: one strake a row), 1 UV unit = 2 m",
+   "masts_x_cm": [
+    50,
+    -1000
+   ],
+   "hull_bounds_cm": {
+    "min": [
+     -1452.5,
+     -407.1,
+     -266.0
+    ],
+    "max": [
+     1417.0,
+     407.1,
+     575.0
+    ]
+   },
+   "rig_bounds_cm": {
+    "min": [
+     -1550.0,
+     -800.0,
+     -67.6
+    ],
+    "max": [
+     1681.4,
+     800.0,
+     2660.0
+    ]
+   },
+   "hull_triangles": 51204,
+   "rig_triangles": 7720,
+   "deck_camber_cm": 0,
+   "stairs": [
+    {
+     "name": "Hulk_forecastle",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      800,
+      -145,
+      335
+     ],
+     "foot_ue_cm": [
+      548,
+      -145,
+      90
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Hulk_aftcastle",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      -750,
+      -145,
+      335
+     ],
+     "foot_ue_cm": [
+      -498,
+      -145,
+      90
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Hulk_hatch",
+     "risers": 10,
+     "riser_cm": 25.0,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      220,
+      0,
+      90
+     ],
+     "foot_ue_cm": [
+      472,
+      0,
+      -160
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 25.0,
+     "min_riser_cm": 25.0,
+     "all_up": true,
+     "clear_width_cm": 111.0,
+     "min_headroom_cm": 235.0
+    }
+   ],
+   "hold": {
+    "floor_points": 841,
+    "floor_area_m2": 52.6,
+    "min_headroom_cm": 235.0,
+    "median_headroom_cm": 235.0,
+    "length_m": 14.0
+   },
+   "walk": {
+    "area_m2_by_level": {
+     "-1.6": 62.4,
+     "-1.5": 3.2,
+     "-1.4": 1.3,
+     "-1.3": 1.1,
+     "-1.2": 0.5,
+     "-1.1": 0.3,
+     "-0.9": 0.3,
+     "-0.8": 0.1,
+     "-0.6": 0.3,
+     "-0.4": 0.2,
+     "-0.3": 0.2,
+     "-0.1": 0.3,
+     "0.1": 0.3,
+     "0.2": 0.2,
+     "0.4": 0.3,
+     "0.6": 0.3,
+     "0.7": 0.0,
+     "0.9": 121.7,
+     "1.1": 0.7,
+     "1.4": 0.7,
+     "1.6": 0.7,
+     "1.9": 0.6,
+     "2.1": 0.6,
+     "2.4": 0.7,
+     "2.6": 0.7,
+     "2.9": 0.7,
+     "3.1": 0.6,
+     "3.3": 29.3
+    },
+    "reached": {
+     "main": true,
+     "forecastle": true,
+     "aftcastle": true,
+     "hold": true
+    },
+    "overboard_edges_ue_cm": [
+     [
+      -350.0,
+      -100
+     ],
+     [
+      -350.0,
+      100
+     ],
+     [
+      -300.0,
+      -100
+     ],
+     [
+      -300.0,
+      100
+     ],
+     [
+      -250.0,
+      -100
+     ],
+     [
+      -250.0,
+      100
+     ]
+    ],
+    "overboard_outside_gangways": 0,
+    "inner_drops": 0,
+    "inner_drop_max_cm": 0,
+    "inner_drops_at_ue_cm": [],
+    "rails": 959,
+    "min_rail_cm": 100.0,
+    "min_rail_at_ue_cm": [
+     251,
+     68,
+     90
+    ],
+    "rails_under_90cm": 0,
+    "rails_under_90_at": [],
+    "cells_outside_hull": 0,
+    "outside_at": []
+   }
+  },
+  "Caravel": {
+   "length_cm": 2263.1,
+   "beam_cm": 644.0,
+   "hull_length_at_sheer_cm": 2200.0,
+   "keel_depth_cm": 220.0,
+   "draught_cm": 242.0,
+   "deck_heights_cm": {
+    "main": 100.0,
+    "aftdeck": 345.0
+   },
+   "hold_floor_cm": -150.0,
+   "hold_x_cm": [
+    -725,
+    560
+   ],
+   "hatch_ue_cm": [
+    113,
+    -62,
+    400,
+    62
+   ],
+   "gangway_landings_cm": {
+    "starboard": [
+     -210.0,
+     318.5,
+     100.0
+    ],
+    "port": [
+     -210.0,
+     -318.5,
+     100.0
+    ]
+   },
+   "gangway_gap_x_cm": [
+    -270,
+    -150
+   ],
+   "gangway_gap_width_cm": 120,
+   "doors": [
+    {
+     "castle": "aftdeck",
+     "ue_cm": [
+      -400,
+      75,
+      100
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    }
+   ],
+   "strakes_a_side": null,
+   "hull_uv": "Hull_Wood planks 33 cm: 6 rows a UV unit along the girth (clinker: one strake a row), 1 UV unit = 2 m",
+   "masts_x_cm": [
+    700,
+    60,
+    -650
+   ],
+   "hull_bounds_cm": {
+    "min": [
+     -1146.1,
+     -331.3,
+     -242.0
+    ],
+    "max": [
+     1117.0,
+     331.3,
+     585.0
+    ]
+   },
+   "rig_bounds_cm": {
+    "min": [
+     -1212.4,
+     -338.0,
+     -138.8
+    ],
+    "max": [
+     1329.0,
+     338.0,
+     2160.0
+    ]
+   },
+   "hull_triangles": 29744,
+   "rig_triangles": 7128,
+   "deck_camber_cm": 0,
+   "stairs": [
+    {
+     "name": "Caravel_aftdeck",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      -400,
+      -145,
+      345
+     ],
+     "foot_ue_cm": [
+      -148,
+      -145,
+      100
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Caravel_hatch",
+     "risers": 10,
+     "riser_cm": 25.0,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      400,
+      0,
+      100
+     ],
+     "foot_ue_cm": [
+      148,
+      0,
+      -150
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 25.0,
+     "min_riser_cm": 25.0,
+     "all_up": true,
+     "clear_width_cm": 111.0,
+     "min_headroom_cm": 235.0
+    }
+   ],
+   "hold": {
+    "floor_points": 505,
+    "floor_area_m2": 31.6,
+    "min_headroom_cm": 235.0,
+    "median_headroom_cm": 235.0,
+    "length_m": 12.85
+   },
+   "walk": {
+    "area_m2_by_level": {
+     "-1.5": 40.9,
+     "-1.4": 1.6,
+     "-1.2": 0.3,
+     "-1.0": 0.3,
+     "-0.8": 0.3,
+     "-0.7": 0.0,
+     "-0.5": 0.2,
+     "-0.3": 0.1,
+     "-0.2": 0.3,
+     "-0.0": 0.3,
+     "0.2": 0.3,
+     "0.3": 0.1,
+     "0.5": 0.3,
+     "0.7": 0.1,
+     "0.8": 0.2,
+     "1.0": 80.2,
+     "1.1": 0.0,
+     "1.2": 0.3,
+     "1.5": 0.3,
+     "1.7": 0.3,
+     "2.0": 0.3,
+     "2.2": 0.2,
+     "2.5": 0.3,
+     "2.7": 0.3,
+     "3.0": 0.3,
+     "3.2": 0.3,
+     "3.5": 27.6
+    },
+    "reached": {
+     "main": true,
+     "aftdeck": true,
+     "hold": true
+    },
+    "overboard_edges_ue_cm": [
+     [
+      -250.0,
+      -100
+     ],
+     [
+      -250.0,
+      100
+     ],
+     [
+      -200.0,
+      -100
+     ],
+     [
+      -200.0,
+      100
+     ],
+     [
+      -150.0,
+      -100
+     ],
+     [
+      -150.0,
+      100
+     ]
+    ],
+    "overboard_outside_gangways": 0,
+    "inner_drops": 0,
+    "inner_drop_max_cm": 0,
+    "inner_drops_at_ue_cm": [],
+    "rails": 771,
+    "min_rail_cm": 97.7,
+    "min_rail_at_ue_cm": [
+     -389,
+     294,
+     100
+    ],
+    "rails_under_90cm": 0,
+    "rails_under_90_at": [],
+    "cells_outside_hull": 0,
+    "outside_at": []
+   }
+  },
+  "Carrack": {
+   "length_cm": 3562.2,
+   "beam_cm": 1011.3,
+   "hull_length_at_sheer_cm": 3500.0,
+   "keel_depth_cm": 300.0,
+   "draught_cm": 322.0,
+   "deck_heights_cm": {
+    "main": 150.0,
+    "forecastle": 395.0,
+    "forecastle_upper": 640.0,
+    "quarterdeck": 395.0,
+    "poop": 640.0
+   },
+   "hold_floor_cm": -100.0,
+   "hold_x_cm": [
+    -1585,
+    1095
+   ],
+   "hatch_ue_cm": [
+    360,
+    -62,
+    647,
+    62
+   ],
+   "gangway_landings_cm": {
+    "starboard": [
+     -290.0,
+     496.3,
+     150.0
+    ],
+    "port": [
+     -290.0,
+     -496.3,
+     150.0
+    ]
+   },
+   "gangway_gap_x_cm": [
+    -350,
+    -230
+   ],
+   "gangway_gap_width_cm": 120,
+   "doors": [
+    {
+     "castle": "forecastle",
+     "ue_cm": [
+      950,
+      80,
+      150
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    },
+    {
+     "castle": "forecastle_upper",
+     "ue_cm": [
+      1270,
+      80,
+      395
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    },
+    {
+     "castle": "quarterdeck",
+     "ue_cm": [
+      -650,
+      80,
+      150
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    },
+    {
+     "castle": "poop",
+     "ue_cm": [
+      -1200,
+      80,
+      395
+     ],
+     "width_cm": 110.0,
+     "height_cm": 220.0
+    }
+   ],
+   "strakes_a_side": null,
+   "hull_uv": "Hull_Wood planks 33 cm: 6 rows a UV unit along the girth (clinker: one strake a row), 1 UV unit = 2 m",
+   "masts_x_cm": [
+    1380,
+    160,
+    -880,
+    -1460
+   ],
+   "hull_bounds_cm": {
+    "min": [
+     -1795.2,
+     -513.9,
+     -322.0
+    ],
+    "max": [
+     1767.0,
+     513.9,
+     880.0
+    ]
+   },
+   "rig_bounds_cm": {
+    "min": [
+     -2010.0,
+     -1000.0,
+     -198.2
+    ],
+    "max": [
+     2492.5,
+     1000.0,
+     3660.0
+    ]
+   },
+   "hull_triangles": 47628,
+   "rig_triangles": 19636,
+   "deck_camber_cm": 0,
+   "stairs": [
+    {
+     "name": "Carrack_forecastle",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      950,
+      -160,
+      395
+     ],
+     "foot_ue_cm": [
+      698,
+      -160,
+      150
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Carrack_forecastle_upper",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      1270,
+      -160,
+      640
+     ],
+     "foot_ue_cm": [
+      1018,
+      -160,
+      395
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Carrack_quarterdeck",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      -650,
+      -160,
+      395
+     ],
+     "foot_ue_cm": [
+      -398,
+      -160,
+      150
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Carrack_poop",
+     "risers": 10,
+     "riser_cm": 24.5,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      -1200,
+      -160,
+      640
+     ],
+     "foot_ue_cm": [
+      -948,
+      -160,
+      395
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 24.5,
+     "min_riser_cm": 24.5,
+     "all_up": true,
+     "clear_width_cm": 110.5,
+     "min_headroom_cm": "open"
+    },
+    {
+     "name": "Carrack_hatch",
+     "risers": 10,
+     "riser_cm": 25.0,
+     "tread_cm": 28.0,
+     "run_cm": 252.0,
+     "head_ue_cm": [
+      360,
+      0,
+      150
+     ],
+     "foot_ue_cm": [
+      612,
+      0,
+      -100
+     ],
+     "measured_risers": 10,
+     "max_riser_cm": 25.0,
+     "min_riser_cm": 25.0,
+     "all_up": true,
+     "clear_width_cm": 111.0,
+     "min_headroom_cm": 235.0
+    }
+   ],
+   "hold": {
+    "floor_points": 2580,
+    "floor_area_m2": 161.2,
+    "min_headroom_cm": 235.0,
+    "median_headroom_cm": 235.0,
+    "length_m": 26.8
+   },
+   "walk": {
+    "area_m2_by_level": {
+     "-1.0": 175.9,
+     "-0.9": 0.6,
+     "-0.8": 0.6,
+     "-0.7": 0.4,
+     "-0.6": 0.1,
+     "-0.5": 0.3,
+     "-0.3": 0.1,
+     "-0.2": 0.3,
+     "0.0": 0.3,
+     "0.2": 0.2,
+     "0.3": 0.1,
+     "0.5": 0.3,
+     "0.7": 0.1,
+     "0.8": 0.3,
+     "1.0": 0.3,
+     "1.2": 0.3,
+     "1.5": 210.7,
+     "1.7": 0.7,
+     "2.0": 0.7,
+     "2.2": 0.7,
+     "2.5": 0.6,
+     "2.7": 0.6,
+     "3.0": 0.7,
+     "3.2": 0.7,
+     "3.5": 0.7,
+     "3.7": 0.6,
+     "4.0": 85.6,
+     "4.2": 0.7,
+     "4.4": 0.7,
+     "4.7": 0.7,
+     "4.9": 0.6,
+     "5.2": 0.6,
+     "5.4": 0.7,
+     "5.7": 0.7,
+     "5.9": 0.7,
+     "6.2": 0.6,
+     "6.4": 36.4
+    },
+    "reached": {
+     "main": true,
+     "forecastle": true,
+     "forecastle_upper": true,
+     "quarterdeck": true,
+     "poop": true,
+     "hold": true
+    },
+    "overboard_edges_ue_cm": [
+     [
+      -350.0,
+      -100
+     ],
+     [
+      -300.0,
+      -100
+     ],
+     [
+      -250.0,
+      -100
+     ]
+    ],
+    "overboard_outside_gangways": 0,
+    "inner_drops": 0,
+    "inner_drop_max_cm": 0,
+    "inner_drops_at_ue_cm": [],
+    "rails": 1448,
+    "min_rail_cm": 100.0,
+    "min_rail_at_ue_cm": [
+     -1189,
+     366,
+     395
+    ],
+    "rails_under_90cm": 0,
+    "rails_under_90_at": [],
+    "cells_outside_hull": 0,
+    "outside_at": []
+   }
+  }
+ },
+ "units": "cm; Unreal axes (x toward the bow, y to starboard, z up); origin on the waterline amidships on the centreline",
+ "gangplank": {
+  "length_cm": 600,
+  "width_cm": 100,
+  "thickness_cm": 8,
+  "cleat_height_cm": 3,
+  "cleat_spacing_cm": 40,
+  "origin": "its pier end, mid width, on the plank's underside (z 0); along +X",
+  "bounds_cm": {
+   "min": [
+    0.0,
+    -50.0,
+    0.0
+   ],
+   "max": [
+    600.0,
+    50.0,
+    11.0
+   ]
+  }
+ }
+}
