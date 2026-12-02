@@ -93,4 +93,5 @@ def ships():
 
 ships()
 for l in REPORT: print("955", l)
+del J, SLOTS, eal, les, eas, REPORT          # (the module's globals let go before the collector: CLAUDE.md's end of big scripts)
 gc.collect()

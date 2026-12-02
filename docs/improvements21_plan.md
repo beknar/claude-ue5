@@ -209,8 +209,9 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - `blender_numpy/ships21.py`: five ships made by script (knarr, cog, hulk, caravel, carrack: hulls lofted from sections, planking, decks,
   castles, masts, yards, furled sails, rigging, a hold under a hatch and its stair), each with collision for its decks, rails and hold;
   their sizes from history (knarr about 16 m, cog 24 m, hulk 28 m, caravel 22 m, carrack 35 m).
-- `896 ships` imports them as `Port.Ship21.<kind>`; each pier's ship a different kind; a gangplank from the pier to the deck. She walks
-  aboard, the decks and the hold; the ships sit at the water at their draught (the harbour's bed under them is lowered where they lie).
+- `955 ships` imports them as `Ship21.<Kind>.Hull` / `.Rig` and `Ship21.Gangplank`; each pier's ship a different kind; a gangplank from
+  the pier's edge to the gangway. She walks aboard, the decks and the hold; each ship raised so its hold's floor rides 10 cm over the
+  harbour's water (one sheet at the waterline: under it the water would show inside the hold), in an open harbour only.
 - Tests: `884 ships21 -Light` (each ship boarded by the gangplank, its decks and hold walked, no fall; a picture of each).
 - **What it found**: the ships were laid with `AddPiece`'s last argument true, which forces no collision: she reached each gangway
   3.5 m under the deck, in the water, and fell through the holds. The hulls and the gangplank collide now; the rig does not.

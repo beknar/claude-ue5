@@ -28,7 +28,8 @@ namespace
 
 bool ARDSection::ShipXf21(const FTownSpot& Sp, FTransform& Xf, FVector2D& Half, FString& Kind, FVector& PlankA, FVector& PlankB) const
 {
-	if (!Generator || Sp.Kind != TS_Ship || Sp.Bld < 0 || Generator->Ships21.Num() == 0) return false;
+	// (the harbour open only: a closed harbour's pier sides are walled by blockers the plank would meet (PR #178's review))
+	if (!Generator || !Generator->bPortWaterOpen || Sp.Kind != TS_Ship || Sp.Bld < 0 || Generator->Ships21.Num() == 0) return false;
 	const FTownSpot* Pier = TownSpots.FindByPredicate([&](const FTownSpot& P) { return P.Kind == TS_Pier && P.Bld == Sp.Bld; });
 	if (!Pier) return false;
 	// (the pier's kind: the pier's number turned by the town's seed: five piers, five kinds)
@@ -56,7 +57,10 @@ bool ARDSection::ShipXf21(const FTownSpot& Sp, FTransform& Xf, FVector2D& Half, 
 	const float Water = GetActorLocation().Z + RDP21WaterZ;
 	const float Rise = (Water + S.Raise + S.Landing.Z) - PierTop;
 	const float Gap = FMath::Max(120.f, FMath::Abs(Rise) / FMath::Tan(FMath::DegreesToRadians(25.f)) - (S.Beam * 0.5f - FMath::Abs(S.Landing.Y)) - 50.f);
-	const FVector C = Pier->At + U * (Start + S.Len * 0.5f) + V * (150.f + Gap + S.Beam * 0.5f);
+	// (the pier is two of the port's tiles wide: its side a tile from its middle (PR #178's review: taken as 150 cm, the knarr's hull stood 30 cm
+	// into its pier and every plank began 1.6 m in from the pier's edge))
+	const float PierHalf = M;
+	const FVector C = Pier->At + U * (Start + S.Len * 0.5f) + V * (PierHalf + Gap + S.Beam * 0.5f);
 	// (its bow out or in as the plan drew it)
 	const bool bOut = FVector::DotProduct(FRotator(0, Sp.Yaw, 0).Vector(), U) >= 0.f;
 	const float Yaw = bOut ? Pier->Yaw : Pier->Yaw + 180.f;
@@ -66,7 +70,7 @@ bool ARDSection::ShipXf21(const FTownSpot& Sp, FTransform& Xf, FVector2D& Half, 
 	const FVector Land = FVector::DotProduct(L1 - Pier->At, V) < FVector::DotProduct(L2 - Pier->At, V) ? L1 : L2;
 	PlankB = Land + V * 50.f;          // (50 cm onto the deck)
 	const float Along = FVector::DotProduct(Land - Pier->At, U);
-	PlankA = FVector(Pier->At.X, Pier->At.Y, PierTop) + U * Along + V * 140.f;
+	PlankA = FVector(Pier->At.X, Pier->At.Y, PierTop) + U * Along + V * (PierHalf - 10.f);          // (10 cm in from the pier's edge)
 	return true;
 }
 
