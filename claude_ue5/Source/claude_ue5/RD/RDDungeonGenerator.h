@@ -3405,6 +3405,8 @@ public:
 	TArray<FName> StallStockAt21(int32 Trade, bool* bAllFit = nullptr) const;
 	/** tests: "<sea 0/1>|<the stand's name>|<item>;<item>..." for a trade of the town she is in */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetSeaStall21(int32 Trade) const;
+	/** the list of 2026-12-01, PR 8: the town of the stands' keepers' defs here ("<the city>.Stalls") */
+	FString StallsTown21() const;
 	static FString StallName17(int32 Trade, bool bModern);
 	static FString StallBody17(int32 Trade);
 	/** the trade of the stand nearest a point within R (-1: none), and where it stands */

@@ -1630,6 +1630,17 @@ enum class ERDTownRole : uint8
 	Sailor, Dockhand, Fisher
 };
 
+/** the list of 2026-12-01, PR 8: a material put on one slot of a townsperson's body (Part -1) or of one of its parts (its index in
+ *  Parts): the sixty peasants' new colourways (953 peasants) */
+USTRUCT(BlueprintType)
+struct FRDMatSwap21
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Part = -1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Slot = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UMaterialInterface> Material = nullptr;
+};
+
 /** Brokenspire: a townsperson (the NPC packs: a whole-body mesh and its idle and in-place walk clips, as the prisoners) and
  *  what they say. pipeline/unreal/882 fills the town's from SourceArt/brokenspire/town.json. */
 USTRUCT(BlueprintType)
@@ -1668,6 +1679,8 @@ struct FRDTownsfolkDef
 	 *  (918 guards: its pack's own sword, the grip from the body's reference pose) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> GuardWeapon = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform GuardGrip;
+	/** the list of 2026-12-01: materials on its body's and parts' slots (none: the meshes' own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDMatSwap21> MaterialSwaps;
 };
 
 /** Brokenspire: a thing a townsperson holds at work (the third list, 2026-11-02: a ladle, a tray, a mug, a bowl, a hammer):

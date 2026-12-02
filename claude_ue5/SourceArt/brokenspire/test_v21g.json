@@ -1,0 +1,235 @@
+{
+ "tag": "v21g",
+ "plan": [
+  "vendors20"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "vendors20",
+   "ok": true,
+   "stalls": 12,
+   "keepers": [
+    [
+     "5",
+     "113",
+     "Stall20_5",
+     "SKM_NPC_Character_05_Full_01",
+     "Hob Fennick",
+     "the cook"
+    ],
+    [
+     "1",
+     "114",
+     "Stall20_1",
+     "SK_UE5_NPC_Beggar_02_Full_02",
+     "Torvald Brenn",
+     "the armourer"
+    ],
+    [
+     "0",
+     "115",
+     "Stall20_0",
+     "SK_UE5_NPC_Beggar_01_Full_01",
+     "Brannoc Hale",
+     "the weaponsmith"
+    ],
+    [
+     "10",
+     "116",
+     "Stall20_10",
+     "SK_UE5_NPC_Beggar_05_Full_02",
+     "Edric Tallow",
+     "the chandler"
+    ],
+    [
+     "2",
+     "117",
+     "Stall20_2",
+     "SK_UE5_NPC_Beggar_03_Full_04",
+     "Osric Wenn",
+     "the shieldmaker"
+    ],
+    [
+     "3",
+     "118",
+     "Stall20_3",
+     "SK_UE5_NPC_Beggar_05_Full_02",
+     "Ysolde Marrow",
+     "the jeweller"
+    ],
+    [
+     "4",
+     "119",
+     "Stall20_4",
+     "SKM_NPC_Character_02_Full_01",
+     "Petronel Quaile",
+     "the apothecary"
+    ],
+    [
+     "9",
+     "120",
+     "Stall20_9",
+     "SK_UE5_NPC_Beggar_03_Full_04",
+     "Jory Ruck",
+     "the tinker"
+    ],
+    [
+     "8",
+     "121",
+     "Stall20_8",
+     "SK_UE5_NPC_Beggar_02_Full_02",
+     "Gerda Sloe",
+     "the herbalist"
+    ],
+    [
+     "6",
+     "122",
+     "Stall20_6",
+     "SK_UE5_NPC_Sailor_custom_Full_01",
+     "Aldous Pyne",
+     "the scribe"
+    ],
+    [
+     "7",
+     "123",
+     "Stall20_7",
+     "SK_UE5_NPC_Beggar_01_Full_01",
+     "Wystan Crane",
+     "the bookseller"
+    ],
+    [
+     "11",
+     "124",
+     "Stall20_11",
+     "SKM_NPC_Character_02_Full_01",
+     "Corvane Liss",
+     "the enchanter"
+    ]
+   ],
+   "trades": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "distinct_meshes": 7,
+   "town_trader_mesh": "SKM_NPC_Character_03_Full_01",
+   "dyed_keepers": 12,
+   "distinct_looks": 12,
+   "stores": [
+    {
+     "trade": 5,
+     "f": "store",
+     "panel": "store",
+     "title": "The food stall  ·  Hob Fennick, the cook",
+     "keeper": "Hob Fennick, the cook"
+    },
+    {
+     "trade": 1,
+     "f": "store",
+     "panel": "store",
+     "title": "The armourer's stand  ·  Torvald Brenn, the armourer",
+     "keeper": "Torvald Brenn, the armourer"
+    },
+    {
+     "trade": 0,
+     "f": "store",
+     "panel": "store",
+     "title": "The weaponsmith's stand  ·  Brannoc Hale, the weaponsmith",
+     "keeper": "Brannoc Hale, the weaponsmith"
+    },
+    {
+     "trade": 10,
+     "f": "store",
+     "panel": "store",
+     "title": "The chandler's stand  ·  Edric Tallow, the chandler",
+     "keeper": "Edric Tallow, the chandler"
+    },
+    {
+     "trade": 2,
+     "f": "store",
+     "panel": "store",
+     "title": "The shieldmaker's stand  ·  Osric Wenn, the shieldmaker",
+     "keeper": "Osric Wenn, the shieldmaker"
+    },
+    {
+     "trade": 3,
+     "f": "store",
+     "panel": "store",
+     "title": "The jeweller's stand  ·  Ysolde Marrow, the jeweller",
+     "keeper": "Ysolde Marrow, the jeweller"
+    },
+    {
+     "trade": 4,
+     "f": "store",
+     "panel": "store",
+     "title": "The potion seller's stand  ·  Petronel Quaile, the apothecary",
+     "keeper": "Petronel Quaile, the apothecary"
+    },
+    {
+     "trade": 9,
+     "f": "store",
+     "panel": "store",
+     "title": "The tinker's stand  ·  Jory Ruck, the tinker",
+     "keeper": "Jory Ruck, the tinker"
+    },
+    {
+     "trade": 8,
+     "f": "store",
+     "panel": "store",
+     "title": "The herbalist's stand  ·  Gerda Sloe, the herbalist",
+     "keeper": "Gerda Sloe, the herbalist"
+    },
+    {
+     "trade": 6,
+     "f": "store",
+     "panel": "store",
+     "title": "The scribe's stand  ·  Aldous Pyne, the scribe",
+     "keeper": "Aldous Pyne, the scribe"
+    },
+    {
+     "trade": 7,
+     "f": "store",
+     "panel": "store",
+     "title": "The bookseller's stand  ·  Wystan Crane, the bookseller",
+     "keeper": "Wystan Crane, the bookseller"
+    },
+    {
+     "trade": 11,
+     "f": "store",
+     "panel": "store",
+     "title": "The enchanter's stand  ·  Corvane Liss, the enchanter",
+     "keeper": "Corvane Liss, the enchanter"
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_v21g_vendors20_t5.png",
+  "bs_v21g_vendors20_t1.png",
+  "bs_v21g_vendors20_t0.png",
+  "bs_v21g_vendors20_t10.png",
+  "bs_v21g_vendors20_t2.png",
+  "bs_v21g_vendors20_t3.png",
+  "bs_v21g_vendors20_t4.png",
+  "bs_v21g_vendors20_t9.png",
+  "bs_v21g_vendors20_t8.png",
+  "bs_v21g_vendors20_t6.png",
+  "bs_v21g_vendors20_t7.png",
+  "bs_v21g_vendors20_t11.png",
+  "bs_v21g_vendors20_square.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}
