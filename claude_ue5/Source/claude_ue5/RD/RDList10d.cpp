@@ -181,8 +181,10 @@ TArray<FString> ARDDungeonGenerator::GetTownSleepLines() const
 		const ARDTownsfolk* T = TownPeople[I];
 		if (!IsValid(T)) continue;
 		const FVector B = T->GetBedAt();
-		Out.Add(FString::Printf(TEXT("folk|%d|%s|%d|%d|%.0f|%.0f|%.0f|%s|%d|%d|%d|%d|%d"), I, *T->GetRoleName(), T->IsSleeping() ? 1 : 0, T->IsInBed() ? 1 : 0, B.X, B.Y, B.Z, *T->GetClipName(), T->GetHomeBuilding(),
-			T->HasBed() ? 1 : 0, S->TownBuildingAt(T->GetActorLocation()), T->IsWalking() ? 1 : 0, T->Act));
+		// (the list of 2026-12-01: whether its def has a Sleep clip, and its def's name: why one sleeps standing)
+		const bool bClip = Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"));
+		Out.Add(FString::Printf(TEXT("folk|%d|%s|%d|%d|%.0f|%.0f|%.0f|%s|%d|%d|%d|%d|%d|%d|%s"), I, *T->GetRoleName(), T->IsSleeping() ? 1 : 0, T->IsInBed() ? 1 : 0, B.X, B.Y, B.Z, *T->GetClipName(), T->GetHomeBuilding(),
+			T->HasBed() ? 1 : 0, S->TownBuildingAt(T->GetActorLocation()), T->IsWalking() ? 1 : 0, T->Act, bClip ? 1 : 0, Townsfolk.IsValidIndex(T->Def) ? *Townsfolk[T->Def].Name.ToString() : TEXT("-")));
 	}
 	return Out;
 }
