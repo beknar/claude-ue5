@@ -3413,6 +3413,10 @@ public:
 	 *  its first line "tier|<town tier>|<any fits 0/1>" then "<item>|<kind>|<tiers>|<price>|<fits>|<sold by the trade>"; the town's tier */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") TArray<FString> GetStalls17() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") TArray<FString> GetStallStock17(int32 Trade) const;
+	/** the list of 2026-12-01, PR 9 (RDPort21.cpp, 955 ships): Graymourne's ships, "<kind>|<length cm>|<beam>|<raise over the waterline>|
+	 *  <gangway landing x>|<y>|<z>" in the ship's frame (its origin on its waterline); none: the Viking boats of before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TArray<FString> Ships21;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") TArray<FString> GetShips21() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List17") int32 GetTownTier17() const { return TownTier17(); }
 	/** the stand whose store the panel shows (-1: not a stand's) */
 	int32 StoreStall17 = -1;

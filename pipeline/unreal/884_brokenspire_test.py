@@ -11654,3 +11654,67 @@ def step_fish21():
 
 
 STEPS["fish21"] = step_fish21
+
+
+def step_ships21():
+    """the list of 2026-12-01: "in graymourne, add large ships such as the knarr, cog, hulk, caravel and carrack that the player can
+    board" (955 ships, RD/RDPort21.cpp): Graymourne's five piers each moor a ship, five kinds; each ship boarded by its gangplank from
+    the pier (walked: she ends on its deck, 30 cm or less off the deck's height, inside its hull's box, never in the water on the way),
+    and for the ships with a hold, walked down the hatch's stair from the deck (she ends at the hold's floor); a picture of each from its pier and one of a hold"""
+    g = G["gen"]; res = {"ships": []}; quiet(True)
+    try:
+        yield from to_town("Graymourne"); refresh(); g = G["gen"]
+        yield from rwait(3.0)
+        sh = ships21(); res["count"] = len(sh); res["kinds"] = sorted(s["kind"] for s in sh)
+        water = section().get_actor_location().z - 110.0
+        for s in sh:
+            J_ = SHIPS21["ships"][s["kind"]]
+            r = {"kind": s["kind"], "at": [round(s["at"].x), round(s["at"].y), round(s["at"].z)], "yaw": s["yaw"]}
+            # (her on the pier 2 m back from the plank, walked up it onto the deck)
+            a, b = s["plank_a"], s["plank_b"]
+            d = V(b.x - a.x, b.y - a.y, 0); n = math.hypot(d.x, d.y) or 1.0
+            r["plank_m"] = round(math.hypot(b.x - a.x, b.y - a.y) / 100.0, 2); r["plank_deg"] = round(math.degrees(math.atan2(b.z - a.z, n)), 1)
+            put(V(a.x - d.x / n * 200.0, a.y - d.y / n * 200.0, a.z + 100.0), yaw=math.degrees(math.atan2(d.y, d.x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+            # (a picture of it from the pier)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(s["at"].y - a.y, s["at"].x - a.x))))
+            G["pawn"].set_actor_hidden_in_game(True); yield from wait(0.6); shot(f"ships21_{s['kind']}", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            onto = V(b.x + d.x / n * 150.0, b.y + d.y / n * 150.0, b.z)
+            low = yield from walk_to(onto, 10.0)
+            at = G["pawn"].get_actor_location()
+            loc = [(at.x - s["at"].x) * math.cos(math.radians(-s["yaw"])) - (at.y - s["at"].y) * math.sin(math.radians(-s["yaw"])),
+                   (at.x - s["at"].x) * math.sin(math.radians(-s["yaw"])) + (at.y - s["at"].y) * math.cos(math.radians(-s["yaw"]))]
+            feet = at.z - 90.0
+            r["boarded"] = {"to_m": round(math.hypot(at.x - onto.x, at.y - onto.y) / 100.0, 2), "feet_over_deck": round(feet - b.z),
+                            "inside": abs(loc[0]) < s["half"][0] and abs(loc[1]) < s["half"][1], "lowest_feet_over_water": round(low - 90.0 - water)}
+            # (the hold: down the hatch's stair from its head on the deck)
+            hs = next((x for x in J_["stairs"] if x["name"].endswith("_hatch")), None)
+            if hs:
+                head = ship_world(s, hs["head_ue_cm"]); foot = ship_world(s, hs["foot_ue_cm"])
+                hd = V(foot.x - head.x, foot.y - head.y, 0); hn = math.hypot(hd.x, hd.y) or 1.0
+                put(V(head.x - hd.x / hn * 60.0, head.y - hd.y / hn * 60.0, head.z + 100.0), yaw=math.degrees(math.atan2(hd.y, hd.x)))
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+                yield from walk_to(V(foot.x + hd.x / hn * 120.0, foot.y + hd.y / hn * 120.0, foot.z), 8.0)
+                at = G["pawn"].get_actor_location()
+                r["hold"] = {"feet_over_floor": round(at.z - 90.0 - foot.z), "floor_over_water": round(foot.z - water)}
+                if s["kind"] == "Carrack":
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(hd.y, hd.x))))
+                    yield from wait(0.6); shot("ships21_hold", "1280x720"); yield from rwait(1.2)
+            res["ships"].append(r)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    def good(r):
+        bo = r.get("boarded", {})
+        h = r.get("hold")
+        return (bo.get("inside") and abs(bo.get("feet_over_deck", 99)) <= 30 and bo.get("lowest_feet_over_water", -1) > 0 and r.get("plank_deg", 99) <= 26
+                and (h is None or (abs(h["feet_over_floor"]) <= 30 and h["floor_over_water"] > 0)))
+    ok = "error" not in res and res.get("count") == 5 and res.get("kinds") == sorted(SHIPS21["ships"]) and all(good(r) for r in res["ships"])
+    step_result("ships21", ok, **res)
+
+
+STEPS["ships21"] = step_ships21

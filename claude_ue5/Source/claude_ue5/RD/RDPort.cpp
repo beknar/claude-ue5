@@ -105,7 +105,12 @@ void ARDSection::HarbourBuild()
 		TArray<TPair<FVector, float>> Moored;
 		for (const FTownSpot& Sp : TownSpots)
 			if (Sp.Kind == TS_Ship || Sp.Kind == TS_Boat || Sp.Kind == TS_Wreck)
+			{
+				// (the list of 2026-12-01: a ship of 955's is kept off by its whole hull, below)
+				FTransform Xf_; FVector2D H_; FString K_; FVector Pa_, Pb_;
+				if (Sp.Kind == TS_Ship && ShipXf21(Sp, Xf_, H_, K_, Pa_, Pb_)) continue;
 				Moored.Add({ Sp.At, Sp.Kind == TS_Ship ? 700.f : 400.f });
+			}
 		auto Ramp = [&](const FIntPoint& T, const FIntPoint& Dl) -> bool
 		{
 			// (T a water tile, Dl the way to the quay beside it)
@@ -116,6 +121,7 @@ void ARDSection::HarbourBuild()
 			const FVector Top = E + Wl * 20.f + FVector(0, 0, 5.f), Foot = E - Wl * 800.f + FVector(0, 0, HarbourFloorZ());
 			for (const TPair<FVector, float>& Mo : Moored)
 				if (FMath::PointDistToSegment(FVector(Mo.Key.X, Mo.Key.Y, 0), FVector(Top.X, Top.Y, 0), FVector(Foot.X, Foot.Y, 0)) < Mo.Value + M * 0.5f) return false;
+			if (NearShip21(Top, Foot, M * 0.5f + 100.f)) return false;
 			const FVector Al = Foot - Top;
 			const FRotator Ro = Al.Rotation();                      // (its +X down the ramp, pitched down)
 			const float Th = 30.f;
@@ -212,7 +218,10 @@ void ARDSection::PortSpotBuild(const FTownSpot& Sp)
 		for (const float Sd : { -1.f, 1.f }) AddPieceAt(TEXT("Port.Bollard"), End + FVector(0, Sd * M * 0.8f, 0), Sp.Yaw);
 		break;
 	}
-	case TS_Ship: AddPieceAt(TEXT("Port.Ship"), FVector(Sp.At.X, Sp.At.Y, Sp.At.Z + RDPortWaterZ - 45.f), Sp.Yaw, 1.f, true); break;
+	case TS_Ship:
+		// (the list of 2026-12-01: the ships of 955 ships, boarded by a gangplank (RDPort21.cpp); without them the Viking boat of before)
+		if (!ShipBuild21(Sp)) AddPieceAt(TEXT("Port.Ship"), FVector(Sp.At.X, Sp.At.Y, Sp.At.Z + RDPortWaterZ - 45.f), Sp.Yaw, 1.f, true);
+		break;
 	case TS_Boat: AddPieceAt(TEXT("Port.Boat"), FVector(Sp.At.X, Sp.At.Y, Sp.At.Z + RDPortWaterZ - 15.f), Sp.Yaw, 1.f, true); break;
 	case TS_Wreck: AddPiece(TEXT("Port.Wreck"), FTransform(FRotator(R.FRandRange(-8.f, 8.f), Sp.Yaw, R.FRandRange(10.f, 22.f)), FVector(Sp.At.X, Sp.At.Y, Sp.At.Z + RDPortWaterZ - 120.f)), true); break;
 	case TS_Body: AddPieceAt(R.RandBool() ? FName(TEXT("Port.Body")) : FName(TEXT("Port.Body2")), Sp.At, Sp.Yaw, 1.f, true); break;

@@ -676,6 +676,11 @@ private:
 	TArray<FIntRect> TownPiers;
 	void HarbourBuild();
 	void PortSpotBuild(const FTownSpot& Sp);
+	/** the list of 2026-12-01, PR 9 (RDPort21.cpp): a ship spot's ship of 955's: its place (its origin on the waterline it rides at), half
+	 *  length and beam, kind and the gangplank's two ends; whether a line passes within Margin of any ship's hull; the ship laid */
+	bool ShipXf21(const FTownSpot& Sp, FTransform& Xf, FVector2D& Half, FString& Kind, FVector& PlankA, FVector& PlankB) const;
+	bool NearShip21(const FVector& A, const FVector& B, float Margin) const;
+	bool ShipBuild21(const FTownSpot& Sp);
 	void SewerGateBuild(int32 BI);
 	bool InHarbourWater(const FIntPoint& T) const;
 	/** the list of 2026-11-11: whether the harbour is open to the sea (the generator's bPortWaterOpen) and a world point is within
