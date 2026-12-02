@@ -112,8 +112,10 @@ def cars(g):
         top = o.z + e.z
         # (traced on the car alone, not the world at the origin (PR #173's review: the road or another thing there could answer))
         def on_car(p0, p1):
+            # (a bool UFUNCTION with out parameters hands Python its outs, (location, normal, bone, hit), when true and None when false: read
+            # as (bool, location, ...) the roof came out as the normal's -1 and the floor as its 1)
             h = a.static_mesh_component.line_trace_component(p0, p1, True, False, False)
-            return h[1].z if h and h[0] else None
+            return h[0].z if h else None
         roof = on_car(V(seat.x, seat.y, 60.0), V(seat.x, seat.y, top + 50.0))
         floor = on_car(V(fwd.x, fwd.y, 55.0), V(fwd.x, fwd.y, -20.0))
         a.destroy_actor()

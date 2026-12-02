@@ -10792,7 +10792,10 @@ STEPS["minimap21"] = step_minimap21
 def flicker21(name, at, rot, fov=70.0):
     r = str(G["gen"].capture_flicker21(at, rot, fov, 960, 540, SHOTS, f"bs_{TAG}_{name}", 40)).split("|")
     R.setdefault("shots", []).append(f"bs_{TAG}_{name}_0.png")
-    return {"changed": int(r[0]), "patch": int(r[1]), "share": float(r[2])} if len(r) > 2 else {"none": True}
+    if len(r) <= 2: return {"none": True}
+    out = {"changed": int(r[0]), "patch": int(r[1]), "share": float(r[2])}
+    if len(r) > 7: out["comb"] = int(r[7]); out["comb_share"] = round(int(r[7]) / (960.0 * 540.0), 5)
+    return out
 
 
 def step_shimmer21():
@@ -10800,7 +10803,10 @@ def step_shimmer21():
     texture shifts constantly" and "in citizens' homes, the floor of the lift shimmers": two faces on one plane are drawn in turn as the
     view moves. Each view pictured twice in base colour, the camera 5 mm aside (RD/RDList21h.cpp CaptureFlicker21): the patches of pixels
     that swap (an edge moves a pixel, a z-fight swaps an area). Views: a home's lift platform at the street from above, a core's stair from
-    its foot, a skyscraper's storeys from the street, and a control view of a plain street; each under 0.1 % of the frame in patches"""
+    its foot, a skyscraper's storeys from the street, and a control view of a plain street; each under 0.1 % of the frame in patches.
+    PR #173's review: a fight that holds still swaps nothing between the two pictures; it shows in one as a comb (single pixels of one face
+    between two of the other along the line the depths cross). The lift's platform pictured also at its old height (rd.Shimmer21 0): its
+    comb must be ten times the fixed one's and more than 100 pixels"""
     g = G["gen"]; res = {}; quiet(True)
     try:
         S = yield from heaven16_in(); yield from wait(1.0)
@@ -10847,7 +10853,9 @@ def step_shimmer21():
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
     views = [v for k, v in res.items() if isinstance(v, dict) and "share" in v and not k.endswith("_unfixed")]
     un = res.get("lift_platform_unfixed", {}).get("share", 0); fx = res.get("lift_platform", {}).get("share", 1)
-    ok = "error" not in res and len(views) >= 4 and all(v["share"] < 0.001 for v in views) and un > 3 * fx
+    uc = res.get("lift_platform_unfixed", {}).get("comb", 0); fc = res.get("lift_platform", {}).get("comb", 10 ** 9)
+    res["lift_comb_fixed_unfixed"] = [fc, uc]
+    ok = "error" not in res and len(views) >= 4 and all(v["share"] < 0.001 for v in views) and uc > 100 and uc >= 10 * max(fc, 1)
     step_result("shimmer21", ok, **res)
 
 

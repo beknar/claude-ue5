@@ -54,7 +54,24 @@ FString ARDDungeonGenerator::CaptureFlicker21(FVector At, FRotator Rot, float Fo
 			if (!Ch[I]) continue;
 			if (Ch[I - 1] + Ch[I + 1] + Ch[I - Width] + Ch[I + Width] >= 3) { ++Patch; MinX = FMath::Min(MinX, X); MinY = FMath::Min(MinY, Y); MaxX = FMath::Max(MaxX, X); MaxY = FMath::Max(MaxY, Y); }
 		}
-	const FString Out = FString::Printf(TEXT("%d|%d|%.5f|%d|%d|%d|%d"), Changed, Patch, (float)Patch / (Width * Height), MinX, MinY, MaxX, MaxY);
+	// (PR #173's review: two faces on one plane that hold still between the two pictures swap nothing, yet one picture shows the fight as a
+	// comb: along the line where the faces' depths cross, single pixels of one colour between two of the other (the lift's platform flush
+	// with the street's floor drew the floor's white through it in sawtoothed wedges; fixed, clean edges). A spike: a pixel unlike both
+	// neighbours on a row or a column, those two alike; an anti-aliased edge steps through, it does not spike)
+	int32 Comb = 0;
+	{
+		const TArray<FColor>& P = Px[0];
+		auto Dif = [](const FColor& A, const FColor& B) { return FMath::Max3(FMath::Abs(A.R - B.R), FMath::Abs(A.G - B.G), FMath::Abs(A.B - B.B)); };
+		for (int32 Y = 1; Y < Height - 1; ++Y)
+			for (int32 X = 1; X < Width - 1; ++X)
+			{
+				const int32 I = Y * Width + X;
+				const bool bRow = Dif(P[I], P[I - 1]) > Threshold && Dif(P[I], P[I + 1]) > Threshold && Dif(P[I - 1], P[I + 1]) <= Threshold / 2;
+				const bool bCol = Dif(P[I], P[I - Width]) > Threshold && Dif(P[I], P[I + Width]) > Threshold && Dif(P[I - Width], P[I + Width]) <= Threshold / 2;
+				Comb += (bRow || bCol) ? 1 : 0;
+			}
+	}
+	const FString Out = FString::Printf(TEXT("%d|%d|%.5f|%d|%d|%d|%d|%d"), Changed, Patch, (float)Patch / (Width * Height), MinX, MinY, MaxX, MaxY, Comb);
 	UE_LOG(LogRDList21h, Log, TEXT("RDFLICKER21 %s at (%.0f, %.0f, %.0f): %d changed, %d in patches"), *File, At.X, At.Y, At.Z, Changed, Patch);
 	return Out;
 }

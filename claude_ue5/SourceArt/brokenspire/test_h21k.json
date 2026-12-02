@@ -1,0 +1,565 @@
+{
+ "tag": "h21k",
+ "plan": [
+  "shimmer21",
+  "cars21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "shimmer21",
+   "ok": true,
+   "lift_platform": {
+    "changed": 2143,
+    "patch": 372,
+    "share": 0.00072,
+    "comb": 0,
+    "comb_share": 0.0
+   },
+   "lift_platform_unfixed": {
+    "changed": 2947,
+    "patch": 390,
+    "share": 0.00075,
+    "comb": 514,
+    "comb_share": 0.00099
+   },
+   "stair": {
+    "changed": 1952,
+    "patch": 193,
+    "share": 0.00037,
+    "comb": 23,
+    "comb_share": 4e-05
+   },
+   "tower": {
+    "changed": 5894,
+    "patch": 84,
+    "share": 0.00016,
+    "comb": 9335,
+    "comb_share": 0.01801
+   },
+   "control_square": {
+    "changed": 1397,
+    "patch": 12,
+    "share": 2e-05,
+    "comb": 1405,
+    "comb_share": 0.00271
+   },
+   "lift_comb_fixed_unfixed": [
+    0,
+    514
+   ]
+  },
+  {
+   "step": "cars21",
+   "ok": true,
+   "cars": [
+    {
+     "car": "SM_HV_Car_6",
+     "head_z_over_ground": 207.6,
+     "car_top_over_ground": 315.2,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 53.2,
+     "roof_scaled": 285.2,
+     "floor_scaled": 0.0
+    },
+    {
+     "car": "SM_HV_Car_6",
+     "head_z_over_ground": 207.6,
+     "car_top_over_ground": 315.2,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 53.2,
+     "roof_scaled": 285.2,
+     "floor_scaled": 0.0
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_5",
+     "head_z_over_ground": 161.0,
+     "car_top_over_ground": 210.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 39.4,
+     "roof_scaled": 174.1,
+     "floor_scaled": 32.9
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_5",
+     "head_z_over_ground": 161.0,
+     "car_top_over_ground": 210.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 39.4,
+     "roof_scaled": 174.1,
+     "floor_scaled": 32.9
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 121.3,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_2",
+     "head_z_over_ground": 153.1,
+     "car_top_over_ground": 203.7,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 41.1,
+     "roof_scaled": 173.0,
+     "floor_scaled": 33.0
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_5",
+     "head_z_over_ground": 161.0,
+     "car_top_over_ground": 210.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 39.4,
+     "roof_scaled": 174.1,
+     "floor_scaled": 32.9
+    },
+    {
+     "car": "SM_HV_Car_5",
+     "head_z_over_ground": 154.6,
+     "car_top_over_ground": 210.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 39.0,
+     "roof_scaled": 174.1,
+     "floor_scaled": 32.9
+    },
+    {
+     "car": "SM_HV_Car_2",
+     "head_z_over_ground": 153.1,
+     "car_top_over_ground": 203.7,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 41.1,
+     "roof_scaled": 173.0,
+     "floor_scaled": 33.0
+    },
+    {
+     "car": "SM_HV_Car_3",
+     "head_z_over_ground": 141.7,
+     "car_top_over_ground": 194.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 32.4,
+     "roof_scaled": 162.5,
+     "floor_scaled": 25.6
+    },
+    {
+     "car": "SM_HV_Car_2",
+     "head_z_over_ground": 162.0,
+     "car_top_over_ground": 203.7,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 41.5,
+     "roof_scaled": 173.0,
+     "floor_scaled": 33.0
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 121.4,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_5",
+     "head_z_over_ground": 161.0,
+     "car_top_over_ground": 210.8,
+     "roof_over_head_cm": -163.9,
+     "feet_over_ground": 39.4,
+     "roof_scaled": 174.1,
+     "floor_scaled": 32.9
+    },
+    {
+     "car": "SM_HV_Car_2",
+     "head_z_over_ground": 162.0,
+     "car_top_over_ground": 203.7,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 41.5,
+     "roof_scaled": 173.0,
+     "floor_scaled": 33.0
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 121.3,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": -151.8,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_3",
+     "head_z_over_ground": 150.4,
+     "car_top_over_ground": 194.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 32.9,
+     "roof_scaled": 162.5,
+     "floor_scaled": 25.6
+    },
+    {
+     "car": "SM_HV_Car_3",
+     "head_z_over_ground": 150.4,
+     "car_top_over_ground": 194.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 32.9,
+     "roof_scaled": 162.5,
+     "floor_scaled": 25.6
+    },
+    {
+     "car": "SM_HV_Car_2",
+     "head_z_over_ground": 162.0,
+     "car_top_over_ground": 203.7,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 41.5,
+     "roof_scaled": 173.0,
+     "floor_scaled": 33.0
+    },
+    {
+     "car": "SM_HV_Car_3",
+     "head_z_over_ground": 144.2,
+     "car_top_over_ground": 194.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 32.5,
+     "roof_scaled": 162.5,
+     "floor_scaled": 25.6
+    },
+    {
+     "car": "SM_HV_Car_2",
+     "head_z_over_ground": 155.6,
+     "car_top_over_ground": 203.7,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 41.2,
+     "roof_scaled": 173.0,
+     "floor_scaled": 33.0
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 121.2,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 143.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.4,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_3",
+     "head_z_over_ground": 150.4,
+     "car_top_over_ground": 194.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 32.9,
+     "roof_scaled": 162.5,
+     "floor_scaled": 25.6
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_5",
+     "head_z_over_ground": 154.6,
+     "car_top_over_ground": 210.8,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 39.0,
+     "roof_scaled": 174.1,
+     "floor_scaled": 32.9
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_1",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 175.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 149.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.7,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    },
+    {
+     "car": "SM_HV_Car_4",
+     "head_z_over_ground": 143.4,
+     "car_top_over_ground": 193.5,
+     "roof_over_head_cm": null,
+     "feet_over_ground": 35.4,
+     "roof_scaled": 161.8,
+     "floor_scaled": 29.1
+    }
+   ],
+   "n_cars": 40,
+   "n_drivers": 40,
+   "record": {
+    "Heaven.Car_1": {
+     "base_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "base_translation": [
+      -12.549774169921847,
+      -0.4644012451171875,
+      0.45805612206459045
+     ],
+     "length_cm": 489.7,
+     "roof_at_seat_cm": 136.6,
+     "floor_cm": 24.5,
+     "bus": false,
+     "scale": 1.184,
+     "body_scale": 0.736,
+     "seat_z_cm": 29.1,
+     "crown_z_cm": 149.8,
+     "roof_scaled_cm": 161.8
+    },
+    "Heaven.Car_2": {
+     "base_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "base_translation": [
+      -27.765037536621122,
+      0.26073074340822444,
+      -0.12967529892921448
+     ],
+     "length_cm": 423.0,
+     "roof_at_seat_cm": 138.4,
+     "floor_cm": 26.4,
+     "bus": false,
+     "scale": 1.25,
+     "body_scale": 0.781,
+     "seat_z_cm": 33.0,
+     "crown_z_cm": 161.0,
+     "roof_scaled_cm": 173.0
+    },
+    "Heaven.Car_3": {
+     "base_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "base_translation": [
+      -10.826438903808594,
+      0.17567062377929688,
+      -0.09488154202699661
+     ],
+     "length_cm": 508.1,
+     "roof_at_seat_cm": 142.3,
+     "floor_cm": 22.4,
+     "bus": false,
+     "scale": 1.141,
+     "body_scale": 0.762,
+     "seat_z_cm": 25.6,
+     "crown_z_cm": 150.5,
+     "roof_scaled_cm": 162.5
+    },
+    "Heaven.Car_4": {
+     "base_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "base_translation": [
+      -12.549774169921847,
+      -0.4644012451171875,
+      0.45805612206459045
+     ],
+     "length_cm": 489.7,
+     "roof_at_seat_cm": 136.6,
+     "floor_cm": 24.5,
+     "bus": false,
+     "scale": 1.184,
+     "body_scale": 0.736,
+     "seat_z_cm": 29.1,
+     "crown_z_cm": 149.8,
+     "roof_scaled_cm": 161.8
+    },
+    "Heaven.Car_5": {
+     "base_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "base_translation": [
+      -2.900680541992216,
+      -0.3514518737793111,
+      0.24674606323242188
+     ],
+     "length_cm": 567.5,
+     "roof_at_seat_cm": 139.3,
+     "floor_cm": 26.3,
+     "bus": false,
+     "scale": 1.25,
+     "body_scale": 0.788,
+     "seat_z_cm": 32.9,
+     "crown_z_cm": 162.1,
+     "roof_scaled_cm": 174.1
+    },
+    "Heaven.Car_6": {
+     "base_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "base_translation": [
+      6.678985595703182,
+      4.38744354248044,
+      -0.22214917838573456
+     ],
+     "length_cm": 1238.6,
+     "roof_at_seat_cm": 125.0,
+     "floor_cm": 20.0,
+     "bus": true,
+     "scale": 1.0,
+     "body_scale": 1.0,
+     "seat_z_cm": 20.0,
+     "crown_z_cm": 184.0,
+     "roof_scaled_cm": 125.0
+    }
+   },
+   "heads_out": [],
+   "feet_under": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_h21k_shimmer21_lift_0.png",
+  "bs_h21k_shimmer21_lift_unfixed_0.png",
+  "bs_h21k_shimmer21_stair_0.png",
+  "bs_h21k_shimmer21_tower_0.png",
+  "bs_h21k_shimmer21_square_0.png",
+  "bs_h21k_cars21_0.png",
+  "bs_h21k_cars21_1.png",
+  "bs_h21k_cars21_2.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}
