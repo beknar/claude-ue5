@@ -170,6 +170,14 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
   - **A rule that leaves a piece out must win over a copy that brings it in**: the office's cork board was copied in before the "left out" list ran, and stood on no wall.
 - **PR #135's review**: a test that excuses a thing by its mesh's name excuses every piece made from that mesh. The armoury's swords to take were left out of "castle left" as `SM_Sword_*`, and the castle's wall swords are `SM_Sword_1` too: one come back would have passed. The pickups are told by their component's tag (`RDPickup`). A test's limit is loosened only by a measure that needed it: the chase's 3.5 m had no run behind it (1.4 m measured).
 
+## The list of 2026-12-03: the walls' surfaces and facings (PR 4: `957 surfaces,facings`, `RD/RDList22b.cpp`, `884 looks22`)
+
+- **A draw by a seed times a constant keeps the seed's own pattern**: `Seed * 2654435761 >> 7` modulo six gave Heaven's 56 homes only the
+  even places of six (brick, stucco, a facade's plaster). A CRC of the seed draws every facing (all nine in the town, five for the homes).
+- **A texture's grain is read against its brightness**: a brick wall plainly bricks in its picture read a step of 2.0 grey levels at 9 m
+  and a shaded wall 0.9; against the wall's brightness every facing read 0.04 or more, a flat colour 0. Set the hour and the weather
+  before a picture that is compared with another (a cloud between two builds moved a wall from 3 to 17).
+
 ## The list of 2026-12-01: looks and lifts (`954 heaven`, `RD/RDHeaven20.cpp`, `RD/RDTower24.cpp`, `884 shimmer21,cars21,lift21,tower21`)
 
 - **A size read from a mesh is in the mesh's axes**: the cars face +Y in their meshes and their Adjust turns them; a size written from the mesh's bounds turned every car a quarter, the 12.4 m bus read 288 cm long, and the traffic laid no bus and parked it in a car's bay. Read a piece's size through its Adjust.
@@ -183,6 +191,20 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
   - **Read what a picture holds, not what a viewer shows**: the capture's PNGs have alpha 0 and look white; their colour is there.
   - **A bool UFUNCTION with out parameters gives Python its outs, or None**: `line_trace_component` read as (bool, location, ...) put the hit's normal (-1, 1) as the roof's and floor's heights and every car took the fallback size. Unpack (location, normal, bone, hit).
   - **A lift's doors open only for the floor it was sent to**: chosen a floor while standing, the gates opened at the floor it left (`Target == At` in the doors' rule).
+
+## The list of 2026-12-03: the lifts' cars (PR 5: `957 lifts`, `RD/RDList22c.cpp`, `884 lift22,towerlift22`)
+
+- **What follows a moving thing is placed after it moves**: the car was placed before the platform moved in the same tick and trailed it
+  by a frame (14 cm at the editor's 18 frames a second); placed after (`ON_SCOPE_EXIT` at the loop's end), 0 cm over the ride.
+- **A floor with no landing doors still has the car's doors**: the roof has no landing; read from the landings, the car's doors stood shut
+  there and she would have been shut in. The car's leaves ease on their own there, and it leaves once they are shut.
+- **A door that shuts by itself must know she is behind it**: she stood in the car more than 1.3 m from the landing's doorway and the doors
+  shut on her, and the panel's own floor was disabled. Nobody in the car or its doorway keeps it open; the panel's own floor reads OPEN.
+- **A car centred on its shaft is not on its landing**: the tower's landings are 67 cm off the shaft's middle; the car's doorway is the
+  landing's (the car's leaves 32 to 134 cm across against the landing's 17 to 133).
+- **Shrinking every box apart opens seams**: inset by a step, the lobby's boxes laid edge to edge had 1 to 2 mm gaps; grown by a step none
+  of the boxes they touch has, no face lies on another's plane (0 pairs drawn, 1363 as laid) and no two that met are apart.
+- **A test of "it shuts by itself" starts from open**, and times the shut from her stepping away (3.0 s for 3 s set).
 
 ## The list of 2026-12-01: the windows with DLSS Ultra Performance (PR 5: `954 glass`, `RDUpscaler31.cpp`, `884 glass21`)
 
