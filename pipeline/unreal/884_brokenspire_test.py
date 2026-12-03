@@ -12057,3 +12057,127 @@ def step_looks22():
 
 
 STEPS["looks22"] = step_looks22
+
+
+def cars22():
+    """the lifts' cars: {i: {"bld", "at", "target", "moving", "idle", "open_for", "alpha", "parts", "z", "ceil", "gap", "lit"}}"""
+    out = {}; last = None
+    for l in G["gen"].get_lift_cars22():
+        q = str(l).split("|")
+        if q[0] == "lift":
+            last = int(q[1]); out[last] = {"bld": int(q[2]), "at": int(q[3]), "target": int(q[4]), "moving": q[5] == "1", "idle": q[6] == "1", "open_for": float(q[7]), "alpha": float(q[8])}
+        elif q[0] == "car" and last is not None:
+            out[last].update({"parts": int(q[1]), "z": float(q[2]), "ceil": float(q[3]), "gap": float(q[4]), "lit": int(q[5])})
+    return out
+
+
+def step_lift22():
+    """the list of 2026-12-03 (items 12, 18): a Heaven home's lift (the tallest core's): its car has walls, a ceiling over 2 m above its floor,
+    a panel of a button a floor and two leaves at its front; it stands open at the street, and with her 6 m off its doors shut by themselves
+    after the set seconds (3 s for the step: the gates shut too); F at its landing opens them; ridden to the roof its car rises with the
+    platform (its floor within 3 cm of the lift's height all the way), the roof's button lit while it goes, its leaves shut on the way and open
+    at the roof; the old rule (0 s) keeps it open; a picture from inside the car toward its panel"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        d = storeys20(); b, c = tallest_core20(d)
+        L = next((x for x in d["lifts"] if x["bld"] == b), None)
+        if L:
+            li = L["i"]; sh = L["shaft"]
+            g.set_editor_property("lift_shut_override22", 3.0)
+            if cars22()[li]["at"] != 0:
+                put(V(sh.x, sh.y, 0), z=L["floors"][cars22()[li]["at"]]); yield from wait(0.5); ride_panel21("the street")
+                t1 = now()
+                while now() - t1 < 40 and (cars22()[li]["moving"] or cars22()[li]["at"] != 0): yield from wait(0.3)
+            c0 = cars22()[li]; res["at_street"] = c0
+            ent = d["routes"][b][0]; ev = V(ent.x - sh.x, ent.y - sh.y, 0); n_ = math.hypot(ev.x, ev.y) or 1.0
+            # (her 6 m off: it shuts itself)
+            put(V(sh.x + ev.x / n_ * 600, sh.y + ev.y / n_ * 600, 0), z=L["floors"][0]); yield from wait(0.5)
+            t1 = now()
+            while now() - t1 < 10 and not cars22()[li]["idle"]: yield from wait(0.25)
+            res["shut_after_s"] = round(now() - t1, 1); yield from wait(1.5)
+            res["shut"] = cars22()[li]
+            res["gates_shut_at_street"] = next((x for x in storeys20()["lifts"] if x["bld"] == b), {}).get("shut")
+            # (F at its landing opens it)
+            put(V(sh.x + ev.x / n_ * 300, sh.y + ev.y / n_ * 300, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][0]); yield from wait(0.6)
+            res["said_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.5)
+            res["opened"] = cars22()[li]
+            # (ridden to the roof: the car with the platform)
+            put(V(sh.x, sh.y, 0), z=L["floors"][0]); yield from wait(0.8)
+            f_, floors_, sent = ride_panel21("the roof"); res["sent"] = sent
+            off = []; lit = set(); t1 = now()
+            while now() - t1 < 40:
+                yield from wait(0.2)
+                x = cars22()[li]
+                lz = next((y for y in storeys20()["lifts"] if y["bld"] == b), {}).get("z")
+                if x["moving"] and lz is not None: off.append(abs(x["z"] - lz)); lit.add(x["lit"])
+                if not x["moving"] and x["at"] == x["target"] and x["at"] != 0: break
+            yield from wait(1.5)
+            res["ride"] = {"samples": len(off), "max_off_cm": round(max(off), 2) if off else None, "lit": sorted(lit), "at": cars22()[li]}
+            # (a picture inside the car toward its panel, her hidden)
+            G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-5, yaw=math.degrees(math.atan2(ev.y, ev.x)) + 60.0)); yield from wait(0.8)
+            shot("lift22_car", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+            # (the old rule: never shut by itself)
+            g.set_editor_property("lift_shut_override22", 0.0)
+            put(V(sh.x + ev.x / n_ * 600, sh.y + ev.y / n_ * 600, 0), z=cars22()[li]["z"]); yield from wait(5.0)
+            res["old_rule"] = cars22()[li]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["gen"].set_editor_property("lift_shut_override22", -1.0)
+        except Exception: pass
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    st, sh_, op, rd = res.get("at_street", {}), res.get("shut", {}), res.get("opened", {}), res.get("ride", {})
+    ok = ("error" not in res and st.get("parts", 0) >= 12 and st.get("ceil", 0) - st.get("z", 0) > 200 and st.get("alpha", 0) > 0.95 and st.get("gap", 0) > 120
+          and sh_.get("idle") and sh_.get("alpha", 1) < 0.01 and sh_.get("gap", 99) < 3 and res.get("gates_shut_at_street", 0) >= 1 and "open" in res.get("said_shut", "")
+          and op.get("alpha", 0) > 0.95 and not op.get("idle") and rd.get("samples", 0) > 5 and rd.get("max_off_cm", 99) <= 3.0 and rd.get("at", {}).get("alpha", 0) > 0.95
+          and len(rd.get("lit", [])) == 1 and rd["lit"][0] == rd.get("at", {}).get("at") and not res.get("old_rule", {}).get("idle", True))
+    step_result("lift22", ok, **res)
+
+
+def step_towerlift22():
+    """the list of 2026-12-03 (items 12, 18, 19) in a tower: both lifts have their cars; with her by the stair, both shut their doors by
+    themselves within a few seconds (3 s for the step) and stand shut at once; called, the express opens again; the lobby's boxes have no two
+    faces on one plane (the probe); a picture of the lobby's rooms facing the lifts"""
+    res = {}
+    yield from tower24_in()
+    g = G["gen"]; d = tower24(); quiet(True)
+    try:
+        g.set_editor_property("lift_shut_override22", 3.0)
+        H_ = d["tower"]["storey"]
+        res["cars"] = cars22()
+        put(V(d["lifts"][0]["door"].x + 600, d["lifts"][0]["door"].y + 400, 0), yaw=180.0, z=0.0); yield from wait(0.5)
+        t1 = now()
+        while now() - t1 < 12 and not all(x["idle"] for x in cars22().values()): yield from wait(0.25)
+        yield from wait(1.5)
+        res["both"] = cars22(); res["both_after_s"] = round(now() - t1, 1)
+        E = d["lifts"][1]
+        put(V(E["door"].x + 120, E["door"].y, 0), yaw=180.0, z=0.0); yield from wait(0.6)
+        res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.6)
+        res["express_opened"] = cars22().get(1)
+        cp = [str(l) for l in g.get_tower_coplanar22()]
+        res["coplanar"] = cp[0]; res["pairs"] = cp[1:12]
+        G["pawn"].set_actor_hidden_in_game(True)
+        put(V(d["lifts"][0]["door"].x + 300, d["lifts"][0]["door"].y, 0), yaw=0.0, z=0.0)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0.0)); yield from wait(0.8)
+        shot("towerlift22_lobby", "1280x720"); yield from rwait(1.2)
+        G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["gen"].set_editor_property("lift_shut_override22", -1.0)
+        except Exception: pass
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    both = res.get("both", {}); cp = (res.get("coplanar") or "coplanar|-1|-1|0").split("|")
+    ok = ("error" not in res and len(both) == 2 and all(x["idle"] and x["alpha"] < 0.01 and x.get("parts", 0) >= 12 for x in both.values())
+          and (res.get("express_opened") or {}).get("alpha", 0) > 0.95 and int(cp[1]) == 0 and int(cp[3]) > 50)
+    step_result("towerlift22", ok, **res)
+
+
+STEPS.update({"lift22": step_lift22, "towerlift22": step_towerlift22})

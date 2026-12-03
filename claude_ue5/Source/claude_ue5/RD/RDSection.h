@@ -7,6 +7,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "RDTypes.h"
+#include "RDList22.h"
 #include "RDSection.generated.h"
 
 class ARDDungeonGenerator;
@@ -1019,7 +1020,12 @@ public:
 	struct FLift20 { int32 Bld = -1; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector; TArray<float> Floors; int32 At = 0, Target = 0; float Z = 0.f; bool bMoving = false;
 		TWeakObjectPtr<class UStaticMeshComponent> Platform; TArray<TWeakObjectPtr<class UPrimitiveComponent>> Gates;
 		/** the list of 2026-12-01: each landing's two sliding leaves (2 a floor: the -Across one, the +Across one) and how far open (0..1) */
-		TArray<TWeakObjectPtr<class UStaticMeshComponent>> Doors; TArray<float> DoorAlpha; FVector Across = FVector::ZeroVector; float DoorW = 0.f; };
+		TArray<TWeakObjectPtr<class UStaticMeshComponent>> Doors; TArray<float> DoorAlpha; FVector Across = FVector::ZeroVector; float DoorW = 0.f;
+		/** the list of 2026-12-03 (items 12, 18): its car (RDList22.h); how long it has stood open; its doors shut by themselves at a floor */
+		FRDLiftCar22 Car22; float OpenFor22 = 0.f; bool bIdleShut22 = false; };
+	/** the list of 2026-12-03 (items 12, 18): a lift's car made round its platform (RDHeaven20.cpp); its doors shut once it has stood open */
+	void MakeLiftCar20(FLift20& L, int32 BI);
+	TArray<FString> GetLiftCars22() const;
 	TMap<int32, FCore20> Cores20;
 	TArray<FLift20> Lifts20;
 	/** the list of 2026-12-01 (RDHeaven20.cpp): a lift's landing doors made (bMake) or found again by their tag, and laid at their slide */
