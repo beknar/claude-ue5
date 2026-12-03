@@ -9529,7 +9529,15 @@ def step_cave21walk():
                         if dist2(at, last) > 100.0: last = at; last_t = time.time()
                         elif time.time() - last_t > 4.0: stuck = [round(at.x), round(at.y), round(at.z)]; break
                     at = G["pawn"].get_actor_location()
-                    res["tunnels"].append({"set": [sc.x, sc.y], "t": ti, "way": way, "kind": t[1], "falls": g.get_editor_property("fall_resets") - n0,
+                    # (the list of 2026-12-03: where she stopped getting on, the nearest solid rock (its middle, cm): does a rock hold her?)
+                    rock_cm = None
+                    if stuck or dist2(at, P_[-1]) >= 250.0:
+                        sec_ = g.get_section(sc)
+                        for rc in (sec_.get_components_by_tag(unreal.InstancedStaticMeshComponent, "RDCaveRock22") if sec_ else []):
+                            for ri in range(rc.get_instance_count()):
+                                rt = rc.get_instance_transform(ri, True)
+                                if rt: dd = dist2(at, rt.translation); rock_cm = dd if rock_cm is None or dd < rock_cm else rock_cm
+                    res["tunnels"].append({"set": [sc.x, sc.y], "t": ti, "way": way, "kind": t[1], "falls": g.get_editor_property("fall_resets") - n0, "rock_cm": None if rock_cm is None else round(rock_cm),
                                            "reached": dist2(at, P_[-1]) < 250.0, "stuck": stuck, "z": [round(min(q.z for q in P_)), round(max(q.z for q in P_))], "zmin_her": round(zmin)})
         res["walks"] = len(res["tunnels"]); res["falls"] = sum(x["falls"] for x in res["tunnels"])
         def at_border(q):

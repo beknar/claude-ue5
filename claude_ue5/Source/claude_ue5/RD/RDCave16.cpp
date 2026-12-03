@@ -921,7 +921,7 @@ void ARDSection::CaveDressBegin16()
 	// each room's walkable tiles gathered once)
 	CaveDressR16.Initialize(Seed ^ 0x0CA7E16);
 	CaveDressStage16 = 0; CaveDressI16 = 0; CaveDressJ16 = 0; CaveDressTorches16 = 0;
-	CaveDressIsm16.Reset(); CaveDressIsmSolid22.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0;
+	CaveDressIsm16.Reset(); CaveDressIsmSolid22.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0; CaveRocksBand22 = 0;
 	CaveRoomTiles16.SetNum(CavePlaced16.Num());
 	for (TArray<FIntPoint>& T : CaveRoomTiles16) T.Reset();
 	for (int32 T = 0; T < N * N; ++T) if (Owner.IsValidIndex(T) && CaveRoomTiles16.IsValidIndex(Owner[T])) CaveRoomTiles16[Owner[T]].Add(FIntPoint(T % N, T / N));
@@ -1026,10 +1026,12 @@ bool ARDSection::CaveDressStep16(double Budget)
 				const bool bHit = Dr.bRoof ? Trace(P + FVector(0, 0, 150.f), P + FVector(0, 0, 2000.f), H) : Trace(P + FVector(0, 0, 300.f), P - FVector(0, 0, 400.f), H);
 				const float Sc = R.FRandRange(Dr.Scale.X, Dr.Scale.Y), Yw = R.FRandRange(0.f, 360.f);
 				if (!bHit) continue;
-				// (the list of 2026-12-03: a tunnel's tall rock is solid only out of the walkable band (its half-width and a metre: the boulder is
-				// 2.2 m long); one laid in the way stays soft (the tunnels lay one a metre: solid, they held 868 cave21walk in every tunnel))
-				const bool bSolidT = RDCaveRocks22() && !Dr.bRoof && RDCave22IsRock(Dr.Mesh) && Dr.Mesh->GetBoundingBox().GetSize().Z * Sc > 45.f
-					&& FVector::Dist2D(P, O + Run.Points[I]) > E.HalfWalk + 100.f;
+				// (the list of 2026-12-03: a tunnel's tall rock is solid out of the walkable band (its half-width and a metre: the boulder is
+				// 2.2 m long) and not laid in it: soft, she walked through it; solid, the tunnels' one a metre held 868 cave21walk in every tunnel.
+				// Its draws are made all the same: the rest of the dressing stays where it was)
+				const bool bTallT = RDCaveRocks22() && !Dr.bRoof && RDCave22IsRock(Dr.Mesh) && Dr.Mesh->GetBoundingBox().GetSize().Z * Sc > 45.f;
+				const bool bSolidT = bTallT && FVector::Dist2D(P, O + Run.Points[I]) > E.HalfWalk + 100.f;
+				if (bTallT && !bSolidT) { ++CaveRocksBand22; continue; }
 				if (bSolidT) ++CaveRocksSolid22;
 				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, Dr.bRoof ? 180.f : 0.f), H.ImpactPoint, FVector(Sc)), bSolidT);
 				++Laid;
@@ -1070,7 +1072,7 @@ TArray<FString> ARDSection::CaveDressing16() const
 {
 	TArray<FString> Out = CaveDressLines16;
 	Out.Add(FString::Printf(TEXT("containers|%d"), CaveContainers16));
-	Out.Add(FString::Printf(TEXT("rocks22|%d|%d"), CaveRocksSolid22, CaveRocksMoved22));          // (the list of 2026-12-03: the solid rocks laid, left out)
+	Out.Add(FString::Printf(TEXT("rocks22|%d|%d|%d"), CaveRocksSolid22, CaveRocksMoved22, CaveRocksBand22));          // (the list of 2026-12-03: the solid rocks laid, left out, left out of a tunnel's way)
 	return Out;
 }
 
