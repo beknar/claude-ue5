@@ -12157,7 +12157,7 @@ def step_looks22():
         res["facings"] = all_
         homes = [b for b in B if b["kind"] == "home" and b["state"] == 0]
         def light22():
-            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(2.0)
+            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(8.0)          # (the weather eases: 2 s caught the fog clearing)
         yield from light22()
         shot_steps = {}
         for fac in sorted({st.get(b["i"], (0, 0))[0] for b in homes}):
