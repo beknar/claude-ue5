@@ -829,24 +829,25 @@ struct FRDWeaponFit
 
 /** random_dungeonmagic_level5: how far a section (a set of rooms) is from cleared. Its rooms (not the hallway junctions),
  *  its chests and trunks (container keys) and its monsters (by the order they were spawned in) are recorded when it is
- *  first generated; what she did there is kept when it is dropped and generated again. */
+ *  first generated; what she did there is kept when it is dropped and generated again. (SaveGame: a dungeon left for the town keeps
+ *  each set's whole progress, FRDDungeonSave::Progress22, the list of 2026-12-03) */
 USTRUCT(BlueprintType)
 struct FRDSectionProgress
 {
 	GENERATED_BODY()
-	UPROPERTY(BlueprintReadOnly) FIntPoint Coord = FIntPoint::ZeroValue;
-	UPROPERTY(BlueprintReadOnly) int32 Tier = 1;
-	UPROPERTY(BlueprintReadOnly) int32 Rooms = 0;
-	UPROPERTY(BlueprintReadOnly) int32 RoomsExplored = 0;
-	UPROPERTY(BlueprintReadOnly) TArray<int32> Chests;
-	UPROPERTY(BlueprintReadOnly) int32 ChestsLooted = 0;
-	UPROPERTY(BlueprintReadOnly) int32 Monsters = 0;
-	UPROPERTY(BlueprintReadOnly) TArray<int32> Killed;
-	UPROPERTY(BlueprintReadOnly) bool bCleared = false;
+	UPROPERTY(SaveGame, BlueprintReadOnly) FIntPoint Coord = FIntPoint::ZeroValue;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 Tier = 1;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 Rooms = 0;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 RoomsExplored = 0;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Chests;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 ChestsLooted = 0;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 Monsters = 0;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Killed;
+	UPROPERTY(SaveGame, BlueprintReadOnly) bool bCleared = false;
 	/** where each one she killed lies (by spawn index): a section generated again lays its corpse there */
-	UPROPERTY(BlueprintReadOnly) TMap<int32, FTransform> Corpses;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<int32, FTransform> Corpses;
 	/** corpses gone for good (burst, or risen and fallen again) */
-	UPROPERTY(BlueprintReadOnly) TArray<int32> Consumed;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Consumed;
 };
 
 /** random_dungeonmagic_level4: a painted piece of the interface (SourceArt/random_dungeon_magic4/ui_art.json, made on an

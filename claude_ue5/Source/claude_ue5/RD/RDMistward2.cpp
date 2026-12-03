@@ -150,9 +150,17 @@ void URDCombatComponent::FillQuickSlots()
 	const TArray<FName> Ab = GetAbilities();
 	// (an item's entry stays while she has none left (a potion drunk up shows 0 until she finds another), unless it is no
 	// item of a kind the bar takes)
-	for (FName& N : QuickSlots)
+	for (int32 Qi = 0; Qi < QuickSlots.Num(); ++Qi)
+	{
+		FName& N = QuickSlots[Qi];
 		if (!N.IsNone() && (IsQuickItem(N) ? !IsQuickableItem(QuickItemOf(N))
-			: IsAbility(N) ? !Ab.Contains(N) : !Generator->Weapons.ContainsByPredicate([&N](const FRDWeaponDef& W) { return W.Name == N && !W.bAlongside && !W.bScroll; }))) N = NAME_None;
+			: IsAbility(N) ? !Ab.Contains(N) : !Generator->Weapons.ContainsByPredicate([&N](const FRDWeaponDef& W) { return W.Name == N && !W.bAlongside && !W.bScroll; })))
+		{
+			// (the list of 2026-12-03, PR #182's review: a weapon leaving her (a death's drop) remembers its slot: taken back, it goes there again)
+			if (!IsQuickItem(N) && !IsAbility(N)) QuickHome22.Add(N, Qi);
+			N = NAME_None;
+		}
+	}
 	// (the list of 2026-12-03, item 2: slot one is her first weapon's, always: kept there, never taken off)
 	const FName First = FirstQuickWeapon22();
 	if (!First.IsNone() && RDSlotOne22())
@@ -173,7 +181,14 @@ void URDCombatComponent::FillQuickSlots()
 		// (the list of 2026-12-03, item 5: "when picking up weapons, they should not automatically be put into a quickslot": a found
 		// weapon (one with an item) goes on the bar only when she puts it there; her hero's own weapons and the spells she learns
 		// still fill it)
-		if (!W.Item.IsNone() && !RDFoundAuto22()) continue;
+		if (!W.Item.IsNone() && !RDFoundAuto22())
+		{
+			// (one she had placed and lost by a death's drop: back to its slot, or the first empty one)
+			const int32* Home = QuickHome22.Find(W.Name);
+			if (!Home) continue;
+			const int32 Hs = *Home; QuickHome22.Remove(W.Name);
+			if (QuickSlots.IsValidIndex(Hs) && QuickSlots[Hs].IsNone() && (Hs != 0 || First.IsNone())) { QuickSlots[Hs] = W.Name; continue; }
+		}
 		const int32 E = QuickSlots.IndexOfByKey(NAME_None);
 		if (E == INDEX_NONE) QuickSlots.Add(W.Name); else QuickSlots[E] = W.Name;
 	}
@@ -1504,7 +1519,7 @@ void ARDSection::PlaceSpecial()
 				E.Kinds.Add(Boss); E.Spots.Add(F.At); E.Dead.Init(false, 1);
 				const FRDMonsterDef& Md = Generator->Monsters[Boss];
 				E.Label = FString::Printf(TEXT("THE USURPER: %s"), *(Md.Title.IsEmpty() ? Md.Name.ToString() : Md.Title).ToUpper());
-				Generator->Encounters.Add(E);
+				Generator->ApplyKeptEncounter22(E); Generator->Encounters.Add(E);
 				UE_LOG(LogRDMistward2, Log, TEXT("RDTHRONE (%d,%d) room %d: the usurper %s"), Coord.X, Coord.Y, F.Room, *Md.Name.ToString());
 			}
 		}

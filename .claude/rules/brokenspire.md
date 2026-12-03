@@ -281,6 +281,13 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **Measure DLSS by NVIDIA's own line**, not by its switches: `LogDLSSNGXRHI: Creating NGX DLSS Feature SrcRect=[...] DestRect=[...]` names what is drawn and what is shown (d31b: 640 x 362 into 1280 x 724 at Performance).
 - **The plugin is reached by name** (`/Script/DLSSBlueprint.DLSSLibrary`'s `IsDLSSSupported` through reflection, its console variables): the module neither links it nor needs it.
 
+## The list of 2026-12-03, its second PR (`RD/RDTownHUD.cpp`, `RD/RDList22.cpp`, `884 map22`)
+
+- **A panel drawn before a cover is covered**: the town map's key was drawn before the dark margins a zoomed or moved map paints round its
+  sheet, and lay under them (the key's picture: a brightness step of 0.0 between pixels, 12.3 drawn after them). Measure a HUD panel in a
+  picture boxed where it stands (`GetTownLegendBox22`), with the old order behind a switch (`rd.MapKeyLast22 0`).
+- **The town map zooms in only**: its first view is the whole town (a stick pushed to zoom out changed nothing).
+
 ## The list of 2026-12-01, its first PR (`RD/RDWild8.cpp`, `RDTownSat.cpp`, `RDTown7.cpp`, `884 run21,map21,gate21,minimap21`)
 
 - **A section's whole box is everything the section holds**: Closed Structures lifts the insides 20 km up in the town's own section, and the map's camera, set over the section's box, stood 20 km up and drew a black map in every town. A height for a view of the ground is read from what stands on the ground. Keep the old rule behind a switch (`rd.TownSatBounds21 0`) and measure both: 3.9 against 124.
