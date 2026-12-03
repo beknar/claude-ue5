@@ -18,6 +18,8 @@ class UCapsuleComponent;
 /** (Vel Morrath's holy city, 2026-11-06 (RDHoly.cpp): the cathedral at its middle over the catacombs, the monastery) */
 /** (Ashenreach's forge city, 2026-11-07 (RDForge.cpp): the besieged foundry at its middle over The War Engine, the guild's
  *  workshops) */
+/** the list of 2026-12-03 (item 15): a Heaven building's facing, Style 7 to 15, by its kind and seed (RDList22b.cpp) */
+uint8 RDHeavenFacing22(uint8 Kind, uint32 Seed);
 enum ERDTownKind : uint8 { TK_Castle, TK_Smithy, TK_Store, TK_Healer, TK_Temple, TK_Storehouse, TK_Tavern, TK_Home, TK_Chapel, TK_Barracks, TK_Witch,
 	TK_Cathedral, TK_Monastery, TK_Foundry, TK_Workshop, TK_SluiceHouse, TK_Warehouse,
 	/** Kethrys Spire's mage city (the list of 2026-11-08b, RDMage.cpp): the black tower at its middle over its dungeon, the

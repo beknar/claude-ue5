@@ -1300,7 +1300,8 @@ FName ARDSection::TownPiece(const FTownBld& B, const TCHAR* Part) const
 	if (B.Style == 5) return FName(*FString::Printf(TEXT("Forge.%s"), Part));
 	if (B.Style == 6) return FName(*FString::Printf(TEXT("Mage.%s"), Part));
 	if (B.Style == 7) return FName(*FString::Printf(TEXT("Modern.%s"), Part));
-	if (B.Style == 8 || B.Style == 9) return FName(*FString::Printf(TEXT("Modern%d.%s"), B.Style - 6, Part));
+	// (the list of 2026-12-03: nine facings, Style 7 to 15: "Modern", "Modern2" to "Modern9" (957 facings))
+	if (B.Style >= 8 && B.Style <= 15) return FName(*FString::Printf(TEXT("Modern%d.%s"), B.Style - 6, Part));
 	static const TCHAR* Styles[] = { TEXT("Timber"), TEXT("Stone"), TEXT("Thatch"), TEXT("Burnt") };
 	return FName(*FString::Printf(TEXT("Town.%s_%s"), Styles[FMath::Min<int32>(B.Style, 3)], Part));
 }
@@ -1414,7 +1415,10 @@ void ARDSection::TownShellBuilding(int32 BI)
 	else if (Generator->TownPlan == 4) B.Style = B.State == 1 ? 3 : 6;
 	// (Heaven's buildings: concrete, glass and steel ("Modern.<part>", 908's), a flat roof; three facings by the building's
 	// seed: pale concrete, dark stone, brick red ("Modern", "Modern2", "Modern3"))
-	else if (Generator->TownPlan == 5) B.Style = 7 + (uint8)(B.Seed % 3u);
+	// (the list of 2026-12-03, item 15: "use plaster facades, stucco walls, concrete, walls with trim, painted walls and wall tiles. there should
+	// also be brick houses as well as concrete buildings": nine facings, chosen by the building's kind and seed (RDList22b.cpp); rd.Facings22 0:
+	// the three of before)
+	else if (Generator->TownPlan == 5) B.Style = RDHeavenFacing22(B.Kind, B.Seed);
 	else
 	B.Style = B.State == 1 ? 3 : (B.Kind == TK_Temple || B.Kind == TK_Smithy || B.Kind == TK_Barracks || B.Kind == TK_Chapel || B.Kind == TK_SluiceHouse) ? 1
 	        : B.Kind == TK_Witch ? 2 : (R.FRand() < 0.3f ? 2 : R.FRand() < 0.85f ? 0 : 1);
@@ -1604,6 +1608,10 @@ void ARDSection::AddTownDoor(int32 BI, FIntPoint RoomTile, FIntPoint OutTile, FN
 	const FVector HingeW = Mid + Rot.RotateVector(FVector(P->Hinge.X, P->Hinge.Y, 0)) + FVector(0, 0, P->Hinge.Z);
 	USceneComponent* Pv = AddPivot(RootComponent, FTransform(FRotator(0, Yaw + 180.f, 0), HingeW - GetActorLocation()));
 	UStaticMeshComponent* Leaf = AddMesh(Pv, P->Mesh, P->Adjust, true);
+	// (the list of 2026-12-03, item 14: a door's leaf in its piece's own material where it has one (957 doors: the houses' doors stained dark, told
+	// from their walls at a look); rd.DoorMat22 0: the mesh's own)
+	extern bool RDDoorMat22();
+	if (Leaf && P->Material && RDDoorMat22()) for (int32 Mi = 0; Mi < Leaf->GetNumMaterials(); ++Mi) Leaf->SetMaterial(Mi, P->Material);
 	FMover Mv; Mv.Pivot = Pv; Mv.Parts = { Leaf }; Mv.Closed = Pv->GetRelativeRotation().Quaternion(); Mv.bDoor = true; Mv.Kind = TEXT("door");
 	Mv.LeafSign = 1.f;
 	Mv.Center = Mid + FVector(0, 0, 100);
