@@ -13,6 +13,7 @@
 //   lobby's doors take her back to the street.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
+#include "Misc/ScopeExit.h"
 #include "RD/RDTown.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
@@ -464,12 +465,26 @@ void ARDDungeonGenerator::TowerBox24(const FVector& Min, const FVector& Max, UMa
 	// overlap at their ends and joints share a face's plane with the next (each stretched box its own texture coordinates): every box drawn
 	// a few hundredths of a millimetre smaller than the last, by its count, so no two faces lie on one plane; rd.TowerInset22 0: as laid)
 	extern bool RDTowerInset22();
-	const float E = RDTowerInset22() ? 0.004f * (float)(TowerBoxes24 % 25) : 0.f;
+	// (PR 5's run: by the count mod 25, boxes 25 apart took the same inset and 30 pairs of the lobby's faces still lay on one plane; a lobby box
+	// takes the smallest step (0.01 cm) that none of the lobby's boxes it touches has)
+	float E = 0.f; int32 Step = 0;
+	if (RDTowerInset22())
+	{
+		if (Min.Z < TowerStoreyH24 - 1.f)
+		{
+			const FBox Raw(Min, Max);
+			TSet<int32> Used;
+			for (int32 I = 0; I < TowerLobbyBoxes22.Num(); ++I) if (TowerLobbyInset22.IsValidIndex(I) && TowerLobbyBoxes22[I].Intersect(Raw.ExpandBy(1.0))) Used.Add(TowerLobbyInset22[I]);
+			Step = 1; while (Used.Contains(Step)) ++Step;
+			E = 0.01f * (float)Step;
+		}
+		else E = 0.004f * (float)(TowerBoxes24 % 25);
+	}
 	const FVector Lo = Min + FVector(E), Hi = Max - FVector(E);
 	const FVector Sz = (Hi - Lo).ComponentMax(FVector(0.5f));
 	C->AddInstance(FTransform(FRotator::ZeroRotator, (Lo + Hi) * 0.5f, Sz / 100.f), true);
 	// (the lobby's boxes kept for the test's probe of faces on one plane)
-	if (Lo.Z < TowerStoreyH24 - 1.f) { TowerLobbyBoxes22.Add(FBox(Lo, Hi)); TowerLobbyMats22.Add(Mat); }
+	if (Lo.Z < TowerStoreyH24 - 1.f) { TowerLobbyBoxes22.Add(FBox(Lo, Hi)); TowerLobbyMats22.Add(Mat); TowerLobbyInset22.Add(Step); }
 	++TowerBoxes24;
 }
 
@@ -495,7 +510,7 @@ void ARDDungeonGenerator::BuildTower24()
 {
 	const double T0 = FPlatformTime::Seconds();
 	for (TPair<FString, TObjectPtr<UInstancedStaticMeshComponent>>& Kv : TowerIsms24) if (Kv.Value) Kv.Value->DestroyComponent();
-	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerMissing24.Reset(); TowerLines24.Reset(); TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset();
+	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerMissing24.Reset(); TowerLines24.Reset(); TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset(); TowerLobbyInset22.Reset();
 	PlanTower24();
 	const int32 N = TowerCells24, Nf = TowerFloorsNow24;
 	const float C = TowerCellSize24, H = TowerStoreyH24, W = N * C, Hw = W * 0.5f;
@@ -1090,8 +1105,14 @@ void ARDDungeonGenerator::TickTower24(float Dt)
 				if (FVector::Dist2D(Her, Door) < 140.f && FMath::Abs(Her.Z - Door.Z - 92.f) < 120.f) L.OpenFor22 = 0.f;
 				if (Shut22 > 0.f && L.OpenFor22 > Shut22) { L.bIdleShut22 = true; L.OpenFor22 = 0.f; UpdateTowerGates24(L); }
 			}
-			RDPlaceLiftCar22(L.Car22, L.Z, (!L.bMoving && L.DoorAlpha.IsValidIndex(L.At)) ? L.DoorAlpha[L.At] : 0.f, (L.bMoving || L.Target != L.At) ? L.Target : -1);
 		}
+		// (the car placed after the platform has moved, in the same tick (the homes' lifts the same))
+		ON_SCOPE_EXIT
+		{
+			const bool bWaits = !L.bMoving && L.Target == L.At;
+			const float Ca = !bWaits ? 0.f : L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : (L.bIdleShut22 ? 0.f : 1.f);
+			RDPlaceLiftCar22(L.Car22, L.Z, Ca, (L.bMoving || L.Target != L.At) ? L.Target : -1);
+		};
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateTowerGates24(L); } continue; }
