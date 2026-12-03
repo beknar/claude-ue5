@@ -12573,7 +12573,9 @@ def step_clerk22():
         S = yield from heaven16_in(); yield from wait(1.0)
         g.set_town_hour(12.0)
         t0 = time.time()
-        while time.time() - t0 < 30 and not [c for c in clerks22() if c["kind"] in ("shop", "store")]: yield from rwait(0.5)
+        # (PR 6's run: straight after a step that ended in Brokenspire the section read was the old town's: refreshed while waiting)
+        while time.time() - t0 < 90 and not [c for c in clerks22() if c["kind"] in ("shop", "store")]: yield from rwait(0.5); refresh()
+        g = G["gen"]
         res["kinds"] = sorted({c["kind"] for c in clerks22()})
         C = [c for c in clerks22() if c["kind"] in ("shop", "store")]
         res["clerks"] = len(C)
