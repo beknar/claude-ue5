@@ -87,7 +87,7 @@ editor and the builds are one machine's: the PRs that need them run one after an
 run, the next PR's measuring probes and stage scripts are written, and the pack meshes a later PR needs (the leather-armoured militia,
 the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
-### PR 1: her state and input (items 1, 2, 5, 11)
+### PR 1: her state and input (items 1, 2, 5, 11) — merged, #182 (test_a22, test_a22b, test_b22, test_e22a)
 
 - **What it found**: through the Mistgate and back her run mode, hidden helmet, ready potion and inventory tab were lost (the travel opens
   the level anew; `FRDCarry` had none of them): kept now (`884 state22`). Slot one: assigning a potion there swapped the dagger to another
@@ -95,6 +95,10 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   A found weapon went to the first empty slot whenever her weapons changed (`FillQuickSlots`): with `rd.FoundAuto22 1` it still does, by
   default not (a tome's spell still joins the bar). A chosen in the Escape menu jumped her 103 cm (the press reached the Blueprint's
   `IA_Jump` once the game took the keys again); with the guard 0 cm, the inventory's A too (`868 ajump22`).
+- **PR #182's review**: a found weapon she had placed lost its slot at every death (the drop took it out of her weapons, the take-back no
+  longer filled the bar): it remembers its slot (`QuickHome22`). The pad's Y started on slot one and was refused at its first press: it
+  starts on slot two and passes slot one by, as a learned ability's first free slot does. The A test asserted nothing of the old rule: with
+  the guard off the menu's A jumps her 103 cm and the inventory's (A held while B shuts it) 95 cm; with it 0 and 0.
 
 - **Teleporters keep her**: `FRDCarry` gains run mode, the helmet hidden, the readied ability and the inventory's tab; `RestoreState`
   sets them after the armour is worn again (`SetRunMode`, the helmet's sections). Every other bool of her combat component and character
