@@ -755,6 +755,8 @@ private:
 	/** the list of 2026-12-03 (item 10): a tile of cave room J a tall solid rock may stand on (against its wall, clear of its openings and
 	 *  of what is laid); the rocks laid solid and those left out for want of such a tile (RDList22.cpp) */
 	bool CaveRockTileOk22(int32 J, const FIntPoint& Tl) const;
+	/** the way from a tile's middle to the walls beside it (the mean of the ways to its unwalkable neighbours, flat, unit; zero when none) */
+	FVector CaveRockWallWay22(const FIntPoint& Tl) const;
 	int32 CaveRocksSolid22 = 0, CaveRocksMoved22 = 0;
 	TMap<int64, int32> DoorEdges;
 	TArray<FIntPoint> Portals; // local tiles of hallway ends on the border

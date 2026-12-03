@@ -1045,8 +1045,12 @@ bool ARDSection::CaveDressStep16(double Budget)
 				const FVector P = TileWorld(Tl, CaveFloorAt16(Tl)) + FVector(R.FRandRange(-140.f, 140.f), R.FRandRange(-140.f, 140.f), 0.f);
 				const float Sc = R.FRandRange(Dr.Scale.X, Dr.Scale.Y), Yw = R.FRandRange(0.f, 360.f);
 				if (bRock && Hgt * Sc > 45.f && !CaveRockTileOk22(J, Tl)) { ++CaveRocksMoved22; continue; }
+				// (a tall rock stands against its wall: moved from the tile's middle 120 cm toward the walls beside it (a 2.2 m boulder on the tile's
+				// middle reached a metre into the way: 868 cave21walk was held by one), its own random offset not used)
+				FVector Pr = P;
+				if (bRock && Hgt * Sc > 45.f) Pr = TileWorld(Tl, CaveFloorAt16(Tl)) + CaveRockWallWay22(Tl) * 120.f;
 				FHitResult H;
-				if (!Trace(P + FVector(0, 0, 300.f), P - FVector(0, 0, 400.f), H)) continue;
+				if (!Trace(Pr + FVector(0, 0, 300.f), Pr - FVector(0, 0, 400.f), H)) continue;
 				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, 0.f), H.ImpactPoint, FVector(Sc)));
 				if (bRock && Hgt * Sc > 45.f) { const int32 Ti = Tl.Y * N + Tl.X; if (Blocked.IsValidIndex(Ti)) Blocked[Ti] = 1; ++CaveRocksSolid22; }
 				++Laid;

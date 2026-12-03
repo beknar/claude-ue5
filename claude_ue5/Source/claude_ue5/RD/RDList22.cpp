@@ -257,3 +257,18 @@ bool ARDSection::CaveRockTileOk22(int32 J, const FIntPoint& Tl) const
 		}
 	return bWall;
 }
+
+FVector ARDSection::CaveRockWallWay22(const FIntPoint& Tl) const
+{
+	FVector Way = FVector::ZeroVector;
+	for (int32 Dy = -1; Dy <= 1; ++Dy)
+		for (int32 Dx = -1; Dx <= 1; ++Dx)
+		{
+			if (Dx == 0 && Dy == 0) continue;
+			const int32 X = Tl.X + Dx, Y = Tl.Y + Dy;
+			if (X < 0 || Y < 0 || X >= N || Y >= N || !IsWalkable(FIntPoint(X, Y))) Way += FVector((float)Dx, (float)Dy, 0.f).GetSafeNormal();
+		}
+	// (in the world's axes: the set's tiles run along the world's X and Y)
+	return Way.GetSafeNormal2D();
+}
+
