@@ -79,7 +79,7 @@ H = 151.0
 
 def facings(g):
     mats = hk.materials()
-    mats["glassclear"] = unreal.load_asset("/Game/RandomDungeon/Heaven/M_HV_GlassClear21")
+    mats["glassclear"] = unreal.load_asset("/Game/RandomDungeon/Heaven/List21/M_HV_GlassClear21")
     assert mats["glassclear"], "957 facings: no M_HV_GlassClear21 (954 glass first)"
     B = lambda n, parts: hk.boxes(n, parts, mats, rebuild=True)
     pcs = g.get_editor_property("pieces")
