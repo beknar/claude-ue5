@@ -3738,6 +3738,13 @@ public:
 		bool bFinal = false;
 	};
 	TArray<FEncounter> Encounters;
+	/** the list of 2026-12-03 (item 7, PR 3's run): a kept dungeon's encounters laid with their dead as she left them (RDList22.cpp); called
+	 *  before each Encounters.Add */
+	void ApplyKeptEncounter22(FEncounter& E) const;
+	static FString EncKey22(const FEncounter& E);
+	/** the tiers a kept dungeon had open: opened again on her return without their notice and sound */
+	TSet<int32> TiersQuiet22;
+	TMap<FString, FString> EncDeadKeep22;
 	/** a set of rooms is generated (again): the encounters in it come back (the living ones) */
 	void RespawnEncounters(ARDSection* S);
 	/** the traps already spent or disarmed (section, index): they stay so */
@@ -3797,7 +3804,23 @@ public:
 	void ForgetMapLook22() { bMapLookIgnored22 = false; }
 private:
 	void UpdateMapLook22(APlayerController* PC, bool bOpen);
+	/** the list of 2026-12-03 (item 7): the dungeon kept as she leaves it (SaveCarry) and laid again from it as she comes back (BeginPlay,
+	 *  after the session seed is drawn); the rooms she had seen, by set, for RegisterMap's first build of a set (RDList22.cpp) */
+	void KeepDungeon22();
+	void RestoreDungeon22();
+	bool bDungeonRestored22 = false;
 public:
+	/** (the sections read it as they register their maps) */
+	TMap<FIntPoint, TArray<int32>> SeenKeep22;
+	/** the list of 2026-12-03 (item 7), for the tests: what is kept for this dungeon now, "seed|looted|seen|killed|corpses|cells|traps|rings",
+	 *  and whether this play began from a kept dungeon */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetDungeonKeep22() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool WasDungeonRestored22() const { return bDungeonRestored22; }
+	/** the same counts of the dungeon as it is in play */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetDungeonNow22() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void KeepDungeonNow22() { KeepDungeon22(); }
+	/** the planned monsters of a set standing alive now (spawn index 0 or more; -1: the set is not built) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 GetLivingPlanned22(FIntPoint Section) const;
 	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool IsJumpGuardOn22() const { return bJumpGuard22; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetJumpGuardsMade22() const { return JumpGuardsMade22; }

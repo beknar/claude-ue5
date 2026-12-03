@@ -92,6 +92,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") bool IsDoorCell(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FVector GetContainerLocation(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetContainerOpenAlpha(int32 Index) const;
+	/** the list of 2026-12-03, for the tests: the middle of a container's moving part (its lid or door) in the world, as it stands now */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FVector GetContainerPartMid22(int32 Index) const;
 	/** it was opened once: what it held was found (a wardrobe's two doors are one container). Kept by the generator, so a
 	 *  section dropped and generated again has its looted containers looted still; it never fills again */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsContainerLooted(int32 Index) const;
@@ -752,6 +754,21 @@ private:
 	TArray<uint8> Type;        // 0 void, 1 room, 2 hallway
 	TArray<int16> Owner;       // room index, or 1000 + hallway index
 	TArray<uint8> Blocked;     // furniture on the tile (monster pathing)
+	/** the list of 2026-12-03 (item 10): a tile of cave room J a tall solid rock may stand on (against a wall straight beside it, its
+	 *  room's other tiles round it still joined without it, clear of its openings and of what is laid); the way from its middle to
+	 *  those walls (the sum of the straight ways to its wall neighbours, flat, unit; zero when it is not such a tile); the rocks laid
+	 *  solid and those left out for want of such a tile (RDList22.cpp) */
+	bool CaveRockTileOk22(int32 J, const FIntPoint& Tl) const;
+	FVector CaveRockWallWay22(const FIntPoint& Tl) const;
+	int32 CaveRocksSolid22 = 0, CaveRocksMoved22 = 0, CaveRocksBand22 = 0;
+	/** the solid rocks' components, a mesh each (the soft ones stay in CaveDressIsm16); made on the first instance */
+	TMap<UStaticMesh*, TObjectPtr<class UInstancedStaticMeshComponent>> CaveDressIsmSolid22;
+	class UInstancedStaticMeshComponent* CaveSolidIsm22(UStaticMesh* M);
+	/** a room's tall rocks as the dressing drew them (its draws made in its order), laid after the furnishing (CaveRocksLay22, before the
+	 *  monsters): its containers and anvil are on their tiles then, and every tile a rock's box covers is blocked for what comes after */
+	struct FCaveRock22 { UStaticMesh* Mesh = nullptr; int32 Room = -1; FIntPoint Tile = FIntPoint::ZeroValue; float Scale = 1.f; float Yaw = 0.f; };
+	TArray<FCaveRock22> CaveRocksPending22;
+	void CaveRocksLay22();
 	TMap<int64, int32> DoorEdges;
 	TArray<FIntPoint> Portals; // local tiles of hallway ends on the border
 

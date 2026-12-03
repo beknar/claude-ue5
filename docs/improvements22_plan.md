@@ -136,16 +136,24 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   "Discovered" line; the big map and the minimap draw it (the tower's symbol, its name).
 - Tests: `884 map22 -Light` (the stick, the key while panning, the zoom kept), `888 map22,tower22 -Light`, `868 map22`.
 
-### PR 3: the dungeons kept, the caves' rocks (items 7, 10)
+### PR 3: the dungeons kept, the caves' rocks (items 7, 10) — merged, #184 (test_l22r, test_k22c)
 
-- **A dungeon kept**: per `DungeonKey` the session seed, every looted container, each section's slain and corpses, the rings taken, the
-  traps sprung and the boss teleporters used are saved (`FRDDungeonSave`, already a SaveGame property) when she leaves, and restored
-  before any section is generated when she comes back; a new seed only when a dungeon is new. Measured: leave by each way back, come back,
-  compare the section's layout, its monsters and containers; then through a save and a load.
-- **Rocks that collide**: the cave dressing's rock meshes (the clusters and boulders, not the shrubs and pebbles under a size) get a
-  collision flag in `hyper16.json` (`945 dressing`), simple collision on their meshes (`945`), a colliding instanced component, and are
-  kept off the openings, paths and spawn tiles. Test: she is walked into a rock and stops; the walk tests still reach every room.
-- Tests: `868 keep22 -lv mistward_castle`, `868 keep22 -lv vel_morrath`, `868 rocks22,cave16,cave21walk -lv caves`.
+- **What it found**: into the castle by the Mistgate, the start set cleared but three and the next set east cleared whole; back to
+  Brokenspire and in again: the same session seed, 148 containers looted, 239 rooms seen, 24 monsters killed, each set's whole progress as
+  she left it (46 rooms seen of 46, 71 chests looted of 71, 11 killed of 14; the east set cleared), the 3 she left alive standing and none of
+  the dead, a looted chest's lid open (41 cm from its shut place), and no "SET CLEARED" or "TIER 2 IS OPEN" again; saved in the castle and
+  loaded, the same; with `rd.KeepDungeon22 0` a new seed (the old rule). The caves' rocks: the start set's 6 tall rocks in its rooms are solid
+  (blocking her, the camera passing), each against its wall, laid after the furnishing over tiles that leave the room's floor whole: walked at
+  from the room's middle she stops 1.1 to 1.4 m from its middle and a trace down meets it; with `rd.CaveRocks22 0` she walks through to it.
+  The tunnels' 653 boulders inside the walkable band are no longer laid. The start room's way out (`cave21exit`) and `cave16` pass; the
+  tunnel walks are held 1 to 4 times a run, as in list 21, never within 49 m of a solid rock (TODO.md).
+- **PR #184's review**: only the kills of a kept set had been laid back, so a cleared set counted as all to do and was cleared again (its
+  notice and sound on every return): each set's whole progress is kept. `RestartPlay` forgot the kept rooms. The rocks had been laid before
+  the furnishing, a chest could go into one, and a one-tile neck's walls cancelled to no way at all: laid after the furnishing over the tiles
+  their box covers, straight walls only, the room left in one piece. A rock passed for the start room's wall for its way out. The keep test
+  read back what the restore wrote: it counts the living monsters, reads a lid where it stands and the notice. The run after it found the
+  tiers opened afresh on her return ("TIER 2 IS OPEN" again, and their bosses laid alive): the tiers open and each encounter's dead are
+  kept, and the kept tiers open quietly.
 
 ### PR 4: the towns' looks (items 14, 15)
 
