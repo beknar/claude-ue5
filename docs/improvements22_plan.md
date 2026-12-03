@@ -144,6 +144,11 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   room's middle she stops 1.1 m from its middle, a trace down meets it, and with `rd.CaveRocks22 0` none is solid. The tunnels' 653 boulders
   in the walkable band are no longer laid; the walks through every tunnel of three sets (46) are held only once, on list 21's sloping tunnel,
   131 m from the nearest solid rock (that fault is in TODO.md).
+- **PR #184's review** (fixed, not yet run in the editor): each set's whole progress kept (a cleared set is not cleared again on return,
+  the tiers' tally counts kept sets), the corpses kept capped at 240, `RestartPlay` forgets the old layout's rooms seen, `rd.KeepDungeon22 0`
+  forgets the keep; the tall rocks laid after the furnishing with every tile they cover blocked, only on tiles with a wall straight beside
+  them and never in a one-tile neck, and no wall for the start room's way out. `884 keep22` now reads the living monsters, a looted chest's
+  lid and the notice from the world and deletes its save; `868 rocks22` walks the same three ways with the rocks off.
 
 - **A dungeon kept**: per `DungeonKey` the session seed, every looted container, each section's slain and corpses, the rings taken, the
   traps sprung and the boss teleporters used are saved (`FRDDungeonSave`, already a SaveGame property) when she leaves, and restored

@@ -921,7 +921,7 @@ void ARDSection::CaveDressBegin16()
 	// each room's walkable tiles gathered once)
 	CaveDressR16.Initialize(Seed ^ 0x0CA7E16);
 	CaveDressStage16 = 0; CaveDressI16 = 0; CaveDressJ16 = 0; CaveDressTorches16 = 0;
-	CaveDressIsm16.Reset(); CaveDressIsmSolid22.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0; CaveRocksBand22 = 0;
+	CaveDressIsm16.Reset(); CaveDressIsmSolid22.Reset(); CaveRocksPending22.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0; CaveRocksBand22 = 0;
 	CaveRoomTiles16.SetNum(CavePlaced16.Num());
 	for (TArray<FIntPoint>& T : CaveRoomTiles16) T.Reset();
 	for (int32 T = 0; T < N * N; ++T) if (Owner.IsValidIndex(T) && CaveRoomTiles16.IsValidIndex(Owner[T])) CaveRoomTiles16[Owner[T]].Add(FIntPoint(T % N, T / N));
@@ -944,8 +944,9 @@ bool ARDSection::CaveDressStep16(double Budget)
 	extern bool RDCave22IsRock(const UStaticMesh* M);
 	auto Put = [&](UStaticMesh* M, const FTransform& T, bool bSolid = false)
 	{
-		// (the list of 2026-12-03: a solid rock's instances in a component of their own; the same mesh laid in the way stays soft)
-		TObjectPtr<UInstancedStaticMeshComponent>& C = bSolid ? CaveDressIsmSolid22.FindOrAdd(M) : CaveDressIsm16.FindOrAdd(M);
+		// (the list of 2026-12-03: a solid rock's instances in a component of their own (RDList22.cpp); the same mesh laid in the way stays soft)
+		if (bSolid) { if (UInstancedStaticMeshComponent* Cs = CaveSolidIsm22(M)) Cs->AddInstance(T.GetRelativeTransform(GetActorTransform()), false); return; }
+		TObjectPtr<UInstancedStaticMeshComponent>& C = CaveDressIsm16.FindOrAdd(M);
 		if (!C)
 		{
 			C = NewObject<UInstancedStaticMeshComponent>(this);
@@ -953,13 +954,7 @@ bool ARDSection::CaveDressStep16(double Budget)
 			C->SetStaticMesh(M);
 			C->SetupAttachment(RootComponent);
 			C->SetRelativeTransform(FTransform::Identity);
-			if (bSolid)
-			{
-				C->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-				C->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-				C->ComponentTags.Add(FName(TEXT("RDCaveRock22")));
-			}
-			else C->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+			C->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 			C->SetCullDistances(0, 6000);
 			C->RegisterComponent();
 			CaveComps16.Add(C);
@@ -1042,9 +1037,9 @@ bool ARDSection::CaveDressStep16(double Budget)
 			if (CavePlaced16[J].Kit < 0 || Rooms[J].Kind == ERDRoomKind::Junction || !CaveRoomTiles16.IsValidIndex(J)) continue;
 			const TArray<FIntPoint>& Tiles = CaveRoomTiles16[J];
 			const int32 Want = FMath::RoundToInt(Dr.PerUnit * Tiles.Num());
-			// (the list of 2026-12-03, item 10: a rock she cannot step over (taller than her step) stands only on a tile against the room's wall,
-			// two tiles clear of its openings and of anything laid there, and that tile is blocked for the monsters' paths; the draws are made
-			// as before, so the rest of the dressing lies where it lay)
+			// (the list of 2026-12-03, item 10: a rock she cannot step over (taller than her step) is laid after the furnishing (CaveRocksLay22,
+			// RDList22.cpp), on a tile against the room's wall clear of its openings and of what was laid there; the draws are made as before,
+			// so the rest of the dressing lies where it lay)
 			const bool bRock = RDCaveRocks22() && RDCave22IsRock(Dr.Mesh);
 			const float Hgt = (float)Dr.Mesh->GetBoundingBox().GetSize().Z;
 			for (int32 K = 0; K < Want && Tiles.Num(); ++K)
@@ -1052,15 +1047,15 @@ bool ARDSection::CaveDressStep16(double Budget)
 				const FIntPoint Tl = Tiles[R.RandRange(0, Tiles.Num() - 1)];
 				const FVector P = TileWorld(Tl, CaveFloorAt16(Tl)) + FVector(R.FRandRange(-140.f, 140.f), R.FRandRange(-140.f, 140.f), 0.f);
 				const float Sc = R.FRandRange(Dr.Scale.X, Dr.Scale.Y), Yw = R.FRandRange(0.f, 360.f);
-				if (bRock && Hgt * Sc > 45.f && !CaveRockTileOk22(J, Tl)) { ++CaveRocksMoved22; continue; }
-				// (a tall rock stands against its wall: moved from the tile's middle 120 cm toward the walls beside it (a 2.2 m boulder on the tile's
-				// middle reached a metre into the way: 868 cave21walk was held by one), its own random offset not used)
-				FVector Pr = P;
-				if (bRock && Hgt * Sc > 45.f) Pr = TileWorld(Tl, CaveFloorAt16(Tl)) + CaveRockWallWay22(Tl) * 120.f;
+				if (bRock && Hgt * Sc > 45.f)
+				{
+					FCaveRock22 Rk; Rk.Mesh = Dr.Mesh; Rk.Room = J; Rk.Tile = Tl; Rk.Scale = Sc; Rk.Yaw = Yw;
+					CaveRocksPending22.Add(Rk);
+					continue;
+				}
 				FHitResult H;
-				if (!Trace(Pr + FVector(0, 0, 300.f), Pr - FVector(0, 0, 400.f), H)) continue;
-				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, 0.f), H.ImpactPoint, FVector(Sc)), bRock && Hgt * Sc > 45.f);
-				if (bRock && Hgt * Sc > 45.f) { const int32 Ti = Tl.Y * N + Tl.X; if (Blocked.IsValidIndex(Ti)) Blocked[Ti] = 1; ++CaveRocksSolid22; }
+				if (!Trace(P + FVector(0, 0, 300.f), P - FVector(0, 0, 400.f), H)) continue;
+				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, 0.f), H.ImpactPoint, FVector(Sc)));
 				++Laid;
 			}
 		}

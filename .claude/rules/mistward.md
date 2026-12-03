@@ -314,6 +314,12 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
   castle's `@castle`) as she leaves (`SaveCarry`) and laid again before any stream is seeded or set built, once her hero is known (a new
   game lays nothing): the seed, the sets' looted containers, rooms seen (`SeenKeep22`, read by `RegisterMap` for a set built the first time),
   kills and corpses, and every set of things done (cells, pickups, fixtures, arenas, vaults, shelves, rubble, the ankh's, traps, rings).
+- **PR #184's review**: keep a set's whole progress, not its kills alone: with only `Killed` laid again, a kept set counted as all to do in
+  the tiers' tally (`Rooms`, `Chests`, `Monsters` 0), and a cleared set built again was cleared again, its "SET CLEARED" and sound on every
+  return (`RecordSection`'s first-time branch runs when the counts are 0). `FRDSectionProgress` is SaveGame, kept whole (`Progress22`), its
+  corpses capped (240 a dungeon, the farthest sets' first; their kills stay). `RestartPlay` forgets the rooms seen of the old layout
+  (`SeenKeep22`); with `rd.KeepDungeon22 0` leaving forgets the keep. A test of a keep reads the world back (the living planned monsters
+  against monsters less killed, a looted chest's lid moved open, the notice not said again), not the numbers the restore wrote.
 
 ## The packaged game (`869`, `pipeline/package_mistward.ps1`, 2026-10-27)
 

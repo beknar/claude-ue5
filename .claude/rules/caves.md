@@ -34,7 +34,12 @@ The cave level (`caves`) with the generator's `bCave16`: `Plan` hands the set to
 - **The list of 2026-12-03 (`RD/RDList22.cpp`'s rocks, `868 rocks22`)**: measure a dressing mesh before making it solid: the pebble clusters
   are 28 cm high and laid about one a tile (made solid at a 30 cm cut they held her in every walk of `cave21walk`); the moss boulder is 77 cm
   high and 2.2 m long, so even on a tile by the wall it reached a metre into the way: a rock taller than her step stands on a wall tile clear of
-  the openings, moved 1.2 m from the tile's middle toward its walls, its tile blocked for the monsters' paths. The tunnels lay the boulder one a
+  the openings, moved 1.2 m from the tile's middle toward its walls, its tile blocked for the monsters' paths. **PR #184's review**: the dressing
+  is laid before the furnishing, so a rock laid with it saw no container and the containers were put against the rocks: the tall rocks are drawn
+  with the dressing (its draws unchanged) and laid after the furnishing (`CaveRocksLay22`, before the monsters), every floor tile their box covers
+  blocked and itself a wall tile, the room's floor still one piece without them; only a wall straight beside the tile counts (a wall across a corner
+  pushed the rock into two tiles; facing walls, a one-tile neck, cancelled to nothing and the rock stood in the neck); a solid rock is no wall for
+  the start room's way out (`CaveWallExit21`'s `Shell()`). The tunnels lay the boulder one a
   metre (653 in the start set and its two neighbours' walks): solid, they held her in every tunnel; it is laid solid only beyond the walkable band
   (half-width and a metre) and not at all inside it (its draws still made: the rest of the dressing stays). The walk test names the nearest
   solid rock where she stops (`rock_cm`): the one walk still held (a sloping tunnel of set (1, 0), list 21's fault at the same spot) is 131 m from one.

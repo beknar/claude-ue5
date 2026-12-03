@@ -9879,8 +9879,9 @@ def step_rocks22():
     """the list of 2026-12-03 (item 10): "in the caves, the large rocks on the ground should have a collision layer": in the cave level's
     start set the dressing laid solid rocks (its line: solid, left out); each solid rock's component blocks her and ignores the camera; she
     is walked at three rocks from the room's middle and stops before each (her middle 30 cm or more from the rock's, her height within
-    a step), a trace down on each meets it; with rd.CaveRocks22 0 and the set made again none collides and she walks through one (the step
-    can see a pass); the walk through every room still reaches each (the old walk test's rule)"""
+    a step), a trace down on each meets that rock; with rd.CaveRocks22 0 and the set made again none collides, and the same three walks
+    (the rocks laid after the furnishing: the rest of the set is as it was) take her 40 cm or more nearer each spot, within 60 cm of it
+    (the step can see a pass); the walk through every room is 868 cave21walk's"""
     yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
     def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CaveRocks22 {v}")
     S0 = unreal.IntPoint(0, 0)
@@ -9910,11 +9911,12 @@ def step_rocks22():
             c = R_[0][0]
             res["profile"] = {"collision": str(c.get_collision_enabled()), "camera": str(c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA)),
                               "pawn": str(c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN))}
-        sec = g.get_section(S0); walks = []
+        sec = g.get_section(S0); walks = []; ways = []
         mid = sec.get_room_center(0) if sec else V(0, 0, 0)
         for c, at in R_[:3]:
             d = V(at.x - mid.x, at.y - mid.y, 0); dn = max(math.hypot(d.x, d.y), 1.0)
             frm = V(at.x - d.x / dn * 350.0, at.y - d.y / dn * 350.0, at.z)
+            ways.append((V(at.x, at.y, at.z), V(frm.x, frm.y, frm.z)))
             w = yield from walk_at(at, frm)
             hit = unreal.SystemLibrary.line_trace_single(G["w"], V(at.x, at.y, at.z + 250), V(at.x, at.y, at.z - 100), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
             w["trace_hit_rock"] = bool(hit) and c in hit.to_tuple()
@@ -9926,6 +9928,11 @@ def step_rocks22():
         cv(0); yield from restart("Warrior"); g = G["gen"]; yield from rwait(2.0)
         res["off_instances"] = len(rocks())
         dl0 = [str(x).split("|") for x in g.get_cave_dressing16(S0)]; res["off_line"] = next((d for d in dl0 if d[0] == "rocks22"), None)
+        # (the same walks with no solid rock: she goes on where the rock held her)
+        off_walks = []
+        for at, frm in ways:
+            w = yield from walk_at(at, frm); off_walks.append(w)
+        res["off_walks"] = off_walks
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
@@ -9933,7 +9940,8 @@ def step_rocks22():
         cv(1); quiet(False)
     W_ = res.get("walks", [])
     ok = ("error" not in res and res.get("solid_instances", 0) >= 3 and "IGNORE" in res.get("profile", {}).get("camera", "") and "BLOCK" in res.get("profile", {}).get("pawn", "")
-          and len(W_) == 3 and all(w["left_cm"] >= 30 and abs(w["rose_cm"]) <= 50 for w in W_) and res.get("off_instances", 1) == 0)
+          and len(W_) == 3 and all(w["left_cm"] >= 30 and abs(w["rose_cm"]) <= 50 and w["trace_hit_rock"] for w in W_) and res.get("off_instances", 1) == 0
+          and len(res.get("off_walks", [])) == 3 and all(o["left_cm"] <= w["left_cm"] - 40 and o["left_cm"] < 60 for o, w in zip(res["off_walks"], W_)))
     step_result("rocks22", ok, **res)
 
 
