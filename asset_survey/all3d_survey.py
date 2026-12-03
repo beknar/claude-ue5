@@ -1,11 +1,14 @@
-"""Writes docs/all3dassets.md: every 3D asset on the project owner's machine in four places, with its path and what it is.
-  1. the project (E:\\code\\claude-ue5): claude_ue5/Content's folders, the pack projects opened in the repository's root,
-     `ai models`, `old models` and the 3D files under claude_ue5/SourceArt
+"""Writes docs/all3dassets.md: every 3D asset on the project owner's machine in five places, with its path and what it is.
+  1. the project (E:\\code\\claude-ue5): claude_ue5/Content's folders, the pack projects opened in the repository's root
+     or in claude_ue5, `ai models`, `old models` and the 3D files under claude_ue5/SourceArt
   2. I:\\game assets\\3d cgaxis models: the CGAxis volumes (read from the zips' file lists: nothing is extracted)
   3. I:\\game assets\\3d fab library data cache: the Fab downloads (VaultCache/<pack>/manifest), the library's listings
      (VaultCache/FabLibrary/<listing>/unreal-engine/manifest) and the loose zips
   4. I:\\game assets\\3d kitbash3d assets: the KitBash3D kits (the Cargo app's own copy, C:\\Users\\kestanol\\AppData\\Roaming\\
      kitbash3d\\kits, is compared with it by file count and size)
+  5. I:\\game assets\\3d unity samples: the owner's own AI-made models (Tripo, and the Pixal3D, Hunyuan3D and TRELLIS tests)
+Each row's "UE only?" comes from asset_survey/ue_only.json by the row's key (see ue()); README.md beside this file says how
+a new row is decided.
 Counts of skeletal meshes, static meshes, clips, effects... are by the packs' naming (SK_, SM_, A_ / an Animations folder, NS_ ...):
 approximate. A pack's title, tags, store link and engine versions come from its own manifest; a download's binary manifest
 has none of them, and they come from its listing.
@@ -19,6 +22,7 @@ FAB = r"I:\game assets\3d fab library data cache"
 VAULT = os.path.join(FAB, "VaultCache")
 KB = r"I:\game assets\3d kitbash3d assets"
 KB_APP = r"C:\Users\kestanol\AppData\Roaming\kitbash3d\kits"   # (where Cargo downloads them)
+AI = r"I:\game assets\3d unity samples"
 OUT = os.path.join(REPO, "docs", "all3dassets.md")
 GB = 1024.0 ** 3
 
@@ -55,6 +59,21 @@ KB_TITLES = {"kb3d_futureslums": "Future Slums", "kb3d_scifiindustrial": "Sci-Fi
 
 def md(s):
     return str(s).replace("|", "\\|").replace("\n", " ")
+
+
+# the "UE only?" column: whether a row's licence restricts it to Unreal Engine, decided by hand (2026-11-23, the rows new
+# since then 2026-12-02) and kept in ue_only.json by row key; a row not there (new since) is written "Unknown"
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ue_only.json"), encoding="utf-8") as _fh:
+    UE_ONLY = json.load(_fh)["rows"]
+UE_COUNT = collections.Counter()
+UE_USED = set()          # (the keys asked for: a key of ue_only.json never asked for is printed at the end, renamed or gone)
+
+
+def ue(key):
+    UE_USED.add(key)
+    v = UE_ONLY.get(key) or ["Unknown", "not checked: new since 2026-12-02"]
+    UE_COUNT[v[0]] += 1
+    return md(f"{v[0]} ({v[1]})" if len(v) > 1 else v[0])
 
 
 def gb(b):
@@ -379,6 +398,35 @@ OWN = {"RandomDungeon": "the project's own: the dungeons', towns' and wilderness
        "Meshy": "Meshy test characters", "Collections": "editor collections", "Developers": "editor developer folders"}
 
 
+UE_NOTE = (
+    "- **UE only?** (a column before each table's path, or its last, decided 2026-11-23, the rows new since then 2026-12-02, and kept in "
+    "`asset_survey/ue_only.json`; [asset_survey/README.md](../asset_survey/README.md) says how a row is decided): \"UE only\" would be content "
+    "Epic designates UE-Only (on Fab, Epic's own listings that say \"UE-Only Content - Licensed for Use Only with Unreal Engine-based Products\", "
+    "as [City Sample Buildings](https://www.fab.com/listings/008fe959-5511-428e-93bd-f99b1179f6d5)); none of the 509 listings of 2026-11-23 is among "
+    "Epic's own (its seller list on fab.com, about 190), and the 12 of them checked on fab.com carry the Standard licence; none of the 127 listings "
+    "and downloads new by 2026-12-02 is an Epic product either (read by title and maker: third-party kits, environments and Dekogon Studios' "
+    "\"VOL.\" series, whose seller was checked on 2026-11-23). The owner's AI-made models (section 5) are theirs, under no engine's licence. The rules: Fab's Standard "
+    "licence and CC BY allow any engine ([Fab's licence summary](https://www.fab.com/eula): \"usage is not limited to Unreal Engine\"; "
+    "[licences and pricing](https://dev.epicgames.com/documentation/en-us/fab/licenses-and-pricing-in-fab)); a pack bought on the old UE Marketplace "
+    "keeps that licence, under which products not made by Epic \"can be used in other engines unless otherwise specified\" (the Marketplace FAQ, "
+    "[quoted by GameFromScratch](https://gamefromscratch.com/using-asset-store-assets-in-other-engines-is-it-legal/)); Megascans claimed on Fab "
+    "have the Standard licence ([Epic, March 2025](https://forums.unrealengine.com/t/megascans-update-march-2025/2419561)); MetaHumans made in "
+    "UE 5.6 or later come under the UE EULA and may go into other engines "
+    "([Digital Production, 2025-06-05](https://digitalproduction.com/2025/06/05/metahumans-graduate-ready-for-unity-godot-and-the-fab-cash-register/)); "
+    "what the engine installs (Starter Content, the templates) is the [UE EULA](https://www.unrealengine.com/eula/unreal)'s Licensed Technology: "
+    "not designated UE-only, but its royalty-free use in other engines covers only assets you made yourself (read in the EULA's PDF: the page "
+    "refuses automated reads); [CGAxis's licence](https://cgaxis.com/tos-license/) names no engine and allows games; KitBash3D sells its kits for "
+    "Unreal, Unity and 3D software (its licence PDF could not be read here). The packs' manifests carry no licence field, and the PDF beside the "
+    "library is one bundle's certificate (Shogun Games' HyperDrive VFX, \"Engine Agnostic\"). A note names a pack that bundles Epic's Starter "
+    "Content or Paragon props (many demo folders also carry Epic's mannequins). Unknown: the Third Person template's mannequins, map and input, "
+    "and the loose zips with no manifest. Counts: {counts}.")
+
+
+# (the engine's and its templates' folders that many pack projects carry beside their own: never a pack's own folder to match by)
+TEMPLATE_DIRS = {"splash", "collections", "developers", "startercontent", "characters", "thirdperson", "thirdpersonbp", "firstperson",
+                 "firstpersonbp", "mannequin", "mannequins", "input", "levelprototyping", "vehicletemplate", "maps", "megascans", "msPresets".lower()}
+
+
 def main():
     L = []
     w = L.append
@@ -391,7 +439,7 @@ def main():
 
     w("# All 3D assets on the machine")
     w("")
-    w(f"A survey of the 3D assets in four places, made {today} by `asset_survey/all3d_survey.py` (run it again to bring this file up to date). "
+    w(f"A survey of the 3D assets in five places, made {today} by `asset_survey/all3d_survey.py` (run it again to bring this file up to date). "
       "[assets.md](assets.md) says which of them the levels use and credits them; this file lists everything that is there, with its path.")
     w("")
     w("- **How it was read:** nothing was extracted or opened in an editor. The Fab packs from their own manifests (title, tags, store link, engine versions, file list), "
@@ -400,6 +448,8 @@ def main():
       "(`SK_`, `SM_`, `A_` or an Animations folder, `NS_`...): they are approximate, as each pack names things its own way.")
     w("- **Licences:** the Fab packs under the Fab licence (`I:\\game assets\\3d fab library data cache\\FAB STANDARD LICENSE AGREEMENT.pdf`), "
       "CGAxis under its royalty-free licence (in a game, credit \"models by CGAXIS.com\"), the KitBash3D kits under KitBash3D's. None of them may be put in the repository.")
+    w(UE_NOTE)
+    ue_line = len(L) - 1
     w("")
     w("## Contents")
     w("")
@@ -407,6 +457,7 @@ def main():
     w("2. [CGAxis models](#2-cgaxis-models-igame-assets3d-cgaxis-models)")
     w("3. [The Fab library](#3-the-fab-library-igame-assets3d-fab-library-data-cache)")
     w("4. [KitBash3D kits](#4-kitbash3d-kits-igame-assets3d-kitbash3d-assets)")
+    w("5. [AI-made models](#5-ai-made-models-igame-assets3d-unity-samples)")
     w("")
 
     # ---------------------------------------------------------------- 1. the project
@@ -417,8 +468,8 @@ def main():
     w("Characters and animals made with Tripo (and, in `old models`, the first Tripo and Meshy tests), the one model content the repository holds "
       "(`ai models/*.glb`, CC BY 4.0: [ai models/README.md](../ai%20models/README.md)). Rig and clips read from each file.")
     w("")
-    w("| File | Size | What the file holds | Path |")
-    w("|---|---|---|---|")
+    w("| File | Size | What the file holds | UE only? | Path |")
+    w("|---|---|---|---|---|")
     for folder in ("ai models", "old models"):
         fd = os.path.join(REPO, folder)
         if not os.path.isdir(fd): continue
@@ -427,7 +478,7 @@ def main():
             p = os.path.join(fd, f)
             note = glb_info(p) if f.lower().endswith(".glb") else ""
             if folder == "old models": note += " (deprecated, ignored by git)"
-            w(f"| `{md(f)}` | {gb(os.path.getsize(p))} | {md(note)} | `{p}` |")
+            w(f"| `{md(f)}` | {gb(os.path.getsize(p))} | {md(note)} | {ue(folder + '/' + f)} | `{p}` |")
     w("")
 
     w("### Packs and folders in `claude_ue5/Content`")
@@ -435,53 +486,61 @@ def main():
     w("Each folder under `E:\\code\\claude-ue5\\claude_ue5\\Content` (its path is `E:\\code\\claude-ue5\\claude_ue5\\Content\\<folder>`); "
       "the Fab pack whose manifest adds that folder, else the project's own or a pack not in the vault.")
     w("")
-    w("| Folder | Fab pack (store) | Kind | Contents | Files | Size |")
-    w("|---|---|---|---|---|---|")
+    w("| Folder | Fab pack (store) | Kind | Contents | Files | Size | UE only? |")
+    w("|---|---|---|---|---|---|---|")
     for d in sorted(os.listdir(CONTENT), key=str.lower):
         full = os.path.join(CONTENT, d)
         if not os.path.isdir(full) or d.startswith("__"): continue
         cnt, size, n = scan_dir(full)
         m = by_top.get(d.lower())
-        sharers = sorted({x["title"] for x in allm if d.lower() in [q.lower() for q in x["tops"]]})
+        tops_in = [d.lower()]
+        if not m and os.path.isdir(os.path.join(full, "Content")):
+            # (a whole pack project put inside Content, its own .uproject and Content beside it: matched by its Content's folders)
+            tops_in = [t.lower() for t in os.listdir(os.path.join(full, "Content"))
+                       if not t.startswith("__") and t.lower() not in TEMPLATE_DIRS]
+            m = next((by_top[t] for t in tops_in if t in by_top), None)
+        sharers = sorted({x["title"] for x in allm if any(t in [q.lower() for q in x["tops"]] for t in tops_in)})
         if len(sharers) > 1: src = f"shared by {len(sharers)} packs: " + "; ".join(md(s) for s in sharers); kind = md(m["tags"])
         elif m: src = f"[{md(m['title'])}]({m['url']})" if m["url"] else md(m["title"]); kind = md(m["tags"])
         elif d in OWN: src = OWN[d]; kind = "project"
         else: src = "not in the Fab vault's manifests"; kind = ""
-        w(f"| `{md(d)}` | {src} | {kind} | {summary(cnt)} | {n} | {gb(size)} |")
+        w(f"| `{md(d)}` | {src} | {kind} | {summary(cnt)} | {n} | {gb(size)} | {ue('Content/' + d)} |")
     w("")
 
-    w("### Pack projects opened in the repository's root")
+    w("### Pack projects opened in the repository's root or in `claude_ue5`")
     w("")
-    w("Fab packs downloaded as whole projects (a `.uproject` beside their `Content`) into the repository's root, ignored by git; their content is copied into `claude_ue5/Content` when used.")
+    w("Fab packs downloaded as whole projects (a `.uproject` beside their `Content`) into the repository's root or into `claude_ue5` beside its `Content`, "
+      "ignored by git; their content is copied into `claude_ue5/Content` when used.")
     w("")
     roots = []
-    for d in sorted(os.listdir(REPO), key=str.lower):
-        full = os.path.join(REPO, d)
-        if not os.path.isdir(full) or d == "claude_ue5": continue
-        if [f for f in os.listdir(full) if f.endswith(".uproject")] or d == "CityScooterRigged": roots.append(d)
+    for base in (REPO, os.path.join(REPO, "claude_ue5")):
+        for d in sorted(os.listdir(base), key=str.lower):
+            full = os.path.join(base, d)
+            if not os.path.isdir(full) or full == os.path.join(REPO, "claude_ue5"): continue
+            if [f for f in os.listdir(full) if f.endswith(".uproject")] or d == "CityScooterRigged": roots.append(os.path.relpath(full, REPO))
     if roots:
-        w("| Folder | Fab pack (store) | Its Content folders | Contents | Size | Path |")
-        w("|---|---|---|---|---|---|")
+        w("| Folder | Fab pack (store) | Its Content folders | Contents | Size | UE only? | Path |")
+        w("|---|---|---|---|---|---|---|")
     else:
         w("None now: the 29 that were here were deleted on 2026-11-10 (no level used them); each is still in the Fab library (section 3).")
     for d in roots:
-        full = os.path.join(REPO, d)
+        full = os.path.join(REPO, d); d = d.replace("\\", "/")
         cdir = os.path.join(full, "Content")
         cnt, size, n = scan_dir(full)
         tops = [t for t in os.listdir(cdir) if not t.startswith("__") and t != "Splash"] if os.path.isdir(cdir) else os.listdir(full)
-        key = re.sub(r"[^a-z0-9]", "", d.lower())
+        key = re.sub(r"[^a-z0-9]", "", d.rsplit("/", 1)[-1].lower())
         m = next((x for x in down.values() if re.sub(r"[^a-z0-9]", "", x["title"].lower()).startswith(key)), None) \
             or next((by_top.get(t.lower()) for t in tops if by_top.get(t.lower())), None)
         src = f"[{md(m['title'])}]({m['url']})" if m and m["url"] else "not in the Fab vault's manifests"
-        w(f"| `{md(d)}` | {src} | {', '.join('`' + md(t) + '`' for t in tops)} | {summary(cnt)} | {gb(size)} | `{full}` |")
+        w(f"| `{md(d)}` | {src} | {', '.join('`' + md(t) + '`' for t in tops)} | {summary(cnt)} | {gb(size)} | {ue('root/' + d)} | `{full}` |")
     w("")
 
     w("### 3D files under `claude_ue5/SourceArt`")
     w("")
     w("The files the pipeline's scripts made or converted (the Blender scripts' FBX, the heroes' and creatures' sources, the armour fits). Folders with no 3D file are left out.")
     w("")
-    w("| Folder | 3D files | Kinds | Size | Path |")
-    w("|---|---|---|---|---|")
+    w("| Folder | 3D files | Kinds | Size | UE only? | Path |")
+    w("|---|---|---|---|---|---|")
     sa = os.path.join(REPO, "claude_ue5", "SourceArt")
     for d in sorted(os.listdir(sa), key=str.lower):
         full = os.path.join(sa, d)
@@ -493,7 +552,7 @@ def main():
                 if e in ("fbx", "glb", "gltf", "obj", "blend", "usd", "abc"):
                     ext[e] += 1; size += os.path.getsize(os.path.join(dp, f))
         if not ext: continue
-        w(f"| `{md(d)}` | {sum(ext.values())} | {', '.join(f'{v} .{k}' for k, v in ext.most_common())} | {gb(size)} | `{full}` |")
+        w(f"| `{md(d)}` | {sum(ext.values())} | {', '.join(f'{v} .{k}' for k, v in ext.most_common())} | {gb(size)} | {ue('SourceArt/' + d)} | `{full}` |")
     w("")
 
     # ---------------------------------------------------------------- 2. CGAxis
@@ -511,31 +570,31 @@ def main():
     w("Titles: cgaxis.com's product pages, the complete.cgaxis.com pages, the catalogue PDFs (\"catalogue\": named from the catalogue's description), "
       "the zips' names. Models: the volume's FBX files in its zips.")
     w("")
-    w("| Volume | Subject | Models (FBX) | Formats | Folder | Zips |")
-    w("|---|---|---|---|---|---|")
+    w("| Volume | Subject | Models (FBX) | Formats | Folder | Zips | UE only? |")
+    w("|---|---|---|---|---|---|---|")
     for v in sorted(vols):
         e = vols[v]
         t = CG_TITLES.get(v, "title not found (not in the local files; cgaxis.com has no page under its number)")
         zl = sorted(os.path.basename(z) for z in e["zips"])
         zips = "<br>".join(f"`{z}`" for z in zl) if len(zl) <= 2 else f"`{re.sub(r'-[A-Z][A-Z0-9-]*[.]zip$', '', zl[0])}-<format>.zip` (one a format, {len(zl)})"
-        w(f"| {v} | {md(t)} | {len(e['fbx'])} | {', '.join(sorted(e['fmts']))} | `{CG}\\{sorted(e['where'])[0]}` | {zips} |")
+        w(f"| {v} | {md(t)} | {len(e['fbx'])} | {', '.join(sorted(e['fmts']))} | `{CG}\\{sorted(e['where'])[0]}` | {zips} | {ue(f'cgaxis/volume/{v}')} |")
     w("")
     w("### The interiors volumes (ready-to-render rooms)")
     w("")
     w("Whole rooms set up for rendering (lights, cameras, materials), one scene a file: 3ds Max and Cinema 4D with V-Ray, FBX and OBJ copies, and Unreal for volume 5. "
       "Descriptions from the catalogues where their text could be read.")
     w("")
-    w("| Scene | Description | Formats | Zips |")
-    w("|---|---|---|---|")
+    w("| Scene | Description | Formats | Zips | UE only? |")
+    w("|---|---|---|---|---|")
     for k in sorted(inter):
         e = inter[k]; zs = sorted(e["zips"])
         w(f"| `cgaxis_interiors_{k[0]:02d}_{k[1]:02d}` | {md(itexts.get(k, 'in the catalogue PDF beside its zips'))} | {', '.join(sorted(e['fmts']))} | "
-          + "<br>".join(f"`{os.path.basename(z)}`" for z in zs) + f" (in `{os.path.dirname(zs[0])}`) |")
+          + "<br>".join(f"`{os.path.basename(z)}`" for z in zs) + f" (in `{os.path.dirname(zs[0])}`) | {ue(f'cgaxis/interiors/{k[0]:02d}_{k[1]:02d}')} |")
     w("")
     w("### Textures, skies and exteriors")
     w("")
-    w("| Zip | What it holds | Size | Path |")
-    w("|---|---|---|---|")
+    w("| Zip | What it holds | Size | UE only? | Path |")
+    w("|---|---|---|---|---|")
     for f, p, size, dirs, hdr, names in extra:
         fl = f.lower()
         if "hdri" in fl: what = f"{hdr} HDRI skies (.hdr, with .jpg previews)"
@@ -543,9 +602,9 @@ def main():
             sets = sorted({n.split('/')[1] for n in names if n.count('/') >= 2})
             what = f"{dirs} PBR texture sets (colour, normal, roughness... a set): " + ", ".join(sets[:10]).replace("_", " ") + (" ..." if len(sets) > 10 else "")
         else: what = f"{dirs} exterior scenes (3ds Max and Cinema 4D, V-Ray proxies)"
-        w(f"| `{md(f)}` | {md(what)} | {gb(size)} | `{p}` |")
+        w(f"| `{md(f)}` | {md(what)} | {gb(size)} | {ue('cgaxis/file/' + f)} | `{p}` |")
     for p, size in bad:
-        w(f"| `{md(os.path.basename(p))}` | an unfinished download (not a zip) | {gb(size)} | `{p}` |")
+        w(f"| `{md(os.path.basename(p))}` | an unfinished download (not a zip) | {gb(size)} | {ue('cgaxis/file/' + os.path.basename(p))} | `{p}` |")
     w("")
 
     # ---------------------------------------------------------------- 3. Fab
@@ -560,13 +619,13 @@ def main():
         return ", ".join(f"`{t}`" for t in m["tops"] if t.lower() in content_dirs)
     w(f"### Downloaded packs ({len(down)})")
     w("")
-    w("| Pack (store) | Kind | Contents | Engine | Size | Folder in Content | In the project | Path |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| Pack (store) | Kind | Contents | Engine | Size | Folder in Content | In the project | UE only? | Path |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for m in sorted(down.values(), key=lambda m: m["title"].lower()):
         t = f"[{md(m['title'])}]({m['url']})" if m["url"] else md(m["title"])
         note = "" if m["downloaded"] else " (manifest only, no data)"
         w(f"| {t} | {md(m['tags'] or m['type'])} | {summary(m['cnt'])} | {ue_range(m['apps'])} | {gb(m['size'])} | "
-          f"{', '.join('`' + md(x) + '`' for x in m['tops'][:3])} | {inproj(m)} | `{m['dir']}`{note} |")
+          f"{', '.join('`' + md(x) + '`' for x in m['tops'][:3])} | {inproj(m)} | {ue('fab/VaultCache/' + os.path.basename(m['dir']))} | `{m['dir']}`{note} |")
     w("")
     have = {m["id"] for m in down.values() if m["id"]} | {m["title"].lower() for m in down.values()}
     only = {k: m for k, m in listing.items() if m["id"] not in have and m["title"].lower() not in have}
@@ -574,26 +633,26 @@ def main():
     w("")
     w("Listings whose manifest is in `FabLibrary` but whose pack is not in the vault cache: their contents are known from the manifest; downloading one needs the launcher.")
     w("")
-    w("| Pack (store) | Kind | Contents | Engine | Size | Folder in Content | In the project | Manifest |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| Pack (store) | Kind | Contents | Engine | Size | Folder in Content | In the project | UE only? | Manifest |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for m in sorted(only.values(), key=lambda m: m["title"].lower()):
         t = f"[{md(m['title'])}]({m['url']})" if m["url"] else md(m["title"])
         w(f"| {t} | {md(m['tags'] or m['type'])} | {summary(m['cnt'])} | {ue_range(m['apps'])} | {gb(m['size'])} | "
-          f"{', '.join('`' + md(x) + '`' for x in m['tops'][:3])} | {inproj(m)} | `{m['dir']}`"
+          f"{', '.join('`' + md(x) + '`' for x in m['tops'][:3])} | {inproj(m)} | {ue('fab/FabLibrary/' + os.path.basename(m['dir']))} | `{m['dir']}`"
           + (" (its manifest is not a manifest: an expired-token note)" if m.get("unread") else "") + " |")
     w("")
     w("### Loose zips")
     w("")
-    w("| Zip | Contents | Its folders | Size | Path |")
-    w("|---|---|---|---|---|")
+    w("| Zip | Contents | Its folders | Size | UE only? | Path |")
+    w("|---|---|---|---|---|---|")
     for f in sorted(os.listdir(FAB)):
         p = os.path.join(FAB, f)
         if not f.lower().endswith(".zip"): continue
         z = zip_listing(p)
-        if not z: w(f"| `{md(f)}` | not read | | {gb(os.path.getsize(p))} | `{p}` |"); continue
+        if not z: w(f"| `{md(f)}` | not read | | {gb(os.path.getsize(p))} | {ue('fab/zip/' + f)} | `{p}` |"); continue
         what = summary(z["cnt"])
         if z["ext"].get("exe"): what = "a packaged Windows demo (exe, pak): no editable assets"
-        w(f"| `{md(f)}` | {what} | {', '.join('`' + md(t) + '`' for t in z['tops'])} | {gb(os.path.getsize(p))} | `{p}` |")
+        w(f"| `{md(f)}` | {what} | {', '.join('`' + md(t) + '`' for t in z['tops'])} | {gb(os.path.getsize(p))} | {ue('fab/zip/' + f)} | `{p}` |")
     w("")
     cp = os.path.join(FAB, "claude-ue5 project assets")
     if os.path.isdir(cp):
@@ -603,15 +662,15 @@ def main():
           "the project's own Content folders, the packs imported from their Unity downloads, files the project added to or edited in pack folders, "
           "and the 3D source files. Each keeps its path in the project; `README.txt` says what is there.")
         w("")
-        w("| Folder | Contents | Files | Size | Path |")
-        w("|---|---|---|---|---|")
+        w("| Folder | Contents | Files | Size | UE only? | Path |")
+        w("|---|---|---|---|---|---|")
         for d in sorted(os.listdir(cp), key=str.lower):
             full = os.path.join(cp, d)
             if not os.path.isdir(full): continue
             cnt, size, n = scan_dir(full)
             tops = sorted(os.listdir(full), key=str.lower)
             sub = f" ({len(tops)} entries)" if len(tops) > 8 else f" ({', '.join('`' + md(t) + '`' for t in tops)})"
-            w(f"| `{md(d)}`{sub} | {summary(cnt)} | {n} | {gb(size)} | `{full}` |")
+            w(f"| `{md(d)}`{sub} | {summary(cnt)} | {n} | {gb(size)} | {ue('fab/copy/' + d)} | `{full}` |")
         w("")
 
     # ---------------------------------------------------------------- 4. KitBash3D
@@ -639,8 +698,8 @@ def main():
           (f"{len(same)} of its kits are the same as these (the same files and size)" if same else "none of its kits matches these") +
           (f"; different or only there: {', '.join('`' + k + '`' for k in other)}." if other else "."))
         w("")
-    w("| Kit | Version | Models | Materials | Textures | Size | Path |")
-    w("|---|---|---|---|---|---|---|")
+    w("| Kit | Version | Models | Materials | Textures | Size | UE only? | Path |")
+    w("|---|---|---|---|---|---|---|---|")
     kb_models = {}
     for k in kits:
         kd = os.path.join(KB, k)
@@ -654,7 +713,7 @@ def main():
                     size += os.path.getsize(os.path.join(dp, f))
                     if f.lower().endswith((".png", ".exr", ".jpg")): tex += 1
             kb_models[k] = models
-            w(f"| {KB_TITLES.get(k, k)} (`{k}`) | {ver} | {len(models)} | {len(mats)} | {tex} | {gb(size)} | `{vd}` |")
+            w(f"| {KB_TITLES.get(k, k)} (`{k}`) | {ver} | {len(models)} | {len(mats)} | {tex} | {gb(size)} | {ue('kitbash/' + k)} | `{vd}` |")
     w("")
     for k, models in kb_models.items():
         groups = collections.Counter()
@@ -666,10 +725,61 @@ def main():
           ", ".join(f"{g} ({c})" if c > 1 else g for g, c in sorted(groups.items())) + ".")
         w("")
 
+    # ---------------------------------------------------------------- 5. the AI-made models
+    w("## 5. AI-made models (`I:\\game assets\\3d unity samples`)")
+    w("")
+    if not os.path.isdir(AI):
+        w(f"Not there: `{AI}`."); w("")
+    else:
+        w("The owner's own models made by AI generators from their pictures: the fleet's frigates, destroyers and cruisers (Tripo), and the tests of other "
+          "generators in `test` (Pixal3D, Hunyuan3D 2.0 and 2.1, TRELLIS and TRELLIS 2, run through ComfyUI). Static meshes as glTF (`.glb`), no rig or clips; "
+          "each Pixal3D zip holds one `.glb`, extracted beside it. The folder also holds the reference pictures and other files (Full Thrust's rule books, "
+          "a game spec's character sheets), not listed here. The maker is the file's own `asset.generator`, or for a file written by a tool (trimesh, "
+          "pygltflib, ComfyUI) the generator its name gives.")
+        w("")
+        w("| File | Size | Made by | What the file holds | UE only? | Path |")
+        w("|---|---|---|---|---|---|")
+        GEN = [("pixal3d", "Pixal3D"), ("hunyuan21", "Hunyuan3D 2.1"), ("hunyuan20", "Hunyuan3D 2.0"), ("trellis2", "TRELLIS 2"), ("trellis", "TRELLIS")]
+        rows = []
+        for dp, dn, fn in os.walk(AI):
+            dn.sort(key=str.lower)
+            for f in sorted(fn, key=str.lower):
+                p = os.path.join(dp, f); fl = f.lower()
+                if fl.endswith(".zip") and os.path.isdir(p[:-4]): continue        # (extracted beside it: its .glb is listed)
+                if not fl.endswith((".glb", ".gltf", ".fbx", ".obj", ".zip")): continue
+                rows.append(p)
+        for p in rows:
+            f = os.path.basename(p); rel = os.path.relpath(p, AI).replace("\\", "/")
+            gen = ""
+            if f.lower().endswith(".glb"):
+                try:
+                    with open(p, "rb") as fh:
+                        fh.read(12); n, _t = struct.unpack("<II", fh.read(8)); gen = json.loads(fh.read(n)).get("asset", {}).get("generator", "")
+                except Exception:
+                    gen = ""
+            own = gen if gen and "/" not in gen and "@" not in gen and gen != "ComfyUI" else ""
+            named = os.path.basename(os.path.dirname(p)) + "/" + f if os.path.dirname(rel) else f
+            maker = own or next((g for k, g in GEN if k in named.lower()), None)
+            if not maker: maker = f"not said (written by {gen})" if gen else "not said"
+            if f.lower().endswith(".glb"): note = glb_info(p)
+            elif f.lower().endswith(".zip"):
+                try:
+                    with zipfile.ZipFile(p) as z: note = "a zip of " + ", ".join(i.filename.rsplit("/", 1)[-1] for i in z.infolist() if not i.is_dir())
+                except Exception:
+                    note = "not read (not a whole zip)"
+            else: note = ""
+            w(f"| `{md(rel)}` | {gb(os.path.getsize(p))} | {md(maker)} | {md(note)} | {ue('ai/' + rel)} | `{p}` |")
+        w("")
+
+    L[ue_line] = L[ue_line].replace("{counts}", ", ".join(f"{UE_COUNT[k]} {k}" for k in ("UE only", "Not UE only", "Unknown")))
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
     print("ALL3D wrote", OUT, "| fab downloaded", len(down), "listings", len(listing), "not downloaded", len(only),
-          "| cgaxis volumes", len(vols), "interiors", len(inter))
+          "| cgaxis volumes", len(vols), "interiors", len(inter), "| UE only?", dict(UE_COUNT))
+    unused = sorted(k for k in UE_ONLY if k not in UE_USED)
+    if unused: print(f"UE_ONLY keys no row asked for ({len(unused)}: renamed or gone):", ", ".join(unused))
+    new = sorted(k for k in UE_USED if k not in UE_ONLY)
+    if new: print(f"rows not in ue_only.json ({len(new)}: written Unknown, to decide):", ", ".join(new))
 
 
 if __name__ == "__main__":
