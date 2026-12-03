@@ -1,0 +1,184 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-02 14:45|-1|33|brokenspire|res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+place|square|Brokenspire|12|1350|-7950|85|90.0
+perf|square|Brokenspire|12|34.4|32.5|33.8|12.26|5.91|8.91|28.07|516|14|-80|farms|0
+place|square|Brokenspire|0|1350|-7950|85|90.0
+perf|square|Brokenspire|0|40.8|25.5|26.3|10.39|4.99|7.48|23.51|612|14|-80|farms|0
+place|street|Brokenspire|12|1350|-17850|85|90.0
+perf|street|Brokenspire|12|33.3|33.6|34.2|11.30|5.09|7.84|28.90|501|14|-178|farms|0
+place|street|Brokenspire|0|1350|-17850|85|90.0
+perf|street|Brokenspire|0|40.7|25.6|26.2|10.53|5.02|7.35|23.53|612|14|-178|farms|0
+place|home|Brokenspire|12|2600|-2550|85|0.0
+perf|home|Brokenspire|12|36.9|31.9|33.2|12.14|5.54|7.85|25.91|553|26|-26|farms|0
+home|Brokenspire|21|0|0|0.00
+place|square|Ashenreach|12|3501650|-5850|85|-90.0
+perf|square|Ashenreach|12|33.5|33.3|34.1|13.76|6.45|9.97|28.79|503|35016|-58|burned plain|0
+place|square|Ashenreach|0|3501650|-5850|85|0.0
+perf|square|Ashenreach|0|39.3|26.6|27.1|12.87|5.79|9.29|24.41|590|35016|-58|burned plain|0
+place|street|Ashenreach|12|3501650|-15750|85|-90.0
+perf|street|Ashenreach|12|34.7|31.2|32.1|13.18|6.13|9.69|27.76|521|35016|-158|burned plain|0
+place|street|Ashenreach|0|3501650|-15750|85|-90.0
+perf|street|Ashenreach|0|40.9|25.5|25.8|11.32|5.21|8.36|23.43|614|35016|-158|burned plain|0
+place|home|Ashenreach|12|3504950|-6800|85|-90.0
+perf|home|Ashenreach|12|38.3|29.9|30.7|13.41|5.84|9.33|24.97|575|35050|-68|burned plain|0
+home|Ashenreach|75|0|0|0.00
+place|square|Graymourne|12|9901550|-150|85|90.0
+perf|square|Graymourne|12|33.1|33.8|34.5|8.76|5.28|8.34|29.07|497|99016|-2|coastal regions|0
+place|square|Graymourne|0|9901550|-150|85|180.0
+perf|square|Graymourne|0|35.2|29.9|30.6|7.88|4.81|7.91|27.34|528|99016|-2|coastal regions|0
+place|street|Graymourne|12|9891650|-150|85|180.0
+perf|street|Graymourne|12|34.1|32.4|33.3|7.83|4.71|7.56|28.20|512|98916|-2|coastal regions|0
+place|street|Graymourne|0|9891650|-150|85|180.0
+perf|street|Graymourne|0|37.9|27.6|28.4|7.06|4.64|7.05|25.20|568|98916|-2|coastal regions|0
+place|home|Graymourne|12|9898800|-1950|85|180.0
+perf|home|Graymourne|12|37.1|30.6|31.4|8.06|4.89|7.36|25.86|557|98988|-20|coastal regions|0
+home|Graymourne|116|0|0|0.00
+place|square|Vel Morrath|12|2749250|3756450|85|180.0
+perf|square|Vel Morrath|12|33.8|32.8|33.7|12.41|5.58|9.97|28.46|508|27492|37564|mountains|0
+place|square|Vel Morrath|0|2749250|3756450|85|180.0
+perf|square|Vel Morrath|0|35.4|29.4|30.0|11.01|5.21|9.59|27.14|532|27492|37564|mountains|0
+place|street|Vel Morrath|12|2749250|3766350|85|-90.0
+perf|street|Vel Morrath|12|35.0|32.0|32.7|11.52|5.64|9.02|27.41|526|27492|37664|mountains|0
+place|street|Vel Morrath|0|2749250|3766350|85|-90.0
+perf|street|Vel Morrath|0|40.2|26.0|26.7|10.57|5.03|8.71|23.81|604|27492|37664|mountains|0
+place|home|Vel Morrath|12|2746850|3759700|85|-90.0
+perf|home|Vel Morrath|12|37.9|30.4|31.4|11.60|5.41|8.92|25.27|569|27468|37597|mountains|0
+home|Vel Morrath|83|0|0|0.00
+place|square|Kethrys Spire|12|7630150|-3504650|85|-90.0
+perf|square|Kethrys Spire|12|30.7|35.8|36.7|12.65|6.13|9.64|31.38|462|76302|-35046|glacial|0
+place|square|Kethrys Spire|0|7630150|-3504650|85|-90.0
+perf|square|Kethrys Spire|0|36.4|28.7|29.4|10.93|5.80|9.24|26.32|546|76302|-35046|glacial|0
+place|street|Kethrys Spire|12|7630150|-3514550|85|-90.0
+perf|street|Kethrys Spire|12|34.2|31.9|32.7|11.58|5.41|8.47|28.17|514|76302|-35146|glacial|0
+place|street|Kethrys Spire|0|7630150|-3514550|85|-90.0
+perf|street|Kethrys Spire|0|38.3|27.1|27.7|9.79|4.92|7.91|24.80|575|76302|-35146|glacial|0
+place|home|Kethrys Spire|12|7634650|-3503400|85|90.0
+perf|home|Kethrys Spire|12|38.2|29.8|30.5|11.27|5.57|8.30|25.07|574|76346|-35034|glacial|0
+home|Kethrys Spire|63|0|0|0.00
+place|square|Heaven|12|5714777|-5550562|85|180.0
+perf|square|Heaven|12|32.9|35.7|38.5|15.01|5.98|10.57|29.05|494|57148|-55506|volcanoes|0
+place|square|Heaven|0|5714777|-5550562|85|180.0
+perf|square|Heaven|0|40.4|28.5|30.3|13.60|5.01|9.87|23.45|606|57148|-55506|volcanoes|0
+place|street|Heaven|12|5714777|-5560462|85|-90.0
+perf|street|Heaven|12|34.5|32.7|34.5|13.18|5.17|9.38|27.70|518|57148|-55605|volcanoes|0
+place|street|Heaven|0|5714777|-5560462|85|-90.0
+perf|street|Heaven|0|38.9|28.9|30.6|12.48|4.88|8.68|24.50|583|57148|-55605|volcanoes|0
+place|home|Heaven|12|5710827|-5548762|89|180.0
+perf|home|Heaven|12|36.9|31.7|33.6|13.30|5.35|9.09|25.85|555|57108|-55488|volcanoes|0
+home|Heaven|74|0|0|0.00
+place|biome|grasslands|12|447325|-38616|9847|157.5
+perf|biome|grasslands|12|37.8|27.8|28.3|8.52|4.24|6.87|25.43|567|4473|-386|grasslands|0
+place|run|grasslands|12|447325|-38616|9847|157.5
+perf|run|grasslands|12|37.8|28.0|28.7|9.40|4.59|7.25|25.31|1135|4376|-346|grasslands|106
+place|biome|meadows|12|639282|592214|3007|67.5
+perf|biome|meadows|12|37.3|28.4|28.9|8.70|4.36|6.75|25.77|559|6393|5922|meadows|0
+place|run|meadows|12|639282|592214|3007|67.5
+perf|run|meadows|12|40.8|26.9|27.8|8.85|4.53|6.88|23.52|1223|6433|6018|meadows|104
+place|biome|farms|12|150000|-120000|-486|45.0
+perf|biome|farms|12|38.3|27.7|28.5|9.15|4.37|7.53|25.16|574|1500|-1200|farms|0
+place|run|farms|12|150000|-120000|-486|45.0
+perf|run|farms|12|37.8|27.8|28.6|9.06|4.23|7.28|25.43|1135|1575|-1125|farms|105
+place|biome|savannahs|12|-675321|-1732080|15850|0.0
+perf|biome|savannahs|12|40.6|26.2|26.9|7.13|4.18|6.15|23.65|609|-6753|-17321|savannahs|0
+place|run|savannahs|12|-675321|-1732080|15850|0.0
+perf|run|savannahs|12|38.8|27.7|28.9|7.34|4.23|6.38|24.72|1165|-6648|-17321|savannahs|105
+place|biome|hills|12|-969129|529801|13713|-157.5
+perf|biome|hills|12|38.3|27.6|28.5|7.74|3.94|6.62|25.25|575|-9691|5298|hills|0
+place|run|hills|12|-969129|529801|13713|-157.5
+perf|run|hills|12|40.9|26.7|27.4|8.07|4.07|6.53|23.57|1228|-9676|5283|hills|22
+place|biome|mountains|12|1047267|38149|137192|90.0
+perf|biome|mountains|12|46.0|23.0|23.7|3.62|3.73|5.17|20.80|691|10473|381|mountains|0
+place|run|mountains|12|1047267|38149|137192|90.0
+perf|run|mountains|12|44.8|23.9|24.8|3.60|3.92|4.92|21.41|1346|10473|485|mountains|104
+place|biome|tundras|12|5934032|-1016226|5100|0.0
+perf|biome|tundras|12|37.0|28.5|29.1|14.30|4.55|10.53|25.95|555|59340|-10162|tundras|0
+place|run|tundras|12|5934032|-1016226|5100|0.0
+perf|run|tundras|12|36.0|30.3|35.8|15.87|5.76|10.11|26.17|1081|59446|-10162|tundras|105
+place|biome|plains|12|69619|-796204|-1949|0.0
+perf|biome|plains|12|36.5|29.0|29.6|12.91|5.03|8.45|26.51|547|696|-7962|plains|0
+place|run|plains|12|69619|-796204|-1949|0.0
+perf|run|plains|12|36.9|28.8|29.6|13.31|4.83|8.41|26.24|1106|802|-7962|plains|105
+place|biome|pine forests|12|3123970|-1691953|7641|-67.5
+perf|biome|pine forests|12|38.1|27.7|28.3|9.57|4.36|7.16|25.30|572|31240|-16920|pine forests|0
+place|run|pine forests|12|3123970|-1691953|7641|-67.5
+perf|run|pine forests|12|37.0|29.0|29.7|9.72|4.66|7.09|26.08|1110|31280|-17017|pine forests|105
+place|biome|temperate autumn forests|12|1332723|-3863831|6218|135.0
+perf|biome|temperate autumn forests|12|31.5|39.0|40.3|10.84|4.67|8.05|30.55|474|13327|-38638|temperate autumn forests|0
+place|run|temperate autumn forests|12|1332723|-3863831|6218|135.0
+perf|run|temperate autumn forests|12|32.0|38.9|40.5|11.77|4.85|8.24|30.24|961|13253|-38564|temperate autumn forests|106
+place|biome|marshes|12|2457799|1299690|-36|0.0
+perf|biome|marshes|12|40.0|26.4|27.1|6.97|4.15|6.77|23.88|601|24578|12997|marshes|0
+place|run|marshes|12|2457799|1299690|-36|0.0
+perf|run|marshes|12|40.1|26.5|27.3|7.35|4.45|6.91|23.83|1204|24668|12997|marshes|90
+place|biome|wetlands|12|2068826|1840297|-4140|112.5
+perf|biome|wetlands|12|35.4|29.8|31.0|8.53|4.66|7.23|27.28|531|20688|18403|wetlands|0
+place|run|wetlands|12|2068826|1840297|-4140|112.5
+perf|run|wetlands|12|38.4|29.2|30.7|8.67|4.70|7.16|25.01|1154|20654|18486|wetlands|90
+place|biome|mountains and peaks|12|-1514378|-1786092|120090|45.0
+perf|biome|mountains and peaks|12|45.9|23.2|23.9|3.43|4.08|5.26|20.87|689|-15144|-17861|mountains and peaks|0
+place|run|mountains and peaks|12|-1514378|-1786092|120090|45.0
+perf|run|mountains and peaks|12|45.8|23.4|24.3|3.67|4.17|5.34|20.84|1374|-15105|-17802|mountains and peaks|70
+place|biome|volcanoes|12|6163992|-5545911|73238|157.5
+perf|biome|volcanoes|12|18.9|54.9|57.2|21.05|7.71|12.17|20.62|300|61640|-55459|volcanoes|0
+place|run|volcanoes|12|6163992|-5545911|73238|157.5
+perf|run|volcanoes|12|18.2|58.1|65.3|22.35|8.52|12.17|21.22|547|61542|-55419|volcanoes|105
+place|biome|coastal regions|12|-3075950|-125620|-8464|67.5
+perf|biome|coastal regions|12|39.3|26.9|27.6|5.67|4.11|5.81|24.45|589|-30760|-1256|coastal regions|0
+place|run|coastal regions|12|-3075950|-125620|-8464|67.5
+perf|run|coastal regions|12|39.2|27.3|28.5|5.68|4.32|5.72|24.51|1177|-30719|-1159|coastal regions|106
+place|biome|arctic regions|12|8398588|1900262|2450|112.5
+perf|biome|arctic regions|12|35.8|29.3|29.7|6.91|3.90|7.45|26.91|537|83986|19003|arctic regions|0
+place|run|arctic regions|12|8398588|1900262|2450|112.5
+perf|run|arctic regions|12|35.4|29.7|30.4|6.92|4.01|7.47|27.24|1062|83946|19100|arctic regions|106
+place|biome|canyons|12|-801020|-865375|31257|-112.5
+perf|biome|canyons|12|40.9|25.9|26.8|12.15|4.71|8.09|23.53|615|-8010|-8654|canyons|0
+place|run|canyons|12|-801020|-865375|31257|-112.5
+perf|run|canyons|12|41.3|25.8|26.9|12.78|4.85|7.80|23.33|1239|-8051|-8751|canyons|105
+place|biome|mesas|12|-1641112|455319|13747|22.5
+perf|biome|mesas|12|40.8|25.9|26.6|12.29|4.92|7.98|23.46|613|-16411|4553|mesas|0
+place|run|mesas|12|-1641112|455319|13747|22.5
+perf|run|mesas|12|41.0|26.4|27.7|13.14|5.17|8.34|23.33|1232|-16315|4593|mesas|104
+place|biome|canyon networks|12|-1304865|-290633|27513|0.0
+perf|biome|canyon networks|12|50.1|21.2|21.6|10.98|4.28|6.07|18.89|751|-13049|-2906|canyon networks|0
+place|run|canyon networks|12|-1304865|-290633|27513|0.0
+perf|run|canyon networks|12|skipped|not measured: she was moved 13323 m in a frame
+place|biome|cold steppes|12|3977271|3476658|25174|-22.5
+perf|biome|cold steppes|12|39.1|27.1|27.6|7.89|4.38|7.67|24.61|586|39773|34767|cold steppes|0
+place|run|cold steppes|12|3977271|3476658|25174|-22.5
+perf|run|cold steppes|12|37.6|28.2|28.9|8.11|4.43|7.79|25.56|1127|39870|34726|cold steppes|105
+place|biome|highland moorland|12|2658927|1920362|28842|45.0
+perf|biome|highland moorland|12|38.5|27.2|28.2|9.84|4.59|8.89|24.80|579|26589|19204|highland moorland|0
+place|run|highland moorland|12|2658927|1920362|28842|45.0
+perf|run|highland moorland|12|38.4|27.6|28.3|10.50|4.97|9.01|24.91|1151|26664|19277|highland moorland|105
+place|biome|boreal pine forest|12|5258451|-2348467|17899|-157.5
+perf|biome|boreal pine forest|12|35.8|29.4|30.4|9.96|4.46|7.73|26.91|537|52585|-23485|boreal pine forest|0
+place|run|boreal pine forest|12|5258451|-2348467|17899|-157.5
+perf|run|boreal pine forest|12|35.1|30.1|31.0|10.07|4.73|7.57|27.42|1054|52487|-23525|boreal pine forest|106
+place|biome|temperate aspen|12|3122090|-1028077|7970|22.5
+perf|biome|temperate aspen|12|40.2|26.9|27.6|8.24|4.56|6.72|23.92|603|31221|-10281|temperate aspen|0
+place|run|temperate aspen|12|3122090|-1028077|7970|22.5
+perf|run|temperate aspen|12|40.3|26.9|27.8|8.18|4.54|6.81|23.93|1209|31318|-10240|temperate aspen|106
+place|biome|volcanic tundra|12|6149144|-78826|22994|0.0
+perf|biome|volcanic tundra|12|37.5|28.0|28.9|14.86|5.26|10.51|25.60|563|61491|-788|volcanic tundra|0
+place|run|volcanic tundra|12|6149144|-78826|22994|0.0
+perf|run|volcanic tundra|12|38.0|28.1|29.6|15.15|5.77|10.68|25.18|1141|61592|-788|volcanic tundra|101
+place|biome|burned plain|12|3750000|0|2025|90.0
+perf|biome|burned plain|12|42.3|25.0|25.4|7.92|4.24|6.64|22.66|635|37500|0|burned plain|0
+place|run|burned plain|12|3750000|0|2025|90.0
+perf|run|burned plain|12|42.0|25.4|26.2|8.03|4.46|6.64|22.86|1260|37500|105|burned plain|105
+place|biome|geothermal caldera|12|2784298|-4382545|32336|45.0
+perf|biome|geothermal caldera|12|35.8|29.2|30.1|9.61|4.53|8.30|26.99|538|27843|-43825|geothermal caldera|0
+place|run|geothermal caldera|12|2784298|-4382545|32336|45.0
+perf|run|geothermal caldera|12|34.1|32.1|33.1|10.81|5.10|9.16|28.31|1022|27918|-43751|geothermal caldera|105
+place|biome|glacial|12|7630150|-3504800|85|-135.0
+perf|biome|glacial|12|32.5|33.9|35.1|12.56|6.00|9.65|29.50|489|76302|-35048|glacial|0
+place|run|glacial|12|7630150|-3504800|85|-135.0
+perf|run|glacial|12|34.8|32.9|35.0|12.68|6.14|9.51|27.58|1045|76264|-35105|glacial|69
+place|biome|taigas|12|6760223|2079641|12201|45.0
+perf|biome|taigas|12|36.2|29.3|30.1|9.04|4.33|7.48|26.57|543|67602|20796|taigas|0
+place|run|taigas|12|6760223|2079641|12201|45.0
+perf|run|taigas|12|35.1|30.7|32.7|9.80|4.43|7.84|27.44|1054|67677|20871|taigas|106
+place|biome|rocky coastal|12|-2285121|-1311514|36354|22.5
+perf|biome|rocky coastal|12|49.2|21.5|22.0|6.06|3.96|5.80|19.26|739|-22851|-13115|rocky coastal|0
+place|run|rocky coastal|12|-2285121|-1311514|36354|22.5
+perf|run|rocky coastal|12|48.2|22.1|22.6|6.08|3.99|5.86|19.66|1447|-22754|-13075|rocky coastal|105
+perf|done

@@ -5197,7 +5197,7 @@ public:
 		TArray<FString> Said; float LastHp = -1.f; FString Hurts;
 		/** the walk is a memory walk, not a fight (the package of 2026-11-16: the roaming ambushers killed her twice and the respawn
 		 *  built a town into the walk's memory): from her put 3 km out to its end the monsters do not notice her (the generator's
-		 *  AggroDistance and LoseDistance 0, as 888's quiet; put back after; lightning strikes her not while AggroWas holds a value), and a
+		 *  AggroDistance and LoseDistance 0, as 888's quiet; put back after; lightning, the cold and the heat strike her not while AggroWas holds a value), and a
 		 *  death ends the walk as a failure with its cause */
 		float AggroWas = -1.f, LoseWas = 0.f, LastMsgAt = -1000.f, HurtTotal = 0.f; double DamageSeen = -1.0;
 		float NextCheckAt = 0.f, SubAt = 0.f;

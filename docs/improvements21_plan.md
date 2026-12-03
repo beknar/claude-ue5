@@ -81,7 +81,7 @@ The order puts the small, independent fixes first (they touch many files a littl
 The ships' models (Blender, no editor) and the new pictures (the LAN image server) are made **in parallel** in the background while the
 editor works on the earlier PRs. One editor only: the editor's PRs run one after another.
 
-### PR 1: small fixes (items 6, 12, 16, 30, 34) — done (test_l21a, test_l21b, test_l21c)
+### PR 1: small fixes (items 6, 12, 16, 30, 34) — merged, #171 (test_l21a, test_l21b, test_l21c)
 
 - **Run speed everywhere**: `rd.RunSpeed` (and `rd.WildRunSpeed`, kept) applies in every level: the speed part of `TickWildRunSpeed`
   moves to the main tick; the hold on the wilds' height stays under `bWild`. Its message says "Run speed". Measured in play in Brokenspire,
@@ -98,7 +98,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   The black town maps were the map's camera 20 km over the town (the section's box with Closed's insides lifted in it): 3.9 bright
   against 124 now. The cemetery's gate had no collision by design (so she could walk in): a gate on a hinge now, opened with F.
 
-### PR 2: the caves (items 1, 2, 4)
+### PR 2: the caves (items 1, 2, 4) — merged, #172
 
 - **Measure first**: the hole probe (above) on the Broken Tower's cave and every other tower's cave key, over many sets, counting holes by
   piece and kind. Then the fix it points to: `945 collide` gives the tunnels' and floor strips' copies complex-as-simple collision (or
@@ -115,7 +115,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   a sloping tunnel the walk test stuck in, so the way out stands on the room's flattest stretch of wall (a capped opening where a room
   has one), the layout unchanged.
 
-### PR 3: Heaven's looks and lifts (items 18, 20, 22, 26, 28; the plan's PR 4 joined to it at the review: both change Heaven's lift core and a stage part, and each would take a build and a run of Heaven's tests alone)
+### PR 3: Heaven's looks and lifts — merged, #173 (items 18, 20, 22, 26, 28; the plan's PR 4 joined to it at the review: both change Heaven's lift core and a stage part, and each would take a build and a run of Heaven's tests alone)
 
 - **Shimmer**: the lift platform's top 2 cm over the floor; the stair's nosing a new mesh on the step's front only, standing proud; the
   skyscrapers' middles stacked by their measured height (no 22 cm overlap) or the overlap's faces taken out; the tower level's wall boxes
@@ -143,7 +143,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   was a quarter turned (the bus became a car and was parked in a bay). The lift left with its doors 65 % open: it waits for them now.
   An old tower step pressed F on the express's car, which opens the panel now and pauses the game: it hung two runs.
 
-### PR 5: DLSS Ultra Performance's windows (item 32)
+### PR 5: DLSS Ultra Performance's windows (item 32) — merged, #175
 
 - While `rd.Upscaler` is 5: Structures reads Immersive (`Closed17()` false; the Options page shows it and says why); choosing Ultra
   Performance in a town in Closed rebuilds the town as the Structures line does (a save and a load).
@@ -159,7 +159,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   the research facility, none under TSR; Brokenspire's 33 boarded homes without window planks; the frame rate unchanged by the clear glass
   in the editor (26.2 against 26.8). The switch is `rd.UpWindows21`.
 
-### PR 6: the towns' life and ground (items 8, 14, 36, 42, 44)
+### PR 6: the towns' life and ground (items 8, 14, 36, 42, 44) — merged, #174
 
 - **Sleepers in bed**: every night sleeper's def gets the Sleep clip on its skeleton (`914 sleep` extended to every skeleton, retargeted
   where needed) and a bed (a bed made on a free tile, or the sleeper sleeps in the nearest bed of its building); the test counts sleepers
@@ -184,7 +184,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   ground one shape: UE 5.9 keys a procedural mesh's cooked collision by a mesh id the engine's component does not give, and the editor's
   cache served the first one's triangles to all (40 to 45 % of the points 20 cm to 3.9 m off). `URDProcMesh21` names its triangles; 0 off.
 
-### PR 7: pictures and the sea's goods (items 24, 40)
+### PR 7: pictures and the sea's goods (items 24, 40) — merged, #176
 
 - **Slash icons**: a picture for each slash (painted by the LAN image server in level 4's style, cut like the others), imported and set
   on every slash item and `FRDSlashDef::Icon` on every map; the store, inventory and quick bar show them.
@@ -195,7 +195,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - **What it found**: the sea foods, weight 0 so never in a chest, were still in every food stall's and store's stock by their kind (Brokenspire's food stall sold
   fresh mackerel): they are the fishmonger's alone now (`SeaFoods21`). "Headsman's Slash" keyed its picture `slash_headsman's`: the keys are letters only.
 
-### PR 8: sixty new peasants for the squares (item 10)
+### PR 8: sixty new peasants for the squares (item 10) — merged, #177
 
 - `953 peasants`: 60 bodies made from the Sailor, Characters, Beggars and Servant packs' parts (heads, hair, beards, garments, hats,
   belts, tools) and new colourways (material instances of the packs' clothes with tints), each a townsfolk def of its own; its clips and
@@ -208,7 +208,7 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
   (left out: only their hair could change). The lineup's pictures are base-colour captures with alpha 0 (read their colour, not their alpha).
   Sixty looks over 35 bodies, every one with dyed clothes.
 
-### PR 9: Graymourne's ships (item 38)
+### PR 9: Graymourne's ships (item 38) — merged, #178
 
 - `blender_numpy/ships21.py`: five ships made by script (knarr, cog, hulk, caravel, carrack: hulls lofted from sections, planking, decks,
   castles, masts, yards, furled sails, rigging, a hold under a hatch and its stair), each with collision for its decks, rails and hold;
@@ -226,6 +226,28 @@ editor works on the earlier PRs. One editor only: the editor's PRs run one after
 - `perf_mistward.ps1 -Upscaler 5 -Structures immersive`: the most crowded places (each city's square at noon, each city's busiest
   street, the busiest village and the busiest biome site), compared with the earlier runs without DLSS (the same places replayed), written
   into `docs/performance.md` under "DLSS Ultra Performance".
+- **What it found**:
+  - **The package** (`builds\list21`, Shipping, a full cook after `869`, which set one base material's usage: the docks' fish): every
+    run of `package_mistward.ps1 -Test` passed, 0 crash reports. The menu, the town, the castle and the five dungeons, the open fortress,
+    the caves, the horse, the village, the cave tower, the six cities, the tower, Closed Structures, the display's three, the hero menu's
+    two, the console and the wilds' 20-minute walk.
+  - **The walk** first died 936 s in, in the mountains: "The cold bites" every 15 s, and no monster or lightning near. The walk's quiet
+    (no monster notices her, lightning spares her) did not cover the cold and the heat. The climate meter's bite now waits while the walk
+    is quiet (`RDList15p.cpp`). Run again (`-SkipCook -Only wild`): 3.86 km walked in 20 minutes, 0 hit points lost. Memory: in use
+    7,000 MB at the start and 6,890 MB at the end; committed 10,833 MB and 10,456 MB.
+  - **Graymourne after travel** (the package's `graymourne_fps` and `graymourne_novolfog`, the frame rate every 5 s for 5.5 minutes at
+    the desktop's 3840 x 2160, TSR; kept in `SourceArt/perf16/fps21_graymourne_*.txt`). With the fog: 13.4 at 9 s, 24.0 at 14 s, then 73.7 to 81.5 (78.6 on average) to the end. With the
+    volumetric fog off: 11.6, 22.1, then 72.8 to 81.1 (78.3). So the dip is the first 15 s after arrival, while the city is built and
+    streamed in round her. It is not the volumetric fog. In the package it is under 30 for 15 s, not minutes: the editor's play read 5 to
+    6 a second, fog on or off.
+  - **DLSS Ultra Performance** (`perf_mistward.ps1 -Upscaler 5 -Structures immersive -WildsOnly -PlacesFrom` the list of 2026-11-30's
+    Immersive run, at 3840 x 2160 and 1920 x 1080). Each run's info line now reads the upscaler from the engine's variables: choice 5,
+    DLSS supported, `r.NGX.DLSS.Enable` 1, screen percentage 33.3. At the same 87 places at 4K: 27.9 FPS on average with TSR, 37.6 with
+    DLSS Ultra Performance (+35 %). The cities' squares and streets: 27.8 against 36.2 (+30 %). Inside a home: 26.4 against 37.6 (+42 %).
+    At 1080p: 28.2 against 36.7 (+31 %). Every city place is at 30.7 or more with it.
+  - **Still under 30 with DLSS**: the volcano site (61.6, -55.5 km): 18.9 standing and 18.2 running, the same as with TSR (19.0). Its
+    53 ms frame is longer than any one thread (game 21 ms, draw 8, RHI 12, GPU 21), so neither the GPU nor one thread explains it (in
+    TODO). At 1080p, the temperate autumn forest standing: 29.8.
 
 ## Review of the plan (2026-12-01)
 
