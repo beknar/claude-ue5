@@ -302,7 +302,8 @@ void ARDDungeonGenerator::TickCitySound22(float Dt, const FVector& Her, ARDSecti
 	{
 		extern float RDCityHushMin22Rate();
 		const float RealNow = GetWorld()->GetRealTimeSeconds();
-		const float RealDt = HushReal22 < 0.f ? 0.f : FMath::Clamp(RealNow - HushReal22, 0.f, 0.6f);
+		// (PR 6's run: clamped to 0.6 s a call, it eased at a fifth of its rate in Heaven under load, where this tick came every 3 s)
+		const float RealDt = HushReal22 < 0.f ? 0.f : FMath::Clamp(RealNow - HushReal22, 0.f, 5.f);
 		HushReal22 = RealNow;
 		Hush22 = FMath::FInterpConstantTo(Hush22, bOn ? CityHushTarget22(Her, S) : 1.f, RealDt, RDCityHushMin22Rate());
 	}
