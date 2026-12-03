@@ -299,7 +299,7 @@ bool URDCombatComponent::AssignQuickEntry(int32 Slot, FName Entry)
 	{
 		const FRDWeaponDef* Fw = Generator->Weapons.FindByPredicate([&First](const FRDWeaponDef& W) { return W.Name == First; });
 		const FString Fn = Fw ? Fw->Shown().ToLower() : First.ToString().ToLower();
-		SetMessage(Entry == First ? FString::Printf(TEXT("Your %s always stays in quick slot %s"), *Fn, *SlotLabel(0))
+		SetMessage(Entry == First ? FString::Printf(TEXT("Quick slot %s keeps your %s for good"), *SlotLabel(0), *Fn)
 			: FString::Printf(TEXT("Quick slot %s always holds your %s: choose another slot"), *SlotLabel(0), *Fn));
 		++QuickRefusals22;
 		return false;

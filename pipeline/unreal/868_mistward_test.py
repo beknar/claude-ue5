@@ -9674,7 +9674,8 @@ def step_slot22():
             if sec >= 0:
                 ok_ = c.assign_quick_slot(0, sec); yield from rwait(0.1)
                 tries["weapon_to_1"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0]), "said": str(c.message)}
-            if arm and hero != "Mage":
+            # (a set she can wear: one she cannot is refused before slot one's rule, as anywhere on the bar)
+            if arm and hero != "Mage" and c.assign_quick_item(5, arm):
                 ok_ = c.assign_quick_item(0, arm); yield from rwait(0.1)
                 tries["armour_to_1"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0])}
             fi = next(i for i, w in enumerate(ws) if str(w.name) == first)
@@ -9687,8 +9688,8 @@ def step_slot22():
             h["tries"] = tries; h["refusals"] = c.quick_refusals22 - r0
             refused = [k for k in tries if k != "potion_to_3"]
             h["ok"] = (first != "None" and qs0[0] == first and all(not tries[k]["taken"] and tries[k]["slot1"] == first for k in refused)
-                       and "always" in tries["potion_to_1"]["said"].lower() and tries["potion_to_3"]["taken"] and tries["potion_to_3"]["slot3"] == "#" + pot
-                       and h["refusals"] == len(refused))
+                       and "slot 1" in tries["potion_to_1"]["said"].lower() and "slot 1" in tries["first_to_5"]["said"].lower()
+                       and tries["potion_to_3"]["taken"] and tries["potion_to_3"]["slot3"] == "#" + pot and h["refusals"] == len(refused))
         # (the switch off: the potion takes slot one as before)
         cv(0); yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
         pot = next(str(i.name) for i in g.get_editor_property("items") if "HEALING" in str(i.kind)); c.add_item(pot, 1)
@@ -9729,12 +9730,11 @@ def step_pickup22():
         qm0 = [str(q) for q in c.get_quick_slots()]
         known = {str(w.name) for w in g.get_editor_property("weapons")}
         tome = None
+        # (the first tome that teaches her a spell: one that adds a weapon of hers)
         for it in g.get_editor_property("items"):
-            if "TOME" in str(it.kind) and str(it.spell) not in known and int(it.get_editor_property("tiers")[0] if it.get_editor_property("tiers") else 1) <= 1:
-                tome = str(it.name); break
-        if tome is None:
-            tome = next((str(it.name) for it in g.get_editor_property("items") if "TOME" in str(it.kind) and str(it.spell) not in known), None)
-        if tome: c.add_item(tome, 1)
+            if "TOME" not in str(it.kind) or str(it.spell) in known: continue
+            n_ = len(g.get_editor_property("weapons")); c.add_item(str(it.name), 1)
+            if len(g.get_editor_property("weapons")) > n_: tome = str(it.name); break
         yield from rwait(1.0)
         qm1 = [str(q) for q in c.get_quick_slots()]
         learned = sorted({str(w.name) for w in g.get_editor_property("weapons")} - known)
