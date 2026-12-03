@@ -1766,7 +1766,17 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	case TK_Shop: if (bShop21) Service(TS_Counter, NAME_None, Checkout21.GetLocation(), FaceDoor); break;          // (phase 21: F at a shop's checkout opens its store)
 	case TK_Healer: Service(TS_Basin, TEXT("Fountain"), Back, FaceDoor); break;
 	case TK_Temple: Service(TS_Altar, NAME_None, Back, FaceDoor); break;
-	case TK_Storehouse: Service(TS_Stash, TEXT("Town.StashChest"), Back, FaceDoor); if (Generator->TownPlan == 5) BankDesk22(BI, RI); break;          // (the list of 2026-12-03: Heaven's bank's desk)
+	case TK_Storehouse:
+	{
+		// (the list of 2026-12-03: Heaven's bank's desk, laid before the vault's chest so that the chest keeps clear of it; the vault's spot
+		// stays the bank's first, as before the desk)
+		const int32 S0 = TownSpots.Num();
+		if (Generator->TownPlan == 5) BankDesk22(BI, RI);
+		const int32 S1 = TownSpots.Num();
+		Service(TS_Stash, TEXT("Town.StashChest"), Back, FaceDoor);
+		if (S1 > S0) { TArray<FTownSpot> Desk(&TownSpots[S0], S1 - S0); TownSpots.RemoveAt(S0, S1 - S0); TownSpots.Append(Desk); }
+		break;
+	}
 	case TK_Smithy: case TK_Workshop:
 	{
 		// (the forge city's workshops (2026-11-07): the smithy's round for their workers, no service)
