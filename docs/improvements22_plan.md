@@ -114,6 +114,13 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 2: the maps (items 3, 4, 6, 9)
 
+- **What it found**: the castle's map turned her view under the stick (its context mapped the stick only in the towns): with the look ignored
+  while a map is open and the stick in every zooming map's context, 0 degrees in the castle, the town and the wilds against 67, 26 and 5
+  with the map shut (the stick zooms: the castle 1.0 to 0.5, the town 1.0 to 2.0, the wilds 5 to 58 m a pixel). The town's key lay under the
+  dark margins of a moved map (a picture's step 0.0 inside it; drawn after them 12.3). The zoom is kept on opening again; the wilds' first
+  opening of a play took the variable's start (25) until it was fixed. A landmark tower within 300 m is found in 2 to 6 s, said, and drawn on
+  the big map and the minimap (none with `rd.TowersFound22 0`).
+
 - **The stick zooms, the view stays**: the right stick mapped in the consuming context on every map that zooms by it, and the look input
   ignored while a map is open. Measured first on each kind of map (town, wilds, castle, cave): her control rotation before and after 2 s
   of the stick.
