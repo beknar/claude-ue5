@@ -185,6 +185,16 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 5: the lifts (items 12, 18, 19)
 
+- **What it found**: a Heaven home's lift: its car of 18 parts round the platform (2.5 m to its lit ceiling), the street's doors open
+  202 cm, kept open while she stands in the doorway or in the car, shut 3.0 s after she steps away (3 s set, the gate at the car's floor
+  shut too); F at the landing ("open the lift's doors") or the panel's own floor (OPEN) opens them; ridden to the roof the car stays on the
+  platform (0 cm off over 30 samples; 14 cm before), the roof's button alone lit, its leaves easing shut over 6 to 16 frames before it
+  leaves; hidden 40 m off. The tower's two lifts both shut by themselves (3.1 s), their cars' doorways on the landings', the express opened
+  by F; the lobby's faces on one plane: 0 of 1288 boxes drawn (1363 pairs as laid), no seams.
+- **Its review (before the PR)**: she could be shut in at her own floor with no way to reopen from the panel; the tower car's doorway was
+  centred on the shaft, 67 cm off the landing's; the car's leaves snapped shut in a frame and at the roof it left at once; the inset opened
+  seams; the cars cost and drew at any distance; several tests read what could not fail (all fixed, the tests measuring each).
+
 - **A car that is a car**: the homes' and the tower's lift cars get walls on three sides, a ceiling with a light, a handrail and a panel
   of buttons (made from boxes as the platform, with a lit button a floor), moved with the platform; sliding doors on the car as well as
   at the landings, opening together.
