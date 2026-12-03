@@ -244,7 +244,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   from the same seed: its stack and materials match its tower level. The lifts, stairs and way out are laid by each design.
 - Tests: `884 towers22 -Light` (one tower of each design entered, its floors walked by stairs and lift, a picture outside and in).
 
-### PR 8: the villages' palisades and militia (item 8, part 1)
+### PR 8: the villages' palisades and militia (item 8, part 1) — merged, #189 (test_x22w)
 
 - **What it found**: Windholt (the terraced village nearest Brokenspire): a ring of 219 logs 33 m past its terraces' pads and walls, every log 3.5 m
   or more over the ground beside it and none floating, three gates of timber (g12) where its three roads cross, no road's bed under a
