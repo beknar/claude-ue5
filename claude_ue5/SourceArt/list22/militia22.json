@@ -1,14 +1,14 @@
 {
- "note": "the villages' militia (958 militia, RDList22f.cpp): townsfolk defs of the town Wild.Militia22, copies of brokenspire's Militia1 on these Viking full bodies. The bodies are a first choice by name (02 and 06 are the town's militia, 010 its soldier); the leather ones are to be chosen by eye from 958 lineup's pictures and this list edited, then 958 militia and 869 run again.",
+ "note": "the villages' militia (958 militia, RDList22f.cpp): townsfolk defs of the town Wild.Militia22, copies of brokenspire's Militia1 on these Viking full bodies: belted leather jerkins, forearm guards and fur, by their slots (Body_Cloth, Armors_Arms, wool); 01 and 04 wear the pack's bloodied cloth (Body_Cloth_Blood) and 02, 06 and 010 are the town's own militia and soldier, so they are left out. The pack's base colour does not show in an editor capture (958 lineup's pictures are grey): judged in play by 888 militia22's picture.",
  "template": "Militia1",
  "town": "Wild.Militia22",
  "bodies": [
-  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_01", "title": "a militiaman"},
   {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_03", "title": "a militiaman"},
-  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_04", "title": "a militiaman"},
   {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_05", "title": "a militiaman"},
   {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_07", "title": "a militiaman"},
-  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_08", "title": "a militiaman"}
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_08", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_09", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_011", "title": "a militiaman"}
  ],
  "lines": [
   "The gate stands open by day. Night is another matter.",
