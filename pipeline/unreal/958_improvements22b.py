@@ -96,7 +96,32 @@ L22M = "/Game/RandomDungeon/List22/Militia"
 # (the item asks for leather armour: the Viking bodies' tunics and trousers are grey-blue cloth in play (888 militia22's close picture);
 # their cloth and trouser slots are dyed a leather brown, as 953 dyes the peasants' clothes: a copy of the slot's material with a dye on its
 # base colour, an instance of it per body and slot, the def's material swaps)
-LEATHER = (0.40, 0.25, 0.13)
+# (a lighter leather (the coordinator's of 2026-12-03: at (0.40, 0.25, 0.13) the close picture read dark grey))
+LEATHER = (0.55, 0.36, 0.20)
+
+
+def copy_params22(src, mi):
+    """the slot's own material instance's values (its textures, colours, numbers and switches, inherited along its chain) set on the dyed
+    instance: the dye instance's parent is a copy of the chain's base material, and without them it drew that material's defaults (the
+    seventh run's militiaman dark grey: the Viking bodies' cloth slots are instances whose textures are their own). Returns how many"""
+    if not isinstance(src, unreal.MaterialInstance): return 0
+    own = ("Tint22", "Gain22", "Amount22")
+    n = 0
+    for nm in MEL.get_texture_parameter_names(src):
+        if str(nm) in own: continue
+        MEL.set_material_instance_texture_parameter_value(mi, nm, MEL.get_material_instance_texture_parameter_value(src, nm)); n += 1
+    for nm in MEL.get_vector_parameter_names(src):
+        if str(nm) in own: continue
+        MEL.set_material_instance_vector_parameter_value(mi, nm, MEL.get_material_instance_vector_parameter_value(src, nm)); n += 1
+    for nm in MEL.get_scalar_parameter_names(src):
+        if str(nm) in own: continue
+        MEL.set_material_instance_scalar_parameter_value(mi, nm, MEL.get_material_instance_scalar_parameter_value(src, nm)); n += 1
+    try:
+        for nm in MEL.get_static_switch_parameter_names(src):
+            MEL.set_material_instance_static_switch_parameter_value(mi, nm, MEL.get_material_instance_static_switch_parameter_value(src, nm)); n += 1
+    except Exception as e_:
+        REPORT.append(f"militia: the static switches of {src.get_name()} not copied ({e_})")
+    return n
 
 
 def dyed_copy22(src):
@@ -136,10 +161,17 @@ def leather_swaps(i, mesh):
         name = f"MI_M22_{i}_{si}"; path = f"{L22M}/{name}"
         mi = unreal.load_asset(path) if eal.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, L22M, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         MEL.set_material_instance_parent(mi, cm)
+        np_ = copy_params22(mi0, mi)
         MEL.set_material_instance_vector_parameter_value(mi, "Tint22", unreal.LinearColor(LEATHER[0], LEATHER[1], LEATHER[2], 1.0))
         MEL.set_material_instance_scalar_parameter_value(mi, "Amount22", 0.85)
         MEL.set_material_instance_scalar_parameter_value(mi, "Gain22", 2.0)
+        MEL.update_material_instance(mi)
         eal.save_loaded_asset(mi, False)
+        # (the slot's textures reached the dyed instance: its base colour's texture parameters read back the same as the slot's own)
+        if isinstance(mi0, unreal.MaterialInstance):
+            for tn in MEL.get_texture_parameter_names(mi0):
+                assert MEL.get_material_instance_texture_parameter_value(mi, tn) == MEL.get_material_instance_texture_parameter_value(mi0, tn), f"958 militia: {name}'s {tn} not copied"
+        REPORT.append(f"militia: {name} on {mesh.get_name()} slot {si} {nm}: {np_} values of {mi0.get_name()} kept under the dye")
         ms = unreal.RDMatSwap21(); ms.set_editor_property("part", -1); ms.set_editor_property("slot", si); ms.set_editor_property("material", mi)
         sw.append(ms); done.append(nm)
     return sw, done
