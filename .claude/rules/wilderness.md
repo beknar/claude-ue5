@@ -529,6 +529,15 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A quiet monster still wanders**: put beside a giant she found it 7 to 12 m off when her blow fell; it walked its trips at a giant's pace. A test that measures her reach holds it still (`disable_movement`) and walks her up to it.
 - **A test that picks kinds by place in a list picks what was added last**: the peaceful elephant came last and the hostile test asked it to hunt.
 - **A character's capsule and mesh are not found by class from Python** (`get_component_by_class` gave None): `capsule_component`, the actor's bounds.
+## The maps (the list of 2026-12-03, PR 2: `RD/RDList22.cpp`, `888 map22,tower22`)
+
+- **The loading cover holds her input and hides the HUD while it is up**: after a put in the editor's `-Light` play it stayed up 40 s and
+  more, and a test's stick, M and minimap read nothing (`cover_up` true). The map steps turn it off (`rd.LoadingCover 0`) and put it back.
+- **A value kept between openings needs a first opening**: the wilds' map kept its metres a pixel from the last opening, and its first opening
+  of a play took the variable's start (25) instead of the map's own (5): `bWildMapZoomSet22`.
+- **A landmark tower is scenery, not a place**: reaching it marked nothing; it is found (`TowersFound22`, saved, by its 6 km square) within
+  300 m of the tower laid (`NoteTowerReached22`, from `TickWildLandmark13`). The minimap's mark needs the HUD drawn: read it with the cover down.
+
 ## The wilds' closed buildings emptied (the user's of 2026-11-30: `RD/RDList30.cpp`, `888 far30w`)
 
 - **A farm building's shared batches are hidden whole while she is isolated** (their middle is the farm's): its floor, oven and fireplace lifted up there in those batches were not seen, and she stood over the clouds (w30b's barn). Up there the shell's whole copy (floor too) is laid, solid.

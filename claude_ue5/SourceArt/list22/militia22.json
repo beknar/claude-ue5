@@ -1,0 +1,21 @@
+{
+ "note": "the villages' militia (958 militia, RDList22f.cpp): townsfolk defs of the town Wild.Militia22, copies of brokenspire's Militia1 on these Viking full bodies. The bodies are a first choice by name (02 and 06 are the town's militia, 010 its soldier); the leather ones are to be chosen by eye from 958 lineup's pictures and this list edited, then 958 militia and 869 run again.",
+ "template": "Militia1",
+ "town": "Wild.Militia22",
+ "bodies": [
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_01", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_03", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_04", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_05", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_07", "title": "a militiaman"},
+  {"mesh": "/Game/Vikings/Mesh_UE5/Full/SKM_Viking_Full_08", "title": "a militiaman"}
+ ],
+ "lines": [
+  "The gate stands open by day. Night is another matter.",
+  "Bring trouble to {village} and you'll find us at the gate.",
+  "Wolves came to the palisade last winter. They didn't come twice.",
+  "Most days I'm a farmer. Today I'm the gate.",
+  "The logs came down from the hill. It took the whole of {village} a summer.",
+  "Keep to the road and you'll keep your boots dry."
+ ]
+}

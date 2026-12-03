@@ -532,6 +532,13 @@ void ARDHUD::DrawTownMapColour(float Sc, const FVector& L, float Yaw)
 	const float Zm = FMath::Clamp(Gen->MapZoom, 1.f, 8.f);
 	const float Pad = Ms * 0.1f, K = (Ms - Pad * 2.f) / Span * Zm;
 	const FVector2D Mid0((In0.X + In1.X) * 0.5f, (In0.Y + In1.Y) * 0.5f), Cm = (A + B) * 0.5f + FVector2D(0.f, Ms * 0.02f);
+	if (Gen->bCenterMapOnHer22)
+	{
+		Gen->bCenterMapOnHer22 = false;
+		const APawn* Her22 = GetOwningPawn(); const FVector L = Her22 ? Her22->GetActorLocation() : FVector(Mid0.X, Mid0.Y, 0.f);
+		const float Hm = Span * 0.5f;
+		Gen->MapPan = FVector2D(FMath::Clamp((float)L.X - (float)Mid0.X, -Hm, Hm), FMath::Clamp((float)L.Y - (float)Mid0.Y, -Hm, Hm));
+	}
 	const FVector2D Mid = Mid0 + Gen->MapPan;
 	TownMapSpan = Span; Gen->TownMapPxPerCm = K;
 	const bool bZoomed = Zm > 1.01f || !Gen->MapPan.IsNearlyZero(1.f);
@@ -831,7 +838,9 @@ void ARDHUD::DrawTownMapColour(float Sc, const FVector& L, float Yaw)
 	for (const FBadge15& Bg : Badges15) TownBadge15(Bg.Kind, Bg.P, 17.f * Sc, Bg.W);
 	PlaceTownMapLabels(Pending, Taken, Sc, bSat ? FLinearColor(0.02f, 0.02f, 0.025f, 0.62f) : FLinearColor(0.95f, 0.89f, 0.74f, 0.62f));
 	extern bool RDMapKeyLast22();
-	if (Gen->bTownSymbols15 && !RDMapKeyLast22()) DrawTownLegend15(A, B, Sc, bSat);          // (rd.MapKeyLast22 0: where it was, under the margins)
+	// (PR #183's review: last only where it stands beside the sheet; on a narrow screen it is inside the sheet and would cover her arrow)
+	const bool bKeyLast22 = RDMapKeyLast22() && A.X - (B.X - A.X) * 0.03f - 300.f * Sc - 16.f * Sc >= 16.f * Sc;
+	if (Gen->bTownSymbols15 && !bKeyLast22) DrawTownLegend15(A, B, Sc, bSat);          // (rd.MapKeyLast22 0: where it was, under the margins)
 	if (!S->MistgateAt.IsZero()) MistMark(10, ToM(W2(S->MistgateAt)), 7.f * Sc);
 	{ FVector Ha; if (Gen->GetHorseMapAt(Ha) && Gen->IsInTownWalls(Ha)) DrawHorseMark(ToM(W2(Ha)), Sc * 1.2f); }
 	DrawAllyMarks16([&](const FVector& W) { return ToM(W2(W)); }, [&](const FVector& W, const FVector2D&) { return Gen->IsInTownWalls(W); }, 7.f * Sc);          // (the list of 2026-11-22: her summons)
@@ -863,7 +872,7 @@ void ARDHUD::DrawTownMapColour(float Sc, const FVector& L, float Yaw)
 	}
 	// (the key after the dark margins: drawn before them it lay under the margin's box whenever the map was zoomed or moved (the list of
 	// 2026-12-03, item 4: "the map keys will disappear when ... using the d-pad keys to move the map around"))
-	if (Gen->bTownSymbols15 && RDMapKeyLast22()) DrawTownLegend15(A, B, Sc, bSat);
+	if (Gen->bTownSymbols15 && bKeyLast22) DrawTownLegend15(A, B, Sc, bSat);
 	// the title in gold over a dark shadow, a gold rule under it; the compass rose; the key
 	const FString Title = Gen->TownName.ToUpper();
 	const float TK = Sc * 2.8f;

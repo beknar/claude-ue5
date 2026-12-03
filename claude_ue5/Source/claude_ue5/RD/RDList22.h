@@ -42,6 +42,14 @@ void RDPlaceLiftCar22(FRDLiftCar22& Car, float Z, float Alpha, int32 Lit);
 void RDDestroyLiftCar22(FRDLiftCar22& Car);
 /** for the tests: "car|<parts>|<z of its floor>|<ceiling z>|<doors' gap cm>|<lit>" */
 FString RDLiftCarLine22(const FRDLiftCar22& Car);
+/** the list of 2026-12-03 (item 20, RDList22e.cpp): a tower's design: its floor's cells, its floors (least, most), its storey's height, its facade
+ *  (0 the glass curtain, 1 ribbon windows, 2 brick with punched windows, 3 glass between fins, 4 a concrete grid, 5 tiles with tall windows), its
+ *  office floors' share of cubicle bands, the side bands' longest cut, the share of meeting rooms, and the city's skyscraper's facing (Style) */
+struct FRDTowerDesign22 { const TCHAR* Name; int32 Cells; int32 FloorsMin, FloorsMax; float Storey; uint8 Facade; float Cubicles; int32 Cut; float Meeting; uint8 Facing; };
+/** a seed's design (-1: rd.TowerDesigns22 0, the one of before), its table row, its floors with the lobby */
+int32 RDTowerDesign22(uint32 Seed);
+const FRDTowerDesign22* RDTowerDesignOf22(int32 D);
+int32 RDTowerFloors22(uint32 Seed);
 /** rd.LiftCar22 (a car round each lift), rd.LiftShut22 (the seconds a car stands open before it shuts its doors; 0: never) */
 bool RDLiftCarOn22();
 float RDLiftShutSeconds22();

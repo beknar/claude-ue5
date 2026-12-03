@@ -149,6 +149,8 @@ bool ARDDungeonGenerator::TravelToTown16(const FString& Name)
 void ARDDungeonGenerator::TickCover16(float Dt)
 {
 	if (!bCover16) return;
+	// (the list of 2026-12-03: rd.LoadingCover 0 lifts a cover already up (it had stayed up to its minute under the wilds' map steps))
+	if (CVarRDLoadingCover.GetValueOnGameThread() == 0) { HideCover16(TEXT("off")); return; }
 	const double Now = FPlatformTime::Seconds();
 	// (nothing hurts her while she cannot see)
 	if (PlayerCombat && Cover16Health > 0.f && !PlayerCombat->IsDead() && PlayerCombat->GetHealth() < Cover16Health) PlayerCombat->SetHealth(Cover16Health);

@@ -67,6 +67,7 @@ const TArray<ARDTownsfolk*>& ARDDungeonGenerator::WildPeople14() const
 		for (const TWeakObjectPtr<ARDTownsfolk>& W : WildRoamFolk) Add(W);
 		for (const FTraveller& G : WildTravellers) for (const TWeakObjectPtr<ARDTownsfolk>& W : G.Folk) Add(W);
 		for (const TWeakObjectPtr<ARDTownsfolk>& W : WildVillageFolk15) Add(W);          // (the list of 2026-11-20: the villages' households)
+		for (const TWeakObjectPtr<ARDTownsfolk>& W : WildMilitia22) Add(W);          // (the list of 2026-12-03: the villages' militia, RDList22f.cpp)
 		for (const TWeakObjectPtr<ARDTownsfolk>& W : WildReclaimFolk15) Add(W);          // (its fourteenth phase: the waypoints' traders, the settlers)
 	}
 	return WildPeopleCache14;
@@ -297,6 +298,10 @@ bool ARDTownsfolk::TakeWildHit14(float Dmg, AActor* From)
 	RoadPath.Reset(); SetProp(NAME_None); SetLantern(false);
 	WildKilledBy14 = !From ? FString() : (Gen && Gen->GetPlayerCombat() && From == Gen->GetPlayerCombat()->GetOwner()) ? TEXT("her") : From->GetName();
 	if (Capsule) Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// (the list of 2026-12-03's review: a village's militiaman killed in a fight ends it (no longer a foe the monsters turn to or a fighter
+	// the others answer) and its sword goes with it, as its lantern does)
+	if (bGuardEngaged || GuardFoe.IsValid()) EndGuardFight(Now, false);
+	if (GuardSword) GuardSword->SetVisibility(false);
 	PlayDie14(false);
 	if (Gen) Gen->OnWildFolkKilled14(this, From);
 	return true;
@@ -307,6 +312,7 @@ void ARDTownsfolk::LayWildDead14()
 	// (laid again with its chunk: dead where it stands, the death clip's last pose)
 	bWildDead14 = true; WildHealth14 = 0.f; WildDeadAt14 = -100.f;
 	RoadPath.Reset(); Path.Reset(); SetProp(NAME_None); SetLantern(false);
+	if (GuardSword) GuardSword->SetVisibility(false);
 	if (Capsule) Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PlayDie14(true); bWildLaidDead14 = true;
 }

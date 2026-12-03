@@ -213,6 +213,7 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 				Ring(3, 9.f, 25.f, [&](const FVector2D& At, float Yaw) { Put(TEXT("hay"), At, Yaw + R.FRandRange(-40.f, 40.f), 1.f, 5.f); });
 				Put(TEXT("cart"), P.At + FVector2D(6.f, -5.f), R.FRandRange(0.f, 360.f));
 				LayTerraceWalls15(C, *T);
+				LayPalisade22(C, P, *T);          // (the list of 2026-12-03 (item 8): its palisade, gates and militia, RDList22f.cpp)
 			}
 		}
 		else if (P.Kind == TEXT("village"))
