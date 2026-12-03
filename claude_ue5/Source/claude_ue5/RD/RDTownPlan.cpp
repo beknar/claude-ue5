@@ -1418,7 +1418,12 @@ void ARDSection::TownShellBuilding(int32 BI)
 	// (the list of 2026-12-03, item 15: "use plaster facades, stucco walls, concrete, walls with trim, painted walls and wall tiles. there should
 	// also be brick houses as well as concrete buildings": nine facings, chosen by the building's kind and seed (RDList22b.cpp); rd.Facings22 0:
 	// the three of before)
-	else if (Generator->TownPlan == 5) B.Style = RDHeavenFacing22(B.Kind, B.Seed);
+	else if (Generator->TownPlan == 5)
+	{
+		B.Style = RDHeavenFacing22(B.Kind, B.Seed);
+		// (PR #185's review: a facing the level has no pieces for (957 facings not run there) is the three of before, not a building of no walls)
+		if (B.Style >= 8 && !Generator->Piece(FName(*FString::Printf(TEXT("Modern%d.Wall"), B.Style - 6)))) B.Style = 7 + (uint8)(B.Seed % 3u);
+	}
 	else
 	B.Style = B.State == 1 ? 3 : (B.Kind == TK_Temple || B.Kind == TK_Smithy || B.Kind == TK_Barracks || B.Kind == TK_Chapel || B.Kind == TK_SluiceHouse) ? 1
 	        : B.Kind == TK_Witch ? 2 : (R.FRand() < 0.3f ? 2 : R.FRand() < 0.85f ? 0 : 1);
