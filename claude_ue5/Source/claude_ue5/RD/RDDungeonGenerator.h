@@ -2751,6 +2751,11 @@ public:
 	void TowerFacade22(int32 K, float Z, float Top);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetTowerDesign22() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerDesigns22(int32 Seeds) const;
+	/** PR 7's review: the design table's rows; a city storey of design D (cm); what the street sees of Heaven's skyscraper BI, read from its
+	 *  instances (RDList22e.cpp) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerDesignTable22() const;
+	float TowerCityStep22(int32 Design) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerLook22(int32 BI) const;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") float TowerStoreyH24 = 350.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") int32 TowerCaptureSize24 = 768;
 	/** the windows' pictures as the city is seen (tone mapped, its exposure), not as its light is (HDR) */
