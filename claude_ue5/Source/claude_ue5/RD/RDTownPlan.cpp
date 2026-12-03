@@ -1610,9 +1610,10 @@ void ARDSection::AddTownDoor(int32 BI, FIntPoint RoomTile, FIntPoint OutTile, FN
 	// (the list of 2026-12-03, item 14: the houses' doors stained dark, told from their walls at a look: 957 doors lays "<piece>.D22", a copy of
 	// the door's mesh whose slots are its own materials darkened; rd.DoorMat22 0: the piece's own mesh)
 	extern bool RDDoorMat22();
-	UStaticMesh* LeafMesh = P->Mesh;
-	if (RDDoorMat22()) if (const FRDPiece* Ps = Generator->Piece(FName(*(Piece.ToString() + TEXT(".D22"))))) if (Ps->Mesh) LeafMesh = Ps->Mesh;
-	UStaticMeshComponent* Leaf = AddMesh(Pv, LeafMesh, P->Adjust, true);
+	// (its own fit too: the thatch house's painted door is the timber house's planks fitted to the thatch doorway's box)
+	UStaticMesh* LeafMesh = P->Mesh; FTransform LeafAdjust = P->Adjust;
+	if (RDDoorMat22()) if (const FRDPiece* Ps = Generator->Piece(FName(*(Piece.ToString() + TEXT(".D22"))))) if (Ps->Mesh) { LeafMesh = Ps->Mesh; LeafAdjust = Ps->Adjust; }
+	UStaticMeshComponent* Leaf = AddMesh(Pv, LeafMesh, LeafAdjust, true);
 	FMover Mv; Mv.Pivot = Pv; Mv.Parts = { Leaf }; Mv.Closed = Pv->GetRelativeRotation().Quaternion(); Mv.bDoor = true; Mv.Kind = TEXT("door");
 	Mv.LeafSign = 1.f;
 	Mv.Center = Mid + FVector(0, 0, 100);
