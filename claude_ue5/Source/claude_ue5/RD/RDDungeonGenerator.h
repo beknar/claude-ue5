@@ -3770,6 +3770,19 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UInputMappingContext> MapMouseContext;
 	bool bMapMouseInput = false;
 	void UpdateMapScrollInput(APlayerController* PC);
+	/** the list of 2026-12-03 (item 11: "when choosing an option in the game with a, the character should not jump afterwards"): while a
+	 *  menu, panel, the inventory or a map is open, and until A and Space are let go after it shuts, a context over the game's takes
+	 *  them (the menus read the keys themselves); RDList22.cpp */
+	UPROPERTY(Transient) TObjectPtr<class UInputMappingContext> JumpGuardContext22;
+	UPROPERTY(Transient) TObjectPtr<class UInputAction> JumpGuardAction22;
+	bool bJumpGuard22 = false;
+	int32 JumpGuardsMade22 = 0;
+	void UpdateJumpGuard22(APlayerController* PC, bool bPausedNow);
+public:
+	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool IsJumpGuardOn22() const { return bJumpGuard22; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetJumpGuardsMade22() const { return JumpGuardsMade22; }
+private:
 	UPROPERTY(Transient) TObjectPtr<URDCombatComponent> PlayerCombat;
 	UPROPERTY(Transient) TObjectPtr<URDBloodComponent> Blood;
 	/** the fall safety net: where the player last stood on the ground */

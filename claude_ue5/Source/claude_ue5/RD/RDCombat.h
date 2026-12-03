@@ -218,6 +218,10 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 AbilitiesUsed = 0;
 	/** the list of 2026-11-10: items used from the quick bar (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 QuickItemsUsed = 0;
+	/** the list of 2026-12-03 (item 2): the times something was refused slot one (or her first weapon moved out of it) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 QuickRefusals22 = 0;
+	/** the list of 2026-12-03 (item 2): her first weapon, slot one's for good (none: no such weapon, or rd.SlotOne22 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") FName FirstQuickWeapon22() const;
 	/** the list of 2026-11-10: whole stacks broken down at the anvil, gear mended at the anvil (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 StacksBrokenDown = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 AnvilMends = 0;

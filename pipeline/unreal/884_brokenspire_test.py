@@ -11807,3 +11807,62 @@ def step_ships21():
 
 
 STEPS["ships21"] = step_ships21
+
+
+# ================================================================================================ the list of 2026-12-03 (docs/improvements22.txt), PR 1
+def step_state22():
+    """the list of 2026-12-03 (item 1): "when player steps through a teleporter, she should keep her entire state, including run state
+    and whether the helmet is showing, plus other states": the Warrior in a set with a helmet, the helmet hidden, running (run mode on),
+    a potion on slot 3 made ready, the inventory on its third tab; through the Mistgate into the castle: each as it was; changed again
+    there (walking, the helmet shown, the second tab) and back to the town through the Escape menu's way back: each as she left"""
+    g = G["gen"]; res = {}
+    if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    yield from as_hero("Warrior")
+    c = cb(); g = G["gen"]; quiet(True)
+    def read():
+        c = cb()
+        return {"run": c.is_run_mode(), "helmet_hidden": c.is_helmet_hidden(), "worn": str(c.get_worn_armour()), "ready": str(c.get_ready_ability()),
+                "tab": c.get_inventory_tab()}
+    try:
+        helm = None
+        for it in g.get_editor_property("items"):
+            if "ARMOUR" not in str(it.kind): continue
+            n = str(it.name); c.add_item(n, 1)
+            if c.wear_armour(n):
+                yield from wait(0.3)
+                if c.has_helmet(): helm = n; break
+        res["set"] = helm
+        if helm:
+            c.toggle_helmet()
+        pot = next(str(i.name) for i in g.get_editor_property("items") if "HEALING" in str(i.kind)); c.add_item(pot, 3)
+        c.assign_quick_item(2, pot)
+        for _ in range(16):
+            if str(c.get_ready_ability()) == "#" + pot: break
+            c.cycle_quick_slot(1)
+        c.set_run_mode(True); c.set_inventory_tab(2); yield from wait(0.3)
+        res["town_before"] = read()
+        mg = place("mistgate")
+        yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
+        res["castle"] = read()
+        c = cb(); c.set_run_mode(False)
+        if helm: c.toggle_helmet()
+        c.set_inventory_tab(1); yield from wait(0.3)
+        res["castle_before"] = read()
+        quiet(False)
+        yield from travel("brokenspire", via_menu)
+        res["town_after"] = read()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            c = cb()
+            if c: c.set_run_mode(False); c.set_inventory_tab(0)
+        except Exception: pass
+        quiet(False)
+    ok = ("error" not in res and res.get("set") and res["town_before"]["helmet_hidden"] and res["town_before"]["run"] and res["town_before"]["ready"].startswith("#")
+          and res["castle"] == res["town_before"] and res["town_after"] == res["castle_before"] and not res["castle_before"]["run"] and not res["castle_before"]["helmet_hidden"])
+    step_result("state22", ok, **res)
+
+
+STEPS["state22"] = step_state22

@@ -14,6 +14,9 @@
 #include "RD/RDSection.h"
 #include "RD/RDMonster.h"
 #include "RD/RDMistward.h"
+// (the list of 2026-12-03's switches: rd.SlotOne22, rd.FoundAuto22, RDList22.cpp)
+bool RDSlotOne22();
+bool RDFoundAuto22();
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -150,9 +153,27 @@ void URDCombatComponent::FillQuickSlots()
 	for (FName& N : QuickSlots)
 		if (!N.IsNone() && (IsQuickItem(N) ? !IsQuickableItem(QuickItemOf(N))
 			: IsAbility(N) ? !Ab.Contains(N) : !Generator->Weapons.ContainsByPredicate([&N](const FRDWeaponDef& W) { return W.Name == N && !W.bAlongside && !W.bScroll; }))) N = NAME_None;
+	// (the list of 2026-12-03, item 2: slot one is her first weapon's, always: kept there, never taken off)
+	const FName First = FirstQuickWeapon22();
+	if (!First.IsNone() && RDSlotOne22())
+	{
+		QuickOff.Remove(First);
+		const int32 At = QuickSlots.IndexOfByKey(First);
+		if (At != 0)
+		{
+			const FName Was = QuickSlots[0];
+			QuickSlots[0] = First;
+			if (At != INDEX_NONE) QuickSlots[At] = Was;
+			else if (!Was.IsNone()) { const int32 E = QuickSlots.IndexOfByKey(NAME_None); if (E == INDEX_NONE) QuickSlots.Add(Was); else QuickSlots[E] = Was; }
+		}
+	}
 	for (const FRDWeaponDef& W : Generator->Weapons)
 	{
 		if (W.bAlongside || W.bScroll || QuickSlots.Contains(W.Name) || QuickOff.Contains(W.Name)) continue;
+		// (the list of 2026-12-03, item 5: "when picking up weapons, they should not automatically be put into a quickslot": a found
+		// weapon (one with an item) goes on the bar only when she puts it there; her hero's own weapons and the spells she learns
+		// still fill it)
+		if (!W.Item.IsNone() && !RDFoundAuto22()) continue;
 		const int32 E = QuickSlots.IndexOfByKey(NAME_None);
 		if (E == INDEX_NONE) QuickSlots.Add(W.Name); else QuickSlots[E] = W.Name;
 	}
@@ -270,6 +291,19 @@ bool URDCombatComponent::AssignQuickEntry(int32 Slot, FName Entry)
 	if (Slot < 0 || Slot > QuickSlots.Num()) return false;
 	const FString Nm = bAbility || bItem ? Entry.ToString().Mid(1) : Entry.ToString();
 	const int32 From = QuickSlots.IndexOfByKey(Entry);
+	// (the list of 2026-12-03, item 2: "trying to put any equipment into slot one (always the dagger here) should result in an error
+	// instead of falsely claiming that the piece of equipment got put into slot 1": slot one is her first weapon's; nothing else goes
+	// there, and that weapon is not taken off it or moved out of it)
+	const FName First = RDSlotOne22() ? FirstQuickWeapon22() : NAME_None;
+	if (!First.IsNone() && (Slot == 0 || Entry == First))
+	{
+		const FRDWeaponDef* Fw = Generator->Weapons.FindByPredicate([&First](const FRDWeaponDef& W) { return W.Name == First; });
+		const FString Fn = Fw ? Fw->Shown().ToLower() : First.ToString().ToLower();
+		SetMessage(Entry == First ? FString::Printf(TEXT("Your %s always stays in quick slot %s"), *Fn, *SlotLabel(0))
+			: FString::Printf(TEXT("Quick slot %s always holds your %s: choose another slot"), *SlotLabel(0), *Fn));
+		++QuickRefusals22;
+		return false;
+	}
 	if (From == Slot)
 	{
 		// (put where it is: off the bar, and kept off)

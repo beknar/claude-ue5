@@ -9644,6 +9644,172 @@ def step_slashicons21():
 
 
 STEPS["slashicons21"] = step_slashicons21
+# ================================================================================================ the list of 2026-12-03 (docs/improvements22.txt), PR 1
+def step_slot22():
+    """the list of 2026-12-03 (item 2): "trying to put any equipment into slot one (always the dagger here) should result in an error
+    instead of falsely claiming that the piece of equipment got put into slot 1": for the Warrior, the Rogue and the Mage, slot one holds
+    her first weapon; a potion, her second weapon and a set of armour put into slot one are refused with a message naming slot one's
+    weapon, and slot one still holds it (the bar read back); her first weapon put into another slot, or onto its own (off the bar), is
+    refused too; a potion put into slot three goes there (the bar read back, its message names slot 3). With rd.SlotOne22 0 the old rule:
+    the potion takes slot one (the switch's measure)"""
+    res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.SlotOne22 {v}")
+    try:
+        for hero in ("Warrior", "Rogue", "Mage"):
+            yield from restart(hero); c = cb(); g = G["gen"]; yield from rwait(0.5)
+            h = res[hero] = {}
+            first = str(c.first_quick_weapon22()); qs0 = [str(q) for q in c.get_quick_slots()]
+            h["first"] = first; h["bar"] = qs0[:4]
+            items = list(g.get_editor_property("items"))
+            pot = next((str(i.name) for i in items if "HEALING" in str(i.kind)), None)
+            arm = next((str(i.name) for i in items if "ARMOUR" in str(i.kind)), None)
+            c.add_item(pot, 2)
+            if arm: c.add_item(arm, 1)
+            r0 = c.quick_refusals22
+            tries = {}
+            ok_ = c.assign_quick_item(0, pot); yield from rwait(0.1)
+            tries["potion_to_1"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0]), "said": str(c.message)}
+            ws = list(g.get_editor_property("weapons"))
+            sec = next((i for i, w in enumerate(ws) if str(w.name) != first and not w.alongside and not w.scroll and str(w.name) in qs0), -1)
+            if sec >= 0:
+                ok_ = c.assign_quick_slot(0, sec); yield from rwait(0.1)
+                tries["weapon_to_1"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0]), "said": str(c.message)}
+            if arm and hero != "Mage":
+                ok_ = c.assign_quick_item(0, arm); yield from rwait(0.1)
+                tries["armour_to_1"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0])}
+            fi = next(i for i, w in enumerate(ws) if str(w.name) == first)
+            ok_ = c.assign_quick_slot(4, fi); yield from rwait(0.1)
+            tries["first_to_5"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0]), "said": str(c.message)}
+            ok_ = c.assign_quick_slot(0, fi); yield from rwait(0.1)
+            tries["first_off"] = {"taken": ok_, "slot1": str(c.get_quick_slots()[0])}
+            ok_ = c.assign_quick_item(2, pot); yield from rwait(0.1)
+            tries["potion_to_3"] = {"taken": ok_, "slot3": str(c.get_quick_slots()[2]), "said": str(c.message)}
+            h["tries"] = tries; h["refusals"] = c.quick_refusals22 - r0
+            refused = [k for k in tries if k != "potion_to_3"]
+            h["ok"] = (first != "None" and qs0[0] == first and all(not tries[k]["taken"] and tries[k]["slot1"] == first for k in refused)
+                       and "always" in tries["potion_to_1"]["said"].lower() and tries["potion_to_3"]["taken"] and tries["potion_to_3"]["slot3"] == "#" + pot
+                       and h["refusals"] == len(refused))
+        # (the switch off: the potion takes slot one as before)
+        cv(0); yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        pot = next(str(i.name) for i in g.get_editor_property("items") if "HEALING" in str(i.kind)); c.add_item(pot, 1)
+        res["switch_off"] = {"taken": c.assign_quick_item(0, pot), "slot1": str(c.get_quick_slots()[0])}
+    finally:
+        cv(1)
+    ok = all(res[h]["ok"] for h in ("Warrior", "Rogue", "Mage")) and res["switch_off"]["taken"] and res["switch_off"]["slot1"].startswith("#")
+    step_result("slot22", ok, **res)
+
+
+def step_pickup22():
+    """the list of 2026-12-03 (item 5): "when picking up weapons, they should not automatically be put into a quickslot": the Warrior
+    takes three found weapons (as a chest gives them: into her weapons): the bar is unchanged a second later (none of them on it), her
+    weapons list has them; one put on slot 5 by hand goes there; a tome's spell learned by the Mage still joins the bar by itself (her
+    hero's own and her spells still fill it). With rd.FoundAuto22 1 a found weapon goes to the first empty slot as before"""
+    res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.FoundAuto22 {v}")
+    try:
+        yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        qs0 = [str(q) for q in c.get_quick_slots()]
+        names0 = {str(w.name) for w in g.get_editor_property("weapons")}
+        found = []
+        for it in g.get_editor_property("items"):
+            if "WEAPON" not in str(it.kind): continue
+            n = str(it.name); c.add_item(n, 1)
+            names = {str(w.name) for w in g.get_editor_property("weapons")}
+            if len(names) > len(names0): found.append(sorted(names - names0)[0]); names0 = names
+            if len(found) == 3: break
+        yield from rwait(1.0)
+        qs1 = [str(q) for q in c.get_quick_slots()]
+        res["found"] = found; res["bar_before"] = qs0; res["bar_after"] = qs1
+        res["unchanged"] = [q for q in qs1 if q != "None"] == [q for q in qs0 if q != "None"] and not any(f in qs1 for f in found)
+        ws = list(g.get_editor_property("weapons"))
+        fi = next((i for i, w in enumerate(ws) if found and str(w.name) == found[0]), -1)
+        res["by_hand"] = {"taken": c.assign_quick_slot(4, fi) if fi >= 0 else None, "slot5": str(c.get_quick_slots()[4])}
+        # (the Mage's tome: a spell learned joins the bar)
+        yield from restart("Mage"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        qm0 = [str(q) for q in c.get_quick_slots()]
+        known = {str(w.name) for w in g.get_editor_property("weapons")}
+        tome = None
+        for it in g.get_editor_property("items"):
+            if "TOME" in str(it.kind) and str(it.spell) not in known and int(it.get_editor_property("tiers")[0] if it.get_editor_property("tiers") else 1) <= 1:
+                tome = str(it.name); break
+        if tome is None:
+            tome = next((str(it.name) for it in g.get_editor_property("items") if "TOME" in str(it.kind) and str(it.spell) not in known), None)
+        if tome: c.add_item(tome, 1)
+        yield from rwait(1.0)
+        qm1 = [str(q) for q in c.get_quick_slots()]
+        learned = sorted({str(w.name) for w in g.get_editor_property("weapons")} - known)
+        res["tome"] = {"item": tome, "learned": learned, "on_bar": [l for l in learned if l in qm1]}
+        # (the switch on: as before)
+        cv(1); yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        n0 = {str(w.name) for w in g.get_editor_property("weapons")}
+        for it in g.get_editor_property("items"):
+            if "WEAPON" in str(it.kind):
+                c.add_item(str(it.name), 1)
+                if len({str(w.name) for w in g.get_editor_property("weapons")}) > len(n0): break
+        yield from rwait(1.0)
+        newn = sorted({str(w.name) for w in g.get_editor_property("weapons")} - n0)
+        res["switch_on"] = {"found": newn, "on_bar": [n for n in newn if n in [str(q) for q in c.get_quick_slots()]]}
+    finally:
+        cv(0)
+    ok = (len(found) == 3 and res["unchanged"] and res["by_hand"]["taken"] and res["by_hand"]["slot5"] == found[0]
+          and res["tome"]["learned"] and res["tome"]["on_bar"] == res["tome"]["learned"] and res["switch_on"]["found"] and res["switch_on"]["on_bar"] == res["switch_on"]["found"])
+    step_result("pickup22", ok, **res)
+
+
+def step_ajump22():
+    """the list of 2026-12-03 (item 11): "when choosing an option in the game with a, the character should not jump afterwards": A sent
+    as the gamepad sends it (Slate, the viewport, the controller). Out of any menu A jumps her (her height rises: the step can see a jump);
+    the Escape menu opened, its cursor on Resume, A chooses it: the menu shuts and her height does not rise over the next 1.5 s; the same
+    with rd.JumpGuard22 0 (the old rule: the switch's measure, recorded); the inventory opened, A uses its line (a potion), B shuts it,
+    no rise"""
+    yield from restart("Warrior"); c = cb(); g = G["gen"]; p = G["pawn"]; res = {}
+    quiet(True); yield from rwait(1.0)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.JumpGuard22 {v}")
+    def rise_after(press_fn, sec=1.5):
+        z0 = p.get_actor_location().z; top = z0
+        yield from press_fn()
+        t0 = time.time()
+        while time.time() - t0 < sec:
+            top = max(top, p.get_actor_location().z); yield
+        return round(top - z0, 1)
+    def tap_a():
+        why = str(g.slate_key(key("Gamepad_FaceButton_Bottom"), True)); yield from rwait(0.12)
+        why = why or str(g.slate_key(key("Gamepad_FaceButton_Bottom"), False))
+        if why: res.setdefault("refused", []).append(why)
+    def menu_resume():
+        yield from slate_hold("Escape", 0.08); yield from rwait(0.3)
+        L = [str(l) for l in g.get_menu_lines()]
+        ri = next((i for i, l in enumerate(L) if l == "button|Resume"), 0)
+        for _ in range(12):
+            if g.get_menu_cursor() == ri: break
+            g.move_menu_cursor(1 if g.get_menu_cursor() < ri else -1)
+        res.setdefault("menu_open", []).append(g.is_menu_open())
+        yield from tap_a()
+    try:
+        res["free_jump"] = yield from rise_after(tap_a)
+        yield from rwait(1.0)
+        res["menu_guarded"] = yield from rise_after(menu_resume); res["menu_shut"] = not g.is_menu_open()
+        yield from rwait(1.0)
+        cv(0); res["menu_unguarded"] = yield from rise_after(menu_resume); cv(1)
+        yield from rwait(1.0)
+        pot = next(str(i.name) for i in g.get_editor_property("items") if "HEALING" in str(i.kind)); c.add_item(pot, 3)
+        def inv_use():
+            c.set_inventory_open(True); yield from rwait(0.3)
+            yield from tap_a(); yield from rwait(0.2)
+            yield from slate_hold("Gamepad_FaceButton_Right", 0.08)
+            res["inv_shut"] = not c.is_inventory_open()
+        res["inventory_guarded"] = yield from rise_after(inv_use, 2.0)
+        res["guards_made"] = g.get_jump_guards_made22(); res["guard_off_after"] = not g.is_jump_guard_on22()
+    finally:
+        cv(1); quiet(False)
+        if g.is_menu_open(): g.set_menu_open(False)
+        c.set_inventory_open(False)
+    ok = (res["free_jump"] > 30 and res["menu_guarded"] < 5 and res.get("menu_shut") and res["inventory_guarded"] < 5 and res.get("inv_shut")
+          and all(res.get("menu_open", [])) and not res.get("refused") and res["guard_off_after"])
+    step_result("ajump22", ok, **res)
+
+
+STEPS.update({"slot22": step_slot22, "pickup22": step_pickup22, "ajump22": step_ajump22})
 
 
 def run():

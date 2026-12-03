@@ -1967,6 +1967,8 @@ void ARDDungeonGenerator::Tick(float Dt)
 		}
 	// (it ticks while the game is paused: then only her inventory or the Escape menu, which paused it, is worked)
 	const bool bPaused = GetWorld()->IsPaused();
+	// (the list of 2026-12-03, item 11: A chosen in a menu or panel makes no jump: RDList22.cpp)
+	if (APlayerController* JPC = UGameplayStatics::GetPlayerController(this, 0)) UpdateJumpGuard22(JPC, bPaused);
 	// (Brokenspire's showcase tour: on the real clock, also while its panel pauses the game)
 	if (bTown && (bTourOn || !bTourCmdRead)) TickTownTour((float)FApp::GetDeltaTime());
 	// (the list of 2026-11-04's showcase pilot: on the real clock, also under the menu and the oven's panel)
