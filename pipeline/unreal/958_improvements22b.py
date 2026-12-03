@@ -91,6 +91,60 @@ def open_map():
     les.load_level(MAP)
 
 
+MEL = unreal.MaterialEditingLibrary
+L22M = "/Game/RandomDungeon/List22/Militia"
+# (the item asks for leather armour: the Viking bodies' tunics and trousers are grey-blue cloth in play (888 militia22's close picture);
+# their cloth and trouser slots are dyed a leather brown, as 953 dyes the peasants' clothes: a copy of the slot's material with a dye on its
+# base colour, an instance of it per body and slot, the def's material swaps)
+LEATHER = (0.40, 0.25, 0.13)
+
+
+def dyed_copy22(src):
+    import zlib
+    sp = src.get_path_name().split(".")[0]
+    name = "M_M22_" + src.get_name().replace("M_", "", 1) + "_" + format(zlib.crc32(sp.encode("utf-8")) & 0xffffffff, "08x")
+    path = f"{L22M}/{name}"
+    if eal.does_asset_exist(path): return unreal.load_asset(path)
+    m = eal.duplicate_asset(sp, path); assert m, ("no copy", sp)
+    node = MEL.get_material_property_input_node(m, unreal.MaterialProperty.MP_BASE_COLOR); assert node, ("nothing into the base colour", name)
+    out = MEL.get_material_property_input_node_output_name(m, unreal.MaterialProperty.MP_BASE_COLOR)
+    de = MEL.create_material_expression(m, unreal.MaterialExpressionDesaturation, -500, 300)
+    tint = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -500, 450); tint.set_editor_property("parameter_name", "Tint22"); tint.set_editor_property("default_value", unreal.LinearColor(1, 1, 1, 1))
+    gain = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -500, 600); gain.set_editor_property("parameter_name", "Gain22"); gain.set_editor_property("default_value", 2.0)
+    amt = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -500, 700); amt.set_editor_property("parameter_name", "Amount22"); amt.set_editor_property("default_value", 0.0)
+    m1 = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -300, 350)
+    m2 = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -200, 450)
+    lp = MEL.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -100, 300)
+    assert MEL.connect_material_expressions(node, out, de, "")
+    assert MEL.connect_material_expressions(de, "", m1, "A") and MEL.connect_material_expressions(tint, "", m1, "B")
+    assert MEL.connect_material_expressions(m1, "", m2, "A") and MEL.connect_material_expressions(gain, "", m2, "B")
+    assert MEL.connect_material_expressions(node, out, lp, "A") and MEL.connect_material_expressions(m2, "", lp, "B") and MEL.connect_material_expressions(amt, "", lp, "Alpha")
+    assert MEL.connect_material_property(lp, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    return m
+
+
+def leather_swaps(i, mesh):
+    """the def's swaps: each cloth or trouser slot of the body dyed leather brown"""
+    sw, done = [], []
+    for si, sm in enumerate(mesh.get_editor_property("materials")):
+        nm = str(sm.material_slot_name); mi0 = sm.material_interface
+        if not mi0 or not any(k in nm for k in ("Cloth", "Pans", "default")): continue
+        base = mi0
+        while isinstance(base, unreal.MaterialInstance): base = base.get_editor_property("parent")
+        cm = dyed_copy22(base)
+        name = f"MI_M22_{i}_{si}"; path = f"{L22M}/{name}"
+        mi = unreal.load_asset(path) if eal.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, L22M, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(mi, cm)
+        MEL.set_material_instance_vector_parameter_value(mi, "Tint22", unreal.LinearColor(LEATHER[0], LEATHER[1], LEATHER[2], 1.0))
+        MEL.set_material_instance_scalar_parameter_value(mi, "Amount22", 0.85)
+        MEL.set_material_instance_scalar_parameter_value(mi, "Gain22", 2.0)
+        eal.save_loaded_asset(mi, False)
+        ms = unreal.RDMatSwap21(); ms.set_editor_property("part", -1); ms.set_editor_property("slot", si); ms.set_editor_property("material", mi)
+        sw.append(ms); done.append(nm)
+    return sw, done
+
+
 def militia():
     J = json.load(open(MILITIA, encoding="utf-8"))
     open_map()
@@ -120,8 +174,11 @@ def militia():
         for k, x in (("name", f"Militia22_{i}"), ("town", town), ("title", b.get("title", "a militiaman")), ("calling", "of the village's watch"),
                      ("mesh", m), ("parts", prts), ("lines", list(J["lines"])), ("topics", []), ("count", 1), ("material_swaps", [])):
             d.set_editor_property(k, x)
+        sw, dyed = leather_swaps(i, m)
+        assert dyed, f"958 militia: no cloth slot to dye on {m.get_name()}"
+        d.set_editor_property("material_swaps", sw)
         made.append(d)
-        REPORT.append(f"militia: Militia22_{i} {b.get('title')} on {m.get_name()} (top {top_of(m):.0f} cm, parts {[p.get_name() for p in prts]})"
+        REPORT.append(f"militia: Militia22_{i} {b.get('title')} on {m.get_name()} (top {top_of(m):.0f} cm, parts {[p.get_name() for p in prts]}, leather on {dyed})"
                       + (" (a body the town also deals)" if path in used else ""))
     assert made, "958 militia: no bodies"
     g.set_editor_property("townsfolk", kept + made)
