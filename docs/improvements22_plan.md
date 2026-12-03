@@ -112,7 +112,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 - Tests: `868 state22,slot22,pickup22,ajump22` (through the Mistgate and back: run mode and helmet kept; slot one refused, the bar read
   back; a found weapon not on the bar; a panel chosen with A: her height unchanged for 1 s after).
 
-### PR 2: the maps (items 3, 4, 6, 9)
+### PR 2: the maps (items 3, 4, 6, 9) — merged, #183 (test_f22a, test_f22b, test_g22c)
 
 - **What it found**: the castle's map turned her view under the stick (its context mapped the stick only in the towns): with the look ignored
   while a map is open and the stick in every zooming map's context, 0 degrees in the castle, the town and the wilds against 67, 26 and 5
@@ -120,6 +120,12 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   dark margins of a moved map (a picture's step 0.0 inside it; drawn after them 12.3). The zoom is kept on opening again; the wilds' first
   opening of a play took the variable's start (25) until it was fixed. A landmark tower within 300 m is found in 2 to 6 s, said, and drawn on
   the big map and the minimap (none with `rd.TowersFound22 0`).
+- **PR #183's review**: ignoring her look under every open map took the castle's mouse look away under its map, an overlay she fights
+  under: the look is ignored only where the map takes the controls (the towns', the wilds', a map with its pointer); under the castle's map
+  the stick zooms (1.0 to 0.5) and turns nothing, the mouse turns her 25 degrees. A town map opened again at a kept zoom is centred on her;
+  `RestartPlay` starts the maps at their first zoom; the key is drawn last only where it stands beside the sheet (inside it on a narrow
+  screen it would cover her arrow); a possession lets go of the look flag; a found tower is saved at once. The wilds' steps found the loading
+  cover up past its minute under `rd.LoadingCover 0`: the switch now lifts a cover already up.
 
 - **The stick zooms, the view stays**: the right stick mapped in the consuming context on every map that zooms by it, and the look input
   ignored while a map is open. Measured first on each kind of map (town, wilds, castle, cave): her control rotation before and after 2 s
