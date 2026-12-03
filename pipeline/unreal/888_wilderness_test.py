@@ -10198,7 +10198,11 @@ def step_villagework22():
     benches where they fit) none on a house's pad and each 2 m from every other; at 09:00, the game four times as fast, 3 minutes watched:
     every grown-up villager a role and at work at three kinds of place or more, read where it stands (within 1.5 m of its place while it
     works there), few put there (stopped short six times), none still longer than its most at a place + 10 s, the children running about
-    at play; a picture of the village at work; at 21:30 every one home and asleep, as villages15's; with rd.VillageWork22 0 the old posts"""
+    at play; a picture of the village at work; at 21:30 every one home and asleep, as villages15's; with rd.VillageWork22 0 the old posts.
+    PR 9's review: no one standing at its work on its walk clip (it had walked in place); no one going its way inside a piece's own box or
+    over water (the grid's bits where it stands, its glide's last 2 m left out: a seat is in its bench); the grid built over frames (its
+    most ms in a frame, its builds while the chunks stand still), its water sampled; switched off, every one back within 1.5 m of its old
+    post on its old work's clip (read until they are, at most 60 s)"""
     g = G["gen"]; res = {}; quiet(True); w = G["w"]
     def cv(v): unreal.SystemLibrary.execute_console_command(w, f"rd.VillageWork22 {v}")
     def work(name):
@@ -10208,13 +10212,17 @@ def step_villagework22():
             out.append({"id": f[0], "title": f[1], "role": f[2], "state": f[3], "job": f[4], "spot": int(f[5]), "tx": float(f[6]), "ty": float(f[7]),
                         "done": int(f[8]), "kinds": [k for k in f[9].split(",") if k], "reached": int(f[10]), "puts": int(f[11]), "blocks": int(f[12]),
                         "hops": int(f[13]), "min": float(f[14]), "max": float(f[15]), "x": float(f[16]), "y": float(f[17]), "z": float(f[18]),
-                        "asleep": f[19] == "1", "indoors": f[20] == "1", "dormant": f[21] == "1", "clip": f[22], "round": [k for k in f[23].split(",") if k]})
+                        "asleep": f[19] == "1", "indoors": f[20] == "1", "dormant": f[21] == "1", "clip": f[22], "round": [k for k in f[23].split(",") if k],
+                        "walkclip": f[25] == "1", "moving": f[26] == "1", "ox": float(f[27]), "oy": float(f[28]), "oldclip": f[29], "cell": int(f[30])})
         return out
     def places22(name):
         sp, grid = [], None
         for l in g.get_village_spots22(name):
             f = str(l).split("|")
-            if f[0] == "grid": grid = {"cells": int(f[1]), "blocked": int(f[2]), "smith_house": int(f[4]), "elder_house": int(f[5])}
+            if f[0] == "grid": grid = {"cells": int(f[1]), "blocked": int(f[2]), "smith_house": int(f[4]), "elder_house": int(f[5]), "builds": int(f[6]),
+                                       "build_frames": int(f[7]), "build_ms": float(f[8]), "build_frame_ms_max": float(f[9]), "parts": int(f[10]),
+                                       "water_done": f[11] == "1", "water_ms": float(f[12]), "water_frame_ms_max": float(f[13]), "wet_cells": int(f[14]),
+                                       "plans": int(f[15]), "refused": int(f[16]), "most_cells": int(f[17])}
             else: sp.append({"kind": f[0], "x": float(f[1]), "y": float(f[2]), "z": float(f[3]), "yaw": float(f[4]), "by": f[5]})
         return sp, grid
     def pads(p):
@@ -10261,9 +10269,18 @@ def step_villagework22():
             if all(math.hypot(s["x"] - x, s["y"] - y) > 400.0 for s in sp) and not any(q["kind"] == 1 and on_pad(q, x, y) for q in pd): stand = (x, y); break
         look = next((s for s in sp if s["kind"] in ("chop", "oven", "anvil")), None)
         if stand: ground_put(stand[0] / 100.0, stand[1] / 100.0)
-        G["pawn"].set_actor_hidden_in_game(True)
+        # (hidden and passed through: her capsule at the stand must not be what the villagers walk round)
+        G["pawn"].set_actor_hidden_in_game(True); G["pawn"].set_actor_enable_collision(False)
+        # (the grid built and its water sampled before the watch: then its builds while the chunks stand still are counted)
+        t0 = time.time()
+        while time.time() - t0 < 30.0:
+            yield from rwait(1.0)
+            gr = places22(name)[1] or {}
+            if gr.get("builds", 0) >= 1 and gr.get("water_done"): break
+        res["grid_before"] = places22(name)[1]
         GS.set_global_time_dilation(w, 4.0)
         track = {}; t_end = time.time() + 180.0; shot_at = time.time() + 60.0; shot_done = False
+        walk_standing, inside = [], []
         while time.time() < t_end:
             yield from rwait(0.5)
             t = now()
@@ -10276,6 +10293,12 @@ def step_villagework22():
                 if f["state"] == "working" and f["job"] in WORK + ("chat", "bench"):
                     tr["off_max"] = max(tr["off_max"], math.hypot(f["x"] - f["tx"], f["y"] - f["ty"])); tr["seen"].add(f["job"])
                 if f["state"] == "working" and f["job"] == "play": tr["played"] += 1
+                # (standing at its place (no way, no glide) and still on its walk clip: it walks in place)
+                if f["state"] == "working" and not f["moving"] and f["walkclip"] and len(walk_standing) < 20: walk_standing.append([f["title"], f["job"], f["clip"]])
+                # (on its way, short of its last 2 m: never in a piece's own box (bit 2) nor over water (bit 4))
+                if (f["state"] == "going" and f["moving"] and f["cell"] >= 0 and (f["cell"] & 6) and math.hypot(f["x"] - f["tx"], f["y"] - f["ty"]) > 200.0
+                        and len(inside) < 20):
+                    inside.append([f["title"], f["job"], f["cell"], round(f["x"]), round(f["y"])])
                 tr["last"] = f
             if not shot_done and time.time() >= shot_at:
                 GS.set_global_time_dilation(w, 1.0)
@@ -10300,6 +10323,8 @@ def step_villagework22():
         res["reached"] = sum(r["reached"] for r in rows); res["puts"] = sum(r["puts"] for r in rows); res["blocks"] = sum(r["blocks"] for r in rows)
         res["dormant_reads"] = sum(r["dormant"] for r in rows)
         res["sample"] = rows[:8]
+        res["walk_standing"] = walk_standing; res["inside_or_wet"] = inside
+        res["grid_after"] = places22(name)[1]
         # (the evening as before: home from half past eight, asleep from nine)
         g.set_town_hour(20.0); GS.set_global_time_dilation(w, 4.0)
         t0 = time.time()
@@ -10310,21 +10335,33 @@ def step_villagework22():
         g.set_town_hour(21.5); yield from rwait(3.0)
         nt = work(name)
         res["night"] = {"people": len(nt), "indoors": sum(1 for f in nt if f["indoors"]), "asleep": sum(1 for f in nt if f["asleep"]), "home_state": sum(1 for f in nt if f["state"] == "home")}
-        # (switched off: every one back to its old post and work)
-        cv(0); g.set_town_hour(11.0); GS.set_global_time_dilation(w, 4.0); yield from rwait(10.0); GS.set_global_time_dilation(w, 1.0)
-        off = work(name); res["off"] = {"people": len(off), "off": sum(1 for f in off if f["state"] == "off"), "outdoors": sum(1 for f in off if not f["indoors"])}
+        # (switched off: every one back within 1.5 m of its old post, on its old work's clip, read until they are (60 s at four times))
+        cv(0); g.set_town_hour(11.0); GS.set_global_time_dilation(w, 4.0)
+        def away(f): return f["indoors"] or math.hypot(f["x"] - f["ox"], f["y"] - f["oy"]) > 150.0 or f["clip"] != f["oldclip"]
+        t0 = time.time(); off = work(name)
+        while time.time() - t0 < 60.0:
+            yield from rwait(1.0)
+            off = work(name)
+            if off and not any(away(f) for f in off): break
+        GS.set_global_time_dilation(w, 1.0)
+        res["off"] = {"people": len(off), "off": sum(1 for f in off if f["state"] == "off"), "outdoors": sum(1 for f in off if not f["indoors"]),
+                      "at_old_post": sum(1 for f in off if not away(f)), "seconds": round(time.time() - t0, 1),
+                      "away": [[f["title"], round(math.hypot(f["x"] - f["ox"], f["y"] - f["oy"])), f["clip"], f["oldclip"], f["indoors"]] for f in off if away(f)][:10]}
         cv(1)
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
-        cv(1); GS.set_global_time_dilation(w, 1.0); G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(11.0)
+        cv(1); GS.set_global_time_dilation(w, 1.0); G["pawn"].set_actor_hidden_in_game(False); G["pawn"].set_actor_enable_collision(True); g.set_town_hour(11.0)
         g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); quiet(False)
     pl = res.get("places", {})
     ok = ("error" not in res and all(pl.get(k, 0) >= 1 for k in ("well", "chop", "oven", "field", "pen", "cart", "chat")) and not res.get("places_on_pads") and not res.get("places_closer_2m")
           and res.get("places_off_m", 999) <= 88.5 and res.get("grown", 0) >= 8 and not res.get("grown_under_3_kinds") and not res.get("off_place") and not res.get("still_too_long")
           and not res.get("kids_not_playing") and res.get("puts", 0) <= 0.1 * max(1, res.get("reached", 0)) and res.get("dormant_reads", 1) == 0
-          and res["night"]["indoors"] == res["night"]["people"] == res["night"]["asleep"] > 0 and res["off"]["off"] == res["off"]["people"] > 0)
+          and res["night"]["indoors"] == res["night"]["people"] == res["night"]["asleep"] > 0 and res["off"]["off"] == res["off"]["people"] > 0
+          and res["off"]["at_old_post"] == res["off"]["people"] and not res.get("walk_standing") and not res.get("inside_or_wet")
+          and (res.get("grid_after") or {}).get("water_done") and 0 < (res.get("grid_after") or {}).get("build_frame_ms_max", 99) <= 10.0
+          and (res.get("grid_after") or {}).get("builds", 99) - (res.get("grid_before") or {}).get("builds", 0) <= 3)
     step_result("villagework22", ok, **res)
 
 

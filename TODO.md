@@ -16,7 +16,7 @@ Built and compiled, but no test has run it yet:
 
 ## The list of 2026-12-03 ([docs/improvements22.txt](docs/improvements22.txt), its plan [docs/improvements22_plan.md](docs/improvements22_plan.md))
 
-- [ ] **The villages' work is not built or run** (PR 9, `RD/RDList22g.cpp`): `888 villagework22 -Light` written, not yet run. To read in its first run: whether the bench's seated clip sits on the bench (its seat offset is the tavern stool's), whether the anvil's and woodpile's stirring clip with a hammer reads as work, how often a villager is put at its place (stopped short six times), and the grid's cost every 30 s.
+- [ ] **The villages' work is not built or run** (PR 9, `RD/RDList22g.cpp`): `888 villagework22 -Light` written, not yet run. To read in its first run: whether the bench's seated clip sits on the bench (its seat offset is the tavern stool's), whether the anvil's and woodpile's stirring clip with a hammer reads as work, how often a villager is put at its place (stopped short six times), and the grid's cost (`RDVILLAGEWORK22 grid` and `water` lines in the log: its ms in all and its most in a frame; it is built again only when the chunks round a village change).
 
 ## The list of 2026-12-01 ([docs/improvements21.txt](docs/improvements21.txt), its plan [docs/improvements21_plan.md](docs/improvements21_plan.md))
 

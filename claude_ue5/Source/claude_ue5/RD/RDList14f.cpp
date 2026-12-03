@@ -76,7 +76,9 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 			// PR #84's review), out of its door, then to its work)
 			if (bInBed) { bInBed = false; SetClip(false); }
 			if (bWildIndoors) { bWildIndoors = false; SetActorLocation(WildDoorOut); }
-			Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f));
+			// (a villager at its round of work: its way planned by its round, round the houses (RDList22g.cpp); its Post is yesterday's last
+			// place, walked to straight it went through what stood between)
+			if (!Work22.bOn) Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f));
 		}
 	}
 	if (Path.Num() == 0 && Now >= HomeRetryAt)
