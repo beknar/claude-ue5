@@ -18,7 +18,10 @@
     957_improvements22.py bank       PR 6 (Heaven inside) on brokenspire: the bank's reception desk and its computer, Heaven.Reception22,
         Heaven.Monitor22, Heaven.Keyboard22, Heaven.PcTower22: the tower level's Tower.Reception, Tower.Monitor, Tower.Keyboard and Tower.PcTower
         (Office_Environment's, their fronts turned to +X by 948) copied as text from heaven_tower's generator; the code lays them (RDList22d.cpp).
-Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances; lifts and bank open both maps)."""
+    957_improvements22.py towers     PR 7 (the towers' designs) on heaven_tower: the facades' materials (TowerFacadeMats22: concrete, brick, dark
+        metal, a wall with trim, tiles, plaster; heaven_kit's textured surfaces); the designs themselves are the code's (RDList22e.cpp).
+Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances; lifts, bank and towers
+open the maps they need)."""
 import os, sys, json, importlib, zlib
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -200,8 +203,20 @@ def bank():
     les.save_current_level()          # (saved here: the parts after it open other maps)
 
 
+def towers():
+    mats = hk.materials()
+    want = [mats["concrete"], mats["brick"], mats["steel"], mats["trim"], mats["tile"], mats["plaster"]]
+    les.load_level("/Game/RandomDungeon/Maps/heaven_tower")
+    tg = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    tg.set_editor_property("tower_facade_mats22", want)
+    les.save_current_level()
+    REPORT.append(f"towers: heaven_tower facades {[m.get_name() for m in want]}")
+    del tg
+
+
 def run(parts):
     g = None
+    if "towers" in parts: towers()
     if "bank" in parts: bank()
     if "lifts" in parts: lifts()
     if "surfaces" in parts: surfaces()

@@ -12319,3 +12319,56 @@ def step_hush22():
 
 
 STEPS.update({"clerk22": step_clerk22, "bank22": step_bank22, "hush22": step_hush22})
+
+
+def step_towers22():
+    """the list of 2026-12-03 (item 20): "several different designs for the towers ... different sized floors, different maximum heights,
+    different floor designs, and different exterior designs": Heaven's towers' designs and heights read from their doors (three designs
+    or more, heights of more than one); then up to three towers of different designs entered in turn by their doors: each level's design,
+    floor cells, floors and storey as the design says, its facade's boxes laid, its rooms' kinds (cubicles, offices, meeting rooms) counted,
+    both lifts serving every floor, a picture of an office floor toward its windows; out by the lobby's way and on to the next. The first
+    40 seeds' designs (all six drawn)"""
+    res = {"visits": []}
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g = G["gen"]; g.set_town_hour(11.0)
+        doors = [str(l).split("|") for l in g.get_tower_doors24()]
+        res["towers"] = [{"bld": int(q[1]), "name": q[7], "floors": int(q[8]), "design": int(q[9]), "height_cm": float(q[10])} for q in doors]
+        res["seeds"] = [str(l) for l in g.get_tower_designs22(40)]
+        picked, seen = [], set()
+        for q in doors:
+            if int(q[9]) not in seen: seen.add(int(q[9])); picked.append(q)
+            if len(picked) == 3: break
+        for q in picked:
+            if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+            S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]
+            door = {"at": V(float(q[2]), float(q[3]), float(q[4])), "out": V(float(q[5]), float(q[6]), 0)}
+            stand = V(door["at"].x + door["out"].x * 150, door["at"].y + door["out"].y * 150, 0)
+            put(stand, yaw=math.degrees(math.atan2(-door["out"].y, -door["out"].x)), z=door["at"].z); yield from wait(1.0)
+            yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            yield from wait(2.0); g = G["gen"]
+            d = tower24(); dz = str(g.get_tower_design22()).split("|")
+            kinds = {}
+            for r in d["rooms"]: kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
+            v = {"door_design": int(q[9]), "door_floors": int(q[8]), "design": int(dz[1]), "name": dz[2], "cells": int(dz[3]), "floors": int(dz[4]), "storey": float(dz[5]),
+                 "facade": int(dz[6]), "facade_boxes": int(dz[7]), "kinds": kinds, "lift_floors": [len(L["floors"]) for L in d["lifts"]], "count": d.get("count")}
+            # (a picture on floor 1 toward the windows from the corridor's ring)
+            H_ = d["tower"]["storey"]; w_ = d["tower"]["cells"] * d["tower"]["cell"] * 0.5
+            put(V(0, -w_ + 260, 0), yaw=-90.0, z=H_); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            shot(f"towers22_{v['name']}", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            res["visits"].append(v)
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    T = res.get("towers", []); V_ = res.get("visits", [])
+    seeds = {int(str(x).split("|")[2]) for x in res.get("seeds", [])}
+    def good(v): return (v["design"] == v["door_design"] and v["floors"] == v["door_floors"] and (v["design"] <= 0 or v["facade_boxes"] > 100)
+                         and all(n == v["floors"] for n in v["lift_floors"]) and v.get("count", {}).get("missing", 1) == 0)
+    ok = ("error" not in res and len({t["design"] for t in T}) >= 3 and len({t["floors"] for t in T}) >= 2 and len(V_) >= 2 and all(good(v) for v in V_)
+          and len({v["cells"] for v in V_}) >= 2 and seeds == {0, 1, 2, 3, 4, 5})
+    step_result("towers22", ok, **res)
+
+
+STEPS["towers22"] = step_towers22
