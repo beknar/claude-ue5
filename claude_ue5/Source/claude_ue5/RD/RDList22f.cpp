@@ -221,7 +221,10 @@ void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDW
 			for (const int32 I : Hm->GetInstancesOverlappingBox(Wb, true))
 			{
 				FTransform It; if (!Hm->GetInstanceTransform(I, It, true)) continue;
-				if (Cl.Contains(FVector2D(It.GetLocation().X, It.GetLocation().Y))) Out.Add(I);
+				// (the eighth run: a tree rooted just past the 2.5 m band leaned its trunk and crown over the logs (SM_Tree05 at 177 degrees): the
+				// instanced plants, trees above all, are kept 6 m off the wall either side, a cleared strip as a village keeps round its palisade)
+				const FVector2D Ip(It.GetLocation().X, It.GetLocation().Y);
+				if (Cl.Contains(Ip) || (Cl.Box.IsInside(Ip) && FMath::Abs(FVector2D::Distance(Ip, Cl.Mid) - Cl.Ring) <= 600.0)) Out.Add(I);
 			}
 			if (Out.Num() > 0) Hm->RemoveInstances(Out);
 		}
