@@ -64,11 +64,11 @@ void ARDSection::BankDesk22(int32 BI, int32 RI)
 	// (on its top: the monitor facing the keeper (behind the desk), the keyboard before it, the computer at its end)
 	const float Top = Dp->Size.Z;
 	const FVector Fw = D.GetRotation().GetForwardVector(), Rt = D.GetRotation().GetRightVector();
-	int32 N = 1;
-	N += AddPiece(TEXT("Heaven.Monitor22"), FTransform(FRotator(0.f, Yaw + 180.f, 0.f), D.GetLocation() + Fw * 8.f + FVector(0, 0, Top))) ? 1 : 0;
-	N += AddPiece(TEXT("Heaven.Keyboard22"), FTransform(FRotator(0.f, Yaw + 180.f, 0.f), D.GetLocation() - Fw * 18.f + FVector(0, 0, Top))) ? 1 : 0;
-	N += AddPiece(TEXT("Heaven.PcTower22"), FTransform(FRotator(0.f, Yaw + 180.f, 0.f), D.GetLocation() + Rt * (Dp->Size.Y * 0.32f) + FVector(0, 0, Top))) ? 1 : 0;
-	for (FString& L : Clerks22) if (L.StartsWith(FString::Printf(TEXT("clerk|%d|"), BI))) L = L.LeftChop(1) + FString::FromInt(N);
+	int32 NPut = 1;
+	NPut += AddPiece(TEXT("Heaven.Monitor22"), FTransform(FRotator(0.f, Yaw + 180.f, 0.f), D.GetLocation() + Fw * 8.f + FVector(0, 0, Top))) ? 1 : 0;
+	NPut += AddPiece(TEXT("Heaven.Keyboard22"), FTransform(FRotator(0.f, Yaw + 180.f, 0.f), D.GetLocation() - Fw * 18.f + FVector(0, 0, Top))) ? 1 : 0;
+	NPut += AddPiece(TEXT("Heaven.PcTower22"), FTransform(FRotator(0.f, Yaw + 180.f, 0.f), D.GetLocation() + Rt * (Dp->Size.Y * 0.32f) + FVector(0, 0, Top))) ? 1 : 0;
+	for (FString& L : Clerks22) if (L.StartsWith(FString::Printf(TEXT("clerk|%d|"), BI))) L = L.LeftChop(1) + FString::FromInt(NPut);
 }
 
 // ------------------------------------------------------------------------------------------------ item 13: the city shut out
