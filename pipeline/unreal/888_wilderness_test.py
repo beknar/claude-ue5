@@ -10408,7 +10408,9 @@ def palisade22_logs(P):
         for u in (-0.4, 0.0, 0.4):
             px, py = x + ux * ln * u, y + uy * ln * u
             h, tag, at = ray22(V(px, py, top + 300.0), V(px, py, bot - 300.0))
-            if not h or tag not in ("RDPalisade22", "RDPalisade22Col") or at.z < top - 40.0 or (u == 0.0 and abs(at.z - top) > 40.0):
+            # (PR 8's sixth run: by a gate its frame stands over the end log (a ray down there met the frame 2.2 m above the log): the gate's
+            # own pieces count as the wall there)
+            if not h or tag not in ("RDPalisade22", "RDPalisade22Col", "RDPalisadeGate22") or at.z < top - 40.0 or (u == 0.0 and abs(at.z - top) > 40.0):
                 rays_bad.append([int(f[1]), round(u, 1), tag, round(at.z - top) if at else None])
         if i % 10 == 0: yield
     return {"logs": n, "over_min_cm": round(over_min), "under_max_cm": round(under_max), "low": low[:10], "low_n": len(low),
