@@ -85,7 +85,7 @@ struct FRDVillageWork22
 	FVector OldPost = FVector::ZeroVector; float OldYaw = 0.f; FName OldWork, OldProp;
 	/** its way's start, the village grid's build it was planned on (planned again when the grid is built again), how long it has waited
 	 *  for another villager standing in its way, and how often it waited (tests) */
-	FVector From = FVector::ZeroVector; int32 GridBuild = -1, Waits = 0; float WaitT = 0.f;
+	FVector From = FVector::ZeroVector; int32 GridBuild = -1, Waits = 0, Booked = 0; float WaitT = 0.f;
 	FRandomStream Rs;
 };
 

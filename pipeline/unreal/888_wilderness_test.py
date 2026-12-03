@@ -10728,7 +10728,7 @@ def step_villagework22():
                         "hops": int(f[13]), "min": float(f[14]), "max": float(f[15]), "x": float(f[16]), "y": float(f[17]), "z": float(f[18]),
                         "asleep": f[19] == "1", "indoors": f[20] == "1", "dormant": f[21] == "1", "clip": f[22], "round": [k for k in f[23].split(",") if k],
                         "walkclip": f[25] == "1", "moving": f[26] == "1", "ox": float(f[27]), "oy": float(f[28]), "oldclip": f[29], "cell": int(f[30]),
-                        "fx": float(f[31]), "fy": float(f[32]), "waits": int(f[33])})
+                        "fx": float(f[31]), "fy": float(f[32]), "waits": int(f[33]), "booked": int(f[34])})
         return out
     def places22(name):
         sp, grid = [], None
@@ -10832,10 +10832,13 @@ def step_villagework22():
             last = tr.get("last", {})
             rows.append({"title": tr["title"], "role": tr["role"], "work_kinds_seen": sorted(k for k in tr["seen"] if k in WORK), "kinds_said": last.get("kinds", []),
                          "off_max_cm": round(tr["off_max"]), "still_max_s": round(tr["still_max"], 1), "most_s": round(tr["max"], 1), "reached": last.get("reached", 0),
-                         "puts": last.get("puts", 0), "blocks": last.get("blocks", 0), "hops": last.get("hops", 0), "played": tr["played"], "dormant": tr["dormant"]})
+                         "puts": last.get("puts", 0), "blocks": last.get("blocks", 0), "hops": last.get("hops", 0), "played": tr["played"], "dormant": tr["dormant"],
+                         "round": last.get("round", []), "booked": last.get("booked", 0)})
         grown = [r for r in rows if r["role"] != "child"]; kids = [r for r in rows if r["role"] == "child"]
         res["grown"] = len(grown); res["children"] = len(kids)
-        res["grown_under_3_kinds"] = [[r["title"], r["work_kinds_seen"], r["kinds_said"]] for r in grown if len(r["work_kinds_seen"]) < 3]
+        # (each: its title, the kinds of work seen at, the kinds it says it worked at, its round as it stands at the watch's end, its bookings)
+        res["grown_under_3_kinds"] = [[r["title"], r["work_kinds_seen"], r["kinds_said"], r["round"], r["booked"]] for r in grown if len(r["work_kinds_seen"]) < 3]
+        res["rounds_under_3_work"] = [[r["title"], r["round"]] for r in grown if len(set(k for k in r["round"] if k in WORK)) < 3]
         res["off_place"] = [[r["title"], r["off_max_cm"]] for r in rows if r["off_max_cm"] > 150]
         res["still_too_long"] = [[r["title"], r["still_max_s"], r["most_s"]] for r in rows if r["still_max_s"] > r["most_s"] + 10.0]
         res["kids_not_playing"] = [r["title"] for r in kids if r["hops"] < 2 or r["played"] == 0]
@@ -10876,7 +10879,7 @@ def step_villagework22():
         g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); quiet(False)
     pl = res.get("places", {})
     ok = ("error" not in res and all(pl.get(k, 0) >= 1 for k in ("well", "chop", "oven", "field", "pen", "cart", "chat")) and not res.get("places_on_pads") and not res.get("places_closer_2m")
-          and res.get("places_off_m", 999) <= 88.5 and res.get("grown", 0) >= 8 and not res.get("grown_under_3_kinds") and not res.get("off_place") and not res.get("still_too_long")
+          and res.get("places_off_m", 999) <= 88.5 and res.get("grown", 0) >= 8 and not res.get("grown_under_3_kinds") and not res.get("rounds_under_3_work") and not res.get("off_place") and not res.get("still_too_long")
           and not res.get("kids_not_playing") and res.get("puts", 0) <= 0.1 * max(1, res.get("reached", 0)) and res.get("dormant_reads", 1) == 0
           and res["night"]["indoors"] == res["night"]["people"] == res["night"]["asleep"] > 0 and res["off"]["off"] == res["off"]["people"] > 0
           and res["off"]["at_old_post"] == res["off"]["people"] and not res.get("walk_standing") and not res.get("inside_or_wet")

@@ -2050,7 +2050,7 @@ public:
 	// ---- the list of 2026-12-03 (item 8, PR 9: RDList22g.cpp): the villages' work (rd.VillageWork22)
 	/** a place of work in a village: its kind (RDList22g.cpp's: well, chop, anvil, oven, field, pen, bench, cart, chat, fish), where one
 	 *  stands to work there (cm, on the ground), facing Yaw, and who has it */
-	struct FVillageSpot22 { uint8 Kind = 0; FVector At = FVector::ZeroVector; float Yaw = 0.f; TWeakObjectPtr<class ARDTownsfolk> By; };
+	struct FVillageSpot22 { uint8 Kind = 0; FVector At = FVector::ZeroVector; float Yaw = 0.f; TWeakObjectPtr<class ARDTownsfolk> By; /** its next turn booked (by one who has not worked at its kind yet), until */ TWeakObjectPtr<class ARDTownsfolk> Next; float NextUntil = 0.f; };
 	/** a terraced village's work: its places, its houses (the smith's and the elder's by their index among its houses), whether water is
 	 *  near, and the ground walked between them: cells of 50 cm from GridO, GridN a side, each cell's bits 1 blocked (a piece's or a
 	 *  trunk's box grown by her capsule, or water), 2 inside a piece's own box, 4 under water; Comp each free cell's connected part (-1
@@ -2085,7 +2085,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageBoxAt22(const FString& Village, FVector At) const;
 	/** a test's: the village's people at work, "actor|title|role|state|job|spot|to x|to y|jobs done|kinds done|reached|put there|stopped
 	 *  short|play runs|least s|most s|x|y|z|asleep|indoors|dormant|clip|round|s left|on its walk clip|moving|old post x|old post y|old
-	 *  clip|its grid cell's bits (-1 off the grid)|its way's start x|y|times it waited for another" */
+	 *  clip|its grid cell's bits (-1 off the grid)|its way's start x|y|times it waited for another|places it booked" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageWork22(const FString& Village) const;
 	/** a test's: the village's places, "kind|x|y|z|yaw|taken by", then "grid|cells|blocked|built at|smith's house|elder's house|builds|
 	 *  last build's frames|its ms|its most ms in a frame|components|water done|water's ms|its most ms in a frame|wet cells|ways planned|

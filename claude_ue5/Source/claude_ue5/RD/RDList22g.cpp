@@ -721,7 +721,11 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 			const FVector2D Sd(-In.Y, In.X);
 			for (const float Sg : { 1.f, -1.f })
 			{
-				const FVector2D Ss = Q + In * (((float)Op->Size.X * Os * 0.25f) / 100.f) + Sd * (Sg * ((float)Op->Size.Y * Os * 0.5f + 60.f) / 100.f);
+				// (beside it, as far back along it as keeps it 2.1 m from the front place: nearer, the 2 m rule refused both (one place at the
+				// oven for 17 people's rounds in the second run))
+				const float L22Lat = ((float)Op->Size.Y * Os * 0.5f + 70.f) / 100.f, L22Fr = ((float)Op->Size.X * Os * 0.5f + 60.f) / 100.f;
+				const float L22Back = FMath::Sqrt(FMath::Max(0.f, 2.1f * 2.1f - L22Lat * L22Lat)) - L22Fr;
+				const FVector2D Ss = Q - In * L22Back + Sd * (Sg * L22Lat);
 				AddSpot(RDL22gOven, Ss, YawOf(-Sd * Sg));
 			}
 			return true;
@@ -968,6 +972,12 @@ void ARDDungeonGenerator::TickVillageWork22()
 		for (const FVillageSpot22& Sp : V.Spots)
 			if (Sp.Kind == RDL22gChat) { ++L22Chats; const ARDTownsfolk* By = Sp.By.Get(); if (By && By != T && !By->IsWildDead14() && By->Work22.Role == RDL22gChild) ++L22KidChats; }
 		const bool bKidsFull = W.Role == RDL22gChild && L22KidChats * 2 >= L22Chats;
+		// (a place held by another, or booked by another who has not worked at its kind yet: a scarce place (the oven's, the cart's, the
+		// pen's) went to whoever looked when it came free, and in the second run four grown-ups never reached a third kind in 720 s)
+		auto L22Held = [&](const FVillageSpot22& Sp) { const ARDTownsfolk* By = Sp.By.Get(); return By && By != T && !By->IsWildDead14(); };
+		auto L22BookedBy = [&](const FVillageSpot22& Sp) -> const ARDTownsfolk* { const ARDTownsfolk* Nx = Sp.Next.Get(); return Nx && !Nx->IsWildDead14() && Now < Sp.NextUntil ? Nx : nullptr; };
+		bool bHasBooking = false;
+		for (const FVillageSpot22& Sp : V.Spots) if (L22BookedBy(Sp) == T) bHasBooking = true;
 		// (in its round's order from the last; first the kinds it has not worked at yet with a place free, then any: a kind whose places
 		// were all taken when its turn came was otherwise passed by until the round came round again)
 		for (int32 L22Pass = 0; L22Pass < 2; ++L22Pass)
@@ -994,13 +1004,24 @@ void ARDDungeonGenerator::TickVillageWork22()
 			{
 				const FVillageSpot22& Sp = V.Spots[S];
 				const ARDTownsfolk* By = Sp.By.Get();
-				if (Sp.Kind != Kind || (By && By != T && !By->IsWildDead14()) || FVector::Dist2D(Sp.At, L) <= 150.f) continue;
+				if (Sp.Kind != Kind || L22Held(Sp) || (L22BookedBy(Sp) && L22BookedBy(Sp) != T) || FVector::Dist2D(Sp.At, L) <= 150.f) continue;
 				Free.Add(S);
 				if (L22Part >= 0 && RDL22gPartAt(V, Sp.At, 4) == L22Part) L22Reach.Add(S);
 			}
-			if (Free.Num() == 0) continue;
+			if (Free.Num() == 0)
+			{
+				// (a kind it has not worked at, every place taken: the next turn at one is its (one booking at a time, kept 4 minutes); it does
+				// the rest of its round meanwhile)
+				if (L22Pass == 0 && Kind != RDL22gPlay && !bHasBooking)
+					for (FVillageSpot22& Sp : V.Spots)
+						if (Sp.Kind == Kind && !L22BookedBy(Sp)) { Sp.Next = T; Sp.NextUntil = Now + 240.f; bHasBooking = true; ++W.Booked; break; }
+				continue;
+			}
 			if (L22Reach.Num() > 0) Free = MoveTemp(L22Reach);
-			const int32 S = Free[W.Rs.RandRange(0, Free.Num() - 1)];
+			// (its booked place first)
+			int32 S = Free[W.Rs.RandRange(0, Free.Num() - 1)];
+			for (const int32 Fs : Free) if (L22BookedBy(V.Spots[Fs]) == T) S = Fs;
+			if (V.Spots[S].Next.Get() == T) V.Spots[S].Next.Reset();
 			V.Spots[S].By = T;
 			Start(W, Kind, J); W.Spot = S; W.Yaw = V.Spots[S].Yaw;
 			RDL22gClipFor(Townsfolk[T->Def], Kind, W.Rs, W.Clip, W.Prop);
@@ -1031,9 +1052,13 @@ void ARDDungeonGenerator::TickVillageWork22()
 		T->Path.Reset(); T->Act = 0; T->SetClip(false);
 		if (!T->StandWork.IsNone()) if (UAnimationAsset* Wc = T->WorkClip(T->StandWork)) T->PlayAnim(Wc, 1.f);
 	};
-	for (const TWeakObjectPtr<ARDTownsfolk>& Wk : WildVillageFolk15)
+	// (taken in turn from a start that moves on each frame: the frame's ways planned are not always the first villagers')
+	static int32 GRDL22gFirst = 0;
+	const int32 L22Nf = WildVillageFolk15.Num();
+	GRDL22gFirst = L22Nf > 0 ? (GRDL22gFirst + 1) % L22Nf : 0;
+	for (int32 L22Fi = 0; L22Fi < L22Nf; ++L22Fi)
 	{
-		ARDTownsfolk* T = Wk.Get();
+		ARDTownsfolk* T = WildVillageFolk15[(GRDL22gFirst + L22Fi) % L22Nf].Get();
 		if (!IsValid(T) || !T->Work22.bHas) continue;
 		if (L22Plans <= 0) break;          // (this frame's ways planned: the rest next frame)
 		FRDVillageWork22& W = T->Work22;
@@ -1183,11 +1208,11 @@ TArray<FString> ARDDungeonGenerator::GetVillageWork22(const FString& Village) co
 		FString L22Old = T->IdleAnim ? T->IdleAnim->GetName() : FString();
 		if (!W.OldWork.IsNone() && Townsfolk.IsValidIndex(T->Def))
 			if (const TObjectPtr<UAnimationAsset>* A = Townsfolk[T->Def].WorkClips.Find(W.OldWork); A && *A) L22Old = (*A)->GetName();
-		Out.Add(FString::Printf(TEXT("%s|%s|%s|%s|%s|%d|%.0f|%.0f|%d|%s|%d|%d|%d|%d|%.1f|%.1f|%.0f|%.0f|%.0f|%d|%d|%d|%s|%s|%.1f|%d|%d|%.0f|%.0f|%s|%d|%.0f|%.0f|%d"), *T->GetName(), *T->Title,
+		Out.Add(FString::Printf(TEXT("%s|%s|%s|%s|%s|%d|%.0f|%.0f|%d|%s|%d|%d|%d|%d|%.1f|%.1f|%.0f|%.0f|%.0f|%d|%d|%d|%s|%s|%.1f|%d|%d|%.0f|%.0f|%s|%d|%.0f|%.0f|%d|%d"), *T->GetName(), *T->Title,
 			W.Role < RDL22gRoles ? GRDL22gRoleName[W.Role] : TEXT("?"), W.bOn ? States[FMath::Min<int32>(W.State, 3)] : TEXT("off"), *RDL22gKind(W.Job), W.Spot, W.To.X, W.To.Y,
 			W.Done, *FString::Join(Kd, TEXT(",")), W.Reached, W.Puts, W.Blocks, W.Hops, W.Min, W.Max, L.X, L.Y, L.Z, T->IsSleeping() ? 1 : 0, T->IsWildIndoors() ? 1 : 0,
 			T->IsActorTickEnabled() ? 0 : 1, *T->GetClipName(), *FString::Join(Jb, TEXT(",")), W.State == 2 ? FMath::Max(0.f, W.Until - Now) : 0.f,
-			T->CurAnim && T->CurAnim == T->WalkAnim ? 1 : 0, T->Path.Num() > 0 || T->Act == 2 ? 1 : 0, W.OldPost.X, W.OldPost.Y, *L22Old, RDL22gBitsAt(*V, L), W.From.X, W.From.Y, W.Waits));
+			T->CurAnim && T->CurAnim == T->WalkAnim ? 1 : 0, T->Path.Num() > 0 || T->Act == 2 ? 1 : 0, W.OldPost.X, W.OldPost.Y, *L22Old, RDL22gBitsAt(*V, L), W.From.X, W.From.Y, W.Waits, W.Booked));
 	}
 	return Out;
 }
