@@ -538,6 +538,19 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A landmark tower is scenery, not a place**: reaching it marked nothing; it is found (`TowersFound22`, saved, by its 6 km square) within
   300 m of the tower laid (`NoteTowerReached22`, from `TickWildLandmark13`). The minimap's mark needs the HUD drawn: read it with the cover down.
 
+## The villages' palisades and militia (the list of 2026-12-03, PR 8: `RD/RDList22f.cpp`, `958`, `888 palisade22,militia22`)
+
+- **A road's bed is wider than a gate**: crossings merged into one gate left logs across a road's bed beside it; each road crossing is an
+  opening as wide as its bed, a major road's a row of gates that move together.
+- **A log laid by its lowest ground is low on a slope**: on a 25 to 30 degree slope 1.1 m stood over its uphill end; logs are stretched
+  (and shortened) until 3.5 m stands over the highest ground beside them, their hidden boxes with them.
+- **A thing found only in the chunks near her misses one placed between chunks**: F found no gate until the gates were searched wherever
+  their chunk stands, along the passage's line.
+- **A test's stand point and its timing are part of the measure**: the loading cover held her for 133 s (`rd.LoadingCover 0` lifts it);
+  the editor stalled 11 s of real time over 0.7 s of the game's while compiling the gate frame's meshes, so the gate is judged in game time.
+- **A militiaman killed in a fight stays in it** unless his death ends it: monsters went on striking his body and the others answered his
+  call to arms. His death ends the fight and drops his sword; his kill is kept by key.
+
 ## The wilds' closed buildings emptied (the user's of 2026-11-30: `RD/RDList30.cpp`, `888 far30w`)
 
 - **A farm building's shared batches are hidden whole while she is isolated** (their middle is the farm's): its floor, oven and fireplace lifted up there in those batches were not seen, and she stood over the clouds (w30b's barn). Up there the shell's whole copy (floor too) is laid, solid.
