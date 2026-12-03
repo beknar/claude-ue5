@@ -1,0 +1,114 @@
+{
+ "tag": "l21b",
+ "plan": [
+  "minimap21",
+  "map21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "minimap21",
+   "ok": false,
+   "Brokenspire": [
+    {
+     "kind": "temple",
+     "modern": 0,
+     "old": 0
+    },
+    {
+     "kind": "tavern",
+     "modern": 0,
+     "old": 0
+    },
+    {
+     "kind": "smithy",
+     "modern": 0,
+     "old": 0
+    },
+    {
+     "kind": "store",
+     "modern": 0,
+     "old": 0
+    }
+   ],
+   "Heaven": [
+    {
+     "kind": "temple",
+     "modern": 4,
+     "old": 0
+    },
+    {
+     "kind": "tavern",
+     "modern": 3,
+     "old": 0
+    },
+    {
+     "kind": "smithy",
+     "modern": 5,
+     "old": 0
+    },
+    {
+     "kind": "store",
+     "modern": 5,
+     "old": 0
+    }
+   ],
+   "heaven_drawn": []
+  },
+  {
+   "step": "map21",
+   "ok": true,
+   "immersive": {
+    "state": {
+     "step": 3,
+     "camera_z": 5000.0,
+     "above_m": 23.7,
+     "captures": 1
+    },
+    "section_z": 0.0,
+    "camera_over_m": 50.0,
+    "drawn_satellite": true,
+    "luma": 122.24,
+    "edges": 8.31
+   },
+   "closed": {
+    "state": {
+     "step": 3,
+     "camera_z": 5000.0,
+     "above_m": 23.7,
+     "captures": 2
+    },
+    "section_z": 0.0,
+    "camera_over_m": 50.0,
+    "drawn_satellite": true,
+    "luma": 123.85,
+    "edges": 7.86
+   },
+   "closed_old": {
+    "state": {
+     "step": 3,
+     "camera_z": 2001671.0,
+     "above_m": 20006.7,
+     "captures": 3
+    },
+    "section_z": 0.0,
+    "camera_over_m": 20016.7,
+    "drawn_satellite": true,
+    "luma": 3.85,
+    "edges": 2.47
+   },
+   "old_rule_dark": true
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_l21b_minimap21_brokenspire.png",
+  "bs_l21b_minimap21_heaven.png",
+  "bs_l21b_map21_immersive.png",
+  "bs_l21b_map21_closed.png",
+  "bs_l21b_map21_closed_old.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}

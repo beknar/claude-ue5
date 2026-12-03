@@ -1,0 +1,136 @@
+{
+ "tag": "l21a",
+ "plan": [
+  "minimap21",
+  "gate21",
+  "run21",
+  "map21"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "minimap21",
+   "ok": false,
+   "Brokenspire": "0|0",
+   "Heaven": "1|0",
+   "heaven_drawn": [
+    "hvmap_board"
+   ]
+  },
+  {
+   "step": "gate21",
+   "ok": true,
+   "Brokenspire": {
+    "gates": 1,
+    "graveyards": 1,
+    "shut": {
+     "past_gate_cm": -43.4,
+     "inside": false
+    },
+    "prompt": "open gate",
+    "opened": true,
+    "open": {
+     "past_gate_cm": 303.3,
+     "inside": true
+    },
+    "shut_again": true
+   },
+   "Heaven": {
+    "gates": 1,
+    "graveyards": 1,
+    "shut": {
+     "past_gate_cm": -41.3,
+     "inside": false
+    },
+    "prompt": "open gate",
+    "opened": true,
+    "open": {
+     "past_gate_cm": 268.7,
+     "inside": true
+    },
+    "shut_again": true
+   }
+  },
+  {
+   "step": "run21",
+   "ok": true,
+   "bs_1x": {
+    "max_walk": 353.4,
+    "top": 353.4,
+    "clear_m": 60.0
+   },
+   "bs_5x": {
+    "max_walk": 1767.0,
+    "top": 1767.0,
+    "clear_m": 60.0,
+    "got": 5.0
+   },
+   "bs_back": {
+    "max_walk": 353.4,
+    "top": 353.4,
+    "clear_m": 60.0
+   },
+   "bs_wild3": {
+    "max_walk": 1060.2,
+    "top": 1060.2,
+    "clear_m": 60.0
+   },
+   "hv_1x": {
+    "max_walk": 353.4,
+    "top": 353.4,
+    "clear_m": 60.0
+   },
+   "hv_10x": {
+    "max_walk": 3533.9,
+    "top": 3533.9,
+    "clear_m": 60.0
+   }
+  },
+  {
+   "step": "map21",
+   "ok": false,
+   "immersive": {
+    "state": {
+     "step": 3,
+     "camera_z": 27280.0,
+     "above_m": 262.8,
+     "captures": 2
+    },
+    "luma": {},
+    "edges": {},
+    "section_z": 0.0,
+    "camera_over_m": 272.8,
+    "drawn_satellite": true
+   },
+   "closed": {
+    "state": {
+     "step": 3,
+     "camera_z": 27280.0,
+     "above_m": 262.8,
+     "captures": 3
+    },
+    "luma": {},
+    "edges": {},
+    "section_z": 0.0,
+    "camera_over_m": 272.8,
+    "drawn_satellite": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "shots": [
+  "bs_l21a_minimap21_brokenspire.png",
+  "bs_l21a_minimap21_heaven.png",
+  "bs_l21a_gate21_Brokenspire_shut.png",
+  "bs_l21a_gate21_Brokenspire_open.png",
+  "bs_l21a_gate21_Heaven_shut.png",
+  "bs_l21a_gate21_Heaven_open.png",
+  "bs_l21a_map21_sat_immersive.png",
+  "bs_l21a_map21_immersive.png",
+  "bs_l21a_map21_sat_closed.png",
+  "bs_l21a_map21_closed.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 1
+}
