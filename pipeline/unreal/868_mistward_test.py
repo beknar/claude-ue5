@@ -9811,6 +9811,55 @@ def step_ajump22():
 
 STEPS.update({"slot22": step_slot22, "pickup22": step_pickup22, "ajump22": step_ajump22})
 
+def stick_turn22(axis, val, sec):
+    """the list of 2026-12-03 (item 3): a stick held as the pad sends it (an axis event every frame) for sec seconds; how far her view
+    turned (degrees, yaw and pitch together)"""
+    c = cb(); r0 = G["pc"].get_control_rotation(); y0, p0 = r0.yaw, r0.pitch; t0 = time.time()
+    while time.time() - t0 < sec:
+        c.simulate_axis(key(axis), val); yield
+    c.simulate_axis(key(axis), 0.0); yield from rwait(0.25)
+    r1 = G["pc"].get_control_rotation()
+    return round(abs((r1.yaw - y0 + 180.0) % 360.0 - 180.0) + abs((r1.pitch - p0 + 180.0) % 360.0 - 180.0), 2)
+
+
+def step_map22():
+    """the list of 2026-12-03 (items 3, 6) on the castle's map: the right stick turns her view with the map shut; with it open its up
+    and down zoom the map and her view does not turn (the castle's map was left out of the stick's context: the view turned under it);
+    shut and opened again the map keeps its zoom; C brings back the first. With rd.MapLook22 0 the stick's turn is recorded (the old rule)"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.MapLook22 {v}")
+    def zoom(): return round(g.get_editor_property("map_zoom"), 3)
+    try:
+        yield from rwait(1.0)
+        res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        yield from press("M"); yield from rwait(0.6)
+        z0 = zoom()
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", -0.8, 1.2)
+        res["zoom_by_stick"] = [z0, zoom()]
+        res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        zk = zoom(); yield from press("M"); yield from rwait(0.4); yield from press("M"); yield from rwait(0.6)
+        res["reopened"] = {"was": zk, "now": zoom()}
+        yield from press("C"); yield from rwait(0.3); res["after_c"] = zoom()
+        yield from press("M"); yield from rwait(0.4)
+        # (the old rule: the stick's context only, no look ignored)
+        cv(0); yield from press("M"); yield from rwait(0.6)
+        res["old_rule_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        yield from press("M"); yield from rwait(0.4)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv(1)
+        if g.get_editor_property("map_open"): g.set_map_open(False)
+        quiet(False)
+    ok = ("error" not in res and res["shut_turn"] > 10 and res["open_turn_zoom"] < 0.5 and res["open_turn_x"] < 0.5
+          and abs(res["zoom_by_stick"][1] - res["zoom_by_stick"][0]) > 0.1 and abs(res["reopened"]["now"] - res["reopened"]["was"]) < 0.01
+          and abs(res["reopened"]["was"] - 1.0) > 0.1 and abs(res["after_c"] - 1.0) < 0.01)
+    step_result("map22", ok, **res)
+
+
+STEPS["map22"] = step_map22
+
 
 def run():
     G["saves"] = saves_snapshot()

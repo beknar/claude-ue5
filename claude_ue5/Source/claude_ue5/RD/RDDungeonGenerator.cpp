@@ -1381,6 +1381,9 @@ void ARDDungeonGenerator::UpdateMapScrollInput(APlayerController* PC)
 	// revealed map (the list of 2026-11-12). Each a context of its own over the game's; PR #54's review: the mouse keys were
 	// listed twice, and the subsystem was looked up every tick)
 	const bool bWant = bMapOpen && bTacticalMaps, bWantMouse = bWant && (bTown || WantsMapPointer());
+	// (the list of 2026-12-03, item 3: "when zooming the overhead map with the right joystick, the main view should not change": while a
+	// map is open her view takes no look input at all, whatever the device (RDList22.cpp); paired, the controller counts them)
+	UpdateMapLook22(PC, bWant);
 	if (bWant == bMapScrollInput && bWantMouse == bMapMouseInput) return;
 	if (!PC || !PC->GetLocalPlayer()) return;
 	UEnhancedInputLocalPlayerSubsystem* EI = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
@@ -1394,7 +1397,9 @@ void ARDDungeonGenerator::UpdateMapScrollInput(APlayerController* PC)
 	{
 		MapScrollContext = NewObject<UInputMappingContext>(this, TEXT("IMC_RD_MapScroll"));
 		for (const FKey& K : { EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right }) MapScrollContext->MapKey(MapScrollAction, K);
-		if (bTown) for (const FKey& K : { EKeys::Gamepad_Right2D, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY }) MapScrollContext->MapKey(MapScrollAction, K);
+		// (the right stick zooms every map that zooms by it: the towns' and the wilds', and the dungeons' with bMapZoom15 (the list of
+		// 2026-12-03, item 3: only the towns' had it, and the castle's, the caves' and the tower's views turned under it))
+		if (bTown || bWild || bMapZoom15) for (const FKey& K : { EKeys::Gamepad_Right2D, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY }) MapScrollContext->MapKey(MapScrollAction, K);
 	}
 	if (!MapMouseContext)
 	{

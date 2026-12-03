@@ -830,7 +830,8 @@ void ARDHUD::DrawTownMapColour(float Sc, const FVector& L, float Yaw)
 	// the labels: each where it covers no picture of a trade and no label before it, on a halo of the parchment's colour
 	for (const FBadge15& Bg : Badges15) TownBadge15(Bg.Kind, Bg.P, 17.f * Sc, Bg.W);
 	PlaceTownMapLabels(Pending, Taken, Sc, bSat ? FLinearColor(0.02f, 0.02f, 0.025f, 0.62f) : FLinearColor(0.95f, 0.89f, 0.74f, 0.62f));
-	if (Gen->bTownSymbols15) DrawTownLegend15(A, B, Sc, bSat);
+	extern bool RDMapKeyLast22();
+	if (Gen->bTownSymbols15 && !RDMapKeyLast22()) DrawTownLegend15(A, B, Sc, bSat);          // (rd.MapKeyLast22 0: where it was, under the margins)
 	if (!S->MistgateAt.IsZero()) MistMark(10, ToM(W2(S->MistgateAt)), 7.f * Sc);
 	{ FVector Ha; if (Gen->GetHorseMapAt(Ha) && Gen->IsInTownWalls(Ha)) DrawHorseMark(ToM(W2(Ha)), Sc * 1.2f); }
 	DrawAllyMarks16([&](const FVector& W) { return ToM(W2(W)); }, [&](const FVector& W, const FVector2D&) { return Gen->IsInTownWalls(W); }, 7.f * Sc);          // (the list of 2026-11-22: her summons)
@@ -860,6 +861,9 @@ void ARDHUD::DrawTownMapColour(float Sc, const FVector& L, float Yaw)
 		Box(FVector2D(A.X, A.Y), FVector2D(B.X, A.Y + Ms * 0.075f), FLinearColor(0.02f, 0.02f, 0.025f, 0.72f));
 		Box(FVector2D(A.X, B.Y - Ms * 0.07f), FVector2D(B.X, B.Y), FLinearColor(0.02f, 0.02f, 0.025f, 0.72f));
 	}
+	// (the key after the dark margins: drawn before them it lay under the margin's box whenever the map was zoomed or moved (the list of
+	// 2026-12-03, item 4: "the map keys will disappear when ... using the d-pad keys to move the map around"))
+	if (Gen->bTownSymbols15 && RDMapKeyLast22()) DrawTownLegend15(A, B, Sc, bSat);
 	// the title in gold over a dark shadow, a gold rule under it; the compass rose; the key
 	const FString Title = Gen->TownName.ToUpper();
 	const float TK = Sc * 2.8f;
@@ -1163,6 +1167,8 @@ void ARDHUD::DrawTownLegend15(const FVector2D& A, const FVector2D& B, float Sc, 
 	const FVector2D P0(Out >= 16.f * Sc ? Out : A.X + 26.f * Sc, A.Y + 90.f * Sc);
 	Box(P0, P0 + FVector2D(W, H), FLinearColor(0.06f, 0.04f, 0.02f, 0.82f));
 	Frame(P0, P0 + FVector2D(W, H), FLinearColor(0.85f, 0.70f, 0.42f, 0.9f), 1.5f * Sc);
+	// (the list of 2026-12-03, item 4: where the key stands on the screen, as shares of it, for the test's picture)
+	TownLegendBox22 = FString::Printf(TEXT("%.4f|%.4f|%.4f|%.4f"), P0.X / Canvas->ClipX, P0.Y / Canvas->ClipY, (P0.X + W) / Canvas->ClipX, (P0.Y + H) / Canvas->ClipY);
 	UI.Text(TEXT("KEY"), FLinearColor(0.95f, 0.82f, 0.5f, 1.f), P0.X + Pad, P0.Y + Pad * 0.6f, Small, Sc * 1.05f, ERDType::Label);
 	float Y = P0.Y + Pad + 22.f * Sc;
 	TownLegend15.Reset();

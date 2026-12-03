@@ -202,6 +202,9 @@ public:
 	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|Cave16") TArray<FString> Paintings16;
 	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|Cave16") TArray<FString> PaintingsApplied16;
 	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|Cave16") TArray<FIntPoint> KnownCaves16;
+	/** the list of 2026-12-03 (item 9: "in the spires like The Broken Tower, their location isn't indicated on the map when you reach them"):
+	 *  the landmark towers she has reached, by their 6 km square (WildTowerSite13), drawn on the wilds' map and minimap */
+	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|List22") TArray<FIntPoint> TowersFound22;
 	/** phase 16: the caves' maps read ("<cave key>|<n>|<target place id>", -1 not yet found, -2 none), the contract beasts fled into a cave
 	 *  ("<id>|<cave key>|<kind>|<tier>|<hp>|<name>"), the travellers rescued ("<name>|<cave key>|<set>|<state>": 0 out, c<camp> settled,
 	 *  2 waiting for a town, 3 brought home), the mouths attuned, the towers' keys, the towers climbed and their chests opened */

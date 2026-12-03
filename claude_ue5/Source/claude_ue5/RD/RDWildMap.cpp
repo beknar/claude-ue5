@@ -329,10 +329,10 @@ bool ARDDungeonGenerator::IsWildCombat() const
 }
 
 // ------------------------------------------------------------------------------------------------ the map's keys
-void ARDDungeonGenerator::OpenWildMap()
+void ARDDungeonGenerator::OpenWildMap(bool bResetZoom)
 {
 	if (const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0)) WildMapCenter = FVector2D(P->GetActorLocation().X / 100.0, P->GetActorLocation().Y / 100.0);
-	WildMapMpp = WildMapOpenMpp;
+	if (bResetZoom || WildMapMpp <= 0.0) WildMapMpp = WildMapOpenMpp;
 }
 
 void ARDDungeonGenerator::TickWildMapInput(APlayerController* PC, float Dt)
