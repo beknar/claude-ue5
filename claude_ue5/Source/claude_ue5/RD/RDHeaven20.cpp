@@ -363,32 +363,49 @@ void ARDSection::TickLifts20(float Dt)
 			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Want, Dt, 1.6f);
 			PlaceLiftDoors20(L, K);
 		}
+		// (PR 5's review: the car's own leaves: the landing's alpha where it has landing doors; at a floor with none (the roof) eased on their
+		// own, and the car leaves only once they are shut (they had snapped shut in one frame as it left))
 		{
-			const bool bOpenNow = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.DoorAlpha.IsValidIndex(L.At) && L.DoorAlpha[L.At] >= 0.99f;
-			if (!bOpenNow) L.OpenFor22 = 0.f;
+			const bool bWc = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.Floors.IsValidIndex(L.At) && FMath::Abs(L.Z - L.Floors[L.At]) < 1.f;
+			if (L.DoorAlpha.IsValidIndex(L.At)) L.Car22.OpenAlpha = L.DoorAlpha[L.At];
+			else if (L.Car22.Parts.Num() == 0) L.Car22.OpenAlpha = bWc ? 1.f : 0.f;          // (no car: as before, nothing to wait for)
+			else L.Car22.OpenAlpha = FMath::FInterpConstantTo(L.Car22.OpenAlpha, bWc ? 1.f : 0.f, Dt, 1.6f);
+		}
+		{
+			const bool bOpenNow = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.Car22.OpenAlpha >= 0.99f;
+			if (!bOpenNow || Shut22 <= 0.f) L.OpenFor22 = 0.f;          // (never shut by itself: nothing counted, so a time set later starts from 0)
 			else
 			{
 				L.OpenFor22 += Dt;
-				// (someone in its doorway (her, within 1.3 m of its entry at that floor) keeps it open)
-				const FVector Door = L.Shaft + L.Entry * (Generator->TileSize * 0.5f) + FVector(0, 0, L.Floors.IsValidIndex(L.At) ? L.Floors[L.At] : L.Z);
-				if (Her && FVector::Dist2D(Her->GetActorLocation(), Door) < 130.f && FMath::Abs(Her->GetActorLocation().Z - Door.Z - 92.f) < 120.f) L.OpenFor22 = 0.f;
+				// (someone in its doorway (her, within 1.3 m of its entry at that floor) keeps it open; and inside the car (PR 5's review: she was
+				// shut in at her own floor, the gate colliding and the panel's own floor refused): within the shaft's glass at the car's height)
+				const float Fz = L.Floors.IsValidIndex(L.At) ? L.Floors[L.At] : L.Z;
+				const FVector Door = L.Shaft + L.Entry * (Generator->TileSize * 0.5f) + FVector(0, 0, Fz);
+				if (Her)
+				{
+					const FVector P = Her->GetActorLocation(), D = P - L.Shaft;
+					const FVector Ax = FVector::CrossProduct(FVector::UpVector, L.Entry).GetSafeNormal();
+					const bool bDoorway = FVector::Dist2D(P, Door) < 130.f && FMath::Abs(P.Z - Fz - 92.f) < 120.f;
+					const bool bInside = FMath::Abs(FVector::DotProduct(D, L.Entry.GetSafeNormal2D())) < 140.f && FMath::Abs(FVector::DotProduct(D, Ax)) < 140.f && FMath::Abs(P.Z - L.Z - 92.f) < 120.f;
+					if (bDoorway || bInside) L.OpenFor22 = 0.f;
+				}
 				if (Shut22 > 0.f && L.OpenFor22 > Shut22) { L.bIdleShut22 = true; L.OpenFor22 = 0.f; UpdateLiftGates20(L); }
 			}
 		}
+		// (PR 5's review: each car ~18 components and a movable light: shown within 40 m of her only)
+		if (Her) RDShowLiftCar22(L.Car22, FVector::Dist(Her->GetActorLocation(), FVector(L.Shaft.X, L.Shaft.Y, L.Z + 120.f)) < 4000.f);
 		// (the car placed after the platform has moved, in the same tick (placed before it, it trailed the platform by a frame: 14 cm at the
-		// editor's 18 frames a second); at a floor with no landing doors (the roof) its own doors stand open while it waits there)
+		// editor's 18 frames a second))
 		ON_SCOPE_EXIT
 		{
-			const bool bWaits = !L.bMoving && L.Target == L.At;
-			const float Ca = !bWaits ? 0.f : L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : (L.bIdleShut22 ? 0.f : 1.f);
-			RDPlaceLiftCar22(L.Car22, L.Z, Ca, (L.bMoving || L.Target != L.At) ? L.Target : -1);
+			RDPlaceLiftCar22(L.Car22, L.Z, L.bMoving ? 0.f : L.Car22.OpenAlpha, (L.bMoving || L.Target != L.At) ? L.Target : -1);
 		};
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateLiftGates20(L); } continue; }
 		if (!L.bMoving)
 		{
-			bool bShut = true;
+			bool bShut = L.Car22.OpenAlpha <= 0.01f;
 			for (const float A : L.DoorAlpha) bShut = bShut && A <= 0.01f;
 			if (!bShut) continue;
 			L.bMoving = true; UpdateLiftGates20(L);
@@ -598,7 +615,8 @@ void ARDSection::MakeLiftCar20(FLift20& L, int32 BI)
 	// (its inside a little within the platform's square and the shaft's glass (the glass at 150 cm, the platform 125): walls at 128 cm, its
 	// ceiling 245 cm over its floor (the next floor's slab at 270))
 	RDMakeLiftCar22(this, Generator->LiftBox22, Generator->LiftCarMatList22(), FVector(L.Shaft.X, L.Shaft.Y, 0.f), L.Entry, 128.f, 245.f, L.Floors.Num(), Tg, L.Car22);
-	RDPlaceLiftCar22(L.Car22, L.Z, L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : 0.f, -1);
+	L.Car22.OpenAlpha = L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : 0.f;
+	RDPlaceLiftCar22(L.Car22, L.Z, L.Car22.OpenAlpha, -1);
 }
 
 TArray<FString> ARDSection::GetLiftCars22() const
@@ -607,7 +625,11 @@ TArray<FString> ARDSection::GetLiftCars22() const
 	for (int32 I = 0; I < Lifts20.Num(); ++I)
 	{
 		const FLift20& L = Lifts20[I];
-		Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f"), I, L.Bld, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22, L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : L.Car22.Alpha));          // (a floor with no landing doors: the car's own)
+		// (then the gate at its floor colliding (PR 5's review: every floor's gates were counted), and whether that floor has landing doors)
+		const UPrimitiveComponent* Ga = L.Gates.IsValidIndex(L.At) ? L.Gates[L.At].Get() : nullptr;
+		Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f|%d|%d"), I, L.Bld, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22,
+			L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : L.Car22.OpenAlpha,          // (a floor with no landing doors: the car's own)
+			Ga ? (Ga->GetCollisionEnabled() != ECollisionEnabled::NoCollision ? 1 : 0) : -1, L.DoorAlpha.IsValidIndex(L.At) ? 1 : 0));
 		Out.Add(RDLiftCarLine22(L.Car22));
 	}
 	return Out;
