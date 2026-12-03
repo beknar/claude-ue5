@@ -11,6 +11,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "HAL/IConsoleManager.h"
 #include "RD/RDSection.h"
+#include "Misc/ScopeExit.h"
 #include "RD/RDTown.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -373,8 +374,15 @@ void ARDSection::TickLifts20(float Dt)
 				if (Her && FVector::Dist2D(Her->GetActorLocation(), Door) < 130.f && FMath::Abs(Her->GetActorLocation().Z - Door.Z - 92.f) < 120.f) L.OpenFor22 = 0.f;
 				if (Shut22 > 0.f && L.OpenFor22 > Shut22) { L.bIdleShut22 = true; L.OpenFor22 = 0.f; UpdateLiftGates20(L); }
 			}
-			RDPlaceLiftCar22(L.Car22, L.Z, (!L.bMoving && L.DoorAlpha.IsValidIndex(L.At)) ? L.DoorAlpha[L.At] : 0.f, (L.bMoving || L.Target != L.At) ? L.Target : -1);
 		}
+		// (the car placed after the platform has moved, in the same tick (placed before it, it trailed the platform by a frame: 14 cm at the
+		// editor's 18 frames a second); at a floor with no landing doors (the roof) its own doors stand open while it waits there)
+		ON_SCOPE_EXIT
+		{
+			const bool bWaits = !L.bMoving && L.Target == L.At;
+			const float Ca = !bWaits ? 0.f : L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : (L.bIdleShut22 ? 0.f : 1.f);
+			RDPlaceLiftCar22(L.Car22, L.Z, Ca, (L.bMoving || L.Target != L.At) ? L.Target : -1);
+		};
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateLiftGates20(L); } continue; }
@@ -599,7 +607,7 @@ TArray<FString> ARDSection::GetLiftCars22() const
 	for (int32 I = 0; I < Lifts20.Num(); ++I)
 	{
 		const FLift20& L = Lifts20[I];
-		Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f"), I, L.Bld, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22, L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : -1.f));
+		Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f"), I, L.Bld, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22, L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : L.Car22.Alpha));          // (a floor with no landing doors: the car's own)
 		Out.Add(RDLiftCarLine22(L.Car22));
 	}
 	return Out;

@@ -11935,10 +11935,14 @@ STEPS["map22"] = step_map22
 def step_keep22():
     """the list of 2026-12-03 (item 7): "when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state --
     the dungeon should keep its state and saved": into the castle by the Mistgate; the start set cleared but three (tier 2 opens), the next
-    set east built and cleared but two; what the dungeon holds read (its session seed, the containers looted, the rooms seen, the
-    monsters killed and where they lie, the cells, the traps, the rings). Back to the town by the Escape menu, into the castle again: the
-    same seed, looted, seen and killed, both sets' monsters as she left them (the living counted in each). Saved in the castle and loaded:
-    the same again. With rd.KeepDungeon22 0 a trip out and back draws a new seed (the step can see the old rule)"""
+    set east built and cleared whole; what the dungeon holds read (its session seed, the containers looted, the rooms seen, the monsters
+    killed and where they lie, the cells, the traps, the rings), each set's progress (rooms, rooms seen, chests, monsters, killed,
+    cleared), the planned monsters standing alive in each set (against its monsters less its killed) and where a looted chest's lid of the
+    east set stands (closed: the clear only records it). Back to the town by the Escape menu, into the castle again: the same seed,
+    looted, seen and killed, each set's progress the same, the living the same, the east set's chest's lid moved open in the world (a
+    looted container stays open), and no "SET CLEARED" or tier notice said again as the cleared set is built. Saved in the castle and
+    loaded: the same again. With rd.KeepDungeon22 0 a trip out forgets what was kept and the way back in draws a new seed (the step can
+    see the old rule). The save it writes is deleted at the end"""
     g = G["gen"]; res = {}
     def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.KeepDungeon22 {v}")
     def now22(): p = str(G["gen"].get_dungeon_now22()).split("|"); return [int(x) for x in p]
@@ -11955,24 +11959,45 @@ def step_keep22():
         mg = place("mistgate")
         yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
         yield from wait(3.0)
+    S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
+    def progress():
+        out = {}
+        for k, s_ in (("s0", S0), ("s1", S1)):
+            p = G["gen"].get_section_progress(s_)
+            if p: out[k] = {"rooms": p.rooms, "seen": p.rooms_explored, "chests": len(p.chests), "looted": p.chests_looted, "monsters": p.monsters,
+                            "killed": len(p.killed), "cleared": bool(p.cleared)}
+        return out
+    def living():
+        # (the planned monsters standing in each set, read from the world, against what its progress says is left)
+        out = {}
+        for k, s_ in (("s0", S0), ("s1", S1)):
+            p = G["gen"].get_section_progress(s_)
+            out[k] = {"alive": G["gen"].get_living_planned22(s_), "left": (p.monsters - len(p.killed)) if p else None}
+        return out
+    def lid(sec_, i_):
+        m = sec_.get_container_part_mid22(i_)
+        return {"i": i_, "mid": [round(m.x), round(m.y), round(m.z)], "alpha": round(sec_.get_container_open_alpha(i_), 2), "looted": sec_.is_container_looted(i_)}
     try:
         if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
         yield from as_hero("Warrior")
         yield from into_castle(); g = G["gen"]; quiet(True)
-        S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
         sec0 = g.get_section(S0)
         g.debug_clear_section(S0, 3, sec0.get_room_center(0) if sec0 else V(0, 0, 0)); yield from wait(1.0)
         s1 = yield from built(S1)
-        if s1: g.debug_clear_section(S1, 2, s1.get_room_center(0)); yield from wait(1.0)
-        res["left"] = {"now": now22(), "tier2": g.is_tier_open(2), "set1": bool(s1),
-                       "progress": {k: [len(p.killed), p.monsters] for k, p in (("s0", g.get_section_progress(S0)), ("s1", g.get_section_progress(S1))) if p}}
+        ci = None
+        if s1:
+            g.debug_clear_section(S1, 0, s1.get_room_center(0)); yield from wait(1.0)
+            # (a chest the clear recorded as looted, its lid still shut where it stands)
+            ci = next((i for i in range(s1.get_num_containers()) if s1.is_container_looted(i) and s1.get_container_open_alpha(i) < 0.05), None)
+        res["left"] = {"now": now22(), "tier2": g.is_tier_open(2), "set1": bool(s1), "progress": progress(), "living": living(),
+                       "lid": lid(s1, ci) if ci is not None else None}
         quiet(False)
         yield from travel("brokenspire", via_menu)
         res["kept"] = str(G["gen"].get_dungeon_keep22())
         yield from into_castle(); g = G["gen"]
-        s1b = yield from built(S1)
-        res["back"] = {"now": now22(), "restored": g.was_dungeon_restored22(), "tier2": g.is_tier_open(2), "set1": bool(s1b),
-                       "progress": {k: [len(p.killed), p.monsters] for k, p in (("s0", g.get_section_progress(S0)), ("s1", g.get_section_progress(S1))) if p}}
+        s1b = yield from built(S1); yield from wait(2.5)
+        res["back"] = {"now": now22(), "restored": g.was_dungeon_restored22(), "tier2": g.is_tier_open(2), "set1": bool(s1b), "progress": progress(),
+                       "living": living(), "lid": lid(s1b, ci) if (s1b and ci is not None) else None, "notice": str(g.get_editor_property("tier_notice"))}
         # (saved in the castle and loaded)
         sv = {"saved": g.save_game_now("save_keep22", "test", "Keep 22")}
         G["travel_until"] = time.time() + 120; tw0 = GS.get_time_seconds(G["w"])
@@ -11984,22 +12009,37 @@ def step_keep22():
             refresh()
             if G.get("gen") and G.get("pawn") and cb() and GS.get_time_seconds(w) < tw0 - 5: break
         G.pop("travel_until", None); yield from wait(3.0); refresh(); g = G["gen"]
-        yield from built(S1)
+        yield from built(S1); yield from wait(1.0)
         sv["now"] = now22(); sv["restored"] = g.was_dungeon_restored22(); sv["level"] = G["w"].get_path_name().split(".")[-1]
+        sv["progress"] = progress(); sv["living"] = living(); sv["notice"] = str(g.get_editor_property("tier_notice"))
         res["loaded"] = sv
-        # (the old rule: a new seed for each visit)
-        cv(0); yield from travel("brokenspire", via_menu); yield from into_castle()
-        res["old_rule_seed"] = now22()[0]; cv(1)
+        # (the old rule: what was kept is forgotten as she leaves, and a new seed for the next visit)
+        cv(0); yield from travel("brokenspire", via_menu)
+        res["old_rule_keep"] = str(G["gen"].get_dungeon_keep22())
+        yield from into_castle()
+        res["old_rule_seed"] = now22()[0]; res["old_rule_restored"] = G["gen"].was_dungeon_restored22(); cv(1)
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         cv(1); quiet(False)
+        try: res["save_deleted"] = unreal.GameplayStatics.delete_game_in_slot("save_keep22", 0)
+        except Exception as e_: res["save_deleted"] = str(e_)
     L, B, S = res.get("left", {}), res.get("back", {}), res.get("loaded", {})
     def same(a, b): return a and b and a[0] == b[0] and a[1] == b[1] and b[2] >= a[2] and a[3] == b[3]
-    ok = ("error" not in res and L.get("set1") and L.get("tier2") and B.get("restored") and same(L.get("now"), B.get("now")) and B.get("now", [0, 0, 0])[2] >= L["now"][2]
-          and B.get("progress") == L.get("progress") and S.get("restored") and S.get("now", [0])[0] == L["now"][0] and S.get("now", [0, 0, 0, 0])[3] == L["now"][3]
-          and res.get("old_rule_seed") not in (None, L["now"][0]))
+    def alive_ok(lv): return bool(lv) and all(v["left"] is not None and v["alive"] == v["left"] for v in lv.values())
+    lid0, lid1 = L.get("lid"), B.get("lid")
+    res["lid_moved_cm"] = round(math.dist(lid0["mid"], lid1["mid"])) if (lid0 and lid1) else None
+    P_ = L.get("progress", {})
+    ok = ("error" not in res and L.get("set1") and L.get("tier2") and P_.get("s1", {}).get("cleared") and not P_.get("s0", {}).get("cleared")
+          and B.get("restored") and same(L.get("now"), B.get("now")) and B.get("now", [0, 0, 0])[2] >= L["now"][2]
+          and B.get("progress") == L.get("progress") and alive_ok(L.get("living")) and alive_ok(B.get("living")) and B.get("living") == L.get("living")
+          and lid1 is not None and lid1["looted"] and res["lid_moved_cm"] is not None and res["lid_moved_cm"] >= 10
+          and "CLEARED" not in B.get("notice", "") and "IS OPEN" not in B.get("notice", "")
+          and S.get("restored") and S.get("now", [0])[0] == L["now"][0] and S.get("now", [0, 0, 0, 0])[3] == L["now"][3]
+          and S.get("progress") == L.get("progress") and alive_ok(S.get("living")) and "CLEARED" not in S.get("notice", "")
+          and str(res.get("old_rule_keep", "")).split("|")[0] in ("0", "none") and not res.get("old_rule_restored", True)
+          and res.get("old_rule_seed") not in (None, L["now"][0]) and res.get("save_deleted") is True)
     step_result("keep22", ok, **res)
 
 
@@ -12024,8 +12064,10 @@ def door_contrast22(b, tag):
     if not p_: return None
     vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
     def box(at, half=0.025):
-        ok_, sp = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
-        if not ok_: return None
+        # (a bool UFUNCTION with an out parameter gives Python the out alone (or None), not (bool, out): heaven.md's rule)
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None: return None
         u, v = sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)
         return (max(u - half, 0.0), max(v - half * 1.6, 0.0), min(u + half, 1.0), min(v + half * 1.6, 1.0))
     sx, sy = -oy, ox          # (along the wall)
@@ -12164,8 +12206,12 @@ def step_lift22():
                 put(V(sh.x, sh.y, 0), z=L["floors"][cars22()[li]["at"]]); yield from wait(0.5); ride_panel21("the street")
                 t1 = now()
                 while now() - t1 < 40 and (cars22()[li]["moving"] or cars22()[li]["at"] != 0): yield from wait(0.3)
-            c0 = cars22()[li]; res["at_street"] = c0
             ent = d["routes"][b][0]; ev = V(ent.x - sh.x, ent.y - sh.y, 0); n_ = math.hypot(ev.x, ev.y) or 1.0
+            # (a car that shut itself before the step began (the game's own seconds) opened by F at its landing first)
+            if cars22()[li]["idle"]:
+                put(V(sh.x + ev.x / n_ * 300, sh.y + ev.y / n_ * 300, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][0]); yield from wait(0.6)
+                g.interact_nearest(G["pawn"].get_actor_location()); yield from wait(1.5)
+            c0 = cars22()[li]; res["at_street"] = c0
             # (her 6 m off: it shuts itself)
             put(V(sh.x + ev.x / n_ * 600, sh.y + ev.y / n_ * 600, 0), z=L["floors"][0]); yield from wait(0.5)
             t1 = now()
@@ -12285,6 +12331,9 @@ def step_clerk22():
     try:
         S = yield from heaven16_in(); yield from wait(1.0)
         g.set_town_hour(12.0)
+        t0 = time.time()
+        while time.time() - t0 < 30 and not [c for c in clerks22() if c["kind"] in ("shop", "store")]: yield from rwait(0.5)
+        res["kinds"] = sorted({c["kind"] for c in clerks22()})
         C = [c for c in clerks22() if c["kind"] in ("shop", "store")]
         res["clerks"] = len(C)
         yield from rwait(60.0)
@@ -12329,7 +12378,8 @@ def step_bank22():
             yield from rwait(30.0)
             f = keeper_of22(c); res["keeper"] = {"found": bool(f), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
             d = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n_ = math.hypot(d.x, d.y) or 1.0
-            st = V(c["counter"].x + d.x / n_ * 90, c["counter"].y + d.y / n_ * 90, 0)
+            # (the desk is about 2 m deep: she stands 1.5 m before its middle's front, at its storage spot)
+            st = V(c["counter"].x + d.x / n_ * 170, c["counter"].y + d.y / n_ * 170, 0)
             put(st, yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0); yield from wait(0.8)
             res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.6)
@@ -12365,6 +12415,21 @@ def step_hush22():
         g.set_town_hour(12.0)
         sq = place("square"); put(sq, yaw=0.0); yield from rwait(3.0)
         res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        # (Immersive: a home's own door; Closed Structures after, its inside a level of its own. The mode switched where she stands by the
+        # game's own save and load: rebuild_town builds Brokenspire's town, not the wild town she stands in)
+        def built22():
+            t0 = time.time(); calm = None
+            while time.time() - t0 < 240:
+                S_ = section()
+                ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+                if not ok_: calm = None
+                elif calm is None: calm = time.time()
+                elif time.time() - calm > 2.0: break
+                yield from rwait(0.5); refresh()
+        set_structures17(-1)
+        res["structures_was"] = g.get_structures17()
+        g.set_structures17(0, True); yield from rwait(3.0); refresh(); yield from built22(); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
         homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
         b = homes[0]
         di = next((i for i in range(S.get_num_doors()) if dist2(S.get_door_location(i), b["door"]) < 250), -1)
@@ -12382,14 +12447,39 @@ def step_hush22():
         yield from door_to(False)
         cv(1); yield from rwait(3.5)
         res["old_rule"] = {"hush": round(g.get_city_hush22(), 2)}
+        cv(0.15)
+        # (Closed Structures: F at a home's door takes her into its level; the city shut out there; F at its door again, out: the city back)
+        g.set_structures17(1, True); yield from rwait(3.0); refresh(); yield from built22(); g = G["gen"]; g.set_town_hour(12.0)
+        en = [e for e in enterable17() if (next((x for x in blds() if x["i"] == e["i"]), {}) or {}).get("kind") == "home"]
+        res["closed_homes"] = len(en)
+        if en:
+            e = en[0]
+            put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=math.degrees(math.atan2(-e["out"].y, -e["out"].x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
+            g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] != e["i"]: yield
+            t0 = time.time()
+            while time.time() - t0 < 20 and g.is_cover_up16(): yield
+            yield from rwait(3.5)
+            res["closed_in"] = {"in": bstate17()["in"] == e["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+            g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] >= 0: yield
+            yield from rwait(3.5)
+            res["closed_out"] = {"in": bstate17()["in"], "hush": round(g.get_city_hush22(), 2)}
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
-        cv(0.15); quiet(False)
+        cv(0.15)
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+        quiet(False)
     st, ish, iop = res.get("street", {}), res.get("inside_shut", {}), res.get("inside_open", {})
+    ci, co = res.get("closed_in", {}), res.get("closed_out", {})
     ok = ("error" not in res and st.get("hush", 0) > 0.95 and ish.get("in") and ish.get("hush", 1) < 0.2 and ish.get("vol", 1) < st.get("vol", 0) * 0.3
-          and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9)
+          and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9
+          and ci.get("in") and ci.get("hush", 1) < 0.2 and co.get("in", 0) < 0 and co.get("hush", 0) > 0.9)
     step_result("hush22", ok, **res)
 
 

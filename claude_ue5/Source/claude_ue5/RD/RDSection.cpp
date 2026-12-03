@@ -2258,6 +2258,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 	FurnishMs += (FPlatformTime::Seconds() - T0) * 1000.0;
 	if (NextRoom < Rooms.Num() || NextCorr < Corrs.Num()) return false;
 	EnsureAnvil(); EnsureForge(); EnsureTables14(); EnsureOven15();
+	CaveRocksLay22();          // (the list of 2026-12-03: the caves' tall rocks, after what is laid and before the monsters: RDList22.cpp)
 	// the instanced furniture goes in at once (one rebuild per mesh instead of one per frame)
 	const double T1 = FPlatformTime::Seconds();
 	FlushInstances();
@@ -2363,6 +2364,7 @@ void ARDSection::ActivateForPlay()
 	for (int32 CI = 0; CI < Corrs.Num(); ++CI) DecorateCorridor(R, CI);
 	bNoBlock = false;
 	EnsureAnvil(); EnsureForge(); EnsureTables14(); EnsureOven15();
+	CaveRocksLay22();          // (the list of 2026-12-03: the caves' tall rocks, after what is laid and before the monsters: RDList22.cpp)
 	NumInstances = Inst; NumLights = Lights;
 	bBuildStatic = true;
 	// (mistward: the monsters it had go first: RestartPlay activates the kept start set again, and every planned monster
