@@ -35,9 +35,9 @@ editor. The survey reads:
 5. **AI-made models** (`I:\game assets\3d unity samples`, added 2026-12-02): the owner's own `.glb` files.
    - The fleet, made with Tripo.
    - The generator tests in `test`: Pixal3D, Hunyuan3D 2.0 and 2.1, TRELLIS and TRELLIS 2.
-   - Each file's maker comes from its name, or from the glTF's `asset.generator`.
+   - Each file's maker comes from the glTF's `asset.generator` when it names one, else from its file or test folder's name.
 
-A missing library drive or folder is reported in the document; it does not stop the survey.
+A missing library drive or folder, or a zip that cannot be read, is reported in the document; it does not stop the survey.
 
 ## The "UE only?" column (`ue_only.json`)
 
@@ -56,7 +56,7 @@ A note names any Epic content a pack bundles: Starter Content, which is under th
 
 **A new row.** A key that is not in `ue_only.json` is written "Unknown (not checked: new since 2026-12-02)". To decide it:
 
-1. Run the survey, then list the keys it used that `ue_only.json` lacks. For example, wrap `ue()` and record each key that is missing from `UE_ONLY`.
+1. Run the survey. At the end it prints the rows that `ue_only.json` lacks, and any keys of `ue_only.json` that no row asked for (a folder renamed or gone).
 2. For each new pack, check whether it is an Epic product. Compare its title and maker with Epic's own Fab listings, and read the seller on its fab.com page when the title leaves any doubt. Fetching Fab's internal listing API (`/i/listings/<id>`) from a script was refused by this machine's permission check on 2026-12-02; use the public pages.
 3. Look through its files for Epic content (`*/StarterContent/*`, Paragon) and write a note if any is there. The Epic mannequins and Third Person folders that many demo maps carry are not noted.
 4. Add the decisions, one line per row, keeping the file's layout. Then run the survey again: no row should read "not checked".

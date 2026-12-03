@@ -8,7 +8,8 @@
      kitbash3d\\kits, is compared with it by file count and size)
   5. I:\\game assets\\3d unity samples: the owner's own AI-made models (Tripo, and the Pixal3D, Hunyuan3D and TRELLIS tests)
 Each row's "UE only?" comes from asset_survey/ue_only.json by the row's key (see ue()); README.md beside this file says how
-a new row is decided.Counts of skeletal meshes, static meshes, clips, effects... are by the packs' naming (SK_, SM_, A_ / an Animations folder, NS_ ...):
+a new row is decided.
+Counts of skeletal meshes, static meshes, clips, effects... are by the packs' naming (SK_, SM_, A_ / an Animations folder, NS_ ...):
 approximate. A pack's title, tags, store link and engine versions come from its own manifest; a download's binary manifest
 has none of them, and they come from its listing.
 Run: python asset_survey/all3d_survey.py   (pdftotext on the PATH for the CGAxis interiors' descriptions; optional)"""
@@ -62,11 +63,14 @@ def md(s):
 
 # the "UE only?" column: whether a row's licence restricts it to Unreal Engine, decided by hand (2026-11-23, the rows new
 # since then 2026-12-02) and kept in ue_only.json by row key; a row not there (new since) is written "Unknown"
-UE_ONLY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ue_only.json"), encoding="utf-8"))["rows"]
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ue_only.json"), encoding="utf-8") as _fh:
+    UE_ONLY = json.load(_fh)["rows"]
 UE_COUNT = collections.Counter()
+UE_USED = set()          # (the keys asked for: a key of ue_only.json never asked for is printed at the end, renamed or gone)
 
 
 def ue(key):
+    UE_USED.add(key)
     v = UE_ONLY.get(key) or ["Unknown", "not checked: new since 2026-12-02"]
     UE_COUNT[v[0]] += 1
     return md(f"{v[0]} ({v[1]})" if len(v) > 1 else v[0])
@@ -418,6 +422,11 @@ UE_NOTE = (
     "and the loose zips with no manifest. Counts: {counts}.")
 
 
+# (the engine's and its templates' folders that many pack projects carry beside their own: never a pack's own folder to match by)
+TEMPLATE_DIRS = {"splash", "collections", "developers", "startercontent", "characters", "thirdperson", "thirdpersonbp", "firstperson",
+                 "firstpersonbp", "mannequin", "mannequins", "input", "levelprototyping", "vehicletemplate", "maps", "megascans", "msPresets".lower()}
+
+
 def main():
     L = []
     w = L.append
@@ -488,7 +497,7 @@ def main():
         if not m and os.path.isdir(os.path.join(full, "Content")):
             # (a whole pack project put inside Content, its own .uproject and Content beside it: matched by its Content's folders)
             tops_in = [t.lower() for t in os.listdir(os.path.join(full, "Content"))
-                       if not t.startswith("__") and t.lower() not in ("splash", "collections", "developers")]
+                       if not t.startswith("__") and t.lower() not in TEMPLATE_DIRS]
             m = next((by_top[t] for t in tops_in if t in by_top), None)
         sharers = sorted({x["title"] for x in allm if any(t in [q.lower() for q in x["tops"]] for t in tops_in)})
         if len(sharers) > 1: src = f"shared by {len(sharers)} packs: " + "; ".join(md(s) for s in sharers); kind = md(m["tags"])
@@ -532,7 +541,7 @@ def main():
     w("")
     w("| Folder | 3D files | Kinds | Size | UE only? | Path |")
     w("|---|---|---|---|---|---|")
-    sa =os.path.join(REPO, "claude_ue5", "SourceArt")
+    sa = os.path.join(REPO, "claude_ue5", "SourceArt")
     for d in sorted(os.listdir(sa), key=str.lower):
         full = os.path.join(sa, d)
         if not os.path.isdir(full): continue
@@ -748,10 +757,17 @@ def main():
                         fh.read(12); n, _t = struct.unpack("<II", fh.read(8)); gen = json.loads(fh.read(n)).get("asset", {}).get("generator", "")
                 except Exception:
                     gen = ""
-            maker = next((g for k, g in GEN if k in rel.lower()), None) or (gen if gen and "/" not in gen and "@" not in gen and gen != "ComfyUI" else "")
+            own = gen if gen and "/" not in gen and "@" not in gen and gen != "ComfyUI" else ""
+            named = os.path.basename(os.path.dirname(p)) + "/" + f if os.path.dirname(rel) else f
+            maker = own or next((g for k, g in GEN if k in named.lower()), None)
             if not maker: maker = f"not said (written by {gen})" if gen else "not said"
-            note = glb_info(p) if f.lower().endswith(".glb") else ("a zip of " + ", ".join(i.filename.rsplit("/", 1)[-1] for i in zipfile.ZipFile(p).infolist() if not i.is_dir())
-                                                                if f.lower().endswith(".zip") else "")
+            if f.lower().endswith(".glb"): note = glb_info(p)
+            elif f.lower().endswith(".zip"):
+                try:
+                    with zipfile.ZipFile(p) as z: note = "a zip of " + ", ".join(i.filename.rsplit("/", 1)[-1] for i in z.infolist() if not i.is_dir())
+                except Exception:
+                    note = "not read (not a whole zip)"
+            else: note = ""
             w(f"| `{md(rel)}` | {gb(os.path.getsize(p))} | {md(maker)} | {md(note)} | {ue('ai/' + rel)} | `{p}` |")
         w("")
 
@@ -760,6 +776,10 @@ def main():
         fh.write("\n".join(L) + "\n")
     print("ALL3D wrote", OUT, "| fab downloaded", len(down), "listings", len(listing), "not downloaded", len(only),
           "| cgaxis volumes", len(vols), "interiors", len(inter), "| UE only?", dict(UE_COUNT))
+    unused = sorted(k for k in UE_ONLY if k not in UE_USED)
+    if unused: print(f"UE_ONLY keys no row asked for ({len(unused)}: renamed or gone):", ", ".join(unused))
+    new = sorted(k for k in UE_USED if k not in UE_ONLY)
+    if new: print(f"rows not in ue_only.json ({len(new)}: written Unknown, to decide):", ", ".join(new))
 
 
 if __name__ == "__main__":
