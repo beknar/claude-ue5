@@ -164,7 +164,7 @@ def leather_swaps(i, mesh):
         np_ = copy_params22(mi0, mi)
         MEL.set_material_instance_vector_parameter_value(mi, "Tint22", unreal.LinearColor(LEATHER[0], LEATHER[1], LEATHER[2], 1.0))
         MEL.set_material_instance_scalar_parameter_value(mi, "Amount22", 0.85)
-        MEL.set_material_instance_scalar_parameter_value(mi, "Gain22", 2.0)
+        MEL.set_material_instance_scalar_parameter_value(mi, "Gain22", 4.0)          # (the Viking cloth is dark (0.1 to 0.2): at 2 the leather read near black in play)
         MEL.update_material_instance(mi)
         eal.save_loaded_asset(mi, False)
         # (the slot's textures reached the dyed instance: its base colour's texture parameters read back the same as the slot's own)
