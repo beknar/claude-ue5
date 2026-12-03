@@ -90,6 +90,30 @@ struct FRDDungeonSave
 	GENERATED_BODY()
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Tiers;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> StartLooted;
+	/** the list of 2026-12-03 (item 7: "when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state --
+	 *  the dungeon should keep its state and saved"): the dungeon as she left it, laid again from its session seed when she comes back
+	 *  (0: none kept). Each set's things by (set X, set Y, key or index): the containers looted, the rooms seen (rect index), the
+	 *  monsters killed and gone for good (spawn index) and where each lies, the cells opened, the pickups taken, the fixtures used,
+	 *  the arenas won, the vaults opened, the shelves searched, the rubble cleared, the ankh's finds, the traps sprung (and how), and
+	 *  the tiers' pads' rings taken (RDList22.cpp's KeepDungeon22 / RestoreDungeon22) */
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 Seed22 = 0;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Looted22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Seen22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Killed22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Consumed22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> CorpseKeys22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FTransform> CorpseAt22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Cells22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Pickups22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Fixtures22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Arenas22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Vaults22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Shelves22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Rubble22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Ankh22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Spent22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<uint8> SpentHow22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> PadRings22;
 };
 
 /** a town of the wilderness she is not in: its seed, the containers she opened there, its guards she killed */

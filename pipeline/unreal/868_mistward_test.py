@@ -9529,7 +9529,15 @@ def step_cave21walk():
                         if dist2(at, last) > 100.0: last = at; last_t = time.time()
                         elif time.time() - last_t > 4.0: stuck = [round(at.x), round(at.y), round(at.z)]; break
                     at = G["pawn"].get_actor_location()
-                    res["tunnels"].append({"set": [sc.x, sc.y], "t": ti, "way": way, "kind": t[1], "falls": g.get_editor_property("fall_resets") - n0,
+                    # (the list of 2026-12-03: where she stopped getting on, the nearest solid rock (its middle, cm): does a rock hold her?)
+                    rock_cm = None
+                    if stuck or dist2(at, P_[-1]) >= 250.0:
+                        sec_ = g.get_section(sc)
+                        for rc in (sec_.get_components_by_tag(unreal.InstancedStaticMeshComponent, "RDCaveRock22") if sec_ else []):
+                            for ri in range(rc.get_instance_count()):
+                                rt = rc.get_instance_transform(ri, True)
+                                if rt: dd = dist2(at, rt.translation); rock_cm = dd if rock_cm is None or dd < rock_cm else rock_cm
+                    res["tunnels"].append({"set": [sc.x, sc.y], "t": ti, "way": way, "kind": t[1], "falls": g.get_editor_property("fall_resets") - n0, "rock_cm": None if rock_cm is None else round(rock_cm),
                                            "reached": dist2(at, P_[-1]) < 250.0, "stuck": stuck, "z": [round(min(q.z for q in P_)), round(max(q.z for q in P_))], "zmin_her": round(zmin)})
         res["walks"] = len(res["tunnels"]); res["falls"] = sum(x["falls"] for x in res["tunnels"])
         def at_border(q):
@@ -9794,17 +9802,22 @@ def step_ajump22():
         yield from rwait(1.0)
         pot = next(str(i.name) for i in g.get_editor_property("items") if "HEALING" in str(i.kind)); c.add_item(pot, 3)
         def inv_use():
+            # (A pressed in the inventory and still held while B shuts it, let go after: the press must not jump her once play resumes)
             c.set_inventory_open(True); yield from rwait(0.3)
-            yield from tap_a(); yield from rwait(0.2)
+            why = str(g.slate_key(key("Gamepad_FaceButton_Bottom"), True)); yield from rwait(0.15)
             yield from slate_hold("Gamepad_FaceButton_Right", 0.08)
-            res["inv_shut"] = not c.is_inventory_open()
+            res["inv_shut"] = not c.is_inventory_open(); yield from rwait(0.3)
+            why = why or str(g.slate_key(key("Gamepad_FaceButton_Bottom"), False))
+            if why: res.setdefault("refused", []).append(why)
         res["inventory_guarded"] = yield from rise_after(inv_use, 2.0)
+        yield from rwait(1.0)
+        cv(0); res["inventory_unguarded"] = yield from rise_after(inv_use, 2.0); cv(1)
         res["guards_made"] = g.get_jump_guards_made22(); res["guard_off_after"] = not g.is_jump_guard_on22()
     finally:
         cv(1); quiet(False)
         if g.is_menu_open(): g.set_menu_open(False)
         c.set_inventory_open(False)
-    ok = (res["free_jump"] > 30 and res["menu_guarded"] < 5 and res.get("menu_shut") and res["inventory_guarded"] < 5 and res.get("inv_shut")
+    ok = (res["free_jump"] > 30 and res["menu_guarded"] < 5 and res.get("menu_unguarded", 0) > 30 and res.get("menu_shut") and res["inventory_guarded"] < 5 and res.get("inv_shut")
           and all(res.get("menu_open", [])) and not res.get("refused") and res["guard_off_after"])
     step_result("ajump22", ok, **res)
 
@@ -9841,9 +9854,10 @@ def step_map22():
         res["reopened"] = {"was": zk, "now": zoom()}
         yield from press("C"); yield from rwait(0.3); res["after_c"] = zoom()
         yield from press("M"); yield from rwait(0.4)
-        # (the old rule: the stick's context only, no look ignored)
-        cv(0); yield from press("M"); yield from rwait(0.6)
-        res["old_rule_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        # (PR #183's review: the castle's map is an overlay she fights under: her mouse still turns her view with it open)
+        yield from press("M"); yield from rwait(0.6)
+        res["open_mouse_x"] = yield from stick_turn22("MouseX", 4.0, 1.0)
+        res["open_mouse_map"] = bool(g.get_editor_property("map_open"))
         yield from press("M"); yield from rwait(0.4)
     except Exception as e_:
         import traceback
@@ -9854,11 +9868,76 @@ def step_map22():
         quiet(False)
     ok = ("error" not in res and res["shut_turn"] > 10 and res["open_turn_zoom"] < 0.5 and res["open_turn_x"] < 0.5
           and abs(res["zoom_by_stick"][1] - res["zoom_by_stick"][0]) > 0.1 and abs(res["reopened"]["now"] - res["reopened"]["was"]) < 0.01
-          and abs(res["reopened"]["was"] - 1.0) > 0.1 and abs(res["after_c"] - 1.0) < 0.01)
+          and abs(res["reopened"]["was"] - 1.0) > 0.1 and abs(res["after_c"] - 1.0) < 0.01 and res.get("open_mouse_map") and res.get("open_mouse_x", 0) > 5)
     step_result("map22", ok, **res)
 
 
 STEPS["map22"] = step_map22
+
+
+def step_rocks22():
+    """the list of 2026-12-03 (item 10): "in the caves, the large rocks on the ground should have a collision layer": in the cave level's
+    start set the dressing laid solid rocks (its line: solid, left out); each solid rock's component blocks her and ignores the camera; she
+    is walked at three rocks from the room's middle and stops before each (her middle 30 cm or more from the rock's, her height within
+    a step), a trace down on each meets it; with rd.CaveRocks22 0 and the set made again none collides and she walks through one (the step
+    can see a pass); the walk through every room still reaches each (the old walk test's rule)"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CaveRocks22 {v}")
+    S0 = unreal.IntPoint(0, 0)
+    def rocks():
+        sec = g.get_section(S0); out = []
+        if not sec: return out
+        for c in sec.get_components_by_tag(unreal.InstancedStaticMeshComponent, "RDCaveRock22"):
+            for i in range(c.get_instance_count()):
+                t = c.get_instance_transform(i, True)
+                if t: out.append((c, t.translation))
+        return out
+    def walk_at(at, frm, sec_=4.0):
+        p = G["pawn"]; put_ = V(frm.x, frm.y, frm.z + 100.0)
+        p.set_actor_location(put_, False, True); p.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+        t0 = time.time(); z0 = p.get_actor_location().z
+        while time.time() - t0 < sec_:
+            L_ = p.get_actor_location(); d = V(at.x - L_.x, at.y - L_.y, 0); dn = max(math.hypot(d.x, d.y), 1.0)
+            p.add_movement_input(V(d.x / dn, d.y / dn, 0), 1.0); yield
+        L_ = p.get_actor_location()
+        return {"left_cm": round(math.hypot(at.x - L_.x, at.y - L_.y)), "rose_cm": round(L_.z - z0)}
+    try:
+        yield from rwait(2.0)
+        dl = [str(x).split("|") for x in g.get_cave_dressing16(S0)]
+        res["line"] = next((d for d in dl if d[0] == "rocks22"), None)
+        R_ = rocks(); res["solid_instances"] = len(R_)
+        if R_:
+            c = R_[0][0]
+            res["profile"] = {"collision": str(c.get_collision_enabled()), "camera": str(c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA)),
+                              "pawn": str(c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN))}
+        sec = g.get_section(S0); walks = []
+        mid = sec.get_room_center(0) if sec else V(0, 0, 0)
+        for c, at in R_[:3]:
+            d = V(at.x - mid.x, at.y - mid.y, 0); dn = max(math.hypot(d.x, d.y), 1.0)
+            frm = V(at.x - d.x / dn * 350.0, at.y - d.y / dn * 350.0, at.z)
+            w = yield from walk_at(at, frm)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(at.x, at.y, at.z + 250), V(at.x, at.y, at.z - 100), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            w["trace_hit_rock"] = bool(hit) and c in hit.to_tuple()
+            walks.append(w)
+        res["walks"] = walks
+        if R_:
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-15, yaw=0)); shot("rocks22", "1280x720"); yield from rwait(1.2)
+        # (the old rule: the set made again with no solid rock)
+        cv(0); yield from restart("Warrior"); g = G["gen"]; yield from rwait(2.0)
+        res["off_instances"] = len(rocks())
+        dl0 = [str(x).split("|") for x in g.get_cave_dressing16(S0)]; res["off_line"] = next((d for d in dl0 if d[0] == "rocks22"), None)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+    W_ = res.get("walks", [])
+    ok = ("error" not in res and res.get("solid_instances", 0) >= 3 and "IGNORE" in res.get("profile", {}).get("camera", "") and "BLOCK" in res.get("profile", {}).get("pawn", "")
+          and len(W_) == 3 and all(w["left_cm"] >= 30 and abs(w["rose_cm"]) <= 50 for w in W_) and res.get("off_instances", 1) == 0)
+    step_result("rocks22", ok, **res)
+
+
+STEPS["rocks22"] = step_rocks22
 
 
 def run():

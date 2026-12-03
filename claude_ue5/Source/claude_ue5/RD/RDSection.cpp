@@ -2488,6 +2488,9 @@ void ARDSection::RegisterMap()
 		for (int32 I = 0; I < M.Rects.Num() && I < Old->Rects.Num(); ++I) M.Rects[I].bDiscovered = Old->Rects[I].bDiscovered;
 		M.GeneratedTime = Old->GeneratedTime;
 	}
+	// (the list of 2026-12-03, item 7: built for the first time in a dungeon she comes back to: the rooms she had seen there)
+	else if (const TArray<int32>* Seen = Generator->SeenKeep22.Find(Coord))
+		for (const int32 I : *Seen) if (M.Rects.IsValidIndex(I)) M.Rects[I].bDiscovered = true;
 	Generator->MapData.Add(Coord, M);
 }
 
