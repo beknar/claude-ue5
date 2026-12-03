@@ -207,7 +207,17 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 - Tests: `884 lift22 -Light` (the car's parts move with it, the doors shut by themselves, both lifts shut), `884 tower22,tower24_lifts
   -Light`, `884 shimmer22 -Light` (the probe on the lobby, 0 pairs).
 
-### PR 6: Heaven inside (items 13, 16, 17)
+### PR 6: Heaven inside (items 13, 16, 17) — merged, #187 (test_r22, test_s22)
+
+- **What it found**: 13 clerks in Heaven's shops, stores and bank, each at its post behind its counter after a minute at noon (0 cm off, facing
+  it); the bank's reception desk (2.0 by 3.1 m) with its monitor, keyboard and computer laid 1.6 m off the door's line, its keeper 16 cm
+  clear behind it facing the door, F before the desk opens her storage ("open your storage"), her capsule swept from the door to the
+  vault's chest losing nothing on the way; in the street the city's sound at 1, inside a home with its door shut 0.15 (its loop 1.275 ->
+  0.191), easing through 0.4 on the way down and 0.75 on the way up; the door open 1; the old rule (`rd.CityHush22 1`) 1; in Closed Structures inside a home's level
+  0.15, out again 1.
+- **Its review (before the PR)**: the bank's desk had been laid over whatever stood there and could reach the door's line, its keeper
+  stood inside it (a fixed 1.1 m behind a desk 2 m deep), an inner door opened brought the city back, the hush jumped instead of easing and
+  a horn sounded the moment a door opened, and the tests read back their own constants (all fixed, measured on the world).
 
 - **Behind the counter**: each shop's clerk stands behind the checkout's register, facing the shop, the tile behind it kept walkable;
   measured where they stand first.
@@ -217,7 +227,16 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   second; open a door and they come back.
 - Tests: `884 clerk22,bank22,hush22 -Light`.
 
-### PR 7: tower designs (item 20)
+### PR 7: tower designs (item 20) — merged, #188 (test_q22)
+
+- **What it found**: Heaven's nine towers in five designs, 4 to 18 floors (12 m to 167 m); one of each entered by its door: each level's
+  design, floor cells (12 to 16), floors and storey (340 to 380 cm) as its table says, every room 3 m deep or more, its facade's boxes laid
+  (Curtain's glass none, Spire's 4602), both lifts serving every floor; in the street every pair of designs drawn with different meshes or
+  materials (10 pairs), each tower's footprint, storeys and top as its design's, all under the research tower (378 m against the plan's
+  236 m at most); the first 40 seeds draw all six designs.
+- **Its review (before the PR)**: the Loft's 10 cells left 1.5 m rooms; a Spire could stand over the research tower; the window pictures
+  were taken at the old storey; the test compared values from the same functions; and every design was the same glass tower from the
+  street (all fixed, measured against the table and the instances drawn).
 
 - Six designs, chosen by the tower's seed: the floor's size (10 to 18 cells), the height (5 to 30 floors), the storey height, the floor's
   plan (the ring corridor, an open plan round the core, a central atrium, offices along a spine), and the exterior (the glass curtain,
