@@ -1566,7 +1566,7 @@ void ARDDungeonGenerator::RestartPlay(int32 Seed)
 		It.RemoveCurrent();
 	}
 	Queue.Reset(); Building = nullptr; MapData.Reset(); HitTexts.Reset();
-	SeenKeep22.Reset(); bDungeonRestored22 = false;          // (the list of 2026-12-03, item 7: a kept dungeon's rooms seen are the old layout's: a run starts with none)
+	SeenKeep22.Reset(); bDungeonRestored22 = false; TiersQuiet22.Reset(); EncDeadKeep22.Reset();          // (the list of 2026-12-03, item 7: a kept dungeon's rooms seen are the old layout's: a run starts with none)
 	CaveNodesLaid16.Reset(); RubbleCleared16.Reset(); bLostBladeLaid16 = false; DrownedLaid16.Reset(); bDrownedLaid16 = false;
 	bCaveContractLaid16 = false; if (ARDMonster* Cb = CaveContractBeast16.Get()) Cb->Destroy(); CaveContractBeast16.Reset();          // (phase 16: a fled contract beast laid again with the run)          // (phase 12: the rubble and the lost blade laid again)          // (the list of 2026-11-22's caves: a new run lays the veins' and growths' piles again (the old ones go with the piles))
 	if (Blood) Blood->Clear();
