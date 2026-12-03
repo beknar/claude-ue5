@@ -481,26 +481,31 @@ void ARDDungeonGenerator::TowerBox24(const FVector& Min, const FVector& Max, UMa
 	// overlap at their ends and joints share a face's plane with the next (each stretched box its own texture coordinates): every box drawn
 	// a few hundredths of a millimetre smaller than the last, by its count, so no two faces lie on one plane; rd.TowerInset22 0: as laid)
 	extern bool RDTowerInset22();
-	// (PR 5's run: by the count mod 25, boxes 25 apart took the same inset and 30 pairs of the lobby's faces still lay on one plane; a lobby box
-	// takes the smallest step (0.01 cm) that none of the lobby's boxes it touches has)
+	// (PR 5's run: by the count mod 25, boxes 25 apart took the same inset and 30 pairs of the lobby's faces still lay on one plane; a box
+	// takes the smallest step (0.01 cm) that none of the boxes it touches has, found through a grid of 4 m cells over the whole tower)
+	// (PR 5's review: shrunk on all six faces, boxes laid edge to edge (slabs, ceilings, glass) opened seams of up to 1.9 mm between them:
+	// each box is grown by its step instead, so boxes meant to meet overlap by a few hundredths of a millimetre and their faces still differ)
+	const FBox Raw(Min, Max);
 	float E = 0.f; int32 Step = 0;
 	if (RDTowerInset22())
 	{
-		if (Min.Z < TowerStoreyH24 - 1.f)
-		{
-			const FBox Raw(Min, Max);
-			TSet<int32> Used;
-			for (int32 I = 0; I < TowerLobbyBoxes22.Num(); ++I) if (TowerLobbyInset22.IsValidIndex(I) && TowerLobbyBoxes22[I].Intersect(Raw.ExpandBy(1.0))) Used.Add(TowerLobbyInset22[I]);
-			Step = 1; while (Used.Contains(Step)) ++Step;
-			E = 0.01f * (float)Step;
-		}
-		else E = 0.004f * (float)(TowerBoxes24 % 25);
+		const FBox Q = Raw.ExpandBy(1.0);
+		auto CellOf = [](const FVector& P) { return FIntVector(FMath::FloorToInt(P.X / 400.f), FMath::FloorToInt(P.Y / 400.f), FMath::FloorToInt(P.Z / 400.f)); };
+		const FIntVector A = CellOf(Q.Min), B = CellOf(Q.Max);
+		TSet<int32> Used;
+		for (int32 X = A.X; X <= B.X; ++X) for (int32 Y = A.Y; Y <= B.Y; ++Y) for (int32 Z = A.Z; Z <= B.Z; ++Z)
+			if (const TArray<int32>* Ix = TowerBoxGrid22.Find(FIntVector(X, Y, Z)))
+				for (const int32 I : *Ix) if (TowerBoxRaw22[I].Intersect(Q)) Used.Add(TowerBoxStep22[I]);
+		Step = 1; while (Used.Contains(Step)) ++Step;
+		E = 0.01f * (float)Step;
+		const int32 Me = TowerBoxRaw22.Add(Raw); TowerBoxStep22.Add(Step);
+		for (int32 X = A.X; X <= B.X; ++X) for (int32 Y = A.Y; Y <= B.Y; ++Y) for (int32 Z = A.Z; Z <= B.Z; ++Z) TowerBoxGrid22.FindOrAdd(FIntVector(X, Y, Z)).Add(Me);
 	}
-	const FVector Lo = Min + FVector(E), Hi = Max - FVector(E);
+	const FVector Lo = Min - FVector(E), Hi = Max + FVector(E);
 	const FVector Sz = (Hi - Lo).ComponentMax(FVector(0.5f));
 	C->AddInstance(FTransform(FRotator::ZeroRotator, (Lo + Hi) * 0.5f, Sz / 100.f), true);
-	// (the lobby's boxes kept for the test's probe of faces on one plane)
-	if (Lo.Z < TowerStoreyH24 - 1.f) { TowerLobbyBoxes22.Add(FBox(Lo, Hi)); TowerLobbyMats22.Add(Mat); TowerLobbyInset22.Add(Step); }
+	// (the lobby's boxes kept for the test's probe of faces on one plane and of seams: as drawn, and as laid (what rd.TowerInset22 0 draws))
+	if (Min.Z < TowerStoreyH24 - 1.f) { TowerLobbyBoxes22.Add(FBox(Lo, Hi)); TowerLobbyRaw22.Add(Raw); TowerLobbyMats22.Add(Mat); TowerLobbyInset22.Add(Step); }
 	++TowerBoxes24;
 }
 
@@ -527,6 +532,7 @@ void ARDDungeonGenerator::BuildTower24()
 	const double T0 = FPlatformTime::Seconds();
 	for (TPair<FString, TObjectPtr<UInstancedStaticMeshComponent>>& Kv : TowerIsms24) if (Kv.Value) Kv.Value->DestroyComponent();
 	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerMissing24.Reset(); TowerLines24.Reset(); TowerFacadeBoxes22 = 0; TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset(); TowerLobbyInset22.Reset();
+	TowerLobbyRaw22.Reset(); TowerBoxRaw22.Reset(); TowerBoxStep22.Reset(); TowerBoxGrid22.Reset();
 	PlanTower24();
 	const int32 N = TowerCells24, Nf = TowerFloorsNow24;
 	const float C = TowerCellSize24, H = TowerStoreyH24, W = N * C, Hw = W * 0.5f;
@@ -762,8 +768,14 @@ void ARDDungeonGenerator::BuildTower24()
 			UStaticMesh* Bx = LiftBox22 ? LiftBox22.Get() : TowerCube24.Get();
 			TArray<UMaterialInterface*> Ms = LiftCarMatList22();
 			while (Ms.Num() < 5) Ms.Add(TowerMetalMat24);
-			RDMakeLiftCar22(this, Bx, Ms, FVector(T.Shaft.X, T.Shaft.Y, 0.f), T.Entry, C - 26.f, TowerDoorH24 + 25.f, T.Floors.Num(), FName(*FString::Printf(TEXT("TowerCar22_%d"), L)), T.Car22);
-			RDPlaceLiftCar22(T.Car22, T.Z, 1.f, -1);
+			// (its doorway on the landing's: the landing's leaves stand about L.Door (half a cell off the shaft's middle, toward the other lift),
+			// C / 2 - 12 each way (PlaceTowerDoors24); the car's doorway that opening within its walls (PR 5's review))
+			const FVector Ac = FVector::CrossProduct(FVector::UpVector, FVector(T.Entry.X, T.Entry.Y, 0.f).GetSafeNormal());
+			const float Off = FVector::DotProduct(FVector(T.Door.X - T.Shaft.X, T.Door.Y - T.Shaft.Y, 0.f), Ac);
+			RDMakeLiftCar22(this, Bx, Ms, FVector(T.Shaft.X, T.Shaft.Y, 0.f), T.Entry, C - 26.f, TowerDoorH24 + 25.f, T.Floors.Num(), FName(*FString::Printf(TEXT("TowerCar22_%d"), L)), T.Car22,
+				Off, C * 0.5f - 12.f);
+			T.Car22.OpenAlpha = T.DoorAlpha.IsValidIndex(T.At) ? T.DoorAlpha[T.At] : 1.f;
+			RDPlaceLiftCar22(T.Car22, T.Z, T.Car22.OpenAlpha, -1);
 		}
 		for (int32 K = 0; K < TowerLifts24.Last().DoorAlpha.Num(); ++K) PlaceTowerDoors24(TowerLifts24.Last(), K);
 	}
@@ -1114,30 +1126,40 @@ void ARDDungeonGenerator::TickTower24(float Dt)
 			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Wd, Dt, 1.6f);
 			PlaceTowerDoors24(L, K);
 		}
+		// (PR 5's review: the car's leaves eased with the landing's (every tower floor has landing doors; a floor without would ease its own,
+		// as the homes' roof), never snapped shut as it leaves)
 		{
-			const bool bOpenNow = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.DoorAlpha.IsValidIndex(L.At) && L.DoorAlpha[L.At] >= 0.99f;
-			if (!bOpenNow) L.OpenFor22 = 0.f;
+			const bool bWc = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.Floors.IsValidIndex(L.At) && FMath::Abs(L.Z - L.Floors[L.At]) < 1.f;
+			if (L.DoorAlpha.IsValidIndex(L.At)) L.Car22.OpenAlpha = L.DoorAlpha[L.At];
+			else if (L.Car22.Parts.Num() == 0) L.Car22.OpenAlpha = bWc ? 1.f : 0.f;
+			else L.Car22.OpenAlpha = FMath::FInterpConstantTo(L.Car22.OpenAlpha, bWc ? 1.f : 0.f, Dt, 1.6f);
+		}
+		{
+			const bool bOpenNow = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.Car22.OpenAlpha >= 0.99f;
+			if (!bOpenNow || Shut22 <= 0.f) L.OpenFor22 = 0.f;          // (never shut by itself: nothing counted, so a time set later starts from 0)
 			else
 			{
 				L.OpenFor22 += Dt;
+				// (her in its doorway keeps it open, and inside the car (PR 5's review: she was shut in at her own floor): within the shaft's
+				// walls (135 cm about its middle) at the car's height)
 				const FVector Door = L.Door + FVector(60.f, 0.f, L.Floors.IsValidIndex(L.At) ? L.Floors[L.At] : L.Z);
-				if (FVector::Dist2D(Her, Door) < 140.f && FMath::Abs(Her.Z - Door.Z - 92.f) < 120.f) L.OpenFor22 = 0.f;
+				const FVector D = Her - L.Shaft;
+				const bool bInside = FMath::Abs(D.X) < TowerCellSize24 - 12.f && FMath::Abs(D.Y) < TowerCellSize24 - 12.f && FMath::Abs(Her.Z - L.Z - 92.f) < 120.f;
+				if ((FVector::Dist2D(Her, Door) < 140.f && FMath::Abs(Her.Z - Door.Z - 92.f) < 120.f) || bInside) L.OpenFor22 = 0.f;
 				if (Shut22 > 0.f && L.OpenFor22 > Shut22) { L.bIdleShut22 = true; L.OpenFor22 = 0.f; UpdateTowerGates24(L); }
 			}
 		}
 		// (the car placed after the platform has moved, in the same tick (the homes' lifts the same))
 		ON_SCOPE_EXIT
 		{
-			const bool bWaits = !L.bMoving && L.Target == L.At;
-			const float Ca = !bWaits ? 0.f : L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : (L.bIdleShut22 ? 0.f : 1.f);
-			RDPlaceLiftCar22(L.Car22, L.Z, Ca, (L.bMoving || L.Target != L.At) ? L.Target : -1);
+			RDPlaceLiftCar22(L.Car22, L.Z, L.bMoving ? 0.f : L.Car22.OpenAlpha, (L.bMoving || L.Target != L.At) ? L.Target : -1);
 		};
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
 		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateTowerGates24(L); } continue; }
 		if (!L.bMoving)
 		{
-			bool bShut = true;
+			bool bShut = L.Car22.OpenAlpha <= 0.01f;
 			for (const float A : L.DoorAlpha) bShut = bShut && A <= 0.01f;
 			if (!bShut) continue;          // (the car leaves once every door is shut)
 			L.bMoving = true; UpdateTowerGates24(L);
@@ -1265,7 +1287,13 @@ FString ARDDungeonGenerator::TowerUseHere24(const FVector& From)
 void ARDDungeonGenerator::SetTowerHidden24(bool bHide)
 {
 	for (TPair<FString, TObjectPtr<UInstancedStaticMeshComponent>>& Kv : TowerIsms24) if (Kv.Value) Kv.Value->SetVisibility(!bHide);
-	for (FTowerLift24& L : TowerLifts24) if (UStaticMeshComponent* P = L.Platform.Get()) P->SetVisibility(!bHide);
+	for (FTowerLift24& L : TowerLifts24)
+	{
+		if (UStaticMeshComponent* P = L.Platform.Get()) P->SetVisibility(!bHide);
+		// (PR 5's review: the cars and their lights, and the landings' leaves, out of the city's pictures too)
+		RDShowLiftCar22(L.Car22, !bHide);
+		for (const TWeakObjectPtr<UStaticMeshComponent>& D : L.Doors) if (UStaticMeshComponent* Dp = D.Get()) Dp->SetVisibility(!bHide);
+	}
 }
 
 bool ARDDungeonGenerator::CaptureView24(FVector At, FRotator Rot, float Fov, int32 Width, int32 Height, const FString& Dir, const FString& File)
@@ -1397,7 +1425,9 @@ TArray<FString> ARDDungeonGenerator::GetLiftCars22() const
 		for (int32 I = 0; I < TowerLifts24.Num(); ++I)
 		{
 			const FTowerLift24& L = TowerLifts24[I];
-			Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f"), I, L.bExpress ? 1 : 0, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22, L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : -1.f));
+			const UPrimitiveComponent* Ga = L.Gates.IsValidIndex(L.At) ? L.Gates[L.At].Get() : nullptr;
+			Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f|%d|%d"), I, L.bExpress ? 1 : 0, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22,
+				L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : L.Car22.OpenAlpha, Ga ? (Ga->GetCollisionEnabled() != ECollisionEnabled::NoCollision ? 1 : 0) : -1, L.DoorAlpha.IsValidIndex(L.At) ? 1 : 0));
 			Out.Add(RDLiftCarLine22(L.Car22));
 		}
 	else if (const ARDSection* S = GetSection(FIntPoint::ZeroValue)) Out = S->GetLiftCars22();
@@ -1405,18 +1435,22 @@ TArray<FString> ARDDungeonGenerator::GetLiftCars22() const
 }
 
 static TAutoConsoleVariable<int32> CVarRDTowerInset22(TEXT("rd.TowerInset22"), 1,
-	TEXT("The list of 2026-12-03 (item 19): 1 = the tower level's boxes each a little smaller than the last, no two faces on one plane (a tower built after it changes); 0 = as laid"));
+	TEXT("The list of 2026-12-03 (item 19): 1 = the tower level's boxes each grown a few hundredths of a millimetre, by a step none of the boxes it touches has: no two faces on one plane, no seam between boxes that meet (a tower built after it changes); 0 = as laid"));
 bool RDTowerInset22() { return CVarRDTowerInset22.GetValueOnGameThread() != 0; }
 
-TArray<FString> ARDDungeonGenerator::GetTowerCoplanar22() const
+TArray<FString> ARDDungeonGenerator::GetTowerCoplanar22(bool bAsLaid) const
 {
+	// (bAsLaid: the boxes as laid, what rd.TowerInset22 0 draws: the probe shown to find the pairs the inset takes away (PR 5's review);
+	// seams: two boxes that met as laid (touching or overlapping) and do not as drawn)
+	const TArray<FBox>& Bx = bAsLaid ? TowerLobbyRaw22 : TowerLobbyBoxes22;
 	TArray<FString> Out, Pairs;
-	int32 N = 0, Other = 0;
-	const int32 Nb = TowerLobbyBoxes22.Num();
+	int32 N = 0, Other = 0, Seams = 0;
+	const int32 Nb = FMath::Min(Bx.Num(), TowerLobbyRaw22.Num());
 	for (int32 A = 0; A < Nb; ++A)
 		for (int32 B = A + 1; B < Nb; ++B)
 		{
-			const FBox& Ba = TowerLobbyBoxes22[A]; const FBox& Bb = TowerLobbyBoxes22[B];
+			const FBox& Ba = Bx[A]; const FBox& Bb = Bx[B];
+			if (!bAsLaid && TowerLobbyRaw22[A].Intersect(TowerLobbyRaw22[B]) && !Ba.Intersect(Bb)) ++Seams;
 			if (!Ba.Intersect(Bb.ExpandBy(0.01))) continue;
 			for (int32 Ax = 0; Ax < 3; ++Ax)
 			{
@@ -1436,7 +1470,7 @@ TArray<FString> ARDDungeonGenerator::GetTowerCoplanar22() const
 				}
 			}
 		}
-	Out.Add(FString::Printf(TEXT("coplanar|%d|%d|%d"), N, Other, Nb));
+	Out.Add(FString::Printf(TEXT("coplanar|%d|%d|%d|%d|%d"), N, Other, Nb, Seams, bAsLaid ? 1 : 0));
 	Out.Append(Pairs);
 	return Out;
 }

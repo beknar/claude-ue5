@@ -12157,7 +12157,7 @@ def step_looks22():
         res["facings"] = all_
         homes = [b for b in B if b["kind"] == "home" and b["state"] == 0]
         def light22():
-            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(2.0)
+            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(8.0)          # (the weather eases: 2 s caught the fog clearing)
         yield from light22()
         shot_steps = {}
         for fac in sorted({st.get(b["i"], (0, 0))[0] for b in homes}):
@@ -12215,10 +12215,16 @@ def step_looks22():
     if "doors_stained" in res and "doors_plain" in res:
         res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
         res["hue_off_mean"] = {"painted": mean_c(res["doors_stained"], "hue_off"), "plain": mean_c(res["doors_plain"], "hue_off")}
+        # (PR #185's review: by kind, the thatch house's (the user's) above all: the mean let one kind carry the others)
+        res["hue_off_by_kind"] = {k: {"painted": round(sum(x["hue_off"] for x in res["doors_stained"].get(k, [])) / max(len(res["doors_stained"].get(k, [])), 1), 4),
+                                      "plain": round(sum(x["hue_off"] for x in res["doors_plain"].get(k, [])) / max(len(res["doors_plain"].get(k, [])), 1), 4)}
+                                  for k in ("thatch", "timber", "stone")}
     homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
     ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
           and all(v[1] / max(v[0], 1.0) > 0.02 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
-          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03)
+          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03
+          and res.get("hue_off_by_kind", {}).get("thatch", {}).get("painted", 0) > 2.0 * res.get("hue_off_by_kind", {}).get("thatch", {}).get("plain", 1)
+          and res.get("hue_off_by_kind", {}).get("thatch", {}).get("painted", 0) >= 0.03)
     step_result("looks22", ok, **res)
 
 
@@ -12226,56 +12232,118 @@ STEPS["looks22"] = step_looks22
 
 
 def cars22():
-    """the lifts' cars: {i: {"bld", "at", "target", "moving", "idle", "open_for", "alpha", "parts", "z", "ceil", "gap", "lit"}}"""
+    """the lifts' cars: {i: {"bld", "at", "target", "moving", "idle", "open_for", "alpha", "gate_at", "landing", "parts", "z", "ceil", "gap",
+    "lit", "shown", "c", "out", "half", "door_off", "door_half", "gap_lo", "gap_hi"}} ("bld" the express flag in the tower; "gate_at" the gate at
+    its floor colliding; "landing" landing doors at its floor; "gap_lo" / "gap_hi" the leaves' inner edges along the car's across, in the world)"""
     out = {}; last = None
     for l in G["gen"].get_lift_cars22():
         q = str(l).split("|")
         if q[0] == "lift":
-            last = int(q[1]); out[last] = {"bld": int(q[2]), "at": int(q[3]), "target": int(q[4]), "moving": q[5] == "1", "idle": q[6] == "1", "open_for": float(q[7]), "alpha": float(q[8])}
+            last = int(q[1]); out[last] = {"bld": int(q[2]), "at": int(q[3]), "target": int(q[4]), "moving": q[5] == "1", "idle": q[6] == "1", "open_for": float(q[7]),
+                                           "alpha": float(q[8]), "gate_at": int(q[9]), "landing": q[10] == "1"}
         elif q[0] == "car" and last is not None:
-            out[last].update({"parts": int(q[1]), "z": float(q[2]), "ceil": float(q[3]), "gap": float(q[4]), "lit": int(q[5])})
+            out[last].update({"parts": int(q[1]), "z": float(q[2]), "ceil": float(q[3]), "gap": float(q[4]), "lit": int(q[5]), "shown": q[6] == "1",
+                              "c": V(float(q[7]), float(q[8]), 0), "out": V(float(q[9]), float(q[10]), 0), "half": float(q[11]), "door_off": float(q[12]),
+                              "door_half": float(q[13]), "gap_lo": float(q[14]), "gap_hi": float(q[15])})
     return out
 
 
+def until22(li, pred, secs, dt=0.1):
+    """the seconds of game time until pred(the car) holds (secs if never), read every dt"""
+    t1 = now()
+    while now() - t1 < secs:
+        if pred(cars22()[li]): return round(now() - t1, 2)
+        yield from wait(dt)
+    return round(secs, 2)
+
+
+def closing22(li, secs=4.0):
+    """the car's leaves' gap read every frame from the moment it is sent until it moves: how many frames stood between shut and open (eased
+    shut, not snapped in one frame (PR 5's review)) and the gap as it began to move"""
+    gaps = []; t1 = now()
+    while now() - t1 < secs:
+        x = cars22()[li]; gaps.append(round(x["gap"], 1))
+        if x["moving"]: break
+        yield
+    top = max(gaps) if gaps else 0.0
+    return {"frames": len(gaps), "open_gap": top, "between": sum(1 for v in gaps if 5.0 < v < top - 5.0), "at_move": gaps[-1] if gaps else None}
+
+
+def lt22(v, lim): return v is not None and v < lim
+
+
 def step_lift22():
-    """the list of 2026-12-03 (items 12, 18): a Heaven home's lift (the tallest core's): its car has walls, a ceiling over 2 m above its floor,
-    a panel of a button a floor and two leaves at its front; it stands open at the street, and with her 6 m off its doors shut by themselves
-    after the set seconds (3 s for the step: the gates shut too); F at its landing opens them; ridden to the roof its car rises with the
-    platform (its floor within 3 cm of the lift's height all the way), the roof's button lit while it goes, its leaves shut on the way and open
-    at the roof; the old rule (0 s) keeps it open; a picture from inside the car toward its panel"""
+    """the list of 2026-12-03 (items 12, 18): a Heaven home's lift (the tallest core's), its shut time set to 3 s for the step: its car has
+    walls, a ceiling over 2 m above its floor, a panel and two leaves; at the street her standing in its doorway keeps it open past the 3 s;
+    from her stepping 6 m away to its doors shut by themselves is the set time, the gate at its floor then colliding; F at its landing opens
+    them; her standing inside the car keeps it open past the 3 s, and once she steps out it shuts in the set time; shut with her put inside,
+    its panel's own floor (OPEN) opens it (PR 5's review: she had been shut in, its own floor refused); the old rule (0 s) keeps it open at
+    the street, a floor with landing doors; 50 m off the car is hidden, near it shown; ridden to the roof its leaves ease shut before it
+    leaves (frames between shut and open), its floor within 3 cm of the lift's all the way, the roof's button lit, its own leaves open at the
+    roof (no landing doors there) and eased shut again before it leaves the roof; a picture from inside the car toward its panel"""
     g = G["gen"]; res = {}; quiet(True)
     try:
         S = yield from heaven16_in(); yield from wait(1.0)
         d = storeys20(); b, c = tallest_core20(d)
         L = next((x for x in d["lifts"] if x["bld"] == b), None)
         if L:
-            li = L["i"]; sh = L["shaft"]
+            li = L["i"]; sh = L["shaft"]; z0 = L["floors"][0]
             g.set_editor_property("lift_shut_override22", 3.0)
             if cars22()[li]["at"] != 0:
                 put(V(sh.x, sh.y, 0), z=L["floors"][cars22()[li]["at"]]); yield from wait(0.5); ride_panel21("the street")
                 t1 = now()
                 while now() - t1 < 40 and (cars22()[li]["moving"] or cars22()[li]["at"] != 0): yield from wait(0.3)
-            ent = d["routes"][b][0]; ev = V(ent.x - sh.x, ent.y - sh.y, 0); n_ = math.hypot(ev.x, ev.y) or 1.0
+            k0 = cars22()[li]; ctr, out = k0["c"], k0["out"]; half = k0["half"]
+            def stand(cm, z=z0):
+                put(V(ctr.x + out.x * cm, ctr.y + out.y * cm, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=z)
+            def f_open():
+                stand(300.0); yield from wait(0.6)
+                s_ = str(g.describe_nearest(G["pawn"].get_actor_location())); f_ = str(g.interact_nearest(G["pawn"].get_actor_location()))
+                yield from wait(1.5)
+                return s_, f_
             # (a car that shut itself before the step began (the game's own seconds) opened by F at its landing first)
-            if cars22()[li]["idle"]:
-                put(V(sh.x + ev.x / n_ * 300, sh.y + ev.y / n_ * 300, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][0]); yield from wait(0.6)
-                g.interact_nearest(G["pawn"].get_actor_location()); yield from wait(1.5)
-            c0 = cars22()[li]; res["at_street"] = c0
-            # (her 6 m off: it shuts itself)
-            put(V(sh.x + ev.x / n_ * 600, sh.y + ev.y / n_ * 600, 0), z=L["floors"][0]); yield from wait(0.5)
-            t1 = now()
-            while now() - t1 < 10 and not cars22()[li]["idle"]: yield from wait(0.25)
-            res["shut_after_s"] = round(now() - t1, 1); yield from wait(1.5)
+            if cars22()[li]["idle"]: yield from f_open()
+            res["at_street"] = cars22()[li]
+            # (her in its doorway, 40 cm out of the car's front: kept open past the set seconds)
+            stand(half + 40.0); yield from wait(5.5)
+            res["doorway_kept"] = cars22()[li]
+            # (from her stepping 6 m away to its doors shut by themselves)
+            stand(600.0)
+            res["shut_after_s"] = yield from until22(li, lambda x: x["idle"], 10.0)
+            yield from wait(1.5)
             res["shut"] = cars22()[li]
-            res["gates_shut_at_street"] = next((x for x in storeys20()["lifts"] if x["bld"] == b), {}).get("shut")
-            # (F at its landing opens it)
-            put(V(sh.x + ev.x / n_ * 300, sh.y + ev.y / n_ * 300, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][0]); yield from wait(0.6)
-            res["said_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
-            res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.5)
+            # (F at its landing opens them)
+            res["said_shut"], res["f"] = yield from f_open()
             res["opened"] = cars22()[li]
-            # (ridden to the roof: the car with the platform)
-            put(V(sh.x, sh.y, 0), z=L["floors"][0]); yield from wait(0.8)
+            # (inside the car: kept open past the set seconds; stepped out, shut in the set time)
+            stand(0.0); yield from wait(5.5)
+            res["inside_kept"] = cars22()[li]
+            stand(600.0)
+            res["inside_then_out_s"] = yield from until22(li, lambda x: x["idle"], 10.0)
+            # (shut, with her put inside it (through the shut gate): the panel's own floor reads OPEN, and opens it)
+            stand(0.0); yield from wait(0.6)
+            res["f_inside"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+            ls = panel(); hi = next((k for k, p in enumerate(ls) if p[0] == "here"), -1)
+            res["panel_here"] = ls[hi] if hi >= 0 else None
+            res["panel_go"] = bool(g.activate_town_entry(hi)) if hi >= 0 else False
+            if g.is_town_panel_open(): g.close_town_panel()
+            yield from wait(1.5)
+            res["panel_opened"] = cars22()[li]
+            # (the old rule at the street, a floor with landing doors: never shut by itself)
+            g.set_editor_property("lift_shut_override22", 0.0)
+            stand(600.0); yield from wait(5.0)
+            res["old_rule"] = cars22()[li]
+            g.set_editor_property("lift_shut_override22", 3.0)
+            # (50 m off: the car hidden; near it again: shown)
+            stand(5000.0); yield from wait(0.5)
+            res["far_shown"] = cars22()[li]["shown"]
+            stand(300.0); yield from wait(0.5)
+            res["near_shown"] = cars22()[li]["shown"]
+            if cars22()[li]["idle"]: yield from f_open()
+            # (ridden to the roof: its leaves eased shut before it leaves; the car with the platform all the way)
+            stand(0.0); yield from wait(0.8)
             f_, floors_, sent = ride_panel21("the roof"); res["sent"] = sent
+            res["leave_street"] = yield from closing22(li)
             off = []; lit = set(); t1 = now()
             while now() - t1 < 40:
                 yield from wait(0.2)
@@ -12285,55 +12353,117 @@ def step_lift22():
                 if not x["moving"] and x["at"] == x["target"] and x["at"] != 0: break
             yield from wait(1.5)
             res["ride"] = {"samples": len(off), "max_off_cm": round(max(off), 2) if off else None, "lit": sorted(lit), "at": cars22()[li]}
-            # (a picture inside the car toward its panel, her hidden)
-            G["pawn"].set_actor_hidden_in_game(True)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-5, yaw=math.degrees(math.atan2(ev.y, ev.x)) + 60.0)); yield from wait(0.8)
-            shot("lift22_car", "1280x720"); yield from rwait(1.2)
-            G["pawn"].set_actor_hidden_in_game(False)
-            # (the old rule: never shut by itself)
-            g.set_editor_property("lift_shut_override22", 0.0)
-            put(V(sh.x + ev.x / n_ * 600, sh.y + ev.y / n_ * 600, 0), z=cars22()[li]["z"]); yield from wait(5.0)
-            res["old_rule"] = cars22()[li]
+            # (a picture from inside the car, at its back corner across from the panel, toward the panel)
+            k = cars22()[li]; ac = V(-k["out"].y, k["out"].x, 0); hf = k["half"]
+            eye = V(k["c"].x - k["out"].x * (hf - 30) - ac.x * (hf - 30), k["c"].y - k["out"].y * (hf - 30) - ac.y * (hf - 30), k["z"] + 165)
+            pan = V(k["c"].x + k["out"].x * (hf - 32) + ac.x * (hf - 1), k["c"].y + k["out"].y * (hf - 32) + ac.y * (hf - 1), k["z"] + 135)
+            dx, dy, dz = pan.x - eye.x, pan.y - eye.y, pan.z - eye.z
+            g.capture_view24(eye, unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(dz, math.hypot(dx, dy))), yaw=math.degrees(math.atan2(dy, dx))), 75.0, 1280, 720,
+                             os.path.join(SHOTS, ""), f"bs_{TAG}_lift22_car.png")
+            R.setdefault("shots", []).append(f"bs_{TAG}_lift22_car.png")
+            # (down again from the roof, a floor with no landing doors: the car's own leaves eased shut before it leaves)
+            f_, floors_, sent = ride_panel21("the street"); res["sent_down"] = sent
+            res["leave_roof"] = yield from closing22(li)
+            t1 = now()
+            while now() - t1 < 40 and (cars22()[li]["moving"] or cars22()[li]["at"] != 0): yield from wait(0.3)
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         try: G["gen"].set_editor_property("lift_shut_override22", -1.0)
         except Exception: pass
+        try:
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+        except Exception: pass
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
-    st, sh_, op, rd = res.get("at_street", {}), res.get("shut", {}), res.get("opened", {}), res.get("ride", {})
+    st, dk, sh_, op, ik, po, ol, rd = (res.get(k_) or {} for k_ in ("at_street", "doorway_kept", "shut", "opened", "inside_kept", "panel_opened", "old_rule", "ride"))
+    ls_, lr, ph = res.get("leave_street") or {}, res.get("leave_roof") or {}, res.get("panel_here") or []
     ok = ("error" not in res and st.get("parts", 0) >= 12 and st.get("ceil", 0) - st.get("z", 0) > 200 and st.get("alpha", 0) > 0.95 and st.get("gap", 0) > 120
-          and sh_.get("idle") and sh_.get("alpha", 1) < 0.01 and sh_.get("gap", 99) < 3 and res.get("gates_shut_at_street", 0) >= 1 and "open" in res.get("said_shut", "")
-          and op.get("alpha", 0) > 0.95 and not op.get("idle") and rd.get("samples", 0) > 5 and rd.get("max_off_cm", 99) <= 3.0 and rd.get("at", {}).get("alpha", 0) > 0.95
-          and len(rd.get("lit", [])) == 1 and rd["lit"][0] == rd.get("at", {}).get("at") and not res.get("old_rule", {}).get("idle", True))
+          and not dk.get("idle", True) and dk.get("alpha", 0) > 0.95 and dk.get("gate_at") == 0
+          and 2.6 <= res.get("shut_after_s", 0) <= 4.5
+          and sh_.get("idle") and sh_.get("alpha", 1) < 0.01 and sh_.get("gap", 99) < 3 and sh_.get("gate_at") == 1 and "open" in res.get("said_shut", "")
+          and op.get("alpha", 0) > 0.95 and not op.get("idle", True) and op.get("gate_at") == 0
+          and not ik.get("idle", True) and ik.get("alpha", 0) > 0.95 and 2.6 <= res.get("inside_then_out_s", 0) <= 4.5
+          and len(ph) > 3 and ph[2] == "OPEN" and ph[3] == "1" and res.get("panel_go") and not po.get("idle", True) and po.get("alpha", 0) > 0.95 and po.get("gate_at") == 0
+          and not ol.get("idle", True) and ol.get("alpha", 0) > 0.95 and ol.get("landing")
+          and res.get("far_shown") is False and res.get("near_shown") is True
+          and ls_.get("between", 0) >= 3 and lt22(ls_.get("at_move"), 3) and lr.get("between", 0) >= 3 and lt22(lr.get("at_move"), 3)
+          and rd.get("samples", 0) > 5 and lt22(rd.get("max_off_cm"), 3.01) and rd.get("at", {}).get("alpha", 0) > 0.95 and rd.get("at", {}).get("landing") is False
+          and len(rd.get("lit", [])) == 1 and rd["lit"][0] == rd.get("at", {}).get("at"))
     step_result("lift22", ok, **res)
 
 
+def doorways22(d):
+    """each tower lift's car doorway against its landing's at the lobby, both open: the open leaves' inner edges along y, the car's from its
+    leaves' bounds (the car line), the landing's from its two leaves' components (tagged TowerLiftDoor24) by the lift's door"""
+    g = G["gen"]; out = {}
+    leaves = list(g.get_components_by_tag(unreal.StaticMeshComponent, "TowerLiftDoor24"))
+    for i_, x in cars22().items():
+        D = d["lifts"][i_]["door"]
+        mine = [c_ for c_ in leaves if abs(c_.get_world_location().y - D.y) < 75 and abs(c_.get_world_location().x - D.x) < 80 and c_.get_world_location().z < 300]
+        ys = sorted((c_.get_world_location().y, c_.get_world_scale().y * 50.0) for c_ in mine)
+        land = [round(ys[0][0] + ys[0][1], 1), round(ys[-1][0] - ys[-1][1], 1)] if len(ys) == 2 else None
+        out[i_] = {"landing": land, "car": [x["gap_lo"], x["gap_hi"]], "door_off": x["door_off"], "door_half": x["door_half"]}
+    return out
+
+
 def step_towerlift22():
-    """the list of 2026-12-03 (items 12, 18, 19) in a tower: both lifts have their cars; with her by the stair, both shut their doors by
-    themselves within a few seconds (3 s for the step) and stand shut at once; called, the express opens again; the lobby's boxes have no two
-    faces on one plane (the probe); a picture of the lobby's rooms facing the lifts"""
+    """the list of 2026-12-03 (items 12, 18, 19) in a tower, the shut time 3 s for the step: both lifts have their cars, each car's doorway
+    on its landing's (the open leaves' inner edges, measured on the components, within 20 cm of the landing's open leaves'; the car centred on
+    its shaft had them 35 and 115 cm off); her standing between both doorways keeps both open past the 3 s; from her stepping to the stair
+    both shut by themselves in the set time, the gates at the lobby then colliding; called, the express opens again; standing inside it keeps
+    it open, and once out it shuts in the set time; the tower hidden for a capture hides the cars; the lobby's boxes have no two faces on one
+    plane and no seam between boxes that met as laid, where the boxes as laid (what rd.TowerInset22 0 draws) have such pairs; a picture of
+    the lobby's rooms facing the lifts"""
     res = {}
     yield from tower24_in()
     g = G["gen"]; d = tower24(); quiet(True)
     try:
         g.set_editor_property("lift_shut_override22", 3.0)
-        H_ = d["tower"]["storey"]
         res["cars"] = cars22()
-        put(V(d["lifts"][0]["door"].x + 600, d["lifts"][0]["door"].y + 400, 0), yaw=180.0, z=0.0); yield from wait(0.5)
+        D0, D1 = d["lifts"][0]["door"], d["lifts"][1]["door"]
+        stair = V(D0.x + 600, D0.y + 400, 0)
+        # (each lift called to the lobby or opened there by F, if it is elsewhere or shut itself before the step)
+        for i_ in (0, 1):
+            x = cars22()[i_]
+            if x["at"] != 0 or x["idle"]:
+                Dd = d["lifts"][i_]["door"]; put(V(Dd.x + 120, Dd.y, 0), yaw=180.0, z=0.0); yield from wait(0.6); g.interact_nearest(G["pawn"].get_actor_location())
+        # (her between both doorways (75 cm from each): both kept open past the set seconds)
+        put(V(D0.x + 60, (D0.y + D1.y) * 0.5, 0), yaw=180.0, z=0.0)
         t1 = now()
-        while now() - t1 < 12 and not all(x["idle"] for x in cars22().values()): yield from wait(0.25)
+        while now() - t1 < 40 and not all(x["at"] == 0 and not x["moving"] and x["alpha"] > 0.95 for x in cars22().values()): yield from wait(0.25)
+        yield from wait(5.5)
+        res["doorway_kept"] = cars22()
+        res["doorways"] = doorways22(d)
+        # (from her stepping to the stair to both shut by themselves)
+        put(stair, yaw=180.0, z=0.0)
+        t1 = now(); first = {}
+        while now() - t1 < 10 and len(first) < 2:
+            for i_, x in cars22().items():
+                if x["idle"] and i_ not in first: first[i_] = round(now() - t1, 2)
+            yield from wait(0.1)
+        res["shut_after_s"] = first
         yield from wait(1.5)
-        res["both"] = cars22(); res["both_after_s"] = round(now() - t1, 1)
+        res["both"] = cars22()
+        # (called, the express opens again)
         E = d["lifts"][1]
         put(V(E["door"].x + 120, E["door"].y, 0), yaw=180.0, z=0.0); yield from wait(0.6)
         res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.6)
         res["express_opened"] = cars22().get(1)
-        cp = [str(l) for l in g.get_tower_coplanar22()]
-        res["coplanar"] = cp[0]; res["pairs"] = cp[1:12]
+        # (inside it: kept open; out by the stair: shut in the set time)
+        k1 = cars22()[1]; put(V(k1["c"].x, k1["c"].y, 0), z=0.0); yield from wait(5.5)
+        res["inside_kept"] = cars22()[1]
+        put(stair, yaw=180.0, z=0.0)
+        res["inside_then_out_s"] = yield from until22(1, lambda x: x["idle"], 10.0)
+        # (the tower hidden for the city's capture: its cars too)
+        g.set_tower_hidden24(True); res["hidden_shown"] = [x["shown"] for _, x in sorted(cars22().items())]
+        g.set_tower_hidden24(False); res["unhidden_shown"] = [x["shown"] for _, x in sorted(cars22().items())]
+        # (the lobby's faces on one plane and its seams, as drawn; and as laid, the probe shown to find the pairs)
+        cp = [str(l) for l in g.get_tower_coplanar22(False)]; cl = [str(l) for l in g.get_tower_coplanar22(True)]
+        res["coplanar"] = cp[0]; res["pairs"] = cp[1:12]; res["coplanar_as_laid"] = cl[0]; res["pairs_as_laid"] = cl[1:6]
         G["pawn"].set_actor_hidden_in_game(True)
-        put(V(d["lifts"][0]["door"].x + 300, d["lifts"][0]["door"].y, 0), yaw=0.0, z=0.0)
+        put(V(D0.x + 300, D0.y, 0), yaw=0.0, z=0.0)
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0.0)); yield from wait(0.8)
         shot("towerlift22_lobby", "1280x720"); yield from rwait(1.2)
         G["pawn"].set_actor_hidden_in_game(False)
@@ -12343,10 +12473,21 @@ def step_towerlift22():
     finally:
         try: G["gen"].set_editor_property("lift_shut_override22", -1.0)
         except Exception: pass
+        try: G["gen"].set_tower_hidden24(False)
+        except Exception: pass
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
-    both = res.get("both", {}); cp = (res.get("coplanar") or "coplanar|-1|-1|0").split("|")
-    ok = ("error" not in res and len(both) == 2 and all(x["idle"] and x["alpha"] < 0.01 and x.get("parts", 0) >= 12 for x in both.values())
-          and (res.get("express_opened") or {}).get("alpha", 0) > 0.95 and int(cp[1]) == 0 and int(cp[3]) > 50)
+    both, dk, sa, dw = res.get("both") or {}, res.get("doorway_kept") or {}, res.get("shut_after_s") or {}, res.get("doorways") or {}
+    cp = (res.get("coplanar") or "coplanar|-1|-1|0|-1|0").split("|"); cl = (res.get("coplanar_as_laid") or "coplanar|0|0|0|0|1").split("|")
+    eo, ik = res.get("express_opened") or {}, res.get("inside_kept") or {}
+    def near(a, b_): return a is not None and b_ is not None and abs(a - b_) <= 20.0
+    ok = ("error" not in res and len(both) == 2 and len(dk) == 2 and all(not x["idle"] and x["alpha"] > 0.95 for x in dk.values())
+          and len(sa) == 2 and all(2.6 <= v <= 4.5 for v in sa.values())
+          and all(x["idle"] and x["alpha"] < 0.01 and x["gate_at"] == 1 and x.get("parts", 0) >= 12 for x in both.values())
+          and eo.get("alpha", 0) > 0.95 and eo.get("gate_at") == 0
+          and not ik.get("idle", True) and ik.get("alpha", 0) > 0.95 and 2.6 <= res.get("inside_then_out_s", 0) <= 4.5
+          and res.get("hidden_shown") == [False, False] and res.get("unhidden_shown") == [True, True]
+          and len(dw) == 2 and all(v["landing"] and near(v["car"][0], v["landing"][0]) and near(v["car"][1], v["landing"][1]) for v in dw.values())
+          and int(cp[1]) == 0 and int(cp[4]) == 0 and int(cp[3]) > 50 and int(cl[1]) > 0)
     step_result("towerlift22", ok, **res)
 
 
@@ -12358,8 +12499,59 @@ def clerks22():
     S = section()
     for l in (S.get_clerks22() if S else []):
         q = str(l).split("|")
-        out.append({"bld": int(q[1]), "kind": q[2], "post": V(float(q[3]), float(q[4]), 0), "yaw": float(q[5]), "counter": V(float(q[6]), float(q[7]), 0), "cyaw": float(q[8]), "desk": int(q[9])})
+        c = {"bld": int(q[1]), "kind": q[2], "post": V(float(q[3]), float(q[4]), 0), "yaw": float(q[5]), "counter": V(float(q[6]), float(q[7]), 0), "cyaw": float(q[8]), "desk": int(q[9])}
+        if len(q) > 19:          # (the bank's desk: its measured footprint, the way in, the door's tile, its mesh)
+            c.update({"fc": V(float(q[10]), float(q[11]), 0), "depth": float(q[12]), "width": float(q[13]), "in": V(float(q[14]), float(q[15]), 0),
+                      "door_tile": V(float(q[16]), float(q[17]), 0), "mesh": q[18], "on_cross": q[19] == "1"})
+        out.append(c)
     return out
+
+
+def structures22(v):
+    """the town built Immersive (0) or Closed (1) where she stands, by the game's own save and load (rebuild_town builds Brokenspire's town, not
+    the wild town she stands in); the mode it had (yield from)"""
+    set_structures17(-1)
+    was = G["gen"].get_structures17()
+    if was != v:
+        G["gen"].set_structures17(v, True); yield from rwait(3.0); refresh()
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    return was
+
+
+def desk_box22(c):
+    """the bank desk's instance nearest its footprint and its box in the instance's frame (the mesh's own bounds): (transform, min, max) or None"""
+    best = None
+    comps = isms(section())
+    for pass_ in range(2):
+        for comp in comps:
+            m = comp.get_editor_property("static_mesh")
+            if not m or m.get_name() != c["mesh"]: continue
+            for i in range(comp.get_instance_count()):
+                t = comp.get_instance_transform(i, True); t = t[-1] if isinstance(t, tuple) else t
+                d = dist2(t.translation, c["fc"])
+                if d < 400 and (best is None or d < best[0]):
+                    bb = m.get_bounding_box(); best = (d, t, bb.min, bb.max)
+        if best or pass_: break
+        comps = [cc for a in GS.get_all_actors_of_class(G["w"], unreal.Actor) for cc in a.get_components_by_class(unreal.InstancedStaticMeshComponent)]
+    return best[1:] if best else None
+
+
+def gap_to_box22(t, lo, hi, p):
+    """how far a world point stands outside an instance's box (its frame's box, measured back in the world; < 0: inside, by its depth)"""
+    q = t.inverse_transform_location(V(p.x, p.y, (lo.z + hi.z) * 0.5))
+    cx, cy = min(max(q.x, lo.x), hi.x), min(max(q.y, lo.y), hi.y)
+    if lo.x < q.x < hi.x and lo.y < q.y < hi.y:
+        s = t.scale3d
+        return -min((q.x - lo.x) * abs(s.x), (hi.x - q.x) * abs(s.x), (q.y - lo.y) * abs(s.y), (hi.y - q.y) * abs(s.y))
+    w = t.transform_location(V(cx, cy, q.z))
+    return dist2(w, p)
 
 
 def keeper_of22(b):
@@ -12413,50 +12605,94 @@ def step_clerk22():
 
 def step_bank22():
     """the list of 2026-12-03 (item 17): "in the bank, the storage clerk should be standing behind a receptionist desk with a computer on it":
-    Heaven's bank (its storehouse): the reception desk laid with its monitor, keyboard and computer (four pieces), its keeper 1.1 m behind it
-    facing the door, still there after 30 s; from before the desk F reaches the keeper (her stash's panel opens) and the desk does not stop
-    the way to the vault at the back (a tile path from the door to the stash); a picture of the desk from the door"""
+    Heaven's bank (its storehouse), Immersive: the reception desk laid with its monitor, keyboard and computer (four pieces); the desk's
+    instance (its mesh's own box in the world) off the door's lane (the tile row from the door in, 150 cm each side of its line); its keeper
+    still at his post after 30 s, his body (34 cm) clear of the desk's box, facing the door's wall (within 20 degrees) with the door before him
+    (within 60); from before the desk F reaches the keeper (her stash's panel opens); the way in: a tile path from the door to the vault's
+    chest (a real path, more than none) and her body swept along it, every step of it walked, to the chest; a picture of the desk"""
     g = G["gen"]; res = {}; quiet(True)
     try:
         S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
         g.set_town_hour(12.0)
         B = [c for c in clerks22() if c["kind"] == "storehouse"]
-        res["banks"] = len(B)
-        if B:
-            c = B[0]; res["bank"] = {"desk_pieces": c["desk"], "keeper_to_desk_cm": round(dist2(c["post"], c["counter"]))}
+        res["banks"] = len(B); res["desks"] = len([c for c in B if "fc" in c])
+        c = next((c for c in B if "fc" in c), None)
+        if c:
+            i_ = c["in"]; ac = V(i_.y, -i_.x, 0)
+            res["bank"] = {"bld": c["bld"], "desk_pieces": c["desk"], "depth": c["depth"], "width": c["width"], "on_cross_lane": c["on_cross"]}
+            box = desk_box22(c)
+            res["desk_found"] = bool(box)
+            if box:
+                t, lo, hi = box
+                # (the box's corners in the world, across the door's line: none inside its 150 cm strip)
+                cs = [t.transform_location(V(x, y, lo.z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y)]
+                acr = [(p_.x - c["door_tile"].x) * ac.x + (p_.y - c["door_tile"].y) * ac.y for p_ in cs]
+                res["desk_off_door_line_cm"] = round(min(abs(v) for v in acr) if min(acr) * max(acr) > 0 else -min(abs(min(acr)), abs(max(acr))), 1)
             yield from rwait(30.0)
-            f = keeper_of22(c); res["keeper"] = {"found": bool(f), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
-            d = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n_ = math.hypot(d.x, d.y) or 1.0
-            # (the desk is about 2 m deep: she stands 1.5 m before its middle's front, at its storage spot)
-            st = V(c["counter"].x + d.x / n_ * 170, c["counter"].y + d.y / n_ * 170, 0)
-            put(st, yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0); yield from wait(0.8)
+            f = keeper_of22(c)
+            a = next((t_ for t_ in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if f and t_ and dist2(t_.get_actor_location(), f["at"]) < 5), None)
+            kp = {"found": bool(a), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
+            if a:
+                L = a.get_actor_location(); yaw = a.get_actor_rotation().yaw
+                out_yaw = math.degrees(math.atan2(-i_.y, -i_.x))
+                bl = next((b_ for b_ in blds() if b_["i"] == c["bld"]), None)
+                kp["yaw_off_out"] = round(abs((yaw - out_yaw + 180) % 360 - 180), 1)
+                if bl: kp["yaw_off_door"] = round(abs((yaw - math.degrees(math.atan2(bl["door"].y - L.y, bl["door"].x - L.x)) + 180) % 360 - 180), 1)
+                if box: kp["gap_to_desk_cm"] = round(gap_to_box22(box[0], box[1], box[2], L) - 34.0, 1)
+            res["keeper"] = kp
+            # (she stands at the desk's storage spot: its measured front and 40 cm before it)
+            st = V(c["fc"].x - i_.x * (c["depth"] * 0.5 + 45), c["fc"].y - i_.y * (c["depth"] * 0.5 + 45), 0)
+            put(st, yaw=math.degrees(math.atan2(i_.y, i_.x)), z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.8)
             res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.6)
             res["panel_open"] = g.is_town_panel_open()
             if g.is_town_panel_open(): g.close_town_panel(); yield from wait(0.3)
-            put(V(c["counter"].x + d.x / n_ * 400, c["counter"].y + d.y / n_ * 400, 0), yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0)
+            # ---- the way to the vault: the tile path from the door's tile to the tile before the chest, and her body swept along it
+            ss = [p_ for p_ in spots() if p_["kind"] in ("stash", "Stash", "TS_Stash") and p_["bld"] == c["bld"]]
+            vault = max(ss, key=lambda p_: dist2(p_["at"], c["door_tile"])) if ss else None
+            if vault and dist2(vault["at"], c["fc"]) > 250:
+                ap = V(vault["at"].x - i_.x * 300, vault["at"].y - i_.y * 300, 0)
+                path = list(S.find_path_world(V(c["door_tile"].x, c["door_tile"].y, 0), ap))
+                res["path_to_stash"] = len(path)
+                if path:
+                    put(V(c["door_tile"].x, c["door_tile"].y, 0), z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+                    short = []
+                    for q_ in path[1:] + [V(vault["at"].x, vault["at"].y, 0)]:
+                        cur = G["pawn"].get_actor_location()
+                        want = dist2(cur, q_); got = sweep_to(cur, q_)
+                        short.append(round(want - got, 1))
+                    res["sweep_short_cm"] = short[:-1]
+                    res["chest_left_cm"] = short[-1] if short else None
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+            else: res["vault"] = "none apart from the desk's"
+            put(V(c["fc"].x - i_.x * 450, c["fc"].y - i_.y * 450, 0), yaw=math.degrees(math.atan2(i_.y, i_.x)), z=0.0)
             G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
             shot("bank22_desk", "1280x720"); yield from rwait(1.2)
             G["pawn"].set_actor_hidden_in_game(False)
-            stash = next((p for p in spots() if p["kind"] in ("stash", "Stash", "TS_Stash") and p["bld"] == c["bld"]), None)
-            if stash:
-                bl = next((b for b in blds() if b["i"] == c["bld"]), None)
-                res["path_to_stash"] = len(S.find_path_world(V(bl["door"].x, bl["door"].y, 0), stash["at"])) if bl and hasattr(S, "find_path_world") else None
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         G["pawn"].set_actor_hidden_in_game(False); quiet(False)
-    bk = res.get("bank", {}); kp = res.get("keeper", {})
-    ok = ("error" not in res and res.get("banks", 0) >= 1 and bk.get("desk_pieces") == 4 and 90 <= bk.get("keeper_to_desk_cm", 0) <= 130 and kp.get("found")
-          and kp.get("off_post_cm", 999) <= 80 and res.get("panel_open") and res.get("path_to_stash") not in (0,))
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    bk = res.get("bank", {}); kp = res.get("keeper", {}); pts = res.get("path_to_stash")
+    ok = ("error" not in res and res.get("banks", 0) >= 1 and res.get("desks", 0) >= 1 and bk.get("desk_pieces") == 4 and res.get("desk_found")
+          and res.get("desk_off_door_line_cm", -1) >= 150 and kp.get("found") and kp.get("off_post_cm", 999) <= 80 and kp.get("gap_to_desk_cm", -1) >= 0
+          and kp.get("yaw_off_out", 999) <= 20 and kp.get("yaw_off_door", 999) <= 60 and res.get("panel_open")
+          and isinstance(pts, int) and pts > 0 and res.get("sweep_short_cm") is not None and max(res["sweep_short_cm"] or [0]) <= 15
+          and res.get("chest_left_cm") is not None and res["chest_left_cm"] <= 150)
     step_result("bank22", ok, **res)
 
 
 def step_hush22():
     """the list of 2026-12-03 (item 13): "in heaven, when the door is closed, it should shut out the sounds of the city ambience": in Heaven by
-    day, in the street the city's share 1; inside a home with its door shut the share eases to 0.15 within 3 s and the city loop's volume falls
-    with it; the door opened, back to 1 within 3 s; with rd.CityHush22 1 the share stays 1 indoors (the old rule)"""
+    day, in the street the city's share 1; inside a home with its door open 1; the door shut (its leaf home), 0.7 s after it the share on its
+    way (between its two ends: eased, not jumped), within 3 s 0.15 and the city loop's volume fallen with it; the door opened, 0.7 s after on
+    its way back, within 3 s 1; with rd.CityHush22 1 the share stays 1 indoors (the old rule); Closed Structures: in a home's level the share
+    0.15, out of it 1"""
     g = G["gen"]; res = {}; quiet(True)
     def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CityHush22 {v}")
     try:
@@ -12466,18 +12702,7 @@ def step_hush22():
         res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
         # (Immersive: a home's own door; Closed Structures after, its inside a level of its own. The mode switched where she stands by the
         # game's own save and load: rebuild_town builds Brokenspire's town, not the wild town she stands in)
-        def built22():
-            t0 = time.time(); calm = None
-            while time.time() - t0 < 240:
-                S_ = section()
-                ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
-                if not ok_: calm = None
-                elif calm is None: calm = time.time()
-                elif time.time() - calm > 2.0: break
-                yield from rwait(0.5); refresh()
-        set_structures17(-1)
-        res["structures_was"] = g.get_structures17()
-        g.set_structures17(0, True); yield from rwait(3.0); refresh(); yield from built22(); g = G["gen"]; S = section()
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
         g.set_town_hour(12.0)
         homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
         b = homes[0]
@@ -12486,19 +12711,35 @@ def step_hush22():
         def door_to(want):
             n_ = 0
             while S.is_target_open(True, di) != want and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.5)
+        def door_now(want):
+            """pushed once, and waited for: open (its target), or shut with its leaf home (the hush's aim turns there); the seconds it took"""
+            t0 = time.time()
+            if S.is_target_open(True, di) != want: S.push_door(di, G["pawn"].get_actor_location())
+            while time.time() - t0 < 8:
+                if want and S.is_target_open(True, di): break
+                if not want and not S.is_target_open(True, di) and S.get_door_open_alpha(di) <= 0.02: break
+                yield
+            return round(time.time() - t0, 2)
         c = b["c"]; put(V(c.x, c.y, 0), z=0.0); yield from wait(0.5)
-        yield from door_to(False)
-        yield from rwait(3.5)
-        res["inside_shut"] = {"in": S.town_building_at(G["pawn"].get_actor_location()) == b["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
         yield from door_to(True)
         yield from rwait(3.5)
+        res["inside_open0"] = {"hush": round(g.get_city_hush22(), 2)}
+        res["shut_s"] = yield from door_now(False)
+        yield from rwait(0.7)
+        res["inside_shutting"] = {"hush": round(g.get_city_hush22(), 2)}
+        yield from rwait(3.0)
+        res["inside_shut"] = {"in": S.town_building_at(G["pawn"].get_actor_location()) == b["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        res["open_s"] = yield from door_now(True)
+        yield from rwait(0.7)
+        res["inside_opening"] = {"hush": round(g.get_city_hush22(), 2)}
+        yield from rwait(3.0)
         res["inside_open"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
         yield from door_to(False)
         cv(1); yield from rwait(3.5)
         res["old_rule"] = {"hush": round(g.get_city_hush22(), 2)}
         cv(0.15)
         # (Closed Structures: F at a home's door takes her into its level; the city shut out there; F at its door again, out: the city back)
-        g.set_structures17(1, True); yield from rwait(3.0); refresh(); yield from built22(); g = G["gen"]; g.set_town_hour(12.0)
+        yield from structures22(1); g = G["gen"]; g.set_town_hour(12.0)
         en = [e for e in enterable17() if (next((x for x in blds() if x["i"] == e["i"]), {}) or {}).get("kind") == "home"]
         res["closed_homes"] = len(en)
         if en:
@@ -12526,7 +12767,10 @@ def step_hush22():
         quiet(False)
     st, ish, iop = res.get("street", {}), res.get("inside_shut", {}), res.get("inside_open", {})
     ci, co = res.get("closed_in", {}), res.get("closed_out", {})
-    ok = ("error" not in res and st.get("hush", 0) > 0.95 and ish.get("in") and ish.get("hush", 1) < 0.2 and ish.get("vol", 1) < st.get("vol", 0) * 0.3
+    sh, op = res.get("inside_shutting", {}).get("hush", 0), res.get("inside_opening", {}).get("hush", 0)
+    ok = ("error" not in res and st.get("hush", 0) > 0.95 and res.get("inside_open0", {}).get("hush", 0) > 0.95
+          and 0.2 < sh < 0.95 and 0.2 < op < 0.95
+          and ish.get("in") and ish.get("hush", 1) < 0.2 and ish.get("vol", 1) < st.get("vol", 0) * 0.3
           and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9
           and ci.get("in") and ci.get("hush", 1) < 0.2 and co.get("in", 0) < 0 and co.get("hush", 0) > 0.9)
     step_result("hush22", ok, **res)

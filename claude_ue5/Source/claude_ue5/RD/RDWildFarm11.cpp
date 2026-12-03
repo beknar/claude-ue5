@@ -389,9 +389,13 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 		Pv->RegisterComponent();
 		UStaticMeshComponent* Leaf = NewObject<UStaticMeshComponent>(C);
 		Leaf->SetMobility(EComponentMobility::Movable);
-		Leaf->SetStaticMesh(Dp->Mesh);
+		// (the list of 2026-12-03, PR #185's review: the wilds' houses take the town's painted door ("<piece>.D22", its mesh and fit) as the town's do)
+		extern bool RDDoorMat22();
+		const FRDPiece* Dl = Dp;
+		if (RDDoorMat22()) if (const FRDPiece* Ps = Piece(FName(*(Pn(TEXT("Door")).ToString() + TEXT(".D22"))))) if (Ps->Mesh) Dl = Ps;
+		Leaf->SetStaticMesh(Dl->Mesh);
 		Leaf->SetupAttachment(Pv);
-		Leaf->SetRelativeTransform(Dp->Adjust);
+		Leaf->SetRelativeTransform(Dl->Adjust);
 		if (Dp->Material) Leaf->SetMaterial(0, Dp->Material);
 		Leaf->RegisterComponent();
 		C->PlaceProps.Add(Leaf);

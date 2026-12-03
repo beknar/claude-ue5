@@ -30,17 +30,29 @@ struct FRDLiftCar22
 	UMaterialInterface* ButtonOn = nullptr;
 	int32 Lit = -2;
 	float Z = -1e9f, Alpha = -1.f;
+	/** how far its doors stand open (0..1), eased by its lift's tick: the landing's at a floor with landing doors, its own where there are
+	 *  none (a home's roof); the car leaves only once it is 0 (PR 5's review: its leaves had snapped shut in one frame as it left) */
+	float OpenAlpha = 0.f;
+	/** its floor's middle (x, y), its inner half width, its doorway's offset across from the middle; shown (hidden far from her or for a capture) */
+	FVector Center = FVector::ZeroVector;
+	float Half = 0.f, DoorOff = 0.f;
+	bool bShown = true;
 };
 
 /** a car made round a shaft: Center its floor's middle at z 0 (x, y in the world), Out the way out through its doors, Half its inner half
- *  width, H its height to the ceiling, Floors the buttons; Mats: walls, ceiling (lit), button off, button on, rail and frame. Tag on each part. */
+ *  width, H its height to the ceiling, Floors the buttons; Mats: walls, ceiling (lit), button off, button on, rail and frame. Tag on each part.
+ *  DoorOff the doorway's middle across from the car's (along Cross(Up, Out)), DoorHalf its half width (< 0: the car's own, centred): the
+ *  tower's landings stand half a cell off their shaft's middle (PR 5's review: the car's jamb and leaves stood in the landing's opening). */
 void RDMakeLiftCar22(AActor* Owner, UStaticMesh* Box, const TArray<UMaterialInterface*>& Mats, const FVector& Center, const FVector& Out, float Half, float H,
-	int32 Floors, FName Tag, FRDLiftCar22& Car);
+	int32 Floors, FName Tag, FRDLiftCar22& Car, float DoorOff = 0.f, float DoorHalf = -1.f);
 /** the car laid at the platform's height Z, its doors open by Alpha (0 shut, 1 open), the button of floor Lit lit (-1: none) */
 void RDPlaceLiftCar22(FRDLiftCar22& Car, float Z, float Alpha, int32 Lit);
+/** its parts and light shown or hidden (PR 5's review: each car ~18 components and a movable light, drawn however far she was) */
+void RDShowLiftCar22(FRDLiftCar22& Car, bool bShow);
 /** its parts taken away */
 void RDDestroyLiftCar22(FRDLiftCar22& Car);
-/** for the tests: "car|<parts>|<z of its floor>|<ceiling z>|<doors' gap cm>|<lit>" */
+/** for the tests: "car|<parts>|<z of its floor>|<ceiling z>|<doors' gap cm>|<lit>|<shown>|<middle x>|<y>|<out x>|<y>|<half>|<door off>|<door half>|<gap's
+ *  low edge>|<high edge>" (the gap's edges along Across in the world: dot of the leaves' inner edges with Across) */
 FString RDLiftCarLine22(const FRDLiftCar22& Car);
 /** the list of 2026-12-03 (item 20, RDList22e.cpp): a tower's design: its floor's cells, its floors (least, most), its storey's height, its facade
  *  (0 the glass curtain, 1 ribbon windows, 2 brick with punched windows, 3 glass between fins, 4 a concrete grid, 5 tiles with tall windows), its

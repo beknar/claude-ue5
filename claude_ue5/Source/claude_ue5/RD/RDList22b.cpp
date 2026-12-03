@@ -1,7 +1,8 @@
 // The user's list of 2026-12-03 (docs/improvements22.txt, its plan docs/improvements22_plan.md), PR 4: the towns' looks.
 //  - item 15: Heaven's buildings in nine facings by their kind (RDHeavenFacing22; their pieces "Modern" to "Modern9", 957 facings; their
 //    surfaces textured by the world's position, heaven_kit.py's M_HV_Surface22)
-//  - item 14: the houses' doors in a material of their own (the door's leaf takes its piece's Material: AddTownDoor; 957 doors)
+//  - item 14: the houses' doors painted: the leaf takes "<piece>.D22" (957 doors: a copy of the door's mesh with its wood painted, and for the
+//    thatch house the timber door's planks fitted to its box) in the town (AddTownDoor) and the wilds (WildKitBuilding)
 
 #include "RD/RDTown.h"
 #include "RD/RDList22.h"
