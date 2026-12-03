@@ -443,7 +443,18 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") TArray<FString> GetCastleShapeLines() const;
 	/** the containers' building (-1 none) and where each townsperson stands or walks (role, the point, the building, wander
 	 *  radius cm) */
-	struct FTownPost { ERDTownRole Role = ERDTownRole::Townsfolk; FVector At = FVector::ZeroVector; float Yaw = 0.f; int32 Bld = -1; float Wander = 0.f; int32 Index = 0; };
+	/** (the list of 2026-12-03, items 16, 17: bKeepAt22, kept where posted though the tile holds furniture (a clerk behind a counter), and given
+	 *  no round of work) */
+	struct FTownPost { ERDTownRole Role = ERDTownRole::Townsfolk; FVector At = FVector::ZeroVector; float Yaw = 0.f; int32 Bld = -1; float Wander = 0.f; int32 Index = 0; bool bKeepAt22 = false; };
+	/** the list of 2026-12-03 (items 16, 17), for the tests: each Heaven shop's, store's and bank's keeper's post and its counter or desk:
+	 *  "clerk|<bld>|<kind>|<post x>|<post y>|<yaw>|<counter x>|<counter y>|<counter yaw>|<desk pieces>" (RDList22d.cpp) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetClerks22() const { return Clerks22; }
+	TArray<FString> Clerks22;
+	/** the list of 2026-12-03 (items 16, 17): a Heaven keeper's post set behind its counter or desk (RDList22d.cpp); the bank's reception desk with
+	 *  its computer laid beside the way in (its service's furnishing) */
+	void Clerk22(int32 BI, FTownPost& P);
+	void BankDesk22(int32 BI, int32 RI);
+	FTransform BankDeskAt22(int32 BI) const;
 	TArray<FTownPost> TownPosts;
 	/** the building a world point is in (-1: outdoors) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") int32 TownBuildingAt(FVector Location) const;

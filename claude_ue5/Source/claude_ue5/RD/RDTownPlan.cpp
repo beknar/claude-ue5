@@ -145,7 +145,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
 	Pickups.Reset();
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
-	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
+	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
 	CastleHallRoom = -1; CastleBld = -1; CastleTowers.Reset(); CastleStairTower = -1;
 	FRDTFrame F; F.O = FMath::Max(4, (N - 160) / 2); F.S = N - 2 * F.O; F.G = R.RandRange(0, 3);
 	const int32 S = F.S;
@@ -1240,10 +1240,10 @@ void ARDSection::PlanTown(FRandomStream& R)
 			{
 			case TK_Smithy: Post(ERDTownRole::Smith, Inside); break;
 			// (Heaven's market and shops: the clerk behind the checkout, beside the door's way in (phase 21))
-			case TK_Store: Post(ERDTownRole::Trader, Generator->TownPlan == 5 ? Inside + FVector(In_.Y, -In_.X, 0.f) * (ShopSide21(BI) * 230.f) : Inside); break;
+			case TK_Store: Post(ERDTownRole::Trader, Generator->TownPlan == 5 ? Inside + FVector(In_.Y, -In_.X, 0.f) * (ShopSide21(BI) * 230.f) : Inside); if (Generator->TownPlan == 5) Clerk22(BI, TownPosts.Last()); break;
 			case TK_Healer: Post(ERDTownRole::Healer, Inside); break;
 			case TK_Temple: Post(ERDTownRole::Priest, Inside + In_ * 300.f); break;
-			case TK_Storehouse: Post(ERDTownRole::Keeper, Inside); break;
+			case TK_Storehouse: Post(ERDTownRole::Keeper, Inside); if (Generator->TownPlan == 5) Clerk22(BI, TownPosts.Last()); break;
 			case TK_Tavern: Post(ERDTownRole::Innkeeper, Inside); Post(ERDTownRole::Drunk, Ctr + (Ctr - Inside).GetSafeNormal2D() * 120.f); Post(ERDTownRole::Scholar, Inside + In_ * 220.f + FVector(In_.Y, -In_.X, 0) * 220.f); break;
 			case TK_Barracks: for (int32 K = 0; K < 3; ++K) Post(ERDTownRole::Soldier, Ctr + FVector(In_.Y, -In_.X, 0) * (K - 1) * 280.f, 0.f, K); break;
 			// (outside, beside the door, not before it: F at the door must reach the door)
@@ -1261,7 +1261,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 			case TK_Study: Post(ERDTownRole::Pilgrim, Ctr, 150.f, 10 + BI); break;
 			// (Heaven: office workers at their desks, a clerk in each shop)
 			case TK_SkyTower: case TK_Office: Post(ERDTownRole::Worker, Ctr, 300.f, 10 + BI); break;
-			case TK_Shop: Post(ERDTownRole::Worker, Generator->TownPlan == 5 ? Inside + FVector(In_.Y, -In_.X, 0.f) * (ShopSide21(BI) * 230.f) : Inside, 0.f, 30 + BI); break;
+			case TK_Shop: Post(ERDTownRole::Worker, Generator->TownPlan == 5 ? Inside + FVector(In_.Y, -In_.X, 0.f) * (ShopSide21(BI) * 230.f) : Inside, 0.f, 30 + BI); if (Generator->TownPlan == 5) Clerk22(BI, TownPosts.Last()); break;
 			case TK_Meditation: Post(ERDTownRole::Pilgrim, Ctr + FVector(In_.Y, -In_.X, 0) * 230.f, 0.f, 10 + BI); Post(ERDTownRole::Pilgrim, Ctr - FVector(In_.Y, -In_.X, 0) * 230.f, 0.f, 30 + BI); break;
 			case TK_Monastery: Post(ERDTownRole::Monk, Inside, 0.f, 0); Post(ERDTownRole::Monk, Ctr, 600.f, 1); Post(ERDTownRole::Monk, TileWorld(B.DoorTile) - In_ * 300.f, 3500.f, 2); Post(ERDTownRole::Monk, TileWorld(B.DoorTile) - In_ * 300.f, 3500.f, 3); break;
 			case TK_Cathedral:
@@ -1764,7 +1764,7 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	case TK_Shop: if (bShop21) Service(TS_Counter, NAME_None, Checkout21.GetLocation(), FaceDoor); break;          // (phase 21: F at a shop's checkout opens its store)
 	case TK_Healer: Service(TS_Basin, TEXT("Fountain"), Back, FaceDoor); break;
 	case TK_Temple: Service(TS_Altar, NAME_None, Back, FaceDoor); break;
-	case TK_Storehouse: Service(TS_Stash, TEXT("Town.StashChest"), Back, FaceDoor); break;
+	case TK_Storehouse: Service(TS_Stash, TEXT("Town.StashChest"), Back, FaceDoor); if (Generator->TownPlan == 5) BankDesk22(BI, RI); break;          // (the list of 2026-12-03: Heaven's bank's desk)
 	case TK_Smithy: case TK_Workshop:
 	{
 		// (the forge city's workshops (2026-11-07): the smithy's round for their workers, no service)

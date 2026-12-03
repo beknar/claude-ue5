@@ -294,8 +294,12 @@ void ARDDungeonGenerator::TickCitySound22(float Dt, const FVector& Her, ARDSecti
 		else A->AdjustVolume(0.5f, Target);
 		return Target;
 	};
+	// (the list of 2026-12-03, item 13: "when the door is closed, it should shut out the sounds of the city ambience": inside a building whose
+	// every door is shut the city's loops are eased down to rd.CityHush22's share, and no horn or passing car is heard; a door opened, they come
+	// back (RDList22d.cpp's CityHushTarget22))
+	Hush22 = FMath::FInterpTo(Hush22, bOn ? CityHushTarget22(Her, S) : 1.f, Dt, 3.f);
 	FName Key = bNight && HasSound(TEXT("Heaven.CityNight")) ? FName(TEXT("Heaven.CityNight")) : FName(TEXT("Heaven.City"));
-	CityVol22 = Loop(CityAudio22, Key, bOn ? 1.f : 0.f, CityKey22);
+	CityVol22 = Loop(CityAudio22, Key, bOn ? Hush22 : 0.f, CityKey22);
 	// (the crowd: near the square and the market, by day)
 	float CrowdShare = 0.f;
 	if (bOn && !bNight && S)
@@ -304,8 +308,8 @@ void ARDDungeonGenerator::TickCitySound22(float Dt, const FVector& Her, ARDSecti
 		const float D = FVector::Dist2D(Sq, Her);
 		CrowdShare = 1.f - FMath::Clamp((D - CrowdReach22.X) / FMath::Max(CrowdReach22.Y - CrowdReach22.X, 1.f), 0.f, 1.f);
 	}
-	CrowdVol22 = Loop(CrowdAudio22, TEXT("Heaven.Crowd"), CrowdShare, CrowdKey22);
-	if (!bOn || !S) return;
+	CrowdVol22 = Loop(CrowdAudio22, TEXT("Heaven.Crowd"), CrowdShare * Hush22, CrowdKey22);
+	if (!bOn || !S || Hush22 < 0.6f) return;
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (a horn now and then from a car in the streets 15 to 80 m off; a car passing close by heard once a pass)
 	// (a wait longer than the range now allows is drawn again: the range was shortened)

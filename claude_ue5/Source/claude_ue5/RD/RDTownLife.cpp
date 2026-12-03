@@ -518,6 +518,8 @@ void ARDDungeonGenerator::SpawnTownLife()
 			for (int32 I = 0; I < Wk.Num(); ++I) if (Wk[I].Group == TW_Smithy && Wk[I].Bld == T->GetHomeBuilding()) Add(I);
 			break;
 		case ERDTownRole::Worker:
+			// (the list of 2026-12-03, item 16: Heaven's shop clerks keep to their counters: no round (it sent them to the square's chats))
+			if (TownPlan == 5 && S->TownBlds.IsValidIndex(T->GetHomeBuilding()) && (S->TownBlds[T->GetHomeBuilding()].Kind == TK_Shop || S->TownBlds[T->GetHomeBuilding()].Kind == TK_Store)) break;
 			// (the forge city's (2026-11-07): its workshop's anvil and fire, the nearest open forge on the square, a chat)
 			for (int32 I = 0; I < Wk.Num(); ++I) if (Wk[I].Group == TW_Smithy && Wk[I].Bld == T->GetHomeBuilding() && T->GetHomeBuilding() >= 0) Add(I);
 			Add(Nearest(P, [](const ARDSection::FTownWork& W) { return W.Group == TW_Smithy && W.Bld < 0; }, J, 12000.f));

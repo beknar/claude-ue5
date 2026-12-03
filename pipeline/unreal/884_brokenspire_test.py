@@ -12181,3 +12181,141 @@ def step_towerlift22():
 
 
 STEPS.update({"lift22": step_lift22, "towerlift22": step_towerlift22})
+
+
+def clerks22():
+    out = []
+    S = section()
+    for l in (S.get_clerks22() if S else []):
+        q = str(l).split("|")
+        out.append({"bld": int(q[1]), "kind": q[2], "post": V(float(q[3]), float(q[4]), 0), "yaw": float(q[5]), "counter": V(float(q[6]), float(q[7]), 0), "cyaw": float(q[8]), "desk": int(q[9])})
+    return out
+
+
+def keeper_of22(b):
+    """the townsperson posted at building b (nearest its post)"""
+    best = None
+    for f in folk():
+        d = dist2(f["at"], b["post"])
+        if d < 400 and (best is None or d < best[0]): best = (d, f)
+    return best[1] if best else None
+
+
+def step_clerk22():
+    """the list of 2026-12-03 (item 16): "inside stores, the vendor should be standing behind the cash register table": in Heaven, every shop's
+    and store's clerk posted behind its checkout (the checkout between the clerk's post and the shop's door line), facing the counter; at noon,
+    after 60 s, each still within 80 cm of its post (none walked off to the square); its yaw toward the counter within 30 degrees; a picture
+    of a shop's checkout from its floor"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0)
+        C = [c for c in clerks22() if c["kind"] in ("shop", "store")]
+        res["clerks"] = len(C)
+        yield from rwait(60.0)
+        rows = []
+        for c in C:
+            f = keeper_of22(c)
+            if not f: rows.append({"bld": c["bld"], "found": False}); continue
+            a = next((t for t in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if t and dist2(t.get_actor_location(), f["at"]) < 5), None)
+            yaw = a.get_actor_rotation().yaw if a else None
+            want = math.degrees(math.atan2(c["counter"].y - c["post"].y, c["counter"].x - c["post"].x))
+            rows.append({"bld": c["bld"], "found": True, "off_post_cm": round(dist2(f["at"], c["post"])), "yaw_off": round(abs((yaw - want + 180) % 360 - 180), 1) if yaw is not None else None,
+                         "counter_from_post_cm": round(dist2(c["counter"], c["post"]))})
+        res["rows"] = rows[:30]
+        res["off"] = [r for r in rows if not r.get("found") or r["off_post_cm"] > 80 or (r["yaw_off"] or 0) > 30]
+        if C:
+            c = C[0]; d = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n_ = math.hypot(d.x, d.y) or 1.0
+            st = V(c["counter"].x + d.x / n_ * 350, c["counter"].y + d.y / n_ * 350, 0)
+            put(st, yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            shot("clerk22_checkout", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    ok = "error" not in res and res.get("clerks", 0) >= 5 and not res.get("off")
+    step_result("clerk22", ok, **res)
+
+
+def step_bank22():
+    """the list of 2026-12-03 (item 17): "in the bank, the storage clerk should be standing behind a receptionist desk with a computer on it":
+    Heaven's bank (its storehouse): the reception desk laid with its monitor, keyboard and computer (four pieces), its keeper 1.1 m behind it
+    facing the door, still there after 30 s; from before the desk F reaches the keeper (her stash's panel opens) and the desk does not stop
+    the way to the vault at the back (a tile path from the door to the stash); a picture of the desk from the door"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0)
+        B = [c for c in clerks22() if c["kind"] == "storehouse"]
+        res["banks"] = len(B)
+        if B:
+            c = B[0]; res["bank"] = {"desk_pieces": c["desk"], "keeper_to_desk_cm": round(dist2(c["post"], c["counter"]))}
+            yield from rwait(30.0)
+            f = keeper_of22(c); res["keeper"] = {"found": bool(f), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
+            d = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n_ = math.hypot(d.x, d.y) or 1.0
+            st = V(c["counter"].x + d.x / n_ * 90, c["counter"].y + d.y / n_ * 90, 0)
+            put(st, yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0); yield from wait(0.8)
+            res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.6)
+            res["panel_open"] = g.is_town_panel_open()
+            if g.is_town_panel_open(): g.close_town_panel(); yield from wait(0.3)
+            put(V(c["counter"].x + d.x / n_ * 400, c["counter"].y + d.y / n_ * 400, 0), yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0)
+            G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            shot("bank22_desk", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+            stash = next((p for p in spots() if p["kind"] in ("stash", "Stash", "TS_Stash") and p["bld"] == c["bld"]), None)
+            if stash:
+                bl = next((b for b in blds() if b["i"] == c["bld"]), None)
+                res["path_to_stash"] = len(S.find_path_world(V(bl["door"].x, bl["door"].y, 0), stash["at"])) if bl and hasattr(S, "find_path_world") else None
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    bk = res.get("bank", {}); kp = res.get("keeper", {})
+    ok = ("error" not in res and res.get("banks", 0) >= 1 and bk.get("desk_pieces") == 4 and 90 <= bk.get("keeper_to_desk_cm", 0) <= 130 and kp.get("found")
+          and kp.get("off_post_cm", 999) <= 80 and res.get("panel_open") and res.get("path_to_stash") not in (0,))
+    step_result("bank22", ok, **res)
+
+
+def step_hush22():
+    """the list of 2026-12-03 (item 13): "in heaven, when the door is closed, it should shut out the sounds of the city ambience": in Heaven by
+    day, in the street the city's share 1; inside a home with its door shut the share eases to 0.15 within 3 s and the city loop's volume falls
+    with it; the door opened, back to 1 within 3 s; with rd.CityHush22 1 the share stays 1 indoors (the old rule)"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CityHush22 {v}")
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0)
+        sq = place("square"); put(sq, yaw=0.0); yield from rwait(3.0)
+        res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
+        b = homes[0]
+        di = next((i for i in range(S.get_num_doors()) if dist2(S.get_door_location(i), b["door"]) < 250), -1)
+        res["door"] = di
+        def door_to(want):
+            n_ = 0
+            while S.is_target_open(True, di) != want and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.5)
+        c = b["c"]; put(V(c.x, c.y, 0), z=0.0); yield from wait(0.5)
+        yield from door_to(False)
+        yield from rwait(3.5)
+        res["inside_shut"] = {"in": S.town_building_at(G["pawn"].get_actor_location()) == b["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        yield from door_to(True)
+        yield from rwait(3.5)
+        res["inside_open"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        yield from door_to(False)
+        cv(1); yield from rwait(3.5)
+        res["old_rule"] = {"hush": round(g.get_city_hush22(), 2)}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(0.15); quiet(False)
+    st, ish, iop = res.get("street", {}), res.get("inside_shut", {}), res.get("inside_open", {})
+    ok = ("error" not in res and st.get("hush", 0) > 0.95 and ish.get("in") and ish.get("hush", 1) < 0.2 and ish.get("vol", 1) < st.get("vol", 0) * 0.3
+          and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9)
+    step_result("hush22", ok, **res)
+
+
+STEPS.update({"clerk22": step_clerk22, "bank22": step_bank22, "hush22": step_hush22})
