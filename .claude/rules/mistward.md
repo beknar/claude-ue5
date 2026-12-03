@@ -307,6 +307,14 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
   - Another art is refused while one still moves her (the hook's pull).
   - A new kind of thing in an old item kind (a manual as a tome) reaches every reader of that kind: the pickup (learned at once), the inventory's text, the abilities' list (one rank).
 
+## A dungeon kept (the list of 2026-12-03, PR 3: `RD/RDList22.cpp`'s `KeepDungeon22` / `RestoreDungeon22`, `884 keep22`)
+
+- **Every set past the first came back new**: only the tiers and the start set's looted containers were kept; the session seed is drawn from
+  the clock at every play start, so a way back and in again laid new sets, monsters and loot. The whole dungeon is kept under its key (the
+  castle's `@castle`) as she leaves (`SaveCarry`) and laid again before any stream is seeded or set built, once her hero is known (a new
+  game lays nothing): the seed, the sets' looted containers, rooms seen (`SeenKeep22`, read by `RegisterMap` for a set built the first time),
+  kills and corpses, and every set of things done (cells, pickups, fixtures, arenas, vaults, shelves, rubble, the ankh's, traps, rings).
+
 ## The packaged game (`869`, `pipeline/package_mistward.ps1`, 2026-10-27)
 
 - **A full cook can run the machine out of memory without saying so** (2026-11-22, 10,659 packages on 32 GB): the textures' and meshes' builds are not counted against the cooker's 2 GB "collect garbage" floor; free memory fell to 70 MB at 7,652 packages, the Zen store's writes failed with 500s (`filesystem.cpp(1543): NativeHandle`, 9,354 times) and the cook ended short, so packing failed far from the cause ("Failed reading script objects chunk"). `DefaultEditor.ini`'s `[CookSettings]` collects below 6 GB free (`MemoryMinFreePhysical` / `Virtual`; not the soft collection by milestones, which the engine is removing): the next cook finished. Search a failed package's log for the store's errors before the packer's.

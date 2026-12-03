@@ -138,6 +138,13 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 3: the dungeons kept, the caves' rocks (items 7, 10)
 
+- **What it found**: into the castle by the Mistgate, the start set cleared but three and the next set east but two; back to Brokenspire and
+  in again: the same session seed, 152 containers looted, 238 rooms seen, 20 monsters killed, each set's kills as she left them (11 of 14, 9
+  of 11); saved in the castle and loaded, the same again; with `rd.KeepDungeon22 0` a new seed (the old rule). The caves' rocks: the start set's 11 tall rocks in its rooms are solid (blocking her, the camera passing), each against its wall: walked at from the
+  room's middle she stops 1.1 m from its middle, a trace down meets it, and with `rd.CaveRocks22 0` none is solid. The tunnels' 653 boulders
+  in the walkable band are no longer laid; the walks through every tunnel of three sets (46) are held only once, on list 21's sloping tunnel,
+  131 m from the nearest solid rock (that fault is in TODO.md).
+
 - **A dungeon kept**: per `DungeonKey` the session seed, every looted container, each section's slain and corpses, the rings taken, the
   traps sprung and the boss teleporters used are saved (`FRDDungeonSave`, already a SaveGame property) when she leaves, and restored
   before any section is generated when she comes back; a new seed only when a dungeon is new. Measured: leave by each way back, come back,
