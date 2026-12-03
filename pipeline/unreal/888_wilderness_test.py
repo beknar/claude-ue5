@@ -10487,10 +10487,11 @@ def step_palisade22():
                 if x["k"] == gt["k"]: return x.get(key, x["alpha"])
             return -1.0
         def settle(want, sec=6.0):
-            """the leaf left to turn until its door's alpha and every bay's are at want (up to sec): the real and game seconds it took, and
-            the leaf's own turn as it stands (its pivot, degrees from shut)"""
+            """the leaf left to turn until its door's alpha and every bay's are at want (up to sec of the game's time, at most 40 s real: the
+            gate turns in the game's time, and the editor stalled 6 s on the gate frame's meshes compiling while the game moved 0.67 s): the
+            real and game seconds it took, and the leaf's own turn as it stands (its pivot, degrees from shut)"""
             t0 = time.time(); g0 = now()
-            while time.time() - t0 < sec:
+            while now() - g0 < sec and time.time() - t0 < 40.0:
                 x = next((y for y in palisade22_lines(P["x"], P["y"])["gates"] if y["k"] == gt["k"]), None)
                 if x and abs(x["amin"] - want) < 0.02 and abs(x["amax"] - want) < 0.02: break
                 yield from rwait(0.1)
@@ -10586,10 +10587,10 @@ def step_palisade22():
               and res["plants0"] == 0 and res["plants1"] == 0
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
               and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
-              and res["shut_settle"]["real_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
+              and res["shut_settle"]["game_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
               and res["walked_back"] and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
               and "open the gate" in res["prompt_in_open"] and res["in_open_settle"]["amin"] > 0.95
-              and res["open_settle"]["real_s"] <= 2.5
+              and res["open_settle"]["game_s"] <= 2.5
               and l0["log_comps"] == 1 and l1 == l0 and l0["militia"] == 2 * P["gates"] and res["relaid_gates"] == P["gates"] and res["alpha_relaid"] < 0.05
               and res["walk_shut_least_cm"] > 15 and "open the gate" in res["prompt_open"] and res["alpha_open"] > 0.95
               and not str(res["ray_open"]["tag"]).startswith("RDPalisade") and res["walked_in"] and res["inside_by_m"] > 3.0)
