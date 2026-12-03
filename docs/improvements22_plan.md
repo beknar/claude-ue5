@@ -246,6 +246,18 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 8: the villages' palisades and militia (item 8, part 1)
 
+- **What it found**: Windholt (the terraced village nearest Brokenspire): a ring of 219 logs 33 m past its terraces' pads and walls, every log 3.5 m
+  or more over the ground beside it and none floating, three gates of timber (g12) where its three roads cross, no road's bed under a
+  log; rays across the ring at 1 m and 3 m meet the wall all round (312 of 312) but at the gates, its band and gates' ways bare of plants
+  in every chunk however they are laid; the gate shut by F from 1.5 m outside and inside (its leaf 0 degrees in 0.7 s of the game's time,
+  spanning 4.2 m), a ray and her walk stopped by it (49 cm short), opened again by F both ways, the gate laid again shut after every
+  chunk is laid again (no log, gate or militiaman doubled). Two militia at each gate on the Viking bodies, their tunics dyed leather brown:
+  swords by day, the first of each pair a lantern by night; a monster 15 m out killed in 13 s by the nearest gate's two, who go back to
+  their posts; one killed in the fight drops his sword, stays dead and is not laid again.
+- **Its review (before the PR)**: a militiaman killed in a fight stayed fighting, crossings merged into one gate left logs across a road,
+  the wall stood low on slopes, the militia slid along a shut palisade, plants grew in the gate's way from chunks laid later, the shut
+  state was not saved and travellers walked through a shut leaf, and the tests could not fail on these (all fixed, measured).
+
 - **A palisade round each village**: a ring of the bandit palisade's logs at the terraces' edge (about 90 m), turned along the ring,
   set on the ground, with a gate (the palisade gate's frame and leaf) where each road crosses it; the gate opens and shuts with F as a
   wild door. The roads, the ramps and the farms round it are measured clear.
