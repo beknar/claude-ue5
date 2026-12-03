@@ -10383,7 +10383,36 @@ def palisade22_roads(pl, step_m=0.5, tol_cm=30.0):
     return {"samples": n, "on_road": on, "under_logs": out[:12], "under_logs_n": len(out)}
 
 
-def palisade22_logs(P):
+def gate_near22(gates, x, y):
+    """the gate nearest a point (its index, design and distance in metres): which gate's leaf a ray met"""
+    best = None
+    for gt in gates or ():
+        d = math.hypot(gt.get("bx", gt["x"]) - x, gt.get("by", gt["y"]) - y) / 100.0
+        if best is None or d < best[2]: best = [gt["k"], gt["design"], round(d, 1)]
+    return best
+
+
+def leaf22(gt):
+    """a gate's leaf as it is drawn (its seen pieces, tagged RDPalisadeLeafMesh22: the seventh run's pictures showed none): how many, how
+    many visible, and their bounds' spans across the gate's way (along the ring) and along it (in and out), metres"""
+    gx, gy = gt.get("bx", gt["x"]), gt.get("by", gt["y"]); ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"])); tx, ty = -oy, ox
+    n = vis = 0; a_lo = a_hi = c_lo = c_hi = None
+    for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for sm in c.get_components_by_tag(unreal.StaticMeshComponent, "RDPalisadeLeafMesh22"):
+            o, e, _r = unreal.SystemLibrary.get_component_bounds(sm)
+            if math.hypot(o.x - gx, o.y - gy) > gt["reach"] + 500.0: continue
+            n += 1; vis += 1 if sm.is_visible() else 0
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    px, py = o.x + sx * e.x - gx, o.y + sy * e.y - gy
+                    al, cr = px * ox + py * oy, px * tx + py * ty
+                    a_lo = al if a_lo is None else min(a_lo, al); a_hi = al if a_hi is None else max(a_hi, al)
+                    c_lo = cr if c_lo is None else min(c_lo, cr); c_hi = cr if c_hi is None else max(c_hi, cr)
+    return {"pieces": n, "visible": vis, "across_m": round((c_hi - c_lo) / 100.0, 2) if n else 0.0, "along_m": round((a_hi - a_lo) / 100.0, 2) if n else 0.0,
+            "inward_m": round(-a_lo / 100.0, 2) if n else 0.0}
+
+
+def palisade22_logs(P, gates=None):
     """each log's hidden box as laid (its instances): a ray down at its middle and 40 % of its length either way meets it at its top; its top
     3.3 m or more over the highest ground under it, its bottom at or under the lowest (ten points along both its faces: the world's sample)"""
     g = G["gen"]; bad, low, rays_bad, n = [], [], [], 0
@@ -10411,13 +10440,14 @@ def palisade22_logs(P):
             # (PR 8's sixth run: by a gate its frame stands over the end log (a ray down there met the frame 2.2 m above the log): the gate's
             # own pieces count as the wall there)
             if not h or tag not in ("RDPalisade22", "RDPalisade22Col", "RDPalisadeGate22") or at.z < top - 40.0 or (u == 0.0 and abs(at.z - top) > 40.0):
-                rays_bad.append([int(f[1]), round(u, 1), tag, round(at.z - top) if at else None])
+                # (a gate's leaf over a log is a fault: which gate, recorded)
+                rays_bad.append([int(f[1]), round(u, 1), tag, round(at.z - top) if at else None] + ([gate_near22(gates, px, py)] if str(tag).startswith("RDPalisadeLeaf") or str(tag).startswith("RDPalisadeGate") else []))
         if i % 10 == 0: yield
     return {"logs": n, "over_min_cm": round(over_min), "under_max_cm": round(under_max), "low": low[:10], "low_n": len(low),
             "floating": bad[:10], "floating_n": len(bad), "rays_bad": rays_bad[:10], "rays_bad_n": len(rays_bad)}
 
 
-def palisade22_logs_seen(P):
+def palisade22_logs_seen(P, gates=None):
     """with the hidden boxes off: a ray down at each log's middle meets the logs' own faces (complex). Met on its own instance (the logs' and
     the boxes' instances are added in one order): at most 1.2 m under its box's top and not over it (the box fitted to the log as stretched).
     Met on another log (one overlapping it, as the fifth run's log 66 was, 31 cm over its box): that log stands over it, recorded apart and
@@ -10433,7 +10463,8 @@ def palisade22_logs_seen(P):
             if gap is None or gap > 120: bad.append([k, tag, gap, item])
         else:
             if gap is not None: gaps.append(gap)
-            if not h or tag != "RDPalisade22" or gap is None or gap > 120 or gap < -10: bad.append([k, tag, gap, item])
+            if not h or tag != "RDPalisade22" or gap is None or gap > 120 or gap < -10:
+                bad.append([k, tag, gap, item] + ([gate_near22(gates, x, y)] if str(tag).startswith("RDPalisadeLeaf") or str(tag).startswith("RDPalisadeGate") else []))
         if i % 20 == 0: yield
     return {"logs": len(gaps), "gap_min_cm": min(gaps) if gaps else None, "gap_max_cm": max(gaps) if gaps else None, "on_other": other[:10], "on_other_n": len(other),
             "bad": bad[:10], "bad_n": len(bad)}
@@ -10489,14 +10520,14 @@ def step_palisade22():
         # (every road's bed on the ring in an opening)
         res["roads"] = yield from palisade22_roads(pl)
         # (the logs: met at their tops, standing on the ground, tall enough over their highest ground)
-        res["logs"] = yield from palisade22_logs(P)
+        res["logs"] = yield from palisade22_logs(P, pl["gates"])
         res["ring_met"] = yield from palisade22_ring(pl, False)
         res["ring_met_high"] = yield from palisade22_ring(pl, False, high=True)
         g.set_palisade_colliders22(False)
         try:
             res["ring_seen"] = yield from palisade22_ring(pl, True)
             res["ring_seen_high"] = yield from palisade22_ring(pl, True, high=True)
-            res["logs_seen"] = yield from palisade22_logs_seen(P)
+            res["logs_seen"] = yield from palisade22_logs_seen(P, pl["gates"])
         finally: g.set_palisade_colliders22(True)
         res["plants0"] = g.count_palisade_plants22(P["id"], 100.0)
         # ---- a gate on a major road if the village has one, else the first with a leaf: shut by F from outside (at its first bay: its bays
@@ -10537,6 +10568,7 @@ def step_palisade22():
         res["prompt_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
         res["shut_settle"] = yield from settle(0.0)
+        res["leaf_shut"] = leaf22(gt)
         res["alpha_shut"] = round(alpha(), 2); res["alpha_shut_most"] = round(alpha("amax"), 2); res["ray_shut"] = pass_ray()
         # (a picture of it shut, from 9 m out on the road)
         sp = V(gc.x + ox * 900, gc.y + oy * 900, 0)
@@ -10565,6 +10597,7 @@ def step_palisade22():
         res["prompt_open"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f_open"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
         res["open_settle"] = yield from settle(1.0)
+        res["leaf_open"] = leaf22(gt)
         res["alpha_open"] = round(alpha("amin"), 2); res["ray_open"] = pass_ray()
         # (in by her own movement, through the gate to 6 m inside the ring)
         res["walked_in"] = yield from walk_to(V(gc.x - ox * 600, gc.y - oy * 600, 0), 10.0, 80.0)
@@ -10613,6 +10646,8 @@ def step_palisade22():
               and res["plants0"] == 0 and res["plants1"] == 0
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
               and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
+              and res["leaf_shut"]["pieces"] > 0 and res["leaf_shut"]["visible"] == res["leaf_shut"]["pieces"] and res["leaf_shut"]["across_m"] >= 3.2 and res["leaf_shut"]["along_m"] <= 1.2
+              and res["leaf_open"]["visible"] == res["leaf_open"]["pieces"] and res["leaf_open"]["inward_m"] >= 3.2
               and res["shut_settle"]["game_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
               and res["walked_back"] and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
               and "open the gate" in res["prompt_in_open"] and res["in_open_settle"]["amin"] > 0.95

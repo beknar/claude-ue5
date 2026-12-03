@@ -327,40 +327,49 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	// spans it, a timber one first, chosen by the village's hash): each medieval design's leaf box measured from its pieces as g12's. The
 	// table's designs were all made for the towns' 4.04 m gap, so none is expected to; then the gate is bays of g12 side by side, each its
 	// own frame and leaf, the leaves moving together (one F, one kept state)
-	struct FDz { const FRDGateDesign18* D = nullptr; FBox Lb = FBox(ForceInit); float Half = 0.f; bool bTimber = false; };
+	// (the seventh run: only the timber designs whose frames are wood (g12's Viking posts, g04's beams): g17's wrought gate, measured with a
+	// 14 m box (its size never measured, gates18.json says), "spanned" a minor road's slant and stood as two stone pillars in the palisade
+	// with its 14 m leaf swung over the logs. A leaf wider than 2.5 m a side is a mismeasure, not a gate)
+	struct FDz { const FRDGateDesign18* D = nullptr; FBox Lb = FBox(ForceInit); float Half = 0.f, Depth = 0.f; bool bTimber = false; };
 	TArray<FDz> Dz;
 	for (const FRDGateDesign18& Dg : GateDesigns18)
 	{
-		if (Dg.bModern || Dg.Leaf.Num() == 0) continue;
+		if (Dg.bModern || Dg.Leaf.Num() == 0 || !(Dg.Id == FName(TEXT("g12")) || Dg.Id == FName(TEXT("g04")))) continue;
 		FDz Z; Z.D = &Dg;
 		for (int32 K = 0; K < Dg.Leaf.Num(); ++K)
 			if (const FRDPiece* Lp = Piece(Dg.Leaf[K]); Lp && Lp->Mesh)
 				Z.Lb += Lp->Mesh->GetBoundingBox().TransformBy(Lp->Adjust * (Dg.LeafXf.IsValidIndex(K) ? Dg.LeafXf[K] : FTransform::Identity));
 		if (!Z.Lb.IsValid) continue;
 		Z.Half = FMath::Max(FMath::Abs((float)Z.Lb.Min.Y), FMath::Abs((float)Z.Lb.Max.Y));
-		static const FName Timber[] = { TEXT("g12"), TEXT("g04"), TEXT("g09"), TEXT("g15"), TEXT("g16") };
-		for (const FName& Tn : Timber) Z.bTimber |= Dg.Id == Tn;
+		Z.Depth = FMath::Max(FMath::Abs((float)Z.Lb.Min.X), FMath::Abs((float)Z.Lb.Max.X));
+		Z.bTimber = true;
+		if (Z.Half > 250.f) continue;
 		Dz.Add(Z);
 	}
 	// (bays of g12: one beside the next so their posts (202 to 233 cm from a bay's middle) meet)
 	const double Pitch = 2.0 * Hl + 50.0;
+	// (the logs stop past where an open leaf lies: swung 90 degrees inward on its hinge at its edge, its depth (its box across the ring as it
+	// stands shut) reaches that far past the hinge's line, over the end log (the seventh run: a leaf over log 215). g12's posts (202 to 233
+	// cm) cover what that leaves between the leaf's edge and the first log)
+	const float LeafD = LeafBox.IsValid ? FMath::Max(FMath::Abs((float)LeafBox.Min.X), FMath::Abs((float)LeafBox.Max.X)) : 10.f;
+	const float WgL = FMath::Max(Wg, Hl + LeafD + 10.f);
 	struct FPlan { double Reach = 0.0; bool bLeaf = false; int32 Bays = 1; const FDz* Z = nullptr; };
 	auto PlanOf = [&](const FOp& O) -> FPlan
 	{
 		FPlan Pn; const double Need = (O.R - O.L) * 0.5;
 		if (!Gd) { Pn.bLeaf = Need <= Wg; Pn.Reach = Pn.bLeaf ? (double)Wg : Need; return Pn; }
 		Pn.bLeaf = true;
-		if (Need <= Wg) { Pn.Reach = Wg; return Pn; }
+		if (Need <= Wg) { Pn.Reach = WgL; return Pn; }
 		TArray<const FDz*> Span, SpanT;
 		for (const FDz& Z : Dz) if (Z.Half + 5.f >= Need) { Span.Add(&Z); if (Z.bTimber) SpanT.Add(&Z); }
 		const TArray<const FDz*>& Use = SpanT.Num() > 0 ? SpanT : Span;
 		if (Use.Num() > 0)
 		{
 			Pn.Z = Use[(int32)(FRDWildWorld::Hash(P.Id, 2290, Wild->Seed) % (uint32)Use.Num())];
-			Pn.Reach = Pn.Z->Half + 5.0; return Pn;
+			Pn.Reach = Pn.Z->Half + FMath::Max(5.f, Pn.Z->Depth + 10.f); return Pn;
 		}
 		Pn.Bays = 1 + FMath::CeilToInt((Need - Wg) / (Pitch * 0.5));
-		Pn.Reach = (Pn.Bays - 1) * Pitch * 0.5 + Wg;
+		Pn.Reach = (Pn.Bays - 1) * Pitch * 0.5 + WgL;
 		return Pn;
 	};
 	// (each crossing's opening: its gate's reach and its posts; two openings with less than a log's piece between them made one, until none are)
@@ -554,7 +563,12 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 				int32 LeafN = 0;
 				for (int32 L = 0; L < Dd->Leaf.Num(); ++L)
 					if (const FRDPiece* Lp = Piece(Dd->Leaf[L]); Lp && Lp->Mesh)
-						LeafN += RDL22fMesh(C, Pv, Lp->Mesh, Lp->Adjust * (Dd->LeafXf.IsValidIndex(L) ? Dd->LeafXf[L] : FTransform::Identity) * Shift, false, false, false, Lp->Material, TEXT("RDPalisadeGate22")) ? 1 : 0;
+						if (UStaticMeshComponent* Lm = RDL22fMesh(C, Pv, Lp->Mesh, Lp->Adjust * (Dd->LeafXf.IsValidIndex(L) ? Dd->LeafXf[L] : FTransform::Identity) * Shift, false, false, false, Lp->Material, TEXT("RDPalisadeGate22")))
+						{
+							// (the leaf's seen pieces, for the tests: the seventh run's pictures showed no leaf at the gate, open or shut)
+							Lm->ComponentTags.Add(TEXT("RDPalisadeLeafMesh22"));
+							++LeafN;
+						}
 				if (LeafN == 0 || !DLb.IsValid) continue;
 				// (one hidden box over the whole leaf, from the ground under the gate to its top: it swings with the leaf and stops her and
 				// monsters while it is shut; the leaf's own pieces collide with nothing)
