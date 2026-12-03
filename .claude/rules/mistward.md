@@ -320,6 +320,10 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
   corpses capped (240 a dungeon, the farthest sets' first; their kills stay). `RestartPlay` forgets the rooms seen of the old layout
   (`SeenKeep22`); with `rd.KeepDungeon22 0` leaving forgets the keep. A test of a keep reads the world back (the living planned monsters
   against monsters less killed, a looted chest's lid moved open, the notice not said again), not the numbers the restore wrote.
+- **What is opened by a rule runs its rule again on the way back**: `TiersOpened` was not kept, so on her return every tier opened
+  afresh: its notice and sound again and its boss laid alive again. The tiers open and each encounter's dead are kept with the dungeon
+  (`Tiers22`, `EncDead22`); a kept tier opens again without its notice (`TiersQuiet22`) and each encounter is laid with its dead marked
+  (`ApplyKeptEncounter22`, before every `Encounters.Add`).
 
 ## The packaged game (`869`, `pipeline/package_mistward.ps1`, 2026-10-27)
 

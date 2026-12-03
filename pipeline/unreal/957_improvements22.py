@@ -9,10 +9,11 @@
         painted, a wall with trim, wall tiles, a facade's plaster), the same shapes as 908's Modern2 and Modern3 (Wall, WallWindow,
         WallWindow2, Doorway, Parapet; Door, Floor, Pillar, Roof, RoofUnit shared), each window piece's see-through copy (<piece>.See21, as
         954 glass) too; the town chooses a building's facing by its kind (RDList22b.cpp). Run after 908 and 954 glass; then 869.
-    957_improvements22.py doors      PR 4 on brokenspire: the medieval houses' doors stained dark (item 14): the thatch and timber houses' door
+    957_improvements22.py doors      PR 4 on brokenspire: the medieval houses' doors painted (item 14): the thatch and timber houses' door
         pieces (Town.Thatch_Door, Town.Timber_Door) and the stone houses' (Town.Stone_Door) each get "<piece>.D22", a copy of its mesh (SM_<name>_D22)
-        whose slots are instances of the door's own materials with their "Base Color -Tint" darkened toward a stain (HouseForge's materials
-        go through material attributes: nothing feeds their base colour pin to dye); a slot with no tint keeps its material.
+        whose wood slots are instances of the door's own materials with their "Base Color -Tint" turned to a paint (thatch red, timber
+        green, stone blue: HouseForge's materials go through material attributes, nothing feeds their base colour pin to dye); the rope,
+        thatch and iron keep their own.
     957_improvements22.py lifts      PR 5 (the lifts) on brokenspire and heaven_tower: the lifts' cars' box (the engine's cube) and materials
         (LiftBox22, LiftCarMats22: walls brushed steel, the ceiling a lit panel, a button dark and lit, the rail and frame steel); the code
         makes each car round its platform (RDList22c.cpp).
@@ -110,10 +111,13 @@ def facings(g):
 
 # ================================================================================================ doors
 # (each house's door piece, the material it wears now, the stain: a colour and how much of it)
-DOORS = {"Town.Thatch_Door": ((0.30, 0.17, 0.08), 0.85), "Town.Timber_Door": ((0.22, 0.11, 0.06), 0.8), "Town.Stone_Door": ((0.28, 0.15, 0.07), 0.6)}
+# (PR 4's run: the houses' street faces stand in shade and their walls are dark wood: a door stained darker was no easier to tell from them
+# (the pictures stained and plain alike). The doors are painted instead, as medieval doors were: a colour reads in shade where brightness
+# does not. Each the tint its wood's "Base Color -Tint" is multiplied by (above 1 brightens that channel))
+DOORS = {"Town.Thatch_Door": (1.85, 0.55, 0.38), "Town.Timber_Door": (0.55, 1.35, 0.7), "Town.Stone_Door": (0.6, 0.85, 1.7)}
 
 
-def stained_mesh(mesh, colour, amount, tag):
+def stained_mesh(mesh, tint, tag):
     """PR 4's run: the town's door meshes (HouseForge's) are drawn through material attributes (nothing into the base colour pin) and their
     slots are several (the thatch door's first slot is its rope): the door's own mesh copied (SM_<name>_D22, the source's path kept in the
     copy's metadata, so a second run starts from the source) with each slot an instance of its own material whose "Base Color -Tint" is
@@ -132,13 +136,13 @@ def stained_mesh(mesh, colour, amount, tag):
         m = src.get_material(i)
         if not isinstance(m, unreal.MaterialInstance): cm.set_material(i, m); continue
         vv = {str(v.parameter_info.name): v.parameter_value for v in m.get_editor_property("vector_parameter_values")}
-        if "Base Color -Tint" not in vv: cm.set_material(i, m); continue
+        # (the wood only: the thatch door's rope and thatch, the stone door's iron keep their own)
+        if "Base Color -Tint" not in vv or "wood" not in m.get_name().lower(): cm.set_material(i, m); continue
         name = f"MI_D22_{tag}_{i}"; path = f"{L22}/{name}"
         mi = unreal.load_asset(path) if eal.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, L22, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         MEL.set_material_instance_parent(mi, m)
         t = vv["Base Color -Tint"]
-        k = [1.0 - amount + amount * 2.0 * c for c in colour]
-        MEL.set_material_instance_vector_parameter_value(mi, "Base Color -Tint", unreal.LinearColor(t.r * k[0], t.g * k[1], t.b * k[2], t.a))
+        MEL.set_material_instance_vector_parameter_value(mi, "Base Color -Tint", unreal.LinearColor(t.r * tint[0], t.g * tint[1], t.b * tint[2], t.a))
         MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False)
         cm.set_material(i, mi); done.append(f"{i}:{m.get_name()}")
     eal.save_loaded_asset(cm, False)
@@ -148,7 +152,7 @@ def stained_mesh(mesh, colour, amount, tag):
 def doors(g):
     pcs = g.get_editor_property("pieces")
     add = {}
-    for k, (col, amt) in DOORS.items():
+    for k, tint in DOORS.items():
         p = pcs.get(unreal.Name(k))
         if not p or not p.mesh: REPORT.append(f"doors: no {k}"); continue
         # (the piece keeps its own mesh (a first run of this part had pointed it at the copy: put back); the stained copy is "<piece>.D22",
@@ -157,7 +161,7 @@ def doors(g):
             sp = eal.get_metadata_tag(p.mesh, "Source22"); src = unreal.load_asset(sp) if sp else None
             assert src, ("no source for", p.mesh.get_name()); p.set_editor_property("mesh", src)
         p.set_editor_property("material", None)
-        cm, done = stained_mesh(p.mesh, col, amt, k.split(".")[-1])
+        cm, done = stained_mesh(p.mesh, tint, k.split(".")[-1])
         pd = unreal.RDPiece(); pd.import_text(p.export_text()); pd.set_editor_property("mesh", cm)
         add[k] = p; add[k + ".D22"] = pd
         REPORT.append(f"doors: {k} ({p.mesh.get_name()}) + {k}.D22 -> {cm.get_name()} (slots stained {done})")

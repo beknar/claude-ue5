@@ -537,8 +537,10 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 					false, true, true, nullptr, TEXT("RDPalisadeLeaf22"));
 				ARDWildChunk::FDoor Dr;
 				Dr.Pivot = Pv;
+				// (at the ground under its middle, not the lowest under its posts; F's reach to its line (Span: WildDoorNear))
 				const FVector Bc = BayT.GetLocation();
-				Dr.At = FVector(Bc.X, Bc.Y, Gz + 100.f);
+				Dr.At = FVector(Bc.X, Bc.Y, WildGroundZ(FVector(Bc.X, Bc.Y, 0.0)) + 100.f);
+				Dr.Span = DHl;
 				Dr.Out = FVector(Dir.X, Dir.Y, 0.f);
 				// (the leaf runs along +Y from its hinge, the frame's X outward: the quarter turn that lays it outward (RDWild10.cpp's rule)); open at
 				// first it lies inward, so one shutting it from the road outside (where she and the militia stand) is not swept by its 4 m
@@ -681,6 +683,20 @@ TArray<FString> ARDDungeonGenerator::GetPalisadeLogs22(int32 Village) const
 		Out.Add(FString::Printf(TEXT("col|%d|%.0f|%.0f|%.0f|%.0f|%.1f|%.0f|%.0f"), I, L.X, L.Y, L.Z - S.Z * 0.5f, L.Z + S.Z * 0.5f, T.Rotator().Yaw + (bY ? 90.f : 0.f), FMath::Max(S.X, S.Y), FMath::Min(S.X, S.Y)));
 	}
 	return Out;
+}
+
+FString ARDDungeonGenerator::ProbePalisadeGate22(int32 Village, int32 Gate) const
+{
+	const FPalisade22* X = Palisades22.FindByPredicate([Village](const FPalisade22& Y) { return Y.Village == Village && Y.Chunk.IsValid(); });
+	const ARDWildChunk::FDoor* D = X ? RDL22fDoor(*X, Gate) : nullptr;
+	if (!D) return FString::Printf(TEXT("probe|none|%d"), X ? X->Gates.Num() : -1);
+	auto Says = [&](double Along)
+	{
+		const FVector Q(D->At.X + D->Out.X * Along, D->At.Y + D->Out.Y * Along, 0.0);
+		return WildDoorDescribe(FVector(Q.X, Q.Y, WildGroundZ(Q) + 90.f));
+	};
+	return FString::Printf(TEXT("probe|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%s|%s"), X->Chunk->bNear ? 1 : 0, D->Pivot.IsValid() ? 1 : 0, D->At.X, D->At.Y, D->At.Z, D->Span,
+		bWildHouseInsides ? 1 : 0, *Says(150.0), *Says(-150.0));
 }
 
 int32 ARDDungeonGenerator::CountPalisadePlants22(int32 Village, float BandCm) const

@@ -871,6 +871,42 @@ def png_measure(path, boxes):
                     last = l
         prev = line
     return {k: (round(a[0] / max(a[1], 1), 2), round(a[2] / max(a[3], 1), 2)) for k, a in acc.items()}
+def png_rgb(path, boxes):
+    """for each named box (shares of the picture) of a PNG its mean red, green and blue (0-255), every other pixel of every other row"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    px = {k: (int(b[0] * w), int(b[1] * h), int(b[2] * w), int(b[3] * h)) for k, b in boxes.items()}
+    acc = {k: [0.0, 0.0, 0.0, 0] for k in boxes}
+    prev = bytearray(stride)
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not (y0 <= y < y1): continue
+                a_ = acc[k]
+                for x in range(x0, x1, 2):
+                    i = x * bpp; a_[0] += line[i]; a_[1] += line[i + 1]; a_[2] += line[i + 2]; a_[3] += 1
+        prev = line
+    return {k: tuple(round(a[j] / max(a[3], 1), 2) for j in range(3)) for k, a in acc.items()}
+def chroma22(rgb):
+    s_ = max(sum(rgb), 1e-3); return (rgb[0] / s_, rgb[1] / s_)
 def shot_luma(name, box=(0.0, 0.0, 1.0, 0.85)):
     """a small picture of the game now and its brightness (none: the picture did not come)"""
     p = os.path.join(SHOTS, f"bs_{TAG}_{name}.png")
@@ -12077,7 +12113,13 @@ def door_contrast22(b, tag):
     m = png_measure(p_, bx)
     walls = [m[k][0] for k in ("wall_l", "wall_r") if k in m]
     wl = sum(walls) / max(len(walls), 1)
-    return {"door": m["door"], "walls": [m[k] for k in ("wall_l", "wall_r") if k in m], "contrast": round(abs(m["door"][0] - wl) / max(wl, 1.0), 3)}
+    # (PR 4's run: the houses' street faces stand in shade, and their brightness changed between builds more than any door did: the door's
+    # hue against its walls' (red and green shares of the brightness), which shade does not change)
+    cr = png_rgb(p_, bx)
+    cd = chroma22(cr["door"]); cw = [chroma22(cr[k]) for k in ("wall_l", "wall_r") if k in cr]
+    cwm = (sum(c[0] for c in cw) / max(len(cw), 1), sum(c[1] for c in cw) / max(len(cw), 1))
+    return {"door": m["door"], "walls": [m[k] for k in ("wall_l", "wall_r") if k in m], "contrast": round(abs(m["door"][0] - wl) / max(wl, 1.0), 3),
+            "rgb": cr["door"], "hue_off": round(math.hypot(cd[0] - cwm[0], cd[1] - cwm[1]), 4)}
 
 
 def step_looks22():
@@ -12169,12 +12211,14 @@ def step_looks22():
         quiet(False)
     try: G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed"))
     except Exception: pass
-    def mean_c(d): v = [x["contrast"] for l in d.values() for x in l]; return round(sum(v) / max(len(v), 1), 3)
-    if "doors_stained" in res and "doors_plain" in res: res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
+    def mean_c(d, k="contrast"): v = [x[k] for l in d.values() for x in l]; return round(sum(v) / max(len(v), 1), 4)
+    if "doors_stained" in res and "doors_plain" in res:
+        res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
+        res["hue_off_mean"] = {"painted": mean_c(res["doors_stained"], "hue_off"), "plain": mean_c(res["doors_plain"], "hue_off")}
     homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
     ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
           and all(v[1] / max(v[0], 1.0) > 0.02 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
-          and res.get("contrast_mean", {}).get("stained", 0) > res.get("contrast_mean", {}).get("plain", 1) and res.get("contrast_mean", {}).get("stained", 0) >= 0.25)
+          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03)
     step_result("looks22", ok, **res)
 
 

@@ -435,16 +435,26 @@ ARDWildChunk* ARDDungeonGenerator::WildDoorNear(const FVector& From, float Reach
 	for (const auto& Kv : WildChunks)
 	{
 		ARDWildChunk* C = Kv.Value;
-		if (!IsValid(C) || !C->bNear) continue;
+		if (!IsValid(C)) continue;
 		for (int32 I = 0; I < C->Doors.Num(); ++I)
 		{
 			const ARDWildChunk::FDoor& D = C->Doors[I];
+			// (the list of 2026-12-03: a village palisade's gate is its village's chunk's, which can lie 250 m off the gate: found whether or
+			// not that chunk is near her (the first run: F at a gate found nothing))
+			if (!C->bNear && D.Span <= 0.f) continue;
 			if (!D.Pivot.IsValid()) continue;
 			if (D.bBox && D.Target > 0.5f) continue;          // (a container opened (and looted) takes F no more)
-			const float Dd = FVector::Dist2D(D.At, From);
+			// (a gate: to its passage's line, so F reaches it before any part of its leaf, not only before its middle)
+			float Dd = FVector::Dist2D(D.At, From);
+			if (D.Span > 0.f)
+			{
+				const FVector2D Dv(From.X - D.At.X, From.Y - D.At.Y), Ou(D.Out.X, D.Out.Y), Tg(-D.Out.Y, D.Out.X);
+				Dd = (float)FVector2D(FVector2D::DotProduct(Dv, Ou), FMath::Max(FMath::Abs(FVector2D::DotProduct(Dv, Tg)) - (double)D.Span, 0.0)).Size();
+			}
 			// (the user's of 2026-11-30: from inside a building up there, a door in its walls is judged at her height on the ground (RDList30.cpp))
 			const double Fz = !D.bBox && From.Z > ARDSection::Far30Up * 0.5 ? From.Z - ARDSection::Far30Up : From.Z;
-			if (Dd < Bd && FMath::Abs(D.At.Z - Fz) < 220.f) { Bd = Dd; Best = C; Index = I; }
+			// (a gate stands on sloping ground: its middle's height and hers within 3 m)
+			if (Dd < Bd && FMath::Abs(D.At.Z - Fz) < (D.Span > 0.f ? 300.f : 220.f)) { Bd = Dd; Best = C; Index = I; }
 		}
 	}
 	return Best;

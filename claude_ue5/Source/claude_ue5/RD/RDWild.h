@@ -664,6 +664,10 @@ public:
 		TWeakObjectPtr<USceneComponent> Pivot2;
 		FVector Axis = FVector::RightVector; FQuat Closed = FQuat::Identity, Closed2 = FQuat::Identity; float Angle = 0.f, Angle2 = 0.f;
 		FName Kind; int64 Key = 0; FString Loot;
+		/** the list of 2026-12-03 (RDList22f.cpp): a palisade gate's half width along its line (F's reach is measured to the passage's
+		 *  line, not its middle, and it is found whether or not its chunk is near her: a village's chunk can lie 250 m from its gate); 0
+		 *  for every other door */
+		float Span = 0.f;
 	};
 	TArray<FDoor> Doors;
 	struct FHouse { FVector C = FVector::ZeroVector; FVector2D H = FVector2D::ZeroVector; float Yaw = 0.f; int32 Doors = 0; int32 Furniture = 0; int32 PropsGone = 0; bool bLit = false; float FloorZ = 0.f; FString Of;
