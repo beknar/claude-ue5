@@ -2047,6 +2047,50 @@ public:
 	/** the walls laid, "village|x|y|z bottom|z top|pad z|land z|land x|land y" (cm; the land read 1.2 m out from the pad's edge) */
 	TArray<FString> TerraceWallLines15;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetTerraceWallLines15() const { return TerraceWallLines15; }
+	// ---- the list of 2026-12-03 (item 8, PR 9: RDList22g.cpp): the villages' work (rd.VillageWork22)
+	/** a place of work in a village: its kind (RDList22g.cpp's: well, chop, anvil, oven, field, pen, bench, cart, chat, fish), where one
+	 *  stands to work there (cm, on the ground), facing Yaw, and who has it */
+	struct FVillageSpot22 { uint8 Kind = 0; FVector At = FVector::ZeroVector; float Yaw = 0.f; TWeakObjectPtr<class ARDTownsfolk> By; /** its next turn booked (by one who has not worked at its kind yet), until */ TWeakObjectPtr<class ARDTownsfolk> Next; float NextUntil = 0.f; };
+	/** a terraced village's work: its places, its houses (the smith's and the elder's by their index among its houses), whether water is
+	 *  near, and the ground walked between them: cells of 50 cm from GridO, GridN a side, each cell's bits 1 blocked (a piece's or a
+	 *  trunk's box grown by her capsule, or water), 2 inside a piece's own box, 4 under water; Comp each free cell's connected part (-1
+	 *  blocked). Built over frames (RDList22g.cpp's RDL22gBuildStep) when the chunks round it change, while one of its people is awake */
+	struct FVillage22
+	{
+		FString Name; FVector2D Mid = FVector2D::ZeroVector; TWeakObjectPtr<ARDWildChunk> Chunk; TArray<FVillageSpot22> Spots;
+		int32 Houses = 0, SmithHouse = -1, ElderHouse = -1; bool bWater = false;
+		FVector2D GridO = FVector2D::ZeroVector; int32 GridN = 0; float GridAt = -1e9f; TArray<uint8> Block; TArray<int32> Comp;
+		/** the water under the grid (2 m samples, once, over frames: WetRow the next sample, -1 done) */
+		TArray<uint8> Wet; int32 WetRow = 0;
+		/** the build: what the chunks round it held when built (Sig) and now (BuildSig), when that was last asked, its cursor (the chunk,
+		 *  its piece or plant component, the instance) and the cells it fills */
+		uint32 Sig = 0, BuildSig = 0; float SigAt = -1e9f; int32 BuildStep = -1, BuildCi = 0, BuildPi = 0, BuildIi = 0;
+		TArray<TWeakObjectPtr<ARDWildChunk>> BuildChunks; TArray<int32> BuildFol; TArray<uint8> BuildBlock;
+		/** tests: builds done, the last's frames, ms in all and most ms in one frame, its components; the water's ms; ways planned, refused
+		 *  (no common part) and the most cells one search expanded */
+		int32 Builds = 0, BuildFrames = 0, Comps = 0, Plans = 0, PlansRefused = 0, PlanMaxCells = 0;
+		double BuildMs = 0.0, BuildFrameMsMax = 0.0, WetMs = 0.0, WetFrameMsMax = 0.0;
+	};
+	TMap<int32, FVillage22> Villages22;
+	/** its places of work and their pieces, after the village's pieces and tables (by its id's own stream) */
+	void LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& P);
+	/** a villager's role by its household and the village's id, its round on it (ARDTownsfolk::Work22); Body 0 a man, 1 a woman, 2 a child */
+	void SetVillageRole22(class ARDTownsfolk* T, const FRDWildPlace& P, int32 HouseK, int32 K, int32 Body);
+	/** each villager's round: its next job, its way there round what stands, its work, home at evening (TickWildFarmDay's night kept) */
+	void TickVillageWork22();
+	/** a villager's step on its round (the townsfolk's Tick): true while another villager stands within 90 cm ahead on its line, for up
+	 *  to 1.2 s (then it passes) */
+	bool VillageWayHeld22(class ARDTownsfolk* T, const FVector& Dir, float Dt);
+	/** a test's: the solid pieces of the chunks round a village whose own box holds At (2D): "mesh|x|y|half x|half y|yaw" (cm) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageBoxAt22(const FString& Village, FVector At) const;
+	/** a test's: the village's people at work, "actor|title|role|state|job|spot|to x|to y|jobs done|kinds done|reached|put there|stopped
+	 *  short|play runs|least s|most s|x|y|z|asleep|indoors|dormant|clip|round|s left|on its walk clip|moving|old post x|old post y|old
+	 *  clip|its grid cell's bits (-1 off the grid)|its way's start x|y|times it waited for another|places it booked" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageWork22(const FString& Village) const;
+	/** a test's: the village's places, "kind|x|y|z|yaw|taken by", then "grid|cells|blocked|built at|smith's house|elder's house|builds|
+	 *  last build's frames|its ms|its most ms in a frame|components|water done|water's ms|its most ms in a frame|wet cells|ways planned|
+	 *  refused|most cells expanded" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageSpots22(const FString& Village) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetVillageTerraces15(FVector2D AtM) const;
 	// ---- the list of 2026-11-20's ninth phase (RDList15h.cpp): the caves under the landmark towers (item 23)
 	/** the cave level (935): every landmark tower's cave is this one level, its key ("cave:<i>_<j>", the tower's 6 km cell) and its

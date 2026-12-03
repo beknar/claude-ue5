@@ -309,7 +309,18 @@ void ARDTownsfolk::Tick(float Dt)
 		// (the list of 2026-11-16: a farmstead's family walks over the wilds' ground, at its height under each step)
 		if (bWildFarm && Gen && !bWildIndoors) Step.Z = Gen->WildGroundZ(L + Step) + 94.f - L.Z;
 		FHitResult Hit;
-		SetActorLocation(L + Step, true, &Hit);
+		if (bWildFarm && Gen && !bWildIndoors && Work22.bOn)
+		{
+			// (the list of 2026-12-03: a villager at its round of work (RDList22g.cpp) walks a way planned round what stands, so its body is
+			// not swept: 4 cm over the drawn ground its capsule could catch the ground's own triangles, and it stopped at every villager it
+			// brushed (the first run: 2,515 arrivals, 6,129 stops, 437 put there); a ball at its chest checks the way for what the grid did
+			// not hold, as a fleeing one's (StepOnGround14); another villager standing on its line is waited for a moment, then passed)
+			const FVector Dn = D.GetSafeNormal();
+			if (Gen->WildWayBlocked14(L + FVector(0.f, 0.f, 40.f), L + Step + Dn * 40.f + FVector(0.f, 0.f, 40.f), 28.f, this)) Hit.bBlockingHit = true;
+			else if (Gen->VillageWayHeld22(this, Dn, Dt)) { Turn(D, 300.f); SetClip(false); return; }
+			else SetActorLocation(L + Step, false);
+		}
+		else SetActorLocation(L + Step, true, &Hit);
 		if (Hit.bBlockingHit)
 		{
 			Path.Reset(); SetClip(false); NextTrip = Now + R.FRandRange(1.f, 3.f);

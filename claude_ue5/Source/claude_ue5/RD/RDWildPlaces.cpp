@@ -279,6 +279,7 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 		}
 		// (the list of 2026-11-16's fifth phase: a village's, a camp's or a ruined abbey's tables, after its pieces, from its own hash)
 		LayWildTables14(C, P);
+		if (P.Kind == TEXT("village")) LayVillageWork22(C, P);          // (the list of 2026-12-03: its places of work, after its tables, RDList22g.cpp)
 		// (the caldera's hot springs steam: their places are the world's ponds of kind 6, laid by the chunk's water)
 		const int32 RuinK = P.Kind == TEXT("ruins") ? WildRuinKindOf(P) : -1;
 		if (P.Kind == TEXT("spawn") || P.Kind == TEXT("lair") || !P.Quest.IsEmpty() || (RuinK >= 0 && WildRuinKinds[RuinK].Guards > 0)) SpawnWildMonsters(C, P);

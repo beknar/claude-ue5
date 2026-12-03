@@ -66,6 +66,29 @@ inline FString RDTownSpotName(uint8 Kind)
 	return Kind <= TS_Stable ? FString(Names[Kind]) : FString(TEXT("?"));
 }
 
+/** the list of 2026-12-03 (item 8, PR 9: RDList22g.cpp, rd.VillageWork22): a terraced village's villager's round of work, kept on it: its
+ *  role, the kinds of place it goes between in turn (Jobs), where it is in its round and what it has done (tests: the generator's
+ *  GetVillageWork22); its old post and work, put back when the round is switched off */
+struct FRDVillageWork22
+{
+	bool bHas = false, bOn = false, bFirst = false; bool bFilled22 = false;          // (its round topped up to three kinds of work once the places are there)
+	int32 Village = 0;
+	/** its role (RDList22g.cpp's roles), the state (0 between jobs, 1 going, 2 at work, 3 home), the kind of place of its job now */
+	uint8 Role = 0, State = 0, Job = 255;
+	TArray<uint8> Jobs;
+	int32 JobI = -1, Spot = -1, Done = 0, Reached = 0, Puts = 0, Blocks = 0, Tries = 0, Hops = 0, HopsLeft = 0;
+	/** a bit for each kind of place worked at */
+	uint32 Kinds = 0;
+	FVector To = FVector::ZeroVector, PlayAt = FVector::ZeroVector;
+	float Yaw = 0.f, Until = 0.f, Min = 20.f, Max = 40.f, NextAt = 0.f, BestD = 1e9f, Speed0 = 0.f;
+	FName Clip, Prop;
+	FVector OldPost = FVector::ZeroVector; float OldYaw = 0.f; FName OldWork, OldProp;
+	/** its way's start, the village grid's build it was planned on (planned again when the grid is built again), how long it has waited
+	 *  for another villager standing in its way, and how often it waited (tests) */
+	FVector From = FVector::ZeroVector; int32 GridBuild = -1, Waits = 0, Booked = 0; float WaitT = 0.f;
+	FRandomStream Rs;
+};
+
 UCLASS()
 class CLAUDE_UE5_API ARDTownsfolk : public AActor
 {
@@ -214,6 +237,9 @@ public:
 	int32 Militia22Gate = 0, Militia22Slot = 0, Militia22Village = -1;
 	/** its arms for the hour: a lantern at night (the first of a pair), its sword otherwise (none while it fights or is dead) */
 	void MilitiaArms22();
+
+	/** the list of 2026-12-03 (item 8): its round of work in its village (RDList22g.cpp) */
+	FRDVillageWork22 Work22;
 protected:
 	virtual void Tick(float Dt) override;
 private:

@@ -76,7 +76,9 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 			// PR #84's review), out of its door, then to its work)
 			if (bInBed) { bInBed = false; SetClip(false); }
 			if (bWildIndoors) { bWildIndoors = false; SetActorLocation(WildDoorOut); }
-			Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f));
+			// (a villager at its round of work: its way planned by its round, round the houses (RDList22g.cpp); its Post is yesterday's last
+			// place, walked to straight it went through what stood between)
+			if (!Work22.bOn) Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f));
 		}
 	}
 	if (Path.Num() == 0 && Now >= HomeRetryAt)
@@ -88,7 +90,8 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 			if (FVector::Dist2D(L, WildDoorOut) < 150.f || ++HomeFails > 3) { SetActorLocation(WildIn); bWildIndoors = true; HomeFails = 0; }
 			else Path.Add(WildDoorOut);
 		}
-		else if (!bHome && FVector::Dist2D(L, Post) > 120.f)
+		// (a villager at its round of work is walked by it (RDList22g.cpp))
+		else if (!bHome && !Work22.bOn && FVector::Dist2D(L, Post) > 120.f)
 		{
 			if (++HomeFails > 3) { SetActorLocation(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 92.f)); HomeFails = 0; }
 			else Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f));
