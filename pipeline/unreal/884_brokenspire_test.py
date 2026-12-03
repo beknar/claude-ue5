@@ -11949,8 +11949,10 @@ def door_contrast22(b, tag):
     if not p_: return None
     vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
     def box(at, half=0.025):
-        ok_, sp = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
-        if not ok_: return None
+        # (a bool UFUNCTION with an out parameter gives Python the out alone (or None), not (bool, out): heaven.md's rule)
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None: return None
         u, v = sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)
         return (max(u - half, 0.0), max(v - half * 1.6, 0.0), min(u + half, 1.0), min(v + half * 1.6, 1.0))
     sx, sy = -oy, ox          # (along the wall)
@@ -12089,8 +12091,12 @@ def step_lift22():
                 put(V(sh.x, sh.y, 0), z=L["floors"][cars22()[li]["at"]]); yield from wait(0.5); ride_panel21("the street")
                 t1 = now()
                 while now() - t1 < 40 and (cars22()[li]["moving"] or cars22()[li]["at"] != 0): yield from wait(0.3)
-            c0 = cars22()[li]; res["at_street"] = c0
             ent = d["routes"][b][0]; ev = V(ent.x - sh.x, ent.y - sh.y, 0); n_ = math.hypot(ev.x, ev.y) or 1.0
+            # (a car that shut itself before the step began (the game's own seconds) opened by F at its landing first)
+            if cars22()[li]["idle"]:
+                put(V(sh.x + ev.x / n_ * 300, sh.y + ev.y / n_ * 300, 0), yaw=math.degrees(math.atan2(-ev.y, -ev.x)), z=L["floors"][0]); yield from wait(0.6)
+                g.interact_nearest(G["pawn"].get_actor_location()); yield from wait(1.5)
+            c0 = cars22()[li]; res["at_street"] = c0
             # (her 6 m off: it shuts itself)
             put(V(sh.x + ev.x / n_ * 600, sh.y + ev.y / n_ * 600, 0), z=L["floors"][0]); yield from wait(0.5)
             t1 = now()
