@@ -9846,9 +9846,10 @@ def step_map22():
         res["reopened"] = {"was": zk, "now": zoom()}
         yield from press("C"); yield from rwait(0.3); res["after_c"] = zoom()
         yield from press("M"); yield from rwait(0.4)
-        # (the old rule: the stick's context only, no look ignored)
-        cv(0); yield from press("M"); yield from rwait(0.6)
-        res["old_rule_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        # (PR #183's review: the castle's map is an overlay she fights under: her mouse still turns her view with it open)
+        yield from press("M"); yield from rwait(0.6)
+        res["open_mouse_x"] = yield from stick_turn22("MouseX", 4.0, 1.0)
+        res["open_mouse_map"] = bool(g.get_editor_property("map_open"))
         yield from press("M"); yield from rwait(0.4)
     except Exception as e_:
         import traceback
@@ -9859,7 +9860,7 @@ def step_map22():
         quiet(False)
     ok = ("error" not in res and res["shut_turn"] > 10 and res["open_turn_zoom"] < 0.5 and res["open_turn_x"] < 0.5
           and abs(res["zoom_by_stick"][1] - res["zoom_by_stick"][0]) > 0.1 and abs(res["reopened"]["now"] - res["reopened"]["was"]) < 0.01
-          and abs(res["reopened"]["was"] - 1.0) > 0.1 and abs(res["after_c"] - 1.0) < 0.01)
+          and abs(res["reopened"]["was"] - 1.0) > 0.1 and abs(res["after_c"] - 1.0) < 0.01 and res.get("open_mouse_map") and res.get("open_mouse_x", 0) > 5)
     step_result("map22", ok, **res)
 
 
