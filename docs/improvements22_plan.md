@@ -89,6 +89,13 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 1: her state and input (items 1, 2, 5, 11)
 
+- **What it found**: through the Mistgate and back her run mode, hidden helmet, ready potion and inventory tab were lost (the travel opens
+  the level anew; `FRDCarry` had none of them): kept now (`884 state22`). Slot one: assigning a potion there swapped the dagger to another
+  slot and said "in quick slot 1"; refused now with "Quick slot 1 always holds your dagger" (the Warrior, the Rogue, the Mage: `868 slot22`).
+  A found weapon went to the first empty slot whenever her weapons changed (`FillQuickSlots`): with `rd.FoundAuto22 1` it still does, by
+  default not (a tome's spell still joins the bar). A chosen in the Escape menu jumped her 103 cm (the press reached the Blueprint's
+  `IA_Jump` once the game took the keys again); with the guard 0 cm, the inventory's A too (`868 ajump22`).
+
 - **Teleporters keep her**: `FRDCarry` gains run mode, the helmet hidden, the readied ability and the inventory's tab; `RestoreState`
   sets them after the armour is worn again (`SetRunMode`, the helmet's sections). Every other bool of her combat component and character
   is listed and either carried or said why not.

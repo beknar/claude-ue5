@@ -68,7 +68,7 @@ void ARDDungeonGenerator::UpdateJumpGuard22(APlayerController* PC, bool bPausedN
 	{
 		EI->AddMappingContext(JumpGuardContext22, 1000);
 		++JumpGuardsMade22;
-		// (a jump begun in the frame the panel opened is ended at once)
+		// (a held jump's rise is let go (a jump already begun is not taken back: the panels that pause the game keep it from beginning))
 		if (ACharacter* Ch = Cast<ACharacter>(PC->GetPawn())) Ch->StopJumping();
 	}
 	else
