@@ -77,9 +77,23 @@ def lineup():
             for x in acts: eas.destroy_actor(x)
 
 
+def open_map():
+    """brokenspire opened; the scratch level the lineup ran on is left marked changed (its actors made and destroyed): its changes are
+    dropped, never saved (PR 8's run: the load refused while they stood)"""
+    w = ues.get_editor_world()
+    if w.get_path_name().startswith(MAP + "."): return
+    if "/RandomLevel/Test/rl_scratch" in w.get_path_name():
+        try:
+            les.load_level(MAP, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
+            return
+        except Exception:
+            unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
+    les.load_level(MAP)
+
+
 def militia():
     J = json.load(open(MILITIA, encoding="utf-8"))
-    if not ues.get_editor_world().get_path_name().startswith(MAP + "."): les.load_level(MAP)
+    open_map()
     world = ues.get_editor_world()
     g = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RDDungeonGenerator))
     defs = list(g.get_editor_property("townsfolk"))
