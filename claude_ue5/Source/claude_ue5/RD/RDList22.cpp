@@ -4,6 +4,7 @@
 //  - item 11: A (or Space) used in a menu, a panel, the inventory or a map makes no jump (UpdateJumpGuard22)
 // (item 1, her state through a teleporter that changes level, is RDCarry.cpp's GatherState / RestoreState)
 
+#include "RD/RDList22.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
