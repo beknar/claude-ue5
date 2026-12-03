@@ -62,7 +62,7 @@ static const uint8 GRDL22gRound[RDL22gRoles][6] = {
 	{ RDL22gWell, RDL22gOven, RDL22gWell, RDL22gPen, RDL22gChat, RDL22gEnd },            // water carrier
 	{ RDL22gBench, RDL22gWell, RDL22gChat, RDL22gField, RDL22gCart, RDL22gEnd },         // elder
 	{ RDL22gFish, RDL22gCart, RDL22gFish, RDL22gOven, RDL22gWell, RDL22gEnd },           // fisher
-	{ RDL22gPlay, RDL22gChat, RDL22gPlay, RDL22gWell, RDL22gEnd, RDL22gEnd } };          // child
+	{ RDL22gPlay, RDL22gChat, RDL22gPlay, RDL22gEnd, RDL22gEnd, RDL22gEnd } };           // child (not the well: its places are the grown-ups')
 // (a grown-up's round with fewer than three kinds of work the village has: filled from these)
 static const uint8 GRDL22gFill[] = { RDL22gWell, RDL22gCart, RDL22gField, RDL22gPen, RDL22gOven, RDL22gChop };
 
@@ -630,7 +630,8 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 		return false;
 	};
 
-	// ---- the well (the square's, at its middle): two places at it, either side, facing it
+	// ---- the well (the square's, at its middle): four places at it, round it, facing it (two held every grown-up's turn at the well: in
+	// the first run 15 of 31 never reached a kind of their round, the well, the oven and the pen each two places or fewer)
 	float WellR = 150.f;
 	if (const UStaticMeshComponent* Wl = RDL22gFindPiece(C, Mc, TEXT("Well"), 400.f))
 	{
@@ -638,10 +639,10 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 		const FVector2D Wc = FVector2D(Wl->Bounds.Origin) / 100.f;
 		const float A0 = R.FRandRange(0.f, 360.f);
 		int32 Got = 0;
-		for (const float Da : { 0.f, 180.f, 90.f, 270.f, 45.f, 225.f })
-			if (Got < 2 && AddSpot(RDL22gWell, Wc + Dir(A0 + Da) * ((WellR + 45.f) / 100.f), A0 + Da + 180.f)) ++Got;
+		for (const float Da : { 0.f, 180.f, 90.f, 270.f, 45.f, 225.f, 135.f, 315.f })
+			if (Got < 4 && AddSpot(RDL22gWell, Wc + Dir(A0 + Da) * ((WellR + 45.f) / 100.f), A0 + Da + 180.f)) ++Got;
 	}
-	// ---- the square's cart: a place at its side toward the middle, another round it
+	// ---- the square's cart: a place at its side toward the middle, up to three more round it
 	if (const UStaticMeshComponent* Ct = RDL22gFindPiece(C, Mc + FVector2D(6.f, -5.f), TEXT("Wagon"), 400.f))
 	{
 		const FVector2D Cc = FVector2D(Ct->Bounds.Origin) / 100.f;
@@ -651,16 +652,16 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 		for (const float Da : { 0.f, 90.f, -90.f, 180.f })
 		{
 			const FVector2D U = Dir(A0 + Da);
-			if (Got < 2 && AddSpot(RDL22gCart, Cc + U * ((FMath::Abs(U.X) * E.X + FMath::Abs(U.Y) * E.Y + 55.f) / 100.f), A0 + Da + 180.f)) ++Got;
+			if (Got < 4 && AddSpot(RDL22gCart, Cc + U * ((FMath::Abs(U.X) * E.X + FMath::Abs(U.Y) * E.Y + 55.f) / 100.f), A0 + Da + 180.f)) ++Got;
 		}
 	}
 	// ---- places to talk round the square, clear of the well, facing its middle
 	{
 		const float A0 = R.FRandRange(0.f, 360.f);
 		int32 Got = 0;
-		for (int32 I = 0; I < 16 && Got < 6; ++I)
+		for (int32 I = 0; I < 32 && Got < 10; ++I)
 		{
-			const float Rr = FMath::Max(WellR / 100.f + 1.6f, 5.f) + (I % 3) * 0.8f;
+			const float Rr = FMath::Max(WellR / 100.f + 1.6f, 5.f) + (I % 4) * 0.8f;
 			const FVector2D U = Dir(A0 + I * 47.f);
 			if (AddSpot(RDL22gChat, Mc + U * Rr, YawOf(-U))) ++Got;
 		}
@@ -701,6 +702,7 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 				AddSpot(RDL22gChop, Sp, YawOf(-In));
 				const FVector2D Sd(-In.Y, In.X);
 				AddSpot(RDL22gChop, Q + Sd * ((Wp.Half.Y + 60.f) / 100.f), YawOf(-Sd));
+				AddSpot(RDL22gChop, Q - Sd * ((Wp.Half.Y + 60.f) / 100.f), YawOf(Sd));
 				return true;
 			});
 	}
@@ -716,6 +718,12 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 			if (!Fits(Q, Yaw, (float)Op->Size.X * Os * 0.5f, (float)Op->Size.Y * Os * 0.5f, (float)Op->Size.Z * Os * 0.5f, true, Zm) || !SpotOk(Sp, false)) return false;
 			LayPiece(Op, Q, Yaw, Os, Zm);
 			AddSpot(RDL22gOven, Sp, YawOf(-In));
+			const FVector2D Sd(-In.Y, In.X);
+			for (const float Sg : { 1.f, -1.f })
+			{
+				const FVector2D Ss = Q + In * (((float)Op->Size.X * Os * 0.25f) / 100.f) + Sd * (Sg * ((float)Op->Size.Y * Os * 0.5f + 60.f) / 100.f);
+				AddSpot(RDL22gOven, Ss, YawOf(-Sd * Sg));
+			}
 			return true;
 		});
 	}
@@ -791,6 +799,8 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 				LayKind(Tg, Q, Yaw + 90.f, Zt); LayKind(Hy, Qh, Yaw, Zh);
 				AddSpot(RDL22gPen, St, YawOf(-In));
 				AddSpot(RDL22gPen, Sh, YawOf(-In));
+				AddSpot(RDL22gPen, Q - In * ((Tg.Half.Y + 55.f) / 100.f), YawOf(In));
+				AddSpot(RDL22gPen, Qh - In * ((Hy.Half.X + 55.f) / 100.f), YawOf(In));
 				return true;
 			});
 	}
@@ -925,6 +935,7 @@ void ARDDungeonGenerator::TickVillageWork22()
 		for (FVector& Q : Pts) Q = GroundAt(Q);
 		T->Path = Pts; T->Act = 0; ++T->Walks;
 		T->Work22.To = FVector(To.X, To.Y, 0.f); T->Work22.State = 1;
+		T->Work22.From = T->GetActorLocation(); T->Work22.GridBuild = V.Builds;
 	};
 	// (a free point of the grid About (cm) within Rmin..Rmax cm, of the part L22Part (any: -1): one it can walk to)
 	auto FreeNear = [&](FVillage22& V, FRandomStream& Rs, const FVector& About, float Rmin, float Rmax, int32 L22Part, FVector& Got) -> bool
@@ -952,10 +963,20 @@ void ARDDungeonGenerator::TickVillageWork22()
 		const int32 Nj = W.Jobs.Num();
 		const int32 L22Part = RDL22gPartAt(V, L, 4);          // (the ground it can walk from where it stands)
 		T->StandWork = NAME_None; T->StandProp = NAME_None; T->SetProp(NAME_None);
+		// (a child takes no more than half the places to talk: the first run's 19 children held the square's six and no grown-up talked)
+		int32 L22Chats = 0, L22KidChats = 0;
+		for (const FVillageSpot22& Sp : V.Spots)
+			if (Sp.Kind == RDL22gChat) { ++L22Chats; const ARDTownsfolk* By = Sp.By.Get(); if (By && By != T && !By->IsWildDead14() && By->Work22.Role == RDL22gChild) ++L22KidChats; }
+		const bool bKidsFull = W.Role == RDL22gChild && L22KidChats * 2 >= L22Chats;
+		// (in its round's order from the last; first the kinds it has not worked at yet with a place free, then any: a kind whose places
+		// were all taken when its turn came was otherwise passed by until the round came round again)
+		for (int32 L22Pass = 0; L22Pass < 2; ++L22Pass)
 		for (int32 K = 1; K <= Nj; ++K)
 		{
 			const int32 J = (W.JobI + K) % Nj;
 			const uint8 Kind = W.Jobs[J];
+			if (L22Pass == 0 && (Kind >= RDL22gKinds || (W.Kinds & (1u << Kind)) != 0)) continue;
+			if (Kind == RDL22gChat && bKidsFull) continue;
 			if (Kind == RDL22gPlay)
 			{
 				// (play: running about a point near the square, a few short runs with a breath between)
@@ -1073,6 +1094,9 @@ void ARDDungeonGenerator::TickVillageWork22()
 			break;
 		case 1:
 		{
+			// (its way planned on a grid built again since (a chunk round the village made or gone, its pieces or trees with it): planned again
+			// on the new one, or it walked on into what the new grid holds)
+			if (T->Path.Num() > 0 && T->Act != 2 && W.GridBuild != V->Builds) { Go(T, *V, W.To); break; }
 			if (T->Path.Num() > 0 || T->Act == 2) break;          // (on its way, or gliding its last steps)
 			const float D = FVector::Dist2D(L, W.To);
 			if (D < 10.f) { Begin(T, Now); break; }
@@ -1147,11 +1171,11 @@ TArray<FString> ARDDungeonGenerator::GetVillageWork22(const FString& Village) co
 		FString L22Old = T->IdleAnim ? T->IdleAnim->GetName() : FString();
 		if (!W.OldWork.IsNone() && Townsfolk.IsValidIndex(T->Def))
 			if (const TObjectPtr<UAnimationAsset>* A = Townsfolk[T->Def].WorkClips.Find(W.OldWork); A && *A) L22Old = (*A)->GetName();
-		Out.Add(FString::Printf(TEXT("%s|%s|%s|%s|%s|%d|%.0f|%.0f|%d|%s|%d|%d|%d|%d|%.1f|%.1f|%.0f|%.0f|%.0f|%d|%d|%d|%s|%s|%.1f|%d|%d|%.0f|%.0f|%s|%d"), *T->GetName(), *T->Title,
+		Out.Add(FString::Printf(TEXT("%s|%s|%s|%s|%s|%d|%.0f|%.0f|%d|%s|%d|%d|%d|%d|%.1f|%.1f|%.0f|%.0f|%.0f|%d|%d|%d|%s|%s|%.1f|%d|%d|%.0f|%.0f|%s|%d|%.0f|%.0f|%d"), *T->GetName(), *T->Title,
 			W.Role < RDL22gRoles ? GRDL22gRoleName[W.Role] : TEXT("?"), W.bOn ? States[FMath::Min<int32>(W.State, 3)] : TEXT("off"), *RDL22gKind(W.Job), W.Spot, W.To.X, W.To.Y,
 			W.Done, *FString::Join(Kd, TEXT(",")), W.Reached, W.Puts, W.Blocks, W.Hops, W.Min, W.Max, L.X, L.Y, L.Z, T->IsSleeping() ? 1 : 0, T->IsWildIndoors() ? 1 : 0,
 			T->IsActorTickEnabled() ? 0 : 1, *T->GetClipName(), *FString::Join(Jb, TEXT(",")), W.State == 2 ? FMath::Max(0.f, W.Until - Now) : 0.f,
-			T->CurAnim && T->CurAnim == T->WalkAnim ? 1 : 0, T->Path.Num() > 0 || T->Act == 2 ? 1 : 0, W.OldPost.X, W.OldPost.Y, *L22Old, RDL22gBitsAt(*V, L)));
+			T->CurAnim && T->CurAnim == T->WalkAnim ? 1 : 0, T->Path.Num() > 0 || T->Act == 2 ? 1 : 0, W.OldPost.X, W.OldPost.Y, *L22Old, RDL22gBitsAt(*V, L), W.From.X, W.From.Y, W.Waits));
 	}
 	return Out;
 }
@@ -1173,6 +1197,91 @@ TArray<FString> ARDDungeonGenerator::GetVillageSpots22(const FString& Village) c
 		Out.Add(FString::Printf(TEXT("grid|%d|%d|%.1f|%d|%d|%d|%d|%.2f|%.2f|%d|%d|%.2f|%.2f|%d|%d|%d|%d"), V.Block.Num(), Blocked, V.GridAt, V.SmithHouse, V.ElderHouse,
 			V.Builds, V.BuildFrames, V.BuildMs, V.BuildFrameMsMax, V.Comps, V.WetRow < 0 ? 1 : 0, V.WetMs, V.WetFrameMsMax, L22Wet, V.Plans, V.PlansRefused, V.PlanMaxCells));
 		break;
+	}
+	return Out;
+}
+
+// ================================================================================================ the way between the villagers
+bool ARDDungeonGenerator::VillageWayHeld22(ARDTownsfolk* T, const FVector& Dir, float Dt)
+{
+	// (another villager within 90 cm ahead and 55 cm of its line, on its own feet (not going its way the same way): it waits up to 1.2 s,
+	// then passes (their bodies do not stop each other: a villager at work on a place by the way would hold it for good))
+	if (!T) return false;
+	FRDVillageWork22& W = T->Work22;
+	const FVector L = T->GetActorLocation(), Dn = Dir.GetSafeNormal2D();
+	bool bAhead = false;
+	for (const TWeakObjectPtr<ARDTownsfolk>& Wk : WildVillageFolk15)
+	{
+		const ARDTownsfolk* O = Wk.Get();
+		if (!O || O == T || O->bWildIndoors || O->IsWildDead14() || !O->IsActorTickEnabled()) continue;
+		const FVector Dv = O->GetActorLocation() - L;
+		if (FMath::Abs(Dv.Z) > 150.f) continue;
+		const float L22Along = Dv.X * Dn.X + Dv.Y * Dn.Y, L22Across = FMath::Abs(Dv.X * Dn.Y - Dv.Y * Dn.X);
+		if (L22Along <= 0.f || L22Along > 90.f || L22Across > 55.f) continue;
+		// (one going the same way ahead of it is followed, not waited for)
+		if (O->Path.Num() > 0 && FVector::DotProduct((O->Path[0] - O->GetActorLocation()).GetSafeNormal2D(), Dn) > 0.5f) continue;
+		bAhead = true;
+		break;
+	}
+	if (!bAhead) { W.WaitT = 0.f; return false; }
+	if (W.WaitT <= 0.f) ++W.Waits;
+	W.WaitT += Dt;
+	if (W.WaitT <= 1.2f) return true;
+	if (W.WaitT > 3.f) W.WaitT = 0.f;          // (past it: a new wait for the next)
+	return false;
+}
+
+TArray<FString> ARDDungeonGenerator::GetVillageBoxAt22(const FString& Village, FVector At) const
+{
+	// (as the grid marks them: each solid piece's box through its transform, the trees' trunks and the rocks' and bushes' most; what
+	// stands over 1.9 m off the ground or under it left out)
+	TArray<FString> Out;
+	const FVillage22* V = nullptr;
+	for (const auto& Kv : Villages22) if (Kv.Value.Name == Village) { V = &Kv.Value; break; }
+	if (!V) return Out;
+	auto L22Test = [&](const FString& Name, const FTransform& T, const FBox& B)
+	{
+		const FVector Ctr = T.TransformPosition(B.GetCenter());
+		const FVector E = B.GetExtent() * T.GetScale3D().GetAbs();
+		if (FVector2D::Distance(FVector2D(Ctr), FVector2D(At)) > E.Size2D() + 10.f) return;
+		const float Gz = WildGroundZ(Ctr);
+		if (Ctr.Z - E.Z > Gz + 190.f || Ctr.Z + E.Z < Gz + 8.f) return;
+		const FVector2D Ax = FVector2D(T.GetRotation().RotateVector(FVector::XAxisVector)).GetSafeNormal(), Ay = FVector2D(T.GetRotation().RotateVector(FVector::YAxisVector)).GetSafeNormal();
+		const FVector2D Q = FVector2D(At) - FVector2D(Ctr);
+		if (FMath::Abs(FVector2D::DotProduct(Q, Ax)) <= E.X && FMath::Abs(FVector2D::DotProduct(Q, Ay)) <= E.Y)
+			Out.Add(FString::Printf(TEXT("%s|%.0f|%.0f|%.0f|%.0f|%.1f"), *Name, Ctr.X, Ctr.Y, E.X, E.Y, T.Rotator().Yaw));
+	};
+	for (const auto& Kv : WildChunks)
+	{
+		const ARDWildChunk* C = Kv.Value;
+		if (!RDL22gChunkNear(*this, *V, C)) continue;
+		for (const UStaticMeshComponent* Sm : C->PlaceProps)
+		{
+			if (!IsValid(Sm) || !Sm->GetStaticMesh() || Sm->GetCollisionEnabled() == ECollisionEnabled::NoCollision) continue;
+			const FBox B = Sm->GetStaticMesh()->GetBoundingBox();
+			const FString Nm = Sm->GetStaticMesh()->GetName();
+			if (const UInstancedStaticMeshComponent* Is = Cast<UInstancedStaticMeshComponent>(Sm))
+			{
+				for (int32 I = 0, Ni = Is->GetInstanceCount(); I < Ni; ++I) { FTransform It; if (Is->GetInstanceTransform(I, It, true)) L22Test(Nm + TEXT("#") + FString::FromInt(I), It, B); }
+			}
+			else L22Test(Nm, Sm->GetComponentTransform(), B);
+		}
+		const FBox L22Near(At - FVector(400.f, 400.f, 1e7f), At + FVector(400.f, 400.f, 1e7f));
+		for (const UHierarchicalInstancedStaticMeshComponent* Hm : C->Foliage)
+		{
+			if (!IsValid(Hm) || !Hm->GetStaticMesh()) continue;
+			const FBox Mb = Hm->GetStaticMesh()->GetBoundingBox();
+			for (const int32 I : Hm->GetInstancesOverlappingBox(L22Near, true))
+			{
+				FTransform It; if (!Hm->GetInstanceTransform(I, It, true)) continue;
+				const FVector S = It.GetScale3D().GetAbs();
+				const float H = (float)Mb.GetSize().Z * S.Z;
+				if (H < 80.f) continue;
+				const float Rr = H >= 300.f ? 30.f : (float)FMath::Min(Mb.GetExtent().X * S.X, Mb.GetExtent().Y * S.Y) * 0.7f;
+				if (FMath::Abs(At.X - It.GetLocation().X) <= Rr && FMath::Abs(At.Y - It.GetLocation().Y) <= Rr)
+					Out.Add(FString::Printf(TEXT("plant:%s|%.0f|%.0f|%.0f|%.0f|0"), *Hm->GetStaticMesh()->GetName(), It.GetLocation().X, It.GetLocation().Y, Rr, Rr));
+			}
+		}
 	}
 	return Out;
 }

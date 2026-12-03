@@ -10669,7 +10669,8 @@ def step_villagework22():
                         "done": int(f[8]), "kinds": [k for k in f[9].split(",") if k], "reached": int(f[10]), "puts": int(f[11]), "blocks": int(f[12]),
                         "hops": int(f[13]), "min": float(f[14]), "max": float(f[15]), "x": float(f[16]), "y": float(f[17]), "z": float(f[18]),
                         "asleep": f[19] == "1", "indoors": f[20] == "1", "dormant": f[21] == "1", "clip": f[22], "round": [k for k in f[23].split(",") if k],
-                        "walkclip": f[25] == "1", "moving": f[26] == "1", "ox": float(f[27]), "oy": float(f[28]), "oldclip": f[29], "cell": int(f[30])})
+                        "walkclip": f[25] == "1", "moving": f[26] == "1", "ox": float(f[27]), "oy": float(f[28]), "oldclip": f[29], "cell": int(f[30]),
+                        "fx": float(f[31]), "fy": float(f[32]), "waits": int(f[33])})
         return out
     def places22(name):
         sp, grid = [], None
@@ -10751,10 +10752,14 @@ def step_villagework22():
                 if f["state"] == "working" and f["job"] == "play": tr["played"] += 1
                 # (standing at its place (no way, no glide) and still on its walk clip: it walks in place)
                 if f["state"] == "working" and not f["moving"] and f["walkclip"] and len(walk_standing) < 20: walk_standing.append([f["title"], f["job"], f["clip"]])
-                # (on its way, short of its last 2 m: never in a piece's own box (bit 2) nor over water (bit 4))
+                # (on its way, past its first 2 m and short of its last 2 m: never in a piece's own box (bit 2) nor over water (bit 4); a seat
+                # is in its bench, so the way to it ends in the bench's box and the way from it starts there; the pieces whose box it is named)
                 if (f["state"] == "going" and f["moving"] and f["cell"] >= 0 and (f["cell"] & 6) and math.hypot(f["x"] - f["tx"], f["y"] - f["ty"]) > 200.0
-                        and len(inside) < 20):
-                    inside.append([f["title"], f["job"], f["cell"], round(f["x"]), round(f["y"])])
+                        and math.hypot(f["x"] - f["fx"], f["y"] - f["fy"]) > 200.0 and len(inside) < 20):
+                    try: boxes = [str(b) for b in g.get_village_box_at22(name, unreal.Vector(f["x"], f["y"], f["z"]))]
+                    except Exception as e_: boxes = [str(e_)]
+                    inside.append([f["title"], f["job"], f["cell"], round(f["x"]), round(f["y"]), round(f["fx"]), round(f["fy"]), round(f["tx"]), round(f["ty"]), boxes])
+                tr["waits"] = f["waits"]
                 tr["last"] = f
             if not shot_done and time.time() >= shot_at:
                 GS.set_global_time_dilation(w, 1.0)
@@ -10780,6 +10785,7 @@ def step_villagework22():
         res["dormant_reads"] = sum(r["dormant"] for r in rows)
         res["sample"] = rows[:8]
         res["walk_standing"] = walk_standing; res["inside_or_wet"] = inside
+        res["waits"] = sum(tr.get("waits", 0) for tr in track.values())
         res["grid_after"] = places22(name)[1]
         # (the evening as before: home from half past eight, asleep from nine)
         g.set_town_hour(20.0); GS.set_global_time_dilation(w, 4.0)

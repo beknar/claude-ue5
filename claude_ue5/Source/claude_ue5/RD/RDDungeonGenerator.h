@@ -2078,9 +2078,14 @@ public:
 	void SetVillageRole22(class ARDTownsfolk* T, const FRDWildPlace& P, int32 HouseK, int32 K, int32 Body);
 	/** each villager's round: its next job, its way there round what stands, its work, home at evening (TickWildFarmDay's night kept) */
 	void TickVillageWork22();
+	/** a villager's step on its round (the townsfolk's Tick): true while another villager stands within 90 cm ahead on its line, for up
+	 *  to 1.2 s (then it passes) */
+	bool VillageWayHeld22(class ARDTownsfolk* T, const FVector& Dir, float Dt);
+	/** a test's: the solid pieces of the chunks round a village whose own box holds At (2D): "mesh|x|y|half x|half y|yaw" (cm) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageBoxAt22(const FString& Village, FVector At) const;
 	/** a test's: the village's people at work, "actor|title|role|state|job|spot|to x|to y|jobs done|kinds done|reached|put there|stopped
 	 *  short|play runs|least s|most s|x|y|z|asleep|indoors|dormant|clip|round|s left|on its walk clip|moving|old post x|old post y|old
-	 *  clip|its grid cell's bits (-1 off the grid)" */
+	 *  clip|its grid cell's bits (-1 off the grid)|its way's start x|y|times it waited for another" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageWork22(const FString& Village) const;
 	/** a test's: the village's places, "kind|x|y|z|yaw|taken by", then "grid|cells|blocked|built at|smith's house|elder's house|builds|
 	 *  last build's frames|its ms|its most ms in a frame|components|water done|water's ms|its most ms in a frame|wet cells|ways planned|
