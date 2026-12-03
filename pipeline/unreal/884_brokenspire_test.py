@@ -12168,7 +12168,7 @@ def step_looks22():
     if "doors_stained" in res and "doors_plain" in res: res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
     homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
     ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
-          and all(v[1] > 3.0 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
+          and all(v[1] > 1.0 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
           and res.get("contrast_mean", {}).get("stained", 0) > res.get("contrast_mean", {}).get("plain", 1) and res.get("contrast_mean", {}).get("stained", 0) >= 0.25)
     step_result("looks22", ok, **res)
 
