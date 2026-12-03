@@ -14,7 +14,10 @@
         whose wood slots are instances of the door's own materials with their "Base Color -Tint" turned to a paint (thatch red, timber
         green, stone blue: HouseForge's materials go through material attributes, nothing feeds their base colour pin to dye); the iron
         keeps its own. The thatch house's door (a thatch curtain on a frame) is the timber door's planks in its own box (the piece's Adjust).
-Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances)."""
+    957_improvements22.py lifts      PR 5 (the lifts) on brokenspire and heaven_tower: the lifts' cars' box (the engine's cube) and materials
+        (LiftBox22, LiftCarMats22: walls brushed steel, the ceiling a lit panel, a button dark and lit, the rail and frame steel); the code
+        makes each car round its platform (RDList22c.cpp).
+Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances; lifts opens both maps)."""
 import os, sys, json, importlib, zlib
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -177,8 +180,22 @@ def doors(g):
     set_pieces(g, add)
 
 
+def lifts():
+    mats = hk.materials()
+    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
+    want = [mats["steel"], mats["panel"], mats["dark"], mats["cyan"], mats["steel"]]
+    for mp in (MAP, "/Game/RandomDungeon/Maps/heaven_tower"):
+        les.load_level(mp)
+        g_ = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+        g_.set_editor_property("lift_box22", cube); g_.set_editor_property("lift_car_mats22", want)
+        les.save_current_level()
+        REPORT.append(f"lifts: {mp.split('/')[-1]}: box {cube.get_name()}, {[m.get_name() for m in want]}")
+        del g_
+
+
 def run(parts):
     g = None
+    if "lifts" in parts: lifts()
     if "surfaces" in parts: surfaces()
     if "facings" in parts: g = g or gen(); facings(g)
     if "doors" in parts: g = g or gen(); doors(g)

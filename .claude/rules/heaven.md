@@ -192,6 +192,20 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
   - **A bool UFUNCTION with out parameters gives Python its outs, or None**: `line_trace_component` read as (bool, location, ...) put the hit's normal (-1, 1) as the roof's and floor's heights and every car took the fallback size. Unpack (location, normal, bone, hit).
   - **A lift's doors open only for the floor it was sent to**: chosen a floor while standing, the gates opened at the floor it left (`Target == At` in the doors' rule).
 
+## The list of 2026-12-03: the lifts' cars (PR 5: `957 lifts`, `RD/RDList22c.cpp`, `884 lift22,towerlift22`)
+
+- **What follows a moving thing is placed after it moves**: the car was placed before the platform moved in the same tick and trailed it
+  by a frame (14 cm at the editor's 18 frames a second); placed after (`ON_SCOPE_EXIT` at the loop's end), 0 cm over the ride.
+- **A floor with no landing doors still has the car's doors**: the roof has no landing; read from the landings, the car's doors stood shut
+  there and she would have been shut in. The car's leaves ease on their own there, and it leaves once they are shut.
+- **A door that shuts by itself must know she is behind it**: she stood in the car more than 1.3 m from the landing's doorway and the doors
+  shut on her, and the panel's own floor was disabled. Nobody in the car or its doorway keeps it open; the panel's own floor reads OPEN.
+- **A car centred on its shaft is not on its landing**: the tower's landings are 67 cm off the shaft's middle; the car's doorway is the
+  landing's (the car's leaves 32 to 134 cm across against the landing's 17 to 133).
+- **Shrinking every box apart opens seams**: inset by a step, the lobby's boxes laid edge to edge had 1 to 2 mm gaps; grown by a step none
+  of the boxes they touch has, no face lies on another's plane (0 pairs drawn, 1363 as laid) and no two that met are apart.
+- **A test of "it shuts by itself" starts from open**, and times the shut from her stepping away (3.0 s for 3 s set).
+
 ## The list of 2026-12-01: the windows with DLSS Ultra Performance (PR 5: `954 glass`, `RDUpscaler31.cpp`, `884 glass21`)
 
 - **Python sees only what is a UPROPERTY or a UFUNCTION**: the test read the section's `BldClosed17` (a plain member) and stopped; what a town was built with is read through `GetTownBuilt21`.

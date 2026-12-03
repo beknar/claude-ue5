@@ -11,6 +11,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "HAL/IConsoleManager.h"
 #include "RD/RDSection.h"
+#include "Misc/ScopeExit.h"
 #include "RD/RDTown.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -201,6 +202,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		LiftDoors20(L, BI, Entry, Along, true);
 		Lifts20.Add(L);
 		UpdateLiftGates20(Lifts20.Last());
+		MakeLiftCar20(Lifts20.Last(), BI);          // (the list of 2026-12-03, item 12: its car)
 	}
 	else
 	{
@@ -222,6 +224,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		LiftDoors20(L, BI, Entry, Along, false);
 		Lifts20.Add(L);
 		UpdateLiftGates20(Lifts20.Last());
+		MakeLiftCar20(Lifts20.Last(), BI);          // (the list of 2026-12-03, item 12: its car, made again)
 	}
 	Storeys20.Add(FString::Printf(TEXT("core|%d|%s|%d|%.0f|%.0f|%d|%d|%d"), BI, *TownKindName(B.Kind), B.Storeys, Shaft.X, Shaft.Y, Slabs, Flights, Rails));
 	// (the slabs probed for the tests: over the flight coming up (open), over the shaft (open), the lift strip's far tile and the tile in
@@ -339,30 +342,70 @@ void ARDSection::UpdateLiftGates20(FLift20& L)
 		if (UPrimitiveComponent* G = L.Gates[K].Get())
 		{
 			// (PR #173's review: shut from the moment another floor is chosen, while the doors close (she walked in through them))
-			const bool bOpen = !L.bMoving && L.At == K && L.Target == L.At;
+			const bool bOpen = !L.bMoving && L.At == K && L.Target == L.At && !L.bIdleShut22;
 			G->SetCollisionEnabled(bOpen ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
 		}
 }
 
 void ARDSection::TickLifts20(float Dt)
 {
+	const APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
+	const float Shut22 = Generator ? Generator->LiftShut22() : 0.f;
 	for (FLift20& L : Lifts20)
 	{
 		// (the list of 2026-12-01: a landing's doors open while the car stands there, shut while it moves or stands elsewhere)
+		// (the list of 2026-12-03, item 18: and shut once it has stood open Shut22 seconds with nobody in its doorway)
 		for (int32 K = 0; K < L.DoorAlpha.Num(); ++K)
 		{
 			// (sent elsewhere, they shut first; the car leaves once they are shut (lift21: it left with the street's 65 % open))
-			const float Want = (!L.bMoving && L.At == K && L.Target == L.At && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
+			const float Want = (!L.bMoving && L.At == K && L.Target == L.At && !L.bIdleShut22 && FMath::Abs(L.Z - L.Floors[K]) < 1.f) ? 1.f : 0.f;
 			if (L.DoorAlpha[K] == Want) continue;
 			L.DoorAlpha[K] = FMath::FInterpConstantTo(L.DoorAlpha[K], Want, Dt, 1.6f);
 			PlaceLiftDoors20(L, K);
 		}
+		// (PR 5's review: the car's own leaves: the landing's alpha where it has landing doors; at a floor with none (the roof) eased on their
+		// own, and the car leaves only once they are shut (they had snapped shut in one frame as it left))
+		{
+			const bool bWc = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.Floors.IsValidIndex(L.At) && FMath::Abs(L.Z - L.Floors[L.At]) < 1.f;
+			if (L.DoorAlpha.IsValidIndex(L.At)) L.Car22.OpenAlpha = L.DoorAlpha[L.At];
+			else if (L.Car22.Parts.Num() == 0) L.Car22.OpenAlpha = bWc ? 1.f : 0.f;          // (no car: as before, nothing to wait for)
+			else L.Car22.OpenAlpha = FMath::FInterpConstantTo(L.Car22.OpenAlpha, bWc ? 1.f : 0.f, Dt, 1.6f);
+		}
+		{
+			const bool bOpenNow = !L.bMoving && L.Target == L.At && !L.bIdleShut22 && L.Car22.OpenAlpha >= 0.99f;
+			if (!bOpenNow || Shut22 <= 0.f) L.OpenFor22 = 0.f;          // (never shut by itself: nothing counted, so a time set later starts from 0)
+			else
+			{
+				L.OpenFor22 += Dt;
+				// (someone in its doorway (her, within 1.3 m of its entry at that floor) keeps it open; and inside the car (PR 5's review: she was
+				// shut in at her own floor, the gate colliding and the panel's own floor refused): within the shaft's glass at the car's height)
+				const float Fz = L.Floors.IsValidIndex(L.At) ? L.Floors[L.At] : L.Z;
+				const FVector Door = L.Shaft + L.Entry * (Generator->TileSize * 0.5f) + FVector(0, 0, Fz);
+				if (Her)
+				{
+					const FVector P = Her->GetActorLocation(), D = P - L.Shaft;
+					const FVector Ax = FVector::CrossProduct(FVector::UpVector, L.Entry).GetSafeNormal();
+					const bool bDoorway = FVector::Dist2D(P, Door) < 130.f && FMath::Abs(P.Z - Fz - 92.f) < 120.f;
+					const bool bInside = FMath::Abs(FVector::DotProduct(D, L.Entry.GetSafeNormal2D())) < 140.f && FMath::Abs(FVector::DotProduct(D, Ax)) < 140.f && FMath::Abs(P.Z - L.Z - 92.f) < 120.f;
+					if (bDoorway || bInside) L.OpenFor22 = 0.f;
+				}
+				if (Shut22 > 0.f && L.OpenFor22 > Shut22) { L.bIdleShut22 = true; L.OpenFor22 = 0.f; UpdateLiftGates20(L); }
+			}
+		}
+		// (PR 5's review: each car ~18 components and a movable light: shown within 40 m of her only)
+		if (Her) RDShowLiftCar22(L.Car22, FVector::Dist(Her->GetActorLocation(), FVector(L.Shaft.X, L.Shaft.Y, L.Z + 120.f)) < 4000.f);
+		// (the car placed after the platform has moved, in the same tick (placed before it, it trailed the platform by a frame: 14 cm at the
+		// editor's 18 frames a second))
+		ON_SCOPE_EXIT
+		{
+			RDPlaceLiftCar22(L.Car22, L.Z, L.bMoving ? 0.f : L.Car22.OpenAlpha, (L.bMoving || L.Target != L.At) ? L.Target : -1);
+		};
 		if (!L.Floors.IsValidIndex(L.Target)) continue;
 		const float Want = L.Floors[L.Target];
-		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; UpdateLiftGates20(L); } continue; }
+		if (FMath::Abs(L.Z - Want) < 0.5f) { if (L.bMoving) { L.bMoving = false; L.At = L.Target; L.Z = Want; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateLiftGates20(L); } continue; }
 		if (!L.bMoving)
 		{
-			bool bShut = true;
+			bool bShut = L.Car22.OpenAlpha <= 0.01f;
 			for (const float A : L.DoorAlpha) bShut = bShut && A <= 0.01f;
 			if (!bShut) continue;
 			L.bMoving = true; UpdateLiftGates20(L);
@@ -412,6 +455,7 @@ FString ARDSection::LiftDescribe20(const FVector& From, float NearerThan) const
 	const FLift20& L = Lifts20[I];
 	if (L.bMoving) return TEXT("the lift is moving");
 	if (bOn) return TEXT("choose a floor");          // (the list of 2026-12-01: up or down, by the lift's panel)
+	if (L.At == F && L.bIdleShut22) return TEXT("open the lift's doors");          // (the list of 2026-12-03: it shut itself)
 	return L.At == F ? FString(TEXT("the lift is here: step on")) : FString(TEXT("call the lift"));
 }
 
@@ -423,7 +467,7 @@ FString ARDSection::LiftUse20(const FVector& From, float NearerThan)
 	FLift20& L = Lifts20[I];
 	if (L.bMoving) return TEXT("lift moving");
 	if (bOn) return TEXT("lift panel");          // (the generator opens the lift's panel: LiftPanel20, LiftGo20)
-	if (L.At == F) { L.Target = L.At; UpdateLiftGates20(L); return TEXT("lift here"); }          // (called back while its doors close: they open again)
+	if (L.At == F) { L.Target = L.At; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateLiftGates20(L); return TEXT("lift here"); }          // (called back while its doors close: they open again; shut by themselves, they open)
 	L.Target = F; UpdateLiftGates20(L);
 	UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d called to floor %d (from %d)"), L.Bld, F, L.At);
 	return TEXT("lift called");
@@ -531,7 +575,9 @@ bool ARDSection::LiftGo20(int32 I, int32 K)
 {
 	if (!Lifts20.IsValidIndex(I)) return false;
 	FLift20& L = Lifts20[I];
-	if (L.bMoving || !L.Floors.IsValidIndex(K) || K == L.At) return false;
+	if (L.bMoving || !L.Floors.IsValidIndex(K)) return false;
+	// (the list of 2026-12-03: its own floor chosen inside a car that shut itself opens its doors)
+	if (K == L.At) { if (!L.bIdleShut22) return false; L.bIdleShut22 = false; L.OpenFor22 = 0.f; UpdateLiftGates20(L); return true; }
 	L.Target = K;
 	UpdateLiftGates20(L);
 	UE_LOG(LogRDHeaven20, Log, TEXT("RDHEAVEN20 lift %d: %s from %d to %d"), L.Bld, K > L.At ? TEXT("up") : TEXT("down"), L.At, K);
@@ -556,3 +602,36 @@ TArray<FString> ARDSection::GetLiftDoors21() const
 	}
 	return Out;
 }
+
+// ------------------------------------------------------------------------------------------------ the list of 2026-12-03: the car (items 12, 18)
+void ARDSection::MakeLiftCar20(FLift20& L, int32 BI)
+{
+	// (a replan with static building off finds the old car by its tag: taken away and made again)
+	const FName Tg(*FString::Printf(TEXT("LiftCar22_%d"), BI));
+	TArray<UActorComponent*> Old = GetComponentsByTag(USceneComponent::StaticClass(), Tg);
+	for (UActorComponent* C : Old) if (C) C->DestroyComponent();
+	L.Car22 = FRDLiftCar22();
+	if (!Generator || !Generator->LiftBox22) return;
+	// (its inside a little within the platform's square and the shaft's glass (the glass at 150 cm, the platform 125): walls at 128 cm, its
+	// ceiling 245 cm over its floor (the next floor's slab at 270))
+	RDMakeLiftCar22(this, Generator->LiftBox22, Generator->LiftCarMatList22(), FVector(L.Shaft.X, L.Shaft.Y, 0.f), L.Entry, 128.f, 245.f, L.Floors.Num(), Tg, L.Car22);
+	L.Car22.OpenAlpha = L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : 0.f;
+	RDPlaceLiftCar22(L.Car22, L.Z, L.Car22.OpenAlpha, -1);
+}
+
+TArray<FString> ARDSection::GetLiftCars22() const
+{
+	TArray<FString> Out;
+	for (int32 I = 0; I < Lifts20.Num(); ++I)
+	{
+		const FLift20& L = Lifts20[I];
+		// (then the gate at its floor colliding (PR 5's review: every floor's gates were counted), and whether that floor has landing doors)
+		const UPrimitiveComponent* Ga = L.Gates.IsValidIndex(L.At) ? L.Gates[L.At].Get() : nullptr;
+		Out.Add(FString::Printf(TEXT("lift|%d|%d|%d|%d|%d|%d|%.1f|%.2f|%d|%d"), I, L.Bld, L.At, L.Target, L.bMoving ? 1 : 0, L.bIdleShut22 ? 1 : 0, L.OpenFor22,
+			L.DoorAlpha.IsValidIndex(L.At) ? L.DoorAlpha[L.At] : L.Car22.OpenAlpha,          // (a floor with no landing doors: the car's own)
+			Ga ? (Ga->GetCollisionEnabled() != ECollisionEnabled::NoCollision ? 1 : 0) : -1, L.DoorAlpha.IsValidIndex(L.At) ? 1 : 0));
+		Out.Add(RDLiftCarLine22(L.Car22));
+	}
+	return Out;
+}
+

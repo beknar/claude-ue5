@@ -25,6 +25,7 @@
 #include "RDTypes.h"
 #include "RDFace.h"
 #include "RDWild.h"
+#include "RDList22.h"
 #include "RDDungeonGenerator.generated.h"
 
 class ARDSection;
@@ -2791,6 +2792,8 @@ public:
 		TWeakObjectPtr<UStaticMeshComponent> Platform; TArray<TWeakObjectPtr<UPrimitiveComponent>> Gates, Bars;
 		/** the list of 2026-12-01: each floor's two sliding leaves and how far open */
 		TArray<TWeakObjectPtr<UStaticMeshComponent>> Doors; TArray<float> DoorAlpha;
+		/** the list of 2026-12-03 (items 12, 18): its car, how long it has stood open, its doors shut by themselves at a floor */
+		FRDLiftCar22 Car22; float OpenFor22 = 0.f; bool bIdleShut22 = false;
 	};
 	/** the list of 2026-12-01 (RDTower24.cpp): a lift's landing doors laid at their slide; its panel's floors; sent to a floor */
 	void PlaceTowerDoors24(FTowerLift24& L, int32 K);
@@ -2798,6 +2801,24 @@ public:
 	bool LiftGoTower24(int32 I, int32 K);
 	/** tests: "towerdoor|<lift>|<floor>|<alpha>|<gap cm>" and "towerlift|<lift>|<express>|<floors>|<at>|<target>|<moving>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Tower24") TArray<FString> GetTowerLifts21() const;
+	/** the list of 2026-12-03 (items 12, 18): the lifts' cars' box (an engine cube, 100 cm about its middle) and materials (walls, the lit
+	 *  ceiling, a button off, a button on, the rail and frame), set by 957 lifts on brokenspire and heaven_tower */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List22") TObjectPtr<UStaticMesh> LiftBox22;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List22") TArray<TObjectPtr<UMaterialInterface>> LiftCarMats22;
+	TArray<UMaterialInterface*> LiftCarMatList22() const { TArray<UMaterialInterface*> O; for (const TObjectPtr<UMaterialInterface>& M : LiftCarMats22) O.Add(M.Get()); return O; }
+	/** the list of 2026-12-03, for the tests: each lift's car ("car|..." after "lift|<i>|<express or building>|<at>|<target>|<moving>|<idle shut>|<open
+	 *  for s>|<door alpha at its floor>|<the gate at its floor colliding>|<landing doors at its floor>"), the town's (Heaven's homes) or the tower level's */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetLiftCars22() const;
+	/** the list of 2026-12-03 (item 19), for the tests: the tower's lobby's boxes, and the faces of two of them lying on one plane, facing one
+	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>|<seams>|<as laid>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>");
+	 *  bAsLaid: the boxes as laid, what rd.TowerInset22 0 draws; seams: two boxes that met as laid and do not as drawn (PR 5's review) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerCoplanar22(bool bAsLaid = false) const;
+	TArray<FBox> TowerLobbyBoxes22, TowerLobbyRaw22; TArray<UMaterialInterface*> TowerLobbyMats22; TArray<int32> TowerLobbyInset22;
+	/** every box of the tower as laid and its step, in a grid of 4 m cells: a box's step is one none of the boxes it touches has */
+	TArray<FBox> TowerBoxRaw22; TArray<int32> TowerBoxStep22; TMap<FIntVector, TArray<int32>> TowerBoxGrid22;
+	/** the seconds the car stands open before it shuts itself: a test sets it (rd.LiftShut22 is the game's) */
+	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|List22") float LiftShutOverride22 = -1.f;
+	float LiftShut22() const { return LiftShutOverride22 >= 0.f ? LiftShutOverride22 : RDLiftShutSeconds22(); }
 	float TowerDoorH24 = 245.f;
 	void UpdateTowerGates24(FTowerLift24& L);
 	void TickTower24(float Dt);
