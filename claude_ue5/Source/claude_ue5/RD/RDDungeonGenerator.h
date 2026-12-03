@@ -3838,6 +3838,8 @@ public:
 	/** the same counts of the dungeon as it is in play */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetDungeonNow22() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void KeepDungeonNow22() { KeepDungeon22(); }
+	/** the planned monsters of a set standing alive now (spawn index 0 or more; -1: the set is not built) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 GetLivingPlanned22(FIntPoint Section) const;
 	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool IsJumpGuardOn22() const { return bJumpGuard22; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetJumpGuardsMade22() const { return JumpGuardsMade22; }
