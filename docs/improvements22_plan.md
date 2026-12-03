@@ -266,7 +266,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 - Tests: `888 palisade22,militia22 -Light` (the ring closed but at the gates, she walks in by a gate, the gate opened and shut, the
   militia at their posts and fighting a monster brought to them).
 
-### PR 9: the villages' work (item 8, part 2)
+### PR 9: the villages' work (item 8, part 2) — merged, #190 (test_x22w)
 
 - **What it found**: Windholt (the terraced village nearest Brokenspire): its places of work (well 4, cart 3, talk 10, benches 2,
   woodpile 2, oven 3, anvil 1, fields 8, pen 3), none on a house's pad or within 2 m of another; its 50 people (31 grown-ups in 7 trades and
