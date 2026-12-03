@@ -10,8 +10,9 @@
         WallWindow2, Doorway, Parapet; Door, Floor, Pillar, Roof, RoofUnit shared), each window piece's see-through copy (<piece>.See21, as
         954 glass) too; the town chooses a building's facing by its kind (RDList22b.cpp). Run after 908 and 954 glass; then 869.
     957_improvements22.py doors      PR 4 on brokenspire: the medieval houses' doors stained dark (item 14): the thatch and timber houses' door
-        pieces (Town.Thatch_Door, Town.Timber_Door) and the stone houses' take a material of their own (FRDPiece::Material, which the door's
-        leaf now wears): a copy of the door's wood with a dark stain on its base colour (953's dye), its pack's textures kept.
+        pieces (Town.Thatch_Door, Town.Timber_Door) and the stone houses' (Town.Stone_Door) point at a copy of their mesh (SM_<name>_D22)
+        whose slots are instances of the door's own materials with their "Base Color -Tint" darkened toward a stain (HouseForge's materials
+        go through material attributes: nothing feeds their base colour pin to dye); a slot with no tint keeps its material.
     957_improvements22.py lifts      PR 5 (the lifts) on brokenspire and heaven_tower: the lifts' cars' box (the engine's cube) and materials
         (LiftBox22, LiftCarMats22: walls brushed steel, the ceiling a lit panel, a button dark and lit, the rail and frame steel); the code
         makes each car round its platform (RDList22c.cpp).
@@ -106,44 +107,36 @@ def facings(g):
 DOORS = {"Town.Thatch_Door": ((0.30, 0.17, 0.08), 0.85), "Town.Timber_Door": ((0.22, 0.11, 0.06), 0.8), "Town.Stone_Door": ((0.28, 0.15, 0.07), 0.6)}
 
 
-def stained(src, colour, amount, tag):
-    """the door's wood: a copy of its material's base with a dye on its base colour (953's), an instance of it with the source's own
-    parameters (its textures, scalars, colours) and the stain"""
-    base = src
-    while isinstance(base, unreal.MaterialInstance): base = base.get_editor_property("parent")
-    sp = base.get_path_name().split(".")[0]
-    cname = "M_D22_" + base.get_name().replace("M_", "", 1) + "_" + format(zlib.crc32(sp.encode("utf-8")) & 0xffffffff, "08x")
-    cpath = f"{L22}/{cname}"
-    if eal.does_asset_exist(cpath): cm = unreal.load_asset(cpath)
-    else:
-        cm = eal.duplicate_asset(sp, cpath); assert cm, ("no copy", sp)
-        node = MEL.get_material_property_input_node(cm, unreal.MaterialProperty.MP_BASE_COLOR); assert node, ("nothing into the base colour", cname)
-        out = MEL.get_material_property_input_node_output_name(cm, unreal.MaterialProperty.MP_BASE_COLOR)
-        de = MEL.create_material_expression(cm, unreal.MaterialExpressionDesaturation, -500, 300)
-        tint = MEL.create_material_expression(cm, unreal.MaterialExpressionVectorParameter, -500, 450); tint.set_editor_property("parameter_name", "Stain22"); tint.set_editor_property("default_value", unreal.LinearColor(1, 1, 1, 1))
-        amt = MEL.create_material_expression(cm, unreal.MaterialExpressionScalarParameter, -500, 650); amt.set_editor_property("parameter_name", "StainAmount22"); amt.set_editor_property("default_value", 0.0)
-        two = MEL.create_material_expression(cm, unreal.MaterialExpressionConstant, -500, 550); two.set_editor_property("r", 2.0)
-        m1 = MEL.create_material_expression(cm, unreal.MaterialExpressionMultiply, -300, 350)
-        m2 = MEL.create_material_expression(cm, unreal.MaterialExpressionMultiply, -200, 450)
-        lp = MEL.create_material_expression(cm, unreal.MaterialExpressionLinearInterpolate, -100, 300)
-        assert MEL.connect_material_expressions(node, out, de, "")
-        assert MEL.connect_material_expressions(de, "", m1, "A") and MEL.connect_material_expressions(tint, "", m1, "B")
-        assert MEL.connect_material_expressions(m1, "", m2, "A") and MEL.connect_material_expressions(two, "", m2, "B")
-        assert MEL.connect_material_expressions(node, out, lp, "A") and MEL.connect_material_expressions(m2, "", lp, "B") and MEL.connect_material_expressions(amt, "", lp, "Alpha")
-        assert MEL.connect_material_property(lp, "", unreal.MaterialProperty.MP_BASE_COLOR)
-        cm.set_editor_property("used_with_instanced_static_meshes", True)
-        MEL.recompile_material(cm); eal.save_loaded_asset(cm, False)
-    name = f"MI_D22_{tag}"; path = f"{L22}/{name}"
-    mi = unreal.load_asset(path) if eal.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, L22, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    MEL.set_material_instance_parent(mi, cm)
-    if isinstance(src, unreal.MaterialInstance):
-        for t in src.get_editor_property("texture_parameter_values"): MEL.set_material_instance_texture_parameter_value(mi, t.parameter_info.name, t.parameter_value)
-        for t in src.get_editor_property("scalar_parameter_values"): MEL.set_material_instance_scalar_parameter_value(mi, t.parameter_info.name, t.parameter_value)
-        for t in src.get_editor_property("vector_parameter_values"): MEL.set_material_instance_vector_parameter_value(mi, t.parameter_info.name, t.parameter_value)
-    MEL.set_material_instance_vector_parameter_value(mi, "Stain22", unreal.LinearColor(colour[0], colour[1], colour[2], 1.0))
-    MEL.set_material_instance_scalar_parameter_value(mi, "StainAmount22", float(amount))
-    MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False)
-    return mi
+def stained_mesh(mesh, colour, amount, tag):
+    """PR 4's run: the town's door meshes (HouseForge's) are drawn through material attributes (nothing into the base colour pin) and their
+    slots are several (the thatch door's first slot is its rope): the door's own mesh copied (SM_<name>_D22, the source's path kept in the
+    copy's metadata, so a second run starts from the source) with each slot an instance of its own material whose "Base Color -Tint" is
+    darkened toward the stain (amount 0: the source's tint); a slot with no such parameter keeps its material"""
+    src = mesh
+    if mesh.get_name().endswith("_D22"):
+        sp = eal.get_metadata_tag(mesh, "Source22")
+        if sp: src = unreal.load_asset(sp) or mesh
+    spath = src.get_path_name().split(".")[0]
+    cpath = f"{L22}/{src.get_name()}_D22"
+    cm = unreal.load_asset(cpath) if eal.does_asset_exist(cpath) else eal.duplicate_asset(spath, cpath)
+    assert cm, ("no copy", spath)
+    eal.set_metadata_tag(cm, "Source22", spath)
+    n = len(src.get_editor_property("static_materials")); done = []
+    for i in range(n):
+        m = src.get_material(i)
+        if not isinstance(m, unreal.MaterialInstance): cm.set_material(i, m); continue
+        vv = {str(v.parameter_info.name): v.parameter_value for v in m.get_editor_property("vector_parameter_values")}
+        if "Base Color -Tint" not in vv: cm.set_material(i, m); continue
+        name = f"MI_D22_{tag}_{i}"; path = f"{L22}/{name}"
+        mi = unreal.load_asset(path) if eal.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, L22, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(mi, m)
+        t = vv["Base Color -Tint"]
+        k = [1.0 - amount + amount * 2.0 * c for c in colour]
+        MEL.set_material_instance_vector_parameter_value(mi, "Base Color -Tint", unreal.LinearColor(t.r * k[0], t.g * k[1], t.b * k[2], t.a))
+        MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False)
+        cm.set_material(i, mi); done.append(f"{i}:{m.get_name()}")
+    eal.save_loaded_asset(cm, False)
+    return cm, done
 
 
 def doors(g):
@@ -152,12 +145,10 @@ def doors(g):
     for k, (col, amt) in DOORS.items():
         p = pcs.get(unreal.Name(k))
         if not p or not p.mesh: REPORT.append(f"doors: no {k}"); continue
-        # (the leaf's wood: its first slot's material, the mesh's own; a material set before is the stain's, its source kept in its name)
-        src = p.mesh.get_material(0)
-        mi = stained(src, col, amt, k.split(".")[-1])
-        p.set_editor_property("material", mi)
+        cm, done = stained_mesh(p.mesh, col, amt, k.split(".")[-1])
+        p.set_editor_property("mesh", cm); p.set_editor_property("material", None)
         add[k] = p
-        REPORT.append(f"doors: {k} ({p.mesh.get_name()}, its wood {src.get_name()}) -> {mi.get_name()}")
+        REPORT.append(f"doors: {k} -> {cm.get_name()} (slots stained {done})")
     set_pieces(g, add)
 
 
