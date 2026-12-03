@@ -209,6 +209,16 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 6: Heaven inside (items 13, 16, 17)
 
+- **What it found**: 13 clerks in Heaven's shops, stores and bank, each at its post behind its counter after a minute at noon (0 cm off, facing
+  it); the bank's reception desk (2.0 by 3.1 m) with its monitor, keyboard and computer laid 1.6 m off the door's line, its keeper 16 cm
+  clear behind it facing the door, F before the desk opens her storage ("open your storage"), her capsule swept from the door to the
+  vault's chest losing nothing on the way; in the street the city's sound at 1, inside a home with its door shut 0.15 (its loop 1.275 ->
+  0.191), easing through 0.4 on the way down and 0.75 on the way up; the door open 1; the old rule (`rd.CityHush22 1`) 1; in Closed Structures inside a home's level
+  0.15, out again 1.
+- **Its review (before the PR)**: the bank's desk had been laid over whatever stood there and could reach the door's line, its keeper
+  stood inside it (a fixed 1.1 m behind a desk 2 m deep), an inner door opened brought the city back, the hush jumped instead of easing and
+  a horn sounded the moment a door opened, and the tests read back their own constants (all fixed, measured on the world).
+
 - **Behind the counter**: each shop's clerk stands behind the checkout's register, facing the shop, the tile behind it kept walkable;
   measured where they stand first.
 - **The bank's desk**: the bank's keeper behind a reception desk (`Office_Environment`'s reception table) with a computer (monitor,
