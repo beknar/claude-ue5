@@ -28,7 +28,7 @@ namespace
 			FMemoryReader R(Bytes, true);
 			FObjectAndNameAsStringProxyArchive Ar(R, true); Ar.ArIsSaveGame = true; Ar.ArNoDelta = true;
 			// (a save made before the caves' records holds none of them: the session's own must not stay (PR #121's review))
-			GI->LiftedRelics16.Reset(); GI->LostBladeCaves16.Reset(); GI->DrownedCaves16.Reset(); GI->Paintings16.Reset(); GI->PaintingsApplied16.Reset(); GI->KnownCaves16.Reset(); GI->CaveMaps16.Reset(); GI->ContractsInCave16.Reset(); GI->RescuedTravellers16.Reset(); GI->CaveMouthsAttuned16.Reset(); GI->TowerKeys16.Reset(); GI->TowersClimbed16.Reset(); GI->TowerChests16.Reset();
+			GI->LiftedRelics16.Reset(); GI->LostBladeCaves16.Reset(); GI->DrownedCaves16.Reset(); GI->Paintings16.Reset(); GI->PaintingsApplied16.Reset(); GI->KnownCaves16.Reset(); GI->CaveMaps16.Reset(); GI->ContractsInCave16.Reset(); GI->RescuedTravellers16.Reset(); GI->CaveMouthsAttuned16.Reset(); GI->TowerKeys16.Reset(); GI->TowersClimbed16.Reset(); GI->TowerChests16.Reset(); GI->TowersFound22.Reset();
 			GI->Serialize(Ar);
 		}
 		else
@@ -101,7 +101,7 @@ void ARDDungeonGenerator::WildAutosave(const FString& Why)
 	if (!bAutosave) return;
 	// (a moment between two: finding places one after another writes once; a journey's two are kept)
 	const float Now = GetWorld()->GetTimeSeconds();
-	const bool bForce = Why.Contains(TEXT("travel")) || Why == TEXT("quit") || Why == TEXT("castle") || Why == TEXT("catacombs");
+	const bool bForce = Why.Contains(TEXT("travel")) || Why == TEXT("quit") || Why == TEXT("castle") || Why == TEXT("catacombs") || Why == TEXT("tower");
 	if (!bForce && SavesWritten > 0 && Now - LastSaveTime < 8.f) return;
 	SaveGameNow(TEXT("autosave"), Why);
 }

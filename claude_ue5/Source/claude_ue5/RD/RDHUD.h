@@ -69,6 +69,13 @@ public:
 	/** the list of 2026-11-22's caves: the caves a painting showed her, drawn on the wilds' map when last drawn (for the tests) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Cave16") int32 GetKnownCavesDrawn16() const { return KnownCavesDrawn16; }
 	int32 KnownCavesDrawn16 = 0;
+	/** the list of 2026-12-03 (item 9): the landmark towers drawn on the wilds' big map and on its minimap last frame */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetTowersDrawn22() const { return TowersDrawn22; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetMiniTowersDrawn22() const { return MiniTowersDrawn22; }
+	int32 TowersDrawn22 = 0, MiniTowersDrawn22 = 0;
+	/** the list of 2026-12-03 (item 4): the town map's key on the screen last drawn, "x0|y0|x1|y1" as shares of the screen */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") FString GetTownLegendBox22() const { return TownLegendBox22; }
+	FString TownLegendBox22;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") bool IsTreasureShown15() const { return TreasureShown15; }
 	/** the wilderness's minimap: the region's line it drew under it (tests) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") FString GetBiomeLabelDrawn() const { return BiomeLabelDrawn; }

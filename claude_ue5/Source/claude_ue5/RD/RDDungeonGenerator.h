@@ -2203,6 +2203,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") int32 ForgetPaintingMarks16();
 	TArray<int32> PaintingMarked16;
 	void DrawKnownCaves16(TFunctionRef<void(const FVector2D&)> Draw) const;
+	/** the list of 2026-12-03 (item 9): the landmark towers she has reached, each at its site with its name (RDList22.cpp) */
+	void DrawTowersFound22(TFunctionRef<void(const FVector2D&, const FString&)> Draw) const;
+	/** within 300 m of the landmark standing (WildLandmarkAt): its square found, said and saved at once (RDList22.cpp) */
+	void NoteTowerReached22(const FVector2D& HerM);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowersFound22() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void ForgetTowersFound22();
 	int32 PaintedApplied16 = 0;
 	/** the share of a cave's containers with loot that hold an ancient tablet (a recipe or a spell the old people cut in stone) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Cave16") float TabletShare16 = 0.12f;
@@ -3694,7 +3700,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FString DescribeNearest(FVector From, float MaxDistance = 260.f) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumMonsters() const;
 	/** what M does (scripts / tests) */
-	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") void SetMapOpen(bool bOpen) { if (bOpen && !bMapOpen) { MapPan = FVector2D::ZeroVector; MapZoom = 1.f; if (IsWildMapShown()) OpenWildMap(); } bMapOpen = bOpen; }
+	/** (the list of 2026-12-03, item 6: "the zoom size of the overhead map should remain the same the next time the overhead map is called up": opened, the
+	 *  map is centred again on her (the town's on the town) and keeps the zoom it had; C / R3 still brings it back to the first zoom; rd.MapZoomKeep22 0 the old rule) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") void SetMapOpen(bool bOpen) { if (bOpen && !bMapOpen) { MapPan = FVector2D::ZeroVector; if (!MapZoomKeep22()) MapZoom = 1.f; else if (MapZoom > 1.01f) bCenterMapOnHer22 = true; if (IsWildMapShown()) OpenWildMap(!MapZoomKeep22()); } bMapOpen = bOpen; }
+	/** (PR #183's review: a town map opened again at a kept zoom is centred on her, not the town's middle: the HUD sets MapPan from her place) */
+	bool bCenterMapOnHer22 = false;
+	static bool MapZoomKeep22();
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") TArray<ARDMonster*> GetMonsters() const;
 	/** discovered rooms / all rooms (generated) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") void GetDiscoveryStats(int32& DiscoveredRooms, int32& GeneratedRooms) const;
@@ -3778,6 +3789,14 @@ private:
 	bool bJumpGuard22 = false;
 	int32 JumpGuardsMade22 = 0;
 	void UpdateJumpGuard22(APlayerController* PC, bool bPausedNow);
+	/** the list of 2026-12-03 (item 3): her view takes no look input while a map is open (rd.MapLook22 0: as before) */
+	bool bMapLookIgnored22 = false;
+	bool bWildMapZoomSet22 = false;          // (the wilds' map opened once this play: its zoom is kept from then on)
+public:
+	/** (PR #183's review: a possession resets the controller's look counter: the flag goes with it, set again on the next tick) */
+	void ForgetMapLook22() { bMapLookIgnored22 = false; }
+private:
+	void UpdateMapLook22(APlayerController* PC, bool bOpen);
 public:
 	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool IsJumpGuardOn22() const { return bJumpGuard22; }
@@ -5051,7 +5070,7 @@ public:
 	void WildKnownPlaces(TArray<FRDWildPlace>& Out) const;
 	/** a monster is after her near (fast travel is refused) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") bool IsWildCombat() const;
-	void OpenWildMap();
+	void OpenWildMap(bool bResetZoom = true);
 	void TickWildMapInput(APlayerController* PC, float Dt);
 	/** to a place she has found (its id), not while a monster is after her (the reason in WildTravelRefusal) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") bool WildFastTravel(int32 PlaceId);

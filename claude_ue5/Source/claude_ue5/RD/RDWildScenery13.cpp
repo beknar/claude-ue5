@@ -1228,6 +1228,8 @@ void ARDDungeonGenerator::TickWildLandmark13(float Dt, const FVector& Her)
 	if (!bGot) { Site = FVector2D(1e12, 1e12); Best = Reach; }
 	// (the list of 2026-11-20's tenth phase: the one standing is kept while she is within reach of it and no other is 500 m nearer (PR #102's
 	// review: with the far towers standing she could walk from one to the next and find no cave's mouth there))
+	// (the list of 2026-12-03, item 9: the tower she has come to is marked on her maps, found for good)
+	if (WildLandmark.IsValid()) NoteTowerReached22(H2);
 	if (WildLandmark.IsValid() && bGot && (FVector2D::Distance(Site, WildLandmarkAt) < 1.0
 		|| (FVector2D::Distance(WildLandmarkAt, H2) <= Reach && Best > FVector2D::Distance(WildLandmarkAt, H2) - 500.0))) return;
 	if (!bGot)

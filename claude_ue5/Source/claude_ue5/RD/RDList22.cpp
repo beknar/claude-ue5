@@ -6,6 +6,8 @@
 
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
+#include "RD/RDGameInstance.h"
+#include "RD/RDWild.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputMappingContext.h"
 #include "InputAction.h"
@@ -74,4 +76,67 @@ void ARDDungeonGenerator::UpdateJumpGuard22(APlayerController* PC, bool bPausedN
 	}
 	bJumpGuard22 = bWant;
 	UE_LOG(LogRDList22, Verbose, TEXT("RDL22 jump guard %s"), bWant ? TEXT("on") : TEXT("off"));
+}
+
+// ================================================================================================ PR 2: the maps (items 3, 4, 6, 9)
+static TAutoConsoleVariable<int32> CVarRDMapZoomKeep22(TEXT("rd.MapZoomKeep22"), 1,
+	TEXT("The list of 2026-12-03 (item 6): 1 = a map opened again keeps the zoom it had (C / R3 brings back the first); 0 = as before"));
+static TAutoConsoleVariable<int32> CVarRDMapLook22(TEXT("rd.MapLook22"), 1,
+	TEXT("The list of 2026-12-03 (item 3): 1 = her view takes no look input while a map is open; 0 = as before"));
+static TAutoConsoleVariable<int32> CVarRDTowersFound22(TEXT("rd.TowersFound22"), 1,
+	TEXT("The list of 2026-12-03 (item 9): 1 = a landmark tower she reaches is marked on her maps for good; 0 = none marked"));
+
+bool ARDDungeonGenerator::MapZoomKeep22() { return CVarRDMapZoomKeep22.GetValueOnGameThread() != 0; }
+static TAutoConsoleVariable<int32> CVarRDMapKeyLast22(TEXT("rd.MapKeyLast22"), 1,
+	TEXT("The list of 2026-12-03 (item 4): 1 = the town map's key is drawn over the dark margins of a zoomed or moved map; 0 = under them, as before"));
+bool RDMapKeyLast22() { return CVarRDMapKeyLast22.GetValueOnGameThread() != 0; }
+
+void ARDDungeonGenerator::UpdateMapLook22(APlayerController* PC, bool bOpen)
+{
+	if (!PC) return;
+	const bool bWant = bOpen && CVarRDMapLook22.GetValueOnGameThread() != 0;
+	if (bWant == bMapLookIgnored22) return;
+	// (the controller counts the calls: one on, one off)
+	PC->SetIgnoreLookInput(bWant);
+	bMapLookIgnored22 = bWant;
+}
+
+void ARDDungeonGenerator::NoteTowerReached22(const FVector2D& HerM)
+{
+	if (CVarRDTowersFound22.GetValueOnGameThread() == 0 || !bWild || !Wild) return;
+	if (FVector2D::Distance(HerM, WildLandmarkAt) > 300.0) return;
+	URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI) return;
+	const FIntPoint Cell(FMath::FloorToInt(WildLandmarkAt.X / WildLandmarkCellM), FMath::FloorToInt(WildLandmarkAt.Y / WildLandmarkCellM));
+	if (GI->TowersFound22.Contains(Cell)) return;
+	FVector2D S; if (!WildTowerSite13(Cell.X, Cell.Y, S) || FVector2D::Distance(S, WildLandmarkAt) > 1.0) return;
+	GI->TowersFound22.Add(Cell);
+	if (PlayerCombat) PlayerCombat->ShowMessage(TEXT("Discovered: the Broken Tower. It is on your map now"));
+	UE_LOG(LogRDList22, Log, TEXT("RDL22 tower found at (%d, %d): %.0f, %.0f m"), Cell.X, Cell.Y, S.X, S.Y);
+	WildAutosave(TEXT("tower"));
+}
+
+void ARDDungeonGenerator::DrawTowersFound22(TFunctionRef<void(const FVector2D&, const FString&)> Draw) const
+{
+	const URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI || !bWild || !Wild || CVarRDTowersFound22.GetValueOnGameThread() == 0) return;
+	for (const FIntPoint& C : GI->TowersFound22) { FVector2D S; if (WildTowerSite13(C.X, C.Y, S)) Draw(S, TEXT("Broken Tower")); }
+}
+
+TArray<FString> ARDDungeonGenerator::GetTowersFound22() const
+{
+	TArray<FString> Out;
+	const URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI) return Out;
+	for (const FIntPoint& C : GI->TowersFound22)
+	{
+		FVector2D S = FVector2D::ZeroVector; const bool bOk = bWild && Wild && WildTowerSite13(C.X, C.Y, S);
+		Out.Add(FString::Printf(TEXT("%d|%d|%.0f|%.0f|%d"), C.X, C.Y, S.X, S.Y, bOk ? 1 : 0));
+	}
+	return Out;
+}
+
+void ARDDungeonGenerator::ForgetTowersFound22()
+{
+	if (URDGameInstance* GI = URDGameInstance::Of(this)) GI->TowersFound22.Reset();
 }

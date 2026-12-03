@@ -10094,3 +10094,116 @@ def step_far30w():
 
 
 STEPS["far30w"] = step_far30w
+
+def cover_down22(sec=40.0):
+    """the loading cover (list 16's) holds her input while it is up: wait for it to lift"""
+    t0 = time.time()
+    while time.time() - t0 < sec and G["gen"].is_cover_up16(): yield from rwait(0.3)
+    yield from rwait(1.0)
+
+
+def stick_turn22(axis, val, sec):
+    """the list of 2026-12-03 (item 3): a stick held as the pad sends it (an axis event every frame) for sec seconds; how far her view
+    turned (degrees, yaw and pitch together)"""
+    c = cb(); r0 = G["pc"].get_control_rotation(); y0, p0 = r0.yaw, r0.pitch; t0 = time.time()
+    while time.time() - t0 < sec:
+        c.simulate_axis(key(axis), val); yield
+    c.simulate_axis(key(axis), 0.0); yield from rwait(0.25)
+    r1 = G["pc"].get_control_rotation()
+    return round(abs((r1.yaw - y0 + 180.0) % 360.0 - 180.0) + abs((r1.pitch - p0 + 180.0) % 360.0 - 180.0), 2)
+
+
+def step_map22():
+    """the list of 2026-12-03 (items 3, 6) on the wilds' map: the right stick turns her view with the map shut; with it open its up and
+    down zoom the map (its metres a pixel change) and her view does not turn; shut and opened again the map keeps its zoom; C brings
+    back the first. The loading cover is off for the step (rd.LoadingCover 0: it holds her input and hides the minimap while it is up, and
+    after a put it stayed up 40 s in the first runs)"""
+    g = G["gen"]; res = {}; quiet(True)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 0")
+    try:
+        yield from wait_ready(90)
+        g.wild_put_her(900.0, -700.0); yield from wait_chunks(30, 50); ground_put(900.0, -700.0); yield from rwait(1.5)
+        yield from cover_down22(); res["cover_up"] = g.is_cover_up16()
+        if g.get_editor_property("map_open"): yield from press("M"); yield from rwait(0.4)
+        res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        yield from press("M"); yield from rwait(0.8)
+        m0 = map_state()["mpp"]
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", -0.8, 1.2)
+        m1 = map_state()["mpp"]; res["mpp_by_stick"] = [round(m0, 2), round(m1, 2)]
+        res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        yield from press("M"); yield from rwait(0.4); yield from press("M"); yield from rwait(0.8)
+        res["reopened_mpp"] = round(map_state()["mpp"], 2)
+        yield from press("C"); yield from rwait(0.4); res["after_c_mpp"] = round(map_state()["mpp"], 2)
+        res["open_mpp"] = g.get_editor_property("wild_map_open_mpp")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        if g.get_editor_property("map_open"): g.set_map_open(False)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 1")
+        quiet(False)
+    ok = ("error" not in res and res["shut_turn"] > 2 and res["open_turn_zoom"] < 0.5 and res["open_turn_x"] < 0.5 and abs(res["mpp_by_stick"][1] - res["mpp_by_stick"][0]) > 0.5 and abs(res["mpp_by_stick"][0] - res["open_mpp"]) < 0.05
+          and abs(res["reopened_mpp"] - res["mpp_by_stick"][1]) < 0.05 and abs(res["after_c_mpp"] - res["open_mpp"]) < 0.05)
+    step_result("map22", ok, **res)
+
+
+def step_tower22():
+    """the list of 2026-12-03 (item 9): "in the spires like The Broken Tower, their location isn't indicated on the map when you reach
+    them": the towers found forgotten; a landmark tower looked for along lines out of Brokenspire (as caves15); seen from 1 km it is not
+    found; she comes to 150 m of it: within 3 s it is found (its square, the site the game draws), said ("Discovered: the Broken Tower")
+    and drawn: a mark on the minimap and, the map opened, on the big map. With rd.TowersFound22 0 none is drawn (the step can see none).
+    The loading cover is off for the step (as map22's)"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.TowersFound22 {v}")
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 0")
+    try:
+        yield from wait_ready(90)
+        g.forget_towers_found22()
+        cands = [(math.cos(math.radians(a)) * km * 1000.0, math.sin(math.radians(a)) * km * 1000.0) for km in (6, 22, 45) for a in (20, 110, 200, 290)]
+        tower = None
+        for (x, y) in cands:
+            g.wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from rwait(3.0)
+            lm = str(g.get_wild_landmark()).split("|")
+            if lm[0] == "on":
+                tower = (float(lm[1]) / 100.0, float(lm[2]) / 100.0); res["start"] = [round(x), round(y)]; break
+        res["tower_m"] = [round(tower[0]), round(tower[1])] if tower else None
+        if tower:
+            here = G["pawn"].get_actor_location(); dx, dy = here.x / 100.0 - tower[0], here.y / 100.0 - tower[1]; dn = max(math.hypot(dx, dy), 1.0)
+            res["from_m"] = round(dn)
+            res["found_far"] = [str(l) for l in g.get_towers_found22()]
+            t0 = time.time()
+            nx, ny = tower[0] + dx / dn * 150.0, tower[1] + dy / dn * 150.0
+            g.wild_put_her(nx, ny); yield from wait_chunks(20, 30); ground_put(nx, ny)
+            while time.time() - t0 < 12.0 and not g.get_towers_found22(): yield from rwait(0.3)
+            res["found_in_s"] = round(time.time() - t0, 1)
+            res["found"] = [str(l) for l in g.get_towers_found22()]
+            res["said"] = [str(l) for l in cb().get_message_log() if "Broken Tower" in str(l)][-2:]
+            # (the minimap's reach is a hundred metres or so: nearer for its mark)
+            mx, my = tower[0] + dx / dn * 70.0, tower[1] + dy / dn * 70.0
+            g.wild_put_her(mx, my); yield from wait_chunks(20, 30); ground_put(mx, my); yield from cover_down22()
+            res["mini_radius_m"] = g.get_editor_property("wild_mini_radius_m")
+            res["mini_drawn"] = G["pc"].get_hud().get_mini_towers_drawn22()
+            shot("tower22_minimap", "1280x720"); yield from rwait(1.0)
+            yield from press("M"); yield from rwait(2.5)
+            res["map_drawn"] = G["pc"].get_hud().get_towers_drawn22()
+            shot("tower22_map", "1280x720"); yield from rwait(1.2)
+            cv(0); yield from rwait(1.5); res["map_drawn_off"] = G["pc"].get_hud().get_towers_drawn22(); res["map_open_off"] = g.get_editor_property("map_open"); cv(1)
+            yield from press("M"); yield from rwait(0.4)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv(1)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 1")
+        if g.get_editor_property("map_open"): g.set_map_open(False)
+        try: g.forget_towers_found22()
+        except Exception: pass
+        quiet(False)
+    f = res.get("found") or []
+    site_ok = bool(f) and res.get("tower_m") and math.hypot(float(f[0].split("|")[2]) - res["tower_m"][0], float(f[0].split("|")[3]) - res["tower_m"][1]) < 2.0
+    ok = ("error" not in res and res.get("tower_m") and res.get("from_m", 0) > 400 and not res.get("found_far") and len(f) == 1 and site_ok
+          and res.get("said") and res.get("mini_drawn", 0) >= 1 and res.get("map_drawn", 0) >= 1 and res.get("map_drawn_off", 1) == 0)
+    step_result("tower22", ok, **res)
+
+
+STEPS.update({"map22": step_map22, "tower22": step_tower22})

@@ -11866,3 +11866,67 @@ def step_state22():
 
 
 STEPS["state22"] = step_state22
+
+def stick_turn22(axis, val, sec):
+    """the list of 2026-12-03 (item 3): a stick held as the pad sends it (an axis event every frame) for sec seconds; how far her view
+    turned (degrees, yaw and pitch together)"""
+    c = cb(); r0 = G["pc"].get_control_rotation(); y0, p0 = r0.yaw, r0.pitch; t0 = time.time()
+    while time.time() - t0 < sec:
+        c.simulate_axis(key(axis), val); yield
+    c.simulate_axis(key(axis), 0.0); yield from rwait(0.25)
+    r1 = G["pc"].get_control_rotation()
+    return round(abs((r1.yaw - y0 + 180.0) % 360.0 - 180.0) + abs((r1.pitch - p0 + 180.0) % 360.0 - 180.0), 2)
+
+
+def step_map22():
+    """the list of 2026-12-03 (items 3, 4, 6) on Brokenspire's map: the right stick turns her view with the map shut (the step can see a
+    turn); with the map open its up and down zoom the map and her view does not turn, nor with its left and right. Zoomed and moved by the
+    D-pad, the map's key is drawn: its panel's picture holds its lines (the brightness step between pixels inside it), against the old
+    order (rd.MapKeyLast22 0: the margins over it, flat). Shut and opened again, the map keeps its zoom; C brings back the first"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    try:
+        put(place("square"), yaw=0.0); yield from wait(1.0)
+        if g.get_editor_property("map_open"): yield from press("M"); yield from wait(0.4)
+        res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        yield from press("M"); yield from wait(0.6)
+        z0 = map_state()["zoom"]
+        # (the town map zooms in only: its first view is the whole town)
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", 0.8, 1.2)
+        z1 = map_state()["zoom"]; res["zoom_by_stick"] = [round(z0, 3), round(z1, 3)]
+        res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
+        # (the key while moved: the D-pad held a second)
+        cb().simulate_key(key("Gamepad_DPad_Right"), True); yield from wait(1.0); cb().simulate_key(key("Gamepad_DPad_Right"), False); yield from wait(0.4)
+        res["moved"] = map_state()
+        hud = G["pc"].get_hud()
+        def key_step(tag):
+            p_ = yield from shot_file19(tag)
+            b = [float(x) for x in str(hud.get_town_legend_box22()).split("|")] if str(hud.get_town_legend_box22()) else None
+            if not p_ or not b: return None
+            m = png_measure(p_, {"key": (b[0] + 0.01, b[1] + 0.03, b[2] - 0.01, b[3] - 0.02)})
+            return {"box": [round(x, 3) for x in b], "luma_step": m["key"]}
+        res["key_now"] = yield from key_step("map22_key")
+        cv("rd.MapKeyLast22", 0); yield from wait(0.3)
+        res["key_old"] = yield from key_step("map22_key_old")
+        cv("rd.MapKeyLast22", 1)
+        res["legend_rows"] = len([str(l) for l in hud.get_town_legend15()])
+        # (the zoom kept)
+        zk = map_state()["zoom"]
+        yield from press("M"); yield from wait(0.4); yield from press("M"); yield from wait(0.6)
+        res["reopened"] = {"was": round(zk, 3), "now": round(map_state()["zoom"], 3)}
+        yield from press("C"); yield from wait(0.4); res["after_c"] = round(map_state()["zoom"], 3)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv("rd.MapKeyLast22", 1)
+        if g.get_editor_property("map_open"): g.set_map_open(False)
+        quiet(False)
+    kn, ko = res.get("key_now"), res.get("key_old")
+    ok = ("error" not in res and res["shut_turn"] > 10 and res["open_turn_zoom"] < 0.5 and res["open_turn_x"] < 0.5 and abs(res["zoom_by_stick"][1] - res["zoom_by_stick"][0]) > 0.1
+          and kn and ko and kn["luma_step"][1] > 4.0 and kn["luma_step"][1] > ko["luma_step"][1] * 2.0 and res["legend_rows"] >= 3
+          and abs(res["reopened"]["now"] - res["reopened"]["was"]) < 0.01 and abs(res["reopened"]["was"] - 1.0) > 0.1 and abs(res["after_c"] - 1.0) < 0.01)
+    step_result("map22", ok, **res)
+
+
+STEPS["map22"] = step_map22

@@ -199,6 +199,19 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 		if (!UI.Fit(TEXT("wmap_cave"), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(0.85f, 0.75f, 1.f, 1.f))) SoftDot(S, 6.f * Sc, FLinearColor(0.85f, 0.75f, 1.f, 1.f));
 		++KnownCavesDrawn16;
 	});
+	// (the list of 2026-12-03, item 9: the landmark towers she has reached, a tower and its name)
+	TowersDrawn22 = 0;
+	Gen->DrawTowersFound22([&](const FVector2D& AtM, const FString& Nm)
+	{
+		const FVector2D S = ToS(AtM);
+		if (S.X < A.X || S.X > B.X || S.Y < A.Y || S.Y > B.Y) return;
+		const float Ic = 16.f * Sc;
+		if (!UI.Fit(TEXT("wmap_lookout"), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 0.86f, 0.62f, 1.f))) SoftDot(S, 7.f * Sc, FLinearColor(1.f, 0.86f, 0.62f, 1.f));
+		float Tw, Th; UI.TextSize(Nm, Tw, Th, Small, Sc * 0.9f, ERDType::Label);
+		UI.Text(Nm, FLinearColor(0.f, 0.f, 0.f, 0.75f), S.X - Tw * 0.5f + 1.5f * Sc, S.Y + Ic + 3.5f * Sc, Small, Sc * 0.9f, ERDType::Label);
+		UI.Text(Nm, FLinearColor(1.f, 0.9f, 0.7f, 1.f), S.X - Tw * 0.5f, S.Y + Ic + 2.f * Sc, Small, Sc * 0.9f, ERDType::Label);
+		++TowersDrawn22;
+	});
 	// (the list of 2026-11-20's thirteenth phase: the contracts taken, the next sign or the lair, in gold)
 	Gen->DrawContractMarks15([&](const FVector2D& AtM, const FString& Nm)
 	{
@@ -337,6 +350,16 @@ void ARDHUD::DrawWildMinimap(float Sc, const FVector& L, float Yaw)
 		if (!UI.Fit(RDWSymbolOf(P.Kind), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f)))
 			SoftDot(S, 4.5f * Sc, FLinearColor(0.95f, 0.9f, 0.78f, 0.9f));
 	}
+	// (the list of 2026-12-03, item 9: the landmark towers she has reached)
+	MiniTowersDrawn22 = 0;
+	Gen->DrawTowersFound22([&](const FVector2D& AtM, const FString&)
+	{
+		const FVector2D S = ToS(AtM);
+		if (FVector2D::Distance(S, C) > R * 0.86f) return;
+		const float Ic = 12.f * Sc;
+		if (!UI.Fit(TEXT("wmap_lookout"), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 0.86f, 0.62f, 1.f))) SoftDot(S, 5.f * Sc, FLinearColor(1.f, 0.86f, 0.62f, 1.f));
+		++MiniTowersDrawn22;
+	});
 	for (const ARDMonster* Mo : Gen->GetMonsters())
 	{
 		if (!Mo || Mo->IsDead() || Mo->IsAlly()) continue;
