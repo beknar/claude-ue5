@@ -10384,14 +10384,31 @@ def palisade22_logs(P):
         over_min = min(over_min, over); under_max = max(under_max, under)
         if over < 330.0: low.append([int(f[1]), round(over), round(max(gz) - min(gz))])
         if under > 5.0: bad.append([int(f[1]), round(under)])
+        # (a ray down meets the wall at this log's top or higher: near its ends (0.4 of its length off its middle) the next log overlaps it
+        # by 15 % of a length and may stand taller (its own stretch on its own ground); the first run read those as faults (+43 to +75 cm))
         for u in (-0.4, 0.0, 0.4):
             px, py = x + ux * ln * u, y + uy * ln * u
             h, tag, at = ray22(V(px, py, top + 300.0), V(px, py, bot - 300.0))
-            if not h or tag not in ("RDPalisade22", "RDPalisade22Col") or abs(at.z - top) > 40.0:
+            if not h or tag not in ("RDPalisade22", "RDPalisade22Col") or at.z < top - 40.0 or (u == 0.0 and abs(at.z - top) > 40.0):
                 rays_bad.append([int(f[1]), round(u, 1), tag, round(at.z - top) if at else None])
         if i % 10 == 0: yield
     return {"logs": n, "over_min_cm": round(over_min), "under_max_cm": round(under_max), "low": low[:10], "low_n": len(low),
             "floating": bad[:10], "floating_n": len(bad), "rays_bad": rays_bad[:10], "rays_bad_n": len(rays_bad)}
+
+
+def palisade22_logs_seen(P):
+    """with the hidden boxes off: a ray down at each log's middle meets the log's own faces (complex) at most 1.2 m under its box's top and not over
+    it (the box fitted to the log as stretched)"""
+    g = G["gen"]; bad, gaps = [], []
+    for i, l in enumerate(g.get_palisade_logs22(P["id"])):
+        f = str(l).split("|")
+        x, y, bot, top = (float(v) for v in f[2:6])
+        h, tag, at = ray22(V(x, y, top + 300.0), V(x, y, bot - 300.0), True)
+        gap = round(top - at.z) if (h and at) else None
+        if gap is not None: gaps.append(gap)
+        if not h or tag != "RDPalisade22" or gap is None or gap > 120 or gap < -10: bad.append([int(f[1]), tag, gap])
+        if i % 20 == 0: yield
+    return {"logs": len(gaps), "gap_min_cm": min(gaps) if gaps else None, "gap_max_cm": max(gaps) if gaps else None, "bad": bad[:10], "bad_n": len(bad)}
 
 
 def palisade22_pads(p, P):
@@ -10447,6 +10464,7 @@ def step_palisade22():
         try:
             res["ring_seen"] = yield from palisade22_ring(pl, True)
             res["ring_seen_high"] = yield from palisade22_ring(pl, True, high=True)
+            res["logs_seen"] = yield from palisade22_logs_seen(P)
         finally: g.set_palisade_colliders22(True)
         res["plants0"] = g.count_palisade_plants22(P["id"], 100.0)
         # ---- a gate on a major road if the village has one, else the first with a leaf: shut by F from outside (at its first bay: its bays
@@ -10466,9 +10484,12 @@ def step_palisade22():
             h, tag, _ = ray22(V(gc.x + ox * 250, gc.y + oy * 250, gc.z + 100), V(gc.x - ox * 250, gc.y - oy * 250, gc.z + 100))
             return {"hit": h, "tag": tag}
         res["open_at_first"] = round(alpha(), 2); res["ray_open0"] = pass_ray()
-        st = V(gc.x + ox * 350, gc.y + oy * 350, 0)
+        # (why F does or does not reach it, from 1.5 m out and in (RDList22f.cpp's probe))
+        res["probe"] = str(g.probe_palisade_gate22(P["id"], gt["k"]))
+        # (she stands as a player would: 1.5 m out before its leaf's middle, facing it)
+        st = V(gc.x + ox * 150, gc.y + oy * 150, 0)
         put(st, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(st)); yield from rwait(0.8)
-        yield from walk_to(V(gc.x + ox * 130, gc.y + oy * 130, 0), 5.0, 30.0); yield from rwait(0.3)
+        q0 = G["pawn"].get_actor_location(); res["stood_out_cm"] = round(along(q0))
         res["prompt_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(2.5)
         res["alpha_shut"] = round(alpha(), 2); res["alpha_shut_most"] = round(alpha("amax"), 2); res["ray_shut"] = pass_ray()
@@ -10522,7 +10543,7 @@ def step_palisade22():
         ok = ("error" not in res and P.get("pieces", 0) >= 20 and P.get("gates", 0) >= 1 and P.get("open") == 0 and not res["openings_bad"]
               and res["inside"]["ring_past_pads_m"] >= 3.0 and res["inside"]["ring_past_walls_m"] >= 2.0
               and res["roads"]["under_logs_n"] == 0
-              and lg["logs"] == P["pieces"] and lg["low_n"] == 0 and lg["floating_n"] == 0 and lg["rays_bad_n"] == 0
+              and lg["logs"] == P["pieces"] and lg["low_n"] == 0 and lg["floating_n"] == 0 and lg["rays_bad_n"] == 0 and res["logs_seen"]["bad_n"] == 0
               and all(res[k]["holes_n"] == 0 for k in ("ring_met", "ring_met_high", "ring_seen", "ring_seen_high"))
               and res["plants0"] == 0 and res["plants1"] == 0
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")

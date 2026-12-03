@@ -2266,6 +2266,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetPalisades22(FVector2D AtM, float Km) const;
 	/** for the tests: a palisade's logs' hidden boxes as laid (read from the instances): "col|<i>|<x>|<y>|<bottom z>|<top z>|<yaw>|<length cm>|<thickness cm>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetPalisadeLogs22(int32 Village) const;
+	/** for the tests: why F does or does not reach a gate: "probe|<its chunk near>|<pivot valid>|<door x>|<y>|<z>|<span>|<house insides on>|<what F
+	 *  says 1.5 m out>|<1.5 m in>" (from the ground there, at a standing body's height) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString ProbePalisadeGate22(int32 Village, int32 Gate) const;
 	/** for the tests: the plants (every laid chunk's far and near plants) within BandCm of a palisade's ring or on an opening's way (3 m out
 	 *  either side, within its reach) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 CountPalisadePlants22(int32 Village, float BandCm) const;
