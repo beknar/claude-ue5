@@ -77,7 +77,7 @@ def facings(g):
     mats = hk.materials()
     mats["glassclear"] = unreal.load_asset("/Game/RandomDungeon/Heaven/List21/M_HV_GlassClear21")
     assert mats["glassclear"], "957 facings: no M_HV_GlassClear21 (954 glass first)"
-    B = lambda n, parts: hk.boxes(n, parts, mats, rebuild=True)
+    B = lambda n, parts: hk.boxes(n, parts, mats, rebuild=False)          # (PR #185's review: made once; a changed shape takes a new name)
     pcs = g.get_editor_property("pieces")
     base = {k: pcs.get(unreal.Name(f"Modern2.{k}")) for k in ("Wall", "WallWindow", "WallWindow2", "Doorway", "Parapet", "Door", "Floor", "Pillar", "Roof", "RoofUnit")}
     for k, v in base.items(): assert v and v.mesh, f"957 facings: no Modern2.{k} (908 first)"
@@ -175,6 +175,7 @@ def doors(g):
             cm, done = stained_mesh(p.mesh, tint, k.split(".")[-1])
         pd.set_editor_property("mesh", cm)
         add[k] = p; add[k + ".D22"] = pd
+        assert done, ("957 doors: nothing painted on", k)          # (PR #185's review: a door that came out unpainted is an error)
         REPORT.append(f"doors: {k} ({p.mesh.get_name()}) + {k}.D22 -> {cm.get_name()} (slots stained {done})")
     set_pieces(g, add)
 

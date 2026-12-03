@@ -12157,7 +12157,7 @@ def step_looks22():
         res["facings"] = all_
         homes = [b for b in B if b["kind"] == "home" and b["state"] == 0]
         def light22():
-            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(2.0)
+            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(8.0)          # (the weather eases: 2 s caught the fog clearing)
         yield from light22()
         shot_steps = {}
         for fac in sorted({st.get(b["i"], (0, 0))[0] for b in homes}):
@@ -12215,10 +12215,16 @@ def step_looks22():
     if "doors_stained" in res and "doors_plain" in res:
         res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
         res["hue_off_mean"] = {"painted": mean_c(res["doors_stained"], "hue_off"), "plain": mean_c(res["doors_plain"], "hue_off")}
+        # (PR #185's review: by kind, the thatch house's (the user's) above all: the mean let one kind carry the others)
+        res["hue_off_by_kind"] = {k: {"painted": round(sum(x["hue_off"] for x in res["doors_stained"].get(k, [])) / max(len(res["doors_stained"].get(k, [])), 1), 4),
+                                      "plain": round(sum(x["hue_off"] for x in res["doors_plain"].get(k, [])) / max(len(res["doors_plain"].get(k, [])), 1), 4)}
+                                  for k in ("thatch", "timber", "stone")}
     homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
     ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
           and all(v[1] / max(v[0], 1.0) > 0.02 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
-          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03)
+          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03
+          and res.get("hue_off_by_kind", {}).get("thatch", {}).get("painted", 0) > 2.0 * res.get("hue_off_by_kind", {}).get("thatch", {}).get("plain", 1)
+          and res.get("hue_off_by_kind", {}).get("thatch", {}).get("painted", 0) >= 0.03)
     step_result("looks22", ok, **res)
 
 
