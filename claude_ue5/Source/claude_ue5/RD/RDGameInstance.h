@@ -113,6 +113,10 @@ struct FRDDungeonSave
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntVector> Spent22;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<uint8> SpentHow22;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> PadRings22;
+	/** (PR 3's run: on her return the tiers opened afresh, "TIER 2 IS OPEN" and its sound again, and their bosses laid alive again) the tiers
+	 *  open as she left, and each encounter's dead ("tier|boss|throne|final|sx|sy|room" -> one 0/1 a monster) */
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Tiers22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FString, FString> EncDead22;
 };
 
 /** a town of the wilderness she is not in: its seed, the containers she opened there, its guards she killed */

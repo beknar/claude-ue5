@@ -158,6 +158,19 @@ static void RDL22Forget(FRDDungeonSave& D)
 {
 	D.Seed22 = 0; D.Looted22.Reset(); D.Seen22.Reset(); D.Progress22.Reset(); D.Cells22.Reset(); D.Pickups22.Reset(); D.Fixtures22.Reset();
 	D.Arenas22.Reset(); D.Vaults22.Reset(); D.Shelves22.Reset(); D.Rubble22.Reset(); D.Ankh22.Reset(); D.Spent22.Reset(); D.SpentHow22.Reset(); D.PadRings22.Reset();
+	D.Tiers22.Reset(); D.EncDead22.Reset();
+}
+
+FString ARDDungeonGenerator::EncKey22(const FEncounter& E)
+{
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d"), E.Tier, E.bBoss ? 1 : 0, E.bThrone ? 1 : 0, E.bFinal ? 1 : 0, E.Section.X, E.Section.Y, E.Room);
+}
+
+void ARDDungeonGenerator::ApplyKeptEncounter22(FEncounter& E) const
+{
+	const FString* Bits = EncDeadKeep22.Find(EncKey22(E));
+	if (!Bits) return;
+	for (int32 I = 0; I < E.Dead.Num() && I < Bits->Len(); ++I) if ((*Bits)[I] == TCHAR('1')) E.Dead[I] = true;
 }
 
 static void RDL22Counts(const TArray<FRDSectionProgress>& Ps, int32& OutKilled, int32& OutCorpses)
@@ -207,6 +220,14 @@ void ARDDungeonGenerator::KeepDungeon22()
 	D.Spent22.Reset(); D.SpentHow22.Reset();
 	for (const TPair<FIntVector, uint8>& T : SpentTraps) { D.Spent22.Add(T.Key); D.SpentHow22.Add(T.Value); }
 	D.PadRings22 = PadRingsTaken;
+	D.Tiers22 = TiersOpened;
+	D.EncDead22.Reset();
+	for (const FEncounter& E : Encounters)
+	{
+		FString Bits;
+		for (const bool B : E.Dead) Bits.AppendChar(B ? TCHAR('1') : TCHAR('0'));
+		D.EncDead22.Add(EncKey22(E), Bits);
+	}
 	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s kept: seed %d, %d looted, %d seen, %d sets, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), D.Seed22,
 		D.Looted22.Num(), D.Seen22.Num(), D.Progress22.Num(), KKilled, KCorpses, D.Spent22.Num());
 }
@@ -214,7 +235,7 @@ void ARDDungeonGenerator::KeepDungeon22()
 void ARDDungeonGenerator::RestoreDungeon22()
 {
 	bDungeonRestored22 = false;
-	SeenKeep22.Reset();
+	SeenKeep22.Reset(); TiersQuiet22.Reset(); EncDeadKeep22.Reset();
 	URDGameInstance* GI = URDGameInstance::Of(this);
 	if (!GI || CVarRDKeepDungeon22.GetValueOnGameThread() == 0) return;
 	// (a new game, or a hero switched: BeginTownPlay's NewGame empties Dungeons after this; nothing to lay then)
@@ -237,6 +258,8 @@ void ARDDungeonGenerator::RestoreDungeon22()
 	for (const FIntVector& K : D->Ankh22) AnkhRevealed.Add(K);
 	for (int32 I = 0; I < D->Spent22.Num() && I < D->SpentHow22.Num(); ++I) SpentTraps.Add(D->Spent22[I], D->SpentHow22[I]);
 	for (const int32 R : D->PadRings22) PadRingsTaken.AddUnique(R);
+	TiersQuiet22.Reset(); for (const int32 T : D->Tiers22) TiersQuiet22.Add(T);
+	EncDeadKeep22 = D->EncDead22;
 	bDungeonRestored22 = true;
 	int32 KKilled = 0, KCorpses = 0;
 	RDL22Counts(D->Progress22, KKilled, KCorpses);

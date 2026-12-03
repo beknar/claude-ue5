@@ -1519,7 +1519,7 @@ void ARDSection::PlaceSpecial()
 				E.Kinds.Add(Boss); E.Spots.Add(F.At); E.Dead.Init(false, 1);
 				const FRDMonsterDef& Md = Generator->Monsters[Boss];
 				E.Label = FString::Printf(TEXT("THE USURPER: %s"), *(Md.Title.IsEmpty() ? Md.Name.ToString() : Md.Title).ToUpper());
-				Generator->Encounters.Add(E);
+				Generator->ApplyKeptEncounter22(E); Generator->Encounters.Add(E);
 				UE_LOG(LogRDMistward2, Log, TEXT("RDTHRONE (%d,%d) room %d: the usurper %s"), Coord.X, Coord.Y, F.Room, *Md.Name.ToString());
 			}
 		}
