@@ -871,6 +871,42 @@ def png_measure(path, boxes):
                     last = l
         prev = line
     return {k: (round(a[0] / max(a[1], 1), 2), round(a[2] / max(a[3], 1), 2)) for k, a in acc.items()}
+def png_rgb(path, boxes):
+    """for each named box (shares of the picture) of a PNG its mean red, green and blue (0-255), every other pixel of every other row"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    px = {k: (int(b[0] * w), int(b[1] * h), int(b[2] * w), int(b[3] * h)) for k, b in boxes.items()}
+    acc = {k: [0.0, 0.0, 0.0, 0] for k in boxes}
+    prev = bytearray(stride)
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not (y0 <= y < y1): continue
+                a_ = acc[k]
+                for x in range(x0, x1, 2):
+                    i = x * bpp; a_[0] += line[i]; a_[1] += line[i + 1]; a_[2] += line[i + 2]; a_[3] += 1
+        prev = line
+    return {k: tuple(round(a[j] / max(a[3], 1), 2) for j in range(3)) for k, a in acc.items()}
+def chroma22(rgb):
+    s_ = max(sum(rgb), 1e-3); return (rgb[0] / s_, rgb[1] / s_)
 def shot_luma(name, box=(0.0, 0.0, 1.0, 0.85)):
     """a small picture of the game now and its brightness (none: the picture did not come)"""
     p = os.path.join(SHOTS, f"bs_{TAG}_{name}.png")
@@ -11891,7 +11927,8 @@ def step_map22():
         res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         yield from press("M"); yield from wait(0.6)
         z0 = map_state()["zoom"]
-        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", -0.8, 1.2)
+        # (the town map zooms in only: its first view is the whole town)
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", 0.8, 1.2)
         z1 = map_state()["zoom"]; res["zoom_by_stick"] = [round(z0, 3), round(z1, 3)]
         res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         # (the key while moved: the D-pad held a second)
@@ -11931,6 +11968,120 @@ def step_map22():
 STEPS["map22"] = step_map22
 
 
+def step_keep22():
+    """the list of 2026-12-03 (item 7): "when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state --
+    the dungeon should keep its state and saved": into the castle by the Mistgate; the start set cleared but three (tier 2 opens), the next
+    set east built and cleared whole; what the dungeon holds read (its session seed, the containers looted, the rooms seen, the monsters
+    killed and where they lie, the cells, the traps, the rings), each set's progress (rooms, rooms seen, chests, monsters, killed,
+    cleared), the planned monsters standing alive in each set (against its monsters less its killed) and where a looted chest's lid of the
+    east set stands (closed: the clear only records it). Back to the town by the Escape menu, into the castle again: the same seed,
+    looted, seen and killed, each set's progress the same, the living the same, the east set's chest's lid moved open in the world (a
+    looted container stays open), and no "SET CLEARED" or tier notice said again as the cleared set is built. Saved in the castle and
+    loaded: the same again. With rd.KeepDungeon22 0 a trip out forgets what was kept and the way back in draws a new seed (the step can
+    see the old rule). The save it writes is deleted at the end"""
+    g = G["gen"]; res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.KeepDungeon22 {v}")
+    def now22(): p = str(G["gen"].get_dungeon_now22()).split("|"); return [int(x) for x in p]
+    def built(S_, sec=60.0):
+        g_ = G["gen"]; t0 = time.time()
+        g_.generate_section_now(S_)
+        while time.time() - t0 < sec:
+            s_ = g_.get_section(S_)
+            if s_ and not s_.is_building(): return s_
+            yield from rwait(0.3)
+        return g_.get_section(S_)
+    def into_castle():
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        mg = place("mistgate")
+        yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
+        yield from wait(3.0)
+    S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
+    def progress():
+        out = {}
+        for k, s_ in (("s0", S0), ("s1", S1)):
+            p = G["gen"].get_section_progress(s_)
+            if p: out[k] = {"rooms": p.rooms, "seen": p.rooms_explored, "chests": len(p.chests), "looted": p.chests_looted, "monsters": p.monsters,
+                            "killed": len(p.killed), "cleared": bool(p.cleared)}
+        return out
+    def living():
+        # (the planned monsters standing in each set, read from the world, against what its progress says is left)
+        out = {}
+        for k, s_ in (("s0", S0), ("s1", S1)):
+            p = G["gen"].get_section_progress(s_)
+            out[k] = {"alive": G["gen"].get_living_planned22(s_), "left": (p.monsters - len(p.killed)) if p else None}
+        return out
+    def lid(sec_, i_):
+        m = sec_.get_container_part_mid22(i_)
+        return {"i": i_, "mid": [round(m.x), round(m.y), round(m.z)], "alpha": round(sec_.get_container_open_alpha(i_), 2), "looted": sec_.is_container_looted(i_)}
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior")
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        sec0 = g.get_section(S0)
+        g.debug_clear_section(S0, 3, sec0.get_room_center(0) if sec0 else V(0, 0, 0)); yield from wait(1.0)
+        s1 = yield from built(S1)
+        ci = None
+        if s1:
+            g.debug_clear_section(S1, 0, s1.get_room_center(0)); yield from wait(1.0)
+            # (a chest the clear recorded as looted, its lid still shut where it stands)
+            ci = next((i for i in range(s1.get_num_containers()) if s1.is_container_looted(i) and s1.get_container_open_alpha(i) < 0.05), None)
+        res["left"] = {"now": now22(), "tier2": g.is_tier_open(2), "set1": bool(s1), "progress": progress(), "living": living(),
+                       "lid": lid(s1, ci) if ci is not None else None}
+        quiet(False)
+        yield from travel("brokenspire", via_menu)
+        res["kept"] = str(G["gen"].get_dungeon_keep22())
+        yield from into_castle(); g = G["gen"]
+        s1b = yield from built(S1); yield from wait(2.5)
+        res["back"] = {"now": now22(), "restored": g.was_dungeon_restored22(), "tier2": g.is_tier_open(2), "set1": bool(s1b), "progress": progress(),
+                       "living": living(), "lid": lid(s1b, ci) if (s1b and ci is not None) else None, "notice": str(g.get_editor_property("tier_notice"))}
+        # (saved in the castle and loaded)
+        sv = {"saved": g.save_game_now("save_keep22", "test", "Keep 22")}
+        G["travel_until"] = time.time() + 120; tw0 = GS.get_time_seconds(G["w"])
+        sv["load"] = g.load_game_from("save_keep22"); t0 = time.time()
+        while time.time() - t0 < 100:
+            yield
+            w = UES.get_game_world()
+            if w is None: continue
+            refresh()
+            if G.get("gen") and G.get("pawn") and cb() and GS.get_time_seconds(w) < tw0 - 5: break
+        G.pop("travel_until", None); yield from wait(3.0); refresh(); g = G["gen"]
+        yield from built(S1); yield from wait(1.0)
+        sv["now"] = now22(); sv["restored"] = g.was_dungeon_restored22(); sv["level"] = G["w"].get_path_name().split(".")[-1]
+        sv["progress"] = progress(); sv["living"] = living(); sv["notice"] = str(g.get_editor_property("tier_notice"))
+        res["loaded"] = sv
+        # (the old rule: what was kept is forgotten as she leaves, and a new seed for the next visit)
+        cv(0); yield from travel("brokenspire", via_menu)
+        res["old_rule_keep"] = str(G["gen"].get_dungeon_keep22())
+        yield from into_castle()
+        res["old_rule_seed"] = now22()[0]; res["old_rule_restored"] = G["gen"].was_dungeon_restored22(); cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: res["save_deleted"] = unreal.GameplayStatics.delete_game_in_slot("save_keep22", 0)
+        except Exception as e_: res["save_deleted"] = str(e_)
+    L, B, S = res.get("left", {}), res.get("back", {}), res.get("loaded", {})
+    def same(a, b): return a and b and a[0] == b[0] and a[1] == b[1] and b[2] >= a[2] and a[3] == b[3]
+    def alive_ok(lv): return bool(lv) and all(v["left"] is not None and v["alive"] == v["left"] for v in lv.values())
+    lid0, lid1 = L.get("lid"), B.get("lid")
+    res["lid_moved_cm"] = round(math.dist(lid0["mid"], lid1["mid"])) if (lid0 and lid1) else None
+    P_ = L.get("progress", {})
+    ok = ("error" not in res and L.get("set1") and L.get("tier2") and P_.get("s1", {}).get("cleared") and not P_.get("s0", {}).get("cleared")
+          and B.get("restored") and same(L.get("now"), B.get("now")) and B.get("now", [0, 0, 0])[2] >= L["now"][2]
+          and B.get("progress") == L.get("progress") and alive_ok(L.get("living")) and alive_ok(B.get("living")) and B.get("living") == L.get("living")
+          and lid1 is not None and lid1["looted"] and res["lid_moved_cm"] is not None and res["lid_moved_cm"] >= 10
+          and "CLEARED" not in B.get("notice", "") and "IS OPEN" not in B.get("notice", "")
+          and S.get("restored") and S.get("now", [0])[0] == L["now"][0] and S.get("now", [0, 0, 0, 0])[3] == L["now"][3]
+          and S.get("progress") == L.get("progress") and alive_ok(S.get("living")) and "CLEARED" not in S.get("notice", "")
+          and str(res.get("old_rule_keep", "")).split("|")[0] in ("0", "none") and not res.get("old_rule_restored", True)
+          and res.get("old_rule_seed") not in (None, L["now"][0]) and res.get("save_deleted") is True)
+    step_result("keep22", ok, **res)
+
+
+STEPS["keep22"] = step_keep22
+
+
 def styles22():
     S = section()
     return {int(p[0]): (int(p[1]), int(p[2])) for p in (str(l).split("|") for l in S.get_town_styles22())} if S else {}
@@ -11962,7 +12113,13 @@ def door_contrast22(b, tag):
     m = png_measure(p_, bx)
     walls = [m[k][0] for k in ("wall_l", "wall_r") if k in m]
     wl = sum(walls) / max(len(walls), 1)
-    return {"door": m["door"], "walls": [m[k] for k in ("wall_l", "wall_r") if k in m], "contrast": round(abs(m["door"][0] - wl) / max(wl, 1.0), 3)}
+    # (PR 4's run: the houses' street faces stand in shade, and their brightness changed between builds more than any door did: the door's
+    # hue against its walls' (red and green shares of the brightness), which shade does not change)
+    cr = png_rgb(p_, bx)
+    cd = chroma22(cr["door"]); cw = [chroma22(cr[k]) for k in ("wall_l", "wall_r") if k in cr]
+    cwm = (sum(c[0] for c in cw) / max(len(cw), 1), sum(c[1] for c in cw) / max(len(cw), 1))
+    return {"door": m["door"], "walls": [m[k] for k in ("wall_l", "wall_r") if k in m], "contrast": round(abs(m["door"][0] - wl) / max(wl, 1.0), 3),
+            "rgb": cr["door"], "hue_off": round(math.hypot(cd[0] - cwm[0], cd[1] - cwm[1]), 4)}
 
 
 def step_looks22():
@@ -12054,12 +12211,14 @@ def step_looks22():
         quiet(False)
     try: G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed"))
     except Exception: pass
-    def mean_c(d): v = [x["contrast"] for l in d.values() for x in l]; return round(sum(v) / max(len(v), 1), 3)
-    if "doors_stained" in res and "doors_plain" in res: res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
+    def mean_c(d, k="contrast"): v = [x[k] for l in d.values() for x in l]; return round(sum(v) / max(len(v), 1), 4)
+    if "doors_stained" in res and "doors_plain" in res:
+        res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
+        res["hue_off_mean"] = {"painted": mean_c(res["doors_stained"], "hue_off"), "plain": mean_c(res["doors_plain"], "hue_off")}
     homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
     ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
           and all(v[1] / max(v[0], 1.0) > 0.02 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
-          and res.get("contrast_mean", {}).get("stained", 0) > res.get("contrast_mean", {}).get("plain", 1) and res.get("contrast_mean", {}).get("stained", 0) >= 0.25)
+          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03)
     step_result("looks22", ok, **res)
 
 

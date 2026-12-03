@@ -417,7 +417,7 @@ bool ARDDungeonGenerator::PlaceFinalBoss()
 	};
 	FindWall(true);
 	if (BestD < 0.f) FindWall(false);       // (a small room: beside him rather than none)
-	Encounters.Add(E);
+	ApplyKeptEncounter22(E); Encounters.Add(E);
 	RespawnEncounters(S);
 	if (BestD >= 0.f)
 	{

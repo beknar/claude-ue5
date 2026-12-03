@@ -172,7 +172,8 @@ bool ARDSection::CaveWallExit21(FVector& Face, FVector& OutDir) const
 		const FVector D = FRotator(0.f, K * 360.f / 32.f, 0.f).Vector();
 		FHitResult H;
 		if (!W->LineTraceSingleByChannel(H, O, O + D * 3000.f, ECC_Visibility, Q)) continue;
-		auto Shell = [this](const FHitResult& X) { return X.GetComponent() && CaveComps16.Contains(Cast<USceneComponent>(X.GetComponent())); };
+		// (a solid rock of the dressing (the list of 2026-12-03, RDCaveRock22) is in CaveComps16 too, but it is no wall of the room)
+		auto Shell = [this](const FHitResult& X) { return X.GetComponent() && !X.GetComponent()->ComponentHasTag(FName(TEXT("RDCaveRock22"))) && CaveComps16.Contains(Cast<USceneComponent>(X.GetComponent())); };
 		if (!Shell(H)) continue;
 		const FVector Nrm = FVector(H.ImpactNormal.X, H.ImpactNormal.Y, 0.f).GetSafeNormal();
 		if (H.Distance < 400.f || FMath::Abs(H.ImpactNormal.Z) > 0.4f || FVector::DotProduct(Nrm, -D) < 0.5f) continue;
