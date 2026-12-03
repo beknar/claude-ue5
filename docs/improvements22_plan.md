@@ -183,7 +183,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   unpainted (it reads each kind, the thatch house's above all); a door the stage painted nothing on is an error. `hk.materials()` is shared:
   the fortress's office tiers wear the same concrete and brick, textured now (`868 fortress26` run with this list's changes).
 
-### PR 5: the lifts (items 12, 18, 19)
+### PR 5: the lifts (items 12, 18, 19) — merged, #186 (test_q22)
 
 - **What it found**: a Heaven home's lift: its car of 18 parts round the platform (2.5 m to its lit ceiling), the street's doors open
   202 cm, kept open while she stands in the doorway or in the car, shut 3.0 s after she steps away (3 s set, the gate at the car's floor
