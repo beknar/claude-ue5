@@ -10207,3 +10207,577 @@ def step_tower22():
 
 
 STEPS.update({"map22": step_map22, "tower22": step_tower22})
+
+
+# ================================================================================================ the list of 2026-12-03, PR 8 (item 8)
+def palisade22_lines(x_m, y_m, km=0.6):
+    """the palisade nearest (x_m, y_m) within km (RDList22f.cpp's GetPalisades22): its ring, gates (an opening with no leaf: design "open",
+    alpha -1), openings and militia"""
+    out = {"pal": None, "gates": [], "gaps": [], "militia": []}
+    for l in G["gen"].get_palisades22(unreal.Vector2D(x_m, y_m), km):
+        f = str(l).split("|")
+        if f[0] == "palisade":
+            out["pal"] = {"id": int(f[1]), "name": f[2], "x": float(f[3]), "y": float(f[4]), "r": float(f[5]), "terr_r": float(f[6]), "pieces": int(f[7]),
+                          "gates": int(f[8]), "mesh": f[9], "len": float(f[10]), "h": float(f[11]), "militia": int(f[12]), "open": int(f[13]) if len(f) > 13 else -1}
+        elif f[0] == "gate":
+            out["gates"].append({"k": int(f[1]), "x": float(f[2]), "y": float(f[3]), "z": float(f[4]), "yaw": float(f[5]), "half": float(f[6]), "reach": float(f[7]),
+                                 "alpha": float(f[8]), "target": float(f[9]), "design": f[10], "road": int(f[11])})
+            if len(f) > 18:
+                out["gates"][-1].update({"bays": int(f[12]), "need": float(f[13]), "major": f[14] == "1", "bx": float(f[15]), "by": float(f[16]),
+                                         "amin": float(f[17]), "amax": float(f[18])})
+            if len(f) > 21:
+                out["gates"][-1].update({"leaf_yaw": float(f[19]), "open_yaw": float(f[20]), "game_s": float(f[21])})
+        elif f[0] == "gap":
+            out["gaps"].append({"a0": float(f[1]), "a1": float(f[2]), "why": f[3]})
+        elif f[0] == "militia":
+            out["militia"].append({"gate": int(f[1]), "slot": int(f[2]), "title": f[3], "body": f[4], "x": float(f[5]), "y": float(f[6]), "z": float(f[7]),
+                                   "px": float(f[8]), "py": float(f[9]), "fighting": f[10] == "1", "fights": int(f[11]), "strikes": int(f[12]), "hits": int(f[13]),
+                                   "dead": f[14] == "1", "lantern": f[15] == "1", "sword": f[16] == "1", "ticking": f[17] == "1", "health": float(f[18])})
+    return out
+
+
+def find_palisade22(res, n=8, need_leaf=False):
+    """the nearest terraced villages to Brokenspire visited in turn until one has its palisade laid (its chunk made round her) (need_leaf:
+    and a gate with a leaf, not only openings over wide roads)"""
+    g = G["gen"]
+    near = sorted([p for p in places_near(0, 0, 25000) if p["kind"] == "village"], key=lambda p: math.hypot(p["x"], p["y"]))[:n]
+    tried = []
+    for p in near:
+        if not g.get_village_terraces15(unreal.Vector2D(p["x"], p["y"])): tried.append([p["name"], "no terraces"]); continue
+        g.wild_drop_all(); g.wild_put_her(p["x"], p["y"]); yield from wait_chunks(30, 50); yield from rwait(2.5)
+        pl = palisade22_lines(p["x"], p["y"])
+        leaf = any(x["alpha"] >= 0.0 for x in pl["gates"])
+        tried.append([p["name"], bool(pl["pal"]), leaf])
+        if pl["pal"] and (leaf or not need_leaf):
+            res["tried"] = tried
+            return p, pl
+    res["tried"] = tried
+    return None, None
+
+
+def relay22(p):
+    """every chunk dropped and laid again round the village (as she goes far and comes back); its palisade's lines afterwards"""
+    g = G["gen"]
+    g.wild_drop_all(); g.wild_put_her(p["x"], p["y"]); yield from wait_chunks(30, 50); yield from rwait(2.5)
+    return palisade22_lines(p["x"], p["y"])
+
+
+def palisade22_laid(P, n_gates):
+    """what stands in the world for a palisade, counted from the world's own actors and components (not its record): the logs' instanced
+    components tagged RDPalisade22 whose instances stand on its ring, their instances, and its militia (actors by their tag), alive or dead"""
+    g = G["gen"]; cx, cy, r = P["x"] * 100.0, P["y"] * 100.0, P["r"] * 100.0
+    comps, inst = 0, 0
+    for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for ic in c.get_components_by_tag(unreal.InstancedStaticMeshComponent, "RDPalisade22"):
+            nn = ic.get_instance_count()
+            if nn <= 0: continue
+            t = ic.get_instance_transform(0, True); t = t[1] if isinstance(t, tuple) else t
+            if t and abs(math.hypot(t.translation.x - cx, t.translation.y - cy) - r) < 1000.0: comps += 1; inst += nn
+    men = 0
+    for k in range(n_gates):
+        for s in range(2):
+            men += len([a for a in GS.get_all_actors_with_tag(G["w"], f"RDMilitia22|{P['id']}|{k}|{s}") if alive(a)])
+    return {"log_comps": comps, "logs": inst, "militia": men}
+
+
+def ray22(a, b, complex_=False):
+    """a visibility trace from a to b: (hit, the hit component's palisade tag or the component's class, where)"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, complex_, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    if not t or not t[0]: return False, None, None
+    comp = t[10]; tag = None
+    for tg in ("RDPalisade22", "RDPalisade22Col", "RDPalisadeGate22", "RDPalisadeLeaf22"):
+        try:
+            if comp and comp.component_has_tag(tg): tag = tg; break
+        except Exception: pass
+    if tag is None:
+        # (the fifth run: a plant component in the band; its mesh named, so the step says what stood there)
+        tag = comp.get_class().get_name() if comp else "?"
+        try:
+            sm = comp.get_editor_property("static_mesh") if comp else None
+            if sm: tag = f"{tag}:{sm.get_name()}"
+        except Exception: pass
+    return True, tag, t[4]
+
+
+def ray22i(a, b, complex_=False):
+    """ray22 and the instance it met (an instanced component's item; -1 for a plain one)"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, complex_, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    h, tag, at = ray22(a, b, complex_)
+    item = -1
+    try: item = int(t[13]) if t and t[0] else -1
+    except Exception: pass
+    return h, tag, at, item
+
+
+def palisade22_opens(pl):
+    """the ring's openings (degrees): each gate's reach (its leaf's or a road's whole bed) and 60 cm, and the water's"""
+    P = pl["pal"]; r = P["r"] * 100.0; cx, cy = P["x"] * 100.0, P["y"] * 100.0
+    opens = []
+    for gt in pl["gates"]:
+        a = math.degrees(math.atan2(gt["y"] - cy, gt["x"] - cx)); w = math.degrees((gt["reach"] + 60.0) / r)
+        opens.append((a - w, a + w))
+    for gp in pl["gaps"]:
+        if gp["why"] == "water": opens.append((gp["a0"] - 0.5, gp["a1"] + 0.5))
+    return opens
+
+
+def in_open22(opens, a):
+    for a0, a1 in opens:
+        if (a - a0) % 360.0 <= (a1 - a0) % 360.0: return True
+    return False
+
+
+def palisade22_ring(pl, complex_=False, step_m=2.0, high=False):
+    """rays across the ring every step_m metres of it, from 1.5 m inside to 1.5 m outside, at 1 m over the highest ground under the ray or
+    (high) 3 m over the ground on the ring's line (near the top of a 3.5 m wall: PR 8's review, a low wall on a slope passed the 1 m rays):
+    the misses outside the gates' and the water's openings (a miss whose rays 2 cm to either side miss too: a seam between two boxes is no
+    hole (PR #150's review)) and what the rays met"""
+    g = G["gen"]; P = pl["pal"]; r = P["r"] * 100.0; cx, cy = P["x"] * 100.0, P["y"] * 100.0
+    opens = palisade22_opens(pl)
+    n = max(int(2 * math.pi * r / (step_m * 100.0)), 60)
+    met, holes, ground_first, cast = {}, [], 0, 0
+    for i in range(n):
+        a = 360.0 * i / n
+        if in_open22(opens, a): continue
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        def one(off):
+            x0, y0 = cx + ca * (r - 150.0) - sa * off, cy + sa * (r - 150.0) + ca * off
+            x1, y1 = cx + ca * (r + 150.0) - sa * off, cy + sa * (r + 150.0) + ca * off
+            zr = g.wild_ground_z(V(cx + ca * r, cy + sa * r, 0))
+            zm = max(g.wild_ground_z(V(x0, y0, 0)), zr, g.wild_ground_z(V(x1, y1, 0)))
+            z = max(zr + 300.0, zm + 100.0) if high else zm + 100.0
+            return ray22(V(x0, y0, z), V(x1, y1, z), complex_)
+        h, tag, _at = one(0.0); cast += 1
+        met[tag or "nothing"] = met.get(tag or "nothing", 0) + 1
+        want = ("RDPalisade22",) if complex_ else ("RDPalisade22", "RDPalisade22Col", "RDPalisadeGate22")
+        if h and tag in want: continue
+        if h and tag not in want and not str(tag).startswith("RDPalisade"): ground_first += 1
+        if not h or tag not in want:
+            h1, t1, _ = one(2.0); h2, t2, _ = one(-2.0)
+            if not (h1 and t1 in want) and not (h2 and t2 in want): holes.append([round(a, 2), tag])
+        if i % 40 == 0: yield
+    return {"rays": cast, "met": met, "holes": holes[:12], "holes_n": len(holes), "other_first": ground_first}
+
+
+def palisade22_roads(pl, step_m=0.5, tol_cm=30.0):
+    """the roads' solid beds on the ring (the world's own sample: its road 0.9 or more, a minor road's dirt within ~2 m of its middle, a major
+    road's cobbles and shoulder within ~5 m) every step_m metres round it: each must lie in an opening (a gate's leaf or a road's opening, and
+    tol_cm) and never under the logs (PR 8's review: a crossing merged into a gate 5 m off ran into the logs)"""
+    P = pl["pal"]; r = P["r"]; cx, cy = P["x"], P["y"]
+    opens = []
+    for gt in pl["gates"]:
+        a = math.degrees(math.atan2(gt["y"] / 100.0 - cy, gt["x"] / 100.0 - cx)); w = math.degrees((gt["reach"] + tol_cm) / (r * 100.0))
+        opens.append((a - w, a + w))
+    for gp in pl["gaps"]:
+        if gp["why"] == "water": opens.append((gp["a0"], gp["a1"]))
+    n = int(2 * math.pi * r / step_m); on, out = 0, []
+    for i in range(n):
+        a = 360.0 * i / n
+        s = sample(cx + math.cos(math.radians(a)) * r, cy + math.sin(math.radians(a)) * r)
+        if s["road"] >= 0.9:
+            on += 1
+            if not in_open22(opens, a): out.append([round(a, 2), round(s["road"], 2)])
+        if i % 100 == 0: yield
+    return {"samples": n, "on_road": on, "under_logs": out[:12], "under_logs_n": len(out)}
+
+
+def gate_near22(gates, x, y):
+    """the gate nearest a point (its index, design and distance in metres): which gate's leaf a ray met"""
+    best = None
+    for gt in gates or ():
+        d = math.hypot(gt.get("bx", gt["x"]) - x, gt.get("by", gt["y"]) - y) / 100.0
+        if best is None or d < best[2]: best = [gt["k"], gt["design"], round(d, 1)]
+    return best
+
+
+def leaf22(gt):
+    """a gate's leaf as it is drawn (its seen pieces, tagged RDPalisadeLeafMesh22: the seventh run's pictures showed none): how many, how
+    many visible, and their bounds' spans across the gate's way (along the ring) and along it (in and out), metres"""
+    gx, gy = gt.get("bx", gt["x"]), gt.get("by", gt["y"]); ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"])); tx, ty = -oy, ox
+    n = vis = 0; a_lo = a_hi = c_lo = c_hi = None
+    for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for sm in c.get_components_by_tag(unreal.StaticMeshComponent, "RDPalisadeLeafMesh22"):
+            o, e, _r = unreal.SystemLibrary.get_component_bounds(sm)
+            if math.hypot(o.x - gx, o.y - gy) > gt["reach"] + 500.0: continue
+            n += 1; vis += 1 if sm.is_visible() else 0
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    px, py = o.x + sx * e.x - gx, o.y + sy * e.y - gy
+                    al, cr = px * ox + py * oy, px * tx + py * ty
+                    a_lo = al if a_lo is None else min(a_lo, al); a_hi = al if a_hi is None else max(a_hi, al)
+                    c_lo = cr if c_lo is None else min(c_lo, cr); c_hi = cr if c_hi is None else max(c_hi, cr)
+    return {"pieces": n, "visible": vis, "across_m": round((c_hi - c_lo) / 100.0, 2) if n else 0.0, "along_m": round((a_hi - a_lo) / 100.0, 2) if n else 0.0,
+            "inward_m": round(-a_lo / 100.0, 2) if n else 0.0}
+
+
+def palisade22_logs(P, gates=None):
+    """each log's hidden box as laid (its instances): a ray down at its middle and 40 % of its length either way meets it at its top; its top
+    3.3 m or more over the highest ground under it, its bottom at or under the lowest (ten points along both its faces: the world's sample)"""
+    g = G["gen"]; bad, low, rays_bad, n = [], [], [], 0
+    over_min, under_max = 1e9, -1e9
+    for i, l in enumerate(g.get_palisade_logs22(P["id"])):
+        f = str(l).split("|")
+        x, y, bot, top, yaw, ln, th = (float(v) for v in f[2:9]); n += 1
+        ux, uy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); vx, vy = -uy, ux
+        # (under its box (a quarter of its thickness off its line) for its bottom; where she would stand at its faces (40 cm out) for its top)
+        gin, gout = [], []
+        for u in (-0.5, -0.25, 0.0, 0.25, 0.5):
+            for v in (-1.0, 1.0):
+                gin.append(g.wild_ground_z(V(x + ux * ln * u + vx * th * 0.25 * v, y + uy * ln * u + vy * th * 0.25 * v, 0)))
+                gout.append(g.wild_ground_z(V(x + ux * ln * u + vx * (th * 0.5 + 40.0) * v, y + uy * ln * u + vy * (th * 0.5 + 40.0) * v, 0)))
+        gz = gin + gout
+        over = top - max(gout); under = bot - min(gin)
+        over_min = min(over_min, over); under_max = max(under_max, under)
+        if over < 330.0: low.append([int(f[1]), round(over), round(max(gz) - min(gz))])
+        if under > 5.0: bad.append([int(f[1]), round(under)])
+        # (a ray down meets the wall at this log's top or higher: near its ends (0.4 of its length off its middle) the next log overlaps it
+        # by 15 % of a length and may stand taller (its own stretch on its own ground); the first run read those as faults (+43 to +75 cm))
+        for u in (-0.4, 0.0, 0.4):
+            px, py = x + ux * ln * u, y + uy * ln * u
+            h, tag, at = ray22(V(px, py, top + 300.0), V(px, py, bot - 300.0))
+            # (PR 8's sixth run: by a gate its frame stands over the end log (a ray down there met the frame 2.2 m above the log): the gate's
+            # own pieces count as the wall there)
+            if not h or tag not in ("RDPalisade22", "RDPalisade22Col", "RDPalisadeGate22") or at.z < top - 40.0 or (u == 0.0 and abs(at.z - top) > 40.0):
+                # (a gate's leaf over a log is a fault: which gate, recorded)
+                rays_bad.append([int(f[1]), round(u, 1), tag, round(at.z - top) if at else None] + ([gate_near22(gates, px, py)] if str(tag).startswith("RDPalisadeLeaf") or str(tag).startswith("RDPalisadeGate") else []))
+        if i % 10 == 0: yield
+    return {"logs": n, "over_min_cm": round(over_min), "under_max_cm": round(under_max), "low": low[:10], "low_n": len(low),
+            "floating": bad[:10], "floating_n": len(bad), "rays_bad": rays_bad[:10], "rays_bad_n": len(rays_bad)}
+
+
+def palisade22_logs_seen(P, gates=None):
+    """with the hidden boxes off: a ray down at each log's middle meets the logs' own faces (complex). Met on its own instance (the logs' and
+    the boxes' instances are added in one order): at most 1.2 m under its box's top and not over it (the box fitted to the log as stretched).
+    Met on another log (one overlapping it, as the fifth run's log 66 was, 31 cm over its box): that log stands over it, recorded apart and
+    held to the wall's height (no more than 1.2 m under this box's top)"""
+    g = G["gen"]; bad, gaps, other = [], [], []
+    for i, l in enumerate(g.get_palisade_logs22(P["id"])):
+        f = str(l).split("|")
+        k = int(f[1]); x, y, bot, top = (float(v) for v in f[2:6])
+        h, tag, at, item = ray22i(V(x, y, top + 300.0), V(x, y, bot - 300.0), True)
+        gap = round(top - at.z) if (h and at) else None
+        if h and tag == "RDPalisade22" and item >= 0 and item != k:
+            other.append([k, item, gap])
+            if gap is None or gap > 120: bad.append([k, tag, gap, item])
+        else:
+            if gap is not None: gaps.append(gap)
+            if not h or tag != "RDPalisade22" or gap is None or gap > 120 or gap < -10:
+                bad.append([k, tag, gap, item] + ([gate_near22(gates, x, y)] if str(tag).startswith("RDPalisadeLeaf") or str(tag).startswith("RDPalisadeGate") else []))
+        if i % 20 == 0: yield
+    return {"logs": len(gaps), "gap_min_cm": min(gaps) if gaps else None, "gap_max_cm": max(gaps) if gaps else None, "on_other": other[:10], "on_other_n": len(other),
+            "bad": bad[:10], "bad_n": len(bad)}
+
+
+def palisade22_pads(p, P):
+    """how far inside the ring the village's own ground stands: its terraces' pads' farthest corner and its retaining walls' farthest point
+    (the world's terraces, not the ring's formula)"""
+    g = G["gen"]; cx, cy = P["x"] * 100.0, P["y"] * 100.0; far = 0.0; vid = None
+    for l in g.get_village_terraces15(unreal.Vector2D(p["x"], p["y"])):
+        f = str(l).split("|")
+        if f[0] == "village": vid = f[1]
+        if f[0] != "pad": continue
+        x, y, yw, hx, hy = float(f[2]) * 100, float(f[3]) * 100, math.radians(float(f[4])), float(f[5]) * 100, float(f[6]) * 100
+        for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            qx = x + math.cos(yw) * hx * sx - math.sin(yw) * hy * sy; qy = y + math.sin(yw) * hx * sx + math.cos(yw) * hy * sy
+            far = max(far, math.hypot(qx - cx, qy - cy))
+    wall = 0.0
+    for l in g.get_terrace_wall_lines15():
+        f = str(l).split("|")
+        if vid is not None and f[0] == str(vid): wall = max(wall, math.hypot(float(f[1]) - cx, float(f[2]) - cy))
+    return {"pads_far_m": round(far / 100.0, 1), "walls_far_m": round(wall / 100.0, 1), "ring_past_pads_m": round(P["r"] - far / 100.0, 1),
+            "ring_past_walls_m": round(P["r"] - wall / 100.0, 1)}
+
+
+def step_palisade22():
+    """the list of 2026-12-03 (item 8, PR 8): a terraced village's palisade: every opening on a road has a leaf (a design whose leaf spans its
+    bed, or bays of g12 whose leaves move together) reaching its road's bed, none without one; its ring past the village's terraces' pads and retaining walls;
+    every road's solid bed on the ring inside an opening (the world's sample every 0.5 m); each log's box met by a ray down at its top, its top
+    3.3 m over the highest ground under it, its bottom on the lowest; rays across it every 2 m at 1 m and at 3 m over its ground meet it
+    everywhere but at its openings and water, as she meets it (the hidden boxes on) and as it is seen (the boxes off, the logs' own faces);
+    no plant within 1 m of its line or on an opening's way; a gate shut by F blocks a ray through it; every chunk laid again: the logs and
+    militia once (none doubled), the gate still shut, no plant on its ground; she is stopped at it, F opens it, the way is clear and she
+    walks in through it; pictures of the gate shut, open and of the wall"""
+    g = G["gen"]; res = {}; quiet(True)
+    p = pl = None; gt = None
+    # (the loading cover off for the step: it holds her input while it is up (the second run: up 133 s from the level's start, she was pushed
+    # at the shut gate and never moved, and stood 2.5 m out for F))
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 0")
+    try:
+        yield from wait_ready(90)
+        yield from cover_down22(); res["cover_up"] = bool(g.is_cover_up16())
+        g.set_town_hour(11.0)
+        p, pl = yield from find_palisade22(res, need_leaf=True)
+        if not pl: raise RuntimeError("no terraced village with a palisade and a gate with a leaf near Brokenspire")
+        P = pl["pal"]; res["palisade"] = P; res["gates"] = pl["gates"]; res["gaps"] = pl["gaps"]
+        # (every opening on a road a gate with a leaf over its whole bed, none left open)
+        res["openings"] = [{"k": x["k"], "design": x["design"], "bays": x.get("bays"), "need": x.get("need"), "reach": x["reach"], "major": x.get("major"),
+                            "leaf": x["alpha"] >= 0.0} for x in pl["gates"]]
+        res["openings_bad"] = [o for o in res["openings"] if not o["leaf"] or o["design"] == "open" or o["need"] is None or o["reach"] < o["need"] - 1.0]
+        # (the ring past the village's own ground: its pads and retaining walls, from the world's terraces)
+        res["inside"] = palisade22_pads(p, P)
+        # (every road's bed on the ring in an opening)
+        res["roads"] = yield from palisade22_roads(pl)
+        # (the logs: met at their tops, standing on the ground, tall enough over their highest ground)
+        res["logs"] = yield from palisade22_logs(P, pl["gates"])
+        res["ring_met"] = yield from palisade22_ring(pl, False)
+        res["ring_met_high"] = yield from palisade22_ring(pl, False, high=True)
+        g.set_palisade_colliders22(False)
+        try:
+            res["ring_seen"] = yield from palisade22_ring(pl, True)
+            res["ring_seen_high"] = yield from palisade22_ring(pl, True, high=True)
+            res["logs_seen"] = yield from palisade22_logs_seen(P, pl["gates"])
+        finally: g.set_palisade_colliders22(True)
+        res["plants0"] = g.count_palisade_plants22(P["id"], 100.0)
+        # ---- a gate on a major road if the village has one, else the first with a leaf: shut by F from outside (at its first bay: its bays
+        # shut with it), a ray stopped; every chunk laid again (it stays shut, nothing doubled); her walk stopped; opened by F, the way clear
+        # and her walk in
+        gt = next((x for x in pl["gates"] if x["alpha"] >= 0.0 and x.get("major")), None) or next((x for x in pl["gates"] if x["alpha"] >= 0.0), None)
+        if gt is None: raise RuntimeError("no gate with a leaf")
+        res["shut_gate"] = {"k": gt["k"], "major": gt.get("major"), "bays": gt.get("bays"), "design": gt["design"]}
+        ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"]))
+        gc = V(gt.get("bx", gt["x"]), gt.get("by", gt["y"]), gt["z"])
+        def along(q): return (q.x - gc.x) * ox + (q.y - gc.y) * oy
+        def alpha(key="alpha"):
+            for x in palisade22_lines(P["x"], P["y"])["gates"]:
+                if x["k"] == gt["k"]: return x.get(key, x["alpha"])
+            return -1.0
+        def settle(want, sec=6.0):
+            """the leaf left to turn until its door's alpha and every bay's are at want (up to sec of the game's time, at most 40 s real: the
+            gate turns in the game's time, and the editor stalled 6 s on the gate frame's meshes compiling while the game moved 0.67 s): the
+            real and game seconds it took, and the leaf's own turn as it stands (its pivot, degrees from shut)"""
+            t0 = time.time(); g0 = now()
+            while now() - g0 < sec and time.time() - t0 < 40.0:
+                x = next((y for y in palisade22_lines(P["x"], P["y"])["gates"] if y["k"] == gt["k"]), None)
+                if x and abs(x["amin"] - want) < 0.02 and abs(x["amax"] - want) < 0.02: break
+                yield from rwait(0.1)
+            x = next((y for y in palisade22_lines(P["x"], P["y"])["gates"] if y["k"] == gt["k"]), {})
+            return {"real_s": round(time.time() - t0, 2), "game_s": round(now() - g0, 2), "alpha": x.get("alpha"), "amin": x.get("amin"), "amax": x.get("amax"),
+                    "target": x.get("target"), "leaf_yaw": x.get("leaf_yaw")}
+        def pass_ray():
+            h, tag, _ = ray22(V(gc.x + ox * 250, gc.y + oy * 250, gc.z + 100), V(gc.x - ox * 250, gc.y - oy * 250, gc.z + 100))
+            return {"hit": h, "tag": tag}
+        res["open_at_first"] = round(alpha(), 2); res["ray_open0"] = pass_ray()
+        # (why F does or does not reach it, from 1.5 m out and in (RDList22f.cpp's probe))
+        res["probe"] = str(g.probe_palisade_gate22(P["id"], gt["k"]))
+        # (she stands as a player would: 1.5 m out before its leaf's middle, facing it)
+        st = V(gc.x + ox * 150, gc.y + oy * 150, 0)
+        put(st, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(st)); yield from rwait(0.8)
+        q0 = G["pawn"].get_actor_location(); res["stood_out_cm"] = round(along(q0))
+        res["prompt_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["shut_settle"] = yield from settle(0.0)
+        res["leaf_shut"] = leaf22(gt)
+        res["alpha_shut"] = round(alpha(), 2); res["alpha_shut_most"] = round(alpha("amax"), 2); res["ray_shut"] = pass_ray()
+        # (a picture of it shut, from 9 m out on the road)
+        sp = V(gc.x + ox * 900, gc.y + oy * 900, 0)
+        put(sp, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(sp)); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=gt["yaw"] + 180.0)); yield from rwait(1.5)
+        shot("palisade22_shut", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        # (every chunk laid again: once each, the gate as she left it, its ground bare)
+        res["laid0"] = palisade22_laid(P, len(pl["gates"]))
+        pl2 = yield from relay22(p)
+        res["laid1"] = palisade22_laid(P, len(pl["gates"]))
+        res["relaid_gates"] = len(pl2["gates"]); res["relaid_pieces"] = (pl2["pal"] or {}).get("pieces")
+        res["alpha_relaid"] = round(alpha("amax"), 2)
+        res["plants1"] = g.count_palisade_plants22(P["id"], 100.0)
+        # (her walk at it from 2.5 m out, pushed through it for 3 s: she stays outside)
+        st = V(gc.x + ox * 250, gc.y + oy * 250, 0)
+        put(st, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(st)); yield from rwait(0.5)
+        least = 1e9; t0 = time.time()
+        while time.time() - t0 < 3.0:
+            G["pawn"].add_movement_input(V(-ox, -oy, 0), 1.0, False); yield
+            least = min(least, along(G["pawn"].get_actor_location()))
+        res["walk_shut_least_cm"] = round(least)
+        # (F to open it as a player would: from 1.5 m out before the leaf's middle)
+        st = V(gc.x + ox * 150, gc.y + oy * 150, 0)
+        put(st, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(st)); yield from rwait(0.6)
+        res["probe_shut"] = str(g.probe_palisade_gate22(P["id"], gt["k"]))
+        res["prompt_open"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f_open"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["open_settle"] = yield from settle(1.0)
+        res["leaf_open"] = leaf22(gt)
+        res["alpha_open"] = round(alpha("amin"), 2); res["ray_open"] = pass_ray()
+        # (in by her own movement, through the gate to 6 m inside the ring)
+        res["walked_in"] = yield from walk_to(V(gc.x - ox * 600, gc.y - oy * 600, 0), 10.0, 80.0)
+        q = G["pawn"].get_actor_location(); res["inside_by_m"] = round(P["r"] - math.hypot(q.x / 100.0 - P["x"], q.y / 100.0 - P["y"]), 1)
+        # (and from inside: she walks back from where she stands inside to 1.5 m before the leaf's middle, as a player would (the third run
+        # put her there by the wild ground's height and F named nothing, while the probe's F from that point at that height named the gate:
+        # where she stood is recorded now, along the gate's axis, across it and her feet against the gate's ground), then F names it and shuts
+        # it, and F again opens it)
+        res["walked_back"] = yield from walk_to(V(gc.x - ox * 150, gc.y - oy * 150, 0), 6.0, 30.0); yield from rwait(0.5)
+        q = G["pawn"].get_actor_location()
+        res["stood_in"] = {"along_cm": round(along(q)), "across_cm": round((q.x - gc.x) * -oy + (q.y - gc.y) * ox),
+                           "feet_over_gate_ground_cm": round(q.z - 92.0 - (gt["z"] if "z" in gt else gc.z)), "probe": str(g.probe_palisade_gate22(P["id"], gt["k"]))}
+        res["prompt_in_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f_in_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["in_shut_settle"] = yield from settle(0.0)
+        res["prompt_in_open"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f_in_open"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["in_open_settle"] = yield from settle(1.0)
+        # (pictures: the gate open from the road, and the wall from 30 m out half way to the next gate)
+        put(sp, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(sp)); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=gt["yaw"] + 180.0)); yield from rwait(1.5)
+        shot("palisade22_open", "1280x720"); yield from rwait(1.2)
+        a2 = math.radians(gt["yaw"] + (180.0 / max(len(pl["gates"]), 1)))
+        wp = V(P["x"] * 100 + math.cos(a2) * (P["r"] * 100 + 3000), P["y"] * 100 + math.sin(a2) * (P["r"] * 100 + 3000), 0)
+        put(wp, yaw=math.degrees(a2) + 180.0, z=g.wild_ground_z(wp)); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(a2) + 180.0)); yield from rwait(1.5)
+        shot("palisade22_wall", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); g.set_palisade_colliders22(True)
+            if pl and pl["pal"] and gt is not None: g.set_palisade_gate22(pl["pal"]["id"], gt["k"], True)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 1")
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); quiet(False)
+    P = res.get("palisade") or {}
+    try:
+        lg = res["logs"]; l0, l1 = res["laid0"], res["laid1"]
+        ok = ("error" not in res and P.get("pieces", 0) >= 20 and P.get("gates", 0) >= 1 and P.get("open") == 0 and not res["openings_bad"]
+              and res["inside"]["ring_past_pads_m"] >= 3.0 and res["inside"]["ring_past_walls_m"] >= 2.0
+              and res["roads"]["under_logs_n"] == 0
+              and lg["logs"] == P["pieces"] and lg["low_n"] == 0 and lg["floating_n"] == 0 and lg["rays_bad_n"] == 0 and res["logs_seen"]["bad_n"] == 0
+              and all(res[k]["holes_n"] == 0 for k in ("ring_met", "ring_met_high", "ring_seen", "ring_seen_high"))
+              and res["plants0"] == 0 and res["plants1"] == 0
+              and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
+              and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
+              and res["leaf_shut"]["pieces"] > 0 and res["leaf_shut"]["visible"] == res["leaf_shut"]["pieces"] and res["leaf_shut"]["across_m"] >= 3.2 and res["leaf_shut"]["along_m"] <= 2.6
+              and res["leaf_open"]["visible"] == res["leaf_open"]["pieces"] and res["leaf_open"]["inward_m"] >= 3.2
+              and res["shut_settle"]["game_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
+              and res["walked_back"] and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
+              and "open the gate" in res["prompt_in_open"] and res["in_open_settle"]["amin"] > 0.95
+              and res["open_settle"]["game_s"] <= 2.5
+              and l0["log_comps"] == 1 and l1 == l0 and l0["militia"] == 2 * P["gates"] and res["relaid_gates"] == P["gates"] and res["alpha_relaid"] < 0.05
+              and res["walk_shut_least_cm"] > 15 and "open the gate" in res["prompt_open"] and res["alpha_open"] > 0.95
+              and not str(res["ray_open"]["tag"]).startswith("RDPalisade") and res["walked_in"] and res["inside_by_m"] > 3.0)
+    except Exception as e_:
+        res["check_error"] = str(e_); ok = False
+    step_result("palisade22", ok, **res)
+
+
+def step_militia22():
+    """the list of 2026-12-03 (item 8, PR 8): two militiamen at each gate of a terraced village's palisade, on the Vikings' bodies (958 militia),
+    within 3 m of their posts outside it once settled; by day each holds its sword, at night the first of each pair a lantern; a monster of the
+    land's tier laid 15 m out of a gate (the game's noticing off: it comes at nobody) is set on by them and killed within 40 s, and they are back
+    within 3 m of their posts within 25 s; a picture of the fight. Then a second monster: a militiaman fighting it is killed (by a blow of a
+    million): its fight is over (not fighting, no sword, gone from the fighters), its body keeps no sword; every chunk laid again, it lies dead
+    and the others stand. (The kill is kept in the game instance for the session, as npc14's)"""
+    g = G["gen"]; res = {}; quiet(True)
+    m = m2 = None
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(11.0)
+        p, pl = yield from find_palisade22(res)
+        if not pl: raise RuntimeError("no terraced village with a palisade near Brokenspire")
+        P = pl["pal"]; res["palisade"] = P
+        ml = pl["militia"]
+        res["per_gate"] = [sum(1 for x in ml if x["gate"] == gt["k"]) for gt in pl["gates"]]
+        res["bodies"] = sorted({x["body"] for x in ml})
+        yield from rwait(3.0)
+        # (settled at their posts (read after they had time to walk there, not as laid))
+        res["off_post_cm"] = [round(math.hypot(x["x"] - x["px"], x["y"] - x["py"])) for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
+        res["day"] = [[x["sword"], x["lantern"]] for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
+        # (what they wear, close: the first militiaman from 2.6 m before him at noon, her body hidden (the item asks for leather armour))
+        m0 = next((x for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]), None)
+        if m0:
+            g.set_town_hour(12.0)
+            a_ = math.atan2(m0["y"] - P["y"] * 100.0, m0["x"] - P["x"] * 100.0)
+            cp = V(m0["x"] + math.cos(a_) * 260.0, m0["y"] + math.sin(a_) * 260.0, 0)
+            put(cp, yaw=math.degrees(a_) + 180.0, z=g.wild_ground_z(cp)); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(a_) + 180.0)); yield from rwait(2.0)
+            shot("militia22_close", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            res["close_body"] = m0.get("body")
+        g.set_town_hour(23.0); yield from rwait(2.5)
+        res["night"] = [[x["slot"], x["sword"], x["lantern"]] for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
+        g.set_town_hour(11.0); yield from rwait(2.5)
+        # ---- a monster 15 m out of the first gate, of the land's tier, hunting nobody
+        gt = pl["gates"][0]; ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"]))
+        at = V(gt["x"] + ox * 1500, gt["y"] + oy * 1500, gt["z"])
+        tier = max(1, int(sample(at.x / 100.0, at.y / 100.0)["tier"]))
+        # (she stands 30 m off along the wall, out of the fight)
+        sx, sy = -oy, ox
+        st = V(gt["x"] + ox * 800 + sx * 3000, gt["y"] + oy * 800 + sy * 3000, 0)
+        put(st, yaw=math.degrees(math.atan2(-sy, -sx)), z=g.wild_ground_z(st)); yield from rwait(0.5)
+        h0 = {(x["gate"], x["slot"]): x["hits"] for x in palisade22_lines(P["x"], P["y"])["militia"]}
+        m = g.spawn_test_ambusher(at, tier, False)
+        if not m: raise RuntimeError("no monster laid")
+        res["monster"] = {"name": m.get_name(), "tier": tier, "hp": round(m.get_max_health(), 1)}
+        t0 = time.time(); shot_done = False; fought = set()
+        while time.time() - t0 < 40.0:
+            yield from rwait(0.25)
+            for x in palisade22_lines(P["x"], P["y"])["militia"]:
+                if x["fighting"]: fought.add((x["gate"], x["slot"]))
+            if not shot_done and time.time() - t0 > 4.0 and alive(m):
+                # (from 8 m beside the monster, her body hidden)
+                ml_ = m.get_actor_location(); cp = V(ml_.x + sx * 800, ml_.y + sy * 800, 0)
+                put(cp, yaw=math.degrees(math.atan2(-sy, -sx)), z=g.wild_ground_z(cp)); G["pawn"].set_actor_hidden_in_game(True)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(-sy, -sx)))); yield from rwait(0.6)
+                shot("militia22_fight", "1280x720"); shot_done = True; yield from rwait(1.0); G["pawn"].set_actor_hidden_in_game(False)
+            if not alive(m) or m.is_dead(): break
+        res["killed_in_s"] = round(time.time() - t0, 1) if (not alive(m) or m.is_dead()) else None
+        res["fought"] = sorted(list(fought))
+        res["hits"] = {f"{x['gate']}.{x['slot']}": x["hits"] - h0.get((x["gate"], x["slot"]), 0) for x in palisade22_lines(P["x"], P["y"])["militia"]}
+        # (back at their posts: polled up to 25 s)
+        t0 = time.time(); back = None
+        while time.time() - t0 < 25.0:
+            yield from rwait(1.0)
+            back = [round(math.hypot(x["x"] - x["px"], x["y"] - x["py"])) for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
+            if back and max(back) <= 300: break
+        res["back_off_post_cm"] = back; res["back_in_s"] = round(time.time() - t0, 1)
+        # ---- a second monster at the same gate; the first militiaman to fight it killed in the fight
+        m2 = g.spawn_test_ambusher(at, tier, False)
+        if not m2: raise RuntimeError("no second monster laid")
+        victim = None; t0 = time.time()
+        while time.time() - t0 < 15.0 and victim is None:
+            yield from rwait(0.25)
+            victim = next((x for x in palisade22_lines(P["x"], P["y"])["militia"] if x["fighting"] and not x["dead"]), None)
+        if victim is None: raise RuntimeError("nobody fought the second monster")
+        vt = [a for a in GS.get_all_actors_with_tag(G["w"], f"RDMilitia22|{P['id']}|{victim['gate']}|{victim['slot']}") if alive(a)]
+        if not vt: raise RuntimeError("the fighting militiaman's actor not found by its tag")
+        res["victim"] = {"gate": victim["gate"], "slot": victim["slot"], "sword_before": victim["sword"]}
+        res["victim"]["killed"] = vt[0].take_wild_hit14(1e6, m2); yield from rwait(1.0)
+        vl = next((x for x in palisade22_lines(P["x"], P["y"])["militia"] if x["gate"] == victim["gate"] and x["slot"] == victim["slot"]), {})
+        res["victim"].update({"dead": vl.get("dead"), "fighting": vl.get("fighting"), "sword": vl.get("sword"), "is_fighting": vt[0].is_fighting()})
+        # (the monsters' and the other militia's: the fighters counted by the game hold no dead man)
+        res["victim"]["fighters_alive"] = sum(1 for x in palisade22_lines(P["x"], P["y"])["militia"] if x["fighting"] and not x["dead"])
+        res["victim"]["fighters_counted"] = g.count_fighting_guards()
+        if alive(m2) and not m2.is_dead(): m2.destroy_actor()
+        m2 = None
+        yield from rwait(1.0)
+        # ---- every chunk laid again: the dead stays dead, the others stand
+        pl2 = yield from relay22(p)
+        vl2 = next((x for x in pl2["militia"] if x["gate"] == victim["gate"] and x["slot"] == victim["slot"]), {})
+        res["relaid"] = {"victim_dead": vl2.get("dead"), "victim_sword": vl2.get("sword"), "others_alive": sum(1 for x in pl2["militia"] if not x["dead"]),
+                         "militia": len(pl2["militia"]), "per_gate": [sum(1 for x in pl2["militia"] if x["gate"] == g_["k"]) for g_ in pl2["gates"]]}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(11.0)
+            for mm in (m, m2):
+                if mm is not None and alive(mm) and not mm.is_dead(): mm.destroy_actor()
+        except Exception: pass
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); quiet(False)
+    try:
+        v = res["victim"]; rl = res["relaid"]
+        ok = ("error" not in res and res["per_gate"] and all(n == 2 for n in res["per_gate"]) and res["bodies"] and all(b.startswith("SKM_Viking_Full") for b in res["bodies"])
+              and res["off_post_cm"] and all(d <= 300 for d in res["off_post_cm"]) and all(s and not l for s, l in res["day"])
+              and all((l and not s) if slot == 0 else (s and not l) for slot, s, l in res["night"])
+              and res["killed_in_s"] is not None and res["killed_in_s"] <= 40.0 and sum(res["hits"].values()) > 0 and len(res["fought"]) >= 2
+              and res["back_off_post_cm"] and max(res["back_off_post_cm"]) <= 300
+              and v["sword_before"] and v["killed"] and v["dead"] and not v["fighting"] and not v["sword"] and not v["is_fighting"]
+              and v["fighters_counted"] == v["fighters_alive"]
+              and rl["victim_dead"] and not rl["victim_sword"] and rl["militia"] == len(res["per_gate"]) * 2 and rl["others_alive"] == rl["militia"] - 1
+              and all(n == 2 for n in rl["per_gate"]))
+    except Exception as e_:
+        res["check_error"] = str(e_); ok = False
+    step_result("militia22", ok, **res)
+
+
+STEPS.update({"palisade22": step_palisade22, "militia22": step_militia22})

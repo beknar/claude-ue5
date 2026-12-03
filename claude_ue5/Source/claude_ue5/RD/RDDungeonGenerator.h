@@ -2210,6 +2210,74 @@ public:
 	void NoteTowerReached22(const FVector2D& HerM);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowersFound22() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void ForgetTowersFound22();
+	// ---- the list of 2026-12-03 (item 8, PR 8: RDList22f.cpp): the villages' palisades, their gates and militia (rd.Palisade22)
+	/** a terraced village's palisade: a ring of logs past its terraces and ramps, a gate (g12's frame and leaf, F a wild door) where each road
+	 *  crosses it, two militiamen a gate; laid with the village's chunk */
+	void LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, const struct FRDWTerraces& T);
+	/** every 2 s: the palisades whose chunk is gone forgotten, the militia's arms for the hour */
+	void TickPalisade22(float Dt);
+	struct FPalisade22
+	{
+		/** a gate: its middle on the ground, its yaw (outward), its leaf's half width, its opening's half width (Reach: the logs stop
+		 *  there), the road it is on, the half width its road's bed needs along the ring (Need) and whether that is a major road; a bed
+		 *  wider than a leaf takes a design whose leaf spans it, else several bays of g12 side by side whose leaves move together (Bays,
+		 *  Pivot the first's); with no design on the generator an opening with no leaf (Design "open") */
+		struct FGate { FVector At = FVector::ZeroVector; float Yaw = 0.f, Half = 0.f, Reach = 0.f, Need = 0.f; int32 Road = -1; bool bMajor = false; FName Design;
+			TWeakObjectPtr<USceneComponent> Pivot; TArray<TWeakObjectPtr<USceneComponent>> Bays; };
+		int32 Village = -1; FString Name; FVector2D MidM = FVector2D::ZeroVector; float RingM = 0.f, TerraceRM = 0.f; int32 Pieces = 0;
+		/** its openings with no leaf (no design on the generator) */
+		int32 Open = 0;
+		FString Mesh; float PieceLen = 0.f, PieceH = 0.f;
+		TWeakObjectPtr<ARDWildChunk> Chunk;
+		TWeakObjectPtr<class UInstancedStaticMeshComponent> Logs, Cols;
+		TArray<FGate> Gates; TArray<FString> Gaps; TArray<TWeakObjectPtr<class ARDTownsfolk>> Militia;
+	};
+	TArray<FPalisade22> Palisades22;
+	/** the ground a palisade keeps bare (PR 8's review: the gate's way was cleared only in the chunks laid at that moment, and nothing
+	 *  along the ring): a band along its ring and each opening's way, world cm; kept by village while she plays (the same from the seed
+	 *  every time it is laid), applied in every chunk's plant step and to the near grass */
+	struct FPalisadeClear22
+	{
+		FVector2D Mid = FVector2D::ZeroVector; double Ring = 0.0, Band = 0.0; FBox2D Box = FBox2D(ForceInit);
+		struct FRect { FVector2D C = FVector2D::ZeroVector; double Yaw = 0.0; FVector2D H = FVector2D::ZeroVector; };
+		TArray<FRect> Ways;
+		bool Contains(const FVector2D& P) const;
+	};
+	TMap<int32, FPalisadeClear22> PalisadeClears22;
+	/** whether a world point (cm) is on a palisade's bare ground (rd.Palisade22 0: never) */
+	bool InPalisadeClear22(const FVector2D& P) const;
+	/** whether any palisade's bare ground reaches a chunk's square */
+	bool PalisadeOverChunk22(const ARDWildChunk* C) const;
+	/** plant instances (the chunk ground's frame) on a palisade's bare ground taken out of a list */
+	void FilterPalisadePlants22(const ARDWildChunk* C, TArray<FTransform>& X) const;
+	/** a palisade's bare ground cleared of the plants already laid, in the chunks it reaches only */
+	void ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDWildChunk* Only = nullptr);
+	/** every palisade's bare ground cleared in one chunk once its places are laid (whatever laid them, before or after the palisade) */
+	void ClearPalisadeChunk22(ARDWildChunk* C);
+	/** a gate's leaf (its pivot) shut or opened: kept in the game's kept keys ((13 << 40) + village x 16 + gate: saved), laid so again */
+	void NotePalisadeGate22(const USceneComponent* Pivot, bool bShut);
+	/** a step from A to B through a shut gate's passage (travellers on the roads): true while it must wait; after 12 s it opens it */
+	bool PalisadeGateHolds22(const FVector& A, const FVector& B, float& WaitSince, float Now);
+	/** a militiaman's way to Goal past its village's ring: 0 straight (both on one side), 1 through an open gate (OutAim the next point),
+	 *  -1 no open gate (OutAim the near side of its own gate); OutRemain the way's length left (cm) */
+	int32 MilitiaWay22(const class ARDTownsfolk* T, const FVector& Goal, FVector& OutAim, double& OutRemain) const;
+	TArray<TWeakObjectPtr<class ARDTownsfolk>> WildMilitia22;
+	float PalisadeClock22 = 0.f;
+	const FPalisade22* NearestPalisade22(const FVector2D& AtM, float Km) const;
+	/** for the tests: the palisade nearest AtM (metres) within Km: "palisade|...", "gate|...", "gap|...", "militia|..." (RDList22f.cpp) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetPalisades22(FVector2D AtM, float Km) const;
+	/** for the tests: a palisade's logs' hidden boxes as laid (read from the instances): "col|<i>|<x>|<y>|<bottom z>|<top z>|<yaw>|<length cm>|<thickness cm>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetPalisadeLogs22(int32 Village) const;
+	/** for the tests: why F does or does not reach a gate: "probe|<its chunk near>|<pivot valid>|<door x>|<y>|<z>|<span>|<house insides on>|<what F
+	 *  says 1.5 m out>|<1.5 m in>" (from the ground there, at a standing body's height) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString ProbePalisadeGate22(int32 Village, int32 Gate) const;
+	/** for the tests: the plants (every laid chunk's far and near plants) within BandCm of a palisade's ring or on an opening's way (3 m out
+	 *  either side, within its reach) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 CountPalisadePlants22(int32 Village, float BandCm) const;
+	/** for the tests: the logs' hidden boxes on or off (how many palisades' were set) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 SetPalisadeColliders22(bool bOn);
+	/** a palisade's gate opened or shut (a test's put-back) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") bool SetPalisadeGate22(int32 Village, int32 Gate, bool bOpen);
 	int32 PaintedApplied16 = 0;
 	/** the share of a cave's containers with loot that hold an ancient tablet (a recipe or a spell the old people cut in stone) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Cave16") float TabletShare16 = 0.12f;

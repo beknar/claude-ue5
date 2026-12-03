@@ -383,10 +383,20 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 			// (a part of RDWInstStep from where the last stopped (B.InstAt): the rest is not moved down each part (PR #25's review:
 			// RemoveAt(0, N) shifted a big entry's every remaining instance at each step))
 			const int32 N = FMath::Min(In.X.Num() - B.InstAt, RDWInstStep);
-			if (B.InstAt == 0 && N == In.X.Num()) H->AddInstances(In.X, false, false, false);
+			int32 Added = N;
+			// (the list of 2026-12-03's review: a village palisade's ring and its gates' ways kept bare in every chunk they reach, laid before
+			// or after the village's own (RDList22f.cpp))
+			if (PalisadeOverChunk22(C))
+			{
+				TArray<FTransform> Kept22(In.X.GetData() + B.InstAt, N);
+				FilterPalisadePlants22(C, Kept22);
+				H->AddInstances(Kept22, false, false, false);
+				Added = Kept22.Num();
+			}
+			else if (B.InstAt == 0 && N == In.X.Num()) H->AddInstances(In.X, false, false, false);
 			else H->AddInstances(TArray<FTransform>(In.X.GetData() + B.InstAt, N), false, false, false);
-			C->Instances += N;
-			if (F.Kind == TEXT("tree")) C->Trees += N;
+			C->Instances += Added;
+			if (F.Kind == TEXT("tree")) C->Trees += Added;
 			B.InstAt += N;
 			if (B.InstAt >= In.X.Num()) { In.X.Empty(); ++B.Inst; B.InstAt = 0; }
 			break;
@@ -401,6 +411,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 		D->Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return !In.bNear; });
 		WildKept.Add(D->Coord, B.D);
 		SpawnWildPlaces(C, D->Places);
+		ClearPalisadeChunk22(C);          // (the list of 2026-12-03: its places' patches and pieces kept off a village palisade's ring, RDList22f.cpp)
 		if (WildSteamFx)
 			for (const FRDWildWorld::FLake& Pd : Wild->Ponds)
 			{
@@ -493,8 +504,15 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 			C->NearFoliage.Add(H);
 		}
 			// (the list of 2026-11-10: none in a house's room)
-		if (C->Clears.Num() == 0) H->AddInstances(In.X, false, false, false);
-		else { TArray<FTransform> Keep; Keep.Reserve(In.X.Num()); for (const FTransform& X : In.X) if (!C->IsClear(X.GetLocation())) Keep.Add(X); H->AddInstances(Keep, false, false, false); }
+		// (and a village palisade's bare ground: the list of 2026-12-03's review)
+		const bool bPal = PalisadeOverChunk22(C);
+		if (C->Clears.Num() == 0 && !bPal) H->AddInstances(In.X, false, false, false);
+		else
+		{
+			TArray<FTransform> Keep; Keep.Reserve(In.X.Num()); for (const FTransform& X : In.X) if (!C->IsClear(X.GetLocation())) Keep.Add(X);
+			if (bPal) FilterPalisadePlants22(C, Keep);
+			H->AddInstances(Keep, false, false, false);
+		}
 	}
 }
 
