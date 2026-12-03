@@ -12210,6 +12210,9 @@ def step_clerk22():
     try:
         S = yield from heaven16_in(); yield from wait(1.0)
         g.set_town_hour(12.0)
+        t0 = time.time()
+        while time.time() - t0 < 30 and not [c for c in clerks22() if c["kind"] in ("shop", "store")]: yield from rwait(0.5)
+        res["kinds"] = sorted({c["kind"] for c in clerks22()})
         C = [c for c in clerks22() if c["kind"] in ("shop", "store")]
         res["clerks"] = len(C)
         yield from rwait(60.0)
@@ -12254,7 +12257,8 @@ def step_bank22():
             yield from rwait(30.0)
             f = keeper_of22(c); res["keeper"] = {"found": bool(f), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
             d = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n_ = math.hypot(d.x, d.y) or 1.0
-            st = V(c["counter"].x + d.x / n_ * 90, c["counter"].y + d.y / n_ * 90, 0)
+            # (the desk is about 2 m deep: she stands 1.5 m before its middle's front, at its storage spot)
+            st = V(c["counter"].x + d.x / n_ * 170, c["counter"].y + d.y / n_ * 170, 0)
             put(st, yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0); yield from wait(0.8)
             res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.6)
@@ -12290,6 +12294,11 @@ def step_hush22():
         g.set_town_hour(12.0)
         sq = place("square"); put(sq, yaw=0.0); yield from rwait(3.0)
         res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        # (Immersive: a home's own door; Closed Structures after, its inside a level of its own)
+        seed0 = G["gi"].get_editor_property("town_seed"); cs0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+        res["structures_was"] = cs0
+        if cs0 != 0:
+            set_structures17(0); g.rebuild_town(seed0); yield from wait(1.5); refresh(); g = G["gen"]; S = section()
         homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
         b = homes[0]
         di = next((i for i in range(S.get_num_doors()) if dist2(S.get_door_location(i), b["door"]) < 250), -1)
@@ -12307,14 +12316,40 @@ def step_hush22():
         yield from door_to(False)
         cv(1); yield from rwait(3.5)
         res["old_rule"] = {"hush": round(g.get_city_hush22(), 2)}
+        cv(0.15)
+        # (Closed Structures: F at a home's door takes her into its level; the city shut out there; F at its door again, out: the city back)
+        set_structures17(1); g.rebuild_town(seed0); yield from wait(1.5); refresh(); g = G["gen"]
+        en = [e for e in enterable17() if (next((x for x in blds() if x["i"] == e["i"]), {}) or {}).get("kind") == "home"]
+        res["closed_homes"] = len(en)
+        if en:
+            e = en[0]
+            put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=math.degrees(math.atan2(-e["out"].y, -e["out"].x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
+            g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] != e["i"]: yield
+            t0 = time.time()
+            while time.time() - t0 < 20 and g.is_cover_up16(): yield
+            yield from rwait(3.5)
+            res["closed_in"] = {"in": bstate17()["in"] == e["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+            g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] >= 0: yield
+            yield from rwait(3.5)
+            res["closed_out"] = {"in": bstate17()["in"], "hush": round(g.get_city_hush22(), 2)}
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
-        cv(0.15); quiet(False)
+        cv(0.15)
+        try:
+            if "structures_was" in res and unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17") != res["structures_was"]:
+                set_structures17(res["structures_was"]); G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed")); yield from wait(1.5); refresh()
+        except Exception: pass
+        quiet(False)
     st, ish, iop = res.get("street", {}), res.get("inside_shut", {}), res.get("inside_open", {})
+    ci, co = res.get("closed_in", {}), res.get("closed_out", {})
     ok = ("error" not in res and st.get("hush", 0) > 0.95 and ish.get("in") and ish.get("hush", 1) < 0.2 and ish.get("vol", 1) < st.get("vol", 0) * 0.3
-          and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9)
+          and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9
+          and ci.get("in") and ci.get("hush", 1) < 0.2 and co.get("in", 0) < 0 and co.get("hush", 0) > 0.9)
     step_result("hush22", ok, **res)
 
 
