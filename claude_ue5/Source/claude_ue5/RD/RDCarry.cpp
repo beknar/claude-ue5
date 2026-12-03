@@ -37,6 +37,8 @@ void URDCombatComponent::GatherState(FRDCarry& C) const
 	C.SummonKinds15.Reset(); C.SummonPicks15 = SummonPick15;          // (the list of 2026-11-20: their kinds, her choices)
 	C.DexEnergy = -1.f; C.TorchHeld = NAME_None; C.QuickFirst = 0;
 	C.SecondaryRanks = SecondaryRanks; C.BoostSpells = BoostSpells;          // (the sixth phase)
+	// (the list of 2026-12-03, item 1: walking or running, the helmet hidden, the ready entry, the inventory's tab and slot)
+	C.bRunMode22 = bRunMode; C.bHelmetHidden22 = bHelmetHidden; C.ReadyAbility22 = ReadyAbility; C.InvTab22 = InvTab; C.AssignSlot22 = AssignSlot;
 	const UWorld* W = GetWorld();
 	if (!W || !Generator) return;
 	const float Now = W->GetTimeSeconds();
@@ -187,6 +189,15 @@ void URDCombatComponent::RestoreState(const FRDCarry& C)
 	if (!C.TorchHeld.IsNone() && GetItemCount(C.TorchHeld) > 0) { TorchItem = C.TorchHeld; HoldTorch(true); }
 	Sockets16.Reset();
 	for (int32 I = 0; I < C.SocketGear16.Num() && I < C.SocketStone16.Num(); ++I) Sockets16.Add(C.SocketGear16[I], C.SocketStone16[I]);
+	// ---- the list of 2026-12-03 (item 1): walking or running as she was, the helmet as she showed it (her armour is worn again
+	// by RestoreCarry before this), the entry she had ready (if it is still on the bar and hers), the inventory's tab and slot
+	SetRunMode(C.bRunMode22);
+	if (bHelmetHidden != C.bHelmetHidden22) { bHelmetHidden = C.bHelmetHidden22; UpdateHelmet(); }
+	if (!C.ReadyAbility22.IsNone() && QuickSlots.Contains(C.ReadyAbility22)
+		&& (IsQuickItem(C.ReadyAbility22) ? GetItemCount(QuickItemOf(C.ReadyAbility22)) > 0 : GetAbilities().Contains(C.ReadyAbility22)))
+		ReadyAbility = C.ReadyAbility22;
+	InvTab = ((C.InvTab22 % NumTabs) + NumTabs) % NumTabs; AssignSlot = FMath::Max(C.AssignSlot22, 0);          // (PR #182's review: kept within the tabs)
+	UpdateQuickFirst();
 	UpdateWalkSpeed();
 	// ---- her summons: called to her side once she stands in this level (the generator's TickCarrySummons)
 	Generator->CarrySummons = C.Summons; Generator->CarrySummonShares = C.SummonShares; Generator->CarrySummonKinds15 = C.SummonKinds15;

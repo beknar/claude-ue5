@@ -73,6 +73,13 @@ struct FRDCarry
 	/** the list of 2026-11-08b's sixth phase: her secondary abilities' ranks and the spells her boosts raise */
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, int32> SecondaryRanks;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> BoostSpells;
+	/** the list of 2026-12-03 (item 1: "she should keep her entire state, including run state and whether the helmet is showing"):
+	 *  walking or running, the helmet hidden, the quick bar's ready entry, the inventory's tab and the slot Y puts into */
+	UPROPERTY(SaveGame, BlueprintReadOnly) bool bRunMode22 = false;
+	UPROPERTY(SaveGame, BlueprintReadOnly) bool bHelmetHidden22 = false;
+	UPROPERTY(SaveGame, BlueprintReadOnly) FName ReadyAbility22;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 InvTab22 = 0;
+	UPROPERTY(SaveGame, BlueprintReadOnly) int32 AssignSlot22 = 0;
 };
 
 /** a dungeon level other than Mistward Castle (Vel Morrath's catacombs, 2026-11-06): the tiers she opened there and the

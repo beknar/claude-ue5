@@ -1018,7 +1018,7 @@ void URDCombatComponent::ClearItems()
 	InventoryCursor = 0;
 	ArmourWornOut = ItemsRepaired = ItemsCrafted = 0;
 	// (the third list's: the tab, the slots, the helmet, the slashes' work, the blessing)
-	SlashWith = NAME_None; SlashCursor = 0; InvTab = 0; AssignSlot = 0; bHelmetHidden = false; QuickSlots.Reset(); QuickOff.Reset(); ReadyAbility = NAME_None; QuickFirst = 0; LastWeaponCount = -1;
+	SlashWith = NAME_None; SlashCursor = 0; InvTab = 0; AssignSlot = 0; bHelmetHidden = false; QuickSlots.Reset(); QuickOff.Reset(); QuickHome22.Reset(); ReadyAbility = NAME_None; QuickFirst = 0; LastWeaponCount = -1;
 	SummonPick15.Reset(); SummonsReplaced15 = 0;          // (the list of 2026-11-20)
 	SetBlocking(false); SlashProcs.Reset(); SlashBonusDealt = 0.f; BlockedHits = 0; StunReadyAt.Reset(); bSlashShieldUp = false;
 	HasteUntil = SlashEvadeUntil = DeflectUntil = BlessUntil = -100.f; BlessName.Reset();
@@ -2235,9 +2235,13 @@ void URDCombatComponent::TickInventory(APlayerController* PC)
 		{
 			// (the slot the gamepad's Y puts it into: any of the bar's, or one past its end (a new slot))
 			const int32 Range = FMath::Max(10, QuickSlots.Num() + 1);
-			if (Pressed({ EKeys::Gamepad_DPad_Left })) AssignSlot = (AssignSlot + Range - 1) % Range;
-			if (Pressed({ EKeys::Gamepad_DPad_Right })) AssignSlot = (AssignSlot + 1) % Range;
-			AssignSlot = FMath::Clamp(AssignSlot, 0, Range - 1);
+			// (the list of 2026-12-03, PR #182's review: slot one reserved for her first weapon, the pad's choice of slot starts at slot two and
+			// passes slot one by)
+			extern bool RDSlotOne22();
+			const int32 Lo = RDSlotOne22() && !FirstQuickWeapon22().IsNone() ? 1 : 0;
+			if (Pressed({ EKeys::Gamepad_DPad_Left })) AssignSlot = AssignSlot - 1 < Lo ? Range - 1 : AssignSlot - 1;
+			if (Pressed({ EKeys::Gamepad_DPad_Right })) AssignSlot = AssignSlot + 1 >= Range ? Lo : AssignSlot + 1;
+			AssignSlot = FMath::Clamp(AssignSlot, Lo, Range - 1);
 			static const FKey Nums[10] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
 			auto Put = [&](int32 S) { if (Wi >= 0) AssignQuickSlot(S, Wi); else AssignQuickEntry(S, Ab); };
 			if (Wi >= 0 || !Ab.IsNone())

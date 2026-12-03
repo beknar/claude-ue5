@@ -1,0 +1,228 @@
+# The list of 2026-12-03: the plan (`docs/improvements22.txt`)
+
+> "when player steps through a teleporter, she should keep her entire state ... trying to put any equipment into slot one (always the
+> dagger here) should result in an error ... when zooming the overhead map with the right joystick, the main view should not change ...
+> the map keys will disappear ... when picking up weapons, they should not automatically be put into a quickslot ... the zoom size of the
+> overhead map should remain the same ... when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state
+> ... in the small towns, the towns folk do not have roles or jobs ... a palisade and gate ... a few militia men in leather armor ... in
+> the spires like The Broken Tower, their location isn't indicated on the map ... in the caves, the large rocks on the ground should have
+> a collision layer ... when choosing an option in the game with a, the character should not jump afterwards ... in heaven, the elevators
+> don't have ceilings, panels with buttons on them or sliding doors ... when the door is closed, it should shut out the sounds of the
+> city ambience ... thatch or straw houses have doors that are difficult to tell from the walls ... in heaven, the building walls are very
+> flat ... use asphalt for the streets ... the vendor should be standing behind the cash register table ... the storage clerk should be
+> standing behind a receptionist desk with a computer on it ... both regular and express lifts should be able to have both of their doors
+> closed at the same time ... close their doors once sufficient time has passed ... some of the panels twitch and shimmer ... several
+> different designs for the towers ... break up these changes into appropriate pieces, formulate a plan ... create a PR for reasonably
+> sized portions ... once the PR is merged, build the shipping binary."
+
+My readings, stated here (the list asks for no choices):
+- **"Small towns" are the wilderness villages** (8 to 15 houses on terraces round a square, `P.Kind == "village"`). The six towns of the
+  map are all cities now (`FRDWildTown::Style` 1, "small town", is an old term no town has).
+- **"The spires like The Broken Tower"** are the wilds' landmark towers (one a 6 km square, a cave under each): reaching one marks it.
+- **Slot one** stays her first weapon (the dagger for most heroes): putting anything else there is refused with a message; moving that
+  weapon to another slot is still allowed.
+- **"Keep her entire state" through a teleporter** covers every teleporter that changes level (the Mistgate, the circles, the boss's
+  teleporter's town choice, the way back): the pads inside a dungeon already keep her (they only move her).
+- **"The dungeon should keep its state and saved"**: a dungeon left by any way back comes back as it was (its layout, the monsters slain,
+  the containers looted, the rings taken, the traps sprung, the corpses), in play and through a save and a load.
+
+## What the code does now (from reading it; each PR measures before it changes)
+
+1. **Teleporters** (`RDTownGame.cpp:646-807`, `RDList10b.cpp:92-114`, `RDMistward.cpp:684-703`): the pads inside a dungeon only move her.
+   The level-changing ones call `OpenLevel`; a new pawn and combat component take only what `SaveCarry` / `GatherState` / `RestoreState`
+   (`RDCarry.cpp:32-197`, `FRDCarry` in `RDGameInstance.h`) copy: the drawn weapon, torch, quick bar, stealth, effects and cooldowns. Not
+   carried: run mode (`bRunMode`, the Blueprint's `RunMode`), the helmet hidden (`bHelmetHidden`, reset at `RDCombat.cpp:1021`), the
+   readied ability, the block, the inventory's tab.
+2. **Slot one**: `AssignQuickEntry` (`RDMistward2.cpp:258-300`) has no reserved slot; it swaps and always reports "<item> in quick slot
+   <n>". The dagger is in slot one because `FillQuickSlots` (:140-163) fills weapons in list order, and it puts a weapon off the bar back
+   into the first empty slot whenever `Weapons` changes (`RDCombat.cpp:844`): what the message claims and what the bar shows part.
+3. **Picked-up weapons** join `Weapons`, and `FillQuickSlots` puts every weapon not on the bar into the first empty slot.
+4. **A and the jump**: Jump is the Blueprint's `IA_Jump` in `IMC_Default`; menus and panels read A raw
+   (`WasInputKeyJustPressed(Gamepad_FaceButton_Bottom)`: the Escape menu `RDDungeonGenerator.cpp:1312-1336`, the town's panels
+   `RDTownGame.cpp:2542`, the inventory `RDCombat.cpp:2142`, the wilds' map `RDWildMap.cpp:377`) and consume nothing, so the press also
+   reaches `IA_Jump`.
+5. **The map's right stick**: the map zooms from the raw key state (`ReadMapZoomInput15`, `RDList15c.cpp:94-103`; the wilds'
+   `TickWildMapInput`, `RDWildMap.cpp:347`). `UpdateMapScrollInput` (`RDDungeonGenerator.cpp:1377-1406`) adds a consuming context at
+   priority 1000 but maps the right stick only `if (bTown)`, and builds it once: on the castle's, the caves' and the tower's maps
+   (`bMapZoom15`) the stick also turns the view. Whether it also leaks in the towns and the wilds is measured first.
+6. **The town map's key**: `DrawTownLegend15` (`RDTownHUD.cpp:1151-1186`) is drawn at :833, then, when the map is zoomed or panned
+   (`bZoomed`, :537), :845-855 paint the margins round the sheet dark over it. The key also lists only the symbols drawn this frame.
+7. **The map's zoom**: `SetMapOpen` (`RDDungeonGenerator.h:3697`) sets `MapPan = 0`, `MapZoom = 1` on every open; the wilds' `OpenWildMap`
+   (`RDWildMap.cpp:332-336`) sets `WildMapMpp = WildMapOpenMpp`.
+8. **The landmark towers on the map**: a tower is scenery (`WildTowerSite13`, `TickWildLandmark13`, `RDWildScenery13.cpp:1213-1269`), not a
+   place: `TickWildPlaces` finds only places, farmsteads and sites; the big map draws a tower's cave only once a painting or a waystone
+   fragment has marked it (`KnownCaves16`). Reaching, entering or climbing it records nothing the map draws; the minimap draws no caves.
+9. **A dungeon left for the town** (`ReturnToTown`, `RDTownGame.cpp:676-702`, every way back goes through it): only `TiersOpened` and the
+   start section's looted containers are kept per `DungeonKey` (`FRDDungeonSave`); `SessionSeed` is drawn from the clock at every play
+   start (`RDDungeonGenerator.cpp:1860`), so every section past the first comes back with a new layout, monsters and loot.
+10. **Cave rocks**: `CaveDressStep16`'s `Put` (`RDCave16.cpp:941-957`) makes one instanced component a mesh with `NoCollision`, rocks and
+    shrubs alike (`hyper16.json`'s dressing).
+11. **Villages**: households of 2 to 5 (`RDList15g.cpp:30-129`) spawned with no section, each at a post (the square or their door) playing
+    one clip, home at 20:30, asleep 21:00-05:30 (`TickWildFarmDay`). The cities' job rounds (`SpawnTownLife`, `NextJob`,
+    `RDTownLife.cpp`) need a section's tiles and paths. No wall or gate; the wilds' openables are `ARDWildChunk::FDoor`. The guards'
+    fight needs a section (`FindGuardFoe`, `RDList11.cpp`). Palisade pieces exist (`s12_palisade` = Hive_Sherwood `SM_bigwall`,
+    `s12_woodgate` = `SM_maingate`, the bandit palisade's ring layout; the gate design g12 "Palisade gate" in `gates18.json`).
+12. **Thatch doors**: `Town.Thatch_Door` is `SM_Primitive_Door` in exactly the wall's materials (`MI_PrimitiveWood`, `MI_Rope`,
+    `MI_Thatch`, `882_brokenspire_town.py:89-110`); the timber and burnt houses' doors share their walls' materials too.
+13. **Heaven's lifts**: the homes' car is a 2.5 m plate (`Heaven.LiftPlatform20`), no walls or ceiling; two door leaves at each landing
+    (`LiftDoors20`, `RDHeaven20.cpp:455-511`). The tower's car is a cube scaled to a plate, two cube leaves a landing (`RDTower24.cpp`).
+    No button panel mesh: F opens a HUD panel. A car parked at a floor keeps its doors open for ever (no timer): both lifts start in the
+    lobby open, so both can be shut only when both have been sent away.
+14. **The city's sound** (`TickCitySound22`, `RDHeaven22.cpp:272-334`) plays 2D loops whose volume knows only "inside Heaven's walls";
+    nothing reads "indoors with the door shut" (the interiors' rectangles and doors are `TownInt16`, `RDList16e.cpp`).
+15. **Heaven's walls and streets** are flat colours (`M_HV_Surface`: colour, metallic, roughness, glow), chosen by seed among concrete,
+    "stone" and a flat red "brick" (`B.Style = 7 + Seed%3`); pieces are scaled cubes merged, each face keeping 0-1 UVs (a texture would
+    stretch): a world-aligned material is needed.
+16. **Heaven's clerks** stand at `Inside + Across*Side*230` facing the door (`RDTownPlan.cpp:1234-1264`), the checkout at 130 with a
+    blocked box to 150; the bank's keeper stands at the door's line, no desk.
+17. **The tower's lobby**: the bathrooms' and closet's walls facing the lifts: a lintel in the plain material on the tiled walls' plane,
+    wall ends overlapping 6 cm flush with the through wall, the core's boxes sharing faces.
+18. **Tower designs**: one design (14 cells of 150 cm, storeys of 350 cm, 5 to 11 floors, the same core, corridor, bands and glass
+    facade); the city's skyscrapers are a 7 x 7 plot stacking `Heaven.TowerMid` pieces, only their height varies.
+
+## The pieces, as PRs, in this order
+
+The small fixes first (each touches several files a little), then the dungeon's state, then the art-heavy Heaven and village PRs. The
+editor and the builds are one machine's: the PRs that need them run one after another. **In parallel**: while one PR's build and tests
+run, the next PR's measuring probes and stage scripts are written, and the pack meshes a later PR needs (the leather-armoured militia,
+the desk and computer, the textures' maps) are surveyed by a read-only helper.
+
+### PR 1: her state and input (items 1, 2, 5, 11) — merged, #182 (test_a22, test_a22b, test_b22, test_e22a)
+
+- **What it found**: through the Mistgate and back her run mode, hidden helmet, ready potion and inventory tab were lost (the travel opens
+  the level anew; `FRDCarry` had none of them): kept now (`884 state22`). Slot one: assigning a potion there swapped the dagger to another
+  slot and said "in quick slot 1"; refused now with "Quick slot 1 always holds your dagger" (the Warrior, the Rogue, the Mage: `868 slot22`).
+  A found weapon went to the first empty slot whenever her weapons changed (`FillQuickSlots`): with `rd.FoundAuto22 1` it still does, by
+  default not (a tome's spell still joins the bar). A chosen in the Escape menu jumped her 103 cm (the press reached the Blueprint's
+  `IA_Jump` once the game took the keys again); with the guard 0 cm, the inventory's A too (`868 ajump22`).
+- **PR #182's review**: a found weapon she had placed lost its slot at every death (the drop took it out of her weapons, the take-back no
+  longer filled the bar): it remembers its slot (`QuickHome22`). The pad's Y started on slot one and was refused at its first press: it
+  starts on slot two and passes slot one by, as a learned ability's first free slot does. The A test asserted nothing of the old rule: with
+  the guard off the menu's A jumps her 103 cm and the inventory's (A held while B shuts it) 95 cm; with it 0 and 0.
+
+- **Teleporters keep her**: `FRDCarry` gains run mode, the helmet hidden, the readied ability and the inventory's tab; `RestoreState`
+  sets them after the armour is worn again (`SetRunMode`, the helmet's sections). Every other bool of her combat component and character
+  is listed and either carried or said why not.
+- **Slot one**: `AssignQuickEntry` refuses anything but her first weapon in slot one ("Slot 1 holds <weapon>"), before any swap or message;
+  `FillQuickSlots` keeps slot one hers.
+- **No found weapon on the bar by itself**: `FillQuickSlots` places only the hero's own weapons and learned spells; a found weapon goes
+  there only when she puts it there. The rule in `.claude/rules/mistward.md` and `868 quickbar` change with it.
+- **A chooses, nothing jumps**: a consuming context at priority 1000 takes A and Space while any menu or panel is open and until A is let
+  go after it shuts; `StopJumping` on close.
+- Tests: `868 state22,slot22,pickup22,ajump22` (through the Mistgate and back: run mode and helmet kept; slot one refused, the bar read
+  back; a found weapon not on the bar; a panel chosen with A: her height unchanged for 1 s after).
+
+### PR 2: the maps (items 3, 4, 6, 9)
+
+- **The stick zooms, the view stays**: the right stick mapped in the consuming context on every map that zooms by it, and the look input
+  ignored while a map is open. Measured first on each kind of map (town, wilds, castle, cave): her control rotation before and after 2 s
+  of the stick.
+- **The key stays**: the key drawn after the dark margins, listing every kind of symbol the town has (not only those in view).
+- **The zoom kept**: opening a map keeps its zoom (`MapZoom`, `WildMapMpp`) and recentres on her; C / R3 still resets.
+- **The towers marked**: coming within 500 m of a landmark tower (or entering its cave) adds it to the towers found (saved), with a
+  "Discovered" line; the big map and the minimap draw it (the tower's symbol, its name).
+- Tests: `884 map22 -Light` (the stick, the key while panning, the zoom kept), `888 map22,tower22 -Light`, `868 map22`.
+
+### PR 3: the dungeons kept, the caves' rocks (items 7, 10)
+
+- **A dungeon kept**: per `DungeonKey` the session seed, every looted container, each section's slain and corpses, the rings taken, the
+  traps sprung and the boss teleporters used are saved (`FRDDungeonSave`, already a SaveGame property) when she leaves, and restored
+  before any section is generated when she comes back; a new seed only when a dungeon is new. Measured: leave by each way back, come back,
+  compare the section's layout, its monsters and containers; then through a save and a load.
+- **Rocks that collide**: the cave dressing's rock meshes (the clusters and boulders, not the shrubs and pebbles under a size) get a
+  collision flag in `hyper16.json` (`945 dressing`), simple collision on their meshes (`945`), a colliding instanced component, and are
+  kept off the openings, paths and spawn tiles. Test: she is walked into a rock and stops; the walk tests still reach every room.
+- Tests: `868 keep22 -lv mistward_castle`, `868 keep22 -lv vel_morrath`, `868 rocks22,cave16,cave21walk -lv caves`.
+
+### PR 4: the towns' looks (items 14, 15)
+
+- **Heaven's surfaces**: a world-aligned master (`M_HV_Surface22`: base colour, normal and ORM sampled in world space by the face's
+  normal, a tint and a tile size) and its instances from the packs' textures: plaster facades and white and red plaster (BalkanStreet),
+  stucco and the wall with a trim (Checkpoint), concrete and brick (Mod_Building_01, BalkanStreet), painted and tiled walls
+  (SilentZonePack), asphalt and pavement (Scene_RoadsideConstruction, Mod_Building_01). The buildings' styles by kind: brick houses,
+  concrete offices and towers, plaster, stucco and painted shops and flats; the streets asphalt, the pavements tiled. `908 rebuild` keeps
+  the pieces' names, only their materials change (the merged boxes' material slots).
+- **Doors that read as doors**: the thatch, timber and burnt houses' doors take a darker stained wood and iron bands (copies of their
+  materials with a tint, or the reinforced door's leaf), measured in pictures of each style's door against its wall by contrast.
+- Tests: `884 looks22 -Light` (pictures of Heaven's streets by day, each style, the material on each piece read back; the doors'
+  contrast in each style), `884 heaven,heaven19_fps -Light` (the frame rate in the same place before and after).
+
+### PR 5: the lifts (items 12, 18, 19)
+
+- **A car that is a car**: the homes' and the tower's lift cars get walls on three sides, a ceiling with a light, a handrail and a panel
+  of buttons (made from boxes as the platform, with a lit button a floor), moved with the platform; sliding doors on the car as well as
+  at the landings, opening together.
+- **Doors that close**: a car standing at a floor shuts its doors after 6 s with no one in the doorway, and opens them when called or used;
+  each lift's doors are its own, so both of the tower's lifts can stand shut at once.
+- **The panel**: F on the car's panel opens the floor panel (as now), the buttons on the mesh lit for the floor chosen.
+- **The lobby's shimmer**: the probe of list 21 (coplanar faces of different materials) run on the tower's lobby first; the lintels in the
+  tiled walls' material and thickness, the wall ends stopped at the through wall's face, the core's boxes without shared faces. Pictures
+  with and without.
+- Tests: `884 lift22 -Light` (the car's parts move with it, the doors shut by themselves, both lifts shut), `884 tower22,tower24_lifts
+  -Light`, `884 shimmer22 -Light` (the probe on the lobby, 0 pairs).
+
+### PR 6: Heaven inside (items 13, 16, 17)
+
+- **Behind the counter**: each shop's clerk stands behind the checkout's register, facing the shop, the tile behind it kept walkable;
+  measured where they stand first.
+- **The bank's desk**: the bank's keeper behind a reception desk (`Office_Environment`'s reception table) with a computer (monitor,
+  keyboard, PC) on it, facing the door; F reaches the keeper over the desk.
+- **The city shut out**: the city's loops ducked (to 15 %) while she is inside a building whose doors are all shut, eased over half a
+  second; open a door and they come back.
+- Tests: `884 clerk22,bank22,hush22 -Light`.
+
+### PR 7: tower designs (item 20)
+
+- Six designs, chosen by the tower's seed: the floor's size (10 to 18 cells), the height (5 to 30 floors), the storey height, the floor's
+  plan (the ring corridor, an open plan round the core, a central atrium, offices along a spine), and the exterior (the glass curtain,
+  ribbon windows in concrete bands, brick with punched windows, a stepped top with setbacks). The city's skyscraper takes the same design
+  from the same seed: its stack and materials match its tower level. The lifts, stairs and way out are laid by each design.
+- Tests: `884 towers22 -Light` (one tower of each design entered, its floors walked by stairs and lift, a picture outside and in).
+
+### PR 8: the villages' palisades and militia (item 8, part 1)
+
+- **A palisade round each village**: a ring of the bandit palisade's logs at the terraces' edge (about 90 m), turned along the ring,
+  set on the ground, with a gate (the palisade gate's frame and leaf) where each road crosses it; the gate opens and shuts with F as a
+  wild door. The roads, the ramps and the farms round it are measured clear.
+- **Militia at the gates**: two militiamen a gate in leather armour (a body chosen from the packs in a lineup), with a spear or a sword,
+  standing guard by day, with a lantern at night, and fighting what attacks the village (the guards' fight without a section).
+- Tests: `888 palisade22,militia22 -Light` (the ring closed but at the gates, she walks in by a gate, the gate opened and shut, the
+  militia at their posts and fighting a monster brought to them).
+
+### PR 9: the villages' work (item 8, part 2)
+
+- **A round of work for each villager**: a role by household (farmer, woodcutter, smith, baker, herder, fisher where water is near, the
+  elder, children), work spots laid in the village (the well, a woodpile, an anvil, an oven, the fields beyond the houses, the pens), a
+  day of jobs from the city's round at a smaller scale (each job a spot, a clip and a time), walked over the wilds' ground; asleep at
+  night as now.
+- Tests: `888 villagework22 -Light` (every villager has a role and at least three kinds of work in a day; each reaches its spots; none
+  stands still more than its job's time).
+
+### PR 10: the Shipping package
+
+- `869`, the full cook and `package_mistward.ps1 -Test` into `builds\list22`, with this list's runs where they reach the package.
+
+## Review of the plan (2026-12-03)
+
+- **Order**: PR 1 and PR 2 both change the consuming input context (`UpdateMapScrollInput`): one after the other, PR 1's context for A
+  built so PR 2 adds the stick to it. PR 5 and PR 7 both change the tower level's lifts and walls (`RDTower24.cpp`): PR 7 after PR 5, its
+  designs laying PR 5's cars. PR 7 also takes PR 4's materials for its exteriors: after PR 4. PR 8 and PR 9 both lay things in the
+  villages: PR 9 after PR 8, its work spots kept inside the palisade.
+- **The towers' sizes**: the city's skyscraper is a 7 x 7 plot of 3 m tiles (21 m) and the tower level is captured round it: a design's
+  floor is 10 to 14 cells of 150 cm (15 to 21 m) so it fits its plot; the plot is not changed (the town plan's other buildings are
+  unchanged).
+- **The dungeon's state is the largest risk**: whether a section is made from the seed alone (its tier, the hero, the time) is measured
+  first: two plays with one seed, the sections compared. What is not made from the seed (the random draws of loot in play, a monster's
+  wander) is saved as it is, not regenerated.
+- **What the A fix must not break**: the menus read A from the key state, which a consuming context does not change (the map's stick
+  zoom already relies on it): the context takes only the action, and the jump.
+- **The cost of the new surfaces**: a world-aligned material samples its textures three times (one per axis); measured in Heaven's
+  street and in a home before and after, with and without (`rd.Surface22`), as the earlier lists measured their looks.
+- **The lift car's walls and her capsule**: the car's walls are moved with it and must not push her or catch the shaft's glass: no
+  collision on the walls (the gates hold her as now), collision on the floor only.
+- **The village work without a section**: the villagers walk straight over `WildGroundZ` as the farm folk do; their spots are laid where a
+  straight walk from the door or the square is clear of the houses' and the palisade's boxes (measured: each spot walked to in a test).
+- **The leather militia** are chosen from the packs in a lineup picture (the Vikings' lighter bodies, the medieval packs' leather
+  armours) before PR 8's code: a read-only survey of the packs' bodies starts while PR 1 runs.
+- **Saved maps**: PRs that add a UPROPERTY to the generator need a full cook in the final package, as before; `-SkipCook` only for fixes
+  without one.
