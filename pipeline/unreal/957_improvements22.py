@@ -12,8 +12,8 @@
     957_improvements22.py doors      PR 4 on brokenspire: the medieval houses' doors painted (item 14): the thatch and timber houses' door
         pieces (Town.Thatch_Door, Town.Timber_Door) and the stone houses' (Town.Stone_Door) each get "<piece>.D22", a copy of its mesh (SM_<name>_D22)
         whose wood slots are instances of the door's own materials with their "Base Color -Tint" turned to a paint (thatch red, timber
-        green, stone blue: HouseForge's materials go through material attributes, nothing feeds their base colour pin to dye); the rope,
-        thatch and iron keep their own.
+        green, stone blue: HouseForge's materials go through material attributes, nothing feeds their base colour pin to dye); the iron
+        keeps its own. The thatch house's door (a thatch curtain on a frame) is the timber door's planks in its own box (the piece's Adjust).
 Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances)."""
 import os, sys, json, importlib, zlib
 import unreal
@@ -105,7 +105,10 @@ def facings(g):
 # (PR 4's run: the houses' street faces stand in shade and their walls are dark wood: a door stained darker was no easier to tell from them
 # (the pictures stained and plain alike). The doors are painted instead, as medieval doors were: a colour reads in shade where brightness
 # does not. Each the tint its wood's "Base Color -Tint" is multiplied by (above 1 brightens that channel))
+# (the thatch house's door is a curtain of thatch on a thin frame (a capture of the three doors side by side): painting its frame changed
+# nothing seen. It gets the timber door's planks instead, painted, fitted to its own doorway's box (the piece's Adjust))
 DOORS = {"Town.Thatch_Door": (1.85, 0.55, 0.38), "Town.Timber_Door": (0.55, 1.35, 0.7), "Town.Stone_Door": (0.6, 0.85, 1.7)}
+DOOR_MESH = {"Town.Thatch_Door": "Town.Timber_Door"}
 
 
 def stained_mesh(mesh, tint, tag):
@@ -118,7 +121,7 @@ def stained_mesh(mesh, tint, tag):
         sp = eal.get_metadata_tag(mesh, "Source22")
         if sp: src = unreal.load_asset(sp) or mesh
     spath = src.get_path_name().split(".")[0]
-    cpath = f"{L22}/{src.get_name()}_D22"
+    cpath = f"{L22}/{src.get_name()}_{tag}_D22"
     cm = unreal.load_asset(cpath) if eal.does_asset_exist(cpath) else eal.duplicate_asset(spath, cpath)
     assert cm, ("no copy", spath)
     eal.set_metadata_tag(cm, "Source22", spath)
@@ -152,8 +155,22 @@ def doors(g):
             sp = eal.get_metadata_tag(p.mesh, "Source22"); src = unreal.load_asset(sp) if sp else None
             assert src, ("no source for", p.mesh.get_name()); p.set_editor_property("mesh", src)
         p.set_editor_property("material", None)
-        cm, done = stained_mesh(p.mesh, tint, k.split(".")[-1])
-        pd = unreal.RDPiece(); pd.import_text(p.export_text()); pd.set_editor_property("mesh", cm)
+        pd = unreal.RDPiece(); pd.import_text(p.export_text())
+        if k in DOOR_MESH:
+            # (another door's mesh in this piece's box: scaled per axis and moved so its box is this mesh's, then this piece's Adjust)
+            other = pcs.get(unreal.Name(DOOR_MESH[k])); om = other.mesh
+            if om.get_name().endswith("_D22"):
+                sp = eal.get_metadata_tag(om, "Source22"); om = unreal.load_asset(sp) if sp else om
+            bt, bo = p.mesh.get_bounding_box(), om.get_bounding_box()
+            st, so = bt.max - bt.min, bo.max - bo.min
+            sc = V(st.x / max(so.x, 0.1), st.y / max(so.y, 0.1), st.z / max(so.z, 0.1))
+            inner = unreal.Transform(V(bt.min.x - bo.min.x * sc.x, bt.min.y - bo.min.y * sc.y, bt.min.z - bo.min.z * sc.z), unreal.Rotator(0, 0, 0), sc)
+            pd.set_editor_property("adjust", unreal.MathLibrary.compose_transforms(inner, p.adjust))
+            cm, done = stained_mesh(om, tint, k.split(".")[-1])
+            done = [f"{om.get_name()} in its box x{round(sc.x, 2)},{round(sc.y, 2)},{round(sc.z, 2)}"] + done
+        else:
+            cm, done = stained_mesh(p.mesh, tint, k.split(".")[-1])
+        pd.set_editor_property("mesh", cm)
         add[k] = p; add[k + ".D22"] = pd
         REPORT.append(f"doors: {k} ({p.mesh.get_name()}) + {k}.D22 -> {cm.get_name()} (slots stained {done})")
     set_pieces(g, add)
