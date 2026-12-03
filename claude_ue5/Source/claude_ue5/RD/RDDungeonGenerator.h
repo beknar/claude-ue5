@@ -2295,7 +2295,9 @@ public:
 	/** plant instances (the chunk ground's frame) on a palisade's bare ground taken out of a list */
 	void FilterPalisadePlants22(const ARDWildChunk* C, TArray<FTransform>& X) const;
 	/** a palisade's bare ground cleared of the plants already laid, in the chunks it reaches only */
-	void ClearPalisadePlants22(const FPalisadeClear22& Cl);
+	void ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDWildChunk* Only = nullptr);
+	/** every palisade's bare ground cleared in one chunk once its places are laid (whatever laid them, before or after the palisade) */
+	void ClearPalisadeChunk22(ARDWildChunk* C);
 	/** a gate's leaf (its pivot) shut or opened: kept in the game's kept keys ((13 << 40) + village x 16 + gate: saved), laid so again */
 	void NotePalisadeGate22(const USceneComponent* Pivot, bool bShut);
 	/** a step from A to B through a shut gate's passage (travellers on the roads): true while it must wait; after 12 s it opens it */

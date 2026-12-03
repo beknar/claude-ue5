@@ -10290,8 +10290,25 @@ def ray22(a, b, complex_=False):
         try:
             if comp and comp.component_has_tag(tg): tag = tg; break
         except Exception: pass
-    if tag is None: tag = comp.get_class().get_name() if comp else "?"
+    if tag is None:
+        # (the fifth run: a plant component in the band; its mesh named, so the step says what stood there)
+        tag = comp.get_class().get_name() if comp else "?"
+        try:
+            sm = comp.get_editor_property("static_mesh") if comp else None
+            if sm: tag = f"{tag}:{sm.get_name()}"
+        except Exception: pass
     return True, tag, t[4]
+
+
+def ray22i(a, b, complex_=False):
+    """ray22 and the instance it met (an instanced component's item; -1 for a plain one)"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, complex_, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    h, tag, at = ray22(a, b, complex_)
+    item = -1
+    try: item = int(t[13]) if t and t[0] else -1
+    except Exception: pass
+    return h, tag, at, item
 
 
 def palisade22_opens(pl):
@@ -10399,18 +10416,25 @@ def palisade22_logs(P):
 
 
 def palisade22_logs_seen(P):
-    """with the hidden boxes off: a ray down at each log's middle meets the log's own faces (complex) at most 1.2 m under its box's top and not over
-    it (the box fitted to the log as stretched)"""
-    g = G["gen"]; bad, gaps = [], []
+    """with the hidden boxes off: a ray down at each log's middle meets the logs' own faces (complex). Met on its own instance (the logs' and
+    the boxes' instances are added in one order): at most 1.2 m under its box's top and not over it (the box fitted to the log as stretched).
+    Met on another log (one overlapping it, as the fifth run's log 66 was, 31 cm over its box): that log stands over it, recorded apart and
+    held to the wall's height (no more than 1.2 m under this box's top)"""
+    g = G["gen"]; bad, gaps, other = [], [], []
     for i, l in enumerate(g.get_palisade_logs22(P["id"])):
         f = str(l).split("|")
-        x, y, bot, top = (float(v) for v in f[2:6])
-        h, tag, at = ray22(V(x, y, top + 300.0), V(x, y, bot - 300.0), True)
+        k = int(f[1]); x, y, bot, top = (float(v) for v in f[2:6])
+        h, tag, at, item = ray22i(V(x, y, top + 300.0), V(x, y, bot - 300.0), True)
         gap = round(top - at.z) if (h and at) else None
-        if gap is not None: gaps.append(gap)
-        if not h or tag != "RDPalisade22" or gap is None or gap > 120 or gap < -10: bad.append([int(f[1]), tag, gap])
+        if h and tag == "RDPalisade22" and item >= 0 and item != k:
+            other.append([k, item, gap])
+            if gap is None or gap > 120: bad.append([k, tag, gap, item])
+        else:
+            if gap is not None: gaps.append(gap)
+            if not h or tag != "RDPalisade22" or gap is None or gap > 120 or gap < -10: bad.append([k, tag, gap, item])
         if i % 20 == 0: yield
-    return {"logs": len(gaps), "gap_min_cm": min(gaps) if gaps else None, "gap_max_cm": max(gaps) if gaps else None, "bad": bad[:10], "bad_n": len(bad)}
+    return {"logs": len(gaps), "gap_min_cm": min(gaps) if gaps else None, "gap_max_cm": max(gaps) if gaps else None, "on_other": other[:10], "on_other_n": len(other),
+            "bad": bad[:10], "bad_n": len(bad)}
 
 
 def palisade22_pads(p, P):
@@ -10621,6 +10645,16 @@ def step_militia22():
         # (settled at their posts (read after they had time to walk there, not as laid))
         res["off_post_cm"] = [round(math.hypot(x["x"] - x["px"], x["y"] - x["py"])) for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
         res["day"] = [[x["sword"], x["lantern"]] for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
+        # (what they wear, close: the first militiaman from 2.6 m before him at noon, her body hidden (the item asks for leather armour))
+        m0 = next((x for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]), None)
+        if m0:
+            g.set_town_hour(12.0)
+            a_ = math.atan2(m0["y"] - P["y"] * 100.0, m0["x"] - P["x"] * 100.0)
+            cp = V(m0["x"] + math.cos(a_) * 260.0, m0["y"] + math.sin(a_) * 260.0, 0)
+            put(cp, yaw=math.degrees(a_) + 180.0, z=g.wild_ground_z(cp)); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(a_) + 180.0)); yield from rwait(2.0)
+            shot("militia22_close", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            res["close_body"] = m0.get("body")
         g.set_town_hour(23.0); yield from rwait(2.5)
         res["night"] = [[x["slot"], x["sword"], x["lantern"]] for x in palisade22_lines(P["x"], P["y"])["militia"] if not x["dead"]]
         g.set_town_hour(11.0); yield from rwait(2.5)

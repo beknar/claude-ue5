@@ -206,6 +206,32 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
   of the boxes they touch has, no face lies on another's plane (0 pairs drawn, 1363 as laid) and no two that met are apart.
 - **A test of "it shuts by itself" starts from open**, and times the shut from her stepping away (3.0 s for 3 s set).
 
+## The list of 2026-12-03: clerks, the bank and the city's sound (PR 6: `957 bank`, `RD/RDList22d.cpp`, `884 clerk22,bank22,hush22`)
+
+- **A desk 2 m deep stands between her and its keeper**: F from before the bank's desk named nothing (the keeper 2.5 m off, the stash in
+  the vault). The desk's front is a storage spot of its own, as a shop's checkout serves its store; the keeper stands behind the desk's
+  measured depth (posted at a fixed 1.1 m he stood in it), and the desk is laid through the room's furnishing, off the door's line.
+- **Closed Structures takes her out of the building's footprint**: the hush asked whether she stood in a building with its doors shut,
+  and in a building's own level she stands far from it. Its level is indoors too (`InBuilding17`). Only the building's own door counts:
+  an inner door opened by a resident is no way out to the city.
+- **A rate on a slow tick**: the city's sound ticks every 0.5 s of play, which came every 3 s in Heaven under load; a real-time step
+  clamped to 0.6 s eased the hush at a fifth of its rate.
+- **`rebuild_town` builds Brokenspire's town**: in Heaven it took the city away under the test. A wild town's mode is switched where she
+  stands by the game's own save and load (`set_structures17(mode, True)`).
+- **A list read the moment a town is entered can be the old town's**: straight after a step that ended in Brokenspire the clerks' step read
+  none; it refreshes its handles while it waits.
+
+## The list of 2026-12-03: the towers' designs (PR 7: `957 towers`, `RD/RDList22e.cpp`, `884 towers22`)
+
+- **A plan's fixed parts take a small floor's rooms**: the tower's core (4 cells) and corridor ring (2) left a 10-cell floor 1.5 m deep
+  rooms, desks in the facade: every design has 12 cells or more (3 m bands), and the test asserts every room's depth.
+- **What is "tallest" follows what can be built**: the research tower was raised over ten storeys; a Spire stacks up to 24. Its height
+  follows the tallest design's.
+- **An exterior is what is seen from the street**: the designs differed only inside their level and every city tower was the same glass;
+  four now stack their facing's walls and windows, one carries fins, and the test reads the instances drawn and a picture of each.
+- **A level's eye heights come from its design**: the window pictures were taken at the old 3.5 m storey in brokenspire, where the design
+  was not applied.
+
 ## The list of 2026-12-01: the windows with DLSS Ultra Performance (PR 5: `954 glass`, `RDUpscaler31.cpp`, `884 glass21`)
 
 - **Python sees only what is a UPROPERTY or a UFUNCTION**: the test read the section's `BldClosed17` (a plain member) and stopped; what a town was built with is read through `GetTownBuilt21`.

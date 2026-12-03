@@ -411,6 +411,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 		D->Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return !In.bNear; });
 		WildKept.Add(D->Coord, B.D);
 		SpawnWildPlaces(C, D->Places);
+		ClearPalisadeChunk22(C);          // (the list of 2026-12-03: its places' patches and pieces kept off a village palisade's ring, RDList22f.cpp)
 		if (WildSteamFx)
 			for (const FRDWildWorld::FLake& Pd : Wild->Ponds)
 			{
