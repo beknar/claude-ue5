@@ -155,7 +155,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   tiers opened afresh on her return ("TIER 2 IS OPEN" again, and their bosses laid alive): the tiers open and each encounter's dead are
   kept, and the kept tiers open quietly.
 
-### PR 4: the towns' looks (items 14, 15)
+### PR 4: the towns' looks (items 14, 15) — merged, #185 (test_q22, test_q22f)
 
 - **What it found**: Heaven's buildings in all nine facings (homes in five: brick, plaster, stucco, painted, a facade's plaster; shops and blocks in theirs),
   every wall piece of the nine textured (`M_HV_Surface22`), the roads' asphalt grained (a step of 8.2); each home's wall in its picture at
