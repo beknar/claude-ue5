@@ -479,6 +479,9 @@ Built and tested (`868`'s `finalboss`); still to test or do:
   slope or the tunnel's floor strip there, not found. The other 45 walks of the three sets reach their ends. The walks held change from run
   to run on the same seed (42 to 50 walks a run, 1 to 4 held, flat tunnels among them: one in the start set in the run of 2026-12-03 07:04);
   every place she stopped was 49 m or more from a solid rock (`rock_cm`), so the caves' rocks are not it.
+- **A village's grid is built again while she stands still** (`888 villagework22 -Light`): over a 3-minute watch the grid was built
+  again 0, 1, 3 and 9 times in five runs (about 4 ms each, spread over 2 frames): the chunks' signature round the village changes with
+  nothing streamed. What changes it is not found; the step allows 12 builds a watch.
 - **A villager's way can clip a tree's box** (`888 villagework22 -Light`, the list of 2026-12-03's PR 9): once in a run a farmer crossing
   Windholt was sampled inside a box no piece of the village owns (most likely a tree's trunk from a chunk laid after the village's grid was
   built: the grid is built again only when the chunks round it change). The step allows one such sample in 2000 going samples and

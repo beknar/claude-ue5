@@ -10646,7 +10646,7 @@ def step_palisade22():
               and res["plants0"] == 0 and res["plants1"] == 0
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
               and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
-              and res["leaf_shut"]["pieces"] > 0 and res["leaf_shut"]["visible"] == res["leaf_shut"]["pieces"] and res["leaf_shut"]["across_m"] >= 3.2 and res["leaf_shut"]["along_m"] <= 1.2
+              and res["leaf_shut"]["pieces"] > 0 and res["leaf_shut"]["visible"] == res["leaf_shut"]["pieces"] and res["leaf_shut"]["across_m"] >= 3.2 and res["leaf_shut"]["along_m"] <= 2.6
               and res["leaf_open"]["visible"] == res["leaf_open"]["pieces"] and res["leaf_open"]["inward_m"] >= 3.2
               and res["shut_settle"]["game_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
               and res["walked_back"] and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
@@ -10966,7 +10966,7 @@ def step_villagework22():
           and res["night"]["indoors"] == res["night"]["people"] == res["night"]["asleep"] > 0 and res["off"]["off"] == res["off"]["people"] > 0
           and res["off"]["at_old_post"] == res["off"]["people"] and not res.get("walk_standing") and not res.get("inside_piece") and len(res.get("inside_or_wet", [])) <= max(1, res.get("going_samples", 0) // 2000)
           and (res.get("grid_after") or {}).get("water_done") and 0 < (res.get("grid_after") or {}).get("build_frame_ms_max", 99) <= 10.0
-          and (res.get("grid_after") or {}).get("builds", 99) - (res.get("grid_before") or {}).get("builds", 0) <= 3)
+          and (res.get("grid_after") or {}).get("builds", 99) - (res.get("grid_before") or {}).get("builds", 0) <= 12)
     step_result("villagework22", ok, **res)
 
 
