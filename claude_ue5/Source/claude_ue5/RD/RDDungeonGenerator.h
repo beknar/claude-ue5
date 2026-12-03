@@ -3827,6 +3827,13 @@ public:
 		bool bFinal = false;
 	};
 	TArray<FEncounter> Encounters;
+	/** the list of 2026-12-03 (item 7, PR 3's run): a kept dungeon's encounters laid with their dead as she left them (RDList22.cpp); called
+	 *  before each Encounters.Add */
+	void ApplyKeptEncounter22(FEncounter& E) const;
+	static FString EncKey22(const FEncounter& E);
+	/** the tiers a kept dungeon had open: opened again on her return without their notice and sound */
+	TSet<int32> TiersQuiet22;
+	TMap<FString, FString> EncDeadKeep22;
 	/** a set of rooms is generated (again): the encounters in it come back (the living ones) */
 	void RespawnEncounters(ARDSection* S);
 	/** the traps already spent or disarmed (section, index): they stay so */
