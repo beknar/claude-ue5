@@ -147,7 +147,9 @@ static TAutoConsoleVariable<float> CVarRDCityHush22(TEXT("rd.CityHush22"), 0.15f
 
 static float RDCityHushMin22() { return FMath::Clamp(CVarRDCityHush22.GetValueOnGameThread(), 0.f, 1.f); }
 /** the hush's steady rate a second: the whole way from 1 to rd.CityHush22 in 1.5 s (RDHeaven22.cpp's TickCitySound22) */
-float RDCityHushMin22Rate() { return FMath::Max(1.f - RDCityHushMin22(), 0.05f) / 1.5f; }
+// (PR 6's run: a rate from the share slowed to nothing with rd.CityHush22 1 (the old rule): the hush came back from 0.15 at 0.03 a second.
+// The default's whole way, 1 to 0.15, in 1.5 s whatever the share)
+float RDCityHushMin22Rate() { return 0.85f / 1.5f; }
 
 float ARDDungeonGenerator::CityHushTarget22(const FVector& Her, ARDSection* S) const
 {
