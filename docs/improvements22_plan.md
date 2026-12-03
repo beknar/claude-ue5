@@ -285,7 +285,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 - Tests: `888 villagework22 -Light` (every villager has a role and at least three kinds of work in a day; each reaches its spots; none
   stands still more than its job's time).
 
-### PR 10: the Shipping package
+### PR 10: the Shipping package — merged, #191 (builds\list22)
 
 - `869`, the full cook and `package_mistward.ps1 -Test` into `builds\list22`, with this list's runs where they reach the package.
 
@@ -313,3 +313,13 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   armours) before PR 8's code: a read-only survey of the packs' bodies starts while PR 1 runs.
 - **Saved maps**: PRs that add a UPROPERTY to the generator need a full cook in the final package, as before; `-SkipCook` only for fixes
   without one.
+
+- **What it found**: from main after PR 9 (`d76d777`): `869` gave this list's new materials their usages (the Viking cloth's
+  `used_with_clothing`, the textured surfaces, the painted doors, the lift cars', the militia's dye), then the full cook and the Shipping
+  package (30.9 GB) and its 29 runs, every one with no crash report: the menu, the town, the castle and its five dungeons, the open
+  fortress, the caves and the cave tower, the horse, a village (Windholt, its 50 people at work), the cities (Vel Morrath, Ashenreach,
+  Graymourne with and without its fog, Kethrys Spire, Heaven), the tower level, Closed Structures, the console, the hero menu both ways,
+  the windowed and borderless displays, and the 45-minute wilderness walk (3.85 km in 20 minutes, 86 to 91 frames a second, in use
+  7,434 -> 7,286 MB, committed 11,236 -> 10,735 MB, no hit points taken). `display20f` (Fullscreen at 2560 x 1440) failed once in the
+  sequence (the monitor stayed at 3840 x 2160, after the hero menu's runs) and passed run alone (the monitor switched to 2560 x 1440); list
+  21's package had passed it in sequence (TODO.md).
