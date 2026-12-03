@@ -1607,11 +1607,12 @@ void ARDSection::AddTownDoor(int32 BI, FIntPoint RoomTile, FIntPoint OutTile, FN
 	// from its origin: its pivot is turned half round, so the pivot's +X points into the house (the village's doors))
 	const FVector HingeW = Mid + Rot.RotateVector(FVector(P->Hinge.X, P->Hinge.Y, 0)) + FVector(0, 0, P->Hinge.Z);
 	USceneComponent* Pv = AddPivot(RootComponent, FTransform(FRotator(0, Yaw + 180.f, 0), HingeW - GetActorLocation()));
-	UStaticMeshComponent* Leaf = AddMesh(Pv, P->Mesh, P->Adjust, true);
-	// (the list of 2026-12-03, item 14: a door's leaf in its piece's own material where it has one (957 doors: the houses' doors stained dark, told
-	// from their walls at a look); rd.DoorMat22 0: the mesh's own)
+	// (the list of 2026-12-03, item 14: the houses' doors stained dark, told from their walls at a look: 957 doors lays "<piece>.D22", a copy of
+	// the door's mesh whose slots are its own materials darkened; rd.DoorMat22 0: the piece's own mesh)
 	extern bool RDDoorMat22();
-	if (Leaf && P->Material && RDDoorMat22()) for (int32 Mi = 0; Mi < Leaf->GetNumMaterials(); ++Mi) Leaf->SetMaterial(Mi, P->Material);
+	UStaticMesh* LeafMesh = P->Mesh;
+	if (RDDoorMat22()) if (const FRDPiece* Ps = Generator->Piece(FName(*(Piece.ToString() + TEXT(".D22"))))) if (Ps->Mesh) LeafMesh = Ps->Mesh;
+	UStaticMeshComponent* Leaf = AddMesh(Pv, LeafMesh, P->Adjust, true);
 	FMover Mv; Mv.Pivot = Pv; Mv.Parts = { Leaf }; Mv.Closed = Pv->GetRelativeRotation().Quaternion(); Mv.bDoor = true; Mv.Kind = TEXT("door");
 	Mv.LeafSign = 1.f;
 	Mv.Center = Mid + FVector(0, 0, 100);
