@@ -2807,12 +2807,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List22") TArray<TObjectPtr<UMaterialInterface>> LiftCarMats22;
 	TArray<UMaterialInterface*> LiftCarMatList22() const { TArray<UMaterialInterface*> O; for (const TObjectPtr<UMaterialInterface>& M : LiftCarMats22) O.Add(M.Get()); return O; }
 	/** the list of 2026-12-03, for the tests: each lift's car ("car|..." after "lift|<i>|<express or building>|<at>|<target>|<moving>|<idle shut>|<open
-	 *  for s>|<door alpha at its floor>"), the town's (Heaven's homes) or the tower level's */
+	 *  for s>|<door alpha at its floor>|<the gate at its floor colliding>|<landing doors at its floor>"), the town's (Heaven's homes) or the tower level's */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetLiftCars22() const;
 	/** the list of 2026-12-03 (item 19), for the tests: the tower's lobby's boxes, and the faces of two of them lying on one plane, facing one
-	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>") */
-	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerCoplanar22() const;
-	TArray<FBox> TowerLobbyBoxes22; TArray<UMaterialInterface*> TowerLobbyMats22; TArray<int32> TowerLobbyInset22;
+	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>|<seams>|<as laid>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>");
+	 *  bAsLaid: the boxes as laid, what rd.TowerInset22 0 draws; seams: two boxes that met as laid and do not as drawn (PR 5's review) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerCoplanar22(bool bAsLaid = false) const;
+	TArray<FBox> TowerLobbyBoxes22, TowerLobbyRaw22; TArray<UMaterialInterface*> TowerLobbyMats22; TArray<int32> TowerLobbyInset22;
+	/** every box of the tower as laid and its step, in a grid of 4 m cells: a box's step is one none of the boxes it touches has */
+	TArray<FBox> TowerBoxRaw22; TArray<int32> TowerBoxStep22; TMap<FIntVector, TArray<int32>> TowerBoxGrid22;
 	/** the seconds the car stands open before it shuts itself: a test sets it (rd.LiftShut22 is the game's) */
 	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|List22") float LiftShutOverride22 = -1.f;
 	float LiftShut22() const { return LiftShutOverride22 >= 0.f ? LiftShutOverride22 : RDLiftShutSeconds22(); }
