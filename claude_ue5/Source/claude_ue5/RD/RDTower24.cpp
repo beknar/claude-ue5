@@ -16,6 +16,7 @@
 #include "Misc/ScopeExit.h"
 #include "RD/RDTown.h"
 #include "RD/RDGameInstance.h"
+#include "RD/RDList22.h"
 #include "RD/RDCombat.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -208,7 +209,9 @@ void ARDDungeonGenerator::CaptureTowerViews24(int32 BI)
 		// (PR #131's review: at the level's own eye on the floor it stands for (its storeys), not a share of the city tower's height (the
 		// lobby saw the street from 6 m up))
 		const int32 Fk = FMath::Clamp(FMath::RoundToInt(Shares[K] * (Floors - 1)), 0, Floors - 1);
-		const float Z = Z0 + 160.f + Fk * TowerStoreyH24;
+		// (PR 7's review: the level's storey is its design's (this is brokenspire's generator: its TowerStoreyH24 is the old 350))
+		const FRDTowerDesign22* Dg = RDTowerDesignOf22(RDTowerDesign22(B.Seed));
+		const float Z = Z0 + 160.f + Fk * (Dg ? Dg->Storey : TowerStoreyH24);
 		Cap->SetWorldLocation(FVector(Ctr.X, Ctr.Y, Z));
 		GI->TowerViewAt24[K] = FVector(Ctr.X, Ctr.Y, Z);
 		// (twice: the first capture drew the tower's pieces where they stood before they were moved (the GPU's copy of the instances is
@@ -258,10 +261,14 @@ bool ARDDungeonGenerator::CaptureCity24(int32 BI, FVector At, FRotator Rot, floa
 float ARDDungeonGenerator::HeavenTowerHeight24(const ARDSection* S, int32 BI) const
 {
 	// (the tower's top over the street: its lobby and its floors as RDHeaven.cpp stacks them)
+	// (PR 7's review: by its design: the lobby's top (2 + 300 cm), then a walled design's storeys of 300 cm from there, or Heaven.TowerMid's from
+	// 30 cm over it, each overlapping the one under it by 22 cm (RDHeaven.cpp's ModernRoof, RDList22e.cpp's HeavenTowerWalls22))
 	const ARDSection::FTownBld& B = S->TownBlds[BI];
-	const FRDPiece* Mid = Piece(TEXT("Heaven.TowerMid"));
-	const float Step = Mid ? FMath::Max((float)Mid->Size.Z - 22.f, 100.f) : 400.f;
-	return 330.f + 30.f + (TowerFloors24(B.Seed) - 1) * Step;
+	const int32 Dz = RDTowerDesign22(B.Seed);
+	const float Lobby = 2.f + FMath::Max(1, B.Storeys) * 300.f;
+	const int32 Above = TowerFloors24(B.Seed) - 1;
+	if (RDTowerWalled22(Dz)) return Lobby + Above * TowerCityStep22(Dz);
+	return Lobby + 30.f + Above * TowerCityStep22(Dz) + 22.f;
 }
 
 TArray<FString> ARDDungeonGenerator::GetTowerDoors24() const

@@ -10225,6 +10225,8 @@ def palisade22_lines(x_m, y_m, km=0.6):
             if len(f) > 18:
                 out["gates"][-1].update({"bays": int(f[12]), "need": float(f[13]), "major": f[14] == "1", "bx": float(f[15]), "by": float(f[16]),
                                          "amin": float(f[17]), "amax": float(f[18])})
+            if len(f) > 21:
+                out["gates"][-1].update({"leaf_yaw": float(f[19]), "open_yaw": float(f[20]), "game_s": float(f[21])})
         elif f[0] == "gap":
             out["gaps"].append({"a0": float(f[1]), "a1": float(f[2]), "why": f[3]})
         elif f[0] == "militia":
@@ -10442,8 +10444,12 @@ def step_palisade22():
     walks in through it; pictures of the gate shut, open and of the wall"""
     g = G["gen"]; res = {}; quiet(True)
     p = pl = None; gt = None
+    # (the loading cover off for the step: it holds her input while it is up (the second run: up 133 s from the level's start, she was pushed
+    # at the shut gate and never moved, and stood 2.5 m out for F))
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 0")
     try:
         yield from wait_ready(90)
+        yield from cover_down22(); res["cover_up"] = bool(g.is_cover_up16())
         g.set_town_hour(11.0)
         p, pl = yield from find_palisade22(res, need_leaf=True)
         if not pl: raise RuntimeError("no terraced village with a palisade and a gate with a leaf near Brokenspire")
@@ -10480,6 +10486,17 @@ def step_palisade22():
             for x in palisade22_lines(P["x"], P["y"])["gates"]:
                 if x["k"] == gt["k"]: return x.get(key, x["alpha"])
             return -1.0
+        def settle(want, sec=6.0):
+            """the leaf left to turn until its door's alpha and every bay's are at want (up to sec): the real and game seconds it took, and
+            the leaf's own turn as it stands (its pivot, degrees from shut)"""
+            t0 = time.time(); g0 = now()
+            while time.time() - t0 < sec:
+                x = next((y for y in palisade22_lines(P["x"], P["y"])["gates"] if y["k"] == gt["k"]), None)
+                if x and abs(x["amin"] - want) < 0.02 and abs(x["amax"] - want) < 0.02: break
+                yield from rwait(0.1)
+            x = next((y for y in palisade22_lines(P["x"], P["y"])["gates"] if y["k"] == gt["k"]), {})
+            return {"real_s": round(time.time() - t0, 2), "game_s": round(now() - g0, 2), "alpha": x.get("alpha"), "amin": x.get("amin"), "amax": x.get("amax"),
+                    "target": x.get("target"), "leaf_yaw": x.get("leaf_yaw")}
         def pass_ray():
             h, tag, _ = ray22(V(gc.x + ox * 250, gc.y + oy * 250, gc.z + 100), V(gc.x - ox * 250, gc.y - oy * 250, gc.z + 100))
             return {"hit": h, "tag": tag}
@@ -10491,7 +10508,8 @@ def step_palisade22():
         put(st, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(st)); yield from rwait(0.8)
         q0 = G["pawn"].get_actor_location(); res["stood_out_cm"] = round(along(q0))
         res["prompt_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
-        res["f_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(2.5)
+        res["f_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["shut_settle"] = yield from settle(0.0)
         res["alpha_shut"] = round(alpha(), 2); res["alpha_shut_most"] = round(alpha("amax"), 2); res["ray_shut"] = pass_ray()
         # (a picture of it shut, from 9 m out on the road)
         sp = V(gc.x + ox * 900, gc.y + oy * 900, 0)
@@ -10513,12 +10531,26 @@ def step_palisade22():
             G["pawn"].add_movement_input(V(-ox, -oy, 0), 1.0, False); yield
             least = min(least, along(G["pawn"].get_actor_location()))
         res["walk_shut_least_cm"] = round(least)
+        # (F to open it as a player would: from 1.5 m out before the leaf's middle)
+        st = V(gc.x + ox * 150, gc.y + oy * 150, 0)
+        put(st, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(st)); yield from rwait(0.6)
+        res["probe_shut"] = str(g.probe_palisade_gate22(P["id"], gt["k"]))
         res["prompt_open"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
-        res["f_open"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(2.5)
+        res["f_open"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["open_settle"] = yield from settle(1.0)
         res["alpha_open"] = round(alpha("amin"), 2); res["ray_open"] = pass_ray()
         # (in by her own movement, through the gate to 6 m inside the ring)
         res["walked_in"] = yield from walk_to(V(gc.x - ox * 600, gc.y - oy * 600, 0), 10.0, 80.0)
         q = G["pawn"].get_actor_location(); res["inside_by_m"] = round(P["r"] - math.hypot(q.x / 100.0 - P["x"], q.y / 100.0 - P["y"]), 1)
+        # (and from inside: from 1.5 m in, F names it and shuts it, and F again opens it)
+        st = V(gc.x - ox * 150, gc.y - oy * 150, 0)
+        put(st, yaw=gt["yaw"], z=g.wild_ground_z(st)); yield from rwait(0.6)
+        res["prompt_in_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f_in_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["in_shut_settle"] = yield from settle(0.0)
+        res["prompt_in_open"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        res["f_in_open"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+        res["in_open_settle"] = yield from settle(1.0)
         # (pictures: the gate open from the road, and the wall from 30 m out half way to the next gate)
         put(sp, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(sp)); G["pawn"].set_actor_hidden_in_game(True)
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=gt["yaw"] + 180.0)); yield from rwait(1.5)
@@ -10536,6 +10568,7 @@ def step_palisade22():
             G["pawn"].set_actor_hidden_in_game(False); g.set_palisade_colliders22(True)
             if pl and pl["pal"] and gt is not None: g.set_palisade_gate22(pl["pal"]["id"], gt["k"], True)
         except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.LoadingCover 1")
         g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); quiet(False)
     P = res.get("palisade") or {}
     try:
@@ -10548,6 +10581,10 @@ def step_palisade22():
               and res["plants0"] == 0 and res["plants1"] == 0
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
               and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
+              and res["shut_settle"]["real_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
+              and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
+              and "open the gate" in res["prompt_in_open"] and res["in_open_settle"]["amin"] > 0.95
+              and res["open_settle"]["real_s"] <= 2.5
               and l0["log_comps"] == 1 and l1 == l0 and l0["militia"] == 2 * P["gates"] and res["relaid_gates"] == P["gates"] and res["alpha_relaid"] < 0.05
               and res["walk_shut_least_cm"] > 15 and "open the gate" in res["prompt_open"] and res["alpha_open"] > 0.95
               and not str(res["ray_open"]["tag"]).startswith("RDPalisade") and res["walked_in"] and res["inside_by_m"] > 3.0)

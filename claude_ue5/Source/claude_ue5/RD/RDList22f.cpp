@@ -651,8 +651,13 @@ TArray<FString> ARDDungeonGenerator::GetPalisades22(FVector2D AtM, float Km) con
 		const ARDWildChunk* Cg = X->Chunk.Get();
 		for (const TWeakObjectPtr<USceneComponent>& Bp : G.Bays)
 			if (const ARDWildChunk::FDoor* Db = Cg ? Cg->Doors.FindByPredicate([&Bp](const ARDWildChunk::FDoor& Dd) { return Dd.Pivot == Bp; }) : nullptr) { Amin = FMath::Min(Amin, Db->Alpha); Amax = FMath::Max(Amax, Db->Alpha); }
-		Out.Add(FString::Printf(TEXT("gate|%d|%.0f|%.0f|%.0f|%.1f|%.0f|%.0f|%.2f|%.0f|%s|%d|%d|%.0f|%d|%.0f|%.0f|%.2f|%.2f"), K, G.At.X, G.At.Y, G.At.Z, G.Yaw, G.Half, G.Reach, D ? D->Alpha : -1.f, D ? D->Target : -1.f,
-			*G.Design.ToString(), G.Road, G.Bays.Num(), G.Need, G.bMajor ? 1 : 0, D ? D->At.X : G.At.X, D ? D->At.Y : G.At.Y, Amin, Amax));
+		// (and the first leaf's turn as it stands (its pivot's yaw against its frame, degrees: 0 shut, about 90 open), read from the
+		// component, not the door's numbers; the angle open, and the game's clock: a reader can tell a leaf not turning from a clock stopped)
+		const USceneComponent* Pv0 = G.Pivot.Get();
+		const float LeafYaw = Pv0 ? FMath::Abs(FRotator::NormalizeAxis(Pv0->GetRelativeRotation().Yaw)) : -1.f;
+		Out.Add(FString::Printf(TEXT("gate|%d|%.0f|%.0f|%.0f|%.1f|%.0f|%.0f|%.2f|%.0f|%s|%d|%d|%.0f|%d|%.0f|%.0f|%.2f|%.2f|%.1f|%.1f|%.2f"), K, G.At.X, G.At.Y, G.At.Z, G.Yaw, G.Half, G.Reach, D ? D->Alpha : -1.f, D ? D->Target : -1.f,
+			*G.Design.ToString(), G.Road, G.Bays.Num(), G.Need, G.bMajor ? 1 : 0, D ? D->At.X : G.At.X, D ? D->At.Y : G.At.Y, Amin, Amax, LeafYaw, D ? FMath::Abs(D->OpenYaw) : -1.f,
+			GetWorld() ? GetWorld()->GetTimeSeconds() : -1.f));
 	}
 	for (const FString& L : X->Gaps) Out.Add(L);
 	for (const TWeakObjectPtr<ARDTownsfolk>& W : X->Militia)
@@ -695,8 +700,20 @@ FString ARDDungeonGenerator::ProbePalisadeGate22(int32 Village, int32 Gate) cons
 		const FVector Q(D->At.X + D->Out.X * Along, D->At.Y + D->Out.Y * Along, 0.0);
 		return WildDoorDescribe(FVector(Q.X, Q.Y, WildGroundZ(Q) + 90.f));
 	};
-	return FString::Printf(TEXT("probe|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%s|%s"), X->Chunk->bNear ? 1 : 0, D->Pivot.IsValid() ? 1 : 0, D->At.X, D->At.Y, D->At.Z, D->Span,
-		bWildHouseInsides ? 1 : 0, *Says(150.0), *Says(-150.0));
+	// (whether F from 1.5 m out and in takes this very leaf (its pivot), and how many gate leaves stand within 3 m of it in all the chunks:
+	// a second one laid there would take F in its place)
+	auto Takes = [&](double Along)
+	{
+		const FVector Q(D->At.X + D->Out.X * Along, D->At.Y + D->Out.Y * Along, 0.0);
+		int32 Di = -1; const ARDWildChunk* Fc = WildDoorNear(FVector(Q.X, Q.Y, WildGroundZ(Q) + 90.f), 190.f, Di);
+		return Fc && Fc->Doors.IsValidIndex(Di) && Fc->Doors[Di].Pivot == D->Pivot ? 1 : 0;
+	};
+	int32 Leaves = 0;
+	for (const auto& Kv : WildChunks)
+		if (const ARDWildChunk* Cw = Kv.Value; IsValid(Cw))
+			for (const ARDWildChunk::FDoor& Dw : Cw->Doors) if (Dw.Span > 0.f && FVector::Dist2D(Dw.At, D->At) < 300.f) ++Leaves;
+	return FString::Printf(TEXT("probe|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%s|%s|%d|%d|%d"), X->Chunk->bNear ? 1 : 0, D->Pivot.IsValid() ? 1 : 0, D->At.X, D->At.Y, D->At.Z, D->Span,
+		bWildHouseInsides ? 1 : 0, *Says(150.0), *Says(-150.0), Takes(150.0), Takes(-150.0), Leaves);
 }
 
 int32 ARDDungeonGenerator::CountPalisadePlants22(int32 Village, float BandCm) const

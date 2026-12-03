@@ -50,6 +50,14 @@ struct FRDTowerDesign22 { const TCHAR* Name; int32 Cells; int32 FloorsMin, Floor
 int32 RDTowerDesign22(uint32 Seed);
 const FRDTowerDesign22* RDTowerDesignOf22(int32 D);
 int32 RDTowerFloors22(uint32 Seed);
+/** rd.TowerDesigns22 on; the designs in the table (6) */
+bool RDTowerDesignsOn22();
+constexpr int32 RDTowerDesignCount22 = 6;
+/** PR 7's review: the city's skyscraper of design D: its storeys the facing's walls stacked (ribbon, brick, grid, tiles), or Heaven.TowerMid's
+ *  glass (the curtain, the spire; -1 too); the walls' storey (cm); its footprint in town tiles (the level's floor: cells of 1.5 m, two a tile) */
+bool RDTowerWalled22(int32 D);
+constexpr float RDTowerWallStep22 = 300.f;
+int32 RDTowerTiles22(uint32 Seed, float TileSize);
 /** rd.LiftCar22 (a car round each lift), rd.LiftShut22 (the seconds a car stands open before it shuts its doors; 0: never) */
 bool RDLiftCarOn22();
 float RDLiftShutSeconds22();

@@ -10,6 +10,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDTown.h"
+#include "RD/RDList22.h"
 #include "Components/PointLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDHeaven16, Log, All);
@@ -125,10 +126,24 @@ FString ARDDungeonGenerator::HeavenMapMeaning16(uint8 Kind)
 float ARDDungeonGenerator::HeavenSkyMaxZ16() const
 {
 	// (the tallest a skyscraper of the plan can stand: a lobby of one storey (2 + 300 cm), 30 cm, ten floors of its piece's step, its
-	// rooftop: as ModernRoof stacks them)
+	// rooftop: as ModernRoof stacks them (rd.TowerDesigns22 0))
 	const FRDPiece* Mid = Piece(TEXT("Heaven.TowerMid"));
 	const FRDPiece* TopP = Piece(TEXT("Heaven.TowerTop"));
 	if (!Mid) return 10100.f;
 	const float Step = FMath::Max((float)Mid->Size.Z - 22.f, 100.f);
+	// (the list of 2026-12-03, PR 7's review: the tallest of the six designs (the spire stacks 24 storeys, not ten): each design's most floors
+	// over the lobby in its own storey, under its rooftop (Heaven.TowerTop) or its parapet (a walled design's, RDList22e.cpp))
+	if (RDTowerDesignsOn22())
+	{
+		float Most = 0.f;
+		for (int32 D = 0; D < RDTowerDesignCount22; ++D)
+			if (const FRDTowerDesign22* Dg = RDTowerDesignOf22(D))
+			{
+				const bool bWalled = RDTowerWalled22(D);
+				const float Crown = bWalled ? 120.f : 30.f + 22.f + (TopP ? (float)TopP->Size.Z : 0.f);
+				Most = FMath::Max(Most, (Dg->FloorsMax - 1) * TowerCityStep22(D) + Crown);
+			}
+		return 2.f + 300.f + Most;
+	}
 	return 2.f + 300.f + 30.f + 10.f * Step + (TopP ? (float)TopP->Size.Z : 0.f);
 }
