@@ -14,7 +14,6 @@
         whose wood slots are instances of the door's own materials with their "Base Color -Tint" turned to a paint (thatch red, timber
         green, stone blue: HouseForge's materials go through material attributes, nothing feeds their base colour pin to dye); the iron
         keeps its own. The thatch house's door (a thatch curtain on a frame) is the timber door's planks in its own box (the piece's Adjust).
-Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances)."""
     957_improvements22.py lifts      PR 5 (the lifts) on brokenspire and heaven_tower: the lifts' cars' box (the engine's cube) and materials
         (LiftBox22, LiftCarMats22: walls brushed steel, the ceiling a lit panel, a button dark and lit, the rail and frame steel); the code
         makes each car round its platform (RDList22c.cpp).
