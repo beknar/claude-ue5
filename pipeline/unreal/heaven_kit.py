@@ -101,19 +101,139 @@ MATS = {"stone": ("MI_HV_Stone", (0.2, 0.21, 0.23), 0.0, 0.7), "brick": ("MI_HV_
         "prod_mint": ("MI_HV_ProdMint", (0.55, 0.85, 0.75), 0.0, 0.4)}
 
 
+# ---------------------------------------------------------------- the list of 2026-12-03 (item 15): surfaces with texture
+# ("in heaven, the building walls are very flat and don't have very good texture. use plaster facades, stucco walls, concrete, walls with
+# trim, painted walls and wall tiles. there should also be brick houses as well as concrete buildings. use asphalt for the streets"):
+# M_HV_Surface22 lays a pack's tileable base colour, normal and packed occlusion / roughness / metal on a piece by the world's position
+# (the merged boxes keep a cube's 0-1 UVs on every face: a texture by UV would stretch with each box), tinted, a tile of TileCm.
+# Each key a set of the packs' textures: (base, normal, packed, tile cm, tint, metal from the packed blue (0: its blue is no metal))
+SURF22 = {
+    "concrete": ("/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_basecolor_tga",
+                 "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_normal_tga",
+                 "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468_Concrete_ORME_png", 240.0, (1.0, 1.0, 1.0), 0.0),
+    "brick": ("/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388-Brick_Wall_basecolor_png",
+              "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388-Brick_Wall_normal_png",
+              "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388_Brick_Wall_ORME_png", 200.0, (1.0, 1.0, 1.0), 0.0),
+    "stone": ("/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_basecolor_tga",
+              "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_normal_tga",
+              "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468_Concrete_ORME_png", 240.0, (0.4, 0.41, 0.44), 0.0),
+    "asphalt": ("/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Asphalt_Fresh_01/T_Ground_Asphalt_Fresh_01_D",
+                "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Asphalt_Fresh_01/T_Ground_Asphalt_Fresh_01_N",
+                "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Asphalt_Fresh_01/T_Ground_Asphalt_Fresh_01_ORDp", 400.0, (0.85, 0.85, 0.85), 0.0),
+    "paving": ("/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Tiles_Sidewalk_Dirty_01/T_Ground_Tiles_Sidewalk_Dirty_01_D",
+               "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Tiles_Sidewalk_Dirty_01/T_Ground_Tiles_Sidewalk_Dirty_01_N",
+               "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Tiles_Sidewalk_Dirty_01/T_Ground_Tiles_Sidewalk_Dirty_01_ORDp", 200.0, (1.0, 1.0, 1.0), 0.0),
+    "plaster": ("/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_BC", "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_N",
+                "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_ORM", 260.0, (0.95, 0.9, 0.82), 0.0),
+    "facade": ("/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_BC", "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_N",
+               "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_ORM", 300.0, (1.0, 1.0, 1.0), 0.0),
+    "stucco": ("/Game/Checkpoint/Textures/TX_StuccoWall_DIF", "/Game/Checkpoint/Textures/TX_StuccoWall_NRM", "/Game/Checkpoint/Textures/TX_StuccoWall_ORM",
+               260.0, (1.0, 0.95, 0.85), 0.0),
+    "trim": ("/Game/Checkpoint/Textures/TX_WallWithTrim_DIF", "/Game/Checkpoint/Textures/TX_WallWithTrim_NRM", "/Game/Checkpoint/Textures/TX_WallWithTrim_ORM",
+             300.0, (1.0, 1.0, 1.0), 0.0),
+    "painted": ("/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_BaseColor", "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_Normal",
+                "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_OcculusionRoughnessMetallic", 260.0, (0.62, 0.78, 0.86), 0.0),
+    "tile": ("/Game/SilentZonePack/Assets/T/T_WallTile_v1_BaseColor", "/Game/SilentZonePack/Assets/T/T_WallTile_v1_Normal",
+             "/Game/SilentZonePack/Assets/T/T_WallTile_v1_OcculusionRoughnessMetallic", 150.0, (1.0, 1.0, 1.0), 0.0),
+}
+# (the new walls' instances: the textured sets that are no key of MATS)
+MATS22 = {"plaster": "MI_HV_Plaster22", "facade": "MI_HV_Facade22", "stucco": "MI_HV_Stucco22", "trim": "MI_HV_Trim22", "painted": "MI_HV_Painted22", "tile": "MI_HV_Tile22"}
+F_WAT = "/Engine/Functions/Engine_MaterialFunctions01/Texturing/WorldAlignedTexture"
+F_WAN = "/Engine/Functions/Engine_MaterialFunctions01/Texturing/WorldAlignedNormal"
+
+
+def master22():
+    """M_HV_Surface22: Base, Normal, Packed (texture objects), TileCm, Tint, MetalB (a share of the packed blue as metal), Glow; the
+    pack's textures laid by the world's position (WorldAlignedTexture / WorldAlignedNormal: three projections blended by the face's
+    normal), the normal in world space"""
+    path = HV + "/M_HV_Surface22"
+    if eal.does_asset_exist(path): return unreal.load_asset(path)
+    m = AT.create_asset("M_HV_Surface22", HV, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("used_with_instanced_static_meshes", True)
+    m.set_editor_property("tangent_space_normal", False)
+    def tex(name, y, default):
+        t = MEL.create_material_expression(m, unreal.MaterialExpressionTextureObjectParameter, -1300, y)
+        t.set_editor_property("parameter_name", name); t.set_editor_property("texture", unreal.load_asset(default))
+        return t
+    base = tex("Base", -300, SURF22["concrete"][0]); nrm = tex("Normal", 100, SURF22["concrete"][1]); pak = tex("Packed", 500, SURF22["concrete"][2])
+    # (the normal and packed maps are linear: their samplers' types follow the defaults given)
+    tile = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -1300, 850)
+    tile.set_editor_property("parameter_name", "TileCm"); tile.set_editor_property("default_value", 250.0)
+    size = MEL.create_material_expression(m, unreal.MaterialExpressionAppendVector, -1100, 850)
+    ap0 = MEL.create_material_expression(m, unreal.MaterialExpressionAppendVector, -1150, 950)
+    MEL.connect_material_expressions(tile, "", ap0, "A"); MEL.connect_material_expressions(tile, "", ap0, "B")
+    MEL.connect_material_expressions(ap0, "", size, "A"); MEL.connect_material_expressions(tile, "", size, "B")
+    def call(fn, x, y, texobj):
+        c = MEL.create_material_expression(m, unreal.MaterialExpressionMaterialFunctionCall, x, y)
+        c.set_editor_property("material_function", unreal.load_asset(fn))
+        assert MEL.connect_material_expressions(texobj, "", c, "TextureObject"), ("TextureObject", fn)
+        assert MEL.connect_material_expressions(size, "", c, "TextureSize"), ("TextureSize", fn)
+        return c
+    cb = call(F_WAT, -800, -300, base); cn = call(F_WAN, -800, 100, nrm); cp = call(F_WAT, -800, 500, pak)
+    tint = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -800, -500)
+    tint.set_editor_property("parameter_name", "Tint"); tint.set_editor_property("default_value", unreal.LinearColor(1, 1, 1, 1))
+    col = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -450, -350)
+    assert MEL.connect_material_expressions(cb, "XYZ Texture", col, "A"); MEL.connect_material_expressions(tint, "", col, "B")
+    MEL.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(cn, "XYZ Texture", unreal.MaterialProperty.MP_NORMAL)
+    # (the packed map: red occlusion, green roughness, blue metal by MetalB)
+    def mask(ch, y):
+        k = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -450, y)
+        k.set_editor_property("r", ch == "r"); k.set_editor_property("g", ch == "g"); k.set_editor_property("b", ch == "b"); k.set_editor_property("a", False)
+        assert MEL.connect_material_expressions(cp, "XYZ Texture", k, ""); return k
+    mr, mg, mb = mask("r", 450), mask("g", 550), mask("b", 650)
+    MEL.connect_material_property(mr, "", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+    MEL.connect_material_property(mg, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mtl = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -450, 760)
+    mtl.set_editor_property("parameter_name", "MetalB"); mtl.set_editor_property("default_value", 0.0)
+    mm = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -250, 700)
+    MEL.connect_material_expressions(mb, "", mm, "A"); MEL.connect_material_expressions(mtl, "", mm, "B")
+    MEL.connect_material_property(mm, "", unreal.MaterialProperty.MP_METALLIC)
+    glo = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -450, -150)
+    glo.set_editor_property("parameter_name", "Glow"); glo.set_editor_property("default_value", 0.0)
+    em = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -250, -150)
+    MEL.connect_material_expressions(col, "", em, "A"); MEL.connect_material_expressions(glo, "", em, "B")
+    MEL.connect_material_property(em, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    print("HV1 compiling M_HV_Surface22")
+    MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    return m
+
+
+def surface22(m, key):
+    """an instance made textured: its parent M_HV_Surface22 and its set's textures, tile and tint"""
+    b, n, p, tile, tint, metal = SURF22[key]
+    MEL.set_material_instance_parent(m, master22())
+    for nm, path in (("Base", b), ("Normal", n), ("Packed", p)):
+        t = unreal.load_asset(path); assert t, ("no texture", path)
+        MEL.set_material_instance_texture_parameter_value(m, nm, t)
+    MEL.set_material_instance_scalar_parameter_value(m, "TileCm", tile)
+    MEL.set_material_instance_vector_parameter_value(m, "Tint", unreal.LinearColor(tint[0], tint[1], tint[2], 1.0))
+    MEL.set_material_instance_scalar_parameter_value(m, "MetalB", metal)
+
+
 def materials():
-    """the surface material, the shield's, and every instance (saved), as {key: instance}, the shield under 'shield'"""
+    """the surface material, the shield's, and every instance (saved), as {key: instance}, the shield under 'shield'; the keys of SURF22
+    textured (the list of 2026-12-03), the others flat colours"""
     surf = master(); shield = shield_master()
     out = {"shield": shield}
     for k, spec in MATS.items():
         name, rgb, metal, rough = spec[:4]; glow = spec[4] if len(spec) > 4 else 0.0
         path = HV + "/" + name
         if not eal.does_asset_exist(path): AT.create_asset(name, HV, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        m = unreal.load_asset(path); MEL.set_material_instance_parent(m, surf)
-        MEL.set_material_instance_vector_parameter_value(m, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
-        MEL.set_material_instance_scalar_parameter_value(m, "Metallic", metal)
-        MEL.set_material_instance_scalar_parameter_value(m, "Roughness", rough)
+        m = unreal.load_asset(path)
+        if k in SURF22: surface22(m, k)
+        else:
+            MEL.set_material_instance_parent(m, surf)
+            MEL.set_material_instance_vector_parameter_value(m, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
+            MEL.set_material_instance_scalar_parameter_value(m, "Metallic", metal)
+            MEL.set_material_instance_scalar_parameter_value(m, "Roughness", rough)
         MEL.set_material_instance_scalar_parameter_value(m, "Glow", glow)
+        MEL.update_material_instance(m); eal.save_loaded_asset(m, False)
+        out[k] = m
+    for k, name in MATS22.items():
+        path = HV + "/" + name
+        if not eal.does_asset_exist(path): AT.create_asset(name, HV, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        m = unreal.load_asset(path); surface22(m, k)
         MEL.update_material_instance(m); eal.save_loaded_asset(m, False)
         out[k] = m
     return out

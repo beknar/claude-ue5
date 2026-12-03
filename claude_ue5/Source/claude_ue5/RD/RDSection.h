@@ -448,6 +448,8 @@ public:
 	TArray<FTownPost> TownPosts;
 	/** the building a world point is in (-1: outdoors) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") int32 TownBuildingAt(FVector Location) const;
+	/** the list of 2026-12-03 (items 14, 15), for the tests: each building's style ("i|style|kind"; Heaven's facings 7 to 15) (RDList22b.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") TArray<FString> GetTownStyles22() const;
 	/** the building's kind name ("smithy", "home"...) */
 	static FString TownKindName(uint8 Kind);
 	/** a boarded house's boards are pried loose (F at its door): its door opens from then on */

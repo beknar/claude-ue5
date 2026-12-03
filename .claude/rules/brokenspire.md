@@ -281,6 +281,16 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **Measure DLSS by NVIDIA's own line**, not by its switches: `LogDLSSNGXRHI: Creating NGX DLSS Feature SrcRect=[...] DestRect=[...]` names what is drawn and what is shown (d31b: 640 x 362 into 1280 x 724 at Performance).
 - **The plugin is reached by name** (`/Script/DLSSBlueprint.DLSSLibrary`'s `IsDLSSSupported` through reflection, its console variables): the module neither links it nor needs it.
 
+## The list of 2026-12-03, its fourth PR: the doors painted (`957 doors`, `RDTownPlan.cpp`'s `AddTownDoor`, `884 looks22`)
+
+- **HouseForge's materials go through material attributes**: nothing feeds their base colour pin, so the dye that worked on the peasants'
+  materials (953) found nothing to dye. Their instances have a "Base Color -Tint": the door's mesh is copied with its wood's slots as
+  instances of their own materials with the tint changed (`SM_<name>_D22`, the piece "<name>.D22", the source's path in the copy's
+  metadata); the rope, thatch and iron slots keep theirs. One material over every slot of a leaf put the rope's on the whole door.
+- **A darker door is no easier to see on a dark wall**: the houses' street faces stand in shade and their walls are dark wood; stained
+  darker the door read the same as plain. Painted (thatch red, timber green, stone blue) it differs in hue, which shade does not change:
+  measure a colour's difference by its hue (red and green shares of the brightness), not its brightness.
+
 ## The list of 2026-12-03, its second PR (`RD/RDTownHUD.cpp`, `RD/RDList22.cpp`, `884 map22`)
 
 - **A panel drawn before a cover is covered**: the town map's key was drawn before the dark margins a zoomed or moved map paints round its

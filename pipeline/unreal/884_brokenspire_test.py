@@ -871,6 +871,42 @@ def png_measure(path, boxes):
                     last = l
         prev = line
     return {k: (round(a[0] / max(a[1], 1), 2), round(a[2] / max(a[3], 1), 2)) for k, a in acc.items()}
+def png_rgb(path, boxes):
+    """for each named box (shares of the picture) of a PNG its mean red, green and blue (0-255), every other pixel of every other row"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    px = {k: (int(b[0] * w), int(b[1] * h), int(b[2] * w), int(b[3] * h)) for k, b in boxes.items()}
+    acc = {k: [0.0, 0.0, 0.0, 0] for k in boxes}
+    prev = bytearray(stride)
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not (y0 <= y < y1): continue
+                a_ = acc[k]
+                for x in range(x0, x1, 2):
+                    i = x * bpp; a_[0] += line[i]; a_[1] += line[i + 1]; a_[2] += line[i + 2]; a_[3] += 1
+        prev = line
+    return {k: tuple(round(a[j] / max(a[3], 1), 2) for j in range(3)) for k, a in acc.items()}
+def chroma22(rgb):
+    s_ = max(sum(rgb), 1e-3); return (rgb[0] / s_, rgb[1] / s_)
 def shot_luma(name, box=(0.0, 0.0, 1.0, 0.85)):
     """a small picture of the game now and its brightness (none: the picture did not come)"""
     p = os.path.join(SHOTS, f"bs_{TAG}_{name}.png")
@@ -12044,3 +12080,152 @@ def step_keep22():
 
 
 STEPS["keep22"] = step_keep22
+
+
+def styles22():
+    S = section()
+    return {int(p[0]): (int(p[1]), int(p[2])) for p in (str(l).split("|") for l in S.get_town_styles22())} if S else {}
+
+
+def door_contrast22(b, tag):
+    """the door of building b seen from 4.5 m before it, her body hidden: the brightness of the door's middle on the screen against the
+    wall's 1.6 m to each side of it (boxed where they project), and the brightness step inside the door (its grain)"""
+    d = b["door"]; c = b["c"]; out = V(d.x - c.x, d.y - c.y, 0); on = max(math.hypot(out.x, out.y), 1.0); ox, oy = out.x / on, out.y / on
+    stand = V(d.x + ox * 450.0, d.y + oy * 450.0, 0)
+    put(stand, yaw=math.degrees(math.atan2(-oy, -ox)), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-2, yaw=math.degrees(math.atan2(-oy, -ox)))); G["pawn"].get_movement_component().stop_movement_immediately()
+    yield from rwait(1.2)
+    p_ = yield from shot_file19(tag)
+    G["pawn"].set_actor_hidden_in_game(False)
+    if not p_: return None
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    def box(at, half=0.025):
+        # (a bool UFUNCTION with an out parameter gives Python the out alone (or None), not (bool, out): heaven.md's rule)
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None: return None
+        u, v = sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)
+        return (max(u - half, 0.0), max(v - half * 1.6, 0.0), min(u + half, 1.0), min(v + half * 1.6, 1.0))
+    sx, sy = -oy, ox          # (along the wall)
+    bx = {"door": box(V(d.x, d.y, 110.0)), "wall_l": box(V(d.x + sx * 160.0, d.y + sy * 160.0, 110.0)), "wall_r": box(V(d.x - sx * 160.0, d.y - sy * 160.0, 110.0))}
+    bx = {k: v for k, v in bx.items() if v}
+    if "door" not in bx: return None
+    m = png_measure(p_, bx)
+    walls = [m[k][0] for k in ("wall_l", "wall_r") if k in m]
+    wl = sum(walls) / max(len(walls), 1)
+    # (PR 4's run: the houses' street faces stand in shade, and their brightness changed between builds more than any door did: the door's
+    # hue against its walls' (red and green shares of the brightness), which shade does not change)
+    cr = png_rgb(p_, bx)
+    cd = chroma22(cr["door"]); cw = [chroma22(cr[k]) for k in ("wall_l", "wall_r") if k in cr]
+    cwm = (sum(c[0] for c in cw) / max(len(cw), 1), sum(c[1] for c in cw) / max(len(cw), 1))
+    return {"door": m["door"], "walls": [m[k] for k in ("wall_l", "wall_r") if k in m], "contrast": round(abs(m["door"][0] - wl) / max(wl, 1.0), 3),
+            "rgb": cr["door"], "hue_off": round(math.hypot(cd[0] - cwm[0], cd[1] - cwm[1]), 4)}
+
+
+def step_looks22():
+    """the list of 2026-12-03 (items 14, 15). Heaven: its buildings' facings by kind (homes brick, plaster, stucco, painted or a facade's;
+    shops plaster, painted, trim, tiles, brick, a facade's; blocks concrete, dark concrete, trim or tiles), seven facings or more in the
+    town; every Heaven wall piece of the nine wears a textured surface (M_HV_Surface22), as do the roads and pavements; pictures of a home of
+    each facing from 9 m and of a street, the walls' brightness step (a flat colour's is near 0) read in each; the frame rate in the
+    square. Brokenspire: a thatch, a timber and a stone home's doors seen from 4.5 m: the door's brightness against its walls' beside it,
+    with the stained doors and with rd.DoorMat22 0 (the town built again each way): the stained doors stand further from their walls"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    try:
+        # ---- the materials on the pieces
+        pcs = g.get_editor_property("pieces")
+        tex = {}
+        for setn in ["Modern"] + [f"Modern{k}" for k in range(2, 10)]:
+            p = pcs.get(unreal.Name(f"{setn}.Wall"))
+            mats = [p.mesh.get_material(i) for i in range(p.mesh.get_num_sections(0))] if p and p.mesh else []
+            par = [(m.get_editor_property("parent").get_name() if isinstance(m, unreal.MaterialInstance) and m.get_editor_property("parent") else None) for m in mats]
+            tex[setn] = {"mats": [m.get_name() for m in mats if m], "textured": "M_HV_Surface22" in par}
+        for k in ("Heaven.Road",):
+            p = pcs.get(unreal.Name(k)); m = p.mesh.get_material(0) if p and p.mesh else None
+            tex[k] = {"mats": [m.get_name()] if m else [], "textured": bool(m and m.get_editor_property("parent") and m.get_editor_property("parent").get_name() == "M_HV_Surface22")}
+        res["pieces"] = tex
+        # ---- Heaven
+        yield from to_town("Heaven")
+        st = styles22(); B = blds()
+        by_kind = {}
+        for b in B:
+            s_ = st.get(b["i"], (0, 0))[0]; by_kind.setdefault(b["kind"], {}); by_kind[b["kind"]][s_] = by_kind[b["kind"]].get(s_, 0) + 1
+        res["facings_by_kind"] = by_kind
+        all_ = {}
+        for k in by_kind.values():
+            for s_, n in k.items(): all_[s_] = all_.get(s_, 0) + n
+        res["facings"] = all_
+        homes = [b for b in B if b["kind"] == "home" and b["state"] == 0]
+        def light22():
+            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(8.0)          # (the weather eases: 2 s caught the fog clearing)
+        yield from light22()
+        shot_steps = {}
+        for fac in sorted({st.get(b["i"], (0, 0))[0] for b in homes}):
+            b = next(b for b in homes if st.get(b["i"], (0, 0))[0] == fac)
+            d = b["door"]; c = b["c"]; ox, oy = d.x - c.x, d.y - c.y; on = max(math.hypot(ox, oy), 1.0); ox, oy = ox / on, oy / on
+            put(V(d.x + ox * 900.0, d.y + oy * 900.0, 0), yaw=math.degrees(math.atan2(-oy, -ox)), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=6, yaw=math.degrees(math.atan2(-oy, -ox)))); G["pawn"].get_movement_component().stop_movement_immediately()
+            yield from rwait(1.5)
+            p_ = yield from shot_file19(f"looks22_home_{fac}")
+            if p_: shot_steps[fac] = png_measure(p_, {"wall": (0.30, 0.25, 0.70, 0.60)})["wall"]
+        G["pawn"].set_actor_hidden_in_game(False)
+        res["home_walls"] = shot_steps
+        sq = place("square")
+        if sq:
+            put(sq, yaw=0.0); yield from rwait(3.0)
+            res["fps_square"] = yield from fps_for(6.0)
+            p_ = yield from shot_file19("looks22_street")
+            if p_: res["street_ground"] = png_measure(p_, {"ground": (0.2, 0.75, 0.8, 0.98)})["ground"]
+        # ---- Brokenspire's doors
+        yield from to_town("Brokenspire")
+        def doors_now(tag):
+            st_ = styles22(); B_ = blds(); out = {}
+            for want, nm in ((2, "thatch"), (0, "timber"), (1, "stone")):
+                hs = [b for b in B_ if b["kind"] == "home" and b["state"] == 0 and not b["boarded"] and st_.get(b["i"], (9, 0))[0] == want][:2]
+                out[nm] = []
+                for j, b in enumerate(hs):
+                    r_ = yield from door_contrast22(b, f"looks22_door_{tag}_{nm}{j}")
+                    if r_: out[nm].append(r_)
+            return out
+        yield from light22()
+        res["doors_stained"] = yield from doors_now("on")
+        def built22():
+            t0 = time.time(); calm = None
+            while time.time() - t0 < 240:
+                S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+                if not ok_: calm = None
+                elif calm is None: calm = time.time()
+                elif time.time() - calm > 2.0: break
+                yield from rwait(0.5); refresh()
+        seed0 = G["gi"].get_editor_property("town_seed")
+        cv("rd.DoorMat22", 0); G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built22()
+        yield from light22()
+        res["doors_plain"] = yield from doors_now("off")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv("rd.DoorMat22", 1); cv("rd.Weather", "auto")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    try: G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed"))
+    except Exception: pass
+    def mean_c(d, k="contrast"): v = [x[k] for l in d.values() for x in l]; return round(sum(v) / max(len(v), 1), 4)
+    if "doors_stained" in res and "doors_plain" in res:
+        res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
+        res["hue_off_mean"] = {"painted": mean_c(res["doors_stained"], "hue_off"), "plain": mean_c(res["doors_plain"], "hue_off")}
+        # (PR #185's review: by kind, the thatch house's (the user's) above all: the mean let one kind carry the others)
+        res["hue_off_by_kind"] = {k: {"painted": round(sum(x["hue_off"] for x in res["doors_stained"].get(k, [])) / max(len(res["doors_stained"].get(k, [])), 1), 4),
+                                      "plain": round(sum(x["hue_off"] for x in res["doors_plain"].get(k, [])) / max(len(res["doors_plain"].get(k, [])), 1), 4)}
+                                  for k in ("thatch", "timber", "stone")}
+    homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
+    ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
+          and all(v[1] / max(v[0], 1.0) > 0.02 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
+          and res.get("hue_off_mean", {}).get("painted", 0) > 2.0 * res.get("hue_off_mean", {}).get("plain", 1) and res.get("hue_off_mean", {}).get("painted", 0) >= 0.03
+          and res.get("hue_off_by_kind", {}).get("thatch", {}).get("painted", 0) > 2.0 * res.get("hue_off_by_kind", {}).get("thatch", {}).get("plain", 1)
+          and res.get("hue_off_by_kind", {}).get("thatch", {}).get("painted", 0) >= 0.03)
+    step_result("looks22", ok, **res)
+
+
+STEPS["looks22"] = step_looks22
