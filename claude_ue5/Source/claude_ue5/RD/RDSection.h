@@ -983,6 +983,10 @@ public:
 	void HeavenFront22(int32 BI, float Hx, float Hy, int32 DoorK, float Yaw0);
 	/** a billboard on a roof by the street (by the building's seed) */
 	void HeavenBillboard22(int32 BI, float Top, float Hx, float Hy, float Yaw0);
+	/** the list of 2026-12-03 (item 20, PR 7's review; RDList22e.cpp): a walled design's skyscraper, Floors storeys of its facing's walls and
+	 *  windows from the lobby's Top, its roof and parapet (false: a glass design, Heaven.TowerMid's); full-height columns at its bays' edges */
+	bool HeavenTowerWalls22(int32 BI, float Top, int32 Floors);
+	void HeavenTowerColumns22(int32 BI, float Z0, float Z1, float Out);
 	TWeakObjectPtr<class UInstancedStaticMeshComponent> Neon22;
 	/** for the tests: "front|<building>|<kind>|<tubes>|<r>|<g>|<b>|<x>|<y>|<z>", "board|<building>|<x>|<y>|<z>|<yaw>|<face>" */
 	TArray<FString> Fronts22;

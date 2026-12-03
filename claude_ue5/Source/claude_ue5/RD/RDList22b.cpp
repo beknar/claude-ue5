@@ -5,6 +5,7 @@
 //    thatch house the timber door's planks fitted to its box) in the town (AddTownDoor) and the wilds (WildKitBuilding)
 
 #include "RD/RDTown.h"
+#include "RD/RDList22.h"
 #include "RD/RDSection.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/Crc.h"
@@ -26,6 +27,8 @@ uint8 RDHeavenFacing22(uint8 Kind, uint32 Seed)
 	// (PR 4's run: the seed times a constant, shifted, drew only even places of the six for Heaven's 56 homes (brick, stucco, a facade's
 	// plaster): a CRC of the seed draws them all)
 	const uint32 H = FCrc::MemCrc32(&Seed, sizeof(Seed), 0x22F);
+	// (the list of 2026-12-03, item 20: a skyscraper wears its design's facing, as its tower level its facade)
+	if (Kind == TK_SkyTower) if (const FRDTowerDesign22* D = RDTowerDesignOf22(RDTowerDesign22(Seed))) return D->Facing;
 	switch (Kind)
 	{
 	case TK_Home: return Homes[H % UE_ARRAY_COUNT(Homes)];

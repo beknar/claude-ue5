@@ -221,6 +221,17 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
 - **A list read the moment a town is entered can be the old town's**: straight after a step that ended in Brokenspire the clerks' step read
   none; it refreshes its handles while it waits.
 
+## The list of 2026-12-03: the towers' designs (PR 7: `957 towers`, `RD/RDList22e.cpp`, `884 towers22`)
+
+- **A plan's fixed parts take a small floor's rooms**: the tower's core (4 cells) and corridor ring (2) left a 10-cell floor 1.5 m deep
+  rooms, desks in the facade: every design has 12 cells or more (3 m bands), and the test asserts every room's depth.
+- **What is "tallest" follows what can be built**: the research tower was raised over ten storeys; a Spire stacks up to 24. Its height
+  follows the tallest design's.
+- **An exterior is what is seen from the street**: the designs differed only inside their level and every city tower was the same glass;
+  four now stack their facing's walls and windows, one carries fins, and the test reads the instances drawn and a picture of each.
+- **A level's eye heights come from its design**: the window pictures were taken at the old 3.5 m storey in brokenspire, where the design
+  was not applied.
+
 ## The list of 2026-12-01: the windows with DLSS Ultra Performance (PR 5: `954 glass`, `RDUpscaler31.cpp`, `884 glass21`)
 
 - **Python sees only what is a UPROPERTY or a UFUNCTION**: the test read the section's `BldClosed17` (a plain member) and stopped; what a town was built with is read through `GetTownBuilt21`.

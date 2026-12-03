@@ -15,6 +15,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDTown.h"
+#include "RD/RDList22.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
@@ -168,6 +169,9 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 			AddPiece(TEXT("Modern.Roof"), FTransform(FRotator(0, Yaw0, 0), Rp), !Cores20.Contains(BI));
 		}
 	const struct { FVector2D Out; int32 N; } Sides[4] = { { FVector2D(1, 0), Ny }, { FVector2D(-1, 0), Ny }, { FVector2D(0, 1), Nx }, { FVector2D(0, -1), Nx } };
+	// (the list of 2026-12-03, PR 7's review: a walled design's skyscraper stacks its facing's walls from this top: no parapet under them)
+	const bool bWalled22 = B.Kind == TK_SkyTower && RDTowerWalled22(RDTowerDesign22(B.Seed));
+	if (!bWalled22)
 	for (int32 Si = 0; Si < 4; ++Si)
 		for (int32 K = 0; K < Sides[Si].N; ++K)
 		{
@@ -179,11 +183,13 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 	// ---- a tower: its floors stacked over the lobby, fitted to the lobby's footprint, its rooftop; how many floors by its seed
 	if (B.Kind == TK_SkyTower)
 	{
+		const int32 Floors = RDTowerFloors22(B.Seed) - 1;          // (the list of 2026-12-03: the design's floors, as the tower level's; RDList22e.cpp)
+		// (PR 7's review: the ribbon, brick, grid and tile designs their facing's walls and windows, storey by storey: RDList22e.cpp)
+		if (bWalled22 && HeavenTowerWalls22(BI, Top, Floors)) return;
 		const FRDPiece* Mid = Generator->Piece(TEXT("Heaven.TowerMid"));
 		const FRDPiece* TopP = Generator->Piece(TEXT("Heaven.TowerTop"));
 		if (!Mid) return;
 		const float Fx = Nx * M / FMath::Max((float)Mid->Size.X, 1.f), Fy = Ny * M / FMath::Max((float)Mid->Size.Y, 1.f);
-		const int32 Floors = 4 + (int32)(B.Seed % 7u);
 		float Z = Top + 30.f;
 		const float Step = FMath::Max((float)Mid->Size.Z - 22.f, 100.f);
 		// (the list of 2026-12-01: "some corners, floors, and panels in heaven have shimmering aberrations": each storey's piece overlaps the
@@ -193,6 +199,8 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 		for (int32 K = 0; K < Floors; ++K, Z += Step)
 			AddPiece(TEXT("Heaven.TowerMid"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, 0.f, 0.f, Z), FVector(Fx * (K % 2 ? Gx : 1.f), Fy * (K % 2 ? Gy : 1.f), 1.f)), true);
 		if (TopP) AddPiece(TEXT("Heaven.TowerTop"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, 0.f, 0.f, Z), FVector(Fx, Fy, 1.f)), true);
+		// (PR 7's review: the spire's dark fins, its facing's pillars stood 15 cm proud of the glass at every bay's edge, its whole height)
+		if (const FRDTowerDesign22* Dg = RDTowerDesignOf22(RDTowerDesign22(B.Seed)); Dg && Dg->Facade == 3) HeavenTowerColumns22(BI, Top + 30.f, Z, 15.f);
 		HeavenTallestZ = FMath::Max(HeavenTallestZ, Z + (TopP ? (float)TopP->Size.Z : 0.f));
 	}
 	// ---- an office block's roof plant: a unit or two by its seed

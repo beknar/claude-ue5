@@ -227,7 +227,16 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   second; open a door and they come back.
 - Tests: `884 clerk22,bank22,hush22 -Light`.
 
-### PR 7: tower designs (item 20)
+### PR 7: tower designs (item 20) — merged, #188 (test_q22)
+
+- **What it found**: Heaven's nine towers in five designs, 4 to 18 floors (12 m to 167 m); one of each entered by its door: each level's
+  design, floor cells (12 to 16), floors and storey (340 to 380 cm) as its table says, every room 3 m deep or more, its facade's boxes laid
+  (Curtain's glass none, Spire's 4602), both lifts serving every floor; in the street every pair of designs drawn with different meshes or
+  materials (10 pairs), each tower's footprint, storeys and top as its design's, all under the research tower (378 m against the plan's
+  236 m at most); the first 40 seeds draw all six designs.
+- **Its review (before the PR)**: the Loft's 10 cells left 1.5 m rooms; a Spire could stand over the research tower; the window pictures
+  were taken at the old storey; the test compared values from the same functions; and every design was the same glass tower from the
+  street (all fixed, measured against the table and the instances drawn).
 
 - Six designs, chosen by the tower's seed: the floor's size (10 to 18 cells), the height (5 to 30 floors), the storey height, the floor's
   plan (the ring corridor, an open plan round the core, a central atrium, offices along a spine), and the exterior (the glass curtain,

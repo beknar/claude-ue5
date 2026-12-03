@@ -12779,3 +12779,138 @@ def step_hush22():
 
 
 STEPS.update({"clerk22": step_clerk22, "bank22": step_bank22, "hush22": step_hush22})
+
+
+def towers22_rows():
+    """the design table itself (RDList22e.cpp's, read through its getter): {design: row}"""
+    rows = {}
+    for l in G["gen"].get_tower_design_table22():
+        p = str(l).split("|")
+        rows[int(p[1])] = {"name": p[2], "cells": int(p[3]), "fmin": int(p[4]), "fmax": int(p[5]), "storey": float(p[6]), "facade": int(p[7]),
+                           "cubicles": float(p[8]), "cut": int(p[9]), "meeting": float(p[10]), "facing": int(p[11]), "walled": p[12] == "1", "city_storey": float(p[13])}
+    return rows
+
+
+def towers22_look(bld):
+    """what the street sees of a skyscraper, read from the instances standing in its footprint over its lobby (GetTowerLook22)"""
+    lk = {"meshes": {}}
+    for l in G["gen"].get_tower_look22(bld):
+        p = str(l).split("|")
+        if p[0] == "look": lk.update({"design": int(p[2]), "lobby": float(p[3]), "nx": int(p[4]), "ny": int(p[5])})
+        elif p[0] == "mesh": lk["meshes"][p[1]] = {"mats": p[2], "n": int(p[3]), "levels": int(p[4]), "lo": float(p[5]), "hi": float(p[6]), "top": float(p[7])}
+    ms = lk["meshes"]
+    if ms:
+        # (its storeys: the mesh laid at the most heights; their top the highest top of that mesh; the step between its heights)
+        k = max(ms, key=lambda m: (ms[m]["levels"], ms[m]["n"]))
+        s = ms[k]
+        lk.update({"storey_mesh": k, "storeys": s["levels"], "storeys_top": s["top"], "step": round((s["hi"] - s["lo"]) / max(1, s["levels"] - 1), 1),
+                   "top": max(m["top"] for m in ms.values()), "set": sorted(f"{m}:{ms[m]['mats']}" for m in ms)})
+    return lk
+
+
+def step_towers22():
+    """the list of 2026-12-03 (item 20): "several different designs for the towers ... different sized floors, different maximum heights,
+    different floor designs, and different exterior designs". Every one of Heaven's towers, held against the design table (read through
+    its getter): its floors within its design's range; from the street, read from the instances in its footprint over its lobby: its
+    footprint its design's floor (cells of 1.5 m, two a tile), its storeys as many as its floors over the lobby, their top the generator's
+    height and the step the design's city storey, Kratos Aurorim Research taller than every one; two towers of different designs differ in
+    what their storeys are drawn with (meshes and materials); a picture of each design from the street. Then a tower of every design present
+    entered in turn by its door: the level's design, floor cells, storey and floors as the table says (the floors as its door's), its
+    facade's boxes laid, every room off the lobby 3 m deep or more (the band between the corridor and the facade), its rooms' kinds
+    counted, both lifts serving every floor, a picture of an office floor toward its windows; out by the lobby's way and on to the next.
+    The first 40 seeds' designs (all six drawn)"""
+    res = {"visits": [], "looks": {}}
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g = G["gen"]; g.set_town_hour(11.0)
+        rows = towers22_rows(); res["table"] = rows
+        doors = [str(l).split("|") for l in g.get_tower_doors24()]
+        res["towers"] = [{"bld": int(q[1]), "name": q[7], "floors": int(q[8]), "design": int(q[9]), "height_cm": float(q[10])} for q in doors]
+        res["seeds"] = [str(l) for l in g.get_tower_designs22(40)]
+        res["research_top_cm"] = round(S.get_editor_property("heaven_research_top_z16"), 0); res["sky_max_cm"] = round(g.heaven_sky_max_z16(), 0)
+        checks = []
+        for t in res["towers"]:
+            lk = towers22_look(t["bld"]); row = rows.get(t["design"])
+            res["looks"][t["bld"]] = {k: v for k, v in lk.items() if k != "meshes"}
+            if not row or "storeys" not in lk: checks.append({"bld": t["bld"], "ok": False, "why": "no row or no storeys"}); continue
+            want_tiles = round(row["cells"] * 150 / 300)
+            c = {"bld": t["bld"], "design": row["name"], "floors_in_range": row["fmin"] <= t["floors"] <= row["fmax"],
+                 "footprint": [lk["nx"], lk["ny"]], "footprint_ok": lk["nx"] == want_tiles and lk["ny"] == want_tiles,
+                 "storeys": lk["storeys"], "storeys_ok": lk["storeys"] == t["floors"] - 1,
+                 "step": lk["step"], "step_ok": abs(lk["step"] - row["city_storey"]) <= 5 or lk["storeys"] <= 1,
+                 "top_cm": lk["storeys_top"], "height_ok": abs(lk["storeys_top"] - t["height_cm"]) <= 40,
+                 "under_research": lk["top"] < res["research_top_cm"], "under_plan_max": lk["top"] <= res["sky_max_cm"] + 5}
+            c["ok"] = all(c[k] for k in ("floors_in_range", "footprint_ok", "storeys_ok", "step_ok", "height_ok", "under_research", "under_plan_max"))
+            checks.append(c)
+        res["checks"] = checks
+        # ---- two towers of different designs differ in what their storeys are drawn with
+        by_design = {}
+        for t in res["towers"]:
+            lk = res["looks"].get(t["bld"], {})
+            if "set" in lk and t["design"] not in by_design: by_design[t["design"]] = lk["set"]
+        pairs = []
+        ds = sorted(by_design)
+        for i_ in range(len(ds)):
+            for j_ in range(i_ + 1, len(ds)):
+                pairs.append({"a": rows[ds[i_]]["name"], "b": rows[ds[j_]]["name"], "differ": by_design[ds[i_]] != by_design[ds[j_]]})
+        res["pairs"] = pairs
+        # ---- a picture of each design from the street: 9 m out from its door, the camera turned up to its storeys
+        picked, seen = [], set()
+        for q in doors:
+            if int(q[9]) not in seen: seen.add(int(q[9])); picked.append(q)
+        for q in picked:
+            at = V(float(q[2]), float(q[3]), float(q[4])); out = V(float(q[5]), float(q[6]), 0)
+            look_at19(V(at.x + out.x * 900, at.y + out.y * 900, 0), at, dist_up=32.0); yield from wait(1.5)
+            nm = rows.get(int(q[9]), {}).get("name", q[9])
+            shot(f"towers22_street_{nm}", "1280x720"); yield from rwait(1.2)
+        G["pawn"].set_actor_hidden_in_game(False)
+        # ---- a tower of every design present entered in turn
+        for q in picked:
+            if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+            S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]
+            door = {"at": V(float(q[2]), float(q[3]), float(q[4])), "out": V(float(q[5]), float(q[6]), 0)}
+            stand = V(door["at"].x + door["out"].x * 150, door["at"].y + door["out"].y * 150, 0)
+            put(stand, yaw=math.degrees(math.atan2(-door["out"].y, -door["out"].x)), z=door["at"].z); yield from wait(1.0)
+            yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            yield from wait(2.0); g = G["gen"]
+            d = tower24(); dz = str(g.get_tower_design22()).split("|")
+            kinds = {}
+            for r in d["rooms"]: kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
+            cell = d["tower"]["cell"]
+            # (each room's least side: its corner cells' middles apart plus a cell; the lobby is the whole floor)
+            depths = [min(abs(r["b"].x - r["a"].x), abs(r["b"].y - r["a"].y)) + cell for r in d["rooms"] if r["kind"] != "lobby"]
+            row = rows.get(int(q[9]), {})
+            v = {"door_design": int(q[9]), "door_floors": int(q[8]), "design": int(dz[1]), "name": dz[2], "cells": int(dz[3]), "floors": int(dz[4]), "storey": float(dz[5]),
+                 "facade": int(dz[6]), "facade_boxes": int(dz[7]), "kinds": kinds, "lift_floors": [len(L["floors"]) for L in d["lifts"]], "count": d.get("count"),
+                 "least_room_cm": round(min(depths), 0) if depths else None,
+                 "table": {"cells": row.get("cells"), "storey": row.get("storey"), "floors": [row.get("fmin"), row.get("fmax")], "facade": row.get("facade")}}
+            # (a picture on floor 1 toward the windows from the corridor's ring)
+            H_ = d["tower"]["storey"]; w_ = d["tower"]["cells"] * d["tower"]["cell"] * 0.5
+            put(V(0, -w_ + 260, 0), yaw=-90.0, z=H_); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            shot(f"towers22_{v['name']}", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            res["visits"].append(v)
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+    T = res.get("towers", []); V_ = res.get("visits", [])
+    seeds = {int(str(x).split("|")[2]) for x in res.get("seeds", [])}
+    def good(v):
+        t_ = v["table"]
+        return (v["design"] == v["door_design"] and v["floors"] == v["door_floors"] and v["cells"] == t_["cells"] and abs(v["storey"] - (t_["storey"] or 0)) < 1
+                and t_["floors"][0] is not None and t_["floors"][0] <= v["floors"] <= t_["floors"][1] and v["facade"] == t_["facade"]
+                and (v["design"] <= 0 or v["facade_boxes"] > 100) and v["least_room_cm"] is not None and v["least_room_cm"] >= 299
+                and all(n == v["floors"] for n in v["lift_floors"]) and v.get("count", {}).get("missing", 1) == 0)
+    ok = ("error" not in res and len({t["design"] for t in T}) >= 3 and len({t["floors"] for t in T}) >= 2
+          and len(res.get("checks", [])) == len(T) and all(c["ok"] for c in res.get("checks", []))
+          and res.get("pairs") and all(p["differ"] for p in res["pairs"])
+          and len(V_) == len({t["design"] for t in T}) and all(good(v) for v in V_)
+          and len({v["cells"] for v in V_}) >= 2 and seeds == {0, 1, 2, 3, 4, 5})
+    step_result("towers22", ok, **res)
+
+
+STEPS["towers22"] = step_towers22

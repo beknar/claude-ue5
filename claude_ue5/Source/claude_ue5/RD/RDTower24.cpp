@@ -16,6 +16,7 @@
 #include "Misc/ScopeExit.h"
 #include "RD/RDTown.h"
 #include "RD/RDGameInstance.h"
+#include "RD/RDList22.h"
 #include "RD/RDCombat.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -51,8 +52,8 @@ FString ARDDungeonGenerator::TowerName24(uint32 Seed)
 
 int32 ARDDungeonGenerator::TowerFloors24(uint32 Seed)
 {
-	// (the lobby and the floors drawn over it in the city: RDHeaven.cpp's 4 + seed % 7)
-	return 1 + 4 + (int32)(Seed % 7u);
+	// (the lobby and the floors drawn over it in the city: RDHeaven.cpp's; the list of 2026-12-03: by the tower's design, RDList22e.cpp)
+	return RDTowerFloors22(Seed);
 }
 
 int32 ARDDungeonGenerator::TowerDoorNear24(const FVector& From, FVector* OutDoor, FVector* OutOut) const
@@ -208,7 +209,9 @@ void ARDDungeonGenerator::CaptureTowerViews24(int32 BI)
 		// (PR #131's review: at the level's own eye on the floor it stands for (its storeys), not a share of the city tower's height (the
 		// lobby saw the street from 6 m up))
 		const int32 Fk = FMath::Clamp(FMath::RoundToInt(Shares[K] * (Floors - 1)), 0, Floors - 1);
-		const float Z = Z0 + 160.f + Fk * TowerStoreyH24;
+		// (PR 7's review: the level's storey is its design's (this is brokenspire's generator: its TowerStoreyH24 is the old 350))
+		const FRDTowerDesign22* Dg = RDTowerDesignOf22(RDTowerDesign22(B.Seed));
+		const float Z = Z0 + 160.f + Fk * (Dg ? Dg->Storey : TowerStoreyH24);
 		Cap->SetWorldLocation(FVector(Ctr.X, Ctr.Y, Z));
 		GI->TowerViewAt24[K] = FVector(Ctr.X, Ctr.Y, Z);
 		// (twice: the first capture drew the tower's pieces where they stood before they were moved (the GPU's copy of the instances is
@@ -258,10 +261,14 @@ bool ARDDungeonGenerator::CaptureCity24(int32 BI, FVector At, FRotator Rot, floa
 float ARDDungeonGenerator::HeavenTowerHeight24(const ARDSection* S, int32 BI) const
 {
 	// (the tower's top over the street: its lobby and its floors as RDHeaven.cpp stacks them)
+	// (PR 7's review: by its design: the lobby's top (2 + 300 cm), then a walled design's storeys of 300 cm from there, or Heaven.TowerMid's from
+	// 30 cm over it, each overlapping the one under it by 22 cm (RDHeaven.cpp's ModernRoof, RDList22e.cpp's HeavenTowerWalls22))
 	const ARDSection::FTownBld& B = S->TownBlds[BI];
-	const FRDPiece* Mid = Piece(TEXT("Heaven.TowerMid"));
-	const float Step = Mid ? FMath::Max((float)Mid->Size.Z - 22.f, 100.f) : 400.f;
-	return 330.f + 30.f + (4 + (int32)(B.Seed % 7u)) * Step;
+	const int32 Dz = RDTowerDesign22(B.Seed);
+	const float Lobby = 2.f + FMath::Max(1, B.Storeys) * 300.f;
+	const int32 Above = TowerFloors24(B.Seed) - 1;
+	if (RDTowerWalled22(Dz)) return Lobby + Above * TowerCityStep22(Dz);
+	return Lobby + 30.f + Above * TowerCityStep22(Dz) + 22.f;
 }
 
 TArray<FString> ARDDungeonGenerator::GetTowerDoors24() const
@@ -276,7 +283,7 @@ TArray<FString> ARDDungeonGenerator::GetTowerDoors24() const
 		if (B.Kind != TK_SkyTower || B.State != 0) continue;
 		const FVector O(RDT24Dir4[B.DoorSide].X, RDT24Dir4[B.DoorSide].Y, 0.f);
 		const FVector D = S->LocalToWorld(B.DoorTile) + O * (TileSize * 0.5f);
-		Out.Add(FString::Printf(TEXT("door|%d|%.0f|%.0f|%.0f|%.0f|%.0f|%s|%d"), I, D.X, D.Y, D.Z, O.X, O.Y, *TowerName24(B.Seed), TowerFloors24(B.Seed)));
+		Out.Add(FString::Printf(TEXT("door|%d|%.0f|%.0f|%.0f|%.0f|%.0f|%s|%d|%d|%.0f"), I, D.X, D.Y, D.Z, O.X, O.Y, *TowerName24(B.Seed), TowerFloors24(B.Seed), RDTowerDesign22(B.Seed), HeavenTowerHeight24(S, I)));
 	}
 	return Out;
 }
@@ -303,6 +310,7 @@ void ARDDungeonGenerator::ApplyTower24()
 	TowerSeedNow24 = GI && GI->TowerSeed24 != 0 ? GI->TowerSeed24 : TowerDefaultSeed24;
 	TowerFloorsNow24 = GI && GI->TowerFloors24 > 0 ? GI->TowerFloors24 : TowerFloors24((uint32)TowerSeedNow24);
 	TowerNameNow24 = GI && !GI->TowerName24.IsEmpty() ? GI->TowerName24 : TowerName24((uint32)TowerSeedNow24);
+	ApplyTowerDesign22();          // (the list of 2026-12-03, item 20: its design's floor and storey, RDList22e.cpp)
 	DungeonKey = TEXT("tower");          // (one key for every tower (PR #131's review: a key a seed grew the save's dungeon table at every tower))
 	DungeonTitle = TowerNameNow24;
 	bFinalBossOn = false;
@@ -359,7 +367,14 @@ void ARDDungeonGenerator::PlanTower24()
 		if (FloorKind == T24_Cafe) Whole[0] = T24_Cafe;
 		else if (FloorKind == T24_Data) { Whole[0] = T24_Data; Whole[1] = T24_Data; }
 		else if (FloorKind == T24_Exec) Whole[0] = T24_Board;
-		else if (R.FRand() < 0.6f) Whole[R.RandRange(0, 1)] = T24_Cubicles;
+		else
+		{
+			// (the list of 2026-12-03: the design's share of cubicle bands (both long bands at 1); the draw kept as before for the old design)
+			const FRDTowerDesign22* Dz = RDTowerDesignOf22(TowerDesignNow22);
+			const float Cub = Dz ? Dz->Cubicles : 0.6f;
+			if (R.FRand() < Cub) Whole[R.RandRange(0, 1)] = T24_Cubicles;
+			if (Cub >= 1.f) Whole[0] = Whole[1] = T24_Cubicles;
+		}
 		bool bBaths = false, bCloset = false;
 		for (int32 Bi = 0; Bi < 4; ++Bi)
 		{
@@ -382,7 +397,8 @@ void ARDDungeonGenerator::PlanTower24()
 			}
 			else
 			{
-				for (int32 L = Bd.Len0 + R.RandRange(2, 3); L < Bd.Len1 - 1; L += R.RandRange(2, 4)) Cuts.Add(L);
+				const FRDTowerDesign22* Dc = RDTowerDesignOf22(TowerDesignNow22);
+				for (int32 L = Bd.Len0 + R.RandRange(2, 3); L < Bd.Len1 - 1; L += R.RandRange(2, Dc ? FMath::Max(2, Dc->Cut) : 4)) Cuts.Add(L);
 			}
 			TArray<FIntPoint> Spans;
 			for (const int32 Cx : Cuts) { if (Cx > A) { Spans.Add(FIntPoint(A, Cx - 1)); A = Cx; } }
@@ -394,7 +410,7 @@ void ARDDungeonGenerator::PlanTower24()
 				// (every floor its two bathrooms and a closet, in the side bands; the rest offices and meeting rooms)
 				if (!Bd.bAlongX && !bBaths && Len <= 3) { Kind = T24_Bath; bBaths = Rect(Sp.X, Sp.Y, Kind) >= 0; continue; }
 				if (!Bd.bAlongX && !bCloset && Len <= 3 && bBaths) { Kind = T24_Closet; bCloset = true; Rect(Sp.X, Sp.Y, Kind); continue; }
-				Kind = FloorKind == T24_Exec ? T24_Exec : (Len >= 4 && R.FRand() < 0.35f) ? T24_Meeting : T24_Office;
+				Kind = FloorKind == T24_Exec ? T24_Exec : (Len >= 4 && R.FRand() < (RDTowerDesignOf22(TowerDesignNow22) ? RDTowerDesignOf22(TowerDesignNow22)->Meeting : 0.35f)) ? T24_Meeting : T24_Office;
 				Rect(Sp.X, Sp.Y, Kind);
 			}
 		}
@@ -515,7 +531,7 @@ void ARDDungeonGenerator::BuildTower24()
 {
 	const double T0 = FPlatformTime::Seconds();
 	for (TPair<FString, TObjectPtr<UInstancedStaticMeshComponent>>& Kv : TowerIsms24) if (Kv.Value) Kv.Value->DestroyComponent();
-	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerMissing24.Reset(); TowerLines24.Reset(); TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset(); TowerLobbyInset22.Reset();
+	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerMissing24.Reset(); TowerLines24.Reset(); TowerFacadeBoxes22 = 0; TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset(); TowerLobbyInset22.Reset();
 	TowerLobbyRaw22.Reset(); TowerBoxRaw22.Reset(); TowerBoxStep22.Reset(); TowerBoxGrid22.Reset();
 	PlanTower24();
 	const int32 N = TowerCells24, Nf = TowerFloorsNow24;
@@ -568,6 +584,9 @@ void ARDDungeonGenerator::BuildTower24()
 		if (bRoof) break;
 		const float Top = Z + H - 30.f;          // (the walls stand to the ceiling)
 		// ---- the facade: glass a cell, a mullion at each cell's edge, a spandrel at the slab
+		// (the list of 2026-12-03: the other designs' facades, RDList22e.cpp)
+		if (TowerDesignNow22 > 0) TowerFacade22(K, Z, Top);
+		else
 		for (int32 Si = 0; Si < 4; ++Si)
 			for (int32 T = 0; T < N; ++T)
 			{

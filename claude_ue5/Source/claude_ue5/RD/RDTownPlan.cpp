@@ -34,6 +34,7 @@ extern bool RDMillStair21On();          // (RDList21l.cpp)
 // the town's building kinds and the things that stand outside (RDTown.h names them for the generator and the HUD)
 #include "RD/RDTown.h"
 #include "RD/RDWild.h"
+#include "RD/RDList22.h"
 
 static const FIntPoint RDTDir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 
@@ -665,7 +666,18 @@ void ARDSection::PlanTown(FRandomStream& R)
 		// storeys anywhere, shops round the square; no hedge witch)
 		const FVector2D Mid2(S * 0.5f, Vc + 0.5f);
 		for (int32 K = 0; K < 9; ++K)
-			if (Place(TK_SkyTower, 7, 7, 7, 7, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, Mid2) + R.FRandRange(0.f, 30.f); }, 900, P)) Commit(TK_SkyTower, P, 0, 1);
+		{
+			// (the list of 2026-12-03, PR 7's review: a tower stands on its design's floor, as its level's (12, 14 or 16 cells of 1.5 m: 6, 7 or 8
+			// tiles); its seed drawn first so its design is known, and kept as the building's; rd.TowerDesigns22 0: the 7 x 7 of before)
+			if (RDTowerDesignsOn22())
+			{
+				const uint32 Sd = (uint32)R.RandHelper(0x7fffffff);
+				const int32 Wt = RDTowerTiles22(Sd, Generator->TileSize);
+				if (Place(TK_SkyTower, Wt, Wt, Wt, Wt, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, Mid2) + R.FRandRange(0.f, 30.f); }, 900, P))
+					TownBlds[Commit(TK_SkyTower, P, 0, 1)].Seed = Sd;
+			}
+			else if (Place(TK_SkyTower, 7, 7, 7, 7, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, Mid2) + R.FRandRange(0.f, 30.f); }, 900, P)) Commit(TK_SkyTower, P, 0, 1);
+		}
 		for (int32 K = 0; K < 12; ++K)
 			if (Place(TK_Office, 6, 9, 6, 8, [&](const FVector2D& Q) { return R.FRand(); }, 600, P)) Commit(TK_Office, P, 0, 3 + R.RandRange(0, 2));
 		for (int32 K = 0; K < 12; ++K)
