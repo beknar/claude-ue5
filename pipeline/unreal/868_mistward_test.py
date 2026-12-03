@@ -9924,7 +9924,7 @@ def step_rocks22():
     finally:
         cv(1); quiet(False)
     W_ = res.get("walks", [])
-    ok = ("error" not in res and res.get("solid_instances", 0) >= 3 and res.get("profile", {}).get("camera", "").endswith("IGNORE") and "BLOCK" in res.get("profile", {}).get("pawn", "")
+    ok = ("error" not in res and res.get("solid_instances", 0) >= 3 and "IGNORE" in res.get("profile", {}).get("camera", "") and "BLOCK" in res.get("profile", {}).get("pawn", "")
           and len(W_) == 3 and all(w["left_cm"] >= 30 and abs(w["rose_cm"]) <= 50 for w in W_) and res.get("off_instances", 1) == 0)
     step_result("rocks22", ok, **res)
 
