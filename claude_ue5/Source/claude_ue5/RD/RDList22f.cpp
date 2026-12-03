@@ -10,6 +10,7 @@
 #include "RD/RDTown.h"
 #include "RD/RDMonster.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -19,6 +20,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "RD/RDGameInstance.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList22f, Log, All);
 
@@ -30,39 +32,73 @@ namespace
 	bool RDL22fOn() { return CVarRDPalisade22.GetValueOnGameThread() != 0; }
 	/** the logs' height (cm): the bandit palisade's (sites12.json's h=4) */
 	constexpr float RDL22fWallH = 400.f;
+	/** PR 8's review: on a slope the wall's top stands at least this over the highest ground under each log (cm), a log stretched up to
+	 *  RDL22fMaxK of its height for it, shortened (to a quarter of its length at least) where that is not enough */
+	constexpr float RDL22fMinOver = 350.f;
+	constexpr float RDL22fMaxK = 1.6f;
 	/** what comes within this of a gate's post or of the ring is the militia's (cm) */
 	constexpr float RDL22fWatchCm = 2500.f;
 	/** inside the ring, what comes within this of its post (cm) */
 	constexpr float RDL22fWatchInCm = 4000.f;
 	/** the logs overlap along the ring by this share of a log's length */
 	constexpr float RDL22fOverlap = 0.15f;
+	/** a road's solid bed from its middle (cm; RDWildWorld.cpp's Sample: a minor road's dirt 1.7 to 2.1 m, a major road's cobbles and
+	 *  shoulder 4.3 to 4.9 m); along the ring it is wider by its slant */
+	constexpr double RDL22fBedMinor = 190.0, RDL22fBedMajor = 480.0;
+	/** a gate's frame posts past its leaf's reach (g12's posts at 202 to 233 cm), and the least logs' length between two openings (cm) */
+	constexpr double RDL22fPostOut = 30.0, RDL22fBetween = 60.0;
+	/** the plants kept off the ring (either side of its line, cm), and off each opening's way (6 m out and in, its reach and 1.5 m) */
+	constexpr double RDL22fBand = 250.0, RDL22fWayOut = 600.0, RDL22fWayPad = 150.0;
+	/** the key a shut gate is kept under in the game's kept keys (saved): (13 << 40) + its village x 16 + its gate */
+	int64 RDL22fGateKey(int32 Village, int32 Gate) { return (13LL << 40) + (int64)(uint32)Village * 16 + (Gate & 15); }
 
 	/** a piece by its box (RDWildRuin12.cpp's LayRuinPiece): its box's middle at At (cm), turned Yaw, scaled Sc; its bottom on the lowest ground
-	 *  under its footprint's four corners, its two ends and its middle (the wilds' rule), less Sink. Its transform, and the hidden collider's over
-	 *  its box (the thickness at least MinT) */
-	void RDL22fBoxPlace(const ARDDungeonGenerator* G, const FBox& B, const FVector2D& At, float Yaw, const FVector& Sc, float Sink, float MinT, FTransform& OutXf, FTransform& OutCol)
+	 *  under its footprint (five points along its long side on both its faces), less Sink; its height stretched (Sc.Z, up to MaxK) so its top
+	 *  stands MinOver over the highest of them. Its transform, and the hidden collider's over its box (the thickness at least MinT). Returns
+	 *  the stretch it needed (over MaxK: too steep for its length) */
+	float RDL22fBoxPlace(const ARDDungeonGenerator* G, const FBox& B, const FVector2D& At, float Yaw, FVector& Sc, float Sink, float MinT, float MinOver, float MaxK,
+		FTransform& OutXf, FTransform& OutCol)
 	{
-		const FTransform T(FRotator(0.f, Yaw, 0.f), FVector::ZeroVector, Sc);
-		FVector Lo(1e9), Hi(-1e9);
-		for (int32 I = 0; I < 8; ++I)
-		{
-			const FVector Q = T.TransformPosition(FVector((I & 1) ? B.Max.X : B.Min.X, (I & 2) ? B.Max.Y : B.Min.Y, (I & 4) ? B.Max.Z : B.Min.Z));
-			Lo = Lo.ComponentMin(Q); Hi = Hi.ComponentMax(Q);
-		}
-		const FVector Mid = (Lo + Hi) * 0.5f;
-		// (the footprint's own corners as turned, not its turned box's: a long log at 45 degrees has its box's corners metres off it)
 		const FVector Bc = B.GetCenter(), Be = B.GetExtent();
-		float Gz = 1e9f;
-		for (const FVector2D& L : { FVector2D(-1, -1), FVector2D(1, -1), FVector2D(-1, 1), FVector2D(1, 1), FVector2D(-1, 0), FVector2D(1, 0), FVector2D(0, -1), FVector2D(0, 1), FVector2D(0, 0) })
+		auto Turned = [&](const FVector& S, FVector& Lo, FVector& Hi)
 		{
-			const FVector Q = T.TransformPosition(FVector(Bc.X + Be.X * L.X, Bc.Y + Be.Y * L.Y, 0.f)) - FVector(Mid.X, Mid.Y, 0.f);
-			Gz = FMath::Min(Gz, G->WildGroundZ(FVector(At.X + Q.X, At.Y + Q.Y, 0.0)));
-		}
+			const FTransform T(FRotator(0.f, Yaw, 0.f), FVector::ZeroVector, S);
+			Lo = FVector(1e9); Hi = FVector(-1e9);
+			for (int32 I = 0; I < 8; ++I)
+			{
+				const FVector Q = T.TransformPosition(FVector((I & 1) ? B.Max.X : B.Min.X, (I & 2) ? B.Max.Y : B.Min.Y, (I & 4) ? B.Max.Z : B.Min.Z));
+				Lo = Lo.ComponentMin(Q); Hi = Hi.ComponentMax(Q);
+			}
+			return T;
+		};
+		FVector Lo, Hi;
+		FTransform T = Turned(Sc, Lo, Hi);
+		const FVector Mid = (Lo + Hi) * 0.5f;
+		// (the footprint's own points as turned, not its turned box's: a long log at 45 degrees has its box's corners metres off it)
+		// (its bottom by the ground under its faces; its top by the ground where one stands at them, 50 cm out)
+		const bool bLongX = Be.X * FMath::Abs(Sc.X) >= Be.Y * FMath::Abs(Sc.Y);
+		const float Across = FMath::Max((float)(bLongX ? Be.Y * FMath::Abs(Sc.Y) : Be.X * FMath::Abs(Sc.X)), 1.f);
+		const float Wide = 1.f + 50.f / Across;
+		float Gz = 1e9f, Gh = -1e9f;
+		for (int32 I = 0; I < 5; ++I)
+			for (int32 J = 0; J < 4; ++J)
+			{
+				const float U = -1.f + 0.5f * I, V = ((J & 1) ? 1.f : -1.f) * (J >= 2 ? Wide : 1.f);
+				const FVector L = bLongX ? FVector(Bc.X + Be.X * U, Bc.Y + Be.Y * V, 0.f) : FVector(Bc.X + Be.X * V, Bc.Y + Be.Y * U, 0.f);
+				const FVector Q = T.TransformPosition(L) - FVector(Mid.X, Mid.Y, 0.f);
+				const float Z = G->WildGroundZ(FVector(At.X + Q.X, At.Y + Q.Y, 0.0));
+				if (J < 2) Gz = FMath::Min(Gz, Z);
+				Gh = FMath::Max(Gh, Z);
+			}
+		const float Hb = FMath::Max(Be.Z * 2.f * FMath::Abs(Sc.Z), 1.f);
+		const float Need = (Gh + MinOver - (Gz - Sink)) / Hb;
+		if (Need > 1.f) { Sc.Z *= FMath::Min(Need, MaxK); T = Turned(Sc, Lo, Hi); }
 		const FVector W(At.X - Mid.X, At.Y - Mid.Y, Gz - Lo.Z - Sink);
 		OutXf = FTransform(FRotator(0.f, Yaw, 0.f), W, Sc);
 		const FVector Ctr = OutXf.TransformPosition(Bc);
 		const FVector Sz = Be * 2.f * Sc.GetAbs();
 		OutCol = FTransform(FRotator(0.f, Yaw, 0.f), Ctr, FVector(FMath::Max(Sz.X, MinT), FMath::Max(Sz.Y, MinT), Sz.Z) / 100.f);
+		return Need;
 	}
 
 	/** whether a point is the militiaman's to fight (K: its leash's share): within 25 m of its post, or inside the ring within 40 m of it (through
@@ -91,6 +127,87 @@ namespace
 		C->PlaceProps.Add(Sm);
 		return Sm;
 	}
+
+	/** a gate's leaf as a chunk door (its pivot), or none */
+	ARDWildChunk::FDoor* RDL22fDoor(const ARDDungeonGenerator::FPalisade22& X, int32 Gate)
+	{
+		ARDWildChunk* C = X.Chunk.Get();
+		if (!C || !X.Gates.IsValidIndex(Gate) || !X.Gates[Gate].Pivot.IsValid()) return nullptr;
+		const USceneComponent* Pv = X.Gates[Gate].Pivot.Get();
+		return C->Doors.FindByPredicate([Pv](const ARDWildChunk::FDoor& D) { return D.Pivot.Get() == Pv; });
+	}
+
+	/** whether a gate lets one through now: an opening with no leaf always, a leaf swung (almost) wide and not being shut */
+	bool RDL22fGateOpen(const ARDDungeonGenerator::FPalisade22& X, int32 Gate)
+	{
+		if (!X.Gates.IsValidIndex(Gate)) return false;
+		if (!X.Gates[Gate].Pivot.IsValid()) return true;          // (no leaf: a road's opening, or the bandits' frame alone)
+		const ARDWildChunk::FDoor* D = RDL22fDoor(X, Gate);
+		return D && D->Target > 0.5f && D->Alpha > 0.85f;
+	}
+}
+
+bool ARDDungeonGenerator::FPalisadeClear22::Contains(const FVector2D& P) const
+{
+	if (!Box.bIsValid || !Box.IsInside(P)) return false;
+	if (FMath::Abs(FVector2D::Distance(P, Mid) - Ring) <= Band) return true;
+	for (const FRect& R : Ways)
+	{
+		const FVector2D D = P - R.C;
+		const double Co = FMath::Cos(R.Yaw), Si = FMath::Sin(R.Yaw);
+		if (FMath::Abs(D.X * Co + D.Y * Si) <= R.H.X && FMath::Abs(-D.X * Si + D.Y * Co) <= R.H.Y) return true;
+	}
+	return false;
+}
+
+bool ARDDungeonGenerator::InPalisadeClear22(const FVector2D& P) const
+{
+	if (!RDL22fOn()) return false;
+	for (const TPair<int32, FPalisadeClear22>& Kv : PalisadeClears22) if (Kv.Value.Contains(P)) return true;
+	return false;
+}
+
+bool ARDDungeonGenerator::PalisadeOverChunk22(const ARDWildChunk* C) const
+{
+	if (!C || PalisadeClears22.Num() == 0 || !RDL22fOn()) return false;
+	const FVector O = C->GetActorLocation();
+	const FBox2D Cb(FVector2D(O.X, O.Y), FVector2D(O.X, O.Y) + FVector2D(WildChunkM * 100.0));
+	for (const TPair<int32, FPalisadeClear22>& Kv : PalisadeClears22) if (Kv.Value.Box.bIsValid && Kv.Value.Box.Intersect(Cb)) return true;
+	return false;
+}
+
+void ARDDungeonGenerator::FilterPalisadePlants22(const ARDWildChunk* C, TArray<FTransform>& X) const
+{
+	if (!C || !C->Ground) return;
+	const FTransform Gt = C->Ground->GetComponentTransform();
+	X.RemoveAll([&](const FTransform& T) { const FVector W = Gt.TransformPosition(T.GetLocation()); return InPalisadeClear22(FVector2D(W.X, W.Y)); });
+}
+
+void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl)
+{
+	// (PR 8's review: the chunks whose square the bare ground reaches, not every chunk within 375 m of each gate)
+	if (!Cl.Box.bIsValid) return;
+	const FBox Wb(FVector(Cl.Box.Min.X, Cl.Box.Min.Y, -1e6), FVector(Cl.Box.Max.X, Cl.Box.Max.Y, 1e6));
+	for (const auto& Kv : WildChunks)
+	{
+		ARDWildChunk* Cw = Kv.Value;
+		if (!IsValid(Cw) || !Cw->Ground) continue;
+		const FVector O = Cw->GetActorLocation();
+		if (!Cl.Box.Intersect(FBox2D(FVector2D(O.X, O.Y), FVector2D(O.X, O.Y) + FVector2D(WildChunkM * 100.0)))) continue;
+		auto Clean = [&](UHierarchicalInstancedStaticMeshComponent* Hm)
+		{
+			if (!Hm) return;
+			TArray<int32> Out;
+			for (const int32 I : Hm->GetInstancesOverlappingBox(Wb, true))
+			{
+				FTransform It; if (!Hm->GetInstanceTransform(I, It, true)) continue;
+				if (Cl.Contains(FVector2D(It.GetLocation().X, It.GetLocation().Y))) Out.Add(I);
+			}
+			if (Out.Num() > 0) Hm->RemoveInstances(Out);
+		};
+		for (UHierarchicalInstancedStaticMeshComponent* Hm : Cw->Foliage) Clean(Hm);
+		for (UHierarchicalInstancedStaticMeshComponent* Hm : Cw->NearFoliage) Clean(Hm);
+	}
 }
 
 // ================================================================================================ the palisade, its gates and its militia
@@ -113,6 +230,7 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	const FVector2D MidM = T.Mid;
 	const double Rm = FMath::Max(T.R + 3.0, Wild->VillageWayInsetM() + 6.0);
 	const double Rc = Rm * 100.0;
+	const double Circ = 2.0 * PI * Rc;
 	const FVector2D MidC = MidM * 100.0;
 	// ---- the gate's design: the towns' palisade gate (its frame and leaf pieces on the generator, 951 gates); the leaf's half width from its pieces
 	const FRDGateDesign18* Gd = GateDesigns18.FindByPredicate([](const FRDGateDesign18& D) { return D.Id == FName(TEXT("g12")); });
@@ -125,8 +243,10 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	// (the logs end 5 cm past the leaf's edge, between the frame's posts (g12's at 202 to 233 cm): a 25 cm slit stood between the leaf's box and
 	// the logs' at Hl + 25 in the first reckoning)
 	const float Wg = Hl + 5.f;
-	// ---- where the roads (the village's ways, a track, a major road passing) cross the ring: a gate at each, two closer than two gates and 6 m one
-	TArray<double> Cross; TArray<int32> CrossRoad;
+	// ---- where the roads (the village's ways, a track, a major road passing) cross the ring, and how much of the ring each one's solid bed
+	// takes there (its bed's half width over its slant to the ring: PR 8's review, a road merged into a gate 5 m off ran into the logs)
+	struct FOp { double L = 0.0, R = 0.0; int32 Road = -1; };
+	TArray<FOp> Ops;
 	{
 		const FBox2D Bx(MidM - FVector2D(Rm + 10.0), MidM + FVector2D(Rm + 10.0));
 		TArray<int32> Rs; Wild->RoadsIn(Bx, true, Rs); Wild->RoadsIn(Bx, false, Rs);
@@ -135,7 +255,9 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 		{
 			if (!Wild->Roads.IsValidIndex(Ri) || Seen.Contains(Ri)) continue;
 			Seen.Add(Ri);
-			const TArray<FVector2D>& Pt = Wild->Roads[Ri].P;
+			const auto& Rd = Wild->Roads[Ri];
+			const double Bed = (Rd.bTrack || Rd.bMinor) ? RDL22fBedMinor : RDL22fBedMajor;
+			const TArray<FVector2D>& Pt = Rd.P;
 			for (int32 I = 0; I + 1 < Pt.Num(); ++I)
 			{
 				const FVector2D D = Pt[I + 1] - Pt[I], F = Pt[I] - MidM;
@@ -147,47 +269,69 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 				{
 					if (Tt < 0.0 || Tt >= 1.0) continue;
 					const FVector2D Q = Pt[I] + D * Tt;
-					Cross.Add(FMath::Atan2(Q.Y - MidM.Y, Q.X - MidM.X)); CrossRoad.Add(Ri);
+					double Ang = FMath::Atan2(Q.Y - MidM.Y, Q.X - MidM.X); if (Ang < 0.0) Ang += 2.0 * PI;
+					const FVector2D Radial = (Q - MidM).GetSafeNormal();
+					const double Slant = FMath::Max(FMath::Abs(FVector2D::DotProduct(D.GetSafeNormal(), Radial)), 0.25);
+					const double H = FMath::Min(Bed / Slant, 1500.0), S = Ang * Rc;
+					Ops.Add({ S - H, S + H, Ri });
 				}
 			}
 		}
 	}
 	// (no road crosses: one gate toward the nearest road within 3 km, else the village's own way)
-	if (Cross.Num() == 0)
+	if (Ops.Num() == 0)
 	{
 		int32 Ri = -1, Sg = -1; double Tt = 0.0; FVector2D At;
 		const bool bRoad = Wild->NearestRoadPoint(MidM, 3000.0, false, Ri, Sg, Tt, At);
-		Cross.Add(bRoad ? FMath::Atan2(At.Y - MidM.Y, At.X - MidM.X) : FMath::DegreesToRadians((double)P.Yaw)); CrossRoad.Add(bRoad ? Ri : -1);
+		double Ang = bRoad ? FMath::Atan2(At.Y - MidM.Y, At.X - MidM.X) : FMath::DegreesToRadians((double)P.Yaw); if (Ang < 0.0) Ang += 2.0 * PI;
+		Ops.Add({ Ang * Rc, Ang * Rc, bRoad ? Ri : -1 });
 	}
-	struct FCr { double A; int32 Road; };
-	TArray<FCr> Cr;
-	for (int32 I = 0; I < Cross.Num(); ++I) Cr.Add({ FMath::UnwindRadians(Cross[I]), CrossRoad[I] });
-	Cr.Sort([](const FCr& X, const FCr& Y) { return X.A < Y.A; });
-	const double MinSep = (2.0 * Wg + 600.0) / Rc;
-	TArray<TArray<FCr>> Groups;
-	for (const FCr& X : Cr)
+	// (each crossing's opening: a gate's leaf where its bed fits within it, else an opening with no leaf over its whole bed; two openings
+	// with less than a log's piece and their posts between them made one, until none are)
+	auto Fin = [&](const FOp& O, double& Lo, double& Hi)
 	{
-		if (Groups.Num() > 0 && X.A - Groups.Last().Last().A < MinSep) Groups.Last().Add(X);
-		else Groups.Add({ X });
-	}
-	// (across the -180 / 180 seam: the last group joins the first, its angles a turn less)
-	if (Groups.Num() > 1 && Groups[0][0].A + 2.0 * PI - Groups.Last().Last().A < MinSep)
+		const double Cm = (O.L + O.R) * 0.5, H = (O.R - O.L) * 0.5;
+		const bool bLeaf = H <= Wg;
+		Lo = bLeaf ? Cm - Wg - RDL22fPostOut : O.L; Hi = bLeaf ? Cm + Wg + RDL22fPostOut : O.R;
+		return bLeaf;
+	};
+	for (int32 Pass = 0; Pass < 64 && Ops.Num() > 1; ++Pass)
 	{
-		for (FCr X : Groups.Last()) { X.A -= 2.0 * PI; Groups[0].Insert(X, 0); }
-		Groups.Pop();
+		Ops.Sort([](const FOp& X, const FOp& Y) { return X.L < Y.L; });
+		bool bMerged = false;
+		for (int32 I = 0; I < Ops.Num() && !bMerged; ++I)
+		{
+			const int32 J = (I + 1) % Ops.Num();
+			const double Wrap = J == 0 ? Circ : 0.0;
+			double Li, Hi, Lj, Hj; Fin(Ops[I], Li, Hi); Fin(Ops[J], Lj, Hj);
+			if (Lj + Wrap - Hi >= RDL22fBetween) continue;
+			Ops[I].L = FMath::Min(Ops[I].L, Ops[J].L + Wrap); Ops[I].R = FMath::Max(Ops[I].R, Ops[J].R + Wrap);
+			Ops.RemoveAt(J); bMerged = true;
+		}
+		if (!bMerged) break;
 	}
-	struct FG { double A; int32 Road; };
+	struct FG { double A; double Reach; bool bLeaf; int32 Road; };
 	TArray<FG> Gates;
-	for (const TArray<FCr>& Gr : Groups)
+	for (const FOp& O : Ops)
 	{
-		double S = 0.0; for (const FCr& X : Gr) S += X.A;
-		Gates.Add({ S / Gr.Num(), Gr[0].Road });
+		double Lo, Hi; const bool bLeaf = Fin(O, Lo, Hi);
+		const double Cm = (O.L + O.R) * 0.5;
+		Gates.Add({ FMath::Fmod(Cm / Rc + 4.0 * PI, 2.0 * PI), bLeaf ? (double)Wg : (O.R - O.L) * 0.5, bLeaf, O.Road });
 	}
 	Gates.Sort([](const FG& X, const FG& Y) { return X.A < Y.A; });
 	// ---- the record (a chunk laid again lays it again)
 	FPalisade22 Rec;
 	Rec.Village = P.Id; Rec.Name = P.Name; Rec.MidM = MidM; Rec.RingM = (float)Rm; Rec.TerraceRM = (float)T.R; Rec.Chunk = C;
 	Rec.Mesh = LogM->GetName(); Rec.PieceLen = LogLen; Rec.PieceH = RDL22fWallH;
+	// ---- the ground kept bare: a band along the ring, each opening's way (kept by village: every chunk laid later leaves them out too)
+	{
+		FPalisadeClear22 Cl;
+		Cl.Mid = MidC; Cl.Ring = Rc; Cl.Band = RDL22fBand;
+		Cl.Box = FBox2D(MidC - FVector2D(Rc + RDL22fWayOut + 100.0), MidC + FVector2D(Rc + RDL22fWayOut + 100.0));
+		for (const FG& Gt : Gates)
+			Cl.Ways.Add({ MidC + FVector2D(FMath::Cos(Gt.A), FMath::Sin(Gt.A)) * Rc, Gt.A, FVector2D(RDL22fWayOut, Gt.Reach + RDL22fWayPad) });
+		ClearPalisadePlants22(PalisadeClears22.Add(P.Id, MoveTemp(Cl)));
+	}
 	// ---- the logs (one instanced mesh, seen and met by the visibility channel only) and their hidden colliders (one instanced box, everything
 	// meets it: the pack's log need not stop her (the ruins' lesson), and a box is no gap where a log's shape has one)
 	UInstancedStaticMeshComponent* Logs = NewObject<UInstancedStaticMeshComponent>(C);
@@ -211,45 +355,64 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	Cols->SetWorldTransform(FTransform::Identity);
 	C->PlaceProps.Add(Cols);
 	Rec.Logs = Logs; Rec.Cols = Cols;
+	// (all the logs gathered and added at once (PR 8's review: ~150 instances added one at a time, each rebuilding the component's data))
+	TArray<FTransform> LogXf, ColXf;
+	int32 Steep = 0;
 	auto LayArc = [&](double A0, double A1)
 	{
 		const double Len = (A1 - A0) * Rc;
-		if (Len < 100.0) { Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|short"), FMath::RadiansToDegrees(A0), FMath::RadiansToDegrees(A1))); return; }
-		// (each log's middle on the ring, the first's and last's ends at the arc's ends; a stretch shorter than a log one log drawn in to it)
-		int32 N = 1; double C0 = (A0 + A1) * 0.5, C1 = C0; float Kl = 1.f;
-		if (Len <= LogLen) Kl = (float)(Len / LogLen);
-		else
+		if (Len < 20.0) { if (Len > 0.0) Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|short"), FMath::RadiansToDegrees(A0), FMath::RadiansToDegrees(A1))); return; }
+		// (each log along the arc from where the last one began less its overlap, the last one's end at the arc's end; on steep ground a log
+		// is shortened until its stretch to stand RDL22fMinOver over its highest ground is within RDL22fMaxK (PR 8's review: on 25 to 30 degree
+		// slopes the 5 m logs stood 1.1 to 1.7 m over their uphill end))
+		double S = 0.0, WetFrom = -1.0;
+		for (int32 Guard = 0; Guard < 4000; ++Guard)
 		{
-			C0 = A0 + 0.5 * LogLen / Rc; C1 = A1 - 0.5 * LogLen / Rc;
-			N = FMath::CeilToInt((C1 - C0) * Rc / ((1.f - RDL22fOverlap) * LogLen)) + 1;
-		}
-		const FVector Sc = bAlongY ? FVector(S0, S0 * Kl, S0) : FVector(S0 * Kl, S0, S0);
-		double WetFrom = 1e9;
-		for (int32 I = 0; I < N; ++I)
-		{
-			const double A = N == 1 ? C0 : C0 + (C1 - C0) * I / (N - 1);
-			const FVector2D Pc = MidC + FVector2D(FMath::Cos(A), FMath::Sin(A)) * Rc;
+			double L = FMath::Min((double)LogLen, Len), S1 = FMath::Min(S, Len - L);
+			const double Am0 = A0 + (S1 + 0.5 * L) / Rc;
+			const FVector2D Pm = MidC + FVector2D(FMath::Cos(Am0), FMath::Sin(Am0)) * Rc;
 			// (no log in water 30 cm deep or more: the ring is open there, and says so)
-			FRDWSample S; Wild->Sample(Pc.X / 100.0, Pc.Y / 100.0, S, false);
-			if (S.WaterKind != 0 && S.Water > S.H + 0.3f) { WetFrom = FMath::Min(WetFrom, A); continue; }
-			if (WetFrom < 1e8) { Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|water"), FMath::RadiansToDegrees(WetFrom), FMath::RadiansToDegrees(A))); WetFrom = 1e9; }
-			const float TanDeg = (float)FMath::RadiansToDegrees(A) + 90.f;
-			FTransform Xf, Cx;
-			RDL22fBoxPlace(this, Lb, Pc, bAlongY ? TanDeg - 90.f : TanDeg, Sc, 20.f, 60.f, Xf, Cx);
-			Logs->AddInstance(Xf, true);
-			Cols->AddInstance(Cx, true);
-			++Rec.Pieces;
+			FRDWSample Sw; Wild->Sample(Pm.X / 100.0, Pm.Y / 100.0, Sw, false);
+			if (Sw.WaterKind != 0 && Sw.Water > Sw.H + 0.3f)
+			{
+				if (WetFrom < 0.0) WetFrom = A0 + S1 / Rc;
+			}
+			else
+			{
+				if (WetFrom >= 0.0) { Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|water"), FMath::RadiansToDegrees(WetFrom), FMath::RadiansToDegrees(A0 + S1 / Rc))); WetFrom = -1.0; }
+				FTransform Xf, Cx; float Need = 1.f;
+				for (int32 Try = 0; ; ++Try)
+				{
+					S1 = FMath::Min(S, Len - L);
+					const double A = A0 + (S1 + 0.5 * L) / Rc;
+					const FVector2D Pc = MidC + FVector2D(FMath::Cos(A), FMath::Sin(A)) * Rc;
+					const float Kl = (float)(L / FMath::Max((double)LogLen, 1.0));
+					FVector Sc = bAlongY ? FVector(S0, S0 * Kl, S0) : FVector(S0 * Kl, S0, S0);
+					const float TanDeg = (float)FMath::RadiansToDegrees(A) + 90.f;
+					Need = RDL22fBoxPlace(this, Lb, Pc, bAlongY ? TanDeg - 90.f : TanDeg, Sc, 20.f, 60.f, RDL22fMinOver, RDL22fMaxK, Xf, Cx);
+					if (Need <= RDL22fMaxK || L <= LogLen * 0.26 || Try >= 4) break;
+					L = FMath::Max(L * 0.55, LogLen * 0.25);
+				}
+				if (Need > RDL22fMaxK) ++Steep;
+				LogXf.Add(Xf); ColXf.Add(Cx);
+				++Rec.Pieces;
+			}
+			if (S1 + L >= Len - 1.0) break;
+			S = S1 + L * (1.0 - RDL22fOverlap);
 		}
-		if (WetFrom < 1e8) Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|water"), FMath::RadiansToDegrees(WetFrom), FMath::RadiansToDegrees(C1)));
+		if (WetFrom >= 0.0) Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|water"), FMath::RadiansToDegrees(WetFrom), FMath::RadiansToDegrees(A1)));
 	};
 	for (int32 K = 0; K < Gates.Num(); ++K)
 	{
 		const double Ga = Gates[K].A, Gb = K + 1 < Gates.Num() ? Gates[K + 1].A : Gates[0].A + 2.0 * PI;
-		Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|gate"), FMath::RadiansToDegrees(Ga - Wg / Rc), FMath::RadiansToDegrees(Ga + Wg / Rc)));
-		LayArc(Ga + Wg / Rc, Gb - Wg / Rc);
+		const double Ra = Gates[K].Reach / Rc, Rb = (K + 1 < Gates.Num() ? Gates[K + 1].Reach : Gates[0].Reach) / Rc;
+		Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|%s"), FMath::RadiansToDegrees(Ga - Ra), FMath::RadiansToDegrees(Ga + Ra), Gates[K].bLeaf ? TEXT("gate") : TEXT("road")));
+		LayArc(Ga + Ra, Gb - Rb);
 	}
+	Logs->AddInstances(LogXf, false, true);
+	Cols->AddInstances(ColXf, false, true);
 	// ---- the gates: the design's frame (its posts' hidden colliders among its parts) and its leaf on a pivot at its -Y edge, a chunk door
-	// (F: WildDoorInteract swings it away from her); open at first, inward
+	// (F: WildDoorInteract swings it away from her); open at first, inward, unless she shut it in this game (kept: RDL22fGateKey)
 	TArray<int32> Pool;
 	for (int32 I = 0; I < Townsfolk.Num(); ++I) if (Townsfolk[I].Mesh && Townsfolk[I].Town == TEXT("Wild.Militia22")) Pool.Add(I);
 	if (Pool.Num() == 0) for (int32 I = 0; I < Townsfolk.Num(); ++I) if (Townsfolk[I].Mesh && Townsfolk[I].Role == ERDTownRole::Militia) Pool.Add(I);
@@ -258,20 +421,19 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 		const double A = Gates[K].A;
 		const FVector2D Dir(FMath::Cos(A), FMath::Sin(A)), Tg(-Dir.Y, Dir.X);
 		const FVector2D Gc = MidC + Dir * Rc;
+		const float Reach = (float)Gates[K].Reach;
 		// (the frame stands on the lowest ground under its passage and posts)
 		float Gz = 1e9f;
-		for (const FVector2D& Q : { Gc, Gc + Tg * Wg, Gc - Tg * Wg, Gc + Dir * 150.0, Gc - Dir * 150.0 }) Gz = FMath::Min(Gz, WildGroundZ(FVector(Q.X, Q.Y, 0.0)));
+		for (const FVector2D& Q : { Gc, Gc + Tg * Reach, Gc - Tg * Reach, Gc + Dir * 150.0, Gc - Dir * 150.0 }) Gz = FMath::Min(Gz, WildGroundZ(FVector(Q.X, Q.Y, 0.0)));
 		const float Yaw = (float)FMath::RadiansToDegrees(A);
 		const FTransform GateT(FRotator(0.f, Yaw, 0.f), FVector(Gc.X, Gc.Y, Gz));
-		FPalisade22::FGate Rg; Rg.At = FVector(Gc.X, Gc.Y, Gz); Rg.Yaw = Yaw; Rg.Half = Hl; Rg.Reach = Wg; Rg.Road = Gates[K].Road; Rg.Design = Gd ? Gd->Id : FName();
-		// (the trees and grass of the gate's way taken out, in every chunk laid there)
-		for (const auto& Kv : WildChunks)
-			if (ARDWildChunk* Cw = Kv.Value; IsValid(Cw) && Cw->Ground)
-			{
-				const FVector Cl = Cw->GetActorLocation();
-				if (FVector::Dist2D(Cl, FVector(Gc.X, Gc.Y, 0.0)) < WildChunkM * 150.f) WildClearRect(Cw, FVector(Gc.X, Gc.Y, Gz), Yaw, FVector2D(600.f, Wg + 150.f));
-			}
-		if (Gd)
+		FPalisade22::FGate Rg; Rg.At = FVector(Gc.X, Gc.Y, Gz); Rg.Yaw = Yaw; Rg.Half = Gates[K].bLeaf ? Hl : 0.f; Rg.Reach = Reach; Rg.Road = Gates[K].Road;
+		Rg.Design = !Gates[K].bLeaf ? FName(TEXT("open")) : Gd ? Gd->Id : FName();
+		if (!Gates[K].bLeaf)
+		{
+			// (a road wider than the leaf, or crossing at a slant: its whole bed open, no frame or leaf; its militia stand either side)
+		}
+		else if (Gd)
 		{
 			for (int32 F = 0; F < Gd->Frame.Num(); ++F)
 			{
@@ -309,8 +471,10 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 				Dr.OutYaw = FVector::DotProduct(FRotator(0.f, 90.f, 0.f).RotateVector(FVector(0.f, 1.f, 0.f)), FVector(1.f, 0.f, 0.f)) > 0.f ? 90.f : -90.f;
 				Dr.OpenYaw = -Dr.OutYaw;
 				Dr.Kind = TEXT("gate");
-				Dr.Alpha = Dr.Target = 1.f;
-				Pv->SetRelativeRotation(FRotator(0.f, Dr.OpenYaw, 0.f));
+				// (shut by her in this game: laid shut (PR 8's review: a chunk laid again opened it))
+				const bool bShut = IsWildKeyKept14(RDL22fGateKey(P.Id, K));
+				Dr.Alpha = Dr.Target = bShut ? 0.f : 1.f;
+				Pv->SetRelativeRotation(FRotator(0.f, Dr.OpenYaw * Dr.Alpha, 0.f));
 				C->Doors.Add(Dr);
 				Rg.Pivot = Pv;
 			}
@@ -326,15 +490,16 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 		}
 		// ---- its militia: two, outside, one each side of the way 3.3 m from its middle (the open leaf lies inward), facing out
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const float Side = Gates[K].bLeaf ? Hl : Reach;
 		for (int32 S = 0; S < 2 && Pool.Num() > 0; ++S)
 		{
 			const uint32 Hk = FRDWildWorld::Hash(P.Id, 2300 + K * 4 + S, Wild->Seed);
 			const int32 D = Pool[(int32)(Hk % (uint32)Pool.Num())];
 			const float Sy = S == 0 ? -1.f : 1.f;
-			FVector Wp = GateT.TransformPosition(FVector(260.f, Sy * (Hl + 125.f), 0.f));
+			FVector Wp = GateT.TransformPosition(FVector(260.f, Sy * (Side + 125.f), 0.f));
 			for (int32 Tr = 0; Tr < 5; ++Tr)
 			{
-				const FVector Q = GateT.TransformPosition(FVector(260.f + 60.f * Tr, Sy * (Hl + 125.f + 40.f * Tr), 0.f));
+				const FVector Q = GateT.TransformPosition(FVector(260.f + 60.f * Tr, Sy * (Side + 125.f + 40.f * Tr), 0.f));
 				const float Qz = WildGroundZ(FVector(Q.X, Q.Y, 0.0));
 				if (WildSpotFree14(C, FVector(Q.X, Q.Y, Qz + 100.f), 0.f, FVector(35.f, 35.f, 70.f))) { Wp = Q; break; }
 			}
@@ -344,7 +509,7 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 			Tf->Init(this, nullptr, D, Wp, Yaw, 0.f, HashCombine((uint32)P.Id, (uint32)(K * 4 + S) * 7919u + 29u));
 			Tf->SetTitle(FString::Printf(TEXT("%s of %s"), *Tf->Title, *P.Name));
 			for (const FString& L : Townsfolk[D].Lines) Tf->OwnLines.Add(L.Replace(TEXT("{village}"), *P.Name));
-			Tf->bMilitia22 = true; Tf->Militia22Mid = MidC; Tf->Militia22Ring = (float)Rc; Tf->Militia22Slot = S; Tf->Militia22Gate = K;
+			Tf->bMilitia22 = true; Tf->Militia22Mid = MidC; Tf->Militia22Ring = (float)Rc; Tf->Militia22Slot = S; Tf->Militia22Gate = K; Tf->Militia22Village = P.Id;
 			Tf->Tags.Add(FName(*FString::Printf(TEXT("RDMilitia22|%d|%d|%d"), P.Id, K, S)));
 			C->Props.Add(Tf);
 			WildMilitia22.Add(Tf);
@@ -361,7 +526,8 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 		Rec.Gates.Add(Rg);
 	}
 	if (Pool.Num() == 0) UE_LOG(LogRDList22f, Warning, TEXT("RDPALISADE22 %s: no militia defs (958 militia) and no Militia role: no guards"), *P.Name);
-	UE_LOG(LogRDList22f, Log, TEXT("RDPALISADE22 %s: ring %.0f m (terraces %.0f m), %d logs of %s (%.0f cm), %d gates, %d militia"), *P.Name, Rm, T.R, Rec.Pieces, *Rec.Mesh, LogLen, Rec.Gates.Num(), Rec.Militia.Num());
+	UE_LOG(LogRDList22f, Log, TEXT("RDPALISADE22 %s: ring %.0f m (terraces %.0f m), %d logs of %s (%.0f cm, %d too steep for their least length), %d openings (%d gates), %d militia"), *P.Name, Rm, T.R, Rec.Pieces, *Rec.Mesh, LogLen,
+		Steep, Rec.Gates.Num(), Rec.Gates.FilterByPredicate([](const FPalisade22::FGate& G) { return G.Pivot.IsValid(); }).Num(), Rec.Militia.Num());
 	Palisades22.Add(MoveTemp(Rec));
 }
 
@@ -391,18 +557,18 @@ const ARDDungeonGenerator::FPalisade22* ARDDungeonGenerator::NearestPalisade22(c
 TArray<FString> ARDDungeonGenerator::GetPalisades22(FVector2D AtM, float Km) const
 {
 	// "palisade|<village>|<name>|<mid x m>|<mid y m>|<ring m>|<terraces R m>|<logs>|<gates>|<log mesh>|<log length cm>|<height cm>|<militia>",
-	// "gate|<k>|<x>|<y>|<z>|<yaw>|<leaf half cm>|<logs' end cm>|<alpha>|<target>|<design>|<road>", "gap|<from deg>|<to deg>|<gate|water|short>",
+	// "gate|<k>|<x>|<y>|<z>|<yaw>|<leaf half cm>|<logs' end cm>|<alpha>|<target>|<design>|<road>" (an opening with no leaf: design "open",
+	// alpha and target -1), "gap|<from deg>|<to deg>|<gate|road|water|short>",
 	// "militia|<gate>|<slot>|<title>|<body>|<x>|<y>|<z>|<post x>|<post y>|<fighting>|<fights>|<strikes>|<hits>|<dead>|<lantern>|<sword>|<ticking>|<health>"
 	TArray<FString> Out;
 	const FPalisade22* X = NearestPalisade22(AtM, Km);
 	if (!X) return Out;
 	Out.Add(FString::Printf(TEXT("palisade|%d|%s|%.1f|%.1f|%.1f|%.1f|%d|%d|%s|%.0f|%.0f|%d"), X->Village, *X->Name, X->MidM.X, X->MidM.Y, X->RingM, X->TerraceRM, X->Pieces, X->Gates.Num(),
 		*X->Mesh, X->PieceLen, X->PieceH, X->Militia.Num()));
-	const ARDWildChunk* C = X->Chunk.Get();
 	for (int32 K = 0; K < X->Gates.Num(); ++K)
 	{
 		const FPalisade22::FGate& G = X->Gates[K];
-		const ARDWildChunk::FDoor* D = C && G.Pivot.IsValid() ? C->Doors.FindByPredicate([&G](const ARDWildChunk::FDoor& Dd) { return Dd.Pivot == G.Pivot; }) : nullptr;
+		const ARDWildChunk::FDoor* D = RDL22fDoor(*X, K);
 		Out.Add(FString::Printf(TEXT("gate|%d|%.0f|%.0f|%.0f|%.1f|%.0f|%.0f|%.2f|%.0f|%s|%d"), K, G.At.X, G.At.Y, G.At.Z, G.Yaw, G.Half, G.Reach, D ? D->Alpha : -1.f, D ? D->Target : -1.f,
 			*G.Design.ToString(), G.Road));
 	}
@@ -420,6 +586,60 @@ TArray<FString> ARDDungeonGenerator::GetPalisades22(FVector2D AtM, float Km) con
 	return Out;
 }
 
+TArray<FString> ARDDungeonGenerator::GetPalisadeLogs22(int32 Village) const
+{
+	TArray<FString> Out;
+	const FPalisade22* X = Palisades22.FindByPredicate([Village](const FPalisade22& Y) { return Y.Village == Village && Y.Chunk.IsValid(); });
+	const UInstancedStaticMeshComponent* Cc = X ? X->Cols.Get() : nullptr;
+	if (!Cc) return Out;
+	for (int32 I = 0; I < Cc->GetInstanceCount(); ++I)
+	{
+		FTransform T; if (!Cc->GetInstanceTransform(I, T, true)) continue;
+		// (the engine's cube: 100 cm, about its middle; its long side's way as the yaw)
+		const FVector S = T.GetScale3D().GetAbs() * 100.f, L = T.GetLocation();
+		const bool bY = S.Y > S.X;
+		Out.Add(FString::Printf(TEXT("col|%d|%.0f|%.0f|%.0f|%.0f|%.1f|%.0f|%.0f"), I, L.X, L.Y, L.Z - S.Z * 0.5f, L.Z + S.Z * 0.5f, T.Rotator().Yaw + (bY ? 90.f : 0.f), FMath::Max(S.X, S.Y), FMath::Min(S.X, S.Y)));
+	}
+	return Out;
+}
+
+int32 ARDDungeonGenerator::CountPalisadePlants22(int32 Village, float BandCm) const
+{
+	// (every laid chunk's plants, far and near, by where they stand: within BandCm of the ring's line, or on an opening's way 3 m out and in
+	// within its reach)
+	const FPalisade22* X = Palisades22.FindByPredicate([Village](const FPalisade22& Y) { return Y.Village == Village && Y.Chunk.IsValid(); });
+	if (!X) return -1;
+	const FVector2D Mid = X->MidM * 100.0; const double Ring = X->RingM * 100.0;
+	const FBox Wb(FVector(Mid.X - Ring - 400.0, Mid.Y - Ring - 400.0, -1e6), FVector(Mid.X + Ring + 400.0, Mid.Y + Ring + 400.0, 1e6));
+	int32 N = 0;
+	for (const auto& Kv : WildChunks)
+	{
+		const ARDWildChunk* Cw = Kv.Value;
+		if (!IsValid(Cw)) continue;
+		auto Count = [&](const UHierarchicalInstancedStaticMeshComponent* Hm)
+		{
+			if (!Hm) return;
+			for (const int32 I : Hm->GetInstancesOverlappingBox(Wb, true))
+			{
+				FTransform It; if (!Hm->GetInstanceTransform(I, It, true)) continue;
+				const FVector2D P(It.GetLocation().X, It.GetLocation().Y);
+				bool bIn = FMath::Abs(FVector2D::Distance(P, Mid) - Ring) < BandCm;
+				for (const FPalisade22::FGate& G : X->Gates)
+				{
+					if (bIn) break;
+					const FVector2D D = P - FVector2D(G.At.X, G.At.Y);
+					const double Yr = FMath::DegreesToRadians((double)G.Yaw);
+					bIn = FMath::Abs(D.X * FMath::Cos(Yr) + D.Y * FMath::Sin(Yr)) < 300.0 && FMath::Abs(-D.X * FMath::Sin(Yr) + D.Y * FMath::Cos(Yr)) < G.Reach;
+				}
+				if (bIn) ++N;
+			}
+		};
+		for (const UHierarchicalInstancedStaticMeshComponent* Hm : Cw->Foliage) Count(Hm);
+		for (const UHierarchicalInstancedStaticMeshComponent* Hm : Cw->NearFoliage) Count(Hm);
+	}
+	return N;
+}
+
 int32 ARDDungeonGenerator::SetPalisadeColliders22(bool bOn)
 {
 	// (tests: the logs' hidden boxes off, so a trace meets only what is seen (PR #150's review: a hole test that traces the colliders laid over
@@ -433,13 +653,102 @@ int32 ARDDungeonGenerator::SetPalisadeColliders22(bool bOn)
 bool ARDDungeonGenerator::SetPalisadeGate22(int32 Village, int32 Gate, bool bOpen)
 {
 	const FPalisade22* X = Palisades22.FindByPredicate([Village](const FPalisade22& Y) { return Y.Village == Village; });
-	ARDWildChunk* C = X ? X->Chunk.Get() : nullptr;
-	if (!C || !X->Gates.IsValidIndex(Gate) || !X->Gates[Gate].Pivot.IsValid()) return false;
-	ARDWildChunk::FDoor* D = C->Doors.FindByPredicate([&](const ARDWildChunk::FDoor& Dd) { return Dd.Pivot == X->Gates[Gate].Pivot; });
+	ARDWildChunk::FDoor* D = X ? RDL22fDoor(*X, Gate) : nullptr;
 	if (!D) return false;
 	if (bOpen && D->Target < 0.5f && D->Alpha < 0.05f) D->OpenYaw = -D->OutYaw;          // (inward, as laid)
 	D->Target = bOpen ? 1.f : 0.f;
+	NotePalisadeGate22(D->Pivot.Get(), !bOpen);
 	return true;
+}
+
+void ARDDungeonGenerator::NotePalisadeGate22(const USceneComponent* Pivot, bool bShut)
+{
+	URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI || !Pivot) return;
+	for (const FPalisade22& X : Palisades22)
+		for (int32 K = 0; K < X.Gates.Num(); ++K)
+			if (X.Gates[K].Pivot.Get() == Pivot)
+			{
+				const int64 Key = RDL22fGateKey(X.Village, K);
+				if (bShut) GI->WildKilled.AddUnique(Key); else GI->WildKilled.Remove(Key);
+				return;
+			}
+}
+
+bool ARDDungeonGenerator::PalisadeGateHolds22(const FVector& A, const FVector& B, float& WaitSince, float Now)
+{
+	// (a traveller walks the road's points straight (RDWild10.cpp's TickRoad): at a shut gate it waits, and after a while lets itself through
+	// (PR 8's review: it walked through the shut leaf))
+	if (!RDL22fOn() || Palisades22.Num() == 0) { WaitSince = -1.f; return false; }
+	for (const FPalisade22& X : Palisades22)
+	{
+		const double Dm = FVector2D::Distance(FVector2D(B.X, B.Y), X.MidM * 100.0);
+		if (FMath::Abs(Dm - X.RingM * 100.0) > 400.0) continue;
+		for (int32 K = 0; K < X.Gates.Num(); ++K)
+		{
+			ARDWildChunk::FDoor* D = RDL22fDoor(X, K);
+			if (!D || (D->Target > 0.5f && D->Alpha > 0.85f)) continue;
+			const FPalisade22::FGate& G = X.Gates[K];
+			const FVector2D Out(D->Out.X, D->Out.Y), Tg(-Out.Y, Out.X), Gb(B.X - G.At.X, B.Y - G.At.Y), Ga(A.X - G.At.X, A.Y - G.At.Y);
+			const double Ab = FVector2D::DotProduct(Gb, Out), Aa = FVector2D::DotProduct(Ga, Out);
+			// (its next step within 90 cm of the leaf's line, inside its passage, and not walking away from it)
+			if (FMath::Abs(Ab) > 90.0 || FMath::Abs(FVector2D::DotProduct(Gb, Tg)) > G.Reach + 40.0 || FMath::Abs(Ab) > FMath::Abs(Aa) + 1.0) continue;
+			if (WaitSince < 0.f) WaitSince = Now;
+			if (Now - WaitSince > 12.f && D->Target < 0.5f)
+			{
+				D->OpenYaw = Aa > 0.0 ? -D->OutYaw : D->OutYaw;          // (away from it, as F swings it away from her)
+				D->Target = 1.f;
+				NotePalisadeGate22(D->Pivot.Get(), false);
+			}
+			return true;
+		}
+	}
+	WaitSince = -1.f;
+	return false;
+}
+
+int32 ARDDungeonGenerator::MilitiaWay22(const ARDTownsfolk* T, const FVector& Goal, FVector& OutAim, double& OutRemain) const
+{
+	OutAim = Goal;
+	if (!T) { OutRemain = 0.0; return 0; }
+	const FVector L = T->GetActorLocation();
+	const FVector2D L2(L.X, L.Y), G2(Goal.X, Goal.Y);
+	OutRemain = FVector2D::Distance(L2, G2);
+	const FPalisade22* X = Palisades22.FindByPredicate([T](const FPalisade22& Y) { return Y.Village == T->Militia22Village && Y.Chunk.IsValid(); });
+	if (!X || T->Militia22Ring <= 0.f) return 0;
+	const bool bInL = FVector2D::Distance(L2, T->Militia22Mid) < T->Militia22Ring, bInG = FVector2D::Distance(G2, T->Militia22Mid) < T->Militia22Ring;
+	if (bInL == bInG) return 0;
+	// (on either side of the ring: through the open gate that makes the shortest way, from a point 3 m before it on its side to 3 m past it)
+	const double Sd = bInL ? -300.0 : 300.0;
+	int32 Best = -1; double Bc = 1e18;
+	for (int32 K = 0; K < X->Gates.Num(); ++K)
+	{
+		if (!RDL22fGateOpen(*X, K)) continue;
+		const FVector2D Gc(X->Gates[K].At.X, X->Gates[K].At.Y), Out = FVector2D(Gc - T->Militia22Mid).GetSafeNormal();
+		const FVector2D Near = Gc + Out * Sd, Far = Gc - Out * Sd;
+		const double Cst = FVector2D::Distance(L2, Near) + 600.0 + FVector2D::Distance(Far, G2);
+		if (Cst < Bc) { Bc = Cst; Best = K; }
+	}
+	if (Best < 0)
+	{
+		// (every gate shut: to its own gate's near side, and no further)
+		const int32 K = X->Gates.IsValidIndex(T->Militia22Gate) ? T->Militia22Gate : 0;
+		if (!X->Gates.IsValidIndex(K)) return 0;
+		const FVector2D Gc(X->Gates[K].At.X, X->Gates[K].At.Y), Out = FVector2D(Gc - T->Militia22Mid).GetSafeNormal(), Near = Gc + Out * Sd;
+		OutAim = FVector(Near.X, Near.Y, L.Z); OutRemain = FVector2D::Distance(L2, Near);
+		return -1;
+	}
+	const FPalisade22::FGate& G = X->Gates[Best];
+	const FVector2D Gc(G.At.X, G.At.Y), Out = FVector2D(Gc - T->Militia22Mid).GetSafeNormal(), Tg(-Out.Y, Out.X);
+	const FVector2D Near = Gc + Out * Sd, Far = Gc - Out * Sd;
+	// (in the passage's way (across it within 60 % of its reach, along it within 3.3 m): through to the far point; else to the near one)
+	const FVector2D Dl = L2 - Gc;
+	if (FMath::Abs(FVector2D::DotProduct(Dl, Tg)) < FMath::Max(G.Reach * 0.6, 80.0) && FMath::Abs(FVector2D::DotProduct(Dl, Out)) < 330.0)
+	{
+		OutAim = FVector(Far.X, Far.Y, L.Z); OutRemain = FVector2D::Distance(L2, Far) + FVector2D::Distance(Far, G2);
+	}
+	else { OutAim = FVector(Near.X, Near.Y, L.Z); OutRemain = Bc; }
+	return 1;
 }
 
 // ================================================================================================ the militiaman
@@ -474,8 +783,9 @@ void ARDTownsfolk::MilitiaArms22()
 ARDMonster* ARDTownsfolk::FindMilitiaFoe22(float Now) const
 {
 	if (!Gen) return nullptr;
-	// (one that struck it just now, wherever it stands)
-	if (ARDMonster* By = Cast<ARDMonster>(WildFleeFrom14.Get()); By && !By->IsDead() && !By->IsAlly() && Now < WildFleeUntil14) return By;
+	FVector Aim; double Rem;
+	// (one that struck it just now, wherever it stands, unless a shut gate stands between)
+	if (ARDMonster* By = Cast<ARDMonster>(WildFleeFrom14.Get()); By && !By->IsDead() && !By->IsAlly() && Now < WildFleeUntil14 && Gen->MilitiaWay22(this, By->GetActorLocation(), Aim, Rem) >= 0) return By;
 	const FVector L = GetActorLocation();
 	ARDMonster* Best = nullptr; float BestD = 1e12f;
 	for (ARDMonster* Mo : Gen->GetMonsters())
@@ -484,23 +794,45 @@ ARDMonster* ARDTownsfolk::FindMilitiaFoe22(float Now) const
 		const FVector M = Mo->GetActorLocation();
 		if (FMath::Abs(M.Z - L.Z) > 600.f || !RDL22fInWatch(this, M, 1.f)) continue;
 		const float D = FVector::Dist2D(M, L);
-		if (D < BestD) { Best = Mo; BestD = D; }
+		if (D >= BestD) continue;
+		// (PR 8's review: one on the other side of the ring with every gate shut is not its to fight: it pushed at the leaf for ever)
+		if (Gen->MilitiaWay22(this, M, Aim, Rem) < 0) continue;
+		Best = Mo; BestD = D;
 	}
 	if (Best) return Best;
 	// (the call to arms: a militiaman of the village fighting within TownGuardCall brings it, as the town's guards (the first test's
-	// militiawoman fought a rat alone for 40 s))
+	// militiawoman fought a rat alone for 40 s)); never a dead one's (PR 8's review)
 	for (const TWeakObjectPtr<ARDTownsfolk>& W : Gen->FightingGuards)
 	{
 		const ARDTownsfolk* O = W.Get();
-		if (!O || O == this || !O->bMilitia22 || !O->IsFighting() || FVector::Dist2D(O->GetActorLocation(), L) > Gen->TownGuardCall) continue;
+		if (!O || O == this || !O->bMilitia22 || O->IsWildDead14() || !O->IsFighting() || FVector::Dist2D(O->GetActorLocation(), L) > Gen->TownGuardCall) continue;
 		ARDMonster* F = O->GuardFoe.Get();
-		if (F && !F->IsDead() && RDL22fInWatch(this, F->GetActorLocation(), 1.25f)) return F;
+		if (F && !F->IsDead() && RDL22fInWatch(this, F->GetActorLocation(), 1.25f) && Gen->MilitiaWay22(this, F->GetActorLocation(), Aim, Rem) >= 0) return F;
 	}
 	return nullptr;
 }
 
+int32 ARDTownsfolk::Militia22StepTo(const FVector& Goal, int32 Kind, float Sp, float Dt, float Now, float Patience, bool& bNoProgress, bool& bMoved)
+{
+	bNoProgress = false; bMoved = false;
+	if (!Gen) return 0;
+	FVector Aim; double Rem;
+	const int32 Way = Gen->MilitiaWay22(this, Goal, Aim, Rem);
+	// (its progress by the way left, not by whether a step moved it: a slide along the logs moves it and gets it nowhere (PR 8's review))
+	if (Kind != Militia22GoalKind) { Militia22GoalKind = Kind; Militia22Best = Rem; Militia22BestAt = Now; }
+	if (Rem < Militia22Best - 50.0) { Militia22Best = Rem; Militia22BestAt = Now; }
+	bNoProgress = Now - Militia22BestAt > Patience;
+	FVector Dv = Aim - GetActorLocation(); Dv.Z = 0.f;
+	if (Way < 0 && Dv.Size() < 60.f) { Militia22BestAt = Now; return Way; }          // (at its side of the shut gate: it waits there)
+	if (!Dv.IsNearlyZero(1.f)) bMoved = StepOnGround14(Dv.GetSafeNormal(), Sp, Dt);
+	return Way;
+}
+
 bool ARDTownsfolk::TickMilitia22(float Dt, float Now)
 {
+	// (PR 8's review: killed in a fight (by her, by lightning), its fight is over: no longer a foe the monsters turn to, a fighter the others
+	// answer, or a sword in its hand)
+	if (bWildDead14 && (bGuardEngaged || GuardFoe.IsValid())) { UAnimationAsset* Keep = CurAnim; EndGuardFight(Now, false); CurAnim = Keep; }
 	// (dead, turned on her by a lock (the ninth phase's rules) or the switch off: the wild people's tick as before)
 	if (!Gen || bWildDead14 || bWildHostile14 || !RDL22fOn()) return false;
 	ARDMonster* Foe = GuardFoe.Get();
@@ -529,18 +861,20 @@ bool ARDTownsfolk::TickMilitia22(float Dt, float Now)
 	}
 	if (!Foe)
 	{
-		// (struck by her, it runs (TickWild14's); else back to its post, straight over the ground)
+		// (struck by her, it runs (TickWild14's); else back to its post over the ground, through an open gate if it is on the ring's other
+		// side; every gate shut, it waits at its side of its own)
 		if (Now < WildFleeUntil14 || Now < WildCowerUntil14) return false;
 		FVector Dp = Post - GetActorLocation(); Dp.Z = 0.f;
 		if (Dp.Size() > 50.f && FaceUntil < Now)
 		{
-			const bool bMoved = StepOnGround14(Dp.GetSafeNormal(), Speed, Dt);
-			Militia22Stuck = bMoved ? 0.f : Militia22Stuck + Dt;
-			// (walled in on its way back for 3 s: put at its post)
-			if (Militia22Stuck > 3.f) { SetActorLocation(Post, false); Militia22Stuck = 0.f; }
-			SetClip(true);
+			bool bNoProg = false, bMoved = false;
+			const int32 Way = Militia22StepTo(Post, 1, Speed, Dt, Now, 4.f, bNoProg, bMoved);
+			// (no nearer for 4 s with a way open: put at its post)
+			if (bNoProg && Way >= 0) { SetActorLocation(Post, false); Militia22GoalKind = 0; }
+			SetClip(bMoved);
 			return true;
 		}
+		Militia22GoalKind = 0;
 		if (CurAnim != IdleAnim && Act == 0 && !bInBed) SetClip(false);
 		return false;
 	}
@@ -557,6 +891,7 @@ bool ARDTownsfolk::TickMilitia22(float Dt, float Now)
 	};
 	if (GuardSwingT >= 0.f)
 	{
+		Militia22GoalKind = 0;          // (striking is getting somewhere)
 		GuardSwingT += Dt;
 		Face(Dv, 360.f);
 		if (!bGuardHitDone && GuardSwingT >= GuardSwingHit)
@@ -575,6 +910,7 @@ bool ARDTownsfolk::TickMilitia22(float Dt, float Now)
 	}
 	if (Gap < 110.f)
 	{
+		Militia22GoalKind = 0;
 		Face(Dv, 420.f);
 		if (Now >= GuardReadyAt && FVector::DotProduct(Dv.GetSafeNormal(), GetActorForwardVector()) > 0.7f)
 		{
@@ -598,9 +934,18 @@ bool ARDTownsfolk::TickMilitia22(float Dt, float Now)
 		SetClip(false);
 		return true;
 	}
-	// (on its way: straight at it, round what stands between as a wild person steps (StepOnGround14))
+	// (on its way: straight at it, round what stands between as a wild person steps (StepOnGround14), through an open gate if it is across
+	// the ring; no way to it (every gate shut) or no nearer for 6 s (pushing at the logs, at a leaf): the fight given up a while (PR 8's review))
 	const float Run = FMath::Max(Gen->TownGuardRunSpeed, 100.f);
-	StepOnGround14(Dv.GetSafeNormal(), Run, Dt);
+	bool bNoProg = false, bMoved = false;
+	const int32 Way = Militia22StepTo(Fl, 2, Run, Dt, Now, 6.f, bNoProg, bMoved);
+	if (Way < 0 || bNoProg)
+	{
+		UE_LOG(LogRDList22f, Log, TEXT("RDMILITIA22 %s gives up on %s (%s)"), *Title, *Foe->GetName(), Way < 0 ? TEXT("the gate is shut") : TEXT("no nearer in 6 s"));
+		EndGuardFight(Now, false); MilitiaArms22();
+		GuardRestUntil = Now + 6.f; Militia22GoalKind = 0;
+		return true;
+	}
 	if (UAnimationAsset* Rc = WorkClip(TEXT("Run"))) PlayAnim(Rc, 1.f);
 	else if (WalkAnim) PlayAnim(WalkAnim, FMath::Clamp(Run / FMath::Max(ClipSpeed, 10.f), 0.8f, 2.4f));
 	return true;

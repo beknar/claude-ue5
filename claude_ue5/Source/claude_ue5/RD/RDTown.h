@@ -211,7 +211,7 @@ public:
 	bool bMilitia22 = false;
 	FVector2D Militia22Mid = FVector2D::ZeroVector;
 	float Militia22Ring = 0.f;
-	int32 Militia22Gate = 0, Militia22Slot = 0;
+	int32 Militia22Gate = 0, Militia22Slot = 0, Militia22Village = -1;
 	/** its arms for the hour: a lantern at night (the first of a pair), its sword otherwise (none while it fights or is dead) */
 	void MilitiaArms22();
 protected:
@@ -231,6 +231,15 @@ private:
 	class ARDMonster* FindMilitiaFoe22(float Now) const;
 	void ShowGuardSword22(bool bShow);
 	float Militia22Stuck = 0.f;
+	/** its way's progress (PR 8's review: a slide along the logs counted as moving): the shortest way left so far and when it was last
+	 *  shortened by 50 cm; reset when its goal changes (Militia22GoalKind: 0 none, 1 its post, 2 a foe) */
+	double Militia22Best = 1e18; float Militia22BestAt = 0.f; int32 Militia22GoalKind = 0;
+	/** a traveller held at a shut palisade gate since (s; -1 none: RDWild10.cpp's TickRoad) */
+	float Gate22WaitSince = -1.f;
+	/** the militiaman's next step toward Goal round its village's ring (through an open gate); returns -1 when there is no way (it goes to
+	 *  its side of its gate and waits there), else its way's kind (0 straight, 1 through a gate); bNoProgress: its way left not shortened
+	 *  by 50 cm in the last Patience seconds; bMoved: it stepped */
+	int32 Militia22StepTo(const FVector& Goal, int32 Kind, float Sp, float Dt, float Now, float Patience, bool& bNoProgress, bool& bMoved);
 	bool bWildHostile14 = false, bWildSwingHit14 = false;
 	float WildSwingT14 = -1.f, WildSwingLen14 = 1.f, WildSwingHit14 = 0.5f, WildNextSwing14 = 0.f, WildBlow14 = 6.f;
 	TWeakObjectPtr<AActor> WildFoe14;

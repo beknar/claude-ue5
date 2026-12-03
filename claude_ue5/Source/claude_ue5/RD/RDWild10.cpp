@@ -479,6 +479,8 @@ FString ARDDungeonGenerator::WildDoorInteract(const FVector& From)
 		// shut her out); the way is chosen while it is shut)
 		if (D.Target < 0.5f && D.Alpha < 0.05f) D.OpenYaw = FVector::DotProduct(From - D.At, D.Out) > 0.f ? -D.OutYaw : D.OutYaw;
 		D.Target = D.Target > 0.5f ? 0.f : 1.f;
+		// (the list of 2026-12-03: a village palisade's gate kept as she leaves it, saved (RDList22f.cpp))
+		if (D.Kind == TEXT("gate")) NotePalisadeGate22(D.Pivot.Get(), D.Target < 0.5f);
 		return TEXT("door");
 	}
 	return FString();
@@ -534,6 +536,9 @@ void ARDTownsfolk::TickRoad(float Dt)
 		FVector D = RoadPath[0] - L; D.Z = 0.f;
 		if (D.Size() < 50.f) { RoadPath.RemoveAt(0); return; }
 		FVector N = L + D.GetSafeNormal() * FMath::Min(Speed * Dt, D.Size());
+		// (the list of 2026-12-03's review: a village palisade's shut gate holds it (it walked through the leaf); after a while it lets
+		// itself through (RDList22f.cpp))
+		if (Gen && Gen->PalisadeGateHolds22(L, N, Gate22WaitSince, GetWorld()->GetTimeSeconds())) { SetClip(false); return; }
 		if (Gen) N.Z = Gen->WildGroundZ(N) + 92.f;
 		SetActorLocation(N, false);
 		const FRotator Want = D.Rotation();
