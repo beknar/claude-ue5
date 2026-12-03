@@ -1038,6 +1038,18 @@ void ARDDungeonGenerator::TickVillageWork22()
 		if (L22Plans <= 0) break;          // (this frame's ways planned: the rest next frame)
 		FRDVillageWork22& W = T->Work22;
 		FVillage22* V = Villages22.Find(W.Village);
+		// (PR 9's run: a grown-up given its trade before the village's places were all laid had a round of two kinds of work (a water carrier's
+		// well and pen, a baker's field and well): topped up to three from the places there now)
+		if (V && W.Role != RDL22gChild && !W.bFilled22)
+		{
+			TSet<uint8> Wk22; for (const uint8 J : W.Jobs) if (RDL22gIsWork(J)) Wk22.Add(J);
+			for (const uint8 Kd : GRDL22gFill)
+			{
+				if (Wk22.Num() >= 3) break;
+				if (!Wk22.Contains(Kd) && V->Spots.ContainsByPredicate([Kd](const FVillageSpot22& S) { return S.Kind == Kd; })) { W.Jobs.Add(Kd); Wk22.Add(Kd); }
+			}
+			W.bFilled22 = Wk22.Num() >= 3;
+		}
 		// (switched off (or its village gone): back to its old post (its way round what stands, while the grid is there; TickWildFarmDay's
 		// straight walk after), its old work)
 		if (!bOn || !V)

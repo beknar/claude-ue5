@@ -71,7 +71,7 @@ inline FString RDTownSpotName(uint8 Kind)
  *  GetVillageWork22); its old post and work, put back when the round is switched off */
 struct FRDVillageWork22
 {
-	bool bHas = false, bOn = false, bFirst = false;
+	bool bHas = false, bOn = false, bFirst = false; bool bFilled22 = false;          // (its round topped up to three kinds of work once the places are there)
 	int32 Village = 0;
 	/** its role (RDList22g.cpp's roles), the state (0 between jobs, 1 going, 2 at work, 3 home), the kind of place of its job now */
 	uint8 Role = 0, State = 0, Job = 255;
