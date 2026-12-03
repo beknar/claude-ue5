@@ -3789,6 +3789,7 @@ private:
 	void UpdateJumpGuard22(APlayerController* PC, bool bPausedNow);
 	/** the list of 2026-12-03 (item 3): her view takes no look input while a map is open (rd.MapLook22 0: as before) */
 	bool bMapLookIgnored22 = false;
+	bool bWildMapZoomSet22 = false;          // (the wilds' map opened once this play: its zoom is kept from then on)
 	void UpdateMapLook22(APlayerController* PC, bool bOpen);
 public:
 	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */

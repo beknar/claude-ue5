@@ -11891,7 +11891,8 @@ def step_map22():
         res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         yield from press("M"); yield from wait(0.6)
         z0 = map_state()["zoom"]
-        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", -0.8, 1.2)
+        # (the town map zooms in only: its first view is the whole town)
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", 0.8, 1.2)
         z1 = map_state()["zoom"]; res["zoom_by_stick"] = [round(z0, 3), round(z1, 3)]
         res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         # (the key while moved: the D-pad held a second)
