@@ -332,7 +332,8 @@ bool ARDDungeonGenerator::IsWildCombat() const
 void ARDDungeonGenerator::OpenWildMap(bool bResetZoom)
 {
 	if (const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0)) WildMapCenter = FVector2D(P->GetActorLocation().X / 100.0, P->GetActorLocation().Y / 100.0);
-	if (bResetZoom || WildMapMpp <= 0.0) WildMapMpp = WildMapOpenMpp;
+	// (the list of 2026-12-03: kept from the last opening, but the first of a play takes the map's own (WildMapMpp's start is no opening's zoom))
+	if (bResetZoom || !bWildMapZoomSet22) { WildMapMpp = WildMapOpenMpp; bWildMapZoomSet22 = true; }
 }
 
 void ARDDungeonGenerator::TickWildMapInput(APlayerController* PC, float Dt)

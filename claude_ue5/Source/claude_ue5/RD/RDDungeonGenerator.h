@@ -2206,7 +2206,7 @@ public:
 	void DrawKnownCaves16(TFunctionRef<void(const FVector2D&)> Draw) const;
 	/** the list of 2026-12-03 (item 9): the landmark towers she has reached, each at its site with its name (RDList22.cpp) */
 	void DrawTowersFound22(TFunctionRef<void(const FVector2D&, const FString&)> Draw) const;
-	/** within 300 m of the landmark standing (WildLandmarkAt), or in its cave: its square found, said and saved (RDList22.cpp) */
+	/** within 300 m of the landmark standing (WildLandmarkAt): its square found, said and saved at once (RDList22.cpp) */
 	void NoteTowerReached22(const FVector2D& HerM);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowersFound22() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void ForgetTowersFound22();
@@ -2806,6 +2806,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") TObjectPtr<UMaterialInterface> TowerViewMat24;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") float TowerCellSize24 = 150.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") int32 TowerCells24 = 14;
+	/** the list of 2026-12-03 (item 20): the facades' materials (concrete, brick, dark metal, a wall with trim, tiles, plaster; 957 towers) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List22") TArray<TObjectPtr<UMaterialInterface>> TowerFacadeMats22;
+	/** the tower's design now (-1: the one of before) and its facade's boxes; set at ApplyTower24, laid by TowerFacade22 (RDList22e.cpp) */
+	int32 TowerDesignNow22 = -1, TowerFacadeBoxes22 = 0;
+	void ApplyTowerDesign22();
+	void TowerFacade22(int32 K, float Z, float Top);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetTowerDesign22() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerDesigns22(int32 Seeds) const;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") float TowerStoreyH24 = 350.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Tower24") int32 TowerCaptureSize24 = 768;
 	/** the windows' pictures as the city is seen (tone mapped, its exposure), not as its light is (HDR) */
@@ -3783,7 +3791,9 @@ public:
 	/** what M does (scripts / tests) */
 	/** (the list of 2026-12-03, item 6: "the zoom size of the overhead map should remain the same the next time the overhead map is called up": opened, the
 	 *  map is centred again on her (the town's on the town) and keeps the zoom it had; C / R3 still brings it back to the first zoom; rd.MapZoomKeep22 0 the old rule) */
-	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") void SetMapOpen(bool bOpen) { if (bOpen && !bMapOpen) { MapPan = FVector2D::ZeroVector; if (!MapZoomKeep22()) MapZoom = 1.f; if (IsWildMapShown()) OpenWildMap(!MapZoomKeep22()); } bMapOpen = bOpen; }
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") void SetMapOpen(bool bOpen) { if (bOpen && !bMapOpen) { MapPan = FVector2D::ZeroVector; if (!MapZoomKeep22()) MapZoom = 1.f; else if (MapZoom > 1.01f) bCenterMapOnHer22 = true; if (IsWildMapShown()) OpenWildMap(!MapZoomKeep22()); } bMapOpen = bOpen; }
+	/** (PR #183's review: a town map opened again at a kept zoom is centred on her, not the town's middle: the HUD sets MapPan from her place) */
+	bool bCenterMapOnHer22 = false;
 	static bool MapZoomKeep22();
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") TArray<ARDMonster*> GetMonsters() const;
 	/** discovered rooms / all rooms (generated) */
@@ -3870,8 +3880,27 @@ private:
 	void UpdateJumpGuard22(APlayerController* PC, bool bPausedNow);
 	/** the list of 2026-12-03 (item 3): her view takes no look input while a map is open (rd.MapLook22 0: as before) */
 	bool bMapLookIgnored22 = false;
-	void UpdateMapLook22(APlayerController* PC, bool bOpen);
+	bool bWildMapZoomSet22 = false;          // (the wilds' map opened once this play: its zoom is kept from then on)
 public:
+	/** (PR #183's review: a possession resets the controller's look counter: the flag goes with it, set again on the next tick) */
+	void ForgetMapLook22() { bMapLookIgnored22 = false; }
+private:
+	void UpdateMapLook22(APlayerController* PC, bool bOpen);
+	/** the list of 2026-12-03 (item 7): the dungeon kept as she leaves it (SaveCarry) and laid again from it as she comes back (BeginPlay,
+	 *  after the session seed is drawn); the rooms she had seen, by set, for RegisterMap's first build of a set (RDList22.cpp) */
+	void KeepDungeon22();
+	void RestoreDungeon22();
+	bool bDungeonRestored22 = false;
+public:
+	/** (the sections read it as they register their maps) */
+	TMap<FIntPoint, TArray<int32>> SeenKeep22;
+	/** the list of 2026-12-03 (item 7), for the tests: what is kept for this dungeon now, "seed|looted|seen|killed|corpses|cells|traps|rings",
+	 *  and whether this play began from a kept dungeon */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetDungeonKeep22() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool WasDungeonRestored22() const { return bDungeonRestored22; }
+	/** the same counts of the dungeon as it is in play */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetDungeonNow22() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void KeepDungeonNow22() { KeepDungeon22(); }
 	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool IsJumpGuardOn22() const { return bJumpGuard22; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetJumpGuardsMade22() const { return JumpGuardsMade22; }

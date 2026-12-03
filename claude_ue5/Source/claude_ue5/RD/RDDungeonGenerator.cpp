@@ -499,6 +499,7 @@ bool ARDDungeonGenerator::SwitchHero(FName Name)
 	APawn* New = GetWorld()->SpawnActor<APawn>(H->PawnClass, T, P);
 	if (!New) return false;
 	PC->Possess(New);
+	ForgetMapLook22();          // (PR #183's review: Possess resets the controller's ignore counters)
 	return true;
 }
 
@@ -1383,7 +1384,9 @@ void ARDDungeonGenerator::UpdateMapScrollInput(APlayerController* PC)
 	const bool bWant = bMapOpen && bTacticalMaps, bWantMouse = bWant && (bTown || WantsMapPointer());
 	// (the list of 2026-12-03, item 3: "when zooming the overhead map with the right joystick, the main view should not change": while a
 	// map is open her view takes no look input at all, whatever the device (RDList22.cpp); paired, the controller counts them)
-	UpdateMapLook22(PC, bWant);
+	// (PR #183's review: only where the map takes the controls (the towns', the wilds', a map with its pointer up); a dungeon's map is an overlay
+	// she fights on under, her mouse turning her view, its stick consumed by the context below where it zooms the map)
+	UpdateMapLook22(PC, bWant && (bTown || IsWildMapShown() || WantsMapPointer()));
 	if (bWant == bMapScrollInput && bWantMouse == bMapMouseInput) return;
 	if (!PC || !PC->GetLocalPlayer()) return;
 	UEnhancedInputLocalPlayerSubsystem* EI = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
@@ -1568,7 +1571,7 @@ void ARDDungeonGenerator::RestartPlay(int32 Seed)
 	if (Blood) Blood->Clear();
 	SoundCounts.Reset(); LastSoundPick.Reset(); SoundR.Initialize(RDSoundSeed);
 	StopMusic();
-	SectionsGenerated = Sections.Num(); SectionsRemoved = 0; MonstersKilled = 0; bMapOpen = false; MapPan = FVector2D::ZeroVector; LastRevealTime = -100.f;
+	SectionsGenerated = Sections.Num(); SectionsRemoved = 0; MonstersKilled = 0; bMapOpen = false; MapPan = FVector2D::ZeroVector; MapZoom = 1.f; bWildMapZoomSet22 = false; LastRevealTime = -100.f;
 	LootedContainers.Reset();
 	Progress.Reset(); TierNotice.Reset(); TierNoticeTime = -100.f;     // (the tiers start again: only tier 1 open)
 	for (ARDMonster* A : Allies) if (A) A->Destroy();
@@ -1923,6 +1926,9 @@ void ARDDungeonGenerator::BeginPlay()
 	if (WaterRingFx) WaterRingFx->RequestCompile(false);
 	if (WildLeavesFx) WildLeavesFx->RequestCompile(false);
 #endif
+	// (the list of 2026-12-03, item 7: the dungeon as she left it, once her hero is known (a new game lays nothing), before any
+	// stream is seeded from the session's seed or any set is built: RDList22.cpp)
+	if (bTownLink && !bTown && !bTower24) RestoreDungeon22();
 	SlashR.Initialize((int32)HashCombine((uint32)SessionSeed, 0x51A5u));
 	MapData.Reset();
 	for (auto It = Sections.CreateIterator(); It; ++It) if (!It->Value) It.RemoveCurrent();

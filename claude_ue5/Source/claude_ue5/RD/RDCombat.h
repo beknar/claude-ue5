@@ -953,6 +953,8 @@ private:
 	TArray<FName> QuickSlots;
 	/** what she took off the bar (not put back by FillQuickSlots); the ability made ready; the first slot shown */
 	TSet<FName> QuickOff;
+	/** the list of 2026-12-03 (PR #182's review): the slot each weapon held when it left her weapons (a death's drop), for its taking back */
+	TMap<FName, int32> QuickHome22;
 	FName ReadyAbility = NAME_None;
 	int32 QuickFirst = 0;
 	void UpdateQuickFirst();

@@ -9,6 +9,8 @@
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDWild.h"
+#include "RD/RDSection.h"
+#include "Engine/StaticMesh.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputMappingContext.h"
 #include "InputAction.h"
@@ -67,7 +69,7 @@ void ARDDungeonGenerator::UpdateJumpGuard22(APlayerController* PC, bool bPausedN
 	{
 		EI->AddMappingContext(JumpGuardContext22, 1000);
 		++JumpGuardsMade22;
-		// (a jump begun in the frame the panel opened is ended at once)
+		// (a held jump's rise is let go (a jump already begun is not taken back: the panels that pause the game keep it from beginning))
 		if (ACharacter* Ch = Cast<ACharacter>(PC->GetPawn())) Ch->StopJumping();
 	}
 	else
@@ -141,3 +143,133 @@ void ARDDungeonGenerator::ForgetTowersFound22()
 {
 	if (URDGameInstance* GI = URDGameInstance::Of(this)) GI->TowersFound22.Reset();
 }
+// ================================================================================================ PR 3: a dungeon kept (item 7)
+static TAutoConsoleVariable<int32> CVarRDKeepDungeon22(TEXT("rd.KeepDungeon22"), 1,
+	TEXT("The list of 2026-12-03 (item 7): 1 = a dungeon left for the town comes back as she left it (its seed, looted, seen, killed, sprung); 0 = new each visit, as before"));
+
+static FString RDL22KeepKey(const FString& DungeonKey) { return DungeonKey.IsEmpty() ? FString(TEXT("@castle")) : DungeonKey; }
+
+void ARDDungeonGenerator::KeepDungeon22()
+{
+	URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI || bTown || bTower24 || !bTownLink || CVarRDKeepDungeon22.GetValueOnGameThread() == 0) return;
+	FRDDungeonSave& D = GI->Dungeons.FindOrAdd(RDL22KeepKey(DungeonKey));
+	D.Seed22 = SessionSeed;
+	D.Looted22 = LootedContainers.Array();
+	D.Seen22.Reset();
+	for (const TPair<FIntPoint, FRDSectionMap>& M : MapData)
+		for (int32 I = 0; I < M.Value.Rects.Num(); ++I) if (M.Value.Rects[I].bDiscovered) D.Seen22.Add(FIntVector(M.Key.X, M.Key.Y, I));
+	// (sets not built now but seen before, still waiting in the keep: kept as they were)
+	for (const TPair<FIntPoint, TArray<int32>>& K : SeenKeep22)
+		if (!MapData.Contains(K.Key)) for (const int32 I : K.Value) D.Seen22.Add(FIntVector(K.Key.X, K.Key.Y, I));
+	D.Killed22.Reset(); D.Consumed22.Reset(); D.CorpseKeys22.Reset(); D.CorpseAt22.Reset();
+	for (const TPair<FIntPoint, FRDSectionProgress>& P : Progress)
+	{
+		for (const int32 K : P.Value.Killed) D.Killed22.Add(FIntVector(P.Key.X, P.Key.Y, K));
+		for (const int32 K : P.Value.Consumed) D.Consumed22.Add(FIntVector(P.Key.X, P.Key.Y, K));
+		for (const TPair<int32, FTransform>& C : P.Value.Corpses) { D.CorpseKeys22.Add(FIntVector(P.Key.X, P.Key.Y, C.Key)); D.CorpseAt22.Add(C.Value); }
+	}
+	D.Cells22 = CellsOpened.Array(); D.Pickups22 = TakenPickups.Array(); D.Fixtures22 = UsedFixtures.Array(); D.Arenas22 = ArenasWon.Array();
+	D.Vaults22 = VaultsOpened.Array(); D.Shelves22 = ShelvesSearched.Array(); D.Rubble22 = RubbleCleared16.Array(); D.Ankh22 = AnkhRevealed.Array();
+	D.Spent22.Reset(); D.SpentHow22.Reset();
+	for (const TPair<FIntVector, uint8>& T : SpentTraps) { D.Spent22.Add(T.Key); D.SpentHow22.Add(T.Value); }
+	D.PadRings22 = PadRingsTaken;
+	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s kept: seed %d, %d looted, %d seen, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), D.Seed22,
+		D.Looted22.Num(), D.Seen22.Num(), D.Killed22.Num(), D.CorpseKeys22.Num(), D.Spent22.Num());
+}
+
+void ARDDungeonGenerator::RestoreDungeon22()
+{
+	bDungeonRestored22 = false;
+	URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI || CVarRDKeepDungeon22.GetValueOnGameThread() == 0) return;
+	// (a new game, or a hero switched: BeginTownPlay's NewGame empties Dungeons after this; nothing to lay then)
+	if (GI->GameHero != CurrentHero || GI->GamesStarted == 0) return;
+	const FRDDungeonSave* D = GI->Dungeons.Find(RDL22KeepKey(DungeonKey));
+	if (!D || D->Seed22 == 0) return;
+	SessionSeed = D->Seed22;
+	for (const FIntVector& K : D->Looted22) LootedContainers.Add(K);
+	SeenKeep22.Reset();
+	for (const FIntVector& K : D->Seen22) SeenKeep22.FindOrAdd(FIntPoint(K.X, K.Y)).AddUnique(K.Z);
+	for (const FIntVector& K : D->Killed22) { FRDSectionProgress& P = Progress.FindOrAdd(FIntPoint(K.X, K.Y)); P.Coord = FIntPoint(K.X, K.Y); P.Killed.AddUnique(K.Z); }
+	for (const FIntVector& K : D->Consumed22) Progress.FindOrAdd(FIntPoint(K.X, K.Y)).Consumed.AddUnique(K.Z);
+	for (int32 I = 0; I < D->CorpseKeys22.Num() && I < D->CorpseAt22.Num(); ++I)
+		Progress.FindOrAdd(FIntPoint(D->CorpseKeys22[I].X, D->CorpseKeys22[I].Y)).Corpses.Add(D->CorpseKeys22[I].Z, D->CorpseAt22[I]);
+	for (const FIntVector& K : D->Cells22) CellsOpened.Add(K);
+	for (const FIntVector& K : D->Pickups22) TakenPickups.Add(K);
+	for (const FIntVector& K : D->Fixtures22) UsedFixtures.Add(K);
+	for (const FIntVector& K : D->Arenas22) ArenasWon.Add(K);
+	for (const FIntVector& K : D->Vaults22) VaultsOpened.Add(K);
+	for (const FIntVector& K : D->Shelves22) ShelvesSearched.Add(K);
+	for (const FIntVector& K : D->Rubble22) RubbleCleared16.Add(K);
+	for (const FIntVector& K : D->Ankh22) AnkhRevealed.Add(K);
+	for (int32 I = 0; I < D->Spent22.Num() && I < D->SpentHow22.Num(); ++I) SpentTraps.Add(D->Spent22[I], D->SpentHow22[I]);
+	for (const int32 R : D->PadRings22) PadRingsTaken.AddUnique(R);
+	bDungeonRestored22 = true;
+	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s laid again: seed %d, %d looted, %d seen, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), SessionSeed,
+		D->Looted22.Num(), D->Seen22.Num(), D->Killed22.Num(), D->CorpseKeys22.Num(), D->Spent22.Num());
+}
+
+FString ARDDungeonGenerator::GetDungeonKeep22() const
+{
+	const URDGameInstance* GI = URDGameInstance::Of(this);
+	const FRDDungeonSave* D = GI ? GI->Dungeons.Find(RDL22KeepKey(DungeonKey)) : nullptr;
+	if (!D) return TEXT("none");
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d"), D->Seed22, D->Looted22.Num(), D->Seen22.Num(), D->Killed22.Num(), D->CorpseKeys22.Num(), D->Cells22.Num(), D->Spent22.Num(), D->PadRings22.Num());
+}
+
+FString ARDDungeonGenerator::GetDungeonNow22() const
+{
+	int32 Seen = 0, Killed = 0, Corpses = 0;
+	for (const TPair<FIntPoint, FRDSectionMap>& M : MapData) for (const FRDMapRect& R : M.Value.Rects) Seen += R.bDiscovered ? 1 : 0;
+	for (const TPair<FIntPoint, FRDSectionProgress>& P : Progress) { Killed += P.Value.Killed.Num(); Corpses += P.Value.Corpses.Num(); }
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d"), SessionSeed, LootedContainers.Num(), Seen, Killed, Corpses, CellsOpened.Num(), SpentTraps.Num(), PadRingsTaken.Num());
+}
+// ================================================================================================ PR 3: the caves' rocks (item 10)
+static TAutoConsoleVariable<int32> CVarRDCaveRocks22(TEXT("rd.CaveRocks22"), 1,
+	TEXT("The list of 2026-12-03 (item 10): 1 = the caves' large rocks collide (a set built after it changes); 0 = none, as before"));
+bool RDCaveRocks22() { return CVarRDCaveRocks22.GetValueOnGameThread() != 0; }
+bool RDCave22IsRock(const UStaticMesh* M)
+{
+	// (a rock of the kit's dressing taller than her step (45 cm): the clusters and pebbles under it, which she steps over, and the shrubs stay as they
+	// were (made solid at 30 cm, the small clusters laid a tile apart over every room held her in each walk of 868 cave21walk))
+	if (!M || !M->GetName().Contains(TEXT("rock"), ESearchCase::IgnoreCase)) return false;
+	return M->GetBoundingBox().GetSize().Z > 45.0;
+}
+
+bool ARDSection::CaveRockTileOk22(int32 J, const FIntPoint& Tl) const
+{
+	// (against the room's wall: a tile next to it is not walkable; clear of its openings: no walkable tile of another room or tunnel
+	// within two tiles; nothing laid on it or beside it)
+	auto In = [&](int32 X, int32 Y) { return X >= 0 && Y >= 0 && X < N && Y < N; };
+	const int32 T0 = Tl.Y * N + Tl.X;
+	if (!In(Tl.X, Tl.Y) || (Blocked.IsValidIndex(T0) && Blocked[T0])) return false;
+	bool bWall = false;
+	for (int32 Dy = -2; Dy <= 2; ++Dy)
+		for (int32 Dx = -2; Dx <= 2; ++Dx)
+		{
+			if (Dx == 0 && Dy == 0) continue;
+			const int32 X = Tl.X + Dx, Y = Tl.Y + Dy; const bool bNear = FMath::Abs(Dx) <= 1 && FMath::Abs(Dy) <= 1;
+			if (!In(X, Y)) { bWall |= bNear; continue; }
+			const int32 T = Y * N + X; const bool bWalk = IsWalkable(FIntPoint(X, Y));
+			if (bNear && !bWalk) bWall = true;
+			if (bWalk && Owner.IsValidIndex(T) && Owner[T] != J) return false;
+			if (bNear && Blocked.IsValidIndex(T) && Blocked[T]) return false;
+		}
+	return bWall;
+}
+
+FVector ARDSection::CaveRockWallWay22(const FIntPoint& Tl) const
+{
+	FVector Way = FVector::ZeroVector;
+	for (int32 Dy = -1; Dy <= 1; ++Dy)
+		for (int32 Dx = -1; Dx <= 1; ++Dx)
+		{
+			if (Dx == 0 && Dy == 0) continue;
+			const int32 X = Tl.X + Dx, Y = Tl.Y + Dy;
+			if (X < 0 || Y < 0 || X >= N || Y >= N || !IsWalkable(FIntPoint(X, Y))) Way += FVector((float)Dx, (float)Dy, 0.f).GetSafeNormal();
+		}
+	// (in the world's axes: the set's tiles run along the world's X and Y)
+	return Way.GetSafeNormal2D();
+}
+

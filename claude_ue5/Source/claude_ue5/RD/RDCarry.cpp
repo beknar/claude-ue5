@@ -196,7 +196,7 @@ void URDCombatComponent::RestoreState(const FRDCarry& C)
 	if (!C.ReadyAbility22.IsNone() && QuickSlots.Contains(C.ReadyAbility22)
 		&& (IsQuickItem(C.ReadyAbility22) ? GetItemCount(QuickItemOf(C.ReadyAbility22)) > 0 : GetAbilities().Contains(C.ReadyAbility22)))
 		ReadyAbility = C.ReadyAbility22;
-	InvTab = C.InvTab22; AssignSlot = C.AssignSlot22;
+	InvTab = ((C.InvTab22 % NumTabs) + NumTabs) % NumTabs; AssignSlot = FMath::Max(C.AssignSlot22, 0);          // (PR #182's review: kept within the tabs)
 	UpdateQuickFirst();
 	UpdateWalkSpeed();
 	// ---- her summons: called to her side once she stands in this level (the generator's TickCarrySummons)

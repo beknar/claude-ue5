@@ -183,7 +183,7 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 		const FRDPiece* TopP = Generator->Piece(TEXT("Heaven.TowerTop"));
 		if (!Mid) return;
 		const float Fx = Nx * M / FMath::Max((float)Mid->Size.X, 1.f), Fy = Ny * M / FMath::Max((float)Mid->Size.Y, 1.f);
-		const int32 Floors = 4 + (int32)(B.Seed % 7u);
+		const int32 Floors = RDTowerFloors22(B.Seed) - 1;          // (the list of 2026-12-03: the design's floors, as the tower level's; RDList22e.cpp)
 		float Z = Top + 30.f;
 		const float Step = FMath::Max((float)Mid->Size.Z - 22.f, 100.f);
 		// (the list of 2026-12-01: "some corners, floors, and panels in heaven have shimmering aberrations": each storey's piece overlaps the

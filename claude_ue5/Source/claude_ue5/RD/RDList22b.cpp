@@ -4,6 +4,7 @@
 //  - item 14: the houses' doors in a material of their own (the door's leaf takes its piece's Material: AddTownDoor; 957 doors)
 
 #include "RD/RDTown.h"
+#include "RD/RDList22.h"
 #include "RD/RDSection.h"
 #include "HAL/IConsoleManager.h"
 
@@ -22,6 +23,8 @@ uint8 RDHeavenFacing22(uint8 Kind, uint32 Seed)
 	static const uint8 Shops[] = { 10, 12, 13, 14, 9, 15 };
 	static const uint8 Blocks[] = { 7, 8, 13, 14, 7 };              // (offices, towers, the research facility: concrete above all)
 	const uint32 H = Seed * 2654435761u >> 7;          // (the seed mixed: its low bits alone follow the plan's draws)
+	// (the list of 2026-12-03, item 20: a skyscraper wears its design's facing, as its tower level its facade)
+	if (Kind == TK_SkyTower) if (const FRDTowerDesign22* D = RDTowerDesignOf22(RDTowerDesign22(Seed))) return D->Facing;
 	switch (Kind)
 	{
 	case TK_Home: return Homes[H % UE_ARRAY_COUNT(Homes)];
