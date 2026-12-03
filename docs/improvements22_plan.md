@@ -157,6 +157,16 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 4: the towns' looks (items 14, 15)
 
+- **What it found**: Heaven's buildings in all nine facings (homes in five: brick, plaster, stucco, painted, a facade's plaster; shops and blocks in theirs),
+  every wall piece of the nine textured (`M_HV_Surface22`), the roads' asphalt grained (a step of 8.2); each home's wall in its picture at
+  9 m grained at 3 % of its brightness or more. The draw first gave the homes only three facings (the seed times a constant kept its
+  pattern: a CRC draws them all), and a facing the level has no pieces for falls back to the three of before. The doors: darker stains
+  read the same as plain on the houses' dark walls in shade, and the thatch house's door is a curtain of thatch whose frame alone is wood
+  (a capture of the three side by side): the doors are painted (timber green, stone blue) and the thatch house's is the timber door's
+  planks painted red in its own box; told by hue from their walls at noon in clear weather, the thatch houses' 0.12 against 0.05 plain
+  (0.16 to 0.24 against 0.01 in the run before), the timber's 0.07 against 0.02, the stone's 0.11 against 0.06. The wilds' farmsteads
+  and villages lay the same doors.
+
 - **Heaven's surfaces**: a world-aligned master (`M_HV_Surface22`: base colour, normal and ORM sampled in world space by the face's
   normal, a tint and a tile size) and its instances from the packs' textures: plaster facades and white and red plaster (BalkanStreet),
   stucco and the wall with a trim (Checkpoint), concrete and brick (Mod_Building_01, BalkanStreet), painted and tiled walls
@@ -167,6 +177,11 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   materials with a tint, or the reinforced door's leaf), measured in pictures of each style's door against its wall by contrast.
 - Tests: `884 looks22 -Light` (pictures of Heaven's streets by day, each style, the material on each piece read back; the doors'
   contrast in each style), `884 heaven,heaven19_fps -Light` (the frame rate in the same place before and after).
+- **Its review (before the PR)**: a level without the new facings' pieces would have laid Heaven's buildings with no walls (they fall back
+  now); `957 facings` deleted and remade meshes the open level used (made once now); the wilds' houses laid their doors from the piece
+  directly and kept the old ones (they take the painted ones); the doors' test averaged the three kinds and could pass with the thatch door
+  unpainted (it reads each kind, the thatch house's above all); a door the stage painted nothing on is an error. `hk.materials()` is shared:
+  the fortress's office tiers wear the same concrete and brick, textured now (`868 fortress26` run with this list's changes).
 
 ### PR 5: the lifts (items 12, 18, 19)
 

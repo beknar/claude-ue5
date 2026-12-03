@@ -170,6 +170,14 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
   - **A rule that leaves a piece out must win over a copy that brings it in**: the office's cork board was copied in before the "left out" list ran, and stood on no wall.
 - **PR #135's review**: a test that excuses a thing by its mesh's name excuses every piece made from that mesh. The armoury's swords to take were left out of "castle left" as `SM_Sword_*`, and the castle's wall swords are `SM_Sword_1` too: one come back would have passed. The pickups are told by their component's tag (`RDPickup`). A test's limit is loosened only by a measure that needed it: the chase's 3.5 m had no run behind it (1.4 m measured).
 
+## The list of 2026-12-03: the walls' surfaces and facings (PR 4: `957 surfaces,facings`, `RD/RDList22b.cpp`, `884 looks22`)
+
+- **A draw by a seed times a constant keeps the seed's own pattern**: `Seed * 2654435761 >> 7` modulo six gave Heaven's 56 homes only the
+  even places of six (brick, stucco, a facade's plaster). A CRC of the seed draws every facing (all nine in the town, five for the homes).
+- **A texture's grain is read against its brightness**: a brick wall plainly bricks in its picture read a step of 2.0 grey levels at 9 m
+  and a shaded wall 0.9; against the wall's brightness every facing read 0.04 or more, a flat colour 0. Set the hour and the weather
+  before a picture that is compared with another (a cloud between two builds moved a wall from 3 to 17).
+
 ## The list of 2026-12-01: looks and lifts (`954 heaven`, `RD/RDHeaven20.cpp`, `RD/RDTower24.cpp`, `884 shimmer21,cars21,lift21,tower21`)
 
 - **A size read from a mesh is in the mesh's axes**: the cars face +Y in their meshes and their Adjust turns them; a size written from the mesh's bounds turned every car a quarter, the 12.4 m bus read 288 cm long, and the traffic laid no bus and parked it in a car's bay. Read a piece's size through its Adjust.
