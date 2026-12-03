@@ -2047,6 +2047,30 @@ public:
 	/** the walls laid, "village|x|y|z bottom|z top|pad z|land z|land x|land y" (cm; the land read 1.2 m out from the pad's edge) */
 	TArray<FString> TerraceWallLines15;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetTerraceWallLines15() const { return TerraceWallLines15; }
+	// ---- the list of 2026-12-03 (item 8, PR 9: RDList22g.cpp): the villages' work (rd.VillageWork22)
+	/** a place of work in a village: its kind (RDList22g.cpp's: well, chop, anvil, oven, field, pen, bench, cart, chat, fish), where one
+	 *  stands to work there (cm, on the ground), facing Yaw, and who has it */
+	struct FVillageSpot22 { uint8 Kind = 0; FVector At = FVector::ZeroVector; float Yaw = 0.f; TWeakObjectPtr<class ARDTownsfolk> By; };
+	/** a terraced village's work: its places, its houses (the smith's and the elder's by their index among its houses), whether water is
+	 *  near, and the ground walked between them (cells of 50 cm from GridO, GridN a side, 1 where something stands; read again every 30 s) */
+	struct FVillage22
+	{
+		FString Name; FVector2D Mid = FVector2D::ZeroVector; TWeakObjectPtr<ARDWildChunk> Chunk; TArray<FVillageSpot22> Spots;
+		int32 Houses = 0, SmithHouse = -1, ElderHouse = -1; bool bWater = false;
+		FVector2D GridO = FVector2D::ZeroVector; int32 GridN = 0; float GridAt = -1e9f; TArray<uint8> Block;
+	};
+	TMap<int32, FVillage22> Villages22;
+	/** its places of work and their pieces, after the village's pieces and tables (by its id's own stream) */
+	void LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& P);
+	/** a villager's role by its household and the village's id, its round on it (ARDTownsfolk::Work22); Body 0 a man, 1 a woman, 2 a child */
+	void SetVillageRole22(class ARDTownsfolk* T, const FRDWildPlace& P, int32 HouseK, int32 K, int32 Body);
+	/** each villager's round: its next job, its way there round what stands, its work, home at evening (TickWildFarmDay's night kept) */
+	void TickVillageWork22();
+	/** a test's: the village's people at work, "actor|title|role|state|job|spot|to x|to y|jobs done|kinds done|reached|put there|stopped
+	 *  short|play runs|least s|most s|x|y|z|asleep|indoors|dormant|clip|round|s left" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageWork22(const FString& Village) const;
+	/** a test's: the village's places, "kind|x|y|z|yaw|taken by", then "grid|cells|blocked|built at|smith's house|elder's house" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageSpots22(const FString& Village) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetVillageTerraces15(FVector2D AtM) const;
 	// ---- the list of 2026-11-20's ninth phase (RDList15h.cpp): the caves under the landmark towers (item 23)
 	/** the cave level (935): every landmark tower's cave is this one level, its key ("cave:<i>_<j>", the tower's 6 km cell) and its

@@ -125,6 +125,7 @@ void ARDDungeonGenerator::LayVillageHousehold15(ARDWildChunk* C, const FRDWildPl
 		WildVillageFolk15.Add(T);
 		// (killed in this game, it lies dead: its key from the village's id and its house (kind 3: a village's household))
 		KeepWildFolk14(T, WildFolkKey14(3, ((int64)P.Id << 4) | (HouseK & 15), K));
+		SetVillageRole22(T, P, HouseK, K, Body);          // (the list of 2026-12-03: its role and round of work, RDList22g.cpp)
 	}
 }
 
@@ -140,6 +141,7 @@ void ARDDungeonGenerator::TickVillageFolk15()
 		const int32 Hi = C->Houses.IndexOfByPredicate([&Q](const ARDWildChunk::FHouse& H) { return FVector::Dist2D(H.RoomC15, Q.RoomC) < 10.f; });
 		if (Hi >= 0) { LayVillageHousehold15(C, Q.P, Q.HouseK, Hi); break; }
 	}
+	TickVillageWork22();          // (the list of 2026-12-03: the villagers' rounds of work, RDList22g.cpp)
 	// (once a second: a wild person beyond 250 m of her stops its day (no tick); its body is left to pose as the engine poses what is seen
 	// (PR #100's review: its skeletal tick switched off too, a village laid off screen and looked at from 300 m stood in its reference
 	// pose); the dead are left alone (their death pose is set on their first tick). Every kind of the wilds' people, not the villagers

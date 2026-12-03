@@ -88,7 +88,8 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 			if (FVector::Dist2D(L, WildDoorOut) < 150.f || ++HomeFails > 3) { SetActorLocation(WildIn); bWildIndoors = true; HomeFails = 0; }
 			else Path.Add(WildDoorOut);
 		}
-		else if (!bHome && FVector::Dist2D(L, Post) > 120.f)
+		// (a villager at its round of work is walked by it (RDList22g.cpp))
+		else if (!bHome && !Work22.bOn && FVector::Dist2D(L, Post) > 120.f)
 		{
 			if (++HomeFails > 3) { SetActorLocation(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 92.f)); HomeFails = 0; }
 			else Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f));
