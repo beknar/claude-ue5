@@ -10,7 +10,7 @@
         WallWindow2, Doorway, Parapet; Door, Floor, Pillar, Roof, RoofUnit shared), each window piece's see-through copy (<piece>.See21, as
         954 glass) too; the town chooses a building's facing by its kind (RDList22b.cpp). Run after 908 and 954 glass; then 869.
     957_improvements22.py doors      PR 4 on brokenspire: the medieval houses' doors stained dark (item 14): the thatch and timber houses' door
-        pieces (Town.Thatch_Door, Town.Timber_Door) and the stone houses' (Town.Stone_Door) point at a copy of their mesh (SM_<name>_D22)
+        pieces (Town.Thatch_Door, Town.Timber_Door) and the stone houses' (Town.Stone_Door) each get "<piece>.D22", a copy of its mesh (SM_<name>_D22)
         whose slots are instances of the door's own materials with their "Base Color -Tint" darkened toward a stain (HouseForge's materials
         go through material attributes: nothing feeds their base colour pin to dye); a slot with no tint keeps its material.
     957_improvements22.py lifts      PR 5 (the lifts) on brokenspire and heaven_tower: the lifts' cars' box (the engine's cube) and materials
@@ -145,10 +145,16 @@ def doors(g):
     for k, (col, amt) in DOORS.items():
         p = pcs.get(unreal.Name(k))
         if not p or not p.mesh: REPORT.append(f"doors: no {k}"); continue
+        # (the piece keeps its own mesh (a first run of this part had pointed it at the copy: put back); the stained copy is "<piece>.D22",
+        # which the door's leaf takes while rd.DoorMat22 is on)
+        if p.mesh.get_name().endswith("_D22"):
+            sp = eal.get_metadata_tag(p.mesh, "Source22"); src = unreal.load_asset(sp) if sp else None
+            assert src, ("no source for", p.mesh.get_name()); p.set_editor_property("mesh", src)
+        p.set_editor_property("material", None)
         cm, done = stained_mesh(p.mesh, col, amt, k.split(".")[-1])
-        p.set_editor_property("mesh", cm); p.set_editor_property("material", None)
-        add[k] = p
-        REPORT.append(f"doors: {k} -> {cm.get_name()} (slots stained {done})")
+        pd = unreal.RDPiece(); pd.import_text(p.export_text()); pd.set_editor_property("mesh", cm)
+        add[k] = p; add[k + ".D22"] = pd
+        REPORT.append(f"doors: {k} ({p.mesh.get_name()}) + {k}.D22 -> {cm.get_name()} (slots stained {done})")
     set_pieces(g, add)
 
 
