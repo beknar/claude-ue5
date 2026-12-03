@@ -127,8 +127,12 @@ void URDCombatComponent::AddAbilityToQuickBar(FName Ability)
 	if (!Generator || !Generator->bQuickSlots) return;
 	const FName Entry(*(TEXT("@") + Ability.ToString()));
 	if (QuickSlots.Contains(Entry)) return;
-	const int32 Free = QuickSlots.IndexOfByPredicate([](const FName& N) { return N.IsNone(); });
-	AssignQuickEntry(Free >= 0 ? Free : QuickSlots.Num(), Entry);
+	// (the list of 2026-12-03, PR #182's review: slot one is her first weapon's: the first free slot from slot two)
+	extern bool RDSlotOne22();
+	const int32 From = RDSlotOne22() && !FirstQuickWeapon22().IsNone() ? 1 : 0;
+	int32 Free = -1;
+	for (int32 I = From; I < QuickSlots.Num() && Free < 0; ++I) if (QuickSlots[I].IsNone()) Free = I;
+	AssignQuickEntry(Free >= 0 ? Free : FMath::Max(QuickSlots.Num(), From), Entry);
 }
 
 TArray<FString> URDCombatComponent::GetSecondaryLines() const
