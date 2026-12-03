@@ -6,6 +6,7 @@
 #include "RD/RDTown.h"
 #include "RD/RDSection.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/Crc.h"
 
 static TAutoConsoleVariable<int32> CVarRDFacings22(TEXT("rd.Facings22"), 1,
 	TEXT("The list of 2026-12-03 (item 15): 1 = Heaven's buildings in nine facings by their kind (a town built after it changes); 0 = the three of before by seed"));
@@ -21,7 +22,9 @@ uint8 RDHeavenFacing22(uint8 Kind, uint32 Seed)
 	static const uint8 Homes[] = { 9, 10, 11, 12, 15, 9 };          // (brick houses: twice among the six)
 	static const uint8 Shops[] = { 10, 12, 13, 14, 9, 15 };
 	static const uint8 Blocks[] = { 7, 8, 13, 14, 7 };              // (offices, towers, the research facility: concrete above all)
-	const uint32 H = Seed * 2654435761u >> 7;          // (the seed mixed: its low bits alone follow the plan's draws)
+	// (PR 4's run: the seed times a constant, shifted, drew only even places of the six for Heaven's 56 homes (brick, stucco, a facade's
+	// plaster): a CRC of the seed draws them all)
+	const uint32 H = FCrc::MemCrc32(&Seed, sizeof(Seed), 0x22F);
 	switch (Kind)
 	{
 	case TK_Home: return Homes[H % UE_ARRAY_COUNT(Homes)];
