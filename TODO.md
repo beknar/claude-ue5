@@ -479,6 +479,10 @@ Built and tested (`868`'s `finalboss`); still to test or do:
   slope or the tunnel's floor strip there, not found. The other 45 walks of the three sets reach their ends. The walks held change from run
   to run on the same seed (42 to 50 walks a run, 1 to 4 held, flat tunnels among them: one in the start set in the run of 2026-12-03 07:04);
   every place she stopped was 49 m or more from a solid rock (`rock_cm`), so the caves' rocks are not it.
+- **A villager's way can clip a tree's box** (`888 villagework22 -Light`, the list of 2026-12-03's PR 9): once in a run a farmer crossing
+  Windholt was sampled inside a box no piece of the village owns (most likely a tree's trunk from a chunk laid after the village's grid was
+  built: the grid is built again only when the chunks round it change). The step allows one such sample in 2000 going samples and
+  records it; a piece's own box never.
 - **Trees on the coarse chunks** stand up to 1.45 m over or 1.62 m under the drawn ground beyond 250 m (95 % within 21 cm): sinking a far plant to the coarse surface would close it.
 
 - [ ] **New ground costs the drawing a frame:** a chunk is made in steps since 2026-11-07 (`888 build7`: the game thread's making at most 9.3 ms of a frame, its longest step 6 ms, against 14.7 ms for a whole chunk in one go; the 45 to 72 ms written here before were chunks she is put on, cooked at once). The frames with making are still 12 to 16 ms longer than those without, and stat unit's threads put that in the drawing: the render thread 40 to 62 ms against 29 to 33, the GPU 33 to 59 against 28 to 31 (the editor's view at 2440 x 1616 on the RTX 3060, flying 100 m/s over new ground). What of a new chunk costs the GPU (its shadows, the plants' first frames, the ground's upload) is not measured yet; measure it in the packaged game too.
