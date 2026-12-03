@@ -551,6 +551,17 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A militiaman killed in a fight stays in it** unless his death ends it: monsters went on striking his body and the others answered his
   call to arms. His death ends the fight and drops his sword; his kill is kept by key.
 
+## The villages at work (the list of 2026-12-03, PR 9: `RD/RDList22g.cpp`, `888 villagework22`)
+
+- **A body moved by a sweep stops on everything**: the villagers on their rounds were moved with their capsule swept (`BlockAllDynamic`,
+  4 cm over the computed ground) and stopped on each other and on the drawn ground at a terrace ramp's foot: 437 of 2515 arrivals were puts.
+  Moved without the sweep, a ball at chest height checking the way and a wait for a villager standing in it: 2 of 2281.
+- **A place always taken is a kind never worked**: one oven for 17 people with it in their round, three carts for 17, three pens for 21:
+  in 12 minutes some never caught a free turn. A villager books the next turn at a place of a kind it has not worked yet.
+- **A grid rebuilt in one frame is a hitch**: every piece's ground height read anew every 30 s for every loaded village; built over frames
+  (2.5 ms at most), only when the chunks round it change and only for a village with someone awake.
+- **A record keyed by a title keeps one of many**: "the rounds" by title kept one villager's of each trade; a check reads each villager's.
+
 ## The wilds' closed buildings emptied (the user's of 2026-11-30: `RD/RDList30.cpp`, `888 far30w`)
 
 - **A farm building's shared batches are hidden whole while she is isolated** (their middle is the farm's): its floor, oven and fireplace lifted up there in those batches were not seen, and she stood over the clouds (w30b's barn). Up there the shell's whole copy (floor too) is laid, solid.

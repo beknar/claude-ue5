@@ -268,6 +268,16 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 
 ### PR 9: the villages' work (item 8, part 2)
 
+- **What it found**: Windholt (the terraced village nearest Brokenspire): its places of work (well 4, cart 3, talk 10, benches 2,
+  woodpile 2, oven 3, anvil 1, fields 8, pen 3), none on a house's pad or within 2 m of another; its 50 people (31 grown-ups in 7 trades and
+  the elder, 19 children); over 12 minutes of the game's time (3 real at x4) every grown-up worked three kinds or more (a farmer cart, field,
+  pen and well; the smith anvil, cart, woodpile and well), 2281 places reached and 2 puts, no villager standing on its walk clip, none
+  walked through a piece or water, the children at play; at 21:30 all 50 indoors and asleep; with `rd.VillageWork22 0` all 50 back at their
+  old posts on their old clips in 4 s. The grid built over 2 frames, 4 ms in all (2.5 ms the most in a frame).
+- **Its review (before the PR)**: villagers walked in place after a glide, the grid's rebuild was a hitch, a path had no reachability test,
+  water and doorways were not in the grid or the places' rules, the switch-off and the obstacles were not measured; its runs found the puts
+  (the capsule's sweep) and the places always taken (all fixed, measured).
+
 - **A round of work for each villager**: a role by household (farmer, woodcutter, smith, baker, herder, fisher where water is near, the
   elder, children), work spots laid in the village (the well, a woodpile, an anvil, an oven, the fields beyond the houses, the pens), a
   day of jobs from the city's round at a smaller scale (each job a spot, a clip and a time), walked over the wilds' ground; asleep at
