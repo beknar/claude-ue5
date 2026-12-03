@@ -10201,10 +10201,13 @@ def palisade22_lines(x_m, y_m, km=0.6):
         f = str(l).split("|")
         if f[0] == "palisade":
             out["pal"] = {"id": int(f[1]), "name": f[2], "x": float(f[3]), "y": float(f[4]), "r": float(f[5]), "terr_r": float(f[6]), "pieces": int(f[7]),
-                          "gates": int(f[8]), "mesh": f[9], "len": float(f[10]), "h": float(f[11]), "militia": int(f[12])}
+                          "gates": int(f[8]), "mesh": f[9], "len": float(f[10]), "h": float(f[11]), "militia": int(f[12]), "open": int(f[13]) if len(f) > 13 else -1}
         elif f[0] == "gate":
             out["gates"].append({"k": int(f[1]), "x": float(f[2]), "y": float(f[3]), "z": float(f[4]), "yaw": float(f[5]), "half": float(f[6]), "reach": float(f[7]),
                                  "alpha": float(f[8]), "target": float(f[9]), "design": f[10], "road": int(f[11])})
+            if len(f) > 18:
+                out["gates"][-1].update({"bays": int(f[12]), "need": float(f[13]), "major": f[14] == "1", "bx": float(f[15]), "by": float(f[16]),
+                                         "amin": float(f[17]), "amax": float(f[18])})
         elif f[0] == "gap":
             out["gaps"].append({"a0": float(f[1]), "a1": float(f[2]), "why": f[3]})
         elif f[0] == "militia":
@@ -10395,7 +10398,8 @@ def palisade22_pads(p, P):
 
 
 def step_palisade22():
-    """the list of 2026-12-03 (item 8, PR 8): a terraced village's palisade: its ring past the village's terraces' pads and retaining walls;
+    """the list of 2026-12-03 (item 8, PR 8): a terraced village's palisade: every opening on a road has a leaf (a design whose leaf spans its
+    bed, or bays of g12 whose leaves move together) reaching its road's bed, none without one; its ring past the village's terraces' pads and retaining walls;
     every road's solid bed on the ring inside an opening (the world's sample every 0.5 m); each log's box met by a ray down at its top, its top
     3.3 m over the highest ground under it, its bottom on the lowest; rays across it every 2 m at 1 m and at 3 m over its ground meet it
     everywhere but at its openings and water, as she meets it (the hidden boxes on) and as it is seen (the boxes off, the logs' own faces);
@@ -10410,6 +10414,10 @@ def step_palisade22():
         p, pl = yield from find_palisade22(res, need_leaf=True)
         if not pl: raise RuntimeError("no terraced village with a palisade and a gate with a leaf near Brokenspire")
         P = pl["pal"]; res["palisade"] = P; res["gates"] = pl["gates"]; res["gaps"] = pl["gaps"]
+        # (every opening on a road a gate with a leaf over its whole bed, none left open)
+        res["openings"] = [{"k": x["k"], "design": x["design"], "bays": x.get("bays"), "need": x.get("need"), "reach": x["reach"], "major": x.get("major"),
+                            "leaf": x["alpha"] >= 0.0} for x in pl["gates"]]
+        res["openings_bad"] = [o for o in res["openings"] if not o["leaf"] or o["design"] == "open" or o["need"] is None or o["reach"] < o["need"] - 1.0]
         # (the ring past the village's own ground: its pads and retaining walls, from the world's terraces)
         res["inside"] = palisade22_pads(p, P)
         # (every road's bed on the ring in an opening)
@@ -10424,16 +10432,18 @@ def step_palisade22():
             res["ring_seen_high"] = yield from palisade22_ring(pl, True, high=True)
         finally: g.set_palisade_colliders22(True)
         res["plants0"] = g.count_palisade_plants22(P["id"], 100.0)
-        # ---- the first gate with a leaf: shut by F from outside, a ray stopped; every chunk laid again (it stays shut, nothing doubled); her
-        # walk stopped; opened by F, the way clear and her walk in
-        gt = next((x for x in pl["gates"] if x["alpha"] >= 0.0), None)
+        # ---- a gate on a major road if the village has one, else the first with a leaf: shut by F from outside (at its first bay: its bays
+        # shut with it), a ray stopped; every chunk laid again (it stays shut, nothing doubled); her walk stopped; opened by F, the way clear
+        # and her walk in
+        gt = next((x for x in pl["gates"] if x["alpha"] >= 0.0 and x.get("major")), None) or next((x for x in pl["gates"] if x["alpha"] >= 0.0), None)
         if gt is None: raise RuntimeError("no gate with a leaf")
+        res["shut_gate"] = {"k": gt["k"], "major": gt.get("major"), "bays": gt.get("bays"), "design": gt["design"]}
         ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"]))
-        gc = V(gt["x"], gt["y"], gt["z"])
+        gc = V(gt.get("bx", gt["x"]), gt.get("by", gt["y"]), gt["z"])
         def along(q): return (q.x - gc.x) * ox + (q.y - gc.y) * oy
-        def alpha():
+        def alpha(key="alpha"):
             for x in palisade22_lines(P["x"], P["y"])["gates"]:
-                if x["k"] == gt["k"]: return x["alpha"]
+                if x["k"] == gt["k"]: return x.get(key, x["alpha"])
             return -1.0
         def pass_ray():
             h, tag, _ = ray22(V(gc.x + ox * 250, gc.y + oy * 250, gc.z + 100), V(gc.x - ox * 250, gc.y - oy * 250, gc.z + 100))
@@ -10444,7 +10454,7 @@ def step_palisade22():
         yield from walk_to(V(gc.x + ox * 130, gc.y + oy * 130, 0), 5.0, 30.0); yield from rwait(0.3)
         res["prompt_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(2.5)
-        res["alpha_shut"] = round(alpha(), 2); res["ray_shut"] = pass_ray()
+        res["alpha_shut"] = round(alpha(), 2); res["alpha_shut_most"] = round(alpha("amax"), 2); res["ray_shut"] = pass_ray()
         # (a picture of it shut, from 9 m out on the road)
         sp = V(gc.x + ox * 900, gc.y + oy * 900, 0)
         put(sp, yaw=gt["yaw"] + 180.0, z=g.wild_ground_z(sp)); G["pawn"].set_actor_hidden_in_game(True)
@@ -10455,7 +10465,7 @@ def step_palisade22():
         pl2 = yield from relay22(p)
         res["laid1"] = palisade22_laid(P, len(pl["gates"]))
         res["relaid_gates"] = len(pl2["gates"]); res["relaid_pieces"] = (pl2["pal"] or {}).get("pieces")
-        res["alpha_relaid"] = round(alpha(), 2)
+        res["alpha_relaid"] = round(alpha("amax"), 2)
         res["plants1"] = g.count_palisade_plants22(P["id"], 100.0)
         # (her walk at it from 2.5 m out, pushed through it for 3 s: she stays outside)
         st = V(gc.x + ox * 250, gc.y + oy * 250, 0)
@@ -10467,7 +10477,7 @@ def step_palisade22():
         res["walk_shut_least_cm"] = round(least)
         res["prompt_open"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f_open"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(2.5)
-        res["alpha_open"] = round(alpha(), 2); res["ray_open"] = pass_ray()
+        res["alpha_open"] = round(alpha("amin"), 2); res["ray_open"] = pass_ray()
         # (in by her own movement, through the gate to 6 m inside the ring)
         res["walked_in"] = yield from walk_to(V(gc.x - ox * 600, gc.y - oy * 600, 0), 10.0, 80.0)
         q = G["pawn"].get_actor_location(); res["inside_by_m"] = round(P["r"] - math.hypot(q.x / 100.0 - P["x"], q.y / 100.0 - P["y"]), 1)
@@ -10492,14 +10502,14 @@ def step_palisade22():
     P = res.get("palisade") or {}
     try:
         lg = res["logs"]; l0, l1 = res["laid0"], res["laid1"]
-        ok = ("error" not in res and P.get("pieces", 0) >= 20 and P.get("gates", 0) >= 1
+        ok = ("error" not in res and P.get("pieces", 0) >= 20 and P.get("gates", 0) >= 1 and P.get("open") == 0 and not res["openings_bad"]
               and res["inside"]["ring_past_pads_m"] >= 3.0 and res["inside"]["ring_past_walls_m"] >= 2.0
               and res["roads"]["under_logs_n"] == 0
               and lg["logs"] == P["pieces"] and lg["low_n"] == 0 and lg["floating_n"] == 0 and lg["rays_bad_n"] == 0
               and all(res[k]["holes_n"] == 0 for k in ("ring_met", "ring_met_high", "ring_seen", "ring_seen_high"))
               and res["plants0"] == 0 and res["plants1"] == 0
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
-              and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
+              and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
               and l0["log_comps"] == 1 and l1 == l0 and l0["militia"] == 2 * P["gates"] and res["relaid_gates"] == P["gates"] and res["alpha_relaid"] < 0.05
               and res["walk_shut_least_cm"] > 15 and "open the gate" in res["prompt_open"] and res["alpha_open"] > 0.95
               and not str(res["ray_open"]["tag"]).startswith("RDPalisade") and res["walked_in"] and res["inside_by_m"] > 3.0)

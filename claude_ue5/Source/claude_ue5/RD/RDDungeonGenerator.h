@@ -2219,9 +2219,14 @@ public:
 	struct FPalisade22
 	{
 		/** a gate: its middle on the ground, its yaw (outward), its leaf's half width, its opening's half width (Reach: the logs stop
-		 *  there), the road it is on; a crossing wider than the leaf (a major road, a slant) an opening with no frame or leaf (Design "open") */
-		struct FGate { FVector At = FVector::ZeroVector; float Yaw = 0.f, Half = 0.f, Reach = 0.f; int32 Road = -1; FName Design; TWeakObjectPtr<USceneComponent> Pivot; };
+		 *  there), the road it is on, the half width its road's bed needs along the ring (Need) and whether that is a major road; a bed
+		 *  wider than a leaf takes a design whose leaf spans it, else several bays of g12 side by side whose leaves move together (Bays,
+		 *  Pivot the first's); with no design on the generator an opening with no leaf (Design "open") */
+		struct FGate { FVector At = FVector::ZeroVector; float Yaw = 0.f, Half = 0.f, Reach = 0.f, Need = 0.f; int32 Road = -1; bool bMajor = false; FName Design;
+			TWeakObjectPtr<USceneComponent> Pivot; TArray<TWeakObjectPtr<USceneComponent>> Bays; };
 		int32 Village = -1; FString Name; FVector2D MidM = FVector2D::ZeroVector; float RingM = 0.f, TerraceRM = 0.f; int32 Pieces = 0;
+		/** its openings with no leaf (no design on the generator) */
+		int32 Open = 0;
 		FString Mesh; float PieceLen = 0.f, PieceH = 0.f;
 		TWeakObjectPtr<ARDWildChunk> Chunk;
 		TWeakObjectPtr<class UInstancedStaticMeshComponent> Logs, Cols;
