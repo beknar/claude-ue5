@@ -2883,7 +2883,7 @@ public:
 	/** the list of 2026-12-03 (item 19), for the tests: the tower's lobby's boxes, and the faces of two of them lying on one plane, facing one
 	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>") */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowerCoplanar22() const;
-	TArray<FBox> TowerLobbyBoxes22; TArray<UMaterialInterface*> TowerLobbyMats22;
+	TArray<FBox> TowerLobbyBoxes22; TArray<UMaterialInterface*> TowerLobbyMats22; TArray<int32> TowerLobbyInset22;
 	/** the seconds the car stands open before it shuts itself: a test sets it (rd.LiftShut22 is the game's) */
 	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|List22") float LiftShutOverride22 = -1.f;
 	float LiftShut22() const { return LiftShutOverride22 >= 0.f ? LiftShutOverride22 : RDLiftShutSeconds22(); }
@@ -3901,6 +3901,8 @@ public:
 	/** the same counts of the dungeon as it is in play */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FString GetDungeonNow22() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void KeepDungeonNow22() { KeepDungeon22(); }
+	/** the planned monsters of a set standing alive now (spawn index 0 or more; -1: the set is not built) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 GetLivingPlanned22(FIntPoint Section) const;
 	/** the list of 2026-12-03 (item 11), for the tests: the guard on now, and how many times it went on */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") bool IsJumpGuardOn22() const { return bJumpGuard22; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetJumpGuardsMade22() const { return JumpGuardsMade22; }
