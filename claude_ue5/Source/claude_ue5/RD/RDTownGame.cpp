@@ -2218,15 +2218,20 @@ void ARDDungeonGenerator::BuildTownLines()
 		if (bLiftPanelTower21) LiftPanelTower24(LiftPanel21, Names, At, bExpress);
 		else if (const ARDSection* Hs = GetSection(FIntPoint::ZeroValue)) Hs->LiftPanel20(LiftPanel21, Names, At);
 		TownTitle = bExpress ? TEXT("The express lift") : TEXT("The lift"); TownSub = Names.IsValidIndex(At) ? FString::Printf(TEXT("at %s"), *Names[At]) : FString();
+		// (PR 5's review: a car that shut its doors by itself at this floor opens them by its own floor's line)
+		bool bShut22 = false;
+		if (bLiftPanelTower21) bShut22 = TowerLifts24.IsValidIndex(LiftPanel21) && TowerLifts24[LiftPanel21].bIdleShut22;
+		else if (const ARDSection* Hs = GetSection(FIntPoint::ZeroValue)) bShut22 = Hs->Lifts20.IsValidIndex(LiftPanel21) && Hs->Lifts20[LiftPanel21].bIdleShut22;
 		for (int32 K = Names.Num() - 1; K >= 0; --K)
 		{
 			if (bExpress && K != 0 && K != Names.Num() - 1 && K != At) continue;
 			const bool bHere = K == At;
-			Add(bHere ? FName(TEXT("here")) : FName(TEXT("liftgo")), Names[K], bHere ? TEXT("HERE") : (K > At ? TEXT("UP") : TEXT("DOWN")),
-				bHere ? TEXT("The car stands at this floor") : FString::Printf(TEXT("The doors shut and the car goes %s to %s"), K > At ? TEXT("up") : TEXT("down"), *Names[K]), !bHere, FString::FromInt(K));
+			Add(bHere ? FName(TEXT("here")) : FName(TEXT("liftgo")), Names[K], bHere ? (bShut22 ? TEXT("OPEN") : TEXT("HERE")) : (K > At ? TEXT("UP") : TEXT("DOWN")),
+				bHere ? (bShut22 ? FString(TEXT("The car stands at this floor: its doors open")) : FString(TEXT("The car stands at this floor")))
+					: FString::Printf(TEXT("The doors shut and the car goes %s to %s"), K > At ? TEXT("up") : TEXT("down"), *Names[K]), !bHere || bShut22, FString::FromInt(K));
 		}
 		Add(TEXT("bye"), TEXT("Step away"), FString(), FString());
-		if (TownCursor == 0) TownCursor = FMath::Max(0, TownLines.IndexOfByPredicate([](const FTownLine& L) { return L.Act == TEXT("liftgo"); }));
+		if (TownCursor == 0) TownCursor = FMath::Max(0, TownLines.IndexOfByPredicate([bShut22](const FTownLine& L) { return L.Act == (bShut22 ? TEXT("here") : TEXT("liftgo")); }));
 	}
 	else if (TownPanel == TEXT("circle"))
 	{
@@ -2278,9 +2283,10 @@ bool ARDDungeonGenerator::ActivateTownEntry(int32 Line)
 		return WildFastTravel(FRDWildWorld::TownIdBase + Ti);
 	}
 	else if (E.Act == TEXT("bless")) bOk = TownBless();
-	else if (E.Act == TEXT("liftgo"))
+	else if (E.Act == TEXT("liftgo") || (E.Act == TEXT("here") && TownPanel == TEXT("lift")))
 	{
-		// (the list of 2026-12-01: the car sent to the floor chosen)
+		// (the list of 2026-12-01: the car sent to the floor chosen; its own floor (on only while its doors shut themselves: PR 5's review)
+		// opens them, LiftGo20 / LiftGoTower24's K == At)
 		const int32 K = FCString::Atoi(*E.Arg);
 		bool bSent = false;
 		if (bLiftPanelTower21) bSent = LiftGoTower24(LiftPanel21, K);

@@ -21,14 +21,14 @@ bool RDLiftCarOn22() { return CVarRDLiftCar22.GetValueOnGameThread() != 0; }
 float RDLiftShutSeconds22() { return CVarRDLiftShut22.GetValueOnGameThread(); }
 
 void RDMakeLiftCar22(AActor* Owner, UStaticMesh* Box, const TArray<UMaterialInterface*>& Mats, const FVector& Center, const FVector& OutIn, float Half, float H,
-	int32 Floors, FName Tag, FRDLiftCar22& Car)
+	int32 Floors, FName Tag, FRDLiftCar22& Car, float DoorOffIn, float DoorHalfIn)
 {
 	RDDestroyLiftCar22(Car);
 	if (!Owner || !Box || !RDLiftCarOn22()) return;
 	auto Mat = [&](int32 I) -> UMaterialInterface* { return Mats.IsValidIndex(I) ? Mats[I] : nullptr; };
 	const FVector Out = FVector(OutIn.X, OutIn.Y, 0.f).GetSafeNormal();
 	const FVector Across = FVector::CrossProduct(FVector::UpVector, Out).GetSafeNormal();
-	Car.Out = Out; Car.Across = Across;
+	Car.Out = Out; Car.Across = Across; Car.Center = Center; Car.Half = Half;
 	const FRotator R = FRotationMatrix::MakeFromXZ(Out, FVector::UpVector).Rotator();
 	auto Part = [&](const FVector& Mid, const FVector& Size, UMaterialInterface* M) -> UStaticMeshComponent*
 	{
@@ -56,11 +56,21 @@ void RDMakeLiftCar22(AActor* Owner, UStaticMesh* Box, const TArray<UMaterialInte
 	Part(FVector(0.f, 0.f, H + 4.f), FVector(2.f * Half + 2.f * Wt, 2.f * Half + 2.f * Wt, 6.f), Mat(4));
 	Part(FVector(0.f, 0.f, H - 1.f), FVector(2.f * Half - 30.f, 2.f * Half - 30.f, 2.f), Mat(1));
 	Part(FVector(-Half + 4.f, 0.f, 92.f), FVector(5.f, 2.f * Half - 40.f, 5.f), Mat(4));
-	// (the header over the doors, the frame either side of them)
-	Car.DoorHalf = FMath::Min(Half - 18.f, 110.f); Car.DoorH = FMath::Min(H - 14.f, 215.f);
+	// (the header over the doors, the frame either side of them; the doorway the landing's opening clipped to the car's inside, 2 cm of jamb
+	// kept at a side wall: in the tower the landing stands half a cell off the shaft's middle (PR 5's review))
+	Car.DoorH = FMath::Min(H - 14.f, 215.f);
+	if (DoorHalfIn < 0.f) { Car.DoorHalf = FMath::Min(Half - 18.f, 110.f); Car.DoorOff = 0.f; }
+	else
+	{
+		const float A = FMath::Max(DoorOffIn - DoorHalfIn, -Half + 2.f), B = FMath::Min(DoorOffIn + DoorHalfIn, Half - 2.f);
+		Car.DoorHalf = FMath::Max((B - A) * 0.5f, 20.f); Car.DoorOff = (A + B) * 0.5f;
+	}
 	Part(FVector(Half - 2.f, 0.f, (Car.DoorH + H) * 0.5f), FVector(Wt, 2.f * Half, H - Car.DoorH), Mat(4));
-	for (const float Sg : { -1.f, 1.f })
-		Part(FVector(Half - 2.f, Sg * (Car.DoorHalf + (Half - Car.DoorHalf) * 0.5f), Car.DoorH * 0.5f), FVector(Wt, Half - Car.DoorHalf, Car.DoorH), Mat(4));
+	{
+		const float Jl = (Car.DoorOff - Car.DoorHalf) + Half, Jr = Half - (Car.DoorOff + Car.DoorHalf);          // (the jambs' widths)
+		if (Jl > 0.5f) Part(FVector(Half - 2.f, -Half + Jl * 0.5f, Car.DoorH * 0.5f), FVector(Wt, Jl, Car.DoorH), Mat(4));
+		if (Jr > 0.5f) Part(FVector(Half - 2.f, Half - Jr * 0.5f, Car.DoorH * 0.5f), FVector(Wt, Jr, Car.DoorH), Mat(4));
+	}
 	// (the panel on the right of the doors as she faces out, at the side wall's front: a dark plate and a button a floor, the street at the bottom)
 	const float Py = Half - 1.f, Px = Half - 32.f, Pz0 = 95.f, Ph = FMath::Clamp(Floors * 9.f + 16.f, 40.f, 120.f);
 	Part(FVector(Px, Py, Pz0 + Ph * 0.5f), FVector(26.f, 2.f, Ph), Mat(4));
@@ -75,9 +85,9 @@ void RDMakeLiftCar22(AActor* Owner, UStaticMesh* Box, const TArray<UMaterialInte
 		Car.Buttons.Add(B); Car.ButtonAt.Add(Car.At.Last());
 	}
 	// (the doors: two leaves in the front's opening, sliding into the frame either side)
-	Car.DoorMid = Center + Out * (Half - 7.f);
-	Car.DoorL = Part(FVector(Half - 7.f, -Car.DoorHalf * 0.5f, Car.DoorH * 0.5f), FVector(4.f, Car.DoorHalf, Car.DoorH), Mat(4));
-	Car.DoorR = Part(FVector(Half - 7.f, Car.DoorHalf * 0.5f, Car.DoorH * 0.5f), FVector(4.f, Car.DoorHalf, Car.DoorH), Mat(4));
+	Car.DoorMid = Center + Out * (Half - 7.f) + Across * Car.DoorOff;
+	Car.DoorL = Part(FVector(Half - 7.f, Car.DoorOff - Car.DoorHalf * 0.5f, Car.DoorH * 0.5f), FVector(4.f, Car.DoorHalf, Car.DoorH), Mat(4));
+	Car.DoorR = Part(FVector(Half - 7.f, Car.DoorOff + Car.DoorHalf * 0.5f, Car.DoorH * 0.5f), FVector(4.f, Car.DoorHalf, Car.DoorH), Mat(4));
 	// (its light: a small lamp under the ceiling, no shadow)
 	UPointLightComponent* L = NewObject<UPointLightComponent>(Owner);
 	L->SetMobility(EComponentMobility::Movable);
@@ -94,7 +104,7 @@ void RDMakeLiftCar22(AActor* Owner, UStaticMesh* Box, const TArray<UMaterialInte
 
 void RDPlaceLiftCar22(FRDLiftCar22& Car, float Z, float Alpha, int32 Lit)
 {
-	if (Car.Parts.Num() == 0) return;
+	if (Car.Parts.Num() == 0 || !Car.bShown) return;          // (hidden: laid again once shown, its last height and alpha unchanged)
 	const bool bMoved = FMath::Abs(Z - Car.Z) > 0.05f, bDoors = bMoved || FMath::Abs(Alpha - Car.Alpha) > 0.001f;
 	if (bMoved)
 	{
@@ -122,6 +132,14 @@ void RDPlaceLiftCar22(FRDLiftCar22& Car, float Z, float Alpha, int32 Lit)
 	Car.Z = Z; Car.Alpha = Alpha; Car.Lit = Lit;
 }
 
+void RDShowLiftCar22(FRDLiftCar22& Car, bool bShow)
+{
+	if (Car.bShown == bShow) return;
+	Car.bShown = bShow;
+	for (TWeakObjectPtr<UStaticMeshComponent>& P : Car.Parts) if (UStaticMeshComponent* C = P.Get()) C->SetVisibility(bShow);
+	if (UPointLightComponent* L = Car.Light.Get()) L->SetVisibility(bShow);
+}
+
 void RDDestroyLiftCar22(FRDLiftCar22& Car)
 {
 	for (TWeakObjectPtr<UStaticMeshComponent>& P : Car.Parts) if (UStaticMeshComponent* C = P.Get()) C->DestroyComponent();
@@ -131,14 +149,19 @@ void RDDestroyLiftCar22(FRDLiftCar22& Car)
 
 FString RDLiftCarLine22(const FRDLiftCar22& Car)
 {
-	float Gap = 0.f;
+	// (the gap between the leaves, and its two edges along Across in the world (dot with Across): the leaves' inner edges, from their bounds)
+	float Gap = 0.f, GapLo = 0.f, GapHi = 0.f;
 	if (const UStaticMeshComponent* L = Car.DoorL.Get()) if (const UStaticMeshComponent* R = Car.DoorR.Get())
 	{
 		const FBox Bl = L->Bounds.GetBox(), Br = R->Bounds.GetBox();
 		const float Dl = FVector::DotProduct(Bl.GetCenter() - Car.DoorMid, Car.Across), Dr = FVector::DotProduct(Br.GetCenter() - Car.DoorMid, Car.Across);
-		Gap = FMath::Max(0.f, (Dr - FMath::Abs(FVector::DotProduct(Br.GetExtent(), Car.Across.GetAbs()))) - (Dl + FMath::Abs(FVector::DotProduct(Bl.GetExtent(), Car.Across.GetAbs()))));
+		const float Lo = Dl + FMath::Abs(FVector::DotProduct(Bl.GetExtent(), Car.Across.GetAbs())), Hi = Dr - FMath::Abs(FVector::DotProduct(Br.GetExtent(), Car.Across.GetAbs()));
+		Gap = FMath::Max(0.f, Hi - Lo);
+		const float M = FVector::DotProduct(Car.DoorMid, Car.Across);
+		GapLo = M + Lo; GapHi = M + Hi;
 	}
 	float Ceil = 0.f;
 	if (Car.Parts.IsValidIndex(3)) if (const UStaticMeshComponent* C = Car.Parts[3].Get()) Ceil = C->GetComponentLocation().Z;
-	return FString::Printf(TEXT("car|%d|%.1f|%.1f|%.1f|%d"), Car.Parts.Num(), Car.Z, Ceil, Gap, Car.Lit);
+	return FString::Printf(TEXT("car|%d|%.1f|%.1f|%.1f|%d|%d|%.1f|%.1f|%.3f|%.3f|%.1f|%.1f|%.1f|%.1f|%.1f"), Car.Parts.Num(), Car.Z, Ceil, Gap, Car.Lit, Car.bShown ? 1 : 0,
+		Car.Center.X, Car.Center.Y, Car.Out.X, Car.Out.Y, Car.Half, Car.DoorOff, Car.DoorHalf, GapLo, GapHi);
 }

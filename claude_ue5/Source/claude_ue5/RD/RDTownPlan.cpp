@@ -1430,7 +1430,12 @@ void ARDSection::TownShellBuilding(int32 BI)
 	// (the list of 2026-12-03, item 15: "use plaster facades, stucco walls, concrete, walls with trim, painted walls and wall tiles. there should
 	// also be brick houses as well as concrete buildings": nine facings, chosen by the building's kind and seed (RDList22b.cpp); rd.Facings22 0:
 	// the three of before)
-	else if (Generator->TownPlan == 5) B.Style = RDHeavenFacing22(B.Kind, B.Seed);
+	else if (Generator->TownPlan == 5)
+	{
+		B.Style = RDHeavenFacing22(B.Kind, B.Seed);
+		// (PR #185's review: a facing the level has no pieces for (957 facings not run there) is the three of before, not a building of no walls)
+		if (B.Style >= 8 && !Generator->Piece(FName(*FString::Printf(TEXT("Modern%d.Wall"), B.Style - 6)))) B.Style = 7 + (uint8)(B.Seed % 3u);
+	}
 	else
 	B.Style = B.State == 1 ? 3 : (B.Kind == TK_Temple || B.Kind == TK_Smithy || B.Kind == TK_Barracks || B.Kind == TK_Chapel || B.Kind == TK_SluiceHouse) ? 1
 	        : B.Kind == TK_Witch ? 2 : (R.FRand() < 0.3f ? 2 : R.FRand() < 0.85f ? 0 : 1);
@@ -1778,7 +1783,17 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	case TK_Shop: if (bShop21) Service(TS_Counter, NAME_None, Checkout21.GetLocation(), FaceDoor); break;          // (phase 21: F at a shop's checkout opens its store)
 	case TK_Healer: Service(TS_Basin, TEXT("Fountain"), Back, FaceDoor); break;
 	case TK_Temple: Service(TS_Altar, NAME_None, Back, FaceDoor); break;
-	case TK_Storehouse: Service(TS_Stash, TEXT("Town.StashChest"), Back, FaceDoor); if (Generator->TownPlan == 5) BankDesk22(BI, RI); break;          // (the list of 2026-12-03: Heaven's bank's desk)
+	case TK_Storehouse:
+	{
+		// (the list of 2026-12-03: Heaven's bank's desk, laid before the vault's chest so that the chest keeps clear of it; the vault's spot
+		// stays the bank's first, as before the desk)
+		const int32 S0 = TownSpots.Num();
+		if (Generator->TownPlan == 5) BankDesk22(BI, RI);
+		const int32 S1 = TownSpots.Num();
+		Service(TS_Stash, TEXT("Town.StashChest"), Back, FaceDoor);
+		if (S1 > S0) { TArray<FTownSpot> Desk(&TownSpots[S0], S1 - S0); TownSpots.RemoveAt(S0, S1 - S0); TownSpots.Append(Desk); }
+		break;
+	}
 	case TK_Smithy: case TK_Workshop:
 	{
 		// (the forge city's workshops (2026-11-07): the smithy's round for their workers, no service)
