@@ -227,7 +227,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
   second; open a door and they come back.
 - Tests: `884 clerk22,bank22,hush22 -Light`.
 
-### PR 7: tower designs (item 20)
+### PR 7: tower designs (item 20) — merged, #188 (test_q22)
 
 - **What it found**: Heaven's nine towers in five designs, 4 to 18 floors (12 m to 167 m); one of each entered by its door: each level's
   design, floor cells (12 to 16), floors and storey (340 to 380 cm) as its table says, every room 3 m deep or more, its facade's boxes laid
