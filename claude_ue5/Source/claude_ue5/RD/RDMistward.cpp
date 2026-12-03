@@ -378,10 +378,11 @@ void ARDDungeonGenerator::CheckTierOpenings()
 		if (!IsTierOpen(T)) break;
 		TiersOpened.Add(T);
 		if (bTownLink) TownCountMax(DungeonCounterName(TEXT("tier")), T);          // (Brokenspire: the quests that ask for a tier; the catacombs' under their key)
-		TierNotice = FString::Printf(TEXT("TIER %d IS OPEN"), T);
-		TierNoticeTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+		// (the list of 2026-12-03, PR 3's run: a tier a kept dungeon had open is opened again quietly on her return)
+		const bool bQuiet22 = TiersQuiet22.Contains(T);
+		if (!bQuiet22) { TierNotice = FString::Printf(TEXT("TIER %d IS OPEN"), T); TierNoticeTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f; }
 		RefreshSeals();
-		if (const AActor* Who = GetTrackedActor()) PlaySoundAt(TEXT("Env.Generate"), Who->GetActorLocation());
+		if (const AActor* Who = GetTrackedActor(); Who && !bQuiet22) PlaySoundAt(TEXT("Env.Generate"), Who->GetActorLocation());
 		UE_LOG(LogRDMistward, Log, TEXT("RDTIER tier %d is open (%.0f%% of tier %d)"), T, TierOpenShare * 100.f, T - 1);
 		OnTierOpened(T);
 		OnTierGrowth(T);          // (mistward6: she grows)
@@ -496,14 +497,14 @@ bool ARDDungeonGenerator::PlaceBoss(int32 Tier)
 	for (int32 I = 0; I < Band && I + 1 < Free.Num(); ++I) { E.Kinds.Add(Kinds[R.RandRange(0, Kinds.Num() - 1)]); E.Spots.Add(Free[FMath::Min(Free.Num() - 1, 1 + I * 2)]); }
 	E.Dead.Init(false, E.Kinds.Num());
 	E.Label = FString::Printf(TEXT("TIER %d BOSS: %s"), Tier, *(Monsters[Boss].Title.IsEmpty() ? Monsters[Boss].Name.ToString() : Monsters[Boss].Title).ToUpper());
-	Encounters.Add(E);
+	ApplyKeptEncounter22(E); Encounters.Add(E);
 	RespawnEncounters(S);
 	// (the list of 2026-11-10: a teleporter beside him, back to the first room or to the town)
 	if (bBossPorts) PlaceBossPort(Tier, S, Room, Free, E.Spots);
 	// ("in the armory", the room's kind; "see your map": the boss's mark is on it)
 	FString Where = TEXT("A ROOM YOU HAVE SEEN");
 	if (const FRDSectionMap* M = MapData.Find(S->Coord); M && M->Rects.IsValidIndex(Room)) Where = TEXT("THE ") + KindName(M->Rects[Room].Kind).ToUpper();
-	TierNotice = FString::Printf(TEXT("TIER %d IS OPEN  -  A BOSS WAITS IN %s (SEE YOUR MAP)"), Tier, *Where);
+	if (!TiersQuiet22.Contains(Tier)) TierNotice = FString::Printf(TEXT("TIER %d IS OPEN  -  A BOSS WAITS IN %s (SEE YOUR MAP)"), Tier, *Where);
 	UE_LOG(LogRDMistward, Log, TEXT("RDBOSS tier %d: %s and %d more in room %d of (%d,%d)"), Tier, *Monsters[Boss].Name.ToString(), E.Kinds.Num() - 1, Room, S->Coord.X, S->Coord.Y);
 	return true;
 }
@@ -552,7 +553,7 @@ bool ARDDungeonGenerator::PlaceRingGuard(int32 Tier)
 	for (int32 I = 0; I < GuardCount && I < Free.Num(); ++I) { E.Kinds.Add(Kinds[R.RandRange(0, Kinds.Num() - 1)]); E.Spots.Add(Free[FMath::Min(Free.Num() - 1, I + 1)]); }
 	E.Dead.Init(false, E.Kinds.Num());
 	E.Label = FString::Printf(TEXT("%s (guarded)"), *RA.ToString());
-	Encounters.Add(E);
+	ApplyKeptEncounter22(E); Encounters.Add(E);
 	RespawnEncounters(S);
 	UE_LOG(LogRDMistward, Log, TEXT("RDRING tier %d: %s put in container %d of room %d of (%d,%d), %d guards"), Tier, *RA.ToString(), Key, Room, S->Coord.X, S->Coord.Y, E.Kinds.Num());
 	return true;
