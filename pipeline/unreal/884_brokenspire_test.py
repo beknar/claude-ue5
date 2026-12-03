@@ -12300,11 +12300,21 @@ def step_hush22():
         g.set_town_hour(12.0)
         sq = place("square"); put(sq, yaw=0.0); yield from rwait(3.0)
         res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
-        # (Immersive: a home's own door; Closed Structures after, its inside a level of its own)
-        seed0 = G["gi"].get_editor_property("town_seed"); cs0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
-        res["structures_was"] = cs0
-        if cs0 != 0:
-            set_structures17(0); g.rebuild_town(seed0); yield from wait(1.5); refresh(); g = G["gen"]; S = section()
+        # (Immersive: a home's own door; Closed Structures after, its inside a level of its own. The mode switched where she stands by the
+        # game's own save and load: rebuild_town builds Brokenspire's town, not the wild town she stands in)
+        def built22():
+            t0 = time.time(); calm = None
+            while time.time() - t0 < 240:
+                S_ = section()
+                ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+                if not ok_: calm = None
+                elif calm is None: calm = time.time()
+                elif time.time() - calm > 2.0: break
+                yield from rwait(0.5); refresh()
+        set_structures17(-1)
+        res["structures_was"] = g.get_structures17()
+        g.set_structures17(0, True); yield from rwait(3.0); refresh(); yield from built22(); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
         homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
         b = homes[0]
         di = next((i for i in range(S.get_num_doors()) if dist2(S.get_door_location(i), b["door"]) < 250), -1)
@@ -12324,7 +12334,7 @@ def step_hush22():
         res["old_rule"] = {"hush": round(g.get_city_hush22(), 2)}
         cv(0.15)
         # (Closed Structures: F at a home's door takes her into its level; the city shut out there; F at its door again, out: the city back)
-        set_structures17(1); g.rebuild_town(seed0); yield from wait(1.5); refresh(); g = G["gen"]
+        g.set_structures17(1, True); yield from rwait(3.0); refresh(); yield from built22(); g = G["gen"]; g.set_town_hour(12.0)
         en = [e for e in enterable17() if (next((x for x in blds() if x["i"] == e["i"]), {}) or {}).get("kind") == "home"]
         res["closed_homes"] = len(en)
         if en:
@@ -12347,8 +12357,7 @@ def step_hush22():
     finally:
         cv(0.15)
         try:
-            if "structures_was" in res and unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17") != res["structures_was"]:
-                set_structures17(res["structures_was"]); G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed")); yield from wait(1.5); refresh()
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
         except Exception: pass
         quiet(False)
     st, ish, iop = res.get("street", {}), res.get("inside_shut", {}), res.get("inside_open", {})
