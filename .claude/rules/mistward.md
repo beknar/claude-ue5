@@ -113,6 +113,7 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **Picture a bolt's blow when it has landed**: the test's 1080p shot taken at the first particle (the muzzle flash, as the bolt left her hand) stalled that frame, and three of ten bolts missed in the room test while a trace of the same bolts, with no picture, hit all three. `SpellsReleased` does not count bolts: count `BoltsCast`.
 - **A hit effect can outlive the move by seconds** (the user saw the Piercing Palm's rod hang in the air): `868`'s `chilook` lists her effects with particles every 0.25 s for 2.5 s after each move (`GetSpellFxLines`); Magic Projectiles' `NS_Hit_Rod_V1` kept particles 1.5 s and `NS_Hit_RotatingSpheres_V1` 1.25 s, both cut short by the json's `hit_life` (`FRDWeaponDef::BurstLife`); every move now clears within 1 s.
 - **Her damage is derived, not typed** (the user's of 2026-10-29: close to the Warrior's with an average weapon): `872` takes the table's every weapon by its rules (8 + 3 x damage, the Warrior's +30 % on melee, the cycle by speed): 28.1 a second; her fists one blow a whole clip (1.56 s on average at 1.15): 44 a blow (was 14, 9 a second); the chi table x 1.042 (it already did 26.9 a second over the moves): 23 to 32. The tests read the weapons' damage, not numbers of their own.
+- **The quick bar since the list of 2026-12-03** (`RD/RDList22.cpp`, `868 slot22,pickup22`): slot one is her first weapon's for good (anything else put there, or that weapon moved or taken off, is refused with a message naming slot one: `rd.SlotOne22`); a found weapon (one with an item) goes on the bar only when she puts it there (`rd.FoundAuto22`); her hero's own weapons and the spells she learns still fill it, as below.
 - **The quick bar holds everything** (the user's of 2026-10-29: the eleventh, Spinning Kick, had no slot and the D-pad never reached it): ten slots at least, more when needed, the ten shown scrolled to the chosen one (`QuickFirst`); abilities are entries `@Dodge` / `@Dash` (`GetAbilities`: the hero's roll and dash). A number key uses a slot (an ability at once); the D-pad makes an ability ready and the attack button makes it. Put on its own slot an entry comes off and stays off (`QuickOff`); put into a taken slot the two change places, or the one there moves to a free slot. The reel overlay draws the same bar from the record's `qs` / `qf` / `qc` / `ra`.
 - **Painted pictures by name**: FLUX painted a stiletto for "a heel chopping down" (all three takes): "a bare foot ... heel first" gave a foot. Ask for the subject "small in the middle of the picture" when its trail runs off the edge (the Meteor Fist's, the Piercing Palm's rods).
 - **Her reel run (`815` `mw3_martial`, the way `mistward3`)**: a chi attack needs sight of its monster, and a caged one (`caged`, behind its cell's bars) is always refused ("No monster within 4.0 m", at 1.5 m): the pilot leaves caged monsters out. The render does not keep a rehearsal's timing (the first render made 5 of the 10 chi attacks and no dodge where the rehearsal made all): read the render's record before drawing its overlay, and make abilities by their number key with a retry (a dash refused while a move ends). Chasing lured monsters into the hallways put the camera in her hair: the tour waits in the great hall for them, and the camera swings to her front only where `wide_here()`. The overlay knows her pictures by name from `martial_arts.json` (the record's weapons carry no icon) and her card from its `hero`.
@@ -305,6 +306,24 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
   - Everything an art runs over time is put back on a restart, a revive and the end of play (`ResetRogueArts`). The time the cuts slowed would have stayed slowed for the next hero.
   - Another art is refused while one still moves her (the hook's pull).
   - A new kind of thing in an old item kind (a manual as a tome) reaches every reader of that kind: the pickup (learned at once), the inventory's text, the abilities' list (one rank).
+
+## A dungeon kept (the list of 2026-12-03, PR 3: `RD/RDList22.cpp`'s `KeepDungeon22` / `RestoreDungeon22`, `884 keep22`)
+
+- **Every set past the first came back new**: only the tiers and the start set's looted containers were kept; the session seed is drawn from
+  the clock at every play start, so a way back and in again laid new sets, monsters and loot. The whole dungeon is kept under its key (the
+  castle's `@castle`) as she leaves (`SaveCarry`) and laid again before any stream is seeded or set built, once her hero is known (a new
+  game lays nothing): the seed, the sets' looted containers, rooms seen (`SeenKeep22`, read by `RegisterMap` for a set built the first time),
+  kills and corpses, and every set of things done (cells, pickups, fixtures, arenas, vaults, shelves, rubble, the ankh's, traps, rings).
+- **PR #184's review**: keep a set's whole progress, not its kills alone: with only `Killed` laid again, a kept set counted as all to do in
+  the tiers' tally (`Rooms`, `Chests`, `Monsters` 0), and a cleared set built again was cleared again, its "SET CLEARED" and sound on every
+  return (`RecordSection`'s first-time branch runs when the counts are 0). `FRDSectionProgress` is SaveGame, kept whole (`Progress22`), its
+  corpses capped (240 a dungeon, the farthest sets' first; their kills stay). `RestartPlay` forgets the rooms seen of the old layout
+  (`SeenKeep22`); with `rd.KeepDungeon22 0` leaving forgets the keep. A test of a keep reads the world back (the living planned monsters
+  against monsters less killed, a looted chest's lid moved open, the notice not said again), not the numbers the restore wrote.
+- **What is opened by a rule runs its rule again on the way back**: `TiersOpened` was not kept, so on her return every tier opened
+  afresh: its notice and sound again and its boss laid alive again. The tiers open and each encounter's dead are kept with the dungeon
+  (`Tiers22`, `EncDead22`); a kept tier opens again without its notice (`TiersQuiet22`) and each encounter is laid with its dead marked
+  (`ApplyKeptEncounter22`, before every `Encounters.Add`).
 
 ## The packaged game (`869`, `pipeline/package_mistward.ps1`, 2026-10-27)
 

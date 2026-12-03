@@ -11891,7 +11891,8 @@ def step_map22():
         res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         yield from press("M"); yield from wait(0.6)
         z0 = map_state()["zoom"]
-        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", -0.8, 1.2)
+        # (the town map zooms in only: its first view is the whole town)
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", 0.8, 1.2)
         z1 = map_state()["zoom"]; res["zoom_by_stick"] = [round(z0, 3), round(z1, 3)]
         res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         # (the key while moved: the D-pad held a second)
@@ -11929,6 +11930,120 @@ def step_map22():
 
 
 STEPS["map22"] = step_map22
+
+
+def step_keep22():
+    """the list of 2026-12-03 (item 7): "when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state --
+    the dungeon should keep its state and saved": into the castle by the Mistgate; the start set cleared but three (tier 2 opens), the next
+    set east built and cleared whole; what the dungeon holds read (its session seed, the containers looted, the rooms seen, the monsters
+    killed and where they lie, the cells, the traps, the rings), each set's progress (rooms, rooms seen, chests, monsters, killed,
+    cleared), the planned monsters standing alive in each set (against its monsters less its killed) and where a looted chest's lid of the
+    east set stands (closed: the clear only records it). Back to the town by the Escape menu, into the castle again: the same seed,
+    looted, seen and killed, each set's progress the same, the living the same, the east set's chest's lid moved open in the world (a
+    looted container stays open), and no "SET CLEARED" or tier notice said again as the cleared set is built. Saved in the castle and
+    loaded: the same again. With rd.KeepDungeon22 0 a trip out forgets what was kept and the way back in draws a new seed (the step can
+    see the old rule). The save it writes is deleted at the end"""
+    g = G["gen"]; res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.KeepDungeon22 {v}")
+    def now22(): p = str(G["gen"].get_dungeon_now22()).split("|"); return [int(x) for x in p]
+    def built(S_, sec=60.0):
+        g_ = G["gen"]; t0 = time.time()
+        g_.generate_section_now(S_)
+        while time.time() - t0 < sec:
+            s_ = g_.get_section(S_)
+            if s_ and not s_.is_building(): return s_
+            yield from rwait(0.3)
+        return g_.get_section(S_)
+    def into_castle():
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        mg = place("mistgate")
+        yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
+        yield from wait(3.0)
+    S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
+    def progress():
+        out = {}
+        for k, s_ in (("s0", S0), ("s1", S1)):
+            p = G["gen"].get_section_progress(s_)
+            if p: out[k] = {"rooms": p.rooms, "seen": p.rooms_explored, "chests": len(p.chests), "looted": p.chests_looted, "monsters": p.monsters,
+                            "killed": len(p.killed), "cleared": bool(p.cleared)}
+        return out
+    def living():
+        # (the planned monsters standing in each set, read from the world, against what its progress says is left)
+        out = {}
+        for k, s_ in (("s0", S0), ("s1", S1)):
+            p = G["gen"].get_section_progress(s_)
+            out[k] = {"alive": G["gen"].get_living_planned22(s_), "left": (p.monsters - len(p.killed)) if p else None}
+        return out
+    def lid(sec_, i_):
+        m = sec_.get_container_part_mid22(i_)
+        return {"i": i_, "mid": [round(m.x), round(m.y), round(m.z)], "alpha": round(sec_.get_container_open_alpha(i_), 2), "looted": sec_.is_container_looted(i_)}
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior")
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        sec0 = g.get_section(S0)
+        g.debug_clear_section(S0, 3, sec0.get_room_center(0) if sec0 else V(0, 0, 0)); yield from wait(1.0)
+        s1 = yield from built(S1)
+        ci = None
+        if s1:
+            g.debug_clear_section(S1, 0, s1.get_room_center(0)); yield from wait(1.0)
+            # (a chest the clear recorded as looted, its lid still shut where it stands)
+            ci = next((i for i in range(s1.get_num_containers()) if s1.is_container_looted(i) and s1.get_container_open_alpha(i) < 0.05), None)
+        res["left"] = {"now": now22(), "tier2": g.is_tier_open(2), "set1": bool(s1), "progress": progress(), "living": living(),
+                       "lid": lid(s1, ci) if ci is not None else None}
+        quiet(False)
+        yield from travel("brokenspire", via_menu)
+        res["kept"] = str(G["gen"].get_dungeon_keep22())
+        yield from into_castle(); g = G["gen"]
+        s1b = yield from built(S1); yield from wait(2.5)
+        res["back"] = {"now": now22(), "restored": g.was_dungeon_restored22(), "tier2": g.is_tier_open(2), "set1": bool(s1b), "progress": progress(),
+                       "living": living(), "lid": lid(s1b, ci) if (s1b and ci is not None) else None, "notice": str(g.get_editor_property("tier_notice"))}
+        # (saved in the castle and loaded)
+        sv = {"saved": g.save_game_now("save_keep22", "test", "Keep 22")}
+        G["travel_until"] = time.time() + 120; tw0 = GS.get_time_seconds(G["w"])
+        sv["load"] = g.load_game_from("save_keep22"); t0 = time.time()
+        while time.time() - t0 < 100:
+            yield
+            w = UES.get_game_world()
+            if w is None: continue
+            refresh()
+            if G.get("gen") and G.get("pawn") and cb() and GS.get_time_seconds(w) < tw0 - 5: break
+        G.pop("travel_until", None); yield from wait(3.0); refresh(); g = G["gen"]
+        yield from built(S1); yield from wait(1.0)
+        sv["now"] = now22(); sv["restored"] = g.was_dungeon_restored22(); sv["level"] = G["w"].get_path_name().split(".")[-1]
+        sv["progress"] = progress(); sv["living"] = living(); sv["notice"] = str(g.get_editor_property("tier_notice"))
+        res["loaded"] = sv
+        # (the old rule: what was kept is forgotten as she leaves, and a new seed for the next visit)
+        cv(0); yield from travel("brokenspire", via_menu)
+        res["old_rule_keep"] = str(G["gen"].get_dungeon_keep22())
+        yield from into_castle()
+        res["old_rule_seed"] = now22()[0]; res["old_rule_restored"] = G["gen"].was_dungeon_restored22(); cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: res["save_deleted"] = unreal.GameplayStatics.delete_game_in_slot("save_keep22", 0)
+        except Exception as e_: res["save_deleted"] = str(e_)
+    L, B, S = res.get("left", {}), res.get("back", {}), res.get("loaded", {})
+    def same(a, b): return a and b and a[0] == b[0] and a[1] == b[1] and b[2] >= a[2] and a[3] == b[3]
+    def alive_ok(lv): return bool(lv) and all(v["left"] is not None and v["alive"] == v["left"] for v in lv.values())
+    lid0, lid1 = L.get("lid"), B.get("lid")
+    res["lid_moved_cm"] = round(math.dist(lid0["mid"], lid1["mid"])) if (lid0 and lid1) else None
+    P_ = L.get("progress", {})
+    ok = ("error" not in res and L.get("set1") and L.get("tier2") and P_.get("s1", {}).get("cleared") and not P_.get("s0", {}).get("cleared")
+          and B.get("restored") and same(L.get("now"), B.get("now")) and B.get("now", [0, 0, 0])[2] >= L["now"][2]
+          and B.get("progress") == L.get("progress") and alive_ok(L.get("living")) and alive_ok(B.get("living")) and B.get("living") == L.get("living")
+          and lid1 is not None and lid1["looted"] and res["lid_moved_cm"] is not None and res["lid_moved_cm"] >= 10
+          and "CLEARED" not in B.get("notice", "") and "IS OPEN" not in B.get("notice", "")
+          and S.get("restored") and S.get("now", [0])[0] == L["now"][0] and S.get("now", [0, 0, 0, 0])[3] == L["now"][3]
+          and S.get("progress") == L.get("progress") and alive_ok(S.get("living")) and "CLEARED" not in S.get("notice", "")
+          and str(res.get("old_rule_keep", "")).split("|")[0] in ("0", "none") and not res.get("old_rule_restored", True)
+          and res.get("old_rule_seed") not in (None, L["now"][0]) and res.get("save_deleted") is True)
+    step_result("keep22", ok, **res)
+
+
+STEPS["keep22"] = step_keep22
 
 
 def styles22():

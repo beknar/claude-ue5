@@ -921,7 +921,7 @@ void ARDSection::CaveDressBegin16()
 	// each room's walkable tiles gathered once)
 	CaveDressR16.Initialize(Seed ^ 0x0CA7E16);
 	CaveDressStage16 = 0; CaveDressI16 = 0; CaveDressJ16 = 0; CaveDressTorches16 = 0;
-	CaveDressIsm16.Reset(); CaveDressLaid16.Reset();
+	CaveDressIsm16.Reset(); CaveDressIsmSolid22.Reset(); CaveRocksPending22.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0; CaveRocksBand22 = 0;
 	CaveRoomTiles16.SetNum(CavePlaced16.Num());
 	for (TArray<FIntPoint>& T : CaveRoomTiles16) T.Reset();
 	for (int32 T = 0; T < N * N; ++T) if (Owner.IsValidIndex(T) && CaveRoomTiles16.IsValidIndex(Owner[T])) CaveRoomTiles16[Owner[T]].Add(FIntPoint(T % N, T / N));
@@ -938,8 +938,14 @@ bool ARDSection::CaveDressStep16(double Budget)
 	FRandomStream& R = CaveDressR16;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCave16Dress), true);
 	auto Trace = [&](const FVector& A, const FVector& B, FHitResult& H) { return W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q); };
-	auto Put = [&](UStaticMesh* M, const FTransform& T)
+	// (the list of 2026-12-03, item 10: "in the caves, the large rocks on the ground should have a collision layer": a rock collides (her,
+	// the monsters, her bolts), never the camera; RDList22.cpp's rd.CaveRocks22 and RDCave22IsRock)
+	extern bool RDCaveRocks22();
+	extern bool RDCave22IsRock(const UStaticMesh* M);
+	auto Put = [&](UStaticMesh* M, const FTransform& T, bool bSolid = false)
 	{
+		// (the list of 2026-12-03: a solid rock's instances in a component of their own (RDList22.cpp); the same mesh laid in the way stays soft)
+		if (bSolid) { if (UInstancedStaticMeshComponent* Cs = CaveSolidIsm22(M)) Cs->AddInstance(T.GetRelativeTransform(GetActorTransform()), false); return; }
 		TObjectPtr<UInstancedStaticMeshComponent>& C = CaveDressIsm16.FindOrAdd(M);
 		if (!C)
 		{
@@ -1015,7 +1021,14 @@ bool ARDSection::CaveDressStep16(double Budget)
 				const bool bHit = Dr.bRoof ? Trace(P + FVector(0, 0, 150.f), P + FVector(0, 0, 2000.f), H) : Trace(P + FVector(0, 0, 300.f), P - FVector(0, 0, 400.f), H);
 				const float Sc = R.FRandRange(Dr.Scale.X, Dr.Scale.Y), Yw = R.FRandRange(0.f, 360.f);
 				if (!bHit) continue;
-				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, Dr.bRoof ? 180.f : 0.f), H.ImpactPoint, FVector(Sc)));
+				// (the list of 2026-12-03: a tunnel's tall rock is solid out of the walkable band (its half-width and a metre: the boulder is
+				// 2.2 m long) and not laid in it: soft, she walked through it; solid, the tunnels' one a metre held 868 cave21walk in every tunnel.
+				// Its draws are made all the same: the rest of the dressing stays where it was)
+				const bool bTallT = RDCaveRocks22() && !Dr.bRoof && RDCave22IsRock(Dr.Mesh) && Dr.Mesh->GetBoundingBox().GetSize().Z * Sc > 45.f;
+				const bool bSolidT = bTallT && FVector::Dist2D(P, O + Run.Points[I]) > E.HalfWalk + 100.f;
+				if (bTallT && !bSolidT) { ++CaveRocksBand22; continue; }
+				if (bSolidT) ++CaveRocksSolid22;
+				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, Dr.bRoof ? 180.f : 0.f), H.ImpactPoint, FVector(Sc)), bSolidT);
 				++Laid;
 			}
 		}
@@ -1024,11 +1037,22 @@ bool ARDSection::CaveDressStep16(double Budget)
 			if (CavePlaced16[J].Kit < 0 || Rooms[J].Kind == ERDRoomKind::Junction || !CaveRoomTiles16.IsValidIndex(J)) continue;
 			const TArray<FIntPoint>& Tiles = CaveRoomTiles16[J];
 			const int32 Want = FMath::RoundToInt(Dr.PerUnit * Tiles.Num());
+			// (the list of 2026-12-03, item 10: a rock she cannot step over (taller than her step) is laid after the furnishing (CaveRocksLay22,
+			// RDList22.cpp), on a tile against the room's wall clear of its openings and of what was laid there; the draws are made as before,
+			// so the rest of the dressing lies where it lay)
+			const bool bRock = RDCaveRocks22() && RDCave22IsRock(Dr.Mesh);
+			const float Hgt = (float)Dr.Mesh->GetBoundingBox().GetSize().Z;
 			for (int32 K = 0; K < Want && Tiles.Num(); ++K)
 			{
 				const FIntPoint Tl = Tiles[R.RandRange(0, Tiles.Num() - 1)];
 				const FVector P = TileWorld(Tl, CaveFloorAt16(Tl)) + FVector(R.FRandRange(-140.f, 140.f), R.FRandRange(-140.f, 140.f), 0.f);
 				const float Sc = R.FRandRange(Dr.Scale.X, Dr.Scale.Y), Yw = R.FRandRange(0.f, 360.f);
+				if (bRock && Hgt * Sc > 45.f)
+				{
+					FCaveRock22 Rk; Rk.Mesh = Dr.Mesh; Rk.Room = J; Rk.Tile = Tl; Rk.Scale = Sc; Rk.Yaw = Yw;
+					CaveRocksPending22.Add(Rk);
+					continue;
+				}
 				FHitResult H;
 				if (!Trace(P + FVector(0, 0, 300.f), P - FVector(0, 0, 400.f), H)) continue;
 				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, 0.f), H.ImpactPoint, FVector(Sc)));
@@ -1043,6 +1067,7 @@ TArray<FString> ARDSection::CaveDressing16() const
 {
 	TArray<FString> Out = CaveDressLines16;
 	Out.Add(FString::Printf(TEXT("containers|%d"), CaveContainers16));
+	Out.Add(FString::Printf(TEXT("rocks22|%d|%d|%d"), CaveRocksSolid22, CaveRocksMoved22, CaveRocksBand22));          // (the list of 2026-12-03: the solid rocks laid, left out, left out of a tunnel's way)
 	return Out;
 }
 

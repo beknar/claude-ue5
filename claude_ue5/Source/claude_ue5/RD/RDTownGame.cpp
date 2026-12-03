@@ -589,6 +589,7 @@ void ARDDungeonGenerator::SaveCarry()
 		// (each dungeon its own: Mistward Castle's fields, the catacombs' under their key (2026-11-06))
 		for (const int32 T : TiersOpened) GI->TiersOf(DungeonKey).AddUnique(T);
 		for (const FIntVector& K : LootedContainers) if (K.X == 0 && K.Y == 0) GI->StartLootedOf(DungeonKey).AddUnique(K.Z);
+		KeepDungeon22();          // (the list of 2026-12-03, item 7: the whole dungeon as she leaves it, RDList22.cpp)
 	}
 	else for (const FIntVector& K : LootedContainers) if (K.X == 0 && K.Y == 0) GI->TownLooted.AddUnique(K.Z);
 	// (her things where she fell go with the game, laid again when she comes back to this level (the PR review's find: they
