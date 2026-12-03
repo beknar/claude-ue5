@@ -752,6 +752,10 @@ private:
 	TArray<uint8> Type;        // 0 void, 1 room, 2 hallway
 	TArray<int16> Owner;       // room index, or 1000 + hallway index
 	TArray<uint8> Blocked;     // furniture on the tile (monster pathing)
+	/** the list of 2026-12-03 (item 10): a tile of cave room J a tall solid rock may stand on (against its wall, clear of its openings and
+	 *  of what is laid); the rocks laid solid and those left out for want of such a tile (RDList22.cpp) */
+	bool CaveRockTileOk22(int32 J, const FIntPoint& Tl) const;
+	int32 CaveRocksSolid22 = 0, CaveRocksMoved22 = 0;
 	TMap<int64, int32> DoorEdges;
 	TArray<FIntPoint> Portals; // local tiles of hallway ends on the border
 

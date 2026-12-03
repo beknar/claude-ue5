@@ -11891,7 +11891,8 @@ def step_map22():
         res["shut_turn"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         yield from press("M"); yield from wait(0.6)
         z0 = map_state()["zoom"]
-        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", -0.8, 1.2)
+        # (the town map zooms in only: its first view is the whole town)
+        res["open_turn_zoom"] = yield from stick_turn22("Gamepad_RightY", 0.8, 1.2)
         z1 = map_state()["zoom"]; res["zoom_by_stick"] = [round(z0, 3), round(z1, 3)]
         res["open_turn_x"] = yield from stick_turn22("Gamepad_RightX", 0.8, 1.0)
         # (the key while moved: the D-pad held a second)
@@ -11929,3 +11930,77 @@ def step_map22():
 
 
 STEPS["map22"] = step_map22
+
+
+def step_keep22():
+    """the list of 2026-12-03 (item 7): "when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state --
+    the dungeon should keep its state and saved": into the castle by the Mistgate; the start set cleared but three (tier 2 opens), the next
+    set east built and cleared but two; what the dungeon holds read (its session seed, the containers looted, the rooms seen, the
+    monsters killed and where they lie, the cells, the traps, the rings). Back to the town by the Escape menu, into the castle again: the
+    same seed, looted, seen and killed, both sets' monsters as she left them (the living counted in each). Saved in the castle and loaded:
+    the same again. With rd.KeepDungeon22 0 a trip out and back draws a new seed (the step can see the old rule)"""
+    g = G["gen"]; res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.KeepDungeon22 {v}")
+    def now22(): p = str(G["gen"].get_dungeon_now22()).split("|"); return [int(x) for x in p]
+    def built(S_, sec=60.0):
+        g_ = G["gen"]; t0 = time.time()
+        g_.generate_section_now(S_)
+        while time.time() - t0 < sec:
+            s_ = g_.get_section(S_)
+            if s_ and not s_.is_building(): return s_
+            yield from rwait(0.3)
+        return g_.get_section(S_)
+    def into_castle():
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        mg = place("mistgate")
+        yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
+        yield from wait(3.0)
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior")
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
+        sec0 = g.get_section(S0)
+        g.debug_clear_section(S0, 3, sec0.get_room_center(0) if sec0 else V(0, 0, 0)); yield from wait(1.0)
+        s1 = yield from built(S1)
+        if s1: g.debug_clear_section(S1, 2, s1.get_room_center(0)); yield from wait(1.0)
+        res["left"] = {"now": now22(), "tier2": g.is_tier_open(2), "set1": bool(s1),
+                       "progress": {k: [len(p.killed), p.monsters] for k, p in (("s0", g.get_section_progress(S0)), ("s1", g.get_section_progress(S1))) if p}}
+        quiet(False)
+        yield from travel("brokenspire", via_menu)
+        res["kept"] = str(G["gen"].get_dungeon_keep22())
+        yield from into_castle(); g = G["gen"]
+        s1b = yield from built(S1)
+        res["back"] = {"now": now22(), "restored": g.was_dungeon_restored22(), "tier2": g.is_tier_open(2), "set1": bool(s1b),
+                       "progress": {k: [len(p.killed), p.monsters] for k, p in (("s0", g.get_section_progress(S0)), ("s1", g.get_section_progress(S1))) if p}}
+        # (saved in the castle and loaded)
+        sv = {"saved": g.save_game_now("save_keep22", "test", "Keep 22")}
+        G["travel_until"] = time.time() + 120; tw0 = GS.get_time_seconds(G["w"])
+        sv["load"] = g.load_game_from("save_keep22"); t0 = time.time()
+        while time.time() - t0 < 100:
+            yield
+            w = UES.get_game_world()
+            if w is None: continue
+            refresh()
+            if G.get("gen") and G.get("pawn") and cb() and GS.get_time_seconds(w) < tw0 - 5: break
+        G.pop("travel_until", None); yield from wait(3.0); refresh(); g = G["gen"]
+        yield from built(S1)
+        sv["now"] = now22(); sv["restored"] = g.was_dungeon_restored22(); sv["level"] = G["w"].get_path_name().split(".")[-1]
+        res["loaded"] = sv
+        # (the old rule: a new seed for each visit)
+        cv(0); yield from travel("brokenspire", via_menu); yield from into_castle()
+        res["old_rule_seed"] = now22()[0]; cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+    L, B, S = res.get("left", {}), res.get("back", {}), res.get("loaded", {})
+    def same(a, b): return a and b and a[0] == b[0] and a[1] == b[1] and b[2] >= a[2] and a[3] == b[3]
+    ok = ("error" not in res and L.get("set1") and L.get("tier2") and B.get("restored") and same(L.get("now"), B.get("now")) and B.get("now", [0, 0, 0])[2] >= L["now"][2]
+          and B.get("progress") == L.get("progress") and S.get("restored") and S.get("now", [0])[0] == L["now"][0] and S.get("now", [0, 0, 0, 0])[3] == L["now"][3]
+          and res.get("old_rule_seed") not in (None, L["now"][0]))
+    step_result("keep22", ok, **res)
+
+
+STEPS["keep22"] = step_keep22

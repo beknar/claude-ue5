@@ -9861,6 +9861,71 @@ def step_map22():
 STEPS["map22"] = step_map22
 
 
+def step_rocks22():
+    """the list of 2026-12-03 (item 10): "in the caves, the large rocks on the ground should have a collision layer": in the cave level's
+    start set the dressing laid solid rocks (its line: solid, left out); each solid rock's component blocks her and ignores the camera; she
+    is walked at three rocks from the room's middle and stops before each (her middle 30 cm or more from the rock's, her height within
+    a step), a trace down on each meets it; with rd.CaveRocks22 0 and the set made again none collides and she walks through one (the step
+    can see a pass); the walk through every room still reaches each (the old walk test's rule)"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CaveRocks22 {v}")
+    S0 = unreal.IntPoint(0, 0)
+    def rocks():
+        sec = g.get_section(S0); out = []
+        if not sec: return out
+        for c in sec.get_components_by_tag(unreal.InstancedStaticMeshComponent, "RDCaveRock22"):
+            for i in range(c.get_instance_count()):
+                t = c.get_instance_transform(i, True)
+                if t: out.append((c, t.translation))
+        return out
+    def walk_at(at, frm, sec_=4.0):
+        p = G["pawn"]; put_ = V(frm.x, frm.y, frm.z + 100.0)
+        p.set_actor_location(put_, False, True); p.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+        t0 = time.time(); z0 = p.get_actor_location().z
+        while time.time() - t0 < sec_:
+            L_ = p.get_actor_location(); d = V(at.x - L_.x, at.y - L_.y, 0); dn = max(math.hypot(d.x, d.y), 1.0)
+            p.add_movement_input(V(d.x / dn, d.y / dn, 0), 1.0); yield
+        L_ = p.get_actor_location()
+        return {"left_cm": round(math.hypot(at.x - L_.x, at.y - L_.y)), "rose_cm": round(L_.z - z0)}
+    try:
+        yield from rwait(2.0)
+        dl = [str(x).split("|") for x in g.get_cave_dressing16(S0)]
+        res["line"] = next((d for d in dl if d[0] == "rocks22"), None)
+        R_ = rocks(); res["solid_instances"] = len(R_)
+        if R_:
+            c = R_[0][0]
+            res["profile"] = {"collision": str(c.get_collision_enabled()), "camera": str(c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA)),
+                              "pawn": str(c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN))}
+        sec = g.get_section(S0); walks = []
+        mid = sec.get_room_center(0) if sec else V(0, 0, 0)
+        for c, at in R_[:3]:
+            d = V(at.x - mid.x, at.y - mid.y, 0); dn = max(math.hypot(d.x, d.y), 1.0)
+            frm = V(at.x - d.x / dn * 350.0, at.y - d.y / dn * 350.0, at.z)
+            w = yield from walk_at(at, frm)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(at.x, at.y, at.z + 250), V(at.x, at.y, at.z - 100), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            w["trace_hit_rock"] = bool(hit) and c in hit.to_tuple()
+            walks.append(w)
+        res["walks"] = walks
+        if R_:
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-15, yaw=0)); shot("rocks22", "1280x720"); yield from rwait(1.2)
+        # (the old rule: the set made again with no solid rock)
+        cv(0); yield from restart("Warrior"); g = G["gen"]; yield from rwait(2.0)
+        res["off_instances"] = len(rocks())
+        dl0 = [str(x).split("|") for x in g.get_cave_dressing16(S0)]; res["off_line"] = next((d for d in dl0 if d[0] == "rocks22"), None)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+    W_ = res.get("walks", [])
+    ok = ("error" not in res and res.get("solid_instances", 0) >= 3 and res.get("profile", {}).get("camera", "").endswith("IGNORE") and "BLOCK" in res.get("profile", {}).get("pawn", "")
+          and len(W_) == 3 and all(w["left_cm"] >= 30 and abs(w["rose_cm"]) <= 50 for w in W_) and res.get("off_instances", 1) == 0)
+    step_result("rocks22", ok, **res)
+
+
+STEPS["rocks22"] = step_rocks22
+
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

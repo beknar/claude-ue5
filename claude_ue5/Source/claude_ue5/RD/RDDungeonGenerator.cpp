@@ -1923,6 +1923,9 @@ void ARDDungeonGenerator::BeginPlay()
 	if (WaterRingFx) WaterRingFx->RequestCompile(false);
 	if (WildLeavesFx) WildLeavesFx->RequestCompile(false);
 #endif
+	// (the list of 2026-12-03, item 7: the dungeon as she left it, once her hero is known (a new game lays nothing), before any
+	// stream is seeded from the session's seed or any set is built: RDList22.cpp)
+	if (bTownLink && !bTown && !bTower24) RestoreDungeon22();
 	SlashR.Initialize((int32)HashCombine((uint32)SessionSeed, 0x51A5u));
 	MapData.Reset();
 	for (auto It = Sections.CreateIterator(); It; ++It) if (!It->Value) It.RemoveCurrent();
