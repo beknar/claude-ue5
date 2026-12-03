@@ -921,7 +921,7 @@ void ARDSection::CaveDressBegin16()
 	// each room's walkable tiles gathered once)
 	CaveDressR16.Initialize(Seed ^ 0x0CA7E16);
 	CaveDressStage16 = 0; CaveDressI16 = 0; CaveDressJ16 = 0; CaveDressTorches16 = 0;
-	CaveDressIsm16.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0;
+	CaveDressIsm16.Reset(); CaveDressIsmSolid22.Reset(); CaveDressLaid16.Reset(); CaveRocksSolid22 = 0; CaveRocksMoved22 = 0;
 	CaveRoomTiles16.SetNum(CavePlaced16.Num());
 	for (TArray<FIntPoint>& T : CaveRoomTiles16) T.Reset();
 	for (int32 T = 0; T < N * N; ++T) if (Owner.IsValidIndex(T) && CaveRoomTiles16.IsValidIndex(Owner[T])) CaveRoomTiles16[Owner[T]].Add(FIntPoint(T % N, T / N));
@@ -942,9 +942,10 @@ bool ARDSection::CaveDressStep16(double Budget)
 	// the monsters, her bolts), never the camera; RDList22.cpp's rd.CaveRocks22 and RDCave22IsRock)
 	extern bool RDCaveRocks22();
 	extern bool RDCave22IsRock(const UStaticMesh* M);
-	auto Put = [&](UStaticMesh* M, const FTransform& T)
+	auto Put = [&](UStaticMesh* M, const FTransform& T, bool bSolid = false)
 	{
-		TObjectPtr<UInstancedStaticMeshComponent>& C = CaveDressIsm16.FindOrAdd(M);
+		// (the list of 2026-12-03: a solid rock's instances in a component of their own; the same mesh laid in the way stays soft)
+		TObjectPtr<UInstancedStaticMeshComponent>& C = bSolid ? CaveDressIsmSolid22.FindOrAdd(M) : CaveDressIsm16.FindOrAdd(M);
 		if (!C)
 		{
 			C = NewObject<UInstancedStaticMeshComponent>(this);
@@ -952,7 +953,7 @@ bool ARDSection::CaveDressStep16(double Budget)
 			C->SetStaticMesh(M);
 			C->SetupAttachment(RootComponent);
 			C->SetRelativeTransform(FTransform::Identity);
-			if (RDCaveRocks22() && RDCave22IsRock(M))
+			if (bSolid)
 			{
 				C->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 				C->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
@@ -1025,7 +1026,12 @@ bool ARDSection::CaveDressStep16(double Budget)
 				const bool bHit = Dr.bRoof ? Trace(P + FVector(0, 0, 150.f), P + FVector(0, 0, 2000.f), H) : Trace(P + FVector(0, 0, 300.f), P - FVector(0, 0, 400.f), H);
 				const float Sc = R.FRandRange(Dr.Scale.X, Dr.Scale.Y), Yw = R.FRandRange(0.f, 360.f);
 				if (!bHit) continue;
-				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, Dr.bRoof ? 180.f : 0.f), H.ImpactPoint, FVector(Sc)));
+				// (the list of 2026-12-03: a tunnel's tall rock is solid only out of the walkable band (its half-width and a metre: the boulder is
+				// 2.2 m long); one laid in the way stays soft (the tunnels lay one a metre: solid, they held 868 cave21walk in every tunnel))
+				const bool bSolidT = RDCaveRocks22() && !Dr.bRoof && RDCave22IsRock(Dr.Mesh) && Dr.Mesh->GetBoundingBox().GetSize().Z * Sc > 45.f
+					&& FVector::Dist2D(P, O + Run.Points[I]) > E.HalfWalk + 100.f;
+				if (bSolidT) ++CaveRocksSolid22;
+				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, Dr.bRoof ? 180.f : 0.f), H.ImpactPoint, FVector(Sc)), bSolidT);
 				++Laid;
 			}
 		}
@@ -1051,7 +1057,7 @@ bool ARDSection::CaveDressStep16(double Budget)
 				if (bRock && Hgt * Sc > 45.f) Pr = TileWorld(Tl, CaveFloorAt16(Tl)) + CaveRockWallWay22(Tl) * 120.f;
 				FHitResult H;
 				if (!Trace(Pr + FVector(0, 0, 300.f), Pr - FVector(0, 0, 400.f), H)) continue;
-				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, 0.f), H.ImpactPoint, FVector(Sc)));
+				Put(Dr.Mesh, FTransform(FRotator(0.f, Yw, 0.f), H.ImpactPoint, FVector(Sc)), bRock && Hgt * Sc > 45.f);
 				if (bRock && Hgt * Sc > 45.f) { const int32 Ti = Tl.Y * N + Tl.X; if (Blocked.IsValidIndex(Ti)) Blocked[Ti] = 1; ++CaveRocksSolid22; }
 				++Laid;
 			}

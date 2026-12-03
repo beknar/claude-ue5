@@ -758,6 +758,8 @@ private:
 	/** the way from a tile's middle to the walls beside it (the mean of the ways to its unwalkable neighbours, flat, unit; zero when none) */
 	FVector CaveRockWallWay22(const FIntPoint& Tl) const;
 	int32 CaveRocksSolid22 = 0, CaveRocksMoved22 = 0;
+	/** the solid rocks' components, a mesh each (the soft ones stay in CaveDressIsm16) */
+	TMap<UStaticMesh*, TObjectPtr<class UInstancedStaticMeshComponent>> CaveDressIsmSolid22;
 	TMap<int64, int32> DoorEdges;
 	TArray<FIntPoint> Portals; // local tiles of hallway ends on the border
 
