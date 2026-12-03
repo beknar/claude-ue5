@@ -1,0 +1,53 @@
+{
+ "_note": "Graymourne's twelve sea foods' pictures (the list of 2026-12-01): rdm4_ui_gen.py / rdm4_ui_cut.py on ui_art.json's model, styles and ground and its food's words (a game item illustration of ..., slight three-quarter view from above; stews in a small round wooden bowl as ui_art.json's stew). Pale foods (the salt cod, the oysters) are painted on teal: on white the cut takes them with the ground. `icons` maps each food's item name to its picture's key.",
+ "invoke": {
+  "host": "http://192.168.1.35:9090",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14",
+  "vae": "FLUX.1-schnell_ae",
+  "steps": 30,
+  "guidance": 3.5,
+  "board": "claude-ue5 level4 UI",
+  "seeds": 3
+ },
+ "style": "hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline",
+ "styles": {
+  "icon": "a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it"
+ },
+ "backdrop": "alone on a plain pure white background, soft even light from the front",
+ "elements": [
+  {"name": "food_fresh_mackerel", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of one whole fresh raw mackerel fish, its back striped with wavy dark blue-green bars, a shiny silver belly and a bright eye, lying diagonally, slight three-quarter view from above"},
+  {"name": "food_smoked_herring", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of three whole smoked herrings hanging side by side from a short loop of twine tied through their heads, golden brown and coppery smoked skin, slight three-quarter view"},
+  {"name": "food_salted_cod", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of one flat stiff dried salted cod, a split triangular slab of pale cream fish crusted with coarse white salt crystals and a brown skin edge, slight three-quarter view from above", "backdrop": "alone on a plain flat dark charcoal grey background, soft even light from the front", "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat dark charcoal grey background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"},
+  {"name": "food_eel", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of one whole raw freshwater eel fish lying in a loose S curve, a long slick smooth body with a soft dark fin running all along its back and belly to a pointed tail, a blunt fish head with small gill slits, a little pectoral fin and a small round eye, dark grey-brown back and silvery yellow belly, slight three-quarter view from above", "enclosed": true},
+  {"name": "food_crab", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of one whole live brown shore crab with a dark green-brown shell, two raised claws and spread legs, seen from slightly above"},
+  {"name": "food_lobster", "kind": "icon", "size": [1024, 1024], "enclosed": true, "prompt": "a game item illustration of one whole live raw lobster with a dark blue-black shell, two big claws held forward and long antennae, lying diagonally, seen from slightly above"},
+  {"name": "food_oysters", "kind": "icon", "size": [1024, 1024], "pieces": true, "prompt": "a game item illustration of three opened oysters on their rough grey half shells, glistening pale grey oyster flesh inside the pearly shells, grouped close together, slight three-quarter view from above", "backdrop": "alone on a plain flat dark charcoal grey background, soft even light from the front", "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat dark charcoal grey background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"},
+  {"name": "food_mussels", "kind": "icon", "size": [1024, 1024], "pieces": true, "prompt": "a game item illustration of a small heap of glossy blue-black mussels in their shells, two of them open showing orange flesh, slight three-quarter view from above"},
+  {"name": "food_grilled_mackerel", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of one whole grilled mackerel skewered lengthwise on a long wooden stick, its skin roasted deep golden brown and blistered, crossed by straight black charred grill bars, a wedge of yellow lemon on the stick by its tail, lying diagonally, slight three-quarter view"},
+  {"name": "food_boiled_lobster", "kind": "icon", "size": [1024, 1024], "enclosed": true, "prompt": "a game item illustration of one whole cooked lobster with a bright red-orange shell, two big claws and a curled tail, a small sprig of green parsley beside its head, lying diagonally, seen from slightly above"},
+  {"name": "food_fish_stew", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of a small round wooden bowl of steaming red tomato fish stew with chunks of white fish, a few black mussels and a sprig of green herbs on top, slight three-quarter view from above"},
+  {"name": "food_eel_pie", "kind": "icon", "size": [1024, 1024], "prompt": "a game item illustration of a small deep oval pie in a brown earthenware dish, its golden flaky pastry lid decorated with a long pastry eel coiled across the top in a spiral, a slice cut out showing chunks of eel in a green parsley sauce, slight three-quarter view from above"}
+ ],
+ "icons": {
+  "Fresh Mackerel": "food_fresh_mackerel", "Smoked Herring": "food_smoked_herring", "Salted Cod": "food_salted_cod", "Eel": "food_eel",
+  "Crab": "food_crab", "Lobster": "food_lobster", "Oysters": "food_oysters", "Mussels": "food_mussels",
+  "Grilled Mackerel": "food_grilled_mackerel", "Boiled Lobster": "food_boiled_lobster", "Fish Stew": "food_fish_stew", "Eel Pie": "food_eel_pie"
+ },
+ "picks": {
+  "_note": "chosen on the contact sheets (2026-12-01): no backdrop, plate, shadow or lettering. The salt cod's and oysters' first three (seeds 1-3) were painted on teal and kept dark teal shadows, the next three on charcoal (as the JSON says now); the eel's first three were snakes (the prompt now names its fins and gills), the grilled mackerel's and the eel pie's first three had the earlier prompts (no char bars; eel heads poking through the crust, which read as worms). The lobsters are cut with `enclosed` (white was left between the claws and the body)",
+  "food_fresh_mackerel": 672783478,
+  "food_smoked_herring": 1051034607,
+  "food_salted_cod": 134554228,
+  "food_eel": 448077216,
+  "food_crab": 903866491,
+  "food_lobster": 138877800,
+  "food_oysters": 1125619545,
+  "food_mussels": 1792887177,
+  "food_grilled_mackerel": 1801217469,
+  "food_boiled_lobster": 1948098892,
+  "food_fish_stew": 1641255315,
+  "food_eel_pie": 1107211017
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "tag": "l21a",
+ "plan": [
+  "quick21",
+  "run21"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "quick21",
+   "ok": true,
+   "sets": [
+    "Plate Armour",
+    "Fine Plate Armour"
+   ],
+   "on_bar": [
+    true,
+    true
+   ],
+   "ready0": true,
+   "use0": {
+    "worn": "Plate Armour",
+    "blows": 0
+   },
+   "ready1": true,
+   "use1": {
+    "worn": "Fine Plate Armour",
+    "blows": 0
+   },
+   "ready1b": true,
+   "use1b": {
+    "worn": "None",
+    "blows": 0
+   },
+   "mage_refused": true
+  },
+  {
+   "step": "run21",
+   "ok": true,
+   "1x": 353.3900146484375,
+   "5x": 1766.9500732421875,
+   "got": 5.0,
+   "back": 353.3900146484375
+  }
+ ],
+ "windows_hidden": "",
+ "shots": [
+  "mw_l21a_quick21_bar.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 0
+}
