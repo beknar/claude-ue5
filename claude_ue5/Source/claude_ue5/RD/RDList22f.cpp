@@ -196,20 +196,27 @@ void ARDDungeonGenerator::FilterPalisadePlants22(const ARDWildChunk* C, TArray<F
 	X.RemoveAll([&](const FTransform& T) { const FVector W = Gt.TransformPosition(T.GetLocation()); return InPalisadeClear22(FVector2D(W.X, W.Y)); });
 }
 
-void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl)
+void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDWildChunk* Only)
 {
 	// (PR 8's review: the chunks whose square the bare ground reaches, not every chunk within 375 m of each gate)
+	// (the fifth run: a tree of an instanced patch laid by a place's parts (LayWildParts' inst=, not the chunk's plant table) stood in the
+	// ring's band, in a chunk laid after the palisade. Every instanced plant component of the chunk now, whoever laid it, and the small
+	// pieces (rocks, bushes, debris: a box under 6 m across) standing on the band; on an opening's way only the smallest (under 2 m), so a
+	// village's ramp wall or a place's building on a way's inner end is left. Run when the palisade is laid, and after each chunk's places
+	// (ClearPalisadeChunk22): whatever the order the chunks and their places are laid in)
 	if (!Cl.Box.bIsValid) return;
 	const FBox Wb(FVector(Cl.Box.Min.X, Cl.Box.Min.Y, -1e6), FVector(Cl.Box.Max.X, Cl.Box.Max.Y, 1e6));
+	auto OnBand = [&](const FVector2D& P) { return Cl.Box.IsInside(P) && FMath::Abs(FVector2D::Distance(P, Cl.Mid) - Cl.Ring) <= Cl.Band; };
 	for (const auto& Kv : WildChunks)
 	{
 		ARDWildChunk* Cw = Kv.Value;
-		if (!IsValid(Cw) || !Cw->Ground) continue;
+		if (!IsValid(Cw) || !Cw->Ground || (Only && Cw != Only)) continue;
 		const FVector O = Cw->GetActorLocation();
 		if (!Cl.Box.Intersect(FBox2D(FVector2D(O.X, O.Y), FVector2D(O.X, O.Y) + FVector2D(WildChunkM * 100.0)))) continue;
-		auto Clean = [&](UHierarchicalInstancedStaticMeshComponent* Hm)
+		TInlineComponentArray<UHierarchicalInstancedStaticMeshComponent*> Hs(Cw);
+		for (UHierarchicalInstancedStaticMeshComponent* Hm : Hs)
 		{
-			if (!Hm) return;
+			if (!Hm || Hm->ComponentHasTag(TEXT("RDPalisade22")) || Hm->ComponentHasTag(TEXT("RDPalisade22Col"))) continue;
 			TArray<int32> Out;
 			for (const int32 I : Hm->GetInstancesOverlappingBox(Wb, true))
 			{
@@ -217,10 +224,26 @@ void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl)
 				if (Cl.Contains(FVector2D(It.GetLocation().X, It.GetLocation().Y))) Out.Add(I);
 			}
 			if (Out.Num() > 0) Hm->RemoveInstances(Out);
-		};
-		for (UHierarchicalInstancedStaticMeshComponent* Hm : Cw->Foliage) Clean(Hm);
-		for (UHierarchicalInstancedStaticMeshComponent* Hm : Cw->NearFoliage) Clean(Hm);
+		}
+		TInlineComponentArray<UStaticMeshComponent*> Ss(Cw);
+		for (UStaticMeshComponent* Sm : Ss)
+		{
+			if (!Sm || Sm->IsA<UInstancedStaticMeshComponent>() || !Sm->IsVisible() || Sm->ComponentHasTag(TEXT("RDPalisadeGate22")) || Sm->ComponentHasTag(TEXT("RDPalisadeLeaf22"))) continue;
+			const FVector2D Bc(Sm->Bounds.Origin.X, Sm->Bounds.Origin.Y);
+			const float Rad = Sm->Bounds.SphereRadius;
+			if (!Cl.Box.IsInside(Bc) || Rad > 600.f) continue;
+			if (!OnBand(Bc) && !(Rad < 200.f && Cl.Contains(Bc))) continue;
+			// (never a container's or a door's piece: its F stays where it was)
+			if (Cw->Doors.ContainsByPredicate([&](const ARDWildChunk::FDoor& D) { return FVector2D::Distance(FVector2D(D.At.X, D.At.Y), Bc) < 250.0; })) continue;
+			Sm->SetVisibility(false); Sm->SetHiddenInGame(true); Sm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
 	}
+}
+
+void ARDDungeonGenerator::ClearPalisadeChunk22(ARDWildChunk* C)
+{
+	if (!C || !RDL22fOn()) return;
+	for (const TPair<int32, FPalisadeClear22>& Kv : PalisadeClears22) ClearPalisadePlants22(Kv.Value, C);
 }
 
 // ================================================================================================ the palisade, its gates and its militia
@@ -421,7 +444,11 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 		double S = 0.0, WetFrom = -1.0;
 		for (int32 Guard = 0; Guard < 4000; ++Guard)
 		{
-			double L = FMath::Min((double)LogLen, Len), S1 = FMath::Min(S, Len - L);
+			// (the last log fills what is left (a quarter of a log at least) rather than being pulled back over the one before it: pulled back,
+			// it stood over most of that log, and taller there (its own stretch), its top 31 cm over the other's middle in the fifth run)
+			double L = FMath::Min((double)LogLen, Len);
+			if (S + L > Len) L = FMath::Min(FMath::Max(Len - S, (double)LogLen * 0.25), Len);
+			double S1 = FMath::Min(S, Len - L);
 			const double Am0 = A0 + (S1 + 0.5 * L) / Rc;
 			const FVector2D Pm = MidC + FVector2D(FMath::Cos(Am0), FMath::Sin(Am0)) * Rc;
 			// (no log in water 30 cm deep or more: the ring is open there, and says so)
