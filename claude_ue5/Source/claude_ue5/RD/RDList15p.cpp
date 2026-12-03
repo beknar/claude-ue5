@@ -59,7 +59,9 @@ void ARDDungeonGenerator::StepClimateMeter15(FClimateMeter15& M, bool bIn, bool 
 		M.OutSince = -1.f;
 		M.V = FMath::Min(M.V + Step * Rate, Seconds + 60.f);
 		if (M.V > Seconds && !M.bTold) { M.bTold = true; M.BiteAt = Now + 15.f; Say(Start); }
-		if (M.bTold && M.V > Seconds && Now >= M.BiteAt && !PlayerCombat->IsDead())
+		// (the package's memory walk is quiet (WildTest.AggroWas set): the cold and the heat spare her as the monsters and lightning do
+		// (builds\list21, 2026-12-02: walked into the mountains, the cold bit her to death 936 s in and the walk measured nothing))
+		if (M.bTold && M.V > Seconds && Now >= M.BiteAt && !PlayerCombat->IsDead() && WildTest.AggroWas < 0.f)
 		{
 			M.BiteAt = Now + 15.f;
 			PlayerCombat->HurtByTrap(0.03f, 0.2f, 1.f, Bite);

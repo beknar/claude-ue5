@@ -101,7 +101,10 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		const Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 		const IConsoleVariable* Sp = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 		const FString Groups = FString::Printf(TEXT("res%.0f view%d aa%d shadow%d gi%d refl%d pp%d tex%d fx%d foliage%d shading%d"), Q.ResolutionQuality, Q.ViewDistanceQuality, Q.AntiAliasingQuality,
-			Q.ShadowQuality, Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.PostProcessQuality, Q.TextureQuality, Q.EffectsQuality, Q.FoliageQuality, Q.ShadingQuality);
+			Q.ShadowQuality, Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.PostProcessQuality, Q.TextureQuality, Q.EffectsQuality, Q.FoliageQuality, Q.ShadingQuality)
+			// (the list of 2026-12-01: what draws the frames, read from the engine's own variables (the choice, DLSS supported, r.NGX.DLSS.Enable,
+			// r.ScreenPercentage, r.AntiAliasingMethod, its name), so a run said to be DLSS's shows it was)
+			+ TEXT(" upscaler ") + ARDDungeonGenerator::UpscalerState31().Replace(TEXT("|"), TEXT(","));
 		RDPerf16Write(Perf16File, FString::Printf(TEXT("perf|info|%dx%d|%s|%s|%d|%.0f|%s|%s"), GSystemResolution.ResX, GSystemResolution.ResY, *GRHIAdapterName,
 			*FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M")), Q.GetSingleQualityLevel(), Sp ? Sp->GetFloat() : -1.f, *GetWorld()->GetName(), *Groups));
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 measuring into %s"), *Perf16File);

@@ -149,6 +149,11 @@ public static class RDWin {
 @{ name = "cavetower"; args = @("-RDStartHero=Warrior", "-RDTownGo=cavetower", "-RDMarkFile=$mark"); secs = 180; castle = $true; map = "caves"; saves = $true },
               @{ name = "ashenreach"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
               @{ name = "graymourne"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
+# (the list of 2026-12-01: "when teleporting to graymourne, the fps drops below the target of 30, but then climbs above after a few minutes. is
+#  this the volumetric fog?": the same travel, the frame rate every 5 s for 5.5 minutes into $Out\fps21_<run>.txt (-RDFpsLog21), once as
+#  it is and once with the volumetric fog off (-RDNoVolFog21))
+@{ name = "graymourne_fps"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDMarkFile=$mark", "-RDFpsLog21=`"$Out\fps21_graymourne_fps.txt`""); secs = 330; castle = $true; want = "town|Graymourne|Warrior*" },
+@{ name = "graymourne_novolfog"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDMarkFile=$mark", "-RDFpsLog21=`"$Out\fps21_graymourne_novolfog.txt`"", "-RDNoVolFog21"); secs = 330; castle = $true; want = "town|Graymourne|Warrior*" },
               # (2026-11-10: the last two cities by fast travel too, Kethrys Spire and Heaven: their dungeons were run, the cities not)
               @{ name = "kethrys"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Kethrys Spire|Warrior*" },
               @{ name = "heaven"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:heaven", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Heaven|Warrior*" },

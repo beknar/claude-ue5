@@ -7,11 +7,13 @@
 #   that file's places (the same places in both modes and at both resolutions). Give each mode's run its own -Label ("CLOSED17 closed",
 #   "CLOSED17 immersive", never a BEFORE one: that would replace the reference every later run replays) and -NoDoc, then write the
 #   tables with perf_doc.py <performance.md> "Closed Structures" <the kept files, named ..._closed_<res>.txt / ..._immersive_<res>.txt>.
+# The list of 2026-12-01 (docs/improvements21.txt): -Upscaler <0..5> runs the game with that upscaler (-RDUpscaler: 0 TSR, 1 DLAA, 2 DLSS
+#   Quality, 3 Balanced, 4 Performance, 5 Ultra Performance; on a card without DLSS the game draws with TSR and its perf|info line says so).
 # Args: -Out <package directory> (default builds\mistward_castle) -Label "BEFORE LIST16 changes" [-Res 3840x2160,1920x1080] (default:
 #   the desktop's alone: at the engine's default screen percentage a 4K screen renders about 1920 x 1080 before its upscale, and the
 #   two read the same in BEFORE's first run) [-Py <python>] [-NoDoc] (measure only)
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
-      [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "")
+      [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 if (($Structures -or $PlacesFrom -or $WildsOnly) -and $Label -like "BEFORE*") { "-Structures, -PlacesFrom and -WildsOnly need a -Label of their own (a BEFORE label replaces the reference the later runs replay)"; exit 1 }
@@ -70,6 +72,7 @@ try {
         if ($PlacesFrom) { $placesFrom = $PlacesFrom }
         $replay = if ($tag -notlike "BEFORE*" -and (Test-Path $placesFrom)) { @("-RDPerfPlaces=`"$placesFrom`"") } else { @() }
         $mode = if ($Structures) { @("-RDStructures=$Structures") } else { @() }
+        if ($Upscaler -ge 0) { $mode = @($mode) + @("-RDUpscaler=$Upscaler") }
         # (the wilds' level (the cities and biomes), then the castle's and Heaven's fortress's first hall: the same file, one after the other)
         # (a list of argument lists: an if-expression unrolled @(, @()) into nothing, and the runs ran no leg)
         $legs = New-Object System.Collections.ArrayList; [void]$legs.Add([string[]]@())

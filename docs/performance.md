@@ -496,3 +496,201 @@ Measured (Closed Structures 2026-11-30 07:02 and Immersive Interiors 2026-11-30 
 
 Over the 87 places measured in both modes: Immersive Interiors 28.2 FPS on average, Closed Structures 29.3 (+4 %). In the cities' squares and streets alone: 28.5 against 29.0 (+2 %). Inside a home in each city: 28.4 against 34.8 (+22 %).
 
+## DLSS Ultra Performance
+
+Written 2026-12-02 16:39 from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Upscaler 5 -Structures immersive -WildsOnly -PlacesFrom <the earlier run>`, `RD/RDList16.cpp`), the editor closed, full screen, in Immersive Interiors (every building whole in the town: the crowded case), drawn by **DLSS Ultra Performance** (the Options page's Upscaler: it draws a third of the screen's width and height and NVIDIA's DLSS makes the full picture; under it Heaven's glass is see-through and no window is covered, the list of 2026-12-01's PR 5), against the same places drawn by **TSR** (the engine's own upscaler, the earlier run's file replayed). Each city's square and a street about 100 m off it at noon and at midnight, each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there. Each standing place settled 20 s after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden. FPS is the mean over the frames; p95 is the 95th percentile frame time in ms; GPU ms the engine's own GPU time. The upscaler of each run is in its groups' line, as the engine's variables read (the choice, DLSS supported, `r.NGX.DLSS.Enable`, `r.ScreenPercentage`, `r.AntiAliasingMethod`, its name); the earlier run predates that field.
+
+### 3840x2160
+
+Measured (DLSS Ultra Performance 2026-12-02 14:45 and TSR 2026-11-30 09:53) on NVIDIA GeForce RTX 3060, vertical sync off and no frame cap. TSR: overall quality level -1, screen percentage 0 (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3); DLSS Ultra Performance: overall quality level -1, screen percentage 33 (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)).
+
+| Place | TSR FPS | DLSS UP FPS | Change | TSR p95 ms | DLSS UP p95 ms | TSR GPU ms | DLSS UP GPU ms | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 25.7 | 34.4 | +34 % | 43.1 | 32.5 | 37.6 | 28.1 | 0.0, -0.1 | farms |
+| Brokenspire: square, midnight | 31.4 | 40.8 | +30 % | 33.5 | 25.5 | 30.3 | 23.5 | 0.0, -0.1 | farms |
+| Brokenspire: street, noon | 24.4 | 33.3 | +36 % | 77.6 | 33.6 | 36.4 | 28.9 | 0.0, -0.2 | farms |
+| Brokenspire: street, midnight | 25.9 | 40.7 | +57 % | 95.7 | 25.6 | 29.9 | 23.5 | 0.0, -0.2 | farms |
+| Brokenspire: inside a home, noon | 23.0 | 36.9 | +60 % | 94.2 | 31.9 | 34.5 | 25.9 | 0.0, -0.0 | farms |
+| Ashenreach: square, noon | 17.8 | 33.5 | +88 % | 107.8 | 33.3 | 38.6 | 28.8 | 35.0, -0.1 | burned plain |
+| Ashenreach: square, midnight | 31.1 | 39.3 | +26 % | 37.9 | 26.6 | 30.6 | 24.4 | 35.0, -0.1 | burned plain |
+| Ashenreach: street, noon | 26.2 | 34.7 | +32 % | 41.6 | 31.2 | 36.7 | 27.8 | 35.0, -0.2 | burned plain |
+| Ashenreach: street, midnight | 32.8 | 40.9 | +25 % | 31.7 | 25.5 | 29.2 | 23.4 | 35.0, -0.2 | burned plain |
+| Ashenreach: inside a home, noon | 29.1 | 38.3 | +32 % | 38.7 | 29.9 | 33.0 | 25.0 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 25.2 | 33.1 | +31 % | 44.2 | 33.8 | 38.1 | 29.1 | 99.0, -0.0 | coastal regions |
+| Graymourne: square, midnight | 26.7 | 35.2 | +32 % | 39.2 | 29.9 | 36.2 | 27.3 | 99.0, -0.0 | coastal regions |
+| Graymourne: street, noon | 25.9 | 34.1 | +32 % | 42.3 | 32.4 | 37.2 | 28.2 | 98.9, -0.0 | coastal regions |
+| Graymourne: street, midnight | 30.9 | 37.9 | +23 % | 33.8 | 27.6 | 31.0 | 25.2 | 98.9, -0.0 | coastal regions |
+| Graymourne: inside a home, noon | 27.7 | 37.1 | +34 % | 41.1 | 30.6 | 34.8 | 25.9 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 25.6 | 33.8 | +32 % | 43.1 | 32.8 | 37.7 | 28.5 | 27.5, 37.6 | mountains |
+| Vel Morrath: square, midnight | 30.2 | 35.4 | +17 % | 34.3 | 29.4 | 31.8 | 27.1 | 27.5, 37.6 | mountains |
+| Vel Morrath: street, noon | 26.2 | 35.0 | +34 % | 42.4 | 32.0 | 36.8 | 27.4 | 27.5, 37.7 | mountains |
+| Vel Morrath: street, midnight | 33.8 | 40.2 | +19 % | 30.8 | 26.0 | 28.2 | 23.8 | 27.5, 37.7 | mountains |
+| Vel Morrath: inside a home, noon | 28.4 | 37.9 | +33 % | 39.8 | 30.4 | 33.8 | 25.3 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 24.5 | 30.7 | +25 % | 44.7 | 35.8 | 39.4 | 31.4 | 76.3, -35.0 | glacial |
+| Kethrys Spire: square, midnight | 29.5 | 36.4 | +23 % | 35.3 | 28.7 | 32.6 | 26.3 | 76.3, -35.0 | glacial |
+| Kethrys Spire: street, noon | 26.1 | 34.2 | +31 % | 41.8 | 31.9 | 36.9 | 28.2 | 76.3, -35.1 | glacial |
+| Kethrys Spire: street, midnight | 32.7 | 38.3 | +17 % | 31.8 | 27.1 | 29.2 | 24.8 | 76.3, -35.1 | glacial |
+| Kethrys Spire: inside a home, noon | 28.6 | 38.2 | +34 % | 39.4 | 29.8 | 33.5 | 25.1 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 26.9 | 32.9 | +22 % | 42.2 | 35.7 | 35.7 | 29.1 | 57.1, -55.5 | volcanoes |
+| Heaven: square, midnight | 31.2 | 40.4 | +29 % | 34.6 | 28.5 | 30.7 | 23.4 | 57.1, -55.5 | volcanoes |
+| Heaven: street, noon | 26.0 | 34.5 | +33 % | 42.1 | 32.7 | 36.9 | 27.7 | 57.1, -55.6 | volcanoes |
+| Heaven: street, midnight | 30.6 | 38.9 | +27 % | 34.8 | 28.9 | 31.2 | 24.5 | 57.1, -55.6 | volcanoes |
+| Heaven: inside a home, noon | 21.9 | 36.9 | +68 % | 86.7 | 31.7 | 30.1 | 25.9 | 57.1, -55.5 | volcanoes |
+| grasslands | 27.8 | 37.8 | +36 % | 38.9 | 27.8 | 34.5 | 25.4 | 4.5, -0.4 | grasslands |
+| grasslands: running | 28.7 | 37.8 | +32 % | 38.0 | 28.0 | 33.3 | 25.3 | 4.4, -0.3 | grasslands |
+| meadows | 26.9 | 37.3 | +39 % | 39.8 | 28.4 | 35.8 | 25.8 | 6.4, 5.9 | meadows |
+| meadows: running | 30.0 | 40.8 | +36 % | 38.6 | 26.9 | 31.6 | 23.5 | 6.4, 6.0 | meadows |
+| farms | 27.0 | 38.3 | +42 % | 40.4 | 27.7 | 35.1 | 25.2 | 1.5, -1.2 | farms |
+| farms: running | 27.2 | 37.8 | +39 % | 39.4 | 27.8 | 35.3 | 25.4 | 1.6, -1.1 | farms |
+| savannahs | 28.2 | 40.6 | +44 % | 38.3 | 26.2 | 34.1 | 23.6 | -6.8, -17.3 | savannahs |
+| savannahs: running | 27.7 | 38.8 | +40 % | 38.7 | 27.7 | 34.8 | 24.7 | -6.6, -17.3 | savannahs |
+| hills | 28.0 | 38.3 | +37 % | 38.3 | 27.6 | 34.2 | 25.2 | -9.7, 5.3 | hills |
+| hills: running | 30.1 | 40.9 | +36 % | 40.2 | 26.7 | 31.4 | 23.6 | -9.7, 5.3 | hills |
+| mountains | 33.2 | 46.0 | +39 % | 39.0 | 23.0 | 28.1 | 20.8 | 10.5, 0.4 | mountains |
+| mountains: running | 31.4 | 44.8 | +43 % | 35.4 | 23.9 | 30.5 | 21.4 | 10.5, 0.5 | mountains |
+| tundras | 26.6 | 37.0 | +39 % | 40.2 | 28.5 | 36.1 | 25.9 | 59.3, -10.2 | tundras |
+| tundras: running | 26.5 | 36.0 | +36 % | 40.6 | 30.3 | 36.3 | 26.2 | 59.4, -10.2 | tundras |
+| plains | 27.1 | 36.5 | +35 % | 56.2 | 29.0 | 34.7 | 26.5 | 0.7, -8.0 | plains |
+| plains: running | 26.7 | 36.9 | +38 % | 48.8 | 28.8 | 35.5 | 26.2 | 0.8, -8.0 | plains |
+| pine forests | 27.6 | 38.1 | +38 % | 39.3 | 27.7 | 34.5 | 25.3 | 31.2, -16.9 | pine forests |
+| pine forests: running | 26.7 | 37.0 | +39 % | 41.0 | 29.0 | 36.0 | 26.1 | 31.3, -17.0 | pine forests |
+| temperate autumn forests | 21.9 | 31.5 | +44 % | 54.8 | 39.0 | 44.0 | 30.6 | 13.3, -38.6 | temperate autumn forests |
+| temperate autumn forests: running | 21.0 | 32.0 | +52 % | 61.6 | 38.9 | 45.8 | 30.2 | 13.3, -38.6 | temperate autumn forests |
+| marshes | 27.1 | 40.0 | +48 % | 59.0 | 26.4 | 34.2 | 23.9 | 24.6, 13.0 | marshes |
+| marshes: running | 28.4 | 40.1 | +41 % | 51.6 | 26.5 | 33.4 | 23.8 | 24.7, 13.0 | marshes |
+| wetlands | 24.5 | 35.4 | +44 % | 42.9 | 29.8 | 39.0 | 27.3 | 20.7, 18.4 | wetlands |
+| wetlands: running | 27.2 | 38.4 | +41 % | 42.9 | 29.2 | 35.3 | 25.0 | 20.7, 18.5 | wetlands |
+| mountains and peaks | 33.4 | 45.9 | +37 % | 31.9 | 23.2 | 28.6 | 20.9 | -15.1, -17.9 | mountains and peaks |
+| mountains and peaks: running | 34.4 | 45.8 | +33 % | 31.2 | 23.4 | 27.8 | 20.8 | -15.1, -17.8 | mountains and peaks |
+| volcanoes | 19.0 | 18.9 | -1 % | 56.6 | 54.9 | 25.4 | 20.6 | 61.6, -55.5 | volcanoes |
+| volcanoes: running | 18.3 | 18.2 | -1 % | 60.3 | 58.1 | 26.6 | 21.2 | 61.5, -55.4 | volcanoes |
+| coastal regions | 26.6 | 39.3 | +48 % | 39.8 | 26.9 | 36.3 | 24.4 | -30.8, -1.3 | coastal regions |
+| coastal regions: running | 27.6 | 39.2 | +42 % | 39.0 | 27.3 | 35.0 | 24.5 | -30.7, -1.2 | coastal regions |
+| arctic regions | 28.6 | 35.8 | +25 % | 37.1 | 29.3 | 33.8 | 26.9 | 84.0, 19.0 | arctic regions |
+| arctic regions: running | 27.4 | 35.4 | +29 % | 38.4 | 29.7 | 35.2 | 27.2 | 83.9, 19.1 | arctic regions |
+| canyons | 31.5 | 40.9 | +30 % | 33.4 | 25.9 | 30.4 | 23.5 | -8.0, -8.7 | canyons |
+| canyons: running | 30.8 | 41.3 | +34 % | 34.5 | 25.8 | 31.2 | 23.3 | -8.1, -8.8 | canyons |
+| mesas | 29.9 | 40.8 | +36 % | 35.3 | 25.9 | 32.2 | 23.5 | -16.4, 4.6 | mesas |
+| mesas: running | 29.7 | 41.0 | +38 % | 36.2 | 26.4 | 32.4 | 23.3 | -16.3, 4.6 | mesas |
+| canyon networks | 38.8 | 50.1 | +29 % | 27.1 | 21.2 | 24.5 | 18.9 | -13.0, -2.9 | canyon networks |
+| canyon networks: running | skipped in both: not measured: she was moved 13323 m in a frame | | | | | | | | |
+| cold steppes | 28.6 | 39.1 | +37 % | 36.9 | 27.1 | 33.7 | 24.6 | 39.8, 34.8 | cold steppes |
+| cold steppes: running | 28.2 | 37.6 | +33 % | 37.5 | 28.2 | 34.2 | 25.6 | 39.9, 34.7 | cold steppes |
+| highland moorland | 28.6 | 38.5 | +35 % | 36.7 | 27.2 | 33.6 | 24.8 | 26.6, 19.2 | highland moorland |
+| highland moorland: running | 29.1 | 38.4 | +32 % | 36.7 | 27.6 | 33.2 | 24.9 | 26.7, 19.3 | highland moorland |
+| boreal pine forest | 26.7 | 35.8 | +34 % | 39.4 | 29.4 | 36.2 | 26.9 | 52.6, -23.5 | boreal pine forest |
+| boreal pine forest: running | 25.6 | 35.1 | +37 % | 41.3 | 30.1 | 37.7 | 27.4 | 52.5, -23.5 | boreal pine forest |
+| temperate aspen | 29.5 | 40.2 | +36 % | 36.7 | 26.9 | 32.5 | 23.9 | 31.2, -10.3 | temperate aspen |
+| temperate aspen: running | 30.0 | 40.3 | +34 % | 36.5 | 26.9 | 32.1 | 23.9 | 31.3, -10.2 | temperate aspen |
+| volcanic tundra | 28.1 | 37.5 | +33 % | 37.3 | 28.0 | 34.2 | 25.6 | 61.5, -0.8 | volcanic tundra |
+| volcanic tundra: running | 28.4 | 38.0 | +34 % | 37.4 | 28.1 | 33.9 | 25.2 | 61.6, -0.8 | volcanic tundra |
+| burned plain | 29.0 | 42.3 | +46 % | 36.5 | 25.0 | 33.2 | 22.7 | 37.5, 0.0 | burned plain |
+| burned plain: running | 28.0 | 42.0 | +50 % | 38.0 | 25.4 | 34.4 | 22.9 | 37.5, 0.1 | burned plain |
+| geothermal caldera | 26.4 | 35.8 | +36 % | 39.7 | 29.2 | 36.8 | 27.0 | 27.8, -43.8 | geothermal caldera |
+| geothermal caldera: running | 25.1 | 34.1 | +36 % | 43.3 | 32.1 | 38.7 | 28.3 | 27.9, -43.8 | geothermal caldera |
+| glacial | 24.1 | 32.5 | +35 % | 45.1 | 33.9 | 40.0 | 29.5 | 76.3, -35.0 | glacial |
+| glacial: running | 26.4 | 34.8 | +32 % | 45.0 | 32.9 | 36.4 | 27.6 | 76.3, -35.1 | glacial |
+| taigas | 26.5 | 36.2 | +37 % | 39.9 | 29.3 | 36.5 | 26.6 | 67.6, 20.8 | taigas |
+| taigas: running | 25.9 | 35.1 | +36 % | 41.1 | 30.7 | 37.4 | 27.4 | 67.7, 20.9 | taigas |
+| rocky coastal | 38.3 | 49.2 | +28 % | 27.9 | 21.5 | 24.9 | 19.3 | -22.9, -13.1 | rocky coastal |
+| rocky coastal: running | 37.3 | 48.2 | +29 % | 28.9 | 22.1 | 25.7 | 19.7 | -22.8, -13.1 | rocky coastal |
+
+Over the 87 places measured in both: TSR 27.9 FPS on average, DLSS Ultra Performance 37.6 (+35 %). In the cities' squares and streets alone: 27.8 against 36.2 (+30 %). Inside a home in each city: 26.4 against 37.6 (+42 %).
+
+### 1920x1080
+
+Measured (DLSS Ultra Performance 2026-12-02 15:40 and TSR 2026-11-30 07:58) on NVIDIA GeForce RTX 3060, vertical sync off and no frame cap. TSR: overall quality level -1, screen percentage 0 (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3); DLSS Ultra Performance: overall quality level -1, screen percentage 33 (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)).
+
+| Place | TSR FPS | DLSS UP FPS | Change | TSR p95 ms | DLSS UP p95 ms | TSR GPU ms | DLSS UP GPU ms | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 25.0 | 32.4 | +30 % | 45.4 | 35.0 | 38.6 | 29.8 | 0.0, -0.1 | farms |
+| Brokenspire: square, midnight | 31.6 | 39.4 | +25 % | 32.9 | 26.6 | 30.2 | 24.3 | 0.0, -0.1 | farms |
+| Brokenspire: street, noon | 25.8 | 33.7 | +31 % | 43.3 | 33.0 | 37.4 | 28.5 | 0.0, -0.2 | farms |
+| Brokenspire: street, midnight | 32.7 | 39.8 | +22 % | 31.9 | 26.4 | 29.2 | 24.0 | 0.0, -0.2 | farms |
+| Brokenspire: inside a home, noon | 27.5 | 34.7 | +26 % | 42.8 | 33.7 | 34.9 | 27.7 | 0.0, -0.0 | farms |
+| Ashenreach: square, noon | 25.0 | 33.4 | +34 % | 43.9 | 33.3 | 38.7 | 28.8 | 35.0, -0.1 | burned plain |
+| Ashenreach: square, midnight | 30.0 | 37.5 | +25 % | 34.6 | 27.9 | 32.0 | 25.6 | 35.0, -0.1 | burned plain |
+| Ashenreach: street, noon | 26.0 | 32.5 | +25 % | 41.5 | 33.2 | 37.0 | 29.7 | 35.0, -0.2 | burned plain |
+| Ashenreach: street, midnight | 32.2 | 39.7 | +23 % | 32.3 | 26.5 | 29.7 | 24.1 | 35.0, -0.2 | burned plain |
+| Ashenreach: inside a home, noon | 28.5 | 37.4 | +31 % | 39.7 | 30.5 | 33.7 | 25.6 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 25.0 | 32.4 | +30 % | 45.1 | 34.3 | 38.6 | 29.7 | 99.0, -0.0 | coastal regions |
+| Graymourne: square, midnight | 27.4 | 36.9 | +35 % | 38.1 | 28.3 | 35.1 | 25.9 | 99.0, -0.0 | coastal regions |
+| Graymourne: street, noon | 26.7 | 33.6 | +26 % | 41.4 | 32.9 | 36.1 | 28.6 | 98.9, -0.0 | coastal regions |
+| Graymourne: street, midnight | 32.1 | 39.1 | +22 % | 32.3 | 26.8 | 29.7 | 24.5 | 98.9, -0.0 | coastal regions |
+| Graymourne: inside a home, noon | 26.5 | 36.4 | +37 % | 42.9 | 31.3 | 36.4 | 26.4 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 25.8 | 32.0 | +24 % | 43.1 | 34.9 | 37.3 | 30.1 | 27.5, 37.6 | mountains |
+| Vel Morrath: square, midnight | 30.3 | 38.8 | +28 % | 34.4 | 27.0 | 31.7 | 24.7 | 27.5, 37.6 | mountains |
+| Vel Morrath: street, noon | 26.3 | 34.2 | +30 % | 42.1 | 31.9 | 36.6 | 28.2 | 27.5, 37.7 | mountains |
+| Vel Morrath: street, midnight | 33.4 | 40.8 | +22 % | 31.3 | 25.8 | 28.5 | 23.4 | 27.5, 37.7 | mountains |
+| Vel Morrath: inside a home, noon | 28.3 | 37.3 | +32 % | 40.0 | 30.8 | 34.0 | 25.7 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 24.6 | 31.1 | +26 % | 44.7 | 35.7 | 39.1 | 30.9 | 76.3, -35.0 | glacial |
+| Kethrys Spire: square, midnight | 29.7 | 36.4 | +23 % | 35.1 | 28.6 | 32.2 | 26.3 | 76.3, -35.0 | glacial |
+| Kethrys Spire: street, noon | 26.5 | 32.4 | +22 % | 41.2 | 33.7 | 36.4 | 29.8 | 76.3, -35.1 | glacial |
+| Kethrys Spire: street, midnight | 32.8 | 39.3 | +20 % | 31.5 | 26.7 | 29.2 | 24.3 | 76.3, -35.1 | glacial |
+| Kethrys Spire: inside a home, noon | 29.6 | 37.4 | +26 % | 38.2 | 30.6 | 32.5 | 25.6 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 27.0 | 32.1 | +19 % | 41.7 | 37.0 | 35.6 | 29.8 | 57.1, -55.5 | volcanoes |
+| Heaven: square, midnight | 31.5 | 36.8 | +17 % | 33.3 | 31.4 | 30.4 | 25.8 | 57.1, -55.5 | volcanoes |
+| Heaven: street, noon | 26.8 | 34.9 | +30 % | 41.3 | 32.5 | 35.9 | 27.4 | 57.1, -55.6 | volcanoes |
+| Heaven: street, midnight | 29.6 | 38.5 | +30 % | 42.2 | 29.5 | 31.9 | 24.7 | 57.1, -55.6 | volcanoes |
+| Heaven: inside a home, noon | 30.2 | 35.9 | +19 % | 41.8 | 32.5 | 30.3 | 26.6 | 57.1, -55.5 | volcanoes |
+| grasslands | 26.1 | 37.4 | +43 % | 40.4 | 28.1 | 37.0 | 25.6 | 4.5, -0.4 | grasslands |
+| grasslands: running | 26.7 | 37.4 | +40 % | 39.9 | 28.3 | 36.1 | 25.7 | 4.4, -0.3 | grasslands |
+| meadows | 26.5 | 36.6 | +38 % | 40.3 | 29.1 | 36.5 | 26.2 | 6.4, 5.9 | meadows |
+| meadows: running | 30.5 | 40.1 | +31 % | 37.2 | 27.4 | 31.6 | 23.9 | 6.4, 6.0 | meadows |
+| farms | 28.2 | 37.6 | +33 % | 37.7 | 28.0 | 34.3 | 25.6 | 1.5, -1.2 | farms |
+| farms: running | 27.7 | 36.9 | +33 % | 38.4 | 28.6 | 35.0 | 26.0 | 1.6, -1.1 | farms |
+| savannahs | 29.3 | 39.2 | +34 % | 36.1 | 27.4 | 32.9 | 24.5 | -6.8, -17.3 | savannahs |
+| savannahs: running | 27.7 | 37.5 | +35 % | 39.0 | 28.7 | 34.8 | 25.6 | -6.6, -17.3 | savannahs |
+| hills | 27.2 | 37.4 | +38 % | 39.2 | 28.4 | 35.6 | 25.8 | -9.7, 5.3 | hills |
+| hills: running | 30.0 | 39.8 | +33 % | 37.6 | 27.6 | 32.1 | 24.2 | -9.7, 5.3 | hills |
+| mountains | 33.7 | 44.9 | +33 % | 31.6 | 23.7 | 28.4 | 21.3 | 10.5, 0.4 | mountains |
+| mountains: running | 32.7 | 43.6 | +33 % | 33.2 | 24.9 | 29.4 | 22.0 | 10.5, 0.5 | mountains |
+| tundras | 28.1 | 35.6 | +27 % | 38.0 | 29.7 | 34.2 | 26.9 | 59.3, -10.2 | tundras |
+| tundras: running | 27.6 | 35.0 | +27 % | 38.9 | 30.5 | 34.7 | 26.9 | 59.4, -10.2 | tundras |
+| plains | 26.2 | 35.5 | +35 % | 40.3 | 29.8 | 36.9 | 27.2 | 0.7, -8.0 | plains |
+| plains: running | 25.6 | 36.0 | +41 % | 41.4 | 29.6 | 37.7 | 26.9 | 0.8, -8.0 | plains |
+| pine forests | 27.5 | 36.8 | +34 % | 38.8 | 28.8 | 35.0 | 26.2 | 31.2, -16.9 | pine forests |
+| pine forests: running | 26.7 | 35.7 | +34 % | 40.5 | 30.3 | 36.1 | 27.0 | 31.3, -17.0 | pine forests |
+| temperate autumn forests | 22.0 | 29.8 | +35 % | 53.8 | 40.3 | 44.1 | 32.3 | 13.3, -38.6 | temperate autumn forests |
+| temperate autumn forests: running | 22.1 | 30.0 | +36 % | 55.3 | 41.1 | 44.0 | 32.2 | 13.3, -38.6 | temperate autumn forests |
+| marshes | 28.6 | 38.1 | +33 % | 36.9 | 27.9 | 33.6 | 25.1 | 24.6, 13.0 | marshes |
+| marshes: running | 28.7 | 38.2 | +33 % | 37.0 | 27.8 | 33.5 | 25.0 | 24.7, 13.0 | marshes |
+| wetlands | 26.1 | 34.1 | +31 % | 42.6 | 30.9 | 37.0 | 28.2 | 20.7, 18.4 | wetlands |
+| wetlands: running | 27.2 | 37.0 | +36 % | 41.7 | 30.2 | 35.4 | 26.0 | 20.7, 18.5 | wetlands |
+| mountains and peaks | 33.5 | 44.4 | +33 % | 31.7 | 24.0 | 28.5 | 21.6 | -15.1, -17.9 | mountains and peaks |
+| mountains and peaks: running | 34.7 | 44.6 | +29 % | 31.0 | 24.0 | 27.4 | 21.4 | -15.1, -17.8 | mountains and peaks |
+| volcanoes | 18.7 | 18.8 | +1 % | 70.5 | 55.3 | 25.2 | 20.9 | 61.6, -55.5 | volcanoes |
+| volcanoes: running | 8.3 | 18.0 | +117 % | 195.1 | 60.5 | 35.0 | 21.5 | 61.5, -55.4 | volcanoes |
+| coastal regions | 27.9 | 38.1 | +37 % | 38.1 | 27.9 | 34.5 | 25.2 | -30.8, -1.3 | coastal regions |
+| coastal regions: running | 27.7 | 37.8 | +36 % | 38.6 | 28.3 | 34.7 | 25.4 | -30.7, -1.2 | coastal regions |
+| arctic regions | 26.6 | 34.2 | +29 % | 39.7 | 30.9 | 36.2 | 28.2 | 84.0, 19.0 | arctic regions |
+| arctic regions: running | 26.7 | 34.0 | +27 % | 39.8 | 30.9 | 36.2 | 28.3 | 83.9, 19.1 | arctic regions |
+| canyons | 30.2 | 40.1 | +33 % | 35.0 | 26.5 | 31.8 | 24.0 | -8.0, -8.7 | canyons |
+| canyons: running | 30.6 | 40.5 | +32 % | 34.7 | 26.5 | 31.4 | 23.8 | -8.1, -8.8 | canyons |
+| mesas | 30.5 | 39.4 | +29 % | 34.7 | 27.1 | 31.4 | 24.3 | -16.4, 4.6 | mesas |
+| mesas: running | 31.0 | 39.8 | +28 % | 35.1 | 27.2 | 30.8 | 24.0 | -16.3, 4.6 | mesas |
+| canyon networks | 39.4 | 49.1 | +25 % | 27.2 | 21.7 | 23.9 | 19.4 | -13.0, -2.9 | canyon networks |
+| canyon networks: running | skipped in both: not measured: she was moved 13323 m in a frame | | | | | | | | |
+| cold steppes | 27.8 | 37.6 | +35 % | 37.8 | 28.1 | 34.7 | 25.5 | 39.8, 34.8 | cold steppes |
+| cold steppes: running | 27.3 | 36.3 | +33 % | 38.8 | 29.2 | 35.3 | 26.5 | 39.9, 34.7 | cold steppes |
+| highland moorland | 28.1 | 38.9 | +38 % | 37.4 | 27.3 | 34.2 | 24.7 | 26.6, 19.2 | highland moorland |
+| highland moorland: running | 28.6 | 37.9 | +33 % | 41.9 | 28.1 | 33.1 | 25.3 | 26.7, 19.3 | highland moorland |
+| boreal pine forest | 26.6 | 34.7 | +30 % | 45.7 | 30.6 | 36.1 | 27.8 | 52.6, -23.5 | boreal pine forest |
+| boreal pine forest: running | 25.9 | 34.1 | +32 % | 41.9 | 31.0 | 37.1 | 28.3 | 52.5, -23.5 | boreal pine forest |
+| temperate aspen | 29.6 | 39.1 | +32 % | 36.5 | 27.6 | 32.5 | 24.6 | 31.2, -10.3 | temperate aspen |
+| temperate aspen: running | 28.9 | 39.3 | +36 % | 38.1 | 27.7 | 33.4 | 24.5 | 31.3, -10.2 | temperate aspen |
+| volcanic tundra | 27.3 | 36.3 | +33 % | 47.1 | 29.1 | 33.3 | 26.4 | 61.5, -0.8 | volcanic tundra |
+| volcanic tundra: running | 25.9 | 37.2 | +44 % | 51.2 | 28.8 | 31.8 | 25.8 | 61.6, -0.8 | volcanic tundra |
+| burned plain | 30.9 | 41.4 | +34 % | 34.1 | 25.8 | 31.1 | 23.2 | 37.5, 0.0 | burned plain |
+| burned plain: running | 29.7 | 40.9 | +38 % | 35.9 | 26.1 | 32.4 | 23.5 | 37.5, 0.1 | burned plain |
+| geothermal caldera | 26.2 | 34.6 | +32 % | 39.9 | 30.4 | 36.9 | 27.9 | 27.8, -43.8 | geothermal caldera |
+| geothermal caldera: running | 25.2 | 33.0 | +31 % | 43.1 | 32.8 | 38.3 | 29.2 | 27.9, -43.8 | geothermal caldera |
+| glacial | 25.2 | 31.7 | +26 % | 43.7 | 35.1 | 38.1 | 30.4 | 76.3, -35.0 | glacial |
+| glacial: running | 26.8 | 34.2 | +28 % | 44.4 | 34.2 | 35.5 | 28.1 | 76.3, -35.1 | glacial |
+| taigas | 26.4 | 34.9 | +32 % | 39.9 | 30.3 | 36.6 | 27.6 | 67.6, 20.8 | taigas |
+| taigas: running | 25.8 | 34.0 | +32 % | 41.6 | 31.7 | 37.3 | 28.4 | 67.7, 20.9 | taigas |
+| rocky coastal | 37.8 | 48.1 | +27 % | 28.3 | 22.0 | 25.1 | 19.7 | -22.9, -13.1 | rocky coastal |
+| rocky coastal: running | 36.4 | 46.9 | +29 % | 29.8 | 22.8 | 26.1 | 20.2 | -22.8, -13.1 | rocky coastal |
+
+Over the 87 places measured in both: TSR 28.2 FPS on average, DLSS Ultra Performance 36.7 (+31 %). In the cities' squares and streets alone: 28.5 against 35.7 (+25 %). Inside a home in each city: 28.4 against 36.5 (+28 %).
+

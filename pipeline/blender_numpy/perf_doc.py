@@ -12,6 +12,10 @@ and resolution, when the page has one.
 Under the heading "Closed Structures" (the list of 2026-11-26, docs/improvements17.txt) the files are runs of the cities and biomes in
 both of the Options page's modes, named by mode (`..._closed_<WxH>.txt`, `..._immersive_<WxH>.txt`): one table a resolution, each place's
 row giving both modes side by side and the change from Immersive Interiors to Closed Structures.
+
+Under the heading "DLSS Ultra Performance" (the list of 2026-12-01, docs/improvements21.txt) the files are the same places in Immersive
+Interiors drawn by TSR (`..._immersive_<WxH>.txt`: the earlier run without DLSS, replayed) and by DLSS Ultra Performance (`..._dlss_<WxH>.txt`),
+side by side in the same way; each run's upscaler as its perf|info line read it from the engine.
 """
 import os
 import re
@@ -115,30 +119,42 @@ def section(heading, files, before):
     return "\n".join(lines)
 
 
-def closed_section(heading, files):
-    """the two modes side by side, a table a resolution (the files named by mode)"""
+CLOSED_PAIR = ("immersive", "Immersive", "Immersive Interiors", "closed", "Closed", "Closed Structures")
+DLSS_PAIR = ("immersive", "TSR", "TSR", "dlss", "DLSS UP", "DLSS Ultra Performance")
+
+
+def closed_section(heading, files, pair=CLOSED_PAIR, intro=None):
+    """two runs side by side, a table a resolution (the files named by their mode: `_<key>_` in the name)"""
+    ka, sa, la, kb, sb, lb = pair
     runs = {}
     for path in files:
-        mode = "closed" if "_closed_" in os.path.basename(path).lower() else "immersive" if "_immersive_" in os.path.basename(path).lower() else None
+        base = os.path.basename(path).lower()
+        mode = "closed" if f"_{kb}_" in base else "immersive" if f"_{ka}_" in base else None
         if not mode:
             continue
         info, rows = read(path)
         runs.setdefault(info.get("res", "?"), {})[mode] = (info, rows)
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [f"## {heading}", "",
-             f"Written {stamp} from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Structures closed|immersive -WildsOnly`, `RD/RDList16.cpp`), the editor closed, full screen, once in each of the Options page's two modes for buildings ([game-modes.md](game-modes.md)): **Immersive Interiors** (every building built whole in the town) and **Closed Structures** (each building a shell, its furniture laid in a level of its own only while she is inside, its windows pictures). Each city's square and a street about 100 m off it at noon and at midnight, each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there; the same places in both modes and at both resolutions (replayed from one places file). Each standing place settled 20 s after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden. FPS is the mean over the frames; p95 is the 95th percentile frame time in ms; GPU ms the engine's own GPU time.", ""]
+             intro.format(stamp=stamp) if intro else f"Written {stamp} from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Structures closed|immersive -WildsOnly`, `RD/RDList16.cpp`), the editor closed, full screen, once in each of the Options page's two modes for buildings ([game-modes.md](game-modes.md)): **Immersive Interiors** (every building built whole in the town) and **Closed Structures** (each building a shell, its furniture laid in a level of its own only while she is inside, its windows pictures). Each city's square and a street about 100 m off it at noon and at midnight, each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there; the same places in both modes and at both resolutions (replayed from one places file). Each standing place settled 20 s after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden. FPS is the mean over the frames; p95 is the 95th percentile frame time in ms; GPU ms the engine's own GPU time.", ""]
     for res in sorted(runs, key=lambda r: -int(r.split("x")[0]) if "x" in r else 0):
         im, cl = runs[res].get("immersive"), runs[res].get("closed")
         ref = cl or im
         info = ref[0]
-        unfinished = [m for m, v in (("Immersive", im), ("Closed", cl)) if v and v[0].get("done", 0) < v[0].get("legs", 1)]
+        unfinished = [m for m, v in ((sa, im), (sb, cl)) if v and v[0].get("done", 0) < v[0].get("legs", 1)]
         note = f" (the {' and '.join(unfinished)} run did not finish: places after its last row not measured)" if unfinished else ""
-        missing = [m for m, v in (("Immersive Interiors", im), ("Closed Structures", cl)) if not v]
+        missing = [m for m, v in ((la, im), (lb, cl)) if not v]
         note += f" ({' and '.join(missing)} not measured at this resolution)" if missing else ""
         grp = f" (by group: {info['groups']})" if info.get("groups") else ""
-        when = " and ".join(f"{m} {v[0].get('when', '?')}" for m, v in (("Closed Structures", cl), ("Immersive Interiors", im)) if v)
-        lines += [f"### {res}", "", f"Measured ({when}) on {info.get('gpu', '?')}, overall quality level {info.get('quality', '?')} (0 low to 3 epic){grp}, screen percentage {info.get('sp', '?')}, vertical sync off and no frame cap{note}.", ""]
-        head = "| Place | Immersive FPS | Closed FPS | Change | Immersive p95 ms | Closed p95 ms | Immersive GPU ms | Closed GPU ms | Where (km) | Biome there |"
+        when = " and ".join(f"{m} {v[0].get('when', '?')}" for m, v in ((lb, cl), (la, im)) if v)
+        if pair is CLOSED_PAIR:
+            lines += [f"### {res}", "", f"Measured ({when}) on {info.get('gpu', '?')}, overall quality level {info.get('quality', '?')} (0 low to 3 epic){grp}, screen percentage {info.get('sp', '?')}, vertical sync off and no frame cap{note}.", ""]
+        else:
+            # (each run's own settings: the two differ in their upscaler and screen percentage)
+            each = "; ".join(f"{m}: overall quality level {v[0].get('quality', '?')}, screen percentage {v[0].get('sp', '?')}" + (f" (by group: {v[0]['groups']})" if v[0].get("groups") else "")
+                             for m, v in ((la, im), (lb, cl)) if v)
+            lines += [f"### {res}", "", f"Measured ({when}) on {info.get('gpu', '?')}, vertical sync off and no frame cap{note}. {each}.", ""]
+        head = f"| Place | {sa} FPS | {sb} FPS | Change | {sa} p95 ms | {sb} p95 ms | {sa} GPU ms | {sb} GPU ms | Where (km) | Biome there |"
         lines += [head, "|" + "---|" * (head.count("|") - 1)]
         rows_i = {place(r): r for r in (im[1] if im else [])}
         rows_c = {place(r): r for r in (cl[1] if cl else [])}
@@ -148,7 +164,7 @@ def closed_section(heading, files):
             a, b = rows_i.get(k), rows_c.get(k)
             if (not a or "skipped" in a) and (not b or "skipped" in b):
                 why = (b or a)["skipped"]
-                lines.append(f"| {k} | skipped in both modes: {why} |" + " |" * 8)
+                lines.append(f"| {k} | skipped in both{' modes' if pair is CLOSED_PAIR else ''}: {why} |" + " |" * 8)
                 continue
             def f(r, key, fmt="{:.1f}"):
                 return "-" if not r else ("skipped" if key != "fps" else f"skipped: {r['skipped']}") if "skipped" in r else fmt.format(r[key])
@@ -163,7 +179,7 @@ def closed_section(heading, files):
         if means["closed"]:
             mi, mc = sum(means["immersive"]) / len(means["immersive"]), sum(means["closed"]) / len(means["closed"])
             cities = [(rows_i[k]["fps"], rows_c[k]["fps"]) for k in rows_c if rows_c[k].get("kind") in ("square", "street") and k in rows_i and "skipped" not in rows_i[k] and "skipped" not in rows_c[k]]
-            lines += ["", f"Over the {len(means['closed'])} places measured in both modes: Immersive Interiors {mi:.1f} FPS on average, Closed Structures {mc:.1f} ({100.0 * (mc - mi) / mi:+.0f} %)."
+            lines += ["", f"Over the {len(means['closed'])} places measured in both{' modes' if pair is CLOSED_PAIR else ''}: {la} {mi:.1f} FPS on average, {lb} {mc:.1f} ({100.0 * (mc - mi) / mi:+.0f} %)."
                       + (f" In the cities' squares and streets alone: {sum(x for x, _ in cities) / len(cities):.1f} against {sum(y for _, y in cities) / len(cities):.1f} ({100.0 * (sum(y for _, y in cities) - sum(x for x, _ in cities)) / sum(x for x, _ in cities):+.0f} %)." if cities else "")]
             # (the user's of 2026-11-29, piece 5: inside a home in each city)
             homes = [(rows_i[k]["fps"], rows_c[k]["fps"]) for k in rows_c if rows_c[k].get("kind") == "home" and k in rows_i and "skipped" not in rows_i[k] and "skipped" not in rows_c[k]
@@ -175,11 +191,29 @@ def closed_section(heading, files):
     return "\n".join(lines)
 
 
+DLSS_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Upscaler 5 -Structures immersive -WildsOnly "
+              "-PlacesFrom <the earlier run>`, `RD/RDList16.cpp`), the editor closed, full screen, in Immersive Interiors (every building whole in "
+              "the town: the crowded case), drawn by **DLSS Ultra Performance** (the Options page's Upscaler: it draws a third of the screen's "
+              "width and height and NVIDIA's DLSS makes the full picture; under it Heaven's glass is see-through and no window is covered, the list "
+              "of 2026-12-01's PR 5), against the same places drawn by **TSR** (the engine's own upscaler, the earlier run's file replayed). "
+              "Each city's square and a street about 100 m off it at noon and at midnight, each biome at its nearest site to Brokenspire at noon, "
+              "standing, then running 30 s from there. Each standing place settled 20 s after the world round her was built, then measured until "
+              "15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden. FPS is the mean over the frames; p95 is the 95th "
+              "percentile frame time in ms; GPU ms the engine's own GPU time. The upscaler of each run is in its groups' line, as the engine's "
+              "variables read (the choice, DLSS supported, `r.NGX.DLSS.Enable`, `r.ScreenPercentage`, `r.AntiAliasingMethod`, its name); the "
+              "earlier run predates that field.")
+
+
 def main():
     doc, heading, files = sys.argv[1], sys.argv[2], sys.argv[3:]
     text = open(doc, encoding="utf-8").read() if os.path.exists(doc) else "# Performance\n\nThe packaged game's frame rate in every city and every biome, measured before and after the list of 2026-11-22 ([improvements16.txt](improvements16.txt)).\n\n"
     before = before_rows(text) if heading.upper().startswith(("AFTER", "MID")) else {}
-    new = closed_section(heading, files) if heading.lower().startswith("closed structures") else section(heading, files, before)
+    if heading.lower().startswith("closed structures"):
+        new = closed_section(heading, files)
+    elif heading.lower().startswith("dlss"):
+        new = closed_section(heading, files, DLSS_PAIR, DLSS_INTRO)
+    else:
+        new = section(heading, files, before)
     # (the section of exactly this heading (not one that only starts with it); the new text put in as it is, not as a pattern)
     pat = re.compile(r"^## " + re.escape(heading) + r"[ \t]*\n.*?(?=^## |\Z)", re.S | re.M)
     text = pat.sub(lambda m: new + "\n", text) if pat.search(text) else text.rstrip("\n") + "\n\n" + new + "\n"
