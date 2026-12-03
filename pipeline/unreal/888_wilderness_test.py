@@ -10542,9 +10542,14 @@ def step_palisade22():
         # (in by her own movement, through the gate to 6 m inside the ring)
         res["walked_in"] = yield from walk_to(V(gc.x - ox * 600, gc.y - oy * 600, 0), 10.0, 80.0)
         q = G["pawn"].get_actor_location(); res["inside_by_m"] = round(P["r"] - math.hypot(q.x / 100.0 - P["x"], q.y / 100.0 - P["y"]), 1)
-        # (and from inside: from 1.5 m in, F names it and shuts it, and F again opens it)
-        st = V(gc.x - ox * 150, gc.y - oy * 150, 0)
-        put(st, yaw=gt["yaw"], z=g.wild_ground_z(st)); yield from rwait(0.6)
+        # (and from inside: she walks back from where she stands inside to 1.5 m before the leaf's middle, as a player would (the third run
+        # put her there by the wild ground's height and F named nothing, while the probe's F from that point at that height named the gate:
+        # where she stood is recorded now, along the gate's axis, across it and her feet against the gate's ground), then F names it and shuts
+        # it, and F again opens it)
+        res["walked_back"] = yield from walk_to(V(gc.x - ox * 150, gc.y - oy * 150, 0), 6.0, 30.0); yield from rwait(0.5)
+        q = G["pawn"].get_actor_location()
+        res["stood_in"] = {"along_cm": round(along(q)), "across_cm": round((q.x - gc.x) * -oy + (q.y - gc.y) * ox),
+                           "feet_over_gate_ground_cm": round(q.z - 92.0 - (gt["z"] if "z" in gt else gc.z)), "probe": str(g.probe_palisade_gate22(P["id"], gt["k"]))}
         res["prompt_in_shut"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         res["f_in_shut"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
         res["in_shut_settle"] = yield from settle(0.0)
@@ -10582,7 +10587,7 @@ def step_palisade22():
               and res["open_at_first"] > 0.95 and not str(res["ray_open0"]["tag"]).startswith("RDPalisade")
               and "gate" in res["prompt_shut"] and res["alpha_shut"] < 0.05 and res["alpha_shut_most"] < 0.05 and str(res["ray_shut"]["tag"]).startswith("RDPalisade")
               and res["shut_settle"]["real_s"] <= 2.5 and res["shut_settle"]["leaf_yaw"] is not None and res["shut_settle"]["leaf_yaw"] < 5.0
-              and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
+              and res["walked_back"] and "close the gate" in res["prompt_in_shut"] and res["in_shut_settle"]["amax"] < 0.05
               and "open the gate" in res["prompt_in_open"] and res["in_open_settle"]["amin"] > 0.95
               and res["open_settle"]["real_s"] <= 2.5
               and l0["log_comps"] == 1 and l1 == l0 and l0["militia"] == 2 * P["gates"] and res["relaid_gates"] == P["gates"] and res["alpha_relaid"] < 0.05
