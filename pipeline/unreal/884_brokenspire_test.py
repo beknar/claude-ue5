@@ -12492,3 +12492,290 @@ def step_towerlift22():
 
 
 STEPS.update({"lift22": step_lift22, "towerlift22": step_towerlift22})
+
+
+def clerks22():
+    out = []
+    S = section()
+    for l in (S.get_clerks22() if S else []):
+        q = str(l).split("|")
+        c = {"bld": int(q[1]), "kind": q[2], "post": V(float(q[3]), float(q[4]), 0), "yaw": float(q[5]), "counter": V(float(q[6]), float(q[7]), 0), "cyaw": float(q[8]), "desk": int(q[9])}
+        if len(q) > 19:          # (the bank's desk: its measured footprint, the way in, the door's tile, its mesh)
+            c.update({"fc": V(float(q[10]), float(q[11]), 0), "depth": float(q[12]), "width": float(q[13]), "in": V(float(q[14]), float(q[15]), 0),
+                      "door_tile": V(float(q[16]), float(q[17]), 0), "mesh": q[18], "on_cross": q[19] == "1"})
+        out.append(c)
+    return out
+
+
+def structures22(v):
+    """the town built Immersive (0) or Closed (1) where she stands, by the game's own save and load (rebuild_town builds Brokenspire's town, not
+    the wild town she stands in); the mode it had (yield from)"""
+    set_structures17(-1)
+    was = G["gen"].get_structures17()
+    if was != v:
+        G["gen"].set_structures17(v, True); yield from rwait(3.0); refresh()
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    return was
+
+
+def desk_box22(c):
+    """the bank desk's instance nearest its footprint and its box in the instance's frame (the mesh's own bounds): (transform, min, max) or None"""
+    best = None
+    comps = isms(section())
+    for pass_ in range(2):
+        for comp in comps:
+            m = comp.get_editor_property("static_mesh")
+            if not m or m.get_name() != c["mesh"]: continue
+            for i in range(comp.get_instance_count()):
+                t = comp.get_instance_transform(i, True); t = t[-1] if isinstance(t, tuple) else t
+                d = dist2(t.translation, c["fc"])
+                if d < 400 and (best is None or d < best[0]):
+                    bb = m.get_bounding_box(); best = (d, t, bb.min, bb.max)
+        if best or pass_: break
+        comps = [cc for a in GS.get_all_actors_of_class(G["w"], unreal.Actor) for cc in a.get_components_by_class(unreal.InstancedStaticMeshComponent)]
+    return best[1:] if best else None
+
+
+def gap_to_box22(t, lo, hi, p):
+    """how far a world point stands outside an instance's box (its frame's box, measured back in the world; < 0: inside, by its depth)"""
+    q = t.inverse_transform_location(V(p.x, p.y, (lo.z + hi.z) * 0.5))
+    cx, cy = min(max(q.x, lo.x), hi.x), min(max(q.y, lo.y), hi.y)
+    if lo.x < q.x < hi.x and lo.y < q.y < hi.y:
+        s = t.scale3d
+        return -min((q.x - lo.x) * abs(s.x), (hi.x - q.x) * abs(s.x), (q.y - lo.y) * abs(s.y), (hi.y - q.y) * abs(s.y))
+    w = t.transform_location(V(cx, cy, q.z))
+    return dist2(w, p)
+
+
+def keeper_of22(b):
+    """the townsperson posted at building b (nearest its post)"""
+    best = None
+    for f in folk():
+        d = dist2(f["at"], b["post"])
+        if d < 400 and (best is None or d < best[0]): best = (d, f)
+    return best[1] if best else None
+
+
+def step_clerk22():
+    """the list of 2026-12-03 (item 16): "inside stores, the vendor should be standing behind the cash register table": in Heaven, every shop's
+    and store's clerk posted behind its checkout (the checkout between the clerk's post and the shop's door line), facing the counter; at noon,
+    after 60 s, each still within 80 cm of its post (none walked off to the square); its yaw toward the counter within 30 degrees; a picture
+    of a shop's checkout from its floor"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0)
+        t0 = time.time()
+        # (PR 6's run: straight after a step that ended in Brokenspire the section read was the old town's: refreshed while waiting)
+        while time.time() - t0 < 90 and not [c for c in clerks22() if c["kind"] in ("shop", "store")]: yield from rwait(0.5); refresh()
+        g = G["gen"]
+        res["kinds"] = sorted({c["kind"] for c in clerks22()})
+        C = [c for c in clerks22() if c["kind"] in ("shop", "store")]
+        res["clerks"] = len(C)
+        yield from rwait(60.0)
+        rows = []
+        for c in C:
+            f = keeper_of22(c)
+            if not f: rows.append({"bld": c["bld"], "found": False}); continue
+            a = next((t for t in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if t and dist2(t.get_actor_location(), f["at"]) < 5), None)
+            yaw = a.get_actor_rotation().yaw if a else None
+            want = math.degrees(math.atan2(c["counter"].y - c["post"].y, c["counter"].x - c["post"].x))
+            rows.append({"bld": c["bld"], "found": True, "off_post_cm": round(dist2(f["at"], c["post"])), "yaw_off": round(abs((yaw - want + 180) % 360 - 180), 1) if yaw is not None else None,
+                         "counter_from_post_cm": round(dist2(c["counter"], c["post"]))})
+        res["rows"] = rows[:30]
+        res["off"] = [r for r in rows if not r.get("found") or r["off_post_cm"] > 80 or (r["yaw_off"] or 0) > 30]
+        if C:
+            c = C[0]; d = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n_ = math.hypot(d.x, d.y) or 1.0
+            st = V(c["counter"].x + d.x / n_ * 350, c["counter"].y + d.y / n_ * 350, 0)
+            put(st, yaw=math.degrees(math.atan2(-d.y, -d.x)), z=0.0); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            shot("clerk22_checkout", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    ok = "error" not in res and res.get("clerks", 0) >= 5 and not res.get("off")
+    step_result("clerk22", ok, **res)
+
+
+def step_bank22():
+    """the list of 2026-12-03 (item 17): "in the bank, the storage clerk should be standing behind a receptionist desk with a computer on it":
+    Heaven's bank (its storehouse), Immersive: the reception desk laid with its monitor, keyboard and computer (four pieces); the desk's
+    instance (its mesh's own box in the world) off the door's lane (the tile row from the door in, 150 cm each side of its line); its keeper
+    still at his post after 30 s, his body (34 cm) clear of the desk's box, facing the door's wall (within 20 degrees) with the door before him
+    (within 60); from before the desk F reaches the keeper (her stash's panel opens); the way in: a tile path from the door to the vault's
+    chest (a real path, more than none) and her body swept along it, every step of it walked, to the chest; a picture of the desk"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
+        B = [c for c in clerks22() if c["kind"] == "storehouse"]
+        res["banks"] = len(B); res["desks"] = len([c for c in B if "fc" in c])
+        c = next((c for c in B if "fc" in c), None)
+        if c:
+            i_ = c["in"]; ac = V(i_.y, -i_.x, 0)
+            res["bank"] = {"bld": c["bld"], "desk_pieces": c["desk"], "depth": c["depth"], "width": c["width"], "on_cross_lane": c["on_cross"]}
+            box = desk_box22(c)
+            res["desk_found"] = bool(box)
+            if box:
+                t, lo, hi = box
+                # (the box's corners in the world, across the door's line: none inside its 150 cm strip)
+                cs = [t.transform_location(V(x, y, lo.z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y)]
+                acr = [(p_.x - c["door_tile"].x) * ac.x + (p_.y - c["door_tile"].y) * ac.y for p_ in cs]
+                res["desk_off_door_line_cm"] = round(min(abs(v) for v in acr) if min(acr) * max(acr) > 0 else -min(abs(min(acr)), abs(max(acr))), 1)
+            yield from rwait(30.0)
+            f = keeper_of22(c)
+            a = next((t_ for t_ in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if f and t_ and dist2(t_.get_actor_location(), f["at"]) < 5), None)
+            kp = {"found": bool(a), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
+            if a:
+                L = a.get_actor_location(); yaw = a.get_actor_rotation().yaw
+                out_yaw = math.degrees(math.atan2(-i_.y, -i_.x))
+                bl = next((b_ for b_ in blds() if b_["i"] == c["bld"]), None)
+                kp["yaw_off_out"] = round(abs((yaw - out_yaw + 180) % 360 - 180), 1)
+                if bl: kp["yaw_off_door"] = round(abs((yaw - math.degrees(math.atan2(bl["door"].y - L.y, bl["door"].x - L.x)) + 180) % 360 - 180), 1)
+                if box: kp["gap_to_desk_cm"] = round(gap_to_box22(box[0], box[1], box[2], L) - 34.0, 1)
+            res["keeper"] = kp
+            # (she stands at the desk's storage spot: its measured front and 40 cm before it)
+            st = V(c["fc"].x - i_.x * (c["depth"] * 0.5 + 45), c["fc"].y - i_.y * (c["depth"] * 0.5 + 45), 0)
+            put(st, yaw=math.degrees(math.atan2(i_.y, i_.x)), z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.8)
+            res["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.6)
+            res["panel_open"] = g.is_town_panel_open()
+            if g.is_town_panel_open(): g.close_town_panel(); yield from wait(0.3)
+            # ---- the way to the vault: the tile path from the door's tile to the tile before the chest, and her body swept along it
+            ss = [p_ for p_ in spots() if p_["kind"] in ("stash", "Stash", "TS_Stash") and p_["bld"] == c["bld"]]
+            vault = max(ss, key=lambda p_: dist2(p_["at"], c["door_tile"])) if ss else None
+            if vault and dist2(vault["at"], c["fc"]) > 250:
+                ap = V(vault["at"].x - i_.x * 300, vault["at"].y - i_.y * 300, 0)
+                path = list(S.find_path_world(V(c["door_tile"].x, c["door_tile"].y, 0), ap))
+                res["path_to_stash"] = len(path)
+                if path:
+                    put(V(c["door_tile"].x, c["door_tile"].y, 0), z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+                    short = []
+                    for q_ in path[1:] + [V(vault["at"].x, vault["at"].y, 0)]:
+                        cur = G["pawn"].get_actor_location()
+                        want = dist2(cur, q_); got = sweep_to(cur, q_)
+                        short.append(round(want - got, 1))
+                    res["sweep_short_cm"] = short[:-1]
+                    res["chest_left_cm"] = short[-1] if short else None
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+            else: res["vault"] = "none apart from the desk's"
+            put(V(c["fc"].x - i_.x * 450, c["fc"].y - i_.y * 450, 0), yaw=math.degrees(math.atan2(i_.y, i_.x)), z=0.0)
+            G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+            shot("bank22_desk", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    bk = res.get("bank", {}); kp = res.get("keeper", {}); pts = res.get("path_to_stash")
+    ok = ("error" not in res and res.get("banks", 0) >= 1 and res.get("desks", 0) >= 1 and bk.get("desk_pieces") == 4 and res.get("desk_found")
+          and res.get("desk_off_door_line_cm", -1) >= 150 and kp.get("found") and kp.get("off_post_cm", 999) <= 80 and kp.get("gap_to_desk_cm", -1) >= 0
+          and kp.get("yaw_off_out", 999) <= 20 and kp.get("yaw_off_door", 999) <= 60 and res.get("panel_open")
+          and isinstance(pts, int) and pts > 0 and res.get("sweep_short_cm") is not None and max(res["sweep_short_cm"] or [0]) <= 15
+          and res.get("chest_left_cm") is not None and res["chest_left_cm"] <= 150)
+    step_result("bank22", ok, **res)
+
+
+def step_hush22():
+    """the list of 2026-12-03 (item 13): "in heaven, when the door is closed, it should shut out the sounds of the city ambience": in Heaven by
+    day, in the street the city's share 1; inside a home with its door open 1; the door shut (its leaf home), 0.7 s after it the share on its
+    way (between its two ends: eased, not jumped), within 3 s 0.15 and the city loop's volume fallen with it; the door opened, 0.7 s after on
+    its way back, within 3 s 1; with rd.CityHush22 1 the share stays 1 indoors (the old rule); Closed Structures: in a home's level the share
+    0.15, out of it 1"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CityHush22 {v}")
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0)
+        sq = place("square"); put(sq, yaw=0.0); yield from rwait(3.0)
+        res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        # (Immersive: a home's own door; Closed Structures after, its inside a level of its own. The mode switched where she stands by the
+        # game's own save and load: rebuild_town builds Brokenspire's town, not the wild town she stands in)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
+        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
+        b = homes[0]
+        di = next((i for i in range(S.get_num_doors()) if dist2(S.get_door_location(i), b["door"]) < 250), -1)
+        res["door"] = di
+        def door_to(want):
+            n_ = 0
+            while S.is_target_open(True, di) != want and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.5)
+        def door_now(want):
+            """pushed once, and waited for: open (its target), or shut with its leaf home (the hush's aim turns there); the seconds it took"""
+            t0 = time.time()
+            if S.is_target_open(True, di) != want: S.push_door(di, G["pawn"].get_actor_location())
+            while time.time() - t0 < 8:
+                if want and S.is_target_open(True, di): break
+                if not want and not S.is_target_open(True, di) and S.get_door_open_alpha(di) <= 0.02: break
+                yield
+            return round(time.time() - t0, 2)
+        c = b["c"]; put(V(c.x, c.y, 0), z=0.0); yield from wait(0.5)
+        yield from door_to(True)
+        yield from rwait(3.5)
+        res["inside_open0"] = {"hush": round(g.get_city_hush22(), 2)}
+        res["shut_s"] = yield from door_now(False)
+        yield from rwait(0.7)
+        res["inside_shutting"] = {"hush": round(g.get_city_hush22(), 2)}
+        yield from rwait(3.0)
+        res["inside_shut"] = {"in": S.town_building_at(G["pawn"].get_actor_location()) == b["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        res["open_s"] = yield from door_now(True)
+        yield from rwait(0.7)
+        res["inside_opening"] = {"hush": round(g.get_city_hush22(), 2)}
+        yield from rwait(3.0)
+        res["inside_open"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        yield from door_to(False)
+        cv(1); yield from rwait(3.5)
+        res["old_rule"] = {"hush": round(g.get_city_hush22(), 2)}
+        cv(0.15)
+        # (Closed Structures: F at a home's door takes her into its level; the city shut out there; F at its door again, out: the city back)
+        yield from structures22(1); g = G["gen"]; g.set_town_hour(12.0)
+        en = [e for e in enterable17() if (next((x for x in blds() if x["i"] == e["i"]), {}) or {}).get("kind") == "home"]
+        res["closed_homes"] = len(en)
+        if en:
+            e = en[0]
+            put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=math.degrees(math.atan2(-e["out"].y, -e["out"].x)))
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
+            g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] != e["i"]: yield
+            t0 = time.time()
+            while time.time() - t0 < 20 and g.is_cover_up16(): yield
+            yield from rwait(3.5)
+            res["closed_in"] = {"in": bstate17()["in"] == e["i"], "hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+            g.interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 20 and bstate17()["in"] >= 0: yield
+            yield from rwait(3.5)
+            res["closed_out"] = {"in": bstate17()["in"], "hush": round(g.get_city_hush22(), 2)}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(0.15)
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+        quiet(False)
+    st, ish, iop = res.get("street", {}), res.get("inside_shut", {}), res.get("inside_open", {})
+    ci, co = res.get("closed_in", {}), res.get("closed_out", {})
+    sh, op = res.get("inside_shutting", {}).get("hush", 0), res.get("inside_opening", {}).get("hush", 0)
+    ok = ("error" not in res and st.get("hush", 0) > 0.95 and res.get("inside_open0", {}).get("hush", 0) > 0.95
+          and 0.2 < sh < 0.95 and 0.2 < op < 0.95
+          and ish.get("in") and ish.get("hush", 1) < 0.2 and ish.get("vol", 1) < st.get("vol", 0) * 0.3
+          and iop.get("hush", 0) > 0.9 and res.get("old_rule", {}).get("hush", 0) > 0.9
+          and ci.get("in") and ci.get("hush", 1) < 0.2 and co.get("in", 0) < 0 and co.get("hush", 0) > 0.9)
+    step_result("hush22", ok, **res)
+
+
+STEPS.update({"clerk22": step_clerk22, "bank22": step_bank22, "hush22": step_hush22})

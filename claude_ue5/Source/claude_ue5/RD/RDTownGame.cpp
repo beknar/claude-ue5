@@ -890,7 +890,7 @@ void ARDDungeonGenerator::SpawnTownPeople()
 			for (int32 J = 0; J < Townsfolk.Num(); ++J)
 				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == StallsHere21 && Townsfolk[J].Mesh) { Dk = J; break; }
 		}
-		if (!S->IsWalkable(T0) && !bStallKeeper)
+		if (!S->IsWalkable(T0) && !bStallKeeper && !Po.bKeepAt22)
 			for (int32 Rr = 1; Rr <= 4; ++Rr)
 			{
 				bool bFound = false;

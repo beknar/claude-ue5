@@ -294,8 +294,21 @@ void ARDDungeonGenerator::TickCitySound22(float Dt, const FVector& Her, ARDSecti
 		else A->AdjustVolume(0.5f, Target);
 		return Target;
 	};
+	// (the list of 2026-12-03, item 13: "when the door is closed, it should shut out the sounds of the city ambience": inside a building whose
+	// every door is shut the city's loops are eased down to rd.CityHush22's share, and no horn or passing car is heard; a door opened, they come
+	// back (RDList22d.cpp's CityHushTarget22))
+	// (PR 6's review: eased at a steady rate, the whole way (1 to rd.CityHush22) in 1.5 s of real time; FInterpTo at this tick's 0.5 s reached
+	// its aim in one step)
+	{
+		extern float RDCityHushMin22Rate();
+		const float RealNow = GetWorld()->GetRealTimeSeconds();
+		// (PR 6's run: clamped to 0.6 s a call, it eased at a fifth of its rate in Heaven under load, where this tick came every 3 s)
+		const float RealDt = HushReal22 < 0.f ? 0.f : FMath::Clamp(RealNow - HushReal22, 0.f, 5.f);
+		HushReal22 = RealNow;
+		Hush22 = FMath::FInterpConstantTo(Hush22, bOn ? CityHushTarget22(Her, S) : 1.f, RealDt, RDCityHushMin22Rate());
+	}
 	FName Key = bNight && HasSound(TEXT("Heaven.CityNight")) ? FName(TEXT("Heaven.CityNight")) : FName(TEXT("Heaven.City"));
-	CityVol22 = Loop(CityAudio22, Key, bOn ? 1.f : 0.f, CityKey22);
+	CityVol22 = Loop(CityAudio22, Key, bOn ? Hush22 : 0.f, CityKey22);
 	// (the crowd: near the square and the market, by day)
 	float CrowdShare = 0.f;
 	if (bOn && !bNight && S)
@@ -304,13 +317,20 @@ void ARDDungeonGenerator::TickCitySound22(float Dt, const FVector& Her, ARDSecti
 		const float D = FVector::Dist2D(Sq, Her);
 		CrowdShare = 1.f - FMath::Clamp((D - CrowdReach22.X) / FMath::Max(CrowdReach22.Y - CrowdReach22.X, 1.f), 0.f, 1.f);
 	}
-	CrowdVol22 = Loop(CrowdAudio22, TEXT("Heaven.Crowd"), CrowdShare, CrowdKey22);
+	CrowdVol22 = Loop(CrowdAudio22, TEXT("Heaven.Crowd"), CrowdShare * Hush22, CrowdKey22);
 	if (!bOn || !S) return;
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (a horn now and then from a car in the streets 15 to 80 m off; a car passing close by heard once a pass)
 	// (a wait longer than the range now allows is drawn again: the range was shortened)
 	// (the sounds' own stream, never the play's (SoundR))
 	if (HornAt22 < 0.f || HornAt22 > Now + HornEvery22.Y) HornAt22 = Now + SoundR.FRandRange(HornEvery22.X, HornEvery22.Y);
+	// (shut in, no horn and no car passing; a horn due meanwhile is drawn again, unheard (PR 6's review: kept due, it sounded the moment a door
+	// opened))
+	if (Hush22 < 0.6f)
+	{
+		if (Now >= HornAt22) HornAt22 = Now + SoundR.FRandRange(HornEvery22.X, HornEvery22.Y);
+		return;
+	}
 	TArray<FVector> Cars; TArray<int32> CarIx;
 	for (int32 I = 0; I < S->HeavenCars.Num(); ++I) if (const USceneComponent* C = S->HeavenCars[I].C.Get()) { Cars.Add(C->GetComponentLocation()); CarIx.Add(I); }
 	// (the list of 2026-11-22's phase 23: the drivers' cars, moving)

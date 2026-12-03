@@ -17,7 +17,10 @@
     957_improvements22.py lifts      PR 5 (the lifts) on brokenspire and heaven_tower: the lifts' cars' box (the engine's cube) and materials
         (LiftBox22, LiftCarMats22: walls brushed steel, the ceiling a lit panel, a button dark and lit, the rail and frame steel); the code
         makes each car round its platform (RDList22c.cpp).
-Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances; lifts opens both maps)."""
+    957_improvements22.py bank       PR 6 (Heaven inside) on brokenspire: the bank's reception desk and its computer, Heaven.Reception22,
+        Heaven.Monitor22, Heaven.Keyboard22, Heaven.PcTower22: the tower level's Tower.Reception, Tower.Monitor, Tower.Keyboard and Tower.PcTower
+        (Office_Environment's, their fronts turned to +X by 948) copied as text from heaven_tower's generator; the code lays them (RDList22d.cpp).
+Run on the editor with any level open (facings and doors open brokenspire and save it; surfaces saves the instances; lifts and bank open both maps)."""
 import os, sys, json, importlib, zlib
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -193,8 +196,32 @@ def lifts():
         del g_
 
 
+BANK = {"Heaven.Reception22": "Tower.Reception", "Heaven.Monitor22": "Tower.Monitor", "Heaven.Keyboard22": "Tower.Keyboard", "Heaven.PcTower22": "Tower.PcTower"}
+
+
+def bank():
+    les.load_level("/Game/RandomDungeon/Maps/heaven_tower")
+    tg = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    tp = tg.get_editor_property("tower_pieces24")
+    texts = {}
+    for k, src in BANK.items():
+        p = tp.get(unreal.Name(src))
+        assert p and p.mesh, f"957 bank: no {src} on heaven_tower (948 first)"
+        texts[k] = p.export_text()
+    del tg, tp
+    import gc; gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    g_ = gen()
+    add = {}
+    for k, t in texts.items():
+        p = unreal.RDPiece(); p.import_text(t); add[k] = p
+        REPORT.append(f"bank: {k} <- {BANK[k]} ({p.mesh.get_name() if p.mesh else None}, size {p.size})")
+    set_pieces(g_, add)
+    les.save_current_level()          # (saved here: the parts after it open other maps)
+
+
 def run(parts):
     g = None
+    if "bank" in parts: bank()
     if "lifts" in parts: lifts()
     if "surfaces" in parts: surfaces()
     if "facings" in parts: g = g or gen(); facings(g)

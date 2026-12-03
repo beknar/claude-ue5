@@ -5180,6 +5180,12 @@ public:
 		TArray<int32> Doors, Windows;
 	};
 	TArray<FTownInterior16> TownInt16;
+	/** the list of 2026-12-03 (item 13): the city's sound's share now (1: all of it; down to rd.CityHush22 indoors behind shut doors) and its
+	 *  aim where she stands (RDList22d.cpp); eased at a steady rate over 1.5 s of real time (HushReal22: the real time of its last step) */
+	float Hush22 = 1.f, HushReal22 = -1.f;
+	float CityHushTarget22(const FVector& Her, class ARDSection* S) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") float GetCityHush22() const { return Hush22; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") float GetCityVolume22() const { return CityVol22; }
 	TWeakObjectPtr<class ARDSection> TownInteriorsFor16;
 	float TownInteriorTimer16 = 0.f;
 	int32 TownIntShown16 = 0, TownIntHidden16 = 0, TownIntPeopleHidden16 = 0;
