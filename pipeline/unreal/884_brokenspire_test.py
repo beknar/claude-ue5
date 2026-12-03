@@ -11999,6 +11999,9 @@ def step_looks22():
             for s_, n in k.items(): all_[s_] = all_.get(s_, 0) + n
         res["facings"] = all_
         homes = [b for b in B if b["kind"] == "home" and b["state"] == 0]
+        def light22():
+            G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(2.0)
+        yield from light22()
         shot_steps = {}
         for fac in sorted({st.get(b["i"], (0, 0))[0] for b in homes}):
             b = next(b for b in homes if st.get(b["i"], (0, 0))[0] == fac)
@@ -12027,6 +12030,7 @@ def step_looks22():
                     r_ = yield from door_contrast22(b, f"looks22_door_{tag}_{nm}{j}")
                     if r_: out[nm].append(r_)
             return out
+        yield from light22()
         res["doors_stained"] = yield from doors_now("on")
         def built22():
             t0 = time.time(); calm = None
@@ -12038,12 +12042,13 @@ def step_looks22():
                 yield from rwait(0.5); refresh()
         seed0 = G["gi"].get_editor_property("town_seed")
         cv("rd.DoorMat22", 0); G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built22()
+        yield from light22()
         res["doors_plain"] = yield from doors_now("off")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
-        cv("rd.DoorMat22", 1)
+        cv("rd.DoorMat22", 1); cv("rd.Weather", "auto")
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         quiet(False)
@@ -12053,7 +12058,7 @@ def step_looks22():
     if "doors_stained" in res and "doors_plain" in res: res["contrast_mean"] = {"stained": mean_c(res["doors_stained"]), "plain": mean_c(res["doors_plain"])}
     homes_ok = all(s_ in (9, 10, 11, 12, 15) for s_ in res.get("facings_by_kind", {}).get("home", {}))
     ok = ("error" not in res and all(v["textured"] for v in res.get("pieces", {}).values()) and len(res.get("facings", {})) >= 7 and homes_ok
-          and all(v[1] > 1.0 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
+          and all(v[1] / max(v[0], 1.0) > 0.02 for v in res.get("home_walls", {}).values()) and len(res.get("home_walls", {})) >= 4
           and res.get("contrast_mean", {}).get("stained", 0) > res.get("contrast_mean", {}).get("plain", 1) and res.get("contrast_mean", {}).get("stained", 0) >= 0.25)
     step_result("looks22", ok, **res)
 
