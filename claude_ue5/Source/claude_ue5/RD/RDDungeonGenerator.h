@@ -2210,6 +2210,31 @@ public:
 	void NoteTowerReached22(const FVector2D& HerM);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetTowersFound22() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") void ForgetTowersFound22();
+	// ---- the list of 2026-12-03 (item 8, PR 8: RDList22f.cpp): the villages' palisades, their gates and militia (rd.Palisade22)
+	/** a terraced village's palisade: a ring of logs past its terraces and ramps, a gate (g12's frame and leaf, F a wild door) where each road
+	 *  crosses it, two militiamen a gate; laid with the village's chunk */
+	void LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, const struct FRDWTerraces& T);
+	/** every 2 s: the palisades whose chunk is gone forgotten, the militia's arms for the hour */
+	void TickPalisade22(float Dt);
+	struct FPalisade22
+	{
+		struct FGate { FVector At = FVector::ZeroVector; float Yaw = 0.f, Half = 0.f, Reach = 0.f; int32 Road = -1; FName Design; TWeakObjectPtr<USceneComponent> Pivot; };
+		int32 Village = -1; FString Name; FVector2D MidM = FVector2D::ZeroVector; float RingM = 0.f, TerraceRM = 0.f; int32 Pieces = 0;
+		FString Mesh; float PieceLen = 0.f, PieceH = 0.f;
+		TWeakObjectPtr<ARDWildChunk> Chunk;
+		TWeakObjectPtr<class UInstancedStaticMeshComponent> Logs, Cols;
+		TArray<FGate> Gates; TArray<FString> Gaps; TArray<TWeakObjectPtr<class ARDTownsfolk>> Militia;
+	};
+	TArray<FPalisade22> Palisades22;
+	TArray<TWeakObjectPtr<class ARDTownsfolk>> WildMilitia22;
+	float PalisadeClock22 = 0.f;
+	const FPalisade22* NearestPalisade22(const FVector2D& AtM, float Km) const;
+	/** for the tests: the palisade nearest AtM (metres) within Km: "palisade|...", "gate|...", "gap|...", "militia|..." (RDList22f.cpp) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetPalisades22(FVector2D AtM, float Km) const;
+	/** for the tests: the logs' hidden boxes on or off (how many palisades' were set) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") int32 SetPalisadeColliders22(bool bOn);
+	/** a palisade's gate opened or shut (a test's put-back) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") bool SetPalisadeGate22(int32 Village, int32 Gate, bool bOpen);
 	int32 PaintedApplied16 = 0;
 	/** the share of a cave's containers with loot that hold an ancient tablet (a recipe or a spell the old people cut in stone) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Cave16") float TabletShare16 = 0.12f;

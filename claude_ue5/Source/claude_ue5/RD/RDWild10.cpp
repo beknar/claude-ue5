@@ -459,7 +459,9 @@ FString ARDDungeonGenerator::WildDoorDescribe(const FVector& From) const
 		const ARDWildChunk::FDoor& D = C->Doors[I];
 		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockDescribe14(D.Kind);          // (the list of 2026-11-16's ninth phase)
 		if (D.bBox) return D.Kind == TEXT("garden") ? FString(TEXT("harvest the garden")) : FString::Printf(TEXT("open the %s"), *D.Kind.ToString());
-		return D.Target > 0.5f ? TEXT("close the door") : TEXT("open the door");
+		// (the list of 2026-12-03: a village palisade's gate says so (RDList22f.cpp))
+		const TCHAR* Wd = D.Kind == TEXT("gate") ? TEXT("gate") : TEXT("door");
+		return D.Target > 0.5f ? FString::Printf(TEXT("close the %s"), Wd) : FString::Printf(TEXT("open the %s"), Wd);
 	}
 	return FString();
 }
@@ -572,6 +574,7 @@ void ARDTownsfolk::SetLantern(bool bOn)
 void ARDDungeonGenerator::TickWild10(float Dt, const FVector& Her)
 {
 	TickWildDoors(Dt);
+	TickPalisade22(Dt);          // (the list of 2026-12-03: the villages' militia's arms for the hour, RDList22f.cpp)
 	TickWildBld17(Dt, Her);          // (the list of 2026-11-26's eighth phase)
 	TickWildPick14();          // (the list of 2026-11-16's ninth phase: a lock being picked)
 	TravellerClock += Dt; LanternClock += Dt;

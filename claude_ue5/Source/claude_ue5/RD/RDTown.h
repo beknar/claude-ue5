@@ -205,6 +205,15 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List14") int32 WildHitsTaken14 = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List14") int32 WildFlees14 = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List14") FString WildKilledBy14;
+	/** the list of 2026-12-03 (item 8, RDList22f.cpp): a village's militiaman at its palisade's gate (Post), the village's middle and its
+	 *  ring (cm), its gate and its place there (0: the lantern's at night); it fights what comes within 25 m of its post, or into the village
+	 *  within 40 m of it */
+	bool bMilitia22 = false;
+	FVector2D Militia22Mid = FVector2D::ZeroVector;
+	float Militia22Ring = 0.f;
+	int32 Militia22Gate = 0, Militia22Slot = 0;
+	/** its arms for the hour: a lantern at night (the first of a pair), its sword otherwise (none while it fights or is dead) */
+	void MilitiaArms22();
 protected:
 	virtual void Tick(float Dt) override;
 private:
@@ -217,6 +226,11 @@ private:
 	/** a step over the ground its way, or as near it as a wall lets it (false: walled in) */
 	bool StepOnGround14(const FVector& Dir, float Speed, float Dt);
 	bool TickHostile14(float Dt, float Now);
+	/** the list of 2026-12-03: a militiaman's fight and its way back to its post (true when it took the frame) */
+	bool TickMilitia22(float Dt, float Now);
+	class ARDMonster* FindMilitiaFoe22(float Now) const;
+	void ShowGuardSword22(bool bShow);
+	float Militia22Stuck = 0.f;
 	bool bWildHostile14 = false, bWildSwingHit14 = false;
 	float WildSwingT14 = -1.f, WildSwingLen14 = 1.f, WildSwingHit14 = 0.5f, WildNextSwing14 = 0.f, WildBlow14 = 6.f;
 	TWeakObjectPtr<AActor> WildFoe14;
