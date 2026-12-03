@@ -207,7 +207,7 @@ the desk and computer, the textures' maps) are surveyed by a read-only helper.
 - Tests: `884 lift22 -Light` (the car's parts move with it, the doors shut by themselves, both lifts shut), `884 tower22,tower24_lifts
   -Light`, `884 shimmer22 -Light` (the probe on the lobby, 0 pairs).
 
-### PR 6: Heaven inside (items 13, 16, 17)
+### PR 6: Heaven inside (items 13, 16, 17) — merged, #187 (test_r22, test_s22)
 
 - **What it found**: 13 clerks in Heaven's shops, stores and bank, each at its post behind its counter after a minute at noon (0 cm off, facing
   it); the bank's reception desk (2.0 by 3.1 m) with its monitor, keyboard and computer laid 1.6 m off the door's line, its keeper 16 cm
