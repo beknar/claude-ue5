@@ -79,7 +79,9 @@ void ARDDungeonGenerator::LayWildSite(ARDWildChunk* C, const FRDWildPlace& P)
 	for (int32 I = 0; I < K.Traps && Spikes.Num() > 0; ++I)
 	{
 		const float A = FMath::DegreesToRadians(P.Yaw + 40.f + 280.f * (I + 0.5f) / K.Traps + Rp.FRandRange(-10.f, 10.f)), D = Rp.FRandRange(6.f, 12.f);
-		const FVector2D Xy = P.At + FVector2D(FMath::Cos(A), FMath::Sin(A)) * D;
+		// (the list of 2026-12-03 (the second), PR 1: moved on along its way out until it stands clear of the structure's houses, the draws
+		// unchanged (RDList23a.cpp): grown to their table's size, the cabin's and the witch's hut's houses stood over their traps)
+		const FVector2D Xy = OffHouses23(Rec, P.At, P.At + FVector2D(FMath::Cos(A), FMath::Sin(A)) * D);
 		UStaticMesh* M = Spikes[Rp.RandRange(0, Spikes.Num() - 1)];
 		const FVector Bs = M->GetBoundingBox().GetSize();
 		const float Sc = 120.f / FMath::Max((float)FMath::Max(Bs.X, Bs.Y), 1.f);

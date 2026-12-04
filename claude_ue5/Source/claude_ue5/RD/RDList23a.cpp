@@ -148,3 +148,34 @@ TArray<FString> ARDDungeonGenerator::GetWildSiteBoxes23(int32 Id) const
 	}
 	return Out;
 }
+
+FVector2D ARDDungeonGenerator::OffHouses23(const FRuinLaid& Rec, const FVector2D& From, const FVector2D& At) const
+{
+	struct FBx { FVector2D C; float Yaw; FVector2D H; };
+	TArray<FBx> Hs;
+	for (const TWeakObjectPtr<UPrimitiveComponent>& W : Rec.Comps)
+	{
+		const UStaticMeshComponent* Sm = Cast<UStaticMeshComponent>(W.Get());
+		const UStaticMesh* M = Sm ? Sm->GetStaticMesh() : nullptr;
+		if (!M || Cast<UInstancedStaticMeshComponent>(Sm) || !WildHouses.ContainsByPredicate([&](const FRDWildHouse& X) { return X.Mesh == M; })) continue;
+		const FTransform T = Sm->GetComponentTransform();
+		const FBox Lb = M->GetBoundingBox();
+		const FVector C = T.TransformPosition(Lb.GetCenter()), H = Lb.GetExtent() * T.GetScale3D().GetAbs();
+		Hs.Add({ FVector2D(C.X, C.Y) / 100.0, (float)T.Rotator().Yaw, FVector2D(H.X, H.Y) / 100.0 + FVector2D(1.5f, 1.5f) });
+	}
+	auto Inside = [&](const FVector2D& Q)
+	{
+		for (const FBx& B : Hs)
+		{
+			const FVector2D L = (Q - B.C).GetRotated(-B.Yaw);
+			if (FMath::Abs(L.X) < B.H.X && FMath::Abs(L.Y) < B.H.Y) return true;
+		}
+		return false;
+	};
+	if (Hs.Num() == 0 || !Inside(At)) return At;
+	const FVector2D D = (At - From).GetSafeNormal();
+	if (D.IsNearlyZero()) return At;
+	FVector2D Q = At;
+	for (int32 K = 0; K < 80 && Inside(Q); ++K) Q += D * 0.5f;          // (40 m at most: past the widest house)
+	return Q;
+}

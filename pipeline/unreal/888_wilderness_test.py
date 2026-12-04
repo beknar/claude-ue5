@@ -10394,7 +10394,10 @@ def gate_near22(gates, x, y):
 
 def leaf22(gt):
     """a gate's leaf as it is drawn (its seen pieces, tagged RDPalisadeLeafMesh22: the seventh run's pictures showed none): how many, how
-    many visible, and their bounds' spans across the gate's way (along the ring) and along it (in and out), metres"""
+    many visible, and their bounds' spans across the gate's way (along the ring) and along it (in and out), metres. Each piece's own box
+    turned with it (its local bounds' eight corners through its transform), not its world box: the world box of a leaf turned 23 degrees
+    off the world's axes read 3.05 m along the way shut (the list of 2026-12-03, the second's round e23: Windholt's gate at 202.9 degrees;
+    2.47 m at 107.6 degrees, its old gate)"""
     gx, gy = gt.get("bx", gt["x"]), gt.get("by", gt["y"]); ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"])); tx, ty = -oy, ox
     n = vis = 0; a_lo = a_hi = c_lo = c_hi = None
     for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
@@ -10402,12 +10405,15 @@ def leaf22(gt):
             o, e, _r = unreal.SystemLibrary.get_component_bounds(sm)
             if math.hypot(o.x - gx, o.y - gy) > gt["reach"] + 500.0: continue
             n += 1; vis += 1 if sm.is_visible() else 0
-            for sx in (-1, 1):
-                for sy in (-1, 1):
-                    px, py = o.x + sx * e.x - gx, o.y + sy * e.y - gy
-                    al, cr = px * ox + py * oy, px * tx + py * ty
-                    a_lo = al if a_lo is None else min(a_lo, al); a_hi = al if a_hi is None else max(a_hi, al)
-                    c_lo = cr if c_lo is None else min(c_lo, cr); c_hi = cr if c_hi is None else max(c_hi, cr)
+            lo_, hi_ = sm.get_local_bounds(); xf = sm.get_world_transform()
+            for cx in (lo_.x, hi_.x):
+                for cy in (lo_.y, hi_.y):
+                    for cz in (lo_.z, hi_.z):
+                        w_ = xf.transform_location(V(cx, cy, cz))
+                        px, py = w_.x - gx, w_.y - gy
+                        al, cr = px * ox + py * oy, px * tx + py * ty
+                        a_lo = al if a_lo is None else min(a_lo, al); a_hi = al if a_hi is None else max(a_hi, al)
+                        c_lo = cr if c_lo is None else min(c_lo, cr); c_hi = cr if c_hi is None else max(c_hi, cr)
     return {"pieces": n, "visible": vis, "across_m": round((c_hi - c_lo) / 100.0, 2) if n else 0.0, "along_m": round((a_hi - a_lo) / 100.0, 2) if n else 0.0,
             "inward_m": round(-a_lo / 100.0, 2) if n else 0.0}
 
@@ -10972,6 +10978,8 @@ def step_villagework22():
 
 STEPS.update({"villagework22": step_villagework22})
 
+
+
 # ================================================================================================ the list of 2026-12-03 (the second), PR 1
 def obb23(b):
     """a box laid flat: (x, y, yaw, half x, half y) in cm; a piece tilted over (lie=1) by the flat box round its turned corners"""
@@ -11024,7 +11032,7 @@ def step_waystation23():
         return all(abs(sample(x + dx, y + dy)["h"] - s0["h"]) < 1.2 for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
     want = G.get("look_only") or ["waystation", "cabin", "village", "witchhut"]
     try:
-        yield from wait_ready(90)
+        yield from wait_ready(90); yield from rwait(5.0)
         for kd in want:
             r = {}
             f = str(g.find_wild_site(kd, "None", 0.0, 0.0, 150.0))
@@ -11038,7 +11046,10 @@ def step_waystation23():
                     if gentle(sx, sy): spot = (sx, sy); break
                 if spot: break
             spot = spot or (cx + 45.0, cy)
-            for mode in (0, 1):
+            # (each mode tried again once when F found no door: the first visit of a run met its house's door not yet in reach (a23w))
+            queue, retried = [0, 1], []
+            while queue:
+                mode = queue.pop(0)
                 m = {}
                 con(f"rd.Structures17 {mode}")
                 g.wild_drop_all(); g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(6.0 if mode else 3.0)          # (Closed: its inside lifted at 0.6 s and 4 s)
@@ -11071,7 +11082,7 @@ def step_waystation23():
                 if mode == 0 and hb:
                     # (a picture from 25 m out along the structure's front, the camera on the house)
                     h0 = hb[0]; px_, py_ = cx + 25.0 * math.cos(math.radians(yw)), cy + 25.0 * math.sin(math.radians(yw))
-                    put(V(px_ * 100.0, py_ * 100.0, 0), z=sample(px_, py_)["z"]); G["pawn"].get_movement_component().stop_movement_immediately()
+                    put(V(px_ * 100.0, py_ * 100.0, 0), z=g.wild_ground_z(V(px_ * 100.0, py_ * 100.0, 0))); G["pawn"].get_movement_component().stop_movement_immediately()
                     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(h0["c"].y - py_ * 100.0, h0["c"].x - px_ * 100.0)))); yield from rwait(1.5)
                     sn = f"waystation23_{kd}"; shot(sn, "1280x720"); m["shot"] = sn; yield from rwait(1.5)
                 hn = [h for h in hn if h["doors"] > 0]
@@ -11108,7 +11119,10 @@ def step_waystation23():
                                 if not up() and math.hypot(q.x - tgt.x, q.y - tgt.y) < 200.0: m["walked_out"] = True; break
                             yield from rwait(2.0)
                             m["out"] = {"level": wild17_state(), "up": up()}
+                if "door" not in str(m.get("prompt", "")) and mode not in retried:
+                    retried.append(mode); queue.insert(0, mode); r.setdefault("first_tries", {})[mode] = m; continue
                 r["modes"][mode] = m
+            r["retried"] = retried
             res["kinds"][kd] = r
     except Exception as e_:
         import traceback
@@ -11138,6 +11152,7 @@ def step_waystation23():
 
 STEPS["waystation23"] = step_waystation23
 
+
 def step_caveguards23():
     """the list of 2026-12-03, the second (PR 4: "there should be monsters that guard every dungeon entrance"): a landmark tower's cave
     mouth (looked for along four lines out of Brokenspire, as caves15): from 30 m before it its guards are laid (GetCaveGuards23): as many as
@@ -11158,7 +11173,7 @@ def step_caveguards23():
                 "dead": [int(x) for x in dead[2:]]}
     def near_mouth(mx, my, mz, ox, oy, m_=30.0):
         x, y = (mx + ox * m_ * 100) / 100.0, (my + oy * m_ * 100) / 100.0
-        G["gen"].wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from rwait(4.5)
+        G["gen"].wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from wait(5.0)
     sf = os.path.join(SAVES, "save_caveguards23.sav")
     try:
         g = G["gen"]; quiet(True); cv(1)
@@ -11198,7 +11213,7 @@ def step_caveguards23():
             res["after_kill"] = read()
             res["kept"] = k in [int(x) for x in G["gi"].get_editor_property("wild_killed")]
         # (1.5 km off: gone; back: laid again without it)
-        G["gen"].wild_put_her((mx + ox * 150000) / 100.0, (my + oy * 150000) / 100.0); yield from wait_chunks(30, 50); yield from rwait(4.5)
+        G["gen"].wild_put_her((mx + ox * 150000) / 100.0, (my + oy * 150000) / 100.0); yield from wait_chunks(30, 50); yield from wait(5.0)
         res["away"] = read()
         yield from near_mouth(mx, my, mz, ox, oy)
         res["back"] = read()
@@ -11209,7 +11224,7 @@ def step_caveguards23():
         yield from near_mouth(mx, my, mz, ox, oy)
         res["loaded"] = read()
         # (the switch off: none at the next look)
-        cv(0); yield from rwait(4.5); res["off"] = read(); cv(1)
+        cv(0); yield from wait(5.0); res["off"] = read(); cv(1)
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]

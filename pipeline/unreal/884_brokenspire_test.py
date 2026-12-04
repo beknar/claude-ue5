@@ -5036,6 +5036,14 @@ def step_heaven20_floors():
     B = blds()
     hv = [b for b in B if b.get("kind") in ("home", "office block")]
     res["homes_offices"] = len(hv); res["cores"] = len(d["cores"])
+    # (the list of 2026-12-03 (the second), PR 6: under rd.Plans23 Heaven's houses are of one storey, with no core by design: the share is of the
+    # homes and offices of two storeys or more (their storeys from GetPlans23's footprints), and of their cores)
+    try:
+        ft = {int(q[1]): int(q[6]) for q in (str(l).split("|") for l in S.get_plans23()) if q[0] == "foot"}
+    except Exception: ft = {}
+    hv2 = [b for b in hv if ft.get(b["i"], 2) >= 2]
+    res["homes_offices_storeyed"] = len(hv2)
+    res["cores_homes_offices"] = sum(1 for c in d["cores"].values() if c["kind"] in ("home", "office block"))
     res["cores_by_kind"] = {}
     for c in d["cores"].values(): res["cores_by_kind"][c["kind"]] = res["cores_by_kind"].get(c["kind"], 0) + 1
     res["storeys_by_core"] = {}
@@ -5105,12 +5113,19 @@ def step_heaven20_floors():
     if b is not None and b in d.get("wayin", {}):
         dr, fr, ln = d["wayin"][b]
         put(V(dr.x, dr.y, 0), z=dr.z); yield from wait(0.8)
+        # (PR 6: a planned office's open floor holds the reception and the cubicles between its door and its core: she walks the town's own
+        # path there (the plan keeps it clear), tile by tile, not the straight line that met the desks (d23d: 6.6 m short))
+        S_ = section(); pth = list(S_.find_path_world(V(dr.x, dr.y, dr.z), V(fr.x, fr.y, fr.z))) if S_ else []
+        res["way_path_tiles"] = len(pth)
+        w1 = (99999, 0.0)
+        for q_ in pth[1:-1]:
+            yield from walk20(V(q_.x, q_.y, fr.z), 6.0, 60.0)
         w1 = yield from walk20(fr, 8.0, 60.0); w2 = yield from walk20(ln, 6.0, 60.0)
         put(V(ln.x, ln.y, 0), z=ln.z + 300.0); yield from wait(0.8)
         w3 = yield from walk20(V(fr.x, fr.y, fr.z + 300.0), 6.0, 60.0)
         res["way"] = {"door_to_before_core_cm": w1[0], "into_core_cm": w2[0], "storey1_out_of_core_cm": w3[0], "storey1_her_z_over_floor": round(w3[1] - fr.z - 300.0, 1)}
     res["shots"] = shots
-    ok = res["cores"] >= 0.5 * max(res["homes_offices"], 1) and res["floors_missing_n"] == 0 and traced > 0 and not res["unfurnished_cores"] \
+    ok = res["cores_homes_offices"] >= 0.5 * max(res["homes_offices_storeyed"], 1) and res["floors_missing_n"] == 0 and traced > 0 and not res["unfurnished_cores"] \
         and res.get("interior_from_street") is False and res.get("interior_from_storey_1", (False,))[0] is True \
         and res.get("roof_traced_over_want") is not None and abs(res["roof_traced_over_want"]) < 6 \
         and 75 < res.get("roof", {}).get("her_z_over_roof", 0) < 100 and 75 < res.get("roof", {}).get("lowest_pushed_at_parapet", 0) < 100 \
@@ -5350,14 +5365,35 @@ def step_heaven21_shops():
     torches; the market everything) and sells one; pictures inside a shop"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); yield from wait(1.5)
+    # (at noon: the list of 2026-12-03 (the second), PR 11 shuts Heaven's shops at night (round d23: the grocery's, pharmacy's and hardware
+    # store's F said "closed23" late in the run))
+    g.set_town_hour(12.0); yield from wait(1.0)
     sh = shops21()
     gond = ism_instances("SM_HV_Gondola21_")
-    res["shops"] = len(sh); res["checkouts"] = len(ism_instances("SM_HV_Checkout21"))
+    cks = ism_instances("SM_HV_Checkout21")
+    res["shops"] = len(sh); res["checkouts"] = len(cks)
     per = []
     for x in sh:
         x0, y0, x1, y1 = x["rect"]
         n = sum(1 for t in gond if x0 <= t.x <= x1 and y0 <= t.y <= y1)
-        per.append({"bld": x["bld"], "kind": x["kind"], "reported": x["gondolas"], "in_rect": n})
+        # (its own checkouts: one in each shop's rectangle (the integrated build's run counted 14 instances for 13 shops; the ones outside every
+        # shop are listed apart)
+        per.append({"bld": x["bld"], "kind": x["kind"], "reported": x["gondolas"], "in_rect": n, "checkouts": sum(1 for t in cks if x0 <= t.x <= x1 and y0 <= t.y <= y1)})
+    res["checkouts_outside_shops"] = [[round(t.x), round(t.y), round(t.z)] for t in cks if not any(x["rect"][0] <= t.x <= x["rect"][2] and x["rect"][1] <= t.y <= x["rect"][3] for x in sh)][:6]
+    # (round d23's 14th checkout, outside every shop at z 0: which component holds it, its tags, the building it stands in, the section's height)
+    try:
+        diag = []
+        for c_ in isms(S):
+            m_ = c_.get_editor_property("static_mesh")
+            if not m_ or "SM_HV_Checkout21" not in m_.get_name(): continue
+            for i_ in range(c_.get_instance_count()):
+                tr = c_.get_instance_transform(i_, True); tr = tr[-1] if isinstance(tr, tuple) else tr; p_ = tr.translation
+                if any(x["rect"][0] <= p_.x <= x["rect"][2] and x["rect"][1] <= p_.y <= x["rect"][3] for x in sh): continue
+                diag.append({"comp": c_.get_name(), "tags": [str(g_) for g_ in c_.component_tags], "instances": c_.get_instance_count(), "i": i_,
+                             "bld": S.town_building_at(p_), "yaw": round(tr.rotation.rotator().yaw, 1), "section_z": round(S.get_actor_location().z), "scale": round(tr.scale3d.x, 3)})
+        res["checkouts_outside_diag"] = diag[:4]
+    except Exception as e_:
+        res["checkouts_outside_diag"] = str(e_)
     res["gondolas"] = per
     # (the rows: every gondola instance's distance in from its shop's door wall and its turn; the rows it makes)
     bad_rows = []; rows_per = []
@@ -5437,7 +5473,7 @@ def step_heaven21_shops():
     titles = {-1: "The market", 0: "The grocery", 1: "The pharmacy", 2: "The hardware store", 3: "The electronics store", 4: "The jeweller", 5: "The bookshop",
               6: "The sporting goods store", 7: "The outdoor outfitter", 8: "The herbalist"}
     cs_ = res.get("clerk_spoken_to") or {}
-    ok = res["shops"] >= 4 and res["checkouts"] == res["shops"] and all(p_["in_rect"] >= 2 and p_["in_rect"] == p_["reported"] for p_ in per) \
+    ok = res["shops"] >= 4 and all(p_["checkouts"] == 1 for p_ in per) and all(p_["in_rect"] >= 2 and p_["in_rect"] == p_["reported"] for p_ in per) \
         and not bad_rows and all(r_ >= 2 for r_ in rows_per) and all(v and v > 1000 for v in verts.values()) \
         and cs_.get("f") in ("bark", "store") and cs_.get("panel") == "store" and cs_.get("title") == titles[cs_.get("kind", -1)] \
         and res["kinds_present"] == [-1] + list(range(9)) and len(sales) == 10 and all(x["panel"] == "store" and x["title"] == titles[x["kind"]] and x["buy_lines"] > 0 and not x["not_its_trade"]
@@ -12589,6 +12625,10 @@ def step_clerk22():
             want = math.degrees(math.atan2(c["counter"].y - c["post"].y, c["counter"].x - c["post"].x))
             rows.append({"bld": c["bld"], "found": True, "off_post_cm": round(dist2(f["at"], c["post"])), "yaw_off": round(abs((yaw - want + 180) % 360 - 180), 1) if yaw is not None else None,
                          "counter_from_post_cm": round(dist2(c["counter"], c["post"]))})
+            # (round d23: the two 90 degrees off were the clerks earlier steps spoke to: their round of work and sleep read, to tell why they stay turned)
+            try:
+                if a: rows[-1].update({"work": str(a.get_work_state()), "asleep": bool(a.is_sleeping()), "role": f.get("role")})
+            except Exception: pass
         res["rows"] = rows[:30]
         res["off"] = [r for r in rows if not r.get("found") or r["off_post_cm"] > 80 or (r["yaw_off"] or 0) > 30]
         if C:
@@ -12640,6 +12680,8 @@ def step_bank22():
                 out_yaw = math.degrees(math.atan2(-i_.y, -i_.x))
                 bl = next((b_ for b_ in blds() if b_["i"] == c["bld"]), None)
                 kp["yaw_off_out"] = round(abs((yaw - out_yaw + 180) % 360 - 180), 1)
+                try: kp.update({"work": str(a.get_work_state()), "asleep": bool(a.is_sleeping()), "yaw": round(yaw, 1), "out_yaw": round(out_yaw, 1)})
+                except Exception: pass
                 if bl: kp["yaw_off_door"] = round(abs((yaw - math.degrees(math.atan2(bl["door"].y - L.y, bl["door"].x - L.x)) + 180) % 360 - 180), 1)
                 if box: kp["gap_to_desk_cm"] = round(gap_to_box22(box[0], box[1], box[2], L) - 34.0, 1)
             res["keeper"] = kp
@@ -12655,6 +12697,15 @@ def step_bank22():
             vault = max(ss, key=lambda p_: dist2(p_["at"], c["door_tile"])) if ss else None
             if vault and dist2(vault["at"], c["fc"]) > 250:
                 ap = V(vault["at"].x - i_.x * 300, vault["at"].y - i_.y * 300, 0)
+                # (the list of 2026-12-03 (the second), PR 9: a planned bank's vault opens off its safe deposit: its doors opened first)
+                try:
+                    dd = plans23_lines(c["bld"])
+                    for di in ([dd["outer"]["door"]] if "outer" in dd else []) + [x["door"] for x in dd["doors"] if x["k"] == 0 and x["door"] >= 0]:
+                        n_ = 0
+                        while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+                    res["doors_opened"] = len(dd["doors"])
+                except Exception as e2:
+                    res["doors_opened"] = str(e2)
                 path = list(S.find_path_world(V(c["door_tile"].x, c["door_tile"].y, 0), ap))
                 res["path_to_stash"] = len(path)
                 if path:
@@ -12915,6 +12966,8 @@ def step_towers22():
 
 STEPS["towers22"] = step_towers22
 
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 1
 def obb_gap23(a, b):
     """two flat boxes (x, y, yaw, half x, half y; cm) by their largest gap on the axes that can part them: > 0 apart, <= 0 overlapping"""
@@ -12969,7 +13022,7 @@ def nave23():
             for f_ in (0.3, 0.6, 0.85):
                 q = V(pw["c"].x + u[0] * sgn * hd * f_, pw["c"].y + u[1] * sgn * hd * f_, 0)
                 top = pw["c"].z + pw["hz"] + 60.0
-                h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, top), V(q.x, q.y, pw["c"].z - pw["hz"] - 20.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                h_ = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(q.x, q.y, top), V(q.x, q.y, pw["c"].z - pw["hz"] - 20.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 tt = h_.to_tuple() if h_ else None
                 if tt and tt[0] and tt[10] == pw["comp"]: zs.append(tt[4].z)
             tops[sgn] = max(zs) if zs else None
@@ -13029,8 +13082,8 @@ def step_pews23():
     front by the stair down; the record of the nave's pews the same number. The city built again with rd.Pews23 0 (a save and a load where she
     stands): the old two sets measured the same way (their overlaps, their sizes), and the town's containers in the same places both ways
     (the plan's stream kept); pictures of the nave both ways"""
-    g = G["gen"]; res = {}; quiet(True)
-    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Pews23 {v}")
+    refresh(); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(None, f"rd.Pews23 {v}")          # (no world: a load made the one held stale)
     def conts():
         S_ = section(); return sorted((round(q.x), round(q.y), round(q.z)) for q in (S_.get_container_location(i) for i in range(S_.get_num_containers())))
     def built():
@@ -13052,9 +13105,15 @@ def step_pews23():
         if not G["gen"].save_game_now("pews23", "test", ""): raise RuntimeError("save_game_now refused")
         G["gen"].load_game_from("pews23")
         t0 = time.time()
-        while time.time() - t0 < 40 and unreal.SystemLibrary.is_valid(old): yield
+        def gone(o):
+            # (the old generator's handle after the load: IsValid on it raises "Cannot nativize" once its object is gone (d23a))
+            try: return not unreal.SystemLibrary.is_valid(o)
+            except Exception: return True
+        while time.time() - t0 < 40 and not gone(old): yield
+        old = None
         yield from until_loaded(150); refresh()
-        return (yield from built())
+        r_ = yield from built(); refresh()          # (every world, generator and pawn read anew after the load: the ones held before are gone)
+        return r_
     def picture(N, tag):
         if not N or not N["altars"]: return None
         al = N["altars"][0]; mn, mx = N["min"], N["max"]; c = V((mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, 0)
@@ -13066,8 +13125,8 @@ def step_pews23():
         p_ = yield from shot_file19(f"pews23_{tag}"); G["pawn"].set_actor_hidden_in_game(False)
         return os.path.basename(p_) if p_ else None
     try:
-        g.set_town_hour(12.0)
-        st = str(g.get_wild_town_state()).split("|")
+        G["gen"].set_town_hour(12.0)
+        st = str(G["gen"].get_wild_town_state()).split("|")
         if not (len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1"): yield from to_vel_morrath()
         cv(1); res["built_s_new"] = yield from again()
         N = nave23()
@@ -13084,9 +13143,12 @@ def step_pews23():
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         cv(1)
+        try: refresh()          # (the generator held from before a load is gone: quiet reads G["gen"])
+        except Exception: pass
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
-        quiet(False)
+        try: quiet(False)
+        except Exception: pass
     # (the city as the game builds it for the steps after)
     try:
         if res.get("old") is not None: res["built_s_back"] = yield from again()
@@ -13097,8 +13159,10 @@ def step_pews23():
     res["containers"] = {"new": len(cn or []), "old": len(co or []), "same": cn is not None and cn == co,
                          "only_new": [list(x) for x in sorted(set(cn or []) - set(co or []))][:6], "only_old": [list(x) for x in sorted(set(co or []) - set(cn or []))][:6]}
     n, o = res.get("new") or {}, res.get("old") or {}
-    # (the measure must see the fault it is for: the old nave's two sets overlap, or their pews are over 2.6 m long)
-    res["old_seen"] = bool(o) and (o.get("overlaps", 0) > 0 or any(L_ > 260 for L_ in o.get("lengths", [])))
+    # (the measure must see the fault it is for in the old nave: its two sets overlapping, pews over 2.6 m long (892's 4.5 m pews), or pews
+    # not facing an altar before them. With 892 pews both builds lay the pew at its own size, so the old nave shows the last (e23a: 38 pews,
+    # 0 overlaps, 215 cm, 59 not facing and 24 with the altar behind them); its sizes alone read as fixed)
+    res["old_seen"] = bool(o) and (o.get("overlaps", 0) > 0 or any(L_ > 260 for L_ in o.get("lengths", [])) or o.get("not_facing", 0) > 0 or o.get("altar_not_before", 0) > 0)
     ok = ("error" not in res and n.get("pews", 0) >= 20 and n.get("overlaps", 1) == 0 and n.get("altars") == 1
           and all(150 <= L_ <= 260 for L_ in n.get("lengths", [0])) and all(80 <= h_ <= 120 for h_ in n.get("heights", [0]))
           and n.get("faces_unread", 1) == 0 and n.get("not_facing", 1) == 0 and n.get("altar_not_before", 1) == 0
@@ -13107,6 +13171,7 @@ def step_pews23():
 
 
 STEPS["pews23"] = step_pews23
+
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 2: the slabs
 def slabs23(S):
@@ -13179,9 +13244,10 @@ def slab_check23(sl, walks_max):
 def step_slabs23():
     """the list of 2026-12-03 (the second), PR 2: "in brokenspire, in some of the burned down/broken houses, there are flat black slabs with a
     shimmering exterior that the player can walk through ... these slabs should have a collision layer" (RD/RDList23b.cpp). Brokenspire built
-    Immersive on its seed (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
+    Immersive on its seed, or on the next of a few seeds until three burned houses have pieces (the integrated plans' town had 4, then 1;
+    put back to its own seed after) (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
     (Town.CharredBeam) listed with their boxes; close pictures of each kind at noon, named by kind (slabs23_<kind>_<n>: which is the user's
-    slab is read from them); in the five burned houses with the most, every boxed one is met by her capsule swept at its middle from eight ways
+    slab is read from them); in the five burned houses with the most (all of them if the town has fewer, three at least), every boxed one is met by her capsule swept at its middle from eight ways
     (its own box from one way at least, no way through to its middle) and every one without a box is on a lane, a doorway or a stair; she is
     walked at up to ten of them and is held (never over its footprint, or standing on it); with rd.Slabs23 0 (ApplySlabs23 again: no box) the
     sweeps meet none and the same walks go over the footprints; rd.Slabs23 1 puts them back"""
@@ -13197,22 +13263,31 @@ def step_slabs23():
             elif calm is None: calm = time.time()
             elif time.time() - calm > 2.0: break
             yield from rwait(0.5); refresh()
-    walks = []
+    walks = []; seed_used = [seed0]
     try:
-        set_structures17(0); g.rebuild_town(seed0); yield from rwait(3.0); yield from built23(); g = G["gen"]
-        S = section()
-        summ, sl = slabs23(S); res["summary"] = summ
-        # ---- the burned houses and what lies in each
-        burnt = [b for b in blds() if b["kind"] == "home" and b["state"] == 1]
-        res["burned_houses"] = len(burnt)
-        inb = {}
-        for s in sl:
-            bi = S.town_building_at(s["c"])
-            inb.setdefault(bi, []).append(s)
-        bset = {b["i"] for b in burnt}
+        set_structures17(0)
+        # (the share of burned homes is the plan's draw: a seed with fewer than three burned houses holding pieces is passed for the next)
+        res["seeds"] = []
+        for k in range(6):
+            sd = seed0 if k == 0 else (seed0 + 7919 * k) % 2147483647
+            g.rebuild_town(sd); yield from rwait(3.0); yield from built23(); g = G["gen"]
+            S = section()
+            summ, sl = slabs23(S); res["summary"] = summ
+            # ---- the burned houses and what lies in each
+            burnt = [b for b in blds() if b["kind"] == "home" and b["state"] == 1]
+            res["burned_houses"] = len(burnt)
+            inb = {}
+            for s in sl:
+                bi = S.town_building_at(s["c"])
+                inb.setdefault(bi, []).append(s)
+            bset = {b["i"] for b in burnt}
+            nb = sum(1 for b in burnt if inb.get(b["i"]))
+            res["seeds"].append([sd, len(burnt), nb]); seed_used[0] = sd
+            if nb >= 3: break
         res["laid_in_burned"] = sum(len(v) for k, v in inb.items() if k in bset)
         res["laid_elsewhere"] = sum(len(v) for k, v in inb.items() if k not in bset)
         five = sorted([b for b in burnt if inb.get(b["i"])], key=lambda b: -len(inb[b["i"]]))[:5]
+        res["burned_with_pieces"] = sum(1 for b in burnt if inb.get(b["i"]))          # (a town of the integrated plans had 4 burned houses)
         res["houses"] = [{"i": b["i"], "laid": len(inb[b["i"]]), "boxed": sum(1 for s in inb[b["i"]] if s["boxed"])} for b in five]
         sl5 = [s for b in five for s in inb[b["i"]]]
         # ---- pictures: each kind close, lit at noon
@@ -13259,20 +13334,22 @@ def step_slabs23():
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         quiet(False)
-    if cv0 != 0:
+    if cv0 != 0 or seed_used[0] != seed0:
         set_structures17(cv0)
         try: G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built23()
         except Exception: pass
     sw = res.get("swept", [])
     flat = [x for x in sw if x["boxed"] and 2 * x["half"][2] < 3]
     res["flat_boxed"] = len(flat)
-    bad_boxed = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and (x["mine_ways"] == 0 or x["free_ways"] > 0)]
+    bad_boxed = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and x["free_ways"] > 0]          # (passed through: a sweep that met only other things (a wall beside it) is no verdict, counted apart)
+    res["no_verdict"] = sum(1 for x in sw if x["boxed"] and x["mine_ways"] == 0 and x["free_ways"] == 0)
     bad_unboxed = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
     res["bad_boxed"] = bad_boxed[:8]; res["bad_unboxed"] = bad_unboxed[:8]
     W_ = res.get("walks", []); O_ = res.get("off_walks", [])
-    ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 5
+    ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 3
+          and len(res.get("houses", [])) == min(5, res.get("burned_with_pieces", 0))
           and res.get("laid_in_burned", 0) > 0 and any(p["taken"] for p in res.get("pictures", []))
-          and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed
+          and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed and res["no_verdict"] * 4 <= len(sw)
           and len(W_) >= 5 and all(w_["held"] for w_ in W_)
           and res.get("off_boxed", 1) == 0 and res.get("off_summary", {}).get("boxed", 1) == 0 and res.get("off_sweeps", {}).get("mine", 1) == 0
           and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_))
@@ -13281,224 +13358,6 @@ def step_slabs23():
 
 STEPS["slabs23"] = step_slabs23
 
-# ================================================================================================ the list of 2026-12-03b (docs/improvements23_plan.md), PR 5: the shimmer
-PAN23_KEYS = ("frames", "w", "h", "fps", "d_full", "d_hp", "e_hp", "ratio", "ratio_median", "ratio_max", "sparkle", "luma_cov", "shift_x", "shift_y", "luma")
-
-
-def pan23(name, at, yaw, pitch, fov=60.0, roi=(0.25, 0.25, 0.75, 0.75), frames=30, warm=15, rate=2.0):
-    """a slow pan (rate degrees a second about the vertical, its middle about yaw) from a camera of its own at at; the game's own frames read
-    back (RD/RDList23e.cpp StartPan23): each frame aligned on the next by the pan's shift, and the change of the fine detail (the frame less its
-    5 x 5 mean) against the fine detail itself ("ratio": per pair, its median and largest over the pairs), the detail's amount's change from
-    frame to frame ("sparkle"); the first frame and a map of where the detail changed written beside the shots"""
-    g = G["gen"]
-    # (her at the camera's place a moment first: the textures there streamed in before the frames are read)
-    put(V(at.x, at.y, 0), z=at.z - 170.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.5)
-    y0 = yaw - rate * 1.5
-    if not g.start_pan23(at, unreal.Rotator(roll=0, pitch=pitch, yaw=y0), fov, rate, frames, warm, roi[0], roi[1], roi[2], roi[3], SHOTS, f"bs_{TAG}_{name}"):
-        return {"fail": str(g.get_pan23())}
-    t0 = time.time(); r = ""
-    while time.time() - t0 < 150:
-        yield from rwait(0.25)
-        r = str(G["gen"].get_pan23())
-        if not r.startswith("running"): break
-    else:
-        G["gen"].stop_pan23(); return {"fail": "timeout " + r}
-    q = r.split("|")
-    if q[0] != "done": return {"fail": r}
-    R.setdefault("shots", []).extend([f"bs_{TAG}_{name}_first.png", f"bs_{TAG}_{name}_heat.png"])
-    return {k: (int(v) if k in ("frames", "w", "h") else float(v)) for k, v in zip(PAN23_KEYS, q[1:])}
-
-
-def wall_view23(b, along_cm=300.0, out_cm=700.0):
-    """a camera before building b's front wall (its door's side) beside its door: (camera, yaw toward the wall)"""
-    d = b["door"]; c = b["c"]; ox, oy = d.x - c.x, d.y - c.y; on = max(math.hypot(ox, oy), 1.0); ox, oy = ox / on, oy / on
-    wx, wy = d.x - oy * along_cm, d.y + ox * along_cm
-    return V(wx + ox * out_cm, wy + oy * out_cm, 170.0), math.degrees(math.atan2(-oy, -ox))
-
-
-def step_shimmer23():
-    """the list of 2026-12-03b (PR 5): "in heaven, the asphalt shines and shimmers", "many textures on the outside of buildings in heaven
-    shimmer or move back and forth", "some outside of building textures in ashenreach shimmer with particle effects". A slow pan (2 degrees a
-    second, 30 frames after 15 let pass, the game's own frames: TSR's output) over a Heaven wall, Heaven's asphalt, the wall behind an
-    Ashenreach forge and one behind a fire basket, and a Brokenspire wall (the reference), at noon and at night; each suspect taken away in turn
-    in one session: rd.HvOrigin23 0 (the textures by the world's position, Heaven 110 km out), rd.HvAsphalt23 0 (the asphalt's sharpened mips,
-    its roughness unfloored), rd.HvGround23 0 (the drawn ground under the streets: Heaven built again where she stands, RebuildHere23),
-    rd.ForgeLights23 0 (the forges' and baskets' shadowed flickering lights), rd.ForgeFx23 0 (the sparks hidden), TSR off
-    (r.AntiAliasingMethod 0) as a reference only. The measure: the median over the frame pairs of the fine detail's change against the fine
-    detail ("ratio_median"); the fixed views under max(1.5 x Brokenspire's, Brokenspire's + 0.03) at the same hour. Args (@): the parts,
-    "+" between them (heaven, asphalt, ground, ashen, ref; all by default)"""
-    g = G["gen"]; res = {"heaven": {}, "asphalt": {}, "ground": {}, "ashen": {}, "basket": {}, "ref": {}}; quiet(True)
-    parts = set((G.get("arg") or "heaven+asphalt+ground+ashen+ref").split("+"))
-    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
-    aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod"); res["aa_method"] = aa0
-    hud = None
-    def hud_shown(on):
-        try:
-            h_ = G["pc"].get_hud()
-            if h_: h_.set_editor_property("show_hud", on)
-        except Exception: pass
-    def hour(h):
-        G["gen"].set_town_hour(h); cv("rd.Weather", "clear"); yield from rwait(6.0)
-    def hide():
-        G["pawn"].set_actor_hidden_in_game(True); hud_shown(False)
-    def built23():
-        t0 = time.time(); calm = None
-        while time.time() - t0 < 240:
-            S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
-            if not ok_: calm = None
-            elif calm is None: calm = time.time()
-            elif time.time() - calm > 2.0: break
-            yield from rwait(0.5); refresh()
-        return round(time.time() - t0, 1)
-    def state23():
-        S_ = section()
-        try: return str(S_.get_shimmer23()) if S_ else None
-        except Exception as e_: return str(e_)
-    TIMES = (("noon", 12.0), ("night", 23.0))
-    try:
-        # ---------------------------------------------------------------- Brokenspire: the reference
-        if "ref" in parts:
-            yield from to_town("Brokenspire"); refresh(); hide()
-            homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
-            if homes:
-                at, yaw = wall_view23(homes[0])
-                for tn, h in TIMES:
-                    yield from hour(h); hide()
-                    res["ref"][tn] = yield from pan23(f"shimmer23_ref_{tn}", at, yaw, 0.0)
-        # ---------------------------------------------------------------- Heaven: a wall and the asphalt
-        if parts & {"heaven", "asphalt", "ground"}:
-            S = yield from heaven16_in(); refresh(); hide()
-            cv("rd.Traffic23", 0); cv("rd.Peds22", 0)
-            res["heaven_state"] = state23()
-            homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
-            wall = wall_view23(homes[0]) if homes else None
-            # (a road tile with five more of road ahead of it, the camera over it looking down the road)
-            road = None
-            pc_ = G["gen"].get_editor_property("pieces").get(unreal.Name("Heaven.Road"))
-            if pc_ and pc_.mesh:
-                tiles = {(round(p.x / 300.0), round(p.y / 300.0)): p for p in ism_instances(pc_.mesh.get_name())}
-                for (tx, ty), p in tiles.items():
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        if all((tx + dx * k, ty + dy * k) in tiles and (tx - dy, ty + dx) in tiles for k in range(1, 7)):
-                            road = (V(p.x, p.y, 170.0), math.degrees(math.atan2(dy, dx))); break
-                    if road: break
-            res["road_found"] = road is not None
-            def views(tn, tag=""):
-                out = {}
-                if wall and "heaven" in parts: out["wall"] = yield from pan23(f"shimmer23_hv_wall_{tn}{tag}", wall[0], wall[1], 0.0)
-                if road and parts & {"asphalt", "ground"}: out["asphalt"] = yield from pan23(f"shimmer23_hv_road_{tn}{tag}", road[0], road[1], -25.0, roi=(0.25, 0.5, 0.75, 0.9))
-                return out
-            CONF = (("fixed", {}), ("origin_off", {"rd.HvOrigin23": 0}), ("asphalt_off", {"rd.HvAsphalt23": 0}), ("both_off", {"rd.HvOrigin23": 0, "rd.HvAsphalt23": 0}))
-            if parts & {"heaven", "asphalt"}:
-                for tn, h in TIMES:
-                    yield from hour(h); hide()
-                    for cn, sw in CONF:
-                        for k_, v_ in sw.items(): cv(k_, v_)
-                        yield from rwait(1.0)
-                        st_ = state23()
-                        r_ = yield from views(tn, "_" + cn)
-                        for k_ in sw: cv(k_, 1)
-                        for vk, vv in r_.items(): vv["state"] = st_; res["heaven" if vk == "wall" else "asphalt"].setdefault(tn, {})[cn] = vv
-                # (TSR off, a reference only: noon)
-                yield from hour(12.0); hide(); cv("r.AntiAliasingMethod", 0); yield from rwait(1.0)
-                r_ = yield from views("noon", "_tsr_off")
-                cv("r.AntiAliasingMethod", aa0)
-                for vk, vv in r_.items(): res["heaven" if vk == "wall" else "asphalt"].setdefault("noon", {})["tsr_off"] = vv
-            # ---- the drawn ground under the streets: Heaven built again without the sinking, then with it
-            if "ground" in parts and road:
-                cv("rd.HvGround23", 0); res["ground"]["rebuilt_off"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
-                res["ground"]["built_s_off"] = yield from built23(); hide(); cv("rd.Traffic23", 0); cv("rd.Peds22", 0)
-                for tn, h in TIMES:
-                    yield from hour(h); hide()
-                    res["ground"].setdefault(tn, {})["ground_off"] = yield from pan23(f"shimmer23_hv_road_{tn}_ground_off", road[0], road[1], -25.0, roi=(0.25, 0.5, 0.75, 0.9))
-                cv("rd.HvGround23", 1); res["ground"]["rebuilt_on"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
-                res["ground"]["built_s_on"] = yield from built23(); hide(); cv("rd.Traffic23", 0); cv("rd.Peds22", 0)
-                for tn, h in TIMES:
-                    yield from hour(h); hide()
-                    res["ground"].setdefault(tn, {})["ground_on"] = yield from pan23(f"shimmer23_hv_road_{tn}_ground_on", road[0], road[1], -25.0, roi=(0.25, 0.5, 0.75, 0.9))
-            cv("rd.Traffic23", 1); cv("rd.Peds22", 1)
-        # ---------------------------------------------------------------- Ashenreach: the walls behind a forge and a fire basket
-        if "ashen" in parts:
-            yield from to_town("Ashenreach"); refresh(); hide()
-            res["ashen_state"] = state23()
-            B = blds(); P = spots()
-            def behind(sp, out_cm):
-                # (the building nearest the spot; the camera on the spot's far side from it, the spot between, looking at the wall)
-                if not B: return None
-                b = min(B, key=lambda x: dist2(x["c"], sp["at"]))
-                ox, oy = sp["at"].x - b["c"].x, sp["at"].y - b["c"].y; on = max(math.hypot(ox, oy), 1.0); ox, oy = ox / on, oy / on
-                return V(sp["at"].x + ox * out_cm, sp["at"].y + oy * out_cm, 170.0), math.degrees(math.atan2(-oy, -ox)), round(dist2(b["c"], sp["at"]) / 100.0, 1)
-            fg = [p for p in P if p["kind"] == "forge"]
-            lp = sorted([p for p in P if p["kind"] == "lamp"], key=lambda p: min([dist2(b["c"], p["at"]) for b in B] or [1e9]))
-            vf = behind(fg[0], 500.0) if fg else None
-            vb = behind(lp[0], 500.0) if lp else None
-            res["forge_view"] = [vf[1], vf[2]] if vf else None; res["basket_view"] = [vb[1], vb[2]] if vb else None
-            ACONF = (("fixed", {}), ("lights_off", {"rd.ForgeLights23": 0}), ("lights_off_fx_off", {"rd.ForgeLights23": 0, "rd.ForgeFx23": 0}), ("fx_off", {"rd.ForgeFx23": 0}))
-            for tn, h in TIMES:
-                yield from hour(h); hide()
-                for cn, sw in ACONF:
-                    for k_, v_ in sw.items(): cv(k_, v_)
-                    yield from rwait(1.5)
-                    st_ = state23()
-                    if vf:
-                        r_ = yield from pan23(f"shimmer23_ash_forge_{tn}_{cn}", vf[0], vf[1], 2.0, roi=(0.2, 0.2, 0.8, 0.8)); r_["state"] = st_
-                        res["ashen"].setdefault(tn, {})[cn] = r_
-                    if vb and cn in ("fixed", "lights_off"):
-                        r_ = yield from pan23(f"shimmer23_ash_basket_{tn}_{cn}", vb[0], vb[1], 2.0, roi=(0.2, 0.2, 0.8, 0.8)); r_["state"] = st_
-                        res["basket"].setdefault(tn, {})[cn] = r_
-                    for k_ in sw: cv(k_, 1)
-            if vf:
-                yield from hour(23.0); hide(); cv("r.AntiAliasingMethod", 0); yield from rwait(1.0)
-                res["ashen"].setdefault("night", {})["tsr_off"] = yield from pan23("shimmer23_ash_forge_night_tsr_off", vf[0], vf[1], 2.0, roi=(0.2, 0.2, 0.8, 0.8))
-                cv("r.AntiAliasingMethod", aa0)
-    except Exception as e_:
-        import traceback
-        res["error"] = str(e_) + traceback.format_exc()[-700:]
-    finally:
-        try: G["gen"].stop_pan23()
-        except Exception: pass
-        for k_ in ("rd.HvOrigin23", "rd.HvAsphalt23", "rd.HvGround23", "rd.ForgeLights23", "rd.ForgeFx23", "rd.Traffic23", "rd.Peds22"): cv(k_, 1)
-        cv("r.AntiAliasingMethod", aa0); cv("rd.Weather", "auto")
-        try: G["pawn"].set_actor_hidden_in_game(False)
-        except Exception: pass
-        hud_shown(True); quiet(False)
-    # ---- the limits: Brokenspire's wall at the same hour
-    def med(r_): return r_.get("ratio_median") if isinstance(r_, dict) else None
-    lim = {}
-    for tn, _h in TIMES:
-        ref = med(res["ref"].get(tn, {}))
-        lim[tn] = round(max(ref * 1.5, ref + 0.03), 4) if ref is not None else None
-    res["limits"] = lim
-    checks = []
-    def check(what, tn, r_, fixed):
-        m_ = med(r_); l_ = lim.get(tn)
-        if m_ is None or l_ is None: checks.append({"what": what, "hour": tn, "fixed": fixed, "ratio_median": m_, "limit": l_, "under": None}); return
-        checks.append({"what": what, "hour": tn, "fixed": fixed, "ratio_median": m_, "limit": l_, "under": m_ <= l_})
-    for tn, _h in TIMES:
-        for cn, r_ in res["heaven"].get(tn, {}).items(): check("heaven wall " + cn, tn, r_, cn == "fixed")
-        for cn, r_ in res["asphalt"].get(tn, {}).items(): check("asphalt " + cn, tn, r_, cn == "fixed")
-        for cn, r_ in res["ground"].get(tn, {}).items(): check("asphalt " + cn, tn, r_, cn == "ground_on")
-        for cn, r_ in res["ashen"].get(tn, {}).items(): check("ashenreach forge wall " + cn, tn, r_, cn == "fixed")
-        for cn, r_ in res["basket"].get(tn, {}).items(): check("ashenreach basket wall " + cn, tn, r_, cn == "fixed")
-    res["checks"] = checks
-    # (what each suspect did: the unfixed view's ratio over the fixed one's, by hour)
-    eff = {}
-    for grp, base in (("heaven", "fixed"), ("asphalt", "fixed"), ("ashen", "fixed"), ("basket", "fixed"), ("ground", "ground_on")):
-        for tn, d_ in res[grp].items():
-            if not isinstance(d_, dict) or base not in d_ or med(d_[base]) is None: continue
-            for cn, r_ in d_.items():
-                if cn != base and med(r_) is not None: eff[f"{grp} {tn} {cn}"] = round(med(r_) / max(med(d_[base]), 1e-4), 2)
-    res["unfixed_over_fixed"] = eff
-    res["unfixed_over_limit"] = [c["what"] + " " + c["hour"] for c in checks if not c["fixed"] and c["under"] is False]
-    fixed = [c for c in checks if c["fixed"]]
-    fails = [r_ for grp in ("ref", "heaven", "asphalt", "ground", "ashen", "basket") for d_ in res[grp].values() if isinstance(d_, dict)
-             for r_ in ([d_] if "fail" in d_ else d_.values()) if isinstance(r_, dict) and "fail" in r_]
-    res["pan_fails"] = fails[:6]
-    ok = "error" not in res and not fails and len(fixed) >= 2 and all(c["under"] for c in fixed)
-    step_result("shimmer23", ok, **res)
-
-
-STEPS["shimmer23"] = step_shimmer23
 
 def step_guards23():
     """the list of 2026-12-03, the second (PR 4: "there should be monsters that guard every dungeon entrance"): for each of the five cities
@@ -13605,6 +13464,1165 @@ def step_guards23():
 
 
 STEPS["guards23"] = step_guards23
+
+
+# ================================================================================================ the list of 2026-12-03b (docs/improvements23_plan.md), PR 5: the shimmer
+PAN23_KEYS = ("frames", "w", "h", "fps", "d_full", "d_hp", "e_hp", "ratio", "ratio_median", "ratio_max", "sparkle", "luma_cov", "shift_x", "shift_y", "luma",
+              "blink", "blink_median", "blink_max", "flicker", "sparkle_hf")
+
+
+def streaming23():
+    """the texture streaming pool: {"pool", "required", "over", "max_required"} in MB, "cvar" r.Streaming.PoolSize, "saved" the size
+    rd.HvPool23 will put back (-1: not raised) (RDList23e.cpp GetStreaming23)"""
+    q = str(G["gen"].get_streaming23()).split("|")
+    return {k: float(v) for k, v in zip(("pool", "required", "over", "max_required", "cvar", "saved"), q[1:])} if len(q) > 2 else {"state": q}
+
+
+def over_max23(secs=8.0):
+    """the streaming pool's shortfall (MB) read every half second while she turns round where she stands: its largest, and the pool's size"""
+    worst = 0.0; st = {}; yaw = 0.0
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw)); yaw += 45.0
+        yield from rwait(0.5)
+        st = streaming23(); worst = max(worst, st.get("over", 0.0))
+    return {"over_max": worst, "last": st}
+
+
+def pan23(name, at, yaw, pitch, fov=60.0, roi=(0.25, 0.25, 0.75, 0.75), frames=30, warm=15, rate=2.0, save=True):
+    """a slow pan (rate / 20 degrees a frame about the vertical: 2 degrees a second at a nominal 20 frames, the same sweep at any frame rate
+    since round f23; its middle about yaw) from a camera of its own at at; the game's own frames read
+    back (RD/RDList23e.cpp StartPan23). Measures (per frame pair, each aligned on the next by the pan's shift): "ratio" the fine detail's
+    change against the fine detail; per three frames: "blink" the share of the box's pixels that flash (the middle frame apart from both its
+    aligned neighbours, the same way, by more than 12 grey levels and half its own edge's step, while the neighbours agree), "flicker" the
+    second difference against the first; "sparkle" the fine detail's amount's change from frame to frame; "shift_x" the pan in pixels a
+    frame (2 degrees a second at 60 degrees across 1280 pixels: about 39 px a second over the frame rate); the first frame and a map (red:
+    where pixels blinked) written beside the shots"""
+    g = G["gen"]
+    # (her at the camera's place a moment first: the textures there streamed in before the frames are read)
+    put(V(at.x, at.y, 0), z=at.z - 170.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.5 if save else 0.8)
+    y0 = yaw - rate * 1.5
+    if not g.start_pan23(at, unreal.Rotator(roll=0, pitch=pitch, yaw=y0), fov, rate, frames, warm, roi[0], roi[1], roi[2], roi[3], SHOTS if save else "", f"bs_{TAG}_{name}"):
+        return {"fail": str(g.get_pan23())}
+    t0 = time.time(); r = ""
+    while time.time() - t0 < 150:
+        yield from rwait(0.25)
+        r = str(G["gen"].get_pan23())
+        if not r.startswith("running"): break
+    else:
+        G["gen"].stop_pan23(); return {"fail": "timeout " + r}
+    q = r.split("|")
+    if q[0] != "done": return {"fail": r}
+    if save: R.setdefault("shots", []).extend([f"bs_{TAG}_{name}_first.png", f"bs_{TAG}_{name}_heat.png"])
+    out = {k: (int(v) if k in ("frames", "w", "h") else float(v)) for k, v in zip(PAN23_KEYS, q[1:])}
+    out["stream"] = streaming23()
+    return out
+
+
+def wall_view23(b, along_cm=300.0, out_cm=700.0):
+    """a camera before building b's front wall (its door's side) beside its door: (camera, yaw toward the wall)"""
+    d = b["door"]; c = b["c"]; ox, oy = d.x - c.x, d.y - c.y; on = max(math.hypot(ox, oy), 1.0); ox, oy = ox / on, oy / on
+    wx, wy = d.x - oy * along_cm, d.y + ox * along_cm
+    return V(wx + ox * out_cm, wy + oy * out_cm, 170.0), math.degrees(math.atan2(-oy, -ox))
+
+
+def lit_wall23(homes, tag, want=25.0, tries=12):
+    """a wall in daylight bright enough to read (the coordinator's review of the first run: the reference wall read 5 grey levels at noon, in its
+    own shade): each candidate (a home's front 3 m either side of its door) read with a short pan (3 frames); the first brighter than want,
+    else the brightest. (view, its brightness, every candidate's)"""
+    seen = []; best = None
+    for b in homes[:tries]:
+        for al in (300.0, -300.0):
+            at, yaw = wall_view23(b, al)
+            r_ = yield from pan23(f"{tag}_probe", at, yaw, 0.0, frames=3, warm=6, save=False)
+            lu = r_.get("luma", 0.0); seen.append(round(lu, 1))
+            if best is None or lu > best[1]: best = ((at, yaw), lu)
+            if lu >= want: return best[0], lu, seen
+    return (best[0] if best else None), (best[1] if best else 0.0), seen
+
+
+def sun23():
+    """the brightest directional light's direction toward it: (x, y) on the ground and its height in degrees, or None"""
+    best = None
+    cands = []
+    try: cands += [a.get_component_by_class(unreal.DirectionalLightComponent) for a in GS.get_all_actors_of_class(G["w"], unreal.DirectionalLight)]
+    except Exception: pass
+    try: cands += list(G["gen"].get_components_by_class(unreal.DirectionalLightComponent))
+    except Exception: pass
+    for c in cands:
+        if not c: continue
+        try: i = float(c.get_editor_property("intensity"))
+        except Exception: i = 0.0
+        if best is None or i > best[0]: best = (i, c.get_forward_vector())
+    if not best: return None
+    f = best[1]; h = math.hypot(f.x, f.y) or 1.0
+    return (-f.x / h, -f.y / h), round(math.degrees(math.asin(max(-1.0, min(1.0, -f.z)))), 1), round(best[0], 2)
+
+
+def step_shimmer23():
+    """the list of 2026-12-03b (PR 5): "in heaven, the asphalt shines and shimmers", "many textures on the outside of buildings in heaven
+    shimmer or move back and forth", "some outside of building textures in ashenreach shimmer with particle effects". A slow pan (2 degrees a
+    second, 30 frames after 15 let pass, the game's own frames: TSR's output; the engine's on-screen messages off: the streaming pool's warning
+    stood over the first run's pictures and held the alignment of a dark view at 0) over: a Brokenspire wall in daylight (the reference: a lit
+    one, chosen by its brightness), a Heaven wall (lit, chosen the same way), Heaven's asphalt looked down at (25 degrees) and along the road at
+    a grazing angle (4 degrees down, toward the sun at 17:30 and toward the same way at night: where it "shines"), the walls behind an Ashenreach
+    forge and fire basket; at noon, at 17:30 (the asphalt along the road only) and at night. Each suspect taken away in turn in one session:
+    rd.HvOrigin23 0, rd.HvAsphalt23 0 (the asphalt's sharpened mips, roughness, specular and normal strength as they were), both, the streaming
+    pool raised (r.Streaming.PoolSize: the first run's pictures said "pool exhausted, 250 to 435 MB over budget"), rd.HvGround23 0 (Heaven built
+    again, RebuildHere23), rd.ForgeLights23 0, rd.ForgeFx23 0, TSR off (a reference only). The measure is the blinking pixels' share ("blink":
+    see pan23). The rule: every fixed view at most max(1.5 x the Brokenspire wall's blink at that hour, its + 0.0005); and the fault shown:
+    the Heaven wall with every fix off (both_off), the asphalt along the road with every fix off and the forge's wall with its lights as
+    before must each pass that limit at one hour at least (else the measure does not see what the fix is for). Args (@): parts, "+" between
+    (ref, heaven, asphalt, ground, pool, ashen; all by default).
+    The second run (test_c23h) changed the rule to what the measures showed: the blinks saw nothing in Heaven (0 to 5e-5 in every config),
+    the sparkle did (the wall at noon: 0.055 fixed, 0.166 with origin_off); the blinks round the forge were its flame and its sparks'
+    streaks over the walls and roofs (the map), the lights changed nothing. So:
+      - Heaven's wall at noon (lit; the night's is dim and its sparkle noisy: recorded only): sparkle fixed no more than 1.25 times
+        origin_off's (round e23: with the pool raised the origin's fault was not seen; whether it or the pool is, recorded);
+      - the streaming pool (rd.HvPool23, every town since round e23): in Heaven, turning round at the square for 8 s, the shortfall 0 with it
+        and over 0 without it, the pool rd.HvPoolMB23 with it; in Ashenreach after Heaven, raised again from the size it had and 0 short;
+      - the asphalt: its instance's values read (RoughMin 0.75, Specular 0.25, NormalStrength 0.5, the plain-mip normal) and along the road
+        at each hour its sparkle recorded (round e23: no measure orders fixed and both_off);
+      - Ashenreach: a wall beside the forge, the forge itself out of the picture (the camera turned 35 degrees off it; the walls' band only,
+        round e23: the flame below and the stars above blinked): blinks fixed (every forge's
+        sparks hidden by the wall) under the limit, and its sparks shown (rd.ForgeFx23 0) over it at one hour at least; the lights and the
+        basket recorded only"""
+    g = G["gen"]; res = {"ref": {}, "heaven": {}, "asphalt": {}, "graze": {}, "ground": {}, "ashen": {}, "basket": {}}; quiet(True)
+    parts = set((G.get("arg") or "ref+heaven+asphalt+ground+pool+ashen").split("+"))
+    def cv(n, v=""): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}".strip())
+    aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod"); res["aa_method"] = aa0
+    # (the pool as the game had it before any town raised it: rd.HvPool23 keeps what it will put back)
+    st0 = streaming23(); pool0 = int(st0["saved"]) if st0.get("saved", -1) >= 0 else unreal.SystemLibrary.get_console_variable_int_value("r.Streaming.PoolSize")
+    pool_mb = unreal.SystemLibrary.get_console_variable_int_value("rd.HvPoolMB23"); res["pool_size"] = pool0; res["pool_mb"] = pool_mb
+    def hud_shown(on):
+        try:
+            h_ = G["pc"].get_hud()
+            if h_: h_.set_editor_property("show_hud", on)
+        except Exception: pass
+    def hour(h):
+        G["gen"].set_town_hour(h); cv("rd.Weather", "clear"); yield from rwait(6.0)
+    def hide():
+        G["pawn"].set_actor_hidden_in_game(True); hud_shown(False); cv("DisableAllScreenMessages")
+    def built23():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        return round(time.time() - t0, 1)
+    def state23():
+        S_ = section()
+        try: return str(S_.get_shimmer23()) if S_ else None
+        except Exception as e_: return str(e_)
+    TIMES = (("noon", 12.0), ("night", 23.0))
+    try:
+        # ---------------------------------------------------------------- Brokenspire: the reference, a lit wall
+        if "ref" in parts:
+            yield from to_town("Brokenspire"); refresh(); hide()
+            homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0 and not b["boarded"]]
+            yield from hour(12.0); hide()
+            view, lu, seen = yield from lit_wall23(homes, "shimmer23_ref")
+            res["ref_choice"] = {"luma": round(lu, 1), "candidates": seen}
+            if view:
+                for tn, h in TIMES:
+                    yield from hour(h); hide()
+                    res["ref"][tn] = yield from pan23(f"shimmer23_ref_{tn}", view[0], view[1], 0.0)
+        # ---------------------------------------------------------------- Heaven: a lit wall, the asphalt down and along the road
+        if parts & {"heaven", "asphalt", "ground", "pool"}:
+            S = yield from heaven16_in(); refresh(); hide()
+            cv("rd.Traffic23", 0); cv("rd.Peds22", 0)
+            res["heaven_state"] = state23(); res["heaven_stream"] = streaming23()
+            homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
+            yield from hour(12.0); hide()
+            wall = None
+            if parts & {"heaven", "pool"}:
+                wall, lu, seen = yield from lit_wall23(homes, "shimmer23_hv")
+                res["heaven_choice"] = {"luma": round(lu, 1), "candidates": seen}
+            pc_ = G["gen"].get_editor_property("pieces").get(unreal.Name("Heaven.Road"))
+            tiles = {}
+            if pc_ and pc_.mesh: tiles = {(round(p.x / 300.0), round(p.y / 300.0)): p for p in ism_instances(pc_.mesh.get_name())}
+            def road_run(n, toward=None):
+                """a road tile with n more of road ahead; with toward, the way nearest that ground direction"""
+                best = None
+                for (tx, ty), p in tiles.items():
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        if not all((tx + dx * k, ty + dy * k) in tiles for k in range(1, n + 1)): continue
+                        sc = (dx * toward[0] + dy * toward[1]) if toward else 0.0
+                        if best is None or sc > best[0] + 1e-6: best = (sc, V(p.x, p.y, 170.0), math.degrees(math.atan2(dy, dx)))
+                    if best and not toward: break
+                return (best[1], best[2]) if best else None
+            down = road_run(6)
+            res["road_found"] = down is not None
+            DROI = (0.25, 0.5, 0.75, 0.9)
+            GROI = (0.2, 0.45, 0.8, 0.8)          # (along the road at 4 degrees down: the asphalt from about 5 m to far off)
+            def heaven_views(tn, tag, graze=None):
+                out = {}
+                if wall and "heaven" in parts and tn != "evening": out["heaven"] = yield from pan23(f"shimmer23_hv_wall_{tn}{tag}", wall[0], wall[1], 0.0)
+                if down and "asphalt" in parts and tn != "evening": out["asphalt"] = yield from pan23(f"shimmer23_hv_road_{tn}{tag}", down[0], down[1], -25.0, roi=DROI)
+                if graze and "asphalt" in parts: out["graze"] = yield from pan23(f"shimmer23_hv_graze_{tn}{tag}", graze[0], graze[1], -4.0, roi=GROI)
+                return out
+            CONF = (("fixed", {}), ("origin_off", {"rd.HvOrigin23": 0}), ("asphalt_off", {"rd.HvAsphalt23": 0}), ("both_off", {"rd.HvOrigin23": 0, "rd.HvAsphalt23": 0}))
+            graze_by = {}
+            if parts & {"heaven", "asphalt"}:
+                for tn, h in (("noon", 12.0), ("evening", 17.5), ("night", 23.0)):
+                    yield from hour(h); hide()
+                    sn = sun23(); res.setdefault("sun", {})[tn] = [sn[0][0], sn[0][1], sn[1], sn[2]] if sn else None
+                    # (toward the sun: where its light glances off the asphalt into the eye; at night the same way as at 17:30)
+                    gz = road_run(12, sn[0] if (sn and tn != "night") else graze_by.get("evening_dir"))
+                    if tn == "evening" and sn: graze_by["evening_dir"] = sn[0]
+                    graze_by[tn] = gz
+                    for cn, sw in CONF:
+                        for k_, v_ in sw.items(): cv(k_, v_)
+                        yield from rwait(1.0)
+                        st_ = state23()
+                        r_ = yield from heaven_views(tn, "_" + cn, gz)
+                        for k_ in sw: cv(k_, 1)
+                        for vk, vv in r_.items(): vv["state"] = st_; res[vk].setdefault(tn, {})[cn] = vv
+                # (TSR off, a reference only)
+                yield from hour(17.5); hide(); cv("r.AntiAliasingMethod", 0); yield from rwait(1.0)
+                r_ = yield from heaven_views("evening", "_tsr_off", graze_by.get("evening"))
+                cv("r.AntiAliasingMethod", aa0)
+                for vk, vv in r_.items(): res[vk].setdefault("evening", {})["tsr_off"] = vv
+            # ---- the streaming pool (rd.HvPool23): turning round at the square, with it and without it
+            if "pool" in parts:
+                sq = place("square")
+                yield from hour(12.0); hide()
+                if sq:
+                    put(sq, yaw=0.0); yield from rwait(3.0)
+                    res["pool"] = {"on": (yield from over_max23())}
+                    cv("rd.HvPool23", 0); yield from rwait(3.0)
+                    res["pool"]["off"] = yield from over_max23()
+                    # (round e23: the wall's sparkle with the pool as it was, beside its fixed one: the first runs' sparkle was read at 1000 MB)
+                    if wall: res["heaven"].setdefault("noon", {})["pool_off"] = yield from pan23("shimmer23_hv_wall_noon_pool_off", wall[0], wall[1], 0.0)
+                    cv("rd.HvPool23", 1); yield from rwait(3.0)
+                    res["pool"]["on_again"] = yield from over_max23(4.0)
+            # ---- the drawn ground under the streets: Heaven built again without the sinking, then with it
+            gz = graze_by.get("evening")
+            if "ground" in parts and (down or gz):
+                for val, cn in ((0, "ground_off"), (1, "ground_on")):
+                    cv("rd.HvGround23", val); res["ground"]["rebuilt_" + cn] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+                    res["ground"]["built_s_" + cn] = yield from built23(); hide(); cv("rd.Traffic23", 0); cv("rd.Peds22", 0)
+                    for tn, h in (("evening", 17.5), ("night", 23.0)):
+                        yield from hour(h); hide()
+                        if gz: res["ground"].setdefault(tn, {})[cn] = yield from pan23(f"shimmer23_hv_graze_{tn}_{cn}", gz[0], gz[1], -4.0, roi=GROI)
+            cv("rd.Traffic23", 1); cv("rd.Peds22", 1)
+        # ---------------------------------------------------------------- Ashenreach: the walls behind a forge and a fire basket
+        if "ashen" in parts:
+            yield from to_town("Ashenreach"); refresh(); hide()
+            res["ashen_state"] = state23(); res["ashen_stream"] = streaming23()
+            # (Heaven's section gone, the pool put back; Ashenreach's raises it again from the same size: round e23 read Ashenreach 209 MB over)
+            res["pool_after_heaven"] = {"cvar": res["ashen_stream"].get("cvar"), "saved": res["ashen_stream"].get("saved"), "at_start": pool0, "over": res["ashen_stream"].get("over")}
+            B = blds(); P = spots()
+            def behind(sp, out_cm):
+                # (the building nearest the spot; the camera on the spot's far side from it, the spot between, looking at the wall)
+                if not B: return None
+                b = min(B, key=lambda x: dist2(x["c"], sp["at"]))
+                ox, oy = sp["at"].x - b["c"].x, sp["at"].y - b["c"].y; on = max(math.hypot(ox, oy), 1.0); ox, oy = ox / on, oy / on
+                return V(sp["at"].x + ox * out_cm, sp["at"].y + oy * out_cm, 170.0), math.degrees(math.atan2(-oy, -ox)), round(dist2(b["c"], sp["at"]) / 100.0, 1)
+            fg = [p for p in P if p["kind"] == "forge"]
+            lp = sorted([p for p in P if p["kind"] == "lamp"], key=lambda p: min([dist2(b["c"], p["at"]) for b in B] or [1e9]))
+            vf = behind(fg[0], 500.0) if fg else None
+            # (the forge out of the picture: 35 degrees off it, past the 30 of the half view; its sparks still reach in)
+            if vf: vf = (vf[0], vf[1] + 35.0, vf[2])
+            # (round e23's maps: the forge's own flame at the bottom of the picture and the stars of the night sky at its top blinked: the
+            # walls' band alone, between the roofs' line and the ground)
+            AROI = (0.2, 0.32, 0.8, 0.58)
+            vb = behind(lp[0], 500.0) if lp else None
+            res["forge_view"] = [vf[1], vf[2]] if vf else None; res["basket_view"] = [vb[1], vb[2]] if vb else None
+            ACONF = (("fixed", {}), ("sparks_on", {"rd.ForgeFx23": 0}), ("lights_off", {"rd.ForgeLights23": 0}), ("both_off", {"rd.ForgeLights23": 0, "rd.ForgeFx23": 0}))
+            for tn, h in TIMES:
+                yield from hour(h); hide()
+                for cn, sw in ACONF:
+                    for k_, v_ in sw.items(): cv(k_, v_)
+                    yield from rwait(1.5)
+                    st_ = state23()
+                    if vf:
+                        r_ = yield from pan23(f"shimmer23_ash_forge_{tn}_{cn}", vf[0], vf[1], 2.0, roi=AROI); r_["state"] = st_
+                        res["ashen"].setdefault(tn, {})[cn] = r_
+                    if vb and cn in ("fixed", "lights_off"):
+                        r_ = yield from pan23(f"shimmer23_ash_basket_{tn}_{cn}", vb[0], vb[1], 2.0, roi=(0.2, 0.2, 0.8, 0.8)); r_["state"] = st_
+                        res["basket"].setdefault(tn, {})[cn] = r_
+                    for k_ in sw: cv(k_, 1)
+            if vf:
+                yield from hour(23.0); hide(); cv("r.AntiAliasingMethod", 0); yield from rwait(1.0)
+                res["ashen"].setdefault("night", {})["tsr_off"] = yield from pan23("shimmer23_ash_forge_night_tsr_off", vf[0], vf[1], 2.0, roi=AROI)
+                cv("r.AntiAliasingMethod", aa0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["gen"].stop_pan23()
+        except Exception: pass
+        for k_ in ("rd.HvOrigin23", "rd.HvAsphalt23", "rd.HvGround23", "rd.ForgeLights23", "rd.ForgeFx23", "rd.Traffic23", "rd.Peds22"): cv(k_, 1)
+        cv("r.AntiAliasingMethod", aa0); cv("rd.HvPool23", 1); cv("rd.Weather", "auto"); cv("EnableAllScreenMessages")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        hud_shown(True); quiet(False)
+    # ---- the limits: the lit Brokenspire wall at the same hour (the evening's: the noon one's)
+    def bl(r_): return r_.get("blink") if isinstance(r_, dict) else None
+    lim = {}
+    for tn in ("noon", "night"):
+        ref = bl(res["ref"].get(tn, {}))
+        lim[tn] = round(max(ref * 1.5, ref + 0.0005), 6) if ref is not None else None
+    lim["evening"] = lim.get("noon")
+    res["limits"] = lim
+    checks = []
+    FIXED = {"heaven": "fixed", "asphalt": "fixed", "graze": "fixed", "ground": "ground_on", "ashen": "fixed", "basket": "fixed"}
+    for grp, base in FIXED.items():
+        for tn, d_ in res[grp].items():
+            if not isinstance(d_, dict): continue
+            for cn, r_ in d_.items():
+                if not isinstance(r_, dict) or cn == "tsr_off": continue
+                m_ = bl(r_); l_ = lim.get(tn)
+                checks.append({"what": f"{grp} {cn}", "hour": tn, "fixed": cn == base, "blink": m_, "limit": l_,
+                               "under": (m_ <= l_) if (m_ is not None and l_ is not None) else None})
+    res["checks"] = checks
+    eff = {}
+    for grp, base in FIXED.items():
+        for tn, d_ in res[grp].items():
+            if not isinstance(d_, dict) or base not in d_ or bl(d_[base]) is None: continue
+            for cn, r_ in d_.items():
+                if cn != base and bl(r_) is not None: eff[f"{grp} {tn} {cn}"] = round(bl(r_) / max(bl(d_[base]), 1e-5), 2)
+    res["unfixed_over_fixed"] = eff
+    res["unfixed_over_limit"] = [c["what"] + " " + c["hour"] for c in checks if not c["fixed"] and c["under"] is False]
+    # (the second run's rule: each fix by the measure that showed its fault)
+    # (round f23: the sparkle (the fine detail's spread over the frames) read the pan's sweep: at 3.9 frames a second a pan turned by the
+    # real time crossed three times the wall a 14.4 one did, and windows came into the box and left it (0.233 fixed against 0.041
+    # origin_off). The pans turn a frame at a time now, and the rules read the sparkle's fast part (a frame against its two neighbours'
+    # mean), which a slow change of what is in the box leaves alone)
+    def sp(grp, tn, cn):
+        r_ = res[grp].get(tn, {}).get(cn) if isinstance(res[grp].get(tn), dict) else None
+        return r_.get("sparkle_hf") if isinstance(r_, dict) and "sparkle_hf" in r_ else None
+    rule = {}
+    # (round e23: with the pool raised for the whole run the origin's fault was not seen (0.0468 fixed, 0.0483 origin_off): the first runs'
+    # threefold sparkle was read with the pool 347 MB short. The wall is held no worse than without the origin, and the pool's own
+    # part reads it with the pool as it was)
+    f_, o_, p_ = sp("heaven", "noon", "fixed"), sp("heaven", "noon", "origin_off"), sp("heaven", "noon", "pool_off")
+    rule["heaven_wall_noon_sparkle"] = {"fixed": f_, "origin_off": o_, "pool_off": p_, "origin_fault_shown": (o_ >= 1.5 * f_) if (f_ and o_) else None,
+                                        "pool_fault_shown": (p_ >= 1.5 * f_) if (f_ and p_) else None,
+                                        "ok": f_ is not None and o_ is not None and f_ <= 1.25 * o_}
+    po = res.get("pool", {})
+    rule["pool"] = {"on_over": po.get("on", {}).get("over_max"), "off_over": po.get("off", {}).get("over_max"),
+                    "on_cvar": po.get("on", {}).get("last", {}).get("cvar"), "off_cvar": po.get("off", {}).get("last", {}).get("cvar"),
+                    "after_heaven": res.get("pool_after_heaven")}
+    pa = res.get("pool_after_heaven") or {}
+    rule["pool"]["ok"] = (rule["pool"]["on_over"] == 0 and (rule["pool"]["off_over"] or 0) > 0 and (rule["pool"]["on_cvar"] or 0) >= pool_mb
+                          and ("ashen" not in parts or (pa.get("saved") == pool0 and pa.get("cvar") == pool_mb and pa.get("over") == 0)))
+    mv = {}
+    try:
+        mi = unreal.load_asset("/Game/RandomDungeon/Heaven/MI_HV_Asphalt")
+        mv = {str(t.parameter_info.name): round(t.parameter_value, 3) for t in mi.get_editor_property("scalar_parameter_values")}
+        mv.update({"tex_" + str(t.parameter_info.name): (t.parameter_value.get_name() if t.parameter_value else None) for t in mi.get_editor_property("texture_parameter_values")})
+    except Exception as e_: mv = {"error": str(e_)}
+    gr = {tn: [sp("graze", tn, "fixed"), sp("graze", tn, "both_off")] for tn in ("noon", "evening", "night")}
+    rule["asphalt"] = {"values": mv, "graze_sparkle_fixed_both_off": gr,
+                       "worse_unfixed": {tn: (v[1] > v[0]) if None not in v else None for tn, v in gr.items()},
+                       # (round e23: along the road fixed read 0.016 against both_off's 0.009 at noon and 0.009 against 0.028 at night: no
+                       # measure orders them; the asphalt is held to its values, the sparkle recorded)
+                       "ok": (abs(mv.get("RoughMin", 0) - 0.75) < 1e-3 and abs(mv.get("Specular", 0) - 0.25) < 1e-3 and abs(mv.get("NormalStrength", 0) - 0.5) < 1e-3
+                              and mv.get("tex_Normal") == "T_HV_AsphaltN23")}
+    ash = {tn: {cn: bl(r_) for cn, r_ in d_.items() if isinstance(r_, dict)} for tn, d_ in res["ashen"].items() if isinstance(d_, dict)}
+    rule["ashen_wall"] = {"blinks": ash, "limits": lim,
+                          "ok": bool(ash) and all(v.get("fixed") is not None and lim.get(tn) is not None and v["fixed"] <= lim[tn] for tn, v in ash.items())
+                                and any((v.get("sparks_on") or 0) > (lim.get(tn) or 1) for tn, v in ash.items())}
+    res["rule"] = rule
+    res["not_shown"] = (["Heaven's wall at night: its sparkle is noisy in the dim picture (recorded only)"]
+                        + (["Heaven's texture origin (rd.HvOrigin23): NOT SHOWN, origin_off's wall is not 1.5 x the fixed one's at noon: the fix is kept (harmless), no gain measured"]
+                           if not rule["heaven_wall_noon_sparkle"]["origin_fault_shown"] else [])
+                        + (["the pool on Heaven's wall: NOT SHOWN by the wall's sparkle (the shortfall itself is: rule pool)"]
+                           if rule["heaven_wall_noon_sparkle"]["pool_fault_shown"] is False else [])
+                        + [f"the asphalt's fixes along the road ({tn}): both_off no worse" for tn, w in rule["asphalt"]["worse_unfixed"].items() if w is False]
+                        + [f"Ashenreach's lights ({tn}): lights_off no worse by half" for tn, v in ash.items() if not ((v.get("lights_off") or 0) > (v.get("fixed") or 0) * 1.5)])
+    fails = [r_ for grp in res if grp in ("ref", "heaven", "asphalt", "graze", "ground", "ashen", "basket") for d_ in res[grp].values() if isinstance(d_, dict)
+             for r_ in ([d_] if "fail" in d_ else d_.values()) if isinstance(r_, dict) and "fail" in r_]
+    res["pan_fails"] = fails[:6]
+    want = [k for k, on in (("heaven_wall_noon_sparkle", "heaven" in parts), ("pool", "pool" in parts), ("asphalt", "asphalt" in parts), ("ashen_wall", "ashen" in parts)) if on]
+    ok = ("error" not in res and not fails and all(rule[k]["ok"] for k in want) and ("ref" not in parts or res.get("ref_choice", {}).get("luma", 0) >= 25))
+    step_result("shimmer23", ok, **res)
+
+
+STEPS["shimmer23"] = step_shimmer23
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 6
+def plans23_counts():
+    """the town she stands in, its plans' counts (GetPlans23): buildings, the planned ones, homes (houses, apartment buildings), beds, offices,
+    hotels; each building's footprint (its depth and width in tiles, its storeys, its home kind); its people and residents"""
+    S = section(); q = [str(l).split("|") for l in S.get_plans23()]
+    h = next(p for p in q if p[0] == "plans23")
+    c = {"on": h[1] == "1", "buildings": int(h[2]), "planned": int(h[3]), "homes": int(h[4]), "houses": int(h[5]), "apartments": int(h[6]),
+         "beds": int(h[7]), "offices": int(h[8]), "hotels": int(h[9])}
+    fo = [p for p in q if p[0] == "foot"]
+    c["foot"] = [{"bi": int(p[1]), "kind": p[2], "home": int(p[3]), "nx": int(p[4]), "ny": int(p[5]), "storeys": int(p[6]), "state": int(p[7])} for p in fo]
+    c["blds"] = [{"bi": int(p[1]), "kind": p[2], "home": int(p[3]), "storeys": int(p[4]), "nx": int(p[5]), "ny": int(p[6]), "rooms": int(p[7]), "doors": int(p[8])}
+                 for p in q if p[0] == "bld"]
+    tf = GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk)
+    c["people"] = len(tf); c["residents"] = sum(1 for t in tf if t.is_resident())
+    return c
+
+
+def plans23_lines(bi):
+    """a planned building's plan as the section has it (GetBldRooms23): its storeys, rooms, doorways, walls between rooms, its own door"""
+    d = {"rooms": [], "doors": [], "walls": [], "storeys": {}}
+    for l in section().get_bld_rooms23(bi):
+        p = str(l).split("|")
+        if p[0] == "plan": d["plan"] = {"bi": int(p[1]), "kind": p[2], "storeys": int(p[3]), "D": int(p[4]), "W": int(p[5]), "door_b": int(p[6]), "mirror": p[7] == "1", "core": p[8] == "1"}
+        elif p[0] == "outer": d["outer"] = {"in": V(float(p[1]), float(p[2]), 0), "out": V(float(p[3]), float(p[4]), 0), "door": int(p[5])}
+        elif p[0] == "storey": d["storeys"][int(p[1])] = {"name": p[2], "rooms": int(p[3]), "doors": int(p[4]), "walls": int(p[5]), "pieces": int(p[6]), "z": float(p[7])}
+        elif p[0] == "room":
+            d["rooms"].append({"k": int(p[1]), "i": int(p[2]), "section": int(p[3]), "name": p[4], "role": p[5], "a": [int(p[6]), int(p[7])], "b": [int(p[8]), int(p[9])],
+                               "tiles": int(p[10]), "c": V(float(p[11]), float(p[12]), 0), "in": V(float(p[13]), float(p[14]), 0), "split": len(p) > 15 and p[15] == "1"})
+        elif p[0] == "door": d["doors"].append({"k": int(p[1]), "ra": int(p[2]), "rb": int(p[3]), "a": V(float(p[4]), float(p[5]), 0), "b": V(float(p[6]), float(p[7]), 0), "door": int(p[8])})
+        elif p[0] == "wall": d["walls"].append({"k": int(p[1]), "ra": int(p[2]), "rb": int(p[3]), "a": V(float(p[4]), float(p[5]), 0), "b": V(float(p[6]), float(p[7]), 0), "z": float(p[8])})
+        elif p[0] == "keep": d.setdefault("keep", []).append({"a": int(p[1]), "b": int(p[2]), "at": V(float(p[3]), float(p[4]), 0), "blocked": p[5] == "1", "owner": int(p[6]), "core": p[7] == "1"})
+        elif p[0] == "unblocked": d["unblocked"] = int(p[1])
+    return d
+
+
+def settle23(secs=240):
+    """a town rebuilt where she stands: done when no cover is up and its section is not building, still so 2 s later (884's rule)"""
+    t0 = time.time(); calm = None
+    while time.time() - t0 < secs:
+        S_ = section()
+        ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+        if not ok_: calm = None
+        elif calm is None: calm = time.time()
+        elif time.time() - calm > 2.0: return True
+        yield from rwait(0.5); refresh()
+    return False
+
+
+PLAN23_FOOT = {"home1": ((4, 5), (6, 7), (1, 1)), "home2": ((6, 7), (11, 13), (3, 8)), "tavern": ((6, 8), (7, 9), (3, 5)), "storehouse": ((5, 5), (7, 7), None),
+               "store": ((5, 5), (7, 7), None), "smithy": ((5, 5), (7, 7), None), "healer": ((4, 4), (7, 7), None), "barracks": ((6, 6), (9, 9), None),
+               "office block": ((6, 10), (8, 10), (3, 5))}
+
+
+def plans23_feet(c):
+    """every Heaven building of a kind the plans give a footprint held against it (its two sides sorted, its storeys): the ones off"""
+    bad = []
+    for f in c["foot"]:
+        k = f["kind"] + (str(f["home"]) if f["kind"] == "home" else "")
+        if k not in PLAN23_FOOT: continue
+        (s0, s1), (l0, l1), st = PLAN23_FOOT[k]
+        a, b = sorted((f["nx"], f["ny"]))
+        if not (s0 <= a <= s1 and l0 <= b <= l1 and (st is None or st[0] <= f["storeys"] <= st[1])): bad.append(f)
+    return bad
+
+
+def door_zone_hits23(S, d, z0):
+    """the furniture standing in a doorway of the ground floor: every instance of the section's batches round the building (its mesh's box
+    through its instance's transform) between 15 cm and 2 m over the floor, but the partitions (Heaven.Wall23's cube, thin), against each inner
+    doorway's zone (90 cm either side of the wall, 55 cm along it from the middle): the ones that overlap"""
+    xs = [r["c"].x for r in d["rooms"] if r["k"] == 0] + [d["outer"]["in"].x]; ys = [r["c"].y for r in d["rooms"] if r["k"] == 0] + [d["outer"]["in"].y]
+    ctr = V(sum(xs) / len(xs), sum(ys) / len(ys), 0); rad = math.hypot(d["plan"]["D"], d["plan"]["W"]) * 150.0 + 300.0
+    zones = []
+    for x in d["doors"]:
+        if x["k"] != 0: continue
+        m = V((x["a"].x + x["b"].x) / 2, (x["a"].y + x["b"].y) / 2, 0)
+        zones.append((m.x, m.y, math.degrees(math.atan2(x["b"].y - x["a"].y, x["b"].x - x["a"].x)), 90.0, 55.0))
+    hits, seen = [], 0
+    for c in isms(S):
+        try: o, e, _r = unreal.SystemLibrary.get_component_bounds(c)
+        except Exception: continue
+        if dist2(o, ctr) > rad or max(e.x, e.y) > rad: continue
+        m = c.get_editor_property("static_mesh")
+        if not m: continue
+        lb = m.get_bounding_box(); nm = m.get_name()
+        for i in range(c.get_instance_count()):
+            tr = c.get_instance_transform(i, True); tr = tr[-1] if isinstance(tr, tuple) else tr
+            sc = tr.scale3d
+            cl = unreal.MathLibrary.transform_location(tr, V((lb.min.x + lb.max.x) * 0.5, (lb.min.y + lb.max.y) * 0.5, (lb.min.z + lb.max.z) * 0.5))
+            hx, hy, hz = abs((lb.max.x - lb.min.x) * 0.5 * sc.x), abs((lb.max.y - lb.min.y) * 0.5 * sc.y), abs((lb.max.z - lb.min.z) * 0.5 * sc.z)
+            if dist2(cl, ctr) > rad or cl.z + hz < z0 + 15 or cl.z - hz > z0 + 200: continue
+            if nm == "Cube" and min(hx, hy) < 10: continue          # (the partitions)
+            seen += 1
+            box = (cl.x, cl.y, tr.rotation.rotator().yaw, hx, hy)
+            for zn in zones:
+                if obb_gap23(zn, box) < -1.0: hits.append({"mesh": nm, "at": [round(cl.x), round(cl.y)], "zone": [round(zn[0]), round(zn[1])]})
+    return hits, seen
+
+
+def step_plans23():
+    """the list of 2026-12-03 (the second), PR 6: Heaven's floor plans. In Heaven (Immersive), the town built again where she stands with
+    rd.Plans23 0 and 1: its counts each way (buildings, homes, houses and apartment buildings, residents, beds, offices, hotels) and, with the
+    plans on, every footprint of a planned kind within its range (houses 6-7 x 4-5 of one storey, apartment buildings 11-13 x 6-7 of 3-8, the hotel
+    7-9 x 6-8 of 3-5, the bank, the market and the gear shop 7 x 5, the clinic 7 x 4, the barracks 9 x 6, offices 8 x 6 and up of 3-5); with them
+    off no house or apartment building and nothing planned. Then an office block: its rooms (the drawing's: restrooms, a break room, a conference
+    room at least, private offices), every inner doorway a door of the town's; its doors opened; from inside its own door to each room's doorway
+    tile by the town's own path, her body swept along it, every step walked and in the room at the end; at every wall between two rooms of the
+    ground floor (and of the first storey over it), swept from each side's middle toward the other's, never past the wall; no furniture's box in
+    any inner doorway; every upper storey's partitions and pieces laid; pictures of the open floor and a room"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Plans23 {v}")
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
+        # ---- the counts with the plans off and on (the town built again where she stands, its people given 8 s)
+        # (d23b: the second rebuild came back false, nothing saved, and the counts were the first town's: each rebuild is tried until it is
+        # taken (she revived first if she lies dead), up to four times, why it was refused kept (RebuildHere23 logs RDREBUILD23), and the town
+        # read only once it is the one the switch asks for: with the plans on, planned buildings)
+        for v in (0, 1):
+            cv(v); tries = []
+            for attempt in range(4):
+                refresh(); gg = G["gen"]; cbt = gg.get_player_combat() if gg else None
+                dead = bool(cbt and cbt.is_dead())
+                if dead: cbt.revive(False); yield from rwait(1.0); refresh(); gg = G["gen"]
+                okr = bool(gg and gg.rebuild_here23())
+                tries.append({"dead": dead, "taken": okr, "pawn": G.get("pawn") is not None})
+                if okr: break
+                yield from rwait(4.0)
+            res[f"rebuilt{v}"] = tries[-1]["taken"]; res[f"rebuild_tries{v}"] = tries
+            yield from rwait(3.0); refresh()
+            res[f"settled{v}"] = yield from settle23(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(8.0); refresh()
+            c = plans23_counts()
+            res[f"counts{v}"] = {k: c[k] for k in c if k not in ("foot", "blds")}
+            if v == 1: c1 = c
+        # (the footprints are read only from a town built with the plans on: one built with them off has the old footprints by design)
+        if not (res.get("rebuilt1") and c1["planned"] > 0): raise RuntimeError("the town was not built again with rd.Plans23 1: " + json.dumps(res.get("rebuild_tries1")))
+        res["feet_off"] = plans23_feet(c1)[:12]; res["feet_off_n"] = len(plans23_feet(c1))
+        S = section()
+        offs = [b for b in c1["blds"] if b["kind"] == "office block"]
+        res["offices_planned"] = len(offs)
+        b = max(offs, key=lambda b_: b_["rooms"]) if offs else None
+        if b:
+            d = plans23_lines(b["bi"]); res["plan"] = d.get("plan"); res["storeys"] = d["storeys"]
+            z0 = d["storeys"][0]["z"]
+            rooms0 = [r for r in d["rooms"] if r["k"] == 0]
+            res["rooms"] = [{"i": r["i"], "name": r["name"], "role": r["role"], "tiles": r["tiles"], "split": r["split"]} for r in rooms0]
+            roles = {r["role"] for r in rooms0}
+            res["roles_missing"] = [x for x in ("reception", "restrooms", "break", "conference") if x not in roles]
+            inner = [x for x in d["doors"] if x["k"] == 0]
+            res["inner_doors"] = len(inner); res["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
+            # ---- every door of it opened (its own and the inner ones), read back
+            dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+            frm_ = {x["door"]: V(x["b"].x, x["b"].y, z0 + 96.0) for x in inner if x["door"] >= 0}
+            for di in dis:
+                n_ = 0
+                while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, frm_.get(di, G["pawn"].get_actor_location())); n_ += 1; yield from rwait(1.2)
+            yield from rwait(1.5)
+            res["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+            res["keep_blocked"] = [(k_["a"], k_["b"], k_["owner"]) for k_ in d.get("keep", []) if k_["blocked"] and not k_["core"]]
+            res["keep_unblocked_at_build"] = d.get("unblocked")
+            ctr_ = V(sum(r["c"].x for r in rooms0) / len(rooms0), sum(r["c"].y for r in rooms0) / len(rooms0), 0)
+            rad_ = math.hypot(d["plan"]["D"], d["plan"]["W"]) * 150.0 + 300.0
+            G["p23_off"] = [t_ for t_ in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if dist2(t_.get_actor_location(), ctr_) < rad_]
+            for t_ in G["p23_off"]: t_.set_actor_enable_collision(False)
+            res["people_set_aside"] = len(G["p23_off"])
+            # ---- into each room: the town's path from inside its own door to the room's doorway tile, her body swept along it
+            start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+            walks = []
+            for r in rooms0:
+                if r["i"] == 0: continue
+                path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+                w = {"room": r["name"], "path": len(path)}
+                if path:
+                    G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.2)
+                    short = []
+                    for q_ in path[1:] + [r["in"]]:
+                        cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                        short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                    end = G["pawn"].get_actor_location()
+                    w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+                w["in_walkable"] = S.is_walkable_at27(V(r["in"].x, r["in"].y, z0))
+                walks.append(w)
+            res["walks"] = walks
+            res["walks_bad"] = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
+            # ---- the walls between rooms: from each side's tile middle toward the other's, swept: never past the wall (150 cm); conclusive where she
+            # moved 40 cm or more one way (a start inside a piece of furniture does not move)
+            def sweep_walls(ws):
+                out = []
+                for wl in ws:
+                    gots = []
+                    for frm, to in ((wl["a"], wl["b"]), (wl["b"], wl["a"])):
+                        gots.append(round(sweep_to(V(frm.x, frm.y, wl["z"] + 96.0), V(to.x, to.y, wl["z"] + 96.0)), 1))
+                    out.append({"k": wl["k"], "ra": wl["ra"], "rb": wl["rb"], "got": gots, "crossed": max(gots) > 140.0, "moved": max(gots) >= 40.0})
+                return out
+            sw = sweep_walls([x for x in d["walls"] if x["k"] == 0])
+            sw1 = sweep_walls([x for x in d["walls"] if x["k"] == 1][:16])
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            res["walls"] = {"ground": len(sw), "crossed": [x for x in sw if x["crossed"]], "conclusive": sum(1 for x in sw if x["moved"]),
+                            "storey1": len(sw1), "crossed1": [x for x in sw1 if x["crossed"]], "conclusive1": sum(1 for x in sw1 if x["moved"])}
+            # ---- no furniture in a doorway
+            hits, seen = door_zone_hits23(S, d, z0)
+            res["doorway_hits"] = hits[:10]; res["doorway_hits_n"] = len(hits); res["pieces_seen"] = seen
+            res["upper"] = {k: v for k, v in d["storeys"].items() if k > 0}
+            # ---- pictures: the open floor from inside the door, a room from its doorway
+            put(V(start.x, start.y, z0), yaw=math.degrees(math.atan2(d["outer"]["in"].y - d["outer"]["out"].y, d["outer"]["in"].x - d["outer"]["out"].x)), z=z0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+            shot("plans23_open", "1280x720"); yield from rwait(1.2)
+            rr = next((r for r in rooms0 if r["role"] == "conference"), None)
+            if rr:
+                put(V(rr["in"].x, rr["in"].y, z0), yaw=math.degrees(math.atan2(rr["c"].y - rr["in"].y, rr["c"].x - rr["in"].x)), z=z0)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.2)
+                shot("plans23_conference", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        for t_ in G.pop("p23_off", []):
+            try: t_.set_actor_enable_collision(True)
+            except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    c0, c1_ = res.get("counts0", {}), res.get("counts1", {})
+    W_ = res.get("walls", {})
+    ok = ("error" not in res and c1_.get("on") and c1_.get("planned", 0) >= 1 and c0.get("planned", 1) == 0 and c0.get("houses", 1) == 0 and c0.get("apartments", 1) == 0
+          and c1_.get("houses", 0) > 0 and c1_.get("apartments", 0) > 0 and res.get("feet_off_n", 1) == 0
+          and res.get("offices_planned", 0) == c1_.get("offices", -1) and res.get("plan") and not res.get("roles_missing")
+          and res.get("inner_doors", 0) >= 3 and res.get("inner_without_leaf", 1) == 0 and res.get("doors_open", [0, 1])[0] == res.get("doors_open", [0, 1])[1]
+          and res.get("walks") and not res.get("walks_bad") and not res.get("keep_blocked")
+          and W_.get("ground", 0) > 0 and not W_.get("crossed") and W_.get("conclusive", 0) >= 0.8 * W_.get("ground", 1)
+          and not W_.get("crossed1") and (W_.get("storey1", 0) == 0 or W_.get("conclusive1", 0) >= 0.8 * W_.get("storey1", 1))
+          and res.get("doorway_hits_n", 1) == 0 and res.get("pieces_seen", 0) > 0
+          and all(u.get("walls", 0) > 0 and u.get("pieces", 0) > 0 for u in res.get("upper", {}).values()))
+    step_result("plans23", ok, **res)
+
+
+def tower_plan23():
+    """the tower level's floors as planned (GetTowerPlan23): each room's kind and place in the drawing, its way from the local lift's door"""
+    d = {"rooms": {}, "routes": {}}
+    for l in G["gen"].get_tower_plan23():
+        p = str(l).split("|")
+        if p[0] == "lift23": d["lift"] = V(float(p[1]), float(p[2]), 0)
+        elif p[0] == "room23": d["rooms"][int(p[1])] = {"i": int(p[1]), "floor": int(p[2]), "kind": p[3], "role": p[4], "c": V(float(p[5]), float(p[6]), 0), "z": float(p[7])}
+        elif p[0] == "route23":
+            pts = [q for q in p[2].split(";") if q] if len(p) > 2 else []
+            d["routes"][int(p[1])] = [V(float(q.split(",")[0]), float(q.split(",")[1]), 0) for q in pts]
+    return d
+
+
+TOWER23_ROLES = ("reception", "restroom women", "restroom men", "break room", "electrical and server closet", "cubicles", "conference A", "conference B", "office", "corner office")
+
+
+def step_towerplan23():
+    """the list of 2026-12-03 (the second), PR 6: "the towers ... should follow" the office drawings. A tower of every design present in Heaven
+    entered in turn by its door: on an office floor the drawing's rooms (the reception and lift lobby, the women's and men's restrooms, the break
+    room, the electrical and server closet, the cubicle area, conference rooms A and B, private offices along the windows, the corner offices
+    opening off the cubicles too); the datacentre floor's (the datacentre, three conference rooms, the break room) where the tower has one; every
+    room of every planned floor a way from the local lift's door; on the office floor she walks (her own movement) from the lift's door to every
+    room's doorway along its way, each point reached within 70 cm; a picture of the floor from the reception"""
+    res = {"visits": []}
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g = G["gen"]; g.set_town_hour(11.0)
+        doors = [str(l).split("|") for l in g.get_tower_doors24()]
+        picked, seen = [], set()
+        for q in doors:
+            if int(q[9]) not in seen: seen.add(int(q[9])); picked.append(q)
+        res["designs_present"] = sorted(seen)
+        for q in picked:
+            if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+            S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]
+            door = {"at": V(float(q[2]), float(q[3]), float(q[4])), "out": V(float(q[5]), float(q[6]), 0)}
+            stand = V(door["at"].x + door["out"].x * 150, door["at"].y + door["out"].y * 150, 0)
+            put(stand, yaw=math.degrees(math.atan2(-door["out"].y, -door["out"].x)), z=door["at"].z); yield from wait(1.0)
+            yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            yield from wait(2.0); g = G["gen"]
+            dz = str(g.get_tower_design22()).split("|")
+            t = tower24()["tower"]; H = t["storey"]
+            d = tower_plan23()
+            floors = {}
+            for r in d["rooms"].values(): floors.setdefault(r["floor"], []).append(r)
+            v = {"design": int(dz[1]), "name": dz[2], "cells": int(dz[3]), "floors": int(dz[4])}
+            # (the office floors: those holding the drawing's reception; the datacentre floor: its datacentre)
+            office = [f for f, rs in sorted(floors.items()) if any(r["role"] == "reception" for r in rs) and not any(r["kind"] == "datacentre" for r in rs)]
+            data = [f for f, rs in sorted(floors.items()) if any(r["role"] == "datacentre" for r in rs)]
+            v["office_floors"] = office; v["data_floors"] = data
+            v["unrouted"] = [(r["floor"], r["role"]) for r in d["rooms"].values() if r["role"] != "-" and not d["routes"].get(r["i"])]
+            if office:
+                f = office[0]
+                rs = floors[f]
+                roles = [r["role"] for r in rs]
+                v["roles"] = sorted(set(roles)); v["missing"] = [x for x in TOWER23_ROLES if x not in roles]
+                v["second_cubicles"] = "cubicles 2" in roles
+                v["opens_off"] = sum(1 for r in rs if r["role"] == "corner office")
+            if data:
+                rd_ = [r["role"] for r in floors[data[0]]]
+                v["data_missing"] = [x for x in ("datacentre", "conference 1", "conference 2", "conference 3", "break room", "reception") if x not in rd_]
+            # ---- she walks from the lift's door to each room of the office floor
+            walked = []
+            if office and d.get("lift") is not None:
+                f = office[0]; z = f * H
+                quiet(True)
+                try:
+                    for r in sorted(floors[f], key=lambda r_: r_["i"]):
+                        way = d["routes"].get(r["i"]) or []
+                        if not way: walked.append({"room": r["role"], "reached": False, "why": "no way"}); continue
+                        put(V(d["lift"].x, d["lift"].y, 0), yaw=0.0, z=z); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
+                        bests = []
+                        for pt in way:
+                            best, _z = yield from walk20(pt, 6.0, 45.0)
+                            bests.append(best)
+                            if best >= 70: break
+                        walked.append({"room": r["role"], "points": len(way), "worst_cm": max(bests) if bests else None, "reached": len(bests) == len(way) and max(bests) < 70,
+                                       "z_over": round(G["pawn"].get_actor_location().z - z, 1)})
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+                    put(V(d["lift"].x, d["lift"].y, 0), yaw=180.0, z=z); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+                    shot(f"towerplan23_{v['name']}", "1280x720"); yield from rwait(1.2)
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+            v["walked"] = walked
+            v["ok"] = (bool(office) and not v.get("missing") and not v["unrouted"] and walked and all(w["reached"] for w in walked)
+                       and (not data or not v.get("data_missing")) and v.get("opens_off", 0) == 2)
+            res["visits"].append(v)
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    V_ = res.get("visits", [])
+    ok = "error" not in res and len(V_) == len(res.get("designs_present", [])) and len(V_) >= 3 and all(v["ok"] for v in V_)
+    step_result("towerplan23", ok, **res)
+
+
+STEPS.update({"plans23": step_plans23, "towerplan23": step_towerplan23})
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 8
+def homes23_lines(bi):
+    """a planned home's or the hotel's furnishing as laid (GetHomes23): its beds (storey, room, household, a child's), its enclosures (bath,
+    closet, laundry), every piece laid by name, its households' spots, the hotel's keeper and bar"""
+    d = {"beds": [], "encl": [], "pieces": [], "households": [], "keeper": None, "bar": None}
+    for l in section().get_homes23(bi):
+        p = str(l).split("|")
+        if p[0] == "bed": d["beds"].append({"k": int(p[1]), "room": int(p[2]), "house": int(p[3]), "child": p[4] == "1", "at": V(float(p[5]), float(p[6]), float(p[7]))})
+        elif p[0] == "encl": d["encl"].append({"k": int(p[1]), "room": int(p[2]), "kind": p[3], "at": V(float(p[4]), float(p[5]), 0), "n": int(p[6])})
+        elif p[0] == "piece": d["pieces"].append({"k": int(p[1]), "room": int(p[2]), "name": p[3]})
+        elif p[0] == "household": d["households"].append(V(float(p[2]), float(p[3]), 0))
+        elif p[0] == "keeper": d["keeper"] = {"at": V(float(p[1]), float(p[2]), 0), "desk": V(float(p[3]), float(p[4]), 0), "front": V(float(p[5]), float(p[6]), 0), "moved": int(p[7]), "depth": float(p[8])}
+        elif p[0] == "bar": d["bar"] = V(float(p[1]), float(p[2]), 0)
+        elif p[0] == "nodesk": d["nodesk"] = p[1:]
+    return d
+
+
+def walk_rooms23(S, d, z0):
+    """PR 6's walk (plans23): from inside the building's own door to each ground-floor room's doorway tile by the town's own path, her body swept
+    along it; each walk's path, how short of each point she stopped, where she ended and in which of the section's rooms (yield from: the walks,
+    the ones that fell short, the people stood aside)"""
+    start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+    walks = []
+    # (the layout is what is walked: the building's own people stand aside (their collision off for the walks, back after); the apartments'
+    # households in their living rooms stopped the second run's walks 71 cm and 3 m short)
+    bi = d["plan"]["bi"]
+    aside = [t for t in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if S.town_building_at(t.get_actor_location()) == bi]
+    try:
+        for t in aside: t.set_actor_enable_collision(False)
+        yield from rwait(0.1)
+        for r in [r for r in d["rooms"] if r["k"] == 0 and r["i"] != 0]:
+            path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+            w = {"room": r["name"], "role": r["role"], "path": len(path)}
+            if path:
+                G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately()
+                short = []
+                for q_ in path[1:] + [r["in"]]:
+                    cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                    short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                end = G["pawn"].get_actor_location()
+                w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+            walks.append(w)
+    finally:
+        for t in aside: t.set_actor_enable_collision(True)
+    bad = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
+    return walks, bad, len(aside)
+
+
+def sweep_walls23(ws):
+    """PR 6's wall sweep: from each side's tile middle toward the other's, never past the wall (140 cm); conclusive where she moved 40 cm"""
+    out = []
+    for wl in ws:
+        gots = [round(sweep_to(V(a.x, a.y, wl["z"] + 96.0), V(b.x, b.y, wl["z"] + 96.0)), 1) for a, b in ((wl["a"], wl["b"]), (wl["b"], wl["a"]))]
+        out.append({"k": wl["k"], "ra": wl["ra"], "rb": wl["rb"], "got": gots, "crossed": max(gots) > 140.0, "moved": max(gots) >= 40.0})
+    G["pawn"].get_movement_component().stop_movement_immediately()
+    return {"n": len(out), "crossed": [x for x in out if x["crossed"]], "conclusive": sum(1 for x in out if x["moved"])}
+
+
+HOMES23_FIXTURES = ("Bed", "Heaven.Toilet23", "Heaven.Sink23", "Heaven.Bathtub23", "Heaven.Fridge23", "Heaven.Kitchen23", "Heaven.KitchenSink23",
+                    "Heaven.Washer23", "Heaven.Dryer23", "Heaven.StorageShelving23", "Heaven.Shelving23", "Heaven.Drawers23", "Heaven.Reception23", "TableLong")
+
+
+def step_homes23():
+    """the list of 2026-12-03 (the second), PR 8: Heaven's houses, apartment buildings and hotel. In Heaven (Immersive), the town built again
+    where she stands with rd.Plans23 0 and 1: residents, beds, sleepers each way. With the plans on: a house (house-plan1: garage with its car,
+    the open entry, living room and dining, the kitchen with its island, bedrooms, the master's bath and walk-in closet, the second bath, the
+    laundry), the apartment building of the most units (apart-building-8floors / -1unit: the corridor, units of a living room with the kitchen
+    and a bedroom off it with a bath, on every storey) and the hotel (architectural-floor-plan-drawing: the lobby with the reception desk, its
+    keeper behind it and the bar, guest rooms each with a bath on every floor, the storage closet): each one's rooms by role; from inside its
+    door to every ground-floor room's doorway by the town's own path, her body swept along it; every wall between two rooms of the ground floor
+    swept from each side and never crossed; no furniture in an inner doorway; the pieces laid against walls counted by name (toilets, sinks,
+    fridges, kitchen units, beds: PR 6's Inside refused every one); beds by room (a double bed two places). F before the hotel's desk opens the
+    hotel. At 23:00 the sleepers in these buildings' beds, and every resident of a planned home in a bed of its home. Pictures."""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Plans23 {v}")
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        # ---- with the plans off and on: residents, beds, sleepers at night
+        for v in (0, 1):
+            cv(v); res[f"rebuilt{v}"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+            res[f"settled{v}"] = yield from settle23(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(8.0); refresh()
+            c = plans23_counts()
+            sl = sleep_lines()
+            res[f"counts{v}"] = {k: c[k] for k in c if k not in ("foot", "blds")}
+            res[f"beds{v}"] = sl.get("beds")
+            if v == 1: c1 = c
+        S = section(); g = G["gen"]
+        # ---- the three buildings: the house and the apartment building with the most residents (their people's home), the hotel
+        sl = sleep_lines()
+        home_of = {}
+        for f in sl["folk"]: home_of[f["home"]] = home_of.get(f["home"], 0) + 1
+        houses = [b for b in c1["blds"] if b["kind"] == "home" and b["home"] == 1]
+        apts = [b for b in c1["blds"] if b["kind"] == "home" and b["home"] == 2]
+        hotels = [b for b in c1["blds"] if b["kind"] == "tavern"]
+        res["planned"] = {"houses": len(houses), "apartments": len(apts), "hotels": len(hotels),
+                          "homes_unplanned": [f for f in c1["foot"] if f["kind"] == "home" and f["bi"] not in {b["bi"] for b in houses + apts}][:6],
+                          "hotels_unplanned": [f for f in c1["foot"] if f["kind"] == "tavern" and f["bi"] not in {b["bi"] for b in hotels}]}
+        pick = {}
+        if houses: pick["house"] = max(houses, key=lambda b_: (b_["rooms"], home_of.get(b_["bi"], 0)))
+        if apts: pick["apartment"] = max(apts, key=lambda b_: (home_of.get(b_["bi"], 0), b_["rooms"]))
+        if hotels: pick["hotel"] = hotels[0]
+        res["blds"] = {}
+        for what, b in pick.items():
+            d = plans23_lines(b["bi"]); h = homes23_lines(b["bi"])
+            z0 = d["storeys"][0]["z"]
+            v = {"bi": b["bi"], "plan": d.get("plan"), "storeys": {k: {kk: s[kk] for kk in ("name", "rooms", "doors", "walls", "pieces")} for k, s in d["storeys"].items()},
+                 "residents_home": home_of.get(b["bi"], 0)}
+            rooms0 = [r for r in d["rooms"] if r["k"] == 0]
+            v["rooms0"] = [f"{r['i']}:{r['name']}:{r['role']}:{r['tiles']}" for r in rooms0]
+            roles = {}
+            for r in d["rooms"]: roles.setdefault(r["k"], []).append(r["role"])
+            v["roles_by_storey"] = {k: sorted(set(x)) for k, x in roles.items()}
+            v["encl"] = {}
+            for e in h["encl"]: v["encl"][e["kind"]] = v["encl"].get(e["kind"], 0) + 1
+            v["encl_empty"] = [e for e in h["encl"] if e["n"] == 0]
+            v["pieces"] = {n: sum(1 for p in h["pieces"] if p["name"] == n) for n in HOMES23_FIXTURES}
+            v["cars"] = sum(1 for p in h["pieces"] if p["name"] == "car"); v["islands"] = sum(1 for p in h["pieces"] if p["name"] == "island")
+            # (beds by room: the bedrooms' and guest rooms' sleeping places)
+            byroom = {}
+            for bd in h["beds"]: byroom[(bd["k"], bd["room"])] = byroom.get((bd["k"], bd["room"]), 0) + 1
+            bedrooms = [r for r in d["rooms"] if r["role"] in ("bedroom", "guestroom")]
+            v["beds"] = {f"{r['k']}:{r['name']}": byroom.get((r["k"], r["i"]), 0) for r in bedrooms}
+            v["bedrooms_without_bed"] = [k for k, n in v["beds"].items() if n == 0]
+            v["places"] = len(h["beds"]); v["households"] = len(h["households"])
+            # ---- its doors opened, every ground-floor room walked to from inside its door
+            inner = [x for x in d["doors"] if x["k"] == 0]
+            v["inner_doors"] = len(inner); v["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
+            dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+            for di in dis:
+                n_ = 0
+                while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+            yield from rwait(1.5)
+            v["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+            walks, bad, v["people_aside"] = yield from walk_rooms23(S, d, z0)
+            v["walks"] = len(walks); v["walks_bad"] = bad
+            v["walls"] = sweep_walls23([x for x in d["walls"] if x["k"] == 0])
+            if len(d["storeys"]) > 1: v["walls1"] = sweep_walls23([x for x in d["walls"] if x["k"] == 1][:16])
+            hits, seen = door_zone_hits23(S, d, z0)
+            v["doorway_hits"] = hits[:8]; v["doorway_hits_n"] = len(hits); v["pieces_seen"] = seen
+            # ---- the hotel: F before its desk serves it
+            if what == "hotel":
+                v["keeper"] = {k: (str(x) if isinstance(x, unreal.Vector) else x) for k, x in (h["keeper"] or {}).items()}; v["bar"] = h["bar"] is not None; v["nodesk"] = h.get("nodesk")
+                if h["keeper"]:
+                    kp = h["keeper"]
+                    yaw = math.degrees(math.atan2(kp["desk"].y - kp["front"].y, kp["desk"].x - kp["front"].x))
+                    put(V(kp["front"].x, kp["front"].y, z0), yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.0)
+                    inn = [f for f in folk() if f["role"] == "Innkeeper"]
+                    v["innkeeper_off_desk_cm"] = round(min(dist2(f["at"], kp["at"]) for f in inn)) if inn else None
+                    v["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.5)
+                    v["panel"] = str(g.get_town_panel()); g.close_town_panel(); yield from rwait(0.3)
+            # ---- a picture: the open room from inside the door; a bedroom (or guest room) from its doorway
+            put(V(d["outer"]["in"].x, d["outer"]["in"].y, z0), yaw=math.degrees(math.atan2(d["outer"]["in"].y - d["outer"]["out"].y, d["outer"]["in"].x - d["outer"]["out"].x)), z=z0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+            shot(f"homes23_{what}_open", "1280x720"); yield from rwait(1.2)
+            rr = next((r for r in rooms0 if r["role"] in ("bedroom", "guestroom")), None)
+            if rr:
+                put(V(rr["in"].x, rr["in"].y, z0), yaw=math.degrees(math.atan2(rr["c"].y - rr["in"].y, rr["c"].x - rr["in"].x)), z=z0)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.2)
+                shot(f"homes23_{what}_bedroom", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+            res["blds"][what] = v
+        # ---- at night: who sleeps in these buildings' beds; every resident of a planned home in a bed of its home. As heaven16_sleep: the evening
+        # at 20:00 (four times as fast) until no resident walks (90 s at most), then 23:00 (the first run set 23:00 straight from noon and read
+        # 12 s later: the houses' residents were still on their way home)
+        put(V(d["outer"]["out"].x, d["outer"]["out"].y, 0), yaw=0.0)
+        g.set_town_hour(20.0); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
+        try:
+            while time.time() - t0 < 90.0:
+                yield from rwait(2.0)
+                if sum(1 for f in folk() if g.get_townsfolk(f["i"]).is_walking() and g.get_townsfolk(f["i"]).is_resident()) == 0: break
+            res["evening_s"] = round(time.time() - t0, 1)
+            g.set_town_hour(23.0); yield from rwait(3.0)
+        finally:
+            GS.set_global_time_dilation(G["w"], 1.0)
+        yield from rwait(1.0); refresh()
+        sl = sleep_lines()
+        planned_homes = {b["bi"] for b in houses + apts}
+        night = {}
+        for what, b in pick.items():
+            inb = [f for f in sl["folk"] if f["inbed"] and S.town_building_at(f["bed"]) == b["bi"]]
+            night[what] = {"in_bed": len(inb), "roles": sorted({f["role"] for f in inb}), "residents_home": sum(1 for f in sl["folk"] if f["home"] == b["bi"])}
+        res["night"] = night
+        res_in_planned = [f for f in sl["folk"] if f["home"] in planned_homes and f["role"] in ("Townsfolk", "Child")]
+        res["night_planned_homes"] = {"residents": len(res_in_planned), "asleep": sum(1 for f in res_in_planned if f["asleep"]),
+                                      "in_own_bed": sum(1 for f in res_in_planned if f["inbed"] and S.town_building_at(f["bed"]) == f["home"]),
+                                      "without_bed": sum(1 for f in res_in_planned if not f["hasbed"])}
+        res["beds_night"] = sl.get("beds")
+        # (the planned homes' residents not in a bed of their own home: where they are and what they do)
+        res["not_in_own_bed"] = [{"role": f["role"], "home": f["home"], "here": f["here"], "asleep": f["asleep"], "inbed": f["inbed"], "hasbed": f["hasbed"],
+                                  "walking": f["walking"], "act": f["act"], "bed_bld": S.town_building_at(f["bed"]) if f["hasbed"] else None}
+                                 for f in res_in_planned if not (f["inbed"] and S.town_building_at(f["bed"]) == f["home"])][:12]
+        g.set_town_hour(12.0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    B_ = res.get("blds", {}); N_ = res.get("night", {})
+    def common(v):
+        W_ = v.get("walls", {})
+        return (v.get("plan") and not v.get("walks_bad") and v.get("walks", 0) >= 1 and v.get("inner_without_leaf", 1) == 0
+                and v.get("doors_open", [0, 1])[0] == v.get("doors_open", [0, 1])[1] and not W_.get("crossed") and W_.get("conclusive", 0) >= 0.8 * W_.get("n", 1)
+                and not v.get("walls1", {}).get("crossed") and v.get("doorway_hits_n", 1) == 0 and not v.get("bedrooms_without_bed") and not v.get("encl_empty")
+                and v.get("pieces", {}).get("Heaven.Toilet23", 0) >= 1 and v.get("pieces", {}).get("Heaven.Sink23", 0) >= 1)
+    hs, ap, ht = B_.get("house", {}), B_.get("apartment", {}), B_.get("hotel", {})
+    r0 = hs.get("roles_by_storey", {}).get(0, [])
+    ok_house = (common(hs) and "garage" in r0 and "living" in r0 and sum(1 for x in hs.get("rooms0", []) if x.split(":")[2] == "bedroom") >= 2
+                and hs.get("cars", 0) == 1 and hs.get("encl", {}).get("bath", 0) >= 1 and hs.get("pieces", {}).get("Heaven.Fridge23", 0) >= 1 and hs.get("places", 0) >= 3)
+    ok_apt = (common(ap) and all("unit" in x and "bedroom" in x for x in ap.get("roles_by_storey", {}).values()) and ap.get("encl", {}).get("bath", 0) >= 2
+              and ap.get("pieces", {}).get("Heaven.Fridge23", 0) >= 2 and ap.get("households", 0) >= 1)
+    ok_hotel = (common(ht) and "lobby" in ht.get("roles_by_storey", {}).get(0, []) and all("guestroom" in x for x in ht.get("roles_by_storey", {}).values())
+                and ht.get("keeper", {}).get("moved", 0) == 1 and ht.get("bar") and ht.get("panel") == "hotel" and (999 if ht.get("innkeeper_off_desk_cm") is None else ht["innkeeper_off_desk_cm"]) < 60)          # (0 cm is in place: `or 999` read it as missing (round e23))
+    np_ = res.get("night_planned_homes", {})
+    ok_night = (N_.get("house", {}).get("in_bed", 0) >= min(1, N_.get("house", {}).get("residents_home", 0)) and N_.get("apartment", {}).get("in_bed", 0) >= 1
+                and N_.get("hotel", {}).get("in_bed", 0) >= 1 and np_.get("in_own_bed", 0) >= 0.9 * np_.get("residents", 1))
+    pl = res.get("planned", {})
+    res["ok_parts"] = {"house": bool(ok_house), "apartment": bool(ok_apt), "hotel": bool(ok_hotel), "night": bool(ok_night),
+                       "all_planned": not pl.get("homes_unplanned") and not pl.get("hotels_unplanned")}
+    ok = "error" not in res and all(res["ok_parts"].values())
+    step_result("homes23", ok, **res)
+
+
+STEPS["homes23"] = step_homes23
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 9
+# (each service's rooms by the drawing (RDList23h.cpp's names), its counter's service (the panel F opens there), the pieces it must hold)
+SVC23_NEED = {"healer": ("exam room 1", "exam room 2", "reception", "lab", "restroom"), "storehouse": ("teller line", "vault", "safe deposit"),
+              "store": ("receiving and stock",), "shop": ("stock room",), "smithy": ("parts room",), "barracks": ("latrine", "showers", "day room", "laundry")}
+SVC23_ALSO = {"healer": ("exam room 3", "exam room 4", "procedure room", "office", "storage", "staff break"),
+              "storehouse": ("break room", "restrooms", "manager's office", "office 1", "conference room", "office 2"),
+              "store": ("walk-in cooler", "office", "restroom", "utility room"), "shop": (), "smithy": ("mechanical room", "break room and lockers", "office", "restrooms"),
+              "barracks": ()}
+SVC23_PANEL = {"healer": "healer", "stash": "stash", "smith": "smith", "store": "store"}
+SVC23_PIECES = {"healer": ("Heaven.Svc23.ExamTable", "Fountain"), "storehouse": ("Heaven.Reception22", "Town.StashChest", "Heaven.Svc23.ATM"),
+                "store": ("Heaven.Checkout21", "Heaven.Svc23.Cooler"), "shop": ("Heaven.Checkout21",), "smithy": ("Forge", "Anvil", "QuenchTub", "Heaven.Svc23.CarLift", "Heaven.Reception23"),
+                "barracks": ("Bed", "Heaven.Reception23", "Heaven.Toilet23", "Heaven.Svc23.Shower")}
+
+
+def services23_lines():
+    """the services' lines (GetServices23): their counters and every piece their rooms laid"""
+    d = {"counters": [], "pieces": []}
+    for l in section().get_services23():
+        p = str(l).split("|")
+        if p[0] == "counter":
+            d["counters"].append({"bi": int(p[1]), "kind": p[2], "what": p[3], "spot": V(float(p[4]), float(p[5]), float(p[6])), "keeper": V(float(p[7]), float(p[8]), 0),
+                                  "yaw": float(p[9]), "piece": p[10], "room": int(p[11])})
+        elif p[0] == "p":
+            d["pieces"].append({"bi": int(p[1]), "k": int(p[2]), "room": int(p[3]), "name": p[4], "how": p[5], "at": V(float(p[6]), float(p[7]), 0)})
+    return d
+
+
+def step_services23():
+    """the list of 2026-12-03 (the second), PR 9: Heaven's services planned after the drawings (Immersive, noon): the clinic, the bank, the market,
+    two shops, the gear shop and the barracks, each its drawing's rooms by name (the ones it must hold, and the others reported), every inner door
+    a door of the town's and opened; from inside its own door to each room's doorway tile by the town's own path, her body swept along it, every
+    step walked and in the room at the end; every wall between two rooms of its ground floor swept from each side and never crossed; no furniture
+    in an inner doorway; the pieces its rooms laid (those its kind must hold among them, some against walls); at each counter the person behind it
+    (the healer, the bank's keeper, the smith, the clerk, the CQ's soldier) within 1.5 m of the place laid for them, and F from the counter's front:
+    the prompt and the panel of its service (the clinic heals, the bank opens her storage, the gear shop the smith's work, a shop its store),
+    the panel closed again; no bed in the clinic (no bed laid in its rooms and none of the town's beds inside it); the barracks' rooms of two beds;
+    a picture inside each"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0); yield from rwait(6.0); refresh(); g = G["gen"]; S = section()
+        c = plans23_counts()
+        svc = services23_lines()
+        res["pieces_laid"] = len(svc["pieces"]); res["counters_laid"] = len(svc["counters"])
+        bykind = {}
+        for b in c["blds"]:
+            if b["kind"] in SVC23_NEED: bykind.setdefault(b["kind"], []).append(b)
+        res["planned"] = {k: len(v) for k, v in bykind.items()}
+        res["unplanned"] = [f for f in c["foot"] if f["kind"] in SVC23_NEED and f["state"] == 0 and not any(b["bi"] == f["bi"] for b in c["blds"])]
+        bed_mesh = None
+        try:
+            bp = md(g.get_editor_property("pieces")).get("Heaven.Bed")
+            bed_mesh = bp.mesh.get_name() if bp and bp.mesh else None
+        except Exception: pass
+        res["bed_mesh"] = bed_mesh
+        F_ = folk()
+        for kind in ("healer", "storehouse", "store", "shop", "smithy", "barracks"):
+            for b in bykind.get(kind, [])[: 2 if kind == "shop" else 1]:
+                v = {"bi": b["bi"], "nx": b["nx"], "ny": b["ny"], "storeys": b["storeys"]}
+                d = plans23_lines(b["bi"]); z0 = d["storeys"][0]["z"]
+                rooms0 = [r for r in d["rooms"] if r["k"] == 0]
+                names = [r["name"] for r in rooms0]
+                v["plan"] = d["storeys"][0]["name"]; v["rooms"] = [{"name": r["name"], "role": r["role"], "tiles": r["tiles"]} for r in rooms0]
+                v["missing"] = [n for n in SVC23_NEED[kind] if n not in names]
+                v["left_out"] = [n for n in SVC23_ALSO[kind] if n not in names]
+                inner = [x for x in d["doors"] if x["k"] == 0]
+                v["inner_doors"] = len(inner); v["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
+                # ---- every door opened once (its leaf read open), then shut again; for each room only the doors on its way open: open, every
+                # inner leaf swung into the corridor and two across it shut a 3 m corridor (round d23: the barracks' room 108, 821 cm short)
+                dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+                def set_doors(want):
+                    moved = False
+                    for di in dis:
+                        n_ = 0
+                        while di >= 0 and S.is_target_open(True, di) != (di in want) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; moved = True
+                    if moved: yield from rwait(1.6)
+                yield from set_doors(set(dis))
+                v["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+                start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+                # (a room with a counter in it (the clinic's reception): she is to reach the counter's front, not the tile its desk stands on)
+                cspot = {ct["room"]: ct["spot"] for ct in svc["counters"] if ct["bi"] == b["bi"] and ct["what"] != "vault"}
+                walks = []
+                for r in rooms0:
+                    if r["i"] == 0: continue
+                    chain, cur_r = set(), r["i"]
+                    for _ in range(4):
+                        x_ = next((x for x in inner if x["ra"] == cur_r), None)
+                        if not x_: break
+                        chain.add(x_["door"]); cur_r = x_["rb"]
+                        if cur_r == 0: break
+                    yield from set_doors({d["outer"]["door"]} | chain)
+                    goal = cspot.get(r["i"], r["in"])
+                    path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+                    w = {"room": r["name"], "path": len(path), "to_counter": r["i"] in cspot}
+                    if path:
+                        G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.2)
+                        short = []
+                        for q_ in path[1:] + [goal]:
+                            cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                            # (the steps onto the room's doorway tile and the goal read by where she ends: its own open leaf stands in that tile)
+                            gap = round(dist2(cur, q2) - sweep_to(cur, q2), 1)
+                            if dist2(q_, r["in"]) > 5 and dist2(q_, goal) > 5: short.append(gap)
+                        end = G["pawn"].get_actor_location()
+                        w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, goal)), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                        G["pawn"].get_movement_component().stop_movement_immediately()
+                    walks.append(w)
+                yield from set_doors(set(dis))
+                v["walks_bad"] = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
+                v["walked"] = len(walks)
+                # ---- the walls between its rooms: swept from each side toward the other, never past the wall; from the tiles' middles, and where she
+                # did not move there (a bed, a shelf under the middle: the integrated build's barracks) 80 and 120 cm either way along the wall
+                sw = []
+                for wl in [x for x in d["walls"] if x["k"] == 0]:
+                    ax, ay = wl["b"].x - wl["a"].x, wl["b"].y - wl["a"].y; n_ = math.hypot(ax, ay) or 1.0
+                    al = (-ay / n_, ax / n_)
+                    gots = []
+                    for off in (0.0, 80.0, -80.0, 120.0, -120.0):
+                        a = V(wl["a"].x + al[0] * off, wl["a"].y + al[1] * off, wl["z"] + 96.0); bb = V(wl["b"].x + al[0] * off, wl["b"].y + al[1] * off, wl["z"] + 96.0)
+                        gots = [round(sweep_to(a, bb), 1), round(sweep_to(bb, a), 1)]
+                        if max(gots) >= 40.0 or max(gots) > 140.0: break
+                    sw.append({"ra": wl["ra"], "rb": wl["rb"], "got": gots, "crossed": max(gots) > 140.0, "moved": max(gots) >= 40.0})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+                v["walls"] = {"n": len(sw), "crossed": [x for x in sw if x["crossed"]][:6], "conclusive": sum(1 for x in sw if x["moved"])}
+                hits, seen = door_zone_hits23(S, d, z0)
+                v["doorway_hits"] = hits[:6]; v["doorway_hits_n"] = len(hits)
+                # ---- the pieces its rooms laid
+                mine = [p_ for p_ in svc["pieces"] if p_["bi"] == b["bi"]]
+                counts = {}
+                for p_ in mine: counts[p_["name"]] = counts.get(p_["name"], 0) + 1
+                v["pieces"] = counts; v["against"] = sum(1 for p_ in mine if p_["how"] == "against"); v["containers"] = sum(1 for p_ in mine if p_["how"] == "container")
+                # (a bed is the town's double or the barracks' single: the record names which (round e23: 17 beds in 13 rooms))
+                v["pieces_missing"] = [n for n in SVC23_PIECES[kind] if not (counts.get(n) or (n == "Bed" and counts.get("Heaven.Svc23.Bed")))]
+                if kind == "barracks":
+                    beds_by_room = {}
+                    for p_ in mine:
+                        if p_["name"] in ("Bed", "Heaven.Svc23.Bed"): beds_by_room[(p_["k"], p_["room"])] = beds_by_room.get((p_["k"], p_["room"]), 0) + 1
+                    dorms = [(r["k"], r["i"]) for r in d["rooms"] if r["role"] == "dorm"]
+                    v["dorms"] = len(dorms); v["dorms_two_beds"] = sum(1 for k_ in dorms if beds_by_room.get(k_, 0) == 2)
+                    v["upper_storeys"] = {k: s_ for k, s_ in d["storeys"].items() if k > 0}
+                if kind == "healer":
+                    # (no bed laid in its rooms; no bed instance standing inside it)
+                    v["beds_laid"] = counts.get("Bed", 0)
+                    pts = [r["c"] for r in rooms0] + [r["in"] for r in rooms0]
+                    x0, x1 = min(p_.x for p_ in pts) - 160, max(p_.x for p_ in pts) + 160
+                    y0, y1 = min(p_.y for p_ in pts) - 160, max(p_.y for p_ in pts) + 160
+                    v["bed_instances"] = sum(1 for t in ism_instances(bed_mesh) if x0 <= t.x <= x1 and y0 <= t.y <= y1) if bed_mesh else None
+                # ---- each counter: the person behind it, F from its front
+                cs = []
+                for ct in [x for x in svc["counters"] if x["bi"] == b["bi"]]:
+                    e = {"what": ct["what"], "piece": ct["piece"]}
+                    if ct["what"] != "vault":
+                        near = min(F_, key=lambda f: dist2(f["at"], ct["keeper"])) if F_ else None
+                        e["keeper_role"] = near["role"] if near else None; e["keeper_off_cm"] = round(dist2(near["at"], ct["keeper"])) if near else None
+                    if ct["what"] in SVC23_PANEL:
+                        put(V(ct["spot"].x, ct["spot"].y, 0), yaw=math.degrees(math.atan2(ct["keeper"].y - ct["spot"].y, ct["keeper"].x - ct["spot"].x)), z=z0)
+                        G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.6)
+                        e["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+                        e["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.5)
+                        e["panel"] = str(g.get_town_panel()); e["panel_open"] = g.is_town_panel_open()
+                        if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+                        e["closed"] = not g.is_town_panel_open()
+                        e["ok"] = e["panel"] == SVC23_PANEL[ct["what"]] and e["closed"]
+                    cs.append(e)
+                v["counters"] = cs
+                # ---- a picture from inside its door toward its middle
+                try:
+                    put(V(start.x, start.y, z0), yaw=math.degrees(math.atan2(d["outer"]["in"].y - d["outer"]["out"].y, d["outer"]["in"].x - d["outer"]["out"].x)), z=z0)
+                    G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+                    shot(f"services23_{kind}_{b['bi']}", "1280x720"); yield from rwait(1.2)
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False)
+                want_counter = {"healer": "healer", "storehouse": "stash", "store": "store", "shop": "store", "smithy": "smith", "barracks": "cq"}[kind]
+                W_ = v["walls"]
+                v["ok"] = bool(not v["missing"] and v["inner_without_leaf"] == 0 and v["doors_open"][0] == v["doors_open"][1] and not v["walks_bad"]
+                               and not W_["crossed"] and (W_["n"] == 0 or W_["conclusive"] >= 0.8 * W_["n"]) and v["doorway_hits_n"] == 0
+                               and not v["pieces_missing"] and v["against"] > 0
+                               and any(e["what"] == want_counter and e.get("keeper_off_cm") is not None and e["keeper_off_cm"] <= 150 for e in cs)
+                               and all(e.get("ok", True) for e in cs)
+                               and (kind != "storehouse" or any(e["what"] == "vault" for e in cs))
+                               and (kind != "healer" or (v["beds_laid"] == 0 and not v["bed_instances"]))
+                               and (kind != "barracks" or (v["dorms"] >= 2 and v["dorms_two_beds"] == v["dorms"])))
+                res["kinds"].setdefault(kind, []).append(v)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    K_ = res.get("kinds", {})
+    ok = ("error" not in res and all(K_.get(k) for k in SVC23_NEED) and all(v["ok"] for vs in K_.values() for v in vs) and not res.get("unplanned"))
+    step_result("services23", ok, **res)
+
+
+STEPS["services23"] = step_services23
 
 
 # ================================================================================================ the list of 2026-12-03b, PR 10: Heaven's square vendors

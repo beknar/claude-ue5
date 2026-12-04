@@ -194,6 +194,8 @@ UStaticMeshComponent* ARDDungeonGenerator::LayRuinPiece(ARDWildChunk* C, UStatic
 		G = FMath::Min(G, WildPartsGroundZ(FVector(At.X + Off.X, At.Y + Off.Y, 0.0)));
 	}
 	const FVector W(At.X - Mid.X, At.Y - Mid.Y, G + At.Z - Lo.Z - Sink);
+	// (the list of 2026-12-03 (the second), PR 1: never a piece with a zero or NaN scale or place (the renderer's matrices, Lumen's cards))
+	if (!RDLaySane23(W, Scale)) { UE_LOG(LogRDRuin12, Warning, TEXT("RDRUIN12 %s not laid: place (%.0f, %.0f, %.0f) scale (%.3f, %.3f, %.3f)"), *M->GetName(), W.X, W.Y, W.Z, Scale.X, Scale.Y, Scale.Z); return nullptr; }
 	UStaticMeshComponent* Sm = NewObject<UStaticMeshComponent>(C);
 	Sm->SetStaticMesh(M);
 	Sm->SetupAttachment(C->Ground);
@@ -713,7 +715,9 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 				}
 				const FVector Gp(Wxy.X * 100.0, Wxy.Y * 100.0, WildPartsGroundZ(FVector(Wxy.X * 100.0, Wxy.Y * 100.0, 0.0)) + A.Z * 100.f);
 				const FVector Lo = FTransform(Rot, FVector::ZeroVector, FVector(Sc * Sx, Sc * Sy, Sc * Sz)).TransformPosition(FVector(0, 0, B.Min.Z));
-				Hc->AddInstance(FTransform(Rot, Gp - FVector(0, 0, Lo.Z + SinkCm), FVector(Sc * Sx, Sc * Sy, Sc * Sz)), true);
+				const FVector Ip = Gp - FVector(0, 0, Lo.Z + SinkCm), Is(Sc * Sx, Sc * Sy, Sc * Sz);
+				if (!RDLaySane23(Ip, Is)) { UE_LOG(LogRDRuin12, Warning, TEXT("RDRUIN12 an instance of %s not laid: scale (%.3f, %.3f, %.3f)"), *Mesh->GetName(), Is.X, Is.Y, Is.Z); continue; }
+				Hc->AddInstance(FTransform(Rot, Ip, Is), true);
 				continue;
 			}
 			if (UStaticMeshComponent* Pc = LayRuinPiece(C, Mesh, FVector(Wxy.X * 100.0, Wxy.Y * 100.0, A.Z * 100.f), Rot, FVector(Sc * Sx, Sc * Sy, Sc * Sz), SinkCm, bCol))
