@@ -13998,7 +13998,7 @@ def step_interior23():
     rd.HvLight23 0.6 (recorded only: the lights' lever), then 1 as it ships: in a market or shop, an office block and a home (each lived in), the
     laid surfaces read (GetSurfaces23: every ground-floor room's floor, the lining, the partitions' and the ceiling's materials); with the exposure
     held (r.EyeAdaptationQuality 0, as indoors19) at noon in clear weather, she (hidden) 2.5 m in from the door looking in and down, three
-    pictures each: the floor's brightness and its grain (the brightness step between pixels against the brightness, as looks22) in a box where a
+    pictures each (the camera's pitch raised from -35 until it stands under the ceiling): the floor's brightness and its grain (the brightness step between pixels against the brightness, as looks22) in a box where a
     spot of bare floor ahead of her projects (traced: the floor's mesh under it and the camera's sight to it), and the share of clipped pixels (250
     or more) in the picture's room (the HUD's panels left out), what the clipped pixels are recorded; one picture at 22:00 recorded. Ok when, with
     the surfaces on, every room's floor, the lining and the ceiling are textured (M_HV_Surface22) and laid (lining boxes and ceiling tiles), with
@@ -14060,12 +14060,22 @@ def step_interior23():
             z0 = min((r["c"].z for r in s["rooms"] if r["k"] == 0), default=0.0)
             at, yaw, (ix, iy) = stand(b)
             put(at, yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=yaw)); yield from rwait(2.5)
-            fb, spot = floor_spot(at, ix, iy, z0)
+            # (round e23: at a pitch of -35 the camera's boom stood over the building's ceiling (the see-through hides what stands between her and
+            # the camera, and the roof and ceiling boards have no collision to stop the boom): the pictures looked down on the sunlit roof and the
+            # ceiling boards beyond the hidden ones, clipped white (the home's 2.6 %, the same with the surfaces on and off; its floor box on the
+            # roof, which no trace meets). The pitch is raised until the camera stands 25 cm or more under the ground floor's ceiling)
+            ceil_z = z0 + 268.0 - 4.0
+            pitch = None; cam = None
+            for pt in (-35.0, -30.0, -25.0, -20.0, -15.0, -10.0, -5.0):
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pt, yaw=yaw)); yield from rwait(2.5 if pt == -35.0 else 0.8)
+                cam = G["pc"].player_camera_manager.get_camera_location()
+                if cam.z < ceil_z - 25.0: pitch = pt; break
+            fb, spot = floor_spot(at, ix, iy, z0) if pitch is not None else (None, None)
             v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
                  "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
                  "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
-                 "floor_box": [round(x, 3) for x in fb] if fb else None, "floor_spot": spot, "z0": z0, "reads": []}
+                 "floor_box": [round(x, 3) for x in fb] if fb else None, "floor_spot": spot, "z0": z0, "pitch": pitch,
+                 "cam_over_floor": round(cam.z - z0, 1) if cam else None, "reads": []}
             for k in range(3):
                 p_ = yield from shot_file19(f"interior23_{tag}_{want}_{k}")
                 if not p_: v["reads"].append({"pic": None}); continue
@@ -14097,7 +14107,7 @@ def step_interior23():
         for want, b in picks.items():
             at, yaw, (ix, iy) = stand(b)
             put(at, yaw=yaw, z=out[want]["z0"])
-            G["pawn"].get_movement_component().stop_movement_immediately(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=yaw)); yield from rwait(2.5)
+            G["pawn"].get_movement_component().stop_movement_immediately(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=out[want]["pitch"] or -10.0, yaw=yaw)); yield from rwait(2.5)
             p_ = yield from shot_file19(f"interior23_{tag}_{want}_night")
             if p_ and out[want]["floor_box"]:
                 lum, step = png_measure(p_, {"floor": tuple(out[want]["floor_box"])})["floor"]
@@ -14140,6 +14150,8 @@ def step_interior23():
         on, off = (B_.get("on") or {}).get(want), (B_.get("off") or {}).get(want)
         if not on or not off: verdict[want] = {"ok": False, "why": "missing"}; continue
         ron = [r for r in on["reads"] if r.get("pic") and r.get("floor") is not None]; roff = [r for r in off["reads"] if r.get("pic") and r.get("floor") is not None]
+        if on.get("pitch") is None or off.get("pitch") is None:
+            verdict[want] = {"ok": False, "why": "the camera over the ceiling at every pitch", "cam_over_floor": [on.get("cam_over_floor"), off.get("cam_over_floor")]}; continue
         if len(ron) < 3 or len(roff) < 3: verdict[want] = {"ok": False, "why": "pictures or no floor seen", "spots": [on.get("floor_spot"), off.get("floor_spot")]}; continue
         laid_on = (on["surf"]["on"] and on["rooms0"] and all(r["textured"] and r["piece"].startswith("Heaven.Floor23.") for r in on["rooms0"])
                    and on["lining_textured"] and on["ceil_textured"] and on["surf"]["lining_n"] > 0 and on["surf"]["ceil_n"] > 0)
