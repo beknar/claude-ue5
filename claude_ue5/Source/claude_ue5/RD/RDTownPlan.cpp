@@ -1877,6 +1877,7 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	}
 	case TK_Tavern:
 	{
+		if (Plans23.Contains(BI)) break;          // (PR 8: Heaven's planned hotel's bar, seats and reception are its lobby's (RDList23g.cpp))
 		Service(TS_Bar, TEXT("TableLong"), Back, FaceDoor + 90.f);
 		// (the third list: "taverns with customers in them being served by villagers": up to six small tables, a stool each
 		// side; each stool a seat (its customer's feet before it, facing the table), each table a place to serve it from; the
