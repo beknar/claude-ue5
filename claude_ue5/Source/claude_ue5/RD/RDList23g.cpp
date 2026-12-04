@@ -392,9 +392,22 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 						FVector Tub, Toi, Snk;
 						float E2 = 4.f;
 						// (the tub along the second wall, its back to it; the toilet and the sink against the first wall beyond it)
-						if (SizeOf(TEXT("Heaven.Bathtub23"), Tub) && Tub.Y <= Lu - 6.f && Tub.X <= Lv - 120.f && PutE(TEXT("Heaven.Bathtub23"), 4.f + Tub.Y * 0.5f, 2.f + Tub.X * 0.5f, 2, 1.f)) { ++NFix; E2 = Tub.X + 8.f; }
-						if (SizeOf(TEXT("Heaven.Toilet23"), Toi) && PutE(TEXT("Heaven.Toilet23"), 2.f + Toi.X * 0.5f, E2 + Toi.Y * 0.5f + 6.f, 1, 1.f)) { ++NFix; E2 += Toi.Y + 14.f; }
-						if (SizeOf(TEXT("Heaven.Sink23"), Snk) && (PutE(TEXT("Heaven.Sink23"), 2.f + Snk.X * 0.5f, E2 + Snk.Y * 0.5f, 1, 1.f) || PutE(TEXT("Heaven.Sink23"), Lu * 0.5f, Lv - 2.f - Snk.X * 0.5f, 2, -1.f))) ++NFix;
+						const bool bTub = SizeOf(TEXT("Heaven.Bathtub23"), Tub);
+						if (bTub && Tub.Y <= Lu - 6.f && Tub.X <= Lv - 120.f && PutE(TEXT("Heaven.Bathtub23"), 4.f + Tub.Y * 0.5f, 2.f + Tub.X * 0.5f, 2, 1.f)) { ++NFix; E2 = Tub.X + 8.f; }
+						else if (bTub && Tub.Y <= Lv - 50.f && Tub.X <= Lu - 60.f && PutE(TEXT("Heaven.Bathtub23"), 2.f + Tub.X * 0.5f, 4.f + Tub.Y * 0.5f, 1, 1.f))
+						{
+							// (a tub longer than the enclosure is deep (884 homes23's first run laid none): along the first wall, the toilet against the
+							// second beside it, the sink against the first beyond it)
+							++NFix;
+							if (SizeOf(TEXT("Heaven.Toilet23"), Toi) && PutE(TEXT("Heaven.Toilet23"), Tub.X + 10.f + Toi.Y * 0.5f, 2.f + Toi.X * 0.5f, 2, 1.f)) ++NFix;
+							if (SizeOf(TEXT("Heaven.Sink23"), Snk) && (PutE(TEXT("Heaven.Sink23"), 2.f + Snk.X * 0.5f, Tub.Y + 8.f + Snk.Y * 0.5f, 1, 1.f) || PutE(TEXT("Heaven.Sink23"), Lu * 0.5f + 20.f, Lv - 2.f - Snk.X * 0.5f, 2, -1.f))) ++NFix;
+							E2 = -1.f;
+						}
+						if (E2 >= 0.f)
+						{
+							if (SizeOf(TEXT("Heaven.Toilet23"), Toi) && PutE(TEXT("Heaven.Toilet23"), 2.f + Toi.X * 0.5f, E2 + Toi.Y * 0.5f + 6.f, 1, 1.f)) { ++NFix; E2 += Toi.Y + 14.f; }
+							if (SizeOf(TEXT("Heaven.Sink23"), Snk) && (PutE(TEXT("Heaven.Sink23"), 2.f + Snk.X * 0.5f, E2 + Snk.Y * 0.5f, 1, 1.f) || PutE(TEXT("Heaven.Sink23"), Lu * 0.5f, Lv - 2.f - Snk.X * 0.5f, 2, -1.f))) ++NFix;
+						}
 						if (NFix == 0) continue;
 					}
 					else if (Kind == 1)
@@ -485,9 +498,29 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 		const FIntPoint Far(DIn.X ? (DIn.X > 0 ? Rm.A1 - 1 : Rm.A0) : (Ds.Num() ? Ds[0]->Ta.X : Rm.A0), DIn.Y ? (DIn.Y > 0 ? Rm.B1 - 1 : Rm.B0) : (Ds.Num() ? Ds[0]->Ta.Y : Rm.B0));
 		TArray<FIntPoint> Row;
 		for (const FIntPoint& T : Tiles) if (Cx.WallSide(T, FarSd) && ((DIn.X != 0 && T.X == Far.X) || (DIn.Y != 0 && T.Y == Far.Y)) && !TakenT.Contains(T)) Row.Add(T);
-		const FName Units[3] = { TEXT("Heaven.Kitchen23"), TEXT("Heaven.KitchenSink23"), TEXT("Heaven.Fridge23") };
+		// (the sink and the fridge first: the 2 m units take a tile each, and a kitchen of two tiles' row had no room left for the fridge (884
+		// homes23's first run); each unit on the first tile of the row that takes it, the fridge else against any wall of the room)
+		const FName Units[3] = { TEXT("Heaven.KitchenSink23"), TEXT("Heaven.Fridge23"), TEXT("Heaven.Kitchen23") };
 		int32 Ui = 0;
-		for (const FIntPoint& T : Row) for (const float Off : { -0.6f, 0.6f }) if (Ui < FMath::Min(3, MaxUnits) && AgainstR(Units[Ui], T, FarSd, Off)) ++Ui;
+		TSet<FIntPoint> RowUsed;
+		for (int32 U = 0; U < FMath::Min(3, MaxUnits); ++U)
+		{
+			bool bPut = false;
+			for (const FIntPoint& T : Row)
+			{
+				if (RowUsed.Contains(T)) continue;
+				for (const float Off : { 0.f, -0.6f, 0.6f }) if (AgainstR(Units[U], T, FarSd, Off)) { bPut = true; RowUsed.Add(T); break; }
+				if (bPut) break;
+			}
+			if (!bPut && U == 1)
+				for (const FIntPoint& T : FreeTiles())
+				{
+					if (Row.Contains(T)) continue;
+					for (int32 Sd = 0; Sd < 4 && !bPut; ++Sd) for (const float Off : { 0.8f, -0.8f }) if (!bPut && AgainstR(Units[U], T, Sd, Off)) bPut = true;
+					if (bPut) break;
+				}
+			Ui += bPut ? 1 : 0;
+		}
 		for (const FIntPoint& T : Row) TakenT.Add(T);
 		return Ui;
 	};
@@ -591,7 +624,12 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 		{
 			const FName Nm(*FString::Printf(TEXT("Heaven.Car_%d"), (int32)((B.Seed + Kc) % 5u) + 1));
 			FVector Cs;
-			if (!SizeOf(Nm, Cs) || Cs.X > Len || Cs.Y > Wid - 60.f) continue;
+			if (!SizeOf(Nm, Cs)) continue;
+			// (Heaven's cars are 4.2 to 5.8 m long as their pieces are scaled for their seated people (954's cars21.json); a 2 x 2 garage's 5.2 m
+			// takes a longer one at down to 0.8 of its size (884 homes23's first run: no car fitted))
+			const float Sc = FMath::Min(1.f, FMath::Min(Len / Cs.X, (Wid - 60.f) / Cs.Y));
+			if (Sc < 0.8f) continue;
+			Cs *= Sc;
 			const float Th = bAlongA ? 0.f : (Rm.B1 >= Cx.W ? 90.f : -90.f);
 			const FVector2D H = bAlongA ? FVector2D(Cs.X, Cs.Y) * 0.5f : FVector2D(Cs.Y, Cs.X) * 0.5f;
 			// (to one side of the garage first: the laundry nook and the shelf the other side)
@@ -600,7 +638,9 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 			{
 				const FVector2D Q = Ctr + (bAlongA ? FVector2D(0.f, Sg * Side) : FVector2D(Sg * Side, 0.f));
 				const FBox2D Bx(Q - H, Q + H);
-				if (!Cx.Free(Bx, Wd) || !PutR(Nm, Q.X, Q.Y, Th)) continue;
+				if (!Cx.Free(Bx, Wd)) continue;
+				AddPiece(Nm, FTransform(FRotator(0.f, PlanYaw23(B, *Cx.P, Th), 0.f), PlanPoint23(B, *Cx.P, Q.X, Q.Y, Cx.Z), FVector(Sc)));
+				Rec(Nm);
 				Cx.Block(Bx);          // (the cars have no collision: kept clear by its box)
 				Rec(TEXT("car"));
 				bCar = true;
@@ -662,20 +702,42 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 		// it reaches him (FindNearestTalk's 160 cm): his place as near behind it as his body allows)
 		if (S.Desk.X >= 0)
 		{
-			const float U = (S.Desk.X + 0.5f) * M, V = (S.Desk.Y + 0.5f) * M;
-			const FRDPiece* Rp = Pc(TEXT("Heaven.Reception23"));
-			if (Rp && PutR(TEXT("Heaven.Reception23"), U, V, 0.f))
+			// (884 homes23's first run laid no reception desk at the tile's middle facing the door's row: it is tried facing the way in (the door's
+			// column) too, pulled back from it, and the office's plain desk last; the keeper behind whichever it is)
+			const float U0 = (S.Desk.X + 0.5f) * M, V0 = (S.Desk.Y + 0.5f) * M;
+			const float ToWay = S.Desk.Y > Cx.P->DoorB ? -90.f : 90.f;
+			struct FTry { const TCHAR* Nm; float Th; float Back; };
+			const FTry Tries[] = { { TEXT("Heaven.Reception23"), ToWay, 0.f }, { TEXT("Heaven.Reception23"), ToWay, 40.f }, { TEXT("Heaven.Reception23"), 0.f, 0.f },
+			                       { TEXT("Heaven.Reception23"), 0.f, 50.f }, { TEXT("Heaven.Desk23"), ToWay, 0.f }, { TEXT("Heaven.Desk23"), 0.f, 0.f } };
+			bool bDesk = false;
+			for (const FTry& Tr : Tries)
 			{
+				const FRDPiece* Rp = Pc(Tr.Nm);
+				if (!Rp) continue;
+				const FVector2D F(FMath::Cos(FMath::DegreesToRadians(Tr.Th)), FMath::Sin(FMath::DegreesToRadians(Tr.Th)));
+				const float U = U0 - F.X * Tr.Back, V = V0 - F.Y * Tr.Back;
+				if (!PutR(Tr.Nm, U, V, Tr.Th)) continue;
 				const float Rd = Rp->Size.X;
-				PutR(TEXT("Heaven.Monitor23"), U, V, 180.f, Rp->Size.Z, true);
-				const FVector Keeper = PlanPoint23(B, *Cx.P, U - Rd * 0.5f - 38.f, V, 0.f);
-				const FVector Front = PlanPoint23(B, *Cx.P, U + Rd * 0.5f + 40.f, V, 0.f);
+				PutR(TEXT("Heaven.Monitor23"), U, V, Tr.Th + 180.f, Rp->Size.Z, true);
+				const FVector Keeper = PlanPoint23(B, *Cx.P, U - F.X * (Rd * 0.5f + 38.f), V - F.Y * (Rd * 0.5f + 38.f), 0.f);
+				const FVector Front = PlanPoint23(B, *Cx.P, U + F.X * (Rd * 0.5f + 40.f), V + F.Y * (Rd * 0.5f + 40.f), 0.f);
 				const FVector Desk = PlanPoint23(B, *Cx.P, U, V, 0.f);
-				const float KeeperYaw = PlanYaw23(B, *Cx.P, 0.f);
+				const float KeeperYaw = PlanYaw23(B, *Cx.P, Tr.Th);
 				int32 Moved = 0;
 				for (FTownPost& Po : TownPosts)
 					if (Po.Bld == Cx.BI && Po.Role == ERDTownRole::Innkeeper) { Po.At = FVector(Keeper.X, Keeper.Y, Po.At.Z); Po.Yaw = KeeperYaw; Po.bKeepAt22 = true; ++Moved; }
-				Hm.Lines.Add(FString::Printf(TEXT("keeper|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%d|%.0f"), Keeper.X, Keeper.Y, Desk.X, Desk.Y, Front.X, Front.Y, Moved, Rd));
+				// (the reception desk is 2 m deep: from its front she stood 2.8 m from its keeper, out of F's 160 cm (884 homes23's second run). Its
+				// front serves the hotel, as the bank's desk's front serves her storage)
+				FTownSpot Hs; Hs.Kind = TS_Hotel23; Hs.At = FVector(Front.X, Front.Y, GetActorLocation().Z); Hs.Yaw = KeeperYaw + 180.f; Hs.Bld = Cx.BI;
+				TownSpots.Add(Hs);
+				Hm.Lines.Add(FString::Printf(TEXT("keeper|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%d|%.0f|%s|%.0f"), Keeper.X, Keeper.Y, Desk.X, Desk.Y, Front.X, Front.Y, Moved, Rd, Tr.Nm, Tr.Th));
+				bDesk = true;
+				break;
+			}
+			if (!bDesk)
+			{
+				const FRDPiece* Rp = Pc(TEXT("Heaven.Reception23"));
+				Hm.Lines.Add(FString::Printf(TEXT("nodesk|%d|%d|%.0f|%.0f"), S.Desk.X, S.Desk.Y, Rp ? (float)Rp->Size.X : -1.f, Rp ? (float)Rp->Size.Y : -1.f));
 			}
 		}
 		// (the lobby's seats; the bar against a wall: its spot (TS_Bar), the server's and the talkers' places before it)
@@ -731,9 +793,20 @@ void ARDSection::UnitHouseholds23()
 			if (S.Rooms[R].Role != PR23_Unit) continue;
 			const FRDPlanDoor23* Dr = S.Doors.FindByPredicate([R](const FRDPlanDoor23& X) { return X.Ra == R; });
 			if (!Dr) { ++H; continue; }
-			// (its spot: the corridor's tile before its door; its people side by side there)
-			const FVector Spot = TileWorld(PlanTile23(B, *Pp, Dr->Tb.X, Dr->Tb.Y));
-			const FVector Al = FVector(TileWorld(PlanTile23(B, *Pp, Dr->Ta.X, Dr->Ta.Y)) - Spot).GetSafeNormal2D();
+			// (its spot: the middle of its living room, its people side by side there, staying near it by day. At the corridor's tile before its
+			// door (the first run) they stood in every doorway: 884 homes23's walk into each unit was stopped by them)
+			// (the second run: the middle of a 2 x 3 living room is beside its doorway, and they stood in the way in again: the room's tile
+			// farthest from its doorway)
+			const FRDPlanRoom23& Ur = S.Rooms[R];
+			FIntPoint FarT(Ur.A0, Ur.B0); int32 FarD = -1;
+			for (int32 A = Ur.A0; A < Ur.A1; ++A)
+				for (int32 Bb = Ur.B0; Bb < Ur.B1; ++Bb)
+				{
+					const int32 Dd = FMath::Abs(A - Dr->Ta.X) + FMath::Abs(Bb - Dr->Ta.Y);
+					if (Dd > FarD) { FarD = Dd; FarT = FIntPoint(A, Bb); }
+				}
+			const FVector Spot = TileWorld(PlanTile23(B, *Pp, FarT.X, FarT.Y));
+			const FVector Al = FVector(TileWorld(PlanTile23(B, *Pp, Dr->Tb.X, Dr->Tb.Y)) - TileWorld(PlanTile23(B, *Pp, Dr->Ta.X, Dr->Ta.Y))).GetSafeNormal2D();
 			const FVector Ac(-Al.Y, Al.X, 0.f);
 			while (Hm.Spots.Num() < H) Hm.Spots.Add(FVector(1e9f));
 			Hm.Spots.Add(Spot);
@@ -743,9 +816,9 @@ void ARDSection::UnitHouseholds23()
 				FTownPost Po; Po.Role = Ro; Po.At = Spot + Ac * Off; Po.Bld = BI; Po.Wander = Wander; Po.Index = Ix; Po.Yaw = Al.Rotation().Yaw;
 				TownPosts.Add(Po); ++Added;
 			};
-			Post(ERDTownRole::Townsfolk, -55.f, 23000 + BI * 16 + H * 3, 350.f);
-			if (Rh.FRand() < Generator->HomeSecondShare) Post(ERDTownRole::Townsfolk, 55.f, 23001 + BI * 16 + H * 3, 350.f);
-			if (Rh.FRand() < Generator->HomeChildShare) Post(ERDTownRole::Child, 0.f, 23002 + BI * 16 + H * 3, 1500.f);
+			Post(ERDTownRole::Townsfolk, -55.f, 23000 + BI * 16 + H * 3, 120.f);
+			if (Rh.FRand() < Generator->HomeSecondShare) Post(ERDTownRole::Townsfolk, 55.f, 23001 + BI * 16 + H * 3, 120.f);
+			if (Rh.FRand() < Generator->HomeChildShare) Post(ERDTownRole::Child, 0.f, 23002 + BI * 16 + H * 3, 120.f);
 			++H; ++TownAptHouseholds23;
 		}
 	}
@@ -760,7 +833,7 @@ int32 ARDSection::HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) con
 	int32 House = 0;
 	if (Hm->Spots.Num())
 	{
-		float Best = 400.f; House = -1;
+		float Best = 1200.f; House = -1;          // (a post on furniture is moved to its room's nearest free tile: up to two tiles off its spot)
 		for (int32 I = 0; I < Hm->Spots.Num(); ++I) { const float Dd = FVector::Dist2D(Hm->Spots[I], Post); if (Dd < Best) { Best = Dd; House = I; } }
 		if (House < 0) return -1;
 	}
@@ -772,6 +845,11 @@ int32 ARDSection::HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) con
 			if (I >= 0) return I;
 		}
 	return -1;
+}
+
+bool ARDSection::NoBed23(int32 Hb, ERDTownRole TownRl) const
+{
+	return TownRl == ERDTownRole::Drunk && TownBlds.IsValidIndex(Hb) && TownBlds[Hb].Kind == TK_Tavern && Plans23.Contains(Hb);
 }
 
 TArray<FString> ARDSection::GetHomes23(int32 BI) const

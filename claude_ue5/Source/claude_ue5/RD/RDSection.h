@@ -19,6 +19,13 @@ class UMaterialInterface;
 
 /** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
 bool RDPews23();
+/** the list of 2026-12-03 (the second), PR 1: a place and scale a mesh can be laid with: every number finite, the scale at least 1 % (a zero
+ *  or NaN scale makes a matrix the renderer cannot invert, and Lumen's cards assert on it) */
+inline bool RDLaySane23(const FVector& Loc, const FVector& Scale)
+{
+	return !Loc.ContainsNaN() && !Scale.ContainsNaN() && FMath::Abs(Loc.X) < 1e9 && FMath::Abs(Loc.Y) < 1e9 && FMath::Abs(Loc.Z) < 1e9
+		&& FMath::Abs(Scale.X) >= 0.01 && FMath::Abs(Scale.Y) >= 0.01 && FMath::Abs(Scale.Z) >= 0.01 && Scale.GetAbsMax() < 1000.0;
+}
 
 /** the list of 2026-12-03 (the second), PR 6 (RDList23f.cpp; docs/improvements23_plan.md): rd.Plans23, Heaven's buildings planned as several
  *  rooms after the reference drawings, their footprints by kind (1); 0 every building one room and the footprints of before */
@@ -40,11 +47,13 @@ const TCHAR* RDPlanRoleName23(uint8 Role);
  *  open room (the circulation: the reception and cubicle area, a lobby, a corridor), the whole footprint less the rooms laid over it.
  *  Via: the room it opens off (0 the open room; PRs 8-9: a bath off a bedroom); bSplit: two doors on one side and a partition between them
  *  (the women's and men's restrooms of one room); Section: its room in the section (the ground floor's), -1 none */
-struct FRDPlanRoom23 { FString Name; uint8 Role = 0; int32 A0 = 0, A1 = 0, B0 = 0, B1 = 0; int32 Via = 0; bool bSplit = false; int32 Section = -1; };
+struct FRDPlanRoom23 { FString Name; uint8 Role = 0; int32 A0 = 0, A1 = 0, B0 = 0, B1 = 0; int32 Via = 0; bool bSplit = false; int32 Section = -1;
+	/** a split room's second half, a room of the section of its own (its first half Section), -1 none */
+	int32 Section2 = -1; };
 /** a doorway between two of a storey's rooms (Rb 0 the open room), its tiles in the plan's coordinates (Ta in Ra, Tb in Rb) */
 struct FRDPlanDoor23 { int32 Ra = -1, Rb = -1; FIntPoint Ta = FIntPoint::ZeroValue, Tb = FIntPoint::ZeroValue; };
 /** a storey's plan: its rooms, its doorways, the tiles kept clear of furniture (doorways, the ways to them, the core and its way in) */
-struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPlanDoor23> Doors; TSet<FIntPoint> Keep; TArray<int32> Grid; int32 Walls = 0, Pieces = 0;
+struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPlanDoor23> Doors; TSet<FIntPoint> Keep; TArray<int32> Grid; int32 Walls = 0, Pieces = 0, Unblocked = 0;
 	/** a tile of the open room held for a fixture its ways go round (the office's reception desk beside the way in), (-1, -1) none */
 	FIntPoint Desk = FIntPoint(-1, -1); };
 /** a building's plan: its depth D and width W in tiles, its door's b, whether b runs against the building's own +Y (mirrored), whether a
@@ -507,6 +516,10 @@ public:
 	 *  lays a storey's partitions (the ground floor's doors are the town's movers, the upper storeys' doorways open) and its rooms' furniture
 	 *  by role, as the building's interior */
 	TMap<int32, FRDBldPlan23> Plans23;
+	/** each planned doorway's edge (EdgeKey) and the tile of the room it opens into: its leaf swings into that room (TownDoors, FMover::Swing23) */
+	TMap<int64, FIntPoint> Swing23Room;
+	/** the planned ground floors' kept tiles (local): their doorways and the ways to them; MarkBlocked and a made bed leave them walkable */
+	TSet<FIntPoint> KeptLocal23;
 	bool HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIntRect&, ERDRoomKind, FIntPoint)> AddRoom, TFunctionRef<void(FIntPoint, FIntPoint)> AddEdgeF);
 	bool FitPlan23(int32 BI, FRDBldPlan23& P) const;
 	FIntPoint PlanTile23(const FTownBld& B, const FRDBldPlan23& P, int32 A, int32 Bb) const;
@@ -531,6 +544,9 @@ public:
 	TMap<int32, FRDHome23> Homes23;
 	/** a resident of a planned home's bed: its household's (by the post nearest its own), a grown-up's double bed first, a child's own; -1 none */
 	int32 HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) const;
+	/** one who sleeps in none of its building's beds: the planned hotel's drunk (its lying clip lay 30 cm over a mattress and half off it:
+	 *  heaven16_sleep, sleep10), on a bedroll by the bar */
+	bool NoBed23(int32 Hb, ERDTownRole TownRl) const;
 	/** the apartment buildings' households: a household a unit (up to rd.AptHouseholds23 a building), their posts in its corridor (PlanHouseholds) */
 	void UnitHouseholds23();
 	int32 TownAptHouseholds23 = 0;
@@ -602,6 +618,8 @@ public:
 	 *  each tick: Heaven's textures' origin (MPC_HV23, rd.HvOrigin23), the asphalt's old material (rd.HvAsphalt23 0), the forges' lights and
 	 *  sparks (rd.ForgeLights23, rd.ForgeFx23) */
 	void ForgeLight23(UPointLightComponent* L);
+	/** the distance (cm) from a world point to the nearest building tile within 25 m (1e9: none) */
+	float WallDist23(const FVector& World) const;
 	void Shimmer23Tick(float Now);
 	float Shimmer23Next = 0.f;
 	/** for the tests: "shimmer23|<origin x>|<origin y>|<asphalt comps old>|<asphalt comps>|<forge lights>|<near>|<shadowless>|<sparks shown>|<sparks>" */
@@ -803,6 +821,9 @@ private:
 		FVector Center = FVector::ZeroVector;
 		FVector Normal = FVector::ZeroVector;   // doors: leaf normal (world) when closed
 		float LeafSign = 1.f;                    // doors: +1 when the leaf extends along +Y of its pivot
+		/** the list of 2026-12-03 (the second), PR 6: a planned building's inner door swings always one way (+1 / -1 the side it is opened
+		 *  from as ToggleDoor reads it), into its room, never into the hall it opens on; 0 away from whoever opens it */
+		int8 Swing23 = 0;
 		FIntPoint TileA = FIntPoint(-1), TileB = FIntPoint(-1);
 		int32 Partner = -1;                      // double door / wardrobe partner
 		bool bLooted = false;                    // containers: opened once (what it held was found)

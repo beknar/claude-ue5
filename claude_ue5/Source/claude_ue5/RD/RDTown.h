@@ -40,7 +40,10 @@ enum ERDTownSpot : uint8 { TS_Well, TS_Board, TS_Circle, TS_Stall, TS_Still, TS_
 	 *  the spot's Bld, a variant) */
 	TS_StreetLight, TS_TrafficLight, TS_StreetProp,
 	/** the eighth phase: the stable by the gate (a horse to buy, hers called) */
-	TS_Stable };
+	TS_Stable,
+	/** the list of 2026-12-03 (the second), PR 8: before a planned hotel's reception desk (its keeper 2 m behind it, out of F's reach): F
+	 *  opens the hotel */
+	TS_Hotel23 };
 
 /** the kinds of place a townsperson's round of work is made of (the third list, 2026-11-02): a cooking pot, a spit, a garden,
  *  a pen, a tavern's seat, serving at a tavern's table, chatting (the well, the square), the smithy, the bar, a camp's fire */
@@ -62,8 +65,8 @@ inline FString RDTownSpotName(uint8 Kind)
 	                                TEXT("tower"), TEXT("gate"), TEXT("lamp"), TEXT("tent"), TEXT("counter"), TEXT("basin"), TEXT("altar"), TEXT("stash"), TEXT("smith"), TEXT("bar"),
 	                                TEXT("statue"), TEXT("fountain"), TEXT("shrine"), TEXT("anvil"), TEXT("forge"), TEXT("cart"), TEXT("barricade"),
 	                                TEXT("pier"), TEXT("ship"), TEXT("boat"), TEXT("wreck"), TEXT("body"), TEXT("gibbet"), TEXT("dock props"), TEXT("rune"), TEXT("crystal"),
-	                                TEXT("street light"), TEXT("traffic light"), TEXT("street prop"), TEXT("stable") };
-	return Kind <= TS_Stable ? FString(Names[Kind]) : FString(TEXT("?"));
+	                                TEXT("street light"), TEXT("traffic light"), TEXT("street prop"), TEXT("stable"), TEXT("hotel desk") };
+	return Kind <= TS_Hotel23 ? FString(Names[Kind]) : FString(TEXT("?"));
 }
 
 /** the list of 2026-12-03 (item 8, PR 9: RDList22g.cpp, rd.VillageWork22): a terraced village's villager's round of work, kept on it: its
