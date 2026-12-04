@@ -13920,3 +13920,191 @@ def step_towerplan23():
 
 
 STEPS.update({"plans23": step_plans23, "towerplan23": step_towerplan23})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 7
+def surf23_lines(bi):
+    """a Heaven building's surfaces as the section laid them (GetSurfaces23): the switch, its paint, its lining's and partitions' pieces and
+    materials, the ceiling's material, the lining's boxes and ceiling's tiles laid; each storey's rooms with their role, floor piece and material,
+    their middle at the floor's top"""
+    d = {"rooms": []}
+    for l in section().get_surfaces23(bi):
+        p = str(l).split("|")
+        if p[0] == "surf23":
+            d.update({"on": p[1] == "1", "bi": int(p[2]), "kind": p[3], "state": int(p[4]), "storeys": int(p[5]), "planned": p[6] == "1", "paint": p[7],
+                      "lining": p[8], "lining_mat": p[9], "wall": p[10], "wall_mat": p[11], "ceil_mat": p[12], "lining_n": int(p[13]), "ceil_n": int(p[14])})
+        elif p[0] == "room23":
+            d["rooms"].append({"k": int(p[1]), "r": int(p[2]), "role": p[3], "piece": p[4], "mat": p[5], "c": V(float(p[6]), float(p[7]), float(p[8])), "tiles": int(p[9])})
+    return d
+
+
+def surf23_textured(path):
+    """a material (its path as GetSurfaces23 gives it) is an instance of M_HV_Surface22 (textured by the world's position)"""
+    if not path or path == "-": return False
+    try:
+        m = unreal.load_object(None, path)
+        par = m.get_editor_property("parent") if isinstance(m, unreal.MaterialInstance) else None
+        return bool(par and par.get_name() == "M_HV_Surface22")
+    except Exception:
+        return False
+
+
+def png_clip23(path, thr=250):
+    """the share of a PNG's pixels (every other pixel of every other row) whose brightness is thr or more (clipped white), and the share whose
+    brightest channel is"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    prev = bytearray(stride); n = lum = chan = 0
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0:
+            for x in range(0, w, 2):
+                i = x * bpp; r, g_, b_ = line[i], line[i + 1], line[i + 2]
+                n += 1
+                if 0.2126 * r + 0.7152 * g_ + 0.0722 * b_ >= thr: lum += 1
+                if max(r, g_, b_) >= thr: chan += 1
+        prev = line
+    return round(lum / max(n, 1), 5), round(chan / max(n, 1), 5)
+
+
+def step_interior23():
+    """the list of 2026-12-03 (the second), PR 7: "in heaven, all of the floors and walls are a single color with no texturing, and they are
+    too reflective and somewhat blinding". In Heaven (Immersive), the town built again where she stands with rd.Surfaces23 0, then 1 with
+    rd.HvLight23 0.6 (recorded only: the lights' lever), then 1 as it ships: in a market or shop, an office block and a home (each lived in), the
+    laid surfaces read (GetSurfaces23: every ground-floor room's floor, the lining, the partitions' and the ceiling's materials); with the exposure
+    held (r.EyeAdaptationQuality 0, as indoors19) at noon in clear weather, she (hidden) 2.5 m in from the door looking in and down, three
+    pictures each: the floor's brightness and its grain (the brightness step between pixels against the brightness, as looks22) in a box where the
+    floor 2 m before her projects, and the share of clipped pixels (250 or more) in the whole picture; one picture at 22:00 recorded. Ok when, with
+    the surfaces on, every room's floor, the lining and the ceiling are textured (M_HV_Surface22) and laid (lining boxes and ceiling tiles), with
+    them off none is; in each building the floor's grain is 0.02 or more and over the plain floor's, the clipped share no more than before and
+    under 2 %, and the floor darker than before beyond the readings' spread (each of the three on under each of the three off)"""
+    g = G["gen"]; res = {"blds": {}}; quiet(True)
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    def floor_box(at):
+        vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None or vp.x < 2: return None
+        u, v = sp.x / vp.x, sp.y / vp.y
+        if not (0.05 < u < 0.95 and 0.05 < v < 0.95): return None
+        return (max(u - 0.05, 0.0), max(v - 0.07, 0.0), min(u + 0.05, 1.0), min(v + 0.07, 1.0))
+    def pick_blds():
+        B = [b for b in blds() if b["state"] == 0 and not b["boarded"]]
+        out = {}
+        for want, kinds in (("shop", ("store", "shop")), ("office", ("office block",)), ("home", ("home",))):
+            cs = [b for b in B if b["kind"] in kinds]
+            if not cs: continue
+            # (the one nearest the square: a stable choice for the same seed)
+            sq = place("square") or V(0, 0, 0)
+            out[want] = min(cs, key=lambda b_: dist2(b_["c"], sq))
+        return out
+    def stand(b):
+        d, c = b["door"], b["c"]; ix, iy = c.x - d.x, c.y - d.y; n = max(math.hypot(ix, iy), 1.0); ix, iy = ix / n, iy / n
+        return V(d.x + ix * 250.0, d.y + iy * 250.0, 0), math.degrees(math.atan2(iy, ix)), (ix, iy)
+    def read_setting(tag, picks):
+        out = {}
+        for want, b in picks.items():
+            s = surf23_lines(b["i"])
+            z0 = min((r["c"].z for r in s["rooms"] if r["k"] == 0), default=0.0)
+            at, yaw, (ix, iy) = stand(b)
+            put(at, yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=yaw)); yield from rwait(2.5)
+            fb = floor_box(V(at.x + ix * 200.0, at.y + iy * 200.0, z0 + 1.0)) or (0.4, 0.72, 0.6, 0.92)
+            v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
+                 "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
+                 "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
+                 "floor_box": [round(x, 3) for x in fb], "z0": z0, "reads": []}
+            for k in range(3):
+                p_ = yield from shot_file19(f"interior23_{tag}_{want}_{k}")
+                if not p_: v["reads"].append({"pic": None}); continue
+                lum, step = png_measure(p_, {"floor": fb})["floor"]
+                cl, ch = png_clip23(p_)
+                v["reads"].append({"pic": os.path.basename(p_), "floor": lum, "step": step, "grain": round(step / max(lum, 1.0), 4), "clipped": cl, "clipped_any": ch})
+                yield from rwait(0.6)
+            out[want] = v
+        # (one picture each at night, recorded)
+        G["gen"].set_town_hour(22.0); yield from rwait(4.0)
+        for want, b in picks.items():
+            at, yaw, (ix, iy) = stand(b)
+            put(at, yaw=yaw, z=out[want]["z0"])
+            G["pawn"].get_movement_component().stop_movement_immediately(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=yaw)); yield from rwait(2.5)
+            p_ = yield from shot_file19(f"interior23_{tag}_{want}_night")
+            if p_:
+                lum, step = png_measure(p_, {"floor": tuple(out[want]["floor_box"])})["floor"]
+                out[want]["night"] = {"pic": os.path.basename(p_), "floor": lum, "grain": round(step / max(lum, 1.0), 4), "clipped": png_clip23(p_)[0]}
+        G["gen"].set_town_hour(12.0); yield from rwait(3.0)
+        return out
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]
+        picks = None
+        for tag, surf, light in (("off", 0, 1.0), ("light06", 1, 0.6), ("on", 1, 1.0)):
+            con(f"rd.Surfaces23 {surf}"); con(f"rd.HvLight23 {light}")
+            res[f"rebuilt_{tag}"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+            res[f"settled_{tag}"] = yield from settle23(); g = G["gen"]
+            g.set_town_hour(12.0); con("rd.Weather clear"); yield from rwait(8.0); refresh()
+            if picks is None:
+                picks = pick_blds(); res["picked"] = {k: {"bi": b["i"], "kind": b["kind"]} for k, b in picks.items()}
+            else:
+                # (the same buildings: the town is built again from the same seed, its buildings in the same order)
+                now = {b["i"]: b for b in blds()}
+                picks = {k: now.get(b["i"], b) for k, b in picks.items()}
+            con("r.EyeAdaptationQuality 0")
+            res["blds"][tag] = yield from read_setting(tag, picks)
+            con(f"r.EyeAdaptationQuality {ea0}")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        con("rd.Surfaces23 1"); con("rd.HvLight23 1"); con(f"r.EyeAdaptationQuality {ea0}"); con("rd.Weather auto")
+        quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    # ---- the judgement, building by building
+    verdict = {}
+    B_ = res.get("blds", {})
+    for want in ("shop", "office", "home"):
+        on, off = (B_.get("on") or {}).get(want), (B_.get("off") or {}).get(want)
+        if not on or not off: verdict[want] = {"ok": False, "why": "missing"}; continue
+        ron = [r for r in on["reads"] if r.get("pic")]; roff = [r for r in off["reads"] if r.get("pic")]
+        if len(ron) < 3 or len(roff) < 3: verdict[want] = {"ok": False, "why": "pictures"}; continue
+        laid_on = (on["surf"]["on"] and on["rooms0"] and all(r["textured"] and r["piece"].startswith("Heaven.Floor23.") for r in on["rooms0"])
+                   and on["lining_textured"] and on["ceil_textured"] and on["surf"]["lining_n"] > 0 and on["surf"]["ceil_n"] > 0)
+        laid_off = (not off["surf"]["on"] and not any(r["piece"].startswith("Heaven.Floor23.") for r in off["rooms0"]) and off["surf"]["lining_n"] == 0 and off["surf"]["ceil_n"] == 0)
+        g_on = sum(r["grain"] for r in ron) / 3.0; g_off = sum(r["grain"] for r in roff) / 3.0
+        c_on = sum(r["clipped"] for r in ron) / 3.0; c_off = sum(r["clipped"] for r in roff) / 3.0
+        f_on = [r["floor"] for r in ron]; f_off = [r["floor"] for r in roff]
+        v = {"laid_on": laid_on, "laid_off": laid_off, "grain": [round(g_on, 4), round(g_off, 4)], "clipped": [round(c_on, 5), round(c_off, 5)],
+             "floor": [round(sum(f_on) / 3, 1), round(sum(f_off) / 3, 1)], "floor_spread": [round(max(f_on) - min(f_on), 1), round(max(f_off) - min(f_off), 1)]}
+        v["grain_ok"] = g_on >= 0.02 and g_on > g_off
+        v["clipped_ok"] = c_on <= c_off and max(r["clipped"] for r in ron) < 0.02
+        v["floor_ok"] = max(f_on) < min(f_off)
+        v["ok"] = laid_on and laid_off and v["grain_ok"] and v["clipped_ok"] and v["floor_ok"]
+        verdict[want] = v
+    res["verdict"] = verdict
+    ok = "error" not in res and len(verdict) == 3 and all(v["ok"] for v in verdict.values())
+    step_result("interior23", ok, **res)
+
+
+STEPS["interior23"] = step_interior23
