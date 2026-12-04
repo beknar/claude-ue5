@@ -12915,8 +12915,6 @@ def step_towers22():
 
 STEPS["towers22"] = step_towers22
 
-
-
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 1
 def obb_gap23(a, b):
     """two flat boxes (x, y, yaw, half x, half y; cm) by their largest gap on the axes that can part them: > 0 apart, <= 0 overlapping"""
@@ -13109,3 +13107,176 @@ def step_pews23():
 
 
 STEPS["pews23"] = step_pews23
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 2: the slabs
+def slabs23(S):
+    """a section's slabs (RDList23b.cpp's GetSlabs23): (its summary, [each laid Debris or charred beam: its box's middle, half sizes and yaw,
+    whether it has a box and why not])"""
+    summ = {}; out = []
+    if not S: return summ, out
+    for l in S.get_slabs23():
+        q = str(l).split("|")
+        if q[0] == "slabs23":
+            summ = {"on": q[1] == "1", "laid": int(q[2]), "boxed": int(q[3]), "lane": int(q[4]), "door": int(q[5]), "stair": int(q[6]),
+                    "debris_boxed": int(q[7]), "beams_boxed": int(q[8])}
+        elif q[0] == "slab":
+            out.append({"kind": q[1], "c": V(float(q[2]), float(q[3]), float(q[4])), "e": (float(q[5]), float(q[6]), float(q[7])), "yaw": float(q[8]),
+                        "boxed": q[9] == "1", "why": q[10] if len(q) > 10 else ""})
+    return summ, out
+def slab_in_foot23(s, P, inset=5.0):
+    """P (the world) over the slab's footprint, its sides taken in by inset"""
+    a = math.radians(s["yaw"]); dx, dy = P.x - s["c"].x, P.y - s["c"].y
+    lx = dx * math.cos(a) + dy * math.sin(a); ly = -dx * math.sin(a) + dy * math.cos(a)
+    return abs(lx) < s["e"][0] - inset and abs(ly) < s["e"][1] - inset
+def slab_sweeps23(s, n=8):
+    """her capsule (radius 34, half height 88, standing on the slab's floor) swept from beyond the slab's footprint to its middle, from n ways:
+    each way's angle, whether it hit, whether what it hit is this slab's box (a slab box within 5 cm of its middle), whether it started
+    inside something"""
+    w = G["w"]; out = []
+    floor = s["c"].z - s["e"][2]; r = math.hypot(s["e"][0], s["e"][1]) + 60.0; z = floor + 91.0
+    for k in range(n):
+        a = math.radians(s["yaw"] + 22.5 + k * 360.0 / n)
+        a_ = V(s["c"].x + math.cos(a) * r, s["c"].y + math.sin(a) * r, z); b_ = V(s["c"].x, s["c"].y, z)
+        h = unreal.SystemLibrary.capsule_trace_single(w, a_, b_, 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        comp = t[10] if t and t[0] else None
+        mine = bool(comp and isinstance(comp, unreal.BoxComponent) and comp.component_has_tag("RDSlab23") and dist2(comp.get_world_location(), s["c"]) < 5.0)
+        out.append({"ang": a, "hit": bool(t and t[0]), "mine": mine, "start_in": bool(t and t[1])})
+    return out
+def slab_walk23(s, ang, sec_=3.0):
+    """she is put beyond the slab's footprint at ang (radians) and walks at its middle for sec_ s: how near its middle she ended, whether
+    her middle was ever over its footprint, how far she rose"""
+    p = G["pawn"]; r = math.hypot(s["e"][0], s["e"][1]) + 70.0
+    floor = s["c"].z - s["e"][2]
+    frm = V(s["c"].x + math.cos(ang) * r, s["c"].y + math.sin(ang) * r, floor)
+    p.set_actor_location(V(frm.x, frm.y, floor + 100.0), False, True); p.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+    z0 = p.get_actor_location().z; zmax = z0; inside = False; t0 = time.time()
+    while time.time() - t0 < sec_:
+        L_ = p.get_actor_location(); zmax = max(zmax, L_.z); inside = inside or slab_in_foot23(s, L_)
+        dx, dy = s["c"].x - L_.x, s["c"].y - L_.y; dn = max(math.hypot(dx, dy), 1.0)
+        p.add_movement_input(V(dx / dn, dy / dn, 0), 1.0); yield
+    L_ = p.get_actor_location()
+    rose = zmax - z0
+    # (held: she never stood over it, or she stood on it (a piece lower than her step is climbed, not walked through))
+    on_top = rose >= 2.0 * s["e"][2] - 15.0 and 2.0 * s["e"][2] > 5.0
+    return {"left_cm": round(dist2(L_, s["c"])), "rose_cm": round(rose), "inside": inside, "held": (not inside) or on_top,
+            "start": [round(frm.x), round(frm.y)], "h_cm": round(2.0 * s["e"][2])}
+def slab_check23(sl, walks_max):
+    """every boxed slab swept from 8 ways (stopped by its own box from one way at least), the unboxed ones' reasons, and walks at the first
+    walks_max of them from a way whose sweep met its box: (sweeps' record, walks [(slab, angle, record)])"""
+    swept = []; walks = []
+    for s in sl:
+        sw = slab_sweeps23(s)
+        rec = {"kind": s["kind"], "at": [round(s["c"].x), round(s["c"].y), round(s["c"].z)], "half": [round(v) for v in s["e"]], "boxed": s["boxed"], "why": s["why"],
+               "mine_ways": sum(1 for x in sw if x["mine"]), "free_ways": sum(1 for x in sw if not x["hit"])}
+        swept.append(rec)
+        if s["boxed"] and len(walks) < walks_max:
+            way = next((x for x in sw if x["mine"] and not x["start_in"]), None)
+            if way: walks.append((s, way["ang"]))
+    return swept, walks
+
+
+def step_slabs23():
+    """the list of 2026-12-03 (the second), PR 2: "in brokenspire, in some of the burned down/broken houses, there are flat black slabs with a
+    shimmering exterior that the player can walk through ... these slabs should have a collision layer" (RD/RDList23b.cpp). Brokenspire built
+    Immersive on its seed (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
+    (Town.CharredBeam) listed with their boxes; close pictures of each kind at noon, named by kind (slabs23_<kind>_<n>: which is the user's
+    slab is read from them); in the five burned houses with the most, every boxed one is met by her capsule swept at its middle from eight ways
+    (its own box from one way at least, no way through to its middle) and every one without a box is on a lane, a doorway or a stair; she is
+    walked at up to ten of them and is held (never over its footprint, or standing on it); with rd.Slabs23 0 (ApplySlabs23 again: no box) the
+    sweeps meet none and the same walks go over the footprints; rd.Slabs23 1 puts them back"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    seed0 = G["gi"].get_editor_property("town_seed")
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def built23():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    walks = []
+    try:
+        set_structures17(0); g.rebuild_town(seed0); yield from rwait(3.0); yield from built23(); g = G["gen"]
+        S = section()
+        summ, sl = slabs23(S); res["summary"] = summ
+        # ---- the burned houses and what lies in each
+        burnt = [b for b in blds() if b["kind"] == "home" and b["state"] == 1]
+        res["burned_houses"] = len(burnt)
+        inb = {}
+        for s in sl:
+            bi = S.town_building_at(s["c"])
+            inb.setdefault(bi, []).append(s)
+        bset = {b["i"] for b in burnt}
+        res["laid_in_burned"] = sum(len(v) for k, v in inb.items() if k in bset)
+        res["laid_elsewhere"] = sum(len(v) for k, v in inb.items() if k not in bset)
+        five = sorted([b for b in burnt if inb.get(b["i"])], key=lambda b: -len(inb[b["i"]]))[:5]
+        res["houses"] = [{"i": b["i"], "laid": len(inb[b["i"]]), "boxed": sum(1 for s in inb[b["i"]] if s["boxed"])} for b in five]
+        sl5 = [s for b in five for s in inb[b["i"]]]
+        # ---- pictures: each kind close, lit at noon
+        G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(6.0)
+        pics = []
+        for kind in ("Debris", "Town.CharredBeam"):
+            for j, s in enumerate([x for x in sl5 if x["kind"] == kind][:3]):
+                sw = slab_sweeps23(s); way = next((x for x in sw if not x["start_in"]), None)
+                a = way["ang"] if way else 0.0; r = math.hypot(s["e"][0], s["e"][1]) + 120.0
+                st = V(s["c"].x + math.cos(a) * r, s["c"].y + math.sin(a) * r, 0)
+                yaw = math.degrees(math.atan2(s["c"].y - st.y, s["c"].x - st.x))
+                put(st, yaw=yaw, z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-28, yaw=yaw)); yield from rwait(1.5)
+                nm = f"slabs23_{kind.replace('Town.', '')}_{j}"
+                p_ = yield from shot_file19(nm, "1920x1080")
+                pics.append({"file": f"bs_{TAG}_{nm}.png", "taken": bool(p_), "at": [round(s["c"].x), round(s["c"].y)], "half": [round(v) for v in s["e"]]})
+        G["pawn"].set_actor_hidden_in_game(False)
+        res["pictures"] = pics
+        # ---- swept and walked with the boxes
+        swept, ws = slab_check23(sl5, 10)
+        res["swept"] = swept
+        for s, a in ws:
+            w_ = yield from slab_walk23(s, a); w_["kind"] = s["kind"]; walks.append((s, a, w_))
+        res["walks"] = [w_ for _, _, w_ in walks]
+        # ---- without them (rd.Slabs23 0: the boxes taken away, nothing else changed)
+        cv("rd.Slabs23", 0); res["off_boxed"] = S.apply_slabs23(); yield from rwait(0.5)
+        summ0, sl0 = slabs23(S); res["off_summary"] = summ0
+        off_mine = 0; off_free = 0
+        for s in sl5:
+            sw = slab_sweeps23(s); off_mine += sum(1 for x in sw if x["mine"]); off_free += sum(1 for x in sw if not x["hit"])
+        res["off_sweeps"] = {"mine": off_mine, "free": off_free}
+        offw = []
+        for s, a, _ in walks:
+            w_ = yield from slab_walk23(s, a); offw.append(w_)
+        res["off_walks"] = offw
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv("rd.Slabs23", 1)
+        try: section().apply_slabs23()
+        except Exception: pass
+        cv("rd.Weather", "auto")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    if cv0 != 0:
+        set_structures17(cv0)
+        try: G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built23()
+        except Exception: pass
+    sw = res.get("swept", [])
+    flat = [x for x in sw if x["boxed"] and 2 * x["half"][2] < 3]
+    res["flat_boxed"] = len(flat)
+    bad_boxed = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and (x["mine_ways"] == 0 or x["free_ways"] > 0)]
+    bad_unboxed = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
+    res["bad_boxed"] = bad_boxed[:8]; res["bad_unboxed"] = bad_unboxed[:8]
+    W_ = res.get("walks", []); O_ = res.get("off_walks", [])
+    ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 5
+          and res.get("laid_in_burned", 0) > 0 and any(p["taken"] for p in res.get("pictures", []))
+          and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed
+          and len(W_) >= 5 and all(w_["held"] for w_ in W_)
+          and res.get("off_boxed", 1) == 0 and res.get("off_summary", {}).get("boxed", 1) == 0 and res.get("off_sweeps", {}).get("mine", 1) == 0
+          and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_))
+    step_result("slabs23", ok, **res)
+
+
+STEPS["slabs23"] = step_slabs23
