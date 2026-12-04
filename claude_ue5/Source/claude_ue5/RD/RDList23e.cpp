@@ -38,6 +38,7 @@
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "ContentStreaming.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList23e, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDHvOrigin23(TEXT("rd.HvOrigin23"), 1,
@@ -298,7 +299,7 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 	}
 	const int32 Rx = 8, Ry = 4, Mg = 24;
 	TArray<double> HeatAcc; HeatAcc.SetNumZeroed(W * H);
-	TArray<float> Ratios, Dfull, Dhp, Ehp;
+	TArray<float> Ratios, Dfull, Dhp, Ehp, PSx, PSy;
 	double Sx = 0.0, Sy = 0.0;
 	for (int32 K = 0; K + 1 < N; ++K)
 	{
@@ -331,7 +332,7 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 				C /= FMath::Max(Nn, 1);
 				if (C < BestC) { BestC = C; Fx = Tx; Fy = Ty; }
 			}
-		Sx += Fx; Sy += Fy;
+		Sx += Fx; Sy += Fy; PSx.Add(Fx); PSy.Add(Fy);
 		const TArray<float>& HA = Hp[K]; const TArray<float>& HB = Hp[K + 1];
 		double Df = 0.0, Dh = 0.0, Eh = 0.0; int32 Nn = 0;
 		for (int32 Y = Mg; Y < H - Mg; ++Y)
@@ -346,6 +347,37 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 		Df /= FMath::Max(Nn, 1); Dh /= FMath::Max(Nn, 1); Eh /= FMath::Max(Nn, 1);
 		Dfull.Add((float)Df); Dhp.Add((float)Dh); Ehp.Add((float)Eh); Ratios.Add((float)(Dh / FMath::Max(Eh, 0.05)));
 	}
+	// (the blinks (the coordinator's review of the first run: the pair's change read the resampling and TSR's smear as much as any shimmer, and
+	// every asphalt read 0.48 whatever was changed): a pixel of the middle frame of three that stands apart from both its neighbours, aligned
+	// on it, by more than 12 grey levels and half its own edge's step (an edge's resampling is no blink), the same way from both, while the
+	// two neighbours agree with each other: what a player sees as a texel flashing. Their share of the box, and the flicker: the second
+	// difference against the first (1: the frames alternate, 0: every change is smooth))
+	TArray<double> BlinkAcc; BlinkAcc.SetNumZeroed(W * H);
+	TArray<float> Blinks;
+	double D2Sum = 0.0, D1Sum = 0.0;
+	const float BlinkT = 12.f;
+	for (int32 K = 1; K + 1 < N; ++K)
+	{
+		const TArray<float>& Pv = L[K - 1]; const TArray<float>& Md = L[K]; const TArray<float>& Nx = L[K + 1];
+		const float S1x = PSx[K - 1], S1y = PSy[K - 1], S2x = PSx[K], S2y = PSy[K];
+		int64 Nb = 0, Nn = 0;
+		for (int32 Y = Mg; Y < H - Mg; ++Y)
+			for (int32 X = Mg; X < W - Mg; ++X)
+			{
+				const int32 I = Y * W + X;
+				const float M0 = Md[I];
+				const float A0 = RDL23eBil(Pv, W, H, X + S1x, Y + S1y), B0 = RDL23eBil(Nx, W, H, X - S2x, Y - S2y);
+				const float Gr = FMath::Max(FMath::Max(FMath::Abs(M0 - Md[I - 1]), FMath::Abs(M0 - Md[I + 1])), FMath::Max(FMath::Abs(M0 - Md[I - W]), FMath::Abs(M0 - Md[I + W])));
+				const float Da = M0 - A0, Db = M0 - B0;
+				D2Sum += FMath::Abs(Da + Db); D1Sum += FMath::Abs(Da) + FMath::Abs(Db);
+				const float Tt = BlinkT + 0.5f * Gr;
+				if (FMath::Abs(Da) > Tt && FMath::Abs(Db) > Tt && Da * Db > 0.f && FMath::Abs(A0 - B0) < 0.5f * FMath::Min(FMath::Abs(Da), FMath::Abs(Db))) { ++Nb; BlinkAcc[I] += 1.0; }
+				++Nn;
+			}
+		Blinks.Add((float)((double)Nb / FMath::Max<int64>(Nn, 1)));
+	}
+	float BlinkMax = 0.f; for (const float B_ : Blinks) BlinkMax = FMath::Max(BlinkMax, B_);
+	const float Flicker = D1Sum > 0.0 ? (float)(D2Sum / D1Sum) : 0.f;
 	// (the sparkle: how the fine detail's amount itself changes from frame to frame (shift-free), and the brightness's)
 	TArray<float> En, Lu;
 	for (int32 K = 0; K < N; ++K)
@@ -359,9 +391,16 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 	TArray<float> Sorted = Ratios; Sorted.Sort();
 	const float Median = Sorted[Sorted.Num() / 2], Max = Sorted.Last();
 	Heat.SetNumUninitialized(W * H);
-	for (int32 I = 0; I < W * H; ++I) { const uint8 G = (uint8)FMath::Clamp(HeatAcc[I] / FMath::Max(N - 1, 1) * 12.0, 0.0, 255.0); Heat[I] = FColor(G, G, G, 255); }
-	return FString::Printf(TEXT("done|%d|%d|%d|%.1f|%.3f|%.3f|%.3f|%.4f|%.4f|%.4f|%.4f|%.4f|%.2f|%.2f|%.1f"), N, W, H, Fps, Mean(Dfull), Mean(Dhp), Mean(Ehp), Mean(Ratios), Median, Max,
-		Cov(En), Cov(Lu), (float)(Sx / FMath::Max(N - 1, 1)), (float)(Sy / FMath::Max(N - 1, 1)), Mean(Lu));
+	// (the map: where the pixels blinked (red, by how often) over the fine detail's change (grey))
+	for (int32 I = 0; I < W * H; ++I)
+	{
+		const uint8 G = (uint8)FMath::Clamp(HeatAcc[I] / FMath::Max(N - 1, 1) * 12.0, 0.0, 160.0);
+		const uint8 Rr = BlinkAcc[I] > 0.0 ? (uint8)FMath::Clamp(120.0 + BlinkAcc[I] * 45.0, 0.0, 255.0) : G;
+		Heat[I] = FColor(Rr, BlinkAcc[I] > 0.0 ? 0 : G, BlinkAcc[I] > 0.0 ? 0 : G, 255);
+	}
+	TArray<float> BS = Blinks; BS.Sort();
+	return FString::Printf(TEXT("done|%d|%d|%d|%.1f|%.3f|%.3f|%.3f|%.4f|%.4f|%.4f|%.4f|%.4f|%.2f|%.2f|%.1f|%.6f|%.6f|%.6f|%.4f"), N, W, H, Fps, Mean(Dfull), Mean(Dhp), Mean(Ehp), Mean(Ratios), Median, Max,
+		Cov(En), Cov(Lu), (float)(Sx / FMath::Max(N - 1, 1)), (float)(Sy / FMath::Max(N - 1, 1)), Mean(Lu), Mean(Blinks), BS.Num() ? BS[BS.Num() / 2] : 0.f, BlinkMax, Flicker);
 }
 
 static void RDL23eSavePng(const FString& Path, int32 W, int32 H, const TArray<FColor>& Px)
@@ -385,7 +424,7 @@ static void RDL23eFrame(FViewport* Vp)
 	{
 		TArray<FColor> Px;
 		if (!Vp->ReadPixels(Px, FReadSurfaceDataFlags(RCM_UNorm, CubeFace_MAX), P.Roi) || Px.Num() != P.Roi.Area()) { RDL23eFinish(TEXT("fail|the frame was not read")); return; }
-		if (P.Lum.Num() == 0) { P.First = Px; P.FirstT = T; }
+		if (P.Lum.Num() == 0) { P.First = Px; for (FColor& C_ : P.First) C_.A = 255; P.FirstT = T; }          // (alpha 0 as read: the PNG looked white)
 		P.LastRecT = T;
 		TArray<float>& Lm = P.Lum.AddDefaulted_GetRef();
 		Lm.SetNumUninitialized(Px.Num());
@@ -445,6 +484,15 @@ FString ARDDungeonGenerator::GetPan23() const
 void ARDDungeonGenerator::StopPan23()
 {
 	if (GRDPan23.bRunning) RDL23eFinish(TEXT("fail|stopped"));
+}
+
+FString ARDDungeonGenerator::GetStreaming23() const
+{
+	// (the coordinator's review: "Texture streaming pool exhausted (250 to 435 MB over budget)" stood over Heaven's pictures: mips dropped and
+	// brought back as the view turns are textures moving back and forth. The pool, what the view asks for, and the shortfall, in MB)
+	if (!IStreamingManager::Get().IsRenderAssetStreamingEnabled(EStreamableRenderAssetType::None)) return TEXT("streaming|off");
+	IRenderAssetStreamingManager& Sm = IStreamingManager::Get().GetRenderAssetStreamingManager();
+	return FString::Printf(TEXT("streaming|%.0f|%.0f|%.0f|%.0f"), Sm.GetPoolSize() / 1048576.0, Sm.GetRequiredPoolSize() / 1048576.0, Sm.GetMemoryOverBudget() / 1048576.0, Sm.GetMaxEverRequired() / 1048576.0);
 }
 
 bool ARDDungeonGenerator::RebuildHere23()
