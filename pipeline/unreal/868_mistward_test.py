@@ -9948,6 +9948,151 @@ def step_rocks22():
 STEPS["rocks22"] = step_rocks22
 
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 2: the slabs
+def slabs23(S):
+    """a section's slabs (RDList23b.cpp's GetSlabs23): (its summary, [each laid Debris or charred beam: its box's middle, half sizes and yaw,
+    whether it has a box and why not])"""
+    summ = {}; out = []
+    if not S: return summ, out
+    for l in S.get_slabs23():
+        q = str(l).split("|")
+        if q[0] == "slabs23":
+            summ = {"on": q[1] == "1", "laid": int(q[2]), "boxed": int(q[3]), "lane": int(q[4]), "door": int(q[5]), "stair": int(q[6]),
+                    "debris_boxed": int(q[7]), "beams_boxed": int(q[8])}
+        elif q[0] == "slab":
+            out.append({"kind": q[1], "c": V(float(q[2]), float(q[3]), float(q[4])), "e": (float(q[5]), float(q[6]), float(q[7])), "yaw": float(q[8]),
+                        "boxed": q[9] == "1", "why": q[10] if len(q) > 10 else ""})
+    return summ, out
+def slab_in_foot23(s, P, inset=5.0):
+    """P (the world) over the slab's footprint, its sides taken in by inset"""
+    a = math.radians(s["yaw"]); dx, dy = P.x - s["c"].x, P.y - s["c"].y
+    lx = dx * math.cos(a) + dy * math.sin(a); ly = -dx * math.sin(a) + dy * math.cos(a)
+    return abs(lx) < s["e"][0] - inset and abs(ly) < s["e"][1] - inset
+def slab_sweeps23(s, n=8):
+    """her capsule (radius 34, half height 88, standing on the slab's floor) swept from beyond the slab's footprint to its middle, from n ways:
+    each way's angle, whether it hit, whether what it hit is this slab's box (a slab box within 5 cm of its middle), whether it started
+    inside something"""
+    w = G["w"]; out = []
+    floor = s["c"].z - s["e"][2]; r = math.hypot(s["e"][0], s["e"][1]) + 60.0; z = floor + 91.0
+    for k in range(n):
+        a = math.radians(s["yaw"] + 22.5 + k * 360.0 / n)
+        a_ = V(s["c"].x + math.cos(a) * r, s["c"].y + math.sin(a) * r, z); b_ = V(s["c"].x, s["c"].y, z)
+        h = unreal.SystemLibrary.capsule_trace_single(w, a_, b_, 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        comp = t[10] if t and t[0] else None
+        mine = bool(comp and isinstance(comp, unreal.BoxComponent) and comp.component_has_tag("RDSlab23") and dist2(comp.get_world_location(), s["c"]) < 5.0)
+        out.append({"ang": a, "hit": bool(t and t[0]), "mine": mine, "start_in": bool(t and t[1])})
+    return out
+def slab_walk23(s, ang, sec_=3.0):
+    """she is put beyond the slab's footprint at ang (radians) and walks at its middle for sec_ s: how near its middle she ended, whether
+    her middle was ever over its footprint, how far she rose"""
+    p = G["pawn"]; r = math.hypot(s["e"][0], s["e"][1]) + 70.0
+    floor = s["c"].z - s["e"][2]
+    frm = V(s["c"].x + math.cos(ang) * r, s["c"].y + math.sin(ang) * r, floor)
+    p.set_actor_location(V(frm.x, frm.y, floor + 100.0), False, True); p.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+    z0 = p.get_actor_location().z; zmax = z0; inside = False; t0 = time.time()
+    while time.time() - t0 < sec_:
+        L_ = p.get_actor_location(); zmax = max(zmax, L_.z); inside = inside or slab_in_foot23(s, L_)
+        dx, dy = s["c"].x - L_.x, s["c"].y - L_.y; dn = max(math.hypot(dx, dy), 1.0)
+        p.add_movement_input(V(dx / dn, dy / dn, 0), 1.0); yield
+    L_ = p.get_actor_location()
+    rose = zmax - z0
+    # (held: she never stood over it, or she stood on it (a piece lower than her step is climbed, not walked through))
+    on_top = rose >= 2.0 * s["e"][2] - 15.0 and 2.0 * s["e"][2] > 5.0
+    return {"left_cm": round(dist2(L_, s["c"])), "rose_cm": round(rose), "inside": inside, "held": (not inside) or on_top,
+            "start": [round(frm.x), round(frm.y)], "h_cm": round(2.0 * s["e"][2])}
+def slab_check23(sl, walks_max):
+    """every boxed slab swept from 8 ways (stopped by its own box from one way at least), the unboxed ones' reasons, and walks at the first
+    walks_max of them from a way whose sweep met its box: (sweeps' record, walks [(slab, angle, record)])"""
+    swept = []; walks = []
+    for s in sl:
+        sw = slab_sweeps23(s)
+        rec = {"kind": s["kind"], "at": [round(s["c"].x), round(s["c"].y), round(s["c"].z)], "half": [round(v) for v in s["e"]], "boxed": s["boxed"], "why": s["why"],
+               "mine_ways": sum(1 for x in sw if x["mine"]), "free_ways": sum(1 for x in sw if not x["hit"])}
+        swept.append(rec)
+        if s["boxed"] and len(walks) < walks_max:
+            way = next((x for x in sw if x["mine"] and not x["start_in"]), None)
+            if way: walks.append((s, way["ang"]))
+    return swept, walks
+
+
+def step_slabs23():
+    """the list of 2026-12-03 (the second), PR 2: "these slabs can be found in the dungeon. these slabs should have a collision layer"
+    (RD/RDList23b.cpp). The castle's saved start set (its boxes made in play from the saved instances, no rebuild) and a generated set (1,0):
+    each set's laid Debris listed with its box; close pictures of a few (slabs23_<set>_<n>); every boxed one met by her capsule swept at its
+    middle from eight ways (its own box from one way at least, no way through to its middle), every one without a box on a lane, a doorway or
+    a stair; she is walked at up to five a set and is held (never over its footprint, or standing on it); with rd.Slabs23 0 (ApplySlabs23
+    again) the sweeps meet no box and the same walks go over the footprints; the start set made again by a restart has the same boxes"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Slabs23 {v}")
+    S0 = I2(0, 0); S1 = I2(1, 0)
+    try:
+        yield from rwait(1.5)
+        if not g.is_section_generated(S1): g.generate_section_now(S1)
+        res["generated_built"] = yield from built(S1)
+        for nm, sc in (("start", S0), ("generated", S1)):
+            sec = g.get_section(sc); r_ = {}
+            summ, sl = slabs23(sec); r_["summary"] = summ
+            r_["by_kind"] = {k: sum(1 for s in sl if s["kind"] == k) for k in ("Debris", "Town.CharredBeam")}
+            # ---- pictures: a few, close (the dungeon's own light)
+            pics = []
+            for j, s in enumerate([x for x in sl if x["boxed"]][:2] + [x for x in sl if not x["boxed"]][:1]):
+                sw = slab_sweeps23(s); way = next((x for x in sw if not x["start_in"]), None)
+                a = way["ang"] if way else 0.0; rr = math.hypot(s["e"][0], s["e"][1]) + 120.0
+                st = V(s["c"].x + math.cos(a) * rr, s["c"].y + math.sin(a) * rr, s["c"].z - s["e"][2])
+                yaw = math.degrees(math.atan2(s["c"].y - st.y, s["c"].x - st.x))
+                put(st, yaw=yaw); G["pawn"].set_actor_hidden_in_game(True); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-28, yaw=yaw)); yield from rwait(1.0)
+                shot(f"slabs23_{nm}_{j}", "1920x1080"); yield from rwait(1.5)
+                pics.append({"file": f"mw_{TAG}_slabs23_{nm}_{j}.png", "boxed": s["boxed"], "at": [round(s["c"].x), round(s["c"].y)], "half": [round(v) for v in s["e"]]})
+            G["pawn"].set_actor_hidden_in_game(False)
+            r_["pictures"] = pics
+            swept, ws = slab_check23(sl, 5)
+            r_["swept"] = swept
+            walks = []
+            for s, a in ws:
+                w_ = yield from slab_walk23(s, a); walks.append(w_)
+            r_["walks"] = walks
+            # ---- without the boxes
+            cv(0); r_["off_boxed"] = sec.apply_slabs23(); yield from rwait(0.5)
+            r_["off_summary"] = slabs23(sec)[0]
+            off_mine = 0
+            for s in sl: off_mine += sum(1 for x in slab_sweeps23(s) if x["mine"])
+            r_["off_sweeps_mine"] = off_mine
+            offw = []
+            for s, a in ws:
+                w_ = yield from slab_walk23(s, a); offw.append(w_)
+            r_["off_walks"] = offw
+            cv(1); r_["on_again"] = sec.apply_slabs23()
+            res[nm] = r_
+        # ---- the start set activated again (a restart): the same boxes
+        yield from restart("Warrior"); g = G["gen"]; yield from rwait(1.0)
+        res["restart_summary"] = slabs23(g.get_section(S0))[0]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    def set_ok(r_):
+        sw = r_.get("swept", []); W_ = r_.get("walks", []); O_ = r_.get("off_walks", [])
+        bad_b = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and x["free_ways"] > 0]          # (passed through)
+        r_["no_verdict"] = sum(1 for x in sw if x["boxed"] and x["mine_ways"] == 0 and x["free_ways"] == 0)          # (every way met other things first)
+        bad_u = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
+        r_["bad_boxed"] = bad_b[:8]; r_["bad_unboxed"] = bad_u[:8]
+        return (r_.get("summary", {}).get("on") and r_.get("summary", {}).get("boxed", 0) >= 3 and not bad_b and not bad_u and r_["no_verdict"] * 4 <= len(sw)
+                and len(W_) >= 3 and all(w_["held"] for w_ in W_) and r_.get("off_boxed", 1) == 0 and r_.get("off_sweeps_mine", 1) == 0
+                and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_) and r_.get("on_again", 0) == r_.get("summary", {}).get("boxed", -1))
+    ok = ("error" not in res and set_ok(res.get("start", {})) and set_ok(res.get("generated", {}))
+          and res.get("restart_summary", {}).get("boxed") == res.get("start", {}).get("summary", {}).get("boxed"))
+    step_result("slabs23", ok, **res)
+
+
+STEPS["slabs23"] = step_slabs23
+
+
 # ================================================================================================ the list of 2026-12-03b (docs/improvements23.txt), PR 3: the cave's way out
 def step_caveexit23():
     """the list of 2026-12-03b: "in the wilderness caves, the exit of the cave should appear on both the large map and the mini map. in

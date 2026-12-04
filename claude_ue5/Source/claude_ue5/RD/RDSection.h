@@ -17,6 +17,16 @@ class UStaticMeshComponent;
 class UPointLightComponent;
 class UMaterialInterface;
 
+/** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
+bool RDPews23();
+/** the list of 2026-12-03 (the second), PR 1: a place and scale a mesh can be laid with: every number finite, the scale at least 1 % (a zero
+ *  or NaN scale makes a matrix the renderer cannot invert, and Lumen's cards assert on it) */
+inline bool RDLaySane23(const FVector& Loc, const FVector& Scale)
+{
+	return !Loc.ContainsNaN() && !Scale.ContainsNaN() && FMath::Abs(Loc.X) < 1e9 && FMath::Abs(Loc.Y) < 1e9 && FMath::Abs(Loc.Z) < 1e9
+		&& FMath::Abs(Scale.X) >= 0.01 && FMath::Abs(Scale.Y) >= 0.01 && FMath::Abs(Scale.Z) >= 0.01 && Scale.GetAbsMax() < 1000.0;
+}
+
 /** a fire that is heard in play: 0 torch, 1 brazier / cooking fire, 2 hearth */
 struct FRDFirePoint { FVector At; uint8 Kind; };
 
@@ -95,6 +105,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetContainerOpenAlpha(int32 Index) const;
 	/** the list of 2026-12-03, for the tests: the middle of a container's moving part (its lid or door) in the world, as it stands now */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FVector GetContainerPartMid22(int32 Index) const;
+	/** the list of 2026-12-03 (the second), PR 2 (RDList23b.cpp): a hidden box over every laid Debris and charred beam (rd.Slabs23), made in play
+	 *  from the section's instances after it is built or activated (the saved sets too); again when called. The number boxed */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") int32 ApplySlabs23();
+	/** its lines: "slabs23|on|laid|boxed|lane|door|stair|debris boxed|beams boxed", then each piece's
+	 *  "slab|<piece>|x|y|z|half x|half y|half z|yaw|boxed|<lane, door, stair, off or empty>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetSlabs23() const { return Slabs23Lines; }
+	TArray<FString> Slabs23Lines;
 	/** it was opened once: what it held was found (a wardrobe's two doors are one container). Kept by the generator, so a
 	 *  section dropped and generated again has its looted containers looted still; it never fills again */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsContainerLooted(int32 Index) const;
@@ -411,6 +428,13 @@ public:
 	/** a test's: the chapels' altars and pews as laid (by Furnish) */
 	struct FChapel15 { int32 Room = -1; FVector Altar = FVector::ZeroVector; TArray<FTransform> Pews; };
 	TArray<FChapel15> Chapels15;
+	/** the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): the cathedral's nave furnished once. The room whose chapel furnishing
+	 *  runs dry (its draws from the plan's stream made, its altar and pews not laid), -1 none; set by TownFurnish while it furnishes the
+	 *  cathedral with rd.Pews23 on */
+	int32 ChapelDry23 = -1;
+	/** the cathedral's one set of pews in its nave, each at its mesh's own size, in rows either side of the aisle facing the altar at the
+	 *  nave's front (the choir's end); recorded in Chapels15. In_ the way from the cathedral's door in. The pews laid */
+	int32 CathedralNave23(int32 BI, const FVector& In_);
 	/** the forges of the set (the list of 2026-11-10: the generator's ForgePieces where they stand) and the one put by the anvil */
 	TArray<FVector> ForgePoints;
 	void EnsureForge();
