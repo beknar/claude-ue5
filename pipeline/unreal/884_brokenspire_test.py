@@ -12971,7 +12971,7 @@ def nave23():
             for f_ in (0.3, 0.6, 0.85):
                 q = V(pw["c"].x + u[0] * sgn * hd * f_, pw["c"].y + u[1] * sgn * hd * f_, 0)
                 top = pw["c"].z + pw["hz"] + 60.0
-                h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, top), V(q.x, q.y, pw["c"].z - pw["hz"] - 20.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                h_ = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(q.x, q.y, top), V(q.x, q.y, pw["c"].z - pw["hz"] - 20.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 tt = h_.to_tuple() if h_ else None
                 if tt and tt[0] and tt[10] == pw["comp"]: zs.append(tt[4].z)
             tops[sgn] = max(zs) if zs else None
@@ -13031,8 +13031,8 @@ def step_pews23():
     front by the stair down; the record of the nave's pews the same number. The city built again with rd.Pews23 0 (a save and a load where she
     stands): the old two sets measured the same way (their overlaps, their sizes), and the town's containers in the same places both ways
     (the plan's stream kept); pictures of the nave both ways"""
-    g = G["gen"]; res = {}; quiet(True)
-    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Pews23 {v}")
+    refresh(); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(None, f"rd.Pews23 {v}")          # (no world: a load made the one held stale)
     def conts():
         S_ = section(); return sorted((round(q.x), round(q.y), round(q.z)) for q in (S_.get_container_location(i) for i in range(S_.get_num_containers())))
     def built():
@@ -13056,7 +13056,8 @@ def step_pews23():
         t0 = time.time()
         while time.time() - t0 < 40 and unreal.SystemLibrary.is_valid(old): yield
         yield from until_loaded(150); refresh()
-        return (yield from built())
+        r_ = yield from built(); refresh()          # (every world, generator and pawn read anew after the load: the ones held before are gone)
+        return r_
     def picture(N, tag):
         if not N or not N["altars"]: return None
         al = N["altars"][0]; mn, mx = N["min"], N["max"]; c = V((mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, 0)
@@ -13068,8 +13069,8 @@ def step_pews23():
         p_ = yield from shot_file19(f"pews23_{tag}"); G["pawn"].set_actor_hidden_in_game(False)
         return os.path.basename(p_) if p_ else None
     try:
-        g.set_town_hour(12.0)
-        st = str(g.get_wild_town_state()).split("|")
+        G["gen"].set_town_hour(12.0)
+        st = str(G["gen"].get_wild_town_state()).split("|")
         if not (len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1"): yield from to_vel_morrath()
         cv(1); res["built_s_new"] = yield from again()
         N = nave23()

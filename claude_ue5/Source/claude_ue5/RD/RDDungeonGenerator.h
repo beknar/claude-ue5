@@ -4490,6 +4490,9 @@ public:
 	bool FindNearestWildPlace(float X, float Y, float MaxKm, TFunctionRef<bool(const FRDWildPlace&, FVector2D&)> Match, FRDWildPlace& Out, FVector2D& OutAt) const;
 	/** a capsule at L (its middle) overlaps one of a laid ruin's colliding pieces */
 	bool WildRuinInPiece(const FRuinLaid& X, const FVector& L, float Radius, float HalfHeight) const;
+	/** the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): a point of a structure (metres) moved on along the way from From through it until it stands 1.5 m clear of every house the structure
+	 *  laid (Rec's pieces of the wild houses' table, their meshes' whole boxes): its traps, drawn round its middle, stood in the grown houses */
+	FVector2D OffHouses23(const FRuinLaid& Rec, const FVector2D& From, const FVector2D& At) const;
 	/** a kind's parts laid round O in the frame of Yaw (the layout language of RDWildRuin12.cpp), its containers kept looted under
 	 *  KeyBase + id x 8 + n, into Rec (the ruins' and the lairs' covers) */
 	void LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildRuinKind& K, const FVector2D& O, const FVector2D& Shore, float Yaw, FRandomStream& R, int64 KeyBase, FRuinLaid& Rec);

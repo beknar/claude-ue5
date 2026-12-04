@@ -11026,7 +11026,7 @@ def step_waystation23():
         return all(abs(sample(x + dx, y + dy)["h"] - s0["h"]) < 1.2 for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
     want = G.get("look_only") or ["waystation", "cabin", "village", "witchhut"]
     try:
-        yield from wait_ready(90)
+        yield from wait_ready(90); yield from rwait(5.0)
         for kd in want:
             r = {}
             f = str(g.find_wild_site(kd, "None", 0.0, 0.0, 150.0))
@@ -11040,7 +11040,10 @@ def step_waystation23():
                     if gentle(sx, sy): spot = (sx, sy); break
                 if spot: break
             spot = spot or (cx + 45.0, cy)
-            for mode in (0, 1):
+            # (each mode tried again once when F found no door: the first visit of a run met its house's door not yet in reach (a23w))
+            queue, retried = [0, 1], []
+            while queue:
+                mode = queue.pop(0)
                 m = {}
                 con(f"rd.Structures17 {mode}")
                 g.wild_drop_all(); g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(6.0 if mode else 3.0)          # (Closed: its inside lifted at 0.6 s and 4 s)
@@ -11073,7 +11076,7 @@ def step_waystation23():
                 if mode == 0 and hb:
                     # (a picture from 25 m out along the structure's front, the camera on the house)
                     h0 = hb[0]; px_, py_ = cx + 25.0 * math.cos(math.radians(yw)), cy + 25.0 * math.sin(math.radians(yw))
-                    put(V(px_ * 100.0, py_ * 100.0, 0), z=sample(px_, py_)["z"]); G["pawn"].get_movement_component().stop_movement_immediately()
+                    put(V(px_ * 100.0, py_ * 100.0, 0), z=g.wild_ground_z(V(px_ * 100.0, py_ * 100.0, 0))); G["pawn"].get_movement_component().stop_movement_immediately()
                     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(h0["c"].y - py_ * 100.0, h0["c"].x - px_ * 100.0)))); yield from rwait(1.5)
                     sn = f"waystation23_{kd}"; shot(sn, "1280x720"); m["shot"] = sn; yield from rwait(1.5)
                 hn = [h for h in hn if h["doors"] > 0]
@@ -11110,7 +11113,10 @@ def step_waystation23():
                                 if not up() and math.hypot(q.x - tgt.x, q.y - tgt.y) < 200.0: m["walked_out"] = True; break
                             yield from rwait(2.0)
                             m["out"] = {"level": wild17_state(), "up": up()}
+                if "door" not in str(m.get("prompt", "")) and mode not in retried:
+                    retried.append(mode); queue.insert(0, mode); r.setdefault("first_tries", {})[mode] = m; continue
                 r["modes"][mode] = m
+            r["retried"] = retried
             res["kinds"][kd] = r
     except Exception as e_:
         import traceback
