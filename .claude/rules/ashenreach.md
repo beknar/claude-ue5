@@ -31,3 +31,9 @@ The city is a wilderness town on `brokenspire` with the forge plan (`FRDWildTown
 - **A kind's own look**: `FRDMonsterDef::Material` (every slot); the iron golem and colossus wear Junkyard's rusted gear metal (reads very dark in the hall's light).
 - **Weights, not lists**: the castle's 56 kinds stay (other stages name them: ranged set-ups, the balance's kits); their weight in each tier is cut so the machines' weight is twice theirs together. `895` keeps itself idempotent: it drops the machines by name and works the castle's weights out from the machines' again.
 - **Tier 1 in the plain pieces read as Mistward Castle's great hall** (banners, throne): tiers 1 and 2 are the Foundry theme; the saved start section still has the castle's furniture.
+
+## The list of 2026-12-03b (list 23: `RD/RDList23e.cpp`, `RD/RDList23d.cpp`, `959 guards`, `884 shimmer23,guards23`)
+
+- **A particle system with no collision module flies through walls**: the square's forges' sparks (`NS_sparks`) streaked over the walls and roofs round them; that was the "shimmer with particle effects". Within 6 m of a wall only the casting hall's ten indoor forges lost theirs and the square's four streaked the whole side view: every forge within `rd.ForgeSparkNear23` (25 m) of a wall (`rd.ForgeFx23`).
+- **A map of the blinking pixels shows what moves**: the lights' 7 and 19 Hz flicker was the first suspect, and turning it down changed nothing; the map showed the flame and the sparks' streaks. A measure of the wall must keep the flame out of its picture (the camera 35 degrees off the forge).
+- **A dungeon's guards are its own kinds by name** (`guards23.json`, `959 guards` asserting each is a monster with a mesh), at its first game tier; the hall's quest goal "guards" is Brokenspire's and counts Brokenspire's dead only.
