@@ -9,6 +9,7 @@
 #include "RD/RDWild.h"
 #include "RD/RDTown.h"
 #include "RD/RDMonster.h"
+#include "RD/RDSection.h"          // (RDLaySane23)
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -97,7 +98,7 @@ namespace
 		OutXf = FTransform(FRotator(0.f, Yaw, 0.f), W, Sc);
 		const FVector Ctr = OutXf.TransformPosition(Bc);
 		const FVector Sz = Be * 2.f * Sc.GetAbs();
-		OutCol = FTransform(FRotator(0.f, Yaw, 0.f), Ctr, FVector(FMath::Max(Sz.X, MinT), FMath::Max(Sz.Y, MinT), Sz.Z) / 100.f);
+		OutCol = FTransform(FRotator(0.f, Yaw, 0.f), Ctr, FVector(FMath::Max(Sz.X, MinT), FMath::Max(Sz.Y, MinT), FMath::Max(Sz.Z, 5.f)) / 100.f);
 		return Need;
 	}
 
@@ -114,6 +115,13 @@ namespace
 	UStaticMeshComponent* RDL22fMesh(ARDWildChunk* C, USceneComponent* Parent, UStaticMesh* M, const FTransform& T, bool bWorld, bool bCollide, bool bHidden, UMaterialInterface* Mat, FName Tag)
 	{
 		if (!C || !M || !Parent) return nullptr;
+		// (the list of 2026-12-03 (the second), PR 1: never a zero or NaN scale or place: a matrix the renderer cannot invert, and Lumen's cards
+		// assert on it (the editor crashed by the palisaded villages: each burst of InverseFast errors came 20 ms after a palisade was laid))
+		if (!RDLaySane23(T.GetLocation(), T.GetScale3D()) || T.GetRotation().ContainsNaN())
+		{
+			UE_LOG(LogRDList22f, Warning, TEXT("RDPALISADE22 %s (%s) not laid: place %s scale %s"), *M->GetName(), *Tag.ToString(), *T.GetLocation().ToString(), *T.GetScale3D().ToString());
+			return nullptr;
+		}
 		UStaticMeshComponent* Sm = NewObject<UStaticMeshComponent>(C);
 		Sm->SetStaticMesh(M);
 		Sm->SetupAttachment(Parent);
@@ -577,7 +585,7 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 				// monsters while it is shut; the leaf's own pieces collide with nothing)
 				const float Z0 = FMath::Min(0.f, (float)DLb.Min.Z), Z1 = (float)DLb.Max.Z;
 				const FVector Ct = DLb.GetCenter(), Sz = DLb.GetSize();
-				RDL22fMesh(C, Pv, TerraceCube15, FTransform(FQuat::Identity, FVector(Ct.X, Ct.Y + DHl, (Z0 + Z1) * 0.5f), FVector(FMath::Max((float)Sz.X, 25.f), (float)Sz.Y, Z1 - Z0) / 100.f),
+				RDL22fMesh(C, Pv, TerraceCube15, FTransform(FQuat::Identity, FVector(Ct.X, Ct.Y + DHl, (Z0 + Z1) * 0.5f), FVector(FMath::Max((float)Sz.X, 25.f), FMath::Max((float)Sz.Y, 5.f), FMath::Max(Z1 - Z0, 5.f)) / 100.f),
 					false, true, true, nullptr, TEXT("RDPalisadeLeaf22"));
 				ARDWildChunk::FDoor Dr;
 				Dr.Pivot = Pv;

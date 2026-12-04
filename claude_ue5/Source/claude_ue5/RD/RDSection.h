@@ -19,6 +19,13 @@ class UMaterialInterface;
 
 /** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
 bool RDPews23();
+/** the list of 2026-12-03 (the second), PR 1: a place and scale a mesh can be laid with: every number finite, the scale at least 1 % (a zero
+ *  or NaN scale makes a matrix the renderer cannot invert, and Lumen's cards assert on it) */
+inline bool RDLaySane23(const FVector& Loc, const FVector& Scale)
+{
+	return !Loc.ContainsNaN() && !Scale.ContainsNaN() && FMath::Abs(Loc.X) < 1e9 && FMath::Abs(Loc.Y) < 1e9 && FMath::Abs(Loc.Z) < 1e9
+		&& FMath::Abs(Scale.X) >= 0.01 && FMath::Abs(Scale.Y) >= 0.01 && FMath::Abs(Scale.Z) >= 0.01 && Scale.GetAbsMax() < 1000.0;
+}
 
 /** the list of 2026-12-03 (the second), PR 6 (RDList23f.cpp; docs/improvements23_plan.md): rd.Plans23, Heaven's buildings planned as several
  *  rooms after the reference drawings, their footprints by kind (1); 0 every building one room and the footprints of before */
@@ -538,6 +545,8 @@ public:
 	 *  each tick: Heaven's textures' origin (MPC_HV23, rd.HvOrigin23), the asphalt's old material (rd.HvAsphalt23 0), the forges' lights and
 	 *  sparks (rd.ForgeLights23, rd.ForgeFx23) */
 	void ForgeLight23(UPointLightComponent* L);
+	/** the distance (cm) from a world point to the nearest building tile within 25 m (1e9: none) */
+	float WallDist23(const FVector& World) const;
 	void Shimmer23Tick(float Now);
 	float Shimmer23Next = 0.f;
 	/** for the tests: "shimmer23|<origin x>|<origin y>|<asphalt comps old>|<asphalt comps>|<forge lights>|<near>|<shadowless>|<sparks shown>|<sparks>" */

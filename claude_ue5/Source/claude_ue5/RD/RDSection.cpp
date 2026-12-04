@@ -2529,6 +2529,7 @@ void ARDSection::BeginPlay()
 
 void ARDSection::Destroyed()
 {
+	RDHvPoolRelease23(this);          // (the list of 2026-12-03b, PR 5: Heaven's raised streaming pool put back)
 	for (ARDMonster* M : SpawnedMonsters) if (M) M->Destroy();
 	SpawnedMonsters.Reset();
 	for (AActor* A : OtherActors) if (A) A->Destroy();
