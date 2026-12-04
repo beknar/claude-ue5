@@ -166,6 +166,8 @@ SVC23 = {
     "CashMonitor": ("/Game/Movie_Theatre/Meshes/SM_Cash_Monitor", 0, None, False),
     "Produce": ("/Game/Gas_Station/Meshes/SHelf/SM_shelf_01", 0, "y", True),
     "Dryer": ("/Game/Modern_Veterinary/Meshes/SM_Dryier", 0, None, True),
+    # (the barracks' single bed: the town's Heaven.Bed is a double, and two did not fit a 3 m room side by side (the integrated build's test))
+    "Bed": ("/Game/Seating_Bedding_Kit/Assets/MM00459-Small_Bed/SM_MM00459-Small_Bed_fbx", 0, "x", True),
 }
 
 

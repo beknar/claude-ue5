@@ -231,8 +231,10 @@ bool ARDSection::FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23&
 			else AddSeg(1, 0, W, 1);
 		}
 		const int32 FrontEnd = Segs.Num();
-		if (Cl > 0) AddSeg(2, Pb.bCore ? FMath::Max(Cr0, 4) : Cr0, Cr1, -1);
-		if (Crr > 0) AddSeg(3, (Pb.bCore && W - Crr <= 3) ? FMath::Max(Cr0, 4) : Cr0, Cr1, -1);
+		// (a side band leaves the open room's first and last rows free: the back and front bands' corner rooms open onto them (the integrated
+		// build's clinic, 7 deep and 4 wide, found no plan: its corner exam room and staff break were shut in by the side rooms))
+		if (Cl > 0) AddSeg(2, Pb.bCore ? FMath::Max(Cr0 + 1, 4) : Cr0 + 1, Cr1 - 1, -1);
+		if (Crr > 0) AddSeg(3, (Pb.bCore && W - Crr <= 3) ? FMath::Max(Cr0 + 1, 4) : Cr0 + 1, Cr1 - 1, -1);
 		auto DepthOf = [&](int32 Band) { return Band == 0 ? Cr0 : Band == 1 ? Fd : Band == 2 ? Cl : Crr; };
 		// (the units: the back's, then the front's, as one list)
 		TArray<const FRDSvcUnit23*> All;
@@ -376,6 +378,33 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 		return true;
 	};
 	auto TileC = [&](const FIntPoint& T) { return FVector2D((T.X + 0.5f) * M, (T.Y + 0.5f) * M); };
+	// (the tiles a piece blocks for the town's paths (the ground floor only): those it stands on by 60 cm or more each way (less its 15 cm),
+	// never a kept way's (the integrated build's bank: its 311 cm teller desk blocked the lobby's only row beside its tile, and the break room,
+	// the safe deposit and the vault had no path))
+	auto BlockPlan = [&](const FVector2D& Cu, const FVector2D& H)
+	{
+		if (K != 0) return;
+		const FBox2D Bx(Cu - H + FVector2D(15.f), Cu + H - FVector2D(15.f));
+		if (Bx.Min.X >= Bx.Max.X || Bx.Min.Y >= Bx.Max.Y) return;
+		for (int32 A = FMath::Max(0, FMath::FloorToInt(Bx.Min.X / M)); A <= FMath::Min(D - 1, FMath::FloorToInt(Bx.Max.X / M)); ++A)
+			for (int32 Bb = FMath::Max(0, FMath::FloorToInt(Bx.Min.Y / M)); Bb <= FMath::Min(W - 1, FMath::FloorToInt(Bx.Max.Y / M)); ++Bb)
+			{
+				if (S.Keep.Contains(FIntPoint(A, Bb))) continue;
+				const float Ou = FMath::Min(Bx.Max.X, (A + 1) * M) - FMath::Max(Bx.Min.X, A * M), Ov = FMath::Min(Bx.Max.Y, (Bb + 1) * M) - FMath::Max(Bx.Min.Y, Bb * M);
+				if (Ou < 60.f || Ov < 60.f) continue;
+				const FIntPoint Lt = PlanTile23(B, P, A, Bb);
+				if (In(Lt)) Blocked[Idx(Lt)] = 1;
+			}
+	};
+	if (K == 0 && R == 0)
+	{
+		// (the plan's desk tile (a clerk's, a counter's) blocked for the town's paths: the plan's ways go round it, the town's walked through its
+		// keeper (the integrated build's shop 30: her body stopped 6 m short of the stock room); every kept way and doorway an access footprint,
+		// so that no bed is made on it (AddTownBed reads the footprints: the keepers' beds stood in the shops' and the gear shop's ways))
+		if (S.Desk.X >= 0) { const FIntPoint Lt = PlanTile23(B, P, S.Desk.X, S.Desk.Y); if (In(Lt)) Blocked[Idx(Lt)] = 1; }
+		for (const FIntPoint& T : S.Keep)
+			AddFoot(PlanW(TileC(T).X, TileC(T).Y), PlanYaw23(B, P, 0.f), FVector2D(M - 20.f, M - 20.f), true, TEXT("Keep23"));
+	}
 	// (the room's doorway: its tile in the room and the way into it)
 	const FRDPlanDoor23* Dr0 = nullptr;
 	for (const FRDPlanDoor23& Dr : S.Doors) if (Dr.Ra == R) { Dr0 = &Dr; break; }
@@ -461,7 +490,12 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 				float U, V, Th;
 				if (!WallPos(Nm, Sl.Key, Sl.Value, Off, U, V, Th) || !FreeAt(Nm, U, V, Th, true)) continue;
 				const int32 C0 = Containers.Num();
-				if (!AddContainer(Nm, PlanW(U, V), PlanYaw23(B, P, Th), BoxKind)) continue;
+				// (AddContainer blocks the tiles it touches by its own rule: the plan's kept ways put back as they were)
+				TArray<TPair<int32, uint8>> KeptWas;
+				if (K == 0) for (const FIntPoint& T : S.Keep) { const FIntPoint Lt = PlanTile23(B, P, T.X, T.Y); if (In(Lt)) KeptWas.Add(TPair<int32, uint8>(Idx(Lt), Blocked[Idx(Lt)])); }
+				const bool bLaid = AddContainer(Nm, PlanW(U, V), PlanYaw23(B, P, Th), BoxKind);
+				for (const TPair<int32, uint8>& Kw : KeptWas) Blocked[Kw.Key] = Kw.Value;
+				if (!bLaid) continue;
 				FVector2D H; HalfOf(Nm, Th, H);
 				Kit.Used.Add(FBox2D(FVector2D(U, V) - H, FVector2D(U, V) + H));
 				Log(Nm, Containers.Num() > C0 ? TEXT("container") : TEXT("box"), U, V);
@@ -484,11 +518,11 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 		const FVector Mid = PlanW(U, V);
 		const FVector At = Mid - FVector(Fc0.X, Fc0.Y, 0.f);
 		if (!AddPiece(Nm, FTransform(FRotator(0.f, Yaw, 0.f), At))) return Ct;
-		MarkBlocked(Mid, Yaw, Sz, true);
 		if (K == 0) AddFoot(Mid, Yaw, Sz, false, Nm);
 		FVector2D H; const int32 Q = ((FMath::RoundToInt(Theta / 90.f) % 4) + 4) % 4;
 		H = Q % 2 == 0 ? Sz * 0.5f : FVector2D(Sz.Y, Sz.X) * 0.5f;
 		Kit.Used.Add(FBox2D(FVector2D(U, V) - H, FVector2D(U, V) + H));
+		BlockPlan(FVector2D(U, V), H);
 		const FVector Fw = FRotator(0.f, Yaw, 0.f).Vector();
 		Ct.bOk = true; Ct.At = At; Ct.Fc = Mid; Ct.Yaw = Yaw; Ct.Sz = Sz;
 		Ct.KeeperAt = Mid - Fw * (Sz.X * 0.5f + 50.f);
@@ -716,13 +750,13 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 			const FVector Ck = Inside + Across * (Side * 130.f);
 			const float CkYaw = In_.Rotation().Yaw + (Side > 0.f ? 180.f : 0.f);
 			AddPiece(TEXT("Heaven.Checkout21"), FTransform(FRotator(0, CkYaw, 0), Ck));
-			MarkBlocked(Ck, CkYaw, FVector2D(180.f, 70.f));
 			{
 				// (its box in the plan: 260 cm in from the door's tile's middle, 130 aside toward the clerk's side)
 				const FVector Bw = PlanPoint23(B, P, 0.f, 1.f, 0.f) - PlanPoint23(B, P, 0.f, 0.f, 0.f);
 				const float SideB = FVector::DotProduct(Bw, Across * Side) > 0.f ? 1.f : -1.f;
 				const FVector2D Cp((D - 0.5f) * M - 260.f, (Db + 0.5f) * M + SideB * 130.f);
 				Kit.Used.Add(FBox2D(Cp - FVector2D(90.f, 35.f), Cp + FVector2D(90.f, 35.f)));
+				BlockPlan(Cp, FVector2D(90.f, 35.f));          // (the door's column beside it kept: ShopFurnish21's MarkBlocked left it as the room's lane)
 				Log(TEXT("Heaven.Checkout21"), TEXT("counter"), Cp.X, Cp.Y);
 			}
 			SpotAdd(TS_Counter, Ck, (-In_).Rotation().Yaw);
@@ -900,7 +934,11 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 		}
 		else if (Rm.Role == PR23_Dorm)
 		{
-			// (two beds, heads to the far wall; a desk; two lockers by the door)
+			// (two single beds side by side, heads to the far wall; a desk; two lockers by the door. The town's bed is a double (Heaven.Bed,
+			// 908's): the integrated build's rooms of 3 m held one each. The single bed (959 pieces9's Heaven.Svc23.Bed) is recorded among the
+			// town's beds as AddPiece records a "Bed"; the double where it is missing)
+			const bool bSingle = Pc(TEXT("Heaven.Svc23.Bed")) != nullptr;
+			const FName BedNm = bSingle ? FName(TEXT("Heaven.Svc23.Bed")) : FName(TEXT("Bed"));
 			int32 Beds = 0;
 			for (int32 I = 0; I < Slots.Num() && Beds < 2; ++I)
 			{
@@ -909,7 +947,9 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 				{
 					if (Beds >= 2) break;
 					float U, V, Th;
-					if (WallPos(TEXT("Bed"), Sl.Key, Sl.Value, Off, U, V, Th) && Kit.Against(TEXT("Bed"), Sl.Key, Sl.Value, Off, 0.f)) { Log(TEXT("Bed"), TEXT("against"), U, V); ++Beds; }
+					if (!WallPos(BedNm, Sl.Key, Sl.Value, Off, U, V, Th) || !Kit.Against(BedNm, Sl.Key, Sl.Value, Off, 0.f)) continue;
+					Log(TEXT("Bed"), TEXT("against"), U, V); ++Beds;
+					if (bSingle && Generator->bTown) { FTownBed Bd; Bd.At = PlanW(U, V); Bd.Yaw = PlanYaw23(B, P, Th); Bd.Bld = BI; TownBeds.Add(Bd); }
 				}
 			}
 			OnWalls(TEXT("Heaven.Desk23"), 1, false, { 0.f, 0.6f, -0.6f });
