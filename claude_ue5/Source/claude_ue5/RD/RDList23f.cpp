@@ -143,7 +143,7 @@ bool ARDSection::FitPlan23(int32 BI, FRDBldPlan23& P) const
 	// (PR 6: the offices. PRs 8 and 9 add their fitters here: the houses and apartment buildings (TK_Home by Home23), the hotel (TK_Tavern),
 	// the clinic (TK_Healer), the bank (TK_Storehouse), the market and shops (TK_Store, TK_Shop), the gear shop (TK_Smithy), the barracks)
 	if (B.Kind == TK_Home || B.Kind == TK_Tavern) return FitHomes23(BI, P);          // (PR 8: RDList23g.cpp)
-	if (B.Kind != TK_Office || B.State != 0) return false;
+	if ((B.Kind != TK_Office && !RDServiceKind23(B.Kind)) || B.State != 0) return false;          // (PR 9: Heaven's services, RDList23h.cpp)
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;
 	const int32 Ny = B.DoorSide < 2 ? B.Max.Y - B.Min.Y : B.Max.X - B.Min.X;
@@ -166,6 +166,8 @@ bool ARDSection::FitPlan23(int32 BI, FRDBldPlan23& P) const
 		FRDPlanStorey23 S;
 		Pb.bEntry = K == 0;
 		const bool bData = K > 0 && B.Storeys >= 3 && ((B.Seed >> (3 + K)) & 3u) == 0u;
+		if (RDServiceKind23(B.Kind)) { if (!FitService23(BI, P, Pb, S)) return false; }          // (PR 9: Heaven's services, RDList23h.cpp)
+		else
 		if (!RDFitOffice23(Pb, bData, S) && (!bData || !RDFitOffice23(Pb, false, S))) return false;
 		P.Storeys.Add(MoveTemp(S));
 	}
@@ -508,6 +510,9 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 	};
 	FRDPlanFurn23 Cx8{ BI, K, Z, Top, M, D, W, &P, &S, Put, Against, WidAt, WallSide, Free8, Block8, WallBox };
 	// ---- PR 8 end
+	// (PR 9: these helpers as Heaven's services' furnishing sees them (RDList23h.cpp))
+	auto WidAt23 = [&](int32 A, int32 Bb) { return WidAt(A, Bb); };
+	const FRDPlanKit23 Kit23{ Put, Against, WallSide, TilesOf, Desk, Inside, WidAt23, Used, Zones };
 	int32 Reception = 0, Pods = 0;
 	for (int32 R = 0; R < S.Rooms.Num(); ++R)
 	{
@@ -679,7 +684,9 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 					if (Against(N_ % 2 ? TEXT("Heaven.StorageShelving23") : TEXT("Heaven.ServerRack23"), T, Sd, 0.f)) { ++N_; break; }
 			break;
 		}
-		default: FurnishHomeRole23(Cx8, R); break;          // (PR 8: the homes' and hotel's roles, RDList23g.cpp)
+		default:          // (PR 8: the homes' and hotel's roles, RDList23g.cpp; PR 9: Heaven's services' rooms, RDList23h.cpp)
+			if (TownBlds[BI].Kind == TK_Home || TownBlds[BI].Kind == TK_Tavern) FurnishHomeRole23(Cx8, R); else FurnishService23(BI, K, R, Kit23);
+			break;
 		}
 		// ---- the room's light: the ceiling's panels every other tile; on the ground floor a steady white light a room (the open room one per
 		// four of its tiles), the storeys over it lit through their windows by the panels as before

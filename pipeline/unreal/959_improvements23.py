@@ -15,8 +15,12 @@
     959_improvements23.py homes    PR 8 on brokenspire: the homes' and hotel's pieces (C++ RD/RDList23g.cpp): the Motel prop pack's bathtub,
         washer and dryer as Heaven.Bathtub23, Heaven.Washer23, Heaven.Dryer23 (turned front to +X, centred, on z 0, colliding); prints the sizes
         of the other pieces the plans use. After 959 pieces; then 869.
+    959_improvements23.py pieces9  PR 9 on brokenspire: the services' pieces from the packs as "Heaven.Svc23.<name>" (C++ RD/RDList23h.cpp: the
+        clinic's exam and lab, the bank's ATM, the gear shop's car lift and car, the market's coolers, counter and produce, the barracks'
+        showers and dryers...), each turned front to +X about its box's middle on z 0; a mesh with no simple collision given a box. Then 869.
 Run on the editor with any level open (it opens brokenspire and saves it)."""
 import os, sys, json, gc
+import math
 import unreal
 
 ARGS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
@@ -187,8 +191,94 @@ def homes():
     del g, pcs, got
 
 
+# ================================================================================================ PR 9: the services' pieces
+# (each pack mesh as "Heaven.Svc23.<name>": (its path, the turn that brings its front to +X, the long axis wanted along Y (counters, benches,
+# lab tables) or none, collision). The fronts are the packs' as read from their names and bounds, not yet pictured: 959 pieces9 prints each
+# piece's size so a wrong turn shows as a long X where Y was wanted)
+SVC23 = {
+    # (its long side along a wall: across a one-tile exam room it found no place clear of the doorway (round d23: none laid))
+    "ExamTable": ("/Game/Modern_Veterinary/Meshes/Assets/SM_VC_OperatingTable_01", 0, "y", True),
+    "LabTable": ("/Game/Modern_Veterinary/Meshes/Assets/SM_VC_LabTable_01", 0, "y", True),
+    "Microscope": ("/Game/Modern_Veterinary/Meshes/SM_Microscope", 0, None, False),
+    "MedCabinet": ("/Game/Abandoned_Hospital/Meshs/Props/SM_MedicalCabinet_01a", 0, "y", True),
+    "WaitBench": ("/Game/Modern_Veterinary/Meshes/Assets/SM_VC_Bench_01", 0, "y", True),
+    "ATM": ("/Game/City_Assets_Kit/Assets/MM00319_Standing_ATM/SM_MM00319_Standing_ATM_fbx", 0, None, True),
+    "Vending": ("/Game/City_Assets_Kit/Assets/MM00200-Drinks_Vending_Machine/SM_MM00200-Drinks_Vending_Machine_fbx", 0, "y", True),
+    "CarLift": ("/Game/CarMechanicShop/Meshes/Assets/SM_Carlifter_higharm", 0, "x", True),
+    "WorkCar": ("/Game/CarMechanicShop/Meshes/Assets/SM_WorkCar_01", 0, "x", False),
+    "ToolChest": ("/Game/CarMechanicShop/Meshes/Assets/SM_Toolbox_01", 0, "y", True),
+    "TireMachine": ("/Game/CarMechanicShop/Meshes/Assets/SM_TireMachine", 0, None, True),
+    "Compressor": ("/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Compressor", 0, None, True),
+    "Shower": ("/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Shower", 0, None, False),
+    "Cooler": ("/Game/Movie_Theatre/Meshes/SM_Drink_Fridge_Full", 0, "y", True),
+    "Freezer": ("/Game/Movie_Theatre/Meshes/SM_Drink_Fridge", 0, "y", True),
+    "Counter": ("/Game/Movie_Theatre/Meshes/SM_Counter_Straight", 0, "y", True),
+    "CashMonitor": ("/Game/Movie_Theatre/Meshes/SM_Cash_Monitor", 0, None, False),
+    "Produce": ("/Game/Gas_Station/Meshes/SHelf/SM_shelf_01", 0, "y", True),
+    "Dryer": ("/Game/Modern_Veterinary/Meshes/SM_Dryier", 0, None, True),
+    # (the barracks' single bed: the town's Heaven.Bed is a double, and two did not fit a 3 m room side by side (the integrated build's test))
+    "Bed": ("/Game/Seating_Bedding_Kit/Assets/MM00459-Small_Bed/SM_MM00459-Small_Bed_fbx", 0, "x", True),
+}
+
+
+def pieces9():
+    """PR 9 on brokenspire: the services' pieces from the packs (Hospital_VOL1's and Modern_Veterinary's exam and lab, City_Assets_Kit's ATM
+    and vending machine, CarMechanicShop's lift, car, tool chest and tyre machine, BicycleRepairShop's compressor and shower, Movie_Theatre's
+    coolers and counter, Gas_Station's produce shelf, Modern_Veterinary's dryer) as "Heaven.Svc23.<name>": each turned so that its front is +X
+    (and its long side along Y where a counter's is), its box's middle on the origin, its floor on z 0; the size its turned box. A mesh with no
+    simple collision is given a box (the pack's own asset: never committed). Then 869"""
+    open_map()
+    world = ues.get_editor_world()
+    g = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RDDungeonGenerator))
+    pcs = g.get_editor_property("pieces")
+    sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    for n, (path, front, long_axis, coll) in SVC23.items():
+        mesh = unreal.load_asset(path)
+        assert mesh, f"959 pieces9: no {path}"
+        b = mesh.get_bounding_box()
+        sx, sy, sz = b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z
+        yaw = front
+        # (the long side where it is wanted: a quarter turn more when the mesh's lies the other way)
+        if long_axis == "y" and sx > sy * 1.15: yaw += 90
+        if long_axis == "x" and sy > sx * 1.15: yaw += 90
+        q = yaw % 180 != 0
+        cx, cy = (b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5
+        # (by name: Rotator's places are roll, pitch, yaw; Rotator(0, yaw, 0) pitched every turned piece onto its side (round d23: the medical
+        # cabinets stood in the exam rooms' doorways))
+        rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw))
+        # (the middle turned, then taken back so that the turned box stands about the origin on z 0)
+        ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        mid = unreal.Vector(cx * ca - cy * sa, cx * sa + cy * ca, 0)          # (Rotator has no rotate_vector in Python)
+        p = unreal.RDPiece(); p.mesh = mesh
+        p.adjust = unreal.Transform(location=unreal.Vector(-mid.x, -mid.y, -b.min.z), rotation=rot, scale=unreal.Vector(1, 1, 1))
+        p.size = unreal.Vector(sy if q else sx, sx if q else sy, sz)
+        p.collision = coll
+        if coll:
+            try:
+                if sms.get_simple_collision_count(mesh) == 0:
+                    sms.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX)
+                    unreal.EditorAssetLibrary.save_loaded_asset(mesh)
+                    REPORT.append(f"pieces9: {n}: {mesh.get_name()} had no simple collision: a box added")
+            except Exception as e:
+                REPORT.append(f"pieces9: {n}: collision not read ({e})")
+        pcs[unreal.Name(f"Heaven.Svc23.{n}")] = p
+        REPORT.append(f"pieces9: Heaven.Svc23.{n} <- {mesh.get_name()} turned {yaw}, size {round(p.size.x)} x {round(p.size.y)} x {round(p.size.z)}, collision {coll}")
+    g.set_editor_property("pieces", pcs)
+    got = g.get_editor_property("pieces")
+    for n in SVC23:
+        q_ = got.get(unreal.Name(f"Heaven.Svc23.{n}"))
+        assert q_ and q_.mesh, f"959 pieces9: Heaven.Svc23.{n} not on brokenspire after writing"
+    # (the pieces the services take from the other stages: there before the town is built)
+    for n in ("Heaven.Fountain", "Heaven.Town.StashChest", "Heaven.Forge", "Heaven.Anvil", "Heaven.QuenchTub", "Heaven.Reception22", "Heaven.Reception23",
+              "Heaven.Checkout21", "Heaven.Bed", "Heaven.Wardrobe", "Heaven.Toilet23", "Heaven.Sink23", "Heaven.LunchTable23"):
+        if not (got.get(unreal.Name(n)) and got.get(unreal.Name(n)).mesh): REPORT.append(f"pieces9: WARNING no {n} on brokenspire (946 / 957 / 959 pieces first)")
+    g.modify(); les.save_current_level()
+    del g, pcs, got
+
+
 if "pieces" in ARGS: pieces()
 if "homes" in ARGS: homes()
+if "pieces9" in ARGS: pieces9()
 if "guards" in ARGS: guards()
 for r in REPORT: print("959", r)
 unreal.log("959 done: " + " | ".join(REPORT)[:3000])
