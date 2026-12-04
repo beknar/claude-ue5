@@ -2940,7 +2940,19 @@ public:
 	void BuildTower24();
 	void FurnishTower24(int32 Ri);
 	void BeginTower24();
-	struct FRoom24 { int32 Floor = 0; FIntPoint Min = FIntPoint::ZeroValue, Max = FIntPoint::ZeroValue; uint8 Kind = 0; FIntPoint DoorCell = FIntPoint::ZeroValue; int32 DoorDir = 0; int32 Props = 0; };
+	/** (the list of 2026-12-03 (the second), PR 6: a room that opens off another has a second doorway (Door2Dir -1 none); its place in the office
+	 *  drawings (Role23: "reception", "conference A", "office", "restroom women", ...); bDoor23 its doorway set by the plan) */
+	struct FRoom24 { int32 Floor = 0; FIntPoint Min = FIntPoint::ZeroValue, Max = FIntPoint::ZeroValue; uint8 Kind = 0; FIntPoint DoorCell = FIntPoint::ZeroValue; int32 DoorDir = 0; int32 Props = 0;
+		FIntPoint Door2Cell = FIntPoint(-1, -1); int32 Door2Dir = -1; FString Role23; bool bDoor23 = false; };
+	/** the list of 2026-12-03 (the second), PR 6 (RDTower24.cpp): an office floor (and the datacentre floor) planned after office-floor1.jpg and
+	 *  offoce-floor2.jpg round the core: the reception and lift lobby before the lifts, the women's and men's restrooms against the core's blank
+	 *  side, conference rooms at the corners, private offices along the windows, the cubicle area (a second one on larger floors), the break room
+	 *  and the electrical / server closet; rd.Plans23 0: the bands of before */
+	void PlanTowerFloor23(int32 K, bool bData, TArray<int32>& G, FRandomStream& R, TFunctionRef<int32(int32, int32, int32, int32, uint8)> AddRoom);
+	/** for the tests: each room of the tower's floors with its way from the local lift's door, cell by cell through the open floor and its
+	 *  doorway: "room23|<i>|<floor>|<kind>|<role>|<x>|<y>|<z>" then "route23|<i>|<x>,<y>;<x>,<y>;..." (world, the floor's height in the room line);
+	 *  "lift23|<x>|<y>" the local lift's door's way out on every floor */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetTowerPlan23() const;
 	struct FTowerLift24
 	{
 		bool bExpress = false; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector, Door = FVector::ZeroVector; TArray<float> Floors;

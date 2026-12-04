@@ -20,6 +20,35 @@ class UMaterialInterface;
 /** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
 bool RDPews23();
 
+/** the list of 2026-12-03 (the second), PR 6 (RDList23f.cpp; docs/improvements23_plan.md): rd.Plans23, Heaven's buildings planned as several
+ *  rooms after the reference drawings, their footprints by kind (1); 0 every building one room and the footprints of before */
+bool RDPlans23On();
+/** a planned room's use. PR 6 lays the offices' (office-floor1 / offoce-floor2); PRs 8 and 9 add the homes', apartments', hotel's and
+ *  services' plans and their furnishing under the same roles (RDPlanRoleName23 names them for the tests) */
+enum ERDPlanRole23 : uint8
+{
+	PR23_None = 0, PR23_Open, PR23_Lobby, PR23_Reception, PR23_Cubicles, PR23_Conference, PR23_Office, PR23_Restrooms, PR23_Break, PR23_Closet, PR23_Data,
+	PR23_Garage, PR23_Entry, PR23_Living, PR23_Kitchen, PR23_Dining, PR23_Bedroom, PR23_Bath, PR23_Laundry, PR23_Corridor, PR23_Unit, PR23_GuestRoom,
+	PR23_Exam, PR23_Waiting, PR23_Lab, PR23_Vault, PR23_Teller, PR23_Sales, PR23_Stock, PR23_Bay, PR23_Parts, PR23_DayRoom, PR23_Latrine, PR23_Showers,
+	PR23_Dorm, PR23_Count
+};
+const TCHAR* RDPlanRoleName23(uint8 Role);
+/** a plan's room on a building's tiles, in the plan's own coordinates: a along the building's depth (0 at its back wall, D - 1 its door's
+ *  row), b across it (0 at the side the stair core takes: the side away from the door's half), max exclusive. A storey's room 0 is its
+ *  open room (the circulation: the reception and cubicle area, a lobby, a corridor), the whole footprint less the rooms laid over it.
+ *  Via: the room it opens off (0 the open room; PRs 8-9: a bath off a bedroom); bSplit: two doors on one side and a partition between them
+ *  (the women's and men's restrooms of one room); Section: its room in the section (the ground floor's), -1 none */
+struct FRDPlanRoom23 { FString Name; uint8 Role = 0; int32 A0 = 0, A1 = 0, B0 = 0, B1 = 0; int32 Via = 0; bool bSplit = false; int32 Section = -1; };
+/** a doorway between two of a storey's rooms (Rb 0 the open room), its tiles in the plan's coordinates (Ta in Ra, Tb in Rb) */
+struct FRDPlanDoor23 { int32 Ra = -1, Rb = -1; FIntPoint Ta = FIntPoint::ZeroValue, Tb = FIntPoint::ZeroValue; };
+/** a storey's plan: its rooms, its doorways, the tiles kept clear of furniture (doorways, the ways to them, the core and its way in) */
+struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPlanDoor23> Doors; TSet<FIntPoint> Keep; TArray<int32> Grid; int32 Walls = 0, Pieces = 0;
+	/** a tile of the open room held for a fixture its ways go round (the office's reception desk beside the way in), (-1, -1) none */
+	FIntPoint Desk = FIntPoint(-1, -1); };
+/** a building's plan: its depth D and width W in tiles, its door's b, whether b runs against the building's own +Y (mirrored), whether a
+ *  stair core stands in it (a 0-2, b 0-3, its way in a 3, b 1-3), a plan for each storey */
+struct FRDBldPlan23 { int32 D = 0, W = 0, DoorB = 0; bool bMirror = false, bCore = false; TArray<FRDPlanStorey23> Storeys; };
+
 /** a fire that is heard in play: 0 torch, 1 brazier / cooking fire, 2 hearth */
 struct FRDFirePoint { FVector At; uint8 Kind; };
 
@@ -253,6 +282,8 @@ public:
 		int8 Store17 = -1;
 		int32 DoorSide = 0; FIntPoint DoorTile = FIntPoint::ZeroValue; uint8 State = 0; uint8 Style = 0; int32 Storeys = 2;
 		TArray<int32> Rooms; int32 Door = -1; bool bBoarded = false; uint32 Seed = 0; FString Label;
+		/** the list of 2026-12-03 (the second), PR 6: a Heaven home's kind (0 none or the old, 1 a house, 2 an apartment building) */
+		uint8 Home23 = 0;
 	};
 	TArray<FTownBld> TownBlds;
 	/** a point in a building's frame, for the generator (the list of 2026-11-22's phase 24) */
@@ -428,6 +459,28 @@ public:
 	/** the cathedral's one set of pews in its nave, each at its mesh's own size, in rows either side of the aisle facing the altar at the
 	 *  nave's front (the choir's end); recorded in Chapels15. In_ the way from the cathedral's door in. The pews laid */
 	int32 CathedralNave23(int32 BI, const FVector& In_);
+	/** the list of 2026-12-03 (the second), PR 6 (RDList23f.cpp): Heaven's floor plans. Each planned building's plan (PlanTown fits it:
+	 *  HeavenPlanRooms23 lays its ground floor's rooms and doorways with the plan's AddRoomRect and AddEdge, as the castle's); FurnishPlan23
+	 *  lays a storey's partitions (the ground floor's doors are the town's movers, the upper storeys' doorways open) and its rooms' furniture
+	 *  by role, as the building's interior */
+	TMap<int32, FRDBldPlan23> Plans23;
+	bool HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIntRect&, ERDRoomKind, FIntPoint)> AddRoom, TFunctionRef<void(FIntPoint, FIntPoint)> AddEdgeF);
+	bool FitPlan23(int32 BI, FRDBldPlan23& P) const;
+	FIntPoint PlanTile23(const FTownBld& B, const FRDBldPlan23& P, int32 A, int32 Bb) const;
+	FVector PlanPoint23(const FTownBld& B, const FRDBldPlan23& P, float U, float V, float Z) const;
+	float PlanYaw23(const FTownBld& B, const FRDBldPlan23& P, float Theta) const;
+	void FurnishPlan23(int32 BI, int32 Storey);
+	/** for the tests: a planned building's plan, storeys, rooms, doorways and walls between rooms (world, at each storey's floor):
+	 *  "plan|<bi>|<kind>|<storeys>|<D>|<W>|<door b>|<mirror>|<core>", "storey|<k>|<name>|<rooms>|<doors>|<walls>|<pieces>|<z>",
+	 *  "room|<k>|<i>|<section room>|<name>|<role>|<a0>|<a1>|<b0>|<b1>|<tiles>|<x>|<y>|<in x>|<in y>" (its middle; a tile inside its first door),
+	 *  "door|<k>|<ra>|<rb>|<ax>|<ay>|<bx>|<by>|<the town's door, -1 none>", "wall|<k>|<ra>|<rb>|<ax>|<ay>|<bx>|<by>" (two tiles' middles),
+	 *  "outer|<ax>|<ay>|<bx>|<by>|<door>" (inside, outside); "none" when the building has no plan */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetBldRooms23(int32 BI) const;
+	/** for the tests: "plans23|<on>|<buildings>|<planned>|<homes>|<houses>|<apartments>|<beds>|<offices>|<hotels>" and each planned
+	 *  building "bld|<bi>|<kind>|<home kind>|<storeys>|<nx>|<ny>|<rooms>|<doors>" and each Heaven building "foot|<bi>|<kind>|<home>|<nx>|<ny>|<storeys>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetPlans23() const;
+	/** a stair core would be laid in it (the kind, its storeys, its state and size, the pieces, rd.Storeys20; RDHeaven20.cpp) */
+	bool CoreWanted20(int32 BI) const;
 	/** the forges of the set (the list of 2026-11-10: the generator's ForgePieces where they stand) and the one put by the anvil */
 	TArray<FVector> ForgePoints;
 	void EnsureForge();

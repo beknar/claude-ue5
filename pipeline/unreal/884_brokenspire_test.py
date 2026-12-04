@@ -13688,3 +13688,318 @@ def step_shimmer23():
 
 
 STEPS["shimmer23"] = step_shimmer23
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 6
+def plans23_counts():
+    """the town she stands in, its plans' counts (GetPlans23): buildings, the planned ones, homes (houses, apartment buildings), beds, offices,
+    hotels; each building's footprint (its depth and width in tiles, its storeys, its home kind); its people and residents"""
+    S = section(); q = [str(l).split("|") for l in S.get_plans23()]
+    h = next(p for p in q if p[0] == "plans23")
+    c = {"on": h[1] == "1", "buildings": int(h[2]), "planned": int(h[3]), "homes": int(h[4]), "houses": int(h[5]), "apartments": int(h[6]),
+         "beds": int(h[7]), "offices": int(h[8]), "hotels": int(h[9])}
+    fo = [p for p in q if p[0] == "foot"]
+    c["foot"] = [{"bi": int(p[1]), "kind": p[2], "home": int(p[3]), "nx": int(p[4]), "ny": int(p[5]), "storeys": int(p[6]), "state": int(p[7])} for p in fo]
+    c["blds"] = [{"bi": int(p[1]), "kind": p[2], "home": int(p[3]), "storeys": int(p[4]), "nx": int(p[5]), "ny": int(p[6]), "rooms": int(p[7]), "doors": int(p[8])}
+                 for p in q if p[0] == "bld"]
+    tf = GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk)
+    c["people"] = len(tf); c["residents"] = sum(1 for t in tf if t.is_resident())
+    return c
+
+
+def plans23_lines(bi):
+    """a planned building's plan as the section has it (GetBldRooms23): its storeys, rooms, doorways, walls between rooms, its own door"""
+    d = {"rooms": [], "doors": [], "walls": [], "storeys": {}}
+    for l in section().get_bld_rooms23(bi):
+        p = str(l).split("|")
+        if p[0] == "plan": d["plan"] = {"bi": int(p[1]), "kind": p[2], "storeys": int(p[3]), "D": int(p[4]), "W": int(p[5]), "door_b": int(p[6]), "mirror": p[7] == "1", "core": p[8] == "1"}
+        elif p[0] == "outer": d["outer"] = {"in": V(float(p[1]), float(p[2]), 0), "out": V(float(p[3]), float(p[4]), 0), "door": int(p[5])}
+        elif p[0] == "storey": d["storeys"][int(p[1])] = {"name": p[2], "rooms": int(p[3]), "doors": int(p[4]), "walls": int(p[5]), "pieces": int(p[6]), "z": float(p[7])}
+        elif p[0] == "room":
+            d["rooms"].append({"k": int(p[1]), "i": int(p[2]), "section": int(p[3]), "name": p[4], "role": p[5], "a": [int(p[6]), int(p[7])], "b": [int(p[8]), int(p[9])],
+                               "tiles": int(p[10]), "c": V(float(p[11]), float(p[12]), 0), "in": V(float(p[13]), float(p[14]), 0), "split": len(p) > 15 and p[15] == "1"})
+        elif p[0] == "door": d["doors"].append({"k": int(p[1]), "ra": int(p[2]), "rb": int(p[3]), "a": V(float(p[4]), float(p[5]), 0), "b": V(float(p[6]), float(p[7]), 0), "door": int(p[8])})
+        elif p[0] == "wall": d["walls"].append({"k": int(p[1]), "ra": int(p[2]), "rb": int(p[3]), "a": V(float(p[4]), float(p[5]), 0), "b": V(float(p[6]), float(p[7]), 0), "z": float(p[8])})
+    return d
+
+
+def settle23(secs=240):
+    """a town rebuilt where she stands: done when no cover is up and its section is not building, still so 2 s later (884's rule)"""
+    t0 = time.time(); calm = None
+    while time.time() - t0 < secs:
+        S_ = section()
+        ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+        if not ok_: calm = None
+        elif calm is None: calm = time.time()
+        elif time.time() - calm > 2.0: return True
+        yield from rwait(0.5); refresh()
+    return False
+
+
+PLAN23_FOOT = {"home1": ((4, 5), (6, 7), (1, 1)), "home2": ((6, 7), (11, 13), (3, 8)), "tavern": ((6, 8), (7, 9), (3, 5)), "storehouse": ((5, 5), (7, 7), None),
+               "store": ((5, 5), (7, 7), None), "smithy": ((5, 5), (7, 7), None), "healer": ((4, 4), (7, 7), None), "barracks": ((6, 6), (9, 9), None),
+               "office block": ((6, 10), (8, 10), (3, 5))}
+
+
+def plans23_feet(c):
+    """every Heaven building of a kind the plans give a footprint held against it (its two sides sorted, its storeys): the ones off"""
+    bad = []
+    for f in c["foot"]:
+        k = f["kind"] + (str(f["home"]) if f["kind"] == "home" else "")
+        if k not in PLAN23_FOOT: continue
+        (s0, s1), (l0, l1), st = PLAN23_FOOT[k]
+        a, b = sorted((f["nx"], f["ny"]))
+        if not (s0 <= a <= s1 and l0 <= b <= l1 and (st is None or st[0] <= f["storeys"] <= st[1])): bad.append(f)
+    return bad
+
+
+def door_zone_hits23(S, d, z0):
+    """the furniture standing in a doorway of the ground floor: every instance of the section's batches round the building (its mesh's box
+    through its instance's transform) between 15 cm and 2 m over the floor, but the partitions (Heaven.Wall23's cube, thin), against each inner
+    doorway's zone (90 cm either side of the wall, 55 cm along it from the middle): the ones that overlap"""
+    xs = [r["c"].x for r in d["rooms"] if r["k"] == 0] + [d["outer"]["in"].x]; ys = [r["c"].y for r in d["rooms"] if r["k"] == 0] + [d["outer"]["in"].y]
+    ctr = V(sum(xs) / len(xs), sum(ys) / len(ys), 0); rad = math.hypot(d["plan"]["D"], d["plan"]["W"]) * 150.0 + 300.0
+    zones = []
+    for x in d["doors"]:
+        if x["k"] != 0: continue
+        m = V((x["a"].x + x["b"].x) / 2, (x["a"].y + x["b"].y) / 2, 0)
+        zones.append((m.x, m.y, math.degrees(math.atan2(x["b"].y - x["a"].y, x["b"].x - x["a"].x)), 90.0, 55.0))
+    hits, seen = [], 0
+    for c in isms(S):
+        try: o, e, _r = unreal.SystemLibrary.get_component_bounds(c)
+        except Exception: continue
+        if dist2(o, ctr) > rad or max(e.x, e.y) > rad: continue
+        m = c.get_editor_property("static_mesh")
+        if not m: continue
+        lb = m.get_bounding_box(); nm = m.get_name()
+        for i in range(c.get_instance_count()):
+            tr = c.get_instance_transform(i, True); tr = tr[-1] if isinstance(tr, tuple) else tr
+            sc = tr.scale3d
+            cl = unreal.MathLibrary.transform_location(tr, V((lb.min.x + lb.max.x) * 0.5, (lb.min.y + lb.max.y) * 0.5, (lb.min.z + lb.max.z) * 0.5))
+            hx, hy, hz = abs((lb.max.x - lb.min.x) * 0.5 * sc.x), abs((lb.max.y - lb.min.y) * 0.5 * sc.y), abs((lb.max.z - lb.min.z) * 0.5 * sc.z)
+            if dist2(cl, ctr) > rad or cl.z + hz < z0 + 15 or cl.z - hz > z0 + 200: continue
+            if nm == "Cube" and min(hx, hy) < 10: continue          # (the partitions)
+            seen += 1
+            box = (cl.x, cl.y, tr.rotation.rotator().yaw, hx, hy)
+            for zn in zones:
+                if obb_gap23(zn, box) < -1.0: hits.append({"mesh": nm, "at": [round(cl.x), round(cl.y)], "zone": [round(zn[0]), round(zn[1])]})
+    return hits, seen
+
+
+def step_plans23():
+    """the list of 2026-12-03 (the second), PR 6: Heaven's floor plans. In Heaven (Immersive), the town built again where she stands with
+    rd.Plans23 0 and 1: its counts each way (buildings, homes, houses and apartment buildings, residents, beds, offices, hotels) and, with the
+    plans on, every footprint of a planned kind within its range (houses 6-7 x 4-5 of one storey, apartment buildings 11-13 x 6-7 of 3-8, the hotel
+    7-9 x 6-8 of 3-5, the bank, the market and the gear shop 7 x 5, the clinic 7 x 4, the barracks 9 x 6, offices 8 x 6 and up of 3-5); with them
+    off no house or apartment building and nothing planned. Then an office block: its rooms (the drawing's: restrooms, a break room, a conference
+    room at least, private offices), every inner doorway a door of the town's; its doors opened; from inside its own door to each room's doorway
+    tile by the town's own path, her body swept along it, every step walked and in the room at the end; at every wall between two rooms of the
+    ground floor (and of the first storey over it), swept from each side's middle toward the other's, never past the wall; no furniture's box in
+    any inner doorway; every upper storey's partitions and pieces laid; pictures of the open floor and a room"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Plans23 {v}")
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
+        # ---- the counts with the plans off and on (the town built again where she stands, its people given 8 s)
+        for v in (0, 1):
+            cv(v); res[f"rebuilt{v}"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+            res[f"settled{v}"] = yield from settle23(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(8.0); refresh()
+            c = plans23_counts()
+            res[f"counts{v}"] = {k: c[k] for k in c if k not in ("foot", "blds")}
+            if v == 1: c1 = c
+        res["feet_off"] = plans23_feet(c1)[:12]; res["feet_off_n"] = len(plans23_feet(c1))
+        S = section()
+        offs = [b for b in c1["blds"] if b["kind"] == "office block"]
+        res["offices_planned"] = len(offs)
+        b = max(offs, key=lambda b_: b_["rooms"]) if offs else None
+        if b:
+            d = plans23_lines(b["bi"]); res["plan"] = d.get("plan"); res["storeys"] = d["storeys"]
+            z0 = d["storeys"][0]["z"]
+            rooms0 = [r for r in d["rooms"] if r["k"] == 0]
+            res["rooms"] = [{"i": r["i"], "name": r["name"], "role": r["role"], "tiles": r["tiles"], "split": r["split"]} for r in rooms0]
+            roles = {r["role"] for r in rooms0}
+            res["roles_missing"] = [x for x in ("reception", "restrooms", "break", "conference") if x not in roles]
+            inner = [x for x in d["doors"] if x["k"] == 0]
+            res["inner_doors"] = len(inner); res["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
+            # ---- every door of it opened (its own and the inner ones), read back
+            dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+            for di in dis:
+                n_ = 0
+                while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+            yield from rwait(1.5)
+            res["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+            # ---- into each room: the town's path from inside its own door to the room's doorway tile, her body swept along it
+            start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+            walks = []
+            for r in rooms0:
+                if r["i"] == 0: continue
+                path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+                w = {"room": r["name"], "path": len(path)}
+                if path:
+                    G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.2)
+                    short = []
+                    for q_ in path[1:] + [r["in"]]:
+                        cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                        short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                    end = G["pawn"].get_actor_location()
+                    w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+                walks.append(w)
+            res["walks"] = walks
+            res["walks_bad"] = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
+            # ---- the walls between rooms: from each side's tile middle toward the other's, swept: never past the wall (150 cm); conclusive where she
+            # moved 40 cm or more one way (a start inside a piece of furniture does not move)
+            def sweep_walls(ws):
+                out = []
+                for wl in ws:
+                    gots = []
+                    for frm, to in ((wl["a"], wl["b"]), (wl["b"], wl["a"])):
+                        gots.append(round(sweep_to(V(frm.x, frm.y, wl["z"] + 96.0), V(to.x, to.y, wl["z"] + 96.0)), 1))
+                    out.append({"k": wl["k"], "ra": wl["ra"], "rb": wl["rb"], "got": gots, "crossed": max(gots) > 140.0, "moved": max(gots) >= 40.0})
+                return out
+            sw = sweep_walls([x for x in d["walls"] if x["k"] == 0])
+            sw1 = sweep_walls([x for x in d["walls"] if x["k"] == 1][:16])
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            res["walls"] = {"ground": len(sw), "crossed": [x for x in sw if x["crossed"]], "conclusive": sum(1 for x in sw if x["moved"]),
+                            "storey1": len(sw1), "crossed1": [x for x in sw1 if x["crossed"]], "conclusive1": sum(1 for x in sw1 if x["moved"])}
+            # ---- no furniture in a doorway
+            hits, seen = door_zone_hits23(S, d, z0)
+            res["doorway_hits"] = hits[:10]; res["doorway_hits_n"] = len(hits); res["pieces_seen"] = seen
+            res["upper"] = {k: v for k, v in d["storeys"].items() if k > 0}
+            # ---- pictures: the open floor from inside the door, a room from its doorway
+            put(V(start.x, start.y, z0), yaw=math.degrees(math.atan2(d["outer"]["in"].y - d["outer"]["out"].y, d["outer"]["in"].x - d["outer"]["out"].x)), z=z0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+            shot("plans23_open", "1280x720"); yield from rwait(1.2)
+            rr = next((r for r in rooms0 if r["role"] == "conference"), None)
+            if rr:
+                put(V(rr["in"].x, rr["in"].y, z0), yaw=math.degrees(math.atan2(rr["c"].y - rr["in"].y, rr["c"].x - rr["in"].x)), z=z0)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.2)
+                shot("plans23_conference", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    c0, c1_ = res.get("counts0", {}), res.get("counts1", {})
+    W_ = res.get("walls", {})
+    ok = ("error" not in res and c1_.get("on") and c1_.get("planned", 0) >= 1 and c0.get("planned", 1) == 0 and c0.get("houses", 1) == 0 and c0.get("apartments", 1) == 0
+          and c1_.get("houses", 0) > 0 and c1_.get("apartments", 0) > 0 and res.get("feet_off_n", 1) == 0
+          and res.get("offices_planned", 0) == c1_.get("offices", -1) and res.get("plan") and not res.get("roles_missing")
+          and res.get("inner_doors", 0) >= 3 and res.get("inner_without_leaf", 1) == 0 and res.get("doors_open", [0, 1])[0] == res.get("doors_open", [0, 1])[1]
+          and res.get("walks") and not res.get("walks_bad")
+          and W_.get("ground", 0) > 0 and not W_.get("crossed") and W_.get("conclusive", 0) >= 0.8 * W_.get("ground", 1)
+          and not W_.get("crossed1") and (W_.get("storey1", 0) == 0 or W_.get("conclusive1", 0) >= 0.8 * W_.get("storey1", 1))
+          and res.get("doorway_hits_n", 1) == 0 and res.get("pieces_seen", 0) > 0
+          and all(u.get("walls", 0) > 0 and u.get("pieces", 0) > 0 for u in res.get("upper", {}).values()))
+    step_result("plans23", ok, **res)
+
+
+def tower_plan23():
+    """the tower level's floors as planned (GetTowerPlan23): each room's kind and place in the drawing, its way from the local lift's door"""
+    d = {"rooms": {}, "routes": {}}
+    for l in G["gen"].get_tower_plan23():
+        p = str(l).split("|")
+        if p[0] == "lift23": d["lift"] = V(float(p[1]), float(p[2]), 0)
+        elif p[0] == "room23": d["rooms"][int(p[1])] = {"i": int(p[1]), "floor": int(p[2]), "kind": p[3], "role": p[4], "c": V(float(p[5]), float(p[6]), 0), "z": float(p[7])}
+        elif p[0] == "route23":
+            pts = [q for q in p[2].split(";") if q] if len(p) > 2 else []
+            d["routes"][int(p[1])] = [V(float(q.split(",")[0]), float(q.split(",")[1]), 0) for q in pts]
+    return d
+
+
+TOWER23_ROLES = ("reception", "restroom women", "restroom men", "break room", "electrical and server closet", "cubicles", "conference A", "conference B", "office", "corner office")
+
+
+def step_towerplan23():
+    """the list of 2026-12-03 (the second), PR 6: "the towers ... should follow" the office drawings. A tower of every design present in Heaven
+    entered in turn by its door: on an office floor the drawing's rooms (the reception and lift lobby, the women's and men's restrooms, the break
+    room, the electrical and server closet, the cubicle area, conference rooms A and B, private offices along the windows, the corner offices
+    opening off the cubicles too); the datacentre floor's (the datacentre, three conference rooms, the break room) where the tower has one; every
+    room of every planned floor a way from the local lift's door; on the office floor she walks (her own movement) from the lift's door to every
+    room's doorway along its way, each point reached within 70 cm; a picture of the floor from the reception"""
+    res = {"visits": []}
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g = G["gen"]; g.set_town_hour(11.0)
+        doors = [str(l).split("|") for l in g.get_tower_doors24()]
+        picked, seen = [], set()
+        for q in doors:
+            if int(q[9]) not in seen: seen.add(int(q[9])); picked.append(q)
+        res["designs_present"] = sorted(seen)
+        for q in picked:
+            if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+            S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]
+            door = {"at": V(float(q[2]), float(q[3]), float(q[4])), "out": V(float(q[5]), float(q[6]), 0)}
+            stand = V(door["at"].x + door["out"].x * 150, door["at"].y + door["out"].y * 150, 0)
+            put(stand, yaw=math.degrees(math.atan2(-door["out"].y, -door["out"].x)), z=door["at"].z); yield from wait(1.0)
+            yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            yield from wait(2.0); g = G["gen"]
+            dz = str(g.get_tower_design22()).split("|")
+            t = tower24()["tower"]; H = t["storey"]
+            d = tower_plan23()
+            floors = {}
+            for r in d["rooms"].values(): floors.setdefault(r["floor"], []).append(r)
+            v = {"design": int(dz[1]), "name": dz[2], "cells": int(dz[3]), "floors": int(dz[4])}
+            # (the office floors: those holding the drawing's reception; the datacentre floor: its datacentre)
+            office = [f for f, rs in sorted(floors.items()) if any(r["role"] == "reception" for r in rs) and not any(r["kind"] == "datacentre" for r in rs)]
+            data = [f for f, rs in sorted(floors.items()) if any(r["role"] == "datacentre" for r in rs)]
+            v["office_floors"] = office; v["data_floors"] = data
+            v["unrouted"] = [(r["floor"], r["role"]) for r in d["rooms"].values() if r["role"] != "-" and not d["routes"].get(r["i"])]
+            if office:
+                f = office[0]
+                rs = floors[f]
+                roles = [r["role"] for r in rs]
+                v["roles"] = sorted(set(roles)); v["missing"] = [x for x in TOWER23_ROLES if x not in roles]
+                v["second_cubicles"] = "cubicles 2" in roles
+                v["opens_off"] = sum(1 for r in rs if r["role"] == "corner office")
+            if data:
+                rd_ = [r["role"] for r in floors[data[0]]]
+                v["data_missing"] = [x for x in ("datacentre", "conference 1", "conference 2", "conference 3", "break room", "reception") if x not in rd_]
+            # ---- she walks from the lift's door to each room of the office floor
+            walked = []
+            if office and d.get("lift") is not None:
+                f = office[0]; z = f * H
+                quiet(True)
+                try:
+                    for r in sorted(floors[f], key=lambda r_: r_["i"]):
+                        way = d["routes"].get(r["i"]) or []
+                        if not way: walked.append({"room": r["role"], "reached": False, "why": "no way"}); continue
+                        put(V(d["lift"].x, d["lift"].y, 0), yaw=0.0, z=z); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
+                        bests = []
+                        for pt in way:
+                            best, _z = yield from walk20(pt, 6.0, 45.0)
+                            bests.append(best)
+                            if best >= 70: break
+                        walked.append({"room": r["role"], "points": len(way), "worst_cm": max(bests) if bests else None, "reached": len(bests) == len(way) and max(bests) < 70,
+                                       "z_over": round(G["pawn"].get_actor_location().z - z, 1)})
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+                    put(V(d["lift"].x, d["lift"].y, 0), yaw=180.0, z=z); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.0)
+                    shot(f"towerplan23_{v['name']}", "1280x720"); yield from rwait(1.2)
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+            v["walked"] = walked
+            v["ok"] = (bool(office) and not v.get("missing") and not v["unrouted"] and walked and all(w["reached"] for w in walked)
+                       and (not data or not v.get("data_missing")) and v.get("opens_off", 0) == 2)
+            res["visits"].append(v)
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    V_ = res.get("visits", [])
+    ok = "error" not in res and len(V_) == len(res.get("designs_present", [])) and len(V_) >= 3 and all(v["ok"] for v in V_)
+    step_result("towerplan23", ok, **res)
+
+
+STEPS.update({"plans23": step_plans23, "towerplan23": step_towerplan23})
