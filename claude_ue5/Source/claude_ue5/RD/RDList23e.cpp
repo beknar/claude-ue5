@@ -12,7 +12,12 @@
 //    TownGround), the markings 0.5 cm clear of the asphalt (RDHeaven19.cpp).
 //  - rd.ForgeLights23: Ashenreach's open forges' and fire baskets' lights within rd.ForgeNear23 cm of a building's wall cast no shadow and
 //    flicker at rd.ForgeFlicker23 of their amount (their light's 7 and 19 Hz flicker swept the walls by up to 40 %, shadows and all).
-//  - rd.ForgeFx23 0: the forges' sparks hidden (a suspect measured only: NS_sparks has no collision module, its sparks fly through walls).
+//  - rd.ForgeFx23: the forges' sparks hidden where the forge stands within rd.ForgeNear23 of a building's wall (the second run's map of
+//    blinking pixels: the sparks' streaks over the walls and roofs round the square's forge, besides its flame; NS_sparks has no collision
+//    module, they fly through the walls); 0: shown as before.
+//  - rd.HvPool23: while Heaven's section stands, the texture streaming pool raised to rd.HvPoolMB23 (r.Streaming.PoolSize was 1000 MB, Heaven
+//    asked 1347 and up to 1993: 347 MB over budget, the engine's "pool exhausted" over the pictures; mips dropped and loaded again as the view
+//    turns are textures moving back and forth), put back as it was when the section goes or play ends.
 // The measure: StartPan23 turns a camera of its own 2 degrees a second and reads the game's own frames back (the game viewport after it is
 // drawn, TSR's output), aligns each frame on the next (the pan's shift found to a quarter pixel, both frames sampled half way so both are
 // blurred alike) and reads what changes in the fine detail (the frame less its 5 x 5 mean) against how much fine detail there is.
@@ -54,7 +59,11 @@ static TAutoConsoleVariable<float> CVarRDForgeNear23(TEXT("rd.ForgeNear23"), 600
 static TAutoConsoleVariable<float> CVarRDForgeFlicker23(TEXT("rd.ForgeFlicker23"), 0.25f,
 	TEXT("The list of 2026-12-03b (PR 5): the share of its flicker such a light keeps under rd.ForgeLights23 1"));
 static TAutoConsoleVariable<int32> CVarRDForgeFx23(TEXT("rd.ForgeFx23"), 1,
-	TEXT("The list of 2026-12-03b (PR 5): 1 = Ashenreach's forges' sparks shown; 0 = hidden (a suspect measured)"));
+	TEXT("The list of 2026-12-03b (PR 5): 1 = Ashenreach's forges' sparks hidden where the forge stands within rd.ForgeNear23 of a building's wall; 0 = every forge's sparks shown, as before"));
+static TAutoConsoleVariable<int32> CVarRDHvPool23(TEXT("rd.HvPool23"), 1,
+	TEXT("The list of 2026-12-03b (PR 5): 1 = while Heaven's section stands, the texture streaming pool (r.Streaming.PoolSize) raised to rd.HvPoolMB23 if smaller, put back after; 0 = as set"));
+static TAutoConsoleVariable<int32> CVarRDHvPoolMB23(TEXT("rd.HvPoolMB23"), 2200,
+	TEXT("The list of 2026-12-03b (PR 5): the streaming pool (MB) Heaven is given under rd.HvPool23 (it asked up to 1993 MB)"));
 bool RDHvGround23() { return CVarRDHvGround23.GetValueOnGameThread() != 0; }
 
 static const FName RDL23eForgeTag(TEXT("RDForge23"));
@@ -88,12 +97,56 @@ static float RDL23eTagNum(const UActorComponent* C, const TCHAR* Prefix, float D
 	return Default;
 }
 
-void ARDSection::ForgeLight23(UPointLightComponent* L)
+// ------------------------------------------------------------------------------------------------ Heaven's streaming pool
+struct FRDPool23 { int32 Saved = -1; TWeakObjectPtr<ARDSection> Owner; bool bHooked = false; };
+static FRDPool23 GRDPool23;
+
+static IConsoleVariable* RDL23ePoolVar() { return IConsoleManager::Get().FindConsoleVariable(TEXT("r.Streaming.PoolSize")); }
+
+static void RDL23ePoolRestore(const TCHAR* Why)
 {
-	if (!L || !Generator || Generator->TownPlan != 2) return;
-	// (its distance to the nearest building tile (a room's): its tile box, in the section's frame)
+	FRDPool23& P = GRDPool23;
+	if (P.Saved < 0) return;
+	if (IConsoleVariable* V = RDL23ePoolVar()) V->Set(P.Saved, ECVF_SetByCode);
+	UE_LOG(LogRDList23e, Log, TEXT("RDPOOL23 streaming pool back to %d MB (%s)"), P.Saved, Why);
+	P.Saved = -1; P.Owner.Reset();
+}
+
+void RDHvPoolRelease23(const ARDSection* S)
+{
+	if (GRDPool23.Saved >= 0 && (!GRDPool23.Owner.IsValid() || GRDPool23.Owner.Get() == S)) RDL23ePoolRestore(TEXT("Heaven's section gone"));
+}
+
+static void RDL23ePoolTick(ARDSection* S, bool bHeaven)
+{
+	FRDPool23& P = GRDPool23;
+	if (!P.bHooked)
+	{
+		// (play ended, a level closed: the editor keeps the console's values)
+		FWorldDelegates::OnWorldCleanup.AddLambda([](UWorld*, bool, bool) { RDL23ePoolRestore(TEXT("world cleanup")); });
+		P.bHooked = true;
+	}
+	if (P.Saved >= 0 && !P.Owner.IsValid()) RDL23ePoolRestore(TEXT("its section went"));
+	const bool bWant = bHeaven && CVarRDHvPool23.GetValueOnGameThread() != 0;
+	IConsoleVariable* V = RDL23ePoolVar();
+	if (!V) return;
+	if (bWant && P.Saved < 0)
+	{
+		const int32 Cur = V->GetInt(), Want = CVarRDHvPoolMB23.GetValueOnGameThread();
+		if (Cur >= Want) return;
+		P.Saved = Cur; P.Owner = S;
+		V->Set(Want, ECVF_SetByCode);
+		UE_LOG(LogRDList23e, Log, TEXT("RDPOOL23 Heaven: streaming pool %d MB -> %d MB (now reads %d)"), Cur, Want, V->GetInt());
+	}
+	else if (!bWant && P.Saved >= 0 && P.Owner.Get() == S) RDL23ePoolRestore(TEXT("rd.HvPool23 0"));
+}
+
+float ARDSection::WallDist23(const FVector& World) const
+{
+	// (the distance to the nearest building tile (a room's) within 15 m: its tile box, in the section's frame)
+	if (!Generator) return 1e9f;
 	const float Ts = Generator->TileSize;
-	const FVector3f Loc = FVector3f(L->GetComponentLocation() - GetActorLocation());
+	const FVector3f Loc = FVector3f(World - GetActorLocation());
 	const int32 Cx = FMath::FloorToInt(Loc.X / Ts), Cy = FMath::FloorToInt(Loc.Y / Ts);
 	const int32 Reach = FMath::CeilToInt(1500.f / Ts);
 	float Best = 1e9f;
@@ -105,6 +158,13 @@ void ARDSection::ForgeLight23(UPointLightComponent* L)
 			const float Ex = FMath::Max3(T.X * Ts - Loc.X, 0.f, Loc.X - (T.X + 1) * Ts), Ey = FMath::Max3(T.Y * Ts - Loc.Y, 0.f, Loc.Y - (T.Y + 1) * Ts);
 			Best = FMath::Min(Best, FMath::Sqrt(Ex * Ex + Ey * Ey));
 		}
+	return Best;
+}
+
+void ARDSection::ForgeLight23(UPointLightComponent* L)
+{
+	if (!L || !Generator || Generator->TownPlan != 2) return;
+	const float Best = WallDist23(L->GetComponentLocation());
 	L->ComponentTags.Add(RDL23eForgeTag);
 	L->ComponentTags.Add(FName(*FString::Printf(TEXT("W%d"), FMath::Min(FMath::RoundToInt(Best), 99999))));
 	L->ComponentTags.Add(FName(*FString::Printf(TEXT("S%d"), L->CastShadows ? 1 : 0)));
@@ -133,6 +193,8 @@ void ARDSection::Shimmer23Tick(float Now)
 		}
 	if (Now < Shimmer23Next) return;
 	Shimmer23Next = Now + 0.5f;
+	// ---- Heaven's streaming pool (raised while its section stands: RDHvPoolRelease23 in Destroyed, the world's cleanup)
+	if (Wd && Wd->IsGameWorld()) RDL23ePoolTick(this, Theme == FName(TEXT("Heaven")));
 	// ---- Heaven's asphalt: the old material on every slot that wears the new one, or none
 	if (Theme == FName(TEXT("Heaven")))
 	{
@@ -175,9 +237,14 @@ void ARDSection::Shimmer23Tick(float Now)
 		const TObjectPtr<UNiagaraSystem>* Sp = Generator->Effects.Find(TEXT("ForgeSparks"));
 		if (Sp && *Sp)
 		{
-			const bool bShow = CVarRDForgeFx23.GetValueOnGameThread() != 0;
+			const bool bHideNear = CVarRDForgeFx23.GetValueOnGameThread() != 0;
 			TInlineComponentArray<UNiagaraComponent*> Ns(this);
-			for (UNiagaraComponent* Nc : Ns) if (Nc && Nc->GetAsset() == Sp->Get() && Nc->IsVisible() != bShow) Nc->SetVisibility(bShow);
+			for (UNiagaraComponent* Nc : Ns)
+			{
+				if (!Nc || Nc->GetAsset() != Sp->Get()) continue;
+				const bool bShow = !bHideNear || WallDist23(Nc->GetComponentLocation()) > Near;
+				if (Nc->IsVisible() != bShow) Nc->SetVisibility(bShow);
+			}
 		}
 	}
 }
@@ -492,7 +559,9 @@ FString ARDDungeonGenerator::GetStreaming23() const
 	// brought back as the view turns are textures moving back and forth. The pool, what the view asks for, and the shortfall, in MB)
 	if (!IStreamingManager::Get().IsRenderAssetStreamingEnabled(EStreamableRenderAssetType::None)) return TEXT("streaming|off");
 	IRenderAssetStreamingManager& Sm = IStreamingManager::Get().GetRenderAssetStreamingManager();
-	return FString::Printf(TEXT("streaming|%.0f|%.0f|%.0f|%.0f"), Sm.GetPoolSize() / 1048576.0, Sm.GetRequiredPoolSize() / 1048576.0, Sm.GetMemoryOverBudget() / 1048576.0, Sm.GetMaxEverRequired() / 1048576.0);
+	const IConsoleVariable* Pv = RDL23ePoolVar();
+	return FString::Printf(TEXT("streaming|%.0f|%.0f|%.0f|%.0f|%d|%d"), Sm.GetPoolSize() / 1048576.0, Sm.GetRequiredPoolSize() / 1048576.0, Sm.GetMemoryOverBudget() / 1048576.0, Sm.GetMaxEverRequired() / 1048576.0,
+		Pv ? Pv->GetInt() : -1, GRDPool23.Saved);
 }
 
 bool ARDDungeonGenerator::RebuildHere23()

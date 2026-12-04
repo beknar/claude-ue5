@@ -2945,7 +2945,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") void StopPan23();
 	/** the town she stands in built again where she stands (the game saved and loaded, as the Structures line's rebuild): a build-time switch tried */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool RebuildHere23();
-	/** "streaming|<pool MB>|<required MB>|<over budget MB>|<most ever required MB>" (or "streaming|off"): the texture streaming pool now */
+	/** "streaming|<pool MB>|<required MB>|<over budget MB>|<most ever required MB>|<r.Streaming.PoolSize>|<the size rd.HvPool23 will put back, -1: not raised>"
+	 *  (or "streaming|off"): the texture streaming pool now */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") FString GetStreaming23() const;
 	/** the list of 2026-12-03 (item 19), for the tests: the tower's lobby's boxes, and the faces of two of them lying on one plane, facing one
 	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>|<seams>|<as laid>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>");

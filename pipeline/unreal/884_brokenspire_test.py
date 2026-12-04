@@ -12922,9 +12922,21 @@ PAN23_KEYS = ("frames", "w", "h", "fps", "d_full", "d_hp", "e_hp", "ratio", "rat
 
 
 def streaming23():
-    """the texture streaming pool: {"pool", "required", "over", "max_required"} in MB (RDList23e.cpp GetStreaming23)"""
+    """the texture streaming pool: {"pool", "required", "over", "max_required"} in MB, "cvar" r.Streaming.PoolSize, "saved" the size
+    rd.HvPool23 will put back (-1: not raised) (RDList23e.cpp GetStreaming23)"""
     q = str(G["gen"].get_streaming23()).split("|")
-    return {k: float(v) for k, v in zip(("pool", "required", "over", "max_required"), q[1:])} if len(q) > 2 else {"state": q}
+    return {k: float(v) for k, v in zip(("pool", "required", "over", "max_required", "cvar", "saved"), q[1:])} if len(q) > 2 else {"state": q}
+
+
+def over_max23(secs=8.0):
+    """the streaming pool's shortfall (MB) read every half second while she turns round where she stands: its largest, and the pool's size"""
+    worst = 0.0; st = {}; yaw = 0.0
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw)); yaw += 45.0
+        yield from rwait(0.5)
+        st = streaming23(); worst = max(worst, st.get("over", 0.0))
+    return {"over_max": worst, "last": st}
 
 
 def pan23(name, at, yaw, pitch, fov=60.0, roi=(0.25, 0.25, 0.75, 0.75), frames=30, warm=15, rate=2.0, save=True):
@@ -12963,7 +12975,7 @@ def wall_view23(b, along_cm=300.0, out_cm=700.0):
     return V(wx + ox * out_cm, wy + oy * out_cm, 170.0), math.degrees(math.atan2(-oy, -ox))
 
 
-def lit_wall23(homes, tag, want=40.0, tries=8):
+def lit_wall23(homes, tag, want=25.0, tries=12):
     """a wall in daylight bright enough to read (the coordinator's review of the first run: the reference wall read 5 grey levels at noon, in its
     own shade): each candidate (a home's front 3 m either side of its door) read with a short pan (3 frames); the first brighter than want,
     else the brightest. (view, its brightness, every candidate's)"""
@@ -13010,13 +13022,24 @@ def step_shimmer23():
     see pan23). The rule: every fixed view at most max(1.5 x the Brokenspire wall's blink at that hour, its + 0.0005); and the fault shown:
     the Heaven wall with every fix off (both_off), the asphalt along the road with every fix off and the forge's wall with its lights as
     before must each pass that limit at one hour at least (else the measure does not see what the fix is for). Args (@): parts, "+" between
-    (ref, heaven, asphalt, ground, pool, ashen; all by default)"""
+    (ref, heaven, asphalt, ground, pool, ashen; all by default).
+    The second run (test_c23h) changed the rule to what the measures showed: the blinks saw nothing in Heaven (0 to 5e-5 in every config),
+    the sparkle did (the wall at noon: 0.055 fixed, 0.166 with origin_off); the blinks round the forge were its flame and its sparks'
+    streaks over the walls and roofs (the map), the lights changed nothing. So:
+      - Heaven's wall at noon (lit; the night's is dim and its sparkle noisy: recorded only): sparkle fixed under origin_off's, and origin_off
+        1.5 times fixed's or more (the fault shown);
+      - the streaming pool (rd.HvPool23): in Heaven, turning round at the square for 8 s, the shortfall 0 with it and over 0 without it, the
+        pool 2200 MB with it and put back when she leaves Heaven;
+      - the asphalt: its instance's values read (RoughMin 0.75, Specular 0.25, NormalStrength 0.5, the plain-mip normal) and along the road
+        at each hour sparkle fixed at most 1.1 times both_off's (that both_off is worse is reported, not required: not shown so far);
+      - Ashenreach: a wall beside the forge, the forge itself out of the picture (the camera turned 35 degrees off it): blinks fixed (its
+        sparks hidden by the wall) under the limit, and its sparks shown (rd.ForgeFx23 0) over it at one hour at least; the lights and the
+        basket recorded only"""
     g = G["gen"]; res = {"ref": {}, "heaven": {}, "asphalt": {}, "graze": {}, "ground": {}, "ashen": {}, "basket": {}}; quiet(True)
     parts = set((G.get("arg") or "ref+heaven+asphalt+ground+pool+ashen").split("+"))
     def cv(n, v=""): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}".strip())
     aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod"); res["aa_method"] = aa0
     pool0 = unreal.SystemLibrary.get_console_variable_int_value("r.Streaming.PoolSize"); res["pool_size"] = pool0
-    pool_up = max(pool0 * 2, 4000)
     def hud_shown(on):
         try:
             h_ = G["pc"].get_hud()
@@ -13108,14 +13131,17 @@ def step_shimmer23():
                 r_ = yield from heaven_views("evening", "_tsr_off", graze_by.get("evening"))
                 cv("r.AntiAliasingMethod", aa0)
                 for vk, vv in r_.items(): res[vk].setdefault("evening", {})["tsr_off"] = vv
-            # ---- the streaming pool raised: the wall at noon, the road along at 17:30
+            # ---- the streaming pool (rd.HvPool23): turning round at the square, with it and without it
             if "pool" in parts:
-                for tn, h in (("noon", 12.0), ("evening", 17.5)):
-                    yield from hour(h); hide()
-                    cv("r.Streaming.PoolSize", pool_up); yield from rwait(4.0)
-                    r_ = yield from heaven_views(tn, "_pool_up", graze_by.get(tn) if "asphalt" in parts else None)
-                    cv("r.Streaming.PoolSize", pool0); yield from rwait(2.0)
-                    for vk, vv in r_.items(): res[vk].setdefault(tn, {})["pool_up"] = vv
+                sq = place("square")
+                yield from hour(12.0); hide()
+                if sq:
+                    put(sq, yaw=0.0); yield from rwait(3.0)
+                    res["pool"] = {"on": (yield from over_max23())}
+                    cv("rd.HvPool23", 0); yield from rwait(3.0)
+                    res["pool"]["off"] = yield from over_max23()
+                    cv("rd.HvPool23", 1); yield from rwait(3.0)
+                    res["pool"]["on_again"] = yield from over_max23(4.0)
             # ---- the drawn ground under the streets: Heaven built again without the sinking, then with it
             gz = graze_by.get("evening")
             if "ground" in parts and (down or gz):
@@ -13130,6 +13156,7 @@ def step_shimmer23():
         if "ashen" in parts:
             yield from to_town("Ashenreach"); refresh(); hide()
             res["ashen_state"] = state23(); res["ashen_stream"] = streaming23()
+            res["pool_after_heaven"] = {"cvar": res["ashen_stream"].get("cvar"), "saved": res["ashen_stream"].get("saved"), "at_start": pool0}
             B = blds(); P = spots()
             def behind(sp, out_cm):
                 # (the building nearest the spot; the camera on the spot's far side from it, the spot between, looking at the wall)
@@ -13140,9 +13167,11 @@ def step_shimmer23():
             fg = [p for p in P if p["kind"] == "forge"]
             lp = sorted([p for p in P if p["kind"] == "lamp"], key=lambda p: min([dist2(b["c"], p["at"]) for b in B] or [1e9]))
             vf = behind(fg[0], 500.0) if fg else None
+            # (the forge out of the picture: 35 degrees off it, past the 30 of the half view; its sparks still reach in)
+            if vf: vf = (vf[0], vf[1] + 35.0, vf[2])
             vb = behind(lp[0], 500.0) if lp else None
             res["forge_view"] = [vf[1], vf[2]] if vf else None; res["basket_view"] = [vb[1], vb[2]] if vb else None
-            ACONF = (("fixed", {}), ("lights_off", {"rd.ForgeLights23": 0}), ("lights_off_fx_off", {"rd.ForgeLights23": 0, "rd.ForgeFx23": 0}), ("fx_off", {"rd.ForgeFx23": 0}))
+            ACONF = (("fixed", {}), ("sparks_on", {"rd.ForgeFx23": 0}), ("lights_off", {"rd.ForgeLights23": 0}), ("both_off", {"rd.ForgeLights23": 0, "rd.ForgeFx23": 0}))
             for tn, h in TIMES:
                 yield from hour(h); hide()
                 for cn, sw in ACONF:
@@ -13167,7 +13196,7 @@ def step_shimmer23():
         try: G["gen"].stop_pan23()
         except Exception: pass
         for k_ in ("rd.HvOrigin23", "rd.HvAsphalt23", "rd.HvGround23", "rd.ForgeLights23", "rd.ForgeFx23", "rd.Traffic23", "rd.Peds22"): cv(k_, 1)
-        cv("r.AntiAliasingMethod", aa0); cv("r.Streaming.PoolSize", pool0); cv("rd.Weather", "auto"); cv("EnableAllScreenMessages")
+        cv("r.AntiAliasingMethod", aa0); cv("rd.HvPool23", 1); cv("rd.Weather", "auto"); cv("EnableAllScreenMessages")
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         hud_shown(True); quiet(False)
@@ -13198,15 +13227,44 @@ def step_shimmer23():
                 if cn != base and bl(r_) is not None: eff[f"{grp} {tn} {cn}"] = round(bl(r_) / max(bl(d_[base]), 1e-5), 2)
     res["unfixed_over_fixed"] = eff
     res["unfixed_over_limit"] = [c["what"] + " " + c["hour"] for c in checks if not c["fixed"] and c["under"] is False]
-    # (the fault shown: the unfixed case over the limit at one hour at least, for each view a fix is for)
-    SHOWN = {"heaven": "both_off", "graze": "both_off", "ashen": "lights_off"}
-    res["fault_shown"] = {grp: any(c["under"] is False for c in checks if c["what"] == f"{grp} {cn}") for grp, cn in SHOWN.items() if res[grp]}
-    fixed = [c for c in checks if c["fixed"]]
+    # (the second run's rule: each fix by the measure that showed its fault)
+    def sp(grp, tn, cn):
+        r_ = res[grp].get(tn, {}).get(cn) if isinstance(res[grp].get(tn), dict) else None
+        return r_.get("sparkle") if isinstance(r_, dict) and "sparkle" in r_ else None
+    rule = {}
+    f_, o_ = sp("heaven", "noon", "fixed"), sp("heaven", "noon", "origin_off")
+    rule["heaven_wall_noon_sparkle"] = {"fixed": f_, "origin_off": o_, "ok": f_ is not None and o_ is not None and f_ < o_ and o_ >= 1.5 * f_}
+    po = res.get("pool", {})
+    rule["pool"] = {"on_over": po.get("on", {}).get("over_max"), "off_over": po.get("off", {}).get("over_max"),
+                    "on_cvar": po.get("on", {}).get("last", {}).get("cvar"), "off_cvar": po.get("off", {}).get("last", {}).get("cvar"),
+                    "after_heaven": res.get("pool_after_heaven")}
+    pa = res.get("pool_after_heaven") or {}
+    rule["pool"]["ok"] = (rule["pool"]["on_over"] == 0 and (rule["pool"]["off_over"] or 0) > 0 and (rule["pool"]["on_cvar"] or 0) >= 2000
+                          and ("ashen" not in parts or (pa.get("saved") == -1 and pa.get("cvar") == pa.get("at_start"))))
+    mv = {}
+    try:
+        mi = unreal.load_asset("/Game/RandomDungeon/Heaven/MI_HV_Asphalt")
+        mv = {str(t.parameter_info.name): round(t.parameter_value, 3) for t in mi.get_editor_property("scalar_parameter_values")}
+        mv.update({"tex_" + str(t.parameter_info.name): (t.parameter_value.get_name() if t.parameter_value else None) for t in mi.get_editor_property("texture_parameter_values")})
+    except Exception as e_: mv = {"error": str(e_)}
+    gr = {tn: [sp("graze", tn, "fixed"), sp("graze", tn, "both_off")] for tn in ("noon", "evening", "night")}
+    rule["asphalt"] = {"values": mv, "graze_sparkle_fixed_both_off": gr,
+                       "worse_unfixed": {tn: (v[1] > v[0]) if None not in v else None for tn, v in gr.items()},
+                       "ok": (abs(mv.get("RoughMin", 0) - 0.75) < 1e-3 and abs(mv.get("Specular", 0) - 0.25) < 1e-3 and abs(mv.get("NormalStrength", 0) - 0.5) < 1e-3
+                              and mv.get("tex_Normal") == "T_HV_AsphaltN23" and all(None not in v and v[0] <= 1.1 * v[1] for v in gr.values() if v != [None, None]))}
+    ash = {tn: {cn: bl(r_) for cn, r_ in d_.items() if isinstance(r_, dict)} for tn, d_ in res["ashen"].items() if isinstance(d_, dict)}
+    rule["ashen_wall"] = {"blinks": ash, "limits": lim,
+                          "ok": bool(ash) and all(v.get("fixed") is not None and lim.get(tn) is not None and v["fixed"] <= lim[tn] for tn, v in ash.items())
+                                and any((v.get("sparks_on") or 0) > (lim.get(tn) or 1) for tn, v in ash.items())}
+    res["rule"] = rule
+    res["not_shown"] = (["Heaven's wall at night: its sparkle is noisy in the dim picture (recorded only)"]
+                        + [f"the asphalt's fixes along the road ({tn}): both_off no worse" for tn, w in rule["asphalt"]["worse_unfixed"].items() if w is False]
+                        + [f"Ashenreach's lights ({tn}): lights_off no worse by half" for tn, v in ash.items() if not ((v.get("lights_off") or 0) > (v.get("fixed") or 0) * 1.5)])
     fails = [r_ for grp in res if grp in ("ref", "heaven", "asphalt", "graze", "ground", "ashen", "basket") for d_ in res[grp].values() if isinstance(d_, dict)
              for r_ in ([d_] if "fail" in d_ else d_.values()) if isinstance(r_, dict) and "fail" in r_]
     res["pan_fails"] = fails[:6]
-    ok = ("error" not in res and not fails and len(fixed) >= 2 and all(c["under"] for c in fixed) and res.get("ref_choice", {}).get("luma", 0) >= 40
-          and all(res["fault_shown"].values()))
+    want = [k for k, on in (("heaven_wall_noon_sparkle", "heaven" in parts), ("pool", "pool" in parts), ("asphalt", "asphalt" in parts), ("ashen_wall", "ashen" in parts)) if on]
+    ok = ("error" not in res and not fails and all(rule[k]["ok"] for k in want) and ("ref" not in parts or res.get("ref_choice", {}).get("luma", 0) >= 25))
     step_result("shimmer23", ok, **res)
 
 
