@@ -15,7 +15,9 @@
         are too reflective and somewhat blinding" (C++ RD/RDList23i.cpp, rd.Surfaces23): instances of M_HV_Surface22 (laid by PR 5's coordinate)
         under /Game/RandomDungeon/Heaven/Surfaces23: eleven floors (off-white, grey and beige tiles; grey, beige and taupe carpet; light and
         natural wood; terrazzo; dark tiles; concrete), four wall paints (white, off-white, light grey, greige) and the ceiling's acoustic tiles,
-        each from the packs' tileable sets (the first of a surface's candidates whose textures are of the kinds the master's samplers take), its
+        each from the packs' tileable sets (the first of a surface's candidates whose textures are of the kinds the master's samplers take, or
+        differ only by colour / linear colour / masks: then copies of our own under Surfaces23/Tex with the master's compression and sRGB, the
+        pack's textures untouched; the mean colour is not read unless RD_TEX_EXPORT23 is set: a mid-grey assumed, the tint 1.2 at most), its
         tint the colour wanted over the base texture's mean colour (read from the texture exported as a TGA to the scratch folder; 0.5 assumed
         where it could not be read, and said so), every base colour 0.7 or less, a roughness floor (RoughMin) of 0.6 to 0.9; MI_HV_LightPanel23,
         the lit face at a glow of 1.5 (MI_HV_LightPanel keeps its 6 for the street lamps); copies of the ceiling panel's, ceiling light's and desk
@@ -173,6 +175,27 @@ def tex_kinds(paths):
     return out
 
 
+# (the kinds a copy of our own can be made into: compression and sRGB)
+KIND_FIX23 = {"color": ("TC_DEFAULT", True), "linearcolor": ("TC_DEFAULT", False), "masks": ("TC_MASKS", False)}
+
+
+def kind_copy23(path, have, want):
+    """a pack texture copied under Surfaces23/Tex as <name>_<kind>23 with the compression and sRGB of the kind the master's sampler takes (never
+    the pack's own asset), its kind asserted"""
+    src = unreal.load_asset(path); assert src, ("no texture", path)
+    nm = f"{src.get_name()}_{want}23"; cp = f"{S23}/Tex/{nm}"
+    if not eal.does_asset_exist(cp): AT.duplicate_asset(nm, f"{S23}/Tex", src)
+    t_ = unreal.load_asset(cp); assert t_, ("no copy", cp)
+    comp, srgb = KIND_FIX23[want]
+    t_.set_editor_property("compression_settings", getattr(unreal.TextureCompressionSettings, comp))
+    t_.set_editor_property("srgb", srgb)
+    eal.save_loaded_asset(t_, only_if_is_dirty=False)
+    got = tex_kinds((cp,))
+    assert got == [want], (cp, got, want)
+    REPORT.append(f"surfaces: {src.get_name()} ({have}) copied as {nm} ({want})")
+    return cp
+
+
 def surface23(name, spec, ref):
     """an instance of M_HV_Surface22 under Surfaces23: the first candidate set whose textures are of the reference's kinds, its tint the colour
     wanted over the base's mean, its tile and roughness floor; (instance, report line)"""
@@ -181,16 +204,13 @@ def surface23(name, spec, ref):
     for c in cands:
         k = tex_kinds(c)
         if k is None: why.append(f"{c[0].split('/')[-1]} missing"); continue
-        if k != ref and not (k[1:] == ref[1:] and k[0] == "linearcolor" and ref[0] == "color"):
+        # (a texture whose sampler kind differs from the master's only by colour / linear colour / masks: a copy of our own under
+        # Surfaces23/Tex with the master's compression and sRGB (the pack's texture untouched); a normal map must be one already)
+        if any(a != b and not (a in KIND_FIX23 and b in KIND_FIX23) for a, b in zip(k, ref)):
             why.append(f"{c[0].split('/')[-1]} kinds {k} (the master's {ref})"); continue
-        if k[0] != ref[0]:
-            # (a base colour saved linear (sRGB off) samples as linear colour; the master wants colour: an sRGB copy of our own, the
-            # pack's texture untouched)
-            src = unreal.load_asset(c[0]); cp = f"{S23}/Tex/{src.get_name()}_sRGB23"
-            if not eal.does_asset_exist(cp): AT.duplicate_asset(f"{src.get_name()}_sRGB23", f"{S23}/Tex", src)
-            t_ = unreal.load_asset(cp); t_.set_editor_property("srgb", True); eal.save_loaded_asset(t_, only_if_is_dirty=False)
-            assert tex_kinds((cp, c[1], c[2])) == ref, (cp, tex_kinds((cp, c[1], c[2])), ref)
-            c = (cp, c[1], c[2])
+        c = tuple(kind_copy23(p_, a, b) if a != b else p_ for p_, a, b in zip(c, k, ref))
+        k2 = tex_kinds(c)
+        assert k2 == ref, (name, c, k2, ref)
         pick = c; break
     assert pick, f"960 surfaces: no texture set for {name}: {why}"
     base = unreal.load_asset(pick[0])
@@ -198,6 +218,11 @@ def surface23(name, spec, ref):
     measured = mean is not None
     if not measured: mean = (0.5, 0.5, 0.5)
     tint = tuple(min(4.0, w / max(m, 0.02)) for w, m in zip(want, mean))
+    if not measured:
+        # (the mean not read (no export: it took the editor down): a mid-grey texture assumed; the tint held to 1.2 at most, scaled as a whole so its
+        # hue stays, so that a texture lighter than mid-grey is not made glaring by it. interior23 judges the pictures)
+        k_ = 1.2 / max(max(tint), 1.2)
+        tint = tuple(x * k_ for x in tint)
     path = f"{S23}/MI_HV23_{name}"
     if not eal.does_asset_exist(path): AT.create_asset(f"MI_HV23_{name}", S23, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     m = unreal.load_asset(path)
