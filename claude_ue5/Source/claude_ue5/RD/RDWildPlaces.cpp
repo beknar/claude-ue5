@@ -33,6 +33,12 @@ UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const F
 	const float* Ks = WildPieceScale.Find(FName(*M->GetName()));
 	const float Sc = Scale * (Ks ? *Ks : 1.f);
 	const float Z = WildGroundZ(FVector(At.X * 100.0, At.Y * 100.0, 0.0));
+	// (the list of 2026-12-03 (the second), PR 1: never laid with a zero or NaN scale or place)
+	if (!RDLaySane23(FVector(At.X * 100.0, At.Y * 100.0, Z - Sink * Sc), FVector(Sc)))
+	{
+		UE_LOG(LogRDWildPlace, Warning, TEXT("RDWILDPLACE %s not laid at (%.0f, %.0f) m: scale %.3f, ground %.0f"), *M->GetName(), At.X, At.Y, Sc, Z);
+		return nullptr;
+	}
 	UStaticMeshComponent* Sm = NewObject<UStaticMeshComponent>(C);
 	Sm->SetStaticMesh(M);
 	Sm->SetupAttachment(C->Ground);
