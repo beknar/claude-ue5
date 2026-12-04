@@ -102,8 +102,10 @@ FLOORS23 = {"TileWhite": ([_sz_floor(1), _sz_floor(2), _sz_floor(3), _sz_floor(4
             "CarpetGrey": ([CARPET], 150.0, (0.22, 0.22, 0.23), 0.9),
             "CarpetBeige": ([CARPET], 150.0, (0.40, 0.34, 0.26), 0.9),
             "CarpetTaupe": ([CARPET], 150.0, (0.30, 0.26, 0.23), 0.9),
-            "WoodLight": ([PLANKS, BROWN], 220.0, (0.50, 0.37, 0.24), 0.65),
-            "WoodNatural": ([BROWN, PLANKS], 220.0, (0.30, 0.19, 0.11), 0.65),
+            # (round f23: the light planks read 214 of 255 under the fixed exposure, 15 under the old white floor, washed out (grain 0.004, the
+            # tiles 0.037 at 197): both woods a step darker, toward oak and walnut)
+            "WoodLight": ([PLANKS, BROWN], 220.0, (0.38, 0.27, 0.16), 0.65),
+            "WoodNatural": ([BROWN, PLANKS], 220.0, (0.24, 0.15, 0.08), 0.65),
             "Terrazzo": ([TERRAZZO, _sz_floor(1)], 200.0, (0.55, 0.53, 0.50), 0.6),
             "TileDark": ([_sz_floor(4), _sz_floor(2), _sz_floor(1)], 120.0, (0.10, 0.10, 0.11), 0.6),
             "Concrete": ([_conc("A"), _conc("B")], 300.0, (0.33, 0.33, 0.32), 0.8)}

@@ -14053,6 +14053,7 @@ def step_interior23():
     def stand(b):
         d, c = b["door"], b["c"]; ix, iy = c.x - d.x, c.y - d.y; n = max(math.hypot(ix, iy), 1.0); ix, iy = ix / n, iy / n
         return V(d.x + ix * 250.0, d.y + iy * 250.0, 0), math.degrees(math.atan2(iy, ix)), (ix, iy)
+    PITCH23 = {}
     def read_setting(tag, picks):
         out = {}
         for want, b in picks.items():
@@ -14065,12 +14066,18 @@ def step_interior23():
             # ceiling boards beyond the hidden ones, clipped white (the home's 2.6 %, the same with the surfaces on and off; its floor box on the
             # roof, which no trace meets). The pitch is raised until the camera stands 25 cm or more under the ground floor's ceiling)
             ceil_z = z0 + 268.0 - 4.0
-            pitch = None; cam = None
-            for pt in (-35.0, -30.0, -25.0, -20.0, -15.0, -10.0, -5.0):
-                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pt, yaw=yaw)); yield from rwait(2.5 if pt == -35.0 else 0.8)
+            # (round f23: the off shop's first try read the camera 147 cm up at -35, before its boom had settled after the move, and found no floor
+            # in view there, while every later setting took -20: each pitch is now held 1.5 s, and taken only where the camera is under the ceiling
+            # and a spot of bare floor is in view; a building keeps the pitch its first setting took, so all three settings picture the same view)
+            pitch = None; cam = None; fb = spot = None
+            prev = PITCH23.get(b["i"])
+            for pt in ([prev] if prev is not None else []) + [p_ for p_ in (-35.0, -30.0, -25.0, -20.0, -15.0, -10.0, -5.0) if p_ != prev]:
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pt, yaw=yaw)); yield from rwait(2.5 if pitch is None and pt == -35.0 else 1.5)
                 cam = G["pc"].player_camera_manager.get_camera_location()
-                if cam.z < ceil_z - 25.0: pitch = pt; break
-            fb, spot = floor_spot(at, ix, iy, z0) if pitch is not None else (None, None)
+                if cam.z >= ceil_z - 25.0: continue
+                fb, spot = floor_spot(at, ix, iy, z0)
+                if fb: pitch = pt; break
+            if pitch is not None: PITCH23.setdefault(b["i"], pitch)
             v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
                  "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
                  "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
