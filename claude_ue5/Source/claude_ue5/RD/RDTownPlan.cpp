@@ -144,7 +144,8 @@ void ARDSection::PlanTown(FRandomStream& R)
 	// (the user's of 2026-11-30: its buildings empty shells, their insides lifted up (RDList30.cpp); read with the static build as the mode is)
 	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
-	Pickups.Reset();
+	Pickups.Reset(); Plans23.Reset(); Swing23Room.Reset(); KeptLocal23.Reset();
+	Services23.Reset();          // (PR 9: the services' test lines, RDList23h.cpp)
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
 	CastleHallRoom = -1; CastleBld = -1; CastleTowers.Reset(); CastleStairTower = -1;
@@ -599,13 +600,26 @@ void ARDSection::PlanTown(FRandomStream& R)
 	struct FTrade { uint8 Kind; int32 W0, W1, D0, D1; };
 	const FTrade Trades[] = { { TK_Temple, 9, 11, 7, 9 }, { TK_Tavern, 7, 9, 6, 8 }, { TK_Smithy, 6, 7, 5, 6 }, { TK_Store, 6, 7, 5, 6 },
 	                          { TK_Healer, 5, 6, 5, 6 }, { TK_Storehouse, 6, 8, 5, 6 } };
+	// (the list of 2026-12-03 (the second), PR 6: Heaven's trades on the reference drawings' footprints (the hotel 7-9 x 6-8 of three to five
+	// storeys, the bank, the market and the gear shop 7 x 5, the clinic 7 x 4); the same draws, other ranges. rd.Plans23 0: as before)
+	const bool bPlans23 = bModern && RDPlans23On();
 	for (const FTrade& T : Trades)
 	{
 		const float Jit = R.FRandRange(0.f, 6.f);
-		if (Place(T.Kind, T.W0, T.W1, T.D0, T.D1, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, SqMid) + Jit; }, 900, P))
+		FTrade Tz = T;
+		if (bPlans23)
+			switch (T.Kind)
+			{
+			case TK_Smithy: case TK_Store: case TK_Storehouse: Tz.W0 = Tz.W1 = 7; Tz.D0 = Tz.D1 = 5; break;
+			case TK_Healer: Tz.W0 = Tz.W1 = 7; Tz.D0 = Tz.D1 = 4; break;
+			default: break;
+			}
+		if (Place(Tz.Kind, Tz.W0, Tz.W1, Tz.D0, Tz.D1, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, SqMid) + Jit; }, 900, P))
 		{
 			const int32 Bi_ = Commit(T.Kind, P, 0, 2);
 			if (T.Kind == TK_Store && !bModern) TownBlds[Bi_].Store17 = 0;
+			// (the hotel's storeys by its own seed: no draw of the plan's stream)
+			if (bPlans23 && T.Kind == TK_Tavern) TownBlds[Bi_].Storeys = 3 + (int32)((TownBlds[Bi_].Seed >> 5) % 3u);
 		}
 	}
 	// (the list of 2026-11-26's fourth phase: two more stores round a medieval city's square, an outfitter and an apothecary, placed as the
@@ -620,7 +634,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 				TownBlds[Commit(TK_Store, P, 0, 2)].Store17 = (int8)(K + 1);
 		}
 	// the barracks by the gate, the chapel by the graveyard, the witch's hut far from everyone
-	if (Place(TK_Barracks, 9, 11, 6, 7, Near(GateMid + FVector2D(14.f, 0.f)), 900, P)) Commit(TK_Barracks, P, 0, 2);
+	if (Place(TK_Barracks, 9, bPlans23 ? 9 : 11, 6, bPlans23 ? 6 : 7, Near(GateMid + FVector2D(14.f, 0.f)), 900, P)) Commit(TK_Barracks, P, 0, 2);          // (PR 6: Heaven's SECURITY 9 x 6)
 	if (Place(TK_Chapel, 6, 7, 5, 6, Near(FVector2D(GyU0 + 6.f, GyV0 + 5.5f)), 900, P)) Commit(TK_Chapel, P, 0, 2);
 	if (bHoly)
 	{
@@ -679,7 +693,8 @@ void ARDSection::PlanTown(FRandomStream& R)
 			else if (Place(TK_SkyTower, 7, 7, 7, 7, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, Mid2) + R.FRandRange(0.f, 30.f); }, 900, P)) Commit(TK_SkyTower, P, 0, 1);
 		}
 		for (int32 K = 0; K < 12; ++K)
-			if (Place(TK_Office, 6, 9, 6, 8, [&](const FVector2D& Q) { return R.FRand(); }, 600, P)) Commit(TK_Office, P, 0, 3 + R.RandRange(0, 2));
+			// (PR 6: an office block 8 x 6 tiles and up, the office drawings' 72 x 52 ft and more)
+			if (Place(TK_Office, bPlans23 ? 8 : 6, bPlans23 ? 10 : 9, 6, 8, [&](const FVector2D& Q) { return R.FRand(); }, 600, P)) Commit(TK_Office, P, 0, 3 + R.RandRange(0, 2));
 		for (int32 K = 0; K < 12; ++K)
 			if (Place(TK_Shop, 4, 6, 4, 5, [&](const FVector2D& Q) { return (float)FVector2D::Distance(Q, SqMid) + R.FRandRange(0.f, 25.f); }, 600, P)) Commit(TK_Shop, P, 0, 1);
 	}
@@ -687,10 +702,32 @@ void ARDSection::PlanTown(FRandomStream& R)
 	// the homes: as many as fit; their state by chance (the user's: burned down, boarded up, or lived in)
 	// (400 tries a home: a try is a rectangle anywhere in the town, and few land beside a winding road; at 80 the town had 94
 	// homes once the earth roads wandered (the third list), 170 on the old grid)
+	// (PR 8: Heaven's apartment buildings placed first, in a pass of their own: drawn among the houses (PR 6) their 11-13 x 6-7 found room once
+	// in a town of 39 homes (884 homes23's first run), and the town lost residents and beds)
+	if (bPlans23)
+		for (int32 K = 0; K < 14; ++K)
+		{
+			if (!Place(TK_Home, 11, 13, 6, 7, [&](const FVector2D& Q) { return R.FRand(); }, 900, P)) continue;
+			const int32 Hi = Commit(TK_Home, P, 0, 1);
+			TownBlds[Hi].Home23 = 2;
+			TownBlds[Hi].Storeys = 3 + (int32)((TownBlds[Hi].Seed >> 4) % 6u);
+		}
 	for (int32 H = 0; H < 170; ++H)
 	{
-		if (!Place(TK_Home, 4, 6, 4, 5, [&](const FVector2D& Q) { return R.FRand(); }, 400, P)) continue;
+		// (the list of 2026-12-03 (the second), PR 6: Heaven's homes houses of one storey on 6-7 x 4-5 tiles, or apartment buildings of three to
+		// eight storeys on 11-13 x 6-7, by a hash of the try and the town's seed (no draw of the plan's stream: the same draws as before))
+		// (PR 8: the apartment buildings are the pass's above; here houses only)
+		const bool bApt23 = false;
+		if (bPlans23 ? !Place(TK_Home, bApt23 ? 11 : 6, bApt23 ? 13 : 7, bApt23 ? 6 : 4, bApt23 ? 7 : 5, [&](const FVector2D& Q) { return R.FRand(); }, 400, P)
+		             : !Place(TK_Home, 4, 6, 4, 5, [&](const FVector2D& Q) { return R.FRand(); }, 400, P)) continue;
 		const float U = R.FRand();
+		if (bPlans23)
+		{
+			const int32 Hi = Commit(TK_Home, P, 0, 1);
+			TownBlds[Hi].Home23 = bApt23 ? 2 : 1;
+			TownBlds[Hi].Storeys = bApt23 ? 3 + (int32)((TownBlds[Hi].Seed >> 4) % 6u) : 1;
+			continue;
+		}
 		// (the holy city is kept: few homes burned or boarded; the forge city fewer than Brokenspire, the siege is the foundry's)
 		// (the port: many shut up, few burned: the tide's dead empty the houses)
 		// (the mage city is well kept: "not poor")
@@ -882,12 +919,20 @@ void ARDSection::PlanTown(FRandomStream& R)
 			B.Label = TEXT("The Sluice House");
 			continue;
 		}
+		// (the list of 2026-12-03 (the second), PR 6: Heaven's buildings of several rooms after a plan of the reference drawings (RDList23f.cpp):
+		// its rooms and doorways laid as the castle's, with this AddRoomRect and AddEdge, its own door first; rd.Plans23 0: one room as before)
+		if (bModern && HeavenPlanRooms23(BI, AddRoomRect, AddEdge))
+		{
+			B.bBoarded = B.State == 2;
+			B.Label = RDTownKindName(B.Kind);
+			continue;
+		}
 		ERDRoomKind K = ERDRoomKind::Kitchen;
 		switch (B.Kind)
 		{
 		case TK_Smithy: K = ERDRoomKind::Forge; break;
 		case TK_Store: K = ERDRoomKind::Storeroom; break;
-		case TK_Healer: K = ERDRoomKind::Barracks; break;
+		case TK_Healer: K = (bModern && RDPlans23On()) ? ERDRoomKind::Library : ERDRoomKind::Barracks; break;          // (PR 9: no beds in Heaven's clinic, planned or not)
 		case TK_Temple: case TK_Chapel: K = ERDRoomKind::Chapel; break;
 		case TK_Storehouse: K = ERDRoomKind::Storeroom; break;
 		case TK_Tavern: K = ERDRoomKind::Kitchen; break;
@@ -1282,7 +1327,11 @@ void ARDSection::PlanTown(FRandomStream& R)
 					const FRoom& Nv = Rooms[B.Rooms[1]];
 					const FVector Nc = (TileWorld(Nv.Min) + TileWorld(Nv.Max - FIntPoint(1, 1))) * 0.5f;
 					// (the preacher at the nave's far end facing the door (the posts face out), a monk among the pews)
-					Post(ERDTownRole::Preacher, Nc + In_ * 900.f, 0.f, 9); Post(ERDTownRole::Monk, Nc - In_ * 300.f, 400.f, 4);
+					// (the list of 2026-12-03 (the second), PR 1: before the altar at the nave's front, in the clear row between it and the pews
+					// (RDList23a.cpp); rd.Pews23 0: 9 m past the nave's middle, as before)
+					float Far23 = 900.f;
+					if (RDPews23()) { const FIntPoint Fc = Nv.Max - FIntPoint(1, 1); Far23 = FMath::Max(FVector::DotProduct(TileWorld(Nv.Min) - Nc, In_), FVector::DotProduct(TileWorld(Fc) - Nc, In_)) - 2.f * Generator->TileSize; }
+					Post(ERDTownRole::Preacher, Nc + In_ * Far23, 0.f, 9); Post(ERDTownRole::Monk, Nc - In_ * 300.f, 400.f, 4);
 				}
 				break;
 			default: break;
@@ -1681,6 +1730,15 @@ void ARDSection::TownDoors()
 			if (Doors.Num() > First && TownBlds.IsValidIndex(BI) && TownBlds[BI].Door < 0) TownBlds[BI].Door = First;
 		}
 		else AddTownDoor(BI, RoomT, OutT, TownPiece(TownBlds[BI], TEXT("Door")), Rm);
+		// (the list of 2026-12-03 (the second), PR 6: a planned room's door swings into its room whoever opens it, as if opened from the hall's
+		// side (a leaf swung into a one-tile hall left about 40 cm beside it))
+		if (Doors.Num() > First)
+			if (const FIntPoint* Rt = Swing23Room.Find(K))
+			{
+				FMover& Mv = Doors[First];
+				const FVector Hall = TileWorld(*Rt == A ? Bt : A, 0.f);
+				Mv.Swing23 = FVector::DotProduct(FVector(Hall.X - Mv.Center.X, Hall.Y - Mv.Center.Y, 0.f), Mv.Normal) >= 0.f ? 1 : -1;
+			}
 		if (Doors.Num() > First) Remap.Add(K, First);
 	}
 	DoorEdges = Remap;
@@ -1741,14 +1799,21 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	// (the list of 2026-11-22's seventh phase: what is laid in it is its interior, batched as its own (not the special shells'))
 	Bld16 = (BI == CastleBld || B.Kind == TK_Castle || B.Kind == TK_Cathedral || B.Kind == TK_Foundry || B.Kind == TK_Spire || B.Kind == TK_Research) ? -1 : BI;
 	ON_SCOPE_EXIT { Bld16 = -1; };
+	// (the list of 2026-12-03 (the second), PR 1: "the chapel before the dungeon entrance has pews that are far larger than any pews": the
+	// cathedral's nave furnished once, by its own pass below (RDList23a.cpp); the room's chapel furnishing runs dry. rd.Pews23 0: as before)
+	ChapelDry23 = (B.Kind == TK_Cathedral && B.Rooms.Num() >= 3 && RDPews23()) ? B.Rooms[1] : -1;
+	ON_SCOPE_EXIT { ChapelDry23 = -1; };
 	// (the list of 2026-11-22's phase 21: Heaven's market and shops are shops: a checkout and rows of shelves full of goods, not a
 	// storeroom's barrels and crates)
 	const bool bShop21 = Generator->TownPlan == 5 && (B.Kind == TK_Shop || B.Kind == TK_Store);
 	FTransform Checkout21 = FTransform::Identity;
-	if (bShop21) Checkout21 = ShopFurnish21(BI);
+	if (bShop21 && !Plans23.Contains(BI)) Checkout21 = ShopFurnish21(BI);          // (PR 9: a planned shop's checkout and shelves are its plan's, RDList23h.cpp)
+	// (the list of 2026-12-03 (the second), PR 6: a planned building's ground floor furnished room by room after its plan (RDList23f.cpp))
+	else if (Plans23.Contains(BI)) FurnishPlan23(BI, 0);
 	else for (const int32 RI : B.Rooms) Furnish(R, RI);
 	FurnishStoreys20(BI);          // (the list of 2026-11-22's twentieth phase: Heaven's upper storeys, the building's interior too)
 	if (B.Rooms.Num() == 0) return;
+	if (ServicePlanned23(BI)) return;          // (PR 9: a planned service's counters, spots, works and tables were laid with its rooms, RDList23h.cpp)
 	// what the trades add to the dungeon's furnishing: their service's piece (a counter, a basin, the stash's chest) by the wall
 	// across from the door, the tavern's tables, the witch's cauldron
 	const int32 RI = B.Rooms[0];
@@ -1830,6 +1895,7 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	}
 	case TK_Tavern:
 	{
+		if (Plans23.Contains(BI)) break;          // (PR 8: Heaven's planned hotel's bar, seats and reception are its lobby's (RDList23g.cpp))
 		Service(TS_Bar, TEXT("TableLong"), Back, FaceDoor + 90.f);
 		// (the third list: "taverns with customers in them being served by villagers": up to six small tables, a stool each
 		// side; each stool a seat (its customer's feet before it, facing the table), each table a place to serve it from; the
@@ -1898,13 +1964,17 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 		// (the holy city's cathedral, after its rooms' own furnishing: pews down the nave either side of its aisle, facing the
 		// choir; the high altar in the choir before the stair down, candles on it. Each piece where it fits)
 		if (B.Rooms.Num() < 3) break;
+		int32 Pews = 0;
+		// (the list of 2026-12-03 (the second), PR 1: one set at the pews' own size before an altar at the nave's front (RDList23a.cpp))
+		if (RDPews23()) Pews = CathedralNave23(BI, In_);
+		else
+		{
 		const int32 RN = B.Rooms[1];
 		const FRoom& Nv = Rooms[RN];
 		const FVector L0 = TileWorld(Nv.Lane);
 		float A0 = MAX_flt, A1 = -MAX_flt;
 		for (const FIntPoint& Cn : { Nv.Min, Nv.Max - FIntPoint(1, 1) }) { const float A = FVector::DotProduct(TileWorld(Cn) - L0, In_); A0 = FMath::Min(A0, A); A1 = FMath::Max(A1, A); }
 		const float PewYaw = In_.Rotation().Yaw;
-		int32 Pews = 0;
 		FurnRoom = RN;
 		for (float A = A0 + 300.f; A <= A1 - 300.f; A += 230.f)
 			for (const float Sd : { -1.f, 1.f })
@@ -1913,6 +1983,7 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 				if (AddPieceAt(TEXT("Cathedral.Pew"), P, PewYaw)) { MarkBlocked(P, PewYaw, FVector2D(110.f, 480.f), true); ++Pews; }
 			}
 		FurnRoom = -1;
+		}
 		if (!MistgateAt.IsZero())
 		{
 			const FVector Altar = MistgateAt + MistgateNormal * 780.f;
@@ -2240,7 +2311,7 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 				AddEffect(TEXT("BrazierFire"), Sp.At + FVector(0, 0, 105.f), 1.2f);
 				// (Heaven's bollard light (PR #126's review): a small steady white light at its band, no shadows; the fire basket's elsewhere)
 				if (Theme == FName(TEXT("Heaven"))) AddLight(Sp.At + FVector(0, 0, 95.f), FLinearColor(1.f, 0.95f, 0.88f), 90.f, 900.f, false, 0.f);
-				else AddLight(Sp.At + FVector(0, 0, 180.f), FLinearColor(1.f, 0.58f, 0.26f), 320.f, 2600.f, true, 0.18f);
+				else ForgeLight23(AddLight(Sp.At + FVector(0, 0, 180.f), FLinearColor(1.f, 0.58f, 0.26f), 320.f, 2600.f, true, 0.18f));          // (Ashenreach's tagged: RDList23e.cpp)
 				break;
 			case TS_Circle:
 				for (int32 K = 0; K < 8; ++K)
@@ -2956,6 +3027,23 @@ void ARDSection::TownGround()
 		}
 		return true;
 	};
+	// (the list of 2026-12-03b, PR 5: "in heaven, the asphalt shines and shimmers": the drawn ground ran on under Heaven's asphalt (its top 2 cm
+	// up) and paving (3 cm) with its cobbles' bumps up to 2.5 cm, the two fighting in depth; sunk out of sight there as under a floor, every tile
+	// a vertex touches Heaven's street or paving (or a building's). rd.HvGround23 0: as before)
+	const bool bHvSink23 = Generator->TownPlan == 5 && RDHvGround23();
+	auto UnderStreet23 = [&](const FVector2D& P)
+	{
+		bool bStreet = false;
+		for (int32 Dx = -1; Dx <= 1; Dx += 2) for (int32 Dy = -1; Dy <= 1; Dy += 2)
+		{
+			const FIntPoint T(FMath::FloorToInt((P.X + Dx * 2.f) / M), FMath::FloorToInt((P.Y + Dy * 2.f) / M));
+			if (!In(T)) return false;
+			const uint8 Ty = Type[Idx(T)];
+			if (Ty == 2 && Owner[Idx(T)] == 1000) bStreet = true;
+			else if (Ty != 1) return false;
+		}
+		return bStreet;
+	};
 	for (int32 I = 0; I < Nv; ++I)
 		for (int32 J = 0; J < Nv; ++J)
 		{
@@ -3014,7 +3102,7 @@ void ARDSection::TownGround()
 			}
 			Col[I * Nv + J] = C;
 			// the height: bumps and ruts in the earth (up to +-5 cm), worn stones in the cobbles (+-2.5 cm)
-			float Z = UnderFloor(P) ? -40.f : 0.f;
+			float Z = (UnderFloor(P) || (bHvSink23 && UnderStreet23(P))) ? -40.f : 0.f;
 			// (the port's harbour: its bed 2.6 m under the quay, under the harbour's own water (RDPort.cpp), the piers' tiles too:
 			// they are decks on pilings; at the ground's height the grass showed between the planks)
 			// (sunk strictly inside the harbour's rectangle, so the vertices on its edge stay at the quay's height as the walked ground

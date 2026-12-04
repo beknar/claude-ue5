@@ -341,7 +341,9 @@ void ARDTownsfolk::Tick(float Dt)
 	if (bWentHome) return;
 	if (Wander <= 0.f || !Section)
 	{
-		if (FVector::Dist2D(L, Post) < 60.f) Turn(FRotator(0, HomeYaw, 0).Vector(), 90.f);
+		// (the list of 2026-12-03 (the second), PR 9's review: a way, not a unit vector: Turn takes any direction under 1 cm as none
+		// (IsNearlyZero(1.f)), so a keeper spoken to never turned back to its post's way (clerk22, bank22: 90 degrees off for good))
+		if (FVector::Dist2D(L, Post) < 60.f) Turn(FRotator(0, HomeYaw, 0).Vector() * 100.f, 90.f);
 		// (a farmstead's family: back at its work once she has gone)
 		if (!StandWork.IsNone())
 		{
@@ -840,6 +842,7 @@ void ARDDungeonGenerator::AfterTownBuilt()
 		// (the list of 2026-12-01: a cave's way out is laid again over this, RDCave21.cpp)
 		bCaveExitDone21 = false; CaveExitAt21 = FVector::ZeroVector; CaveExitKind21 = 0; CaveExitTries21 = 0;
 		if (UStaticMeshComponent* Dk = CaveExitDark21.Get()) Dk->DestroyComponent();
+		ClearCaveAlcove23();          // (the list of 2026-12-03b: the recess, RDList23c.cpp)
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (CastleWayBackActor) CastleWayBackActor->Destroy();
 		if (ARDTeleporter* T = GetWorld()->SpawnActor<ARDTeleporter>(ARDTeleporter::StaticClass(), FTransform(Best + FVector(0, 0, 3.f)), Sp)) { T->Init(this, 0, false); CastleWayBackActor = T; }
@@ -903,6 +906,13 @@ void ARDDungeonGenerator::SpawnTownPeople()
 			for (int32 J = 0; J < Townsfolk.Num(); ++J)
 				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == StallsHere21 && Townsfolk[J].Mesh) { Dk = J; break; }
 		}
+		// (the list of 2026-12-03b: a market's trader its own def where the city has one (Heaven's "Market23", 961 vendors), not the
+		// town's one trader the kiosks fell back to; counted as before, so no other post changes)
+		else if (Po.Role == ERDTownRole::Trader && S->TownBlds.IsValidIndex(Po.Bld) && S->TownBlds[Po.Bld].Kind == TK_Store)
+		{
+			const int32 Mk = MarketKeeper23();
+			if (Mk >= 0) Dk = Mk;
+		}
 		if (!S->IsWalkable(T0) && !bStallKeeper && !Po.bKeepAt22)
 			for (int32 Rr = 1; Rr <= 4; ++Rr)
 			{
@@ -948,8 +958,11 @@ void ARDDungeonGenerator::SpawnTownGuards()
 {
 	for (ARDMonster* M : TownGuards) if (IsValid(M)) M->Destroy();
 	TownGuards.Reset();
+	TownGuardsPlanned = 0; TownGuardSpots23.Reset();          // (the list of 2026-12-03, the second: a town without guards plans none, not the last town's number)
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	if (!S || S->CastleHallRoom < 0 || Monsters.Num() == 0 || !bTownHome) return;
+	if (!S || S->CastleHallRoom < 0 || Monsters.Num() == 0) return;
+	// (the list of 2026-12-03, the second (PR 4): every city with a dungeon of its own guards its hall too, RDList23d.cpp)
+	if (!bTownHome) { SpawnCityGuards23(S); return; }
 	// (5 to 10 of tier 1, the number and kinds from the town's seed; the ones she killed this game stay dead)
 	FRandomStream R((int32)HashCombine((uint32)StartSeed, 0x6A4Du));
 	TownGuardsPlanned = R.RandRange(FMath::Min(TownGuardsMin, TownGuardsMax), FMath::Max(TownGuardsMin, TownGuardsMax));
@@ -1535,6 +1548,7 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		case TS_Altar: if (D < 330.f) Says = TEXT("pray at the altar"); break;
 		case TS_Stable: if (D < 420.f && !bMounted) Says = HasHorse() ? FString(TEXT("the stable: call your horse")) : FString::Printf(TEXT("the stable: a horse for %d gold"), HorsePriceNow()); break;
 		case TS_Stash: if (D < 240.f) Says = TEXT("open your storage"); break;
+		case TS_Hotel23: if (D < 240.f) Says = TEXT("ask the desk for a room"); break;          // (PR 8: a planned hotel's desk)
 		case TS_Smith: if (D < 230.f) Says = TEXT("the smith's work"); break;
 		case TS_Circle: if (D < 620.f) Says = TEXT("touch the teleport circle"); break;
 		case TS_Board: if (D < 260.f) Says = TEXT("read the quest board"); break;
@@ -1653,6 +1667,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		case TS_Altar: if (D < 330.f) Panel = TEXT("temple"); break;
 		case TS_Stable: if (D < 420.f && !bMounted) Panel = TEXT("stable"); break;
 		case TS_Stash: if (D < 240.f) Panel = TEXT("stash"); break;
+		case TS_Hotel23: if (D < 240.f) Panel = TEXT("hotel"); break;          // (PR 8)
 		case TS_Smith: if (D < 230.f) Panel = TEXT("smith"); break;
 		case TS_Circle: if (D < 620.f) Panel = TEXT("circle"); break;
 		case TS_Board: if (D < 260.f) Panel = TEXT("board"); break;
@@ -1731,7 +1746,8 @@ void ARDDungeonGenerator::TownOnKill(ARDMonster* M, bool bBossKill)
 	{
 		if (M->GuardIndex >= 0)
 		{
-			TownCount(TEXT("guards"));
+			// (the list of 2026-12-03, the second: another city's hall guards are not the Mistward Hall's: counted apart)
+			TownCount(bTownHome ? TEXT("guards") : TEXT("guards23"));
 			if (URDGameInstance* GI = URDGameInstance::Of(this)) GI->GuardsDead.AddUnique(M->GuardIndex);
 		}
 		return;
@@ -1774,7 +1790,8 @@ int32 ARDDungeonGenerator::QuestProgress(const FRDQuestDef& Q) const
 	if (Q.Goal == TEXT("tier")) return FMath::Max(GI->GetCounter(Q.Goal), DungeonTierReached(FString()));
 	// (a dungeon's own tier ("vel_morrath:tier", the catacombs' deepest floor opened): whole, as the castle's, from its tiers)
 	if (Q.Goal.EndsWith(TEXT(":tier"))) return FMath::Max(GI->GetCounter(Q.Goal), DungeonTierReached(Q.Goal.LeftChop(5)));
-	if (Q.Goal == TEXT("guards")) return GI->GuardsDead.Num();
+	// (the list of 2026-12-03, the second: Brokenspire's dead only, wherever she is: every city's hall has guards now)
+	if (Q.Goal == TEXT("guards")) return HomeGuardsDead23();
 	// (the list of 2026-11-20 (item 20): the castle's tiers whose boss she has slain, whole: one slain before the quest was taken counts)
 	if (Q.Goal == TEXT("boss") && Q.bGoalWhole15 && bBossGoalCastle15) return CastleBossesSlain15();
 	// (the wilderness's (2026-11-07): read from the world, whole: the den's pack dead, the patrol found)
@@ -2243,7 +2260,8 @@ void ARDDungeonGenerator::BuildTownLines()
 			C == Here_ ? TEXT("This circle") : TEXT("Step through"), C != Here_, C.ToString());
 		// (Mistward Castle: once the Mistward Hall's guards are all dead, or she has walked through the Mistgate once, the circle
 		// takes her there (the user's of 2026-11-02: she had cleared the hall and the circle had no way to the dungeon))
-		const bool bHallClear = TownGuardsPlanned > 0 && GetTownGuards().Num() == 0;
+		// (the Mistward Hall's own: another city's hall cleared opens no way into the castle (the list of 2026-12-03, the second))
+		const bool bHallClear = bTownHome ? TownGuardsPlanned > 0 && GetTownGuards().Num() == 0 : HomeHallClear23();
 		const bool bBeenIn = GI && GI->GetCounter(TEXT("enter")) > 0;
 		Add(TEXT("castle"), TEXT("Mistward Castle"), bHallClear || bBeenIn ? TEXT("TRAVEL") : TEXT("SEALED"),
 			bHallClear || bBeenIn ? TEXT("The runes answer the Mistgate: step through into the castle's great hall.") : TEXT("The Mistward Hall's guards still hold the Mistgate: clear the hall, or walk through it once."),

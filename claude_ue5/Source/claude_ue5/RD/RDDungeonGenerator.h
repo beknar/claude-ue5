@@ -2091,7 +2091,38 @@ public:
 	 *  last build's frames|its ms|its most ms in a frame|components|water done|water's ms|its most ms in a frame|wet cells|ways planned|
 	 *  refused|most cells expanded" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageSpots22(const FString& Village) const;
+	// ---- the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): the structures' houses enterable (sites12.json), the cathedral's pews
+	/** a test's: a laid structure's pieces as boxes, each its mesh's own box through its component's (or instance's) transform:
+	 *  "house|piece" "|mesh|middle x|y|z|half x|half y|half z|yaw|pitch|roll|collides" (cm; "house" a house of the wilds' table, its doors and
+	 *  inside by FitWildHouse) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetWildSiteBoxes23(int32 Id) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetVillageTerraces15(FVector2D AtM) const;
+	// ---- the list of 2026-12-03, the second (docs/improvements23_plan.md, PR 4: RDList23d.cpp): guards at every dungeon's way in (rd.Guards23)
+	/** each city's hall guards (959 guards, from SourceArt/list23/guards23.json): "<town>|<least>|<most>|<tier>|<kind>,<kind>,...|<title>", the
+	 *  kinds its dungeon's own by name, the tier its dungeon's first (the chain's base + 1 where the chain names the town, else the line's) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List23") TArray<FString> TownGuards23;
+	/** how many guards round each wild cave's mouth (least, most) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List23") FIntPoint CaveGuards23Count = FIntPoint(2, 3);
+	/** the town she is in's line of TownGuards23: false for Brokenspire and a town with none */
+	bool CityGuardsLine23(FString& Town, int32& Least, int32& Most, int32& Tier, TArray<int32>& Kinds, FString& Title) const;
+	/** a city's hall guards (SpawnTownGuards for every town with a dungeon of its own past Brokenspire) */
+	void SpawnCityGuards23(class ARDSection* S);
+	/** Brokenspire's hall guards killed (the quest goal "guards"), wherever she is */
+	int32 HomeGuardsDead23() const;
+	/** Brokenspire's hall cleared, asked from another town (its planned number from its seed as SpawnTownGuards draws it) */
+	bool HomeHallClear23() const;
+	/** every 2 s with the landmark: the cave mouth's guards laid within 250 m of it, gone past 400 m or with the mouth */
+	void TickCaveGuards23(const FVector& Her);
+	UPROPERTY(Transient) TArray<TObjectPtr<ARDMonster>> CaveGuards23;
+	FIntPoint CaveGuardsCell23 = FIntPoint(INT32_MAX, INT32_MAX);
+	/** tests: "<town>|<tier>|<planned>|<alive>|<hall room>|<kinds>|<least>|<most>|<title>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") FString GetTownGuards23() const;
+	/** tests: each planned guard of the city's hall where it was laid, "<index>|<kind>|<x>|<y>|<z>|<kept dead 0/1>" (cleared for Brokenspire) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetTownGuardSpots23() const { return TownGuardSpots23; }
+	TArray<FString> TownGuardSpots23;
+	/** tests: the mouth's guards (RDList23d.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetCaveGuards23() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") int32 GetHomeGuardsDead23() const { return HomeGuardsDead23(); }
 	// ---- the list of 2026-11-20's ninth phase (RDList15h.cpp): the caves under the landmark towers (item 23)
 	/** the cave level (935): every landmark tower's cave is this one level, its key ("cave:<i>_<j>", the tower's 6 km cell) and its
 	 *  tier (the region's, FRDWildWorld::TierAt at the tower) read from the game instance as play begins; all its tiers are that one
@@ -2909,7 +2940,19 @@ public:
 	void BuildTower24();
 	void FurnishTower24(int32 Ri);
 	void BeginTower24();
-	struct FRoom24 { int32 Floor = 0; FIntPoint Min = FIntPoint::ZeroValue, Max = FIntPoint::ZeroValue; uint8 Kind = 0; FIntPoint DoorCell = FIntPoint::ZeroValue; int32 DoorDir = 0; int32 Props = 0; };
+	/** (the list of 2026-12-03 (the second), PR 6: a room that opens off another has a second doorway (Door2Dir -1 none); its place in the office
+	 *  drawings (Role23: "reception", "conference A", "office", "restroom women", ...); bDoor23 its doorway set by the plan) */
+	struct FRoom24 { int32 Floor = 0; FIntPoint Min = FIntPoint::ZeroValue, Max = FIntPoint::ZeroValue; uint8 Kind = 0; FIntPoint DoorCell = FIntPoint::ZeroValue; int32 DoorDir = 0; int32 Props = 0;
+		FIntPoint Door2Cell = FIntPoint(-1, -1); int32 Door2Dir = -1; FString Role23; bool bDoor23 = false; };
+	/** the list of 2026-12-03 (the second), PR 6 (RDTower24.cpp): an office floor (and the datacentre floor) planned after office-floor1.jpg and
+	 *  offoce-floor2.jpg round the core: the reception and lift lobby before the lifts, the women's and men's restrooms against the core's blank
+	 *  side, conference rooms at the corners, private offices along the windows, the cubicle area (a second one on larger floors), the break room
+	 *  and the electrical / server closet; rd.Plans23 0: the bands of before */
+	void PlanTowerFloor23(int32 K, bool bData, TArray<int32>& G, FRandomStream& R, TFunctionRef<int32(int32, int32, int32, int32, uint8)> AddRoom);
+	/** for the tests: each room of the tower's floors with its way from the local lift's door, cell by cell through the open floor and its
+	 *  doorway: "room23|<i>|<floor>|<kind>|<role>|<x>|<y>|<z>" then "route23|<i>|<x>,<y>;<x>,<y>;..." (world, the floor's height in the room line);
+	 *  "lift23|<x>|<y>" the local lift's door's way out on every floor */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetTowerPlan23() const;
 	struct FTowerLift24
 	{
 		bool bExpress = false; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector, Door = FVector::ZeroVector; TArray<float> Floors;
@@ -2934,6 +2977,20 @@ public:
 	/** the list of 2026-12-03, for the tests: each lift's car ("car|..." after "lift|<i>|<express or building>|<at>|<target>|<moving>|<idle shut>|<open
 	 *  for s>|<door alpha at its floor>|<the gate at its floor colliding>|<landing doors at its floor>"), the town's (Heaven's homes) or the tower level's */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetLiftCars22() const;
+	/** the list of 2026-12-03b (PR 5, the shimmer; RDList23e.cpp), for the tests: a camera of its own at At, turned DegPerSec / 20 a frame (2 deg/s at a nominal 20 fps, round f23) about the vertical
+	 *  (real time) while the game's own frames are read back (the game viewport after it is drawn: TSR and all), Warm frames let pass, then
+	 *  Frames recorded in the box (shares of the viewport) Roi; the measure from consecutive frames aligned on the pan (see GetPan23) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool StartPan23(FVector At, FRotator Rot, float Fov, float DegPerSec, int32 Frames, int32 Warm,
+		float RoiX0, float RoiY0, float RoiX1, float RoiY1, const FString& Dir, const FString& File);
+	/** "running|<frames>" or "done|<frames>|<w>|<h>|<fps>|<d_full>|<d_hp>|<e_hp>|<hp_ratio>|<hp_ratio median>|<hp_ratio max>|<sparkle>|<luma cov>|<shift x>|<shift y>|<luma>|<blink share mean>|<blink median>|<blink max>|<flicker>|<sparkle's fast part>"
+	 *  or "fail|<why>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") FString GetPan23() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") void StopPan23();
+	/** the town she stands in built again where she stands (the game saved and loaded, as the Structures line's rebuild): a build-time switch tried */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool RebuildHere23();
+	/** "streaming|<pool MB>|<required MB>|<over budget MB>|<most ever required MB>|<r.Streaming.PoolSize>|<the size rd.HvPool23 will put back, -1: not raised>"
+	 *  (or "streaming|off"): the texture streaming pool now */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") FString GetStreaming23() const;
 	/** the list of 2026-12-03 (item 19), for the tests: the tower's lobby's boxes, and the faces of two of them lying on one plane, facing one
 	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>|<seams>|<as laid>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>");
 	 *  bAsLaid: the boxes as laid, what rd.TowerInset22 0 draws; seams: two boxes that met as laid and do not as drawn (PR 5's review) */
@@ -3052,6 +3109,24 @@ public:
 	int32 CaveExitKind21 = 0, CaveExitTries21 = 0;
 	FVector CaveExitAt21 = FVector::ZeroVector, CaveExitOut21 = FVector::ZeroVector;
 	TWeakObjectPtr<UStaticMeshComponent> CaveExitDark21;
+	/** the list of 2026-12-03b (docs/improvements23.txt), PR 3 (RDList23c.cpp, rd.CaveExit23): the way out a recess of the cave's rock, its
+	 *  end dark: at a capped opening the cap pushed back as far as a trace finds free (0.9 to 1.5 m), at a wall a rock frame standing out
+	 *  1.5 m round its hollow; Mouth is where it opens on the room. False: none laid (the old dark disc then) */
+	bool CaveAlcove23(class ARDSection* S, int32 Kind, const FVector& Face, const FVector& Out, float HalfW, float H, FVector& Mouth);
+	/** its pieces taken away and the cap it hid put back (a new play's way out) */
+	void ClearCaveAlcove23();
+	/** the maps' mark: the way out's mouth and a point on the room's floor before it (its room discovered, the mark drawn); false: none */
+	bool CaveExitMark23(FVector& At, FVector& Room) const;
+	/** tests: "<laid 0/1>|<1 an opening, 2 a wall>|<mouth x>|<y>|<z>|<back x>|<y>|<z>|<out x>|<out y>|<depth>|<inner half width>|<inner height>|
+	 *  <free cm traced, -1 at a wall>|<cap moved 0/1>|<pieces>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") FString GetCaveAlcove23() const;
+	/** tests: the map's rooms and hallways over a point forgotten (undiscovered), how many */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") int32 DebugForgetRoom23(FVector At);
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> CaveAlcoveComps23;
+	TWeakObjectPtr<UStaticMeshComponent> CaveAlcoveCapHidden23;
+	FVector CaveAlcoveMouth23 = FVector::ZeroVector, CaveAlcoveBack23 = FVector::ZeroVector;
+	float CaveAlcoveDepth23 = 0.f, CaveAlcoveFree23 = -1.f, CaveAlcoveHalfW23 = 0.f, CaveAlcoveH23 = 0.f;
+	bool bCaveAlcove23 = false, bCaveAlcoveCapMoved23 = false;
 	/** a test's: the set seen from above (an orthographic capture Height cm over its floor looking down, the kit's colours unlit:
 	 *  the roofs over the camera are not drawn), written to a PNG; false if it could not be */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") bool CaptureAbove16(FIntPoint Section, const FString& Folder, const FString& File, float Height = 700.f, int32 Pixels = 2048);
@@ -3559,6 +3634,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetSeaStall21(int32 Trade) const;
 	/** the list of 2026-12-01, PR 8: the town of the stands' keepers' defs here ("<the city>.Stalls") */
 	FString StallsTown21() const;
+	/** the list of 2026-12-03b, PR 10 (RDList23j.cpp, 961 vendors): the market's own trader here, the def "Market23" of "<the city>.Stalls"
+	 *  (-1: none, or rd.Vendors23 0: the town's trader as before) */
+	int32 MarketKeeper23() const;
+	/** tests: the traders of the town's markets (a store's keeper, no stand's), as GetStallKeepers20's lines with the building first:
+	 *  "<building>|<index in TownPeople>|<def>|<body drawn>|<title>|<calling>|<materials drawn>|<def's town>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetMarketKeepers23() const;
 	static FString StallName17(int32 Trade, bool bModern);
 	static FString StallBody17(int32 Trade);
 	/** the trade of the stand nearest a point within R (-1: none), and where it stands */
@@ -4485,6 +4566,9 @@ public:
 	bool FindNearestWildPlace(float X, float Y, float MaxKm, TFunctionRef<bool(const FRDWildPlace&, FVector2D&)> Match, FRDWildPlace& Out, FVector2D& OutAt) const;
 	/** a capsule at L (its middle) overlaps one of a laid ruin's colliding pieces */
 	bool WildRuinInPiece(const FRuinLaid& X, const FVector& L, float Radius, float HalfHeight) const;
+	/** the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): a point of a structure (metres) moved on along the way from From through it until it stands 1.5 m clear of every house the structure
+	 *  laid (Rec's pieces of the wild houses' table, their meshes' whole boxes): its traps, drawn round its middle, stood in the grown houses */
+	FVector2D OffHouses23(const FRuinLaid& Rec, const FVector2D& From, const FVector2D& At) const;
 	/** a kind's parts laid round O in the frame of Yaw (the layout language of RDWildRuin12.cpp), its containers kept looted under
 	 *  KeyBase + id x 8 + n, into Rec (the ruins' and the lairs' covers) */
 	void LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildRuinKind& K, const FVector2D& O, const FVector2D& Shore, float Yaw, FRandomStream& R, int64 KeyBase, FRuinLaid& Rec);

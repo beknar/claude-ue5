@@ -1219,6 +1219,9 @@ void ARDDungeonGenerator::TickWildLandmark13(float Dt, const FVector& Her)
 	if (WildLandmarkLook > 0.f) return;
 	WildLandmarkLook = 2.f;
 	if (!WildLandmarkMesh || WildLandmarkBiomes.Num() == 0) return;
+	// (the list of 2026-12-03, the second (PR 4): the mouth's guards, laid near it and gone with it (RDList23d.cpp); the mouth as it stood
+	// at the last look: a new one is guarded at the next)
+	TickCaveGuards23(Her);
 	const FVector2D H2 = FVector2D(Her) / 100.0;
 	const double Reach = WildLandmarkKm * 1000.0;
 	constexpr double LmCell = WildLandmarkCellM;          // (one place for it: the caves' keys are its cells)

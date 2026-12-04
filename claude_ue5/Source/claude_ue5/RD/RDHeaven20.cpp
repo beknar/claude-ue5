@@ -37,14 +37,24 @@ static float RDH21Lift() { return CVarRDShimmer21.GetValueOnGameThread() ? 1.5f 
 static constexpr float RDH21DoorH = 215.f;
 
 // ------------------------------------------------------------------------------------------------ the core's place
+bool ARDSection::CoreWanted20(int32 BI) const
+{
+	if (!TownBlds.IsValidIndex(BI) || !Generator) return false;
+	const FTownBld& B = TownBlds[BI];
+	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;
+	const int32 Ny = B.DoorSide < 2 ? B.Max.Y - B.Min.Y : B.Max.X - B.Min.X;
+	// (the list of 2026-12-03 (the second), PR 6: the hotel of three to five storeys too, under rd.Plans23)
+	const bool bKind = B.Kind == TK_Home || B.Kind == TK_Office || (B.Kind == TK_Tavern && RDPlans23On()) || (B.Kind != TK_SkyTower && B.Kind != TK_Shop && B.Kind != TK_Research && Ny >= 8);
+	return bKind && B.Storeys >= 2 && B.State == 0 && Nx >= 4 && Ny >= 4 && Generator->Piece(TEXT("Heaven.Stair20")) && CVarRDStoreys20.GetValueOnGameThread() != 0;
+}
+
 bool ARDSection::HeavenCorePlan20(int32 BI)
 {
 	const FTownBld& B = TownBlds[BI];
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;
 	const int32 Ny = B.DoorSide < 2 ? B.Max.Y - B.Min.Y : B.Max.X - B.Min.X;
-	const bool bKind = B.Kind == TK_Home || B.Kind == TK_Office || (B.Kind != TK_SkyTower && B.Kind != TK_Shop && B.Kind != TK_Research && Ny >= 8);
-	if (!bKind || B.Storeys < 2 || B.State != 0 || Nx < 4 || Ny < 4 || !Generator->Piece(TEXT("Heaven.Stair20")) || CVarRDStoreys20.GetValueOnGameThread() == 0) return false;
+	if (!CoreWanted20(BI)) return false;
 	const float Hx = Nx * M * 0.5f, Hy = Ny * M * 0.5f;
 	const int32 DoorCell = B.DoorSide < 2 ? B.DoorTile.Y - B.Min.Y : B.DoorTile.X - B.Min.X;
 	const FVector Yw = FRotator(0, TownBldYaw(B), 0).RotateVector(FVector(0, 1, 0));
@@ -278,6 +288,18 @@ void ARDSection::FurnishStoreys20(int32 BI)
 	const FCore20* C = Cores20.Find(BI);
 	if (!C) return;
 	const FTownBld& B = TownBlds[BI];
+	// (the list of 2026-12-03 (the second), PR 6: a planned building's upper storeys are its plan's rooms, partitions and furniture (RDList23f.cpp))
+	if (Plans23.Contains(BI))
+	{
+		int32 Placed = 0, Tiles = 0;
+		for (int32 K = 1; K < B.Storeys; ++K)
+		{
+			FurnishPlan23(BI, K);
+			if (const FRDBldPlan23* Pp = Plans23.Find(BI); Pp && Pp->Storeys.IsValidIndex(K)) { Placed += Pp->Storeys[K].Pieces; Tiles += Pp->D * Pp->W - 12; }
+		}
+		Storeys20.Add(FString::Printf(TEXT("furnished|%d|%d|%d"), BI, Placed, Tiles));
+		return;
+	}
 	FRandomStream R((int32)(B.Seed ^ 0x570E7u));
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;

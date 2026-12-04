@@ -1,0 +1,48 @@
+
+
+in the wilderness, there is now way to get inside the waystations
+
+in heaven, all of the floors and walls are a single color with no texturing, and they are too reflective and somewhat blinding.  most of the floors are a blinding white that need to be toned down.  for example, most grocery store floors are gray, off-white, or beige/tan.  they're also typically tiled instead of one smooth slab.  office floors are also gray, beige or taupe or natural wood tones.  they're also usually commercial carpet tiles with texturing instead of a single smooth slab.  if an office has hard surfaces, they are usually tiled with off-white or are made of hardwood planks.  similarly, office walls are white, off-white, light gray or beige/greige, but they are not blinding and washing out any other colors in the room.
+
+in heaven, the asphalt shines and shimmers.  can this be remedied?
+
+many textures on the outside of buildings in heaven shimmer or move back and forth.
+
+some outside of building textures in ashenreach shimmer with particle effects when they're not supposed to.
+
+in heaven, all of the vendors in the town square have the same name and model.  change this so that the vendors differ in look, name and goods sold.  the names should match the gender of the model.
+
+
+in heaven, there are often shops with sleeping bags inside the shop.  instead of sleeping inside the shop when it's dark, the vendor should walk to a house, apartment, or hotel and sleep inside one of the rooms there.
+
+in heaven, hotel layouts are unnatural, because there is only one room per floor.  follow hotel plans like so in this picture: "I:\game assets\3d unity samples\architectural-floor-plan-drawing.jpg".  expand upon this for larger hotel floor plans.
+
+in heaven, office layouts are unnatural.  follow the first floor and second floor plans for an office building in these two pictures: "I:\game assets\3d unity samples\office-floor1.jpg" and: "I:\game assets\3d unity samples\offoce-floor2.jpg".  the towers should follow a format like this, since they are supposed to be office buildings.  vary the floor plans to be larger or smaller for different buildings.
+
+in heaven, the suburban house layouts are unnatural.  follow the layout here: "I:\game assets\3d unity samples\house-plan1.jpg"
+
+in heaven, the clinics are unnatural.  follow the layout here: "I:\game assets\3d unity samples\clinic-floorplan1.png"
+
+in heaven, the banks are unnatural.  follow the layout here: "I:\game assets\3d unity samples\bank-floorplan1.png"
+
+in heaven, the markets are unrealistic.  follow the layout here for markets, grocery stores, etc: "I:\game assets\3d unity samples\small-market1.png"
+
+in heaven, apartment layouts are unnatural.  follow the layout for the building here: "I:\game assets\3d unity samples\apart-building-8floors.png", this is the layout for the apartment unit: "I:\game assets\3d unity samples\apart-building-1unit.png"
+
+in heaven, the gear shop is unrealistic.  follow the layout for the building here: "I:\game assets\3d unity samples\small-repair-shop1.png"
+
+in heaven, the barracks is unrealistic.  follow the layout for the building here: "I:\game assets\3d unity samples\barracks1.png"
+
+in the wilderness caves, the exit of the cave should appear on both the large map and the mini map.  in the main screen, the exit should be a depression that goes a few feet and then has darkness at the end of it.  This way, it's not just a hole in a wall.
+
+in the wilderness, there are columns of light in the distance that can be seen at night.  example is this screenshot: "C:\Users\kestanol\Videos\Captures\claude_ue5   12_3_2026 7_28_00 PM.png".  what are they and what are they caused by?
+
+there are no monsters that guard the dungeon entrance in ashenreach.  there should be monsters that guard every dungeon entrance.
+
+in vel morrath, the chapel before the dungeon entrance has pews that are far larger than any pews that people can sit in.  these need to be scaled down in a more realistic manner.  there are also pews there that intersect the main pews.  there should only be one set of pews here, and the altar should be at the front.
+
+in brokenspire, in some of the burned down/broken houses, there are flat black slabs with a shimmering exterior that the player can walk through.  these slabs can be found in the dungeon.  these slabs should have a collision layer.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

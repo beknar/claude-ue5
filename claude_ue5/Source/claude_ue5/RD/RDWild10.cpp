@@ -91,6 +91,12 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	auto Mesh = [&](UStaticMesh* M, const FTransform& W, bool bCollide, UMaterialInterface* Mat = nullptr) -> UStaticMeshComponent*
 	{
 		if (!M) return nullptr;
+		// (the list of 2026-12-03 (the second), PR 1: never laid with a zero or NaN scale or place)
+		if (!RDLaySane23(W.GetLocation(), W.GetScale3D()) || W.GetRotation().ContainsNaN())
+		{
+			UE_LOG(LogRDWild10, Warning, TEXT("RDWILD10 %s of a house not laid: place %s scale %s"), *M->GetName(), *W.GetLocation().ToString(), *W.GetScale3D().ToString());
+			return nullptr;
+		}
 		UStaticMeshComponent* Pc = NewObject<UStaticMeshComponent>(C);
 		Pc->SetStaticMesh(M);
 		Pc->SetupAttachment(C->Ground);
@@ -189,6 +195,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 			for (int32 J = 0; J < Ny; ++J)
 			{
 				const FVector W = RDW10At(O, Yaw, Mn.X + (I + 0.5f) * Ts * Sx, Mn.Y + (J + 0.5f) * Ts * Sy, 1.f);
+				if (!RDLaySane23(W, FVector(Sx, Sy, 1.f))) continue;          // (the list of 2026-12-03 (the second), PR 1: never a flat or NaN tile)
 				Fl->AddInstance(Fp->Adjust * FTransform(FRotator(0.f, Yaw, 0.f), W, FVector(Sx, Sy, 1.f)), true);
 			}
 	}

@@ -291,7 +291,8 @@ TArray<FString> ARDDungeonGenerator::GetTowerDoors24() const
 // ================================================================================================ the tower level: its plan
 namespace
 {
-	enum ERDT24Kind : uint8 { T24_Lobby = 1, T24_Office, T24_Cubicles, T24_Meeting, T24_Bath, T24_Closet, T24_Cafe, T24_Data, T24_Exec, T24_Board };
+	// (the list of 2026-12-03 (the second), PR 6: the reception and lift lobby (open to the corridor), the break room)
+	enum ERDT24Kind : uint8 { T24_Lobby = 1, T24_Office, T24_Cubicles, T24_Meeting, T24_Bath, T24_Closet, T24_Cafe, T24_Data, T24_Exec, T24_Board, T24_Reception, T24_Break };
 	const TCHAR* RDT24KindName(uint8 K)
 	{
 		switch (K)
@@ -299,8 +300,14 @@ namespace
 		case T24_Lobby: return TEXT("lobby"); case T24_Office: return TEXT("office"); case T24_Cubicles: return TEXT("cubicles");
 		case T24_Meeting: return TEXT("meeting"); case T24_Bath: return TEXT("bathroom"); case T24_Closet: return TEXT("closet");
 		case T24_Cafe: return TEXT("cafeteria"); case T24_Data: return TEXT("datacentre"); case T24_Exec: return TEXT("executive");
-		case T24_Board: return TEXT("boardroom"); default: return TEXT("?");
+		case T24_Board: return TEXT("boardroom"); case T24_Reception: return TEXT("reception"); case T24_Break: return TEXT("break");
+		default: return TEXT("?");
 		}
+	}
+	/** open space a room's doorway may lead into: the corridor, the lobby, the reception and lift lobby */
+	bool RDT24Open(int32 V, const TArray<ARDDungeonGenerator::FRoom24>& Rooms)
+	{
+		return V == -1 || (V > 0 && Rooms.IsValidIndex(V - 1) && (Rooms[V - 1].Kind == T24_Lobby || Rooms[V - 1].Kind == T24_Reception));
 	}
 }
 
@@ -357,6 +364,13 @@ void ARDDungeonGenerator::PlanTower24()
 			AddRoom(B1 + 1, B0 + 5, N - 1, B1, T24_Closet);
 			const int32 L = TowerRooms24.Add(FRoom24{ K, FIntPoint(0, 0), FIntPoint(N - 1, N - 1), T24_Lobby });
 			for (int32 I = 0; I < N; ++I) for (int32 J = 0; J < N; ++J) if (At(I, J) == 0 || At(I, J) == -1) At(I, J) = L + 1;
+			continue;
+		}
+		// (the list of 2026-12-03 (the second), PR 6: an office floor and the datacentre floor after the office drawings (PlanTowerFloor23);
+		// rd.Plans23 0: the bands below as before)
+		if (RDPlans23On() && (FloorKind == T24_Office || FloorKind == T24_Data))
+		{
+			PlanTowerFloor23(K, FloorKind == T24_Data, G, R, AddRoom);
 			continue;
 		}
 		// (the four bands: north and south across the whole width (the corners theirs), west and east between them)
@@ -431,7 +445,7 @@ void ARDDungeonGenerator::PlanTower24()
 	// (each room's doorway: on its edge to the corridor (the lobby needs none), the middle cell of that edge)
 	for (FRoom24& Rm : TowerRooms24)
 	{
-		if (Rm.Kind == T24_Lobby) continue;
+		if (Rm.Kind == T24_Lobby || Rm.Kind == T24_Reception || Rm.bDoor23) continue;
 		const TArray<int32>& G = TowerPlan24[Rm.Floor];
 		TArray<TPair<FIntPoint, int32>> Edge;          // (a cell of the room and the way to the corridor or lobby)
 		for (int32 I = Rm.Min.X; I <= Rm.Max.X; ++I) for (int32 J = Rm.Min.Y; J <= Rm.Max.Y; ++J)
@@ -440,11 +454,149 @@ void ARDDungeonGenerator::PlanTower24()
 				const FIntPoint Q(I + RDT24Dir4[D].X, J + RDT24Dir4[D].Y);
 				if (Q.X < 0 || Q.Y < 0 || Q.X >= N || Q.Y >= N) continue;
 				const int32 V = G[Q.Y * N + Q.X];
-				const bool bOpen = V == -1 || (V > 0 && TowerRooms24[V - 1].Kind == T24_Lobby);
+				const bool bOpen = RDT24Open(V, TowerRooms24);
 				if (bOpen) Edge.Add(TPair<FIntPoint, int32>(FIntPoint(I, J), D));
 			}
 		if (Edge.Num() > 0) { const TPair<FIntPoint, int32>& E = Edge[Edge.Num() / 2]; Rm.DoorCell = E.Key; Rm.DoorDir = E.Value; }
 	}
+}
+
+// ================================================================================================ the list of 2026-12-03 (the second), PR 6
+void ARDDungeonGenerator::PlanTowerFloor23(int32 K, bool bData, TArray<int32>& G, FRandomStream& R, TFunctionRef<int32(int32, int32, int32, int32, uint8)> AddRoom)
+{
+	// (office-floor1.jpg round the tower's core: the lifts' doors open on the core's east face, the stair's on its north; the corridor ring round
+	// it (two cells), the bands along the windows (B0 cells deep) as before. offoce-floor2.jpg on the datacentre floor)
+	const int32 N = TowerCells24;
+	const int32 C0 = N / 2 - 2, C1 = N / 2 + 1, B0 = C0 - 2, B1 = C1 + 2;
+	auto Named = [&](int32 Id, const TCHAR* Rl) { if (TowerRooms24.IsValidIndex(Id)) TowerRooms24[Id].Role23 = Rl; return Id; };
+	auto SetDoor = [&](int32 Id, const FIntPoint& Cell, int32 Dir) { if (!TowerRooms24.IsValidIndex(Id)) return; FRoom24& Rm = TowerRooms24[Id]; Rm.DoorCell = Cell; Rm.DoorDir = Dir; Rm.bDoor23 = true; };
+	auto SetDoor2 = [&](int32 Id, const FIntPoint& Cell, int32 Dir) { if (!TowerRooms24.IsValidIndex(Id)) return; FRoom24& Rm = TowerRooms24[Id]; Rm.Door2Cell = Cell; Rm.Door2Dir = Dir; };
+	const FRDTowerDesign22* Dz = RDTowerDesignOf22(TowerDesignNow22);
+	const float Cub = Dz ? Dz->Cubicles : 0.6f, Meet = Dz ? Dz->Meeting : 0.35f;
+	// ---- the ring's sides by the core: the reception and lift lobby before the lifts (open to the corridor; its "doorway" the lifts'), the
+	// women's and men's restrooms against the core's blank west face (their doorways on the ring's corners)
+	const int32 Rc = Named(AddRoom(C1 + 1, C0, B1, C1, T24_Reception), TEXT("reception"));
+	SetDoor(Rc, FIntPoint(C1 + 1, C0 + 1), 0);
+	Named(AddRoom(B0, C0, C0 - 1, C0 + 1, T24_Bath), TEXT("restroom women"));
+	Named(AddRoom(B0, C0 + 2, C0 - 1, C1, T24_Bath), TEXT("restroom men"));
+	// ---- the east band: the electrical / server closet, the break room before the reception (its doorway at the reception's south end, clear of
+	// the desk at its north end), a private office
+	Named(AddRoom(B1 + 1, B0, N - 1, C0 - 1, T24_Closet), TEXT("electrical and server closet"));
+	SetDoor(Named(AddRoom(B1 + 1, C0, N - 1, C1, T24_Break), TEXT("break room")), FIntPoint(B1 + 1, C0), 0);
+	Named(AddRoom(B1 + 1, C1 + 1, N - 1, B1, T24_Office), TEXT("office"));
+	// ---- the south band: the cubicle area with a private office at each corner, each opening on the corridor's corner and off the cubicles too
+	// (the datacentre floor: the datacentre)
+	const int32 F0 = B0 + R.RandRange(1, 2), F1 = B1 - R.RandRange(1, 2);
+	if (bData) Named(AddRoom(0, 0, N - 1, B0 - 1, T24_Data), TEXT("datacentre"));
+	else
+	{
+		const int32 Ow = Named(AddRoom(0, 0, F0 - 1, B0 - 1, T24_Office), TEXT("corner office"));
+		Named(AddRoom(F0, 0, F1, B0 - 1, T24_Cubicles), TEXT("cubicles"));
+		const int32 Oe = Named(AddRoom(F1 + 1, 0, N - 1, B0 - 1, T24_Office), TEXT("corner office"));
+		SetDoor2(Ow, FIntPoint(F0 - 1, (B0 - 1) / 2), 1);
+		SetDoor2(Oe, FIntPoint(F1 + 1, (B0 - 1) / 2), 0);
+	}
+	// ---- the west band: two private offices along the windows (the datacentre floor: more of the datacentre, opening off the south one too)
+	if (bData)
+	{
+		const int32 Dw = Named(AddRoom(0, B0, B0 - 1, B1, T24_Data), TEXT("datacentre"));
+		SetDoor2(Dw, FIntPoint((B0 - 1) / 2, B0), 2);
+	}
+	else
+	{
+		Named(AddRoom(0, B0, B0 - 1, B0 + 3, T24_Office), TEXT("office"));
+		Named(AddRoom(0, B0 + 4, B0 - 1, B1, T24_Office), TEXT("office"));
+	}
+	// ---- the north band: conference rooms A and B at its corners, private offices between, a second cubicle area on a larger floor or an open
+	// plan's (the datacentre floor: three conference rooms)
+	if (bData)
+	{
+		const int32 T1 = N / 3, T2 = (2 * N) / 3;
+		Named(AddRoom(0, B1 + 1, T1 - 1, N - 1, T24_Meeting), TEXT("conference 1"));
+		Named(AddRoom(T1, B1 + 1, T2 - 1, N - 1, T24_Meeting), TEXT("conference 2"));
+		Named(AddRoom(T2, B1 + 1, N - 1, N - 1, T24_Meeting), TEXT("conference 3"));
+		return;
+	}
+	const bool bLarge = N >= 14;
+	const int32 E0 = bLarge ? B0 + 1 : B0 + R.RandRange(1, 2), E1 = bLarge ? B1 - 1 : B1 - R.RandRange(1, 2);
+	Named(AddRoom(0, B1 + 1, E0 - 1, N - 1, T24_Meeting), TEXT("conference A"));
+	Named(AddRoom(E1 + 1, B1 + 1, N - 1, N - 1, T24_Meeting), TEXT("conference B"));
+	const int32 Mid = E1 - E0 + 1;
+	if ((bLarge || Cub >= 1.f) && Mid >= 4)
+	{
+		if (Mid >= 6)
+		{
+			Named(AddRoom(E0, B1 + 1, E0 + 1, N - 1, T24_Office), TEXT("office"));
+			Named(AddRoom(E0 + 2, B1 + 1, E1 - 2, N - 1, T24_Cubicles), TEXT("cubicles 2"));
+			Named(AddRoom(E1 - 1, B1 + 1, E1, N - 1, T24_Office), TEXT("office"));
+		}
+		else Named(AddRoom(E0, B1 + 1, E1, N - 1, T24_Cubicles), TEXT("cubicles 2"));
+		return;
+	}
+	for (int32 A = E0; A <= E1; )
+	{
+		const int32 Left = E1 - A + 1;
+		int32 L = FMath::Min(Left, R.RandRange(2, 3));
+		if (Left - L == 1) ++L;
+		const bool bMeet = L >= 3 && R.FRand() < Meet;
+		Named(AddRoom(A, B1 + 1, A + L - 1, N - 1, bMeet ? T24_Meeting : T24_Office), bMeet ? TEXT("conference C") : TEXT("office"));
+		A += L;
+	}
+}
+
+TArray<FString> ARDDungeonGenerator::GetTowerPlan23() const
+{
+	// (each floor's open cells (the corridor, the lobby, the reception's inner column: its desk stands in the outer) walked breadth first from the
+	// cell before the local lift's door; a room's way: to the open cell before its doorway, then its doorway's cell)
+	TArray<FString> Out;
+	const int32 N = TowerCells24;
+	if (TowerPlan24.Num() == 0 || TowerLifts24.Num() == 0) { Out.Add(TEXT("none")); return Out; }
+	const int32 C0 = N / 2 - 2, C1 = N / 2 + 1, B1 = C1 + 2;
+	const float H = TowerStoreyH24;
+	// (the local lift's door: on the core's east face (its column C1 | C1 + 1), row C0 + 2 (BuildTower24's lift A))
+	const int32 Si = C1 + 1, Sj = C0 + 2;
+	const FVector Ld = TowerCell24(Si, Sj, 0.f);
+	Out.Add(FString::Printf(TEXT("lift23|%.0f|%.0f|%d|%d"), Ld.X, Ld.Y, Si, Sj));
+	for (int32 K = 1; K < TowerPlan24.Num(); ++K)
+	{
+		const TArray<int32>& G = TowerPlan24[K];
+		auto Walk = [&](int32 I, int32 J)
+		{
+			if (I < 0 || J < 0 || I >= N || J >= N) return false;
+			const int32 V = G[J * N + I];
+			if (V > 0 && TowerRooms24.IsValidIndex(V - 1) && TowerRooms24[V - 1].Kind == T24_Reception) return I < B1 || J < C1 - 1;          // (the desk's two cells)
+			return RDT24Open(V, TowerRooms24);
+		};
+		TArray<int32> Prev; Prev.Init(-2, N * N);
+		TArray<FIntPoint> Q;
+		if (Walk(Si, Sj)) { Q.Add(FIntPoint(Si, Sj)); Prev[Sj * N + Si] = -1; }
+		for (int32 Hh = 0; Hh < Q.Num(); ++Hh)
+			for (int32 D = 0; D < 4; ++D)
+			{
+				const FIntPoint Nb = Q[Hh] + RDT24Dir4[D];
+				if (!Walk(Nb.X, Nb.Y) || Prev[Nb.Y * N + Nb.X] != -2) continue;
+				Prev[Nb.Y * N + Nb.X] = Q[Hh].Y * N + Q[Hh].X; Q.Add(Nb);
+			}
+		for (int32 Ri = 0; Ri < TowerRooms24.Num(); ++Ri)
+		{
+			const FRoom24& Rm = TowerRooms24[Ri];
+			if (Rm.Floor != K) continue;
+			const FVector C = TowerCell24((Rm.Min.X + Rm.Max.X) * 0.5f, (Rm.Min.Y + Rm.Max.Y) * 0.5f, K * H);
+			Out.Add(FString::Printf(TEXT("room23|%d|%d|%s|%s|%.0f|%.0f|%.0f"), Ri, K, RDT24KindName(Rm.Kind), Rm.Role23.IsEmpty() ? TEXT("-") : *Rm.Role23, C.X, C.Y, K * H));
+			// (the doorway on the open floor: its own, else its second)
+			FIntPoint Dc = Rm.DoorCell, Q0 = Rm.DoorCell + RDT24Dir4[FMath::Clamp(Rm.DoorDir, 0, 3)];
+			if (Rm.Kind == T24_Reception) Q0 = Dc;
+			if (!(Q0.X >= 0 && Q0.Y >= 0 && Q0.X < N && Q0.Y < N && Prev[Q0.Y * N + Q0.X] != -2) && Rm.Door2Dir >= 0) { Dc = Rm.Door2Cell; Q0 = Dc + RDT24Dir4[Rm.Door2Dir]; }
+			if (Q0.X < 0 || Q0.Y < 0 || Q0.X >= N || Q0.Y >= N || Prev[Q0.Y * N + Q0.X] == -2) { Out.Add(FString::Printf(TEXT("route23|%d|"), Ri)); continue; }
+			TArray<FIntPoint> Way;
+			for (int32 I = Q0.Y * N + Q0.X, Guard = 0; I >= 0 && Guard < N * N; I = Prev[I], ++Guard) Way.Insert(FIntPoint(I % N, I / N), 0);
+			if (Dc != Q0) Way.Add(Dc);
+			FString S;
+			for (const FIntPoint& W : Way) { const FVector P = TowerCell24(W.X, W.Y, 0.f); S += FString::Printf(TEXT("%s%.0f,%.0f"), S.IsEmpty() ? TEXT("") : TEXT(";"), P.X, P.Y); }
+			Out.Add(FString::Printf(TEXT("route23|%d|%s"), Ri, *S));
+		}
+	}
+	return Out;
 }
 
 // ================================================================================================ the tower level: its build
@@ -623,6 +775,8 @@ void ARDDungeonGenerator::BuildTower24()
 					// (the lobby open to the corridor it surrounds)
 					const uint8 Ka = KindOf(A), Kb = KindOf(B);
 					if ((A == -1 && Kb == T24_Lobby) || (B == -1 && Ka == T24_Lobby)) continue;
+					// (the list of 2026-12-03 (the second), PR 6: the reception and lift lobby open to the corridor and the lobby)
+					if (RDT24Open(A, TowerRooms24) && RDT24Open(B, TowerRooms24)) continue;
 					const bool bAlongY = D == 1;          // (an edge across +X runs along Y)
 					const FVector Mid = TowerCell24(I + (bAlongY ? 0.5f : 0.f), J + (bAlongY ? 0.f : 0.5f), Z);
 					// (a doorway: the room's own door cell and way)
@@ -633,6 +787,12 @@ void ARDDungeonGenerator::BuildTower24()
 							const FRoom24& Rm = TowerRooms24[V - 1];
 							const FIntPoint Q = Rm.DoorCell + RDT24Dir4[Rm.DoorDir];
 							if ((Rm.DoorCell == FIntPoint(I, J) && Q == FIntPoint(I2, J2)) || (Rm.DoorCell == FIntPoint(I2, J2) && Q == FIntPoint(I, J))) bDoor = true;
+							// (PR 6: a room's second doorway, into the room it opens off)
+							if (Rm.Door2Dir >= 0)
+							{
+								const FIntPoint Q2 = Rm.Door2Cell + RDT24Dir4[Rm.Door2Dir];
+								if ((Rm.Door2Cell == FIntPoint(I, J) && Q2 == FIntPoint(I2, J2)) || (Rm.Door2Cell == FIntPoint(I2, J2) && Q2 == FIntPoint(I, J))) bDoor = true;
+							}
 						}
 					const bool bGlass = Ka == T24_Meeting || Kb == T24_Meeting || Ka == T24_Board || Kb == T24_Board;
 					UMaterialInterface* Wm = bGlass && (A == -1 || B == -1) ? TowerInnerGlassMat24 : (Ka == T24_Bath || Kb == T24_Bath) ? TowerTileWallMat24 : TowerWallMat24;
@@ -821,6 +981,11 @@ void ARDDungeonGenerator::BuildTower24()
 		const FVector A = TowerCell24(Rm.Min.X, Rm.Min.Y, Rm.Floor * H), B = TowerCell24(Rm.Max.X, Rm.Max.Y, Rm.Floor * H);
 		const FVector Dc = TowerCell24(Rm.DoorCell.X, Rm.DoorCell.Y, Rm.Floor * H);
 		TowerLines24.Add(FString::Printf(TEXT("room|%d|%d|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%d|%d"), Ri, Rm.Floor, RDT24KindName(Rm.Kind), A.X, A.Y, B.X, B.Y, Dc.X, Dc.Y, Rm.DoorDir, Rm.Props));
+		// (the list of 2026-12-03 (the second), PR 6: its place in the office drawings and its second doorway, after the fields of before)
+		{
+			const FVector D2 = Rm.Door2Dir >= 0 ? TowerCell24(Rm.Door2Cell.X, Rm.Door2Cell.Y, Rm.Floor * H) : FVector::ZeroVector;
+			TowerLines24.Last() += FString::Printf(TEXT("|%s|%d|%.0f|%.0f"), Rm.Role23.IsEmpty() ? TEXT("-") : *Rm.Role23, Rm.Door2Dir, D2.X, D2.Y);
+		}
 	}
 	for (const FString& S : TowerStairs24) TowerLines24.Add(S);
 	TowerStairs24.Reset();
@@ -844,7 +1009,21 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 	const FVector DoorAt = TowerCell24(Rm.DoorCell.X, Rm.DoorCell.Y, Z);
 	const FVector DoorOut(RDT24Dir4[Rm.DoorDir].X, RDT24Dir4[Rm.DoorDir].Y, 0.f);
 	// (kept clear: the door's cell and the cell before it inside)
-	auto NearDoor = [&](const FVector& P, float Rad) { return FVector::Dist2D(P, DoorAt) < Rad + C * 0.75f; };
+	// (the list of 2026-12-03 (the second), PR 6: and its second doorway's, and the cells inside it where another room's doorway opens into it)
+	TArray<FVector> DoorSpots23 = { DoorAt };
+	if (Rm.Door2Dir >= 0) DoorSpots23.Add(TowerCell24(Rm.Door2Cell.X, Rm.Door2Cell.Y, Z));
+	for (const FRoom24& Ot : TowerRooms24)
+	{
+		if (&Ot == &Rm || Ot.Floor != Rm.Floor) continue;
+		for (int32 Dk = 0; Dk < 2; ++Dk)
+		{
+			const int32 Dd = Dk == 0 ? Ot.DoorDir : Ot.Door2Dir;
+			if (Dd < 0 || (Dk == 0 && Ot.Kind == T24_Lobby)) continue;
+			const FIntPoint Q = (Dk == 0 ? Ot.DoorCell : Ot.Door2Cell) + RDT24Dir4[Dd];
+			if (Q.X >= Rm.Min.X && Q.X <= Rm.Max.X && Q.Y >= Rm.Min.Y && Q.Y <= Rm.Max.Y) DoorSpots23.Add(TowerCell24(Q.X, Q.Y, Z));
+		}
+	}
+	auto NearDoor = [&](const FVector& P, float Rad) { for (const FVector& Ds : DoorSpots23) if (FVector::Dist2D(P, Ds) < Rad + C * 0.75f) return true; return false; };
 	// (a piece against a wall: its back to the wall on the side Side (0 -X, 1 +X, 2 -Y, 3 +Y) at the share U along it)
 	auto Against = [&](FName Nm, int32 Side, float U, bool bCollide = true) -> bool
 	{
@@ -981,6 +1160,30 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 	}
 	case T24_Bath:
 	{
+		// (the list of 2026-12-03 (the second), PR 6: a restroom of the office plan (3 m by 3 m against the core): two toilets against the wall across
+		// from its doorway with a stall's panel between them, a sink and a towel dispenser on the side wall away from the doorway, a bin)
+		if (Rm.Role23.StartsWith(TEXT("restroom")))
+		{
+			const FVector Out = DoorOut;                     // (the doorway's way out)
+			const FVector Ac(-Out.Y, Out.X, 0.f);             // (across the room)
+			const float Hd = (FMath::Abs(Out.X) > 0.5f ? Lx : Ly) * 0.5f, Hw = (FMath::Abs(Out.X) > 0.5f ? Ly : Lx) * 0.5f;
+			const FVector FarWall = Ctr - Out * Hd;
+			const float InYaw = Out.Rotation().Yaw;           // (facing the doorway's side)
+			const FVector Tz = TowerPieceSize24(TEXT("Tower.Toilet"));
+			for (const float Sg : { -0.5f, 0.5f }) TowerPiece24(TEXT("Tower.Toilet"), FarWall + Out * (12.f + Tz.X * 0.5f) + Ac * (Sg * Hw), InYaw);
+			TowerPiece24(TEXT("Tower.Partition"), FarWall + Out * 75.f, InYaw);          // (a panel runs along its own Y: out from the far wall)
+			// (the side wall away from the doorway's cell)
+			const FVector DoorAtW = TowerCell24(Rm.DoorCell.X, Rm.DoorCell.Y, Z);
+			const float Sgd = FVector::DotProduct(DoorAtW - Ctr, Ac) >= 0.f ? -1.f : 1.f;
+			const FVector Side = Ctr + Ac * (Sgd * Hw);
+			const FVector Ss = TowerPieceSize24(TEXT("Tower.Sink"));
+			const float SideYaw = (-Ac * Sgd).Rotation().Yaw;
+			const FVector SinkAt = Side - Ac * Sgd * (12.f + Ss.X * 0.5f) + Out * (Hd - 80.f);
+			TowerPiece24(TEXT("Tower.Sink"), SinkAt, SideYaw);
+			TowerPiece24(TEXT("Tower.TowelDispenser"), Side - Ac * Sgd * 8.f + Out * (Hd - 160.f), SideYaw, false);
+			TowerPiece24(TEXT("Tower.Bin"), Side - Ac * Sgd * 30.f + Out * (Hd - 200.f), SideYaw);
+			break;
+		}
 		// (toilets in stalls along the inner wall farthest from the door, sinks along the next one, a towel dispenser, a bin)
 		TArray<int32> Ws = WallSides();
 		const int32 Far = Ws.Num() ? Ws[0] : (DoorSide ^ 1);
@@ -1062,6 +1265,38 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 			}
 		}
 		for (const int32 Sd : WallSides()) Against(TEXT("Tower.Chiller"), Sd, 0.5f);
+		break;
+	}
+	case T24_Reception:
+	{
+		// (the list of 2026-12-03 (the second), PR 6: the reception desk at the lift lobby's north end, 90 cm off its outer wall, facing the lifts;
+		// its chair behind it, its screen; a planter at the south end)
+		const FVector Sz = TowerPieceSize24(TEXT("Tower.Reception"));
+		const FVector Dp(Hi.X - 90.f - Sz.X * 0.5f, Hi.Y - 20.f - Sz.Y * 0.5f, Z);
+		TowerPiece24(TEXT("Tower.Reception"), Dp, 180.f);
+		TowerPiece24(TEXT("Tower.OfficeChair"), FVector(Hi.X - 45.f, Dp.Y, Z), 180.f);
+		TowerPiece24(TEXT("Tower.Monitor"), Dp + FVector(-20.f, 0.f, Sz.Z), 0.f, false);
+		TowerPiece24(TEXT("Tower.Planter"), FVector(Hi.X - 40.f, Lo.Y + 40.f, Z), 180.f);
+		break;
+	}
+	case T24_Break:
+	{
+		// (PR 6: the break room: the kitchen's units, its sink and the fridge along an inner wall, a table with four chairs)
+		const TArray<int32> Ws = WallSides();
+		if (Ws.Num())
+		{
+			Against(TEXT("Tower.Kitchen"), Ws[0], 0.5f); Against(TEXT("Tower.KitchenSink"), Ws[0], 0.7f); Against(TEXT("Tower.Fridge"), Ws[0], 0.92f);
+			Against(TEXT("Tower.WaterDispenser"), Ws.Last(), 0.9f);
+		}
+		const FVector P = Ctr + FVector(DoorOut.X, DoorOut.Y, 0.f) * -40.f;
+		if (!NearDoor(P, 110.f))
+		{
+			const float Yaw = bLong ? 90.f : 0.f;
+			TowerPiece24(TEXT("Tower.LunchTable"), P, Yaw + 90.f);
+			const FVector Ac = FRotator(0, Yaw + 90.f, 0).Vector(), Al = FRotator(0, Yaw, 0).Vector();
+			for (const float Sg : { -1.f, 1.f }) for (const float Uq : { -0.5f, 0.5f })
+				TowerPiece24(TEXT("Tower.Chair"), P + Al * (Uq * 100.f) + Ac * Sg * 85.f, (Ac * -Sg).Rotation().Yaw);
+		}
 		break;
 	}
 	default: break;
