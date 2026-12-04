@@ -24,7 +24,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList23b, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDSlabs23(TEXT("rd.Slabs23"), 1,
 	TEXT("The list of 2026-12-03 (the second), PR 2: 1 = the laid Debris and charred beams have a hidden box over their bounds (she cannot walk through them); 0 = none, as before. A section built after the change (or ApplySlabs23) takes it"));
-static TAutoConsoleVariable<float> CVarRDSlabs23Lane(TEXT("rd.Slabs23Lane"), 50.f,
+static TAutoConsoleVariable<float> CVarRDSlabs23Lane(TEXT("rd.Slabs23Lane"), 0.f,
 	TEXT("The list of 2026-12-03 (the second), PR 2: a piece whose footprint comes within this many cm of a room's lane line or a hallway's middle line keeps no box (her capsule passes the line)"));
 
 static const FName RDSlab23Tag(TEXT("RDSlab23"));

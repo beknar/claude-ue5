@@ -2977,17 +2977,20 @@ public:
 	/** the list of 2026-12-03, for the tests: each lift's car ("car|..." after "lift|<i>|<express or building>|<at>|<target>|<moving>|<idle shut>|<open
 	 *  for s>|<door alpha at its floor>|<the gate at its floor colliding>|<landing doors at its floor>"), the town's (Heaven's homes) or the tower level's */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetLiftCars22() const;
-	/** the list of 2026-12-03b (PR 5, the shimmer; RDList23e.cpp), for the tests: a camera of its own at At, turned DegPerSec about the vertical
+	/** the list of 2026-12-03b (PR 5, the shimmer; RDList23e.cpp), for the tests: a camera of its own at At, turned DegPerSec / 20 a frame (2 deg/s at a nominal 20 fps, round f23) about the vertical
 	 *  (real time) while the game's own frames are read back (the game viewport after it is drawn: TSR and all), Warm frames let pass, then
 	 *  Frames recorded in the box (shares of the viewport) Roi; the measure from consecutive frames aligned on the pan (see GetPan23) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool StartPan23(FVector At, FRotator Rot, float Fov, float DegPerSec, int32 Frames, int32 Warm,
 		float RoiX0, float RoiY0, float RoiX1, float RoiY1, const FString& Dir, const FString& File);
-	/** "running|<frames>" or "done|<frames>|<w>|<h>|<fps>|<d_full>|<d_hp>|<e_hp>|<hp_ratio>|<hp_ratio median>|<hp_ratio max>|<sparkle>|<luma cov>|<shift x>|<shift y>|<luma>"
+	/** "running|<frames>" or "done|<frames>|<w>|<h>|<fps>|<d_full>|<d_hp>|<e_hp>|<hp_ratio>|<hp_ratio median>|<hp_ratio max>|<sparkle>|<luma cov>|<shift x>|<shift y>|<luma>|<blink share mean>|<blink median>|<blink max>|<flicker>|<sparkle's fast part>"
 	 *  or "fail|<why>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") FString GetPan23() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") void StopPan23();
 	/** the town she stands in built again where she stands (the game saved and loaded, as the Structures line's rebuild): a build-time switch tried */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool RebuildHere23();
+	/** "streaming|<pool MB>|<required MB>|<over budget MB>|<most ever required MB>|<r.Streaming.PoolSize>|<the size rd.HvPool23 will put back, -1: not raised>"
+	 *  (or "streaming|off"): the texture streaming pool now */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") FString GetStreaming23() const;
 	/** the list of 2026-12-03 (item 19), for the tests: the tower's lobby's boxes, and the faces of two of them lying on one plane, facing one
 	 *  way and overlapping ("coplanar|<pairs>|<of other materials>|<boxes>|<seams>|<as laid>", then up to 40 "pair|<a>|<b>|<axis>|<side>|<x>|<y>|<z>|<cm2>");
 	 *  bAsLaid: the boxes as laid, what rd.TowerInset22 0 draws; seams: two boxes that met as laid and do not as drawn (PR 5's review) */
@@ -4557,6 +4560,9 @@ public:
 	bool FindNearestWildPlace(float X, float Y, float MaxKm, TFunctionRef<bool(const FRDWildPlace&, FVector2D&)> Match, FRDWildPlace& Out, FVector2D& OutAt) const;
 	/** a capsule at L (its middle) overlaps one of a laid ruin's colliding pieces */
 	bool WildRuinInPiece(const FRuinLaid& X, const FVector& L, float Radius, float HalfHeight) const;
+	/** the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): a point of a structure (metres) moved on along the way from From through it until it stands 1.5 m clear of every house the structure
+	 *  laid (Rec's pieces of the wild houses' table, their meshes' whole boxes): its traps, drawn round its middle, stood in the grown houses */
+	FVector2D OffHouses23(const FRuinLaid& Rec, const FVector2D& From, const FVector2D& At) const;
 	/** a kind's parts laid round O in the frame of Yaw (the layout language of RDWildRuin12.cpp), its containers kept looted under
 	 *  KeyBase + id x 8 + n, into Rec (the ruins' and the lairs' covers) */
 	void LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildRuinKind& K, const FVector2D& O, const FVector2D& Shore, float Yaw, FRandomStream& R, int64 KeyBase, FRuinLaid& Rec);

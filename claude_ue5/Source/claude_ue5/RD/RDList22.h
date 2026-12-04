@@ -75,3 +75,5 @@ bool RDLiftCarOn22();
 float RDLiftShutSeconds22();
 /** the list of 2026-12-03b (PR 5, RDList23e.cpp): rd.HvGround23 (the drawn ground sunk under Heaven's streets, the markings lifted clear) */
 bool RDHvGround23();
+/** rd.HvPool23's raised streaming pool put back if this section raised it (its Destroyed) */
+void RDHvPoolRelease23(const class ARDSection* S);

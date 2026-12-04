@@ -144,7 +144,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	// (the user's of 2026-11-30: its buildings empty shells, their insides lifted up (RDList30.cpp); read with the static build as the mode is)
 	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
-	Pickups.Reset(); Plans23.Reset();
+	Pickups.Reset(); Plans23.Reset(); Swing23Room.Reset(); KeptLocal23.Reset();
 	Surf23Counts.Reset(); Lining23Segs.Reset();          // PR 7 (RDList23i.cpp)
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
@@ -1722,6 +1722,15 @@ void ARDSection::TownDoors()
 			if (Doors.Num() > First && TownBlds.IsValidIndex(BI) && TownBlds[BI].Door < 0) TownBlds[BI].Door = First;
 		}
 		else AddTownDoor(BI, RoomT, OutT, TownPiece(TownBlds[BI], TEXT("Door")), Rm);
+		// (the list of 2026-12-03 (the second), PR 6: a planned room's door swings into its room whoever opens it, as if opened from the hall's
+		// side (a leaf swung into a one-tile hall left about 40 cm beside it))
+		if (Doors.Num() > First)
+			if (const FIntPoint* Rt = Swing23Room.Find(K))
+			{
+				FMover& Mv = Doors[First];
+				const FVector Hall = TileWorld(*Rt == A ? Bt : A, 0.f);
+				Mv.Swing23 = FVector::DotProduct(FVector(Hall.X - Mv.Center.X, Hall.Y - Mv.Center.Y, 0.f), Mv.Normal) >= 0.f ? 1 : -1;
+			}
 		if (Doors.Num() > First) Remap.Add(K, First);
 	}
 	DoorEdges = Remap;

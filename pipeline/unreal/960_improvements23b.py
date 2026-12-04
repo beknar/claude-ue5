@@ -5,10 +5,10 @@
         instance keeps it as its parent; nothing the level uses is deleted) with
           - the textures laid by the world's position less MPC_HV23's Origin (made here; the game sets it to the town's place rounded to
             156 m, RD/RDList23e.cpp, rd.HvOrigin23: Heaven stands about 110 km out),
-          - RoughMin, a floor under the packed map's roughness;
+          - RoughMin, a floor under the packed map's roughness; Specular; NormalStrength (the texture's normal toward the face's own);
         the asphalt's normal copied as T_HV_AsphaltN23 with plain mips (the pack's is mipped with Sharpen4), MI_HV_Asphalt on it with
-        RoughMin 0.75 (heaven_kit's NORMAL23, ROUGHMIN22), every instance of heaven_kit set again (as 957 surfaces), and MI_HV_Asphalt23Old,
-        the asphalt as it was (the pack's normal, RoughMin 0), which the game puts on the asphalt's pieces under rd.HvAsphalt23 0 (a test's
+        RoughMin 0.75, Specular 0.25 and NormalStrength 0.5 (heaven_kit's NORMAL23, ROUGHMIN22, SPEC23, NSTR23), every instance of heaven_kit set again (as 957 surfaces), and MI_HV_Asphalt23Old,
+        the asphalt as it was (the pack's normal, RoughMin 0, Specular 0.5, NormalStrength 1), which the game puts on the asphalt's pieces under rd.HvAsphalt23 0 (a test's
         comparison). Saves the assets only: no level is opened or saved. Run on the editor with any level open (play stopped); then 869
         is not needed (no new mesh on a level).
     960_improvements23b.py surfaces   PR 7 on brokenspire, "in heaven, all of the floors and walls are a single color with no texturing, and they
@@ -59,13 +59,14 @@ def shimmer():
     REPORT.append(f"shimmer: M_HV_Surface22 rebuilt: {st.num_pixel_shader_instructions} pixel instructions, {st.num_samplers} samplers, scalars {sc}")
     # (a material that fails to compile reports no instructions: editor-pitfalls.md)
     assert st.num_pixel_shader_instructions > 0, "M_HV_Surface22 did not compile"
-    assert "RoughMin" in sc and "TileCm" in sc, sc
+    assert all(k in sc for k in ("RoughMin", "TileCm", "Specular", "NormalStrength")), sc
     mats = hk.materials()
     a = mats["asphalt"]
     tv = {str(t.parameter_info.name): (t.parameter_value.get_name() if t.parameter_value else None) for t in a.get_editor_property("texture_parameter_values")}
     sv = {str(t.parameter_info.name): round(t.parameter_value, 3) for t in a.get_editor_property("scalar_parameter_values")}
     REPORT.append(f"shimmer: {a.get_name()} {tv} {sv}")
     assert tv.get("Normal") == "T_HV_AsphaltN23" and abs(sv.get("RoughMin", 0) - 0.75) < 1e-3, (tv, sv)
+    assert abs(sv.get("Specular", 0.5) - hk.SPEC23["asphalt"]) < 1e-3 and abs(sv.get("NormalStrength", 1.0) - hk.NSTR23["asphalt"]) < 1e-3, sv
     # (the asphalt as it was, for rd.HvAsphalt23 0)
     old = hk.HV + "/MI_HV_Asphalt23Old"
     if not eal.does_asset_exist(old): AT.create_asset("MI_HV_Asphalt23Old", hk.HV, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
