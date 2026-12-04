@@ -1282,7 +1282,11 @@ void ARDSection::PlanTown(FRandomStream& R)
 					const FRoom& Nv = Rooms[B.Rooms[1]];
 					const FVector Nc = (TileWorld(Nv.Min) + TileWorld(Nv.Max - FIntPoint(1, 1))) * 0.5f;
 					// (the preacher at the nave's far end facing the door (the posts face out), a monk among the pews)
-					Post(ERDTownRole::Preacher, Nc + In_ * 900.f, 0.f, 9); Post(ERDTownRole::Monk, Nc - In_ * 300.f, 400.f, 4);
+					// (the list of 2026-12-03 (the second), PR 1: before the altar at the nave's front, in the clear row between it and the pews
+					// (RDList23a.cpp); rd.Pews23 0: 9 m past the nave's middle, as before)
+					float Far23 = 900.f;
+					if (RDPews23()) { const FIntPoint Fc = Nv.Max - FIntPoint(1, 1); Far23 = FMath::Max(FVector::DotProduct(TileWorld(Nv.Min) - Nc, In_), FVector::DotProduct(TileWorld(Fc) - Nc, In_)) - 2.f * Generator->TileSize; }
+					Post(ERDTownRole::Preacher, Nc + In_ * Far23, 0.f, 9); Post(ERDTownRole::Monk, Nc - In_ * 300.f, 400.f, 4);
 				}
 				break;
 			default: break;
@@ -1741,6 +1745,10 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	// (the list of 2026-11-22's seventh phase: what is laid in it is its interior, batched as its own (not the special shells'))
 	Bld16 = (BI == CastleBld || B.Kind == TK_Castle || B.Kind == TK_Cathedral || B.Kind == TK_Foundry || B.Kind == TK_Spire || B.Kind == TK_Research) ? -1 : BI;
 	ON_SCOPE_EXIT { Bld16 = -1; };
+	// (the list of 2026-12-03 (the second), PR 1: "the chapel before the dungeon entrance has pews that are far larger than any pews": the
+	// cathedral's nave furnished once, by its own pass below (RDList23a.cpp); the room's chapel furnishing runs dry. rd.Pews23 0: as before)
+	ChapelDry23 = (B.Kind == TK_Cathedral && B.Rooms.Num() >= 3 && RDPews23()) ? B.Rooms[1] : -1;
+	ON_SCOPE_EXIT { ChapelDry23 = -1; };
 	// (the list of 2026-11-22's phase 21: Heaven's market and shops are shops: a checkout and rows of shelves full of goods, not a
 	// storeroom's barrels and crates)
 	const bool bShop21 = Generator->TownPlan == 5 && (B.Kind == TK_Shop || B.Kind == TK_Store);
@@ -1898,13 +1906,17 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 		// (the holy city's cathedral, after its rooms' own furnishing: pews down the nave either side of its aisle, facing the
 		// choir; the high altar in the choir before the stair down, candles on it. Each piece where it fits)
 		if (B.Rooms.Num() < 3) break;
+		int32 Pews = 0;
+		// (the list of 2026-12-03 (the second), PR 1: one set at the pews' own size before an altar at the nave's front (RDList23a.cpp))
+		if (RDPews23()) Pews = CathedralNave23(BI, In_);
+		else
+		{
 		const int32 RN = B.Rooms[1];
 		const FRoom& Nv = Rooms[RN];
 		const FVector L0 = TileWorld(Nv.Lane);
 		float A0 = MAX_flt, A1 = -MAX_flt;
 		for (const FIntPoint& Cn : { Nv.Min, Nv.Max - FIntPoint(1, 1) }) { const float A = FVector::DotProduct(TileWorld(Cn) - L0, In_); A0 = FMath::Min(A0, A); A1 = FMath::Max(A1, A); }
 		const float PewYaw = In_.Rotation().Yaw;
-		int32 Pews = 0;
 		FurnRoom = RN;
 		for (float A = A0 + 300.f; A <= A1 - 300.f; A += 230.f)
 			for (const float Sd : { -1.f, 1.f })
@@ -1913,6 +1925,7 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 				if (AddPieceAt(TEXT("Cathedral.Pew"), P, PewYaw)) { MarkBlocked(P, PewYaw, FVector2D(110.f, 480.f), true); ++Pews; }
 			}
 		FurnRoom = -1;
+		}
 		if (!MistgateAt.IsZero())
 		{
 			const FVector Altar = MistgateAt + MistgateNormal * 780.f;

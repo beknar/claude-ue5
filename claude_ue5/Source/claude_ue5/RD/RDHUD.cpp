@@ -718,7 +718,7 @@ void ARDHUD::DrawHUD()
 	if (!Gen) return;
 	// (play began without a hero: the menu is being opened, the dungeon is not shown)
 	if (Gen->bOpeningMenu) { Box(FVector2D(0, 0), FVector2D(Canvas->ClipX, Canvas->ClipY), FLinearColor::Black); return; }
-	ArtDrawn.Reset(); StarsDrawn.Reset(); AnvilsDrawn.Reset(); MiniTierLabels.Reset(); MarksDrawn.Reset(); FpsBox = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
+	ArtDrawn.Reset(); StarsDrawn.Reset(); AnvilsDrawn.Reset(); MiniTierLabels.Reset(); MarksDrawn.Reset(); MapMarks23.Reset(); FpsBox = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
 	UI.Hud = this; UI.Art = &Gen->UIArt; UI.Drawn = &ArtDrawn; UI.Fonts = &Gen->UIFonts; UI.FontCache = &FontCache;
 	APawn* P = GetOwningPawn();
 	if (!P) return;
@@ -957,6 +957,7 @@ static const FLinearColor RDTacWire(0.30f, 0.95f, 1.f, 1.f);
 static const FLinearColor RDTacDoor(1.f, 0.90f, 0.50f, 1.f);
 static FLinearColor RDTacA(const FLinearColor& C, float A) { return FLinearColor(C.R, C.G, C.B, C.A * A); }
 static constexpr int32 RDEchoPing16 = -16;          // (a mark of its own, under the boss's and the others' kinds (7 on))
+static constexpr int32 RDCaveExitMark23 = 24;       // (the list of 2026-12-03b: a cave's way out, MistMark's arch (7 on, above the stations' 20 to 23))
 
 UTexture2D* ARDHUD::GetSoftDisc()
 {
@@ -1146,6 +1147,11 @@ void ARDHUD::GatherPois(TArray<FRDPoi>& Out, const FVector& L, float SenseDistan
 	for (const ARDLootPile* Lp : Gen->LootPiles) if (IsValid(Lp) && Lp->bHers) Out.Add({ FVector2D(Lp->GetActorLocation()), 9 });
 	for (const TPair<int32, FVector>& Pd : Gen->Pads) if (Discovered(Pd.Value) || Pd.Key == 1) Out.Add({ FVector2D(Pd.Value), 10 });
 	for (const TPair<int32, FVector>& Bp : Gen->BossPorts) if (Discovered(Bp.Value)) Out.Add({ FVector2D(Bp.Value), 10 });          // (a boss's teleporter)
+	// (the list of 2026-12-03b (RDList23c.cpp): a cave's way out, at its mouth, once the room before it is discovered)
+	{
+		FVector ExAt, ExRoom;
+		if (Gen->CaveExitMark23(ExAt, ExRoom) && Discovered(ExRoom)) Out.Add({ FVector2D(ExAt), RDCaveExitMark23 });
+	}
 	// (mistward4: her allies, wherever they are)
 	if (Gen->bAllyMarkers)
 		for (const ARDMonster* Al : Gen->GetAllies()) if (IsValid(Al) && !Al->IsDead()) Out.Add({ FVector2D(Al->GetActorLocation()), 12 });
@@ -1187,6 +1193,29 @@ void ARDHUD::MistMark(int32 Kind, const FVector2D& S, float Sz)
 		Box(S + FVector2D(-Sz * 0.32f, -Sz * 0.05f), S + FVector2D(Sz * 0.32f, Sz * 0.75f), PrisC);
 		for (const float Bx : { -0.6f, 0.f, 0.6f }) DrawLine(S.X + Sz * Bx, S.Y - Sz * 0.95f, S.X + Sz * Bx, S.Y + Sz * 0.95f, BarC, Sz * 0.2f);
 		DrawLine(S.X - Sz * 0.85f, S.Y - Sz * 0.95f, S.X + Sz * 0.85f, S.Y - Sz * 0.95f, BarC, Sz * 0.2f);
+		break;
+	}
+	case RDCaveExitMark23:
+	{
+		// (the list of 2026-12-03b: a cave's way out, a dark arch in a rim of sandy stone on the exits' cyan glow, a small cyan step
+		// rising out of it)
+		static const FLinearColor Stone(0.86f, 0.74f, 0.52f, 1.f), Dark(0.02f, 0.02f, 0.025f, 1.f);
+		const float R = Sz * 1.35f;
+		SoftDot(S, R * 1.6f, RDTacA(RDTacExit, 0.35f));
+		TArray<FVector2D> Outer, Inner;
+		auto Arch = [&](TArray<FVector2D>& V, float W, float Top, float Foot)
+		{
+			V.Add(S + FVector2D(-W, Foot));
+			for (int32 I = 0; I <= 8; ++I) { const float A = PI + PI * I / 8.f; V.Add(S + FVector2D(FMath::Cos(A) * W, Top + FMath::Sin(A) * W)); }
+			V.Add(S + FVector2D(W, Foot));
+		};
+		Arch(Outer, R * 0.8f, -R * 0.05f, R * 0.75f);
+		Arch(Inner, R * 0.48f, R * 0.05f, R * 0.75f);
+		RDFan(this, S + FVector2D(0.f, R * 0.2f), Outer, Stone, Stone);
+		RDFan(this, S + FVector2D(0.f, R * 0.35f), Inner, Dark, Dark);
+		DrawLine(S.X - R * 0.95f, S.Y + R * 0.75f, S.X + R * 0.95f, S.Y + R * 0.75f, Stone, FMath::Max(Sz * 0.22f, 1.f));
+		DrawLine(S.X, S.Y + R * 0.55f, S.X, S.Y - R * 0.05f, RDTacExit, FMath::Max(Sz * 0.2f, 1.f));
+		Triangle(S - FVector2D(0.f, R * 0.12f), R * 0.22f, RDTacExit);
 		break;
 	}
 	case 12:
@@ -1329,7 +1358,7 @@ void ARDHUD::DrawTacticalMinimap(float Sc, const FVector& L, float Yaw)
 		if (Pi.Kind == 0) { SoftDot(S, 9.f * Sc, RDTacA(RDTacRed, 0.35f)); SoftDot(S, 4.6f * Sc, RDTacRed); }
 		else if (Pi.Kind == 1) { SoftDot(S, 11.f * Sc, RDTacA(RDTacElite, 0.35f)); Triangle(S, 7.f * Sc, RDTacElite); }
 		else if (Pi.Kind == RDEchoPing16) SoftDot(S, 4.f * Sc, RDTacA(RDTacRed, 0.30f));          // (the Echo's dim ping)
-		else if (Pi.Kind >= 7) { MistMark(Pi.Kind, S, 6.f * Sc); MarksDrawn.Add(FVector(Pi.W.X, Pi.W.Y, (float)Pi.Kind)); }
+		else if (Pi.Kind >= 7) { MistMark(Pi.Kind, S, 6.f * Sc); MarksDrawn.Add(FVector(Pi.W.X, Pi.W.Y, (float)Pi.Kind)); if (Pi.Kind == RDCaveExitMark23) MapMarks23.Add(FString::Printf(TEXT("mini|%d|%.0f|%.0f"), Pi.Kind, Pi.W.X, Pi.W.Y)); }
 	}
 	DrawPlayerArrow(C, Yaw - 90.f, 9.f * Sc);
 	if (Ra) UI.Fit(TEXT("minimap_ring"), C - FVector2D(Ring), C + FVector2D(Ring));
@@ -1527,7 +1556,7 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 		if (Pi.Kind == 0) { SoftDot(S, 11.f * Sc, RDTacA(RDTacRed, 0.35f)); SoftDot(S, 5.5f * Sc, RDTacRed); }
 		else if (Pi.Kind == 1) { SoftDot(S, 13.f * Sc, RDTacA(RDTacElite, 0.35f)); Triangle(S, 8.5f * Sc, RDTacElite); }
 		else if (Pi.Kind == RDEchoPing16) SoftDot(S, 4.f * Sc, RDTacA(RDTacRed, 0.30f));          // (the Echo's dim ping)
-		else if (Pi.Kind >= 7) { MistMark(Pi.Kind, S, 8.f * Sc); MarksDrawn.Add(FVector(Pi.W.X, Pi.W.Y, (float)Pi.Kind)); }
+		else if (Pi.Kind >= 7) { MistMark(Pi.Kind, S, 8.f * Sc); MarksDrawn.Add(FVector(Pi.W.X, Pi.W.Y, (float)Pi.Kind)); if (Pi.Kind == RDCaveExitMark23) MapMarks23.Add(FString::Printf(TEXT("painted|%d|%.0f|%.0f"), Pi.Kind, Pi.W.X, Pi.W.Y)); }
 	}
 	// her arrow where she is (scrolled away from her, it may be out of view)
 	MapArrow = ToS(FVector2D(L.X, L.Y)); bMapArrow = Inside(MapArrow) && Fade(MapArrow) > 0.05f;
@@ -1580,11 +1609,13 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 		for (const TPair<int32, const TCHAR*>& Kv : St15) Key(Kv.Key, Kv.Value);
 		// (mistward: its own markers, a column of their own to the right of the key)
 		const bool bPrisonKey = Gen->PrisonerDefs.Num() > 0;
-		if (Gen->bBossEncounters || Gen->bRingGuards || Gen->bDropOnDeath || Gen->bTeleporters || Gen->Traps.Num() > 0 || Gen->bAllyMarkers || bPrisonKey)
+		FVector ExAt23, ExRoom23;
+		const bool bExitKey23 = Gen->CaveExitMark23(ExAt23, ExRoom23);          // (the list of 2026-12-03b: a cave's way out)
+		if (Gen->bBossEncounters || Gen->bRingGuards || Gen->bDropOnDeath || Gen->bTeleporters || Gen->Traps.Num() > 0 || Gen->bAllyMarkers || bPrisonKey || bExitKey23)
 		{
 			// (its lines from the bottom up: 23 a line over the 51 of the rim; 166 for five, as before)
 			const int32 Nk = (Gen->bBossEncounters ? 1 : 0) + (Gen->bRingGuards ? 1 : 0) + (Gen->bDropOnDeath ? 1 : 0) + (Gen->bTeleporters || Gen->bBossPorts ? 1 : 0)
-				+ (Gen->Traps.Num() > 0 && Gen->HeroFindsTraps() ? 1 : 0) + (Gen->bAllyMarkers ? 1 : 0) + (bPrisonKey ? 1 : 0);
+				+ (Gen->Traps.Num() > 0 && Gen->HeroFindsTraps() ? 1 : 0) + (Gen->bAllyMarkers ? 1 : 0) + (bPrisonKey ? 1 : 0) + (bExitKey23 ? 1 : 0);
 			float Y2 = B.Y - (51.f + 23.f * FMath::Max(Nk, 5)) * Sc; const float X2 = X + 250.f * Sc;
 			auto Key2 = [&](int32 Kind, const TCHAR* What) { MistMark(Kind, FVector2D(X2 + 6.f * Sc, Y2 + 8.f * Sc), 6.f * Sc); UI.Text(What, Ink, X2 + 24.f * Sc, Y2, Small, Sc); Y2 += 23.f * Sc; };
 			if (Gen->bBossEncounters) Key2(7, TEXT("a tier's boss"));
@@ -1594,6 +1625,7 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 			if (Gen->Traps.Num() > 0 && Gen->HeroFindsTraps()) Key2(11, TEXT("a trap you have seen"));
 			if (Gen->bAllyMarkers) Key2(12, TEXT("your ally"));
 			if (bPrisonKey) Key2(13, TEXT("a prisoner in a cell"));
+			if (bExitKey23) Key2(RDCaveExitMark23, TEXT("the way out"));
 		}
 	}
 	int32 Disc = 0, All = 0; Gen->GetDiscoveryStats(Disc, All);
@@ -1682,7 +1714,7 @@ void ARDHUD::DrawTacticalMap(float Sc, const FVector& L, float Yaw)
 		else if (Pi.Kind == 2) { Star(S, 10.f * Sc, RDTacGold); StarsDrawn.Add(Pi.W); }
 		else if (Pi.Kind == 5) SealMark(S, 8.f * Sc);
 		else if (Pi.Kind == RDEchoPing16) SoftDot(S, 4.f * Sc, RDTacA(RDTacRed, 0.30f));          // (the Echo's dim ping)
-		else if (Pi.Kind >= 7) { MistMark(Pi.Kind, S, 9.f * Sc); MarksDrawn.Add(FVector(Pi.W.X, Pi.W.Y, (float)Pi.Kind)); }
+		else if (Pi.Kind >= 7) { MistMark(Pi.Kind, S, 9.f * Sc); MarksDrawn.Add(FVector(Pi.W.X, Pi.W.Y, (float)Pi.Kind)); if (Pi.Kind == RDCaveExitMark23) MapMarks23.Add(FString::Printf(TEXT("tactical|%d|%.0f|%.0f"), Pi.Kind, Pi.W.X, Pi.W.Y)); }
 		else Diamond(S, 9.f * Sc, RDTacExit);
 	}
 	MapArrow = ToS(FVector2D(L.X, L.Y));

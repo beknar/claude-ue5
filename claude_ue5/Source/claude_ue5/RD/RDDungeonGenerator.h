@@ -2091,6 +2091,11 @@ public:
 	 *  last build's frames|its ms|its most ms in a frame|components|water done|water's ms|its most ms in a frame|wet cells|ways planned|
 	 *  refused|most cells expanded" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageSpots22(const FString& Village) const;
+	// ---- the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): the structures' houses enterable (sites12.json), the cathedral's pews
+	/** a test's: a laid structure's pieces as boxes, each its mesh's own box through its component's (or instance's) transform:
+	 *  "house|piece" "|mesh|middle x|y|z|half x|half y|half z|yaw|pitch|roll|collides" (cm; "house" a house of the wilds' table, its doors and
+	 *  inside by FitWildHouse) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetWildSiteBoxes23(int32 Id) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetVillageTerraces15(FVector2D AtM) const;
 	// ---- the list of 2026-12-03, the second (docs/improvements23_plan.md, PR 4: RDList23d.cpp): guards at every dungeon's way in (rd.Guards23)
 	/** each city's hall guards (959 guards, from SourceArt/list23/guards23.json): "<town>|<least>|<most>|<tier>|<kind>,<kind>,...|<title>", the
@@ -3078,6 +3083,24 @@ public:
 	int32 CaveExitKind21 = 0, CaveExitTries21 = 0;
 	FVector CaveExitAt21 = FVector::ZeroVector, CaveExitOut21 = FVector::ZeroVector;
 	TWeakObjectPtr<UStaticMeshComponent> CaveExitDark21;
+	/** the list of 2026-12-03b (docs/improvements23.txt), PR 3 (RDList23c.cpp, rd.CaveExit23): the way out a recess of the cave's rock, its
+	 *  end dark: at a capped opening the cap pushed back as far as a trace finds free (0.9 to 1.5 m), at a wall a rock frame standing out
+	 *  1.5 m round its hollow; Mouth is where it opens on the room. False: none laid (the old dark disc then) */
+	bool CaveAlcove23(class ARDSection* S, int32 Kind, const FVector& Face, const FVector& Out, float HalfW, float H, FVector& Mouth);
+	/** its pieces taken away and the cap it hid put back (a new play's way out) */
+	void ClearCaveAlcove23();
+	/** the maps' mark: the way out's mouth and a point on the room's floor before it (its room discovered, the mark drawn); false: none */
+	bool CaveExitMark23(FVector& At, FVector& Room) const;
+	/** tests: "<laid 0/1>|<1 an opening, 2 a wall>|<mouth x>|<y>|<z>|<back x>|<y>|<z>|<out x>|<out y>|<depth>|<inner half width>|<inner height>|
+	 *  <free cm traced, -1 at a wall>|<cap moved 0/1>|<pieces>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") FString GetCaveAlcove23() const;
+	/** tests: the map's rooms and hallways over a point forgotten (undiscovered), how many */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") int32 DebugForgetRoom23(FVector At);
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> CaveAlcoveComps23;
+	TWeakObjectPtr<UStaticMeshComponent> CaveAlcoveCapHidden23;
+	FVector CaveAlcoveMouth23 = FVector::ZeroVector, CaveAlcoveBack23 = FVector::ZeroVector;
+	float CaveAlcoveDepth23 = 0.f, CaveAlcoveFree23 = -1.f, CaveAlcoveHalfW23 = 0.f, CaveAlcoveH23 = 0.f;
+	bool bCaveAlcove23 = false, bCaveAlcoveCapMoved23 = false;
 	/** a test's: the set seen from above (an orthographic capture Height cm over its floor looking down, the kit's colours unlit:
 	 *  the roofs over the camera are not drawn), written to a PNG; false if it could not be */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") bool CaptureAbove16(FIntPoint Section, const FString& Folder, const FString& File, float Height = 700.f, int32 Pixels = 2048);
@@ -4511,6 +4534,9 @@ public:
 	bool FindNearestWildPlace(float X, float Y, float MaxKm, TFunctionRef<bool(const FRDWildPlace&, FVector2D&)> Match, FRDWildPlace& Out, FVector2D& OutAt) const;
 	/** a capsule at L (its middle) overlaps one of a laid ruin's colliding pieces */
 	bool WildRuinInPiece(const FRuinLaid& X, const FVector& L, float Radius, float HalfHeight) const;
+	/** the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): a point of a structure (metres) moved on along the way from From through it until it stands 1.5 m clear of every house the structure
+	 *  laid (Rec's pieces of the wild houses' table, their meshes' whole boxes): its traps, drawn round its middle, stood in the grown houses */
+	FVector2D OffHouses23(const FRuinLaid& Rec, const FVector2D& From, const FVector2D& At) const;
 	/** a kind's parts laid round O in the frame of Yaw (the layout language of RDWildRuin12.cpp), its containers kept looted under
 	 *  KeyBase + id x 8 + n, into Rec (the ruins' and the lairs' covers) */
 	void LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildRuinKind& K, const FVector2D& O, const FVector2D& Shore, float Yaw, FRandomStream& R, int64 KeyBase, FRuinLaid& Rec);
