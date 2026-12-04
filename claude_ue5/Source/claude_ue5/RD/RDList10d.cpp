@@ -74,6 +74,7 @@ int32 ARDSection::AddTownBed(int32 Bld)
 		{
 			const FIntPoint T(X, Y);
 			if (!In(T) || Type[Idx(T)] != 1 || Blocked[Idx(T)] || !B.Rooms.Contains(RoomAtLocal(T))) continue;
+			if (KeptLocal23.Contains(T)) continue;          // (the list of 2026-12-03 (the second), PR 6: never on a planned floor's way (e23b))
 			const int32 RI = RoomAtLocal(T);
 			if (Rooms.IsValidIndex(RI) && (X == Rooms[RI].Lane.X || Y == Rooms[RI].Lane.Y)) continue;
 			if (FMath::Max(FMath::Abs(X - B.DoorTile.X), FMath::Abs(Y - B.DoorTile.Y)) <= 1) continue;
