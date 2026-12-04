@@ -13108,8 +13108,10 @@ def step_pews23():
     res["containers"] = {"new": len(cn or []), "old": len(co or []), "same": cn is not None and cn == co,
                          "only_new": [list(x) for x in sorted(set(cn or []) - set(co or []))][:6], "only_old": [list(x) for x in sorted(set(co or []) - set(cn or []))][:6]}
     n, o = res.get("new") or {}, res.get("old") or {}
-    # (the measure must see the fault it is for: the old nave's two sets overlap, or their pews are over 2.6 m long)
-    res["old_seen"] = bool(o) and (o.get("overlaps", 0) > 0 or any(L_ > 260 for L_ in o.get("lengths", [])))
+    # (the measure must see the fault it is for in the old nave: its two sets overlapping, pews over 2.6 m long (892's 4.5 m pews), or pews
+    # not facing an altar before them. With 892 pews both builds lay the pew at its own size, so the old nave shows the last (e23a: 38 pews,
+    # 0 overlaps, 215 cm, 59 not facing and 24 with the altar behind them); its sizes alone read as fixed)
+    res["old_seen"] = bool(o) and (o.get("overlaps", 0) > 0 or any(L_ > 260 for L_ in o.get("lengths", [])) or o.get("not_facing", 0) > 0 or o.get("altar_not_before", 0) > 0)
     ok = ("error" not in res and n.get("pews", 0) >= 20 and n.get("overlaps", 1) == 0 and n.get("altars") == 1
           and all(150 <= L_ <= 260 for L_ in n.get("lengths", [0])) and all(80 <= h_ <= 120 for h_ in n.get("heights", [0]))
           and n.get("faces_unread", 1) == 0 and n.get("not_facing", 1) == 0 and n.get("altar_not_before", 1) == 0
