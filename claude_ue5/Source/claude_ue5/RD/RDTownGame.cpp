@@ -949,8 +949,11 @@ void ARDDungeonGenerator::SpawnTownGuards()
 {
 	for (ARDMonster* M : TownGuards) if (IsValid(M)) M->Destroy();
 	TownGuards.Reset();
+	TownGuardsPlanned = 0; TownGuardSpots23.Reset();          // (the list of 2026-12-03, the second: a town without guards plans none, not the last town's number)
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	if (!S || S->CastleHallRoom < 0 || Monsters.Num() == 0 || !bTownHome) return;
+	if (!S || S->CastleHallRoom < 0 || Monsters.Num() == 0) return;
+	// (the list of 2026-12-03, the second (PR 4): every city with a dungeon of its own guards its hall too, RDList23d.cpp)
+	if (!bTownHome) { SpawnCityGuards23(S); return; }
 	// (5 to 10 of tier 1, the number and kinds from the town's seed; the ones she killed this game stay dead)
 	FRandomStream R((int32)HashCombine((uint32)StartSeed, 0x6A4Du));
 	TownGuardsPlanned = R.RandRange(FMath::Min(TownGuardsMin, TownGuardsMax), FMath::Max(TownGuardsMin, TownGuardsMax));
@@ -1732,7 +1735,8 @@ void ARDDungeonGenerator::TownOnKill(ARDMonster* M, bool bBossKill)
 	{
 		if (M->GuardIndex >= 0)
 		{
-			TownCount(TEXT("guards"));
+			// (the list of 2026-12-03, the second: another city's hall guards are not the Mistward Hall's: counted apart)
+			TownCount(bTownHome ? TEXT("guards") : TEXT("guards23"));
 			if (URDGameInstance* GI = URDGameInstance::Of(this)) GI->GuardsDead.AddUnique(M->GuardIndex);
 		}
 		return;
@@ -1775,7 +1779,8 @@ int32 ARDDungeonGenerator::QuestProgress(const FRDQuestDef& Q) const
 	if (Q.Goal == TEXT("tier")) return FMath::Max(GI->GetCounter(Q.Goal), DungeonTierReached(FString()));
 	// (a dungeon's own tier ("vel_morrath:tier", the catacombs' deepest floor opened): whole, as the castle's, from its tiers)
 	if (Q.Goal.EndsWith(TEXT(":tier"))) return FMath::Max(GI->GetCounter(Q.Goal), DungeonTierReached(Q.Goal.LeftChop(5)));
-	if (Q.Goal == TEXT("guards")) return GI->GuardsDead.Num();
+	// (the list of 2026-12-03, the second: Brokenspire's dead only, wherever she is: every city's hall has guards now)
+	if (Q.Goal == TEXT("guards")) return HomeGuardsDead23();
 	// (the list of 2026-11-20 (item 20): the castle's tiers whose boss she has slain, whole: one slain before the quest was taken counts)
 	if (Q.Goal == TEXT("boss") && Q.bGoalWhole15 && bBossGoalCastle15) return CastleBossesSlain15();
 	// (the wilderness's (2026-11-07): read from the world, whole: the den's pack dead, the patrol found)
@@ -2244,7 +2249,8 @@ void ARDDungeonGenerator::BuildTownLines()
 			C == Here_ ? TEXT("This circle") : TEXT("Step through"), C != Here_, C.ToString());
 		// (Mistward Castle: once the Mistward Hall's guards are all dead, or she has walked through the Mistgate once, the circle
 		// takes her there (the user's of 2026-11-02: she had cleared the hall and the circle had no way to the dungeon))
-		const bool bHallClear = TownGuardsPlanned > 0 && GetTownGuards().Num() == 0;
+		// (the Mistward Hall's own: another city's hall cleared opens no way into the castle (the list of 2026-12-03, the second))
+		const bool bHallClear = bTownHome ? TownGuardsPlanned > 0 && GetTownGuards().Num() == 0 : HomeHallClear23();
 		const bool bBeenIn = GI && GI->GetCounter(TEXT("enter")) > 0;
 		Add(TEXT("castle"), TEXT("Mistward Castle"), bHallClear || bBeenIn ? TEXT("TRAVEL") : TEXT("SEALED"),
 			bHallClear || bBeenIn ? TEXT("The runes answer the Mistgate: step through into the castle's great hall.") : TEXT("The Mistward Hall's guards still hold the Mistgate: clear the hall, or walk through it once."),
