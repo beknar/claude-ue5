@@ -6291,8 +6291,11 @@ def step_sleep10():
     bed's top, its head beside them at their height), the children too; every sleeper has a bed of its own; in the morning they are up
     where they lay down from"""
     g = G["gen"]; res = {}; quiet(True)
-    # (the list of 2026-12-03b, PR 11: in Heaven its shops', services' and kiosks' keepers sleep in a home's or the hotel's bed, not at their work)
-    st10 = str(g.get_wild_town_state()).split("|"); heaven10 = len(st10) > 1 and st10[1] == "Heaven"; res["heaven"] = heaven10
+    # (the list of 2026-12-03b, PR 11: Brokenspire's night, the town the list of 2026-11-10 was about. A run after a Heaven step stayed in Heaven
+    # (884 d23d): its watch (guards, militia, the captain) has bedrolls and never sleeps, 35 of 130 there, and its keepers sleep away from
+    # their work by design: sleep23 measures Heaven's keepers)
+    st10 = str(g.get_wild_town_state()).split("|")
+    if not (len(st10) > 3 and st10[1] == "Brokenspire" and st10[2] == "0" and st10[3] == "1"): yield from to_town("Brokenspire"); refresh(); g = G["gen"]; yield from rwait(2.0)
     h_was = g.get_town_hour(); g.set_town_hour(20.0)
     GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
     while time.time() - t0 < 90.0:
@@ -6311,8 +6314,8 @@ def step_sleep10():
     kids = [f for f in sl if f["role"] == "Child"]; res["children"] = {"at_home": len(kids), "in_bed": sum(1 for f in kids if f["inbed"]), "square": sum(1 for f in L["folk"] if f["role"] == "Child" and f["home"] < 0)}
     awake = [f for f in sl if not f["asleep"]]
     res["awake_sample"] = [(f["role"], f["clip"], "home" if f["here"] == f["home"] else f"bld {f['here']}", f["walking"], f["act"]) for f in awake[:12]]
-    # (beds of their own: no two sleepers at one bed)
-    beds = [(round(f["bed"].x), round(f["bed"].y)) for f in sl if f["inbed"]]
+    # (beds of their own: no two sleepers at one bed; its height too: Heaven's flats stack a bed over a bed, storey over storey)
+    beds = [(round(f["bed"].x), round(f["bed"].y), round(f["bed"].z / 100.0)) for f in sl if f["inbed"]]
     res["shared_beds"] = len(beds) - len(set(beds))
     # (the pose: hips over the bed's top, the head beside them, about as high: lying, not standing in it)
     poses = []; bad = []
@@ -6322,11 +6325,9 @@ def step_sleep10():
     BC0 = {b["i"]: b["c"] for b in blds()}; not_drawn = 0
     for f in meas:
         t = g.get_townsfolk(f["i"]); m = t.get_component_by_class(unreal.SkeletalMeshComponent); b_ = f["bed"]
-        # (PR 11: in Heaven a keeper's bed is in its night home, not its work: the bed's own building)
-        hb_ = g.get_section(unreal.IntPoint(0, 0)).town_building_at(b_) if heaven10 else f["home"]
         # (from inside its building, 2 m from the bed toward the building's middle (the list of 2026-11-22: a building's interior is hidden
         # unless she is in it, a door is open or a window shows it; from outside its wall the body was not drawn, so not posed))
-        c_ = BC0.get(hb_, b_); dx, dy = c_.x - b_.x, c_.y - b_.y; n_ = math.hypot(dx, dy) or 1.0
+        c_ = BC0.get(f["home"], b_); dx, dy = c_.x - b_.x, c_.y - b_.y; n_ = math.hypot(dx, dy) or 1.0
         yw = math.degrees(math.atan2(-dy, -dx))
         put(V(b_.x + dx / n_ * 200, b_.y + dy / n_ * 200, 0), yaw=yw, z=0.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=yw))
         p0 = m.get_position(); yield from rwait(1.2)
@@ -6336,7 +6337,7 @@ def step_sleep10():
         pv = m.get_socket_location("pelvis"); hd = m.get_socket_location("head")
         q = {"role": f["role"], "mesh": m.get_editor_property("skeletal_mesh_asset").get_name(), "hips_over_top": round(pv.z - f["bed"].z, 1), "head_rise": round(hd.z - pv.z, 1),
              "head_off": round(dist2(hd, pv), 1), "on_bed": round(dist2(pv, f["bed"]), 1), "plays": abs(m.get_position() - p0) > 0.01,
-             "bld": g.get_section(unreal.IntPoint(0, 0)).town_building_at(pv) == hb_}
+             "bld": g.get_section(unreal.IntPoint(0, 0)).town_building_at(pv) == f["home"]}
         poses.append(q)
         if not (3 <= q["hips_over_top"] <= 45 and abs(q["head_rise"]) <= 30 and q["head_off"] >= 35 and q["on_bed"] <= 60 and q["bld"] and q["plays"]): bad.append(q)
     res["poses"] = poses[:12]; res["bad_poses"] = bad[:10]; res["poses_n"] = len(poses); res["poses_not_drawn"] = not_drawn
@@ -6355,8 +6356,6 @@ def step_sleep10():
         sn = f"sleep10_{'b' if want_made else 'a'}"; shot(sn, "1280x720"); shots_.append(sn); yield from rwait(1.2)
     res["shots"] = shots_
     # (PR #41's review: at night F still reaches the smithy's service and a keeper wakes to serve)
-    # (the list of 2026-12-03b, PR 11: in Heaven the gear shop's smith sleeps at home and the shop is shut at night (F there says so, sleep23);
-    # the keeper woken to serve is the hotel's innkeeper, kept awake at its desk, or another keeper who sleeps at its work)
     sp_ = {p["kind"]: p for p in spots()}
     if "smith" in sp_:
         put(sp_["smith"]["at"]); yield from rwait(0.4)
@@ -6367,7 +6366,6 @@ def step_sleep10():
     # (PR #125's work: the check had only ever met traders with no bed))
     L1 = sleep_lines()
     keep = next((f for f in L1["folk"] if f["role"] == "Trader" and f["inbed"]), None) or next((f for f in L1["folk"] if f["role"] in ("Healer", "Priest", "Keeper", "Smith") and f["inbed"]), None)
-    if heaven10: keep = next((f for f in L1["folk"] if f["role"] == "Priest" and f["inbed"]), None)          # (PR 11: Heaven's other keepers are away for the night)
     res["night_keeper"] = keep["role"] if keep else None
     tr = talk_to(keep["role"]) if keep else None; yield from rwait(0.3)
     if tr and keep:
@@ -6383,7 +6381,7 @@ def step_sleep10():
     ok = res["sleepers"] > 0 and res["asleep"] >= 0.9 * res["sleepers"] and res["in_bed"] == res["asleep"] and res["on_sleep_clip"] == res["in_bed"] and res["poses_n"] >= 8 \
         and res["shared_beds"] == 0 and not bad and res["children"]["at_home"] > 0 and res["children"]["in_bed"] >= 0.9 * res["children"]["at_home"] \
         and res["beds"]["given"] == res["beds"]["sleepers"] and res["morning"]["in_bed"] == 0 and res["morning"]["asleep"] == 0 \
-        and "asleep" not in res.get("night_smith_says", "") and (not heaven10 or (res.get("night_smith_f") == "closed23" and "closed until morning" in res.get("night_smith_says", ""))) and (res.get("night_keeper") is None or (res.get("night_trader_in_bed_before") is True and res.get("night_trader_in_bed") is False
+        and "asleep" not in res.get("night_smith_says", "") and (res.get("night_keeper") is None or (res.get("night_trader_in_bed_before") is True and res.get("night_trader_in_bed") is False
         and res.get("night_trader_panel") in ("store", "healer", "temple", "stash", "smith")))
     step_result("sleep10", ok, **res)
 

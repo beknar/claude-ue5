@@ -172,6 +172,19 @@ bool ARDTownsfolk::TickNight23(float Now)
 		}
 		NextTrip = Now + R.FRandRange(5.f, 12.f);
 	}
+	// (the hour moved on past its walk while it was still on its way: the night at the hotel ends at 7 o'clock and they set out walking, then
+	// the hour was set to noon, and three of the shops were still shut with their clerks in the street (884 d23c's heaven21_shops). Put where
+	// the walk would have taken it by then, at any tick, not only when its hour turns)
+	if (bWant && Path.Num() > 0 && (H >= 21.5f || H < 6.f) && !bInBed && Section->TownBuildingAt(L) != NightBld23)
+	{
+		Path.Reset(); SetActorLocation(FVector(NightDoor23.X, NightDoor23.Y, L.Z)); ++NightPuts23; SetClip(false);
+	}
+	else if (!bWant && bAway23 && H >= 8.f && H < 19.f)
+	{
+		Path.Reset(); if (bInBed) bInBed = false;
+		SetActorLocation(FVector(Post.X, Post.Y, L.Z)); Back(3);
+		return false;
+	}
 	if (bWant && Path.Num() == 0 && Act == 0 && !bInBed && Now >= NightRetryAt23)
 	{
 		// (stopped on its way (a door, another at the door): tried again every 3 s, put inside its door the fourth time)
