@@ -451,7 +451,7 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 	float BlinkMax = 0.f; for (const float B_ : Blinks) BlinkMax = FMath::Max(BlinkMax, B_);
 	const float Flicker = D1Sum > 0.0 ? (float)(D2Sum / D1Sum) : 0.f;
 	// (the sparkle: how the fine detail's amount itself changes from frame to frame (shift-free), and the brightness's)
-	TArray<float> En, Lu;
+	TArray<float> En, Lu;          // (and the sparkle's fast part below: what is left of each frame's fine detail after its neighbours' mean)
 	for (int32 K = 0; K < N; ++K)
 	{
 		double E = 0.0, Lm = 0.0; int32 Nn = 0;
@@ -459,6 +459,14 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 		En.Add((float)(E / FMath::Max(Nn, 1))); Lu.Add((float)(Lm / FMath::Max(Nn, 1)));
 	}
 	auto Mean = [](const TArray<float>& V) { double S = 0.0; for (const float X : V) S += X; return V.Num() ? (float)(S / V.Num()) : 0.f; };
+	// (the sparkle's fast part (round f23): a frame's fine detail against the mean of its two neighbours, over the mean: a window's edge
+	// coming into the box changes the detail slowly and leaves this alone; a texture flickering from frame to frame does not)
+	float SparkHf = 0.f;
+	{
+		double Sh = 0.0, Se = 0.0;
+		for (int32 K = 1; K + 1 < En.Num(); ++K) { Sh += FMath::Abs(En[K] - 0.5f * (En[K - 1] + En[K + 1])); Se += En[K]; }
+		SparkHf = Se > 1e-6 ? (float)(Sh / Se) : 0.f;
+	}
 	auto Cov = [&](const TArray<float>& V) { const float M = Mean(V); double S = 0.0; for (const float X : V) S += FMath::Square(X - M); return V.Num() > 1 && M > 1e-3f ? (float)(FMath::Sqrt(S / (V.Num() - 1)) / M) : 0.f; };
 	TArray<float> Sorted = Ratios; Sorted.Sort();
 	const float Median = Sorted[Sorted.Num() / 2], Max = Sorted.Last();
@@ -471,8 +479,8 @@ static FString RDL23eMeasure(const TArray<TArray<float>>& L, int32 W, int32 H, f
 		Heat[I] = FColor(Rr, BlinkAcc[I] > 0.0 ? 0 : G, BlinkAcc[I] > 0.0 ? 0 : G, 255);
 	}
 	TArray<float> BS = Blinks; BS.Sort();
-	return FString::Printf(TEXT("done|%d|%d|%d|%.1f|%.3f|%.3f|%.3f|%.4f|%.4f|%.4f|%.4f|%.4f|%.2f|%.2f|%.1f|%.6f|%.6f|%.6f|%.4f"), N, W, H, Fps, Mean(Dfull), Mean(Dhp), Mean(Ehp), Mean(Ratios), Median, Max,
-		Cov(En), Cov(Lu), (float)(Sx / FMath::Max(N - 1, 1)), (float)(Sy / FMath::Max(N - 1, 1)), Mean(Lu), Mean(Blinks), BS.Num() ? BS[BS.Num() / 2] : 0.f, BlinkMax, Flicker);
+	return FString::Printf(TEXT("done|%d|%d|%d|%.1f|%.3f|%.3f|%.3f|%.4f|%.4f|%.4f|%.4f|%.4f|%.2f|%.2f|%.1f|%.6f|%.6f|%.6f|%.4f|%.5f"), N, W, H, Fps, Mean(Dfull), Mean(Dhp), Mean(Ehp), Mean(Ratios), Median, Max,
+		Cov(En), Cov(Lu), (float)(Sx / FMath::Max(N - 1, 1)), (float)(Sy / FMath::Max(N - 1, 1)), Mean(Lu), Mean(Blinks), BS.Num() ? BS[BS.Num() / 2] : 0.f, BlinkMax, Flicker, SparkHf);
 }
 
 static void RDL23eSavePng(const FString& Path, int32 W, int32 H, const TArray<FColor>& Px)
@@ -516,8 +524,11 @@ static void RDL23eFrame(FViewport* Vp)
 			return;
 		}
 	}
-	// (the turn for the next frame: DegPerSec of the real time since this one)
-	P.Rot.Yaw += P.Rate * (float)Dt;
+	// (the turn for the next frame: DegPerSec at a nominal 20 frames a second, a frame at a time. Round f23: turned by the real time, a pan at
+	// 3.9 frames a second swept 10 px a frame against 2.8 at 14.4, three times the wall; windows came into the box and left it, and the
+	// sparkle read that (0.233 against 0.041). Every pan now sweeps the same view whatever the frame rate)
+	(void)Dt;
+	P.Rot.Yaw += P.Rate / 20.f;
 	P.Cam->SetActorRotation(P.Rot);
 }
 

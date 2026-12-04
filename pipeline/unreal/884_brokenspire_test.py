@@ -12918,7 +12918,7 @@ STEPS["towers22"] = step_towers22
 
 # ================================================================================================ the list of 2026-12-03b (docs/improvements23_plan.md), PR 5: the shimmer
 PAN23_KEYS = ("frames", "w", "h", "fps", "d_full", "d_hp", "e_hp", "ratio", "ratio_median", "ratio_max", "sparkle", "luma_cov", "shift_x", "shift_y", "luma",
-              "blink", "blink_median", "blink_max", "flicker")
+              "blink", "blink_median", "blink_max", "flicker", "sparkle_hf")
 
 
 def streaming23():
@@ -12940,7 +12940,8 @@ def over_max23(secs=8.0):
 
 
 def pan23(name, at, yaw, pitch, fov=60.0, roi=(0.25, 0.25, 0.75, 0.75), frames=30, warm=15, rate=2.0, save=True):
-    """a slow pan (rate degrees a second about the vertical, its middle about yaw) from a camera of its own at at; the game's own frames read
+    """a slow pan (rate / 20 degrees a frame about the vertical: 2 degrees a second at a nominal 20 frames, the same sweep at any frame rate
+    since round f23; its middle about yaw) from a camera of its own at at; the game's own frames read
     back (RD/RDList23e.cpp StartPan23). Measures (per frame pair, each aligned on the next by the pan's shift): "ratio" the fine detail's
     change against the fine detail; per three frames: "blink" the share of the box's pixels that flash (the middle frame apart from both its
     aligned neighbours, the same way, by more than 12 grey levels and half its own edge's step, while the neighbours agree), "flicker" the
@@ -13237,9 +13238,13 @@ def step_shimmer23():
     res["unfixed_over_fixed"] = eff
     res["unfixed_over_limit"] = [c["what"] + " " + c["hour"] for c in checks if not c["fixed"] and c["under"] is False]
     # (the second run's rule: each fix by the measure that showed its fault)
+    # (round f23: the sparkle (the fine detail's spread over the frames) read the pan's sweep: at 3.9 frames a second a pan turned by the
+    # real time crossed three times the wall a 14.4 one did, and windows came into the box and left it (0.233 fixed against 0.041
+    # origin_off). The pans turn a frame at a time now, and the rules read the sparkle's fast part (a frame against its two neighbours'
+    # mean), which a slow change of what is in the box leaves alone)
     def sp(grp, tn, cn):
         r_ = res[grp].get(tn, {}).get(cn) if isinstance(res[grp].get(tn), dict) else None
-        return r_.get("sparkle") if isinstance(r_, dict) and "sparkle" in r_ else None
+        return r_.get("sparkle_hf") if isinstance(r_, dict) and "sparkle_hf" in r_ else None
     rule = {}
     # (round e23: with the pool raised for the whole run the origin's fault was not seen (0.0468 fixed, 0.0483 origin_off): the first runs'
     # threefold sparkle was read with the pool 347 MB short. The wall is held no worse than without the origin, and the pool's own
@@ -13274,7 +13279,10 @@ def step_shimmer23():
                                 and any((v.get("sparks_on") or 0) > (lim.get(tn) or 1) for tn, v in ash.items())}
     res["rule"] = rule
     res["not_shown"] = (["Heaven's wall at night: its sparkle is noisy in the dim picture (recorded only)"]
-                        + (["Heaven's texture origin (rd.HvOrigin23): origin_off not 1.5 x fixed at noon"] if not rule["heaven_wall_noon_sparkle"]["origin_fault_shown"] else [])
+                        + (["Heaven's texture origin (rd.HvOrigin23): NOT SHOWN, origin_off's wall is not 1.5 x the fixed one's at noon: the fix is kept (harmless), no gain measured"]
+                           if not rule["heaven_wall_noon_sparkle"]["origin_fault_shown"] else [])
+                        + (["the pool on Heaven's wall: NOT SHOWN by the wall's sparkle (the shortfall itself is: rule pool)"]
+                           if rule["heaven_wall_noon_sparkle"]["pool_fault_shown"] is False else [])
                         + [f"the asphalt's fixes along the road ({tn}): both_off no worse" for tn, w in rule["asphalt"]["worse_unfixed"].items() if w is False]
                         + [f"Ashenreach's lights ({tn}): lights_off no worse by half" for tn, v in ash.items() if not ((v.get("lights_off") or 0) > (v.get("fixed") or 0) * 1.5)])
     fails = [r_ for grp in res if grp in ("ref", "heaven", "asphalt", "graze", "ground", "ashen", "basket") for d_ in res[grp].values() if isinstance(d_, dict)
