@@ -124,7 +124,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 			{
 				const FVector P = TownBldPoint(B, (I + 0.5f) * M - Hx, (J + 0.5f) * M - Hy, 2.f + 300.f * K);
 				if (CoreOpenAt20(BI, K, P)) continue;
-				AddPiece(TownPiece(B, TEXT("Floor")), FTransform(FRotator(0, Yaw0, 0), P));
+				AddPiece(HvFloorPiece23(BI, K, I, J, TownPiece(B, TEXT("Floor"))), FTransform(FRotator(0, Yaw0, 0), P));          // (PR 7: the floor by its room, RDList23i.cpp)
 				++Slabs;
 			}
 	// ---- the flights: flight k from storey k's floor up to k + 1's (the last to the roof); even ones up strip 0 toward the far tile,

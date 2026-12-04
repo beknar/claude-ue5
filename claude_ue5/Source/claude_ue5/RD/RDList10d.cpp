@@ -148,11 +148,28 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 	extern bool RDBedrolls21On(); auto bRollsOn21 = [] { return RDBedrolls21On(); };
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDTownBed), true);          // (the mattress itself: Heaven's beds' simple collision stood over it (the list of 2026-11-22: "floating above the bed"))
 	for (ARDTownsfolk* T : TownPeople) if (IsValid(T)) Q.AddIgnoredActor(T);
-	for (int32 I = 0; I < TownPeople.Num(); ++I)
+	// (the list of 2026-12-03b, PR 11: Heaven's keepers of shops, services and kiosks sleep in a home's or the hotel's bed, chosen after everyone
+	// else's (a household's beds first its own); never a bed or a bedroll made at their work (RDList23k.cpp, rd.KeeperHome23))
+	MarkNightKeepers23(S);
+	TArray<int32> Order23;
+	for (int32 I = 0; I < TownPeople.Num(); ++I) if (!(IsValid(TownPeople[I]) && TownPeople[I]->bNightKeeper23)) Order23.Add(I);
+	for (int32 I = 0; I < TownPeople.Num(); ++I) if (IsValid(TownPeople[I]) && TownPeople[I]->bNightKeeper23) Order23.Add(I);
+	for (const int32 I : Order23)
 	{
 		ARDTownsfolk* T = TownPeople[I];
 		if (!IsValid(T) || T->HasBed()) continue;          // (a second pass gives beds to those made since (the list of 2026-12-01))
+		if (T->bNightKeeper23)
+		{
+			// (PR 11: its night home once; one with no Sleep clip sleeps standing there)
+			const bool bClip23 = Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"));
+			if (T->NightBld23 < 0) { if (bClip23) ++Sleepers; if (NightHome23(S, T, I, bClip23) && bClip23) ++Given; }
+			continue;
+		}
 		const int32 Hb = T->GetHomeBuilding();
+		// (the list of 2026-12-03b, PR 11's round e23: one with no building never sleeps (TickDay: no building, no night: the watch, the elder,
+		// the preacher, the square's people); list 21's bedroll lay unused at its post all night, and 30 of Brokenspire's 139 "sleepers" stood
+		// awake by their beds (884 e23d's sleep10))
+		if (Hb < 0) continue;
 		// (a resident sleeps at home; a keeper where it works if its post is inside (the trader at a stall outside never goes in))
 		const bool bIndoors = Hb >= 0 && (T->IsResident() || S->TownBuildingAt(T->Post) == Hb);
 		// (one with no Sleep clip sleeps where it stands, as before: put in a bed it stood upright on it (954's drunk's clip: 956 life))

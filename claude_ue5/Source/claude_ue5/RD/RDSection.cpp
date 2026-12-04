@@ -511,6 +511,7 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollisio
 {
 	const FRDPiece* P = Pc(Name);
 	if (!P) return true;              // (false only for the castle's refusals below: callers go on as they did before)
+	if (const FRDPiece* Dim23 = HvLampSwap23(P)) P = Dim23;          // PR 7 (RDList23i.cpp): Heaven's ceiling panels and lamps dimmed
 	// (mistward: furniture stands on its room's floor (a shaped room has no floor outside its shape), never on another piece
 	// and never where a container is opened; what hangs on a wall or from the ceiling is not on the floor)
 	if (FurnRoom >= 0 && T.GetLocation().Z - GetActorLocation().Z < 30.f && Rooms.IsValidIndex(FurnRoom))
@@ -716,6 +717,7 @@ void ARDSection::FlushInstances()
 UPointLightComponent* ARDSection::AddLight(const FVector& Loc, const FLinearColor& Color, float Candelas, float Radius, bool bShadows, float Flicker)
 {
 	if (!bBuildStatic) return nullptr;
+	Candelas *= HvLight23();          // PR 7 (RDList23i.cpp): the lights inside Heaven's buildings by rd.HvLight23
 	UPointLightComponent* L = NewObject<UPointLightComponent>(this, NAME_None, RF_Transactional);
 	L->SetMobility(EComponentMobility::Movable);
 	L->SetupAttachment(RootComponent);

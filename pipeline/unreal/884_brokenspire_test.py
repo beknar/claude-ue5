@@ -5488,6 +5488,7 @@ def step_heaven21_services():
     its price paid; pictures inside the clinic, the bank and the gear shop"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); yield from wait(1.5)
+    g.set_town_hour(12.0); yield from rwait(2.0)          # (the list of 2026-12-03b, PR 11: at night Heaven's shops and services are shut, their keepers at home)
     faces = {}
     for c in isms(S):
         m = c.get_material(0)
@@ -6326,6 +6327,11 @@ def step_sleep10():
     bed's top, its head beside them at their height), the children too; every sleeper has a bed of its own; in the morning they are up
     where they lay down from"""
     g = G["gen"]; res = {}; quiet(True)
+    # (the list of 2026-12-03b, PR 11: Brokenspire's night, the town the list of 2026-11-10 was about. A run after a Heaven step stayed in Heaven
+    # (884 d23d): its watch (guards, militia, the captain) has bedrolls and never sleeps, 35 of 130 there, and its keepers sleep away from
+    # their work by design: sleep23 measures Heaven's keepers)
+    st10 = str(g.get_wild_town_state()).split("|")
+    if not (len(st10) > 3 and st10[1] == "Brokenspire" and st10[2] == "0" and st10[3] == "1"): yield from to_town("Brokenspire"); refresh(); g = G["gen"]; yield from rwait(2.0)
     h_was = g.get_town_hour(); g.set_town_hour(20.0)
     GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
     while time.time() - t0 < 90.0:
@@ -6340,12 +6346,19 @@ def step_sleep10():
     # (no bed: the tavern's customers (RDTownLife's, sat at its tables), the drunk and the Dwarf smith (no Sleep clip on their skeletons))
     res["no_bed_with_building"] = [(f["role"], f["here"] == f["home"]) for f in L["folk"] if f["home"] >= 0 and not f["hasbed"]][:12]
     res["sleepers"] = len(sl); res["asleep"] = sum(1 for f in sl if f["asleep"]); res["in_bed"] = sum(1 for f in sl if f["inbed"])
-    res["on_sleep_clip"] = sum(1 for f in sl if f["inbed"] and "Sleep" in f["clip"])
+    # (its def's Sleep clip, whatever its name: 956's drunks and the Dwarf smith lie on the Drunk Man pack's Anim_Drunk_Man_Down_Idle (884 f23d:
+    # 114 of 116 in bed read "not on the Sleep clip" by the name alone))
+    sleep_clips = set()
+    for d_ in g.get_editor_property("townsfolk"):
+        c_ = md(d_.get_editor_property("work_clips")).get("Sleep")
+        if c_: sleep_clips.add(c_.get_name())
+    res["sleep_clips"] = sorted(sleep_clips)[:8]
+    res["on_sleep_clip"] = sum(1 for f in sl if f["inbed"] and ("Sleep" in f["clip"] or f["clip"] in sleep_clips))
     kids = [f for f in sl if f["role"] == "Child"]; res["children"] = {"at_home": len(kids), "in_bed": sum(1 for f in kids if f["inbed"]), "square": sum(1 for f in L["folk"] if f["role"] == "Child" and f["home"] < 0)}
     awake = [f for f in sl if not f["asleep"]]
     res["awake_sample"] = [(f["role"], f["clip"], "home" if f["here"] == f["home"] else f"bld {f['here']}", f["walking"], f["act"]) for f in awake[:12]]
-    # (beds of their own: no two sleepers at one bed)
-    beds = [(round(f["bed"].x), round(f["bed"].y)) for f in sl if f["inbed"]]
+    # (beds of their own: no two sleepers at one bed; its height too: Heaven's flats stack a bed over a bed, storey over storey)
+    beds = [(round(f["bed"].x), round(f["bed"].y), round(f["bed"].z / 100.0)) for f in sl if f["inbed"]]
     res["shared_beds"] = len(beds) - len(set(beds))
     # (the pose: hips over the bed's top, the head beside them, about as high: lying, not standing in it)
     poses = []; bad = []
@@ -14644,7 +14657,7 @@ def step_vendors23():
     try:
         st = str(G["gen"].get_wild_town_state()).split("|")
         if not (len(st) > 3 and st[1] == "Heaven" and st[3] == "1"): yield from to_town("Heaven")
-        refresh(); g = G["gen"]; yield from rwait(3.0)
+        refresh(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(3.0)          # (PR 11: at night the kiosks are shut, their keepers at home)
         kp = [str(x).split("|") for x in g.get_stall_keepers20()]
         res["keepers"] = len(kp)
         res["towns"] = sorted({k[7] for k in kp if len(k) > 7})
@@ -14707,3 +14720,471 @@ def step_vendors23():
 
 
 STEPS["vendors23"] = step_vendors23
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 7
+def surf23_lines(bi):
+    """a Heaven building's surfaces as the section laid them (GetSurfaces23): the switch, its paint, its lining's and partitions' pieces and
+    materials, the ceiling's material, the lining's boxes and ceiling's tiles laid; each storey's rooms with their role, floor piece and material,
+    their middle at the floor's top"""
+    d = {"rooms": []}
+    for l in section().get_surfaces23(bi):
+        p = str(l).split("|")
+        if p[0] == "surf23":
+            d.update({"on": p[1] == "1", "bi": int(p[2]), "kind": p[3], "state": int(p[4]), "storeys": int(p[5]), "planned": p[6] == "1", "paint": p[7],
+                      "lining": p[8], "lining_mat": p[9], "wall": p[10], "wall_mat": p[11], "ceil_mat": p[12], "lining_n": int(p[13]), "ceil_n": int(p[14])})
+        elif p[0] == "room23":
+            d["rooms"].append({"k": int(p[1]), "r": int(p[2]), "role": p[3], "piece": p[4], "mat": p[5], "c": V(float(p[6]), float(p[7]), float(p[8])), "tiles": int(p[9])})
+    return d
+
+
+def surf23_textured(path):
+    """a material (its path as GetSurfaces23 gives it) is an instance of M_HV_Surface22 (textured by the world's position)"""
+    if not path or path == "-": return False
+    try:
+        m = unreal.load_object(None, path)
+        par = m.get_editor_property("parent") if isinstance(m, unreal.MaterialInstance) else None
+        # (the ceiling's instance stands on M_HV_Surface23Ceil, the master's copy with the face's own normal: round g23)
+        return bool(par and par.get_name() in ("M_HV_Surface22", "M_HV_Surface23Ceil"))
+    except Exception:
+        return False
+
+
+# (the picture's room, the HUD's panels left out: the controls' panel and frame-rate line at the left, the minimap and the hero's panel at the
+# right, the quick bar along the bottom. Round d23 counted them with the room: the share was the same with the surfaces on and off)
+ROOM23 = (0.26, 0.0, 0.76, 0.88)
+
+
+def png_clip23(path, thr=250, box=None, where=False):
+    """the share of a PNG's pixels (every other pixel of every other row) in box (shares of the picture; the whole picture by default) whose
+    brightness is thr or more (clipped white), and the share whose brightest channel is; where: also the clipped pixels' middle (shares)"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    bx0, by0, bx1, by1 = box or (0.0, 0.0, 1.0, 1.0)
+    X0, Y0, X1, Y1 = int(bx0 * w), int(by0 * h), int(bx1 * w), int(by1 * h)
+    prev = bytearray(stride); n = lum = chan = 0; su = sv = 0.0
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0 and Y0 <= y < Y1:
+            for x in range(X0 - X0 % 2, X1, 2):
+                i = x * bpp; r, g_, b_ = line[i], line[i + 1], line[i + 2]
+                n += 1
+                if 0.2126 * r + 0.7152 * g_ + 0.0722 * b_ >= thr: lum += 1; su += x; sv += y
+                if max(r, g_, b_) >= thr: chan += 1
+        prev = line
+    if where: return round(lum / max(n, 1), 5), round(chan / max(n, 1), 5), ((su / lum / w, sv / lum / h) if lum else None)
+    return round(lum / max(n, 1), 5), round(chan / max(n, 1), 5)
+
+
+def step_interior23():
+    """the list of 2026-12-03 (the second), PR 7: "in heaven, all of the floors and walls are a single color with no texturing, and they are
+    too reflective and somewhat blinding". In Heaven (Immersive), the town built again where she stands with rd.Surfaces23 0, then 1 with
+    rd.HvLight23 0.6 (recorded only: the lights' lever), then 1 as it ships: in a market or shop, an office block and a home (each lived in), the
+    laid surfaces read (GetSurfaces23: every ground-floor room's floor, the lining, the partitions' and the ceiling's materials); with the exposure
+    held (r.EyeAdaptationQuality 0, as indoors19) at noon in clear weather, she (hidden) 2.5 m in from the door looking in and down, three
+    pictures each (the camera's pitch raised from -35 until it stands under the ceiling): the floor's brightness and its grain (the brightness step between pixels against the brightness, as looks22) in a box where a
+    spot of bare floor ahead of her projects (traced: the floor's mesh under it and the camera's sight to it), and the share of clipped pixels (250
+    or more) in the picture's room (the HUD's panels left out), what the clipped pixels are recorded; one picture at 22:00 recorded. Ok when, with
+    the surfaces on, every room's floor, the lining and the ceiling are textured (M_HV_Surface22) and laid (lining boxes and ceiling tiles), with
+    them off none is; in each building the floor's grain is 0.02 or more and over the plain floor's, the clipped share no more than before (beyond
+    the readings' own spread) and under 2 %, and the floor darker than before beyond the readings' spread (each of the three on under each of the three off)"""
+    g = G["gen"]; res = {"blds": {}}; quiet(True)
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    def floor_box(at):
+        vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None or vp.x < 2: return None
+        u, v = sp.x / vp.x, sp.y / vp.y
+        if not (ROOM23[0] + 0.04 < u < ROOM23[2] - 0.04 and 0.05 < v < ROOM23[3] - 0.05): return None
+        return (max(u - 0.035, 0.0), max(v - 0.045, 0.0), min(u + 0.035, 1.0), min(v + 0.045, 1.0))
+    # (round d23: the home's box, 2 m before her, lay on a white table, not the floor (its grain 0.005 with the surfaces on and off). The floor is
+    # found: a spot ahead whose trace down from 2.5 m meets the floor's mesh at the floor's top, as do four points 30 cm round it, each seen from
+    # the camera (a trace from it ends there))
+    pcs23 = G["gen"].get_editor_property("pieces"); fp23 = pcs23.get(unreal.Name("Modern.Floor"))
+    FLOOR_MESH23 = fp23.mesh.get_name() if fp23 and fp23.mesh else "SM_HV_Floor"
+    def hit23(a, b):
+        h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = h.to_tuple() if h else None
+        return h if h and h[0] else None
+    def is_floor23(x, y, z0, cam):
+        h = hit23(V(x, y, z0 + 250.0), V(x, y, z0 - 30.0))
+        if not h or abs(h[5].z - z0) > 6.0: return False
+        c = h[10]; m = c.get_editor_property("static_mesh") if isinstance(c, unreal.StaticMeshComponent) else None
+        if not m or m.get_name() != FLOOR_MESH23: return False
+        s = hit23(cam, V(x, y, z0 + 0.5))
+        return s is None or math.hypot(s[5].x - x, s[5].y - y) < 15.0
+    def floor_spot(at, ix, iy, z0):
+        cam = G["pc"].player_camera_manager.get_camera_location()
+        for d in (200.0, 150.0, 250.0, 300.0, 350.0, 400.0):
+            for side in (0.0, 70.0, -70.0, 140.0, -140.0):
+                x, y = at.x + ix * d - iy * side, at.y + iy * d + ix * side
+                if all(is_floor23(x + ox, y + oy, z0, cam) for ox, oy in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30))):
+                    fb = floor_box(V(x, y, z0 + 1.0))
+                    if fb: return fb, [round(x), round(y), d, side]
+        return None, None
+    def pick_blds():
+        B = [b for b in blds() if b["state"] == 0 and not b["boarded"]]
+        out = {}
+        for want, kinds in (("shop", ("store", "shop")), ("office", ("office block",)), ("home", ("home",))):
+            cs = [b for b in B if b["kind"] in kinds]
+            if not cs: continue
+            # (the one nearest the square: a stable choice for the same seed)
+            sq = place("square") or V(0, 0, 0)
+            out[want] = min(cs, key=lambda b_: dist2(b_["c"], sq))
+        return out
+    def stand(b):
+        d, c = b["door"], b["c"]; ix, iy = c.x - d.x, c.y - d.y; n = max(math.hypot(ix, iy), 1.0); ix, iy = ix / n, iy / n
+        return V(d.x + ix * 250.0, d.y + iy * 250.0, 0), math.degrees(math.atan2(iy, ix)), (ix, iy)
+    PITCH23 = {}
+    FIX_PITCH23 = -25.0
+    CAM23 = {}
+    def fixcam23(at, yaw):
+        """the picture's camera: a camera actor of the test's own in the game's world at `at`, looking along yaw at FIX_PITCH23, made the
+        player's view (no boom, nothing it can bump into)"""
+        # (j23: Python cannot spawn an actor into play (GameplayStatics has no deferred spawn here): the generator makes it, SetTestView23)
+        if not G["gen"].set_test_view23(at, unreal.Rotator(roll=0, pitch=FIX_PITCH23, yaw=yaw), True):
+            raise RuntimeError("SetTestView23 made no camera")
+        CAM23["cam"] = True
+    def read_setting(tag, picks):
+        out = {}
+        for want, b in picks.items():
+            s = surf23_lines(b["i"])
+            z0 = min((r["c"].z for r in s["rooms"] if r["k"] == 0), default=0.0)
+            at, yaw, (ix, iy) = stand(b)
+            put(at, yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
+            # (round h23: the home's door stood shut behind her with the surfaces off ("[F] open door") and open with them on: the camera's boom
+            # stopped on the shut leaf and came out longer past the open one, so the same pitch put the camera 214 cm up in one and over the
+            # ceiling in the other, and the two settings pictured the home at -20 and -15 (other ceiling panels in view: its clipped share 0.035 %
+            # against 0.11 %). Her building's door is shut first in every setting)
+            v_door = None
+            try:
+                di = next((e_["door_i"] for e_ in enterable17() if e_["i"] == b["i"]), -1)
+                S_ = section(); n_ = 0
+                while di >= 0 and S_.is_target_open(True, di) and n_ < 4:
+                    S_.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.5)
+                v_door = {"door": di, "pushes": n_, "open": bool(di >= 0 and S_.is_target_open(True, di))}
+            except Exception as e_:
+                v_door = {"error": str(e_)[:120]}
+            # (round e23: at a pitch of -35 the camera's boom stood over the building's ceiling (the see-through hides what stands between her and
+            # the camera, and the roof and ceiling boards have no collision to stop the boom): the pictures looked down on the sunlit roof and the
+            # ceiling boards beyond the hidden ones, clipped white (the home's 2.6 %, the same with the surfaces on and off; its floor box on the
+            # roof, which no trace meets). The pitch is raised until the camera stands 25 cm or more under the ground floor's ceiling)
+            ceil_z = z0 + 268.0 - 4.0
+            # (round f23: the off shop's first try read the camera 147 cm up at -35, before its boom had settled after the move, and found no floor
+            # in view there, while every later setting took -20: each pitch is now held 1.5 s, and taken only where the camera is under the ceiling
+            # and a spot of bare floor is in view; a building keeps the pitch its first setting took, so all three settings picture the same view)
+            # (round h23: the off shop, the first building after the first build, found no pitch, its camera 162 cm up at the last: each try is
+            # recorded, and the search made twice, the second after 4 s more)
+            # (round i23: the shop's boom search broke a third way: in its second setting the camera fell to 95-100 cm up at every pitch from
+            # -20, its boom stopped by what stood behind her (the shop's checkout and gondolas). The picture is taken through a camera of the
+            # test's own, not her boom: 90 cm in from the door's line, 170 cm over the floor, looking in at FIX_PITCH23, the same place and
+            # angle in every setting; she (hidden) stands 2.5 m in as before, for the interior's show rule)
+            pitch = None; fb = spot = None; tries = []
+            cam = V(b["door"].x + ix * 90.0, b["door"].y + iy * 90.0, z0 + 170.0)
+            fixcam23(cam, yaw); yield from rwait(2.0)
+            cam = G["pc"].player_camera_manager.get_camera_location()
+            fb, spot = floor_spot(at, ix, iy, z0)
+            tries.append([FIX_PITCH23, round(cam.z - z0), "floor" if fb else "no floor"])
+            if fb and cam.z < ceil_z - 25.0: pitch = FIX_PITCH23
+            v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
+                 "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
+                 "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
+                 "floor_box": [round(x, 3) for x in fb] if fb else None, "floor_spot": spot, "z0": z0, "pitch": pitch,
+                 "cam_over_floor": round(cam.z - z0, 1) if cam else None, "pitch_tries": tries, "door": v_door, "reads": []}
+            # (the ceiling 3.5 m ahead, where it projects (round g23: the boards drew black); none when it is out of the picture)
+            cb = None
+            r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(at.x + ix * 350.0, at.y + iy * 350.0, z0 + 262.0), False)
+            ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+            vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+            if ok_ and sp is not None and vp.x > 2:
+                u_, w_ = sp.x / vp.x, sp.y / vp.y
+                if ROOM23[0] + 0.04 < u_ < ROOM23[2] - 0.04 and 0.03 < w_ < 0.5: cb = (u_ - 0.03, w_ - 0.025, u_ + 0.03, w_ + 0.025)
+            v["ceil_box"] = [round(x, 3) for x in cb] if cb else None
+            # (round g23: the first picture came at 1 frame a second with the door still swinging and the light still settling: the floor read 186,
+            # 199, 204 in the three: 4 s more before the first)
+            yield from rwait(4.0)
+            for k in range(3):
+                p_ = yield from shot_file19(f"interior23_{tag}_{want}_{k}")
+                if not p_: v["reads"].append({"pic": None}); continue
+                if cb: v.setdefault("ceil", []).append(png_measure(p_, {"c": cb})["c"][0])
+                lum, step = png_measure(p_, {"floor": fb})["floor"] if fb else (None, None)
+                cl, ch = png_clip23(p_, box=ROOM23)
+                v["reads"].append({"pic": os.path.basename(p_), "floor": lum, "step": step, "grain": round(step / max(lum, 1.0), 4) if lum is not None else None,
+                                   "clipped": cl, "clipped_any": ch, "clipped_whole": png_clip23(p_)[0], "clipped_floor": png_clip23(p_, box=fb)[0] if fb else None})
+                yield from rwait(0.6)
+            # (what the clipped pixels are, recorded: the mesh and material a trace from the camera through their middle meets (round d23's home:
+            # 2.6 % of its room clipped with the surfaces on and off alike))
+            if v["reads"] and v["reads"][-1].get("pic"):
+                try:
+                    _, _, cw = png_clip23(os.path.join(SHOTS, v["reads"][-1]["pic"]), box=ROOM23, where=True)
+                    if cw:
+                        vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+                        dp = unreal.GameplayStatics.deproject_screen_to_world(G["pc"], unreal.Vector2D(cw[0] * vp.x, cw[1] * vp.y))
+                        o_, d_ = (dp[1], dp[2]) if isinstance(dp, tuple) and len(dp) >= 3 else (dp[0], dp[1])
+                        h = hit23(o_, V(o_.x + d_.x * 3000.0, o_.y + d_.y * 3000.0, o_.z + d_.z * 3000.0))
+                        c = h[10] if h else None
+                        m = c.get_editor_property("static_mesh") if isinstance(c, unreal.StaticMeshComponent) else None
+                        mt = c.get_material(0) if c else None
+                        v["clipped_at"] = {"uv": [round(cw[0], 3), round(cw[1], 3)], "mesh": m.get_name() if m else (c.get_name() if c else None),
+                                           "material": mt.get_name() if mt else None, "at": [round(h[5].x), round(h[5].y), round(h[5].z)] if h else None}
+                except Exception as e_:
+                    v["clipped_at"] = {"error": str(e_)[:200]}
+            out[want] = v
+        # (one picture each at night, recorded)
+        G["gen"].set_town_hour(22.0); yield from rwait(4.0)
+        for want, b in picks.items():
+            at, yaw, (ix, iy) = stand(b)
+            put(at, yaw=yaw, z=out[want]["z0"])
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            fixcam23(V(b["door"].x + ix * 90.0, b["door"].y + iy * 90.0, out[want]["z0"] + 170.0), yaw); yield from rwait(2.5)
+            p_ = yield from shot_file19(f"interior23_{tag}_{want}_night")
+            if p_ and out[want]["floor_box"]:
+                lum, step = png_measure(p_, {"floor": tuple(out[want]["floor_box"])})["floor"]
+                out[want]["night"] = {"pic": os.path.basename(p_), "floor": lum, "grain": round(step / max(lum, 1.0), 4), "clipped": png_clip23(p_, box=ROOM23)[0]}
+        G["gen"].set_town_hour(12.0); yield from rwait(3.0)
+        return out
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]
+        picks = None
+        for tag, surf, light in (("off", 0, 1.0), ("light06", 1, 0.6), ("on", 1, 1.0)):
+            con(f"rd.Surfaces23 {surf}"); con(f"rd.HvLight23 {light}")
+            res[f"rebuilt_{tag}"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+            res[f"settled_{tag}"] = yield from settle23(); g = G["gen"]
+            g.set_town_hour(12.0); con("rd.Weather clear"); yield from rwait(8.0); refresh()
+            if picks is None:
+                picks = pick_blds(); res["picked"] = {k: {"bi": b["i"], "kind": b["kind"]} for k, b in picks.items()}
+            else:
+                # (the same buildings: the town is built again from the same seed, its buildings in the same order)
+                now = {b["i"]: b for b in blds()}
+                picks = {k: now.get(b["i"], b) for k, b in picks.items()}
+            con("r.EyeAdaptationQuality 0")
+            res["blds"][tag] = yield from read_setting(tag, picks)
+            con(f"r.EyeAdaptationQuality {ea0}")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        con("rd.Surfaces23 1"); con("rd.HvLight23 1"); con(f"r.EyeAdaptationQuality {ea0}"); con("rd.Weather auto")
+        try:
+            if CAM23.get("cam"): G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
+        quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    # ---- the judgement, building by building
+    verdict = {}
+    B_ = res.get("blds", {})
+    for want in ("shop", "office", "home"):
+        on, off = (B_.get("on") or {}).get(want), (B_.get("off") or {}).get(want)
+        if not on or not off: verdict[want] = {"ok": False, "why": "missing"}; continue
+        ron = [r for r in on["reads"] if r.get("pic") and r.get("floor") is not None]; roff = [r for r in off["reads"] if r.get("pic") and r.get("floor") is not None]
+        if on.get("pitch") is None or off.get("pitch") is None:
+            verdict[want] = {"ok": False, "why": "no bare floor in the fixed camera's view (or the camera over the ceiling)", "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
+        # (the same view in each: a different pitch pictures other things (round h23's home))
+        if on.get("pitch") != off.get("pitch"):
+            verdict[want] = {"ok": False, "why": "the settings pictured at different pitches", "pitch": [on.get("pitch"), off.get("pitch")], "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
+        if len(ron) < 3 or len(roff) < 3: verdict[want] = {"ok": False, "why": "pictures or no floor seen", "spots": [on.get("floor_spot"), off.get("floor_spot")]}; continue
+        laid_on = (on["surf"]["on"] and on["rooms0"] and all(r["textured"] and r["piece"].startswith("Heaven.Floor23.") for r in on["rooms0"])
+                   and on["lining_textured"] and on["ceil_textured"] and on["surf"]["lining_n"] > 0 and on["surf"]["ceil_n"] > 0)
+        laid_off = (not off["surf"]["on"] and not any(r["piece"].startswith("Heaven.Floor23.") for r in off["rooms0"]) and off["surf"]["lining_n"] == 0 and off["surf"]["ceil_n"] == 0)
+        g_on = sum(r["grain"] for r in ron) / 3.0; g_off = sum(r["grain"] for r in roff) / 3.0
+        c_on = sum(r["clipped"] for r in ron) / 3.0; c_off = sum(r["clipped"] for r in roff) / 3.0
+        f_on = [r["floor"] for r in ron]; f_off = [r["floor"] for r in roff]
+        v = {"laid_on": laid_on, "laid_off": laid_off, "grain": [round(g_on, 4), round(g_off, 4)], "clipped": [round(c_on, 5), round(c_off, 5)],
+             "floor": [round(sum(f_on) / 3, 1), round(sum(f_off) / 3, 1)], "floor_spread": [round(max(f_on) - min(f_on), 1), round(max(f_off) - min(f_off), 1)]}
+        v["grain_ok"] = g_on >= 0.02 and g_on > g_off
+        # (no more than before beyond the readings' own spread: round d23's shop read 0.00073 on against 0.00066 off, its three off readings
+        # 0.00061 to 0.00070: a difference inside the spread is no change)
+        sp_ = max(max(r["clipped"] for r in ron) - min(r["clipped"] for r in ron), max(r["clipped"] for r in roff) - min(r["clipped"] for r in roff))
+        v["clipped_spread"] = round(sp_, 5)
+        v["clipped_ok"] = c_on <= c_off + sp_ and max(r["clipped"] for r in ron) < 0.02
+        v["floor_ok"] = max(f_on) < min(f_off)
+        # (the ceiling not black: its brightness at least half the old white underside's where both pictures hold it (round g23))
+        ce_on, ce_off = on.get("ceil") or [], off.get("ceil") or []
+        v["ceiling"] = [round(sum(ce_on) / len(ce_on), 1) if ce_on else None, round(sum(ce_off) / len(ce_off), 1) if ce_off else None]
+        v["ceiling_ok"] = not ce_on or not ce_off or sum(ce_on) / len(ce_on) >= 0.5 * sum(ce_off) / len(ce_off)
+        v["ok"] = laid_on and laid_off and v["grain_ok"] and v["clipped_ok"] and v["floor_ok"] and v["ceiling_ok"]
+        verdict[want] = v
+    res["verdict"] = verdict
+    ok = "error" not in res and len(verdict) == 3 and all(v["ok"] for v in verdict.values())
+    step_result("interior23", ok, **res)
+
+
+STEPS["interior23"] = step_interior23
+
+
+# ================================================================================================ the list of 2026-12-03b, PR 11: Heaven's keepers sleep at home
+def keeper_nights23():
+    """GetKeeperNights23: the switch and the counts, each night keeper, every town bed (RD/RDList23k.cpp)"""
+    out = {"head": None, "keepers": [], "beds": []}
+    for l in G["gen"].get_keeper_nights23():
+        p = str(l).split("|")
+        if p[0] == "keeperhome23":
+            out["head"] = {"on": p[1] == "1", "n": int(p[2]), "homed": int(p[3]), "apt_upper": int(p[4]), "apt_ground": int(p[5]), "house_empty": int(p[6]),
+                           "house_lived": int(p[7]), "hotel": int(p[8]), "none": int(p[9])}
+        elif p[0] == "keeper":
+            out["keepers"].append({"i": int(p[1]), "role": p[2], "title": p[3], "work": int(p[4]), "work_kind": p[5], "stall": int(p[6]), "night": int(p[7]),
+                                   "night_kind": p[8], "bed_kind": int(p[9]), "bed": int(p[10]), "storey": int(p[11]), "away": p[12] == "1", "asleep": p[13] == "1",
+                                   "inbed": p[14] == "1", "here": int(p[15]), "walking": p[16] == "1", "at": V(float(p[17]), float(p[18]), float(p[19])),
+                                   "post": V(float(p[20]), float(p[21]), float(p[22])), "bedat": V(float(p[23]), float(p[24]), float(p[25])),
+                                   "back_cm": float(p[26]), "back_how": int(p[27]), "hasbed": p[28] == "1", "puts": int(p[29])})
+        elif p[0] == "bed":
+            out["beds"].append({"i": int(p[1]), "bld": int(p[2]), "kind": p[3], "at_bld": int(p[4]), "made": p[5] == "1", "taken": int(p[6]), "at": V(float(p[7]), float(p[8]), float(p[9]))})
+    return out
+
+
+KEEPER23_WORK = ("store", "shop", "storehouse", "smithy", "healer")
+def step_sleep23():
+    """the list of 2026-12-03b, PR 11: "in heaven, there are often shops with sleeping bags inside the shop. instead of sleeping inside the shop
+    when it's dark, the vendor should walk to a house, apartment, or hotel and sleep inside one of the rooms there" (RD/RDList23k.cpp,
+    rd.KeeperHome23). In Heaven: the keepers of the market, the shops, the bank, the gear shop, the clinic and the square's twelve kiosks each
+    given a night home's bed (an apartment's upper unit first, a house, the hotel); at closing (19:00, the game 4 times as fast) they walk
+    there by the town's path; at 23:00 no bed or bedroll in any of those buildings nor within 3 m of a kiosk's keeper's post, every such keeper
+    asleep in its bed in a home or the hotel (the building the bed stands in, a home's or the hotel's); F at a shop's counter and at a kiosk says
+    it is closed until morning (no panel); the hotel's innkeeper awake and serving (F opens the hotel); at half past six they walk back, and at
+    8:00 every one has stood within 1.5 m of its post (the ones with no work round still there) and F at the counter trades again. A picture of
+    a keeper asleep in an apartment's bed."""
+    g = G["gen"]; res = {}; quiet(True); h_was = None; shots_ = []
+    try:
+        S = yield from heaven16_in(); refresh(); g = G["gen"]; S = section(); h_was = g.get_town_hour()
+        g.set_town_hour(12.0); yield from rwait(3.0)
+        K0 = keeper_nights23(); res["head"] = K0["head"]
+        B_ = {b["i"]: b for b in blds()}
+        work_blds = {b["i"] for b in B_.values() if b["kind"] in KEEPER23_WORK}
+        res["keepers_by_work"] = {}
+        for k in K0["keepers"]: w_ = "kiosk" if k["stall"] >= 0 else k["work_kind"]; res["keepers_by_work"][w_] = res["keepers_by_work"].get(w_, 0) + 1
+        # (the night homes: their kinds, a home's or the hotel's)
+        res["night_kinds"] = sorted({k["night_kind"] for k in K0["keepers"]})
+        # ---- closing: the walk home, the game 4 times as fast, until every one stands in its night home (3 minutes at most)
+        g.set_town_hour(19.05); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time(); left = None
+        while time.time() - t0 < 180.0:
+            yield from rwait(2.0)
+            K = keeper_nights23()["keepers"]
+            left = [k for k in K if k["night"] >= 0 and (k["walking"] or k["here"] != k["night"])]
+            if not left: break
+            if g.get_town_hour() > 20.8: g.set_town_hour(20.0)          # (the walk measured, not the night: kept before 21:00)
+        res["walk_home_s"] = round(time.time() - t0, 1); res["not_home"] = [[k["role"], k["title"], k["walking"], k["here"], k["night"]] for k in (left or [])][:8]
+        # ---- 23:00
+        g.set_town_hour(23.0); yield from rwait(2.0); GS.set_global_time_dilation(G["w"], 1.0); yield from rwait(2.0)
+        K = keeper_nights23(); ks = K["keepers"]
+        res["night"] = {"keepers": len(ks), "homed": sum(1 for k in ks if k["night"] >= 0), "asleep": sum(1 for k in ks if k["asleep"]),
+                        "in_bed": sum(1 for k in ks if k["inbed"]), "away": sum(1 for k in ks if k["away"]), "put_inside": sum(k["puts"] for k in ks)}
+        res["bed_kinds"] = {}
+        for k in ks: res["bed_kinds"][str(k["bed_kind"])] = res["bed_kinds"].get(str(k["bed_kind"]), 0) + 1
+        res["upper_storey_beds"] = sum(1 for k in ks if k["storey"] > 0)
+        # (each keeper's bed: in a home or the hotel, by the building it stands in, and the keeper in it there)
+        res["bad_keepers"] = [[k["role"], k["title"], k["night_kind"], B_.get(k["here"], {}).get("kind"), k["asleep"], k["inbed"], k["hasbed"]] for k in ks
+                              if not (k["night"] >= 0 and k["hasbed"] and k["inbed"] and k["asleep"] and k["here"] == k["night"] and B_.get(k["here"], {}).get("kind") in ("home", "tavern"))][:10]
+        # (no bed or bedroll in a shop's, the market's, the bank's, the gear shop's or the clinic's building, nor at a kiosk's keeper's post)
+        res["beds_at_work"] = [[b["i"], b["kind"], B_.get(b["at_bld"], {}).get("kind"), b["made"]] for b in K["beds"] if b["bld"] in work_blds or b["at_bld"] in work_blds][:8]
+        kiosk_posts = [k["post"] for k in ks if k["stall"] >= 0]
+        res["kiosk_keepers"] = len(kiosk_posts)
+        res["beds_at_kiosks"] = [[b["i"], round(min(dist2(b["at"], p_) for p_ in kiosk_posts))] for b in K["beds"] if kiosk_posts and min(dist2(b["at"], p_) for p_ in kiosk_posts) < 300.0][:8]
+        res["bedrolls_outdoors"] = sum(1 for b in K["beds"] if b["made"] and b["bld"] < 0)
+        # ---- F at a shop's counter (and the market's): closed until morning, no panel
+        P = spots()
+        shut = []
+        for sp in [p for p in P if p["kind"] == "counter" and B_.get(p["bld"], {}).get("kind") in ("shop", "store")][:4]:
+            put(sp["at"], z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            said = str(g.describe_nearest(G["pawn"].get_actor_location())); f_ = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.3)
+            shut.append({"bld": sp["bld"], "kind": B_.get(sp["bld"], {}).get("kind"), "said": said, "f": f_, "panel": str(g.get_town_panel()) if g.is_town_panel_open() else ""})
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+        res["counters_night"] = shut
+        # ---- F at a kiosk: closed until morning
+        st = stalls17(); kio = []
+        for s in st[:3]:
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            put(V(s["at"].x + f_.x * 170.0, s["at"].y + f_.y * 170.0, s["at"].z), yaw=s["yaw"] + 180.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            said = str(g.describe_nearest(G["pawn"].get_actor_location())); fr = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.3)
+            kio.append({"trade": s["trade"], "said": said, "f": fr, "panel": str(g.get_town_panel()) if g.is_town_panel_open() else ""})
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+        res["kiosks_night"] = kio
+        # ---- the hotel serves: its innkeeper awake, F at him opens the hotel
+        inn = None
+        t_ = talk_to("Innkeeper")
+        if t_:
+            stop21(); yield from rwait(0.3)
+            ti = g.get_townsfolk(t_["i"])
+            inn = {"asleep": bool(ti.is_sleeping()), "in_bed": bool(ti.is_in_bed()), "f": str(g.interact_nearest(G["pawn"].get_actor_location()))}
+            yield from rwait(0.3); inn["panel"] = str(g.get_town_panel()) if g.is_town_panel_open() else ""
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+        res["innkeeper"] = inn
+        # ---- a picture: a keeper asleep in an apartment's bed (an upper unit's if one is), from inside, 2 m off toward its building's middle
+        kp = next((k for k in ks if k["inbed"] and k["night_kind"] == "home" and k["storey"] > 0), None) or next((k for k in ks if k["inbed"]), None)
+        if kp:
+            bd = next((b for b in K["beds"] if b["i"] == kp["bed"]), None)
+            b_ = bd["at"] if bd else kp["bedat"]; c_ = B_.get(kp["night"], {}).get("c", b_)
+            dx, dy = c_.x - b_.x, c_.y - b_.y; n_ = math.hypot(dx, dy) or 1.0; yw = math.degrees(math.atan2(-dy, -dx))
+            put(V(b_.x + dx / n_ * 200, b_.y + dy / n_ * 200, 0), yaw=yw, z=b_.z); G["pawn"].get_movement_component().stop_movement_immediately()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=yw)); yield from rwait(1.5)
+            shot("sleep23_keeper", "1280x720"); shots_.append("sleep23_keeper"); yield from rwait(1.2)
+            res["pictured"] = [kp["role"], kp["title"], kp["night_kind"], kp["storey"]]
+        # ---- half past six: the walk back, the game 4 times as fast, until none is away (3 minutes at most); then 8:00
+        g.set_town_hour(6.55); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time(); away = None
+        while time.time() - t0 < 180.0:
+            yield from rwait(2.0)
+            away = [k for k in keeper_nights23()["keepers"] if k["away"]]
+            if not away: break
+            if g.get_town_hour() > 7.8: g.set_town_hour(7.0)          # (the walk measured: kept before 8:00, when an hour's jump would put them there)
+        res["walk_back_s"] = round(time.time() - t0, 1); res["still_away"] = [[k["role"], k["title"], k["walking"], round(dist2(k["at"], k["post"]))] for k in (away or [])][:8]
+        GS.set_global_time_dilation(G["w"], 1.0); g.set_town_hour(8.0); yield from rwait(2.0)
+        K8 = keeper_nights23()["keepers"]
+        res["morning"] = {"keepers": len(K8), "away": sum(1 for k in K8 if k["away"]), "asleep": sum(1 for k in K8 if k["asleep"]), "in_bed": sum(1 for k in K8 if k["inbed"]),
+                          "back_how": {str(h): sum(1 for k in K8 if k["back_how"] == h) for h in (1, 2, 3)}}
+        res["morning_far"] = [[k["role"], k["title"], k["back_cm"], round(dist2(k["at"], k["post"]))] for k in K8
+                              if k["night"] >= 0 and (k["back_cm"] < 0 or k["back_cm"] > 150.0 or (k["role"] != "Smith" and dist2(k["at"], k["post"]) > 150.0))][:10]
+        # (open again: F at the first counter tried trades)
+        if shut:
+            sp = next(p for p in P if p["kind"] == "counter" and p["bld"] == shut[0]["bld"])
+            put(sp["at"], z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            res["counter_morning"] = {"said": str(g.describe_nearest(G["pawn"].get_actor_location())), "f": str(g.interact_nearest(G["pawn"].get_actor_location()))}
+            yield from rwait(0.3); res["counter_morning"]["panel"] = str(g.get_town_panel()) if g.is_town_panel_open() else ""
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            GS.set_global_time_dilation(G["w"], 1.0)
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+            if h_was is not None: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    res["shots"] = shots_
+    hd = res.get("head") or {}; nt = res.get("night", {}); mo = res.get("morning", {})
+    ok = ("error" not in res and hd.get("on") and hd.get("n", 0) >= 12 and hd.get("none", 1) == 0 and res.get("kiosk_keepers", 0) >= 1
+          and set(res.get("night_kinds", [])) <= {"home", "tavern"}
+          and nt.get("keepers", 0) == hd.get("n") and nt.get("in_bed", 0) == nt.get("keepers") and nt.get("asleep", 0) == nt.get("keepers") and not res.get("bad_keepers")
+          and not res.get("beds_at_work") and not res.get("beds_at_kiosks")
+          and res.get("counters_night") and all("closed until morning" in c["said"] and c["f"] == "closed23" and not c["panel"] for c in res["counters_night"])
+          and res.get("kiosks_night") and all("closed until morning" in c["said"] and c["f"] == "closed23" and not c["panel"] for c in res["kiosks_night"])
+          and res.get("innkeeper") and not res["innkeeper"]["asleep"] and res["innkeeper"]["panel"] == "hotel"
+          and mo.get("keepers", 0) == hd.get("n") and mo.get("away", 1) == 0 and mo.get("asleep", 1) == 0 and mo.get("in_bed", 1) == 0 and not res.get("morning_far")
+          and res.get("counter_morning", {}).get("panel") == "store")
+    step_result("sleep23", bool(ok), **res)
+
+
+STEPS["sleep23"] = step_sleep23

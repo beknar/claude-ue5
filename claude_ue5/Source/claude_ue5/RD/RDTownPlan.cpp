@@ -145,6 +145,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
 	Pickups.Reset(); Plans23.Reset(); Swing23Room.Reset(); KeptLocal23.Reset();
+	Surf23Counts.Reset(); Lining23Segs.Reset();          // PR 7 (RDList23i.cpp)
 	Services23.Reset();          // (PR 9: the services' test lines, RDList23h.cpp)
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
@@ -1511,7 +1512,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 	Shell17Kind = 2;
 	for (int32 I = 0; I < Nx; ++I)
 		for (int32 J = 0; J < Ny; ++J)
-			AddPieceAt(TownPiece(B, TEXT("Floor")), TownBldPoint(B, (I + 0.5f) * M - Hx, (J + 0.5f) * M - Hy, 2.f), Yaw0 + 90.f * R.RandRange(0, 3));
+			AddPieceAt(HvFloorPiece23(BI, 0, I, J, TownPiece(B, TEXT("Floor"))), TownBldPoint(B, (I + 0.5f) * M - Hx, (J + 0.5f) * M - Hy, 2.f), Yaw0 + 90.f * R.RandRange(0, 3));          // (PR 7: Heaven's floor by its room, RDList23i.cpp)
 	// ---- walls, storey by storey (a burned house loses some, the upper storey most)
 	Shell17Kind = 1;
 	struct FSide { FVector2D Out; int32 N; };
@@ -1551,6 +1552,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 				if (BldUp21 && B.Style >= 7 && B.Kind != TK_SkyTower && B.Kind != TK_Research && Nm != TownPiece(B, TEXT("Wall")) && Nm != TownPiece(B, TEXT("Doorway")))
 					if (const FName See(*(PcName(Nm).ToString() + TEXT(".See21"))); Generator->Piece(See)) { Nm = See; ++See21; }
 				AddPiece(Nm, WallT(P, Sd.Out, Z));
+				if (Generator->TownPlan == 5) Lining23Segs.Add(FIntVector(Si, K, St), Nm);          // PR 7 (RDList23i.cpp): the lining's pieces
 				// (the list of 2026-11-22's seventh phase: a window, its middle and its way out, for the interiors' sight lines)
 				// (PR #175's review: under Ultra Performance a boarded home's windows are bare and seen through)
 				if (!bDoor && (!bBoarded || BldUp21) && Nm != TownPiece(B, TEXT("Wall")))
@@ -1580,6 +1582,8 @@ void ARDSection::TownShellBuilding(int32 BI)
 				AddPiece(TownPiece(B, TEXT("Pillar")), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, Cx * Hx, Cy * Hy, 2.f + St * WH)));
 	// (the list of 2026-11-22's twentieth phase: Heaven's floors between the storeys, its stair and lift core)
 	if (B.Style >= 7) { Shell17Kind = 2; HeavenStoreys20(BI); Shell17Kind = 1; }
+	if (B.Style >= 7) HvSurfaces23(BI);          // PR 7 (RDList23i.cpp): the walls lined, the ceilings tiled
+	else Lining23Segs.Reset();
 	// ---- the roof: a gable along the building's longer side (none for a burned house: charred beams and a few rafters)
 	const float Top = 2.f + B.Storeys * WH;
 	// (Heaven: a flat roof with a parapet, a tower's floors over its lobby (RDHeaven.cpp), instead of the gable)

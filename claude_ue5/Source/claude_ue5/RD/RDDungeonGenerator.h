@@ -2953,6 +2953,9 @@ public:
 	 *  doorway: "room23|<i>|<floor>|<kind>|<role>|<x>|<y>|<z>" then "route23|<i>|<x>,<y>;<x>,<y>;..." (world, the floor's height in the room line);
 	 *  "lift23|<x>|<y>" the local lift's door's way out on every floor */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetTowerPlan23() const;
+	/** (PR 7's test, RDList23i.cpp: interior23's pictures through a camera of its own, no boom to bump) bOn: a camera at At turned Rot (made
+	 *  once, moved after) becomes the player's view; off: her view given back and the camera destroyed. Python cannot spawn into play */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool SetTestView23(FVector At, FRotator Rot, bool bOn);
 	struct FTowerLift24
 	{
 		bool bExpress = false; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector, Door = FVector::ZeroVector; TArray<float> Floors;
@@ -3640,6 +3643,26 @@ public:
 	/** tests: the traders of the town's markets (a store's keeper, no stand's), as GetStallKeepers20's lines with the building first:
 	 *  "<building>|<index in TownPeople>|<def>|<body drawn>|<title>|<calling>|<materials drawn>|<def's town>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetMarketKeepers23() const;
+	// ---- the list of 2026-12-03b, PR 11 (RDList23k.cpp, rd.KeeperHome23): Heaven's keepers sleep at home
+	/** a keeper of Heaven's market, a shop, the bank, the gear shop, the clinic or a square's kiosk (not a resident, not the hotel's innkeeper) */
+	bool IsNightKeeper23(const class ARDSection* S, const class ARDTownsfolk* T) const;
+	/** AssignTownBeds' first step: the town's night keepers marked (their beds then chosen after everyone else's) */
+	void MarkNightKeepers23(class ARDSection* S);
+	/** a night keeper's bed: an apartment's upper unit's free bed first, then a ground-floor unit no household has, a house nobody lives in, a
+	 *  lived-in house, the hotel; the nearest to its post of the first kind there is (false: none); taken for it (Who), its way in set, and
+	 *  with its Sleep clip (bClip) its bed's top traced */
+	bool NightHome23(class ARDSection* S, class ARDTownsfolk* T, int32 Who, bool bClip);
+	/** a town bed's kind for a night keeper (as NightHome23 orders them, 0-4; -1 not one), its storey and whether it is a child's */
+	int32 NightBedKind23(const class ARDSection* S, int32 Bi, int32* Storey, bool* bChild) const;
+	/** the shop, service or kiosk at a spot (its kind and building, a stand's trade) whose keeper is away for the night: its title ("The grocery");
+	 *  empty when it is open */
+	FString ShutSays23(uint8 SpotKind, int32 SpotBld) const;
+	/** tests: "keeperhome23|<on>|<keepers>|<with a night home>|<apartment upper>|<apartment ground>|<empty house>|<lived-in house>|<hotel>|<none>",
+	 *  each keeper "keeper|<i>|<role>|<title>|<work building>|<its kind>|<stall>|<night building>|<its kind>|<bed kind>|<bed>|<bed's storey>|
+	 *  <away>|<asleep>|<in bed>|<building it is in>|<walking>|<x>|<y>|<z>|<post x>|<y>|<z>|<bed x>|<y>|<z>|<back: cm from its post>|<back: 1 walked,
+	 *  2 put, 3 put as the hour jumped>|<has a bed>|<put inside>", each town bed "bed|<i>|<building>|<its kind>|<building it stands in>|<made>|<taken by>|<x>|<y>|<z>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetKeeperNights23() const;
+	// ---- PR 11 end
 	static FString StallName17(int32 Trade, bool bModern);
 	static FString StallBody17(int32 Trade);
 	/** the trade of the stand nearest a point within R (-1: none), and where it stands */
