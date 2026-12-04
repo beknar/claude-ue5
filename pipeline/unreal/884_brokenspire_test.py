@@ -12914,3 +12914,198 @@ def step_towers22():
 
 
 STEPS["towers22"] = step_towers22
+
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 1
+def obb_gap23(a, b):
+    """two flat boxes (x, y, yaw, half x, half y; cm) by their largest gap on the axes that can part them: > 0 apart, <= 0 overlapping"""
+    best = -1e9
+    for o in (a, b):
+        for k in (0, 1):
+            an = math.radians(o[2] + 90.0 * k); L = (math.cos(an), math.sin(an))
+            def rad(q):
+                ua = math.radians(q[2]); u = (math.cos(ua), math.sin(ua)); w = (-math.sin(ua), math.cos(ua))
+                return q[3] * abs(u[0] * L[0] + u[1] * L[1]) + q[4] * abs(w[0] * L[0] + w[1] * L[1])
+            best = max(best, abs((b[0] - a[0]) * L[0] + (b[1] - a[1]) * L[1]) - rad(a) - rad(b))
+    return best
+
+
+def nave23():
+    """Vel Morrath's cathedral's nave as laid (she in the city): its room and rectangle; every pew instance standing in it (any mesh named
+    *Pew*), each its mesh's box through its instance's transform: middle, yaw, half sizes, length, height; which way it faces, read on the
+    pew itself (its top traced at either side of its depth (complex): the back is the higher side, the front the other); the altar pieces in
+    it (the Altar piece's mesh) and the record (GetChapelPews15)"""
+    g = G["gen"]; S = section(); B = blds()
+    cat = next((b for b in B if b["kind"] == "cathedral"), None)
+    if not cat or not S: return None
+    nv = None
+    for ri in range(S.get_num_rooms()):
+        if "hapel" in str(S.get_room_kind(ri)) and S.town_building_at(S.get_room_center(ri)) == cat["i"]: nv = ri; break
+    if nv is None: return None
+    mn, mx = S.get_room_bounds(nv)
+    def in_nave(q, pad=0.0): return mn.x - pad <= q.x <= mx.x + pad and mn.y - pad <= q.y <= mx.y + pad
+    pcs = g.get_editor_property("pieces"); ap = pcs.get(unreal.Name("Altar")); am = ap.mesh if ap else None
+    pews, altars = [], []
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m: continue
+        is_pew = "pew" in m.get_name().lower(); is_alt = am is not None and m == am
+        if not (is_pew or is_alt): continue
+        lb = m.get_bounding_box()
+        for i in range(c.get_instance_count()):
+            tr = c.get_instance_transform(i, True); tr = tr[-1] if isinstance(tr, tuple) else tr
+            ctr_l = V((lb.min.x + lb.max.x) * 0.5, (lb.min.y + lb.max.y) * 0.5, (lb.min.z + lb.max.z) * 0.5)
+            ctr = unreal.MathLibrary.transform_location(tr, ctr_l)
+            if not in_nave(ctr): continue
+            if is_alt: altars.append(ctr); continue
+            sc = tr.scale3d; yaw = tr.rotation.rotator().yaw
+            hx, hy, hz = abs((lb.max.x - lb.min.x) * 0.5 * sc.x), abs((lb.max.y - lb.min.y) * 0.5 * sc.y), abs((lb.max.z - lb.min.z) * 0.5 * sc.z)
+            pews.append({"comp": c, "mesh": m.get_name(), "c": ctr, "yaw": yaw, "hx": hx, "hy": hy, "hz": hz, "len": round(2 * max(hx, hy)), "h": round(2 * hz)})
+    # (which way each faces: across its depth, the top at 0.3 and 0.6 of the half depth either side)
+    for pw in pews:
+        a = math.radians(pw["yaw"] + (0.0 if pw["hx"] <= pw["hy"] else 90.0)); u = (math.cos(a), math.sin(a)); hd = min(pw["hx"], pw["hy"])
+        tops = {}
+        for sgn in (1, -1):
+            zs = []
+            for f_ in (0.3, 0.6, 0.85):
+                q = V(pw["c"].x + u[0] * sgn * hd * f_, pw["c"].y + u[1] * sgn * hd * f_, 0)
+                top = pw["c"].z + pw["hz"] + 60.0
+                h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, top), V(q.x, q.y, pw["c"].z - pw["hz"] - 20.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                tt = h_.to_tuple() if h_ else None
+                if tt and tt[0] and tt[10] == pw["comp"]: zs.append(tt[4].z)
+            tops[sgn] = max(zs) if zs else None
+        pw["tops"] = [None if tops[s_] is None else round(tops[s_] - (pw["c"].z - pw["hz"])) for s_ in (1, -1)]
+        if tops[1] is not None and tops[-1] is not None and abs(tops[1] - tops[-1]) > 15.0:
+            fs = -1 if tops[1] > tops[-1] else 1
+            pw["front"] = (u[0] * fs, u[1] * fs)
+        else: pw["front"] = None
+    rec = None
+    for l in g.get_chapel_pews15(unreal.IntPoint(0, 0)):
+        p = str(l).split("|")
+        if int(p[0]) == nv: rec = {"altar": [float(p[1]), float(p[2])], "pews": len([q for q in p[3].split(";") if q]) if len(p) > 3 else 0}
+    return {"room": nv, "min": [round(mn.x), round(mn.y)], "max": [round(mx.x), round(mx.y)], "pews": pews, "altars": altars, "record": rec}
+
+
+def measure_nave23(N):
+    """one set (no two pews' boxes overlapping by more than 2 cm), their sizes, their faces toward the altar, the altar before them (nearer
+    the stair down than every pew)"""
+    r = {"pews": len(N["pews"]), "altars": len(N["altars"]), "record": N["record"]}
+    P = N["pews"]
+    ob = [(p_["c"].x, p_["c"].y, p_["yaw"], p_["hx"], p_["hy"]) for p_ in P]
+    over = []
+    for i in range(len(P)):
+        for j in range(i + 1, len(P)):
+            if abs(P[i]["c"].x - P[j]["c"].x) > 700 or abs(P[i]["c"].y - P[j]["c"].y) > 700: continue
+            gp = obb_gap23(ob[i], ob[j])
+            if gp < -2.0: over.append([i, j, round(gp)])
+    r["overlaps"] = len(over); r["overlap_first"] = over[:6]
+    r["lengths"] = sorted({p_["len"] for p_ in P}); r["heights"] = sorted({p_["h"] for p_ in P})
+    r["meshes"] = sorted({p_["mesh"] for p_ in P})
+    r["yaws"] = sorted({round(p_["yaw"]) % 360 for p_ in P})
+    if N["altars"]:
+        al = N["altars"][0]; mg = place("mistgate")
+        r["altar"] = [round(al.x), round(al.y)]
+        # (the nave's way to its altar, from its middle: every pew's front along it (rows facing the front), and the altar ahead of each)
+        nc = V((N["min"][0] + N["max"][0]) * 0.5, (N["min"][1] + N["max"][1]) * 0.5, 0)
+        ax = V(al.x - nc.x, al.y - nc.y, 0); an = math.hypot(ax.x, ax.y) or 1.0; ax = V(ax.x / an, ax.y / an, 0)
+        cos_ = []; ahead = []; behind = []
+        for k, p_ in enumerate(P):
+            if p_["front"] is None: cos_.append(None); continue
+            cos_.append(round(p_["front"][0] * ax.x + p_["front"][1] * ax.y, 3))
+            ahead.append(p_["front"][0] * (al.x - p_["c"].x) + p_["front"][1] * (al.y - p_["c"].y) > 0.0)
+            if mg and dist2(al, mg) >= dist2(p_["c"], mg): behind.append(k)
+        r["facing_cos_min"] = min([c_ for c_ in cos_ if c_ is not None], default=None)
+        r["faces_unread"] = sum(1 for c_ in cos_ if c_ is None)
+        r["not_facing"] = sum(1 for c_ in cos_ if c_ is not None and c_ < 0.9) + sum(1 for a_ in ahead if not a_)
+        r["altar_not_before"] = len(behind)
+        r["altar_to_stair_m"] = round(dist2(al, mg) / 100, 1) if mg else None
+    r["tops_sample"] = [p_["tops"] for p_ in P[:4]]
+    return r
+
+
+def step_pews23():
+    """the list of 2026-12-03 (the second), PR 1: "the chapel before the dungeon entrance has pews that are far larger than any pews". In
+    Vel Morrath's cathedral (RDList23a.cpp, 892 pews): one set of pews in the nave (no two boxes overlapping), each 1.5 to 2.6 m long and 0.8
+    to 1.2 m high, every one facing the altar (its back the higher side of its own top, traced) and the altar before them, at the nave's
+    front by the stair down; the record of the nave's pews the same number. The city built again with rd.Pews23 0 (a save and a load where she
+    stands): the old two sets measured the same way (their overlaps, their sizes), and the town's containers in the same places both ways
+    (the plan's stream kept); pictures of the nave both ways"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Pews23 {v}")
+    def conts():
+        S_ = section(); return sorted((round(q.x), round(q.y), round(q.z)) for q in (S_.get_container_location(i) for i in range(S_.get_num_containers())))
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            st_ = str(G["gen"].get_wild_town_state()).split("|"); S_ = section()
+            ok_ = len(st_) > 3 and st_[1] == "Vel Morrath" and st_[2] == "0" and st_[3] == "1" and S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        return round(time.time() - t0, 1)
+    def again():
+        """Vel Morrath built again where she stands (the game's save and load, as the Options page's lines do)"""
+        sq = place("square")
+        if sq: put(sq); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.0)
+        old = G["gen"]
+        G["travel_until"] = time.time() + 200
+        if not G["gen"].save_game_now("pews23", "test", ""): raise RuntimeError("save_game_now refused")
+        G["gen"].load_game_from("pews23")
+        t0 = time.time()
+        while time.time() - t0 < 40 and unreal.SystemLibrary.is_valid(old): yield
+        yield from until_loaded(150); refresh()
+        return (yield from built())
+    def picture(N, tag):
+        if not N or not N["altars"]: return None
+        al = N["altars"][0]; mn, mx = N["min"], N["max"]; c = V((mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, 0)
+        d = V(al.x - c.x, al.y - c.y, 0); dn = math.hypot(d.x, d.y) or 1.0; d = V(d.x / dn, d.y / dn, 0)
+        half = abs(d.x) * (mx[0] - mn[0]) * 0.5 + abs(d.y) * (mx[1] - mn[1]) * 0.5
+        st = V(c.x - d.x * (half - 250.0), c.y - d.y * (half - 250.0), 0); yw = math.degrees(math.atan2(d.y, d.x))
+        put(st, yaw=yw, z=section().get_actor_location().z); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=yw)); yield from rwait(1.5)
+        p_ = yield from shot_file19(f"pews23_{tag}"); G["pawn"].set_actor_hidden_in_game(False)
+        return os.path.basename(p_) if p_ else None
+    try:
+        g.set_town_hour(12.0)
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1"): yield from to_vel_morrath()
+        cv(1); res["built_s_new"] = yield from again()
+        N = nave23()
+        if N is None: raise RuntimeError("no cathedral nave found")
+        res["nave"] = {k: N[k] for k in ("room", "min", "max")}
+        res["new"] = measure_nave23(N); res["containers_new"] = conts()
+        res["new"]["shot"] = yield from picture(N, "new")
+        cv(0); res["built_s_old"] = yield from again()
+        N0 = nave23()
+        res["old"] = measure_nave23(N0) if N0 else None; res["containers_old"] = conts()
+        if N0: res["old"]["shot"] = yield from picture(N0, "old")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    # (the city as the game builds it for the steps after)
+    try:
+        if res.get("old") is not None: res["built_s_back"] = yield from again()
+    except Exception as e_: res["back_error"] = str(e_)
+    try: unreal.GameplayStatics.delete_game_in_slot("pews23", 0)
+    except Exception: pass
+    cn, co = res.pop("containers_new", None), res.pop("containers_old", None)
+    res["containers"] = {"new": len(cn or []), "old": len(co or []), "same": cn is not None and cn == co,
+                         "only_new": [list(x) for x in sorted(set(cn or []) - set(co or []))][:6], "only_old": [list(x) for x in sorted(set(co or []) - set(cn or []))][:6]}
+    n, o = res.get("new") or {}, res.get("old") or {}
+    # (the measure must see the fault it is for: the old nave's two sets overlap, or their pews are over 2.6 m long)
+    res["old_seen"] = bool(o) and (o.get("overlaps", 0) > 0 or any(L_ > 260 for L_ in o.get("lengths", [])))
+    ok = ("error" not in res and n.get("pews", 0) >= 20 and n.get("overlaps", 1) == 0 and n.get("altars") == 1
+          and all(150 <= L_ <= 260 for L_ in n.get("lengths", [0])) and all(80 <= h_ <= 120 for h_ in n.get("heights", [0]))
+          and n.get("faces_unread", 1) == 0 and n.get("not_facing", 1) == 0 and n.get("altar_not_before", 1) == 0
+          and (n.get("record") or {}).get("pews") == n.get("pews") and res["containers"]["same"] and res["containers"]["new"] > 100 and res["old_seen"])
+    step_result("pews23", ok, **res)
+
+
+STEPS["pews23"] = step_pews23

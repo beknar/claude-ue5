@@ -17,6 +17,9 @@ class UStaticMeshComponent;
 class UPointLightComponent;
 class UMaterialInterface;
 
+/** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
+bool RDPews23();
+
 /** a fire that is heard in play: 0 torch, 1 brazier / cooking fire, 2 hearth */
 struct FRDFirePoint { FVector At; uint8 Kind; };
 
@@ -411,6 +414,13 @@ public:
 	/** a test's: the chapels' altars and pews as laid (by Furnish) */
 	struct FChapel15 { int32 Room = -1; FVector Altar = FVector::ZeroVector; TArray<FTransform> Pews; };
 	TArray<FChapel15> Chapels15;
+	/** the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): the cathedral's nave furnished once. The room whose chapel furnishing
+	 *  runs dry (its draws from the plan's stream made, its altar and pews not laid), -1 none; set by TownFurnish while it furnishes the
+	 *  cathedral with rd.Pews23 on */
+	int32 ChapelDry23 = -1;
+	/** the cathedral's one set of pews in its nave, each at its mesh's own size, in rows either side of the aisle facing the altar at the
+	 *  nave's front (the choir's end); recorded in Chapels15. In_ the way from the cathedral's door in. The pews laid */
+	int32 CathedralNave23(int32 BI, const FVector& In_);
 	/** the forges of the set (the list of 2026-11-10: the generator's ForgePieces where they stand) and the one put by the anvil */
 	TArray<FVector> ForgePoints;
 	void EnsureForge();

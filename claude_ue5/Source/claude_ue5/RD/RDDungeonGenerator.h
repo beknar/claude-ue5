@@ -2091,6 +2091,11 @@ public:
 	 *  last build's frames|its ms|its most ms in a frame|components|water done|water's ms|its most ms in a frame|wet cells|ways planned|
 	 *  refused|most cells expanded" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageSpots22(const FString& Village) const;
+	// ---- the list of 2026-12-03 (the second), PR 1 (RDList23a.cpp): the structures' houses enterable (sites12.json), the cathedral's pews
+	/** a test's: a laid structure's pieces as boxes, each its mesh's own box through its component's (or instance's) transform:
+	 *  "house|piece" "|mesh|middle x|y|z|half x|half y|half z|yaw|pitch|roll|collides" (cm; "house" a house of the wilds' table, its doors and
+	 *  inside by FitWildHouse) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetWildSiteBoxes23(int32 Id) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetVillageTerraces15(FVector2D AtM) const;
 	// ---- the list of 2026-11-20's ninth phase (RDList15h.cpp): the caves under the landmark towers (item 23)
 	/** the cave level (935): every landmark tower's cave is this one level, its key ("cave:<i>_<j>", the tower's 6 km cell) and its

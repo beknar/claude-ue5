@@ -10971,3 +10971,171 @@ def step_villagework22():
 
 
 STEPS.update({"villagework22": step_villagework22})
+
+
+
+# ================================================================================================ the list of 2026-12-03 (the second), PR 1
+def obb23(b):
+    """a box laid flat: (x, y, yaw, half x, half y) in cm; a piece tilted over (lie=1) by the flat box round its turned corners"""
+    if abs(b["pitch"]) > 10.0 or abs(b["roll"]) > 10.0:
+        rot = unreal.Rotator(roll=b["roll"], pitch=b["pitch"], yaw=0.0)
+        pts = [unreal.MathLibrary.greater_greater_vector_rotator(V(sx * b["h"].x, sy * b["h"].y, sz * b["h"].z), rot) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+        return (b["c"].x, b["c"].y, b["yaw"], max(abs(q.x) for q in pts), max(abs(q.y) for q in pts))
+    return (b["c"].x, b["c"].y, b["yaw"], b["h"].x, b["h"].y)
+def obb_gap23(a, b):
+    """two flat boxes' largest gap on the axes that can part them (separating axes): > 0 apart by that much, <= 0 overlapping (cm)"""
+    best = -1e9
+    for o in (a, b):
+        for k in (0, 1):
+            an = math.radians(o[2] + 90.0 * k); L = (math.cos(an), math.sin(an))
+            def rad(q):
+                ua = math.radians(q[2]); u = (math.cos(ua), math.sin(ua)); w = (-math.sin(ua), math.cos(ua))
+                return q[3] * abs(u[0] * L[0] + u[1] * L[1]) + q[4] * abs(w[0] * L[0] + w[1] * L[1])
+            best = max(best, abs((b[0] - a[0]) * L[0] + (b[1] - a[1]) * L[1]) - rad(a) - rad(b))
+    return best
+def site_boxes23(sid):
+    out = []
+    for l in G["gen"].get_wild_site_boxes23(sid):
+        p = str(l).split("|")
+        out.append({"kind": p[0], "mesh": p[1], "c": V(float(p[2]), float(p[3]), float(p[4])), "h": V(float(p[5]), float(p[6]), float(p[7])),
+                    "yaw": float(p[8]), "pitch": float(p[9]), "roll": float(p[10]), "col": p[11] == "1"})
+    return out
+def step_waystation23():
+    """the list of 2026-12-03 (the second), PR 1 (sites12.json, 924 sites): "in the wilderness, there is no way to get inside the
+    waystations". The house of the nearest waystation, trapper's cabin, abandoned village and witch's hut (waystation23=<kind>+<kind> for
+    some): laid at the wild houses' own scale (0.8) with its doors; no other piece's box of the structure, nor its chest, within the house's
+    box; in Immersive Interiors she walks from 3.5 m out to its door, F opens it, she walks in to the room's middle (her capsule inside its
+    room, her feet on its floor); in Closed Structures (rd.Far30 1) the same walk takes her into its level (up there) and F at its door from
+    inside takes her out again (down outside, the level let go); a picture of each from 25 m"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def her(): return G["pawn"].get_actor_location()
+    def up(): return her().z > UP30 * 0.5
+    def door_f(d, out, inside):
+        sgn = -1.0 if inside else 1.0; pr = ""
+        for dist in (60.0, 40.0, 90.0, 60.0, 40.0, 90.0):
+            yield from walk_to(V(d["x"] + sgn * out.x * dist, d["y"] + sgn * out.y * dist, 0), 5.0, 25.0); yield from rwait(0.3)
+            pr = str(g.describe_nearest(her()))
+            if "door" in pr: g.interact_nearest(her()); yield from rwait(1.8); break
+            yield from rwait(1.0)
+        return pr
+    def gentle(x, y):
+        s0 = sample(x, y)
+        if s0["water"]: return False
+        return all(abs(sample(x + dx, y + dy)["h"] - s0["h"]) < 1.2 for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
+    want = G.get("look_only") or ["waystation", "cabin", "village", "witchhut"]
+    try:
+        yield from wait_ready(90)
+        for kd in want:
+            r = {}
+            f = str(g.find_wild_site(kd, "None", 0.0, 0.0, 150.0))
+            if not f: res["kinds"][kd] = {"found": False}; continue
+            sid, cx, cy, yw, nm = f.split("|", 4); sid = int(sid); cx = float(cx); cy = float(cy); yw = float(yw)
+            r.update({"found": True, "id": sid, "at_km": [round(cx / 1000.0, 2), round(cy / 1000.0, 2)], "name": nm, "modes": {}})
+            spot = None
+            for rr in (45.0, 55.0, 38.0):
+                for a in [yw + d_ for d_ in (0, 40, -40, 80, -80, 120, -120, 180)]:
+                    sx, sy = cx + rr * math.cos(math.radians(a)), cy + rr * math.sin(math.radians(a))
+                    if gentle(sx, sy): spot = (sx, sy); break
+                if spot: break
+            spot = spot or (cx + 45.0, cy)
+            for mode in (0, 1):
+                m = {}
+                con(f"rd.Structures17 {mode}")
+                g.wild_drop_all(); g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(6.0 if mode else 3.0)          # (Closed: its inside lifted at 0.6 s and 4 s)
+                B = site_boxes23(sid)
+                hb = [b for b in B if b["kind"] == "house"]
+                m["houses"] = [{"mesh": b["mesh"], "size_cm": [round(b["h"].x * 2), round(b["h"].y * 2), round(b["h"].z * 2)]} for b in hb]
+                m["pieces"] = len(B) - len(hb)
+                if mode == 0:
+                    # (no other piece, and not the structure's chest, within a house's box (its eaves too): 5 cm let)
+                    inside = []
+                    for b in B:
+                        if b["kind"] == "house": continue
+                        for h_ in hb:
+                            gp = obb_gap23(obb23(b), obb23(h_))
+                            if gp < -5.0: inside.append([b["mesh"], round(gp)])
+                    boxes, _f, _b = box_lines()
+                    chests = [b for b in boxes if (5 << 40) <= b["key"] < (6 << 40) and math.hypot(b["x"] / 100.0 - cx, b["y"] / 100.0 - cy) < 70.0]
+                    for c_ in chests:
+                        for h_ in hb:
+                            gp = obb_gap23((c_["x"], c_["y"], 0.0, 45.0, 45.0), obb23(h_))
+                            if gp < -5.0: inside.append(["chest", round(gp)])
+                    r["in_house"] = inside; r["chests"] = len(chests)
+                    lines = [str(l).split("|") for l in g.get_wild_site_lines()]
+                    mine = next((q for q in lines if int(q[1]) == sid), None)
+                    r["guards_in_a_piece"] = int(mine[9]) if mine else None
+                # (the house laid with its doors and inside: the chunk's record by its place, its door the nearest)
+                hs, ds = wild_houses()
+                hn = [h for h in hs if any(math.hypot(h["x"] - b["c"].x, h["y"] - b["c"].y) < 300.0 for b in hb)]
+                m["enterable"] = sum(1 for h in hn if h["doors"] > 0)
+                if mode == 0 and hb:
+                    # (a picture from 25 m out along the structure's front, the camera on the house)
+                    h0 = hb[0]; px_, py_ = cx + 25.0 * math.cos(math.radians(yw)), cy + 25.0 * math.sin(math.radians(yw))
+                    put(V(px_ * 100.0, py_ * 100.0, 0), z=sample(px_, py_)["z"]); G["pawn"].get_movement_component().stop_movement_immediately()
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(h0["c"].y - py_ * 100.0, h0["c"].x - px_ * 100.0)))); yield from rwait(1.5)
+                    sn = f"waystation23_{kd}"; shot(sn, "1280x720"); m["shot"] = sn; yield from rwait(1.5)
+                hn = [h for h in hn if h["doors"] > 0]
+                if hn:
+                    h = min(hn, key=lambda h: math.hypot(h["x"] / 100.0 - cx, h["y"] / 100.0 - cy))
+                    m["house"] = {k: h[k] for k in ("of", "doors", "furniture", "lit", "floor", "hx", "hy")}
+                    dd = [d for d in ds if math.hypot(d["x"] - h["x"], d["y"] - h["y"]) < max(h["hx"], h["hy"]) * 1.8]
+                    if dd:
+                        d = min(dd, key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))
+                        out = V(d["x"] - h["x"], d["y"] - h["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+                        yaw_in = math.degrees(math.atan2(-out.y, -out.x))
+                        stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
+                        put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+                        m["prompt"] = yield from door_f(d, out, False)
+                        _hs, ds2 = wild_houses(); m["door_open"] = min(ds2, key=lambda e: math.hypot(e["x"] - d["x"], e["y"] - d["y"]))["alpha"]
+                        r1 = yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+                        if mode == 1:
+                            t0 = time.time()
+                            while time.time() - t0 < 15 and (wild17_state()["in"] < 0 or not up()): yield
+                            yield from rwait(1.0)
+                        r2 = yield from walk_to(V(h["x"], h["y"], 0), 6.0, 90.0); yield from rwait(0.6)
+                        q = her(); hh = G["pawn"].get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height()
+                        m["walked_in"] = [r1, r2]; m["inside"] = in_house(h, q)
+                        m["up"] = up(); off_ = q.z - hh - h["floor"]
+                        if abs(off_) > UP30 * 0.5: off_ -= UP30 * round(off_ / UP30)          # (up there: the record's floor may be the ground's)
+                        m["feet_over_floor_cm"] = round(off_, 1)
+                        if mode == 1:
+                            m["level"] = wild17_state()
+                            tgt = V(d["x"] + out.x * 400, d["y"] + out.y * 400, 0); m["walked_out"] = False
+                            for t_ in range(3):
+                                m.setdefault("door_prompts", []).append((yield from door_f(d, out, True)))
+                                yield from walk_to(tgt, 10.0)
+                                q = her()
+                                if not up() and math.hypot(q.x - tgt.x, q.y - tgt.y) < 200.0: m["walked_out"] = True; break
+                            yield from rwait(2.0)
+                            m["out"] = {"level": wild17_state(), "up": up()}
+                r["modes"][mode] = m
+            res["kinds"][kd] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        con(f"rd.Structures17 {cv0}")
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
+        quiet(False)
+    yield from wait_chunks(30, 40)
+    def good(k, v):
+        if not v.get("found"): return False
+        ms = v.get("modes", {}); im, cl = ms.get(0) or {}, ms.get(1) or {}
+        need = 4 if k == "village" else 1
+        def walk_ok(m_, opened):
+            return ("door" in str(m_.get("prompt", "")) and (not opened or m_.get("door_open", 0) > 0.95) and m_.get("inside") and abs(m_.get("feet_over_floor_cm", 99)) < 15)
+        # (the house at the wild houses' 0.8: the mesh's 13.6 m at 10.9 m (at the 0.64 of before, 8.7 m))
+        v["sized_ok"] = bool(im.get("houses")) and all(1000 <= h_["size_cm"][2] <= 1150 for h_ in im["houses"])
+        v["immersive_ok"] = bool(len(im.get("houses", [])) == need and im.get("enterable", 0) == need and walk_ok(im, True) and not im.get("up"))
+        v["closed_ok"] = bool(cl.get("enterable", 0) == need and walk_ok(cl, False) and cl.get("up") and (cl.get("level") or {}).get("in", -1) >= 0
+                              and cl.get("walked_out") and not (cl.get("out") or {}).get("up", True) and (cl.get("out") or {}).get("level", {}).get("in") == -1)
+        v["clear_ok"] = not v.get("in_house") and v.get("chests", 0) >= 1 and v.get("guards_in_a_piece", 1) == 0
+        return v["sized_ok"] and v["immersive_ok"] and v["closed_ok"] and v["clear_ok"]
+    res["failed"] = [k for k, v in res["kinds"].items() if not good(k, v)]
+    ok = "error" not in res and len(res["kinds"]) == len(want) and not res["failed"]
+    step_result("waystation23", ok, **res)
+
+
+STEPS["waystation23"] = step_waystation23
