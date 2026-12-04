@@ -13721,12 +13721,27 @@ def step_plans23():
         res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
         g.set_town_hour(12.0)
         # ---- the counts with the plans off and on (the town built again where she stands, its people given 8 s)
+        # (d23b: the second rebuild came back false, nothing saved, and the counts were the first town's: each rebuild is tried until it is
+        # taken (she revived first if she lies dead), up to four times, why it was refused kept (RebuildHere23 logs RDREBUILD23), and the town
+        # read only once it is the one the switch asks for: with the plans on, planned buildings)
         for v in (0, 1):
-            cv(v); res[f"rebuilt{v}"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+            cv(v); tries = []
+            for attempt in range(4):
+                refresh(); gg = G["gen"]; cbt = gg.get_player_combat() if gg else None
+                dead = bool(cbt and cbt.is_dead())
+                if dead: cbt.revive(False); yield from rwait(1.0); refresh(); gg = G["gen"]
+                okr = bool(gg and gg.rebuild_here23())
+                tries.append({"dead": dead, "taken": okr, "pawn": G.get("pawn") is not None})
+                if okr: break
+                yield from rwait(4.0)
+            res[f"rebuilt{v}"] = tries[-1]["taken"]; res[f"rebuild_tries{v}"] = tries
+            yield from rwait(3.0); refresh()
             res[f"settled{v}"] = yield from settle23(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(8.0); refresh()
             c = plans23_counts()
             res[f"counts{v}"] = {k: c[k] for k in c if k not in ("foot", "blds")}
             if v == 1: c1 = c
+        # (the footprints are read only from a town built with the plans on: one built with them off has the old footprints by design)
+        if not (res.get("rebuilt1") and c1["planned"] > 0): raise RuntimeError("the town was not built again with rd.Plans23 1: " + json.dumps(res.get("rebuild_tries1")))
         res["feet_off"] = plans23_feet(c1)[:12]; res["feet_off_n"] = len(plans23_feet(c1))
         S = section()
         offs = [b for b in c1["blds"] if b["kind"] == "office block"]

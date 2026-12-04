@@ -19,6 +19,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
+#include "RD/RDGameInstance.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Kismet/GameplayStatics.h"
@@ -450,11 +451,20 @@ void ARDDungeonGenerator::StopPan23()
 bool ARDDungeonGenerator::RebuildHere23()
 {
 	// (as the Structures line's rebuild (RebuildForModes21): saved and loaded where she stands, the town built again with the switches as they are now)
-	if (bMenuDryRun || !bTown || (PlayerCombat && PlayerCombat->IsDead())) return false;
+	// (PR 6, d23b: a second rebuild in one step came back false with nothing said: every refusal says why now)
+	if (bMenuDryRun || !bTown || (PlayerCombat && PlayerCombat->IsDead()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("RDREBUILD23 refused: dry run %d, town %d, dead %d"), bMenuDryRun ? 1 : 0, bTown ? 1 : 0, PlayerCombat && PlayerCombat->IsDead() ? 1 : 0);
+		return false;
+	}
 	if (InBuilding17 >= 0) LeaveBuilding17();
 	if (InWild17 >= 0 || PendingWild17 >= 0) UnloadWild17();
 	SetMenuOpen(false);
-	if (!SaveGameNow(TEXT("shimmer23"), TEXT("shimmer"), FString())) return false;
+	if (!SaveGameNow(TEXT("shimmer23"), TEXT("shimmer"), FString()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("RDREBUILD23 refused: the save was not written (her pawn %d, the game instance %d)"), UGameplayStatics::GetPlayerPawn(this, 0) ? 1 : 0, URDGameInstance::Of(this) ? 1 : 0);
+		return false;
+	}
 	const bool bOk = LoadGameFrom(TEXT("shimmer23"));
 	UGameplayStatics::DeleteGameInSlot(TEXT("shimmer23"), 0);
 	return bOk;
