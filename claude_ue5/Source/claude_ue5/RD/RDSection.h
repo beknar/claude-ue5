@@ -38,7 +38,9 @@ const TCHAR* RDPlanRoleName23(uint8 Role);
  *  open room (the circulation: the reception and cubicle area, a lobby, a corridor), the whole footprint less the rooms laid over it.
  *  Via: the room it opens off (0 the open room; PRs 8-9: a bath off a bedroom); bSplit: two doors on one side and a partition between them
  *  (the women's and men's restrooms of one room); Section: its room in the section (the ground floor's), -1 none */
-struct FRDPlanRoom23 { FString Name; uint8 Role = 0; int32 A0 = 0, A1 = 0, B0 = 0, B1 = 0; int32 Via = 0; bool bSplit = false; int32 Section = -1; };
+struct FRDPlanRoom23 { FString Name; uint8 Role = 0; int32 A0 = 0, A1 = 0, B0 = 0, B1 = 0; int32 Via = 0; bool bSplit = false; int32 Section = -1;
+	/** a split room's second half, a room of the section of its own (its first half Section), -1 none */
+	int32 Section2 = -1; };
 /** a doorway between two of a storey's rooms (Rb 0 the open room), its tiles in the plan's coordinates (Ta in Ra, Tb in Rb) */
 struct FRDPlanDoor23 { int32 Ra = -1, Rb = -1; FIntPoint Ta = FIntPoint::ZeroValue, Tb = FIntPoint::ZeroValue; };
 /** a storey's plan: its rooms, its doorways, the tiles kept clear of furniture (doorways, the ways to them, the core and its way in) */
@@ -466,6 +468,8 @@ public:
 	TMap<int32, FRDBldPlan23> Plans23;
 	/** each planned doorway's edge (EdgeKey) and the tile of the room it opens into: its leaf swings into that room (TownDoors, FMover::Swing23) */
 	TMap<int64, FIntPoint> Swing23Room;
+	/** the planned ground floors' kept tiles (local): their doorways and the ways to them; MarkBlocked and a made bed leave them walkable */
+	TSet<FIntPoint> KeptLocal23;
 	bool HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIntRect&, ERDRoomKind, FIntPoint)> AddRoom, TFunctionRef<void(FIntPoint, FIntPoint)> AddEdgeF);
 	bool FitPlan23(int32 BI, FRDBldPlan23& P) const;
 	FIntPoint PlanTile23(const FTownBld& B, const FRDBldPlan23& P, int32 A, int32 Bb) const;

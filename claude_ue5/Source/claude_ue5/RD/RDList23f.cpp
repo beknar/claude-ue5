@@ -322,8 +322,25 @@ bool ARDSection::HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIn
 			Lane = PlanTile23(B, P, (Rm.A0 + Rm.A1 - 1) / 2, (Rm.B0 + Rm.B1 - 1) / 2);
 			for (const FRDPlanDoor23& Dr : S.Doors) if (Dr.Ra == I) { Lane = PlanTile23(B, P, Dr.Ta.X, Dr.Ta.Y); break; }
 		}
+		// (e23b: a split room (the restrooms) is two of the section's rooms, a half each, its doorway each: as one room the town's path went in by
+		// one half's doorway and through the partition to the other's tile)
+		const FRDPlanDoor23* D1 = nullptr; const FRDPlanDoor23* D2 = nullptr;
+		if (I > 0 && Rm.bSplit) for (const FRDPlanDoor23& Dr : S.Doors) if (Dr.Ra == I) { if (!D1) D1 = &Dr; else if (!D2) D2 = &Dr; }
+		if (D1 && D2)
+		{
+			const bool bAlongB = D1->Ta.X == D2->Ta.X;          // (the halves across b: each its doorway's b; else each its doorway's a)
+			FRDPlanRoom23 H1 = Rm, H2 = Rm;
+			if (bAlongB) { H1.B0 = D1->Ta.Y; H1.B1 = D1->Ta.Y + 1; H2.B0 = D2->Ta.Y; H2.B1 = D2->Ta.Y + 1; }
+			else { H1.A0 = D1->Ta.X; H1.A1 = D1->Ta.X + 1; H2.A0 = D2->Ta.X; H2.A1 = D2->Ta.X + 1; }
+			Rm.Section = AddRoom(BI, LocalRect(H1), RDPlanRoomKind23(Rm.Role), PlanTile23(B, P, D1->Ta.X, D1->Ta.Y));
+			Rm.Section2 = AddRoom(BI, LocalRect(H2), RDPlanRoomKind23(Rm.Role), PlanTile23(B, P, D2->Ta.X, D2->Ta.Y));
+			continue;
+		}
 		Rm.Section = AddRoom(BI, I == 0 ? FIntRect(B.Min, B.Max) : LocalRect(Rm), RDPlanRoomKind23(Rm.Role), Lane);
 	}
+	// (the ground floor's kept tiles (its doorways, the ways to them; not the core): no bed nor anything MarkBlocked lays takes them later (e23b:
+	// a bed made for a sleeper with none took the hall's last tile before conference B's doorway, the tile nearest a wall)
+	for (const FIntPoint& T : S.Keep) if (!(P.bCore && T.X < 3 && T.Y < 4)) KeptLocal23.Add(PlanTile23(B, P, T.X, T.Y));
 	// (its own door first: the building's door is its first edge (TownDoors), then the rooms' doorways)
 	const FIntPoint Out = B.DoorTile + RDP23Dir4[B.DoorSide];
 	if (Rooms.IsValidIndex(S.Rooms[0].Section)) Rooms[S.Rooms[0].Section].bDoorSide[B.DoorSide] = true;
@@ -334,7 +351,13 @@ bool ARDSection::HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIn
 		AddEdgeF(Ta, Tb);
 		Swing23Room.Add(EdgeKey(Ta, Tb), Ta);          // (its leaf swings into its room: TownDoors)
 		const int32 Sd = SideOf(Tb - Ta);
-		if (S.Rooms.IsValidIndex(Dr.Ra) && Rooms.IsValidIndex(S.Rooms[Dr.Ra].Section)) Rooms[S.Rooms[Dr.Ra].Section].bDoorSide[Sd] = true;
+		if (S.Rooms.IsValidIndex(Dr.Ra))
+		{
+			// (a split room's half: the one whose tiles hold its doorway)
+			const int32 Ri = RoomAtLocal(Ta);
+			const int32 Rs = Ri >= 0 && Ri == S.Rooms[Dr.Ra].Section2 ? Ri : S.Rooms[Dr.Ra].Section;
+			if (Rooms.IsValidIndex(Rs)) Rooms[Rs].bDoorSide[Sd] = true;
+		}
 		if (S.Rooms.IsValidIndex(Dr.Rb) && Rooms.IsValidIndex(S.Rooms[Dr.Rb].Section)) Rooms[S.Rooms[Dr.Rb].Section].bDoorSide[Sd ^ 1] = true;
 	}
 	UE_LOG(LogRDList23f, Verbose, TEXT("RDPLAN23 building %d (%s): %s, %d rooms, %d doorways, %d storeys planned"), BI, *RDTownKindName(B.Kind), *S.Name, S.Rooms.Num(), S.Doors.Num(), P.Storeys.Num());
