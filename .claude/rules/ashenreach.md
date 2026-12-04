@@ -34,6 +34,6 @@ The city is a wilderness town on `brokenspire` with the forge plan (`FRDWildTown
 
 ## The list of 2026-12-03b (list 23: `RD/RDList23e.cpp`, `RD/RDList23d.cpp`, `959 guards`, `884 shimmer23,guards23`)
 
-- **A particle system with no collision module flies through walls**: the square's forges' sparks (`NS_sparks`) streaked over the walls and roofs round them; that was the "shimmer with particle effects". Hidden where a forge stands within 6 m of a building's wall (`rd.ForgeFx23`).
+- **A particle system with no collision module flies through walls**: the square's forges' sparks (`NS_sparks`) streaked over the walls and roofs round them; that was the "shimmer with particle effects". Within 6 m of a wall only the casting hall's ten indoor forges lost theirs and the square's four streaked the whole side view: every forge within `rd.ForgeSparkNear23` (25 m) of a wall (`rd.ForgeFx23`).
 - **A map of the blinking pixels shows what moves**: the lights' 7 and 19 Hz flicker was the first suspect, and turning it down changed nothing; the map showed the flame and the sparks' streaks. A measure of the wall must keep the flame out of its picture (the camera 35 degrees off the forge).
 - **A dungeon's guards are its own kinds by name** (`guards23.json`, `959 guards` asserting each is a monster with a mesh), at its first game tier; the hall's quest goal "guards" is Brokenspire's and counts Brokenspire's dead only.
