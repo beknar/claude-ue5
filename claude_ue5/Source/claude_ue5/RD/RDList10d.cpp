@@ -15,6 +15,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Animation/AnimationAsset.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList10d, Log, All);
 
@@ -189,6 +190,11 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		const FVector Fwd = FRotator(0.f, Bd.Yaw, 0.f).Vector();
 		// (her hips a little toward the foot: the head lies on the pillow, the feet in the bed)
 		const FVector Lie = Bd.At + Fwd * 15.f;
+		// (PR 8's rounds: the drunk pack's lying clip (956 drunk's Sleep) lies higher than the townsfolk's own Sleep clip: heaven16_sleep read the
+		// hotel's drunk's hips 31.9, 32.0 and 28.9 cm over his mattress or bedroll against 7.5 to 12.5 for every other sleeper; lowered by the
+		// difference (18 cm). He came to sleep in the hotel once PR 8 posted him at its bar)
+		const TObjectPtr<UAnimationAsset>* SlClip = Townsfolk[T->Def].WorkClips.Find(TEXT("Sleep"));
+		if (SlClip && *SlClip && (*SlClip)->GetPathName().Contains(TEXT("Drunk_Man_Animations"))) Top -= 18.f;
 		T->SetBed(FVector(Lie.X, Lie.Y, Top), Bd.Yaw);
 		++Given;
 	}

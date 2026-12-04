@@ -14139,7 +14139,7 @@ def step_homes23():
     ok_apt = (common(ap) and all("unit" in x and "bedroom" in x for x in ap.get("roles_by_storey", {}).values()) and ap.get("encl", {}).get("bath", 0) >= 2
               and ap.get("pieces", {}).get("Heaven.Fridge23", 0) >= 2 and ap.get("households", 0) >= 1)
     ok_hotel = (common(ht) and "lobby" in ht.get("roles_by_storey", {}).get(0, []) and all("guestroom" in x for x in ht.get("roles_by_storey", {}).values())
-                and ht.get("keeper", {}).get("moved", 0) == 1 and ht.get("bar") and ht.get("panel") == "hotel" and (ht.get("innkeeper_off_desk_cm") or 999) < 60)
+                and ht.get("keeper", {}).get("moved", 0) == 1 and ht.get("bar") and ht.get("panel") == "hotel" and (999 if ht.get("innkeeper_off_desk_cm") is None else ht["innkeeper_off_desk_cm"]) < 60)          # (0 cm is in place: `or 999` read it as missing (round e23))
     np_ = res.get("night_planned_homes", {})
     ok_night = (N_.get("house", {}).get("in_bed", 0) >= min(1, N_.get("house", {}).get("residents_home", 0)) and N_.get("apartment", {}).get("in_bed", 0) >= 1
                 and N_.get("hotel", {}).get("in_bed", 0) >= 1 and np_.get("in_own_bed", 0) >= 0.9 * np_.get("residents", 1))
