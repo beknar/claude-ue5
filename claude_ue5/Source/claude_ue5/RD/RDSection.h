@@ -95,6 +95,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetContainerOpenAlpha(int32 Index) const;
 	/** the list of 2026-12-03, for the tests: the middle of a container's moving part (its lid or door) in the world, as it stands now */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") FVector GetContainerPartMid22(int32 Index) const;
+	/** the list of 2026-12-03 (the second), PR 2 (RDList23b.cpp): a hidden box over every laid Debris and charred beam (rd.Slabs23), made in play
+	 *  from the section's instances after it is built or activated (the saved sets too); again when called. The number boxed */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") int32 ApplySlabs23();
+	/** its lines: "slabs23|on|laid|boxed|lane|door|stair|debris boxed|beams boxed", then each piece's
+	 *  "slab|<piece>|x|y|z|half x|half y|half z|yaw|boxed|<lane, door, stair, off or empty>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetSlabs23() const { return Slabs23Lines; }
+	TArray<FString> Slabs23Lines;
 	/** it was opened once: what it held was found (a wardrobe's two doors are one container). Kept by the generator, so a
 	 *  section dropped and generated again has its looted containers looted still; it never fills again */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsContainerLooted(int32 Index) const;

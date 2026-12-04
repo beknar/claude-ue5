@@ -2209,7 +2209,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		FlushInstances();
 		bBuilding = false;
 		UWorld* W = GetWorld();
-		if (W && W->IsGameWorld()) { CollectFlicker(); RegisterMap(); }
+		if (W && W->IsGameWorld()) { CollectFlicker(); RegisterMap(); ApplySlabs23(); }          // (ApplySlabs23: the list of 2026-12-03 (the second)'s slabs, RDList23b.cpp)
 		GenerateMs = ShellMs + FurnishMs;
 		UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION town seed %d: %d buildings, %d rooms, %d doors, %d containers, %d instances, %d lights, %.0f ms over %d frames%s"),
 			Seed, TownBlds.Num(), Rooms.Num(), Doors.Num(), Containers.Num(), NumInstances, NumLights, GenerateMs, GenTicks, bEditorBuilt ? TEXT(" [editor]") : TEXT(""));
@@ -2272,6 +2272,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial();          // (mistward; PlaceSpecial: the third list's rooms)
 		CollectFlicker();
 		RegisterMap();          // (again: the containers and lights are there now)
+		ApplySlabs23();          // (the list of 2026-12-03 (the second): the laid Debris collides, RDList23b.cpp)
 		Generator->RecordSection(this);
 		UpdateSeals();
 	}
@@ -2352,6 +2353,7 @@ void ARDSection::ActivateForPlay()
 		bBuildStatic = true;
 		RegisterMap();
 		CollectFlicker();
+		ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved town's burned houses' rubble collides, RDList23b.cpp)
 		UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION town activated for play: %d buildings, %d doors, %d containers"), TownBlds.Num(), Doors.Num(), Containers.Num());
 		return;
 	}
@@ -2379,6 +2381,7 @@ void ARDSection::ActivateForPlay()
 	PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial();          // (mistward; PlaceSpecial: the third list's rooms)
 	RegisterMap();
 	CollectFlicker();
+	ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved set's Debris collides, RDList23b.cpp)
 	Generator->RecordSection(this);
 	UpdateSeals();
 	UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION (%d,%d) activated for play: %d rooms, %d doors, %d containers, %d monsters"), Coord.X, Coord.Y, Rooms.Num(), Doors.Num(), Containers.Num(), SpawnedMonsters.Num());
