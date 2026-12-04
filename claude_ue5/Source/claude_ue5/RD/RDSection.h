@@ -457,6 +457,15 @@ public:
 	 *  its computer laid beside the way in among the room's furniture (its service's furnishing), its keeper's post moved behind it */
 	void Clerk22(int32 BI, FTownPost& P);
 	void BankDesk22(int32 BI, int32 RI);
+	/** the list of 2026-12-03b (docs/improvements23_plan.md, PR 5: the shimmer; RDList23e.cpp): an Ashenreach forge's or fire basket's
+	 *  light tagged with how near it stands to a building's wall (rd.ForgeLights23 takes the near ones' shadows and most of their flicker);
+	 *  each tick: Heaven's textures' origin (MPC_HV23, rd.HvOrigin23), the asphalt's old material (rd.HvAsphalt23 0), the forges' lights and
+	 *  sparks (rd.ForgeLights23, rd.ForgeFx23) */
+	void ForgeLight23(UPointLightComponent* L);
+	void Shimmer23Tick(float Now);
+	float Shimmer23Next = 0.f;
+	/** for the tests: "shimmer23|<origin x>|<origin y>|<asphalt comps old>|<asphalt comps>|<forge lights>|<near>|<shadowless>|<sparks shown>|<sparks>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") FString GetShimmer23() const;
 	/** the list of 2026-12-03 (item 13): whether a building's own door (and its partner leaf) stands open: 1 open, 0 shut, -1 no door */
 	int32 OuterDoorOpen22(int32 BI) const;
 	TArray<FTownPost> TownPosts;

@@ -73,3 +73,5 @@ int32 RDTowerTiles22(uint32 Seed, float TileSize);
 /** rd.LiftCar22 (a car round each lift), rd.LiftShut22 (the seconds a car stands open before it shuts its doors; 0: never) */
 bool RDLiftCarOn22();
 float RDLiftShutSeconds22();
+/** the list of 2026-12-03b (PR 5, RDList23e.cpp): rd.HvGround23 (the drawn ground sunk under Heaven's streets, the markings lifted clear) */
+bool RDHvGround23();
