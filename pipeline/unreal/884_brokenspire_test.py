@@ -12989,7 +12989,7 @@ def step_slabs23():
     shimmering exterior that the player can walk through ... these slabs should have a collision layer" (RD/RDList23b.cpp). Brokenspire built
     Immersive on its seed (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
     (Town.CharredBeam) listed with their boxes; close pictures of each kind at noon, named by kind (slabs23_<kind>_<n>: which is the user's
-    slab is read from them); in the five burned houses with the most, every boxed one is met by her capsule swept at its middle from eight ways
+    slab is read from them); in the five burned houses with the most (all of them if the town has fewer, three at least), every boxed one is met by her capsule swept at its middle from eight ways
     (its own box from one way at least, no way through to its middle) and every one without a box is on a lane, a doorway or a stair; she is
     walked at up to ten of them and is held (never over its footprint, or standing on it); with rd.Slabs23 0 (ApplySlabs23 again: no box) the
     sweeps meet none and the same walks go over the footprints; rd.Slabs23 1 puts them back"""
@@ -13021,6 +13021,7 @@ def step_slabs23():
         res["laid_in_burned"] = sum(len(v) for k, v in inb.items() if k in bset)
         res["laid_elsewhere"] = sum(len(v) for k, v in inb.items() if k not in bset)
         five = sorted([b for b in burnt if inb.get(b["i"])], key=lambda b: -len(inb[b["i"]]))[:5]
+        res["burned_with_pieces"] = sum(1 for b in burnt if inb.get(b["i"]))          # (a town of the integrated plans had 4 burned houses)
         res["houses"] = [{"i": b["i"], "laid": len(inb[b["i"]]), "boxed": sum(1 for s in inb[b["i"]] if s["boxed"])} for b in five]
         sl5 = [s for b in five for s in inb[b["i"]]]
         # ---- pictures: each kind close, lit at noon
@@ -13079,7 +13080,8 @@ def step_slabs23():
     bad_unboxed = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
     res["bad_boxed"] = bad_boxed[:8]; res["bad_unboxed"] = bad_unboxed[:8]
     W_ = res.get("walks", []); O_ = res.get("off_walks", [])
-    ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 5
+    ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 3
+          and len(res.get("houses", [])) == min(5, res.get("burned_with_pieces", 0))
           and res.get("laid_in_burned", 0) > 0 and any(p["taken"] for p in res.get("pictures", []))
           and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed and res["no_verdict"] * 4 <= len(sw)
           and len(W_) >= 5 and all(w_["held"] for w_ in W_)
