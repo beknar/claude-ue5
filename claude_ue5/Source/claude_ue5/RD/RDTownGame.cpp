@@ -341,7 +341,9 @@ void ARDTownsfolk::Tick(float Dt)
 	if (bWentHome) return;
 	if (Wander <= 0.f || !Section)
 	{
-		if (FVector::Dist2D(L, Post) < 60.f) Turn(FRotator(0, HomeYaw, 0).Vector(), 90.f);
+		// (the list of 2026-12-03 (the second), PR 9's review: a way, not a unit vector: Turn takes any direction under 1 cm as none
+		// (IsNearlyZero(1.f)), so a keeper spoken to never turned back to its post's way (clerk22, bank22: 90 degrees off for good))
+		if (FVector::Dist2D(L, Post) < 60.f) Turn(FRotator(0, HomeYaw, 0).Vector() * 100.f, 90.f);
 		// (a farmstead's family: back at its work once she has gone)
 		if (!StandWork.IsNone())
 		{

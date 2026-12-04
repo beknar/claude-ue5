@@ -14089,11 +14089,12 @@ def step_services23():
                 counts = {}
                 for p_ in mine: counts[p_["name"]] = counts.get(p_["name"], 0) + 1
                 v["pieces"] = counts; v["against"] = sum(1 for p_ in mine if p_["how"] == "against"); v["containers"] = sum(1 for p_ in mine if p_["how"] == "container")
-                v["pieces_missing"] = [n for n in SVC23_PIECES[kind] if not counts.get(n)]
+                # (a bed is the town's double or the barracks' single: the record names which (round e23: 17 beds in 13 rooms))
+                v["pieces_missing"] = [n for n in SVC23_PIECES[kind] if not (counts.get(n) or (n == "Bed" and counts.get("Heaven.Svc23.Bed")))]
                 if kind == "barracks":
                     beds_by_room = {}
                     for p_ in mine:
-                        if p_["name"] == "Bed": beds_by_room[(p_["k"], p_["room"])] = beds_by_room.get((p_["k"], p_["room"]), 0) + 1
+                        if p_["name"] in ("Bed", "Heaven.Svc23.Bed"): beds_by_room[(p_["k"], p_["room"])] = beds_by_room.get((p_["k"], p_["room"]), 0) + 1
                     dorms = [(r["k"], r["i"]) for r in d["rooms"] if r["role"] == "dorm"]
                     v["dorms"] = len(dorms); v["dorms_two_beds"] = sum(1 for k_ in dorms if beds_by_room.get(k_, 0) == 2)
                     v["upper_storeys"] = {k: s_ for k, s_ in d["storeys"].items() if k > 0}
@@ -14134,7 +14135,7 @@ def step_services23():
                 v["ok"] = bool(not v["missing"] and v["inner_without_leaf"] == 0 and v["doors_open"][0] == v["doors_open"][1] and not v["walks_bad"]
                                and not W_["crossed"] and (W_["n"] == 0 or W_["conclusive"] >= 0.8 * W_["n"]) and v["doorway_hits_n"] == 0
                                and not v["pieces_missing"] and v["against"] > 0
-                               and any(e["what"] == want_counter and (e.get("keeper_off_cm") or 999) <= 150 for e in cs)
+                               and any(e["what"] == want_counter and e.get("keeper_off_cm") is not None and e["keeper_off_cm"] <= 150 for e in cs)
                                and all(e.get("ok", True) for e in cs)
                                and (kind != "storehouse" or any(e["what"] == "vault" for e in cs))
                                and (kind != "healer" or (v["beds_laid"] == 0 and not v["bed_instances"]))

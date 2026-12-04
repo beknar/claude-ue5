@@ -41,7 +41,9 @@ namespace
 	 *  the band's depth); Via -1 the open room, else an earlier room of the unit; "#room" a barracks room numbered as it is laid */
 	struct FRDSvcRm23 { FString Name; uint8 PlanRole = 0; int32 S0 = 0, S1 = -1, T0 = 0, T1 = -1, Via = -1; };
 	/** rooms side by side along a band, W tiles of it (more when it grows into what is left); Seg: the band's segment it wants (-1 any) */
-	struct FRDSvcUnit23 { TArray<FRDSvcRm23> Rms; int32 W = 1; bool bGrow = false; int32 Weight = 1; int32 Seg = -1; };
+	struct FRDSvcUnit23 { TArray<FRDSvcRm23> Rms; int32 W = 1; bool bGrow = false; int32 Weight = 1; int32 Seg = -1;
+		/** its least tiles: in a band one tile deep it takes as many along (a barracks room of two beds: one tile held one, round e23) */
+		int32 MinArea = 0; };
 
 	FRDSvcUnit23 RDSvcOne23(const TCHAR* Name, uint8 PlanRole, int32 W, int32 Weight, bool bGrow = false, int32 Seg = -1)
 	{
@@ -163,7 +165,7 @@ bool ARDSection::FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23&
 		C.OpenName = TEXT("corridor"); C.OpenRole = PR23_Corridor; C.PlanName = TEXT("barracks1");
 		C.BackU.Add(RDSvcOne23(TEXT("latrine"), PR23_Latrine, 1, 25));
 		C.BackU.Add(RDSvcOne23(TEXT("showers"), PR23_Showers, 1, 25));
-		for (int32 K = 0; K < 8; ++K) C.BackU.Add(RDSvcOne23(TEXT("#room"), PR23_Dorm, 1, 10));
+		for (int32 K = 0; K < 8; ++K) { C.BackU.Add(RDSvcOne23(TEXT("#room"), PR23_Dorm, 1, 10)); C.BackU.Last().MinArea = 2; }
 		if (bEntry)
 		{
 			C.FrontU.Add(RDSvcOne23(TEXT("day room"), PR23_DayRoom, 2, 25));
@@ -172,7 +174,7 @@ bool ARDSection::FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23&
 			C.bDeskEntry = true;
 		}
 		else C.DormBase = 201;
-		for (int32 K = 0; K < 8; ++K) C.FrontU.Add(RDSvcOne23(TEXT("#room"), PR23_Dorm, 1, 10));
+		for (int32 K = 0; K < 8; ++K) { C.FrontU.Add(RDSvcOne23(TEXT("#room"), PR23_Dorm, 1, 10)); C.FrontU.Last().MinArea = 2; }
 		C.NeedDorms = 2;
 		C.Cr0s = { 2, 3 }; C.Fds = { 2, 3, 1 }; C.Sides = { 0, 1 }; C.LobbyMin = 2;
 		break;
@@ -209,7 +211,7 @@ bool ARDSection::FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23&
 			}
 		}
 		// (the segments: each a run of a band, filled from one end; 0 back, 1 front, 2 left, 3 right)
-		struct FSeg { int32 Band = 0, Lo = 0, Hi = 0, Dir = 1, Taken = 0; TArray<int32> Us; };
+		struct FSeg { int32 Band = 0, Lo = 0, Hi = 0, Dir = 1, Taken = 0; TArray<int32> Us, Ws; };
 		TArray<FSeg> Segs;
 		auto AddSeg = [&](int32 Band, int32 Lo, int32 Hi, int32 Dir) { if (Hi <= Lo) return; FSeg Sg; Sg.Band = Band; Sg.Lo = Lo; Sg.Hi = Hi; Sg.Dir = Dir; Segs.Add(Sg); };
 		const int32 Sb0 = Pb.bCore ? 4 : 0;
@@ -246,15 +248,17 @@ bool ARDSection::FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23&
 			const FRDSvcUnit23& U = *All[Ui];
 			auto FreeOf = [&](int32 I) { return Segs[I].Hi - Segs[I].Lo - Segs[I].Taken; };
 			int32 Pick = -1;
-			if (U.Seg >= 0 && S0 + U.Seg < S1 && FreeOf(S0 + U.Seg) >= U.W) Pick = S0 + U.Seg;
+			// (its width in a segment: its own, or more where its band is too shallow for its least tiles)
+			auto NeedIn = [&](int32 I) { const int32 Dp = FMath::Max(1, DepthOf(Segs[I].Band)); return FMath::Max(U.W, (U.MinArea + Dp - 1) / Dp); };
+			if (U.Seg >= 0 && S0 + U.Seg < S1 && FreeOf(S0 + U.Seg) >= NeedIn(S0 + U.Seg)) Pick = S0 + U.Seg;
 			if (Pick < 0)
 			{
 				// (else the segment with the most room left)
 				int32 BestFree = -1;
-				for (int32 J = S0; J < S1; ++J) { const int32 Fr = FreeOf(J); if (Fr >= U.W && Fr > BestFree) { BestFree = Fr; Pick = J; } }
+				for (int32 J = S0; J < S1; ++J) { const int32 Fr = FreeOf(J); if (Fr >= NeedIn(J) && Fr > BestFree) { BestFree = Fr; Pick = J; } }
 			}
 			if (Pick < 0) return false;
-			Segs[Pick].Us.Add(Ui); Segs[Pick].Taken += U.W;
+			const int32 Wn = NeedIn(Pick); Segs[Pick].Us.Add(Ui); Segs[Pick].Ws.Add(Wn); Segs[Pick].Taken += Wn;
 			return true;
 		};
 		TArray<int32> Over;
@@ -287,7 +291,7 @@ bool ARDSection::FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23&
 			for (int32 I = 0; I < Sg.Us.Num(); ++I)
 			{
 				const FRDSvcUnit23& U = *All[Sg.Us[I]];
-				const int32 Wu = U.W + (I == GrowI ? Extra : 0);
+				const int32 Wu = Sg.Ws[I] + (I == GrowI ? Extra : 0);
 				const int32 S0u = Sg.Dir > 0 ? Pos : Pos - Wu;
 				Pos += Sg.Dir > 0 ? Wu : -Wu;
 				TArray<int32> GotI; GotI.Init(-1, U.Rms.Num());
@@ -948,7 +952,7 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 					if (Beds >= 2) break;
 					float U, V, Th;
 					if (!WallPos(BedNm, Sl.Key, Sl.Value, Off, U, V, Th) || !Kit.Against(BedNm, Sl.Key, Sl.Value, Off, 0.f)) continue;
-					Log(TEXT("Bed"), TEXT("against"), U, V); ++Beds;
+					Log(BedNm, TEXT("against"), U, V); ++Beds;          // (by the piece laid: the test tells the single from the double)
 					if (bSingle && Generator->bTown) { FTownBed Bd; Bd.At = PlanW(U, V); Bd.Yaw = PlanYaw23(B, P, Th); Bd.Bld = BI; TownBeds.Add(Bd); }
 				}
 			}
@@ -973,6 +977,25 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 			TableChairs(TEXT("Heaven.LunchTable23"), 4);
 			OnWalls(TEXT("Heaven.Svc23.Vending"), 1, true, { 0.7f, -0.7f });
 			OnWalls(TEXT("Heaven.SofaSmall23"), 1, true, { 0.f });
+			// (the two soldiers not at the CQ desk: in the day room, on its free floor (posted at the building's middle they stood in the one-tile
+			// corridor: round e23's walks to rooms 108 and 112 stopped against them 5 and 8 m short))
+			if (K == 0)
+			{
+				int32 Nth = 1;
+				for (const FIntPoint& T : Tiles)
+				{
+					if (Nth > 2) break;
+					if (T == DoorT) continue;
+					for (const FVector2D& Of : { FVector2D(0.f, 0.f), FVector2D(80.f, 80.f), FVector2D(-80.f, -80.f), FVector2D(80.f, -80.f), FVector2D(-80.f, 80.f) })
+					{
+						const FVector2D Q = TileC(T) + Of;
+						const FBox2D Bx(Q - FVector2D(45.f), Q + FVector2D(45.f));
+						if (!Kit.Inside(Bx, Wd) || Kit.Used.ContainsByPredicate([&](const FBox2D& Ub) { return Ub.Intersect(Bx); })) continue;
+						if (PostAt(ERDTownRole::Soldier, Nth, PlanW(Q.X, Q.Y), PlanYaw23(B, P, 0.f))) { Kit.Used.Add(Bx); Log(TEXT("Soldier"), TEXT("post"), Q.X, Q.Y); }
+						++Nth; break;
+					}
+				}
+			}
 		}
 		else if (Rm.Role == PR23_Laundry)
 		{
