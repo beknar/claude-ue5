@@ -12987,7 +12987,8 @@ def slab_check23(sl, walks_max):
 def step_slabs23():
     """the list of 2026-12-03 (the second), PR 2: "in brokenspire, in some of the burned down/broken houses, there are flat black slabs with a
     shimmering exterior that the player can walk through ... these slabs should have a collision layer" (RD/RDList23b.cpp). Brokenspire built
-    Immersive on its seed (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
+    Immersive on its seed, or on the next of a few seeds until three burned houses have pieces (the integrated plans' town had 4, then 1;
+    put back to its own seed after) (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
     (Town.CharredBeam) listed with their boxes; close pictures of each kind at noon, named by kind (slabs23_<kind>_<n>: which is the user's
     slab is read from them); in the five burned houses with the most (all of them if the town has fewer, three at least), every boxed one is met by her capsule swept at its middle from eight ways
     (its own box from one way at least, no way through to its middle) and every one without a box is on a lane, a doorway or a stair; she is
@@ -13005,19 +13006,27 @@ def step_slabs23():
             elif calm is None: calm = time.time()
             elif time.time() - calm > 2.0: break
             yield from rwait(0.5); refresh()
-    walks = []
+    walks = []; seed_used = [seed0]
     try:
-        set_structures17(0); g.rebuild_town(seed0); yield from rwait(3.0); yield from built23(); g = G["gen"]
-        S = section()
-        summ, sl = slabs23(S); res["summary"] = summ
-        # ---- the burned houses and what lies in each
-        burnt = [b for b in blds() if b["kind"] == "home" and b["state"] == 1]
-        res["burned_houses"] = len(burnt)
-        inb = {}
-        for s in sl:
-            bi = S.town_building_at(s["c"])
-            inb.setdefault(bi, []).append(s)
-        bset = {b["i"] for b in burnt}
+        set_structures17(0)
+        # (the share of burned homes is the plan's draw: a seed with fewer than three burned houses holding pieces is passed for the next)
+        res["seeds"] = []
+        for k in range(6):
+            sd = seed0 if k == 0 else (seed0 + 7919 * k) % 2147483647
+            g.rebuild_town(sd); yield from rwait(3.0); yield from built23(); g = G["gen"]
+            S = section()
+            summ, sl = slabs23(S); res["summary"] = summ
+            # ---- the burned houses and what lies in each
+            burnt = [b for b in blds() if b["kind"] == "home" and b["state"] == 1]
+            res["burned_houses"] = len(burnt)
+            inb = {}
+            for s in sl:
+                bi = S.town_building_at(s["c"])
+                inb.setdefault(bi, []).append(s)
+            bset = {b["i"] for b in burnt}
+            nb = sum(1 for b in burnt if inb.get(b["i"]))
+            res["seeds"].append([sd, len(burnt), nb]); seed_used[0] = sd
+            if nb >= 3: break
         res["laid_in_burned"] = sum(len(v) for k, v in inb.items() if k in bset)
         res["laid_elsewhere"] = sum(len(v) for k, v in inb.items() if k not in bset)
         five = sorted([b for b in burnt if inb.get(b["i"])], key=lambda b: -len(inb[b["i"]]))[:5]
@@ -13068,7 +13077,7 @@ def step_slabs23():
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         quiet(False)
-    if cv0 != 0:
+    if cv0 != 0 or seed_used[0] != seed0:
         set_structures17(cv0)
         try: G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built23()
         except Exception: pass
