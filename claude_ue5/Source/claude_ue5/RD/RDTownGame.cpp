@@ -906,6 +906,13 @@ void ARDDungeonGenerator::SpawnTownPeople()
 			for (int32 J = 0; J < Townsfolk.Num(); ++J)
 				if (Townsfolk[J].Name == Want && Townsfolk[J].Town == StallsHere21 && Townsfolk[J].Mesh) { Dk = J; break; }
 		}
+		// (the list of 2026-12-03b: a market's trader its own def where the city has one (Heaven's "Market23", 961 vendors), not the
+		// town's one trader the kiosks fell back to; counted as before, so no other post changes)
+		else if (Po.Role == ERDTownRole::Trader && S->TownBlds.IsValidIndex(Po.Bld) && S->TownBlds[Po.Bld].Kind == TK_Store)
+		{
+			const int32 Mk = MarketKeeper23();
+			if (Mk >= 0) Dk = Mk;
+		}
 		if (!S->IsWalkable(T0) && !bStallKeeper && !Po.bKeepAt22)
 			for (int32 Rr = 1; Rr <= 4; ++Rr)
 			{

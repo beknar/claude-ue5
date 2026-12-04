@@ -14623,3 +14623,87 @@ def step_services23():
 
 
 STEPS["services23"] = step_services23
+
+
+# ================================================================================================ the list of 2026-12-03b, PR 10: Heaven's square vendors
+def step_vendors23():
+    """the list of 2026-12-03b: "in heaven, all of the vendors in the town square have the same name and model. change this so that the
+    vendors differ in look, name and goods sold. the names should match the gender of the model" (961 vendors, RD/RDList23j.cpp): in
+    Heaven the twelve kiosks' keepers: twelve, each its kiosk's (Stall20_<trade> of "Heaven.Stalls", the keeper the stand names), twelve
+    names (vendors23.json's for the trade), twelve looks (the body and every slot's material as drawn, dyed), each keeper's body its look's
+    and its name's gender its look's (the json's: the look's gender is judged by eye in 961 lineup's pictures, no test reads it); each
+    keeper's goods its trade's (its stand's stock all of the trade, none empty, no two stands' alike; F at the stand opens that stand's
+    store and the store's title names the keeper); the market's trader its own (Market23: its name and look none of the twelve's).
+    Pictures of each kiosk with its keeper and of the square."""
+    g = G["gen"]; res = {}; quiet(True)
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt")
+    J23 = json.load(open(os.path.join(src, "list23", "vendors23.json"), encoding="utf-8"))
+    looks = {l["look"]: l for l in J23["looks"]}
+    mesh_of = {c["look"]: c["mesh"].split("/")[-1] for c in J23["candidates"]}
+    by_trade = {int(v["trade"]): v for v in J23["vendors"]}
+    try:
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Heaven" and st[3] == "1"): yield from to_town("Heaven")
+        refresh(); g = G["gen"]; yield from rwait(3.0)
+        kp = [str(x).split("|") for x in g.get_stall_keepers20()]
+        res["keepers"] = len(kp)
+        res["towns"] = sorted({k[7] for k in kp if len(k) > 7})
+        res["defs_ok"] = all(k[2] == "Stall20_%s" % k[0] for k in kp)
+        res["names"] = {k[0]: k[4] for k in kp}
+        res["names_distinct"] = len({k[4] for k in kp})
+        res["names_json"] = all(int(k[0]) in by_trade and k[4] == by_trade[int(k[0])]["name"] for k in kp)
+        lk = [k[3] + "|" + k[6] for k in kp if len(k) > 7]
+        res["looks_distinct"] = len(set(lk))
+        res["dyed"] = sum(1 for k in kp if len(k) > 6 and "MI_V23_" in k[6])
+        # (each keeper's body its look's, its name's gender its look's)
+        res["body_bad"] = [[k[0], k[3], mesh_of.get(by_trade[int(k[0])]["look"])] for k in kp if int(k[0]) in by_trade and k[3] != mesh_of.get(by_trade[int(k[0])]["look"])]
+        res["gender_bad"] = [[t, v["name"], v["gender"], looks.get(v["look"], {}).get("gender")] for t, v in by_trade.items() if v["gender"] != looks.get(v["look"], {}).get("gender")]
+        res["genders"] = {k[0]: looks[by_trade[int(k[0])]["look"]]["gender"] for k in kp if int(k[0]) in by_trade}
+        # (the goods: each stand's stock its trade's; F there opens that stand's store, whose title names its keeper)
+        stands = stalls17(); res["stands"] = len(stands)
+        res["stores"] = []; stocks = {}
+        kp_at = {int(k[1]): k for k in kp}
+        for s in sorted(stands, key=lambda x: x["trade"]):
+            t = s["trade"]
+            tier, anyfit, stock = stall_stock17(t)
+            stocks[t] = frozenset(x["item"] for x in stock)
+            k = kp_at.get(s["keeper"])
+            r = {"trade": t, "keeper_is_its": bool(k) and int(k[0]) == t, "stock": len(stock), "not_its": [x["item"] for x in stock if not x["sold"]][:4]}
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            put(V(s["at"].x + f_.x * 170.0, s["at"].y + f_.y * 170.0, s["at"].z), yaw=s["yaw"] + 180.0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3); shot(f"vendors23_t{t}", "1280x720"); yield from rwait(0.8); G["pawn"].set_actor_hidden_in_game(False)
+            g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.4)
+            r["panel"] = str(g.get_town_panel()); r["store_stall"] = g.get_store_stall17(); r["title"] = str(g.get_town_title21())
+            r["title_names_keeper"] = bool(k) and k[4] in r["title"]
+            try: g.close_town_panel()
+            except Exception: pass
+            yield from rwait(0.3)
+            res["stores"].append(r)
+        res["stocks_distinct"] = len(set(stocks.values()))
+        yield from stalls17_picture("Heaven23", stands)
+        # (the market's trader: its own def, a name and a look of none of the twelve)
+        mk = [str(x).split("|") for x in g.get_market_keepers23()]
+        res["market"] = [m[2:6] + [m[7]] for m in mk]
+        res["market_ok"] = (len(mk) >= 1 and all(m[2] == "Market23" and m[7] == "Heaven.Stalls" and m[4] == J23["market"]["name"] for m in mk)
+                            and not any(m[4] in {k[4] for k in kp} for m in mk) and not any((m[3] + "|" + m[6]) in set(lk) for m in mk)
+                            and J23["market"]["gender"] == looks.get(J23["market"]["look"], {}).get("gender")
+                            and all(m[3] == mesh_of.get(J23["market"]["look"]) for m in mk))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["gen"].close_town_panel()
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    stores_ok = len(res.get("stores", [])) == 12 and all(r["keeper_is_its"] and r["stock"] > 0 and not r["not_its"] and r["panel"] == "store"
+                                                        and r["store_stall"] == r["trade"] and r["title_names_keeper"] for r in res["stores"])
+    ok = ("error" not in res and res.get("keepers") == 12 and res.get("towns") == ["Heaven.Stalls"] and res.get("defs_ok") and res.get("names_distinct") == 12
+          and res.get("names_json") and res.get("looks_distinct") == 12 and res.get("dyed") == 12 and not res.get("body_bad") and not res.get("gender_bad")
+          and res.get("stands") == 12 and stores_ok and res.get("stocks_distinct") == 12 and res.get("market_ok"))
+    step_result("vendors23", ok, **res)
+
+
+STEPS["vendors23"] = step_vendors23
