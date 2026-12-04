@@ -847,9 +847,9 @@ int32 ARDSection::HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) con
 	return -1;
 }
 
-bool ARDSection::NoBed23(int32 Hb, ERDTownRole Role) const
+bool ARDSection::NoBed23(int32 Hb, ERDTownRole TownRl) const
 {
-	return Role == ERDTownRole::Drunk && TownBlds.IsValidIndex(Hb) && TownBlds[Hb].Kind == TK_Tavern && Plans23.Contains(Hb);
+	return TownRl == ERDTownRole::Drunk && TownBlds.IsValidIndex(Hb) && TownBlds[Hb].Kind == TK_Tavern && Plans23.Contains(Hb);
 }
 
 TArray<FString> ARDSection::GetHomes23(int32 BI) const

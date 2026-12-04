@@ -512,7 +512,7 @@ public:
 	int32 HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) const;
 	/** one who sleeps in none of its building's beds: the planned hotel's drunk (its lying clip lay 30 cm over a mattress and half off it:
 	 *  heaven16_sleep, sleep10), on a bedroll by the bar */
-	bool NoBed23(int32 Hb, ERDTownRole Role) const;
+	bool NoBed23(int32 Hb, ERDTownRole TownRl) const;
 	/** the apartment buildings' households: a household a unit (up to rd.AptHouseholds23 a building), their posts in its corridor (PlanHouseholds) */
 	void UnitHouseholds23();
 	int32 TownAptHouseholds23 = 0;
