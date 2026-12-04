@@ -13944,7 +13944,8 @@ def surf23_textured(path):
     try:
         m = unreal.load_object(None, path)
         par = m.get_editor_property("parent") if isinstance(m, unreal.MaterialInstance) else None
-        return bool(par and par.get_name() == "M_HV_Surface22")
+        # (the ceiling's instance stands on M_HV_Surface23Ceil, the master's copy with the face's own normal: round g23)
+        return bool(par and par.get_name() in ("M_HV_Surface22", "M_HV_Surface23Ceil"))
     except Exception:
         return False
 
@@ -14083,9 +14084,22 @@ def step_interior23():
                  "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
                  "floor_box": [round(x, 3) for x in fb] if fb else None, "floor_spot": spot, "z0": z0, "pitch": pitch,
                  "cam_over_floor": round(cam.z - z0, 1) if cam else None, "reads": []}
+            # (the ceiling 3.5 m ahead, where it projects (round g23: the boards drew black); none when it is out of the picture)
+            cb = None
+            r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(at.x + ix * 350.0, at.y + iy * 350.0, z0 + 262.0), False)
+            ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+            vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+            if ok_ and sp is not None and vp.x > 2:
+                u_, w_ = sp.x / vp.x, sp.y / vp.y
+                if ROOM23[0] + 0.04 < u_ < ROOM23[2] - 0.04 and 0.03 < w_ < 0.5: cb = (u_ - 0.03, w_ - 0.025, u_ + 0.03, w_ + 0.025)
+            v["ceil_box"] = [round(x, 3) for x in cb] if cb else None
+            # (round g23: the first picture came at 1 frame a second with the door still swinging and the light still settling: the floor read 186,
+            # 199, 204 in the three: 4 s more before the first)
+            yield from rwait(4.0)
             for k in range(3):
                 p_ = yield from shot_file19(f"interior23_{tag}_{want}_{k}")
                 if not p_: v["reads"].append({"pic": None}); continue
+                if cb: v.setdefault("ceil", []).append(png_measure(p_, {"c": cb})["c"][0])
                 lum, step = png_measure(p_, {"floor": fb})["floor"] if fb else (None, None)
                 cl, ch = png_clip23(p_, box=ROOM23)
                 v["reads"].append({"pic": os.path.basename(p_), "floor": lum, "step": step, "grain": round(step / max(lum, 1.0), 4) if lum is not None else None,
@@ -14175,7 +14189,11 @@ def step_interior23():
         v["clipped_spread"] = round(sp_, 5)
         v["clipped_ok"] = c_on <= c_off + sp_ and max(r["clipped"] for r in ron) < 0.02
         v["floor_ok"] = max(f_on) < min(f_off)
-        v["ok"] = laid_on and laid_off and v["grain_ok"] and v["clipped_ok"] and v["floor_ok"]
+        # (the ceiling not black: its brightness at least half the old white underside's where both pictures hold it (round g23))
+        ce_on, ce_off = on.get("ceil") or [], off.get("ceil") or []
+        v["ceiling"] = [round(sum(ce_on) / len(ce_on), 1) if ce_on else None, round(sum(ce_off) / len(ce_off), 1) if ce_off else None]
+        v["ceiling_ok"] = not ce_on or not ce_off or sum(ce_on) / len(ce_on) >= 0.5 * sum(ce_off) / len(ce_off)
+        v["ok"] = laid_on and laid_off and v["grain_ok"] and v["clipped_ok"] and v["floor_ok"] and v["ceiling_ok"]
         verdict[want] = v
     res["verdict"] = verdict
     ok = "error" not in res and len(verdict) == 3 and all(v["ok"] for v in verdict.values())

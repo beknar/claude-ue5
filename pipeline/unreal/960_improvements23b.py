@@ -85,6 +85,9 @@ SZ = "/Game/SilentZonePack/Assets/T/"
 OE = "/Game/Office_Environment/Textures/Tileable/"
 def _sz_floor(v): return (SZ + f"T_FloorTile_v{v}_BaseColor", SZ + f"T_FloorTile_v{v}_Normal", SZ + f"T_FloorTile_v{v}_OcculusionRoughnessMetallic")
 CARPET = ("/Game/UndergroundBunker/Textures/T_Carpet_BC", "/Game/UndergroundBunker/Textures/T_Carpet_N", "/Game/UndergroundBunker/Textures/T_Carpet_ORM")
+AH = "/Game/AmericanSuburbanHouseEnvironment/Content/AmericanHouse/Textures/"
+VARNISHED = (AH + "Wood_Planks/T_varnished_wood_BC", AH + "Wood_Planks/T_varnished_wood_N", AH + "Wood_Planks/T_varnished_wood_f_ORM")
+HERRINGBONE = (AH + "Wood/T_double_herringbone_wood_parquet_BC", AH + "Wood/T_double_herringbone_wood_parquet_N", AH + "Wood/T_double_herringbone_wood_parquet_ORM")
 PLANKS = (OE + "MT00603-Wood/T_MT00603-Wood_Planks_basecolor", OE + "MT00603-Wood/T_MT00603-Wood_Planks_normal", OE + "MT00603-Wood/T_MT00603_Wood_Planks_ORME")
 BROWN = (OE + "MT00026-Clean_Brown_Wood/T_MT00026-Clean_Brown_Wood_BaseColor", OE + "MT00026-Clean_Brown_Wood/T_MT00026-Clean_Brown_Wood_Normal",
          OE + "MT00026-Clean_Brown_Wood/T_MT00026-Clean_Brown_Wood_ORME")
@@ -104,8 +107,11 @@ FLOORS23 = {"TileWhite": ([_sz_floor(1), _sz_floor(2), _sz_floor(3), _sz_floor(4
             "CarpetTaupe": ([CARPET], 150.0, (0.30, 0.26, 0.23), 0.9),
             # (round f23: the light planks read 214 of 255 under the fixed exposure, 15 under the old white floor, washed out (grain 0.004, the
             # tiles 0.037 at 197): both woods a step darker, toward oak and walnut)
-            "WoodLight": ([PLANKS, BROWN], 220.0, (0.38, 0.27, 0.16), 0.65),
-            "WoodNatural": ([BROWN, PLANKS], 220.0, (0.24, 0.15, 0.08), 0.65),
+            # (round g23: Office_Environment's planks (MT00603) read a grain of 0.006 to 0.009 in the home, the shop's tiles 0.040 and the office's
+            # carpet 0.037 in the same round and light: a pale, low-contrast texture. The suburban house pack's varnished floor planks and its
+            # herringbone parquet first)
+            "WoodLight": ([VARNISHED, PLANKS, BROWN], 200.0, (0.38, 0.27, 0.16), 0.65),
+            "WoodNatural": ([HERRINGBONE, BROWN, PLANKS], 160.0, (0.24, 0.15, 0.08), 0.65),
             "Terrazzo": ([TERRAZZO, _sz_floor(1)], 200.0, (0.55, 0.53, 0.50), 0.6),
             "TileDark": ([_sz_floor(4), _sz_floor(2), _sz_floor(1)], 120.0, (0.10, 0.10, 0.11), 0.6),
             "Concrete": ([_conc("A"), _conc("B")], 300.0, (0.33, 0.33, 0.32), 0.8)}
@@ -248,6 +254,20 @@ def surface23(name, spec, ref):
     return m, line
 
 
+def ceiling_master23():
+    """M_HV_Surface23Ceil: M_HV_Surface22 copied (its parameters the same), its normal the face's world normal (VertexNormalWS) instead of the
+    world-aligned normal map, compiled; made again each run (no level uses it but through the ceiling's instance)"""
+    path = f"{S23}/M_HV_Surface23Ceil"
+    if not eal.does_asset_exist(path): eal.duplicate_asset(hk.HV + "/M_HV_Surface22", path)
+    m = unreal.load_asset(path); assert m, ("no copy", path)
+    vn = MEL.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -450, 150)
+    assert MEL.connect_material_property(vn, "", unreal.MaterialProperty.MP_NORMAL), "960 surfaces: the ceiling master's normal not connected"
+    MEL.recompile_material(m); eal.save_loaded_asset(m, only_if_is_dirty=False)
+    st = MEL.get_statistics(m)
+    assert st.num_pixel_shader_instructions > 0, "M_HV_Surface23Ceil did not compile"
+    return m
+
+
 def open_map23():
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
     w = ues.get_editor_world()
@@ -272,6 +292,13 @@ def surfaces():
     for k, spec in PAINTS23.items():
         mats["Paint." + k], line = surface23("Paint_" + k, spec, ref); REPORT.append("surfaces: paint " + line)
     mats["Ceil23"], line = surface23("Ceiling", CEIL23, ref); REPORT.append("surfaces: ceiling " + line)
+    # (round g23: the ceiling boards drew black where the old slab's underside was lit white (bs_g23c_interior23_on_home_*: the walls and floors
+    # lit, every downward face of M_HV_Surface22 dark): the world-aligned normal of a face looking down points up. The ceiling's instance takes a
+    # copy of the master whose normal is the face's own (its texture's colour and roughness kept))
+    cm = ceiling_master23()
+    MEL.set_material_instance_parent(mats["Ceil23"], cm); MEL.update_material_instance(mats["Ceil23"]); eal.save_loaded_asset(mats["Ceil23"], only_if_is_dirty=False)
+    assert mats["Ceil23"].get_editor_property("parent") == cm, "960 surfaces: the ceiling's instance not on M_HV_Surface23Ceil"
+    REPORT.append(f"surfaces: the ceiling on {cm.get_name()} (its normal the face's own)")
     # ---- the dimmed lit face, and the lamps' meshes copied with it
     pn = f"{S23}/MI_HV_LightPanel23"
     if not eal.does_asset_exist(pn): AT.create_asset("MI_HV_LightPanel23", S23, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
