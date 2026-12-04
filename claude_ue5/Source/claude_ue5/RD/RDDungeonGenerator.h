@@ -3619,6 +3619,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetSeaStall21(int32 Trade) const;
 	/** the list of 2026-12-01, PR 8: the town of the stands' keepers' defs here ("<the city>.Stalls") */
 	FString StallsTown21() const;
+	/** the list of 2026-12-03b, PR 10 (RDList23j.cpp, 961 vendors): the market's own trader here, the def "Market23" of "<the city>.Stalls"
+	 *  (-1: none, or rd.Vendors23 0: the town's trader as before) */
+	int32 MarketKeeper23() const;
+	/** tests: the traders of the town's markets (a store's keeper, no stand's), as GetStallKeepers20's lines with the building first:
+	 *  "<building>|<index in TownPeople>|<def>|<body drawn>|<title>|<calling>|<materials drawn>|<def's town>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetMarketKeepers23() const;
 	static FString StallName17(int32 Trade, bool bModern);
 	static FString StallBody17(int32 Trade);
 	/** the trade of the stand nearest a point within R (-1: none), and where it stands */

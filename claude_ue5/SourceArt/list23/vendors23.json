@@ -1,0 +1,52 @@
+{
+ "_about": "the list of 2026-12-03b, PR 10 (docs/improvements23_plan.md): 'in heaven, all of the vendors in the town square have the same name and model. change this so that the vendors differ in look, name and goods sold. the names should match the gender of the model.' Heaven's twelve kiosk keepers (RDList17b.cpp's twelve trades, their modern names) and the market's owner, as 'Heaven.Stalls' defs (Stall20_<trade>, Market23) made by 961 vendors on the two modern NPC packs Heaven's people use (NPC_Distopia, NPC_Old_gangster: the NPC skeleton and their own clips), each look a body with its clothes and hair dyed (961's dye, as 953 peasants'), none alike. 'gender' of a look is read from the pack's 256 px editor thumbnail and is UNVERIFIED until judged in 961 lineup's pictures (v23_<look>_front.png); a vendor's 'gender' is its name's and must equal its look's (961 asserts it, 884 vendors23 checks it). Change a look's gender here after judging, and the vendor's name with it.",
+ "candidates": [
+  {"look": "D01", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_01"},
+  {"look": "D02", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_02"},
+  {"look": "D03", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_03"},
+  {"look": "D04", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_04"},
+  {"look": "D05", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_05"},
+  {"look": "D06", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_06"},
+  {"look": "D07", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_07"},
+  {"look": "D08", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_08"},
+  {"look": "D09", "mesh": "/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_09"},
+  {"look": "OG01", "mesh": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_01"},
+  {"look": "OG02", "mesh": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_02"},
+  {"look": "OG03", "mesh": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_03"},
+  {"look": "OG04", "mesh": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_04"},
+  {"look": "OG05", "mesh": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_05"},
+  {"look": "OG06", "mesh": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_06"}
+ ],
+ "dyes": {"navy": [0.07, 0.1, 0.28], "charcoal": [0.13, 0.13, 0.14], "khaki": [0.5, 0.44, 0.28], "burgundy": [0.42, 0.07, 0.1], "olive": [0.3, 0.33, 0.14], "teal": [0.08, 0.36, 0.38], "mustard": [0.7, 0.52, 0.1], "slate": [0.3, 0.37, 0.48], "coral": [0.78, 0.32, 0.24], "forest": [0.1, 0.3, 0.14], "sand": [0.62, 0.55, 0.42], "plum": [0.36, 0.14, 0.36], "denim": [0.2, 0.3, 0.5], "white": [0.45, 0.45, 0.44], "hivis": [0.9, 0.42, 0.04], "red": [0.62, 0.08, 0.06], "brown": [0.32, 0.2, 0.11]},
+ "hairs": {"black": [0.05, 0.04, 0.035], "brown": [0.2, 0.11, 0.05], "auburn": [0.42, 0.15, 0.06], "blond": [0.72, 0.56, 0.3], "grey": [0.52, 0.52, 0.52], "platinum": [0.8, 0.78, 0.72]},
+ "looks": [
+  {"look": "D01", "gender": "female", "gender_check": "unverified: thumbnail, curly hair, slight build", "dye": "white", "dye2": "teal", "hair": "black"},
+  {"look": "D02", "gender": "female", "gender_check": "unverified: thumbnail, long hair, slight build", "dye": "slate", "dye2": "mustard", "hair": "auburn"},
+  {"look": "D03", "gender": "female", "gender_check": "unverified: thumbnail, hair gathered up, slight build (the least sure of the women)", "dye": "plum", "dye2": "coral", "hair": "platinum"},
+  {"look": "D04", "gender": "male", "gender_check": "unverified: thumbnail, short hair, broad", "dye": "olive", "dye2": "khaki", "hair": "black"},
+  {"look": "D05", "gender": "male", "gender_check": "unverified: thumbnail, short hair, broad", "dye": "red", "dye2": "charcoal", "hair": "brown"},
+  {"look": "D06", "gender": "male", "gender_check": "unverified: thumbnail, bald, broad", "dye": "hivis", "dye2": "charcoal", "hair": null},
+  {"look": "D07", "gender": "male", "gender_check": "unverified: thumbnail, short hair (the least sure of the men)", "dye": "teal", "dye2": "charcoal", "hair": "black"},
+  {"look": "D08", "gender": "female", "gender_check": "unverified: thumbnail, hair in a bun, slight build", "dye": "forest", "dye2": "sand", "hair": "blond"},
+  {"look": "OG01", "gender": "male", "gender_check": "unverified: the pack's one old man (one head), here in a suit and hat", "dye": "charcoal", "dye2": "burgundy", "hair": null},
+  {"look": "OG02", "gender": "male", "gender_check": "unverified: the pack's one old man, in a waistcoat and hat", "dye": "khaki", "dye2": "navy", "hair": null},
+  {"look": "OG03", "gender": "male", "gender_check": "unverified: the pack's one old man, in a long coat and hat", "dye": "brown", "dye2": "forest", "hair": null},
+  {"look": "OG04", "gender": "male", "gender_check": "unverified: the pack's one old man, in a cook's apron and cap", "dye": "white", "dye2": "red", "hair": null},
+  {"look": "OG05", "gender": "male", "gender_check": "unverified: the pack's one old man, in a striped shirt, braces and flat cap", "dye": "denim", "dye2": "mustard", "hair": null}
+ ],
+ "vendors": [
+  {"trade": 0, "look": "D05", "name": "Marcus Reyes", "gender": "male", "calling": "who runs the sporting goods kiosk", "lines": ["Bats, blades, anything with a grip. Heaven's gyms don't teach what's under Kratos.", "Feel the balance on that one. Lighter than it looks.", "No refunds on anything that's been used on something with teeth.", "Training gear in front, the real stuff behind the counter."]},
+  {"trade": 1, "look": "D04", "name": "Owen Calloway", "gender": "male", "calling": "who runs the outdoor outfitter's cart", "lines": ["Jackets, vests, plates sewn in the lining. Weatherproof and then some.", "Outside the shield it rains acid half the year. Dress for it.", "Try it on. The mirror's on the side of the cart.", "Layers. Always layers."]},
+  {"trade": 2, "look": "D06", "name": "Grant Okafor", "gender": "male", "calling": "the safety gear kiosk's owner", "lines": ["Riot shields, site shields, anything rated for impact.", "Certified to stop a round. Mostly.", "Hold it up, not out. Everybody holds it out.", "Hard hats are two aisles over. Kidding. I'm the only aisle."]},
+  {"trade": 3, "look": "OG01", "name": "Leonard Fisk", "gender": "male", "calling": "the jeweller", "lines": ["Every ring under this glass is real. I'd know; I've been robbed for less.", "Engraving's free. The stone isn't.", "That one hums when you wear it. Don't ask me why. Just pay.", "Keep your hands where I can see them, friend. Old habit."]},
+  {"trade": 4, "look": "D01", "name": "Priya Desai", "gender": "female", "calling": "the pharmacist at the kiosk", "lines": ["Painkillers, stimulants, the blue ones for focus. Read the label.", "Twice a day with water. Not with whatever the bar sells.", "No prescription needed past the shield's dimming.", "If it's bleeding, the clinic. If it's aching, me."]},
+  {"trade": 5, "look": "OG04", "name": "Frank Delgado", "gender": "male", "calling": "who runs the food truck", "lines": ["Hot off the grill. Don't ask what grill.", "Burger, fries, coffee strong enough to wake the dead. Pick two.", "Cash only. The card reader's been dead a week.", "You look hungry. Everybody under Kratos comes back hungry."]},
+  {"trade": 6, "look": "D02", "name": "Hannah Lind", "gender": "female", "calling": "who runs the print shop kiosk", "lines": ["Printed fresh this morning. The toner's special.", "Read it once, out loud, and it does what it says.", "Laminated copies cost extra. Worth it in the rain.", "I don't write them. I just print them. Mostly."]},
+  {"trade": 7, "look": "OG03", "name": "Arthur Pell", "gender": "male", "calling": "who keeps the bookshop's cart", "lines": ["Manuals, field guides, a few things the library won't shelve.", "Hardcovers only. Screens don't survive down there.", "That one's a first edition. So is the curse on page forty.", "Browse all you like. Bend a spine and you've bought it."]},
+  {"trade": 8, "look": "D08", "name": "Maya Torres", "gender": "female", "calling": "the herbalist", "lines": ["Grown on the rooftop gardens, dried in the sun lamps.", "Grind it, steep it, don't smoke it.", "The pharmacy sells you pills. I sell you what the pills are made of.", "Smell that? That's the real thing, not the lab's."]},
+  {"trade": 9, "look": "OG05", "name": "Earl Hutchins", "gender": "male", "calling": "who runs the hardware cart", "lines": ["Bolts, straps, glue, tape. If it broke, I've got the fix.", "Duct tape fixes everything. Everything else, I sell too.", "Bring it back in one piece and I'll buy the leftovers.", "Forty years in hardware. Never seen anything break like your gear."]},
+  {"trade": 10, "look": "D07", "name": "Kevin Zhao", "gender": "male", "calling": "the electronics kiosk's owner", "lines": ["Flashlights, lamps, batteries that actually hold a charge.", "Schematics too. Build it yourself and save the markup.", "Lithium, not alkaline. Trust me on this one.", "Everything's refurbished. Everything works. Mostly."]},
+  {"trade": 11, "look": "D03", "name": "Chloe Bennett", "gender": "female", "calling": "who runs the novelty kiosk", "lines": ["Weird stuff, sealed boxes, no questions asked.", "Open it when you need it. Not before. Not here.", "Someone found these in a crate from the facility. I just sell them.", "Gift wrap is free. The edges inside are not."]}
+ ],
+ "market": {"look": "OG02", "name": "Victor Marsh", "gender": "male", "calling": "the market's owner", "lines": ["Imported, everything. The shield lets the trucks through on schedule.", "Cash or credit. Mostly cash, these days.", "If the kiosks out front don't have it, I might. If I don't, nobody does.", "Third generation behind this counter. My grandmother opened it the year the shield went up."]}
+}
