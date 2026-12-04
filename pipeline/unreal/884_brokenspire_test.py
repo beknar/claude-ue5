@@ -13934,6 +13934,7 @@ def homes23_lines(bi):
         elif p[0] == "household": d["households"].append(V(float(p[2]), float(p[3]), 0))
         elif p[0] == "keeper": d["keeper"] = {"at": V(float(p[1]), float(p[2]), 0), "desk": V(float(p[3]), float(p[4]), 0), "front": V(float(p[5]), float(p[6]), 0), "moved": int(p[7]), "depth": float(p[8])}
         elif p[0] == "bar": d["bar"] = V(float(p[1]), float(p[2]), 0)
+        elif p[0] == "nodesk": d["nodesk"] = p[1:]
     return d
 
 
@@ -14053,7 +14054,7 @@ def step_homes23():
             v["doorway_hits"] = hits[:8]; v["doorway_hits_n"] = len(hits); v["pieces_seen"] = seen
             # ---- the hotel: F before its desk serves it
             if what == "hotel":
-                v["keeper"] = {k: (str(x) if isinstance(x, unreal.Vector) else x) for k, x in (h["keeper"] or {}).items()}; v["bar"] = h["bar"] is not None
+                v["keeper"] = {k: (str(x) if isinstance(x, unreal.Vector) else x) for k, x in (h["keeper"] or {}).items()}; v["bar"] = h["bar"] is not None; v["nodesk"] = h.get("nodesk")
                 if h["keeper"]:
                     kp = h["keeper"]
                     yaw = math.degrees(math.atan2(kp["desk"].y - kp["front"].y, kp["desk"].x - kp["front"].x))
@@ -14073,9 +14074,20 @@ def step_homes23():
                 shot(f"homes23_{what}_bedroom", "1280x720"); yield from rwait(1.2)
             G["pawn"].set_actor_hidden_in_game(False)
             res["blds"][what] = v
-        # ---- at night: who sleeps in these buildings' beds; every resident of a planned home in a bed of its home
+        # ---- at night: who sleeps in these buildings' beds; every resident of a planned home in a bed of its home. As heaven16_sleep: the evening
+        # at 20:00 (four times as fast) until no resident walks (90 s at most), then 23:00 (the first run set 23:00 straight from noon and read
+        # 12 s later: the houses' residents were still on their way home)
         put(V(d["outer"]["out"].x, d["outer"]["out"].y, 0), yaw=0.0)
-        g.set_town_hour(23.0); yield from wait(12.0); refresh()
+        g.set_town_hour(20.0); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
+        try:
+            while time.time() - t0 < 90.0:
+                yield from rwait(2.0)
+                if sum(1 for f in folk() if g.get_townsfolk(f["i"]).is_walking() and g.get_townsfolk(f["i"]).is_resident()) == 0: break
+            res["evening_s"] = round(time.time() - t0, 1)
+            g.set_town_hour(23.0); yield from rwait(3.0)
+        finally:
+            GS.set_global_time_dilation(G["w"], 1.0)
+        yield from rwait(1.0); refresh()
         sl = sleep_lines()
         planned_homes = {b["bi"] for b in houses + apts}
         night = {}
@@ -14088,6 +14100,10 @@ def step_homes23():
                                       "in_own_bed": sum(1 for f in res_in_planned if f["inbed"] and S.town_building_at(f["bed"]) == f["home"]),
                                       "without_bed": sum(1 for f in res_in_planned if not f["hasbed"])}
         res["beds_night"] = sl.get("beds")
+        # (the planned homes' residents not in a bed of their own home: where they are and what they do)
+        res["not_in_own_bed"] = [{"role": f["role"], "home": f["home"], "here": f["here"], "asleep": f["asleep"], "inbed": f["inbed"], "hasbed": f["hasbed"],
+                                  "walking": f["walking"], "act": f["act"], "bed_bld": S.town_building_at(f["bed"]) if f["hasbed"] else None}
+                                 for f in res_in_planned if not (f["inbed"] and S.town_building_at(f["bed"]) == f["home"])][:12]
         g.set_town_hour(12.0)
     except Exception as e_:
         import traceback
