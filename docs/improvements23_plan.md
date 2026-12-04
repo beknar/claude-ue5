@@ -242,7 +242,7 @@ tests then run one after another in the main tree's editor.
 - **Its review**: rooms and edges on the town's 300 cm tiles, not a 150 cm planner the town could not read; every footprint in this PR,
   PRs 8 and 9 one after the other (the plan's review).
 
-### PR 7: Heaven's interior surfaces (stage `960_improvements23b.py surfaces`) — merged, #PR7 (test_c23c, test_d23c, e23, f23, g23, h23, i23)
+### PR 7: Heaven's interior surfaces (stage `960_improvements23b.py surfaces`) — merged, #201 (test_c23c, test_d23c, e23, f23, g23, h23, i23)
 - Floors by room kind: shops and the market off-white, grey or beige tiles; offices carpet tiles in grey, beige or taupe (some light wood
   planks or off-white tiles); homes wood, tiles in kitchens and baths; the bank and clinic terrazzo or tiles; baths dark tiles; garages
   concrete. Walls inside lined with their own surface (white, off-white, light grey, beige / greige paint at a roughness of 0.85 and a
@@ -262,7 +262,7 @@ tests then run one after another in the main tree's editor.
   House pack's varnished planks (WoodLight (0.38, 0.27, 0.16), WoodNatural (0.24, 0.15, 0.08)), grain 0.0422; the acoustic boards
   drew black, so the ceiling is on a copy of the master with the face's own normal (`M_HV_Surface23Ceil`); the test shuts her
   building's door before the pictures (its leaf moved the camera's boom) and searches the pitch twice. The office passes (grain
-  0.038); the shop's picture framing is still being fixed.
+  0.038). k23 (`l23-int` `6e512cf`): the pictures through a camera of the test's own (`SetTestView23`, 90 cm in from the door, 170 cm up, pitch -25, the door shut), the same view in every setting (her boom's camera had been stopped by a shop's checkout and gondolas and by a door's leaf); `interior23` passes: floor grain with the surfaces on against off, shop 0.034 / 0.001, office 0.038 / 0.001, home 0.042 / 0.001; the clipped share at or under the old; the floor darker (shop 199 / 231, office 211 / 239, home 117 / 230). The ceiling's brightness was measured in i23 (home 88 against 69, office 215 against 231): the final view at -25 does not hold it.
 - **Its review**: no exposure cap; the lights, glows and albedos are the levers, measured with the exposure fixed (the plan's review).
 
 ### PR 8: Heaven's homes, apartments and hotel (after PR 6; stage `959 homes`) — merged, #198 (test_c23b, test_d23b, e23, f23, g23)
@@ -315,7 +315,7 @@ tests then run one after another in the main tree's editor.
   look. Passed in g23.
 - **Its review**: written beside PRs 6 to 9, data and a stage (the plan).
 
-### PR 11: Heaven's keepers sleep at home (after PR 8; no stage) — merged, #PR11 (test_d23d, e23, f23, g23)
+### PR 11: Heaven's keepers sleep at home (after PR 8; no stage) — merged, #202 (test_d23d, e23, f23, g23)
 - A keeper whose workplace is no home (shops, the market, the bank, the gear shop, the clinic, the kiosks) is given a night home: a free
   bed in an apartment or a house, else a hotel room; it walks there at closing (19:00) and back at 6:30; no bed or bedroll is made at a
   shop or a kiosk post (`AssignTownBeds`, `AddTownBedroll21` skipped for them in Heaven). The innkeeper stays at the hotel and serves at
@@ -340,7 +340,7 @@ tests then run one after another in the main tree's editor.
 ## The test rounds
 
 On `l23-int`, every step of the eleven PRs in one round each: e23 13 failures, f23 4, g23 (`28a0aa9`) every step passed but
-`interior23`'s home floor grain (0.0063 against 0.02); h23 and i23 `interior23` again after PR 7's fixes (above).
+`interior23`'s home floor grain (0.0063 against 0.02); h23, i23 and k23 `interior23` again after PR 7's fixes (above): k23 passes.
 
 ## The order and what runs at once
 
