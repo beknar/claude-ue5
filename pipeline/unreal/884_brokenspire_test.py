@@ -13054,7 +13054,12 @@ def step_pews23():
         if not G["gen"].save_game_now("pews23", "test", ""): raise RuntimeError("save_game_now refused")
         G["gen"].load_game_from("pews23")
         t0 = time.time()
-        while time.time() - t0 < 40 and unreal.SystemLibrary.is_valid(old): yield
+        def gone(o):
+            # (the old generator's handle after the load: IsValid on it raises "Cannot nativize" once its object is gone (d23a))
+            try: return not unreal.SystemLibrary.is_valid(o)
+            except Exception: return True
+        while time.time() - t0 < 40 and not gone(old): yield
+        old = None
         yield from until_loaded(150); refresh()
         r_ = yield from built(); refresh()          # (every world, generator and pawn read anew after the load: the ones held before are gone)
         return r_
