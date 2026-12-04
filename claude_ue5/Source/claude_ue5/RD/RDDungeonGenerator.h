@@ -2092,6 +2092,32 @@ public:
 	 *  refused|most cells expanded" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List22") TArray<FString> GetVillageSpots22(const FString& Village) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetVillageTerraces15(FVector2D AtM) const;
+	// ---- the list of 2026-12-03, the second (docs/improvements23_plan.md, PR 4: RDList23d.cpp): guards at every dungeon's way in (rd.Guards23)
+	/** each city's hall guards (959 guards, from SourceArt/list23/guards23.json): "<town>|<least>|<most>|<tier>|<kind>,<kind>,...|<title>", the
+	 *  kinds its dungeon's own by name, the tier its dungeon's first (the chain's base + 1 where the chain names the town, else the line's) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List23") TArray<FString> TownGuards23;
+	/** how many guards round each wild cave's mouth (least, most) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List23") FIntPoint CaveGuards23Count = FIntPoint(2, 3);
+	/** the town she is in's line of TownGuards23: false for Brokenspire and a town with none */
+	bool CityGuardsLine23(FString& Town, int32& Least, int32& Most, int32& Tier, TArray<int32>& Kinds, FString& Title) const;
+	/** a city's hall guards (SpawnTownGuards for every town with a dungeon of its own past Brokenspire) */
+	void SpawnCityGuards23(class ARDSection* S);
+	/** Brokenspire's hall guards killed (the quest goal "guards"), wherever she is */
+	int32 HomeGuardsDead23() const;
+	/** Brokenspire's hall cleared, asked from another town (its planned number from its seed as SpawnTownGuards draws it) */
+	bool HomeHallClear23() const;
+	/** every 2 s with the landmark: the cave mouth's guards laid within 250 m of it, gone past 400 m or with the mouth */
+	void TickCaveGuards23(const FVector& Her);
+	UPROPERTY(Transient) TArray<TObjectPtr<ARDMonster>> CaveGuards23;
+	FIntPoint CaveGuardsCell23 = FIntPoint(INT32_MAX, INT32_MAX);
+	/** tests: "<town>|<tier>|<planned>|<alive>|<hall room>|<kinds>|<least>|<most>|<title>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") FString GetTownGuards23() const;
+	/** tests: each planned guard of the city's hall where it was laid, "<index>|<kind>|<x>|<y>|<z>|<kept dead 0/1>" (cleared for Brokenspire) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetTownGuardSpots23() const { return TownGuardSpots23; }
+	TArray<FString> TownGuardSpots23;
+	/** tests: the mouth's guards (RDList23d.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetCaveGuards23() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") int32 GetHomeGuardsDead23() const { return HomeGuardsDead23(); }
 	// ---- the list of 2026-11-20's ninth phase (RDList15h.cpp): the caves under the landmark towers (item 23)
 	/** the cave level (935): every landmark tower's cave is this one level, its key ("cave:<i>_<j>", the tower's 6 km cell) and its
 	 *  tier (the region's, FRDWildWorld::TierAt at the tower) read from the game instance as play begins; all its tiers are that one

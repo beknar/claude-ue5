@@ -12914,3 +12914,110 @@ def step_towers22():
 
 
 STEPS["towers22"] = step_towers22
+
+
+def step_guards23():
+    """the list of 2026-12-03, the second (PR 4: "there should be monsters that guard every dungeon entrance"): for each of the five cities
+    with a dungeon of its own (Vel Morrath, Ashenreach, Graymourne, Kethrys Spire, Heaven), out to it in the wilds: its hall's guards
+    (GetTownGuards23: its town's line of 959 guards) as many as planned (its line's least to most), every one of its line's kinds, at its
+    dungeon's first tier, each laid in the hall (its home room the hall), 4.5 m or more off the gate and between the landmark's door and the
+    gate (along the door-gate axis, short of the door); a picture of the hall from its door's side toward the gate. One killed (it counts
+    for the city, not for Brokenspire's quest: "guards23" up, "guards" and Brokenspire's dead the same); then on to the next city. A second
+    round of the five: the one killed is still dead (kept in GuardsDead, its index not laid again) and the rest as many as before. Brokenspire
+    before and after: its quest count (GetHomeGuardsDead23) and counter unchanged by the cities' kills. With rd.Guards23 0 a city's hall is
+    built empty (the old rule)"""
+    res = {"cities": {}, "again": {}}
+    cities = ["Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven"]
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Guards23 {v}")
+    def look(name, kill):
+        g = G["gen"]; S = section()
+        info = str(g.get_town_guards23()).split("|")
+        v = {"info": info}
+        if len(info) < 9: v["error"] = "no line"; return v
+        kinds_line = [k for k in info[5].split(",") if k]
+        v["tier"] = int(info[1]); v["planned"] = int(info[2]); v["alive"] = int(info[3]); v["hall"] = int(info[4]); v["least_most"] = [int(info[6]), int(info[7])]
+        v["line_kinds"] = kinds_line; v["title"] = info[8]
+        gs = [m for m in g.get_town_guards()]
+        v["kinds"] = sorted({str(m.get_editor_property("monster_name")) for m in gs}); v["kinds_off"] = [k for k in v["kinds"] if k not in kinds_line]
+        v["tiers"] = sorted({m.get_editor_property("tier") for m in gs})
+        v["homes"] = sorted({m.get_editor_property("home_room") for m in gs})
+        v["rooms_now"] = sorted({S.room_at(m.get_actor_location()) for m in gs})
+        v["hp"] = sorted({round(m.get_max_health()) for m in gs})
+        mg = place("mistgate"); door = place("castle door")
+        v["gate"] = [round(mg.x), round(mg.y)] if mg else None; v["door"] = [round(door.x), round(door.y)] if door else None
+        spots = [str(l).split("|") for l in g.get_town_guard_spots23()]
+        v["spots"] = len(spots); v["spots_dead"] = sorted(int(s[0]) for s in spots if s[5] == "1")
+        if mg and door:
+            ax, ay = door.x - mg.x, door.y - mg.y; L = math.hypot(ax, ay) or 1.0; nx, ny = ax / L, ay / L
+            v["door_gate_m"] = round(L / 100, 1)
+            pl = []
+            for s in spots:
+                px, py = float(s[2]) - mg.x, float(s[3]) - mg.y
+                pl.append({"i": int(s[0]), "kind": s[1], "gate_m": round(math.hypot(px, py) / 100, 2), "along_m": round((px * nx + py * ny) / 100, 2),
+                           "aside_m": round(abs(px * ny - py * nx) / 100, 2), "room": S.room_at(V(float(s[2]), float(s[3]), float(s[4])))})
+            v["placed"] = pl
+            v["between"] = bool(pl) and all(p["gate_m"] >= 4.45 and 0.0 < p["along_m"] < L / 100 and p["room"] == v["hall"] for p in pl)
+            # (a picture of the hall from its door's side toward the gate: a step beyond the farthest guard along the axis, short of the door)
+            far = max([p["along_m"] for p in pl] + [6.0]) * 100 + 350.0
+            st = min(far, L - 150.0)
+            G["pawn"].set_actor_hidden_in_game(True)
+            put(V(mg.x + nx * st, mg.y + ny * st, mg.z), math.degrees(math.atan2(-ny, -nx)))
+        if kill and gs:
+            m = gs[0]; v["killed_index"] = m.get_editor_property("guard_index")
+            gi = G["gi"]; k0, h0, c0 = gi.get_counter("guards23"), gi.get_counter("guards"), g.get_home_guards_dead23()
+            m.apply_damage(1e7, G["pawn"])
+            v["kill"] = {"k0": k0, "h0": h0, "c0": c0}
+        return v
+    try:
+        quiet(True); cv(1)
+        yield from to_town("Brokenspire"); g = G["gen"]
+        res["home_before"] = {"dead": g.get_home_guards_dead23(), "counter": G["gi"].get_counter("guards"), "planned": g.get_town_guards_planned(),
+                              "line": str(g.get_town_guards23())}
+        for name in cities:
+            yield from to_town(name); yield from wait(1.0)
+            v = look(name, True)
+            yield from rwait(1.5); shot(f"guards23_{name.replace(' ', '_').lower()}", "1280x720"); yield from rwait(0.5)
+            G["pawn"].set_actor_hidden_in_game(False)
+            yield from wait(0.6)
+            g = G["gen"]; gi = G["gi"]
+            if "kill" in v:
+                kk = v.pop("kill")
+                v["kill"] = {"guards23": gi.get_counter("guards23") - kk["k0"], "guards": gi.get_counter("guards") - kk["h0"], "home_dead": g.get_home_guards_dead23() - kk["c0"],
+                             "dead_kept": sorted(gi.get_editor_property("guards_dead")), "alive_after": len(g.get_town_guards())}
+            res["cities"][name] = v
+        # (a second round: each city's one killed still dead, the others standing)
+        for name in cities:
+            yield from to_town(name); yield from wait(1.0)
+            v = look(name, False)
+            G["pawn"].set_actor_hidden_in_game(False)
+            res["again"][name] = {k: v.get(k) for k in ("planned", "alive", "spots", "spots_dead", "kinds", "between")}
+        yield from to_town("Brokenspire"); g = G["gen"]
+        res["home_after"] = {"dead": g.get_home_guards_dead23(), "counter": G["gi"].get_counter("guards"), "planned": g.get_town_guards_planned()}
+        # (the old rule: a city built with rd.Guards23 0 has an empty hall)
+        cv(0); yield from to_town("Ashenreach"); yield from wait(1.0)
+        res["off"] = {"line": str(G["gen"].get_town_guards23()), "alive": len(G["gen"].get_town_guards())}
+        cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+    def city_ok(n):
+        v = res["cities"].get(n, {}); a = res["again"].get(n, {}); k = v.get("kill", {})
+        lo, hi = v.get("least_most", [99, 0])
+        return ("error" not in v and lo <= v.get("planned", -1) <= hi and v.get("alive") == v.get("planned") and v.get("spots") == v.get("planned")
+                and not v.get("kinds_off") and v.get("kinds") and v.get("tiers") == [v.get("tier")] and v.get("homes") == [v.get("hall")]
+                and v.get("rooms_now") == [v.get("hall")] and v.get("between")
+                and k.get("guards23") == 1 and k.get("guards") == 0 and k.get("home_dead") == 0 and v.get("killed_index") in k.get("dead_kept", [])
+                and k.get("alive_after") == v.get("planned") - 1
+                and a.get("planned") == v.get("planned") and a.get("alive") == v.get("planned") - 1 and a.get("spots_dead") == [v.get("killed_index")] and a.get("between"))
+    hb, ha = res.get("home_before", {}), res.get("home_after", {})
+    res["per_city"] = {n: bool(city_ok(n)) for n in cities}
+    ok = ("error" not in res and all(res["per_city"].values()) and hb and ha and hb["dead"] == ha["dead"] and hb["counter"] == ha["counter"]
+          and ha["planned"] >= 5 and res.get("off", {}).get("alive") == 0)
+    step_result("guards23", ok, **res)
+
+
+STEPS["guards23"] = step_guards23

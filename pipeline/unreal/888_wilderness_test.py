@@ -10971,3 +10971,104 @@ def step_villagework22():
 
 
 STEPS.update({"villagework22": step_villagework22})
+
+
+def step_caveguards23():
+    """the list of 2026-12-03, the second (PR 4: "there should be monsters that guard every dungeon entrance"): a landmark tower's cave
+    mouth (looked for along four lines out of Brokenspire, as caves15): from 30 m before it its guards are laid (GetCaveGuards23): as many as
+    CaveGuards23Count allows, every one a kind the cave below holds at its tier (cave_allowed15 with brokenspire's CaveExclude15, which 959
+    guards copies from cave15.json), at the mouth's tier, 4 to 8.5 m out before the mouth (in front of it: along its way out), standing on the
+    ground (laid 0 to 3 m over it); a picture of them from 20 m out. One killed: its key kept dead (WildKilled); she goes 1.5 km off: the guards
+    gone; back: laid again without the killed one, the others where they were. Saved and loaded: the same. With rd.Guards23 0 none at the
+    mouth at the next look. The save is deleted at the end"""
+    res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Guards23 {v}")
+    def read():
+        L = [str(l) for l in G["gen"].get_cave_guards23()]
+        head = L[0].split("|") if L else []
+        gs = [l.split("|") for l in L[1:] if not l.startswith("dead|")]
+        dead = next((l.split("|") for l in L if l.startswith("dead|")), ["dead", "0"])
+        return {"cell": head[1] if len(head) > 1 else None, "laid": int(head[2]) if len(head) > 2 else 0, "alive": int(head[3]) if len(head) > 3 else 0,
+                "guards": [{"key": int(p[0]), "kind": p[1], "at": [float(p[2]), float(p[3]), float(p[4])], "dead": p[5] == "1", "tier": int(p[6]), "hp": float(p[7]), "home": [float(p[8]), float(p[9]), float(p[10])]} for p in gs],
+                "dead": [int(x) for x in dead[2:]]}
+    def near_mouth(mx, my, mz, ox, oy, m_=30.0):
+        x, y = (mx + ox * m_ * 100) / 100.0, (my + oy * m_ * 100) / 100.0
+        G["gen"].wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from rwait(4.5)
+    sf = os.path.join(SAVES, "save_caveguards23.sav")
+    try:
+        g = G["gen"]; quiet(True); cv(1)
+        cands = [(math.cos(math.radians(a)) * km * 1000.0, math.sin(math.radians(a)) * km * 1000.0) for km in (6, 22, 45) for a in (20, 110, 200, 290)]
+        m = None
+        for (x, y) in cands:
+            g = G["gen"]; g.wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from rwait(3.0)
+            mm = str(g.get_cave_mouth15()).split("|")
+            if mm[0] == "on": m = mm; break
+        if m is None: raise RuntimeError("no cave mouth found")
+        mx, my, mz, ox, oy, ckey, tier = float(m[1]), float(m[2]), float(m[3]), float(m[4]), float(m[5]), m[6], int(m[7])
+        res["mouth"] = {"at_m": [round(mx / 100), round(my / 100)], "key": ckey, "tier": tier}
+        yield from near_mouth(mx, my, mz, ox, oy)
+        r0 = read(); res["first"] = r0
+        cnt = G["gen"].get_editor_property("cave_guards23_count"); res["count_range"] = [cnt.x, cnt.y]
+        allowed = cave_allowed15(G["gen"].get_editor_property("monsters"), [str(e) for e in G["gen"].get_editor_property("cave_exclude15")], tier)
+        res["allowed"] = sorted(allowed)
+        pl = []
+        for q in r0["guards"]:
+            # (where it was laid (its home): it wanders from there)
+            px, py = q["home"][0] - mx, q["home"][1] - my
+            gz = G["gen"].wild_ground_z(V(q["home"][0], q["home"][1], 0))
+            pl.append({"kind": q["kind"], "out_m": round((px * ox + py * oy) / 100, 2), "from_mouth_m": round(math.hypot(px, py) / 100, 2), "over_ground_m": round((q["home"][2] - gz) / 100, 2),
+                       "now_from_home_m": round(math.hypot(q["at"][0] - q["home"][0], q["at"][1] - q["home"][1]) / 100, 2)})
+        res["placed"] = pl
+        # (a picture from 20 m out, her body hidden)
+        px_, py_ = (mx + ox * 2000) / 100.0, (my + oy * 2000) / 100.0
+        G["gen"].wild_put_her(px_, py_); ground_put(px_, py_); yield from rwait(1.5)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(-oy, -ox))))
+        G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5); shot("caveguards23_mouth", "1280x720"); yield from rwait(0.8); G["pawn"].set_actor_hidden_in_game(False)
+        # (one killed)
+        if r0["guards"]:
+            k = r0["guards"][0]["key"]; res["killed_key"] = k
+            mon = next((a for a in GS.get_all_actors_of_class(G["w"], unreal.RDMonster) if a.get_wild_key() == k), None)
+            res["killed_found"] = mon is not None
+            if mon: mon.apply_damage(1e7, G["pawn"]); yield from wait(1.0)
+            res["after_kill"] = read()
+            res["kept"] = k in [int(x) for x in G["gi"].get_editor_property("wild_killed")]
+        # (1.5 km off: gone; back: laid again without it)
+        G["gen"].wild_put_her((mx + ox * 150000) / 100.0, (my + oy * 150000) / 100.0); yield from wait_chunks(30, 50); yield from rwait(4.5)
+        res["away"] = read()
+        yield from near_mouth(mx, my, mz, ox, oy)
+        res["back"] = read()
+        # (saved and loaded)
+        res["saved"] = G["gen"].save_game_now("save_caveguards23", "test", "caveguards23")
+        res["load"] = G["gen"].load_game_from("save_caveguards23"); yield from until_loaded13(); yield from wait_ready(90)
+        quiet(True)
+        yield from near_mouth(mx, my, mz, ox, oy)
+        res["loaded"] = read()
+        # (the switch off: none at the next look)
+        cv(0); yield from rwait(4.5); res["off"] = read(); cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        if os.path.isfile(sf): os.remove(sf)
+    f, a, b, l_ = res.get("first", {}), res.get("after_kill", {}), res.get("back", {}), res.get("loaded", {})
+    lo, hi = res.get("count_range", [99, 0])
+    k = res.get("killed_key")
+    def same_spots(x, y):
+        # (the ones left where they were laid: every guard of y at the place of the guard of x with its key)
+        bx = {q["key"]: q["home"] for q in x.get("guards", [])}
+        return all(q["key"] in bx and math.hypot(q["home"][0] - bx[q["key"]][0], q["home"][1] - bx[q["key"]][1]) < 100 for q in y.get("guards", []))
+    ok = ("error" not in res and lo <= f.get("laid", -1) <= hi and f.get("alive") == f.get("laid") and f.get("cell") == res["mouth"]["key"].split(":")[-1]
+          and all(q["kind"] in res.get("allowed", []) and q["tier"] == res["mouth"]["tier"] for q in f.get("guards", []))
+          and all(4.0 <= p["out_m"] <= 8.5 and 0.0 < p["over_ground_m"] < 3.0 for p in res.get("placed", []))
+          and res.get("killed_found") and res.get("kept") and k in a.get("dead", []) and a.get("alive") == f.get("laid") - 1
+          and res.get("away", {}).get("laid") == 0
+          and b.get("laid") == f.get("laid") - 1 and b.get("alive") == f.get("laid") - 1 and k not in [q["key"] for q in b.get("guards", [])] and same_spots(f, b)
+          and l_.get("laid") == f.get("laid") - 1 and k not in [q["key"] for q in l_.get("guards", [])] and k in l_.get("dead", []) and same_spots(f, l_)
+          and res.get("off", {}).get("laid") == 0)
+    step_result("caveguards23", ok, **res)
+
+
+STEPS["caveguards23"] = step_caveguards23
