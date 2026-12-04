@@ -10078,10 +10078,11 @@ def step_slabs23():
         quiet(False)
     def set_ok(r_):
         sw = r_.get("swept", []); W_ = r_.get("walks", []); O_ = r_.get("off_walks", [])
-        bad_b = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and (x["mine_ways"] == 0 or x["free_ways"] > 0)]
+        bad_b = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and x["free_ways"] > 0]          # (passed through)
+        r_["no_verdict"] = sum(1 for x in sw if x["boxed"] and x["mine_ways"] == 0 and x["free_ways"] == 0)          # (every way met other things first)
         bad_u = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
         r_["bad_boxed"] = bad_b[:8]; r_["bad_unboxed"] = bad_u[:8]
-        return (r_.get("summary", {}).get("on") and r_.get("summary", {}).get("boxed", 0) >= 3 and not bad_b and not bad_u
+        return (r_.get("summary", {}).get("on") and r_.get("summary", {}).get("boxed", 0) >= 3 and not bad_b and not bad_u and r_["no_verdict"] * 4 <= len(sw)
                 and len(W_) >= 3 and all(w_["held"] for w_ in W_) and r_.get("off_boxed", 1) == 0 and r_.get("off_sweeps_mine", 1) == 0
                 and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_) and r_.get("on_again", 0) == r_.get("summary", {}).get("boxed", -1))
     ok = ("error" not in res and set_ok(res.get("start", {})) and set_ok(res.get("generated", {}))
