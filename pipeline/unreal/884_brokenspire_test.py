@@ -13949,9 +13949,14 @@ def surf23_textured(path):
         return False
 
 
-def png_clip23(path, thr=250):
-    """the share of a PNG's pixels (every other pixel of every other row) whose brightness is thr or more (clipped white), and the share whose
-    brightest channel is"""
+# (the picture's room, the HUD's panels left out: the controls' panel and frame-rate line at the left, the minimap and the hero's panel at the
+# right, the quick bar along the bottom. Round d23 counted them with the room: the share was the same with the surfaces on and off)
+ROOM23 = (0.26, 0.0, 0.76, 0.88)
+
+
+def png_clip23(path, thr=250, box=None, where=False):
+    """the share of a PNG's pixels (every other pixel of every other row) in box (shares of the picture; the whole picture by default) whose
+    brightness is thr or more (clipped white), and the share whose brightest channel is; where: also the clipped pixels' middle (shares)"""
     import zlib, struct
     data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
     while pos + 8 <= len(data):
@@ -13960,7 +13965,9 @@ def png_clip23(path, thr=250):
         elif typ == b"IDAT": idat += body
         elif typ == b"IEND": break
     bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
-    prev = bytearray(stride); n = lum = chan = 0
+    bx0, by0, bx1, by1 = box or (0.0, 0.0, 1.0, 1.0)
+    X0, Y0, X1, Y1 = int(bx0 * w), int(by0 * h), int(bx1 * w), int(by1 * h)
+    prev = bytearray(stride); n = lum = chan = 0; su = sv = 0.0
     for y in range(h):
         f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
         if f == 1:
@@ -13974,13 +13981,14 @@ def png_clip23(path, thr=250):
                 a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
                 p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
                 line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
-        if y % 2 == 0:
-            for x in range(0, w, 2):
+        if y % 2 == 0 and Y0 <= y < Y1:
+            for x in range(X0 - X0 % 2, X1, 2):
                 i = x * bpp; r, g_, b_ = line[i], line[i + 1], line[i + 2]
                 n += 1
-                if 0.2126 * r + 0.7152 * g_ + 0.0722 * b_ >= thr: lum += 1
+                if 0.2126 * r + 0.7152 * g_ + 0.0722 * b_ >= thr: lum += 1; su += x; sv += y
                 if max(r, g_, b_) >= thr: chan += 1
         prev = line
+    if where: return round(lum / max(n, 1), 5), round(chan / max(n, 1), 5), ((su / lum / w, sv / lum / h) if lum else None)
     return round(lum / max(n, 1), 5), round(chan / max(n, 1), 5)
 
 
@@ -13990,11 +13998,12 @@ def step_interior23():
     rd.HvLight23 0.6 (recorded only: the lights' lever), then 1 as it ships: in a market or shop, an office block and a home (each lived in), the
     laid surfaces read (GetSurfaces23: every ground-floor room's floor, the lining, the partitions' and the ceiling's materials); with the exposure
     held (r.EyeAdaptationQuality 0, as indoors19) at noon in clear weather, she (hidden) 2.5 m in from the door looking in and down, three
-    pictures each: the floor's brightness and its grain (the brightness step between pixels against the brightness, as looks22) in a box where the
-    floor 2 m before her projects, and the share of clipped pixels (250 or more) in the whole picture; one picture at 22:00 recorded. Ok when, with
+    pictures each: the floor's brightness and its grain (the brightness step between pixels against the brightness, as looks22) in a box where a
+    spot of bare floor ahead of her projects (traced: the floor's mesh under it and the camera's sight to it), and the share of clipped pixels (250
+    or more) in the picture's room (the HUD's panels left out), what the clipped pixels are recorded; one picture at 22:00 recorded. Ok when, with
     the surfaces on, every room's floor, the lining and the ceiling are textured (M_HV_Surface22) and laid (lining boxes and ceiling tiles), with
-    them off none is; in each building the floor's grain is 0.02 or more and over the plain floor's, the clipped share no more than before and
-    under 2 %, and the floor darker than before beyond the readings' spread (each of the three on under each of the three off)"""
+    them off none is; in each building the floor's grain is 0.02 or more and over the plain floor's, the clipped share no more than before (beyond
+    the readings' own spread) and under 2 %, and the floor darker than before beyond the readings' spread (each of the three on under each of the three off)"""
     g = G["gen"]; res = {"blds": {}}; quiet(True)
     def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
     ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
@@ -14004,8 +14013,33 @@ def step_interior23():
         ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
         if not ok_ or sp is None or vp.x < 2: return None
         u, v = sp.x / vp.x, sp.y / vp.y
-        if not (0.05 < u < 0.95 and 0.05 < v < 0.95): return None
-        return (max(u - 0.05, 0.0), max(v - 0.07, 0.0), min(u + 0.05, 1.0), min(v + 0.07, 1.0))
+        if not (ROOM23[0] + 0.04 < u < ROOM23[2] - 0.04 and 0.05 < v < ROOM23[3] - 0.05): return None
+        return (max(u - 0.035, 0.0), max(v - 0.045, 0.0), min(u + 0.035, 1.0), min(v + 0.045, 1.0))
+    # (round d23: the home's box, 2 m before her, lay on a white table, not the floor (its grain 0.005 with the surfaces on and off). The floor is
+    # found: a spot ahead whose trace down from 2.5 m meets the floor's mesh at the floor's top, as do four points 30 cm round it, each seen from
+    # the camera (a trace from it ends there))
+    pcs23 = G["gen"].get_editor_property("pieces"); fp23 = pcs23.get(unreal.Name("Modern.Floor"))
+    FLOOR_MESH23 = fp23.mesh.get_name() if fp23 and fp23.mesh else "SM_HV_Floor"
+    def hit23(a, b):
+        h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h = h.to_tuple() if h else None
+        return h if h and h[0] else None
+    def is_floor23(x, y, z0, cam):
+        h = hit23(V(x, y, z0 + 250.0), V(x, y, z0 - 30.0))
+        if not h or abs(h[5].z - z0) > 6.0: return False
+        c = h[10]; m = c.get_editor_property("static_mesh") if isinstance(c, unreal.StaticMeshComponent) else None
+        if not m or m.get_name() != FLOOR_MESH23: return False
+        s = hit23(cam, V(x, y, z0 + 0.5))
+        return s is None or math.hypot(s[5].x - x, s[5].y - y) < 15.0
+    def floor_spot(at, ix, iy, z0):
+        cam = G["pc"].player_camera_manager.get_camera_location()
+        for d in (200.0, 150.0, 250.0, 300.0, 350.0, 400.0):
+            for side in (0.0, 70.0, -70.0, 140.0, -140.0):
+                x, y = at.x + ix * d - iy * side, at.y + iy * d + ix * side
+                if all(is_floor23(x + ox, y + oy, z0, cam) for ox, oy in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30))):
+                    fb = floor_box(V(x, y, z0 + 1.0))
+                    if fb: return fb, [round(x), round(y), d, side]
+        return None, None
     def pick_blds():
         B = [b for b in blds() if b["state"] == 0 and not b["boarded"]]
         out = {}
@@ -14027,18 +14061,36 @@ def step_interior23():
             at, yaw, (ix, iy) = stand(b)
             put(at, yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
             G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=yaw)); yield from rwait(2.5)
-            fb = floor_box(V(at.x + ix * 200.0, at.y + iy * 200.0, z0 + 1.0)) or (0.4, 0.72, 0.6, 0.92)
+            fb, spot = floor_spot(at, ix, iy, z0)
             v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
                  "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
                  "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
-                 "floor_box": [round(x, 3) for x in fb], "z0": z0, "reads": []}
+                 "floor_box": [round(x, 3) for x in fb] if fb else None, "floor_spot": spot, "z0": z0, "reads": []}
             for k in range(3):
                 p_ = yield from shot_file19(f"interior23_{tag}_{want}_{k}")
                 if not p_: v["reads"].append({"pic": None}); continue
-                lum, step = png_measure(p_, {"floor": fb})["floor"]
-                cl, ch = png_clip23(p_)
-                v["reads"].append({"pic": os.path.basename(p_), "floor": lum, "step": step, "grain": round(step / max(lum, 1.0), 4), "clipped": cl, "clipped_any": ch})
+                lum, step = png_measure(p_, {"floor": fb})["floor"] if fb else (None, None)
+                cl, ch = png_clip23(p_, box=ROOM23)
+                v["reads"].append({"pic": os.path.basename(p_), "floor": lum, "step": step, "grain": round(step / max(lum, 1.0), 4) if lum is not None else None,
+                                   "clipped": cl, "clipped_any": ch, "clipped_whole": png_clip23(p_)[0], "clipped_floor": png_clip23(p_, box=fb)[0] if fb else None})
                 yield from rwait(0.6)
+            # (what the clipped pixels are, recorded: the mesh and material a trace from the camera through their middle meets (round d23's home:
+            # 2.6 % of its room clipped with the surfaces on and off alike))
+            if v["reads"] and v["reads"][-1].get("pic"):
+                try:
+                    _, _, cw = png_clip23(os.path.join(SHOTS, v["reads"][-1]["pic"]), box=ROOM23, where=True)
+                    if cw:
+                        vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+                        dp = unreal.GameplayStatics.deproject_screen_to_world(G["pc"], unreal.Vector2D(cw[0] * vp.x, cw[1] * vp.y))
+                        o_, d_ = (dp[1], dp[2]) if isinstance(dp, tuple) and len(dp) >= 3 else (dp[0], dp[1])
+                        h = hit23(o_, V(o_.x + d_.x * 3000.0, o_.y + d_.y * 3000.0, o_.z + d_.z * 3000.0))
+                        c = h[10] if h else None
+                        m = c.get_editor_property("static_mesh") if isinstance(c, unreal.StaticMeshComponent) else None
+                        mt = c.get_material(0) if c else None
+                        v["clipped_at"] = {"uv": [round(cw[0], 3), round(cw[1], 3)], "mesh": m.get_name() if m else (c.get_name() if c else None),
+                                           "material": mt.get_name() if mt else None, "at": [round(h[5].x), round(h[5].y), round(h[5].z)] if h else None}
+                except Exception as e_:
+                    v["clipped_at"] = {"error": str(e_)[:200]}
             out[want] = v
         # (one picture each at night, recorded)
         G["gen"].set_town_hour(22.0); yield from rwait(4.0)
@@ -14047,9 +14099,9 @@ def step_interior23():
             put(at, yaw=yaw, z=out[want]["z0"])
             G["pawn"].get_movement_component().stop_movement_immediately(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=yaw)); yield from rwait(2.5)
             p_ = yield from shot_file19(f"interior23_{tag}_{want}_night")
-            if p_:
+            if p_ and out[want]["floor_box"]:
                 lum, step = png_measure(p_, {"floor": tuple(out[want]["floor_box"])})["floor"]
-                out[want]["night"] = {"pic": os.path.basename(p_), "floor": lum, "grain": round(step / max(lum, 1.0), 4), "clipped": png_clip23(p_)[0]}
+                out[want]["night"] = {"pic": os.path.basename(p_), "floor": lum, "grain": round(step / max(lum, 1.0), 4), "clipped": png_clip23(p_, box=ROOM23)[0]}
         G["gen"].set_town_hour(12.0); yield from rwait(3.0)
         return out
     try:
@@ -14087,8 +14139,8 @@ def step_interior23():
     for want in ("shop", "office", "home"):
         on, off = (B_.get("on") or {}).get(want), (B_.get("off") or {}).get(want)
         if not on or not off: verdict[want] = {"ok": False, "why": "missing"}; continue
-        ron = [r for r in on["reads"] if r.get("pic")]; roff = [r for r in off["reads"] if r.get("pic")]
-        if len(ron) < 3 or len(roff) < 3: verdict[want] = {"ok": False, "why": "pictures"}; continue
+        ron = [r for r in on["reads"] if r.get("pic") and r.get("floor") is not None]; roff = [r for r in off["reads"] if r.get("pic") and r.get("floor") is not None]
+        if len(ron) < 3 or len(roff) < 3: verdict[want] = {"ok": False, "why": "pictures or no floor seen", "spots": [on.get("floor_spot"), off.get("floor_spot")]}; continue
         laid_on = (on["surf"]["on"] and on["rooms0"] and all(r["textured"] and r["piece"].startswith("Heaven.Floor23.") for r in on["rooms0"])
                    and on["lining_textured"] and on["ceil_textured"] and on["surf"]["lining_n"] > 0 and on["surf"]["ceil_n"] > 0)
         laid_off = (not off["surf"]["on"] and not any(r["piece"].startswith("Heaven.Floor23.") for r in off["rooms0"]) and off["surf"]["lining_n"] == 0 and off["surf"]["ceil_n"] == 0)
@@ -14098,7 +14150,11 @@ def step_interior23():
         v = {"laid_on": laid_on, "laid_off": laid_off, "grain": [round(g_on, 4), round(g_off, 4)], "clipped": [round(c_on, 5), round(c_off, 5)],
              "floor": [round(sum(f_on) / 3, 1), round(sum(f_off) / 3, 1)], "floor_spread": [round(max(f_on) - min(f_on), 1), round(max(f_off) - min(f_off), 1)]}
         v["grain_ok"] = g_on >= 0.02 and g_on > g_off
-        v["clipped_ok"] = c_on <= c_off and max(r["clipped"] for r in ron) < 0.02
+        # (no more than before beyond the readings' own spread: round d23's shop read 0.00073 on against 0.00066 off, its three off readings
+        # 0.00061 to 0.00070: a difference inside the spread is no change)
+        sp_ = max(max(r["clipped"] for r in ron) - min(r["clipped"] for r in ron), max(r["clipped"] for r in roff) - min(r["clipped"] for r in roff))
+        v["clipped_spread"] = round(sp_, 5)
+        v["clipped_ok"] = c_on <= c_off + sp_ and max(r["clipped"] for r in ron) < 0.02
         v["floor_ok"] = max(f_on) < min(f_off)
         v["ok"] = laid_on and laid_off and v["grain_ok"] and v["clipped_ok"] and v["floor_ok"]
         verdict[want] = v
