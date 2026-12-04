@@ -300,7 +300,7 @@ tests then run one after another in the main tree's editor.
   cabinets in the exam rooms' doorways): by name; Python's `Rotator` has no `rotate_vector`. e23: in every town a keeper spoken to
   never turned back (`Turn` took the unit vector it was given as none): the clerks and the bank's keeper stayed turned for good; the
   barracks' rooms two tiles at least (a one-tile room held one bed and no desk); its other soldiers in the day room, not the corridor;
-  the step read a keeper at 0 cm as missing. Not built: the bank's vestibule with its ATM, the barracks' second outer door (the town's
+  the step read a keeper at 0 cm as missing. Not built: the bank's vestibule (the ATM stands by the entry), the barracks' second outer door (the town's
   shell lays one doorway a building), a pool table (no pack has one). Passed in g23.
 - **Its review**: the gear shop's and the barracks' readings are the plan's own (the list's "gear shop" and "barracks" in Heaven).
 

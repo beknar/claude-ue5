@@ -782,7 +782,7 @@ On PR 6's framework, the services' pieces from the packs as `Heaven.Svc23.<name>
 - **The market and the shops**: the sales floor (the checkout by the entry, its clerk behind it; the gondolas and their stock by the shop's kind); along the back the receiving and stock room, the walk-in cooler, an office, a restroom and the utility room (the market), or the stock room alone (a shop); the dairy coolers, the produce along a side wall, a freezer and the deli counter in the market and the grocery.
 - **The gear shop**: the service bays (the workbench, vice and parts bin, a car on a lift, tool chests, the tyre machine), the customer lobby by the entry with the service counter (the smith behind it), the parts room, the mechanical room, the break room with lockers, the office, the restrooms.
 - **The barracks (SECURITY)**: a corridor its length, two-person rooms of two tiles or more (two single beds, a desk, two lockers), the latrine, the showers, the day room (sofas, a table, a vending machine; its other soldiers there), the laundry, the entry with the CQ desk and a soldier behind it; more rooms on its upper storeys.
-- **Not built**: the bank's vestibule with its ATM, the barracks' second outer door (the town's shell lays one doorway a building), a pool table (no pack has one).
+- **Not built**: the bank's vestibule (the ATM stands by the entry), the barracks' second outer door (the town's shell lays one doorway a building), a pool table (no pack has one).
 - **A keeper spoken to turns back**, in every town: `Turn` had taken the unit vector it was given as no direction, and the clerks and the bank's keeper stayed facing where she had stood.
 
 ### The square's vendors (PR 10: `961 vendors`, `RD/RDList23j.cpp`)
