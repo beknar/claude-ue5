@@ -977,6 +977,7 @@ void ARDSection::MarkBlocked(const FVector& Loc, float Yaw, const FVector2D& Siz
 			if (!In(T)) continue;
 			const int32 Rm = RoomAtLocal(T);
 			if (!bLaneToo && Rm >= 0 && (T.X == Rooms[Rm].Lane.X || T.Y == Rooms[Rm].Lane.Y)) continue;
+			if (KeptLocal23.Contains(T)) continue;          // (the list of 2026-12-03 (the second), PR 6: a planned floor's ways stay walkable)
 			Blocked[Idx(T)] = 1;
 		}
 }
@@ -2571,7 +2572,7 @@ void ARDSection::ToggleDoor(int32 I, const FVector& Opener, bool bByMonster)
 		{
 			// swing away from whoever opens it: +yaw swings a +Y leaf toward -X (against the leaf normal)
 			const FVector D = Opener - M.Center;
-			const float Side = FVector::DotProduct(D, M.Normal) >= 0.f ? 1.f : -1.f;
+			const float Side = M.Swing23 != 0 ? (float)M.Swing23 : FVector::DotProduct(D, M.Normal) >= 0.f ? 1.f : -1.f;
 			M.OpenAngle = 95.f * Side * M.LeafSign;
 		}
 		M.Target = Target; M.bByMonster = bByMonster && Target > 0.5f; M.MonsterCloseTimer = 0.f;

@@ -6,6 +6,12 @@
         writes brokenspire's monsters anew), every town asserted to be a town with a dungeon of its own (TownDungeons, or Vel Morrath's
         CatacombsLevel); the cave mouths' number (CaveGuards23Count) and SourceArt/caves/cave15.json's "exclude" as brokenspire's CaveExclude15
         (the mouth's guards are the kinds the cave below it holds). Prints each city's kinds with their tiers and wild bands.
+    959_improvements23.py pieces   PR 6 on brokenspire: the pieces of Heaven's floor plans (C++ RD/RDList23f.cpp). The tower level's office,
+        meeting, bath, break room and server pieces (Tower.Desk, Tower.Reception, Tower.Toilet, Tower.ServerRack, ...: Office_Environment's,
+        BefourStudios', Hospital_VOL1's and Data_Center's, their fronts turned to +X by 948) copied as text from heaven_tower's generator as
+        "Heaven.<name>23"; the partition between two rooms "Heaven.Wall23": the engine's cube (100 cm about its middle) raised to stand on z 0, in
+        Heaven's plaster (MI_HV_Plaster22, else MI_HV_White), colliding; the code stretches it along each wall. Then 869 (the pieces' meshes in
+        the town: their materials' usage).
 Run on the editor with any level open (it opens brokenspire and saves it)."""
 import os, sys, json, gc
 import unreal
@@ -79,6 +85,60 @@ def guards():
     del g
 
 
+# ================================================================================================ PR 6: the floor plans' pieces
+TOWER = "/Game/RandomDungeon/Maps/heaven_tower"
+PLAN23 = ["Desk", "OfficeChair", "Monitor", "Keyboard", "PcTower", "Shelving", "StorageShelving", "Drawers", "Whiteboard", "CorkBoard", "Painting",
+          "Planter", "Printer", "WaterDispenser", "BoardTable", "LunchTable", "Chair", "Partition", "Reception", "SofaBig", "SofaSmall", "SofaTable",
+          "Toilet", "Sink", "TowelDispenser", "Bin", "Kitchen", "KitchenSink", "Fridge", "ServerRack", "Chiller", "CleaningCart", "Archive"]
+
+
+def pieces():
+    # (the tower level's table read as text, then brokenspire opened (958's rule: copy as text, a generator's pieces map holds its own structs))
+    les.load_level(TOWER)
+    world = ues.get_editor_world()
+    tg = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RDDungeonGenerator))
+    tp = tg.get_editor_property("tower_pieces24")
+    texts = {}
+    for n in PLAN23:
+        p = tp.get(unreal.Name("Tower." + n))
+        assert p and p.mesh, f"959 pieces: no Tower.{n} on heaven_tower (948 first)"
+        texts["Heaven." + n + "23"] = (p.export_text(), "Tower." + n)
+    del tg, tp
+    gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    open_map()
+    world = ues.get_editor_world()
+    g = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RDDungeonGenerator))
+    pcs = g.get_editor_property("pieces")
+    for k, (t, src) in texts.items():
+        p = unreal.RDPiece(); p.import_text(t)
+        assert p.mesh, f"959 pieces: {k} read back with no mesh"
+        pcs[unreal.Name(k)] = p
+        REPORT.append(f"pieces: {k} <- {src} ({p.mesh.get_name()}, size {round(p.size.x)} x {round(p.size.y)} x {round(p.size.z)}, collision {p.collision})")
+    # (the partition: the engine's cube stood on z 0, in plaster)
+    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
+    assert cube, "959 pieces: no /Engine/BasicShapes/Cube"
+    mat = None
+    for path in ("/Game/RandomDungeon/Heaven/MI_HV_Plaster22", "/Game/RandomDungeon/Heaven/MI_HV_White"):
+        if unreal.EditorAssetLibrary.does_asset_exist(path): mat = unreal.load_asset(path); break
+    assert mat, "959 pieces: neither MI_HV_Plaster22 nor MI_HV_White (908 / 957 surfaces first)"
+    w = unreal.RDPiece(); w.mesh = cube; w.material = mat
+    w.adjust = unreal.Transform(location=unreal.Vector(0, 0, 50), rotation=unreal.Rotator(0, 0, 0), scale=unreal.Vector(1, 1, 1))
+    w.size = unreal.Vector(100, 100, 100); w.collision = True
+    pcs[unreal.Name("Heaven.Wall23")] = w
+    g.set_editor_property("pieces", pcs)
+    # (read back)
+    got = g.get_editor_property("pieces")
+    for k in list(texts) + ["Heaven.Wall23"]:
+        q = got.get(unreal.Name(k))
+        assert q and q.mesh, f"959 pieces: {k} not on brokenspire after writing"
+    q = got.get(unreal.Name("Heaven.Wall23"))
+    assert abs(q.adjust.translation.z - 50) < 0.01 and q.material == mat, "959 pieces: Heaven.Wall23 read back other than written"
+    REPORT.append(f"pieces: Heaven.Wall23 = {cube.get_name()} raised 50 cm, in {mat.get_name()}, colliding; {len(texts)} office pieces copied")
+    g.modify(); les.save_current_level()
+    del g, pcs, got
+
+
+if "pieces" in ARGS: pieces()
 if "guards" in ARGS: guards()
 for r in REPORT: print("959", r)
 unreal.log("959 done: " + " | ".join(REPORT)[:3000])
