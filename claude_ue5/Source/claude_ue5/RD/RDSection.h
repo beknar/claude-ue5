@@ -19,6 +19,13 @@ class UMaterialInterface;
 
 /** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
 bool RDPews23();
+/** the list of 2026-12-03 (the second), PR 1: a place and scale a mesh can be laid with: every number finite, the scale at least 1 % (a zero
+ *  or NaN scale makes a matrix the renderer cannot invert, and Lumen's cards assert on it) */
+inline bool RDLaySane23(const FVector& Loc, const FVector& Scale)
+{
+	return !Loc.ContainsNaN() && !Scale.ContainsNaN() && FMath::Abs(Loc.X) < 1e9 && FMath::Abs(Loc.Y) < 1e9 && FMath::Abs(Loc.Z) < 1e9
+		&& FMath::Abs(Scale.X) >= 0.01 && FMath::Abs(Scale.Y) >= 0.01 && FMath::Abs(Scale.Z) >= 0.01 && Scale.GetAbsMax() < 1000.0;
+}
 
 /** a fire that is heard in play: 0 torch, 1 brazier / cooking fire, 2 hearth */
 struct FRDFirePoint { FVector At; uint8 Kind; };
