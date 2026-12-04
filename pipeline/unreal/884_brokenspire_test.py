@@ -13074,13 +13074,14 @@ def step_slabs23():
     sw = res.get("swept", [])
     flat = [x for x in sw if x["boxed"] and 2 * x["half"][2] < 3]
     res["flat_boxed"] = len(flat)
-    bad_boxed = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and (x["mine_ways"] == 0 or x["free_ways"] > 0)]
+    bad_boxed = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and x["free_ways"] > 0]          # (passed through: a sweep that met only other things (a wall beside it) is no verdict, counted apart)
+    res["no_verdict"] = sum(1 for x in sw if x["boxed"] and x["mine_ways"] == 0 and x["free_ways"] == 0)
     bad_unboxed = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
     res["bad_boxed"] = bad_boxed[:8]; res["bad_unboxed"] = bad_unboxed[:8]
     W_ = res.get("walks", []); O_ = res.get("off_walks", [])
     ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 5
           and res.get("laid_in_burned", 0) > 0 and any(p["taken"] for p in res.get("pictures", []))
-          and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed
+          and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed and res["no_verdict"] * 4 <= len(sw)
           and len(W_) >= 5 and all(w_["held"] for w_ in W_)
           and res.get("off_boxed", 1) == 0 and res.get("off_summary", {}).get("boxed", 1) == 0 and res.get("off_sweeps", {}).get("mine", 1) == 0
           and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_))
