@@ -24,8 +24,41 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/ScopeExit.h"
+#include "Camera/CameraActor.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList23i, Log, All);
+
+// (interior23's camera: her boom's camera was stopped by a shop's checkout and gondolas and by a door's leaf, so each setting pictured another view)
+static TWeakObjectPtr<ACameraActor> GRDTestCam23;
+static TWeakObjectPtr<AActor> GRDTestBack23;
+bool ARDDungeonGenerator::SetTestView23(FVector At, FRotator Rot, bool bOn)
+{
+	APlayerController* Pc = UGameplayStatics::GetPlayerController(this, 0);
+	UWorld* Wd = GetWorld();
+	if (!Pc || !Wd) return false;
+	if (!bOn)
+	{
+		if (AActor* Back = GRDTestBack23.Get()) Pc->SetViewTarget(Back);
+		else if (APawn* Pw = Pc->GetPawn()) Pc->SetViewTarget(Pw);
+		if (ACameraActor* C = GRDTestCam23.Get()) C->Destroy();
+		GRDTestCam23.Reset(); GRDTestBack23.Reset();
+		return true;
+	}
+	ACameraActor* C = GRDTestCam23.Get();
+	if (!C)
+	{
+		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		C = Wd->SpawnActor<ACameraActor>(At, Rot, Sp);
+		if (!C) return false;
+		GRDTestCam23 = C;
+		GRDTestBack23 = Pc->GetPawn();
+	}
+	C->SetActorLocationAndRotation(At, Rot);
+	if (Pc->GetViewTarget() != C) Pc->SetViewTarget(C);
+	return true;
+}
 
 static TAutoConsoleVariable<int32> CVarRDSurfaces23(TEXT("rd.Surfaces23"), 1,
 	TEXT("The list of 2026-12-03 (the second), PR 7: 1 = Heaven's interiors textured (floors by room, the outer walls lined and painted, the partitions painted, ceilings of acoustic tiles, the ceiling panels dimmed); 0 = as before (a town built after it changes)"));

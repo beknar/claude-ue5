@@ -14292,14 +14292,10 @@ def step_interior23():
     def fixcam23(at, yaw):
         """the picture's camera: a camera actor of the test's own in the game's world at `at`, looking along yaw at FIX_PITCH23, made the
         player's view (no boom, nothing it can bump into)"""
-        c = CAM23.get("cam")
-        if c is None:
-            tr = unreal.Transform(location=at, rotation=unreal.Rotator(roll=0, pitch=FIX_PITCH23, yaw=yaw), scale=V(1, 1, 1))
-            c = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.CameraActor, tr)
-            c = unreal.GameplayStatics.finish_spawning_actor(c, tr)
-            CAM23["cam"] = c
-        c.set_actor_location_and_rotation(at, unreal.Rotator(roll=0, pitch=FIX_PITCH23, yaw=yaw), False, True)
-        G["pc"].set_view_target_with_blend(c, 0.0)
+        # (j23: Python cannot spawn an actor into play (GameplayStatics has no deferred spawn here): the generator makes it, SetTestView23)
+        if not G["gen"].set_test_view23(at, unreal.Rotator(roll=0, pitch=FIX_PITCH23, yaw=yaw), True):
+            raise RuntimeError("SetTestView23 made no camera")
+        CAM23["cam"] = True
     def read_setting(tag, picks):
         out = {}
         for want, b in picks.items():
@@ -14422,7 +14418,7 @@ def step_interior23():
     finally:
         con("rd.Surfaces23 1"); con("rd.HvLight23 1"); con(f"r.EyeAdaptationQuality {ea0}"); con("rd.Weather auto")
         try:
-            if CAM23.get("cam"): G["pc"].set_view_target_with_blend(G["pawn"], 0.0); CAM23["cam"].destroy_actor()
+            if CAM23.get("cam"): G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
         except Exception: pass
         quiet(False)
         try: G["pawn"].set_actor_hidden_in_game(False)
