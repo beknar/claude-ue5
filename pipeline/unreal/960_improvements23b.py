@@ -138,6 +138,9 @@ def tga_mean(path, srgb=True):
 
 def tex_mean(tex):
     """a texture's mean linear colour, read from it exported as a TGA (TextureExporterTGA) to Saved/960_tex23; None where it could not be"""
+    # (no export: TextureExporterTGA asserts on a texture whose source format it does not take (SupportsTexture) and takes the editor down,
+    # as it did on T_FloorTile_v1_BaseColor: the mean is assumed, and the tints are judged in interior23's pictures)
+    if not os.environ.get('RD_TEX_EXPORT23'): return None
     os.makedirs(TEXDIR, exist_ok=True)
     out = os.path.join(TEXDIR, tex.get_name() + ".tga")
     try:
@@ -178,7 +181,16 @@ def surface23(name, spec, ref):
     for c in cands:
         k = tex_kinds(c)
         if k is None: why.append(f"{c[0].split('/')[-1]} missing"); continue
-        if k != ref: why.append(f"{c[0].split('/')[-1]} kinds {k} (the master's {ref})"); continue
+        if k != ref and not (k[1:] == ref[1:] and k[0] == "linearcolor" and ref[0] == "color"):
+            why.append(f"{c[0].split('/')[-1]} kinds {k} (the master's {ref})"); continue
+        if k[0] != ref[0]:
+            # (a base colour saved linear (sRGB off) samples as linear colour; the master wants colour: an sRGB copy of our own, the
+            # pack's texture untouched)
+            src = unreal.load_asset(c[0]); cp = f"{S23}/Tex/{src.get_name()}_sRGB23"
+            if not eal.does_asset_exist(cp): AT.duplicate_asset(f"{src.get_name()}_sRGB23", f"{S23}/Tex", src)
+            t_ = unreal.load_asset(cp); t_.set_editor_property("srgb", True); eal.save_loaded_asset(t_, only_if_is_dirty=False)
+            assert tex_kinds((cp, c[1], c[2])) == ref, (cp, tex_kinds((cp, c[1], c[2])), ref)
+            c = (cp, c[1], c[2])
         pick = c; break
     assert pick, f"960 surfaces: no texture set for {name}: {why}"
     base = unreal.load_asset(pick[0])
