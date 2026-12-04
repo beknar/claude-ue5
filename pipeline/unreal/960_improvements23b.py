@@ -15,7 +15,9 @@
         are too reflective and somewhat blinding" (C++ RD/RDList23i.cpp, rd.Surfaces23): instances of M_HV_Surface22 (laid by PR 5's coordinate)
         under /Game/RandomDungeon/Heaven/Surfaces23: eleven floors (off-white, grey and beige tiles; grey, beige and taupe carpet; light and
         natural wood; terrazzo; dark tiles; concrete), four wall paints (white, off-white, light grey, greige) and the ceiling's acoustic tiles,
-        each from the packs' tileable sets (the first of a surface's candidates whose textures are of the kinds the master's samplers take), its
+        each from the packs' tileable sets (the first of a surface's candidates whose textures are of the kinds the master's samplers take, or
+        differ only by colour / linear colour / masks: then copies of our own under Surfaces23/Tex with the master's compression and sRGB, the
+        pack's textures untouched; the mean colour is not read unless RD_TEX_EXPORT23 is set: a mid-grey assumed, the tint 1.2 at most), its
         tint the colour wanted over the base texture's mean colour (read from the texture exported as a TGA to the scratch folder; 0.5 assumed
         where it could not be read, and said so), every base colour 0.7 or less, a roughness floor (RoughMin) of 0.6 to 0.9; MI_HV_LightPanel23,
         the lit face at a glow of 1.5 (MI_HV_LightPanel keeps its 6 for the street lamps); copies of the ceiling panel's, ceiling light's and desk
@@ -84,6 +86,9 @@ SZ = "/Game/SilentZonePack/Assets/T/"
 OE = "/Game/Office_Environment/Textures/Tileable/"
 def _sz_floor(v): return (SZ + f"T_FloorTile_v{v}_BaseColor", SZ + f"T_FloorTile_v{v}_Normal", SZ + f"T_FloorTile_v{v}_OcculusionRoughnessMetallic")
 CARPET = ("/Game/UndergroundBunker/Textures/T_Carpet_BC", "/Game/UndergroundBunker/Textures/T_Carpet_N", "/Game/UndergroundBunker/Textures/T_Carpet_ORM")
+AH = "/Game/AmericanSuburbanHouseEnvironment/Content/AmericanHouse/Textures/"
+VARNISHED = (AH + "Wood_Planks/T_varnished_wood_BC", AH + "Wood_Planks/T_varnished_wood_N", AH + "Wood_Planks/T_varnished_wood_f_ORM")
+HERRINGBONE = (AH + "Wood/T_double_herringbone_wood_parquet_BC", AH + "Wood/T_double_herringbone_wood_parquet_N", AH + "Wood/T_double_herringbone_wood_parquet_ORM")
 PLANKS = (OE + "MT00603-Wood/T_MT00603-Wood_Planks_basecolor", OE + "MT00603-Wood/T_MT00603-Wood_Planks_normal", OE + "MT00603-Wood/T_MT00603_Wood_Planks_ORME")
 BROWN = (OE + "MT00026-Clean_Brown_Wood/T_MT00026-Clean_Brown_Wood_BaseColor", OE + "MT00026-Clean_Brown_Wood/T_MT00026-Clean_Brown_Wood_Normal",
          OE + "MT00026-Clean_Brown_Wood/T_MT00026-Clean_Brown_Wood_ORME")
@@ -101,8 +106,13 @@ FLOORS23 = {"TileWhite": ([_sz_floor(1), _sz_floor(2), _sz_floor(3), _sz_floor(4
             "CarpetGrey": ([CARPET], 150.0, (0.22, 0.22, 0.23), 0.9),
             "CarpetBeige": ([CARPET], 150.0, (0.40, 0.34, 0.26), 0.9),
             "CarpetTaupe": ([CARPET], 150.0, (0.30, 0.26, 0.23), 0.9),
-            "WoodLight": ([PLANKS, BROWN], 220.0, (0.50, 0.37, 0.24), 0.65),
-            "WoodNatural": ([BROWN, PLANKS], 220.0, (0.30, 0.19, 0.11), 0.65),
+            # (round f23: the light planks read 214 of 255 under the fixed exposure, 15 under the old white floor, washed out (grain 0.004, the
+            # tiles 0.037 at 197): both woods a step darker, toward oak and walnut)
+            # (round g23: Office_Environment's planks (MT00603) read a grain of 0.006 to 0.009 in the home, the shop's tiles 0.040 and the office's
+            # carpet 0.037 in the same round and light: a pale, low-contrast texture. The suburban house pack's varnished floor planks and its
+            # herringbone parquet first)
+            "WoodLight": ([VARNISHED, PLANKS, BROWN], 200.0, (0.38, 0.27, 0.16), 0.65),
+            "WoodNatural": ([HERRINGBONE, BROWN, PLANKS], 160.0, (0.24, 0.15, 0.08), 0.65),
             "Terrazzo": ([TERRAZZO, _sz_floor(1)], 200.0, (0.55, 0.53, 0.50), 0.6),
             "TileDark": ([_sz_floor(4), _sz_floor(2), _sz_floor(1)], 120.0, (0.10, 0.10, 0.11), 0.6),
             "Concrete": ([_conc("A"), _conc("B")], 300.0, (0.33, 0.33, 0.32), 0.8)}
@@ -139,6 +149,9 @@ def tga_mean(path, srgb=True):
 
 def tex_mean(tex):
     """a texture's mean linear colour, read from it exported as a TGA (TextureExporterTGA) to Saved/960_tex23; None where it could not be"""
+    # (no export: TextureExporterTGA asserts on a texture whose source format it does not take (SupportsTexture) and takes the editor down,
+    # as it did on T_FloorTile_v1_BaseColor: the mean is assumed, and the tints are judged in interior23's pictures)
+    if not os.environ.get('RD_TEX_EXPORT23'): return None
     os.makedirs(TEXDIR, exist_ok=True)
     out = os.path.join(TEXDIR, tex.get_name() + ".tga")
     try:
@@ -171,6 +184,27 @@ def tex_kinds(paths):
     return out
 
 
+# (the kinds a copy of our own can be made into: compression and sRGB)
+KIND_FIX23 = {"color": ("TC_DEFAULT", True), "linearcolor": ("TC_DEFAULT", False), "masks": ("TC_MASKS", False)}
+
+
+def kind_copy23(path, have, want):
+    """a pack texture copied under Surfaces23/Tex as <name>_<kind>23 with the compression and sRGB of the kind the master's sampler takes (never
+    the pack's own asset), its kind asserted"""
+    src = unreal.load_asset(path); assert src, ("no texture", path)
+    nm = f"{src.get_name()}_{want}23"; cp = f"{S23}/Tex/{nm}"
+    if not eal.does_asset_exist(cp): AT.duplicate_asset(nm, f"{S23}/Tex", src)
+    t_ = unreal.load_asset(cp); assert t_, ("no copy", cp)
+    comp, srgb = KIND_FIX23[want]
+    t_.set_editor_property("compression_settings", getattr(unreal.TextureCompressionSettings, comp))
+    t_.set_editor_property("srgb", srgb)
+    eal.save_loaded_asset(t_, only_if_is_dirty=False)
+    got = tex_kinds((cp,))
+    assert got == [want], (cp, got, want)
+    REPORT.append(f"surfaces: {src.get_name()} ({have}) copied as {nm} ({want})")
+    return cp
+
+
 def surface23(name, spec, ref):
     """an instance of M_HV_Surface22 under Surfaces23: the first candidate set whose textures are of the reference's kinds, its tint the colour
     wanted over the base's mean, its tile and roughness floor; (instance, report line)"""
@@ -179,7 +213,13 @@ def surface23(name, spec, ref):
     for c in cands:
         k = tex_kinds(c)
         if k is None: why.append(f"{c[0].split('/')[-1]} missing"); continue
-        if k != ref: why.append(f"{c[0].split('/')[-1]} kinds {k} (the master's {ref})"); continue
+        # (a texture whose sampler kind differs from the master's only by colour / linear colour / masks: a copy of our own under
+        # Surfaces23/Tex with the master's compression and sRGB (the pack's texture untouched); a normal map must be one already)
+        if any(a != b and not (a in KIND_FIX23 and b in KIND_FIX23) for a, b in zip(k, ref)):
+            why.append(f"{c[0].split('/')[-1]} kinds {k} (the master's {ref})"); continue
+        c = tuple(kind_copy23(p_, a, b) if a != b else p_ for p_, a, b in zip(c, k, ref))
+        k2 = tex_kinds(c)
+        assert k2 == ref, (name, c, k2, ref)
         pick = c; break
     assert pick, f"960 surfaces: no texture set for {name}: {why}"
     base = unreal.load_asset(pick[0])
@@ -187,6 +227,11 @@ def surface23(name, spec, ref):
     measured = mean is not None
     if not measured: mean = (0.5, 0.5, 0.5)
     tint = tuple(min(4.0, w / max(m, 0.02)) for w, m in zip(want, mean))
+    if not measured:
+        # (the mean not read (no export: it took the editor down): a mid-grey texture assumed; the tint held to 1.2 at most, scaled as a whole so its
+        # hue stays, so that a texture lighter than mid-grey is not made glaring by it. interior23 judges the pictures)
+        k_ = 1.2 / max(max(tint), 1.2)
+        tint = tuple(x * k_ for x in tint)
     path = f"{S23}/MI_HV23_{name}"
     if not eal.does_asset_exist(path): AT.create_asset(f"MI_HV23_{name}", S23, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     m = unreal.load_asset(path)
@@ -208,6 +253,20 @@ def surface23(name, spec, ref):
     line = (f"{name}: {base.get_name()} (mean {tuple(round(x, 3) for x in mean)}{'' if measured else ' ASSUMED: not read'}) tint {tuple(round(x, 3) for x in tint)} -> "
             f"base {out}, tile {tile:.0f} cm, roughness >= {rmin}" + (f"; passed over: {why}" if why else ""))
     return m, line
+
+
+def ceiling_master23():
+    """M_HV_Surface23Ceil: M_HV_Surface22 copied (its parameters the same), its normal the face's world normal (VertexNormalWS) instead of the
+    world-aligned normal map, compiled; made again each run (no level uses it but through the ceiling's instance)"""
+    path = f"{S23}/M_HV_Surface23Ceil"
+    if not eal.does_asset_exist(path): eal.duplicate_asset(hk.HV + "/M_HV_Surface22", path)
+    m = unreal.load_asset(path); assert m, ("no copy", path)
+    vn = MEL.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -450, 150)
+    assert MEL.connect_material_property(vn, "", unreal.MaterialProperty.MP_NORMAL), "960 surfaces: the ceiling master's normal not connected"
+    MEL.recompile_material(m); eal.save_loaded_asset(m, only_if_is_dirty=False)
+    st = MEL.get_statistics(m)
+    assert st.num_pixel_shader_instructions > 0, "M_HV_Surface23Ceil did not compile"
+    return m
 
 
 def open_map23():
@@ -234,6 +293,13 @@ def surfaces():
     for k, spec in PAINTS23.items():
         mats["Paint." + k], line = surface23("Paint_" + k, spec, ref); REPORT.append("surfaces: paint " + line)
     mats["Ceil23"], line = surface23("Ceiling", CEIL23, ref); REPORT.append("surfaces: ceiling " + line)
+    # (round g23: the ceiling boards drew black where the old slab's underside was lit white (bs_g23c_interior23_on_home_*: the walls and floors
+    # lit, every downward face of M_HV_Surface22 dark): the world-aligned normal of a face looking down points up. The ceiling's instance takes a
+    # copy of the master whose normal is the face's own (its texture's colour and roughness kept))
+    cm = ceiling_master23()
+    MEL.set_material_instance_parent(mats["Ceil23"], cm); MEL.update_material_instance(mats["Ceil23"]); eal.save_loaded_asset(mats["Ceil23"], only_if_is_dirty=False)
+    assert mats["Ceil23"].get_editor_property("parent") == cm, "960 surfaces: the ceiling's instance not on M_HV_Surface23Ceil"
+    REPORT.append(f"surfaces: the ceiling on {cm.get_name()} (its normal the face's own)")
     # ---- the dimmed lit face, and the lamps' meshes copied with it
     pn = f"{S23}/MI_HV_LightPanel23"
     if not eal.does_asset_exist(pn): AT.create_asset("MI_HV_LightPanel23", S23, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())

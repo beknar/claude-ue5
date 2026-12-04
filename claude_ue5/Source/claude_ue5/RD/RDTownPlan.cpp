@@ -145,6 +145,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
 	Pickups.Reset(); Plans23.Reset(); Swing23Room.Reset(); KeptLocal23.Reset();
+	Surf23Counts.Reset(); Lining23Segs.Reset();          // PR 7 (RDList23i.cpp)
 	Services23.Reset();          // (PR 9: the services' test lines, RDList23h.cpp)
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
