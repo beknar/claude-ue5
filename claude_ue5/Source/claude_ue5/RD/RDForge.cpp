@@ -227,7 +227,7 @@ void ARDSection::OpenForgeBuild(const FTownSpot& Sp, bool bWork)
 	AddEffect(TEXT("BrazierFire"), Sp.At + FVector(0, 0, Fz * 0.55f), 1.3f);
 	AddEffect(TEXT("ForgeSparks"), Sp.At + FVector(0, 0, Fz * 0.6f), 0.8f);
 	AddEffect(TEXT("ChimneySmoke"), Sp.At + FVector(0, 0, Fz + 120.f), 0.7f);
-	AddLight(Sp.At + Ro.RotateVector(FVector(90.f, 0, 0)) + FVector(0, 0, 140.f), FLinearColor(1.f, 0.42f, 0.12f), 320.f, 1800.f, true, 0.25f);
+	ForgeLight23(AddLight(Sp.At + Ro.RotateVector(FVector(90.f, 0, 0)) + FVector(0, 0, 140.f), FLinearColor(1.f, 0.42f, 0.12f), 320.f, 1800.f, true, 0.25f));
 	MarkBlocked(Av, Sp.Yaw, FVector2D(120.f, 120.f), true);
 	if (!bWork) return;
 	const float* RHam = Generator->TownWorkReach.Find(TEXT("Hammer"));
