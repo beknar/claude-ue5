@@ -13636,6 +13636,8 @@ def plans23_lines(bi):
                                "tiles": int(p[10]), "c": V(float(p[11]), float(p[12]), 0), "in": V(float(p[13]), float(p[14]), 0), "split": len(p) > 15 and p[15] == "1"})
         elif p[0] == "door": d["doors"].append({"k": int(p[1]), "ra": int(p[2]), "rb": int(p[3]), "a": V(float(p[4]), float(p[5]), 0), "b": V(float(p[6]), float(p[7]), 0), "door": int(p[8])})
         elif p[0] == "wall": d["walls"].append({"k": int(p[1]), "ra": int(p[2]), "rb": int(p[3]), "a": V(float(p[4]), float(p[5]), 0), "b": V(float(p[6]), float(p[7]), 0), "z": float(p[8])})
+        elif p[0] == "keep": d.setdefault("keep", []).append({"a": int(p[1]), "b": int(p[2]), "at": V(float(p[3]), float(p[4]), 0), "blocked": p[5] == "1", "owner": int(p[6]), "core": p[7] == "1"})
+        elif p[0] == "unblocked": d["unblocked"] = int(p[1])
     return d
 
 
@@ -13741,11 +13743,19 @@ def step_plans23():
             res["inner_doors"] = len(inner); res["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
             # ---- every door of it opened (its own and the inner ones), read back
             dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+            frm_ = {x["door"]: V(x["b"].x, x["b"].y, z0 + 96.0) for x in inner if x["door"] >= 0}
             for di in dis:
                 n_ = 0
-                while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+                while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, frm_.get(di, G["pawn"].get_actor_location())); n_ += 1; yield from rwait(1.2)
             yield from rwait(1.5)
             res["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+            res["keep_blocked"] = [(k_["a"], k_["b"], k_["owner"]) for k_ in d.get("keep", []) if k_["blocked"] and not k_["core"]]
+            res["keep_unblocked_at_build"] = d.get("unblocked")
+            ctr_ = V(sum(r["c"].x for r in rooms0) / len(rooms0), sum(r["c"].y for r in rooms0) / len(rooms0), 0)
+            rad_ = math.hypot(d["plan"]["D"], d["plan"]["W"]) * 150.0 + 300.0
+            G["p23_off"] = [t_ for t_ in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if dist2(t_.get_actor_location(), ctr_) < rad_]
+            for t_ in G["p23_off"]: t_.set_actor_enable_collision(False)
+            res["people_set_aside"] = len(G["p23_off"])
             # ---- into each room: the town's path from inside its own door to the room's doorway tile, her body swept along it
             start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
             walks = []
@@ -13762,6 +13772,7 @@ def step_plans23():
                     end = G["pawn"].get_actor_location()
                     w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
                     G["pawn"].get_movement_component().stop_movement_immediately()
+                w["in_walkable"] = S.is_walkable_at27(V(r["in"].x, r["in"].y, z0))
                 walks.append(w)
             res["walks"] = walks
             res["walks_bad"] = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
@@ -13799,6 +13810,9 @@ def step_plans23():
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         cv(1); quiet(False)
+        for t_ in G.pop("p23_off", []):
+            try: t_.set_actor_enable_collision(True)
+            except Exception: pass
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         try:
@@ -13810,7 +13824,7 @@ def step_plans23():
           and c1_.get("houses", 0) > 0 and c1_.get("apartments", 0) > 0 and res.get("feet_off_n", 1) == 0
           and res.get("offices_planned", 0) == c1_.get("offices", -1) and res.get("plan") and not res.get("roles_missing")
           and res.get("inner_doors", 0) >= 3 and res.get("inner_without_leaf", 1) == 0 and res.get("doors_open", [0, 1])[0] == res.get("doors_open", [0, 1])[1]
-          and res.get("walks") and not res.get("walks_bad")
+          and res.get("walks") and not res.get("walks_bad") and not res.get("keep_blocked")
           and W_.get("ground", 0) > 0 and not W_.get("crossed") and W_.get("conclusive", 0) >= 0.8 * W_.get("ground", 1)
           and not W_.get("crossed1") and (W_.get("storey1", 0) == 0 or W_.get("conclusive1", 0) >= 0.8 * W_.get("storey1", 1))
           and res.get("doorway_hits_n", 1) == 0 and res.get("pieces_seen", 0) > 0

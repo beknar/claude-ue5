@@ -42,7 +42,7 @@ struct FRDPlanRoom23 { FString Name; uint8 Role = 0; int32 A0 = 0, A1 = 0, B0 = 
 /** a doorway between two of a storey's rooms (Rb 0 the open room), its tiles in the plan's coordinates (Ta in Ra, Tb in Rb) */
 struct FRDPlanDoor23 { int32 Ra = -1, Rb = -1; FIntPoint Ta = FIntPoint::ZeroValue, Tb = FIntPoint::ZeroValue; };
 /** a storey's plan: its rooms, its doorways, the tiles kept clear of furniture (doorways, the ways to them, the core and its way in) */
-struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPlanDoor23> Doors; TSet<FIntPoint> Keep; TArray<int32> Grid; int32 Walls = 0, Pieces = 0;
+struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPlanDoor23> Doors; TSet<FIntPoint> Keep; TArray<int32> Grid; int32 Walls = 0, Pieces = 0, Unblocked = 0;
 	/** a tile of the open room held for a fixture its ways go round (the office's reception desk beside the way in), (-1, -1) none */
 	FIntPoint Desk = FIntPoint(-1, -1); };
 /** a building's plan: its depth D and width W in tiles, its door's b, whether b runs against the building's own +Y (mirrored), whether a
@@ -464,6 +464,8 @@ public:
 	 *  lays a storey's partitions (the ground floor's doors are the town's movers, the upper storeys' doorways open) and its rooms' furniture
 	 *  by role, as the building's interior */
 	TMap<int32, FRDBldPlan23> Plans23;
+	/** each planned doorway's edge (EdgeKey) and the tile of the room it opens into: its leaf swings into that room (TownDoors, FMover::Swing23) */
+	TMap<int64, FIntPoint> Swing23Room;
 	bool HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIntRect&, ERDRoomKind, FIntPoint)> AddRoom, TFunctionRef<void(FIntPoint, FIntPoint)> AddEdgeF);
 	bool FitPlan23(int32 BI, FRDBldPlan23& P) const;
 	FIntPoint PlanTile23(const FTownBld& B, const FRDBldPlan23& P, int32 A, int32 Bb) const;
@@ -733,6 +735,9 @@ private:
 		FVector Center = FVector::ZeroVector;
 		FVector Normal = FVector::ZeroVector;   // doors: leaf normal (world) when closed
 		float LeafSign = 1.f;                    // doors: +1 when the leaf extends along +Y of its pivot
+		/** the list of 2026-12-03 (the second), PR 6: a planned building's inner door swings always one way (+1 / -1 the side it is opened
+		 *  from as ToggleDoor reads it), into its room, never into the hall it opens on; 0 away from whoever opens it */
+		int8 Swing23 = 0;
 		FIntPoint TileA = FIntPoint(-1), TileB = FIntPoint(-1);
 		int32 Partner = -1;                      // double door / wardrobe partner
 		bool bLooted = false;                    // containers: opened once (what it held was found)

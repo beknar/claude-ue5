@@ -2570,7 +2570,7 @@ void ARDSection::ToggleDoor(int32 I, const FVector& Opener, bool bByMonster)
 		{
 			// swing away from whoever opens it: +yaw swings a +Y leaf toward -X (against the leaf normal)
 			const FVector D = Opener - M.Center;
-			const float Side = FVector::DotProduct(D, M.Normal) >= 0.f ? 1.f : -1.f;
+			const float Side = M.Swing23 != 0 ? (float)M.Swing23 : FVector::DotProduct(D, M.Normal) >= 0.f ? 1.f : -1.f;
 			M.OpenAngle = 95.f * Side * M.LeafSign;
 		}
 		M.Target = Target; M.bByMonster = bByMonster && Target > 0.5f; M.MonsterCloseTimer = 0.f;
