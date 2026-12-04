@@ -567,3 +567,9 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A farm building's shared batches are hidden whole while she is isolated** (their middle is the farm's): its floor, oven and fireplace lifted up there in those batches were not seen, and she stood over the clouds (w30b's barn). Up there the shell's whole copy (floor too) is laid, solid.
 - **The wild folk never walk indoors**: they are put at a place inside (`WildIn`) and in beds, so lifting those places (`ARDTownsfolk::Lift30`) is all their part; a lift waits for the village's households (0.6 s) and goes again at 4 s for the farm's folk.
 - **Through a door up there she is judged at her place on the ground** (`WildRoomAt17` with her height less the lift, `WildDoorNear` for the doors in its walls); out of its walls she is put down where she steps, before the void under her can drop her.
+
+## The list of 2026-12-03b (list 23: `924 sites`, `959 guards`, `RD/RDList23d.cpp`, `888 waystation23,caveguards23`)
+
+- **A part's scale multiplies the piece's own**: the waystation's house part at `s=0.8` on the wild houses' own 0.8 was 0.64, under `FitWildHouse`'s 0.75, so it had no door, floor or inside. Grown back to 0.8, the parts round it stood in it: measure each part's box against the house's on the laid site.
+- **Never lay a zero or NaN scale or place** (`RDLaySane23` in `LayWildPiece`, `LayRuinPiece`, `LayWildParts`, `FitWildHouse`, the palisades): Lumen asserts on it.
+- **A wild kill needs a key of its own range**: the cave mouths' guards are `(14 << 40)` + the tower's square x 4 + n in `WildKilled`, so a save keeps them dead.

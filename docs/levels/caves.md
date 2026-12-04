@@ -260,9 +260,22 @@ The user's list of 2026-12-01 (`docs/improvements21.txt`, its plan `docs/improve
 - `868 cave21cross -lv caves` (`test_l21o.json`): 16 runs (four seeds, two portal tunnels each, at her run and at three times it) out of the start set into a set not yet made: no fall. The set beyond was made 0.04 to 1.7 s into the run and laid by 2.6 to 4.6 s; at three times her speed she crossed the border before it was laid, and stood.
 - **The package**: list 20's Development package's 258 collision warnings in the cave are the measure of the fault; the next package's Development runs must have none (PR 10's full cook).
 
+## The way out a recess, on both maps (the list of 2026-12-03b, PR 3)
+
+The user's list of 2026-12-03 (the second, `docs/improvements23.txt`, its plan `docs/improvements23_plan.md`): "in the wilderness caves, the exit of the cave should appear on both the large map and the mini map. in the main screen, the exit should be a depression that goes a few feet and then has darkness at the end of it. This way, it's not just a hole in a wall." C++ `RD/RDList23c.cpp` (`CaveAlcove23`, called from `RDCave21.cpp`'s `TickCaveExit21` after the set is laid: the planner is not touched, it would move the start set), the marks in `RDHUD.cpp`'s `GatherPois`; no stage.
+
+- **The recess**: a floor, two side walls, a roof and a back of the cave's own rock, colliding, an unlit black card at its back and dark shades over the back half of its walls and roof, so its end reads as darkness. At a wall (the cave level's own start room, every opening a tunnel's) it is a rock frame standing 1.5 m out of the wall round a hollow 1.5 m deep (`rd.CaveExitDepth23`); at a capped opening it goes into the opening, the kit's cap pushed back behind it as far as a trace finds free (0.9 to 1.5 m). F at its mouth leaves for the tower, as before (the castle's way back 60 cm before the mouth).
+- **On the maps**: an arch (`MistMark` 24) at the mouth on the minimap and the big map once the room before it is discovered, gone while that room is forgotten.
+- `rd.CaveExit23 0`: the dark disc of before.
+
+### Measured (the list of 2026-12-03b)
+
+- `868 caveexit23 -lv caves` (`test_c23e.json`; the first run, `test_a23c.json`, failed): the way out on the start room's wall, its mouth the way out's place; traced from the mouth at three heights, 150 cm deep each; put in its middle and pushed at each side wall and its back for 2 s she stayed inside (94 cm either side of its line, 114 cm in); F at the mouth and 90 cm in named "return to Brokenspire" and took her there (a dry run); from the room's middle 6 m off, its end 7.3 bright against 35.8 for the rock beside its mouth; the mark at the mouth on the minimap and the painted map while the room was discovered, gone 19 m down a tunnel with the room forgotten, back once she stood in it again; with `rd.CaveExit23 0` no recess and the old disc. `cave21exit` passed in the same run; `cave21walk` did not (below).
+- `868 cave21walk -lv caves` (`test_c23e.json`): 46 walks, no fall, but four stuck in their tunnels (set (0,0)'s tunnel 6, set (0,1)'s tunnel 0 both ways and its tunnel 5); its last pass was `test_l21n.json` (48 walks). Not yet traced to a cause ([TODO.md](../../TODO.md)).
+
 ## Limits
 
-- The way out's capped-opening path (a first room with an opening no tunnel took) has never run: the cave level's own start room has none; the wall's path is the one measured.
+- The way out's capped-opening path (a first room with an opening no tunnel took) has never run: the cave level's own start room has none; the wall's path is the one measured (its recess too, since the list of 2026-12-03b).
 - What she drops in a cave comes back beside the start room's middle (where the way-back circle stood), not by the way out.
 
 - (Before the list of 2026-11-22) the rooms were the castle's rooms in rock; with the planner they are the kit's (above).
