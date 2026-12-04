@@ -2528,6 +2528,7 @@ void ARDSection::BeginPlay()
 
 void ARDSection::Destroyed()
 {
+	RDHvPoolRelease23(this);          // (the list of 2026-12-03b, PR 5: Heaven's raised streaming pool put back)
 	for (ARDMonster* M : SpawnedMonsters) if (M) M->Destroy();
 	SpawnedMonsters.Reset();
 	for (AActor* A : OtherActors) if (A) A->Destroy();
@@ -2921,6 +2922,7 @@ void ARDSection::Tick(float Dt)
 			if (M.Target > 0.5f || M.bCell) continue;
 			if (FVector::Dist2D(PL, M.Center) < Generator->TrackedAutoDoorDistance) ToggleDoor(I, PL);
 		}
+	Shimmer23Tick(Now);          // (the list of 2026-12-03b, PR 5: Heaven's textures' origin, its asphalt, Ashenreach's forges' lights)
 	// torch flicker near the player
 	for (const FFlicker& F : Flickers)
 	{

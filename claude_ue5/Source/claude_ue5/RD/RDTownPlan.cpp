@@ -2253,7 +2253,7 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 				AddEffect(TEXT("BrazierFire"), Sp.At + FVector(0, 0, 105.f), 1.2f);
 				// (Heaven's bollard light (PR #126's review): a small steady white light at its band, no shadows; the fire basket's elsewhere)
 				if (Theme == FName(TEXT("Heaven"))) AddLight(Sp.At + FVector(0, 0, 95.f), FLinearColor(1.f, 0.95f, 0.88f), 90.f, 900.f, false, 0.f);
-				else AddLight(Sp.At + FVector(0, 0, 180.f), FLinearColor(1.f, 0.58f, 0.26f), 320.f, 2600.f, true, 0.18f);
+				else ForgeLight23(AddLight(Sp.At + FVector(0, 0, 180.f), FLinearColor(1.f, 0.58f, 0.26f), 320.f, 2600.f, true, 0.18f));          // (Ashenreach's tagged: RDList23e.cpp)
 				break;
 			case TS_Circle:
 				for (int32 K = 0; K < 8; ++K)
@@ -2969,6 +2969,23 @@ void ARDSection::TownGround()
 		}
 		return true;
 	};
+	// (the list of 2026-12-03b, PR 5: "in heaven, the asphalt shines and shimmers": the drawn ground ran on under Heaven's asphalt (its top 2 cm
+	// up) and paving (3 cm) with its cobbles' bumps up to 2.5 cm, the two fighting in depth; sunk out of sight there as under a floor, every tile
+	// a vertex touches Heaven's street or paving (or a building's). rd.HvGround23 0: as before)
+	const bool bHvSink23 = Generator->TownPlan == 5 && RDHvGround23();
+	auto UnderStreet23 = [&](const FVector2D& P)
+	{
+		bool bStreet = false;
+		for (int32 Dx = -1; Dx <= 1; Dx += 2) for (int32 Dy = -1; Dy <= 1; Dy += 2)
+		{
+			const FIntPoint T(FMath::FloorToInt((P.X + Dx * 2.f) / M), FMath::FloorToInt((P.Y + Dy * 2.f) / M));
+			if (!In(T)) return false;
+			const uint8 Ty = Type[Idx(T)];
+			if (Ty == 2 && Owner[Idx(T)] == 1000) bStreet = true;
+			else if (Ty != 1) return false;
+		}
+		return bStreet;
+	};
 	for (int32 I = 0; I < Nv; ++I)
 		for (int32 J = 0; J < Nv; ++J)
 		{
@@ -3027,7 +3044,7 @@ void ARDSection::TownGround()
 			}
 			Col[I * Nv + J] = C;
 			// the height: bumps and ruts in the earth (up to +-5 cm), worn stones in the cobbles (+-2.5 cm)
-			float Z = UnderFloor(P) ? -40.f : 0.f;
+			float Z = (UnderFloor(P) || (bHvSink23 && UnderStreet23(P))) ? -40.f : 0.f;
 			// (the port's harbour: its bed 2.6 m under the quay, under the harbour's own water (RDPort.cpp), the piers' tiles too:
 			// they are decks on pilings; at the ground's height the grass showed between the planks)
 			// (sunk strictly inside the harbour's rectangle, so the vertices on its edge stay at the quay's height as the walked ground
