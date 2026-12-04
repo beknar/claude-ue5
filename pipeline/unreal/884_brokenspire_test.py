@@ -5036,6 +5036,14 @@ def step_heaven20_floors():
     B = blds()
     hv = [b for b in B if b.get("kind") in ("home", "office block")]
     res["homes_offices"] = len(hv); res["cores"] = len(d["cores"])
+    # (the list of 2026-12-03 (the second), PR 6: under rd.Plans23 Heaven's houses are of one storey, with no core by design: the share is of the
+    # homes and offices of two storeys or more (their storeys from GetPlans23's footprints), and of their cores)
+    try:
+        ft = {int(q[1]): int(q[6]) for q in (str(l).split("|") for l in S.get_plans23()) if q[0] == "foot"}
+    except Exception: ft = {}
+    hv2 = [b for b in hv if ft.get(b["i"], 2) >= 2]
+    res["homes_offices_storeyed"] = len(hv2)
+    res["cores_homes_offices"] = sum(1 for c in d["cores"].values() if c["kind"] in ("home", "office block"))
     res["cores_by_kind"] = {}
     for c in d["cores"].values(): res["cores_by_kind"][c["kind"]] = res["cores_by_kind"].get(c["kind"], 0) + 1
     res["storeys_by_core"] = {}
@@ -5105,12 +5113,19 @@ def step_heaven20_floors():
     if b is not None and b in d.get("wayin", {}):
         dr, fr, ln = d["wayin"][b]
         put(V(dr.x, dr.y, 0), z=dr.z); yield from wait(0.8)
+        # (PR 6: a planned office's open floor holds the reception and the cubicles between its door and its core: she walks the town's own
+        # path there (the plan keeps it clear), tile by tile, not the straight line that met the desks (d23d: 6.6 m short))
+        S_ = section(); pth = list(S_.find_path_world(V(dr.x, dr.y, dr.z), V(fr.x, fr.y, fr.z))) if S_ else []
+        res["way_path_tiles"] = len(pth)
+        w1 = (99999, 0.0)
+        for q_ in pth[1:-1]:
+            yield from walk20(V(q_.x, q_.y, fr.z), 6.0, 60.0)
         w1 = yield from walk20(fr, 8.0, 60.0); w2 = yield from walk20(ln, 6.0, 60.0)
         put(V(ln.x, ln.y, 0), z=ln.z + 300.0); yield from wait(0.8)
         w3 = yield from walk20(V(fr.x, fr.y, fr.z + 300.0), 6.0, 60.0)
         res["way"] = {"door_to_before_core_cm": w1[0], "into_core_cm": w2[0], "storey1_out_of_core_cm": w3[0], "storey1_her_z_over_floor": round(w3[1] - fr.z - 300.0, 1)}
     res["shots"] = shots
-    ok = res["cores"] >= 0.5 * max(res["homes_offices"], 1) and res["floors_missing_n"] == 0 and traced > 0 and not res["unfurnished_cores"] \
+    ok = res["cores_homes_offices"] >= 0.5 * max(res["homes_offices_storeyed"], 1) and res["floors_missing_n"] == 0 and traced > 0 and not res["unfurnished_cores"] \
         and res.get("interior_from_street") is False and res.get("interior_from_storey_1", (False,))[0] is True \
         and res.get("roof_traced_over_want") is not None and abs(res["roof_traced_over_want"]) < 6 \
         and 75 < res.get("roof", {}).get("her_z_over_roof", 0) < 100 and 75 < res.get("roof", {}).get("lowest_pushed_at_parapet", 0) < 100 \
