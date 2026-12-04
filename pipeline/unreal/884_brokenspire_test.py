@@ -13087,9 +13087,12 @@ def step_pews23():
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         cv(1)
+        try: refresh()          # (the generator held from before a load is gone: quiet reads G["gen"])
+        except Exception: pass
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
-        quiet(False)
+        try: quiet(False)
+        except Exception: pass
     # (the city as the game builds it for the steps after)
     try:
         if res.get("old") is not None: res["built_s_back"] = yield from again()
