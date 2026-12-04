@@ -5365,6 +5365,20 @@ def step_heaven21_shops():
         # shop are listed apart)
         per.append({"bld": x["bld"], "kind": x["kind"], "reported": x["gondolas"], "in_rect": n, "checkouts": sum(1 for t in cks if x0 <= t.x <= x1 and y0 <= t.y <= y1)})
     res["checkouts_outside_shops"] = [[round(t.x), round(t.y), round(t.z)] for t in cks if not any(x["rect"][0] <= t.x <= x["rect"][2] and x["rect"][1] <= t.y <= x["rect"][3] for x in sh)][:6]
+    # (round d23's 14th checkout, outside every shop at z 0: which component holds it, its tags, the building it stands in, the section's height)
+    try:
+        diag = []
+        for c_ in isms(S):
+            m_ = c_.get_editor_property("static_mesh")
+            if not m_ or "SM_HV_Checkout21" not in m_.get_name(): continue
+            for i_ in range(c_.get_instance_count()):
+                tr = c_.get_instance_transform(i_, True); tr = tr[-1] if isinstance(tr, tuple) else tr; p_ = tr.translation
+                if any(x["rect"][0] <= p_.x <= x["rect"][2] and x["rect"][1] <= p_.y <= x["rect"][3] for x in sh): continue
+                diag.append({"comp": c_.get_name(), "tags": [str(g_) for g_ in c_.component_tags], "instances": c_.get_instance_count(), "i": i_,
+                             "bld": S.town_building_at(p_), "yaw": round(tr.rotation.rotator().yaw, 1), "section_z": round(S.get_actor_location().z), "scale": round(tr.scale3d.x, 3)})
+        res["checkouts_outside_diag"] = diag[:4]
+    except Exception as e_:
+        res["checkouts_outside_diag"] = str(e_)
     res["gondolas"] = per
     # (the rows: every gondola instance's distance in from its shop's door wall and its turn; the rows it makes)
     bad_rows = []; rows_per = []
@@ -12596,6 +12610,10 @@ def step_clerk22():
             want = math.degrees(math.atan2(c["counter"].y - c["post"].y, c["counter"].x - c["post"].x))
             rows.append({"bld": c["bld"], "found": True, "off_post_cm": round(dist2(f["at"], c["post"])), "yaw_off": round(abs((yaw - want + 180) % 360 - 180), 1) if yaw is not None else None,
                          "counter_from_post_cm": round(dist2(c["counter"], c["post"]))})
+            # (round d23: the two 90 degrees off were the clerks earlier steps spoke to: their round of work and sleep read, to tell why they stay turned)
+            try:
+                if a: rows[-1].update({"work": str(a.get_work_state()), "asleep": bool(a.is_sleeping()), "role": f.get("role")})
+            except Exception: pass
         res["rows"] = rows[:30]
         res["off"] = [r for r in rows if not r.get("found") or r["off_post_cm"] > 80 or (r["yaw_off"] or 0) > 30]
         if C:
@@ -12647,6 +12665,8 @@ def step_bank22():
                 out_yaw = math.degrees(math.atan2(-i_.y, -i_.x))
                 bl = next((b_ for b_ in blds() if b_["i"] == c["bld"]), None)
                 kp["yaw_off_out"] = round(abs((yaw - out_yaw + 180) % 360 - 180), 1)
+                try: kp.update({"work": str(a.get_work_state()), "asleep": bool(a.is_sleeping()), "yaw": round(yaw, 1), "out_yaw": round(out_yaw, 1)})
+                except Exception: pass
                 if bl: kp["yaw_off_door"] = round(abs((yaw - math.degrees(math.atan2(bl["door"].y - L.y, bl["door"].x - L.x)) + 180) % 360 - 180), 1)
                 if box: kp["gap_to_desk_cm"] = round(gap_to_box22(box[0], box[1], box[2], L) - 34.0, 1)
             res["keeper"] = kp
