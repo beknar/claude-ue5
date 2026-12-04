@@ -164,6 +164,10 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 			continue;
 		}
 		const int32 Hb = T->GetHomeBuilding();
+		// (the list of 2026-12-03b, PR 11's round e23: one with no building never sleeps (TickDay: no building, no night: the watch, the elder,
+		// the preacher, the square's people); list 21's bedroll lay unused at its post all night, and 30 of Brokenspire's 139 "sleepers" stood
+		// awake by their beds (884 e23d's sleep10))
+		if (Hb < 0) continue;
 		// (a resident sleeps at home; a keeper where it works if its post is inside (the trader at a stall outside never goes in))
 		const bool bIndoors = Hb >= 0 && (T->IsResident() || S->TownBuildingAt(T->Post) == Hb);
 		// (one with no Sleep clip sleeps where it stands, as before: put in a bed it stood upright on it (954's drunk's clip: 956 life))
