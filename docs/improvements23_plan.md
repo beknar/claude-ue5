@@ -335,7 +335,16 @@ tests then run one after another in the main tree's editor.
   the tests named (the plan's review). The older steps that trade (`heaven21_shops`, `heaven21_services`, `clerk22`, `bank22`) set the
   hour to noon.
 
-### PR 12: the Shipping package (no stage: `869`, the full cook and `package_mistward.ps1 -Test` into `builds\list23`)
+### PR 12: the Shipping package (no stage: `869`, the full cook and `package_mistward.ps1 -Test` into `builds\list23`) — done, from `main` `9b9c866`
+- `869`, then the full cook and the Shipping package in `builds\list23\Windows\claude_ue5.exe` (2026-12-04). Its test's runs, each in
+  the packaged game: the menu, the town, the castle, the catacombs, the city, The War Engine, the sewers, Kethrys Spire's tower, the
+  fortress and its open tiers, the caves, the horse, the village, the cave tower, Ashenreach, Graymourne (with and without its fog,
+  330 s each), Kethrys Spire, Heaven, the tower level, Closed Structures, the windowed and borderless displays, the hero menu both
+  ways, the console, and the 45-minute wilderness walk (3.87 km in 20 minutes, 79 to 118 frames a second, in use 7,750 -> 7,627 MB,
+  committed 11,443 -> 10,821 MB, 21 hit points taken): all passed, no crash report, the most memory 8,953 MB (Closed Structures).
+- `display20f` (Fullscreen at 2560 x 1440) failed in the sequence again (the monitor stayed at 3840 x 2160, after the hero menu's runs,
+  as in list 22's package) and passed run alone (`-TestOnly -Only display20f`: the monitor switched to 2560 x 1440 and back). It stays
+  in `TODO.md`.
 
 ## The test rounds
 
