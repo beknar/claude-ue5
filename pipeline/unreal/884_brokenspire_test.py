@@ -6310,7 +6310,14 @@ def step_sleep10():
     # (no bed: the tavern's customers (RDTownLife's, sat at its tables), the drunk and the Dwarf smith (no Sleep clip on their skeletons))
     res["no_bed_with_building"] = [(f["role"], f["here"] == f["home"]) for f in L["folk"] if f["home"] >= 0 and not f["hasbed"]][:12]
     res["sleepers"] = len(sl); res["asleep"] = sum(1 for f in sl if f["asleep"]); res["in_bed"] = sum(1 for f in sl if f["inbed"])
-    res["on_sleep_clip"] = sum(1 for f in sl if f["inbed"] and "Sleep" in f["clip"])
+    # (its def's Sleep clip, whatever its name: 956's drunks and the Dwarf smith lie on the Drunk Man pack's Anim_Drunk_Man_Down_Idle (884 f23d:
+    # 114 of 116 in bed read "not on the Sleep clip" by the name alone))
+    sleep_clips = set()
+    for d_ in g.get_editor_property("townsfolk"):
+        c_ = md(d_.get_editor_property("work_clips")).get("Sleep")
+        if c_: sleep_clips.add(c_.get_name())
+    res["sleep_clips"] = sorted(sleep_clips)[:8]
+    res["on_sleep_clip"] = sum(1 for f in sl if f["inbed"] and ("Sleep" in f["clip"] or f["clip"] in sleep_clips))
     kids = [f for f in sl if f["role"] == "Child"]; res["children"] = {"at_home": len(kids), "in_bed": sum(1 for f in kids if f["inbed"]), "square": sum(1 for f in L["folk"] if f["role"] == "Child" and f["home"] < 0)}
     awake = [f for f in sl if not f["asleep"]]
     res["awake_sample"] = [(f["role"], f["clip"], "home" if f["here"] == f["home"] else f"bld {f['here']}", f["walking"], f["act"]) for f in awake[:12]]
