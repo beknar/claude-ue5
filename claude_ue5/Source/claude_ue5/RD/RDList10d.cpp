@@ -15,6 +15,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Animation/AnimationAsset.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList10d, Log, All);
 
@@ -25,7 +26,7 @@ namespace
 
 void ARDSection::PlanHouseholds()
 {
-	if (!Generator || !Generator->bMorePeople) return;
+	if (!Generator || !Generator->bMorePeople) { if (Generator) UnitHouseholds23(); return; }          // (PR 8: RDList23g.cpp)
 	TArray<FTownPost> More;
 	for (int32 BI = 0; BI < TownBlds.Num(); ++BI)
 	{
@@ -52,6 +53,7 @@ void ARDSection::PlanHouseholds()
 	// (the square's children, who never went home: the homes have their own now)
 	if (TownHomeKids > 0) TownSquareKidsDropped = TownPosts.RemoveAll([](const FTownPost& P) { return P.Role == ERDTownRole::Child && P.Bld < 0; });
 	TownPosts.Append(More);
+	UnitHouseholds23();          // (PR 8: Heaven's apartment buildings a household a unit, RDList23g.cpp)
 	UE_LOG(LogRDList10d, Log, TEXT("RDHOUSEHOLDS %d second grown-ups, %d children at home (%d of the square's left out): %d posts"), TownAdults2, TownHomeKids, TownSquareKidsDropped, TownPosts.Num());
 }
 
@@ -156,8 +158,11 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		// (one with no Sleep clip sleeps where it stands, as before: put in a bed it stood upright on it (954's drunk's clip: 956 life))
 		if (!Townsfolk.IsValidIndex(T->Def) || !Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"))) continue;
 		++Sleepers;
-		int32 Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
-		if (Bi < 0 && bIndoors) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
+		// (PR 8: a planned home's resident in its household's bed, a grown-up's double bed first (RDList23g.cpp))
+		int32 Bi = bIndoors && T->IsResident() ? S->HouseholdBed23(Hb, T->Post, T->TownRole == ERDTownRole::Child) : -1;
+		const bool bNoBed23 = bIndoors && S->NoBed23(Hb, T->TownRole);          // (PR 8: the planned hotel's drunk on a bedroll by the bar)
+		if (Bi < 0 && !bNoBed23) Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
+		if (Bi < 0 && bIndoors && !bNoBed23) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
 		// (the list of 2026-12-01: "in every city, there are sleeping citizens that are still standing. they should be laying down": one
 		// with no bed (no building of its own: the square's traders, the drunks, the square's children; or no room left for a bed) lies on
 		// a bedroll where it sleeps, at its post (884 sleep21: 27 to 53 a city stood, nearly all with no bed))
@@ -186,6 +191,11 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		const FVector Fwd = FRotator(0.f, Bd.Yaw, 0.f).Vector();
 		// (her hips a little toward the foot: the head lies on the pillow, the feet in the bed)
 		const FVector Lie = Bd.At + Fwd * 15.f;
+		// (PR 8's rounds: the drunk pack's lying clip (956 drunk's Sleep) lies higher than the townsfolk's own Sleep clip: heaven16_sleep read the
+		// hotel's drunk's hips 31.9, 32.0 and 28.9 cm over his mattress or bedroll against 7.5 to 12.5 for every other sleeper; lowered by the
+		// difference (18 cm). He came to sleep in the hotel once PR 8 posted him at its bar)
+		const TObjectPtr<UAnimationAsset>* SlClip = Townsfolk[T->Def].WorkClips.Find(TEXT("Sleep"));
+		if (SlClip && *SlClip && (*SlClip)->GetPathName().Contains(TEXT("Drunk_Man_Animations"))) Top -= 18.f;
 		T->SetBed(FVector(Lie.X, Lie.Y, Top), Bd.Yaw);
 		++Given;
 	}
