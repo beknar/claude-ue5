@@ -23,6 +23,8 @@ bool RDPews23();
 /** the list of 2026-12-03 (the second), PR 6 (RDList23f.cpp; docs/improvements23_plan.md): rd.Plans23, Heaven's buildings planned as several
  *  rooms after the reference drawings, their footprints by kind (1); 0 every building one room and the footprints of before */
 bool RDPlans23On();
+/** PR 7 (RDList23i.cpp): rd.Surfaces23, Heaven's interiors textured (1: floors by room, walls lined and painted, ceilings tiled, panels dimmed) */
+bool RDSurfaces23On();
 /** a planned room's use. PR 6 lays the offices' (office-floor1 / offoce-floor2); PRs 8 and 9 add the homes', apartments', hotel's and
  *  services' plans and their furnishing under the same roles (RDPlanRoleName23 names them for the tests) */
 enum ERDPlanRole23 : uint8
@@ -1152,6 +1154,27 @@ public:
 	FVector CorePoint20(const FCore20& C, float Strip, float Tile, float Z) const;
 	bool CoreOpenAt20(int32 BI, int32 Storey, const FVector& W) const;
 	void HeavenStoreys20(int32 BI);
+	// ---- PR 7 (the list of 2026-12-03 (the second), RDList23i.cpp): Heaven's interior surfaces (rd.Surfaces23)
+	/** the outer wall pieces TownShellBuilding laid for the building in hand, by (side, segment, storey): read by HvSurfaces23 for the lining */
+	TMap<FIntVector, FName> Lining23Segs;
+	/** per building: the lining's boxes and the ceiling's tiles laid (for the tests) */
+	TMap<int32, FIntVector> Surf23Counts;
+	/** a Heaven floor tile's piece (the ground floor's or a storey's slab): the floor of its room's role (Heaven.Floor23.<surface>), or Default */
+	FName HvFloorPiece23(int32 BI, int32 Storey, int32 I, int32 J, FName Default) const;
+	/** a Heaven building's wall paint (0 white, 1 off-white, 2 light grey, 3 greige) and its partition piece (Heaven.Wall23.<paint>, or Default) */
+	int32 HvPaint23(int32 BI) const;
+	FName HvWallPiece23(int32 BI, FName Default) const;
+	/** a Heaven building's lining inside its outer walls (Heaven.Lining23.<paint>) and its ceilings under its slabs and roof (Heaven.Ceil23) */
+	void HvSurfaces23(int32 BI);
+	/** Heaven's ceiling panel, ceiling light and desk lamp laid dimmed (their ".Dim23" pieces), nullptr otherwise; a light inside a Heaven
+	 *  building scaled by rd.HvLight23 */
+	const FRDPiece* HvLampSwap23(const FRDPiece* P) const;
+	float HvLight23() const;
+	/** for the tests: "surf23|<on>|<bi>|<kind>|<state>|<storeys>|<planned>|<paint>|<lining piece>|<lining material>|<partition piece>|<partition
+	 *  material>|<ceiling material>|<lining boxes>|<ceiling tiles>" and each storey's room "room23|<storey>|<room, -1 none>|<role>|<floor piece>|
+	 *  <floor material>|<x>|<y>|<z>|<tiles>" (its tiles' middle at its floor's top) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetSurfaces23(int32 BI);
+	// ---- (PR 7 ends)
 	void AddCoreFeet20(int32 RI);
 	void FurnishStoreys20(int32 BI);
 	void UpdateLiftGates20(FLift20& L);

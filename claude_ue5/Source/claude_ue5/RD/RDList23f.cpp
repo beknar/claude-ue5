@@ -389,7 +389,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 	{
 		if (U1 - U0 < 1.f || V1 - V0 < 1.f || Z1 - Z0 < 1.f) return;
 		const FVector C = PlanPoint23(B, P, (U0 + U1) * 0.5f, (V0 + V1) * 0.5f, Z0);
-		AddPiece(RDP23Wall, FTransform(FRotator(0, Yaw0, 0), C, FVector((U1 - U0) / 100.f, (V1 - V0) / 100.f, (Z1 - Z0) / 100.f)));
+		AddPiece(HvWallPiece23(BI, RDP23Wall), FTransform(FRotator(0, Yaw0, 0), C, FVector((U1 - U0) / 100.f, (V1 - V0) / 100.f, (Z1 - Z0) / 100.f)));          // (PR 7: in the building's paint, RDList23i.cpp)
 		++S.Walls;
 	};
 	const float Ht = RDP23WallT * 0.5f, Ext = Ht - 1.f;          // (a run's end reaches 1 cm short of the far face of the wall it meets: no shared face)
