@@ -15,7 +15,10 @@
 //  - rd.ForgeFx23: the forges' sparks hidden where the forge stands within rd.ForgeNear23 of a building's wall (the second run's map of
 //    blinking pixels: the sparks' streaks over the walls and roofs round the square's forge, besides its flame; NS_sparks has no collision
 //    module, they fly through the walls); 0: shown as before.
-//  - rd.HvPool23: while Heaven's section stands, the texture streaming pool raised to rd.HvPoolMB23 (r.Streaming.PoolSize was 1000 MB, Heaven
+//    Round e23: with rd.ForgeNear23 (6 m) only the casting hall's ten forges (indoors) lost theirs, the square's four kept them and their
+//    streaks crossed the whole side view: the sparks take rd.ForgeSparkNear23 (25 m), every forge in the city.
+//  - rd.HvPool23 (round e23: every wild town, not Heaven alone: Ashenreach was 209 MB over its 1000 MB, Brokenspire 84): while a town's
+//    section stands, the texture streaming pool raised to rd.HvPoolMB23 (r.Streaming.PoolSize was 1000 MB, Heaven
 //    asked 1347 and up to 1993: 347 MB over budget, the engine's "pool exhausted" over the pictures; mips dropped and loaded again as the view
 //    turns are textures moving back and forth), put back as it was when the section goes or play ends.
 // The measure: StartPan23 turns a camera of its own 2 degrees a second and reads the game's own frames back (the game viewport after it is
@@ -61,9 +64,11 @@ static TAutoConsoleVariable<float> CVarRDForgeFlicker23(TEXT("rd.ForgeFlicker23"
 static TAutoConsoleVariable<int32> CVarRDForgeFx23(TEXT("rd.ForgeFx23"), 1,
 	TEXT("The list of 2026-12-03b (PR 5): 1 = Ashenreach's forges' sparks hidden where the forge stands within rd.ForgeNear23 of a building's wall; 0 = every forge's sparks shown, as before"));
 static TAutoConsoleVariable<int32> CVarRDHvPool23(TEXT("rd.HvPool23"), 1,
-	TEXT("The list of 2026-12-03b (PR 5): 1 = while Heaven's section stands, the texture streaming pool (r.Streaming.PoolSize) raised to rd.HvPoolMB23 if smaller, put back after; 0 = as set"));
-static TAutoConsoleVariable<int32> CVarRDHvPoolMB23(TEXT("rd.HvPoolMB23"), 2200,
-	TEXT("The list of 2026-12-03b (PR 5): the streaming pool (MB) Heaven is given under rd.HvPool23 (it asked up to 1993 MB)"));
+	TEXT("The list of 2026-12-03b (PR 5): 1 = while a town's section stands (Heaven, the other cities, Brokenspire), the texture streaming pool (r.Streaming.PoolSize) raised to rd.HvPoolMB23 if smaller, put back after; 0 = as set"));
+static TAutoConsoleVariable<int32> CVarRDHvPoolMB23(TEXT("rd.HvPoolMB23"), 2400,
+	TEXT("The list of 2026-12-03b (PR 5): the streaming pool (MB) a town is given under rd.HvPool23 (Heaven asked up to 2216 MB in round e23)"));
+static TAutoConsoleVariable<float> CVarRDForgeSparkNear23(TEXT("rd.ForgeSparkNear23"), 2500.f,
+	TEXT("The list of 2026-12-03b (PR 5): how near a building's wall (cm) a forge's sparks are hidden under rd.ForgeFx23 1 (their streaks reach 20 m and more)"));
 bool RDHvGround23() { return CVarRDHvGround23.GetValueOnGameThread() != 0; }
 
 static const FName RDL23eForgeTag(TEXT("RDForge23"));
@@ -143,12 +148,12 @@ static void RDL23ePoolTick(ARDSection* S, bool bHeaven)
 
 float ARDSection::WallDist23(const FVector& World) const
 {
-	// (the distance to the nearest building tile (a room's) within 15 m: its tile box, in the section's frame)
+	// (the distance to the nearest building tile (a room's) within 25 m: its tile box, in the section's frame)
 	if (!Generator) return 1e9f;
 	const float Ts = Generator->TileSize;
 	const FVector3f Loc = FVector3f(World - GetActorLocation());
 	const int32 Cx = FMath::FloorToInt(Loc.X / Ts), Cy = FMath::FloorToInt(Loc.Y / Ts);
-	const int32 Reach = FMath::CeilToInt(1500.f / Ts);
+	const int32 Reach = FMath::CeilToInt(2500.f / Ts);
 	float Best = 1e9f;
 	for (int32 Dx = -Reach; Dx <= Reach; ++Dx)
 		for (int32 Dy = -Reach; Dy <= Reach; ++Dy)
@@ -194,7 +199,7 @@ void ARDSection::Shimmer23Tick(float Now)
 	if (Now < Shimmer23Next) return;
 	Shimmer23Next = Now + 0.5f;
 	// ---- Heaven's streaming pool (raised while its section stands: RDHvPoolRelease23 in Destroyed, the world's cleanup)
-	if (Wd && Wd->IsGameWorld()) RDL23ePoolTick(this, Theme == FName(TEXT("Heaven")));
+	if (Wd && Wd->IsGameWorld()) RDL23ePoolTick(this, Generator->bTown && Generator->GetSection(FIntPoint::ZeroValue) == this);
 	// ---- Heaven's asphalt: the old material on every slot that wears the new one, or none
 	if (Theme == FName(TEXT("Heaven")))
 	{
@@ -242,7 +247,7 @@ void ARDSection::Shimmer23Tick(float Now)
 			for (UNiagaraComponent* Nc : Ns)
 			{
 				if (!Nc || Nc->GetAsset() != Sp->Get()) continue;
-				const bool bShow = !bHideNear || WallDist23(Nc->GetComponentLocation()) > Near;
+				const bool bShow = !bHideNear || WallDist23(Nc->GetComponentLocation()) > CVarRDForgeSparkNear23.GetValueOnGameThread();
 				if (Nc->IsVisible() != bShow) Nc->SetVisibility(bShow);
 			}
 		}

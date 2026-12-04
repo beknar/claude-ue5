@@ -462,7 +462,7 @@ public:
 	 *  each tick: Heaven's textures' origin (MPC_HV23, rd.HvOrigin23), the asphalt's old material (rd.HvAsphalt23 0), the forges' lights and
 	 *  sparks (rd.ForgeLights23, rd.ForgeFx23) */
 	void ForgeLight23(UPointLightComponent* L);
-	/** the distance (cm) from a world point to the nearest building tile within 15 m (1e9: none) */
+	/** the distance (cm) from a world point to the nearest building tile within 25 m (1e9: none) */
 	float WallDist23(const FVector& World) const;
 	void Shimmer23Tick(float Now);
 	float Shimmer23Next = 0.f;
