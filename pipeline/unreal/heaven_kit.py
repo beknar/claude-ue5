@@ -147,6 +147,10 @@ MPC23 = HV + "/MPC_HV23"
 ROUGHMIN22 = {"asphalt": 0.75}
 # (a set's normal of its own: the asphalt's pack normal is mipped with Sharpen4 and sparkled; 960 shimmer copies it with plain mips)
 NORMAL23 = {"asphalt": HV + "/T_HV_AsphaltN23"}
+# (the coordinator's review of the first run: the asphalt "shines": its specular (the engine's 0.5) and its normal's strength (1: the face's
+# own normal at 0) lowered on it alone; the other sets keep 0.5 and 1)
+SPEC23 = {"asphalt": 0.25}
+NSTR23 = {"asphalt": 0.5}
 
 
 def origin_mpc():
@@ -165,7 +169,7 @@ def origin_mpc():
 
 def master22(rebuild=False):
     """M_HV_Surface22: Base, Normal, Packed (texture objects), TileCm, Tint, MetalB (a share of the packed blue as metal), RoughMin (a floor
-    under the packed roughness), Glow; the pack's textures laid by the world's position less MPC_HV23's Origin (WorldAlignedTexture /
+    under the packed roughness), Specular, NormalStrength (the texture's normal against the face's), Glow; the pack's textures laid by the world's position less MPC_HV23's Origin (WorldAlignedTexture /
     WorldAlignedNormal: three projections blended by the face's normal), the normal in world space. rebuild: its graph made again in the
     same asset (its instances keep it as their parent)"""
     path = HV + "/M_HV_Surface22"
@@ -212,7 +216,19 @@ def master22(rebuild=False):
     col = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -450, -350)
     assert MEL.connect_material_expressions(cb, "XYZ Texture", col, "A"); MEL.connect_material_expressions(tint, "", col, "B")
     MEL.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    MEL.connect_material_property(cn, "XYZ Texture", unreal.MaterialProperty.MP_NORMAL)
+    # (the normal: the face's own (the vertex normal, world space) toward the texture's by NormalStrength, normalised)
+    nst = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -650, 260)
+    nst.set_editor_property("parameter_name", "NormalStrength"); nst.set_editor_property("default_value", 1.0)
+    vn = MEL.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -650, 180)
+    nl = MEL.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -450, 150)
+    assert MEL.connect_material_expressions(vn, "", nl, "A"); assert MEL.connect_material_expressions(cn, "XYZ Texture", nl, "B")
+    assert MEL.connect_material_expressions(nst, "", nl, "Alpha")
+    nn = MEL.create_material_expression(m, unreal.MaterialExpressionNormalize, -300, 150)
+    assert MEL.connect_material_expressions(nl, "", nn, "")
+    MEL.connect_material_property(nn, "", unreal.MaterialProperty.MP_NORMAL)
+    spc = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -450, 380)
+    spc.set_editor_property("parameter_name", "Specular"); spc.set_editor_property("default_value", 0.5)
+    MEL.connect_material_property(spc, "", unreal.MaterialProperty.MP_SPECULAR)
     # (the packed map: red occlusion, green roughness, blue metal by MetalB)
     def mask(ch, y):
         k = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -450, y)
@@ -253,6 +269,8 @@ def surface22(m, key, old23=False):
     MEL.set_material_instance_vector_parameter_value(m, "Tint", unreal.LinearColor(tint[0], tint[1], tint[2], 1.0))
     MEL.set_material_instance_scalar_parameter_value(m, "MetalB", metal)
     MEL.set_material_instance_scalar_parameter_value(m, "RoughMin", 0.0 if old23 else ROUGHMIN22.get(key, 0.0))
+    MEL.set_material_instance_scalar_parameter_value(m, "Specular", 0.5 if old23 else SPEC23.get(key, 0.5))
+    MEL.set_material_instance_scalar_parameter_value(m, "NormalStrength", 1.0 if old23 else NSTR23.get(key, 1.0))
 
 
 def materials():

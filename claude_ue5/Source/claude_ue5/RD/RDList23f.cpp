@@ -142,6 +142,7 @@ bool ARDSection::FitPlan23(int32 BI, FRDBldPlan23& P) const
 	const FTownBld& B = TownBlds[BI];
 	// (PR 6: the offices. PRs 8 and 9 add their fitters here: the houses and apartment buildings (TK_Home by Home23), the hotel (TK_Tavern),
 	// the clinic (TK_Healer), the bank (TK_Storehouse), the market and shops (TK_Store, TK_Shop), the gear shop (TK_Smithy), the barracks)
+	if (B.Kind == TK_Home || B.Kind == TK_Tavern) return FitHomes23(BI, P);          // (PR 8: RDList23g.cpp)
 	if ((B.Kind != TK_Office && !RDServiceKind23(B.Kind)) || B.State != 0) return false;          // (PR 9: Heaven's services, RDList23h.cpp)
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;
@@ -220,8 +221,25 @@ bool ARDSection::HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIn
 			Lane = PlanTile23(B, P, (Rm.A0 + Rm.A1 - 1) / 2, (Rm.B0 + Rm.B1 - 1) / 2);
 			for (const FRDPlanDoor23& Dr : S.Doors) if (Dr.Ra == I) { Lane = PlanTile23(B, P, Dr.Ta.X, Dr.Ta.Y); break; }
 		}
+		// (e23b: a split room (the restrooms) is two of the section's rooms, a half each, its doorway each: as one room the town's path went in by
+		// one half's doorway and through the partition to the other's tile)
+		const FRDPlanDoor23* D1 = nullptr; const FRDPlanDoor23* D2 = nullptr;
+		if (I > 0 && Rm.bSplit) for (const FRDPlanDoor23& Dr : S.Doors) if (Dr.Ra == I) { if (!D1) D1 = &Dr; else if (!D2) D2 = &Dr; }
+		if (D1 && D2)
+		{
+			const bool bAlongB = D1->Ta.X == D2->Ta.X;          // (the halves across b: each its doorway's b; else each its doorway's a)
+			FRDPlanRoom23 H1 = Rm, H2 = Rm;
+			if (bAlongB) { H1.B0 = D1->Ta.Y; H1.B1 = D1->Ta.Y + 1; H2.B0 = D2->Ta.Y; H2.B1 = D2->Ta.Y + 1; }
+			else { H1.A0 = D1->Ta.X; H1.A1 = D1->Ta.X + 1; H2.A0 = D2->Ta.X; H2.A1 = D2->Ta.X + 1; }
+			Rm.Section = AddRoom(BI, LocalRect(H1), RDPlanRoomKind23(Rm.Role), PlanTile23(B, P, D1->Ta.X, D1->Ta.Y));
+			Rm.Section2 = AddRoom(BI, LocalRect(H2), RDPlanRoomKind23(Rm.Role), PlanTile23(B, P, D2->Ta.X, D2->Ta.Y));
+			continue;
+		}
 		Rm.Section = AddRoom(BI, I == 0 ? FIntRect(B.Min, B.Max) : LocalRect(Rm), RDPlanRoomKind23(Rm.Role), Lane);
 	}
+	// (the ground floor's kept tiles (its doorways, the ways to them; not the core): no bed nor anything MarkBlocked lays takes them later (e23b:
+	// a bed made for a sleeper with none took the hall's last tile before conference B's doorway, the tile nearest a wall)
+	for (const FIntPoint& T : S.Keep) if (!(P.bCore && T.X < 3 && T.Y < 4)) KeptLocal23.Add(PlanTile23(B, P, T.X, T.Y));
 	// (its own door first: the building's door is its first edge (TownDoors), then the rooms' doorways)
 	const FIntPoint Out = B.DoorTile + RDP23Dir4[B.DoorSide];
 	if (Rooms.IsValidIndex(S.Rooms[0].Section)) Rooms[S.Rooms[0].Section].bDoorSide[B.DoorSide] = true;
@@ -230,8 +248,15 @@ bool ARDSection::HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIn
 	{
 		const FIntPoint Ta = PlanTile23(B, P, Dr.Ta.X, Dr.Ta.Y), Tb = PlanTile23(B, P, Dr.Tb.X, Dr.Tb.Y);
 		AddEdgeF(Ta, Tb);
+		Swing23Room.Add(EdgeKey(Ta, Tb), Ta);          // (its leaf swings into its room: TownDoors)
 		const int32 Sd = SideOf(Tb - Ta);
-		if (S.Rooms.IsValidIndex(Dr.Ra) && Rooms.IsValidIndex(S.Rooms[Dr.Ra].Section)) Rooms[S.Rooms[Dr.Ra].Section].bDoorSide[Sd] = true;
+		if (S.Rooms.IsValidIndex(Dr.Ra))
+		{
+			// (a split room's half: the one whose tiles hold its doorway)
+			const int32 Ri = RoomAtLocal(Ta);
+			const int32 Rs = Ri >= 0 && Ri == S.Rooms[Dr.Ra].Section2 ? Ri : S.Rooms[Dr.Ra].Section;
+			if (Rooms.IsValidIndex(Rs)) Rooms[Rs].bDoorSide[Sd] = true;
+		}
 		if (S.Rooms.IsValidIndex(Dr.Rb) && Rooms.IsValidIndex(S.Rooms[Dr.Rb].Section)) Rooms[S.Rooms[Dr.Rb].Section].bDoorSide[Sd ^ 1] = true;
 	}
 	UE_LOG(LogRDList23f, Verbose, TEXT("RDPLAN23 building %d (%s): %s, %d rooms, %d doorways, %d storeys planned"), BI, *RDTownKindName(B.Kind), *S.Name, S.Rooms.Num(), S.Doors.Num(), P.Storeys.Num());
@@ -257,7 +282,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 	FurnRoom = -1;          // (the plan places its own pieces clear of each other and of the walls: no room footprints' refusal)
 	ON_SCOPE_EXIT { FurnRoom = FurnWas; };
 	if (K == 0) Feet.Reset();
-	S.Walls = 0; S.Pieces = 0;
+	S.Walls = 0; S.Pieces = 0; S.Unblocked = 0;
 	auto RoomAtP = [&](int32 A, int32 Bb) { return A >= 0 && Bb >= 0 && A < D && Bb < W ? S.Grid[A * W + Bb] : -1; };
 	// ---- the walls' ids: a room's own, the second half of a split room its own too (the partition between its two doorways)
 	TArray<int32> Wid; Wid.SetNum(D * W);
@@ -458,6 +483,33 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		if (bPanel) Put(TEXT("Heaven.Partition23"), U + F.X * (DeskSz.X * 0.5f + 12.f), V + F.Y * (DeskSz.X * 0.5f + 12.f), Theta, Wd);
 		return true;
 	};
+	// ---- PR 8: the tools handed to the homes' and hotel's furnishing (RDList23g.cpp)
+	auto Free8 = [&](const FBox2D& Bx, int32 Wd) -> bool
+	{
+		if (!Inside(Bx, Wd)) return false;
+		const FBox2D Sh(Bx.Min + FVector2D(1.f), Bx.Max - FVector2D(1.f));
+		for (const FBox2D& Zb : Zones) if (Sh.Intersect(Zb)) return false;
+		for (const FBox2D& Ub : Used) if (Sh.Intersect(Ub)) return false;
+		return true;
+	};
+	auto Block8 = [&](const FBox2D& Bx)
+	{
+		Used.Add(Bx);
+		if (K != 0) return;
+		const FBox2D Sh(Bx.Min + FVector2D(15.f), Bx.Max - FVector2D(15.f));
+		if (Sh.Min.X >= Sh.Max.X || Sh.Min.Y >= Sh.Max.Y) return;
+		for (int32 A = FMath::FloorToInt(Sh.Min.X / M); A <= FMath::FloorToInt(Sh.Max.X / M); ++A)
+			for (int32 Bb = FMath::FloorToInt(Sh.Min.Y / M); Bb <= FMath::FloorToInt(Sh.Max.Y / M); ++Bb)
+			{
+				if (S.Keep.Contains(FIntPoint(A, Bb)) || A < 0 || Bb < 0 || A >= D || Bb >= W) continue;
+				const FIntPoint Lt = PlanTile23(B, P, A, Bb);
+				if (In(Lt)) Blocked[Idx(Lt)] = 1;
+			}
+		const FVector2D C2 = Bx.GetCenter();
+		AddFoot(PlanPoint23(B, P, C2.X, C2.Y, Z), Yaw0, Bx.GetSize(), false, TEXT("Enclosure23"));
+	};
+	FRDPlanFurn23 Cx8{ BI, K, Z, Top, M, D, W, &P, &S, Put, Against, WidAt, WallSide, Free8, Block8, WallBox };
+	// ---- PR 8 end
 	// (PR 9: these helpers as Heaven's services' furnishing sees them (RDList23h.cpp))
 	auto WidAt23 = [&](int32 A, int32 Bb) { return WidAt(A, Bb); };
 	const FRDPlanKit23 Kit23{ Put, Against, WallSide, TilesOf, Desk, Inside, WidAt23, Used, Zones };
@@ -632,7 +684,9 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 					if (Against(N_ % 2 ? TEXT("Heaven.StorageShelving23") : TEXT("Heaven.ServerRack23"), T, Sd, 0.f)) { ++N_; break; }
 			break;
 		}
-		default: FurnishService23(BI, K, R, Kit23); break;          // (PR 9: Heaven's services' rooms, RDList23h.cpp)
+		default:          // (PR 8: the homes' and hotel's roles, RDList23g.cpp; PR 9: Heaven's services' rooms, RDList23h.cpp)
+			if (TownBlds[BI].Kind == TK_Home || TownBlds[BI].Kind == TK_Tavern) FurnishHomeRole23(Cx8, R); else FurnishService23(BI, K, R, Kit23);
+			break;
 		}
 		// ---- the room's light: the ceiling's panels every other tile; on the ground floor a steady white light a room (the open room one per
 		// four of its tiles), the storeys over it lit through their windows by the panels as before
@@ -657,6 +711,14 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 				if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 300.f * K + 268.f)), true);
 		}
 	}
+	// (the ground floor's kept tiles (its doorways, the ways to them) walkable whatever laid before marked them: never the core's)
+	if (K == 0)
+		for (const FIntPoint& T : S.Keep)
+		{
+			if (P.bCore && T.X < 3 && T.Y < 4) continue;
+			const FIntPoint Lt = PlanTile23(B, P, T.X, T.Y);
+			if (In(Lt) && Blocked[Idx(Lt)]) { Blocked[Idx(Lt)] = 0; ++S.Unblocked; }
+		}
 	UE_LOG(LogRDList23f, Verbose, TEXT("RDPLAN23 building %d storey %d (%s): %d walls, %d pieces (%d pods, %d reception)"), BI, K, *S.Name, S.Walls, S.Pieces - PiecesBefore, Pods, Reception);
 }
 
@@ -718,6 +780,19 @@ TArray<FString> ARDSection::GetBldRooms23(int32 BI) const
 			Out.Add(FString::Printf(TEXT("door|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d"), K, Dr.Ra, Dr.Rb, Pa.X, Pa.Y, Pb_.X, Pb_.Y, Di));
 		}
 		Out.Append(Walls);
+		// (the ground floor's kept tiles as the town's paths see them now: "keep|<a>|<b>|<x>|<y>|<blocked>|<owner>|<core>", then
+		// "unblocked|<n>" (kept tiles some earlier laying had blocked, freed by FurnishPlan23))
+		if (K == 0)
+		{
+			for (const FIntPoint& T : S.Keep)
+			{
+				const FIntPoint Lt = PlanTile23(B, P, T.X, T.Y);
+				const FVector Pw = TileWorld(Lt, Z);
+				Out.Add(FString::Printf(TEXT("keep|%d|%d|%.0f|%.0f|%d|%d|%d"), T.X, T.Y, Pw.X, Pw.Y, In(Lt) && Blocked[Idx(Lt)] ? 1 : 0, In(Lt) ? (int32)Owner[Idx(Lt)] : -1,
+					P.bCore && T.X < 3 && T.Y < 4 ? 1 : 0));
+			}
+			Out.Add(FString::Printf(TEXT("unblocked|%d"), S.Unblocked));
+		}
 	}
 	return Out;
 }

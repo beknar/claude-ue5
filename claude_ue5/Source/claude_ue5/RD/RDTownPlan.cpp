@@ -144,7 +144,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	// (the user's of 2026-11-30: its buildings empty shells, their insides lifted up (RDList30.cpp); read with the static build as the mode is)
 	if (bBuildStatic) { BldFar30 = BldClosed17 && ARDDungeonGenerator::Far30On(); Far30RoomBld.Reset(); Far30Comps = Far30Inst = Far30Data = Far30Floors = Far30Blds = 0; }
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
-	Pickups.Reset(); Plans23.Reset();
+	Pickups.Reset(); Plans23.Reset(); Swing23Room.Reset(); KeptLocal23.Reset();
 	Services23.Reset();          // (PR 9: the services' test lines, RDList23h.cpp)
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
@@ -702,11 +702,22 @@ void ARDSection::PlanTown(FRandomStream& R)
 	// the homes: as many as fit; their state by chance (the user's: burned down, boarded up, or lived in)
 	// (400 tries a home: a try is a rectangle anywhere in the town, and few land beside a winding road; at 80 the town had 94
 	// homes once the earth roads wandered (the third list), 170 on the old grid)
+	// (PR 8: Heaven's apartment buildings placed first, in a pass of their own: drawn among the houses (PR 6) their 11-13 x 6-7 found room once
+	// in a town of 39 homes (884 homes23's first run), and the town lost residents and beds)
+	if (bPlans23)
+		for (int32 K = 0; K < 14; ++K)
+		{
+			if (!Place(TK_Home, 11, 13, 6, 7, [&](const FVector2D& Q) { return R.FRand(); }, 900, P)) continue;
+			const int32 Hi = Commit(TK_Home, P, 0, 1);
+			TownBlds[Hi].Home23 = 2;
+			TownBlds[Hi].Storeys = 3 + (int32)((TownBlds[Hi].Seed >> 4) % 6u);
+		}
 	for (int32 H = 0; H < 170; ++H)
 	{
 		// (the list of 2026-12-03 (the second), PR 6: Heaven's homes houses of one storey on 6-7 x 4-5 tiles, or apartment buildings of three to
 		// eight storeys on 11-13 x 6-7, by a hash of the try and the town's seed (no draw of the plan's stream: the same draws as before))
-		const bool bApt23 = bPlans23 && HashCombine(GetTypeHash(H), GetTypeHash((uint32)Seed ^ 0x23A9u)) % 100u < 30u;
+		// (PR 8: the apartment buildings are the pass's above; here houses only)
+		const bool bApt23 = false;
 		if (bPlans23 ? !Place(TK_Home, bApt23 ? 11 : 6, bApt23 ? 13 : 7, bApt23 ? 6 : 4, bApt23 ? 7 : 5, [&](const FVector2D& Q) { return R.FRand(); }, 400, P)
 		             : !Place(TK_Home, 4, 6, 4, 5, [&](const FVector2D& Q) { return R.FRand(); }, 400, P)) continue;
 		const float U = R.FRand();
@@ -1719,6 +1730,15 @@ void ARDSection::TownDoors()
 			if (Doors.Num() > First && TownBlds.IsValidIndex(BI) && TownBlds[BI].Door < 0) TownBlds[BI].Door = First;
 		}
 		else AddTownDoor(BI, RoomT, OutT, TownPiece(TownBlds[BI], TEXT("Door")), Rm);
+		// (the list of 2026-12-03 (the second), PR 6: a planned room's door swings into its room whoever opens it, as if opened from the hall's
+		// side (a leaf swung into a one-tile hall left about 40 cm beside it))
+		if (Doors.Num() > First)
+			if (const FIntPoint* Rt = Swing23Room.Find(K))
+			{
+				FMover& Mv = Doors[First];
+				const FVector Hall = TileWorld(*Rt == A ? Bt : A, 0.f);
+				Mv.Swing23 = FVector::DotProduct(FVector(Hall.X - Mv.Center.X, Hall.Y - Mv.Center.Y, 0.f), Mv.Normal) >= 0.f ? 1 : -1;
+			}
 		if (Doors.Num() > First) Remap.Add(K, First);
 	}
 	DoorEdges = Remap;
@@ -1875,6 +1895,7 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	}
 	case TK_Tavern:
 	{
+		if (Plans23.Contains(BI)) break;          // (PR 8: Heaven's planned hotel's bar, seats and reception are its lobby's (RDList23g.cpp))
 		Service(TS_Bar, TEXT("TableLong"), Back, FaceDoor + 90.f);
 		// (the third list: "taverns with customers in them being served by villagers": up to six small tables, a stool each
 		// side; each stool a seat (its customer's feet before it, facing the table), each table a place to serve it from; the
