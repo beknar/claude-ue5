@@ -25,7 +25,7 @@ namespace
 
 void ARDSection::PlanHouseholds()
 {
-	if (!Generator || !Generator->bMorePeople) return;
+	if (!Generator || !Generator->bMorePeople) { if (Generator) UnitHouseholds23(); return; }          // (PR 8: RDList23g.cpp)
 	TArray<FTownPost> More;
 	for (int32 BI = 0; BI < TownBlds.Num(); ++BI)
 	{
@@ -52,6 +52,7 @@ void ARDSection::PlanHouseholds()
 	// (the square's children, who never went home: the homes have their own now)
 	if (TownHomeKids > 0) TownSquareKidsDropped = TownPosts.RemoveAll([](const FTownPost& P) { return P.Role == ERDTownRole::Child && P.Bld < 0; });
 	TownPosts.Append(More);
+	UnitHouseholds23();          // (PR 8: Heaven's apartment buildings a household a unit, RDList23g.cpp)
 	UE_LOG(LogRDList10d, Log, TEXT("RDHOUSEHOLDS %d second grown-ups, %d children at home (%d of the square's left out): %d posts"), TownAdults2, TownHomeKids, TownSquareKidsDropped, TownPosts.Num());
 }
 
@@ -155,7 +156,9 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		// (one with no Sleep clip sleeps where it stands, as before: put in a bed it stood upright on it (954's drunk's clip: 956 life))
 		if (!Townsfolk.IsValidIndex(T->Def) || !Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"))) continue;
 		++Sleepers;
-		int32 Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
+		// (PR 8: a planned home's resident in its household's bed, a grown-up's double bed first (RDList23g.cpp))
+		int32 Bi = bIndoors && T->IsResident() ? S->HouseholdBed23(Hb, T->Post, T->TownRole == ERDTownRole::Child) : -1;
+		if (Bi < 0) Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
 		if (Bi < 0 && bIndoors) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
 		// (the list of 2026-12-01: "in every city, there are sleeping citizens that are still standing. they should be laying down": one
 		// with no bed (no building of its own: the square's traders, the drunks, the square's children; or no room left for a bed) lies on

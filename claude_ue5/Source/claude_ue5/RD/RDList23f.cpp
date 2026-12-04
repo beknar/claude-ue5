@@ -142,6 +142,7 @@ bool ARDSection::FitPlan23(int32 BI, FRDBldPlan23& P) const
 	const FTownBld& B = TownBlds[BI];
 	// (PR 6: the offices. PRs 8 and 9 add their fitters here: the houses and apartment buildings (TK_Home by Home23), the hotel (TK_Tavern),
 	// the clinic (TK_Healer), the bank (TK_Storehouse), the market and shops (TK_Store, TK_Shop), the gear shop (TK_Smithy), the barracks)
+	if (B.Kind == TK_Home || B.Kind == TK_Tavern) return FitHomes23(BI, P);          // (PR 8: RDList23g.cpp)
 	if (B.Kind != TK_Office || B.State != 0) return false;
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;
@@ -456,6 +457,33 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		if (bPanel) Put(TEXT("Heaven.Partition23"), U + F.X * (DeskSz.X * 0.5f + 12.f), V + F.Y * (DeskSz.X * 0.5f + 12.f), Theta, Wd);
 		return true;
 	};
+	// ---- PR 8: the tools handed to the homes' and hotel's furnishing (RDList23g.cpp)
+	auto Free8 = [&](const FBox2D& Bx, int32 Wd) -> bool
+	{
+		if (!Inside(Bx, Wd)) return false;
+		const FBox2D Sh(Bx.Min + FVector2D(1.f), Bx.Max - FVector2D(1.f));
+		for (const FBox2D& Zb : Zones) if (Sh.Intersect(Zb)) return false;
+		for (const FBox2D& Ub : Used) if (Sh.Intersect(Ub)) return false;
+		return true;
+	};
+	auto Block8 = [&](const FBox2D& Bx)
+	{
+		Used.Add(Bx);
+		if (K != 0) return;
+		const FBox2D Sh(Bx.Min + FVector2D(15.f), Bx.Max - FVector2D(15.f));
+		if (Sh.Min.X >= Sh.Max.X || Sh.Min.Y >= Sh.Max.Y) return;
+		for (int32 A = FMath::FloorToInt(Sh.Min.X / M); A <= FMath::FloorToInt(Sh.Max.X / M); ++A)
+			for (int32 Bb = FMath::FloorToInt(Sh.Min.Y / M); Bb <= FMath::FloorToInt(Sh.Max.Y / M); ++Bb)
+			{
+				if (S.Keep.Contains(FIntPoint(A, Bb)) || A < 0 || Bb < 0 || A >= D || Bb >= W) continue;
+				const FIntPoint Lt = PlanTile23(B, P, A, Bb);
+				if (In(Lt)) Blocked[Idx(Lt)] = 1;
+			}
+		const FVector2D C2 = Bx.GetCenter();
+		AddFoot(PlanPoint23(B, P, C2.X, C2.Y, Z), Yaw0, Bx.GetSize(), false, TEXT("Enclosure23"));
+	};
+	FRDPlanFurn23 Cx8{ BI, K, Z, Top, M, D, W, &P, &S, Put, Against, WidAt, WallSide, Free8, Block8, WallBox };
+	// ---- PR 8 end
 	int32 Reception = 0, Pods = 0;
 	for (int32 R = 0; R < S.Rooms.Num(); ++R)
 	{
@@ -627,7 +655,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 					if (Against(N_ % 2 ? TEXT("Heaven.StorageShelving23") : TEXT("Heaven.ServerRack23"), T, Sd, 0.f)) { ++N_; break; }
 			break;
 		}
-		default: break;
+		default: FurnishHomeRole23(Cx8, R); break;          // (PR 8: the homes' and hotel's roles, RDList23g.cpp)
 		}
 		// ---- the room's light: the ceiling's panels every other tile; on the ground floor a steady white light a room (the open room one per
 		// four of its tiles), the storeys over it lit through their windows by the panels as before
