@@ -1539,6 +1539,7 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		case TS_Altar: if (D < 330.f) Says = TEXT("pray at the altar"); break;
 		case TS_Stable: if (D < 420.f && !bMounted) Says = HasHorse() ? FString(TEXT("the stable: call your horse")) : FString::Printf(TEXT("the stable: a horse for %d gold"), HorsePriceNow()); break;
 		case TS_Stash: if (D < 240.f) Says = TEXT("open your storage"); break;
+		case TS_Hotel23: if (D < 240.f) Says = TEXT("ask the desk for a room"); break;          // (PR 8: a planned hotel's desk)
 		case TS_Smith: if (D < 230.f) Says = TEXT("the smith's work"); break;
 		case TS_Circle: if (D < 620.f) Says = TEXT("touch the teleport circle"); break;
 		case TS_Board: if (D < 260.f) Says = TEXT("read the quest board"); break;
@@ -1657,6 +1658,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		case TS_Altar: if (D < 330.f) Panel = TEXT("temple"); break;
 		case TS_Stable: if (D < 420.f && !bMounted) Panel = TEXT("stable"); break;
 		case TS_Stash: if (D < 240.f) Panel = TEXT("stash"); break;
+		case TS_Hotel23: if (D < 240.f) Panel = TEXT("hotel"); break;          // (PR 8)
 		case TS_Smith: if (D < 230.f) Panel = TEXT("smith"); break;
 		case TS_Circle: if (D < 620.f) Panel = TEXT("circle"); break;
 		case TS_Board: if (D < 260.f) Panel = TEXT("board"); break;

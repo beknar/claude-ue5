@@ -158,8 +158,9 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		++Sleepers;
 		// (PR 8: a planned home's resident in its household's bed, a grown-up's double bed first (RDList23g.cpp))
 		int32 Bi = bIndoors && T->IsResident() ? S->HouseholdBed23(Hb, T->Post, T->TownRole == ERDTownRole::Child) : -1;
-		if (Bi < 0) Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
-		if (Bi < 0 && bIndoors) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
+		const bool bNoBed23 = bIndoors && S->NoBed23(Hb, T->TownRole);          // (PR 8: the planned hotel's drunk on a bedroll by the bar)
+		if (Bi < 0 && !bNoBed23) Bi = bIndoors ? S->TownBeds.IndexOfByPredicate([Hb](const ARDSection::FTownBed& Bd) { return Bd.Bld == Hb && Bd.Taken < 0; }) : -1;
+		if (Bi < 0 && bIndoors && !bNoBed23) { Bi = S->AddTownBed(Hb); if (Bi >= 0) ++Made; }
 		// (the list of 2026-12-01: "in every city, there are sleeping citizens that are still standing. they should be laying down": one
 		// with no bed (no building of its own: the square's traders, the drunks, the square's children; or no room left for a bed) lies on
 		// a bedroll where it sleeps, at its post (884 sleep21: 27 to 53 a city stood, nearly all with no bed))

@@ -726,6 +726,10 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 				int32 Moved = 0;
 				for (FTownPost& Po : TownPosts)
 					if (Po.Bld == Cx.BI && Po.Role == ERDTownRole::Innkeeper) { Po.At = FVector(Keeper.X, Keeper.Y, Po.At.Z); Po.Yaw = KeeperYaw; Po.bKeepAt22 = true; ++Moved; }
+				// (the reception desk is 2 m deep: from its front she stood 2.8 m from its keeper, out of F's 160 cm (884 homes23's second run). Its
+				// front serves the hotel, as the bank's desk's front serves her storage)
+				FTownSpot Hs; Hs.Kind = TS_Hotel23; Hs.At = FVector(Front.X, Front.Y, GetActorLocation().Z); Hs.Yaw = KeeperYaw + 180.f; Hs.Bld = Cx.BI;
+				TownSpots.Add(Hs);
 				Hm.Lines.Add(FString::Printf(TEXT("keeper|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%d|%.0f|%s|%.0f"), Keeper.X, Keeper.Y, Desk.X, Desk.Y, Front.X, Front.Y, Moved, Rd, Tr.Nm, Tr.Th));
 				bDesk = true;
 				break;
@@ -791,8 +795,17 @@ void ARDSection::UnitHouseholds23()
 			if (!Dr) { ++H; continue; }
 			// (its spot: the middle of its living room, its people side by side there, staying near it by day. At the corridor's tile before its
 			// door (the first run) they stood in every doorway: 884 homes23's walk into each unit was stopped by them)
+			// (the second run: the middle of a 2 x 3 living room is beside its doorway, and they stood in the way in again: the room's tile
+			// farthest from its doorway)
 			const FRDPlanRoom23& Ur = S.Rooms[R];
-			const FVector Spot = TileWorld(PlanTile23(B, *Pp, (Ur.A0 + Ur.A1 - 1) / 2, (Ur.B0 + Ur.B1 - 1) / 2));
+			FIntPoint FarT(Ur.A0, Ur.B0); int32 FarD = -1;
+			for (int32 A = Ur.A0; A < Ur.A1; ++A)
+				for (int32 Bb = Ur.B0; Bb < Ur.B1; ++Bb)
+				{
+					const int32 Dd = FMath::Abs(A - Dr->Ta.X) + FMath::Abs(Bb - Dr->Ta.Y);
+					if (Dd > FarD) { FarD = Dd; FarT = FIntPoint(A, Bb); }
+				}
+			const FVector Spot = TileWorld(PlanTile23(B, *Pp, FarT.X, FarT.Y));
 			const FVector Al = FVector(TileWorld(PlanTile23(B, *Pp, Dr->Tb.X, Dr->Tb.Y)) - TileWorld(PlanTile23(B, *Pp, Dr->Ta.X, Dr->Ta.Y))).GetSafeNormal2D();
 			const FVector Ac(-Al.Y, Al.X, 0.f);
 			while (Hm.Spots.Num() < H) Hm.Spots.Add(FVector(1e9f));
@@ -832,6 +845,11 @@ int32 ARDSection::HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) con
 			if (I >= 0) return I;
 		}
 	return -1;
+}
+
+bool ARDSection::NoBed23(int32 Hb, ERDTownRole Role) const
+{
+	return Role == ERDTownRole::Drunk && TownBlds.IsValidIndex(Hb) && TownBlds[Hb].Kind == TK_Tavern && Plans23.Contains(Hb);
 }
 
 TArray<FString> ARDSection::GetHomes23(int32 BI) const

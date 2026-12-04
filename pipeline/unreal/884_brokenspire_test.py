@@ -13940,24 +13940,34 @@ def homes23_lines(bi):
 
 def walk_rooms23(S, d, z0):
     """PR 6's walk (plans23): from inside the building's own door to each ground-floor room's doorway tile by the town's own path, her body swept
-    along it; each walk's path, how short of each point she stopped, where she ended and in which of the section's rooms"""
+    along it; each walk's path, how short of each point she stopped, where she ended and in which of the section's rooms (yield from: the walks,
+    the ones that fell short, the people stood aside)"""
     start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
     walks = []
-    for r in [r for r in d["rooms"] if r["k"] == 0 and r["i"] != 0]:
-        path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
-        w = {"room": r["name"], "role": r["role"], "path": len(path)}
-        if path:
-            G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately()
-            short = []
-            for q_ in path[1:] + [r["in"]]:
-                cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
-                short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
-            end = G["pawn"].get_actor_location()
-            w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
-            G["pawn"].get_movement_component().stop_movement_immediately()
-        walks.append(w)
+    # (the layout is what is walked: the building's own people stand aside (their collision off for the walks, back after); the apartments'
+    # households in their living rooms stopped the second run's walks 71 cm and 3 m short)
+    bi = d["plan"]["bi"]
+    aside = [t for t in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if S.town_building_at(t.get_actor_location()) == bi]
+    try:
+        for t in aside: t.set_actor_enable_collision(False)
+        yield from rwait(0.1)
+        for r in [r for r in d["rooms"] if r["k"] == 0 and r["i"] != 0]:
+            path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+            w = {"room": r["name"], "role": r["role"], "path": len(path)}
+            if path:
+                G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately()
+                short = []
+                for q_ in path[1:] + [r["in"]]:
+                    cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                    short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                end = G["pawn"].get_actor_location()
+                w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+            walks.append(w)
+    finally:
+        for t in aside: t.set_actor_enable_collision(True)
     bad = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
-    return walks, bad
+    return walks, bad, len(aside)
 
 
 def sweep_walls23(ws):
@@ -14046,7 +14056,7 @@ def step_homes23():
                 while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
             yield from rwait(1.5)
             v["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
-            walks, bad = walk_rooms23(S, d, z0)
+            walks, bad, v["people_aside"] = yield from walk_rooms23(S, d, z0)
             v["walks"] = len(walks); v["walks_bad"] = bad
             v["walls"] = sweep_walls23([x for x in d["walls"] if x["k"] == 0])
             if len(d["storeys"]) > 1: v["walls1"] = sweep_walls23([x for x in d["walls"] if x["k"] == 1][:16])

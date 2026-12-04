@@ -510,6 +510,9 @@ public:
 	TMap<int32, FRDHome23> Homes23;
 	/** a resident of a planned home's bed: its household's (by the post nearest its own), a grown-up's double bed first, a child's own; -1 none */
 	int32 HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) const;
+	/** one who sleeps in none of its building's beds: the planned hotel's drunk (its lying clip lay 30 cm over a mattress and half off it:
+	 *  heaven16_sleep, sleep10), on a bedroll by the bar */
+	bool NoBed23(int32 Hb, ERDTownRole Role) const;
 	/** the apartment buildings' households: a household a unit (up to rd.AptHouseholds23 a building), their posts in its corridor (PlanHouseholds) */
 	void UnitHouseholds23();
 	int32 TownAptHouseholds23 = 0;
