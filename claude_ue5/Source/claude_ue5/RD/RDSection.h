@@ -73,6 +73,25 @@ struct FRDHomeBed23 { FVector At = FVector::ZeroVector; int32 K = 0, Room = -1, 
 struct FRDHome23 { TArray<FRDHomeBed23> Beds; TArray<FString> Lines; /** each household's spot (its people's posts), by household */ TArray<FVector> Spots; };
 // ---- PR 8 end
 
+// ---- PR 9 (RDList23h.cpp): Heaven's services planned after their drawings
+/** a kind whose Heaven building takes a services' plan: the clinic, the bank, the market and the shops, the gear shop, the barracks */
+bool RDServiceKind23(uint8 Kind);
+struct FRDPlanBuilder23;
+/** FurnishPlan23's own helpers (RDList23f.cpp) as the services' furnishing uses them: pieces in the plan's cm (u along a, v along b), Theta
+ *  the piece's front in the plan, Wd a room's wall id (its index * 2) */
+struct FRDPlanKit23
+{
+	TFunctionRef<bool(FName, float, float, float, int32, float, bool)> Put;
+	TFunctionRef<bool(FName, const FIntPoint&, int32, float, float)> Against;
+	TFunctionRef<bool(const FIntPoint&, int32)> WallSide;
+	TFunctionRef<TArray<FIntPoint>(int32)> TilesOf;
+	TFunctionRef<bool(float, float, float, int32, bool)> Desk;
+	TFunctionRef<bool(const FBox2D&, int32)> Inside;
+	TFunctionRef<int32(int32, int32)> WidAt;
+	TArray<FBox2D>& Used;
+	TArray<FBox2D>& Zones;
+};
+
 /** a fire that is heard in play: 0 torch, 1 brazier / cooking fire, 2 hearth */
 struct FRDFirePoint { FVector At; uint8 Kind; };
 
@@ -519,6 +538,17 @@ public:
 	 *  "piece|<k>|<room>|<name>" (each piece laid by name), "household|<i>|<x>|<y>", "keeper|<x>|<y>|<desk x>|<desk y>|<front x>|<front y>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetHomes23(int32 BI) const;
 	// ---- PR 8 end
+	// ---- PR 9 (RDList23h.cpp): Heaven's services' plans (the clinic, the bank, the market and shops, the gear shop, the barracks)
+	/** a storey's plan of a service's building (FitPlan23 asks it for those kinds) */
+	bool FitService23(int32 BI, const FRDBldPlan23& P, FRDPlanBuilder23& Pb, FRDPlanStorey23& Out) const;
+	/** a room of a service's plan furnished (FurnishPlan23's rooms its own switch leaves); its counters' spots, keepers' posts and works */
+	void FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23& Kit);
+	/** a planned service's building: its counters, spots and works laid with its rooms (TownFurnish lays no service piece of its own) */
+	bool ServicePlanned23(int32 BI) const;
+	/** for the tests: "counter|<bi>|<kind>|<service>|<spot x>|<y>|<z>|<keeper x>|<y>|<yaw>|<piece>|<room>" and every piece laid
+	 *  "p|<bi>|<storey>|<room>|<name>|<how: put, against, container>|<x>|<y>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetServices23() const { return Services23; }
+	TArray<FString> Services23;
 	/** a stair core would be laid in it (the kind, its storeys, its state and size, the pieces, rd.Storeys20; RDHeaven20.cpp) */
 	bool CoreWanted20(int32 BI) const;
 	/** the forges of the set (the list of 2026-11-10: the generator's ForgePieces where they stand) and the one put by the anvil */

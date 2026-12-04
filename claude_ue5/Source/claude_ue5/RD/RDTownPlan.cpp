@@ -146,6 +146,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset(); Fixtures.Reset(); SpecialChests.Reset();
 	Pickups.Reset(); Plans23.Reset();
 	Surf23Counts.Reset(); Lining23Segs.Reset();          // PR 7 (RDList23i.cpp)
+	Services23.Reset();          // (PR 9: the services' test lines, RDList23h.cpp)
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	TownBlds.Reset(); TownSpots.Reset(); TownRoads.Reset(); TownPosts.Reset(); Clerks22.Reset(); TownGreens.Reset(); Signals19.Reset(); SignalLenses19 = nullptr; YardLines19.Reset(); Cores20.Reset(); CoreTiles20.Reset(); if (Runs19.Num() > 0) { KeptRuns19 = Runs19; KeptJunctions19 = Junctions19; KeptJGroup19 = JGroup19; KeptParks19 = Parks19; KeptParkTiles19 = ParkTiles19; KeptSeed19 = Seed; } Shops21.Reset(); Fronts22.Reset(); Neon22 = nullptr; Lifts20.Reset(); LiftDoorAt20.Reset(); Storeys20.Reset(); Runs19.Reset(); Junctions19.Reset(); ParkTiles19.Reset(); Parks19.Reset(); StopLines19.Reset(); Streets19.Reset();
 	CastleHallRoom = -1; CastleBld = -1; CastleTowers.Reset(); CastleStairTower = -1;
@@ -921,7 +922,7 @@ void ARDSection::PlanTown(FRandomStream& R)
 		{
 		case TK_Smithy: K = ERDRoomKind::Forge; break;
 		case TK_Store: K = ERDRoomKind::Storeroom; break;
-		case TK_Healer: K = ERDRoomKind::Barracks; break;
+		case TK_Healer: K = (bModern && RDPlans23On()) ? ERDRoomKind::Library : ERDRoomKind::Barracks; break;          // (PR 9: no beds in Heaven's clinic, planned or not)
 		case TK_Temple: case TK_Chapel: K = ERDRoomKind::Chapel; break;
 		case TK_Storehouse: K = ERDRoomKind::Storeroom; break;
 		case TK_Tavern: K = ERDRoomKind::Kitchen; break;
@@ -1790,12 +1791,13 @@ void ARDSection::TownFurnish(FRandomStream& R, int32 BI)
 	// storeroom's barrels and crates)
 	const bool bShop21 = Generator->TownPlan == 5 && (B.Kind == TK_Shop || B.Kind == TK_Store);
 	FTransform Checkout21 = FTransform::Identity;
-	if (bShop21) Checkout21 = ShopFurnish21(BI);
+	if (bShop21 && !Plans23.Contains(BI)) Checkout21 = ShopFurnish21(BI);          // (PR 9: a planned shop's checkout and shelves are its plan's, RDList23h.cpp)
 	// (the list of 2026-12-03 (the second), PR 6: a planned building's ground floor furnished room by room after its plan (RDList23f.cpp))
 	else if (Plans23.Contains(BI)) FurnishPlan23(BI, 0);
 	else for (const int32 RI : B.Rooms) Furnish(R, RI);
 	FurnishStoreys20(BI);          // (the list of 2026-11-22's twentieth phase: Heaven's upper storeys, the building's interior too)
 	if (B.Rooms.Num() == 0) return;
+	if (ServicePlanned23(BI)) return;          // (PR 9: a planned service's counters, spots, works and tables were laid with its rooms, RDList23h.cpp)
 	// what the trades add to the dungeon's furnishing: their service's piece (a counter, a basin, the stash's chest) by the wall
 	// across from the door, the tavern's tables, the witch's cauldron
 	const int32 RI = B.Rooms[0];
