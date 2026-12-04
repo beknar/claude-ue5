@@ -14294,6 +14294,19 @@ def step_interior23():
             z0 = min((r["c"].z for r in s["rooms"] if r["k"] == 0), default=0.0)
             at, yaw, (ix, iy) = stand(b)
             put(at, yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
+            # (round h23: the home's door stood shut behind her with the surfaces off ("[F] open door") and open with them on: the camera's boom
+            # stopped on the shut leaf and came out longer past the open one, so the same pitch put the camera 214 cm up in one and over the
+            # ceiling in the other, and the two settings pictured the home at -20 and -15 (other ceiling panels in view: its clipped share 0.035 %
+            # against 0.11 %). Her building's door is shut first in every setting)
+            v_door = None
+            try:
+                di = next((e_["door_i"] for e_ in enterable17() if e_["i"] == b["i"]), -1)
+                S_ = section(); n_ = 0
+                while di >= 0 and S_.is_target_open(True, di) and n_ < 4:
+                    S_.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.5)
+                v_door = {"door": di, "pushes": n_, "open": bool(di >= 0 and S_.is_target_open(True, di))}
+            except Exception as e_:
+                v_door = {"error": str(e_)[:120]}
             # (round e23: at a pitch of -35 the camera's boom stood over the building's ceiling (the see-through hides what stands between her and
             # the camera, and the roof and ceiling boards have no collision to stop the boom): the pictures looked down on the sunlit roof and the
             # ceiling boards beyond the hidden ones, clipped white (the home's 2.6 %, the same with the surfaces on and off; its floor box on the
@@ -14302,20 +14315,26 @@ def step_interior23():
             # (round f23: the off shop's first try read the camera 147 cm up at -35, before its boom had settled after the move, and found no floor
             # in view there, while every later setting took -20: each pitch is now held 1.5 s, and taken only where the camera is under the ceiling
             # and a spot of bare floor is in view; a building keeps the pitch its first setting took, so all three settings picture the same view)
-            pitch = None; cam = None; fb = spot = None
+            # (round h23: the off shop, the first building after the first build, found no pitch, its camera 162 cm up at the last: each try is
+            # recorded, and the search made twice, the second after 4 s more)
+            pitch = None; cam = None; fb = spot = None; tries = []
             prev = PITCH23.get(b["i"])
-            for pt in ([prev] if prev is not None else []) + [p_ for p_ in (-35.0, -30.0, -25.0, -20.0, -15.0, -10.0, -5.0) if p_ != prev]:
-                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pt, yaw=yaw)); yield from rwait(2.5 if pitch is None and pt == -35.0 else 1.5)
-                cam = G["pc"].player_camera_manager.get_camera_location()
-                if cam.z >= ceil_z - 25.0: continue
-                fb, spot = floor_spot(at, ix, iy, z0)
-                if fb: pitch = pt; break
+            for pass_ in range(2):
+                if pitch is not None: break
+                if pass_: yield from rwait(4.0)
+                for pt in ([prev] if prev is not None else []) + [p_ for p_ in (-35.0, -30.0, -25.0, -20.0, -15.0, -10.0, -5.0) if p_ != prev]:
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pt, yaw=yaw)); yield from rwait(2.5 if not tries else 1.5)
+                    cam = G["pc"].player_camera_manager.get_camera_location()
+                    if cam.z >= ceil_z - 25.0: tries.append([pt, round(cam.z - z0), "over"]); continue
+                    fb, spot = floor_spot(at, ix, iy, z0)
+                    tries.append([pt, round(cam.z - z0), "floor" if fb else "no floor"])
+                    if fb: pitch = pt; break
             if pitch is not None: PITCH23.setdefault(b["i"], pitch)
             v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
                  "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
                  "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
                  "floor_box": [round(x, 3) for x in fb] if fb else None, "floor_spot": spot, "z0": z0, "pitch": pitch,
-                 "cam_over_floor": round(cam.z - z0, 1) if cam else None, "reads": []}
+                 "cam_over_floor": round(cam.z - z0, 1) if cam else None, "pitch_tries": tries, "door": v_door, "reads": []}
             # (the ceiling 3.5 m ahead, where it projects (round g23: the boards drew black); none when it is out of the picture)
             cb = None
             r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(at.x + ix * 350.0, at.y + iy * 350.0, z0 + 262.0), False)
@@ -14404,7 +14423,10 @@ def step_interior23():
         if not on or not off: verdict[want] = {"ok": False, "why": "missing"}; continue
         ron = [r for r in on["reads"] if r.get("pic") and r.get("floor") is not None]; roff = [r for r in off["reads"] if r.get("pic") and r.get("floor") is not None]
         if on.get("pitch") is None or off.get("pitch") is None:
-            verdict[want] = {"ok": False, "why": "the camera over the ceiling at every pitch", "cam_over_floor": [on.get("cam_over_floor"), off.get("cam_over_floor")]}; continue
+            verdict[want] = {"ok": False, "why": "no pitch with the camera under the ceiling and bare floor in view", "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
+        # (the same view in each: a different pitch pictures other things (round h23's home))
+        if on.get("pitch") != off.get("pitch"):
+            verdict[want] = {"ok": False, "why": "the settings pictured at different pitches", "pitch": [on.get("pitch"), off.get("pitch")], "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
         if len(ron) < 3 or len(roff) < 3: verdict[want] = {"ok": False, "why": "pictures or no floor seen", "spots": [on.get("floor_spot"), off.get("floor_spot")]}; continue
         laid_on = (on["surf"]["on"] and on["rooms0"] and all(r["textured"] and r["piece"].startswith("Heaven.Floor23.") for r in on["rooms0"])
                    and on["lining_textured"] and on["ceil_textured"] and on["surf"]["lining_n"] > 0 and on["surf"]["ceil_n"] > 0)
