@@ -5350,6 +5350,9 @@ def step_heaven21_shops():
     torches; the market everything) and sells one; pictures inside a shop"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); yield from wait(1.5)
+    # (at noon: the list of 2026-12-03 (the second), PR 11 shuts Heaven's shops at night (round d23: the grocery's, pharmacy's and hardware
+    # store's F said "closed23" late in the run))
+    g.set_town_hour(12.0); yield from wait(1.0)
     sh = shops21()
     gond = ism_instances("SM_HV_Gondola21_")
     cks = ism_instances("SM_HV_Checkout21")
@@ -12588,13 +12591,6 @@ def step_clerk22():
         for c in C:
             f = keeper_of22(c)
             if not f: rows.append({"bld": c["bld"], "found": False}); continue
-            # (she stands before its counter a few seconds first: a clerk an earlier step spoke to (heaven21_services the market's trader,
-            # heaven21_shops the grocery's clerk) turned to her and turns back to its post's way only while it is near enough to her to be
-            # moved (the integrated build's run: exactly those two read 90 degrees off from across the town))
-            d0 = V(c["counter"].x - c["post"].x, c["counter"].y - c["post"].y, 0); n0 = math.hypot(d0.x, d0.y) or 1.0
-            put(V(c["counter"].x + d0.x / n0 * 120, c["counter"].y + d0.y / n0 * 120, 0), yaw=math.degrees(math.atan2(-d0.y, -d0.x)), z=0.0)
-            G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(3.0)
-            f = keeper_of22(c) or f
             a = next((t for t in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if t and dist2(t.get_actor_location(), f["at"]) < 5), None)
             yaw = a.get_actor_rotation().yaw if a else None
             want = math.degrees(math.atan2(c["counter"].y - c["post"].y, c["counter"].x - c["post"].x))
@@ -12643,10 +12639,6 @@ def step_bank22():
                 acr = [(p_.x - c["door_tile"].x) * ac.x + (p_.y - c["door_tile"].y) * ac.y for p_ in cs]
                 res["desk_off_door_line_cm"] = round(min(abs(v) for v in acr) if min(acr) * max(acr) > 0 else -min(abs(min(acr)), abs(max(acr))), 1)
             yield from rwait(30.0)
-            # (she stands before the desk a few seconds first: a keeper an earlier step spoke to (heaven21_services) turned to her and turns back
-            # to its post's way only while it is near enough to her to be moved (the integrated build's run: 90 degrees off, read from afar))
-            put(V(c["fc"].x - i_.x * (c["depth"] * 0.5 + 150), c["fc"].y - i_.y * (c["depth"] * 0.5 + 150), 0), yaw=math.degrees(math.atan2(i_.y, i_.x)), z=0.0)
-            G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(3.0)
             f = keeper_of22(c)
             a = next((t_ for t_ in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if f and t_ and dist2(t_.get_actor_location(), f["at"]) < 5), None)
             kp = {"found": bool(a), "off_post_cm": round(dist2(f["at"], c["post"])) if f else None, "role": f["role"] if f else None}
@@ -14014,42 +14006,56 @@ def step_services23():
                 v["left_out"] = [n for n in SVC23_ALSO[kind] if n not in names]
                 inner = [x for x in d["doors"] if x["k"] == 0]
                 v["inner_doors"] = len(inner); v["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
-                # ---- the doors opened, her body walked to each room's doorway
+                # ---- every door opened once (its leaf read open), then shut again; for each room only the doors on its way open: open, every
+                # inner leaf swung into the corridor and two across it shut a 3 m corridor (round d23: the barracks' room 108, 821 cm short)
                 dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
-                for di in dis:
-                    n_ = 0
-                    while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
-                yield from rwait(1.5)
+                def set_doors(want):
+                    moved = False
+                    for di in dis:
+                        n_ = 0
+                        while di >= 0 and S.is_target_open(True, di) != (di in want) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; moved = True
+                    if moved: yield from rwait(1.6)
+                yield from set_doors(set(dis))
                 v["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
                 start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+                # (a room with a counter in it (the clinic's reception): she is to reach the counter's front, not the tile its desk stands on)
+                cspot = {ct["room"]: ct["spot"] for ct in svc["counters"] if ct["bi"] == b["bi"] and ct["what"] != "vault"}
                 walks = []
                 for r in rooms0:
                     if r["i"] == 0: continue
+                    chain, cur_r = set(), r["i"]
+                    for _ in range(4):
+                        x_ = next((x for x in inner if x["ra"] == cur_r), None)
+                        if not x_: break
+                        chain.add(x_["door"]); cur_r = x_["rb"]
+                        if cur_r == 0: break
+                    yield from set_doors({d["outer"]["door"]} | chain)
+                    goal = cspot.get(r["i"], r["in"])
                     path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
-                    w = {"room": r["name"], "path": len(path)}
+                    w = {"room": r["name"], "path": len(path), "to_counter": r["i"] in cspot}
                     if path:
                         G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.2)
                         short = []
-                        for q_ in path[1:] + [r["in"]]:
+                        for q_ in path[1:] + [goal]:
                             cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
-                            short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                            # (the steps onto the room's doorway tile and the goal read by where she ends: its own open leaf stands in that tile)
+                            gap = round(dist2(cur, q2) - sweep_to(cur, q2), 1)
+                            if dist2(q_, r["in"]) > 5 and dist2(q_, goal) > 5: short.append(gap)
                         end = G["pawn"].get_actor_location()
-                        # (every step but the last walked whole; the last, into the room's doorway tile, read by where she ends: the room's own open
-                        # door leaf stands in its doorway tile (the integrated build's conference room: 19 cm short, 19 cm from the tile's middle))
-                        w.update({"short_max": max(short[:-1]) if len(short) > 1 else 0.0, "last_short": short[-1] if short else None,
-                                  "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                        w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, goal)), "room_at_end": S.room_at(end), "want_room": r["section"]})
                         G["pawn"].get_movement_component().stop_movement_immediately()
                     walks.append(w)
+                yield from set_doors(set(dis))
                 v["walks_bad"] = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
                 v["walked"] = len(walks)
                 # ---- the walls between its rooms: swept from each side toward the other, never past the wall; from the tiles' middles, and where she
-                # did not move there (a bed, a shelf under the middle: the integrated build's barracks, 13 of 17 conclusive) 80 cm either way along the wall
+                # did not move there (a bed, a shelf under the middle: the integrated build's barracks) 80 and 120 cm either way along the wall
                 sw = []
                 for wl in [x for x in d["walls"] if x["k"] == 0]:
                     ax, ay = wl["b"].x - wl["a"].x, wl["b"].y - wl["a"].y; n_ = math.hypot(ax, ay) or 1.0
                     al = (-ay / n_, ax / n_)
                     gots = []
-                    for off in (0.0, 80.0, -80.0):
+                    for off in (0.0, 80.0, -80.0, 120.0, -120.0):
                         a = V(wl["a"].x + al[0] * off, wl["a"].y + al[1] * off, wl["z"] + 96.0); bb = V(wl["b"].x + al[0] * off, wl["b"].y + al[1] * off, wl["z"] + 96.0)
                         gots = [round(sweep_to(a, bb), 1), round(sweep_to(bb, a), 1)]
                         if max(gots) >= 40.0 or max(gots) > 140.0: break

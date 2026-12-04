@@ -147,7 +147,8 @@ def pieces():
 # lab tables) or none, collision). The fronts are the packs' as read from their names and bounds, not yet pictured: 959 pieces9 prints each
 # piece's size so a wrong turn shows as a long X where Y was wanted)
 SVC23 = {
-    "ExamTable": ("/Game/Modern_Veterinary/Meshes/Assets/SM_VC_OperatingTable_01", 0, None, True),
+    # (its long side along a wall: across a one-tile exam room it found no place clear of the doorway (round d23: none laid))
+    "ExamTable": ("/Game/Modern_Veterinary/Meshes/Assets/SM_VC_OperatingTable_01", 0, "y", True),
     "LabTable": ("/Game/Modern_Veterinary/Meshes/Assets/SM_VC_LabTable_01", 0, "y", True),
     "Microscope": ("/Game/Modern_Veterinary/Meshes/SM_Microscope", 0, None, False),
     "MedCabinet": ("/Game/Abandoned_Hospital/Meshs/Props/SM_MedicalCabinet_01a", 0, "y", True),
@@ -193,7 +194,9 @@ def pieces9():
         if long_axis == "x" and sy > sx * 1.15: yaw += 90
         q = yaw % 180 != 0
         cx, cy = (b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5
-        rot = unreal.Rotator(0, yaw, 0)
+        # (by name: Rotator's places are roll, pitch, yaw; Rotator(0, yaw, 0) pitched every turned piece onto its side (round d23: the medical
+        # cabinets stood in the exam rooms' doorways))
+        rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw))
         # (the middle turned, then taken back so that the turned box stands about the origin on z 0)
         ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         mid = unreal.Vector(cx * ca - cy * sa, cx * sa + cy * ca, 0)          # (Rotator has no rotate_vector in Python)
