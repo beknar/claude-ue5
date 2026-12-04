@@ -355,10 +355,12 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		return Q % 2 == 0 ? FVector2D(Sz.X * 0.5f, Sz.Y * 0.5f) : FVector2D(Sz.Y * 0.5f, Sz.X * 0.5f);
 	};
 	// (inside its room (or half): the box less 12 cm round lies on tiles of that wall id, 22 cm in from the footprint's edge)
+	// (PR 8: the piece's own box, not one grown by 12 cm: grown, every piece Against() lays was refused (24 cm off an outer wall's line its grown
+	// box stood 12 cm from the edge; 10 cm off a partition it reached into the next room's tile))
 	auto Inside = [&](const FBox2D& Bx, int32 Wd)
 	{
-		const FBox2D E(Bx.Min - FVector2D(12.f), Bx.Max + FVector2D(12.f));
-		if (E.Min.X < 22.f || E.Min.Y < 22.f || E.Max.X > D * M - 22.f || E.Max.Y > W * M - 22.f) return false;
+		const FBox2D E(Bx.Min + FVector2D(1.f), Bx.Max - FVector2D(1.f));
+		if (Bx.Min.X < 22.f || Bx.Min.Y < 22.f || Bx.Max.X > D * M - 22.f || Bx.Max.Y > W * M - 22.f) return false;
 		const int32 A0 = FMath::FloorToInt(E.Min.X / M), A1 = FMath::FloorToInt((E.Max.X - 0.01f) / M), B0 = FMath::FloorToInt(E.Min.Y / M), B1 = FMath::FloorToInt((E.Max.Y - 0.01f) / M);
 		for (int32 A = A0; A <= A1; ++A) for (int32 Bb = B0; Bb <= B1; ++Bb) if (WidAt(A, Bb) != Wd) return false;
 		return true;
