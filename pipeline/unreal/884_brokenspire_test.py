@@ -12655,6 +12655,15 @@ def step_bank22():
             vault = max(ss, key=lambda p_: dist2(p_["at"], c["door_tile"])) if ss else None
             if vault and dist2(vault["at"], c["fc"]) > 250:
                 ap = V(vault["at"].x - i_.x * 300, vault["at"].y - i_.y * 300, 0)
+                # (the list of 2026-12-03 (the second), PR 9: a planned bank's vault opens off its safe deposit: its doors opened first)
+                try:
+                    dd = plans23_lines(c["bld"])
+                    for di in ([dd["outer"]["door"]] if "outer" in dd else []) + [x["door"] for x in dd["doors"] if x["k"] == 0 and x["door"] >= 0]:
+                        n_ = 0
+                        while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+                    res["doors_opened"] = len(dd["doors"])
+                except Exception as e2:
+                    res["doors_opened"] = str(e2)
                 path = list(S.find_path_world(V(c["door_tile"].x, c["door_tile"].y, 0), ap))
                 res["path_to_stash"] = len(path)
                 if path:
@@ -13920,3 +13929,182 @@ def step_towerplan23():
 
 
 STEPS.update({"plans23": step_plans23, "towerplan23": step_towerplan23})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 9
+# (each service's rooms by the drawing (RDList23h.cpp's names), its counter's service (the panel F opens there), the pieces it must hold)
+SVC23_NEED = {"healer": ("exam room 1", "exam room 2", "reception", "lab", "restroom"), "storehouse": ("teller line", "vault", "safe deposit"),
+              "store": ("receiving and stock",), "shop": ("stock room",), "smithy": ("parts room",), "barracks": ("latrine", "showers", "day room", "laundry")}
+SVC23_ALSO = {"healer": ("exam room 3", "exam room 4", "procedure room", "office", "storage", "staff break"),
+              "storehouse": ("break room", "restrooms", "manager's office", "office 1", "conference room", "office 2"),
+              "store": ("walk-in cooler", "office", "restroom", "utility room"), "shop": (), "smithy": ("mechanical room", "break room and lockers", "office", "restrooms"),
+              "barracks": ()}
+SVC23_PANEL = {"healer": "healer", "stash": "stash", "smith": "smith", "store": "store"}
+SVC23_PIECES = {"healer": ("Heaven.Svc23.ExamTable", "Fountain"), "storehouse": ("Heaven.Reception22", "Town.StashChest", "Heaven.Svc23.ATM"),
+                "store": ("Heaven.Checkout21", "Heaven.Svc23.Cooler"), "shop": ("Heaven.Checkout21",), "smithy": ("Forge", "Anvil", "QuenchTub", "Heaven.Svc23.CarLift", "Heaven.Reception23"),
+                "barracks": ("Bed", "Heaven.Reception23", "Heaven.Toilet23", "Heaven.Svc23.Shower")}
+
+
+def services23_lines():
+    """the services' lines (GetServices23): their counters and every piece their rooms laid"""
+    d = {"counters": [], "pieces": []}
+    for l in section().get_services23():
+        p = str(l).split("|")
+        if p[0] == "counter":
+            d["counters"].append({"bi": int(p[1]), "kind": p[2], "what": p[3], "spot": V(float(p[4]), float(p[5]), float(p[6])), "keeper": V(float(p[7]), float(p[8]), 0),
+                                  "yaw": float(p[9]), "piece": p[10], "room": int(p[11])})
+        elif p[0] == "p":
+            d["pieces"].append({"bi": int(p[1]), "k": int(p[2]), "room": int(p[3]), "name": p[4], "how": p[5], "at": V(float(p[6]), float(p[7]), 0)})
+    return d
+
+
+def step_services23():
+    """the list of 2026-12-03 (the second), PR 9: Heaven's services planned after the drawings (Immersive, noon): the clinic, the bank, the market,
+    two shops, the gear shop and the barracks, each its drawing's rooms by name (the ones it must hold, and the others reported), every inner door
+    a door of the town's and opened; from inside its own door to each room's doorway tile by the town's own path, her body swept along it, every
+    step walked and in the room at the end; every wall between two rooms of its ground floor swept from each side and never crossed; no furniture
+    in an inner doorway; the pieces its rooms laid (those its kind must hold among them, some against walls); at each counter the person behind it
+    (the healer, the bank's keeper, the smith, the clerk, the CQ's soldier) within 1.5 m of the place laid for them, and F from the counter's front:
+    the prompt and the panel of its service (the clinic heals, the bank opens her storage, the gear shop the smith's work, a shop its store),
+    the panel closed again; no bed in the clinic (no bed laid in its rooms and none of the town's beds inside it); the barracks' rooms of two beds;
+    a picture inside each"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0); yield from rwait(6.0); refresh(); g = G["gen"]; S = section()
+        c = plans23_counts()
+        svc = services23_lines()
+        res["pieces_laid"] = len(svc["pieces"]); res["counters_laid"] = len(svc["counters"])
+        bykind = {}
+        for b in c["blds"]:
+            if b["kind"] in SVC23_NEED: bykind.setdefault(b["kind"], []).append(b)
+        res["planned"] = {k: len(v) for k, v in bykind.items()}
+        res["unplanned"] = [f for f in c["foot"] if f["kind"] in SVC23_NEED and f["state"] == 0 and not any(b["bi"] == f["bi"] for b in c["blds"])]
+        bed_mesh = None
+        try:
+            bp = md(g.get_editor_property("pieces")).get("Heaven.Bed")
+            bed_mesh = bp.mesh.get_name() if bp and bp.mesh else None
+        except Exception: pass
+        res["bed_mesh"] = bed_mesh
+        F_ = folk()
+        for kind in ("healer", "storehouse", "store", "shop", "smithy", "barracks"):
+            for b in bykind.get(kind, [])[: 2 if kind == "shop" else 1]:
+                v = {"bi": b["bi"], "nx": b["nx"], "ny": b["ny"], "storeys": b["storeys"]}
+                d = plans23_lines(b["bi"]); z0 = d["storeys"][0]["z"]
+                rooms0 = [r for r in d["rooms"] if r["k"] == 0]
+                names = [r["name"] for r in rooms0]
+                v["plan"] = d["storeys"][0]["name"]; v["rooms"] = [{"name": r["name"], "role": r["role"], "tiles": r["tiles"]} for r in rooms0]
+                v["missing"] = [n for n in SVC23_NEED[kind] if n not in names]
+                v["left_out"] = [n for n in SVC23_ALSO[kind] if n not in names]
+                inner = [x for x in d["doors"] if x["k"] == 0]
+                v["inner_doors"] = len(inner); v["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
+                # ---- the doors opened, her body walked to each room's doorway
+                dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+                for di in dis:
+                    n_ = 0
+                    while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+                yield from rwait(1.5)
+                v["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+                start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+                walks = []
+                for r in rooms0:
+                    if r["i"] == 0: continue
+                    path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+                    w = {"room": r["name"], "path": len(path)}
+                    if path:
+                        G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.2)
+                        short = []
+                        for q_ in path[1:] + [r["in"]]:
+                            cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                            short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                        end = G["pawn"].get_actor_location()
+                        w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                        G["pawn"].get_movement_component().stop_movement_immediately()
+                    walks.append(w)
+                v["walks_bad"] = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
+                v["walked"] = len(walks)
+                # ---- the walls between its rooms: swept from each side's tile middle toward the other's, never past the wall
+                sw = []
+                for wl in [x for x in d["walls"] if x["k"] == 0]:
+                    gots = [round(sweep_to(V(a.x, a.y, wl["z"] + 96.0), V(bb.x, bb.y, wl["z"] + 96.0)), 1) for a, bb in ((wl["a"], wl["b"]), (wl["b"], wl["a"]))]
+                    sw.append({"ra": wl["ra"], "rb": wl["rb"], "got": gots, "crossed": max(gots) > 140.0, "moved": max(gots) >= 40.0})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+                v["walls"] = {"n": len(sw), "crossed": [x for x in sw if x["crossed"]][:6], "conclusive": sum(1 for x in sw if x["moved"])}
+                hits, seen = door_zone_hits23(S, d, z0)
+                v["doorway_hits"] = hits[:6]; v["doorway_hits_n"] = len(hits)
+                # ---- the pieces its rooms laid
+                mine = [p_ for p_ in svc["pieces"] if p_["bi"] == b["bi"]]
+                counts = {}
+                for p_ in mine: counts[p_["name"]] = counts.get(p_["name"], 0) + 1
+                v["pieces"] = counts; v["against"] = sum(1 for p_ in mine if p_["how"] == "against"); v["containers"] = sum(1 for p_ in mine if p_["how"] == "container")
+                v["pieces_missing"] = [n for n in SVC23_PIECES[kind] if not counts.get(n)]
+                if kind == "barracks":
+                    beds_by_room = {}
+                    for p_ in mine:
+                        if p_["name"] == "Bed": beds_by_room[(p_["k"], p_["room"])] = beds_by_room.get((p_["k"], p_["room"]), 0) + 1
+                    dorms = [(r["k"], r["i"]) for r in d["rooms"] if r["role"] == "dorm"]
+                    v["dorms"] = len(dorms); v["dorms_two_beds"] = sum(1 for k_ in dorms if beds_by_room.get(k_, 0) == 2)
+                    v["upper_storeys"] = {k: s_ for k, s_ in d["storeys"].items() if k > 0}
+                if kind == "healer":
+                    # (no bed laid in its rooms; no bed instance standing inside it)
+                    v["beds_laid"] = counts.get("Bed", 0)
+                    pts = [r["c"] for r in rooms0] + [r["in"] for r in rooms0]
+                    x0, x1 = min(p_.x for p_ in pts) - 160, max(p_.x for p_ in pts) + 160
+                    y0, y1 = min(p_.y for p_ in pts) - 160, max(p_.y for p_ in pts) + 160
+                    v["bed_instances"] = sum(1 for t in ism_instances(bed_mesh) if x0 <= t.x <= x1 and y0 <= t.y <= y1) if bed_mesh else None
+                # ---- each counter: the person behind it, F from its front
+                cs = []
+                for ct in [x for x in svc["counters"] if x["bi"] == b["bi"]]:
+                    e = {"what": ct["what"], "piece": ct["piece"]}
+                    if ct["what"] != "vault":
+                        near = min(F_, key=lambda f: dist2(f["at"], ct["keeper"])) if F_ else None
+                        e["keeper_role"] = near["role"] if near else None; e["keeper_off_cm"] = round(dist2(near["at"], ct["keeper"])) if near else None
+                    if ct["what"] in SVC23_PANEL:
+                        put(V(ct["spot"].x, ct["spot"].y, 0), yaw=math.degrees(math.atan2(ct["keeper"].y - ct["spot"].y, ct["keeper"].x - ct["spot"].x)), z=z0)
+                        G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.6)
+                        e["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+                        e["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.5)
+                        e["panel"] = str(g.get_town_panel()); e["panel_open"] = g.is_town_panel_open()
+                        if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+                        e["closed"] = not g.is_town_panel_open()
+                        e["ok"] = e["panel"] == SVC23_PANEL[ct["what"]] and e["closed"]
+                    cs.append(e)
+                v["counters"] = cs
+                # ---- a picture from inside its door toward its middle
+                try:
+                    put(V(start.x, start.y, z0), yaw=math.degrees(math.atan2(d["outer"]["in"].y - d["outer"]["out"].y, d["outer"]["in"].x - d["outer"]["out"].x)), z=z0)
+                    G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+                    shot(f"services23_{kind}_{b['bi']}", "1280x720"); yield from rwait(1.2)
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False)
+                want_counter = {"healer": "healer", "storehouse": "stash", "store": "store", "shop": "store", "smithy": "smith", "barracks": "cq"}[kind]
+                W_ = v["walls"]
+                v["ok"] = bool(not v["missing"] and v["inner_without_leaf"] == 0 and v["doors_open"][0] == v["doors_open"][1] and not v["walks_bad"]
+                               and not W_["crossed"] and (W_["n"] == 0 or W_["conclusive"] >= 0.8 * W_["n"]) and v["doorway_hits_n"] == 0
+                               and not v["pieces_missing"] and v["against"] > 0
+                               and any(e["what"] == want_counter and (e.get("keeper_off_cm") or 999) <= 150 for e in cs)
+                               and all(e.get("ok", True) for e in cs)
+                               and (kind != "storehouse" or any(e["what"] == "vault" for e in cs))
+                               and (kind != "healer" or (v["beds_laid"] == 0 and not v["bed_instances"]))
+                               and (kind != "barracks" or (v["dorms"] >= 2 and v["dorms_two_beds"] == v["dorms"])))
+                res["kinds"].setdefault(kind, []).append(v)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    K_ = res.get("kinds", {})
+    ok = ("error" not in res and all(K_.get(k) for k in SVC23_NEED) and all(v["ok"] for vs in K_.values() for v in vs) and not res.get("unplanned"))
+    step_result("services23", ok, **res)
+
+
+STEPS["services23"] = step_services23
