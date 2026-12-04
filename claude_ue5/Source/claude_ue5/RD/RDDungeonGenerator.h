@@ -2953,6 +2953,9 @@ public:
 	 *  doorway: "room23|<i>|<floor>|<kind>|<role>|<x>|<y>|<z>" then "route23|<i>|<x>,<y>;<x>,<y>;..." (world, the floor's height in the room line);
 	 *  "lift23|<x>|<y>" the local lift's door's way out on every floor */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetTowerPlan23() const;
+	/** (PR 7's test, RDList23i.cpp: interior23's pictures through a camera of its own, no boom to bump) bOn: a camera at At turned Rot (made
+	 *  once, moved after) becomes the player's view; off: her view given back and the camera destroyed. Python cannot spawn into play */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") bool SetTestView23(FVector At, FRotator Rot, bool bOn);
 	struct FTowerLift24
 	{
 		bool bExpress = false; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector, Door = FVector::ZeroVector; TArray<float> Floors;
