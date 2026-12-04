@@ -243,6 +243,20 @@ public:
 
 	/** the list of 2026-12-03 (item 8): its round of work in its village (RDList22g.cpp) */
 	FRDVillageWork22 Work22;
+
+	// ---- the list of 2026-12-03b, PR 11 (RDList23k.cpp, rd.KeeperHome23): a Heaven keeper of a shop, a service or a square's kiosk sleeps
+	/** in a bed of an apartment, a house or the hotel (its night home: its building, the bed's index in the section's TownBeds, its way's goal
+	 *  and the point inside its door), not at its work; away from 19 o'clock until it stands at its post again (its work shut meanwhile); how it
+	 *  came back (1 walked, 2 put there, 3 put there as the hour jumped past its walk) and how far from its post, the nights begun and the times it was put inside its night home (tests) */
+	bool bNightKeeper23 = false, bAway23 = false, bNightWant23 = false;
+	/** Heaven's hotel's innkeeper keeps its desk awake all night (the hotel serves at night) */
+	bool bNightDesk23 = false;
+	int32 NightBld23 = -1, NightBedI23 = -1, NightFails23 = 0, BackHow23 = 0, Nights23 = 0, NightPuts23 = 0;
+	FVector NightIn23 = FVector::ZeroVector, NightDoor23 = FVector::ZeroVector;
+	float NightRetryAt23 = 0.f, BackDist23 = -1.f;
+	/** its day (TickDay's for a night keeper): true while it walks */
+	bool TickNight23(float Now);
+	// ---- PR 11 end
 protected:
 	virtual void Tick(float Dt) override;
 private:
