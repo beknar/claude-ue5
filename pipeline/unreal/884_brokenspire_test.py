@@ -14287,6 +14287,19 @@ def step_interior23():
         d, c = b["door"], b["c"]; ix, iy = c.x - d.x, c.y - d.y; n = max(math.hypot(ix, iy), 1.0); ix, iy = ix / n, iy / n
         return V(d.x + ix * 250.0, d.y + iy * 250.0, 0), math.degrees(math.atan2(iy, ix)), (ix, iy)
     PITCH23 = {}
+    FIX_PITCH23 = -25.0
+    CAM23 = {}
+    def fixcam23(at, yaw):
+        """the picture's camera: a camera actor of the test's own in the game's world at `at`, looking along yaw at FIX_PITCH23, made the
+        player's view (no boom, nothing it can bump into)"""
+        c = CAM23.get("cam")
+        if c is None:
+            tr = unreal.Transform(location=at, rotation=unreal.Rotator(roll=0, pitch=FIX_PITCH23, yaw=yaw), scale=V(1, 1, 1))
+            c = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.CameraActor, tr)
+            c = unreal.GameplayStatics.finish_spawning_actor(c, tr)
+            CAM23["cam"] = c
+        c.set_actor_location_and_rotation(at, unreal.Rotator(roll=0, pitch=FIX_PITCH23, yaw=yaw), False, True)
+        G["pc"].set_view_target_with_blend(c, 0.0)
     def read_setting(tag, picks):
         out = {}
         for want, b in picks.items():
@@ -14317,19 +14330,17 @@ def step_interior23():
             # and a spot of bare floor is in view; a building keeps the pitch its first setting took, so all three settings picture the same view)
             # (round h23: the off shop, the first building after the first build, found no pitch, its camera 162 cm up at the last: each try is
             # recorded, and the search made twice, the second after 4 s more)
-            pitch = None; cam = None; fb = spot = None; tries = []
-            prev = PITCH23.get(b["i"])
-            for pass_ in range(2):
-                if pitch is not None: break
-                if pass_: yield from rwait(4.0)
-                for pt in ([prev] if prev is not None else []) + [p_ for p_ in (-35.0, -30.0, -25.0, -20.0, -15.0, -10.0, -5.0) if p_ != prev]:
-                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pt, yaw=yaw)); yield from rwait(2.5 if not tries else 1.5)
-                    cam = G["pc"].player_camera_manager.get_camera_location()
-                    if cam.z >= ceil_z - 25.0: tries.append([pt, round(cam.z - z0), "over"]); continue
-                    fb, spot = floor_spot(at, ix, iy, z0)
-                    tries.append([pt, round(cam.z - z0), "floor" if fb else "no floor"])
-                    if fb: pitch = pt; break
-            if pitch is not None: PITCH23.setdefault(b["i"], pitch)
+            # (round i23: the shop's boom search broke a third way: in its second setting the camera fell to 95-100 cm up at every pitch from
+            # -20, its boom stopped by what stood behind her (the shop's checkout and gondolas). The picture is taken through a camera of the
+            # test's own, not her boom: 90 cm in from the door's line, 170 cm over the floor, looking in at FIX_PITCH23, the same place and
+            # angle in every setting; she (hidden) stands 2.5 m in as before, for the interior's show rule)
+            pitch = None; fb = spot = None; tries = []
+            cam = V(b["door"].x + ix * 90.0, b["door"].y + iy * 90.0, z0 + 170.0)
+            fixcam23(cam, yaw); yield from rwait(2.0)
+            cam = G["pc"].player_camera_manager.get_camera_location()
+            fb, spot = floor_spot(at, ix, iy, z0)
+            tries.append([FIX_PITCH23, round(cam.z - z0), "floor" if fb else "no floor"])
+            if fb and cam.z < ceil_z - 25.0: pitch = FIX_PITCH23
             v = {"bi": b["i"], "kind": b["kind"], "surf": {k: s.get(k) for k in ("on", "planned", "paint", "lining", "lining_mat", "wall_mat", "ceil_mat", "lining_n", "ceil_n")},
                  "rooms0": [{"r": r["r"], "role": r["role"], "piece": r["piece"], "mat": r["mat"].split("/")[-1].split(".")[0], "textured": surf23_textured(r["mat"])} for r in s["rooms"] if r["k"] == 0],
                  "lining_textured": surf23_textured(s.get("lining_mat")), "ceil_textured": surf23_textured(s.get("ceil_mat")),
@@ -14379,7 +14390,8 @@ def step_interior23():
         for want, b in picks.items():
             at, yaw, (ix, iy) = stand(b)
             put(at, yaw=yaw, z=out[want]["z0"])
-            G["pawn"].get_movement_component().stop_movement_immediately(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=out[want]["pitch"] or -10.0, yaw=yaw)); yield from rwait(2.5)
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            fixcam23(V(b["door"].x + ix * 90.0, b["door"].y + iy * 90.0, out[want]["z0"] + 170.0), yaw); yield from rwait(2.5)
             p_ = yield from shot_file19(f"interior23_{tag}_{want}_night")
             if p_ and out[want]["floor_box"]:
                 lum, step = png_measure(p_, {"floor": tuple(out[want]["floor_box"])})["floor"]
@@ -14409,6 +14421,9 @@ def step_interior23():
         res["error"] = str(e_) + traceback.format_exc()[-700:]
     finally:
         con("rd.Surfaces23 1"); con("rd.HvLight23 1"); con(f"r.EyeAdaptationQuality {ea0}"); con("rd.Weather auto")
+        try:
+            if CAM23.get("cam"): G["pc"].set_view_target_with_blend(G["pawn"], 0.0); CAM23["cam"].destroy_actor()
+        except Exception: pass
         quiet(False)
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
@@ -14423,7 +14438,7 @@ def step_interior23():
         if not on or not off: verdict[want] = {"ok": False, "why": "missing"}; continue
         ron = [r for r in on["reads"] if r.get("pic") and r.get("floor") is not None]; roff = [r for r in off["reads"] if r.get("pic") and r.get("floor") is not None]
         if on.get("pitch") is None or off.get("pitch") is None:
-            verdict[want] = {"ok": False, "why": "no pitch with the camera under the ceiling and bare floor in view", "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
+            verdict[want] = {"ok": False, "why": "no bare floor in the fixed camera's view (or the camera over the ceiling)", "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
         # (the same view in each: a different pitch pictures other things (round h23's home))
         if on.get("pitch") != off.get("pitch"):
             verdict[want] = {"ok": False, "why": "the settings pictured at different pitches", "pitch": [on.get("pitch"), off.get("pitch")], "tries": [on.get("pitch_tries"), off.get("pitch_tries")]}; continue
