@@ -502,6 +502,8 @@ public:
 	bool CaveExitOf21(FVector& At, FVector2D& Out) const { At = CaveExitAt21; Out = CaveExitOut21; return bCaveExit21; }
 	/** the list of 2026-12-01: the first room's flattest stretch of wall for the way out (its foot in the world, the way into the wall) */
 	bool CaveWallExit21(FVector& Face, FVector& OutDir) const;
+	/** the list of 2026-12-03b (RDList23c.cpp): the shell's cap standing within Within cm of a point (world), or none */
+	class UStaticMeshComponent* CaveCapNear23(const FVector& At, float Within) const;
 	/** how long the set's plan took (ms; the planner runs in one frame) */
 	double PlanMs16 = 0.0, PlanStepMs16 = 0.0;
 
