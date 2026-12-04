@@ -17,6 +17,7 @@
         showers and dryers...), each turned front to +X about its box's middle on z 0; a mesh with no simple collision given a box. Then 869.
 Run on the editor with any level open (it opens brokenspire and saves it)."""
 import os, sys, json, gc
+import math
 import unreal
 
 ARGS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
@@ -192,7 +193,8 @@ def pieces9():
         cx, cy = (b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5
         rot = unreal.Rotator(0, yaw, 0)
         # (the middle turned, then taken back so that the turned box stands about the origin on z 0)
-        mid = rot.rotate_vector(unreal.Vector(cx, cy, 0))
+        ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        mid = unreal.Vector(cx * ca - cy * sa, cx * sa + cy * ca, 0)          # (Rotator has no rotate_vector in Python)
         p = unreal.RDPiece(); p.mesh = mesh
         p.adjust = unreal.Transform(location=unreal.Vector(-mid.x, -mid.y, -b.min.z), rotation=rot, scale=unreal.Vector(1, 1, 1))
         p.size = unreal.Vector(sy if q else sx, sx if q else sy, sz)
