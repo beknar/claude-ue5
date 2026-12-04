@@ -28,6 +28,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Engine/StaticMesh.h"
 #include "Misc/ScopeExit.h"
+#include "RD/RDPlanBuilder23.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList23f, Log, All);
 
@@ -54,7 +55,6 @@ const TCHAR* RDPlanRoleName23(uint8 Role)
 	}
 }
 
-static const FIntPoint RDP23Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 static const FName RDP23Wall(TEXT("Heaven.Wall23"));
 // (a partition's thickness; a doorway's half width and its height over the floor (Modern.Doorway's opening: 120 x 224))
 static constexpr float RDP23WallT = 12.f;
@@ -64,110 +64,6 @@ static constexpr float RDP23DoorH = 222.f;
 // ================================================================================================ the builder
 namespace
 {
-	/** a storey's plan laid on a footprint of D x W tiles (see FRDPlanRoom23 for its coordinates) */
-	struct FRDPlanBuilder23
-	{
-		int32 D = 0, W = 0, DoorB = 0;
-		bool bCore = false, bEntry = false;
-		/** a tile of the open room held for a fixture (the reception desk): no room takes it, no way goes through it */
-		FIntPoint Desk = FIntPoint(-1, -1);
-		TArray<int32> G;
-		TArray<FRDPlanRoom23> Rooms;
-
-		void Reset(const TCHAR* OpenName, uint8 OpenRole)
-		{
-			G.Init(0, D * W); Rooms.Reset();
-			FRDPlanRoom23 O; O.Name = OpenName; O.Role = OpenRole; O.A1 = D; O.B1 = W;
-			Rooms.Add(O);
-		}
-		bool In(int32 A, int32 B) const { return A >= 0 && B >= 0 && A < D && B < W; }
-		int32 Get(int32 A, int32 B) const { return In(A, B) ? G[A * W + B] : -1; }
-		bool IsCore(int32 A, int32 B) const { return bCore && A >= 0 && A < 3 && B >= 0 && B < 4; }
-		bool IsWay(int32 A, int32 B) const { return bCore && A == 3 && B >= 1 && B < 4; }
-		bool Reserved(int32 A, int32 B) const { return IsCore(A, B) || IsWay(A, B) || (bEntry && B == DoorB && A >= D - 2) || FIntPoint(A, B) == Desk; }
-		bool Walk(int32 A, int32 B) const { return Get(A, B) == 0 && !IsCore(A, B) && FIntPoint(A, B) != Desk; }
-		bool Has(uint8 Role) const { for (const FRDPlanRoom23& R : Rooms) if (R.Role == Role) return true; return false; }
-		/** a room on the free tiles of [A0, A1) x [B0, B1), 2 x 2 or more; its index, -1 refused */
-		int32 Add(const FString& Name, uint8 Role, int32 A0, int32 A1, int32 B0, int32 B1, int32 Via = 0)
-		{
-			if (A0 < 0 || B0 < 0 || A1 > D || B1 > W || A1 - A0 < 2 || B1 - B0 < 2) return -1;
-			for (int32 A = A0; A < A1; ++A) for (int32 B = B0; B < B1; ++B) if (Get(A, B) != 0 || Reserved(A, B)) return -1;
-			FRDPlanRoom23 R; R.Name = Name; R.Role = Role; R.A0 = A0; R.A1 = A1; R.B0 = B0; R.B1 = B1; R.Via = Via;
-			const int32 I = Rooms.Add(R);
-			for (int32 A = A0; A < A1; ++A) for (int32 B = B0; B < B1; ++B) G[A * W + B] = I;
-			return I;
-		}
-		/** the walkable open tiles reached from the door (or the core's way in, or any), their step count and the tile they came from */
-		void Reach(TArray<int32>& Dist, TArray<int32>& Prev) const
-		{
-			Dist.Init(-1, D * W); Prev.Init(-1, D * W);
-			TArray<FIntPoint> Q;
-			auto Seed = [&](int32 A, int32 B) { if (Walk(A, B) && Dist[A * W + B] < 0) { Dist[A * W + B] = 0; Q.Add(FIntPoint(A, B)); } };
-			if (bEntry) Seed(D - 1, DoorB);
-			else if (bCore) for (int32 B = 1; B < 4; ++B) Seed(3, B);
-			if (Q.Num() == 0) for (int32 I = 0; I < D * W && Q.Num() == 0; ++I) Seed(I / W, I % W);
-			for (int32 H = 0; H < Q.Num(); ++H)
-				for (int32 K = 0; K < 4; ++K)
-				{
-					const FIntPoint N = Q[H] + RDP23Dir4[K];
-					if (!Walk(N.X, N.Y) || Dist[N.X * W + N.Y] >= 0) continue;
-					Dist[N.X * W + N.Y] = Dist[Q[H].X * W + Q[H].Y] + 1; Prev[N.X * W + N.Y] = Q[H].X * W + Q[H].Y; Q.Add(N);
-				}
-		}
-		/** the plan holds: the open room one walkable piece reached from its way in, every room a doorway (two on one side for a split room),
-		 *  the doorways and the ways to them kept */
-		bool Valid(FRDPlanStorey23& Out)
-		{
-			TArray<int32> Dist, Prev;
-			Reach(Dist, Prev);
-			for (int32 I = 0; I < D * W; ++I) if (Walk(I / W, I % W) && Dist[I] < 0) return false;
-			TArray<FRDPlanDoor23> Doors;
-			for (int32 R = 1; R < Rooms.Num(); ++R)
-			{
-				FRDPlanRoom23& Rm = Rooms[R];
-				// (its candidate doorways: a tile of it beside a walkable open tile that is reached (or a tile of the room it opens off), by side)
-				TArray<TPair<FIntPoint, FIntPoint>> Side[4];
-				for (int32 A = Rm.A0; A < Rm.A1; ++A)
-					for (int32 B = Rm.B0; B < Rm.B1; ++B)
-						for (int32 K = 0; K < 4; ++K)
-						{
-							const FIntPoint U(A + RDP23Dir4[K].X, B + RDP23Dir4[K].Y);
-							const bool bOk = Rm.Via == 0 ? (Walk(U.X, U.Y) && Dist[U.X * W + U.Y] >= 0) : Get(U.X, U.Y) == Rm.Via;
-							if (bOk) Side[K].Add(TPair<FIntPoint, FIntPoint>(FIntPoint(A, B), U));
-						}
-				int32 Best = -1;
-				for (int32 K = 0; K < 4; ++K) if (Side[K].Num() > 0 && (Best < 0 || Side[K].Num() > Side[Best].Num())) Best = K;
-				if (Best < 0) return false;
-				TArray<TPair<FIntPoint, FIntPoint>>& Cs = Side[Best];
-				Cs.Sort([](const TPair<FIntPoint, FIntPoint>& X, const TPair<FIntPoint, FIntPoint>& Y) { return X.Key.X != Y.Key.X ? X.Key.X < Y.Key.X : X.Key.Y < Y.Key.Y; });
-				// (the restrooms: a room of two tiles along its doorways' side with both of them open to it takes a doorway each and a partition
-				// between them)
-				const bool bAlongB = Best < 2;
-				const int32 Along = bAlongB ? Rm.B1 - Rm.B0 : Rm.A1 - Rm.A0;
-				Rm.bSplit = Rm.Role == PR23_Restrooms && Along == 2 && Cs.Num() == 2;
-				if (Rm.bSplit) for (const TPair<FIntPoint, FIntPoint>& C : Cs) { FRDPlanDoor23 Dr; Dr.Ra = R; Dr.Rb = Rm.Via; Dr.Ta = C.Key; Dr.Tb = C.Value; Doors.Add(Dr); }
-				else
-				{
-					const TPair<FIntPoint, FIntPoint>& C = Cs[(Cs.Num() - 1) / 2];
-					FRDPlanDoor23 Dr; Dr.Ra = R; Dr.Rb = Rm.Via; Dr.Ta = C.Key; Dr.Tb = C.Value; Doors.Add(Dr);
-				}
-			}
-			// (kept clear: each doorway's two tiles, the way in, the core and its way, and the open room's shortest ways from its way in to every
-			// doorway onto it and to the core)
-			TSet<FIntPoint> Keep;
-			auto KeepWay = [&](const FIntPoint& T)
-			{
-				if (!In(T.X, T.Y)) return;
-				for (int32 I = T.X * W + T.Y, N = 0; I >= 0 && N < D * W; I = Prev[I], ++N) Keep.Add(FIntPoint(I / W, I % W));
-			};
-			for (const FRDPlanDoor23& Dr : Doors) { Keep.Add(Dr.Ta); Keep.Add(Dr.Tb); if (Dr.Rb == 0) KeepWay(Dr.Tb); }
-			if (bEntry) { Keep.Add(FIntPoint(D - 1, DoorB)); Keep.Add(FIntPoint(D - 2, DoorB)); }
-			if (bCore) { for (int32 A = 0; A < 4; ++A) for (int32 B = 0; B < 4; ++B) if (IsCore(A, B) || IsWay(A, B)) Keep.Add(FIntPoint(A, B)); KeepWay(FIntPoint(3, 2)); }
-			Out.Rooms = Rooms; Out.Doors = Doors; Out.Keep = Keep; Out.Grid = G; Out.Desk = Desk;
-			return true;
-		}
-	};
-
 	/** office-floor1.jpg (the ground floor and an office storey) and offoce-floor2.jpg (bData: the datacentre storey) fitted to the footprint:
 	 *  - the far column (b W-2, W-1), from the front: the break room, private offices (the datacentre's conference rooms), conference B the rest;
 	 *  - the front's core-side corner: the women's and men's restrooms (one room split), the electrical / server closet behind it, private
@@ -246,6 +142,7 @@ bool ARDSection::FitPlan23(int32 BI, FRDBldPlan23& P) const
 	const FTownBld& B = TownBlds[BI];
 	// (PR 6: the offices. PRs 8 and 9 add their fitters here: the houses and apartment buildings (TK_Home by Home23), the hotel (TK_Tavern),
 	// the clinic (TK_Healer), the bank (TK_Storehouse), the market and shops (TK_Store, TK_Shop), the gear shop (TK_Smithy), the barracks)
+	if (B.Kind == TK_Home || B.Kind == TK_Tavern) return FitHomes23(BI, P);          // (PR 8: RDList23g.cpp)
 	if (B.Kind != TK_Office || B.State != 0) return false;
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;
@@ -584,6 +481,33 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		if (bPanel) Put(TEXT("Heaven.Partition23"), U + F.X * (DeskSz.X * 0.5f + 12.f), V + F.Y * (DeskSz.X * 0.5f + 12.f), Theta, Wd);
 		return true;
 	};
+	// ---- PR 8: the tools handed to the homes' and hotel's furnishing (RDList23g.cpp)
+	auto Free8 = [&](const FBox2D& Bx, int32 Wd) -> bool
+	{
+		if (!Inside(Bx, Wd)) return false;
+		const FBox2D Sh(Bx.Min + FVector2D(1.f), Bx.Max - FVector2D(1.f));
+		for (const FBox2D& Zb : Zones) if (Sh.Intersect(Zb)) return false;
+		for (const FBox2D& Ub : Used) if (Sh.Intersect(Ub)) return false;
+		return true;
+	};
+	auto Block8 = [&](const FBox2D& Bx)
+	{
+		Used.Add(Bx);
+		if (K != 0) return;
+		const FBox2D Sh(Bx.Min + FVector2D(15.f), Bx.Max - FVector2D(15.f));
+		if (Sh.Min.X >= Sh.Max.X || Sh.Min.Y >= Sh.Max.Y) return;
+		for (int32 A = FMath::FloorToInt(Sh.Min.X / M); A <= FMath::FloorToInt(Sh.Max.X / M); ++A)
+			for (int32 Bb = FMath::FloorToInt(Sh.Min.Y / M); Bb <= FMath::FloorToInt(Sh.Max.Y / M); ++Bb)
+			{
+				if (S.Keep.Contains(FIntPoint(A, Bb)) || A < 0 || Bb < 0 || A >= D || Bb >= W) continue;
+				const FIntPoint Lt = PlanTile23(B, P, A, Bb);
+				if (In(Lt)) Blocked[Idx(Lt)] = 1;
+			}
+		const FVector2D C2 = Bx.GetCenter();
+		AddFoot(PlanPoint23(B, P, C2.X, C2.Y, Z), Yaw0, Bx.GetSize(), false, TEXT("Enclosure23"));
+	};
+	FRDPlanFurn23 Cx8{ BI, K, Z, Top, M, D, W, &P, &S, Put, Against, WidAt, WallSide, Free8, Block8, WallBox };
+	// ---- PR 8 end
 	int32 Reception = 0, Pods = 0;
 	for (int32 R = 0; R < S.Rooms.Num(); ++R)
 	{
@@ -755,7 +679,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 					if (Against(N_ % 2 ? TEXT("Heaven.StorageShelving23") : TEXT("Heaven.ServerRack23"), T, Sd, 0.f)) { ++N_; break; }
 			break;
 		}
-		default: break;
+		default: FurnishHomeRole23(Cx8, R); break;          // (PR 8: the homes' and hotel's roles, RDList23g.cpp)
 		}
 		// ---- the room's light: the ceiling's panels every other tile; on the ground floor a steady white light a room (the open room one per
 		// four of its tiles), the storeys over it lit through their windows by the panels as before

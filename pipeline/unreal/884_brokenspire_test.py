@@ -14152,3 +14152,234 @@ def step_towerplan23():
 
 
 STEPS.update({"plans23": step_plans23, "towerplan23": step_towerplan23})
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 8
+def homes23_lines(bi):
+    """a planned home's or the hotel's furnishing as laid (GetHomes23): its beds (storey, room, household, a child's), its enclosures (bath,
+    closet, laundry), every piece laid by name, its households' spots, the hotel's keeper and bar"""
+    d = {"beds": [], "encl": [], "pieces": [], "households": [], "keeper": None, "bar": None}
+    for l in section().get_homes23(bi):
+        p = str(l).split("|")
+        if p[0] == "bed": d["beds"].append({"k": int(p[1]), "room": int(p[2]), "house": int(p[3]), "child": p[4] == "1", "at": V(float(p[5]), float(p[6]), float(p[7]))})
+        elif p[0] == "encl": d["encl"].append({"k": int(p[1]), "room": int(p[2]), "kind": p[3], "at": V(float(p[4]), float(p[5]), 0), "n": int(p[6])})
+        elif p[0] == "piece": d["pieces"].append({"k": int(p[1]), "room": int(p[2]), "name": p[3]})
+        elif p[0] == "household": d["households"].append(V(float(p[2]), float(p[3]), 0))
+        elif p[0] == "keeper": d["keeper"] = {"at": V(float(p[1]), float(p[2]), 0), "desk": V(float(p[3]), float(p[4]), 0), "front": V(float(p[5]), float(p[6]), 0), "moved": int(p[7]), "depth": float(p[8])}
+        elif p[0] == "bar": d["bar"] = V(float(p[1]), float(p[2]), 0)
+        elif p[0] == "nodesk": d["nodesk"] = p[1:]
+    return d
+
+
+def walk_rooms23(S, d, z0):
+    """PR 6's walk (plans23): from inside the building's own door to each ground-floor room's doorway tile by the town's own path, her body swept
+    along it; each walk's path, how short of each point she stopped, where she ended and in which of the section's rooms (yield from: the walks,
+    the ones that fell short, the people stood aside)"""
+    start = V(d["outer"]["in"].x, d["outer"]["in"].y, z0 + 96.0)
+    walks = []
+    # (the layout is what is walked: the building's own people stand aside (their collision off for the walks, back after); the apartments'
+    # households in their living rooms stopped the second run's walks 71 cm and 3 m short)
+    bi = d["plan"]["bi"]
+    aside = [t for t in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if S.town_building_at(t.get_actor_location()) == bi]
+    try:
+        for t in aside: t.set_actor_enable_collision(False)
+        yield from rwait(0.1)
+        for r in [r for r in d["rooms"] if r["k"] == 0 and r["i"] != 0]:
+            path = list(S.find_path_world(V(start.x, start.y, z0), V(r["in"].x, r["in"].y, z0)))
+            w = {"room": r["name"], "role": r["role"], "path": len(path)}
+            if path:
+                G["pawn"].set_actor_location(start, False, True); G["pawn"].get_movement_component().stop_movement_immediately()
+                short = []
+                for q_ in path[1:] + [r["in"]]:
+                    cur = G["pawn"].get_actor_location(); q2 = V(q_.x, q_.y, cur.z)
+                    short.append(round(dist2(cur, q2) - sweep_to(cur, q2), 1))
+                end = G["pawn"].get_actor_location()
+                w.update({"short_max": max(short) if short else 0.0, "end_off_cm": round(dist2(end, r["in"])), "room_at_end": S.room_at(end), "want_room": r["section"]})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+            walks.append(w)
+    finally:
+        for t in aside: t.set_actor_enable_collision(True)
+    bad = [w for w in walks if not (w["path"] > 0 and w.get("short_max", 99) <= 15 and w.get("end_off_cm", 999) <= 60 and w.get("room_at_end") == w.get("want_room"))]
+    return walks, bad, len(aside)
+
+
+def sweep_walls23(ws):
+    """PR 6's wall sweep: from each side's tile middle toward the other's, never past the wall (140 cm); conclusive where she moved 40 cm"""
+    out = []
+    for wl in ws:
+        gots = [round(sweep_to(V(a.x, a.y, wl["z"] + 96.0), V(b.x, b.y, wl["z"] + 96.0)), 1) for a, b in ((wl["a"], wl["b"]), (wl["b"], wl["a"]))]
+        out.append({"k": wl["k"], "ra": wl["ra"], "rb": wl["rb"], "got": gots, "crossed": max(gots) > 140.0, "moved": max(gots) >= 40.0})
+    G["pawn"].get_movement_component().stop_movement_immediately()
+    return {"n": len(out), "crossed": [x for x in out if x["crossed"]], "conclusive": sum(1 for x in out if x["moved"])}
+
+
+HOMES23_FIXTURES = ("Bed", "Heaven.Toilet23", "Heaven.Sink23", "Heaven.Bathtub23", "Heaven.Fridge23", "Heaven.Kitchen23", "Heaven.KitchenSink23",
+                    "Heaven.Washer23", "Heaven.Dryer23", "Heaven.StorageShelving23", "Heaven.Shelving23", "Heaven.Drawers23", "Heaven.Reception23", "TableLong")
+
+
+def step_homes23():
+    """the list of 2026-12-03 (the second), PR 8: Heaven's houses, apartment buildings and hotel. In Heaven (Immersive), the town built again
+    where she stands with rd.Plans23 0 and 1: residents, beds, sleepers each way. With the plans on: a house (house-plan1: garage with its car,
+    the open entry, living room and dining, the kitchen with its island, bedrooms, the master's bath and walk-in closet, the second bath, the
+    laundry), the apartment building of the most units (apart-building-8floors / -1unit: the corridor, units of a living room with the kitchen
+    and a bedroom off it with a bath, on every storey) and the hotel (architectural-floor-plan-drawing: the lobby with the reception desk, its
+    keeper behind it and the bar, guest rooms each with a bath on every floor, the storage closet): each one's rooms by role; from inside its
+    door to every ground-floor room's doorway by the town's own path, her body swept along it; every wall between two rooms of the ground floor
+    swept from each side and never crossed; no furniture in an inner doorway; the pieces laid against walls counted by name (toilets, sinks,
+    fridges, kitchen units, beds: PR 6's Inside refused every one); beds by room (a double bed two places). F before the hotel's desk opens the
+    hotel. At 23:00 the sleepers in these buildings' beds, and every resident of a planned home in a bed of its home. Pictures."""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Plans23 {v}")
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        # ---- with the plans off and on: residents, beds, sleepers at night
+        for v in (0, 1):
+            cv(v); res[f"rebuilt{v}"] = G["gen"].rebuild_here23(); yield from rwait(3.0); refresh()
+            res[f"settled{v}"] = yield from settle23(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(8.0); refresh()
+            c = plans23_counts()
+            sl = sleep_lines()
+            res[f"counts{v}"] = {k: c[k] for k in c if k not in ("foot", "blds")}
+            res[f"beds{v}"] = sl.get("beds")
+            if v == 1: c1 = c
+        S = section(); g = G["gen"]
+        # ---- the three buildings: the house and the apartment building with the most residents (their people's home), the hotel
+        sl = sleep_lines()
+        home_of = {}
+        for f in sl["folk"]: home_of[f["home"]] = home_of.get(f["home"], 0) + 1
+        houses = [b for b in c1["blds"] if b["kind"] == "home" and b["home"] == 1]
+        apts = [b for b in c1["blds"] if b["kind"] == "home" and b["home"] == 2]
+        hotels = [b for b in c1["blds"] if b["kind"] == "tavern"]
+        res["planned"] = {"houses": len(houses), "apartments": len(apts), "hotels": len(hotels),
+                          "homes_unplanned": [f for f in c1["foot"] if f["kind"] == "home" and f["bi"] not in {b["bi"] for b in houses + apts}][:6],
+                          "hotels_unplanned": [f for f in c1["foot"] if f["kind"] == "tavern" and f["bi"] not in {b["bi"] for b in hotels}]}
+        pick = {}
+        if houses: pick["house"] = max(houses, key=lambda b_: (b_["rooms"], home_of.get(b_["bi"], 0)))
+        if apts: pick["apartment"] = max(apts, key=lambda b_: (home_of.get(b_["bi"], 0), b_["rooms"]))
+        if hotels: pick["hotel"] = hotels[0]
+        res["blds"] = {}
+        for what, b in pick.items():
+            d = plans23_lines(b["bi"]); h = homes23_lines(b["bi"])
+            z0 = d["storeys"][0]["z"]
+            v = {"bi": b["bi"], "plan": d.get("plan"), "storeys": {k: {kk: s[kk] for kk in ("name", "rooms", "doors", "walls", "pieces")} for k, s in d["storeys"].items()},
+                 "residents_home": home_of.get(b["bi"], 0)}
+            rooms0 = [r for r in d["rooms"] if r["k"] == 0]
+            v["rooms0"] = [f"{r['i']}:{r['name']}:{r['role']}:{r['tiles']}" for r in rooms0]
+            roles = {}
+            for r in d["rooms"]: roles.setdefault(r["k"], []).append(r["role"])
+            v["roles_by_storey"] = {k: sorted(set(x)) for k, x in roles.items()}
+            v["encl"] = {}
+            for e in h["encl"]: v["encl"][e["kind"]] = v["encl"].get(e["kind"], 0) + 1
+            v["encl_empty"] = [e for e in h["encl"] if e["n"] == 0]
+            v["pieces"] = {n: sum(1 for p in h["pieces"] if p["name"] == n) for n in HOMES23_FIXTURES}
+            v["cars"] = sum(1 for p in h["pieces"] if p["name"] == "car"); v["islands"] = sum(1 for p in h["pieces"] if p["name"] == "island")
+            # (beds by room: the bedrooms' and guest rooms' sleeping places)
+            byroom = {}
+            for bd in h["beds"]: byroom[(bd["k"], bd["room"])] = byroom.get((bd["k"], bd["room"]), 0) + 1
+            bedrooms = [r for r in d["rooms"] if r["role"] in ("bedroom", "guestroom")]
+            v["beds"] = {f"{r['k']}:{r['name']}": byroom.get((r["k"], r["i"]), 0) for r in bedrooms}
+            v["bedrooms_without_bed"] = [k for k, n in v["beds"].items() if n == 0]
+            v["places"] = len(h["beds"]); v["households"] = len(h["households"])
+            # ---- its doors opened, every ground-floor room walked to from inside its door
+            inner = [x for x in d["doors"] if x["k"] == 0]
+            v["inner_doors"] = len(inner); v["inner_without_leaf"] = len([x for x in inner if x["door"] < 0])
+            dis = [d["outer"]["door"]] + [x["door"] for x in inner if x["door"] >= 0]
+            for di in dis:
+                n_ = 0
+                while di >= 0 and not S.is_target_open(True, di) and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.2)
+            yield from rwait(1.5)
+            v["doors_open"] = [sum(1 for di in dis if di >= 0 and S.is_target_open(True, di)), len(dis)]
+            walks, bad, v["people_aside"] = yield from walk_rooms23(S, d, z0)
+            v["walks"] = len(walks); v["walks_bad"] = bad
+            v["walls"] = sweep_walls23([x for x in d["walls"] if x["k"] == 0])
+            if len(d["storeys"]) > 1: v["walls1"] = sweep_walls23([x for x in d["walls"] if x["k"] == 1][:16])
+            hits, seen = door_zone_hits23(S, d, z0)
+            v["doorway_hits"] = hits[:8]; v["doorway_hits_n"] = len(hits); v["pieces_seen"] = seen
+            # ---- the hotel: F before its desk serves it
+            if what == "hotel":
+                v["keeper"] = {k: (str(x) if isinstance(x, unreal.Vector) else x) for k, x in (h["keeper"] or {}).items()}; v["bar"] = h["bar"] is not None; v["nodesk"] = h.get("nodesk")
+                if h["keeper"]:
+                    kp = h["keeper"]
+                    yaw = math.degrees(math.atan2(kp["desk"].y - kp["front"].y, kp["desk"].x - kp["front"].x))
+                    put(V(kp["front"].x, kp["front"].y, z0), yaw=yaw, z=z0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.0)
+                    inn = [f for f in folk() if f["role"] == "Innkeeper"]
+                    v["innkeeper_off_desk_cm"] = round(min(dist2(f["at"], kp["at"]) for f in inn)) if inn else None
+                    v["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.5)
+                    v["panel"] = str(g.get_town_panel()); g.close_town_panel(); yield from rwait(0.3)
+            # ---- a picture: the open room from inside the door; a bedroom (or guest room) from its doorway
+            put(V(d["outer"]["in"].x, d["outer"]["in"].y, z0), yaw=math.degrees(math.atan2(d["outer"]["in"].y - d["outer"]["out"].y, d["outer"]["in"].x - d["outer"]["out"].x)), z=z0)
+            G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+            shot(f"homes23_{what}_open", "1280x720"); yield from rwait(1.2)
+            rr = next((r for r in rooms0 if r["role"] in ("bedroom", "guestroom")), None)
+            if rr:
+                put(V(rr["in"].x, rr["in"].y, z0), yaw=math.degrees(math.atan2(rr["c"].y - rr["in"].y, rr["c"].x - rr["in"].x)), z=z0)
+                G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.2)
+                shot(f"homes23_{what}_bedroom", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+            res["blds"][what] = v
+        # ---- at night: who sleeps in these buildings' beds; every resident of a planned home in a bed of its home. As heaven16_sleep: the evening
+        # at 20:00 (four times as fast) until no resident walks (90 s at most), then 23:00 (the first run set 23:00 straight from noon and read
+        # 12 s later: the houses' residents were still on their way home)
+        put(V(d["outer"]["out"].x, d["outer"]["out"].y, 0), yaw=0.0)
+        g.set_town_hour(20.0); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
+        try:
+            while time.time() - t0 < 90.0:
+                yield from rwait(2.0)
+                if sum(1 for f in folk() if g.get_townsfolk(f["i"]).is_walking() and g.get_townsfolk(f["i"]).is_resident()) == 0: break
+            res["evening_s"] = round(time.time() - t0, 1)
+            g.set_town_hour(23.0); yield from rwait(3.0)
+        finally:
+            GS.set_global_time_dilation(G["w"], 1.0)
+        yield from rwait(1.0); refresh()
+        sl = sleep_lines()
+        planned_homes = {b["bi"] for b in houses + apts}
+        night = {}
+        for what, b in pick.items():
+            inb = [f for f in sl["folk"] if f["inbed"] and S.town_building_at(f["bed"]) == b["bi"]]
+            night[what] = {"in_bed": len(inb), "roles": sorted({f["role"] for f in inb}), "residents_home": sum(1 for f in sl["folk"] if f["home"] == b["bi"])}
+        res["night"] = night
+        res_in_planned = [f for f in sl["folk"] if f["home"] in planned_homes and f["role"] in ("Townsfolk", "Child")]
+        res["night_planned_homes"] = {"residents": len(res_in_planned), "asleep": sum(1 for f in res_in_planned if f["asleep"]),
+                                      "in_own_bed": sum(1 for f in res_in_planned if f["inbed"] and S.town_building_at(f["bed"]) == f["home"]),
+                                      "without_bed": sum(1 for f in res_in_planned if not f["hasbed"])}
+        res["beds_night"] = sl.get("beds")
+        # (the planned homes' residents not in a bed of their own home: where they are and what they do)
+        res["not_in_own_bed"] = [{"role": f["role"], "home": f["home"], "here": f["here"], "asleep": f["asleep"], "inbed": f["inbed"], "hasbed": f["hasbed"],
+                                  "walking": f["walking"], "act": f["act"], "bed_bld": S.town_building_at(f["bed"]) if f["hasbed"] else None}
+                                 for f in res_in_planned if not (f["inbed"] and S.town_building_at(f["bed"]) == f["home"])][:12]
+        g.set_town_hour(12.0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            if "structures_was" in res and G["gen"].get_structures17() != res["structures_was"]: G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+    B_ = res.get("blds", {}); N_ = res.get("night", {})
+    def common(v):
+        W_ = v.get("walls", {})
+        return (v.get("plan") and not v.get("walks_bad") and v.get("walks", 0) >= 1 and v.get("inner_without_leaf", 1) == 0
+                and v.get("doors_open", [0, 1])[0] == v.get("doors_open", [0, 1])[1] and not W_.get("crossed") and W_.get("conclusive", 0) >= 0.8 * W_.get("n", 1)
+                and not v.get("walls1", {}).get("crossed") and v.get("doorway_hits_n", 1) == 0 and not v.get("bedrooms_without_bed") and not v.get("encl_empty")
+                and v.get("pieces", {}).get("Heaven.Toilet23", 0) >= 1 and v.get("pieces", {}).get("Heaven.Sink23", 0) >= 1)
+    hs, ap, ht = B_.get("house", {}), B_.get("apartment", {}), B_.get("hotel", {})
+    r0 = hs.get("roles_by_storey", {}).get(0, [])
+    ok_house = (common(hs) and "garage" in r0 and "living" in r0 and sum(1 for x in hs.get("rooms0", []) if x.split(":")[2] == "bedroom") >= 2
+                and hs.get("cars", 0) == 1 and hs.get("encl", {}).get("bath", 0) >= 1 and hs.get("pieces", {}).get("Heaven.Fridge23", 0) >= 1 and hs.get("places", 0) >= 3)
+    ok_apt = (common(ap) and all("unit" in x and "bedroom" in x for x in ap.get("roles_by_storey", {}).values()) and ap.get("encl", {}).get("bath", 0) >= 2
+              and ap.get("pieces", {}).get("Heaven.Fridge23", 0) >= 2 and ap.get("households", 0) >= 1)
+    ok_hotel = (common(ht) and "lobby" in ht.get("roles_by_storey", {}).get(0, []) and all("guestroom" in x for x in ht.get("roles_by_storey", {}).values())
+                and ht.get("keeper", {}).get("moved", 0) == 1 and ht.get("bar") and ht.get("panel") == "hotel" and (999 if ht.get("innkeeper_off_desk_cm") is None else ht["innkeeper_off_desk_cm"]) < 60)          # (0 cm is in place: `or 999` read it as missing (round e23))
+    np_ = res.get("night_planned_homes", {})
+    ok_night = (N_.get("house", {}).get("in_bed", 0) >= min(1, N_.get("house", {}).get("residents_home", 0)) and N_.get("apartment", {}).get("in_bed", 0) >= 1
+                and N_.get("hotel", {}).get("in_bed", 0) >= 1 and np_.get("in_own_bed", 0) >= 0.9 * np_.get("residents", 1))
+    pl = res.get("planned", {})
+    res["ok_parts"] = {"house": bool(ok_house), "apartment": bool(ok_apt), "hotel": bool(ok_hotel), "night": bool(ok_night),
+                       "all_planned": not pl.get("homes_unplanned") and not pl.get("hotels_unplanned")}
+    ok = "error" not in res and all(res["ok_parts"].values())
+    step_result("homes23", ok, **res)
+
+
+STEPS["homes23"] = step_homes23

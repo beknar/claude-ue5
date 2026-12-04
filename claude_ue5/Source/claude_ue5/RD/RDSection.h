@@ -57,6 +57,28 @@ struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPl
 /** a building's plan: its depth D and width W in tiles, its door's b, whether b runs against the building's own +Y (mirrored), whether a
  *  stair core stands in it (a 0-2, b 0-3, its way in a 3, b 1-3), a plan for each storey */
 struct FRDBldPlan23 { int32 D = 0, W = 0, DoorB = 0; bool bMirror = false, bCore = false; TArray<FRDPlanStorey23> Storeys; };
+// ---- PR 8 (RDList23g.cpp): Heaven's houses, apartment buildings and hotel
+/** FurnishPlan23's tools for a room furnished in another file (its lambdas, in the plan's cm: u along the depth, v across; Wd a wall id: a
+ *  room's index times 2). Put(name, u, v, theta, wd, z over the floor, free of checks); Against(name, tile, side, offset -1..1, z);
+ *  Free(box, wd): the box on that wall id's tiles, clear of the doorways' zones, the ways kept and the pieces laid; Block(box): kept clear
+ *  (and its tiles off the townsfolk's paths on the ground floor); WallBox(u0, u1, v0, v1, z0, z1): a colliding partition box */
+struct FRDPlanFurn23
+{
+	int32 BI; int32 K; float Z; float Top; float M; int32 D; int32 W;
+	FRDBldPlan23* P; FRDPlanStorey23* S;
+	TFunctionRef<bool(FName, float, float, float, int32, float, bool)> Put;
+	TFunctionRef<bool(FName, const FIntPoint&, int32, float, float)> Against;
+	TFunctionRef<int32(int32, int32)> WidAt;
+	TFunctionRef<bool(const FIntPoint&, int32)> WallSide;
+	TFunctionRef<bool(const FBox2D&, int32)> Free;
+	TFunctionRef<void(const FBox2D&)> Block;
+	TFunctionRef<void(float, float, float, float, float, float)> WallBox;
+};
+/** a planned home's or hotel's sleeping places for the tests and the beds' households: each "Bed" recorded with its room and household
+ *  (a house one household, an apartment building a household a unit, -1 the hotel's guests), whether it is a child's */
+struct FRDHomeBed23 { FVector At = FVector::ZeroVector; int32 K = 0, Room = -1, House = -1; bool bChild = false; };
+struct FRDHome23 { TArray<FRDHomeBed23> Beds; TArray<FString> Lines; /** each household's spot (its people's posts), by household */ TArray<FVector> Spots; };
+// ---- PR 8 end
 
 /** a fire that is heard in play: 0 torch, 1 brazier / cooking fire, 2 hearth */
 struct FRDFirePoint { FVector At; uint8 Kind; };
@@ -492,6 +514,25 @@ public:
 	/** for the tests: "plans23|<on>|<buildings>|<planned>|<homes>|<houses>|<apartments>|<beds>|<offices>|<hotels>" and each planned
 	 *  building "bld|<bi>|<kind>|<home kind>|<storeys>|<nx>|<ny>|<rooms>|<doors>" and each Heaven building "foot|<bi>|<kind>|<home>|<nx>|<ny>|<storeys>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetPlans23() const;
+	// ---- PR 8 (RDList23g.cpp): Heaven's houses (house-plan1), apartment buildings (apart-building-8floors / -1unit) and hotel
+	// (architectural-floor-plan-drawing) planned; their rooms' furnishing, enclosures (baths, closets, the laundry), beds and households
+	/** FitPlan23's branch for TK_Home and TK_Tavern (false for the other kinds) */
+	bool FitHomes23(int32 BI, FRDBldPlan23& P) const;
+	/** FurnishPlan23's rooms of the roles PR 8 plans (garage, living, kitchen, bedroom, unit, corridor, guest room, lobby, laundry) */
+	void FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R);
+	TMap<int32, FRDHome23> Homes23;
+	/** a resident of a planned home's bed: its household's (by the post nearest its own), a grown-up's double bed first, a child's own; -1 none */
+	int32 HouseholdBed23(int32 Hb, const FVector& Post, bool bChild) const;
+	/** one who sleeps in none of its building's beds: the planned hotel's drunk (its lying clip lay 30 cm over a mattress and half off it:
+	 *  heaven16_sleep, sleep10), on a bedroll by the bar */
+	bool NoBed23(int32 Hb, ERDTownRole TownRl) const;
+	/** the apartment buildings' households: a household a unit (up to rd.AptHouseholds23 a building), their posts in its corridor (PlanHouseholds) */
+	void UnitHouseholds23();
+	int32 TownAptHouseholds23 = 0;
+	/** for the tests: a planned home's or the hotel's "bed|<k>|<room>|<house>|<child>|<x>|<y>|<z>", "encl|<k>|<room>|<kind>|<x>|<y>|<pieces>",
+	 *  "piece|<k>|<room>|<name>" (each piece laid by name), "household|<i>|<x>|<y>", "keeper|<x>|<y>|<desk x>|<desk y>|<front x>|<front y>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetHomes23(int32 BI) const;
+	// ---- PR 8 end
 	/** a stair core would be laid in it (the kind, its storeys, its state and size, the pieces, rd.Storeys20; RDHeaven20.cpp) */
 	bool CoreWanted20(int32 BI) const;
 	/** the forges of the set (the list of 2026-11-10: the generator's ForgePieces where they stand) and the one put by the anvil */

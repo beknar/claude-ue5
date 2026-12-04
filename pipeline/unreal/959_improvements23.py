@@ -12,6 +12,9 @@
         "Heaven.<name>23"; the partition between two rooms "Heaven.Wall23": the engine's cube (100 cm about its middle) raised to stand on z 0, in
         Heaven's plaster (MI_HV_Plaster22, else MI_HV_White), colliding; the code stretches it along each wall. Then 869 (the pieces' meshes in
         the town: their materials' usage).
+    959_improvements23.py homes    PR 8 on brokenspire: the homes' and hotel's pieces (C++ RD/RDList23g.cpp): the Motel prop pack's bathtub,
+        washer and dryer as Heaven.Bathtub23, Heaven.Washer23, Heaven.Dryer23 (turned front to +X, centred, on z 0, colliding); prints the sizes
+        of the other pieces the plans use. After 959 pieces; then 869.
 Run on the editor with any level open (it opens brokenspire and saves it)."""
 import os, sys, json, gc
 import unreal
@@ -138,7 +141,54 @@ def pieces():
     del g, pcs, got
 
 
+# ================================================================================================ PR 8: the homes' and hotel's pieces
+# (the Motel prop pack's bath and laundry: BefourStudios' fronts are +y (Tower.Toilet, tower24.json, pictured); the tub laid with its long side
+# along the piece's Y (its back to the wall it stands against), the machines' fronts +y as the pack's others: look at the bath's and the
+# laundry's pictures of 884 homes23)
+MOTEL = "/Game/BefourStudios/MotellPropPack/Meshes/"
+HOMES23 = {"Heaven.Bathtub23": (MOTEL + "SM_Bathtub_Base", "long"), "Heaven.Washer23": (MOTEL + "SM_LaundryMachine01", "+y"),
+           "Heaven.Dryer23": (MOTEL + "SM_LaundryMachine02", "+y")}
+YAW = {"+x": 0.0, "-x": 180.0, "+y": -90.0, "-y": 90.0}
+
+
+def homes():
+    open_map()
+    world = ues.get_editor_world()
+    g = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RDDungeonGenerator))
+    pcs = g.get_editor_property("pieces")
+    V = unreal.Vector
+    for k, (path, front) in HOMES23.items():
+        mesh = unreal.load_asset(path)
+        assert mesh, f"959 homes: no {path}"
+        b = mesh.get_bounding_box()
+        if front == "long": front = "+y" if (b.max.x - b.min.x) > (b.max.y - b.min.y) else "+x"
+        # (948's piece(): turned so its front is +X, centred on its footprint, its bottom on z 0)
+        rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=YAW[front])
+        t0 = unreal.Transform(V(0, 0, 0), rot, V(1, 1, 1))
+        pts = [unreal.MathLibrary.transform_location(t0, V(x, y, z)) for x in (b.min.x, b.max.x) for y in (b.min.y, b.max.y) for z in (b.min.z, b.max.z)]
+        mn = V(min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)); mx = V(max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))
+        p = unreal.RDPiece(); p.mesh = mesh
+        p.adjust = unreal.Transform(V(-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z), rot, V(1, 1, 1))
+        p.size = V(mx.x - mn.x, mx.y - mn.y, mx.z - mn.z); p.collision = True
+        pcs[unreal.Name(k)] = p
+        REPORT.append(f"homes: {k} <- {mesh.get_name()} front {front}, size {round(p.size.x)} x {round(p.size.y)} x {round(p.size.z)}")
+    g.set_editor_property("pieces", pcs)
+    got = g.get_editor_property("pieces")
+    for k in HOMES23:
+        q = got.get(unreal.Name(k))
+        assert q and q.mesh, f"959 homes: {k} not on brokenspire after writing"
+    # (the pieces the plans use, already there: 908's bed, 959 pieces' office kit, the cars)
+    for k in ("Heaven.Bed", "Heaven.TableLong", "Heaven.Reception23", "Heaven.Toilet23", "Heaven.Sink23", "Heaven.Kitchen23", "Heaven.KitchenSink23",
+              "Heaven.Fridge23", "Heaven.SofaBig23", "Heaven.SofaSmall23", "Heaven.SofaTable23", "Heaven.StorageShelving23", "Heaven.Shelving23",
+              "Heaven.Drawers23", "Heaven.LunchTable23", "Heaven.Chair23", "Heaven.Planter23", "Heaven.CleaningCart23", "Heaven.Car_1"):
+        q = got.get(unreal.Name(k))
+        REPORT.append(f"homes: {k} " + (f"size {round(q.size.x)} x {round(q.size.y)} x {round(q.size.z)}" if q and q.mesh else "MISSING (959 pieces / 908 first)"))
+    g.modify(); les.save_current_level()
+    del g, pcs, got
+
+
 if "pieces" in ARGS: pieces()
+if "homes" in ARGS: homes()
 if "guards" in ARGS: guards()
 for r in REPORT: print("959", r)
 unreal.log("959 done: " + " | ".join(REPORT)[:3000])
