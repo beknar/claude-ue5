@@ -330,7 +330,8 @@ void ARDSection::HeavenStreets19Build()
 	auto Mark = [&](const FVector& At, const FVector& Along, float Len, float Wd)
 	{
 		++MarksN;
-		AddPiece(TEXT("Heaven.Mark"), FTransform(Along.Rotation(), At, FVector(Len / 100.f, Wd / 100.f, 1.f)), true);
+		// (the list of 2026-12-03b, PR 5: the paint's underside 0.5 cm over the asphalt's top (it stood 0.3 cm over it); rd.HvGround23 0: as before)
+		AddPiece(TEXT("Heaven.Mark"), FTransform(Along.Rotation(), At + FVector(0.f, 0.f, RDHvGround23() ? 0.2f : 0.f), FVector(Len / 100.f, Wd / 100.f, 1.f)), true);
 	};
 	auto Open = [&](const FIntPoint& T)
 	{

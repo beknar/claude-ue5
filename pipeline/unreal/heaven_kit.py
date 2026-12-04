@@ -140,17 +140,53 @@ SURF22 = {
 MATS22 = {"plaster": "MI_HV_Plaster22", "facade": "MI_HV_Facade22", "stucco": "MI_HV_Stucco22", "trim": "MI_HV_Trim22", "painted": "MI_HV_Painted22", "tile": "MI_HV_Tile22"}
 F_WAT = "/Engine/Functions/Engine_MaterialFunctions01/Texturing/WorldAlignedTexture"
 F_WAN = "/Engine/Functions/Engine_MaterialFunctions01/Texturing/WorldAlignedNormal"
+# (the list of 2026-12-03b, PR 5: the textures' origin, set by the game (RDList23e.cpp, rd.HvOrigin23) to the town's place rounded to 156 m:
+# Heaven stands about 110 km out, and the position made a float before it was divided by the tile stepped the texture's coordinate)
+MPC23 = HV + "/MPC_HV23"
+# (a set's floor under the packed map's roughness: the asphalt shone (its packed green to 0.3))
+ROUGHMIN22 = {"asphalt": 0.75}
+# (a set's normal of its own: the asphalt's pack normal is mipped with Sharpen4 and sparkled; 960 shimmer copies it with plain mips)
+NORMAL23 = {"asphalt": HV + "/T_HV_AsphaltN23"}
 
 
-def master22():
-    """M_HV_Surface22: Base, Normal, Packed (texture objects), TileCm, Tint, MetalB (a share of the packed blue as metal), Glow; the
-    pack's textures laid by the world's position (WorldAlignedTexture / WorldAlignedNormal: three projections blended by the face's
-    normal), the normal in world space"""
+def origin_mpc():
+    """MPC_HV23 with its vector Origin (x, y, z cm; 0 by default): made once, its parameter added if missing (a parameter made again
+    takes a new id and every material that reads it reads nothing)"""
+    if not eal.does_asset_exist(MPC23):
+        AT.create_asset("MPC_HV23", HV, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    mpc = unreal.load_asset(MPC23)
+    vs = list(mpc.get_editor_property("vector_parameters"))
+    if not any(str(v.get_editor_property("parameter_name")) == "Origin" for v in vs):
+        v = unreal.CollectionVectorParameter(); v.set_editor_property("parameter_name", "Origin"); v.set_editor_property("default_value", unreal.LinearColor(0, 0, 0, 0))
+        vs.append(v); mpc.set_editor_property("vector_parameters", vs)
+        eal.save_loaded_asset(mpc, only_if_is_dirty=False)
+    return mpc
+
+
+def master22(rebuild=False):
+    """M_HV_Surface22: Base, Normal, Packed (texture objects), TileCm, Tint, MetalB (a share of the packed blue as metal), RoughMin (a floor
+    under the packed roughness), Glow; the pack's textures laid by the world's position less MPC_HV23's Origin (WorldAlignedTexture /
+    WorldAlignedNormal: three projections blended by the face's normal), the normal in world space. rebuild: its graph made again in the
+    same asset (its instances keep it as their parent)"""
     path = HV + "/M_HV_Surface22"
-    if eal.does_asset_exist(path): return unreal.load_asset(path)
-    m = AT.create_asset("M_HV_Surface22", HV, unreal.Material, unreal.MaterialFactoryNew())
+    if eal.does_asset_exist(path) and not rebuild: return unreal.load_asset(path)
+    if eal.does_asset_exist(path):
+        m = unreal.load_asset(path); MEL.delete_all_material_expressions(m)
+    else:
+        m = AT.create_asset("M_HV_Surface22", HV, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property("used_with_instanced_static_meshes", True)
     m.set_editor_property("tangent_space_normal", False)
+    # (the position less the town's origin: the large-world position (a double) less a float that holds the origin exactly, then made a
+    # float by the function's input, a few hundred metres at most)
+    mpc = origin_mpc()
+    wp = MEL.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -1900, 1100)
+    org = MEL.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -1900, 1250)
+    org.set_editor_property("collection", mpc); org.set_editor_property("parameter_name", "Origin")
+    org3 = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -1700, 1250)
+    for c_, on_ in (("r", True), ("g", True), ("b", True), ("a", False)): org3.set_editor_property(c_, on_)
+    assert MEL.connect_material_expressions(org, "", org3, "")
+    rel = MEL.create_material_expression(m, unreal.MaterialExpressionSubtract, -1550, 1150)
+    assert MEL.connect_material_expressions(wp, "", rel, "A"); assert MEL.connect_material_expressions(org3, "", rel, "B")
     def tex(name, y, default):
         t = MEL.create_material_expression(m, unreal.MaterialExpressionTextureObjectParameter, -1300, y)
         t.set_editor_property("parameter_name", name); t.set_editor_property("texture", unreal.load_asset(default))
@@ -168,6 +204,7 @@ def master22():
         c.set_editor_property("material_function", unreal.load_asset(fn))
         assert MEL.connect_material_expressions(texobj, "", c, "TextureObject"), ("TextureObject", fn)
         assert MEL.connect_material_expressions(size, "", c, "TextureSize"), ("TextureSize", fn)
+        assert MEL.connect_material_expressions(rel, "", c, "WorldPosition") or MEL.connect_material_expressions(rel, "", c, "World Position"), ("WorldPosition", fn)
         return c
     cb = call(F_WAT, -800, -300, base); cn = call(F_WAN, -800, 100, nrm); cp = call(F_WAT, -800, 500, pak)
     tint = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -800, -500)
@@ -183,7 +220,11 @@ def master22():
         assert MEL.connect_material_expressions(cp, "XYZ Texture", k, ""); return k
     mr, mg, mb = mask("r", 450), mask("g", 550), mask("b", 650)
     MEL.connect_material_property(mr, "", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
-    MEL.connect_material_property(mg, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    rmin = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -450, 600)
+    rmin.set_editor_property("parameter_name", "RoughMin"); rmin.set_editor_property("default_value", 0.0)
+    rmx = MEL.create_material_expression(m, unreal.MaterialExpressionMax, -300, 560)
+    assert MEL.connect_material_expressions(mg, "", rmx, "A"); assert MEL.connect_material_expressions(rmin, "", rmx, "B")
+    MEL.connect_material_property(rmx, "", unreal.MaterialProperty.MP_ROUGHNESS)
     mtl = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -450, 760)
     mtl.set_editor_property("parameter_name", "MetalB"); mtl.set_editor_property("default_value", 0.0)
     mm = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -250, 700)
@@ -199,9 +240,11 @@ def master22():
     return m
 
 
-def surface22(m, key):
-    """an instance made textured: its parent M_HV_Surface22 and its set's textures, tile and tint"""
+def surface22(m, key, old23=False):
+    """an instance made textured: its parent M_HV_Surface22 and its set's textures, tile and tint; its own normal (NORMAL23, once 960 shimmer
+    made it) and roughness floor (ROUGHMIN22); old23: the set as it was before them (MI_HV_Asphalt23Old, rd.HvAsphalt23 0)"""
     b, n, p, tile, tint, metal = SURF22[key]
+    if not old23 and key in NORMAL23 and eal.does_asset_exist(NORMAL23[key]): n = NORMAL23[key]
     MEL.set_material_instance_parent(m, master22())
     for nm, path in (("Base", b), ("Normal", n), ("Packed", p)):
         t = unreal.load_asset(path); assert t, ("no texture", path)
@@ -209,6 +252,7 @@ def surface22(m, key):
     MEL.set_material_instance_scalar_parameter_value(m, "TileCm", tile)
     MEL.set_material_instance_vector_parameter_value(m, "Tint", unreal.LinearColor(tint[0], tint[1], tint[2], 1.0))
     MEL.set_material_instance_scalar_parameter_value(m, "MetalB", metal)
+    MEL.set_material_instance_scalar_parameter_value(m, "RoughMin", 0.0 if old23 else ROUGHMIN22.get(key, 0.0))
 
 
 def materials():
