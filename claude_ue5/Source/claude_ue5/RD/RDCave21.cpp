@@ -240,8 +240,13 @@ void ARDDungeonGenerator::TickCaveExit21()
 	}
 	bCaveExitDone21 = true;
 	CaveExitAt21 = Face; CaveExitOut21 = Out;
+	// (the list of 2026-12-03b (RDList23c.cpp): a recess of the cave's rock with darkness at its end in place of the disc; its mouth is
+	// the way out's place)
+	FVector Mouth23 = Face;
+	const bool bAlcove23 = CaveAlcove23(S, CaveExitKind21, Face, Out, HalfW, H, Mouth23);
+	if (bAlcove23) CaveExitAt21 = Mouth23;
 	// (the dark arch: the tower mouth's half disc, sized to the cap's opening, standing on the floor and facing into the room)
-	if (CaveDarkMesh15)
+	if (CaveDarkMesh15 && !bAlcove23)
 	{
 		// (the tower mouth's dark is the engine's cylinder (935): its axis (Z) laid along the way out, flattened to 4 cm, its middle on the
 		// floor at the opening, so the half over the floor is a dark half disc filling the cap's arch; X across the room's side, Y up)
@@ -268,10 +273,11 @@ void ARDDungeonGenerator::TickCaveExit21()
 		CaveExitDark21 = C;
 	}
 	// (the way back before it: F within reach there takes her out, as the castle's circle did)
-	CastleWayBack = Face - Out * 150.f;
+	// (the recess: 60 cm before its mouth, so F reaches from 2 m into the room to its dark end)
+	CastleWayBack = bAlcove23 ? Mouth23 - Out * 60.f : Face - Out * 150.f;
 	if (CastleWayBackActor) { CastleWayBackActor->Destroy(); CastleWayBackActor = nullptr; }
 	UE_LOG(LogRDCave21, Log, TEXT("RDCAVE21 the way out: the first room's %s at (%.0f, %.0f, %.0f), facing (%.2f, %.2f); F within 2.6 m of (%.0f, %.0f) takes her to %s"),
-		CaveExitKind21 == 1 ? TEXT("opening") : TEXT("wall"), Face.X, Face.Y, Face.Z, Out.X, Out.Y, CastleWayBack.X, CastleWayBack.Y, *WayBackName());
+		CaveExitKind21 == 1 ? TEXT("opening") : TEXT("wall"), CaveExitAt21.X, CaveExitAt21.Y, CaveExitAt21.Z, Out.X, Out.Y, CastleWayBack.X, CastleWayBack.Y, *WayBackName());
 }
 
 FString ARDDungeonGenerator::GetCaveExit21() const

@@ -1774,6 +1774,12 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FVector Wall = (AltarSide == 0 ? FVector(B.Min.X, Lc.Y, GetActorLocation().Z) : AltarSide == 1 ? FVector(B.Max.X, Lc.Y, GetActorLocation().Z) : AltarSide == 2 ? FVector(Lc.X, B.Min.Y, GetActorLocation().Z) : FVector(Lc.X, B.Max.Y, GetActorLocation().Z))
 			+ (bAltarOnDoor ? (AltarSide < 2 ? FVector(0, 1, 0) : FVector(1, 0, 0)) * 450.f : FVector::ZeroVector);
 		const FVector Altar = Wall + Rt.RotateVector(FVector(160.f, 0, 0));
+		// (the list of 2026-12-03 (the second), PR 1: the cathedral's nave is furnished by the cathedral's own pass (RDList23a.cpp); here its
+		// altar, pews and carpet are left out, the two draws the altar's candles make taken all the same, so every later container of the
+		// town keeps its place (the plan's stream))
+		if (RI == ChapelDry23) { R.FRandRange(0, 360); R.FRandRange(0, 360); }
+		else
+		{
 		Center(TEXT("Altar"), Altar, Yaw, true, true);
 		FChapel15 Ch15; Ch15.Room = RI; Ch15.Altar = Altar;
 		const FRDPiece* Al = this->Pc(TEXT("Altar"));
@@ -1801,6 +1807,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			}
 		Chapels15.Add(Ch15);
 		AddPieceAt(TEXT("CarpetLong"), (Altar + Ctr) * 0.5f + FVector(0, 0, 1), Yaw + 90.f, 1.f, true);
+		}
 		// chandeliers over the nave, candle stands along the side walls
 		for (const FVector& Q : Quads)
 		{
@@ -2209,7 +2216,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		FlushInstances();
 		bBuilding = false;
 		UWorld* W = GetWorld();
-		if (W && W->IsGameWorld()) { CollectFlicker(); RegisterMap(); }
+		if (W && W->IsGameWorld()) { CollectFlicker(); RegisterMap(); ApplySlabs23(); }          // (ApplySlabs23: the list of 2026-12-03 (the second)'s slabs, RDList23b.cpp)
 		GenerateMs = ShellMs + FurnishMs;
 		UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION town seed %d: %d buildings, %d rooms, %d doors, %d containers, %d instances, %d lights, %.0f ms over %d frames%s"),
 			Seed, TownBlds.Num(), Rooms.Num(), Doors.Num(), Containers.Num(), NumInstances, NumLights, GenerateMs, GenTicks, bEditorBuilt ? TEXT(" [editor]") : TEXT(""));
@@ -2272,6 +2279,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial();          // (mistward; PlaceSpecial: the third list's rooms)
 		CollectFlicker();
 		RegisterMap();          // (again: the containers and lights are there now)
+		ApplySlabs23();          // (the list of 2026-12-03 (the second): the laid Debris collides, RDList23b.cpp)
 		Generator->RecordSection(this);
 		UpdateSeals();
 	}
@@ -2352,6 +2360,7 @@ void ARDSection::ActivateForPlay()
 		bBuildStatic = true;
 		RegisterMap();
 		CollectFlicker();
+		ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved town's burned houses' rubble collides, RDList23b.cpp)
 		UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION town activated for play: %d buildings, %d doors, %d containers"), TownBlds.Num(), Doors.Num(), Containers.Num());
 		return;
 	}
@@ -2379,6 +2388,7 @@ void ARDSection::ActivateForPlay()
 	PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial();          // (mistward; PlaceSpecial: the third list's rooms)
 	RegisterMap();
 	CollectFlicker();
+	ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved set's Debris collides, RDList23b.cpp)
 	Generator->RecordSection(this);
 	UpdateSeals();
 	UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION (%d,%d) activated for play: %d rooms, %d doors, %d containers, %d monsters"), Coord.X, Coord.Y, Rooms.Num(), Doors.Num(), Containers.Num(), SpawnedMonsters.Num());

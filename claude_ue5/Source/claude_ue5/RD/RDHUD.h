@@ -98,6 +98,11 @@ public:
 	 *  the minimap / the big map wrote ("<room kind>|<tier>") */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") TArray<FVector2D> GetAnvilsDrawn() const { return AnvilsDrawn; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") TArray<FVector> GetMarksDrawn() const { return MarksDrawn; }
+	/** the list of 2026-12-03b (RDList23c.cpp): the cave's way out drawn last frame, "<mini|painted|tactical>|<kind>|<x>|<y>" (world cm), one line a drawing */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetMapMarks23() const { return MapMarks23; }
+	TArray<FString> MapMarks23;
+	/** tests: the maps' marks of a kind gathered now where she stands, whatever is drawn ("<x>|<y>" world cm; the way out is 24) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetMapPois23(int32 Kind);
 	/** tests: where the hunted mark was drawn last frame (x, y on the canvas; z 1 in front of her, 2 behind; z 0 none) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") FVector GetHuntedMarkDrawn() const { return HuntedMarkDrawn; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") TArray<FString> GetMiniTierLabels() const { return MiniTierLabels; }

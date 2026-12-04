@@ -9948,6 +9948,284 @@ def step_rocks22():
 STEPS["rocks22"] = step_rocks22
 
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 2: the slabs
+def slabs23(S):
+    """a section's slabs (RDList23b.cpp's GetSlabs23): (its summary, [each laid Debris or charred beam: its box's middle, half sizes and yaw,
+    whether it has a box and why not])"""
+    summ = {}; out = []
+    if not S: return summ, out
+    for l in S.get_slabs23():
+        q = str(l).split("|")
+        if q[0] == "slabs23":
+            summ = {"on": q[1] == "1", "laid": int(q[2]), "boxed": int(q[3]), "lane": int(q[4]), "door": int(q[5]), "stair": int(q[6]),
+                    "debris_boxed": int(q[7]), "beams_boxed": int(q[8])}
+        elif q[0] == "slab":
+            out.append({"kind": q[1], "c": V(float(q[2]), float(q[3]), float(q[4])), "e": (float(q[5]), float(q[6]), float(q[7])), "yaw": float(q[8]),
+                        "boxed": q[9] == "1", "why": q[10] if len(q) > 10 else ""})
+    return summ, out
+def slab_in_foot23(s, P, inset=5.0):
+    """P (the world) over the slab's footprint, its sides taken in by inset"""
+    a = math.radians(s["yaw"]); dx, dy = P.x - s["c"].x, P.y - s["c"].y
+    lx = dx * math.cos(a) + dy * math.sin(a); ly = -dx * math.sin(a) + dy * math.cos(a)
+    return abs(lx) < s["e"][0] - inset and abs(ly) < s["e"][1] - inset
+def slab_sweeps23(s, n=8):
+    """her capsule (radius 34, half height 88, standing on the slab's floor) swept from beyond the slab's footprint to its middle, from n ways:
+    each way's angle, whether it hit, whether what it hit is this slab's box (a slab box within 5 cm of its middle), whether it started
+    inside something"""
+    w = G["w"]; out = []
+    floor = s["c"].z - s["e"][2]; r = math.hypot(s["e"][0], s["e"][1]) + 60.0; z = floor + 91.0
+    for k in range(n):
+        a = math.radians(s["yaw"] + 22.5 + k * 360.0 / n)
+        a_ = V(s["c"].x + math.cos(a) * r, s["c"].y + math.sin(a) * r, z); b_ = V(s["c"].x, s["c"].y, z)
+        h = unreal.SystemLibrary.capsule_trace_single(w, a_, b_, 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        comp = t[10] if t and t[0] else None
+        mine = bool(comp and isinstance(comp, unreal.BoxComponent) and comp.component_has_tag("RDSlab23") and dist2(comp.get_world_location(), s["c"]) < 5.0)
+        out.append({"ang": a, "hit": bool(t and t[0]), "mine": mine, "start_in": bool(t and t[1])})
+    return out
+def slab_walk23(s, ang, sec_=3.0):
+    """she is put beyond the slab's footprint at ang (radians) and walks at its middle for sec_ s: how near its middle she ended, whether
+    her middle was ever over its footprint, how far she rose"""
+    p = G["pawn"]; r = math.hypot(s["e"][0], s["e"][1]) + 70.0
+    floor = s["c"].z - s["e"][2]
+    frm = V(s["c"].x + math.cos(ang) * r, s["c"].y + math.sin(ang) * r, floor)
+    p.set_actor_location(V(frm.x, frm.y, floor + 100.0), False, True); p.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+    z0 = p.get_actor_location().z; zmax = z0; inside = False; t0 = time.time()
+    while time.time() - t0 < sec_:
+        L_ = p.get_actor_location(); zmax = max(zmax, L_.z); inside = inside or slab_in_foot23(s, L_)
+        dx, dy = s["c"].x - L_.x, s["c"].y - L_.y; dn = max(math.hypot(dx, dy), 1.0)
+        p.add_movement_input(V(dx / dn, dy / dn, 0), 1.0); yield
+    L_ = p.get_actor_location()
+    rose = zmax - z0
+    # (held: she never stood over it, or she stood on it (a piece lower than her step is climbed, not walked through))
+    on_top = rose >= 2.0 * s["e"][2] - 15.0 and 2.0 * s["e"][2] > 5.0
+    return {"left_cm": round(dist2(L_, s["c"])), "rose_cm": round(rose), "inside": inside, "held": (not inside) or on_top,
+            "start": [round(frm.x), round(frm.y)], "h_cm": round(2.0 * s["e"][2])}
+def slab_check23(sl, walks_max):
+    """every boxed slab swept from 8 ways (stopped by its own box from one way at least), the unboxed ones' reasons, and walks at the first
+    walks_max of them from a way whose sweep met its box: (sweeps' record, walks [(slab, angle, record)])"""
+    swept = []; walks = []
+    for s in sl:
+        sw = slab_sweeps23(s)
+        rec = {"kind": s["kind"], "at": [round(s["c"].x), round(s["c"].y), round(s["c"].z)], "half": [round(v) for v in s["e"]], "boxed": s["boxed"], "why": s["why"],
+               "mine_ways": sum(1 for x in sw if x["mine"]), "free_ways": sum(1 for x in sw if not x["hit"])}
+        swept.append(rec)
+        if s["boxed"] and len(walks) < walks_max:
+            way = next((x for x in sw if x["mine"] and not x["start_in"]), None)
+            if way: walks.append((s, way["ang"]))
+    return swept, walks
+
+
+def step_slabs23():
+    """the list of 2026-12-03 (the second), PR 2: "these slabs can be found in the dungeon. these slabs should have a collision layer"
+    (RD/RDList23b.cpp). The castle's saved start set (its boxes made in play from the saved instances, no rebuild) and a generated set (1,0):
+    each set's laid Debris listed with its box; close pictures of a few (slabs23_<set>_<n>); every boxed one met by her capsule swept at its
+    middle from eight ways (its own box from one way at least, no way through to its middle), every one without a box on a lane, a doorway or
+    a stair; she is walked at up to five a set and is held (never over its footprint, or standing on it); with rd.Slabs23 0 (ApplySlabs23
+    again) the sweeps meet no box and the same walks go over the footprints; the start set made again by a restart has the same boxes"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Slabs23 {v}")
+    S0 = I2(0, 0); S1 = I2(1, 0)
+    try:
+        yield from rwait(1.5)
+        if not g.is_section_generated(S1): g.generate_section_now(S1)
+        res["generated_built"] = yield from built(S1)
+        for nm, sc in (("start", S0), ("generated", S1)):
+            sec = g.get_section(sc); r_ = {}
+            summ, sl = slabs23(sec); r_["summary"] = summ
+            r_["by_kind"] = {k: sum(1 for s in sl if s["kind"] == k) for k in ("Debris", "Town.CharredBeam")}
+            # ---- pictures: a few, close (the dungeon's own light)
+            pics = []
+            for j, s in enumerate([x for x in sl if x["boxed"]][:2] + [x for x in sl if not x["boxed"]][:1]):
+                sw = slab_sweeps23(s); way = next((x for x in sw if not x["start_in"]), None)
+                a = way["ang"] if way else 0.0; rr = math.hypot(s["e"][0], s["e"][1]) + 120.0
+                st = V(s["c"].x + math.cos(a) * rr, s["c"].y + math.sin(a) * rr, s["c"].z - s["e"][2])
+                yaw = math.degrees(math.atan2(s["c"].y - st.y, s["c"].x - st.x))
+                put(st, yaw=yaw); G["pawn"].set_actor_hidden_in_game(True); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-28, yaw=yaw)); yield from rwait(1.0)
+                shot(f"slabs23_{nm}_{j}", "1920x1080"); yield from rwait(1.5)
+                pics.append({"file": f"mw_{TAG}_slabs23_{nm}_{j}.png", "boxed": s["boxed"], "at": [round(s["c"].x), round(s["c"].y)], "half": [round(v) for v in s["e"]]})
+            G["pawn"].set_actor_hidden_in_game(False)
+            r_["pictures"] = pics
+            swept, ws = slab_check23(sl, 5)
+            r_["swept"] = swept
+            walks = []
+            for s, a in ws:
+                w_ = yield from slab_walk23(s, a); walks.append(w_)
+            r_["walks"] = walks
+            # ---- without the boxes
+            cv(0); r_["off_boxed"] = sec.apply_slabs23(); yield from rwait(0.5)
+            r_["off_summary"] = slabs23(sec)[0]
+            off_mine = 0
+            for s in sl: off_mine += sum(1 for x in slab_sweeps23(s) if x["mine"])
+            r_["off_sweeps_mine"] = off_mine
+            offw = []
+            for s, a in ws:
+                w_ = yield from slab_walk23(s, a); offw.append(w_)
+            r_["off_walks"] = offw
+            cv(1); r_["on_again"] = sec.apply_slabs23()
+            res[nm] = r_
+        # ---- the start set activated again (a restart): the same boxes
+        yield from restart("Warrior"); g = G["gen"]; yield from rwait(1.0)
+        res["restart_summary"] = slabs23(g.get_section(S0))[0]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    def set_ok(r_):
+        sw = r_.get("swept", []); W_ = r_.get("walks", []); O_ = r_.get("off_walks", [])
+        bad_b = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and x["free_ways"] > 0]          # (passed through)
+        r_["no_verdict"] = sum(1 for x in sw if x["boxed"] and x["mine_ways"] == 0 and x["free_ways"] == 0)          # (every way met other things first)
+        bad_u = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
+        r_["bad_boxed"] = bad_b[:8]; r_["bad_unboxed"] = bad_u[:8]
+        return (r_.get("summary", {}).get("on") and r_.get("summary", {}).get("boxed", 0) >= 3 and not bad_b and not bad_u and r_["no_verdict"] * 4 <= len(sw)
+                and len(W_) >= 3 and all(w_["held"] for w_ in W_) and r_.get("off_boxed", 1) == 0 and r_.get("off_sweeps_mine", 1) == 0
+                and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_) and r_.get("on_again", 0) == r_.get("summary", {}).get("boxed", -1))
+    ok = ("error" not in res and set_ok(res.get("start", {})) and set_ok(res.get("generated", {}))
+          and res.get("restart_summary", {}).get("boxed") == res.get("start", {}).get("summary", {}).get("boxed"))
+    step_result("slabs23", ok, **res)
+
+
+STEPS["slabs23"] = step_slabs23
+
+
+# ================================================================================================ the list of 2026-12-03b (docs/improvements23.txt), PR 3: the cave's way out
+def step_caveexit23():
+    """the list of 2026-12-03b: "in the wilderness caves, the exit of the cave should appear on both the large map and the mini map. in
+    the main screen, the exit should be a depression that goes a few feet and then has darkness at the end of it": the start set's way out
+    is a recess (RD/RDList23c.cpp, GetCaveAlcove23) whose mouth is the way out's place; traced from its mouth along the way out at three
+    heights, her body left out, it is 1.2 m deep or more; put in its middle and pushed at each side wall and at its back for 2 s she stays
+    inside it; F at its mouth and 60 % of the way in names the way back and takes her out (a dry run, as cave21exit); a picture from the
+    room's middle: the recess's end (boxed where it projects) darker than the rock beside its mouth; the maps' mark (kind 24) gathered at
+    the mouth while the room is discovered, drawn on the minimap and the big map at the mouth, gone while the room is forgotten (she
+    standing in a tunnel) and back once she stands in the room again; with rd.CaveExit23 0 no recess and the old dark disc"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    hud = G["pc"].get_hud()
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CaveExit23 {v}")
+    def luma(r, g_, b): return 0.2126 * r + 0.7152 * g_ + 0.0722 * b
+    def trace_d(a, b):
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = hit.to_tuple() if hit else None
+        if not (t and t[0]): return None
+        return round(float(t[2]) * dist3(a, b))
+    def at_mark(lines_, x, y, tol=40.0):
+        return any(math.hypot(float(l.split("|")[-2]) - x, float(l.split("|")[-1]) - y) < tol for l in lines_)
+    try:
+        yield from cave_built21(I2(0, 0)); yield from rwait(1.0)
+        ex = str(g.get_cave_exit21()).split("|"); al = str(g.get_cave_alcove23()).split("|")
+        res["exit"] = ex; res["alcove"] = al
+        if ex[0] != "1" or al[0] != "1": raise RuntimeError("no recess laid")
+        mouth = V(float(al[2]), float(al[3]), float(al[4])); back = V(float(al[5]), float(al[6]), float(al[7]))
+        out = V(float(al[8]), float(al[9]), 0.0); side = V(-out.y, out.x, 0.0)
+        depth, wi, hi = float(al[10]), float(al[11]), float(al[12])
+        wb = V(float(ex[6]), float(ex[7]), float(ex[8]))
+        res["kind"] = "opening" if al[1] == "1" else "wall"
+        res["mouth_is_exit_cm"] = round(dist2(mouth, V(float(ex[1]), float(ex[2]), 0.0)))
+        def P(x, y, z): return V(mouth.x + out.x * x + side.x * y, mouth.y + out.y * x + side.y * y, mouth.z + z)
+        # ---- its depth, traced from 30 cm before the mouth along the way out
+        res["depth_traced"] = []
+        for h in (60, 100, 160):
+            d_ = trace_d(P(-30, 0, h), P(470, 0, h)); res["depth_traced"].append(None if d_ is None else d_ - 30)
+        # ---- pushed at its walls and back from its middle
+        pawn = G["pawn"]; pushes = {}
+        for name, dirv in (("left", V(-side.x, -side.y, 0)), ("right", side), ("back", out)):
+            put(P(depth * 0.5, 0, 0)); pawn.get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            z0 = pawn.get_actor_location().z; t0 = time.time()
+            while time.time() - t0 < 2.0:
+                pawn.add_movement_input(dirv, 1.0); yield
+            L_ = pawn.get_actor_location(); rel = V(L_.x - mouth.x, L_.y - mouth.y, 0)
+            pushes[name] = {"along": round(rel.x * out.x + rel.y * out.y), "across": round(rel.x * side.x + rel.y * side.y), "dz": round(L_.z - z0)}
+        res["pushes"] = pushes
+        # ---- F at its mouth and inside it
+        fs = []
+        for x in (0.0, depth * 0.6):
+            put(P(x, 0, 0), yaw=math.degrees(math.atan2(out.y, out.x))); pawn.get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            f = {"at_cm": round(x), "prompt": str(g.describe_nearest(pawn.get_actor_location()))}
+            g.set_editor_property("travel_dry_run", True)
+            try:
+                g.set_editor_property("last_travel", "")
+            except Exception: pass
+            try:
+                g.interact_nearest(pawn.get_actor_location()); yield from rwait(0.4)
+                f["travel"] = str(g.get_editor_property("last_travel"))
+            finally:
+                g.set_editor_property("travel_dry_run", False)
+            fs.append(f)
+        res["f"] = fs
+        # ---- a picture from the room's middle: its end against the rock beside its mouth
+        S = g.get_section(I2(0, 0))
+        mid = S.get_room_center(0) if S else None
+        stand = V(mid.x, mid.y, mouth.z) if mid and 300.0 < dist2(mid, mouth) < 1600.0 else P(-600, 0, 0)
+        res["stand_m"] = round(dist2(stand, mouth) / 100.0, 1)
+        put(stand); pawn.get_movement_component().stop_movement_immediately()
+        aim = P(depth * 0.5, 0, hi * 0.5); eye = V(stand.x, stand.y, stand.z + 160.0)
+        yaw = math.degrees(math.atan2(aim.y - eye.y, aim.x - eye.x)); pitch = math.degrees(math.atan2(aim.z - eye.z, dist2(aim, eye)))
+        pawn.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))
+        pawn.set_actor_hidden_in_game(True); yield from rwait(1.0)
+        end_box = screen_box(P(depth - 8, 0, hi * 0.45), 0.012, 0.02)
+        rock_box = screen_box(P(-4, wi + 40, hi * 0.45), 0.008, 0.02)
+        res["boxes"] = {"end": end_box, "rock": rock_box}
+        if end_box and rock_box:
+            res["end_luma"] = yield from shot_stat("caveexit23", end_box, luma, "1280x720")
+            p_ = os.path.join(SHOTS, f"mw_{TAG}_caveexit23.png")
+            res["rock_luma"] = png_stat(p_, rock_box, luma) if os.path.exists(p_) else None
+        pawn.set_actor_hidden_in_game(False)
+        # ---- the mark: gathered and drawn while the room is discovered
+        put(P(-300, 0, 0)); pawn.get_movement_component().stop_movement_immediately(); yield from rwait(0.6)
+        res["pois_room"] = [str(x) for x in hud.get_map_pois23(24)]
+        res["mini"] = [str(x) for x in hud.get_map_marks23() if str(x).startswith("mini|")]
+        g.set_map_open(True); yield from rwait(0.8)
+        res["big"] = [str(x) for x in hud.get_map_marks23() if not str(x).startswith("mini|")]
+        shot("caveexit23_map", "1280x720"); yield from rwait(1.0)
+        g.set_map_open(False); yield from rwait(0.3)
+        # ---- forgotten while she stands in a tunnel: no mark; back in the room: the mark again
+        tiles = [str(x).split("|") for x in g.get_cave_tiles16(I2(0, 0))]
+        room0 = S.room_at(wb) if S else 0
+        far = [V(float(t[0]), float(t[1]), float(t[2])) for t in tiles if len(t) >= 4 and S and S.room_at(V(float(t[0]), float(t[1]), float(t[2]))) != room0]
+        far = [t for t in far if 600.0 < dist2(t, mouth) < 3000.0]
+        if far:
+            tun = min(far, key=lambda t: dist2(t, mouth))
+            put(tun); pawn.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+            res["tunnel_m"] = round(dist2(tun, mouth) / 100.0, 1)
+            res["forgot"] = g.debug_forget_room23(wb); yield from rwait(0.5)
+            res["pois_forgotten"] = [str(x) for x in hud.get_map_pois23(24)]
+            res["mini_forgotten"] = [str(x) for x in hud.get_map_marks23() if str(x).startswith("mini|")]
+            put(wb); pawn.get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+            res["pois_again"] = [str(x) for x in hud.get_map_pois23(24)]
+        # ---- the switch off: the old disc, no recess
+        cv(0); yield from restart("Warrior"); g = G["gen"]
+        yield from cave_built21(I2(0, 0)); yield from rwait(1.0)
+        res["off_exit"] = str(g.get_cave_exit21()).split("|"); res["off_alcove"] = str(g.get_cave_alcove23()).split("|")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try:
+            G["pawn"].set_actor_hidden_in_game(False)
+            if G["gen"].get_editor_property("map_open"): G["gen"].set_map_open(False)
+        except Exception: pass
+    ok = "error" not in res
+    if ok:
+        ex = res["exit"]; mx, my = float(ex[1]), float(ex[2]); wi = float(res["alcove"][11]); dep = float(res["alcove"][10]); pu = res["pushes"]
+        ok = (res["mouth_is_exit_cm"] <= 5 and ex[9] == "1" and ex[10] == "0"
+              and all(d is not None and d >= 120 for d in res["depth_traced"])
+              and all(abs(p["across"]) <= wi and -20 <= p["along"] <= dep + 5 and abs(p["dz"]) <= 60 for p in pu.values())
+              and all("return" in f["prompt"].lower() and f.get("travel") == "town" for f in res["f"])
+              and res.get("end_luma") is not None and res.get("rock_luma") is not None and res["rock_luma"] >= 4.0 and res["end_luma"] < res["rock_luma"] * 0.6
+              and at_mark(res["pois_room"], mx, my, 5.0) and at_mark(res["mini"], mx, my) and at_mark(res["big"], mx, my)
+              and res.get("forgot", 0) >= 1 and not res.get("pois_forgotten") and not res.get("mini_forgotten") and at_mark(res.get("pois_again", []), mx, my, 5.0)
+              and res["off_alcove"][0] == "0" and res["off_exit"][0] == "1" and res["off_exit"][9] == "1")
+    step_result("caveexit23", ok, **res)
+
+
+STEPS["caveexit23"] = step_caveexit23
+
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

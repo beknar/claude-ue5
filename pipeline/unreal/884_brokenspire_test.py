@@ -12916,6 +12916,505 @@ def step_towers22():
 STEPS["towers22"] = step_towers22
 
 
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 1
+def obb_gap23(a, b):
+    """two flat boxes (x, y, yaw, half x, half y; cm) by their largest gap on the axes that can part them: > 0 apart, <= 0 overlapping"""
+    best = -1e9
+    for o in (a, b):
+        for k in (0, 1):
+            an = math.radians(o[2] + 90.0 * k); L = (math.cos(an), math.sin(an))
+            def rad(q):
+                ua = math.radians(q[2]); u = (math.cos(ua), math.sin(ua)); w = (-math.sin(ua), math.cos(ua))
+                return q[3] * abs(u[0] * L[0] + u[1] * L[1]) + q[4] * abs(w[0] * L[0] + w[1] * L[1])
+            best = max(best, abs((b[0] - a[0]) * L[0] + (b[1] - a[1]) * L[1]) - rad(a) - rad(b))
+    return best
+
+
+def nave23():
+    """Vel Morrath's cathedral's nave as laid (she in the city): its room and rectangle; every pew instance standing in it (any mesh named
+    *Pew*), each its mesh's box through its instance's transform: middle, yaw, half sizes, length, height; which way it faces, read on the
+    pew itself (its top traced at either side of its depth (complex): the back is the higher side, the front the other); the altar pieces in
+    it (the Altar piece's mesh) and the record (GetChapelPews15)"""
+    g = G["gen"]; S = section(); B = blds()
+    cat = next((b for b in B if b["kind"] == "cathedral"), None)
+    if not cat or not S: return None
+    nv = None
+    for ri in range(S.get_num_rooms()):
+        if "hapel" in str(S.get_room_kind(ri)) and S.town_building_at(S.get_room_center(ri)) == cat["i"]: nv = ri; break
+    if nv is None: return None
+    mn, mx = S.get_room_bounds(nv)
+    def in_nave(q, pad=0.0): return mn.x - pad <= q.x <= mx.x + pad and mn.y - pad <= q.y <= mx.y + pad
+    pcs = g.get_editor_property("pieces"); ap = pcs.get(unreal.Name("Altar")); am = ap.mesh if ap else None
+    pews, altars = [], []
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m: continue
+        is_pew = "pew" in m.get_name().lower(); is_alt = am is not None and m == am
+        if not (is_pew or is_alt): continue
+        lb = m.get_bounding_box()
+        for i in range(c.get_instance_count()):
+            tr = c.get_instance_transform(i, True); tr = tr[-1] if isinstance(tr, tuple) else tr
+            ctr_l = V((lb.min.x + lb.max.x) * 0.5, (lb.min.y + lb.max.y) * 0.5, (lb.min.z + lb.max.z) * 0.5)
+            ctr = unreal.MathLibrary.transform_location(tr, ctr_l)
+            if not in_nave(ctr): continue
+            if is_alt: altars.append(ctr); continue
+            sc = tr.scale3d; yaw = tr.rotation.rotator().yaw
+            hx, hy, hz = abs((lb.max.x - lb.min.x) * 0.5 * sc.x), abs((lb.max.y - lb.min.y) * 0.5 * sc.y), abs((lb.max.z - lb.min.z) * 0.5 * sc.z)
+            pews.append({"comp": c, "mesh": m.get_name(), "c": ctr, "yaw": yaw, "hx": hx, "hy": hy, "hz": hz, "len": round(2 * max(hx, hy)), "h": round(2 * hz)})
+    # (which way each faces: across its depth, the top at 0.3 and 0.6 of the half depth either side)
+    for pw in pews:
+        a = math.radians(pw["yaw"] + (0.0 if pw["hx"] <= pw["hy"] else 90.0)); u = (math.cos(a), math.sin(a)); hd = min(pw["hx"], pw["hy"])
+        tops = {}
+        for sgn in (1, -1):
+            zs = []
+            for f_ in (0.3, 0.6, 0.85):
+                q = V(pw["c"].x + u[0] * sgn * hd * f_, pw["c"].y + u[1] * sgn * hd * f_, 0)
+                top = pw["c"].z + pw["hz"] + 60.0
+                h_ = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(q.x, q.y, top), V(q.x, q.y, pw["c"].z - pw["hz"] - 20.0), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                tt = h_.to_tuple() if h_ else None
+                if tt and tt[0] and tt[10] == pw["comp"]: zs.append(tt[4].z)
+            tops[sgn] = max(zs) if zs else None
+        pw["tops"] = [None if tops[s_] is None else round(tops[s_] - (pw["c"].z - pw["hz"])) for s_ in (1, -1)]
+        if tops[1] is not None and tops[-1] is not None and abs(tops[1] - tops[-1]) > 15.0:
+            fs = -1 if tops[1] > tops[-1] else 1
+            pw["front"] = (u[0] * fs, u[1] * fs)
+        else: pw["front"] = None
+    rec = None
+    for l in g.get_chapel_pews15(unreal.IntPoint(0, 0)):
+        p = str(l).split("|")
+        if int(p[0]) == nv: rec = {"altar": [float(p[1]), float(p[2])], "pews": len([q for q in p[3].split(";") if q]) if len(p) > 3 else 0}
+    return {"room": nv, "min": [round(mn.x), round(mn.y)], "max": [round(mx.x), round(mx.y)], "pews": pews, "altars": altars, "record": rec}
+
+
+def measure_nave23(N):
+    """one set (no two pews' boxes overlapping by more than 2 cm), their sizes, their faces toward the altar, the altar before them (nearer
+    the stair down than every pew)"""
+    r = {"pews": len(N["pews"]), "altars": len(N["altars"]), "record": N["record"]}
+    P = N["pews"]
+    ob = [(p_["c"].x, p_["c"].y, p_["yaw"], p_["hx"], p_["hy"]) for p_ in P]
+    over = []
+    for i in range(len(P)):
+        for j in range(i + 1, len(P)):
+            if abs(P[i]["c"].x - P[j]["c"].x) > 700 or abs(P[i]["c"].y - P[j]["c"].y) > 700: continue
+            gp = obb_gap23(ob[i], ob[j])
+            if gp < -2.0: over.append([i, j, round(gp)])
+    r["overlaps"] = len(over); r["overlap_first"] = over[:6]
+    r["lengths"] = sorted({p_["len"] for p_ in P}); r["heights"] = sorted({p_["h"] for p_ in P})
+    r["meshes"] = sorted({p_["mesh"] for p_ in P})
+    r["yaws"] = sorted({round(p_["yaw"]) % 360 for p_ in P})
+    if N["altars"]:
+        al = N["altars"][0]; mg = place("mistgate")
+        r["altar"] = [round(al.x), round(al.y)]
+        # (the nave's way to its altar, from its middle: every pew's front along it (rows facing the front), and the altar ahead of each)
+        nc = V((N["min"][0] + N["max"][0]) * 0.5, (N["min"][1] + N["max"][1]) * 0.5, 0)
+        ax = V(al.x - nc.x, al.y - nc.y, 0); an = math.hypot(ax.x, ax.y) or 1.0; ax = V(ax.x / an, ax.y / an, 0)
+        cos_ = []; ahead = []; behind = []
+        for k, p_ in enumerate(P):
+            if p_["front"] is None: cos_.append(None); continue
+            cos_.append(round(p_["front"][0] * ax.x + p_["front"][1] * ax.y, 3))
+            ahead.append(p_["front"][0] * (al.x - p_["c"].x) + p_["front"][1] * (al.y - p_["c"].y) > 0.0)
+            if mg and dist2(al, mg) >= dist2(p_["c"], mg): behind.append(k)
+        r["facing_cos_min"] = min([c_ for c_ in cos_ if c_ is not None], default=None)
+        r["faces_unread"] = sum(1 for c_ in cos_ if c_ is None)
+        r["not_facing"] = sum(1 for c_ in cos_ if c_ is not None and c_ < 0.9) + sum(1 for a_ in ahead if not a_)
+        r["altar_not_before"] = len(behind)
+        r["altar_to_stair_m"] = round(dist2(al, mg) / 100, 1) if mg else None
+    r["tops_sample"] = [p_["tops"] for p_ in P[:4]]
+    return r
+
+
+def step_pews23():
+    """the list of 2026-12-03 (the second), PR 1: "the chapel before the dungeon entrance has pews that are far larger than any pews". In
+    Vel Morrath's cathedral (RDList23a.cpp, 892 pews): one set of pews in the nave (no two boxes overlapping), each 1.5 to 2.6 m long and 0.8
+    to 1.2 m high, every one facing the altar (its back the higher side of its own top, traced) and the altar before them, at the nave's
+    front by the stair down; the record of the nave's pews the same number. The city built again with rd.Pews23 0 (a save and a load where she
+    stands): the old two sets measured the same way (their overlaps, their sizes), and the town's containers in the same places both ways
+    (the plan's stream kept); pictures of the nave both ways"""
+    refresh(); g = G["gen"]; res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(None, f"rd.Pews23 {v}")          # (no world: a load made the one held stale)
+    def conts():
+        S_ = section(); return sorted((round(q.x), round(q.y), round(q.z)) for q in (S_.get_container_location(i) for i in range(S_.get_num_containers())))
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            st_ = str(G["gen"].get_wild_town_state()).split("|"); S_ = section()
+            ok_ = len(st_) > 3 and st_[1] == "Vel Morrath" and st_[2] == "0" and st_[3] == "1" and S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+        return round(time.time() - t0, 1)
+    def again():
+        """Vel Morrath built again where she stands (the game's save and load, as the Options page's lines do)"""
+        sq = place("square")
+        if sq: put(sq); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(1.0)
+        old = G["gen"]
+        G["travel_until"] = time.time() + 200
+        if not G["gen"].save_game_now("pews23", "test", ""): raise RuntimeError("save_game_now refused")
+        G["gen"].load_game_from("pews23")
+        t0 = time.time()
+        def gone(o):
+            # (the old generator's handle after the load: IsValid on it raises "Cannot nativize" once its object is gone (d23a))
+            try: return not unreal.SystemLibrary.is_valid(o)
+            except Exception: return True
+        while time.time() - t0 < 40 and not gone(old): yield
+        old = None
+        yield from until_loaded(150); refresh()
+        r_ = yield from built(); refresh()          # (every world, generator and pawn read anew after the load: the ones held before are gone)
+        return r_
+    def picture(N, tag):
+        if not N or not N["altars"]: return None
+        al = N["altars"][0]; mn, mx = N["min"], N["max"]; c = V((mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, 0)
+        d = V(al.x - c.x, al.y - c.y, 0); dn = math.hypot(d.x, d.y) or 1.0; d = V(d.x / dn, d.y / dn, 0)
+        half = abs(d.x) * (mx[0] - mn[0]) * 0.5 + abs(d.y) * (mx[1] - mn[1]) * 0.5
+        st = V(c.x - d.x * (half - 250.0), c.y - d.y * (half - 250.0), 0); yw = math.degrees(math.atan2(d.y, d.x))
+        put(st, yaw=yw, z=section().get_actor_location().z); G["pawn"].get_movement_component().stop_movement_immediately(); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=yw)); yield from rwait(1.5)
+        p_ = yield from shot_file19(f"pews23_{tag}"); G["pawn"].set_actor_hidden_in_game(False)
+        return os.path.basename(p_) if p_ else None
+    try:
+        G["gen"].set_town_hour(12.0)
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1"): yield from to_vel_morrath()
+        cv(1); res["built_s_new"] = yield from again()
+        N = nave23()
+        if N is None: raise RuntimeError("no cathedral nave found")
+        res["nave"] = {k: N[k] for k in ("room", "min", "max")}
+        res["new"] = measure_nave23(N); res["containers_new"] = conts()
+        res["new"]["shot"] = yield from picture(N, "new")
+        cv(0); res["built_s_old"] = yield from again()
+        N0 = nave23()
+        res["old"] = measure_nave23(N0) if N0 else None; res["containers_old"] = conts()
+        if N0: res["old"]["shot"] = yield from picture(N0, "old")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1)
+        try: refresh()          # (the generator held from before a load is gone: quiet reads G["gen"])
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try: quiet(False)
+        except Exception: pass
+    # (the city as the game builds it for the steps after)
+    try:
+        if res.get("old") is not None: res["built_s_back"] = yield from again()
+    except Exception as e_: res["back_error"] = str(e_)
+    try: unreal.GameplayStatics.delete_game_in_slot("pews23", 0)
+    except Exception: pass
+    cn, co = res.pop("containers_new", None), res.pop("containers_old", None)
+    res["containers"] = {"new": len(cn or []), "old": len(co or []), "same": cn is not None and cn == co,
+                         "only_new": [list(x) for x in sorted(set(cn or []) - set(co or []))][:6], "only_old": [list(x) for x in sorted(set(co or []) - set(cn or []))][:6]}
+    n, o = res.get("new") or {}, res.get("old") or {}
+    # (the measure must see the fault it is for in the old nave: its two sets overlapping, pews over 2.6 m long (892's 4.5 m pews), or pews
+    # not facing an altar before them. With 892 pews both builds lay the pew at its own size, so the old nave shows the last (e23a: 38 pews,
+    # 0 overlaps, 215 cm, 59 not facing and 24 with the altar behind them); its sizes alone read as fixed)
+    res["old_seen"] = bool(o) and (o.get("overlaps", 0) > 0 or any(L_ > 260 for L_ in o.get("lengths", [])) or o.get("not_facing", 0) > 0 or o.get("altar_not_before", 0) > 0)
+    ok = ("error" not in res and n.get("pews", 0) >= 20 and n.get("overlaps", 1) == 0 and n.get("altars") == 1
+          and all(150 <= L_ <= 260 for L_ in n.get("lengths", [0])) and all(80 <= h_ <= 120 for h_ in n.get("heights", [0]))
+          and n.get("faces_unread", 1) == 0 and n.get("not_facing", 1) == 0 and n.get("altar_not_before", 1) == 0
+          and (n.get("record") or {}).get("pews") == n.get("pews") and res["containers"]["same"] and res["containers"]["new"] > 100 and res["old_seen"])
+    step_result("pews23", ok, **res)
+
+
+STEPS["pews23"] = step_pews23
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-03 (the second), PR 2: the slabs
+def slabs23(S):
+    """a section's slabs (RDList23b.cpp's GetSlabs23): (its summary, [each laid Debris or charred beam: its box's middle, half sizes and yaw,
+    whether it has a box and why not])"""
+    summ = {}; out = []
+    if not S: return summ, out
+    for l in S.get_slabs23():
+        q = str(l).split("|")
+        if q[0] == "slabs23":
+            summ = {"on": q[1] == "1", "laid": int(q[2]), "boxed": int(q[3]), "lane": int(q[4]), "door": int(q[5]), "stair": int(q[6]),
+                    "debris_boxed": int(q[7]), "beams_boxed": int(q[8])}
+        elif q[0] == "slab":
+            out.append({"kind": q[1], "c": V(float(q[2]), float(q[3]), float(q[4])), "e": (float(q[5]), float(q[6]), float(q[7])), "yaw": float(q[8]),
+                        "boxed": q[9] == "1", "why": q[10] if len(q) > 10 else ""})
+    return summ, out
+def slab_in_foot23(s, P, inset=5.0):
+    """P (the world) over the slab's footprint, its sides taken in by inset"""
+    a = math.radians(s["yaw"]); dx, dy = P.x - s["c"].x, P.y - s["c"].y
+    lx = dx * math.cos(a) + dy * math.sin(a); ly = -dx * math.sin(a) + dy * math.cos(a)
+    return abs(lx) < s["e"][0] - inset and abs(ly) < s["e"][1] - inset
+def slab_sweeps23(s, n=8):
+    """her capsule (radius 34, half height 88, standing on the slab's floor) swept from beyond the slab's footprint to its middle, from n ways:
+    each way's angle, whether it hit, whether what it hit is this slab's box (a slab box within 5 cm of its middle), whether it started
+    inside something"""
+    w = G["w"]; out = []
+    floor = s["c"].z - s["e"][2]; r = math.hypot(s["e"][0], s["e"][1]) + 60.0; z = floor + 91.0
+    for k in range(n):
+        a = math.radians(s["yaw"] + 22.5 + k * 360.0 / n)
+        a_ = V(s["c"].x + math.cos(a) * r, s["c"].y + math.sin(a) * r, z); b_ = V(s["c"].x, s["c"].y, z)
+        h = unreal.SystemLibrary.capsule_trace_single(w, a_, b_, 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        comp = t[10] if t and t[0] else None
+        mine = bool(comp and isinstance(comp, unreal.BoxComponent) and comp.component_has_tag("RDSlab23") and dist2(comp.get_world_location(), s["c"]) < 5.0)
+        out.append({"ang": a, "hit": bool(t and t[0]), "mine": mine, "start_in": bool(t and t[1])})
+    return out
+def slab_walk23(s, ang, sec_=3.0):
+    """she is put beyond the slab's footprint at ang (radians) and walks at its middle for sec_ s: how near its middle she ended, whether
+    her middle was ever over its footprint, how far she rose"""
+    p = G["pawn"]; r = math.hypot(s["e"][0], s["e"][1]) + 70.0
+    floor = s["c"].z - s["e"][2]
+    frm = V(s["c"].x + math.cos(ang) * r, s["c"].y + math.sin(ang) * r, floor)
+    p.set_actor_location(V(frm.x, frm.y, floor + 100.0), False, True); p.get_movement_component().stop_movement_immediately(); yield from rwait(0.5)
+    z0 = p.get_actor_location().z; zmax = z0; inside = False; t0 = time.time()
+    while time.time() - t0 < sec_:
+        L_ = p.get_actor_location(); zmax = max(zmax, L_.z); inside = inside or slab_in_foot23(s, L_)
+        dx, dy = s["c"].x - L_.x, s["c"].y - L_.y; dn = max(math.hypot(dx, dy), 1.0)
+        p.add_movement_input(V(dx / dn, dy / dn, 0), 1.0); yield
+    L_ = p.get_actor_location()
+    rose = zmax - z0
+    # (held: she never stood over it, or she stood on it (a piece lower than her step is climbed, not walked through))
+    on_top = rose >= 2.0 * s["e"][2] - 15.0 and 2.0 * s["e"][2] > 5.0
+    return {"left_cm": round(dist2(L_, s["c"])), "rose_cm": round(rose), "inside": inside, "held": (not inside) or on_top,
+            "start": [round(frm.x), round(frm.y)], "h_cm": round(2.0 * s["e"][2])}
+def slab_check23(sl, walks_max):
+    """every boxed slab swept from 8 ways (stopped by its own box from one way at least), the unboxed ones' reasons, and walks at the first
+    walks_max of them from a way whose sweep met its box: (sweeps' record, walks [(slab, angle, record)])"""
+    swept = []; walks = []
+    for s in sl:
+        sw = slab_sweeps23(s)
+        rec = {"kind": s["kind"], "at": [round(s["c"].x), round(s["c"].y), round(s["c"].z)], "half": [round(v) for v in s["e"]], "boxed": s["boxed"], "why": s["why"],
+               "mine_ways": sum(1 for x in sw if x["mine"]), "free_ways": sum(1 for x in sw if not x["hit"])}
+        swept.append(rec)
+        if s["boxed"] and len(walks) < walks_max:
+            way = next((x for x in sw if x["mine"] and not x["start_in"]), None)
+            if way: walks.append((s, way["ang"]))
+    return swept, walks
+
+
+def step_slabs23():
+    """the list of 2026-12-03 (the second), PR 2: "in brokenspire, in some of the burned down/broken houses, there are flat black slabs with a
+    shimmering exterior that the player can walk through ... these slabs should have a collision layer" (RD/RDList23b.cpp). Brokenspire built
+    Immersive on its seed, or on the next of a few seeds until three burned houses have pieces (the integrated plans' town had 4, then 1;
+    put back to its own seed after) (Closed Structures empties a burned house): the burned houses' laid Debris (SM_Debris_01) and charred beams
+    (Town.CharredBeam) listed with their boxes; close pictures of each kind at noon, named by kind (slabs23_<kind>_<n>: which is the user's
+    slab is read from them); in the five burned houses with the most (all of them if the town has fewer, three at least), every boxed one is met by her capsule swept at its middle from eight ways
+    (its own box from one way at least, no way through to its middle) and every one without a box is on a lane, a doorway or a stair; she is
+    walked at up to ten of them and is held (never over its footprint, or standing on it); with rd.Slabs23 0 (ApplySlabs23 again: no box) the
+    sweeps meet none and the same walks go over the footprints; rd.Slabs23 1 puts them back"""
+    g = G["gen"]; res = {}; quiet(True)
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    seed0 = G["gi"].get_editor_property("town_seed")
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def built23():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    walks = []; seed_used = [seed0]
+    try:
+        set_structures17(0)
+        # (the share of burned homes is the plan's draw: a seed with fewer than three burned houses holding pieces is passed for the next)
+        res["seeds"] = []
+        for k in range(6):
+            sd = seed0 if k == 0 else (seed0 + 7919 * k) % 2147483647
+            g.rebuild_town(sd); yield from rwait(3.0); yield from built23(); g = G["gen"]
+            S = section()
+            summ, sl = slabs23(S); res["summary"] = summ
+            # ---- the burned houses and what lies in each
+            burnt = [b for b in blds() if b["kind"] == "home" and b["state"] == 1]
+            res["burned_houses"] = len(burnt)
+            inb = {}
+            for s in sl:
+                bi = S.town_building_at(s["c"])
+                inb.setdefault(bi, []).append(s)
+            bset = {b["i"] for b in burnt}
+            nb = sum(1 for b in burnt if inb.get(b["i"]))
+            res["seeds"].append([sd, len(burnt), nb]); seed_used[0] = sd
+            if nb >= 3: break
+        res["laid_in_burned"] = sum(len(v) for k, v in inb.items() if k in bset)
+        res["laid_elsewhere"] = sum(len(v) for k, v in inb.items() if k not in bset)
+        five = sorted([b for b in burnt if inb.get(b["i"])], key=lambda b: -len(inb[b["i"]]))[:5]
+        res["burned_with_pieces"] = sum(1 for b in burnt if inb.get(b["i"]))          # (a town of the integrated plans had 4 burned houses)
+        res["houses"] = [{"i": b["i"], "laid": len(inb[b["i"]]), "boxed": sum(1 for s in inb[b["i"]] if s["boxed"])} for b in five]
+        sl5 = [s for b in five for s in inb[b["i"]]]
+        # ---- pictures: each kind close, lit at noon
+        G["gen"].set_town_hour(12.0); cv("rd.Weather", "clear"); yield from rwait(6.0)
+        pics = []
+        for kind in ("Debris", "Town.CharredBeam"):
+            for j, s in enumerate([x for x in sl5 if x["kind"] == kind][:3]):
+                sw = slab_sweeps23(s); way = next((x for x in sw if not x["start_in"]), None)
+                a = way["ang"] if way else 0.0; r = math.hypot(s["e"][0], s["e"][1]) + 120.0
+                st = V(s["c"].x + math.cos(a) * r, s["c"].y + math.sin(a) * r, 0)
+                yaw = math.degrees(math.atan2(s["c"].y - st.y, s["c"].x - st.x))
+                put(st, yaw=yaw, z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pawn"].get_movement_component().stop_movement_immediately()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-28, yaw=yaw)); yield from rwait(1.5)
+                nm = f"slabs23_{kind.replace('Town.', '')}_{j}"
+                p_ = yield from shot_file19(nm, "1920x1080")
+                pics.append({"file": f"bs_{TAG}_{nm}.png", "taken": bool(p_), "at": [round(s["c"].x), round(s["c"].y)], "half": [round(v) for v in s["e"]]})
+        G["pawn"].set_actor_hidden_in_game(False)
+        res["pictures"] = pics
+        # ---- swept and walked with the boxes
+        swept, ws = slab_check23(sl5, 10)
+        res["swept"] = swept
+        for s, a in ws:
+            w_ = yield from slab_walk23(s, a); w_["kind"] = s["kind"]; walks.append((s, a, w_))
+        res["walks"] = [w_ for _, _, w_ in walks]
+        # ---- without them (rd.Slabs23 0: the boxes taken away, nothing else changed)
+        cv("rd.Slabs23", 0); res["off_boxed"] = S.apply_slabs23(); yield from rwait(0.5)
+        summ0, sl0 = slabs23(S); res["off_summary"] = summ0
+        off_mine = 0; off_free = 0
+        for s in sl5:
+            sw = slab_sweeps23(s); off_mine += sum(1 for x in sw if x["mine"]); off_free += sum(1 for x in sw if not x["hit"])
+        res["off_sweeps"] = {"mine": off_mine, "free": off_free}
+        offw = []
+        for s, a, _ in walks:
+            w_ = yield from slab_walk23(s, a); offw.append(w_)
+        res["off_walks"] = offw
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv("rd.Slabs23", 1)
+        try: section().apply_slabs23()
+        except Exception: pass
+        cv("rd.Weather", "auto")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    if cv0 != 0 or seed_used[0] != seed0:
+        set_structures17(cv0)
+        try: G["gen"].rebuild_town(seed0); yield from rwait(3.0); yield from built23()
+        except Exception: pass
+    sw = res.get("swept", [])
+    flat = [x for x in sw if x["boxed"] and 2 * x["half"][2] < 3]
+    res["flat_boxed"] = len(flat)
+    bad_boxed = [x for x in sw if x["boxed"] and 2 * x["half"][2] >= 3 and x["free_ways"] > 0]          # (passed through: a sweep that met only other things (a wall beside it) is no verdict, counted apart)
+    res["no_verdict"] = sum(1 for x in sw if x["boxed"] and x["mine_ways"] == 0 and x["free_ways"] == 0)
+    bad_unboxed = [x for x in sw if not x["boxed"] and x["why"] not in ("lane", "door", "stair")]
+    res["bad_boxed"] = bad_boxed[:8]; res["bad_unboxed"] = bad_unboxed[:8]
+    W_ = res.get("walks", []); O_ = res.get("off_walks", [])
+    ok = ("error" not in res and res.get("summary", {}).get("on") and res.get("summary", {}).get("boxed", 0) > 0 and len(res.get("houses", [])) >= 3
+          and len(res.get("houses", [])) == min(5, res.get("burned_with_pieces", 0))
+          and res.get("laid_in_burned", 0) > 0 and any(p["taken"] for p in res.get("pictures", []))
+          and sum(1 for x in sw if x["boxed"]) >= 5 and not bad_boxed and not bad_unboxed and res["no_verdict"] * 4 <= len(sw)
+          and len(W_) >= 5 and all(w_["held"] for w_ in W_)
+          and res.get("off_boxed", 1) == 0 and res.get("off_summary", {}).get("boxed", 1) == 0 and res.get("off_sweeps", {}).get("mine", 1) == 0
+          and len(O_) == len(W_) and sum(1 for o in O_ if o["inside"]) * 2 >= len(O_))
+    step_result("slabs23", ok, **res)
+
+
+STEPS["slabs23"] = step_slabs23
+
+
+def step_guards23():
+    """the list of 2026-12-03, the second (PR 4: "there should be monsters that guard every dungeon entrance"): for each of the five cities
+    with a dungeon of its own (Vel Morrath, Ashenreach, Graymourne, Kethrys Spire, Heaven), out to it in the wilds: its hall's guards
+    (GetTownGuards23: its town's line of 959 guards) as many as planned (its line's least to most), every one of its line's kinds, at its
+    dungeon's first tier, each laid in the hall (its home room the hall), 4.5 m or more off the gate and between the landmark's door and the
+    gate (along the door-gate axis, short of the door); a picture of the hall from its door's side toward the gate. One killed (it counts
+    for the city, not for Brokenspire's quest: "guards23" up, "guards" and Brokenspire's dead the same); then on to the next city. A second
+    round of the five: the one killed is still dead (kept in GuardsDead, its index not laid again) and the rest as many as before. Brokenspire
+    before and after: its quest count (GetHomeGuardsDead23) and counter unchanged by the cities' kills. With rd.Guards23 0 a city's hall is
+    built empty (the old rule)"""
+    res = {"cities": {}, "again": {}}
+    cities = ["Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven"]
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Guards23 {v}")
+    def look(name, kill):
+        g = G["gen"]; S = section()
+        info = str(g.get_town_guards23()).split("|")
+        v = {"info": info}
+        if len(info) < 9: v["error"] = "no line"; return v
+        kinds_line = [k for k in info[5].split(",") if k]
+        v["tier"] = int(info[1]); v["planned"] = int(info[2]); v["alive"] = int(info[3]); v["hall"] = int(info[4]); v["least_most"] = [int(info[6]), int(info[7])]
+        v["line_kinds"] = kinds_line; v["title"] = info[8]
+        gs = [m for m in g.get_town_guards()]
+        v["kinds"] = sorted({str(m.get_editor_property("monster_name")) for m in gs}); v["kinds_off"] = [k for k in v["kinds"] if k not in kinds_line]
+        v["tiers"] = sorted({m.get_editor_property("tier") for m in gs})
+        v["homes"] = sorted({m.get_editor_property("home_room") for m in gs})
+        v["rooms_now"] = sorted({S.room_at(m.get_actor_location()) for m in gs})
+        v["hp"] = sorted({round(m.get_max_health()) for m in gs})
+        mg = place("mistgate"); door = place("castle door")
+        v["gate"] = [round(mg.x), round(mg.y)] if mg else None; v["door"] = [round(door.x), round(door.y)] if door else None
+        spots = [str(l).split("|") for l in g.get_town_guard_spots23()]
+        v["spots"] = len(spots); v["spots_dead"] = sorted(int(s[0]) for s in spots if s[5] == "1")
+        if mg and door:
+            ax, ay = door.x - mg.x, door.y - mg.y; L = math.hypot(ax, ay) or 1.0; nx, ny = ax / L, ay / L
+            v["door_gate_m"] = round(L / 100, 1)
+            pl = []
+            for s in spots:
+                px, py = float(s[2]) - mg.x, float(s[3]) - mg.y
+                pl.append({"i": int(s[0]), "kind": s[1], "gate_m": round(math.hypot(px, py) / 100, 2), "along_m": round((px * nx + py * ny) / 100, 2),
+                           "aside_m": round(abs(px * ny - py * nx) / 100, 2), "room": S.room_at(V(float(s[2]), float(s[3]), float(s[4])))})
+            v["placed"] = pl
+            v["between"] = bool(pl) and all(p["gate_m"] >= 4.45 and 0.0 < p["along_m"] < L / 100 and p["room"] == v["hall"] for p in pl)
+            # (a picture of the hall from its door's side toward the gate: a step beyond the farthest guard along the axis, short of the door)
+            far = max([p["along_m"] for p in pl] + [6.0]) * 100 + 350.0
+            st = min(far, L - 150.0)
+            G["pawn"].set_actor_hidden_in_game(True)
+            put(V(mg.x + nx * st, mg.y + ny * st, mg.z), math.degrees(math.atan2(-ny, -nx)))
+        if kill and gs:
+            m = gs[0]; v["killed_index"] = m.get_editor_property("guard_index")
+            gi = G["gi"]; k0, h0, c0 = gi.get_counter("guards23"), gi.get_counter("guards"), g.get_home_guards_dead23()
+            m.apply_damage(1e7, G["pawn"])
+            v["kill"] = {"k0": k0, "h0": h0, "c0": c0}
+        return v
+    try:
+        quiet(True); cv(1)
+        yield from to_town("Brokenspire"); g = G["gen"]
+        res["home_before"] = {"dead": g.get_home_guards_dead23(), "counter": G["gi"].get_counter("guards"), "planned": g.get_town_guards_planned(),
+                              "line": str(g.get_town_guards23())}
+        for name in cities:
+            yield from to_town(name); yield from wait(1.0)
+            v = look(name, True)
+            yield from rwait(1.5); shot(f"guards23_{name.replace(' ', '_').lower()}", "1280x720"); yield from rwait(0.5)
+            G["pawn"].set_actor_hidden_in_game(False)
+            yield from wait(0.6)
+            g = G["gen"]; gi = G["gi"]
+            if "kill" in v:
+                kk = v.pop("kill")
+                v["kill"] = {"guards23": gi.get_counter("guards23") - kk["k0"], "guards": gi.get_counter("guards") - kk["h0"], "home_dead": g.get_home_guards_dead23() - kk["c0"],
+                             "dead_kept": sorted(gi.get_editor_property("guards_dead")), "alive_after": len(g.get_town_guards())}
+            res["cities"][name] = v
+        # (a second round: each city's one killed still dead, the others standing)
+        for name in cities:
+            yield from to_town(name); yield from wait(1.0)
+            v = look(name, False)
+            G["pawn"].set_actor_hidden_in_game(False)
+            res["again"][name] = {k: v.get(k) for k in ("planned", "alive", "spots", "spots_dead", "kinds", "between")}
+        yield from to_town("Brokenspire"); g = G["gen"]
+        res["home_after"] = {"dead": g.get_home_guards_dead23(), "counter": G["gi"].get_counter("guards"), "planned": g.get_town_guards_planned()}
+        # (the old rule: a city built with rd.Guards23 0 has an empty hall)
+        cv(0); yield from to_town("Ashenreach"); yield from wait(1.0)
+        res["off"] = {"line": str(G["gen"].get_town_guards23()), "alive": len(G["gen"].get_town_guards())}
+        cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+    def city_ok(n):
+        v = res["cities"].get(n, {}); a = res["again"].get(n, {}); k = v.get("kill", {})
+        lo, hi = v.get("least_most", [99, 0])
+        return ("error" not in v and lo <= v.get("planned", -1) <= hi and v.get("alive") == v.get("planned") and v.get("spots") == v.get("planned")
+                and not v.get("kinds_off") and v.get("kinds") and v.get("tiers") == [v.get("tier")] and v.get("homes") == [v.get("hall")]
+                and v.get("rooms_now") == [v.get("hall")] and v.get("between")
+                and k.get("guards23") == 1 and k.get("guards") == 0 and k.get("home_dead") == 0 and v.get("killed_index") in k.get("dead_kept", [])
+                and k.get("alive_after") == v.get("planned") - 1
+                and a.get("planned") == v.get("planned") and a.get("alive") == v.get("planned") - 1 and a.get("spots_dead") == [v.get("killed_index")] and a.get("between"))
+    hb, ha = res.get("home_before", {}), res.get("home_after", {})
+    res["per_city"] = {n: bool(city_ok(n)) for n in cities}
+    ok = ("error" not in res and all(res["per_city"].values()) and hb and ha and hb["dead"] == ha["dead"] and hb["counter"] == ha["counter"]
+          and ha["planned"] >= 5 and res.get("off", {}).get("alive") == 0)
+    step_result("guards23", ok, **res)
+
+
+STEPS["guards23"] = step_guards23
+
+
 # ================================================================================================ the list of 2026-12-03b (docs/improvements23_plan.md), PR 5: the shimmer
 PAN23_KEYS = ("frames", "w", "h", "fps", "d_full", "d_hp", "e_hp", "ratio", "ratio_median", "ratio_max", "sparkle", "luma_cov", "shift_x", "shift_y", "luma",
               "blink", "blink_median", "blink_max", "flicker", "sparkle_hf")

@@ -10394,7 +10394,10 @@ def gate_near22(gates, x, y):
 
 def leaf22(gt):
     """a gate's leaf as it is drawn (its seen pieces, tagged RDPalisadeLeafMesh22: the seventh run's pictures showed none): how many, how
-    many visible, and their bounds' spans across the gate's way (along the ring) and along it (in and out), metres"""
+    many visible, and their bounds' spans across the gate's way (along the ring) and along it (in and out), metres. Each piece's own box
+    turned with it (its local bounds' eight corners through its transform), not its world box: the world box of a leaf turned 23 degrees
+    off the world's axes read 3.05 m along the way shut (the list of 2026-12-03, the second's round e23: Windholt's gate at 202.9 degrees;
+    2.47 m at 107.6 degrees, its old gate)"""
     gx, gy = gt.get("bx", gt["x"]), gt.get("by", gt["y"]); ox, oy = math.cos(math.radians(gt["yaw"])), math.sin(math.radians(gt["yaw"])); tx, ty = -oy, ox
     n = vis = 0; a_lo = a_hi = c_lo = c_hi = None
     for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
@@ -10402,12 +10405,15 @@ def leaf22(gt):
             o, e, _r = unreal.SystemLibrary.get_component_bounds(sm)
             if math.hypot(o.x - gx, o.y - gy) > gt["reach"] + 500.0: continue
             n += 1; vis += 1 if sm.is_visible() else 0
-            for sx in (-1, 1):
-                for sy in (-1, 1):
-                    px, py = o.x + sx * e.x - gx, o.y + sy * e.y - gy
-                    al, cr = px * ox + py * oy, px * tx + py * ty
-                    a_lo = al if a_lo is None else min(a_lo, al); a_hi = al if a_hi is None else max(a_hi, al)
-                    c_lo = cr if c_lo is None else min(c_lo, cr); c_hi = cr if c_hi is None else max(c_hi, cr)
+            lo_, hi_ = sm.get_local_bounds(); xf = sm.get_world_transform()
+            for cx in (lo_.x, hi_.x):
+                for cy in (lo_.y, hi_.y):
+                    for cz in (lo_.z, hi_.z):
+                        w_ = xf.transform_location(V(cx, cy, cz))
+                        px, py = w_.x - gx, w_.y - gy
+                        al, cr = px * ox + py * oy, px * tx + py * ty
+                        a_lo = al if a_lo is None else min(a_lo, al); a_hi = al if a_hi is None else max(a_hi, al)
+                        c_lo = cr if c_lo is None else min(c_lo, cr); c_hi = cr if c_hi is None else max(c_hi, cr)
     return {"pieces": n, "visible": vis, "across_m": round((c_hi - c_lo) / 100.0, 2) if n else 0.0, "along_m": round((a_hi - a_lo) / 100.0, 2) if n else 0.0,
             "inward_m": round(-a_lo / 100.0, 2) if n else 0.0}
 
@@ -10971,3 +10977,278 @@ def step_villagework22():
 
 
 STEPS.update({"villagework22": step_villagework22})
+
+
+
+# ================================================================================================ the list of 2026-12-03 (the second), PR 1
+def obb23(b):
+    """a box laid flat: (x, y, yaw, half x, half y) in cm; a piece tilted over (lie=1) by the flat box round its turned corners"""
+    if abs(b["pitch"]) > 10.0 or abs(b["roll"]) > 10.0:
+        rot = unreal.Rotator(roll=b["roll"], pitch=b["pitch"], yaw=0.0)
+        pts = [unreal.MathLibrary.greater_greater_vector_rotator(V(sx * b["h"].x, sy * b["h"].y, sz * b["h"].z), rot) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+        return (b["c"].x, b["c"].y, b["yaw"], max(abs(q.x) for q in pts), max(abs(q.y) for q in pts))
+    return (b["c"].x, b["c"].y, b["yaw"], b["h"].x, b["h"].y)
+def obb_gap23(a, b):
+    """two flat boxes' largest gap on the axes that can part them (separating axes): > 0 apart by that much, <= 0 overlapping (cm)"""
+    best = -1e9
+    for o in (a, b):
+        for k in (0, 1):
+            an = math.radians(o[2] + 90.0 * k); L = (math.cos(an), math.sin(an))
+            def rad(q):
+                ua = math.radians(q[2]); u = (math.cos(ua), math.sin(ua)); w = (-math.sin(ua), math.cos(ua))
+                return q[3] * abs(u[0] * L[0] + u[1] * L[1]) + q[4] * abs(w[0] * L[0] + w[1] * L[1])
+            best = max(best, abs((b[0] - a[0]) * L[0] + (b[1] - a[1]) * L[1]) - rad(a) - rad(b))
+    return best
+def site_boxes23(sid):
+    out = []
+    for l in G["gen"].get_wild_site_boxes23(sid):
+        p = str(l).split("|")
+        out.append({"kind": p[0], "mesh": p[1], "c": V(float(p[2]), float(p[3]), float(p[4])), "h": V(float(p[5]), float(p[6]), float(p[7])),
+                    "yaw": float(p[8]), "pitch": float(p[9]), "roll": float(p[10]), "col": p[11] == "1"})
+    return out
+def step_waystation23():
+    """the list of 2026-12-03 (the second), PR 1 (sites12.json, 924 sites): "in the wilderness, there is no way to get inside the
+    waystations". The house of the nearest waystation, trapper's cabin, abandoned village and witch's hut (waystation23=<kind>+<kind> for
+    some): laid at the wild houses' own scale (0.8) with its doors; no other piece's box of the structure, nor its chest, within the house's
+    box; in Immersive Interiors she walks from 3.5 m out to its door, F opens it, she walks in to the room's middle (her capsule inside its
+    room, her feet on its floor); in Closed Structures (rd.Far30 1) the same walk takes her into its level (up there) and F at its door from
+    inside takes her out again (down outside, the level let go); a picture of each from 25 m"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True)
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    def her(): return G["pawn"].get_actor_location()
+    def up(): return her().z > UP30 * 0.5
+    def door_f(d, out, inside):
+        sgn = -1.0 if inside else 1.0; pr = ""
+        for dist in (60.0, 40.0, 90.0, 60.0, 40.0, 90.0):
+            yield from walk_to(V(d["x"] + sgn * out.x * dist, d["y"] + sgn * out.y * dist, 0), 5.0, 25.0); yield from rwait(0.3)
+            pr = str(g.describe_nearest(her()))
+            if "door" in pr: g.interact_nearest(her()); yield from rwait(1.8); break
+            yield from rwait(1.0)
+        return pr
+    def gentle(x, y):
+        s0 = sample(x, y)
+        if s0["water"]: return False
+        return all(abs(sample(x + dx, y + dy)["h"] - s0["h"]) < 1.2 for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
+    want = G.get("look_only") or ["waystation", "cabin", "village", "witchhut"]
+    try:
+        yield from wait_ready(90); yield from rwait(5.0)
+        for kd in want:
+            r = {}
+            f = str(g.find_wild_site(kd, "None", 0.0, 0.0, 150.0))
+            if not f: res["kinds"][kd] = {"found": False}; continue
+            sid, cx, cy, yw, nm = f.split("|", 4); sid = int(sid); cx = float(cx); cy = float(cy); yw = float(yw)
+            r.update({"found": True, "id": sid, "at_km": [round(cx / 1000.0, 2), round(cy / 1000.0, 2)], "name": nm, "modes": {}})
+            spot = None
+            for rr in (45.0, 55.0, 38.0):
+                for a in [yw + d_ for d_ in (0, 40, -40, 80, -80, 120, -120, 180)]:
+                    sx, sy = cx + rr * math.cos(math.radians(a)), cy + rr * math.sin(math.radians(a))
+                    if gentle(sx, sy): spot = (sx, sy); break
+                if spot: break
+            spot = spot or (cx + 45.0, cy)
+            # (each mode tried again once when F found no door: the first visit of a run met its house's door not yet in reach (a23w))
+            queue, retried = [0, 1], []
+            while queue:
+                mode = queue.pop(0)
+                m = {}
+                con(f"rd.Structures17 {mode}")
+                g.wild_drop_all(); g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(6.0 if mode else 3.0)          # (Closed: its inside lifted at 0.6 s and 4 s)
+                B = site_boxes23(sid)
+                hb = [b for b in B if b["kind"] == "house"]
+                m["houses"] = [{"mesh": b["mesh"], "size_cm": [round(b["h"].x * 2), round(b["h"].y * 2), round(b["h"].z * 2)]} for b in hb]
+                m["pieces"] = len(B) - len(hb)
+                if mode == 0:
+                    # (no other piece, and not the structure's chest, within a house's box (its eaves too): 5 cm let)
+                    inside = []
+                    for b in B:
+                        if b["kind"] == "house": continue
+                        for h_ in hb:
+                            gp = obb_gap23(obb23(b), obb23(h_))
+                            if gp < -5.0: inside.append([b["mesh"], round(gp)])
+                    boxes, _f, _b = box_lines()
+                    chests = [b for b in boxes if (5 << 40) <= b["key"] < (6 << 40) and math.hypot(b["x"] / 100.0 - cx, b["y"] / 100.0 - cy) < 70.0]
+                    for c_ in chests:
+                        for h_ in hb:
+                            gp = obb_gap23((c_["x"], c_["y"], 0.0, 45.0, 45.0), obb23(h_))
+                            if gp < -5.0: inside.append(["chest", round(gp)])
+                    r["in_house"] = inside; r["chests"] = len(chests)
+                    lines = [str(l).split("|") for l in g.get_wild_site_lines()]
+                    mine = next((q for q in lines if int(q[1]) == sid), None)
+                    r["guards_in_a_piece"] = int(mine[9]) if mine else None
+                # (the house laid with its doors and inside: the chunk's record by its place, its door the nearest)
+                hs, ds = wild_houses()
+                hn = [h for h in hs if any(math.hypot(h["x"] - b["c"].x, h["y"] - b["c"].y) < 300.0 for b in hb)]
+                m["enterable"] = sum(1 for h in hn if h["doors"] > 0)
+                if mode == 0 and hb:
+                    # (a picture from 25 m out along the structure's front, the camera on the house)
+                    h0 = hb[0]; px_, py_ = cx + 25.0 * math.cos(math.radians(yw)), cy + 25.0 * math.sin(math.radians(yw))
+                    put(V(px_ * 100.0, py_ * 100.0, 0), z=g.wild_ground_z(V(px_ * 100.0, py_ * 100.0, 0))); G["pawn"].get_movement_component().stop_movement_immediately()
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(h0["c"].y - py_ * 100.0, h0["c"].x - px_ * 100.0)))); yield from rwait(1.5)
+                    sn = f"waystation23_{kd}"; shot(sn, "1280x720"); m["shot"] = sn; yield from rwait(1.5)
+                hn = [h for h in hn if h["doors"] > 0]
+                if hn:
+                    h = min(hn, key=lambda h: math.hypot(h["x"] / 100.0 - cx, h["y"] / 100.0 - cy))
+                    m["house"] = {k: h[k] for k in ("of", "doors", "furniture", "lit", "floor", "hx", "hy")}
+                    dd = [d for d in ds if math.hypot(d["x"] - h["x"], d["y"] - h["y"]) < max(h["hx"], h["hy"]) * 1.8]
+                    if dd:
+                        d = min(dd, key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))
+                        out = V(d["x"] - h["x"], d["y"] - h["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+                        yaw_in = math.degrees(math.atan2(-out.y, -out.x))
+                        stp = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0)
+                        put(stp, yaw=yaw_in, z=g.wild_ground_z(stp)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.8)
+                        m["prompt"] = yield from door_f(d, out, False)
+                        _hs, ds2 = wild_houses(); m["door_open"] = min(ds2, key=lambda e: math.hypot(e["x"] - d["x"], e["y"] - d["y"]))["alpha"]
+                        r1 = yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+                        if mode == 1:
+                            t0 = time.time()
+                            while time.time() - t0 < 15 and (wild17_state()["in"] < 0 or not up()): yield
+                            yield from rwait(1.0)
+                        r2 = yield from walk_to(V(h["x"], h["y"], 0), 6.0, 90.0); yield from rwait(0.6)
+                        q = her(); hh = G["pawn"].get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height()
+                        m["walked_in"] = [r1, r2]; m["inside"] = in_house(h, q)
+                        m["up"] = up(); off_ = q.z - hh - h["floor"]
+                        if abs(off_) > UP30 * 0.5: off_ -= UP30 * round(off_ / UP30)          # (up there: the record's floor may be the ground's)
+                        m["feet_over_floor_cm"] = round(off_, 1)
+                        if mode == 1:
+                            m["level"] = wild17_state()
+                            tgt = V(d["x"] + out.x * 400, d["y"] + out.y * 400, 0); m["walked_out"] = False
+                            for t_ in range(3):
+                                m.setdefault("door_prompts", []).append((yield from door_f(d, out, True)))
+                                yield from walk_to(tgt, 10.0)
+                                q = her()
+                                if not up() and math.hypot(q.x - tgt.x, q.y - tgt.y) < 200.0: m["walked_out"] = True; break
+                            yield from rwait(2.0)
+                            m["out"] = {"level": wild17_state(), "up": up()}
+                if "door" not in str(m.get("prompt", "")) and mode not in retried:
+                    retried.append(mode); queue.insert(0, mode); r.setdefault("first_tries", {})[mode] = m; continue
+                r["modes"][mode] = m
+            r["retried"] = retried
+            res["kinds"][kd] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        con(f"rd.Structures17 {cv0}")
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0)
+        quiet(False)
+    yield from wait_chunks(30, 40)
+    def good(k, v):
+        if not v.get("found"): return False
+        ms = v.get("modes", {}); im, cl = ms.get(0) or {}, ms.get(1) or {}
+        need = 4 if k == "village" else 1
+        def walk_ok(m_, opened):
+            return ("door" in str(m_.get("prompt", "")) and (not opened or m_.get("door_open", 0) > 0.95) and m_.get("inside") and abs(m_.get("feet_over_floor_cm", 99)) < 15)
+        # (the house at the wild houses' 0.8: the mesh's 13.6 m at 10.9 m (at the 0.64 of before, 8.7 m))
+        v["sized_ok"] = bool(im.get("houses")) and all(1000 <= h_["size_cm"][2] <= 1150 for h_ in im["houses"])
+        v["immersive_ok"] = bool(len(im.get("houses", [])) == need and im.get("enterable", 0) == need and walk_ok(im, True) and not im.get("up"))
+        v["closed_ok"] = bool(cl.get("enterable", 0) == need and walk_ok(cl, False) and cl.get("up") and (cl.get("level") or {}).get("in", -1) >= 0
+                              and cl.get("walked_out") and not (cl.get("out") or {}).get("up", True) and (cl.get("out") or {}).get("level", {}).get("in") == -1)
+        v["clear_ok"] = not v.get("in_house") and v.get("chests", 0) >= 1 and v.get("guards_in_a_piece", 1) == 0
+        return v["sized_ok"] and v["immersive_ok"] and v["closed_ok"] and v["clear_ok"]
+    res["failed"] = [k for k, v in res["kinds"].items() if not good(k, v)]
+    ok = "error" not in res and len(res["kinds"]) == len(want) and not res["failed"]
+    step_result("waystation23", ok, **res)
+
+
+STEPS["waystation23"] = step_waystation23
+
+
+def step_caveguards23():
+    """the list of 2026-12-03, the second (PR 4: "there should be monsters that guard every dungeon entrance"): a landmark tower's cave
+    mouth (looked for along four lines out of Brokenspire, as caves15): from 30 m before it its guards are laid (GetCaveGuards23): as many as
+    CaveGuards23Count allows, every one a kind the cave below holds at its tier (cave_allowed15 with brokenspire's CaveExclude15, which 959
+    guards copies from cave15.json), at the mouth's tier, 4 to 8.5 m out before the mouth (in front of it: along its way out), standing on the
+    ground (laid 0 to 3 m over it); a picture of them from 20 m out. One killed: its key kept dead (WildKilled); she goes 1.5 km off: the guards
+    gone; back: laid again without the killed one, the others where they were. Saved and loaded: the same. With rd.Guards23 0 none at the
+    mouth at the next look. The save is deleted at the end"""
+    res = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Guards23 {v}")
+    def read():
+        L = [str(l) for l in G["gen"].get_cave_guards23()]
+        head = L[0].split("|") if L else []
+        gs = [l.split("|") for l in L[1:] if not l.startswith("dead|")]
+        dead = next((l.split("|") for l in L if l.startswith("dead|")), ["dead", "0"])
+        return {"cell": head[1] if len(head) > 1 else None, "laid": int(head[2]) if len(head) > 2 else 0, "alive": int(head[3]) if len(head) > 3 else 0,
+                "guards": [{"key": int(p[0]), "kind": p[1], "at": [float(p[2]), float(p[3]), float(p[4])], "dead": p[5] == "1", "tier": int(p[6]), "hp": float(p[7]), "home": [float(p[8]), float(p[9]), float(p[10])]} for p in gs],
+                "dead": [int(x) for x in dead[2:]]}
+    def near_mouth(mx, my, mz, ox, oy, m_=30.0):
+        x, y = (mx + ox * m_ * 100) / 100.0, (my + oy * m_ * 100) / 100.0
+        G["gen"].wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from wait(5.0)
+    sf = os.path.join(SAVES, "save_caveguards23.sav")
+    try:
+        g = G["gen"]; quiet(True); cv(1)
+        cands = [(math.cos(math.radians(a)) * km * 1000.0, math.sin(math.radians(a)) * km * 1000.0) for km in (6, 22, 45) for a in (20, 110, 200, 290)]
+        m = None
+        for (x, y) in cands:
+            g = G["gen"]; g.wild_put_her(x, y); yield from wait_chunks(30, 50); ground_put(x, y); yield from rwait(3.0)
+            mm = str(g.get_cave_mouth15()).split("|")
+            if mm[0] == "on": m = mm; break
+        if m is None: raise RuntimeError("no cave mouth found")
+        mx, my, mz, ox, oy, ckey, tier = float(m[1]), float(m[2]), float(m[3]), float(m[4]), float(m[5]), m[6], int(m[7])
+        res["mouth"] = {"at_m": [round(mx / 100), round(my / 100)], "key": ckey, "tier": tier}
+        yield from near_mouth(mx, my, mz, ox, oy)
+        r0 = read(); res["first"] = r0
+        cnt = G["gen"].get_editor_property("cave_guards23_count"); res["count_range"] = [cnt.x, cnt.y]
+        allowed = cave_allowed15(G["gen"].get_editor_property("monsters"), [str(e) for e in G["gen"].get_editor_property("cave_exclude15")], tier)
+        res["allowed"] = sorted(allowed)
+        pl = []
+        for q in r0["guards"]:
+            # (where it was laid (its home): it wanders from there)
+            px, py = q["home"][0] - mx, q["home"][1] - my
+            gz = G["gen"].wild_ground_z(V(q["home"][0], q["home"][1], 0))
+            pl.append({"kind": q["kind"], "out_m": round((px * ox + py * oy) / 100, 2), "from_mouth_m": round(math.hypot(px, py) / 100, 2), "over_ground_m": round((q["home"][2] - gz) / 100, 2),
+                       "now_from_home_m": round(math.hypot(q["at"][0] - q["home"][0], q["at"][1] - q["home"][1]) / 100, 2)})
+        res["placed"] = pl
+        # (a picture from 20 m out, her body hidden)
+        px_, py_ = (mx + ox * 2000) / 100.0, (my + oy * 2000) / 100.0
+        G["gen"].wild_put_her(px_, py_); ground_put(px_, py_); yield from rwait(1.5)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(-oy, -ox))))
+        G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5); shot("caveguards23_mouth", "1280x720"); yield from rwait(0.8); G["pawn"].set_actor_hidden_in_game(False)
+        # (one killed)
+        if r0["guards"]:
+            k = r0["guards"][0]["key"]; res["killed_key"] = k
+            mon = next((a for a in GS.get_all_actors_of_class(G["w"], unreal.RDMonster) if a.get_wild_key() == k), None)
+            res["killed_found"] = mon is not None
+            if mon: mon.apply_damage(1e7, G["pawn"]); yield from wait(1.0)
+            res["after_kill"] = read()
+            res["kept"] = k in [int(x) for x in G["gi"].get_editor_property("wild_killed")]
+        # (1.5 km off: gone; back: laid again without it)
+        G["gen"].wild_put_her((mx + ox * 150000) / 100.0, (my + oy * 150000) / 100.0); yield from wait_chunks(30, 50); yield from wait(5.0)
+        res["away"] = read()
+        yield from near_mouth(mx, my, mz, ox, oy)
+        res["back"] = read()
+        # (saved and loaded)
+        res["saved"] = G["gen"].save_game_now("save_caveguards23", "test", "caveguards23")
+        res["load"] = G["gen"].load_game_from("save_caveguards23"); yield from until_loaded13(); yield from wait_ready(90)
+        quiet(True)
+        yield from near_mouth(mx, my, mz, ox, oy)
+        res["loaded"] = read()
+        # (the switch off: none at the next look)
+        cv(0); yield from wait(5.0); res["off"] = read(); cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cv(1); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        if os.path.isfile(sf): os.remove(sf)
+    f, a, b, l_ = res.get("first", {}), res.get("after_kill", {}), res.get("back", {}), res.get("loaded", {})
+    lo, hi = res.get("count_range", [99, 0])
+    k = res.get("killed_key")
+    def same_spots(x, y):
+        # (the ones left where they were laid: every guard of y at the place of the guard of x with its key)
+        bx = {q["key"]: q["home"] for q in x.get("guards", [])}
+        return all(q["key"] in bx and math.hypot(q["home"][0] - bx[q["key"]][0], q["home"][1] - bx[q["key"]][1]) < 100 for q in y.get("guards", []))
+    ok = ("error" not in res and lo <= f.get("laid", -1) <= hi and f.get("alive") == f.get("laid") and f.get("cell") == res["mouth"]["key"].split(":")[-1]
+          and all(q["kind"] in res.get("allowed", []) and q["tier"] == res["mouth"]["tier"] for q in f.get("guards", []))
+          and all(4.0 <= p["out_m"] <= 8.5 and 0.0 < p["over_ground_m"] < 3.0 for p in res.get("placed", []))
+          and res.get("killed_found") and res.get("kept") and k in a.get("dead", []) and a.get("alive") == f.get("laid") - 1
+          and res.get("away", {}).get("laid") == 0
+          and b.get("laid") == f.get("laid") - 1 and b.get("alive") == f.get("laid") - 1 and k not in [q["key"] for q in b.get("guards", [])] and same_spots(f, b)
+          and l_.get("laid") == f.get("laid") - 1 and k not in [q["key"] for q in l_.get("guards", [])] and k in l_.get("dead", []) and same_spots(f, l_)
+          and res.get("off", {}).get("laid") == 0)
+    step_result("caveguards23", ok, **res)
+
+
+STEPS["caveguards23"] = step_caveguards23

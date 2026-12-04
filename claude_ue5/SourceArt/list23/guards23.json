@@ -1,0 +1,16 @@
+{
+ "_doc": "The guards at every dungeon's way in (the user's list of 2026-12-03, the second, docs/improvements23.txt: 'there are no monsters that guard the dungeon entrance in ashenreach. there should be monsters that guard every dungeon entrance'; the plan docs/improvements23_plan.md, PR 4). 959 guards writes 'cities' into brokenspire's generator as TownGuards23 ('<town>|<least>|<most>|<tier>|<kind>,<kind>,...|<title>') and asserts every kind is one of its monsters with a mesh (each dungeon's kinds are on every map by 910). Each city's kinds are its dungeon's own, of its first tiers: the catacombs' dead (Mistward Castle's Cartoon Zombies and Creeping Creatures: the catacombs have no kinds of their own), the War Engine's scrap machines, the sewers' drowned, the Black Tower's skeleton casters, the fortress's defenders. The tier is the dungeon's first game tier: the chain's base + 1 where the generator's DungeonChain names the town (905), else 'tier' here. Brokenspire's Mistward Hall keeps its own rule (TownGuardsMin/Max of the castle's tier 1). 'cave_mouth' is how many of the cave's kinds of its tier stand round each wild cave's mouth (CaveGuards23Count); 959 guards also copies SourceArt/caves/cave15.json's 'exclude' onto brokenspire's CaveExclude15, so the mouth's guards are the kinds the cave below it holds.",
+ "cities": [
+  {"town": "Vel Morrath", "least": 5, "most": 8, "tier": 6, "title": "Restless Dead of the Catacombs",
+   "kinds": ["Drinker", "Medic", "Soldier", "Half_Creature_04", "Half_Creature_05", "Mask"]},
+  {"town": "Ashenreach", "least": 5, "most": 8, "tier": 11, "title": "Foundry Sentry",
+   "kinds": ["Scrap_Hound", "Flayed_Mechanic", "Scrap_Mutant", "Rusted_Robot"]},
+  {"town": "Graymourne", "least": 4, "most": 6, "tier": 16, "title": "Drowned Warden of the Sluice",
+   "kinds": ["Drowned_Sailor", "Drowned_Deckhand", "Drowned_Diver"]},
+  {"town": "Kethrys Spire", "least": 5, "most": 8, "tier": 21, "title": "Warden of the Black Tower",
+   "kinds": ["Skeleton_Mage", "Skeleton_Witch"]},
+  {"town": "Heaven", "least": 5, "most": 8, "tier": 26, "title": "Kratos Security",
+   "kinds": ["Kratos_Trooper", "Kratos_Defender", "Kratos_Defender_Grey", "Kratos_Sentry_Drone", "Kratos_Medic"]}
+ ],
+ "cave_mouth": [2, 3]
+}
