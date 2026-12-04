@@ -377,6 +377,7 @@ bool ARDTownsfolk::TickDay(float Now)
 {
 	bSleeping = false;
 	if (bWildFarm) return TickWildFarmDay(Now);          // (the list of 2026-11-16: a farmstead's family, RDList14f.cpp)
+	if (bNightKeeper23) return TickNight23(Now);          // (the list of 2026-12-03b, PR 11: a Heaven keeper's night at home, RDList23k.cpp)
 	if (!Gen || !Gen->bDayNight || HomeBld < 0 || !Section) return false;
 	const float H = Gen->GetTownHour();
 	const bool bNight = H >= 22.f || H < 6.f;
@@ -408,7 +409,7 @@ bool ARDTownsfolk::TickDay(float Now)
 		return Path.Num() > 0;
 	}
 	// (a keeper, a soldier, the innkeeper: asleep at night where they work)
-	bSleeping = bNight && Section->TownBuildingAt(L) == HomeBld;
+	bSleeping = bNight && Section->TownBuildingAt(L) == HomeBld && !bNightDesk23;          // (PR 11: Heaven's hotel's night desk, RDList23k.cpp)
 	return false;
 }
 
@@ -1491,6 +1492,8 @@ static bool RDTServes(ERDTownRole R)
 	return R == ERDTownRole::Elder || R == ERDTownRole::Scholar || R == ERDTownRole::Captain || R == ERDTownRole::Smith || R == ERDTownRole::Trader
 		|| R == ERDTownRole::Healer || R == ERDTownRole::Priest || R == ERDTownRole::Keeper;
 }
+/** (the list of 2026-12-03b, PR 11: a Heaven keeper away from its work for the night (RDList23k.cpp) serves no one: F wakes it as any sleeper) */
+static bool RDTServesNow(const ARDTownsfolk* T) { return RDTServes(T->TownRole) && !T->bAway23; }
 
 FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 {
@@ -1513,13 +1516,13 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 	// (someone near: talk)
 	int32 Who = -1; float Best = 240.f;
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
-		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && !(bTownSkipSleepers && T->IsSleeping() && !RDTServes(T->TownRole))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
+		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
 	// (a door or a container nearer than them: that is what F does)
 	if (Who >= 0) if (const ARDSection* S0 = GetSection(FIntPoint::ZeroValue)) { bool bD0 = false; int32 I0 = -1; if (Best > 160.f || S0->FindNearestInteractive(From, Best, bD0, I0) < Best - 30.f) Who = -1; }
 	if (Who >= 0)
 	{
 		// (one asleep who only talks: what else F reaches comes first; a keeper or a quest's giver wakes to serve)
-		if (TownPeople[Who]->IsSleeping() && !RDTServes(TownPeople[Who]->TownRole))
+		if (TownPeople[Who]->IsSleeping() && !RDTServesNow(TownPeople[Who]))
 		{
 			bTownSkipSleepers = true; const FString Else = TownDescribe(From); bTownSkipSleepers = false;
 			return Else.IsEmpty() ? FString::Printf(TEXT("wake %s"), *RDTTheTitle(TownPeople[Who]->Title, false)) : Else;          // (the list of 2026-12-01: F wakes them)
@@ -1552,6 +1555,8 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		case TS_Gate: if (D < 520.f && !bWild) Says = TEXT("the gate (barred)"); break;
 		default: break;
 		}
+		// (the list of 2026-12-03b, PR 11: a Heaven shop, service or kiosk whose keeper is away for the night is shut (RDList23k.cpp))
+		if (!Says.IsEmpty()) if (const FString Sh23 = ShutSays23(Sp.Kind, Sp.Bld); !Sh23.IsEmpty()) Says = Sh23 + TEXT(" is closed until morning");
 		if (!Says.IsEmpty()) { SpotSays = Says; SpotD = D; }
 	}
 	if (!SpotSays.IsEmpty()) return SpotSays;
@@ -1602,7 +1607,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 	}
 	int32 Who = -1; float Best = 240.f;
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
-		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && !(bTownSkipSleepers && T->IsSleeping() && !RDTServes(T->TownRole))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
+		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
 	if (Who >= 0) if (const ARDSection* S0 = GetSection(FIntPoint::ZeroValue)) { bool bD0 = false; int32 I0 = -1; if (Best > 160.f || S0->FindNearestInteractive(From, Best, bD0, I0) < Best - 30.f) Who = -1; }
 	if (Who >= 0)
 	{
@@ -1610,7 +1615,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		// (the list of 2026-11-10: asleep, it sleeps on: no turning, no line; what else F reaches comes first (PR #41's review); a keeper
 		// or a quest's giver wakes to serve)
 		// (Heaven's innkeeper keeps a hotel: woken to serve as a keeper is (PR #128's review: at night the hotel was shut))
-		if (T->IsSleeping() && !RDTServes(T->TownRole) && !(InHeaven21() && T->TownRole == ERDTownRole::Innkeeper))
+		if (T->IsSleeping() && !RDTServesNow(T) && !(InHeaven21() && T->TownRole == ERDTownRole::Innkeeper))
 		{
 			bTownSkipSleepers = true; const FString Else = TownInteract(From); bTownSkipSleepers = false;
 			if (!Else.IsEmpty()) return Else;
@@ -1637,7 +1642,8 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		// (the list of 2026-11-22's phase 21: Heaven's shop clerks sell their shop's stock; its innkeeper keeps a hotel)
 		const ARDSection* HvS = InHeaven21() ? GetSection(FIntPoint::ZeroValue) : nullptr;
 		const bool bClerk21 = HvS && T->TownRole == ERDTownRole::Worker && HvS->TownBlds.IsValidIndex(HvS->TownBuildingAt(T->Post)) && HvS->TownBlds[HvS->TownBuildingAt(T->Post)].Kind == TK_Shop;
-		const FName Service = bClerk21 ? FName(TEXT("store")) : (HvS && T->TownRole == ERDTownRole::Innkeeper) ? FName(TEXT("hotel"))
+		// (the list of 2026-12-03b, PR 11: a Heaven keeper away for the night (on its way home, or back) serves nothing: its work is shut)
+		const FName Service = T->bAway23 ? FName() : bClerk21 ? FName(TEXT("store")) : (HvS && T->TownRole == ERDTownRole::Innkeeper) ? FName(TEXT("hotel"))
 		                    : T->TownRole == ERDTownRole::Smith ? FName(TEXT("smith")) : T->TownRole == ERDTownRole::Trader ? FName(TEXT("store")) : T->TownRole == ERDTownRole::Healer ? FName(TEXT("healer"))
 		                    : T->TownRole == ERDTownRole::Priest ? FName(TEXT("temple")) : T->TownRole == ERDTownRole::Keeper ? FName(TEXT("stash")) : NAME_None;
 		// (the list of 2026-11-26: a stand's keeper sells the stand's trade)
@@ -1678,6 +1684,13 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		{
 			if (PlayerCombat) PlayerCombat->ShowMessage(TEXT("The gate is barred: the wilderness beyond is not safe yet (it opens in a later chapter)"));
 			return TEXT("gate");
+		}
+		// (the list of 2026-12-03b, PR 11: shut for the night, its keeper at home (RDList23k.cpp))
+		if (const FString Sh23 = ShutSays23(Near->Kind, Near->Bld); !Sh23.IsEmpty())
+		{
+			TownCount(TEXT("closed23"));
+			if (PlayerCombat) PlayerCombat->ShowMessage(Sh23 + TEXT(" is closed until morning"));
+			return TEXT("closed23");
 		}
 		StoreBld21 = Near->Kind == TS_Counter ? Near->Bld : -1;
 		StoreStall17 = Near->Kind == TS_Stall ? (Near->Bld & 15) : -1;

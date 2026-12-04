@@ -5452,6 +5452,7 @@ def step_heaven21_services():
     its price paid; pictures inside the clinic, the bank and the gear shop"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); yield from wait(1.5)
+    g.set_town_hour(12.0); yield from rwait(2.0)          # (the list of 2026-12-03b, PR 11: at night Heaven's shops and services are shut, their keepers at home)
     faces = {}
     for c in isms(S):
         m = c.get_material(0)
@@ -6290,6 +6291,8 @@ def step_sleep10():
     bed's top, its head beside them at their height), the children too; every sleeper has a bed of its own; in the morning they are up
     where they lay down from"""
     g = G["gen"]; res = {}; quiet(True)
+    # (the list of 2026-12-03b, PR 11: in Heaven its shops', services' and kiosks' keepers sleep in a home's or the hotel's bed, not at their work)
+    st10 = str(g.get_wild_town_state()).split("|"); heaven10 = len(st10) > 1 and st10[1] == "Heaven"; res["heaven"] = heaven10
     h_was = g.get_town_hour(); g.set_town_hour(20.0)
     GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
     while time.time() - t0 < 90.0:
@@ -6319,9 +6322,11 @@ def step_sleep10():
     BC0 = {b["i"]: b["c"] for b in blds()}; not_drawn = 0
     for f in meas:
         t = g.get_townsfolk(f["i"]); m = t.get_component_by_class(unreal.SkeletalMeshComponent); b_ = f["bed"]
+        # (PR 11: in Heaven a keeper's bed is in its night home, not its work: the bed's own building)
+        hb_ = g.get_section(unreal.IntPoint(0, 0)).town_building_at(b_) if heaven10 else f["home"]
         # (from inside its building, 2 m from the bed toward the building's middle (the list of 2026-11-22: a building's interior is hidden
         # unless she is in it, a door is open or a window shows it; from outside its wall the body was not drawn, so not posed))
-        c_ = BC0.get(f["home"], b_); dx, dy = c_.x - b_.x, c_.y - b_.y; n_ = math.hypot(dx, dy) or 1.0
+        c_ = BC0.get(hb_, b_); dx, dy = c_.x - b_.x, c_.y - b_.y; n_ = math.hypot(dx, dy) or 1.0
         yw = math.degrees(math.atan2(-dy, -dx))
         put(V(b_.x + dx / n_ * 200, b_.y + dy / n_ * 200, 0), yaw=yw, z=0.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=yw))
         p0 = m.get_position(); yield from rwait(1.2)
@@ -6331,7 +6336,7 @@ def step_sleep10():
         pv = m.get_socket_location("pelvis"); hd = m.get_socket_location("head")
         q = {"role": f["role"], "mesh": m.get_editor_property("skeletal_mesh_asset").get_name(), "hips_over_top": round(pv.z - f["bed"].z, 1), "head_rise": round(hd.z - pv.z, 1),
              "head_off": round(dist2(hd, pv), 1), "on_bed": round(dist2(pv, f["bed"]), 1), "plays": abs(m.get_position() - p0) > 0.01,
-             "bld": g.get_section(unreal.IntPoint(0, 0)).town_building_at(pv) == f["home"]}
+             "bld": g.get_section(unreal.IntPoint(0, 0)).town_building_at(pv) == hb_}
         poses.append(q)
         if not (3 <= q["hips_over_top"] <= 45 and abs(q["head_rise"]) <= 30 and q["head_off"] >= 35 and q["on_bed"] <= 60 and q["bld"] and q["plays"]): bad.append(q)
     res["poses"] = poses[:12]; res["bad_poses"] = bad[:10]; res["poses_n"] = len(poses); res["poses_not_drawn"] = not_drawn
@@ -6350,6 +6355,8 @@ def step_sleep10():
         sn = f"sleep10_{'b' if want_made else 'a'}"; shot(sn, "1280x720"); shots_.append(sn); yield from rwait(1.2)
     res["shots"] = shots_
     # (PR #41's review: at night F still reaches the smithy's service and a keeper wakes to serve)
+    # (the list of 2026-12-03b, PR 11: in Heaven the gear shop's smith sleeps at home and the shop is shut at night (F there says so, sleep23);
+    # the keeper woken to serve is the hotel's innkeeper, kept awake at its desk, or another keeper who sleeps at its work)
     sp_ = {p["kind"]: p for p in spots()}
     if "smith" in sp_:
         put(sp_["smith"]["at"]); yield from rwait(0.4)
@@ -6360,6 +6367,7 @@ def step_sleep10():
     # (PR #125's work: the check had only ever met traders with no bed))
     L1 = sleep_lines()
     keep = next((f for f in L1["folk"] if f["role"] == "Trader" and f["inbed"]), None) or next((f for f in L1["folk"] if f["role"] in ("Healer", "Priest", "Keeper", "Smith") and f["inbed"]), None)
+    if heaven10: keep = next((f for f in L1["folk"] if f["role"] == "Priest" and f["inbed"]), None)          # (PR 11: Heaven's other keepers are away for the night)
     res["night_keeper"] = keep["role"] if keep else None
     tr = talk_to(keep["role"]) if keep else None; yield from rwait(0.3)
     if tr and keep:
@@ -6375,7 +6383,7 @@ def step_sleep10():
     ok = res["sleepers"] > 0 and res["asleep"] >= 0.9 * res["sleepers"] and res["in_bed"] == res["asleep"] and res["on_sleep_clip"] == res["in_bed"] and res["poses_n"] >= 8 \
         and res["shared_beds"] == 0 and not bad and res["children"]["at_home"] > 0 and res["children"]["in_bed"] >= 0.9 * res["children"]["at_home"] \
         and res["beds"]["given"] == res["beds"]["sleepers"] and res["morning"]["in_bed"] == 0 and res["morning"]["asleep"] == 0 \
-        and "asleep" not in res.get("night_smith_says", "") and (res.get("night_keeper") is None or (res.get("night_trader_in_bed_before") is True and res.get("night_trader_in_bed") is False
+        and "asleep" not in res.get("night_smith_says", "") and (not heaven10 or (res.get("night_smith_f") == "closed23" and "closed until morning" in res.get("night_smith_says", ""))) and (res.get("night_keeper") is None or (res.get("night_trader_in_bed_before") is True and res.get("night_trader_in_bed") is False
         and res.get("night_trader_panel") in ("store", "healer", "temple", "stash", "smith")))
     step_result("sleep10", ok, **res)
 
@@ -14605,7 +14613,7 @@ def step_vendors23():
     try:
         st = str(G["gen"].get_wild_town_state()).split("|")
         if not (len(st) > 3 and st[1] == "Heaven" and st[3] == "1"): yield from to_town("Heaven")
-        refresh(); g = G["gen"]; yield from rwait(3.0)
+        refresh(); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(3.0)          # (PR 11: at night the kiosks are shut, their keepers at home)
         kp = [str(x).split("|") for x in g.get_stall_keepers20()]
         res["keepers"] = len(kp)
         res["towns"] = sorted({k[7] for k in kp if len(k) > 7})
@@ -14668,3 +14676,157 @@ def step_vendors23():
 
 
 STEPS["vendors23"] = step_vendors23
+
+
+# ================================================================================================ the list of 2026-12-03b, PR 11: Heaven's keepers sleep at home
+def keeper_nights23():
+    """GetKeeperNights23: the switch and the counts, each night keeper, every town bed (RD/RDList23k.cpp)"""
+    out = {"head": None, "keepers": [], "beds": []}
+    for l in G["gen"].get_keeper_nights23():
+        p = str(l).split("|")
+        if p[0] == "keeperhome23":
+            out["head"] = {"on": p[1] == "1", "n": int(p[2]), "homed": int(p[3]), "apt_upper": int(p[4]), "apt_ground": int(p[5]), "house_empty": int(p[6]),
+                           "house_lived": int(p[7]), "hotel": int(p[8]), "none": int(p[9])}
+        elif p[0] == "keeper":
+            out["keepers"].append({"i": int(p[1]), "role": p[2], "title": p[3], "work": int(p[4]), "work_kind": p[5], "stall": int(p[6]), "night": int(p[7]),
+                                   "night_kind": p[8], "bed_kind": int(p[9]), "bed": int(p[10]), "storey": int(p[11]), "away": p[12] == "1", "asleep": p[13] == "1",
+                                   "inbed": p[14] == "1", "here": int(p[15]), "walking": p[16] == "1", "at": V(float(p[17]), float(p[18]), float(p[19])),
+                                   "post": V(float(p[20]), float(p[21]), float(p[22])), "bedat": V(float(p[23]), float(p[24]), float(p[25])),
+                                   "back_cm": float(p[26]), "back_how": int(p[27]), "hasbed": p[28] == "1", "puts": int(p[29])})
+        elif p[0] == "bed":
+            out["beds"].append({"i": int(p[1]), "bld": int(p[2]), "kind": p[3], "at_bld": int(p[4]), "made": p[5] == "1", "taken": int(p[6]), "at": V(float(p[7]), float(p[8]), float(p[9]))})
+    return out
+
+
+KEEPER23_WORK = ("store", "shop", "storehouse", "smithy", "healer")
+def step_sleep23():
+    """the list of 2026-12-03b, PR 11: "in heaven, there are often shops with sleeping bags inside the shop. instead of sleeping inside the shop
+    when it's dark, the vendor should walk to a house, apartment, or hotel and sleep inside one of the rooms there" (RD/RDList23k.cpp,
+    rd.KeeperHome23). In Heaven: the keepers of the market, the shops, the bank, the gear shop, the clinic and the square's twelve kiosks each
+    given a night home's bed (an apartment's upper unit first, a house, the hotel); at closing (19:00, the game 4 times as fast) they walk
+    there by the town's path; at 23:00 no bed or bedroll in any of those buildings nor within 3 m of a kiosk's keeper's post, every such keeper
+    asleep in its bed in a home or the hotel (the building the bed stands in, a home's or the hotel's); F at a shop's counter and at a kiosk says
+    it is closed until morning (no panel); the hotel's innkeeper awake and serving (F opens the hotel); at half past six they walk back, and at
+    8:00 every one has stood within 1.5 m of its post (the ones with no work round still there) and F at the counter trades again. A picture of
+    a keeper asleep in an apartment's bed."""
+    g = G["gen"]; res = {}; quiet(True); h_was = None; shots_ = []
+    try:
+        S = yield from heaven16_in(); refresh(); g = G["gen"]; S = section(); h_was = g.get_town_hour()
+        g.set_town_hour(12.0); yield from rwait(3.0)
+        K0 = keeper_nights23(); res["head"] = K0["head"]
+        B_ = {b["i"]: b for b in blds()}
+        work_blds = {b["i"] for b in B_.values() if b["kind"] in KEEPER23_WORK}
+        res["keepers_by_work"] = {}
+        for k in K0["keepers"]: w_ = "kiosk" if k["stall"] >= 0 else k["work_kind"]; res["keepers_by_work"][w_] = res["keepers_by_work"].get(w_, 0) + 1
+        # (the night homes: their kinds, a home's or the hotel's)
+        res["night_kinds"] = sorted({k["night_kind"] for k in K0["keepers"]})
+        # ---- closing: the walk home, the game 4 times as fast, until every one stands in its night home (3 minutes at most)
+        g.set_town_hour(19.05); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time(); left = None
+        while time.time() - t0 < 180.0:
+            yield from rwait(2.0)
+            K = keeper_nights23()["keepers"]
+            left = [k for k in K if k["night"] >= 0 and (k["walking"] or k["here"] != k["night"])]
+            if not left: break
+            if g.get_town_hour() > 20.8: g.set_town_hour(20.0)          # (the walk measured, not the night: kept before 21:00)
+        res["walk_home_s"] = round(time.time() - t0, 1); res["not_home"] = [[k["role"], k["title"], k["walking"], k["here"], k["night"]] for k in (left or [])][:8]
+        # ---- 23:00
+        g.set_town_hour(23.0); yield from rwait(2.0); GS.set_global_time_dilation(G["w"], 1.0); yield from rwait(2.0)
+        K = keeper_nights23(); ks = K["keepers"]
+        res["night"] = {"keepers": len(ks), "homed": sum(1 for k in ks if k["night"] >= 0), "asleep": sum(1 for k in ks if k["asleep"]),
+                        "in_bed": sum(1 for k in ks if k["inbed"]), "away": sum(1 for k in ks if k["away"]), "put_inside": sum(k["puts"] for k in ks)}
+        res["bed_kinds"] = {}
+        for k in ks: res["bed_kinds"][str(k["bed_kind"])] = res["bed_kinds"].get(str(k["bed_kind"]), 0) + 1
+        res["upper_storey_beds"] = sum(1 for k in ks if k["storey"] > 0)
+        # (each keeper's bed: in a home or the hotel, by the building it stands in, and the keeper in it there)
+        res["bad_keepers"] = [[k["role"], k["title"], k["night_kind"], B_.get(k["here"], {}).get("kind"), k["asleep"], k["inbed"], k["hasbed"]] for k in ks
+                              if not (k["night"] >= 0 and k["hasbed"] and k["inbed"] and k["asleep"] and k["here"] == k["night"] and B_.get(k["here"], {}).get("kind") in ("home", "tavern"))][:10]
+        # (no bed or bedroll in a shop's, the market's, the bank's, the gear shop's or the clinic's building, nor at a kiosk's keeper's post)
+        res["beds_at_work"] = [[b["i"], b["kind"], B_.get(b["at_bld"], {}).get("kind"), b["made"]] for b in K["beds"] if b["bld"] in work_blds or b["at_bld"] in work_blds][:8]
+        kiosk_posts = [k["post"] for k in ks if k["stall"] >= 0]
+        res["kiosk_keepers"] = len(kiosk_posts)
+        res["beds_at_kiosks"] = [[b["i"], round(min(dist2(b["at"], p_) for p_ in kiosk_posts))] for b in K["beds"] if kiosk_posts and min(dist2(b["at"], p_) for p_ in kiosk_posts) < 300.0][:8]
+        res["bedrolls_outdoors"] = sum(1 for b in K["beds"] if b["made"] and b["bld"] < 0)
+        # ---- F at a shop's counter (and the market's): closed until morning, no panel
+        P = spots()
+        shut = []
+        for sp in [p for p in P if p["kind"] == "counter" and B_.get(p["bld"], {}).get("kind") in ("shop", "store")][:4]:
+            put(sp["at"], z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            said = str(g.describe_nearest(G["pawn"].get_actor_location())); f_ = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.3)
+            shut.append({"bld": sp["bld"], "kind": B_.get(sp["bld"], {}).get("kind"), "said": said, "f": f_, "panel": str(g.get_town_panel()) if g.is_town_panel_open() else ""})
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+        res["counters_night"] = shut
+        # ---- F at a kiosk: closed until morning
+        st = stalls17(); kio = []
+        for s in st[:3]:
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            put(V(s["at"].x + f_.x * 170.0, s["at"].y + f_.y * 170.0, s["at"].z), yaw=s["yaw"] + 180.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            said = str(g.describe_nearest(G["pawn"].get_actor_location())); fr = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.3)
+            kio.append({"trade": s["trade"], "said": said, "f": fr, "panel": str(g.get_town_panel()) if g.is_town_panel_open() else ""})
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+        res["kiosks_night"] = kio
+        # ---- the hotel serves: its innkeeper awake, F at him opens the hotel
+        inn = None
+        t_ = talk_to("Innkeeper")
+        if t_:
+            stop21(); yield from rwait(0.3)
+            ti = g.get_townsfolk(t_["i"])
+            inn = {"asleep": bool(ti.is_sleeping()), "in_bed": bool(ti.is_in_bed()), "f": str(g.interact_nearest(G["pawn"].get_actor_location()))}
+            yield from rwait(0.3); inn["panel"] = str(g.get_town_panel()) if g.is_town_panel_open() else ""
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+        res["innkeeper"] = inn
+        # ---- a picture: a keeper asleep in an apartment's bed (an upper unit's if one is), from inside, 2 m off toward its building's middle
+        kp = next((k for k in ks if k["inbed"] and k["night_kind"] == "home" and k["storey"] > 0), None) or next((k for k in ks if k["inbed"]), None)
+        if kp:
+            bd = next((b for b in K["beds"] if b["i"] == kp["bed"]), None)
+            b_ = bd["at"] if bd else kp["bedat"]; c_ = B_.get(kp["night"], {}).get("c", b_)
+            dx, dy = c_.x - b_.x, c_.y - b_.y; n_ = math.hypot(dx, dy) or 1.0; yw = math.degrees(math.atan2(-dy, -dx))
+            put(V(b_.x + dx / n_ * 200, b_.y + dy / n_ * 200, 0), yaw=yw, z=b_.z); G["pawn"].get_movement_component().stop_movement_immediately()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=yw)); yield from rwait(1.5)
+            shot("sleep23_keeper", "1280x720"); shots_.append("sleep23_keeper"); yield from rwait(1.2)
+            res["pictured"] = [kp["role"], kp["title"], kp["night_kind"], kp["storey"]]
+        # ---- half past six: the walk back, the game 4 times as fast, until none is away (3 minutes at most); then 8:00
+        g.set_town_hour(6.55); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time(); away = None
+        while time.time() - t0 < 180.0:
+            yield from rwait(2.0)
+            away = [k for k in keeper_nights23()["keepers"] if k["away"]]
+            if not away: break
+            if g.get_town_hour() > 7.8: g.set_town_hour(7.0)          # (the walk measured: kept before 8:00, when an hour's jump would put them there)
+        res["walk_back_s"] = round(time.time() - t0, 1); res["still_away"] = [[k["role"], k["title"], k["walking"], round(dist2(k["at"], k["post"]))] for k in (away or [])][:8]
+        GS.set_global_time_dilation(G["w"], 1.0); g.set_town_hour(8.0); yield from rwait(2.0)
+        K8 = keeper_nights23()["keepers"]
+        res["morning"] = {"keepers": len(K8), "away": sum(1 for k in K8 if k["away"]), "asleep": sum(1 for k in K8 if k["asleep"]), "in_bed": sum(1 for k in K8 if k["inbed"]),
+                          "back_how": {str(h): sum(1 for k in K8 if k["back_how"] == h) for h in (1, 2, 3)}}
+        res["morning_far"] = [[k["role"], k["title"], k["back_cm"], round(dist2(k["at"], k["post"]))] for k in K8
+                              if k["night"] >= 0 and (k["back_cm"] < 0 or k["back_cm"] > 150.0 or (k["role"] != "Smith" and dist2(k["at"], k["post"]) > 150.0))][:10]
+        # (open again: F at the first counter tried trades)
+        if shut:
+            sp = next(p for p in P if p["kind"] == "counter" and p["bld"] == shut[0]["bld"])
+            put(sp["at"], z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.4)
+            res["counter_morning"] = {"said": str(g.describe_nearest(G["pawn"].get_actor_location())), "f": str(g.interact_nearest(G["pawn"].get_actor_location()))}
+            yield from rwait(0.3); res["counter_morning"]["panel"] = str(g.get_town_panel()) if g.is_town_panel_open() else ""
+            if g.is_town_panel_open(): g.close_town_panel(); yield from rwait(0.3)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            GS.set_global_time_dilation(G["w"], 1.0)
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+            if h_was is not None: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    res["shots"] = shots_
+    hd = res.get("head") or {}; nt = res.get("night", {}); mo = res.get("morning", {})
+    ok = ("error" not in res and hd.get("on") and hd.get("n", 0) >= 12 and hd.get("none", 1) == 0 and res.get("kiosk_keepers", 0) >= 1
+          and set(res.get("night_kinds", [])) <= {"home", "tavern"}
+          and nt.get("keepers", 0) == hd.get("n") and nt.get("in_bed", 0) == nt.get("keepers") and nt.get("asleep", 0) == nt.get("keepers") and not res.get("bad_keepers")
+          and not res.get("beds_at_work") and not res.get("beds_at_kiosks")
+          and res.get("counters_night") and all("closed until morning" in c["said"] and c["f"] == "closed23" and not c["panel"] for c in res["counters_night"])
+          and res.get("kiosks_night") and all("closed until morning" in c["said"] and c["f"] == "closed23" and not c["panel"] for c in res["kiosks_night"])
+          and res.get("innkeeper") and not res["innkeeper"]["asleep"] and res["innkeeper"]["panel"] == "hotel"
+          and mo.get("keepers", 0) == hd.get("n") and mo.get("away", 1) == 0 and mo.get("asleep", 1) == 0 and mo.get("in_bed", 1) == 0 and not res.get("morning_far")
+          and res.get("counter_morning", {}).get("panel") == "store")
+    step_result("sleep23", bool(ok), **res)
+
+
+STEPS["sleep23"] = step_sleep23
