@@ -209,7 +209,9 @@ if "clips" in STEPS:
         found = node_types(ag, "Block2H")
         ev_type = next((x for x in found if "Evaluat" in x), None) or next((x for x in found if "AS_Warrior3_Block2H" in x and "Play" not in x and "Get" not in x), None)
         get_type = next((x for x in found if "Get" in x), None) or next((x for x in found if "Variables" in x), None)
-        bls = [x for q in ("Blend Poses by bool", "by bool", "BlendListByBool") for x in node_types(ag, q)]
+        # (5.9's palette names it "Animation|Blends|BlendPosesbybool": no spaces, found under its category with a trailing pipe)
+        bls = [x for x in node_types(ag, "Animation|Blends|") if x.endswith("BlendPosesbybool")]
+        bls += [x for q in ("Blend Poses by bool", "by bool", "BlendListByBool") for x in node_types(ag, q) if x not in bls]
         bl_type = next((x for x in bls if "Blend" in x), None)
         REPORT.append(f"node types for Block2H {found}; blend by bool {bls}")
         print("964 node types", found, bls)
