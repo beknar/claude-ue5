@@ -753,6 +753,30 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward2") int32 BlockedHits = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward2") float LastShieldShare = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward2") float LastShieldWear = 0.f;
+	/** the list of 2026-12-05, PR 3 (RDList24c.cpp): the two-handed guard. Her drawn weapon a two-handed sword (its type), not a
+	 *  spell, no torch in her hand */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsTwoHandDrawn24() const;
+	/** she could guard with it now (rd.Block2H24, a hero of BlockHeroes2H, a two-handed sword drawn, no shield in her hand) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool CanGuard2H24() const;
+	/** the block under way is the two-handed guard (tests) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsGuard2H24() const { return bBlocking && bGuard2H24; }
+	/** blows guarded with the sword, the share and what the guard took of the last, the sword's wear it cost (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 GuardBlows24 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardShare24 = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardTook24 = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardWear24 = 0.f;
+	/** what she blocks with, for her lines: "shield" or "guard" */
+	FString BlockWord24() const { return bBlocking && bGuard2H24 ? FString(TEXT("guard")) : FString(TEXT("shield")); }
+private:
+	bool bGuard2H24 = false;
+	float GuardWearCarry24 = 0.f;
+	/** she may block now with what she holds: a shield of BlockHeroes' or the two-handed guard */
+	bool CanBlockNow24() const;
+	/** the guard's share off a blow (ApplyDamage, after her armour), the sword's wear */
+	void GuardBlow24(float& Amount);
+	/** her AnimBP's bool Block2H set (false when it has none) */
+	bool SetAnimBlock2H24(bool bOn);
+public:
 	/** a slash put on a weapon of hers (her list's Index), the one there before back in her pack (false: not hers to put on) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Mistward2") bool ApplySlash(FName Slash, int32 Index);
 	/** the slash on a weapon taken off, back into her pack */

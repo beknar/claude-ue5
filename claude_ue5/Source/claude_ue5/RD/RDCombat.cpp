@@ -609,7 +609,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	Amount *= 1.f - FMath::Clamp(GetArmour() + GetSkinBonus() + GetBlessArmour() + GetResistBuff14() + GetSocketBonus16(TEXT("guard")) + GetCharm16(TEXT("guard")), 0.f, 0.95f);          // (the caves: a white stone)          // (the list of 2026-11-16: an elixir's or a meal's resistance)
 	// (mistward: her shield takes its share of what is left, and wears by what it took; the third list: blocking with it, a
 	// share more, and it wears BlockWear times as fast)
-	LastShieldTook = 0.f;
+	LastShieldTook = 0.f; LastGuardTook24 = 0.f;
 	if (IsShieldInHand())
 	{
 		const bool bBlock = bBlocking && Generator && Generator->HeroBlocks();
@@ -620,6 +620,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 		if (bBlock) ++BlockedHits;
 		if (Took > 0.f) { ++ShieldBlocks; WearDownShield(LastShieldWear); }
 	}
+	else if (bBlocking && bGuard2H24 && Generator) GuardBlow24(Amount);          // (the list of 2026-12-05: the two-handed guard)
 	LastBlowTaken = Amount;
 	WearDownArmour();             // (level 5: the blow reached her: her armour loses 1 of its durability)
 	Health = FMath::Max(0.f, Health - Amount);
@@ -643,7 +644,9 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	const FRDWeaponDef* W = Weapon();
 	if (Health <= 0.f) { Fall(); return; }
 	// a flinch, unless she is in the middle of a swing or flinched a moment ago
-	if (AI && W && W->GetHit && AttackTime < 0.f && Now > StaggerUntil)
+	// (the list of 2026-12-05: no flinch over a block held as a paused clip (the Warlock's guard): played on the same slot it
+	// ended the held pose while she still guarded)
+	if (AI && W && W->GetHit && AttackTime < 0.f && Now > StaggerUntil && !(bBlocking && BlockMontage.IsValid()))
 	{
 		AI->PlaySlotAnimationAsDynamicMontage(W->GetHit, RDCombatSlot, 0.08f, 0.2f, 1.4f, 1, -1.f, 0.f);
 		StaggerUntil = Now + 1.2f;
@@ -844,7 +847,8 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 	if (Generator->bQuickSlots && (Generator->Weapons.Num() != LastWeaponCount || WeaponSig() != LastWeaponSig)) FillQuickSlots();
 	if (bHeldOn && Now >= HeldUntil) { bHeldOn = false; UpdateWalkSpeed(); }       // (mistward: the snare lets go)
 	// (the third list: a block ends with the shield gone from her hand, a swing begun or a fall, scripted or not (one rule))
-	if (bBlocking && (bDead || !IsShieldInHand() || AttackTime >= 0.f)) SetBlocking(false);
+	// (the list of 2026-12-05: the guard ends with the two-handed sword gone from her hands)
+	if (bBlocking && (bDead || (bGuard2H24 ? !CanGuard2H24() : !IsShieldInHand()) || AttackTime >= 0.f)) SetBlocking(false);
 	TickBlockLayer();
 	if (bDead)
 	{
@@ -883,7 +887,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 						bHeld24 = QuickChosenAttack24(PC, true) || bAbilityPressHeld;
 					}
 					if ((bAtkKeys && !bHeld24) || (bDrawnSpell && PC->IsInputKeyDown(EKeys::E))) StartAttack();
-					else if (GetAlongsideSpell() >= 0 && (PC->IsInputKeyDown(EKeys::RightMouseButton) || PC->IsInputKeyDown(EKeys::E) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top)
+					else if (GetAlongsideSpell() >= 0 && ((!CanGuard2H24() && PC->IsInputKeyDown(EKeys::RightMouseButton)) || PC->IsInputKeyDown(EKeys::E) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top)
 						|| PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.5f)) StartSpell();
 				}
 			}
@@ -2395,8 +2399,10 @@ void URDCombatComponent::TickCasterInput(const APlayerController* PC)
 	const bool bDrawnSpell = Weapon() && Weapon()->bSpell;
 	const bool bAlongside = GetAlongsideSpell() >= 0;
 	// (a hero who blocks holds LB for it: it is not her spell key)
-	const bool bBlocker = Generator && Generator->HeroBlocks();
-	const bool bSpellKey = PC->IsInputKeyDown(EKeys::RightMouseButton) || PC->IsInputKeyDown(EKeys::E) || (!bBlocker && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
+	// (the list of 2026-12-05: and a hero who can guard with her two-handed sword now holds the right mouse button for it: E casts)
+	const bool bGuards = CanGuard2H24();
+	const bool bBlocker = Generator && (Generator->HeroBlocks() || bGuards);
+	const bool bSpellKey = (!bGuards && PC->IsInputKeyDown(EKeys::RightMouseButton)) || PC->IsInputKeyDown(EKeys::E) || (!bBlocker && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
 	// (the list of 2026-11-16, item 20: a potion or food made ready on the bar is used by the attack, its press no blow)
 	// (the list of 2026-12-05, PR 2: the bar's chosen slot (rd.QuickCursor24) first: a weapon drawn, a thing used, no blow)
 	// (its press held is no blow until let go, whatever bQuickUse14 says (QuickItemAttack lets it go only under it))

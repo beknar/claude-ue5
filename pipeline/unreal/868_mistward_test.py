@@ -141,6 +141,12 @@ The list of 2026-12-05 (docs/improvements24.txt), PR 1 (962, RD/RDList24a.cpp):
   usurper24 tier 2 opened by the share, the debug open and a restore, PlaceBoss reached again: one tier boss and its mark, the
            usurper's own mark and title, no slash, boss count or boss's gold for it
   table24  pushed at a prep table with food she stops at its face
+The list of 2026-12-05, PR 3 (964, RD/RDList24c.cpp):
+  block24  the two-handed guard: the Warrior with a two-handed sword drawn holds the right mouse button: guarding, a blow from a
+           monster before her takes BlockShare2H less than one unguarded, her slung shield not worn, the sword worn BlockWear2H,
+           GUARD on her status line; both palms within 4 cm of the drawn sword's hilt line (the bones against the weapon's
+           component and 854's frame), the blade between her and the foe; let go, no guard. The Warlock the same for the share
+           and her held clip (BlockClip2H); rd.Block2H24 0: no guard. Pictures
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -10944,6 +10950,152 @@ def step_table24():
 
 
 STEPS.update({"prison24": step_prison24, "doors24": step_doors24, "pad24": step_pad24, "bossport24": step_bossport24, "usurper24": step_usurper24, "table24": step_table24})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 3
+FRAMES24 = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json"), encoding="utf-8"))["weapons"]
+
+
+def guard24(hero):
+    """one hero's guard: a two-handed sword drawn, a monster 3 m before her, a blow unguarded and one guarded (RMB held), the
+    palms against the hilt's line, the blade against the line to the foe, the status line; returns the record"""
+    APE = unreal.AnimPoseExtensions; SP = unreal.AnimPoseSpaces.WORLD
+    c = yield from restart(hero); g = G["gen"]; res = {"hero": hero}
+    held = False
+    try:
+        put(g.get_start_room_center(), 0.0); yield from wait(0.3)
+        # (a slung shield: the guard must not wear it)
+        c.add_item("Kite Shield", 1); c.wear_shield("Kite Shield")
+        names0 = [str(w.name) for w in g.get_editor_property("weapons")]
+        two = [it for it in g.get_editor_property("items") if "WEAPON" in str(it.kind) and any(str(f.hero) == hero and "two handed" in str(f.weapon.weapon_type).lower() for f in it.weapon_fits)]
+        res["two_handed_items"] = [str(it.name) for it in two]
+        if not two: res["error"] = "no two-handed sword fits her here"; return res
+        c.add_item(str(two[0].name), 1); yield from wait(0.3)
+        ws = list(g.get_editor_property("weapons"))
+        wi = next((i for i, w in enumerate(ws) if "two handed" in str(w.weapon_type).lower()), -1)
+        res["weapon"] = str(ws[wi].name) if wi >= 0 else None
+        if wi < 0: res["error"] = "the sword did not join her weapons"; return res
+        c.select_weapon(wi); yield from wait(0.6)
+        res["drawn"] = {"two_handed": c.is_two_hand_drawn24(), "can_guard": c.can_guard2h24(), "shield_in_hand": c.is_shield_in_hand()}
+        foe = None
+        ms = [m for m in g.get_monsters() if alive(m)]
+        if ms:
+            foe = ms[0]; p0 = G["pawn"].get_actor_location(); f0 = G["pawn"].get_actor_forward_vector()
+            foe.set_actor_location(V(p0.x + f0.x * 300, p0.y + f0.y * 300, p0.z), False, True)
+        res["foe"] = foe is not None
+        def blow(tag):
+            c.set_health(c.get_max_health()); h0 = c.get_health(); sw0 = c.get_shield_wear("Kite Shield"); ww0 = c.get_weapon_wear(wi)
+            c.apply_damage(40.0, foe); yield from wait(0.1)
+            res[tag] = {"lost": round(h0 - c.get_health(), 2), "shield_lost": round(sw0 - c.get_shield_wear("Kite Shield"), 3),
+                        "sword_lost": round(ww0 - c.get_weapon_wear(wi), 3), "guard_share": round(c.last_guard_share24, 3), "guard_took": round(c.last_guard_took24, 2),
+                        "shield_took": round(c.last_shield_took, 2)}
+        yield from blow("plain")
+        # (the right mouse button held, as the mouse sends it)
+        why = str(g.slate_key(key("RightMouseButton"), True)); held = True; yield from rwait(1.0)
+        res["refused"] = why; res["blocking"] = c.is_blocking(); res["guard"] = c.is_guard2h24()
+        res["status"] = [str(l) for l in c.get_buff_lines() if "GUARD" in str(l) or "BLOCKING" in str(l)]
+        body = G["pawn"].get_editor_property("mesh")
+        ai = body.get_anim_instance()
+        res["montage"] = bool(ai and ai.is_any_montage_playing())
+        res["layer"] = round(c.get_block_layer(), 2)
+        # (the palms: each hand's palm point (the grips' own: 6.5 cm past the wrist along the forearm, 2.5 cm under, in her
+        # reference pose) carried by the hand bone as posed, against the drawn sword's hilt line (854's frame on its component))
+        skel = body.get_editor_property("skeletal_mesh_asset").get_editor_property("skeleton")
+        ref = APE.get_reference_pose(skel)
+        palm_local = {}
+        for s in "rl":
+            h = APE.get_bone_pose(ref, f"hand_{s}", SP); lo = APE.get_bone_pose(ref, f"lowerarm_{s}", SP)
+            fore = (h.translation - lo.translation).normal()
+            palm_local[s] = h.inverse_transform_location(h.translation + fore * 6.5 + V(0, 0, -2.5))
+        fr = next((v for k, v in FRAMES24.items() if "".join(ch for ch in k.lower() if ch.isalnum()) == "".join(ch for ch in res["weapon"].lower() if ch.isalnum())), None)
+        res["frame"] = bool(fr)
+        wm = c.get_weapon_mesh()
+        samples = []
+        t0 = time.time()
+        while time.time() - t0 < 1.0 and fr and wm:
+            wt = wm.get_world_transform(); o = wt.transform_location(V(*fr["origin"])); x = wt.transform_direction(V(*fr["x"])).normal()
+            row = {}
+            for s in "rl":
+                p = body.get_socket_transform(f"hand_{s}", unreal.RelativeTransformSpace.RTS_WORLD).transform_location(palm_local[s])
+                d = p - o; al = d.dot(x); row[s] = (round((d - x * al).length(), 2), round(al, 1))
+            # (the blade, from its guard to its tip, against the line from her chest to the foe: its nearest point ahead of her)
+            if foe:
+                ch_ = body.get_socket_location("spine_03"); q = foe.get_actor_location(); q = V(q.x, q.y, ch_.z); u = (q - ch_).normal(); L_ = (q - ch_).length()
+                best = None
+                for k in range(11):
+                    bp = o + x * (fr["grip_from_guard"] + fr["blade_len"] * k / 10.0); dd = bp - ch_; f_ = dd.dot(u)
+                    if 15.0 < f_ < L_:
+                        lat = (dd - u * f_).length()
+                        if best is None or lat < best[0]: best = (round(lat, 1), round(f_, 1))
+                row["blade"] = best
+            samples.append(row); yield
+        if fr and wm:
+            # (the drawn sword's hilt in her right hand bone's frame, and the palm point there: to check the clip's assumed grip
+            # (warrior3_block2h.py: the hilt's line through the right palm point) against the game's own)
+            ht = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD); wt = wm.get_world_transform()
+            o_l = ht.inverse_transform_location(wt.transform_location(V(*fr["origin"])))
+            x_l = ht.inverse_transform_direction(wt.transform_direction(V(*fr["x"])).normal()).normal()
+            res["hilt_in_hand_r"] = {"origin": [round(o_l.x, 2), round(o_l.y, 2), round(o_l.z, 2)], "x": [round(x_l.x, 3), round(x_l.y, 3), round(x_l.z, 3)],
+                                     "palm_r": [round(palm_local["r"].x, 2), round(palm_local["r"].y, 2), round(palm_local["r"].z, 2)],
+                                     "attach": str(wm.get_attach_socket_name())}
+        if samples:
+            res["palm_r_cm"] = max(r["r"][0] for r in samples); res["palm_l_cm"] = max(r["l"][0] for r in samples)
+            res["palm_along_cm"] = {"r": samples[-1]["r"][1], "l": samples[-1]["l"][1]}
+            bl = [r.get("blade") for r in samples if r.get("blade")]
+            res["blade_to_foe_line_cm"] = max(b[0] for b in bl) if len(bl) == len(samples) else None
+            res["blade_ahead_cm"] = bl[-1][1] if bl else None
+        yield from blow("guarded"); yield from rwait(0.3)
+        # (the held pose kept through the blow: a flinch on the same slot ended the Warlock's held clip)
+        res["montage_after_blow"] = bool(ai and ai.is_any_montage_playing()); res["layer_after_blow"] = round(c.get_block_layer(), 2)
+        res["swing_refused"] = not c.start_attack()
+        yw = G["pawn"].get_actor_rotation().yaw
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=yw + 180.0)); yield from rwait(0.8)
+        shot(f"block24_{hero}_front", "1280x720"); yield from rwait(0.8)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=yw + 135.0)); yield from rwait(0.8)
+        shot(f"block24_{hero}_three_quarter", "1280x720"); yield from rwait(0.8)
+        g.slate_key(key("RightMouseButton"), False); held = False; yield from rwait(0.5)
+        res["after_release"] = c.is_blocking()
+        # (the switch off: the right mouse button held is no guard)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Block2H24 0")
+        try:
+            g.slate_key(key("RightMouseButton"), True); held = True; yield from rwait(0.5); res["switch_off_blocking"] = c.is_blocking()
+        finally:
+            g.slate_key(key("RightMouseButton"), False); held = False
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Block2H24 1")
+        yield from rwait(0.3)
+    finally:
+        if held: g.slate_key(key("RightMouseButton"), False)
+    return res
+
+
+def step_block24():
+    """the two-handed guard for the Warrior (her AnimBP's Block2H under the block layer) and the Warlock (her held clip)"""
+    quiet(True); res = {}
+    try:
+        for hero in ("Warrior", "Warlock"): res[hero] = yield from guard24(hero)
+    finally:
+        quiet(False)
+    g = G["gen"]
+    share = g.get_editor_property("block_share2h"); wear = g.get_editor_property("block_wear2h")
+    res["rules"] = {"heroes": [str(h) for h in g.get_editor_property("block_heroes2h")], "share": share, "wear": wear,
+                    "shield_heroes": [str(h) for h in g.get_editor_property("block_heroes")]}
+    def common(r):
+        p_, b_ = r.get("plain") or {}, r.get("guarded") or {}
+        return (not r.get("error") and not r.get("refused") and r.get("blocking") and r.get("guard") and r["drawn"]["two_handed"] and not r["drawn"]["shield_in_hand"]
+                and p_.get("lost", 0) > 0 and abs(b_.get("lost", 0) / max(p_["lost"], 1e-3) - (1.0 - share)) < 0.02 and abs(b_.get("guard_share", 0) - share) < 0.005
+                and b_.get("shield_lost") == 0 and p_.get("shield_lost") == 0 and b_.get("shield_took") == 0 and abs(b_.get("sword_lost", 0) - wear) < 0.01
+                and any(f"GUARD +{share * 100:.0f}%" in s for s in r.get("status", [])) and r.get("swing_refused") and not r.get("after_release")
+                and not r.get("switch_off_blocking"))
+    w, k = res["Warrior"], res["Warlock"]
+    ok_w = (common(w) and w.get("frame") and w.get("palm_r_cm") is not None and w["palm_r_cm"] < 4.0 and w["palm_l_cm"] < 4.0
+            and w.get("blade_to_foe_line_cm") is not None and w["blade_to_foe_line_cm"] < 25.0 and w.get("layer", 0) > 0.9)
+    ok_k = common(k) and k.get("montage") and k.get("montage_after_blow")
+    res["heroes_ok"] = {"Warrior": bool(ok_w), "Warlock": bool(ok_k)}
+    ok = ok_w and ok_k and res["rules"]["shield_heroes"] == ["Warrior"] and sorted(res["rules"]["heroes"]) == ["Warlock", "Warrior"]
+    step_result("block24", ok, **res)
+
+
+STEPS["block24"] = step_block24
 
 
 def run():

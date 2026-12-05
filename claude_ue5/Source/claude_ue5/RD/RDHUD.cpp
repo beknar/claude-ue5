@@ -505,9 +505,11 @@ void ARDHUD::DrawCombat(float Sc)
 			if (bIcon) UI.Fit(Ic, S0 + FVector2D(10.f * Sc, 8.f * Sc), FVector2D(S0.X + 6.f * Sc + Iw, S1.Y - 8.f * Sc), bOn ? FLinearColor::White : FLinearColor(0.7f, 0.7f, 0.7f));
 			const FLinearColor Tc = bOn ? FLinearColor::White : FLinearColor(0.72f, 0.70f, 0.66f);
 			// (its key: the one that draws it, or casts it when it is cast alongside; on the gamepad the button it is used with)
-			FString Key = Wp.bAlongside ? FString(TEXT("RMB / E")) : I < 3 ? FString::Printf(TEXT("%d"), I + 1) : FString(TEXT("wheel"));
+			// (the list of 2026-12-05: with a two-handed sword drawn the Warlock guards on the right mouse button and LB: E casts)
+			const bool bGuards = Cb->CanGuard2H24();
+			FString Key = Wp.bAlongside ? FString(bGuards ? TEXT("E") : TEXT("RMB / E")) : I < 3 ? FString::Printf(TEXT("%d"), I + 1) : FString(TEXT("wheel"));
 			// (a hero who blocks holds LB for it: her spells are RB alone (the PR review's find))
-			const bool bLbBlocks = Gen->HeroBlocks();
+			const bool bLbBlocks = Gen->HeroBlocks() || bGuards;
 			if (bPad) Key = (Wp.bAlongside && !bLbBlocks) ? FString(TEXT("LB")) : (Wp.bSpell && Cb->GetAlongsideSpell() < 0 && !bLbBlocks) ? FString(TEXT("LB / RB")) : FString(TEXT("RB"));
 			if (bPad && Gen->bRogueControls) Key = bOn ? FString(TEXT("RB")) : FString(TEXT("Y"));      // (the rogue: Y draws it, RB uses it)
 			UI.Text(Key, bOn ? FLinearColor(1.f, 0.82f, 0.35f) : Tc, S0.X + 7.f * Sc, S0.Y + 4.f * Sc, Small, Sc, ERDType::Title);
