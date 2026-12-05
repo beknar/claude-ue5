@@ -2940,6 +2940,9 @@ public:
 	/** the list of 2026-12-05, PR 5 (RDList24e.cpp): the lifts' landings and the row before their doors kept clear on every floor (rd.TowerLift24):
 	 *  a colliding piece whose footprint reaches into them is refused (TowerPiece24), each refusal recorded */
 	bool TowerLiftKept24(FName Name, const FVector& At, float Yaw) const;
+	/** how far out of the core's face the kept cells reach (cm): 2 m, or the landing's cell alone while a reception desk that fits nowhere else
+	 *  is laid (PR 5's run: the desk fitted no place off the 2 m) */
+	float TowerKeepDepth24 = 200.f;
 	TArray<FString> TowerKeep24;
 	/** a tower's datacentre rack piece by a hash: one of 966's machines (Tower.ServerRack24_<n>) when laid, else Tower.ServerRack */
 	FName TowerRackPiece24(uint32 H) const;

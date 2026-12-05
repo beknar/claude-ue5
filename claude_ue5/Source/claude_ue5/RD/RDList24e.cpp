@@ -76,13 +76,13 @@ FName ARDDungeonGenerator::TowerRackPiece24(uint32 H) const
 // ================================================================================================ the tower's lifts kept clear
 /** the cells kept before the lifts' doors: from the core's east face (the lifts' doors, BuildTower24's lifts) 2 m out, across both door rows
  *  (C0 + 1 the express's, C0 + 2 lift A's); the cells' edges as TowerCell24 lays them (cell I's middle at (I + 0.5) C - W / 2) */
-static FBox2D RDL24eTowerKeep(int32 N, float C)
+static FBox2D RDL24eTowerKeep(int32 N, float C, float Depth)
 {
 	const int32 C0 = N / 2 - 2, C1 = N / 2 + 1;
 	const float W = N * C;
 	auto Edge = [&](float I) { return (I + 1.f) * C - W * 0.5f; };          // (TowerCell24(I + 0.5)'s coordinate)
 	const float X0 = Edge((float)C1);
-	return FBox2D(FVector2D(X0 - 5.f, Edge((float)C0)), FVector2D(X0 + 200.f, Edge((float)(C0 + 2))));
+	return FBox2D(FVector2D(X0 - 5.f, Edge((float)C0)), FVector2D(X0 + Depth, Edge((float)(C0 + 2))));
 }
 
 bool ARDDungeonGenerator::TowerLiftKept24(FName Name, const FVector& At, float Yaw) const
@@ -90,7 +90,7 @@ bool ARDDungeonGenerator::TowerLiftKept24(FName Name, const FVector& At, float Y
 	if (!RDTowerLift24On()) return false;
 	const FRDPiece* P = TowerPieces24.Find(Name);
 	if (!P) return false;
-	const FBox2D Keep = RDL24eTowerKeep(TowerCells24, TowerCellSize24);
+	const FBox2D Keep = RDL24eTowerKeep(TowerCells24, TowerCellSize24, TowerKeepDepth24);
 	const FVector Fw = FRotator(0.f, Yaw, 0.f).Vector();
 	const FVector2D H(FMath::Abs(Fw.X) * P->Size.X + FMath::Abs(Fw.Y) * P->Size.Y, FMath::Abs(Fw.Y) * P->Size.X + FMath::Abs(Fw.X) * P->Size.Y);
 	const FVector2D Half = H * 0.5f - FVector2D(2.f);
@@ -104,7 +104,7 @@ TArray<FString> ARDDungeonGenerator::GetTowerKeep24() const
 	int32 Refused = 0;
 	for (const FString& L : TowerKeep24) if (L.StartsWith(TEXT("refused24|"))) ++Refused;
 	Out.Add(FString::Printf(TEXT("keep24|%d|%d"), RDTowerLift24On() ? 1 : 0, Refused));
-	const FBox2D K = RDL24eTowerKeep(TowerCells24, TowerCellSize24);
+	const FBox2D K = RDL24eTowerKeep(TowerCells24, TowerCellSize24, TowerKeepDepth24);
 	Out.Add(FString::Printf(TEXT("box24|%.0f|%.0f|%.0f|%.0f"), K.Min.X, K.Min.Y, K.Max.X, K.Max.Y));
 	Out.Append(TowerKeep24);
 	Out.Append(TowerRacks24);

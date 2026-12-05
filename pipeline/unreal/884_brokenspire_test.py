@@ -15374,7 +15374,9 @@ def step_towerlift24():
             if r0 is None: continue
             sh = L["shaft"]; e = V(r0.x - sh.x, r0.y - sh.y, 0); en = math.hypot(e.x, e.y) or 1.0; e = V(e.x / en, e.y / en, 0)
             for k, fz in enumerate(L["floors"][:-1]):
-                a = V(sh.x + e.x * 190.0, sh.y + e.y * 190.0, fz + 96.0); b = V(sh.x + e.x * 390.0, sh.y + e.y * 390.0, fz + 96.0)
+                # (from past the landing's gate (a box 6 cm each side of the doorway 150 cm out of the shaft, shut where the car is not: g24c's
+                # sweeps started touching it), her radius and 10 cm more)
+                a = V(sh.x + e.x * 210.0, sh.y + e.y * 210.0, fz + 96.0); b = V(sh.x + e.x * 390.0, sh.y + e.y * 390.0, fz + 96.0)
                 h = sweep24(a, b); n += 1
                 if h: bad.append({"bld": L["bld"], "floor": k, **h})
         res["city"] = {"sweeps": n, "blocked": bad[:8], "blocked_n": len(bad)}
@@ -15396,11 +15398,13 @@ def step_towerlift24():
             t = tower24(); kp = tower_keep24()
             v = {"design": int(dz[1]), "name": dz[2], "floors": t["tower"]["floors"], "keep_on": kp.get("on"), "refused": kp["refused"][:6], "refused_n": len(kp["refused"]),
                  "desks": kp["desks"][:4]}
-            # ---- every floor, every lift door: 2 m out clear
+            # ---- every floor, every lift door: its landing's cell clear (from past the gate, a box at the door + 14..26 cm shut where the car is
+            # not (g24c's sweeps started in it), to the cell's far side less her radius); the desk may stand beyond it (desk24's pass 1, 2)
             sb = []; ns = 0
+            Cc = t["tower"]["cell"]
             for L in t["lifts"]:
                 for k, fz in enumerate(L["floors"]):
-                    a = V(L["door"].x + 40.0, L["door"].y, fz + 96.0); b = V(L["door"].x + 200.0, L["door"].y, fz + 96.0)
+                    a = V(L["door"].x + 70.0, L["door"].y, fz + 96.0); b = V(L["door"].x + Cc - 36.0, L["door"].y, fz + 96.0)
                     h = sweep24(a, b); ns += 1
                     if h: sb.append({"lift": L["i"], "floor": k, **h})
             v["sweeps"] = ns; v["blocked"] = sb[:6]; v["blocked_n"] = len(sb)
@@ -15429,8 +15433,11 @@ def step_towerlift24():
                         if x["at"] != k: walks.append({"floor": k, "rode": False, "at": x["at"]}); continue
                     else:
                         put(V(sh.x, sh.y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
-                    best, z = yield from walk20(V(L["door"].x + 250.0, L["door"].y, 0), 6.0, 50.0)
-                    walks.append({"floor": k, "off_cm": best, "out": best < 60, "her_z_over": round(z - L["floors"][k], 1)})
+                    # (out onto the landing's cell, then along the core's face to the corridor north of the lift lobby (the row past the core))
+                    Nc = t["tower"]["cells"]; ring_y = (Nc // 2 + 2 + 0.5) * Cc - Nc * Cc / 2.0
+                    b1, z = yield from walk20(V(L["door"].x + Cc * 0.5, L["door"].y, 0), 6.0, 50.0)
+                    best, z = yield from walk20(V(L["door"].x + Cc * 0.5, ring_y, 0), 8.0, 50.0)
+                    walks.append({"floor": k, "landing_cm": b1, "off_cm": best, "out": b1 < 60 and best < 60, "her_z_over": round(z - L["floors"][k], 1)})
                     G["pawn"].get_movement_component().stop_movement_immediately()
             finally:
                 quiet(False)
@@ -15557,7 +15564,8 @@ def step_datacenter24():
         # (each aisle tile walkable: her capsule set down on it from 1.5 m up meets nothing before the floor's height)
         blocked = []
         for a in {(round(r["aisle"].x), round(r["aisle"].y), round(r["aisle"].z)) for r in R_}:
-            h = sweep24(V(a[0], a[1], a[2] + 180.0), V(a[0], a[1], a[2] + 95.0))
+            # (from 120 cm up: g24c's from 180 cm reached the slab over the storey (its underside 268 cm over the floor) and met it at 0 cm)
+            h = sweep24(V(a[0], a[1], a[2] + 120.0), V(a[0], a[1], a[2] + 95.0))
             if h: blocked.append({"aisle": list(a), **h})
         res["aisles_blocked"] = blocked[:6]; res["aisles_blocked_n"] = len(blocked)
         # ---- the lit face and the blink, on four racks of different machines
@@ -15566,14 +15574,24 @@ def step_datacenter24():
             if r["piece"] not in [s["piece"] for s in sample]: sample.append(r)
             if len(sample) >= 4: break
         lit = []; blink = []
+        # (the exposure held for the pictures (heaven.md's list 23: the levers measured with r.EyeAdaptationQuality 0): g24c's floor box changed
+        # in 59 % of its pixels between two pictures of a still floor)
+        ea_was = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
+        res["exposure_was"] = ea_was
+        def changed(X, Y): return sum(1 for x, y in zip(X, Y) if abs(x - y) >= 20) / max(len(X), 1)
         for j, r in enumerate(sample):
             p1, bx, fl = yield from rack_view24(r, f"dc24_{j}_a")
-            yield from rwait(1.0)
-            p2, _, _ = yield from rack_view24(r, f"dc24_{j}_b")
-            if p1 and p2 and bx and fl:
-                A = png_box_lumas24(p1, bx); B = png_box_lumas24(p2, bx); Fa = png_box_lumas24(p1, fl); Fb = png_box_lumas24(p2, fl)
-                ch = sum(1 for x, y in zip(A, B) if abs(x - y) >= 20) / max(len(A), 1); chf = sum(1 for x, y in zip(Fa, Fb) if abs(x - y) >= 20) / max(len(Fa), 1)
-                blink.append({"piece": r["piece"], "rack_changed": round(ch, 4), "floor_changed": round(chf, 4)})
+            ps = [p1]
+            for q_ in ("b", "c"):
+                yield from rwait(0.5)
+                p_, _, _ = yield from rack_view24(r, f"dc24_{j}_{q_}"); ps.append(p_)
+            p2 = ps[1]
+            if all(ps) and bx and fl:
+                A = png_box_lumas24(p1, bx); Fa = png_box_lumas24(p1, fl)
+                As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
+                ch = max(changed(As[u], As[w]) for u in range(3) for w in range(u + 1, 3)); chf = max(changed(Fs[u], Fs[w]) for u in range(3) for w in range(u + 1, 3))
+                blink.append({"piece": r["piece"], "rack_changed": round(ch, 4), "floor_changed": round(chf, 4), "rack_mean": round(sum(A) / max(len(A), 1), 1)})
                 front = (sum(A) / max(len(A), 1)) / max(sum(Fa) / max(len(Fa), 1), 1.0)
                 # (turned about in place: its back toward the aisle)
                 c, i, t = rack_instance24(S, r["at"])
@@ -15590,6 +15608,7 @@ def step_datacenter24():
                         c.update_instance_transform(i, t, True, True, True)
                 lit.append({"piece": r["piece"], "front_over_floor": round(front, 3), "back_over_floor": round(back, 3) if back is not None else None})
         res["lit"] = lit; res["blink"] = blink
+        unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
         G["pawn"].set_actor_hidden_in_game(False)
         # ---- the tower's datacentre
         door = yield from tower24_in()
@@ -15607,11 +15626,12 @@ def step_datacenter24():
     finally:
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
+        if res.get("exposure_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {res['exposure_was']}")
         quiet(False)
     lit, bl = res.get("lit", []), res.get("blink", [])
     ok = ("error" not in res and res.get("racks", 0) > 0 and res.get("facing_bad_n", 1) == 0 and res.get("aisles_blocked_n", 1) == 0 and len(res.get("pieces", [])) >= 3
-          and lit and all(x["back_over_floor"] is not None and x["front_over_floor"] > x["back_over_floor"] for x in lit)
-          and bl and sum(1 for x in bl if x["rack_changed"] > max(0.01, 3 * x["floor_changed"])) >= max(1, len(bl) // 2)
+          and len(lit) >= 3 and all(x["back_over_floor"] is not None and x["front_over_floor"] > 1.15 * x["back_over_floor"] for x in lit)
+          and len(bl) >= 3 and all(x["rack_changed"] >= 0.01 and x["rack_changed"] > 2 * x["floor_changed"] for x in bl)
           and not res.get("tower", {}).get("facing_bad") and len(res.get("tower", {}).get("pieces", [])) >= 3)
     step_result("datacenter24", bool(ok), **res)
 

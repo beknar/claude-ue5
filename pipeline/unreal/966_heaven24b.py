@@ -26,21 +26,27 @@ MAP = "/Game/RandomDungeon/Maps/brokenspire"
 TOWER = "/Game/RandomDungeon/Maps/heaven_tower"
 OWN = "/Game/RandomDungeon/Heaven/Racks24"
 
-# (the machines: their units' lights by variant. Tint multiplies the pack's own emissive colour; Dark the share of units unlit; Rate the
-# blinks a second about which each unit's own rate is drawn (0.4 to 2 times); Duty the share of a blink lit; Low the level between blinks)
+# (the machines: their units' lights by variant. Tint multiplies the pack's own emissive colour, each of a brightness (Rec. 709 luma) of
+# 1.2 or more (PR 5's run: the green and blue variants' tints darkened their lights, and their fronts read no brighter than their backs);
+# Dark the share of units unlit; Rate the blinks a second about which each unit's own rate is drawn (0.6 to 2 times); Duty the share of a
+# blink lit; Low the level between blinks (0: off, so a blink is seen: the run saw 0.1 to 1.2 % of a rack's pixels change on three of the
+# four); Strength times MI_server's own emission)
 VARIANTS = [
-    {"Seed": 1.0, "Rate": 1.1, "Dark": 0.15, "Duty": 0.65, "Low": 0.25, "Strength": 1.0, "Tint": (0.65, 1.25, 0.75)},
-    {"Seed": 2.0, "Rate": 0.6, "Dark": 0.35, "Duty": 0.55, "Low": 0.20, "Strength": 1.0, "Tint": (0.60, 0.85, 1.40)},
-    {"Seed": 3.0, "Rate": 2.2, "Dark": 0.25, "Duty": 0.45, "Low": 0.30, "Strength": 1.1, "Tint": (1.30, 1.00, 0.60)},
-    {"Seed": 4.0, "Rate": 0.9, "Dark": 0.60, "Duty": 0.70, "Low": 0.15, "Strength": 1.2, "Tint": (1.00, 1.00, 1.00)},
+    {"Seed": 1.0, "Rate": 2.0, "Dark": 0.10, "Duty": 0.50, "Low": 0.0, "Strength": 4.0, "Tint": (0.90, 1.40, 0.95)},
+    {"Seed": 2.0, "Rate": 1.6, "Dark": 0.15, "Duty": 0.50, "Low": 0.0, "Strength": 4.0, "Tint": (1.00, 1.25, 1.90)},
+    {"Seed": 3.0, "Rate": 2.6, "Dark": 0.15, "Duty": 0.45, "Low": 0.0, "Strength": 4.0, "Tint": (1.50, 1.25, 0.80)},
+    {"Seed": 4.0, "Rate": 1.8, "Dark": 0.25, "Duty": 0.55, "Low": 0.0, "Strength": 4.0, "Tint": (1.20, 1.20, 1.20)},
 ]
+for _v in VARIANTS:
+    assert 0.2126 * _v["Tint"][0] + 0.7152 * _v["Tint"][1] + 0.0722 * _v["Tint"][2] >= 1.2, _v
 
+# (units: bands of the emissive's coordinates, 16 down and 3 across, large enough to change many pixels at a blink)
 BLINK_HLSL = """
-float row = floor(UV.y * 48.0) + floor(UV.x * 6.0) * 97.0;
+float row = floor(UV.y * 16.0) + floor(UV.x * 3.0) * 97.0;
 float h = frac(sin(row * 12.9898 + Seed * 78.233 + R * 37.719) * 43758.5453);
 float lit = step(Dark, h);
 float h2 = frac(h * 7.13 + R * 3.1);
-float rate = Rate * (0.4 + 1.6 * h2);
+float rate = Rate * (0.6 + 1.4 * h2);
 float ph = frac(T * rate + h2);
 return lit * (ph < Duty ? 1.0 : Low);
 """
