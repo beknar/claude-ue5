@@ -69,8 +69,9 @@ def folder(p):
 def generator():
     w = ues.get_editor_world()
     if not w.get_path_name().startswith(MAP + "."):
-        if SCRATCH in w.get_path_name(): les.load_level(MAP, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
-        else: les.load_level(MAP)
+        # (5.9's load_level takes no unsaved-changes policy: the scratch level, left empty, is saved first so the load is not refused)
+        if SCRATCH in w.get_path_name(): les.save_current_level()
+        les.load_level(MAP)
         unreal.SystemLibrary.execute_console_command(None, "obj gc")
     w = ues.get_editor_world(); assert w.get_path_name().startswith(MAP + "."), w.get_path_name()
     return next(a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.RDDungeonGenerator))
