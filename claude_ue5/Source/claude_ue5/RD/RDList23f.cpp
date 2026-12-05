@@ -552,6 +552,57 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 				}
 			}
 			// (the cubicles: a pod a tile, rows facing alternately, a panel behind each desk; the datacentre: two racks a tile and an aisle)
+			// (the list of 2026-12-05, PR 5: "the racks are facing the wrong way": two a tile faced the tile's own middle, a gap too narrow to walk,
+			// their backs to the walkways. Under rd.Racks24 every other row of free tiles is an aisle; a rack tile's racks stand back to back, each
+			// front to the aisle (or kept way) it borders, one of 966's machines each by a hash (RDList24e.cpp))
+			extern bool RDRacks24On(); extern bool RDRackFlip24();
+			if (Rm.Role == PR23_Data && RDRacks24On())
+			{
+				const TArray<FIntPoint> Free24 = FreeOpen();
+				const TSet<FIntPoint> FreeSet(Free24);
+				auto IsCoreT = [&](const FIntPoint& T) { return P.bCore && T.X >= 0 && T.X < 3 && T.Y >= 0 && T.Y < 4; };
+				// (the rows of racks across b, of parity Par; the other rows aisles: the parity whose rack tiles border the most aisles)
+				auto RackT = [&](const FIntPoint& T, int32 Par) { return FreeSet.Contains(T) && ((T.Y % 2) + 2) % 2 == Par; };
+				auto Aisle = [&](const FIntPoint& T, int32 Par)
+				{
+					if (RoomAtP(T.X, T.Y) != 0 || IsCoreT(T) || T == S.Desk) return false;
+					return S.Keep.Contains(T) || (FreeSet.Contains(T) && !RackT(T, Par));
+				};
+				int32 Par = 0, BestN = -1;
+				for (int32 Pq = 0; Pq < 2; ++Pq)
+				{
+					int32 N_ = 0;
+					for (const FIntPoint& T : Free24) if (RackT(T, Pq)) for (const int32 Sg : { -1, 1 }) N_ += Aisle(T + FIntPoint(0, Sg), Pq) ? 1 : 0;
+					if (N_ > BestN) { BestN = N_; Par = Pq; }
+				}
+				const float Flip = RDRackFlip24() ? 180.f : 0.f;
+				for (const FIntPoint& T : Free24)
+				{
+					if (!RackT(T, Par)) continue;
+					const float U = (T.X + 0.5f) * M, V = (T.Y + 0.5f) * M;
+					int32 N_ = 0;
+					// (each side across b that borders an aisle: a rack there facing it; else along a)
+					for (int32 Ax = 0; Ax < 2 && N_ == 0; ++Ax)
+						for (const int32 Sg : { -1, 1 })
+						{
+							const FIntPoint Dd = Ax == 0 ? FIntPoint(0, Sg) : FIntPoint(Sg, 0);
+							const FIntPoint An = T + Dd;
+							if (!Aisle(An, Par)) continue;
+							const float Ur = U + Dd.X * 85.f, Vr = V + Dd.Y * 85.f;
+							const float Theta = DirTheta(Dd);
+							const uint32 HRk = HashCombine(HashCombine(GetTypeHash(BI), GetTypeHash(K)), HashCombine(GetTypeHash(T), GetTypeHash(Sg * 2 + Ax)));
+							const FName Rk = RackPiece24(HRk);
+							if (!Put(Rk, Ur, Vr, Theta + Flip, Wd)) continue;
+							++N_;
+							const FVector Wc = PlanPoint23(B, P, Ur, Vr, Z), Wa = PlanPoint23(B, P, (An.X + 0.5f) * M, (An.Y + 0.5f) * M, Z);
+							const FVector Fw = FRotator(0, PlanYaw23(B, P, Theta), 0).Vector();
+							Storeys20.Add(FString::Printf(TEXT("rack24|%d|%d|%.0f|%.0f|%.0f|%.3f|%.3f|%s|%.0f|%.0f|%d"), BI, K, Wc.X, Wc.Y, Wc.Z, Fw.X, Fw.Y, *Rk.ToString(), Wa.X, Wa.Y, RDRackFlip24() ? 1 : 0));
+						}
+					if (N_ == 0) for (int32 Sd = 0; Sd < 4; ++Sd) if (Against(TEXT("Heaven.Chiller23"), T, Sd, 0.f)) break;
+					Pods += N_;
+				}
+			}
+			else
 			for (const FIntPoint& T : FreeOpen())
 			{
 				const float U = (T.X + 0.5f) * M, V = (T.Y + 0.5f) * M;
@@ -690,8 +741,13 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		}
 		// ---- the room's light: the ceiling's panels every other tile; on the ground floor a steady white light a room (the open room one per
 		// four of its tiles), the storeys over it lit through their windows by the panels as before
+		// (the list of 2026-12-05, PR 5: "a panel is going through the player": none over the core (the lift's shaft its car rides up through,
+		// the stair's openings; rd.HvLift24, RDList24e.cpp))
+		extern bool RDHvLift24On();
+		const bool bNoCorePanel24 = RDHvLift24On() && P.bCore;
 		for (const FIntPoint& T : TilesOf(Wd))
 		{
+			if (bNoCorePanel24 && ((T.X < 3 && T.Y < 4) || InCore20(PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 0.f)))) continue;
 			if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 300.f * K + 268.f)), true);
 		}
 		if (K == 0)

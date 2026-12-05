@@ -169,7 +169,7 @@ bool URDCombatComponent::ReadScroll(FName Item)
 	if (!Generator->HeroReadsScroll(S.Type)) { SetMessage(FString::Printf(TEXT("The %s cannot read the %s (%s)"), *Generator->PlayerTitle.ToLower(), *Lb, RDSpellTypeName(S.Type))); return false; }
 	if (AttackTime >= 0.f || RollTime >= 0.f) { SetMessage(TEXT("Finish your move first")); return false; }
 	// (said before the inventory closes: closed with nothing cast and nothing said looked like the key was lost (the PR review's find))
-	if (bBlocking) { SetMessage(TEXT("Lower your shield first")); return false; }
+	if (bBlocking) { SetMessage(FString::Printf(TEXT("Lower your %s first"), *BlockWord24())); return false; }
 	if (bCraftOpen) { SetMessage(TEXT("Step away from the anvil first")); return false; }
 	// (the spell's weapon with her cast clips (as a tome's), at no mana; named as the spell, so its cooldown is the spell's)
 	FRDWeaponDef W;

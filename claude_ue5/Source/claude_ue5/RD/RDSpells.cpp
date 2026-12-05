@@ -132,7 +132,9 @@ TArray<FString> URDCombatComponent::GetBuffLines() const
 	Add(FString::Printf(TEXT("WEAKENED -%.0f%%"), WeakShare * 100.f), WeakUntil, false);
 	Add(FString::Printf(TEXT("SLOWED -%.0f%%"), SlowMeShare * 100.f), SlowMeUntil, false);
 	// (the third list: the block, a shrine's blessing, the slashes' holds on her)
-	if (bBlocking && Generator) Out.Add(FString::Printf(TEXT("BLOCKING +%.0f%%|0.0|1"), Generator->BlockShare * 100.f));
+	// (the list of 2026-12-05: the two-handed guard's own share)
+	if (bBlocking && Generator) Out.Add(IsGuard2H24() ? FString::Printf(TEXT("GUARD +%.0f%%|0.0|1"), Generator->BlockShare2H * 100.f)
+		: FString::Printf(TEXT("BLOCKING +%.0f%%|0.0|1"), Generator->BlockShare * 100.f));
 	if (!BlessName.IsEmpty()) Add(BlessName.ToUpper(), BlessUntil, true);
 	Add(FString::Printf(TEXT("HASTE +%.0f%%"), HasteShare * 100.f), HasteUntil, true);
 	Add(FString::Printf(TEXT("EVASION %.0f%%"), SlashEvadeShare * 100.f), SlashEvadeUntil, true);
