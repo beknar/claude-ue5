@@ -77,16 +77,66 @@ def map_props(clips):
     return one
 
 
-import editor_toolset.toolsets.blueprint as BT
 T = unreal.BlueprintToolset          # (5.9's toolset: editor_toolset's BlueprintTools is gone)
 
 
-def pin(n, nm, out):
+# (5.9's toolset: pins come back as BlueprintPinInfo structs whose fields' names the docstrings do not give; each is read by
+# its likely names, and a miss names every field the struct has)
+def describe(o):
+    try: return o.to_dict()
+    except Exception: return [a for a in dir(o) if not a.startswith("_")]
+
+
+def field(o, names):
+    for n in names:
+        try: return o.get_editor_property(n)
+        except Exception: pass
+        v = getattr(o, n, None)
+        if v is not None and not callable(v): return v
+    raise KeyError(f"964: {type(o).__name__} has none of {names}: {describe(o)}")
+
+
+def pins_of(n, out):
     i = T.get_node_infos([n])[0]
+    return list(field(i, ("output_pins",) if out else ("input_pins",)))
+
+
+def pname(p): return str(field(p, ("name", "pin_name", "display_name")))
+
+
+def pid(p):
+    """a pin's FBlueprintPinID (connect_pins and disconnect_pins take these)"""
+    return field(p, ("pin_id", "id", "pin"))
+
+
+def plinks(p):
+    """the pins joined to this one, as pin ids"""
+    out = []
+    for q in field(p, ("connected_pins", "linked_to", "linked_pins", "connections", "links")):
+        try: out.append(pid(q))          # (an info struct)
+        except KeyError: out.append(q)   # (already an id)
+    return out
+
+
+def pin(n, nm, out):
     names = nm if isinstance(nm, (tuple, list)) else (nm,)
-    for p_ in (i.output_pins if out else i.input_pins):
-        if str(p_.name) in names: return p_
-    raise KeyError((n.get_name(), nm, [str(p_.name) for p_ in (i.output_pins if out else i.input_pins)]))
+    ps = pins_of(n, out)
+    for p_ in ps:
+        if pname(p_) in names: return p_
+    raise KeyError((n.get_name(), nm, [pname(p_) for p_ in ps]))
+
+
+def node_types(graph, q):
+    """palette type ids matching q (find_node_types: no context pins)"""
+    return [str(y) for y in T.find_node_types(graph, q, None)]
+
+
+def var_names(bp):
+    out = []
+    for v in T.list_variables(bp, unreal.BlueprintVariableScope.MEMBER):
+        try: out.append(str(field(v, ("name", "variable_name", "var_name"))))
+        except KeyError: out.append(str(v))
+    return out
 
 
 def repoint_abp(clip):
@@ -146,35 +196,44 @@ if "clips" in STEPS:
     abp = unreal.load_asset(ABP_PATH)
     ag = {x.get_name(): x for x in T.list_graphs(abp)}["AnimGraph"]
     nodes = T.find_nodes(ag, "")
-    if "Block2H" not in [str(v) for v in T.list_variables(abp)]: T.add_variable(abp, "Block2H", "bool")
+    vn = var_names(abp); REPORT.append(f"AnimBP variables {vn}")
+    if "Block2H" not in vn:
+        T.add_variable(abp, "Block2H", "bool")
+        # (compiled, so the palette offers its getter)
+        unreal.BlueprintEditorLibrary.compile_blueprint(abp)
+        ag = {x.get_name(): x for x in T.list_graphs(abp)}["AnimGraph"]; nodes = T.find_nodes(ag, "")
     if not any(n.get_class().get_name() == "AnimGraphNode_BlendListByBool" for n in nodes):
         lb = next(n for n in nodes if n.get_class().get_name() == "AnimGraphNode_LayeredBoneBlend")
         tw = next((n for n in nodes if n.get_class().get_name() == "AnimGraphNode_TwoWayBlend"), None)
         assert tw, "964: no TwoWayBlend in the Warrior's AnimBP (914 block first)"
-        ev_type = next((x for x in [str(y) for y in T.find_node_types(ag, "Block2H")] if "Evaluate" in x), None)
-        get_type = next((x for x in [str(y) for y in T.find_node_types(ag, "Block2H")] if "Get" in x), None)
-        bl_type = next((x for q in ("Blend Poses by bool", "by bool", "BlendListByBool") for x in [str(y) for y in T.find_node_types(ag, q)] if "Blend" in x), None)
-        assert ev_type and get_type and bl_type, f"964: node types: evaluate {ev_type}, get {get_type}, blend {bl_type}"
+        found = node_types(ag, "Block2H")
+        ev_type = next((x for x in found if "Evaluat" in x), None) or next((x for x in found if "AS_Warrior3_Block2H" in x and "Play" not in x and "Get" not in x), None)
+        get_type = next((x for x in found if "Get" in x), None) or next((x for x in found if "Variables" in x), None)
+        bls = [x for q in ("Blend Poses by bool", "by bool", "BlendListByBool") for x in node_types(ag, q)]
+        bl_type = next((x for x in bls if "Blend" in x), None)
+        REPORT.append(f"node types for Block2H {found}; blend by bool {bls}")
+        print("964 node types", found, bls)
+        assert ev_type and get_type and bl_type, f"964: node types: evaluate {ev_type}, get {get_type}, blend {bl_type} (of {found}, {bls})"
         for k, (target, y) in enumerate(((pin(lb, "BlendPoses_0", False), 800), (pin(tw, "B", False), 350))):
-            src = list(target.get_editor_property("connected_pins"))
-            assert src, f"964: nothing joined to {target.get_editor_property('name')} (914 block's graph cut?)"
-            for q in src: T.disconnect_pins(q, target.pin_id)
+            src = plinks(target); tid = pid(target)
+            assert src, f"964: nothing joined to {pname(target)} (914 block's graph cut?)"
+            for q in src: T.disconnect_pins(q, tid)
             bl = T.create_node(ag, bl_type, unreal.IntPoint(-60, y))
             ev = T.create_node(ag, ev_type, unreal.IntPoint(-380, y + 60))
             gv = T.create_node(ag, get_type, unreal.IntPoint(-380, y + 160))
-            REPORT.append(f"blend by bool pins {[str(p_.name) for p_ in T.get_node_infos([bl])[0].input_pins]}")
-            for q in src: T.connect_pins(q, pin(bl, ("BlendPose_1", "False Pose", "FalsePose"), False).pin_id)
-            T.connect_pins(pin(ev, "Pose", True).pin_id, pin(bl, ("BlendPose_0", "True Pose", "TruePose"), False).pin_id)
-            T.connect_pins(pin(gv, "Block2H", True).pin_id, pin(bl, ("bActiveValue", "Active Value", "ActiveValue"), False).pin_id)
-            T.connect_pins(pin(bl, "Pose", True).pin_id, target.pin_id)
+            REPORT.append(f"blend by bool pins in {[pname(p_) for p_ in pins_of(bl, False)]} out {[pname(p_) for p_ in pins_of(bl, True)]}; evaluator out {[pname(p_) for p_ in pins_of(ev, True)]}; getter out {[pname(p_) for p_ in pins_of(gv, True)]}")
+            for q in src: T.connect_pins(q, pid(pin(bl, ("BlendPose_1", "False Pose", "FalsePose", "False"), False)))
+            T.connect_pins(pid(pin(ev, ("Pose", "Output Pose", "OutputPose"), True)), pid(pin(bl, ("BlendPose_0", "True Pose", "TruePose", "True"), False)))
+            T.connect_pins(pid(pin(gv, ("Block2H", "bBlock2H"), True)), pid(pin(bl, ("bActiveValue", "Active Value", "ActiveValue"), False)))
+            T.connect_pins(pid(pin(bl, ("Pose", "Output Pose", "OutputPose"), True)), tid)
     n_ = repoint_abp(clips["Warrior3"])
     # (every choice's inputs joined: a graph edit stopped half way leaves links cut (914's lesson))
     abp = unreal.load_asset(ABP_PATH); ag = {x.get_name(): x for x in T.list_graphs(abp)}["AnimGraph"]; bad = []
     for n in T.find_nodes(ag, ""):
         if n.get_class().get_name() in ("AnimGraphNode_BlendListByBool", "AnimGraphNode_TwoWayBlend", "AnimGraphNode_LayeredBoneBlend"):
-            for p_ in T.get_node_infos([n])[0].input_pins:
-                nm = str(p_.name)
-                if ("Pose" in nm or nm in ("A", "B")) and len(p_.get_editor_property("connected_pins")) == 0: bad.append(f"{n.get_name()}.{nm}")
+            for p_ in pins_of(n, False):
+                nm = pname(p_)
+                if ("Pose" in nm or nm in ("A", "B")) and len(plinks(p_)) == 0: bad.append(f"{n.get_name()}.{nm}")
     ok = unreal.BlueprintEditorLibrary.compile_blueprint(abp); eal.save_loaded_asset(abp, only_if_is_dirty=False)
     REPORT.append(f"AnimBP compiled {ok}: guard evaluators on the clip {n_}, unjoined pose inputs {bad or 'none'}")
     assert not bad, f"964: unjoined inputs {bad}"

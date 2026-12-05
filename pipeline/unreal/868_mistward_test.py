@@ -10309,6 +10309,15 @@ def guard24(hero):
                         if best is None or lat < best[0]: best = (round(lat, 1), round(f_, 1))
                 row["blade"] = best
             samples.append(row); yield
+        if fr and wm:
+            # (the drawn sword's hilt in her right hand bone's frame, and the palm point there: to check the clip's assumed grip
+            # (warrior3_block2h.py: the hilt's line through the right palm point) against the game's own)
+            ht = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD); wt = wm.get_world_transform()
+            o_l = ht.inverse_transform_location(wt.transform_location(V(*fr["origin"])))
+            x_l = ht.inverse_transform_direction(wt.transform_direction(V(*fr["x"])).normal()).normal()
+            res["hilt_in_hand_r"] = {"origin": [round(o_l.x, 2), round(o_l.y, 2), round(o_l.z, 2)], "x": [round(x_l.x, 3), round(x_l.y, 3), round(x_l.z, 3)],
+                                     "palm_r": [round(palm_local["r"].x, 2), round(palm_local["r"].y, 2), round(palm_local["r"].z, 2)],
+                                     "attach": str(wm.get_attach_socket_name())}
         if samples:
             res["palm_r_cm"] = max(r["r"][0] for r in samples); res["palm_l_cm"] = max(r["l"][0] for r in samples)
             res["palm_along_cm"] = {"r": samples[-1]["r"][1], "l": samples[-1]["l"][1]}
