@@ -15678,12 +15678,20 @@ def work24_check_places(res, places, pieces, want_pieces):
     # (the trace passes the townsfolk: r24a met the worker standing at its place, its capsule's top at 182 cm, at every place)
     folk = list(GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk)) + [G["pawn"]]
     for p in places:
-        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0),
-                                                     unreal.TraceTypeQuery.ECC_VISIBILITY, False, folk, unreal.DrawDebugTrace.NONE, True)
-        tt = hit.to_tuple() if hit else None
-        h = (tt[8], tt[9], 0.0, tt[4]) if tt and tt[0] else None
+        # (and past the places' own pieces (tagged RDWork24): t24a met the butcher's block, a seated scribe's place is over its stool)
+        hits = unreal.SystemLibrary.line_trace_multi(G["w"], V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0),
+                                                     unreal.TraceTypeQuery.ECC_VISIBILITY, False, folk, unreal.DrawDebugTrace.NONE, True) or []
+        h = None
+        for hh in hits:
+            tt = hh.to_tuple()
+            comp = tt[10] if len(tt) > 10 else None
+            try: own = comp is not None and unreal.Name("RDWork24") in comp.component_tags
+            except Exception: own = False
+            if own: continue
+            h = (comp, tt[9], 0.0, tt[4]); break
         bi = S.town_building_at(p["at"])
-        near = [q["i"] for q in places if q is not p and dist2(q["at"], p["at"]) < 80.0]
+        # (a piece's own two places (the fish table's crier and gutter, the block's chopper and seller) stand near each other by design)
+        near = [q["i"] for q in places if q is not p and q["where"] != p["where"] and dist2(q["at"], p["at"]) < 80.0]
         if not h or abs(h[3].z - p["at"].z) > 60.0 or bi >= 0 or near:
             bad.append({"i": p["i"], "kind": p["kind"], "where": p["where"], "ground": round(h[3].z) if h else None, "z": round(p["at"].z), "building": bi, "too_near": near})
     res["places"] = len(places); res["place_kinds"] = sorted({f"{p['kind']}@{p['where']}" for p in places}); res["places_bad"] = bad[:12]
