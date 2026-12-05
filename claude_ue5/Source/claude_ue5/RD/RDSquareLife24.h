@@ -81,6 +81,8 @@ public:
 	TArray<FRDClutter24> Laid;
 	/** what it was laid with (the Crowd line, a market day, the switch): laid again when one changes */
 	int32 LaidKey = -1;
+	/** laid with the crowd's shops' queues known (PR 7): laid again once when they come */
+	bool bLaidWithShops = false;
 	int32 CandidatesSeen = 0, Refused = 0;
 	TMap<FName, int32> RefusedWhy;
 	void LayClutter();

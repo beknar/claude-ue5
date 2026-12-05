@@ -28,6 +28,7 @@
 //     and arguing (Town.Argue24) from the crowd's members near her. No baby: the library has none (said by 963 sounds). Every sound from a stream
 //     of its own (SndR), at the Environment volume. rd.SquareSound24 0 none of it, and Heaven's own crowd loop back.
 #include "RD/RDSquareLife24.h"
+#include "RD/RDSquare24.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDCrowd24.h"
@@ -350,6 +351,23 @@ void ARDSquareLife24::LayClutter()
 		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic); Op.AddObjectTypesToQuery(ECC_WorldDynamic);
 		return !W->OverlapAnyTestByObjectType(C, FQuat::Identity, Op, FCollisionShape::MakeBox(Half), Qp);
 	};
+	// (PR 8's performers with their rings of onlookers (2.8 m round them), PR 7's queues at the stands and its passers' ways in and out)
+	TArray<FVector> Rings, Slots, Ways;
+	if (const ARDSquare24* Ev = G->Square24.Get()) for (const FRDSqAct24& A : Ev->Acts) Rings.Add(A.At);
+	bLaidWithShops = false;
+	if (const ARDCrowd24* Cr = G->Crowd24.Get())
+	{
+		for (const FRDShopStall24& St : Cr->ShopStalls24) Slots.Append(St.Slots);
+		Ways.Append(Cr->MouthAt24); Ways.Append(Cr->TradeDoors24);
+		bLaidWithShops = Cr->ShopStalls24.Num() > 0;
+	}
+	auto OffOthers = [&](const FVector& P, float R) -> FString
+	{
+		for (const FVector& A : Rings) if (FVector::Dist2D(A, P) < 360.f + R) return TEXT("a performer's ring");
+		for (const FVector& Q : Slots) if (FVector::Dist2D(Q, P) < 80.f + R) return TEXT("a stand's queue");
+		for (const FVector& Q : Ways) if (FVector::Dist2D(Q, P) < 150.f + R) return TEXT("a passers' way in");
+		return FString();
+	};
 	auto ApartFrom = [&](const FVector& P, float R, bool bSolidOnly) -> bool
 	{
 		for (const FWant& Wn : Want)
@@ -401,7 +419,7 @@ void ARDSquareLife24::LayClutter()
 			const float Off = (U() - 0.5f) * (M - 2.f * R - 40.f);
 			const FVector At = Ground(WAt[Wi] + WOut[Wi] * (30.f + Depth) + Along * Off);
 			++CandidatesSeen;
-			const FString Why = S->Clutter24Why(At, FMath::Min(R, 45.f) * 0.8f, false);
+			FString Why = S->Clutter24Why(At, FMath::Min(R, 45.f) * 0.8f, false); if (Why.IsEmpty()) Why = OffOthers(At, FMath::Min(R, 45.f) * 0.8f);
 			if (!Why.IsEmpty()) { Refuse(Why); continue; }
 			if (!ApartFrom(At, R, false)) { Refuse(TEXT("near another piece")); continue; }
 			if (!Clear3D(At + FVector(0, 0, Sz.Z * 0.5f + 8.f), FVector(Depth * 0.8f, Depth * 0.8f, FMath::Max(Sz.Z * 0.5f - 6.f, 5.f)))) { Refuse(TEXT("something stands there")); continue; }
@@ -443,7 +461,7 @@ void ARDSquareLife24::LayClutter()
 					const float R = FMath::Max(Sz.X, Sz.Y) * 0.5f;
 					const FVector At = Ground(Door + Out * (30.f + R) + Side * ((K == 0 ? 1.f : -1.f) * (200.f + U() * 80.f)));
 					++CandidatesSeen;
-					const FString Why = S->Clutter24Why(At, FMath::Min(R, 40.f) * 0.8f, false);
+					FString Why = S->Clutter24Why(At, FMath::Min(R, 40.f) * 0.8f, false); if (Why.IsEmpty()) Why = OffOthers(At, FMath::Min(R, 40.f) * 0.8f);
 					if (!Why.IsEmpty()) { Refuse(Why); continue; }
 					if (!ApartFrom(At, R, false)) { Refuse(TEXT("near another piece")); continue; }
 					if (!Clear3D(At + FVector(0, 0, Sz.Z * 0.5f + 8.f), FVector(R * 0.8f, R * 0.8f, FMath::Max(Sz.Z * 0.5f - 6.f, 5.f)))) { Refuse(TEXT("something stands there")); continue; }
@@ -456,7 +474,7 @@ void ARDSquareLife24::LayClutter()
 			const FVector Lo = S->LocalToWorld(S->TownSquare.Min), Hi = S->LocalToWorld(S->TownSquare.Max - FIntPoint(1, 1));
 			const FVector At = Ground(FVector(FMath::Lerp(Lo.X, Hi.X, U()), FMath::Lerp(Lo.Y, Hi.Y, U()), 0.f));
 			++CandidatesSeen;
-			const FString Why = S->Clutter24Why(At, 25.f, false);
+			FString Why = S->Clutter24Why(At, 25.f, false); if (Why.IsEmpty()) Why = OffOthers(At, 25.f);
 			if (!Why.IsEmpty()) { Refuse(Why); continue; }
 			if (!ApartFrom(At, 25.f, false)) { Refuse(TEXT("near another piece")); continue; }
 			const FName Pc = Cones[(int32)(Next() % (uint32)Cones.Num())];
@@ -496,7 +514,7 @@ void ARDSquareLife24::LayClutter()
 				else At = FVector(FMath::Lerp(Lo.X, Hi.X, U()), FMath::Lerp(Lo.Y, Hi.Y, U()), 0.f);
 				At = Ground(At);
 				++CandidatesSeen;
-				const FString Why = S->Clutter24Why(At, FMath::Min(R, 60.f) * 0.7f, true);
+				FString Why = S->Clutter24Why(At, FMath::Min(R, 60.f) * 0.7f, true); if (Why.IsEmpty()) Why = OffOthers(At, FMath::Min(R, 60.f) * 0.7f);
 				if (!Why.IsEmpty()) { Refuse(Why); continue; }
 				if (!ApartFrom(At, R, false)) { Refuse(TEXT("near another piece")); continue; }
 				const float Yaw = U() * 360.f;
@@ -1355,8 +1373,9 @@ void ARDSquareLife24::Tick(float Dt)
 		SlowClock = 0.25f;
 		// (laid again when the Crowd line, the market day or the switch changed, or the town's footprints were made anew under it)
 		const int32 Key = G->CrowdChoice24() * 4 + (G->IsMarketDay24() ? 2 : 0) + (RDClutter24On() ? 1 : 0);
+		const bool bShopsNow = !bLaidWithShops && RDClutter24On() && G->Crowd24 && G->Crowd24->ShopStalls24.Num() > 0;
 		const bool bLost = Laid.ContainsByPredicate([](const FRDClutter24& C) { return C.bSolid && C.R > 0.f; }) && S->CountClutter24Feet() == 0;
-		if (Key != LaidKey || bLost)
+		if (Key != LaidKey || bLost || bShopsNow)
 		{
 			ClearClutter(); LayClutter();
 			if (RDAnimals24On()) MakeAnimals();
