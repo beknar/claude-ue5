@@ -55,10 +55,10 @@ def each_block_map(fn, label):
 def map_props(clips):
     """the guard's rules and clips on one generator"""
     def one(g):
-        # (Python's names: a capital after a digit takes an underscore, BlockHeroes2H -> block_heroes2_h, as Peds22Night -> peds22_night)
-        g.set_editor_property("block_heroes2_h", [unreal.Name(h) for h in HEROES])
-        g.set_editor_property("block_share2_h", SHARE); g.set_editor_property("block_wear2_h", WEAR)
-        cn = "block_clip2_h"
+        # (Python's names: BlockHeroes2H -> block_heroes2h (read in the editor), unlike Peds22Night -> peds22_night)
+        g.set_editor_property("block_heroes2h", [unreal.Name(h) for h in HEROES])
+        g.set_editor_property("block_share2h", SHARE); g.set_editor_property("block_wear2h", WEAR)
+        cn = "block_clip2h"
         bc = dict(g.get_editor_property(cn))
         for h, ch in HEROES.items():
             if clips.get(ch): bc[unreal.Name(h)] = clips[ch]
@@ -78,7 +78,7 @@ def map_props(clips):
 
 
 import editor_toolset.toolsets.blueprint as BT
-T = BT.BlueprintTools
+T = unreal.BlueprintToolset          # (5.9's toolset: editor_toolset's BlueprintTools is gone)
 
 
 def pin(n, nm, out):
@@ -158,7 +158,7 @@ if "clips" in STEPS:
         for k, (target, y) in enumerate(((pin(lb, "BlendPoses_0", False), 800), (pin(tw, "B", False), 350))):
             src = list(target.get_editor_property("connected_pins"))
             assert src, f"964: nothing joined to {target.get_editor_property('name')} (914 block's graph cut?)"
-            for q in src: T.break_pins(target.pin_id, q)
+            for q in src: T.disconnect_pins(q, target.pin_id)
             bl = T.create_node(ag, bl_type, unreal.IntPoint(-60, y))
             ev = T.create_node(ag, ev_type, unreal.IntPoint(-380, y + 60))
             gv = T.create_node(ag, get_type, unreal.IntPoint(-380, y + 160))
