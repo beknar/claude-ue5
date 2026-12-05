@@ -52,8 +52,10 @@ def open_map(m):
     path = MAPS + m
     w = ues.get_editor_world()
     if not w.get_path_name().startswith(path + "."):
-        if SCRATCH in w.get_path_name(): les.load_level(path, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
-        else: les.load_level(path)
+        # (5.9's load_level takes no unsaved-changes policy: the scratch level, left empty by the pictures, is saved first so the load
+        # is not refused)
+        if SCRATCH in w.get_path_name(): les.save_current_level()
+        les.load_level(path)
         unreal.SystemLibrary.execute_console_command(None, "obj gc")
     w = ues.get_editor_world(); assert w.get_path_name().startswith(path + "."), w.get_path_name()
     return next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
