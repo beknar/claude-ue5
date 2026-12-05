@@ -269,6 +269,8 @@ public:
 	/** times it left and came back (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Lefts = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Backs = 0;
+	/** steps it took through what stopped it on its way (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Pushes = 0;
 	FVector Work24Edge = FVector::ZeroVector;
 	/** its walking speed while it runs to a place (the speed it had, -1 none) */
 	float Work24Speed0 = -1.f;
