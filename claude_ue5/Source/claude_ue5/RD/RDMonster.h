@@ -235,6 +235,8 @@ public:
 	/** the factors the difficulty (and hell's elite) put on its hit points and blow (Raise Dead takes them off) */
 	float DiffHealthMul = 1.f, DiffDamageMul = 1.f;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") bool bBoss = false;
+	/** the list of 2026-12-05: a throne room's usurper (bBoss too): no boss's gold, hoard, quest count or slash (rd.OneBoss24) */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon|List24") bool bUsurper24 = false;
 	/** Brokenspire: the room of its section it keeps to (-1: none). It wanders only there, and takes no foe outside it: she
 	 *  fights it in the room or walks out (the Mistward Hall's guards) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") int32 HomeRoom = -1;

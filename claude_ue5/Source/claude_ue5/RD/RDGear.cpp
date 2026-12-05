@@ -288,6 +288,8 @@ bool URDCombatComponent::BreakDownGear(FName Item)
 	}
 	const FString Gives = BreakdownText(Item, It.WeaponType);
 	if (Gives.IsEmpty()) return false;
+	// (the list of 2026-12-05, PR 2: the copy on the quick bar (its last one) is not broken down; its spares are)
+	if (const FString No24 = QuickBreakRefusal24(TEXT("g") + Item.ToString()); !No24.IsEmpty()) { SetMessage(No24); ++QuickBreakRefused24; return false; }
 	// (the list of 2026-11-10: the most worn copy goes (PR #38's review: a spare was taken first, a whole one thrown away while the
 	// worn one stayed on her arm): spares whole first, and the copy in use changes places with the last spare when that is less worn)
 	if (TArray<float>* Sp = Spares.Find(Item); Sp && Sp->Num() > 0)
@@ -298,6 +300,7 @@ bool URDCombatComponent::BreakDownGear(FName Item)
 		Sp->Sort(TGreater<float>());
 	}
 	RemoveCarried(Item, 1);
+	LeftForGood24(FName(*(TEXT("#") + Item.ToString())));          // (the list of 2026-12-05: the last of it gone: off the bar)
 	TArray<FString> Ps; Gives.ParseIntoArray(Ps, TEXT(";"));
 	TArray<FString> Got;
 	for (const FString& P : Ps) { FString N, C; if (P.Split(TEXT(":"), &N, &C)) { AddItem(FName(*N), FCString::Atoi(*C)); Got.Add(FString::Printf(TEXT("%s %s"), *C, *N.ToLower())); } }

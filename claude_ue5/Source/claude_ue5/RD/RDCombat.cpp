@@ -218,7 +218,7 @@ void URDCombatComponent::SelectWeapon(int32 Index)
 	if (AttackTime >= 0.f) EndAttack();
 	if (WeaponIndex >= 0 && GetOwner()) Generator->PlaySoundAt(TEXT("Player.Draw"), GetOwner()->GetActorLocation());
 	WeaponIndex = Index;
-	ReadyAbility = NAME_None; UpdateQuickFirst();          // (the quick bar's choice follows the weapon drawn)
+	ReadyAbility = NAME_None; QuickChosen24 = -1; UpdateQuickFirst();          // (the quick bar's choice follows the weapon drawn)
 	const FRDWeaponDef& W = Generator->Weapons[Index];
 	USkeletalMeshComponent* M = Body();
 	auto Hold = [&](UStaticMeshComponent* C, UStaticMesh* Mesh, FName Bone, const FTransform& Grip)
@@ -609,7 +609,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	Amount *= 1.f - FMath::Clamp(GetArmour() + GetSkinBonus() + GetBlessArmour() + GetResistBuff14() + GetSocketBonus16(TEXT("guard")) + GetCharm16(TEXT("guard")), 0.f, 0.95f);          // (the caves: a white stone)          // (the list of 2026-11-16: an elixir's or a meal's resistance)
 	// (mistward: her shield takes its share of what is left, and wears by what it took; the third list: blocking with it, a
 	// share more, and it wears BlockWear times as fast)
-	LastShieldTook = 0.f;
+	LastShieldTook = 0.f; LastGuardTook24 = 0.f;
 	if (IsShieldInHand())
 	{
 		const bool bBlock = bBlocking && Generator && Generator->HeroBlocks();
@@ -620,6 +620,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 		if (bBlock) ++BlockedHits;
 		if (Took > 0.f) { ++ShieldBlocks; WearDownShield(LastShieldWear); }
 	}
+	else if (bBlocking && bGuard2H24 && Generator) GuardBlow24(Amount);          // (the list of 2026-12-05: the two-handed guard)
 	LastBlowTaken = Amount;
 	WearDownArmour();             // (level 5: the blow reached her: her armour loses 1 of its durability)
 	Health = FMath::Max(0.f, Health - Amount);
@@ -643,7 +644,9 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	const FRDWeaponDef* W = Weapon();
 	if (Health <= 0.f) { Fall(); return; }
 	// a flinch, unless she is in the middle of a swing or flinched a moment ago
-	if (AI && W && W->GetHit && AttackTime < 0.f && Now > StaggerUntil)
+	// (the list of 2026-12-05: no flinch over a block held as a paused clip (the Warlock's guard): played on the same slot it
+	// ended the held pose while she still guarded)
+	if (AI && W && W->GetHit && AttackTime < 0.f && Now > StaggerUntil && !(bBlocking && BlockMontage.IsValid()))
 	{
 		AI->PlaySlotAnimationAsDynamicMontage(W->GetHit, RDCombatSlot, 0.08f, 0.2f, 1.4f, 1, -1.f, 0.f);
 		StaggerUntil = Now + 1.2f;
@@ -844,7 +847,8 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 	if (Generator->bQuickSlots && (Generator->Weapons.Num() != LastWeaponCount || WeaponSig() != LastWeaponSig)) FillQuickSlots();
 	if (bHeldOn && Now >= HeldUntil) { bHeldOn = false; UpdateWalkSpeed(); }       // (mistward: the snare lets go)
 	// (the third list: a block ends with the shield gone from her hand, a swing begun or a fall, scripted or not (one rule))
-	if (bBlocking && (bDead || !IsShieldInHand() || AttackTime >= 0.f)) SetBlocking(false);
+	// (the list of 2026-12-05: the guard ends with the two-handed sword gone from her hands)
+	if (bBlocking && (bDead || (bGuard2H24 ? !CanGuard2H24() : !IsShieldInHand()) || AttackTime >= 0.f)) SetBlocking(false);
 	TickBlockLayer();
 	if (bDead)
 	{
@@ -874,9 +878,16 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 					if (!Generator->bQuickSlots && (PC->WasInputKeyJustPressed(EKeys::Three) || (!Generator->bMapOpen && PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)))) SelectWeapon(2);
 					// the drawn weapon: left mouse (X, RT); E too when it is a spell. A spell cast alongside it: right mouse or E (Y, LT)
 					const bool bDrawnSpell = Weapon() && Weapon()->bSpell;
-					if (PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.5f
-						|| (bDrawnSpell && PC->IsInputKeyDown(EKeys::E))) StartAttack();
-					else if (GetAlongsideSpell() >= 0 && (PC->IsInputKeyDown(EKeys::RightMouseButton) || PC->IsInputKeyDown(EKeys::E) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top)
+					const bool bAtkKeys = PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.5f;
+					// (the list of 2026-12-05, PR 2: the quick bar's chosen slot drawn or used by the attack button, its press no blow until let go)
+					bool bHeld24 = false;
+					if (RDQuickCursor24())
+					{
+						if (!bAtkKeys) bAbilityPressHeld = false;
+						bHeld24 = QuickChosenAttack24(PC, true) || bAbilityPressHeld;
+					}
+					if ((bAtkKeys && !bHeld24) || (bDrawnSpell && PC->IsInputKeyDown(EKeys::E))) StartAttack();
+					else if (GetAlongsideSpell() >= 0 && ((!CanGuard2H24() && PC->IsInputKeyDown(EKeys::RightMouseButton)) || PC->IsInputKeyDown(EKeys::E) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top)
 						|| PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.5f)) StartSpell();
 				}
 			}
@@ -1018,7 +1029,7 @@ void URDCombatComponent::ClearItems()
 	InventoryCursor = 0;
 	ArmourWornOut = ItemsRepaired = ItemsCrafted = 0;
 	// (the third list's: the tab, the slots, the helmet, the slashes' work, the blessing)
-	SlashWith = NAME_None; SlashCursor = 0; InvTab = 0; AssignSlot = 0; bHelmetHidden = false; QuickSlots.Reset(); QuickOff.Reset(); QuickHome22.Reset(); ReadyAbility = NAME_None; QuickFirst = 0; LastWeaponCount = -1;
+	SlashWith = NAME_None; SlashCursor = 0; InvTab = 0; AssignSlot = 0; bHelmetHidden = false; QuickSlots.Reset(); QuickOff.Reset(); QuickHome22.Reset(); ReadyAbility = NAME_None; QuickChosen24 = -1; QuickFirst = 0; LastWeaponCount = -1;
 	SummonPick15.Reset(); SummonsReplaced15 = 0;          // (the list of 2026-11-20)
 	SetBlocking(false); SlashProcs.Reset(); SlashBonusDealt = 0.f; BlockedHits = 0; StunReadyAt.Reset(); bSlashShieldUp = false;
 	HasteUntil = SlashEvadeUntil = DeflectUntil = BlessUntil = -100.f; BlessName.Reset();
@@ -1675,12 +1686,15 @@ bool URDCombatComponent::BreakDownWeapon(int32 Index)
 	const FRDWeaponDef W = Generator->Weapons[Index];
 	if (W.Item.IsNone()) { SetMessage(FString::Printf(TEXT("Your own %s is not to be broken"), *W.Name.ToString().ToLower())); return false; }
 	if (Index == WeaponIndex) { SetMessage(FString::Printf(TEXT("The %s is in your hands: draw another first"), *W.Name.ToString().ToLower())); return false; }
+	// (the list of 2026-12-05, PR 2: the copy on the quick bar is not broken down)
+	if (const FString No24 = QuickBreakRefusal24(FString::Printf(TEXT("w%d"), Index)); !No24.IsEmpty()) { SetMessage(No24); ++QuickBreakRefused24; return false; }
 	const FString Gives = BreakdownText(W.Item, W.WeaponType);
 	if (Gives.IsEmpty()) return false;
 	// (it is gone from her weapons as a broken one would be, without the breaking's message)
 	if (AttackTime >= 0.f && AttackIndex == Index) EndAttack();
 	if (!W.Slash.IsNone()) AddItem(W.Slash, 1);            // (the third list: its slash back in her pack)
 	DropWeaponAt(Index);          // (the attack running with a weapon after it keeps its weapon: the PR review's find)
+	LeftForGood24(W.Name);          // (the list of 2026-12-05: the last of it gone: off the bar, its home slot forgotten)
 	TArray<FString> Ps; Gives.ParseIntoArray(Ps, TEXT(";"));
 	TArray<FString> Got;
 	for (const FString& P : Ps) { FString N, C; if (P.Split(TEXT(":"), &N, &C)) { AddItem(FName(*N), FCString::Atoi(*C)); Got.Add(FString::Printf(TEXT("%s %s"), *C, *N.ToLower())); } }
@@ -1698,7 +1712,9 @@ bool URDCombatComponent::BreakDownItem(FName Item)
 	if (Ix < 0 || Generator->Items[Ix].Kind != ERDItemKind::Weapon || GetItemCount(Item) <= 0) return false;
 	const FString Gives = BreakdownText(Item, Generator->Items[Ix].WeaponType);
 	if (Gives.IsEmpty()) return false;
+	if (const FString No24 = QuickBreakRefusal24(TEXT("i") + Item.ToString()); !No24.IsEmpty()) { SetMessage(No24); ++QuickBreakRefused24; return false; }          // (the list of 2026-12-05)
 	RemoveCarried(Item, 1);
+	LeftForGood24(FName(*(TEXT("#") + Item.ToString())));
 	TArray<FString> Ps; Gives.ParseIntoArray(Ps, TEXT(";"));
 	TArray<FString> Got;
 	for (const FString& P : Ps) { FString N, C; if (P.Split(TEXT(":"), &N, &C)) { AddItem(FName(*N), FCString::Atoi(*C)); Got.Add(FString::Printf(TEXT("%s %s"), *C, *N.ToLower())); } }
@@ -1807,7 +1823,8 @@ int32 URDCombatComponent::CraftEntryAll()
 		for (int32 Guard = 0; Guard < 200; ++Guard)
 		{
 			int32 Pick = -1;
-			for (int32 I = 0; I < Generator->Weapons.Num(); ++I) if (Generator->Weapons[I].Item == Item && I != WeaponIndex) { Pick = I; break; }
+			// (the list of 2026-12-05: nor the copy on the quick bar)
+			for (int32 I = 0; I < Generator->Weapons.Num(); ++I) if (Generator->Weapons[I].Item == Item && I != WeaponIndex && QuickSlotOfWeapon24(I) < 0) { Pick = I; break; }
 			if (Pick < 0 || !BreakDownWeapon(Pick)) break;
 			++Done;
 		}
@@ -2248,6 +2265,10 @@ void URDCombatComponent::TickInventory(APlayerController* PC)
 			{
 				for (int32 K = 0; K < 10; ++K) if (Pressed({ Nums[K] })) { Put(K); AssignSlot = K; }
 				if (Pressed({ EKeys::Gamepad_FaceButton_Top }) || (bMouse && Pressed({ EKeys::RightMouseButton }))) Put(AssignSlot);
+				// (the list of 2026-12-05, PR 2: "there should be a way to remove items from the quick bar": Delete or Backspace, R3 on
+				// the pad (free in the inventory: X takes a weapon's slash off), take the chosen line off the bar)
+				if (RDQuickBar24() && Pressed({ EKeys::Delete, EKeys::BackSpace, EKeys::Gamepad_RightThumbstick }))
+					RemoveQuickEntry24(Wi >= 0 ? Generator->Weapons[Wi].Name : Ab);
 			}
 		}
 		if (Generator->bBossSlashes && Wi >= 0 && Pressed({ EKeys::T, EKeys::Gamepad_FaceButton_Left })) RemoveSlash(Wi);
@@ -2356,7 +2377,8 @@ void URDCombatComponent::TickCasterInput(const APlayerController* PC)
 		// (the press that made it, still held, makes no blow until it is let go (the PR review's find))
 		const bool bAtkDown = PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder);
 		if (!bAtkDown) bAbilityPressHeld = false;
-		if (!ReadyAbility.IsNone())
+		if (QuickChosenAttack24(PC, false)) {}          // (the list of 2026-12-05, PR 2: the bar's chosen slot drawn or used)
+		else if (!ReadyAbility.IsNone())
 		{
 			if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) { UseAbility(ReadyAbility); bAbilityPressHeld = true; }
 		}
@@ -2377,10 +2399,15 @@ void URDCombatComponent::TickCasterInput(const APlayerController* PC)
 	const bool bDrawnSpell = Weapon() && Weapon()->bSpell;
 	const bool bAlongside = GetAlongsideSpell() >= 0;
 	// (a hero who blocks holds LB for it: it is not her spell key)
-	const bool bBlocker = Generator && Generator->HeroBlocks();
-	const bool bSpellKey = PC->IsInputKeyDown(EKeys::RightMouseButton) || PC->IsInputKeyDown(EKeys::E) || (!bBlocker && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
+	// (the list of 2026-12-05: and a hero who can guard with her two-handed sword now holds the right mouse button for it: E casts)
+	const bool bGuards = CanGuard2H24();
+	const bool bBlocker = Generator && (Generator->HeroBlocks() || bGuards);
+	const bool bSpellKey = (!bGuards && PC->IsInputKeyDown(EKeys::RightMouseButton)) || PC->IsInputKeyDown(EKeys::E) || (!bBlocker && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
 	// (the list of 2026-11-16, item 20: a potion or food made ready on the bar is used by the attack, its press no blow)
-	const bool bQuickTook = QuickItemAttack(PC);
+	// (the list of 2026-12-05, PR 2: the bar's chosen slot (rd.QuickCursor24) first: a weapon drawn, a thing used, no blow)
+	// (its press held is no blow until let go, whatever bQuickUse14 says (QuickItemAttack lets it go only under it))
+	if (RDQuickCursor24() && !PC->IsInputKeyDown(EKeys::LeftMouseButton) && !PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder)) bAbilityPressHeld = false;
+	const bool bQuickTook = QuickChosenAttack24(PC, false) || QuickItemAttack(PC) || (RDQuickCursor24() && bAbilityPressHeld);
 	if ((!bQuickTook && (PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder))) || (bDrawnSpell && !bAlongside && bSpellKey)) StartAttack();
 	else if (bAlongside && bSpellKey) StartSpell();
 	// walking / running: R, or the left trigger pulled (its button, or the axis past half way for a pad that sends none)
