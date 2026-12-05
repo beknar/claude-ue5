@@ -185,8 +185,10 @@ if "clips" in STEPS:
         each_block_map(map_props(new), "repoint")
         for ch in old: assert eal.delete_asset(dst_of(ch)), f"964: the old {dst_of(ch)} could not be deleted"
     clips = {}
-    for ch, a in new.items():
-        assert eal.rename_asset(a.get_path_name().split(".")[0], dst_of(ch)), f"964: rename to {dst_of(ch)} failed"
+    for ch in new:
+        # (by its path: the maps opened above to move the users let the handle go (j24: "ObjectInstance is null"))
+        src_ = f"/Game/JRPG/{ch}Anims/AS_{ch}_Block2H_new"
+        assert eal.rename_asset(src_, dst_of(ch)), f"964: rename to {dst_of(ch)} failed"
         clips[ch] = unreal.load_asset(dst_of(ch))
         c = clips[ch]; c.set_editor_property("enable_root_motion", False); c.set_editor_property("force_root_lock", True); eal.save_loaded_asset(c, False)
         REPORT.append(f"clip {dst_of(ch)}: {unreal.AnimationLibrary.get_sequence_length(c):.3f} s on {c.get_editor_property('skeleton').get_name()}")
