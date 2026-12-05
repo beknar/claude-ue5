@@ -176,7 +176,10 @@ def import_clip(ch):
 
 
 if "clips" in STEPS:
-    new = {ch: import_clip(ch) for ch in HEROES.values()}
+    # (the clips there already: not imported again unless asked ("reimport"): a second import found nothing (k24) and a failed one left the
+    # maps on deleted clips)
+    have = all(eal.does_asset_exist(dst_of(ch)) for ch in HEROES.values()) and "reimport" not in ARGS
+    new = {} if have else {ch: import_clip(ch) for ch in HEROES.values()}
     # (a name collision: an old clip of that name is in use: its users moved onto the new one and saved before it is deleted)
     old = [ch for ch in new if eal.does_asset_exist(dst_of(ch))]
     if old:
@@ -184,7 +187,7 @@ if "clips" in STEPS:
         if "Warrior3" in old: repoint_abp(new["Warrior3"])
         each_block_map(map_props(new), "repoint")
         for ch in old: assert eal.delete_asset(dst_of(ch)), f"964: the old {dst_of(ch)} could not be deleted"
-    clips = {}
+    clips = {ch: unreal.load_asset(dst_of(ch)) for ch in HEROES.values()} if have else {}
     for ch in new:
         # (by its path: the maps opened above to move the users let the handle go (j24: "ObjectInstance is null"))
         src_ = f"/Game/JRPG/{ch}Anims/AS_{ch}_Block2H_new"
