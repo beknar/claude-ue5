@@ -125,6 +125,8 @@ public:
 	 *  copies: hidden at the fade's end) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") float GetFade24() const { return Fade24; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetFadeSlots24() const { return FadeSlots24; }
+	/** tests: each slot "<component>|<slot>|<material>|<its parent (a faded copy)>|<Fade, -1 none>|<its master's blend mode>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetFadeInfo24() const;
 protected:
 	virtual void Tick(float Dt) override;
 	/** state 3 by the fade (false: rd.Fade24 0, the shrink of before) */

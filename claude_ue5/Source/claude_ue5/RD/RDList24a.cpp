@@ -73,6 +73,8 @@ int32 RDFadeBody24(const TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMateri
 			}
 			UMaterial* Base = M->GetMaterial();
 			const TObjectPtr<UMaterialInterface>* Faded = Base ? Masters.Find(TObjectPtr<UMaterialInterface>(Base)) : nullptr;
+			UE_LOG(LogRDList24a, Log, TEXT("RDFADE24 %s slot %d: %s, its master %s -> %s"), *C->GetName(), I, *M->GetPathName(), Base ? *Base->GetPathName() : TEXT("none"),
+				(Faded && *Faded) ? *(*Faded)->GetName() : TEXT("no faded copy"));
 			if (!Faded || !*Faded) continue;
 			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(*Faded, C, MakeUniqueObjectName(C, UMaterialInstanceDynamic::StaticClass(), FName(RDL24aMid)));
 			if (!Mid) continue;
@@ -86,6 +88,25 @@ int32 RDFadeBody24(const TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMateri
 		}
 	}
 	return Slots;
+}
+
+TArray<FString> ARDPrisoner::GetFadeInfo24() const
+{
+	TArray<FString> Out;
+	TArray<const USkeletalMeshComponent*> Comps; Comps.Add(Body);
+	for (const USkeletalMeshComponent* P : Parts24) if (P) Comps.Add(P);
+	for (const USkeletalMeshComponent* C : Comps)
+		for (int32 I = 0; C && I < C->GetNumMaterials(); ++I)
+		{
+			const UMaterialInterface* M = C->GetMaterial(I);
+			float F = -1.f;
+			const UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(M);
+			if (Mid) Mid->GetScalarParameterValue(FHashedMaterialParameterInfo(RDL24aFade), F);
+			const UMaterial* Base = M ? M->GetMaterial_Concurrent() : nullptr;
+			Out.Add(FString::Printf(TEXT("%s|%d|%s|%s|%.3f|%s"), *C->GetName(), I, M ? *M->GetName() : TEXT(""), (Mid && Mid->Parent) ? *Mid->Parent->GetName() : TEXT(""), F,
+				Base ? *StaticEnum<EBlendMode>()->GetNameStringByValue((int64)Base->BlendMode) : TEXT("")));
+		}
+	return Out;
 }
 
 bool ARDPrisoner::TickFade24()
@@ -206,20 +227,32 @@ bool ARDDungeonGenerator::TeleportToBossPort24(int32 Tier)
 	const FEncounter* E = Encounters.FindByPredicate([Tier](const FEncounter& X) { return X.bBoss && !X.bThrone && !X.bFinal && X.Tier == Tier; });
 	// (his set of rooms is there before she is)
 	if (E) GenerateSectionNow(E->Section);
-	// (beside the pad, not on it (F there would send her straight back): a free tile of his room 1.2 to 4 m off it, the nearest to 2 m)
+	// (beside the pad, not on it (F there would send her straight back): a tile of his own room 1.2 m or more off it, the nearest, where her
+	// capsule stands clear (the free tiles first, then any of the room's); a guess beside the pad pushed her out into the next room (PR 1's run))
+	const float Hh = Her->GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Rr = Her->GetCapsuleComponent()->GetScaledCapsuleRadius();
 	FVector To = *At + FVector(180.f, 0.f, 0.f);
+	FString How = TEXT("beside the pad (no tile of his room clear)");
 	if (E)
 		if (const ARDSection* S = GetSection(E->Section))
 		{
-			float Best = MAX_flt;
-			for (const FVector& T : S->GetRoomFreeTiles(E->Room))
+			TArray<float> Hts;
+			TArray<FVector> Cands = S->GetRoomFreeTiles(E->Room);
+			const int32 NFree = Cands.Num();
+			Cands.Append(S->GetRoomTiles(E->Room, Hts));
+			TArray<int32> Order;
+			for (int32 I = 0; I < Cands.Num(); ++I) if (FVector::Dist2D(Cands[I], *At) >= 120.f) Order.Add(I);
+			Order.StableSort([&](int32 A, int32 B) { const bool Fa = A < NFree, Fb = B < NFree; if (Fa != Fb) return Fa; return FVector::Dist2D(Cands[A], *At) < FVector::Dist2D(Cands[B], *At); });
+			FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDList24aLand), false, Her);
+			for (const int32 I : Order)
 			{
-				const float D = FVector::Dist2D(T, *At);
-				if (D < 120.f || D > 400.f) continue;
-				if (FMath::Abs(D - 200.f) < Best) { Best = FMath::Abs(D - 200.f); To = FVector(T.X, T.Y, At->Z); }
+				const FVector P(Cands[I].X, Cands[I].Y, At->Z + Hh + 10.f);
+				if (S->RoomAt(P) != E->Room) continue;
+				if (GetWorld()->OverlapAnyTestByChannel(P, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(Rr, Hh), Qp)) continue;
+				To = P; How = FString::Printf(TEXT("a %s tile of his room %.0f cm off the pad"), I < NFree ? TEXT("free") : TEXT("clear"), FVector::Dist2D(P, *At));
+				break;
 			}
 		}
-	To.Z = At->Z + Her->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 10.f;
+	To.Z = At->Z + Hh + 10.f;
 	if (TeleportFx) RDMSpawnFx(this, TeleportFx, Her->GetActorLocation(), FRotator::ZeroRotator, 1.f, nullptr, true, true);
 	Her->SetActorLocation(To, false, nullptr, ETeleportType::TeleportPhysics);
 	Her->GetCharacterMovement()->StopMovementImmediately();
@@ -227,7 +260,7 @@ bool ARDDungeonGenerator::TeleportToBossPort24(int32 Tier)
 	PlaySoundAt(TEXT("Env.Generate"), To);
 	++Teleports;
 	if (URDCombatComponent* Pc = GetPlayerCombat()) Pc->ShowMessage(FString::Printf(TEXT("The teleporter carries you to the room of tier %d's boss"), Tier));
-	UE_LOG(LogRDList24a, Log, TEXT("RDTELEPORT24 to the boss of tier %d's teleporter at (%.0f, %.0f, %.0f), her at (%.0f, %.0f)"), Tier, At->X, At->Y, At->Z, To.X, To.Y);
+	UE_LOG(LogRDList24a, Log, TEXT("RDTELEPORT24 to the boss of tier %d's teleporter at (%.0f, %.0f, %.0f), her at (%.0f, %.0f): %s"), Tier, At->X, At->Y, At->Z, To.X, To.Y, *How);
 	return true;
 }
 

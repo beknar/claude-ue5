@@ -10321,10 +10321,13 @@ def step_prison24():
             L = p.get_actor_location(); eye = V(L.x + 260.0, L.y + 60.0, L.z + 120.0); look = V(L.x, L.y, L.z + 90.0)
             if st == 2 and base is None and time.time() - t0 > 1.0: base = g.capture_actor_pixels24(p, eye, look, 160)
             if st == 3:
-                if t3 is None: t3 = time.time(); res["fade_slots"] = p.get_fade_slots24()
+                if t3 is None: t3 = time.time()
                 sc = p.get_actor_scale3d()
+                # (its slots are swapped in its first fading tick, after the state changes: read on every sample (c24a read 0 at the first))
+                res["fade_slots"] = max(res.get("fade_slots", 0), p.get_fade_slots24())
                 samples.append({"t": round(time.time() - t3, 2), "fade": round(p.get_fade24(), 3), "px": g.capture_actor_pixels24(p, eye, look, 160),
                                 "scale": round(min(sc.x, sc.y, sc.z), 3)})
+                if "slots_mid" not in res and p.get_fade24() < 0.5: res["slots_mid"] = [str(x) for x in p.get_fade_info24()]
             if st >= 4: t_end = time.time(); res["state_end"] = st; break
         res["base_px"] = base; res["samples"] = samples[::max(1, len(samples) // 16)]
         res["fade_s"] = round(t_end - t3, 2) if t_end and t3 else None
@@ -10371,7 +10374,8 @@ def step_doors24():
             a = V(fl.x + n.x * 120 + side.x * u, fl.y + n.y * 120 + side.y * u, fl.z + z); b = V(fl.x - n.x * 120 + side.x * u, fl.y - n.y * 120 + side.y * u, fl.z + z)
             h = hit_of24(a, b)
             return {"u": round(u), "z": round(z), "hit": (h[0].get_name() if h and h[0] else None), "leaf": bool(h and h[0] and h[0].get_name() in leaves)}
-        lines_ = [through(f * half, top(um + f * half) - 10.0) for f in (-0.8, -0.4, 0.0, 0.4, 0.8)]
+        # (the middle one 3 cm off the middle line, where the two leaves meet)
+        lines_ = [through(f * half, top(um + f * half) - 10.0) for f in (-0.8, -0.4, 0.05, 0.4, 0.8)]
         res["shut"] = lines_
         put(V(fl.x + n.x * 400, fl.y + n.y * 400, fl.z), yaw=math.degrees(math.atan2(-n.y, -n.x))); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-5, yaw=math.degrees(math.atan2(-n.y, -n.x))))
         yield from wait(0.5); shot("doors24_shut", "1280x720"); yield from rwait(0.8)
@@ -10393,50 +10397,69 @@ def step_doors24():
 
 def step_pad24():
     """the list of 2026-12-05: "the blue lights from teleporters will show up through solid walls and doors": the great hall's pad's light
-    casts shadows, its radius its room's at most 7 m, drawn to 30 m (GetPadLights24); a picture of the floor behind a wall within its
-    reach, her beyond the wall looking back at it (her body hidden): the floor's blue (b - (r + g) / 2, boxed where it projects) with
+    casts shadows, its radius its room's at most 7 m, drawn to 30 m (GetPadLights24); a picture of another room's floor within its
+    reach that a line from the light meets a wall on the way to (the hall pad's, else a boss's pad's), her in that room looking at it
+    (her body hidden): the floor's blue (b - (r + g) / 2, boxed where it projects) with
     rd.PadShadow24 0 (the light as it was) and 1, the same place and camera: lower with the shadows"""
     yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True); pawn = G["pawn"]
     try:
         res["lights"] = [str(l) for l in g.get_pad_lights24()]
         pads = {int(k): v for k, v in g.pads.items()}
         if 1 not in pads: raise RuntimeError("no hall pad")
-        def wall_near(pc):
-            """a wall within the light's reach of a pad with floor behind it and room to stand beyond: (way, far face, floor spot, stand, cm)"""
+        def room_tiles(S, ri):
+            r_ = S.get_room_tiles(ri)
+            return list(r_[0] if isinstance(r_, tuple) else r_)
+        def occluded_floor(pc):
+            """a floor tile of another room within the light's reach (2 to 6.4 m) that a line from the light to it meets something before:
+            light there comes through a wall; and a stand in that tile's room 2.5 to 5 m from it, farther from the pad, with a clear view of
+            it. The nearest such tile: (tile, stand, cm)"""
             L = V(pc.x, pc.y, pc.z + 120.0)
-            for k in range(24):
-                a = math.radians(k * 15.0); d = V(math.cos(a), math.sin(a), 0.0)
-                h = hit_of24(L, V(L.x + d.x * 700, L.y + d.y * 700, L.z))
-                if not h or h[2] < 200: continue
-                # (the wall's far face: a line back from 3 m past it)
-                past = V(h[3].x + d.x * 300, h[3].y + d.y * 300, L.z)
-                back = hit_of24(past, h[3])
-                if not back: continue
-                far = back[3]; thick = dist2(far, h[3])
-                if thick > 120: continue
-                beyond = V(far.x + d.x * 120, far.y + d.y * 120, pc.z)
-                fz = floor_at24(beyond)
-                if fz is None or abs(fz - pc.z) > 60 or dist2(beyond, pc) > 650: continue
-                stand = V(far.x + d.x * 380, far.y + d.y * 380, pc.z)
-                sz = floor_at24(stand)
-                if sz is None or abs(sz - pc.z) > 60 or hit_of24(V(stand.x, stand.y, L.z), V(far.x + d.x * 5, far.y + d.y * 5, L.z)): continue
-                return (d, far, V(beyond.x, beyond.y, fz), V(stand.x, stand.y, sz), round(dist2(beyond, pc)))
+            Sp = section_at(pc); pr = Sp.room_at(pc) if Sp else -1
+            cands = []
+            for sc in g.get_section_coords():
+                if not g.is_section_generated(sc): continue
+                S = g.get_section(sc)
+                if not S: continue
+                for ri in range(S.get_num_rooms()):
+                    if S == Sp and ri == pr: continue
+                    for tl in room_tiles(S, ri):
+                        d_ = dist2(tl, pc)
+                        if 200.0 < d_ < 640.0: cands.append((d_, S, ri, tl))
+            cands.sort(key=lambda x: x[0])
+            res["occluded_candidates"] = len(cands)
+            for d_, S, ri, tl in cands[:60]:
+                fz = floor_at24(tl)
+                if fz is None or abs(fz - pc.z) > 80: continue
+                spot = V(tl.x, tl.y, fz)
+                h = hit_of24(L, V(spot.x, spot.y, spot.z + 20.0))
+                if not h or h[2] > dist3(L, spot) - 40.0: continue          # (nothing between: lit as any floor is)
+                away = V(spot.x - pc.x, spot.y - pc.y, 0.0); n_ = math.hypot(away.x, away.y) or 1.0; away = V(away.x / n_, away.y / n_, 0.0)
+                for st in sorted(S.get_room_free_tiles(ri), key=lambda q: -((q.x - spot.x) * away.x + (q.y - spot.y) * away.y)):
+                    ds = dist2(st, spot)
+                    if not (250.0 <= ds <= 500.0): continue
+                    sz = floor_at24(st)
+                    if sz is None or abs(sz - fz) > 60: continue
+                    eye = V(st.x, st.y, sz + 160.0)
+                    seen = hit_of24(eye, V(spot.x, spot.y, spot.z + 5.0))
+                    if seen and seen[2] < dist3(eye, spot) - 30.0: continue
+                    return (V(spot.x - st.x, spot.y - st.y, 0.0), spot, V(st.x, st.y, sz), round(d_))
             return None
-        best = wall_near(pads[1]); res["pad"] = "hall"; want = "pad|1|"
+        best = occluded_floor(pads[1]); res["pad"] = "hall"; want = "pad|1|"
         if not best:
-            # (the great hall's walls beyond the light's reach: a boss's teleporter in a smaller room)
+            # (no other room's floor within the hall pad's reach: a boss's teleporter in a smaller room)
             yield from visit_rooms24(); g.debug_open_tiers(2, True); yield from wait(1.0)
             for l in (str(x).split("|") for x in g.get_boss_port_lines()):
-                best = wall_near(V(float(l[1]), float(l[2]), float(l[3])))
+                best = occluded_floor(V(float(l[1]), float(l[2]), float(l[3])))
                 if best: res["pad"] = f"boss port of tier {l[0]}"; want = f"bossport|{l[0]}|"; break
-        if not best: raise RuntimeError("no wall within the pad's reach with floor behind it")
-        d, far, spot, stand, dist_ = best
+        if not best: raise RuntimeError("no other room's floor within a pad's reach behind a wall")
+        look, spot, stand, dist_ = best
         res["floor_from_pad_cm"] = dist_
         def view():
-            put(stand, yaw=math.degrees(math.atan2(-d.y, -d.x))); pawn.get_movement_component().stop_movement_immediately()
+            yw = math.degrees(math.atan2(look.y, look.x))
+            put(stand, yaw=yw); pawn.get_movement_component().stop_movement_immediately()
             eye = V(stand.x, stand.y, stand.z + 160)
             pitch = math.degrees(math.atan2(spot.z - eye.z, dist2(spot, eye)))
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=math.degrees(math.atan2(-d.y, -d.x))))
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yw))
             pawn.set_actor_hidden_in_game(True)
         def blue(r, g_, b): return b - (r + g_) / 2.0
         for v in (0, 1):
