@@ -43,6 +43,7 @@ class UPostProcessComponent;
 class UNiagaraSystem;
 class UHierarchicalInstancedStaticMeshComponent;
 class USkeletalMeshComponent;
+class UMaterial;
 
 UCLASS()
 class CLAUDE_UE5_API ARDDungeonGenerator : public AActor
@@ -5530,6 +5531,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> FadeMasters24;
 	/** 962 doors: the Doorway's opening as measured, (across cm, the arch's underside cm) in the piece's frame (tests) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FVector2D> DoorArch24;
+	/** 962 fade (editor): a masked material's "can be assumed opaque" cleared (a copy of a master saved with its mask unconnected keeps it,
+	 *  and the engine then draws it opaque, its new mask unread: the prisoners' skin in g24's run); whether it was set */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool MaskedNotOpaque24(UMaterial* M);
 	/** the hall's pad: a slain boss's teleporter is its destination BossPad24 + the boss's tier */
 	static constexpr int32 BossPad24 = 100;
 	/** a tier's boss (no usurper, no final boss) is laid for Tier */

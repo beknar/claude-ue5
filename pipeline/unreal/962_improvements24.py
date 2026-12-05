@@ -3,7 +3,7 @@
     962_improvements24.py fade      faded copies of the master materials a faded body uses: the prisoners' and cave travellers' bodies (every
         dungeon map's PrisonerDefs, their parts), the sixty dyed peasants (SourceArt/list21/peasants21.json: their bodies, parts and the M_P21_*
         dyed copies) and list 23's modern vendor bodies (SourceArt/list23/vendors23.json's candidates, their Separate parts, the M_V23_* copies),
-        for the squares' crowd of PR 6 too. Each copy (/Game/RandomDungeon/List24/M_F24b_<name>_<crc of its path>) is the master duplicated
+        for the squares' crowd of PR 6 too. Each copy (/Game/RandomDungeon/List24/M_F24c_<name>_<crc of its path>) is the master duplicated
         with a scalar "Fade" (1 shown, 0 gone) through a screen-door of our own (a Custom node: a pixel drawn while Fade is over its hash) into
         the opacity mask (a mask the master had is kept under it), blend mode masked (a translucent master: its opacity times Fade), used with
         skeletal meshes. (The first copies, M_F24_*, went through the engine's DitherTemporalAA and did nothing in PR 1's run: left unused.)
@@ -142,7 +142,12 @@ def gather_masters():
     return out
 
 
-FADE_V = "b"          # (b: the screen-door of our own, PR 1's run; the first copies, M_F24_*, went through DitherTemporalAA and did nothing)
+# (b: the screen-door of our own, PR 1's run; the first copies, M_F24_*, went through DitherTemporalAA and did nothing. c: g24's run: the
+# prisoners' skin, hair and eyes still drawn at Fade 0 (the clothes gone): the skin's master was saved "masked but assumed opaque" (its mask
+# unconnected), which the copy kept, so the engine drew it opaque and never read the new mask; the hair's and eyes' own masks are
+# DitherTemporalAA's, which goes below 0 and is clipped at 0, so the fade's 0 under their Min was not below the clip. The screen-door now
+# gives -1 where it hides (below any clip value) and the copies are cleared of "assumed opaque")
+FADE_V = "c"
 
 
 def faded_copy(src, rebuild):
@@ -169,9 +174,9 @@ def faded_copy(src, rebuild):
     else:
         # (PR 1's run: through the engine's DitherTemporalAA, gated by ceil and floor of Fade, the prisoners' pixels never fell (3341 at 1,
         # 3559 at 0.006) with their slots on the copies: the dither's pins are not what they were guessed to be. A screen-door of our own: a
-        # pixel is drawn while Fade is over its hash (0 none, 1 all), 0 or 1 into the mask whatever its clip value)
+        # pixel is drawn while Fade is over its hash (0 none, 1 all), 1 or -1 into the mask: below any clip value (g24: the hair's is 0))
         dith = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -600, 900)
-        dith.set_editor_property("code", "float2 p = floor(Parameters.SvPosition.xy);\nfloat n = frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);\nreturn Fade > n ? 1.0 : 0.0;")
+        dith.set_editor_property("code", "float2 p = floor(Parameters.SvPosition.xy);\nfloat n = frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);\nreturn Fade > n ? 1.0 : -1.0;")
         dith.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
         dith.set_editor_property("description", "RDFade24")
         ci = unreal.CustomInput(); ci.set_editor_property("input_name", "Fade"); dith.set_editor_property("inputs", [ci])
@@ -189,9 +194,13 @@ def faded_copy(src, rebuild):
             out = keep
         assert MEL.connect_material_property(out, "", unreal.MaterialProperty.MP_OPACITY_MASK)
         if bm != unreal.BlendMode.BLEND_MASKED: m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        # (a masked material saved "assumed opaque" is drawn opaque whatever its mask: cleared, g24's skin)
+        was_opaque = unreal.RDDungeonGenerator.masked_not_opaque24(m)
         back = MEL.get_material_property_input_node(m, unreal.MaterialProperty.MP_OPACITY_MASK)
         REPORT.append(f"fade: {name}: its own mask {'kept under the fade' if out is not mx else 'none'}, the root's opacity mask now "
-                      f"{back.get_class().get_name() if back else None}, clip {m.get_editor_property('opacity_mask_clip_value')}")
+                      f"{back.get_class().get_name() if back else None}, clip {m.get_editor_property('opacity_mask_clip_value')} (the master's "
+                      f"{src.get_editor_property('opacity_mask_clip_value')}), shading {str(m.get_editor_property('shading_model')).split('.')[-1]}"
+                      f"{', was assumed opaque: cleared' if was_opaque else ''}")
         assert back is not None and back.get_name() == out.get_name(), f"962 fade: {name}'s opacity mask not wired"
     m.set_editor_property("used_with_skeletal_mesh", True)
     unreal.log(f"RD962 FADE COMPILE {name}")

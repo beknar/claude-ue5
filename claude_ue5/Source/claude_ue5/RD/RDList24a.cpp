@@ -90,6 +90,20 @@ int32 RDFadeBody24(const TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMateri
 	return Slots;
 }
 
+bool ARDDungeonGenerator::MaskedNotOpaque24(UMaterial* M)
+{
+	if (!M || !M->bCanMaskedBeAssumedOpaque) return false;
+#if WITH_EDITOR
+	M->PreEditChange(nullptr);
+#endif
+	M->bCanMaskedBeAssumedOpaque = false;
+#if WITH_EDITOR
+	M->PostEditChange();
+#endif
+	M->MarkPackageDirty();
+	return true;
+}
+
 TArray<FString> ARDPrisoner::GetFadeInfo24() const
 {
 	TArray<FString> Out;
@@ -103,8 +117,10 @@ TArray<FString> ARDPrisoner::GetFadeInfo24() const
 			const UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(M);
 			if (Mid) Mid->GetScalarParameterValue(FHashedMaterialParameterInfo(RDL24aFade), F);
 			const UMaterial* Base = M ? M->GetMaterial_Concurrent() : nullptr;
-			Out.Add(FString::Printf(TEXT("%s|%d|%s|%s|%.3f|%s"), *C->GetName(), I, M ? *M->GetName() : TEXT(""), (Mid && Mid->Parent) ? *Mid->Parent->GetName() : TEXT(""), F,
-				Base ? *StaticEnum<EBlendMode>()->GetNameStringByValue((int64)Base->BlendMode) : TEXT("")));
+			// (the blend mode the engine draws it with (a masked material "assumed opaque" is drawn opaque, g24) and its clip value)
+			Out.Add(FString::Printf(TEXT("%s|%d|%s|%s|%.3f|%s|%s|%.3f"), *C->GetName(), I, M ? *M->GetName() : TEXT(""), (Mid && Mid->Parent) ? *Mid->Parent->GetName() : TEXT(""), F,
+				Base ? *StaticEnum<EBlendMode>()->GetNameStringByValue((int64)Base->BlendMode) : TEXT(""),
+				M ? *StaticEnum<EBlendMode>()->GetNameStringByValue((int64)M->GetBlendMode()) : TEXT(""), M ? M->GetOpacityMaskClipValue() : -1.f));
 		}
 	return Out;
 }

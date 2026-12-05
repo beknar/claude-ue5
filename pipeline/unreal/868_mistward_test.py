@@ -10461,39 +10461,52 @@ def step_pad24():
                     if seen and seen[2] < dist3(eye, spot) - 30.0: continue
                     return (V(spot.x - st.x, spot.y - st.y, 0.0), spot, V(st.x, st.y, sz), round(d_))
             return None
+        def solid_at(q, r=18.0):
+            """a point inside the stone (or furniture): a small sphere there overlaps a static or dynamic piece"""
+            o = unreal.SystemLibrary.sphere_overlap_components(G["w"], q, r, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2], None, [G["pawn"]])
+            comps = o[-1] if isinstance(o, tuple) else o
+            return bool(comps)
+        why = {}
+        def no(k): why[k] = why.get(k, 0) + 1
         def through_wall(pc):
-            """(e24: no other room's tile lay within the hall pad's 7 m) rays from the light (32 ways, three heights) to 6.8 m: the first hit a
-            wall, a point past its far face (stepped on 20 cm at a time until a line back to the wall meets it there, outside the stone) with
-            floor under it within the light's reach, and a stand on that side with the floor in view: (look, spot, stand, cm)"""
+            """(e24: no other room's tile lay within the hall pad's 7 m; g24: a floor 1.6 m past a wall's near face was never found: behind a
+            wall is an empty tile and another wall) rays from the light (32 ways, three heights) to 6.8 m: at the first hit (a wall), the way on
+            walked flat 20 cm at a time to the light's reach: the first point out of the stone, over a floor at the pad's height, that a line
+            from the light meets something on the way to (lit only through a wall), then a stand 2.2 to 4 m on with the floor in view. Why each
+            ray was refused is counted (res["why"])"""
             L = V(pc.x, pc.y, pc.z + 120.0); n_rays = 0
             for el in (-25.0, -12.0, 0.0):
                 for k in range(32):
                     a = math.radians(k * 11.25); ce = math.cos(math.radians(el))
                     d = V(math.cos(a) * ce, math.sin(a) * ce, math.sin(math.radians(el)))
                     h = hit_of24(L, V(L.x + d.x * 680, L.y + d.y * 680, L.z + d.z * 680)); n_rays += 1
-                    if not h or h[2] < 100: continue
+                    if not h: no("no hit within 6.8 m"); continue
+                    if h[2] < 100: no("a hit within 1 m"); continue
                     flat = V(d.x / ce, d.y / ce, 0.0)
-                    for step in range(1, 9):
-                        q = V(h[3].x + flat.x * 20 * step, h[3].y + flat.y * 20 * step, h[3].z)
-                        back = hit_of24(q, V(h[3].x, h[3].y, h[3].z))
-                        if not back or back[2] < 3.0: continue          # (still inside the stone, or no face between)
-                        fz = floor_at24(V(q.x + flat.x * 40, q.y + flat.y * 40, pc.z + 60.0), 60.0, 200.0)
-                        if fz is None or abs(fz - pc.z) > 80: break
-                        spot = V(q.x + flat.x * 40, q.y + flat.y * 40, fz)
-                        if dist3(L, spot) > 690.0: break
-                        blk = hit_of24(L, V(spot.x, spot.y, spot.z + 15.0))
-                        if not blk or blk[2] > dist3(L, spot) - 30.0: break          # (nothing between: not behind the wall)
-                        for dd in (300.0, 220.0, 400.0):
-                            st = V(spot.x + flat.x * dd, spot.y + flat.y * dd, spot.z)
-                            sz = floor_at24(V(st.x, st.y, spot.z + 60.0), 60.0, 200.0)
-                            if sz is None or abs(sz - fz) > 60: continue
-                            eye = V(st.x, st.y, sz + 160.0)
-                            seen = hit_of24(eye, V(spot.x, spot.y, spot.z + 5.0))
-                            if seen and seen[2] < dist3(eye, spot) - 30.0: continue
-                            res["rays"] = n_rays
-                            return (V(-flat.x, -flat.y, 0.0), spot, V(st.x, st.y, sz), round(dist2(spot, pc)))
-                        break
-            res["rays"] = n_rays
+                    spot = None; reason = "walked to the light's reach"
+                    for step in range(1, 40):
+                        q = V(h[3].x + flat.x * 20 * step, h[3].y + flat.y * 20 * step, pc.z + 60.0)
+                        if dist2(q, L) > 680.0: break
+                        if solid_at(q): continue          # (in the stone)
+                        fz = floor_at24(q, 60.0, 200.0)
+                        if fz is None or abs(fz - pc.z) > 80: reason = "no floor past the wall"; continue          # (the empty tile behind a wall)
+                        sp = V(q.x, q.y, fz)
+                        blk = hit_of24(L, V(sp.x, sp.y, sp.z + 15.0))
+                        if not blk or blk[2] > dist3(L, sp) - 30.0: reason = "the floor past it in the light's view"; continue
+                        spot = sp; break
+                    if not spot: no(reason); continue
+                    for dd in (300.0, 220.0, 400.0):
+                        st = V(spot.x + flat.x * dd, spot.y + flat.y * dd, spot.z)
+                        if solid_at(V(st.x, st.y, spot.z + 90.0), 30.0): continue
+                        sz = floor_at24(V(st.x, st.y, spot.z + 60.0), 60.0, 200.0)
+                        if sz is None or abs(sz - spot.z) > 60: continue
+                        eye = V(st.x, st.y, sz + 160.0)
+                        seen = hit_of24(eye, V(spot.x, spot.y, spot.z + 5.0))
+                        if seen and seen[2] < dist3(eye, spot) - 30.0: continue
+                        res["rays"] = n_rays; res["why"] = why
+                        return (V(-flat.x, -flat.y, 0.0), spot, V(st.x, st.y, sz), round(dist2(spot, pc)))
+                    no("no stand with the floor in view")
+            res["rays"] = n_rays; res["why"] = why
             return None
         def find(pc): return occluded_floor(pc) or through_wall(pc)
         best = find(pads[1]); res["pad"] = "hall"; want = "pad|1|"
