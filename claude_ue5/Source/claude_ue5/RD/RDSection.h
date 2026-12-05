@@ -1267,6 +1267,9 @@ public:
 	 *  <floor material>|<x>|<y>|<z>|<tiles>" (its tiles' middle at its floor's top) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetSurfaces23(int32 BI);
 	// ---- (PR 7 ends)
+	/** the list of 2026-12-05, PR 4 (RDList24d.cpp): a town's lights inside its buildings with a lower specular (rd.FaceSpec24) and, where one
+	 *  hangs under 230 cm over what is below it, lifted to 30 cm under what is over it; rd.Faces24 0 puts them back. In play, every town */
+	void ApplyFaces24();
 	void AddCoreFeet20(int32 RI);
 	void FurnishStoreys20(int32 BI);
 	void UpdateLiftGates20(FLift20& L);

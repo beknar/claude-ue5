@@ -1728,11 +1728,14 @@ def step_slots():
     shot("slots_inventory"); yield from rwait(0.5)
     c.set_inventory_open(False); yield from rwait(0.3)
     # (outside: 5 draws the Longbow, 1 the Dagger, the D-pad right the next filled slot, left back)
+    # (the list of 2026-12-05: the D-pad draws at once only under rd.QuickCursor24 0; quick24d measures the cursor)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.QuickCursor24 0")
     seq = []
     for nm in ("Five", "One", "Gamepad_DPad_Right", "Gamepad_DPad_Right", "Gamepad_DPad_Left"):
         why = yield from slate_hold(nm, 0.08); yield from wait(0.25)
         if why: res["refused"].append(f"{nm}: {why}")
         seq.append(str(c.get_weapon_name()))
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.QuickCursor24 1")
     res["drawn_seq"] = seq
     shot("slots_bar"); yield from rwait(0.5)
     quiet(False)
@@ -2600,6 +2603,8 @@ def step_quickbar():
     c = yield from restart("MartialArtist"); g = G["gen"]; quiet(True)
     kill_all_near(G["pawn"].get_actor_location(), 5000); g.set_editor_property("one_room_monsters", 0)
     put(g.get_start_room_center(), 0.0); yield from wait(0.5)
+    # (the list of 2026-12-05: its D-pad draws at once only under rd.QuickCursor24 0; quick24d measures the cursor)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.QuickCursor24 0")
     S = lambda: [str(s) for s in c.get_quick_slots()]
     W = [str(w.name) for w in g.get_editor_property("weapons")]
     res = {"weapons": W, "bar": S(), "abilities": [str(a) for a in c.get_abilities()], "refused": []}
@@ -2643,6 +2648,7 @@ def step_quickbar():
     r0 = c.rolls; yield from press("Gamepad_RightShoulder", 0.1); yield from wait(1.0)
     res["roll"] = {"rolls": c.rolls - r0, "ready_after": str(c.get_ready_ability())}
     g.set_editor_property("one_room_monsters", 3); quiet(False)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.QuickCursor24 1")
     bar, d = res["bar"], res["dpad"]
     last = len(bar) - 1
     ok = (not res["refused"] and len(W) == 11 and len(bar) == 11 and bar[10] == W[10] and set(bar) == set(W)
@@ -10234,6 +10240,250 @@ def step_caveexit23():
 
 
 STEPS["caveexit23"] = step_caveexit23
+
+
+# ================================================================================================ the list of 2026-12-05 (docs/improvements24.txt), PR 2
+def quick24_found(c, g):
+    """a found weapon of her own (an item of kind Weapon that joins her weapons) and a shield with a break-down line: (weapon name,
+    item name, shield name)"""
+    names0 = {str(w.name) for w in g.get_editor_property("weapons")}
+    wname = witem = None
+    for it in g.get_editor_property("items"):
+        if "WEAPON" not in str(it.kind): continue
+        n = str(it.name); c.add_item(n, 1)
+        names = {str(w.name) for w in g.get_editor_property("weapons")}
+        new = sorted(names - names0)
+        if new and any(str(l).startswith(f"breakdown|{new[0]}|w") for l in c.get_craft_lines()): wname, witem = new[0], n; break
+        names0 = names
+    shield = None
+    for it in g.get_editor_property("items"):
+        if "SHIELD" not in str(it.kind): continue
+        n = str(it.name)
+        if c.get_item_count(n) > 0: continue          # (not the one she starts with)
+        c.add_item(n, 1)
+        if any(str(l).startswith(f"breakdown|{n}|g{n}|") for l in c.get_craft_lines()): shield = n; break
+        c.remove_item(n, 1)
+    return wname, witem, shield
+
+
+def quick24_windex(g, name):
+    return [i for i, w in enumerate(g.get_editor_property("weapons")) if str(w.name) == name]
+
+
+def quick24_bar(c): return [str(q) for q in c.get_quick_slots()]
+
+
+def step_quick24():
+    """the list of 2026-12-05, PR 2 (rd.QuickBar24): "items in the quick bar should not be able to be broken down at an anvil, and they
+    should show that they're in the quickbar in the anvil menu as well as in the inventory menu", "when an item is broken down, they
+    should disappear from the quick bar", "there should be a way to remove items from the quick bar". The Warrior with a found weapon
+    in slot 5 and a shield in slot 6: the anvil's lines name their slots (GetCraftBarSlot24, what the HUD's ON THE QUICK BAR row reads)
+    and the panel's own Enter on each refuses them (her weapons and the shield's count unchanged, the message names the quick bar); a
+    second copy of each is a spare and breaks down, the bar's copy still refused; in the inventory Delete takes the weapon off the bar,
+    Backspace again after it is put back, R3 (as the pad sends it) the shield, Delete on slot one's Dagger is refused; the weapon off the
+    bar breaks down at the anvil and a new copy found is not put back on the bar; a weapon on the bar sold (the store's own sale) leaves
+    the bar and a copy found again is not put back in its slot, where with rd.QuickBar24 0 it went back there (the old home slot: the
+    switch's measure); pictures of the anvil and the inventory"""
+    res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.QuickBar24 {v}")
+    def craft_enter(c, code):
+        """the anvil's panel open, its cursor on the line of code, Enter as the panel takes it (CraftEntry): (done, message)"""
+        L = [str(l) for l in c.get_craft_lines()]
+        row = next((i for i, l in enumerate(L) if l.split("|")[2:3] == [code]), None)
+        if row is None: return None, "no line"
+        c.move_craft_cursor(row - c.get_craft_cursor())
+        ok_ = c.craft_entry()
+        return ok_, str(c.message)
+    try:
+        yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        wname, witem, shield = quick24_found(c, g)
+        res["found"] = {"weapon": wname, "item": witem, "shield": shield}
+        if not (wname and shield): raise RuntimeError("no found weapon or shield with a break-down line")
+        wi = quick24_windex(g, wname)[0]
+        res["put"] = [c.assign_quick_slot(4, wi), c.assign_quick_item(5, shield)]
+        yield from rwait(0.3)
+        res["bar"] = quick24_bar(c)[:6]
+        # ---- the anvil: its lines, its refusals through the panel's own Enter
+        c.set_crafting_open(True); yield from rwait(0.4)
+        wcode, scode = f"w{wi}", f"g{shield}"
+        res["anvil_slots"] = {"weapon": c.get_craft_bar_slot24(wcode), "shield": c.get_craft_bar_slot24(scode)}
+        r0, n0 = c.quick_break_refused24, len(g.get_editor_property("weapons"))
+        res["refuse_weapon"] = craft_enter(c, wcode)
+        shot("quick24_anvil", "1280x720"); yield from rwait(1.2)
+        res["refuse_shield"] = craft_enter(c, scode)
+        res["after_refusals"] = {"refused": c.quick_break_refused24 - r0, "weapons_lost": n0 - len(g.get_editor_property("weapons")),
+                                 "shield_count": c.get_item_count(shield), "bar": quick24_bar(c)[:6]}
+        # ---- a spare of each breaks down; the bar's copy is still refused
+        c.set_crafting_open(False); yield from rwait(0.2)
+        c.add_item(witem, 1); c.add_item(shield, 1); yield from rwait(0.4)
+        idx = quick24_windex(g, wname)
+        spare = next((i for i in idx if c.quick_slot_of_weapon24(i) < 0), None)
+        res["spares"] = {"copies": len(idx), "bar_copy": [i for i in idx if c.quick_slot_of_weapon24(i) >= 0], "spare": spare,
+                         "shield_spare_slot": c.get_craft_bar_slot24(scode), "shield_any_slot": c.get_craft_bar_slot_any24(scode)}
+        c.set_crafting_open(True); yield from rwait(0.3)
+        res["spare_weapon"] = craft_enter(c, f"w{spare}") if spare is not None else (None, "no spare")
+        res["spare_shield"] = craft_enter(c, scode)
+        res["last_shield"] = craft_enter(c, scode)
+        res["after_spares"] = {"copies": len(quick24_windex(g, wname)), "shield_count": c.get_item_count(shield), "bar": quick24_bar(c)[:6]}
+        c.set_crafting_open(False); yield from rwait(0.3)
+        # ---- the inventory's remove key: Delete (the weapon), Backspace (it again, put back), R3 (the shield), Delete on slot one
+        def tab_to(prefix):
+            for t in range(6):
+                c.set_inventory_tab(t); yield from rwait(0.25)
+                if any(l.startswith(prefix) for l in lines(c)): return t
+            return None
+        def row_of(prefix): return next((i for i, l in enumerate(lines(c)) if l.startswith(prefix)), None)
+        c.set_inventory_open(True); yield from rwait(0.3)
+        keys = {}
+        yield from tab_to(f"weapon|{wname}|"); yield from cursor_to(c, row_of(f"weapon|{wname}|"))
+        keys["delete_why"] = yield from slate_hold("Delete", 0.08); keys["after_delete"] = quick24_bar(c)[:6]
+        shot("quick24_inventory", "1280x720"); yield from rwait(1.2)
+        keys["put_back"] = c.assign_quick_slot(4, quick24_windex(g, wname)[0]); yield from rwait(0.2)
+        keys["backspace_why"] = yield from slate_hold("BackSpace", 0.08); keys["after_backspace"] = quick24_bar(c)[:6]
+        yield from tab_to(f"shield|{shield}|"); yield from cursor_to(c, row_of(f"shield|{shield}|"))
+        keys["r3_why"] = yield from slate_hold("Gamepad_RightThumbstick", 0.08); keys["after_r3"] = quick24_bar(c)[:6]
+        first = str(c.first_quick_weapon22()); q0 = c.quick_refusals22
+        yield from tab_to(f"weapon|{first}|"); yield from cursor_to(c, row_of(f"weapon|{first}|"))
+        keys["slot_one_why"] = yield from slate_hold("Delete", 0.08)
+        keys["slot_one"] = {"first": first, "slot1": quick24_bar(c)[0], "refused": c.quick_refusals22 - q0, "said": str(c.message)}
+        res["keys"] = keys
+        c.set_inventory_open(False); yield from rwait(0.3)
+        # ---- off the bar, it breaks down; a new copy found is not put back on the bar
+        c.set_crafting_open(True); yield from rwait(0.3)
+        w_now = quick24_windex(g, wname)
+        res["broken_off_bar"] = craft_enter(c, f"w{w_now[0]}") if w_now else (None, "none")
+        c.set_crafting_open(False); yield from rwait(0.3)
+        c.add_item(witem, 1); yield from rwait(1.0)
+        res["new_copy"] = {"copies": len(quick24_windex(g, wname)), "on_bar": wname in quick24_bar(c)}
+        # ---- sold from the bar: off it, its home slot forgotten; the switch off: the old home slot takes a new copy back
+        def sell_case():
+            yield from restart("Warrior"); c_ = cb(); g_ = G["gen"]; yield from rwait(0.4)
+            wn, wit, _ = quick24_found(c_, g_)
+            out = {"weapon": wn}
+            if not wn: return out
+            out["put"] = c_.assign_quick_slot(6, quick24_windex(g_, wn)[0]); yield from rwait(0.2)
+            out["sold"] = c_.debug_sell24(f"w:{quick24_windex(g_, wn)[0]}"); yield from rwait(0.6)
+            out["bar_after_sale"] = quick24_bar(c_)[:8]
+            c_.add_item(wit, 1); yield from rwait(1.0)
+            out["slot7_after_found"] = quick24_bar(c_)[6]
+            return out
+        res["sold"] = yield from sell_case()
+        cv(0); res["sold_switch_off"] = yield from sell_case(); cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv(1); quiet(False)
+        try:
+            cb().set_inventory_open(False); cb().set_crafting_open(False)
+        except Exception: pass
+    f = res.get("found", {}); wname, shield = f.get("weapon"), f.get("shield")
+    k = res.get("keys", {}); a = res.get("after_refusals", {}); s = res.get("spares", {}); sp = res.get("after_spares", {})
+    ok = ("error" not in res and all(res.get("put", [])) and res["anvil_slots"] == {"weapon": 4, "shield": 5}
+          and res["refuse_weapon"][0] is False and "quick bar" in res["refuse_weapon"][1].lower()
+          and res["refuse_shield"][0] is False and "quick bar" in res["refuse_shield"][1].lower()
+          and a.get("refused") == 2 and a.get("weapons_lost") == 0 and a.get("shield_count") == 1 and a["bar"][4] == wname and a["bar"][5] == "#" + shield
+          and s.get("copies") == 2 and len(s.get("bar_copy", [])) == 1 and s.get("shield_spare_slot") == -1 and s.get("shield_any_slot") == 5
+          and res["spare_weapon"][0] is True and res["spare_shield"][0] is True and res["last_shield"][0] is False
+          and sp.get("copies") == 1 and sp.get("shield_count") == 1 and sp["bar"][4] == wname and sp["bar"][5] == "#" + shield
+          and not k.get("delete_why") and k["after_delete"][4] == "None" and k.get("put_back") and k["after_backspace"][4] == "None"
+          and k["after_r3"][5] == "None" and k["slot_one"]["slot1"] == k["slot_one"]["first"] and k["slot_one"]["refused"] == 1
+          and res["broken_off_bar"][0] is True and res["new_copy"]["copies"] == 1 and not res["new_copy"]["on_bar"]
+          and res["sold"].get("sold") and res["sold"]["bar_after_sale"][6] == "None" and res["sold"]["slot7_after_found"] != res["sold"]["weapon"]
+          and res["sold_switch_off"].get("sold") and res["sold_switch_off"]["slot7_after_found"] == res["sold_switch_off"]["weapon"])
+    step_result("quick24", ok, **res)
+
+
+def step_quick24d():
+    """the list of 2026-12-05, PR 2 (rd.QuickCursor24): "when using the d pad to move the selection on the quickbar, it should not change
+    the weapon, shield or armor until the action button is pressed". The Warrior with a found weapon in slot 5 and a shield in slot 6:
+    the D-pad right (as the pad sends it) moves the bar's cursor (GetQuickChosen24) and the weapon in her hands and her shield stay as
+    they were at every press; on slot 5 the attack button (the left mouse button) draws it: no blow, the cursor cleared; the next press
+    strikes; on the shield the attack button takes it up; the number key 1 still draws at once. A ready ability under the casters'
+    controls (the Mage's Recharge Shield on the bar) is made by the attack button, no blow (it fell to a blow before); with
+    rd.QuickCursor24 0 the D-pad draws a weapon at once (the old rule, recorded) and the Mage's Ablation Shield is made the same way;
+    a picture of the bar with a weapon chosen"""
+    res = {}; quiet(True)
+    def cv(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.QuickCursor24 {v}")
+    def attack(c):
+        a0 = c.attacks_made
+        c.simulate_key(key("LeftMouseButton"), True); yield from rwait(0.15); c.simulate_key(key("LeftMouseButton"), False); yield from rwait(0.7)
+        return c.attacks_made - a0
+    try:
+        yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        kill_all_near(G["pawn"].get_actor_location(), 5000)
+        wname, witem, shield = quick24_found(c, g)
+        res["found"] = {"weapon": wname, "shield": shield}
+        if not (wname and shield): raise RuntimeError("no found weapon or shield")
+        if str(c.get_worn_shield()) == shield: c.use_item(shield)
+        c.assign_quick_slot(4, quick24_windex(g, wname)[0]); c.assign_quick_item(5, shield)
+        yield from press("One"); yield from rwait(0.3)
+        drawn0, worn0 = str(c.get_weapon_name()), str(c.get_worn_shield())
+        seq = []
+        for _ in range(12):
+            yield from press("Gamepad_DPad_Right"); yield from rwait(0.15)
+            seq.append({"chosen": c.get_quick_chosen24(), "drawn": str(c.get_weapon_name()), "shield": str(c.get_worn_shield()), "ready": str(c.get_ready_ability())})
+            if c.get_quick_chosen24() == 4: break
+        res["dpad"] = seq; res["drawn0"] = drawn0; res["worn0"] = worn0
+        shot("quick24_chosen", "1280x720"); yield from rwait(1.2)
+        d0 = c.quick_drawn_by_attack24
+        b = yield from attack(c)
+        res["draw_press"] = {"blows": b, "drawn": str(c.get_weapon_name()), "chosen": c.get_quick_chosen24(), "by_attack": c.quick_drawn_by_attack24 - d0}
+        res["next_press_blows"] = yield from attack(c)
+        # (the shield: chosen, not taken up until the attack button)
+        sh = []
+        for _ in range(12):
+            yield from press("Gamepad_DPad_Right"); yield from rwait(0.15)
+            sh.append({"chosen": c.get_quick_chosen24(), "shield": str(c.get_worn_shield()), "drawn": str(c.get_weapon_name())})
+            if str(c.get_ready_ability()) == "#" + shield: break
+        res["shield_seq"] = sh
+        b = yield from attack(c)
+        res["shield_press"] = {"blows": b, "shield": str(c.get_worn_shield()), "chosen": c.get_quick_chosen24()}
+        yield from press("One"); yield from rwait(0.3)
+        res["number_key"] = str(c.get_weapon_name())
+        # (the old rule: the D-pad draws at once)
+        cv(0)
+        old = []
+        for _ in range(4):
+            yield from press("Gamepad_DPad_Right"); yield from rwait(0.2); old.append(str(c.get_weapon_name()))
+        res["old_rule_drawn"] = old
+        cv(1)
+        # ---- the Mage: a ready ability under the casters' controls made by the attack button
+        yield from restart("Mage"); c = cb(); yield from rwait(0.5)
+        kill_all_near(G["pawn"].get_actor_location(), 5000)
+        c.set_secondary_rank("RechargeShield", 1, "None"); c.set_secondary_rank("AblationShield", 2, "None"); yield from rwait(0.3)
+        res["mage_abilities"] = [str(x) for x in c.get_abilities()]
+        def made(entry, slot):
+            c.assign_quick_entry(slot, entry); yield from rwait(0.2)
+            for _ in range(16):
+                if str(c.get_ready_ability()) == entry: break
+                yield from press("Gamepad_DPad_Right"); yield from rwait(0.12)
+            out = {"ready": str(c.get_ready_ability()) == entry}
+            u0 = c.abilities_used; c.set_mana(c.get_max_mana())
+            out["blows"] = yield from attack(c)
+            out["made"] = c.abilities_used - u0; out["ready_after"] = str(c.get_ready_ability())
+            return out
+        res["mage_cursor"] = yield from made("@RechargeShield", 6)
+        cv(0); res["mage_old_dpad"] = yield from made("@AblationShield", 7); cv(1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv(1); quiet(False)
+    d = res.get("dpad", []); dp = res.get("draw_press", {}); sh = res.get("shield_seq", []); sp = res.get("shield_press", {})
+    mc, mo = res.get("mage_cursor", {}), res.get("mage_old_dpad", {})
+    wname, shield = res.get("found", {}).get("weapon"), res.get("found", {}).get("shield")
+    ok = ("error" not in res and d and d[-1]["chosen"] == 4 and all(x["drawn"] == res["drawn0"] and x["shield"] == res["worn0"] for x in d)
+          and dp.get("blows") == 0 and dp.get("drawn") == wname and dp.get("chosen") == -1 and dp.get("by_attack") == 1 and res.get("next_press_blows", 0) >= 1
+          and sh and sh[-1]["chosen"] == 5 and all(x["shield"] == res["worn0"] and x["drawn"] == wname for x in sh)
+          and sp.get("blows") == 0 and sp.get("shield") == shield and sp.get("chosen") == -1
+          and res.get("number_key") == res["drawn0"] and len(set(res.get("old_rule_drawn", []))) >= 2
+          and mc.get("ready") and mc.get("made") == 1 and mc.get("blows") == 0 and mc.get("ready_after") == "None"
+          and mo.get("ready") and mo.get("made") == 1 and mo.get("blows") == 0)
+    step_result("quick24d", ok, **res)
+
+
+STEPS.update({"quick24": step_quick24, "quick24d": step_quick24d})
 
 
 # ================================================================================================ the list of 2026-12-05 (docs/improvements24.txt), PR 1: the dungeon's fixes
