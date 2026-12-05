@@ -10,6 +10,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
 #include "RD/RDCombat.h"
+#include "RD/RDSquare24.h"
 #include "Components/AudioComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -317,6 +318,8 @@ void ARDDungeonGenerator::TickCitySound22(float Dt, const FVector& Her, ARDSecti
 		const float D = FVector::Dist2D(Sq, Her);
 		CrowdShare = 1.f - FMath::Clamp((D - CrowdReach22.X) / FMath::Max(CrowdReach22.Y - CrowdReach22.X, 1.f), 0.f, 1.f);
 	}
+	// (the list of 2026-12-05, PR 10: the square's own crowd bed (by the crowd's members near her, RDList24j.cpp) takes the place of this one)
+	if (Square24 && RDSquareSound24On() && HasSound(TEXT("Town.Crowd24"))) CrowdShare = 0.f;
 	CrowdVol22 = Loop(CrowdAudio22, TEXT("Heaven.Crowd"), CrowdShare * Hush22, CrowdKey22);
 	if (!bOn || !S) return;
 	const float Now = GetWorld()->GetTimeSeconds();

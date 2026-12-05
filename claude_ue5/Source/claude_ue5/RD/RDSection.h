@@ -752,6 +752,21 @@ public:
 	/** the square's ways out (a road's tile just past its edge): where a worker with no home walks off at dusk and comes back in the morning */
 	TArray<FVector> Work24Exits;
 
+	// ---- the list of 2026-12-05, PR 10 (RDList24j.cpp): the square's clutter (laid in play by ARDSquare24, off the plan's streams)
+	/** why a point is no ground for a piece of clutter within R cm ("" it is): Work24Why's rule in the square (bFlat: a road's tiles allowed but its
+	 *  middle line) with the clutter's own footprints left out, and the crowd's ways in kept: round the well (its ring of waypoints), a stand's front */
+	FString Clutter24Why(const FVector& P, float R, bool bFlat) const;
+	/** a solid piece's footprint into the town's ("Clutter24.<kind>": the crowd and the places of work keep off it) */
+	void AddClutter24Foot(FName Kind, const FVector& At, float R);
+	/** every "Clutter24." footprint taken out of the town's (the crowd's ground gathered again); how many were there */
+	int32 ClearClutter24Feet();
+	int32 CountClutter24Feet() const;
+	/** the square's walls: each square tile's edge against a building (its middle on the wall's line), the way out of the wall, the building */
+	void SquareWalls24(TArray<FVector>& At, TArray<FVector>& Out, TArray<int32>& Bld) const;
+	/** the building whose rectangle holds a tile (-1 none) */
+	int32 BldAtTile24(FIntPoint T) const;
+	float TileSize24() const;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Destroyed() override;
