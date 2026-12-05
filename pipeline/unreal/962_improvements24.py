@@ -553,6 +553,26 @@ THICK = 8.0          # (the made leaf's thickness, cm, about the doorway's middl
 OVER_SIDE = 2.0      # (into the jamb and up into the arch's stone, cm: no light at its edge)
 
 
+def gsf(lib, *names):
+    """a Geometry Script function by its name in this engine, the first of names it has (5.9 renamed some: PR 1's run); printed once"""
+    cls = getattr(unreal, lib, None)
+    for n in names:
+        f = getattr(cls, n, None) if cls else None
+        if f:
+            if (lib, n) not in GSF_SAID: GSF_SAID.add((lib, n)); REPORT.append(f"doors: Geometry Script {lib}.{n}")
+            return f
+    raise AttributeError(f"{lib} has none of {names}: {[x for x in dir(cls) if not x.startswith('_')] if cls else 'no such library'}")
+
+
+GSF_SAID = set()
+
+
+def gs_mesh(r, dm):
+    """a Geometry Script call's dynamic mesh (some return it, some a tuple with it first, some nothing)"""
+    if isinstance(r, tuple): r = r[0] if r else None
+    return r if isinstance(r, unreal.DynamicMesh) else dm
+
+
 def made_leaf(op, name):
     """(PR 1's run: no pack's arched leaf fitted the arch: SM_Wall_Entrance_A's opening is 130 cm wide, 234 to the apex, 192 at its sides; the
     HouseForge arc doors are one thick leaf with their stiles, the church doors left most of it void) a half leaf made with Geometry Script
@@ -568,39 +588,32 @@ def made_leaf(op, name):
     if area < 0: poly = list(reversed(poly))
     dm = unreal.DynamicMesh()
     po = unreal.GeometryScriptPrimitiveOptions()
-    r = unreal.GeometryScript_Primitives.append_simple_extruded_polygon(dm, po, unreal.Transform(), [unreal.Vector2D(x, y) for x, y in poly], THICK, 0, True,
-                                                                         unreal.GeometryScriptPrimitiveOriginMode.BASE)
-    if isinstance(r, tuple): r = r[0]
-    if r is not None: dm = r
+    # (counter-clockwise, its first point not repeated at its end)
+    ext_fn = gsf("GeometryScript_Primitives", "append_simple_extrude_polygon", "append_simple_extruded_polygon")
+    dm = gs_mesh(ext_fn(dm, po, unreal.Transform(), [unreal.Vector2D(x, y) for x, y in poly], THICK, 0, True, unreal.GeometryScriptPrimitiveOriginMode.BASE), dm)
     # (its polygon's x across the leaf, y up, its extrusion z through the wall: turned so x -> Y, y -> Z, z -> X, centred on x 0)
     rot = unreal.MathLibrary.make_rot_from_xz(V(0, 1, 0), V(1, 0, 0))
-    r = unreal.GeometryScript_MeshTransforms.transform_mesh(dm, unreal.Transform(V(-THICK / 2.0, 0, 0), rot, V(1, 1, 1)))
-    if isinstance(r, tuple): r = r[0]
-    if r is not None: dm = r
-    bb = unreal.GeometryScript_MeshQueries.get_mesh_bounding_box(dm)
+    dm = gs_mesh(gsf("GeometryScript_MeshTransforms", "transform_mesh")(dm, unreal.Transform(V(-THICK / 2.0, 0, 0), rot, V(1, 1, 1))), dm)
+    bb = gsf("GeometryScript_MeshQueries", "get_mesh_bounding_box")(dm)
     ext = (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z)
     REPORT.append(f"doors: {name}'s made box ({bb.min.x:.1f}, {bb.min.y:.1f}, {bb.min.z:.1f}) to ({bb.max.x:.1f}, {bb.max.y:.1f}, {bb.max.z:.1f})")
     assert abs(ext[0] - THICK) < 0.5 and abs(ext[1] - w) < 0.5 and abs(bb.min.y) < 0.5 and abs(bb.min.z) < 0.5 and ext[2] > 150, "962 doors: the made leaf is not in the leaf's frame"
     # (its face's UVs 0..1 across the leaf: a door's picture laid once over it)
     box = unreal.Transform(V(0.0, w / 2.0, ext[2] / 2.0), unreal.Rotator(roll=0, pitch=0, yaw=0), V(ext[0], w, ext[2]))
     try:
-        r = unreal.GeometryScript_UVs.set_mesh_uvs_from_box_projection(dm, 0, box, unreal.GeometryScriptMeshSelection())
-        if isinstance(r, tuple): r = r[0]
-        if r is not None: dm = r
+        dm = gs_mesh(gsf("GeometryScript_UVs", "set_mesh_u_vs_from_box_projection", "set_mesh_uvs_from_box_projection")(dm, 0, box, unreal.GeometryScriptMeshSelection()), dm)
     except Exception as e: REPORT.append(f"doors: the leaf's UVs not set ({e})")
     try:
-        r = unreal.GeometryScript_Normals.set_per_face_normals(dm)
-        if isinstance(r, tuple): r = r[0]
-        if r is not None: dm = r
+        dm = gs_mesh(gsf("GeometryScript_Normals", "set_per_face_normals", "compute_split_normals")(dm), dm)
     except Exception as e: REPORT.append(f"doors: the leaf's normals as made ({e})")
     dst = f"{L24}/{name}"
     if eal.does_asset_exist(dst):
         sm = unreal.load_asset(dst)
-        r = unreal.GeometryScript_AssetUtils.copy_mesh_to_static_mesh(dm, sm, unreal.GeometryScriptCopyMeshToAssetOptions(), unreal.GeometryScriptMeshWriteLOD())
+        r = gsf("GeometryScript_AssetUtils", "copy_mesh_to_static_mesh")(dm, sm, unreal.GeometryScriptCopyMeshToAssetOptions(), unreal.GeometryScriptMeshWriteLOD())
         REPORT.append(f"doors: {name} made again in place ({r})")
     else:
         no = unreal.GeometryScriptCreateNewStaticMeshAssetOptions(); no.set_editor_property("enable_nanite", False); no.set_editor_property("enable_collision", True)
-        r = unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm, dst, no)
+        r = gsf("GeometryScript_NewAssetUtils", "create_new_static_mesh_asset_from_mesh")(dm, dst, no)
         sm = r[0] if isinstance(r, tuple) else r
         assert sm, f"962 doors: {name} not made ({r})"
     mat = None

@@ -124,6 +124,8 @@ bool ARDPrisoner::TickFade24()
 		FadeSlots24 = G ? RDFadeBody24(G->FadeMasters24, Body, Ps, 1.f) : 0;
 		UE_LOG(LogRDList24a, Log, TEXT("RDFADE24 %s: %d slots faded%s"), *Title, FadeSlots24, FadeSlots24 > 0 ? TEXT("") : TEXT(" (no faded copies: hidden at the end)"));
 	}
+	// (a test's hold: the fade kept where it is set, not carried on to hidden)
+	if (FadeHold24 >= 0.f) StateTime = (1.f - FMath::Clamp(FadeHold24, 0.f, 1.f)) * 1.5f;
 	Fade24 = FMath::Clamp(1.f - StateTime / 1.5f, 0.f, 1.f);
 	if (FadeSlots24 > 0)
 	{
@@ -133,8 +135,22 @@ bool ARDPrisoner::TickFade24()
 		for (TActorIterator<ARDDungeonGenerator> It(GetWorld()); It; ++It) if (It->FadeMasters24.Num() > 0) { G = *It; break; }
 		if (G) RDFadeBody24(G->FadeMasters24, Body, Ps, Fade24);
 	}
-	if (Fade24 <= 0.f) { State = 4; SetActorHiddenInGame(true); SetLifeSpan(0.5f); }
+	if (Fade24 <= 0.f && FadeHold24 < 0.f) { State = 4; SetActorHiddenInGame(true); SetLifeSpan(0.5f); }
 	return true;
+}
+
+int32 ARDPrisoner::ShowOnlySlot24(int32 Slot)
+{
+	TArray<USkeletalMeshComponent*> Comps; Comps.Add(Body);
+	for (USkeletalMeshComponent* P : Parts24) if (P) Comps.Add(P);
+	int32 K = 0;
+	for (USkeletalMeshComponent* C : Comps)
+	{
+		const int32 Lods = C->GetNumLODs();
+		for (int32 I = 0; I < C->GetNumMaterials(); ++I, ++K)
+			for (int32 L = 0; L < FMath::Max(Lods, 1); ++L) C->ShowMaterialSection(I, -1, Slot < 0 || Slot == K, L);
+	}
+	return K;
 }
 
 // ================================================================================================ the pads' light

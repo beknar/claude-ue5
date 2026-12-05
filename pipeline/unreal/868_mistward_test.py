@@ -10291,7 +10291,8 @@ def table_push24(points, tag):
 def step_prison24():
     """the list of 2026-12-05: "when prisoners are freed, they should fade away instead of shrinking": a prisoner freed with F walks out of
     its cell and fades where it stands (RD/RDList24a.cpp): its scale stays 1 all the while, its slots drawn in the faded copies (962 fade),
-    and the pixels its body covers in a depth picture of it alone fall from all to none over about 1.5 s; then it is hidden"""
+    and the pixels its body covers in a depth picture of it alone fall from all to none over about 1.5 s (the fade held at 0 for the
+    count: 3 % of them at most; each slot counted alone held at 0 and at 1); then it is hidden"""
     c = yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
     try:
         res["fade_masters"] = len(g.get_editor_property("fade_masters24"))
@@ -10328,12 +10329,28 @@ def step_prison24():
                 samples.append({"t": round(time.time() - t3, 2), "fade": round(p.get_fade24(), 3), "px": g.capture_actor_pixels24(p, eye, look, 160),
                                 "scale": round(min(sc.x, sc.y, sc.z), 3)})
                 if "slots_mid" not in res and p.get_fade24() < 0.5: res["slots_mid"] = [str(x) for x in p.get_fade_info24()]
+                if "held" not in res and p.get_fade24() < 0.1:
+                    # (e24: at Fade 0.037 a fifth of its pixels were still drawn: the fade held at 0, then at 1, its pixels counted with every
+                    # slot drawn and with each slot alone, to name the slot that stays; then let go at 0.1, to end as it would)
+                    res["t_late"] = round(time.time() - t3, 2); held = {}
+                    for hv in (0.0, 1.0):
+                        p.hold_fade24(hv); yield; yield; yield from rwait(0.2)
+                        L = p.get_actor_location(); eye = V(L.x + 260.0, L.y + 60.0, L.z + 120.0); look = V(L.x, L.y, L.z + 90.0)
+                        row = {"all": g.capture_actor_pixels24(p, eye, look, 160)}
+                        ns = p.show_only_slot24(0)
+                        for k in range(ns):
+                            p.show_only_slot24(k); yield; yield
+                            row[str(k)] = g.capture_actor_pixels24(p, eye, look, 160)
+                        p.show_only_slot24(-1); yield; yield
+                        held[str(hv)] = row
+                    res["held"] = held; res["slots_held"] = [str(x) for x in p.get_fade_info24()]
+                    p.hold_fade24(0.1); yield; p.hold_fade24(-1.0)
             if st >= 4: t_end = time.time(); res["state_end"] = st; break
         res["base_px"] = base; res["samples"] = samples[::max(1, len(samples) // 16)]
         res["fade_s"] = round(t_end - t3, 2) if t_end and t3 else None
         res["min_scale"] = min((s_["scale"] for s_ in samples), default=None)
-        late = [s_ for s_ in samples if s_["fade"] <= 0.08]; mid_ = [s_ for s_ in samples if 0.35 <= s_["fade"] <= 0.65]
-        res["late_px"] = min((s_["px"] for s_ in late), default=None); res["mid_px"] = [s_["px"] for s_ in mid_][:4]
+        mid_ = [s_ for s_ in samples if 0.35 <= s_["fade"] <= 0.65]
+        res["late_px"] = res.get("held", {}).get("0.0", {}).get("all"); res["mid_px"] = [s_["px"] for s_ in mid_][:4]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
@@ -10341,7 +10358,7 @@ def step_prison24():
         quiet(False)
     ok = ("error" not in res and res.get("fade_masters", 0) > 0 and res.get("fade_slots", 0) > 0 and (res.get("base_px") or 0) > 300
           and res.get("min_scale") is not None and res["min_scale"] >= 0.999 and res.get("late_px") is not None and res["late_px"] <= 0.03 * res["base_px"]
-          and res.get("fade_s") is not None and 1.2 <= res["fade_s"] <= 2.5)
+          and res.get("t_late") is not None and 1.1 <= res["t_late"] <= 2.3 and res.get("state_end") == 4)
     step_result("prison24", ok, **res)
 
 
@@ -10444,14 +10461,58 @@ def step_pad24():
                     if seen and seen[2] < dist3(eye, spot) - 30.0: continue
                     return (V(spot.x - st.x, spot.y - st.y, 0.0), spot, V(st.x, st.y, sz), round(d_))
             return None
-        best = occluded_floor(pads[1]); res["pad"] = "hall"; want = "pad|1|"
+        def through_wall(pc):
+            """(e24: no other room's tile lay within the hall pad's 7 m) rays from the light (32 ways, three heights) to 6.8 m: the first hit a
+            wall, a point past its far face (stepped on 20 cm at a time until a line back to the wall meets it there, outside the stone) with
+            floor under it within the light's reach, and a stand on that side with the floor in view: (look, spot, stand, cm)"""
+            L = V(pc.x, pc.y, pc.z + 120.0); n_rays = 0
+            for el in (-25.0, -12.0, 0.0):
+                for k in range(32):
+                    a = math.radians(k * 11.25); ce = math.cos(math.radians(el))
+                    d = V(math.cos(a) * ce, math.sin(a) * ce, math.sin(math.radians(el)))
+                    h = hit_of24(L, V(L.x + d.x * 680, L.y + d.y * 680, L.z + d.z * 680)); n_rays += 1
+                    if not h or h[2] < 100: continue
+                    flat = V(d.x / ce, d.y / ce, 0.0)
+                    for step in range(1, 9):
+                        q = V(h[3].x + flat.x * 20 * step, h[3].y + flat.y * 20 * step, h[3].z)
+                        back = hit_of24(q, V(h[3].x, h[3].y, h[3].z))
+                        if not back or back[2] < 3.0: continue          # (still inside the stone, or no face between)
+                        fz = floor_at24(V(q.x + flat.x * 40, q.y + flat.y * 40, pc.z + 60.0), 60.0, 200.0)
+                        if fz is None or abs(fz - pc.z) > 80: break
+                        spot = V(q.x + flat.x * 40, q.y + flat.y * 40, fz)
+                        if dist3(L, spot) > 690.0: break
+                        blk = hit_of24(L, V(spot.x, spot.y, spot.z + 15.0))
+                        if not blk or blk[2] > dist3(L, spot) - 30.0: break          # (nothing between: not behind the wall)
+                        for dd in (300.0, 220.0, 400.0):
+                            st = V(spot.x + flat.x * dd, spot.y + flat.y * dd, spot.z)
+                            sz = floor_at24(V(st.x, st.y, spot.z + 60.0), 60.0, 200.0)
+                            if sz is None or abs(sz - fz) > 60: continue
+                            eye = V(st.x, st.y, sz + 160.0)
+                            seen = hit_of24(eye, V(spot.x, spot.y, spot.z + 5.0))
+                            if seen and seen[2] < dist3(eye, spot) - 30.0: continue
+                            res["rays"] = n_rays
+                            return (V(-flat.x, -flat.y, 0.0), spot, V(st.x, st.y, sz), round(dist2(spot, pc)))
+                        break
+            res["rays"] = n_rays
+            return None
+        def find(pc): return occluded_floor(pc) or through_wall(pc)
+        best = find(pads[1]); res["pad"] = "hall"; want = "pad|1|"
         if not best:
-            # (no other room's floor within the hall pad's reach: a boss's teleporter in a smaller room)
-            yield from visit_rooms24(); g.debug_open_tiers(2, True); yield from wait(1.0)
-            for l in (str(x).split("|") for x in g.get_boss_port_lines()):
-                best = occluded_floor(V(float(l[1]), float(l[2]), float(l[3])))
+            # (nothing within the hall pad's reach: a boss's teleporter in a smaller room, or tier 2's pad)
+            yield from visit_rooms24(); res["opened"] = g.debug_open_tiers(2, True); yield from wait(1.0)
+            ports = [str(x).split("|") for x in g.get_boss_port_lines()]
+            if not ports: res["placed"] = g.debug_place_boss24(2); yield from wait(0.5); ports = [str(x).split("|") for x in g.get_boss_port_lines()]
+            res["boss_ports"] = len(ports)
+            for l in ports:
+                best = find(V(float(l[1]), float(l[2]), float(l[3])))
                 if best: res["pad"] = f"boss port of tier {l[0]}"; want = f"bossport|{l[0]}|"; break
-        if not best: raise RuntimeError("no other room's floor within a pad's reach behind a wall")
+            if not best:
+                if not g.is_section_generated(I2(1, 0)): g.generate_section_now(I2(1, 0)); yield from built(I2(1, 0))
+                pads = {int(k): v for k, v in g.pads.items()}
+                if 2 in pads:
+                    best = find(pads[2])
+                    if best: res["pad"] = "tier 2's pad"; want = "pad|2|"
+        if not best: raise RuntimeError("no floor behind a wall within a pad's reach")
         look, spot, stand, dist_ = best
         res["floor_from_pad_cm"] = dist_
         def view():

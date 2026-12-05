@@ -127,6 +127,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetFadeSlots24() const { return FadeSlots24; }
 	/** tests: each slot "<component>|<slot>|<material>|<its parent (a faded copy)>|<Fade, -1 none>|<its master's blend mode>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetFadeInfo24() const;
+	/** tests: the fade held at F (0..1; below 0 let go): it is neither hidden nor carried on while held */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void HoldFade24(float F) { FadeHold24 = F; }
+	/** tests: only one slot drawn (counted over the body's slots, then each part's in turn; -1 all again): the slots there are */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 ShowOnlySlot24(int32 Slot);
 protected:
 	virtual void Tick(float Dt) override;
 	/** state 3 by the fade (false: rd.Fade24 0, the shrink of before) */
@@ -135,7 +139,7 @@ private:
 	UPROPERTY() TObjectPtr<USceneComponent> Root;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Body;
 	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> Parts24;
-	float Fade24 = 1.f;
+	float Fade24 = 1.f, FadeHold24 = -1.f;
 	int32 FadeSlots24 = 0;
 	bool bFadeBegun24 = false;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> IdleAnim;
