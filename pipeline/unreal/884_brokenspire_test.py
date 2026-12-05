@@ -16233,7 +16233,7 @@ def shop24():
         q = str(l).split("|")
         if q[0] == "stall":
             out["stall"].append({"i": int(q[1]), "trade": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "want": int(q[7]),
-                                 "queued": int(q[8]), "places": int(q[9]), "keeper": V(float(q[10]), float(q[11]), 0.0), "served": int(q[12])})
+                                 "queued": int(q[8]), "places": int(q[9]), "keeper": V(float(q[10]), float(q[11]), 0.0), "served": int(q[12]), "why": q[13] if len(q) > 13 else ""})
         elif q[0] == "member":
             out["member"].append({"id": int(q[1]), "kind": int(q[2]), "shop": int(q[3]), "stall": int(q[4]), "slot": int(q[5]), "state": int(q[6]), "clip": int(q[7]),
                                   "at": V(float(q[8]), float(q[9]), float(q[10])), "yaw": float(q[11]), "fade": float(q[12]), "held": q[13],
@@ -16279,7 +16279,7 @@ def shop24_queues(res, heaven):
     g = G["gen"]; ok = True
     s = shop24(); res["counts_start"] = s["shop"]
     st = [x for x in s["stall"]]
-    res["stalls"] = [{"i": x["i"], "want": x["want"], "places": x["places"], "queued": x["queued"]} for x in st]
+    res["stalls"] = [{"i": x["i"], "want": x["want"], "places": x["places"], "queued": x["queued"], "why": x["why"]} for x in st]
     by = {}
     haggling = {}
     # (5 s of samples: each stand's queue and its first's clip)
@@ -16371,6 +16371,9 @@ def step_shoppers24():
         shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1)
         g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        # (v24: the first step of a fresh editor read want 0, no pass made: the town's frame had not reached the crowd yet (s24's cover);
+        # waited for as crowd24 does, before the crowd is made again)
+        res["world_wait"] = yield from crowd24_world(300.0)
         g.rebuild_crowd24()
         counts = g.get_editor_property("crowd_counts24")
         res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
@@ -16489,6 +16492,9 @@ def step_shoppers24h():
         shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1)
         g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        # (v24: the first step of a fresh editor read want 0, no pass made: the town's frame had not reached the crowd yet (s24's cover);
+        # waited for as crowd24 does, before the crowd is made again)
+        res["world_wait"] = yield from crowd24_world(300.0)
         g.rebuild_crowd24()
         counts = g.get_editor_property("crowd_counts24")
         res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
@@ -16505,7 +16511,7 @@ def step_shoppers24h():
             if first is None: first = m["at"]
             tr["moved"] = round(dist2(m["at"], first))
         trolleys = [a_ for a_ in GS.get_all_actors_of_class(G["w"], unreal.RDCrowd24)]
-        tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.get_static_mesh() and "Truck" in c_.get_static_mesh().get_name().replace("truck", "Truck"))
+        tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.static_mesh and "truck" in c_.static_mesh.get_name().lower())
         tr_ok = tr["forced"] and tr["moved"] >= 300
         res["trolley"] = tr; res["trolley_ok"] = tr_ok; ok = ok and tr_ok
         # ---- none of the medieval passers

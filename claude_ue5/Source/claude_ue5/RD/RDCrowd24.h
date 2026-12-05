@@ -94,9 +94,11 @@ struct FRDShopStall24
 	FVector Keeper = FVector::ZeroVector;
 	TArray<FVector> Slots;
 	/** how many it wants by day (1 to 3, its places' number at most) and the member ids queued, in order */
-	int32 Want = 0;
+	int32 Want = 0, WantMax = 0;
 	TArray<int32> Queue;
 	int32 Served = 0;
+	/** why the plain line's first place was refused ("" it was not) (tests) */
+	FString Why;
 };
 
 UCLASS()
@@ -193,6 +195,7 @@ private:
 	int32 AddMember(float Now, bool bEdge, uint8 Kind = 0, const FVector* At = nullptr, int32 ForceLook = -1);
 	// ---- PR 7
 	void ShopInit24();
+	void ShopSlots24(FRDShopStall24& St) const;
 	void ShopClear24();
 	void ShopPass24(float Now);
 	void ShopTick24(float Dt, float Now);

@@ -164,19 +164,10 @@ void ARDCrowd24::ShopInit24()
 		St.At = Sp.At; St.Yaw = Sp.Yaw; St.Trade = Sp.Bld & 15;
 		const FVector F = RDS24Dir(Sp.Yaw), Side(-F.Y, F.X, 0.f);
 		St.Keeper = Ground(Sp.At - F * 200.f);
-		for (const float Off : RDS24Sides)
-		{
-			TArray<FVector> Sl;
-			for (int32 K = 0; K < 3; ++K)
-			{
-				const FVector P = Sp.At + F * (RDS24Front + RDS24Gap * K) + Side * Off;
-				if (!S->CrowdFree24(P, 26.f)) break;
-				Sl.Add(Ground(P));
-			}
-			if (Sl.Num() > St.Slots.Num()) St.Slots = Sl;
-			if (St.Slots.Num() == 3) break;
-		}
-		St.Want = St.Slots.Num() > 0 ? FMath::Min(1 + (int32)(ShopHash24(0x100u, (uint32)ShopStalls24.Num()) % 3u), St.Slots.Num()) : 0;
+		(void)Side;
+		ShopSlots24(St);
+		St.WantMax = 1 + (int32)(ShopHash24(0x100u, (uint32)ShopStalls24.Num()) % 3u);
+		St.Want = FMath::Min(St.WantMax, St.Slots.Num());
 		ShopStalls24.Add(St);
 	}
 	// ---- the main road through the square: from the gate toward the castle, along the gate's way in
@@ -247,6 +238,37 @@ void ARDCrowd24::ShopGone24(FRDCrowdMember24& M)
 }
 
 // ================================================================================================ helpers
+void ARDCrowd24::ShopSlots24(FRDShopStall24& St) const
+{
+	// (the queue's line: out from the counter beside the stand's middle (the buyer's place is the other side), straight out or bent away
+	// from the buyer's side; the line with the most free places (3 at most). v24: six of Brokenspire's twelve stands had none on the four
+	// straight lines tried; why the plain line's first place was refused is kept for the tests)
+	const ARDSection* S = Section.Get();
+	if (!S) return;
+	const FVector F = RDS24Dir(St.Yaw), Side(-F.Y, F.X, 0.f);
+	St.Why = S->CrowdWhy24(St.At + F * RDS24Front + Side * RDS24Sides[0], 26.f);
+	TArray<FVector> Best;
+	for (const float Bend : { 0.f, -25.f, -45.f, -65.f })
+	{
+		const FVector Out = FRotator(0.f, Bend, 0.f).RotateVector(F);
+		for (const float Off : { -95.f, -70.f, -120.f, -45.f, -150.f, -180.f })
+		{
+			TArray<FVector> Sl;
+			const FVector P0 = St.At + F * RDS24Front + Side * Off;
+			for (int32 K = 0; K < 3; ++K)
+			{
+				FVector P = P0 + Out * (RDS24Gap * K);
+				if (!S->CrowdFree24(P, 26.f)) break;
+				P.Z = S->CrowdGroundZ24(FVector2D(P));
+				Sl.Add(P);
+			}
+			if (Sl.Num() > Best.Num()) Best = Sl;
+			if (Best.Num() == 3) break;
+		}
+		if (Best.Num() == 3) break;
+	}
+	St.Slots = Best;
+}
 float ARDCrowd24::ShopReach24(const FVector& P, const FVector& D, float Max) const
 {
 	const ARDSection* S = Section.Get();
@@ -681,7 +703,7 @@ void ARDCrowd24::ShopPass24(float Now)
 		SlotsAt24 = Now + 5.f;
 		for (FRDShopStall24& St : ShopStalls24)
 			if (St.Queue.Num() == 0)
-				for (int32 K = St.Slots.Num() - 1; K >= 0; --K) if (!S->CrowdFree24(St.Slots[K], 24.f)) St.Slots.SetNum(K);
+				{ ShopSlots24(St); St.Want = FMath::Min(St.WantMax, St.Slots.Num()); }          // (laid out again while nobody queues: a place lost, or one found since)
 	}
 	// ---- the queues
 	for (int32 Si = 0; Si < ShopStalls24.Num(); ++Si)
@@ -920,8 +942,8 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	for (int32 I = 0; I < ShopStalls24.Num(); ++I)
 	{
 		const FRDShopStall24& St = ShopStalls24[I];
-		Out.Add(FString::Printf(TEXT("stall|%d|%d|%.0f|%.0f|%.0f|%.1f|%d|%d|%d|%.0f|%.0f|%d"), I, St.Trade, St.At.X, St.At.Y, St.At.Z, St.Yaw, St.Want, St.Queue.Num(), St.Slots.Num(),
-			St.Keeper.X, St.Keeper.Y, St.Served));
+		Out.Add(FString::Printf(TEXT("stall|%d|%d|%.0f|%.0f|%.0f|%.1f|%d|%d|%d|%.0f|%.0f|%d|%s"), I, St.Trade, St.At.X, St.At.Y, St.At.Z, St.Yaw, St.Want, St.Queue.Num(), St.Slots.Num(),
+			St.Keeper.X, St.Keeper.Y, St.Served, St.Why.IsEmpty() ? TEXT("-") : *St.Why));
 	}
 	for (const FRDCrowdMember24& M : Members)
 	{
