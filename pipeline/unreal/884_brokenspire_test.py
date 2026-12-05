@@ -15188,3 +15188,489 @@ def step_sleep23():
 
 
 STEPS["sleep23"] = step_sleep23
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 5: Heaven's buildings
+def rebuilt24(cvars):
+    """Heaven built again with the console variables set (by leaving it for Brokenspire and coming back, as heaven20_fps): its section (yield from)"""
+    for k, v in cvars.items(): unreal.SystemLibrary.execute_console_command(G["w"], f"{k} {v}")
+    yield from to_town("Brokenspire")
+    S = yield from heaven16_in(); yield from wait(2.0); refresh()
+    return section()
+
+
+def core_panels24(S, d):
+    """the ceiling panels (Heaven.CeilingPanel20 and its dim copy, by their meshes) standing over a core's open tiles (the shaft and the openings
+    the flights come up through, from the probes) at any storey: (panels counted, those over an open tile, a few of them)"""
+    pcs = G["gen"].get_editor_property("pieces")
+    meshes = set()
+    for nm in ("Heaven.CeilingPanel20", "Heaven.CeilingPanel20.Dim23"):
+        p = pcs.get(unreal.Name(nm))
+        if p and p.mesh: meshes.add(p.mesh.get_path_name())
+    opens = [(b, pr["at"]) for b, lst in d.get("probes", {}).items() for pr in lst if pr["open"]]
+    shafts = [(b, c["shaft"]) for b, c in d["cores"].items()]
+    n = 0; bad = []
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or m.get_path_name() not in meshes: continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            q = t.translation; n += 1
+            for b, at in opens + shafts:
+                if abs(q.x - at.x) < 140 and abs(q.y - at.y) < 140:
+                    bad.append({"bld": b, "x": round(q.x), "y": round(q.y), "z": round(q.z)}); break
+    return n, len(bad), bad[:6]
+
+
+def step_lift24():
+    """the list of 2026-12-05: "a panel is going through the player" (RD/RDList24e.cpp, rd.HvLift24): no ceiling panel over any core's shaft or
+    stair opening on any storey of Heaven's buildings (each panel instance's place against every core's open tiles, from the slabs' probes);
+    the unfixed case first (rd.HvLift24 0: the panels there counted); then the tallest office's lift ridden to its top with her height checked
+    at each floor"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from rebuilt24({"rd.HvLift24": 0})
+        d = storeys20(); res["unfixed"] = dict(zip(("panels", "over_core", "some"), core_panels24(S, d)))
+        S = yield from rebuilt24({"rd.HvLift24": 1})
+        d = storeys20(); res["fixed"] = dict(zip(("panels", "over_core", "some"), core_panels24(S, d)))
+        res["cores"] = len(d["cores"]); res["open_probes"] = sum(1 for lst in d.get("probes", {}).values() for pr in lst if pr["open"])
+        # (ridden: the tallest office's lift from the street to the top, her height over each floor)
+        b, c = tallest_core20(d, "office block")
+        if b is None: b, c = tallest_core20(d)
+        L = next((x for x in d["lifts"] if x["bld"] == b), None)
+        rides = []
+        if L:
+            sh = L["shaft"]; nf = len(L["floors"])
+            put(V(sh.x, sh.y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
+            fname = lambda k_: "the street" if k_ == 0 else "the roof" if k_ == nf - 1 else f"floor {k_}"
+            for k in range(1, nf):
+                f_, floors_, sent = ride_panel21(fname(k))
+                t1 = now(); x = None
+                while now() - t1 < 30:
+                    yield from wait(0.25)
+                    x = next((y for y in storeys20()["lifts"] if y["bld"] == b), None)
+                    if x and not x["moving"] and x["at"] == x["target"]: break
+                rides.append({"to": k, "sent": sent, "at": x["at"] if x else None, "her_z_over_floor": round(G["pawn"].get_actor_location().z - L["floors"][k], 1)})
+        res["rides"] = rides
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.HvLift24 1")
+        quiet(False)
+    fx, ux = res.get("fixed", {}), res.get("unfixed", {})
+    ok = ("error" not in res and res.get("cores", 0) > 0 and ux.get("over_core", 0) > 0 and fx.get("over_core", 1) == 0 and fx.get("panels", 0) > 0
+          and res.get("rides") and all(r["at"] == r["to"] and 60 < r["her_z_over_floor"] < 130 for r in res["rides"]))
+    step_result("lift24", bool(ok), **res)
+
+
+OFFICE24_WORK = ("office block", "skyscraper", "research facility")
+def step_office24():
+    """the list of 2026-12-05: "office workers appear with sleeping bags" (RD/RDList24e.cpp, rd.OfficeHome24; RDList23k.cpp's kinds): Heaven's
+    office, skyscraper and research workers are night keepers; at 23:00 each lies asleep in its bed in a home or the hotel (the building the bed
+    stands in), and no bed or bedroll stands in an office, a skyscraper or the research facility; the barracks' soldiers still have their beds;
+    at 8:00 they are back at their posts"""
+    g = G["gen"]; res = {}; quiet(True); h_was = None
+    try:
+        S = yield from heaven16_in(); refresh(); g = G["gen"]; h_was = g.get_town_hour()
+        g.set_town_hour(12.0); yield from rwait(3.0)
+        B_ = {b["i"]: b for b in blds()}
+        office_blds = {b["i"] for b in B_.values() if b["kind"] in OFFICE24_WORK}
+        res["offices"] = {k: sum(1 for b in B_.values() if b["kind"] == k) for k in OFFICE24_WORK}
+        # (the people posted in them, night keepers or not)
+        posted = [f for f in folk() if S.town_building_at(G["gen"].get_townsfolk(f["i"]).get_actor_location()) in office_blds]
+        res["posted_in_offices_noon"] = [[f["role"], f["title"]] for f in posted][:10]
+        K0 = keeper_nights23()
+        ok0 = [k for k in K0["keepers"] if k["work_kind"] in OFFICE24_WORK]
+        res["office_keepers"] = len(ok0); res["office_keepers_homed"] = sum(1 for k in ok0 if k["night"] >= 0)
+        # ---- the night (the hour jumped: each put at its night home's door, as a jump past the walk does)
+        g.set_town_hour(19.05); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
+        while time.time() - t0 < 150.0:
+            yield from rwait(2.0)
+            left = [k for k in keeper_nights23()["keepers"] if k["work_kind"] in OFFICE24_WORK and k["night"] >= 0 and (k["walking"] or k["here"] != k["night"])]
+            if not left: break
+            if g.get_town_hour() > 20.8: g.set_town_hour(20.0)
+        GS.set_global_time_dilation(G["w"], 1.0)
+        g.set_town_hour(23.0); yield from rwait(4.0)
+        K = keeper_nights23(); ks = [k for k in K["keepers"] if k["work_kind"] in OFFICE24_WORK]
+        res["night"] = {"keepers": len(ks), "in_bed": sum(1 for k in ks if k["inbed"]), "asleep": sum(1 for k in ks if k["asleep"]),
+                        "kinds": sorted({B_.get(k["here"], {}).get("kind", "-") for k in ks})}
+        res["bad"] = [[k["role"], k["title"], k["work_kind"], k["night_kind"], B_.get(k["here"], {}).get("kind"), k["inbed"], k["asleep"]] for k in ks
+                      if not (k["night"] >= 0 and k["inbed"] and k["asleep"] and B_.get(k["here"], {}).get("kind") in ("home", "tavern"))][:10]
+        res["beds_in_offices"] = [[b["i"], B_.get(b["bld"], {}).get("kind"), B_.get(b["at_bld"], {}).get("kind"), b["made"]] for b in K["beds"]
+                                  if b["bld"] in office_blds or b["at_bld"] in office_blds][:8]
+        # (anyone else asleep inside an office: no one)
+        asleep_in = []
+        for f in folk():
+            t = G["gen"].get_townsfolk(f["i"])
+            if t and t.is_sleeping() and S.town_building_at(t.get_actor_location()) in office_blds: asleep_in.append([f["role"], f["title"]])
+        res["asleep_in_offices"] = asleep_in[:8]
+        # (the barracks' soldiers keep their bunks)
+        barracks = {b["i"] for b in B_.values() if b["kind"] == "barracks"}
+        res["barracks_beds"] = sum(1 for b in K["beds"] if b["bld"] in barracks and b["taken"] >= 0)
+        res["barracks"] = len(barracks)
+        # ---- the morning
+        g.set_town_hour(8.5); yield from rwait(4.0)
+        K8 = [k for k in keeper_nights23()["keepers"] if k["work_kind"] in OFFICE24_WORK]
+        res["morning"] = {"keepers": len(K8), "away": sum(1 for k in K8 if k["away"]), "asleep": sum(1 for k in K8 if k["asleep"]),
+                          "far": [[k["title"], round(dist2(k["at"], k["post"]))] for k in K8 if dist2(k["at"], k["post"]) > 350.0][:6]}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            GS.set_global_time_dilation(G["w"], 1.0)
+            if h_was is not None: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    nt = res.get("night", {}); mo = res.get("morning", {})
+    ok = ("error" not in res and res.get("office_keepers", 0) >= 1 and res.get("office_keepers_homed") == res.get("office_keepers")
+          and nt.get("keepers") == res.get("office_keepers") and nt.get("in_bed") == nt.get("keepers") and nt.get("asleep") == nt.get("keepers")
+          and not res.get("bad") and not res.get("beds_in_offices") and not res.get("asleep_in_offices")
+          and (res.get("barracks", 0) == 0 or res.get("barracks_beds", 0) > 0)
+          and mo.get("away", 1) == 0 and mo.get("asleep", 1) == 0)
+    step_result("office24", bool(ok), **res)
+
+
+def sweep24(a, b):
+    """her capsule (34 x 88) swept from a to b: None clear, else what it met and how far along"""
+    h = unreal.SystemLibrary.capsule_trace_single(G["w"], a, b, 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h = h.to_tuple() if h else None
+    if not h or not h[0]: return None
+    try: what = h[10].get_name() if h[10] else "?"
+    except Exception: what = "?"
+    try: mesh = h[10].get_editor_property("static_mesh").get_name()
+    except Exception: mesh = ""
+    return {"at_cm": round(dist2(a, h[4])), "what": what, "mesh": mesh}
+
+
+def tower_keep24():
+    d = {"refused": [], "desks": [], "racks": []}
+    for l in G["gen"].get_tower_keep24():
+        p = str(l).split("|")
+        if p[0] == "keep24": d["on"] = p[1] == "1"; d["n_refused"] = int(p[2])
+        elif p[0] == "box24": d["box"] = [float(x) for x in p[1:5]]
+        elif p[0] == "refused24": d["refused"].append(p[1:])
+        elif p[0] == "desk24": d["desks"].append(p[1:])
+        elif p[0] == "rack24": d["racks"].append({"floor": int(p[1]), "at": V(float(p[2]), float(p[3]), float(p[4])), "front": V(float(p[5]), float(p[6]), 0), "piece": p[7],
+                                                  "aisle": V(float(p[8]), float(p[9]), float(p[4])), "flip": p[10] == "1"})
+    return d
+
+
+def step_towerlift24():
+    """the list of 2026-12-05: "in some of the towers, the player cannot leave the elevator" (RD/RDList24e.cpp, rd.TowerLift24). In Heaven: every
+    core lift's landing on every floor swept with her capsule 2 m out of its car along its strip. Then a tower of every design present entered by
+    its door: on every floor, from each lift's door, her capsule swept 2 m out (from 40 cm past the gate) is clear; the reception desk off the kept
+    landings (its place and turn recorded, the pieces refused there); the local lift ridden floor by floor and at each floor she walks 2.5 m out of
+    its car (within 60 cm). Ends in Brokenspire; the tower's steps last in a run"""
+    res = {"city": {}, "visits": []}
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        d = storeys20(); bad = []; n = 0
+        for L in d["lifts"]:
+            r0 = d["routes"].get(L["bld"], [None])[0]
+            if r0 is None: continue
+            sh = L["shaft"]; e = V(r0.x - sh.x, r0.y - sh.y, 0); en = math.hypot(e.x, e.y) or 1.0; e = V(e.x / en, e.y / en, 0)
+            for k, fz in enumerate(L["floors"][:-1]):
+                a = V(sh.x + e.x * 190.0, sh.y + e.y * 190.0, fz + 96.0); b = V(sh.x + e.x * 390.0, sh.y + e.y * 390.0, fz + 96.0)
+                h = sweep24(a, b); n += 1
+                if h: bad.append({"bld": L["bld"], "floor": k, **h})
+        res["city"] = {"sweeps": n, "blocked": bad[:8], "blocked_n": len(bad)}
+        g = G["gen"]; g.set_town_hour(11.0)
+        doors = [str(l).split("|") for l in g.get_tower_doors24()]
+        picked, seen = [], set()
+        for q in doors:
+            if int(q[9]) not in seen: seen.add(int(q[9])); picked.append(q)
+        res["designs_present"] = sorted(seen)
+        for q in picked:
+            if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+            S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]
+            door = {"at": V(float(q[2]), float(q[3]), float(q[4])), "out": V(float(q[5]), float(q[6]), 0)}
+            stand = V(door["at"].x + door["out"].x * 150, door["at"].y + door["out"].y * 150, 0)
+            put(stand, yaw=math.degrees(math.atan2(-door["out"].y, -door["out"].x)), z=door["at"].z); yield from wait(1.0)
+            yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            yield from wait(2.0); g = G["gen"]
+            dz = str(g.get_tower_design22()).split("|")
+            t = tower24(); kp = tower_keep24()
+            v = {"design": int(dz[1]), "name": dz[2], "floors": t["tower"]["floors"], "keep_on": kp.get("on"), "refused": kp["refused"][:6], "refused_n": len(kp["refused"]),
+                 "desks": kp["desks"][:4]}
+            # ---- every floor, every lift door: 2 m out clear
+            sb = []; ns = 0
+            for L in t["lifts"]:
+                for k, fz in enumerate(L["floors"]):
+                    a = V(L["door"].x + 40.0, L["door"].y, fz + 96.0); b = V(L["door"].x + 200.0, L["door"].y, fz + 96.0)
+                    h = sweep24(a, b); ns += 1
+                    if h: sb.append({"lift": L["i"], "floor": k, **h})
+            v["sweeps"] = ns; v["blocked"] = sb[:6]; v["blocked_n"] = len(sb)
+            # ---- the local lift ridden floor by floor, walked out of at each
+            walks = []
+            quiet(True)
+            try:
+                L = t["lifts"][0]; sh = L["shaft"]; nf = len(L["floors"]); H_ = t["tower"]["storey"]
+                def lift0(): return tower24()["lifts"][0]
+                def settle(secs=40.0):
+                    t1 = now()
+                    while now() - t1 < secs:
+                        yield from wait(0.25)
+                        x = lift0()
+                        if not x["moving"] and x["at"] == x["target"]: return x
+                    return lift0()
+                x = lift0()
+                if x["at"] != 0:
+                    put(V(sh.x + 330, L["door"].y, 0), z=L["floors"][0]); g.interact_nearest(G["pawn"].get_actor_location()); yield from settle()
+                fname = lambda k_: "the lobby" if k_ == 0 else f"floor {round(L['floors'][k_] / H_)}"
+                for k in range(nf):
+                    if k > 0:
+                        put(V(sh.x, sh.y, 0), z=L["floors"][k - 1]); stop21(); yield from wait(0.8)
+                        f_, floors_, sent = ride_panel21(fname(k))
+                        x = yield from settle()
+                        if x["at"] != k: walks.append({"floor": k, "rode": False, "at": x["at"]}); continue
+                    else:
+                        put(V(sh.x, sh.y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
+                    best, z = yield from walk20(V(L["door"].x + 250.0, L["door"].y, 0), 6.0, 50.0)
+                    walks.append({"floor": k, "off_cm": best, "out": best < 60, "her_z_over": round(z - L["floors"][k], 1)})
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+            finally:
+                quiet(False)
+            v["walks"] = walks
+            v["ok"] = (v["keep_on"] and v["blocked_n"] == 0 and walks and all(w.get("out") for w in walks) and not any(dk[1] == "none" for dk in kp["desks"]))
+            res["visits"].append(v)
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        quiet(False)
+    V_ = res.get("visits", [])
+    ok = ("error" not in res and res["city"].get("sweeps", 0) > 0 and res["city"].get("blocked_n", 1) == 0
+          and len(V_) == len(res.get("designs_present", [])) and len(V_) >= 1 and all(v["ok"] for v in V_))
+    step_result("towerlift24", bool(ok), **res)
+
+
+def racks24_city():
+    """the city's racks laid (GetStoreys20's "rack24|<bld>|<storey>|<x>|<y>|<z>|<front x>|<front y>|<piece>|<aisle x>|<aisle y>|<flip>")"""
+    out = []
+    for l in section().get_storeys20():
+        p = str(l).split("|")
+        if p[0] == "rack24":
+            out.append({"bld": int(p[1]), "k": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "front": V(float(p[6]), float(p[7]), 0), "piece": p[8],
+                        "aisle": V(float(p[9]), float(p[10]), float(p[5])), "flip": p[11] == "1"})
+    return out
+
+
+def png_box_lumas24(path, box):
+    """the brightness (0-255) of every other pixel of every other row in a box (shares of the picture) of a PNG, in order"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+    prev = bytearray(stride); out = []
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y0 <= y < y1 and y % 2 == 0:
+            for x in range(x0, x1, 2):
+                i = x * bpp; out.append(0.2126 * line[i] + 0.7152 * line[i + 1] + 0.0722 * line[i + 2])
+        prev = line
+    return out
+
+
+def screen_box24(at, half_w_cm, half_h_cm, yaw):
+    """a world box (its middle, its half width across the view's yaw and half height) projected to the screen (shares), or None"""
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    pts = []
+    rx, ry = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    for dz in (-half_h_cm, half_h_cm):
+        for dd in (-half_w_cm, half_w_cm):
+            q = V(at.x + rx * dd, at.y + ry * dd, at.z + dz)
+            r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], q, False)
+            ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+            if not ok_ or sp is None: return None
+            pts.append((sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)))
+    us = [p[0] for p in pts]; vs = [p[1] for p in pts]
+    return (max(min(us), 0.0), max(min(vs), 0.0), min(max(us), 1.0), min(max(vs), 1.0))
+
+
+def rack_instance24(S, at):
+    """the instanced mesh component and index of the rack standing at at (its middle within 30 cm)"""
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or "Server" not in m.get_name() and "server" not in m.get_name(): continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            if dist2(t.translation, at) < 30.0: return c, i, t
+    return None, -1, None
+
+
+def rack_view24(r, tag):
+    """her hidden in the rack's aisle 1.9 m before its front, the camera on it: a picture; the rack's front box (projected) and the floor beside
+    as a control; (path, rack box, floor box)"""
+    f = r["front"]; at = r["at"]
+    stand = V(at.x + f.x * 190.0, at.y + f.y * 190.0, 0)
+    yaw = math.degrees(math.atan2(-f.y, -f.x))
+    put(stand, yaw=yaw, z=at.z); G["pawn"].set_actor_hidden_in_game(True); stop21()
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw)); yield from rwait(1.2)
+    p_ = yield from shot_file19(tag)
+    bx = screen_box24(V(at.x + f.x * 45.0, at.y + f.y * 45.0, at.z + 110.0), 25.0, 70.0, yaw)
+    fl = screen_box24(V(at.x + f.x * 120.0, at.y + f.y * 120.0, at.z + 5.0), 30.0, 5.0, yaw)
+    return p_, bx, fl
+
+
+def step_datacenter24():
+    """the list of 2026-12-05: "the racks are facing the wrong way", "some lights will blink" (RD/RDList24e.cpp, RDList23f.cpp, 966 racks;
+    rd.Racks24, rd.RackFront24). Every rack of Heaven's datacentres laid with its front toward an aisle tile it borders (the aisle's middle within
+    3.2 m, the front's dot toward it positive), that aisle tile walkable (her capsule set down on it meets nothing); three machines or more among
+    the racks (966's pieces); the lit face: a rack pictured from its aisle as laid and turned about (its instance turned 180 degrees in place,
+    then back): its box's brightness against the floor's beside it larger as laid (the front lit); the blink: two pictures of each of four racks
+    1 s apart, the share of the rack's pixels that changed by 20 or more against the floor's (a still thing's share near 0). Then the tower:
+    its datacentre's racks recorded with their aisles (a tower of the first design with a datacentre floor)"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.5); g = G["gen"]; g.set_town_hour(12.0)
+        R_ = racks24_city()
+        res["racks"] = len(R_); res["data_blds"] = sorted({r["bld"] for r in R_})
+        res["pieces"] = sorted({r["piece"] for r in R_})
+        bad = []
+        for r in R_:
+            dx, dy = r["aisle"].x - r["at"].x, r["aisle"].y - r["at"].y
+            dd = math.hypot(dx, dy); dot = (dx * r["front"].x + dy * r["front"].y) / max(dd, 1.0)
+            if dd > 320.0 or dot < 0.7: bad.append({"at": [round(r["at"].x), round(r["at"].y), round(r["at"].z)], "aisle_cm": round(dd), "dot": round(dot, 2)})
+        res["facing_bad"] = bad[:6]; res["facing_bad_n"] = len(bad)
+        # (each aisle tile walkable: her capsule set down on it from 1.5 m up meets nothing before the floor's height)
+        blocked = []
+        for a in {(round(r["aisle"].x), round(r["aisle"].y), round(r["aisle"].z)) for r in R_}:
+            h = sweep24(V(a[0], a[1], a[2] + 180.0), V(a[0], a[1], a[2] + 95.0))
+            if h: blocked.append({"aisle": list(a), **h})
+        res["aisles_blocked"] = blocked[:6]; res["aisles_blocked_n"] = len(blocked)
+        # ---- the lit face and the blink, on four racks of different machines
+        sample = []
+        for r in R_:
+            if r["piece"] not in [s["piece"] for s in sample]: sample.append(r)
+            if len(sample) >= 4: break
+        lit = []; blink = []
+        for j, r in enumerate(sample):
+            p1, bx, fl = yield from rack_view24(r, f"dc24_{j}_a")
+            yield from rwait(1.0)
+            p2, _, _ = yield from rack_view24(r, f"dc24_{j}_b")
+            if p1 and p2 and bx and fl:
+                A = png_box_lumas24(p1, bx); B = png_box_lumas24(p2, bx); Fa = png_box_lumas24(p1, fl); Fb = png_box_lumas24(p2, fl)
+                ch = sum(1 for x, y in zip(A, B) if abs(x - y) >= 20) / max(len(A), 1); chf = sum(1 for x, y in zip(Fa, Fb) if abs(x - y) >= 20) / max(len(Fa), 1)
+                blink.append({"piece": r["piece"], "rack_changed": round(ch, 4), "floor_changed": round(chf, 4)})
+                front = (sum(A) / max(len(A), 1)) / max(sum(Fa) / max(len(Fa), 1), 1.0)
+                # (turned about in place: its back toward the aisle)
+                c, i, t = rack_instance24(S, r["at"])
+                back = None
+                if c:
+                    t2 = unreal.Transform(t.translation, unreal.Rotator(roll=0, pitch=0, yaw=t.rotation.rotator().yaw + 180.0), t.scale3d)
+                    c.update_instance_transform(i, t2, True, True, True)
+                    try:
+                        p3, _, _ = yield from rack_view24(r, f"dc24_{j}_back")
+                        if p3:
+                            Ab = png_box_lumas24(p3, bx); Fb3 = png_box_lumas24(p3, fl)
+                            back = (sum(Ab) / max(len(Ab), 1)) / max(sum(Fb3) / max(len(Fb3), 1), 1.0)
+                    finally:
+                        c.update_instance_transform(i, t, True, True, True)
+                lit.append({"piece": r["piece"], "front_over_floor": round(front, 3), "back_over_floor": round(back, 3) if back is not None else None})
+        res["lit"] = lit; res["blink"] = blink
+        G["pawn"].set_actor_hidden_in_game(False)
+        # ---- the tower's datacentre
+        door = yield from tower24_in()
+        kp = tower_keep24()
+        tr = kp["racks"]
+        tb = []
+        for r in tr:
+            dx, dy = r["aisle"].x - r["at"].x, r["aisle"].y - r["at"].y
+            if (dx * r["front"].x + dy * r["front"].y) <= 0: tb.append([round(r["at"].x), round(r["at"].y), r["floor"]])
+        res["tower"] = {"racks": len(tr), "pieces": sorted({r["piece"] for r in tr}), "facing_bad": tb[:6]}
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    lit, bl = res.get("lit", []), res.get("blink", [])
+    ok = ("error" not in res and res.get("racks", 0) > 0 and res.get("facing_bad_n", 1) == 0 and res.get("aisles_blocked_n", 1) == 0 and len(res.get("pieces", [])) >= 3
+          and lit and all(x["back_over_floor"] is not None and x["front_over_floor"] > x["back_over_floor"] for x in lit)
+          and bl and sum(1 for x in bl if x["rack_changed"] > max(0.01, 3 * x["floor_changed"])) >= max(1, len(bl) // 2)
+          and not res.get("tower", {}).get("facing_bad") and len(res.get("tower", {}).get("pieces", [])) >= 3)
+    step_result("datacenter24", bool(ok), **res)
+
+
+def reach24_lines():
+    d = {"lands": [], "pts": {}}
+    for l in section().get_storeys20():
+        p = str(l).split("|")
+        if p[0] == "reach24":
+            d["lands"].append({"bld": int(p[1]), "kind": p[2], "k": int(p[3]), "storeys": int(p[4]), "data": p[5] == "1", "what": p[6], "ok": p[7] == "1",
+                               "a": int(p[8]), "b": int(p[9]), "at": V(float(p[10]), float(p[11]), float(p[12]))})
+        elif p[0] == "reachpt24":
+            d["pts"].setdefault((int(p[1]), int(p[2]), p[3]), []).append(V(float(p[5]), float(p[6]), float(p[7])))
+    return d
+
+
+def step_dcstairs24():
+    """the list of 2026-12-05: "no way to get from the datacenter floor to the stairs" (RD/RDList24e.cpp, RDHeaven20.cpp, rd.DcStairs24). Every
+    storey of every cored Heaven building walked on its plan (CheckCoreReach24: its open room's tiles and the core's floor tiles) from its floor
+    to its stair's landings (the flight arriving, the next one's foot): none unreached; the unfixed case first (rd.DcStairs24 0: the even
+    storeys' landings counted unreached). Then on every storey of each datacentre building (or the tallest office if none) she walks (her own
+    movement) from the row before the core along the plan's way to each landing, every point reached within 70 cm and her height there a
+    floor's"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        yield from rebuilt24({"rd.DcStairs24": 0})
+        R0 = reach24_lines()["lands"]
+        res["unfixed"] = {"landings": len(R0), "unreached": sum(1 for x in R0 if not x["ok"]), "even_unreached": sum(1 for x in R0 if not x["ok"] and x["k"] % 2 == 0)}
+        S = yield from rebuilt24({"rd.DcStairs24": 1})
+        D = reach24_lines(); R1 = D["lands"]
+        res["fixed"] = {"landings": len(R1), "unreached": sum(1 for x in R1 if not x["ok"]), "bad": [[x["bld"], x["kind"], x["k"], x["what"], x["data"]] for x in R1 if not x["ok"]][:8]}
+        dblds = sorted({x["bld"] for x in R1 if x["data"]})
+        res["datacentre_blds"] = dblds
+        if not dblds:
+            d = storeys20(); b, c = tallest_core20(d, "office block"); dblds = [b] if b is not None else []
+        walks = []
+        for b in dblds[:2]:
+            for x in sorted([x for x in R1 if x["bld"] == b], key=lambda x: (x["k"], x["what"])):
+                pts = D["pts"].get((b, x["k"], x["what"]), [])
+                if not pts: walks.append({"bld": b, "k": x["k"], "what": x["what"], "reached": False, "why": "no way"}); continue
+                put(V(pts[0].x, pts[0].y, 0), z=pts[0].z); stop21(); yield from wait(0.6)
+                worst = 0; z = None
+                for q in pts[1:]:
+                    best, z = yield from walk20(q, 6.0, 50.0); worst = max(worst, best)
+                    if best >= 70: break
+                walks.append({"bld": b, "k": x["k"], "what": x["what"], "data": x["data"], "points": len(pts), "worst_cm": round(worst), "reached": worst < 70,
+                              "her_z_over": round((z if z is not None else G["pawn"].get_actor_location().z) - pts[0].z, 1)})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+        res["walks"] = walks
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.DcStairs24 1")
+        quiet(False)
+    u, f = res.get("unfixed", {}), res.get("fixed", {})
+    ok = ("error" not in res and u.get("even_unreached", 0) > 0 and f.get("landings", 0) > 0 and f.get("unreached", 1) == 0
+          and res.get("walks") and all(w["reached"] and 75 < w["her_z_over"] < 100 for w in res["walks"]))
+    step_result("dcstairs24", bool(ok), **res)
+
+
+STEPS.update({"lift24": step_lift24, "office24": step_office24, "towerlift24": step_towerlift24, "datacenter24": step_datacenter24, "dcstairs24": step_dcstairs24})
