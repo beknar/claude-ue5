@@ -15188,3 +15188,409 @@ def step_sleep23():
 
 
 STEPS["sleep23"] = step_sleep23
+
+
+# ================================================================================================ the list of 2026-12-05 (docs/improvements24_plan.md), PR 4
+HEAVEN24_JSON = os.path.join(os.path.dirname(OUT), "list24", "heaven24.json")
+HEAD24 = ("head", "Head", "head_01", "Bip001-Head", "Bip01-Head", "Bip001 Head", "DEF-head", "CC_Base_Head", "mixamorig:Head")
+
+
+def png_stats24(path, boxes, thr=250):
+    """for each named box (shares of the picture) of a PNG (every other pixel of every other row): its mean brightness (0-255, Rec. 709), its
+    spread (the standard deviation: the contrast), the share of pixels thr or brighter (clipped), the mean saturation (max - min over max of each
+    pixel's red, green and blue, 0 for a grey) and the mean colour. The capture's PNGs have alpha 0: the colour is read, not the alpha"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    px = {k: (int(b[0] * w), int(b[1] * h), int(b[2] * w), int(b[3] * h)) for k, b in boxes.items()}
+    acc = {k: [0, 0.0, 0.0, 0, 0.0, 0.0, 0.0, 0.0] for k in boxes}
+    prev = bytearray(stride)
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not (y0 <= y < y1): continue
+                a_ = acc[k]
+                for x in range(max(x0, 0) - max(x0, 0) % 2, min(x1, w), 2):
+                    i = x * bpp; r, g_, b_ = line[i], line[i + 1], line[i + 2]
+                    l = 0.2126 * r + 0.7152 * g_ + 0.0722 * b_; mx = max(r, g_, b_)
+                    a_[0] += 1; a_[1] += l; a_[2] += l * l
+                    if l >= thr: a_[3] += 1
+                    a_[4] += ((mx - min(r, g_, b_)) / mx) if mx > 0 else 0.0
+                    a_[5] += r; a_[6] += g_; a_[7] += b_
+        prev = line
+    out = {}
+    for k, a in acc.items():
+        n = max(a[0], 1); m = a[1] / n
+        out[k] = {"n": a[0], "mean": round(m, 2), "std": round(max(a[2] / n - m * m, 0.0) ** 0.5, 2), "clip": round(a[3] / n, 5), "sat": round(a[4] / n, 4),
+                  "rgb": [round(a[5] / n, 1), round(a[6] / n, 1), round(a[7] / n, 1)]}
+    return out
+
+
+def project24(p):
+    """a world point's place on the screen in shares of the view, or None"""
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], p, False)
+    ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+    if not ok_ or sp is None or vp.x < 2: return None
+    return sp.x / vp.x, sp.y / vp.y, vp.x / max(vp.y, 1.0)
+
+
+def head24(a):
+    """a person's head bone's place (the first of HEAD24 its mesh has), else 12 cm under the top of its bounds: (place, how)"""
+    for c in a.get_components_by_class(unreal.SkeletalMeshComponent):
+        for b in HEAD24:
+            try:
+                if c.does_socket_exist(b): return c.get_socket_location(b), b
+            except Exception: pass
+    o, e = a.get_actor_bounds(True)
+    return V(o.x, o.y, o.z + e.z - 12.0), "bounds"
+
+
+def hud24(on):
+    try:
+        h_ = G["pc"].get_hud()
+        if h_: h_.set_editor_property("show_hud", on)
+    except Exception: pass
+
+
+def hv24_state(which):
+    """heaven24.json's "before" or "after" values put on Heaven's instances in play (the editor's material instances, not saved): the stage's
+    record of each instance's textures and scalars; a parameter "before" has not (new since) at the master's default"""
+    d = json.load(open(HEAVEN24_JSON, "r", encoding="utf-8"))
+    st = d.get(which) or {}
+    MEL = unreal.MaterialEditingLibrary; done = []
+    for nm, s in st.items():
+        mi = unreal.load_asset(f"/Game/RandomDungeon/Heaven/{nm}")
+        if not mi: continue
+        for k, path in (s.get("tex") or {}).items():
+            if path: MEL.set_material_instance_texture_parameter_value(mi, k, unreal.load_asset(path))
+        sc = dict(s.get("scalar") or {})
+        par = mi.get_editor_property("parent")
+        if par and par.get_name() == "M_HV_Surface22":
+            for k, dv in (("Desat", 0.0), ("RoughMin", 0.0), ("Specular", 0.5), ("NormalStrength", 1.0)): sc.setdefault(k, dv)
+        for k, v in sc.items(): MEL.set_material_instance_scalar_parameter_value(mi, k, float(v))
+        MEL.update_material_instance(mi); done.append(nm)
+    return done
+
+
+def mi24(nm):
+    """an instance's textures' names and scalars as they stand"""
+    mi = unreal.load_asset(f"/Game/RandomDungeon/Heaven/{nm}")
+    if not mi: return None
+    d = {str(t.parameter_info.name): round(t.parameter_value, 3) for t in mi.get_editor_property("scalar_parameter_values")}
+    d.update({"tex_" + str(t.parameter_info.name): (t.parameter_value.get_name() if t.parameter_value else None) for t in mi.get_editor_property("texture_parameter_values")})
+    return d
+
+
+def lights_near24(at, r=900.0):
+    """the section's point lights within r of at: [(its height over at, its specular scale, in a building)]"""
+    S = section(); out = []
+    for c in S.get_components_by_class(unreal.PointLightComponent):
+        p = c.get_world_location()
+        if (p - at).length() > r: continue
+        out.append([round(p.z - at.z), round(c.get_editor_property("specular_scale"), 3), S.town_building_at(p) >= 0])
+    return out
+
+
+def face_view24(a, h):
+    """a camera 100 cm before a person's face (its front, else turned 35 or 70 degrees either way) with nothing between: (camera, yaw)"""
+    f = a.get_actor_forward_vector(); fy = math.degrees(math.atan2(f.y, f.x))
+    for turn in (0.0, 35.0, -35.0, 70.0, -70.0):
+        yr = math.radians(fy + turn)
+        cam = V(h.x + math.cos(yr) * 100.0, h.y + math.sin(yr) * 100.0, h.z + 4.0)
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], cam, h, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t_ = hit.to_tuple() if hit else None
+        if not t_ or not t_[0] or t_[9] == a or (t_[5] - h).length() < 20.0:
+            return cam, fy + turn + 180.0, turn
+    return None, None, None
+
+
+def face_people24(kinds, resident=None):
+    """the townsfolk awake inside a building of these kinds, nearest an indoor light first: [(light cm, actor, building, folk)]"""
+    S = section(); B = {b["i"]: b for b in blds()}
+    lights = [c.get_world_location() for c in S.get_components_by_class(unreal.PointLightComponent)]
+    out = []
+    for fk in folk():
+        a = G["gen"].get_townsfolk(fk["i"])
+        if not a: continue
+        try:
+            if a.is_sleeping(): continue
+        except Exception: pass
+        if resident is not None:
+            try:
+                if bool(a.is_resident()) != resident: continue
+            except Exception: pass
+        loc = a.get_actor_location(); bi = S.town_building_at(loc)
+        if bi not in B or B[bi]["kind"] not in kinds: continue
+        lb = [(p - loc).length() for p in lights if S.town_building_at(p) == bi]
+        out.append((min(lb) if lb else 1e9, a, B[bi], fk))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def face24(name, a, b, fk):
+    """a person's face pictured with rd.Faces24 0 and 1 (twice each, in turn) from a camera of the test's own, the exposure held: the face's
+    box where its head projects; its clipped share, contrast (spread), brightness; the lights near it as they stand"""
+    v = {"who": [fk["role"], fk["title"]], "bld": [b["i"], b["kind"]]}
+    h, how = head24(a); v["head_by"] = how
+    cam, yaw, turn = face_view24(a, h)
+    if cam is None: v["error"] = "no clear view of the face"; return v
+    v["turn"] = turn
+    # (her inside the building, hidden: the interiors' rule shows what stands in it)
+    put(V((h.x + cam.x) * 0.5, (h.y + cam.y) * 0.5, 0), z=h.z - 165.0); G["pawn"].get_movement_component().stop_movement_immediately()
+    G["pawn"].set_actor_hidden_in_game(True); hud24(False)
+    pitch = math.degrees(math.atan2(h.z - cam.z, 100.0))
+    if not G["gen"].set_test_view23(cam, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw), True): v["error"] = "no camera"; return v
+    yield from rwait(2.5)
+    reads = {"0": [], "1": []}
+    for k, val in enumerate((0, 1, 0, 1)):
+        unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Faces24 {val}"); yield from rwait(1.5)
+        h, _ = head24(a)
+        top, bot = project24(V(h.x, h.y, h.z + 14.0)), project24(V(h.x, h.y, h.z - 18.0))
+        if not top or not bot: reads[str(val)].append({"error": "the head off the screen"}); continue
+        hh = abs(bot[1] - top[1]); ww = hh * 0.75 / top[2]; u = (top[0] + bot[0]) * 0.5
+        box = (max(u - ww * 0.5, 0.0), max(min(top[1], bot[1]), 0.0), min(u + ww * 0.5, 1.0), min(max(top[1], bot[1]), 1.0))
+        p_ = yield from shot_file19(f"faces24_{name}_{val}_{k}")
+        if not p_: reads[str(val)].append({"error": "no picture"}); continue
+        st = png_stats24(p_, {"face": box})["face"]
+        st["pic"] = os.path.basename(p_); st["box"] = [round(x, 3) for x in box]; st["lights"] = lights_near24(h)
+        reads[str(val)].append(st)
+    v["reads"] = reads
+    def mean(val, key):
+        xs = [r[key] for r in reads[val] if key in r]
+        return round(sum(xs) / len(xs), 5) if xs else None
+    v["off"] = {k: mean("0", k) for k in ("clip", "std", "mean")}; v["on"] = {k: mean("1", k) for k in ("clip", "std", "mean")}
+    # (the lights themselves: indoors at rd.FaceSpec24 with the switch on, at their own without it)
+    on_l = [l for r in reads["1"] for l in r.get("lights", []) if l[2]]; off_l = [l for r in reads["0"] for l in r.get("lights", []) if l[2]]
+    spec = unreal.SystemLibrary.get_console_variable_float_value("rd.FaceSpec24")
+    v["lights_on_spec"] = sorted({l[1] for l in on_l}); v["lights_off_spec"] = sorted({l[1] for l in off_l})
+    v["lights_ok"] = bool(on_l) and all(abs(l[1] - spec) < 1e-3 for l in on_l) and all(l[1] > spec + 1e-3 for l in off_l)
+    o, n = v["off"], v["on"]
+    if o["clip"] is None or n["clip"] is None: v["ok"] = False; v["why"] = "no reading"; return v
+    v["fault_shown"] = o["clip"] > 0.0
+    v["clip_falls"] = n["clip"] < o["clip"] if o["clip"] > 0 else n["clip"] == 0.0
+    v["contrast_holds"] = n["std"] >= 0.95 * o["std"]
+    v["ok"] = bool(v["clip_falls"] and v["contrast_holds"] and v["lights_ok"])
+    return v
+
+
+def step_faces24():
+    """the list of 2026-12-05 (PR 4): "some of the lighting inside the buildings is causing the faces and fronts of NPCs to look washed out and
+    details are being whitened" (RD/RDList24d.cpp, rd.Faces24, rd.FaceSpec24). The towns Immersive, at noon in clear weather, the exposure held
+    (r.EyeAdaptationQuality 0): in Brokenspire a keeper in a store, smithy, healer, storehouse or tavern and a resident in a home, in Heaven a
+    clerk in a shop or store (each the one nearest an indoor light): the face pictured from 100 cm before it by a camera of the test's own with
+    rd.Faces24 0 and 1, twice each in turn; the face's box where its head bone projects. Ok when, for each face, the clipped share (250 or more)
+    falls with the switch on (or stays 0: the fault not shown there, said so), the contrast (the box's spread) is at least 0.95 of before, and
+    the indoor lights near it stand at rd.FaceSpec24's specular with it on and above it with it off"""
+    res = {"faces": {}}; quiet(True)
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    struct_was = {}
+    try:
+        for town, wants in (("Brokenspire", (("keeper", ("store", "smithy", "healer", "storehouse", "tavern"), None), ("resident", ("home",), True))),
+                            ("Heaven", (("clerk", ("shop", "store"), None),))):
+            if town == "Heaven": yield from heaven16_in()
+            else: yield from to_town(town)
+            yield from wait(1.0); refresh()
+            struct_was[town] = yield from structures22(0); refresh()
+            G["gen"].set_town_hour(12.0); con("rd.Weather clear"); yield from rwait(6.0); refresh()
+            con("r.EyeAdaptationQuality 0"); con("DisableAllScreenMessages")
+            for nm, kinds, resident in wants:
+                cands = face_people24(kinds, resident)
+                # (a resident is home at dusk if not at noon)
+                if not cands and resident:
+                    G["gen"].set_town_hour(19.5); yield from rwait(8.0); refresh(); cands = face_people24(kinds, resident)
+                key = f"{town.lower()}_{nm}"
+                if not cands: res["faces"][key] = {"ok": False, "why": "nobody of that kind inside"}; continue
+                v = None
+                for dl, a, b, fk in cands[:4]:
+                    v = yield from face24(key, a, b, fk); v["light_cm"] = round(dl)
+                    if "error" not in v: break
+                res["faces"][key] = v
+                G["gen"].set_town_hour(12.0)
+            con(f"r.EyeAdaptationQuality {ea0}")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        con("rd.Faces24 1"); con(f"r.EyeAdaptationQuality {ea0}"); con("rd.Weather auto"); con("EnableAllScreenMessages")
+        try: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
+        hud24(True); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+    res["not_shown"] = [k for k, v in res["faces"].items() if isinstance(v, dict) and v.get("fault_shown") is False]
+    ok = ("error" not in res and len(res["faces"]) == 3 and all(isinstance(v, dict) and v.get("ok") for v in res["faces"].values()))
+    step_result("faces24", ok, **res)
+
+
+def paving_run24(n=5):
+    """a sidewalk (Heaven.Paving) tile with n more of sidewalk ahead: (place 170 cm up, yaw), the tiles"""
+    pc_ = G["gen"].get_editor_property("pieces").get(unreal.Name("Heaven.Paving"))
+    if not pc_ or not pc_.mesh: return None, {}
+    tiles = {(round(p.x / 300.0), round(p.y / 300.0)): p for p in ism_instances(pc_.mesh.get_name())}
+    for (tx, ty), p in sorted(tiles.items()):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if all((tx + dx * k, ty + dy * k) in tiles for k in range(1, n + 1)):
+                return (V(p.x, p.y, p.z + 170.0), math.degrees(math.atan2(dy, dx))), tiles
+    return None, tiles
+
+
+def ground_read24(name, at, z0):
+    """a picture straight down from 3 m over a ground point (a camera of the test's own, the HUD hidden): the box 1 m round it's stats"""
+    if not G["gen"].set_test_view23(V(at.x, at.y, z0 + 300.0), unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0), True): return {"error": "no camera"}
+    yield from rwait(2.0)
+    c = project24(V(at.x, at.y, z0)); e = project24(V(at.x + 100.0, at.y, z0))
+    if not c or not e: return {"error": "off the screen"}
+    r_ = max(math.hypot(e[0] - c[0], (e[1] - c[1]) / c[2]), 0.02)          # (1 m on the ground in shares of the width, whichever way the view turns it)
+    box = (max(c[0] - r_, 0.0), max(c[1] - r_ * c[2], 0.0), min(c[0] + r_, 1.0), min(c[1] + r_ * c[2], 1.0))
+    p_ = yield from shot_file19(name)
+    if not p_: return {"error": "no picture"}
+    st = png_stats24(p_, {"g": box})["g"]; st["pic"] = os.path.basename(p_); st["box"] = [round(x, 3) for x in box]
+    return st
+
+
+def surf24_pans(tag, view, pitch, roi, which):
+    """the slow pan's sparkle (pan23) over a view with heaven24.json's "before" and "after" values in turn (before, after, before, after)"""
+    out = {"before": [], "after": []}
+    for k, st in enumerate(("before", "after", "before", "after")):
+        hv24_state(st); yield from rwait(1.5)
+        r_ = yield from pan23(f"{tag}_{st}_{k}", view[0], view[1], pitch, roi=roi)
+        out[st].append(r_.get("sparkle_hf") if isinstance(r_, dict) and "sparkle_hf" in r_ else None)
+        out.setdefault("raw", []).append({k_: r_.get(k_) for k_ in ("sparkle_hf", "sparkle", "blink", "luma", "fail") if k_ in r_})
+    def m(xs):
+        xs = [x for x in xs if x is not None]
+        return round(sum(xs) / len(xs), 5) if len(xs) == 2 else None
+    out["mean"] = {"before": m(out["before"]), "after": m(out["after"])}
+    return out
+
+
+def heaven24_setup():
+    """Heaven, at noon in clear weather, her hidden, the HUD and the engine's messages off, the traffic and walkers still"""
+    S = yield from heaven16_in(); refresh()
+    def cv(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    cv("rd.Traffic23 0"); cv("rd.Peds22 0")
+    G["gen"].set_town_hour(12.0); cv("rd.Weather clear"); yield from rwait(6.0)
+    G["pawn"].set_actor_hidden_in_game(True); hud24(False); cv("DisableAllScreenMessages")
+    return S
+
+
+def heaven24_done():
+    def cv(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    try: hv24_state("after")
+    except Exception: pass
+    try: G["gen"].stop_pan23()
+    except Exception: pass
+    try: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+    except Exception: pass
+    cv("rd.Traffic23 1"); cv("rd.Peds22 1"); cv("rd.Weather auto"); cv("EnableAllScreenMessages")
+    hud24(True)
+    try: G["pawn"].set_actor_hidden_in_game(False)
+    except Exception: pass
+
+
+def step_paving24():
+    """the list of 2026-12-05 (PR 4): "in heaven, the sidewalk textures look like they are moving, reflective, and shiny and do not look like
+    concrete sidewalks. these should be grey concrete sidewalks" (965 paving). In Heaven at noon: MI_HV_Paving's values as the stage wrote them
+    (RoughMin 0.8, Specular 0.25, NormalStrength 0.4, TileCm 150, Desat 0.85, its plain-mipped normal); a sidewalk tile and a road tile
+    pictured straight down from 3 m with the exposure held, with the sidewalk as it was ("before") and as it is ("after", heaven24.json's
+    records put on the instance in play): its saturation (under 0.08: grey) and its brightness against the asphalt's (recorded); the slow pan
+    (shimmer23's pan23) along the sidewalk at 25 degrees down, before, after, before, after: the sparkle's fast part after no more than before"""
+    res = {}; quiet(True)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    try:
+        S = yield from heaven24_setup()
+        res["values"] = mi24("MI_HV_Paving")
+        view, tiles = paving_run24()
+        res["paving_tiles"] = len(tiles)
+        if not view: raise RuntimeError("no run of sidewalk found")
+        p0 = tiles.get((round(view[0].x / 300.0), round(view[0].y / 300.0)))
+        road = G["gen"].get_editor_property("pieces").get(unreal.Name("Heaven.Road"))
+        rt = ism_instances(road.mesh.get_name()) if road and road.mesh else []
+        r0 = min(rt, key=lambda p: dist2(p, p0)) if rt else None
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
+        res["colour"] = {}
+        for st in ("before", "after"):
+            hv24_state(st); yield from rwait(2.0)
+            c = {"paving": (yield from ground_read24(f"paving24_down_{st}", p0, p0.z))}
+            if r0: c["asphalt"] = yield from ground_read24(f"paving24_road_{st}", r0, r0.z)
+            if "mean" in c["paving"] and "mean" in c.get("asphalt", {}): c["paving_over_asphalt"] = round(c["paving"]["mean"] / max(c["asphalt"]["mean"], 1.0), 2)
+            res["colour"][st] = c
+        G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea0}")
+        res["pan"] = yield from surf24_pans("paving24", view, -25.0, (0.25, 0.5, 0.75, 0.9), "paving")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        heaven24_done(); unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea0}"); quiet(False)
+    v = res.get("values") or {}
+    res["values_ok"] = bool(v) and (abs(v.get("RoughMin", 0) - 0.8) < 1e-3 and abs(v.get("Specular", 0) - 0.25) < 1e-3 and abs(v.get("NormalStrength", 0) - 0.4) < 1e-3
+                                    and abs(v.get("TileCm", 0) - 150.0) < 1e-3 and abs(v.get("Desat", 0) - 0.85) < 1e-3 and str(v.get("tex_Normal", "")).endswith("_N24"))
+    after = (res.get("colour") or {}).get("after", {}).get("paving", {})
+    res["grey"] = after.get("sat") is not None and after["sat"] < 0.08
+    pm = (res.get("pan") or {}).get("mean", {})
+    res["sparkle_ok"] = pm.get("after") is not None and pm.get("before") is not None and pm["after"] <= pm["before"]
+    res["fault_shown"] = (pm.get("before") or 0) > (pm.get("after") or 0) * 1.25 if pm.get("after") is not None else None
+    ok = "error" not in res and res["values_ok"] and res["grey"] and res["sparkle_ok"]
+    step_result("paving24", ok, **res)
+
+
+def step_walls24():
+    """the list of 2026-12-05 (PR 4): "in heaven, many of the wall textures look like they're moving" (965 walls). In Heaven at noon: every wall
+    instance's values as the stage wrote them (its plain-mipped normal T_HV_<Key>N24, Specular 0.3, NormalStrength 0.5) and MI_HV_Glass's
+    roughness 0.15; the slow pan's sparkle (pan23) along a lit home's front (lit_wall23) and along an office block's front, the walls as they were
+    ("before") and as they are ("after"), in turn twice: after no more than before on each (the unfixed case read first)"""
+    res = {"values": {}, "pans": {}}; quiet(True)
+    try:
+        S = yield from heaven24_setup()
+        d = json.load(open(HEAVEN24_JSON, "r", encoding="utf-8"))
+        for nm in sorted((d.get("after") or {}).keys()): res["values"][nm] = mi24(nm)
+        B = [b for b in blds() if b["state"] == 0 and not b["boarded"]]
+        for kind in ("home", "office block"):
+            bs = [b for b in B if b["kind"] == kind]
+            if not bs: continue
+            hv24_state("after"); yield from rwait(1.0)
+            view, lu, seen = yield from lit_wall23(bs, f"walls24_{kind.split()[0]}")
+            if not view: res["pans"][kind] = {"error": "no lit wall"}; continue
+            r_ = yield from surf24_pans(f"walls24_{kind.split()[0]}", view, 0.0, (0.25, 0.25, 0.75, 0.75), "walls")
+            r_["luma"] = round(lu, 1); res["pans"][kind] = r_
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        heaven24_done(); quiet(False)
+    bad = []
+    for nm, v in res["values"].items():
+        if not v: bad.append(nm); continue
+        if nm == "MI_HV_Glass":
+            if abs(v.get("Roughness", 0) - 0.15) > 1e-3: bad.append(nm)
+        elif nm != "MI_HV_Paving":
+            if not (abs(v.get("Specular", 0) - 0.3) < 1e-3 and abs(v.get("NormalStrength", 0) - 0.5) < 1e-3 and str(v.get("tex_Normal", "")).endswith("N24")): bad.append(nm)
+    res["values_bad"] = bad
+    pv = {k: p.get("mean", {}) for k, p in res["pans"].items() if isinstance(p, dict)}
+    res["sparkle"] = pv
+    res["fault_shown"] = {k: (m.get("before") or 0) > (m.get("after") or 0) * 1.25 for k, m in pv.items() if m.get("after") is not None}
+    ok = ("error" not in res and len(res["values"]) >= 10 and not bad and pv
+          and all(m.get("after") is not None and m.get("before") is not None and m["after"] <= m["before"] for m in pv.values()))
+    step_result("walls24", ok, **res)
+
+
+STEPS.update({"faces24": step_faces24, "paving24": step_paving24, "walls24": step_walls24})

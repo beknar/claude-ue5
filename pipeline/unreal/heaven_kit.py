@@ -2,6 +2,7 @@
 glow; M_HV_Shield: the shield's), every instance of the surface material both scripts use (one table: PR #33's review found
 the two scripts writing the same instances with their own values), and the merge of boxes into a mesh (saved: a merge makes
 its mesh in memory only). Imported, not run: `import heaven_kit as hk; importlib.reload(hk)` (the editor keeps modules)."""
+import os, json
 import unreal
 eal = unreal.EditorAssetLibrary; MEL = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools()
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -82,7 +83,8 @@ def shield_master():
 # (every instance: name, colour, metal, roughness, glow)
 MATS = {"stone": ("MI_HV_Stone", (0.2, 0.21, 0.23), 0.0, 0.7), "brick": ("MI_HV_Brick", (0.36, 0.17, 0.12), 0.0, 0.85),
         "concrete": ("MI_HV_Concrete", (0.5, 0.5, 0.48), 0.0, 0.85), "dark": ("MI_HV_DarkConcrete", (0.16, 0.17, 0.19), 0.0, 0.8),
-        "glass": ("MI_HV_Glass", (0.025, 0.05, 0.075), 1.0, 0.06), "steel": ("MI_HV_Steel", (0.13, 0.14, 0.16), 0.85, 0.32),
+        # (the list of 2026-12-05, PR 4: "many of the wall textures look like they're moving": the glass facings at 0.15 (0.06 before, GLASS_OLD24))
+        "glass": ("MI_HV_Glass", (0.025, 0.05, 0.075), 1.0, 0.15), "steel": ("MI_HV_Steel", (0.13, 0.14, 0.16), 0.85, 0.32),
         "white": ("MI_HV_White", (0.82, 0.84, 0.86), 0.0, 0.45), "asphalt": ("MI_HV_Asphalt", (0.045, 0.045, 0.05), 0.0, 0.92),
         "paving": ("MI_HV_Paving", (0.42, 0.41, 0.39), 0.0, 0.85), "roof": ("MI_HV_Roof", (0.3, 0.3, 0.31), 0.0, 0.9),
         "panel": ("MI_HV_LightPanel", (0.9, 0.95, 1.0), 0.0, 0.5, 6.0), "red": ("MI_HV_RedLight", (1.0, 0.06, 0.04), 0.0, 0.5, 12.0),
@@ -151,6 +153,34 @@ NORMAL23 = {"asphalt": HV + "/T_HV_AsphaltN23"}
 # own normal at 0) lowered on it alone; the other sets keep 0.5 and 1)
 SPEC23 = {"asphalt": 0.25}
 NSTR23 = {"asphalt": 0.5}
+# ---------------------------------------------------------------- the list of 2026-12-05, PR 4 (965_heaven24.py): the sidewalks and the walls
+# ("in heaven, the sidewalk textures look like they are moving, reflective, and shiny and do not look like concrete sidewalks. these should be
+# grey concrete sidewalks"; "in heaven, many of the wall textures look like they're moving"): the sidewalk a plain grey concrete chosen by
+# 965 paving among the packs (written to SourceArt/list24/heaven24.json, read here so 908 / 957 keep it), its normal plain-mipped, RoughMin 0.8,
+# Specular 0.25, NormalStrength 0.4, a tile of 150 cm, its colour drawn toward grey (Desat, M_HV_Surface22's desaturation); every wall set's
+# normal plain-mipped (965 walls), NormalStrength 0.5, Specular 0.3. Their normals' copies are used once 965 has made them.
+WALLS24 = ("concrete", "brick", "stone", "plaster", "facade", "stucco", "trim", "painted", "tile")
+TEX24 = HV + "/Tex24"
+def normal24(key): return f"{TEX24}/T_HV_{key.capitalize()}N24"
+ROUGHMIN22["paving"] = 0.8
+SPEC23["paving"] = 0.25; NSTR23["paving"] = 0.4
+for _k in WALLS24: SPEC23[_k] = 0.3; NSTR23[_k] = 0.5
+for _k in WALLS24 + ("paving",): NORMAL23[_k] = normal24(_k)
+DESAT24 = {"paving": 0.85}
+GLASS_OLD24 = 0.06
+# (the sets as they were before the list of 2026-12-05: the old23 instances (MI_HV_Paving23Old) and 965 old)
+SURF22_OLD24 = {"paving": SURF22["paving"]}
+HEAVEN24_JSON = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list24", "heaven24.json"))
+def _load24():
+    try:
+        with open(HEAVEN24_JSON, "r", encoding="utf-8") as f_: return json.load(f_)
+    except Exception: return {}
+_J24 = _load24()
+if isinstance(_J24.get("paving"), dict) and _J24["paving"].get("set"):
+    _p24 = _J24["paving"]
+    SURF22["paving"] = (_p24["set"][0], _p24["set"][1], _p24["set"][2], float(_p24.get("tile", 150.0)), tuple(_p24.get("tint", (0.85, 0.85, 0.85))), 0.0)
+    # (its plain-mipped normal is named after its source: a new choice makes a new copy, the old one left for what still uses it)
+    if _p24.get("normal"): NORMAL23["paving"] = _p24["normal"]
 
 
 def origin_mpc():
@@ -215,7 +245,13 @@ def master22(rebuild=False):
     tint.set_editor_property("parameter_name", "Tint"); tint.set_editor_property("default_value", unreal.LinearColor(1, 1, 1, 1))
     col = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -450, -350)
     assert MEL.connect_material_expressions(cb, "XYZ Texture", col, "A"); MEL.connect_material_expressions(tint, "", col, "B")
-    MEL.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    # (the list of 2026-12-05, PR 4: Desat, the base colour drawn toward its own grey (0: as it is; the sidewalk's 0.85, DESAT24))
+    dsp = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -450, -480)
+    dsp.set_editor_property("parameter_name", "Desat"); dsp.set_editor_property("default_value", 0.0)
+    ds = MEL.create_material_expression(m, unreal.MaterialExpressionDesaturation, -300, -380)
+    assert MEL.connect_material_expressions(col, "", ds, "") or MEL.connect_material_expressions(col, "", ds, "Input"), "Desaturation's input"
+    assert MEL.connect_material_expressions(dsp, "", ds, "Fraction"), "Desaturation's fraction"
+    MEL.connect_material_property(ds, "", unreal.MaterialProperty.MP_BASE_COLOR)
     # (the normal: the face's own (the vertex normal, world space) toward the texture's by NormalStrength, normalised)
     nst = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -650, 260)
     nst.set_editor_property("parameter_name", "NormalStrength"); nst.set_editor_property("default_value", 1.0)
@@ -258,8 +294,9 @@ def master22(rebuild=False):
 
 def surface22(m, key, old23=False):
     """an instance made textured: its parent M_HV_Surface22 and its set's textures, tile and tint; its own normal (NORMAL23, once 960 shimmer
-    made it) and roughness floor (ROUGHMIN22); old23: the set as it was before them (MI_HV_Asphalt23Old, rd.HvAsphalt23 0)"""
-    b, n, p, tile, tint, metal = SURF22[key]
+    or 965 made it) and roughness floor (ROUGHMIN22), specular, normal strength and desaturation; old23: the set as it was before lists 23 and
+    24 (MI_HV_Asphalt23Old, rd.HvAsphalt23 0; MI_HV_Paving23Old, 965 old)"""
+    b, n, p, tile, tint, metal = SURF22_OLD24.get(key, SURF22[key]) if old23 else SURF22[key]
     if not old23 and key in NORMAL23 and eal.does_asset_exist(NORMAL23[key]): n = NORMAL23[key]
     MEL.set_material_instance_parent(m, master22())
     for nm, path in (("Base", b), ("Normal", n), ("Packed", p)):
@@ -271,6 +308,7 @@ def surface22(m, key, old23=False):
     MEL.set_material_instance_scalar_parameter_value(m, "RoughMin", 0.0 if old23 else ROUGHMIN22.get(key, 0.0))
     MEL.set_material_instance_scalar_parameter_value(m, "Specular", 0.5 if old23 else SPEC23.get(key, 0.5))
     MEL.set_material_instance_scalar_parameter_value(m, "NormalStrength", 1.0 if old23 else NSTR23.get(key, 1.0))
+    MEL.set_material_instance_scalar_parameter_value(m, "Desat", 0.0 if old23 else DESAT24.get(key, 0.0))
 
 
 def materials():
