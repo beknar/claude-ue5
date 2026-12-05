@@ -194,6 +194,7 @@ void URDCombatComponent::FillQuickSlots()
 	}
 	CompactQuickTail();
 	if (!ReadyAbility.IsNone() && !QuickSlots.Contains(ReadyAbility)) ReadyAbility = NAME_None;
+	if (!QuickChosenValid24()) QuickChosen24 = -1;          // (the list of 2026-12-05: a chosen slot emptied or changed)
 	LastWeaponCount = Generator->Weapons.Num(); LastWeaponSig = WeaponSig();
 	UpdateQuickFirst();
 }
@@ -257,6 +258,8 @@ bool URDCombatComponent::UseAbility(FName Ability)
 
 int32 URDCombatComponent::GetQuickCursor() const
 {
+	// (the list of 2026-12-05, PR 2: the D-pad's own cursor first (rd.QuickCursor24): the bar's scroll follows it)
+	if (QuickChosenValid24()) return QuickChosen24;
 	if (!ReadyAbility.IsNone()) { const int32 R = QuickSlots.IndexOfByKey(ReadyAbility); if (R != INDEX_NONE) return R; }
 	return GetQuickSlotOfDrawn();
 }
@@ -343,6 +346,7 @@ bool URDCombatComponent::AssignQuickEntry(int32 Slot, FName Entry)
 		CompactQuickTail();
 		SetMessage(FString::Printf(TEXT("%s in quick slot %s"), *Nm, *SlotLabel(Slot)));
 	}
+	QuickChosen24 = -1;          // (the list of 2026-12-05: the bar rearranged, the D-pad's choice dropped)
 	PlayUiSound(TEXT("Player.Inventory"), TEXT("Player.Inventory"));
 	UpdateQuickFirst();
 	return true;
@@ -350,6 +354,7 @@ bool URDCombatComponent::AssignQuickEntry(int32 Slot, FName Entry)
 
 bool URDCombatComponent::SelectQuickSlot(int32 Slot)
 {
+	QuickChosen24 = -1;          // (a number key acts at once, as before: the D-pad's choice is dropped)
 	if (QuickSlots.IsValidIndex(Slot) && (IsAbility(QuickSlots[Slot]) || IsQuickItem(QuickSlots[Slot]))) return UseAbility(QuickSlots[Slot]);
 	const int32 I = WeaponOfSlot(Slot);
 	if (I < 0) return false;
@@ -362,6 +367,9 @@ bool URDCombatComponent::SelectQuickSlot(int32 Slot)
 void URDCombatComponent::CycleQuickSlot(int32 Step)
 {
 	// (every slot of the bar, the ones past the tenth too; an ability is made ready, not made)
+	// (the list of 2026-12-05, PR 2: "it should not change the weapon, shield or armor until the action button is pressed": the D-pad
+	// moves the bar's cursor only (rd.QuickCursor24))
+	if (RDQuickCursor24()) { CycleQuickCursor24(Step); return; }
 	const int32 N = QuickSlots.Num();
 	if (N == 0) return;
 	const int32 From = GetQuickCursor();
