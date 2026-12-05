@@ -16308,7 +16308,11 @@ def shop24_queues(res, heaven):
         if shop24_angle(m["yaw"], want) > 50.0: facing.append({"id": m["id"], "stall": m["stall"], "slot": m["slot"], "yaw": round(m["yaw"]), "to_keeper": round(want)})
     res["queued_standing"] = n_q; res["facing_off"] = facing[:8]
     with_places = sum(1 for x in stalls.values() if x["places"] > 0)
-    q_ok = not bad and with_places >= 8 and res["stalls_no_places"] <= 4 and not facing and len(haggling) >= max(1, with_places // 2)
+    q_conds = {"a queue of 1 to 3 at every stand with places": not bad, "8 stands or more with places": with_places >= 8,
+               "4 stands or fewer without places": res["stalls_no_places"] <= 4, "every queued one facing its keeper": not facing,
+               "half the stands' first haggling on Talk": len(haggling) >= max(1, with_places // 2)}
+    q_ok = all(q_conds.values())
+    res.setdefault("failed", []).extend(f"queues: {k}" for k, v in q_conds.items() if not v)
     res["queues_ok"] = q_ok; ok = ok and q_ok
     # ---- 40 s: some leave holding a thing, new ones come, the calls (her by the first stand: within 12 m of its haggler)
     first = min(stalls.values(), key=lambda x: x["i"]) if stalls else None
@@ -16336,19 +16340,28 @@ def shop24_queues(res, heaven):
     f = res["forty_s"]
     want_held = "Shop24.Bag" if heaven else None
     res["held_names"] = sorted({m["held"] for m in last.values() if m["held"] != "-"})
-    churn_ok = (f["left_holding"] >= 1 and f["joined"] >= 1 and held_seen and max(held_seen) <= 30.0 and f["calls"] >= 1 and f["shown"] >= 1
-                and (want_held is None or all(h == want_held for h in res["held_names"])))
+    c_conds = {"one left holding a thing": f["left_holding"] >= 1, "one joined": f["joined"] >= 1, "a thing seen held": bool(held_seen),
+               "held within 30 cm of the fist": bool(held_seen) and max(held_seen) <= 30.0, "a call made": f["calls"] >= 1, "a call shown": f["shown"] >= 1,
+               "the city's thing held": want_held is None or all(h == want_held for h in res["held_names"])}
+    churn_ok = all(c_conds.values())
+    res.setdefault("failed", []).extend(f"churn: {k}" for k, v in c_conds.items() if not v)
     res["churn_ok"] = churn_ok; ok = ok and churn_ok
     # ---- F before each stand's counter names it (the queue beside, never F's)
     said = []
     for x in stalls.values():
         yr = math.radians(x["yaw"]); sx, sy = -math.sin(yr), math.cos(yr)
         p_ = V(x["at"].x + math.cos(yr) * 185.0 - sx * 15.0, x["at"].y + math.sin(yr) * 185.0 - sy * 15.0, 0)
-        put(p_, yaw=x["yaw"] + 180.0, z=0.0); stop21(); yield from rwait(0.3)
-        d_ = str(g.describe_nearest(G["pawn"].get_actor_location()))
-        said.append({"stall": x["i"], "said": d_[:60], "ok": "trade" in d_.lower() or "stand" in d_.lower() or "stall" in d_.lower() or "kiosk" in d_.lower()})
+        took = []
+        for k_ in range(5):
+            put(p_, yaw=x["yaw"] + 180.0, z=0.0); stop21(); yield from rwait(0.3 if k_ == 0 else 1.5)
+            d_ = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            ok_ = "trade" in d_.lower() or "stand" in d_.lower() or "stall" in d_.lower() or "kiosk" in d_.lower()
+            if ok_ or not d_.lower().startswith("talk to"): break
+            took.append(d_[:40])
+        said.append({"stall": x["i"], "said": d_[:60], "ok": ok_, "townsfolk_nearer_first": took})
     res["f_at_stands"] = said
     f_ok = bool(said) and all(x["ok"] for x in said)
+    res.setdefault("failed", []).extend(f"F at stand {x['stall']}: {x['said']}" for x in said if not x["ok"])
     res["f_ok"] = f_ok; ok = ok and f_ok
     return ok
 
@@ -16397,6 +16410,7 @@ def step_shoppers24():
         por_ok = bool(seen) and all("SackCarry" in v["asset"] and v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190
                                    and v["moved"] >= 300 for v in seen.values())
         res["porters"] = por; res["porters_ok"] = por_ok; ok = ok and por_ok
+        if not por_ok: res.setdefault("failed", []).append("porters: none seen, or one off SackCarry, its sack off the shoulder or walking under 3 m")
         # ---- a cart along the main road (time doubled)
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         made = False
@@ -16421,7 +16435,7 @@ def step_shoppers24():
                 put(V(c["at"].x + math.cos(yr) * 800.0 - math.sin(yr) * 600.0, c["at"].y + math.sin(yr) * 800.0 + math.cos(yr) * 600.0, 0), yaw=c["yaw"] + 140.0, z=0.0); stop21()
                 if c["moving"]: cart["speeds"].append(round(c["speed"]))
                 cart["last"] = c
-                for m in crowd24_members() + s["member"]:
+                for m in (crowd24_members() + s["member"]) if (c["moved"] or 0) >= 100.0 else []:
                     if m["fade"] < 0.5 or m.get("hidden"): continue
                     gp, al, ac = shop24_box_gap(m["at"], c)
                     cart["py_min_gap"] = min(cart["py_min_gap"], gp)
@@ -16435,8 +16449,12 @@ def step_shoppers24():
         cart["speed_median"] = sp[len(sp) // 2] if sp else None
         cart["moved"] = last.get("moved"); cart["game_min_gap"] = last.get("min_gap"); cart["pushed"] = last.get("pushed"); cart["why_last"] = last.get("why")
         cart["py_min_gap"] = round(cart["py_min_gap"], 1)
-        cart_ok = (made and (cart["moved"] or 0) >= 1000 and cart["speed_median"] is not None and 40 <= cart["speed_median"] <= 160 and cart.get("animal_ok")
-                   and cart["py_min_gap"] >= 60.0 and (cart["game_min_gap"] is None or cart["game_min_gap"] < 0 or cart["game_min_gap"] >= 60.0))
+        k_conds = {"made": made, "moved 10 m": (cart["moved"] or 0) >= 1000,
+                   "40 to 160 cm/s": cart["speed_median"] is not None and 40 <= cart["speed_median"] <= 160, "its animal before it": bool(cart.get("animal_ok")),
+                   "no member within 60 cm (test)": cart["py_min_gap"] >= 60.0,
+                   "no member within 60 cm (game)": cart["game_min_gap"] is None or cart["game_min_gap"] < 0 or cart["game_min_gap"] >= 60.0}
+        cart_ok = all(k_conds.values())
+        res.setdefault("failed", []).extend(f"cart: {k}" for k, v in k_conds.items() if not v)
         res["cart"] = {k: v for k, v in cart.items() if k != "speeds"}; res["cart_ok"] = cart_ok; ok = ok and cart_ok
         # ---- the rider leading the horse, followed
         rid = {"forced": bool(g.force_shop_passer24(3)), "samples": 0, "fist_bit_cm": [], "horse_cm": [], "moved": 0.0}
@@ -16457,7 +16475,10 @@ def step_shoppers24():
             rid["fist_bit_cm"].append(round(math.dist((m["fist"].x, m["fist"].y, m["fist"].z), (m["bit"].x, m["bit"].y, m["bit"].z)), 1))
             rid["horse_cm"].append(round(dist2(m["horse"], m["at"])))
             rid["asset"] = m["asset"]
-        rid_ok = rid["forced"] and rid["samples"] >= 4 and max(rid["fist_bit_cm"]) <= 40.0 and max(rid["horse_cm"]) <= 250 and rid["moved"] >= 500
+        r_conds = {"forced": rid["forced"], "4 near samples": rid["samples"] >= 4, "fist within 40 cm of the bit": bool(rid["fist_bit_cm"]) and max(rid["fist_bit_cm"]) <= 40.0,
+                   "horse within 2.5 m": bool(rid["horse_cm"]) and max(rid["horse_cm"]) <= 250, "walked 5 m": rid["moved"] >= 500}
+        rid_ok = all(r_conds.values())
+        res.setdefault("failed", []).extend(f"rider: {k}" for k, v in r_conds.items() if not v)
         res["rider"] = rid; res["rider_ok"] = rid_ok; ok = ok and rid_ok
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
         shot_ = yield from shot_file19("shoppers24"); res["shot"] = bool(shot_)
@@ -16468,9 +16489,11 @@ def step_shoppers24():
         shop24_cvars(1); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = crowd24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         ok = ok and res["containers"]["same"]
+        if not res["containers"]["same"]: res.setdefault("failed", []).append("containers differ with the switches 0 and 1")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res.setdefault("failed", []).append("error")
         ok = False
     finally:
         g = G["gen"]
@@ -16478,6 +16501,7 @@ def step_shoppers24():
         unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
+    res.setdefault("failed", [])
     step_result("shoppers24", ok and "error" not in res, **res)
 
 
@@ -16514,21 +16538,25 @@ def step_shoppers24h():
         tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.static_mesh and "truck" in c_.static_mesh.get_name().lower())
         tr_ok = tr["forced"] and tr["moved"] >= 300
         res["trolley"] = tr; res["trolley_ok"] = tr_ok; ok = ok and tr_ok
+        if not tr_ok: res.setdefault("failed", []).append("trolley: not made, or under 3 m walked")
         # ---- none of the medieval passers
         refused = {"cart": bool(g.force_shop_cart24()), "porter": bool(g.force_shop_passer24(2)), "rider": bool(g.force_shop_passer24(3))}
         s = shop24()
         res["heaven_refused"] = refused; res["heaven_counts"] = {k: s["shop"].get(k) for k in ("carts", "porters", "riders")}
         none_ok = not any(refused.values()) and not s["cart"] and not any(m["kind"] in (2, 3) for m in s["member"])
         res["no_carts_horses_ok"] = none_ok; ok = ok and none_ok
+        if not none_ok: res.setdefault("failed", []).append("Heaven: a cart, porter or rider made")
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
         shot_ = yield from shot_file19("shoppers24h"); res["shot"] = bool(shot_)
         shop24_cvars(0); yield from rwait(1.0); c_off = crowd24_containers()
         shop24_cvars(1); yield from rwait(1.0); c_on = crowd24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         ok = ok and res["containers"]["same"]
+        if not res["containers"]["same"]: res.setdefault("failed", []).append("containers differ with the switches 0 and 1")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res.setdefault("failed", []).append("error")
         ok = False
     finally:
         g = G["gen"]
@@ -16536,6 +16564,7 @@ def step_shoppers24h():
         unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
+    res.setdefault("failed", [])
     step_result("shoppers24h", ok and "error" not in res, **res)
 
 

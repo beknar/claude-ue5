@@ -196,6 +196,8 @@ private:
 	// ---- PR 7
 	void ShopInit24();
 	void ShopSlots24(FRDShopStall24& St) const;
+	/** a point on a cart's way (from behind its box to 5 m before its animal, 1.5 m beside it): nobody is made there */
+	bool ShopOnCartWay24(const FVector& P) const;
 	void ShopClear24();
 	void ShopPass24(float Now);
 	void ShopTick24(float Dt, float Now);

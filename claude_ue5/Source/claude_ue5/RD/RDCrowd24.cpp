@@ -115,7 +115,8 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
 	if (!L.Mesh) { ++Made; return -1; }
 	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another; PR 7: where asked)
-	if (At) M.Pos = *At;
+	// (PR 7, v25: nobody made on a cart's way: members came in at the main road's mouths as a cart passed them, inside its box)
+	if (At) { if (ShopOnCartWay24(*At)) { ++Made; return -1; } M.Pos = *At; }
 	else
 	{
 		const TArray<FVector>& From = bEdge && PMouths.Num() > 0 ? PMouths : PFree.Num() > 0 ? PFree : PMouths;
@@ -126,7 +127,7 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 			const FVector P = From[FMath::Min((int32)(Rand01(M, 0x20u) * From.Num()), From.Num() - 1)];
 			bool bNear = false;
 			for (const FRDCrowdMember24& O : Members) if (FVector::Dist2D(O.Pos, P) < 80.f) { bNear = true; break; }
-			if (bNear) continue;
+			if (bNear || ShopOnCartWay24(P)) continue;
 			M.Pos = P; bFound = true;
 		}
 		if (!bFound) { ++Made; return -1; }

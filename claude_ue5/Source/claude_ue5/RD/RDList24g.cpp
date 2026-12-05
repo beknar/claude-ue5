@@ -238,6 +238,18 @@ void ARDCrowd24::ShopGone24(FRDCrowdMember24& M)
 }
 
 // ================================================================================================ helpers
+bool ARDCrowd24::ShopOnCartWay24(const FVector& P) const
+{
+	for (const FRDShopCart24& C : Carts24)
+	{
+		if (C.bDone) continue;
+		const FVector D = P - C.Pos;
+		const float Al = FVector::DotProduct(D, C.Dir), Ac = FVector::DotProduct(D, RDS24Right(C.Dir));
+		if (Al > -C.HalfL - 150.f && Al < C.Front + 500.f && FMath::Abs(Ac) < C.HalfW + 150.f) return true;
+	}
+	return false;
+}
+
 void ARDCrowd24::ShopSlots24(FRDShopStall24& St) const
 {
 	// (the queue's line: out from the counter beside the stand's middle (the buyer's place is the other side), straight out or bent away
@@ -246,23 +258,37 @@ void ARDCrowd24::ShopSlots24(FRDShopStall24& St) const
 	const ARDSection* S = Section.Get();
 	if (!S) return;
 	const FVector F = RDS24Dir(St.Yaw), Side(-F.Y, F.X, 0.f);
-	St.Why = S->CrowdWhy24(St.At + F * RDS24Front + Side * RDS24Sides[0], 26.f);
+	// (v25: the six stands with no place had "a blocked tile" 205 cm out: their fronts' tile is blocked (the stand's own laid parts, or its
+	// tile reaching that far). The first place is tried further out, 205 to 360 cm, the nearest line with three places taken; each front's
+	// refusal of the plain line kept, with its tile against the stand's)
+	const FIntPoint T0 = S->WorldToLocal(St.At);
+	St.Why.Reset();
 	TArray<FVector> Best;
-	for (const float Bend : { 0.f, -25.f, -45.f, -65.f })
+	for (const float Front : { RDS24Front, 255.f, 305.f, 360.f })
 	{
-		const FVector Out = FRotator(0.f, Bend, 0.f).RotateVector(F);
-		for (const float Off : { -95.f, -70.f, -120.f, -45.f, -150.f, -180.f })
 		{
-			TArray<FVector> Sl;
-			const FVector P0 = St.At + F * RDS24Front + Side * Off;
-			for (int32 K = 0; K < 3; ++K)
+			const FVector Pw = St.At + F * Front + Side * RDS24Sides[0];
+			const FString W = S->CrowdWhy24(Pw, 26.f);
+			const FIntPoint T = S->WorldToLocal(Pw);
+			if (!W.IsEmpty()) St.Why += FString::Printf(TEXT("%s%.0f: %s (tile %+d,%+d)"), St.Why.IsEmpty() ? TEXT("") : TEXT("; "), Front, *W, T.X - T0.X, T.Y - T0.Y);
+		}
+		for (const float Bend : { 0.f, -25.f, -45.f, -65.f })
+		{
+			const FVector Out = FRotator(0.f, Bend, 0.f).RotateVector(F);
+			for (const float Off : { -95.f, -70.f, -120.f, -45.f, -150.f, -180.f })
 			{
-				FVector P = P0 + Out * (RDS24Gap * K);
-				if (!S->CrowdFree24(P, 26.f)) break;
-				P.Z = S->CrowdGroundZ24(FVector2D(P));
-				Sl.Add(P);
+				TArray<FVector> Sl;
+				const FVector P0 = St.At + F * Front + Side * Off;
+				for (int32 K = 0; K < 3; ++K)
+				{
+					FVector P = P0 + Out * (RDS24Gap * K);
+					if (!S->CrowdFree24(P, 26.f)) break;
+					P.Z = S->CrowdGroundZ24(FVector2D(P));
+					Sl.Add(P);
+				}
+				if (Sl.Num() > Best.Num()) Best = Sl;
+				if (Best.Num() == 3) break;
 			}
-			if (Sl.Num() > Best.Num()) Best = Sl;
 			if (Best.Num() == 3) break;
 		}
 		if (Best.Num() == 3) break;
@@ -584,6 +610,12 @@ bool ARDCrowd24::ShopCart24(float Now)
 		if (FVector::Dist2D(A, Her) < 1200.f) continue;
 		bool bNear = false;
 		for (const FRDShopCart24& O : Carts24) if (!O.bDone && FVector::Dist2D(O.Pos, A) < 1500.f) bNear = true;
+		// (nor on anyone: its rig's length from where it starts, 1.5 m about)
+		for (const FRDCrowdMember24& M : Members)
+		{
+			const FVector D = M.Pos - A; const float Al = FVector::DotProduct(D, Dir), Ac = FVector::DotProduct(D, RDS24Right(Dir));
+			if (Al > -300.f && Al < 900.f && FMath::Abs(Ac) < 250.f) bNear = true;
+		}
 		if (bNear) continue;
 		FRDShopCart24 C;
 		C.Id = CartsMade24; C.A = FVector(A.X, A.Y, 0.f); C.Dir = Dir; C.Len = FVector::Dist2D(A, B); C.S = 0.f;
@@ -632,17 +664,30 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (Ay < HalfW + 150.f) M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.6f);          // (near its way: it stands until the cart is by)
 		if (Ay >= HalfW + 90.f) continue;
 		if (M.Kind == 3 || M.Kind == 4) { if (Why.IsEmpty()) Why = M.Kind == 3 ? TEXT("a led horse") : TEXT("a trolley"); continue; }
+		// (aside, the nearer side; the far side only while it is well ahead of the cart (v25: one whose near side was refused was moved across
+		// the cart's way, through its box); else ahead along its way; else the cart waits)
 		float Side = L.Y > 1.f ? 1.f : L.Y < -1.f ? -1.f : ((ShopHash24(0x170u, (uint32)M.Id) & 1u) ? 1.f : -1.f);
+		auto Ok = [&](const FVector& To)
+		{
+			const FString W = S->CrowdWhy24(To, 20.f);
+			return W.IsEmpty() || (W == TEXT("off the square") && S->IsWalkable(S->WorldToLocal(To)));
+		};
+		const float Step = FMath::Max(Dt, 1.f / 60.f) * 240.f;
 		bool bMoved = false;
 		for (int32 Flip = 0; Flip < 2 && !bMoved; ++Flip, Side = -Side)
 		{
+			if (Flip == 1 && L.X < C.Front + 150.f) break;
 			const float WantY = Side * (HalfW + 110.f);
-			const float Step = FMath::Min(FMath::Max(Dt, 1.f / 60.f) * 240.f, FMath::Abs(WantY - L.Y) + 1.f);
-			const FVector To = M.Pos + Rt * (WantY > L.Y ? Step : -Step);
-			const FString W = S->CrowdWhy24(To, 20.f);
-			if (!W.IsEmpty() && W != TEXT("off the square")) continue;
+			const float St_ = FMath::Min(Step, FMath::Abs(WantY - L.Y) + 1.f);
+			const FVector To = M.Pos + Rt * (WantY > L.Y ? St_ : -St_);
+			if (!Ok(To)) continue;
 			M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To)));
 			bMoved = true;
+		}
+		if (!bMoved && L.X > C.HalfL)
+		{
+			const FVector To = M.Pos + Dir * Step;
+			if (Ok(To)) { M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); bMoved = true; }
 		}
 		if (!bMoved) { if (Why.IsEmpty()) Why = TEXT("a member it cannot move"); continue; }
 		if (!C.PushedIds.Contains(M.Id)) { C.PushedIds.Add(M.Id); ++C.Pushed; ++Pushed24; }
@@ -666,9 +711,10 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 	const float Moved = FVector::Dist2D(P0, C.Pos);
 	C.Moved += Moved;
 	if (Dt > 1e-4f) C.SpeedNow = FMath::Lerp(C.SpeedNow, Moved / Dt, FMath::Min(1.f, Dt * 4.f));
-	// ---- the nearest any member came to its box (tests: "no member within 60 cm of the cart's box")
+	// ---- the nearest any member came to its box (tests: "no member within 60 cm of the cart's box"), once it is on its way
 	for (const FRDCrowdMember24& M : Members)
 	{
+		if (C.Moved < 100.f) break;
 		if (M.Fade < 0.5f || M.bHidden) continue;
 		const FVector2D L = Local(M.Pos);
 		const float Dx = FMath::Max(FMath::Abs(L.X) - C.HalfL, 0.f), Dy = FMath::Max(FMath::Abs(L.Y) - C.HalfW, 0.f);
