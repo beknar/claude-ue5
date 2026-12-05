@@ -85,7 +85,7 @@ static FBox2D RDL24eTowerKeep(int32 N, float C, float Depth)
 	return FBox2D(FVector2D(X0 - 5.f, Edge((float)C0)), FVector2D(X0 + Depth, Edge((float)(C0 + 2))));
 }
 
-bool ARDDungeonGenerator::TowerLiftKept24(FName Name, const FVector& At, float Yaw) const
+bool ARDDungeonGenerator::TowerLiftKept24(FName Name, const FVector& At, float Yaw, float Sxy) const
 {
 	if (!RDTowerLift24On()) return false;
 	const FRDPiece* P = TowerPieces24.Find(Name);
@@ -93,7 +93,7 @@ bool ARDDungeonGenerator::TowerLiftKept24(FName Name, const FVector& At, float Y
 	const FBox2D Keep = RDL24eTowerKeep(TowerCells24, TowerCellSize24, TowerKeepDepth24);
 	const FVector Fw = FRotator(0.f, Yaw, 0.f).Vector();
 	const FVector2D H(FMath::Abs(Fw.X) * P->Size.X + FMath::Abs(Fw.Y) * P->Size.Y, FMath::Abs(Fw.Y) * P->Size.X + FMath::Abs(Fw.X) * P->Size.Y);
-	const FVector2D Half = H * 0.5f - FVector2D(2.f);
+	const FVector2D Half = H * (0.5f * Sxy) - FVector2D(2.f);
 	const FBox2D Foot(FVector2D(At.X, At.Y) - Half, FVector2D(At.X, At.Y) + Half);
 	return Foot.Intersect(Keep);
 }

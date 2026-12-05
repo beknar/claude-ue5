@@ -2935,11 +2935,11 @@ public:
 	FVector TowerCell24(float I, float J, float Z) const;
 	class UInstancedStaticMeshComponent* TowerIsm24(UStaticMesh* Mesh, UMaterialInterface* Mat, bool bCollide);
 	void TowerBox24(const FVector& Min, const FVector& Max, UMaterialInterface* Mat, bool bCollide);
-	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true);
+	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true, float Sxy = 1.f);
 	FVector TowerPieceSize24(FName Name) const;
 	/** the list of 2026-12-05, PR 5 (RDList24e.cpp): the lifts' landings and the row before their doors kept clear on every floor (rd.TowerLift24):
 	 *  a colliding piece whose footprint reaches into them is refused (TowerPiece24), each refusal recorded */
-	bool TowerLiftKept24(FName Name, const FVector& At, float Yaw) const;
+	bool TowerLiftKept24(FName Name, const FVector& At, float Yaw, float Sxy = 1.f) const;
 	/** how far out of the core's face the kept cells reach (cm): 2 m, or the landing's cell alone while a reception desk that fits nowhere else
 	 *  is laid (PR 5's run: the desk fitted no place off the 2 m) */
 	float TowerKeepDepth24 = 200.f;

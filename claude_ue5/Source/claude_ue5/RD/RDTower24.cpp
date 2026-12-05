@@ -661,21 +661,21 @@ void ARDDungeonGenerator::TowerBox24(const FVector& Min, const FVector& Max, UMa
 	++TowerBoxes24;
 }
 
-bool ARDDungeonGenerator::TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide)
+bool ARDDungeonGenerator::TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide, float Sxy)
 {
 	// (a pack's piece by its table entry: its Adjust turns its front to +X and stands it centred on z 0 (948))
 	const FRDPiece* P = TowerPieces24.Find(Name);
 	if (!P || !P->Mesh) { TowerMissing24.Add(Name); return false; }
 	// (the list of 2026-12-05, PR 5: "in some of the towers, the player cannot leave the elevator": nothing that collides on a lift's landing or
 	// the row before its doors (rd.TowerLift24, RDList24e.cpp))
-	if (bCollide && P->bCollision && TowerLiftKept24(Name, At, Yaw))
+	if (bCollide && P->bCollision && TowerLiftKept24(Name, At, Yaw, Sxy))
 	{
 		TowerKeep24.Add(FString::Printf(TEXT("refused24|%s|%.0f|%.0f|%.0f"), *Name.ToString(), At.X, At.Y, At.Z));
 		return false;
 	}
 	UInstancedStaticMeshComponent* C = TowerIsm24(P->Mesh, P->Material, bCollide && P->bCollision);
 	if (!C) return false;
-	C->AddInstance(P->Adjust * FTransform(FRotator(0.f, Yaw, 0.f), At), true);
+	C->AddInstance(P->Adjust * FTransform(FRotator(0.f, Yaw, 0.f), At, FVector(Sxy, Sxy, 1.f)), true);
 	++TowerProps24;
 	return true;
 }
@@ -1310,25 +1310,29 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 			// (the lane before the core's face, a cell wide, kept the room's whole length: out of either lift she walks along it to the corridor)
 			const float Lane24 = (N / 2 + 2) * C - N * C * 0.5f + C;
 			FBox2D DeskBox24(ForceInit);
+			// (i24's run: the pack's reception desk is 204 x 311 cm, and the room off the lane is one cell (150 cm) deep: it fitted no place at its
+			// size. Its footprint is scaled down (its height kept) until a place is found: a smaller counter of the same make; the scale recorded)
+			for (const float Sc : { 1.f, 0.85f, 0.7f, 0.6f, 0.5f })
 			for (int32 Pass = 0; Pass < 3 && !bDesk; ++Pass)
 			{
 				TowerKeepDepth24 = Pass == 0 ? KeepWas : FMath::Min(KeepWas, C);
 				const bool bChair = Pass < 2;
+				const FVector Ss(Sz.X * Sc, Sz.Y * Sc, Sz.Z);
 				FVector BestAt = FVector::ZeroVector; float BestYaw = 180.f, BestD = 1e30f;
 				for (const float Yw : { 180.f, -90.f, 90.f })
 				{
 					const FVector Fw = FRotator(0.f, Yw, 0.f).Vector();
-					const FVector Hx = FVector(FMath::Abs(Fw.X) * Sz.X + FMath::Abs(Fw.Y) * Sz.Y, FMath::Abs(Fw.Y) * Sz.X + FMath::Abs(Fw.X) * Sz.Y, 0.f) * 0.5f;
-					for (float X = Lo.X + Hx.X + 5.f; X <= Hi.X - Hx.X - 5.f; X += 10.f)
+					const FVector Hx = FVector(FMath::Abs(Fw.X) * Ss.X + FMath::Abs(Fw.Y) * Ss.Y, FMath::Abs(Fw.Y) * Ss.X + FMath::Abs(Fw.X) * Ss.Y, 0.f) * 0.5f;
+					for (float X = Lo.X + Hx.X + 5.f; X <= Hi.X - Hx.X - 5.f; X += 5.f)
 						for (float Y = Lo.Y + Hx.Y + 5.f; Y <= Hi.Y - Hx.Y - 5.f; Y += 10.f)
 						{
 							const FVector At(X, Y, Z);
 							const float Dd = FVector::Dist2D(At, Dp) + (Yw == 180.f ? 0.f : 60.f);
 							if (Dd >= BestD) continue;
 							if (X - Hx.X < Lane24) continue;
-							const FVector Ch = At - Fw * (Sz.X * 0.5f + 45.f);
+							const FVector Ch = At - Fw * (Ss.X * 0.5f + 45.f);
 							if (bChair && (Ch.X < Lane24 + 25.f || Ch.X < Lo.X + 25.f || Ch.X > Hi.X - 25.f || Ch.Y < Lo.Y + 25.f || Ch.Y > Hi.Y - 25.f)) continue;
-							if (TowerLiftKept24(TEXT("Tower.Reception"), At, Yw) || (bChair && TowerLiftKept24(TEXT("Tower.OfficeChair"), Ch, Yw))) continue;
+							if (TowerLiftKept24(TEXT("Tower.Reception"), At, Yw, Sc) || (bChair && TowerLiftKept24(TEXT("Tower.OfficeChair"), Ch, Yw))) continue;
 							bool bDoorT = false;
 							for (const FVector& Ds : DoorSpots23) if (FMath::Abs(Ds.X - X) < Hx.X + C * 0.5f && FMath::Abs(Ds.Y - Y) < Hx.Y + C * 0.5f) bDoorT = true;
 							if (bDoorT) continue;
@@ -1338,13 +1342,13 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 				if (BestD < 1e29f)
 				{
 					const FVector Fw = FRotator(0.f, BestYaw, 0.f).Vector();
-					bDesk = TowerPiece24(TEXT("Tower.Reception"), BestAt, BestYaw);
+					bDesk = TowerPiece24(TEXT("Tower.Reception"), BestAt, BestYaw, true, Sc);
 					if (bDesk)
 					{
-						{ const FVector Hb = FVector(FMath::Abs(Fw.X) * Sz.X + FMath::Abs(Fw.Y) * Sz.Y, FMath::Abs(Fw.Y) * Sz.X + FMath::Abs(Fw.X) * Sz.Y, 0.f) * 0.5f; DeskBox24 = FBox2D(FVector2D(BestAt.X - Hb.X, BestAt.Y - Hb.Y), FVector2D(BestAt.X + Hb.X, BestAt.Y + Hb.Y)); }
-						if (bChair) TowerPiece24(TEXT("Tower.OfficeChair"), BestAt - Fw * (Sz.X * 0.5f + 45.f), BestYaw);
+						{ const FVector Hb = FVector(FMath::Abs(Fw.X) * Ss.X + FMath::Abs(Fw.Y) * Ss.Y, FMath::Abs(Fw.Y) * Ss.X + FMath::Abs(Fw.X) * Ss.Y, 0.f) * 0.5f; DeskBox24 = FBox2D(FVector2D(BestAt.X - Hb.X, BestAt.Y - Hb.Y), FVector2D(BestAt.X + Hb.X, BestAt.Y + Hb.Y)); }
+						if (bChair) TowerPiece24(TEXT("Tower.OfficeChair"), BestAt - Fw * (Ss.X * 0.5f + 45.f), BestYaw);
 						TowerPiece24(TEXT("Tower.Monitor"), BestAt + Fw * 20.f + FVector(0.f, 0.f, Sz.Z), BestYaw + 180.f, false);
-						TowerKeep24.Add(FString::Printf(TEXT("desk24|%d|%.0f|%.0f|%.0f|%.0f|%d|%.0f|%.0f|%.0f"), Rm.Floor, BestAt.X, BestAt.Y, BestYaw, FVector::Dist2D(BestAt, Dp), Pass, TowerKeepDepth24, Sz.X, Sz.Y));
+						TowerKeep24.Add(FString::Printf(TEXT("desk24|%d|%.0f|%.0f|%.0f|%.0f|%d|%.0f|%.0f|%.0f|%.2f"), Rm.Floor, BestAt.X, BestAt.Y, BestYaw, FVector::Dist2D(BestAt, Dp), Pass, TowerKeepDepth24, Sz.X, Sz.Y, Sc));
 					}
 				}
 			}

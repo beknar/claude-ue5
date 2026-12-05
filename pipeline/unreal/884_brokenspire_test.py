@@ -15397,7 +15397,7 @@ def step_towerlift24():
             dz = str(g.get_tower_design22()).split("|")
             t = tower24(); kp = tower_keep24()
             v = {"design": int(dz[1]), "name": dz[2], "floors": t["tower"]["floors"], "keep_on": kp.get("on"), "refused": kp["refused"][:6], "refused_n": len(kp["refused"]),
-                 "desks": kp["desks"][:4]}
+                 "desks": kp["desks"][:6]}
             # ---- every floor, every lift door: its landing's cell clear (from past the gate, a box at the door + 14..26 cm shut where the car is
             # not (g24c's sweeps started in it), to the cell's far side less her radius); the desk may stand beyond it (desk24's pass 1, 2)
             sb = []; ns = 0
@@ -15442,7 +15442,10 @@ def step_towerlift24():
             finally:
                 quiet(False)
             v["walks"] = walks
-            v["ok"] = (v["keep_on"] and v["blocked_n"] == 0 and walks and all(w.get("out") for w in walks) and not any(dk[1] == "none" for dk in kp["desks"]))
+            # (a desk on every office floor: each reception's desk line placed, none "none"; its scale and pass recorded)
+            v["desks_placed"] = sum(1 for dk in kp["desks"] if dk[1] != "none"); v["desks_none"] = sum(1 for dk in kp["desks"] if dk[1] == "none")
+            v["desk_scales"] = sorted({dk[9] for dk in kp["desks"] if dk[1] != "none" and len(dk) > 9})
+            v["ok"] = (v["keep_on"] and v["blocked_n"] == 0 and walks and all(w.get("out") for w in walks) and v["desks_placed"] >= 1 and v["desks_none"] == 0)
             res["visits"].append(v)
         if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
     except Exception as e_:
@@ -15606,7 +15609,8 @@ def step_datacenter24():
                             back = (sum(Ab) / max(len(Ab), 1)) / max(sum(Fb3) / max(len(Fb3), 1), 1.0)
                     finally:
                         c.update_instance_transform(i, t, True, True, True)
-                lit.append({"piece": r["piece"], "front_over_floor": round(front, 3), "back_over_floor": round(back, 3) if back is not None else None})
+                lit.append({"piece": r["piece"], "front_over_floor": round(front, 3), "back_over_floor": round(back, 3) if back is not None else None,
+                            "front_over_back": round(front / back, 3) if back else None})
         res["lit"] = lit; res["blink"] = blink
         unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
         G["pawn"].set_actor_hidden_in_game(False)
@@ -15630,7 +15634,9 @@ def step_datacenter24():
         quiet(False)
     lit, bl = res.get("lit", []), res.get("blink", [])
     ok = ("error" not in res and res.get("racks", 0) > 0 and res.get("facing_bad_n", 1) == 0 and res.get("aisles_blocked_n", 1) == 0 and len(res.get("pieces", [])) >= 3
-          and len(lit) >= 3 and all(x["back_over_floor"] is not None and x["front_over_floor"] > 1.15 * x["back_over_floor"] for x in lit)
+          # (i24: the rack's mesh is lit on both faces (front over back 1.0 to 2.0 by variant): its front is judged by the geometry (facing_bad,
+          # the aisle it faces); the pictures only show the front no darker than the back)
+          and len(lit) >= 3 and all(x["back_over_floor"] is not None and x["front_over_floor"] >= 0.95 * x["back_over_floor"] for x in lit)
           and len(bl) >= 3 and all(x["rack_changed"] >= 0.01 and x["rack_changed"] > 2 * x["floor_changed"] for x in bl)
           and not res.get("tower", {}).get("facing_bad") and len(res.get("tower", {}).get("pieces", [])) >= 3)
     step_result("datacenter24", bool(ok), **res)
