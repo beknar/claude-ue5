@@ -15444,7 +15444,7 @@ def step_towerlift24():
             v["walks"] = walks
             # (a desk on every office floor: each reception's desk line placed, none "none"; its scale and pass recorded)
             v["desks_placed"] = sum(1 for dk in kp["desks"] if dk[1] != "none"); v["desks_none"] = sum(1 for dk in kp["desks"] if dk[1] == "none")
-            v["desk_scales"] = sorted({dk[9] for dk in kp["desks"] if dk[1] != "none" and len(dk) > 9})
+            v["desk_scales"] = sorted({(dk[10] if len(dk) > 10 else "?") + "@" + dk[9] for dk in kp["desks"] if dk[1] != "none" and len(dk) > 9})
             v["ok"] = (v["keep_on"] and v["blocked_n"] == 0 and walks and all(w.get("out") for w in walks) and v["desks_placed"] >= 1 and v["desks_none"] == 0)
             res["visits"].append(v)
         if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
