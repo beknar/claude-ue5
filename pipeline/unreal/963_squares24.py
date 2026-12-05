@@ -1372,15 +1372,20 @@ def made_mesh(name, spec):
     P = unreal.GeometryScript_Primitives; O = unreal.GeometryScriptPrimitiveOriginMode
     dm = unreal.DynamicMesh(); po = unreal.GeometryScriptPrimitiveOptions()
     T = lambda loc=(0, 0, 0), roll=0.0, pitch=0.0: unreal.Transform(location=unreal.Vector(*loc), rotation=unreal.Rotator(roll=roll, pitch=pitch, yaw=0.0), scale=unreal.Vector(1, 1, 1))
+    def prim(*names):
+        """the first of these Geometry Script primitives this engine has (5.9: append_simple_extrude_polygon, not ..._extruded_...)"""
+        for n_ in names:
+            if hasattr(P, n_): return getattr(P, n_)
+        raise AssertionError(f"963 clutter: no {names} in GeometryScript_Primitives (it has {[x for x in dir(P) if x.startswith('append')]})")
     sh = spec["shape"]
-    if sh == "rope": P.append_cylinder(dm, po, T(pitch=-90.0), 1.2, 100.0, 6, 0, True, O.BASE)                       # (along +X, 0 to 100)
-    elif sh == "pennant": P.append_simple_extruded_polygon(dm, po, T(roll=90.0), [unreal.Vector2D(-12, 0), unreal.Vector2D(12, 0), unreal.Vector2D(0, -30)], 0.4, 0, True, O.CENTER)
-    elif sh == "cloth": P.append_box(dm, po, T(loc=(0, 0, -100)), 100.0, 0.6, 100.0, 0, 0, 0, O.BASE)                 # (hangs from z 0)
-    elif sh == "puddle": P.append_cylinder(dm, po, T(), 50.0, 0.4, 24, 0, True, O.BASE)
-    elif sh == "dung": P.append_sphere_lat_long(dm, po, T(loc=(0, 0, 10)), 10.0, 6, 8, O.CENTER)
-    elif sh == "gutter": P.append_box(dm, po, T(), 100.0, 32.0, 1.2, 0, 0, 0, O.BASE)
-    elif sh == "leaf": P.append_cylinder(dm, po, T(), 9.0, 0.3, 10, 0, True, O.BASE)
-    elif sh == "post": P.append_cylinder(dm, po, T(), 7.0, 110.0, 10, 0, True, O.BASE)
+    if sh == "rope": prim("append_cylinder")(dm, po, T(pitch=-90.0), 1.2, 100.0, 6, 0, True, O.BASE)                       # (along +X, 0 to 100)
+    elif sh == "pennant": prim("append_simple_extrude_polygon", "append_simple_extruded_polygon")(dm, po, T(roll=90.0), [unreal.Vector2D(-12, 0), unreal.Vector2D(12, 0), unreal.Vector2D(0, -30)], 0.4, 0, True, O.CENTER)
+    elif sh == "cloth": prim("append_box")(dm, po, T(loc=(0, 0, -100)), 100.0, 0.6, 100.0, 0, 0, 0, O.BASE)                 # (hangs from z 0)
+    elif sh == "puddle": prim("append_cylinder")(dm, po, T(), 50.0, 0.4, 24, 0, True, O.BASE)
+    elif sh == "dung": prim("append_sphere_lat_long")(dm, po, T(loc=(0, 0, 10)), 10.0, 6, 8, O.CENTER)
+    elif sh == "gutter": prim("append_box")(dm, po, T(), 100.0, 32.0, 1.2, 0, 0, 0, O.BASE)
+    elif sh == "leaf": prim("append_cylinder")(dm, po, T(), 9.0, 0.3, 10, 0, True, O.BASE)
+    elif sh == "post": prim("append_cylinder")(dm, po, T(), 7.0, 110.0, 10, 0, True, O.BASE)
     else: raise AssertionError(f"963 clutter: no shape {sh}")
     no = unreal.GeometryScriptCreateNewStaticMeshAssetOptions()
     no.set_editor_property("enable_nanite", False); no.set_editor_property("enable_collision", bool(spec.get("collision", False)))

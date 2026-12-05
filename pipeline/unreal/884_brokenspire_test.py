@@ -16137,11 +16137,6 @@ def square_life24_sound():
 def sound24_windows(path, win=0.1):
     """the recording's level in windows (dB of each window's RMS, all channels)"""
     import wave, array
-    t0 = time.time()
-    while time.time() - t0 < 5:
-        try:
-            with open(path, "rb"): break
-        except OSError: time.sleep(0.2)
     w_ = wave.open(path, "rb"); ch = w_.getnchannels(); sr = w_.getframerate(); data = array.array("h", w_.readframes(w_.getnframes())); w_.close()
     n = int(sr * win) * ch; out = []
     for i in range(0, len(data) - n, n):
@@ -16163,18 +16158,31 @@ def step_sound24():
     mv0 = g.get_editor_property("music_volume"); he0 = g.get_editor_property("hawk_every24")
     vols = {str(k_): v_.volume for k_, v_ in g.get_editor_property("sounds").items()}
     out = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "BSSquare24", TAG); os.makedirs(out, exist_ok=True)
+    keep = []
     def only(prefixes):
         snd = g.get_editor_property("sounds")
         for k_ in list(snd.keys()):
             st_ = snd[k_]; st_.volume = vols[str(k_)] if (prefixes is None or str(k_).startswith(prefixes)) else 0.0; snd[k_] = st_
         g.set_editor_property("sounds", snd)
     def rec(name, sec, force=None, at=0.6):
+        # (v24: the file was waited for with time.sleep, which held the game thread that writes it; and with nothing playing the engine does not
+        # process the submix (the dungeon's rule): a quiet loop (keep, about -40 dB) plays through every recording. Waited for by yielding.)
+        p_ = os.path.join(out, name + ".wav")
+        if os.path.exists(p_): os.remove(p_)
         g.start_recording_output(sec + 0.5); t0 = time.time(); fired = None
         while time.time() - t0 < sec:
             yield
             if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_life_sound24(force))
-        g.stop_recording_output(out, name); yield from rwait(0.8)
-        return sound24_windows(os.path.join(out, name + ".wav")), fired
+        g.stop_recording_output(out, name)
+        t0 = time.time()
+        while time.time() - t0 < 12.0:
+            yield from rwait(0.3)
+            if os.path.exists(p_) and os.path.getsize(p_) > 1000:
+                yield from rwait(0.5); break
+        if not os.path.exists(p_):
+            res.setdefault("missing_recordings", []).append(p_)
+            return [], fired
+        return sound24_windows(p_), fired
     try:
         st = str(g.get_wild_town_state()).split("|")
         if len(st) > 1 and st[1] not in ("Brokenspire", ""):
@@ -16190,6 +16198,9 @@ def step_sound24():
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         g.rebuild_square_life24(); g.rebuild_crowd24(); yield from crowd24_settle(crowd24_state().get("want", 0), 25.0); yield from rwait(3.0)
         # ---- the bed: the crowd round her, then none
+        # (the quiet loop that keeps the submix processed: one of the bed's own files at 1 %, the same in both readings)
+        cw = g.get_editor_property("sounds").get(unreal.Name("Town.Crowd24"))
+        if cw and len(cw.sounds) > 0: keep.append(GS.spawn_sound2d(G["w"], cw.sounds[0], 0.01, 1.0, 0.0, None, False, False))
         only(("Town.Crowd24",)); yield from rwait(3.0)
         s_on = square_life24_sound(); w_on, _ = yield from rec("bed_on", 4.0)
         clutter24_cvar("rd.Crowd24", 0); yield from rwait(4.0)
@@ -16234,6 +16245,9 @@ def step_sound24():
         g = G["gen"]
         try: only(None)
         except Exception: pass
+        for k_ in keep:
+            try: k_.stop()
+            except Exception: pass
         clutter24_cvar("rd.Crowd24", 1); clutter24_cvar("rd.SquareSound24", 1)
         g.set_editor_property("hawk_every24", he0); g.set_editor_property("music_volume", mv0); lms.set_editor_property("bAllowBackgroundAudio", bg0)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)

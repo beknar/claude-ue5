@@ -63,6 +63,8 @@ namespace
 	const FIntPoint RDJ24Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 	const FName RDJ24Tag(TEXT("RDClutter24"));
 	constexpr float RDJ24Dormant = 15000.f;
+	/** the square's frontages: the tiles this far round it (its walls are often across a lane) */
+	constexpr int32 RDJ24Ext = 2;
 	const TCHAR* RDJ24Trades[12] = { TEXT("Weapons"), TEXT("Armour"), TEXT("Shields"), TEXT("Jewels"), TEXT("Potions"), TEXT("Food"), TEXT("Scribe"), TEXT("Books"),
 		TEXT("Herbs"), TEXT("Tinker"), TEXT("Chandler"), TEXT("Enchanter") };
 	const TCHAR* RDJ24Pennants[5] = { TEXT("Red"), TEXT("Blue"), TEXT("Yellow"), TEXT("Green"), TEXT("White") };
@@ -95,15 +97,18 @@ void ARDSection::SquareWalls24(TArray<FVector>& At, TArray<FVector>& Out, TArray
 {
 	At.Reset(); Out.Reset(); Bld.Reset();
 	const float M = TileSize24();
-	for (int32 X = TownSquare.Min.X; X < TownSquare.Max.X; ++X)
-		for (int32 Y = TownSquare.Min.Y; Y < TownSquare.Max.Y; ++Y)
+	// (the town's open ground is the one hallway: Type 2, owner 1000; a building's rooms are Type 1 (v24: read the other way round, no wall was
+	// found and every point refused); the square and its frontages two tiles round it)
+	const FIntRect Sq(TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext));
+	for (int32 X = Sq.Min.X; X < Sq.Max.X; ++X)
+		for (int32 Y = Sq.Min.Y; Y < Sq.Max.Y; ++Y)
 		{
 			const FIntPoint T(X, Y);
-			if (!IsWalkable(T) || TownTileType(T) != 1) continue;
+			if (!In(T) || !IsWalkable(T) || !Owner.IsValidIndex(Idx(T)) || Owner[Idx(T)] != 1000) continue;
 			for (const FIntPoint& D : RDJ24Dir4)
 			{
 				const FIntPoint O = T + D;
-				if (TownTileType(O) != 2) continue;
+				if (!In(O) || TownTileType(O) != 1 || (Owner.IsValidIndex(Idx(O)) && Owner[Idx(O)] == 1000)) continue;
 				const int32 B = BldAtTile24(O);
 				if (B < 0) continue;
 				const FVector C = LocalToWorld(T);
@@ -118,10 +123,14 @@ FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat) const
 {
 	const FIntPoint T = WorldToLocal(P);
 	if (!In(T) || Type.Num() != N * N) return TEXT("off the town");
-	if (!TownSquare.Contains(T)) return TEXT("off the square");
+	const bool bInSquare = TownSquare.Contains(T);
+	if (!bInSquare && !FIntRect(TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(T)) return TEXT("off the square");
 	if (!IsWalkable(T)) return Blocked.IsValidIndex(Idx(T)) && Blocked[Idx(T)] ? TEXT("a blocked tile") : TEXT("no ground");
-	if (TownTileType(T) != 1) return TEXT("not the open ground");
+	// (the open ground is the one hallway, owner 1000 (Type 2); Type 1 is a building's room)
+	if (!Owner.IsValidIndex(Idx(T)) || Owner[Idx(T)] != 1000) return TEXT("not the open ground");
 	if (!InsideTownBorder(FVector2D(P.X, P.Y))) return TEXT("outside the wall");
+	// (round the square: a solid piece on no road's tile, a flat one where it likes)
+	if (!bInSquare && !bFlat && TownRoadMask.IsValidIndex(Idx(T)) && TownRoadMask[Idx(T)] != 0) return TEXT("a road by the square");
 	const float M = TileSize24();
 	// (the straight roads through the square: none of their tiles for a solid piece, their middle line for a flat one)
 	for (const FIntRect& Rr : TownRoads)
@@ -450,7 +459,7 @@ void ARDSquareLife24::LayClutter()
 				const ARDSection::FTownBld& B = S->TownBlds[Bi];
 				if ((B.Kind != TK_Shop && B.Kind != TK_Store) || B.DoorSide < 0 || B.DoorSide > 3) continue;
 				const FIntPoint Od = RDJ24Dir4[B.DoorSide];
-				if (!S->TownSquare.Contains(B.DoorTile + Od)) continue;
+				if (!FIntRect(S->TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), S->TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(B.DoorTile + Od)) continue;
 				const FVector Out(Od.X, Od.Y, 0.f), Side(-Od.Y, Od.X, 0.f);
 				const FVector Door = S->LocalToWorld(B.DoorTile) + Out * (M * 0.5f);
 				for (int32 K = 0; K < 2; ++K)
@@ -593,7 +602,7 @@ void ARDSquareLife24::LayClutter()
 				const ARDSection::FTownBld& B = S->TownBlds[Bi];
 				if (B.Kind != TK_Home || B.State != 0 || B.DoorSide < 0 || B.DoorSide > 3) continue;
 				const FIntPoint Od = RDJ24Dir4[B.DoorSide];
-				if (!S->TownSquare.Contains(B.DoorTile + Od)) continue;
+				if (!FIntRect(S->TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), S->TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(B.DoorTile + Od)) continue;
 				const FVector Out(Od.X, Od.Y, 0.f), Side = RDJ24Dir(RDJ24Yaw(Out) + 90.f);
 				const FVector Door = S->LocalToWorld(B.DoorTile) + Out * (M * 0.5f);
 				// (where the trades hang theirs: 9 cm out of the wall's line, 140 cm beside the door, 262 cm up (RDTownPlan.cpp's TownShellBuilding))
