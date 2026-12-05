@@ -46,6 +46,7 @@ void ARDDungeonGenerator::PlaceBossPort(int32 Tier, ARDSection* S, int32 Room, c
 	ARDTeleporter* A = GetWorld()->SpawnActor<ARDTeleporter>(ARDTeleporter::StaticClass(), FTransform(At), Sp);
 	if (!A) return;
 	A->Init(this, 0, false);
+	A->SetRoomLight24(RoomRadius24(S, Room, At));          // (the list of 2026-12-05: no light through the walls)
 	BossPorts.Add(Tier, At); BossPortActors.Add(Tier, A);
 	UE_LOG(LogRDList10b, Log, TEXT("RDBOSSPORT tier %d at (%.0f, %.0f, %.0f) in room %d of (%d,%d) (%d free tiles, %d taken by him and his band)"),
 	       Tier, At.X, At.Y, At.Z, Room, S->Coord.X, S->Coord.Y, Free.Num(), Spots.Num());

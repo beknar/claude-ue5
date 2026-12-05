@@ -1056,6 +1056,37 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List14") bool IsMessageLogOpen() const { return bMessageLogOpen; }
 	/** the attack button's use of an item made ready on the quick bar: true when it took the press (no blow then) */
 	bool QuickItemAttack(const class APlayerController* PC);
+	// ---- the list of 2026-12-05, PR 2: the quick bar and the anvil (RDList24b.cpp; rd.QuickBar24, rd.QuickCursor24)
+	/** the bar's slot of the copy a weapon of her list is (the one its slot draws), -1: not on the bar (or rd.QuickBar24 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 QuickSlotOfWeapon24(int32 Index) const;
+	/** the bar's slot of an item ("#<item>"), -1: not on it (or rd.QuickBar24 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 QuickSlotOfItem24(FName Item) const;
+	/** an anvil line's code ("w<index>", "g<item>", "i<item>") on the quick bar: the slot that keeps it from breaking down, -1 none
+	 *  (a gear stack with spares: -1 until its last copy, the bar's) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCraftBarSlot24(const FString& Code) const;
+	/** the bar's slot of an anvil line's thing whatever its spares (the HUD's note on a stack whose last copy is the bar's) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCraftBarSlotAny24(const FString& Code) const;
+	/** an entry of the bar ("<weapon>", "@<ability>", "#<item>") taken off it and kept off (the inventory's Delete, Backspace or R3);
+	 *  slot one's weapon refused (rd.SlotOne22); false: not on the bar, or refused */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool RemoveQuickEntry24(FName Entry);
+	/** for the tests: a thing sold as a store sells it ("w:<weapon index>" or "i:<item>"), wherever she is (the generator's TownSell) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool DebugSell24(const FString& Ref);
+	/** the slot the D-pad chose (rd.QuickCursor24): drawn or used by the attack button; -1: none (the drawn weapon's) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetQuickChosen24() const { return QuickChosenValid24() ? QuickChosen24 : -1; }
+	/** weapons drawn by the attack button from the bar's chosen slot (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 QuickDrawnByAttack24 = 0;
+	/** break-downs refused because the thing is on the bar (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 QuickBreakRefused24 = 0;
+	/** a thing gone from her for good (broken down, sold): its entry off the bar and its home slot forgotten, once none is left */
+	void LeftForGood24(FName Entry);
+	/** the refusal's words for a thing on the bar ("" when it may go) */
+	FString QuickBreakRefusal24(const FString& Code) const;
+	/** the attack button's use of the bar's chosen slot (rd.QuickCursor24): true when it took the press (no blow then) */
+	bool QuickChosenAttack24(const class APlayerController* PC, bool bOldLayout);
+	/** the D-pad's step of the bar's cursor (rd.QuickCursor24) */
+	void CycleQuickCursor24(int32 Step);
+	bool QuickChosenValid24() const;
+	int32 QuickChosen24 = -1;
 	/** the list of 2026-11-16 (item 6): her held weapons, shield, torch and loaded bolt hidden while she rides, shown again after */
 	void SetRideHands(bool bRiding);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List14") bool AreRideHandsEmpty() const;
@@ -1281,3 +1312,8 @@ private:
 	void SpellPierce(FBolt& B, ARDMonster* Mo, const FVector& At);
 	void StopCharge();
 };
+
+/** the list of 2026-12-05, PR 2 (RDList24b.cpp): rd.QuickBar24 (nothing on the bar broken down, items' slot tags, the remove key, a
+ *  thing gone for good off the bar) and rd.QuickCursor24 (the D-pad moves a cursor; the attack button draws or uses) */
+bool RDQuickBar24();
+bool RDQuickCursor24();
