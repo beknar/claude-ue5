@@ -523,9 +523,21 @@ void ARDDungeonGenerator::SpawnWork24()
 						break;
 					}
 				}
+				// (a place at the smithy's door for each apprentice: one shared place is held by whoever stands at it, and the other passes it over
+				// (NextJob skips a place another holds): in v25a two apprentices kept in step, and one never stood at the smithy in 270 s watched)
+				TArray<int32> Homes24 = { Home };
+				for (int32 K = 1; K < Na; ++K)
+				{
+					FVector D2; float Y2 = 0.f;
+					if (BesideDoor(Sm, 40.f, D2, Y2)) Homes24.Add(AddWork(TEXT("Talk"), D2, Y2, NAME_None, Sm, TEXT("smithy"), NAME_None, NAME_None, true));
+					else Said.Add(FString(TEXT("an apprentice shares the smithy's door")) + LastWhy);
+				}
 				for (int32 K = 0; K < Na && Fronts.Num() >= 2; ++K)
+				{
+					const int32 Hk = Homes24[K % Homes24.Num()];
 					Worker(ERDTownRole::Apprentice, TEXT("a smith's apprentice"), { TEXT("Run"), TEXT("Talk") },
-						{ Home, Fronts[K % Fronts.Num()], Home, Fronts[(K + 1) % Fronts.Num()] });
+						{ Hk, Fronts[K % Fronts.Num()], Hk, Fronts[(K + 1) % Fronts.Num()] });
+				}
 			}
 			else Said.Add(FString(TEXT("no smithy's door or stands for the apprentices")) + LastWhy);
 		}
