@@ -752,6 +752,13 @@ public:
 	/** the square's ways out (a road's tile just past its edge): where a worker with no home walks off at dusk and comes back in the morning */
 	TArray<FVector> Work24Exits;
 
+	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp): the footprints of what the square's things happening laid (a performer's place, the
+	// puppet booth, the stocks, pillory and gallows): into the town's (the crowd and the places of work keep off them), a tile blocked for
+	// the paths where bBlock; all taken away again by ClearEvent24
+	void AddEvent24Foot(const FVector& At, const FVector2D& Half, float Yaw, FName Name, bool bBlock);
+	void ClearEvent24();
+	TArray<int32> Event24Blocked;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Destroyed() override;

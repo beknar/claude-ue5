@@ -81,7 +81,22 @@ The list of 2026-12-05, PR 9 (work in the squares; imported by 967 clips), its o
              her hip, the knees bent), its head swept 44 cm left and right over the ground out before her right foot
   Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
   SourceArt/brokenspire/work_clips/work24 only=Scrub,Chop,CarryBoard,Write,Beg,DrawWater,Sweep writefbx
-  (<src>: SourceArt/brokenspire/work_clips/src, 914 sleepsrc's export)."""
+  (<src>: SourceArt/brokenspire/work_clips/src, 914 sleepsrc's export).
+The list of 2026-12-05, PR 8 (things happening in the squares; imported by 963 clips24), its own out_dir:
+  Clap       2.0 s: MM_Idle's body (a 2 s window), the palms meeting before her chest four times (CLAP_AT), fingers up and forward
+  Juggle     1.8 s: MM_Idle's body, both hands palm up before her waist (JUGGLE_HAND), each tossing up and in every 0.9 s, the left half
+             a beat after the right (the balls are the game's: RDList24h.cpp throws them from hand to hand)
+  Lute       2.4 s: MM_Idle's body, a lute across her (its body's middle LUTE_C, its neck up to her left), the left fist round the neck,
+             the right hand strumming over the soundboard; its socket on spine_03 (socket_lute_spine_03)
+  Breathe    3.0 s: a fire-breather: the torch raised in the right fist toward her mouth, the head tipped back, then thrown forward at
+             BURST_S (the game's burst of flame at her mouth then); socket_torch_hand_r
+  RingBell   2.0 s: MM_Idle's body, a handbell raised in the right fist and shaken; socket_bell_hand_r (the bell under the fist)
+  Throw      1.6 s: a throw of rotten produce: the right hand drawn back over her shoulder and thrown forward (released at THROW_RELEASE);
+             socket_produce_hand_r
+  Stocks     4.0 s: bent forward at the hips, head and wrists through a pillory's board before her (the head up, looking out), shifting
+             her weight; neck_point_root (the board's hole)
+  Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
+  SourceArt/brokenspire/work_clips/events24 only=Clap,Juggle,Lute,Breathe,RingBell,Throw,Stocks writefbx"""
 import json, math, os, sys
 import bpy
 import numpy as np
@@ -1886,6 +1901,267 @@ def make_sweep(B):
     return Ws, info, extra, summary, {"broom": (sk, L)}
 
 
+# ---------------------------------------------------------------- the list of 2026-12-05, PR 8: things happening in the squares
+CLAP_LEN, CLAP_AT, CLAP_OPEN, CLAP_RATE = 2.0, (0.0, 44.0, 121.0), 9.0, 2.0      # the palms' meeting point (her right, forward, up); half the gap open (cm); claps a second
+JUGGLE_LEN, JUGGLE_PERIOD, JUGGLE_HAND = 1.8, 0.9, (21.0, 40.0, 103.0)          # the right palm's rest point (the left mirrored)
+LUTE_LEN, LUTE_C, LUTE_NECK, LUTE_GRIP, STRUM_RATE = 2.4, (-3.0, 32.0, 104.0), (-0.80, 0.22, 0.56), 38.0, 2.5
+BREATHE_LEN, BURST_S = 3.0, 1.75
+BELL_LEN, BELL_AT, BELL_RATE = 2.0, (24.0, 28.0, 136.0), 2.5
+THROW_LEN, THROW_RELEASE = 1.6, 0.8
+STOCKS_LEN = 4.0
+
+
+def idle_at(base, t):
+    """the idle window's frame at time t (its last frame is its first)"""
+    return base[min(int(round(t * FPS)), len(base) - 1)]
+
+
+def make_clap(B, base):
+    """the idle's body, the palms meeting before her chest CLAP_RATE times a second (the right palm toward her left, the left toward her
+    right, the fingers up and forward), a small bob with each clap"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(CLAP_LEN * FPS))
+    hands = {}; hands.update(fingers("r", -0.05, 0.1)); hands.update(fingers("l", -0.05, 0.1))
+    def gap(t): return 0.7 + CLAP_OPEN * (0.5 + 0.5 * math.cos(2.0 * math.pi * CLAP_RATE * t))
+    def pt(s, t):
+        g = gap(t); return from_her(CLAP_AT[0] + (g if s == "r" else -g), CLAP_AT[1], CLAP_AT[2] - 2.0 * (1.0 - (g - 0.7) / CLAP_OPEN))
+    axis = (F * 0.45 + U * 0.89).normalized()
+    poles = {s: C.D(s, 1.0, 0.0, -0.6) for s in "lr"}
+    P.start(base[0]); P.hands(hands)
+    q = {}
+    for s in "rl":
+        q0 = hand_q(ctx, s, axis, -OUT[s])
+        q[s], ov = refine_q(B, s, pt(s, 0.25 / CLAP_RATE), q0, B.palm_loc[s], poles[s])
+        log("clap: the %s palm's turn: the wrist %.1f deg past its limits" % (s, ov))
+    def make(t):
+        P.start(idle_at(base, t)); P.body(look=4.0); P.hands(hands)
+        for s in "rl": P.hold(s, pt(s, t), q[s], B.palm_loc[s], poles[s])
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    info = {"clap_point_root": {"her": list(CLAP_AT), "ue": ue(from_her(*CLAP_AT))}, "claps_per_s": CLAP_RATE, "open_half_gap_cm": CLAP_OPEN}
+    def extra(i, W, co):
+        pr, nr = m.palm_at(W, "r"); pl, nl = m.palm_at(W, "l")
+        return {"palms_apart": (pr - pl).length, "palms_facing": math.degrees(nr.angle(-nl))}
+    def summary(rows):
+        return {"palms_apart_cm": rnd((min(r["palms_apart"] for r in rows), max(r["palms_apart"] for r in rows))),
+                "palms_from_facing_deg_max": round(max(r["palms_facing"] for r in rows), 1)}
+    return Ws, info, extra, summary, {"clap": True}
+
+
+def make_juggle(B, base):
+    """the idle's body, both hands palm up before her waist, each tossing (up and in) once a JUGGLE_PERIOD and dipping to catch, the left half
+    a period after the right"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(JUGGLE_LEN * FPS))
+    hands = {}; hands.update(fingers("r", 0.15, 0.2)); hands.update(fingers("l", 0.15, 0.2))
+    def lift(s, t):
+        x = (t / JUGGLE_PERIOD + (0.0 if s == "r" else 0.5)) % 1.0
+        if x < 0.35: return math.sin(math.pi * x / 0.35)
+        if 0.5 <= x < 0.8: return -0.35 * math.sin(math.pi * (x - 0.5) / 0.3)
+        return 0.0
+    def pt(s, t):
+        u = lift(s, t); sg = 1.0 if s == "r" else -1.0
+        return from_her(sg * (JUGGLE_HAND[0] - 5.0 * max(u, 0.0)), JUGGLE_HAND[1], JUGGLE_HAND[2] + 8.0 * u)
+    poles = {s: C.D(s, 1.0, -0.1, -0.6) for s in "lr"}
+    P.start(base[0]); P.hands(hands)
+    q = {}
+    for s in "rl":
+        palm = (U * math.cos(math.radians(15.0)) - OUT[s] * math.sin(math.radians(15.0))).normalized()
+        q[s], ov = refine_q(B, s, pt(s, 0.0), hand_q(ctx, s, F, palm), B.palm_loc[s], poles[s])
+        log("juggle: the %s palm's turn: the wrist %.1f deg past its limits" % (s, ov))
+    def make(t):
+        P.start(idle_at(base, t)); P.body(look=-6.0); P.hands(hands)
+        for s in "rl": P.hold(s, pt(s, t), q[s], B.palm_loc[s], poles[s])
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    info = {"period_s": JUGGLE_PERIOD, "toss_frac": [0.0, 0.35], "catch_frac": [0.5, 0.8], "left_after_right_frac": 0.5,
+            "hand_r_rest_root": {"her": list(JUGGLE_HAND), "ue": ue(from_her(*JUGGLE_HAND))}}
+    def extra(i, W, co):
+        pr, nr = m.palm_at(W, "r"); pl, nl = m.palm_at(W, "l")
+        return {"palm_r_up": math.degrees(nr.angle(U)), "palm_l_up": math.degrees(nl.angle(U)), "pr": pr, "pl": pl}
+    def summary(rows):
+        return {"palms_from_up_deg_max": round(max(max(r["palm_r_up"], r["palm_l_up"]) for r in rows), 1),
+                "palm_r_z_cm": rnd((min(r["pr"].z for r in rows), max(r["pr"].z for r in rows))), "palm_l_z_cm": rnd((min(r["pl"].z for r in rows), max(r["pl"].z for r in rows)))}
+    return Ws, info, extra, summary, {"juggle": True}
+
+
+def make_lute(B, base):
+    """the idle's body, a lute across her: the left fist round its neck (LUTE_GRIP up the neck from the body's middle), the right hand over
+    the soundboard strumming STRUM_RATE times a second, palm toward the strings"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(LUTE_LEN * FPS))
+    nd = from_her(*LUTE_NECK).normalized(); C0 = from_her(*LUTE_C)
+    face = (F - nd * F.dot(nd)).normalized()                       # (the soundboard's way out, square to the neck)
+    G = C0 + nd * LUTE_GRIP
+    loc_m, loc_h, d = calib_hole(B, "l", 0.55, 0.6)
+    hands = {}; hands.update(fingers("l", 0.55, 0.6)); hands.update(fingers("r", 0.25, 0.3))
+    poleL = C.D("l", 1.0, -0.2, -0.6); poleR = C.D("r", 1.0, 0.0, -0.6)
+    def strum(t): return C0 + RT * 7.0 + face * 8.0 + U * (5.0 * math.sin(2.0 * math.pi * STRUM_RATE * t))
+    P.start(base[0]); P.hands(hands)
+    full = [(float(p), tau, fl) for fl in (1.0, -1.0) for tau in (-25.0, 0.0, 25.0) for p in range(0, 360, 15)]
+    costs = P.hold_costs("l", G, lambda c: grip_q(ctx, "l", nd, c[0], c[1], c[2]), loc_h, poleL, full)
+    i = int(np.argmin([c_[0] for c_ in costs])); anchor = full[i]; qL = grip_q(ctx, "l", nd, *anchor)
+    log("lute: the left fist round the neck rolled %.0f, slanted %.0f, flip %.0f: the wrist %.1f deg past its limits" % (anchor + (costs[i][1],)))
+    qR, ov = refine_q(B, "r", strum(0.0), hand_q(ctx, "r", (-U * 0.8 - RT * 0.3 + face * 0.1), -face), B.palm_loc["r"], poleR)
+    log("lute: the strumming hand's turn: the wrist %.1f deg past its limits" % ov)
+    B.short = {}
+    def make(t):
+        P.start(idle_at(base, t)); P.body(look=8.0, twist=-3.0); P.hands(hands)
+        B.short["l"] = max(B.short.get("l", -99.0), short_of(B, "l", G)); B.short["r"] = max(B.short.get("r", -99.0), short_of(B, "r", strum(t)))
+        P.hold("l", G, qL, loc_h, poleL)
+        P.hold("r", strum(t), qR, B.palm_loc["r"], poleR)
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]
+    sk = socket(W0, "spine_03", C0, nd, face)
+    info = {"socket_lute_spine_03": sk, "lute_body_root": {"her": list(LUTE_C), "ue": ue(C0)}, "neck_axis_her": rnd(her(nd), 3), "neck_axis_ue": ue(nd),
+            "grip_up_the_neck_cm": LUTE_GRIP, "strums_per_s": STRUM_RATE, "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1),
+            "note": "the socket's Z along the neck (toward its head), X the soundboard's way out; its origin the body's middle"}
+    def extra(i, W, co):
+        return {"grip_l": ((W["hand_l"] @ loc_m) - G).length, "strum_r": (m.palm_at(W, "r")[0] - strum(i / FPS)).length}
+    def summary(rows):
+        return {"left_fist_off_the_neck_cm_max": round(max(r["grip_l"] for r in rows), 2), "strumming_palm_off_its_path_cm_max": round(max(r["strum_r"] for r in rows), 2)}
+    return Ws, info, extra, summary, {"lute": (sk, nd)}
+
+
+BREATHE_FIST = Track([(0.0, (26.0, 26.0, 110.0)), (0.8, (22.0, 36.0, 145.0)), (2.3, (22.0, 36.0, 145.0)), (BREATHE_LEN, (26.0, 26.0, 110.0))])
+BREATHE_LOOK = Track([(0.0, 0.0), (0.9, -6.0), (1.45, -24.0), (BURST_S, 12.0), (2.3, 6.0), (BREATHE_LEN, 0.0)])
+BREATHE_LEAN = Track([(0.0, 0.0), (1.45, -9.0), (BURST_S, 7.0), (2.5, 2.0), (BREATHE_LEN, 0.0)])
+
+
+def make_breathe(B, base):
+    """a fire-breather: the torch upright in the right fist, raised beside her mouth, the head and chest tipped back (a mouthful drawn), then
+    thrown forward at BURST_S (the burst), the torch lowered again; the left arm as the idle has it"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(BREATHE_LEN * FPS))
+    loc_m, loc_h, d = calib_hole(B, "r", STIR_CURL, 0.7)
+    hands = fingers("r", STIR_CURL, 0.7)
+    ax = (U + F * 0.25).normalized()
+    pole = C.D("r", 1.0, 0.0, -0.4)
+    def fist(t): return from_her(*BREATHE_FIST(t))
+    P.start(base[0]); P.hands(hands)
+    full = [(float(p), tau, fl) for fl in (1.0, -1.0) for tau in (-25.0, 0.0, 25.0) for p in range(0, 360, 15)]
+    worst = [0.0] * len(full); ctx["prev_arm"] = {}
+    for k in range(6):
+        t = k * BREATHE_LEN / 6; P.start(idle_at(base, t)); P.body(lean=BREATHE_LEAN(t), look=BREATHE_LOOK(t)); P.hands(hands)
+        for j, (c_, ov) in enumerate(P.hold_costs("r", fist(t), lambda c: grip_q(ctx, "r", ax, c[0], c[1], c[2]), loc_h, pole, full)): worst[j] = max(worst[j], c_)
+    anchor = full[int(np.argmin(worst))]
+    log("breathe: the torch fist rolled %.0f, slanted %.0f, flip %.0f" % anchor)
+    st = {"v": anchor}; B.short = {}
+    def make(t):
+        P.start(idle_at(base, t)); P.body(lean=BREATHE_LEAN(t), look=BREATHE_LOOK(t), keep_head=0.2); P.hands(hands)
+        B.short["r"] = max(B.short.get("r", -99.0), short_of(B, "r", fist(t)))
+        cands = [((st["v"][0] + dd) % 360.0, st["v"][1], st["v"][2]) for dd in (-10, -5, 0, 5, 10)]
+        st["v"] = P.hold_free("r", fist(t), lambda c: grip_q(ctx, "r", ax, c[0], c[1], c[2]), loc_h, pole, cands, st["v"], anchor)
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]
+    sk = socket(W0, "hand_r", W0["hand_r"] @ loc_m, ax, F)
+    Wb = Ws[int(round(BURST_S * FPS))]; mouth = Wb["head"] @ B.mouth_local
+    hq = Wb["head"].to_quaternion()
+    info = {"socket_torch_hand_r": sk, "burst_s": BURST_S, "mouth_at_burst_root": {"her": rnd(her(mouth)), "ue": ue(mouth)},
+            "arms_past_reach_cm": round(B.short["r"], 1), "torch_axis_her": rnd(her(ax), 3),
+            "note": "the torch upright along the socket's Z (its flame end up); the game's burst at the head bone, forward of the mouth, at burst_s"}
+    def extra(i, W, co):
+        return {"grip": ((W["hand_r"] @ loc_m) - fist(i / FPS)).length, "mouth_z": (W["head"] @ B.mouth_local).z}
+    def summary(rows):
+        return {"fist_off_its_path_cm_max": round(max(r["grip"] for r in rows), 2), "mouth_z_cm": rnd((min(r["mouth_z"] for r in rows), max(r["mouth_z"] for r in rows)))}
+    return Ws, info, extra, summary, {"torch": sk}
+
+
+def make_bell(B, base):
+    """the idle's body, a handbell raised in the right fist (its handle upright, the bell under the fist) and shaken BELL_RATE times a second"""
+    ctx = B.ctx; P = B.poser
+    n = int(round(BELL_LEN * FPS))
+    loc_m, loc_h, d = calib_hole(B, "r", STIR_CURL, 0.7)
+    hands = fingers("r", STIR_CURL, 0.7)
+    shake = (F * 0.5 + U * 0.85).normalized()
+    pole = C.D("r", 1.0, -0.1, -0.6)
+    def fist(t): return from_her(*BELL_AT) + shake * (5.0 * math.sin(2.0 * math.pi * BELL_RATE * t))
+    P.start(base[0]); P.hands(hands)
+    full = [(float(p), tau, fl) for fl in (1.0, -1.0) for tau in (-25.0, 0.0, 25.0) for p in range(0, 360, 15)]
+    costs = P.hold_costs("r", fist(0.0), lambda c: grip_q(ctx, "r", U, c[0], c[1], c[2]), loc_h, pole, full)
+    anchor = full[int(np.argmin([c_[0] for c_ in costs]))]
+    st = {"v": anchor}; B.short = {}
+    def make(t):
+        P.start(idle_at(base, t)); P.body(look=-4.0, twist=-4.0); P.hands(hands)
+        B.short["r"] = max(B.short.get("r", -99.0), short_of(B, "r", fist(t)))
+        cands = [((st["v"][0] + dd) % 360.0, st["v"][1], st["v"][2]) for dd in (-10, -5, 0, 5, 10)]
+        st["v"] = P.hold_free("r", fist(t), lambda c: grip_q(ctx, "r", U, c[0], c[1], c[2]), loc_h, pole, cands, st["v"], anchor)
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]
+    sk = socket(W0, "hand_r", W0["hand_r"] @ loc_m, U, F)
+    info = {"socket_bell_hand_r": sk, "bell_fist_root": {"her": list(BELL_AT), "ue": ue(from_her(*BELL_AT))}, "shakes_per_s": BELL_RATE,
+            "arms_past_reach_cm": round(B.short["r"], 1), "note": "the handle upright through the fist: the bell hangs under it (its top at the socket)"}
+    def extra(i, W, co): return {"grip": ((W["hand_r"] @ loc_m) - fist(i / FPS)).length}
+    def summary(rows): return {"fist_off_its_path_cm_max": round(max(r["grip"] for r in rows), 2)}
+    return Ws, info, extra, summary, {"bell": sk}
+
+
+THROW_WRIST = Track([(0.0, (22.0, 20.0, 100.0)), (0.45, (32.0, 4.0, 132.0)), (0.62, (31.0, 10.0, 145.0)), (THROW_RELEASE, (20.0, 48.0, 142.0)),
+                     (1.0, (14.0, 42.0, 114.0)), (THROW_LEN, (22.0, 20.0, 100.0))])
+THROW_TWIST = Track([(0.0, 0.0), (0.5, -16.0), (THROW_RELEASE, 10.0), (1.1, 5.0), (THROW_LEN, 0.0)])
+THROW_LEAN = Track([(0.0, 0.0), (0.5, -7.0), (0.85, 11.0), (1.2, 4.0), (THROW_LEN, 0.0)])
+
+
+def make_throw(B, base):
+    """rotten produce thrown: the right hand (a fruit in its curled fingers) drawn back over her shoulder, brought forward and up and let go
+    at THROW_RELEASE, the follow-through down, back to rest; the shoulders turning with it"""
+    P = B.poser; m = B.meter
+    n = int(round(THROW_LEN * FPS))
+    hands = fingers("r", 0.45, 0.5)
+    pole = C.D("r", 1.0, -0.3, -0.6)
+    def make(t):
+        P.start(idle_at(base, t)); P.body(lean=THROW_LEAN(t), twist=THROW_TWIST(t), look=-4.0, clav={"r": (6.0 * min(1.0, max(0.0, 1.0 - abs(t - 0.55) / 0.4)), 4.0)}); P.hands(hands)
+        P.reach("r", from_her(*THROW_WRIST(t)), pole, want={"palm": (F * 0.6 - RT * 0.4).normalized()})
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]; p0, n0 = m.palm_at(W0, "r")
+    sk = socket(W0, "hand_r", p0 + n0 * 4.0, n0, F)
+    Wr = Ws[int(round(THROW_RELEASE * FPS))]; pr, nr = m.palm_at(Wr, "r")
+    info = {"socket_produce_hand_r": sk, "release_s": THROW_RELEASE, "release_point_root": {"her": rnd(her(pr + nr * 4.0)), "ue": ue(pr + nr * 4.0)},
+            "note": "the fruit's middle 4 cm off the palm along its normal; let go at release_s"}
+    def extra(i, W, co): p, nn = m.palm_at(W, "r"); return {"palm": p}
+    def summary(rows):
+        Z = [r["palm"].z for r in rows]; Yf = [her(r["palm"])[1] for r in rows]
+        return {"palm_z_cm": rnd((min(Z), max(Z))), "palm_forward_cm": rnd((min(Yf), max(Yf)))}
+    return Ws, info, extra, summary, {"produce": sk}
+
+
+def make_stocks(B):
+    """in a pillory: bent forward at the hips, the head and wrists through holes in a board before her (the wrists either side of the neck),
+    the head up looking out; her weight shifting, the shoulders turning a little"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(STOCKS_LEN * FPS))
+    hands = {}; hands.update(fingers("r", 0.2, 0.2)); hands.update(fingers("l", 0.2, 0.2))
+    def body(t):
+        th = 2.0 * math.pi * t / STOCKS_LEN
+        P.start(); P.pelvis(move=-F * 6.0 - U * 3.0, pitch=30.0, twist=2.0 * math.sin(th))
+        P.body(lean=22.0 + 2.0 * math.sin(2.0 * th), twist=3.0 * math.sin(th), look=-30.0, keep_head=0.0, tilt=2.5 * math.sin(th))
+        P.keep_feet(); P.hands(hands)
+    body(0.0)
+    hn = B.h.pose.bones["neck_02"].head.copy()
+    q = {s: hand_q(ctx, s, F, -U) for s in "lr"}
+    poles = {s: C.D(s, 1.0, 0.0, -1.0) for s in "lr"}
+    def wrist(s): return hn + OUT[s] * 30.0 - U * 6.0 + F * 12.0
+    for s in "rl":
+        q[s], ov = refine_q(B, s, wrist(s), q[s], B.palm_loc[s], poles[s])
+        log("stocks: the %s hand's turn: the wrist %.1f deg past its limits" % (s, ov))
+    def make(t):
+        body(t)
+        for s in "rl": P.hold(s, wrist(s), q[s], B.palm_loc[s], poles[s])
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]; nk = W0["neck_02"].translation
+    info = {"neck_point_root": {"her": rnd(her(nk)), "ue": ue(nk)}, "wrists_either_side_cm": 25.0,
+            "note": "the board's neck hole at neck_point_root (frame 0); the board square to her forward"}
+    def extra(i, W, co): return {"neck": W["neck_02"].translation, "head_z": W["head"].translation.z}
+    def summary(rows):
+        return {"neck_moves_cm_max": round(max((r["neck"] - rows[0]["neck"]).length for r in rows), 2), "head_z_cm": rnd((min(r["head_z"] for r in rows), max(r["head_z"] for r in rows)))}
+    return Ws, info, extra, summary, {"stocks": nk}
+
+
 def sit_pose(B, t, tg, lean, act, look=0.0, twist=0.0):
     ctx = B.ctx; P = B.poser
     seat(B, B.seat_z, lean, look=look, twist=twist)
@@ -2289,6 +2565,29 @@ def previews(B, clips, props):
                 sk, L = pr["broom"]; Mk = socket_world(W, sk)
                 o = get("shaft", "cyl", (1.6, -60.0, L), COLS["wood"]); o.matrix_world = Mk
                 o = get("bhead", "box", (30.0, 8.0, 12.0), COLS["clay"]); o.matrix_world = Mk @ Matrix.Translation((0.0, 0.0, L))
+            # (the list of 2026-12-05, PR 8's clips)
+            if "juggle" in pr:
+                for s in "rl":
+                    pp, nn = B.meter.palm_at(W, s)
+                    o = get(f"jball_{s}", "ball", (4.0,), COLS["red"]); o.matrix_world = Matrix.Translation(pp + nn * 4.0)
+            if "lute" in pr:
+                sk, nd = pr["lute"]; Ml = socket_world(W, sk)
+                o = get("lute_body", "box", (34.0, 26.0, 12.0), COLS["wood"]); o.matrix_world = Ml @ Matrix.Translation((0.0, 0.0, 0.0))
+                o = get("lute_neck", "cyl", (2.2, 10.0, 70.0), COLS["wood"]); o.matrix_world = Ml
+            if "torch" in pr:
+                Mk = socket_world(W, pr["torch"])
+                o = get("torch", "cyl", (1.8, -14.0, 40.0), COLS["wood"]); o.matrix_world = Mk
+                o = get("flame", "ball", (5.0,), COLS["red"]); o.matrix_world = Mk @ Matrix.Translation((0.0, 0.0, 44.0))
+            if "bell" in pr:
+                Mk = socket_world(W, pr["bell"])
+                o = get("bell_handle", "cyl", (1.4, -2.0, 6.0), COLS["wood"]); o.matrix_world = Mk
+                o = get("bell", "cyl", (6.0, -16.0, -4.0), COLS["iron"]); o.matrix_world = Mk
+            if "produce" in pr:
+                o = get("produce", "ball", (4.5,), COLS["red"]); o.matrix_world = socket_world(W, pr["produce"])
+            if "stocks" in pr:
+                nk = pr["stocks"]
+                o = get("board", "box", (120.0, 6.0, 30.0), COLS["wood"]); o.matrix_world = Matrix.Translation(Vector((nk.x, nk.y - 6.0, nk.z)))
+                o = get("post", "cyl", (6.0, 0.0, nk.z), COLS["wood"]); o.matrix_world = Matrix.Translation(Vector((nk.x, nk.y - 6.0, 0.0)))
             # (the skin points measured inside the torso or the legs, marked red)
             co = B.meter.coords(); pts = B.meter.inside_points(W, co)
             if "inside" in made: bpy.data.objects.remove(made.pop("inside"), do_unlink=True)
@@ -2496,6 +2795,13 @@ def main():
         elif name == "Beg": Ws, info, extra, summ, pr = make_beg(B)
         elif name == "DrawWater": Ws, info, extra, summ, pr = make_draw(B)
         elif name == "Sweep": Ws, info, extra, summ, pr = make_sweep(B)
+        # (the list of 2026-12-05, PR 8's clips: the idle's body under the arms, but the pillory's)
+        elif name in ("Clap", "Juggle", "Lute", "Breathe", "RingBell", "Throw"):
+            L_ = {"Clap": CLAP_LEN, "Juggle": JUGGLE_LEN, "Lute": LUTE_LEN, "Breathe": BREATHE_LEN, "RingBell": BELL_LEN, "Throw": THROW_LEN}[name]
+            base, wi = idle_loop(B, idle, int(round(L_ * FPS)))
+            mk = {"Clap": make_clap, "Juggle": make_juggle, "Lute": make_lute, "Breathe": make_breathe, "RingBell": make_bell, "Throw": make_throw}[name]
+            Ws, info, extra, summ, pr = mk(B, base); info["idle_window"] = wi
+        elif name == "Stocks": Ws, info, extra, summ, pr = make_stocks(B)
         rep, rows, frames = measure(B, name, Ws, extra, legs)
         if summ: rep.update(summ(rows))
         rep.update(info)

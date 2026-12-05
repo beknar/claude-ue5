@@ -1707,6 +1707,8 @@ struct FRDCrowdLook24
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Scale = 1.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WalkClipSpeed = 150.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UStaticMesh>> Poses;
+	/** the list of 2026-12-05, PR 8 (963 clips24): onlookers clapping in a ring round a performer (none: they watch on their idle) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Clap = nullptr;
 };
 
 /** Brokenspire: a thing a townsperson holds at work (the third list, 2026-11-02: a ladle, a tray, a mug, a bowl, a hammer):

@@ -211,7 +211,7 @@ void ARDCrowd24::SetClip(FRDCrowdMember24& M, int8 Clip)
 	const ARDDungeonGenerator* G = Gen.Get();
 	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
-	UAnimationAsset* A = Clip == 1 ? L.Walk.Get() : Clip == 2 ? L.Talk.Get() : L.Idle.Get();
+	UAnimationAsset* A = Clip == 1 ? L.Walk.Get() : Clip == 2 ? L.Talk.Get() : Clip == 3 ? L.Clap.Get() : L.Idle.Get();
 	if (!A) { A = L.Idle; Clip = 0; }
 	if (!A || M.Clip == Clip) return;
 	M.Clip = Clip;
@@ -259,16 +259,87 @@ bool ARDCrowd24::MakeLine(FRDCrowdMember24& M, float Now)
 			Face = RDC24Yaw(C - To);
 		}
 		else if (Goal == 3) { const FVector Alt = To + FVector((Rand01(M, 0x34u) - 0.5f) * 160.f, (Rand01(M, 0x35u) - 0.5f) * 160.f, 0.f); if (S->CrowdFree24(Alt, 30.f)) To = Alt; }
-		TArray<FVector> Way;
-		if (S->CrowdSegFree24(M.Pos, To, 28.f)) Way = { M.Pos, To };
-		else if (!S->CrowdTilePath24(M.Pos, To, Way) || Way.Num() < 2) { ++LinesRefused; continue; }
-		for (FVector& P : Way) P.Z = S->CrowdGroundZ24(FVector2D(P));
-		M.Line = MoveTemp(Way); M.Seg = 0; M.Goal = Goal; M.FaceYaw = Face; M.State = 0;
-		SetClip(M, 1);
-		++LinesMade;
+		if (!SendTo24(M, To, Face, Goal)) continue;
 		return true;
 	}
 	return false;
+}
+
+bool ARDCrowd24::SendTo24(FRDCrowdMember24& M, FVector To, float Face, uint8 Goal)
+{
+	const ARDSection* S = Section.Get();
+	if (!S) return false;
+	TArray<FVector> Way;
+	if (S->CrowdSegFree24(M.Pos, To, 28.f)) Way = { M.Pos, To };
+	else if (!S->CrowdTilePath24(M.Pos, To, Way) || Way.Num() < 2) { ++LinesRefused; return false; }
+	for (FVector& P : Way) P.Z = S->CrowdGroundZ24(FVector2D(P));
+	M.Line = MoveTemp(Way); M.Seg = 0; M.Goal = Goal; M.FaceYaw = Face; M.State = 0;
+	SetClip(M, 1);
+	++LinesMade;
+	return true;
+}
+
+// ------------------------------------------------------------------------------------------------ PR 8: rings of onlookers
+int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Radius, int32 WantN, FVector2D Secs, bool bClap)
+{
+	const ARDSection* S = Section.Get();
+	UWorld* W = GetWorld();
+	if (!S || !W || bDormant) return Watching24(Tag) ;
+	const float Now = W->GetTimeSeconds();
+	int32 Have = 0;
+	TArray<FVector> Taken;
+	for (const FRDCrowdMember24& M : Members) if (M.Ring == Tag && M.FadeDir >= 0) { ++Have; Taken.Add(M.RingAt); }
+	for (int32 Added = 0; Have < WantN && Added < 2; ++Added)
+	{
+		// (the nearest member at leisure within 30 m: whole, in no ring)
+		int32 Best = -1; float Bd = 3000.f;
+		for (int32 I = 0; I < Members.Num(); ++I)
+		{
+			const FRDCrowdMember24& M = Members[I];
+			if (M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4) continue;
+			const float D = FVector::Dist2D(M.Pos, At);
+			if (D < Bd) { Bd = D; Best = I; }
+		}
+		if (Best < 0) break;
+		// (its place: round the front of what it watches (0, +-20 ... +-120 degrees), at the radius or 60 cm further, free ground, apart)
+		FVector P = FVector::ZeroVector; bool bFound = false;
+		for (int32 Pass = 0; Pass < 2 && !bFound; ++Pass)
+			for (int32 K = 0; K < 13 && !bFound; ++K)
+			{
+				const float A = FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f;
+				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + Pass * 60.f);
+				if (!S->CrowdFree24(Q, 30.f)) continue;
+				bool bNear = false;
+				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
+				if (bNear) continue;
+				P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
+			}
+		if (!bFound) break;
+		FRDCrowdMember24& M = Members[Best];
+		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { Taken.Add(P); continue; }
+		M.Ring = Tag; M.RingAt = P; M.RingMid = At; M.bClap = bClap;
+		M.RingUntil = Now + FVector::Dist2D(M.Pos, P) / FMath::Max(M.Speed, 30.f) + FMath::Lerp(Secs.X, Secs.Y, Rand01(M, 0x60u));
+		Taken.Add(P); ++Have; ++Gathered24;
+	}
+	return Have;
+}
+
+void ARDCrowd24::Release24(int32 Tag)
+{
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	for (FRDCrowdMember24& M : Members)
+	{
+		if (M.Ring != Tag) continue;
+		if (M.State == 4) M.Until = Now;          // (the next pass sends it off)
+		else { M.Ring = -1; if (M.Goal == 4) M.Goal = 3; }
+	}
+}
+
+int32 ARDCrowd24::Watching24(int32 Tag, TArray<FVector>* Where) const
+{
+	int32 N = 0;
+	for (const FRDCrowdMember24& M : Members) if (M.Ring == Tag && M.State == 4) { ++N; if (Where) Where->Add(M.Pos); }
+	return N;
 }
 
 void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
@@ -279,6 +350,10 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 	case 0: M.State = 1; M.Until = Now + FMath::Lerp(4.f, 12.f, Rand01(M, 0x40u)); SetClip(M, 0); break;          // (browsing a stand)
 	case 1: M.State = 3; M.Until = Now + FMath::Lerp(3.f, 8.f, Rand01(M, 0x41u)); SetClip(M, 0); break;
 	case 2: M.State = 3; M.Until = Now + FMath::Lerp(0.3f, 1.5f, Rand01(M, 0x42u)); SetClip(M, 0); break;           // (a road's mouth: on again)
+	case 4:          // (PR 8: in its ring, facing what it watches, clapping now and then)
+		M.State = 4; M.Until = FMath::Max(M.RingUntil, Now + 4.f); M.FaceYaw = RDC24Yaw(M.RingMid - M.Pos);
+		SetClip(M, M.bClap ? 3 : 0); M.ClapAt = Now + FMath::Lerp(2.f, 5.f, Rand01(M, 0x61u));
+		break;
 	default:
 		if (Rand01(M, 0x43u) < 0.5f) { M.State = 2; M.Until = Now + FMath::Lerp(5.f, 14.f, Rand01(M, 0x44u)); SetClip(M, 2); }
 		else { M.State = 3; M.Until = Now + FMath::Lerp(2.f, 6.f, Rand01(M, 0x45u)); SetClip(M, 0); }
@@ -383,7 +458,14 @@ void ARDCrowd24::Pass(float Now)
 	for (FRDCrowdMember24& M : Members)
 	{
 		if (bDormant || Lines >= 8) break;
+		// (PR 8: an onlooker claps a while and stops a while; its time up, it drifts off as any other)
+		if (M.State == 4 && Now < M.Until)
+		{
+			if (M.bClap && Now >= M.ClapAt) { SetClip(M, M.Clip == 3 ? 0 : 3); M.ClapAt = Now + FMath::Lerp(M.Clip == 3 ? 2.5f : 1.5f, M.Clip == 3 ? 6.f : 4.f, Rand01(M, 0x62u)); }
+			continue;
+		}
 		if (M.State == 0 || M.FadeDir < 0 || Now < M.Until) continue;
+		if (M.State == 4) { M.Ring = -1; ++Drifted24; }
 		++Lines;
 		if (!MakeLine(M, Now)) { M.State = 3; M.Until = Now + FMath::Lerp(2.f, 4.f, Rand01(M, 0x50u)); SetClip(M, 0); }
 	}
@@ -571,9 +653,12 @@ FString ARDCrowd24::MemberLine(int32 I) const
 	const ARDDungeonGenerator* G = Gen.Get();
 	const FString Look = G && G->CrowdLooks24.IsValidIndex(M.Look) ? G->CrowdLooks24[M.Look].Name.ToString() : FString(TEXT("?"));
 	const USkeletalMeshComponent* B = M.Body.Get();
-	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
+	// (PR 8: its ring's tag (-1 none) and the clip its body plays, read from its single node)
+	const UAnimSingleNodeInstance* Si = B ? B->GetSingleNodeInstance() : nullptr;
+	const UAnimationAsset* Playing = Si ? Si->GetAnimationAsset() : nullptr;
+	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
 		M.Pos.X, M.Pos.Y, M.Pos.Z, M.Fade, B && B->IsComponentTickEnabled() && !B->bPauseAnims ? 1 : 0, B ? B->PrimaryComponentTick.TickInterval : -1.f,
-		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip);
+		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip, M.Ring, Playing ? *Playing->GetName() : TEXT("-"));
 }
 
 bool ARDCrowd24::PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time)

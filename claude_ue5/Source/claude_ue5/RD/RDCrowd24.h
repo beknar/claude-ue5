@@ -39,8 +39,11 @@ struct FRDCrowdMember24
 	/** the band (0 near, 1 middle, 2 far frozen, 3 very far (instanced or not drawn), 4 dormant), its shadow, drawn, instanced, on screen */
 	uint8 Band = 255; bool bShadow = false, bHidden = false, bInst = false, bOnScreen = false, bBlocked = false;
 	int32 Capsule = -1; float Dist = 0.f;
-	/** the clip playing: 0 idle, 1 walk, 2 talk */
+	/** the clip playing: 0 idle, 1 walk, 2 talk, 3 clap (PR 8) */
 	int8 Clip = -1;
+	/** PR 8 (RDList24h.cpp): drawn to a ring round a performer or a preacher (its tag; -1 none), its place in the ring and the ring's
+	 *  middle, until when it watches, whether it claps (and when it next starts or stops) */
+	int32 Ring = -1; FVector RingAt = FVector::ZeroVector, RingMid = FVector::ZeroVector; float RingUntil = 0.f; bool bClap = false; float ClapAt = 0.f;
 };
 
 UCLASS()
@@ -81,6 +84,17 @@ public:
 
 	FString MemberLine(int32 I) const;
 
+	// ---- PR 8 (RDList24h.cpp): rings of onlookers
+	/** up to WantN members (two more a call at most: new ones come a few at a time) sent to stand round At at Radius cm, in the half facing
+	 *  FaceYaw, watching for Secs seconds once there (clapping when bClap) and then drifting off; how many have the tag now */
+	int32 Gather24(int32 Tag, const FVector& At, float FaceYaw, float Radius, int32 WantN, FVector2D Secs, bool bClap);
+	/** the tag's members let go (those standing drift off, those on their way go on as to a free tile) */
+	void Release24(int32 Tag);
+	/** the tag's members standing in the ring now (their places) */
+	int32 Watching24(int32 Tag, TArray<FVector>* Where = nullptr) const;
+	/** members drawn to rings so far, and let go (tests) */
+	int32 Gathered24 = 0, Drifted24 = 0;
+
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);
 
@@ -92,6 +106,8 @@ private:
 	void RemoveMember(int32 I);
 	/** a new line from where it stands; false: none found (it stands a while) */
 	bool MakeLine(FRDCrowdMember24& M, float Now);
+	/** a line from where it stands to To (straight or over the square's free tiles), facing Face there; false: no way */
+	bool SendTo24(FRDCrowdMember24& M, FVector To, float Face, uint8 Goal);
 	void Arrive(FRDCrowdMember24& M, float Now);
 	void SetClip(FRDCrowdMember24& M, int8 Clip);
 	void PlaceBody(FRDCrowdMember24& M);
