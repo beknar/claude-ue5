@@ -72,7 +72,9 @@ public:
 
 	// (what the tests read)
 	int32 Bands[5] = { 0, 0, 0, 0, 0 };
-	int32 Shadows = 0, Instances = 0, CapsOn = 0, FadingIn = 0, FadingOut = 0, LinesMade = 0, LinesRefused = 0, FadedSlots = 0;
+	/** FadedSlots: slots put in faded copies since it was made (a count of fades); FadedNow: slots drawn in a faded copy now, read off the
+	 *  bodies each band pass (the PR 6 run's 267 at a steady noon was the first) */
+	int32 Shadows = 0, Instances = 0, CapsOn = 0, FadingIn = 0, FadingOut = 0, LinesMade = 0, LinesRefused = 0, FadedSlots = 0, FadedNow = 0, FadedNowSteady = 0;
 	double PassMs = 0.0, BandMs = 0.0;
 	int32 Want = 0;
 	float BornAt = 0.f;
