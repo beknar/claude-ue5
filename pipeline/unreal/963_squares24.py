@@ -47,6 +47,22 @@
         look on it given Clap (CrowdLooks24's Clap); the things held (TownProps Lute24, Guitar24, Bell24, Torch24, Produce24, Newspaper24) on
         the clips' sockets; the generator's EventBurstAt24, StocksNeck24 and ThrowRelease24 from town_work_clips.json. Run after 967 clips (its
         Talk) and 963 crowd (the looks).
+    963_squares24.py shop   PR 7, shoppers and passers-through (RD/RDList24g.cpp; SourceArt/list24/shop24.json): on brokenspire the pieces
+        "Town.Shop24.<name>" / "Heaven.Shop24.<name>" (Sack, Basket, ShoulderSack; Heaven's Bag, HandTruck, Crate: the first path that exists,
+        else the first static mesh the registry finds by "find", else (the hand truck) merged from the engine's cube by "boxes" under
+        /Game/RandomDungeon/Shop24 on the scratch level, made once), each turned so its "front" is +X, its middle on the origin, its floor on z 0,
+        scaled to its "height"; the draught and led animals (ShopAnimals24: the Tripo horse (915's import: its mesh, idle and walk, its walk's
+        ground speed and size from tripo_animals.json) first, then the pens' cow as an ox); the horse's bit from its head bone (ShopHorseBit24,
+        horse_seat.json's); Town.Cart's shafts measured on its mesh (ShopCartYaw24: of its long axis's two ends the narrower one's the shafts');
+        the raised calls (ShopLines24 "haggle|<town>|<line>"). Then 963 clips_shop, then 869.
+    963_squares24.py shop_lineup <dir>   every shop piece and the animals pictured alone in base colour from the front (+X) and a three-quarter
+        view (s24_<batch>_front.png, _q.png), and Town.Cart turned by ShopCartYaw24 from above (s24_cart_top.png: its way, and its shafts, to the
+        picture's top), on the scratch level (saved empty after); the report names them left to right.
+    963_squares24.py clips_shop   PR 7's clips of town_work_clips.py's shop24 run (SourceArt/brokenspire/work_clips/shop24: SackCarry,
+        LeadWalk) imported onto the NPC pack's Manny skeleton as /Game/RandomDungeon/Anims/Town/Work/AS_Town_<Clip> (clips24's way: a scratch
+        folder first, old users moved); every crowd look on that skeleton given them (CrowdLooks24's SackCarry, LeadWalk: run it again after
+        963 crowd, which writes the looks anew); the things held (TownProps Shop24.Sack, Shop24.Basket, Shop24.Bag hung from the palm as the
+        bucket, Shop24.Shoulder on the sack's socket) from the shop pieces' meshes; ShopLeadFist24 from LeadWalk's lead_fist_root. After shop.
 Run on the editor with any level open (it opens brokenspire and the scratch level)."""
 import unreal, sys, os, json, math, gc, re, zlib
 
@@ -937,6 +953,312 @@ def give_clap_looks(g, clap):
     return n, len(looks)
 
 
+# ================================================================================================ PR 7: shoppers and passers-through
+SHOP_JSON = os.path.join(SA, "list24", "shop24.json")
+SHOP = "/Game/RandomDungeon/Shop24"
+SWC = os.path.join(SA, "brokenspire", "work_clips", "shop24")
+SHOP_CLIPS = ("SackCarry", "LeadWalk")
+TRIPO = "/Game/RandomDungeon/Town/Animals/Tripo/Horse"
+
+
+def shop_boxes(name, parts, mats, rebuild):
+    """ev_boxes under SHOP (SM_S24_<name>)"""
+    path = f"{SHOP}/SM_S24_{name}"
+    if eal.does_asset_exist(path) and not rebuild: return unreal.load_asset(path), "boxes (kept)"
+    if eal.does_asset_exist(path): eal.delete_asset(path)
+    folder(SHOP)
+    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
+    acts = []
+    for (x0, x1, y0, y1, z0, z1, mk) in parts:
+        a = eas.spawn_actor_from_object(cube, V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+        a.set_actor_scale3d(V(max(x1 - x0, 0.2) / 100.0, max(y1 - y0, 0.2) / 100.0, max(z1 - z0, 0.2) / 100.0))
+        if mats.get(mk): a.static_mesh_component.set_material(0, mats[mk])
+        acts.append(a)
+    o = unreal.MergeStaticMeshActorsOptions()
+    o.set_editor_property("base_package_name", f"{SHOP}/S24_{name}"); o.set_editor_property("destroy_source_actors", True); o.set_editor_property("spawn_merged_actor", False)
+    ms = o.get_editor_property("mesh_merging_settings")
+    ms.set_editor_property("pivot_type", unreal.MeshMergePivotType.WORLD_ORIGIN)
+    ms.set_editor_property("merge_physics_data", True); ms.set_editor_property("merge_materials", False); ms.set_editor_property("generate_light_map_uv", False)
+    o.set_editor_property("mesh_merging_settings", ms)
+    unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).merge_static_mesh_actors(acts, o)
+    for a in acts:
+        try: a.destroy_actor()
+        except Exception: pass
+    m = unreal.load_asset(path)
+    if m: eal.save_loaded_asset(m, False)
+    return m, "boxes (merged)"
+
+
+def tripo_horse():
+    """915's Tripo horse: (mesh, {clip suffix: sequence}) or (None, {})"""
+    if not eal.does_directory_exist(TRIPO): return None, {}
+    a = [unreal.load_asset(p.split(".")[0]) for p in eal.list_assets(TRIPO, recursive=False)]
+    mesh = next((x for x in a if isinstance(x, unreal.SkeletalMesh)), None)
+    return mesh, {x.get_name().split("_")[-1]: x for x in a if isinstance(x, unreal.AnimSequence)}
+
+
+def cart_yaw(p):
+    """the turn that sets the cart piece's shafts toward +X: its vertices through its Adjust, its long axis's two ends (the last 35 cm), the
+    narrower end the shafts' (the box's end is the cart's whole width); (yaw, how)"""
+    mesh = p.mesh
+    pts = []
+    try:
+        n = mesh.get_num_sections(0)
+    except Exception:
+        n = 1
+    for s in range(max(n, 1)):
+        try:
+            r = unreal.ProceduralMeshLibrary.get_section_from_static_mesh(mesh, 0, s)
+            pts += [unreal.MathLibrary.transform_location(p.adjust, v) for v in r[0]]
+        except Exception as ex:
+            REPORT.append(f"shop: cart section {s} not read ({ex})")
+    if len(pts) < 20: return 0.0, f"not measured ({len(pts)} vertices)"
+    xs = [q.x for q in pts]; ys = [q.y for q in pts]
+    long_x = (max(xs) - min(xs)) >= (max(ys) - min(ys))
+    a = xs if long_x else ys; b = ys if long_x else xs
+    lo, hi = min(a), max(a)
+    def width(sel):
+        w = [b[i] for i in range(len(a)) if sel(a[i])]
+        return (max(w) - min(w)) if w else 0.0
+    w_hi, w_lo = width(lambda v: v > hi - 35.0), width(lambda v: v < lo + 35.0)
+    how = f"long axis {'X' if long_x else 'Y'} ({hi - lo:.0f} cm), the ends' widths {w_lo:.0f} (-) and {w_hi:.0f} (+) cm"
+    if abs(w_hi - w_lo) < 0.1 * max(w_hi, w_lo, 1.0): return (0.0 if long_x else -90.0), how + ": undecided, the + end taken"
+    plus = w_hi < w_lo
+    if long_x: return (0.0 if plus else 180.0), how
+    return (-90.0 if plus else 90.0), how
+
+
+def shop():
+    J = json.load(open(SHOP_JSON, encoding="utf-8"))
+    rebuild = "rebuild" in ARGS
+    made = {}
+    # (a piece's mesh: its paths, the registry, else boxes merged on the scratch level (never on brokenspire))
+    need_boxes = {name: e for name, e in J["pieces"].items() if "boxes" in e and not find_asset(e)[0]}
+    if need_boxes:
+        on_scratch()
+        try:
+            mats = ev_materials(J)
+            for name, e in need_boxes.items():
+                m, how = shop_boxes(name.split(".")[-1], e["boxes"], mats, rebuild)
+                if m: made[name] = (m, how)
+                else: REPORT.append(f"shop: {name}: the boxes' merge made NOTHING")
+        finally:
+            scratch_done()
+    g = generator()
+    pcs = g.get_editor_property("pieces")
+    n = 0
+    for name, e in J["pieces"].items():
+        mesh, how = made.get(name, (None, None))
+        if not mesh: mesh, how = find_asset(e)
+        if not mesh: REPORT.append(f"shop: {name}: NO MESH (paths {e.get('paths')}, find '{e.get('find')}')"); continue
+        p, yaw, s = ev_piece(mesh, e)
+        pcs[unreal.Name(name)] = p; n += 1
+        REPORT.append(f"shop: {name} <- {apath(mesh)} ({how}) turned {yaw:.0f}, x{s:.2f}, size {round(p.size.x)} x {round(p.size.y)} x {round(p.size.z)}")
+    g.set_editor_property("pieces", pcs)
+    got = g.get_editor_property("pieces")
+    for name in J["pieces"]:
+        q = got.get(unreal.Name(name))
+        if not (q and q.mesh): REPORT.append(f"shop: {name} NOT on brokenspire")
+    # ---- the cart's shafts
+    cp = got.get(unreal.Name("Town.Cart"))
+    if cp and cp.mesh:
+        yaw, how = cart_yaw(cp)
+        g.set_editor_property("shop_cart_yaw24", float(yaw))
+        REPORT.append(f"shop: Town.Cart ({apath(cp.mesh)}, size {round(cp.size.x)} x {round(cp.size.y)}): ShopCartYaw24 {yaw:.0f} ({how}); look at shop_lineup's s24_cart_top.png")
+    else: REPORT.append("shop: no Town.Cart piece: no carts")
+    # ---- the animals: the Tripo horse, the pens' cow as the ox
+    animals = []
+    hm, seqs = tripo_horse()
+    tj = os.path.join(SA, "brokenspire", "tripo_animals", "tripo_animals.json")
+    H = json.load(open(tj, encoding="utf-8")).get("Horse", {}) if os.path.exists(tj) else {}
+    if hm and seqs.get("Walk"):
+        ad = unreal.RDTownAnimalDef()
+        ad.set_editor_property("name", "Horse"); ad.set_editor_property("mesh", hm)
+        ad.set_editor_property("idle", seqs.get("Idle", seqs["Walk"])); ad.set_editor_property("graze", seqs.get("Idle", seqs["Walk"])); ad.set_editor_property("walk", seqs["Walk"])
+        ad.set_editor_property("walk_speed", float(H.get("walk_speed_cm_s", 170.0))); ad.set_editor_property("scale", 1.0); ad.set_editor_property("mesh_yaw", 0.0)
+        sz = H.get("size_cm", {})
+        ad.set_editor_property("half_size", unreal.Vector2D(float(sz.get("length_x", 292.0)) * 0.5, float(sz.get("width_y", 80.0)) * 0.5))
+        animals.append(ad)
+        REPORT.append(f"shop: the horse {apath(hm)} (walk {H.get('walk_speed_cm_s')} cm/s, {sz.get('length_x')} cm long)")
+    else: REPORT.append(f"shop: NO Tripo horse under {TRIPO} (915 import): no rider or horse-drawn cart")
+    cow = next((a for a in g.get_editor_property("town_animals") if str(a.get_editor_property("name")).split("_")[0] == "Cow"), None)
+    if cow and cow.get_editor_property("walk"):
+        ox = unreal.RDTownAnimalDef()
+        for k in ("mesh", "idle", "graze", "walk", "walk_speed", "scale", "mesh_yaw", "half_size"): ox.set_editor_property(k, cow.get_editor_property(k))
+        ox.set_editor_property("name", "Ox")
+        animals.append(ox)
+        REPORT.append(f"shop: the ox: the pens' cow ({apath(cow.get_editor_property('mesh'))}, walk {cow.get_editor_property('walk_speed'):.0f} cm/s)")
+    else: REPORT.append("shop: no pens' cow: no ox")
+    g.set_editor_property("shop_animals24", animals)
+    hs = os.path.join(SA, "brokenspire", "horse_seat.json")
+    if os.path.exists(hs):
+        b = json.load(open(hs, encoding="utf-8")).get("bit_from_head_bone", {})
+        g.set_editor_property("shop_horse_bit24", V(float(b.get("ahead_cm", 48.5)), 6.0, float(b.get("up_cm", -9.5))))
+        REPORT.append(f"shop: ShopHorseBit24 from horse_seat.json: {b}")
+    # ---- the raised calls
+    lines = []
+    for kind, by in J["lines"].items():
+        for town, ls in by.items():
+            for l in ls: lines.append(f"{kind}|{town}|{l}")
+    g.set_editor_property("shop_lines24", lines)
+    g.modify(); les.save_current_level()
+    REPORT.append(f"shop: {n} of {len(J['pieces'])} pieces, {len(animals)} animals, {len(lines)} lines on brokenspire; now 963 clips_shop, then 869")
+    del g, pcs, got, animals
+
+
+def shop_lineup():
+    out = PICS; assert out, "963 shop_lineup <dir>"
+    os.makedirs(out, exist_ok=True)
+    J = json.load(open(SHOP_JSON, encoding="utf-8"))
+    g = generator()
+    pcs = g.get_editor_property("pieces")
+    rows = []
+    for name in list(J["pieces"]) + ["Town.Cart"]:
+        q = pcs.get(unreal.Name(name))
+        if q and q.mesh: rows.append((name, q.mesh, q.adjust, q.size, False))
+    for a in g.get_editor_property("shop_animals24"):
+        m = a.get_editor_property("mesh")
+        if m: rows.append((str(a.get_editor_property("name")), m, unreal.Transform(rotation=unreal.Rotator(roll=0, pitch=0, yaw=float(a.get_editor_property("mesh_yaw")))), None, True))
+    cart = pcs.get(unreal.Name("Town.Cart")); cyaw = g.get_editor_property("shop_cart_yaw24")
+    del g, pcs
+    on_scratch()
+    world = ues.get_editor_world()
+    def shoot(acts, loc, rot, fn, w=1600, h=600, fov=90.0):
+        cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, O + loc, rot)
+        try:
+            comp = cam.capture_component2d
+            rt = unreal.RenderingLibrary.create_render_target2d(world, w, h, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+            comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
+            comp.fov_angle = fov; comp.capture_every_frame = False; comp.capture_on_movement = False
+            comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
+            for x in acts: comp.show_only_actor_components(x)
+            for _ in range(3): comp.capture_scene()
+            unreal.RenderingLibrary.export_render_target(world, rt, out, fn)
+        finally:
+            eas.destroy_actor(cam)
+    try:
+        for b0 in range(0, len(rows), 5):
+            batch = rows[b0:b0 + 5]; acts = []
+            try:
+                for i, (name, mesh, adj, size, skel) in enumerate(batch):
+                    at = O + V(0.0, (i - (len(batch) - 1) * 0.5) * 380.0, 0.0)
+                    t = unreal.MathLibrary.compose_transforms(adj, unreal.Transform(location=at))
+                    if skel:
+                        a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, t.translation, t.rotation.rotator())
+                        a.skeletal_mesh_component.set_skinned_asset_and_update(mesh)
+                    else:
+                        a = eas.spawn_actor_from_class(unreal.StaticMeshActor, t.translation, t.rotation.rotator())
+                        a.set_actor_scale3d(t.scale3d); a.static_mesh_component.set_static_mesh(mesh)
+                    acts.append(a)
+                shoot(acts, V(1150.0, 0.0, 180.0), unreal.Rotator(roll=0, pitch=-8.0, yaw=180.0), f"s24_{b0 // 5:02d}_front.png")
+                shoot(acts, V(850.0, 850.0, 420.0), unreal.Rotator(roll=0, pitch=-22.0, yaw=-135.0), f"s24_{b0 // 5:02d}_q.png")
+                REPORT.append(f"shop_lineup: s24_{b0 // 5:02d}_front/q.png (left to right as seen from the front): " + ", ".join(
+                    f"{n}" + (f" ({round(s.x)}x{round(s.y)}x{round(s.z)})" if s else "") for n, _, _, s, _ in reversed(batch)))
+            finally:
+                for x in acts: eas.destroy_actor(x)
+        if cart and cart.mesh:
+            t = unreal.MathLibrary.compose_transforms(cart.adjust, unreal.Transform(location=O, rotation=unreal.Rotator(roll=0, pitch=0, yaw=float(cyaw))))
+            a = eas.spawn_actor_from_class(unreal.StaticMeshActor, t.translation, t.rotation.rotator())
+            a.set_actor_scale3d(t.scale3d); a.static_mesh_component.set_static_mesh(cart.mesh)
+            try:
+                # (from above, the picture's right +X: the way the cart is drawn; its shafts should point right)
+                shoot([a], V(0.0, 0.0, 900.0), unreal.Rotator(roll=0, pitch=-90.0, yaw=0.0), "s24_cart_top.png", 900, 900, 60.0)
+                REPORT.append(f"shop_lineup: s24_cart_top.png: Town.Cart turned {cyaw:.0f} from above, its way to the picture's top (+X up in a camera pitched down at yaw 0)")
+            finally:
+                eas.destroy_actor(a)
+    finally:
+        for a in eas.get_all_level_actors():
+            if isinstance(a, (unreal.StaticMeshActor, unreal.SkeletalMeshActor, unreal.SceneCapture2D)) and a.get_actor_location().z > 250000.0: eas.destroy_actor(a)
+        les.save_current_level()
+    REPORT.append(f"shop_lineup: {len(rows)} pictured into {out}")
+
+
+def clips_shop():
+    J = json.load(open(SHOP_JSON, encoding="utf-8"))
+    pj = os.path.join(SWC, "town_work_clips.json")
+    assert os.path.exists(pj), f"963 clips_shop: no {pj} (town_work_clips.py's shop24 run first)"
+    js = json.load(open(pj, encoding="utf-8"))
+    fbx = os.path.join(SWC, js.get("fbx", "SK_Manny_Town_Work_Clips.fbx"))
+    assert os.path.exists(fbx), f"963 clips_shop: no {fbx}"
+    skel = unreal.load_asset(NPC_SKEL); assert skel, NPC_SKEL
+    o = unreal.FbxImportUI(); o.set_editor_property("import_mesh", False); o.set_editor_property("import_as_skeletal", True)
+    o.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION); o.set_editor_property("skeleton", skel)
+    o.set_editor_property("import_animations", True); o.set_editor_property("import_materials", False); o.set_editor_property("import_textures", False)
+    tmp = DW + "/_import24s"
+    if eal.does_directory_exist(tmp):
+        for p in eal.list_assets(tmp, recursive=True): eal.delete_asset(p.split(".")[0])
+    t = unreal.AssetImportTask(); t.filename = fbx; t.destination_path = tmp; t.automated = True; t.replace_existing = True; t.save = True; t.options = o
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+    got = {}
+    for p in t.imported_object_paths:
+        a = unreal.load_asset(p)
+        if isinstance(a, unreal.AnimSequence): got[a.get_name().split("_")[-1]] = a
+    missing = [c for c in SHOP_CLIPS if c not in got and c in js["clips"]]
+    assert not missing, f"963 clips_shop: takes missing from the import: {missing} (got {sorted(got)})"
+    # ---- an old clip's users (the looks) moved onto the new import before it is deleted
+    g = generator()
+    old = [c for c in got if eal.does_asset_exist(f"{DW}/AS_Town_{c}")]
+    if old:
+        give_shop_looks(g, got); g.modify(); les.save_current_level()
+        for c in old: eal.delete_asset(f"{DW}/AS_Town_{c}")
+        REPORT.append(f"clips_shop: {len(old)} old clips' users moved onto the new imports")
+    del g
+    final = {}
+    for c, a in got.items():
+        dst = f"{DW}/AS_Town_{c}"
+        eal.rename_asset(a.get_path_name().split(".")[0], dst)
+        a = unreal.load_asset(dst)
+        L = float(js["clips"].get(c, {}).get("length_s", a.get_play_length()))
+        if L > 0 and abs(a.get_play_length() - L) > 0.02: a.set_editor_property("rate_scale", a.get_play_length() / L)
+        a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True)
+        eal.save_loaded_asset(a, only_if_is_dirty=False)
+        final[c] = a
+        REPORT.append(f"clips_shop: {c} -> {dst} ({a.get_play_length():.2f} s, built {L:.2f})")
+    for p in eal.list_assets(tmp, recursive=True):
+        if eal.does_asset_exist(p.split(".")[0]): eal.delete_asset(p.split(".")[0])
+    if eal.does_directory_exist(tmp): eal.delete_directory(tmp)
+    g = generator()
+    nl, nla = give_shop_looks(g, final)
+    REPORT.append(f"clips_shop: SackCarry and LeadWalk given to {nl} of {nla} crowd looks (on the NPC Manny)")
+    # ---- the things held, on the clips' sockets, from the shop pieces' meshes
+    C = js["clips"]
+    pcs = g.get_editor_property("pieces")
+    props = g.get_editor_property("town_props")
+    for k, e in J["props"].items():
+        sock = (C.get(e["clip"]) or {}).get(e["socket"])
+        pc = pcs.get(unreal.Name(e["piece"]))
+        mesh = pc.mesh if pc else None
+        if not sock or not mesh: REPORT.append(f"clips_shop: prop {k} NOT made (socket {e['socket']}: {'yes' if sock else 'none'}, piece {e['piece']}: {'yes' if mesh else 'none (963 shop)'})"); continue
+        pr = ev_socket_prop(mesh, sock, e["size"], long_axis="along" in e, along=float(e.get("along", 0.0)), top=bool(e.get("top", False)))
+        props[unreal.Name(k)] = pr
+        REPORT.append(f"clips_shop: prop {k} <- {apath(mesh)} on {sock['bone']}, {e['size']} cm")
+    g.set_editor_property("town_props", props)
+    lf = (C.get("LeadWalk") or {}).get("lead_fist_root")
+    if lf:
+        u = lf["ue"]
+        g.set_editor_property("shop_lead_fist24", V(float(u[1]), float(-u[0]), float(u[2])))
+        REPORT.append(f"clips_shop: ShopLeadFist24 (forward, right, up) {[round(u[1], 1), round(-u[0], 1), round(u[2], 1)]}")
+    g.modify(); les.save_current_level()
+    del g, props, pcs
+
+
+def give_shop_looks(g, clips):
+    """every crowd look whose body is on the NPC pack's Manny (by name) given SackCarry and LeadWalk; the others none"""
+    skel = unreal.load_asset(NPC_SKEL)
+    looks = list(g.get_editor_property("crowd_looks24")); n = 0
+    for lk in looks:
+        m = lk.get_editor_property("mesh")
+        ms = m.get_editor_property("skeleton") if m else None
+        on = ms is not None and ms.get_name() == skel.get_name()
+        if on and ms != skel and not any(x == skel for x in ms.get_editor_property("compatible_skeletons")):
+            ms.add_compatible_skeleton(skel); eal.save_loaded_asset(ms, only_if_is_dirty=False)
+        lk.set_editor_property("sack_carry", clips.get("SackCarry") if on else None)
+        lk.set_editor_property("lead_walk", clips.get("LeadWalk") if on else None)
+        n += 1 if on else 0
+    g.set_editor_property("crowd_looks24", looks)
+    return n, len(looks)
+
+
 try:
     for part in ARGS:
         if part == "crowd": crowd()
@@ -945,6 +1267,9 @@ try:
         elif part == "events": events()
         elif part == "events_lineup": events_lineup()
         elif part == "clips24": clips24()
+        elif part == "shop": shop()
+        elif part == "shop_lineup": shop_lineup()
+        elif part == "clips_shop": clips_shop()
         elif part in ("rebake", "rebuild"): pass
         else: REPORT.append(f"963: no part {part}")
 finally:

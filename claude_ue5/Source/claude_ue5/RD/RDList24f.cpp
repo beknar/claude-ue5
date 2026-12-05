@@ -122,20 +122,21 @@ void ARDDungeonGenerator::RebuildCrowd24()
 TArray<FString> ARDDungeonGenerator::GetCrowdLines24() const
 {
 	TArray<FString> Out;
-	if (const ARDCrowd24* C = Crowd24.Get()) for (int32 I = 0; I < C->Members.Num(); ++I) Out.Add(C->MemberLine(I));
+	// (the crowd's own: PR 7's shoppers and passers are listed by GetShopLines24)
+	if (const ARDCrowd24* C = Crowd24.Get()) for (int32 I = 0; I < C->Members.Num(); ++I) if (C->Members[I].Kind == 0) Out.Add(C->MemberLine(I));
 	return Out;
 }
 
 int32 ARDDungeonGenerator::GetCrowdCount24() const
 {
-	return Crowd24 ? Crowd24->Members.Num() : 0;
+	return Crowd24 ? Crowd24->CrowdNum24() : 0;
 }
 
 FString ARDDungeonGenerator::GetCrowdState24() const
 {
 	const ARDCrowd24* C = Crowd24.Get();
 	if (!C) return FString::Printf(TEXT("%d|-|0|%d|0|0|0|0|0|0|0|0|0|0|0|0.000|0|0|%.2f|%d|0|0.000|0|0|0|%s"), CVarRDCrowd24.GetValueOnGameThread(), CrowdWant24(CrowdHour24()), CrowdHour24(), CrowdChoice24(), *RDC24WhyNot);
-	return FString::Printf(TEXT("%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.3f|%d|%d|%.2f|%d|%d|%.3f|%d|%d|%d|%s"), CVarRDCrowd24.GetValueOnGameThread(), *C->City, C->Looks.Num(), C->Want, C->Members.Num(),
+	return FString::Printf(TEXT("%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.3f|%d|%d|%.2f|%d|%d|%.3f|%d|%d|%d|%s"), CVarRDCrowd24.GetValueOnGameThread(), *C->City, C->Looks.Num(), C->Want, C->CrowdNum24(),
 		C->FadingIn, C->FadingOut, C->Bands[0], C->Bands[1], C->Bands[2], C->Bands[3], C->Bands[4], C->Shadows, C->Instances, C->CapsOn, C->PassMs, C->LinesMade, C->LinesRefused,
 		CrowdHour24(), CrowdChoice24(), C->FadedSlots, C->BandMs, C->bDormant ? 1 : 0, C->FadedNow, C->FadedNowSteady, *RDC24WhyNot);
 }

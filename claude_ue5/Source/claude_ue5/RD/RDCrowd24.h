@@ -15,6 +15,8 @@ class ARDSection;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class UInstancedStaticMeshComponent;
+class UStaticMeshComponent;
+class UTextRenderComponent;
 
 /** a member of the crowd */
 USTRUCT()
@@ -39,11 +41,62 @@ struct FRDCrowdMember24
 	/** the band (0 near, 1 middle, 2 far frozen, 3 very far (instanced or not drawn), 4 dormant), its shadow, drawn, instanced, on screen */
 	uint8 Band = 255; bool bShadow = false, bHidden = false, bInst = false, bOnScreen = false, bBlocked = false;
 	int32 Capsule = -1; float Dist = 0.f;
-	/** the clip playing: 0 idle, 1 walk, 2 talk, 3 clap (PR 8) */
+	/** the clip playing: 0 idle, 1 walk, 2 talk, 3 clap (PR 8), 4 a sack carried, 5 a horse led (PR 7) */
 	int8 Clip = -1;
 	/** PR 8 (RDList24h.cpp): drawn to a ring round a performer or a preacher (its tag; -1 none), its place in the ring and the ring's
 	 *  middle, until when it watches, whether it claps (and when it next starts or stops) */
 	int32 Ring = -1; FVector RingAt = FVector::ZeroVector, RingMid = FVector::ZeroVector; float RingUntil = 0.f; bool bClap = false; float ClapAt = 0.f;
+	/** PR 7 (RDList24g.cpp): what it is: 0 the crowd, 1 a shopper, 2 a porter, 3 leading a horse, 4 pushing a trolley (Heaven); the clip it
+	 *  walks with then (4 sack carry, 5 lead walk) */
+	uint8 Kind = 0;
+	/** a shopper: its stand (an index of the crowd's ShopStalls24) and its place in the queue (0 the first), its step (1 coming, 2 queued,
+	 *  3 haggling, 4 leaving); when its haggling ends, its next raised call, the line over its head until */
+	int32 Stall = -1, Slot = -1; uint8 Shop = 0;
+	float ShopUntil = 0.f, CallAt = 0.f, SaidUntil = 0.f;
+	/** a passer-through (and a leaving shopper): fades out as it comes to its line's end; held still (stepped aside from a cart) until */
+	bool bFadeAtEnd = false; float AsideUntil = 0.f;
+	/** the thing held (a TownProps name), the horse led and its rope, the trolley and its crate, the line over its head */
+	FName HeldName;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Held = nullptr;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Horse = nullptr;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Rope = nullptr;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Trolley = nullptr;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Crate = nullptr;
+	UPROPERTY() TObjectPtr<UTextRenderComponent> Text = nullptr;
+	/** the horse's origin in its leader's frame (forward, right; eased toward the bit over the fist), the horse's way (its yaw) */
+	FVector2D HorseOff = FVector2D(-112.f, 52.f); float HorseYaw = 0.f;
+	/** tests: the fist and the bit last placed (world) */
+	FVector FistAt = FVector::ZeroVector, BitAt = FVector::ZeroVector;
+};
+
+/** PR 7: a cart drawn slowly along the main road through the square (the town's Town.Cart on a mover, a draught animal walking before it) */
+USTRUCT()
+struct FRDShopCart24
+{
+	GENERATED_BODY()
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Cart = nullptr;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Animal = nullptr;
+	int32 Id = 0, AnimalDef = -1;
+	/** its way (world, the road's line from beyond one edge of the square to beyond the other), how far along, its speed */
+	FVector A = FVector::ZeroVector, Dir = FVector::ForwardVector; float Len = 0.f, S = 0.f, Speed = 100.f, SpeedNow = 0.f, ClipSpeed = 170.f;
+	/** the cart's half length along its way and half width; the animal's half length; the rig's front (from the cart's middle) */
+	float HalfL = 120.f, HalfW = 70.f, AnimalHalf = 140.f, Front = 400.f;
+	/** where it is; held since (game s, -1 moving) and why; members it moved aside; the nearest any member came to its box (cm) */
+	FVector Pos = FVector::ZeroVector; float Yaw = 0.f, HeldSince = -1.f; FString Why; int32 Pushed = 0; float MinGap = 1e9f; float Moved = 0.f;
+	bool bDone = false;
+	TSet<int32> PushedIds;
+};
+
+/** PR 7: a stand's queue (the square's stands: their fronts, keepers, the queue's places out from the counter) */
+struct FRDShopStall24
+{
+	FVector At = FVector::ZeroVector; float Yaw = 0.f; int32 Trade = -1;
+	FVector Keeper = FVector::ZeroVector;
+	TArray<FVector> Slots;
+	/** how many it wants by day (1 to 3, its places' number at most) and the member ids queued, in order */
+	int32 Want = 0;
+	TArray<int32> Queue;
+	int32 Served = 0;
 };
 
 UCLASS()
@@ -100,11 +153,65 @@ public:
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);
 
+	// ---- PR 7 (RDList24g.cpp): shoppers at the stands and people passing through (members of other kinds: lines and timers, no FSM)
+	TArray<FRDShopStall24> ShopStalls24;
+	UPROPERTY() TArray<FRDShopCart24> Carts24;
+	/** 0 a medieval city, 1 Heaven (bags and a trolley: no carts, horses or porters) */
+	int32 ShopCity24 = 0;
+	/** the main road's line through the square (a point on it, its way from the gate toward the castle), where it enters and leaves the
+	 *  square (distances along it from MainA24); false: no main road crosses the square */
+	bool bMain24 = false; FVector MainA24 = FVector::ZeroVector, MainDir24 = FVector::ForwardVector; float MainIn24 = 0.f, MainOut24 = 0.f;
+	/** the roads' mouths at the square's edge with their way out, the cross roads' (across the main road) apart; the trades' doors near */
+	TArray<FVector> MouthAt24, MouthOut24; TArray<int32> CrossMouths24;
+	TArray<FVector> TradeDoors24;
+	/** tests: shoppers come and gone (with a thing in hand), raised calls (shown to her within 12 m; with no sound), passers made by kind,
+	 *  carts made, members moved aside by carts */
+	int32 Joined24 = 0, Left24 = 0, LeftHolding24 = 0, Calls24 = 0, CallsShown24 = 0, CallsSilent24 = 0, Porters24 = 0, Riders24 = 0, Trolleys24 = 0, CartsMade24 = 0, Pushed24 = 0;
+	float NextPasser24 = 0.f, NextCart24 = 0.f, NextJoin24 = 0.f, SlotsAt24 = 0.f;
+	int32 ShopCounter24 = 0;
+	/** the camera and her this frame (the lines over heads face the camera; a call is shown to her within 12 m) */
+	FVector ShopCam24 = FVector::ZeroVector, ShopHer24 = FVector::ZeroVector;
+	TArray<FString> ShopMissing24;
+	/** tests: "stall|...", "member|...", "cart|...", "shop|..." (RDList24g.cpp) */
+	TArray<FString> ShopLines24() const;
+	/** tests: a cart (or a passer of a kind: 2 porter, 3 leader, 4 trolley) set going now; false: none can be here */
+	bool ForceCart24();
+	bool ForcePasser24(uint8 Kind);
+	/** the crowd's own members (kind 0) */
+	int32 CrowdNum24() const;
+
 private:
 	float PassClock = 0.f, BandClock = 0.f, ChangeAt = 0.f;
 	void Pass(float Now);
 	void BandPass(float Now);
-	bool AddMember(float Now, bool bEdge);
+	/** a member made (bEdge: at a road's mouth; At: there; ForceLook: that look (a CrowdLooks24 index)); its index in Members, or -1 */
+	int32 AddMember(float Now, bool bEdge, uint8 Kind = 0, const FVector* At = nullptr, int32 ForceLook = -1);
+	// ---- PR 7
+	void ShopInit24();
+	void ShopClear24();
+	void ShopPass24(float Now);
+	void ShopTick24(float Dt, float Now);
+	void ShopArrive24(FRDCrowdMember24& M, float Now);
+	void ShopPlace24(FRDCrowdMember24& M, float Dt);
+	void ShopBand24(FRDCrowdMember24& M);
+	void ShopGone24(FRDCrowdMember24& M);
+	void ShopFadeOut24(FRDCrowdMember24& M);
+	void ShopHold24(FRDCrowdMember24& M, FName Prop);
+	void ShopSay24(FRDCrowdMember24& M, const FString& Line, float Secs);
+	bool ShopJoin24(int32 StallIx, float Now, bool bAtSlot);
+	bool ShopLeave24(FRDCrowdMember24& M, float Now);
+	bool ShopPasser24(uint8 Kind, float Now);
+	bool ShopCart24(float Now);
+	void ShopTickCart24(FRDShopCart24& C, float Dt, float Now);
+	int32 ShopLook24(uint8 Kind, uint32 Salt) const;
+	int32 FindMember24(int32 Id) const;
+	uint32 ShopHash24(uint32 A, uint32 B = 0) const;
+	float ShopU24(uint32 A, uint32 B = 0) const { return (float)(ShopHash24(A, B) & 0xFFFFFF) / 16777216.f; }
+	/** a way from a road's mouth (its index) out of the square along its road, as far as the road's ground goes (up to Max cm) */
+	FVector ShopRoadOut24(int32 Mouth, float Max) const;
+	/** from P along D, the walkable ground's reach (cm, up to Max) */
+	float ShopReach24(const FVector& P, const FVector& D, float Max) const;
+	static uint8 WalkClip24(const FRDCrowdMember24& M) { return M.Kind == 2 ? 4 : M.Kind == 3 ? 5 : 1; }
 	void RemoveMember(int32 I);
 	/** a new line from where it stands; false: none found (it stands a while) */
 	bool MakeLine(FRDCrowdMember24& M, float Now);

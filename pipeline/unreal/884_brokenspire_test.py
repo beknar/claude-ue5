@@ -16181,3 +16181,317 @@ def step_events24h():
 
 
 STEPS.update({"events24": step_events24, "events24h": step_events24h})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 7: shoppers and passers-through
+SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing"]
+
+
+def shop24():
+    """the generator's GetShopLines24 parsed: stalls, members (PR 7's kinds), carts, the counts"""
+    out = {"stall": [], "member": [], "cart": [], "shop": {}}
+    for l in G["gen"].get_shop_lines24():
+        q = str(l).split("|")
+        if q[0] == "stall":
+            out["stall"].append({"i": int(q[1]), "trade": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "want": int(q[7]),
+                                 "queued": int(q[8]), "places": int(q[9]), "keeper": V(float(q[10]), float(q[11]), 0.0), "served": int(q[12])})
+        elif q[0] == "member":
+            out["member"].append({"id": int(q[1]), "kind": int(q[2]), "shop": int(q[3]), "stall": int(q[4]), "slot": int(q[5]), "state": int(q[6]), "clip": int(q[7]),
+                                  "at": V(float(q[8]), float(q[9]), float(q[10])), "yaw": float(q[11]), "fade": float(q[12]), "held": q[13],
+                                  "held_at": V(float(q[14]), float(q[15]), float(q[16])), "fist": V(float(q[17]), float(q[18]), float(q[19])),
+                                  "bit": V(float(q[20]), float(q[21]), float(q[22])), "horse": V(float(q[23]), float(q[24]), 0.0), "band": int(q[25]),
+                                  "hidden": q[26] == "1", "asset": q[27]})
+        elif q[0] == "cart":
+            out["cart"].append({"id": int(q[1]), "at": V(float(q[2]), float(q[3]), float(q[4])), "yaw": float(q[5]), "speed": float(q[6]), "half_l": float(q[7]),
+                                "half_w": float(q[8]), "moving": q[9] == "1", "why": q[10], "pushed": int(q[11]), "min_gap": float(q[12]), "moved": float(q[13]),
+                                "animal": q[14], "animal_at": V(float(q[15]), float(q[16]), 0.0)})
+        elif q[0] == "shop":
+            if q[1] == "none": out["shop"] = {"none": True, "switches": q[2:]}
+            else:
+                d = {}
+                for k, v in zip(SHOP24_KEYS, q[1:]):
+                    try: d[k] = int(v)
+                    except ValueError: d[k] = v
+                out["shop"] = d
+    return out
+
+
+def shop24_cvars(v):
+    for n_ in ("rd.Shoppers24", "rd.Passers24", "rd.Carts24"): crowd24_cvar(n_, v)
+
+
+def shop24_angle(a, b):
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def shop24_box_gap(p, c):
+    """a point's distance from a cart's box (its middle, its way's yaw, half length and width), on the ground"""
+    yr = math.radians(c["yaw"]); dx, dy = p.x - c["at"].x, p.y - c["at"].y
+    al = dx * math.cos(yr) + dy * math.sin(yr); ac = -dx * math.sin(yr) + dy * math.cos(yr)
+    gx = max(abs(al) - c["half_l"], 0.0); gy = max(abs(ac) - c["half_w"], 0.0)
+    return math.hypot(gx, gy), al, ac
+
+
+def shop24_queues(res, heaven):
+    """the stands' queues at 11:00 (the crowd made again: the hour's shoppers at their places at once): 1 to 3 queued at each stand with
+    places, each facing its counter (within 50 degrees of the way to its keeper), the first haggling on its Talk clip; over 40 s some leave
+    with a thing in hand (held within 30 cm of the fist), fading out past the square's edge, and new ones come; the raised calls; F from
+    before each stand's counter names the stand"""
+    g = G["gen"]; ok = True
+    s = shop24(); res["counts_start"] = s["shop"]
+    st = [x for x in s["stall"]]
+    res["stalls"] = [{"i": x["i"], "want": x["want"], "places": x["places"], "queued": x["queued"]} for x in st]
+    by = {}
+    haggling = {}
+    # (5 s of samples: each stand's queue and its first's clip)
+    t0 = time.time(); counts = {}
+    while time.time() - t0 < 6.0:
+        yield from rwait(0.5)
+        s = shop24()
+        for x in s["stall"]: counts.setdefault(x["i"], []).append(x["queued"])
+        for m in s["member"]:
+            if m["kind"] != 1: continue
+            if m["shop"] == 3 and m["slot"] == 0 and m["clip"] == 2 and "-" != m["asset"]: haggling[m["stall"]] = m["asset"]
+            by[m["id"]] = m
+    stalls = {x["i"]: x for x in s["stall"]}
+    bad = []
+    for i, x in stalls.items():
+        if x["places"] == 0: continue
+        q = max(counts.get(i, [0]))
+        if not (1 <= q <= 3): bad.append({"stall": i, "queued_max": q, "want": x["want"], "places": x["places"]})
+    res["queues_bad"] = bad; res["stalls_no_places"] = sum(1 for x in stalls.values() if x["places"] == 0)
+    res["haggling_on_talk"] = {str(k): v for k, v in list(haggling.items())[:12]}
+    # (facing: every queued one standing at its place within 50 degrees of the way to its keeper)
+    facing = []; n_q = 0
+    for m in s["member"]:
+        if m["kind"] != 1 or m["shop"] not in (2, 3) or m["stall"] not in stalls: continue
+        k = stalls[m["stall"]]["keeper"]; want = math.degrees(math.atan2(k.y - m["at"].y, k.x - m["at"].x)); n_q += 1
+        if shop24_angle(m["yaw"], want) > 50.0: facing.append({"id": m["id"], "stall": m["stall"], "slot": m["slot"], "yaw": round(m["yaw"]), "to_keeper": round(want)})
+    res["queued_standing"] = n_q; res["facing_off"] = facing[:8]
+    with_places = sum(1 for x in stalls.values() if x["places"] > 0)
+    q_ok = not bad and with_places >= 8 and res["stalls_no_places"] <= 4 and not facing and len(haggling) >= max(1, with_places // 2)
+    res["queues_ok"] = q_ok; ok = ok and q_ok
+    # ---- 40 s: some leave holding a thing, new ones come, the calls (her by the first stand: within 12 m of its haggler)
+    first = min(stalls.values(), key=lambda x: x["i"]) if stalls else None
+    if first:
+        yr = math.radians(first["yaw"]); put(V(first["at"].x + math.cos(yr) * 500.0, first["at"].y + math.sin(yr) * 500.0, 0), yaw=first["yaw"] + 180.0, z=0.0); stop21()
+    c0 = shop24()["shop"]; held_seen = []; gone_off = 0; last = {}; t0 = time.time()
+    while time.time() - t0 < 40.0:
+        yield from rwait(0.5)
+        s = shop24()
+        ids = set()
+        for m in s["member"]:
+            if m["kind"] != 1: continue
+            ids.add(m["id"]); last[m["id"]] = m
+            if m["shop"] == 4 and m["held"] != "-" and m["fade"] > 0.6 and not m["hidden"] and m["band"] <= 1:
+                held_seen.append(round(math.dist((m["held_at"].x, m["held_at"].y, m["held_at"].z), (m["fist"].x, m["fist"].y, m["fist"].z)), 1))
+        for i_, m in list(last.items()):
+            if i_ not in ids:
+                if m["shop"] == 4 and str(g.crowd_point_why24(m["at"], 0.0)) == "off the square": gone_off += 1
+                last.pop(i_)
+    c1 = shop24()["shop"]
+    res["forty_s"] = {"joined": c1.get("joined", 0) - c0.get("joined", 0), "left": c1.get("left", 0) - c0.get("left", 0),
+                      "left_holding": c1.get("left_holding", 0) - c0.get("left_holding", 0), "held_to_fist_cm": sorted(held_seen)[-6:],
+                      "gone_off_the_square": gone_off, "calls": c1.get("calls", 0) - c0.get("calls", 0), "shown": c1.get("shown", 0) - c0.get("shown", 0),
+                      "silent": c1.get("silent", 0) - c0.get("silent", 0)}
+    f = res["forty_s"]
+    want_held = "Shop24.Bag" if heaven else None
+    res["held_names"] = sorted({m["held"] for m in last.values() if m["held"] != "-"})
+    churn_ok = (f["left_holding"] >= 1 and f["joined"] >= 1 and held_seen and max(held_seen) <= 30.0 and f["calls"] >= 1 and f["shown"] >= 1
+                and (want_held is None or all(h == want_held for h in res["held_names"])))
+    res["churn_ok"] = churn_ok; ok = ok and churn_ok
+    # ---- F before each stand's counter names it (the queue beside, never F's)
+    said = []
+    for x in stalls.values():
+        yr = math.radians(x["yaw"]); sx, sy = -math.sin(yr), math.cos(yr)
+        p_ = V(x["at"].x + math.cos(yr) * 185.0 - sx * 15.0, x["at"].y + math.sin(yr) * 185.0 - sy * 15.0, 0)
+        put(p_, yaw=x["yaw"] + 180.0, z=0.0); stop21(); yield from rwait(0.3)
+        d_ = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        said.append({"stall": x["i"], "said": d_[:60], "ok": "trade" in d_.lower() or "stand" in d_.lower() or "stall" in d_.lower() or "kiosk" in d_.lower()})
+    res["f_at_stands"] = said
+    f_ok = bool(said) and all(x["ok"] for x in said)
+    res["f_ok"] = f_ok; ok = ok and f_ok
+    return ok
+
+
+def step_shoppers24():
+    """the list of 2026-12-05, PR 7: "Have 1-3 customers queue at each stand, haggle (talk clips, a raised voice now and then), then leave with
+    a sack or basket in hand. Traffic from the gate to the castle and from the cross road to the trades: porters with sacks on their shoulders,
+    a cart or two crawling through the crowd, a rider leading a horse": Brokenspire's square at 11:00: the queues (shop24_queues); porters
+    forced: on SackCarry, the sack on the shoulder (held 120 to 190 cm over its feet), walking 3 m or more; a cart forced along the main road:
+    moving 10 m or more at 40 to 160 cm/s, its animal before it, no member within 60 cm of its box (the game's and the test's measure), those
+    on its way moved aside; the rider forced and followed: the fist within 40 cm of the bit, the horse beside (2.5 m), both walking; the
+    containers the same with rd.Shoppers24 / Passers24 / Carts24 0 and 1; a picture"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        g.rebuild_crowd24()
+        counts = g.get_editor_property("crowd_counts24")
+        res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+        yield from rwait(2.0)
+        res["shop_start"] = shop24()["shop"]
+        ok = yield from shop24_queues(res, False)
+        # ---- porters: the sack on the shoulder, on SackCarry, walking
+        por = {"forced": [bool(g.force_shop_passer24(2)), bool(g.force_shop_passer24(2))]}
+        first_at = {}; seen = {}; t0 = time.time()
+        while time.time() - t0 < 14.0:
+            yield from rwait(0.5)
+            for m in shop24()["member"]:
+                if m["kind"] != 2: continue
+                first_at.setdefault(m["id"], m["at"])
+                if m["fade"] < 0.9: continue
+                if (not m["hidden"]) and m["band"] <= 1 and m["held"] == "Shop24.Shoulder":
+                    put(V(m["at"].x + 600.0, m["at"].y, 0), yaw=180.0, z=0.0); stop21()
+                seen[m["id"]] = {"asset": m["asset"], "held": m["held"], "held_over_feet": round(m["held_at"].z - m["at"].z) if m["held"] != "-" else None,
+                                 "moved": round(dist2(m["at"], first_at[m["id"]])), "band": m["band"]}
+        por["seen"] = seen
+        por_ok = bool(seen) and all("SackCarry" in v["asset"] and v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190
+                                   and v["moved"] >= 300 for v in seen.values())
+        res["porters"] = por; res["porters_ok"] = por_ok; ok = ok and por_ok
+        # ---- a cart along the main road (time doubled)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        made = False
+        for k in range(3):
+            made = bool(g.force_shop_cart24())
+            if made: break
+            yield from rwait(1.0)
+        cart = {"made": made, "speeds": [], "py_min_gap": 1e9, "in_way": 0}
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 2.0)
+        try:
+            t0 = time.time(); cid = None
+            while made and time.time() - t0 < 70.0:
+                yield from rwait(0.25)
+                s = shop24()
+                cs = [c for c in s["cart"] if cid is None or c["id"] == cid]
+                if not cs:
+                    if cid is not None: break
+                    continue
+                c = cs[-1]; cid = c["id"]
+                # (her beside its way, the camera on it: ahead of it 8 m and 6 m aside)
+                yr = math.radians(c["yaw"])
+                put(V(c["at"].x + math.cos(yr) * 800.0 - math.sin(yr) * 600.0, c["at"].y + math.sin(yr) * 800.0 + math.cos(yr) * 600.0, 0), yaw=c["yaw"] + 140.0, z=0.0); stop21()
+                if c["moving"]: cart["speeds"].append(round(c["speed"]))
+                cart["last"] = c
+                for m in crowd24_members() + s["member"]:
+                    if m["fade"] < 0.5 or m.get("hidden"): continue
+                    gp, al, ac = shop24_box_gap(m["at"], c)
+                    cart["py_min_gap"] = min(cart["py_min_gap"], gp)
+                    if 0 < al < c["half_l"] + 400 and abs(ac) < c["half_w"] + 90: cart["in_way"] += 1
+                if "animal_ok" not in cart:
+                    a_ = c["animal_at"]; along = (a_.x - c["at"].x) * math.cos(yr) + (a_.y - c["at"].y) * math.sin(yr)
+                    cart["animal_ok"] = along > c["half_l"]; cart["animal"] = c["animal"]; cart["animal_ahead_cm"] = round(along)
+        finally:
+            unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        sp = sorted(cart["speeds"]); last = cart.get("last", {})
+        cart["speed_median"] = sp[len(sp) // 2] if sp else None
+        cart["moved"] = last.get("moved"); cart["game_min_gap"] = last.get("min_gap"); cart["pushed"] = last.get("pushed"); cart["why_last"] = last.get("why")
+        cart["py_min_gap"] = round(cart["py_min_gap"], 1)
+        cart_ok = (made and (cart["moved"] or 0) >= 1000 and cart["speed_median"] is not None and 40 <= cart["speed_median"] <= 160 and cart.get("animal_ok")
+                   and cart["py_min_gap"] >= 60.0 and (cart["game_min_gap"] is None or cart["game_min_gap"] < 0 or cart["game_min_gap"] >= 60.0))
+        res["cart"] = {k: v for k, v in cart.items() if k != "speeds"}; res["cart_ok"] = cart_ok; ok = ok and cart_ok
+        # ---- the rider leading the horse, followed
+        rid = {"forced": bool(g.force_shop_passer24(3)), "samples": 0, "fist_bit_cm": [], "horse_cm": [], "moved": 0.0}
+        first = None; t0 = time.time()
+        while rid["forced"] and time.time() - t0 < 25.0:
+            yield from rwait(0.5)
+            ms = [m for m in shop24()["member"] if m["kind"] == 3]
+            if not ms: 
+                if first is not None: break
+                continue
+            m = ms[-1]
+            if first is None: first = m["at"]
+            rid["moved"] = round(dist2(m["at"], first))
+            yr = math.radians(m["yaw"])
+            put(V(m["at"].x - math.sin(yr) * 700.0, m["at"].y + math.cos(yr) * 700.0, 0), yaw=m["yaw"] - 90.0, z=0.0); stop21()
+            if m["fade"] < 0.95 or m["band"] > 0 or m["hidden"] or (m["bit"].x == 0.0 and m["bit"].y == 0.0): continue
+            rid["samples"] += 1
+            rid["fist_bit_cm"].append(round(math.dist((m["fist"].x, m["fist"].y, m["fist"].z), (m["bit"].x, m["bit"].y, m["bit"].z)), 1))
+            rid["horse_cm"].append(round(dist2(m["horse"], m["at"])))
+            rid["asset"] = m["asset"]
+        rid_ok = rid["forced"] and rid["samples"] >= 4 and max(rid["fist_bit_cm"]) <= 40.0 and max(rid["horse_cm"]) <= 250 and rid["moved"] >= 500
+        res["rider"] = rid; res["rider_ok"] = rid_ok; ok = ok and rid_ok
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
+        shot_ = yield from shot_file19("shoppers24"); res["shot"] = bool(shot_)
+        res["shop_end"] = shop24()["shop"]
+        # ---- the town's containers built with the switches off and on
+        seed0 = G["gi"].get_editor_property("town_seed")
+        shop24_cvars(0); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_off = crowd24_containers()
+        shop24_cvars(1); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = crowd24_containers()
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
+        ok = ok and res["containers"]["same"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        shop24_cvars(1)
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("shoppers24", ok and "error" not in res, **res)
+
+
+def step_shoppers24h():
+    """the same in Heaven: the kiosks' queues, the shoppers leaving with shopping bags (Shop24.Bag); a delivery trolley pushed across the square
+    (its hand truck and crate before its pusher, walking); no carts, porters or riders (forced: refused, none made); the containers the same
+    with the switches 0 and 1; a picture"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        yield from to_town("Heaven"); refresh(); g = G["gen"]
+        shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        g.rebuild_crowd24()
+        counts = g.get_editor_property("crowd_counts24")
+        res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+        yield from rwait(2.0)
+        ok = yield from shop24_queues(res, True)
+        # ---- the trolley
+        tr = {"forced": bool(g.force_shop_passer24(4)), "moved": 0}
+        first = None; t0 = time.time()
+        while tr["forced"] and time.time() - t0 < 15.0:
+            yield from rwait(0.5)
+            ms = [m for m in shop24()["member"] if m["kind"] == 4]
+            if not ms: continue
+            m = ms[-1]
+            if first is None: first = m["at"]
+            tr["moved"] = round(dist2(m["at"], first))
+        trolleys = [a_ for a_ in GS.get_all_actors_of_class(G["w"], unreal.RDCrowd24)]
+        tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.get_static_mesh() and "Truck" in c_.get_static_mesh().get_name().replace("truck", "Truck"))
+        tr_ok = tr["forced"] and tr["moved"] >= 300
+        res["trolley"] = tr; res["trolley_ok"] = tr_ok; ok = ok and tr_ok
+        # ---- none of the medieval passers
+        refused = {"cart": bool(g.force_shop_cart24()), "porter": bool(g.force_shop_passer24(2)), "rider": bool(g.force_shop_passer24(3))}
+        s = shop24()
+        res["heaven_refused"] = refused; res["heaven_counts"] = {k: s["shop"].get(k) for k in ("carts", "porters", "riders")}
+        none_ok = not any(refused.values()) and not s["cart"] and not any(m["kind"] in (2, 3) for m in s["member"])
+        res["no_carts_horses_ok"] = none_ok; ok = ok and none_ok
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
+        shot_ = yield from shot_file19("shoppers24h"); res["shot"] = bool(shot_)
+        shop24_cvars(0); yield from rwait(1.0); c_off = crowd24_containers()
+        shop24_cvars(1); yield from rwait(1.0); c_on = crowd24_containers()
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
+        ok = ok and res["containers"]["same"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        shop24_cvars(1)
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("shoppers24h", ok and "error" not in res, **res)
+
+
+STEPS.update({"shoppers24": step_shoppers24, "shoppers24h": step_shoppers24h})

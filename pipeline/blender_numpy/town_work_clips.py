@@ -96,7 +96,16 @@ The list of 2026-12-05, PR 8 (things happening in the squares; imported by 963 c
   Stocks     4.0 s: bent forward at the hips, head and wrists through a pillory's board before her (the head up, looking out), shifting
              her weight; neck_point_root (the board's hole)
   Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
-  SourceArt/brokenspire/work_clips/events24 only=Clap,Juggle,Lute,Breathe,RingBell,Throw,Stocks writefbx"""
+  SourceArt/brokenspire/work_clips/events24 only=Clap,Juggle,Lute,Breathe,RingBell,Throw,Stocks writefbx
+The list of 2026-12-05, PR 7 (shoppers and passers-through; imported by 963 clips_shop), its own out_dir:
+  SackCarry  MM_Walk_Fwd's length: the walk's body exactly (in place), a sack lying front to back over her right shoulder (its axis SACK_R
+             over the shoulder's highest skin), the right hand up on its front end (SACK_GRIP from its middle); the left arm as walked;
+             socket_sack_spine_05 (the sack's axis along Z) and socket_carry_hand_r (the walk's frame 0: a shopper's sack, basket or bag
+             hung from the right palm, as the bucket)
+  LeadWalk   MM_Walk_Fwd's length: the walk's body exactly, the right fist out to her right and forward (LEAD_HAND: round a lead rope under
+             a led horse's bit); lead_fist_root (the game puts the bit over it)
+  Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
+  SourceArt/brokenspire/work_clips/shop24 only=SackCarry,LeadWalk writefbx"""
 import json, math, os, sys
 import bpy
 import numpy as np
@@ -2294,6 +2303,98 @@ def make_carry_(B, name, base, length_frames, at=None, half=None):
     return Ws, info, extra, summary, {"tray": sk}
 
 
+# ---- the list of 2026-12-05, PR 7: a sack on the shoulder (SackCarry) and a horse led by its rope (LeadWalk), on the walk's body
+SACK_R, SACK_L = 13.0, 62.0                 # the sack's half thickness and its length (cm), lying front to back over her right shoulder
+SACK_GRIP = (3.0, 16.0, -18.0)               # the right wrist from the sack's middle (her right, forward, up): under its front half, holding it up
+SACK_OVER = 18.0                             # the sack's axis over the shoulder joint, and SACK_OUT out from it (the collar's top read 158 cm,
+SACK_OUT = 5.0                               # 13 over the joint: the sack beside her head; the shoulder's skin is about 8 over the joint)
+LEAD_HAND = (40.0, 26.0, 142.0)              # the leading wrist (her right, forward, up): beside a led horse's head, under its bit
+
+
+def shoulder_top(B, W, side="r"):
+    """the highest skin over the upper arm's head (armature space) in pose W"""
+    set_world(B.arm, W); co = B.meter.coords()
+    ua = W[f"upperarm_{side}"].translation
+    sel = co[(np.abs(co[:, 0] - ua.x) < 6.0) & (np.abs(co[:, 1] - ua.y) < 6.0)]
+    return Vector((ua.x, ua.y, float(sel[:, 2].max()) if len(sel) else ua.z + 8.0))
+
+
+def walk_reach(B, side, target, pole, want, hands):
+    """the walk's frames as read (in place) with one arm (and its fingers) reaching target(i, W); the other bones the walk's own, frame
+    for frame; the loop closed as the tray's (a frame whose body is the first frame's takes the first frame's arm)"""
+    P = B.poser; base = B.walk; out = []
+    B.ctx["prev_arm"] = {}
+    for i, W in enumerate(base):
+        P.start(W); P.hands(hands)
+        P.reach(side, target(i, W), pole, want=want)
+        Wt = P.finish(); o = dict(W)
+        for b in B.side_bones[side]: o[b] = Wt[b]
+        for ik, b, rel in B.ctx["ik_follow"]:
+            if b == f"hand_{side}": o[ik] = Wt[ik]
+        out.append(o)
+    same = [i for i, W in enumerate(base) if i > 0 and max((W[b].translation - base[0][b].translation).length for b in CHAIN) < 0.01
+            and max(angdeg(W[b].to_quaternion(), base[0][b].to_quaternion()) for b in CHAIN) < 0.01]
+    for i in same: out[i] = out[0]
+    return out
+
+
+def make_sackcarry(B):
+    """a porter's walk: the walk's body exactly, a sack lying front to back over her right shoulder (its middle SACK_R over the shoulder's
+    highest skin), the right hand up on its front end holding it there; the left arm swinging as walked. Its socket on spine_05 (the sack
+    rides with the chest); and the bucket's way of carrying a thing in the right hand on the plain walk (socket_carry_hand_r: a shopper's
+    sack, basket or bag hung from the palm)"""
+    m = B.meter
+    W0 = B.walk[0]
+    top = shoulder_top(B, W0)
+    S0 = W0["upperarm_r"].translation + U * SACK_OVER + RT * SACK_OUT
+    ch0 = W0["spine_05"]; S_loc = ch0.inverted() @ S0
+    wr_loc = ch0.inverted() @ (S0 + from_her(*SACK_GRIP))
+    hands = fingers("r", 0.35, 0.3)
+    want = {"palm": (U * 0.8 - F * 0.35 - RT * 0.15).normalized()}
+    pole = C.D("r", 0.5, 0.1, -1.0)
+    Ws = walk_reach(B, "r", lambda i, W: W["spine_05"] @ wr_loc, pole, want, hands)
+    sk = socket(Ws[0], "spine_05", Ws[0]["spine_05"] @ S_loc, F, RT)
+    Ww = B.walk[0]; bp, bn = m.palm_at(Ww, "r")
+    info = {"socket_sack_spine_05": sk, "sack_middle_root": {"her": rnd(her(S0)), "ue": ue(S0)}, "sack_radius_cm": SACK_R, "sack_length_cm": SACK_L,
+            "shoulder_top_root": {"her": rnd(her(top)), "ue": ue(top)}, "wrist_from_sack_her": list(SACK_GRIP),
+            "socket_carry_hand_r": socket(Ww, "hand_r", bp + bn * 2.0, U, F),
+            "note": "the sack's axis along the socket's Z (front to back), its middle at the socket; socket_carry_hand_r: MM_Walk_Fwd's frame 0, a thing hung from the palm along -Z"}
+    def extra(i, W, co):
+        Ms = socket_world(W, sk); c = Ms.translation; z = (Ms.to_quaternion() @ Vector((0, 0, 1))).normalized()
+        p, nn = m.palm_at(W, "r")
+        d = p - c; along = d.dot(z); radial = (d - z * along).length
+        sh = W["upperarm_r"].translation
+        return {"palm_off_sack": radial - SACK_R, "palm_along": along, "sack_over_shoulder": (c - sh).dot(U)}
+    def summary(rows):
+        return {"palm_from_sack_skin_cm": rnd((min(r["palm_off_sack"] for r in rows), max(r["palm_off_sack"] for r in rows))),
+                "palm_along_sack_cm": rnd((min(r["palm_along"] for r in rows), max(r["palm_along"] for r in rows))),
+                "sack_middle_over_shoulder_joint_cm": rnd((min(r["sack_over_shoulder"] for r in rows), max(r["sack_over_shoulder"] for r in rows)))}
+    return Ws, info, extra, summary, {"sack": sk}
+
+
+def make_leadwalk(B):
+    """leading a horse: the walk's body exactly, the right fist out to her right and forward at LEAD_HAND (round the lead rope under the
+    horse's bit, the horse's head at her right shoulder), the left arm swinging as walked"""
+    m = B.meter
+    hands = fingers("r", 0.6, 0.6)
+    want = {"palm": (-RT * 0.55 - U * 0.65 + F * 0.1).normalized()}
+    pole = C.D("r", 1.0, -0.1, -0.7)
+    Ws = walk_reach(B, "r", lambda i, W: from_her(*LEAD_HAND), pole, want, hands)
+    loc_m, loc_h, d = calib_hole(B, "r", 0.6, 0.6)
+    g0 = Ws[0]["hand_r"] @ loc_m
+    info = {"lead_wrist_root": {"her": list(LEAD_HAND), "ue": ue(from_her(*LEAD_HAND))}, "lead_fist_root": {"her": rnd(her(g0)), "ue": ue(g0)},
+            "socket_rope_hand_r": socket(Ws[0], "hand_r", g0, U, F),
+            "note": "the lead rope through the fist's hole (lead_fist_root at frame 0); the game puts the horse's bit over the fist"}
+    def extra(i, W, co):
+        g = W["hand_r"] @ loc_m
+        return {"fist": g, "wrist": W["hand_r"].translation}
+    def summary(rows):
+        G = np.array([her(r["fist"]) for r in rows]); Wr = np.array([her(r["wrist"]) for r in rows])
+        return {"fist_her_cm": {"right": rnd((G[:, 0].min(), G[:, 0].max())), "forward": rnd((G[:, 1].min(), G[:, 1].max())), "up": rnd((G[:, 2].min(), G[:, 2].max()))},
+                "wrist_off_target_cm_max": round(float(np.max(np.linalg.norm(Wr - np.array(LEAD_HAND), axis=1))), 2)}
+    return Ws, info, extra, summary, {"lead": True}
+
+
 # ---- Talk (standing)
 def make_talk(B, base):
     ctx = B.ctx; P = B.poser
@@ -2584,6 +2685,14 @@ def previews(B, clips, props):
                 o = get("bell", "cyl", (6.0, -16.0, -4.0), COLS["iron"]); o.matrix_world = Mk
             if "produce" in pr:
                 o = get("produce", "ball", (4.5,), COLS["red"]); o.matrix_world = socket_world(W, pr["produce"])
+            # (the list of 2026-12-05, PR 7's clips)
+            if "sack" in pr:
+                Ms = socket_world(W, pr["sack"])
+                o = get("sack", "cyl", (SACK_R, -SACK_L / 2, SACK_L / 2), COLS["clay"]); o.matrix_world = Ms
+            if "lead" in pr:
+                pp, nn = B.meter.palm_at(W, "r")
+                o = get("rope", "cyl", (0.8, 0.0, 30.0), COLS["wood"]); o.matrix_world = frame_of(pp, (U * 0.8 + F * 0.3).normalized(), RT)
+                o = get("bit", "ball", (5.0,), COLS["red"]); o.matrix_world = Matrix.Translation(pp + (U * 0.8 + F * 0.3).normalized() * 22.0)
             if "stocks" in pr:
                 nk = pr["stocks"]
                 o = get("board", "box", (120.0, 6.0, 30.0), COLS["wood"]); o.matrix_world = Matrix.Translation(Vector((nk.x, nk.y - 6.0, nk.z)))
@@ -2802,10 +2911,14 @@ def main():
             mk = {"Clap": make_clap, "Juggle": make_juggle, "Lute": make_lute, "Breathe": make_breathe, "RingBell": make_bell, "Throw": make_throw}[name]
             Ws, info, extra, summ, pr = mk(B, base); info["idle_window"] = wi
         elif name == "Stocks": Ws, info, extra, summ, pr = make_stocks(B)
+        # (the list of 2026-12-05, PR 7's clips: the walk's body, one arm changed)
+        elif name in ("SackCarry", "LeadWalk"):
+            Ws, info, extra, summ, pr = (make_sackcarry if name == "SackCarry" else make_leadwalk)(B); info["source"] = walk_info
+            info["in_place"] = "the walk's root motion left out (the root at the origin): as MM_Walk_Fwd played with the root locked"
         rep, rows, frames = measure(B, name, Ws, extra, legs)
         if summ: rep.update(summ(rows))
         rep.update(info)
-        if name in ("CarryWalk", "CarryBoard"):
+        if name in ("CarryWalk", "CarryBoard", "SackCarry", "LeadWalk"):
             # the legs, pelvis, spine and head against the walk's own (frame for frame)
             Pw = [basis_of(arm, W) for W in walk]; worst = 0.0; worstp = 0.0
             for a, b in zip(frames, Pw):

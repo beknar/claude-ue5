@@ -5643,6 +5643,34 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void RebuildSquare24();
 	/** the last named roamer she slew (empty: none) */
 	FString LastRoamer24() const;
+
+	// ---- the list of 2026-12-05, PR 7 (RDList24g.cpp; rd.Shoppers24, rd.Passers24, rd.Carts24): shoppers queued at the square's stands and
+	// people passing through, members of the square's crowd (ARDCrowd24) of other kinds: lines and timers, no FSM
+	/** 963 shop: the draught and led animals (the Tripo horse first: led by a rider and drawing carts; then an ox, the pens' cow) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FRDTownAnimalDef> ShopAnimals24;
+	/** 963 shop: the horse's bit from its head bone (cm: ahead, aside, up; horse_seat.json's), its head bone's name */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector ShopHorseBit24 = FVector(48.5f, 6.f, -9.5f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FName ShopHorseHead24 = TEXT("head");
+	/** 963 clips_shop: the leading fist from the root (cm: forward, right, up; LeadWalk's lead_fist_root) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector ShopLeadFist24 = FVector(34.f, 36.f, 143.f);
+	/** 963 shop: the turn that sets Town.Cart's shafts toward its way (deg, measured on its mesh) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float ShopCartYaw24 = 0.f;
+	/** 963 shop: the raised calls ("haggle|<town, empty every town>|<line>"; Heaven's "haggle|Heaven|...") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FString> ShopLines24;
+	/** how long the first in a queue haggles (s); a cart's speed (cm/s); the quiet between carts and between passers (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D ShopHaggleSecs24 = FVector2D(8.f, 20.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float ShopCartSpeed24 = 100.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D ShopCartGap24 = FVector2D(45.f, 110.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D ShopPasserGap24 = FVector2D(10.f, 25.f);
+	/** tests: "stall|<i>|<trade>|<x>|<y>|<z>|<yaw>|<want>|<queued>|<places>|<keeper x>|<keeper y>|<served>", "member|<id>|<kind>|<shop step>|
+	 *  <stall>|<slot>|<state>|<clip>|<x>|<y>|<z>|<yaw>|<fade>|<held>|<held x>|<y>|<z>|<fist x>|<y>|<z>|<bit x>|<y>|<z>|<horse x>|<y>|<band>|
+	 *  <hidden>|<clip asset>", "cart|<id>|<x>|<y>|<z>|<yaw>|<speed now>|<half length>|<half width>|<moving>|<why>|<pushed>|<min gap>|<moved>|
+	 *  <animal>|<animal x>|<y>", "shop|<city>|<joined>|<left>|<left holding>|<calls>|<shown>|<silent>|<porters>|<riders>|<trolleys>|<carts>|
+	 *  <pushed>|<main road>|<cross mouths>|<trade doors>|<missing>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetShopLines24() const;
+	/** tests: a cart set going now along the main road; a passer of a kind (2 porter, 3 leader, 4 trolley) now; false: none can be here */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopCart24();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopPasser24(int32 Kind);
 };
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */

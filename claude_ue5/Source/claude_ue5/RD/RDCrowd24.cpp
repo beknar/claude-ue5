@@ -34,7 +34,7 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDCrowdCull24(TEXT("rd.CrowdCull24"), 1, TEXT("Past 45 m a crowd member behind a town building is not drawn (1), or drawn (0)"));
 	TAutoConsoleVariable<float> CVarRDCrowdMidRate24(TEXT("rd.CrowdMidRate24"), 1.f / 15.f, TEXT("The crowd's middle band's animation interval (s)"));
 	constexpr float RDC24Near = 1500.f, RDC24Mid = 3000.f, RDC24Far = 4500.f, RDC24Dormant = 15000.f, RDC24Fade = 1.5f;
-	constexpr int32 RDC24Caps = 8;
+	constexpr int32 RDC24Caps = 8, RDC24ShopCaps = 4;          // (the crowd's nearest 8; PR 7's shoppers and passers their own 4)
 	constexpr float RDC24CapReach = 600.f;
 	const FName RDC24Tag(TEXT("RDCrowd24"));
 
@@ -66,7 +66,7 @@ void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const F
 	Gen = InGen; Section = InSection; City = InCity; Looks = InLooks; Weights = InWeights; TownSeed = InSeed;
 	BornAt = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	if (InSection) InSection->CrowdPoints24(PStalls, PStallYaw, PWells, PMouths, PFree);
-	for (int32 K = 0; K < RDC24Caps; ++K)
+	for (int32 K = 0; K < RDC24Caps + RDC24ShopCaps; ++K)
 	{
 		UCapsuleComponent* C = NewObject<UCapsuleComponent>(this);
 		C->InitCapsuleSize(30.f, 85.f);
@@ -83,48 +83,55 @@ void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const F
 	}
 	UE_LOG(LogRDCrowd24, Log, TEXT("RDCROWD24 made for %s: %d looks, waypoints: %d stands, %d round the well, %d road mouths, %d free tiles; seed %u"),
 		*City, Looks.Num(), PStalls.Num(), PWells.Num(), PMouths.Num(), PFree.Num(), TownSeed);
+	ShopInit24();
 }
 
 void ARDCrowd24::Clear()
 {
 	for (FRDCrowdMember24& M : Members)
 	{
+		ShopGone24(M);
 		for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
 		if (M.Body) M.Body->DestroyComponent();
 	}
 	Members.Reset();
 	for (UInstancedStaticMeshComponent* I : Isms) if (I) I->ClearInstances();
+	ShopClear24();
 }
 
 // ------------------------------------------------------------------------------------------------ a member made and taken away
-bool ARDCrowd24::AddMember(float Now, bool bEdge)
+int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At, int32 ForceLook)
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
-	if (!G || !S || Looks.Num() == 0) return false;
+	if (!G || !S || Looks.Num() == 0) return -1;
 	FRDCrowdMember24 M;
-	M.Id = Made;
-	// (its look by the cities' weights)
+	M.Id = Made; M.Kind = Kind;
+	// (its look by the cities' weights; PR 7: a passer's the one asked for)
 	float Sum = 0.f; for (const float W : Weights) Sum += W;
 	float Pick = Rand01(M, 0x10u) * Sum;
 	int32 Li = 0;
 	for (int32 K = 0; K < Looks.Num(); ++K) { Pick -= Weights[K]; if (Pick <= 0.f) { Li = K; break; } Li = K; }
-	M.Look = Looks[Li];
+	M.Look = G->CrowdLooks24.IsValidIndex(ForceLook) ? ForceLook : Looks[Li];
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
-	if (!L.Mesh) { ++Made; return false; }
-	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another)
-	const TArray<FVector>& From = bEdge && PMouths.Num() > 0 ? PMouths : PFree.Num() > 0 ? PFree : PMouths;
-	if (From.Num() == 0) { ++Made; return false; }
-	bool bFound = false;
-	for (int32 Try = 0; Try < 8 && !bFound; ++Try)
+	if (!L.Mesh) { ++Made; return -1; }
+	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another; PR 7: where asked)
+	if (At) M.Pos = *At;
+	else
 	{
-		const FVector P = From[FMath::Min((int32)(Rand01(M, 0x20u) * From.Num()), From.Num() - 1)];
-		bool bNear = false;
-		for (const FRDCrowdMember24& O : Members) if (FVector::Dist2D(O.Pos, P) < 80.f) { bNear = true; break; }
-		if (bNear) continue;
-		M.Pos = P; bFound = true;
+		const TArray<FVector>& From = bEdge && PMouths.Num() > 0 ? PMouths : PFree.Num() > 0 ? PFree : PMouths;
+		if (From.Num() == 0) { ++Made; return -1; }
+		bool bFound = false;
+		for (int32 Try = 0; Try < 8 && !bFound; ++Try)
+		{
+			const FVector P = From[FMath::Min((int32)(Rand01(M, 0x20u) * From.Num()), From.Num() - 1)];
+			bool bNear = false;
+			for (const FRDCrowdMember24& O : Members) if (FVector::Dist2D(O.Pos, P) < 80.f) { bNear = true; break; }
+			if (bNear) continue;
+			M.Pos = P; bFound = true;
+		}
+		if (!bFound) { ++Made; return -1; }
 	}
 	++Made;
-	if (!bFound) return false;
 	M.Pos.Z = S->CrowdGroundZ24(FVector2D(M.Pos));
 	// (facing into the square)
 	const FVector Mid = PFree.Num() > 0 ? PFree[PFree.Num() / 2] : M.Pos + FVector(100, 0, 0);
@@ -176,15 +183,16 @@ bool ARDCrowd24::AddMember(float Now, bool bEdge)
 		if (Said.Get() != this) { Said = this; UE_LOG(LogRDCrowd24, Warning, TEXT("RDCROWD24 look %s has no faded copies (962 fade): it appears and goes at once"), *L.Name.ToString()); }
 	}
 	PlaceBody(M);
-	Members.Add(M);
-	ApplyBand(Members.Last(), 0);
-	return true;
+	const int32 Ix = Members.Add(M);
+	ApplyBand(Members[Ix], 0);
+	return Ix;
 }
 
 void ARDCrowd24::RemoveMember(int32 I)
 {
 	if (!Members.IsValidIndex(I)) return;
 	FRDCrowdMember24& M = Members[I];
+	ShopGone24(M);
 	if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
 	if (M.Body) M.Body->DestroyComponent();
@@ -211,12 +219,14 @@ void ARDCrowd24::SetClip(FRDCrowdMember24& M, int8 Clip)
 	const ARDDungeonGenerator* G = Gen.Get();
 	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
-	UAnimationAsset* A = Clip == 1 ? L.Walk.Get() : Clip == 2 ? L.Talk.Get() : Clip == 3 ? L.Clap.Get() : L.Idle.Get();
+	UAnimationAsset* A = Clip == 1 ? L.Walk.Get() : Clip == 2 ? L.Talk.Get() : Clip == 3 ? L.Clap.Get() : Clip == 4 ? L.SackCarry.Get() : Clip == 5 ? L.LeadWalk.Get() : L.Idle.Get();
+	if (!A && (Clip == 4 || Clip == 5)) { A = L.Walk; Clip = 1; }          // (PR 7: no carry or lead clip on this look: its plain walk)
 	if (!A) { A = L.Idle; Clip = 0; }
 	if (!A || M.Clip == Clip) return;
 	M.Clip = Clip;
 	M.Body->PlayAnimation(A, true);
-	M.Body->SetPlayRate(Clip == 1 ? M.Speed / FMath::Max(M.ClipSpeed, 1.f) : 1.f);
+	// (the walks (PR 7's carry and lead are the walk's body) played at the speed against the walk's ground speed)
+	M.Body->SetPlayRate(Clip == 1 || Clip == 4 || Clip == 5 ? M.Speed / FMath::Max(M.ClipSpeed, 1.f) : 1.f);
 }
 
 void ARDCrowd24::PlaceBody(FRDCrowdMember24& M)
@@ -274,7 +284,7 @@ bool ARDCrowd24::SendTo24(FRDCrowdMember24& M, FVector To, float Face, uint8 Goa
 	else if (!S->CrowdTilePath24(M.Pos, To, Way) || Way.Num() < 2) { ++LinesRefused; return false; }
 	for (FVector& P : Way) P.Z = S->CrowdGroundZ24(FVector2D(P));
 	M.Line = MoveTemp(Way); M.Seg = 0; M.Goal = Goal; M.FaceYaw = Face; M.State = 0;
-	SetClip(M, 1);
+	SetClip(M, WalkClip24(M));
 	++LinesMade;
 	return true;
 }
@@ -296,7 +306,7 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 		for (int32 I = 0; I < Members.Num(); ++I)
 		{
 			const FRDCrowdMember24& M = Members[I];
-			if (M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4) continue;
+			if (M.Kind != 0 || M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4) continue;          // (PR 7's shoppers and passers have their own way)
 			const float D = FVector::Dist2D(M.Pos, At);
 			if (D < Bd) { Bd = D; Best = I; }
 		}
@@ -345,6 +355,7 @@ int32 ARDCrowd24::Watching24(int32 Tag, TArray<FVector>* Where) const
 void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 {
 	M.Line.Reset(); M.Seg = 0;
+	if (M.Kind != 0) { ShopArrive24(M, Now); return; }          // (PR 7)
 	switch (M.Goal)
 	{
 	case 0: M.State = 1; M.Until = Now + FMath::Lerp(4.f, 12.f, Rand01(M, 0x40u)); SetClip(M, 0); break;          // (browsing a stand)
@@ -376,7 +387,7 @@ void ARDCrowd24::Tick(float Dt)
 		if (M.FadeDir != 0)
 		{
 			M.Fade = FMath::Clamp(M.Fade + M.FadeDir * Dt / RDC24Fade, 0.f, 1.f);
-			if (M.FadeDir > 0) ++FadingIn; else ++FadingOut;
+			if (M.Kind == 0) { if (M.FadeDir > 0) ++FadingIn; else ++FadingOut; }          // (the crowd's own: PR 7's come and go all day)
 			if (M.bFadeMats)
 			{
 				TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
@@ -386,7 +397,8 @@ void ARDCrowd24::Tick(float Dt)
 			else if (M.FadeDir < 0 && M.Fade <= 0.f) { RemoveMember(I); continue; }
 		}
 		if (bDormant) continue;
-		if (M.State == 0 && M.Line.Num() >= 2 && M.FadeDir >= 0)
+		// (PR 7: a passer or a leaving shopper walks on while it fades at its way's end; one stepped aside from a cart stands a moment)
+		if (M.State == 0 && M.Line.Num() >= 2 && (M.FadeDir >= 0 || M.Kind != 0) && Now >= M.AsideUntil)
 		{
 			const FVector To = M.Line[FMath::Min(M.Seg + 1, M.Line.Num() - 1)];
 			FVector D = To - M.Pos; D.Z = 0.f;
@@ -406,7 +418,9 @@ void ARDCrowd24::Tick(float Dt)
 		else if (M.State != 0) M.Yaw = FMath::FixedTurn(M.Yaw, M.FaceYaw, 180.f * Dt);
 		if (M.Band <= 2 || !M.bHidden) PlaceBody(M);
 		if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetWorldLocation(M.Pos + FVector(0, 0, 85.f));
+		if (M.Kind != 0) ShopPlace24(M, Dt);          // (PR 7: the horse, the trolley, the rope, the line over its head; a fade at its way's end)
 	}
+	if (!bDormant) ShopTick24(Dt, Now);          // (PR 7: the carts)
 	PassClock -= Dt;
 	if (PassClock <= 0.f) { PassClock = 0.2f; const double P0 = FPlatformTime::Seconds(); Pass(Now); PassMs = (FPlatformTime::Seconds() - P0) * 1000.0; }
 	BandClock -= Dt;
@@ -421,7 +435,7 @@ void ARDCrowd24::Pass(float Now)
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
 	Want = G->CrowdWant24(G->CrowdHour24());
-	int32 Live = 0; for (const FRDCrowdMember24& M : Members) if (M.FadeDir >= 0) ++Live;
+	int32 Live = 0; for (const FRDCrowdMember24& M : Members) if (M.FadeDir >= 0 && M.Kind == 0) ++Live;          // (PR 7's shoppers and passers are besides)
 	// (a load by day: the hour's number in a few seconds, where they stand; after that one at a time, at the edges)
 	const bool bCatchUp = Now - BornAt < 20.f;
 	const float Step = bCatchUp ? 0.12f : FMath::Max(CVarRDCrowdStep24.GetValueOnGameThread(), 0.05f);
@@ -430,13 +444,13 @@ void ARDCrowd24::Pass(float Now)
 		if (Live < Want)
 		{
 			const int32 N = bCatchUp ? 2 : 1;
-			for (int32 K = 0; K < N && Live < Want; ++K) if (AddMember(Now, !bCatchUp)) ++Live;
+			for (int32 K = 0; K < N && Live < Want; ++K) if (AddMember(Now, !bCatchUp) >= 0) ++Live;
 			ChangeAt = Now + Step;
 		}
 		else if (Live > Want)
 		{
 			// (one goes where it stands: the one a hash of the moment picks)
-			TArray<int32> C; for (int32 I = 0; I < Members.Num(); ++I) if (Members[I].FadeDir >= 0) C.Add(I);
+			TArray<int32> C; for (int32 I = 0; I < Members.Num(); ++I) if (Members[I].FadeDir >= 0 && Members[I].Kind == 0) C.Add(I);
 			if (C.Num() > 0)
 			{
 				FRDCrowdMember24& M = Members[C[HashCombine(TownSeed, (uint32)(Now * 10.f)) % C.Num()]];
@@ -458,6 +472,7 @@ void ARDCrowd24::Pass(float Now)
 	for (FRDCrowdMember24& M : Members)
 	{
 		if (bDormant || Lines >= 8) break;
+		if (M.Kind != 0) continue;          // (PR 7's: ShopPass24)
 		// (PR 8: an onlooker claps a while and stops a while; its time up, it drifts off as any other)
 		if (M.State == 4 && Now < M.Until)
 		{
@@ -469,6 +484,7 @@ void ARDCrowd24::Pass(float Now)
 		++Lines;
 		if (!MakeLine(M, Now)) { M.State = 3; M.Until = Now + FMath::Lerp(2.f, 4.f, Rand01(M, 0x50u)); SetClip(M, 0); }
 	}
+	if (!bDormant) ShopPass24(Now);          // (PR 7: the queues, the passers, the carts' coming)
 }
 
 // ------------------------------------------------------------------------------------------------ the bands (four times a second)
@@ -524,7 +540,8 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 	const ARDDungeonGenerator* G = Gen.Get();
 	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
-	const bool bPoses = CVarRDCrowdInst24.GetValueOnGameThread() != 0 && L.Poses.Num() >= 2 && L.Poses[0] && L.Poses[1];
+	// (PR 7's members carry things, lead horses and push trolleys: never drawn as a bare pre-posed copy)
+	const bool bPoses = M.Kind == 0 && CVarRDCrowdInst24.GetValueOnGameThread() != 0 && L.Poses.Num() >= 2 && L.Poses[0] && L.Poses[1];
 	const bool bCull = CVarRDCrowdCull24.GetValueOnGameThread() != 0 && M.bBlocked;
 	// (the skinned body drawn: near to far; past 45 m only with no copies and nothing in the way; a fading one stays skinned)
 	const bool bSkin = B <= 2 || (B == 3 && (!bPoses || M.FadeDir != 0) && !bCull);
@@ -579,7 +596,7 @@ void ARDCrowd24::BandPass(float Now)
 		FadedNow += N_;
 		if (M.FadeDir == 0) { FadedNowSteady += N_; if (N_ > 0) RestoreLook(M); }          // (a steady one in copies: its own put back, counted)
 	}
-	TArray<TPair<float, int32>> Near, ForCaps;
+	TArray<TPair<float, int32>> Near, ForCaps, ForShopCaps;
 	for (int32 I = 0; I < Members.Num(); ++I)
 	{
 		FRDCrowdMember24& M = Members[I];
@@ -598,7 +615,8 @@ void ARDCrowd24::BandPass(float Now)
 		++Bands[FMath::Min<int32>(B, 4)];
 		if (B == 0) Near.Add(TPair<float, int32>(M.Dist, I));
 		const float Dh = FVector::Dist2D(M.Pos, HerAt);
-		if (!bDormant && Dh < RDC24CapReach && M.FadeDir >= 0) ForCaps.Add(TPair<float, int32>(Dh, I));
+		if (!bDormant && Dh < RDC24CapReach && M.FadeDir >= 0) (M.Kind == 0 ? ForCaps : ForShopCaps).Add(TPair<float, int32>(Dh, I));
+		if (M.Kind != 0) ShopBand24(M);          // (PR 7: the horse, trolley and rope shown and ticked as the body)
 	}
 	// ---- shadows for the nearest few
 	Near.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B_) { return A.Key < B_.Key; });
@@ -619,14 +637,18 @@ void ARDCrowd24::BandPass(float Now)
 	}
 	// ---- the capsules on the nearest within 6 m of her
 	ForCaps.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B_) { return A.Key < B_.Key; });
+	ForShopCaps.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B_) { return A.Key < B_.Key; });
 	for (FRDCrowdMember24& M : Members) M.Capsule = -1;
 	for (int32 K = 0; K < Capsules.Num(); ++K)
 	{
 		UCapsuleComponent* C = Capsules[K];
 		if (!C) continue;
-		if (K < ForCaps.Num())
+		// (the first RDC24Caps for the crowd's nearest, the rest for PR 7's shoppers and passers)
+		const TArray<TPair<float, int32>>& Pool = K < RDC24Caps ? ForCaps : ForShopCaps;
+		const int32 Kp = K < RDC24Caps ? K : K - RDC24Caps;
+		if (Kp < Pool.Num())
 		{
-			FRDCrowdMember24& M = Members[ForCaps[K].Value];
+			FRDCrowdMember24& M = Members[Pool[Kp].Value];
 			M.Capsule = K;
 			C->SetWorldLocation(M.Pos + FVector(0, 0, 85.f));
 			if (C->GetCollisionEnabled() != ECollisionEnabled::QueryOnly) C->SetCollisionEnabled(ECollisionEnabled::QueryOnly);

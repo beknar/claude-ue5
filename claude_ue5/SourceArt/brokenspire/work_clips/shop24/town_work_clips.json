@@ -1,0 +1,341 @@
+{
+ "fps": 30,
+ "skeleton_root": "root",
+ "frames_note": "frame count = length x 30 + 1; the last frame equals the first",
+ "axes": "her: (her right, forward, up) cm from the root; ue: UE component space (she faces +Y, her right is -X)",
+ "idle_source": {
+  "frames": 229,
+  "joint_rebuild_err_cm": 0.0001,
+  "root_travel_cm": 0.0,
+  "root_turn_rad_max": 0.0
+ },
+ "wrist_limits_deg": {
+  "flex": [
+   -50.0,
+   60.0
+  ],
+  "deviation": [
+   -30.0,
+   15.0
+  ],
+  "twist": [
+   -80.0,
+   80.0
+  ],
+  "twist_counted_from": {
+   "l": {
+    "deg_from_palm_in": 36.9,
+    "palm_her": [
+     0.67,
+     -0.09,
+     -0.73
+    ]
+   },
+   "r": {
+    "deg_from_palm_in": -36.7,
+    "palm_her": [
+     -0.67,
+     -0.09,
+     -0.73
+    ]
+   }
+  }
+ },
+ "clips": {
+  "SackCarry": {
+   "frames": 84,
+   "length_s": 2.7667,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.0,
+   "largest_step_deg": 25.52,
+   "largest_step_frame": 50,
+   "arm_loop_last_step_deg": 0.0,
+   "arm_largest_step_deg": 14.1,
+   "arm_largest_step_frame": 81,
+   "loop_last_step_bone": "pelvis",
+   "largest_step_bone": "ik_hand_l",
+   "wrist_over_max_deg": 1.6,
+   "arm_in_body_min_cm": -1.75,
+   "arm_in_body_frames": 26,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 66.89,
+    "foot_r": 55.9,
+    "ball_l": 81.52,
+    "ball_r": 74.43
+   },
+   "arm_in_legs_min_cm": -0.21,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    51,
+    8,
+    [
+     "lowerarm_l",
+     -1.7,
+     [
+      -14.4,
+      4.8,
+      113.9
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 10,
+    "l": [
+     2.4,
+     -4.8,
+     -17.8
+    ],
+    "r": [
+     -51.6,
+     -30.0,
+     66.6
+    ]
+   },
+   "palm_from_sack_skin_cm": [
+    1.22,
+    3.04
+   ],
+   "palm_along_sack_cm": [
+    15.49,
+    16.9
+   ],
+   "sack_middle_over_shoulder_joint_cm": [
+    16.3,
+    18.07
+   ],
+   "socket_sack_spine_05": {
+    "bone": "spine_05",
+    "location_ue": [
+     22.55,
+     -3.74,
+     23.67
+    ],
+    "x_axis_ue": [
+     0.0245,
+     0.0006,
+     0.9997
+    ],
+    "z_axis_ue": [
+     0.033,
+     0.9995,
+     -0.0014
+    ]
+   },
+   "sack_middle_root": {
+    "her": [
+     26.61,
+     -3.49,
+     161.44
+    ],
+    "ue": [
+     -26.61,
+     -3.49,
+     161.44
+    ]
+   },
+   "sack_radius_cm": 13.0,
+   "sack_length_cm": 62.0,
+   "shoulder_top_root": {
+    "her": [
+     21.61,
+     -3.49,
+     158.04
+    ],
+    "ue": [
+     -21.61,
+     -3.49,
+     158.04
+    ]
+   },
+   "wrist_from_sack_her": [
+    3.0,
+    16.0,
+    -18.0
+   ],
+   "socket_carry_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -5.92,
+     1.71,
+     0.43
+    ],
+    "x_axis_ue": [
+     -0.194,
+     -0.3424,
+     0.9193
+    ],
+    "z_axis_ue": [
+     0.9604,
+     -0.2574,
+     0.1068
+    ]
+   },
+   "note": "the sack's axis along the socket's Z (front to back), its middle at the socket; socket_carry_hand_r: MM_Walk_Fwd's frame 0, a thing hung from the palm along -Z",
+   "source": {
+    "frames": 84,
+    "joint_rebuild_err_cm": 0.0002,
+    "root_travel_cm": 65600.0,
+    "root_turn_rad_max": 0.0
+   },
+   "in_place": "the walk's root motion left out (the root at the origin): as MM_Walk_Fwd played with the root locked",
+   "body_vs_walk_deg_max": 0.0,
+   "body_vs_walk_cm_max": 0.00022,
+   "frames_vs_walk": [
+    84,
+    84
+   ]
+  },
+  "LeadWalk": {
+   "frames": 84,
+   "length_s": 2.7667,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.0,
+   "largest_step_deg": 25.52,
+   "largest_step_frame": 50,
+   "arm_loop_last_step_deg": 0.0,
+   "arm_largest_step_deg": 21.0,
+   "arm_largest_step_frame": 26,
+   "loop_last_step_bone": "pelvis",
+   "largest_step_bone": "hand_r",
+   "wrist_over_max_deg": 0.0,
+   "arm_in_body_min_cm": -1.75,
+   "arm_in_body_frames": 26,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 66.89,
+    "foot_r": 55.9,
+    "ball_l": 81.52,
+    "ball_r": 74.43
+   },
+   "arm_in_legs_min_cm": -0.21,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    51,
+    8,
+    [
+     "lowerarm_l",
+     -1.7,
+     [
+      -14.4,
+      4.8,
+      113.9
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 0,
+    "l": [
+     5.2,
+     -9.5,
+     -21.9
+    ],
+    "r": [
+     5.0,
+     0.0,
+     25.0
+    ]
+   },
+   "fist_her_cm": {
+    "right": [
+     35.67,
+     38.18
+    ],
+    "forward": [
+     33.99,
+     34.98
+    ],
+    "up": [
+     141.69,
+     143.6
+    ]
+   },
+   "wrist_off_target_cm_max": 0.0,
+   "lead_wrist_root": {
+    "her": [
+     40.0,
+     26.0,
+     142.0
+    ],
+    "ue": [
+     -40.0,
+     26.0,
+     142.0
+    ]
+   },
+   "lead_fist_root": {
+    "her": [
+     36.18,
+     34.3,
+     142.74
+    ],
+    "ue": [
+     -36.18,
+     34.3,
+     142.74
+    ]
+   },
+   "socket_rope_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -8.95,
+     1.89,
+     0.55
+    ],
+    "x_axis_ue": [
+     -0.9279,
+     0.1006,
+     -0.3589
+    ],
+    "z_axis_ue": [
+     -0.2463,
+     -0.8881,
+     0.388
+    ]
+   },
+   "note": "the lead rope through the fist's hole (lead_fist_root at frame 0); the game puts the horse's bit over the fist",
+   "source": {
+    "frames": 84,
+    "joint_rebuild_err_cm": 0.0002,
+    "root_travel_cm": 65600.0,
+    "root_turn_rad_max": 0.0
+   },
+   "in_place": "the walk's root motion left out (the root at the origin): as MM_Walk_Fwd played with the root locked",
+   "body_vs_walk_deg_max": 0.0,
+   "body_vs_walk_cm_max": 0.00022,
+   "frames_vs_walk": [
+    84,
+    84
+   ]
+  }
+ },
+ "fbx": "SK_Manny_Town_Work_Clips.fbx",
+ "fbx_check": {
+  "objects": [
+   "root"
+  ],
+  "armature": "root",
+  "units_x": 1.0,
+  "rest_joint_err_cm": 0.0003,
+  "rest_turn_err_deg": 0.1047,
+  "takes": {
+   "root|root|LeadWalk": [
+    1.0,
+    84.0
+   ],
+   "root|root|SackCarry": [
+    1.0,
+    84.0
+   ]
+  },
+  "frame_joint_err_cm": {
+   "SackCarry@0": 0.0,
+   "SackCarry@28": 0.0,
+   "SackCarry@83": 0.0,
+   "LeadWalk@0": 0.0,
+   "LeadWalk@28": 0.0,
+   "LeadWalk@83": 0.0
+  },
+  "manny_vs_made_rest_cm": 0.0
+ }
+}
