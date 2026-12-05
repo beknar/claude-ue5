@@ -259,6 +259,7 @@ void ARDPrisoner::Init(const FRDPrisonerDef& Def, const FVector& Doorway, const 
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->RegisterComponent();
 		C->SetLeaderPoseComponent(Body);
+		Parts24.Add(C);          // (the list of 2026-12-05: faded with the body)
 	}
 	IdleAnim = Def.Idle; WalkAnim = Def.Walk; ThanksAnim = Def.Thanks;
 	Speed = Def.WalkSpeed; ClipSpeed = FMath::Max(Def.WalkClipSpeed, 10.f);
@@ -304,6 +305,8 @@ void ARDPrisoner::Tick(float Dt)
 	}
 	if (State == 3)
 	{
+		// (the list of 2026-12-05: fades away where it stands, RDList24a.cpp; rd.Fade24 0 the shrink below)
+		if (TickFade24()) return;
 		// (fades: shrinks into the floor and is gone)
 		const float K = FMath::Clamp(1.f - StateTime / 1.2f, 0.f, 1.f);
 		SetActorScale3D(FVector(FMath::Max(K, 0.02f)));
@@ -480,6 +483,8 @@ ARDMonster* ARDDungeonGenerator::SpawnMonsterNamed(FName Kind, FVector At, int32
 
 bool ARDDungeonGenerator::PlaceBoss(int32 Tier)
 {
+	// (the list of 2026-12-05: one boss a tier, whichever way reaches here (the share, a restore, the debug open))
+	if (RDOneBoss24On() && HasTierBoss24(Tier)) { UE_LOG(LogRDMistward, Log, TEXT("RDBOSS tier %d: it has its boss already, none laid again"), Tier); return true; }
 	ARDSection* S = nullptr; int32 Room = -1;
 	if (!PickExploredRoom(Tier - 1, 1, S, Room)) { UE_LOG(LogRDMistward, Warning, TEXT("RDBOSS tier %d: no explored room of tier %d to set it in"), Tier, Tier - 1); return false; }
 	FEncounter E; E.Tier = Tier; E.bBoss = true; E.Section = S->Coord; E.Room = Room; E.At = S->GetRoomCenter(Room);
@@ -575,9 +580,11 @@ void ARDDungeonGenerator::RespawnEncounters(ARDSection* S)
 			const bool bFinalOne = bBoss && E.bFinal;
 			const FString Nm = Monsters[E.Kinds[I]].Title.IsEmpty() ? Monsters[E.Kinds[I]].Name.ToString() : Monsters[E.Kinds[I]].Title;
 			const float Hm = bBoss ? BossHealth * (bFinalOne ? FinalBossHealth : 1.f) : 1.f, Dm = bBoss ? BossDamage * (bFinalOne ? FinalBossDamage : 1.f) : 1.f;
+			// (the list of 2026-12-05: a throne room's usurper is titled as one, no tier's boss)
+			const bool bUsurper = bBoss && E.bThrone && RDOneBoss24On();
 			ARDMonster* M = SpawnMonsterKind(E.Kinds[I], E.Spots[I], E.Tier, Hm, Dm, bFinalOne ? FinalBossScale : (bBoss ? BossScale : 1.f),
-				bFinalOne ? FString::Printf(TEXT("FINAL BOSS  %s"), *Nm) : (bBoss ? FString::Printf(TEXT("BOSS  %s"), *Nm) : FString()));
-			if (M) { M->bBoss = bBoss; if (bFinalOne) M->MakeFinalBoss(FinalBossWaitScale); E.Live[I] = M; }
+				bFinalOne ? FString::Printf(TEXT("FINAL BOSS  %s"), *Nm) : bUsurper ? FString::Printf(TEXT("USURPER  %s"), *Nm) : (bBoss ? FString::Printf(TEXT("BOSS  %s"), *Nm) : FString()));
+			if (M) { M->bBoss = bBoss; M->bUsurper24 = bUsurper; if (bFinalOne) M->MakeFinalBoss(FinalBossWaitScale); E.Live[I] = M; }
 		}
 	}
 }
@@ -678,6 +685,9 @@ TArray<int32> ARDDungeonGenerator::GetPadDestinations() const
 	const URDCombatComponent* Pc = GetPlayerCombat();
 	for (const TPair<int32, FVector>& P : Pads)
 		if (P.Key > 1 && Pc && !TeleportRingOf(P.Key).IsNone() && Pc->GetItemCount(TeleportRingOf(P.Key)) > 0) Out.Add(P.Key);
+	// (the list of 2026-12-05: a slain boss's teleporter, BossPad24 + his tier, after the rings' tiers)
+	if (RDBossPort24On())
+		for (const TPair<int32, FVector>& B : BossPorts) if (IsTierBossSlain24(B.Key)) Out.Add(BossPad24 + B.Key);
 	Out.Sort();
 	return Out;
 }
@@ -712,7 +722,8 @@ FString ARDDungeonGenerator::DescribePadNear(const FVector& From) const
 	const TArray<int32> D = GetPadDestinations();
 	if (D.Num() == 0) return TEXT("teleporter: a tier's teleport ring takes you on");
 	const int32 Ch = D.Contains(PadChoice) ? PadChoice : D.Last();
-	return D.Num() > 1 ? FString::Printf(TEXT("teleport to tier %d    %s another tier"), Ch, *TripKeyName15()) : FString::Printf(TEXT("teleport to tier %d"), Ch);
+	const FString Where = Ch >= BossPad24 ? FString::Printf(TEXT("the boss of tier %d"), Ch - BossPad24) : FString::Printf(TEXT("tier %d"), Ch);
+	return D.Num() > 1 ? FString::Printf(TEXT("teleport to %s    %s another tier"), *Where, *TripKeyName15()) : FString::Printf(TEXT("teleport to %s"), *Where);
 }
 
 FString ARDDungeonGenerator::UsePadNear(const FVector& From)
@@ -734,7 +745,9 @@ FString ARDDungeonGenerator::UsePadNear(const FVector& From)
 	if (T > 1) { TeleportToTier(1); return TEXT("teleport"); }
 	const TArray<int32> D = GetPadDestinations();
 	if (D.Num() == 0) { Pc->ShowMessage(TEXT("The teleporter is dark: find a tier's teleport ring on its pad first")); return TEXT("pad"); }
-	TeleportToTier(D.Contains(PadChoice) ? PadChoice : D.Last());
+	const int32 Ch = D.Contains(PadChoice) ? PadChoice : D.Last();
+	if (Ch >= BossPad24) { TeleportToBossPort24(Ch - BossPad24); return TEXT("teleport"); }          // (the list of 2026-12-05)
+	TeleportToTier(Ch);
 	return TEXT("teleport");
 }
 
@@ -939,6 +952,7 @@ void ARDSection::PlacePad()
 	ARDTeleporter* T = W->SpawnActor<ARDTeleporter>(ARDTeleporter::StaticClass(), FTransform(At), Sp);
 	if (!T) return;
 	T->Init(Generator, Want, Want > 1 && !Generator->PadRingsTaken.Contains(Want));
+	T->SetRoomLight24(Generator->RoomRadius24(this, PadRoom, At));          // (the list of 2026-12-05: no light through the walls)
 	Generator->PadActors.Add(Want, T);
 	MistActors.Add(T);
 	UE_LOG(LogRDMistward, Log, TEXT("RDTELEPORT pad of tier %d in room %d of (%d,%d)"), Want, PadRoom, Coord.X, Coord.Y);

@@ -957,6 +957,7 @@ static const FLinearColor RDTacWire(0.30f, 0.95f, 1.f, 1.f);
 static const FLinearColor RDTacDoor(1.f, 0.90f, 0.50f, 1.f);
 static FLinearColor RDTacA(const FLinearColor& C, float A) { return FLinearColor(C.R, C.G, C.B, C.A * A); }
 static constexpr int32 RDEchoPing16 = -16;          // (a mark of its own, under the boss's and the others' kinds (7 on))
+static constexpr int32 RDUsurperMark24 = 25;        // (the list of 2026-12-05: a throne room's usurper, MistMark's crown)
 static constexpr int32 RDCaveExitMark23 = 24;       // (the list of 2026-12-03b: a cave's way out, MistMark's arch (7 on, above the stations' 20 to 23))
 
 UTexture2D* ARDHUD::GetSoftDisc()
@@ -1135,8 +1136,9 @@ void ARDHUD::GatherPois(TArray<FRDPoi>& Out, const FVector& L, float SenseDistan
 	for (const ARDDungeonGenerator::FEncounter& E : Gen->Encounters)
 	{
 		// (a boss while it lives, wherever it has gone)
+		// (the list of 2026-12-05: a throne room's usurper its own mark, a crown)
 		if (E.bBoss && E.Live.Num() > 0)
-			if (const ARDMonster* M = E.Live[0].Get(); M && !M->IsDead()) Out.Add({ FVector2D(M->GetActorLocation()), 7 });
+			if (const ARDMonster* M = E.Live[0].Get(); M && !M->IsDead()) Out.Add({ FVector2D(M->GetActorLocation()), (E.bThrone && RDOneBoss24On()) ? RDUsurperMark24 : 7 });
 		// (a guarded ring until she has it: its container opened, or the pile it lies in taken up)
 		if (!E.Ring.IsNone())
 		{
@@ -1216,6 +1218,26 @@ void ARDHUD::MistMark(int32 Kind, const FVector2D& S, float Sz)
 		DrawLine(S.X - R * 0.95f, S.Y + R * 0.75f, S.X + R * 0.95f, S.Y + R * 0.75f, Stone, FMath::Max(Sz * 0.22f, 1.f));
 		DrawLine(S.X, S.Y + R * 0.55f, S.X, S.Y - R * 0.05f, RDTacExit, FMath::Max(Sz * 0.2f, 1.f));
 		Triangle(S - FVector2D(0.f, R * 0.12f), R * 0.22f, RDTacExit);
+		break;
+	}
+	case RDUsurperMark24:
+	{
+		// (the list of 2026-12-05: the throne room's usurper, a gold crown of three points on a purple glow, a dark band under it)
+		static const FLinearColor Purple(0.62f, 0.22f, 0.85f, 1.f), Gold(1.f, 0.8f, 0.25f, 1.f), Band(0.25f, 0.08f, 0.1f, 1.f);
+		const float R = Sz * 1.3f;
+		SoftDot(S, R * 1.6f, RDTacA(Purple, 0.4f));
+		// (each part convex, fanned from its own middle: the band and three points)
+		auto Part = [&](std::initializer_list<FVector2D> Q)
+		{
+			TArray<FVector2D> V; FVector2D Mid(0.f, 0.f);
+			for (const FVector2D& X : Q) { V.Add(S + X * R); Mid += X; }
+			RDFan(this, S + Mid / (float)Q.size() * R, V, Gold, Gold);
+		};
+		Part({ { -0.8f, -0.05f }, { 0.8f, -0.05f }, { 0.8f, 0.45f }, { -0.8f, 0.45f } });
+		Part({ { -0.8f, -0.05f }, { -0.8f, -0.55f }, { -0.4f, -0.05f } });
+		Part({ { -0.4f, -0.05f }, { 0.f, -0.7f }, { 0.4f, -0.05f } });
+		Part({ { 0.4f, -0.05f }, { 0.8f, -0.55f }, { 0.8f, -0.05f } });
+		DrawLine(S.X - R * 0.85f, S.Y + R * 0.5f, S.X + R * 0.85f, S.Y + R * 0.5f, Band, FMath::Max(Sz * 0.35f, 1.f));
 		break;
 	}
 	case 12:
@@ -1611,14 +1633,16 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 		const bool bPrisonKey = Gen->PrisonerDefs.Num() > 0;
 		FVector ExAt23, ExRoom23;
 		const bool bExitKey23 = Gen->CaveExitMark23(ExAt23, ExRoom23);          // (the list of 2026-12-03b: a cave's way out)
+		const bool bUsurperKey24 = Gen->bBossEncounters && RDOneBoss24On() && Gen->HasUsurper24();          // (the list of 2026-12-05)
 		if (Gen->bBossEncounters || Gen->bRingGuards || Gen->bDropOnDeath || Gen->bTeleporters || Gen->Traps.Num() > 0 || Gen->bAllyMarkers || bPrisonKey || bExitKey23)
 		{
 			// (its lines from the bottom up: 23 a line over the 51 of the rim; 166 for five, as before)
 			const int32 Nk = (Gen->bBossEncounters ? 1 : 0) + (Gen->bRingGuards ? 1 : 0) + (Gen->bDropOnDeath ? 1 : 0) + (Gen->bTeleporters || Gen->bBossPorts ? 1 : 0)
-				+ (Gen->Traps.Num() > 0 && Gen->HeroFindsTraps() ? 1 : 0) + (Gen->bAllyMarkers ? 1 : 0) + (bPrisonKey ? 1 : 0) + (bExitKey23 ? 1 : 0);
+				+ (Gen->Traps.Num() > 0 && Gen->HeroFindsTraps() ? 1 : 0) + (Gen->bAllyMarkers ? 1 : 0) + (bPrisonKey ? 1 : 0) + (bExitKey23 ? 1 : 0) + (bUsurperKey24 ? 1 : 0);
 			float Y2 = B.Y - (51.f + 23.f * FMath::Max(Nk, 5)) * Sc; const float X2 = X + 250.f * Sc;
 			auto Key2 = [&](int32 Kind, const TCHAR* What) { MistMark(Kind, FVector2D(X2 + 6.f * Sc, Y2 + 8.f * Sc), 6.f * Sc); UI.Text(What, Ink, X2 + 24.f * Sc, Y2, Small, Sc); Y2 += 23.f * Sc; };
 			if (Gen->bBossEncounters) Key2(7, TEXT("a tier's boss"));
+			if (bUsurperKey24) Key2(RDUsurperMark24, TEXT("the usurper"));
 			if (Gen->bRingGuards) Key2(8, TEXT("a guarded ring"));
 			if (Gen->bDropOnDeath) Key2(9, TEXT("your dropped things"));
 			if (Gen->bTeleporters || Gen->bBossPorts) Key2(10, TEXT("teleporter"));

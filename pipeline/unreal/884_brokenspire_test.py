@@ -15188,3 +15188,81 @@ def step_sleep23():
 
 
 STEPS["sleep23"] = step_sleep23
+
+
+# ================================================================================================ the list of 2026-12-05 (docs/improvements24.txt), PR 1: the dungeon's fixes, in the town
+def hit_of24(a, b):
+    """a line's first blocking hit: (component, actor, distance cm, location) or None (868's)"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    if not (t and t[0]): return None
+    return (t[10], t[9], float(t[3]), t[4])
+
+
+def step_table24():
+    """the list of 2026-12-05: "the tables with food on them don't have a collision layer": her pushed at one of the town's prep tables with
+    food on it (962 table: the bare table's own triangles its collision) from a side with floor and room stops at its face (her middle kept
+    on her side of it), and a line at her waist meets the table; a picture"""
+    g = G["gen"]; res = {}; quiet(True); pawn = G["pawn"]
+    try:
+        pts = list(g.get_table_food_points()); res["tables"] = len(pts)
+        for p in pts[:10]:
+            c = V(p.x, p.y, p.z - 80.5)
+            for k in range(8):
+                a = math.radians(k * 45.0); d = V(math.cos(a), math.sin(a), 0.0)
+                stand = V(c.x + d.x * 170.0, c.y + d.y * 170.0, c.z)
+                fl = hit_of24(V(stand.x, stand.y, c.z + 200.0), V(stand.x, stand.y, c.z - 300.0))
+                if not fl or abs(fl[3].z - c.z) > 40.0: continue
+                line = hit_of24(V(stand.x, stand.y, c.z + 55.0), V(c.x, c.y, c.z + 55.0))
+                if not line or line[2] > 150.0: continue
+                comp = line[0]
+                mesh = comp.get_editor_property("static_mesh").get_name() if isinstance(comp, unreal.StaticMeshComponent) and comp.get_editor_property("static_mesh") else str(comp.get_name() if comp else None)
+                if "PrepTable" not in mesh: continue
+                put(V(stand.x, stand.y, fl[3].z), math.degrees(math.atan2(-d.y, -d.x))); pawn.get_movement_component().stop_movement_immediately()
+                yield from rwait(0.4)
+                L0 = pawn.get_actor_location()
+                if dist2(L0, stand) > 40.0: continue
+                t0 = time.time()
+                while time.time() - t0 < 2.5:
+                    pawn.add_movement_input(V(-d.x, -d.y, 0.0), 1.0); yield
+                L = pawn.get_actor_location()
+                along = (L.x - c.x) * d.x + (L.y - c.y) * d.y; face = 170.0 - line[2]
+                res.update({"table": [round(c.x), round(c.y), round(c.z)], "side_deg": k * 45, "mesh": mesh, "face_cm": round(face),
+                            "her_from_middle_cm": round(along), "moved_cm": round(dist2(L, L0)), "gap_cm": round(along - face)})
+                shot("table24", "1280x720"); yield from rwait(0.8)
+                break
+            if "gap_cm" in res: break
+        if "gap_cm" not in res: res["error"] = "no prep table with a free side found"
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    ok = "error" not in res and res.get("gap_cm", -999) >= 15 and res.get("her_from_middle_cm", -999) > 30
+    step_result("table24", ok, **res)
+
+
+def step_pad24():
+    """the list of 2026-12-05: the dungeons' pads' light casts shadows within its room (RD/RDList24a.cpp, rd.PadShadow24); the town's
+    Mistgate, circle and way-back arch (the same class, never given a room) keep theirs: no shadows, 7 m, no draw distance, also after
+    the pads' lights are set again"""
+    g = G["gen"]; res = {}
+    try:
+        def read():
+            out = []
+            for t in GS.get_all_actors_of_class(G["w"], unreal.RDTeleporter):
+                L = t.get_actor_location()
+                out.append({"at": [round(L.x), round(L.y)], "shadows": t.get_light_shadows24(), "radius": round(t.get_light_radius24()), "draw": round(t.get_light_draw_distance24())})
+            return out
+        res["teleporters"] = read()
+        res["refreshed"] = g.refresh_pad_lights24(); yield from rwait(0.3)
+        res["after_refresh"] = read()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    T = res.get("teleporters", []) + res.get("after_refresh", [])
+    ok = "error" not in res and len(res.get("teleporters", [])) >= 1 and all(not x["shadows"] and x["radius"] == 700 and x["draw"] == 0 for x in T)
+    step_result("pad24", ok, **res)
+
+
+STEPS.update({"table24": step_table24, "pad24": step_pad24})

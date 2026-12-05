@@ -175,6 +175,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FVector GetDoorLocation(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetDoorOpenAlpha(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") bool IsDoorCell(int32 Index) const;
+	/** the list of 2026-12-05 (RDList24a.cpp), tests: the doorways' leaves, "<door>|<partner>|<floor x>|<y>|<z>|<normal x>|<y>|<open alpha>|
+	 *  <target>|<leaf mesh>|<leaf component's name>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetDoorLines24() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FVector GetContainerLocation(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetContainerOpenAlpha(int32 Index) const;
 	/** the list of 2026-12-03, for the tests: the middle of a container's moving part (its lid or door) in the world, as it stands now */

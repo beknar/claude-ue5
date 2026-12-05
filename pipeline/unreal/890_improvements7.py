@@ -160,8 +160,16 @@ def signs():
 def bare_prep_table():
     """the kit's prep table with what lies on it taken off (the triangles over its top at 80 cm)"""
     dst = f"{D7}/SM_Kit_PrepTableBare"
+    def solid(sm):
+        # (the list of 2026-12-05: Geometry Script's copy has no simple shapes and the default trace flag, nothing a pawn meets: its own
+        # triangles are its collision, as the kit's table's are (962 table fixed the saved one))
+        bs = sm.get_editor_property("body_setup")
+        if bs and bs.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE:
+            sm.modify(); bs.modify(); bs.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+            eal.save_loaded_asset(sm, only_if_is_dirty=False)
+        return sm
     if eal.does_asset_exist(dst):
-        if unreal.load_asset(dst).get_bounding_box().max.z < 81.0: return unreal.load_asset(dst)
+        if unreal.load_asset(dst).get_bounding_box().max.z < 81.0: return solid(unreal.load_asset(dst))
         eal.delete_asset(dst)
     src = unreal.load_asset("/Game/Castle/Furniture/Kit/SM_Kit_PrepTable")
     dm = unreal.DynamicMesh()
@@ -177,8 +185,9 @@ def bare_prep_table():
     for i, s in enumerate(src.static_materials):
         if i < len(sm.static_materials): sm.set_material(i, s.material_interface)
     eal.save_loaded_asset(sm, only_if_is_dirty=False)
+    solid(sm)
     b0, b1 = src.get_bounding_box(), sm.get_bounding_box()
-    REPORT.append(f"the bare prep table: {round(b0.max.z)} cm high before, {round(b1.max.z)} after ({oc}, {oc2})")
+    REPORT.append(f"the bare prep table: {round(b0.max.z)} cm high before, {round(b1.max.z)} after ({oc}, {oc2}), its own triangles its collision")
     return sm
 
 

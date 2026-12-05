@@ -133,6 +133,14 @@ The list of 2026-11-10's first phase (914):
 The list of 2026-11-12's first phase (923, RD/RDList12.cpp):
   list12   rd.MapTeleport on the castle's tactical map: unrevealed, the pointer down and a strike made under the map; revealed,
            the pointer up and no strike; a click on another room's floor puts her on it, a click on a wall's top is refused
+The list of 2026-12-05 (docs/improvements24.txt), PR 1 (962, RD/RDList24a.cpp):
+  prison24 a freed prisoner fades where it stands (scale 1, its pixels in a depth picture of it alone from all to none in about 1.5 s)
+  doors24  the shut double doors fill the doorway's arch (lines 10 cm under the measured arch meet the leaves), open and shut
+  pad24    the hall pad's light casts shadows within its room: the floor behind a wall less blue than with rd.PadShadow24 0
+  bossport24 a slain tier boss's teleporter offered by the hall's tier pad; F puts her beside it
+  usurper24 tier 2 opened by the share, the debug open and a restore, PlaceBoss reached again: one tier boss and its mark, the
+           usurper's own mark and title, no slash, boss count or boss's gold for it
+  table24  pushed at a prep table with food she stops at its face
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -2135,7 +2143,9 @@ def step_rooms():
           and ga.get("traps", 0) >= 3 and ga.get("chests", 0) >= 1 and len(ga.get("chest_loot") or []) >= 3
           and va.get("locked_f") == "vault locked" and va.get("open_without_key") is False and va.get("key_chests") == 1 and va.get("key_room") != None and va.get("has_key") == 1 and not va.get("key_given_by_test")
           and va.get("f") == "vault" and va.get("open_with_key") and va.get("key_after") == 0 and va.get("vault_chests", 0) >= 1 and va.get("vault_loot")
-          and th.get("encounters", 0) >= 1 and th.get("alive") == 1 and th.get("usurper_uses") == 1 and len(th.get("slashes_given", [])) == 1)
+          # (the list of 2026-12-05: with rd.OneBoss24 the usurper is no tier's boss and gives no slash)
+          and th.get("encounters", 0) >= 1 and th.get("alive") == 1 and th.get("usurper_uses") == 1
+          and len(th.get("slashes_given", [])) == (0 if unreal.SystemLibrary.get_console_variable_int_value("rd.OneBoss24") else 1))
     step_result("rooms", ok, **res)
 
 def slash_trial(c, name, idx):
@@ -10224,6 +10234,365 @@ def step_caveexit23():
 
 
 STEPS["caveexit23"] = step_caveexit23
+
+
+# ================================================================================================ the list of 2026-12-05 (docs/improvements24.txt), PR 1: the dungeon's fixes
+def cvar24(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+def visit_rooms24(n=3):
+    """three rooms of the start set seen, then back in the great hall (a tier's boss stands in an explored room not hers)"""
+    g = G["gen"]; S0 = g.get_section(I2(0, 0)); hall = S0.room_at(g.get_start_room_center()); seen = 0
+    for ri in range(S0.get_num_rooms()):
+        if ri == hall or seen >= n or len(S0.get_room_free_tiles(ri)) < 6: continue
+        put(S0.get_room_center(ri), 0.0); yield from wait(0.5); seen += 1
+    put(g.get_start_room_center(), 0.0); yield from wait(1.0)
+def hit_of24(a, b, ignore=()):
+    """a line's first blocking hit: (component, actor, distance cm) or None"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]] + list(ignore), unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    if not (t and t[0]): return None
+    return (t[10], t[9], float(t[2]) * dist3(a, b), t[4])
+def floor_at24(p, up=200.0, down=400.0):
+    h = hit_of24(V(p.x, p.y, p.z + up), V(p.x, p.y, p.z - down))
+    return h[3].z if h else None
+def table_push24(points, tag):
+    """her pushed at a prep table (a table food point is its top's middle, 80.5 cm over its foot) from a side with floor and room: she must
+    stop before it (her middle kept on her side of the table's face) and a line at her waist meets the table"""
+    out = {"tables": len(points)}; pawn = G["pawn"]
+    for p in points[:6]:
+        c = V(p.x, p.y, p.z - 80.5)
+        for k in range(8):
+            a = math.radians(k * 45.0); d = V(math.cos(a), math.sin(a), 0.0)
+            stand = V(c.x + d.x * 170.0, c.y + d.y * 170.0, c.z)
+            fz = floor_at24(stand)
+            if fz is None or abs(fz - c.z) > 40.0: continue
+            line = hit_of24(V(stand.x, stand.y, c.z + 55.0), V(c.x, c.y, c.z + 55.0))
+            if not line or line[2] > 150.0: continue
+            comp = line[0]; mesh = comp.get_editor_property("static_mesh").get_name() if isinstance(comp, unreal.StaticMeshComponent) and comp.get_editor_property("static_mesh") else str(comp.get_name() if comp else None)
+            if "PrepTable" not in mesh: continue
+            put(V(stand.x, stand.y, fz), yaw=math.degrees(math.atan2(-d.y, -d.x))); pawn.get_movement_component().stop_movement_immediately()
+            yield from rwait(0.4)
+            L0 = pawn.get_actor_location()
+            if dist2(L0, stand) > 40.0: continue          # (pushed off where she was put: not a free spot)
+            face_d = line[2]          # (the table's face, cm from where she stood along the line)
+            t0 = time.time()
+            while time.time() - t0 < 2.5:
+                pawn.add_movement_input(V(-d.x, -d.y, 0.0), 1.0); yield
+            L = pawn.get_actor_location()
+            along = (L.x - c.x) * d.x + (L.y - c.y) * d.y          # (her middle from the table's middle, toward her side)
+            face = 170.0 - face_d          # (the table's face from its middle on her side)
+            out.update({"table": [round(c.x), round(c.y), round(c.z)], "side_deg": k * 45, "mesh": mesh, "face_cm": round(face), "her_from_middle_cm": round(along),
+                        "moved_cm": round(dist2(L, L0)), "gap_cm": round(along - face)})
+            shot(f"{tag}_table24", "1280x720"); yield from rwait(0.8)
+            return out
+    out["error"] = "no prep table with a free side found"
+    return out
+
+
+def step_prison24():
+    """the list of 2026-12-05: "when prisoners are freed, they should fade away instead of shrinking": a prisoner freed with F walks out of
+    its cell and fades where it stands (RD/RDList24a.cpp): its scale stays 1 all the while, its slots drawn in the faded copies (962 fade),
+    and the pixels its body covers in a depth picture of it alone fall from all to none over about 1.5 s; then it is hidden"""
+    c = yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    try:
+        res["fade_masters"] = len(g.get_editor_property("fade_masters24"))
+        def pick():
+            C_ = cells(); caged = [x for x in C_ if x["occ"] == 2 and not x["opened"]]
+            return next((x for x in C_ if x["occ"] == 1 and not x["opened"] and all(dist2(x["at"], y["at"]) >= 650 for y in caged)),
+                        next((x for x in C_ if x["occ"] == 1 and not x["opened"]), None))
+        pr = pick()
+        if not pr:
+            g.debug_open_tiers(2, False); yield from wait(0.5)
+            for s_ in (I2(1, 0), I2(-1, 0), I2(0, 1), I2(0, -1)):
+                if not g.is_section_generated(s_): g.generate_section_now(s_); yield from built(s_)
+            pr = pick()
+        if not pr: raise RuntimeError("no prisoner in a cell")
+        ps = [p for p in GS.get_all_actors_of_class(G["w"], unreal.RDPrisoner)]
+        p = min(ps, key=lambda a: dist2(a.get_actor_location(), pr["who_at"])) if ps else None
+        if not p or dist2(p.get_actor_location(), pr["who_at"]) > 80: raise RuntimeError("the prisoner's actor not found")
+        put(cell_gap(pr, 90), pr["yaw"] + 180); yield from wait(0.5)
+        res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location(), 260.0))
+        samples = []; base = None; t3 = None; t_end = None; t0 = time.time()
+        while time.time() - t0 < 25.0:
+            yield
+            try:
+                if not unreal.SystemLibrary.is_valid(p): break
+                st = p.state
+            except Exception: break
+            L = p.get_actor_location(); eye = V(L.x + 260.0, L.y + 60.0, L.z + 120.0); look = V(L.x, L.y, L.z + 90.0)
+            if st == 2 and base is None and time.time() - t0 > 1.0: base = g.capture_actor_pixels24(p, eye, look, 160)
+            if st == 3:
+                if t3 is None: t3 = time.time(); res["fade_slots"] = p.get_fade_slots24()
+                sc = p.get_actor_scale3d()
+                samples.append({"t": round(time.time() - t3, 2), "fade": round(p.get_fade24(), 3), "px": g.capture_actor_pixels24(p, eye, look, 160),
+                                "scale": round(min(sc.x, sc.y, sc.z), 3)})
+            if st >= 4: t_end = time.time(); res["state_end"] = st; break
+        res["base_px"] = base; res["samples"] = samples[::max(1, len(samples) // 16)]
+        res["fade_s"] = round(t_end - t3, 2) if t_end and t3 else None
+        res["min_scale"] = min((s_["scale"] for s_ in samples), default=None)
+        late = [s_ for s_ in samples if s_["fade"] <= 0.08]; mid_ = [s_ for s_ in samples if 0.35 <= s_["fade"] <= 0.65]
+        res["late_px"] = min((s_["px"] for s_ in late), default=None); res["mid_px"] = [s_["px"] for s_ in mid_][:4]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    ok = ("error" not in res and res.get("fade_masters", 0) > 0 and res.get("fade_slots", 0) > 0 and (res.get("base_px") or 0) > 300
+          and res.get("min_scale") is not None and res["min_scale"] >= 0.999 and res.get("late_px") is not None and res["late_px"] <= 0.03 * res["base_px"]
+          and res.get("fade_s") is not None and 1.2 <= res["fade_s"] <= 2.5)
+    step_result("prison24", ok, **res)
+
+
+def step_doors24():
+    """the list of 2026-12-05: "the doors in dungeons are not rounded at the top. these doors should also have a rounded top so they take up the
+    entire arch of an archway": the start set's shut double doors (962 doors' arched leaf): lines through the doorway at five places across
+    it, each 10 cm under the arch's underside as 962 measured it (DoorArch24), meet the door's leaves (none the void over a square leaf);
+    pushed, both leaves open (the middle line then clear) and shut again; a picture"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    try:
+        arch = [(v.x, v.y) for v in g.get_editor_property("door_arch24")]
+        res["arch_points"] = len(arch)
+        dl = g.get_editor_property("pieces").get(unreal.Name("DoorLeaf"))
+        res["leaf_mesh"] = dl.mesh.get_name() if dl and dl.mesh else None
+        if len(arch) < 10: raise RuntimeError("no arch measured (run 962 doors)")
+        u0 = min(a[0] for a in arch); u1 = max(a[0] for a in arch); half = (u1 - u0) / 2.0; um = (u0 + u1) / 2.0
+        def top(u): return min(arch, key=lambda a: abs(a[0] - u))[1]
+        res["arch"] = {"width": round(u1 - u0), "apex": max(a[1] for a in arch), "side": round(top(u0 + 4), 1)}
+        S = g.get_section(I2(0, 0)); D = [str(l).split("|") for l in S.get_door_lines24()]
+        res["doors"] = len(D)
+        pair = None
+        for d in D:
+            if int(d[1]) < 0 or float(d[7]) > 0.02: continue
+            mate = next((e for e in D if e[0] == d[1]), None)
+            if mate and float(mate[7]) <= 0.02: pair = (d, mate); break
+        if not pair: raise RuntimeError("no shut double door in the start set")
+        d, mate = pair; leaves = {d[10], mate[10]}
+        fl = V(float(d[2]), float(d[3]), float(d[4])); n = V(float(d[5]), float(d[6]), 0.0); side = V(-n.y, n.x, 0.0)
+        def through(u, z):
+            a = V(fl.x + n.x * 120 + side.x * u, fl.y + n.y * 120 + side.y * u, fl.z + z); b = V(fl.x - n.x * 120 + side.x * u, fl.y - n.y * 120 + side.y * u, fl.z + z)
+            h = hit_of24(a, b)
+            return {"u": round(u), "z": round(z), "hit": (h[0].get_name() if h and h[0] else None), "leaf": bool(h and h[0] and h[0].get_name() in leaves)}
+        lines_ = [through(f * half, top(um + f * half) - 10.0) for f in (-0.8, -0.4, 0.0, 0.4, 0.8)]
+        res["shut"] = lines_
+        put(V(fl.x + n.x * 400, fl.y + n.y * 400, fl.z), yaw=math.degrees(math.atan2(-n.y, -n.x))); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-5, yaw=math.degrees(math.atan2(-n.y, -n.x))))
+        yield from wait(0.5); shot("doors24_shut", "1280x720"); yield from rwait(0.8)
+        S.push_door(int(d[0]), V(fl.x + n.x * 200, fl.y + n.y * 200, fl.z)); yield from wait(2.0)
+        res["open_alpha"] = [round(S.get_door_open_alpha(int(d[0])), 2), round(S.get_door_open_alpha(int(mate[0])), 2)]
+        res["open_middle"] = through(0.0, 120.0)
+        shot("doors24_open", "1280x720"); yield from rwait(0.8)
+        S.push_door(int(d[0]), V(fl.x + n.x * 200, fl.y + n.y * 200, fl.z)); yield from wait(2.5)
+        res["shut_alpha"] = [round(S.get_door_open_alpha(int(d[0])), 2), round(S.get_door_open_alpha(int(mate[0])), 2)]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    ok = ("error" not in res and res.get("leaf_mesh") != "SM_Door_Crypt_leftdoor" and res["arch"]["apex"] - res["arch"]["side"] > 15
+          and all(x["leaf"] for x in res["shut"]) and min(res["open_alpha"]) > 0.9 and not res["open_middle"]["leaf"] and max(res["shut_alpha"]) < 0.05)
+    step_result("doors24", ok, **res)
+
+
+def step_pad24():
+    """the list of 2026-12-05: "the blue lights from teleporters will show up through solid walls and doors": the great hall's pad's light
+    casts shadows, its radius its room's at most 7 m, drawn to 30 m (GetPadLights24); a picture of the floor behind a wall within its
+    reach, her beyond the wall looking back at it (her body hidden): the floor's blue (b - (r + g) / 2, boxed where it projects) with
+    rd.PadShadow24 0 (the light as it was) and 1, the same place and camera: lower with the shadows"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True); pawn = G["pawn"]
+    try:
+        res["lights"] = [str(l) for l in g.get_pad_lights24()]
+        pads = {int(k): v for k, v in g.pads.items()}
+        if 1 not in pads: raise RuntimeError("no hall pad")
+        def wall_near(pc):
+            """a wall within the light's reach of a pad with floor behind it and room to stand beyond: (way, far face, floor spot, stand, cm)"""
+            L = V(pc.x, pc.y, pc.z + 120.0)
+            for k in range(24):
+                a = math.radians(k * 15.0); d = V(math.cos(a), math.sin(a), 0.0)
+                h = hit_of24(L, V(L.x + d.x * 700, L.y + d.y * 700, L.z))
+                if not h or h[2] < 200: continue
+                # (the wall's far face: a line back from 3 m past it)
+                past = V(h[3].x + d.x * 300, h[3].y + d.y * 300, L.z)
+                back = hit_of24(past, h[3])
+                if not back: continue
+                far = back[3]; thick = dist2(far, h[3])
+                if thick > 120: continue
+                beyond = V(far.x + d.x * 120, far.y + d.y * 120, pc.z)
+                fz = floor_at24(beyond)
+                if fz is None or abs(fz - pc.z) > 60 or dist2(beyond, pc) > 650: continue
+                stand = V(far.x + d.x * 380, far.y + d.y * 380, pc.z)
+                sz = floor_at24(stand)
+                if sz is None or abs(sz - pc.z) > 60 or hit_of24(V(stand.x, stand.y, L.z), V(far.x + d.x * 5, far.y + d.y * 5, L.z)): continue
+                return (d, far, V(beyond.x, beyond.y, fz), V(stand.x, stand.y, sz), round(dist2(beyond, pc)))
+            return None
+        best = wall_near(pads[1]); res["pad"] = "hall"; want = "pad|1|"
+        if not best:
+            # (the great hall's walls beyond the light's reach: a boss's teleporter in a smaller room)
+            yield from visit_rooms24(); g.debug_open_tiers(2, True); yield from wait(1.0)
+            for l in (str(x).split("|") for x in g.get_boss_port_lines()):
+                best = wall_near(V(float(l[1]), float(l[2]), float(l[3])))
+                if best: res["pad"] = f"boss port of tier {l[0]}"; want = f"bossport|{l[0]}|"; break
+        if not best: raise RuntimeError("no wall within the pad's reach with floor behind it")
+        d, far, spot, stand, dist_ = best
+        res["floor_from_pad_cm"] = dist_
+        def view():
+            put(stand, yaw=math.degrees(math.atan2(-d.y, -d.x))); pawn.get_movement_component().stop_movement_immediately()
+            eye = V(stand.x, stand.y, stand.z + 160)
+            pitch = math.degrees(math.atan2(spot.z - eye.z, dist2(spot, eye)))
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=math.degrees(math.atan2(-d.y, -d.x))))
+            pawn.set_actor_hidden_in_game(True)
+        def blue(r, g_, b): return b - (r + g_) / 2.0
+        for v in (0, 1):
+            cvar24("rd.PadShadow24", v); res[f"refreshed_{v}"] = g.refresh_pad_lights24()
+            view(); yield from wait(1.2)
+            box = screen_box(spot, 0.05, 0.05)
+            res[f"box_{v}"] = box
+            res[f"blue_{v}"] = (yield from shot_stat(f"pad24_{v}", box, blue, "1280x720")) if box else None
+            res[f"lights_{v}"] = [str(l) for l in g.get_pad_lights24() if str(l).startswith(want)]
+            yield from rwait(0.5)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cvar24("rd.PadShadow24", 1)
+        try: G["gen"].refresh_pad_lights24(); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    hall = next((l.split("|") for l in res.get("lights_1", [])), None)
+    ok = ("error" not in res and hall is not None and hall[2] == "1" and float(hall[3]) <= 700.0 and abs(float(hall[4]) - 3000.0) < 1
+          and res.get("blue_0") is not None and res.get("blue_1") is not None and res["blue_0"] > 2.0 and res["blue_1"] < res["blue_0"] - 1.5)
+    step_result("pad24", ok, **res)
+
+
+def step_bossport24():
+    """the list of 2026-12-05: "the tier teleport (second teleporter in the first dungeon room) doesn't do anything after the first boss is
+    killed. it should take you to the teleporter that was spawned in the boss's room": tier 2 opened with its boss and his teleporter; the
+    hall's tier pad offers nothing before he is slain; slain, it offers "the boss of tier 2" (destination 102), F there puts her beside
+    his teleporter in his room; with rd.BossPort24 0 it is not offered"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    try:
+        yield from visit_rooms24()
+        g.debug_open_tiers(2, True); yield from wait(1.0)
+        bp = {int(l.split("|")[0]): V(float(l.split("|")[1]), float(l.split("|")[2]), float(l.split("|")[3])) for l in (str(x) for x in g.get_boss_port_lines())}
+        res["boss_ports"] = sorted(bp)
+        if 2 not in bp: raise RuntimeError("no boss teleporter for tier 2")
+        pads = {int(k): v for k, v in g.pads.items()}; p1 = pads[1]
+        def at_pad():
+            put(V(p1.x + 100, p1.y, p1.z), 180.0); G["pawn"].get_movement_component().stop_movement_immediately()
+        at_pad(); yield from wait(0.5)
+        res["before"] = {"dest": list(g.get_pad_destinations()), "says": str(g.describe_nearest(G["pawn"].get_actor_location(), 260.0))}
+        boss = next((x for x in enc() if x["kind"] == "boss" and x.get("tier") == 2 and "USURPER" not in x.get("label", "")), None)
+        if not boss: raise RuntimeError("no tier 2 boss")
+        bat = V(*boss["at"])
+        for m in g.get_monsters():
+            if alive(m) and m.boss and dist2(m.get_actor_location(), bat) < 900: m.apply_damage(1e7, None)
+        yield from wait(1.0)
+        res["slain"] = g.is_tier_boss_slain24(2)
+        at_pad(); yield from wait(0.5)
+        res["after"] = {"dest": list(g.get_pad_destinations()), "says": str(g.describe_nearest(G["pawn"].get_actor_location(), 260.0))}
+        res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location(), 260.0)); yield from wait(1.0)
+        her = G["pawn"].get_actor_location(); res["her_from_port_cm"] = round(dist2(her, bp[2]))
+        Sb = section_at(bp[2]); res["same_room"] = bool(Sb and Sb.room_at(her) == Sb.room_at(bp[2]))
+        res["port_says"] = str(g.describe_nearest(her, 400.0))
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=math.degrees(math.atan2(bp[2].y - her.y, bp[2].x - her.x)))); shot("bossport24", "1280x720"); yield from rwait(0.8)
+        cvar24("rd.BossPort24", 0); res["off_dest"] = list(g.get_pad_destinations())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cvar24("rd.BossPort24", 1); quiet(False)
+    ok = ("error" not in res and 102 not in res["before"]["dest"] and res["slain"] and 102 in res["after"]["dest"] and "boss of tier 2" in res["after"]["says"]
+          and res["f"] == "teleport" and 80 <= res["her_from_port_cm"] <= 450 and res["same_room"] and 102 not in res["off_dest"])
+    step_result("bossport24", ok, **res)
+
+
+def step_usurper24():
+    """the list of 2026-12-05: "two tier bosses sometimes appears when tier 2 opens": on a seed with a throne room in tier 2's sets, tier 2
+    opened by the tier's share (the start set cleared), by the debug open and by a restore (an earlier visit's open tier), and on each
+    PlaceBoss reached again by the other two ways: one tier-2 boss (GetBosses24), one "a tier's boss" mark and one usurper mark (kind 25)
+    on the maps, the usurper titled USURPER; slain, the usurper gives no slash, no boss count and no boss's gold"""
+    yield from restart("Warrior"); g = G["gen"]; res = {"trials": {}}; quiet(True)
+    hud = G["pc"].get_hud(); gi = GS.get_game_instance(G["w"])
+    try:
+        seed = None
+        for mode in ("share", "debug", "restore"):
+            for sd in ([seed] if seed is not None else [11, 2024, 4242, 777, 31337, 9001, 123]):
+                g = G["gen"]; g.restart_play(sd); yield from wait(0.8); refresh(); g = G["gen"]
+                yield from visit_rooms24()
+                if mode == "share": g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center())
+                elif mode == "debug": g.debug_open_tiers(2, True)
+                else: g.debug_open_tiers(2, False); g.debug_restore_boss24(2)
+                yield from wait(2.5)
+                # (the other ways to PlaceBoss, again)
+                again = {"place": g.debug_place_boss24(2)}; g.debug_restore_boss24(2); yield from wait(2.5); again["debug_open"] = g.debug_open_tiers(2, True)
+                for s_ in (I2(1, 0), I2(-1, 0), I2(0, 1), I2(0, -1), I2(1, 1), I2(-1, 1), I2(-1, -1), I2(1, -1)):
+                    if any(b.split("|")[1] == "1" for b in (str(x) for x in g.get_bosses24())): break
+                    if not g.is_section_generated(s_): g.generate_section_now(s_); yield from built(s_)
+                yield from wait(1.0)
+                B = [str(x).split("|") for x in g.get_bosses24()]
+                th = [b for b in B if b[1] == "1"]
+                if not th and seed is None: continue          # (no throne room on this seed: the next)
+                seed = sd
+                put(g.get_start_room_center(), 0.0); yield from rwait(0.6)
+                # (a mark is gathered for a boss standing now: one whose set was dropped far from her has none until it is built again)
+                t = {"seed": sd, "again": again, "tier2_bosses": sum(1 for b in B if b[0] == "2" and b[1] == "0"), "usurpers": len(th),
+                     "bosses_alive": sum(1 for b in B if b[1] == "0" and b[5] == "1"), "usurpers_alive": sum(1 for b in th if b[5] == "1"),
+                     "titles": [b[6] for b in B], "marks7": len(list(hud.get_map_pois23(7))), "marks25": len(list(hud.get_map_pois23(25)))}
+                if mode == "share":
+                    g.set_map_open(True); yield from rwait(0.8); shot("usurper24_map", "1280x720"); yield from rwait(1.0); g.set_map_open(False)
+                    # (the usurper slain: no slash, no boss count, no boss's gold)
+                    ut = next((x for x in enc() if x["kind"] == "boss" and "USURPER" in x.get("label", "")), None)
+                    if ut:
+                        at = V(*ut["at"]); ms = []
+                        put(V(at.x + 300, at.y, at.z)); yield from wait(1.0)          # (its set built round her)
+                        for _ in range(12):
+                            ms = [m for m in g.get_monsters() if alive(m) and m.boss and m.usurper24 and dist2(m.get_actor_location(), at) < 1200]
+                            if ms: break
+                            yield from wait(0.5)
+                        s0 = len(g.slashes_given); b0 = gi.get_counter("boss") if gi else None; gold0 = g.get_gold()
+                        for m in ms: m.apply_damage(1e7, None)
+                        yield from wait(1.0)
+                        t["usurper_killed"] = len(ms); t["slashes"] = len(g.slashes_given) - s0
+                        t["boss_count"] = (gi.get_counter("boss") - b0) if gi else None; t["gold"] = g.get_gold() - gold0
+                        t["boss_gold"] = g.get_editor_property("boss_gold")
+                res["trials"][mode] = t
+                break
+        res["seed"] = seed
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: G["gen"].set_map_open(False)
+        except Exception: pass
+        quiet(False)
+    T = res["trials"]
+    ok = ("error" not in res and len(T) == 3 and all(t["tier2_bosses"] == 1 and t["usurpers"] >= 1 and t["bosses_alive"] == 1 and t["marks7"] == 1
+                                                    and t["usurpers_alive"] >= 1 and t["marks25"] == t["usurpers_alive"]
+                                                    and any(x.startswith("USURPER") for x in t["titles"]) for t in T.values())
+          and T["share"].get("usurper_killed", 0) >= 1 and T["share"].get("slashes") == 0 and T["share"].get("boss_count") in (0, None)
+          and T["share"].get("gold", 1e9) < T["share"].get("boss_gold", 0))
+    step_result("usurper24", ok, **res)
+
+
+def step_table24():
+    """the list of 2026-12-05: "the tables with food on them don't have a collision layer": her pushed at a prep table with food on it
+    (962 table: the bare table's own triangles its collision) stops at its face"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    try:
+        pts = list(g.get_table_food_points())
+        if not pts:
+            g.debug_open_tiers(2, False); yield from wait(0.5)
+            for s_ in (I2(1, 0), I2(-1, 0), I2(0, 1), I2(0, -1)):
+                if not g.is_section_generated(s_): g.generate_section_now(s_); yield from built(s_)
+            pts = list(g.get_table_food_points())
+        res = yield from table_push24(pts, "mw")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        quiet(False)
+    ok = "error" not in res and res.get("gap_cm", -999) >= 15 and res.get("her_from_middle_cm", -999) > 30
+    step_result("table24", ok, **res)
+
+
+STEPS.update({"prison24": step_prison24, "doors24": step_doors24, "pad24": step_pad24, "bossport24": step_bossport24, "usurper24": step_usurper24, "table24": step_table24})
 
 
 def run():
