@@ -10256,7 +10256,7 @@ def guard24(hero):
         res["weapon"] = str(ws[wi].name) if wi >= 0 else None
         if wi < 0: res["error"] = "the sword did not join her weapons"; return res
         c.select_weapon(wi); yield from wait(0.6)
-        res["drawn"] = {"two_handed": c.is_two_hand_drawn24(), "can_guard": c.can_guard2_h24(), "shield_in_hand": c.is_shield_in_hand()}
+        res["drawn"] = {"two_handed": c.is_two_hand_drawn24(), "can_guard": c.can_guard2h24(), "shield_in_hand": c.is_shield_in_hand()}
         foe = None
         ms = [m for m in g.get_monsters() if alive(m)]
         if ms:
@@ -10272,7 +10272,7 @@ def guard24(hero):
         yield from blow("plain")
         # (the right mouse button held, as the mouse sends it)
         why = str(g.slate_key(key("RightMouseButton"), True)); held = True; yield from rwait(1.0)
-        res["refused"] = why; res["blocking"] = c.is_blocking(); res["guard"] = c.is_guard2_h24()
+        res["refused"] = why; res["blocking"] = c.is_blocking(); res["guard"] = c.is_guard2h24()
         res["status"] = [str(l) for l in c.get_buff_lines() if "GUARD" in str(l) or "BLOCKING" in str(l)]
         body = G["pawn"].get_editor_property("mesh")
         ai = body.get_anim_instance()
@@ -10347,8 +10347,8 @@ def step_block24():
     finally:
         quiet(False)
     g = G["gen"]
-    share = g.get_editor_property("block_share2_h"); wear = g.get_editor_property("block_wear2_h")
-    res["rules"] = {"heroes": [str(h) for h in g.get_editor_property("block_heroes2_h")], "share": share, "wear": wear,
+    share = g.get_editor_property("block_share2h"); wear = g.get_editor_property("block_wear2h")
+    res["rules"] = {"heroes": [str(h) for h in g.get_editor_property("block_heroes2h")], "share": share, "wear": wear,
                     "shield_heroes": [str(h) for h in g.get_editor_property("block_heroes")]}
     def common(r):
         p_, b_ = r.get("plain") or {}, r.get("guarded") or {}
