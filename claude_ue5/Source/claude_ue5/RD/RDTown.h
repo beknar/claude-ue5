@@ -285,6 +285,32 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetWorkAt24() const { return WorkAt; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsAtWork24() const { return Act == 3; }
 	// ---- PR 9 end
+
+	// ---- the list of 2026-12-05, PR 11 (RDList24k.cpp, rd.React24): on the square, reacting to her. The square's crowd (ARDCrowd24) decides
+	// (a few numbers set: no FSM); its own tick carries them out: a short step off her path then its way again, a stagger when she ran into it
+	// (its Hit clip, else a lean), a child after her then running off; the line it mutters over its head
+	struct FRDReact24
+	{
+		bool bActive = false;
+		/** the side step: until, its way (unit), where it stood before (it walks back there when it had nowhere to go), begun */
+		float StepUntil = 0.f; FVector StepDir = FVector::ZeroVector, StepFrom = FVector::ZeroVector; bool bStepping = false;
+		/** the stagger: until, no other until, pushed away along, begun (its Hit clip played, or leaning) */
+		float BumpUntil = 0.f, BumpLen = 0.8f, BumpCool = 0.f; FVector BumpAway = FVector::ZeroVector; bool bBumping = false, bLean = false;
+		/** a child after her until, then running off until */
+		float ChaseUntil = 0.f, RunOffUntil = 0.f; bool bChasing = false;
+		/** the line over its head until; its voice (255 not read) */
+		float SaidUntil = 0.f; FString Said;
+		TWeakObjectPtr<class UTextRenderComponent> Text;
+		uint8 Gender = 255;
+		/** its head's turn now (degrees) and wanted */
+		float Head = 0.f, HeadWant = 0.f;
+		/** tests */
+		int32 Steps = 0, Bumps = 0, Chases = 0;
+	};
+	FRDReact24 React24;
+	/** what the crowd set carried out (true while it takes the frame) */
+	bool TickReact24(float Dt, float Now);
+	friend class ARDCrowd24;
 protected:
 	virtual void Tick(float Dt) override;
 private:

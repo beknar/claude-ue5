@@ -5671,7 +5671,30 @@ public:
 	/** tests: a cart set going now along the main road; a passer of a kind (2 porter, 3 leader, 4 trolley) now; false: none can be here */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopCart24();
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopPasser24(int32 Kind);
+
+	// ---- the list of 2026-12-05, PR 11 (RDList24k.cpp; rd.React24, rd.Barks24): people on the square reacting to her and to each other (the
+	// crowd's members and the townsfolk near it): a step off her path, a stagger and a mutter when she runs into them, heads turned to her
+	// armed, pairs stopping to talk (their lines overheard), children chasing each other and her
+	/** 963 barks: the overheard lines, "<n>|<kind: talk, mutter, child>|<city (empty: every medieval town)>|<voice: male, female, child>|<line>";
+	 *  line n is spoken by the sound set "Town.Bark24.<n>" (SourceArt/list24/barks24.json, made by pipeline/blender_numpy/barks24.py) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FString> BarkLines24;
+	/** 963 barks: a body's voice by a part of its mesh's path or its look's name, "<part>|<male, female, child>" (none: a hash of the look) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FString> BarkGenders24;
+	/** tests: "state|...", "member|...", "folk|...", "pair|..." (ARDCrowd24::ReactLines24) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetReactLines24() const;
+	/** tests: every line said on the square (ARDCrowd24::BarkLog24) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetBarkLog24() const;
+	/** tests: "pair", "kids", "kidchase", "chaseher" now; false: none could be */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceReact24(FName What);
+	/** she holds a weapon drawn (rd.React24Armed 0 / 1 forces it) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsHerArmed24() const;
+	/** tests: the head's turn of a townsperson read off its body's pose (degrees) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") float GetFolkHeadTurn24(class ARDTownsfolk* T) const;
 };
+
+/** the list of 2026-12-05, PR 11: rd.React24, rd.Barks24 */
+bool RDReact24On();
+bool RDBarks24On();
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */
 bool RDWork24On();

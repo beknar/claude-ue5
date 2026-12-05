@@ -63,6 +63,13 @@
         folder first, old users moved); every crowd look on that skeleton given them (CrowdLooks24's SackCarry, LeadWalk: run it again after
         963 crowd, which writes the looks anew); the things held (TownProps Shop24.Sack, Shop24.Basket, Shop24.Bag hung from the palm as the
         bucket, Shop24.Shoulder on the sack's socket) from the shop pieces' meshes; ShopLeadFist24 from LeadWalk's lead_fist_root. After shop.
+    963_squares24.py barks   PR 11, people reacting (RD/RDList24k.cpp): the squares' overheard lines voiced on brokenspire. Made first outside
+        the editor: pipeline/blender_numpy/barks24.py (Piper's venv: the lines from the role lines, their voices from Piper and the Windows
+        voices, SourceArt/list24/barks24.json and the ignored audio_barks_raw/), then from claude_ue5 rdc_sound_prep.py
+        SourceArt/list24/barks24.json SourceArt/list24/audio_barks. This part imports each set's files under /Game/RandomDungeon/Audio/Barks24 as
+        the generator's Sounds "Town.Bark24.<n>" (a line each, placed, heard within 15 m) and Town.Mutter24 (the old "Town.Bark24.*" sets taken
+        out first), and writes BarkLines24 ("<n>|<kind>|<city>|<voice>|<line>") and BarkGenders24 ("<part of a mesh's path>|<voice>"). No 869:
+        sounds only.
 Run on the editor with any level open (it opens brokenspire and the scratch level)."""
 import unreal, sys, os, json, math, gc, re, zlib
 
@@ -1259,9 +1266,55 @@ def give_shop_looks(g, clips):
     return n, len(looks)
 
 
+# ================================================================================================ PR 11: the overheard lines' voices
+def barks():
+    """barks24.json's sets (converted into SourceArt/list24/audio_barks by rdc_sound_prep.py) as brokenspire's Sounds, its lines and voices on
+    the generator (see the docstring)"""
+    J = json.load(open(os.path.join(SA, "list24", "barks24.json"), encoding="utf-8"))
+    aud = os.path.join(SA, "list24", "audio_barks"); idx = os.path.join(aud, "index.json")
+    assert os.path.exists(idx), "963 barks: run barks24.py, then rdc_sound_prep.py SourceArt/list24/barks24.json SourceArt/list24/audio_barks (from claude_ue5) first"
+    I = json.load(open(idx, encoding="utf-8"))
+    g = generator()
+    dest = "/Game/RandomDungeon/Audio/Barks24"
+    folder(dest)
+    AT = unreal.AssetToolsHelpers.get_asset_tools()
+    old = g.get_editor_property("sounds")
+    gone = [k for k in list(old.keys()) if str(k).startswith("Town.Bark24.") or str(k) == "Town.Mutter24"]
+    snd = unreal.Map(unreal.Name, unreal.RDSoundSet)
+    for k in old.keys():
+        if k not in gone: snd[k] = old[k]
+    n = 0; missing = []
+    for key, spec in J["sets"].items():
+        waves = []
+        for f in I.get(key, {}).get("files", []):
+            t = unreal.AssetImportTask(); t.set_editor_property("filename", os.path.join(aud, f)); t.set_editor_property("destination_path", dest)
+            t.set_editor_property("destination_name", "SW_" + f[:-4]); t.set_editor_property("replace_existing", True); t.set_editor_property("automated", True)
+            t.set_editor_property("save", True)
+            AT.import_asset_tasks([t])
+            w = unreal.load_asset(f"{dest}/SW_{f[:-4]}")
+            if w: w.set_editor_property("looping", False); eal.save_loaded_asset(w, False); waves.append(w)
+        if not waves: missing.append(key); continue
+        s = unreal.RDSoundSet(); s.set_editor_property("sounds", waves)
+        s.set_editor_property("volume", float(spec.get("volume", 1.0))); s.set_editor_property("pitch", float(spec.get("pitch", 1.0)))
+        s.set_editor_property("pitch_variation", float(spec.get("pitch_var", 0.0))); s.set_editor_property("inner_radius", float(spec.get("inner", 300.0)))
+        s.set_editor_property("falloff_distance", float(spec.get("falloff", 1200.0))); s.set_editor_property("b2d", False)
+        snd[unreal.Name(key)] = s; n += len(waves)
+    g.set_editor_property("sounds", snd)
+    lines = [f"{e['n']}|{e['kind']}|{e['city']}|{e['gender']}|{e['text']}" for e in J["lines"]]
+    g.set_editor_property("bark_lines24", lines)
+    g.set_editor_property("bark_genders24", [f"{p}|{v}" for p, v in J["genders"]])
+    g.modify(); les.save_current_level()
+    kinds = {}
+    for e in J["lines"]: kinds[e["kind"]] = kinds.get(e["kind"], 0) + 1
+    REPORT.append(f"barks: {len(J['sets']) - len(missing)} sound sets ({n} files) under {dest}, {len(gone)} old sets taken out; {len(lines)} lines {kinds}; "
+                  f"{len(J['genders'])} voices by mesh" + (f"; NO FILES for {missing[:6]}" if missing else ""))
+    del g, snd
+
+
 try:
     for part in ARGS:
         if part == "crowd": crowd()
+        elif part == "barks": barks()
         elif part == "lineup": lineup()
         elif part == "lineupshoot": lineupshoot()
         elif part == "events": events()

@@ -231,6 +231,8 @@ void ARDTownsfolk::Tick(float Dt)
 	}
 	// (the list of 2026-11-11: a guard fights a monster that has come into its town (RDList11.cpp))
 	if (TickGuardFight(Dt, Now)) return;
+	// (the list of 2026-12-05, PR 11: on a square, a step off her path, a stagger, a child after her (RDList24k.cpp))
+	if (TickReact24(Dt, Now)) return;
 	const FVector L = GetActorLocation();
 	auto Turn = [&](const FVector& Dir, float Rate)
 	{
