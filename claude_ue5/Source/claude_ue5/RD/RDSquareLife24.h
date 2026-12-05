@@ -65,7 +65,9 @@ class CLAUDE_UE5_API ARDSquareLife24 : public AActor
 	GENERATED_BODY()
 public:
 	ARDSquareLife24();
-	virtual void Tick(float Dt) override;
+	/** a frame, stepped by the generator's town tick (TickSquareLife24), not the actor's own tick (v25: the relayings by the Crowd line and
+	 *  the market day never came, and the pigeons' flights jumped to their ends; the crowd's own was moved so in PR 6 for the same) */
+	void Step(float Dt);
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	void Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint32 InSeed);
 	/** everything taken away (the clutter's footprints from the town's too) */

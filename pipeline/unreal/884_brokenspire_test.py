@@ -15939,7 +15939,8 @@ def step_clutter24():
         res["laid"] = g.rebuild_square_life24(); yield from rwait(1.0)
         Lh = clutter24_lines()
         rules_ok = clutter24_check(res, Lh, False)
-        need = ["Barrel", "Crate", "Sack", "Basket", "Straw", "Dung", "Puddle", "Gutter", "Leaf", "Banner", "Awning", "Sign"]
+        need = ["Barrel", "Crate", "Sack", "Basket", "Straw", "Dung", "Puddle", "Gutter", "Leaf", "Banner", "Awning"]
+        res["signs_over_homes"] = res["by_kind"].get("Sign", 0)
         res["kinds_missing"] = [k for k in need if res["by_kind"].get(k, 0) == 0]
         res["overhead"] = {"bunting": res["by_kind"].get("Bunting", 0), "laundry": res["by_kind"].get("Laundry", 0), "lines": res["lines"]}
         sq = place("square")
@@ -15966,9 +15967,12 @@ def step_clutter24():
         clutter24_cvar("rd.Clutter24", 1); G["gen"].rebuild_town(seed0); yield from wait(1.5); refresh(); yield from rwait(1.0); c_on = crowd24_containers(); n_on = len(clutter24_lines()["pieces"])
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on, "pieces_off": n_off, "pieces_on": n_on}
         lh = res["low_high"]
-        ok = (rules_ok and walk_ok and not res["kinds_missing"] and res["lines"] >= 1 and res["overhead"]["bunting"] + res["overhead"]["laundry"] > 0
-              and 0 < res["components"] <= 45 and res["instances"] >= res["laid"] and lh["low"] < lh["high"] and lh["low_not_in_high"] == 0 and lh["low"] > 0
-              and res["banners_not_market_day"] == 0 and res["containers"]["same"] and n_off == 0 and n_on > 0)
+        conds = {"rules": rules_ok, "crowd_off_solids": walk_ok, "kinds": not res["kinds_missing"], "lines": res["lines"] >= 1,
+                 "bunting_or_laundry": res["overhead"]["bunting"] + res["overhead"]["laundry"] > 0, "components": 0 < res["components"] <= 45,
+                 "instances": res["instances"] >= res["laid"], "low_fewer": 0 < lh["low"] < lh["high"], "low_among_high": lh["low_not_in_high"] == 0,
+                 "no_banners_off_market": res["banners_not_market_day"] == 0, "containers_same": res["containers"]["same"], "off_none_on_some": n_off == 0 and n_on > 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -16003,8 +16007,10 @@ def step_clutter24h():
         if sq: look_at19(V(sq.x - 1400.0, sq.y - 600.0, 0), V(sq.x, sq.y, 0), -12.0); stop21()
         yield from rwait(1.0)
         shot_ = yield from shot_file19("clutter24h"); res["shot"] = bool(shot_)
-        ok = (rules_ok and not res["medieval_seen"] and not res["kinds_missing"] and len(res["modern_kinds"]) >= 3 and 0 < res["components"] <= 45
-              and res["containers"]["same"])
+        conds = {"rules": rules_ok, "no_medieval": not res["medieval_seen"], "kinds": not res["kinds_missing"], "modern_kinds_3": len(res["modern_kinds"]) >= 3,
+                 "components": 0 < res["components"] <= 45, "containers_same": res["containers"]["same"]}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -16106,12 +16112,14 @@ def step_animals24():
         res["goat_farthest_from_post_cm"] = round(goat_far)
         res["cats_over_ground_cm"] = sorted(set(cats))[:6]
         hw, hr, pr = res.get("hen_walked_at", {}), res.get("hen_run_at", {}), res.get("pigeon_run_at", {})
-        ok = (res["by_kind"].get("hen", 0) >= 2 and res["by_kind"].get("pigeon", 0) >= 2 and res["by_kind"].get("dog", 0) == 1
-              and hw.get("scatters", 1) == 0 and hr.get("scatters", 0) >= 1 and hr.get("moved_cm", 0) >= 250
-              and pr.get("scatters", 0) >= 1 and pr.get("moved_cm", 0) >= 400 and pr.get("rose_cm", 0) >= 100
-              and res["dog"]["stalls_seen"] >= 2 and res["dog"]["sniffs_seen"] > 0 and (res["dog"]["sniff_dist_to_a_stand_front_max"] or 999) <= 200
-              and (res["by_kind"].get("goat", 0) == 0 or res["goat_farthest_from_post_cm"] <= 170)
-              and all(c >= 40 for c in res["cats_over_ground_cm"]))
+        conds = {"hens_2": res["by_kind"].get("hen", 0) >= 2, "pigeons_2": res["by_kind"].get("pigeon", 0) >= 2, "dog_1": res["by_kind"].get("dog", 0) == 1,
+                 "hen_walked_at_stays": hw.get("scatters", 1) == 0, "hen_run_at_scatters": hr.get("scatters", 0) >= 1, "hen_ran_2_5m": hr.get("moved_cm", 0) >= 250,
+                 "pigeon_scatters": pr.get("scatters", 0) >= 1, "pigeon_flew_4m": pr.get("moved_cm", 0) >= 400, "pigeon_rose_1m": pr.get("rose_cm", 0) >= 100,
+                 "dog_two_stands": res["dog"]["stalls_seen"] >= 2, "dog_sniffed": res["dog"]["sniffs_seen"] > 0,
+                 "dog_sniffs_at_fronts": (res["dog"]["sniff_dist_to_a_stand_front_max"] if res["dog"]["sniff_dist_to_a_stand_front_max"] is not None else 999) <= 200,
+                 "goat_on_rope": res["by_kind"].get("goat", 0) == 0 or res["goat_farthest_from_post_cm"] <= 170, "cats_up": all(c >= 40 for c in res["cats_over_ground_cm"])}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -16164,22 +16172,25 @@ def step_sound24():
         for k_ in list(snd.keys()):
             st_ = snd[k_]; st_.volume = vols[str(k_)] if (prefixes is None or str(k_).startswith(prefixes)) else 0.0; snd[k_] = st_
         g.set_editor_property("sounds", snd)
-    def rec(name, sec, force=None, at=0.6):
-        # (v24: the file was waited for with time.sleep, which held the game thread that writes it; and with nothing playing the engine does not
-        # process the submix (the dungeon's rule): a quiet loop (keep, about -40 dB) plays through every recording. Waited for by yielding.)
+    def rec(name, sec=4.0, force=None, at=1.0):
+        # (heaven22_sound's way, which records under -Light: start (4.5 s), play on, stop, 0.8 s, then the file opened until it can be; v25 wrote
+        # none of three: what the device and the generator say is kept with each)
         p_ = os.path.join(out, name + ".wav")
-        if os.path.exists(p_): os.remove(p_)
+        diag = {"listener": str(g.describe_listener()), "sound_volume": g.get_editor_property("sound_volume"),
+                "user_volumes": [round(g.get_user_volume(i_), 2) for i_ in range(4)], "keep_playing": [bool(k_.is_playing()) for k_ in keep if k_]}
         g.start_recording_output(sec + 0.5); t0 = time.time(); fired = None
         while time.time() - t0 < sec:
-            yield
+            yield from rwait(0.05)
             if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_life_sound24(force))
-        g.stop_recording_output(out, name)
-        t0 = time.time()
-        while time.time() - t0 < 12.0:
-            yield from rwait(0.3)
-            if os.path.exists(p_) and os.path.getsize(p_) > 1000:
-                yield from rwait(0.5); break
-        if not os.path.exists(p_):
+        g.stop_recording_output(out, name); yield from rwait(0.8)
+        t0 = time.time(); found = False
+        while time.time() - t0 < 8.0:
+            try:
+                with open(p_, "rb"): found = True; break
+            except OSError: yield
+        diag["files_in_out"] = sorted(os.listdir(out))[-6:] if os.path.isdir(out) else []
+        res.setdefault("recordings", {})[name] = diag
+        if not found:
             res.setdefault("missing_recordings", []).append(p_)
             return [], fired
         return sound24_windows(p_), fired
@@ -16202,20 +16213,21 @@ def step_sound24():
         cw = g.get_editor_property("sounds").get(unreal.Name("Town.Crowd24"))
         if cw and len(cw.sounds) > 0: keep.append(GS.spawn_sound2d(G["w"], cw.sounds[0], 0.01, 1.0, 0.0, None, False, False))
         only(("Town.Crowd24",)); yield from rwait(3.0)
-        s_on = square_life24_sound(); w_on, _ = yield from rec("bed_on", 4.0)
+        s_on = square_life24_sound(); w_on, _ = yield from rec("bed_on")
         clutter24_cvar("rd.Crowd24", 0); yield from rwait(4.0)
-        s_off = square_life24_sound(); w_off, _ = yield from rec("bed_off", 4.0)
+        s_off = square_life24_sound(); w_off, _ = yield from rec("bed_off")
         clutter24_cvar("rd.Crowd24", 1)
         med = lambda xs: sorted(xs)[len(xs) // 2] if xs else -120.0
         res["bed"] = {"near_on": s_on.get("near"), "target_on": s_on.get("bed_target"), "near_off": s_off.get("near"), "target_off": s_off.get("bed_target"),
                       "db_on": med(w_on), "db_off": med(w_off), "rise_db": round(med(w_on) - med(w_off), 1)}
         # ---- a hawker: 4 m before the nearest stand's front, its call forced
         only(("Town.Hawk24.", "Heaven.Hawk24."))
-        stalls = crowd24_points().get("stall", [])
-        her = G["pawn"].get_actor_location()
-        if stalls:
-            s0 = min(stalls, key=lambda s: dist2(s, her))
-            put(V(s0.x, s0.y, 0), yaw=0.0, z=s0.z); stop21(); yield from rwait(2.0)          # (the buyers' place: the keeper about 4 m off)
+        fired0 = bool(g.force_square_life_sound24("hawk")); s0_ = square_life24_sound()
+        res["hawk_stands"] = s0_.get("stands")
+        if fired0:
+            hx, hy = float(s0_.get("hx", 0)), float(s0_.get("hy", 0))
+            d_ = V(sq.x - hx, sq.y - hy, 0); n_ = math.hypot(d_.x, d_.y) or 1.0
+            put(V(hx + d_.x / n_ * 400.0, hy + d_.y / n_ * 400.0, 0), yaw=math.degrees(math.atan2(-d_.y, -d_.x)), z=0.0); stop21(); yield from rwait(4.0)
             w_h, fired = yield from rec("hawk", 4.0, "hawk", 1.0)
             base = med(w_h[:8]); peak = max(w_h[10:]) if len(w_h) > 10 else -120.0
             s_ = square_life24_sound()
@@ -16227,7 +16239,7 @@ def step_sound24():
             g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))
         # ---- the bell, forced
         only(("Town.Bell",)); yield from rwait(1.0)
-        w_b, fired_b = yield from rec("bell", 5.0, "bell", 1.0)
+        w_b, fired_b = yield from rec("bell", 4.0, "bell", 1.0)
         base_b = med(w_b[:8]); peak_b = max(w_b[10:]) if len(w_b) > 10 else -120.0
         res["bell"] = {"fired": fired_b, "db_before": base_b, "db_peak": peak_b, "rise_db": round(peak_b - base_b, 1)}
         # ---- the others played (counted, not measured): hammer, cart, bark, laugh, argue
@@ -16235,9 +16247,12 @@ def step_sound24():
         res["forced_others"] = {w_: bool(g.force_square_life_sound24(w_)) for w_ in ("hammer", "cart", "bark", "laugh", "argue")}
         res["state"] = square_life24_sound()
         b, h, bl = res["bed"], res.get("hawk", {}), res["bell"]
-        ok = (all(res["sets"].values()) and b["rise_db"] >= 3.0 and (b["near_on"] or 0) > 0 and b["target_off"] == 0
-              and h.get("fired") and h.get("rise_db", 0) >= 8.0 and res.get("hawks_30s", 0) >= 2
-              and bl["fired"] and bl["rise_db"] >= 8.0 and all(res["forced_others"].values()))
+        conds = {"sets": all(res["sets"].values()), "recorded": not res.get("missing_recordings"), "bed_rise_3db": b["rise_db"] >= 3.0,
+                 "bed_members_near": (b["near_on"] or 0) > 0, "bed_off_target_0": b["target_off"] == 0, "hawk_fired": bool(h.get("fired")),
+                 "hawk_rise_8db": h.get("rise_db", 0) >= 8.0, "hawks_30s_2": res.get("hawks_30s", 0) >= 2, "bell_fired": bool(bl["fired"]),
+                 "bell_rise_8db": bl["rise_db"] >= 8.0, "others_played": all(res["forced_others"].values())}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]

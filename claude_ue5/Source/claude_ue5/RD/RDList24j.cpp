@@ -237,7 +237,8 @@ void ARDDungeonGenerator::TickSquareLife24(float Dt)
 		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARELIFE24 taken away (%s): %d pieces, %d animals"), !bWant ? TEXT("off, or no town") : TEXT("another town"), SquareLife24->Laid.Num(), SquareLife24->Animals.Num());
 		SquareLife24->Clear(); SquareLife24->Destroy(); SquareLife24 = nullptr;
 	}
-	if (!bWant || SquareLife24 || !GetWorld()) return;
+	if (SquareLife24) { SquareLife24->Step(Dt); return; }
+	if (!bWant || !GetWorld()) return;
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ARDSquareLife24* Q = GetWorld()->SpawnActor<ARDSquareLife24>(ARDSquareLife24::StaticClass(), FTransform::Identity, Sp);
 	if (!Q) return;
@@ -284,8 +285,7 @@ bool ARDDungeonGenerator::ForceSquareLifeSound24(FName What)
 // ================================================================================================ the square's actor
 ARDSquareLife24::ARDSquareLife24()
 {
-	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.TickGroup = TG_PrePhysics;
+	PrimaryActorTick.bCanEverTick = false;          // (stepped by the generator: Step)
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Tags.Add(RDJ24Tag);
 }
@@ -375,6 +375,7 @@ void ARDSquareLife24::LayClutter()
 		for (const FVector& A : Rings) if (FVector::Dist2D(A, P) < 360.f + R) return TEXT("a performer's ring");
 		for (const FVector& Q : Slots) if (FVector::Dist2D(Q, P) < 80.f + R) return TEXT("a stand's queue");
 		for (const FVector& Q : Ways) if (FVector::Dist2D(Q, P) < 150.f + R) return TEXT("a passers' way in");
+		for (const ARDSection::FTownWork& Wk : S->TownWorks) if (FVector::Dist2D(Wk.At, P) < 80.f + R) return TEXT("a place of work, by its size");
 		return FString();
 	};
 	auto ApartFrom = [&](const FVector& P, float R, bool bSolidOnly) -> bool
@@ -514,7 +515,7 @@ void ARDSquareLife24::LayClutter()
 				const FVector Sz = (P ? P->Size : FVector(60.f)) * Sc;
 				const float R = FMath::Max(Sz.X, Sz.Y) * 0.5f;
 				FVector At;
-				if (K.bWall && WAt.Num() > 0)
+				if (K.bWall && WAt.Num() > 0 && (Try % 2) == 0)
 				{
 					const int32 Wi = NextWall();
 					const FVector Along(-WOut[Wi].Y, WOut[Wi].X, 0.f);
@@ -523,7 +524,7 @@ void ARDSquareLife24::LayClutter()
 				else At = FVector(FMath::Lerp(Lo.X, Hi.X, U()), FMath::Lerp(Lo.Y, Hi.Y, U()), 0.f);
 				At = Ground(At);
 				++CandidatesSeen;
-				FString Why = S->Clutter24Why(At, FMath::Min(R, 60.f) * 0.7f, true); if (Why.IsEmpty()) Why = OffOthers(At, FMath::Min(R, 60.f) * 0.7f);
+				FString Why = S->Clutter24Why(At, FMath::Min(R, 60.f) * 0.7f, true); if (Why.IsEmpty()) Why = OffOthers(At, R);
 				if (!Why.IsEmpty()) { Refuse(Why); continue; }
 				if (!ApartFrom(At, R, false)) { Refuse(TEXT("near another piece")); continue; }
 				const float Yaw = U() * 360.f;
@@ -602,7 +603,7 @@ void ARDSquareLife24::LayClutter()
 				const ARDSection::FTownBld& B = S->TownBlds[Bi];
 				if (B.Kind != TK_Home || B.State != 0 || B.DoorSide < 0 || B.DoorSide > 3) continue;
 				const FIntPoint Od = RDJ24Dir4[B.DoorSide];
-				if (!FIntRect(S->TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), S->TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(B.DoorTile + Od)) continue;
+				if (!FIntRect(S->TownSquare.Min - FIntPoint(4, 4), S->TownSquare.Max + FIntPoint(4, 4)).Contains(B.DoorTile + Od)) continue;
 				const FVector Out(Od.X, Od.Y, 0.f), Side = RDJ24Dir(RDJ24Yaw(Out) + 90.f);
 				const FVector Door = S->LocalToWorld(B.DoorTile) + Out * (M * 0.5f);
 				// (where the trades hang theirs: 9 cm out of the wall's line, 140 cm beside the door, 262 cm up (RDTownPlan.cpp's TownShellBuilding))
@@ -656,6 +657,7 @@ void ARDSquareLife24::LayClutter()
 		// (the anchors: square walls of buildings two storeys or more, 12 cm out of the wall's line)
 		TArray<int32> Anch;
 		for (int32 I = 0; I < WAt.Num(); ++I) if (S->TownBlds[WBld[I]].Storeys >= 2 && S->TownBlds[WBld[I]].State == 0) Anch.Add(I);
+		RefusedWhy.FindOrAdd(*FString::Printf(TEXT("lines: %d anchors of %d walls"), Anch.Num(), WAt.Num()));
 		for (int32 I = Anch.Num() - 1; I > 0; --I) Anch.Swap(I, (int32)(Next() % (uint32)(I + 1)));
 		auto Crosses = [](const FVector& A, const FVector& B, const FVector& C, const FVector& D) -> bool
 		{
@@ -663,7 +665,7 @@ void ARDSquareLife24::LayClutter()
 			return (Cr(A, B, C) * Cr(A, B, D) < 0.f) && (Cr(C, D, A) * Cr(C, D, B) < 0.f);
 		};
 		struct FLineKind { const TCHAR* Name; int32 Count; float MinL, MaxL, Z, Sag; };
-		const FLineKind LKs[2] = { { TEXT("Bunting"), 4, 900.f, 2600.f, 430.f, 0.05f }, { TEXT("Laundry"), 3, 400.f, 1100.f, 360.f, 0.07f } };
+		const FLineKind LKs[2] = { { TEXT("Bunting"), 4, 900.f, 5000.f, 430.f, 0.03f }, { TEXT("Laundry"), 3, 350.f, 1200.f, 360.f, 0.07f } };
 		int32 LineNo = 0;
 		for (const FLineKind& K : LKs)
 		{
@@ -674,13 +676,13 @@ void ARDSquareLife24::LayClutter()
 				for (int32 Bj = Ai + 1; Bj < Anch.Num() && Made < K.Count; ++Bj)
 				{
 					const int32 A = Anch[Ai], B = Anch[Bj];
-					if (WBld[A] == WBld[B]) continue;
+					if (WBld[A] == WBld[B]) { ++RefusedWhy.FindOrAdd(TEXT("line: one building")); continue; }
 					const FVector Pa = Ground(WAt[A]) + WOut[A] * 12.f + FVector(0, 0, K.Z), Pb = Ground(WAt[B]) + WOut[B] * 12.f + FVector(0, 0, K.Z);
 					const float L = FVector::Dist2D(Pa, Pb);
-					if (L < K.MinL || L > K.MaxL) continue;
+					if (L < K.MinL || L > K.MaxL) { ++RefusedWhy.FindOrAdd(*FString::Printf(TEXT("%s: out of reach"), K.Name)); continue; }
 					// (out over the square from both walls: each end's way out points toward the other)
 					const FVector Dab = (Pb - Pa).GetSafeNormal2D();
-					if (FVector::DotProduct(Dab, WOut[A]) < 0.3f || FVector::DotProduct(-Dab, WOut[B]) < 0.3f) continue;
+					if (FVector::DotProduct(Dab, WOut[A]) < 0.3f || FVector::DotProduct(-Dab, WOut[B]) < 0.3f) { ++RefusedWhy.FindOrAdd(*FString::Printf(TEXT("%s: not facing"), K.Name)); continue; }
 					++CandidatesSeen;
 					bool bBad = false;
 					for (const TPair<FVector, FVector>& Ln : Lines)
@@ -1184,7 +1186,7 @@ void ARDSquareLife24::InitSound()
 	// (the smithy nearest the square: its door)
 	{
 		const FVector Mid = S->LocalToWorld((S->TownSquare.Min + S->TownSquare.Max) / 2);
-		float Best = 6000.f;
+		float Best = MAX_flt;          // (v25: none within 60 m of the square's middle: the nearest, wherever it is (heard within 40 m of it))
 		for (const ARDSection::FTownBld& B : S->TownBlds)
 		{
 			if ((B.Kind != TK_Smithy && B.Kind != TK_Workshop && B.Kind != TK_Foundry) || B.State != 0 || B.DoorSide < 0 || B.DoorSide > 3) continue;
@@ -1353,9 +1355,8 @@ bool ARDSquareLife24::Force(FName What)
 }
 
 // ------------------------------------------------------------------------------------------------ a frame
-void ARDSquareLife24::Tick(float Dt)
+void ARDSquareLife24::Step(float Dt)
 {
-	Super::Tick(Dt);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
 	const float Now = GetWorld()->GetTimeSeconds();
