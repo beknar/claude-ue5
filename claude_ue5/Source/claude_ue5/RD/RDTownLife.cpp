@@ -115,8 +115,13 @@ void ARDTownsfolk::NextJob(float Now)
 		TArray<FVector> P;
 		if (bFound && From != Best) P = Section->FindPathWorld(Section->LocalToWorld(From), Section->LocalToWorld(Best));
 		const bool bNear = FVector::Dist2D(L, Tw.At) < 450.f;
-		if (P.Num() < 2 && !bNear) continue;
-		if (P.Num() > 160) continue;
+		if ((P.Num() < 2 && !bNear) || P.Num() > 160)
+		{
+			// (the list of 2026-12-05, PR 9: a square's worker says why a place of its round was passed over)
+			if (bWork24) UE_LOG(LogRDTownLife, Log, TEXT("RDWORK24 %s passes over %s (place %d): %s (from tile %s to %s)"), *Title, *Tw.Kind.ToString(), W,
+				P.Num() > 160 ? TEXT("its way too long") : !bFound ? TEXT("no walkable tile within 3 of it") : TEXT("no way there"), *From.ToString(), *Best.ToString());
+			continue;
+		}
 		Gen->ClaimTownWork(W, this);
 		JobI = J; WorkAt = W; GoFails = 0;
 		GlideTo = FVector(Tw.At.X, Tw.At.Y, L.Z);
@@ -150,6 +155,9 @@ void ARDTownsfolk::BeginWork(float Now)
 	SetProp(Tw.Prop);
 	Act = 3;
 	WorkUntil = Now + R.FRandRange(JobMin, JobMax);
+	// (the list of 2026-12-05, PR 9: what a square's worker plays at its place, read back from its body)
+	if (bWork24) UE_LOG(LogRDTownLife, Log, TEXT("RDWORK24 %s at %s (place %d, %.0f cm off it): its def's clip %s, its body plays %s, holding %s"), *Title, *Tw.Kind.ToString(), WorkAt,
+		FVector::Dist2D(GetActorLocation(), Tw.At), A ? *A->GetName() : TEXT("none (its idle)"), *GetMeshClip24(), PropComp && PropComp->GetStaticMesh() ? *PropComp->GetStaticMesh()->GetName() : TEXT("nothing"));
 	KindsDone.Add(FString::Printf(TEXT("%s@%d"), *Tw.Kind.ToString(), (int32)Tw.Group)); ++JobsDone;
 }
 

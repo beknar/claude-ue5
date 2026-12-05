@@ -15617,7 +15617,13 @@ def work24_lines():
 
 
 def work24_mesh_clip(t):
-    """the clip the worker's body plays, read from the mesh's single node (not the actor's record)"""
+    """the clip the worker's body plays, read from the mesh's single node (not the actor's record): GetMeshClip24 reads it in C++ (r24a: the
+    Python path through get_single_node_instance gave "" for every worker, and every one read as never at work)"""
+    try:
+        c = str(t.get_mesh_clip24())
+        if c: return c
+    except Exception:
+        pass
     try:
         si = t.get_body24().get_single_node_instance()
         a = si.get_animation_asset() if si else None
@@ -15669,8 +15675,13 @@ def work24_containers():
 def work24_check_places(res, places, pieces, want_pieces):
     """every place on the town's open ground (a trace down meets the ground at its feet, in no building) and apart from the others; every piece laid"""
     S = section(); bad = []
+    # (the trace passes the townsfolk: r24a met the worker standing at its place, its capsule's top at 182 cm, at every place)
+    folk = list(GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk)) + [G["pawn"]]
     for p in places:
-        h = hit_of24(V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0))
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0),
+                                                     unreal.TraceTypeQuery.ECC_VISIBILITY, False, folk, unreal.DrawDebugTrace.NONE, True)
+        tt = hit.to_tuple() if hit else None
+        h = (tt[8], tt[9], 0.0, tt[4]) if tt and tt[0] else None
         bi = S.town_building_at(p["at"])
         near = [q["i"] for q in places if q is not p and dist2(q["at"], p["at"]) < 80.0]
         if not h or abs(h[3].z - p["at"].z) > 60.0 or bi >= 0 or near:
