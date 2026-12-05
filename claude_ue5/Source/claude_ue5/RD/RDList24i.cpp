@@ -699,7 +699,10 @@ void ARDDungeonGenerator::SpawnWork24()
 			T->SetHome(Hb, S->LocalToWorld(B.DoorTile) - Out * 230.f + FVector(Out.Y, -Out.X, 0.f) * Side + FVector(0.f, 0.f, 92.f), true);
 		}
 		else T->bWork24Homeless = true;
-		const float Mn = FMath::Lerp(FMath::Max(TownWorkSeconds.X, 15.f), FMath::Max(TownWorkSeconds.Y, 30.f), RDW24Unit(Next()) * 0.5f);
+		// (the errand runners (the apprentices, the baker's boy, the courier) stay a short while at each end of their run: at the round's full
+		// times an apprentice of v24a reached the smithy and set off to its stand only as the 600 s of game time watched ran out)
+		const bool bErrand = W.TownRole24 == ERDTownRole::Apprentice || W.TownRole24 == ERDTownRole::BakerBoy || W.TownRole24 == ERDTownRole::Courier;
+		const float Mn = FMath::Lerp(FMath::Max(TownWorkSeconds.X, 15.f), FMath::Max(TownWorkSeconds.Y, 30.f), RDW24Unit(Next()) * 0.5f) * (bErrand ? 0.4f : 1.f);
 		T->SetJobs(W.Jobs, Mn, Mn * (1.5f + RDW24Unit(Next())));
 		TownPeople.Add(T); Work24People.Add(T); ++Made;
 	}

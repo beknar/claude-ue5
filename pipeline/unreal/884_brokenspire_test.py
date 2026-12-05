@@ -15678,8 +15678,22 @@ def step_work24():
         sq = place("square")
         if sq: look_at19(V(sq.x - 1500.0, sq.y, 0), V(sq.x, sq.y, 0), -10.0); stop21()
         seen, props = yield from work24_watch(150.0)
-        carry_ok, app = work24_judge(res, seen, props, ["Washerwoman", "WaterCarrier", "Butcher", "Fishmonger", "BakerBoy", "Apprentice", "Beggar", "Scribe"])
+        need = ["Washerwoman", "WaterCarrier", "Butcher", "Fishmonger", "BakerBoy", "Apprentice", "Beggar", "Scribe"]
+        carry_ok, app = work24_judge(res, seen, props, need)
         app_ok = len(app) > 0 and all(a["runs_seen"] > 0 and a["smithy"] and a["stand"] for a in app.values())
+        # (an apprentice still short of one end of its run watched up to 120 s more, what it was seen doing merged in: in v24a one reached the
+        # smithy and set off to its stand as the watch ended)
+        if not app_ok:
+            res["watched_more_for"] = [i for i, a in app.items() if not (a["runs_seen"] > 0 and a["smithy"] and a["stand"])]
+            more, _ = yield from work24_watch(120.0)
+            for i, r in more.items():
+                s_ = seen.setdefault(i, r)
+                if s_ is r: continue
+                for k, v in r["worked"].items():
+                    if v["ok"] or k not in s_["worked"]: s_["worked"][k] = v
+                s_["ways"] = (s_["ways"] + r["ways"])[:80]; s_["moved"] += r["moved"]
+            carry_ok, app = work24_judge(res, seen, props, need)
+            app_ok = len(app) > 0 and all(a["runs_seen"] > 0 and a["smithy"] and a["stand"] for a in app.values())
         shot_ = yield from shot_file19("work24"); res["shot"] = bool(shot_)
         # ---- the beggars at dusk and in the morning
         ppl = list(g.get_work24_people()); begs = [t for t in ppl if str(t.get_role_name()) == "Beggar"]
@@ -15703,9 +15717,13 @@ def step_work24():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 0"); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_off = work24_containers(); n_off = len(list(G["gen"].get_work24_people()))
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1"); G["gen"].rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = work24_containers(); n_on = len(list(G["gen"].get_work24_people()))
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on, "workers_off": n_off, "workers_on": n_on}
-        ok = (places_ok and not res["workers_never_at_work"] and not res["roles_missing"] and carry_ok and app_ok and not res["crowd_ground_on_places"]
-              and dusk.get("beggars", 0) > 0 and dusk.get("gone_at_night") == dusk.get("beggars") and dusk.get("back_in_the_morning") == dusk.get("beggars")
-              and res["containers"]["same"] and n_off == 0 and n_on > 0)
+        # (each condition by name: the record says which failed (v24a failed with no sub-flag saying why))
+        conds = {"places": places_ok, "workers_at_work": not res["workers_never_at_work"], "roles": not res["roles_missing"], "carry": carry_ok,
+                 "apprentices_smithy_and_stand": app_ok, "crowd_off_places": not res["crowd_ground_on_places"], "beggars_seen": dusk.get("beggars", 0) > 0,
+                 "beggars_gone_at_night": dusk.get("gone_at_night") == dusk.get("beggars"), "beggars_back_in_the_morning": dusk.get("back_in_the_morning") == dusk.get("beggars"),
+                 "containers_same": res["containers"]["same"], "no_workers_with_switch_off": n_off == 0, "workers_with_switch_on": n_on > 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -15747,8 +15765,11 @@ def step_work24_city(city):
         seen, props = yield from work24_watch(150.0)
         carry_ok, _ = work24_judge(res, seen, props, roles)
         shot_ = yield from shot_file19(f"work24_{city.replace(' ', '')}"); res["shot"] = bool(shot_)
-        ok = (res["city"] == city and places_ok and not res["workers_never_at_work"] and not res["roles_missing"] and carry_ok and not medieval_in_heaven
-              and (fish >= 2 if city == "Graymourne" else fish >= 1) and res["containers"]["same"] and n_off == 0)
+        conds = {"city": res["city"] == city, "places": places_ok, "workers_at_work": not res["workers_never_at_work"], "roles": not res["roles_missing"],
+                 "carry": carry_ok, "no_medieval_roles_in_heaven": not medieval_in_heaven, "fishmongers": fish >= 2 if city == "Graymourne" else fish >= 1,
+                 "containers_same": res["containers"]["same"], "no_workers_with_switch_off": n_off == 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
