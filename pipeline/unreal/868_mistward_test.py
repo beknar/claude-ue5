@@ -10361,7 +10361,7 @@ def step_block24():
     ok_w = (common(w) and w.get("frame") and w.get("palm_r_cm") is not None and w["palm_r_cm"] < 4.0 and w["palm_l_cm"] < 4.0
             and w.get("blade_to_foe_line_cm") is not None and w["blade_to_foe_line_cm"] < 25.0 and w.get("layer", 0) > 0.9)
     ok_k = common(k) and k.get("montage") and k.get("montage_after_blow")
-    res["ok"] = {"Warrior": bool(ok_w), "Warlock": bool(ok_k)}
+    res["heroes_ok"] = {"Warrior": bool(ok_w), "Warlock": bool(ok_k)}
     ok = ok_w and ok_k and res["rules"]["shield_heroes"] == ["Warrior"] and sorted(res["rules"]["heroes"]) == ["Warlock", "Warrior"]
     step_result("block24", ok, **res)
 
