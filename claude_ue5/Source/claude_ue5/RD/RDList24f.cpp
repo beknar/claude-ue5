@@ -141,6 +141,13 @@ FString ARDDungeonGenerator::GetCrowdState24() const
 		CrowdHour24(), CrowdChoice24(), C->FadedSlots, C->BandMs, C->bDormant ? 1 : 0, C->FadedNow, C->FadedNowSteady, *RDC24WhyNot, C->Steps, C->Passes, C->AddFails, C->bFilled ? 1 : 0);
 }
 
+FString ARDDungeonGenerator::GetTickGates24() const
+{
+	const UWorld* W = GetWorld();
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%.2f|%.2f"), GenTicks, W && W->IsPaused() ? 1 : 0, bMenuOpen ? 1 : 0, IsTownPanelOpen() ? 1 : 0, bOpeningMenu ? 1 : 0,
+		bCover16 ? 1 : 0, W ? W->GetTimeSeconds() : -1.f, W ? W->GetRealTimeSeconds() : -1.f);
+}
+
 FString ARDDungeonGenerator::GetFrameTimes24() const
 {
 	const float Frame = GetWorld() ? GetWorld()->GetDeltaSeconds() * 1000.f : 0.f;

@@ -15316,6 +15316,33 @@ def crowd24_times(sec=5.0):
     return [round(crowd24_median([x[i] for x in xs]), 2) for i in range(5)]
 
 
+def crowd24_gates():
+    q = str(G["gen"].get_tick_gates24()).split("|")
+    keys = ("gen_ticks", "paused", "menu", "panel", "opening_menu", "cover", "game_s", "real_s")
+    out = {}
+    for k, v in zip(keys, q):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def crowd24_world(sec=300.0):
+    """until the town's frame runs (s24: from play's start Brokenspire's generator did not reach the town's systems for 222 s, its loading
+    cover up and not timed out, the crowd not stepped): the generator ticking (its count rising), the game's clock moving, no cover, menu,
+    panel or pause; what held it recorded"""
+    t0 = time.time(); held = {}; first = crowd24_gates(); last = first
+    while time.time() - t0 < sec:
+        yield from rwait(1.0)
+        g_ = crowd24_gates()
+        moving = g_.get("gen_ticks", 0) > last.get("gen_ticks", 0) + 5 and g_.get("game_s", 0) > last.get("game_s", 0) + 0.2
+        why = [k for k in ("paused", "menu", "panel", "opening_menu", "cover") if g_.get(k)]
+        if not moving: why.append("not ticking")
+        last = g_
+        if not why: return {"ok": True, "s": round(time.time() - t0, 1), "held": held, "first": first, "last": g_}
+        for w_ in why: held[w_] = held.get(w_, 0) + 1
+    return {"ok": False, "s": round(time.time() - t0, 1), "held": held, "first": first, "last": last}
+
+
 def crowd24_ready(want, sec=60.0):
     """until the crowd stands at its number (none fading), or a timeout; the reasons there was none on the way"""
     t0 = time.time(); why = {}
@@ -15357,6 +15384,7 @@ def crowd24_core(res, full):
     g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False); crowd24_cvar("rd.Crowd24", 1)
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
     # (the crowd waited for: none stood at the run's first reading in Brokenspire (o24), the town not yet ready; the reasons recorded)
+    res["world_wait"] = yield from crowd24_world(300.0)
     w0 = yield from crowd24_ready(counts.y, 60.0)
     g.rebuild_crowd24()
     w1 = yield from crowd24_ready(counts.y, 60.0)
