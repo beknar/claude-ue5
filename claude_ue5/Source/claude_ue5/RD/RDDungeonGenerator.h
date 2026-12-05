@@ -5576,7 +5576,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdLines24() const;
 	/** tests: the members standing (fading ones too) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCrowdCount24() const;
-	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<slots faded since made>|<band ms>|<dormant>|<slots in faded copies now>|<of steady members>|<why no crowd, or made>" */
+	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<slots faded since made>|<band ms>|<dormant>|<slots in faded copies now>|<of steady members>|<why no crowd, or made>|<frames stepped>|<passes>|<members not placed>|<filled once>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetCrowdState24() const;
 	/** tests: the crowd's hour (-1 the town's) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void ForceCrowdHour24(float Hour) { CrowdHourForce24 = Hour; }

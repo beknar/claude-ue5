@@ -15270,7 +15270,7 @@ STEPS.update({"table24": step_table24, "pad24": step_pad24})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
 CROWD24_KEYS = ["on", "city", "looks", "want", "count", "fade_in", "fade_out", "b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules",
-                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why"]
+                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why", "steps", "passes", "add_fails", "filled"]
 
 
 def crowd24_state():
@@ -15326,7 +15326,7 @@ def crowd24_ready(want, sec=60.0):
         if st.get("count") == want and st.get("fade_in", 0) == 0 and st.get("fade_out", 0) == 0:
             return {"ok": True, "s": round(time.time() - t0, 1), "no_crowd_reasons": why}
     st = crowd24_state()
-    return {"ok": False, "s": round(time.time() - t0, 1), "no_crowd_reasons": why, "last": {k: st.get(k) for k in ("city", "count", "want", "fade_in", "fade_out", "dormant", "why")}}
+    return {"ok": False, "s": round(time.time() - t0, 1), "no_crowd_reasons": why, "last": {k: st.get(k) for k in ("city", "count", "want", "fade_in", "fade_out", "dormant", "why", "steps", "passes", "add_fails", "filled")}}
 
 
 def crowd24_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
@@ -15416,7 +15416,7 @@ def crowd24_core(res, full):
     # ---- the capsules: she walked among them, the nearest 8 within 6 m hold a capsule
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
     M = crowd24_members(); her = G["pawn"].get_actor_location()
-    near6 = sorted((dist2(m["at"], her), m) for m in M if dist2(m["at"], her) < 600.0 and m["fade"] >= 0.99)
+    near6 = sorted(((dist2(m["at"], her), m) for m in M if dist2(m["at"], her) < 600.0 and m["fade"] >= 0.99), key=lambda x: x[0])
     res["capsules_near6"] = {"members_within_6m": len(near6), "with_capsule": sum(1 for _, m in near6 if m["capsule"] >= 0), "capsules_on": sum(1 for m in M if m["capsule"] >= 0)}
     shot_ = yield from shot_file19("crowd24_noon"); res["shot_noon"] = bool(shot_)
     # ---- the cost in the editor (recorded, never judged here: the editor's play window swung 14 to 280 ms a frame between readings in o24;
