@@ -43,7 +43,7 @@ namespace
 
 ARDCrowd24::ARDCrowd24()
 {
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;          // (stepped by the generator: ARDDungeonGenerator::TickCrowd24)
 	PrimaryActorTick.TickGroup = TG_PrePhysics;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Tags.Add(RDC24Tag);
@@ -373,9 +373,9 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 }
 
 // ------------------------------------------------------------------------------------------------ a frame
-void ARDCrowd24::Tick(float Dt)
+void ARDCrowd24::Step(float Dt)
 {
-	Super::Tick(Dt);
+	++Steps;
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
 	const double T0 = FPlatformTime::Seconds();
@@ -434,17 +434,20 @@ void ARDCrowd24::Pass(float Now)
 {
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
+	++Passes;
 	Want = G->CrowdWant24(G->CrowdHour24());
 	int32 Live = 0; for (const FRDCrowdMember24& M : Members) if (M.FadeDir >= 0 && M.Kind == 0) ++Live;          // (PR 7's shoppers and passers are besides)
-	// (a load by day: the hour's number in a few seconds, where they stand; after that one at a time, at the edges)
-	const bool bCatchUp = Now - BornAt < 20.f;
+	// (a load by day: the hour's number in a few seconds, where they stand, until it is first reached (or 30 s); after that one at a time,
+	// at the edges, each leaver fading where it stands)
+	if (!bFilled && (Live >= Want || Now - BornAt > 30.f)) bFilled = true;
+	const bool bCatchUp = !bFilled;
 	const float Step = bCatchUp ? 0.12f : FMath::Max(CVarRDCrowdStep24.GetValueOnGameThread(), 0.05f);
 	if (Now >= ChangeAt && !bDormant)
 	{
 		if (Live < Want)
 		{
 			const int32 N = bCatchUp ? 2 : 1;
-			for (int32 K = 0; K < N && Live < Want; ++K) if (AddMember(Now, !bCatchUp) >= 0) ++Live;
+			for (int32 K = 0; K < N && Live < Want; ++K) { if (AddMember(Now, !bCatchUp) >= 0) ++Live; else ++AddFails; }
 			ChangeAt = Now + Step;
 		}
 		else if (Live > Want)
