@@ -47,7 +47,8 @@ enum ERDTownSpot : uint8 { TS_Well, TS_Board, TS_Circle, TS_Stall, TS_Still, TS_
 
 /** the kinds of place a townsperson's round of work is made of (the third list, 2026-11-02): a cooking pot, a spit, a garden,
  *  a pen, a tavern's seat, serving at a tavern's table, chatting (the well, the square), the smithy, the bar, a camp's fire */
-enum ERDTownWorkGroup : uint8 { TW_Pot, TW_Spit, TW_Garden, TW_Pen, TW_Seat, TW_Serve, TW_Chat, TW_Smithy, TW_Bar, TW_Camp, TW_Count };
+/** (the list of 2026-12-05, PR 9: TW_Work24 the squares' places of work, RDList24i.cpp) */
+enum ERDTownWorkGroup : uint8 { TW_Pot, TW_Spit, TW_Garden, TW_Pen, TW_Seat, TW_Serve, TW_Chat, TW_Smithy, TW_Bar, TW_Camp, TW_Work24, TW_Count };
 
 inline FString RDTownKindName(uint8 Kind)
 {
@@ -257,6 +258,33 @@ public:
 	/** its day (TickDay's for a night keeper): true while it walks */
 	bool TickNight23(float Now);
 	// ---- PR 11 end
+
+	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): a worker of the square (a washerwoman, a butcher, a baker's boy...)
+	/** one of the square's workers; one with no home (a beggar, or none to give) walks off the square at dusk and fades, and comes back faded
+	 *  in at the morning */
+	bool bWork24 = false, bWork24Homeless = false;
+	/** 0 at work, 1 walking off, 2 fading out, 3 gone, 4 fading in (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Away = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float Work24Fade = 1.f;
+	/** times it left and came back (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Lefts = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Backs = 0;
+	FVector Work24Edge = FVector::ZeroVector;
+	/** its walking speed while it runs to a place (the speed it had, -1 none) */
+	float Work24Speed0 = -1.f;
+	/** its slots' own materials before a fade (put back once it has faded in) */
+	TArray<TPair<TWeakObjectPtr<class UMeshComponent>, TPair<int32, TWeakObjectPtr<UMaterialInterface>>>> Work24Mats;
+	/** its day as a worker with no home (true while it took the frame) */
+	bool TickWork24Day(float Now, float Dt);
+	/** tests: its body (the clip is read from it), the thing in its hand (none: nullptr) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") USkeletalMeshComponent* GetBody24() const { return Body; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") UStaticMeshComponent* GetProp24() const { return PropComp; }
+	/** tests: the clip its body plays, read from the body's single node (not the actor's own record) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetMeshClip24() const;
+	/** tests: its place of work now (-1 none) and whether it is at it */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetWorkAt24() const { return WorkAt; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsAtWork24() const { return Act == 3; }
+	// ---- PR 9 end
 protected:
 	virtual void Tick(float Dt) override;
 private:

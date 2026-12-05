@@ -409,7 +409,10 @@ public:
 	 *  "SitDrink" / "SitTalk" on a tavern's seat, "CarryIdle" serving at a tavern's table, "Talk" at the well, the bar or a
 	 *  camp, "Hammer" / "Forge" in the smithy), where its feet go (world) and which way it faces; its group (RDTownWorkGroup:
 	 *  the kinds of place a round of work is made of), its building (-1 outdoors) and the thing it holds (a prop's name) */
-	struct FTownWork { FName Kind; FVector At = FVector::ZeroVector; float Yaw = 0.f; uint8 Group = 0; int32 Bld = -1; FName Prop; int32 Thing = -1; };
+	struct FTownWork { FName Kind; FVector At = FVector::ZeroVector; float Yaw = 0.f; uint8 Group = 0; int32 Bld = -1; FName Prop; int32 Thing = -1;
+		/** the list of 2026-12-05, PR 9 (RDList24i.cpp): on the way to this place a clip of its own ("CarryBoard": none, the walk), a thing
+		 *  in the hand (a bucket, the board of loaves) and a run (the apprentices') */
+		FName WalkClip, WalkProp; bool bRun24 = false; };
 	TArray<FTownWork> TownWorks;
 	/** the pens (world: middle, half size along and across its yaw) and the animal kind in each (the generator's TownAnimals) */
 	struct FTownPen { FVector At = FVector::ZeroVector; FVector2D Half = FVector2D(300.f, 300.f); float Yaw = 0.f; int32 Animal = 0; };
@@ -729,6 +732,25 @@ public:
 	/** (the footprints near the square, and the square's free tiles, gathered again when the town's footprints change) */
 	mutable TArray<int32> CrowdFeet24, CrowdSpots24, CrowdPosts24, CrowdWorks24; mutable TSet<FIntPoint> CrowdDoors24; mutable uint32 CrowdFeetN24 = 0; mutable TArray<uint8> CrowdGrid24;
 	void CrowdCache24() const;
+
+	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp): the squares' places of work (laid in play after the furnishing, off the plan's streams)
+	/** why a point is no ground for a place of work within R cm ("" it is): off the town (or, bSquare, off the square), an unwalkable or blocked
+	 *  tile, a road's tile in the square (bRoads: only a road's middle line), a mouth of the square's roads, a footprint, a stand and its keeper's room, a spot (the well's), a post,
+	 *  a place of work, before a door */
+	FString Work24Why(const FVector& P, float R, bool bSquare, bool bRoads = false) const;
+	/** a piece laid for a place (play only, a component of its own: no saved build holds it), its footprint into the town's (the crowd keeps
+	 *  off it) and its tile blocked for the paths; none when the piece is missing */
+	UStaticMeshComponent* AddWork24Piece(FName Piece, const FVector& At, float Yaw);
+	/** everything the last laying made taken away (its pieces, footprints, blocked tiles and places of work) */
+	void ClearWork24();
+	/** what was laid (tests): a place's kind (a piece's "piece:<name>"), where, its place of work (-1 a piece), the pieces, what it is by
+	 *  ("trough", "well", "stand"...; a piece's "laid" or "missing") */
+	struct FWork24Place { FName Kind; FVector At = FVector::ZeroVector; float Yaw = 0.f; int32 Work = -1; TArray<FName> Pieces; FString Where; };
+	TArray<FWork24Place> Work24Places;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> Work24Meshes;
+	TArray<int32> Work24Blocked;
+	/** the square's ways out (a road's tile just past its edge): where a worker with no home walks off at dusk and comes back in the morning */
+	TArray<FVector> Work24Exits;
 
 protected:
 	virtual void BeginPlay() override;

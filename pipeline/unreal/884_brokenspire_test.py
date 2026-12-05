@@ -15511,3 +15511,236 @@ def step_crowd24_city(city):
 
 
 STEPS.update({"crowd24": step_crowd24, "crowd24c": lambda: step_crowd24_city("Graymourne"), "crowd24h": lambda: step_crowd24_city("Heaven")})
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 9: work in sight
+W24_DO = {"DrawWater", "Scrub", "Chop", "Write", "Beg", "Sweep", "Talk"}
+
+
+def work24_lines():
+    """the places laid (pieces apart) and the workers, from the generator's lines"""
+    places, pieces, workers, exits = [], [], [], []
+    for l in G["gen"].get_work24_lines():
+        q = str(l).split("|")
+        if q[0] == "place":
+            d = {"i": int(q[1]), "kind": q[2], "where": q[3], "at": V(float(q[4]), float(q[5]), float(q[6])), "yaw": float(q[7]), "work": int(q[8]), "pieces": [x for x in q[9].split(",") if x]}
+            (pieces if d["kind"].startswith("piece:") else places).append(d)
+        elif q[0] == "worker":
+            st = q[14:]
+            workers.append({"i": int(q[1]), "role": q[2], "title": q[3], "def": q[4], "home": int(q[5]), "homeless": q[6] == "1", "away": int(q[7]), "fade": float(q[8]),
+                            "at": V(float(q[9]), float(q[10]), float(q[11])), "clip": q[12], "prop": q[13], "state": st[0] if st else "", "work_at": int(st[1]) if len(st) > 1 else -1,
+                            "kind": st[2] if len(st) > 2 else ""})
+        elif q[0] == "exit":
+            exits.append(V(float(q[1]), float(q[2]), float(q[3])))
+    return places, pieces, workers, exits
+
+
+def work24_mesh_clip(t):
+    """the clip the worker's body plays, read from the mesh's single node (not the actor's record)"""
+    try:
+        si = t.get_body24().get_single_node_instance()
+        a = si.get_animation_asset() if si else None
+        return a.get_name() if a else ""
+    except Exception:
+        return ""
+
+
+def work24_watch(sec, dil=4.0):
+    """the workers watched (the game's clock sped up): for each, what it was seen doing: at its place with its clip (the clip read from the
+    mesh), on its way with a thing in hand and the clip it walked with, how far it moved"""
+    g = G["gen"]; ppl = list(g.get_work24_people())
+    props = {str(k): v.get_editor_property("mesh").get_name() if v.get_editor_property("mesh") else "" for k, v in g.get_editor_property("town_props").items()}
+    places, _, _, _ = work24_lines()
+    by_work = {p["work"]: p for p in places}
+    seen = {}
+    unreal.GameplayStatics.set_global_time_dilation(G["w"], dil)
+    try:
+        t0 = time.time(); last = {}
+        while time.time() - t0 < sec:
+            yield from rwait(0.4)
+            for i, t in enumerate(ppl):
+                if not unreal.SystemLibrary.is_valid(t): continue
+                s = str(t.get_work_state()).split("|"); st = s[0]; wa = int(s[1]); kind = s[2]
+                clip = work24_mesh_clip(t); loc = t.get_actor_location()
+                pc = t.get_prop24(); prop = pc.get_editor_property("static_mesh").get_name() if pc and pc.get_editor_property("static_mesh") else ""
+                r = seen.setdefault(i, {"role": str(t.get_role_name()), "worked": {}, "ways": [], "moved": 0.0})
+                if i in last: r["moved"] += dist2(loc, last[i])
+                last[i] = loc
+                if st == "working" and wa in by_work:
+                    pl = by_work[wa]; d_ = dist2(loc, pl["at"])
+                    want = f"AS_Town_{pl['kind']}"
+                    k = f"{pl['kind']}@{pl['where']}"
+                    ok_ = d_ < 60.0 and (clip == want or (pl["kind"] == "Talk" and "Talk" in clip))
+                    if ok_ or k not in r["worked"]: r["worked"][k] = {"ok": ok_, "dist": round(d_), "clip": clip, "want": want, "prop": prop}
+                elif st in ("going", "gliding") and wa in by_work:
+                    pl = by_work[wa]
+                    if len(r["ways"]) < 40: r["ways"].append({"to": f"{pl['kind']}@{pl['where']}", "clip": clip, "prop": prop, "at": [round(loc.x), round(loc.y)]})
+    finally:
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+    return seen, props
+
+
+def work24_containers():
+    S = section()
+    return sorted((round(c.x), round(c.y), round(c.z)) for c in (S.get_container_location(i) for i in range(S.get_num_containers())))
+
+
+def work24_check_places(res, places, pieces, want_pieces):
+    """every place on the town's open ground (a trace down meets the ground at its feet, in no building) and apart from the others; every piece laid"""
+    S = section(); bad = []
+    for p in places:
+        h = hit_of24(V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0))
+        bi = S.town_building_at(p["at"])
+        near = [q["i"] for q in places if q is not p and dist2(q["at"], p["at"]) < 80.0]
+        if not h or abs(h[3].z - p["at"].z) > 60.0 or bi >= 0 or near:
+            bad.append({"i": p["i"], "kind": p["kind"], "where": p["where"], "ground": round(h[3].z) if h else None, "z": round(p["at"].z), "building": bi, "too_near": near})
+    res["places"] = len(places); res["place_kinds"] = sorted({f"{p['kind']}@{p['where']}" for p in places}); res["places_bad"] = bad[:12]
+    laid = sorted({x for p in pieces if p["where"] == "laid" for x in p["pieces"]}); missing = sorted({x for p in pieces if p["where"] != "laid" for x in p["pieces"]})
+    res["pieces_laid"] = laid; res["pieces_missing"] = missing
+    res["pieces_wanted_missing"] = [w for w in want_pieces if w not in laid]
+    return not bad and not res["pieces_wanted_missing"]
+
+
+def work24_judge(res, seen, props, need_roles):
+    """each worker seen at each kind of its work with that kind's clip on its mesh; the board / box carried between two places with its
+    carry clip; the apprentices running between the smithy and the stands"""
+    per = {}
+    for i, r in seen.items():
+        ok_kinds = sorted(k for k, v in r["worked"].items() if v["ok"])
+        per[i] = {"role": r["role"], "worked_ok": ok_kinds, "worked_bad": {k: v for k, v in r["worked"].items() if not v["ok"]}, "moved_cm": round(r["moved"])}
+    res["workers_seen"] = per
+    res["workers_never_at_work"] = [i for i, p in per.items() if not p["worked_ok"]]
+    roles = {r["role"] for r in seen.values()}
+    res["roles"] = sorted(roles); res["roles_missing"] = [x for x in need_roles if x not in roles]
+    # (the board of loaves / the box: on the way to the drop with the prop in hand and the CarryBoard clip; seen at both of its places)
+    carry = {}
+    for i, r in seen.items():
+        if r["role"] not in ("BakerBoy", "Courier"): continue
+        want_prop = props.get("Board" if r["role"] == "BakerBoy" else "Box", "?")
+        ways = [w for w in r["ways"] if w["prop"] == want_prop and w["clip"] == "AS_Town_CarryBoard"]
+        carry[i] = {"role": r["role"], "carried_ways": len(ways), "places_worked": sorted(r["worked"]), "moved_cm": round(r["moved"]), "sample": ways[:3]}
+    res["carry"] = carry
+    carry_ok = all(c["carried_ways"] > 0 and len(c["places_worked"]) >= 2 for c in carry.values()) and len(carry) > 0
+    # (the apprentices: running (the Run clip) between the smithy's door and the stands, both reached)
+    app = {}
+    for i, r in seen.items():
+        if r["role"] != "Apprentice": continue
+        runs = [w for w in r["ways"] if "Run" in w["clip"] or "run" in w["clip"]]
+        app[i] = {"runs_seen": len(runs), "smithy": any(k.endswith("@smithy") for k in r["worked"]), "stand": any(k.endswith("@stand") for k in r["worked"]), "sample": runs[:2]}
+    res["apprentices"] = app
+    return carry_ok, app
+
+
+def step_work24():
+    """the list of 2026-12-05, PR 9: "women at the well with buckets, laundry beaten at a trough, a butcher's block, a fishmonger shouting, a
+    baker carrying loaves out on a board, apprentices running between the smithy and the stalls, beggars by the temple steps, a scribe at a
+    table": Brokenspire at 10:00, the places and workers laid again (rd.Work24 1); every place on the open ground and every piece laid; each
+    worker seen at its places playing that work's clip (read from its mesh), within 60 cm of the place; the baker's boy on his way to the bread
+    table with the board in hand and the CarryBoard clip, at both his places; the apprentices running between the smithy and the stands; a
+    beggar (no home) off the square at dusk, gone at night, back in the morning; the town's containers the same built with rd.Work24 0 and 1;
+    a picture"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1")
+        g.set_town_hour(10.0)
+        res["workers_made"] = g.rebuild_work24()
+        yield from rwait(2.0)
+        places, pieces, workers, exits = work24_lines()
+        res["exits"] = len(exits)
+        places_ok = work24_check_places(res, places, pieces, ["Town.Work24.Trough", "Town.Work24.Block", "Town.Work24.FishTable", "Town.Work24.BreadTable", "Town.Work24.Desk", "Town.Work24.BegSeat"])
+        res["workers"] = [{k: w[k] for k in ("i", "role", "title", "def", "home", "homeless")} for w in workers]
+        # (the crowd keeps off them: no crowd ground within the places)
+        res["crowd_ground_on_places"] = [p["i"] for p in places if str(g.crowd_point_why24(p["at"], 10.0)) == ""]
+        sq = place("square")
+        if sq: look_at19(V(sq.x - 1500.0, sq.y, 0), V(sq.x, sq.y, 0), -10.0); stop21()
+        seen, props = yield from work24_watch(150.0)
+        carry_ok, app = work24_judge(res, seen, props, ["Washerwoman", "WaterCarrier", "Butcher", "Fishmonger", "BakerBoy", "Apprentice", "Beggar", "Scribe"])
+        app_ok = len(app) > 0 and all(a["runs_seen"] > 0 and a["smithy"] and a["stand"] for a in app.values())
+        shot_ = yield from shot_file19("work24"); res["shot"] = bool(shot_)
+        # ---- the beggars at dusk and in the morning
+        ppl = list(g.get_work24_people()); begs = [t for t in ppl if str(t.get_role_name()) == "Beggar"]
+        dusk = {}
+        if begs:
+            g.set_town_hour(19.8); unreal.GameplayStatics.set_global_time_dilation(G["w"], 4.0)
+            t0 = time.time()
+            while time.time() - t0 < 60.0 and not all(b.get_editor_property("work24_away") == 3 for b in begs): yield from rwait(0.5)
+            unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+            dusk["gone_at_night"] = sum(1 for b in begs if b.get_editor_property("work24_away") == 3 and b.get_editor_property("hidden"))
+            last_at = [b.get_actor_location() for b in begs]
+            dusk["off_the_square_at"] = [min((dist2(a, e) for e in exits), default=-1) for a in last_at]
+            g.set_town_hour(7.2); t0 = time.time()
+            while time.time() - t0 < 30.0 and not all(b.get_editor_property("work24_away") == 0 for b in begs): yield from rwait(0.5)
+            dusk["back_in_the_morning"] = sum(1 for b in begs if b.get_editor_property("work24_away") == 0 and not b.get_editor_property("hidden"))
+            dusk["beggars"] = len(begs)
+        res["dusk"] = dusk
+        g.set_town_hour(10.0)
+        # ---- the town's containers built with rd.Work24 0 and 1
+        seed0 = G["gi"].get_editor_property("town_seed")
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 0"); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_off = work24_containers(); n_off = len(list(G["gen"].get_work24_people()))
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1"); G["gen"].rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = work24_containers(); n_on = len(list(G["gen"].get_work24_people()))
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on, "workers_off": n_off, "workers_on": n_on}
+        ok = (places_ok and not res["workers_never_at_work"] and not res["roles_missing"] and carry_ok and app_ok and not res["crowd_ground_on_places"]
+              and dusk.get("beggars", 0) > 0 and dusk.get("gone_at_night") == dusk.get("beggars") and dusk.get("back_in_the_morning") == dusk.get("beggars")
+              and res["containers"]["same"] and n_off == 0 and n_on > 0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1")
+        g.set_town_hour(h_was)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result("work24", ok and "error" not in res, **res)
+
+
+def step_work24_city(city):
+    """the same in another city: Graymourne (its two fishmongers, the medieval set) or Heaven (the modern set: the street sweepers, the street
+    cook at Heaven's grill, the courier carrying a box, the fishmonger, a beggar; Heaven's own pieces; no trough, butcher, smithy or scribe):
+    at 10:00 every place on the open ground, the city's pieces laid, each worker at its work with its clip, the carried thing between two
+    places; the containers the same with rd.Work24 0 and 1 (the workers laid again: no town rebuilt, Heaven's rule)"""
+    g = G["gen"]; res = {"city_asked": city}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    modern = city == "Heaven"
+    try:
+        yield from to_town(city); refresh(); g = G["gen"]
+        res["city"] = str(g.get_editor_property("town_name"))
+        g.set_town_hour(10.0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 0"); g.rebuild_work24(); yield from rwait(1.0); c_off = work24_containers(); n_off = len(list(g.get_work24_people()))
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1"); res["workers_made"] = g.rebuild_work24(); yield from rwait(2.0); c_on = work24_containers()
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on, "workers_off": n_off}
+        places, pieces, workers, exits = work24_lines()
+        if modern: want = ["Heaven.Work24.Grill", "Heaven.Work24.Boxes", "Heaven.Work24.FishTable", "Heaven.Work24.BegSeat"]; roles = ["Sweeper", "StreetCook", "Courier", "Fishmonger", "Beggar"]
+        else: want = ["Town.Work24.Trough", "Town.Work24.Block", "Town.Work24.FishTable", "Town.Work24.BegSeat"]; roles = ["Washerwoman", "Butcher", "Fishmonger", "BakerBoy", "Beggar"]
+        places_ok = work24_check_places(res, places, pieces, want)
+        res["workers"] = [{k: w[k] for k in ("i", "role", "title", "def", "home", "homeless")} for w in workers]
+        fish = sum(1 for w in workers if w["role"] == "Fishmonger"); res["fishmongers"] = fish
+        medieval_in_heaven = [w["role"] for w in workers if modern and w["role"] in ("Washerwoman", "WaterCarrier", "Butcher", "BakerBoy", "Apprentice", "Scribe")]
+        res["medieval_roles_in_heaven"] = medieval_in_heaven
+        sq = place("square")
+        if sq: look_at19(V(sq.x - 1500.0, sq.y, 0), V(sq.x, sq.y, 0), -10.0); stop21()
+        seen, props = yield from work24_watch(150.0)
+        carry_ok, _ = work24_judge(res, seen, props, roles)
+        shot_ = yield from shot_file19(f"work24_{city.replace(' ', '')}"); res["shot"] = bool(shot_)
+        ok = (res["city"] == city and places_ok and not res["workers_never_at_work"] and not res["roles_missing"] and carry_ok and not medieval_in_heaven
+              and (fish >= 2 if city == "Graymourne" else fish >= 1) and res["containers"]["same"] and n_off == 0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1")
+        g.set_town_hour(h_was)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result(f"work24 {city}", ok and "error" not in res, **res)
+
+
+STEPS.update({"work24": step_work24, "work24c": lambda: step_work24_city("Graymourne"), "work24h": lambda: step_work24_city("Heaven")})
