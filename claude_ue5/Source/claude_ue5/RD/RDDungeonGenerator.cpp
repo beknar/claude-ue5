@@ -903,7 +903,7 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	// (the list of 2026-11-30: the hero screen's Menu: Load a Game, Gameplay, Options, Back)
 	if (MenuPage == 0 && bMenuOnly20) return { TEXT("load"), TEXT("gameplay"), TEXT("options"), TEXT("back") };
 	if (MenuPage == 0) return { TEXT("resume"), TEXT("options"), TEXT("gameplay"), TEXT("hero"), TEXT("quit") };
-	if (MenuPage == 5) return { TEXT("deathdrop"), TEXT("difficulty"), TEXT("back") };
+	// (the list of 2026-12-05, PR 6: the squares' Crowd here, the Options page being full at 1080 lines in a town)
 	// (the list of 2026-11-04: the saves on disk by their names, newest first (the autosave among them); the Save page's name)
 	if (MenuPage == 2)
 	{
@@ -1200,7 +1200,7 @@ bool ARDDungeonGenerator::ActivateMenuLine(int32 Line)
 	if (Id.ToString().StartsWith(TEXT("load:"))) { LastMenuAction = Id.ToString(); return LoadGameFrom(Id.ToString().RightChop(5)); }
 	if (Id == TEXT("apply")) { LastMenuAction = TEXT("apply"); return ApplyDisplaySettings(); }
 	if (Id == TEXT("structnote")) return false;
-	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("difficulty")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
+	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("difficulty") || Id == TEXT("crowd")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
 	if (Id == TEXT("town"))
 	{
 		LastMenuAction = TEXT("town");
@@ -2008,7 +2008,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 	if (bVillageFolk15) TickVillageFolk15();          // (the list of 2026-11-20: the villagers far off left still)
 	TickDungeonKeys();
 	if (bCave16) TickCaveContract16();          // (the list of 2026-11-22's caves: a contract's beast fled into this cave)
-	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHeaven22(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night)
+	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHeaven22(Dt); TickCrowd24(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night; the list of 2026-12-05: the squares' crowd)
 	// input: F interacts, M toggles the map
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 	{

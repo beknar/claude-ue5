@@ -5553,6 +5553,44 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void DebugRestoreBoss24(int32 Tier) { RestoredBossTiers.AddUnique(Tier); }
 	/** tests: the tier bosses laid, "<tier>|<throne 0/1>|<section x>|<y>|<room>|<alive>|<title>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetBosses24() const;
+
+	// ---- the list of 2026-12-05, PR 6 (RDCrowd24.cpp, RDList24f.cpp): the squares' crowd
+	/** 963 squares24 crowd: the crowd's looks (FRDCrowdLook24) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FRDCrowdLook24> CrowdLooks24;
+	/** the crowd by day at the Gameplay page's Crowd Low / Medium / High */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FIntVector CrowdCounts24 = FIntVector(40, 60, 80);
+	/** the square's crowd standing now (one a town's section; made when the section is built, gone with it) */
+	UPROPERTY(Transient) TObjectPtr<class ARDCrowd24> Crowd24;
+	/** tests: the crowd's hour (-1: the town's own) */
+	float CrowdHourForce24 = -1.f;
+	/** made, kept and taken away with the town's section (every frame of a town) */
+	void TickCrowd24(float Dt);
+	/** the Crowd line: 0 Low, 1 Medium, 2 High (GameUserSettings.ini [RandomDungeon.Options] Crowd, -RDCrowd=) */
+	static int32 CrowdChoice24();
+	static void SetCrowdChoice24(int32 Mode, bool bKeep);
+	static FString CrowdName24(int32 Mode);
+	/** how many the crowd wants at an hour (0 at night) */
+	int32 CrowdWant24(float Hour) const;
+	float CrowdHour24() const { return CrowdHourForce24 >= 0.f ? CrowdHourForce24 : TownHour; }
+	/** tests: a line a member, "<i>|<look>|<state>|<band>|<dist cm>|<shadow>|<hidden>|<instanced>|<x>|<y>|<z>|<fade>|<ticking>|<tick interval>|<forced lod>|<on screen>|<capsule>|<pose>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdLines24() const;
+	/** tests: the members standing (fading ones too) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCrowdCount24() const;
+	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<faded slots>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetCrowdState24() const;
+	/** tests: the crowd's hour (-1 the town's) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void ForceCrowdHour24(float Hour) { CrowdHourForce24 = Hour; }
+	/** tests: the Crowd line set (0..2; bKeep writes it to GameUserSettings.ini) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void SetCrowdSetting24(int32 Mode, bool bKeep) { SetCrowdChoice24(Mode, bKeep); }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCrowdSetting24() const { return CrowdChoice24(); }
+	/** tests: the crowd taken away and made again at once (at the hour's number, faded in over a few seconds) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void RebuildCrowd24();
+	/** tests: why a point of the square is no crowd ground within R cm ("" it is) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString CrowdPointWhy24(FVector At, float R) const;
+	/** tests: the crowd's waypoints, "<kind>|<x>|<y>|<z>" (stall, well, mouth, free) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdPoints24() const;
+	/** tests: this frame's times, "<game thread ms>|<render thread ms>|<rhi ms>|<gpu ms>|<frame ms>" (stat unit's numbers) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetFrameTimes24() const;
 };
 
 /** the list of 2026-12-05's switches (RDList24a.cpp) */

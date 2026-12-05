@@ -15266,3 +15266,248 @@ def step_pad24():
 
 
 STEPS.update({"table24": step_table24, "pad24": step_pad24})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
+CROWD24_KEYS = ["on", "city", "looks", "want", "count", "fade_in", "fade_out", "b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules",
+                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant"]
+
+
+def crowd24_state():
+    p = str(G["gen"].get_crowd_state24()).split("|")
+    out = {}
+    for k, v in zip(CROWD24_KEYS, p):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def crowd24_members():
+    out = []
+    for l in G["gen"].get_crowd_lines24():
+        q = str(l).split("|")
+        if len(q) < 18: continue
+        out.append({"id": int(q[0]), "look": q[1], "state": int(q[2]), "band": int(q[3]), "dist": float(q[4]), "shadow": q[5] == "1", "hidden": q[6] == "1",
+                    "inst": q[7] == "1", "at": V(float(q[8]), float(q[9]), float(q[10])), "fade": float(q[11]), "ticking": q[12] == "1", "interval": float(q[13]),
+                    "lod": int(q[14]), "screen": q[15] == "1", "capsule": int(q[16]), "clip": int(q[17])})
+    return out
+
+
+def crowd24_points():
+    out = {}
+    for l in G["gen"].get_crowd_points24():
+        q = str(l).split("|"); out.setdefault(q[0], []).append(V(float(q[1]), float(q[2]), float(q[3])))
+    return out
+
+
+def crowd24_times(sec=6.0):
+    """stat unit's numbers averaged: game thread, render thread, RHI, GPU, frame (ms)"""
+    xs = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(0.25)
+        try: xs.append([float(v) for v in str(G["gen"].get_frame_times24()).split("|")])
+        except Exception: pass
+    if not xs: return None
+    return [round(sum(x[i] for x in xs) / len(xs), 2) for i in range(5)]
+
+
+def crowd24_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def crowd24_containers():
+    S = section()
+    return sorted((round(c.x), round(c.y), round(c.z)) for c in (S.get_container_location(i) for i in range(S.get_num_containers())))
+
+
+def crowd24_settle(want, sec=20.0):
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        st = crowd24_state()
+        if st.get("count") == want and st.get("fade_in", 0) == 0 and st.get("fade_out", 0) == 0: return True
+    return False
+
+
+def crowd24_core(res, full):
+    """the checks a city's square shares (see step_crowd24); res filled in place"""
+    g = G["gen"]
+    counts = g.get_editor_property("crowd_counts24"); res["counts_low_med_high"] = [counts.x, counts.y, counts.z]
+    sq = place("square"); res["square"] = [round(sq.x), round(sq.y)] if sq else None
+    P = crowd24_points(); res["points"] = {k: len(v) for k, v in P.items()}
+    res["parallel_anim_update"] = unreal.SystemLibrary.get_console_variable_int_value("a.ParallelAnimUpdate")
+    # ---- noon at Medium: the number, faded in within a few seconds of a load (a rebuild stands for it)
+    g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False); crowd24_cvar("rd.Crowd24", 1)
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    g.rebuild_crowd24(); t0 = time.time()
+    ok_ = yield from crowd24_settle(counts.y, 25.0)
+    res["noon_settled_s"] = round(time.time() - t0, 1) if ok_ else None
+    st = crowd24_state(); res["noon"] = st
+    M = crowd24_members(); res["noon_count"] = len(M)
+    # ---- every member on walkable ground: a trace down meets the ground within 40 cm of its feet, and the town says the point is the square's free ground
+    off = []
+    for m in M:
+        h = hit_of24(V(m["at"].x, m["at"].y, m["at"].z + 200.0), V(m["at"].x, m["at"].y, m["at"].z - 300.0))
+        why = str(g.crowd_point_why24(m["at"], 10.0))
+        if not h or abs(h[3].z - m["at"].z) > 40.0 or why not in ("",):
+            off.append({"id": m["id"], "at": [round(m["at"].x), round(m["at"].y), round(m["at"].z)], "ground": round(h[3].z) if h else None, "why": why})
+    res["off_ground"] = off[:12]; res["off_ground_n"] = len(off)
+    res["looks_seen"] = len({m["look"] for m in M})
+    # ---- the bands, from a corner of the square (members near and far)
+    fr = P.get("free", [])
+    if fr:
+        cx = min(p.x for p in fr); cy = min(p.y for p in fr); far_ = V(max(p.x for p in fr), max(p.y for p in fr), 0)
+        look_at19(V(cx, cy, 0), far_, -6.0); G["pawn"].set_actor_hidden_in_game(False); stop21()
+    yield from rwait(1.5)
+    M = crowd24_members(); st = crowd24_state(); res["bands_state"] = {k: st.get(k) for k in ("b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules", "band_ms", "pass_ms")}
+    b0 = [m for m in M if m["band"] == 0]; b1 = [m for m in M if m["band"] == 1]; b2 = [m for m in M if m["band"] == 2]; b3 = [m for m in M if m["band"] == 3]
+    res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
+    res["near_ticking_full"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    res["middle_slower"] = sum(1 for m in b1 if m["ticking"] and m["interval"] > 0.03)
+    res["far_frozen"] = sum(1 for m in b2 if not m["ticking"])
+    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"])
+    res["very_far_instanced"] = sum(1 for m in b3 if m["inst"]); res["very_far_blocked_hidden"] = sum(1 for m in b3 if m["hidden"] and not m["inst"])
+    res["shadow_casters"] = sum(1 for m in M if m["shadow"]); res["shadow_off_near_band"] = sum(1 for m in M if m["shadow"] and m["band"] != 0)
+    res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
+    bands_ok = (len(b0) == res["near_ticking_full"] and len(b1) == res["middle_slower"] and len(b2) == res["far_frozen"] and len(b3) == res["very_far_inst_or_hidden"]
+                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0)
+    res["bands_ok"] = bands_ok
+    # ---- the capsules: she walked among them, the nearest 8 within 6 m hold a capsule
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
+    M = crowd24_members(); her = G["pawn"].get_actor_location()
+    near6 = sorted((dist2(m["at"], her), m) for m in M if dist2(m["at"], her) < 600.0 and m["fade"] >= 0.99)
+    res["capsules_near6"] = {"members_within_6m": len(near6), "with_capsule": sum(1 for _, m in near6 if m["capsule"] >= 0), "capsules_on": sum(1 for m in M if m["capsule"] >= 0)}
+    shot_ = yield from shot_file19("crowd24_noon"); res["shot_noon"] = bool(shot_)
+    # ---- the cost: off, Medium, off, High, off in one place (stat unit's numbers)
+    look_at19(V(sq.x - 1200.0, sq.y, 0), V(sq.x + 1000.0, sq.y, 0), -8.0); G["pawn"].set_actor_hidden_in_game(False); stop21()
+    cost = {}
+    crowd24_cvar("rd.Crowd24", 0); yield from rwait(3.0); cost["off1"] = yield from crowd24_times()
+    crowd24_cvar("rd.Crowd24", 1); g.set_crowd_setting24(1, False); g.rebuild_crowd24(); yield from crowd24_settle(counts.y, 20.0); yield from rwait(2.0); cost["medium"] = yield from crowd24_times()
+    crowd24_cvar("rd.Crowd24", 0); yield from rwait(3.0); cost["off2"] = yield from crowd24_times()
+    if full:
+        crowd24_cvar("rd.Crowd24", 1); g.set_crowd_setting24(2, False); g.rebuild_crowd24(); yield from crowd24_settle(counts.z, 20.0); yield from rwait(2.0); cost["high"] = yield from crowd24_times()
+        crowd24_cvar("rd.Crowd24", 0); yield from rwait(3.0); cost["off3"] = yield from crowd24_times()
+    res["cost_game_render_rhi_gpu_frame_ms"] = cost
+    offs = [cost[k] for k in ("off1", "off2", "off3") if cost.get(k)]
+    if offs and cost.get("medium"):
+        base = [sum(o[i] for o in offs) / len(offs) for i in range(5)]
+        res["medium_minus_off_ms"] = {"game": round(cost["medium"][0] - base[0], 2), "gpu": round(cost["medium"][3] - base[3], 2), "frame": round(cost["medium"][4] - base[4], 2)}
+        if cost.get("high"): res["high_minus_off_ms"] = {"game": round(cost["high"][0] - base[0], 2), "gpu": round(cost["high"][3] - base[3], 2), "frame": round(cost["high"][4] - base[4], 2)}
+        res["gpu_read"] = base[3] > 0.1
+    crowd24_cvar("rd.Crowd24", 1); g.set_crowd_setting24(1, False)
+    return bands_ok
+
+
+def step_crowd24():
+    """the list of 2026-12-05, PR 6: "a market-day crowd ... 40-80 extra townsfolk in the square only ... thin the crowd at night and fill it
+    in the morning ... fade away one by one": Brokenspire's square at noon at Medium (rebuilt, as a load by day: faded in within seconds)
+    holds the Medium number, every member on the square's free ground (a trace meets the ground under its feet; off the stands, buildings,
+    posts and doors); its bands from a corner of the square (near: animated at full rate; middle slower; far frozen; past 45 m instanced or
+    not drawn; no more than 10 shadow casters, all near); the nearest within 6 m of her with a capsule; the cost off / Medium / off / High /
+    off in one place (game thread, GPU, frame); Low and High counts; dusk at 20:00 (one fades out at a time: the count falls by one, a fade
+    between 0 and 1 seen), none at 22:00, at 7:00 they come back at the square's edges; the town's containers the same built with the crowd
+    off and on; pictures at noon and at dusk"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        bands_ok = yield from crowd24_core(res, True)
+        counts = g.get_editor_property("crowd_counts24")
+        # ---- Low and High (made again: the hour's number at once)
+        crowd24_cvar("rd.CrowdStep24", 0.3)
+        nums = {}
+        for s_, want in ((0, counts.x), (2, counts.z), (1, counts.y)):
+            g.set_crowd_setting24(s_, False); g.rebuild_crowd24(); ok_ = yield from crowd24_settle(want, 25.0)
+            nums[["low", "medium", "high"][s_]] = {"want": want, "count": crowd24_state().get("count"), "settled": ok_}
+        res["settings"] = nums
+        # ---- dusk: 20:00 wants half; the count falls one at a time, each fading where it stands
+        put(V(place("square").x, place("square").y, 0), yaw=0.0, z=0.0); stop21()
+        crowd24_cvar("rd.CrowdStep24", 1.0)
+        g.force_crowd_hour24(20.0); g.set_town_hour(20.0)
+        seq = []; mid_fades = 0; t0 = time.time(); positions = {}
+        while time.time() - t0 < 14.0:
+            yield from rwait(0.25)
+            st_ = crowd24_state(); seq.append(st_.get("count"))
+            for m in crowd24_members():
+                if 0.02 < m["fade"] < 0.98: mid_fades += 1
+                positions.setdefault(m["id"], []).append(m["at"])
+        drops = [a - b for a, b in zip(seq, seq[1:]) if a != b]
+        res["dusk"] = {"want": crowd24_state().get("want"), "counts": seq[::4], "drops": drops[:30], "largest_drop": max(drops) if drops else 0, "fades_between_0_1_seen": mid_fades}
+        shot_ = yield from shot_file19("crowd24_dusk"); res["shot_dusk"] = bool(shot_)
+        # (the faded ones went where they stood: a member that left was standing or walking, not taken to an edge first)
+        crowd24_cvar("rd.CrowdStep24", 0.3)
+        g.force_crowd_hour24(22.0); g.set_town_hour(22.0)
+        t0 = time.time()
+        while time.time() - t0 < 40.0 and crowd24_state().get("count", 1) > 0: yield from rwait(0.5)
+        res["night_count"] = crowd24_state().get("count")
+        # ---- morning: back at the square's edges, fading in
+        g.force_crowd_hour24(7.0); g.set_town_hour(7.0)
+        mouths = crowd24_points().get("mouth", [])
+        first = {}; fade_in_seen = 0; t0 = time.time()
+        while time.time() - t0 < 10.0:
+            yield from rwait(0.25)
+            for m in crowd24_members():
+                if m["id"] not in first: first[m["id"]] = m["at"]
+                if m["fade"] < 0.98: fade_in_seen += 1
+        at_edge = sum(1 for p_ in first.values() if mouths and min(dist2(p_, q) for q in mouths) < 160.0)
+        res["morning"] = {"want": crowd24_state().get("want"), "count": crowd24_state().get("count"), "new": len(first), "came_at_a_mouth": at_edge, "fade_in_seen": fade_in_seen}
+        # ---- the town's containers built with the crowd off and on
+        seed0 = G["gi"].get_editor_property("town_seed")
+        crowd24_cvar("rd.Crowd24", 0); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_off = crowd24_containers()
+        crowd24_cvar("rd.Crowd24", 1); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = crowd24_containers()
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        bands_ok = False
+    finally:
+        g = G["gen"]
+        crowd24_cvar("rd.Crowd24", 1); crowd24_cvar("rd.CrowdStep24", 1.5)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    c = res.get("counts_low_med_high", [40, 60, 80])
+    gpu_ok = (not res.get("gpu_read")) or res.get("medium_minus_off_ms", {}).get("gpu", 99) <= 3.0
+    ok = ("error" not in res and res.get("noon_count") == c[1] and res.get("noon_settled_s") is not None and res.get("off_ground_n", 1) == 0 and bands_ok
+          and res.get("capsules_near6", {}).get("with_capsule", -1) == min(8, res.get("capsules_near6", {}).get("members_within_6m", 0))
+          and all(v["count"] == v["want"] for v in res.get("settings", {}).values())
+          and res.get("dusk", {}).get("largest_drop", 9) == 1 and res.get("dusk", {}).get("fades_between_0_1_seen", 0) > 0
+          and res.get("night_count") == 0 and res.get("morning", {}).get("new", 0) > 0 and res.get("morning", {}).get("came_at_a_mouth", 0) == res.get("morning", {}).get("new", -1)
+          and res.get("morning", {}).get("fade_in_seen", 0) > 0 and res.get("containers", {}).get("same") and gpu_ok)
+    res["gpu_bar_3ms"] = gpu_ok
+    step_result("crowd24", ok, **res)
+
+
+def step_crowd24_city(city):
+    """the same square in another city (Graymourne, Heaven): its crowd of its own looks (crowd24.json's weights: Graymourne's sailors,
+    Heaven's modern bodies), the Medium number at noon on its free ground, the bands, the cost off / Medium / off, its containers with the
+    crowd off and on; a picture"""
+    g = G["gen"]; res = {"city_asked": city}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    bands_ok = False
+    try:
+        yield from to_town(city); refresh(); g = G["gen"]
+        crowd24_cvar("rd.Crowd24", 0); yield from rwait(1.0); c_off = crowd24_containers()
+        crowd24_cvar("rd.Crowd24", 1); yield from rwait(1.0); c_on = crowd24_containers()
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
+        bands_ok = yield from crowd24_core(res, False)
+        st = crowd24_state(); res["city"] = st.get("city"); res["looks"] = st.get("looks")
+        M = crowd24_members(); res["looks_seen_names"] = sorted({m["look"] for m in M})[:40]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        crowd24_cvar("rd.Crowd24", 1); g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    c = res.get("counts_low_med_high", [40, 60, 80])
+    gpu_ok = (not res.get("gpu_read")) or res.get("medium_minus_off_ms", {}).get("gpu", 99) <= 3.0
+    ok = ("error" not in res and res.get("city") == city and res.get("noon_count") == c[1] and res.get("off_ground_n", 1) == 0 and bands_ok
+          and res.get("containers", {}).get("same") and gpu_ok)
+    step_result(f"crowd24 {city}", ok, **res)
+
+
+STEPS.update({"crowd24": step_crowd24, "crowd24c": lambda: step_crowd24_city("Graymourne"), "crowd24h": lambda: step_crowd24_city("Heaven")})

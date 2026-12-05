@@ -712,6 +712,24 @@ public:
 	struct FTownWin16 { int32 Bld = -1; FVector At = FVector::ZeroVector, Out = FVector::ForwardVector; FName Piece; FTransform Xf; };
 	TArray<FTownWin16> TownWindows16;
 
+	// ---- the list of 2026-12-05, PR 6 (RDList24f.cpp): the square's crowd's ground
+	/** why a point is no crowd ground within R cm ("" it is): off the square, an unwalkable tile, a footprint, a stand, a post, a door */
+	FString CrowdWhy24(const FVector& P, float R) const;
+	bool CrowdFree24(const FVector& P, float R) const { return CrowdWhy24(P, R).IsEmpty(); }
+	/** a straight way free every 40 cm */
+	bool CrowdSegFree24(const FVector& A, const FVector& B, float R) const;
+	/** a way over the square's free tiles (8 ways, its corners pulled straight), A and B included */
+	bool CrowdTilePath24(const FVector& A, const FVector& B, TArray<FVector>& Out) const;
+	/** the ground's height under a point (the town's lift) */
+	float CrowdGroundZ24(const FVector2D& P) const;
+	/** a building's walls between the camera and a point (the town's buildings' boxes, their storeys' height) */
+	bool CrowdSightBlocked24(const FVector& Cam, const FVector& P) const;
+	/** the square's waypoints: the stands' fronts (and the way each faces), round the well, the roads' mouths at its edge, free tiles */
+	void CrowdPoints24(TArray<FVector>& Stalls, TArray<float>& StallYaw, TArray<FVector>& Wells, TArray<FVector>& Mouths, TArray<FVector>& Free) const;
+	/** (the footprints near the square, and the square's free tiles, gathered again when the town's footprints change) */
+	mutable TArray<int32> CrowdFeet24, CrowdSpots24, CrowdPosts24, CrowdWorks24; mutable TSet<FIntPoint> CrowdDoors24; mutable uint32 CrowdFeetN24 = 0; mutable TArray<uint8> CrowdGrid24;
+	void CrowdCache24() const;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Destroyed() override;

@@ -1,0 +1,595 @@
+// The user's list of 2026-12-05 (docs/improvements24.txt; the plan docs/improvements24_plan.md), PR 6: the squares' crowd (see RDCrowd24.h).
+//   "the crowd density solution should not involve the typical FSM or goal trees ... this crowd should fade away one by one when night
+//   comes": a member is a body on a line and a timer; at dusk one fades out where it stands every rd.CrowdStep24 s, in the morning one
+//   fades in at the square's edge; at a load by day the hour's number fades in over a few seconds (RDFadeBody24, PR 1's fade).
+//   "consideration for performance": bands by distance and sight every 0.25 s (near under 15 m full rate and shadows for the nearest
+//   rd.CrowdShadows24; middle to 30 m at 1/15 s, a middle LOD, no shadow; far to 45 m frozen at its lowest LOD; past 45 m its skinned body
+//   hidden and drawn as an instance of its look's pre-posed static copy (963 squares24 crowd), none if a building stands between it and
+//   the camera; past 150 m of her the whole crowd dormant); collision only on the nearest 8 within 6 m (a pool of capsules blocking
+//   pawns, ignoring the camera). Every draw from a hash of the town's seed and the member's number (never the plan's streams).
+#include "RD/RDCrowd24.h"
+#include "RD/RDDungeonGenerator.h"
+#include "RD/RDSection.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSingleNodeInstance.h"
+#include "Animation/AnimationAsset.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
+
+namespace
+{
+	TAutoConsoleVariable<float> CVarRDCrowdStep24(TEXT("rd.CrowdStep24"), 1.5f, TEXT("Seconds between one crowd member fading in or out and the next (morning and dusk)"));
+	TAutoConsoleVariable<int32> CVarRDCrowdShadows24(TEXT("rd.CrowdShadows24"), 10, TEXT("How many of the crowd nearest the camera (under 15 m) cast shadows"));
+	TAutoConsoleVariable<int32> CVarRDCrowdBands24(TEXT("rd.CrowdBands24"), 1, TEXT("The crowd's bands by distance and sight (1), or every member at full rate, shadowed and drawn (0: the cost's comparison)"));
+	TAutoConsoleVariable<int32> CVarRDCrowdInst24(TEXT("rd.CrowdInst24"), 1, TEXT("Past 45 m a crowd member drawn as an instance of its look's pre-posed copy (1), or its skinned body frozen (0)"));
+	TAutoConsoleVariable<int32> CVarRDCrowdCull24(TEXT("rd.CrowdCull24"), 1, TEXT("Past 45 m a crowd member behind a town building is not drawn (1), or drawn (0)"));
+	TAutoConsoleVariable<float> CVarRDCrowdMidRate24(TEXT("rd.CrowdMidRate24"), 1.f / 15.f, TEXT("The crowd's middle band's animation interval (s)"));
+	constexpr float RDC24Near = 1500.f, RDC24Mid = 3000.f, RDC24Far = 4500.f, RDC24Dormant = 15000.f, RDC24Fade = 1.5f;
+	constexpr int32 RDC24Caps = 8;
+	constexpr float RDC24CapReach = 600.f;
+	const FName RDC24Tag(TEXT("RDCrowd24"));
+
+	float RDC24Yaw(const FVector& D) { return FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); }
+}
+
+ARDCrowd24::ARDCrowd24()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PrePhysics;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Tags.Add(RDC24Tag);
+}
+
+uint32 ARDCrowd24::Hash(const FRDCrowdMember24& M, uint32 Salt) const
+{
+	return HashCombine(HashCombine(TownSeed, (uint32)M.Id * 2654435761u), Salt ^ (M.Draws * 40503u));
+}
+
+float ARDCrowd24::Rand01(FRDCrowdMember24& M, uint32 Salt)
+{
+	const uint32 H = Hash(M, Salt);
+	++M.Draws;
+	return (float)(H & 0xFFFFFF) / 16777216.f;
+}
+
+void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const FString& InCity, const TArray<int32>& InLooks, const TArray<float>& InWeights, uint32 InSeed)
+{
+	Gen = InGen; Section = InSection; City = InCity; Looks = InLooks; Weights = InWeights; TownSeed = InSeed;
+	BornAt = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	if (InSection) InSection->CrowdPoints24(PStalls, PStallYaw, PWells, PMouths, PFree);
+	for (int32 K = 0; K < RDC24Caps; ++K)
+	{
+		UCapsuleComponent* C = NewObject<UCapsuleComponent>(this);
+		C->InitCapsuleSize(30.f, 85.f);
+		C->SetupAttachment(RootComponent);
+		C->SetCanEverAffectNavigation(false);
+		C->SetCollisionObjectType(ECC_WorldDynamic);
+		C->SetCollisionResponseToAllChannels(ECR_Ignore);
+		C->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetHiddenInGame(true);
+		C->RegisterComponent();
+		C->SetWorldLocation(FVector(0, 0, -100000.f));
+		Capsules.Add(C);
+	}
+	UE_LOG(LogRDCrowd24, Log, TEXT("RDCROWD24 made for %s: %d looks, waypoints: %d stands, %d round the well, %d road mouths, %d free tiles; seed %u"),
+		*City, Looks.Num(), PStalls.Num(), PWells.Num(), PMouths.Num(), PFree.Num(), TownSeed);
+}
+
+void ARDCrowd24::Clear()
+{
+	for (FRDCrowdMember24& M : Members)
+	{
+		for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
+		if (M.Body) M.Body->DestroyComponent();
+	}
+	Members.Reset();
+	for (UInstancedStaticMeshComponent* I : Isms) if (I) I->ClearInstances();
+}
+
+// ------------------------------------------------------------------------------------------------ a member made and taken away
+bool ARDCrowd24::AddMember(float Now, bool bEdge)
+{
+	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
+	if (!G || !S || Looks.Num() == 0) return false;
+	FRDCrowdMember24 M;
+	M.Id = Made;
+	// (its look by the cities' weights)
+	float Sum = 0.f; for (const float W : Weights) Sum += W;
+	float Pick = Rand01(M, 0x10u) * Sum;
+	int32 Li = 0;
+	for (int32 K = 0; K < Looks.Num(); ++K) { Pick -= Weights[K]; if (Pick <= 0.f) { Li = K; break; } Li = K; }
+	M.Look = Looks[Li];
+	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
+	if (!L.Mesh) { ++Made; return false; }
+	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another)
+	const TArray<FVector>& From = bEdge && PMouths.Num() > 0 ? PMouths : PFree.Num() > 0 ? PFree : PMouths;
+	if (From.Num() == 0) { ++Made; return false; }
+	bool bFound = false;
+	for (int32 Try = 0; Try < 8 && !bFound; ++Try)
+	{
+		const FVector P = From[FMath::Min((int32)(Rand01(M, 0x20u) * From.Num()), From.Num() - 1)];
+		bool bNear = false;
+		for (const FRDCrowdMember24& O : Members) if (FVector::Dist2D(O.Pos, P) < 80.f) { bNear = true; break; }
+		if (bNear) continue;
+		M.Pos = P; bFound = true;
+	}
+	++Made;
+	if (!bFound) return false;
+	M.Pos.Z = S->CrowdGroundZ24(FVector2D(M.Pos));
+	// (facing into the square)
+	const FVector Mid = PFree.Num() > 0 ? PFree[PFree.Num() / 2] : M.Pos + FVector(100, 0, 0);
+	M.Yaw = RDC24Yaw(Mid - M.Pos) + (Rand01(M, 0x21u) - 0.5f) * 60.f;
+	M.FaceYaw = M.Yaw;
+	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes)
+	USkeletalMeshComponent* B = NewObject<USkeletalMeshComponent>(this);
+	B->SetSkeletalMeshAsset(L.Mesh);
+	B->SetupAttachment(RootComponent);
+	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	B->SetCanEverAffectNavigation(false);
+	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+	B->bEnableUpdateRateOptimizations = true;
+	B->SetCastShadow(false);
+	B->SetRelativeScale3D(FVector(L.Scale));
+	B->RegisterComponent();
+	B->ComponentTags.Add(RDC24Tag);
+	M.Body = B;
+	for (USkeletalMesh* P : L.Parts)
+	{
+		if (!P) { M.Parts.Add(nullptr); continue; }
+		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		C->SetSkeletalMeshAsset(P);
+		C->SetupAttachment(B);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCanEverAffectNavigation(false);
+		C->SetCastShadow(false);
+		C->RegisterComponent();
+		C->SetLeaderPoseComponent(B);
+		M.Parts.Add(C);
+	}
+	RestoreLook(M);
+	M.ClipSpeed = FMath::Max(L.WalkClipSpeed, 10.f) * FMath::Max(L.Scale, 0.3f);
+	M.Speed = M.ClipSpeed * FMath::Lerp(0.85f, 1.1f, Rand01(M, 0x22u));
+	SetClip(M, 0);
+	if (L.Idle) B->SetPosition(Rand01(M, 0x23u) * 2.f, false);
+	M.State = 3; M.Until = bEdge ? Now : Now + Rand01(M, 0x24u) * 3.f;
+	// (faded in: its slots in the faded copies at 0, eased to 1; with no copies it is there at once (said once a crowd))
+	M.Fade = 0.f; M.FadeDir = 1;
+	TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
+	const int32 Slots = RDFadeBody24(G->FadeMasters24, B, Ps, 0.f);
+	M.bFadeMats = Slots > 0;
+	FadedSlots += Slots;
+	if (!M.bFadeMats)
+	{
+		M.Fade = 1.f; M.FadeDir = 0;
+		static TWeakObjectPtr<ARDCrowd24> Said;
+		if (Said.Get() != this) { Said = this; UE_LOG(LogRDCrowd24, Warning, TEXT("RDCROWD24 look %s has no faded copies (962 fade): it appears and goes at once"), *L.Name.ToString()); }
+	}
+	PlaceBody(M);
+	Members.Add(M);
+	ApplyBand(Members.Last(), 0);
+	return true;
+}
+
+void ARDCrowd24::RemoveMember(int32 I)
+{
+	if (!Members.IsValidIndex(I)) return;
+	FRDCrowdMember24& M = Members[I];
+	if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
+	if (M.Body) M.Body->DestroyComponent();
+	Members.RemoveAt(I);
+}
+
+void ARDCrowd24::RestoreLook(FRDCrowdMember24& M)
+{
+	const ARDDungeonGenerator* G = Gen.Get();
+	if (!G || !G->CrowdLooks24.IsValidIndex(M.Look) || !M.Body) return;
+	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
+	M.Body->EmptyOverrideMaterials();
+	for (USkeletalMeshComponent* P : M.Parts) if (P) P->EmptyOverrideMaterials();
+	for (const FRDMatSwap21& Sw : L.Swaps)
+	{
+		USkeletalMeshComponent* C = Sw.Part < 0 ? M.Body.Get() : M.Parts.IsValidIndex(Sw.Part) ? M.Parts[Sw.Part].Get() : nullptr;
+		if (C && Sw.Material && Sw.Slot >= 0 && Sw.Slot < C->GetNumMaterials()) C->SetMaterial(Sw.Slot, Sw.Material);
+	}
+	M.bFadeMats = false;
+}
+
+void ARDCrowd24::SetClip(FRDCrowdMember24& M, int8 Clip)
+{
+	const ARDDungeonGenerator* G = Gen.Get();
+	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
+	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
+	UAnimationAsset* A = Clip == 1 ? L.Walk.Get() : Clip == 2 ? L.Talk.Get() : L.Idle.Get();
+	if (!A) { A = L.Idle; Clip = 0; }
+	if (!A || M.Clip == Clip) return;
+	M.Clip = Clip;
+	M.Body->PlayAnimation(A, true);
+	M.Body->SetPlayRate(Clip == 1 ? M.Speed / FMath::Max(M.ClipSpeed, 1.f) : 1.f);
+}
+
+void ARDCrowd24::PlaceBody(FRDCrowdMember24& M)
+{
+	const ARDDungeonGenerator* G = Gen.Get();
+	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
+	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
+	M.Body->SetWorldLocationAndRotation(M.Pos + FVector(0, 0, L.MeshZ), FRotator(0.f, M.Yaw + L.MeshYaw, 0.f));
+}
+
+// ------------------------------------------------------------------------------------------------ lines
+bool ARDCrowd24::MakeLine(FRDCrowdMember24& M, float Now)
+{
+	const ARDSection* S = Section.Get();
+	if (!S) return false;
+	for (int32 Try = 0; Try < 5; ++Try)
+	{
+		const float R = Rand01(M, 0x30u);
+		uint8 Goal = R < 0.45f ? 0 : R < 0.6f ? 1 : R < 0.82f ? 3 : 2;
+		const TArray<FVector>* From = Goal == 0 ? &PStalls : Goal == 1 ? &PWells : Goal == 2 ? &PMouths : &PFree;
+		if (From->Num() == 0) { Goal = 3; From = &PFree; }
+		if (From->Num() == 0) return false;
+		const int32 K = FMath::Min((int32)(Rand01(M, 0x31u) * From->Num()), From->Num() - 1);
+		FVector To = (*From)[K];
+		// (not where it stands)
+		if (FVector::Dist2D(To, M.Pos) < 250.f) continue;
+		// (a stand's front: somewhere along it, not one spot for all)
+		float Face = Rand01(M, 0x32u) * 360.f;
+		if (Goal == 0 && PStallYaw.IsValidIndex(K))
+		{
+			Face = PStallYaw[K];
+			const FVector Side = FRotator(0.f, Face + 90.f, 0.f).Vector();
+			const FVector Alt = To + Side * ((Rand01(M, 0x33u) - 0.5f) * 140.f);
+			if (S->CrowdFree24(Alt, 30.f)) To = Alt;
+		}
+		else if (Goal == 1 && PWells.Num() > 0)
+		{
+			// (facing the well: its middle is the points' middle)
+			FVector C = FVector::ZeroVector; for (const FVector& W : PWells) C += W; C /= PWells.Num();
+			Face = RDC24Yaw(C - To);
+		}
+		else if (Goal == 3) { const FVector Alt = To + FVector((Rand01(M, 0x34u) - 0.5f) * 160.f, (Rand01(M, 0x35u) - 0.5f) * 160.f, 0.f); if (S->CrowdFree24(Alt, 30.f)) To = Alt; }
+		TArray<FVector> Way;
+		if (S->CrowdSegFree24(M.Pos, To, 28.f)) Way = { M.Pos, To };
+		else if (!S->CrowdTilePath24(M.Pos, To, Way) || Way.Num() < 2) { ++LinesRefused; continue; }
+		for (FVector& P : Way) P.Z = S->CrowdGroundZ24(FVector2D(P));
+		M.Line = MoveTemp(Way); M.Seg = 0; M.Goal = Goal; M.FaceYaw = Face; M.State = 0;
+		SetClip(M, 1);
+		++LinesMade;
+		return true;
+	}
+	return false;
+}
+
+void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
+{
+	M.Line.Reset(); M.Seg = 0;
+	switch (M.Goal)
+	{
+	case 0: M.State = 1; M.Until = Now + FMath::Lerp(4.f, 12.f, Rand01(M, 0x40u)); SetClip(M, 0); break;          // (browsing a stand)
+	case 1: M.State = 3; M.Until = Now + FMath::Lerp(3.f, 8.f, Rand01(M, 0x41u)); SetClip(M, 0); break;
+	case 2: M.State = 3; M.Until = Now + FMath::Lerp(0.3f, 1.5f, Rand01(M, 0x42u)); SetClip(M, 0); break;           // (a road's mouth: on again)
+	default:
+		if (Rand01(M, 0x43u) < 0.5f) { M.State = 2; M.Until = Now + FMath::Lerp(5.f, 14.f, Rand01(M, 0x44u)); SetClip(M, 2); }
+		else { M.State = 3; M.Until = Now + FMath::Lerp(2.f, 6.f, Rand01(M, 0x45u)); SetClip(M, 0); }
+		break;
+	}
+}
+
+// ------------------------------------------------------------------------------------------------ a frame
+void ARDCrowd24::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
+	if (!G || !S || !GetWorld()) return;
+	const double T0 = FPlatformTime::Seconds();
+	const float Now = GetWorld()->GetTimeSeconds();
+	FadingIn = FadingOut = 0;
+	for (int32 I = Members.Num() - 1; I >= 0; --I)
+	{
+		FRDCrowdMember24& M = Members[I];
+		if (M.FadeDir != 0)
+		{
+			M.Fade = FMath::Clamp(M.Fade + M.FadeDir * Dt / RDC24Fade, 0.f, 1.f);
+			if (M.FadeDir > 0) ++FadingIn; else ++FadingOut;
+			if (M.bFadeMats)
+			{
+				TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
+				RDFadeBody24(G->FadeMasters24, M.Body, Ps, M.Fade);
+			}
+			if (M.FadeDir > 0 && M.Fade >= 1.f) { M.FadeDir = 0; if (M.bFadeMats) RestoreLook(M); }          // (its own materials back: no dither left on it)
+			else if (M.FadeDir < 0 && M.Fade <= 0.f) { RemoveMember(I); continue; }
+		}
+		if (bDormant) continue;
+		if (M.State == 0 && M.Line.Num() >= 2 && M.FadeDir >= 0)
+		{
+			const FVector To = M.Line[FMath::Min(M.Seg + 1, M.Line.Num() - 1)];
+			FVector D = To - M.Pos; D.Z = 0.f;
+			const float Len = D.Size(), Step = M.Speed * Dt;
+			if (Step >= Len || Len < 1.f)
+			{
+				M.Pos = FVector(To.X, To.Y, M.Pos.Z);
+				if (++M.Seg >= M.Line.Num() - 1) Arrive(M, Now);
+			}
+			else
+			{
+				M.Pos += D / Len * Step;
+				M.Yaw = FMath::FixedTurn(M.Yaw, RDC24Yaw(D), 300.f * Dt);
+			}
+			M.Pos.Z = S->CrowdGroundZ24(FVector2D(M.Pos));
+		}
+		else if (M.State != 0) M.Yaw = FMath::FixedTurn(M.Yaw, M.FaceYaw, 180.f * Dt);
+		if (M.Band <= 2 || !M.bHidden) PlaceBody(M);
+		if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetWorldLocation(M.Pos + FVector(0, 0, 85.f));
+	}
+	PassClock -= Dt;
+	if (PassClock <= 0.f) { PassClock = 0.2f; const double P0 = FPlatformTime::Seconds(); Pass(Now); PassMs = (FPlatformTime::Seconds() - P0) * 1000.0; }
+	BandClock -= Dt;
+	if (BandClock <= 0.f) { BandClock = 0.25f; const double B0 = FPlatformTime::Seconds(); BandPass(Now); BandMs = (FPlatformTime::Seconds() - B0) * 1000.0; }
+	const double Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
+	(void)Ms;
+}
+
+// ------------------------------------------------------------------------------------------------ the decisions (five times a second)
+void ARDCrowd24::Pass(float Now)
+{
+	ARDDungeonGenerator* G = Gen.Get();
+	if (!G) return;
+	Want = G->CrowdWant24(G->CrowdHour24());
+	int32 Live = 0; for (const FRDCrowdMember24& M : Members) if (M.FadeDir >= 0) ++Live;
+	// (a load by day: the hour's number in a few seconds, where they stand; after that one at a time, at the edges)
+	const bool bCatchUp = Now - BornAt < 20.f;
+	const float Step = bCatchUp ? 0.12f : FMath::Max(CVarRDCrowdStep24.GetValueOnGameThread(), 0.05f);
+	if (Now >= ChangeAt && !bDormant)
+	{
+		if (Live < Want)
+		{
+			const int32 N = bCatchUp ? 2 : 1;
+			for (int32 K = 0; K < N && Live < Want; ++K) if (AddMember(Now, !bCatchUp)) ++Live;
+			ChangeAt = Now + Step;
+		}
+		else if (Live > Want)
+		{
+			// (one goes where it stands: the one a hash of the moment picks)
+			TArray<int32> C; for (int32 I = 0; I < Members.Num(); ++I) if (Members[I].FadeDir >= 0) C.Add(I);
+			if (C.Num() > 0)
+			{
+				FRDCrowdMember24& M = Members[C[HashCombine(TownSeed, (uint32)(Now * 10.f)) % C.Num()]];
+				M.FadeDir = -1;
+				if (M.State == 0) { M.State = 3; M.Line.Reset(); SetClip(M, 0); }
+				if (M.bHidden || M.bInst || bCatchUp) M.Fade = 0.f;          // (unseen: gone at once)
+				else
+				{
+					TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
+					M.bFadeMats = RDFadeBody24(G->FadeMasters24, M.Body, Ps, M.Fade) > 0;
+					if (!M.bFadeMats) M.Fade = 0.f;
+				}
+			}
+			ChangeAt = Now + Step;
+		}
+	}
+	// (the lines of those whose time is up: eight a pass at most)
+	int32 Lines = 0;
+	for (FRDCrowdMember24& M : Members)
+	{
+		if (bDormant || Lines >= 8) break;
+		if (M.State == 0 || M.FadeDir < 0 || Now < M.Until) continue;
+		++Lines;
+		if (!MakeLine(M, Now)) { M.State = 3; M.Until = Now + FMath::Lerp(2.f, 4.f, Rand01(M, 0x50u)); SetClip(M, 0); }
+	}
+}
+
+// ------------------------------------------------------------------------------------------------ the bands (four times a second)
+UInstancedStaticMeshComponent* ARDCrowd24::IsmFor(int32 Slot, int32 Pose)
+{
+	const ARDDungeonGenerator* G = Gen.Get();
+	if (!G || Slot < 0 || !Looks.IsValidIndex(Slot)) return nullptr;
+	const FRDCrowdLook24& L = G->CrowdLooks24[Looks[Slot]];
+	if (!L.Poses.IsValidIndex(Pose) || !L.Poses[Pose]) return nullptr;
+	const int32 I = Slot * 3 + Pose;
+	if (Isms.Num() <= I) Isms.SetNum(I + 1);
+	if (!Isms[I])
+	{
+		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(this);
+		C->SetStaticMesh(L.Poses[Pose]);
+		C->SetupAttachment(RootComponent);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCanEverAffectNavigation(false);
+		C->SetCastShadow(false);
+		C->SetMobility(EComponentMobility::Movable);
+		C->RegisterComponent();
+		C->SetWorldTransform(FTransform::Identity);
+		C->ComponentTags.Add(RDC24Tag);
+		// (the look's dyes: the copy's slots are the body's then each part's, in order (963 bakes them so))
+		int32 Ix = 0;
+		auto Slots = [&](USkeletalMesh* Sk, int32 Part)
+		{
+			if (!Sk) return;
+			const TArray<FSkeletalMaterial>& Ms = Sk->GetMaterials();
+			for (int32 K = 0; K < Ms.Num(); ++K, ++Ix)
+			{
+				UMaterialInterface* Mat = Ms[K].MaterialInterface;
+				for (const FRDMatSwap21& Sw : L.Swaps) if (Sw.Part == Part && Sw.Slot == K && Sw.Material) Mat = Sw.Material;
+				if (Mat && Ix < C->GetNumMaterials()) C->SetMaterial(Ix, Mat);
+			}
+		};
+		int32 Want_ = 0;
+		if (L.Mesh) Want_ += L.Mesh->GetMaterials().Num();
+		for (USkeletalMesh* P : L.Parts) if (P) Want_ += P->GetMaterials().Num();
+		if (Want_ == C->GetNumMaterials())
+		{
+			Slots(L.Mesh, -1);
+			for (int32 P = 0; P < L.Parts.Num(); ++P) Slots(L.Parts[P], P);
+		}
+		else UE_LOG(LogRDCrowd24, Warning, TEXT("RDCROWD24 look %s pose %d: the copy has %d slots, the body and parts %d: its own materials kept"), *L.Name.ToString(), Pose, C->GetNumMaterials(), Want_);
+		Isms[I] = C;
+	}
+	return Isms[I];
+}
+
+void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
+{
+	const ARDDungeonGenerator* G = Gen.Get();
+	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
+	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
+	const bool bPoses = CVarRDCrowdInst24.GetValueOnGameThread() != 0 && L.Poses.Num() >= 2 && L.Poses[0] && L.Poses[1];
+	const bool bCull = CVarRDCrowdCull24.GetValueOnGameThread() != 0 && M.bBlocked;
+	// (the skinned body drawn: near to far; past 45 m only with no copies and nothing in the way; a fading one stays skinned)
+	const bool bSkin = B <= 2 || (B == 3 && (!bPoses || M.FadeDir != 0) && !bCull);
+	M.bInst = B == 3 && bPoses && M.FadeDir == 0 && !bCull;
+	if (M.bHidden == bSkin) { M.Body->SetVisibility(bSkin, true); M.bHidden = !bSkin; }
+	if (B == M.Band) return;
+	M.Band = B;
+	const int32 Lods = L.Mesh ? L.Mesh->GetLODNum() : 1;
+	const int32 Forced = B == 0 ? 0 : B == 1 ? (Lods > 1 ? Lods / 2 + 1 : 0) : Lods;          // (1-based; 0 the engine's own choice)
+	const bool bTick = B <= 1;
+	const float Rate = B == 0 ? 0.f : CVarRDCrowdMidRate24.GetValueOnGameThread();
+	auto Set = [&](USkeletalMeshComponent* C, bool bOwnAnim)
+	{
+		if (!C) return;
+		C->SetForcedLOD(Forced);
+		C->SetComponentTickEnabled(bTick);
+		if (bOwnAnim) { C->bPauseAnims = !bTick; C->SetComponentTickInterval(Rate); }
+	};
+	Set(M.Body, true);
+	for (USkeletalMeshComponent* P : M.Parts) Set(P, false);
+}
+
+void ARDCrowd24::BandPass(float Now)
+{
+	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (!G || !S || !PC || !PC->PlayerCameraManager) return;
+	const FVector Cam = PC->PlayerCameraManager->GetCameraLocation();
+	const FVector Fwd = PC->PlayerCameraManager->GetCameraRotation().Vector();
+	const float CosHalf = FMath::Cos(FMath::DegreesToRadians(FMath::Min(PC->PlayerCameraManager->GetFOVAngle() * 0.5f + 12.f, 89.f)));
+	const APawn* Her = PC->GetPawn();
+	const FVector HerAt = Her ? Her->GetActorLocation() : Cam;
+	const bool bBands = CVarRDCrowdBands24.GetValueOnGameThread() != 0;
+	// ---- dormant: she far from the square (the wilds round a city, a closed building's level 20 km up)
+	FVector Mid = FVector::ZeroVector; for (const FVector& P : PFree) Mid += P; if (PFree.Num() > 0) Mid /= PFree.Num();
+	const bool bFar = FVector::Dist2D(HerAt, Mid) > RDC24Dormant || FMath::Abs(HerAt.Z - Mid.Z) > 5000.f;
+	if (bFar != bDormant)
+	{
+		bDormant = bFar;
+		UE_LOG(LogRDCrowd24, Log, TEXT("RDCROWD24 %s %s (%.0f m from the square)"), *City, bFar ? TEXT("dormant") : TEXT("awake"), FVector::Dist2D(HerAt, Mid) / 100.f);
+	}
+	for (int32& N : Bands) N = 0;
+	Shadows = Instances = CapsOn = 0;
+	TArray<TPair<float, int32>> Near, ForCaps;
+	for (int32 I = 0; I < Members.Num(); ++I)
+	{
+		FRDCrowdMember24& M = Members[I];
+		const FVector Head = M.Pos + FVector(0, 0, 150.f);
+		M.Dist = FVector::Dist(Cam, Head);
+		M.bOnScreen = M.Dist < 300.f || FVector::DotProduct((Head - Cam).GetSafeNormal(), Fwd) >= CosHalf;
+		uint8 B = bDormant ? 4 : !bBands ? 0 : M.Dist < RDC24Near ? 0 : M.Dist < RDC24Mid ? 1 : M.Dist < RDC24Far ? 2 : 3;
+		M.bBlocked = B == 3 && S->CrowdSightBlocked24(Cam, Head);
+		if (B == 4)
+		{
+			if (!M.bHidden) { M.Body->SetVisibility(false, true); M.bHidden = true; }
+			M.bInst = false;
+			if (M.Band != 4) { M.Band = 4; M.Body->SetComponentTickEnabled(false); for (USkeletalMeshComponent* P : M.Parts) if (P) P->SetComponentTickEnabled(false); }
+		}
+		else ApplyBand(M, B);
+		++Bands[FMath::Min<int32>(B, 4)];
+		if (B == 0) Near.Add(TPair<float, int32>(M.Dist, I));
+		const float Dh = FVector::Dist2D(M.Pos, HerAt);
+		if (!bDormant && Dh < RDC24CapReach && M.FadeDir >= 0) ForCaps.Add(TPair<float, int32>(Dh, I));
+	}
+	// ---- shadows for the nearest few
+	Near.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B_) { return A.Key < B_.Key; });
+	const int32 MaxSh = bBands ? CVarRDCrowdShadows24.GetValueOnGameThread() : 1000000;
+	for (int32 I = 0; I < Members.Num(); ++I)
+	{
+		FRDCrowdMember24& M = Members[I];
+		int32 Rank = -1;
+		for (int32 K = 0; K < Near.Num(); ++K) if (Near[K].Value == I) { Rank = K; break; }
+		const bool bWant = !bDormant && (bBands ? (Rank >= 0 && Rank < MaxSh) : !M.bHidden);
+		if (bWant != M.bShadow)
+		{
+			M.bShadow = bWant;
+			if (M.Body) M.Body->SetCastShadow(bWant);
+			for (USkeletalMeshComponent* P : M.Parts) if (P) P->SetCastShadow(bWant);
+		}
+		if (M.bShadow) ++Shadows;
+	}
+	// ---- the capsules on the nearest within 6 m of her
+	ForCaps.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B_) { return A.Key < B_.Key; });
+	for (FRDCrowdMember24& M : Members) M.Capsule = -1;
+	for (int32 K = 0; K < Capsules.Num(); ++K)
+	{
+		UCapsuleComponent* C = Capsules[K];
+		if (!C) continue;
+		if (K < ForCaps.Num())
+		{
+			FRDCrowdMember24& M = Members[ForCaps[K].Value];
+			M.Capsule = K;
+			C->SetWorldLocation(M.Pos + FVector(0, 0, 85.f));
+			if (C->GetCollisionEnabled() != ECollisionEnabled::QueryOnly) C->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+			++CapsOn;
+		}
+		else if (C->GetCollisionEnabled() != ECollisionEnabled::NoCollision) { C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetWorldLocation(FVector(0, 0, -100000.f)); }
+	}
+	// ---- the very far drawn as instances of their looks' poses (made again each pass: they move)
+	TMap<UInstancedStaticMeshComponent*, TArray<FTransform>> Xfs;
+	for (UInstancedStaticMeshComponent* I : Isms) if (I) Xfs.Add(I);
+	for (FRDCrowdMember24& M : Members)
+	{
+		if (!M.bInst) continue;
+		const int32 Pose = M.State == 0 ? 1 : M.State == 2 ? 2 : 0;
+		UInstancedStaticMeshComponent* I = IsmFor(LookSlot(M.Look), Pose);
+		if (!I && Pose == 2) I = IsmFor(LookSlot(M.Look), 0);
+		if (!I) continue;
+		const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
+		Xfs.FindOrAdd(I).Add(FTransform(FRotator(0.f, M.Yaw + L.MeshYaw, 0.f), M.Pos + FVector(0, 0, L.MeshZ), FVector(L.Scale)));
+		++Instances;
+	}
+	for (TPair<UInstancedStaticMeshComponent*, TArray<FTransform>>& P : Xfs)
+	{
+		UInstancedStaticMeshComponent* I = P.Key;
+		if (I->GetInstanceCount() == P.Value.Num() && P.Value.Num() > 0) I->BatchUpdateInstancesTransforms(0, P.Value, true, true, true);
+		else { I->ClearInstances(); if (P.Value.Num() > 0) I->AddInstances(P.Value, false, true, false); }
+	}
+}
+
+// ------------------------------------------------------------------------------------------------ the tests
+FString ARDCrowd24::MemberLine(int32 I) const
+{
+	if (!Members.IsValidIndex(I)) return FString();
+	const FRDCrowdMember24& M = Members[I];
+	const ARDDungeonGenerator* G = Gen.Get();
+	const FString Look = G && G->CrowdLooks24.IsValidIndex(M.Look) ? G->CrowdLooks24[M.Look].Name.ToString() : FString(TEXT("?"));
+	const USkeletalMeshComponent* B = M.Body.Get();
+	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
+		M.Pos.X, M.Pos.Y, M.Pos.Z, M.Fade, B && B->IsComponentTickEnabled() && !B->bPauseAnims ? 1 : 0, B ? B->PrimaryComponentTick.TickInterval : -1.f,
+		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip);
+}
+
+bool ARDCrowd24::PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time)
+{
+	if (!Body || !Anim || !Body->GetSkeletalMeshAsset()) return false;
+#if WITH_EDITOR
+	Body->SetUpdateAnimationInEditor(true);
+#endif
+	Body->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	Body->PlayAnimation(Anim, false);
+	Body->SetPlayRate(0.f);
+	Body->SetPosition(Time, false);
+	Body->TickAnimation(0.f, false);
+	Body->RefreshBoneTransforms();
+	for (USkeletalMeshComponent* P : Parts) if (P && P != Body) P->SetLeaderPoseComponent(Body, true);
+	Body->MarkRenderDynamicDataDirty();
+	UAnimSingleNodeInstance* Si = Body->GetSingleNodeInstance();
+	return Si && Si->GetCurrentAsset() == Anim;
+}
