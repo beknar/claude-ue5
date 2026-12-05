@@ -88,6 +88,13 @@ public:
 	/** the tier's ring lies on it (until she takes it) */
 	void ShowRing(bool bShow);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool HasRing() const { return bRing; }
+	/** the list of 2026-12-05 (RDList24a.cpp): a dungeon pad's light held to its room (Radius cm) and casting shadows, drawn to 30 m;
+	 *  Radius 0 (or rd.PadShadow24 0) the light as it was (the towns' Mistgate, circle and arch never call it) */
+	void SetRoomLight24(float Radius);
+	float RoomRadius24 = 0.f;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool GetLightShadows24() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") float GetLightRadius24() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") float GetLightDrawDistance24() const;
 protected:
 	virtual void Tick(float Dt) override;
 private:
@@ -114,11 +121,27 @@ public:
 	void Free();
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsFreed() const { return State > 0; }
 	USkeletalMeshComponent* GetBody() const { return Body; }
+	/** the list of 2026-12-05 (RDList24a.cpp): how much of it is drawn as it fades (1 all, 0 none), the slots drawn faded (0: no faded
+	 *  copies: hidden at the fade's end) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") float GetFade24() const { return Fade24; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetFadeSlots24() const { return FadeSlots24; }
+	/** tests: each slot "<component>|<slot>|<material>|<its parent (a faded copy)>|<Fade, -1 none>|<its master's blend mode>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetFadeInfo24() const;
+	/** tests: the fade held at F (0..1; below 0 let go): it is neither hidden nor carried on while held */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void HoldFade24(float F) { FadeHold24 = F; }
+	/** tests: only one slot drawn (counted over the body's slots, then each part's in turn; -1 all again): the slots there are */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 ShowOnlySlot24(int32 Slot);
 protected:
 	virtual void Tick(float Dt) override;
+	/** state 3 by the fade (false: rd.Fade24 0, the shrink of before) */
+	bool TickFade24();
 private:
 	UPROPERTY() TObjectPtr<USceneComponent> Root;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Body;
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> Parts24;
+	float Fade24 = 1.f, FadeHold24 = -1.f;
+	int32 FadeSlots24 = 0;
+	bool bFadeBegun24 = false;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> IdleAnim;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> WalkAnim;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> ThanksAnim;

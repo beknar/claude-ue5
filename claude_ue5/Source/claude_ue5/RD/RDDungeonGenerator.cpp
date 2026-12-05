@@ -1516,7 +1516,8 @@ void ARDDungeonGenerator::OnMonsterKilled(ARDMonster* Monster)
 					}
 					if (E.bThrone) RoomUses.FindOrAdd(TEXT("usurper"))++;
 					// (the third list: a slash of its tier for her weapons, when her hero takes slashes)
-					const FName Sl = bCave15 ? NAME_None : GiveBossSlash(E.Tier, Monster ? Monster->GetActorLocation() : E.At);
+					// (the list of 2026-12-05: the usurper is no tier's boss: no slash)
+					const FName Sl = (bCave15 || (E.bThrone && RDOneBoss24On())) ? NAME_None : GiveBossSlash(E.Tier, Monster ? Monster->GetActorLocation() : E.At);
 					if (!Sl.IsNone()) TierNotice += FString::Printf(TEXT("  -  THE %s IS YOURS"), *Sl.ToString().ToUpper());
 					// (the Martial Artist: a tier's boss (not a usurper) teaches her the next of her locked weapons, her chi attacks)
 					if (!E.bThrone && !bCave15)

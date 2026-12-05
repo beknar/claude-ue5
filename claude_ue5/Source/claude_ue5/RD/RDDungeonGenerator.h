@@ -42,6 +42,8 @@ class UMaterialInstanceDynamic;
 class UPostProcessComponent;
 class UNiagaraSystem;
 class UHierarchicalInstancedStaticMeshComponent;
+class USkeletalMeshComponent;
+class UMaterial;
 
 UCLASS()
 class CLAUDE_UE5_API ARDDungeonGenerator : public AActor
@@ -5522,4 +5524,47 @@ public:
 	} WildTest;
 	void TickWildSelfTest(APawn* P);
 	void WildSelfTestLine(const FString& Line);
+
+public:
+	// ---- the list of 2026-12-05 (docs/improvements24.txt), PR 1 (RDList24a.cpp): the dungeon's fixes
+	/** 962 fade: each master material a faded body uses -> its faded copy (masked, a scalar "Fade": 1 shown, 0 gone) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> FadeMasters24;
+	/** 962 doors: the Doorway's opening as measured, (across cm, the arch's underside cm) in the piece's frame (tests) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FVector2D> DoorArch24;
+	/** 962 fade (editor): a masked material's "can be assumed opaque" cleared (a copy of a master saved with its mask unconnected keeps it,
+	 *  and the engine then draws it opaque, its new mask unread: the prisoners' skin in g24's run); whether it was set */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool MaskedNotOpaque24(UMaterial* M);
+	/** the hall's pad: a slain boss's teleporter is its destination BossPad24 + the boss's tier */
+	static constexpr int32 BossPad24 = 100;
+	/** a tier's boss (no usurper, no final boss) is laid for Tier */
+	bool HasTierBoss24(int32 Tier) const;
+	/** that boss is slain */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsTierBossSlain24(int32 Tier) const;
+	/** any throne room's usurper laid (the map's key line) */
+	bool HasUsurper24() const;
+	/** the hall's pad to a slain boss's teleporter: her beside it in his room */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool TeleportToBossPort24(int32 Tier);
+	/** the dungeon's pads' lights set again by rd.PadShadow24 (tests) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 RefreshPadLights24();
+	/** the radius of a room round a point: its farthest tile's corner (cm) */
+	float RoomRadius24(const class ARDSection* S, int32 Room, const FVector& At) const;
+	/** tests: "pad|<tier>|<shadows>|<radius>|<draw distance>|<x>|<y>|<z>", "bossport|..." */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetPadLights24() const;
+	/** tests: the pixels an actor covers in a depth picture of it alone from From toward LookAt (Size x Size; -1 none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 CaptureActorPixels24(AActor* Who, FVector From, FVector LookAt, int32 Size);
+	/** tests: PlaceBoss called again (the paths that reach it: the share, a restore, the debug open) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool DebugPlaceBoss24(int32 Tier) { return PlaceBoss(Tier); }
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void DebugRestoreBoss24(int32 Tier) { RestoredBossTiers.AddUnique(Tier); }
+	/** tests: the tier bosses laid, "<tier>|<throne 0/1>|<section x>|<y>|<room>|<alive>|<title>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetBosses24() const;
 };
+
+/** the list of 2026-12-05's switches (RDList24a.cpp) */
+bool RDFade24On();
+bool RDPadShadow24On();
+bool RDBossPort24On();
+bool RDOneBoss24On();
+/** a body's slots drawn in their masters' faded copies (dynamic instances carrying the slot's own parameters), Fade 1 shown, 0 gone;
+ *  the slots that have a faded copy (0: none, nothing changed) */
+int32 RDFadeBody24(const TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>>& Masters, USkeletalMeshComponent* Body,
+	const TArray<USkeletalMeshComponent*>& Parts, float Fade);

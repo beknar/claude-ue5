@@ -1741,7 +1741,9 @@ void ARDDungeonGenerator::TownOnKill(ARDMonster* M, bool bBossKill)
 	// (the roll a hash of the monster, not a stream the play draws from)
 	const uint32 H = HashCombine(GetTypeHash(M->GetUniqueID()), (uint32)SessionSeed ^ 0x601Du);
 	int32 Gold = FMath::RoundToInt(FMath::Lerp(KillGold.X, KillGold.Y, (H % 1000u) / 999.f) * T);
-	if (bBossKill || M->bBoss) Gold += FMath::RoundToInt(BossGold * T);
+	// (the list of 2026-12-05: a throne room's usurper is no tier's boss: no boss's gold, hoard or quest count)
+	bBossKill = (bBossKill || M->bBoss) && !M->bUsurper24;
+	if (bBossKill) Gold += FMath::RoundToInt(BossGold * T);
 	// (the list of 2026-11-11: Curse of Greed: half as much gold again, and a thing besides one time in seven or so)
 	if (M->HasCurse11(ERDCurseEffect::Greed))
 	{
@@ -1754,7 +1756,7 @@ void ARDDungeonGenerator::TownOnKill(ARDMonster* M, bool bBossKill)
 			if (!Thing.IsNone()) { TArray<float> Wr; Wr.Add(-1.f); if (ARDLootPile* Pl = DropLoot(M->GetActorLocation(), { Thing }, Wr)) { Pl->bHers = false; ++GreedThings; } }
 		}
 	}
-	if (Gold > 0) AddFoundGold16(Gold, bBossKill || M->bBoss ? TEXT("the boss's hoard") : FString());
+	if (Gold > 0) AddFoundGold16(Gold, bBossKill ? TEXT("the boss's hoard") : FString());
 	if (bTown)
 	{
 		if (M->GuardIndex >= 0)
@@ -1767,12 +1769,12 @@ void ARDDungeonGenerator::TownOnKill(ARDMonster* M, bool bBossKill)
 	}
 	TownCount(TEXT("kills"));
 	TownCount(FString::Printf(TEXT("kind:%s"), *M->MonsterName.ToString()));
-	if (bBossKill || M->bBoss) TownCount(TEXT("boss"));
+	if (bBossKill) TownCount(TEXT("boss"));
 	// (another dungeon's kills under its key too: Vel Morrath's quests count the catacombs' (2026-11-06))
 	if (!DungeonKey.IsEmpty())
 	{
 		TownCount(DungeonCounterName(TEXT("kills")));
-		if (bBossKill || M->bBoss) TownCount(DungeonCounterName(TEXT("boss")));
+		if (bBossKill) TownCount(DungeonCounterName(TEXT("boss")));
 	}
 }
 
