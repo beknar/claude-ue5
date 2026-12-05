@@ -15835,7 +15835,7 @@ def step_clutter24():
         refresh(); g = G["gen"]
         clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", 1)
         g.set_town_hour(12.0); g.force_crowd_hour24(12.0); g.set_crowd_setting24(2, False)
-        res["laid"] = g.rebuild_square24(); yield from rwait(1.0)
+        res["laid"] = g.rebuild_square_life24(); yield from rwait(1.0)
         Lh = clutter24_lines()
         rules_ok = clutter24_check(res, Lh, False)
         need = ["Barrel", "Crate", "Sack", "Basket", "Straw", "Dung", "Puddle", "Gutter", "Leaf", "Banner", "Awning", "Sign"]
@@ -15890,8 +15890,8 @@ def step_clutter24h():
         yield from to_town("Heaven"); refresh(); g = G["gen"]
         res["city"] = str(g.get_editor_property("town_name"))
         g.set_town_hour(12.0); g.set_crowd_setting24(2, False); clutter24_cvar("rd.MarketDay24", 1)
-        clutter24_cvar("rd.Clutter24", 0); g.rebuild_square24(); yield from rwait(1.0); c_off = crowd24_containers()
-        clutter24_cvar("rd.Clutter24", 1); res["laid"] = g.rebuild_square24(); yield from rwait(1.0); c_on = crowd24_containers()
+        clutter24_cvar("rd.Clutter24", 0); g.rebuild_square_life24(); yield from rwait(1.0); c_off = crowd24_containers()
+        clutter24_cvar("rd.Clutter24", 1); res["laid"] = g.rebuild_square_life24(); yield from rwait(1.0); c_on = crowd24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         L = clutter24_lines()
         rules_ok = clutter24_check(res, L, True)
@@ -15970,7 +15970,7 @@ def step_animals24():
         refresh(); g = G["gen"]
         clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1)
         g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
-        g.rebuild_square24(); yield from rwait(2.0)
+        g.rebuild_square_life24(); yield from rwait(2.0)
         A = animals24(); res["by_kind"] = {}
         for a in A: res["by_kind"][a["kind"]] = res["by_kind"].get(a["kind"], 0) + 1
         res["clips"] = sorted({f"{a['kind']}:{a['clip']}" for a in A})
@@ -16022,12 +16022,12 @@ def step_animals24():
     step_result("animals24", ok and "error" not in res, **res)
 
 
-SQ24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant"]
+SQL24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant"]
 
 
-def square24_sound():
-    q = str(G["gen"].get_square_sound24()).split("|"); out = {}
-    for k, v in zip(SQ24_KEYS, q):
+def square_life24_sound():
+    q = str(G["gen"].get_square_life_sound24()).split("|"); out = {}
+    for k, v in zip(SQL24_KEYS, q):
         try: out[k] = float(v) if "." in v else int(v)
         except ValueError: out[k] = v
     return out
@@ -16071,7 +16071,7 @@ def step_sound24():
         g.start_recording_output(sec + 0.5); t0 = time.time(); fired = None
         while time.time() - t0 < sec:
             yield
-            if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_sound24(force))
+            if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_life_sound24(force))
         g.stop_recording_output(out, name); yield from rwait(0.8)
         return sound24_windows(os.path.join(out, name + ".wav")), fired
     try:
@@ -16087,12 +16087,12 @@ def step_sound24():
         g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))          # (no hawker on its own while the bed and the bell are measured)
         res["sets"] = {k: k in vols for k in ("Town.Crowd24", "Town.Bell", "Town.Hammer24", "Town.Bark24", "Town.Laugh24", "Town.Argue24", "Town.Cart24", "Town.Hawk24.Food", "Heaven.Hawk24.Food")}
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
-        g.rebuild_square24(); g.rebuild_crowd24(); yield from crowd24_settle(crowd24_state().get("want", 0), 25.0); yield from rwait(3.0)
+        g.rebuild_square_life24(); g.rebuild_crowd24(); yield from crowd24_settle(crowd24_state().get("want", 0), 25.0); yield from rwait(3.0)
         # ---- the bed: the crowd round her, then none
         only(("Town.Crowd24",)); yield from rwait(3.0)
-        s_on = square24_sound(); w_on, _ = yield from rec("bed_on", 4.0)
+        s_on = square_life24_sound(); w_on, _ = yield from rec("bed_on", 4.0)
         clutter24_cvar("rd.Crowd24", 0); yield from rwait(4.0)
-        s_off = square24_sound(); w_off, _ = yield from rec("bed_off", 4.0)
+        s_off = square_life24_sound(); w_off, _ = yield from rec("bed_off", 4.0)
         clutter24_cvar("rd.Crowd24", 1)
         med = lambda xs: sorted(xs)[len(xs) // 2] if xs else -120.0
         res["bed"] = {"near_on": s_on.get("near"), "target_on": s_on.get("bed_target"), "near_off": s_off.get("near"), "target_off": s_off.get("bed_target"),
@@ -16106,12 +16106,12 @@ def step_sound24():
             put(V(s0.x, s0.y, 0), yaw=0.0, z=s0.z); stop21(); yield from rwait(2.0)          # (the buyers' place: the keeper about 4 m off)
             w_h, fired = yield from rec("hawk", 4.0, "hawk", 1.0)
             base = med(w_h[:8]); peak = max(w_h[10:]) if len(w_h) > 10 else -120.0
-            s_ = square24_sound()
+            s_ = square_life24_sound()
             res["hawk"] = {"fired": fired, "set": s_.get("last_hawk"), "stand_to_her_cm": round(dist2(V(s_.get("hx", 0), s_.get("hy", 0), 0), G["pawn"].get_actor_location())),
                            "db_before": base, "db_peak": peak, "rise_db": round(peak - base, 1)}
             # (their own calls, every 3 to 6 s, over 30 s beside the stand)
             g.set_editor_property("hawk_every24", unreal.Vector2D(3.0, 6.0))
-            n0 = square24_sound().get("hawks", 0); yield from rwait(30.0); res["hawks_30s"] = square24_sound().get("hawks", 0) - n0
+            n0 = square_life24_sound().get("hawks", 0); yield from rwait(30.0); res["hawks_30s"] = square_life24_sound().get("hawks", 0) - n0
             g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))
         # ---- the bell, forced
         only(("Town.Bell",)); yield from rwait(1.0)
@@ -16120,8 +16120,8 @@ def step_sound24():
         res["bell"] = {"fired": fired_b, "db_before": base_b, "db_peak": peak_b, "rise_db": round(peak_b - base_b, 1)}
         # ---- the others played (counted, not measured): hammer, cart, bark, laugh, argue
         only(None)
-        res["forced_others"] = {w_: bool(g.force_square_sound24(w_)) for w_ in ("hammer", "cart", "bark", "laugh", "argue")}
-        res["state"] = square24_sound()
+        res["forced_others"] = {w_: bool(g.force_square_life_sound24(w_)) for w_ in ("hammer", "cart", "bark", "laugh", "argue")}
+        res["state"] = square_life24_sound()
         b, h, bl = res["bed"], res.get("hawk", {}), res["bell"]
         ok = (all(res["sets"].values()) and b["rise_db"] >= 3.0 and (b["near_on"] or 0) > 0 and b["target_off"] == 0
               and h.get("fired") and h.get("rise_db", 0) >= 8.0 and res.get("hawks_30s", 0) >= 2

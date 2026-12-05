@@ -685,7 +685,7 @@ def clutter():
         q = got.get(unreal.Name(name))
         assert q and q.mesh, f"963 clutter: {name} not on brokenspire after writing"
     # ---- the animals' looks
-    sm_ = g.get_editor_property("square_mats24"); sm_[unreal.Name("Pigeon")] = pig; g.set_editor_property("square_mats24", sm_)
+    sm_ = g.get_editor_property("square_life_mats24"); sm_[unreal.Name("Pigeon")] = pig; g.set_editor_property("square_life_mats24", sm_)
     # (what the animals are made of: said, so a missing kind is seen here)
     ta = [str(a.get_editor_property("name")) for a in g.get_editor_property("town_animals")]
     wf = [str(a.get_editor_property("name")) for a in g.get_editor_property("wild_fauna")]

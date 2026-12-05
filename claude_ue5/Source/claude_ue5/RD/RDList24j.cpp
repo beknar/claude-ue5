@@ -1,5 +1,5 @@
 // The user's list of 2026-12-05 (docs/improvements24.txt, "4. Clutter and mess" and "5. Sound"; the plan docs/improvements24_plan.md), PR 10:
-// clutter, loose animals and sound in every city's market square (RDSquare24.h).
+// clutter, loose animals and sound in every city's market square (RDSquareLife24.h).
 //   "Barrels, crates, sacks, broken baskets, straw and dung on the cobbles, cabbage leaves under the stalls, puddles and a gutter down the middle.
 //   Awnings and bunting strung between buildings, laundry lines overhead, signs hanging over doors, banners for market day. Animals loose in the
 //   square: chickens, pigeons that scatter when she runs through, a dog sniffing at stalls, a goat tied to a post, cats on the walls."
@@ -27,7 +27,7 @@
 //     (Town.Bell) at the well on the hour; a cart rolling on the main road (Town.Cart24); the dog's bark (Town.Bark24); laughter (Town.Laugh24)
 //     and arguing (Town.Argue24) from the crowd's members near her. No baby: the library has none (said by 963 sounds). Every sound from a stream
 //     of its own (SndR), at the Environment volume. rd.SquareSound24 0 none of it, and Heaven's own crowd loop back.
-#include "RD/RDSquare24.h"
+#include "RD/RDSquareLife24.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDCrowd24.h"
@@ -75,7 +75,7 @@ namespace
 
 bool RDClutter24On() { return CVarRDClutter24.GetValueOnGameThread() != 0; }
 bool RDAnimals24On() { return CVarRDAnimals24.GetValueOnGameThread() != 0; }
-bool RDSquareSound24On() { return CVarRDSquareSound24.GetValueOnGameThread() != 0; }
+bool RDSquareLifeSound24On() { return CVarRDSquareSound24.GetValueOnGameThread() != 0; }
 
 // ================================================================================================ the section's side
 float ARDSection::TileSize24() const { return Generator ? Generator->TileSize : 300.f; }
@@ -217,37 +217,37 @@ float ARDDungeonGenerator::ClutterShareNow24() const
 	return FMath::Clamp((float)(C == 0 ? ClutterShare24.X : C == 1 ? ClutterShare24.Y : ClutterShare24.Z), 0.f, 1.f);
 }
 
-void ARDDungeonGenerator::TickSquare24(float Dt)
+void ARDDungeonGenerator::TickSquareLife24(float Dt)
 {
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	const bool bAny = RDClutter24On() || RDAnimals24On() || RDSquareSound24On();
+	const bool bAny = RDClutter24On() || RDAnimals24On() || RDSquareLifeSound24On();
 	const bool bWant = bAny && bTown && S && !S->IsBuilding() && S->TownSquare.Area() > 0;
-	if (Square24 && (!bWant || Square24->Section.Get() != S))
+	if (SquareLife24 && (!bWant || SquareLife24->Section.Get() != S))
 	{
-		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARE24 taken away (%s): %d pieces, %d animals"), !bWant ? TEXT("off, or no town") : TEXT("another town"), Square24->Laid.Num(), Square24->Animals.Num());
-		Square24->Clear(); Square24->Destroy(); Square24 = nullptr;
+		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARELIFE24 taken away (%s): %d pieces, %d animals"), !bWant ? TEXT("off, or no town") : TEXT("another town"), SquareLife24->Laid.Num(), SquareLife24->Animals.Num());
+		SquareLife24->Clear(); SquareLife24->Destroy(); SquareLife24 = nullptr;
 	}
-	if (!bWant || Square24 || !GetWorld()) return;
+	if (!bWant || SquareLife24 || !GetWorld()) return;
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	ARDSquare24* Q = GetWorld()->SpawnActor<ARDSquare24>(ARDSquare24::StaticClass(), FTransform::Identity, Sp);
+	ARDSquareLife24* Q = GetWorld()->SpawnActor<ARDSquareLife24>(ARDSquareLife24::StaticClass(), FTransform::Identity, Sp);
 	if (!Q) return;
-	Square24 = Q;
+	SquareLife24 = Q;
 	// (its draws: the town's own seed and name, never the plan's or the section's streams)
 	Q->Init(this, S, HashCombine((uint32)S->Seed * 2654435761u, GetTypeHash(TownName)) ^ 0x5C24u);
 	// (the crowd's ground changed under it: its lines laid again off the clutter)
 	if (Crowd24) RebuildCrowd24();
 }
 
-int32 ARDDungeonGenerator::RebuildSquare24()
+int32 ARDDungeonGenerator::RebuildSquareLife24()
 {
-	if (Square24) { Square24->Clear(); Square24->Destroy(); Square24 = nullptr; }
-	TickSquare24(0.f);
-	return Square24 ? Square24->Laid.Num() : 0;
+	if (SquareLife24) { SquareLife24->Clear(); SquareLife24->Destroy(); SquareLife24 = nullptr; }
+	TickSquareLife24(0.f);
+	return SquareLife24 ? SquareLife24->Laid.Num() : 0;
 }
 
 TArray<FString> ARDDungeonGenerator::GetClutter24Lines() const
 {
-	return Square24 ? Square24->ClutterLines() : TArray<FString>();
+	return SquareLife24 ? SquareLife24->ClutterLines() : TArray<FString>();
 }
 
 FString ARDDungeonGenerator::Clutter24PointWhy(FVector At, float R, bool bFlat) const
@@ -258,21 +258,21 @@ FString ARDDungeonGenerator::Clutter24PointWhy(FVector At, float R, bool bFlat) 
 
 TArray<FString> ARDDungeonGenerator::GetAnimals24Lines() const
 {
-	return Square24 ? Square24->AnimalLines() : TArray<FString>();
+	return SquareLife24 ? SquareLife24->AnimalLines() : TArray<FString>();
 }
 
-FString ARDDungeonGenerator::GetSquareSound24() const
+FString ARDDungeonGenerator::GetSquareLifeSound24() const
 {
-	return Square24 ? Square24->SoundState() : FString::Printf(TEXT("%d|0|0|0|0|0|0|0|0|0|0|-|0|0|0|0|0|0"), RDSquareSound24On() ? 1 : 0);
+	return SquareLife24 ? SquareLife24->SoundState() : FString::Printf(TEXT("%d|0|0|0|0|0|0|0|0|0|0|-|0|0|0|0|0|0"), RDSquareLifeSound24On() ? 1 : 0);
 }
 
-bool ARDDungeonGenerator::ForceSquareSound24(FName What)
+bool ARDDungeonGenerator::ForceSquareLifeSound24(FName What)
 {
-	return Square24 ? Square24->Force(What) : false;
+	return SquareLife24 ? SquareLife24->Force(What) : false;
 }
 
 // ================================================================================================ the square's actor
-ARDSquare24::ARDSquare24()
+ARDSquareLife24::ARDSquareLife24()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PrePhysics;
@@ -280,7 +280,7 @@ ARDSquare24::ARDSquare24()
 	Tags.Add(RDJ24Tag);
 }
 
-void ARDSquare24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint32 InSeed)
+void ARDSquareLife24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint32 InSeed)
 {
 	Gen = InGen; Section = InSection; TownSeed = InSeed;
 	bModern = InGen && InGen->TownPlan == 5;
@@ -288,17 +288,17 @@ void ARDSquare24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint32
 	LayClutter();
 	if (RDAnimals24On()) MakeAnimals();
 	InitSound();
-	UE_LOG(LogRDList24j, Log, TEXT("RDSQUARE24 %s's square: %d pieces in %d components (%d candidates, %d refused), %d lines, %d animals, %d hawkers' stands%s; seed %u"),
+	UE_LOG(LogRDList24j, Log, TEXT("RDSQUARELIFE24 %s's square: %d pieces in %d components (%d candidates, %d refused), %d lines, %d animals, %d hawkers' stands%s; seed %u"),
 		InGen ? *InGen->TownName : TEXT("?"), Laid.Num(), Hisms.Num(), CandidatesSeen, Refused, Lines.Num(), Animals.Num(), Hawks.Num(), bSmithy ? TEXT(", the smithy") : TEXT(""), TownSeed);
 }
 
-void ARDSquare24::EndPlay(const EEndPlayReason::Type Reason)
+void ARDSquareLife24::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (Bed) Bed->Stop();
 	Super::EndPlay(Reason);
 }
 
-void ARDSquare24::Clear()
+void ARDSquareLife24::Clear()
 {
 	ClearClutter();
 	ClearAnimals();
@@ -307,7 +307,7 @@ void ARDSquare24::Clear()
 }
 
 // ------------------------------------------------------------------------------------------------ the clutter
-void ARDSquare24::ClearClutter()
+void ARDSquareLife24::ClearClutter()
 {
 	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Kv : Hisms) if (Kv.Value) Kv.Value->DestroyComponent();
 	Hisms.Reset(); Laid.Reset(); Lines.Reset(); RefusedWhy.Reset();
@@ -315,7 +315,7 @@ void ARDSquare24::ClearClutter()
 	if (ARDSection* S = Section.Get()) S->ClearClutter24Feet();
 }
 
-void ARDSquare24::LayClutter()
+void ARDSquareLife24::LayClutter()
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	const bool bOn = RDClutter24On();
@@ -346,7 +346,7 @@ void ARDSquare24::LayClutter()
 	auto Refuse = [&](const FString& Why) { ++Refused; ++RefusedWhy.FindOrAdd(FName(*Why.Left(40))); };
 	auto Clear3D = [&](const FVector& C, const FVector& Half) -> bool
 	{
-		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDSquare24), false, this);
+		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDSquareLife24), false, this);
 		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic); Op.AddObjectTypesToQuery(ECC_WorldDynamic);
 		return !W->OverlapAnyTestByObjectType(C, FQuat::Identity, Op, FCollisionShape::MakeBox(Half), Qp);
 	};
@@ -662,7 +662,7 @@ void ARDSquare24::LayClutter()
 					// (the sagging line traced clear in four pieces, its ends pulled 40 cm in)
 					const float Sag = K.Sag * L;
 					auto Pt = [&](float T) { return FMath::Lerp(Pa, Pb, T) - FVector(0, 0, Sag * 4.f * T * (1.f - T)); };
-					FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDSquare24Line), true, this);
+					FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDSquareLife24Line), true, this);
 					const float T0 = 40.f / L, T1 = 1.f - 40.f / L;
 					for (int32 J = 0; J < 4 && !bBad; ++J)
 					{
@@ -765,20 +765,20 @@ void ARDSquare24::LayClutter()
 }
 
 // ------------------------------------------------------------------------------------------------ the animals
-float ARDSquare24::ARand(FRDSquareAnimal24& A, uint32 Salt)
+float ARDSquareLife24::ARand(FRDSquareAnimal24& A, uint32 Salt)
 {
 	const uint32 H = HashCombine(HashCombine(TownSeed ^ 0xA21Au, (uint32)A.Id * 2654435761u), Salt ^ (A.Draws * 40503u));
 	++A.Draws;
 	return RDJ24Unit(H);
 }
 
-bool ARDSquare24::FreeFlat(const FVector& P, float R) const
+bool ARDSquareLife24::FreeFlat(const FVector& P, float R) const
 {
 	const ARDSection* S = Section.Get();
 	return S && S->Clutter24Why(P, R, true).IsEmpty();
 }
 
-void ARDSquare24::ClearAnimals()
+void ARDSquareLife24::ClearAnimals()
 {
 	for (FRDSquareAnimal24& A : Animals)
 	{
@@ -789,7 +789,7 @@ void ARDSquare24::ClearAnimals()
 	bAnimalsMade = false;
 }
 
-void ARDSquare24::AnimalClip(FRDSquareAnimal24& A, int8 Clip, float Rate)
+void ARDSquareLife24::AnimalClip(FRDSquareAnimal24& A, int8 Clip, float Rate)
 {
 	if (!A.Body) return;
 	UAnimationAsset* C = Clip == 1 ? (A.Eat ? A.Eat.Get() : A.Idle.Get()) : Clip == 2 ? A.Walk.Get() : Clip == 3 ? (A.Run ? A.Run.Get() : A.Walk.Get()) : A.Idle.Get();
@@ -799,7 +799,7 @@ void ARDSquare24::AnimalClip(FRDSquareAnimal24& A, int8 Clip, float Rate)
 	if (!FMath::IsNearlyEqual(A.Rate, Rate, 0.01f)) { A.Body->SetPlayRate(Rate); A.Rate = Rate; }
 }
 
-void ARDSquare24::PlaceAnimal(FRDSquareAnimal24& A)
+void ARDSquareLife24::PlaceAnimal(FRDSquareAnimal24& A)
 {
 	if (!A.Body) return;
 	A.Body->SetWorldLocationAndRotation(A.Pos + FVector(0, 0, A.MeshZ * A.Scale), FRotator(0.f, A.Yaw + A.MeshYaw, 0.f));
@@ -814,7 +814,7 @@ void ARDSquare24::PlaceAnimal(FRDSquareAnimal24& A)
 	}
 }
 
-void ARDSquare24::MakeAnimals()
+void ARDSquareLife24::MakeAnimals()
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	ClearAnimals();
@@ -878,7 +878,7 @@ void ARDSquare24::MakeAnimals()
 		B->ComponentTags.Add(TEXT("RDAnimal24"));
 		// (the pigeons: the hen's mesh in the stage's grey-blue (no pigeon in the packs))
 		if (Kind == 1)
-			if (const TObjectPtr<UMaterialInterface>* Pm = G->SquareMats24.Find(TEXT("Pigeon")); Pm && *Pm)
+			if (const TObjectPtr<UMaterialInterface>* Pm = G->SquareLifeMats24.Find(TEXT("Pigeon")); Pm && *Pm)
 				for (int32 K = 0; K < B->GetNumMaterials(); ++K) B->SetMaterial(K, *Pm);
 		A.Body = B;
 		Animals.Add(A);
@@ -978,7 +978,7 @@ void ARDSquare24::MakeAnimals()
 		Ch >= 0 ? TEXT("the farm's hen") : TEXT("none"), Wf >= 0 ? TEXT("the wolf") : TEXT("none"), Gt >= 0 ? TEXT("the farm's goat") : TEXT("none"), Sq >= 0 ? TEXT("the squirrel") : TEXT("none"), StallFronts.Num());
 }
 
-void ARDSquare24::NextGoal(FRDSquareAnimal24& A, float Now)
+void ARDSquareLife24::NextGoal(FRDSquareAnimal24& A, float Now)
 {
 	ARDSection* S = Section.Get();
 	if (!S) return;
@@ -1024,7 +1024,7 @@ void ARDSquare24::NextGoal(FRDSquareAnimal24& A, float Now)
 	}
 }
 
-void ARDSquare24::TickAnimals(float Dt, float Now, const FVector& Her)
+void ARDSquareLife24::TickAnimals(float Dt, float Now, const FVector& Her)
 {
 	ARDSection* S = Section.Get();
 	if (!S) return;
@@ -1114,7 +1114,7 @@ void ARDSquare24::TickAnimals(float Dt, float Now, const FVector& Her)
 }
 
 // ------------------------------------------------------------------------------------------------ the sound
-void ARDSquare24::InitSound()
+void ARDSquareLife24::InitSound()
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	Hawks.Reset(); bSmithy = false;
@@ -1177,7 +1177,7 @@ void ARDSquare24::InitSound()
 	LaughNext = Now + SndR.FRandRange(4.f, 12.f); ArgueNext = Now + SndR.FRandRange(15.f, 40.f);
 }
 
-bool ARDSquare24::Play(FName Key, const FVector& At, float Pitch)
+bool ARDSquareLife24::Play(FName Key, const FVector& At, float Pitch)
 {
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G || !GetWorld() || !GetWorld()->IsGameWorld()) return false;
@@ -1185,18 +1185,18 @@ bool ARDSquare24::Play(FName Key, const FVector& At, float Pitch)
 	if (!S || S->Sounds.Num() == 0) return false;
 	USoundBase* Snd = S->Sounds[SndR.RandRange(0, S->Sounds.Num() - 1)];
 	if (!Snd) return false;
-	const float Vol = S->Volume * G->SoundVolume * G->UserVolumeOf(TEXT("Env.Square24"));
+	const float Vol = S->Volume * G->SoundVolume * G->UserVolumeOf(TEXT("Env.SquareLife24"));
 	const float P = S->Pitch * Pitch * (1.f + SndR.FRandRange(-S->PitchVariation, S->PitchVariation));
 	if (S->b2D) UGameplayStatics::PlaySound2D(this, Snd, Vol, P);
 	else UGameplayStatics::PlaySoundAtLocation(this, Snd, At, FRotator::ZeroRotator, Vol, P, 0.f, G->GetAttenuation(*S));
 	return true;
 }
 
-void ARDSquare24::TickSound(float Dt, float Now, const FVector& Her, bool bDay)
+void ARDSquareLife24::TickSound(float Dt, float Now, const FVector& Her, bool bDay)
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S) return;
-	const bool bOn = RDSquareSound24On() && !bDormant;
+	const bool bOn = RDSquareLifeSound24On() && !bDormant;
 	// ---- the crowd's bed: the members within 20 m of her (full at 30), by day
 	BedNear = 0;
 	if (const ARDCrowd24* C = G->Crowd24.Get())
@@ -1294,7 +1294,7 @@ void ARDSquare24::TickSound(float Dt, float Now, const FVector& Her, bool bDay)
 	}
 }
 
-bool ARDSquare24::Force(FName What)
+bool ARDSquareLife24::Force(FName What)
 {
 	ARDSection* S = Section.Get();
 	const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
@@ -1326,7 +1326,7 @@ bool ARDSquare24::Force(FName What)
 }
 
 // ------------------------------------------------------------------------------------------------ a frame
-void ARDSquare24::Tick(float Dt)
+void ARDSquareLife24::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
@@ -1347,7 +1347,7 @@ void ARDSquare24::Tick(float Dt)
 	{
 		bDormant = bFar;
 		for (FRDSquareAnimal24& A : Animals) if (A.Body) { A.Body->SetComponentTickEnabled(!bFar); A.Body->SetVisibility(!bFar); }
-		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARE24 %s %s"), *G->TownName, bFar ? TEXT("dormant") : TEXT("awake"));
+		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARELIFE24 %s %s"), *G->TownName, bFar ? TEXT("dormant") : TEXT("awake"));
 	}
 	SlowClock -= Dt;
 	if (SlowClock <= 0.f)
@@ -1370,7 +1370,7 @@ void ARDSquare24::Tick(float Dt)
 }
 
 // ------------------------------------------------------------------------------------------------ the tests' lines
-TArray<FString> ARDSquare24::ClutterLines() const
+TArray<FString> ARDSquareLife24::ClutterLines() const
 {
 	TArray<FString> Out;
 	const ARDDungeonGenerator* G = Gen.Get(); const ARDSection* S = Section.Get();
@@ -1389,7 +1389,7 @@ TArray<FString> ARDSquare24::ClutterLines() const
 	return Out;
 }
 
-TArray<FString> ARDSquare24::AnimalLines() const
+TArray<FString> ARDSquareLife24::AnimalLines() const
 {
 	TArray<FString> Out;
 	for (int32 I = 0; I < Animals.Num(); ++I)
@@ -1402,8 +1402,8 @@ TArray<FString> ARDSquare24::AnimalLines() const
 	return Out;
 }
 
-FString ARDSquare24::SoundState() const
+FString ARDSquareLife24::SoundState() const
 {
-	return FString::Printf(TEXT("%d|%.3f|%.3f|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.0f|%.0f|%.0f|%d|%d|%d"), RDSquareSound24On() ? 1 : 0, BedVol, BedTarget, BedNear, NHawk, NHammer, NBell, NCart, NBark, NLaugh, NArgue,
+	return FString::Printf(TEXT("%d|%.3f|%.3f|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.0f|%.0f|%.0f|%d|%d|%d"), RDSquareLifeSound24On() ? 1 : 0, BedVol, BedTarget, BedNear, NHawk, NHammer, NBell, NCart, NBark, NLaugh, NArgue,
 		LastHawk.IsNone() ? TEXT("-") : *LastHawk.ToString(), LastHawkAt.X, LastHawkAt.Y, LastHawkAt.Z, Hawks.Num(), bSmithy ? 1 : 0, bDormant ? 1 : 0);
 }

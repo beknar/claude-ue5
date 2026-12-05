@@ -752,7 +752,7 @@ public:
 	/** the square's ways out (a road's tile just past its edge): where a worker with no home walks off at dusk and comes back in the morning */
 	TArray<FVector> Work24Exits;
 
-	// ---- the list of 2026-12-05, PR 10 (RDList24j.cpp): the square's clutter (laid in play by ARDSquare24, off the plan's streams)
+	// ---- the list of 2026-12-05, PR 10 (RDList24j.cpp): the square's clutter (laid in play by ARDSquareLife24, off the plan's streams)
 	/** why a point is no ground for a piece of clutter within R cm ("" it is): Work24Why's rule in the square (bFlat: a road's tiles allowed but its
 	 *  middle line) with the clutter's own footprints left out, and the crowd's ways in kept: round the well (its ring of waypoints), a stand's front */
 	FString Clutter24Why(const FVector& P, float R, bool bFlat) const;

@@ -1,5 +1,5 @@
 // The user's list of 2026-12-05 (docs/improvements24.txt, "4. Clutter and mess" and "5. Sound"; the plan docs/improvements24_plan.md), PR 10:
-// clutter, loose animals and sound in every city's market square. ARDSquare24 is one light actor a town's section (made when the section is
+// clutter, loose animals and sound in every city's market square. ARDSquareLife24 is one light actor a town's section (made when the section is
 // built, gone with it, as ARDCrowd24): the clutter in one instanced component a piece (laid from hashes of the town's seed, never the plan's
 // streams), the animals as skinned components on lines of their own (no capsule, no controller, no collision), the square's sounds (the crowd's
 // bed, the hawkers, the smith, the bell, the carts, the dog, laughter and arguing). RDList24j.cpp.
@@ -8,7 +8,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "RDTypes.h"
-#include "RDSquare24.generated.h"
+#include "RDSquareLife24.generated.h"
 
 class ARDDungeonGenerator;
 class ARDSection;
@@ -60,11 +60,11 @@ struct FRDSquareAnimal24
 };
 
 UCLASS()
-class CLAUDE_UE5_API ARDSquare24 : public AActor
+class CLAUDE_UE5_API ARDSquareLife24 : public AActor
 {
 	GENERATED_BODY()
 public:
-	ARDSquare24();
+	ARDSquareLife24();
 	virtual void Tick(float Dt) override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	void Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint32 InSeed);
