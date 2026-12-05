@@ -2945,8 +2945,21 @@ public:
 	FVector TowerCell24(float I, float J, float Z) const;
 	class UInstancedStaticMeshComponent* TowerIsm24(UStaticMesh* Mesh, UMaterialInterface* Mat, bool bCollide);
 	void TowerBox24(const FVector& Min, const FVector& Max, UMaterialInterface* Mat, bool bCollide);
-	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true);
+	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true, float Sxy = 1.f);
 	FVector TowerPieceSize24(FName Name) const;
+	/** the list of 2026-12-05, PR 5 (RDList24e.cpp): the lifts' landings and the row before their doors kept clear on every floor (rd.TowerLift24):
+	 *  a colliding piece whose footprint reaches into them is refused (TowerPiece24), each refusal recorded */
+	bool TowerLiftKept24(FName Name, const FVector& At, float Yaw, float Sxy = 1.f) const;
+	/** how far out of the core's face the kept cells reach (cm): 2 m, or the landing's cell alone while a reception desk that fits nowhere else
+	 *  is laid (PR 5's run: the desk fitted no place off the 2 m) */
+	float TowerKeepDepth24 = 200.f;
+	TArray<FString> TowerKeep24;
+	/** a tower's datacentre rack piece by a hash: one of 966's machines (Tower.ServerRack24_<n>) when laid, else Tower.ServerRack */
+	FName TowerRackPiece24(uint32 H) const;
+	/** every rack laid in the tower level: "rack24|<floor>|<x>|<y>|<z>|<front x>|<front y>|<piece>|<aisle x>|<aisle y>" */
+	TArray<FString> TowerRacks24;
+	/** for the tests: "keep24|<on>|<refused>" then "box24|<x0>|<y0>|<x1>|<y1>" each kept box and "refused24|<piece>|<x>|<y>|<z>"; then the racks */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Tower24") TArray<FString> GetTowerKeep24() const;
 	void BuildTower24();
 	void FurnishTower24(int32 Ri);
 	void BeginTower24();
