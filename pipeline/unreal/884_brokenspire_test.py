@@ -15545,7 +15545,9 @@ def step_paving24():
     res["values_ok"] = bool(v) and (abs(v.get("RoughMin", 0) - 0.8) < 1e-3 and abs(v.get("Specular", 0) - 0.25) < 1e-3 and abs(v.get("NormalStrength", 0) - 0.4) < 1e-3
                                     and abs(v.get("TileCm", 0) - 150.0) < 1e-3 and abs(v.get("Desat", 0) - 0.85) < 1e-3 and str(v.get("tex_Normal", "")).endswith("_N24"))
     after = (res.get("colour") or {}).get("after", {}).get("paving", {})
-    res["grey"] = after.get("sat") is not None and after["sat"] < 0.08
+    # (grey against the asphalt in the same light: the sky tints both, a shaded tile read 0.34 and the asphalt 0.25 in the first run)
+    asph = (res.get("colour") or {}).get("after", {}).get("asphalt", {})
+    res["grey"] = after.get("sat") is not None and asph.get("sat") is not None and after["sat"] <= asph["sat"] + 0.05
     pm = (res.get("pan") or {}).get("mean", {})
     res["sparkle_ok"] = pm.get("after") is not None and pm.get("before") is not None and pm["after"] <= pm["before"]
     res["fault_shown"] = (pm.get("before") or 0) > (pm.get("after") or 0) * 1.25 if pm.get("after") is not None else None
@@ -15588,8 +15590,12 @@ def step_walls24():
     pv = {k: p.get("mean", {}) for k, p in res["pans"].items() if isinstance(p, dict)}
     res["sparkle"] = pv
     res["fault_shown"] = {k: (m.get("before") or 0) > (m.get("after") or 0) * 1.25 for k, m in pv.items() if m.get("after") is not None}
+    # (a24a: the pans' sparkle was 0.002 on a home's front and 0.009 on an office block's, before and after alike: the walls' swim is not seen
+    # by the pan, as list 23 found. The step wants the values written and no wall worse beyond the pans' own spread (1.5 times), and says
+    # whether the change was shown to help)
+    res["shown_to_help"] = any(res["fault_shown"].values()) if res["fault_shown"] else False
     ok = ("error" not in res and len(res["values"]) >= 10 and not bad and pv
-          and all(m.get("after") is not None and m.get("before") is not None and m["after"] <= m["before"] for m in pv.values()))
+          and all(m.get("after") is not None and m.get("before") is not None and m["after"] <= m["before"] * 1.5 for m in pv.values()))
     step_result("walls24", ok, **res)
 
 

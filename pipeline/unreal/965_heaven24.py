@@ -124,8 +124,9 @@ WORDS_RE = re.compile(r"concret|pavement|sidewalk|slab", re.I)
 GOOD = (("sidewalk", 4), ("pavement", 4), ("slab", 3), ("concrete", 2), ("concreate", 1), ("floor", 1), ("ground", 1), ("poured", 1), ("smooth", 1))
 BAD = ("dirty", "damage", "moss", "snow", "crack", "grime", "barrier", "chip", "wet", "graffiti", "rubble", "black", "trim", "building", "wall",
        "stamped", "roman", "dwarwen", "broken", "medieval", "cobble", "booth", "pieces", "spline", "detail", "old", "mansion", "decal", "tile")
-# (named first: the modern building pack whose concrete walls Heaven already wears, its pavement slabs, and a plain sidewalk)
-PREFER = ("/Game/Mod_Building_01/Textures/Tileable/MT00406-Pavement/", "/Game/LostAndFound/Textures/Sidewalk/")
+# (named first: a plain sidewalk's slabs, then the modern building pack's second pavement. Its MT00406 is tactile paving, rows of raised
+# dots (a24a's picture): left to the score)
+PREFER = ("/Game/LostAndFound/Textures/Sidewalk/", "/Game/Mod_Building_01/Textures/Tileable/MT00227-Pavement_02/")
 
 
 def candidates():
