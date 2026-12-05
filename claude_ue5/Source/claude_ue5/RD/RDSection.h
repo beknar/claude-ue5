@@ -766,6 +766,12 @@ public:
 	/** the building whose rectangle holds a tile (-1 none) */
 	int32 BldAtTile24(FIntPoint T) const;
 	float TileSize24() const;
+	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp): the footprints of what the square's things happening laid (a performer's place, the
+	// puppet booth, the stocks, pillory and gallows): into the town's (the crowd and the places of work keep off them), a tile blocked for
+	// the paths where bBlock; all taken away again by ClearEvent24
+	void AddEvent24Foot(const FVector& At, const FVector2D& Half, float Yaw, FName Name, bool bBlock);
+	void ClearEvent24();
+	TArray<int32> Event24Blocked;
 
 protected:
 	virtual void BeginPlay() override;

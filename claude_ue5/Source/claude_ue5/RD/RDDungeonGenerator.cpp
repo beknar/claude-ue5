@@ -2008,7 +2008,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 	if (bVillageFolk15) TickVillageFolk15();          // (the list of 2026-11-20: the villagers far off left still)
 	TickDungeonKeys();
 	if (bCave16) TickCaveContract16();          // (the list of 2026-11-22's caves: a contract's beast fled into this cave)
-	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHeaven22(Dt); TickSquareLife24(Dt); TickCrowd24(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night; the list of 2026-12-05: the squares' crowd)
+	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHeaven22(Dt); TickSquare24(Dt); TickSquareLife24(Dt); TickCrowd24(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night; the list of 2026-12-05: the squares' things happening, clutter, animals and sound, crowd)
 	// input: F interacts, M toggles the map
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 	{

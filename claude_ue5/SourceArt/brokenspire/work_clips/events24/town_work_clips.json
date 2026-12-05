@@ -1,0 +1,732 @@
+{
+ "fps": 30,
+ "skeleton_root": "root",
+ "frames_note": "frame count = length x 30 + 1; the last frame equals the first",
+ "axes": "her: (her right, forward, up) cm from the root; ue: UE component space (she faces +Y, her right is -X)",
+ "idle_source": {
+  "frames": 229,
+  "joint_rebuild_err_cm": 0.0001,
+  "root_travel_cm": 0.0,
+  "root_turn_rad_max": 0.0
+ },
+ "wrist_limits_deg": {
+  "flex": [
+   -50.0,
+   60.0
+  ],
+  "deviation": [
+   -30.0,
+   15.0
+  ],
+  "twist": [
+   -80.0,
+   80.0
+  ],
+  "twist_counted_from": {
+   "l": {
+    "deg_from_palm_in": 36.9,
+    "palm_her": [
+     0.67,
+     -0.09,
+     -0.73
+    ]
+   },
+   "r": {
+    "deg_from_palm_in": -36.7,
+    "palm_her": [
+     -0.67,
+     -0.09,
+     -0.73
+    ]
+   }
+  }
+ },
+ "clips": {
+  "Clap": {
+   "frames": 61,
+   "length_s": 2.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.74,
+   "largest_step_deg": 10.01,
+   "largest_step_frame": 52,
+   "arm_loop_last_step_deg": 0.74,
+   "arm_largest_step_deg": 10.01,
+   "arm_largest_step_frame": 52,
+   "loop_last_step_bone": "upperarm_l",
+   "largest_step_bone": "hand_r",
+   "wrist_over_max_deg": 3.3,
+   "arm_in_body_min_cm": -2.7,
+   "arm_in_body_frames": 28,
+   "hands_cross_frames": 32,
+   "feet_slide_cm": {
+    "foot_l": 0.05,
+    "foot_r": 0.06,
+    "ball_l": 0.08,
+    "ball_r": 0.07
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    37,
+    15,
+    [
+     "lowerarm_r",
+     -2.7,
+     [
+      7.7,
+      13.8,
+      122.7
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 8,
+    "l": [
+     -47.4,
+     -10.8,
+     -25.5
+    ],
+    "r": [
+     -50.6,
+     -33.3,
+     51.6
+    ]
+   },
+   "palms_apart_cm": [
+    1.6,
+    19.4
+   ],
+   "palms_from_facing_deg_max": 20.0,
+   "clap_point_root": {
+    "her": [
+     0.0,
+     44.0,
+     121.0
+    ],
+    "ue": [
+     0.0,
+     44.0,
+     121.0
+    ]
+   },
+   "claps_per_s": 2.0,
+   "open_half_gap_cm": 9.0,
+   "idle_window": {
+    "idle_start_frame": 64,
+    "idle_cycle_frames": 228,
+    "ends_differed_deg": 1.54
+   }
+  },
+  "Juggle": {
+   "frames": 55,
+   "length_s": 1.8,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.16,
+   "largest_step_deg": 25.99,
+   "largest_step_frame": 27,
+   "arm_loop_last_step_deg": 0.16,
+   "arm_largest_step_deg": 25.99,
+   "arm_largest_step_frame": 27,
+   "loop_last_step_bone": "upperarm_r",
+   "largest_step_bone": "lowerarm_r",
+   "wrist_over_max_deg": 4.8,
+   "arm_in_body_min_cm": -6.8,
+   "arm_in_body_frames": 26,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.05,
+    "foot_r": 0.06,
+    "ball_l": 0.08,
+    "ball_r": 0.06
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    5,
+    43,
+    [
+     "lowerarm_r",
+     -6.7,
+     [
+      4.2,
+      8.3,
+      116.2
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 32,
+    "l": [
+     -46.8,
+     6.7,
+     -78.1
+    ],
+    "r": [
+     61.8,
+     -28.6,
+     84.8
+    ]
+   },
+   "palms_from_up_deg_max": 54.3,
+   "palm_r_z_cm": [
+    102.04,
+    110.97
+   ],
+   "palm_l_z_cm": [
+    100.2,
+    110.98
+   ],
+   "period_s": 0.9,
+   "toss_frac": [
+    0.0,
+    0.35
+   ],
+   "catch_frac": [
+    0.5,
+    0.8
+   ],
+   "left_after_right_frac": 0.5,
+   "hand_r_rest_root": {
+    "her": [
+     21.0,
+     40.0,
+     103.0
+    ],
+    "ue": [
+     -21.0,
+     40.0,
+     103.0
+    ]
+   },
+   "idle_window": {
+    "idle_start_frame": 73,
+    "idle_cycle_frames": 228,
+    "ends_differed_deg": 1.43
+   }
+  },
+  "Lute": {
+   "frames": 73,
+   "length_s": 2.4,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 2.07,
+   "largest_step_deg": 22.26,
+   "largest_step_frame": 25,
+   "arm_loop_last_step_deg": 2.07,
+   "arm_largest_step_deg": 22.26,
+   "arm_largest_step_frame": 25,
+   "loop_last_step_bone": "hand_r",
+   "largest_step_bone": "lowerarm_r",
+   "wrist_over_max_deg": 7.2,
+   "arm_in_body_min_cm": -1.66,
+   "arm_in_body_frames": 28,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.05,
+    "foot_r": 0.05,
+    "ball_l": 0.09,
+    "ball_r": 0.07
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    27,
+    9,
+    [
+     "lowerarm_r",
+     -1.6,
+     [
+      11.1,
+      12.6,
+      119.2
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 39,
+    "l": [
+     -17.4,
+     9.8,
+     65.0
+    ],
+    "r": [
+     67.2,
+     15.8,
+     2.6
+    ]
+   },
+   "left_fist_off_the_neck_cm_max": 0.0,
+   "strumming_palm_off_its_path_cm_max": 5.51,
+   "socket_lute_spine_03": {
+    "bone": "spine_03",
+    "location_ue": [
+     -3.62,
+     27.83,
+     -12.18
+    ],
+    "x_axis_ue": [
+     -0.0118,
+     0.9865,
+     -0.1634
+    ],
+    "z_axis_ue": [
+     0.5661,
+     -0.1281,
+     -0.8143
+    ]
+   },
+   "lute_body_root": {
+    "her": [
+     -3.0,
+     32.0,
+     104.0
+    ],
+    "ue": [
+     3.0,
+     32.0,
+     104.0
+    ]
+   },
+   "neck_axis_her": [
+    -0.799,
+    0.22,
+    0.559
+   ],
+   "neck_axis_ue": [
+    0.8,
+    0.22,
+    0.56
+   ],
+   "grip_up_the_neck_cm": 38.0,
+   "strums_per_s": 2.5,
+   "arms_past_reach_cm": [
+    1.3,
+    -22.8
+   ],
+   "note": "the socket's Z along the neck (toward its head), X the soundboard's way out; its origin the body's middle",
+   "idle_window": {
+    "idle_start_frame": 63,
+    "idle_cycle_frames": 228,
+    "ends_differed_deg": 1.75
+   }
+  },
+  "Breathe": {
+   "frames": 91,
+   "length_s": 3.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.47,
+   "largest_step_deg": 15.03,
+   "largest_step_frame": 16,
+   "arm_loop_last_step_deg": 0.47,
+   "arm_largest_step_deg": 15.03,
+   "arm_largest_step_frame": 16,
+   "loop_last_step_bone": "lowerarm_r",
+   "largest_step_bone": "hand_r",
+   "wrist_over_max_deg": 1.0,
+   "arm_in_body_min_cm": 0.72,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.07,
+    "foot_r": 0.07,
+    "ball_l": 0.08,
+    "ball_r": 0.07
+   },
+   "arm_in_legs_min_cm": -1.81,
+   "arm_in_legs_frames": 10,
+   "arm_in_legs_worst": [
+    52,
+    80,
+    [
+     "middle_03_l",
+     -1.8,
+     [
+      -20.0,
+      13.5,
+      72.9
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 87,
+    "l": [
+     3.0,
+     -10.0,
+     -23.4
+    ],
+    "r": [
+     -22.6,
+     16.0,
+     50.9
+    ]
+   },
+   "fist_off_its_path_cm_max": 0.0,
+   "mouth_z_cm": [
+    152.8,
+    166.31
+   ],
+   "socket_torch_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -5.91,
+     1.62,
+     0.42
+    ],
+    "x_axis_ue": [
+     -0.9007,
+     -0.1321,
+     -0.4139
+    ],
+    "z_axis_ue": [
+     -0.3911,
+     -0.1685,
+     0.9048
+    ]
+   },
+   "burst_s": 1.75,
+   "mouth_at_burst_root": {
+    "her": [
+     4.42,
+     26.54,
+     152.91
+    ],
+    "ue": [
+     -4.42,
+     26.54,
+     152.91
+    ]
+   },
+   "arms_past_reach_cm": -16.2,
+   "torch_axis_her": [
+    0.0,
+    0.243,
+    0.97
+   ],
+   "note": "the torch upright along the socket's Z (its flame end up); the game's burst at the head bone, forward of the mouth, at burst_s",
+   "idle_window": {
+    "idle_start_frame": 190,
+    "idle_cycle_frames": 228,
+    "ends_differed_deg": 1.61
+   }
+  },
+  "RingBell": {
+   "frames": 61,
+   "length_s": 2.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 4.97,
+   "largest_step_deg": 5.45,
+   "largest_step_frame": 36,
+   "arm_loop_last_step_deg": 4.97,
+   "arm_largest_step_deg": 5.45,
+   "arm_largest_step_frame": 36,
+   "loop_last_step_bone": "upperarm_r",
+   "largest_step_bone": "upperarm_r",
+   "wrist_over_max_deg": 0.0,
+   "arm_in_body_min_cm": 1.03,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.05,
+    "foot_r": 0.06,
+    "ball_l": 0.08,
+    "ball_r": 0.07
+   },
+   "arm_in_legs_min_cm": 1.75,
+   "arm_in_legs_frames": 0,
+   "wrist_worst": {
+    "frame": 0,
+    "l": [
+     2.1,
+     -10.9,
+     -24.0
+    ],
+    "r": [
+     1.7,
+     -9.3,
+     51.8
+    ]
+   },
+   "fist_off_its_path_cm_max": 0.0,
+   "socket_bell_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -5.91,
+     1.62,
+     0.42
+    ],
+    "x_axis_ue": [
+     -0.8967,
+     -0.1518,
+     -0.4159
+    ],
+    "z_axis_ue": [
+     -0.3911,
+     -0.1685,
+     0.9048
+    ]
+   },
+   "bell_fist_root": {
+    "her": [
+     24.0,
+     28.0,
+     136.0
+    ],
+    "ue": [
+     -24.0,
+     28.0,
+     136.0
+    ]
+   },
+   "shakes_per_s": 2.5,
+   "arms_past_reach_cm": -27.4,
+   "note": "the handle upright through the fist: the bell hangs under it (its top at the socket)",
+   "idle_window": {
+    "idle_start_frame": 64,
+    "idle_cycle_frames": 228,
+    "ends_differed_deg": 1.54
+   }
+  },
+  "Throw": {
+   "frames": 49,
+   "length_s": 1.6,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 2.5,
+   "largest_step_deg": 25.11,
+   "largest_step_frame": 22,
+   "arm_loop_last_step_deg": 2.5,
+   "arm_largest_step_deg": 25.11,
+   "arm_largest_step_frame": 22,
+   "loop_last_step_bone": "hand_r",
+   "largest_step_bone": "lowerarm_r",
+   "wrist_over_max_deg": 1.6,
+   "arm_in_body_min_cm": -1.86,
+   "arm_in_body_frames": 17,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.04,
+    "foot_r": 0.05,
+    "ball_l": 0.07,
+    "ball_r": 0.06
+   },
+   "arm_in_legs_min_cm": -2.33,
+   "arm_in_legs_frames": 8,
+   "arm_in_body_worst": [
+    15,
+    33,
+    [
+     "lowerarm_twist_01_r",
+     -1.9,
+     [
+      20.7,
+      -1.6,
+      133.1
+     ]
+    ]
+   ],
+   "arm_in_legs_worst": [
+    25,
+    47,
+    [
+     "thumb_03_l",
+     -2.3,
+     [
+      -19.1,
+      14.9,
+      75.0
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 33,
+    "l": [
+     2.3,
+     -10.5,
+     -23.9
+    ],
+    "r": [
+     -51.6,
+     -30.0,
+     36.6
+    ]
+   },
+   "palm_z_cm": [
+    99.37,
+    150.61
+   ],
+   "palm_forward_cm": [
+    7.07,
+    51.07
+   ],
+   "socket_produce_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -6.12,
+     3.68,
+     0.71
+    ],
+    "x_axis_ue": [
+     -0.9701,
+     -0.1291,
+     0.2053
+    ],
+    "z_axis_ue": [
+     -0.1016,
+     0.985,
+     0.1395
+    ]
+   },
+   "release_s": 0.8,
+   "release_point_root": {
+    "her": [
+     20.0,
+     54.14,
+     145.72
+    ],
+    "ue": [
+     -20.0,
+     54.14,
+     145.72
+    ]
+   },
+   "note": "the fruit's middle 4 cm off the palm along its normal; let go at release_s",
+   "idle_window": {
+    "idle_start_frame": 76,
+    "idle_cycle_frames": 228,
+    "ends_differed_deg": 1.24
+   }
+  },
+  "Stocks": {
+   "frames": 121,
+   "length_s": 4.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.98,
+   "largest_step_deg": 30.13,
+   "largest_step_frame": 65,
+   "arm_loop_last_step_deg": 0.98,
+   "arm_largest_step_deg": 30.13,
+   "arm_largest_step_frame": 65,
+   "loop_last_step_bone": "upperarm_l",
+   "largest_step_bone": "upperarm_l",
+   "wrist_over_max_deg": 22.9,
+   "arm_in_body_min_cm": -11.62,
+   "arm_in_body_frames": 29,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    22,
+    5,
+    [
+     "hand_r",
+     -11.4,
+     [
+      26.1,
+      44.1,
+      124.4
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 89,
+    "l": [
+     57.6,
+     -52.9,
+     -6.1
+    ],
+    "r": [
+     24.0,
+     -20.3,
+     -19.0
+    ]
+   },
+   "neck_moves_cm_max": 3.89,
+   "head_z_cm": [
+    131.76,
+    134.37
+   ],
+   "neck_point_root": {
+    "her": [
+     0.91,
+     40.49,
+     130.43
+    ],
+    "ue": [
+     -0.91,
+     40.49,
+     130.43
+    ]
+   },
+   "wrists_either_side_cm": 25.0,
+   "note": "the board's neck hole at neck_point_root (frame 0); the board square to her forward"
+  }
+ },
+ "fbx": "SK_Manny_Town_Work_Clips.fbx",
+ "fbx_check": {
+  "objects": [
+   "root"
+  ],
+  "armature": "root",
+  "units_x": 1.0,
+  "rest_joint_err_cm": 0.0003,
+  "rest_turn_err_deg": 0.1047,
+  "takes": {
+   "root|root|Breathe": [
+    1.0,
+    91.0
+   ],
+   "root|root|Clap": [
+    1.0,
+    61.0
+   ],
+   "root|root|Juggle": [
+    1.0,
+    55.0
+   ],
+   "root|root|Lute": [
+    1.0,
+    73.0
+   ],
+   "root|root|RingBell": [
+    1.0,
+    61.0
+   ],
+   "root|root|Stocks": [
+    1.0,
+    121.0
+   ],
+   "root|root|Throw": [
+    1.0,
+    49.0
+   ]
+  },
+  "frame_joint_err_cm": {
+   "Clap@0": 0.001,
+   "Clap@20": 0.001,
+   "Clap@60": 0.001,
+   "Juggle@0": 0.0,
+   "Juggle@18": 0.0,
+   "Juggle@54": 0.0,
+   "Lute@0": 0.0,
+   "Lute@24": 0.0,
+   "Lute@72": 0.0,
+   "Breathe@0": 0.0,
+   "Breathe@30": 0.0,
+   "Breathe@90": 0.0,
+   "RingBell@0": 0.0,
+   "RingBell@20": 0.0,
+   "RingBell@60": 0.0,
+   "Throw@0": 0.0,
+   "Throw@16": 0.0,
+   "Throw@48": 0.0,
+   "Stocks@0": 0.0,
+   "Stocks@40": 0.0,
+   "Stocks@120": 0.0
+  },
+  "manny_vs_made_rest_cm": 0.0
+ }
+}

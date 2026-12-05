@@ -5576,7 +5576,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdLines24() const;
 	/** tests: the members standing (fading ones too) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCrowdCount24() const;
-	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<faded slots>" */
+	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<slots faded since made>|<band ms>|<dormant>|<slots in faded copies now>|<of steady members>|<why no crowd, or made>|<frames stepped>|<passes>|<members not placed>|<filled once>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetCrowdState24() const;
 	/** tests: the crowd's hour (-1 the town's) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void ForceCrowdHour24(float Hour) { CrowdHourForce24 = Hour; }
@@ -5641,6 +5641,71 @@ public:
 	/** tests: a sound of the square played now: "bell" (three strokes at the well), "hawk" (the stand nearest her), "hammer", "cart", "bark",
 	 *  "laugh", "argue"; false when there is no such set or place */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceSquareLifeSound24(FName What);
+	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
+	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
+	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
+	/** 963 events: the fire-breather's burst (a pack's fire effect) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TObjectPtr<UNiagaraSystem> EventFire24 = nullptr;
+	/** 963 clips24: the fire-breather's burst this far into his Breathe clip (s, from town_work_clips.json), the pillory's neck hole from his
+	 *  root as the Stocks clip has it (cm: forward, up), the produce let go this far into Throw (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float EventBurstAt24 = 1.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D StocksNeck24 = FVector2D(40.f, 130.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float ThrowRelease24 = 0.8f;
+	/** 963 events: the lines of the square ("<kind>|<town, empty every town>|<line>": news, headline, preach, heckle, drunk, brawl, thief, pig,
+	 *  hen, apples, stocks, hymn) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FString> EventLines24;
+	/** the director's quiet between two events (s), an onlooker's time in a ring (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D EventGap24 = FVector2D(40.f, 90.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D RingSecs24 = FVector2D(30.f, 90.f);
+	/** made, kept and taken away with the town's section (every frame of a town) */
+	void TickSquare24(float Dt);
+	/** the square's lines of one kind (its town's, else every town's) */
+	TArray<FString> EventLinesOf24(const FString& Kind) const;
+	/** tests: the square's state, a line a thing ("state|...", "act|...", "fig|...", "event|...", "crier|...", "stocks|...", "thing|...",
+	 *  "doom|...", "procession|..."; ARDSquare24::Lines) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetSquareLines24() const;
+	/** tests: a director's event begun now ("pickpocket", "brawl", "pig", "hen", "apples", "drunk", "stocks"); false: it cannot be here */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceSquareEvent24(FName Kind);
+	/** tests: the crier out now, the procession now (whatever the day) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceCrier24();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceProcession24();
+	/** tests: her deeds as the crier would tell them now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrierDeeds24() const;
+	/** tests: the square taken away and made again at once */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void RebuildSquare24();
+	/** the last named roamer she slew (empty: none) */
+	FString LastRoamer24() const;
+
+	// ---- the list of 2026-12-05, PR 7 (RDList24g.cpp; rd.Shoppers24, rd.Passers24, rd.Carts24): shoppers queued at the square's stands and
+	// people passing through, members of the square's crowd (ARDCrowd24) of other kinds: lines and timers, no FSM
+	/** 963 shop: the draught and led animals (the Tripo horse first: led by a rider and drawing carts; then an ox, the pens' cow) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FRDTownAnimalDef> ShopAnimals24;
+	/** 963 shop: the horse's bit from its head bone (cm: ahead, aside, up; horse_seat.json's), its head bone's name */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector ShopHorseBit24 = FVector(48.5f, 6.f, -9.5f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FName ShopHorseHead24 = TEXT("head");
+	/** 963 clips_shop: the leading fist from the root (cm: forward, right, up; LeadWalk's lead_fist_root) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector ShopLeadFist24 = FVector(34.f, 36.f, 143.f);
+	/** 963 shop: the turn that sets Town.Cart's shafts toward its way (deg, measured on its mesh) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float ShopCartYaw24 = 0.f;
+	/** 963 shop: the raised calls ("haggle|<town, empty every town>|<line>"; Heaven's "haggle|Heaven|...") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FString> ShopLines24;
+	/** how long the first in a queue haggles (s); a cart's speed (cm/s); the quiet between carts and between passers (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D ShopHaggleSecs24 = FVector2D(8.f, 20.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float ShopCartSpeed24 = 100.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D ShopCartGap24 = FVector2D(45.f, 110.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D ShopPasserGap24 = FVector2D(10.f, 25.f);
+	/** tests: "stall|<i>|<trade>|<x>|<y>|<z>|<yaw>|<want>|<queued>|<places>|<keeper x>|<keeper y>|<served>", "member|<id>|<kind>|<shop step>|
+	 *  <stall>|<slot>|<state>|<clip>|<x>|<y>|<z>|<yaw>|<fade>|<held>|<held x>|<y>|<z>|<fist x>|<y>|<z>|<bit x>|<y>|<z>|<horse x>|<y>|<band>|
+	 *  <hidden>|<clip asset>", "cart|<id>|<x>|<y>|<z>|<yaw>|<speed now>|<half length>|<half width>|<moving>|<why>|<pushed>|<min gap>|<moved>|
+	 *  <animal>|<animal x>|<y>", "shop|<city>|<joined>|<left>|<left holding>|<calls>|<shown>|<silent>|<porters>|<riders>|<trolleys>|<carts>|
+	 *  <pushed>|<main road>|<cross mouths>|<trade doors>|<missing>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetShopLines24() const;
+	/** tests: a cart set going now along the main road; a passer of a kind (2 porter, 3 leader, 4 trolley) now; false: none can be here */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopCart24();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopPasser24(int32 Kind);
+	/** tests: what lets the town's frame through (s24: Brokenspire's crowd was not stepped for 222 s from play's start, its loading cover not timed out
+	 *  either: the generator's Tick did not reach them), "<generator ticks>|<paused>|<menu open>|<town panel open>|<opening menu>|<cover up>|<game s>|<real s>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetTickGates24() const;
 };
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */
@@ -5649,6 +5714,8 @@ bool RDWork24On();
 bool RDClutter24On();
 bool RDAnimals24On();
 bool RDSquareLifeSound24On();
+/** the list of 2026-12-05, PR 8: rd.Events24 */
+bool RDEvents24On();
 
 /** the list of 2026-12-05's switches (RDList24a.cpp) */
 bool RDFade24On();

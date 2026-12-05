@@ -29,6 +29,8 @@ namespace
 	int32 RDC24Choice = -1;
 	const FIntPoint RDC24Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 	TWeakObjectPtr<ARDSection> RDC24Refused;
+	/** why there is no crowd now (the tests wait on it) */
+	FString RDC24WhyNot = TEXT("not ticked yet");
 }
 
 // ================================================================================================ the Crowd line
@@ -78,8 +80,12 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 		UE_LOG(LogRDList24f, Log, TEXT("RDCROWD24 taken away (%s): %d members"), !bWant ? TEXT("off, or no town") : TEXT("another town"), Crowd24->Members.Num());
 		Crowd24->Clear(); Crowd24->Destroy(); Crowd24 = nullptr;
 	}
-	if (!bWant || Crowd24 || !GetWorld()) return;
-	if (RDC24Refused.Get() == S) return;
+	RDC24WhyNot = Crowd24 ? FString(TEXT("made")) : CVarRDCrowd24.GetValueOnGameThread() == 0 ? FString(TEXT("rd.Crowd24 0")) : !bTown ? FString(TEXT("no town level"))
+		: !S ? FString(TEXT("no town section")) : S->IsBuilding() ? FString(TEXT("the town is being built")) : S->TownSquare.Area() <= 0 ? FString(TEXT("no square"))
+		: CrowdLooks24.Num() == 0 ? FString(TEXT("no looks (963 crowd)")) : FString(TEXT("to be made"));
+	if (Crowd24) { Crowd24->Step(Dt); return; }
+	if (!bWant || !GetWorld()) return;
+	if (RDC24Refused.Get() == S) { RDC24WhyNot = TEXT("no looks for this city"); return; }
 	// (the city's looks: its own name's, Heaven's for the modern plan, else Brokenspire's (every medieval town))
 	auto Gather = [&](const FString& Key, TArray<int32>& L, TArray<float>& W)
 	{
@@ -103,7 +109,7 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 	if (!C) return;
 	// (its draws: the town's own seed and name, never the plan's or the section's streams)
 	C->Init(this, S, City, L, W, HashCombine((uint32)S->Seed * 2654435761u, GetTypeHash(TownName)) ^ 0xC20D24u);
-	Crowd24 = C;
+	Crowd24 = C; RDC24WhyNot = TEXT("made");
 	UE_LOG(LogRDList24f, Log, TEXT("RDCROWD24 %s's square (%s's looks, %d): %d wanted at %.2f h (%s)"), *TownName, *City, L.Num(), CrowdWant24(CrowdHour24()), CrowdHour24(), *CrowdName24(CrowdChoice24()));
 }
 
@@ -117,22 +123,30 @@ void ARDDungeonGenerator::RebuildCrowd24()
 TArray<FString> ARDDungeonGenerator::GetCrowdLines24() const
 {
 	TArray<FString> Out;
-	if (const ARDCrowd24* C = Crowd24.Get()) for (int32 I = 0; I < C->Members.Num(); ++I) Out.Add(C->MemberLine(I));
+	// (the crowd's own: PR 7's shoppers and passers are listed by GetShopLines24)
+	if (const ARDCrowd24* C = Crowd24.Get()) for (int32 I = 0; I < C->Members.Num(); ++I) if (C->Members[I].Kind == 0) Out.Add(C->MemberLine(I));
 	return Out;
 }
 
 int32 ARDDungeonGenerator::GetCrowdCount24() const
 {
-	return Crowd24 ? Crowd24->Members.Num() : 0;
+	return Crowd24 ? Crowd24->CrowdNum24() : 0;
 }
 
 FString ARDDungeonGenerator::GetCrowdState24() const
 {
 	const ARDCrowd24* C = Crowd24.Get();
-	if (!C) return FString::Printf(TEXT("%d|-|0|%d|0|0|0|0|0|0|0|0|0|0|0|0.000|0|0|%.2f|%d|0"), CVarRDCrowd24.GetValueOnGameThread(), CrowdWant24(CrowdHour24()), CrowdHour24(), CrowdChoice24());
-	return FString::Printf(TEXT("%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.3f|%d|%d|%.2f|%d|%d|%.3f|%d"), CVarRDCrowd24.GetValueOnGameThread(), *C->City, C->Looks.Num(), C->Want, C->Members.Num(),
+	if (!C) return FString::Printf(TEXT("%d|-|0|%d|0|0|0|0|0|0|0|0|0|0|0|0.000|0|0|%.2f|%d|0|0.000|0|0|0|%s"), CVarRDCrowd24.GetValueOnGameThread(), CrowdWant24(CrowdHour24()), CrowdHour24(), CrowdChoice24(), *RDC24WhyNot);
+	return FString::Printf(TEXT("%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.3f|%d|%d|%.2f|%d|%d|%.3f|%d|%d|%d|%s|%d|%d|%d|%d"), CVarRDCrowd24.GetValueOnGameThread(), *C->City, C->Looks.Num(), C->Want, C->CrowdNum24(),
 		C->FadingIn, C->FadingOut, C->Bands[0], C->Bands[1], C->Bands[2], C->Bands[3], C->Bands[4], C->Shadows, C->Instances, C->CapsOn, C->PassMs, C->LinesMade, C->LinesRefused,
-		CrowdHour24(), CrowdChoice24(), C->FadedSlots, C->BandMs, C->bDormant ? 1 : 0);
+		CrowdHour24(), CrowdChoice24(), C->FadedSlots, C->BandMs, C->bDormant ? 1 : 0, C->FadedNow, C->FadedNowSteady, *RDC24WhyNot, C->Steps, C->Passes, C->AddFails, C->bFilled ? 1 : 0);
+}
+
+FString ARDDungeonGenerator::GetTickGates24() const
+{
+	const UWorld* W = GetWorld();
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%.2f|%.2f"), GenTicks, W && W->IsPaused() ? 1 : 0, bMenuOpen ? 1 : 0, IsTownPanelOpen() ? 1 : 0, bOpeningMenu ? 1 : 0,
+		bCover16 ? 1 : 0, W ? W->GetTimeSeconds() : -1.f, W ? W->GetRealTimeSeconds() : -1.f);
 }
 
 FString ARDDungeonGenerator::GetFrameTimes24() const
