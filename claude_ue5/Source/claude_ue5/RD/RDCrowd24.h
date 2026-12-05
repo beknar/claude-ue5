@@ -94,6 +94,8 @@ public:
 	int32 Watching24(int32 Tag, TArray<FVector>* Where = nullptr) const;
 	/** members drawn to rings so far, and let go (tests) */
 	int32 Gathered24 = 0, Drifted24 = 0;
+	/** calls that found no place for one more, ways to a ring's place refused (tests) */
+	int32 RingNone24 = 0, RingNoWay24 = 0;
 
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);

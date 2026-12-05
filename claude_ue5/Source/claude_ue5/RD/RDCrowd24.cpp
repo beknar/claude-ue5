@@ -316,9 +316,23 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 				if (bNear) continue;
 				P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
 			}
-		if (!bFound) break;
+		// (none round it: the square's free tiles nearest it, within 15 m (v25: the doomsayer's ring stayed empty with 7 m of search))
+		if (!bFound)
+		{
+			float Bp = 1500.f;
+			for (const FVector& Q : PFree)
+			{
+				const float D = FVector::Dist2D(Q, At);
+				if (D >= Bp || D < Radius * 0.6f) continue;
+				bool bNear = false;
+				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
+				if (bNear || !S->CrowdFree24(Q, 30.f)) continue;
+				Bp = D; P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
+			}
+		}
+		if (!bFound) { ++RingNone24; break; }
 		FRDCrowdMember24& M = Members[Best];
-		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { Taken.Add(P); continue; }
+		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { ++RingNoWay24; Taken.Add(P); continue; }
 		M.Ring = Tag; M.RingAt = P; M.RingMid = At; M.bClap = bClap;
 		M.RingUntil = Now + FVector::Dist2D(M.Pos, P) / FMath::Max(M.Speed, 30.f) + FMath::Lerp(Secs.X, Secs.Y, Rand01(M, 0x60u));
 		Taken.Add(P); ++Have; ++Gathered24;

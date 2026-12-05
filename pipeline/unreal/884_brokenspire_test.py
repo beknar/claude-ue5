@@ -15768,7 +15768,9 @@ def sq24():
             elif k == "stocks": out["stocks"] = {"on": q[1] == "1", "kind": q[2], "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "occupant": int(q[7]), "throws": int(q[8]), "hits": int(q[9])}
             elif k == "piece": out["piece"].append({"mesh": q[1], "at": V(float(q[2]), float(q[3]), float(q[4])), "yaw": float(q[5])})
             elif k == "thing": out["thing"].append({"k": int(q[1]), "mesh": q[2], "state": int(q[3]), "event": int(q[4]), "at": V(float(q[5]), float(q[6]), float(q[7])), "visible": q[8] == "1"})
-            elif k == "doom": out["doom"] = {"preacher": q[1] == "1", "on": q[2] == "1", "watching": int(q[3]), "sermons": int(q[4]), "heckles": int(q[5])}
+            elif k == "doom":
+                out["doom"] = {"preacher": q[1] == "1", "on": q[2] == "1", "watching": int(q[3]), "sermons": int(q[4]), "heckles": int(q[5])}
+                if len(q) > 10: out["doom"].update({"at": [float(q[6]), float(q[7])], "from_middle_cm": float(q[8]), "ring_none": int(q[9]), "ring_no_way": int(q[10])})
             elif k == "procession": out["procession"] = {"day": int(q[1]), "trail": float(q[2]), "reach": float(q[3])}
             elif k == "missing": out["missing"].append(q[1])
         except (ValueError, IndexError):
@@ -15838,8 +15840,12 @@ def sq24_core(res, heaven):
     g.set_editor_property("event_gap24", unreal.Vector2D(9999.0, 9999.0))          # (the director quiet: each event forced)
     g.set_editor_property("ring_secs24", unreal.Vector2D(6.0, 10.0))
     g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+    # (she in the square first: v25 began the step where the game had put her, the town's people not yet about her, and the square was
+    # not made until she was moved there; the well read then was the square's middle, 8.8 m from the crier's well)
+    sq0 = place("square")
+    if sq0: put(V(sq0.x, sq0.y, 0), yaw=0.0, z=0.0); stop21()
     g.rebuild_square24()
-    ready = yield from sq24_ready(60.0)
+    ready = yield from sq24_ready(240.0)
     res["square_made"] = ready
     s = sq24()
     res["state"] = s["state"]; res["missing"] = s["missing"]
@@ -15869,6 +15875,8 @@ def sq24_core(res, heaven):
     clip_want = {"juggler": "Juggle", "busker": "Juggle", "conjurer": "Juggle", "lute": "Lute", "musician": "Lute", "fire": "Breathe", "preacher": "Talk"}
     bad = [k for k, v in perf.items() if k in clip_want and (not v.get("animated") or clip_want[k] not in str(v.get("clip")) or not v.get("visible"))]
     res["performers_not_playing"] = bad
+    for k_, v_ in (("square made", ready), ("every performer kind", not res["performer_kinds_missing"]), ("every performer playing", not bad), ("3 performers or more", len(perf) >= 3)):
+        if not v_: res.setdefault("failed", []).append(k_)
     ok = ok and not res["performer_kinds_missing"] and not bad and len(perf) >= 3
     # (the balls' arc: over 30 cm between the lowest and highest in 2 s; the fire's bursts; the puppets' bob: 8 s of the game's clock)
     yield from wait(8.0)
@@ -15898,6 +15906,8 @@ def sq24_core(res, heaven):
     ring_ok = all(v["max_watching"] >= 3 and v["dist_bad"] == 0 for k, v in rings.items() if k != "puppets" or v["max_watching"] > 0)
     res["rings_ok"] = ring_ok
     res["drifted_and_replaced"] = bool(res["gathered_drifted"] and res["gathered_drifted"][1] > 0 and any(len(v["ids"]) > v["max_watching"] for v in rings.values()))
+    for k_, v_ in (("rings of 3 on the ring", ring_ok), ("onlookers drifted and replaced", res["drifted_and_replaced"]), ("clapping seen", heaven or claps > 0)):
+        if not v_: res.setdefault("failed", []).append(k_)
     ok = ok and ring_ok and res["drifted_and_replaced"] and (heaven or claps > 0)
     # ---- the crier at the next hour: she by the well; her deeds set first (two quests done); his line one of them, in her messages
     G["gi"].count("quests", 2)
@@ -15925,8 +15935,11 @@ def sq24_core(res, heaven):
     res["crier"] = {"event": crier, "reached_cm_from_well": reached, "line": cr.get("line"), "rang": cr.get("rang"), "bell_sound_missing": cr.get("bell_missing"),
                     "said_to_her": cr.get("said_to_her"), "in_her_messages": any(cr.get("line", "#") in m for m in log1) and len(log1) >= len(log0)}
     want_reach = 600.0 if not heaven else 1200.0
-    crier_ok = (crier is not None and reached is not None and reached < want_reach and cr.get("line") in deeds and any("good turn" in d for d in deeds)
-                and res["crier"]["in_her_messages"] and (heaven or (cr.get("rang") or 0) >= 1))
+    conds = {"crier came out": crier is not None, f"crier within {want_reach:.0f} cm of the well": reached is not None and reached < want_reach,
+             "crier's line one of her deeds": cr.get("line") in deeds, "a quests deed": any("good turn" in d for d in deeds),
+             "in her messages": bool(res["crier"]["in_her_messages"]), "bell rung": heaven or (cr.get("rang") or 0) >= 1}
+    res.setdefault("failed", []).extend(k for k, v in conds.items() if not v)
+    crier_ok = all(conds.values())
     res["crier_ok"] = crier_ok; ok = ok and crier_ok
     g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
     put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
@@ -15987,6 +16000,7 @@ def sq24_director(res, kinds):
             r = {"event": ev, "prisoner": pr, "occupants_seen": sorted(set(x for x in S if x is not None))[:6]}
             r["ok"] = pr is not None and pr in S
         res[kind] = r
+        if r.get("ok") is not None and not r.get("ok"): res.setdefault("failed", []).append(f"director: {kind}")
         ok = ok and bool(r.get("ok")) if r.get("ok") is not None else ok
         yield from rwait(1.0)
     return ok
@@ -16036,6 +16050,7 @@ def step_events24():
         spect_ok = (sk.get("on") and occ is not None and "Stocks" in occ["clip"] and sk.get("throws", 0) >= 1 and sk.get("hits", 0) >= 1 and flying > 0
                     and len(s["piece"]) >= 3)
         res["spectacle_ok"] = spect_ok; ok = ok and spect_ok
+        if not spect_ok: res.setdefault("failed", []).append("pillory occupied, produce thrown and hitting, 3 pieces")
         # ---- the director's events
         mid = s["mid"]; put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
         dir_ok = yield from sq24_director(res, ["pickpocket", "brawl", "pig", "hen", "apples", "stocks"])
@@ -16065,6 +16080,7 @@ def step_events24():
         gaps = best["gaps"]
         proc_ok = 6 <= best["walkers"] <= 10 and best["leader_moved"] >= 1000.0 and gaps and all(100 <= x <= 260 for x in gaps)
         res["procession_ok"] = proc_ok; ok = ok and proc_ok
+        if not proc_ok: res.setdefault("failed", []).append("procession: 6 to 10 walkers, the leader 10 m, the file 1 to 2.6 m apart")
         # ---- the doomsayer: his ring and a heckler (when the town has him in the square)
         t0 = time.time(); doom = {}
         while time.time() - t0 < 45.0:
@@ -16074,6 +16090,7 @@ def step_events24():
         res["doom"] = doom
         doom_ok = (not doom.get("preacher")) or (doom.get("watching", 0) >= 1 and doom.get("heckles", 0) >= 1)
         res["doom_ok"] = doom_ok; ok = ok and doom_ok
+        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring and a heckler")
         shot_ = yield from shot_file19("events24_square"); res["shot_square"] = bool(shot_)
         # ---- the town's containers built with the events off and on
         seed0 = G["gi"].get_editor_property("town_seed")
@@ -16081,6 +16098,7 @@ def step_events24():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Events24 1"); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = sq24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         ok = ok and res["containers"]["same"]
+        if not res["containers"]["same"]: res.setdefault("failed", []).append("containers the same with rd.Events24 0 and 1")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -16092,7 +16110,8 @@ def step_events24():
         g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
-    step_result("events24", ok and "error" not in res, **res)
+    res.setdefault("failed", [])
+    step_result("events24", ok and "error" not in res and not res["failed"], **res)
 
 
 def step_events24h():
@@ -16112,6 +16131,8 @@ def step_events24h():
         ok = ok and res["crier_is_newspaper"] and not g.force_procession24()
         dir_ok = yield from sq24_director(res, ["pickpocket", "brawl", "apples"])
         res["director_ok"] = dir_ok; ok = ok and dir_ok
+        for k_, v_ in (("no spectacle in Heaven", len(s["piece"]) == 0 and not s.get("stocks", {}).get("on")), ("a newspaper seller", res["crier_is_newspaper"])):
+            if not v_: res.setdefault("failed", []).append(k_)
         shot_ = yield from shot_file19("events24h_square"); res["shot_square"] = bool(shot_)
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Events24 0"); yield from rwait(1.0); c_off = sq24_containers()
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Events24 1"); yield from rwait(1.0); c_on = sq24_containers()
@@ -16128,7 +16149,8 @@ def step_events24h():
         g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
-    step_result("events24h", ok and "error" not in res, **res)
+    res.setdefault("failed", [])
+    step_result("events24h", ok and "error" not in res and not res["failed"], **res)
 
 
 STEPS.update({"events24": step_events24, "events24h": step_events24h})

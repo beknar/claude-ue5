@@ -352,7 +352,8 @@ void ARDSquare24::LayPlaces()
 				}
 				if (BestN < 5) continue;
 				FRDSqAct24 A; A.Kind = Kind; A.At = P; A.Yaw = BestYaw; A.Ring = RDE24ActTag + Acts.Num();
-				S->AddEvent24Foot(P, FVector2D(bBooth ? PieceHalf(TEXT("Booth")).X : 45.f, bBooth ? PieceHalf(TEXT("Booth")).Y : 45.f), BestYaw, Kind, false);
+				// (the booth collides: its tile blocked for the paths too (v25: a smith's apprentice's way ran through it))
+				S->AddEvent24Foot(P, FVector2D(bBooth ? PieceHalf(TEXT("Booth")).X : 45.f, bBooth ? PieceHalf(TEXT("Booth")).Y : 45.f), BestYaw, Kind, bBooth);
 				Acts.Add(A); bPlaced = true;
 				break;
 			}
@@ -1727,7 +1728,14 @@ TArray<FString> ARDSquare24::Lines() const
 			const FVector L = C->GetComponentLocation();
 			Out.Add(FString::Printf(TEXT("thing|%d|%s|%d|%d|%.0f|%.0f|%.0f|%d"), K, C->GetStaticMesh() ? *C->GetStaticMesh()->GetName() : TEXT("-"), LooseState[K], LooseEvent[K], L.X, L.Y, L.Z, C->IsVisible() ? 1 : 0));
 		}
-	Out.Add(FString::Printf(TEXT("doom|%d|%d|%d|%d|%d"), Preacher.IsValid() ? 1 : 0, bDoomOn ? 1 : 0, G && G->Crowd24 ? G->Crowd24->Watching24(RDE24DoomTag) : 0, Sermons, Heckles));
+	{
+		// (the doomsayer: found, on, his ring standing, sermons, heckles; where he stands and how far from the square's middle; the crowd's
+		// calls that found no ring place and ways refused)
+		const ARDTownsfolk* Pr = Preacher.Get();
+		const FVector Pa = Pr ? Pr->GetActorLocation() : FVector::ZeroVector;
+		Out.Add(FString::Printf(TEXT("doom|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f|%d|%d"), Pr ? 1 : 0, bDoomOn ? 1 : 0, G && G->Crowd24 ? G->Crowd24->Watching24(RDE24DoomTag) : 0, Sermons, Heckles,
+			Pa.X, Pa.Y, Pr ? FVector::Dist2D(Pa, Mid) : -1.f, G && G->Crowd24 ? G->Crowd24->RingNone24 : -1, G && G->Crowd24 ? G->Crowd24->RingNoWay24 : -1));
+	}
 	Out.Add(FString::Printf(TEXT("procession|%d|%.0f|%.0f"), ProcessionDay, TrailLen, Trail.Num() ? FVector::Dist2D(Trail[0], Trail.Last()) : 0.f));
 	for (const FString& M : Missing) Out.Add(FString::Printf(TEXT("missing|%s"), *M));
 	return Out;
