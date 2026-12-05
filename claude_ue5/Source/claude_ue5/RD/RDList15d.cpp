@@ -35,6 +35,8 @@ bool ARDDungeonGenerator::DebugDropLoot15(FVector At, const TArray<FName>& Thing
 bool ARDDungeonGenerator::TripKeyPressed15(const APlayerController* PC) const
 {
 	if (!PC) return false;
+	// (the list of 2026-12-05, PR 2: R3 in the inventory takes a line off the quick bar: no teleporter's choice while it is open)
+	if (RDQuickBar24() && PlayerCombat && PlayerCombat->IsInventoryOpen()) return false;
 	if (PC->WasInputKeyJustPressed(EKeys::G)) return true;
 	// (the right stick pressed: free while no map is open in every layout (it centres an open map))
 	return bPadTripButton15 && !bMapOpen && PC->WasInputKeyJustPressed(EKeys::Gamepad_RightThumbstick);
