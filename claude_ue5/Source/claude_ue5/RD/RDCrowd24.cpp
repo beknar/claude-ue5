@@ -382,7 +382,7 @@ void ARDCrowd24::Tick(float Dt)
 				TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
 				RDFadeBody24(G->FadeMasters24, M.Body, Ps, M.Fade);
 			}
-			if (M.FadeDir > 0 && M.Fade >= 1.f) { M.FadeDir = 0; if (M.bFadeMats) RestoreLook(M); }          // (its own materials back: no dither left on it)
+			if (M.FadeDir > 0 && M.Fade >= 1.f) { M.FadeDir = 0; RestoreLook(M); }          // (its own opaque materials back: no dither left on it, copies or not)
 			else if (M.FadeDir < 0 && M.Fade <= 0.f) { RemoveMember(I); continue; }
 		}
 		if (bDormant) continue;
@@ -568,6 +568,17 @@ void ARDCrowd24::BandPass(float Now)
 	}
 	for (int32& N : Bands) N = 0;
 	Shadows = Instances = CapsOn = 0;
+	// (the slots drawn in a faded copy now, read off the bodies: those of steady members (not fading) should be none)
+	FadedNow = FadedNowSteady = 0;
+	for (FRDCrowdMember24& M : Members)
+	{
+		int32 N_ = 0;
+		TArray<USkeletalMeshComponent*> Cs; Cs.Add(M.Body); for (USkeletalMeshComponent* P : M.Parts) Cs.Add(P);
+		for (USkeletalMeshComponent* C : Cs)
+			if (C) for (int32 K = 0; K < C->GetNumMaterials(); ++K) if (const UMaterialInterface* Mi = C->GetMaterial(K); Mi && Mi->GetName().StartsWith(TEXT("RDFade24"))) ++N_;
+		FadedNow += N_;
+		if (M.FadeDir == 0) { FadedNowSteady += N_; if (N_ > 0) RestoreLook(M); }          // (a steady one in copies: its own put back, counted)
+	}
 	TArray<TPair<float, int32>> Near, ForCaps;
 	for (int32 I = 0; I < Members.Num(); ++I)
 	{

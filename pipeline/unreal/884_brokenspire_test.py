@@ -15270,7 +15270,7 @@ STEPS.update({"table24": step_table24, "pad24": step_pad24})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
 CROWD24_KEYS = ["on", "city", "looks", "want", "count", "fade_in", "fade_out", "b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules",
-                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant"]
+                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why"]
 
 
 def crowd24_state():
@@ -15300,15 +15300,33 @@ def crowd24_points():
     return out
 
 
-def crowd24_times(sec=6.0):
-    """stat unit's numbers averaged: game thread, render thread, RHI, GPU, frame (ms)"""
+def crowd24_median(xs):
+    s = sorted(xs); n = len(s)
+    return None if n == 0 else (s[n // 2] if n % 2 else 0.5 * (s[n // 2 - 1] + s[n // 2]))
+
+
+def crowd24_times(sec=5.0):
+    """stat unit's numbers, the median of a reading every 0.25 s: game thread, render thread, RHI, GPU, frame (ms)"""
     xs = []; t0 = time.time()
     while time.time() - t0 < sec:
         yield from rwait(0.25)
         try: xs.append([float(v) for v in str(G["gen"].get_frame_times24()).split("|")])
         except Exception: pass
     if not xs: return None
-    return [round(sum(x[i] for x in xs) / len(xs), 2) for i in range(5)]
+    return [round(crowd24_median([x[i] for x in xs]), 2) for i in range(5)]
+
+
+def crowd24_ready(want, sec=60.0):
+    """until the crowd stands at its number (none fading), or a timeout; the reasons there was none on the way"""
+    t0 = time.time(); why = {}
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        st = crowd24_state()
+        if st.get("city") == "-": w_ = str(st.get("why")); why[w_] = why.get(w_, 0) + 1; continue
+        if st.get("count") == want and st.get("fade_in", 0) == 0 and st.get("fade_out", 0) == 0:
+            return {"ok": True, "s": round(time.time() - t0, 1), "no_crowd_reasons": why}
+    st = crowd24_state()
+    return {"ok": False, "s": round(time.time() - t0, 1), "no_crowd_reasons": why, "last": {k: st.get(k) for k in ("city", "count", "want", "fade_in", "fade_out", "dormant", "why")}}
 
 
 def crowd24_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
@@ -15338,10 +15356,16 @@ def crowd24_core(res, full):
     # ---- noon at Medium: the number, faded in within a few seconds of a load (a rebuild stands for it)
     g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False); crowd24_cvar("rd.Crowd24", 1)
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
-    g.rebuild_crowd24(); t0 = time.time()
-    ok_ = yield from crowd24_settle(counts.y, 25.0)
-    res["noon_settled_s"] = round(time.time() - t0, 1) if ok_ else None
+    # (the crowd waited for: none stood at the run's first reading in Brokenspire (o24), the town not yet ready; the reasons recorded)
+    w0 = yield from crowd24_ready(counts.y, 60.0)
+    g.rebuild_crowd24()
+    w1 = yield from crowd24_ready(counts.y, 60.0)
+    res["noon_wait"] = {"first": w0, "after_rebuild": w1}
+    res["noon_settled_s"] = w1["s"] if w1["ok"] else None
+    yield from rwait(2.0)
     st = crowd24_state(); res["noon"] = st
+    # (steady members draw with their own opaque materials: no slot left in a faded copy)
+    res["faded_slots_now"] = st.get("faded_now"); res["faded_slots_steady"] = st.get("faded_steady")
     M = crowd24_members(); res["noon_count"] = len(M)
     # ---- every member on walkable ground: a trace down meets the ground within 40 cm of its feet, and the town says the point is the square's free ground
     off = []
@@ -15370,6 +15394,24 @@ def crowd24_core(res, full):
     res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
     bands_ok = (len(b0) == res["near_ticking_full"] and len(b1) == res["middle_slower"] and len(b2) == res["far_frozen"] and len(b3) == res["very_far_inst_or_hidden"]
                 and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0)
+    # ---- the very far: from the square's corner toward the far one (62 m across: o24's Graymourne read 10 past 45 m there), members past 45 m
+    # drawn as instances (their skinned body hidden), none behind a building
+    far_at = V(cx, cy, 0) if fr else V(sq.x - 2000.0, sq.y - 2000.0, 0)
+    look_at19(far_at, far_ if fr else V(sq.x, sq.y, 0), -4.0); G["pawn"].set_actor_hidden_in_game(False); stop21()
+    yield from rwait(2.0)
+    M2 = crowd24_members(); st2 = crowd24_state()
+    vf = [m for m in M2 if m["band"] == 3]
+    isms_n = 0; isms_vis = 0
+    for a_ in GS.get_all_actors_of_class(G["w"], unreal.RDCrowd24):
+        for c_ in a_.get_components_by_class(unreal.InstancedStaticMeshComponent):
+            isms_n += c_.get_instance_count(); isms_vis += 1 if c_.is_visible() and c_.get_instance_count() > 0 else 0
+    res["far_view"] = {"stand": [round(far_at.x), round(far_at.y)], "dormant": st2.get("dormant"), "very_far": len(vf), "instanced": sum(1 for m in vf if m["inst"]),
+                       "instanced_skin_hidden": sum(1 for m in vf if m["inst"] and m["hidden"]), "hidden_not_instanced": sum(1 for m in vf if m["hidden"] and not m["inst"]),
+                       "skinned_shown": sum(1 for m in vf if not m["hidden"]), "state_instances": st2.get("instances"), "ism_instances": isms_n, "isms_drawn": isms_vis}
+    fv = res["far_view"]
+    far_ok = fv["very_far"] == 0 or fv["instanced"] > 0 and fv["instanced"] == fv["instanced_skin_hidden"] and fv["ism_instances"] == fv["instanced"]
+    res["far_ok"] = far_ok
+    bands_ok = bands_ok and far_ok
     res["bands_ok"] = bands_ok
     # ---- the capsules: she walked among them, the nearest 8 within 6 m hold a capsule
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
@@ -15377,23 +15419,37 @@ def crowd24_core(res, full):
     near6 = sorted((dist2(m["at"], her), m) for m in M if dist2(m["at"], her) < 600.0 and m["fade"] >= 0.99)
     res["capsules_near6"] = {"members_within_6m": len(near6), "with_capsule": sum(1 for _, m in near6 if m["capsule"] >= 0), "capsules_on": sum(1 for m in M if m["capsule"] >= 0)}
     shot_ = yield from shot_file19("crowd24_noon"); res["shot_noon"] = bool(shot_)
-    # ---- the cost: off, Medium, off, High, off in one place (stat unit's numbers)
+    # ---- the cost in the editor (recorded, never judged here: the editor's play window swung 14 to 280 ms a frame between readings in o24;
+    # the 3 ms GPU bar is judged in the packaged game, perf_mistward.ps1 with -RDCrowd=0..2, PR 12): off / on alternated three times, each
+    # 5 s to settle and 5 s read (the median of its samples), the medians of the offs and ons; High the same twice in the full step
     look_at19(V(sq.x - 1200.0, sq.y, 0), V(sq.x + 1000.0, sq.y, 0), -8.0); G["pawn"].set_actor_hidden_in_game(False); stop21()
-    cost = {}
-    crowd24_cvar("rd.Crowd24", 0); yield from rwait(3.0); cost["off1"] = yield from crowd24_times()
-    crowd24_cvar("rd.Crowd24", 1); g.set_crowd_setting24(1, False); g.rebuild_crowd24(); yield from crowd24_settle(counts.y, 20.0); yield from rwait(2.0); cost["medium"] = yield from crowd24_times()
-    crowd24_cvar("rd.Crowd24", 0); yield from rwait(3.0); cost["off2"] = yield from crowd24_times()
+    cost = {"order": [], "readings": []}
+    def one(label, on, setting):
+        crowd24_cvar("rd.Crowd24", 1 if on else 0)
+        if on: g.set_crowd_setting24(setting, False); g.rebuild_crowd24()
+        yield from rwait(5.0)
+        r_ = yield from crowd24_times(5.0)
+        cost["order"].append(label); cost["readings"].append({"what": label, "count": crowd24_state().get("count"), "ms": r_})
+    for k in range(3):
+        yield from one("off", False, 1); yield from one("medium", True, 1)
+    yield from one("off", False, 1)
     if full:
-        crowd24_cvar("rd.Crowd24", 1); g.set_crowd_setting24(2, False); g.rebuild_crowd24(); yield from crowd24_settle(counts.z, 20.0); yield from rwait(2.0); cost["high"] = yield from crowd24_times()
-        crowd24_cvar("rd.Crowd24", 0); yield from rwait(3.0); cost["off3"] = yield from crowd24_times()
-    res["cost_game_render_rhi_gpu_frame_ms"] = cost
-    offs = [cost[k] for k in ("off1", "off2", "off3") if cost.get(k)]
-    if offs and cost.get("medium"):
-        base = [sum(o[i] for o in offs) / len(offs) for i in range(5)]
-        res["medium_minus_off_ms"] = {"game": round(cost["medium"][0] - base[0], 2), "gpu": round(cost["medium"][3] - base[3], 2), "frame": round(cost["medium"][4] - base[4], 2)}
-        if cost.get("high"): res["high_minus_off_ms"] = {"game": round(cost["high"][0] - base[0], 2), "gpu": round(cost["high"][3] - base[3], 2), "frame": round(cost["high"][4] - base[4], 2)}
-        res["gpu_read"] = base[3] > 0.1
+        for k in range(2):
+            yield from one("high", True, 2); yield from one("off", False, 1)
+    def med(label, i):
+        xs = [r["ms"][i] for r in cost["readings"] if r["what"] == label and r["ms"]]
+        return round(crowd24_median(xs), 2) if xs else None
+    names = ("game", "render", "rhi", "gpu", "frame")
+    cost["median_ms"] = {lab: {names[i]: med(lab, i) for i in range(5)} for lab in ("off", "medium", "high") if any(r["what"] == lab for r in cost["readings"])}
+    mo = cost["median_ms"].get("off", {})
+    for lab in ("medium", "high"):
+        m_ = cost["median_ms"].get(lab)
+        if m_ and mo: cost[f"{lab}_minus_off_ms"] = {n: (round(m_[n] - mo[n], 2) if m_[n] is not None and mo[n] is not None else None) for n in names}
+    cost["gpu_read"] = bool(mo.get("gpu"))
+    cost["note"] = "recorded only in the editor; the 3 ms GPU bar is judged in the package (perf_mistward.ps1, -RDCrowd=0..2) in PR 12"
+    res["cost_editor"] = cost
     crowd24_cvar("rd.Crowd24", 1); g.set_crowd_setting24(1, False)
+    yield from crowd24_ready(counts.y, 30.0)
     return bands_ok
 
 
@@ -15469,14 +15525,13 @@ def step_crowd24():
         if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
         quiet(False)
     c = res.get("counts_low_med_high", [40, 60, 80])
-    gpu_ok = (not res.get("gpu_read")) or res.get("medium_minus_off_ms", {}).get("gpu", 99) <= 3.0
     ok = ("error" not in res and res.get("noon_count") == c[1] and res.get("noon_settled_s") is not None and res.get("off_ground_n", 1) == 0 and bands_ok
+          and res.get("faded_slots_steady") == 0
           and res.get("capsules_near6", {}).get("with_capsule", -1) == min(8, res.get("capsules_near6", {}).get("members_within_6m", 0))
           and all(v["count"] == v["want"] for v in res.get("settings", {}).values())
           and res.get("dusk", {}).get("largest_drop", 9) == 1 and res.get("dusk", {}).get("fades_between_0_1_seen", 0) > 0
           and res.get("night_count") == 0 and res.get("morning", {}).get("new", 0) > 0 and res.get("morning", {}).get("came_at_a_mouth", 0) == res.get("morning", {}).get("new", -1)
-          and res.get("morning", {}).get("fade_in_seen", 0) > 0 and res.get("containers", {}).get("same") and gpu_ok)
-    res["gpu_bar_3ms"] = gpu_ok
+          and res.get("morning", {}).get("fade_in_seen", 0) > 0 and res.get("containers", {}).get("same"))
     step_result("crowd24", ok, **res)
 
 
@@ -15504,9 +15559,8 @@ def step_crowd24_city(city):
         if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
         quiet(False)
     c = res.get("counts_low_med_high", [40, 60, 80])
-    gpu_ok = (not res.get("gpu_read")) or res.get("medium_minus_off_ms", {}).get("gpu", 99) <= 3.0
     ok = ("error" not in res and res.get("city") == city and res.get("noon_count") == c[1] and res.get("off_ground_n", 1) == 0 and bands_ok
-          and res.get("containers", {}).get("same") and gpu_ok)
+          and res.get("faded_slots_steady") == 0 and res.get("containers", {}).get("same"))
     step_result(f"crowd24 {city}", ok, **res)
 
 
