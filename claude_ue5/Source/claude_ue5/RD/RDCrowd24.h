@@ -249,7 +249,7 @@ public:
 	bool SayMember24(FRDCrowdMember24& M, const FString& Kind);
 	bool SayFolk24(class ARDTownsfolk* T, const FString& Kind);
 	int32 Asides24 = 0, Bumps24 = 0, Mutters24 = 0, MuttersShown24 = 0, Pairs24 = 0, PairLines24 = 0, BarksShown24 = 0, BarksVoiced24 = 0, BarksSilent24 = 0,
-		KidsMade24 = 0, KidChases24 = 0, KidChaseHer24 = 0, KidRunOff24 = 0, FolkSteps24 = 0, FolkBumps24 = 0, HeadsNow24 = 0, FolkHeadsNow24 = 0;
+		AsideBlocked24 = 0, KidsMade24 = 0, KidChases24 = 0, KidChaseHer24 = 0, KidRunOff24 = 0, FolkSteps24 = 0, FolkBumps24 = 0, HeadsNow24 = 0, FolkHeadsNow24 = 0;
 	bool bArmed24 = false;
 
 private:

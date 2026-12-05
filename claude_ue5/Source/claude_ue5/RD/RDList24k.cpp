@@ -484,7 +484,7 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 				else if (M.Flee24 >= 0)
 				{
 					const int32 Ci = FindMember24(M.Flee24);
-					if (Ci >= 0) { const FVector Aw = M.Pos - Members[Ci].Pos; Dir = Aw.GetSafeNormal2D(); Sp = RDR24KidRun * 0.9f; }
+					if (Ci >= 0) { const FVector Aw = M.Pos - Members[Ci].Pos; Dir = Aw.GetSafeNormal2D(); Sp = RDR24KidRun * 0.8f; }
 				}
 				if (Sp > 0.f && !Dir.IsNearlyZero()) KidStep24(M, Dir, Sp, Dt);
 				else { SetClip(M, 0); M.Yaw = FMath::FixedTurn(M.Yaw, M.FaceYaw, 540.f * Dt); }
@@ -509,9 +509,19 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 						const float Side = FMath::Abs(Lat) > 10.f ? FMath::Sign(Lat) : ((M.Id & 1) ? 1.f : -1.f);
 						const bool bBegin = M.AsideV24 < 1.f;
 						M.AsideV24 = FMath::FInterpTo(M.AsideV24, RDR24AsideV, Dt, 6.f);
-						const FVector Q = M.Pos + Rt * Side * FMath::Max(M.AsideV24, 25.f) * Dt;
-						// (the side away from her way only: the other would cross it; held where it stands when that side is taken)
-						if (S->CrowdFree24(Q, 25.f))
+						const float StepL = FMath::Max(M.AsideV24, 25.f) * Dt;
+						// (the side away from her way first, square or slanted ahead or back; v25's members at a stand's front moved 20 cm and stood
+						// in her way, that side's next step on the stand: near her line (within 40 cm) the other side too; free ground within 15 cm)
+						const FVector Ways[5] = { Rt * Side, (Rt * Side + Vd * 0.6f).GetSafeNormal(), (Rt * Side - Vd * 0.6f).GetSafeNormal(), -Rt * Side, (-Rt * Side + Vd * 0.6f).GetSafeNormal() };
+						FVector Q = M.Pos; bool bFree = false;
+						for (int32 K = 0; K < 5 && !bFree; ++K)
+						{
+							if (K >= 3 && FMath::Abs(Lat) >= 40.f) break;
+							Q = M.Pos + Ways[K] * StepL;
+							bFree = S->CrowdFree24(Q, 15.f);
+						}
+						if (!bFree) ++AsideBlocked24;
+						if (bFree)
 						{
 							M.Pos = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q)));
 							M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.4f);
@@ -781,7 +791,8 @@ void ARDCrowd24::React24Pass(float Now)
 		{
 			const int32 Ti = FindMember24(M.Chase24);
 			const bool bCaught = Ti >= 0 && FVector::Dist2D(Members[Ti].Pos, M.Pos) < 70.f;
-			if (Ti < 0 || Now >= M.ChaseUntil24 || bCaught || Members[Ti].FadeDir != 0)
+			// (a target still fading in is chased all the same: v25's forced chase ended at once on a child just made)
+			if (Ti < 0 || Now >= M.ChaseUntil24 || bCaught || Members[Ti].FadeDir < 0)
 			{
 				// (caught, or the time up: both stand a moment, then wander again)
 				if (Ti >= 0)
@@ -936,10 +947,10 @@ TArray<FString> ARDCrowd24::ReactLines24() const
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	int32 Kids = 0; for (const FRDCrowdMember24& M : Members) if (M.Kind == 6 && M.FadeDir >= 0) ++Kids;
 	int32 Mine = 0; for (const FRDBark24& B : Barks24) if (B.City == BarkCity24 || (B.City.IsEmpty() && BarkCity24 != TEXT("Heaven"))) ++Mine;
-	Out.Add(FString::Printf(TEXT("state|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), RDReact24On() ? 1 : 0, RDBarks24On() ? 1 : 0,
+	Out.Add(FString::Printf(TEXT("state|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), RDReact24On() ? 1 : 0, RDBarks24On() ? 1 : 0,
 		*BarkCity24, Mine, Barks24.Num(), Asides24, Bumps24, Mutters24, MuttersShown24, Pairs24, PairLines24, BarksShown24, BarksVoiced24, BarksSilent24,
 		Kids, KidsMade24, KidChases24, KidChaseHer24, KidRunOff24, HeadsNow24, bArmed24 ? 1 : 0, Folk24.Num(), FolkSteps24, FolkBumps24, FolkHeadsNow24,
-		KidLooks24.Num(), Heads24.Num()));
+		KidLooks24.Num(), Heads24.Num(), AsideBlocked24));
 	for (const FRDCrowdMember24& M : Members)
 	{
 		const USkeletalMeshComponent* B = M.Body.Get();
