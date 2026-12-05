@@ -152,7 +152,9 @@ class CLAUDE_UE5_API ARDCrowd24 : public AActor
 	GENERATED_BODY()
 public:
 	ARDCrowd24();
-	virtual void Tick(float Dt) override;
+	/** a frame of the crowd, from the generator's tick (q24: made at the town's entry, the actor's own tick left its number at 2 of 45 for 60 s;
+	 *  stepped by the generator, which ticks every frame of a town) */
+	void Step(float Dt);
 	/** for the square of section S (its city's looks, the town's seed) */
 	void Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const FString& InCity, const TArray<int32>& InLooks, const TArray<float>& InWeights, uint32 InSeed);
 	/** every member gone at once (no fade) */
@@ -182,6 +184,9 @@ public:
 	int32 Want = 0;
 	float BornAt = 0.f;
 	int32 Made = 0;
+	/** (tests) frames stepped, decision passes, members it could not place; filled: the hour's number reached once since it was made (a
+	 *  load's quick fill (two each 0.12 s, the leavers gone at once) only until then: q24's dusk ran it 4 s after a rebuild, two at a time) */
+	int32 Steps = 0, Passes = 0, AddFails = 0; bool bFilled = false;
 	bool bDormant = false;
 
 	FString MemberLine(int32 I) const;

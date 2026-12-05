@@ -5576,7 +5576,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdLines24() const;
 	/** tests: the members standing (fading ones too) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCrowdCount24() const;
-	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<slots faded since made>|<band ms>|<dormant>|<slots in faded copies now>|<of steady members>|<why no crowd, or made>" */
+	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<slots faded since made>|<band ms>|<dormant>|<slots in faded copies now>|<of steady members>|<why no crowd, or made>|<frames stepped>|<passes>|<members not placed>|<filled once>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetCrowdState24() const;
 	/** tests: the crowd's hour (-1 the town's) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void ForceCrowdHour24(float Hour) { CrowdHourForce24 = Hour; }
@@ -5671,6 +5671,9 @@ public:
 	/** tests: a cart set going now along the main road; a passer of a kind (2 porter, 3 leader, 4 trolley) now; false: none can be here */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopCart24();
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceShopPasser24(int32 Kind);
+	/** tests: what lets the town's frame through (s24: Brokenspire's crowd was not stepped for 222 s from play's start, its loading cover not timed out
+	 *  either: the generator's Tick did not reach them), "<generator ticks>|<paused>|<menu open>|<town panel open>|<opening menu>|<cover up>|<game s>|<real s>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetTickGates24() const;
 
 	// ---- the list of 2026-12-05, PR 11 (RDList24k.cpp; rd.React24, rd.Barks24): people on the square reacting to her and to each other (the
 	// crowd's members and the townsfolk near it): a step off her path, a stagger and a mutter when she runs into them, heads turned to her

@@ -15270,7 +15270,7 @@ STEPS.update({"table24": step_table24, "pad24": step_pad24})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
 CROWD24_KEYS = ["on", "city", "looks", "want", "count", "fade_in", "fade_out", "b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules",
-                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why"]
+                "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why", "steps", "passes", "add_fails", "filled"]
 
 
 def crowd24_state():
@@ -15316,6 +15316,33 @@ def crowd24_times(sec=5.0):
     return [round(crowd24_median([x[i] for x in xs]), 2) for i in range(5)]
 
 
+def crowd24_gates():
+    q = str(G["gen"].get_tick_gates24()).split("|")
+    keys = ("gen_ticks", "paused", "menu", "panel", "opening_menu", "cover", "game_s", "real_s")
+    out = {}
+    for k, v in zip(keys, q):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def crowd24_world(sec=300.0):
+    """until the town's frame runs (s24: from play's start Brokenspire's generator did not reach the town's systems for 222 s, its loading
+    cover up and not timed out, the crowd not stepped): the generator ticking (its count rising), the game's clock moving, no cover, menu,
+    panel or pause; what held it recorded"""
+    t0 = time.time(); held = {}; first = crowd24_gates(); last = first
+    while time.time() - t0 < sec:
+        yield from rwait(1.0)
+        g_ = crowd24_gates()
+        moving = g_.get("gen_ticks", 0) > last.get("gen_ticks", 0) + 5 and g_.get("game_s", 0) > last.get("game_s", 0) + 0.2
+        why = [k for k in ("paused", "menu", "panel", "opening_menu", "cover") if g_.get(k)]
+        if not moving: why.append("not ticking")
+        last = g_
+        if not why: return {"ok": True, "s": round(time.time() - t0, 1), "held": held, "first": first, "last": g_}
+        for w_ in why: held[w_] = held.get(w_, 0) + 1
+    return {"ok": False, "s": round(time.time() - t0, 1), "held": held, "first": first, "last": last}
+
+
 def crowd24_ready(want, sec=60.0):
     """until the crowd stands at its number (none fading), or a timeout; the reasons there was none on the way"""
     t0 = time.time(); why = {}
@@ -15326,7 +15353,7 @@ def crowd24_ready(want, sec=60.0):
         if st.get("count") == want and st.get("fade_in", 0) == 0 and st.get("fade_out", 0) == 0:
             return {"ok": True, "s": round(time.time() - t0, 1), "no_crowd_reasons": why}
     st = crowd24_state()
-    return {"ok": False, "s": round(time.time() - t0, 1), "no_crowd_reasons": why, "last": {k: st.get(k) for k in ("city", "count", "want", "fade_in", "fade_out", "dormant", "why")}}
+    return {"ok": False, "s": round(time.time() - t0, 1), "no_crowd_reasons": why, "last": {k: st.get(k) for k in ("city", "count", "want", "fade_in", "fade_out", "dormant", "why", "steps", "passes", "add_fails", "filled")}}
 
 
 def crowd24_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
@@ -15357,6 +15384,7 @@ def crowd24_core(res, full):
     g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False); crowd24_cvar("rd.Crowd24", 1)
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
     # (the crowd waited for: none stood at the run's first reading in Brokenspire (o24), the town not yet ready; the reasons recorded)
+    res["world_wait"] = yield from crowd24_world(300.0)
     w0 = yield from crowd24_ready(counts.y, 60.0)
     g.rebuild_crowd24()
     w1 = yield from crowd24_ready(counts.y, 60.0)
@@ -15416,7 +15444,7 @@ def crowd24_core(res, full):
     # ---- the capsules: she walked among them, the nearest 8 within 6 m hold a capsule
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
     M = crowd24_members(); her = G["pawn"].get_actor_location()
-    near6 = sorted((dist2(m["at"], her), m) for m in M if dist2(m["at"], her) < 600.0 and m["fade"] >= 0.99)
+    near6 = sorted(((dist2(m["at"], her), m) for m in M if dist2(m["at"], her) < 600.0 and m["fade"] >= 0.99), key=lambda x: x[0])
     res["capsules_near6"] = {"members_within_6m": len(near6), "with_capsule": sum(1 for _, m in near6 if m["capsule"] >= 0), "capsules_on": sum(1 for m in M if m["capsule"] >= 0)}
     shot_ = yield from shot_file19("crowd24_noon"); res["shot_noon"] = bool(shot_)
     # ---- the cost in the editor (recorded, never judged here: the editor's play window swung 14 to 280 ms a frame between readings in o24;
@@ -15589,7 +15617,13 @@ def work24_lines():
 
 
 def work24_mesh_clip(t):
-    """the clip the worker's body plays, read from the mesh's single node (not the actor's record)"""
+    """the clip the worker's body plays, read from the mesh's single node (not the actor's record): GetMeshClip24 reads it in C++ (r24a: the
+    Python path through get_single_node_instance gave "" for every worker, and every one read as never at work)"""
+    try:
+        c = str(t.get_mesh_clip24())
+        if c: return c
+    except Exception:
+        pass
     try:
         si = t.get_body24().get_single_node_instance()
         a = si.get_animation_asset() if si else None
@@ -15641,8 +15675,13 @@ def work24_containers():
 def work24_check_places(res, places, pieces, want_pieces):
     """every place on the town's open ground (a trace down meets the ground at its feet, in no building) and apart from the others; every piece laid"""
     S = section(); bad = []
+    # (the trace passes the townsfolk: r24a met the worker standing at its place, its capsule's top at 182 cm, at every place)
+    folk = list(GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk)) + [G["pawn"]]
     for p in places:
-        h = hit_of24(V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0))
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(p["at"].x, p["at"].y, p["at"].z + 250.0), V(p["at"].x, p["at"].y, p["at"].z - 300.0),
+                                                     unreal.TraceTypeQuery.ECC_VISIBILITY, False, folk, unreal.DrawDebugTrace.NONE, True)
+        tt = hit.to_tuple() if hit else None
+        h = (tt[8], tt[9], 0.0, tt[4]) if tt and tt[0] else None
         bi = S.town_building_at(p["at"])
         near = [q["i"] for q in places if q is not p and dist2(q["at"], p["at"]) < 80.0]
         if not h or abs(h[3].z - p["at"].z) > 60.0 or bi >= 0 or near:
