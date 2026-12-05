@@ -508,10 +508,11 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	B->SetCanEverAffectNavigation(false);
 	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
-	B->bEnableUpdateRateOptimizations = true;
+	// (the square's figures are few: posed whether drawn or not, so a clip's time moves and the juggler's hands are where the balls are)
+	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
 	B->SetRelativeScale3D(FVector(D.Scale));
 	B->RegisterComponent();
+	B->SetComponentTickEnabled(true);
 	B->ComponentTags.Add(RDE24Tag);
 	F.Body = B;
 	for (USkeletalMesh* P : D.Parts)
@@ -547,8 +548,10 @@ int32 ARDSquare24::MakeAnimalFig(int32 Animal, FName Tag, const FVector& At, flo
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	B->SetCanEverAffectNavigation(false);
 	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
 	B->SetRelativeScale3D(FVector(D.Scale));
 	B->RegisterComponent();
+	B->SetComponentTickEnabled(true);
 	B->ComponentTags.Add(RDE24Tag);
 	F.Body = B;
 	const int32 I = Figs.Add(F);
@@ -1523,8 +1526,11 @@ void ARDSquare24::TickLoose(float Dt)
 		if (St == 4 && T >= LooseUntil[K]) { ++Hits; V = FVector(V.X * 0.1f, V.Y * 0.1f, -50.f); LooseState[K] = 0; }
 		if (Np.Z <= G0)
 		{
+			// (a bounce only off a fall: one already lying takes no bounce from this frame's gravity. At the low frame rates of a sped-up
+			// clock (v24: 3x) a frame's gravity alone was over the bounce's 90 cm/s, every apple bounced for ever and none was picked)
+			const bool bWasDown = P.Z <= G0 + 0.5f;
 			Np.Z = G0;
-			V.Z = FMath::Abs(V.Z) > 90.f ? -V.Z * 0.3f : 0.f;
+			V.Z = !bWasDown && FMath::Abs(V.Z) > 90.f ? -V.Z * 0.3f : 0.f;
 			V.X *= FMath::Max(0.f, 1.f - 2.5f * Dt); V.Y *= FMath::Max(0.f, 1.f - 2.5f * Dt);
 			// (it stops at what stands on the square: a stand, a well, a footprint)
 			if (!FreeSpot(Np, 2.f) && FreeSpot(P, 2.f)) { Np.X = P.X; Np.Y = P.Y; V.X = V.Y = 0.f; }

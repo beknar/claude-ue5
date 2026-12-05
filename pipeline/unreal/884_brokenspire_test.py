@@ -15791,12 +15791,15 @@ def sq24_containers():
     return sorted((round(c.x), round(c.y), round(c.z)) for c in (S.get_container_location(i) for i in range(S.get_num_containers())))
 
 
-def sq24_ready(sec=60.0):
-    """the square made (its state line not 'none')"""
+def sq24_ready(sec=240.0):
+    """the square made (its state line not 'none'), then 5 s of the game's own clock (v24: the first frames after it was made took
+    the editor a minute, the real-time wait ran out before the game had moved, and every clip read the same moment)"""
     t0 = time.time()
     while time.time() - t0 < sec:
         st = sq24()["state"]
-        if st and st[1] != "none": return True
+        if st and st[1] != "none":
+            yield from wait(5.0)
+            return True
         yield from rwait(0.5)
     return False
 
@@ -15851,12 +15854,14 @@ def sq24_core(res, heaven):
         f = s["fig"].get(a["fig"]) if a["fig"] >= 0 else None
         perf[a["kind"]] = {"on": a["on"], "clip": f["clip"] if f else None, "t0": f["clip_t"] if f else None, "visible": f["visible"] if f else None, "prop": f["prop"] if f else None,
                            "at": [round(a["at"].x), round(a["at"].y)]}
-    yield from rwait(0.7)
-    s = sq24()
-    for a in s["act"]:
-        f = s["fig"].get(a["fig"]) if a["fig"] >= 0 else None
-        if f and a["kind"] in perf:
-            perf[a["kind"]]["t1"] = f["clip_t"]; perf[a["kind"]]["animated"] = f["clip_t"] != perf[a["kind"]]["t0"]
+    # (the clip's time read over 2 s of the game's clock, four times: it moves)
+    for _ in range(4):
+        yield from wait(0.5)
+        s = sq24()
+        for a in s["act"]:
+            f = s["fig"].get(a["fig"]) if a["fig"] >= 0 else None
+            if f and a["kind"] in perf:
+                perf[a["kind"]]["t1"] = f["clip_t"]; perf[a["kind"]]["animated"] = perf[a["kind"]].get("animated") or f["clip_t"] != perf[a["kind"]]["t0"]
         if a["kind"] in perf: perf[a["kind"]]["things_z"] = [a["zmin"], a["zmax"]]; perf[a["kind"]]["bursts"] = a["bursts"] + a["bursts_nofx"]
     res["performers"] = perf
     kinds = set(perf)
@@ -15865,8 +15870,8 @@ def sq24_core(res, heaven):
     bad = [k for k, v in perf.items() if k in clip_want and (not v.get("animated") or clip_want[k] not in str(v.get("clip")) or not v.get("visible"))]
     res["performers_not_playing"] = bad
     ok = ok and not res["performer_kinds_missing"] and not bad and len(perf) >= 3
-    # (the balls' arc: over 30 cm between the lowest and highest in 2 s; the fire's bursts; the puppets' bob)
-    yield from rwait(5.0)
+    # (the balls' arc: over 30 cm between the lowest and highest in 2 s; the fire's bursts; the puppets' bob: 8 s of the game's clock)
+    yield from wait(8.0)
     s = sq24()
     for a in s["act"]:
         if a["kind"] in ("juggler", "busker", "conjurer"): res[f"{a['kind']}_balls_z"] = [a["zmin"], a["zmax"]]; ok = ok and a["zmax"] - a["zmin"] > 30.0 and a["things"] == 3

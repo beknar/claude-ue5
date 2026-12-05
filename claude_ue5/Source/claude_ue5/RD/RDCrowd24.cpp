@@ -303,11 +303,13 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 		if (Best < 0) break;
 		// (its place: round the front of what it watches (0, +-20 ... +-120 degrees), at the radius or 60 cm further, free ground, apart)
 		FVector P = FVector::ZeroVector; bool bFound = false;
-		for (int32 Pass = 0; Pass < 2 && !bFound; ++Pass)
-			for (int32 K = 0; K < 13 && !bFound; ++K)
+		// (then all round it and further out, to 7 m beyond the radius: one standing off the square's free ground, the doomsayer by the
+		// temple's steps (v24: his ring stayed empty), is watched from the nearest of it)
+		for (int32 Pass = 0; Pass < 9 && !bFound; ++Pass)
+			for (int32 K = 0; K < (Pass < 2 ? 13 : 18) && !bFound; ++K)
 			{
-				const float A = FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f;
-				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + Pass * 60.f);
+				const float A = Pass < 2 ? FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f : FaceYaw + K * 20.f;
+				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + (Pass < 2 ? Pass * 60.f : (Pass - 1) * 100.f));
 				if (!S->CrowdFree24(Q, 30.f)) continue;
 				bool bNear = false;
 				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
