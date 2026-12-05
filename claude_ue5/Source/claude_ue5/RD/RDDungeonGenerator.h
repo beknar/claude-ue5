@@ -742,6 +742,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, TObjectPtr<UAnimSequenceBase>> BlockClip;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, float> BlockClipTime;
 	bool HeroBlocks() const { return bShieldBlock && BlockHeroes.Contains(CurrentHero); }
+	/** the list of 2026-12-05, PR 3 (RDList24c.cpp): a hero of BlockHeroes2H guards with a two-handed sword drawn (no shield) on
+	 *  the same keys: BlockShare2H of a blow taken off (no shield's share or wear), the sword worn BlockWear2H for each blow
+	 *  guarded, the block's slow walk; the pose her AnimBP's bool Block2H when it has one, else BlockClip2H held */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TArray<FName> BlockHeroes2H;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") float BlockShare2H = 0.45f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") float BlockWear2H = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, TObjectPtr<UAnimSequenceBase>> BlockClip2H;
+	bool HeroBlocks2H() const { return bShieldBlock && BlockHeroes2H.Contains(CurrentHero); }
 	/** what her hero starts with is hers for good: the weapons she starts with and the shield of StartShield never break and stay
 	 *  with her when she falls */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") bool bKeepStartGear = false;

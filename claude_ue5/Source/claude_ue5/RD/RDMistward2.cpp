@@ -477,13 +477,16 @@ void URDCombatComponent::SetBlocking(bool bOn)
 	if (bOn && Generator && Generator->IsRidingOrSwimming()) return;          // (the eighth phase: no block from the saddle; 2026-11-12: nor swimming)
 	if (!Generator) return;
 	// (only a hero who blocks, with a shield in her hand, standing, not swinging)
-	if (bOn && (!Generator->HeroBlocks() || !IsShieldInHand() || bDead || AttackTime >= 0.f || RollTime >= 0.f || bInventoryOpen || bCraftOpen)) bOn = false;
+	// (the list of 2026-12-05: or a hero of BlockHeroes2H with a two-handed sword drawn: the guard, RDList24c.cpp)
+	if (bOn && (!CanBlockNow24() || bDead || AttackTime >= 0.f || RollTime >= 0.f || bInventoryOpen || bCraftOpen)) bOn = false;
 	if (bOn == bBlocking) return;
 	bBlocking = bOn;
+	// (the guard when no shield is in her hand; the AnimBP's choice set as it begins, kept while the layer eases out)
+	if (bOn) { bGuard2H24 = !IsShieldInHand(); SetAnimBlock2H24(bGuard2H24); }
 	UpdateWalkSpeed();
 	USkeletalMeshComponent* M = Body();
 	UAnimInstance* AI = M ? M->GetAnimInstance() : nullptr;
-	const TObjectPtr<UAnimSequenceBase>* Clip = Generator->BlockClip.Find(Generator->CurrentHero);
+	const TObjectPtr<UAnimSequenceBase>* Clip = (bGuard2H24 ? Generator->BlockClip2H : Generator->BlockClip).Find(Generator->CurrentHero);
 	// (her AnimBP's block layer when it has one: the shield raised over her own walk; the whole-body held clip stopped her legs
 	// (the user's of 2026-11-02: "when the warrior blocks ... and moves, her legs should still be moving"))
 	if (HasBlockLayer())
@@ -496,7 +499,7 @@ void URDCombatComponent::SetBlocking(bool bOn)
 		if (bOn)
 		{
 			// (the shield raised: the clip's moment held while she blocks)
-			const float* T = Generator->BlockClipTime.Find(Generator->CurrentHero);
+			const float* T = bGuard2H24 ? nullptr : Generator->BlockClipTime.Find(Generator->CurrentHero);          // (the guard's clip is one pose)
 			if (UAnimMontage* Mo = AI->PlaySlotAnimationAsDynamicMontage(*Clip, RDM2Slot, 0.12f, 0.18f, 1.f, 1, -1.f, T ? *T : 0.f))
 			{
 				Mo->bEnableAutoBlendOut = false;
@@ -561,7 +564,9 @@ void URDCombatComponent::TickBlockLayer()
 
 void URDCombatComponent::TickBlocking(const APlayerController* PC)
 {
-	if (!Generator || !Generator->HeroBlocks()) { if (bBlocking) SetBlocking(false); return; }
+	// (the list of 2026-12-05: a hero who guards with a two-handed sword only (the Warlock) takes the keys only while she can: else
+	// the right mouse button and LB are hers as before)
+	if (!Generator || (!Generator->HeroBlocks() && !CanGuard2H24())) { if (bBlocking) SetBlocking(false); bBlockKeyDown = false; return; }
 	// (the right mouse button or LB held; LT is her run switch, as every hero's: the user's of 2026-11-02)
 	const bool bDown = PC && (PC->IsInputKeyDown(EKeys::RightMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
 	bBlockKeyDown = bDown;
