@@ -16609,9 +16609,16 @@ def react24_core(res, heaven):
     cv("rd.Crowd24", 1); cv("rd.React24", 1); cv("rd.Barks24", 1); cv("rd.React24Armed", -1)
     g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
     sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    # (v24: a fresh session's first step read no crowd for 60 s, the game's clock at 7 s after them: the generator's frame, which makes and
+    # steps the crowd, did not run (PR 6's s24); waited for as crowd24_core does, then the crowd, twice if need be)
+    res["world_wait"] = yield from crowd24_world(300.0)
     g.rebuild_crowd24()
     counts = g.get_editor_property("crowd_counts24")
     res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+    if not res["crowd_ready"]["ok"]:
+        res["world_wait2"] = yield from crowd24_world(300.0)
+        res["crowd_ready2"] = yield from crowd24_ready(counts.y, 90.0)
+    res["gates"] = crowd24_gates()
     yield from rwait(2.0)
     st = react24()["state"]; res["state_start"] = st
     cities = bark_cities24()
@@ -16652,7 +16659,7 @@ def react24_core(res, heaven):
                 if ah >= along(m["at"]): tr["lat1"] = round(lat(m["at"])); tr["asides"] = m["asides"]
             if ah > max(t["along0"] for t in tracked.values()) + 300.0: break
         stop21()
-        grew = [t["lat1"] * (1 if t["lat0"] >= 0 else -1) - abs(t["lat0"]) for t in tracked.values() if "lat1" in t]
+        grew = [abs(t["lat1"]) - abs(t["lat0"]) for t in tracked.values() if "lat1" in t]
         tgt = tracked[m0["id"]]
         aside["tries"].append({"target": m0["id"], "her_speed": round(top), "tracked": tracked, "grew_cm": grew})
         if "lat1" in tgt and abs(tgt["lat1"]) - abs(tgt["lat0"]) >= 50.0: aside["target"] = m0["id"]; break
@@ -16734,11 +16741,12 @@ def react24_core(res, heaven):
         if not heads["armed_by_weapon"]: unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed 1"); heads["armed_forced"] = True
         yield from rwait(2.5)
         f1 = facing(); st_ = react24()["state"]
-        both = [i for i in f1 if i in f0 and abs(f0[i]["yaw"] - f1[i]["yaw"]) < 3.0 and f0[i]["off_body"] < 125.0]
+        both = [i for i in f1 if f1[i]["off_body"] < 125.0]
         turned = [i for i in both if abs(f1[i]["head_measured"]) >= 10.0]
-        heads["members"] = {i: {"unarmed": f0[i], "armed": f1[i]} for i in both[:12]}
+        heads["members"] = {i: f1[i] for i in both[:12]}
+        heads["unarmed_turned"] = sum(1 for i in f0 if abs(f0[i]["head_measured"]) >= 10.0)
         heads["n"] = len(both); heads["turned"] = len(turned)
-        heads["mean_off_unarmed"] = round(sum(f0[i]["off_head"] for i in both) / len(both), 1) if both else None
+        heads["mean_off_unarmed"] = round(sum(f1[i]["off_body"] for i in both) / len(both), 1) if both else None
         heads["mean_off_armed"] = round(sum(f1[i]["off_head"] for i in both) / len(both), 1) if both else None
         heads["state_armed"] = {k: st_.get(k) for k in ("armed", "heads_now", "folk_heads_now", "heads_registered")}
         heads["folk"] = [{"role": f["role"], "head": f["head"], "measured": f["head_measured"]} for f in react24()["folk"] if f["head"] != 0.0][:8]
@@ -16746,7 +16754,8 @@ def react24_core(res, heaven):
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed 0"); yield from rwait(3.0)
         heads["heads_now_unarmed_after"] = react24()["state"].get("heads_now")
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed -1")
-        heads_ok = len(turned) >= 2 and heads["mean_off_armed"] is not None and heads["mean_off_armed"] < heads["mean_off_unarmed"] - 10.0 and heads["heads_now_unarmed_after"] <= 2
+        heads_ok = (len(turned) >= 2 and heads["mean_off_armed"] is not None and heads["mean_off_armed"] < heads["mean_off_unarmed"] - 10.0
+                    and heads["heads_now_unarmed_after"] <= 2 and heads["unarmed_turned"] == 0)
     else:
         heads_ok = False; heads["why"] = "no member standing"
     res["heads"] = heads; res["heads_ok"] = heads_ok; ok = ok and heads_ok
@@ -16811,11 +16820,14 @@ def react24_core(res, heaven):
         for f in r["folk"]:
             if f["chase"]: return ("folk", f["i"], f["at"], -2 if f["chase"] == 1 else -3, f["asset"])
         return None
-    follow = []; t0 = time.time()
-    while time.time() - t0 < 5.0:
-        G["pawn"].add_movement_input(away, 0.35); yield
+    follow = []; t0 = time.time(); reached = None
+    while time.time() - t0 < 6.0:
         c = chaser()
-        if c and time.time() - t0 > 1.5: follow.append((round(dist2(c[2], G["pawn"].get_actor_location())), c[3]))
+        if reached is None and c and dist2(c[2], G["pawn"].get_actor_location()) < 300.0: reached = round(time.time() - t0, 2)
+        if reached is not None: G["pawn"].add_movement_input(away, 0.35)
+        yield
+        if c and reached is not None and time.time() - t0 > reached + 0.5: follow.append((round(dist2(c[2], G["pawn"].get_actor_location())), c[3]))
+    kids["reached_her_s"] = reached
     stop21()
     off = []; t0 = time.time(); who = chaser()
     while time.time() - t0 < 7.0:

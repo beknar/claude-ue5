@@ -203,8 +203,10 @@ bool ARDCrowd24::Say24(const FRDBark24* B, const FVector& Head, float Pitch, con
 	const bool bShow = D < RDR24ShowR;
 	bool bVoiced = false;
 	FName Key = B->Key;
-	// (spoken within 15 m, one line at a time near her: the next waits for the last to end)
-	if (D < RDR24HearR && Now >= BarkBusy24)
+	// (spoken within 15 m, one line at a time near her: the next waits for the last to end; a mutter or a child's shout is said at once, over
+	// the talk (v24's Heaven: three mutters, none heard, a pair's line playing near her each time))
+	const bool bAtOnce = B->Kind != TEXT("talk");
+	if (D < RDR24HearR && (Now >= BarkBusy24 || bAtOnce))
 	{
 		if (!G->HasSound(Key) && B->Kind == TEXT("mutter")) Key = TEXT("Town.Mutter24");
 		if (G->HasSound(Key))
@@ -469,7 +471,8 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 				FVector Dir = FVector::ZeroVector; float Sp = 0.f;
 				if (M.Chase24 == -2)
 				{
-					if (D > 170.f) { Dir = -Rel / D; Sp = FMath::Clamp(HerSpeed * 1.05f, RDR24KidRun, 650.f); }
+					// (far off it runs its fastest to her: v24's child sent from 10 m took 6 s to come within 3 m of her walking away)
+					if (D > 170.f) { Dir = -Rel / D; Sp = FMath::Clamp(HerSpeed * 1.05f, D > 400.f ? 520.f : RDR24KidRun, 650.f); }
 					else M.FaceYaw = RDR24Yaw(-Rel);
 				}
 				else if (M.Chase24 == -3 && D > 1.f) { Dir = Rel / D; Sp = 360.f; }
@@ -912,13 +915,13 @@ bool ARDCrowd24::ForceReact24(FName What)
 		for (FRDCrowdMember24& M : Members) if (M.Kind == 6 && M.Chase24 >= 0) { const int32 Ti = FindMember24(M.Chase24); if (Ti >= 0) Members[Ti].Flee24 = -1; M.Chase24 = -1; M.State = 3; }
 		if (BestT)
 		{
-			BestT->React24.ChaseUntil = Now + 6.5f; BestT->React24.RunOffUntil = BestT->React24.ChaseUntil + 3.f; BestT->React24.bActive = true; ++BestT->React24.Chases;
+			BestT->React24.ChaseUntil = Now + 8.f; BestT->React24.RunOffUntil = BestT->React24.ChaseUntil + 3.f; BestT->React24.bActive = true; ++BestT->React24.Chases;
 			++KidChaseHer24; ++KidRunOff24; NextHerChase24 = Now + 30.f;
 			SayFolk24(BestT, TEXT("child"));
 			return true;
 		}
 		FRDCrowdMember24& M = Members[Best];
-		M.Flee24 = -1; M.Chase24 = -2; M.ChaseUntil24 = Now + 6.5f; M.State = 6; M.Line.Reset(); M.CoolPlay24 = 0.f;
+		M.Flee24 = -1; M.Chase24 = -2; M.ChaseUntil24 = Now + 8.f; M.State = 6; M.Line.Reset(); M.CoolPlay24 = 0.f;
 		++KidChaseHer24; NextHerChase24 = Now + 30.f;
 		SayMember24(M, TEXT("child"));
 		return true;
@@ -1040,7 +1043,7 @@ bool ARDTownsfolk::TickReact24(float Dt, float Now)
 			const float Dd = To.Size();
 			const float HerV = Her->GetVelocity().Size2D();
 			FVector Dir = FVector::ZeroVector; float Sp = 0.f;
-			if (bChase && Dd > 170.f) { Dir = To / Dd; Sp = FMath::Clamp(HerV * 1.05f, 300.f, 650.f); }
+			if (bChase && Dd > 170.f) { Dir = To / Dd; Sp = FMath::Clamp(HerV * 1.05f, Dd > 400.f ? 520.f : 300.f, 650.f); }
 			else if (bOff && Dd > 1.f) { Dir = -To / Dd; Sp = 360.f; }
 			if (Sp > 0.f)
 			{
