@@ -42,23 +42,26 @@ FString ARDSection::Work24Why(const FVector& P, float R, bool bSquare, bool bRoa
 {
 	const FIntPoint T = WorldToLocal(P);
 	if (!In(T) || Type.Num() != N * N) return TEXT("off the town");
-	if (bSquare && !TownSquare.Contains(T)) return TEXT("off the square");
+	// (the square and the streets' sides within 25 m of it (p24a: the square alone, its roads and mouths refused, left no ground))
+	const int32 Ext = FMath::CeilToInt(2500.f / FMath::Max(Generator ? Generator->TileSize : 300.f, 1.f));
+	if (bSquare && !FIntRect(TownSquare.Min - FIntPoint(Ext, Ext), TownSquare.Max + FIntPoint(Ext, Ext)).Contains(T)) return TEXT("off the square");
 	if (!IsWalkable(T)) return Blocked.IsValidIndex(Idx(T)) && Blocked[Idx(T)] ? TEXT("a blocked tile") : TEXT("no ground");
-	if (TownTileType(T) != 1) return TEXT("not the open ground");
+	// (the town's open ground is the one hallway, owner 1000, Type 2: p24a read Type 1 (a room's) as the ground and refused every point)
+	if (!Owner.IsValidIndex(Idx(T)) || Owner[Idx(T)] != 1000) return TEXT("a building");
 	if (!InsideTownBorder(FVector2D(P.X, P.Y))) return TEXT("outside the wall");
-	// (the straight roads through the square: none of their tiles, or with bRoads only their middle line)
-	if (TownSquare.Contains(T))
-		for (const FIntRect& Rr : TownRoads)
-		{
-			if (!Rr.Contains(T)) continue;
-			const int32 W = Rr.Width(), H = Rr.Height();
-			if (FMath::Min(W, H) > 5 || (Rr.Min == TownSquare.Min && Rr.Max == TownSquare.Max)) continue;          // (the square's own rectangle, a forecourt)
-			if (!bRoads) return TEXT("a road through the square");
-			const bool bAlongY = W <= H;
-			if ((bAlongY && T.X == Rr.Min.X + W / 2) || (!bAlongY && T.Y == Rr.Min.Y + H / 2)) return TEXT("a road's middle");
-		}
-	// (the mouths of the square's roads, where the crowd comes in: an edge tile with a road beyond it, and the tiles beside it)
-	if (TownSquare.Contains(T))
+	// (the straight roads: none of their tiles, or with bRoads only their middle line)
+	for (const FIntRect& Rr : TownRoads)
+	{
+		if (!Rr.Contains(T)) continue;
+		const int32 W = Rr.Width(), H = Rr.Height();
+		if (FMath::Min(W, H) > 5 || (Rr.Min == TownSquare.Min && Rr.Max == TownSquare.Max)) continue;          // (the square's own rectangle, a forecourt)
+		const bool bAlongY = W <= H;
+		if ((bAlongY && T.X == Rr.Min.X + W / 2) || (!bAlongY && T.Y == Rr.Min.Y + H / 2)) return TEXT("a road's middle");
+		if (!bRoads) return TEXT("a road");
+	}
+	// (the mouths of the square's roads, where the crowd comes in: an edge tile with a road beyond it, and the tiles beside it; the relaxed
+	// pass lets them be: the crowd is laid again off the places)
+	if (!bRoads && TownSquare.Contains(T))
 		for (int32 Dx = -1; Dx <= 1; ++Dx)
 			for (int32 Dy = -1; Dy <= 1; ++Dy)
 			{
@@ -263,21 +266,45 @@ void ARDDungeonGenerator::SpawnWork24()
 		}
 
 	// ---- helpers: a free point near a centre (rings out from it, the angle drawn from the town's hash), a place of work added
+	// (the reasons the last search refused its candidates, counted, for the log)
+	FString LastWhy;
+	const int32 Ext = FMath::CeilToInt(2500.f / FMath::Max(TileSize, 1.f));
+	const FIntRect Area(S->TownSquare.Min - FIntPoint(Ext, Ext), S->TownSquare.Max + FIntPoint(Ext, Ext));
 	auto FindNear = [&](const FVector& C, float R0, float R1, float Radius, bool bSquare, FVector& Out, TFunctionRef<bool(const FVector&)> Also) -> bool
 	{
-		const float A0 = RDW24Unit(Next()) * 360.f;
-		for (int32 Pass = 0; Pass < 2; ++Pass)
-			for (float Rr = R0; Rr <= R1 + 1.f; Rr += 75.f)
+		// (candidates: every tile of the square and the streets round it (25 m), its middle and four points 80 cm off it; those R0 to R1 from C
+		// first in an order drawn from the town's hash, then the rest nearest first; up to 400 tried a pass, strict then relaxed)
+		struct FCand { FVector P; float Key; };
+		TArray<FCand> Cands;
+		const uint32 Hs = Next();
+		for (int32 X = Area.Min.X; X < Area.Max.X; ++X)
+			for (int32 Y = Area.Min.Y; Y < Area.Max.Y; ++Y)
 			{
-				const int32 Na = FMath::Clamp(FMath::RoundToInt(2.f * PI * FMath::Max(Rr, 75.f) / 120.f), 6, 48);
-				for (int32 K = 0; K < Na; ++K)
+				const FIntPoint T(X, Y);
+				if (!S->IsWalkable(T)) continue;
+				const FVector M0 = S->LocalToWorld(T);
+				for (int32 K = 0; K < 5; ++K)
 				{
-					const FVector P = C + RDW24Dir(A0 + 360.f * K / Na) * Rr;
-					if (!S->Work24Why(P, Radius, bSquare, Pass == 1).IsEmpty() || !Also(P)) continue;
-					Out = FVector(P.X, P.Y, S->GetActorLocation().Z);
-					return true;
+					const FVector P = M0 + (K == 0 ? FVector::ZeroVector : RDW24Dir(90.f * K + 45.f * (Hs & 1u)) * 80.f);
+					const float D = FVector::Dist2D(P, C);
+					const bool bIn = D >= R0 && D <= R1;
+					Cands.Add({ P, bIn ? RDW24Unit(RDW24Hash(Hs, (uint32)(X * 7919 + Y * 104729 + K))) : 10.f + D / 100000.f });
 				}
 			}
+		Cands.Sort([](const FCand& A, const FCand& B) { return A.Key < B.Key; });
+		TMap<FString, int32> Why;
+		for (int32 Pass = 0; Pass < 2; ++Pass)
+			for (int32 I = 0; I < Cands.Num() && I < 400; ++I)
+			{
+				const FVector& P = Cands[I].P;
+				FString W = S->Work24Why(P, Radius, bSquare, Pass == 1);
+				if (W.IsEmpty() && !Also(P)) W = TEXT("its other places refused");
+				if (!W.IsEmpty()) { int32 Cut = INDEX_NONE; if (W.FindChar(TEXT('('), Cut)) W.LeftInline(Cut); ++Why.FindOrAdd(W.TrimEnd()); continue; }
+				Out = FVector(P.X, P.Y, S->GetActorLocation().Z);
+				return true;
+			}
+		Why.ValueSort([](int32 A, int32 B) { return A > B; });
+		LastWhy = FString::Printf(TEXT(" (%d candidates; refused: %s)"), Cands.Num(), *FString::JoinBy(Why, TEXT(", "), [](const TPair<FString, int32>& Kv) { return FString::Printf(TEXT("%s %d"), *Kv.Key, Kv.Value); }));
 		return false;
 	};
 	auto NoAlso = [](const FVector&) { return true; };
@@ -325,27 +352,37 @@ void ARDDungeonGenerator::SpawnWork24()
 		const FIntPoint O = RDW24Dir4[B.DoorSide], Pp(-O.Y, O.X);
 		const FIntPoint Ot = B.DoorTile + O;
 		const int32 Flip = (Next() & 1u) ? 1 : -1;
-		for (const FIntPoint& Q : { Ot + Pp * Flip, Ot - Pp * Flip, Ot + O + Pp * Flip, Ot + O - Pp * Flip, Ot + O * 2 })
+		TMap<FString, int32> Why;
+		for (const FIntPoint& Q : { Ot + Pp * Flip, Ot - Pp * Flip, Ot + Pp * (2 * Flip), Ot - Pp * (2 * Flip), Ot + O + Pp * Flip, Ot + O - Pp * Flip, Ot + O * 2,
+			Ot + O * 2 + Pp, Ot + O * 2 - Pp })
 		{
 			const FVector W = S->LocalToWorld(Q);
-			if (!S->Work24Why(W, Radius, false, true).IsEmpty()) continue;
+			FString Wy = S->Work24Why(W, Radius, false, true);
+			if (!Wy.IsEmpty()) { int32 Cut = INDEX_NONE; if (Wy.FindChar(TEXT('('), Cut)) Wy.LeftInline(Cut); ++Why.FindOrAdd(Wy.TrimEnd()); continue; }
 			Out = W; OutYaw = FVector(-O.X, -O.Y, 0.f).Rotation().Yaw;
 			return true;
 		}
+		LastWhy = FString::Printf(TEXT(" (the %s's door: %s)"), *RDTownKindName(B.Kind), *FString::JoinBy(Why, TEXT(", "), [](const TPair<FString, int32>& Kv) { return FString::Printf(TEXT("%s %d"), *Kv.Key, Kv.Value); }));
 		return false;
 	};
 	// (the building of one of these kinds nearest the square: lived in, not boarded)
 	auto NearestBld = [&](std::initializer_list<uint8> Kinds) -> int32
 	{
 		int32 Best = -1; float Bd = MAX_flt;
-		for (int32 I = 0; I < S->TownBlds.Num(); ++I)
-		{
-			const ARDSection::FTownBld& B = S->TownBlds[I];
-			bool bKind = false; for (const uint8 K : Kinds) if (B.Kind == K) bKind = true;
-			if (!bKind || B.State != 0 || B.bBoarded) continue;
-			const float D = FVector::Dist2D(S->LocalToWorld(B.DoorTile), Sq);
-			if (D < Bd) { Bd = D; Best = I; }
-		}
+		for (int32 Pass = 0; Pass < 2 && Best < 0; ++Pass)
+			for (int32 I = 0; I < S->TownBlds.Num(); ++I)
+			{
+				const ARDSection::FTownBld& B = S->TownBlds[I];
+				bool bKind = false; for (const uint8 K : Kinds) if (B.Kind == K) bKind = true;
+				// (none of these kinds in this city: the nearest lived-in building that is not a home or the castle)
+				if (Pass == 1) bKind = B.Kind != TK_Home && B.Kind != TK_Castle;
+				if (!bKind || B.State != 0 || B.bBoarded) continue;
+				const float D = FVector::Dist2D(S->LocalToWorld(B.DoorTile), Sq);
+				if (D < Bd) { Bd = D; Best = I; }
+			}
+		TArray<FString> Ks; for (const uint8 K : Kinds) Ks.Add(RDTownKindName(K));
+		Said.AddUnique(Best >= 0 ? FString::Printf(TEXT("%s -> the %s #%d %.0f m from the square"), *FString::Join(Ks, TEXT("/")), *RDTownKindName(S->TownBlds[Best].Kind), Best, Bd / 100.f)
+			: FString::Printf(TEXT("%s -> none"), *FString::Join(Ks, TEXT("/"))));
 		return Best;
 	};
 	TArray<FRDW24Worker> Workers;
@@ -410,7 +447,7 @@ void ARDDungeonGenerator::SpawnWork24()
 					Worker(ERDTownRole::Washerwoman, TEXT("a washerwoman"), { TEXT("Scrub"), TEXT("DrawWater"), TEXT("Talk") },
 						{ Scrubs[K], WellWorks[K % WellWorks.Num()], Chat(At), Scrubs[K] }, true);
 			}
-			else Said.Add(TEXT("no ground for the trough"));
+			else Said.Add(FString(TEXT("no ground for the trough")) + LastWhy);
 		}
 		// ---- the water carrier: the well, the tavern's door (the bucket carried there), a chat
 		if (WellWorks.Num() > 0)
@@ -439,7 +476,7 @@ void ARDDungeonGenerator::SpawnWork24()
 				LayPiece(TEXT("Meat"), At + Sd * 70.f - F_ * 10.f, Yaw);
 				Worker(ERDTownRole::Butcher, TEXT("the butcher"), { TEXT("Chop"), TEXT("Talk") }, { Ch, Tk, Ch, Chat(At) });
 			}
-			else Said.Add(TEXT("no ground for the butcher's block"));
+			else Said.Add(FString(TEXT("no ground for the butcher's block")) + LastWhy);
 		}
 		// ---- the baker's boy: the bakery's (the tavern's) door, the bread table on the square (the board of loaves carried to it)
 		{
@@ -458,7 +495,7 @@ void ARDDungeonGenerator::SpawnWork24()
 				LayPiece(TEXT("Loaves"), At + FVector(0.f, 0.f, PieceSize(TEXT("BreadTable")).Z), Yaw);
 				Worker(ERDTownRole::BakerBoy, TEXT("the baker's boy"), { TEXT("CarryBoard"), TEXT("Talk") }, { Pick, Drop, Pick, Drop, Chat(At) });
 			}
-			else Said.Add(TEXT("no bakery's door or bread table"));
+			else Said.Add(FString(TEXT("no bakery's door or bread table")) + LastWhy);
 		}
 		// ---- the smithy's apprentices: its door, two stands' fronts, run between
 		{
@@ -479,7 +516,7 @@ void ARDDungeonGenerator::SpawnWork24()
 					const FVector F_ = RDW24Dir(Sp->Yaw), Sd(-F_.Y, F_.X, 0.f);
 					for (const float Off : { -190.f, -260.f })
 					{
-						const FVector P = Sp->At + F_ * 360.f + Sd * Off;
+						const FVector P = Sp->At + F_ * 400.f + Sd * Off;          // (past the stand's ground (330 cm before it) and its buyer's place
 						if (!S->Work24Why(P, 35.f, false, true).IsEmpty()) continue;
 						Fronts.Add(AddWork(TEXT("Talk"), P, (-F_).Rotation().Yaw, NAME_None, -1, TEXT("stand"), NAME_None, TEXT("Hammer"), true));
 						break;
@@ -489,7 +526,7 @@ void ARDDungeonGenerator::SpawnWork24()
 					Worker(ERDTownRole::Apprentice, TEXT("a smith's apprentice"), { TEXT("Run"), TEXT("Talk") },
 						{ Home, Fronts[K % Fronts.Num()], Home, Fronts[(K + 1) % Fronts.Num()] });
 			}
-			else Said.Add(TEXT("no smithy's door or stands for the apprentices"));
+			else Said.Add(FString(TEXT("no smithy's door or stands for the apprentices")) + LastWhy);
 		}
 		// ---- the scribe's desk (Kethrys Spire two): writing, reading a letter aloud beside it, a chat
 		for (int32 K = 0; K < Count(bMage24 ? 2 : 1); ++K)
@@ -513,7 +550,7 @@ void ARDDungeonGenerator::SpawnWork24()
 				LayPiece(TEXT("Ink"), At + F_ * Rp + Sd * 22.f + FVector(0.f, 0.f, Ds.Z), Yaw);
 				Worker(ERDTownRole::Scribe, TEXT("the scribe"), { TEXT("Write"), TEXT("Talk") }, { Wr, Tk, Wr, Chat(At) });
 			}
-			else Said.Add(TEXT("no ground for the scribe's desk"));
+			else Said.Add(FString(TEXT("no ground for the scribe's desk")) + LastWhy);
 		}
 	}
 
@@ -536,7 +573,7 @@ void ARDDungeonGenerator::SpawnWork24()
 			const int32 Ct = Chat(At);
 			Worker(ERDTownRole::Fishmonger, TEXT("the fishmonger"), { TEXT("Chop"), TEXT("Talk") }, { Cr, Ch, Cr, Ct >= 0 ? Ct : -1 });
 		}
-		else Said.Add(TEXT("no ground for the fish table"));
+		else Said.Add(FString(TEXT("no ground for the fish table")) + LastWhy);
 	}
 
 	// ---- every city: beggars on a low seat by the temple's steps (the chapel's, the cathedral's; Heaven a shop's door)
@@ -555,7 +592,7 @@ void ARDDungeonGenerator::SpawnWork24()
 		}
 		for (int32 K = 0; K < Begs.Num(); ++K)
 			Worker(ERDTownRole::Beggar, TEXT("a beggar"), { TEXT("Beg") }, { Begs[K], -1, Begs[K] }, false, true);
-		if (Begs.Num() == 0) Said.Add(TEXT("no steps for the beggars"));
+		if (Begs.Num() == 0) Said.Add(FString(TEXT("no steps for the beggars")) + LastWhy);
 	}
 
 	// ---- Heaven: the street sweeper's rounds, the street cook's grill, the courier's boxes
@@ -586,7 +623,7 @@ void ARDDungeonGenerator::SpawnWork24()
 				LayPiece(TEXT("Grill"), At, Yaw);
 				Worker(ERDTownRole::StreetCook, TEXT("a street cook"), { TEXT("Chop"), TEXT("Talk") }, { Ck, Sl, Ck, -1 });
 			}
-			else Said.Add(TEXT("no ground for the street cook's grill"));
+			else Said.Add(FString(TEXT("no ground for the street cook's grill")) + LastWhy);
 		}
 		{
 			const int32 Sb = NearestBld({ TK_Shop, TK_Store, TK_Office });
@@ -602,7 +639,7 @@ void ARDDungeonGenerator::SpawnWork24()
 				LayPiece(TEXT("Boxes"), At, At_Yaw);
 				Worker(ERDTownRole::Courier, TEXT("a courier"), { TEXT("CarryBoard"), TEXT("Talk") }, { Pick, Drop, Pick, Drop, -1 });
 			}
-			else Said.Add(TEXT("no shop's door or ground for the courier's boxes"));
+			else Said.Add(FString(TEXT("no shop's door or ground for the courier's boxes")) + LastWhy);
 		}
 	}
 	TownWorkBy.SetNum(S->TownWorks.Num());
@@ -666,8 +703,8 @@ void ARDDungeonGenerator::SpawnWork24()
 		TownPeople.Add(T); Work24People.Add(T); ++Made;
 	}
 	if (Crowd24) RebuildCrowd24();          // (the crowd's lines laid again off the new places)
-	UE_LOG(LogRDList24i, Log, TEXT("RDWORK24 %s's square: %d places of work, %d pieces, %d workers (%d without a body), %d ways out%s%s"), *City,
-		S->Work24Places.FilterByPredicate([](const ARDSection::FWork24Place& P) { return P.Work >= 0; }).Num(), S->Work24Meshes.Num(), Made, NoBody, S->Work24Exits.Num(),
+	UE_LOG(LogRDList24i, Log, TEXT("RDWORK24 %s's square: %d places of work, %d pieces, %d workers of %d asked (%d without a body), %d ways out%s%s"), *City,
+		S->Work24Places.FilterByPredicate([](const ARDSection::FWork24Place& P) { return P.Work >= 0; }).Num(), S->Work24Meshes.Num(), Made, Workers.Num(), NoBody, S->Work24Exits.Num(),
 		Said.Num() ? TEXT(": ") : TEXT(""), *FString::Join(Said, TEXT("; ")));
 }
 
