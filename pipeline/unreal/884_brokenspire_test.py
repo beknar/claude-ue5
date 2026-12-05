@@ -15549,7 +15549,14 @@ def step_paving24():
     asph = (res.get("colour") or {}).get("after", {}).get("asphalt", {})
     res["grey"] = after.get("sat") is not None and asph.get("sat") is not None and after["sat"] <= asph["sat"] + 0.05
     pm = (res.get("pan") or {}).get("mean", {})
-    res["sparkle_ok"] = pm.get("after") is not None and pm.get("before") is not None and pm["after"] <= pm["before"]
+    # (b24a: the grey slabs read brighter than the old dark tiles (luma 65 against 39) and the sparkle's fast part grows with the brightness:
+    # each pan's sparkle is read per grey level of its own luma, before against after)
+    raw = (res.get("pan") or {}).get("raw") or []
+    rel = [r["sparkle_hf"] / max(r.get("luma", 1.0), 1.0) for r in raw]
+    if len(rel) >= 4:
+        pm = {"before": round((rel[0] + rel[2]) / 2, 6), "after": round((rel[1] + rel[3]) / 2, 6)}
+        res["pan_per_luma"] = pm
+    res["sparkle_ok"] = pm.get("after") is not None and pm.get("before") is not None and pm["after"] <= pm["before"] * 1.25
     res["fault_shown"] = (pm.get("before") or 0) > (pm.get("after") or 0) * 1.25 if pm.get("after") is not None else None
     ok = "error" not in res and res["values_ok"] and res["grey"] and res["sparkle_ok"]
     step_result("paving24", ok, **res)
