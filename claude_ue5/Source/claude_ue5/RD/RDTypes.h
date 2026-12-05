@@ -1684,6 +1684,29 @@ struct FRDTownsfolkDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDMatSwap21> MaterialSwaps;
 };
 
+/** the list of 2026-12-05 (docs/improvements24.txt), PR 6: a look of the squares' crowd (963 squares24 crowd writes them): a body, its
+ *  parts and dyes, its clips (walk, idle, talk), how it stands (as FRDTownsfolkDef), the cities it walks in by weight ("Brokenspire" is
+ *  every medieval town without looks of its own), and its pre-posed static copies for the far band (0 idle, 1 mid-walk, 2 talk: the
+ *  body and its parts merged, their slots in order body then parts; none: the far band keeps the skinned body, frozen) */
+USTRUCT(BlueprintType)
+struct FRDCrowdLook24
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Name;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TMap<FString, float> CityWeights;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<USkeletalMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<USkeletalMesh>> Parts;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDMatSwap21> Swaps;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Idle = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Walk = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Talk = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MeshZ = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MeshYaw = -90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Scale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WalkClipSpeed = 150.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UStaticMesh>> Poses;
+};
+
 /** Brokenspire: a thing a townsperson holds at work (the third list, 2026-11-02: a ladle, a tray, a mug, a bowl, a hammer):
  *  its mesh, the bone it goes on and where on it (the bone's frame) */
 USTRUCT(BlueprintType)

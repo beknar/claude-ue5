@@ -3,7 +3,7 @@
     962_improvements24.py fade      faded copies of the master materials a faded body uses: the prisoners' and cave travellers' bodies (every
         dungeon map's PrisonerDefs, their parts), the sixty dyed peasants (SourceArt/list21/peasants21.json: their bodies, parts and the M_P21_*
         dyed copies) and list 23's modern vendor bodies (SourceArt/list23/vendors23.json's candidates, their Separate parts, the M_V23_* copies),
-        for the squares' crowd of PR 6 too. Each copy (/Game/RandomDungeon/List24/M_F24c_<name>_<crc of its path>) is the master duplicated
+        for the squares' crowd of PR 6 too (and SourceArt/list24/crowd24.json's looks once 963 squares24 crowd has written it). Each copy (/Game/RandomDungeon/List24/M_F24c_<name>_<crc of its path>) is the master duplicated
         with a scalar "Fade" (1 shown, 0 gone) through a screen-door of our own (a Custom node: a pixel drawn while Fade is over its hash) into
         the opacity mask (a mask the master had is kept under it), blend mode masked (a translucent master: its opacity times Fade), used with
         skeletal meshes. (The first copies, M_F24_*, went through the engine's DitherTemporalAA and did nothing in PR 1's run: left unused.)
@@ -132,6 +132,16 @@ def gather_masters():
             mesh_masters(m, out, "vendor23")
             if m: [mesh_masters(p, out, "vendor23") for p in parts_of(m)]
     else: REPORT.append(f"fade: no {vj}")
+    # (PR 6's crowd (963 squares24 crowd): its looks' bodies, parts and dyes, the cities' own townsfolk among them)
+    cj = os.path.join(SA, "list24", "crowd24.json")
+    if os.path.exists(cj):
+        for lk in json.load(open(cj, encoding="utf-8"))["looks"]:
+            mesh_masters(unreal.load_asset(lk["mesh"]), out, "crowd")
+            for pp in lk.get("parts", []): mesh_masters(unreal.load_asset(pp), out, "crowd")
+            for sw in lk.get("swaps", []):
+                mi = unreal.load_asset(sw["material"]); b = mi.get_base_material() if mi else None
+                if b: out.setdefault(apath(b), set()).add("crowd")
+    else: REPORT.append(f"fade: no {cj} (963 squares24 crowd makes it; run 962 fade again after it)")
     for d in ("/Game/RandomDungeon/Vendors23", "/Game/RandomDungeon/Peasants21"):
         if not eal.does_directory_exist(d): continue
         for p in eal.list_assets(d, recursive=True, include_folder=False):
