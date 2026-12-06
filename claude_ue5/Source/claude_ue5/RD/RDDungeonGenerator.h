@@ -5634,6 +5634,45 @@ public:
 	/** tests: why a point is no ground for a place of work within R cm ("" it is) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString Work24PointWhy(FVector At, float R, bool bSquare) const;
 
+	// ---- the list of 2026-12-05, PR 10 (RDSquareLife24.h, RDList24j.cpp: rd.Clutter24, rd.Animals24, rd.SquareSound24): clutter, loose animals and sound
+	// in every city's square
+	/** 963 squares24 clutter: the animals' looks ("Pigeon": a hen's mesh drawn grey-blue) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TMap<FName, TObjectPtr<UMaterialInterface>> SquareLifeMats24;
+	/** the clutter's share of the whole by the Crowd line (Low, Medium, High) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector ClutterShare24 = FVector(0.5f, 0.75f, 1.f);
+	/** the hawkers' calls: seconds between one stand's calls; how near she must be (cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D HawkEvery24 = FVector2D(8.f, 20.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float HawkReach24 = 2500.f;
+	/** the crowd's bed: members within this of her (cm), and how many make it full */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D CrowdBed24 = FVector2D(2000.f, 30.f);
+	/** the square's actor (one a town's section; made when the section is built, gone with it) */
+	UPROPERTY(Transient) TObjectPtr<class ARDSquareLife24> SquareLife24;
+	void TickSquareLife24(float Dt);
+	/** a market day (the banners): a hash of the game's day, or rd.MarketDay24 */
+	bool IsMarketDay24() const;
+	/** the clutter's share now (the Crowd line's) */
+	float ClutterShareNow24() const;
+	/** tests: the square's actor taken away and made again at once (its clutter, animals and sounds); the pieces laid */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 RebuildSquareLife24();
+	/** tests: "piece|<i>|<kind>|<piece>|<x>|<y>|<z>|<yaw>|<r>|<place>|<solid>|<top>" each piece, "hism|<piece>|<instances>|<collision>", "line|<x0>|<y0>|<z0>|<x1>|<y1>|<z1>",
+	 *  "state|<laid>|<candidates>|<refused>|<share>|<market day>|<components>|<feet>", "refused|<why>|<n>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetClutter24Lines() const;
+	/** tests: why a point is no clutter ground within R cm ("" it is; bFlat: the flat things' rule) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString Clutter24PointWhy(FVector At, float R, bool bFlat) const;
+	/** tests: "<i>|<kind>|<state>|<x>|<y>|<z>|<scatters>|<visits>|<stall>|<clip>|<hidden>|<home x>|<home y>|<post x>|<post y>" each animal */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetAnimals24Lines() const;
+	/** tests: "<on>|<bed vol>|<bed target>|<members near>|<hawks>|<hammers>|<bells>|<carts>|<barks>|<laughs>|<argues>|<last hawk>|<x>|<y>|<z>|<hawk stands>|<smithy>|<dormant>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetSquareLifeSound24() const;
+	/** tests: a sound of the square played now: "bell" (three strokes at the well), "hawk" (the stand nearest her), "hammer", "cart", "bark",
+	 *  "laugh", "argue"; false when there is no such set or place */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceSquareLifeSound24(FName What);
+	/** tests: the square's hawkers, "<i>|<set>|<x>|<y>|<z>|<front x>|<front y>|<front z>|<worker>" (the front: its buyers' place, 215 cm before the stand) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetSquareLifeHawks24() const;
+	/** tests: every sound component playing in this world, "<owner>|<component>|<sound>|<volume multiplier>|<x>|<y>|<z>|<paused>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetPlayingSounds24() const;
+	/** tests: every sound component playing in this world paused (bHush) but the square's own and Keep, or those paused so let go again;
+	 *  how many */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 HushOtherSounds24(bool bHush, UAudioComponent* Keep);
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
@@ -5703,6 +5742,10 @@ public:
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */
 bool RDWork24On();
+/** the list of 2026-12-05, PR 10: rd.Clutter24, rd.Animals24, rd.SquareSound24 */
+bool RDClutter24On();
+bool RDAnimals24On();
+bool RDSquareLifeSound24On();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
 

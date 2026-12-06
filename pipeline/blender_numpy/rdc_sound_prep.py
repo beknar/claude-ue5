@@ -9,6 +9,7 @@ writes each chosen file as 44.1 kHz 16 bit WAV into claude_ue5/SourceArt/random_
   * levelled: the sounding part of every file of a set gets the set's "level" (RMS, dBFS), with the peak kept under
     -1 dBFS; how loud a set is in the game is then the set's "volume" alone
   * loops ("loop") are left whole, so they still loop; the music and atmosphere sets are loops in stereo
+  * a pack may be a .zip of the library's: its files are read from the archive (nothing is extracted)
 and audio/index.json (the files of each set, with their lengths and sources), which pipeline/unreal/797 reads.
 The library and the converted files are licensed sound packs: neither is in the repository.
 
@@ -29,7 +30,20 @@ def natural(s):
     return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", s)]
 
 
+ZIPS = {}
+
+
 def decode(path, channels):
+    # (a pack may be a zip of the library's (the list of 2026-12-05: "packs": {"name": "<folder>/<archive>.zip"}): its file read from the
+    # archive and given to ffmpeg on its input, nothing extracted)
+    if path.startswith("zip:"):
+        arc, name = path[4:].split("|", 1)
+        if arc not in ZIPS:
+            import zipfile
+            ZIPS[arc] = zipfile.ZipFile(arc)
+        r = subprocess.run([FF, "-v", "error", "-i", "pipe:0", "-ac", str(channels), "-ar", str(SR), "-f", "f32le", "-"], input=ZIPS[arc].read(name), capture_output=True)
+        if r.returncode != 0: raise RuntimeError("ffmpeg: " + r.stderr.decode(errors="replace")[:200])
+        return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, channels).astype(np.float64)
     r = subprocess.run([FF, "-v", "error", "-i", path, "-ac", str(channels), "-ar", str(SR), "-f", "f32le", "-"], capture_output=True)
     if r.returncode != 0: raise RuntimeError("ffmpeg: " + r.stderr.decode(errors="replace")[:200])
     return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, channels).astype(np.float64)
@@ -85,9 +99,14 @@ def main():
     def files(pack):
         if pack not in listing:
             base = os.path.join(root, man["packs"][pack]); out = []
-            for d, _, fs in os.walk(base):
-                for f in fs:
-                    if f.lower().endswith((".wav", ".ogg", ".flac")): out.append(os.path.relpath(os.path.join(d, f), base).replace("\\", "/"))
+            if base.lower().endswith(".zip"):
+                import zipfile
+                with zipfile.ZipFile(base) as zf:
+                    out = [n for n in zf.namelist() if "__MACOSX" not in n and n.lower().endswith((".wav", ".ogg", ".flac"))]
+            else:
+                for d, _, fs in os.walk(base):
+                    for f in fs:
+                        if f.lower().endswith((".wav", ".ogg", ".flac")): out.append(os.path.relpath(os.path.join(d, f), base).replace("\\", "/"))
             listing[pack] = (base, sorted(out, key=natural))
         return listing[pack]
     index = {}; missing = []
@@ -100,7 +119,7 @@ def main():
             base, fs = files(pack)
             got = [f for f in fs if re.search(rx, f)]
             if not got: missing.append("%s: nothing in '%s' matches %s" % (key, pack, rx))
-            cand += [(pack, f, os.path.join(base, f), start) for f in got]
+            cand += [(pack, f, ("zip:%s|%s" % (base, f)) if base.lower().endswith(".zip") else os.path.join(base, f), start) for f in got]
         clips = []
         for pack, rel, path, start in cand:
             x = decode(path, ch)[int(SR * start):]

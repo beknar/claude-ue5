@@ -1,0 +1,66 @@
+{
+  "_about": "The list of 2026-12-05, PR 10 (docs/improvements24_plan.md, 'clutter, animals and sound'): the squares' sounds on brokenspire. 'sets': the library's, converted by pipeline/blender_numpy/rdc_sound_prep.py SourceArt/list24/sounds24.json SourceArt/list24/audio_square (ignored; a zip pack is read in place): Town.Crowd24 the crowd's bed (The Sound Guild's crowd loops; the library has no walla pack), Town.Hammer24 the smith's hammer (Fusehive's blacksmith clanks and the RPG kit's anvil blows), Town.Bell the bell at the well (Fusehive's chapel tower and the ship's bell of the Ultimate Music Library), Town.Bark24 the dog (Fusehive's barks), Town.Laugh24 laughter (Human Vocals' men and women, no mocking laughs), Town.Argue24 an angry word (Human Vocals' Thomas, annoyed, with voices24.py's spoken quarrels added). 'voiced': the sets pipeline/blender_numpy/voices24.py speaks (Piper's en_US-ryan-high and the Windows voices David and Zira, pitch and rate varied per voice) into SourceArt/list24/audio_voices (ignored): each stand's hawker by its trade (Town.Hawk24.<trade> medieval, Heaven.Hawk24.<trade> Heaven's, the fishmonger's cries from work24.json), Town.Argue24's quarrels; 'made': Town.Cart24, a cart's wheels over cobbles made by voices24.py from the library's gravel footsteps and wood creaks (the library has no cart). No baby: the library's crying is grown-ups' and children's (Human Vocals, the children's voice packs), none a baby's. 963 squares24 sounds imports both folders onto brokenspire's Sounds. C++: RD/RDList24j.cpp.",
+  "root": "I:/game assets",
+  "packs": {
+    "guild": "complete rpg creator bundle/ambience sounds pack/The_Sound_Guild_Ambience_Sounds/WAV - 44100 Hz - 16 Bit",
+    "fuse": "gamedevmarket assets/Epic RPG Audio Bundle/medievalfantasyrpgsoundeffectslibrary.zip",
+    "craft": "fanatical bundle packs/RPG Game Builder Assets Kit/RPG Game SFX/Crafting Mono",
+    "ship": "humble bundle - 2d game creation mega bundle/gdm-ultimate-library-music-2/Ultimate Music Library 2/Water_Effects_and_Ambience",
+    "vocals": "complete rpg creator bundle/human vocals vol 1/Human Vocals Vol1",
+    "khron": "complete rpg creator bundle/sound of survival vol1/Khron Studio - Sound Of Survival Vol 1 (UCS System 192Khz)"
+  },
+  "sets": {
+    "Town.Crowd24": {"from": [["guild", "Ambience_Crowd_0[1-7]_Loop\\.wav$"], ["guild", "Ambience_City_Small_Crowd_Loop\\.wav$"]], "loop": true, "stereo": true, "level": -24, "volume": 0.85},
+    "Town.Hammer24": {"from": [["fuse", "\\[HD WAV\\]/Hammer Clank - Blacksmith[^/]*\\.wav$"], ["craft", "S_Blow_Anvil_Mono_\\d+\\.wav$"]], "max_len": 1.6, "level": -18, "volume": 0.8, "pitch_var": 0.05, "inner": 300, "falloff": 3500},
+    "Town.Bell": {"from": [["fuse", "\\[HD WAV\\]/Bell Tower Rings - Church Chapel[^/]*\\.wav$"], ["ship", "WAV_UI_Ship_Bell_[12]\\.wav$"]], "max_len": 4.5, "level": -17, "volume": 0.9, "pitch_var": 0.02, "inner": 800, "falloff": 7000},
+    "Town.Bark24": {"from": [["fuse", "\\[HD WAV\\]/Dog Bark - Single Dog[^/]*\\.wav$"]], "max_len": 1.5, "level": -19, "volume": 0.8, "pitch_var": 0.06, "inner": 300, "falloff": 3500},
+    "Town.Laugh24": {"from": [["vocals", "(Men|Women)/[^/]+/WAV/[A-Za-z]+_[A-Za-z]+_Laughter_\\d+\\.wav$"]], "max": 16, "max_len": 3.0, "level": -24, "volume": 0.6, "pitch_var": 0.04, "inner": 250, "falloff": 2200},
+    "Town.Argue24": {"from": [["vocals", "Men/Thomas/WAV/Soldier_Thomas_Annoyed_\\d+\\.wav$"]], "max_len": 2.5, "level": -22, "volume": 0.7, "pitch_var": 0.04, "inner": 250, "falloff": 2200}
+  },
+  "voiced": {
+    "hawk": {"level": -18, "volume": 0.75, "pitch_var": 0.03, "inner": 300, "falloff": 2200},
+    "argue": {"level": -22, "volume": 0.7, "pitch_var": 0.04, "inner": 250, "falloff": 2200}
+  },
+  "made": {
+    "Town.Cart24": {"grains": ["khron", "Character_Footsteps_Gravel/[^/]*\\.wav$"], "creaks": ["craft", "S_Creak_Mono_\\d+\\.wav$"], "count": 4, "seconds": 5.0,
+                    "level": -22, "volume": 0.7, "pitch_var": 0.04, "inner": 400, "falloff": 3000}
+  },
+  "voices": [
+    {"id": "ryan", "engine": "piper", "length": 0.92, "semitones": 0.0, "woman": false},
+    {"id": "zira", "engine": "sapi", "voice": "Microsoft Zira Desktop", "rate": 1, "semitones": 0.0, "woman": true},
+    {"id": "david_low", "engine": "sapi", "voice": "Microsoft David Desktop", "rate": 0, "semitones": -2.0, "woman": false},
+    {"id": "zira_young", "engine": "sapi", "voice": "Microsoft Zira Desktop", "rate": 2, "semitones": 2.5, "woman": true},
+    {"id": "ryan_old", "engine": "piper", "length": 1.0, "semitones": -2.5, "woman": false},
+    {"id": "zira_old", "engine": "sapi", "voice": "Microsoft Zira Desktop", "rate": 0, "semitones": -2.5, "woman": true},
+    {"id": "david", "engine": "sapi", "voice": "Microsoft David Desktop", "rate": 1, "semitones": 0.0, "woman": false},
+    {"id": "ryan_young", "engine": "piper", "length": 0.88, "semitones": 2.0, "woman": false}
+  ],
+  "hawkers": {
+    "Weapons": {"medieval": ["Swords! Fine swords, sharp as sin!", "Axes and spears, forged this very week!", "A blade for every hand, come try the edge!", "Steel from Ashenreach, cheap at twice the price!", "Daggers, maces, hammers! Arm yourself, friend!", "Don't walk the wilds unarmed! Buy a blade!"],
+                "heaven": ["Bats, bows and fishing rods, all on sale!", "Get your gear for the weekend right here!", "Hiking poles, half price today!", "Sports gear, best brands, best prices!", "Try before you buy, step right up!", "Everything for the outdoors, right here!"]},
+    "Armour": {"medieval": ["Mail shirts! Helms! Good leather!", "Armour that turns a blade, come feel the weight!", "Keep your skin whole, buy a hauberk!", "Gauntlets, greaves and breastplates!", "Fitted while you wait, fair price!", "Leather jerkins, soft and strong!"],
+               "heaven": ["Jackets, boots, waterproof everything!", "Stay dry, stay warm, step on over!", "Hiking boots, every size!", "Rain gear, ten percent off today!", "Backpacks, tents and sleeping bags!", "Gear up for the trail!"]},
+    "Shields": {"medieval": ["Shields! Oak and iron, painted to order!", "Round shields, kite shields, take your pick!", "Stop an arrow, buy a shield!", "Bucklers for the quick, towers for the bold!", "Your colours on your shield by tomorrow!", "Sturdy shields, cheap and true!"],
+                "heaven": ["Helmets, knee pads, safety glasses!", "Hard hats and high-vis vests!", "Protect yourself, it costs less than a hospital!", "Safety first, bargains second!", "Gloves, goggles, ear protection!", "Everything to keep you in one piece!"]},
+    "Jewels": {"medieval": ["Rings and pendants, gold and silver!", "A ring for your sweetheart, sir?", "Gems from the deep mines, sparkling bright!", "Amulets to ward off ill luck!", "Look but don't touch, unless you're buying!", "Silver chains, fair weight, fair price!"],
+               "heaven": ["Watches, rings, earrings, all genuine!", "Engagement rings, ask me about financing!", "Gold and silver at today's best price!", "Treat yourself, you deserve it!", "Free engraving with every ring!", "Pearls and diamonds, step closer!"]},
+    "Potions": {"medieval": ["Potions! Healing draughts, fresh brewed!", "Red for wounds, blue for the mind!", "Cures for fevers, aches and bad luck!", "One sip and you'll fight like ten men!", "Elixirs! Tonics! Remedies!", "Don't go down the dungeon without a potion!"],
+                "heaven": ["Pain relief, vitamins, first aid kits!", "Cold and flu season, stock up now!", "Bandages and plasters, cheap!", "Energy drinks, two for one!", "Sunscreen and allergy pills, step right up!", "Ask the pharmacist, free advice!"]},
+    "Food": {"medieval": ["Hot pies! Meat pies, hot from the oven!", "Fresh bread, warm and crusty!", "Sausages on the griddle, get them while they sizzle!", "Cheese, apples, honey cakes!", "Hungry? Two coppers for a full belly!", "Roast chestnuts, hot roast chestnuts!"],
+             "heaven": ["Burgers, fries, hot dogs!", "Tacos! Fresh tacos!", "Coffee, hot coffee, two dollars!", "Lunch special, a sandwich and a drink!", "Get it while it's hot!", "Best street food in the district!"]},
+    "Scribe": {"medieval": ["Letters written, deeds copied!", "Can't write? I'll write for you!", "Scrolls, ink and parchment!", "Your words fair copied by noon!", "Maps copied, contracts drawn!", "Send word home, a letter for a coin!"],
+               "heaven": ["Copies, prints, business cards!", "Posters printed while you wait!", "Passport photos in five minutes!", "Flyers, banners, invitations!", "Print your photos, cheap!", "Laminating, binding, scanning!"]},
+    "Books": {"medieval": ["Books! Old tomes, rare tomes!", "Tales of heroes, a copper a page!", "Spellbooks, almanacs, histories!", "Learn your letters, buy a primer!", "Ancient lore, mostly true!", "Books bought and sold!"],
+              "heaven": ["Paperbacks, two for five!", "Bestsellers, used and new!", "Comics, novels, cookbooks!", "Every book half price today!", "Browse as long as you like!", "Mysteries, romance, science fiction!"]},
+    "Herbs": {"medieval": ["Herbs! Healing herbs!", "Fresh sage, thyme and rosemary!", "Roots and powders for every ailment!", "Lavender for sleep, mint for the belly!", "Picked this morning on the hills!", "Dried herbs, salves and teas!"],
+              "heaven": ["Herbal teas, organic and local!", "Essential oils, aromatherapy!", "Natural remedies, no side effects!", "Green tea, chamomile, ginger!", "Supplements, vitamins, superfoods!", "Try a free sample!"]},
+    "Tinker": {"medieval": ["Pots mended! Knives ground!", "Rivets, nails, buckles and straps!", "Bring me what's broken, I'll make it whole!", "Glue, files, needles and thread!", "Tinker here! Repairs while you wait!", "Locks fixed, hinges oiled!"],
+               "heaven": ["Tools, screws, batteries!", "Duct tape fixes everything!", "Drills, hammers, wrenches!", "Light bulbs and extension cords!", "Keys cut while you wait!", "Everything for the handyman!"]},
+    "Chandler": {"medieval": ["Candles! Tallow and beeswax!", "Lamp oil, torches, tinder!", "Light your way, buy a lantern!", "Don't be caught in the dark!", "Candles that burn all night!", "Torches for the dungeon, cheap!"],
+                 "heaven": ["Phone chargers, cables, headphones!", "Batteries, flashlights, power banks!", "Phone cases and screen protectors!", "Latest gadgets, lowest prices!", "Phone fixed in an hour!", "Speakers and earbuds, step right up!"]},
+    "Enchanter": {"medieval": ["Enchantments! Runes for your blade!", "Make your sword sing with fire!", "Charms, wards and blessings!", "Magic for every purse!", "A rune of frost, a rune of flame!", "Strange wonders from the Spire!"],
+                  "heaven": ["Novelties, gifts, souvenirs!", "Magic tricks, jokes and toys!", "I love Heaven t-shirts!", "Keychains, mugs and magnets!", "Fun for the whole family!", "Lucky charms, guaranteed!"]},
+    "Fish": {"medieval": ["Mussels and cockles, fresh from the bay!"], "heaven": ["Shrimp by the pound!"]}
+  },
+  "argue": ["That's robbery, that is!", "You cheated me, and you know it!", "Get your hands off my cart!", "I paid you yesterday!", "Liar! That was never full weight!", "Don't you raise your voice at me!", "Mind where you're walking!", "That's my spot, find your own!", "You'll pay for that!", "Who are you calling a thief?"]
+}

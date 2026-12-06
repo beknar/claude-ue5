@@ -16800,6 +16800,481 @@ def step_work24_city(city):
 
 STEPS.update({"work24": step_work24, "work24c": lambda: step_work24_city("Graymourne"), "work24h": lambda: step_work24_city("Heaven")})
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 10: clutter, animals, sound
+CL24_SOLID_WALL = {"Barrel", "Crate", "Sack", "Basket", "Post", "Bin", "NewsBox", "Bike", "Cardboard", "Cone"}
+
+
+def clutter24_lines():
+    """the square's pieces, components, lines and state (GetClutter24Lines)"""
+    out = {"pieces": [], "hisms": [], "lines": [], "state": {}, "refused": {}}
+    for l in G["gen"].get_clutter24_lines():
+        q = str(l).split("|")
+        if q[0] == "piece":
+            out["pieces"].append({"i": int(q[1]), "kind": q[2], "piece": q[3], "at": V(float(q[4]), float(q[5]), float(q[6])), "yaw": float(q[7]), "r": float(q[8]),
+                                  "place": int(q[9]), "solid": q[10] == "1", "top": float(q[11])})
+        elif q[0] == "hism": out["hisms"].append({"piece": q[1], "n": int(q[2]), "collide": q[3] == "1"})
+        elif q[0] == "line": out["lines"].append((V(float(q[1]), float(q[2]), float(q[3])), V(float(q[4]), float(q[5]), float(q[6]))))
+        elif q[0] == "state":
+            out["state"] = {"laid": int(q[1]), "candidates": int(q[2]), "refused": int(q[3]), "share": float(q[4]), "market": q[5] == "1", "components": int(q[6]), "feet": int(q[7]),
+                            "laid_share": float(q[8]) if len(q) > 8 else -1.0, "lays": int(q[9]) if len(q) > 9 else -1}
+        elif q[0] == "refused": out["refused"][q[1]] = int(q[2])
+    return out
+
+
+def clutter24_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def clutter24_check(res, L, modern):
+    """every piece where the rules allow: the solid ones off the roads, mouths, doors, stands and their fronts, the well's ring, the places of
+    work and the posts (the town's rule asked again, the clutter's own footprints left out), on the square's open ground and in no building;
+    the flat ones off the roads' middle lines; none near the crowd's waypoints, the places of work or a door; the crowd's ground keeps off the
+    solid ones (their footprints in the town's); instanced: one component a piece"""
+    g = G["gen"]; S = section()
+    P = crowd24_points(); places, _, _, _ = work24_lines()
+    doors = [b["door"] for b in blds()]
+    bad = []
+    by = {}
+    for p in L["pieces"]:
+        by[p["kind"]] = by.get(p["kind"], 0) + 1
+        if p["place"] in (0, 1):
+            why = str(g.clutter24_point_why(p["at"], 5.0, p["place"] == 1))
+            if why: bad.append({"i": p["i"], "kind": p["kind"], "why": why}); continue
+            if S.town_building_at(p["at"]) >= 0: bad.append({"i": p["i"], "kind": p["kind"], "why": "in a building"}); continue
+            near = [k for k in ("stall", "well", "mouth") for q in P.get(k, []) if dist2(q, p["at"]) < p["r"] + 60.0]
+            if near: bad.append({"i": p["i"], "kind": p["kind"], "why": f"near the crowd's {near[0]}"}); continue
+            if any(dist2(w["at"], p["at"]) < p["r"] + 80.0 for w in places): bad.append({"i": p["i"], "kind": p["kind"], "why": "near a place of work"}); continue
+            if any(dist2(d, p["at"]) < 150.0 for d in doors): bad.append({"i": p["i"], "kind": p["kind"], "why": "near a door"}); continue
+        if p["solid"] and p["r"] > 0 and str(g.crowd_point_why24(p["at"], 5.0)) == "":
+            bad.append({"i": p["i"], "kind": p["kind"], "why": "crowd ground on a solid piece"})
+    res["by_kind"] = dict(sorted(by.items()))
+    res["bad"] = bad[:15]; res["bad_n"] = len(bad)
+    res["state"] = L["state"]; res["refused_why"] = dict(sorted(L["refused"].items(), key=lambda kv: -kv[1])[:10])
+    res["components"] = len(L["hisms"]); res["instances"] = sum(h["n"] for h in L["hisms"])
+    res["lines"] = len(L["lines"])
+    res["colliding_pieces"] = sorted(h["piece"] for h in L["hisms"] if h["collide"])
+    # (the components on the square's actor itself: as few as its pieces, not one a thing)
+    try:
+        sq = [a for a in GS.get_all_actors_with_tag(G["w"], "RDClutter24")]
+        res["actor_hisms"] = len(sq[0].get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent)) if sq else -1
+    except Exception as e_:
+        res["actor_hisms"] = str(e_)
+    return not bad
+
+
+def clutter24_crowd_clear(res, L, sec=20.0):
+    """the crowd's members watched: none walks through a solid piece (within its radius less 10 cm)"""
+    solid = [p for p in L["pieces"] if p["solid"] and p["r"] > 0]
+    hits = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        for m in crowd24_members():
+            for p in solid:
+                if dist2(m["at"], p["at"]) < max(p["r"] - 10.0, 5.0): hits.append({"member": m["id"], "kind": p["kind"], "d": round(dist2(m["at"], p["at"]))})
+    res["crowd_through_solids"] = hits[:10]; res["crowd_through_solids_n"] = len(hits)
+    return not hits
+
+
+def step_clutter24():
+    """the list of 2026-12-05, PR 10: "Barrels, crates, sacks, broken baskets, straw and dung on the cobbles, cabbage leaves under the stalls,
+    puddles and a gutter down the middle. Awnings and bunting strung between buildings, laundry lines overhead, signs hanging over doors, banners
+    for market day": Brokenspire's square at noon, High, a market day: the pieces by kind (each of the list's laid), every piece where the rules
+    allow (asked again, and against the crowd's waypoints, the places of work and the doors), the crowd's ground off the solid pieces and no
+    member walking through one over 20 s, instanced (a component a piece), the lines traced clear; Low's pieces among High's and fewer; no
+    banners on a day that is not a market day; the town's containers the same built with rd.Clutter24 0 and 1; a picture"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", 1)
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0); g.set_crowd_setting24(2, False)
+        res["laid"] = g.rebuild_square_life24(); yield from rwait(1.0)
+        Lh = clutter24_lines()
+        rules_ok = clutter24_check(res, Lh, False)
+        need = ["Barrel", "Crate", "Sack", "Basket", "Straw", "Dung", "Puddle", "Gutter", "Leaf", "Banner", "Awning"]
+        res["signs_over_homes"] = res["by_kind"].get("Sign", 0)
+        res["kinds_missing"] = [k for k in need if res["by_kind"].get(k, 0) == 0]
+        res["overhead"] = {"bunting": res["by_kind"].get("Bunting", 0), "laundry": res["by_kind"].get("Laundry", 0), "lines": res["lines"]}
+        sq = place("square")
+        if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        g.rebuild_crowd24(); yield from crowd24_settle(crowd24_state().get("want", 0), 20.0)
+        walk_ok = yield from clutter24_crowd_clear(res, Lh, 20.0)
+        if sq: look_at19(V(sq.x - 1400.0, sq.y - 600.0, 0), V(sq.x, sq.y, 0), -12.0); stop21()
+        yield from rwait(1.0)
+        shot_ = yield from shot_file19("clutter24"); res["shot"] = bool(shot_)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        # ---- Low against High: fewer, and each among High's
+        key = lambda p: (p["kind"], round(p["at"].x / 5.0), round(p["at"].y / 5.0))
+        high = {key(p) for p in Lh["pieces"]}
+        lays0 = clutter24_lines()["state"].get("lays", 0)
+        g.set_crowd_setting24(0, False)
+        t0 = time.time()
+        while time.time() - t0 < 20.0:
+            yield from rwait(0.5)
+            st_ = clutter24_lines()["state"]
+            if st_.get("lays", 0) > lays0 and abs(st_.get("laid_share", -1.0) - st_.get("share", -2.0)) < 0.01: break
+        res["low_relaid_s"] = round(time.time() - t0, 1)
+        Ll = clutter24_lines(); low = {key(p) for p in Ll["pieces"]}
+        res["low_high"] = {"low": len(Ll["pieces"]), "high": len(Lh["pieces"]), "low_not_in_high": len(low - high), "share_low": Ll["state"].get("share")}
+        # ---- no market day: no banners
+        lays0 = clutter24_lines()["state"].get("lays", 0)
+        clutter24_cvar("rd.MarketDay24", 0); g.set_crowd_setting24(2, False)
+        t0 = time.time()
+        while time.time() - t0 < 20.0:
+            yield from rwait(0.5)
+            st_ = clutter24_lines()["state"]
+            if st_.get("lays", 0) > lays0 and not st_.get("market") and abs(st_.get("laid_share", -1.0) - 1.0) < 0.01: break
+        Ln = clutter24_lines(); res["banners_not_market_day"] = sum(1 for p in Ln["pieces"] if p["kind"] == "Banner")
+        clutter24_cvar("rd.MarketDay24", 1)
+        # ---- the town's containers built with the clutter off and on
+        seed0 = G["gi"].get_editor_property("town_seed")
+        clutter24_cvar("rd.Clutter24", 0); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_off = crowd24_containers(); n_off = len(clutter24_lines()["pieces"])
+        clutter24_cvar("rd.Clutter24", 1); G["gen"].rebuild_town(seed0); yield from wait(1.5); refresh(); yield from rwait(1.0); c_on = crowd24_containers(); n_on = len(clutter24_lines()["pieces"])
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on, "pieces_off": n_off, "pieces_on": n_on}
+        lh = res["low_high"]
+        conds = {"rules": rules_ok, "crowd_off_solids": walk_ok, "kinds": not res["kinds_missing"], "lines": res["lines"] >= 1,
+                 "bunting_or_laundry": res["overhead"]["bunting"] + res["overhead"]["laundry"] > 0, "components": 0 < res["components"] <= 45,
+                 "instances": res["instances"] >= res["laid"], "low_fewer": 0 < lh["low"] < lh["high"], "low_among_high": lh["low_not_in_high"] == 0,
+                 "no_banners_off_market": res["banners_not_market_day"] == 0, "containers_same": res["containers"]["same"], "off_none_on_some": n_off == 0 and n_on > 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", -1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result("clutter24", ok and "error" not in res, **res)
+
+
+def step_clutter24h():
+    """the same in Heaven: its own set (bins, bikes, cones, newspaper boxes, boxes by the shops' doors, puddles), none of the medieval set
+    (straw, dung, leaves, the gutter, lines, banners, signs), every piece where the rules allow, a component a piece; the containers the same
+    with rd.Clutter24 0 and 1 (the square laid again: no town rebuilt, Heaven's rule); a picture"""
+    g = G["gen"]; res = {"city_asked": "Heaven"}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24(); ok = False
+    try:
+        yield from to_town("Heaven"); refresh(); g = G["gen"]
+        res["city"] = str(g.get_editor_property("town_name"))
+        g.set_town_hour(12.0); g.set_crowd_setting24(2, False); clutter24_cvar("rd.MarketDay24", 1)
+        clutter24_cvar("rd.Clutter24", 0); g.rebuild_square_life24(); yield from rwait(1.0); c_off = crowd24_containers()
+        clutter24_cvar("rd.Clutter24", 1); res["laid"] = g.rebuild_square_life24(); yield from rwait(1.0); c_on = crowd24_containers()
+        res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
+        L = clutter24_lines()
+        rules_ok = clutter24_check(res, L, True)
+        res["medieval_seen"] = sorted(k for k in res["by_kind"] if k in ("Straw", "Dung", "Leaf", "Cabbage", "Gutter", "Bunting", "Laundry", "Banner", "Sign", "Barrel", "Crate", "Sack", "Basket", "Awning", "Post"))
+        res["kinds_missing"] = [k for k in ("Bin", "Puddle") if res["by_kind"].get(k, 0) == 0]
+        res["modern_kinds"] = sorted(k for k in res["by_kind"] if k in ("Bin", "Bike", "Cone", "NewsBox", "Cardboard", "Puddle"))
+        sq = place("square")
+        if sq: look_at19(V(sq.x - 1400.0, sq.y - 600.0, 0), V(sq.x, sq.y, 0), -12.0); stop21()
+        yield from rwait(1.0)
+        shot_ = yield from shot_file19("clutter24h"); res["shot"] = bool(shot_)
+        conds = {"rules": rules_ok, "no_medieval": not res["medieval_seen"], "kinds": not res["kinds_missing"], "modern_kinds_3": len(res["modern_kinds"]) >= 3,
+                 "components": 0 < res["components"] <= 45, "containers_same": res["containers"]["same"]}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", -1); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result("clutter24h", ok and "error" not in res, **res)
+
+
+AN24_KIND = {0: "hen", 1: "pigeon", 2: "dog", 3: "goat", 4: "cat"}
+
+
+def animals24():
+    out = []
+    for l in G["gen"].get_animals24_lines():
+        q = str(l).split("|")
+        out.append({"i": int(q[0]), "kind": AN24_KIND.get(int(q[1]), q[1]), "state": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "scatters": int(q[6]),
+                    "stalls_seen": int(q[7]), "stall": int(q[8]), "clip": q[9], "hidden": q[10] == "1", "home": V(float(q[11]), float(q[12]), 0), "post": V(float(q[13]), float(q[14]), 0),
+                    "peak": float(q[15]) if len(q) > 15 else 0.0, "her_speed": float(q[16]) if len(q) > 16 else -1.0})
+    return out
+
+
+def animals24_run_at(a, speed, past=150.0):
+    """her moved every frame straight at an animal from 8 m off at a speed (cm/s) until she is past it; the animal's farthest from where it
+    stood, its highest over the ground, its scatters"""
+    i = a["i"]; start = a["at"]
+    d = V(1.0, 0.3, 0.0); n_ = math.hypot(d.x, d.y); d = V(d.x / n_, d.y / n_, 0)
+    her = V(start.x - d.x * 800.0, start.y - d.y * 800.0, 0)
+    put(her, yaw=math.degrees(math.atan2(d.y, d.x)), z=start.z); stop21()
+    yield from rwait(1.0)
+    far = 0.0; top = 0.0; ground = start.z; speeds = []
+    t_last = time.time(); travelled = 0.0
+    while travelled < 800.0 + past:
+        yield
+        t = time.time(); dt = min(t - t_last, 0.5); t_last = t
+        travelled += speed * dt
+        p = V(her.x + d.x * travelled, her.y + d.y * travelled, start.z + 100.0)
+        G["pawn"].set_actor_location(p, False, True)
+        for b in animals24():
+            if b["i"] == i: far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - ground, b["peak"]); speeds.append(round(b["her_speed"]))
+    t0 = time.time()
+    while time.time() - t0 < 3.0:
+        yield from rwait(0.1)
+        for b in animals24():
+            if b["i"] == i: far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - ground, b["peak"])
+    sc = next((b["scatters"] for b in animals24() if b["i"] == i), -1)
+    sp = sorted(speeds)
+    return {"moved_cm": round(far), "rose_cm": round(top), "scatters": sc, "her_speed_read_median": sp[len(sp) // 2] if sp else None, "asked_cm_s": speed}
+
+
+def step_animals24():
+    """the list of 2026-12-05, PR 10: "Animals loose in the square: chickens, pigeons that scatter when she runs through, a dog sniffing at
+    stalls, a goat tied to a post, cats on the walls": Brokenspire's square at noon; its animals by kind; she walks at a hen (100 cm/s: it stays)
+    and runs at another (450 cm/s: it runs off, its distance from where it stood growing past 2.5 m) and at a pigeon (it flies: off 4 m or more,
+    up 1 m or more); the dog watched 60 s (the game's clock x3): two stands or more reached and sniffed at (each sniff by a stand's front); the
+    goat within its rope's reach of its post; the cats on a crate's or barrel's top"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1)
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
+        g.rebuild_square_life24(); yield from rwait(2.0)
+        A = animals24(); res["by_kind"] = {}
+        for a in A: res["by_kind"][a["kind"]] = res["by_kind"].get(a["kind"], 0) + 1
+        res["clips"] = sorted({f"{a['kind']}:{a['clip']}" for a in A})
+        hens = [a for a in A if a["kind"] == "hen"]; pigeons = [a for a in A if a["kind"] == "pigeon"]
+        # ---- walking at a hen: it stays; running at another: it runs off
+        if len(hens) >= 2:
+            res["hen_walked_at"] = yield from animals24_run_at(hens[0], 100.0)
+            yield from rwait(2.0)
+            hens2 = [a for a in animals24() if a["kind"] == "hen" and dist2(a["at"], hens[0]["at"]) > 400.0] or [a for a in animals24() if a["kind"] == "hen"]
+            res["hen_run_at"] = yield from animals24_run_at(hens2[-1], 450.0)
+        if pigeons:
+            res["pigeon_run_at"] = yield from animals24_run_at(pigeons[0], 450.0)
+        # ---- the dog, the goat, the cats over 60 s (x3)
+        sq = place("square")
+        if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        stalls = crowd24_points().get("stall", [])
+        dog_sniffs = []; goat_far = 0.0; cats = []
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 3.0)
+        try:
+            t0 = time.time()
+            while time.time() - t0 < 20.0:
+                yield from rwait(0.5)
+                for a in animals24():
+                    if a["kind"] == "dog" and a["state"] == 1: dog_sniffs.append(round(min((dist2(a["at"], s) for s in stalls), default=-1)))
+                    if a["kind"] == "goat": goat_far = max(goat_far, dist2(a["at"], a["post"]))
+                    if a["kind"] == "cat": cats.append(round(a["at"].z - (section().get_town_lift_at(a["at"]) + section().get_actor_location().z)))
+        finally:
+            unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        A = animals24()
+        dog = next((a for a in A if a["kind"] == "dog"), None)
+        res["dog"] = {"stalls_seen": dog["stalls_seen"] if dog else 0, "sniff_dist_to_a_stand_front_max": max(dog_sniffs) if dog_sniffs else None, "sniffs_seen": len(dog_sniffs)}
+        res["goat_farthest_from_post_cm"] = round(goat_far)
+        res["cats_over_ground_cm"] = sorted(set(cats))[:6]
+        hw, hr, pr = res.get("hen_walked_at", {}), res.get("hen_run_at", {}), res.get("pigeon_run_at", {})
+        conds = {"hens_2": res["by_kind"].get("hen", 0) >= 2, "pigeons_2": res["by_kind"].get("pigeon", 0) >= 2, "dog_1": res["by_kind"].get("dog", 0) == 1,
+                 "hen_walked_at_stays": hw.get("scatters", 1) == 0, "hen_run_at_scatters": hr.get("scatters", 0) >= 1, "hen_ran_2_5m": hr.get("moved_cm", 0) >= 250,
+                 "pigeon_scatters": pr.get("scatters", 0) >= 1, "pigeon_flew_4m": pr.get("moved_cm", 0) >= 400, "pigeon_rose_1m": pr.get("rose_cm", 0) >= 100,
+                 "dog_two_stands": res["dog"]["stalls_seen"] >= 2, "dog_sniffed": res["dog"]["sniffs_seen"] > 0,
+                 "dog_sniffs_at_fronts": (res["dog"]["sniff_dist_to_a_stand_front_max"] if res["dog"]["sniff_dist_to_a_stand_front_max"] is not None else 999) <= 200,
+                 "goat_on_rope": res["by_kind"].get("goat", 0) == 0 or res["goat_farthest_from_post_cm"] <= 170, "cats_up": all(c >= 40 for c in res["cats_over_ground_cm"])}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("animals24", ok and "error" not in res, **res)
+
+
+SQL24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant", "bx", "by", "bz"]
+
+
+def square_life24_sound():
+    q = str(G["gen"].get_square_life_sound24()).split("|"); out = {}
+    for k, v in zip(SQL24_KEYS, q):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def sound24_windows(path, win=0.1):
+    """the recording's level in windows (dB of each window's RMS, all channels)"""
+    import wave, array
+    w_ = wave.open(path, "rb"); ch = w_.getnchannels(); sr = w_.getframerate(); data = array.array("h", w_.readframes(w_.getnframes())); w_.close()
+    n = int(sr * win) * ch; out = []
+    for i in range(0, len(data) - n, n):
+        s = 0.0
+        for v in data[i:i + n]: s += float(v) * v
+        out.append(round(20 * math.log10(max(math.sqrt(s / n) / 32768.0, 1e-6)), 1))
+    return out
+
+
+def step_sound24():
+    """the list of 2026-12-05, PR 10: "a loud crowd murmur bed that rises with the number of people near the player; hawkers' calls from each
+    stall by trade, positioned in 3D; the smith's hammer, a bell ...": measured in the device's output (nobody hears a test), every other set
+    silent, the music off, in Brokenspire's square at noon: the bed recorded with the crowd (Medium) round her and with no crowd (rd.Crowd24 0):
+    3 dB louder or more; a hawker's call forced at the stand nearest her (she at its buyers' place) against the moment before it: 8 dB or more; the
+    bell forced: 8 dB or more; the hawkers' own calls counted over 30 s beside a stand (every 3 to 6 s): two or more"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    lms = unreal.find_object(None, "/Script/UnrealEd.Default__LevelEditorMiscSettings"); bg0 = lms.get_editor_property("bAllowBackgroundAudio")
+    mv0 = g.get_editor_property("music_volume"); he0 = g.get_editor_property("hawk_every24")
+    vols = {str(k_): v_.volume for k_, v_ in g.get_editor_property("sounds").items()}
+    # (5.9's StopRecordingOutput writes only under Saved/BouncedWavFiles and takes a path relative to it: v26 gave the full path and the log
+    # said "Refusing to write wav file ... the path must be relative to the bounce folder")
+    out_rel = f"BSSquare24/{TAG}"
+    out = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "BouncedWavFiles", "BSSquare24", TAG); os.makedirs(out, exist_ok=True)
+    keep = []
+    def only(prefixes):
+        snd = g.get_editor_property("sounds")
+        for k_ in list(snd.keys()):
+            st_ = snd[k_]; st_.volume = vols[str(k_)] if (prefixes is None or str(k_).startswith(prefixes)) else 0.0; snd[k_] = st_
+        g.set_editor_property("sounds", snd)
+    def rec(name, sec=4.0, force=None, at=1.0):
+        # (heaven22_sound's way, which records under -Light: start (4.5 s), play on, stop, 0.8 s, then the file opened until it can be; v25 wrote
+        # none of three: what the device and the generator say is kept with each)
+        p_ = os.path.join(out, name + ".wav")
+        diag = {"listener": str(g.describe_listener()), "sound_volume": g.get_editor_property("sound_volume"),
+                "user_volumes": [round(g.get_user_volume(i_), 2) for i_ in range(4)], "keep_playing": [bool(k_.is_playing()) for k_ in keep if k_]}
+        def heard_at():
+            import re as re_
+            m_ = re_.search(r"attenuation point \((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)", str(g.describe_listener()))
+            return V(float(m_.group(1)), float(m_.group(2)), float(m_.group(3))) if m_ else None
+        t0 = time.time()
+        while time.time() - t0 < 15.0:
+            hp_ = heard_at()
+            if hp_ is not None and dist2(hp_, G["pawn"].get_actor_location()) < 300.0: break
+            yield from rwait(0.25)
+        hp_ = heard_at(); diag["listener_to_her_cm"] = round(dist2(hp_, G["pawn"].get_actor_location())) if hp_ is not None else None
+        playing = [str(x_) for x_ in g.get_playing_sounds24()]
+        diag["playing_before_hush"] = playing[:20]; diag["playing_n"] = len(playing)
+        diag["hushed"] = g.hush_other_sounds24(True, keep[0] if keep else None); yield from rwait(0.6)
+        diag["still_playing"] = [str(x_) for x_ in g.get_playing_sounds24() if not str(x_).endswith("|1")][:12]
+        g.start_recording_output(sec + 0.5); t0 = time.time(); fired = None
+        while time.time() - t0 < sec:
+            yield from rwait(0.05)
+            if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_life_sound24(force))
+        g.stop_recording_output(out_rel, name); yield from rwait(0.8)
+        g.hush_other_sounds24(False, None)
+        t0 = time.time(); found = False
+        while time.time() - t0 < 8.0:
+            try:
+                with open(p_, "rb"): found = True; break
+            except OSError: yield
+        diag["files_in_out"] = sorted(os.listdir(out))[-6:] if os.path.isdir(out) else []
+        res.setdefault("recordings", {})[name] = diag
+        if not found:
+            res.setdefault("missing_recordings", []).append(p_)
+            return [], fired
+        return sound24_windows(p_), fired
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        lms.set_editor_property("bAllowBackgroundAudio", True); unreal.RDDungeonGenerator.set_unfocused_volume(1.0)
+        g.set_editor_property("music_volume", 0.0)
+        clutter24_cvar("rd.SquareSound24", 1); clutter24_cvar("rd.Crowd24", 1)
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0); g.set_crowd_setting24(1, False)
+        g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))          # (no hawker on its own while the bed and the bell are measured)
+        res["sets"] = {k: k in vols for k in ("Town.Crowd24", "Town.Bell", "Town.Hammer24", "Town.Bark24", "Town.Laugh24", "Town.Argue24", "Town.Cart24", "Town.Hawk24.Food", "Heaven.Hawk24.Food")}
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        g.rebuild_square_life24(); g.rebuild_crowd24()
+        res["crowd_wait"] = yield from crowd24_ready(g.get_editor_property("crowd_counts24").y, 60.0)
+        yield from rwait(3.0)
+        # ---- the bed: the crowd round her, then none
+        # (the quiet loop that keeps the submix processed: one of the bed's own files at 1 %, the same in both readings)
+        cw = g.get_editor_property("sounds").get(unreal.Name("Town.Crowd24"))
+        if cw and len(cw.sounds) > 0: keep.append(GS.spawn_sound2d(G["w"], cw.sounds[0], 0.01, 1.0, 0.0, None, False, False))
+        only(("Town.Crowd24",)); yield from rwait(3.0)
+        s_on = square_life24_sound(); w_on, _ = yield from rec("bed_on")
+        clutter24_cvar("rd.Crowd24", 0); yield from rwait(4.0)
+        s_off = square_life24_sound(); w_off, _ = yield from rec("bed_off")
+        clutter24_cvar("rd.Crowd24", 1)
+        med = lambda xs: sorted(xs)[len(xs) // 2] if xs else -120.0
+        res["bed"] = {"near_on": s_on.get("near"), "target_on": s_on.get("bed_target"), "near_off": s_off.get("near"), "target_off": s_off.get("bed_target"),
+                      "db_on": med(w_on), "db_off": med(w_off), "rise_db": round(med(w_on) - med(w_off), 1)}
+        # ---- a hawker: 4 m before the nearest stand's front, its call forced
+        only(("Town.Hawk24.", "Heaven.Hawk24."))
+        hk = [str(x_).split("|") for x_ in g.get_square_life_hawks24()]
+        hk = [h_ for h_ in hk if h_[8] == "0"]
+        res["hawk_stands"] = len(hk)
+        if hk:
+            h0 = min(hk, key=lambda h_: math.hypot(float(h_[5]) - sq.x, float(h_[6]) - sq.y))
+            hx, hy = float(h0[2]), float(h0[3])
+            fv0 = g.get_editor_property("fire_loop_voices"); g.set_editor_property("fire_loop_voices", 0)
+            put(V(float(h0[5]), float(h0[6]), 0), yaw=math.degrees(math.atan2(hy - float(h0[6]), hx - float(h0[5]))), z=float(h0[7])); stop21(); yield from rwait(4.0)
+            w_h, fired = yield from rec("hawk", 4.0, "hawk" + h0[0], 1.0)
+            res["hawk_chosen"] = {"set": h0[1], "stand_to_her_cm": round(dist2(V(hx, hy, 0), G["pawn"].get_actor_location()))}
+            g.set_editor_property("fire_loop_voices", fv0)
+            base = med(w_h[:8]); peak = max(w_h[10:]) if len(w_h) > 10 else -120.0
+            s_ = square_life24_sound()
+            res["hawk"] = {"fired": fired, "set": s_.get("last_hawk"), "stand_to_her_cm": round(dist2(V(hx, hy, 0), G["pawn"].get_actor_location())),
+                           "db_before": base, "db_peak": peak, "rise_db": round(peak - base, 1)}
+            # (their own calls, every 3 to 6 s, over 30 s beside the stand)
+            g.set_editor_property("hawk_every24", unreal.Vector2D(3.0, 6.0))
+            n0 = square_life24_sound().get("hawks", 0); yield from rwait(30.0); res["hawks_30s"] = square_life24_sound().get("hawks", 0) - n0
+            g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))
+        # ---- the bell, forced
+        # (as the hawker: the fires' loops off and she 3 m from the bell (v28: its 7.1 dB over a -26.8 dB floor at the hawker's stand))
+        only(("Town.Bell",)); sb_ = square_life24_sound(); fvb = g.get_editor_property("fire_loop_voices"); g.set_editor_property("fire_loop_voices", 0)
+        bx, by_ = float(sb_.get("bx", sq.x)), float(sb_.get("by", sq.y))
+        d_ = V(sq.x - bx, sq.y - by_, 0); n_ = math.hypot(d_.x, d_.y) or 1.0
+        if n_ < 50.0: d_ = V(1.0, 0.0, 0.0); n_ = 1.0
+        put(V(bx + d_.x / n_ * 300.0, by_ + d_.y / n_ * 300.0, 0), yaw=math.degrees(math.atan2(-d_.y, -d_.x)), z=0.0); stop21(); yield from rwait(4.0)
+        w_b, fired_b = yield from rec("bell", 4.0, "bell", 1.0)
+        g.set_editor_property("fire_loop_voices", fvb)
+        res["bell_stand_cm"] = round(dist2(V(bx, by_, 0), G["pawn"].get_actor_location()))
+        base_b = med(w_b[:8]); peak_b = max(w_b[10:]) if len(w_b) > 10 else -120.0
+        res["bell"] = {"fired": fired_b, "db_before": base_b, "db_peak": peak_b, "rise_db": round(peak_b - base_b, 1)}
+        # ---- the others played (counted, not measured): hammer, cart, bark, laugh, argue
+        only(None)
+        res["forced_others"] = {w_: bool(g.force_square_life_sound24(w_)) for w_ in ("hammer", "cart", "bark", "laugh", "argue")}
+        res["state"] = square_life24_sound()
+        b, h, bl = res["bed"], res.get("hawk", {}), res["bell"]
+        conds = {"sets": all(res["sets"].values()), "recorded": not res.get("missing_recordings"), "world_ticking": res.get("world_wait", {}).get("ok", False),
+                 "listener_at_her": all((r_.get("listener_to_her_cm") is not None and r_["listener_to_her_cm"] < 300) for r_ in res.get("recordings", {}).values()), "bed_rise_3db": b["rise_db"] >= 3.0,
+                 "bed_members_near": (b["near_on"] or 0) > 0, "bed_off_target_0": b["target_off"] == 0, "hawk_fired": bool(h.get("fired")),
+                 "hawk_rise_8db": h.get("rise_db", 0) >= 8.0, "hawks_30s_2": res.get("hawks_30s", 0) >= 2, "bell_fired": bool(bl["fired"]),
+                 "bell_rise_8db": bl["rise_db"] >= 8.0, "others_played": all(res["forced_others"].values())}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        try: only(None)
+        except Exception: pass
+        for k_ in keep:
+            try: k_.stop()
+            except Exception: pass
+        clutter24_cvar("rd.Crowd24", 1); clutter24_cvar("rd.SquareSound24", 1)
+        g.set_editor_property("hawk_every24", he0); g.set_editor_property("music_volume", mv0); lms.set_editor_property("bAllowBackgroundAudio", bg0)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("sound24", ok and "error" not in res, **res)
+
+
+STEPS.update({"clutter24": step_clutter24, "clutter24h": step_clutter24h, "animals24": step_animals24, "sound24": step_sound24})
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 8: things happening
 def sq24():
     """the square's state from the generator's lines (RDList24h.cpp's ARDSquare24::Lines)"""

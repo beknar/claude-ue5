@@ -63,6 +63,20 @@
         folder first, old users moved); every crowd look on that skeleton given them (CrowdLooks24's SackCarry, LeadWalk: run it again after
         963 crowd, which writes the looks anew); the things held (TownProps Shop24.Sack, Shop24.Basket, Shop24.Bag hung from the palm as the
         bucket, Shop24.Shoulder on the sack's socket) from the shop pieces' meshes; ShopLeadFist24 from LeadWalk's lead_fist_root. After shop.
+    963_squares24.py clutter    PR 10, the squares' clutter on brokenspire (SourceArt/list24/clutter24.json; C++ RD/RDList24j.cpp): the packs'
+        pieces as "Town.Clutter24.<name>" / "Heaven.Clutter24.<name>" (the first of a piece's paths that exists, else the first static mesh the
+        asset registry finds whose name matches its "find", said; turned so its "front" is +X, its box's middle on the origin, its floor on z 0,
+        scaled to its "height"; a colliding piece with no simple collision given a box), the made pieces (a rope, the pennants, the laundry's
+        cloths, a puddle, dung, the gutter's strip, a leaf, the goat's post: Geometry Script meshes under /Game/RandomDungeon/Clutter24/Meshes,
+        built already turned, in instances of M_C24_Color; made once: a mesh or material that exists is kept, a changed shape takes a new name),
+        and the animals' looks (SquareMats24: "Pigeon", the farm hen's texture grey-blue, M_C24_Pigeon). Each piece's mesh, size and how it
+        was found printed. Then 869 (the new meshes' and materials' usage for a packaged game).
+    963_squares24.py clutter_lineup <dir>   every clutter piece pictured alone in its base colour from its front (+X) and from a three-quarter
+        view, six a picture (cl24_<batch>_front.png, cl24_<batch>_q.png), on the scratch level (saved empty after); the report names them.
+    963_squares24.py sounds     PR 10, the squares' sounds onto brokenspire's Sounds: SourceArt/list24/audio_square (rdc_sound_prep.py
+        SourceArt/list24/sounds24.json SourceArt/list24/audio_square: the crowd's bed, the hammer, the bell, the dog, laughter, an angry word) and
+        SourceArt/list24/audio_voices (voices24.py: the hawkers by trade, the quarrels, the cart) imported under /Game/RandomDungeon/Audio/Square24,
+        a key's files from both folders in one set, each set's volume, pitch, radius and falloff from sounds24.json (the loops 2D and looping).
 Run on the editor with any level open (it opens brokenspire and the scratch level)."""
 import unreal, sys, os, json, math, gc, re, zlib
 
@@ -1259,10 +1273,310 @@ def give_shop_looks(g, clips):
     return n, len(looks)
 
 
+# ================================================================================================ PR 10: the clutter
+CL = "/Game/RandomDungeon/Clutter24"
+CLM = CL + "/Meshes"
+CJ = os.path.join(SA, "list24", "clutter24.json")
+MEL_YAW = {"+x": 0.0, "-x": 180.0, "+y": -90.0, "-y": 90.0}
+_REG = None
+
+
+def registry_meshes():
+    """every static mesh under /Game as (name, path): read once (967's)"""
+    global _REG
+    if _REG is None:
+        ar = unreal.AssetRegistryHelpers.get_asset_registry()
+        f = unreal.ARFilter(class_paths=[unreal.TopLevelAssetPath("/Script/Engine", "StaticMesh")], package_paths=["/Game"], recursive_paths=True)
+        _REG = sorted((str(a.asset_name), str(a.package_name)) for a in ar.get_assets(f))
+    return _REG
+
+
+def find_mesh(entry):
+    """the first of the paths that exists, else the first registry mesh matching 'find' (967's); (mesh, how)"""
+    for p in entry.get("paths", []):
+        if eal.does_asset_exist(p):
+            m = unreal.load_asset(p)
+            if isinstance(m, unreal.StaticMesh): return m, "path"
+    if entry.get("find"):
+        rx = re.compile(entry["find"])
+        for n, p in registry_meshes():
+            if rx.search(n) and not p.startswith("/Game/RandomDungeon"):
+                m = unreal.load_asset(p)
+                if isinstance(m, unreal.StaticMesh): return m, f"found by '{entry['find']}'"
+    return None, "none"
+
+
+def pack_piece(mesh, e):
+    """967's make_piece: its front turned to +X (its long side along the axis asked), the turned box's middle on the origin, its floor on z 0,
+    scaled to its height (uniform); Rotator by name"""
+    b = mesh.get_bounding_box()
+    sx, sy, sz = b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z
+    yaw = MEL_YAW[e.get("front", "+x")]
+    turned_long_y = (sx > sy * 1.15) == (yaw % 180 != 0)
+    if e.get("long") == "y" and not turned_long_y and max(sx, sy) > min(sx, sy) * 1.15: yaw += 90.0
+    if e.get("long") == "x" and turned_long_y and max(sx, sy) > min(sx, sy) * 1.15: yaw += 90.0
+    s = float(e["height"]) / sz if e.get("height") and sz > 1.0 else 1.0
+    q = yaw % 180 != 0
+    cx, cy = (b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    mid = unreal.Vector((cx * ca - cy * sa) * s, (cx * sa + cy * ca) * s, 0.0)
+    p = unreal.RDPiece(); p.mesh = mesh
+    p.adjust = unreal.Transform(location=unreal.Vector(-mid.x, -mid.y, -b.min.z * s), rotation=unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw)), scale=unreal.Vector(s, s, s))
+    p.size = unreal.Vector((sy if q else sx) * s, (sx if q else sy) * s, sz * s)
+    p.collision = bool(e.get("collision", True))
+    return p, yaw, s
+
+
+def colour_master():
+    """M_C24_Color: a two-sided lit colour (Color, Roughness, Specular), used with instanced meshes; made once"""
+    path = f"{CL}/M_C24_Color"
+    if eal.does_asset_exist(path): return unreal.load_asset(path)
+    folder(CL)
+    m = unreal.AssetToolsHelpers.get_asset_tools().create_asset("M_C24_Color", CL, unreal.Material, unreal.MaterialFactoryNew())
+    c = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -500, 0)
+    c.set_editor_property("parameter_name", "Color"); c.set_editor_property("default_value", unreal.LinearColor(0.5, 0.5, 0.5, 1.0))
+    r = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -500, 220)
+    r.set_editor_property("parameter_name", "Roughness"); r.set_editor_property("default_value", 0.8)
+    s = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -500, 320)
+    s.set_editor_property("parameter_name", "Specular"); s.set_editor_property("default_value", 0.3)
+    MEL.connect_material_property(c, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    MEL.connect_material_property(s, "", unreal.MaterialProperty.MP_SPECULAR)
+    m.set_editor_property("two_sided", True)
+    for flag in ("used_with_instanced_static_meshes", "used_with_skeletal_mesh"):
+        try: m.set_editor_property(flag, True)
+        except Exception: pass
+    unreal.log("RD963 M_C24_Color: the final compile follows (a 'Failed to compile' before this line is a half-built state)")
+    MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    REPORT.append("clutter: M_C24_Color made")
+    return m
+
+
+def colour_mi(name, rgb, rough, master):
+    path = f"{CL}/MI_C24_{name}"
+    if eal.does_asset_exist(path): mi = unreal.load_asset(path)
+    else: mi = unreal.AssetToolsHelpers.get_asset_tools().create_asset(f"MI_C24_{name}", CL, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    MEL.set_material_instance_parent(mi, master)
+    MEL.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
+    MEL.set_material_instance_scalar_parameter_value(mi, "Roughness", float(rough))
+    MEL.set_material_instance_scalar_parameter_value(mi, "Specular", 0.5 if rough < 0.4 else 0.3)
+    eal.save_loaded_asset(mi, False)
+    return mi
+
+
+def made_mesh(name, spec):
+    """a Geometry Script mesh built already turned (its Adjust the identity); made once (a mesh the level uses is never deleted)"""
+    path = f"{CLM}/SM_C24_{name.split('_')[0] if spec['shape'] in ('pennant', 'cloth') else name}"
+    if eal.does_asset_exist(path): return unreal.load_asset(path), "kept"
+    folder(CLM)
+    P = unreal.GeometryScript_Primitives; O = unreal.GeometryScriptPrimitiveOriginMode
+    dm = unreal.DynamicMesh(); po = unreal.GeometryScriptPrimitiveOptions()
+    T = lambda loc=(0, 0, 0), roll=0.0, pitch=0.0: unreal.Transform(location=unreal.Vector(*loc), rotation=unreal.Rotator(roll=roll, pitch=pitch, yaw=0.0), scale=unreal.Vector(1, 1, 1))
+    def prim(*names):
+        """the first of these Geometry Script primitives this engine has (5.9: append_simple_extrude_polygon, not ..._extruded_...)"""
+        for n_ in names:
+            if hasattr(P, n_): return getattr(P, n_)
+        raise AssertionError(f"963 clutter: no {names} in GeometryScript_Primitives (it has {[x for x in dir(P) if x.startswith('append')]})")
+    sh = spec["shape"]
+    if sh == "rope": prim("append_cylinder")(dm, po, T(pitch=-90.0), 1.2, 100.0, 6, 0, True, O.BASE)                       # (along +X, 0 to 100)
+    elif sh == "pennant": prim("append_simple_extrude_polygon", "append_simple_extruded_polygon")(dm, po, T(roll=90.0), [unreal.Vector2D(-12, 0), unreal.Vector2D(12, 0), unreal.Vector2D(0, -30)], 0.4, 0, True, O.CENTER)
+    elif sh == "cloth": prim("append_box")(dm, po, T(loc=(0, 0, -100)), 100.0, 0.6, 100.0, 0, 0, 0, O.BASE)                 # (hangs from z 0)
+    elif sh == "puddle": prim("append_cylinder")(dm, po, T(), 50.0, 0.4, 24, 0, True, O.BASE)
+    elif sh == "dung": prim("append_sphere_lat_long")(dm, po, T(loc=(0, 0, 10)), 10.0, 6, 8, O.CENTER)
+    elif sh == "gutter": prim("append_box")(dm, po, T(), 100.0, 32.0, 1.2, 0, 0, 0, O.BASE)
+    elif sh == "leaf": prim("append_cylinder")(dm, po, T(), 9.0, 0.3, 10, 0, True, O.BASE)
+    elif sh == "post": prim("append_cylinder")(dm, po, T(), 7.0, 110.0, 10, 0, True, O.BASE)
+    else: raise AssertionError(f"963 clutter: no shape {sh}")
+    no = unreal.GeometryScriptCreateNewStaticMeshAssetOptions()
+    no.set_editor_property("enable_nanite", False); no.set_editor_property("enable_collision", bool(spec.get("collision", False)))
+    r = unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm, path, no)
+    sm = out_of(r, unreal.StaticMesh)
+    assert sm, ("963 clutter: no mesh made", path, r)
+    if spec.get("collision"):
+        sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        if sms.get_simple_collision_count(sm) == 0: sms.add_simple_collisions(sm, unreal.ScriptCollisionShapeType.BOX)
+    eal.save_loaded_asset(sm, False)
+    return sm, "made"
+
+
+def pigeon_material(spec):
+    """M_C24_Pigeon: the hen's texture desaturated and tinted grey-blue (no pigeon in the packs); made once"""
+    path = f"{CL}/M_C24_Pigeon"
+    if eal.does_asset_exist(path): return unreal.load_asset(path)
+    folder(CL)
+    m = unreal.AssetToolsHelpers.get_asset_tools().create_asset("M_C24_Pigeon", CL, unreal.Material, unreal.MaterialFactoryNew())
+    tint = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -500, 200)
+    tint.set_editor_property("parameter_name", "Tint"); t = spec["tint"]; tint.set_editor_property("default_value", unreal.LinearColor(t[0], t[1], t[2], 1.0))
+    tex = unreal.load_asset(spec["texture"]) if eal.does_asset_exist(spec["texture"]) else None
+    mul = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -150, 0)
+    if tex:
+        ts = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -800, 0); ts.set_editor_property("texture", tex)
+        de = MEL.create_material_expression(m, unreal.MaterialExpressionDesaturation, -500, 0)
+        MEL.connect_material_expressions(ts, "RGB", de, "")
+        gain = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -320, 0)
+        gain.set_editor_property("const_b", float(spec.get("gain", 1.0)))
+        MEL.connect_material_expressions(de, "", gain, "A")
+        MEL.connect_material_expressions(gain, "", mul, "A")
+    else:
+        mul.set_editor_property("const_a", 0.6)
+        REPORT.append(f"clutter: the pigeon's look: no texture {spec['texture']}: a plain grey-blue")
+    MEL.connect_material_expressions(tint, "", mul, "B")
+    MEL.connect_material_property(mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    rough = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -150, 200); rough.set_editor_property("r", 0.75)
+    MEL.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    try: m.set_editor_property("used_with_skeletal_mesh", True)
+    except Exception: pass
+    unreal.log("RD963 M_C24_Pigeon: the final compile follows")
+    MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    return m
+
+
+def clutter():
+    CJD = json.load(open(CJ, encoding="utf-8"))
+    master = colour_master()
+    mis = {k: colour_mi(k, v, CJD.get("rough", {}).get(k, 0.85), master) for k, v in CJD["colours"].items()}
+    pig = pigeon_material(CJD["tints"]["Pigeon"])
+    g = generator()
+    pcs = g.get_editor_property("pieces")
+    sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    made = []
+    # ---- the packs' pieces
+    for name, e in CJD["pieces"].items():
+        mesh, how = find_mesh(e)
+        if not mesh: REPORT.append(f"clutter: {name}: NO MESH (paths {e.get('paths')}, find '{e.get('find')}')"); continue
+        p, yaw, s = pack_piece(mesh, e)
+        if p.collision:
+            try:
+                if sms.get_simple_collision_count(mesh) == 0:
+                    sms.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX); eal.save_loaded_asset(mesh)
+                    REPORT.append(f"clutter: {name}: {mesh.get_name()} had no simple collision: a box added")
+            except Exception as ex:
+                REPORT.append(f"clutter: {name}: collision not read ({ex})")
+        pcs[unreal.Name(name)] = p; made.append(name)
+        REPORT.append(f"clutter: {name} <- {apath(mesh)} ({how}) turned {yaw:.0f}, x{s:.2f}, size {round(p.size.x)} x {round(p.size.y)} x {round(p.size.z)}, collision {p.collision}")
+    # ---- the made pieces (the identity Adjust: built turned)
+    for name, spec in CJD["made"].items():
+        sm, how = made_mesh(name, spec)
+        p = unreal.RDPiece(); p.mesh = sm; p.adjust = unreal.Transform()
+        sz = spec["size"]; p.size = unreal.Vector(float(sz[0]), float(sz[1]), float(sz[2]))
+        p.collision = bool(spec.get("collision", False)); p.material = mis[spec["colour"]]
+        for pre in (("Town.Clutter24.", "Heaven.Clutter24.") if spec.get("heaven") else ("Town.Clutter24.",)):
+            pcs[unreal.Name(pre + name)] = p; made.append(pre + name)
+        REPORT.append(f"clutter: {name} <- {apath(sm)} ({how}) in MI_C24_{spec['colour']}")
+    g.set_editor_property("pieces", pcs)
+    got = g.get_editor_property("pieces")
+    for name in made:
+        q = got.get(unreal.Name(name))
+        assert q and q.mesh, f"963 clutter: {name} not on brokenspire after writing"
+    # ---- the animals' looks
+    sm_ = g.get_editor_property("square_life_mats24"); sm_[unreal.Name("Pigeon")] = pig; g.set_editor_property("square_life_mats24", sm_)
+    # (what the animals are made of: said, so a missing kind is seen here)
+    ta = [str(a.get_editor_property("name")) for a in g.get_editor_property("town_animals")]
+    wf = [str(a.get_editor_property("name")) for a in g.get_editor_property("wild_fauna")]
+    REPORT.append(f"clutter: the animals from TownAnimals {[n for n in ta if n.startswith(('Chicken', 'Goat'))]} and WildFauna {[n for n in wf if n in ('Wolf', 'Squirrel')]}"
+                  " (hens; pigeons the hen small and grey-blue; the dog the wolf small; cats the squirrel: no pigeon, medieval dog or cat in the packs)")
+    if "Town.Sign" not in [str(k) for k in got.keys()]: REPORT.append("clutter: no Town.Sign piece: the homes get no hanging sign")
+    g.modify(); les.save_current_level()
+    REPORT.append(f"clutter: {len(made)} pieces written on brokenspire; then 869")
+    del g, pcs, got, sm_
+
+
+def clutter_lineup():
+    out = PICS; assert out, "963 clutter_lineup <dir>"
+    os.makedirs(out, exist_ok=True)
+    CJD = json.load(open(CJ, encoding="utf-8"))
+    names = list(CJD["pieces"]) + [f"Town.Clutter24.{n}" for n in CJD["made"]]
+    g = generator(); pcs = g.get_editor_property("pieces"); rows = []
+    for name in names:
+        q = pcs.get(unreal.Name(name))
+        if q and q.mesh: rows.append((name, q.mesh, q.adjust, q.size, q.material))
+    del g, pcs
+    on_scratch(); world = ues.get_editor_world()
+    try:
+        for b0 in range(0, len(rows), 6):
+            batch = rows[b0:b0 + 6]; acts = []
+            try:
+                for i, (name, mesh, adj, size, mat) in enumerate(batch):
+                    at = O + unreal.Vector(0.0, (i - (len(batch) - 1) * 0.5) * 220.0, 0.0)
+                    t = unreal.MathLibrary.compose_transforms(adj, unreal.Transform(location=at))
+                    a = eas.spawn_actor_from_class(unreal.StaticMeshActor, t.translation, t.rotation.rotator())
+                    a.set_actor_scale3d(t.scale3d); a.static_mesh_component.set_static_mesh(mesh)
+                    if mat: a.static_mesh_component.set_material(0, mat)
+                    acts.append(a)
+                for view, loc, rot in (("front", unreal.Vector(700.0, 0.0, 120.0), unreal.Rotator(roll=0, pitch=-8.0, yaw=180.0)),
+                                       ("q", unreal.Vector(520.0, 520.0, 260.0), unreal.Rotator(roll=0, pitch=-22.0, yaw=-135.0))):
+                    cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, O + loc, rot)
+                    try:
+                        comp = cam.capture_component2d
+                        rt = unreal.RenderingLibrary.create_render_target2d(world, 1600, 600, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+                        comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
+                        comp.fov_angle = 90.0; comp.capture_every_frame = False; comp.capture_on_movement = False
+                        comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
+                        for x in acts: comp.show_only_actor_components(x)
+                        for _ in range(3): comp.capture_scene()
+                        unreal.RenderingLibrary.export_render_target(world, rt, out, f"cl24_{b0 // 6:02d}_{view}.png")
+                    finally:
+                        eas.destroy_actor(cam)
+                REPORT.append(f"clutter_lineup: cl24_{b0 // 6:02d}_front/q.png (left to right as seen from the front): " + ", ".join(
+                    f"{n} ({round(s.x)}x{round(s.y)}x{round(s.z)})" for n, _, _, s, _ in reversed(batch)))
+            finally:
+                for x in acts: eas.destroy_actor(x)
+    finally:
+        for a in eas.get_all_level_actors():
+            if isinstance(a, (unreal.StaticMeshActor, unreal.SceneCapture2D)) and a.get_actor_location().z > 250000.0: eas.destroy_actor(a)
+        les.save_current_level()
+    REPORT.append(f"clutter_lineup: {len(rows)} pieces pictured into {out}")
+
+
+# ================================================================================================ PR 10: the sounds
+def sounds():
+    SJ = json.load(open(os.path.join(SA, "list24", "sounds24.json"), encoding="utf-8"))
+    dirs = [os.path.join(SA, "list24", "audio_square"), os.path.join(SA, "list24", "audio_voices")]
+    for d in dirs: assert os.path.exists(os.path.join(d, "index.json")), f"963 sounds: no {d}/index.json (rdc_sound_prep.py SourceArt/list24/sounds24.json SourceArt/list24/audio_square; voices24.py)"
+    dest = "/Game/RandomDungeon/Audio/Square24"
+    folder(dest)
+    AT = unreal.AssetToolsHelpers.get_asset_tools()
+    # (each key's spec: the library's set, the voiced kind (hawk, argue), the made set)
+    def spec_of(key):
+        if key in SJ["sets"]: return SJ["sets"][key]
+        if key in SJ.get("made", {}): return SJ["made"][key]
+        return SJ["voiced"]["argue" if key.startswith("Town.Argue") else "hawk"]
+    waves = {}
+    for d in dirs:
+        I = json.load(open(os.path.join(d, "index.json"), encoding="utf-8"))
+        for key, e in I.items():
+            loop = bool(spec_of(key).get("loop", False))
+            for f in e["files"]:
+                t = unreal.AssetImportTask(); t.set_editor_property("filename", os.path.join(d, f)); t.set_editor_property("destination_path", dest)
+                t.set_editor_property("destination_name", "SW_" + f[:-4]); t.set_editor_property("replace_existing", True); t.set_editor_property("automated", True)
+                AT.import_asset_tasks([t])
+                w = unreal.load_asset(f"{dest}/SW_{f[:-4]}")
+                if w: w.set_editor_property("looping", loop); eal.save_loaded_asset(w, False); waves.setdefault(key, []).append(w)
+    g = generator()
+    snd = g.get_editor_property("sounds"); n = 0
+    for key, ws in sorted(waves.items()):
+        sp = spec_of(key)
+        s = unreal.RDSoundSet(); s.set_editor_property("sounds", ws)
+        s.set_editor_property("volume", float(sp.get("volume", 1.0))); s.set_editor_property("pitch", float(sp.get("pitch", 1.0)))
+        s.set_editor_property("pitch_variation", float(sp.get("pitch_var", 0.05))); s.set_editor_property("inner_radius", float(sp.get("inner", 200.0)))
+        s.set_editor_property("falloff_distance", float(sp.get("falloff", 2500.0))); s.set_editor_property("b2d", bool(sp.get("loop", False)))
+        snd[unreal.Name(key)] = s; n += len(ws)
+        REPORT.append(f"sounds: {key}: {len(ws)} files{' (a 2D loop)' if sp.get('loop') else ''}")
+    g.set_editor_property("sounds", snd)
+    g.modify(); les.save_current_level()
+    want = ["Town.Crowd24", "Town.Hammer24", "Town.Bell", "Town.Bark24", "Town.Laugh24", "Town.Argue24", "Town.Cart24", "Town.Hawk24.Food", "Heaven.Hawk24.Food", "Town.Hawk24.Fish"]
+    missing = [k for k in want if k not in waves]
+    REPORT.append(f"sounds: {len(waves)} sets, {n} files on brokenspire's Sounds{'; MISSING ' + str(missing) if missing else ''}; no baby (none in the library)")
+    del g, snd
+
+
 try:
     for part in ARGS:
         if part == "crowd": crowd()
         elif part == "lineup": lineup()
+        elif part == "clutter": clutter()
+        elif part == "clutter_lineup": clutter_lineup()
+        elif part == "sounds": sounds()
         elif part == "lineupshoot": lineupshoot()
         elif part == "events": events()
         elif part == "events_lineup": events_lineup()
