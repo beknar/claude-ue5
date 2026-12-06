@@ -723,7 +723,7 @@ The list's other changes reach every town: a keeper spoken to turns back to its 
 - **Sound** (`rd.SquareSound24`): a crowd murmur by the members near her, hawkers' calls by trade at the stands (voiced by Piper and the Windows voices), the crier's bell, the nearest smithy's hammer within 40 m, the cart, barks, laughs and arguments. No baby's cry: the library has none.
 - Measured (`884 clutter24`, `clutter24h`, `animals24`, `sound24`, round v32d): 558 pieces in Brokenspire, Low 230 of them; 3 bunting lines; no banners on an ordinary day; Heaven 25 modern pieces and no medieval one. The hens held at her walk (100 cm/s) and scattered at her run (444); a pigeon rose 3.2 m; the dog sniffed at 3 stands; the goat kept within 120 cm of its post; the cats 88 to 95 cm up. Recorded with the world's other sounds paused (the floor at -67 dB): the murmur +41.7 dB with 62 members near, a hawker at 3.75 m +43.2 dB, the bell at 3 m +51.0 dB; 16 hawkers' calls in 30 s; the hammer, cart, bark, laugh and argument each forced and heard.
 
-### People reacting (PR 11: `963 barks`, `RD/RDList24k.cpp`, `rd.React24`, `rd.Barks24`; not merged yet)
+### People reacting (PR 11, #215: `963 barks`, `RD/RDList24k.cpp`, `rd.React24`, `rd.Barks24`)
 
 - Crowd members and townsfolk within 4 m ahead of her step off her way; one she runs into (over 450 cm/s) staggers and mutters (over its head within 12 m, spoken within 15 m).
 - With a weapon in her hand, the nearest dozen within 6 m and the townsfolk near turn their spine, neck and head toward her, eased, up to 70 degrees.

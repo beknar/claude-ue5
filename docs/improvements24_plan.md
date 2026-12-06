@@ -237,14 +237,14 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   give a woman's; pitch and rate varied per look (a child's from Zira raised). No voice is downloaded.
 - Test `884 clutter24,sound24` (sound by recording the output, as `799`).
 
-### PR 11: people reacting (stage `963 barks`; C++ `RDList24k.cpp`): in test, branch `l24-react`, #?
+### PR 11: people reacting (stage `963 barks`; C++ `RDList24k.cpp`): merged, #215
 - Crowd members and townsfolk step aside from her path (a look ahead along her velocity), one bumped when she runs into them (a stagger,
   a mutter: a Piper line), heads turned to her when she is armed and near (an aim offset on the head and spine, eased).
 - People stop in pairs to talk, the role lines spoken aloud as overheard barks (Piper, a voice per look) and shown over their heads.
 - Children chase each other and her, then run off.
 - Test `884 react24`.
 
-### PR 12 (to come): the Shipping package (no stage: `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list24`), and the squares'
+### PR 12 (done; this PR with the docs): the Shipping package (no stage: `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list24`), and the squares'
 frame rates with the crowd on (`perf_mistward.ps1`, `perf_doc.py`'s "Living squares" against list 23's)
 
 ## The crowd's cost: each of the list's ways decided
@@ -314,7 +314,8 @@ by name (`failed`) since v25.
 | v32 | PR 11: Heaven's heads showed no turn on members behind the camera (a body not drawn is not posed). PR 10 passed (v32d) | heads read only on bodies drawn; steps aside and children's runs kept off a cart's way |
 | v33 | PR 7 passed (v33c) | |
 | v34 | PR 11: the child sent after her stood 10 m off for the chase; Heaven's heads read none ("drawn" was the body alone, Heaven's looks draw as their parts) | a child that comes no nearer takes a way over the free tiles; "drawn" is the body or a part in the last second, read at three moments a spot |
-| v35 | PR 11's run, under way when this was written | |
+| v35 | PR 11: both cities pass (`react24`, `react24h`) after the children's way to her over the free tiles and the drawn members read for the heads | merged #215 |
+| p24 | PR 12: `869`, the full cook and `package_mistward.ps1 -Test` into `builds\list24`: no cook errors, all 29 runs ok, no crash reports; the squares measured at Low, Medium and High (`docs/performance.md`'s "The squares' crowd") | |
 
 PRs 1 to 10 merged in the order #205 (PR 2), #206 (PR 4), #207 (PR 1), #208 (PR 3), #209 (PR 5), #210 (PR 6), #211 (PR 9), #212 (PR 8),
 #213 (PR 7), #214 (PR 10).

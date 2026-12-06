@@ -694,3 +694,30 @@ Measured (DLSS Ultra Performance 2026-12-02 15:40 and TSR 2026-11-30 07:58) on N
 
 Over the 87 places measured in both: TSR 28.2 FPS on average, DLSS Ultra Performance 36.7 (+31 %). In the cities' squares and streets alone: 28.5 against 35.7 (+25 %). Inside a home in each city: 28.4 against 36.5 (+28 %).
 
+
+## The squares' crowd (the list of 2026-12-05)
+The packaged game of `builds\list24` (Shipping, 2026-12-06), at 3840 x 2160 with the upscaler saved in its settings (DLSS Ultra Performance), on an RTX 3060. It was run three times with the squares' crowd at Low, Medium and High (`perf_mistward.ps1 -Crowd 0|1|2`: 40, 60 and 80 members by day). Each run measured the same places, settled 20 s and measured 15 s each. Below are the cities' squares at noon (`claude_ue5/SourceArt/perf16/perf_LIST24_crowd_<Low|Medium|High>_3840x2160.txt`).
+
+| City | FPS Low / Medium / High | GPU ms Low / Medium / High | Game thread ms Low / Medium / High |
+|---|---|---|---|
+| Brokenspire | 30.2 / 30.1 / 27.6 | 31.3 / 31.6 / 33.7 | 16.8 / 16.6 / 20.1 |
+| Ashenreach | 31.3 / 29.4 / 30.1 | 30.7 / 32.7 / 31.9 | 17.6 / 18.2 / 19.3 |
+| Graymourne | 30.1 / 29.3 / 29.4 | 31.7 / 32.6 / 32.4 | 12.7 / 13.3 / 13.2 |
+| Vel Morrath | 30.5 / 31.0 / 29.9 | 31.6 / 30.9 / 32.1 | 15.8 / 16.6 / 17.4 |
+| Kethrys Spire | 28.5 / 28.0 / 26.9 | 33.4 / 33.7 / 35.4 | 18.4 / 19.3 / 19.9 |
+| Heaven | 30.8 / 29.2 / 29.7 | 30.9 / 32.7 / 32.2 | 17.5 / 17.9 / 18.4 |
+
+**Means over the six squares:**
+
+| Crowd | FPS | GPU ms | Game thread ms |
+|---|---|---|---|
+| Low | 30.2 | 31.6 | 16.5 |
+| Medium | 29.5 | 32.4 | 17.0 |
+| High | 28.9 | 33.0 | 18.0 |
+
+**The noise:** the same cities' streets have no crowd in sight, and their means read 27.4, 28.5 and 28.1 GPU ms in the three runs, a spread of about 1 ms between runs.
+
+**What the crowd costs:**
+- 40 members more (Low to High) cost 1.4 ms of GPU and 1.6 ms of the game thread on average.
+- At that rate the 60 members of Medium cost about 2 ms of GPU, inside the plan's bar of 3 ms. This is read from the slope; there is no run with the crowd off, because the game has no "off" on the Crowd line.
+- **Not judged:** the slope is near the noise between runs, so the per-member cost is not measured more closely than that.

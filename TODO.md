@@ -16,7 +16,7 @@ Built and compiled, but no test has run it yet:
 
 ## The list of 2026-12-05 ([docs/improvements24.txt](docs/improvements24.txt), its plan [docs/improvements24_plan.md](docs/improvements24_plan.md))
 
-- [ ] **The crowd's GPU cost is not judged** (PR 6): the editor's play window swung 14 to 280 ms a frame between readings, so `884 crowd24` records the cost and does not judge it. The plan's bar, no more than 3 ms of GPU at Medium, is to be judged in the package (PR 12, `perf_mistward.ps1`).
+- [x] **The crowd's GPU cost** (PR 6, judged in PR 12's package): the six squares at noon read 31.6, 32.4 and 33.0 GPU ms at Low, Medium and High (40, 60, 80 members), so about 2 ms for Medium's 60, inside the plan's 3 ms (`docs/performance.md`'s "The squares' crowd"). The game has no "off" on the Crowd line, so this is a slope, not a crowd-off reading, and it is near the noise between runs (about 1 ms in the streets).
 - [ ] **The walls' movement in Heaven: NOT SHOWN** (PR 4): no measure we have shows it either way (the pans 0.0036 / 0.0041 along a home, 0.0091 / 0.0070 along an office block). The new values are kept behind `965 old` / `new`; whether the walls still look like they move is for the eye.
 - [ ] **The datacentres' rack variants are light patterns only** (PR 5): the Data_Center pack has one rack mesh, so the four variants differ in their lights' patterns, tints and rates, not their shape; whether they read as different machines is for the eye. One variant's blink was not seen in the test (its pictures moved with the floor).
 - [ ] **No baby's cry in the square** (PR 10): the library has no baby; the user is to be asked for one.
@@ -28,7 +28,7 @@ Built and compiled, but no test has run it yet:
 - [ ] **The Crowd line is on the Gameplay page** (PR 6): the plan put it on the Options page, which is full.
 - [ ] **The cart's clearing band works at the end of a frame** (PR 7): nobody stands within 75 cm of a cart's box or its animal once everything in the crowd's frame has moved; within the frame other rules may move a member nearer before the clearing puts it out (v30 measured 46 cm before it ran last; 81 cm since).
 - [x] **The doomsayer's unreachable ring places** (PR 8): their cause was the crowd's path search, which took tile steps its smoothing then refused (81 to 342 ways refused); the search and the smoothing take one test since (v30b: no place refused a path).
-- [ ] **PR 11 (people reacting) is not merged**: its test `884 react24,react24h` was in its rounds (v35) when this was written.
+- [x] **PR 11 (people reacting)** merged as #215 after run v35 (`884 react24,react24h` both ok).
 - [ ] **The living squares are measured in Brokenspire, Graymourne and Heaven only**: Vel Morrath's, Ashenreach's and Kethrys Spire's themes (pilgrims, darker dyes, robes, the conjurer) are untested in play.
 
 ## The list of 2026-12-03b ([docs/improvements23.txt](docs/improvements23.txt), its plan [docs/improvements23_plan.md](docs/improvements23_plan.md))
