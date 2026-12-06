@@ -178,6 +178,8 @@ public:
 	int32 Joined24 = 0, Left24 = 0, LeftHolding24 = 0, Calls24 = 0, CallsShown24 = 0, CallsSilent24 = 0, Porters24 = 0, Riders24 = 0, Trolleys24 = 0, CartsMade24 = 0, Pushed24 = 0;
 	float NextPasser24 = 0.f, NextCart24 = 0.f, NextJoin24 = 0.f, SlotsAt24 = 0.f;
 	int32 ShopCounter24 = 0;
+	/** why the last passer asked for was or was not made (tests) */
+	FString PasserWhy24;
 	/** the camera and her this frame (the lines over heads face the camera; a call is shown to her within 12 m) */
 	FVector ShopCam24 = FVector::ZeroVector, ShopHer24 = FVector::ZeroVector;
 	TArray<FString> ShopMissing24;

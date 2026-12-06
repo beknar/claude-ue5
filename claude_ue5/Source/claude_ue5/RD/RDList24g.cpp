@@ -485,23 +485,25 @@ bool ARDCrowd24::ShopLeave24(FRDCrowdMember24& M, float Now)
 bool ARDCrowd24::ShopPasser24(uint8 Kind, float Now)
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
-	if (!G || !S) return false;
+	PasserWhy24 = FString::Printf(TEXT("kind %d: "), (int32)Kind);
+	if (!G || !S) { PasserWhy24 += TEXT("no town"); return false; }
 	const uint32 Salt = (uint32)Made * 7u + (uint32)ShopCounter24++;
-	if ((Kind == 2 || Kind == 3) && ShopCity24 == 1) return false;
-	if (Kind == 4 && ShopCity24 != 1) return false;
+	if ((Kind == 2 || Kind == 3) && ShopCity24 == 1) { PasserWhy24 += TEXT("not in Heaven"); return false; }
+	if (Kind == 4 && ShopCity24 != 1) { PasserWhy24 += TEXT("only in Heaven"); return false; }
 	const int32 Look = ShopLook24(Kind, Salt);
-	if (Look < 0) { ShopMissing24.AddUnique(Kind == 2 ? TEXT("no look with SackCarry (963 clips_shop): no porters") : TEXT("no look for a passer")); return false; }
+	if (Look < 0) { PasserWhy24 += TEXT("no look"); ShopMissing24.AddUnique(Kind == 2 ? TEXT("no look with SackCarry (963 clips_shop): no porters") : TEXT("no look for a passer")); return false; }
 	auto Ground = [&](FVector P) { P.Z = S->CrowdGroundZ24(FVector2D(P)); return P; };
 	TArray<FVector> Way;
 	// ---- the way
 	auto MainWay = [&](float Lat) -> bool
 	{
 		if (!bMain24) return false;
-		const float Sg = (ShopHash24(0x150u, Salt) & 1u) ? 1.f : -1.f;
-		const FVector Dir = MainDir24 * Sg, Rt = RDS24Right(Dir);
-		const FVector E0 = MainA24 + MainDir24 * (Sg > 0.f ? MainIn24 : MainOut24), E1 = MainA24 + MainDir24 * (Sg > 0.f ? MainOut24 : MainIn24);
-		for (const float L : { Lat, -Lat })
+		const float Sg0 = (ShopHash24(0x150u, Salt) & 1u) ? 1.f : -1.f;
+		for (const float Sg : { Sg0, -Sg0 })
+		for (const float L : { Lat, -Lat, Lat + 60.f, -Lat - 60.f, Lat - 60.f, -Lat + 60.f })
 		{
+			const FVector Dir = MainDir24 * Sg, Rt = RDS24Right(Dir);
+			const FVector E0 = MainA24 + MainDir24 * (Sg > 0.f ? MainIn24 : MainOut24), E1 = MainA24 + MainDir24 * (Sg > 0.f ? MainOut24 : MainIn24);
 			const FVector Pin = E0 + Dir * 60.f + Rt * L, Pout = E1 - Dir * 60.f + Rt * L;
 			TArray<FVector> In;
 			if (S->CrowdSegFree24(Pin, Pout, 28.f)) In = { Pin, Pout };
@@ -555,26 +557,37 @@ bool ARDCrowd24::ShopPasser24(uint8 Kind, float Now)
 		return true;
 	};
 	bool bOk = false;
-	if (Kind == 2) bOk = (ShopU24(0x155u, Salt) < 0.6f && MainWay(200.f)) || DoorWay() || MainWay(200.f);
+	if (Kind == 2) bOk = (ShopU24(0x155u, Salt) < 0.6f && MainWay(200.f)) || DoorWay() || MainWay(200.f) || CrossWay();
 	else if (Kind == 3) bOk = CrossWay() || MainWay(260.f);
 	else bOk = CrossWay() || (MouthAt24.Num() >= 2 && [&]()
 	{
 		// (Heaven: any two mouths far apart)
-		const int32 A = (int32)(ShopHash24(0x156u, Salt) % (uint32)MouthAt24.Num());
-		int32 B = -1; float Best = -1.f;
-		for (int32 K = 0; K < MouthAt24.Num(); ++K) { const float D = FVector::Dist2D(MouthAt24[K], MouthAt24[A]); if (D > Best) { Best = D; B = K; } }
-		TArray<FVector> In;
-		if (B < 0 || B == A || !S->CrowdTilePath24(MouthAt24[A], MouthAt24[B], In) || In.Num() < 2) return false;
-		Way.Reset(); Way.Add(ShopRoadOut24(A, 400.f));
-		for (const FVector& P : In) Way.Add(Ground(P));
-		Way.Add(ShopRoadOut24(B, 400.f));
-		return true;
-	}());
-	if (!bOk || Way.Num() < 2) { ShopMissing24.AddUnique(FString::Printf(TEXT("no way for a passer of kind %d"), (int32)Kind)); return false; }
+		const int32 A0 = (int32)(ShopHash24(0x156u, Salt) % (uint32)MouthAt24.Num());
+		for (int32 Ka = 0; Ka < MouthAt24.Num(); ++Ka)
+		{
+			const int32 A = (A0 + Ka) % MouthAt24.Num();
+			int32 B = -1; float Best = 1500.f;
+			for (int32 K = 0; K < MouthAt24.Num(); ++K) { const float D = FVector::Dist2D(MouthAt24[K], MouthAt24[A]); if (D > Best) { Best = D; B = K; } }
+			TArray<FVector> In;
+			if (B < 0) continue;
+			if (S->CrowdSegFree24(MouthAt24[A], MouthAt24[B], 28.f)) In = { MouthAt24[A], MouthAt24[B] };
+			else if (!S->CrowdTilePath24(MouthAt24[A], MouthAt24[B], In) || In.Num() < 2) continue;
+			Way.Reset(); Way.Add(ShopRoadOut24(A, 400.f));
+			for (const FVector& P : In) Way.Add(Ground(P));
+			Way.Add(ShopRoadOut24(B, 400.f));
+			return true;
+		}
+		return false;
+	}()) || MainWay(200.f);
+	if (!bOk || Way.Num() < 2)
+	{
+		PasserWhy24 += FString::Printf(TEXT("no way (main road %d, %d road mouths, %d across, %d trades' doors)"), bMain24 ? 1 : 0, MouthAt24.Num(), CrossMouths24.Num(), TradeDoors24.Num());
+		ShopMissing24.AddUnique(FString::Printf(TEXT("no way for a passer of kind %d"), (int32)Kind)); return false;
+	}
 	// ---- the member, faded in at its way's start
 	const FVector Start = Way[0];
 	const int32 I = AddMember(Now, true, Kind, &Start, Look);
-	if (I < 0) return false;
+	if (I < 0) { PasserWhy24 += FString::Printf(TEXT("not made at (%.0f, %.0f)%s"), Start.X, Start.Y, ShopOnCartWay24(Start) ? TEXT(": on a cart's way") : TEXT("")); return false; }
 	FRDCrowdMember24& M = Members[I];
 	M.Kind = Kind;
 	M.Line = MoveTemp(Way); M.Seg = 0; M.State = 0; M.bFadeAtEnd = true;
@@ -583,7 +596,7 @@ bool ARDCrowd24::ShopPasser24(uint8 Kind, float Now)
 	if (Kind == 3)
 	{
 		// (the horse led beside her at its walk's pace; its bit kept over her fist (ShopPlace24), a cord between)
-		if (G->ShopAnimals24.Num() == 0 || !G->ShopAnimals24[0].Mesh) { ShopMissing24.AddUnique(TEXT("no horse (963 shop's ShopAnimals24)")); M.Fade = 0.f; RemoveMember(I); return false; }
+		if (G->ShopAnimals24.Num() == 0 || !G->ShopAnimals24[0].Mesh) { PasserWhy24 += TEXT("no horse"); ShopMissing24.AddUnique(TEXT("no horse (963 shop's ShopAnimals24)")); M.Fade = 0.f; RemoveMember(I); return false; }
 		const FRDTownAnimalDef& D = G->ShopAnimals24[0];
 		M.Speed = FMath::Min(M.Speed, FMath::Max(D.WalkSpeed, 60.f) * 0.9f);
 		M.Horse = RDS24Animal(this, D);
@@ -611,6 +624,7 @@ bool ARDCrowd24::ShopPasser24(uint8 Kind, float Now)
 		++Trolleys24;
 	}
 	SetClip(M, WalkClip24(M));
+	PasserWhy24 += TEXT("made");
 	UE_LOG(LogRDList24g, Log, TEXT("RDSHOP24 a passer of kind %d (%s) on a way of %d points from (%.0f, %.0f) to (%.0f, %.0f)"), (int32)Kind,
 		G->CrowdLooks24.IsValidIndex(M.Look) ? *G->CrowdLooks24[M.Look].Name.ToString() : TEXT("?"), M.Line.Num(), M.Line[0].X, M.Line[0].Y, M.Line.Last().X, M.Line.Last().Y);
 	return true;
@@ -1068,7 +1082,7 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
 			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder));
 	}
-	Out.Add(FString::Printf(TEXT("shop|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s"), ShopCity24, Joined24, Left24, LeftHolding24, Calls24, CallsShown24, CallsSilent24,
-		Porters24, Riders24, Trolleys24, CartsMade24, Pushed24, bMain24 ? 1 : 0, CrossMouths24.Num(), TradeDoors24.Num(), *FString::Join(ShopMissing24, TEXT("; "))));
+	Out.Add(FString::Printf(TEXT("shop|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s"), ShopCity24, Joined24, Left24, LeftHolding24, Calls24, CallsShown24, CallsSilent24,
+		Porters24, Riders24, Trolleys24, CartsMade24, Pushed24, bMain24 ? 1 : 0, CrossMouths24.Num(), TradeDoors24.Num(), *FString::Join(ShopMissing24, TEXT("; ")), PasserWhy24.IsEmpty() ? TEXT("-") : *PasserWhy24));
 	return Out;
 }

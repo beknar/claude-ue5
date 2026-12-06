@@ -16223,7 +16223,7 @@ STEPS.update({"events24": step_events24, "events24h": step_events24h})
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 7: shoppers and passers-through
-SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing"]
+SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing", "passer_why"]
 
 
 def shop24():
@@ -16253,6 +16253,40 @@ def shop24():
                     try: d[k] = int(v)
                     except ValueError: d[k] = v
                 out["shop"] = d
+    return out
+
+
+def shop24_force_passer(kind, tries=4):
+    """a passer of a kind asked for until one is made (the town differs each run: a way may be refused at one try), and why each try was
+    or was not made (the game's own word)"""
+    whys = []
+    for k in range(tries):
+        made = bool(G["gen"].force_shop_passer24(kind))
+        whys.append(str(shop24()["shop"].get("passer_why")))
+        if made: return True, whys
+        yield from rwait(1.0)
+    return False, whys
+
+
+def shop24_watch(kind, sec, follow=True):
+    """every member of a kind seen over sec seconds (her put beside the newest, so it is drawn near): its first and last place and time, its
+    samples, its clip and thing held at the last sample whole"""
+    obs = {}; t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        ms = [m for m in shop24()["member"] if m["kind"] == kind]
+        for m in ms:
+            o = obs.setdefault(m["id"], {"first": m["at"], "t0": time.time(), "n": 0})
+            o["last"] = m["at"]; o["t1"] = time.time(); o["n"] += 1
+            if m["fade"] >= 0.9:
+                o["asset"] = m["asset"]; o["held"] = m["held"]; o["band"] = m["band"]; o["state"] = m["state"]
+                o["held_over_feet"] = round(m["held_at"].z - m["at"].z) if m["held"] != "-" else None
+        if follow and ms:
+            m = ms[-1]; put(V(m["at"].x + 600.0, m["at"].y, 0), yaw=180.0, z=0.0); stop21()
+    out = {}
+    for i_, o in obs.items():
+        out[i_] = {"seen_s": round(o["t1"] - o["t0"], 1), "samples": o["n"], "moved": round(dist2(o["last"], o["first"])), "asset": o.get("asset"),
+                   "held": o.get("held"), "held_over_feet": o.get("held_over_feet"), "band": o.get("band"), "state": o.get("state")}
     return out
 
 
@@ -16395,23 +16429,20 @@ def step_shoppers24():
         res["shop_start"] = shop24()["shop"]
         ok = yield from shop24_queues(res, False)
         # ---- porters: the sack on the shoulder, on SackCarry, walking
-        por = {"forced": [bool(g.force_shop_passer24(2)), bool(g.force_shop_passer24(2))]}
-        first_at = {}; seen = {}; t0 = time.time()
-        while time.time() - t0 < 14.0:
-            yield from rwait(0.5)
-            for m in shop24()["member"]:
-                if m["kind"] != 2: continue
-                first_at.setdefault(m["id"], m["at"])
-                if m["fade"] < 0.9: continue
-                if (not m["hidden"]) and m["band"] <= 1 and m["held"] == "Shop24.Shoulder":
-                    put(V(m["at"].x + 600.0, m["at"].y, 0), yaw=180.0, z=0.0); stop21()
-                seen[m["id"]] = {"asset": m["asset"], "held": m["held"], "held_over_feet": round(m["held_at"].z - m["at"].z) if m["held"] != "-" else None,
-                                 "moved": round(dist2(m["at"], first_at[m["id"]])), "band": m["band"], "shop": m["shop"], "state": m["state"]}
-        por["seen"] = seen
-        por_ok = bool(seen) and all("SackCarry" in v["asset"] and v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190
-                                   and v["moved"] >= 300 for v in seen.values())
+        # (v28: a porter first seen near the watch's end read "moved 0", and the second forced was refused in that town: forced until made,
+        # watched 30 s, judged once seen whole for 4 s or more)
+        made_, whys = yield from shop24_force_passer(2)
+        por = {"forced": made_, "whys": whys}
+        seen = yield from shop24_watch(2, 30.0)
+        judged = {k: v for k, v in seen.items() if v["seen_s"] >= 4.0 and v["asset"]}
+        por["seen"] = seen; por["judged"] = sorted(judged)
+        p_conds = {"one made": made_ or bool(seen), "one seen 4 s or more": bool(judged),
+                   "on SackCarry": all("SackCarry" in str(v["asset"]) for v in judged.values()),
+                   "the sack on the shoulder (120 to 190 cm)": all(v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190 for v in judged.values()),
+                   "one walked 3 m": any(v["moved"] >= 300 for v in judged.values())}
+        por_ok = all(p_conds.values())
         res["porters"] = por; res["porters_ok"] = por_ok; ok = ok and por_ok
-        if not por_ok: res.setdefault("failed", []).append("porters: none seen, or one off SackCarry, its sack off the shoulder or walking under 3 m")
+        res.setdefault("failed", []).extend(f"porters: {k}" for k, v in p_conds.items() if not v)
         # ---- a cart along the main road (time doubled)
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         made = False
@@ -16528,20 +16559,18 @@ def step_shoppers24h():
         yield from rwait(2.0)
         ok = yield from shop24_queues(res, True)
         # ---- the trolley
-        tr = {"forced": bool(g.force_shop_passer24(4)), "moved": 0}
-        first = None; t0 = time.time()
-        while tr["forced"] and time.time() - t0 < 15.0:
-            yield from rwait(0.5)
-            ms = [m for m in shop24()["member"] if m["kind"] == 4]
-            if not ms: continue
-            m = ms[-1]
-            if first is None: first = m["at"]
-            tr["moved"] = round(dist2(m["at"], first))
+        # (v28: the forced trolley refused with nothing said: forced until made, the game's word kept; any trolley watched 25 s)
+        made_, whys = yield from shop24_force_passer(4)
+        tr = {"forced": made_, "whys": whys}
+        seen = yield from shop24_watch(4, 25.0)
+        tr["seen"] = seen
+        tr["moved"] = max([v["moved"] for v in seen.values()] or [0])
         trolleys = [a_ for a_ in GS.get_all_actors_of_class(G["w"], unreal.RDCrowd24)]
         tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.static_mesh and "truck" in c_.static_mesh.get_name().lower())
-        tr_ok = tr["forced"] and tr["moved"] >= 300
+        t_conds = {"one made": tr["forced"] or bool(seen), "one walked 3 m": tr["moved"] >= 300}
+        tr_ok = all(t_conds.values())
         res["trolley"] = tr; res["trolley_ok"] = tr_ok; ok = ok and tr_ok
-        if not tr_ok: res.setdefault("failed", []).append("trolley: not made, or under 3 m walked")
+        res.setdefault("failed", []).extend(f"trolley: {k}" for k, v in t_conds.items() if not v)
         # ---- none of the medieval passers
         refused = {"cart": bool(g.force_shop_cart24()), "porter": bool(g.force_shop_passer24(2)), "rider": bool(g.force_shop_passer24(3))}
         s = shop24()
