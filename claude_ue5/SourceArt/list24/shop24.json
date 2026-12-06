@@ -1,0 +1,39 @@
+{
+ "_about": "963 squares24 shop (the list of 2026-12-05, PR 7: shoppers at the stalls and people passing through; RD/RDList24g.cpp): the things carried (pieces Town.Shop24.* / Heaven.Shop24.*, held as TownProps Shop24.* on town_work_clips.py's shop24 sockets), the delivery trolley, and the shoppers' raised calls (ShopLines24 'haggle|<town, empty every town>|<line>'). A piece: the first of its paths that exists, else the first static mesh whose name matches 'find', else (the hand truck) merged from boxes (x0, x1, y0, y1, z0, z1, material) in its frame; turned so its 'front' is +X, scaled to its 'height'.",
+ "materials": {
+  "steel": {"paths": [], "find": "(?i)^MI_.*(Steel|Metal_Painted|MetalPainted)", "from_mesh": ["/Game/Scene_Warehouse/Assets/MS/3D/Ind_War_Equipment_Handtruck_Metal_Worn_02/SM_Ind_War_Equipment_Handtruck_Metal_Worn_02_A", "/Game/MERIDIAN/VOL55_KingWashStrip/Meshes/LP/SM_Handtruck_A_01a"]},
+  "dark": {"paths": [], "from_mesh": ["/Game/MedievalCastle/Meshes/SM_woodpillar_long"]},
+  "wood": {"paths": [], "from_mesh": ["/Game/MedievalCastle/Meshes/sm_woodplank"]}
+ },
+ "pieces": {
+  "Town.Shop24.Sack": {"paths": ["/Game/Rivervale/Props/SM_Sack_A", "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/SM_Sack_01", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_Sack01"], "find": "(?i)^SM_Sack(_|0)", "front": "+x", "height": 45, "collision": false},
+  "Town.Shop24.Basket": {"paths": ["/Game/Hearthvale/Meshes/Details/SM_Basket_A", "/Game/Alchemy_Hut/Meshes/SM_WovenBasket_01", "/Game/HouseForge_01/Viking_Village_Props/Meshes/Props/WickedBasket/SM_WickedBasket_01a"], "find": "(?i)^SM_(Woven)?Basket", "front": "+x", "height": 30, "collision": false},
+  "Town.Shop24.ShoulderSack": {"paths": ["/Game/Ravenhold/Art/Castle_Props/Assets/SM_Burlap_Sack_01a", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_FlourSack", "/Game/Rivervale/Props/SM_Sack_B"], "find": "(?i)burlap_?sack|flour_?sack", "front": "+x", "long": "x", "collision": false},
+  "Heaven.Shop24.Bag": {"paths": ["/Game/MERIDIAN/VOL55_KingWashStrip/Meshes/LP/SM_Paper_Bags_01a", "/Game/MERIDIAN/VOL21_55ElmStreet/Meshes/NN/SM_Paper_Bags_NN_01a"], "find": "(?i)paper_?bags?|shopping_?bag|grocery_?bag", "front": "+x", "height": 34, "collision": false},
+  "Heaven.Shop24.HandTruck": {"paths": ["/Game/MERIDIAN/VOL55_KingWashStrip/Meshes/LP/SM_Handtruck_A_01a", "/Game/Scene_Warehouse/Assets/MS/3D/Ind_War_Equipment_Handtruck_Metal_Worn_02/SM_Ind_War_Equipment_Handtruck_Metal_Worn_02_A", "/Game/Scene_RoadsideConstruction/Assets/MS/3D/Ind_War_Handtruck_Metal_Worn_02/SM_Ind_War_Handtruck_Metal_Worn_02_A"],
+   "find": "(?i)hand_?truck", "front": "+x", "height": 120, "collision": false,
+   "boxes": [[-6, 0, -24, -20, 0, 120, "steel"], [-6, 0, 20, 24, 0, 120, "steel"], [-6, 0, -22, 22, 40, 44, "steel"], [-6, 0, -22, 22, 80, 84, "steel"], [-4, 0, -22, 22, 116, 120, "steel"],
+             [0, 26, -22, 22, 0, 3, "steel"], [-14, -2, -30, -24, 0, 22, "dark"], [-14, -2, 24, 30, 0, 22, "dark"]]},
+  "Heaven.Shop24.Crate": {"paths": ["/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Middle_Sealed", "/Game/BalkanStreet/Meshes/SM_Cardboard_Box_4", "/Game/Abandoned_Hospital/Meshs/Props/SM_CardboardBox_01"], "find": "(?i)cardboard_?box", "front": "+x", "height": 52, "collision": false}
+ },
+ "props": {
+  "Shop24.Sack": {"piece": "Town.Shop24.Sack", "size": 42, "clip": "SackCarry", "socket": "socket_carry_hand_r", "top": true},
+  "Shop24.Basket": {"piece": "Town.Shop24.Basket", "size": 38, "clip": "SackCarry", "socket": "socket_carry_hand_r", "top": true},
+  "Shop24.Bag": {"piece": "Heaven.Shop24.Bag", "size": 34, "clip": "SackCarry", "socket": "socket_carry_hand_r", "top": true},
+  "Shop24.Shoulder": {"piece": "Town.Shop24.ShoulderSack", "size": 62, "clip": "SackCarry", "socket": "socket_sack_spine_05", "along": 0.0}
+ },
+ "lines": {
+  "haggle": {
+   "": ["Three coppers? For that? Two, and not a penny more!", "Robbery! Your neighbour sells it for half!", "Fresh? It was fresh last week!",
+        "I'll take two if you knock a copper off.", "My mother paid less in the famine year!", "Fine, fine. Wrap it up.", "Is that a thumb on your scale?",
+        "Half a silver and I carry it myself.", "You'll not see a better offer today!", "What, for this bruised thing?", "Throw in the small one and we have a deal.",
+        "I came here every market day for ten years!"],
+   "Graymourne": ["Caught this morning, you say? Smells like Tuesday's.", "A copper for the eel and I'll take your word on the rest.", "Salt it yourself for that price!", "The harbour boats sell cheaper off the quay."],
+   "Ashenreach": ["Soot on everything, and you charge like it's silver?", "The foundry pays us in iron, not coin!", "That's forge price, not market price."],
+   "Kethrys Spire": ["Is it enchanted? It costs like it's enchanted.", "A scholar's purse is thin, good woman.", "I'll pay in ink and candles, then."],
+   "Vel Morrath": ["For a pilgrim, surely, a little less?", "The Saint would weep at that price.", "Bless you, but no. Half that."],
+   "Heaven": ["That's more than it was last week!", "Any discount if I take two?", "Do you take cards?", "The shop round the corner has it cheaper.", "Is that the price with tax?",
+              "Can you hold it till Friday?", "Fine. I'll take it.", "You had this on offer yesterday!"]
+  }
+ }
+}

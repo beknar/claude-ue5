@@ -1709,6 +1709,10 @@ struct FRDCrowdLook24
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UStaticMesh>> Poses;
 	/** the list of 2026-12-05, PR 8 (963 clips24): onlookers clapping in a ring round a performer (none: they watch on their idle) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Clap = nullptr;
+	/** the list of 2026-12-05, PR 7 (963 clips_shop): a porter's walk with a sack on the shoulder, and a horse led by its rope (none: no
+	 *  porter of this look; a leader walks on its plain walk) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> SackCarry = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> LeadWalk = nullptr;
 };
 
 /** Brokenspire: a thing a townsperson holds at work (the third list, 2026-11-02: a ladle, a tray, a mug, a bowl, a hammer):
