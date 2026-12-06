@@ -16082,15 +16082,17 @@ def step_events24():
         res["procession_ok"] = proc_ok; ok = ok and proc_ok
         if not proc_ok: res.setdefault("failed", []).append("procession: 6 to 10 walkers, the leader 10 m, the file 1 to 2.6 m apart")
         # ---- the doomsayer: his ring and a heckler (when the town has him in the square)
-        t0 = time.time(); doom = {}
+        # (the most standing round him over the window, not the last reading: they come and go on the ring's 6 to 10 s here)
+        t0 = time.time(); doom = {}; most = 0
         while time.time() - t0 < 45.0:
             yield from rwait(1.0)
-            doom = sq24().get("doom", {})
-            if doom.get("heckles", 0) >= 1 and doom.get("watching", 0) >= 1: break
+            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
+            if doom.get("heckles", 0) >= 1 and most >= 3: break
+        doom["most_watching"] = most
         res["doom"] = doom
-        doom_ok = (not doom.get("preacher")) or (doom.get("watching", 0) >= 1 and doom.get("heckles", 0) >= 1)
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
         res["doom_ok"] = doom_ok; ok = ok and doom_ok
-        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring and a heckler")
+        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring (3 at once) and a heckler")
         shot_ = yield from shot_file19("events24_square"); res["shot_square"] = bool(shot_)
         # ---- the town's containers built with the events off and on
         seed0 = G["gi"].get_editor_property("town_seed")

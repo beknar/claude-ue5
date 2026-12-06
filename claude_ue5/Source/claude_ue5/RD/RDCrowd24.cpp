@@ -289,14 +289,17 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 	int32 Have = 0;
 	TArray<FVector> Taken;
 	for (const FRDCrowdMember24& M : Members) if (M.Ring == Tag && M.FadeDir >= 0) { ++Have; Taken.Add(M.RingAt); }
-	for (int32 Added = 0; Have < WantN && Added < 2; ++Added)
+	// (two more a call at most, eight tries: a member with no way to its place is passed over and another tried (v26: 123 ways refused
+	// round the doomsayer, one try a call, and his ring stood empty most of the time))
+	TSet<int32> Tried;
+	for (int32 Added = 0, Tries = 0; Have < WantN && Added < 2 && Tries < 8; ++Tries)
 	{
 		// (the nearest member at leisure within 30 m: whole, in no ring)
 		int32 Best = -1; float Bd = 3000.f;
 		for (int32 I = 0; I < Members.Num(); ++I)
 		{
 			const FRDCrowdMember24& M = Members[I];
-			if (M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4) continue;
+			if (M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4 || Tried.Contains(I)) continue;
 			const float D = FVector::Dist2D(M.Pos, At);
 			if (D < Bd) { Bd = D; Best = I; }
 		}
@@ -332,10 +335,11 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 		}
 		if (!bFound) { ++RingNone24; break; }
 		FRDCrowdMember24& M = Members[Best];
-		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { ++RingNoWay24; Taken.Add(P); continue; }
+		Tried.Add(Best);
+		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { ++RingNoWay24; continue; }
 		M.Ring = Tag; M.RingAt = P; M.RingMid = At; M.bClap = bClap;
 		M.RingUntil = Now + FVector::Dist2D(M.Pos, P) / FMath::Max(M.Speed, 30.f) + FMath::Lerp(Secs.X, Secs.Y, Rand01(M, 0x60u));
-		Taken.Add(P); ++Have; ++Gathered24;
+		Taken.Add(P); ++Have; ++Gathered24; ++Added;
 	}
 	return Have;
 }
