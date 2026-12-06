@@ -523,6 +523,9 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 							Q = M.Pos + Ways[K] * StepL;
 							bFree = S->CrowdFree24(Q, 15.f);
 						}
+						// (standing off the free ground itself (a stand's front, a road's mouth): any walkable tile away from her way)
+						if (!bFree && !S->CrowdFree24(M.Pos, 15.f))
+							for (int32 K = 0; K < 3 && !bFree; ++K) { Q = M.Pos + Ways[K] * StepL; bFree = S->IsWalkable(S->WorldToLocal(Q)); }
 						if (!bFree) ++AsideBlocked24;
 						if (bFree)
 						{

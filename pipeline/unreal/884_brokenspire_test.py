@@ -16640,41 +16640,66 @@ def react24_core(res, heaven):
     def free_at(p, r=40.0): return str(g.crowd_point_why24(V(p.x, p.y, sq.z), r)) == ""
     def standing():
         return [m for m in react24()["member"] if m["kind"] == 0 and m["state"] in (1, 3) and m["fade"] >= 0.99 and m["pair"] < 0 and m["band"] <= 1]
-    # ---- 1. stepping aside: she walks (0.45 of her speed) from 8 m at a member standing, along a straight line through it; the members within
-    # 1.2 m of her way, standing at the start: their distance from her way when she comes level with them, against their distance at the start
-    aside = {"tries": []}
+    # ---- 1. stepping aside: she walks (0.6 of her speed) from 7 m at a member standing in open ground, along a straight line through it; the
+    # members within 1.2 m of her way, standing at the start: their distance from her way when she comes level with them, against their
+    # distance at the start. Each town is new (v28's Brokenspire: one target tried, her way to it blocked, 159 cm/s and never nearer than 7 m):
+    # the targets are those with room either side (free ground 1.2 m to each side across her way) and a clear way to them (free ground every
+    # metre, no wall at her chest); up to 12 targets, a try given up once she stops moving
+    aside = {"tries": [], "skipped": {"no_way": 0, "no_room": 0, "moved_off": 0}}
     before = react24()["state"].get("asides", 0)
-    for m0 in sorted(standing(), key=lambda m: dist2(m["at"], sq))[:6]:
-        start = None
-        for k in range(8):
-            a = math.radians(k * 45.0); d = V(math.cos(a), math.sin(a), 0)
-            s_ = V(m0["at"].x - d.x * 800.0, m0["at"].y - d.y * 800.0, 0)
-            if free_at(s_) and free_at(V(m0["at"].x - d.x * 400.0, m0["at"].y - d.y * 400.0, 0)): start = (s_, d); break
-        if not start: continue
+    tried = set()
+    def clear_way(s_, e_):
+        n_ = max(2, int(dist2(s_, e_) / 100.0))
+        for i in range(1, n_):
+            q_ = V(s_.x + (e_.x - s_.x) * i / n_, s_.y + (e_.y - s_.y) * i / n_, 0)
+            if not free_at(q_, 35.0): return False
+        h_ = hit_of24(V(s_.x, s_.y, sq.z + 120.0), V(e_.x, e_.y, sq.z + 120.0))
+        return h_ is None
+    for round_ in range(12):
+        cands = [m for m in standing() if m["id"] not in tried]
+        if not cands: break
+        cands.sort(key=lambda m: dist2(m["at"], sq))
+        m0 = None; start = None
+        for c in cands[:8]:
+            tried.add(c["id"])
+            for k in range(8):
+                a_ = math.radians(k * 45.0); d = V(math.cos(a_), math.sin(a_), 0); r_ = V(-d.y, d.x, 0)
+                if not (free_at(V(c["at"].x + r_.x * 120.0, c["at"].y + r_.y * 120.0, 0)) and free_at(V(c["at"].x - r_.x * 120.0, c["at"].y - r_.y * 120.0, 0))):
+                    aside["skipped"]["no_room"] += 1; continue
+                s_ = V(c["at"].x - d.x * 700.0, c["at"].y - d.y * 700.0, 0)
+                if not (free_at(s_) and clear_way(s_, V(c["at"].x - d.x * 120.0, c["at"].y - d.y * 120.0, 0))):
+                    aside["skipped"]["no_way"] += 1; continue
+                m0 = c; start = (s_, d); break
+            if m0: break
+        if not m0: continue
         s_, d = start
         put(V(s_.x, s_.y, 0), yaw=math.degrees(math.atan2(d.y, d.x)), z=0.0); stop21(); yield from rwait(0.6)
         right = V(-d.y, d.x, 0)
         def lat(p): return (p.x - s_.x) * right.x + (p.y - s_.y) * right.y
         def along(p): return (p.x - s_.x) * d.x + (p.y - s_.y) * d.y
-        tracked = {m["id"]: {"lat0": round(lat(m["at"])), "along0": round(along(m["at"]))} for m in standing() if abs(lat(m["at"])) < 120.0 and 150.0 < along(m["at"]) < 1100.0}
-        if m0["id"] not in tracked: continue
-        t0 = time.time(); top = 0.0
+        tracked = {m["id"]: {"lat0": round(lat(m["at"])), "along0": round(along(m["at"]))} for m in standing() if abs(lat(m["at"])) < 120.0 and 150.0 < along(m["at"]) < 1000.0}
+        if m0["id"] not in tracked: aside["skipped"]["moved_off"] += 1; continue
+        t0 = time.time(); top = 0.0; last_move = time.time(); last_at = G["pawn"].get_actor_location()
         while time.time() - t0 < 7.0:
-            p = G["pawn"]; p.add_movement_input(d, 0.45); yield
+            p = G["pawn"]; p.add_movement_input(d, 0.6); yield
             her = p.get_actor_location(); v = p.get_velocity(); top = max(top, math.hypot(v.x, v.y))
+            if dist2(her, last_at) > 30.0: last_move = time.time(); last_at = her
             ah = along(her)
             for m in react24()["member"]:
                 tr = tracked.get(m["id"])
                 if tr is None or "lat1" in tr: continue
                 tr["min_dist"] = round(min(tr.get("min_dist", 1e9), dist2(m["at"], her)))
                 if ah >= along(m["at"]): tr["lat1"] = round(lat(m["at"])); tr["asides"] = m["asides"]
-            if ah > max(t["along0"] for t in tracked.values()) + 300.0: break
+            if ah > max(t_["along0"] for t_ in tracked.values()) + 300.0: break
+            if time.time() - last_move > 1.2: break          # (she stopped: blocked)
         stop21()
-        grew = [abs(t["lat1"]) - abs(t["lat0"]) for t in tracked.values() if "lat1" in t]
+        grew = [abs(t_["lat1"]) - abs(t_["lat0"]) for t_ in tracked.values() if "lat1" in t_]
         tgt = tracked[m0["id"]]
-        aside["tries"].append({"target": m0["id"], "her_speed": round(top), "tracked": tracked, "grew_cm": grew})
+        aside["tries"].append({"target": m0["id"], "start": [round(s_.x), round(s_.y)], "her_speed": round(top), "reached_level": "lat1" in tgt,
+                               "tracked": tracked, "grew_cm": grew})
         if "lat1" in tgt and abs(tgt["lat1"]) - abs(tgt["lat0"]) >= 50.0: aside["target"] = m0["id"]; break
     aside["asides_counted"] = react24()["state"].get("asides", 0) - before
+    aside["aside_blocked"] = react24()["state"].get("aside_blocked")
     t_ = aside["tries"][-1] if aside["tries"] else None
     aside_ok = cond(res, "aside", {"tried": bool(t_), "target_off_her_way_50cm": "target" in aside, "asides_counted": aside["asides_counted"] >= 1,
                                    "her_moving": bool(t_) and t_["her_speed"] > 150})
