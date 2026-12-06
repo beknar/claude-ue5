@@ -171,7 +171,7 @@ FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat) const
 		{
 			// (the stand, its keeper's room behind it and its buyers' ground before it, as PR 9's rule)
 			const FVector2D Dd = (Q - FVector2D(Sp.At.X, Sp.At.Y)).GetRotated(-Sp.Yaw);
-			if (Dd.X <= 330.f + R && Dd.X >= -310.f - R && FMath::Abs(Dd.Y) <= 170.f + R) return TEXT("a stand");
+			if (Dd.X <= 400.f + R && Dd.X >= -310.f - R && FMath::Abs(Dd.Y) <= 170.f + R) return TEXT("a stand or its queue");
 			continue;
 		}
 		// (the well and the fountain with the crowd's ring of waypoints round them (240 and 520 cm out))
@@ -204,6 +204,14 @@ int32 ARDSection::ClearClutter24Feet()
 	const int32 N0 = TownFeet.RemoveAll([](const FFoot& F) { return F.Name.ToString().StartsWith(TEXT("Clutter24.")); });
 	CrowdFeetN24 = 0;
 	return N0;
+}
+
+uint32 ARDSection::TownRound24() const
+{
+	// (what the town laid round the square but the clutter: its other footprints and the places of work's and events' blocked tiles)
+	uint32 H = 0x24u;
+	for (const FFoot& F : TownFeet) if (!F.Name.ToString().StartsWith(TEXT("Clutter24."))) H = HashCombine(H, HashCombine(GetTypeHash(F.Name), GetTypeHash(FIntPoint(FMath::RoundToInt(F.C.X), FMath::RoundToInt(F.C.Y)))));
+	return HashCombine(H, HashCombine((uint32)Work24Blocked.Num(), (uint32)Event24Blocked.Num()));
 }
 
 int32 ARDSection::CountClutter24Feet() const
@@ -335,7 +343,7 @@ void ARDSquareLife24::LayClutter()
 	const float M = S->TileSize24();
 	const float Share = G->ClutterShareNow24();
 	const bool bMarket = G->IsMarketDay24();
-	LaidShare = Share; ++Lays;
+	LaidShare = Share; ++Lays; LaidRound = (int64)S->TownRound24(); LaidAt = W->GetTimeSeconds();
 	const FString Pre = bModern ? TEXT("Heaven.Clutter24.") : TEXT("Town.Clutter24.");
 	uint32 Draw = 0;
 	auto Next = [&]() { return RDJ24Hash(TownSeed, ++Draw); };
@@ -358,24 +366,17 @@ void ARDSquareLife24::LayClutter()
 	auto Clear3D = [&](const FVector& C, const FVector& Half) -> bool
 	{
 		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDSquareLife24), false, this);
-		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic); Op.AddObjectTypesToQuery(ECC_WorldDynamic);
+		// (what the town has built there, not who passes: a crowd member's capsule near her made the layout differ from laying to laying)
+		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
 		return !W->OverlapAnyTestByObjectType(C, FQuat::Identity, Op, FCollisionShape::MakeBox(Half), Qp);
 	};
-	// (PR 8's performers with their rings of onlookers (2.8 m round them), PR 7's queues at the stands and its passers' ways in and out)
-	TArray<FVector> Rings, Slots, Ways;
+	// (PR 8's performers with their rings of onlookers (2.8 m round them); PR 7's queues are in the stand's rule (Clutter24Why) and its passers'
+	// ways in are the roads' mouths and the doors, both there too: never the crowd's live places, laid off the clutter in turn (v27))
+	TArray<FVector> Rings;
 	if (const ARDSquare24* Ev = G->Square24.Get()) for (const FRDSqAct24& A : Ev->Acts) Rings.Add(A.At);
-	bLaidWithShops = false;
-	if (const ARDCrowd24* Cr = G->Crowd24.Get())
-	{
-		for (const FRDShopStall24& St : Cr->ShopStalls24) Slots.Append(St.Slots);
-		Ways.Append(Cr->MouthAt24); Ways.Append(Cr->TradeDoors24);
-		bLaidWithShops = Cr->ShopStalls24.Num() > 0;
-	}
 	auto OffOthers = [&](const FVector& P, float R) -> FString
 	{
 		for (const FVector& A : Rings) if (FVector::Dist2D(A, P) < 360.f + R) return TEXT("a performer's ring");
-		for (const FVector& Q : Slots) if (FVector::Dist2D(Q, P) < 80.f + R) return TEXT("a stand's queue");
-		for (const FVector& Q : Ways) if (FVector::Dist2D(Q, P) < 150.f + R) return TEXT("a passers' way in");
 		for (const ARDSection::FTownWork& Wk : S->TownWorks) if (FVector::Dist2D(Wk.At, P) < 80.f + R) return TEXT("a place of work, by its size");
 		return FString();
 	};
@@ -536,7 +537,11 @@ void ARDSquareLife24::LayClutter()
 				// (dung in a small heap: two more beside it)
 				if (bDung)
 					for (int32 J = 0; J < 2; ++J)
-						AddWant(FName(K.Name), Pc, At + Lift + FVector((U() - 0.5f) * 30.f, (U() - 0.5f) * 30.f, 1.f), FRotator(0.f, U() * 360.f, 0.f), Sc * FMath::Lerp(0.6f, 0.9f, U()), 0.f, 1, false, Sz.Z, false, Gi);
+					{
+						const FVector Pe = At + Lift + FVector((U() - 0.5f) * 30.f, (U() - 0.5f) * 30.f, 1.f);
+						const FRotator Re(0.f, U() * 360.f, 0.f); const FVector Se = Sc * FMath::Lerp(0.6f, 0.9f, U());
+						if (S->Clutter24Why(Pe, 5.f, true).IsEmpty()) AddWant(FName(K.Name), Pc, Pe, Re, Se, 0.f, 1, false, Sz.Z, false, Gi);
+					}
 				++Made;
 			}
 		}
@@ -1390,9 +1395,10 @@ void ARDSquareLife24::Step(float Dt)
 		SlowClock = 0.25f;
 		// (laid again when the Crowd line, the market day or the switch changed, or the town's footprints were made anew under it)
 		const int32 Key = G->CrowdChoice24() * 4 + (G->IsMarketDay24() ? 2 : 0) + (RDClutter24On() ? 1 : 0);
-		const bool bShopsNow = !bLaidWithShops && RDClutter24On() && G->Crowd24 && G->Crowd24->ShopStalls24.Num() > 0;
 		const bool bLost = Laid.ContainsByPredicate([](const FRDClutter24& C) { return C.bSolid && C.R > 0.f; }) && S->CountClutter24Feet() == 0;
-		if (Key != LaidKey || bLost || bShopsNow)
+		const uint32 Round = S->TownRound24();
+		const bool bRound = RDClutter24On() && LaidRound >= 0 && (uint32)LaidRound != Round && Now - LaidAt >= 5.f;
+		if (Key != LaidKey || bLost || bRound)
 		{
 			ClearClutter(); LayClutter();
 			if (RDAnimals24On()) MakeAnimals();

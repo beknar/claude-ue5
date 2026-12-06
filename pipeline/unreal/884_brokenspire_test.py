@@ -16246,8 +16246,10 @@ def step_sound24():
         if fired0:
             hx, hy = float(s0_.get("hx", 0)), float(s0_.get("hy", 0))
             d_ = V(sq.x - hx, sq.y - hy, 0); n_ = math.hypot(d_.x, d_.y) or 1.0
-            put(V(hx + d_.x / n_ * 400.0, hy + d_.y / n_ * 400.0, 0), yaw=math.degrees(math.atan2(-d_.y, -d_.x)), z=0.0); stop21(); yield from rwait(4.0)
+            fv0 = g.get_editor_property("fire_loop_voices"); g.set_editor_property("fire_loop_voices", 0)
+            put(V(hx + d_.x / n_ * 250.0, hy + d_.y / n_ * 250.0, 0), yaw=math.degrees(math.atan2(-d_.y, -d_.x)), z=0.0); stop21(); yield from rwait(4.0)
             w_h, fired = yield from rec("hawk", 4.0, "hawk", 1.0)
+            g.set_editor_property("fire_loop_voices", fv0)
             base = med(w_h[:8]); peak = max(w_h[10:]) if len(w_h) > 10 else -120.0
             s_ = square_life24_sound()
             res["hawk"] = {"fired": fired, "set": s_.get("last_hawk"), "stand_to_her_cm": round(dist2(V(s_.get("hx", 0), s_.get("hy", 0), 0), G["pawn"].get_actor_location())),

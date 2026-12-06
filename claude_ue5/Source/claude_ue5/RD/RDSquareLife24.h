@@ -85,8 +85,6 @@ public:
 	TArray<FRDClutter24> Laid;
 	/** what it was laid with (the Crowd line, a market day, the switch): laid again when one changes */
 	int32 LaidKey = -1;
-	/** laid with the crowd's shops' queues known (PR 7): laid again once when they come */
-	bool bLaidWithShops = false;
 	int32 CandidatesSeen = 0, Refused = 0;
 	TMap<FName, int32> RefusedWhy;
 	void LayClutter();
@@ -128,6 +126,8 @@ public:
 	TArray<TPair<double, FVector>> HerTrail;
 	/** the share the clutter was last laid at, and how often it was laid (tests) */
 	float LaidShare = -1.f; int32 Lays = 0;
+	/** the town's round (TownRound24) it was laid on, and when (game s) */
+	int64 LaidRound = -1; float LaidAt = 0.f;
 
 private:
 	float SlowClock = 0.f;

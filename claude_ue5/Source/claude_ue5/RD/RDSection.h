@@ -761,6 +761,8 @@ public:
 	/** every "Clutter24." footprint taken out of the town's (the crowd's ground gathered again); how many were there */
 	int32 ClearClutter24Feet();
 	int32 CountClutter24Feet() const;
+	/** a hash of what the town laid round the square but the clutter (its other footprints, the blocked tiles of the places of work and events) */
+	uint32 TownRound24() const;
 	/** the square's walls: each square tile's edge against a building (its middle on the wall's line), the way out of the wall, the building */
 	void SquareWalls24(TArray<FVector>& At, TArray<FVector>& Out, TArray<int32>& Bld) const;
 	/** the building whose rectangle holds a tile (-1 none) */
