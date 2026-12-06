@@ -5641,6 +5641,13 @@ public:
 	/** tests: a sound of the square played now: "bell" (three strokes at the well), "hawk" (the stand nearest her), "hammer", "cart", "bark",
 	 *  "laugh", "argue"; false when there is no such set or place */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceSquareLifeSound24(FName What);
+	/** tests: the square's hawkers, "<i>|<set>|<x>|<y>|<z>|<front x>|<front y>|<front z>|<worker>" (the front: its buyers' place, 215 cm before the stand) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetSquareLifeHawks24() const;
+	/** tests: every sound component playing in this world, "<owner>|<component>|<sound>|<volume multiplier>|<x>|<y>|<z>|<paused>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetPlayingSounds24() const;
+	/** tests: every sound component playing in this world paused (bHush) but the square's own and Keep, or those paused so let go again;
+	 *  how many */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 HushOtherSounds24(bool bHush, UAudioComponent* Keep);
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;

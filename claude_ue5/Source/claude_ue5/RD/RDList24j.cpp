@@ -49,6 +49,7 @@
 #include "HAL/IConsoleManager.h"
 #include "CollisionQueryParams.h"
 #include "WorldCollision.h"
+#include "UObject/UObjectIterator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList24j, Log, All);
 
@@ -273,6 +274,55 @@ FString ARDDungeonGenerator::Clutter24PointWhy(FVector At, float R, bool bFlat) 
 {
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	return S ? S->Clutter24Why(At, R, bFlat) : FString(TEXT("no town"));
+}
+
+TArray<FString> ARDDungeonGenerator::GetSquareLifeHawks24() const
+{
+	TArray<FString> Out;
+	if (const ARDSquareLife24* Q = SquareLife24.Get())
+		for (int32 I = 0; I < Q->Hawks.Num(); ++I)
+		{
+			const ARDSquareLife24::FHawk& H = Q->Hawks[I];
+			Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%d"), I, *H.Key.ToString(), H.At.X, H.At.Y, H.At.Z, H.Front.X, H.Front.Y, H.Front.Z, H.bWorker ? 1 : 0));
+		}
+	return Out;
+}
+
+namespace { TArray<TWeakObjectPtr<UAudioComponent>> RDJ24Hushed; }
+
+TArray<FString> ARDDungeonGenerator::GetPlayingSounds24() const
+{
+	TArray<FString> Out;
+	const UWorld* W = GetWorld();
+	for (TObjectIterator<UAudioComponent> It; It; ++It)
+	{
+		const UAudioComponent* A = *It;
+		if (!IsValid(A) || A->GetWorld() != W || !A->IsPlaying()) continue;
+		const FVector L = A->GetComponentLocation();
+		Out.Add(FString::Printf(TEXT("%s|%s|%s|%.3f|%.0f|%.0f|%.0f|%d"), A->GetOwner() ? *A->GetOwner()->GetName() : TEXT("-"), *A->GetName(), A->Sound ? *A->Sound->GetName() : TEXT("-"),
+			A->VolumeMultiplier, L.X, L.Y, L.Z, A->bIsPaused ? 1 : 0));
+	}
+	return Out;
+}
+
+int32 ARDDungeonGenerator::HushOtherSounds24(bool bHush, UAudioComponent* Keep)
+{
+	int32 N = 0;
+	if (!bHush)
+	{
+		for (const TWeakObjectPtr<UAudioComponent>& A : RDJ24Hushed) if (UAudioComponent* C = A.Get()) { C->SetPaused(false); ++N; }
+		RDJ24Hushed.Reset();
+		return N;
+	}
+	const UWorld* W = GetWorld();
+	for (TObjectIterator<UAudioComponent> It; It; ++It)
+	{
+		UAudioComponent* A = *It;
+		if (!IsValid(A) || A->GetWorld() != W || !A->IsPlaying() || A == Keep || A->bIsPaused) continue;
+		if (SquareLife24 && A->GetOwner() == SquareLife24.Get()) continue;
+		A->SetPaused(true); RDJ24Hushed.AddUnique(A); ++N;
+	}
+	return N;
 }
 
 TArray<FString> ARDDungeonGenerator::GetAnimals24Lines() const
@@ -1240,6 +1290,7 @@ void ARDSquareLife24::InitSound()
 		H.Key = KeyOf(bFish ? TEXT("Fish") : RDJ24Trades[Trade]);
 		if (H.Key.IsNone()) continue;
 		H.At = FVector(Sp.At.X, Sp.At.Y, S->CrowdGroundZ24(FVector2D(Sp.At))) - RDJ24Dir(Sp.Yaw) * 160.f + FVector(0, 0, 160.f);
+		H.Front = FVector(Sp.At.X, Sp.At.Y, S->CrowdGroundZ24(FVector2D(Sp.At))) + RDJ24Dir(Sp.Yaw) * 215.f;
 		H.Pitch = FMath::Lerp(0.94f, 1.07f, RDJ24Unit(RDJ24Hash(TownSeed ^ 0x4A3u, (uint32)I)));
 		H.Next = Now + SndR.FRandRange(1.f, FMath::Max(G->HawkEvery24.Y, 2.f));
 		Hawks.Add(H);
@@ -1403,10 +1454,12 @@ bool ARDSquareLife24::Force(FName What)
 	const float Now = GetWorld()->GetTimeSeconds();
 	const FString W = What.ToString();
 	if (W == TEXT("bell")) { const bool b = Play(TEXT("Town.Bell"), Bell); if (b) { ++NBell; BellLeft = 2; BellNext = Now + 1.8f; } return b; }
-	if (W == TEXT("hawk"))
+	if (W.StartsWith(TEXT("hawk")))
 	{
 		const FHawk* Best = nullptr; float Bd = MAX_flt;
-		for (const FHawk& H : Hawks) if (!H.bWorker) { const float D = FVector::Dist(H.At, Her); if (D < Bd) { Bd = D; Best = &H; } }
+		const FString Ix = W.Mid(4);
+		if (!Ix.IsEmpty() && Ix.IsNumeric() && Hawks.IsValidIndex(FCString::Atoi(*Ix))) Best = &Hawks[FCString::Atoi(*Ix)];
+		else for (const FHawk& H : Hawks) if (!H.bWorker) { const float D = FVector::Dist(H.At, Her); if (D < Bd) { Bd = D; Best = &H; } }
 		if (!Best || !Play(Best->Key, Best->At, Best->Pitch)) return false;
 		++NHawk; LastHawk = Best->Key; LastHawkAt = Best->At; LastHawkTime = Now;
 		return true;

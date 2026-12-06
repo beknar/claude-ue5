@@ -101,7 +101,7 @@ public:
 	// ---- the sound
 	UPROPERTY() TObjectPtr<UAudioComponent> Bed = nullptr;
 	float BedVol = 0.f, BedTarget = 0.f; int32 BedNear = 0;
-	struct FHawk { FVector At = FVector::ZeroVector; FName Key; float Next = 0.f; float Pitch = 1.f; int32 Trade = -1; bool bWorker = false; };
+	struct FHawk { FVector At = FVector::ZeroVector; FVector Front = FVector::ZeroVector; FName Key; float Next = 0.f; float Pitch = 1.f; int32 Trade = -1; bool bWorker = false; };
 	TArray<FHawk> Hawks;
 	FVector Smithy = FVector::ZeroVector; bool bSmithy = false; float HammerNext = 0.f; int32 HammerLeft = 0;
 	FVector Bell = FVector::ZeroVector; int32 BellLeft = 0; float BellNext = 0.f; int32 BellHour = -1;

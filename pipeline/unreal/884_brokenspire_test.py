@@ -16197,11 +16197,16 @@ def step_sound24():
         p_ = os.path.join(out, name + ".wav")
         diag = {"listener": str(g.describe_listener()), "sound_volume": g.get_editor_property("sound_volume"),
                 "user_volumes": [round(g.get_user_volume(i_), 2) for i_ in range(4)], "keep_playing": [bool(k_.is_playing()) for k_ in keep if k_]}
+        playing = [str(x_) for x_ in g.get_playing_sounds24()]
+        diag["playing_before_hush"] = playing[:20]; diag["playing_n"] = len(playing)
+        diag["hushed"] = g.hush_other_sounds24(True, keep[0] if keep else None); yield from rwait(0.6)
+        diag["still_playing"] = [str(x_) for x_ in g.get_playing_sounds24() if not str(x_).endswith("|1")][:12]
         g.start_recording_output(sec + 0.5); t0 = time.time(); fired = None
         while time.time() - t0 < sec:
             yield from rwait(0.05)
             if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_life_sound24(force))
         g.stop_recording_output(out_rel, name); yield from rwait(0.8)
+        g.hush_other_sounds24(False, None)
         t0 = time.time(); found = False
         while time.time() - t0 < 8.0:
             try:
@@ -16241,18 +16246,20 @@ def step_sound24():
                       "db_on": med(w_on), "db_off": med(w_off), "rise_db": round(med(w_on) - med(w_off), 1)}
         # ---- a hawker: 4 m before the nearest stand's front, its call forced
         only(("Town.Hawk24.", "Heaven.Hawk24."))
-        fired0 = bool(g.force_square_life_sound24("hawk")); s0_ = square_life24_sound()
-        res["hawk_stands"] = s0_.get("stands")
-        if fired0:
-            hx, hy = float(s0_.get("hx", 0)), float(s0_.get("hy", 0))
-            d_ = V(sq.x - hx, sq.y - hy, 0); n_ = math.hypot(d_.x, d_.y) or 1.0
+        hk = [str(x_).split("|") for x_ in g.get_square_life_hawks24()]
+        hk = [h_ for h_ in hk if h_[8] == "0"]
+        res["hawk_stands"] = len(hk)
+        if hk:
+            h0 = min(hk, key=lambda h_: math.hypot(float(h_[5]) - sq.x, float(h_[6]) - sq.y))
+            hx, hy = float(h0[2]), float(h0[3])
             fv0 = g.get_editor_property("fire_loop_voices"); g.set_editor_property("fire_loop_voices", 0)
-            put(V(hx + d_.x / n_ * 250.0, hy + d_.y / n_ * 250.0, 0), yaw=math.degrees(math.atan2(-d_.y, -d_.x)), z=0.0); stop21(); yield from rwait(4.0)
-            w_h, fired = yield from rec("hawk", 4.0, "hawk", 1.0)
+            put(V(float(h0[5]), float(h0[6]), 0), yaw=math.degrees(math.atan2(hy - float(h0[6]), hx - float(h0[5]))), z=float(h0[7])); stop21(); yield from rwait(4.0)
+            w_h, fired = yield from rec("hawk", 4.0, "hawk" + h0[0], 1.0)
+            res["hawk_chosen"] = {"set": h0[1], "stand_to_her_cm": round(dist2(V(hx, hy, 0), G["pawn"].get_actor_location()))}
             g.set_editor_property("fire_loop_voices", fv0)
             base = med(w_h[:8]); peak = max(w_h[10:]) if len(w_h) > 10 else -120.0
             s_ = square_life24_sound()
-            res["hawk"] = {"fired": fired, "set": s_.get("last_hawk"), "stand_to_her_cm": round(dist2(V(s_.get("hx", 0), s_.get("hy", 0), 0), G["pawn"].get_actor_location())),
+            res["hawk"] = {"fired": fired, "set": s_.get("last_hawk"), "stand_to_her_cm": round(dist2(V(hx, hy, 0), G["pawn"].get_actor_location())),
                            "db_before": base, "db_peak": peak, "rise_db": round(peak - base, 1)}
             # (their own calls, every 3 to 6 s, over 30 s beside the stand)
             g.set_editor_property("hawk_every24", unreal.Vector2D(3.0, 6.0))
