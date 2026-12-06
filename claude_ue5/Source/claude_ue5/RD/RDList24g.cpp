@@ -44,6 +44,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDCarts24(TEXT("rd.Carts24"), 1, TEXT("Carts drawn slowly along the main road through the square, the crowd stepping aside (1), or none (0)"));
 	/** the queue's places: 80 cm apart, the first 205 cm out from the stand's middle, beside it (the buyer's place is 190 cm the other side) */
 	constexpr float RDS24Gap = 80.f, RDS24Front = 205.f, RDS24CallReach = 1200.f;
+	/** nobody within this of a cart's box (cm; the test's bar is 60) */
+	constexpr float RDS24Clear = 75.f;
 	const float RDS24Sides[4] = { -95.f, -70.f, -120.f, -45.f };
 	const FName RDS24Tag(TEXT("RDShop24"));
 	const FIntPoint RDS24Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
@@ -760,26 +762,40 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 	C.Moved += Moved;
 	if (Dt > 1e-4f) C.SpeedNow = FMath::Lerp(C.SpeedNow, Moved / Dt, FMath::Min(1.f, Dt * 4.f));
 	// ---- the nearest any member came to its box (tests: "no member within 60 cm of the cart's box"), once it is on its way
+	// (the last word, after everything has moved this frame (PR 11's steps aside, bumps and children's runs come before it in the crowd's
+	// frame): nobody within RDS24Clear of its box. v29 found PR 11's children and a leaving shopper inside it; v30 one 46 cm off its side,
+	// moved there by a rule of another's after the cart's own push. Beside the box: out to the nearer side; before it (under the animal):
+	// aside, else on ahead of the animal; behind it: back. The first one moved recorded with what it was doing)
 	for (FRDCrowdMember24& M : Members)
 	{
+		if (M.Fade < 0.05f) continue;
 		const FVector2D L = Local(M.Pos);
-		if (M.Fade < 0.05f || FMath::Abs(L.X) > C.HalfL + 40.f || FMath::Abs(L.Y) > C.HalfW + 40.f) continue;
-		++C.Intruders;
+		const float Dx = FMath::Max(FMath::Abs(L.X) - C.HalfL, 0.f), Dy = FMath::Max(FMath::Abs(L.Y) - C.HalfW, 0.f);
+		const bool bAhead = L.X > C.HalfL && L.X < C.Front + 40.f && FMath::Abs(L.Y) < HalfW + RDS24Clear;          // (by the animal)
+		if (!bAhead && Dx * Dx + Dy * Dy >= RDS24Clear * RDS24Clear) continue;
+		const bool bInside = Dx <= 0.f && Dy <= 0.f;
+		if (bInside) ++C.Intruders; else ++C.Cleared;
 		if (C.Intruder.IsEmpty())
 		{
-			C.Intruder = FString::Printf(TEXT("id %d kind %d shop %d state %d ring %d at %.0f along %.0f across, fade %.2f, held %.1f s more"), M.Id, (int32)M.Kind, (int32)M.Shop, (int32)M.State,
-				M.Ring, L.X, L.Y, M.Fade, FMath::Max(0.f, M.AsideUntil - Now));
-			UE_LOG(LogRDList24g, Warning, TEXT("RDSHOP24 a member inside a cart's box: %s"), *C.Intruder);
+			C.Intruder = FString::Printf(TEXT("%s: id %d kind %d shop %d state %d ring %d at %.0f along %.0f across, fade %.2f, held %.1f s more"), bInside ? TEXT("inside") : TEXT("near"),
+				M.Id, (int32)M.Kind, (int32)M.Shop, (int32)M.State, M.Ring, L.X, L.Y, M.Fade, FMath::Max(0.f, M.AsideUntil - Now));
+			UE_LOG(LogRDList24g, Warning, TEXT("RDSHOP24 a member at a cart's box: %s"), *C.Intruder);
 		}
-		const float Sd = L.Y >= 0.f ? 1.f : -1.f;
-		bool bOut = false;
-		for (const float S2 : { Sd, -Sd })
+		auto Ok = [&](const FVector& To)
 		{
-			const FVector To = C.Pos + Dir * L.X + Rt * (S2 * (C.HalfW + 90.f));
 			const FString W = S->CrowdWhy24(To, 20.f);
-			if (W.IsEmpty() || (W == TEXT("off the square") && S->IsWalkable(S->WorldToLocal(To)))) { M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); bOut = true; break; }
-		}
-		if (!bOut) { const FVector To = C.Pos + Dir * (C.Front + 60.f) + Rt * L.Y; M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); }
+			return W.IsEmpty() || (W == TEXT("off the square") && S->IsWalkable(S->WorldToLocal(To)));
+		};
+		TArray<FVector> Tries;
+		const float Sd = L.Y >= 0.f ? 1.f : -1.f;
+		const float Wd = (L.X > C.HalfL ? HalfW : C.HalfW) + RDS24Clear + 15.f;
+		if (L.X < -C.HalfL) Tries.Add(C.Pos + Dir * (-C.HalfL - RDS24Clear - 15.f) + Rt * L.Y);          // (behind: back, the cart going away)
+		Tries.Add(C.Pos + Dir * L.X + Rt * (Sd * Wd));
+		if (L.X > C.HalfL) Tries.Add(C.Pos + Dir * (C.Front + RDS24Clear + 15.f) + Rt * L.Y);
+		Tries.Add(C.Pos + Dir * L.X + Rt * (-Sd * Wd));
+		bool bOut = false;
+		for (const FVector& To : Tries) if (Ok(To)) { M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); bOut = true; break; }
+		if (!bOut) { const FVector To = Tries[0]; M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); }
 		M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.6f);
 		if (M.State == 0 && M.Kind == 0) { M.Line.Reset(); M.State = 3; M.Until = Now + 1.5f; SetClip(M, 0); }
 	}
@@ -1079,8 +1095,8 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	{
 		const FVector Ap = C.Animal ? C.Animal->GetComponentLocation() : FVector::ZeroVector;
 		const FString An = G->ShopAnimals24.IsValidIndex(C.AnimalDef) ? G->ShopAnimals24[C.AnimalDef].Name.ToString() : FString(TEXT("-"));
-		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
-			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder));
+		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s|%d"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
+			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder, C.Cleared));
 	}
 	Out.Add(FString::Printf(TEXT("shop|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s"), ShopCity24, Joined24, Left24, LeftHolding24, Calls24, CallsShown24, CallsSilent24,
 		Porters24, Riders24, Trolleys24, CartsMade24, Pushed24, bMain24 ? 1 : 0, CrossMouths24.Num(), TradeDoors24.Num(), *FString::Join(ShopMissing24, TEXT("; ")), PasserWhy24.IsEmpty() ? TEXT("-") : *PasserWhy24));
