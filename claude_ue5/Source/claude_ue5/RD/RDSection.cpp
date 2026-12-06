@@ -2219,7 +2219,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		FlushInstances();
 		bBuilding = false;
 		UWorld* W = GetWorld();
-		if (W && W->IsGameWorld()) { CollectFlicker(); RegisterMap(); ApplySlabs23(); }          // (ApplySlabs23: the list of 2026-12-03 (the second)'s slabs, RDList23b.cpp)
+		if (W && W->IsGameWorld()) { CollectFlicker(); RegisterMap(); ApplySlabs23(); ApplyFaces24(); }          // (ApplySlabs23: the list of 2026-12-03 (the second)'s slabs, RDList23b.cpp; ApplyFaces24: the list of 2026-12-05's lights indoors, RDList24d.cpp)
 		GenerateMs = ShellMs + FurnishMs;
 		UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION town seed %d: %d buildings, %d rooms, %d doors, %d containers, %d instances, %d lights, %.0f ms over %d frames%s"),
 			Seed, TownBlds.Num(), Rooms.Num(), Doors.Num(), Containers.Num(), NumInstances, NumLights, GenerateMs, GenTicks, bEditorBuilt ? TEXT(" [editor]") : TEXT(""));
@@ -2364,6 +2364,7 @@ void ARDSection::ActivateForPlay()
 		RegisterMap();
 		CollectFlicker();
 		ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved town's burned houses' rubble collides, RDList23b.cpp)
+		ApplyFaces24();          // (the list of 2026-12-05: the lights inside the buildings, RDList24d.cpp)
 		UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION town activated for play: %d buildings, %d doors, %d containers"), TownBlds.Num(), Doors.Num(), Containers.Num());
 		return;
 	}

@@ -30,7 +30,14 @@ bool RDKeeperHome23On() { return CVarRDKeeperHome23.GetValueOnGameThread() != 0;
 static const FIntPoint RDK23Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 
 /** the kinds of building whose keeper goes home at night */
-static bool RDK23WorkKind(uint8 Kind) { return Kind == TK_Store || Kind == TK_Shop || Kind == TK_Storehouse || Kind == TK_Smithy || Kind == TK_Healer; }
+// (the list of 2026-12-05, PR 5: "office workers appear with sleeping bags": the offices', the skyscrapers' and the research facility's workers
+// too (rd.OfficeHome24, RDList24e.cpp); the barracks' soldiers keep their bunks)
+extern bool RDOfficeHome24On();
+static bool RDK23WorkKind(uint8 Kind)
+{
+	if (Kind == TK_Store || Kind == TK_Shop || Kind == TK_Storehouse || Kind == TK_Smithy || Kind == TK_Healer) return true;
+	return RDOfficeHome24On() && (Kind == TK_Office || Kind == TK_SkyTower || Kind == TK_Research);
+}
 
 // ================================================================================================ who, and their beds
 bool ARDDungeonGenerator::IsNightKeeper23(const ARDSection* S, const ARDTownsfolk* T) const
@@ -243,6 +250,9 @@ FString ARDDungeonGenerator::ShutSays23(uint8 SpotKind, int32 SpotBld) const
 		case TK_Storehouse: return TEXT("The bank");
 		case TK_Smithy: return TEXT("The gear shop");
 		case TK_Healer: return TEXT("The clinic");
+		case TK_Office: return TEXT("The offices");          // (PR 5 of 2026-12-05: an office's spot, should one serve)
+		case TK_SkyTower: return TEXT("The tower's offices");
+		case TK_Research: return TEXT("The research facility");
 		default: return TEXT("The shop");
 		}
 	}

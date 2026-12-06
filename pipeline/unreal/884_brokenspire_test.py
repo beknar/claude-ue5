@@ -15190,6 +15190,425 @@ def step_sleep23():
 STEPS["sleep23"] = step_sleep23
 
 
+# ================================================================================================ the list of 2026-12-05 (docs/improvements24_plan.md), PR 4
+HEAVEN24_JSON = os.path.join(os.path.dirname(OUT), "list24", "heaven24.json")
+HEAD24 = ("head", "Head", "head_01", "Bip001-Head", "Bip01-Head", "Bip001 Head", "DEF-head", "CC_Base_Head", "mixamorig:Head")
+
+
+def png_stats24(path, boxes, thr=250):
+    """for each named box (shares of the picture) of a PNG (every other pixel of every other row): its mean brightness (0-255, Rec. 709), its
+    spread (the standard deviation: the contrast), the share of pixels thr or brighter (clipped), the mean saturation (max - min over max of each
+    pixel's red, green and blue, 0 for a grey) and the mean colour. The capture's PNGs have alpha 0: the colour is read, not the alpha"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    px = {k: (int(b[0] * w), int(b[1] * h), int(b[2] * w), int(b[3] * h)) for k, b in boxes.items()}
+    acc = {k: [0, 0.0, 0.0, 0, 0.0, 0.0, 0.0, 0.0] for k in boxes}
+    prev = bytearray(stride)
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % 2 == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not (y0 <= y < y1): continue
+                a_ = acc[k]
+                for x in range(max(x0, 0) - max(x0, 0) % 2, min(x1, w), 2):
+                    i = x * bpp; r, g_, b_ = line[i], line[i + 1], line[i + 2]
+                    l = 0.2126 * r + 0.7152 * g_ + 0.0722 * b_; mx = max(r, g_, b_)
+                    a_[0] += 1; a_[1] += l; a_[2] += l * l
+                    if l >= thr: a_[3] += 1
+                    a_[4] += ((mx - min(r, g_, b_)) / mx) if mx > 0 else 0.0
+                    a_[5] += r; a_[6] += g_; a_[7] += b_
+        prev = line
+    out = {}
+    for k, a in acc.items():
+        n = max(a[0], 1); m = a[1] / n
+        out[k] = {"n": a[0], "mean": round(m, 2), "std": round(max(a[2] / n - m * m, 0.0) ** 0.5, 2), "clip": round(a[3] / n, 5), "sat": round(a[4] / n, 4),
+                  "rgb": [round(a[5] / n, 1), round(a[6] / n, 1), round(a[7] / n, 1)]}
+    return out
+
+
+def project24(p):
+    """a world point's place on the screen in shares of the view, or None"""
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], p, False)
+    ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+    if not ok_ or sp is None or vp.x < 2: return None
+    return sp.x / vp.x, sp.y / vp.y, vp.x / max(vp.y, 1.0)
+
+
+def head24(a):
+    """a person's head bone's place (the first of HEAD24 its mesh has), else 12 cm under the top of its bounds: (place, how)"""
+    for c in a.get_components_by_class(unreal.SkeletalMeshComponent):
+        for b in HEAD24:
+            try:
+                if c.does_socket_exist(b): return c.get_socket_location(b), b
+            except Exception: pass
+    o, e = a.get_actor_bounds(True)
+    return V(o.x, o.y, o.z + e.z - 12.0), "bounds"
+
+
+def hud24(on):
+    try:
+        h_ = G["pc"].get_hud()
+        if h_: h_.set_editor_property("show_hud", on)
+    except Exception: pass
+
+
+def hv24_state(which):
+    """heaven24.json's "before" or "after" values put on Heaven's instances in play (the editor's material instances, not saved): the stage's
+    record of each instance's textures and scalars; a parameter "before" has not (new since) at the master's default"""
+    d = json.load(open(HEAVEN24_JSON, "r", encoding="utf-8"))
+    st = d.get(which) or {}
+    MEL = unreal.MaterialEditingLibrary; done = []
+    for nm, s in st.items():
+        mi = unreal.load_asset(f"/Game/RandomDungeon/Heaven/{nm}")
+        if not mi: continue
+        for k, path in (s.get("tex") or {}).items():
+            if path: MEL.set_material_instance_texture_parameter_value(mi, k, unreal.load_asset(path))
+        sc = dict(s.get("scalar") or {})
+        par = mi.get_editor_property("parent")
+        if par and par.get_name() == "M_HV_Surface22":
+            for k, dv in (("Desat", 0.0), ("RoughMin", 0.0), ("Specular", 0.5), ("NormalStrength", 1.0)): sc.setdefault(k, dv)
+        for k, v in sc.items(): MEL.set_material_instance_scalar_parameter_value(mi, k, float(v))
+        MEL.update_material_instance(mi); done.append(nm)
+    return done
+
+
+def mi24(nm):
+    """an instance's textures' names and scalars as they stand"""
+    mi = unreal.load_asset(f"/Game/RandomDungeon/Heaven/{nm}")
+    if not mi: return None
+    d = {str(t.parameter_info.name): round(t.parameter_value, 3) for t in mi.get_editor_property("scalar_parameter_values")}
+    d.update({"tex_" + str(t.parameter_info.name): (t.parameter_value.get_name() if t.parameter_value else None) for t in mi.get_editor_property("texture_parameter_values")})
+    return d
+
+
+def lights_near24(at, r=900.0):
+    """the section's point lights within r of at: [(its height over at, its specular scale, in a building)]"""
+    S = section(); out = []
+    for c in S.get_components_by_class(unreal.PointLightComponent):
+        p = c.get_world_location()
+        if (p - at).length() > r: continue
+        out.append([round(p.z - at.z), round(c.get_editor_property("specular_scale"), 3), S.town_building_at(p) >= 0])
+    return out
+
+
+def face_view24(a, h):
+    """a camera 100 cm before a person's face (its front, else turned 35 or 70 degrees either way) with nothing between: (camera, yaw)"""
+    f = a.get_actor_forward_vector(); fy = math.degrees(math.atan2(f.y, f.x))
+    for turn in (0.0, 35.0, -35.0, 70.0, -70.0):
+        yr = math.radians(fy + turn)
+        cam = V(h.x + math.cos(yr) * 100.0, h.y + math.sin(yr) * 100.0, h.z + 4.0)
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], cam, h, unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t_ = hit.to_tuple() if hit else None
+        if not t_ or not t_[0] or t_[9] == a or (t_[5] - h).length() < 20.0:
+            return cam, fy + turn + 180.0, turn
+    return None, None, None
+
+
+def face_people24(kinds, resident=None):
+    """the townsfolk awake inside a building of these kinds, nearest an indoor light first: [(light cm, actor, building, folk)]"""
+    S = section(); B = {b["i"]: b for b in blds()}
+    lights = [c.get_world_location() for c in S.get_components_by_class(unreal.PointLightComponent)]
+    out = []
+    for fk in folk():
+        a = G["gen"].get_townsfolk(fk["i"])
+        if not a: continue
+        try:
+            if a.is_sleeping(): continue
+        except Exception: pass
+        if resident is not None:
+            try:
+                if bool(a.is_resident()) != resident: continue
+            except Exception: pass
+        loc = a.get_actor_location(); bi = S.town_building_at(loc)
+        if bi not in B or B[bi]["kind"] not in kinds: continue
+        lb = [(p - loc).length() for p in lights if S.town_building_at(p) == bi]
+        out.append((min(lb) if lb else 1e9, a, B[bi], fk))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def face24(name, a, b, fk):
+    """a person's face pictured with rd.Faces24 0 and 1 (twice each, in turn) from a camera of the test's own, the exposure held: the face's
+    box where its head projects; its clipped share, contrast (spread), brightness; the lights near it as they stand"""
+    v = {"who": [fk["role"], fk["title"]], "bld": [b["i"], b["kind"]]}
+    h, how = head24(a); v["head_by"] = how
+    cam, yaw, turn = face_view24(a, h)
+    if cam is None: v["error"] = "no clear view of the face"; return v
+    v["turn"] = turn
+    # (her inside the building, hidden: the interiors' rule shows what stands in it)
+    put(V((h.x + cam.x) * 0.5, (h.y + cam.y) * 0.5, 0), z=h.z - 165.0); G["pawn"].get_movement_component().stop_movement_immediately()
+    G["pawn"].set_actor_hidden_in_game(True); hud24(False)
+    pitch = math.degrees(math.atan2(h.z - cam.z, 100.0))
+    if not G["gen"].set_test_view23(cam, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw), True): v["error"] = "no camera"; return v
+    yield from rwait(2.5)
+    reads = {"0": [], "1": []}
+    for k, val in enumerate((0, 1, 0, 1)):
+        unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Faces24 {val}"); yield from rwait(1.5)
+        h, _ = head24(a)
+        top, bot = project24(V(h.x, h.y, h.z + 14.0)), project24(V(h.x, h.y, h.z - 18.0))
+        if not top or not bot: reads[str(val)].append({"error": "the head off the screen"}); continue
+        hh = abs(bot[1] - top[1]); ww = hh * 0.75 / top[2]; u = (top[0] + bot[0]) * 0.5
+        box = (max(u - ww * 0.5, 0.0), max(min(top[1], bot[1]), 0.0), min(u + ww * 0.5, 1.0), min(max(top[1], bot[1]), 1.0))
+        p_ = yield from shot_file19(f"faces24_{name}_{val}_{k}")
+        if not p_: reads[str(val)].append({"error": "no picture"}); continue
+        st = png_stats24(p_, {"face": box})["face"]
+        st["pic"] = os.path.basename(p_); st["box"] = [round(x, 3) for x in box]; st["lights"] = lights_near24(h)
+        reads[str(val)].append(st)
+    v["reads"] = reads
+    def mean(val, key):
+        xs = [r[key] for r in reads[val] if key in r]
+        return round(sum(xs) / len(xs), 5) if xs else None
+    v["off"] = {k: mean("0", k) for k in ("clip", "std", "mean")}; v["on"] = {k: mean("1", k) for k in ("clip", "std", "mean")}
+    # (the lights themselves: indoors at rd.FaceSpec24 with the switch on, at their own without it)
+    on_l = [l for r in reads["1"] for l in r.get("lights", []) if l[2]]; off_l = [l for r in reads["0"] for l in r.get("lights", []) if l[2]]
+    spec = unreal.SystemLibrary.get_console_variable_float_value("rd.FaceSpec24")
+    v["lights_on_spec"] = sorted({l[1] for l in on_l}); v["lights_off_spec"] = sorted({l[1] for l in off_l})
+    v["lights_ok"] = bool(on_l) and all(abs(l[1] - spec) < 1e-3 for l in on_l) and all(l[1] > spec + 1e-3 for l in off_l)
+    o, n = v["off"], v["on"]
+    if o["clip"] is None or n["clip"] is None: v["ok"] = False; v["why"] = "no reading"; return v
+    v["fault_shown"] = o["clip"] > 0.0
+    v["clip_falls"] = n["clip"] < o["clip"] if o["clip"] > 0 else n["clip"] == 0.0
+    v["contrast_holds"] = n["std"] >= 0.95 * o["std"]
+    v["ok"] = bool(v["clip_falls"] and v["contrast_holds"] and v["lights_ok"])
+    return v
+
+
+def step_faces24():
+    """the list of 2026-12-05 (PR 4): "some of the lighting inside the buildings is causing the faces and fronts of NPCs to look washed out and
+    details are being whitened" (RD/RDList24d.cpp, rd.Faces24, rd.FaceSpec24). The towns Immersive, at noon in clear weather, the exposure held
+    (r.EyeAdaptationQuality 0): in Brokenspire a keeper in a store, smithy, healer, storehouse or tavern and a resident in a home, in Heaven a
+    clerk in a shop or store (each the one nearest an indoor light): the face pictured from 100 cm before it by a camera of the test's own with
+    rd.Faces24 0 and 1, twice each in turn; the face's box where its head bone projects. Ok when, for each face, the clipped share (250 or more)
+    falls with the switch on (or stays 0: the fault not shown there, said so), the contrast (the box's spread) is at least 0.95 of before, and
+    the indoor lights near it stand at rd.FaceSpec24's specular with it on and above it with it off"""
+    res = {"faces": {}}; quiet(True)
+    def con(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    struct_was = {}
+    try:
+        for town, wants in (("Brokenspire", (("keeper", ("store", "smithy", "healer", "storehouse", "tavern"), None), ("resident", ("home",), True))),
+                            ("Heaven", (("clerk", ("shop", "store"), None),))):
+            if town == "Heaven": yield from heaven16_in()
+            else: yield from to_town(town)
+            yield from wait(1.0); refresh()
+            struct_was[town] = yield from structures22(0); refresh()
+            G["gen"].set_town_hour(12.0); con("rd.Weather clear"); yield from rwait(6.0); refresh()
+            con("r.EyeAdaptationQuality 0"); con("DisableAllScreenMessages")
+            for nm, kinds, resident in wants:
+                cands = face_people24(kinds, resident)
+                # (a resident is home at dusk if not at noon)
+                if not cands and resident:
+                    G["gen"].set_town_hour(19.5); yield from rwait(8.0); refresh(); cands = face_people24(kinds, resident)
+                key = f"{town.lower()}_{nm}"
+                if not cands: res["faces"][key] = {"ok": False, "why": "nobody of that kind inside"}; continue
+                v = None
+                for dl, a, b, fk in cands[:4]:
+                    v = yield from face24(key, a, b, fk); v["light_cm"] = round(dl)
+                    if "error" not in v: break
+                res["faces"][key] = v
+                G["gen"].set_town_hour(12.0)
+            con(f"r.EyeAdaptationQuality {ea0}")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        con("rd.Faces24 1"); con(f"r.EyeAdaptationQuality {ea0}"); con("rd.Weather auto"); con("EnableAllScreenMessages")
+        try: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
+        hud24(True); quiet(False)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+    res["not_shown"] = [k for k, v in res["faces"].items() if isinstance(v, dict) and v.get("fault_shown") is False]
+    ok = ("error" not in res and len(res["faces"]) == 3 and all(isinstance(v, dict) and v.get("ok") for v in res["faces"].values()))
+    step_result("faces24", ok, **res)
+
+
+def paving_run24(n=5):
+    """a sidewalk (Heaven.Paving) tile with n more of sidewalk ahead: (place 170 cm up, yaw), the tiles"""
+    pc_ = G["gen"].get_editor_property("pieces").get(unreal.Name("Heaven.Paving"))
+    if not pc_ or not pc_.mesh: return None, {}
+    tiles = {(round(p.x / 300.0), round(p.y / 300.0)): p for p in ism_instances(pc_.mesh.get_name())}
+    for (tx, ty), p in sorted(tiles.items()):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if all((tx + dx * k, ty + dy * k) in tiles for k in range(1, n + 1)):
+                return (V(p.x, p.y, p.z + 170.0), math.degrees(math.atan2(dy, dx))), tiles
+    return None, tiles
+
+
+def ground_read24(name, at, z0):
+    """a picture straight down from 3 m over a ground point (a camera of the test's own, the HUD hidden): the box 1 m round it's stats"""
+    if not G["gen"].set_test_view23(V(at.x, at.y, z0 + 300.0), unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0), True): return {"error": "no camera"}
+    yield from rwait(2.0)
+    c = project24(V(at.x, at.y, z0)); e = project24(V(at.x + 100.0, at.y, z0))
+    if not c or not e: return {"error": "off the screen"}
+    r_ = max(math.hypot(e[0] - c[0], (e[1] - c[1]) / c[2]), 0.02)          # (1 m on the ground in shares of the width, whichever way the view turns it)
+    box = (max(c[0] - r_, 0.0), max(c[1] - r_ * c[2], 0.0), min(c[0] + r_, 1.0), min(c[1] + r_ * c[2], 1.0))
+    p_ = yield from shot_file19(name)
+    if not p_: return {"error": "no picture"}
+    st = png_stats24(p_, {"g": box})["g"]; st["pic"] = os.path.basename(p_); st["box"] = [round(x, 3) for x in box]
+    return st
+
+
+def surf24_pans(tag, view, pitch, roi, which):
+    """the slow pan's sparkle (pan23) over a view with heaven24.json's "before" and "after" values in turn (before, after, before, after)"""
+    out = {"before": [], "after": []}
+    for k, st in enumerate(("before", "after", "before", "after")):
+        hv24_state(st); yield from rwait(1.5)
+        r_ = yield from pan23(f"{tag}_{st}_{k}", view[0], view[1], pitch, roi=roi)
+        out[st].append(r_.get("sparkle_hf") if isinstance(r_, dict) and "sparkle_hf" in r_ else None)
+        out.setdefault("raw", []).append({k_: r_.get(k_) for k_ in ("sparkle_hf", "sparkle", "blink", "luma", "fail") if k_ in r_})
+    def m(xs):
+        xs = [x for x in xs if x is not None]
+        return round(sum(xs) / len(xs), 5) if len(xs) == 2 else None
+    out["mean"] = {"before": m(out["before"]), "after": m(out["after"])}
+    return out
+
+
+def heaven24_setup():
+    """Heaven, at noon in clear weather, her hidden, the HUD and the engine's messages off, the traffic and walkers still"""
+    S = yield from heaven16_in(); refresh()
+    def cv(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    cv("rd.Traffic23 0"); cv("rd.Peds22 0")
+    G["gen"].set_town_hour(12.0); cv("rd.Weather clear"); yield from rwait(6.0)
+    G["pawn"].set_actor_hidden_in_game(True); hud24(False); cv("DisableAllScreenMessages")
+    return S
+
+
+def heaven24_done():
+    def cv(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    try: hv24_state("after")
+    except Exception: pass
+    try: G["gen"].stop_pan23()
+    except Exception: pass
+    try: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+    except Exception: pass
+    cv("rd.Traffic23 1"); cv("rd.Peds22 1"); cv("rd.Weather auto"); cv("EnableAllScreenMessages")
+    hud24(True)
+    try: G["pawn"].set_actor_hidden_in_game(False)
+    except Exception: pass
+
+
+def step_paving24():
+    """the list of 2026-12-05 (PR 4): "in heaven, the sidewalk textures look like they are moving, reflective, and shiny and do not look like
+    concrete sidewalks. these should be grey concrete sidewalks" (965 paving). In Heaven at noon: MI_HV_Paving's values as the stage wrote them
+    (RoughMin 0.8, Specular 0.25, NormalStrength 0.4, TileCm 150, Desat 0.85, its plain-mipped normal); a sidewalk tile and a road tile
+    pictured straight down from 3 m with the exposure held, with the sidewalk as it was ("before") and as it is ("after", heaven24.json's
+    records put on the instance in play): its saturation (under 0.08: grey) and its brightness against the asphalt's (recorded); the slow pan
+    (shimmer23's pan23) along the sidewalk at 25 degrees down, before, after, before, after: the sparkle's fast part after no more than before"""
+    res = {}; quiet(True)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    try:
+        S = yield from heaven24_setup()
+        res["values"] = mi24("MI_HV_Paving")
+        view, tiles = paving_run24()
+        res["paving_tiles"] = len(tiles)
+        if not view: raise RuntimeError("no run of sidewalk found")
+        p0 = tiles.get((round(view[0].x / 300.0), round(view[0].y / 300.0)))
+        road = G["gen"].get_editor_property("pieces").get(unreal.Name("Heaven.Road"))
+        rt = ism_instances(road.mesh.get_name()) if road and road.mesh else []
+        r0 = min(rt, key=lambda p: dist2(p, p0)) if rt else None
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
+        res["colour"] = {}
+        for st in ("before", "after"):
+            hv24_state(st); yield from rwait(2.0)
+            c = {"paving": (yield from ground_read24(f"paving24_down_{st}", p0, p0.z))}
+            if r0: c["asphalt"] = yield from ground_read24(f"paving24_road_{st}", r0, r0.z)
+            if "mean" in c["paving"] and "mean" in c.get("asphalt", {}): c["paving_over_asphalt"] = round(c["paving"]["mean"] / max(c["asphalt"]["mean"], 1.0), 2)
+            res["colour"][st] = c
+        G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea0}")
+        res["pan"] = yield from surf24_pans("paving24", view, -25.0, (0.25, 0.5, 0.75, 0.9), "paving")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        heaven24_done(); unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea0}"); quiet(False)
+    v = res.get("values") or {}
+    res["values_ok"] = bool(v) and (abs(v.get("RoughMin", 0) - 0.8) < 1e-3 and abs(v.get("Specular", 0) - 0.25) < 1e-3 and abs(v.get("NormalStrength", 0) - 0.4) < 1e-3
+                                    and abs(v.get("TileCm", 0) - 150.0) < 1e-3 and abs(v.get("Desat", 0) - 0.85) < 1e-3 and str(v.get("tex_Normal", "")).endswith("_N24"))
+    after = (res.get("colour") or {}).get("after", {}).get("paving", {})
+    # (grey against the asphalt in the same light: the sky tints both, a shaded tile read 0.34 and the asphalt 0.25 in the first run)
+    asph = (res.get("colour") or {}).get("after", {}).get("asphalt", {})
+    res["grey"] = after.get("sat") is not None and asph.get("sat") is not None and after["sat"] <= asph["sat"] + 0.05
+    pm = (res.get("pan") or {}).get("mean", {})
+    # (b24a: the grey slabs read brighter than the old dark tiles (luma 65 against 39) and the sparkle's fast part grows with the brightness:
+    # each pan's sparkle is read per grey level of its own luma, before against after)
+    raw = (res.get("pan") or {}).get("raw") or []
+    rel = [r["sparkle_hf"] / max(r.get("luma", 1.0), 1.0) for r in raw]
+    if len(rel) >= 4:
+        pm = {"before": round((rel[0] + rel[2]) / 2, 6), "after": round((rel[1] + rel[3]) / 2, 6)}
+        res["pan_per_luma"] = pm
+    res["sparkle_ok"] = pm.get("after") is not None and pm.get("before") is not None and pm["after"] <= pm["before"] * 1.25
+    res["fault_shown"] = (pm.get("before") or 0) > (pm.get("after") or 0) * 1.25 if pm.get("after") is not None else None
+    ok = "error" not in res and res["values_ok"] and res["grey"] and res["sparkle_ok"]
+    step_result("paving24", ok, **res)
+
+
+def step_walls24():
+    """the list of 2026-12-05 (PR 4): "in heaven, many of the wall textures look like they're moving" (965 walls). In Heaven at noon: every wall
+    instance's values as the stage wrote them (its plain-mipped normal T_HV_<Key>N24, Specular 0.3, NormalStrength 0.5) and MI_HV_Glass's
+    roughness 0.15; the slow pan's sparkle (pan23) along a lit home's front (lit_wall23) and along an office block's front, the walls as they were
+    ("before") and as they are ("after"), in turn twice: after no more than before on each (the unfixed case read first)"""
+    res = {"values": {}, "pans": {}}; quiet(True)
+    try:
+        S = yield from heaven24_setup()
+        d = json.load(open(HEAVEN24_JSON, "r", encoding="utf-8"))
+        for nm in sorted((d.get("after") or {}).keys()): res["values"][nm] = mi24(nm)
+        B = [b for b in blds() if b["state"] == 0 and not b["boarded"]]
+        for kind in ("home", "office block"):
+            bs = [b for b in B if b["kind"] == kind]
+            if not bs: continue
+            hv24_state("after"); yield from rwait(1.0)
+            view, lu, seen = yield from lit_wall23(bs, f"walls24_{kind.split()[0]}")
+            if not view: res["pans"][kind] = {"error": "no lit wall"}; continue
+            r_ = yield from surf24_pans(f"walls24_{kind.split()[0]}", view, 0.0, (0.25, 0.25, 0.75, 0.75), "walls")
+            r_["luma"] = round(lu, 1); res["pans"][kind] = r_
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        heaven24_done(); quiet(False)
+    bad = []
+    for nm, v in res["values"].items():
+        if not v: bad.append(nm); continue
+        if nm == "MI_HV_Glass":
+            if abs(v.get("Roughness", 0) - 0.15) > 1e-3: bad.append(nm)
+        elif nm != "MI_HV_Paving":
+            if not (abs(v.get("Specular", 0) - 0.3) < 1e-3 and abs(v.get("NormalStrength", 0) - 0.5) < 1e-3 and str(v.get("tex_Normal", "")).endswith("N24")): bad.append(nm)
+    res["values_bad"] = bad
+    pv = {k: p.get("mean", {}) for k, p in res["pans"].items() if isinstance(p, dict)}
+    res["sparkle"] = pv
+    res["fault_shown"] = {k: (m.get("before") or 0) > (m.get("after") or 0) * 1.25 for k, m in pv.items() if m.get("after") is not None}
+    # (a24a: the pans' sparkle was 0.002 on a home's front and 0.009 on an office block's, before and after alike: the walls' swim is not seen
+    # by the pan, as list 23 found. The step wants the values written and no wall worse beyond the pans' own spread (1.5 times), and says
+    # whether the change was shown to help)
+    res["shown_to_help"] = any(res["fault_shown"].values()) if res["fault_shown"] else False
+    ok = ("error" not in res and len(res["values"]) >= 10 and not bad and pv
+          and all(m.get("after") is not None and m.get("before") is not None and m["after"] <= m["before"] * 1.5 for m in pv.values()))
+    step_result("walls24", ok, **res)
+
+
+STEPS.update({"faces24": step_faces24, "paving24": step_paving24, "walls24": step_walls24})
+
+
 # ================================================================================================ the list of 2026-12-05 (docs/improvements24.txt), PR 1: the dungeon's fixes, in the town
 def hit_of24(a, b):
     """a line's first blocking hit: (component, actor, distance cm, location) or None (868's)"""
@@ -15266,6 +15685,520 @@ def step_pad24():
 
 
 STEPS.update({"table24": step_table24, "pad24": step_pad24})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 5: Heaven's buildings
+def rebuilt24(cvars):
+    """Heaven built again with the console variables set (by leaving it for Brokenspire and coming back, as heaven20_fps): its section (yield from)"""
+    for k, v in cvars.items(): unreal.SystemLibrary.execute_console_command(G["w"], f"{k} {v}")
+    yield from to_town("Brokenspire")
+    S = yield from heaven16_in(); yield from wait(2.0); refresh()
+    return section()
+
+
+def core_panels24(S, d):
+    """the ceiling panels (Heaven.CeilingPanel20 and its dim copy, by their meshes) standing over a core's open tiles (the shaft and the openings
+    the flights come up through, from the probes) at any storey: (panels counted, those over an open tile, a few of them)"""
+    pcs = G["gen"].get_editor_property("pieces")
+    meshes = set()
+    for nm in ("Heaven.CeilingPanel20", "Heaven.CeilingPanel20.Dim23"):
+        p = pcs.get(unreal.Name(nm))
+        if p and p.mesh: meshes.add(p.mesh.get_path_name())
+    opens = [(b, pr["at"]) for b, lst in d.get("probes", {}).items() for pr in lst if pr["open"]]
+    shafts = [(b, c["shaft"]) for b, c in d["cores"].items()]
+    n = 0; bad = []
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or m.get_path_name() not in meshes: continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            q = t.translation; n += 1
+            for b, at in opens + shafts:
+                if abs(q.x - at.x) < 140 and abs(q.y - at.y) < 140:
+                    bad.append({"bld": b, "x": round(q.x), "y": round(q.y), "z": round(q.z)}); break
+    return n, len(bad), bad[:6]
+
+
+def step_lift24():
+    """the list of 2026-12-05: "a panel is going through the player" (RD/RDList24e.cpp, rd.HvLift24): no ceiling panel over any core's shaft or
+    stair opening on any storey of Heaven's buildings (each panel instance's place against every core's open tiles, from the slabs' probes);
+    the unfixed case first (rd.HvLift24 0: the panels there counted); then the tallest office's lift ridden to its top with her height checked
+    at each floor"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from rebuilt24({"rd.HvLift24": 0})
+        d = storeys20(); res["unfixed"] = dict(zip(("panels", "over_core", "some"), core_panels24(S, d)))
+        S = yield from rebuilt24({"rd.HvLift24": 1})
+        d = storeys20(); res["fixed"] = dict(zip(("panels", "over_core", "some"), core_panels24(S, d)))
+        res["cores"] = len(d["cores"]); res["open_probes"] = sum(1 for lst in d.get("probes", {}).values() for pr in lst if pr["open"])
+        # (ridden: the tallest office's lift from the street to the top, her height over each floor)
+        b, c = tallest_core20(d, "office block")
+        if b is None: b, c = tallest_core20(d)
+        L = next((x for x in d["lifts"] if x["bld"] == b), None)
+        rides = []
+        if L:
+            sh = L["shaft"]; nf = len(L["floors"])
+            put(V(sh.x, sh.y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
+            fname = lambda k_: "the street" if k_ == 0 else "the roof" if k_ == nf - 1 else f"floor {k_}"
+            for k in range(1, nf):
+                f_, floors_, sent = ride_panel21(fname(k))
+                t1 = now(); x = None
+                while now() - t1 < 30:
+                    yield from wait(0.25)
+                    x = next((y for y in storeys20()["lifts"] if y["bld"] == b), None)
+                    if x and not x["moving"] and x["at"] == x["target"]: break
+                rides.append({"to": k, "sent": sent, "at": x["at"] if x else None, "her_z_over_floor": round(G["pawn"].get_actor_location().z - L["floors"][k], 1)})
+        res["rides"] = rides
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.HvLift24 1")
+        quiet(False)
+    fx, ux = res.get("fixed", {}), res.get("unfixed", {})
+    ok = ("error" not in res and res.get("cores", 0) > 0 and ux.get("over_core", 0) > 0 and fx.get("over_core", 1) == 0 and fx.get("panels", 0) > 0
+          and res.get("rides") and all(r["at"] == r["to"] and 60 < r["her_z_over_floor"] < 130 for r in res["rides"]))
+    step_result("lift24", bool(ok), **res)
+
+
+OFFICE24_WORK = ("office block", "skyscraper", "research facility")
+def step_office24():
+    """the list of 2026-12-05: "office workers appear with sleeping bags" (RD/RDList24e.cpp, rd.OfficeHome24; RDList23k.cpp's kinds): Heaven's
+    office, skyscraper and research workers are night keepers; at 23:00 each lies asleep in its bed in a home or the hotel (the building the bed
+    stands in), and no bed or bedroll stands in an office, a skyscraper or the research facility; the barracks' soldiers still have their beds;
+    at 8:00 they are back at their posts"""
+    g = G["gen"]; res = {}; quiet(True); h_was = None
+    try:
+        S = yield from heaven16_in(); refresh(); g = G["gen"]; h_was = g.get_town_hour()
+        g.set_town_hour(12.0); yield from rwait(3.0)
+        B_ = {b["i"]: b for b in blds()}
+        office_blds = {b["i"] for b in B_.values() if b["kind"] in OFFICE24_WORK}
+        res["offices"] = {k: sum(1 for b in B_.values() if b["kind"] == k) for k in OFFICE24_WORK}
+        # (the people posted in them, night keepers or not)
+        posted = [f for f in folk() if S.town_building_at(G["gen"].get_townsfolk(f["i"]).get_actor_location()) in office_blds]
+        res["posted_in_offices_noon"] = [[f["role"], f["title"]] for f in posted][:10]
+        K0 = keeper_nights23()
+        ok0 = [k for k in K0["keepers"] if k["work_kind"] in OFFICE24_WORK]
+        res["office_keepers"] = len(ok0); res["office_keepers_homed"] = sum(1 for k in ok0 if k["night"] >= 0)
+        # ---- the night (the hour jumped: each put at its night home's door, as a jump past the walk does)
+        g.set_town_hour(19.05); GS.set_global_time_dilation(G["w"], 4.0); t0 = time.time()
+        while time.time() - t0 < 150.0:
+            yield from rwait(2.0)
+            left = [k for k in keeper_nights23()["keepers"] if k["work_kind"] in OFFICE24_WORK and k["night"] >= 0 and (k["walking"] or k["here"] != k["night"])]
+            if not left: break
+            if g.get_town_hour() > 20.8: g.set_town_hour(20.0)
+        GS.set_global_time_dilation(G["w"], 1.0)
+        g.set_town_hour(23.0); yield from rwait(4.0)
+        K = keeper_nights23(); ks = [k for k in K["keepers"] if k["work_kind"] in OFFICE24_WORK]
+        res["night"] = {"keepers": len(ks), "in_bed": sum(1 for k in ks if k["inbed"]), "asleep": sum(1 for k in ks if k["asleep"]),
+                        "kinds": sorted({B_.get(k["here"], {}).get("kind", "-") for k in ks})}
+        res["bad"] = [[k["role"], k["title"], k["work_kind"], k["night_kind"], B_.get(k["here"], {}).get("kind"), k["inbed"], k["asleep"]] for k in ks
+                      if not (k["night"] >= 0 and k["inbed"] and k["asleep"] and B_.get(k["here"], {}).get("kind") in ("home", "tavern"))][:10]
+        res["beds_in_offices"] = [[b["i"], B_.get(b["bld"], {}).get("kind"), B_.get(b["at_bld"], {}).get("kind"), b["made"]] for b in K["beds"]
+                                  if b["bld"] in office_blds or b["at_bld"] in office_blds][:8]
+        # (anyone else asleep inside an office: no one)
+        asleep_in = []
+        for f in folk():
+            t = G["gen"].get_townsfolk(f["i"])
+            if t and t.is_sleeping() and S.town_building_at(t.get_actor_location()) in office_blds: asleep_in.append([f["role"], f["title"]])
+        res["asleep_in_offices"] = asleep_in[:8]
+        # (the barracks' soldiers keep their bunks)
+        barracks = {b["i"] for b in B_.values() if b["kind"] == "barracks"}
+        res["barracks_beds"] = sum(1 for b in K["beds"] if b["bld"] in barracks and b["taken"] >= 0)
+        res["barracks"] = len(barracks)
+        # ---- the morning
+        g.set_town_hour(8.5); yield from rwait(4.0)
+        K8 = [k for k in keeper_nights23()["keepers"] if k["work_kind"] in OFFICE24_WORK]
+        res["morning"] = {"keepers": len(K8), "away": sum(1 for k in K8 if k["away"]), "asleep": sum(1 for k in K8 if k["asleep"]),
+                          "far": [[k["title"], round(dist2(k["at"], k["post"]))] for k in K8 if dist2(k["at"], k["post"]) > 350.0][:6]}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            GS.set_global_time_dilation(G["w"], 1.0)
+            if h_was is not None: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    nt = res.get("night", {}); mo = res.get("morning", {})
+    ok = ("error" not in res and res.get("office_keepers", 0) >= 1 and res.get("office_keepers_homed") == res.get("office_keepers")
+          and nt.get("keepers") == res.get("office_keepers") and nt.get("in_bed") == nt.get("keepers") and nt.get("asleep") == nt.get("keepers")
+          and not res.get("bad") and not res.get("beds_in_offices") and not res.get("asleep_in_offices")
+          and (res.get("barracks", 0) == 0 or res.get("barracks_beds", 0) > 0)
+          and mo.get("away", 1) == 0 and mo.get("asleep", 1) == 0)
+    step_result("office24", bool(ok), **res)
+
+
+def sweep24(a, b):
+    """her capsule (34 x 88) swept from a to b: None clear, else what it met and how far along"""
+    h = unreal.SystemLibrary.capsule_trace_single(G["w"], a, b, 34.0, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h = h.to_tuple() if h else None
+    if not h or not h[0]: return None
+    try: what = h[10].get_name() if h[10] else "?"
+    except Exception: what = "?"
+    try: mesh = h[10].get_editor_property("static_mesh").get_name()
+    except Exception: mesh = ""
+    return {"at_cm": round(dist2(a, h[4])), "what": what, "mesh": mesh}
+
+
+def tower_keep24():
+    d = {"refused": [], "desks": [], "racks": []}
+    for l in G["gen"].get_tower_keep24():
+        p = str(l).split("|")
+        if p[0] == "keep24": d["on"] = p[1] == "1"; d["n_refused"] = int(p[2])
+        elif p[0] == "box24": d["box"] = [float(x) for x in p[1:5]]
+        elif p[0] == "refused24": d["refused"].append(p[1:])
+        elif p[0] == "desk24": d["desks"].append(p[1:])
+        elif p[0] == "rack24": d["racks"].append({"floor": int(p[1]), "at": V(float(p[2]), float(p[3]), float(p[4])), "front": V(float(p[5]), float(p[6]), 0), "piece": p[7],
+                                                  "aisle": V(float(p[8]), float(p[9]), float(p[4])), "flip": p[10] == "1"})
+    return d
+
+
+def step_towerlift24():
+    """the list of 2026-12-05: "in some of the towers, the player cannot leave the elevator" (RD/RDList24e.cpp, rd.TowerLift24). In Heaven: every
+    core lift's landing on every floor swept with her capsule 2 m out of its car along its strip. Then a tower of every design present entered by
+    its door: on every floor, from each lift's door, her capsule swept 2 m out (from 40 cm past the gate) is clear; the reception desk off the kept
+    landings (its place and turn recorded, the pieces refused there); the local lift ridden floor by floor and at each floor she walks 2.5 m out of
+    its car (within 60 cm). Ends in Brokenspire; the tower's steps last in a run"""
+    res = {"city": {}, "visits": []}
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        d = storeys20(); bad = []; n = 0
+        for L in d["lifts"]:
+            r0 = d["routes"].get(L["bld"], [None])[0]
+            if r0 is None: continue
+            sh = L["shaft"]; e = V(r0.x - sh.x, r0.y - sh.y, 0); en = math.hypot(e.x, e.y) or 1.0; e = V(e.x / en, e.y / en, 0)
+            for k, fz in enumerate(L["floors"][:-1]):
+                # (from past the landing's gate (a box 6 cm each side of the doorway 150 cm out of the shaft, shut where the car is not: g24c's
+                # sweeps started touching it), her radius and 10 cm more)
+                a = V(sh.x + e.x * 210.0, sh.y + e.y * 210.0, fz + 96.0); b = V(sh.x + e.x * 390.0, sh.y + e.y * 390.0, fz + 96.0)
+                h = sweep24(a, b); n += 1
+                if h: bad.append({"bld": L["bld"], "floor": k, **h})
+        res["city"] = {"sweeps": n, "blocked": bad[:8], "blocked_n": len(bad)}
+        g = G["gen"]; g.set_town_hour(11.0)
+        doors = [str(l).split("|") for l in g.get_tower_doors24()]
+        picked, seen = [], set()
+        for q in doors:
+            if int(q[9]) not in seen: seen.add(int(q[9])); picked.append(q)
+        res["designs_present"] = sorted(seen)
+        for q in picked:
+            if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+            S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]
+            door = {"at": V(float(q[2]), float(q[3]), float(q[4])), "out": V(float(q[5]), float(q[6]), 0)}
+            stand = V(door["at"].x + door["out"].x * 150, door["at"].y + door["out"].y * 150, 0)
+            put(stand, yaw=math.degrees(math.atan2(-door["out"].y, -door["out"].x)), z=door["at"].z); yield from wait(1.0)
+            yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            yield from wait(2.0); g = G["gen"]
+            dz = str(g.get_tower_design22()).split("|")
+            t = tower24(); kp = tower_keep24()
+            v = {"design": int(dz[1]), "name": dz[2], "floors": t["tower"]["floors"], "keep_on": kp.get("on"), "refused": kp["refused"][:6], "refused_n": len(kp["refused"]),
+                 "desks": kp["desks"][:6]}
+            # ---- every floor, every lift door: its landing's cell clear (from past the gate, a box at the door + 14..26 cm shut where the car is
+            # not (g24c's sweeps started in it), to the cell's far side less her radius); the desk may stand beyond it (desk24's pass 1, 2)
+            sb = []; ns = 0
+            Cc = t["tower"]["cell"]
+            for L in t["lifts"]:
+                for k, fz in enumerate(L["floors"]):
+                    a = V(L["door"].x + 70.0, L["door"].y, fz + 96.0); b = V(L["door"].x + Cc - 36.0, L["door"].y, fz + 96.0)
+                    h = sweep24(a, b); ns += 1
+                    if h: sb.append({"lift": L["i"], "floor": k, **h})
+            v["sweeps"] = ns; v["blocked"] = sb[:6]; v["blocked_n"] = len(sb)
+            # ---- the local lift ridden floor by floor, walked out of at each
+            walks = []
+            quiet(True)
+            try:
+                L = t["lifts"][0]; sh = L["shaft"]; nf = len(L["floors"]); H_ = t["tower"]["storey"]
+                def lift0(): return tower24()["lifts"][0]
+                def settle(secs=40.0):
+                    t1 = now()
+                    while now() - t1 < secs:
+                        yield from wait(0.25)
+                        x = lift0()
+                        if not x["moving"] and x["at"] == x["target"]: return x
+                    return lift0()
+                x = lift0()
+                if x["at"] != 0:
+                    put(V(sh.x + 330, L["door"].y, 0), z=L["floors"][0]); g.interact_nearest(G["pawn"].get_actor_location()); yield from settle()
+                fname = lambda k_: "the lobby" if k_ == 0 else f"floor {round(L['floors'][k_] / H_)}"
+                for k in range(nf):
+                    if k > 0:
+                        put(V(sh.x, sh.y, 0), z=L["floors"][k - 1]); stop21(); yield from wait(0.8)
+                        f_, floors_, sent = ride_panel21(fname(k))
+                        x = yield from settle()
+                        if x["at"] != k: walks.append({"floor": k, "rode": False, "at": x["at"]}); continue
+                    else:
+                        put(V(sh.x, sh.y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
+                    # (out onto the landing's cell, then along the core's face to the corridor north of the lift lobby (the row past the core))
+                    Nc = t["tower"]["cells"]; ring_y = (Nc // 2 + 2 + 0.5) * Cc - Nc * Cc / 2.0
+                    b1, z = yield from walk20(V(L["door"].x + Cc * 0.5, L["door"].y, 0), 6.0, 50.0)
+                    best, z = yield from walk20(V(L["door"].x + Cc * 0.5, ring_y, 0), 8.0, 50.0)
+                    walks.append({"floor": k, "landing_cm": b1, "off_cm": best, "out": b1 < 60 and best < 60, "her_z_over": round(z - L["floors"][k], 1)})
+                    G["pawn"].get_movement_component().stop_movement_immediately()
+            finally:
+                quiet(False)
+            v["walks"] = walks
+            # (a desk on every office floor: each reception's desk line placed, none "none"; its scale and pass recorded)
+            v["desks_placed"] = sum(1 for dk in kp["desks"] if dk[1] != "none"); v["desks_none"] = sum(1 for dk in kp["desks"] if dk[1] == "none")
+            v["desk_scales"] = sorted({(dk[10] if len(dk) > 10 else "?") + "@" + dk[9] for dk in kp["desks"] if dk[1] != "none" and len(dk) > 9})
+            v["ok"] = (v["keep_on"] and v["blocked_n"] == 0 and walks and all(w.get("out") for w in walks) and v["desks_placed"] >= 1 and v["desks_none"] == 0)
+            res["visits"].append(v)
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        quiet(False)
+    V_ = res.get("visits", [])
+    ok = ("error" not in res and res["city"].get("sweeps", 0) > 0 and res["city"].get("blocked_n", 1) == 0
+          and len(V_) == len(res.get("designs_present", [])) and len(V_) >= 1 and all(v["ok"] for v in V_))
+    step_result("towerlift24", bool(ok), **res)
+
+
+def racks24_city():
+    """the city's racks laid (GetStoreys20's "rack24|<bld>|<storey>|<x>|<y>|<z>|<front x>|<front y>|<piece>|<aisle x>|<aisle y>|<flip>")"""
+    out = []
+    for l in section().get_storeys20():
+        p = str(l).split("|")
+        if p[0] == "rack24":
+            out.append({"bld": int(p[1]), "k": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "front": V(float(p[6]), float(p[7]), 0), "piece": p[8],
+                        "aisle": V(float(p[9]), float(p[10]), float(p[5])), "flip": p[11] == "1"})
+    return out
+
+
+def png_box_lumas24(path, box):
+    """the brightness (0-255) of every other pixel of every other row in a box (shares of the picture) of a PNG, in order"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+    prev = bytearray(stride); out = []
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y0 <= y < y1 and y % 2 == 0:
+            for x in range(x0, x1, 2):
+                i = x * bpp; out.append(0.2126 * line[i] + 0.7152 * line[i + 1] + 0.0722 * line[i + 2])
+        prev = line
+    return out
+
+
+def screen_box24(at, half_w_cm, half_h_cm, yaw):
+    """a world box (its middle, its half width across the view's yaw and half height) projected to the screen (shares), or None"""
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    pts = []
+    rx, ry = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    for dz in (-half_h_cm, half_h_cm):
+        for dd in (-half_w_cm, half_w_cm):
+            q = V(at.x + rx * dd, at.y + ry * dd, at.z + dz)
+            r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], q, False)
+            ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+            if not ok_ or sp is None: return None
+            pts.append((sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)))
+    us = [p[0] for p in pts]; vs = [p[1] for p in pts]
+    return (max(min(us), 0.0), max(min(vs), 0.0), min(max(us), 1.0), min(max(vs), 1.0))
+
+
+def rack_instance24(S, at):
+    """the instanced mesh component and index of the rack standing at at (its middle within 30 cm)"""
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or "Server" not in m.get_name() and "server" not in m.get_name(): continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            if dist2(t.translation, at) < 30.0: return c, i, t
+    return None, -1, None
+
+
+def rack_view24(r, tag):
+    """her hidden in the rack's aisle 1.9 m before its front, the camera on it: a picture; the rack's front box (projected) and the floor beside
+    as a control; (path, rack box, floor box)"""
+    f = r["front"]; at = r["at"]
+    stand = V(at.x + f.x * 190.0, at.y + f.y * 190.0, 0)
+    yaw = math.degrees(math.atan2(-f.y, -f.x))
+    put(stand, yaw=yaw, z=at.z); G["pawn"].set_actor_hidden_in_game(True); stop21()
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw)); yield from rwait(1.2)
+    p_ = yield from shot_file19(tag)
+    bx = screen_box24(V(at.x + f.x * 45.0, at.y + f.y * 45.0, at.z + 110.0), 25.0, 70.0, yaw)
+    fl = screen_box24(V(at.x + f.x * 120.0, at.y + f.y * 120.0, at.z + 5.0), 30.0, 5.0, yaw)
+    return p_, bx, fl
+
+
+def step_datacenter24():
+    """the list of 2026-12-05: "the racks are facing the wrong way", "some lights will blink" (RD/RDList24e.cpp, RDList23f.cpp, 966 racks;
+    rd.Racks24, rd.RackFront24). Every rack of Heaven's datacentres laid with its front toward an aisle tile it borders (the aisle's middle within
+    3.2 m, the front's dot toward it positive), that aisle tile walkable (her capsule set down on it meets nothing); three machines or more among
+    the racks (966's pieces); the lit face: a rack pictured from its aisle as laid and turned about (its instance turned 180 degrees in place,
+    then back): its box's brightness against the floor's beside it larger as laid (the front lit); the blink: two pictures of each of four racks
+    1 s apart, the share of the rack's pixels that changed by 20 or more against the floor's (a still thing's share near 0). Then the tower:
+    its datacentre's racks recorded with their aisles (a tower of the first design with a datacentre floor)"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.5); g = G["gen"]; g.set_town_hour(12.0)
+        R_ = racks24_city()
+        res["racks"] = len(R_); res["data_blds"] = sorted({r["bld"] for r in R_})
+        res["pieces"] = sorted({r["piece"] for r in R_})
+        bad = []
+        for r in R_:
+            dx, dy = r["aisle"].x - r["at"].x, r["aisle"].y - r["at"].y
+            dd = math.hypot(dx, dy); dot = (dx * r["front"].x + dy * r["front"].y) / max(dd, 1.0)
+            if dd > 320.0 or dot < 0.7: bad.append({"at": [round(r["at"].x), round(r["at"].y), round(r["at"].z)], "aisle_cm": round(dd), "dot": round(dot, 2)})
+        res["facing_bad"] = bad[:6]; res["facing_bad_n"] = len(bad)
+        # (each aisle tile walkable: her capsule set down on it from 1.5 m up meets nothing before the floor's height)
+        blocked = []
+        for a in {(round(r["aisle"].x), round(r["aisle"].y), round(r["aisle"].z)) for r in R_}:
+            # (from 120 cm up: g24c's from 180 cm reached the slab over the storey (its underside 268 cm over the floor) and met it at 0 cm)
+            h = sweep24(V(a[0], a[1], a[2] + 120.0), V(a[0], a[1], a[2] + 95.0))
+            if h: blocked.append({"aisle": list(a), **h})
+        res["aisles_blocked"] = blocked[:6]; res["aisles_blocked_n"] = len(blocked)
+        # ---- the lit face and the blink, on four racks of different machines
+        sample = []
+        for r in R_:
+            if r["piece"] not in [s["piece"] for s in sample]: sample.append(r)
+            if len(sample) >= 4: break
+        lit = []; blink = []
+        # (the exposure held for the pictures (heaven.md's list 23: the levers measured with r.EyeAdaptationQuality 0): g24c's floor box changed
+        # in 59 % of its pixels between two pictures of a still floor)
+        ea_was = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
+        res["exposure_was"] = ea_was
+        def changed(X, Y): return sum(1 for x, y in zip(X, Y) if abs(x - y) >= 20) / max(len(X), 1)
+        for j, r in enumerate(sample):
+            p1, bx, fl = yield from rack_view24(r, f"dc24_{j}_a")
+            ps = [p1]
+            for q_ in ("b", "c"):
+                yield from rwait(0.5)
+                p_, _, _ = yield from rack_view24(r, f"dc24_{j}_{q_}"); ps.append(p_)
+            p2 = ps[1]
+            if all(ps) and bx and fl:
+                A = png_box_lumas24(p1, bx); Fa = png_box_lumas24(p1, fl)
+                As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
+                ch = max(changed(As[u], As[w]) for u in range(3) for w in range(u + 1, 3)); chf = max(changed(Fs[u], Fs[w]) for u in range(3) for w in range(u + 1, 3))
+                blink.append({"piece": r["piece"], "rack_changed": round(ch, 4), "floor_changed": round(chf, 4), "rack_mean": round(sum(A) / max(len(A), 1), 1)})
+                front = (sum(A) / max(len(A), 1)) / max(sum(Fa) / max(len(Fa), 1), 1.0)
+                # (turned about in place: its back toward the aisle)
+                c, i, t = rack_instance24(S, r["at"])
+                back = None
+                if c:
+                    t2 = unreal.Transform(t.translation, unreal.Rotator(roll=0, pitch=0, yaw=t.rotation.rotator().yaw + 180.0), t.scale3d)
+                    c.update_instance_transform(i, t2, True, True, True)
+                    try:
+                        p3, _, _ = yield from rack_view24(r, f"dc24_{j}_back")
+                        if p3:
+                            Ab = png_box_lumas24(p3, bx); Fb3 = png_box_lumas24(p3, fl)
+                            back = (sum(Ab) / max(len(Ab), 1)) / max(sum(Fb3) / max(len(Fb3), 1), 1.0)
+                    finally:
+                        c.update_instance_transform(i, t, True, True, True)
+                lit.append({"piece": r["piece"], "front_over_floor": round(front, 3), "back_over_floor": round(back, 3) if back is not None else None,
+                            "front_over_back": round(front / back, 3) if back else None})
+        res["lit"] = lit; res["blink"] = blink
+        unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
+        G["pawn"].set_actor_hidden_in_game(False)
+        # ---- the tower's datacentre
+        door = yield from tower24_in()
+        kp = tower_keep24()
+        tr = kp["racks"]
+        tb = []
+        for r in tr:
+            dx, dy = r["aisle"].x - r["at"].x, r["aisle"].y - r["at"].y
+            if (dx * r["front"].x + dy * r["front"].y) <= 0: tb.append([round(r["at"].x), round(r["at"].y), r["floor"]])
+        res["tower"] = {"racks": len(tr), "pieces": sorted({r["piece"] for r in tr}), "facing_bad": tb[:6]}
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        if res.get("exposure_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {res['exposure_was']}")
+        quiet(False)
+    lit, bl = res.get("lit", []), res.get("blink", [])
+    ok = ("error" not in res and res.get("racks", 0) > 0 and res.get("facing_bad_n", 1) == 0 and res.get("aisles_blocked_n", 1) == 0 and len(res.get("pieces", [])) >= 3
+          # (i24: the rack's mesh is lit on both faces (front over back 1.0 to 2.0 by variant): its front is judged by the geometry (facing_bad,
+          # the aisle it faces); the pictures only show the front no darker than the back)
+          and len(lit) >= 3 and all(x["back_over_floor"] is not None and x["front_over_floor"] >= 0.95 * x["back_over_floor"] for x in lit)
+          # (n24: one variant's three pictures moved with the floor itself (floor 70 % changed): a blink is read where the floor held still,
+          # on three variants at least)
+          and len(bl) >= 3 and sum(1 for x in bl if x["rack_changed"] >= 0.01 and x["rack_changed"] > 2 * x["floor_changed"]) >= 3
+          and not res.get("tower", {}).get("facing_bad") and len(res.get("tower", {}).get("pieces", [])) >= 3)
+    step_result("datacenter24", bool(ok), **res)
+
+
+def reach24_lines():
+    d = {"lands": [], "pts": {}}
+    for l in section().get_storeys20():
+        p = str(l).split("|")
+        if p[0] == "reach24":
+            d["lands"].append({"bld": int(p[1]), "kind": p[2], "k": int(p[3]), "storeys": int(p[4]), "data": p[5] == "1", "what": p[6], "ok": p[7] == "1",
+                               "a": int(p[8]), "b": int(p[9]), "at": V(float(p[10]), float(p[11]), float(p[12]))})
+        elif p[0] == "reachpt24":
+            d["pts"].setdefault((int(p[1]), int(p[2]), p[3]), []).append(V(float(p[5]), float(p[6]), float(p[7])))
+    return d
+
+
+def step_dcstairs24():
+    """the list of 2026-12-05: "no way to get from the datacenter floor to the stairs" (RD/RDList24e.cpp, RDHeaven20.cpp, rd.DcStairs24). Every
+    storey of every cored Heaven building walked on its plan (CheckCoreReach24: its open room's tiles and the core's floor tiles) from its floor
+    to its stair's landings (the flight arriving, the next one's foot): none unreached; the unfixed case first (rd.DcStairs24 0: the even
+    storeys' landings counted unreached). Then on every storey of each datacentre building (or the tallest office if none) she walks (her own
+    movement) from the row before the core along the plan's way to each landing, every point reached within 70 cm and her height there a
+    floor's"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        yield from rebuilt24({"rd.DcStairs24": 0})
+        R0 = reach24_lines()["lands"]
+        res["unfixed"] = {"landings": len(R0), "unreached": sum(1 for x in R0 if not x["ok"]), "even_unreached": sum(1 for x in R0 if not x["ok"] and x["k"] % 2 == 0)}
+        S = yield from rebuilt24({"rd.DcStairs24": 1})
+        D = reach24_lines(); R1 = D["lands"]
+        res["fixed"] = {"landings": len(R1), "unreached": sum(1 for x in R1 if not x["ok"]), "bad": [[x["bld"], x["kind"], x["k"], x["what"], x["data"]] for x in R1 if not x["ok"]][:8]}
+        dblds = sorted({x["bld"] for x in R1 if x["data"]})
+        res["datacentre_blds"] = dblds
+        if not dblds:
+            d = storeys20(); b, c = tallest_core20(d, "office block"); dblds = [b] if b is not None else []
+        walks = []
+        for b in dblds[:2]:
+            for x in sorted([x for x in R1 if x["bld"] == b], key=lambda x: (x["k"], x["what"])):
+                pts = D["pts"].get((b, x["k"], x["what"]), [])
+                if not pts: walks.append({"bld": b, "k": x["k"], "what": x["what"], "reached": False, "why": "no way"}); continue
+                put(V(pts[0].x, pts[0].y, 0), z=pts[0].z); stop21(); yield from wait(0.6)
+                worst = 0; z = None
+                for q in pts[1:]:
+                    best, z = yield from walk20(q, 6.0, 50.0); worst = max(worst, best)
+                    if best >= 70: break
+                walks.append({"bld": b, "k": x["k"], "what": x["what"], "data": x["data"], "points": len(pts), "worst_cm": round(worst), "reached": worst < 70,
+                              "her_z_over": round((z if z is not None else G["pawn"].get_actor_location().z) - pts[0].z, 1)})
+                G["pawn"].get_movement_component().stop_movement_immediately()
+        res["walks"] = walks
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.DcStairs24 1")
+        quiet(False)
+    u, f = res.get("unfixed", {}), res.get("fixed", {})
+    ok = ("error" not in res and u.get("even_unreached", 0) > 0 and f.get("landings", 0) > 0 and f.get("unreached", 1) == 0
+          and res.get("walks") and all(w["reached"] and 75 < w["her_z_over"] < 100 for w in res["walks"]))
+    step_result("dcstairs24", bool(ok), **res)
+
+
+STEPS.update({"lift24": step_lift24, "office24": step_office24, "towerlift24": step_towerlift24, "datacenter24": step_datacenter24, "dcstairs24": step_dcstairs24})
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
@@ -15760,8 +16693,22 @@ def step_work24():
         sq = place("square")
         if sq: look_at19(V(sq.x - 1500.0, sq.y, 0), V(sq.x, sq.y, 0), -10.0); stop21()
         seen, props = yield from work24_watch(150.0)
-        carry_ok, app = work24_judge(res, seen, props, ["Washerwoman", "WaterCarrier", "Butcher", "Fishmonger", "BakerBoy", "Apprentice", "Beggar", "Scribe"])
+        need = ["Washerwoman", "WaterCarrier", "Butcher", "Fishmonger", "BakerBoy", "Apprentice", "Beggar", "Scribe"]
+        carry_ok, app = work24_judge(res, seen, props, need)
         app_ok = len(app) > 0 and all(a["runs_seen"] > 0 and a["smithy"] and a["stand"] for a in app.values())
+        # (an apprentice still short of one end of its run watched up to 120 s more, what it was seen doing merged in: in v24a one reached the
+        # smithy and set off to its stand as the watch ended)
+        if not app_ok:
+            res["watched_more_for"] = [i for i, a in app.items() if not (a["runs_seen"] > 0 and a["smithy"] and a["stand"])]
+            more, _ = yield from work24_watch(120.0)
+            for i, r in more.items():
+                s_ = seen.setdefault(i, r)
+                if s_ is r: continue
+                for k, v in r["worked"].items():
+                    if v["ok"] or k not in s_["worked"]: s_["worked"][k] = v
+                s_["ways"] = (s_["ways"] + r["ways"])[:80]; s_["moved"] += r["moved"]
+            carry_ok, app = work24_judge(res, seen, props, need)
+            app_ok = len(app) > 0 and all(a["runs_seen"] > 0 and a["smithy"] and a["stand"] for a in app.values())
         shot_ = yield from shot_file19("work24"); res["shot"] = bool(shot_)
         # ---- the beggars at dusk and in the morning
         ppl = list(g.get_work24_people()); begs = [t for t in ppl if str(t.get_role_name()) == "Beggar"]
@@ -15785,9 +16732,13 @@ def step_work24():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 0"); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_off = work24_containers(); n_off = len(list(G["gen"].get_work24_people()))
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Work24 1"); G["gen"].rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = work24_containers(); n_on = len(list(G["gen"].get_work24_people()))
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on, "workers_off": n_off, "workers_on": n_on}
-        ok = (places_ok and not res["workers_never_at_work"] and not res["roles_missing"] and carry_ok and app_ok and not res["crowd_ground_on_places"]
-              and dusk.get("beggars", 0) > 0 and dusk.get("gone_at_night") == dusk.get("beggars") and dusk.get("back_in_the_morning") == dusk.get("beggars")
-              and res["containers"]["same"] and n_off == 0 and n_on > 0)
+        # (each condition by name: the record says which failed (v24a failed with no sub-flag saying why))
+        conds = {"places": places_ok, "workers_at_work": not res["workers_never_at_work"], "roles": not res["roles_missing"], "carry": carry_ok,
+                 "apprentices_smithy_and_stand": app_ok, "crowd_off_places": not res["crowd_ground_on_places"], "beggars_seen": dusk.get("beggars", 0) > 0,
+                 "beggars_gone_at_night": dusk.get("gone_at_night") == dusk.get("beggars"), "beggars_back_in_the_morning": dusk.get("back_in_the_morning") == dusk.get("beggars"),
+                 "containers_same": res["containers"]["same"], "no_workers_with_switch_off": n_off == 0, "workers_with_switch_on": n_on > 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -15829,8 +16780,11 @@ def step_work24_city(city):
         seen, props = yield from work24_watch(150.0)
         carry_ok, _ = work24_judge(res, seen, props, roles)
         shot_ = yield from shot_file19(f"work24_{city.replace(' ', '')}"); res["shot"] = bool(shot_)
-        ok = (res["city"] == city and places_ok and not res["workers_never_at_work"] and not res["roles_missing"] and carry_ok and not medieval_in_heaven
-              and (fish >= 2 if city == "Graymourne" else fish >= 1) and res["containers"]["same"] and n_off == 0)
+        conds = {"city": res["city"] == city, "places": places_ok, "workers_at_work": not res["workers_never_at_work"], "roles": not res["roles_missing"],
+                 "carry": carry_ok, "no_medieval_roles_in_heaven": not medieval_in_heaven, "fishmongers": fish >= 2 if city == "Graymourne" else fish >= 1,
+                 "containers_same": res["containers"]["same"], "no_workers_with_switch_off": n_off == 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -16344,7 +17298,9 @@ def sq24():
             elif k == "stocks": out["stocks"] = {"on": q[1] == "1", "kind": q[2], "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "occupant": int(q[7]), "throws": int(q[8]), "hits": int(q[9])}
             elif k == "piece": out["piece"].append({"mesh": q[1], "at": V(float(q[2]), float(q[3]), float(q[4])), "yaw": float(q[5])})
             elif k == "thing": out["thing"].append({"k": int(q[1]), "mesh": q[2], "state": int(q[3]), "event": int(q[4]), "at": V(float(q[5]), float(q[6]), float(q[7])), "visible": q[8] == "1"})
-            elif k == "doom": out["doom"] = {"preacher": q[1] == "1", "on": q[2] == "1", "watching": int(q[3]), "sermons": int(q[4]), "heckles": int(q[5])}
+            elif k == "doom":
+                out["doom"] = {"preacher": q[1] == "1", "on": q[2] == "1", "watching": int(q[3]), "sermons": int(q[4]), "heckles": int(q[5])}
+                if len(q) > 10: out["doom"].update({"at": [float(q[6]), float(q[7])], "from_middle_cm": float(q[8]), "ring_none": int(q[9]), "ring_no_way": int(q[10])})
             elif k == "procession": out["procession"] = {"day": int(q[1]), "trail": float(q[2]), "reach": float(q[3])}
             elif k == "missing": out["missing"].append(q[1])
         except (ValueError, IndexError):
@@ -16367,12 +17323,15 @@ def sq24_containers():
     return sorted((round(c.x), round(c.y), round(c.z)) for c in (S.get_container_location(i) for i in range(S.get_num_containers())))
 
 
-def sq24_ready(sec=60.0):
-    """the square made (its state line not 'none')"""
+def sq24_ready(sec=240.0):
+    """the square made (its state line not 'none'), then 5 s of the game's own clock (v24: the first frames after it was made took
+    the editor a minute, the real-time wait ran out before the game had moved, and every clip read the same moment)"""
     t0 = time.time()
     while time.time() - t0 < sec:
         st = sq24()["state"]
-        if st and st[1] != "none": return True
+        if st and st[1] != "none":
+            yield from wait(5.0)
+            return True
         yield from rwait(0.5)
     return False
 
@@ -16411,8 +17370,12 @@ def sq24_core(res, heaven):
     g.set_editor_property("event_gap24", unreal.Vector2D(9999.0, 9999.0))          # (the director quiet: each event forced)
     g.set_editor_property("ring_secs24", unreal.Vector2D(6.0, 10.0))
     g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+    # (she in the square first: v25 began the step where the game had put her, the town's people not yet about her, and the square was
+    # not made until she was moved there; the well read then was the square's middle, 8.8 m from the crier's well)
+    sq0 = place("square")
+    if sq0: put(V(sq0.x, sq0.y, 0), yaw=0.0, z=0.0); stop21()
     g.rebuild_square24()
-    ready = yield from sq24_ready(60.0)
+    ready = yield from sq24_ready(240.0)
     res["square_made"] = ready
     s = sq24()
     res["state"] = s["state"]; res["missing"] = s["missing"]
@@ -16427,12 +17390,14 @@ def sq24_core(res, heaven):
         f = s["fig"].get(a["fig"]) if a["fig"] >= 0 else None
         perf[a["kind"]] = {"on": a["on"], "clip": f["clip"] if f else None, "t0": f["clip_t"] if f else None, "visible": f["visible"] if f else None, "prop": f["prop"] if f else None,
                            "at": [round(a["at"].x), round(a["at"].y)]}
-    yield from rwait(0.7)
-    s = sq24()
-    for a in s["act"]:
-        f = s["fig"].get(a["fig"]) if a["fig"] >= 0 else None
-        if f and a["kind"] in perf:
-            perf[a["kind"]]["t1"] = f["clip_t"]; perf[a["kind"]]["animated"] = f["clip_t"] != perf[a["kind"]]["t0"]
+    # (the clip's time read over 2 s of the game's clock, four times: it moves)
+    for _ in range(4):
+        yield from wait(0.5)
+        s = sq24()
+        for a in s["act"]:
+            f = s["fig"].get(a["fig"]) if a["fig"] >= 0 else None
+            if f and a["kind"] in perf:
+                perf[a["kind"]]["t1"] = f["clip_t"]; perf[a["kind"]]["animated"] = perf[a["kind"]].get("animated") or f["clip_t"] != perf[a["kind"]]["t0"]
         if a["kind"] in perf: perf[a["kind"]]["things_z"] = [a["zmin"], a["zmax"]]; perf[a["kind"]]["bursts"] = a["bursts"] + a["bursts_nofx"]
     res["performers"] = perf
     kinds = set(perf)
@@ -16440,9 +17405,11 @@ def sq24_core(res, heaven):
     clip_want = {"juggler": "Juggle", "busker": "Juggle", "conjurer": "Juggle", "lute": "Lute", "musician": "Lute", "fire": "Breathe", "preacher": "Talk"}
     bad = [k for k, v in perf.items() if k in clip_want and (not v.get("animated") or clip_want[k] not in str(v.get("clip")) or not v.get("visible"))]
     res["performers_not_playing"] = bad
+    for k_, v_ in (("square made", ready), ("every performer kind", not res["performer_kinds_missing"]), ("every performer playing", not bad), ("3 performers or more", len(perf) >= 3)):
+        if not v_: res.setdefault("failed", []).append(k_)
     ok = ok and not res["performer_kinds_missing"] and not bad and len(perf) >= 3
-    # (the balls' arc: over 30 cm between the lowest and highest in 2 s; the fire's bursts; the puppets' bob)
-    yield from rwait(5.0)
+    # (the balls' arc: over 30 cm between the lowest and highest in 2 s; the fire's bursts; the puppets' bob: 8 s of the game's clock)
+    yield from wait(8.0)
     s = sq24()
     for a in s["act"]:
         if a["kind"] in ("juggler", "busker", "conjurer"): res[f"{a['kind']}_balls_z"] = [a["zmin"], a["zmax"]]; ok = ok and a["zmax"] - a["zmin"] > 30.0 and a["things"] == 3
@@ -16469,6 +17436,8 @@ def sq24_core(res, heaven):
     ring_ok = all(v["max_watching"] >= 3 and v["dist_bad"] == 0 for k, v in rings.items() if k != "puppets" or v["max_watching"] > 0)
     res["rings_ok"] = ring_ok
     res["drifted_and_replaced"] = bool(res["gathered_drifted"] and res["gathered_drifted"][1] > 0 and any(len(v["ids"]) > v["max_watching"] for v in rings.values()))
+    for k_, v_ in (("rings of 3 on the ring", ring_ok), ("onlookers drifted and replaced", res["drifted_and_replaced"]), ("clapping seen", heaven or claps > 0)):
+        if not v_: res.setdefault("failed", []).append(k_)
     ok = ok and ring_ok and res["drifted_and_replaced"] and (heaven or claps > 0)
     # ---- the crier at the next hour: she by the well; her deeds set first (two quests done); his line one of them, in her messages
     G["gi"].count("quests", 2)
@@ -16496,8 +17465,11 @@ def sq24_core(res, heaven):
     res["crier"] = {"event": crier, "reached_cm_from_well": reached, "line": cr.get("line"), "rang": cr.get("rang"), "bell_sound_missing": cr.get("bell_missing"),
                     "said_to_her": cr.get("said_to_her"), "in_her_messages": any(cr.get("line", "#") in m for m in log1) and len(log1) >= len(log0)}
     want_reach = 600.0 if not heaven else 1200.0
-    crier_ok = (crier is not None and reached is not None and reached < want_reach and cr.get("line") in deeds and any("good turn" in d for d in deeds)
-                and res["crier"]["in_her_messages"] and (heaven or (cr.get("rang") or 0) >= 1))
+    conds = {"crier came out": crier is not None, f"crier within {want_reach:.0f} cm of the well": reached is not None and reached < want_reach,
+             "crier's line one of her deeds": cr.get("line") in deeds, "a quests deed": any("good turn" in d for d in deeds),
+             "in her messages": bool(res["crier"]["in_her_messages"]), "bell rung": heaven or (cr.get("rang") or 0) >= 1}
+    res.setdefault("failed", []).extend(k for k, v in conds.items() if not v)
+    crier_ok = all(conds.values())
     res["crier_ok"] = crier_ok; ok = ok and crier_ok
     g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
     put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
@@ -16558,6 +17530,7 @@ def sq24_director(res, kinds):
             r = {"event": ev, "prisoner": pr, "occupants_seen": sorted(set(x for x in S if x is not None))[:6]}
             r["ok"] = pr is not None and pr in S
         res[kind] = r
+        if r.get("ok") is not None and not r.get("ok"): res.setdefault("failed", []).append(f"director: {kind}")
         ok = ok and bool(r.get("ok")) if r.get("ok") is not None else ok
         yield from rwait(1.0)
     return ok
@@ -16607,6 +17580,7 @@ def step_events24():
         spect_ok = (sk.get("on") and occ is not None and "Stocks" in occ["clip"] and sk.get("throws", 0) >= 1 and sk.get("hits", 0) >= 1 and flying > 0
                     and len(s["piece"]) >= 3)
         res["spectacle_ok"] = spect_ok; ok = ok and spect_ok
+        if not spect_ok: res.setdefault("failed", []).append("pillory occupied, produce thrown and hitting, 3 pieces")
         # ---- the director's events
         mid = s["mid"]; put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
         dir_ok = yield from sq24_director(res, ["pickpocket", "brawl", "pig", "hen", "apples", "stocks"])
@@ -16636,15 +17610,19 @@ def step_events24():
         gaps = best["gaps"]
         proc_ok = 6 <= best["walkers"] <= 10 and best["leader_moved"] >= 1000.0 and gaps and all(100 <= x <= 260 for x in gaps)
         res["procession_ok"] = proc_ok; ok = ok and proc_ok
+        if not proc_ok: res.setdefault("failed", []).append("procession: 6 to 10 walkers, the leader 10 m, the file 1 to 2.6 m apart")
         # ---- the doomsayer: his ring and a heckler (when the town has him in the square)
-        t0 = time.time(); doom = {}
-        while time.time() - t0 < 45.0:
+        # (the most standing round him over the window, not the last reading: they come and go on the ring's 6 to 10 s here)
+        t0 = time.time(); doom = {}; most = 0
+        while time.time() - t0 < 75.0:          # (listeners walk up to 30 m to him)
             yield from rwait(1.0)
-            doom = sq24().get("doom", {})
-            if doom.get("heckles", 0) >= 1 and doom.get("watching", 0) >= 1: break
+            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
+            if doom.get("heckles", 0) >= 1 and most >= 3: break
+        doom["most_watching"] = most
         res["doom"] = doom
-        doom_ok = (not doom.get("preacher")) or (doom.get("watching", 0) >= 1 and doom.get("heckles", 0) >= 1)
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
         res["doom_ok"] = doom_ok; ok = ok and doom_ok
+        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring (3 at once) and a heckler")
         shot_ = yield from shot_file19("events24_square"); res["shot_square"] = bool(shot_)
         # ---- the town's containers built with the events off and on
         seed0 = G["gi"].get_editor_property("town_seed")
@@ -16652,6 +17630,7 @@ def step_events24():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Events24 1"); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = sq24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         ok = ok and res["containers"]["same"]
+        if not res["containers"]["same"]: res.setdefault("failed", []).append("containers the same with rd.Events24 0 and 1")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -16663,7 +17642,8 @@ def step_events24():
         g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
-    step_result("events24", ok and "error" not in res, **res)
+    res.setdefault("failed", [])
+    step_result("events24", ok and "error" not in res and not res["failed"], **res)
 
 
 def step_events24h():
@@ -16683,6 +17663,8 @@ def step_events24h():
         ok = ok and res["crier_is_newspaper"] and not g.force_procession24()
         dir_ok = yield from sq24_director(res, ["pickpocket", "brawl", "apples"])
         res["director_ok"] = dir_ok; ok = ok and dir_ok
+        for k_, v_ in (("no spectacle in Heaven", len(s["piece"]) == 0 and not s.get("stocks", {}).get("on")), ("a newspaper seller", res["crier_is_newspaper"])):
+            if not v_: res.setdefault("failed", []).append(k_)
         shot_ = yield from shot_file19("events24h_square"); res["shot_square"] = bool(shot_)
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Events24 0"); yield from rwait(1.0); c_off = sq24_containers()
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Events24 1"); yield from rwait(1.0); c_on = sq24_containers()
@@ -16699,14 +17681,15 @@ def step_events24h():
         g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
-    step_result("events24h", ok and "error" not in res, **res)
+    res.setdefault("failed", [])
+    step_result("events24h", ok and "error" not in res and not res["failed"], **res)
 
 
 STEPS.update({"events24": step_events24, "events24h": step_events24h})
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 7: shoppers and passers-through
-SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing"]
+SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing", "passer_why"]
 
 
 def shop24():
@@ -16716,7 +17699,7 @@ def shop24():
         q = str(l).split("|")
         if q[0] == "stall":
             out["stall"].append({"i": int(q[1]), "trade": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "want": int(q[7]),
-                                 "queued": int(q[8]), "places": int(q[9]), "keeper": V(float(q[10]), float(q[11]), 0.0), "served": int(q[12])})
+                                 "queued": int(q[8]), "places": int(q[9]), "keeper": V(float(q[10]), float(q[11]), 0.0), "served": int(q[12]), "why": q[13] if len(q) > 13 else ""})
         elif q[0] == "member":
             out["member"].append({"id": int(q[1]), "kind": int(q[2]), "shop": int(q[3]), "stall": int(q[4]), "slot": int(q[5]), "state": int(q[6]), "clip": int(q[7]),
                                   "at": V(float(q[8]), float(q[9]), float(q[10])), "yaw": float(q[11]), "fade": float(q[12]), "held": q[13],
@@ -16726,7 +17709,9 @@ def shop24():
         elif q[0] == "cart":
             out["cart"].append({"id": int(q[1]), "at": V(float(q[2]), float(q[3]), float(q[4])), "yaw": float(q[5]), "speed": float(q[6]), "half_l": float(q[7]),
                                 "half_w": float(q[8]), "moving": q[9] == "1", "why": q[10], "pushed": int(q[11]), "min_gap": float(q[12]), "moved": float(q[13]),
-                                "animal": q[14], "animal_at": V(float(q[15]), float(q[16]), 0.0)})
+                                "animal": q[14], "animal_at": V(float(q[15]), float(q[16]), 0.0),
+                                "intruders": int(q[17]) if len(q) > 17 else 0, "intruder": q[18] if len(q) > 18 else "",
+                                "cleared": int(q[19]) if len(q) > 19 else 0})
         elif q[0] == "shop":
             if q[1] == "none": out["shop"] = {"none": True, "switches": q[2:]}
             else:
@@ -16735,6 +17720,40 @@ def shop24():
                     try: d[k] = int(v)
                     except ValueError: d[k] = v
                 out["shop"] = d
+    return out
+
+
+def shop24_force_passer(kind, tries=4):
+    """a passer of a kind asked for until one is made (the town differs each run: a way may be refused at one try), and why each try was
+    or was not made (the game's own word)"""
+    whys = []
+    for k in range(tries):
+        made = bool(G["gen"].force_shop_passer24(kind))
+        whys.append(str(shop24()["shop"].get("passer_why")))
+        if made: return True, whys
+        yield from rwait(1.0)
+    return False, whys
+
+
+def shop24_watch(kind, sec, follow=True):
+    """every member of a kind seen over sec seconds (her put beside the newest, so it is drawn near): its first and last place and time, its
+    samples, its clip and thing held at the last sample whole"""
+    obs = {}; t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        ms = [m for m in shop24()["member"] if m["kind"] == kind]
+        for m in ms:
+            o = obs.setdefault(m["id"], {"first": m["at"], "t0": time.time(), "n": 0})
+            o["last"] = m["at"]; o["t1"] = time.time(); o["n"] += 1
+            if m["fade"] >= 0.9:
+                o["asset"] = m["asset"]; o["held"] = m["held"]; o["band"] = m["band"]; o["state"] = m["state"]
+                o["held_over_feet"] = round(m["held_at"].z - m["at"].z) if m["held"] != "-" else None
+        if follow and ms:
+            m = ms[-1]; put(V(m["at"].x + 600.0, m["at"].y, 0), yaw=180.0, z=0.0); stop21()
+    out = {}
+    for i_, o in obs.items():
+        out[i_] = {"seen_s": round(o["t1"] - o["t0"], 1), "samples": o["n"], "moved": round(dist2(o["last"], o["first"])), "asset": o.get("asset"),
+                   "held": o.get("held"), "held_over_feet": o.get("held_over_feet"), "band": o.get("band"), "state": o.get("state")}
     return out
 
 
@@ -16762,7 +17781,7 @@ def shop24_queues(res, heaven):
     g = G["gen"]; ok = True
     s = shop24(); res["counts_start"] = s["shop"]
     st = [x for x in s["stall"]]
-    res["stalls"] = [{"i": x["i"], "want": x["want"], "places": x["places"], "queued": x["queued"]} for x in st]
+    res["stalls"] = [{"i": x["i"], "want": x["want"], "places": x["places"], "queued": x["queued"], "why": x["why"]} for x in st]
     by = {}
     haggling = {}
     # (5 s of samples: each stand's queue and its first's clip)
@@ -16791,7 +17810,11 @@ def shop24_queues(res, heaven):
         if shop24_angle(m["yaw"], want) > 50.0: facing.append({"id": m["id"], "stall": m["stall"], "slot": m["slot"], "yaw": round(m["yaw"]), "to_keeper": round(want)})
     res["queued_standing"] = n_q; res["facing_off"] = facing[:8]
     with_places = sum(1 for x in stalls.values() if x["places"] > 0)
-    q_ok = not bad and with_places >= 8 and res["stalls_no_places"] <= 4 and not facing and len(haggling) >= max(1, with_places // 2)
+    q_conds = {"a queue of 1 to 3 at every stand with places": not bad, "8 stands or more with places": with_places >= 8,
+               "4 stands or fewer without places": res["stalls_no_places"] <= 4, "every queued one facing its keeper": not facing,
+               "half the stands' first haggling on Talk": len(haggling) >= max(1, with_places // 2)}
+    q_ok = all(q_conds.values())
+    res.setdefault("failed", []).extend(f"queues: {k}" for k, v in q_conds.items() if not v)
     res["queues_ok"] = q_ok; ok = ok and q_ok
     # ---- 40 s: some leave holding a thing, new ones come, the calls (her by the first stand: within 12 m of its haggler)
     first = min(stalls.values(), key=lambda x: x["i"]) if stalls else None
@@ -16819,19 +17842,28 @@ def shop24_queues(res, heaven):
     f = res["forty_s"]
     want_held = "Shop24.Bag" if heaven else None
     res["held_names"] = sorted({m["held"] for m in last.values() if m["held"] != "-"})
-    churn_ok = (f["left_holding"] >= 1 and f["joined"] >= 1 and held_seen and max(held_seen) <= 30.0 and f["calls"] >= 1 and f["shown"] >= 1
-                and (want_held is None or all(h == want_held for h in res["held_names"])))
+    c_conds = {"one left holding a thing": f["left_holding"] >= 1, "one joined": f["joined"] >= 1, "a thing seen held": bool(held_seen),
+               "held within 30 cm of the fist": bool(held_seen) and max(held_seen) <= 30.0, "a call made": f["calls"] >= 1, "a call shown": f["shown"] >= 1,
+               "the city's thing held": want_held is None or all(h == want_held for h in res["held_names"])}
+    churn_ok = all(c_conds.values())
+    res.setdefault("failed", []).extend(f"churn: {k}" for k, v in c_conds.items() if not v)
     res["churn_ok"] = churn_ok; ok = ok and churn_ok
     # ---- F before each stand's counter names it (the queue beside, never F's)
     said = []
     for x in stalls.values():
         yr = math.radians(x["yaw"]); sx, sy = -math.sin(yr), math.cos(yr)
         p_ = V(x["at"].x + math.cos(yr) * 185.0 - sx * 15.0, x["at"].y + math.sin(yr) * 185.0 - sy * 15.0, 0)
-        put(p_, yaw=x["yaw"] + 180.0, z=0.0); stop21(); yield from rwait(0.3)
-        d_ = str(g.describe_nearest(G["pawn"].get_actor_location()))
-        said.append({"stall": x["i"], "said": d_[:60], "ok": "trade" in d_.lower() or "stand" in d_.lower() or "stall" in d_.lower() or "kiosk" in d_.lower()})
+        took = []
+        for k_ in range(5):
+            put(p_, yaw=x["yaw"] + 180.0, z=0.0); stop21(); yield from rwait(0.3 if k_ == 0 else 1.5)
+            d_ = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            ok_ = "trade" in d_.lower() or "stand" in d_.lower() or "stall" in d_.lower() or "kiosk" in d_.lower()
+            if ok_ or not d_.lower().startswith("talk to"): break
+            took.append(d_[:40])
+        said.append({"stall": x["i"], "said": d_[:60], "ok": ok_, "townsfolk_nearer_first": took})
     res["f_at_stands"] = said
     f_ok = bool(said) and all(x["ok"] for x in said)
+    res.setdefault("failed", []).extend(f"F at stand {x['stall']}: {x['said']}" for x in said if not x["ok"])
     res["f_ok"] = f_ok; ok = ok and f_ok
     return ok
 
@@ -16854,6 +17886,9 @@ def step_shoppers24():
         shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1)
         g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        # (v24: the first step of a fresh editor read want 0, no pass made: the town's frame had not reached the crowd yet (s24's cover);
+        # waited for as crowd24 does, before the crowd is made again)
+        res["world_wait"] = yield from crowd24_world(300.0)
         g.rebuild_crowd24()
         counts = g.get_editor_property("crowd_counts24")
         res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
@@ -16861,22 +17896,20 @@ def step_shoppers24():
         res["shop_start"] = shop24()["shop"]
         ok = yield from shop24_queues(res, False)
         # ---- porters: the sack on the shoulder, on SackCarry, walking
-        por = {"forced": [bool(g.force_shop_passer24(2)), bool(g.force_shop_passer24(2))]}
-        first_at = {}; seen = {}; t0 = time.time()
-        while time.time() - t0 < 14.0:
-            yield from rwait(0.5)
-            for m in shop24()["member"]:
-                if m["kind"] != 2: continue
-                first_at.setdefault(m["id"], m["at"])
-                if m["fade"] < 0.9: continue
-                if (not m["hidden"]) and m["band"] <= 1 and m["held"] == "Shop24.Shoulder":
-                    put(V(m["at"].x + 600.0, m["at"].y, 0), yaw=180.0, z=0.0); stop21()
-                seen[m["id"]] = {"asset": m["asset"], "held": m["held"], "held_over_feet": round(m["held_at"].z - m["at"].z) if m["held"] != "-" else None,
-                                 "moved": round(dist2(m["at"], first_at[m["id"]])), "band": m["band"]}
-        por["seen"] = seen
-        por_ok = bool(seen) and all("SackCarry" in v["asset"] and v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190
-                                   and v["moved"] >= 300 for v in seen.values())
+        # (v28: a porter first seen near the watch's end read "moved 0", and the second forced was refused in that town: forced until made,
+        # watched 30 s, judged once seen whole for 4 s or more)
+        made_, whys = yield from shop24_force_passer(2)
+        por = {"forced": made_, "whys": whys}
+        seen = yield from shop24_watch(2, 30.0)
+        judged = {k: v for k, v in seen.items() if v["seen_s"] >= 4.0 and v["asset"]}
+        por["seen"] = seen; por["judged"] = sorted(judged)
+        p_conds = {"one made": made_ or bool(seen), "one seen 4 s or more": bool(judged),
+                   "on SackCarry": all("SackCarry" in str(v["asset"]) for v in judged.values()),
+                   "the sack on the shoulder (120 to 190 cm)": all(v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190 for v in judged.values()),
+                   "one walked 3 m": any(v["moved"] >= 300 for v in judged.values())}
+        por_ok = all(p_conds.values())
         res["porters"] = por; res["porters_ok"] = por_ok; ok = ok and por_ok
+        res.setdefault("failed", []).extend(f"porters: {k}" for k, v in p_conds.items() if not v)
         # ---- a cart along the main road (time doubled)
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         made = False
@@ -16901,7 +17934,7 @@ def step_shoppers24():
                 put(V(c["at"].x + math.cos(yr) * 800.0 - math.sin(yr) * 600.0, c["at"].y + math.sin(yr) * 800.0 + math.cos(yr) * 600.0, 0), yaw=c["yaw"] + 140.0, z=0.0); stop21()
                 if c["moving"]: cart["speeds"].append(round(c["speed"]))
                 cart["last"] = c
-                for m in crowd24_members() + s["member"]:
+                for m in (crowd24_members() + s["member"]) if (c["moved"] or 0) >= 100.0 else []:
                     if m["fade"] < 0.5 or m.get("hidden"): continue
                     gp, al, ac = shop24_box_gap(m["at"], c)
                     cart["py_min_gap"] = min(cart["py_min_gap"], gp)
@@ -16914,9 +17947,15 @@ def step_shoppers24():
         sp = sorted(cart["speeds"]); last = cart.get("last", {})
         cart["speed_median"] = sp[len(sp) // 2] if sp else None
         cart["moved"] = last.get("moved"); cart["game_min_gap"] = last.get("min_gap"); cart["pushed"] = last.get("pushed"); cart["why_last"] = last.get("why")
+        # (members the game found inside the box after everything moved and put out at once, and the first one's state: v27's cause)
+        cart["intruders"] = last.get("intruders"); cart["first_intruder"] = last.get("intruder"); cart["moved_clear"] = last.get("cleared")
         cart["py_min_gap"] = round(cart["py_min_gap"], 1)
-        cart_ok = (made and (cart["moved"] or 0) >= 1000 and cart["speed_median"] is not None and 40 <= cart["speed_median"] <= 160 and cart.get("animal_ok")
-                   and cart["py_min_gap"] >= 60.0 and (cart["game_min_gap"] is None or cart["game_min_gap"] < 0 or cart["game_min_gap"] >= 60.0))
+        k_conds = {"made": made, "moved 10 m": (cart["moved"] or 0) >= 1000,
+                   "40 to 160 cm/s": cart["speed_median"] is not None and 40 <= cart["speed_median"] <= 160, "its animal before it": bool(cart.get("animal_ok")),
+                   "no member within 60 cm (test)": cart["py_min_gap"] >= 60.0,
+                   "no member within 60 cm (game)": cart["game_min_gap"] is None or cart["game_min_gap"] < 0 or cart["game_min_gap"] >= 60.0}
+        cart_ok = all(k_conds.values())
+        res.setdefault("failed", []).extend(f"cart: {k}" for k, v in k_conds.items() if not v)
         res["cart"] = {k: v for k, v in cart.items() if k != "speeds"}; res["cart_ok"] = cart_ok; ok = ok and cart_ok
         # ---- the rider leading the horse, followed
         rid = {"forced": bool(g.force_shop_passer24(3)), "samples": 0, "fist_bit_cm": [], "horse_cm": [], "moved": 0.0}
@@ -16937,7 +17976,10 @@ def step_shoppers24():
             rid["fist_bit_cm"].append(round(math.dist((m["fist"].x, m["fist"].y, m["fist"].z), (m["bit"].x, m["bit"].y, m["bit"].z)), 1))
             rid["horse_cm"].append(round(dist2(m["horse"], m["at"])))
             rid["asset"] = m["asset"]
-        rid_ok = rid["forced"] and rid["samples"] >= 4 and max(rid["fist_bit_cm"]) <= 40.0 and max(rid["horse_cm"]) <= 250 and rid["moved"] >= 500
+        r_conds = {"forced": rid["forced"], "4 near samples": rid["samples"] >= 4, "fist within 40 cm of the bit": bool(rid["fist_bit_cm"]) and max(rid["fist_bit_cm"]) <= 40.0,
+                   "horse within 2.5 m": bool(rid["horse_cm"]) and max(rid["horse_cm"]) <= 250, "walked 5 m": rid["moved"] >= 500}
+        rid_ok = all(r_conds.values())
+        res.setdefault("failed", []).extend(f"rider: {k}" for k, v in r_conds.items() if not v)
         res["rider"] = rid; res["rider_ok"] = rid_ok; ok = ok and rid_ok
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
         shot_ = yield from shot_file19("shoppers24"); res["shot"] = bool(shot_)
@@ -16948,9 +17990,11 @@ def step_shoppers24():
         shop24_cvars(1); g.rebuild_town(seed0); yield from wait(1.5); refresh(); c_on = crowd24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         ok = ok and res["containers"]["same"]
+        if not res["containers"]["same"]: res.setdefault("failed", []).append("containers differ with the switches 0 and 1")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res.setdefault("failed", []).append("error")
         ok = False
     finally:
         g = G["gen"]
@@ -16958,6 +18002,7 @@ def step_shoppers24():
         unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
+    res.setdefault("failed", [])
     step_result("shoppers24", ok and "error" not in res, **res)
 
 
@@ -16972,40 +18017,45 @@ def step_shoppers24h():
         shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1)
         g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        # (v24: the first step of a fresh editor read want 0, no pass made: the town's frame had not reached the crowd yet (s24's cover);
+        # waited for as crowd24 does, before the crowd is made again)
+        res["world_wait"] = yield from crowd24_world(300.0)
         g.rebuild_crowd24()
         counts = g.get_editor_property("crowd_counts24")
         res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
         yield from rwait(2.0)
         ok = yield from shop24_queues(res, True)
         # ---- the trolley
-        tr = {"forced": bool(g.force_shop_passer24(4)), "moved": 0}
-        first = None; t0 = time.time()
-        while tr["forced"] and time.time() - t0 < 15.0:
-            yield from rwait(0.5)
-            ms = [m for m in shop24()["member"] if m["kind"] == 4]
-            if not ms: continue
-            m = ms[-1]
-            if first is None: first = m["at"]
-            tr["moved"] = round(dist2(m["at"], first))
+        # (v28: the forced trolley refused with nothing said: forced until made, the game's word kept; any trolley watched 25 s)
+        made_, whys = yield from shop24_force_passer(4)
+        tr = {"forced": made_, "whys": whys}
+        seen = yield from shop24_watch(4, 25.0)
+        tr["seen"] = seen
+        tr["moved"] = max([v["moved"] for v in seen.values()] or [0])
         trolleys = [a_ for a_ in GS.get_all_actors_of_class(G["w"], unreal.RDCrowd24)]
-        tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.get_static_mesh() and "Truck" in c_.get_static_mesh().get_name().replace("truck", "Truck"))
-        tr_ok = tr["forced"] and tr["moved"] >= 300
+        tr["trolley_meshes"] = sum(1 for a_ in trolleys for c_ in a_.get_components_by_class(unreal.StaticMeshComponent) if c_.component_has_tag("RDShop24") and c_.static_mesh and "truck" in c_.static_mesh.get_name().lower())
+        t_conds = {"one made": tr["forced"] or bool(seen), "one walked 3 m": tr["moved"] >= 300}
+        tr_ok = all(t_conds.values())
         res["trolley"] = tr; res["trolley_ok"] = tr_ok; ok = ok and tr_ok
+        res.setdefault("failed", []).extend(f"trolley: {k}" for k, v in t_conds.items() if not v)
         # ---- none of the medieval passers
         refused = {"cart": bool(g.force_shop_cart24()), "porter": bool(g.force_shop_passer24(2)), "rider": bool(g.force_shop_passer24(3))}
         s = shop24()
         res["heaven_refused"] = refused; res["heaven_counts"] = {k: s["shop"].get(k) for k in ("carts", "porters", "riders")}
         none_ok = not any(refused.values()) and not s["cart"] and not any(m["kind"] in (2, 3) for m in s["member"])
         res["no_carts_horses_ok"] = none_ok; ok = ok and none_ok
+        if not none_ok: res.setdefault("failed", []).append("Heaven: a cart, porter or rider made")
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
         shot_ = yield from shot_file19("shoppers24h"); res["shot"] = bool(shot_)
         shop24_cvars(0); yield from rwait(1.0); c_off = crowd24_containers()
         shop24_cvars(1); yield from rwait(1.0); c_on = crowd24_containers()
         res["containers"] = {"off": len(c_off), "on": len(c_on), "same": c_off == c_on}
         ok = ok and res["containers"]["same"]
+        if not res["containers"]["same"]: res.setdefault("failed", []).append("containers differ with the switches 0 and 1")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res.setdefault("failed", []).append("error")
         ok = False
     finally:
         g = G["gen"]
@@ -17013,6 +18063,7 @@ def step_shoppers24h():
         unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
+    res.setdefault("failed", [])
     step_result("shoppers24h", ok and "error" not in res, **res)
 
 

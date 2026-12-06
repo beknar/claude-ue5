@@ -85,6 +85,8 @@ struct FRDShopCart24
 	FVector Pos = FVector::ZeroVector; float Yaw = 0.f, HeldSince = -1.f; FString Why; int32 Pushed = 0; float MinGap = 1e9f; float Moved = 0.f;
 	bool bDone = false;
 	TSet<int32> PushedIds;
+	/** members found inside its box after everything moved (moved out at once), and the first one's state (tests; v27) */
+	int32 Intruders = 0, Cleared = 0; FString Intruder;
 };
 
 /** PR 7: a stand's queue (the square's stands: their fronts, keepers, the queue's places out from the counter) */
@@ -94,9 +96,11 @@ struct FRDShopStall24
 	FVector Keeper = FVector::ZeroVector;
 	TArray<FVector> Slots;
 	/** how many it wants by day (1 to 3, its places' number at most) and the member ids queued, in order */
-	int32 Want = 0;
+	int32 Want = 0, WantMax = 0;
 	TArray<int32> Queue;
 	int32 Served = 0;
+	/** why the plain line's first place was refused ("" it was not) (tests) */
+	FString Why;
 };
 
 UCLASS()
@@ -154,6 +158,10 @@ public:
 	int32 Watching24(int32 Tag, TArray<FVector>* Where = nullptr) const;
 	/** members drawn to rings so far, and let go (tests) */
 	int32 Gathered24 = 0, Drifted24 = 0;
+	/** calls that found no place for one more, ways to a ring's place refused (tests) */
+	int32 RingNone24 = 0, RingNoWay24 = 0;
+	/** ring places no member found a way to, by tag (not offered again until RingBadReset24) */
+	TMap<int32, TArray<FVector>> RingBad24; float RingBadReset24 = 0.f;
 
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);
@@ -174,6 +182,8 @@ public:
 	int32 Joined24 = 0, Left24 = 0, LeftHolding24 = 0, Calls24 = 0, CallsShown24 = 0, CallsSilent24 = 0, Porters24 = 0, Riders24 = 0, Trolleys24 = 0, CartsMade24 = 0, Pushed24 = 0;
 	float NextPasser24 = 0.f, NextCart24 = 0.f, NextJoin24 = 0.f, SlotsAt24 = 0.f;
 	int32 ShopCounter24 = 0;
+	/** why the last passer asked for was or was not made (tests) */
+	FString PasserWhy24;
 	/** the camera and her this frame (the lines over heads face the camera; a call is shown to her within 12 m) */
 	FVector ShopCam24 = FVector::ZeroVector, ShopHer24 = FVector::ZeroVector;
 	TArray<FString> ShopMissing24;
@@ -193,6 +203,11 @@ private:
 	int32 AddMember(float Now, bool bEdge, uint8 Kind = 0, const FVector* At = nullptr, int32 ForceLook = -1);
 	// ---- PR 7
 	void ShopInit24();
+	void ShopSlots24(FRDShopStall24& St) const;
+	/** a point on a cart's way (from behind its box to 5 m before its animal, 1.5 m beside it): nobody is made there */
+	bool ShopOnCartWay24(const FVector& P) const;
+	/** a point within 3 m of the main road's middle in the square (the carts' way): no queue place there */
+	bool ShopOnMainWay24(const FVector& P) const;
 	void ShopClear24();
 	void ShopPass24(float Now);
 	void ShopTick24(float Dt, float Now);

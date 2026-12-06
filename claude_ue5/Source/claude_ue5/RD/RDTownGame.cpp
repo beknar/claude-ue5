@@ -2389,7 +2389,9 @@ bool ARDDungeonGenerator::TownSell(const FString& Ref)
 		Item = Weapons[I].Item;
 		const float Full = PlayerCombat->GetWeaponDurability(I), Left = PlayerCombat->GetWeaponWear(I);
 		P = FMath::Max(1, FMath::RoundToInt(PriceOf(Item) * SellShare * (Full > 0.f ? FMath::Clamp(Left / Full, 0.2f, 1.f) : 1.f)));
+		const FName Wn = Weapons[I].Name;
 		if (!PlayerCombat->RemoveFoundWeapon(I, Wl)) return false;
+		PlayerCombat->LeftForGood24(Wn);          // (the list of 2026-12-05, PR 2: the last of it sold: off the quick bar, its home forgotten)
 	}
 	else
 	{
@@ -2397,6 +2399,7 @@ bool ARDDungeonGenerator::TownSell(const FString& Ref)
 		if (PlayerCombat->GetItemCount(Item) <= 0 || PriceOf(Item) <= 0) return false;
 		P = TradeValue16(Item) > 0 ? TradeValue16(Item) : FMath::Max(1, FMath::RoundToInt(PriceOf(Item) * SellShare));
 		PlayerCombat->RemoveItem(Item, 1);
+		PlayerCombat->LeftForGood24(FName(*(TEXT("#") + Item.ToString())));
 	}
 	AddGold(P, FString::Printf(TEXT("sold %s"), *Item.ToString()));
 	TownCount(TEXT("sold"));
