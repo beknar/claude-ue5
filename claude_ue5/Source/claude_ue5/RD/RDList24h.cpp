@@ -352,7 +352,8 @@ void ARDSquare24::LayPlaces()
 				}
 				if (BestN < 5) continue;
 				FRDSqAct24 A; A.Kind = Kind; A.At = P; A.Yaw = BestYaw; A.Ring = RDE24ActTag + Acts.Num();
-				S->AddEvent24Foot(P, FVector2D(bBooth ? PieceHalf(TEXT("Booth")).X : 45.f, bBooth ? PieceHalf(TEXT("Booth")).Y : 45.f), BestYaw, Kind, false);
+				// (the booth collides: its tile blocked for the paths too (v25: a smith's apprentice's way ran through it))
+				S->AddEvent24Foot(P, FVector2D(bBooth ? PieceHalf(TEXT("Booth")).X : 45.f, bBooth ? PieceHalf(TEXT("Booth")).Y : 45.f), BestYaw, Kind, bBooth);
 				Acts.Add(A); bPlaced = true;
 				break;
 			}
@@ -508,10 +509,11 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	B->SetCanEverAffectNavigation(false);
 	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
-	B->bEnableUpdateRateOptimizations = true;
+	// (the square's figures are few: posed whether drawn or not, so a clip's time moves and the juggler's hands are where the balls are)
+	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
 	B->SetRelativeScale3D(FVector(D.Scale));
 	B->RegisterComponent();
+	B->SetComponentTickEnabled(true);
 	B->ComponentTags.Add(RDE24Tag);
 	F.Body = B;
 	for (USkeletalMesh* P : D.Parts)
@@ -547,8 +549,10 @@ int32 ARDSquare24::MakeAnimalFig(int32 Animal, FName Tag, const FVector& At, flo
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	B->SetCanEverAffectNavigation(false);
 	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
 	B->SetRelativeScale3D(FVector(D.Scale));
 	B->RegisterComponent();
+	B->SetComponentTickEnabled(true);
 	B->ComponentTags.Add(RDE24Tag);
 	F.Body = B;
 	const int32 I = Figs.Add(F);
@@ -1523,8 +1527,11 @@ void ARDSquare24::TickLoose(float Dt)
 		if (St == 4 && T >= LooseUntil[K]) { ++Hits; V = FVector(V.X * 0.1f, V.Y * 0.1f, -50.f); LooseState[K] = 0; }
 		if (Np.Z <= G0)
 		{
+			// (a bounce only off a fall: one already lying takes no bounce from this frame's gravity. At the low frame rates of a sped-up
+			// clock (v24: 3x) a frame's gravity alone was over the bounce's 90 cm/s, every apple bounced for ever and none was picked)
+			const bool bWasDown = P.Z <= G0 + 0.5f;
 			Np.Z = G0;
-			V.Z = FMath::Abs(V.Z) > 90.f ? -V.Z * 0.3f : 0.f;
+			V.Z = !bWasDown && FMath::Abs(V.Z) > 90.f ? -V.Z * 0.3f : 0.f;
 			V.X *= FMath::Max(0.f, 1.f - 2.5f * Dt); V.Y *= FMath::Max(0.f, 1.f - 2.5f * Dt);
 			// (it stops at what stands on the square: a stand, a well, a footprint)
 			if (!FreeSpot(Np, 2.f) && FreeSpot(P, 2.f)) { Np.X = P.X; Np.Y = P.Y; V.X = V.Y = 0.f; }
@@ -1655,8 +1662,11 @@ void ARDSquare24::TickDoom(float Dt)
 	bDoomOn = true;
 	if (T >= NextDoomGather)
 	{
-		NextDoomGather = T + 4.f;
-		G->Crowd24->Gather24(RDE24DoomTag, FVector(Pa.X, Pa.Y, Ground(Pa).Z), P->GetActorRotation().Yaw, 260.f, 5, G->RingSecs24, false);
+		// (his listeners stay 25 to 45 s at least, gathered every 2 s: a sermon's crowd, not a passing glance; the performers' rings keep
+		// RingSecs24 (v28: at the test's 6 to 10 s, and with the ways to his places slower, 3 never stood at once))
+		NextDoomGather = T + 2.f;
+		const FVector2D Secs(FMath::Max(G->RingSecs24.X, 25.f), FMath::Max(G->RingSecs24.Y, 45.f));
+		G->Crowd24->Gather24(RDE24DoomTag, FVector(Pa.X, Pa.Y, Ground(Pa).Z), P->GetActorRotation().Yaw, 260.f, 6, Secs, false);
 	}
 	if (T >= NextSermon)
 	{
@@ -1721,7 +1731,14 @@ TArray<FString> ARDSquare24::Lines() const
 			const FVector L = C->GetComponentLocation();
 			Out.Add(FString::Printf(TEXT("thing|%d|%s|%d|%d|%.0f|%.0f|%.0f|%d"), K, C->GetStaticMesh() ? *C->GetStaticMesh()->GetName() : TEXT("-"), LooseState[K], LooseEvent[K], L.X, L.Y, L.Z, C->IsVisible() ? 1 : 0));
 		}
-	Out.Add(FString::Printf(TEXT("doom|%d|%d|%d|%d|%d"), Preacher.IsValid() ? 1 : 0, bDoomOn ? 1 : 0, G && G->Crowd24 ? G->Crowd24->Watching24(RDE24DoomTag) : 0, Sermons, Heckles));
+	{
+		// (the doomsayer: found, on, his ring standing, sermons, heckles; where he stands and how far from the square's middle; the crowd's
+		// calls that found no ring place and ways refused)
+		const ARDTownsfolk* Pr = Preacher.Get();
+		const FVector Pa = Pr ? Pr->GetActorLocation() : FVector::ZeroVector;
+		Out.Add(FString::Printf(TEXT("doom|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f|%d|%d"), Pr ? 1 : 0, bDoomOn ? 1 : 0, G && G->Crowd24 ? G->Crowd24->Watching24(RDE24DoomTag) : 0, Sermons, Heckles,
+			Pa.X, Pa.Y, Pr ? FVector::Dist2D(Pa, Mid) : -1.f, G && G->Crowd24 ? G->Crowd24->RingNone24 : -1, G && G->Crowd24 ? G->Crowd24->RingNoWay24 : -1));
+	}
 	Out.Add(FString::Printf(TEXT("procession|%d|%.0f|%.0f"), ProcessionDay, TrailLen, Trail.Num() ? FVector::Dist2D(Trail[0], Trail.Last()) : 0.f));
 	for (const FString& M : Missing) Out.Add(FString::Printf(TEXT("missing|%s"), *M));
 	return Out;

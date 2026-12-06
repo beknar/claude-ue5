@@ -65,6 +65,11 @@ bool ARDSection::HeavenCorePlan20(int32 BI)
 	for (const float Sgn : { DoorY >= 0.f ? 1.f : -1.f, DoorY >= 0.f ? -1.f : 1.f })
 	{
 		FCore20 C; C.Bld = BI; C.N = B.Storeys; C.Sgn = Sgn; C.X0 = -Hx; C.Y0 = Sgn > 0.f ? -Hy : Hy;
+		// (the list of 2026-12-05, PR 5: "no way to get from the datacenter floor to the stairs": with the lift's strip at the core's front, an even
+		// storey's landings (the stair strips' tile 0) touched only the shaft's glass, the opening's rails and the flight; the lift's strip against
+		// the back wall puts the second stair strip's landing beside the row before the core on every storey (rd.DcStairs24, RDList24e.cpp))
+		extern bool RDDcStairs24On();
+		C.bBack24 = RDDcStairs24On();
 		bool bOk = true;
 		TArray<FIntPoint> Tiles;
 		for (int32 S = 0; S < 3 && bOk; ++S)
@@ -99,8 +104,8 @@ bool ARDSection::CoreOpenAt20(int32 BI, int32 Storey, const FVector& W) const
 	const FCore20* C = Cores20.Find(BI);
 	if (!C || Storey < 1) return false;
 	const FIntPoint T = WorldToLocal(W);
-	if (T == WorldToLocal(CorePoint20(*C, 2, 0, 0.f))) return true;
-	const int32 S = (Storey - 1) % 2;
+	if (T == WorldToLocal(CorePoint20(*C, C->Strip24(2), 0, 0.f))) return true;
+	const float S = C->Strip24((float)((Storey - 1) % 2));
 	return T == WorldToLocal(CorePoint20(*C, S, 1, 0.f)) || T == WorldToLocal(CorePoint20(*C, S, 2, 0.f));
 }
 
@@ -133,8 +138,9 @@ void ARDSection::HeavenStoreys20(int32 BI)
 	{
 		const int32 S = K % 2;
 		const bool bOut = S == 0;
+		const float Sa = C.Strip24((float)S);          // (the strip's place from the back wall: PR 5 of the list of 2026-12-05)
 		const float Z0 = RDH20Floor(K), Rise = (K == B.Storeys - 1 ? RDH20Roof(B.Storeys) : RDH20Floor(K + 1)) - Z0;
-		const FVector Low = CorePoint20(C, S, bOut ? 0.5f : 2.5f, Z0);
+		const FVector Low = CorePoint20(C, Sa, bOut ? 0.5f : 2.5f, Z0);
 		const FVector Way = bOut ? Along : -Along;
 		// (the list of 2026-12-01: the stair whose nosing stands proud on the step's front only (954 heaven), where it is made)
 		AddPiece(Generator->Piece(TEXT("Heaven.Stair21")) && CVarRDShimmer21.GetValueOnGameThread() ? FName(TEXT("Heaven.Stair21")) : FName(TEXT("Heaven.Stair20")), FTransform(Way.Rotation(), Low, FVector(1.f, 1.f, Rise / 300.f)));
@@ -145,15 +151,16 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		auto Rail = [&](const FVector& At, const FVector& Dir) { AddPiece(TEXT("Heaven.Rail20"), FTransform(FRotator(0, Dir.Rotation().Yaw + 90.f, 0), At + FVector(0, 0, Rise))); ++Rails; };
 		for (int32 T = 1; T <= 2; ++T)
 		{
-			const FVector Mid = CorePoint20(C, S, T, Z0);
-			if (S == 1) Rail(Mid + Across * (M * 0.5f), Along);          // (strip 1's side toward the lift's strip)
+			const FVector Mid = CorePoint20(C, Sa, T, Z0);
+			if (S == 1) Rail(Mid + Across * (M * 0.5f), Along);          // (strip 1's side toward the lift's strip; with the lift at the back, toward the row before the core)
 			Rail(Mid + Across * (S == 0 ? M * 0.5f : -M * 0.5f), Along);          // (between the two stair strips)
+			if (S == 0 && C.bBack24) Rail(Mid - Across * (M * 0.5f), Along);          // (PR 5: strip 0's side toward the lift's strip at the back)
 		}
-		Rail(CorePoint20(C, S, bOut ? 0.5f : 2.5f, Z0), Across);
+		Rail(CorePoint20(C, Sa, bOut ? 0.5f : 2.5f, Z0), Across);
 	}
 	// ---- the lift: its shaft at the corner of its strip, glass on its two inner sides storey by storey, its platform, a gate at each
 	// floor's entry (toward its strip's next tile)
-	const FVector Shaft = CorePoint20(C, 2, 0, 0.f);
+	const FVector Shaft = CorePoint20(C, C.Strip24(2), 0, 0.f);
 	const FVector Entry = Shaft + Along * (M * 0.5f);
 	const float RoofZ = RDH20Roof(B.Storeys);
 	for (int32 K = 0; K <= B.Storeys; ++K)
@@ -161,7 +168,11 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		const float Z = K < B.Storeys ? RDH20Floor(K) : RoofZ;
 		const float Hh = K < B.Storeys ? 300.f : 120.f;
 		for (const FVector& Side : { -Across, Across })
+		{
+			// (PR 5: with the shaft against the back wall its -Across side is that wall: no glass in it under the roof)
+			if (C.bBack24 && K < B.Storeys && Side.Equals(-Across)) continue;
 			AddPiece(TEXT("Heaven.LiftWall20"), FTransform(Side.Rotation(), Shaft + Side * (M * 0.5f) + FVector(0, 0, Z), FVector(1.f, 1.f, Hh / 300.f)));
+		}
 		if (K == B.Storeys) AddPiece(TEXT("Heaven.LiftWall20"), FTransform(Along.Rotation(), Shaft - Along * (M * 0.5f) + FVector(0, 0, Z), FVector(1.f, 1.f, Hh / 300.f)));
 		// (the list of 2026-12-01: "there should be double doors that slide open": over each landing's doors a steel header to the slab)
 		if (K < B.Storeys && Generator->Piece(TEXT("Heaven.LiftDoor21")))
@@ -242,18 +253,27 @@ void ARDSection::HeavenStoreys20(int32 BI)
 	for (int32 K = 1; K <= B.Storeys; ++K)
 	{
 		const float Z = K < B.Storeys ? RDH20Floor(K) : RoofZ;
-		auto Pr = [&](float S, float T, int32 Open) { const FVector P = CorePoint20(C, S, T, Z); Storeys20.Add(FString::Printf(TEXT("probe|%d|%d|%.0f|%.0f|%.0f|%d"), BI, K, P.X, P.Y, P.Z, Open)); };
+		auto Pr = [&](float S, float T, int32 Open) { const FVector P = CorePoint20(C, C.Strip24(S), T, Z); Storeys20.Add(FString::Printf(TEXT("probe|%d|%d|%.0f|%.0f|%.0f|%d"), BI, K, P.X, P.Y, P.Z, Open)); };
 		Pr((K - 1) % 2, 1.f, 1); Pr(2.f, 0.f, 1); Pr(2.f, 2.f, 0); Pr(3.f, 2.f, 0);
 	}
 	{
 		const FVector Edge = TownBldPoint(B, Hx - M * 0.5f, C.Y0 + C.Sgn * 2.5f * M, RoofZ);
 		Storeys20.Add(FString::Printf(TEXT("roofedge|%d|%.0f|%.0f|%.0f|%.3f|%.3f"), BI, Edge.X, Edge.Y, Edge.Z, Across.X, Across.Y));
-		const FVector Dr = TileWorld(B.DoorTile, RDH20Floor(0)), Fr = CorePoint20(C, 3.f, 2.f, RDH20Floor(0)), Ln = CorePoint20(C, 2.f, 2.f, RDH20Floor(0));
+		// (PR 5: with the lift at the back, "into the core" is the second stair strip's tile 3: its floor on the ground and on storey 1 alike)
+		const FVector Dr = TileWorld(B.DoorTile, RDH20Floor(0)), Fr = CorePoint20(C, 3.f, 2.f, RDH20Floor(0)), Ln = C.bBack24 ? CorePoint20(C, 2.f, 3.f, RDH20Floor(0)) : CorePoint20(C, 2.f, 2.f, RDH20Floor(0));
 		Storeys20.Add(FString::Printf(TEXT("wayin|%d|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f"), BI, Dr.X, Dr.Y, Dr.Z, Fr.X, Fr.Y, Fr.Z, Ln.X, Ln.Y, Ln.Z));
 	}
 	// (the way up for the tests: in at the lift's strip, round to the first flight's foot, and up flight by flight to the roof)
-	auto Rt = [&](float S, float T, float Z) { const FVector P = CorePoint20(C, S, T, Z); Storeys20.Add(FString::Printf(TEXT("route|%d|%.0f|%.0f|%.0f"), BI, P.X, P.Y, P.Z)); };
-	Rt(2.f, 2.f, RDH20Floor(0)); Rt(1.f, 1.f, RDH20Floor(0)); Rt(1.f, 0.f, RDH20Floor(0)); Rt(0.f, 0.f, RDH20Floor(0));
+	// (by the strips' roles; Rp by their places from the back wall)
+	auto Rp = [&](float A, float T, float Z) { const FVector P = CorePoint20(C, A, T, Z); Storeys20.Add(FString::Printf(TEXT("route|%d|%.0f|%.0f|%.0f"), BI, P.X, P.Y, P.Z)); };
+	auto Rt = [&](float S, float T, float Z) { Rp(C.Strip24(S), T, Z); };
+	if (C.bBack24)
+	{
+		// (PR 5: the lift's strip at the back: from its far tile along it to tile 3, across under the first landing to the second stair strip,
+		// down it (the ground has no flight there) to tile 0 and across to the first flight's foot)
+		Rp(0.f, 2.f, RDH20Floor(0)); Rp(0.f, 3.f, RDH20Floor(0)); Rp(1.f, 3.f, RDH20Floor(0)); Rp(2.f, 3.f, RDH20Floor(0)); Rp(2.f, 0.f, RDH20Floor(0)); Rp(1.f, 0.f, RDH20Floor(0));
+	}
+	else { Rt(2.f, 2.f, RDH20Floor(0)); Rt(1.f, 1.f, RDH20Floor(0)); Rt(1.f, 0.f, RDH20Floor(0)); Rt(0.f, 0.f, RDH20Floor(0)); }
 	for (int32 K = 0; K < B.Storeys; ++K)
 	{
 		const bool bOut = K % 2 == 0;
@@ -278,7 +298,9 @@ void ARDSection::AddCoreFeet20(int32 RI)
 		const FVector Ctr = CorePoint20(Kv.Value, 1.f, 1.5f, 0.f);
 		AddFoot(Ctr, TownBldYaw(B), FVector2D(3.f * Generator->TileSize, 4.f * Generator->TileSize), false, TEXT("Core20"));
 		// (the way into it: the row before the lift's strip, beside its three floor tiles, kept clear of furniture (PR #127's review))
-		AddFoot(CorePoint20(Kv.Value, 3.f, 2.f, 0.f), TownBldYaw(B), FVector2D(Generator->TileSize, 3.f * Generator->TileSize), true, TEXT("Core20Way"));
+		// (the list of 2026-12-05, PR 5: with the lift at the back, the whole row: an even storey's landing opens onto its tile 0)
+		if (Kv.Value.bBack24) AddFoot(CorePoint20(Kv.Value, 3.f, 1.5f, 0.f), TownBldYaw(B), FVector2D(Generator->TileSize, 4.f * Generator->TileSize), true, TEXT("Core20Way"));
+		else AddFoot(CorePoint20(Kv.Value, 3.f, 2.f, 0.f), TownBldYaw(B), FVector2D(Generator->TileSize, 3.f * Generator->TileSize), true, TEXT("Core20Way"));
 	}
 }
 
@@ -298,6 +320,7 @@ void ARDSection::FurnishStoreys20(int32 BI)
 			if (const FRDBldPlan23* Pp = Plans23.Find(BI); Pp && Pp->Storeys.IsValidIndex(K)) { Placed += Pp->Storeys[K].Pieces; Tiles += Pp->D * Pp->W - 12; }
 		}
 		Storeys20.Add(FString::Printf(TEXT("furnished|%d|%d|%d"), BI, Placed, Tiles));
+		CheckCoreReach24(BI);          // (the list of 2026-12-05, PR 5: each storey's floor to its stair's landings, RDList24e.cpp)
 		return;
 	}
 	FRandomStream R((int32)(B.Seed ^ 0x570E7u));
@@ -309,7 +332,7 @@ void ARDSection::FurnishStoreys20(int32 BI)
 	TSet<FIntPoint> CoreT;
 	for (int32 S = 0; S < 3; ++S) for (int32 T = 0; T < 4; ++T) CoreT.Add(WorldToLocal(CorePoint20(*C, S, T, 0.f)));
 	// (the core's way out on every storey: the row before the lift's strip's three floor tiles left bare (PR #127's review))
-	for (int32 T = 1; T < 4; ++T) CoreT.Add(WorldToLocal(CorePoint20(*C, 3, T, 0.f)));
+	for (int32 T = C->bBack24 ? 0 : 1; T < 4; ++T) CoreT.Add(WorldToLocal(CorePoint20(*C, 3, T, 0.f)));          // (PR 5 of 2026-12-05: the whole row with the lift at the back)
 	int32 Placed = 0, Tiles = 0;
 	for (int32 K = 1; K < B.Storeys; ++K)
 	{
@@ -354,6 +377,7 @@ void ARDSection::FurnishStoreys20(int32 BI)
 			}
 	}
 	Storeys20.Add(FString::Printf(TEXT("furnished|%d|%d|%d"), BI, Placed, Tiles));
+	CheckCoreReach24(BI);
 }
 
 // ------------------------------------------------------------------------------------------------ the lift at play
