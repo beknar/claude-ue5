@@ -466,7 +466,10 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 		// ---- a child at play: after another, fleeing one, after her or running off from her
 		if (M.Kind == 6)
 		{
-			if (bSteady && M.State == 6)
+			// (a child plays wherever it is: the bands set how it is drawn, not whether it runs. v26's two children chasing each other 21 m off,
+			// past 30 m of the camera (the far band), stood still for the chase's 8 s)
+			const bool bPlays = bOn && Her && M.FadeDir == 0 && M.Fade >= 0.99f;
+			if (bPlays && M.State == 6)
 			{
 				FVector Dir = FVector::ZeroVector; float Sp = 0.f;
 				if (M.Chase24 == -2)
