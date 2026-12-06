@@ -18068,3 +18068,434 @@ def step_shoppers24h():
 
 
 STEPS.update({"shoppers24": step_shoppers24, "shoppers24h": step_shoppers24h})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 11: people reacting
+REACT24_STATE = ["on", "barks", "city", "lines_city", "lines_all", "asides", "bumps", "mutters", "mutters_shown", "pairs", "pair_lines", "barks_shown",
+                 "barks_voiced", "barks_silent", "kids", "kids_made", "kid_chases", "kid_chase_her", "kid_run_off", "heads_now", "armed", "folk_near",
+                 "folk_steps", "folk_bumps", "folk_heads_now", "kid_looks", "heads_registered", "aside_blocked", "kid_ways", "kid_ways_failed"]
+
+
+def react24():
+    """RDList24k.cpp's lines: the state, the members (every kind: 6 a child), the townsfolk near the square, the pairs"""
+    out = {"state": {}, "member": [], "folk": [], "pair": []}
+    for l in G["gen"].get_react_lines24():
+        q = str(l).split("|")
+        if q[0] == "state":
+            for k, v in zip(REACT24_STATE, q[1:]):
+                try: out["state"][k] = int(v)
+                except ValueError: out["state"][k] = v
+        elif q[0] == "member" and len(q) >= 26:
+            out["member"].append({"id": int(q[1]), "kind": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "state": int(q[7]),
+                                  "goal": int(q[8]), "head": float(q[9]), "head_want": float(q[10]), "head_measured": float(q[11]), "asides": int(q[12]),
+                                  "bumping": q[13] == "1", "lean": float(q[14]), "pair": int(q[15]), "chase": int(q[16]), "flee": int(q[17]), "shown": q[18] == "1",
+                                  "voice": int(q[19]), "clip": int(q[20]), "asset": q[21], "fade": float(q[22]), "band": int(q[23]), "drawn": q[24] == "1",
+                                  "said": "|".join(q[25:])})
+        elif q[0] == "folk" and len(q) >= 18:
+            out["folk"].append({"i": int(q[1]), "role": q[2], "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "head": float(q[7]),
+                                "head_want": float(q[8]), "head_measured": float(q[9]), "steps": int(q[10]), "bumps": int(q[11]), "bumping": q[12] == "1",
+                                "stepping": q[13] == "1", "chase": int(q[14]), "shown": q[15] == "1", "asset": q[16], "said": "|".join(q[17:])})
+        elif q[0] == "pair" and len(q) >= 5:
+            out["pair"].append({"a": int(q[1]), "b": int(q[2]), "left_s": float(q[3]), "said": int(q[4])})
+    return out
+
+
+def bark_log24():
+    out = []
+    for l in G["gen"].get_bark_log24():
+        q = str(l).split("|")
+        if len(q) < 11: continue
+        out.append({"t": float(q[0]), "kind": q[1], "who": q[2], "id": int(q[3]), "n": int(q[4]), "key": q[5], "voiced": q[6] == "1", "shown": q[7] == "1",
+                    "dist": float(q[8]), "voice": int(q[9]), "text": "|".join(q[10:])})
+    return out
+
+
+def bark_cities24():
+    """line n -> its city (963 barks' BarkLines24)"""
+    out = {}
+    for l in G["gen"].get_editor_property("bark_lines24"):
+        q = str(l).split("|")
+        if len(q) >= 5: out[int(q[0])] = (q[1], q[2], q[3])
+    return out
+
+
+def cond(res, part, conds):
+    """a part's conditions: each recorded, the false ones added to res["failed"] as "<part>.<name>"; res["<part>_conds_ok"]"""
+    res.setdefault("failed", [])
+    res[part + "_conds"] = {k: bool(v) for k, v in conds.items()}
+    for k, v in conds.items():
+        if not v: res["failed"].append(part + "." + k)
+    res[part + "_conds_ok"] = all(bool(v) for v in conds.values())
+    return res[part + "_conds_ok"]
+
+
+def ang24(a, b):
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def react24_member(mid):
+    for m in react24()["member"]:
+        if m["id"] == mid: return m
+    return None
+
+
+def react24_core(res, heaven):
+    """the checks a square shares (see step_react24); res filled in place; True when every part passed"""
+    g = G["gen"]; ok = True
+    def cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+    cv("rd.Crowd24", 1); cv("rd.React24", 1); cv("rd.Barks24", 1); cv("rd.React24Armed", -1)
+    g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    # (v24: a fresh session's first step read no crowd for 60 s, the game's clock at 7 s after them: the generator's frame, which makes and
+    # steps the crowd, did not run (PR 6's s24); waited for as crowd24_core does, then the crowd, twice if need be)
+    res["world_wait"] = yield from crowd24_world(300.0)
+    g.rebuild_crowd24()
+    counts = g.get_editor_property("crowd_counts24")
+    res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+    if not res["crowd_ready"]["ok"]:
+        res["world_wait2"] = yield from crowd24_world(300.0)
+        res["crowd_ready2"] = yield from crowd24_ready(counts.y, 90.0)
+    res["gates"] = crowd24_gates()
+    cond(res, "crowd", {"ready": res["crowd_ready"]["ok"] or res.get("crowd_ready2", {}).get("ok", False)})
+    yield from rwait(2.0)
+    st = react24()["state"]; res["state_start"] = st
+    cities = bark_cities24()
+    res["bark_lines"] = {"all": len(cities), "for_city": st.get("lines_city"), "city": st.get("city")}
+    has_snd = g.has_sound("Town.Bark24.1"); res["bark_sounds"] = bool(has_snd)
+    if not has_snd: res["bark_sounds_why"] = "no Town.Bark24.* sets: run barks24.py, rdc_sound_prep.py and 963 barks"
+    P = crowd24_points(); free = P.get("free", [])
+    def free_at(p, r=40.0): return str(g.crowd_point_why24(V(p.x, p.y, sq.z), r)) == ""
+    def standing():
+        return [m for m in react24()["member"] if m["kind"] == 0 and m["state"] in (1, 2, 3) and m["fade"] >= 0.99 and m["pair"] < 0]
+    # ---- 1. stepping aside: she walks (0.6 of her speed) from 7 m at a member standing in open ground, along a straight line through it; the
+    # members within 1.2 m of her way, standing at the start: their distance from her way when she comes level with them, against their
+    # distance at the start. Each town is new (v28's Brokenspire: one target tried, her way to it blocked, 159 cm/s and never nearer than 7 m):
+    # the targets are those with room either side (free ground 1.2 m to each side across her way) and a clear way to them (free ground every
+    # metre, no wall at her chest); up to 12 targets, a try given up once she stops moving
+    aside = {"tries": [], "skipped": {"no_way": 0, "no_room": 0, "moved_off": 0}}
+    before = react24()["state"].get("asides", 0)
+    tried = set()
+    def clear_way(s_, e_):
+        n_ = max(2, int(dist2(s_, e_) / 100.0))
+        for i in range(1, n_):
+            q_ = V(s_.x + (e_.x - s_.x) * i / n_, s_.y + (e_.y - s_.y) * i / n_, 0)
+            if not free_at(q_, 35.0): return False
+        h_ = hit_of24(V(s_.x, s_.y, sq.z + 120.0), V(e_.x, e_.y, sq.z + 120.0))
+        return h_ is None
+    t_aside = time.time()
+    for round_ in range(40):
+        if time.time() - t_aside > 60.0: break
+        cands = [m for m in standing() if m["id"] not in tried]
+        if not cands: yield from rwait(1.5); continue
+        cands.sort(key=lambda m: dist2(m["at"], sq))
+        m0 = None; start = None
+        for c in cands[:8]:
+            tried.add(c["id"])
+            for k in range(8):
+                a_ = math.radians(k * 45.0); d = V(math.cos(a_), math.sin(a_), 0); r_ = V(-d.y, d.x, 0)
+                if not (free_at(V(c["at"].x + r_.x * 120.0, c["at"].y + r_.y * 120.0, 0)) or free_at(V(c["at"].x - r_.x * 120.0, c["at"].y - r_.y * 120.0, 0))):
+                    aside["skipped"]["no_room"] += 1; continue
+                s_ = V(c["at"].x - d.x * 700.0, c["at"].y - d.y * 700.0, 0)
+                if not (free_at(s_) and clear_way(s_, V(c["at"].x - d.x * 120.0, c["at"].y - d.y * 120.0, 0))):
+                    aside["skipped"]["no_way"] += 1; continue
+                m0 = c; start = (s_, d); break
+            if m0: break
+        if not m0: yield from rwait(1.0); continue
+        s_, d = start
+        put(V(s_.x, s_.y, 0), yaw=math.degrees(math.atan2(d.y, d.x)), z=0.0); stop21(); yield from rwait(0.6)
+        right = V(-d.y, d.x, 0)
+        def lat(p): return (p.x - s_.x) * right.x + (p.y - s_.y) * right.y
+        def along(p): return (p.x - s_.x) * d.x + (p.y - s_.y) * d.y
+        tracked = {m["id"]: {"lat0": round(lat(m["at"])), "along0": round(along(m["at"]))} for m in standing() if abs(lat(m["at"])) < 120.0 and 150.0 < along(m["at"]) < 1000.0}
+        if m0["id"] not in tracked: aside["skipped"]["moved_off"] += 1; continue
+        t0 = time.time(); top = 0.0; last_move = time.time(); last_at = G["pawn"].get_actor_location()
+        while time.time() - t0 < 7.0:
+            p = G["pawn"]; p.add_movement_input(d, 0.6); yield
+            her = p.get_actor_location(); v = p.get_velocity(); top = max(top, math.hypot(v.x, v.y))
+            if dist2(her, last_at) > 30.0: last_move = time.time(); last_at = her
+            ah = along(her)
+            for m in react24()["member"]:
+                tr = tracked.get(m["id"])
+                if tr is None or "lat1" in tr: continue
+                tr["min_dist"] = round(min(tr.get("min_dist", 1e9), dist2(m["at"], her)))
+                if ah >= along(m["at"]): tr["lat1"] = round(lat(m["at"])); tr["asides"] = m["asides"]
+            if ah > max(t_["along0"] for t_ in tracked.values()) + 300.0: break
+            if time.time() - last_move > 1.2: break          # (she stopped: blocked)
+        stop21()
+        grew = [abs(t_["lat1"]) - abs(t_["lat0"]) for t_ in tracked.values() if "lat1" in t_]
+        tgt = tracked[m0["id"]]
+        aside["tries"].append({"target": m0["id"], "start": [round(s_.x), round(s_.y)], "her_speed": round(top), "reached_level": "lat1" in tgt,
+                               "tracked": tracked, "grew_cm": grew})
+        if "lat1" in tgt and abs(tgt["lat1"]) - abs(tgt["lat0"]) >= 50.0: aside["target"] = m0["id"]; break
+    aside["asides_counted"] = react24()["state"].get("asides", 0) - before
+    aside["aside_blocked"] = react24()["state"].get("aside_blocked")
+    t_ = aside["tries"][-1] if aside["tries"] else None
+    aside_ok = cond(res, "aside", {"tried": bool(t_), "target_off_her_way_50cm": "target" in aside, "asides_counted": aside["asides_counted"] >= 1,
+                                   "her_moving": bool(t_) and t_["her_speed"] > 150})
+    res["aside"] = aside; res["aside_ok"] = aside_ok; ok = ok and aside_ok
+    # ---- 2. bumped: she runs from 7 m at a standing member (turned toward it every frame) until she is within its reach: its stagger (leaning),
+    # a mutter logged and shown over its head, said in its voice (Town.Bark24.<n> when 963 barks ran)
+    bump = {"tries": []}
+    b0 = react24()["state"]; log0 = len(bark_log24())
+    run_was = unreal.SystemLibrary.get_console_variable_float_value("rd.RunSpeed")
+    if (run_was or 1.0) < 1.9: unreal.SystemLibrary.execute_console_command(G["w"], "rd.RunSpeed 2"); bump["run_speed_2"] = True
+    try:
+        b_tried = set(); t_bump = time.time()
+        while len(bump["tries"]) < 8 and time.time() - t_bump < 60.0:
+            cs = [m for m in standing() if m["id"] not in b_tried]
+            if not cs: yield from rwait(1.5); continue
+            m0 = min(cs, key=lambda m: dist2(m["at"], sq)); b_tried.add(m0["id"])
+            start = None
+            for k in range(8):
+                a = math.radians(k * 45.0 + 22.5); d = V(math.cos(a), math.sin(a), 0)
+                s_ = V(m0["at"].x - d.x * 700.0, m0["at"].y - d.y * 700.0, 0)
+                if free_at(s_) and free_at(V(m0["at"].x - d.x * 350.0, m0["at"].y - d.y * 350.0, 0)): start = (s_, d); break
+            if not start: continue
+            s_, d = start
+            put(V(s_.x, s_.y, 0), yaw=math.degrees(math.atan2(d.y, d.x)), z=0.0); stop21(); yield from rwait(0.5)
+            tr = {"target": m0["id"], "lean_max": 0.0, "top": 0.0, "bumped": False}
+            t0 = time.time()
+            while time.time() - t0 < 4.0:
+                p = G["pawn"]; her = p.get_actor_location(); m = react24_member(m0["id"])
+                if m is None: break
+                dd = V(m["at"].x - her.x, m["at"].y - her.y, 0); n = math.hypot(dd.x, dd.y) or 1.0
+                p.add_movement_input(V(dd.x / n, dd.y / n, 0), 1.0); yield
+                v = p.get_velocity(); tr["top"] = max(tr["top"], round(math.hypot(v.x, v.y)))
+                tr["lean_max"] = max(tr["lean_max"], m["lean"])
+                if m["bumping"]: tr["bumped"] = True
+                if tr["bumped"] and m["lean"] < tr["lean_max"] - 2.0: tr["shown"] = m["shown"]; tr["said"] = m["said"]; break
+            stop21()
+            bump["tries"].append(tr)
+            if tr["bumped"]: break
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], f"rd.RunSpeed {run_was or 1}")
+    yield from rwait(0.6)
+    b1 = react24()["state"]; L = bark_log24()[log0:]
+    mut = [e for e in L if e["kind"] == "mutter"]
+    bump["bumps_counted"] = b1.get("bumps", 0) - b0.get("bumps", 0) + b1.get("folk_bumps", 0) - b0.get("folk_bumps", 0)
+    bump["mutters"] = mut[:4]
+    last = bump["tries"][-1] if bump["tries"] else {}
+    bump["mutter_cities"] = sorted({cities.get(e["n"], ("", "?", ""))[1] for e in mut})
+    bump_ok = cond(res, "bump", {"bumped": bool(last.get("bumped")), "leaned_5deg": last.get("lean_max", 0) >= 5.0, "counted": bump["bumps_counted"] >= 1,
+                                 "mutter_shown": any(e["shown"] for e in mut), "mutter_voiced": not has_snd or any(e["voiced"] and e["key"].startswith("Town.") for e in mut),
+                                 "mutter_city": all(c == "Heaven" for c in bump["mutter_cities"]) if heaven else "Heaven" not in bump["mutter_cities"]})
+    res["bump"] = bump; res["bump_ok"] = bump_ok; ok = ok and bump_ok
+    # ---- 3. armed: she stands 3 m from a crowded spot; every member within 6 m (walking ones too: v25's Heaven had one standing member near
+    # her) read in one moment: how far it faces off her by its body alone, and by its body and its head's turn read off its pose; unarmed first
+    # (none turned), then armed 2.5 s; up to three spots, until three members are read; then unarmed again (the heads back)
+    heads = {"spots": [], "members": {}}
+    def facing(her):
+        out = {}
+        for m in react24()["member"]:
+            if m["kind"] > 1 or m["fade"] < 0.99 or dist2(m["at"], her) > 600.0 or not m["drawn"]: continue
+            to = math.degrees(math.atan2(her.y - m["at"].y, her.x - m["at"].x))
+            out[m["id"]] = {"off_body": round(ang24(m["yaw"], to), 1), "off_head": round(ang24(m["yaw"] + m["head_measured"], to), 1),
+                            "head_measured": m["head_measured"], "head": m["head"], "yaw": m["yaw"], "state": m["state"]}
+        return out
+    try:
+        cb().select_weapon(0)
+    except Exception as e_: heads["select_error"] = str(e_)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed -1"); yield from rwait(0.6)
+    heads["armed_by_weapon"] = bool(g.is_her_armed24())
+    unarmed_turned = 0; used = []
+    for spot_i in range(5):
+        if len(heads["members"]) >= 3: break
+        ms = [m for m in react24()["member"] if m["kind"] <= 1 and m["fade"] >= 0.99 and all(dist2(m["at"], u) > 800.0 for u in used)]
+        if not ms: break
+        best = max(ms, key=lambda m: sum(1 for o in ms if dist2(o["at"], m["at"]) < 500.0))
+        used.append(best["at"])
+        at = None
+        for k in range(8):
+            a_ = math.radians(k * 45.0); q_ = V(best["at"].x + math.cos(a_) * 300.0, best["at"].y + math.sin(a_) * 300.0, 0)
+            if free_at(q_): at = q_; break
+        at = at or V(best["at"].x + 300.0, best["at"].y, 0)
+        put(at, yaw=math.degrees(math.atan2(best["at"].y - at.y, best["at"].x - at.x)), z=0.0); stop21()
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed 0"); yield from rwait(2.5)
+        her = G["pawn"].get_actor_location()
+        f0 = facing(her); unarmed_turned += sum(1 for i in f0 if abs(f0[i]["head_measured"]) >= 10.0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed " + ("-1" if heads["armed_by_weapon"] else "1")); yield from rwait(2.5)
+        f1 = facing(G["pawn"].get_actor_location()); reads = [len(f1)]
+        for i, v in f1.items():
+            if v["off_body"] < 125.0: heads["members"]["%d:%d" % (spot_i, i)] = v
+        # (too few drawn near her (v34's Heaven read none at five spots): the camera turned to the members round her, one moment each)
+        cr = G["pc"].get_control_rotation()
+        for turn in (120.0, -120.0):
+            if sum(1 for k_ in heads["members"] if k_.startswith("%d:" % spot_i)) >= 3: break
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=cr.pitch, yaw=cr.yaw + turn)); yield from rwait(1.5)
+            fx = facing(G["pawn"].get_actor_location()); reads.append(len(fx))
+            for i, v in fx.items():
+                if v["off_body"] < 125.0 and "%d:%d" % (spot_i, i) not in heads["members"]: heads["members"]["%d:%d" % (spot_i, i)] = v
+        G["pc"].set_control_rotation(cr)
+        heads["spots"].append({"at": [round(at.x), round(at.y)], "unarmed_read": len(f0), "armed_reads": reads})
+        if spot_i == 0:
+            st_ = react24()["state"]
+            heads["state_armed"] = {k: st_.get(k) for k in ("armed", "heads_now", "folk_heads_now", "heads_registered")}
+            heads["folk"] = [{"role": f["role"], "head": f["head"], "measured": f["head_measured"]} for f in react24()["folk"] if f["head"] != 0.0][:8]
+            shot_ = yield from shot_file19("react24_heads" + ("h" if heaven else "")); heads["shot"] = bool(shot_)
+    if not heads["armed_by_weapon"]: heads["armed_forced"] = True
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed 0"); yield from rwait(3.0)
+    heads["heads_now_unarmed_after"] = react24()["state"].get("heads_now")
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed -1")
+    M_ = list(heads["members"].values())
+    heads["n"] = len(M_); heads["turned"] = sum(1 for v in M_ if abs(v["head_measured"]) >= 10.0); heads["unarmed_turned"] = unarmed_turned
+    heads["mean_off_body"] = round(sum(v["off_body"] for v in M_) / len(M_), 1) if M_ else None
+    heads["mean_off_head"] = round(sum(v["off_head"] for v in M_) / len(M_), 1) if M_ else None
+    cond(res, "heads", {"members_read_3": heads["n"] >= 3, "turned_2": heads["turned"] >= 2,
+                        "faces_her_10deg_more": M_ != [] and heads["mean_off_head"] < heads["mean_off_body"] - 10.0,
+                        "none_turned_unarmed": unarmed_turned == 0, "back_when_unarmed": (heads["heads_now_unarmed_after"] or 0) <= 2})
+    heads_ok = res["heads_conds_ok"]
+    res["heads"] = heads; res["heads_ok"] = heads_ok; ok = ok and heads_ok
+    # ---- 4. a pair near her talking: both standing face to face on the Talk clip, a line over the speaker's head and in the log (spoken when
+    # 963 barks ran); the square's own pairs counted
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(0.5)
+    log0 = len(bark_log24())
+    pair = {"forced": bool(g.force_react24("pair"))}
+    t0 = time.time(); seen = None
+    while time.time() - t0 < 30.0:
+        yield from rwait(0.5)
+        r = react24(); byid = {m["id"]: m for m in r["member"]}
+        for pr in r["pair"]:
+            a, b = byid.get(pr["a"]), byid.get(pr["b"])
+            if not a or not b or a["state"] != 2 or b["state"] != 2: continue
+            face = ang24(a["yaw"], math.degrees(math.atan2(b["at"].y - a["at"].y, b["at"].x - a["at"].x)))
+            sh = [m for m in (a, b) if m["shown"]]
+            if sh: seen = {"a": pr["a"], "b": pr["b"], "gap_cm": round(dist2(a["at"], b["at"])), "a_faces_b_off": round(face, 1), "clips": [a["clip"], b["clip"]],
+                           "assets": [a["asset"], b["asset"]], "shown": sh[0]["said"], "her_cm": round(dist2(sh[0]["at"], G["pawn"].get_actor_location()))}
+        talk = [e for e in bark_log24()[log0:] if e["kind"] == "talk"]
+        if seen and talk and (not has_snd or any(e["voiced"] for e in talk)): break
+    talk = [e for e in bark_log24()[log0:] if e["kind"] == "talk"]
+    pair["seen"] = seen; pair["talk_lines"] = talk[:6]; pair["pairs_now"] = len(react24()["pair"]); pair["pairs_made"] = react24()["state"].get("pairs")
+    pair["voiced"] = sum(1 for e in talk if e["voiced"]); pair["shown"] = sum(1 for e in talk if e["shown"])
+    pair["line_cities"] = sorted({cities.get(e["n"], ("", "?", ""))[1] for e in talk})
+    pair_ok = cond(res, "pair", {"seen": bool(seen), "close": bool(seen) and seen["gap_cm"] < 220, "face_to_face": bool(seen) and seen["a_faces_b_off"] < 35.0,
+                                 "talk_clip": bool(seen) and 2 in seen["clips"], "line_shown": pair["shown"] >= 1, "line_voiced": not has_snd or pair["voiced"] >= 1,
+                                 "line_city": (pair["line_cities"] == ["Heaven"]) if heaven else "Heaven" not in pair["line_cities"]})
+    res["pair"] = pair; res["pair_ok"] = pair_ok; ok = ok and pair_ok
+    shot_ = yield from shot_file19("react24_pair" + ("h" if heaven else "")); res["shot_pair"] = bool(shot_)
+    # ---- 5. children: two chasing each other (the chaser closes on the other or catches it), then one after her: she walks slowly away 5 s and
+    # it keeps within 3.5 m; its time up, it runs off (6 m and more from her)
+    kids = {"state": {k: react24()["state"].get(k) for k in ("kids", "kid_looks", "kids_made")}}
+    if not kids["state"]["kids"]: kids["made_now"] = bool(g.force_react24("kids")); yield from rwait(2.5)
+    pre = {m["id"] for m in react24()["member"] if m["kind"] == 6 and m["chase"] >= 0}
+    kids["chase_forced"] = bool(g.force_react24("kidchase")); yield from rwait(0.3)
+    ch = [m for m in react24()["member"] if m["kind"] == 6 and m["chase"] >= 0]
+    kids["chases_before"] = sorted(pre)
+    if ch:
+        c0 = ch[0]; d_ = []
+        t0 = time.time()
+        while time.time() - t0 < 7.0:
+            yield from rwait(0.25)
+            r = {m["id"]: m for m in react24()["member"]}
+            a, b = r.get(c0["id"]), r.get(c0["chase"])
+            if not a or not b: break
+            d_.append(round(dist2(a["at"], b["at"])))
+            if a["chase"] < 0: kids["each_other_ended_s"] = round(time.time() - t0, 2); break
+        kids["each_other_cm"] = d_[::2]
+        # (closed by 80 cm, or caught: the chase ended early with the two within 1.2 m (v27's Heaven pair began 1.3 m apart, caught in 2 s))
+        kids["each_other_closed"] = bool(d_) and (min(d_) < d_[0] - 80 or ("each_other_ended_s" in kids and kids["each_other_ended_s"] < 7.5 and min(d_) <= 120))
+    kids_each_ok = cond(res, "kids_each", {"chase_begun": bool(ch), "gap_closed": kids.get("each_other_closed", False)})
+    # (after her)
+    her0 = G["pawn"].get_actor_location()
+    kids["chaseher_forced"] = bool(g.force_react24("chaseher")); yield from rwait(0.3)
+    away = None
+    for k in range(8):
+        a = math.radians(k * 45.0); d = V(math.cos(a), math.sin(a), 0)
+        if free_at(V(her0.x + d.x * 400.0, her0.y + d.y * 400.0, 0)) and free_at(V(her0.x + d.x * 700.0, her0.y + d.y * 700.0, 0)): away = d; break
+    away = away or V(1, 0, 0)
+    def chaser():
+        r = react24()
+        for m in r["member"]:
+            if m["kind"] == 6 and m["chase"] in (-2, -3): return ("member", m["id"], m["at"], m["chase"], m["asset"])
+        for f in r["folk"]:
+            if f["chase"]: return ("folk", f["i"], f["at"], -2 if f["chase"] == 1 else -3, f["asset"])
+        return None
+    follow = []; t0 = time.time(); reached = None
+    while time.time() - t0 < (7.5 if reached is None else reached + 5.0):
+        c = chaser()
+        if reached is None and c and dist2(c[2], G["pawn"].get_actor_location()) < 300.0: reached = round(time.time() - t0, 2)
+        if reached is not None: G["pawn"].add_movement_input(away, 0.35)
+        yield
+        if c and reached is not None and time.time() - t0 > reached + 0.5: follow.append((round(dist2(c[2], G["pawn"].get_actor_location())), c[3]))
+    kids["reached_her_s"] = reached
+    stop21()
+    off = []; t0 = time.time(); who = chaser()
+    while time.time() - t0 < 7.0:
+        yield from rwait(0.25)
+        c = chaser()
+        if who and c is None:
+            r = react24()
+            m = next((m for m in r["member"] if who[0] == "member" and m["id"] == who[1]), None) or next((f for f in r["folk"] if who[0] == "folk" and f["i"] == who[1]), None)
+            if m: off.append(round(dist2(m["at"], G["pawn"].get_actor_location())))
+            break
+        if c: off.append(round(dist2(c[2], G["pawn"].get_actor_location())))
+    kids["after_her"] = {"who": list(who[:2]) if who else None, "asset": who[4] if who else None, "follow_cm": [f[0] for f in follow][::4],
+                         "follow_max_cm": max((f[0] for f in follow if f[1] == -2), default=None), "run_off_cm": off[::2], "run_off_last_cm": off[-1] if off else None}
+    st_ = react24()["state"]; kids["counts"] = {k: st_.get(k) for k in ("kids", "kid_chases", "kid_chase_her", "kid_run_off")}
+    fm = kids["after_her"]["follow_max_cm"]
+    kids_her_ok = cond(res, "kids_her", {"forced": kids["chaseher_forced"], "reached_her": kids.get("reached_her_s") is not None,
+                                         "kept_within_350cm": fm is not None and fm <= 350, "ran_off_6m": (kids["after_her"]["run_off_last_cm"] or 0) >= 600,
+                                         "run_off_counted": st_.get("kid_run_off", 0) >= 1})
+    res["kids"] = kids; res["kids_each_ok"] = kids_each_ok; res["kids_her_ok"] = kids_her_ok
+    if heaven and not kids["state"]["kid_looks"]:
+        res["kids_note"] = "no children's looks in Heaven's crowd: only the townsfolk's children (if any near) chase her; not judged"
+    else: ok = ok and kids_each_ok and kids_her_ok
+    res["state_end"] = react24()["state"]
+    res["bark_log_end"] = bark_log24()[-8:]
+    return ok
+
+
+def step_react24():
+    """the list of 2026-12-05, PR 11 ("People step aside, bump into the player, mutter when she runs through, and turn to look at an armed
+    stranger. People stop in pairs to talk, with the existing role lines spoken aloud as overheard barks. Children chase each other and the
+    player, then run away"): Brokenspire's square at 11:00: she walks at a standing member (the members within 1.2 m of her way further from it
+    when she comes level, 50 cm or more for the one she aimed at; asides counted); she runs into one (it leans, a mutter logged, shown over its
+    head, spoken); armed beside the most crowded spot the standing members within 6 m turn their heads (two or more by 10 degrees or more, read
+    off their pose; the mean angle off her falls by 10 or more), and back once unarmed; a pair near her talks (face to face, the Talk clip, a
+    line shown and spoken, none of Heaven's lines); two children chase each other (the gap closes), one follows her within 3.5 m as she walks off
+    and then runs off (6 m and more)"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+            refresh(); g = G["gen"]
+        ok = yield from react24_core(res, False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        for c_ in ("rd.React24 1", "rd.Barks24 1", "rd.React24Armed -1"): unreal.SystemLibrary.execute_console_command(G["w"], c_)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("react24", ok and "error" not in res, **res)
+
+
+def step_react24h():
+    """the same in Heaven: its lines (the pair's and the mutters' all Heaven's); the children judged only when Heaven's crowd has children's
+    looks"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        yield from to_town("Heaven"); refresh(); g = G["gen"]
+        ok = yield from react24_core(res, True)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        for c_ in ("rd.React24 1", "rd.Barks24 1", "rd.React24Armed -1"): unreal.SystemLibrary.execute_console_command(G["w"], c_)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("react24h", ok and "error" not in res, **res)
+
+
+STEPS.update({"react24": step_react24, "react24h": step_react24h})

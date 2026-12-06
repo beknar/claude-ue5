@@ -7,9 +7,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "UObject/ObjectKey.h"
 #include "RDTypes.h"
 #include "RDCrowd24.generated.h"
 
+class USkeletalMesh;
 class ARDDungeonGenerator;
 class ARDSection;
 class USkeletalMeshComponent;
@@ -67,6 +69,53 @@ struct FRDCrowdMember24
 	FVector2D HorseOff = FVector2D(-112.f, 52.f); float HorseYaw = 0.f;
 	/** tests: the fist and the bit last placed (world) */
 	FVector FistAt = FVector::ZeroVector, BitAt = FVector::ZeroVector;
+	/** PR 11 (RDList24k.cpp): people reacting, no FSM: timers and eased numbers. Stepping off her path (its sideways speed now, the times it
+	 *  began); a stagger when she ran into it (until, no other until, the way it was pushed, its lean in degrees now); its head and upper body
+	 *  turned toward her (degrees now, wanted); a pair talking (the other's id, until, its next line's time, the lines said); a child (kind 6)
+	 *  at play (whom it chases: -1 none, -2 her, -3 running off from her; whom it flees; until; no play again until); its voice (0 a man's,
+	 *  1 a woman's, 2 a child's, 255 not read yet) */
+	float AsideV24 = 0.f; int32 Asides24 = 0;
+	float BumpUntil24 = 0.f, BumpCool24 = 0.f, Lean24 = 0.f; FVector BumpAway24 = FVector::ZeroVector;
+	float Head24 = 0.f, HeadWant24 = 0.f;
+	int32 Pair24 = -1; float PairUntil24 = 0.f, PairNext24 = 0.f; int32 PairSaid24 = 0;
+	int32 Chase24 = -1, Flee24 = -1; float ChaseUntil24 = 0.f, CoolPlay24 = 0.f;
+	uint8 Gender24 = 255;
+	/** a child after her: when its nearing is next checked, how far off her it was then */
+	float KidCheck24 = 0.f, KidLastD24 = 0.f;
+	FString Said24;
+};
+
+/** PR 11 (RDList24k.cpp): a body whose head, neck and upper spine are turned after its animation (the bones' component-space transforms,
+ *  rotated about the up axis once the pose is final: OnBoneTransformsFinalized) */
+struct FRDReactHead24
+{
+	TWeakObjectPtr<USkeletalMeshComponent> Body;
+	FDelegateHandle Handle;
+	/** the turn now (degrees, about the up axis) and the head bone's pose before and after it was last turned (a pose not evaluated again
+	 *  since is not turned twice) */
+	float Angle = 0.f;
+	FQuat Pre = FQuat::Identity;
+	FTransform Last = FTransform::Identity;
+	bool bApplied = false;
+};
+
+/** PR 11: a skeleton's bones turned (the upper spine, the neck, the head: -1 none) and each one's bones below it (itself first) */
+struct FRDReactRig24
+{
+	int32 Bones[3] = { -1, -1, -1 };
+	float Weights[3] = { 0.f, 0.f, 0.f };
+	TArray<int32> Sub[3];
+	int32 Num = 0;
+	FName HeadName;
+};
+
+/** PR 11: an overheard line (963 barks: SourceArt/list24/barks24.json) */
+struct FRDBark24
+{
+	int32 N = 0;
+	FString Kind, City, Text;
+	uint8 Gender = 0;
+	FName Key;
 };
 
 /** PR 7: a cart drawn slowly along the main road through the square (the town's Town.Cart on a mover, a draught animal walking before it) */
@@ -194,6 +243,62 @@ public:
 	bool ForcePasser24(uint8 Kind);
 	/** the crowd's own members (kind 0) */
 	int32 CrowdNum24() const;
+
+	// ---- PR 11 (RDList24k.cpp; rd.React24, rd.Barks24): people reacting to her and to each other. Kind 6: a child at play
+	/** tests: "state|...", "member|...", "folk|...", "pair|..." (RDList24k.cpp) */
+	TArray<FString> ReactLines24() const;
+	/** tests: every line said, "<t>|<kind>|<who>|<id>|<n>|<sound key>|<voiced 0/1>|<shown 0/1>|<her distance cm>|<voice>|<line>" */
+	TArray<FString> BarkLog24;
+	/** tests: "pair" a pair near her now, "kids" the children made now, "kidchase" two children chasing, "chaseher" the nearest child after her */
+	bool ForceReact24(FName What);
+	/** a body's head and upper body turned (degrees about the up axis; 0 lets it go); false: its skeleton has no head bone */
+	bool HeadTurn24(USkeletalMeshComponent* Body, float Angle);
+	/** the head's turn as its bone stands now against its pose before the turn (degrees; read off the component's pose) */
+	float HeadMeasured24(const USkeletalMeshComponent* Body) const;
+	/** a body's voice by its mesh's path and its look's name (0 man, 1 woman, 2 child) */
+	uint8 VoiceOf24(const USkeletalMesh* Mesh, const FString& LookName, uint32 Salt) const;
+	/** a line said by a member (its kind: talk, mutter, child): over its head within 12 m, spoken within 15 m; false none */
+	bool SayMember24(FRDCrowdMember24& M, const FString& Kind);
+	bool SayFolk24(class ARDTownsfolk* T, const FString& Kind);
+	int32 Asides24 = 0, Bumps24 = 0, Mutters24 = 0, MuttersShown24 = 0, Pairs24 = 0, PairLines24 = 0, BarksShown24 = 0, BarksVoiced24 = 0, BarksSilent24 = 0,
+		AsideBlocked24 = 0, KidWays24 = 0, KidWaysFailed24 = 0, KidsMade24 = 0, KidChases24 = 0, KidChaseHer24 = 0, KidRunOff24 = 0, FolkSteps24 = 0, FolkBumps24 = 0, HeadsNow24 = 0, FolkHeadsNow24 = 0;
+	bool bArmed24 = false;
+
+private:
+	// ---- PR 11
+	void React24Tick(float Dt, float Now);
+	void React24Pass(float Now);
+	void React24Arrive(FRDCrowdMember24& M, float Now);
+	void React24Gone(FRDCrowdMember24& M);
+	void React24Clear();
+	void React24Read();
+	void HeadBones24(TWeakObjectPtr<USkeletalMeshComponent> Body);
+	const FRDReactRig24* Rig24(const USkeletalMesh* Mesh);
+	void Bump24(FRDCrowdMember24& M, const FVector& Away, float Now);
+	bool KidStep24(FRDCrowdMember24& M, FVector Dir, float Speed, float Dt);
+	/** a point on a cart's way: its box and the beast before it, 75 cm round */
+	bool OnCartWay24(const FVector& Q) const;
+	/** a child after her that came no nearer: a way over the free tiles to her */
+	void KidWay24(FRDCrowdMember24& M);
+	/** its body or a part drawn in the last second */
+	static bool Drawn24(const FRDCrowdMember24& M);
+	void KidFadeOut24(FRDCrowdMember24& M);
+	bool TryPair24(float Now, const FVector* Near);
+	int32 AddKid24(float Now, bool bNear);
+	const FRDBark24* PickBark24(const FString& Kind, uint8 Gender, uint32 Salt) const;
+	bool Say24(const FRDBark24* B, const FVector& Head, float Pitch, const FString& Who, int32 Id, uint8 Gender, FString& OutShown);
+	TMap<TObjectKey<USkeletalMeshComponent>, FRDReactHead24> Heads24;
+	TMap<TObjectKey<USkeletalMesh>, FRDReactRig24> Rigs24;
+	TArray<FRDBark24> Barks24;
+	bool bBarksRead24 = false;
+	FString BarkCity24;
+	TArray<int32> KidLooks24;
+	TArray<TWeakObjectPtr<class ARDTownsfolk>> Folk24;
+	FVector HerAt24 = FVector::ZeroVector, HerVel24 = FVector::ZeroVector, Cam24 = FVector::ZeroVector;
+	float HerR24 = 42.f;
+	float FolkAt24 = 0.f, ArmedAt24 = 0.f, BarkBusy24 = 0.f, NextPair24 = 0.f, NextKids24 = 0.f, NextHerChase24 = 0.f;
+	uint32 BarkSalt24 = 0;
+	TSet<int32> HeadSet24;
 
 private:
 	float PassClock = 0.f, BandClock = 0.f, ChangeAt = 0.f;

@@ -1,0 +1,5425 @@
+{
+ "_about": "the list of 2026-12-05, PR 11 (docs/improvements24_plan.md): the squares' overheard lines, written by pipeline/blender_numpy/barks24.py (its docstring: the pools, the voices). 'lines': n, kind (talk, mutter, child), city (empty: every medieval town), role, gender (the voice: male, female, child), voice (piper: its length scale; sapi: its rate; the pitch resampled), file, seconds, text. 'genders': a body's voice by a part of its mesh's path (the vendors23 looks were judged by thumbnail and are unverified; a body with none takes one by a hash of its mesh). 'sets': the sound sets for rdc_sound_prep.py (run from claude_ue5: SourceArt/list24/barks24.json SourceArt/list24/audio_barks), one a line 'Town.Bark24.<n>' and Town.Mutter24, imported by pipeline/unreal/963_squares24.py barks. The WAVs are ignored.",
+ "root": "SourceArt/list24",
+ "packs": {
+  "raw": "audio_barks_raw"
+ },
+ "genders": [
+  [
+   "NPC_Kids_Pack",
+   "child"
+  ],
+  [
+   "_Kid_",
+   "child"
+  ],
+  [
+   "NPC_Distopia_Full_01",
+   "female"
+  ],
+  [
+   "NPC_Distopia_Full_02",
+   "female"
+  ],
+  [
+   "NPC_Distopia_Full_03",
+   "female"
+  ],
+  [
+   "NPC_Distopia_Full_08",
+   "female"
+  ],
+  [
+   "NPC_Distopia_Full_04",
+   "male"
+  ],
+  [
+   "NPC_Distopia_Full_05",
+   "male"
+  ],
+  [
+   "NPC_Distopia_Full_06",
+   "male"
+  ],
+  [
+   "NPC_Distopia_Full_07",
+   "male"
+  ],
+  [
+   "NPC_Old_gangster",
+   "male"
+  ],
+  [
+   "NPC_Sailor_custom",
+   "male"
+  ]
+ ],
+ "lines": [
+  {
+   "n": 1,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "The price of bread went up again this week, and the loaves are getting smaller besides.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_001_talk.wav",
+   "seconds": 4.17
+  },
+  {
+   "n": 2,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "My neighbour swears she heard digging under her floor last night. I told her it was rats.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_002_talk.wav",
+   "seconds": 6.25
+  },
+  {
+   "n": 3,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Mind the gutter, love. The rain has turned this whole street into a river of muck.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_003_talk.wav",
+   "seconds": 4.34
+  },
+  {
+   "n": 4,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "They say another band went down through the Mistgate at dawn. None came up by supper.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_004_talk.wav",
+   "seconds": 6.84
+  },
+  {
+   "n": 5,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "I keep a candle in the window for my brother. He went up to the castle and never wrote.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_005_talk.wav",
+   "seconds": 5.97
+  },
+  {
+   "n": 6,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Fine weather for once. Enjoy it, traveller, the mist will roll back in by evening.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_006_talk.wav",
+   "seconds": 5.58
+  },
+  {
+   "n": 7,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Salt from Graymourne costs twice what it did last spring. Fog on the roads, they say.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_007_talk.wav",
+   "seconds": 4.62
+  },
+  {
+   "n": 8,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "If you're going down below, bring me back nothing. I want no cursed trinkets in my house.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_008_talk.wav",
+   "seconds": 6.33
+  },
+  {
+   "n": 9,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "The well water tastes of iron lately. My husband says it's the dungeon breathing up at us.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_009_talk.wav",
+   "seconds": 6.34
+  },
+  {
+   "n": 10,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "I've three children, two goats and one roof that leaks. Some days I envy the goats.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_010_talk.wav",
+   "seconds": 7.43
+  },
+  {
+   "n": 11,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "You've the look of someone who sleeps in armour. Come by for soup if you're ever hungry.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_011_talk.wav",
+   "seconds": 5.46
+  },
+  {
+   "n": 12,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Old Marta claims she saw a spider the size of a hay cart creeping along the castle walls.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_012_talk.wav",
+   "seconds": 4.78
+  },
+  {
+   "n": 13,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Everyone on our street is either a widow, a gambler or a fool. I'm told I'm all three.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_013_talk.wav",
+   "seconds": 4.72
+  },
+  {
+   "n": 14,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "The baker's lad and the cooper's girl are courting. The whole street knows but their fathers.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_014_talk.wav",
+   "seconds": 5.51
+  },
+  {
+   "n": 15,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Wool is cheap and boots are dear this season. Make of that what you will.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_015_talk.wav",
+   "seconds": 3.7
+  },
+  {
+   "n": 16,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "I pray to whatever is listening that the Mistgate stays shut while I sleep.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_016_talk.wav",
+   "seconds": 4.74
+  },
+  {
+   "n": 17,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "A pilgrim from Vel Morrath blessed my doorstep. The cat still won't go near it.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_017_talk.wav",
+   "seconds": 4.53
+  },
+  {
+   "n": 18,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Don't buy fish on market day. It's been sitting in the sun since the early morning.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_018_talk.wav",
+   "seconds": 6.52
+  },
+  {
+   "n": 19,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "My grandmother remembered when the castle had a lord. Now it only has its ghosts.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_019_talk.wav",
+   "seconds": 6.0
+  },
+  {
+   "n": 20,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Strangers bring coin and trouble in equal measure. Which are you bringing, I wonder?",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_020_talk.wav",
+   "seconds": 5.18
+  },
+  {
+   "n": 21,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "The chimney sweep found a bone in our flue. Nobody's claimed it, and nobody's asking.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_021_talk.wav",
+   "seconds": 4.44
+  },
+  {
+   "n": 22,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "I've swept this step every morning for twenty years. The dust never tires, and neither do I.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_022_talk.wav",
+   "seconds": 6.26
+  },
+  {
+   "n": 23,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Ashenreach sends us nails and soot. I'd trade the lot for one clear blue sky.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_023_talk.wav",
+   "seconds": 5.52
+  },
+  {
+   "n": 24,
+   "kind": "talk",
+   "city": "",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "If you see the tanner, tell him his stink has reached my washing again.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_024_talk.wav",
+   "seconds": 4.73
+  },
+  {
+   "n": 25,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "male",
+   "text": "Three hundred leagues on foot, and my blisters have blisters. The saints had better be listening.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_025_talk.wav",
+   "seconds": 4.55
+  },
+  {
+   "n": 26,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "female",
+   "text": "I carry a splinter of the blessed staff in this pouch. It warms my hand at night.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_026_talk.wav",
+   "seconds": 6.89
+  },
+  {
+   "n": 27,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "male",
+   "text": "We walk to the cathedral of the white bones. Join us if your road bends that way.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_027_talk.wav",
+   "seconds": 3.9
+  },
+  {
+   "n": 28,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "female",
+   "text": "I vowed to walk barefoot to the shrine. I did not vow to stop complaining.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_028_talk.wav",
+   "seconds": 4.57
+  },
+  {
+   "n": 29,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "male",
+   "text": "On the road we saw a blind man see again at a wayside chapel. I wept like a child.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_029_talk.wav",
+   "seconds": 4.51
+  },
+  {
+   "n": 30,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "female",
+   "text": "My village sent me with their prayers sewn into my cloak. It grows heavier each mile.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_030_talk.wav",
+   "seconds": 5.58
+  },
+  {
+   "n": 31,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "male",
+   "text": "Bandits robbed us near the old ruins, then begged our blessing before they fled. Strange times.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_031_talk.wav",
+   "seconds": 7.22
+  },
+  {
+   "n": 32,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "female",
+   "text": "Relic sellers everywhere swear their bones are holy. I have bought three thumbs of the same saint.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_032_talk.wav",
+   "seconds": 6.42
+  },
+  {
+   "n": 33,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "male",
+   "text": "We sing as we walk, to keep the wolves away. It works on the wolves, less on the innkeepers.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_033_talk.wav",
+   "seconds": 4.68
+  },
+  {
+   "n": 34,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Pilgrim",
+   "gender": "female",
+   "text": "I sleep under hedges and eat what charity allows. I have never felt so rich.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_034_talk.wav",
+   "seconds": 6.71
+  },
+  {
+   "n": 35,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "Peace be upon you, sister. Silence is the first prayer, and the last.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_035_talk.wav",
+   "seconds": 6.05
+  },
+  {
+   "n": 36,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "I have kept my vow of quiet for a year. You are the first I have spoken to today.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_036_talk.wav",
+   "seconds": 3.83
+  },
+  {
+   "n": 37,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "Scripture says the lamp is not lit for itself. Shine for others below, and you will not lose your way.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_037_talk.wav",
+   "seconds": 5.25
+  },
+  {
+   "n": 38,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "Anger is a hot coal held to throw at another. It burns the hand that holds it.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_038_talk.wav",
+   "seconds": 4.06
+  },
+  {
+   "n": 39,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "Our order copies the old books by candlelight. Every word is a small defence against the dark.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_039_talk.wav",
+   "seconds": 6.71
+  },
+  {
+   "n": 40,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "Rest awhile if you are weary. Even a blade must return to its sheath.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_040_talk.wav",
+   "seconds": 3.4
+  },
+  {
+   "n": 41,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "male",
+   "text": "The undead have no peace to give, so they take ours. Guard your heart before your throat.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_041_talk.wav",
+   "seconds": 6.09
+  },
+  {
+   "n": 42,
+   "kind": "talk",
+   "city": "Vel Morrath",
+   "role": "Monk",
+   "gender": "female",
+   "text": "Brother Aldric prays in the bell tower at dawn. You may join him, if you can climb.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_042_talk.wav",
+   "seconds": 5.27
+  },
+  {
+   "n": 43,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "Three weeks at sea and the ground still rolls under me like a swell.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_043_talk.wav",
+   "seconds": 3.4
+  },
+  {
+   "n": 44,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "Shore leave is short and the taverns are many. I mean to see them all.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_044_talk.wav",
+   "seconds": 3.47
+  },
+  {
+   "n": 45,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "The fog here swallows ships whole. We came in by bell and prayer.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_045_talk.wav",
+   "seconds": 3.73
+  },
+  {
+   "n": 46,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "Saw a tentacle wider than our mainmast off the northern shoals. Nobody believes me.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_046_talk.wav",
+   "seconds": 6.24
+  },
+  {
+   "n": 47,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "The captain owes us a month of wages and a barrel of excuses.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_047_talk.wav",
+   "seconds": 3.59
+  },
+  {
+   "n": 48,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "A storm took our foresail and half the galley. We ate wet biscuit for nine days.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_048_talk.wav",
+   "seconds": 5.37
+  },
+  {
+   "n": 49,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "male",
+   "text": "Never whistle aboard ship, lass. You will call up a wind you cannot pay for.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_049_talk.wav",
+   "seconds": 3.91
+  },
+  {
+   "n": 50,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Sailor",
+   "gender": "female",
+   "text": "I have seen water so black and still you could walk on the stars in it.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_050_talk.wav",
+   "seconds": 3.9
+  },
+  {
+   "n": 51,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Dockhand",
+   "gender": "male",
+   "text": "Crates up, crates down, crates in, crates out. That is my whole life.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_051_talk.wav",
+   "seconds": 4.17
+  },
+  {
+   "n": 52,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Dockhand",
+   "gender": "male",
+   "text": "The harbour master wants this hold empty by dusk, and my back disagrees.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_052_talk.wav",
+   "seconds": 3.89
+  },
+  {
+   "n": 53,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Dockhand",
+   "gender": "male",
+   "text": "Watch your purse near the warehouses. The fog hides more than ships.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_053_talk.wav",
+   "seconds": 5.33
+  },
+  {
+   "n": 54,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Dockhand",
+   "gender": "male",
+   "text": "Lost a crate of spices last night. The harbour master thinks I ate it.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_054_talk.wav",
+   "seconds": 3.48
+  },
+  {
+   "n": 55,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Dockhand",
+   "gender": "male",
+   "text": "Coil that rope for me, would you? If not, then step aside, please.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_055_talk.wav",
+   "seconds": 6.15
+  },
+  {
+   "n": 56,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Dockhand",
+   "gender": "male",
+   "text": "A hawser snapped this morning and nearly took a man's head clean off.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_056_talk.wav",
+   "seconds": 3.36
+  },
+  {
+   "n": 57,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Fisher",
+   "gender": "male",
+   "text": "The nets came up heavy today. Mostly cod, one boot, and something with too many eyes.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_057_talk.wav",
+   "seconds": 4.75
+  },
+  {
+   "n": 58,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Fisher",
+   "gender": "female",
+   "text": "Cold sea, cold hands, cold supper. Still better than starving.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_058_talk.wav",
+   "seconds": 6.06
+  },
+  {
+   "n": 59,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Fisher",
+   "gender": "male",
+   "text": "Fish do not bite in the fog. They just lie still and listen.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_059_talk.wav",
+   "seconds": 3.07
+  },
+  {
+   "n": 60,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Fisher",
+   "gender": "female",
+   "text": "My grandmother mended nets on this same pier. I still tie her knots.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_060_talk.wav",
+   "seconds": 6.12
+  },
+  {
+   "n": 61,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Fisher",
+   "gender": "male",
+   "text": "Pulled up an eel as long as my boat. Cut the line and rowed home fast.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_061_talk.wav",
+   "seconds": 5.54
+  },
+  {
+   "n": 62,
+   "kind": "talk",
+   "city": "Graymourne",
+   "role": "Fisher",
+   "gender": "female",
+   "text": "The herring are late this year. When the herring are late, something is wrong.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_062_talk.wav",
+   "seconds": 4.65
+  },
+  {
+   "n": 63,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "The foreman counts every breath we take, and docks us for the ones we waste.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_063_talk.wav",
+   "seconds": 3.84
+  },
+  {
+   "n": 64,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Twelve hours at the bellows and my arms still ache in my sleep.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_064_talk.wav",
+   "seconds": 3.81
+  },
+  {
+   "n": 65,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Soot in my bread, soot in my bed, soot in my prayers.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_065_talk.wav",
+   "seconds": 2.93
+  },
+  {
+   "n": 66,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Mind where you step, the floors here have been known to burn through boots.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_066_talk.wav",
+   "seconds": 3.34
+  },
+  {
+   "n": 67,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Last week a vat boiled over green and the whole shift wept for a day.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_067_talk.wav",
+   "seconds": 3.77
+  },
+  {
+   "n": 68,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "I came here for the wages. I stay because I cannot remember the way home.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_068_talk.wav",
+   "seconds": 5.56
+  },
+  {
+   "n": 69,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "They say the masters upstairs never sweat. Must be nice, up there.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_069_talk.wav",
+   "seconds": 3.22
+  },
+  {
+   "n": 70,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "female",
+   "text": "Keep your sleeves away from anything that glows, hums, or smiles at you.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_070_talk.wav",
+   "seconds": 4.57
+  },
+  {
+   "n": 71,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "female",
+   "text": "The heat takes your eyebrows first, then your patience, then your hearing.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_071_talk.wav",
+   "seconds": 5.19
+  },
+  {
+   "n": 72,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "female",
+   "text": "My father worked these same benches, and his hands looked like mine by thirty.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_072_talk.wav",
+   "seconds": 5.93
+  },
+  {
+   "n": 73,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Another cart of ore came in at dawn, and another comes tomorrow. There is always another cart.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_073_talk.wav",
+   "seconds": 6.47
+  },
+  {
+   "n": 74,
+   "kind": "talk",
+   "city": "Ashenreach",
+   "role": "Worker",
+   "gender": "male",
+   "text": "The overseer says hurry, the master says careful. Nobody ever says rest.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_074_talk.wav",
+   "seconds": 4.06
+  },
+  {
+   "n": 75,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Rent went up again this month. Apparently living under a shield counts as a luxury amenity now.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_075_talk.wav",
+   "seconds": 4.79
+  },
+  {
+   "n": 76,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Did you walk here from outside the shield, in that? You must be freezing in all that metal.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_076_talk.wav",
+   "seconds": 5.3
+  },
+  {
+   "n": 77,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "I just want one morning where the train is on time and nobody mentions the monsters.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_077_talk.wav",
+   "seconds": 4.53
+  },
+  {
+   "n": 78,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Nice armour. Is that for a costume party, or are things really that bad out there?",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_078_talk.wav",
+   "seconds": 5.75
+  },
+  {
+   "n": 79,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "My neighbour swears the shield hums louder at night. I sleep with the window shut anyway.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_079_talk.wav",
+   "seconds": 6.26
+  },
+  {
+   "n": 80,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Excuse me, you are standing in the crosswalk. The cars here will not wait forever.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_080_talk.wav",
+   "seconds": 6.42
+  },
+  {
+   "n": 81,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Coffee prices doubled since the last outage. Somebody upstairs is making a fortune off our nerves.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_081_talk.wav",
+   "seconds": 5.28
+  },
+  {
+   "n": 82,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "I moved here for the safety. Nobody mentioned the safety comes with a three-year lease.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_082_talk.wav",
+   "seconds": 6.76
+  },
+  {
+   "n": 83,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Is it true people outside still cook over open fires? That sounds oddly relaxing, honestly.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_083_talk.wav",
+   "seconds": 6.9
+  },
+  {
+   "n": 84,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Please do not swing that sword near my car. The insurance forms alone would ruin my week.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_084_talk.wav",
+   "seconds": 5.27
+  },
+  {
+   "n": 85,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Lovely day, isn't it? Well, the sky is filtered through a glowing dome, but still lovely.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_085_talk.wav",
+   "seconds": 5.15
+  },
+  {
+   "n": 86,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "They say the corporation keeps the lights on. I just wish they would keep the elevators running too.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_086_talk.wav",
+   "seconds": 6.12
+  },
+  {
+   "n": 87,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Another visitor from the old lands. Do you people ever knock, or do you just wander in?",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_087_talk.wav",
+   "seconds": 4.4
+  },
+  {
+   "n": 88,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "My screen says it will rain today. Funny, the rain never quite reaches us through the shield.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_088_talk.wav",
+   "seconds": 6.47
+  },
+  {
+   "n": 89,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "I work nights, I sleep days, and I have not seen the actual sun in months.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_089_talk.wav",
+   "seconds": 4.24
+  },
+  {
+   "n": 90,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "You look lost. The bus stop is that way, but I doubt they take gold coins.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_090_talk.wav",
+   "seconds": 7.03
+  },
+  {
+   "n": 91,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "My kid wants a sword now, thanks to you. I hope you are proud of yourself.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_091_talk.wav",
+   "seconds": 5.99
+  },
+  {
+   "n": 92,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Some days I think about leaving. Then I remember what howls past the shield after dark.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_092_talk.wav",
+   "seconds": 5.22
+  },
+  {
+   "n": 93,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "The landlord fixed the heating, finally. I suspect it was an accident, but I will take it.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_093_talk.wav",
+   "seconds": 4.46
+  },
+  {
+   "n": 94,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Have you seen the research building at night? Those blinking red lights make my skin crawl.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_094_talk.wav",
+   "seconds": 5.76
+  },
+  {
+   "n": 95,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Third double shift this week. My manager calls it a growth opportunity, and I call it a hostage situation.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_095_talk.wav",
+   "seconds": 7.15
+  },
+  {
+   "n": 96,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "The printer on the fourteenth floor jammed again. I swear it does it out of spite.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_096_talk.wav",
+   "seconds": 3.6
+  },
+  {
+   "n": 97,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "If anyone asks, I have been on a coffee break for exactly five minutes.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_097_talk.wav",
+   "seconds": 3.83
+  },
+  {
+   "n": 98,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "I fix the street lights. Every night something out past the shield stares back at them.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_098_talk.wav",
+   "seconds": 4.48
+  },
+  {
+   "n": 99,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "Quarterly reports are due tomorrow and my screen just froze. Wonderful, absolutely wonderful.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_099_talk.wav",
+   "seconds": 7.32
+  },
+  {
+   "n": 100,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "They gave us a pizza party instead of a raise. The pizza was cold.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_100_talk.wav",
+   "seconds": 3.55
+  },
+  {
+   "n": 101,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "male",
+   "text": "I mop the lobby floors every night. You would not believe what people leave behind.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_101_talk.wav",
+   "seconds": 5.4
+  },
+  {
+   "n": 102,
+   "kind": "talk",
+   "city": "Heaven",
+   "role": "Worker",
+   "gender": "female",
+   "text": "My badge stopped working this morning. Either a glitch, or I am about to be let go.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_102_talk.wav",
+   "seconds": 6.3
+  },
+  {
+   "n": 103,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "The tower hummed all night again. Nobody on our street slept a wink.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_103_talk.wav",
+   "seconds": 3.59
+  },
+  {
+   "n": 104,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "My apprentice turned the cat blue. The cat seems pleased about it.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_104_talk.wav",
+   "seconds": 5.86
+  },
+  {
+   "n": 105,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Don't buy charms from the stalls by the gate. Half of them are painted pebbles.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_105_talk.wav",
+   "seconds": 3.6
+  },
+  {
+   "n": 106,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "The archmage hasn't been seen in a month. They say the black tower eats its own.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_106_talk.wav",
+   "seconds": 4.69
+  },
+  {
+   "n": 107,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Mind the rune circles. Step in the wrong one and you'll smell colours for a week.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_107_talk.wav",
+   "seconds": 4.57
+  },
+  {
+   "n": 108,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Ink prices doubled since the library sealed its lower stacks.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_108_talk.wav",
+   "seconds": 3.93
+  },
+  {
+   "n": 109,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Twelve years of study to light a candle with a word. My son does it with a flint.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_109_talk.wav",
+   "seconds": 5.87
+  },
+  {
+   "n": 110,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "Something walks the tower's stairs at night. The wards only keep it inside.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_110_talk.wav",
+   "seconds": 5.62
+  },
+  {
+   "n": 111,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "male",
+   "text": "Crystal dust in the bread again. The bakers swear it's good for focus.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_111_talk.wav",
+   "seconds": 3.41
+  },
+  {
+   "n": 112,
+   "kind": "talk",
+   "city": "Kethrys Spire",
+   "role": "Townsfolk",
+   "gender": "female",
+   "text": "If you're going up the spire, leave me your boots. You won't need them after.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_112_talk.wav",
+   "seconds": 6.72
+  },
+  {
+   "n": 113,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Oi! Watch where you're going!",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_113_mutter.wav",
+   "seconds": 2.91
+  },
+  {
+   "n": 114,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Oi! Watch where you're going!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_114_mutter.wav",
+   "seconds": 2.56
+  },
+  {
+   "n": 115,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Mind yourself, will you?",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_115_mutter.wav",
+   "seconds": 1.42
+  },
+  {
+   "n": 116,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Mind yourself, will you?",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_116_mutter.wav",
+   "seconds": 2.46
+  },
+  {
+   "n": 117,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Clumsy oaf.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_117_mutter.wav",
+   "seconds": 1.02
+  },
+  {
+   "n": 118,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Clumsy oaf.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_118_mutter.wav",
+   "seconds": 1.64
+  },
+  {
+   "n": 119,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Hey! I was standing here!",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_119_mutter.wav",
+   "seconds": 1.31
+  },
+  {
+   "n": 120,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Hey! I was standing here!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_120_mutter.wav",
+   "seconds": 3.57
+  },
+  {
+   "n": 121,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Look where you're running!",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_121_mutter.wav",
+   "seconds": 1.95
+  },
+  {
+   "n": 122,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Look where you're running!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_122_mutter.wav",
+   "seconds": 1.64
+  },
+  {
+   "n": 123,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Ow! My foot!",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_123_mutter.wav",
+   "seconds": 0.81
+  },
+  {
+   "n": 124,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Ow! My foot!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_124_mutter.wav",
+   "seconds": 2.24
+  },
+  {
+   "n": 125,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Some folk have no manners.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_125_mutter.wav",
+   "seconds": 2.22
+  },
+  {
+   "n": 126,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Some folk have no manners.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_126_mutter.wav",
+   "seconds": 2.45
+  },
+  {
+   "n": 127,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Easy there, you'll knock someone flat.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_127_mutter.wav",
+   "seconds": 1.83
+  },
+  {
+   "n": 128,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Easy there, you'll knock someone flat.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_128_mutter.wav",
+   "seconds": 3.77
+  },
+  {
+   "n": 129,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Gods above, slow down!",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_129_mutter.wav",
+   "seconds": 1.7
+  },
+  {
+   "n": 130,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Gods above, slow down!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_130_mutter.wav",
+   "seconds": 2.24
+  },
+  {
+   "n": 131,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "male",
+   "text": "Running about like the castle's on fire.",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_131_mutter.wav",
+   "seconds": 1.89
+  },
+  {
+   "n": 132,
+   "kind": "mutter",
+   "city": "",
+   "role": "",
+   "gender": "female",
+   "text": "Running about like the castle's on fire.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_132_mutter.wav",
+   "seconds": 2.63
+  },
+  {
+   "n": 133,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Hey! Watch it!",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_133_mutter.wav",
+   "seconds": 2.52
+  },
+  {
+   "n": 134,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Hey! Watch it!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_134_mutter.wav",
+   "seconds": 2.53
+  },
+  {
+   "n": 135,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Excuse you!",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_135_mutter.wav",
+   "seconds": 0.74
+  },
+  {
+   "n": 136,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Excuse you!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_136_mutter.wav",
+   "seconds": 1.93
+  },
+  {
+   "n": 137,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Look where you're going!",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 1,
+    "pitch": 0.94
+   },
+   "file": "b24_137_mutter.wav",
+   "seconds": 1.84
+  },
+  {
+   "n": 138,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Look where you're going!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_138_mutter.wav",
+   "seconds": 1.62
+  },
+  {
+   "n": 139,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Ow! What's the rush?",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.9,
+    "pitch": 0.97
+   },
+   "file": "b24_139_mutter.wav",
+   "seconds": 0.96
+  },
+  {
+   "n": 140,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Ow! What's the rush?",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_140_mutter.wav",
+   "seconds": 2.55
+  },
+  {
+   "n": 141,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Unbelievable.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.0,
+    "pitch": 1.0
+   },
+   "file": "b24_141_mutter.wav",
+   "seconds": 0.74
+  },
+  {
+   "n": 142,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Unbelievable.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_142_mutter.wav",
+   "seconds": 1.58
+  },
+  {
+   "n": 143,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Do you mind?",
+   "voice": {
+    "engine": "piper",
+    "setting": 0.95,
+    "pitch": 0.93
+   },
+   "file": "b24_143_mutter.wav",
+   "seconds": 0.51
+  },
+  {
+   "n": 144,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Do you mind?",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 0.95
+   },
+   "file": "b24_144_mutter.wav",
+   "seconds": 1.88
+  },
+  {
+   "n": 145,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Slow down, it's a plaza, not a track.",
+   "voice": {
+    "engine": "sapi:David",
+    "setting": 0,
+    "pitch": 1.0
+   },
+   "file": "b24_145_mutter.wav",
+   "seconds": 3.94
+  },
+  {
+   "n": 146,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Slow down, it's a plaza, not a track.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 1,
+    "pitch": 1.05
+   },
+   "file": "b24_146_mutter.wav",
+   "seconds": 3.28
+  },
+  {
+   "n": 147,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "male",
+   "text": "Some people, honestly.",
+   "voice": {
+    "engine": "piper",
+    "setting": 1.05,
+    "pitch": 1.06
+   },
+   "file": "b24_147_mutter.wav",
+   "seconds": 1.38
+  },
+  {
+   "n": 148,
+   "kind": "mutter",
+   "city": "Heaven",
+   "role": "",
+   "gender": "female",
+   "text": "Some people, honestly.",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.09
+   },
+   "file": "b24_148_mutter.wav",
+   "seconds": 2.39
+  },
+  {
+   "n": 149,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Tag! You're it!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.2
+   },
+   "file": "b24_149_child.wav",
+   "seconds": 2.19
+  },
+  {
+   "n": 150,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Can't catch me!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 1.28
+   },
+   "file": "b24_150_child.wav",
+   "seconds": 1.47
+  },
+  {
+   "n": 151,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Are you a real knight? Show us your sword!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -2,
+    "pitch": 1.24
+   },
+   "file": "b24_151_child.wav",
+   "seconds": 3.81
+  },
+  {
+   "n": 152,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Wait for me!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.2
+   },
+   "file": "b24_152_child.wav",
+   "seconds": 1.28
+  },
+  {
+   "n": 153,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Race you to the well!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 1.28
+   },
+   "file": "b24_153_child.wav",
+   "seconds": 1.61
+  },
+  {
+   "n": 154,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Mama says I'm not to bother strangers!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -2,
+    "pitch": 1.24
+   },
+   "file": "b24_154_child.wav",
+   "seconds": 2.99
+  },
+  {
+   "n": 155,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Got you! Ha!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.2
+   },
+   "file": "b24_155_child.wav",
+   "seconds": 2.07
+  },
+  {
+   "n": 156,
+   "kind": "child",
+   "city": "",
+   "role": "Child",
+   "gender": "child",
+   "text": "Do a trick, stranger!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 1.28
+   },
+   "file": "b24_156_child.wav",
+   "seconds": 2.18
+  },
+  {
+   "n": 157,
+   "kind": "child",
+   "city": "Heaven",
+   "role": "Child",
+   "gender": "child",
+   "text": "Tag! You're it!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -2,
+    "pitch": 1.24
+   },
+   "file": "b24_157_child.wav",
+   "seconds": 2.61
+  },
+  {
+   "n": 158,
+   "kind": "child",
+   "city": "Heaven",
+   "role": "Child",
+   "gender": "child",
+   "text": "Can't catch me!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.2
+   },
+   "file": "b24_158_child.wav",
+   "seconds": 1.42
+  },
+  {
+   "n": 159,
+   "kind": "child",
+   "city": "Heaven",
+   "role": "Child",
+   "gender": "child",
+   "text": "Is that a real sword? Cool!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 1.28
+   },
+   "file": "b24_159_child.wav",
+   "seconds": 2.73
+  },
+  {
+   "n": 160,
+   "kind": "child",
+   "city": "Heaven",
+   "role": "Child",
+   "gender": "child",
+   "text": "Wait up!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -2,
+    "pitch": 1.24
+   },
+   "file": "b24_160_child.wav",
+   "seconds": 1.35
+  },
+  {
+   "n": 161,
+   "kind": "child",
+   "city": "Heaven",
+   "role": "Child",
+   "gender": "child",
+   "text": "Race you to the kiosk!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": 0,
+    "pitch": 1.2
+   },
+   "file": "b24_161_child.wav",
+   "seconds": 1.71
+  },
+  {
+   "n": 162,
+   "kind": "child",
+   "city": "Heaven",
+   "role": "Child",
+   "gender": "child",
+   "text": "Mom says don't talk to strangers!",
+   "voice": {
+    "engine": "sapi:Zira",
+    "setting": -1,
+    "pitch": 1.28
+   },
+   "file": "b24_162_child.wav",
+   "seconds": 2.43
+  }
+ ],
+ "sets": {
+  "Town.Bark24.1": {
+   "from": [
+    [
+     "raw",
+     "^b24_001_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.2": {
+   "from": [
+    [
+     "raw",
+     "^b24_002_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.3": {
+   "from": [
+    [
+     "raw",
+     "^b24_003_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.4": {
+   "from": [
+    [
+     "raw",
+     "^b24_004_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.5": {
+   "from": [
+    [
+     "raw",
+     "^b24_005_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.6": {
+   "from": [
+    [
+     "raw",
+     "^b24_006_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.7": {
+   "from": [
+    [
+     "raw",
+     "^b24_007_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.8": {
+   "from": [
+    [
+     "raw",
+     "^b24_008_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.9": {
+   "from": [
+    [
+     "raw",
+     "^b24_009_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.10": {
+   "from": [
+    [
+     "raw",
+     "^b24_010_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.11": {
+   "from": [
+    [
+     "raw",
+     "^b24_011_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.12": {
+   "from": [
+    [
+     "raw",
+     "^b24_012_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.13": {
+   "from": [
+    [
+     "raw",
+     "^b24_013_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.14": {
+   "from": [
+    [
+     "raw",
+     "^b24_014_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.15": {
+   "from": [
+    [
+     "raw",
+     "^b24_015_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.16": {
+   "from": [
+    [
+     "raw",
+     "^b24_016_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.17": {
+   "from": [
+    [
+     "raw",
+     "^b24_017_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.18": {
+   "from": [
+    [
+     "raw",
+     "^b24_018_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.19": {
+   "from": [
+    [
+     "raw",
+     "^b24_019_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.20": {
+   "from": [
+    [
+     "raw",
+     "^b24_020_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.21": {
+   "from": [
+    [
+     "raw",
+     "^b24_021_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.22": {
+   "from": [
+    [
+     "raw",
+     "^b24_022_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.23": {
+   "from": [
+    [
+     "raw",
+     "^b24_023_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.24": {
+   "from": [
+    [
+     "raw",
+     "^b24_024_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.25": {
+   "from": [
+    [
+     "raw",
+     "^b24_025_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.26": {
+   "from": [
+    [
+     "raw",
+     "^b24_026_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.27": {
+   "from": [
+    [
+     "raw",
+     "^b24_027_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.28": {
+   "from": [
+    [
+     "raw",
+     "^b24_028_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.29": {
+   "from": [
+    [
+     "raw",
+     "^b24_029_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.30": {
+   "from": [
+    [
+     "raw",
+     "^b24_030_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.31": {
+   "from": [
+    [
+     "raw",
+     "^b24_031_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.32": {
+   "from": [
+    [
+     "raw",
+     "^b24_032_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.33": {
+   "from": [
+    [
+     "raw",
+     "^b24_033_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.34": {
+   "from": [
+    [
+     "raw",
+     "^b24_034_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.35": {
+   "from": [
+    [
+     "raw",
+     "^b24_035_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.36": {
+   "from": [
+    [
+     "raw",
+     "^b24_036_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.37": {
+   "from": [
+    [
+     "raw",
+     "^b24_037_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.38": {
+   "from": [
+    [
+     "raw",
+     "^b24_038_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.39": {
+   "from": [
+    [
+     "raw",
+     "^b24_039_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.40": {
+   "from": [
+    [
+     "raw",
+     "^b24_040_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.41": {
+   "from": [
+    [
+     "raw",
+     "^b24_041_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.42": {
+   "from": [
+    [
+     "raw",
+     "^b24_042_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.43": {
+   "from": [
+    [
+     "raw",
+     "^b24_043_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.44": {
+   "from": [
+    [
+     "raw",
+     "^b24_044_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.45": {
+   "from": [
+    [
+     "raw",
+     "^b24_045_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.46": {
+   "from": [
+    [
+     "raw",
+     "^b24_046_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.47": {
+   "from": [
+    [
+     "raw",
+     "^b24_047_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.48": {
+   "from": [
+    [
+     "raw",
+     "^b24_048_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.49": {
+   "from": [
+    [
+     "raw",
+     "^b24_049_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.50": {
+   "from": [
+    [
+     "raw",
+     "^b24_050_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.51": {
+   "from": [
+    [
+     "raw",
+     "^b24_051_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.52": {
+   "from": [
+    [
+     "raw",
+     "^b24_052_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.53": {
+   "from": [
+    [
+     "raw",
+     "^b24_053_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.54": {
+   "from": [
+    [
+     "raw",
+     "^b24_054_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.55": {
+   "from": [
+    [
+     "raw",
+     "^b24_055_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.56": {
+   "from": [
+    [
+     "raw",
+     "^b24_056_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.57": {
+   "from": [
+    [
+     "raw",
+     "^b24_057_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.58": {
+   "from": [
+    [
+     "raw",
+     "^b24_058_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.59": {
+   "from": [
+    [
+     "raw",
+     "^b24_059_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.60": {
+   "from": [
+    [
+     "raw",
+     "^b24_060_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.61": {
+   "from": [
+    [
+     "raw",
+     "^b24_061_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.62": {
+   "from": [
+    [
+     "raw",
+     "^b24_062_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.63": {
+   "from": [
+    [
+     "raw",
+     "^b24_063_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.64": {
+   "from": [
+    [
+     "raw",
+     "^b24_064_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.65": {
+   "from": [
+    [
+     "raw",
+     "^b24_065_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.66": {
+   "from": [
+    [
+     "raw",
+     "^b24_066_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.67": {
+   "from": [
+    [
+     "raw",
+     "^b24_067_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.68": {
+   "from": [
+    [
+     "raw",
+     "^b24_068_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.69": {
+   "from": [
+    [
+     "raw",
+     "^b24_069_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.70": {
+   "from": [
+    [
+     "raw",
+     "^b24_070_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.71": {
+   "from": [
+    [
+     "raw",
+     "^b24_071_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.72": {
+   "from": [
+    [
+     "raw",
+     "^b24_072_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.73": {
+   "from": [
+    [
+     "raw",
+     "^b24_073_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.74": {
+   "from": [
+    [
+     "raw",
+     "^b24_074_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.75": {
+   "from": [
+    [
+     "raw",
+     "^b24_075_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.76": {
+   "from": [
+    [
+     "raw",
+     "^b24_076_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.77": {
+   "from": [
+    [
+     "raw",
+     "^b24_077_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.78": {
+   "from": [
+    [
+     "raw",
+     "^b24_078_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.79": {
+   "from": [
+    [
+     "raw",
+     "^b24_079_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.80": {
+   "from": [
+    [
+     "raw",
+     "^b24_080_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.81": {
+   "from": [
+    [
+     "raw",
+     "^b24_081_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.82": {
+   "from": [
+    [
+     "raw",
+     "^b24_082_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.83": {
+   "from": [
+    [
+     "raw",
+     "^b24_083_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.84": {
+   "from": [
+    [
+     "raw",
+     "^b24_084_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.85": {
+   "from": [
+    [
+     "raw",
+     "^b24_085_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.86": {
+   "from": [
+    [
+     "raw",
+     "^b24_086_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.87": {
+   "from": [
+    [
+     "raw",
+     "^b24_087_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.88": {
+   "from": [
+    [
+     "raw",
+     "^b24_088_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.89": {
+   "from": [
+    [
+     "raw",
+     "^b24_089_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.90": {
+   "from": [
+    [
+     "raw",
+     "^b24_090_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.91": {
+   "from": [
+    [
+     "raw",
+     "^b24_091_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.92": {
+   "from": [
+    [
+     "raw",
+     "^b24_092_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.93": {
+   "from": [
+    [
+     "raw",
+     "^b24_093_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.94": {
+   "from": [
+    [
+     "raw",
+     "^b24_094_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.95": {
+   "from": [
+    [
+     "raw",
+     "^b24_095_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.96": {
+   "from": [
+    [
+     "raw",
+     "^b24_096_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.97": {
+   "from": [
+    [
+     "raw",
+     "^b24_097_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.98": {
+   "from": [
+    [
+     "raw",
+     "^b24_098_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.99": {
+   "from": [
+    [
+     "raw",
+     "^b24_099_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.100": {
+   "from": [
+    [
+     "raw",
+     "^b24_100_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.101": {
+   "from": [
+    [
+     "raw",
+     "^b24_101_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.102": {
+   "from": [
+    [
+     "raw",
+     "^b24_102_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.103": {
+   "from": [
+    [
+     "raw",
+     "^b24_103_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.104": {
+   "from": [
+    [
+     "raw",
+     "^b24_104_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.105": {
+   "from": [
+    [
+     "raw",
+     "^b24_105_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.106": {
+   "from": [
+    [
+     "raw",
+     "^b24_106_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.107": {
+   "from": [
+    [
+     "raw",
+     "^b24_107_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.108": {
+   "from": [
+    [
+     "raw",
+     "^b24_108_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.109": {
+   "from": [
+    [
+     "raw",
+     "^b24_109_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.110": {
+   "from": [
+    [
+     "raw",
+     "^b24_110_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.111": {
+   "from": [
+    [
+     "raw",
+     "^b24_111_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.112": {
+   "from": [
+    [
+     "raw",
+     "^b24_112_talk\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.113": {
+   "from": [
+    [
+     "raw",
+     "^b24_113_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.114": {
+   "from": [
+    [
+     "raw",
+     "^b24_114_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.115": {
+   "from": [
+    [
+     "raw",
+     "^b24_115_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.116": {
+   "from": [
+    [
+     "raw",
+     "^b24_116_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.117": {
+   "from": [
+    [
+     "raw",
+     "^b24_117_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.118": {
+   "from": [
+    [
+     "raw",
+     "^b24_118_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.119": {
+   "from": [
+    [
+     "raw",
+     "^b24_119_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.120": {
+   "from": [
+    [
+     "raw",
+     "^b24_120_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.121": {
+   "from": [
+    [
+     "raw",
+     "^b24_121_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.122": {
+   "from": [
+    [
+     "raw",
+     "^b24_122_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.123": {
+   "from": [
+    [
+     "raw",
+     "^b24_123_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.124": {
+   "from": [
+    [
+     "raw",
+     "^b24_124_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.125": {
+   "from": [
+    [
+     "raw",
+     "^b24_125_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.126": {
+   "from": [
+    [
+     "raw",
+     "^b24_126_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.127": {
+   "from": [
+    [
+     "raw",
+     "^b24_127_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.128": {
+   "from": [
+    [
+     "raw",
+     "^b24_128_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.129": {
+   "from": [
+    [
+     "raw",
+     "^b24_129_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.130": {
+   "from": [
+    [
+     "raw",
+     "^b24_130_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.131": {
+   "from": [
+    [
+     "raw",
+     "^b24_131_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.132": {
+   "from": [
+    [
+     "raw",
+     "^b24_132_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.133": {
+   "from": [
+    [
+     "raw",
+     "^b24_133_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.134": {
+   "from": [
+    [
+     "raw",
+     "^b24_134_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.135": {
+   "from": [
+    [
+     "raw",
+     "^b24_135_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.136": {
+   "from": [
+    [
+     "raw",
+     "^b24_136_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.137": {
+   "from": [
+    [
+     "raw",
+     "^b24_137_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.138": {
+   "from": [
+    [
+     "raw",
+     "^b24_138_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.139": {
+   "from": [
+    [
+     "raw",
+     "^b24_139_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.140": {
+   "from": [
+    [
+     "raw",
+     "^b24_140_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.141": {
+   "from": [
+    [
+     "raw",
+     "^b24_141_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.142": {
+   "from": [
+    [
+     "raw",
+     "^b24_142_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.143": {
+   "from": [
+    [
+     "raw",
+     "^b24_143_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.144": {
+   "from": [
+    [
+     "raw",
+     "^b24_144_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.145": {
+   "from": [
+    [
+     "raw",
+     "^b24_145_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.146": {
+   "from": [
+    [
+     "raw",
+     "^b24_146_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.147": {
+   "from": [
+    [
+     "raw",
+     "^b24_147_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.148": {
+   "from": [
+    [
+     "raw",
+     "^b24_148_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.149": {
+   "from": [
+    [
+     "raw",
+     "^b24_149_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.150": {
+   "from": [
+    [
+     "raw",
+     "^b24_150_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.151": {
+   "from": [
+    [
+     "raw",
+     "^b24_151_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.152": {
+   "from": [
+    [
+     "raw",
+     "^b24_152_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.153": {
+   "from": [
+    [
+     "raw",
+     "^b24_153_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.154": {
+   "from": [
+    [
+     "raw",
+     "^b24_154_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.155": {
+   "from": [
+    [
+     "raw",
+     "^b24_155_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.156": {
+   "from": [
+    [
+     "raw",
+     "^b24_156_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.157": {
+   "from": [
+    [
+     "raw",
+     "^b24_157_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.158": {
+   "from": [
+    [
+     "raw",
+     "^b24_158_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.159": {
+   "from": [
+    [
+     "raw",
+     "^b24_159_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.160": {
+   "from": [
+    [
+     "raw",
+     "^b24_160_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.161": {
+   "from": [
+    [
+     "raw",
+     "^b24_161_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Bark24.162": {
+   "from": [
+    [
+     "raw",
+     "^b24_162_child\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.0,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 12,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  },
+  "Town.Mutter24": {
+   "from": [
+    [
+     "raw",
+     "_mutter\\.wav$"
+    ]
+   ],
+   "level": -19,
+   "volume": 0.9,
+   "pitch_var": 0.04,
+   "inner": 300,
+   "falloff": 1200,
+   "max_len": 6,
+   "fade": [
+    0.005,
+    0.05
+   ]
+  }
+ }
+}
