@@ -15861,7 +15861,8 @@ def clutter24_lines():
         elif q[0] == "hism": out["hisms"].append({"piece": q[1], "n": int(q[2]), "collide": q[3] == "1"})
         elif q[0] == "line": out["lines"].append((V(float(q[1]), float(q[2]), float(q[3])), V(float(q[4]), float(q[5]), float(q[6]))))
         elif q[0] == "state":
-            out["state"] = {"laid": int(q[1]), "candidates": int(q[2]), "refused": int(q[3]), "share": float(q[4]), "market": q[5] == "1", "components": int(q[6]), "feet": int(q[7])}
+            out["state"] = {"laid": int(q[1]), "candidates": int(q[2]), "refused": int(q[3]), "share": float(q[4]), "market": q[5] == "1", "components": int(q[6]), "feet": int(q[7]),
+                            "laid_share": float(q[8]) if len(q) > 8 else -1.0, "lays": int(q[9]) if len(q) > 9 else -1}
         elif q[0] == "refused": out["refused"][q[1]] = int(q[2])
     return out
 
@@ -15954,11 +15955,24 @@ def step_clutter24():
         # ---- Low against High: fewer, and each among High's
         key = lambda p: (p["kind"], round(p["at"].x / 5.0), round(p["at"].y / 5.0))
         high = {key(p) for p in Lh["pieces"]}
-        g.set_crowd_setting24(0, False); yield from rwait(1.5)
+        lays0 = clutter24_lines()["state"].get("lays", 0)
+        g.set_crowd_setting24(0, False)
+        t0 = time.time()
+        while time.time() - t0 < 20.0:
+            yield from rwait(0.5)
+            st_ = clutter24_lines()["state"]
+            if st_.get("lays", 0) > lays0 and abs(st_.get("laid_share", -1.0) - st_.get("share", -2.0)) < 0.01: break
+        res["low_relaid_s"] = round(time.time() - t0, 1)
         Ll = clutter24_lines(); low = {key(p) for p in Ll["pieces"]}
         res["low_high"] = {"low": len(Ll["pieces"]), "high": len(Lh["pieces"]), "low_not_in_high": len(low - high), "share_low": Ll["state"].get("share")}
         # ---- no market day: no banners
-        clutter24_cvar("rd.MarketDay24", 0); g.set_crowd_setting24(2, False); yield from rwait(1.5)
+        lays0 = clutter24_lines()["state"].get("lays", 0)
+        clutter24_cvar("rd.MarketDay24", 0); g.set_crowd_setting24(2, False)
+        t0 = time.time()
+        while time.time() - t0 < 20.0:
+            yield from rwait(0.5)
+            st_ = clutter24_lines()["state"]
+            if st_.get("lays", 0) > lays0 and not st_.get("market") and abs(st_.get("laid_share", -1.0) - 1.0) < 0.01: break
         Ln = clutter24_lines(); res["banners_not_market_day"] = sum(1 for p in Ln["pieces"] if p["kind"] == "Banner")
         clutter24_cvar("rd.MarketDay24", 1)
         # ---- the town's containers built with the clutter off and on
@@ -16030,7 +16044,8 @@ def animals24():
     for l in G["gen"].get_animals24_lines():
         q = str(l).split("|")
         out.append({"i": int(q[0]), "kind": AN24_KIND.get(int(q[1]), q[1]), "state": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "scatters": int(q[6]),
-                    "stalls_seen": int(q[7]), "stall": int(q[8]), "clip": q[9], "hidden": q[10] == "1", "home": V(float(q[11]), float(q[12]), 0), "post": V(float(q[13]), float(q[14]), 0)})
+                    "stalls_seen": int(q[7]), "stall": int(q[8]), "clip": q[9], "hidden": q[10] == "1", "home": V(float(q[11]), float(q[12]), 0), "post": V(float(q[13]), float(q[14]), 0),
+                    "peak": float(q[15]) if len(q) > 15 else 0.0, "her_speed": float(q[16]) if len(q) > 16 else -1.0})
     return out
 
 
@@ -16042,23 +16057,24 @@ def animals24_run_at(a, speed, past=150.0):
     her = V(start.x - d.x * 800.0, start.y - d.y * 800.0, 0)
     put(her, yaw=math.degrees(math.atan2(d.y, d.x)), z=start.z); stop21()
     yield from rwait(1.0)
-    far = 0.0; top = 0.0; ground = start.z
+    far = 0.0; top = 0.0; ground = start.z; speeds = []
     t_last = time.time(); travelled = 0.0
     while travelled < 800.0 + past:
         yield
-        t = time.time(); dt = min(t - t_last, 0.1); t_last = t
+        t = time.time(); dt = min(t - t_last, 0.5); t_last = t
         travelled += speed * dt
         p = V(her.x + d.x * travelled, her.y + d.y * travelled, start.z + 100.0)
         G["pawn"].set_actor_location(p, False, True)
         for b in animals24():
-            if b["i"] == i: far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - ground)
+            if b["i"] == i: far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - ground, b["peak"]); speeds.append(round(b["her_speed"]))
     t0 = time.time()
     while time.time() - t0 < 3.0:
         yield from rwait(0.1)
         for b in animals24():
-            if b["i"] == i: far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - ground)
+            if b["i"] == i: far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - ground, b["peak"])
     sc = next((b["scatters"] for b in animals24() if b["i"] == i), -1)
-    return {"moved_cm": round(far), "rose_cm": round(top), "scatters": sc}
+    sp = sorted(speeds)
+    return {"moved_cm": round(far), "rose_cm": round(top), "scatters": sc, "her_speed_read_median": sp[len(sp) // 2] if sp else None, "asked_cm_s": speed}
 
 
 def step_animals24():
@@ -16165,7 +16181,10 @@ def step_sound24():
     lms = unreal.find_object(None, "/Script/UnrealEd.Default__LevelEditorMiscSettings"); bg0 = lms.get_editor_property("bAllowBackgroundAudio")
     mv0 = g.get_editor_property("music_volume"); he0 = g.get_editor_property("hawk_every24")
     vols = {str(k_): v_.volume for k_, v_ in g.get_editor_property("sounds").items()}
-    out = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "BSSquare24", TAG); os.makedirs(out, exist_ok=True)
+    # (5.9's StopRecordingOutput writes only under Saved/BouncedWavFiles and takes a path relative to it: v26 gave the full path and the log
+    # said "Refusing to write wav file ... the path must be relative to the bounce folder")
+    out_rel = f"BSSquare24/{TAG}"
+    out = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "BouncedWavFiles", "BSSquare24", TAG); os.makedirs(out, exist_ok=True)
     keep = []
     def only(prefixes):
         snd = g.get_editor_property("sounds")
@@ -16182,7 +16201,7 @@ def step_sound24():
         while time.time() - t0 < sec:
             yield from rwait(0.05)
             if force and fired is None and time.time() - t0 >= at: fired = bool(g.force_square_life_sound24(force))
-        g.stop_recording_output(out, name); yield from rwait(0.8)
+        g.stop_recording_output(out_rel, name); yield from rwait(0.8)
         t0 = time.time(); found = False
         while time.time() - t0 < 8.0:
             try:

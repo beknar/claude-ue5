@@ -56,6 +56,8 @@ struct FRDSquareAnimal24
 	int32 Stall = -1; int32 Visits = 0; TSet<int32> Seen;
 	/** times it scattered from her; when it last did */
 	int32 Scatters = 0; float LastScatter = -100.f;
+	/** the highest it rose over the ground in a flight (cm; tests) */
+	float PeakRise = 0.f;
 	bool bHidden = false;
 };
 
@@ -122,6 +124,10 @@ public:
 	FString SoundState() const;
 	bool bDormant = false;
 	float HerSpeed = 0.f; FVector HerLast = FVector::ZeroVector; bool bHerLast = false;
+	/** her places over the last half second of real time (her speed read over them: v26 read a 100 cm/s walk as a run from one frame's game time) */
+	TArray<TPair<double, FVector>> HerTrail;
+	/** the share the clutter was last laid at, and how often it was laid (tests) */
+	float LaidShare = -1.f; int32 Lays = 0;
 
 private:
 	float SlowClock = 0.f;

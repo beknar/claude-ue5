@@ -335,6 +335,7 @@ void ARDSquareLife24::LayClutter()
 	const float M = S->TileSize24();
 	const float Share = G->ClutterShareNow24();
 	const bool bMarket = G->IsMarketDay24();
+	LaidShare = Share; ++Lays;
 	const FString Pre = bModern ? TEXT("Heaven.Clutter24.") : TEXT("Town.Clutter24.");
 	uint32 Draw = 0;
 	auto Next = [&]() { return RDJ24Hash(TownSeed, ++Draw); };
@@ -1100,6 +1101,7 @@ void ARDSquareLife24::TickAnimals(float Dt, float Now, const FVector& Her)
 			const float E = T * T * (3.f - 2.f * T);
 			A.Pos = FMath::Lerp(A.From, A.To, E);
 			A.Pos.Z = S->CrowdGroundZ24(FVector2D(A.Pos)) + A.Arc * 4.f * E * (1.f - E);
+			A.PeakRise = FMath::Max(A.PeakRise, A.Arc * 4.f * E * (1.f - E));
 			if (T >= 1.f) { A.Pos = A.To; A.Home = A.To; A.State = 1; A.Until = Now + FMath::Lerp(3.f, 8.f, ARand(A, 0x65u)); AnimalClip(A, 1, 1.f); }
 			break;
 		}
@@ -1253,6 +1255,7 @@ void ARDSquareLife24::TickSound(float Dt, float Now, const FVector& Her, bool bD
 	// ---- the hawkers: each stand's keeper every 8 to 20 s while she is within 25 m (never two at once)
 	for (FHawk& H : Hawks)
 	{
+		if (H.Next > Now + G->HawkEvery24.Y + 0.5f) H.Next = Now + SndR.FRandRange(0.5f, FMath::Max(G->HawkEvery24.Y, 1.f));
 		if (Now < H.Next) continue;
 		H.Next = Now + SndR.FRandRange(G->HawkEvery24.X, FMath::Max(G->HawkEvery24.Y, G->HawkEvery24.X + 0.1f));
 		if (!bDay || FVector::Dist(H.At, Her) > G->HawkReach24) continue;
@@ -1364,9 +1367,13 @@ void ARDSquareLife24::Step(float Dt)
 	const FVector Her = P ? P->GetActorLocation() : FVector::ZeroVector;
 	// (how fast she goes: her movement's speed, or how far she was moved this frame (a test's push))
 	{
-		float V = P ? (float)P->GetVelocity().Size2D() : 0.f;
-		if (bHerLast && Dt > 0.f) V = FMath::Max(V, (float)FVector::Dist2D(Her, HerLast) / Dt);
-		HerSpeed = FVector::Dist2D(Her, HerLast) > 2000.f ? 0.f : V;          // (a teleport is no run)
+		const double Real = GetWorld()->GetRealTimeSeconds();
+		if (bHerLast && FVector::Dist2D(Her, HerLast) > 2000.f) HerTrail.Reset();          // (a teleport is no run)
+		HerTrail.Add(TPair<double, FVector>(Real, Her));
+		while (HerTrail.Num() > 2 && Real - HerTrail[1].Key >= 0.5) HerTrail.RemoveAt(0);
+		const double Span = HerTrail.Num() >= 2 ? Real - HerTrail[0].Key : 0.0;
+		const float Moved = Span > 0.05 ? (float)(FVector::Dist2D(Her, HerTrail[0].Value) / Span) : 0.f;
+		HerSpeed = FMath::Max(P ? (float)P->GetVelocity().Size2D() : 0.f, Moved);
 		HerLast = Her; bHerLast = true;
 	}
 	const FVector Mid = S->LocalToWorld((S->TownSquare.Min + S->TownSquare.Max) / 2);
@@ -1413,7 +1420,8 @@ TArray<FString> ARDSquareLife24::ClutterLines() const
 			Out.Add(FString::Printf(TEXT("hism|%s|%d|%d"), *Kv.Key.ToString(), C->GetInstanceCount(), C->GetCollisionEnabled() != ECollisionEnabled::NoCollision ? 1 : 0));
 	for (const TPair<FVector, FVector>& L : Lines)
 		Out.Add(FString::Printf(TEXT("line|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f"), L.Key.X, L.Key.Y, L.Key.Z, L.Value.X, L.Value.Y, L.Value.Z));
-	Out.Add(FString::Printf(TEXT("state|%d|%d|%d|%.2f|%d|%d|%d"), Laid.Num(), CandidatesSeen, Refused, G ? G->ClutterShareNow24() : 0.f, G && G->IsMarketDay24() ? 1 : 0, Hisms.Num(), S ? S->CountClutter24Feet() : 0));
+	Out.Add(FString::Printf(TEXT("state|%d|%d|%d|%.2f|%d|%d|%d|%.2f|%d|%d"), Laid.Num(), CandidatesSeen, Refused, G ? G->ClutterShareNow24() : 0.f, G && G->IsMarketDay24() ? 1 : 0, Hisms.Num(),
+		S ? S->CountClutter24Feet() : 0, LaidShare, Lays, LaidKey));
 	for (const TPair<FName, int32>& Kv : RefusedWhy) Out.Add(FString::Printf(TEXT("refused|%s|%d"), *Kv.Key.ToString(), Kv.Value));
 	return Out;
 }
@@ -1425,8 +1433,8 @@ TArray<FString> ARDSquareLife24::AnimalLines() const
 	{
 		const FRDSquareAnimal24& A = Animals[I];
 		const UAnimationAsset* C = A.Clip == 1 ? (A.Eat ? A.Eat.Get() : A.Idle.Get()) : A.Clip == 2 || A.Clip == 3 ? A.Walk.Get() : A.Idle.Get();
-		Out.Add(FString::Printf(TEXT("%d|%d|%d|%.0f|%.0f|%.0f|%d|%d|%d|%s|%d|%.0f|%.0f|%.0f|%.0f"), I, A.Kind, A.State, A.Pos.X, A.Pos.Y, A.Pos.Z, A.Scatters, A.Seen.Num(), A.Stall,
-			C ? *C->GetName() : TEXT("-"), A.Body && A.Body->IsVisible() ? 0 : 1, A.Home.X, A.Home.Y, A.Post.X, A.Post.Y));
+		Out.Add(FString::Printf(TEXT("%d|%d|%d|%.0f|%.0f|%.0f|%d|%d|%d|%s|%d|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f"), I, A.Kind, A.State, A.Pos.X, A.Pos.Y, A.Pos.Z, A.Scatters, A.Seen.Num(), A.Stall,
+			C ? *C->GetName() : TEXT("-"), A.Body && A.Body->IsVisible() ? 0 : 1, A.Home.X, A.Home.Y, A.Post.X, A.Post.Y, A.PeakRise, HerSpeed));
 	}
 	return Out;
 }
