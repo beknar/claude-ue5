@@ -905,6 +905,8 @@ bool ARDCrowd24::ForceReact24(FName What)
 	}
 	if (What == TEXT("kidchase"))
 	{
+		// (the chases under way ended first: v30's test read a chase already going, which ended 0.25 s later, for the one forced)
+		for (FRDCrowdMember24& M : Members) if (M.Kind == 6 && (M.Chase24 >= 0 || M.Flee24 >= 0)) { M.Chase24 = M.Flee24 = -1; if (M.State == 6) { M.State = 3; M.Until = Now + 1.f; SetClip(M, 0); } }
 		TArray<int32> Free;
 		for (int32 I = 0; I < Members.Num(); ++I) { const FRDCrowdMember24& M = Members[I]; if (M.Kind == 6 && M.FadeDir >= 0 && M.Chase24 == -1 && M.Flee24 == -1) Free.Add(I); }
 		while (Free.Num() < 2) { const int32 I = AddKid24(Now, true); if (I < 0) break; Free.Add(I); }

@@ -16639,7 +16639,7 @@ def react24_core(res, heaven):
     P = crowd24_points(); free = P.get("free", [])
     def free_at(p, r=40.0): return str(g.crowd_point_why24(V(p.x, p.y, sq.z), r)) == ""
     def standing():
-        return [m for m in react24()["member"] if m["kind"] == 0 and m["state"] in (1, 3) and m["fade"] >= 0.99 and m["pair"] < 0 and m["band"] <= 1]
+        return [m for m in react24()["member"] if m["kind"] == 0 and m["state"] in (1, 2, 3) and m["fade"] >= 0.99 and m["pair"] < 0]
     # ---- 1. stepping aside: she walks (0.6 of her speed) from 7 m at a member standing in open ground, along a straight line through it; the
     # members within 1.2 m of her way, standing at the start: their distance from her way when she comes level with them, against their
     # distance at the start. Each town is new (v28's Brokenspire: one target tried, her way to it blocked, 159 cm/s and never nearer than 7 m):
@@ -16655,23 +16655,25 @@ def react24_core(res, heaven):
             if not free_at(q_, 35.0): return False
         h_ = hit_of24(V(s_.x, s_.y, sq.z + 120.0), V(e_.x, e_.y, sq.z + 120.0))
         return h_ is None
-    for round_ in range(12):
+    t_aside = time.time()
+    for round_ in range(40):
+        if time.time() - t_aside > 60.0: break
         cands = [m for m in standing() if m["id"] not in tried]
-        if not cands: break
+        if not cands: yield from rwait(1.5); continue
         cands.sort(key=lambda m: dist2(m["at"], sq))
         m0 = None; start = None
         for c in cands[:8]:
             tried.add(c["id"])
             for k in range(8):
                 a_ = math.radians(k * 45.0); d = V(math.cos(a_), math.sin(a_), 0); r_ = V(-d.y, d.x, 0)
-                if not (free_at(V(c["at"].x + r_.x * 120.0, c["at"].y + r_.y * 120.0, 0)) and free_at(V(c["at"].x - r_.x * 120.0, c["at"].y - r_.y * 120.0, 0))):
+                if not (free_at(V(c["at"].x + r_.x * 120.0, c["at"].y + r_.y * 120.0, 0)) or free_at(V(c["at"].x - r_.x * 120.0, c["at"].y - r_.y * 120.0, 0))):
                     aside["skipped"]["no_room"] += 1; continue
                 s_ = V(c["at"].x - d.x * 700.0, c["at"].y - d.y * 700.0, 0)
                 if not (free_at(s_) and clear_way(s_, V(c["at"].x - d.x * 120.0, c["at"].y - d.y * 120.0, 0))):
                     aside["skipped"]["no_way"] += 1; continue
                 m0 = c; start = (s_, d); break
             if m0: break
-        if not m0: continue
+        if not m0: yield from rwait(1.0); continue
         s_, d = start
         put(V(s_.x, s_.y, 0), yaw=math.degrees(math.atan2(d.y, d.x)), z=0.0); stop21(); yield from rwait(0.6)
         right = V(-d.y, d.x, 0)
@@ -16709,8 +16711,13 @@ def react24_core(res, heaven):
     bump = {"tries": []}
     b0 = react24()["state"]; log0 = len(bark_log24())
     run_was = unreal.SystemLibrary.get_console_variable_float_value("rd.RunSpeed")
+    if (run_was or 1.0) < 1.9: unreal.SystemLibrary.execute_console_command(G["w"], "rd.RunSpeed 2"); bump["run_speed_2"] = True
     try:
-        for m0 in sorted(standing(), key=lambda m: dist2(m["at"], sq))[:5]:
+        b_tried = set(); t_bump = time.time()
+        while len(bump["tries"]) < 8 and time.time() - t_bump < 60.0:
+            cs = [m for m in standing() if m["id"] not in b_tried]
+            if not cs: yield from rwait(1.5); continue
+            m0 = min(cs, key=lambda m: dist2(m["at"], sq)); b_tried.add(m0["id"])
             start = None
             for k in range(8):
                 a = math.radians(k * 45.0 + 22.5); d = V(math.cos(a), math.sin(a), 0)
@@ -16731,8 +16738,6 @@ def react24_core(res, heaven):
                 if m["bumping"]: tr["bumped"] = True
                 if tr["bumped"] and m["lean"] < tr["lean_max"] - 2.0: tr["shown"] = m["shown"]; tr["said"] = m["said"]; break
             stop21()
-            if tr["top"] < 470.0 and not tr["bumped"] and run_was < 1.9:
-                tr["note"] = "her run under 470 cm/s: rd.RunSpeed 2 for the next try"; unreal.SystemLibrary.execute_console_command(G["w"], "rd.RunSpeed 2")
             bump["tries"].append(tr)
             if tr["bumped"]: break
     finally:
@@ -16835,8 +16840,10 @@ def react24_core(res, heaven):
     # it keeps within 3.5 m; its time up, it runs off (6 m and more from her)
     kids = {"state": {k: react24()["state"].get(k) for k in ("kids", "kid_looks", "kids_made")}}
     if not kids["state"]["kids"]: kids["made_now"] = bool(g.force_react24("kids")); yield from rwait(2.5)
+    pre = {m["id"] for m in react24()["member"] if m["kind"] == 6 and m["chase"] >= 0}
     kids["chase_forced"] = bool(g.force_react24("kidchase")); yield from rwait(0.3)
     ch = [m for m in react24()["member"] if m["kind"] == 6 and m["chase"] >= 0]
+    kids["chases_before"] = sorted(pre)
     if ch:
         c0 = ch[0]; d_ = []
         t0 = time.time()
