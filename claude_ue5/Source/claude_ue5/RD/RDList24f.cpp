@@ -251,16 +251,33 @@ bool ARDSection::CrowdTilePath24(const FVector& A, const FVector& B, TArray<FVec
 	TArray<int32> Prev; Prev.Init(-1, Sq.Area());
 	TArray<FIntPoint> Q; Q.Add(From); Prev[Ix(From)] = Ix(From);
 	static const FIntPoint D8[8] = { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1), FIntPoint(1, 1), FIntPoint(1, -1), FIntPoint(-1, 1), FIntPoint(-1, -1) };
+	// (PR 8, v29: a step between two free tiles' middles is taken only if the straight way between them is free at 20 cm, the same test
+	// the corners' pulling below makes of every step; the search took any two free middles as joined, found a way the pulling then
+	// refused, and every ring place behind a stand's corner was "no way" (81 to 342 refusals round the doomsayer). The tile steps' answers
+	// kept until the square's ground changes; the step into the goal is to the goal itself, the steps out of the start excused, as below)
+	if (CrowdEdgeKey24 != CrowdFeetN24) { CrowdEdge24.Reset(); CrowdEdgeKey24 = CrowdFeetN24; }
+	auto StepFree = [&](const FIntPoint& T, int32 Di, const FIntPoint& Nb) -> bool
+	{
+		if (T == From) return true;
+		if (Nb == To) return CrowdSegFree24(TileWorld(T), B, 20.f);
+		const int32 K = Ix(T) * 8 + Di;
+		if (const uint8* C = CrowdEdge24.Find(K)) return *C != 0;
+		const bool bFree = CrowdSegFree24(TileWorld(T), TileWorld(Nb), 20.f);
+		CrowdEdge24.Add(K, bFree ? 1 : 0);
+		return bFree;
+	};
 	bool bFound = From == To;
 	for (int32 H = 0; H < Q.Num() && !bFound; ++H)
 	{
 		const FIntPoint T = Q[H];
-		for (const FIntPoint& D : D8)
+		for (int32 Di = 0; Di < 8; ++Di)
 		{
+			const FIntPoint& D = D8[Di];
 			const FIntPoint Nb = T + D;
 			if (!Sq.Contains(Nb) || Prev[Ix(Nb)] != -1) continue;
 			if (Nb != To && !Ok(Nb)) continue;
 			if (D.X != 0 && D.Y != 0 && (!Ok(T + FIntPoint(D.X, 0)) || !Ok(T + FIntPoint(0, D.Y)))) continue;          // (no corner cut)
+			if (!StepFree(T, Di, Nb)) continue;
 			Prev[Ix(Nb)] = Ix(T);
 			if (Nb == To) { bFound = true; break; }
 			Q.Add(Nb);
