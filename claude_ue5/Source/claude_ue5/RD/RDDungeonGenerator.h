@@ -43,6 +43,7 @@ class UPostProcessComponent;
 class UNiagaraSystem;
 class UHierarchicalInstancedStaticMeshComponent;
 class USkeletalMeshComponent;
+class UMaterial;
 
 UCLASS()
 class CLAUDE_UE5_API ARDDungeonGenerator : public AActor
@@ -743,6 +744,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, TObjectPtr<UAnimSequenceBase>> BlockClip;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, float> BlockClipTime;
 	bool HeroBlocks() const { return bShieldBlock && BlockHeroes.Contains(CurrentHero); }
+	/** the list of 2026-12-05, PR 3 (RDList24c.cpp): a hero of BlockHeroes2H guards with a two-handed sword drawn (no shield) on
+	 *  the same keys: BlockShare2H of a blow taken off (no shield's share or wear), the sword worn BlockWear2H for each blow
+	 *  guarded, the block's slow walk; the pose her AnimBP's bool Block2H when it has one, else BlockClip2H held */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TArray<FName> BlockHeroes2H;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") float BlockShare2H = 0.45f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") float BlockWear2H = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, TObjectPtr<UAnimSequenceBase>> BlockClip2H;
+	bool HeroBlocks2H() const { return bShieldBlock && BlockHeroes2H.Contains(CurrentHero); }
 	/** what her hero starts with is hers for good: the weapons she starts with and the shield of StartShield never break and stay
 	 *  with her when she falls */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") bool bKeepStartGear = false;
@@ -2936,8 +2945,21 @@ public:
 	FVector TowerCell24(float I, float J, float Z) const;
 	class UInstancedStaticMeshComponent* TowerIsm24(UStaticMesh* Mesh, UMaterialInterface* Mat, bool bCollide);
 	void TowerBox24(const FVector& Min, const FVector& Max, UMaterialInterface* Mat, bool bCollide);
-	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true);
+	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true, float Sxy = 1.f);
 	FVector TowerPieceSize24(FName Name) const;
+	/** the list of 2026-12-05, PR 5 (RDList24e.cpp): the lifts' landings and the row before their doors kept clear on every floor (rd.TowerLift24):
+	 *  a colliding piece whose footprint reaches into them is refused (TowerPiece24), each refusal recorded */
+	bool TowerLiftKept24(FName Name, const FVector& At, float Yaw, float Sxy = 1.f) const;
+	/** how far out of the core's face the kept cells reach (cm): 2 m, or the landing's cell alone while a reception desk that fits nowhere else
+	 *  is laid (PR 5's run: the desk fitted no place off the 2 m) */
+	float TowerKeepDepth24 = 200.f;
+	TArray<FString> TowerKeep24;
+	/** a tower's datacentre rack piece by a hash: one of 966's machines (Tower.ServerRack24_<n>) when laid, else Tower.ServerRack */
+	FName TowerRackPiece24(uint32 H) const;
+	/** every rack laid in the tower level: "rack24|<floor>|<x>|<y>|<z>|<front x>|<front y>|<piece>|<aisle x>|<aisle y>" */
+	TArray<FString> TowerRacks24;
+	/** for the tests: "keep24|<on>|<refused>" then "box24|<x0>|<y0>|<x1>|<y1>" each kept box and "refused24|<piece>|<x>|<y>|<z>"; then the racks */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Tower24") TArray<FString> GetTowerKeep24() const;
 	void BuildTower24();
 	void FurnishTower24(int32 Ri);
 	void BeginTower24();
@@ -5530,6 +5552,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> FadeMasters24;
 	/** 962 doors: the Doorway's opening as measured, (across cm, the arch's underside cm) in the piece's frame (tests) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FVector2D> DoorArch24;
+	/** 962 fade (editor): a masked material's "can be assumed opaque" cleared (a copy of a master saved with its mask unconnected keeps it,
+	 *  and the engine then draws it opaque, its new mask unread: the prisoners' skin in g24's run); whether it was set */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool MaskedNotOpaque24(UMaterial* M);
 	/** the hall's pad: a slain boss's teleporter is its destination BossPad24 + the boss's tier */
 	static constexpr int32 BossPad24 = 100;
 	/** a tier's boss (no usurper, no final boss) is laid for Tier */
@@ -5609,6 +5634,45 @@ public:
 	/** tests: why a point is no ground for a place of work within R cm ("" it is) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString Work24PointWhy(FVector At, float R, bool bSquare) const;
 
+	// ---- the list of 2026-12-05, PR 10 (RDSquareLife24.h, RDList24j.cpp: rd.Clutter24, rd.Animals24, rd.SquareSound24): clutter, loose animals and sound
+	// in every city's square
+	/** 963 squares24 clutter: the animals' looks ("Pigeon": a hen's mesh drawn grey-blue) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TMap<FName, TObjectPtr<UMaterialInterface>> SquareLifeMats24;
+	/** the clutter's share of the whole by the Crowd line (Low, Medium, High) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector ClutterShare24 = FVector(0.5f, 0.75f, 1.f);
+	/** the hawkers' calls: seconds between one stand's calls; how near she must be (cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D HawkEvery24 = FVector2D(8.f, 20.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float HawkReach24 = 2500.f;
+	/** the crowd's bed: members within this of her (cm), and how many make it full */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D CrowdBed24 = FVector2D(2000.f, 30.f);
+	/** the square's actor (one a town's section; made when the section is built, gone with it) */
+	UPROPERTY(Transient) TObjectPtr<class ARDSquareLife24> SquareLife24;
+	void TickSquareLife24(float Dt);
+	/** a market day (the banners): a hash of the game's day, or rd.MarketDay24 */
+	bool IsMarketDay24() const;
+	/** the clutter's share now (the Crowd line's) */
+	float ClutterShareNow24() const;
+	/** tests: the square's actor taken away and made again at once (its clutter, animals and sounds); the pieces laid */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 RebuildSquareLife24();
+	/** tests: "piece|<i>|<kind>|<piece>|<x>|<y>|<z>|<yaw>|<r>|<place>|<solid>|<top>" each piece, "hism|<piece>|<instances>|<collision>", "line|<x0>|<y0>|<z0>|<x1>|<y1>|<z1>",
+	 *  "state|<laid>|<candidates>|<refused>|<share>|<market day>|<components>|<feet>", "refused|<why>|<n>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetClutter24Lines() const;
+	/** tests: why a point is no clutter ground within R cm ("" it is; bFlat: the flat things' rule) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString Clutter24PointWhy(FVector At, float R, bool bFlat) const;
+	/** tests: "<i>|<kind>|<state>|<x>|<y>|<z>|<scatters>|<visits>|<stall>|<clip>|<hidden>|<home x>|<home y>|<post x>|<post y>" each animal */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetAnimals24Lines() const;
+	/** tests: "<on>|<bed vol>|<bed target>|<members near>|<hawks>|<hammers>|<bells>|<carts>|<barks>|<laughs>|<argues>|<last hawk>|<x>|<y>|<z>|<hawk stands>|<smithy>|<dormant>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetSquareLifeSound24() const;
+	/** tests: a sound of the square played now: "bell" (three strokes at the well), "hawk" (the stand nearest her), "hammer", "cart", "bark",
+	 *  "laugh", "argue"; false when there is no such set or place */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceSquareLifeSound24(FName What);
+	/** tests: the square's hawkers, "<i>|<set>|<x>|<y>|<z>|<front x>|<front y>|<front z>|<worker>" (the front: its buyers' place, 215 cm before the stand) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetSquareLifeHawks24() const;
+	/** tests: every sound component playing in this world, "<owner>|<component>|<sound>|<volume multiplier>|<x>|<y>|<z>|<paused>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetPlayingSounds24() const;
+	/** tests: every sound component playing in this world paused (bHush) but the square's own and Keep, or those paused so let go again;
+	 *  how many */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 HushOtherSounds24(bool bHush, UAudioComponent* Keep);
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
@@ -5701,6 +5765,10 @@ bool RDBarks24On();
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */
 bool RDWork24On();
+/** the list of 2026-12-05, PR 10: rd.Clutter24, rd.Animals24, rd.SquareSound24 */
+bool RDClutter24On();
+bool RDAnimals24On();
+bool RDSquareLifeSound24On();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
 

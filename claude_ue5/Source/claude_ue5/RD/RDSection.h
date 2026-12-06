@@ -732,6 +732,8 @@ public:
 	/** (the footprints near the square, and the square's free tiles, gathered again when the town's footprints change) */
 	mutable TArray<int32> CrowdFeet24, CrowdSpots24, CrowdPosts24, CrowdWorks24; mutable TSet<FIntPoint> CrowdDoors24; mutable uint32 CrowdFeetN24 = 0; mutable TArray<uint8> CrowdGrid24;
 	void CrowdCache24() const;
+	/** (PR 8: whether the straight way from a square's tile's middle to its neighbour's is free, by tile and way; kept while CrowdFeetN24 holds) */
+	mutable TMap<int32, uint8> CrowdEdge24; mutable uint32 CrowdEdgeKey24 = 0;
 
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp): the squares' places of work (laid in play after the furnishing, off the plan's streams)
 	/** why a point is no ground for a place of work within R cm ("" it is): off the town (or, bSquare, off the square), an unwalkable or blocked
@@ -752,6 +754,22 @@ public:
 	/** the square's ways out (a road's tile just past its edge): where a worker with no home walks off at dusk and comes back in the morning */
 	TArray<FVector> Work24Exits;
 
+	// ---- the list of 2026-12-05, PR 10 (RDList24j.cpp): the square's clutter (laid in play by ARDSquareLife24, off the plan's streams)
+	/** why a point is no ground for a piece of clutter within R cm ("" it is): Work24Why's rule in the square (bFlat: a road's tiles allowed but its
+	 *  middle line) with the clutter's own footprints left out, and the crowd's ways in kept: round the well (its ring of waypoints), a stand's front */
+	FString Clutter24Why(const FVector& P, float R, bool bFlat) const;
+	/** a solid piece's footprint into the town's ("Clutter24.<kind>": the crowd and the places of work keep off it) */
+	void AddClutter24Foot(FName Kind, const FVector& At, float R);
+	/** every "Clutter24." footprint taken out of the town's (the crowd's ground gathered again); how many were there */
+	int32 ClearClutter24Feet();
+	int32 CountClutter24Feet() const;
+	/** a hash of what the town laid round the square but the clutter (its other footprints, the blocked tiles of the places of work and events) */
+	uint32 TownRound24() const;
+	/** the square's walls: each square tile's edge against a building (its middle on the wall's line), the way out of the wall, the building */
+	void SquareWalls24(TArray<FVector>& At, TArray<FVector>& Out, TArray<int32>& Bld) const;
+	/** the building whose rectangle holds a tile (-1 none) */
+	int32 BldAtTile24(FIntPoint T) const;
+	float TileSize24() const;
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp): the footprints of what the square's things happening laid (a performer's place, the
 	// puppet booth, the stocks, pillory and gallows): into the town's (the crowd and the places of work keep off them), a tile blocked for
 	// the paths where bBlock; all taken away again by ClearEvent24
@@ -1271,7 +1289,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Heaven23") void ResetTrafficCounts23() { RedRuns23 = StopSignStops23 = StopSignRolls23 = Boarded23 = Alighted23 = Parks23 = Arrivals23 = 0; MinGap23 = 1e9f; MinGapWhat23.Reset(); }
 	// ---- the list of 2026-11-22's twentieth phase: Heaven's storeys (RDHeaven20.cpp)
 	/** a building's stair and lift core: three strips of four tiles from its back wall (X0, its local X), from a back corner (Y0) along Sgn */
-	struct FCore20 { int32 Bld = -1; int32 N = 0; float Sgn = 1.f; float X0 = 0.f, Y0 = 0.f; };
+	/** (the list of 2026-12-05, PR 5 (RDList24e.cpp, rd.DcStairs24): bBack24 the lift's strip against the back wall and the two stair strips
+	 *  before it, so that the even storeys' landings (at the strips' tile 0) open onto the row before the core; Strip24 maps a strip's role
+	 *  (0, 1 the stairs, 2 the lift; 3 the row before the core) to its place from the back wall) */
+	struct FCore20 { int32 Bld = -1; int32 N = 0; float Sgn = 1.f; float X0 = 0.f, Y0 = 0.f; bool bBack24 = false;
+		float Strip24(float S) const { return !bBack24 ? S : S == 0.f ? 1.f : S == 1.f ? 2.f : S == 2.f ? 0.f : S; } };
+	/** the list of 2026-12-05, PR 5: every storey of a cored building walked on its plan's tiles from its floor to its stair's landings (the
+	 *  open room's tiles and the core's floor tiles, the shaft, openings and flights left out); lines "reach24|..." and the way to them
+	 *  "reachpt24|..." in Storeys20, a warning logged for each landing not reached */
+	void CheckCoreReach24(int32 BI);
+	/** a datacentre's rack piece by a hash: one of 966's machines (Heaven.ServerRack24_<n>) when laid, else 959's Heaven.ServerRack23 */
+	FName RackPiece24(uint32 H) const;
 	/** a lift: its shaft's middle (z 0), the way out of its door, each floor's height (the roof's last), where it stands and goes */
 	struct FLift20 { int32 Bld = -1; FVector Shaft = FVector::ZeroVector, Entry = FVector::ZeroVector; TArray<float> Floors; int32 At = 0, Target = 0; float Z = 0.f; bool bMoving = false;
 		TWeakObjectPtr<class UStaticMeshComponent> Platform; TArray<TWeakObjectPtr<class UPrimitiveComponent>> Gates;
@@ -1314,6 +1342,9 @@ public:
 	 *  <floor material>|<x>|<y>|<z>|<tiles>" (its tiles' middle at its floor's top) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetSurfaces23(int32 BI);
 	// ---- (PR 7 ends)
+	/** the list of 2026-12-05, PR 4 (RDList24d.cpp): a town's lights inside its buildings with a lower specular (rd.FaceSpec24) and, where one
+	 *  hangs under 230 cm over what is below it, lifted to 30 cm under what is over it; rd.Faces24 0 puts them back. In play, every town */
+	void ApplyFaces24();
 	void AddCoreFeet20(int32 RI);
 	void FurnishStoreys20(int32 BI);
 	void UpdateLiftGates20(FLift20& L);

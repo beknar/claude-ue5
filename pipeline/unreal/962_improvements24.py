@@ -3,23 +3,23 @@
     962_improvements24.py fade      faded copies of the master materials a faded body uses: the prisoners' and cave travellers' bodies (every
         dungeon map's PrisonerDefs, their parts), the sixty dyed peasants (SourceArt/list21/peasants21.json: their bodies, parts and the M_P21_*
         dyed copies) and list 23's modern vendor bodies (SourceArt/list23/vendors23.json's candidates, their Separate parts, the M_V23_* copies),
-        for the squares' crowd of PR 6 too (and SourceArt/list24/crowd24.json's looks once 963 squares24 crowd has written it). Each copy (/Game/RandomDungeon/List24/M_F24_<name>_<crc of its path>) is the master duplicated with
-        a scalar "Fade" (1 shown, 0 gone) through the engine's DitherTemporalAA into the opacity mask (gated: none drawn at 0, all at 1; a
-        mask the master had is kept under it), blend mode masked (a translucent master: its opacity times Fade), used with skeletal meshes.
+        for the squares' crowd of PR 6 too (and SourceArt/list24/crowd24.json's looks once 963 squares24 crowd has written it). Each copy (/Game/RandomDungeon/List24/M_F24c_<name>_<crc of its path>) is the master duplicated
+        with a scalar "Fade" (1 shown, 0 gone) through a screen-door of our own (a Custom node: a pixel drawn while Fade is over its hash) into
+        the opacity mask (a mask the master had is kept under it), blend mode masked (a translucent master: its opacity times Fade), used with
+        skeletal meshes. (The first copies, M_F24_*, went through the engine's DitherTemporalAA and did nothing in PR 1's run: left unused.)
         Its compile is checked in the editor's log (Substrate: "Failed to compile" after its marker; the instruction count is no proof). The
         map master -> copy is written as the generator's FadeMasters24 on every dungeon map and brokenspire. A copy is made once ("rebuild" in
         the parts makes them again); then 869 (their usages for the package).
     962_improvements24.py fadecheck the log read again for the copies' compile errors (shaders finish after the stage)
     962_improvements24.py doors [<dir>]   the dungeon's arched doorway (MysticDungeon SM_Wall_Entrance_A, the generator's Doorway piece through
         its Adjust) measured: its triangles laid flat on the wall's plane, a floor strip under them, the empty region round the doorway's
-        middle flood-filled: its width and its arch's underside across it (DoorArch24 on the generator, for the test). Every arched door leaf
-        of the packs (the plan's four and any static mesh whose name says door and arch / arc / round / crypt / chamber / gothic, found in the
-        asset registry) is measured the same way (its silhouette on its broad face): a half leaf (its top highest at one side) as it is, a
-        whole arched door (highest in its middle) cut in two at its middle (Geometry Script, /Game/RandomDungeon/List24/SM_RD_ArchLeaf24_<name>),
-        and each fitted to the opening's half (stretched across and up), scored by how far its top lies from the arch, the void it leaves and
-        how much it is stretched one way more than the other. The best (printed with the table of every candidate) is laid as DoorLeaf
-        (the leaf spans +Y from its hinge at the jamb, the second leaf the mirror: ARDSection::AddDoor) on every map whose Doorway is the
-        arch; a themed doorway of another mesh keeps the old leaf (<Theme>.DoorLeaf) unless it is arched too (then fitted to its own); the
+        middle flood-filled: its width and its arch's underside across it (DoorArch24 on the generator, for the test). The leaf is made from
+        it (made_leaf: no pack's arched leaf fitted in PR 1's run): the arch's half profile from the jamb to the middle line extruded 8 cm with
+        Geometry Script, 2 cm into the jamb and the stone, box-projected UVs, a door's wood, a box as its collision
+        (/Game/RandomDungeon/List24/SM_RD_ArchLeaf24, made again in place on a later run). "candidates" in the parts weighs the packs' leaves
+        instead (each measured on its broad face, a whole arched door cut at its middle, fitted and scored; the table printed). It is laid
+        as DoorLeaf (the leaf spans +Y from its hinge at the jamb, the second leaf the mirror: ARDSection::AddDoor) on every map whose Doorway
+        is the arch; a themed doorway of another mesh keeps the old leaf (<Theme>.DoorLeaf) unless it is arched too (then one made for it); the
         old leaf kept as DoorLeaf.Old24. Each dungeon map's start section built again. <dir>: a picture of the leaves in the doorway
         (doors24_front.png, doors24_back.png) taken on the scratch level first. Writes SourceArt/list24/doors24.json.
     962_improvements24.py table     the bare prep table (890's SM_Kit_PrepTableBare: Geometry Script's copy, no simple shapes, its trace flag
@@ -52,8 +52,10 @@ def open_map(m):
     path = MAPS + m
     w = ues.get_editor_world()
     if not w.get_path_name().startswith(path + "."):
-        if SCRATCH in w.get_path_name(): les.load_level(path, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
-        else: les.load_level(path)
+        # (5.9's load_level takes no unsaved-changes policy: the scratch level, left empty by the pictures, is saved first so the load
+        # is not refused)
+        if SCRATCH in w.get_path_name(): les.save_current_level()
+        les.load_level(path)
         unreal.SystemLibrary.execute_console_command(None, "obj gc")
     w = ues.get_editor_world(); assert w.get_path_name().startswith(path + "."), w.get_path_name()
     return next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
@@ -150,12 +152,18 @@ def gather_masters():
     return out
 
 
-DITHER = "/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA"
+# (b: the screen-door of our own, PR 1's run; the first copies, M_F24_*, went through DitherTemporalAA and did nothing. c: g24's run: the
+# prisoners' skin, hair and eyes still drawn at Fade 0 (the clothes gone): the skin's master was saved "masked but assumed opaque" (its mask
+# unconnected), which the copy kept, so the engine drew it opaque and never read the new mask; the hair's and eyes' own masks are
+# DitherTemporalAA's, which goes below 0 and is clipped at 0, so the fade's 0 under their Min was not below the clip. The screen-door now
+# gives -1 where it hides (below any clip value) and the copies are cleared of "assumed opaque")
+FADE_V = "c"
 
 
 def faded_copy(src, rebuild):
     """the master copied with its Fade (see the docstring); its name and the log's marker"""
-    name = f"M_F24_{src.get_name()}_{crc(apath(src))}"
+    # (FADE_V: a new graph is made under new names (the maps' FadeMasters24 point at the old ones until written again: never deleted under them))
+    name = f"M_F24{FADE_V}_{src.get_name()}_{crc(apath(src))}"
     path = f"{L24}/{name}"
     if eal.does_asset_exist(path):
         if not rebuild: return unreal.load_asset(path), name, False
@@ -174,20 +182,20 @@ def faded_copy(src, rebuild):
         assert MEL.connect_material_expressions(fade, "", mul, "B")
         assert MEL.connect_material_property(mul, "", unreal.MaterialProperty.MP_OPACITY)
     else:
-        fn = unreal.load_asset(DITHER); assert fn, "no " + DITHER
-        dith = MEL.create_material_expression(m, unreal.MaterialExpressionMaterialFunctionCall, -700, 900); dith.set_material_function(fn)
-        pins = list(MEL.get_material_expression_input_names(dith)) if hasattr(MEL, "get_material_expression_input_names") else []
-        pin = next((str(p) for p in pins if "alpha" in str(p).lower()), str(pins[0]) if pins else "")
-        assert MEL.connect_material_expressions(fade, "", dith, pin), ("the dither's pin", pins)
-        # (gated: at 0 nothing whatever the dither gives, at 1 everything)
-        ceil_ = MEL.create_material_expression(m, unreal.MaterialExpressionCeil, -700, 1050); assert MEL.connect_material_expressions(fade, "", ceil_, "")
-        floor_ = MEL.create_material_expression(m, unreal.MaterialExpressionFloor, -700, 1150); assert MEL.connect_material_expressions(fade, "", floor_, "")
-        mn = MEL.create_material_expression(m, unreal.MaterialExpressionMin, -500, 950)
-        assert MEL.connect_material_expressions(dith, "", mn, "A") and MEL.connect_material_expressions(ceil_, "", mn, "B")
-        mx = MEL.create_material_expression(m, unreal.MaterialExpressionMax, -350, 950)
-        assert MEL.connect_material_expressions(mn, "", mx, "A") and MEL.connect_material_expressions(floor_, "", mx, "B")
+        # (PR 1's run: through the engine's DitherTemporalAA, gated by ceil and floor of Fade, the prisoners' pixels never fell (3341 at 1,
+        # 3559 at 0.006) with their slots on the copies: the dither's pins are not what they were guessed to be. A screen-door of our own: a
+        # pixel is drawn while Fade is over its hash (0 none, 1 all), 1 or -1 into the mask: below any clip value (g24: the hair's is 0))
+        dith = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -600, 900)
+        dith.set_editor_property("code", "float2 p = floor(Parameters.SvPosition.xy);\nfloat n = frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);\nreturn Fade > n ? 1.0 : -1.0;")
+        dith.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+        dith.set_editor_property("description", "RDFade24")
+        ci = unreal.CustomInput(); ci.set_editor_property("input_name", "Fade"); dith.set_editor_property("inputs", [ci])
+        assert MEL.connect_material_expressions(fade, "", dith, "Fade") or MEL.connect_material_expressions(fade, "", dith, ""), "the fade's pin"
+        mx = dith
         out = mx
         node = MEL.get_material_property_input_node(m, unreal.MaterialProperty.MP_OPACITY_MASK)
+        if m.get_editor_property("use_material_attributes"):
+            REPORT.append(f"fade: WARNING {name} uses material attributes: its root's opacity mask is not read, the fade does nothing")
         if node and bm == unreal.BlendMode.BLEND_MASKED:
             # (its own mask (hair cards, lashes) kept under the fade)
             keep = MEL.create_material_expression(m, unreal.MaterialExpressionMin, -200, 950)
@@ -196,6 +204,14 @@ def faded_copy(src, rebuild):
             out = keep
         assert MEL.connect_material_property(out, "", unreal.MaterialProperty.MP_OPACITY_MASK)
         if bm != unreal.BlendMode.BLEND_MASKED: m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        # (a masked material saved "assumed opaque" is drawn opaque whatever its mask: cleared, g24's skin)
+        was_opaque = unreal.RDDungeonGenerator.masked_not_opaque24(m)
+        back = MEL.get_material_property_input_node(m, unreal.MaterialProperty.MP_OPACITY_MASK)
+        REPORT.append(f"fade: {name}: its own mask {'kept under the fade' if out is not mx else 'none'}, the root's opacity mask now "
+                      f"{back.get_class().get_name() if back else None}, clip {m.get_editor_property('opacity_mask_clip_value')} (the master's "
+                      f"{src.get_editor_property('opacity_mask_clip_value')}), shading {str(m.get_editor_property('shading_model')).split('.')[-1]}"
+                      f"{', was assumed opaque: cleared' if was_opaque else ''}")
+        assert back is not None and back.get_name() == out.get_name(), f"962 fade: {name}'s opacity mask not wired"
     m.set_editor_property("used_with_skeletal_mesh", True)
     unreal.log(f"RD962 FADE COMPILE {name}")
     MEL.recompile_material(m)
@@ -215,7 +231,7 @@ def log_errors(names, offset=0):
     with open(p, "r", encoding="utf-8", errors="replace") as f:
         f.seek(offset)
         for line in f:
-            bad = "Failed to compile" in line or ("error" in line.lower() and "M_F24_" in line)
+            bad = "Failed to compile" in line or ("error" in line.lower() and "M_F24" in line)
             if bad and any(n in line for n in names): out.append(line.strip()[:300])
     return out
 
@@ -253,7 +269,7 @@ def fade():
 
 
 def fadecheck():
-    names = [p.split("/")[-1].split(".")[0] for p in eal.list_assets(L24, recursive=False, include_folder=False) if "/M_F24_" in p] if eal.does_directory_exist(L24) else []
+    names = [p.split("/")[-1].split(".")[0] for p in eal.list_assets(L24, recursive=False, include_folder=False) if "/M_F24" in p] if eal.does_directory_exist(L24) else []
     errs = log_errors(names)
     REPORT.append(f"fadecheck: {len(names)} copies, {len(errs)} compile errors naming them in {log_path()}")
     for e in errs[:30]: REPORT.append("  " + e)
@@ -550,7 +566,95 @@ def picture(dw, leaf, out):
 
 def is_ours(p):
     m = p.get_editor_property("mesh") if p else None
-    return bool(m) and ("SM_RD_ArchLeaf24_" in m.get_name() or m.get_name() in FIT_MESHES)
+    return bool(m) and (m.get_name().startswith("SM_RD_ArchLeaf24") or m.get_name() in FIT_MESHES)
+
+
+LEAF_MATS = ["/Game/HouseForge_01/Meshes/Wood/SM_Wood_Door_Arc", "/Game/HallowedDepths/Meshes/Modules/SM_Door_Crypt_leftdoor"]
+THICK = 8.0          # (the made leaf's thickness, cm, about the doorway's middle line)
+OVER_SIDE = 2.0      # (into the jamb and up into the arch's stone, cm: no light at its edge)
+
+
+def gsf(lib, *names):
+    """a Geometry Script function by its name in this engine, the first of names it has (5.9 renamed some: PR 1's run); printed once"""
+    cls = getattr(unreal, lib, None)
+    for n in names:
+        f = getattr(cls, n, None) if cls else None
+        if f:
+            if (lib, n) not in GSF_SAID: GSF_SAID.add((lib, n)); REPORT.append(f"doors: Geometry Script {lib}.{n}")
+            return f
+    raise AttributeError(f"{lib} has none of {names}: {[x for x in dir(cls) if not x.startswith('_')] if cls else 'no such library'}")
+
+
+GSF_SAID = set()
+
+
+def gs_mesh(r, dm):
+    """a Geometry Script call's dynamic mesh (some return it, some a tuple with it first, some nothing)"""
+    if isinstance(r, tuple): r = r[0] if r else None
+    return r if isinstance(r, unreal.DynamicMesh) else dm
+
+
+def made_leaf(op, name):
+    """(PR 1's run: no pack's arched leaf fitted the arch: SM_Wall_Entrance_A's opening is 130 cm wide, 234 to the apex, 192 at its sides; the
+    HouseForge arc doors are one thick leaf with their stiles, the church doors left most of it void) a half leaf made with Geometry Script
+    from the measured opening: the arch's half profile from the jamb (the hinge, y 0) to the middle line, its top OVER_SIDE into the stone,
+    extruded THICK across the wall's middle, box-projected UVs over its face, a door's wood as its material, a box as its collision. The
+    mesh's frame is the leaf's (AddDoor: the leaf along +Y from its hinge, its thickness about x 0, its foot on z 0): Adjust identity"""
+    half = op["width"] / 2.0 + OVER_SIDE          # (the hinge OVER_SIDE into the jamb, as the old leaf's 70 cm lay 5 into it)
+    w = half - 0.05          # (the two leaves meet at the middle line, 1 mm apart)
+    def top(y): return top_at(op["profile"], -half + y + op["centre"]) + OVER_SIDE
+    ys = sorted(set([round(k * 4.0, 2) for k in range(1, int(w / 4.0) + 1) if k * 4.0 < w] + [round(w, 2)]))
+    poly = [(0.0, 0.0), (w, 0.0)] + [(y, top(y)) for y in reversed(ys)] + [(0.0, top(0.0))]
+    area = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly))) / 2.0
+    if area < 0: poly = list(reversed(poly))
+    dm = unreal.DynamicMesh()
+    po = unreal.GeometryScriptPrimitiveOptions()
+    # (counter-clockwise, its first point not repeated at its end)
+    ext_fn = gsf("GeometryScript_Primitives", "append_simple_extrude_polygon", "append_simple_extruded_polygon")
+    dm = gs_mesh(ext_fn(dm, po, unreal.Transform(), [unreal.Vector2D(x, y) for x, y in poly], THICK, 0, True, unreal.GeometryScriptPrimitiveOriginMode.BASE), dm)
+    # (its polygon's x across the leaf, y up, its extrusion z through the wall: turned so x -> Y, y -> Z, z -> X, centred on x 0)
+    rot = unreal.MathLibrary.make_rot_from_xz(V(0, 1, 0), V(1, 0, 0))
+    dm = gs_mesh(gsf("GeometryScript_MeshTransforms", "transform_mesh")(dm, unreal.Transform(V(-THICK / 2.0, 0, 0), rot, V(1, 1, 1))), dm)
+    bb = gsf("GeometryScript_MeshQueries", "get_mesh_bounding_box")(dm)
+    ext = (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z)
+    REPORT.append(f"doors: {name}'s made box ({bb.min.x:.1f}, {bb.min.y:.1f}, {bb.min.z:.1f}) to ({bb.max.x:.1f}, {bb.max.y:.1f}, {bb.max.z:.1f})")
+    assert abs(ext[0] - THICK) < 0.5 and abs(ext[1] - w) < 0.5 and abs(bb.min.y) < 0.5 and abs(bb.min.z) < 0.5 and ext[2] > 150, "962 doors: the made leaf is not in the leaf's frame"
+    # (its face's UVs 0..1 across the leaf: a door's picture laid once over it)
+    box = unreal.Transform(V(0.0, w / 2.0, ext[2] / 2.0), unreal.Rotator(roll=0, pitch=0, yaw=0), V(ext[0], w, ext[2]))
+    try:
+        dm = gs_mesh(gsf("GeometryScript_UVs", "set_mesh_u_vs_from_box_projection", "set_mesh_uvs_from_box_projection")(dm, 0, box, unreal.GeometryScriptMeshSelection()), dm)
+    except Exception as e: REPORT.append(f"doors: the leaf's UVs not set ({e})")
+    try:
+        dm = gs_mesh(gsf("GeometryScript_Normals", "set_per_face_normals", "compute_split_normals")(dm), dm)
+    except Exception as e: REPORT.append(f"doors: the leaf's normals as made ({e})")
+    dst = f"{L24}/{name}"
+    if eal.does_asset_exist(dst):
+        sm = unreal.load_asset(dst)
+        r = gsf("GeometryScript_AssetUtils", "copy_mesh_to_static_mesh")(dm, sm, unreal.GeometryScriptCopyMeshToAssetOptions(), unreal.GeometryScriptMeshWriteLOD())
+        REPORT.append(f"doors: {name} made again in place ({r})")
+    else:
+        no = unreal.GeometryScriptCreateNewStaticMeshAssetOptions(); no.set_editor_property("enable_nanite", False); no.set_editor_property("enable_collision", True)
+        r = gsf("GeometryScript_NewAssetUtils", "create_new_static_mesh_asset_from_mesh")(dm, dst, no)
+        sm = r[0] if isinstance(r, tuple) else r
+        assert sm, f"962 doors: {name} not made ({r})"
+    mat = None
+    for mp in LEAF_MATS:
+        src = unreal.load_asset(mp)
+        if isinstance(src, unreal.StaticMesh) and src.get_material(0): mat = src.get_material(0); break
+    if mat: sm.set_material(0, mat)
+    sme = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    sme.remove_collisions(sm); sme.add_simple_collisions(sm, unreal.ScriptCollisionShapeType.BOX)
+    eal.save_loaded_asset(sm, only_if_is_dirty=False)
+    b2 = sm.get_bounding_box()
+    p = unreal.RDPiece()
+    p.mesh = sm
+    p.adjust = unreal.Transform()
+    p.size = V(THICK, w, ext[2])
+    p.hinge = V(0.0, half, 0.0)
+    p.collision = True
+    REPORT.append(f"doors: made {name}: {len(poly)} points, {THICK:.0f} x {w:.1f} x {ext[2]:.1f} cm (the jamb {top(0):.0f} cm high, the middle {top(w):.0f}), hinge {half:.1f} "
+                  f"from the middle, its asset's box z {b2.min.z:.1f}..{b2.max.z:.1f}, material {mat.get_name() if mat else None}, {sme.get_simple_collision_count(sm)} box")
+    return p
 
 
 FIT_MESHES = set()
@@ -570,7 +674,10 @@ def doors_plan():
     if abs(op["centre"]) > 3.0: REPORT.append("doors: WARNING the opening's middle is off the piece's middle: the leaves meet off its middle")
     old = P.get(unreal.Name("DoorLeaf.Old24")) or P.get(unreal.Name("DoorLeaf"))
     REPORT.append(f"doors: the old leaf {old.mesh.get_name() if old and old.mesh else None}, hinge {old.hinge if old else None}, size {old.size if old else None}")
-    leaf, rows = fit_opening(op, dw.mesh.get_name()) if op["arched"] else (None, [])
+    # (PR 1's run: no pack's leaf fitted (all refused): the leaf is made from the opening; "candidates" in the parts weighs the packs' again)
+    if not op["arched"]: leaf, rows = None, []
+    elif "candidates" in ARGS: leaf, rows = fit_opening(op, dw.mesh.get_name())
+    else: leaf, rows = made_leaf(op, "SM_RD_ArchLeaf24"), []
     DOORS["main"] = {"mesh": apath(dw.mesh), "opening": {k: v for k, v in op.items() if k != "profile"}, "profile": op["profile"], "rows": rows,
                      "leaf": apath(leaf.mesh) if leaf else None}
     if leaf: FIT_MESHES.add(leaf.mesh.get_name())
@@ -604,7 +711,7 @@ def doors_map(g, m, main_dw, op, leaf):
         if not tdw.mesh or tdw.mesh.get_name() == main_dw.mesh.get_name(): continue          # (the same arch: the plain DoorLeaf serves it)
         top = opening(tdw.mesh, tdw.adjust)
         if top and top.get("enclosed") and top.get("arched") and top.get("width", 0) > 60:
-            tleaf, _ = fit_opening(top, f"{th}.Doorway ({tdw.mesh.get_name()})")
+            tleaf = made_leaf(top, f"SM_RD_ArchLeaf24_{tdw.mesh.get_name()}") if "candidates" not in ARGS else fit_opening(top, f"{th}.Doorway ({tdw.mesh.get_name()})")[0]
             if tleaf: FIT_MESHES.add(tleaf.mesh.get_name())
         else: tleaf = None
         q = unreal.RDPiece(); q.import_text((tleaf or old).export_text()); P[unreal.Name(f"{th}.DoorLeaf")] = q

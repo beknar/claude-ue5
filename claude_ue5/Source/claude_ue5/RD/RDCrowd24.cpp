@@ -116,7 +116,8 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
 	if (!L.Mesh) { ++Made; return -1; }
 	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another; PR 7: where asked)
-	if (At) M.Pos = *At;
+	// (PR 7, v25: nobody made on a cart's way: members came in at the main road's mouths as a cart passed them, inside its box)
+	if (At) { if (ShopOnCartWay24(*At)) { ++Made; return -1; } M.Pos = *At; }
 	else
 	{
 		const TArray<FVector>& From = bEdge && PMouths.Num() > 0 ? PMouths : PFree.Num() > 0 ? PFree : PMouths;
@@ -127,7 +128,7 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 			const FVector P = From[FMath::Min((int32)(Rand01(M, 0x20u) * From.Num()), From.Num() - 1)];
 			bool bNear = false;
 			for (const FRDCrowdMember24& O : Members) if (FVector::Dist2D(O.Pos, P) < 80.f) { bNear = true; break; }
-			if (bNear) continue;
+			if (bNear || ShopOnCartWay24(P)) continue;
 			M.Pos = P; bFound = true;
 		}
 		if (!bFound) { ++Made; return -1; }
@@ -308,37 +309,65 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 	int32 Have = 0;
 	TArray<FVector> Taken;
 	for (const FRDCrowdMember24& M : Members) if (M.Ring == Tag && M.FadeDir >= 0) { ++Have; Taken.Add(M.RingAt); }
-	for (int32 Added = 0; Have < WantN && Added < 2; ++Added)
+	// (two more a call at most, eight tries: a member with no way to its place is passed over and another tried (v26: 123 ways refused
+	// round the doomsayer, one try a call, and his ring stood empty most of the time))
+	TSet<int32> Tried;
+	// (a place no member found a way to is not offered again (v27: 342 ways refused round the doomsayer: the place was never marked, so
+	// every try sent the next member to the same place, and his ring held 2 at most); forgotten after a minute, as the square changes)
+	if (Now >= RingBadReset24) { RingBad24.Reset(); RingBadReset24 = Now + 60.f; }
+	TArray<FVector>& Bad = RingBad24.FindOrAdd(Tag);
+	auto Refused = [&](const FVector& Q) { for (const FVector& B : Bad) if (FVector::Dist2D(B, Q) < 60.f) return true; return false; };
+	for (int32 Added = 0, Tries = 0; Have < WantN && Added < 2 && Tries < 8; ++Tries)
 	{
 		// (the nearest member at leisure within 30 m: whole, in no ring)
 		int32 Best = -1; float Bd = 3000.f;
 		for (int32 I = 0; I < Members.Num(); ++I)
 		{
 			const FRDCrowdMember24& M = Members[I];
-			if (M.Kind != 0 || M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4) continue;          // (PR 7's shoppers and passers have their own way)
+			if (M.Kind != 0 || M.Ring >= 0 || M.FadeDir != 0 || M.Fade < 1.f || M.State == 4 || Tried.Contains(I)) continue;          // (PR 7's shoppers and passers have their own way)
 			const float D = FVector::Dist2D(M.Pos, At);
 			if (D < Bd) { Bd = D; Best = I; }
 		}
 		if (Best < 0) break;
 		// (its place: round the front of what it watches (0, +-20 ... +-120 degrees), at the radius or 60 cm further, free ground, apart)
 		FVector P = FVector::ZeroVector; bool bFound = false;
-		for (int32 Pass = 0; Pass < 2 && !bFound; ++Pass)
-			for (int32 K = 0; K < 13 && !bFound; ++K)
+		// (then all round it and further out, to 7 m beyond the radius: one standing off the square's free ground, the doomsayer by the
+		// temple's steps (v24: his ring stayed empty), is watched from the nearest of it)
+		// (v29: the front band, then all round; a place is the goal the crowd's tile path takes (CrowdTilePath24's steps now match its
+		// pulling, so a free place a way reaches is found), the square's free tiles' middles last)
+		for (int32 Pass = 0; Pass < 9 && !bFound; ++Pass)
+			for (int32 K = 0; K < (Pass < 2 ? 13 : 18) && !bFound; ++K)
 			{
-				const float A = FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f;
-				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + Pass * 60.f);
-				if (!S->CrowdFree24(Q, 30.f)) continue;
+				const float A = Pass < 2 ? FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f : FaceYaw + K * 20.f;
+				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + (Pass < 2 ? Pass * 60.f : (Pass - 1) * 100.f));
+				if (!S->CrowdFree24(Q, 30.f) || Refused(Q)) continue;
 				bool bNear = false;
 				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
 				if (bNear) continue;
 				P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
 			}
-		if (!bFound) break;
+		// (none round it: the square's free tiles nearest it, within 15 m (v25: the doomsayer's ring stayed empty with 7 m of search))
+		if (!bFound)
+		{
+			// (the tile nearest the ring's radius, within 15 m)
+			float Bp = 1e9f;
+			for (const FVector& Q : PFree)
+			{
+				const float D = FVector::Dist2D(Q, At);
+				if (D > 1500.f || D < Radius * 0.6f || FMath::Abs(D - Radius) >= Bp) continue;
+				bool bNear = false;
+				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
+				if (bNear || Refused(Q) || !S->CrowdFree24(Q, 30.f)) continue;
+				Bp = FMath::Abs(D - Radius); P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
+			}
+		}
+		if (!bFound) { ++RingNone24; break; }
 		FRDCrowdMember24& M = Members[Best];
-		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { Taken.Add(P); continue; }
+		Tried.Add(Best);
+		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { ++RingNoWay24; Bad.Add(P); continue; }
 		M.Ring = Tag; M.RingAt = P; M.RingMid = At; M.bClap = bClap;
 		M.RingUntil = Now + FVector::Dist2D(M.Pos, P) / FMath::Max(M.Speed, 30.f) + FMath::Lerp(Secs.X, Secs.Y, Rand01(M, 0x60u));
-		Taken.Add(P); ++Have; ++Gathered24;
+		Taken.Add(P); ++Have; ++Gathered24; ++Added;
 	}
 	return Have;
 }

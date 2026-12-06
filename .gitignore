@@ -141,6 +141,9 @@ claude_ue5/SourceArt/list15/audio_items/
 # the squares' overheard lines voiced by Piper and the Windows voices (pipeline/blender_numpy/barks24.py), and converted
 claude_ue5/SourceArt/list24/audio_barks_raw/
 claude_ue5/SourceArt/list24/audio_barks/
+claude_ue5/SourceArt/list24/audio_square/
+claude_ue5/SourceArt/list24/audio_voices/
+claude_ue5/SourceArt/list24/voices_raw/
 
 # the FBX importer's unpacked textures (Tripo's, beside tripo_animals.py's FBX)
 *.fbm/
