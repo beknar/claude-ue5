@@ -16197,6 +16197,16 @@ def step_sound24():
         p_ = os.path.join(out, name + ".wav")
         diag = {"listener": str(g.describe_listener()), "sound_volume": g.get_editor_property("sound_volume"),
                 "user_volumes": [round(g.get_user_volume(i_), 2) for i_ in range(4)], "keep_playing": [bool(k_.is_playing()) for k_ in keep if k_]}
+        def heard_at():
+            import re as re_
+            m_ = re_.search(r"attenuation point \((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)", str(g.describe_listener()))
+            return V(float(m_.group(1)), float(m_.group(2)), float(m_.group(3))) if m_ else None
+        t0 = time.time()
+        while time.time() - t0 < 15.0:
+            hp_ = heard_at()
+            if hp_ is not None and dist2(hp_, G["pawn"].get_actor_location()) < 300.0: break
+            yield from rwait(0.25)
+        hp_ = heard_at(); diag["listener_to_her_cm"] = round(dist2(hp_, G["pawn"].get_actor_location())) if hp_ is not None else None
         playing = [str(x_) for x_ in g.get_playing_sounds24()]
         diag["playing_before_hush"] = playing[:20]; diag["playing_n"] = len(playing)
         diag["hushed"] = g.hush_other_sounds24(True, keep[0] if keep else None); yield from rwait(0.6)
@@ -16231,7 +16241,10 @@ def step_sound24():
         g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))          # (no hawker on its own while the bed and the bell are measured)
         res["sets"] = {k: k in vols for k in ("Town.Crowd24", "Town.Bell", "Town.Hammer24", "Town.Bark24", "Town.Laugh24", "Town.Argue24", "Town.Cart24", "Town.Hawk24.Food", "Heaven.Hawk24.Food")}
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
-        g.rebuild_square_life24(); g.rebuild_crowd24(); yield from crowd24_settle(crowd24_state().get("want", 0), 25.0); yield from rwait(3.0)
+        res["world_wait"] = yield from crowd24_world(300.0)
+        g.rebuild_square_life24(); g.rebuild_crowd24()
+        res["crowd_wait"] = yield from crowd24_ready(g.get_editor_property("crowd_counts24").y, 60.0)
+        yield from rwait(3.0)
         # ---- the bed: the crowd round her, then none
         # (the quiet loop that keeps the submix processed: one of the bed's own files at 1 %, the same in both readings)
         cw = g.get_editor_property("sounds").get(unreal.Name("Town.Crowd24"))
@@ -16282,7 +16295,8 @@ def step_sound24():
         res["forced_others"] = {w_: bool(g.force_square_life_sound24(w_)) for w_ in ("hammer", "cart", "bark", "laugh", "argue")}
         res["state"] = square_life24_sound()
         b, h, bl = res["bed"], res.get("hawk", {}), res["bell"]
-        conds = {"sets": all(res["sets"].values()), "recorded": not res.get("missing_recordings"), "bed_rise_3db": b["rise_db"] >= 3.0,
+        conds = {"sets": all(res["sets"].values()), "recorded": not res.get("missing_recordings"), "world_ticking": res.get("world_wait", {}).get("ok", False),
+                 "listener_at_her": all((r_.get("listener_to_her_cm") is not None and r_["listener_to_her_cm"] < 300) for r_ in res.get("recordings", {}).values()), "bed_rise_3db": b["rise_db"] >= 3.0,
                  "bed_members_near": (b["near_on"] or 0) > 0, "bed_off_target_0": b["target_off"] == 0, "hawk_fired": bool(h.get("fired")),
                  "hawk_rise_8db": h.get("rise_db", 0) >= 8.0, "hawks_30s_2": res.get("hawks_30s", 0) >= 2, "bell_fired": bool(bl["fired"]),
                  "bell_rise_8db": bl["rise_db"] >= 8.0, "others_played": all(res["forced_others"].values())}
