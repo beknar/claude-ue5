@@ -1662,8 +1662,11 @@ void ARDSquare24::TickDoom(float Dt)
 	bDoomOn = true;
 	if (T >= NextDoomGather)
 	{
-		NextDoomGather = T + 4.f;
-		G->Crowd24->Gather24(RDE24DoomTag, FVector(Pa.X, Pa.Y, Ground(Pa).Z), P->GetActorRotation().Yaw, 260.f, 5, G->RingSecs24, false);
+		// (his listeners stay 25 to 45 s at least, gathered every 2 s: a sermon's crowd, not a passing glance; the performers' rings keep
+		// RingSecs24 (v28: at the test's 6 to 10 s, and with the ways to his places slower, 3 never stood at once))
+		NextDoomGather = T + 2.f;
+		const FVector2D Secs(FMath::Max(G->RingSecs24.X, 25.f), FMath::Max(G->RingSecs24.Y, 45.f));
+		G->Crowd24->Gather24(RDE24DoomTag, FVector(Pa.X, Pa.Y, Ground(Pa).Z), P->GetActorRotation().Yaw, 260.f, 6, Secs, false);
 	}
 	if (T >= NextSermon)
 	{

@@ -16084,7 +16084,7 @@ def step_events24():
         # ---- the doomsayer: his ring and a heckler (when the town has him in the square)
         # (the most standing round him over the window, not the last reading: they come and go on the ring's 6 to 10 s here)
         t0 = time.time(); doom = {}; most = 0
-        while time.time() - t0 < 45.0:
+        while time.time() - t0 < 75.0:          # (listeners walk up to 30 m to him)
             yield from rwait(1.0)
             doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
             if doom.get("heckles", 0) >= 1 and most >= 3: break

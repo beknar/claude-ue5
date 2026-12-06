@@ -313,11 +313,13 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 		FVector P = FVector::ZeroVector; bool bFound = false;
 		// (then all round it and further out, to 7 m beyond the radius: one standing off the square's free ground, the doomsayer by the
 		// temple's steps (v24: his ring stayed empty), is watched from the nearest of it)
-		for (int32 Pass = 0; Pass < 9 && !bFound; ++Pass)
-			for (int32 K = 0; K < (Pass < 2 ? 13 : 18) && !bFound; ++K)
+		// (v28: only the front band is searched off the tiles; past it the square's free tiles' middles, which the crowd's tile paths end on:
+		// a point off them beside a stand or a wall was free but often had no way to it (40 to 342 ways refused round the doomsayer))
+		for (int32 Pass = 0; Pass < 2 && !bFound; ++Pass)
+			for (int32 K = 0; K < 13 && !bFound; ++K)
 			{
-				const float A = Pass < 2 ? FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f : FaceYaw + K * 20.f;
-				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + (Pass < 2 ? Pass * 60.f : (Pass - 1) * 100.f));
+				const float A = FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f;
+				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + Pass * 60.f);
 				if (!S->CrowdFree24(Q, 30.f) || Refused(Q)) continue;
 				bool bNear = false;
 				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
@@ -327,15 +329,16 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 		// (none round it: the square's free tiles nearest it, within 15 m (v25: the doomsayer's ring stayed empty with 7 m of search))
 		if (!bFound)
 		{
-			float Bp = 1500.f;
+			// (the tile nearest the ring's radius, within 15 m)
+			float Bp = 1e9f;
 			for (const FVector& Q : PFree)
 			{
 				const float D = FVector::Dist2D(Q, At);
-				if (D >= Bp || D < Radius * 0.6f) continue;
+				if (D > 1500.f || D < Radius * 0.6f || FMath::Abs(D - Radius) >= Bp) continue;
 				bool bNear = false;
 				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
 				if (bNear || Refused(Q) || !S->CrowdFree24(Q, 30.f)) continue;
-				Bp = D; P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
+				Bp = FMath::Abs(D - Radius); P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
 			}
 		}
 		if (!bFound) { ++RingNone24; break; }
