@@ -100,7 +100,9 @@ FTransform ARDSection::ShopFurnish21(int32 BI)
 	for (int32 X = B.Min.X; X < B.Max.X; ++X)
 		for (int32 Y = B.Min.Y; Y < B.Max.Y; ++Y)
 		{
-			if ((X + Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, GyYaw, 0), TileWorld(FIntPoint(X, Y), Ceil)), true);
+			// (the list of 2026-12-05, PR 5: none over a lift's core, which its car rides up through (rd.HvLift24))
+			extern bool RDHvLift24On();
+			if ((X + Y) % 2 == 0 && !(RDHvLift24On() && InCore20(TileWorld(FIntPoint(X, Y), 0.f)))) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, GyYaw, 0), TileWorld(FIntPoint(X, Y), Ceil)), true);
 			if ((X - B.Min.X) % 2 == 1 && (Y - B.Min.Y) % 2 == 1) AddLight(TileWorld(FIntPoint(X, Y), FMath::Min(Ceil - 40.f, 260.f)), FLinearColor(0.96f, 0.97f, 1.f), 70.f, 700.f, false, 0.f);
 		}
 	Shops21.Add(FString::Printf(TEXT("shop|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f"), BI, Kind, Gondolas, Ck.X, Ck.Y, C0.X, C0.Y, C1.X, C1.Y,

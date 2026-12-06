@@ -753,6 +753,30 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward2") int32 BlockedHits = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward2") float LastShieldShare = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Mistward2") float LastShieldWear = 0.f;
+	/** the list of 2026-12-05, PR 3 (RDList24c.cpp): the two-handed guard. Her drawn weapon a two-handed sword (its type), not a
+	 *  spell, no torch in her hand */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsTwoHandDrawn24() const;
+	/** she could guard with it now (rd.Block2H24, a hero of BlockHeroes2H, a two-handed sword drawn, no shield in her hand) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool CanGuard2H24() const;
+	/** the block under way is the two-handed guard (tests) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsGuard2H24() const { return bBlocking && bGuard2H24; }
+	/** blows guarded with the sword, the share and what the guard took of the last, the sword's wear it cost (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 GuardBlows24 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardShare24 = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardTook24 = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardWear24 = 0.f;
+	/** what she blocks with, for her lines: "shield" or "guard" */
+	FString BlockWord24() const { return bBlocking && bGuard2H24 ? FString(TEXT("guard")) : FString(TEXT("shield")); }
+private:
+	bool bGuard2H24 = false;
+	float GuardWearCarry24 = 0.f;
+	/** she may block now with what she holds: a shield of BlockHeroes' or the two-handed guard */
+	bool CanBlockNow24() const;
+	/** the guard's share off a blow (ApplyDamage, after her armour), the sword's wear */
+	void GuardBlow24(float& Amount);
+	/** her AnimBP's bool Block2H set (false when it has none) */
+	bool SetAnimBlock2H24(bool bOn);
+public:
 	/** a slash put on a weapon of hers (her list's Index), the one there before back in her pack (false: not hers to put on) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Mistward2") bool ApplySlash(FName Slash, int32 Index);
 	/** the slash on a weapon taken off, back into her pack */
@@ -1032,6 +1056,37 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List14") bool IsMessageLogOpen() const { return bMessageLogOpen; }
 	/** the attack button's use of an item made ready on the quick bar: true when it took the press (no blow then) */
 	bool QuickItemAttack(const class APlayerController* PC);
+	// ---- the list of 2026-12-05, PR 2: the quick bar and the anvil (RDList24b.cpp; rd.QuickBar24, rd.QuickCursor24)
+	/** the bar's slot of the copy a weapon of her list is (the one its slot draws), -1: not on the bar (or rd.QuickBar24 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 QuickSlotOfWeapon24(int32 Index) const;
+	/** the bar's slot of an item ("#<item>"), -1: not on it (or rd.QuickBar24 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 QuickSlotOfItem24(FName Item) const;
+	/** an anvil line's code ("w<index>", "g<item>", "i<item>") on the quick bar: the slot that keeps it from breaking down, -1 none
+	 *  (a gear stack with spares: -1 until its last copy, the bar's) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCraftBarSlot24(const FString& Code) const;
+	/** the bar's slot of an anvil line's thing whatever its spares (the HUD's note on a stack whose last copy is the bar's) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCraftBarSlotAny24(const FString& Code) const;
+	/** an entry of the bar ("<weapon>", "@<ability>", "#<item>") taken off it and kept off (the inventory's Delete, Backspace or R3);
+	 *  slot one's weapon refused (rd.SlotOne22); false: not on the bar, or refused */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool RemoveQuickEntry24(FName Entry);
+	/** for the tests: a thing sold as a store sells it ("w:<weapon index>" or "i:<item>"), wherever she is (the generator's TownSell) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool DebugSell24(const FString& Ref);
+	/** the slot the D-pad chose (rd.QuickCursor24): drawn or used by the attack button; -1: none (the drawn weapon's) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetQuickChosen24() const { return QuickChosenValid24() ? QuickChosen24 : -1; }
+	/** weapons drawn by the attack button from the bar's chosen slot (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 QuickDrawnByAttack24 = 0;
+	/** break-downs refused because the thing is on the bar (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 QuickBreakRefused24 = 0;
+	/** a thing gone from her for good (broken down, sold): its entry off the bar and its home slot forgotten, once none is left */
+	void LeftForGood24(FName Entry);
+	/** the refusal's words for a thing on the bar ("" when it may go) */
+	FString QuickBreakRefusal24(const FString& Code) const;
+	/** the attack button's use of the bar's chosen slot (rd.QuickCursor24): true when it took the press (no blow then) */
+	bool QuickChosenAttack24(const class APlayerController* PC, bool bOldLayout);
+	/** the D-pad's step of the bar's cursor (rd.QuickCursor24) */
+	void CycleQuickCursor24(int32 Step);
+	bool QuickChosenValid24() const;
+	int32 QuickChosen24 = -1;
 	/** the list of 2026-11-16 (item 6): her held weapons, shield, torch and loaded bolt hidden while she rides, shown again after */
 	void SetRideHands(bool bRiding);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List14") bool AreRideHandsEmpty() const;
@@ -1257,3 +1312,8 @@ private:
 	void SpellPierce(FBolt& B, ARDMonster* Mo, const FVector& At);
 	void StopCharge();
 };
+
+/** the list of 2026-12-05, PR 2 (RDList24b.cpp): rd.QuickBar24 (nothing on the bar broken down, items' slot tags, the remove key, a
+ *  thing gone for good off the bar) and rd.QuickCursor24 (the D-pad moves a cursor; the attack button draws or uses) */
+bool RDQuickBar24();
+bool RDQuickCursor24();

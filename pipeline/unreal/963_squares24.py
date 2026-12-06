@@ -20,8 +20,17 @@
         is said (the clip did not play: the far band then shows the reference pose)) once per body (/Game/RandomDungeon/Crowd24/Poses/
         SM_C24_<crc>_<pose>; "rebake" makes them again); every look's masters' shading models and blend modes listed (subsurface, translucent
         hair cards: said). Then: 962 fade (the faded copies for the new bodies' masters: 962 reads crowd24.json), 962 fadecheck, 869.
-    963_squares24.py lineup <dir>     every crowd look pictured in its base colour, eight a picture in a row (c24_<batch>.png) and a line each
-        in the report naming the looks left to right, on the scratch level (saved empty after).
+        Left out (said in the report and kept in crowd24.json's "excluded"): any body whose mesh, part, def name or title names a prisoner,
+        captive, slave, chains or shackles (o24's lineup sheet 13: a shackled body among a city's own), and a city's own def whose role is no
+        ordinary townsperson (only Townsfolk, Child, Refugee, Mourner, Pilgrim, Monk, Beggar, Worker, Sailor, Dockhand, Fisher are taken: no
+        guards, soldiers, keepers, priests, the town's named people).
+    963_squares24.py lineup <dir>     stages every crowd look on the scratch level (rows of eight, in base colour) and captures the whole lot
+        once, so their materials' shaders are asked for; nothing is written but a warm-up picture. o24's sheets were all the engine's grey
+        checker: shot in the same call, the shaders had not compiled (900's lesson).
+    963_squares24.py lineupshoot <dir> [stream]   a later call: each row pictured alone (c24_<row>.png, a line each in the report naming
+        the looks left to right) with r.TextureStreaming 0 (full mips; "stream" keeps streaming on, if memory is short), then the staged
+        bodies taken away and the scratch level saved empty. If a sheet is still grey checkers, run lineupshoot again after a while (the
+        bodies stay staged until a lineupshoot ends).
 Run on the editor with any level open (it opens brokenspire and the scratch level)."""
 import unreal, sys, os, json, math, gc, re, zlib
 
@@ -69,8 +78,9 @@ def folder(p):
 def generator():
     w = ues.get_editor_world()
     if not w.get_path_name().startswith(MAP + "."):
-        if SCRATCH in w.get_path_name(): les.load_level(MAP, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
-        else: les.load_level(MAP)
+        # (5.9's load_level takes no unsaved-changes policy: the scratch level, left empty, is saved first so the load is not refused)
+        if SCRATCH in w.get_path_name(): les.save_current_level()
+        les.load_level(MAP)
         unreal.SystemLibrary.execute_console_command(None, "obj gc")
     w = ues.get_editor_world(); assert w.get_path_name().startswith(MAP + "."), w.get_path_name()
     return next(a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.RDDungeonGenerator))
@@ -103,6 +113,7 @@ def read_defs():
         except Exception:
             talk = None
         out.append({"name": str(d.get_editor_property("name")), "town": str(d.get_editor_property("town")), "role": str(d.get_editor_property("role")).split(".")[-1],
+                    "title": str(d.get_editor_property("title")),
                     "mesh": apath(m), "skel": apath(m.get_editor_property("skeleton")), "parts": [apath(p) for p in d.get_editor_property("parts") if p],
                     "swaps": [{"part": int(s.get_editor_property("part")), "slot": int(s.get_editor_property("slot")), "material": apath(s.get_editor_property("material"))}
                               for s in d.get_editor_property("material_swaps") if s.get_editor_property("material")],
@@ -121,7 +132,7 @@ def clips_for(mesh_path, defs):
     if not same: same = [d for d in defs if d["skel"] == sk and d["idle"] and d["walk"]]
     why = "its own def" if same and same[0]["mesh"] == mesh_path else "a def on its skeleton"
     if not same:
-        same = [d for d in defs if d["role"] == "TRADER" and not d["town"] and d["idle"] and d["walk"]]; why = "the town's trader"
+        same = [d for d in defs if role_name(d["role"]) == "TRADER" and not d["town"] and d["idle"] and d["walk"]]; why = "the town's trader"
     if not same: return None, "no def"
     # (the one that talks first)
     same.sort(key=lambda d: 0 if d["talk"] else 1)
@@ -208,11 +219,34 @@ def medieval_looks(defs):
     return looks
 
 
+EXCLUDED = []
+BAD_WORDS = ("prisoner", "captive", "slave", "chain", "shackle", "manacle", "fetter", "jail", "gaol")
+ORDINARY = {"TOWNSFOLK", "CHILD", "REFUGEE", "MOURNER", "PILGRIM", "MONK", "BEGGAR", "WORKER", "SAILOR", "DOCKHAND", "FISHER"}
+
+
+def role_name(r):
+    return re.sub(r"[^A-Z_]", "", str(r).split(".")[-1].split(":")[0].upper())
+
+
+def bad_body(lk, d=None):
+    """a body that is no free townsperson: a prisoner's, a captive's, a chained one (by its mesh's, parts' and def's names)"""
+    names = [lk.get("mesh") or ""] + list(lk.get("parts") or [])
+    if d: names += [d.get("name", ""), d.get("title", "")]
+    low = " ".join(names).lower()
+    return next((w for w in BAD_WORDS if w in low), None)
+
+
 def city_def_looks(defs, city, weight):
-    """a city's own townsfolk bodies as looks (as their defs wear them)"""
+    """a city's own townsfolk bodies as looks (as their defs wear them): ordinary townspeople only, none in chains"""
     out = []; seen = set()
     for d in defs:
         if d["town"] != city: continue
+        rn = role_name(d["role"])
+        if rn not in ORDINARY:
+            EXCLUDED.append({"city": city, "def": d["name"], "title": d.get("title", ""), "mesh": d["mesh"], "why": f"role {rn}"}); continue
+        w_ = bad_body({"mesh": d["mesh"], "parts": d["parts"]}, d)
+        if w_:
+            EXCLUDED.append({"city": city, "def": d["name"], "title": d.get("title", ""), "mesh": d["mesh"], "why": f"names '{w_}'"}); continue
         key = (d["mesh"], tuple(d["parts"]), tuple((s["part"], s["slot"], s["material"]) for s in d["swaps"]))
         if key in seen: continue
         seen.add(key)
@@ -365,6 +399,15 @@ def crowd():
         REPORT.append(f"crowd: {city}: {len(own)} of its own townsfolk bodies (x3) with the hundred in its tints")
         looks += own
     looks += heaven_looks(defs)
+    # (no body in chains in any city's crowd, whatever its source)
+    keep_ = []
+    for lk in looks:
+        w_ = bad_body(lk, lk.get("def"))
+        if w_: EXCLUDED.append({"look": lk["name"], "source": lk.get("source"), "mesh": lk["mesh"], "why": f"names '{w_}'"}); continue
+        keep_.append(lk)
+    looks = keep_
+    for e in EXCLUDED: REPORT.append(f"crowd: left out {e}")
+    REPORT.append(f"crowd: {len(EXCLUDED)} bodies left out (no ordinary townsperson, or in chains)")
     # (each look's clips and stance)
     kept = []
     for lk in looks:
@@ -430,60 +473,107 @@ def crowd():
     for lk in looks: lk.pop("def", None)
     with open(OUT_JSON, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"_about": "963 squares24 crowd: the squares' crowd's looks (the list of 2026-12-05, PR 6): body, parts, dyes, the cities' weights, "
-                             "clips, the pre-posed copies, their masters' shading", "compatible_made": COMPAT, "looks": looks}, f, indent=1)
+                             "clips, the pre-posed copies, their masters' shading", "compatible_made": COMPAT, "excluded": EXCLUDED, "looks": looks}, f, indent=1)
     if COMPAT: REPORT.append(f"crowd: skeletons made compatible: {COMPAT}")
     REPORT.append(f"crowd: -> {OUT_JSON}; now 962 fade (the faded copies of the new bodies' masters), 962 fadecheck, then 869")
 
 
-# ================================================================================================ lineup
+# ================================================================================================ lineup (two calls)
+LINEUP_TAG = "C24LU"
+
+
+def lineup_actors():
+    """the staged bodies by row: {row: [actor, ...]} (their labels C24LU_<row>_<i>[_p<k>])"""
+    rows = {}
+    for a in eas.get_all_level_actors():
+        lb = a.get_actor_label()
+        if lb.startswith(LINEUP_TAG + "_"): rows.setdefault(int(lb.split("_")[1]), []).append(a)
+    return rows
+
+
 def lineup():
+    """stage every look (rows of eight, 400 cm apart) and capture them all once: the shaders asked for, to be compiled before lineupshoot"""
     out = PICS; assert out, "963 lineup <dir>"
     os.makedirs(out, exist_ok=True)
     L = json.load(open(OUT_JSON, encoding="utf-8"))["looks"]
     on_scratch()
+    for rows in lineup_actors().values():
+        for a in rows: eas.destroy_actor(a)
     world = ues.get_editor_world()
+    for b0 in range(0, len(L), 8):
+        row = b0 // 8
+        for i, lk in enumerate(L[b0:b0 + 8]):
+            at = O + unreal.Vector((i - 3.5) * 95.0, -row * 400.0, 0.0)
+            a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, at, unreal.Rotator(0, 0, 0)); a.set_actor_label(f"{LINEUP_TAG}_{row}_{i}")
+            body = a.skeletal_mesh_component; body.set_skinned_asset_and_update(unreal.load_asset(lk["mesh"]))
+            comps = []
+            for k, pp in enumerate(lk["parts"]):
+                pa = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, at, unreal.Rotator(0, 0, 0)); pa.set_actor_label(f"{LINEUP_TAG}_{row}_{i}_p{k}")
+                pa.skeletal_mesh_component.set_skinned_asset_and_update(unreal.load_asset(pp)); comps.append(pa.skeletal_mesh_component)
+            for sw in lk["swaps"]:
+                c = body if sw["part"] < 0 else comps[sw["part"]] if sw["part"] < len(comps) else None
+                if c: c.set_material(sw["slot"], unreal.load_asset(sw["material"]))
+    # (each row captured once, small, from where lineupshoot will stand: every material drawn, its shaders queued)
+    rows = (len(L) + 7) // 8
+    staged = lineup_actors()
+    for row in sorted(staged):
+        cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, O + unreal.Vector(0.0, -row * 400.0 + 560.0, 95.0), unreal.Rotator(roll=0, pitch=0.0, yaw=-90.0))
+        try:
+            comp = cam.capture_component2d
+            rt = unreal.RenderingLibrary.create_render_target2d(world, 400, 140, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+            comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
+            comp.fov_angle = 70.0; comp.capture_every_frame = False; comp.capture_on_movement = False
+            comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
+            for x in staged[row]: comp.show_only_actor_components(x)
+            comp.capture_scene()
+            if row == 0: unreal.RenderingLibrary.export_render_target(world, rt, out, "c24_warmup.png")
+        finally:
+            eas.destroy_actor(cam)
+    REPORT.append(f"lineup: {len(L)} looks staged in {rows} rows on the scratch level (not saved); now, after the shaders compile (a minute or more), "
+                  f"963 lineupshoot {out}")
+
+
+def lineupshoot():
+    out = PICS; assert out, "963 lineupshoot <dir>"
+    os.makedirs(out, exist_ok=True)
+    L = json.load(open(OUT_JSON, encoding="utf-8"))["looks"]
+    world = ues.get_editor_world()
+    assert SCRATCH in world.get_path_name(), "963 lineupshoot: run 963 lineup first (the scratch level is not open)"
+    rows = lineup_actors()
+    assert rows, "963 lineupshoot: nothing staged (run 963 lineup first)"
+    stream = "stream" in sys.argv[3:] or "stream" in ARGS
+    if not stream: unreal.SystemLibrary.execute_console_command(world, "r.TextureStreaming 0")
     try:
-        for b0 in range(0, len(L), 8):
-            batch = L[b0:b0 + 8]
-            acts = []
+        for row in sorted(rows):
+            acts = rows[row]
+            # (the row runs along X; the NPC packs' bodies face +Y: the camera at +Y looking back (953's front), +X to its right)
+            cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, O + unreal.Vector(0.0, -row * 400.0 + 560.0, 95.0), unreal.Rotator(roll=0, pitch=0.0, yaw=-90.0))
             try:
-                for i, lk in enumerate(batch):
-                    at = O + unreal.Vector((i - (len(batch) - 1) * 0.5) * 95.0, 0.0, 0.0)
-                    a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, at, unreal.Rotator(0, 0, 0)); acts.append(a)
-                    body = a.skeletal_mesh_component; body.set_skinned_asset_and_update(unreal.load_asset(lk["mesh"]))
-                    comps = []
-                    for pp in lk["parts"]:
-                        pa = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, at, unreal.Rotator(0, 0, 0)); acts.append(pa)
-                        pa.skeletal_mesh_component.set_skinned_asset_and_update(unreal.load_asset(pp)); comps.append(pa.skeletal_mesh_component)
-                    for sw in lk["swaps"]:
-                        c = body if sw["part"] < 0 else comps[sw["part"]] if sw["part"] < len(comps) else None
-                        if c: c.set_material(sw["slot"], unreal.load_asset(sw["material"]))
-                # (the NPC packs' bodies face +Y: the camera at +Y looking back, far enough for eight)
-                # (the row runs along X; the NPC packs' bodies face +Y: the camera at +Y looking back (953's front), +X to its right)
-                cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, O + unreal.Vector(0.0, 560.0, 95.0), unreal.Rotator(roll=0, pitch=0.0, yaw=-90.0))
-                try:
-                    comp = cam.capture_component2d
-                    rt = unreal.RenderingLibrary.create_render_target2d(world, 1600, 560, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
-                    comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
-                    comp.fov_angle = 70.0; comp.capture_every_frame = False; comp.capture_on_movement = False
-                    comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
-                    for x in acts: comp.show_only_actor_components(x)
-                    for _ in range(3): comp.capture_scene()
-                    unreal.RenderingLibrary.export_render_target(world, rt, out, f"c24_{b0 // 8:02d}.png")
-                finally:
-                    eas.destroy_actor(cam)
-                REPORT.append(f"lineup: c24_{b0 // 8:02d}.png (left to right as seen): " + ", ".join(f"{lk['name']} ({'/'.join(c for c in lk['colours'] if c) or 'as worn'})" for lk in batch))
+                comp = cam.capture_component2d
+                rt = unreal.RenderingLibrary.create_render_target2d(world, 1600, 560, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+                comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
+                comp.fov_angle = 70.0; comp.capture_every_frame = False; comp.capture_on_movement = False
+                comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
+                for x in acts: comp.show_only_actor_components(x)
+                for _ in range(3): comp.capture_scene()
+                unreal.RenderingLibrary.export_render_target(world, rt, out, f"c24_{row:02d}.png")
             finally:
-                for x in acts: eas.destroy_actor(x)
+                eas.destroy_actor(cam)
+            batch = L[row * 8:row * 8 + 8]
+            REPORT.append(f"lineup: c24_{row:02d}.png (left to right as seen): " + ", ".join(f"{lk['name']} ({'/'.join(c for c in lk['colours'] if c) or 'as worn'})" for lk in batch))
     finally:
-        scratch_done()
-    REPORT.append(f"lineup: {len(L)} looks pictured into {out}")
+        if not stream: unreal.SystemLibrary.execute_console_command(world, "r.TextureStreaming 1")
+    for acts in lineup_actors().values():
+        for a in acts: eas.destroy_actor(a)
+    scratch_done()
+    REPORT.append(f"lineupshoot: {len(rows)} sheets into {out} (texture streaming {'on' if stream else 'off'} while shooting); the staged bodies taken away")
 
 
 try:
     for part in ARGS:
         if part == "crowd": crowd()
         elif part == "lineup": lineup()
+        elif part == "lineupshoot": lineupshoot()
         elif part == "rebake": pass
         else: REPORT.append(f"963: no part {part}")
 finally:

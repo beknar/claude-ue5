@@ -57,15 +57,20 @@ bool URDCombatComponent::QuickItemAttack(const APlayerController* PC)
 	// (the D-pad) is used by the attack button, in every hero's controls; the press that used it makes no blow until let go)
 	// (the attack keys only: a spell key still casts with an item ready (PR #78's review: the casters' spells were held too); an
 	// item ready with none left, or whose use is refused, is no longer ready, so the attack strikes again)
-	if (!PC || !Generator || !Generator->bQuickUse14) return false;
+	// (the list of 2026-12-05, PR 2: an ability made ready on the bar under these controls is made by the attack button too, as the HUD
+	// says ("the attack button makes it"); it fell to a blow before (rd.QuickBar24))
+	if (!PC || !Generator) return false;
+	const bool bReadyAb24 = RDQuickBar24() && !ReadyAbility.IsNone() && IsAbility(ReadyAbility);
+	if (!Generator->bQuickUse14 && !bReadyAb24) return false;
 	const bool bAtkDown = PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder);
 	if (!bAtkDown) bAbilityPressHeld = false;
-	if (!ReadyAbility.IsNone() && IsQuickItem(ReadyAbility))
+	if (!ReadyAbility.IsNone() && ((Generator->bQuickUse14 && IsQuickItem(ReadyAbility)) || bReadyAb24))
 	{
-		if (GetItemCount(QuickItemOf(ReadyAbility)) <= 0) { ReadyAbility = NAME_None; return bAbilityPressHeld; }
+		if (IsQuickItem(ReadyAbility) && GetItemCount(QuickItemOf(ReadyAbility)) <= 0) { ReadyAbility = NAME_None; return bAbilityPressHeld; }
 		if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder))
 		{
-			if (!UseAbility(ReadyAbility)) ReadyAbility = NAME_None;
+			// (an item refused is no longer ready; an ability refused (still in a move) stays ready for the next press, as the Rogue's)
+			if (!UseAbility(ReadyAbility) && IsQuickItem(ReadyAbility)) ReadyAbility = NAME_None;
 			bAbilityPressHeld = true;
 		}
 		return true;
