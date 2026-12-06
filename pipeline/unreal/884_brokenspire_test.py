@@ -16147,7 +16147,7 @@ def step_animals24():
     step_result("animals24", ok and "error" not in res, **res)
 
 
-SQL24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant"]
+SQL24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant", "bx", "by", "bz"]
 
 
 def square_life24_sound():
@@ -16259,8 +16259,15 @@ def step_sound24():
             n0 = square_life24_sound().get("hawks", 0); yield from rwait(30.0); res["hawks_30s"] = square_life24_sound().get("hawks", 0) - n0
             g.set_editor_property("hawk_every24", unreal.Vector2D(600.0, 900.0))
         # ---- the bell, forced
-        only(("Town.Bell",)); yield from rwait(1.0)
+        # (as the hawker: the fires' loops off and she 3 m from the bell (v28: its 7.1 dB over a -26.8 dB floor at the hawker's stand))
+        only(("Town.Bell",)); sb_ = square_life24_sound(); fvb = g.get_editor_property("fire_loop_voices"); g.set_editor_property("fire_loop_voices", 0)
+        bx, by_ = float(sb_.get("bx", sq.x)), float(sb_.get("by", sq.y))
+        d_ = V(sq.x - bx, sq.y - by_, 0); n_ = math.hypot(d_.x, d_.y) or 1.0
+        if n_ < 50.0: d_ = V(1.0, 0.0, 0.0); n_ = 1.0
+        put(V(bx + d_.x / n_ * 300.0, by_ + d_.y / n_ * 300.0, 0), yaw=math.degrees(math.atan2(-d_.y, -d_.x)), z=0.0); stop21(); yield from rwait(4.0)
         w_b, fired_b = yield from rec("bell", 4.0, "bell", 1.0)
+        g.set_editor_property("fire_loop_voices", fvb)
+        res["bell_stand_cm"] = round(dist2(V(bx, by_, 0), G["pawn"].get_actor_location()))
         base_b = med(w_b[:8]); peak_b = max(w_b[10:]) if len(w_b) > 10 else -120.0
         res["bell"] = {"fired": fired_b, "db_before": base_b, "db_peak": peak_b, "rise_db": round(peak_b - base_b, 1)}
         # ---- the others played (counted, not measured): hammer, cart, bark, laugh, argue

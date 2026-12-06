@@ -128,6 +128,8 @@ public:
 	float LaidShare = -1.f; int32 Lays = 0;
 	/** the town's round (TownRound24) it was laid on, and when (game s) */
 	int64 LaidRound = -1; float LaidAt = 0.f;
+	/** real seconds: the next slow pass, the last laying */
+	double SlowAt = 0.0, LaidReal = -100.0;
 
 private:
 	float SlowClock = 0.f;

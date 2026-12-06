@@ -671,6 +671,7 @@ void ARDSquareLife24::LayClutter()
 			return (Cr(A, B, C) * Cr(A, B, D) < 0.f) && (Cr(C, D, A) * Cr(C, D, B) < 0.f);
 		};
 		struct FLineKind { const TCHAR* Name; int32 Count; float MinL, MaxL, Z, Sag; };
+		const TArray<FName> Pole = Variants(TEXT("Post"));
 		const FLineKind LKs[2] = { { TEXT("Bunting"), 4, 900.f, 5000.f, 430.f, 0.03f }, { TEXT("Laundry"), 3, 350.f, 1200.f, 360.f, 0.07f } };
 		int32 LineNo = 0;
 		for (const FLineKind& K : LKs)
@@ -737,6 +738,56 @@ void ARDSquareLife24::LayClutter()
 					}
 				}
 		}
+
+		// ---- bunting on poles where the walls gave too few lines (v28: none of Brokenspire's walls faced another within reach and in sight): two
+		// poles on the square's open ground 8 to 16 m apart, off everything a solid piece keeps off, the line between their tops traced clear
+		if (bRope && Pens.Num() > 0 && Pole.Num() > 0 && Lines.Num() < 2)
+		{
+			const FVector Lo = S->LocalToWorld(S->TownSquare.Min), Hi = S->LocalToWorld(S->TownSquare.Max - FIntPoint(1, 1));
+			const FRDPiece* Pp = G->Piece(Pole[0]);
+			const float PoleH = 420.f, Zs = PoleH / FMath::Max(Pp ? (float)Pp->Size.Z : 110.f, 1.f);
+			auto FreePole = [&](FVector& Out) -> bool
+			{
+				for (int32 Tr = 0; Tr < 30; ++Tr)
+				{
+					const FVector P = Ground(FVector(FMath::Lerp(Lo.X, Hi.X, U()), FMath::Lerp(Lo.Y, Hi.Y, U()), 0.f));
+					if (!S->Clutter24Why(P, 40.f, false).IsEmpty() || !OffOthers(P, 40.f).IsEmpty() || !ApartFrom(P, 40.f, false)) continue;
+					if (!Clear3D(P + FVector(0, 0, PoleH * 0.5f + 8.f), FVector(15.f, 15.f, PoleH * 0.5f - 6.f))) continue;
+					Out = P; return true;
+				}
+				return false;
+			};
+			for (int32 Tr = 0; Tr < 25 && Lines.Num() < 2; ++Tr)
+			{
+				FVector A, B;
+				if (!FreePole(A) || !FreePole(B)) { Refuse(TEXT("poles: no ground")); continue; }
+				const float L = FVector::Dist2D(A, B);
+				if (L < 800.f || L > 1600.f) { ++RefusedWhy.FindOrAdd(TEXT("poles: out of reach")); continue; }
+				const FVector Pa = A + FVector(0, 0, PoleH - 15.f), Pb = B + FVector(0, 0, PoleH - 15.f);
+				bool bBad = false;
+				for (const TPair<FVector, FVector>& Ln : Lines) if (Crosses(Pa, Pb, Ln.Key, Ln.Value)) bBad = true;
+				const float Sag = 0.05f * L;
+				auto Pt = [&](float Tt) { return FMath::Lerp(Pa, Pb, Tt) - FVector(0, 0, Sag * 4.f * Tt * (1.f - Tt)); };
+				FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDSquareLife24Pole), true, this);
+				for (int32 J = 0; J < 4 && !bBad; ++J) { FHitResult H; if (W->LineTraceSingleByChannel(H, Pt(0.05f + 0.9f * J / 4.f), Pt(0.05f + 0.9f * (J + 1) / 4.f), ECC_Visibility, Qp)) bBad = true; }
+				if (bBad) { Refuse(TEXT("poles: the line meets something")); continue; }
+				Lines.Add(TPair<FVector, FVector>(Pa, Pb)); ++LineNo;
+				const int32 Grp = Want.Num();
+				const FName Kind(TEXT("Bunting"));
+				const int32 Segs = FMath::Max(4, FMath::CeilToInt(L / 120.f));
+				for (int32 J = 0; J < Segs; ++J)
+				{
+					const FVector P0 = Pt((float)J / Segs), P1 = Pt((float)(J + 1) / Segs);
+					AddWant(Kind, Rope, P0, (P1 - P0).Rotation(), FVector(FVector::Dist(P0, P1) / 100.f, 1.f, 1.f), 0.f, 4, false, 0.f, false, Grp);
+				}
+				const float LineYaw = RDJ24Yaw(Pb - Pa);
+				const int32 Np = FMath::FloorToInt(L / 40.f);
+				for (int32 J = 1; J < Np; ++J)
+					AddWant(Kind, Pens[(J + LineNo) % Pens.Num()], Pt((float)J / Np) - FVector(0, 0, 1.f), FRotator(0.f, LineYaw, 0.f), FVector(1.f), 0.f, 4, false, 0.f, false, Grp);
+				// (the poles themselves: the goat's post's piece, stretched to 4.2 m (built turned: its Adjust the identity), with a footprint)
+				for (const FVector& Q : { A, B }) AddWant(TEXT("Pole"), Pole[0], Q, FRotator::ZeroRotator, FVector(1.f, 1.f, Zs), 12.f, 0, true, PoleH, false, Grp);
+			}
+		}
 	}
 
 	// ---- kept by the share (a group with its first: a crate's top, a heap of dung, a line's parts, a stand's leaves), then laid
@@ -747,6 +798,18 @@ void ARDSquareLife24::LayClutter()
 		const int32 Grp = Wn.Group >= 0 ? Wn.Group : I;
 		if (Grp != I) continue;
 		if (!Wn.bKeepAlways && RDJ24Unit(RDJ24Hash(TownSeed ^ 0xC1u, (uint32)I * 7919u + 13u)) >= Share) DropGroup.Add(I);
+	}
+	if (Share < 0.999f && DropGroup.Num() == 0)
+	{
+		int32 Best = -1; float Bu = -1.f;
+		for (int32 I = 0; I < Want.Num(); ++I)
+		{
+			const FWant& Wn = Want[I];
+			if ((Wn.Group >= 0 && Wn.Group != I) || Wn.bKeepAlways) continue;
+			const float Uu = RDJ24Unit(RDJ24Hash(TownSeed ^ 0xC1u, (uint32)I * 7919u + 13u));
+			if (Uu > Bu) { Bu = Uu; Best = I; }
+		}
+		if (Best >= 0) DropGroup.Add(Best);
 	}
 	TMap<FName, TArray<FTransform>> ByPiece;
 	TArray<TPair<FVector, FVector>> KeptLines;
@@ -1389,21 +1452,24 @@ void ARDSquareLife24::Step(float Dt)
 		for (FRDSquareAnimal24& A : Animals) if (A.Body) { A.Body->SetComponentTickEnabled(!bFar); A.Body->SetVisibility(!bFar); }
 		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARELIFE24 %s %s"), *G->TownName, bFar ? TEXT("dormant") : TEXT("awake"));
 	}
-	SlowClock -= Dt;
-	if (SlowClock <= 0.f)
+	const double RealNow = GetWorld()->GetRealTimeSeconds();
+	const int32 Key = G->CrowdChoice24() * 4 + (G->IsMarketDay24() ? 2 : 0) + (RDClutter24On() ? 1 : 0);
+	const bool bSlow = RealNow >= SlowAt;
+	if (bSlow) SlowAt = RealNow + 0.25;
 	{
-		SlowClock = 0.25f;
-		// (laid again when the Crowd line, the market day or the switch changed, or the town's footprints were made anew under it)
-		const int32 Key = G->CrowdChoice24() * 4 + (G->IsMarketDay24() ? 2 : 0) + (RDClutter24On() ? 1 : 0);
-		const bool bLost = Laid.ContainsByPredicate([](const FRDClutter24& C) { return C.bSolid && C.R > 0.f; }) && S->CountClutter24Feet() == 0;
-		const uint32 Round = S->TownRound24();
-		const bool bRound = RDClutter24On() && LaidRound >= 0 && (uint32)LaidRound != Round && Now - LaidAt >= 5.f;
+		// (laid again when the Crowd line, the market day or the switch changed (asked every step), or the town's footprints were made anew under
+		// it (four times a second of real time, at most every 5 s))
+		const bool bLost = bSlow && Laid.ContainsByPredicate([](const FRDClutter24& C) { return C.bSolid && C.R > 0.f; }) && S->CountClutter24Feet() == 0;
+		const bool bRound = bSlow && RDClutter24On() && LaidRound >= 0 && (uint32)LaidRound != S->TownRound24() && RealNow - LaidReal >= 5.0;
 		if (Key != LaidKey || bLost || bRound)
 		{
-			ClearClutter(); LayClutter();
+			ClearClutter(); LayClutter(); LaidReal = RealNow;
 			if (RDAnimals24On()) MakeAnimals();
 			if (G->Crowd24) G->RebuildCrowd24();
 		}
+	}
+	if (bSlow)
+	{
 		if (RDAnimals24On() != bAnimalsMade) { if (RDAnimals24On()) MakeAnimals(); else ClearAnimals(); }
 		const float H = G->CrowdHour24();
 		TickSound(0.25f, Now, Her, H >= 7.f && H < 20.f);
@@ -1448,5 +1514,5 @@ TArray<FString> ARDSquareLife24::AnimalLines() const
 FString ARDSquareLife24::SoundState() const
 {
 	return FString::Printf(TEXT("%d|%.3f|%.3f|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.0f|%.0f|%.0f|%d|%d|%d"), RDSquareLifeSound24On() ? 1 : 0, BedVol, BedTarget, BedNear, NHawk, NHammer, NBell, NCart, NBark, NLaugh, NArgue,
-		LastHawk.IsNone() ? TEXT("-") : *LastHawk.ToString(), LastHawkAt.X, LastHawkAt.Y, LastHawkAt.Z, Hawks.Num(), bSmithy ? 1 : 0, bDormant ? 1 : 0);
+		LastHawk.IsNone() ? TEXT("-") : *LastHawk.ToString(), LastHawkAt.X, LastHawkAt.Y, LastHawkAt.Z, Hawks.Num(), bSmithy ? 1 : 0, bDormant ? 1 : 0) + FString::Printf(TEXT("|%.0f|%.0f|%.0f"), Bell.X, Bell.Y, Bell.Z);
 }
