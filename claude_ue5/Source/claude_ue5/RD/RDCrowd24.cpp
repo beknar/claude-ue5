@@ -88,6 +88,7 @@ void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const F
 
 void ARDCrowd24::Clear()
 {
+	React24Clear();          // (PR 11: every turned head let go, the townsfolk's too)
 	for (FRDCrowdMember24& M : Members)
 	{
 		ShopGone24(M);
@@ -194,6 +195,7 @@ void ARDCrowd24::RemoveMember(int32 I)
 	if (!Members.IsValidIndex(I)) return;
 	FRDCrowdMember24& M = Members[I];
 	ShopGone24(M);
+	React24Gone(M);          // (PR 11: its head let go)
 	if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
 	if (M.Body) M.Body->DestroyComponent();
@@ -235,7 +237,14 @@ void ARDCrowd24::PlaceBody(FRDCrowdMember24& M)
 	const ARDDungeonGenerator* G = Gen.Get();
 	if (!G || !M.Body || !G->CrowdLooks24.IsValidIndex(M.Look)) return;
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
-	M.Body->SetWorldLocationAndRotation(M.Pos + FVector(0, 0, L.MeshZ), FRotator(0.f, M.Yaw + L.MeshYaw, 0.f));
+	FQuat Q = FRotator(0.f, M.Yaw + L.MeshYaw, 0.f).Quaternion();
+	// (PR 11: staggered, the body leans away from her about its feet)
+	if (M.Lean24 > 0.1f)
+	{
+		const FVector Ax = FVector::CrossProduct(FVector::UpVector, M.BumpAway24.GetSafeNormal2D());
+		if (!Ax.IsNearlyZero()) Q = FQuat(Ax.GetSafeNormal(), FMath::DegreesToRadians(M.Lean24)) * Q;
+	}
+	M.Body->SetWorldLocationAndRotation(M.Pos + FVector(0, 0, L.MeshZ), Q);
 }
 
 // ------------------------------------------------------------------------------------------------ lines
@@ -384,6 +393,7 @@ int32 ARDCrowd24::Watching24(int32 Tag, TArray<FVector>* Where) const
 void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 {
 	M.Line.Reset(); M.Seg = 0;
+	if (M.Kind == 6 || (M.Kind == 0 && M.Goal == 7)) { React24Arrive(M, Now); return; }          // (PR 11: a child at play, a pair meeting to talk)
 	if (M.Kind != 0) { ShopArrive24(M, Now); return; }          // (PR 7)
 	switch (M.Goal)
 	{
@@ -410,6 +420,7 @@ void ARDCrowd24::Step(float Dt)
 	const double T0 = FPlatformTime::Seconds();
 	const float Now = GetWorld()->GetTimeSeconds();
 	FadingIn = FadingOut = 0;
+	if (!bDormant) React24Tick(Dt, Now);          // (PR 11: stepping aside, bumps, heads, children at play: before the bodies are placed)
 	for (int32 I = Members.Num() - 1; I >= 0; --I)
 	{
 		FRDCrowdMember24& M = Members[I];
@@ -517,6 +528,7 @@ void ARDCrowd24::Pass(float Now)
 		if (!MakeLine(M, Now)) { M.State = 3; M.Until = Now + FMath::Lerp(2.f, 4.f, Rand01(M, 0x50u)); SetClip(M, 0); }
 	}
 	if (!bDormant) ShopPass24(Now);          // (PR 7: the queues, the passers, the carts' coming)
+	if (!bDormant) React24Pass(Now);          // (PR 11: pairs talking, the children)
 }
 
 // ------------------------------------------------------------------------------------------------ the bands (four times a second)
