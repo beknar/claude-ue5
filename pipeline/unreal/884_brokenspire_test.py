@@ -16559,11 +16559,12 @@ def react24():
             for k, v in zip(REACT24_STATE, q[1:]):
                 try: out["state"][k] = int(v)
                 except ValueError: out["state"][k] = v
-        elif q[0] == "member" and len(q) >= 25:
+        elif q[0] == "member" and len(q) >= 26:
             out["member"].append({"id": int(q[1]), "kind": int(q[2]), "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "state": int(q[7]),
                                   "goal": int(q[8]), "head": float(q[9]), "head_want": float(q[10]), "head_measured": float(q[11]), "asides": int(q[12]),
                                   "bumping": q[13] == "1", "lean": float(q[14]), "pair": int(q[15]), "chase": int(q[16]), "flee": int(q[17]), "shown": q[18] == "1",
-                                  "voice": int(q[19]), "clip": int(q[20]), "asset": q[21], "fade": float(q[22]), "band": int(q[23]), "said": "|".join(q[24:])})
+                                  "voice": int(q[19]), "clip": int(q[20]), "asset": q[21], "fade": float(q[22]), "band": int(q[23]), "drawn": q[24] == "1",
+                                  "said": "|".join(q[25:])})
         elif q[0] == "folk" and len(q) >= 18:
             out["folk"].append({"i": int(q[1]), "role": q[2], "at": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]), "head": float(q[7]),
                                 "head_want": float(q[8]), "head_measured": float(q[9]), "steps": int(q[10]), "bumps": int(q[11]), "bumping": q[12] == "1",
@@ -16760,7 +16761,7 @@ def react24_core(res, heaven):
     def facing(her):
         out = {}
         for m in react24()["member"]:
-            if m["kind"] > 1 or m["fade"] < 0.99 or dist2(m["at"], her) > 600.0: continue
+            if m["kind"] > 1 or m["fade"] < 0.99 or dist2(m["at"], her) > 600.0 or not m["drawn"]: continue
             to = math.degrees(math.atan2(her.y - m["at"].y, her.x - m["at"].x))
             out[m["id"]] = {"off_body": round(ang24(m["yaw"], to), 1), "off_head": round(ang24(m["yaw"] + m["head_measured"], to), 1),
                             "head_measured": m["head_measured"], "head": m["head"], "yaw": m["yaw"], "state": m["state"]}
@@ -16771,7 +16772,7 @@ def react24_core(res, heaven):
     unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed -1"); yield from rwait(0.6)
     heads["armed_by_weapon"] = bool(g.is_her_armed24())
     unarmed_turned = 0; used = []
-    for spot_i in range(3):
+    for spot_i in range(5):
         if len(heads["members"]) >= 3: break
         ms = [m for m in react24()["member"] if m["kind"] <= 1 and m["fade"] >= 0.99 and all(dist2(m["at"], u) > 800.0 for u in used)]
         if not ms: break

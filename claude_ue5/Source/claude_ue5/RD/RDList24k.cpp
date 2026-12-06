@@ -521,11 +521,11 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 						{
 							if (K >= 3 && FMath::Abs(Lat) >= 40.f) break;
 							Q = M.Pos + Ways[K] * StepL;
-							bFree = S->CrowdFree24(Q, 15.f);
+							bFree = S->CrowdFree24(Q, 15.f) && !OnCartWay24(Q);
 						}
 						// (standing off the free ground itself (a stand's front, a road's mouth): any walkable tile away from her way)
 						if (!bFree && !S->CrowdFree24(M.Pos, 15.f))
-							for (int32 K = 0; K < 3 && !bFree; ++K) { Q = M.Pos + Ways[K] * StepL; bFree = S->IsWalkable(S->WorldToLocal(Q)); }
+							for (int32 K = 0; K < 3 && !bFree; ++K) { Q = M.Pos + Ways[K] * StepL; bFree = S->IsWalkable(S->WorldToLocal(Q)) && !OnCartWay24(Q); }
 						if (!bFree) ++AsideBlocked24;
 						if (bFree)
 						{
@@ -607,6 +607,20 @@ void ARDCrowd24::Bump24(FRDCrowdMember24& M, const FVector& Away, float Now)
 	SayMember24(M, TEXT("mutter"));
 }
 
+bool ARDCrowd24::OnCartWay24(const FVector& Q) const
+{
+	// (PR 7's carts: their box and the beast before it, 75 cm round (PR 7 clears that band at the frame's end): a step aside or a child's run
+	// does not go there)
+	for (const FRDShopCart24& C : Carts24)
+	{
+		if (C.bDone || !C.Cart) continue;
+		const FVector D = Q - C.Pos; const FVector Rt(-C.Dir.Y, C.Dir.X, 0.f);
+		const float Al = D.X * C.Dir.X + D.Y * C.Dir.Y, Ac = D.X * Rt.X + D.Y * Rt.Y;
+		if (Al > -C.HalfL - 75.f && Al < C.Front + C.AnimalHalf + 75.f && FMath::Abs(Ac) < C.HalfW + 75.f) return true;
+	}
+	return false;
+}
+
 bool ARDCrowd24::KidStep24(FRDCrowdMember24& M, FVector Dir, float Speed, float Dt)
 {
 	ARDSection* S = Section.Get();
@@ -621,6 +635,7 @@ bool ARDCrowd24::KidStep24(FRDCrowdMember24& M, FVector Dir, float Speed, float 
 		const FVector D = Dir.RotateAngleAxis(A, FVector::UpVector);
 		const FVector Q = M.Pos + D * Speed * Dt;
 		if (!S->CrowdFree24(Q, 22.f) && !(bOffFree && S->IsWalkable(S->WorldToLocal(Q)))) continue;
+		if (OnCartWay24(Q) && !OnCartWay24(M.Pos)) continue;
 		M.Pos = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q)));
 		M.Yaw = FMath::FixedTurn(M.Yaw, RDR24Yaw(D), 720.f * Dt); M.FaceYaw = M.Yaw;
 		SetClip(M, 1);
@@ -977,9 +992,9 @@ TArray<FString> ARDCrowd24::ReactLines24() const
 		const UAnimSingleNodeInstance* Si = B ? B->GetSingleNodeInstance() : nullptr;
 		const UAnimationAsset* Playing = Si ? Si->GetAnimationAsset() : nullptr;
 		const bool bShown = M.Text && M.Text->IsVisible() && Now < M.SaidUntil;
-		Out.Add(FString::Printf(TEXT("member|%d|%d|%.0f|%.0f|%.0f|%.1f|%d|%d|%.1f|%.1f|%.1f|%d|%d|%.1f|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%s"), M.Id, (int32)M.Kind, M.Pos.X, M.Pos.Y, M.Pos.Z, M.Yaw,
+		Out.Add(FString::Printf(TEXT("member|%d|%d|%.0f|%.0f|%.0f|%.1f|%d|%d|%.1f|%.1f|%.1f|%d|%d|%.1f|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%d|%s"), M.Id, (int32)M.Kind, M.Pos.X, M.Pos.Y, M.Pos.Z, M.Yaw,
 			(int32)M.State, (int32)M.Goal, M.Head24, M.HeadWant24, HeadMeasured24(B), M.Asides24, Now < M.BumpUntil24 ? 1 : 0, M.Lean24, M.Pair24, M.Chase24, M.Flee24,
-			bShown ? 1 : 0, (int32)M.Gender24, (int32)M.Clip, Playing ? *Playing->GetName() : TEXT("-"), M.Fade, M.Band, *M.Said24.Replace(TEXT("|"), TEXT("/"))));
+			bShown ? 1 : 0, (int32)M.Gender24, (int32)M.Clip, Playing ? *Playing->GetName() : TEXT("-"), M.Fade, M.Band, B && B->WasRecentlyRendered(0.3f) ? 1 : 0, *M.Said24.Replace(TEXT("|"), TEXT("/"))));
 		if (M.Pair24 >= 0 && M.Id < M.Pair24) Out.Add(FString::Printf(TEXT("pair|%d|%d|%.1f|%d"), M.Id, M.Pair24, M.PairUntil24 - Now, M.PairSaid24));
 	}
 	for (const TWeakObjectPtr<ARDTownsfolk>& Wt : Folk24)

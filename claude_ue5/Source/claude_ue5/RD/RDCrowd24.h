@@ -264,6 +264,8 @@ private:
 	const FRDReactRig24* Rig24(const USkeletalMesh* Mesh);
 	void Bump24(FRDCrowdMember24& M, const FVector& Away, float Now);
 	bool KidStep24(FRDCrowdMember24& M, FVector Dir, float Speed, float Dt);
+	/** a point on a cart's way: its box and the beast before it, 75 cm round */
+	bool OnCartWay24(const FVector& Q) const;
 	void KidFadeOut24(FRDCrowdMember24& M);
 	bool TryPair24(float Now, const FVector* Near);
 	int32 AddKid24(float Now, bool bNear);
