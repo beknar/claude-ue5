@@ -12,8 +12,10 @@
 # Args: -Out <package directory> (default builds\mistward_castle) -Label "BEFORE LIST16 changes" [-Res 3840x2160,1920x1080] (default:
 #   the desktop's alone: at the engine's default screen percentage a 4K screen renders about 1920 x 1080 before its upscale, and the
 #   two read the same in BEFORE's first run) [-Py <python>] [-NoDoc] (measure only)
+# The list of 2026-12-05 (docs/improvements24.txt): -Crowd <0..2> runs the game with the squares' crowd at Low, Medium or High (-RDCrowd:
+#   40, 60 or 80 members by day); with -PlacesFrom a file of the squares' places alone, two runs read the crowd's cost.
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
-      [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1)
+      [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 if (($Structures -or $PlacesFrom -or $WildsOnly) -and $Label -like "BEFORE*") { "-Structures, -PlacesFrom and -WildsOnly need a -Label of their own (a BEFORE label replaces the reference the later runs replay)"; exit 1 }
@@ -73,6 +75,7 @@ try {
         $replay = if ($tag -notlike "BEFORE*" -and (Test-Path $placesFrom)) { @("-RDPerfPlaces=`"$placesFrom`"") } else { @() }
         $mode = if ($Structures) { @("-RDStructures=$Structures") } else { @() }
         if ($Upscaler -ge 0) { $mode = @($mode) + @("-RDUpscaler=$Upscaler") }
+        if ($Crowd -ge 0) { $mode = @($mode) + @("-RDCrowd=$Crowd") }
         # (the wilds' level (the cities and biomes), then the castle's and Heaven's fortress's first hall: the same file, one after the other)
         # (a list of argument lists: an if-expression unrolled @(, @()) into nothing, and the runs ran no leg)
         $legs = New-Object System.Collections.ArrayList; [void]$legs.Add([string[]]@())

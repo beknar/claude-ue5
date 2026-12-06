@@ -102,7 +102,7 @@ Every change is behind a switch (`rd.<Name>24`, on by default) so a test can mea
 `884` (towns), `868` (dungeons) or `888` (the wilds). C++ in `RD/RDList24*.cpp`; stages `962_improvements24.py <part>` (the dungeon's
 assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the two-handed guard) and `965_heaven24.py` (Heaven's surfaces).
 
-### PR 1: the dungeon's fixes (stage `962 doors`; C++ `RDList24a.cpp`)
+### PR 1: the dungeon's fixes (stage `962 doors`; C++ `RDList24a.cpp`): merged, #207
 - **A fade for bodies, shared** (the crowd of PR 6 uses it too): `962 fade` makes a faded copy of each master a faded body uses (a masked
   dither, `DitherTemporalAA`, on a `Fade` scalar into the opacity mask; the prisoners' and travellers' packs' masters, the `M_P21_*` dyed
   peasants' parents, list 23's modern bodies), each checked compiled (Substrate: the log's "Failed to compile ... Default Material"),
@@ -125,7 +125,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
 - **Food tables collide**: the bare prep table's collision set complex-as-simple (or its boxes) where `890` makes it; the towns and the
   castle's start section built again. Test `884 table24` and `868 table24`: she is pushed at a table and stops.
 
-### PR 2: the quick bar and the anvil (no stage; C++ `RDList24b.cpp`)
+### PR 2: the quick bar and the anvil (no stage; C++ `RDList24b.cpp`): merged, #205
 - Nothing on the quick bar is offered for break-down (the anvil's line says "ON THE QUICK BAR (slot N)" and refuses with that message);
   the inventory tags items' rows with their slot as it tags weapons'.
 - What is broken down (or sold) leaves the bar, its home slot forgotten.
@@ -136,7 +136,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   ready ability under caster controls is made by the attack button (the HUD's promise). Number keys stay as they are.
 - Test `868 quick24`.
 
-### PR 3: the two-handed block (stage `964_block24.py`; C++ `RDList24c.cpp`)
+### PR 3: the two-handed block (stage `964_block24.py`; C++ `RDList24c.cpp`): merged, #208
 - Every hero who wields a two-handed sword: the Warrior and the Warlock (the Warlock gets the block for the two-handed guard only; her
   hold is her `BlockClip`, a paused clip, as level 5's way). `blender_numpy/warrior3_block2h.py` (after `warrior3_block.py`), and the
   Warlock's on her rig: the guard with the hilt in both hands (the right palm on the grip, the
@@ -147,7 +147,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   (`BlockWear2H`), the same slow walk. Test `868 block24`: blocked and unblocked blows from the front, the guard's pose measured (both
   hands on the hilt within 4 cm, the blade between her and the foe).
 
-### PR 4: Heaven's surfaces and the faces indoors (stage `965_heaven24.py`; C++ `RDList24d.cpp`)
+### PR 4: Heaven's surfaces and the faces indoors (stage `965_heaven24.py`; C++ `RDList24d.cpp`): merged, #206
 - **Sidewalks grey concrete**: `MI_HV_Paving` on a plain grey concrete (the packs' concrete slab textures, their normal re-mipped plain
   as list 23's asphalt), roughness floor 0.8, specular 0.25, normal strength 0.4, the slabs' joints by its tile; measured by a slow pan's
   sparkle (`884 shimmer23`'s measure) and by its colour (grey, saturation under 0.08) and its brightness against the asphalt's.
@@ -158,7 +158,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   indoors), the lights' height (the ceiling, not a head's height), the townsfolk materials' specular. Applied to every town. Test
   `884 faces24` in Brokenspire's buildings (a keeper and a resident) and in Heaven's.
 
-### PR 5: Heaven's buildings (stage `966_heaven24b.py racks`; C++ `RDList24e.cpp`)
+### PR 5: Heaven's buildings (stage `966_heaven24b.py racks`; C++ `RDList24e.cpp`): merged, #209
 - **The lift's panel**: no ceiling panel over the core (the shaft, the stair openings).
 - **Office workers sleep at home**: offices', research's and the tower's workers go home at night as the keepers do (an apartment, a
   house or the hotel; their offices shut at night); the barracks' soldiers keep their bunks.
@@ -170,7 +170,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   phase, no tick) and three or more machine fills (the rack's mesh with other fronts: `SM_Computer01/02`, cases, blank panels) by a hash.
 - Tests `884 lift24,office24,towerlift24,datacenter24`.
 
-### PR 6: the crowd (stage `963 crowd`; C++ `RDCrowd24.cpp`, `RDList24f.cpp`)
+### PR 6: the crowd (stage `963 crowd`; C++ `RDCrowd24.cpp`, `RDList24f.cpp`): merged, #210
 - **A crowd actor of its own** (`ARDCrowd24`): one manager per city square holding light members, no capsule, no controller, no
   townsfolk rules. A member is a skeletal mesh (a look: a body and its dye) on a clip, moving along a line laid ahead of time across the
   square's walkable tiles (stall to stall, the roads' mouths, the well), standing to browse or talk on a timer; its decisions made a few
@@ -189,7 +189,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   with the crowd off, at 40 and at 80 (same session, read with, without, with), and every member on walkable ground. Its pass bar: no
   more than 3 ms of GPU at Medium, measured again in the package (PR 12).
 
-### PR 7: shoppers and passers-through (stage `963 carry`; C++ `RDList24g.cpp`)
+### PR 7: shoppers and passers-through (stage `963 shop`; C++ `RDList24g.cpp`): merged, #213
 - Shoppers queue 1 to 3 at each stall's front (a line from the counter out), the first haggling (the Talk clip, a raised call now and
   then: PR 10's voice), each leaving with a sack or a basket in hand (the props from `963 carry`: the packs' sacks and baskets; a sack
   carry clip made in Blender, `town_work_clips.py`'s `SackCarry`).
@@ -198,7 +198,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   rider leading a horse (a crowd member walking beside the Tripo horse, its walk clip). Heaven: shoppers with bags, a delivery trolley.
 - Test `884 shoppers24`.
 
-### PR 8: things happening (stage `963 events`; C++ `RDList24h.cpp`)
+### PR 8: things happening (stage `963 events`; C++ `RDList24h.cpp`): merged, #212
 - **Performers** in the square by day: a juggler, a lute player, a fire-breather, a puppet show (clips made in Blender:
   `town_work_clips.py`'s `Juggle`, `Lute`, `Breathe`; the puppet show a booth from the packs with puppets moving on it), each with a ring of
   onlookers (crowd members drawn to it, clapping: the Clap clip made for the NPC skeleton, drifting away after 30 to 90 s).
@@ -214,7 +214,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
 - Heaven's own: a street musician, a busker, a newspaper seller for the crier, a street preacher.
 - Test `884 events24`.
 
-### PR 9: work in sight (stage `963 work`; C++ `RDList24i.cpp`)
+### PR 9: work in sight (stage `967_work24.py`; C++ `RDList24i.cpp`): merged, #211
 - The square's places of work added to the town's works (`TownWorks`): women at the well with buckets, laundry beaten at a trough, a
   butcher's block, a fishmonger crying fish (every city), a baker carrying loaves on a board, apprentices running between the
   smithy and the stalls, beggars by the temple's steps, a scribe at a table; with the props (buckets, a trough, a block and cleaver, a
@@ -222,7 +222,7 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   with work (the list 22 village's clip table reused), not crowd members.
 - Test `884 work24`.
 
-### PR 10: clutter, animals and sound (stage `963 clutter,sounds`; C++ `RDList24j.cpp`)
+### PR 10: clutter, animals and sound (stage `963 clutter,sounds`; C++ `RDList24j.cpp`): merged, #214
 - **Clutter**, instanced, a hash of the square's tiles: barrels, crates, sacks, broken baskets, straw, dung, cabbage leaves under the
   stalls, puddles, a gutter down the middle of the main road through the square; awnings and bunting strung between the square's
   buildings, laundry lines, hanging signs over doors, market-day banners (on the market's days). Every piece off the walked lines and
@@ -237,14 +237,14 @@ assets), `963_squares24.py <part>` (the squares' assets), `964_block24.py` (the 
   give a woman's; pitch and rate varied per look (a child's from Zira raised). No voice is downloaded.
 - Test `884 clutter24,sound24` (sound by recording the output, as `799`).
 
-### PR 11: people reacting (no stage; C++ `RDList24k.cpp`)
+### PR 11: people reacting (stage `963 barks`; C++ `RDList24k.cpp`): merged, #215
 - Crowd members and townsfolk step aside from her path (a look ahead along her velocity), one bumped when she runs into them (a stagger,
   a mutter: a Piper line), heads turned to her when she is armed and near (an aim offset on the head and spine, eased).
 - People stop in pairs to talk, the role lines spoken aloud as overheard barks (Piper, a voice per look) and shown over their heads.
 - Children chase each other and her, then run off.
 - Test `884 react24`.
 
-### PR 12: the Shipping package (no stage: `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list24`), and the squares'
+### PR 12 (done; this PR with the docs): the Shipping package (no stage: `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list24`), and the squares'
 frame rates with the crowd on (`perf_mistward.ps1`, `perf_doc.py`'s "Living squares" against list 23's)
 
 ## The crowd's cost: each of the list's ways decided
@@ -297,4 +297,25 @@ An agent read the plan against the code. What it changed:
 
 ## The test rounds
 
-(filled in as they run)
+PRs 1 to 5 were tested on their own branches (rounds a24 to n24) and merged; PRs 6 to 11 were tested together on the integration branch
+`l24-int` (each PR's branch merged into it), first in rounds o24 to u24, then in rounds v24 to v35. Each step lists its false conditions
+by name (`failed`) since v25.
+
+| Round | What failed | What fixed it |
+|---|---|---|
+| v24 | PR 7: `shoppers24` read "want 0" in a fresh session; Heaven's trolley count stopped on `get_static_mesh()`. PR 8: the apples bounced for ever; the doomsayer's ring empty; the performers read idle (the editor's first frames took a minute). PR 9 (v24a): an apprentice reached the smithy as the watch ran out. PR 10: every clutter place "not the open ground"; `963 clutter` stopped on Geometry Script's name; no recording. PR 11: no crowd for 60 s; mutters shown, not heard; heads read across two moments | the steps wait for the town's frame (`crowd24_world`); `static_mesh`; a thing on the ground no longer bounces; the ring searched all round; the waits on game time; errands shorter; the open ground is the hallway (Type 2); `append_simple_extrude_polygon`; the file waited for by yielding; mutters said at once; heads read in one moment |
+| v25 | PR 7: queues at blocked fronts; the cart's rules. PR 8: the crier read the wrong well (the step began off the square); no ring place round Brother Kelm. PR 9 (v25a): two apprentices shared one place. PR 10: the square life's own tick did not come (Low and the market day never laid again, pigeons rose 0). PR 11: the side step blocked by a stand; a chase ended on a child fading in | queues tried further out; she put in the square first, the ring's fallback to the free tiles; a place each; the square life stepped by the generator; the side step tried slanted and both sides; only a target fading out ends a chase |
+| v26 | PR 7: no queue place at a stand whose front is blocked. PR 8: 123 ways to the ring refused, one try a call. PR 9 passed (v26a). PR 10: 5.9 wrote no recording outside `BouncedWavFiles`; her walk read as a run at 4 frames a second; the pigeon's rise read 0; no hawker in 30 s. PR 11: two children 21 m apart stood still in the far band | queues beside the stand; eight tries a call; the recordings in the bounce folder, her speed by real time, `PeakRise` kept, a long wait drawn again; a child plays in any band |
+| v27 | PR 7: porters beside a cart's way stood still; a member 0 cm inside a cart's box. PR 8: the same unreachable place offered every try (342 refusals). PR 10: 40 of Low's 102 pieces not among High's; a dung heap's extras on blocked tiles; the hawker under a -26 dB floor. PR 11: a child stood 18 m off her for its chase; a forced chase began 1.3 m apart | held still only when walking onto the way, a member in the box put out at once; a refused place set aside a minute (`RingBad24`); the clutter laid from the town alone, each heap piece asked; the fires' loops off; a child off the free ground steps back onto it; the chase forced between two 3 to 25 m apart |
+| v28 | PR 7: porters and the trolley not made on the seed. PR 8: the ring's places off the tile grid, listeners gone before three stood. PR 10: no bunting (no facing walls); Low not fewer; the re-lay late; the bell 7.1 dB over -26.8. PR 11: the side step's one target was behind a stand | passers' ways tried both ways and at three distances, forced until made; ring places on the free tiles, listeners stay 25 to 45 s; bunting on poles; the re-lay asked every step; the bell measured 3 m off; up to 12 targets in open ground |
+| v29 | PR 8: 81 to 342 ways refused (the tile search and its pulling disagreed); v28's ring places emptied Heaven's performers' rings. PR 10: the floor near -27 dB from loops whose volume is set at their start; the hawker 6.7 m off | the search takes a step only when the pulling would (`CrowdEdge24`), the places searched all round again; every other playing sound paused for a recording, she put at the chosen hawker's buyers' place |
+| v30 | PR 7: a member 46 cm from a cart (moved by another rule after the cart's push). PR 11: the side step had one candidate; the bump ran at 353 cm/s, under a run; Heaven's forced chase read one already ending. PR 8 and PR 9 passed (v30b) | the cart's clearing after everything has moved; candidates from any band over a minute, `rd.RunSpeed 2`; the force ends the chases under way |
+| v31 | PR 10: `sound24` run first in a fresh session: the square not stepped, the listener at the world's origin (the bell at -57 dB) | the step waits for the town's frame, the crowd at its number and the listener within 3 m of her |
+| v32 | PR 11: Heaven's heads showed no turn on members behind the camera (a body not drawn is not posed). PR 10 passed (v32d) | heads read only on bodies drawn; steps aside and children's runs kept off a cart's way |
+| v33 | PR 7 passed (v33c) | |
+| v34 | PR 11: the child sent after her stood 10 m off for the chase; Heaven's heads read none ("drawn" was the body alone, Heaven's looks draw as their parts) | a child that comes no nearer takes a way over the free tiles; "drawn" is the body or a part in the last second, read at three moments a spot |
+| v35 | PR 11: both cities pass (`react24`, `react24h`) after the children's way to her over the free tiles and the drawn members read for the heads | merged #215 |
+| p24 | PR 12: `869`, the full cook and `package_mistward.ps1 -Test` into `builds\list24`: no cook errors, all 29 runs ok, no crash reports; the squares measured at Low, Medium and High (`docs/performance.md`'s "The squares' crowd") | |
+
+PRs 1 to 10 merged in the order #205 (PR 2), #206 (PR 4), #207 (PR 1), #208 (PR 3), #209 (PR 5), #210 (PR 6), #211 (PR 9), #212 (PR 8),
+#213 (PR 7), #214 (PR 10).
