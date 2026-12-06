@@ -292,6 +292,11 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 	// (two more a call at most, eight tries: a member with no way to its place is passed over and another tried (v26: 123 ways refused
 	// round the doomsayer, one try a call, and his ring stood empty most of the time))
 	TSet<int32> Tried;
+	// (a place no member found a way to is not offered again (v27: 342 ways refused round the doomsayer: the place was never marked, so
+	// every try sent the next member to the same place, and his ring held 2 at most); forgotten after a minute, as the square changes)
+	if (Now >= RingBadReset24) { RingBad24.Reset(); RingBadReset24 = Now + 60.f; }
+	TArray<FVector>& Bad = RingBad24.FindOrAdd(Tag);
+	auto Refused = [&](const FVector& Q) { for (const FVector& B : Bad) if (FVector::Dist2D(B, Q) < 60.f) return true; return false; };
 	for (int32 Added = 0, Tries = 0; Have < WantN && Added < 2 && Tries < 8; ++Tries)
 	{
 		// (the nearest member at leisure within 30 m: whole, in no ring)
@@ -313,7 +318,7 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 			{
 				const float A = Pass < 2 ? FaceYaw + ((K % 2) ? 1.f : -1.f) * ((K + 1) / 2) * 20.f : FaceYaw + K * 20.f;
 				const FVector Q = At + FRotator(0.f, A, 0.f).Vector() * (Radius + (Pass < 2 ? Pass * 60.f : (Pass - 1) * 100.f));
-				if (!S->CrowdFree24(Q, 30.f)) continue;
+				if (!S->CrowdFree24(Q, 30.f) || Refused(Q)) continue;
 				bool bNear = false;
 				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
 				if (bNear) continue;
@@ -329,14 +334,14 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 				if (D >= Bp || D < Radius * 0.6f) continue;
 				bool bNear = false;
 				for (const FVector& T : Taken) if (FVector::Dist2D(T, Q) < 75.f) { bNear = true; break; }
-				if (bNear || !S->CrowdFree24(Q, 30.f)) continue;
+				if (bNear || Refused(Q) || !S->CrowdFree24(Q, 30.f)) continue;
 				Bp = D; P = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))); bFound = true;
 			}
 		}
 		if (!bFound) { ++RingNone24; break; }
 		FRDCrowdMember24& M = Members[Best];
 		Tried.Add(Best);
-		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { ++RingNoWay24; continue; }
+		if (!SendTo24(M, P, RDC24Yaw(At - P), 4)) { ++RingNoWay24; Bad.Add(P); continue; }
 		M.Ring = Tag; M.RingAt = P; M.RingMid = At; M.bClap = bClap;
 		M.RingUntil = Now + FVector::Dist2D(M.Pos, P) / FMath::Max(M.Speed, 30.f) + FMath::Lerp(Secs.X, Secs.Y, Rand01(M, 0x60u));
 		Taken.Add(P); ++Have; ++Gathered24; ++Added;

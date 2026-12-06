@@ -96,6 +96,8 @@ public:
 	int32 Gathered24 = 0, Drifted24 = 0;
 	/** calls that found no place for one more, ways to a ring's place refused (tests) */
 	int32 RingNone24 = 0, RingNoWay24 = 0;
+	/** ring places no member found a way to, by tag (not offered again until RingBadReset24) */
+	TMap<int32, TArray<FVector>> RingBad24; float RingBadReset24 = 0.f;
 
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);
