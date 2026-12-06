@@ -1,0 +1,830 @@
+{
+ "fps": 30,
+ "skeleton_root": "root",
+ "frames_note": "frame count = length x 30 + 1; the last frame equals the first",
+ "axes": "her: (her right, forward, up) cm from the root; ue: UE component space (she faces +Y, her right is -X)",
+ "idle_source": {
+  "frames": 229,
+  "joint_rebuild_err_cm": 0.0001,
+  "root_travel_cm": 0.0,
+  "root_turn_rad_max": 0.0
+ },
+ "wrist_limits_deg": {
+  "flex": [
+   -50.0,
+   60.0
+  ],
+  "deviation": [
+   -30.0,
+   15.0
+  ],
+  "twist": [
+   -80.0,
+   80.0
+  ],
+  "twist_counted_from": {
+   "l": {
+    "deg_from_palm_in": 36.9,
+    "palm_her": [
+     0.67,
+     -0.09,
+     -0.73
+    ]
+   },
+   "r": {
+    "deg_from_palm_in": -36.7,
+    "palm_her": [
+     -0.67,
+     -0.09,
+     -0.73
+    ]
+   }
+  }
+ },
+ "clips": {
+  "Scrub": {
+   "frames": 73,
+   "length_s": 2.4,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.87,
+   "largest_step_deg": 6.72,
+   "largest_step_frame": 64,
+   "arm_loop_last_step_deg": 0.87,
+   "arm_largest_step_deg": 6.72,
+   "arm_largest_step_frame": 64,
+   "loop_last_step_bone": "lowerarm_l",
+   "largest_step_bone": "hand_r",
+   "wrist_over_max_deg": 0.6,
+   "arm_in_body_min_cm": 2.72,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "wrist_worst": {
+    "frame": 62,
+    "l": [
+     -25.6,
+     10.7,
+     17.8
+    ],
+    "r": [
+     -34.2,
+     15.6,
+     -12.5
+    ]
+   },
+   "palms_over_cloth_cm": {
+    "r": [
+     0.3,
+     1.45
+    ],
+    "l": [
+     0.3,
+     0.3
+    ]
+   },
+   "palms_off_their_stroke_cm_max": 1.39,
+   "legs_front_forward_cm_max": 3.9,
+   "trough_front_forward_cm": 22.0,
+   "palms_from_the_board_deg_max": 0.0,
+   "hands_deepest_skin_behind_board_cm": 6.02,
+   "arms_past_reach_cm": [
+    -0.5,
+    -12.1
+   ],
+   "trough_point_root": {
+    "her": [
+     0.0,
+     42.0,
+     72.0
+    ],
+    "ue": [
+     0.0,
+     42.0,
+     72.0
+    ],
+    "note": "the cloth's middle under the palms (frame 0), on the washboard"
+   },
+   "trough_rim_z_cm": 60.0,
+   "cloth_z_cm": 72.0,
+   "trough_depth_cm": 40.0,
+   "board_lean_deg": 30.0,
+   "palms_apart_cm": 24.0,
+   "stroke_cm": 10.0
+  },
+  "Chop": {
+   "frames": 49,
+   "length_s": 1.6,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.0,
+   "largest_step_deg": 18.65,
+   "largest_step_frame": 37,
+   "arm_loop_last_step_deg": 0.0,
+   "arm_largest_step_deg": 18.65,
+   "arm_largest_step_frame": 37,
+   "loop_last_step_bone": "pelvis",
+   "largest_step_bone": "lowerarm_r",
+   "wrist_over_max_deg": 0.0,
+   "arm_in_body_min_cm": 0.09,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "wrist_worst": {
+    "frame": 0,
+    "l": [
+     -4.6,
+     6.0,
+     13.0
+    ],
+    "r": [
+     1.4,
+     -4.1,
+     -66.6
+    ]
+   },
+   "edge_over_block_top_when_down_cm": [
+    -0.0,
+    0.63
+   ],
+   "edge_off_its_path_cm_max": 4.19,
+   "handle_off_its_way_deg_max": 0.0,
+   "fist_off_its_path_cm_max": 0.0,
+   "left_hand_lowest_skin_over_block_top_cm": [
+    0.3,
+    0.3
+   ],
+   "arms_past_reach_cm": [
+    -3.1,
+    -6.5
+   ],
+   "socket_cleaver_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -8.95,
+     1.83,
+     0.54
+    ],
+    "x_axis_ue": [
+     -0.7553,
+     0.4981,
+     0.426
+    ],
+    "z_axis_ue": [
+     -0.4493,
+     0.0797,
+     -0.8898
+    ]
+   },
+   "block_point_root": {
+    "her": [
+     4.0,
+     46.0,
+     78.0
+    ],
+    "ue": [
+     -4.0,
+     46.0,
+     78.0
+    ],
+    "note": "the edge's middle on the block's top (frame 0)"
+   },
+   "block_top_z_cm": 78.0,
+   "edge_from_hole_cm": {
+    "along_handle": 13.0,
+    "toward_edge": 8.0
+   },
+   "raise_cm": 32.0,
+   "strike_s": [
+    1.15,
+    1.32
+   ],
+   "left_palm_on_block_her": [
+    -17.0,
+    42.0,
+    90.15
+   ]
+  },
+  "CarryBoard": {
+   "frames": 84,
+   "length_s": 2.7667,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.0,
+   "largest_step_deg": 25.52,
+   "largest_step_frame": 50,
+   "arm_loop_last_step_deg": 0.0,
+   "arm_largest_step_deg": 6.44,
+   "arm_largest_step_frame": 39,
+   "loop_last_step_bone": "pelvis",
+   "largest_step_bone": "thigh_r",
+   "wrist_over_max_deg": 2.2,
+   "arm_in_body_min_cm": -0.31,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 66.89,
+    "foot_r": 55.9,
+    "ball_l": 81.52,
+    "ball_r": 74.43
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "wrist_worst": {
+    "frame": 78,
+    "l": [
+     22.6,
+     -3.3,
+     -75.5
+    ],
+    "r": [
+     14.8,
+     -2.0,
+     82.2
+    ]
+   },
+   "tray_moves_her_cm": {
+    "right": [
+     -0.38,
+     0.44
+    ],
+    "forward": [
+     40.0,
+     40.0
+    ],
+    "up": [
+     117.77,
+     119.88
+    ]
+   },
+   "tray_tilt_deg_max": 0.0,
+   "left_palm_to_tray_bottom_cm": [
+    -5.86,
+    -5.86
+   ],
+   "left_palm_sideways_from_its_place_cm_max": 0.0,
+   "hands_skin_above_tray_bottom_cm": [
+    -0.01,
+    0.0
+   ],
+   "hands_axis_out": -0.5,
+   "palms_tipped_in_deg": 40.0,
+   "palms_apart_cm": 40.0,
+   "source": {
+    "frames": 84,
+    "joint_rebuild_err_cm": 0.0002,
+    "root_travel_cm": 65600.0,
+    "root_turn_rad_max": 0.0
+   },
+   "in_place": "the walk's root motion left out (the root at the origin): as MM_Walk_Fwd played with the root locked",
+   "socket_board_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -11.93,
+     17.87,
+     -8.04
+    ],
+    "x_axis_ue": [
+     -0.917,
+     -0.1471,
+     0.3707
+    ],
+    "z_axis_ue": [
+     0.1701,
+     0.6965,
+     0.6971
+    ]
+   },
+   "board_point_root": {
+    "her": [
+     0.28,
+     40.0,
+     119.44
+    ],
+    "ue": [
+     -0.28,
+     40.0,
+     119.44
+    ],
+    "normal_her": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "normal_ue": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "note": "the tray's bottom centre, between the palms"
+   },
+   "board_above_palms_cm": 5.86,
+   "board_at_her": [
+    0.0,
+    40.0,
+    113.0
+   ],
+   "palms_half_apart_cm": 20.0,
+   "body_vs_walk_deg_max": 0.0,
+   "body_vs_walk_cm_max": 0.00022,
+   "frames_vs_walk": [
+    84,
+    84
+   ]
+  },
+  "Write": {
+   "frames": 151,
+   "length_s": 5.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.11,
+   "largest_step_deg": 4.64,
+   "largest_step_frame": 6,
+   "arm_loop_last_step_deg": 0.11,
+   "arm_largest_step_deg": 4.64,
+   "arm_largest_step_frame": 6,
+   "loop_last_step_bone": "upperarm_r",
+   "largest_step_bone": "lowerarm_r",
+   "wrist_over_max_deg": 0.0,
+   "arm_in_body_min_cm": 0.07,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "wrist_worst": {
+    "frame": 0,
+    "l": [
+     -32.7,
+     -27.6,
+     65.0
+    ],
+    "r": [
+     -26.2,
+     -0.5,
+     -13.3
+    ]
+   },
+   "quill_tip_over_table_cm_writing": [
+    0.2,
+    0.2
+   ],
+   "quill_tip_travel_right_cm": [
+    -5.5,
+    6.3
+   ],
+   "right_hand_lowest_skin_over_table_cm": [
+    0.3,
+    2.8
+   ],
+   "left_hand_lowest_skin_over_table_cm": [
+    0.24,
+    0.24
+   ],
+   "arms_below_table_top_cm_max": 1.85,
+   "seat_point_root": {
+    "her": [
+     5.75,
+     2.71,
+     44.95
+    ],
+    "ue": [
+     -5.75,
+     2.71,
+     44.95
+    ],
+    "note": "the buttocks' lowest skin: the seat under it"
+   },
+   "socket_quill_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -9.01,
+     4.72,
+     3.54
+    ],
+    "x_axis_ue": [
+     0.0214,
+     -0.3601,
+     -0.9327
+    ],
+    "z_axis_ue": [
+     -0.3019,
+     0.887,
+     -0.3494
+    ]
+   },
+   "quill_tip_from_pinch_cm": 6.5,
+   "paper_point_root": {
+    "her": [
+     -5.49,
+     47.81,
+     75.2
+    ],
+    "ue": [
+     5.49,
+     47.81,
+     75.2
+    ],
+    "note": "the quill's tip on the page (frame 0)"
+   },
+   "table_top_z_cm": 75.0,
+   "seat_z_cm": 45.0,
+   "pelvis_height_cm": 58.3,
+   "right_palm_over_table_cm": 8.76,
+   "left_hand_target_her": [
+    -12.0,
+    62.2,
+    83.7
+   ]
+  },
+  "Beg": {
+   "frames": 121,
+   "length_s": 4.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.0,
+   "largest_step_deg": 1.25,
+   "largest_step_frame": 40,
+   "arm_loop_last_step_deg": 0.0,
+   "arm_largest_step_deg": 1.25,
+   "arm_largest_step_frame": 40,
+   "loop_last_step_bone": "pelvis",
+   "largest_step_bone": "upperarm_r",
+   "wrist_over_max_deg": 6.9,
+   "arm_in_body_min_cm": -0.27,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": -2.48,
+   "arm_in_legs_frames": 121,
+   "arm_in_legs_worst": [
+    0,
+    14,
+    [
+     "lowerarm_twist_01_l",
+     -2.4,
+     [
+      -10.1,
+      28.7,
+      63.8
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 48,
+    "l": [
+     -31.7,
+     -20.5,
+     63.0
+    ],
+    "r": [
+     63.0,
+     1.1,
+     86.9
+    ]
+   },
+   "bowl_z_cm": [
+    74.0,
+    80.0
+   ],
+   "bowl_tilt_deg_max": 0.0,
+   "palm_from_up_deg": [
+    35.0,
+    35.0
+   ],
+   "seat_point_root": {
+    "her": [
+     5.75,
+     2.71,
+     44.95
+    ],
+    "ue": [
+     -5.75,
+     2.71,
+     44.95
+    ],
+    "note": "the buttocks' lowest skin: the seat under it"
+   },
+   "socket_bowl_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -5.72,
+     -0.26,
+     0.15
+    ],
+    "x_axis_ue": [
+     -0.3589,
+     -0.1671,
+     0.9183
+    ],
+    "z_axis_ue": [
+     0.449,
+     0.8317,
+     0.3268
+    ]
+   },
+   "bowl_point_root": {
+    "her": [
+     17.0,
+     40.0,
+     74.0
+    ],
+    "ue": [
+     -17.0,
+     40.0,
+     74.0
+    ]
+   },
+   "palm_normal_her": [
+    -0.574,
+    -0.0,
+    0.819
+   ],
+   "seat_z_cm": 45.0,
+   "pelvis_height_cm": 58.3,
+   "left_palm_lifted_off_knee_cm": 3.1,
+   "lifted_s": [
+    1.1,
+    2.7
+   ]
+  },
+  "DrawWater": {
+   "frames": 91,
+   "length_s": 3.0,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 0.0,
+   "largest_step_deg": 20.17,
+   "largest_step_frame": 40,
+   "arm_loop_last_step_deg": 0.0,
+   "arm_largest_step_deg": 20.17,
+   "arm_largest_step_frame": 40,
+   "loop_last_step_bone": "pelvis",
+   "largest_step_bone": "hand_r",
+   "wrist_over_max_deg": 5.8,
+   "arm_in_body_min_cm": -0.81,
+   "arm_in_body_frames": 2,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "arm_in_body_worst": [
+    36,
+    3,
+    [
+     "lowerarm_r",
+     -0.8,
+     [
+      2.2,
+      17.2,
+      124.2
+     ]
+    ]
+   ],
+   "wrist_worst": {
+    "frame": 60,
+    "l": [
+     20.3,
+     -5.4,
+     -45.4
+    ],
+    "r": [
+     65.8,
+     13.4,
+     13.0
+    ]
+   },
+   "fists_off_their_place_cm_max": 4.75,
+   "fists_off_the_rope_line_cm_max": 4.36,
+   "fists_apart_cm": 16.0,
+   "rope_point_root": {
+    "her": [
+     0.0,
+     48.0,
+     130.0
+    ],
+    "ue": [
+     0.0,
+     48.0,
+     130.0
+    ],
+    "note": "the rope's line at the hands' middle (frame 0)"
+   },
+   "rope_axis_her": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rope_axis_ue": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pull_cm": 28.0,
+   "pull_s": [
+    0.0,
+    1.4
+   ],
+   "reach_s": [
+    1.4,
+    2.5
+   ],
+   "arms_past_reach_cm": [
+    -0.2,
+    -1.1
+   ],
+   "socket_bucket_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -5.92,
+     1.71,
+     0.43
+    ],
+    "x_axis_ue": [
+     -0.194,
+     -0.3424,
+     0.9193
+    ],
+    "z_axis_ue": [
+     0.9604,
+     -0.2574,
+     0.1068
+    ]
+   },
+   "bucket_note": "on MM_Walk_Fwd's frame 0 (the walk as read, no arm changes): the handle's top at the socket, the bucket hanging along -Z"
+  },
+  "Sweep": {
+   "frames": 73,
+   "length_s": 2.4,
+   "loop_first_last_deg": 0.0,
+   "loop_last_step_deg": 2.9,
+   "largest_step_deg": 10.97,
+   "largest_step_frame": 63,
+   "arm_loop_last_step_deg": 2.9,
+   "arm_largest_step_deg": 10.97,
+   "arm_largest_step_frame": 63,
+   "loop_last_step_bone": "ik_hand_gun",
+   "largest_step_bone": "upperarm_r",
+   "wrist_over_max_deg": 3.1,
+   "arm_in_body_min_cm": -0.47,
+   "arm_in_body_frames": 0,
+   "hands_cross_frames": 0,
+   "feet_slide_cm": {
+    "foot_l": 0.0,
+    "foot_r": 0.0,
+    "ball_l": 0.0,
+    "ball_r": 0.0
+   },
+   "arm_in_legs_min_cm": 99.0,
+   "arm_in_legs_frames": 0,
+   "wrist_worst": {
+    "frame": 10,
+    "l": [
+     37.4,
+     11.4,
+     -5.9
+    ],
+    "r": [
+     -33.2,
+     18.1,
+     45.5
+    ]
+   },
+   "head_off_its_path_cm_max": 6.88,
+   "head_z_cm": [
+    -0.73,
+    8.68
+   ],
+   "head_sweep_right_cm": [
+    7.8,
+    49.1
+   ],
+   "fists_off_their_place_cm_max": 0.35,
+   "socket_broom_hand_r": {
+    "bone": "hand_r",
+    "location_ue": [
+     -5.91,
+     1.62,
+     0.42
+    ],
+    "x_axis_ue": [
+     0.5813,
+     -0.7302,
+     -0.359
+    ],
+    "z_axis_ue": [
+     -0.4493,
+     0.0797,
+     -0.8898
+    ]
+   },
+   "broom_head_root": {
+    "her": [
+     30.0,
+     84.0,
+     3.0
+    ],
+    "ue": [
+     -30.0,
+     84.0,
+     3.0
+    ],
+    "note": "the head's middle on the ground (frame 0)"
+   },
+   "head_from_right_hole_cm": 90.8,
+   "fists_apart_along_shaft_cm": 20.0,
+   "swing_cm": 44.0,
+   "arms_past_reach_cm": [
+    -2.0,
+    -14.5
+   ]
+  }
+ },
+ "fbx": "SK_Manny_Town_Work_Clips.fbx",
+ "fbx_check": {
+  "objects": [
+   "root"
+  ],
+  "armature": "root",
+  "units_x": 1.0,
+  "rest_joint_err_cm": 0.0003,
+  "rest_turn_err_deg": 0.1047,
+  "takes": {
+   "root|root|Beg": [
+    1.0,
+    121.0
+   ],
+   "root|root|CarryBoard": [
+    1.0,
+    84.0
+   ],
+   "root|root|Chop": [
+    1.0,
+    49.0
+   ],
+   "root|root|DrawWater": [
+    1.0,
+    91.0
+   ],
+   "root|root|Scrub": [
+    1.0,
+    73.0
+   ],
+   "root|root|Sweep": [
+    1.0,
+    73.0
+   ],
+   "root|root|Write": [
+    1.0,
+    151.0
+   ]
+  },
+  "frame_joint_err_cm": {
+   "Scrub@0": 0.0,
+   "Scrub@24": 0.0,
+   "Scrub@72": 0.0,
+   "Chop@0": 0.0,
+   "Chop@16": 0.0,
+   "Chop@48": 0.0,
+   "CarryBoard@0": 0.0,
+   "CarryBoard@28": 0.0,
+   "CarryBoard@83": 0.0,
+   "Write@0": 0.0,
+   "Write@50": 0.0,
+   "Write@150": 0.0,
+   "Beg@0": 0.0,
+   "Beg@40": 0.0,
+   "Beg@120": 0.0,
+   "DrawWater@0": 0.0,
+   "DrawWater@30": 0.001,
+   "DrawWater@90": 0.0,
+   "Sweep@0": 0.0,
+   "Sweep@24": 0.0,
+   "Sweep@72": 0.0
+  },
+  "manny_vs_made_rest_cm": 0.0
+ }
+}

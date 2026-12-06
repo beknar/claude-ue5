@@ -1628,7 +1628,9 @@ enum class ERDTownRole : uint8
 	// (Ashenreach's forge city, 2026-11-07: the guild's workers at the open forges and in the workshops)
 	Worker,
 	// (Graymourne's port, 2026-11-07: sailors on the piers, dockhands on the quay and in the warehouses, fishers at the racks)
-	Sailor, Dockhand, Fisher
+	Sailor, Dockhand, Fisher,
+	// (the list of 2026-12-05, PR 9 (RDList24i.cpp): the squares' workers, every city; Heaven's sweeper, street cook and courier)
+	Washerwoman, WaterCarrier, Butcher, Fishmonger, BakerBoy, Apprentice, Scribe, Sweeper, StreetCook, Courier
 };
 
 /** the list of 2026-12-01, PR 8: a material put on one slot of a townsperson's body (Part -1) or of one of its parts (its index in

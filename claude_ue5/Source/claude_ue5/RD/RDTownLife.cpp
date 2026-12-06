@@ -115,8 +115,13 @@ void ARDTownsfolk::NextJob(float Now)
 		TArray<FVector> P;
 		if (bFound && From != Best) P = Section->FindPathWorld(Section->LocalToWorld(From), Section->LocalToWorld(Best));
 		const bool bNear = FVector::Dist2D(L, Tw.At) < 450.f;
-		if (P.Num() < 2 && !bNear) continue;
-		if (P.Num() > 160) continue;
+		if ((P.Num() < 2 && !bNear) || P.Num() > 160)
+		{
+			// (the list of 2026-12-05, PR 9: a square's worker says why a place of its round was passed over)
+			if (bWork24) UE_LOG(LogRDTownLife, Log, TEXT("RDWORK24 %s passes over %s (place %d): %s (from tile %s to %s)"), *Title, *Tw.Kind.ToString(), W,
+				P.Num() > 160 ? TEXT("its way too long") : !bFound ? TEXT("no walkable tile within 3 of it") : TEXT("no way there"), *From.ToString(), *Best.ToString());
+			continue;
+		}
 		Gen->ClaimTownWork(W, this);
 		JobI = J; WorkAt = W; GoFails = 0;
 		GlideTo = FVector(Tw.At.X, Tw.At.Y, L.Z);
@@ -124,6 +129,10 @@ void ARDTownsfolk::NextJob(float Now)
 		else Act = 2;
 		// (on the way to serve, the tray already in its hands)
 		if (Tw.Kind == TEXT("CarryIdle")) SetProp(Tw.Prop);
+		// (the list of 2026-12-05, PR 9: a bucket or the board of loaves carried there, an apprentice's run)
+		else if (!Tw.WalkProp.IsNone()) SetProp(Tw.WalkProp);
+		if (Tw.bRun24 && Gen && Work24Speed0 < 0.f) { Work24Speed0 = Speed; Speed = FMath::Max(Speed, Gen->WildFolkRunSpeed14); }
+		if (!Tw.WalkClip.IsNone() || Tw.bRun24) SetClip(Act == 1);
 		return;
 	}
 	// (every place of its round taken: a short stroll, then it looks again)
@@ -138,6 +147,7 @@ void ARDTownsfolk::BeginWork(float Now)
 	SetActorLocation(FVector(Tw.At.X, Tw.At.Y, L.Z), false);
 	SetActorRotation(FRotator(0.f, Tw.Yaw, 0.f));
 	Path.Reset();
+	if (Work24Speed0 > 0.f) { Speed = Work24Speed0; Work24Speed0 = -1.f; }          // (the list of 2026-12-05, PR 9: there, the run is over)
 	UAnimationAsset* A = WorkClip(Tw.Kind);
 	if (!A) A = Tw.Kind == TEXT("Talk") || Tw.Kind == TEXT("CarryIdle") ? WorkClip(TEXT("Talk")) : nullptr;
 	PlayAnim(A ? A : IdleAnim.Get(), 1.f);
@@ -145,6 +155,9 @@ void ARDTownsfolk::BeginWork(float Now)
 	SetProp(Tw.Prop);
 	Act = 3;
 	WorkUntil = Now + R.FRandRange(JobMin, JobMax);
+	// (the list of 2026-12-05, PR 9: what a square's worker plays at its place, read back from its body)
+	if (bWork24) UE_LOG(LogRDTownLife, Log, TEXT("RDWORK24 %s at %s (place %d, %.0f cm off it): its def's clip %s, its body plays %s, holding %s"), *Title, *Tw.Kind.ToString(), WorkAt,
+		FVector::Dist2D(GetActorLocation(), Tw.At), A ? *A->GetName() : TEXT("none (its idle)"), *GetMeshClip24(), PropComp && PropComp->GetStaticMesh() ? *PropComp->GetStaticMesh()->GetName() : TEXT("nothing"));
 	KindsDone.Add(FString::Printf(TEXT("%s@%d"), *Tw.Kind.ToString(), (int32)Tw.Group)); ++JobsDone;
 }
 
@@ -155,6 +168,7 @@ void ARDTownsfolk::EndWork()
 	SetProp(NAME_None);
 	Path.Reset();
 	Act = 0;
+	if (Work24Speed0 > 0.f) { Speed = Work24Speed0; Work24Speed0 = -1.f; }          // (the list of 2026-12-05, PR 9)
 	SetClip(false);
 }
 

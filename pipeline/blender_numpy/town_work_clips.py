@@ -63,7 +63,25 @@ forward, her head behind), lowered until the lowest skin rests 1 cm over the roo
 over 4 s (the chest and the head), the loop closed.
 Drive (the list of 2026-11-22's phase 23: Heaven's drivers): seated as at the table, both fists round a steering wheel's rim
 (WHEEL_C, 18 cm radius, tipped 30 degrees back) at ten to two, the wheel turning 9 degrees either way over 4 s; only=Drive
-writefbx into SourceArt/brokenspire/work_clips/drive, imported by 946 traffic."""
+writefbx into SourceArt/brokenspire/work_clips/drive, imported by 946 traffic.
+The list of 2026-12-05, PR 9 (work in the squares; imported by 967 clips), its own out_dir:
+  Scrub      2.4 s: bent over a trough (rim 60 cm), both palms flat on a cloth on a washboard (72 cm, its face tipped 30 degrees
+             away from her), pushed down the board and drawn back in turn, 10 cm; the hips back, the feet kept
+  Chop       1.6 s: the right fist on a cleaver's handle, its edge on a chopping block's top (78 cm), raised 32 cm with the blade
+             tipped 50 degrees up and brought down fast (1.15 to 1.32 s); the left hand on the block beside, holding the meat
+  CarryBoard MM_Walk_Fwd's length: the walk's body exactly (in place), the hands under a board of loaves held flat before her
+             chest (BOARD_AT: 40 cm out, 113 up; the palms 20 cm either side): CarryWalk's tray made with the board's place
+  Write      5.0 s: seated at the table as SitTalk, leaning over it and looking down, the left hand flat by the page, the right
+             pinching a quill, its hand on the table writing small strokes left to right (12 cm) and lifted back
+  Beg        4.0 s: seated on a 45 cm step, the left hand on the left knee, the right held out palm up with a bowl in it, lifted
+             6 cm toward a passer-by with her look (1.1 to 2.7 s)
+  DrawWater  3.0 s: both fists on a rope hanging before her (the right 16 cm above the left), pulled down 28 cm leaning back,
+             the hands reaching up again; the entry also carries a bucket's socket on MM_Walk_Fwd's frame 0 (socket_bucket_hand_r)
+  Sweep      2.4 s: both fists on a broom's shaft at her right side (the left before her chest, the right 20 cm down it by
+             her hip, the knees bent), its head swept 44 cm left and right over the ground out before her right foot
+  Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
+  SourceArt/brokenspire/work_clips/work24 only=Scrub,Chop,CarryBoard,Write,Beg,DrawWater,Sweep writefbx
+  (<src>: SourceArt/brokenspire/work_clips/src, 914 sleepsrc's export)."""
 import json, math, os, sys
 import bpy
 import numpy as np
@@ -1218,10 +1236,11 @@ def mug_inside(B, W, co):
     return int(((np.abs(along) < MUG_H / 2) & (radial < MUG_R - 0.5)).sum())
 
 
-def make_sit(B, name, length, drink):
+def sit_setup(B):
+    """the seat's height and the table's targets (the right hand's mug, the left palm flat), found once; shared by SitDrink,
+    SitTalk and Write (the list of 2026-12-05's Write: factored out of make_sit)"""
+    if hasattr(B, "sit_targets"): return
     ctx = B.ctx; P = B.poser; m = B.meter
-    n = int(round(length * FPS))
-    is_rest = (lambda t: not (1.5 <= t <= 3.6)) if drink else (lambda t: t < 0.3 or 2.1 < t < 2.5 or t > 4.4)
     # the seat: the pelvis lowered until the lowest skin under her hips is on the bench
     if not hasattr(B, "seat_z"):
         # (the seat is the buttocks' lowest skin, from 14 cm behind the pelvis bone to 4 in front: the lowest skin under
@@ -1234,6 +1253,7 @@ def make_sit(B, name, length, drink):
             if abs(low - SEAT_Z) < 0.1: break
             z += SEAT_Z - low
         B.seat_z = z
+    if True:
         B.sit_q = {"r": hand_q_across(ctx, "r", U, -RT + F * 0.25), "l": hand_q(ctx, "l", from_her(-0.45, 1.0, 0.0), -U)}
         B.mug_loc = palm_local(B, "r", MUG_R + 0.3)
         # the mug hand's fingers: curled until their tips rest on the mug's side (at 0.42 212 fingertip points were in it)
@@ -1265,6 +1285,13 @@ def make_sit(B, name, length, drink):
                 log(msg + ", target %s" % rnd(tg[s], 1))
             if ok: break
         B.sit_targets = tg
+
+
+def make_sit(B, name, length, drink):
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(length * FPS))
+    is_rest = (lambda t: not (1.5 <= t <= 3.6)) if drink else (lambda t: t < 0.3 or 2.1 < t < 2.5 or t > 4.4)
+    sit_setup(B)
     tg = B.sit_targets
     if drink:
         # (at the sip the hand goes round the mug as the wrist bears it best (the mug turns about its own axis in the
@@ -1446,6 +1473,419 @@ def make_drive(B):
     return Ws, info, extra, summary, {"wheel": (C0, up_w)}
 
 
+# ================================================================ the list of 2026-12-05, PR 9 (work in sight: 967 clips)
+def short_of(B, s, point_):
+    """how far a point lies past the arm's reach from its shoulder (cm; negative: within reach), as make_stir logs it"""
+    return (point_ - B.h.pose.bones[f"upperarm_{s}"].head).length - 7.0 - B.ctx["arms"][s]["a"] - B.ctx["arms"][s]["b"]
+
+
+def two_fists(B, n, length, body, grips, axis_of, poles, tag):
+    """both fists closed on one shaft (a rope, a broom): body(t) poses the rest, grips(t) gives each fist's hole's place,
+    axis_of(t) the shaft's way there. One roll and slant per fist for the clip, the one whose worst sampled frame the arm bears
+    best, then each frame refined near it and near the frame before (make_stir's way); returns the frames and the holes"""
+    ctx = B.ctx; P = B.poser
+    loc_m, loc_h = {}, {}
+    for s in "lr":
+        loc_m[s], loc_h[s], d = calib_hole(B, s, STIR_CURL, 0.7)
+        log("%s: the %s fist's hole %.1f cm wide" % (tag, s, d))
+    full = [(float(p), tau, fl) for fl in (1.0, -1.0) for tau in (-25.0, 0.0, 25.0) for p in range(0, 360, 15)]
+    worst = {s: [0.0] * len(full) for s in "lr"}; overs = {s: [0.0] * len(full) for s in "lr"}
+    ctx["prev_arm"] = {}
+    for k in range(8):
+        t = k * length / 8; body(t); G = grips(t); a = axis_of(t)
+        for s in "rl":
+            for i, (c_, ov) in enumerate(P.hold_costs(s, G[s], lambda c, s=s, a=a: grip_q(ctx, s, a, c[0], c[1], c[2]), loc_h[s], poles[s], full)):
+                worst[s][i] = max(worst[s][i], c_); overs[s][i] = max(overs[s][i], ov)
+    anchor = {}
+    for s in "rl":
+        i = int(np.argmin(worst[s])); anchor[s] = full[i]
+        log("%s: the %s fist rolled %.0f deg, slanted %.0f, flip %.0f: the wrist at most %.1f deg past its limits over the sample frames" % (tag, s, full[i][0], full[i][1], full[i][2], overs[s][i]))
+    st = dict(anchor); B.short = {}
+    def make(t):
+        body(t); G = grips(t); a = axis_of(t)
+        for s in "rl":
+            B.short[s] = max(B.short.get(s, -99.0), short_of(B, s, G[s]))
+            cands = [((st[s][0] + d) % 360.0, st[s][1], st[s][2]) for d in (-10, -5, -2.5, 0, 2.5, 5, 10)]
+            st[s] = P.hold_free(s, G[s], lambda c, s=s, a=a: grip_q(ctx, s, a, c[0], c[1], c[2]), loc_h[s], poles[s], cands, st[s], anchor[s])
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    log("%s: the arms %.1f / %.1f cm past their reach at worst (negative: within it)" % (tag, B.short.get("r", 0.0), B.short.get("l", 0.0)))
+    return Ws, loc_m
+
+
+# ---- Scrub: laundry worked on a board in a trough
+SCRUB_LEN, SCRUB_C, SCRUB_RIM, SCRUB_HALF, SCRUB_STROKE = 2.4, (0.0, 42.0, 72.0), 60.0, 12.0, 10.0   # the cloth's middle (her right, forward, up)
+SCRUB_DEPTH, SCRUB_BOARD = 40.0, 30.0                               # the trough's depth; the washboard's top leans toward her this far
+# (the board's face up and away from her, the fingers down it: on a face turned toward her the hands pointed up the board
+# and the wrists bent back 80 to 89 degrees)
+SCRUB_N = (U * math.cos(math.radians(SCRUB_BOARD)) + F * math.sin(math.radians(SCRUB_BOARD))).normalized()
+SCRUB_ALONG = (F * math.cos(math.radians(SCRUB_BOARD)) - U * math.sin(math.radians(SCRUB_BOARD))).normalized()   # down the board, away from her
+SCRUB_LEAN, SCRUB_PITCH, SCRUB_DROP, SCRUB_BACK = 29.0, 24.0, 5.0, 10.0   # the spine's lean, the pelvis' pitch, drop and push back (the hips over the heels)
+
+
+def make_scrub(B):
+    """bent over a trough, both palms flat on a cloth on the washboard, pushed forward and drawn back in turn (the right out
+    while the left comes back), the shoulders rocking with them; the feet where the idle has them"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(SCRUB_LEN * FPS)); C0 = from_her(*SCRUB_C)
+    hands = {}; hands.update(fingers("r", -0.05, 0.1)); hands.update(fingers("l", -0.05, 0.1))
+    ph = lambda t: 2.0 * math.pi * t / SCRUB_LEN
+    def body(t):
+        th = ph(t)
+        P.start(); P.pelvis(move=-U * SCRUB_DROP - F * SCRUB_BACK, pitch=SCRUB_PITCH)
+        # (the shoulder of the hand pushing out turned forward with it: turned the other way the right arm fell 4 cm short)
+        P.body(lean=SCRUB_LEAN + 2.0 * math.sin(th), twist=-4.0 * math.sin(th), look=20.0,
+               clav={"r": (0.0, 8.0 + 3.0 * math.sin(th)), "l": (0.0, 8.0 - 3.0 * math.sin(th))})
+        P.keep_feet(); P.hands(hands)
+    def pt(s, t): return C0 + OUT[s] * SCRUB_HALF + SCRUB_ALONG * (0.5 * SCRUB_STROKE * math.sin(ph(t) + (0.0 if s == "r" else math.pi)))
+    st = {s: {"v": None, "anchor": None, "lift": 0.3} for s in "lr"}
+    poles = {s: C.D(s, 1.0, -0.3, -0.2) for s in "lr"}
+    B.short = {}
+    def make(t):
+        body(t)
+        for s in "rl":
+            B.short[s] = max(B.short.get(s, -99.0), short_of(B, s, pt(s, t)))
+            palm_on(B, s, pt(s, t), SCRUB_N, SCRUB_ALONG + OUT[s] * 0.3, B.palm_loc[s], poles[s], st[s], spread=60)
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    log("scrub: the arms %.1f / %.1f cm past their reach at worst" % (B.short["r"], B.short["l"]))
+    info = {"trough_point_root": {"her": rnd(her(C0)), "ue": ue(C0), "note": "the cloth's middle under the palms (frame 0), on the washboard"},
+            "trough_rim_z_cm": SCRUB_RIM, "cloth_z_cm": SCRUB_C[2], "trough_depth_cm": SCRUB_DEPTH, "board_lean_deg": SCRUB_BOARD, "palms_apart_cm": 2 * SCRUB_HALF, "stroke_cm": SCRUB_STROKE}
+    def extra(i, W, co):
+        r = {}
+        for s in "rl":
+            p, nn = m.palm_at(W, s); q = pt(s, i / FPS)
+            r[f"palm_{s}_z"] = (p - q).dot(SCRUB_N); r[f"palm_{s}_off"] = ((p - q) - SCRUB_N * (p - q).dot(SCRUB_N)).length
+            r[f"palm_{s}_down"] = math.degrees(nn.angle(-SCRUB_N))
+        hv = co[np.concatenate([m.hand["l"], m.hand["r"]])] - np.array(C0); r["hands_low"] = float((hv @ np.array(SCRUB_N)).min())
+        lv =np.vstack([co[m.legv[s]] for s in "lr"]); r["legs_front"] = float((-lv[lv[:, 2] > 25.0][:, 1]).max())
+        return r
+    def summary(rows):
+        return {"palms_over_cloth_cm": {s: rnd((min(r[f"palm_{s}_z"] for r in rows), max(r[f"palm_{s}_z"] for r in rows))) for s in "rl"},
+                "palms_off_their_stroke_cm_max": round(max(max(r["palm_r_off"], r["palm_l_off"]) for r in rows), 2),
+                "legs_front_forward_cm_max": round(max(r["legs_front"] for r in rows), 1), "trough_front_forward_cm": SCRUB_C[1] - SCRUB_DEPTH / 2,
+                "palms_from_the_board_deg_max": round(max(max(r["palm_r_down"], r["palm_l_down"]) for r in rows), 1),
+                "hands_deepest_skin_behind_board_cm": round(-min(r["hands_low"] for r in rows), 2),
+                "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1)}
+    return Ws, info, extra, summary, {"scrub": C0}
+
+
+# ---- Chop: a cleaver on a chopping block
+CHOP_LEN, CHOP_EDGE, CHOP_RAISE, CHOP_BACK, CHOP_TILT = 1.6, (4.0, 46.0, 78.0), 32.0, 0.0, 50.0   # the edge's middle on the block top; the lift
+CHOP_ALONG, CHOP_DOWN = 13.0, 8.0                                  # the fist's hole to the edge's middle: along the handle, down to the edge
+# (the left hand on the block beside the blade, holding the meat down: its fingers on the block, its heel lifted, the hand
+# along the forearm. Laid flat its wrist bent back 64 to 74 degrees wherever it lay)
+CHOP_LEFT, CHOP_LEFT_TIP = (-17.0, 42.0), 40.0
+CHOP_LEFT_N = (U * math.cos(math.radians(CHOP_LEFT_TIP)) + F * math.sin(math.radians(CHOP_LEFT_TIP))).normalized()
+CHOP_LEFT_ALONG = (F * math.cos(math.radians(CHOP_LEFT_TIP)) - U * math.sin(math.radians(CHOP_LEFT_TIP))).normalized()
+CHOP_UP = Track([(0.0, 0.0), (0.25, 0.0), (0.95, 1.0), (1.15, 1.0), (1.32, 0.0), (CHOP_LEN, 0.0)])
+
+
+def chop_handle(t):
+    """the fist's hole, the handle's way toward the blade and the edge's way at time t (raised, the handle tipped up)"""
+    up = CHOP_UP(t); ang = math.radians(CHOP_TILT * up)
+    Z = (F * math.cos(ang) + U * math.sin(ang)).normalized(); X = (-U * math.cos(ang) + F * math.sin(ang)).normalized()
+    E0 = from_her(*CHOP_EDGE)
+    G0 = E0 - F * CHOP_ALONG + U * CHOP_DOWN
+    # (raised out to her right: drawn back 8 cm the forearm lay 5 to 6 cm in her chest at the top)
+    return G0 + U * (CHOP_RAISE * up) - F * (CHOP_BACK * up) + RT * (8.0 * up), Z, X, up
+
+
+def make_chop(B):
+    """the right fist on a cleaver's handle: down on the block, raised slowly 36 cm with the blade tipped up, brought down
+    fast; the left hand on the block beside it holding the meat down; leaning in, the head over the block"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    n = int(round(CHOP_LEN * FPS))
+    loc_m, loc_h, d = calib_hole(B, "r", 0.62, 0.7)
+    log("chop: the right fist's hole %.1f cm wide" % d)
+    hands = {}; hands.update(fingers("r", 0.62, 0.7)); hands.update(fingers("l", -0.05, 0.1))
+    lp = from_her(CHOP_LEFT[0], CHOP_LEFT[1], CHOP_EDGE[2] + 4.0)
+    def body(t):
+        up = CHOP_UP(t)
+        P.start(); P.pelvis(move=-U * 4.0)
+        P.body(lean=24.0 - 6.0 * up, twist=-4.0 + 4.0 * up, look=22.0 - 6.0 * up, clav={"r": (8.0 * up, 6.0), "l": (0.0, 6.0)})
+        P.keep_feet(); P.hands(hands)
+    poleR = C.D("r", 1.0, -0.3, -0.5); poleL = C.D("l", 1.0, 0.0, -0.4)
+    # (one roll and slant of the fist about the handle for the clip, its worst sampled frame the best (make_stir's way): chosen
+    # at the first frame alone, the fist turned over between two frames of the strike (78 degrees))
+    full = [(float(p), tau, fl) for fl in (1.0, -1.0) for tau in (-25.0, 0.0, 25.0) for p in range(0, 360, 15)]
+    worst = [0.0] * len(full); ctx["prev_arm"] = {}
+    for k in range(8):
+        G, Z, X, up = chop_handle(k * CHOP_LEN / 8); body(k * CHOP_LEN / 8)
+        for i, (c_, ov) in enumerate(P.hold_costs("r", G, lambda c, Z=Z: grip_q(ctx, "r", Z, c[0], c[1], c[2]), loc_h, poleR, full)): worst[i] = max(worst[i], c_)
+    anchor = full[int(np.argmin(worst))]
+    log("chop: the fist rolled %.0f deg about the handle, slanted %.0f, flip %.0f" % anchor)
+    st = {"v": anchor}; lst = {"v": None, "anchor": None, "lift": 0.3}; B.short = {}
+    def make(t):
+        G, Z, X, up = chop_handle(t)
+        body(t)
+        B.short["r"] = max(B.short.get("r", -99.0), short_of(B, "r", G)); B.short["l"] = max(B.short.get("l", -99.0), short_of(B, "l", lp))
+        cands = [((st["v"][0] + dd) % 360.0, st["v"][1], st["v"][2]) for dd in (-10, -5, 0, 5, 10)]
+        st["v"] = P.hold_free("r", G, lambda c: grip_q(ctx, "r", Z, c[0], c[1], c[2]), loc_h, poleR, cands, st["v"], anchor)
+        palm_on(B, "l", lp, CHOP_LEFT_N, CHOP_LEFT_ALONG + OUT["l"] * 0.4, B.palm_loc["l"], poleL, lst, spread=60)
+        return P.finish()
+    # (the left hand lowered or raised until its lowest skin (the fingertips) rests on the block's top)
+    for it in range(6):
+        ctx["prev_arm"] = {}; lst["v"] = None; lst["anchor"] = None
+        W = make(0.0); set_world(B.arm, W); low = float(m.coords()[m.hand["l"]][:, 2].min())
+        log("chop: the left palm's point %.1f cm over the block: its hand's lowest skin %.2f (the top %.1f)" % (lp.z - CHOP_EDGE[2], low, CHOP_EDGE[2]))
+        if abs(low - (CHOP_EDGE[2] + 0.3)) < 0.15: break
+        lp = lp + U * (CHOP_EDGE[2] + 0.3 - low)
+    lst["v"] = None; lst["anchor"] = None; st["v"] = anchor
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]; G0w = W0["hand_r"] @ loc_m
+    G, Z, X, up = chop_handle(0.0)
+    sk = socket(W0, "hand_r", G0w, Z, X)
+    E0 = from_her(*CHOP_EDGE)
+    log("chop: the arms %.1f / %.1f cm past their reach at worst" % (B.short["r"], B.short["l"]))
+    info = {"socket_cleaver_hand_r": sk, "block_point_root": {"her": rnd(her(E0)), "ue": ue(E0), "note": "the edge's middle on the block's top (frame 0)"},
+            "block_top_z_cm": CHOP_EDGE[2], "edge_from_hole_cm": {"along_handle": CHOP_ALONG, "toward_edge": CHOP_DOWN},
+            "raise_cm": CHOP_RAISE, "strike_s": [1.15, 1.32], "left_palm_on_block_her": rnd(her(lp))}
+    def extra(i, W, co):
+        Mk = socket_world(W, sk); qk = Mk.to_quaternion()
+        Zs = qk @ Vector((0, 0, 1)); Xs = qk @ Vector((1, 0, 0))
+        edge = Mk.translation + Zs * CHOP_ALONG + Xs * CHOP_DOWN
+        Gt, Zt, Xt, upt = chop_handle(i / FPS)
+        return {"edge_z": edge.z - CHOP_EDGE[2], "edge_off": (edge - (Gt + Zt * CHOP_ALONG + Xt * CHOP_DOWN)).length, "handle_err": math.degrees(Zs.angle(Zt)),
+                "grip_err": ((W["hand_r"] @ loc_m) - Gt).length, "left_palm_z": float(co[m.hand["l"]][:, 2].min()) - CHOP_EDGE[2], "up": upt}
+    def summary(rows):
+        low = [r for r in rows if r["up"] < 0.02]
+        return {"edge_over_block_top_when_down_cm": rnd((min(r["edge_z"] for r in low), max(r["edge_z"] for r in low))),
+                "edge_off_its_path_cm_max": round(max(r["edge_off"] for r in rows), 2), "handle_off_its_way_deg_max": round(max(r["handle_err"] for r in rows), 1),
+                "fist_off_its_path_cm_max": round(max(r["grip_err"] for r in rows), 2),
+                "left_hand_lowest_skin_over_block_top_cm": rnd((min(r["left_palm_z"] for r in rows), max(r["left_palm_z"] for r in rows))),
+                "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1)}
+    return Ws, info, extra, summary, {"chop": sk}
+
+
+# ---- CarryBoard: a board of loaves held flat before her chest while she walks
+# (at 32 cm out and 117 up the right forearm lay 4 to 5 cm in her side every frame)
+BOARD_AT, BOARD_HALF = (0.0, 40.0, 113.0), 20.0
+
+
+# ---- Write: seated at a table, a quill in the right hand
+WRITE_LEN, WRITE_LEAN, WRITE_PAD = 5.0, 20.0, (8.0, 44.0)          # the right palm's point over the page (her right, forward)
+
+
+def make_write(B):
+    """seated as at the tavern's table, leaning over it, looking down at the page: the left hand flat on the table by the page,
+    the right pinching a quill, its hand on the table writing small strokes from left to right across the page, lifted back"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    sit_setup(B); tg = B.sit_targets
+    n = int(round(WRITE_LEN * FPS))
+    hands = {}; hands.update(fingers("r", 0.45, 0.6)); hands.update(fingers("l", 0.08, 0.0))
+    def body(t):
+        sw = 2.0 * math.pi * t / WRITE_LEN
+        seat(B, B.seat_z, WRITE_LEAN + 1.0 * math.sin(sw), look=24.0 + 3.0 * math.sin(2.0 * sw), twist=-4.0, tilt=1.5 * math.sin(sw)); P.hands(hands)
+    def pen(t, lift):
+        u = t / WRITE_LEN
+        if u < 0.72: x = -6.0 + 12.0 * (u / 0.72); f = 1.2 * math.sin(2.0 * math.pi * 7.0 * t); z = 0.0
+        else: v = ease((u - 0.72) / 0.28); x = 6.0 - 12.0 * v; f = -2.0 * math.sin(math.pi * v); z = 2.5 * math.sin(math.pi * v)
+        return from_her(WRITE_PAD[0] + x, WRITE_PAD[1] + f, TABLE_Z + lift + z)
+    poleR = C.D("r", 1.0, -0.3, -0.7); poleL = C.D("l", 1.0, -0.3, -0.7)
+    q0 = hand_q(ctx, "r", from_her(-0.35, 1.0, -0.2), from_her(-0.55, 0.0, -0.85))
+    body(0.0); P.hands(hands)
+    qr, ov = refine_q(B, "r", pen(0.0, 6.0), q0, B.palm_loc["r"], poleR)
+    log("write: the right hand's turn: the wrist %.1f deg past its limits" % ov)
+    B.write_lift = 6.0
+    def make(t):
+        body(t)
+        P.hold("r", pen(t, B.write_lift), qr, B.palm_loc["r"], poleR)
+        P.hold("l", from_her(*tg["l"]), B.sit_q["l"], B.palm_loc["l"], poleL)
+        return P.finish()
+    # (the hand lowered until its lowest skin rests on the table)
+    for it in range(6):
+        ctx["prev_arm"] = {}
+        W = make(0.0); set_world(B.arm, W); co = m.coords()
+        low = float(co[m.hand["r"]][:, 2].min())
+        log("write: the right palm %.1f cm over the table: its hand's lowest skin %.2f (table %.1f)" % (B.write_lift, low, TABLE_Z))
+        if abs(low - (TABLE_Z + 0.3)) < 0.15: break
+        B.write_lift += TABLE_Z + 0.3 - low
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]
+    pinch = (W0["thumb_03_r"].translation + W0["index_03_r"].translation) * 0.5
+    ax = (W0["middle_01_r"].translation - W0["hand_r"].translation); ax.z = 0.0; ax.normalize()
+    tip = pinch + ax * 3.0; tip.z = TABLE_Z + 0.2
+    Zq = (tip - pinch).normalized(); Xq = ax.cross(U).normalized()
+    sk = socket(W0, "hand_r", pinch, Zq, Xq)
+    info = {"socket_quill_hand_r": sk, "quill_tip_from_pinch_cm": round((tip - pinch).length, 1),
+            "paper_point_root": {"her": rnd(her(tip)), "ue": ue(tip), "note": "the quill's tip on the page (frame 0)"},
+            "table_top_z_cm": TABLE_Z, "seat_z_cm": SEAT_Z, "pelvis_height_cm": round(B.seat_z, 1), "right_palm_over_table_cm": round(B.write_lift, 2),
+            "left_hand_target_her": rnd(tg["l"], 1)}
+    def extra(i, W, co):
+        Mk = socket_world(W, sk); tp = Mk.translation + (Mk.to_quaternion() @ Vector((0, 0, 1))) * (tip - pinch).length
+        sel = seat_sel(W, co); k = sel[int(np.argmin(co[sel, 2]))]
+        a = co[np.concatenate([m.fore["l"], m.fore["r"], m.hand["l"], m.hand["r"]])]; over = a[(-a[:, 1]) > 28.0]
+        return {"tip_z": tp.z - TABLE_Z, "tip": tp, "seat": Vector(co[k]), "hand_r_low": float(co[m.hand["r"]][:, 2].min()) - TABLE_Z,
+                "hand_l_low": float(co[m.hand["l"]][:, 2].min()) - TABLE_Z, "below_table": float(TABLE_Z - over[:, 2].min()) if len(over) else -99.0}
+    def summary(rows):
+        wr = rows[:int(0.72 * WRITE_LEN * FPS)]
+        Tp = np.array([her(r["tip"]) for r in wr])
+        return {"quill_tip_over_table_cm_writing": rnd((min(r["tip_z"] for r in wr), max(r["tip_z"] for r in wr))),
+                "quill_tip_travel_right_cm": rnd((Tp[:, 0].min(), Tp[:, 0].max()), 1),
+                "right_hand_lowest_skin_over_table_cm": rnd((min(r["hand_r_low"] for r in rows), max(r["hand_r_low"] for r in rows))),
+                "left_hand_lowest_skin_over_table_cm": rnd((min(r["hand_l_low"] for r in rows), max(r["hand_l_low"] for r in rows))),
+                "arms_below_table_top_cm_max": round(max(r["below_table"] for r in rows), 2),
+                "seat_point_root": {"her": rnd(her(rows[0]["seat"])), "ue": ue(rows[0]["seat"]), "note": "the buttocks' lowest skin: the seat under it"}}
+    return Ws, info, extra, summary, {"write": (sk, (tip - pinch).length, tip)}
+
+
+# ---- Beg: seated, a bowl held out
+# (the right palm's point (her right, forward, up): at 12 cm to her right and 36 out the forearm lay 2 cm in her hip)
+BEG_LEN, BEG_HAND = 4.0, (17.0, 40.0, 74.0)
+BEG_UP = lambda t: bump(t, 1.1, 2.7, 0.5)
+BEG_PALM = (U * math.cos(math.radians(35.0)) - RT * math.sin(math.radians(35.0))).normalized()   # the right palm tipped toward her middle (at 25 the forearm turned 86 degrees, 6 past its limit)
+
+
+def make_beg(B):
+    """seated on a 45 cm step, leaning forward, looking down; the left hand resting on the left knee, the right held out palm
+    up with a small bowl in it, lifted toward a passer-by with her look, then lowered"""
+    ctx = B.ctx; P = B.poser; m = B.meter
+    ensure_seat(B)
+    n = int(round(BEG_LEN * FPS))
+    hands = {}; hands.update(fingers("r", 0.2, 0.15)); hands.update(fingers("l", KNEE_CURL, 0.2))
+    def body(t):
+        u = BEG_UP(t)
+        seat(B, B.seat_z, 16.0 + 3.0 * u, look=22.0 * (1.0 - u) - 8.0 * u, twist=3.0 * u); P.hands(hands)
+    def hand_at(t):
+        u = BEG_UP(t); return from_her(BEG_HAND[0], BEG_HAND[1] + 5.0 * u, BEG_HAND[2] + 6.0 * u)
+    poleR = C.D("r", 1.0, 0.0, -0.2)          # (the elbow out: down and in, the forearm lay 3 cm in her hip)
+    body(0.0)
+    q0 = hand_q(ctx, "r", from_her(-0.15, 1.0, 0.0), BEG_PALM)
+    # (the hand turned about its palm's normal only, as the arm bears it best: refined about its own axis too the palm tipped
+    # 54 degrees from up and the bowl stood on its rim)
+    cands = [(float(a),) for a in range(-75, 76, 15)]
+    q_of = lambda c: Quaternion(BEG_PALM, math.radians(c[0])) @ q0
+    costs = P.hold_costs("r", hand_at(0.0), q_of, B.palm_loc["r"], poleR, cands)
+    i = min(range(len(cands)), key=lambda i: costs[i][0] + 0.002 * cands[i][0] ** 2)
+    qr = q_of(cands[i])
+    log("beg: the bowl hand turned %.0f deg about its palm: the wrist %.1f deg past its limits" % (cands[i][0], costs[i][1]))
+    knee = {"v": None, "anchor": None, "lift": 0.3}
+    def make(t):
+        body(t)
+        P.hold("r", hand_at(t), qr, B.palm_loc["r"], poleR)
+        W_ = P.finish(); B.rig.to_helper(W_)
+        hand_on_knee(B, W_, C.D("l", 1.0, 0.2, 0.9), knee, KNEE_BACK)          # (the elbow out and up: lower, the forearm lay 2 cm in the thigh)
+        return P.finish()
+    for it in range(6):
+        deep = 0.0; where = "-"
+        for k in range(4):
+            W_ = make(k * BEG_LEN / 4); set_world(B.arm, W_); co = m.coords()
+            lb = BVHTree.FromPolygons([tuple(c) for c in co], m.leg_polys_s["l"])
+            sd = Meter.signed(lb, co[m.hand["l"]]); i = int(np.argmin(sd))
+            if sd[i] < deep: deep = float(sd[i]); where = str(m.gname[m.hand["l"][i]])
+        log("beg: the left palm %.1f cm off the knee: its hand at most %.1f cm inside the leg (%s)" % (knee["lift"], -deep, where))
+        if deep > -REST_DEEP: break
+        knee["lift"] += -REST_DEEP - deep + 0.2
+    knee["v"] = None; knee["anchor"] = None
+    Ws = solve_frames(B, n, make)
+    W0 = Ws[0]; bp, bn = m.palm_at(W0, "r")
+    sk = socket(W0, "hand_r", bp, U, F)
+    info = {"socket_bowl_hand_r": sk, "bowl_point_root": {"her": rnd(her(bp)), "ue": ue(bp)}, "palm_normal_her": rnd(her(bn), 3),
+            "seat_z_cm": SEAT_Z, "pelvis_height_cm": round(B.seat_z, 1), "left_palm_lifted_off_knee_cm": round(knee["lift"], 1), "lifted_s": [1.1, 2.7]}
+    def extra(i, W, co):
+        Mb = socket_world(W, sk); p, nn = m.palm_at(W, "r")
+        sel = seat_sel(W, co); k = sel[int(np.argmin(co[sel, 2]))]
+        return {"bowl": Mb.translation, "tilt": math.degrees((Mb.to_quaternion() @ Vector((0, 0, 1))).angle(U)), "palm": math.degrees(nn.angle(U)), "seat": Vector(co[k])}
+    def summary(rows):
+        Bz = [r["bowl"].z for r in rows]
+        return {"bowl_z_cm": rnd((min(Bz), max(Bz))), "bowl_tilt_deg_max": round(max(r["tilt"] for r in rows), 1),
+                "palm_from_up_deg": rnd((min(r["palm"] for r in rows), max(r["palm"] for r in rows)), 1),
+                "seat_point_root": {"her": rnd(her(rows[0]["seat"])), "ue": ue(rows[0]["seat"]), "note": "the buttocks' lowest skin: the seat under it"}}
+    return Ws, info, extra, summary, {"beg": sk}
+
+
+# ---- DrawWater: a well's rope pulled down with both fists, the hands reaching up again
+# (the rope 48 cm out, pulled from 130 to 102: at 40 cm out down to 96 the forearms lay 3 cm in her belly at the pull's end)
+DRAW_LEN, DRAW_X, DRAW_F, DRAW_TOP, DRAW_LOW, DRAW_GAP = 3.0, 0.0, 48.0, 130.0, 102.0, 16.0
+DRAW_DOWN = Track([(0.0, 0.0), (1.4, 1.0), (2.5, 0.0), (DRAW_LEN, 0.0)])
+
+
+def make_draw(B):
+    """both fists on a rope hanging before her (the right above the left), pulled down 30 cm leaning back a little, then the
+    hands reach up again"""
+    P = B.poser
+    n = int(round(DRAW_LEN * FPS))
+    hands = {}; hands.update(fingers("r", STIR_CURL, 0.7)); hands.update(fingers("l", STIR_CURL, 0.7))
+    def mid(t): return from_her(DRAW_X, DRAW_F, DRAW_TOP - (DRAW_TOP - DRAW_LOW) * DRAW_DOWN(t))
+    def body(t):
+        d = DRAW_DOWN(t)
+        P.start(); P.pelvis(move=-U * (5.0 * d))
+        P.body(lean=10.0 - 14.0 * d, look=10.0 - 12.0 * d, clav={"r": (5.0 * (1.0 - d), 6.0), "l": (5.0 * (1.0 - d), 6.0)})
+        P.keep_feet(); P.hands(hands)
+    def grips(t): M = mid(t); return {"r": M + U * (DRAW_GAP / 2), "l": M - U * (DRAW_GAP / 2)}
+    poles = {s: C.D(s, 1.0, 0.0, -0.6) for s in "lr"}
+    Ws, loc_m = two_fists(B, n, DRAW_LEN, body, grips, lambda t: U, poles, "draw")
+    M0 = mid(0.0)
+    info = {"rope_point_root": {"her": rnd(her(M0)), "ue": ue(M0), "note": "the rope's line at the hands' middle (frame 0)"}, "rope_axis_her": [0.0, 0.0, 1.0],
+            "rope_axis_ue": [0.0, 0.0, 1.0], "pull_cm": DRAW_TOP - DRAW_LOW, "fists_apart_cm": DRAW_GAP, "pull_s": [0.0, 1.4], "reach_s": [1.4, 2.5],
+            "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1)}
+    # (the bucket carried from the well on the pack's plain walk: hung from the right palm as MM_Walk_Fwd's first frame has it, its
+    # handle's top 2 cm out from the palm along its normal, the bucket down along -Z (world up at that frame), X her forward)
+    Ww = B.walk[0]; bp, bn = B.meter.palm_at(Ww, "r")
+    info["socket_bucket_hand_r"] = socket(Ww, "hand_r", bp + bn * 2.0, U, F)
+    info["bucket_note"] = "on MM_Walk_Fwd's frame 0 (the walk as read, no arm changes): the handle's top at the socket, the bucket hanging along -Z"
+    def extra(i, W, co):
+        G = grips(i / FPS)
+        gr = W["hand_r"] @ loc_m["r"]; gl = W["hand_l"] @ loc_m["l"]
+        off = lambda g: Vector((g.x - M0.x, g.y - M0.y, 0.0)).length
+        return {"grip_r": (gr - G["r"]).length, "grip_l": (gl - G["l"]).length, "off_rope": max(off(gr), off(gl)), "apart": (gr - gl).length}
+    def summary(rows):
+        return {"fists_off_their_place_cm_max": round(max(max(r["grip_r"], r["grip_l"]) for r in rows), 2),
+                "fists_off_the_rope_line_cm_max": round(max(r["off_rope"] for r in rows), 2),
+                "fists_apart_cm": rnd((min(r["apart"] for r in rows), max(r["apart"] for r in rows)))}
+    return Ws, info, extra, summary, {"rope": M0}
+
+
+# ---- Sweep: a broom swung left and right over the ground before her
+# (the broom at her right side: the upper (left) fist before her chest, the lower (right) by her right hip, the head out before
+# her right foot. Upright before her the right forearm lay folded in her chest; across her body to a low upper fist the right arm
+# fell 12 cm short)
+SWEEP_LEN, SWEEP_HEAD, SWEEP_SWING, SWEEP_TOP, SWEEP_GAP = 2.4, (30.0, 84.0, 3.0), 22.0, (8.0, 36.0, 100.0), 20.0
+
+
+def sweep_line(t):
+    """the broom's head on the ground and the left (upper) fist's hole at time t; the shaft's way up from the head"""
+    th = 2.0 * math.pi * t / SWEEP_LEN
+    Hd = from_her(SWEEP_HEAD[0] + SWEEP_SWING * math.sin(th), SWEEP_HEAD[1] - 4.0 * abs(math.sin(th)), SWEEP_HEAD[2])
+    Tp = from_her(SWEEP_TOP[0] - 6.0 * math.sin(th), SWEEP_TOP[1], SWEEP_TOP[2])
+    return Hd, Tp, (Tp - Hd).normalized()
+
+
+def make_sweep(B):
+    """both fists on a broom's shaft at her right side (the left before her chest, the right 20 cm down it by her hip), its head swept left and right across
+    50 cm of the ground out before her right foot, the body turning with it"""
+    P = B.poser
+    n = int(round(SWEEP_LEN * FPS))
+    hands = {}; hands.update(fingers("r", STIR_CURL, 0.7)); hands.update(fingers("l", STIR_CURL, 0.7))
+    def body(t):
+        th = 2.0 * math.pi * t / SWEEP_LEN
+        P.start(); P.pelvis(move=-U * 11.0)          # (the knees bent: the shoulders down to the lower fist)
+        P.body(lean=26.0, twist=-6.0 + 9.0 * math.sin(th), look=24.0, turn_head=4.0 * math.sin(th), clav={"r": (0.0, 6.0), "l": (0.0, 4.0)})
+        P.keep_feet(); P.hands(hands)
+    def grips(t):
+        Hd, Tp, d = sweep_line(t); return {"l": Tp, "r": Tp - d * SWEEP_GAP}
+    poles = {"r": C.D("r", 1.0, -0.2, -0.6), "l": C.D("l", 1.0, -0.4, -0.3)}
+    Ws, loc_m = two_fists(B, n, SWEEP_LEN, body, grips, lambda t: sweep_line(t)[2], poles, "sweep")
+    W0 = Ws[0]; Hd, Tp, d = sweep_line(0.0)
+    G0 = W0["hand_r"] @ loc_m["r"]
+    L = (Hd - G0).length
+    sk = socket(W0, "hand_r", G0, -d, RT)
+    info = {"socket_broom_hand_r": sk, "broom_head_root": {"her": rnd(her(Hd)), "ue": ue(Hd), "note": "the head's middle on the ground (frame 0)"},
+            "head_from_right_hole_cm": round(L, 1), "fists_apart_along_shaft_cm": SWEEP_GAP, "swing_cm": 2 * SWEEP_SWING,
+            "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1)}
+    def extra(i, W, co):
+        Hd_, Tp_, d_ = sweep_line(i / FPS)
+        Mk = socket_world(W, sk); hp = Mk.translation + (Mk.to_quaternion() @ Vector((0, 0, 1))) * L
+        return {"head": hp, "head_off": (hp - Hd_).length, "grip_l": ((W["hand_l"] @ loc_m["l"]) - Tp_).length, "grip_r": ((W["hand_r"] @ loc_m["r"]) - (Tp_ - d_ * SWEEP_GAP)).length}
+    def summary(rows):
+        Hp = np.array([her(r["head"]) for r in rows])
+        return {"head_off_its_path_cm_max": round(max(r["head_off"] for r in rows), 2), "head_z_cm": rnd((Hp[:, 2].min(), Hp[:, 2].max())),
+                "head_sweep_right_cm": rnd((Hp[:, 0].min(), Hp[:, 0].max()), 1),
+                "fists_off_their_place_cm_max": round(max(max(r["grip_r"], r["grip_l"]) for r in rows), 2)}
+    return Ws, info, extra, summary, {"broom": (sk, L)}
+
+
 def sit_pose(B, t, tg, lean, act, look=0.0, twist=0.0):
     ctx = B.ctx; P = B.poser
     seat(B, B.seat_z, lean, look=look, twist=twist)
@@ -1487,7 +1927,7 @@ def sit_pose(B, t, tg, lean, act, look=0.0, twist=0.0):
 
 
 # ---- the tray (CarryWalk, CarryIdle)
-def tray_orient(B, base_frames):
+def tray_orient(B, base_frames, at=None, half=None):
     """the hands under the tray: their axis (out from forward) and the palms tipped in toward each other, chosen by the
     worst wrist over some frames and the arms against the torso (palms flat up the forearms had to turn 84 to 94 degrees
     from the reference, past the 80 a forearm turns)"""
@@ -1497,7 +1937,7 @@ def tray_orient(B, base_frames):
             q = {s: hand_q(ctx, s, C.D(s, o, 1.0, 0.0), U * math.cos(math.radians(tilt)) - OUT[s] * math.sin(math.radians(tilt))) for s in "lr"}
             worst = 0.0; body = 0.0; ctx["prev_arm"] = {}
             for W in base_frames:
-                Wt = tray_pose(B, W, q, 0.0, 0.0); worst = max(worst, B.meter_wrist(Wt, "r"), B.meter_wrist(Wt, "l"))
+                Wt = tray_pose(B, W, q, 0.0, 0.0, at, half); worst = max(worst, B.meter_wrist(Wt, "r"), B.meter_wrist(Wt, "l"))
                 B.rig.to_helper(Wt); body = max(body, arm_torso_cost(B.h, ctx, "r"), arm_torso_cost(B.h, ctx, "l"))
             log("tray: the hands' axis %.2f out, the palms tipped in %.0f deg: the wrists at most %.1f deg past their limits, the arms' keep-out cost %.1f" % (o, tilt, worst, body))
             c = worst + 0.5 * body + 0.05 * tilt
@@ -1505,22 +1945,23 @@ def tray_orient(B, base_frames):
     return best
 
 
-def tray_pose(B, W, q, bob, sway):
+def tray_pose(B, W, q, bob, sway, at=None, half=None):
     P = B.poser; P.start(W)
     hands = {}; hands.update(fingers("r", -0.1, 0.0)); hands.update(fingers("l", -0.1, 0.0)); P.hands(hands)
-    T = from_her(TRAY_AT[0] + sway, TRAY_AT[1], TRAY_AT[2] + bob)
+    at = at or TRAY_AT; half = half or TRAY_HALF
+    T = from_her(at[0] + sway, at[1], at[2] + bob)
     for s in "rl":
-        P.hold(s, T + OUT[s] * TRAY_HALF, q[s], B.palm_loc[s], C.D(s, 1.0, -0.2, -0.7))
+        P.hold(s, T + OUT[s] * half, q[s], B.palm_loc[s], C.D(s, 1.0, -0.2, -0.7))
     Wt = P.finish()
     out = dict(W)
     for b in B.arm_bones: out[b] = Wt[b]
     return out
 
 
-def make_carry(B, name, base, length_frames):
+def make_carry(B, name, base, length_frames, at=None, half=None):
     """base: the body's frames (the walk's, or the idle window's), each a W; the arms carry the tray"""
     keep = R.ARM_CLEAR; R.ARM_CLEAR = CARRY_CLEAR
-    try: return make_carry_(B, name, base, length_frames)
+    try: return make_carry_(B, name, base, length_frames, at, half)
     finally: R.ARM_CLEAR = keep
 
 
@@ -1529,16 +1970,16 @@ def make_carry(B, name, base, length_frames):
 CARRY_CLEAR = {"upper": 4.5, "elbow": 6.0, "fore": 5.0, "wrist": 3.5}
 
 
-def make_carry_(B, name, base, length_frames):
-    best = tray_orient(B, base[::max(1, len(base) // 6)])
+def make_carry_(B, name, base, length_frames, at=None, half=None):
+    best = tray_orient(B, base[::max(1, len(base) // 6)], at, half)
     q = best[1]
     ch = np.array([W["spine_05"].translation.z for W in base]); chx = np.array([her(W["spine_05"].translation)[0] for W in base])
     zc, xc = float(ch.mean()), float(chx.mean())
     B.ctx["prev_arm"] = {}
     Ws = []
     for i, W in enumerate(base[:length_frames]):
-        Ws.append(tray_pose(B, W, q, TRAY_BOB * (ch[i] - zc), 0.25 * (chx[i] - xc)))
-    Ws[0] = tray_pose(B, base[0], q, TRAY_BOB * (ch[0] - zc), 0.25 * (chx[0] - xc))
+        Ws.append(tray_pose(B, W, q, TRAY_BOB * (ch[i] - zc), 0.25 * (chx[i] - xc), at, half))
+    Ws[0] = tray_pose(B, base[0], q, TRAY_BOB * (ch[0] - zc), 0.25 * (chx[0] - xc), at, half)
     # (a frame whose body is the first frame's (the walk's last two, the idle window's last) takes the first frame's
     # arms too: the loop closes exactly)
     same = [i for i, W in enumerate(base) if i > 0 and max((W[b].translation - base[0][b].translation).length for b in CHAIN) < 0.01
@@ -1786,7 +2227,7 @@ def previews(B, clips, props):
         for o in made.values(): o.hide_render = True
         pr = props.get(name, {}); paths = []
         L = len(frames) - 1; picks = [0, L // 4, L // 2, (3 * L) // 4]
-        seated = name in ("SitDrink", "SitTalk", "Tend", "Drive")
+        seated = name in ("SitDrink", "SitTalk", "Tend", "Drive", "Write", "Beg")
         for fi in picks:
             set_basis(B.arm, frames[fi]); W = world(B.arm)
             if "ladle" in pr:
@@ -1817,6 +2258,37 @@ def previews(B, clips, props):
             if "tray" in pr:
                 o = get("tray", "box", (44.0, 32.0, 1.5), COLS["wood"]); o.matrix_world = socket_world(W, pr["tray"]) @ Matrix.Translation((0, 0, 0.75))
                 o = get("cup", "cyl", (3.5, 0.0, 9.0), COLS["clay"]); o.matrix_world = socket_world(W, pr["tray"]) @ Matrix.Translation((6.0, 5.0, 1.5))
+            # (the list of 2026-12-05, PR 9's clips)
+            if "scrub" in pr:
+                c0 = pr["scrub"]
+                o = get("trough", "box", (90.0, SCRUB_DEPTH, SCRUB_RIM), COLS["wood"]); o.matrix_world = Matrix.Translation(Vector((c0.x, c0.y, SCRUB_RIM / 2)))
+                o = get("cloth", "box", (44.0, 30.0, 1.0), COLS["green"]); o.matrix_world = frame_of(c0 - SCRUB_N * 0.5, SCRUB_N, RT)
+            if "chop" in pr:
+                sk = pr["chop"]; Mk = socket_world(W, sk)
+                o = get("block", "cyl", (24.0, 0.0, CHOP_EDGE[2]), COLS["wood"]); o.matrix_world = Matrix.Translation(from_her(-6.0, CHOP_EDGE[1], 0.0))
+                o = get("cl_handle", "cyl", (1.6, -11.0, 2.0), COLS["wood"]); o.matrix_world = Mk
+                o = get("cl_blade", "box", (CHOP_DOWN + 2.0, 0.6, 18.0), COLS["iron"]); o.matrix_world = Mk @ Matrix.Translation(((CHOP_DOWN - 2.0) / 2, 0.0, CHOP_ALONG))
+            if "board" in pr:
+                Mb = socket_world(W, pr["board"])
+                o = get("board", "box", (36.0, 54.0, 2.0), COLS["wood"]); o.matrix_world = Mb @ Matrix.Translation((0, 0, 1.0))
+                for k_, dx in enumerate((-14.0, 0.0, 14.0)):
+                    o = get(f"loaf{k_}", "ball", (6.0,), COLS["clay"]); o.matrix_world = Mb @ Matrix.Translation((0.0, dx, 7.0))
+            if "write" in pr:
+                sk, ql, tip = pr["write"]; Mq = socket_world(W, sk)
+                o = get("bench", "box", (60.0, 36.0, SEAT_Z), COLS["wood"]); o.matrix_world = Matrix.Translation(from_her(0.0, -2.0, SEAT_Z / 2))
+                o = get("table", "box", (110.0, 60.0, 4.0), COLS["wood"]); o.matrix_world = Matrix.Translation(from_her(0.0, her(tip)[1] + 12.0, TABLE_Z - 2.0))
+                o = get("page", "box", (22.0, 28.0, 0.3), COLS["floor"]); o.matrix_world = Matrix.Translation(Vector((tip.x, tip.y, TABLE_Z + 0.2)))
+                o = get("quill", "cyl", (0.4, -16.0, ql), COLS["red"]); o.matrix_world = Mq
+            if "beg" in pr:
+                o = get("step", "box", (60.0, 36.0, SEAT_Z), COLS["wood"]); o.matrix_world = Matrix.Translation(from_her(0.0, -2.0, SEAT_Z / 2))
+                o = get("begbowl", "cyl", (7.0, 0.0, 5.0), COLS["clay"]); o.matrix_world = socket_world(W, pr["beg"])
+            if "rope" in pr:
+                r0 = pr["rope"]
+                o = get("rope", "cyl", (1.2, 40.0, 220.0), COLS["wood"]); o.matrix_world = Matrix.Translation(Vector((r0.x, r0.y, 0.0)))
+            if "broom" in pr:
+                sk, L = pr["broom"]; Mk = socket_world(W, sk)
+                o = get("shaft", "cyl", (1.6, -60.0, L), COLS["wood"]); o.matrix_world = Mk
+                o = get("bhead", "box", (30.0, 8.0, 12.0), COLS["clay"]); o.matrix_world = Mk @ Matrix.Translation((0.0, 0.0, L))
             # (the skin points measured inside the torso or the legs, marked red)
             co = B.meter.coords(); pts = B.meter.inside_points(W, co)
             if "inside" in made: bpy.data.objects.remove(made.pop("inside"), do_unlink=True)
@@ -1902,6 +2374,7 @@ def main():
     ctx = C.context(h); DC.add_thumb_op(ctx, h); ctx["cm"] = 1.0
     ctx["cont_w"] = 0.03                     # (the upper arm near its turn a frame before: at rogue_clips' 0.01 the seated gestures' elbows jumped 34 degrees in a frame)
     B = Build(); B.arm, B.mesh, B.h, B.rig, B.ctx = arm, mesh, h, rig, ctx
+    B.walk = walk
     meter = Meter(rig, mesh, ctx); B.meter = meter
     HB = h.data.bones
     for s in "lr": ctx["palm"][f"hand_{s}"] = HB[f"hand_{s}"].matrix_local.to_quaternion().inverted() @ meter.palm_n0[s]
@@ -2010,10 +2483,23 @@ def main():
             Ws, info, extra, summ, pr = make_sleep(B); legs = False
         elif name == "Drive":
             Ws, info, extra, summ, pr = make_drive(B)
+        elif name == "Scrub": Ws, info, extra, summ, pr = make_scrub(B)
+        elif name == "Chop": Ws, info, extra, summ, pr = make_chop(B)
+        elif name == "CarryBoard":
+            Ws, info, extra, summ, pr = make_carry(B, name, walk, len(walk), BOARD_AT, BOARD_HALF); info["source"] = walk_info
+            info["in_place"] = "the walk's root motion left out (the root at the origin): as MM_Walk_Fwd played with the root locked"
+            # (the tray's keys under the board's names)
+            info["socket_board_hand_r"] = info.pop("socket_tray_hand_r"); info["board_point_root"] = info.pop("tray_point_root")
+            info["board_above_palms_cm"] = info.pop("tray_above_palms_cm"); info["board_at_her"] = list(BOARD_AT); info["palms_half_apart_cm"] = BOARD_HALF
+            pr = {"board": pr["tray"]}
+        elif name == "Write": Ws, info, extra, summ, pr = make_write(B)
+        elif name == "Beg": Ws, info, extra, summ, pr = make_beg(B)
+        elif name == "DrawWater": Ws, info, extra, summ, pr = make_draw(B)
+        elif name == "Sweep": Ws, info, extra, summ, pr = make_sweep(B)
         rep, rows, frames = measure(B, name, Ws, extra, legs)
         if summ: rep.update(summ(rows))
         rep.update(info)
-        if name == "CarryWalk":
+        if name in ("CarryWalk", "CarryBoard"):
             # the legs, pelvis, spine and head against the walk's own (frame for frame)
             Pw = [basis_of(arm, W) for W in walk]; worst = 0.0; worstp = 0.0
             for a, b in zip(frames, Pw):

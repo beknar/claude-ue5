@@ -5616,10 +5616,30 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdPoints24() const;
 	/** tests: this frame's times, "<game thread ms>|<render thread ms>|<rhi ms>|<gpu ms>|<frame ms>" (stat unit's numbers) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetFrameTimes24() const;
+
+	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): work in sight in every city's square
+	/** the square's places of work laid and their workers spawned (after the town's life, before the beds' second pass); none with rd.Work24 0 */
+	void SpawnWork24();
+	/** the workers made by the last SpawnWork24 */
+	UPROPERTY(Transient) TArray<TObjectPtr<class ARDTownsfolk>> Work24People;
+	/** when a worker with no home leaves the square and comes back (hours) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D Work24DayHours = FVector2D(6.5f, 19.5f);
+	/** tests: "place|<i>|<kind>|<role>|<x>|<y>|<z>|<yaw>|<work>|<pieces, comma>" each place laid, "worker|<i>|<role>|<title>|<def>|<home bld>|
+	 *  <homeless>|<away>|<fade>|<x>|<y>|<z>|<mesh clip>|<prop mesh>|<work state>" each worker */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetWork24Lines() const;
+	/** tests: the workers */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<class ARDTownsfolk*> GetWork24People() const;
+	/** tests: the places and workers taken away and laid again (with rd.Work24 0: only taken away); the workers made */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 RebuildWork24();
+	/** tests: why a point is no ground for a place of work within R cm ("" it is) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString Work24PointWhy(FVector At, float R, bool bSquare) const;
 	/** tests: what lets the town's frame through (s24: Brokenspire's crowd was not stepped for 222 s from play's start, its loading cover not timed out
 	 *  either: the generator's Tick did not reach them), "<generator ticks>|<paused>|<menu open>|<town panel open>|<opening menu>|<cover up>|<game s>|<real s>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetTickGates24() const;
 };
+
+/** the list of 2026-12-05, PR 9: rd.Work24 */
+bool RDWork24On();
 
 /** the list of 2026-12-05's switches (RDList24a.cpp) */
 bool RDFade24On();

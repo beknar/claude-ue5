@@ -106,6 +106,14 @@ void ARDTownsfolk::SetClip(bool bWalk)
 	// (on the way to serve a table it carries its tray: the carry walk and stand, when its body has them)
 	const bool bCarry = (Act == 1 || Act == 2) && WorkKind() == TEXT("CarryIdle");
 	UAnimationAsset* Carry = bCarry ? WorkClip(bWalk ? TEXT("CarryWalk") : TEXT("CarryIdle")) : nullptr;
+	// (the list of 2026-12-05, PR 9: on the way to a square's place of work, its own walk (the board of loaves carried: "CarryBoard", made on
+	// the walk's legs, played as the walk is) or a run (the apprentices': the Run clip at its own rate, as one fleeing (RDList14h.cpp)))
+	if (!Carry && bWalk && (Act == 1 || Act == 2) && Section && Section->TownWorks.IsValidIndex(WorkAt))
+	{
+		const ARDSection::FTownWork& Tw = Section->TownWorks[WorkAt];
+		if (Tw.bRun24) if (UAnimationAsset* Rc = WorkClip(TEXT("Run"))) { PlayAnim(Rc, 1.f); return; }
+		if (!Tw.WalkClip.IsNone()) if (UAnimationAsset* Wc = WorkClip(Tw.WalkClip)) { PlayAnim(Wc, Speed / ClipSpeed); return; }
+	}
 	UAnimationAsset* A = Carry ? Carry : bWalk && WalkAnim ? WalkAnim.Get() : IdleAnim.Get();
 	PlayAnim(A, bWalk && WalkAnim ? Speed / ClipSpeed : 1.f);
 }
@@ -245,6 +253,8 @@ void ARDTownsfolk::Tick(float Dt)
 	if (bRoadWalker) { TickRoad(Dt); return; }
 	// (the list of 2026-11-22's twenty-second phase: a pedestrian on Heaven's pavements: RDHeaven22.cpp)
 	if (bPave22) { TickPave22(Dt, Now); return; }
+	// (the list of 2026-12-05, PR 9: a square's worker with no home walks off at dusk and comes back in the morning (RDList24i.cpp))
+	if (bWork24Homeless && TickWork24Day(Now, Dt)) return;
 	// (its day: home at evening, asleep at night; asleep, it stands where it is, or keeps its seat)
 	TickDay(Now);
 	// (the list of 2026-11-10: asleep, in its bed, lying, on its Sleep clip; awake, out of it where it stood before)
@@ -321,6 +331,17 @@ void ARDTownsfolk::Tick(float Dt)
 			else SetActorLocation(L + Step, false);
 		}
 		else SetActorLocation(L + Step, true, &Hit);
+		// (the list of 2026-12-05, PR 9 (t24a): a square's worker on its way to a place of its round takes the step through what stops it (a person,
+		// a crowd member's capsule, a stand's part, a car; started inside one it never moved: Heaven's courier): its way is a tile path, off the
+		// buildings and blocked tiles; said, the first times)
+		if (Hit.bBlockingHit && bWork24 && (Act == 1 || Act == 2))
+		{
+			if (Work24Pushes < 12) UE_LOG(LogRDTownGame, Log, TEXT("RDWORK24 %s steps through %s (%s)%s"), *Title, Hit.GetActor() ? *Hit.GetActor()->GetName() : TEXT("?"),
+				Hit.GetComponent() ? *Hit.GetComponent()->GetName() : TEXT("?"), Hit.bStartPenetrating ? TEXT(", started inside it") : TEXT(""));
+			++Work24Pushes;
+			SetActorLocation(L + Step, false);
+			Hit = FHitResult();
+		}
 		if (Hit.bBlockingHit)
 		{
 			Path.Reset(); SetClip(false); NextTrip = Now + R.FRandRange(1.f, 3.f);
@@ -948,6 +969,8 @@ void ARDDungeonGenerator::SpawnTownPeople()
 	if (bTownBeds) AssignTownBeds(S);          // (the list of 2026-11-10: a bed for each sleeper)
 	// (the third list: their rounds of work, the tavern's customers, the pens' animals, the spits)
 	SpawnTownLife();
+	// (the list of 2026-12-05, PR 9: the square's workers, among the people before the beds' second pass gives them beds (RDList24i.cpp))
+	SpawnWork24();
 	// (the list of 2026-12-01: the taverns' customers and servers are made by SpawnTownLife, after the beds were given, and slept standing (884
 	// sleep21: 7 to 10 a city); a second pass gives a bed to those who have none, the first pass's left as they were)
 	extern bool RDBedrolls21On();
@@ -1518,7 +1541,7 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 	// (someone near: talk)
 	int32 Who = -1; float Best = 240.f;
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
-		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
+		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && T->Work24Away != 3 && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
 	// (a door or a container nearer than them: that is what F does)
 	if (Who >= 0) if (const ARDSection* S0 = GetSection(FIntPoint::ZeroValue)) { bool bD0 = false; int32 I0 = -1; if (Best > 160.f || S0->FindNearestInteractive(From, Best, bD0, I0) < Best - 30.f) Who = -1; }
 	if (Who >= 0)
@@ -1610,7 +1633,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 	}
 	int32 Who = -1; float Best = 240.f;
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
-		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
+		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && T->Work24Away != 3 && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }
 	if (Who >= 0) if (const ARDSection* S0 = GetSection(FIntPoint::ZeroValue)) { bool bD0 = false; int32 I0 = -1; if (Best > 160.f || S0->FindNearestInteractive(From, Best, bD0, I0) < Best - 30.f) Who = -1; }
 	if (Who >= 0)
 	{
