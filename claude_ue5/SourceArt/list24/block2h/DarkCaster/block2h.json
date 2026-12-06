@@ -1,0 +1,69 @@
+{
+ "hero": "DarkCaster",
+ "fist_span_cm": 10.5,
+ "left_on_hilt_cm": 10.5,
+ "right_hand_at_cm": [
+  -4.8,
+  44.4,
+  -24.5
+ ],
+ "left_turn_about_hilt_deg": -15.0,
+ "right_palm_off_hilt_cm": 0.0,
+ "left_palm_off_hilt_cm": 0.0,
+ "left_palm_along_hilt_cm": -10.5,
+ "left_hand_blade_vs_hilt_deg": 0.0,
+ "wrists": {
+  "r": {
+   "flex_dev_twist": [
+    12.4,
+    -21.9,
+    18.7
+   ],
+   "past_comfort_deg": 0.0,
+   "past_limits_deg": 0.0
+  },
+  "l": {
+   "flex_dev_twist": [
+    -18.0,
+    15.6,
+    -68.0
+   ],
+   "past_comfort_deg": 10.6,
+   "past_limits_deg": 0.6
+  }
+ },
+ "elbows": {
+  "r": {
+   "in_cm": 0.0,
+   "up_cm": 0.0,
+   "bend_deg": 175.0
+  },
+  "l": {
+   "in_cm": 0.0,
+   "up_cm": 0.0,
+   "bend_deg": 150.0
+  }
+ },
+ "arms_nearest_outside_torso_cm": 2.13,
+ "short_of_clear_cm": 1.87,
+ "forearms_gap_cm": 15.58,
+ "blade_rise_deg": 42.9,
+ "blade_way_out_fwd_up": [
+  -0.523,
+  0.513,
+  0.681
+ ],
+ "blade_mid_ahead_of_neck_cm": 74.7,
+ "right_palm_ahead_of_neck_cm": 46.5,
+ "feet_miss_cm": {
+  "l": 0.0,
+  "r": 0.0
+ },
+ "left_palm_off_hilt_cm_in_stance": 0.0,
+ "previews": [
+  "block2h_preview_front.png",
+  "block2h_preview_side.png",
+  "block2h_preview_three_quarter.png",
+  "block2h_preview_left.png"
+ ]
+}

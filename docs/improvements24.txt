@@ -1,0 +1,111 @@
+
+the town square in Brokenspire and other towns look and feel empty, lifeless.  there should be more chaos in a city's town square, more activity, and more things filling up the square.  implement these solutions:
+1. Crowd density
+- A market-day crowd. Add 40–80 extra townsfolk in the square only, drawn from the 60 dyed peasant looks we already have, with a cheaper level of detail and animation by distance (both were built in list 16). Thin the crowd at night and fill it in the morning.
+- Shoppers at the stalls. Have 1–3 customers queue at each stand, haggle (talk clips, a raised voice now and then), then leave with a sack or basket in hand.
+- People passing through. Traffic from the gate to the castle and from the cross road to the trades: porters with sacks on their shoulders, a cart or two crawling through the crowd, a rider leading a horse.
+- the crowd density solution should not involve the typical FSM or goal trees that named NPCs who have jobs.  their entire purpose is to provide a lively and crowd effect.  this crowd should fade away one by one when night comes.
+
+other solutions for town livelihood:
+2. Things happening
+- Street performers: a juggler, a lute player, a fire-breather and a puppet show, each with a ring of onlookers who clap and drift away.
+- A town crier on a schedule. He rings a bell and calls the news, which could be the player's own deeds: quests done and bosses killed.
+- Small events from a square "director", like the one the wilds use. A pickpocket chased by a guard, a brawl outside the tavern, a runaway pig or a loose chicken, a dropped crate of apples, a drunk singing at dusk, the guard dragging someone to the stocks.
+- Punishment and spectacle: stocks or a pillory with someone in them and passers-by throwing rotten produce, and a gallows at the edge of the square.
+- Religious life: a procession from the chapel on some days, and the doomsayer drawing a small crowd and hecklers.
+3. Work you can see
+The village work system from list 22 already gives people rounds at places of work, so it could be reused here:
+- women at the well with buckets, and laundry beaten at a trough;
+- a butcher's block, a fishmonger shouting, a baker carrying loaves out on a board;
+- apprentices running between the smithy and the stalls;
+- beggars by the temple steps, and a scribe writing letters at a table.
+
+4. Clutter and mess
+- Barrels, crates, sacks, broken baskets, straw and dung on the cobbles, cabbage leaves under the stalls, puddles and a gutter down the middle.
+- Awnings and bunting strung between buildings, laundry lines overhead, signs hanging over doors, banners for market day.
+- Animals loose in the square: chickens, pigeons that scatter when she runs through, a dog sniffing at stalls, a goat tied to a post, cats on the walls.
+
+5. Sound
+Sound does more for "chaos" than anything else:
+- a loud crowd murmur bed that rises with the number of people near the player;
+- hawkers' calls from each stall by trade, positioned in 3D;
+- the smith's hammer, a bell, cart wheels on cobbles, dogs barking, a baby crying, laughter and arguing.
+
+6. People reacting to her and to each other
+- People step aside, bump into the player, mutter when she runs through, and turn to look at an armed stranger.
+- People stop in pairs to talk, with the existing role lines spoken aloud as overheard barks.
+- Children chase each other and the player, then run away.
+
+A similar solution from the above should apply to the other cities, they should match with the theme and look of the city.
+
+consideration for performance:
+The cost to watch is frame rate. Brokenspire's square measured 4.9 fps in the editor before list 16's work, and 23 once the interiors were batched. A crowd has to be paid for:
+- cheap far animation (or frozen poses past 30 m);
+- instanced clutter;
+- people without collision beyond her range;
+- a cap tied to the graphics settings.
+- can some of the computation for the extra crowd be delegated to the CPU?
+
+Ways to spend CPU to save GPU:
+- Pick the level of detail on the CPU. Decide each crowd member's mesh detail and update rate on the game thread, by distance and by whether they're on screen. Far figures then send far fewer triangles. This is the biggest saving.
+- Shadows: only the nearest 10 or so crowd members cast shadows. Shadow drawing is one of the GPU's largest costs per character, and the CPU can sort who qualifies each frame.
+- Freeze distant figures. Past about 30 m, the CPU can bake one animation pose into a static mesh, or swap in a pre-posed copy. The GPU then draws a plain static mesh with no skinning, and it can be instanced: one draw for many people.
+- Cull with the CPU's knowledge of the town. The town already hides interiors that can't be seen. The same can be done for crowd members hidden behind buildings, so the GPU never gets them.
+- Keep their materials simple: no subsurface skin, no translucent hair cards on crowd copies, and fewer material slots after merging, so fewer draws.
+
+Ways to keep the CPU cost down, so there's headroom to spend:
+- Don't make them full Characters. A full player-style character costs a lot of game-thread time: movement physics, collision and animation every frame. Crowd members can be lightweight actors that follow a path laid out ahead of time. Unreal's Mass crowd system is built for this and spreads the work across CPU cores.
+- Animation:
+  - Update far ones less often. Unreal's built-in update-rate optimisation (URO) and its animation budget plugin cap the time spent on animation each frame.
+  - Run animation on worker threads instead of the game thread.
+- Do decisions and pathfinding off the game thread. The game already does this for the far land. Crowd decisions (where to walk, who to queue behind, events) can go on a worker thread too and update a few times a second rather than every frame.
+
+The trade-off goes the other way for one technique: vertex animation textures move animation entirely onto the GPU, almost free for the CPU. It's how big games draw thousands of distant people, but here the GPU is the scarce side. It would only make sense for the very far crowd, together with instancing.
+
+Plan: a near band of full NPCs (the ones you can talk to), a middle band of light crowd actors animated less often, and a far band of frozen or instanced figures. Measure each step with perf_mistward.ps1, which records the game-thread and GPU times separately.
+
+some of the lighting inside the buildings is causing the faces and fronts of NPCs to look washed out and details are being whitened
+
+when prisoners are freed, they should fade away instead of shrinking
+
+the doors in dungeons are not rounded at the top.  these doors should also have a rounded top so they have take up the entire arch of an archway
+
+the blue lights from teleporters will show up through solid walls and doors.  they should not.
+
+items in the quick bar should not be able to be broken down at an anvil, and they should show that they're in the quickbar in the anvil menu as well as in the inventory menu
+
+the player should be able to block with two handed swords like they can with the shield with a stance.
+
+the tier teleport (second teleporter in the first dungeon room) doesn't do
+  anything after the first boss is killed.  it should take you to the
+  teleporter that was spawned in the boss's room
+
+two tier bosses sometimes appears when tier 2 opens
+
+when an item is broken down, they should disappear from the quick bar
+
+there should be a way to remove items from the quick bar
+
+the tables with food on them don't have a collision layer
+
+when using the d pad to move the selection on the quicbkar, it should not change the weapon, shield or armor until the action button is pressed
+
+in heaven, the sidewalk textures look like they are moving, reflective, and shiny and do not look like concrete sidewalks.  these should be grey concrete sidewalks.
+
+in heaven, many of the wall textures look like they're moving.
+
+in some of the towers, the player cannot leave the elevator on certain floors because there is an object in the way.
+
+in heaven, some office workers appear with sleeping bags.  these office workers should either go to a hotel or a house to sleep in.
+
+in heaven, when using the lift, it looks like a panel is going through the player when going up.
+
+in heaven, in an office building with a datacenter floor, all of the machine racks are facing the wrong way.  the faces of the racks with the lights on should be facing the walkway so that when someone is walking in between two rows of racks, looking left and right, she should see the front of the racks displaying the lights
+
+in heaven, there is now ay to get from the datacenter floor to the stairs.  the floor design should be changed so that the stairs are accessible.
+
+in datacenter floors, the lights should not be steady all the time.  some lights will blink for varying rates.  the datacenter racks also have different machines in them, so they do not look identical.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

@@ -331,6 +331,17 @@ void ARDTownsfolk::Tick(float Dt)
 			else SetActorLocation(L + Step, false);
 		}
 		else SetActorLocation(L + Step, true, &Hit);
+		// (the list of 2026-12-05, PR 9 (t24a): a square's worker on its way to a place of its round takes the step through what stops it (a person,
+		// a crowd member's capsule, a stand's part, a car; started inside one it never moved: Heaven's courier): its way is a tile path, off the
+		// buildings and blocked tiles; said, the first times)
+		if (Hit.bBlockingHit && bWork24 && (Act == 1 || Act == 2))
+		{
+			if (Work24Pushes < 12) UE_LOG(LogRDTownGame, Log, TEXT("RDWORK24 %s steps through %s (%s)%s"), *Title, Hit.GetActor() ? *Hit.GetActor()->GetName() : TEXT("?"),
+				Hit.GetComponent() ? *Hit.GetComponent()->GetName() : TEXT("?"), Hit.bStartPenetrating ? TEXT(", started inside it") : TEXT(""));
+			++Work24Pushes;
+			SetActorLocation(L + Step, false);
+			Hit = FHitResult();
+		}
 		if (Hit.bBlockingHit)
 		{
 			Path.Reset(); SetClip(false); NextTrip = Now + R.FRandRange(1.f, 3.f);
@@ -2378,7 +2389,9 @@ bool ARDDungeonGenerator::TownSell(const FString& Ref)
 		Item = Weapons[I].Item;
 		const float Full = PlayerCombat->GetWeaponDurability(I), Left = PlayerCombat->GetWeaponWear(I);
 		P = FMath::Max(1, FMath::RoundToInt(PriceOf(Item) * SellShare * (Full > 0.f ? FMath::Clamp(Left / Full, 0.2f, 1.f) : 1.f)));
+		const FName Wn = Weapons[I].Name;
 		if (!PlayerCombat->RemoveFoundWeapon(I, Wl)) return false;
+		PlayerCombat->LeftForGood24(Wn);          // (the list of 2026-12-05, PR 2: the last of it sold: off the quick bar, its home forgotten)
 	}
 	else
 	{
@@ -2386,6 +2399,7 @@ bool ARDDungeonGenerator::TownSell(const FString& Ref)
 		if (PlayerCombat->GetItemCount(Item) <= 0 || PriceOf(Item) <= 0) return false;
 		P = TradeValue16(Item) > 0 ? TradeValue16(Item) : FMath::Max(1, FMath::RoundToInt(PriceOf(Item) * SellShare));
 		PlayerCombat->RemoveItem(Item, 1);
+		PlayerCombat->LeftForGood24(FName(*(TEXT("#") + Item.ToString())));
 	}
 	AddGold(P, FString::Printf(TEXT("sold %s"), *Item.ToString()));
 	TownCount(TEXT("sold"));

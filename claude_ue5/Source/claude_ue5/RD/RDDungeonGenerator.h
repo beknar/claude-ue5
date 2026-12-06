@@ -43,6 +43,7 @@ class UPostProcessComponent;
 class UNiagaraSystem;
 class UHierarchicalInstancedStaticMeshComponent;
 class USkeletalMeshComponent;
+class UMaterial;
 
 UCLASS()
 class CLAUDE_UE5_API ARDDungeonGenerator : public AActor
@@ -743,6 +744,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, TObjectPtr<UAnimSequenceBase>> BlockClip;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, float> BlockClipTime;
 	bool HeroBlocks() const { return bShieldBlock && BlockHeroes.Contains(CurrentHero); }
+	/** the list of 2026-12-05, PR 3 (RDList24c.cpp): a hero of BlockHeroes2H guards with a two-handed sword drawn (no shield) on
+	 *  the same keys: BlockShare2H of a blow taken off (no shield's share or wear), the sword worn BlockWear2H for each blow
+	 *  guarded, the block's slow walk; the pose her AnimBP's bool Block2H when it has one, else BlockClip2H held */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TArray<FName> BlockHeroes2H;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") float BlockShare2H = 0.45f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") float BlockWear2H = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") TMap<FName, TObjectPtr<UAnimSequenceBase>> BlockClip2H;
+	bool HeroBlocks2H() const { return bShieldBlock && BlockHeroes2H.Contains(CurrentHero); }
 	/** what her hero starts with is hers for good: the weapons she starts with and the shield of StartShield never break and stay
 	 *  with her when she falls */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Mistward2") bool bKeepStartGear = false;
@@ -2936,8 +2945,21 @@ public:
 	FVector TowerCell24(float I, float J, float Z) const;
 	class UInstancedStaticMeshComponent* TowerIsm24(UStaticMesh* Mesh, UMaterialInterface* Mat, bool bCollide);
 	void TowerBox24(const FVector& Min, const FVector& Max, UMaterialInterface* Mat, bool bCollide);
-	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true);
+	bool TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide = true, float Sxy = 1.f);
 	FVector TowerPieceSize24(FName Name) const;
+	/** the list of 2026-12-05, PR 5 (RDList24e.cpp): the lifts' landings and the row before their doors kept clear on every floor (rd.TowerLift24):
+	 *  a colliding piece whose footprint reaches into them is refused (TowerPiece24), each refusal recorded */
+	bool TowerLiftKept24(FName Name, const FVector& At, float Yaw, float Sxy = 1.f) const;
+	/** how far out of the core's face the kept cells reach (cm): 2 m, or the landing's cell alone while a reception desk that fits nowhere else
+	 *  is laid (PR 5's run: the desk fitted no place off the 2 m) */
+	float TowerKeepDepth24 = 200.f;
+	TArray<FString> TowerKeep24;
+	/** a tower's datacentre rack piece by a hash: one of 966's machines (Tower.ServerRack24_<n>) when laid, else Tower.ServerRack */
+	FName TowerRackPiece24(uint32 H) const;
+	/** every rack laid in the tower level: "rack24|<floor>|<x>|<y>|<z>|<front x>|<front y>|<piece>|<aisle x>|<aisle y>" */
+	TArray<FString> TowerRacks24;
+	/** for the tests: "keep24|<on>|<refused>" then "box24|<x0>|<y0>|<x1>|<y1>" each kept box and "refused24|<piece>|<x>|<y>|<z>"; then the racks */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Tower24") TArray<FString> GetTowerKeep24() const;
 	void BuildTower24();
 	void FurnishTower24(int32 Ri);
 	void BeginTower24();
@@ -5530,6 +5552,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> FadeMasters24;
 	/** 962 doors: the Doorway's opening as measured, (across cm, the arch's underside cm) in the piece's frame (tests) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FVector2D> DoorArch24;
+	/** 962 fade (editor): a masked material's "can be assumed opaque" cleared (a copy of a master saved with its mask unconnected keeps it,
+	 *  and the engine then draws it opaque, its new mask unread: the prisoners' skin in g24's run); whether it was set */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool MaskedNotOpaque24(UMaterial* M);
 	/** the hall's pad: a slain boss's teleporter is its destination BossPad24 + the boss's tier */
 	static constexpr int32 BossPad24 = 100;
 	/** a tier's boss (no usurper, no final boss) is laid for Tier */
@@ -5576,7 +5601,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdLines24() const;
 	/** tests: the members standing (fading ones too) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") int32 GetCrowdCount24() const;
-	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<faded slots>" */
+	/** tests: "<on>|<city>|<looks>|<want>|<count>|<fading in>|<fading out>|<band 0..4 counts>|<shadows>|<instances>|<capsules>|<pass ms>|<lines made>|<lines refused>|<hour>|<setting>|<slots faded since made>|<band ms>|<dormant>|<slots in faded copies now>|<of steady members>|<why no crowd, or made>|<frames stepped>|<passes>|<members not placed>|<filled once>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetCrowdState24() const;
 	/** tests: the crowd's hour (-1 the town's) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void ForceCrowdHour24(float Hour) { CrowdHourForce24 = Hour; }
@@ -5643,6 +5668,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void RebuildSquare24();
 	/** the last named roamer she slew (empty: none) */
 	FString LastRoamer24() const;
+	/** tests: what lets the town's frame through (s24: Brokenspire's crowd was not stepped for 222 s from play's start, its loading cover not timed out
+	 *  either: the generator's Tick did not reach them), "<generator ticks>|<paused>|<menu open>|<town panel open>|<opening menu>|<cover up>|<game s>|<real s>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetTickGates24() const;
 };
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */

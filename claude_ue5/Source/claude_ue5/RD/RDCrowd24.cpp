@@ -43,7 +43,7 @@ namespace
 
 ARDCrowd24::ARDCrowd24()
 {
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;          // (stepped by the generator: ARDDungeonGenerator::TickCrowd24)
 	PrimaryActorTick.TickGroup = TG_PrePhysics;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Tags.Add(RDC24Tag);
@@ -390,9 +390,9 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 }
 
 // ------------------------------------------------------------------------------------------------ a frame
-void ARDCrowd24::Tick(float Dt)
+void ARDCrowd24::Step(float Dt)
 {
-	Super::Tick(Dt);
+	++Steps;
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
 	const double T0 = FPlatformTime::Seconds();
@@ -410,7 +410,7 @@ void ARDCrowd24::Tick(float Dt)
 				TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
 				RDFadeBody24(G->FadeMasters24, M.Body, Ps, M.Fade);
 			}
-			if (M.FadeDir > 0 && M.Fade >= 1.f) { M.FadeDir = 0; if (M.bFadeMats) RestoreLook(M); }          // (its own materials back: no dither left on it)
+			if (M.FadeDir > 0 && M.Fade >= 1.f) { M.FadeDir = 0; RestoreLook(M); }          // (its own opaque materials back: no dither left on it, copies or not)
 			else if (M.FadeDir < 0 && M.Fade <= 0.f) { RemoveMember(I); continue; }
 		}
 		if (bDormant) continue;
@@ -448,17 +448,20 @@ void ARDCrowd24::Pass(float Now)
 {
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
+	++Passes;
 	Want = G->CrowdWant24(G->CrowdHour24());
 	int32 Live = 0; for (const FRDCrowdMember24& M : Members) if (M.FadeDir >= 0) ++Live;
-	// (a load by day: the hour's number in a few seconds, where they stand; after that one at a time, at the edges)
-	const bool bCatchUp = Now - BornAt < 20.f;
+	// (a load by day: the hour's number in a few seconds, where they stand, until it is first reached (or 30 s); after that one at a time,
+	// at the edges, each leaver fading where it stands)
+	if (!bFilled && (Live >= Want || Now - BornAt > 30.f)) bFilled = true;
+	const bool bCatchUp = !bFilled;
 	const float Step = bCatchUp ? 0.12f : FMath::Max(CVarRDCrowdStep24.GetValueOnGameThread(), 0.05f);
 	if (Now >= ChangeAt && !bDormant)
 	{
 		if (Live < Want)
 		{
 			const int32 N = bCatchUp ? 2 : 1;
-			for (int32 K = 0; K < N && Live < Want; ++K) if (AddMember(Now, !bCatchUp)) ++Live;
+			for (int32 K = 0; K < N && Live < Want; ++K) { if (AddMember(Now, !bCatchUp)) ++Live; else ++AddFails; }
 			ChangeAt = Now + Step;
 		}
 		else if (Live > Want)
@@ -596,6 +599,17 @@ void ARDCrowd24::BandPass(float Now)
 	}
 	for (int32& N : Bands) N = 0;
 	Shadows = Instances = CapsOn = 0;
+	// (the slots drawn in a faded copy now, read off the bodies: those of steady members (not fading) should be none)
+	FadedNow = FadedNowSteady = 0;
+	for (FRDCrowdMember24& M : Members)
+	{
+		int32 N_ = 0;
+		TArray<USkeletalMeshComponent*> Cs; Cs.Add(M.Body); for (USkeletalMeshComponent* P : M.Parts) Cs.Add(P);
+		for (USkeletalMeshComponent* C : Cs)
+			if (C) for (int32 K = 0; K < C->GetNumMaterials(); ++K) if (const UMaterialInterface* Mi = C->GetMaterial(K); Mi && Mi->GetName().StartsWith(TEXT("RDFade24"))) ++N_;
+		FadedNow += N_;
+		if (M.FadeDir == 0) { FadedNowSteady += N_; if (N_ > 0) RestoreLook(M); }          // (a steady one in copies: its own put back, counted)
+	}
 	TArray<TPair<float, int32>> Near, ForCaps;
 	for (int32 I = 0; I < Members.Num(); ++I)
 	{
