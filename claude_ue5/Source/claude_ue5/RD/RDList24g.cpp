@@ -264,34 +264,52 @@ void ARDCrowd24::ShopSlots24(FRDShopStall24& St) const
 	const FIntPoint T0 = S->WorldToLocal(St.At);
 	St.Why.Reset();
 	TArray<FVector> Best;
+	auto Line = [&](float Front, float Off, float Bend)
+	{
+		const FVector Out = FRotator(0.f, Bend, 0.f).RotateVector(F);
+		TArray<FVector> Sl;
+		const FVector P0 = St.At + F * Front + Side * Off;
+		for (int32 K = 0; K < 3; ++K)
+		{
+			FVector P = P0 + Out * (RDS24Gap * K);
+			if (!S->CrowdFree24(P, 26.f)) break;
+			P.Z = S->CrowdGroundZ24(FVector2D(P));
+			Sl.Add(P);
+		}
+		if (Sl.Num() > Best.Num()) Best = Sl;
+		return Best.Num() == 3;
+	};
+	bool bDone = false;
 	for (const float Front : { RDS24Front, 255.f, 305.f, 360.f })
 	{
 		{
 			const FVector Pw = St.At + F * Front + Side * RDS24Sides[0];
 			const FString W = S->CrowdWhy24(Pw, 26.f);
 			const FIntPoint T = S->WorldToLocal(Pw);
-			if (!W.IsEmpty()) St.Why += FString::Printf(TEXT("%s%.0f: %s (tile %+d,%+d)"), St.Why.IsEmpty() ? TEXT("") : TEXT("; "), Front, *W, T.X - T0.X, T.Y - T0.Y);
+			// (and the nearest other stand to that point: v26's refused fronts were all blocked tiles, a tile or two out)
+			float Nd = 1e9f;
+			for (const ARDSection::FTownSpot& Sp : S->TownSpots) if (Sp.Kind == TS_Stall && FVector::Dist2D(Sp.At, St.At) > 10.f) Nd = FMath::Min(Nd, FVector::Dist2D(Sp.At, Pw));
+			if (!W.IsEmpty()) St.Why += FString::Printf(TEXT("%s%.0f: %s (tile %+d,%+d; another stand %.0f cm off)"), St.Why.IsEmpty() ? TEXT("") : TEXT("; "), Front, *W, T.X - T0.X, T.Y - T0.Y, Nd);
 		}
 		for (const float Bend : { 0.f, -25.f, -45.f, -65.f })
 		{
-			const FVector Out = FRotator(0.f, Bend, 0.f).RotateVector(F);
-			for (const float Off : { -95.f, -70.f, -120.f, -45.f, -150.f, -180.f })
-			{
-				TArray<FVector> Sl;
-				const FVector P0 = St.At + F * Front + Side * Off;
-				for (int32 K = 0; K < 3; ++K)
-				{
-					FVector P = P0 + Out * (RDS24Gap * K);
-					if (!S->CrowdFree24(P, 26.f)) break;
-					P.Z = S->CrowdGroundZ24(FVector2D(P));
-					Sl.Add(P);
-				}
-				if (Sl.Num() > Best.Num()) Best = Sl;
-				if (Best.Num() == 3) break;
-			}
-			if (Best.Num() == 3) break;
+			for (const float Off : { -95.f, -70.f, -120.f, -45.f, -150.f, -180.f }) if ((bDone = Line(Front, Off, Bend))) break;
+			if (bDone) break;
 		}
-		if (Best.Num() == 3) break;
+		if (bDone) break;
+	}
+	// (v26: six of Brokenspire's stands still had none: the tiles before their counters are blocked a tile or two out (the outer row of the
+	// square's stands faces the backs of the inner row, and the plan's first stands stand by others). The line then starts beside the stand,
+	// past its counter's end (its counter spans 170 cm each side of its middle), and runs out sideways or slanting, on either side)
+	for (const float Front : { 120.f, 60.f, 180.f, 0.f })
+	{
+		if (bDone) break;
+		for (const float Off : { -240.f, -290.f, 270.f, 320.f })
+		{
+			const float Sg = Off < 0.f ? -1.f : 1.f;
+			for (const float Bend : { 0.f, 45.f, 90.f }) if ((bDone = Line(Front, Off, Sg * Bend))) break;
+			if (bDone) break;
+		}
 	}
 	St.Slots = Best;
 }
@@ -400,7 +418,7 @@ bool ARDCrowd24::ShopJoin24(int32 StallIx, float Now, bool bAtSlot)
 	if (!S->CrowdFree24(P, 24.f)) return false;          // (a place of work or a performer laid there since)
 	const uint32 Salt = (uint32)Made;
 	const int32 Look = ShopLook24(1, Salt);
-	const float Face = Q == 0 ? RDS24Yaw(St.Keeper - P) : RDS24Yaw(St.Slots[Q - 1] - P);
+	const float Face = RDS24Yaw(St.Keeper - P);
 	int32 I = -1;
 	if (bAtSlot) I = AddMember(Now, false, 1, &P, Look);
 	else
@@ -770,7 +788,7 @@ void ARDCrowd24::ShopPass24(float Now)
 			FRDCrowdMember24& M = Members[I];
 			if (!St.Slots.IsValidIndex(Q)) { ShopLeave24(M, Now); break; }
 			const FVector P = St.Slots[Q];
-			const float Face = Q == 0 ? RDS24Yaw(St.Keeper - P) : RDS24Yaw(St.Slots[Q - 1] - P);
+			const float Face = RDS24Yaw(St.Keeper - P);
 			// (moved up the line, or put off its place by a cart: back to its place)
 			const bool bOff = M.Shop >= 2 && FVector::Dist2D(M.Pos, P) > 40.f && Now >= M.AsideUntil;
 			if ((M.Slot != Q || bOff) && M.Shop != 1 && M.FadeDir >= 0)
@@ -858,7 +876,7 @@ void ARDCrowd24::ShopArrive24(FRDCrowdMember24& M, float Now)
 {
 	if (M.Kind == 1 && M.Shop == 1)
 	{
-		// (at its place in the queue: it stands facing the keeper or the one before it (ShopPass24 sets which))
+		// (at its place in the queue: it stands facing the keeper behind the counter (v26: every one of the line, as a line beside the stand stands too))
 		M.Shop = 2; M.State = 3; M.Until = Now + 1e6f;
 		SetClip(M, 0);
 		return;
