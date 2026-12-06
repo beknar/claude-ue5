@@ -16243,7 +16243,8 @@ def shop24():
         elif q[0] == "cart":
             out["cart"].append({"id": int(q[1]), "at": V(float(q[2]), float(q[3]), float(q[4])), "yaw": float(q[5]), "speed": float(q[6]), "half_l": float(q[7]),
                                 "half_w": float(q[8]), "moving": q[9] == "1", "why": q[10], "pushed": int(q[11]), "min_gap": float(q[12]), "moved": float(q[13]),
-                                "animal": q[14], "animal_at": V(float(q[15]), float(q[16]), 0.0)})
+                                "animal": q[14], "animal_at": V(float(q[15]), float(q[16]), 0.0),
+                                "intruders": int(q[17]) if len(q) > 17 else 0, "intruder": q[18] if len(q) > 18 else ""})
         elif q[0] == "shop":
             if q[1] == "none": out["shop"] = {"none": True, "switches": q[2:]}
             else:
@@ -16405,7 +16406,7 @@ def step_shoppers24():
                 if (not m["hidden"]) and m["band"] <= 1 and m["held"] == "Shop24.Shoulder":
                     put(V(m["at"].x + 600.0, m["at"].y, 0), yaw=180.0, z=0.0); stop21()
                 seen[m["id"]] = {"asset": m["asset"], "held": m["held"], "held_over_feet": round(m["held_at"].z - m["at"].z) if m["held"] != "-" else None,
-                                 "moved": round(dist2(m["at"], first_at[m["id"]])), "band": m["band"]}
+                                 "moved": round(dist2(m["at"], first_at[m["id"]])), "band": m["band"], "shop": m["shop"], "state": m["state"]}
         por["seen"] = seen
         por_ok = bool(seen) and all("SackCarry" in v["asset"] and v["held"] == "Shop24.Shoulder" and v["held_over_feet"] is not None and 120 <= v["held_over_feet"] <= 190
                                    and v["moved"] >= 300 for v in seen.values())
@@ -16448,6 +16449,8 @@ def step_shoppers24():
         sp = sorted(cart["speeds"]); last = cart.get("last", {})
         cart["speed_median"] = sp[len(sp) // 2] if sp else None
         cart["moved"] = last.get("moved"); cart["game_min_gap"] = last.get("min_gap"); cart["pushed"] = last.get("pushed"); cart["why_last"] = last.get("why")
+        # (members the game found inside the box after everything moved and put out at once, and the first one's state: v27's cause)
+        cart["intruders"] = last.get("intruders"); cart["first_intruder"] = last.get("intruder")
         cart["py_min_gap"] = round(cart["py_min_gap"], 1)
         k_conds = {"made": made, "moved 10 m": (cart["moved"] or 0) >= 1000,
                    "40 to 160 cm/s": cart["speed_median"] is not None and 40 <= cart["speed_median"] <= 160, "its animal before it": bool(cart.get("animal_ok")),

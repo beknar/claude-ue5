@@ -156,20 +156,6 @@ void ARDCrowd24::ShopInit24()
 	ShopCity24 = G->TownPlan == 5 ? 1 : 0;
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	auto Ground = [&](FVector P) { P.Z = S->CrowdGroundZ24(FVector2D(P)); return P; };
-	// ---- the stands: their queues' places (beside the middle, out from the counter, free crowd ground), their keepers behind
-	for (const ARDSection::FTownSpot& Sp : S->TownSpots)
-	{
-		if (Sp.Kind != TS_Stall || Sp.Bld < 0 || !S->TownSquare.Contains(S->WorldToLocal(Sp.At))) continue;
-		FRDShopStall24 St;
-		St.At = Sp.At; St.Yaw = Sp.Yaw; St.Trade = Sp.Bld & 15;
-		const FVector F = RDS24Dir(Sp.Yaw), Side(-F.Y, F.X, 0.f);
-		St.Keeper = Ground(Sp.At - F * 200.f);
-		(void)Side;
-		ShopSlots24(St);
-		St.WantMax = 1 + (int32)(ShopHash24(0x100u, (uint32)ShopStalls24.Num()) % 3u);
-		St.Want = FMath::Min(St.WantMax, St.Slots.Num());
-		ShopStalls24.Add(St);
-	}
 	// ---- the main road through the square: from the gate toward the castle, along the gate's way in
 	FVector Mid = FVector::ZeroVector; for (const FVector& P : PFree) Mid += P; if (PFree.Num() > 0) Mid /= PFree.Num();
 	if (!S->TownGateOut.IsNearlyZero() && S->TownSquare.Area() > 0)
@@ -189,6 +175,20 @@ void ARDCrowd24::ShopInit24()
 		}
 		bMain24 = !bMiss && T1 - T0 > 600.f;
 		MainIn24 = T0; MainOut24 = T1;
+	}
+	// ---- the stands: their queues' places (beside the middle, out from the counter, free crowd ground), their keepers behind
+	for (const ARDSection::FTownSpot& Sp : S->TownSpots)
+	{
+		if (Sp.Kind != TS_Stall || Sp.Bld < 0 || !S->TownSquare.Contains(S->WorldToLocal(Sp.At))) continue;
+		FRDShopStall24 St;
+		St.At = Sp.At; St.Yaw = Sp.Yaw; St.Trade = Sp.Bld & 15;
+		const FVector F = RDS24Dir(Sp.Yaw), Side(-F.Y, F.X, 0.f);
+		St.Keeper = Ground(Sp.At - F * 200.f);
+		(void)Side;
+		ShopSlots24(St);
+		St.WantMax = 1 + (int32)(ShopHash24(0x100u, (uint32)ShopStalls24.Num()) % 3u);
+		St.Want = FMath::Min(St.WantMax, St.Slots.Num());
+		ShopStalls24.Add(St);
 	}
 	// ---- the roads' mouths and their ways out; the cross roads' (across the main road)
 	const int32 N = S->GetTownTiles();
@@ -238,6 +238,16 @@ void ARDCrowd24::ShopGone24(FRDCrowdMember24& M)
 }
 
 // ================================================================================================ helpers
+bool ARDCrowd24::ShopOnMainWay24(const FVector& P) const
+{
+	// (within 3 m of the main road's middle line inside the square: the carts' way and its margin (their box 87 cm wide each side, the
+	// members moved off it to 197 cm))
+	if (!bMain24 || ShopCity24 == 1) return false;
+	const FVector D = P - MainA24;
+	const float Al = FVector::DotProduct(D, MainDir24);
+	return Al > MainIn24 - 100.f && Al < MainOut24 + 100.f && FMath::Abs(FVector::DotProduct(D, RDS24Right(MainDir24))) < 300.f;
+}
+
 bool ARDCrowd24::ShopOnCartWay24(const FVector& P) const
 {
 	for (const FRDShopCart24& C : Carts24)
@@ -272,7 +282,7 @@ void ARDCrowd24::ShopSlots24(FRDShopStall24& St) const
 		for (int32 K = 0; K < 3; ++K)
 		{
 			FVector P = P0 + Out * (RDS24Gap * K);
-			if (!S->CrowdFree24(P, 26.f)) break;
+			if (!S->CrowdFree24(P, 26.f) || ShopOnMainWay24(P)) break;
 			P.Z = S->CrowdGroundZ24(FVector2D(P));
 			Sl.Add(P);
 		}
@@ -679,7 +689,13 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		const FVector2D L = Local(M.Pos);
 		if (L.X < -C.HalfL - 120.f || L.X > C.Front + 380.f) continue;
 		const float Ay = FMath::Abs(L.Y);
-		if (Ay < HalfW + 150.f) M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.6f);          // (near its way: it stands until the cart is by)
+		// (near its way and walking onto it: it stands until the cart is by; one walking beside the way or away from it goes on)
+		if (Ay < HalfW + 150.f)
+		{
+			bool bInto = Ay < HalfW + 90.f;
+			if (!bInto && M.State == 0 && M.Line.IsValidIndex(M.Seg + 1)) bInto = FMath::Abs(Local(M.Line[M.Seg + 1]).Y) < Ay - 5.f;
+			if (bInto) M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.6f);
+		}
 		if (Ay >= HalfW + 90.f) continue;
 		if (M.Kind == 3 || M.Kind == 4) { if (Why.IsEmpty()) Why = M.Kind == 3 ? TEXT("a led horse") : TEXT("a trolley"); continue; }
 		// (aside, the nearer side; the far side only while it is well ahead of the cart (v25: one whose near side was refused was moved across
@@ -730,6 +746,29 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 	C.Moved += Moved;
 	if (Dt > 1e-4f) C.SpeedNow = FMath::Lerp(C.SpeedNow, Moved / Dt, FMath::Min(1.f, Dt * 4.f));
 	// ---- the nearest any member came to its box (tests: "no member within 60 cm of the cart's box"), once it is on its way
+	for (FRDCrowdMember24& M : Members)
+	{
+		const FVector2D L = Local(M.Pos);
+		if (M.Fade < 0.05f || FMath::Abs(L.X) > C.HalfL + 40.f || FMath::Abs(L.Y) > C.HalfW + 40.f) continue;
+		++C.Intruders;
+		if (C.Intruder.IsEmpty())
+		{
+			C.Intruder = FString::Printf(TEXT("id %d kind %d shop %d state %d ring %d at %.0f along %.0f across, fade %.2f, held %.1f s more"), M.Id, (int32)M.Kind, (int32)M.Shop, (int32)M.State,
+				M.Ring, L.X, L.Y, M.Fade, FMath::Max(0.f, M.AsideUntil - Now));
+			UE_LOG(LogRDList24g, Warning, TEXT("RDSHOP24 a member inside a cart's box: %s"), *C.Intruder);
+		}
+		const float Sd = L.Y >= 0.f ? 1.f : -1.f;
+		bool bOut = false;
+		for (const float S2 : { Sd, -Sd })
+		{
+			const FVector To = C.Pos + Dir * L.X + Rt * (S2 * (C.HalfW + 90.f));
+			const FString W = S->CrowdWhy24(To, 20.f);
+			if (W.IsEmpty() || (W == TEXT("off the square") && S->IsWalkable(S->WorldToLocal(To)))) { M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); bOut = true; break; }
+		}
+		if (!bOut) { const FVector To = C.Pos + Dir * (C.Front + 60.f) + Rt * L.Y; M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); }
+		M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.6f);
+		if (M.State == 0 && M.Kind == 0) { M.Line.Reset(); M.State = 3; M.Until = Now + 1.5f; SetClip(M, 0); }
+	}
 	for (const FRDCrowdMember24& M : Members)
 	{
 		if (C.Moved < 100.f) break;
@@ -1026,8 +1065,8 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	{
 		const FVector Ap = C.Animal ? C.Animal->GetComponentLocation() : FVector::ZeroVector;
 		const FString An = G->ShopAnimals24.IsValidIndex(C.AnimalDef) ? G->ShopAnimals24[C.AnimalDef].Name.ToString() : FString(TEXT("-"));
-		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
-			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y));
+		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
+			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder));
 	}
 	Out.Add(FString::Printf(TEXT("shop|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s"), ShopCity24, Joined24, Left24, LeftHolding24, Calls24, CallsShown24, CallsSilent24,
 		Porters24, Riders24, Trolleys24, CartsMade24, Pushed24, bMain24 ? 1 : 0, CrossMouths24.Num(), TradeDoors24.Num(), *FString::Join(ShopMissing24, TEXT("; "))));
