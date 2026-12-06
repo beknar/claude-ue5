@@ -5633,6 +5633,41 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 RebuildWork24();
 	/** tests: why a point is no ground for a place of work within R cm ("" it is) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString Work24PointWhy(FVector At, float R, bool bSquare) const;
+
+	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
+	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
+	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
+	/** 963 events: the fire-breather's burst (a pack's fire effect) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TObjectPtr<UNiagaraSystem> EventFire24 = nullptr;
+	/** 963 clips24: the fire-breather's burst this far into his Breathe clip (s, from town_work_clips.json), the pillory's neck hole from his
+	 *  root as the Stocks clip has it (cm: forward, up), the produce let go this far into Throw (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float EventBurstAt24 = 1.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D StocksNeck24 = FVector2D(40.f, 130.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") float ThrowRelease24 = 0.8f;
+	/** 963 events: the lines of the square ("<kind>|<town, empty every town>|<line>": news, headline, preach, heckle, drunk, brawl, thief, pig,
+	 *  hen, apples, stocks, hymn) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") TArray<FString> EventLines24;
+	/** the director's quiet between two events (s), an onlooker's time in a ring (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D EventGap24 = FVector2D(40.f, 90.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List24") FVector2D RingSecs24 = FVector2D(30.f, 90.f);
+	/** made, kept and taken away with the town's section (every frame of a town) */
+	void TickSquare24(float Dt);
+	/** the square's lines of one kind (its town's, else every town's) */
+	TArray<FString> EventLinesOf24(const FString& Kind) const;
+	/** tests: the square's state, a line a thing ("state|...", "act|...", "fig|...", "event|...", "crier|...", "stocks|...", "thing|...",
+	 *  "doom|...", "procession|..."; ARDSquare24::Lines) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetSquareLines24() const;
+	/** tests: a director's event begun now ("pickpocket", "brawl", "pig", "hen", "apples", "drunk", "stocks"); false: it cannot be here */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceSquareEvent24(FName Kind);
+	/** tests: the crier out now, the procession now (whatever the day) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceCrier24();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") bool ForceProcession24();
+	/** tests: her deeds as the crier would tell them now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrierDeeds24() const;
+	/** tests: the square taken away and made again at once */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") void RebuildSquare24();
+	/** the last named roamer she slew (empty: none) */
+	FString LastRoamer24() const;
 	/** tests: what lets the town's frame through (s24: Brokenspire's crowd was not stepped for 222 s from play's start, its loading cover not timed out
 	 *  either: the generator's Tick did not reach them), "<generator ticks>|<paused>|<menu open>|<town panel open>|<opening menu>|<cover up>|<game s>|<real s>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetTickGates24() const;
@@ -5640,6 +5675,8 @@ public:
 
 /** the list of 2026-12-05, PR 9: rd.Work24 */
 bool RDWork24On();
+/** the list of 2026-12-05, PR 8: rd.Events24 */
+bool RDEvents24On();
 
 /** the list of 2026-12-05's switches (RDList24a.cpp) */
 bool RDFade24On();

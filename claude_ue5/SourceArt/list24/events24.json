@@ -1,0 +1,81 @@
+{
+ "_about": "The list of 2026-12-05, PR 8 (docs/improvements24_plan.md, 'things happening'): the squares' events' assets and lines. 'pieces': brokenspire's 'Town.Event24.<name>' (and 'Heaven.Event24.<name>'), 963 events takes the first path that exists, else the first static mesh the asset registry finds whose name matches 'find' (said), else 'boxes' (merged from the engine's cube under /Game/RandomDungeon/Events24: x0, x1, y0, y1, z0, z1 cm in the piece's frame, +X its front, and the material's key in 'materials'); 'front', 'long', 'height', 'collision' as work24.json's. 'props': things held (brokenspire's TownProps), each on its clip's socket from SourceArt/brokenspire/work_clips/events24/town_work_clips.json. 'fire': the fire-breather's burst (the first Niagara system that exists). 'lines': '<kind>' -> {'<town, empty every town>': [lines]} (news: the crier's when she has no deeds; headline: Heaven's newspaper seller's; preach: the doomsayer's and Heaven's street preacher's; heckle; drunk; brawl; pig; hen; apples; stocks: the pilloried's cries; hymn: the procession's). C++: RD/RDList24h.cpp.",
+ "materials": {
+  "wood": {"paths": [], "from_mesh": ["/Game/MedievalCastle/Meshes/sm_woodplank", "/Game/MedievalCastle/Meshes/SM_Stocks", "/Game/Castle/Furniture/Kit/SM_Kit_TableSmall"]},
+  "dark": {"paths": [], "from_mesh": ["/Game/MedievalCastle/Meshes/SM_woodpillar_long", "/Game/MedievalCastle/Meshes/sm_woodplank"]},
+  "cloth": {"find": "(?i)^MI_.*(Cloth|Fabric|Banner|Curtain|Tapestry)", "from_mesh": ["/Game/MedievalCastle/Meshes/SM_SignBoard_02a"]}
+ },
+ "pieces": {
+  "Town.Event24.Stocks": {"paths": ["/Game/MedievalCastle/Meshes/SM_Stocks"], "find": "(?i)^SM_Stocks", "front": "+x", "long": "y", "collision": true},
+  "Town.Event24.Pillory": {"boxes": [[-12, 12, -10, 10, 0, 175, "dark"], [-8, 8, -58, 58, 118, 146, "wood"], [-8, 8, -58, 58, 150, 158, "dark"]], "front": "+x", "collision": true},
+  "Town.Event24.Gallows": {"boxes": [[-160, 160, -160, 160, 0, 110, "wood"], [-12, 12, -130, -106, 110, 420, "dark"], [-12, 12, 106, 130, 110, 420, "dark"], [-14, 14, -140, 140, 396, 424, "dark"], [-2, 2, -2, 2, 290, 396, "wood"], [-20, 20, -40, 40, 0, 110, "dark"]], "front": "+x", "collision": true},
+  "Town.Event24.Booth": {"boxes": [[-40, 40, -78, -70, 0, 210, "dark"], [-40, 40, 70, 78, 0, 210, "dark"], [32, 40, -70, 70, 0, 118, "cloth"], [32, 40, -78, 78, 176, 214, "cloth"], [-40, -32, -70, 70, 0, 214, "cloth"], [-40, 40, -78, 78, 214, 222, "dark"], [26, 34, -70, 70, 112, 120, "wood"]], "front": "+x", "collision": true},
+  "Town.Event24.Puppet": {"paths": ["/Game/Hearthvale/Meshes/Details/SM_Figurines_a", "/Game/Hearthvale/Meshes/Details/SM_Figurines_b"], "find": "(?i)figurine|statuette|doll", "front": "+x", "height": 34, "collision": false},
+  "Town.Event24.Ball": {"paths": ["/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Orange", "/Game/Diner_Colection/Props/SM_Fruits/Meshes/FBX/SM_Fruit_Orange"], "find": "(?i)^SM_(Fruit_)?Orange$", "front": "+x", "height": 8, "collision": false},
+  "Town.Event24.Apple": {"paths": ["/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Apple", "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Fruit/SM_Apple", "/Game/Diner_Colection/Props/SM_Fruits/Meshes/FBX/SM_Fruit_Apple"], "find": "(?i)^SM_(Fruit_)?Apple$", "front": "+x", "height": 8, "collision": false},
+  "Town.Event24.Crate": {"paths": ["/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_AppleBoxA", "/Game/Castle/Furniture/Kit/SM_Kit_AppleBasket"], "find": "(?i)apple_?(box|crate|basket)", "front": "+x", "height": 30, "collision": false},
+  "Town.Event24.Produce": {"paths": ["/Game/Diner_Colection/Props/SM_Fruits/Meshes/FBX/SM_Fruit_Apple", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Apple"], "find": "(?i)cabbage|tomato|turnip|onion", "front": "+x", "height": 9, "collision": false},
+  "Heaven.Event24.Crate": {"paths": ["/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Middle_Sealed", "/Game/LostAndFound/Meshes/Props/SM_Cardboard_Box_1"], "find": "(?i)cardboard_?box", "front": "+x", "height": 30, "collision": false},
+  "Heaven.Event24.Ball": {"paths": ["/Game/Diner_Colection/Props/SM_Fruits/Meshes/FBX/SM_Fruit_Orange", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Orange"], "find": "(?i)^SM_(Fruit_)?Orange$", "front": "+x", "height": 8, "collision": false}
+ },
+ "props": {
+  "Lute24": {"paths": ["/Game/Adventures_Pack/Mesh/Adventure_04/Mesh_UE4/Separate/SM_Adventure_04_Guitar"], "find": "(?i)lute|mandolin|guitar", "size": 80, "clip": "Lute", "socket": "socket_lute_spine_03", "along": 0.2},
+  "Guitar24": {"paths": ["/Game/Adventures_Pack/Mesh/Adventure_04/Mesh_UE4/Separate/SM_Adventure_04_Guitar"], "find": "(?i)guitar", "size": 95, "clip": "Lute", "socket": "socket_lute_spine_03", "along": 0.2},
+  "Bell24": {"paths": ["/Game/FantasyCemetery/Assets/SM_Bell"], "find": "(?i)hand_?bell|^SM_Bell$", "size": 16, "clip": "RingBell", "socket": "socket_bell_hand_r"},
+  "Torch24": {"paths": ["/Game/HouseForge_01/Viking_Village_Props/Meshes/Props/TorchKit/SM_TorchHolded_01a", "/Game/Medieval_Castle/CastleKit/Props/Meshes/Props/TorchKit/SM_TorchHolded_01a"], "find": "(?i)torch_?held|torchholded", "size": 55, "clip": "Breathe", "socket": "socket_torch_hand_r", "along": 0.3},
+  "Produce24": {"paths": ["/Game/Diner_Colection/Props/SM_Fruits/Meshes/FBX/SM_Fruit_Apple", "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Apple"], "find": "(?i)cabbage|tomato", "size": 9, "clip": "Throw", "socket": "socket_produce_hand_r"},
+  "Newspaper24": {"paths": ["/Game/Anemoia/MAIN/Meshes/SM_Newspaper_01a", "/Game/MERIDIAN/VOL21_55ElmStreet/Meshes/NN/SM_Newspapers_NN_01a"], "find": "(?i)newspaper", "size": 30, "clip": "RingBell", "socket": "socket_bell_hand_r"}
+ },
+ "fire": ["/Game/MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Fireball01", "/Game/ToonExplosionVol1/Particles/NiagaraSystems/NS_UpwardFire_01", "/Game/ToonExplosionVol1/Particles/NiagaraSystems/NS_SmallFire_01"],
+ "lines": {
+  "news": {"": [
+    "Hear ye, hear ye! The miller's dam holds, and bread stays at two coppers the loaf!",
+    "Hear ye! The road to the north is open again, though travellers are warned of wolves past the second milestone!",
+    "Hear ye, hear ye! By order of the council, no swine are to be driven through the square on market days!",
+    "Hear ye! A reward of ten silver for news of the stolen church plate!",
+    "Hear ye, hear ye! The wells are sound and the water is clean, whatever the fishwives say!",
+    "Hear ye! The night watch is doubled until the creatures of the wilds are driven back!",
+    "Hear ye, hear ye! Market day tomorrow: stalls set by first light, or lose your place!",
+    "Hear ye! Lost: one grey goat, answers to Bertrand. Return to the cooper's yard!"],
+   "Graymourne": ["Hear ye! Three ships in from the south, and the fog to lift by noon, the harbourmaster says!", "Hear ye, hear ye! No fishing past the breakwater: the drowned were sighted at dusk!"],
+   "Ashenreach": ["Hear ye! The forges burn day and night: the guild calls for more hands at the bellows!", "Hear ye, hear ye! Mind the soot-fall: the foundry vents at noon!"],
+   "Vel Morrath": ["Hear ye! The cathedral's bells ring at the tenth hour for the procession of the saints!", "Hear ye, hear ye! Pilgrims from the east are to be housed at the monastery, not in the stables!"],
+   "Kethrys Spire": ["Hear ye! The tower's wards are renewed: apprentices are to keep away from the third ring!", "Hear ye, hear ye! A scroll of the old tongue is stolen from the library. Return it, no questions asked!"]},
+  "headline": {"": [
+    "EXTRA! EXTRA! City council approves the new tram line!",
+    "EXTRA! EXTRA! Research facility denies strange lights over the north district!",
+    "EXTRA! EXTRA! Fog delays trains for the third day running!",
+    "EXTRA! EXTRA! Local bakery wins the city's bread prize again!",
+    "EXTRA! EXTRA! Power cut in the tower district: engineers blame the weather!",
+    "EXTRA! EXTRA! Stray dog adopted by the fire brigade!"]},
+  "preach": {"": [
+    "Repent! The mist rises from the castle and the end of days is upon us!",
+    "The towers fall, the dead walk the catacombs, and still you haggle over turnips!",
+    "I have seen it! A crown of ash over the world, and every soul weighed!",
+    "Give up your gold, for it will not buy you passage when the sky cracks!",
+    "The beasts of the wilds are a sign! A sign, I tell you!"],
+   "Heaven": ["The end is near, friends! Put down your phones and look up!", "Every tower casts a shadow! Think on it!", "The machines are listening! Repent before the update!"]},
+  "heckle": {"": [
+    "The end of the world? Again? You said that last week!",
+    "Go home, Kelm, you're scaring the chickens!",
+    "If the world ends, do I still owe you that copper?",
+    "Louder, I can't hear the doom from back here!",
+    "Did the end of days move to Thursday?",
+    "My wife's cooking is the end of days!"],
+   "Heaven": ["Get a real job!", "Is there an app for that?", "Sure, buddy, and the trams run on time!"]},
+  "drunk": {"": [
+    "~ Oh the ale was sweet and the night was long, and I lost my boots to a fiddler's song ~",
+    "~ Fill my cup and fill it high, the castle's mist can't make me cry ~",
+    "~ I had a lass in Graymourne town, she threw me in the harbour, now I'm drowned ~",
+    "~ Ninety-nine barrels on the cart, ninety-nine barrels... hic... ~",
+    "~ Sing it with me! No? Then I'll sing it for both of us! ~"]},
+  "brawl": {"": ["Say that again, I dare you!", "You watered the ale, you thief!", "Come on then, come on!", "That was my stool!", "Nobody calls my mother a goat!"],
+   "Heaven": ["That was my parking space!", "You spilled my coffee!", "Back off, pal!"]},
+  "pig": {"": ["Come back here, you wretched hog!", "Somebody stop that pig!", "Not the bread stall, not the bread stall!"]},
+  "hen": {"": ["Come here, you daft bird!", "Catch her! She's my best layer!", "Shoo, shoo, back this way!"]},
+  "apples": {"": ["Oh, my apples!", "Don't just stand there, help me!", "There goes a week's profit, rolling under the stalls!"],
+   "Heaven": ["My groceries!", "Great, just great.", "Can somebody grab that?"]},
+  "stocks": {"": ["Mercy! It was only one loaf!", "Ow! That one was rotten!", "I'll remember your faces!", "Wait till the magistrate hears of this!", "Not the eggs, not the eggs!"]},
+  "hymn": {"": ["~ Light of the morning, keep us from the mist ~", "~ Saints of the old stone, walk with us ~", "~ Kyrie, kyrie, guard this town ~"]}
+ }
+}

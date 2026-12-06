@@ -732,6 +732,8 @@ public:
 	/** (the footprints near the square, and the square's free tiles, gathered again when the town's footprints change) */
 	mutable TArray<int32> CrowdFeet24, CrowdSpots24, CrowdPosts24, CrowdWorks24; mutable TSet<FIntPoint> CrowdDoors24; mutable uint32 CrowdFeetN24 = 0; mutable TArray<uint8> CrowdGrid24;
 	void CrowdCache24() const;
+	/** (PR 8: whether the straight way from a square's tile's middle to its neighbour's is free, by tile and way; kept while CrowdFeetN24 holds) */
+	mutable TMap<int32, uint8> CrowdEdge24; mutable uint32 CrowdEdgeKey24 = 0;
 
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp): the squares' places of work (laid in play after the furnishing, off the plan's streams)
 	/** why a point is no ground for a place of work within R cm ("" it is): off the town (or, bSquare, off the square), an unwalkable or blocked
@@ -751,6 +753,13 @@ public:
 	TArray<int32> Work24Blocked;
 	/** the square's ways out (a road's tile just past its edge): where a worker with no home walks off at dusk and comes back in the morning */
 	TArray<FVector> Work24Exits;
+
+	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp): the footprints of what the square's things happening laid (a performer's place, the
+	// puppet booth, the stocks, pillory and gallows): into the town's (the crowd and the places of work keep off them), a tile blocked for
+	// the paths where bBlock; all taken away again by ClearEvent24
+	void AddEvent24Foot(const FVector& At, const FVector2D& Half, float Yaw, FName Name, bool bBlock);
+	void ClearEvent24();
+	TArray<int32> Event24Blocked;
 
 protected:
 	virtual void BeginPlay() override;

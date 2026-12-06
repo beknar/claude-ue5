@@ -31,6 +31,22 @@
         the looks left to right) with r.TextureStreaming 0 (full mips; "stream" keeps streaming on, if memory is short), then the staged
         bodies taken away and the scratch level saved empty. If a sheet is still grey checkers, run lineupshoot again after a while (the
         bodies stay staged until a lineupshoot ends).
+    963_squares24.py events [rebuild]   PR 8, things happening (RD/RDList24h.cpp; SourceArt/list24/events24.json): on brokenspire the pieces
+        "Town.Event24.<name>" / "Heaven.Event24.<name>" (Stocks, Pillory, Gallows, Booth, Puppet, Ball, Apple, Crate, Produce: the first path
+        that exists, else the first static mesh the asset registry finds by "find", else merged from the engine's cube by "boxes" under
+        /Game/RandomDungeon/Events24 on the scratch level (made once; "rebuild" makes them again: never while brokenspire is open), each turned
+        so its "front" is +X, its box's middle on the origin, its floor on z 0, scaled to its "height"; a colliding pack mesh with no simple
+        collision given a box), the fire-breather's burst (EventFire24: the first of "fire" that exists) and the square's lines
+        (EventLines24 "<kind>|<town>|<line>"). Then 869.
+    963_squares24.py events_lineup <dir>   every event piece pictured alone in base colour from its front (+X) and a three-quarter view, six a
+        picture (e24_<batch>_front.png, e24_<batch>_q.png), on the scratch level (saved empty after); the report names them left to right.
+    963_squares24.py clips24   PR 8's clips of town_work_clips.py's events24 run (SourceArt/brokenspire/work_clips/events24: Clap, Juggle,
+        Lute, Breathe, RingBell, Throw, Stocks) imported onto the NPC pack's Manny skeleton as /Game/RandomDungeon/Anims/Town/Work/AS_Town_<Clip>
+        (into a scratch folder and checked first; an old clip's users moved onto the new import before it is deleted, as 967 clips); every NPC
+        pack's Manny copy and the NPC pack's compatible both ways; every townsfolk def on that skeleton given them in its WorkClips; every crowd
+        look on it given Clap (CrowdLooks24's Clap); the things held (TownProps Lute24, Guitar24, Bell24, Torch24, Produce24, Newspaper24) on
+        the clips' sockets; the generator's EventBurstAt24, StocksNeck24 and ThrowRelease24 from town_work_clips.json. Run after 967 clips (its
+        Talk) and 963 crowd (the looks).
 Run on the editor with any level open (it opens brokenspire and the scratch level)."""
 import unreal, sys, os, json, math, gc, re, zlib
 
@@ -569,12 +585,367 @@ def lineupshoot():
     REPORT.append(f"lineupshoot: {len(rows)} sheets into {out} (texture streaming {'on' if stream else 'off'} while shooting); the staged bodies taken away")
 
 
+# ================================================================================================ PR 8: things happening
+EV_JSON = os.path.join(SA, "list24", "events24.json")
+EV = "/Game/RandomDungeon/Events24"
+EWC = os.path.join(SA, "brokenspire", "work_clips", "events24")
+DW = "/Game/RandomDungeon/Anims/Town/Work"
+NPC_SKEL = "/Game/NPC_Characters_Pack/Demoscene_UE5/Mesh/SKM_Manny_Skeleton"
+NPC_PACKS = ("NPC_Characters_Pack", "NPC_Kids_Pack", "NPC_Beggars_Pack", "NPC_King_And_Queen", "NPC_Old_gangster", "NPC_Sailor_custom", "NPC_Distopia", "Knights_Pack", "Vikings")
+EV_CLIPS = ("Clap", "Juggle", "Lute", "Breathe", "RingBell", "Throw", "Stocks")
+YAW = {"+x": 0.0, "-x": 180.0, "+y": -90.0, "-y": 90.0}
+V = unreal.Vector
+_REG = None
+
+
+def registry(cls="StaticMesh", pkg="/Script/Engine"):
+    """every asset of a class under /Game as (name, path): read once a class"""
+    global _REG
+    if _REG is None: _REG = {}
+    if cls not in _REG:
+        ar = unreal.AssetRegistryHelpers.get_asset_registry()
+        f = unreal.ARFilter(class_paths=[unreal.TopLevelAssetPath(pkg, cls)], package_paths=["/Game"], recursive_paths=True)
+        _REG[cls] = sorted((str(a.asset_name), str(a.package_name)) for a in ar.get_assets(f))
+    return _REG[cls]
+
+
+def find_asset(entry, cls=unreal.StaticMesh, reg="StaticMesh", pkg="/Script/Engine"):
+    """the first of the paths that exists, else the first registry asset matching 'find' (ours left out); (asset, how)"""
+    for p in entry.get("paths", []):
+        if eal.does_asset_exist(p):
+            m = unreal.load_asset(p)
+            if isinstance(m, cls): return m, "path"
+    rx = re.compile(entry["find"]) if entry.get("find") else None
+    if rx:
+        for n, p in registry(reg, pkg):
+            if rx.search(n) and not p.startswith("/Game/RandomDungeon"):
+                m = unreal.load_asset(p)
+                if isinstance(m, cls): return m, f"found by '{entry['find']}'"
+    return None, "none"
+
+
+def ev_materials(J):
+    """the boxes' materials: a path, a registry find, else the first slot of a mesh"""
+    out = {}
+    for k, e in J["materials"].items():
+        m = None
+        for p in e.get("paths", []):
+            if eal.does_asset_exist(p): m = unreal.load_asset(p); break
+        if not m and e.get("find"):
+            m, _ = find_asset({"find": e["find"]}, unreal.MaterialInterface, "MaterialInstanceConstant")
+        if not m:
+            for p in e.get("from_mesh", []):
+                sm = unreal.load_asset(p) if eal.does_asset_exist(p) else None
+                if sm and sm.static_materials: m = sm.static_materials[0].material_interface
+                if m: break
+        out[k] = m
+        REPORT.append(f"events: material {k} <- {apath(m) if m else 'NONE (the cube grey)'}")
+    return out
+
+
+def ev_boxes(name, parts, mats, rebuild):
+    """a mesh merged from boxes (x0, x1, y0, y1, z0, z1, material key) in the piece's frame, its pivot the origin, under EV (heaven_kit's
+    way; made on the scratch level); made once, again with rebuild"""
+    path = f"{EV}/SM_E24_{name}"
+    if eal.does_asset_exist(path) and not rebuild: return unreal.load_asset(path), "boxes (kept)"
+    if eal.does_asset_exist(path): eal.delete_asset(path)
+    folder(EV)
+    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
+    acts = []
+    for (x0, x1, y0, y1, z0, z1, mk) in parts:
+        a = eas.spawn_actor_from_object(cube, V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+        a.set_actor_scale3d(V(max(x1 - x0, 0.2) / 100.0, max(y1 - y0, 0.2) / 100.0, max(z1 - z0, 0.2) / 100.0))
+        if mats.get(mk): a.static_mesh_component.set_material(0, mats[mk])
+        acts.append(a)
+    # (the merge's pivot the world's origin: the boxes laid in the piece's frame round it, on the scratch level)
+    o = unreal.MergeStaticMeshActorsOptions()
+    o.set_editor_property("base_package_name", f"{EV}/E24_{name}"); o.set_editor_property("destroy_source_actors", True); o.set_editor_property("spawn_merged_actor", False)
+    ms = o.get_editor_property("mesh_merging_settings")
+    ms.set_editor_property("pivot_type", unreal.MeshMergePivotType.WORLD_ORIGIN)
+    ms.set_editor_property("merge_physics_data", True); ms.set_editor_property("merge_materials", False); ms.set_editor_property("generate_light_map_uv", False)
+    o.set_editor_property("mesh_merging_settings", ms)
+    unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).merge_static_mesh_actors(acts, o)
+    for a in acts:
+        try: a.destroy_actor()
+        except Exception: pass
+    m = unreal.load_asset(path)
+    if m: eal.save_loaded_asset(m, False)
+    return m, "boxes (merged)"
+
+
+def ev_piece(mesh, e):
+    """967's make_piece: its front +X (and its long side along the axis asked), the box's middle on the origin, its floor on z 0, its height"""
+    b = mesh.get_bounding_box()
+    sx, sy, sz = b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z
+    yaw = YAW[e.get("front", "+x")]
+    turned_long_y = (sx > sy * 1.15) == (yaw % 180 != 0)
+    if e.get("long") == "y" and not turned_long_y and max(sx, sy) > min(sx, sy) * 1.15: yaw += 90.0
+    if e.get("long") == "x" and turned_long_y and max(sx, sy) > min(sx, sy) * 1.15: yaw += 90.0
+    s = float(e["height"]) / sz if e.get("height") and sz > 1.0 else 1.0
+    q = yaw % 180 != 0
+    cx, cy = (b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    mid = V((cx * ca - cy * sa) * s, (cx * sa + cy * ca) * s, 0.0)
+    p = unreal.RDPiece(); p.mesh = mesh
+    p.adjust = unreal.Transform(location=V(-mid.x, -mid.y, -b.min.z * s), rotation=unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw)), scale=V(s, s, s))
+    p.size = V((sy if q else sx) * s, (sx if q else sy) * s, sz * s)
+    p.collision = bool(e.get("collision", True))
+    return p, yaw, s
+
+
+def events():
+    J = json.load(open(EV_JSON, encoding="utf-8"))
+    rebuild = "rebuild" in ARGS
+    made = {}
+    # (the merged boxes on the scratch level first: never on brokenspire, never deleting what its level uses unless asked)
+    on_scratch()
+    try:
+        mats = ev_materials(J)
+        for name, e in J["pieces"].items():
+            if "boxes" in e:
+                m, how = ev_boxes(name.split(".")[-1], e["boxes"], mats, rebuild)
+                if m: made[name] = (m, how)
+                else: REPORT.append(f"events: {name}: the boxes' merge made NOTHING")
+    finally:
+        scratch_done()
+    g = generator()
+    pcs = g.get_editor_property("pieces")
+    sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    n = 0
+    for name, e in J["pieces"].items():
+        mesh, how = made.get(name, (None, None))
+        if not mesh: mesh, how = find_asset(e)
+        if not mesh: REPORT.append(f"events: {name}: NO MESH (paths {e.get('paths')}, find '{e.get('find')}')"); continue
+        p, yaw, s = ev_piece(mesh, e)
+        if p.collision and not how.startswith("boxes"):
+            try:
+                if sms.get_simple_collision_count(mesh) == 0:
+                    sms.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX); eal.save_loaded_asset(mesh)
+                    REPORT.append(f"events: {name}: {mesh.get_name()} had no simple collision: a box added")
+            except Exception as ex:
+                REPORT.append(f"events: {name}: collision not read ({ex})")
+        pcs[unreal.Name(name)] = p; n += 1
+        REPORT.append(f"events: {name} <- {apath(mesh)} ({how}) turned {yaw:.0f}, x{s:.2f}, size {round(p.size.x)} x {round(p.size.y)} x {round(p.size.z)}, collision {p.collision}")
+    g.set_editor_property("pieces", pcs)
+    got = g.get_editor_property("pieces")
+    for name in J["pieces"]:
+        q = got.get(unreal.Name(name))
+        if not (q and q.mesh): REPORT.append(f"events: {name} NOT on brokenspire")
+    # ---- the burst and the lines
+    fx = None
+    for p in J["fire"]:
+        if eal.does_asset_exist(p): fx = unreal.load_asset(p); break
+    g.set_editor_property("event_fire24", fx)
+    REPORT.append(f"events: EventFire24 <- {apath(fx) if fx else 'NONE (the burst is its light alone)'}")
+    lines = []
+    for kind, by in J["lines"].items():
+        for town, ls in by.items():
+            for l in ls: lines.append(f"{kind}|{town}|{l}")
+    g.set_editor_property("event_lines24", lines)
+    g.modify(); les.save_current_level()
+    REPORT.append(f"events: {n} of {len(J['pieces'])} pieces and {len(lines)} lines ({len(J['lines'])} kinds) on brokenspire; now 869")
+    del g, pcs, got
+
+
+def events_lineup():
+    out = PICS; assert out, "963 events_lineup <dir>"
+    os.makedirs(out, exist_ok=True)
+    J = json.load(open(EV_JSON, encoding="utf-8"))
+    g = generator()
+    pcs = g.get_editor_property("pieces")
+    rows = []
+    for name in J["pieces"]:
+        q = pcs.get(unreal.Name(name))
+        if q and q.mesh: rows.append((name, q.mesh, q.adjust, q.size))
+    del g, pcs
+    on_scratch()
+    world = ues.get_editor_world()
+    try:
+        for b0 in range(0, len(rows), 6):
+            batch = rows[b0:b0 + 6]; acts = []
+            try:
+                for i, (name, mesh, adj, size) in enumerate(batch):
+                    at = O + V(0.0, (i - (len(batch) - 1) * 0.5) * 360.0, 0.0)
+                    t = unreal.MathLibrary.compose_transforms(adj, unreal.Transform(location=at))
+                    a = eas.spawn_actor_from_class(unreal.StaticMeshActor, t.translation, t.rotation.rotator())
+                    a.set_actor_scale3d(t.scale3d); a.static_mesh_component.set_static_mesh(mesh); acts.append(a)
+                for view, loc, rot in (("front", V(1100.0, 0.0, 180.0), unreal.Rotator(roll=0, pitch=-8.0, yaw=180.0)),
+                                       ("q", V(800.0, 800.0, 420.0), unreal.Rotator(roll=0, pitch=-22.0, yaw=-135.0))):
+                    cam = eas.spawn_actor_from_class(unreal.SceneCapture2D, O + loc, rot)
+                    try:
+                        comp = cam.capture_component2d
+                        rt = unreal.RenderingLibrary.create_render_target2d(world, 1600, 600, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+                        comp.texture_target = rt; comp.capture_source = unreal.SceneCaptureSource.SCS_BASE_COLOR
+                        comp.fov_angle = 90.0; comp.capture_every_frame = False; comp.capture_on_movement = False
+                        comp.primitive_render_mode = unreal.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST
+                        for x in acts: comp.show_only_actor_components(x)
+                        for _ in range(3): comp.capture_scene()
+                        unreal.RenderingLibrary.export_render_target(world, rt, out, f"e24_{b0 // 6:02d}_{view}.png")
+                    finally:
+                        eas.destroy_actor(cam)
+                REPORT.append(f"events_lineup: e24_{b0 // 6:02d}_front/q.png (left to right as seen from the front): " + ", ".join(
+                    f"{n} ({round(s.x)}x{round(s.y)}x{round(s.z)})" for n, _, _, s in reversed(batch)))
+            finally:
+                for x in acts: eas.destroy_actor(x)
+    finally:
+        for a in eas.get_all_level_actors():
+            if isinstance(a, (unreal.StaticMeshActor, unreal.SceneCapture2D)) and a.get_actor_location().z > 250000.0: eas.destroy_actor(a)
+        les.save_current_level()
+    REPORT.append(f"events_lineup: {len(rows)} pieces pictured into {out}")
+
+
+def ev_socket_prop(mesh, sock, size, long_axis=False, along=0.0, top=False):
+    """967's socket_prop: the mesh scaled to `size` (its largest side), its long side along the socket's Z (long_axis, its middle `along` its
+    length up Z) or upright on it (its bottom's middle on the socket, or its top's: top)"""
+    b = mesh.get_bounding_box()
+    d = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z]
+    c = [(b.max.x + b.min.x) * 0.5, (b.max.y + b.min.y) * 0.5, (b.max.z + b.min.z) * 0.5]
+    s = float(size) / max(d) if size else 1.0
+    sc = V(s, s, s)
+    if long_axis:
+        ax = d.index(max(d))
+        rot = unreal.Rotator(roll=0.0, pitch=-90.0, yaw=0.0) if ax == 0 else unreal.Rotator(roll=90.0, pitch=0.0, yaw=0.0) if ax == 1 else unreal.Rotator(0, 0, 0)
+        L = max(d) * s
+        ctr = unreal.MathLibrary.transform_location(unreal.Transform(rotation=rot, scale=sc), V(*c))
+        off = V(-ctr.x, -ctr.y, -ctr.z + L * along)
+    else:
+        rot = unreal.Rotator(0, 0, 0)
+        off = V(-c[0] * s, -c[1] * s, -(b.max.z if top else b.min.z) * s)
+    local = unreal.Transform(location=off, rotation=rot, scale=sc)
+    x = V(*sock["x_axis_ue"]); z = V(*sock["z_axis_ue"])
+    st = unreal.Transform(location=V(*sock["location_ue"]), rotation=unreal.MathLibrary.make_rot_from_zx(z, x), scale=V(1, 1, 1))
+    p = unreal.RDTownProp(); p.set_editor_property("mesh", mesh)
+    p.set_editor_property("bone", sock["bone"]); p.set_editor_property("grip", unreal.MathLibrary.compose_transforms(local, st))
+    return p
+
+
+def clips24():
+    J = json.load(open(EV_JSON, encoding="utf-8"))
+    pj = os.path.join(EWC, "town_work_clips.json")
+    assert os.path.exists(pj), f"963 clips24: no {pj} (town_work_clips.py's events24 run first)"
+    js = json.load(open(pj, encoding="utf-8"))
+    fbx = os.path.join(EWC, js.get("fbx", "SK_Manny_Town_Work_Clips.fbx"))
+    assert os.path.exists(fbx), f"963 clips24: no {fbx}"
+    skel = unreal.load_asset(NPC_SKEL); assert skel, NPC_SKEL
+    # ---- imported into a scratch folder and checked (967 clips' way)
+    o = unreal.FbxImportUI(); o.set_editor_property("import_mesh", False); o.set_editor_property("import_as_skeletal", True)
+    o.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION); o.set_editor_property("skeleton", skel)
+    o.set_editor_property("import_animations", True); o.set_editor_property("import_materials", False); o.set_editor_property("import_textures", False)
+    tmp = DW + "/_import24e"
+    if eal.does_directory_exist(tmp):
+        for p in eal.list_assets(tmp, recursive=True): eal.delete_asset(p.split(".")[0])
+    t = unreal.AssetImportTask(); t.filename = fbx; t.destination_path = tmp; t.automated = True; t.replace_existing = True; t.save = True; t.options = o
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+    got = {}
+    for p in t.imported_object_paths:
+        a = unreal.load_asset(p)
+        if isinstance(a, unreal.AnimSequence): got[a.get_name().split("_")[-1]] = a
+    missing = [c for c in EV_CLIPS if c not in got and c in js["clips"]]
+    assert not missing, f"963 clips24: takes missing from the import: {missing} (got {sorted(got)})"
+    # ---- an old clip's users moved onto the new import before it is deleted
+    g = generator()
+    old = [c for c in got if eal.does_asset_exist(f"{DW}/AS_Town_{c}")]
+    if old:
+        give_clip_defs(g, {c: got[c] for c in got}); give_clap_looks(g, got.get("Clap")); g.modify(); les.save_current_level()
+        for c in old: eal.delete_asset(f"{DW}/AS_Town_{c}")
+        REPORT.append(f"clips24: {len(old)} old clips' users moved onto the new imports")
+    del g
+    final = {}
+    for c, a in got.items():
+        dst = f"{DW}/AS_Town_{c}"
+        eal.rename_asset(a.get_path_name().split(".")[0], dst)
+        a = unreal.load_asset(dst)
+        L = float(js["clips"].get(c, {}).get("length_s", a.get_play_length()))
+        if L > 0 and abs(a.get_play_length() - L) > 0.02: a.set_editor_property("rate_scale", a.get_play_length() / L)
+        a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True)
+        eal.save_loaded_asset(a, only_if_is_dirty=False)
+        final[c] = a
+        REPORT.append(f"clips24: {c} -> {dst} ({a.get_play_length():.2f} s, built {L:.2f})")
+    for p in eal.list_assets(tmp, recursive=True):
+        if eal.does_asset_exist(p.split(".")[0]): eal.delete_asset(p.split(".")[0])
+    if eal.does_directory_exist(tmp): eal.delete_directory(tmp)
+    # ---- every NPC pack's Manny and the NPC pack's compatible both ways (886's)
+    npc = unreal.load_asset(NPC_SKEL)
+    for pk in NPC_PACKS:
+        s = unreal.load_asset(f"/Game/{pk}/Demoscene_UE5/Mesh/SKM_Manny_Skeleton")
+        if not s or s == npc: continue
+        if npc.get_path_name() not in [x.get_path_name() for x in s.get_editor_property("compatible_skeletons")]:
+            s.add_compatible_skeleton(npc); eal.save_loaded_asset(s, only_if_is_dirty=False)
+        if s.get_path_name() not in [x.get_path_name() for x in npc.get_editor_property("compatible_skeletons")]:
+            npc.add_compatible_skeleton(s); eal.save_loaded_asset(npc, only_if_is_dirty=False)
+    g = generator()
+    n, nall = give_clip_defs(g, final)
+    REPORT.append(f"clips24: {sorted(final)} given to {n} of {nall} townsfolk defs (every city's, on the NPC Manny)")
+    nl, nla = give_clap_looks(g, final.get("Clap"))
+    REPORT.append(f"clips24: Clap given to {nl} of {nla} crowd looks (on the NPC Manny)")
+    # ---- the things held, on the clips' sockets
+    C = js["clips"]
+    props = g.get_editor_property("town_props")
+    for k, e in J["props"].items():
+        sock = (C.get(e["clip"]) or {}).get(e["socket"])
+        mesh, how = find_asset(e)
+        if not sock or not mesh: REPORT.append(f"clips24: prop {k} NOT made (socket {e['socket']}: {'yes' if sock else 'none'}, mesh {apath(mesh) if mesh else 'none'})"); continue
+        long_ = "along" in e
+        pr = ev_socket_prop(mesh, sock, e["size"], long_axis=long_, along=float(e.get("along", 0.0)), top=e["socket"] == "socket_bell_hand_r" and k == "Bell24")
+        props[unreal.Name(k)] = pr
+        REPORT.append(f"clips24: prop {k} <- {apath(mesh)} ({how}) on {sock['bone']}, {e['size']} cm")
+    g.set_editor_property("town_props", props)
+    # ---- the numbers the C++ times and places by
+    b = (C.get("Breathe") or {}).get("burst_s"); r = (C.get("Throw") or {}).get("release_s"); nk = (C.get("Stocks") or {}).get("neck_point_root")
+    if b: g.set_editor_property("event_burst_at24", float(b))
+    if r: g.set_editor_property("throw_release24", float(r))
+    if nk: g.set_editor_property("stocks_neck24", unreal.Vector2D(float(nk["her"][1]), float(nk["her"][2])))
+    REPORT.append(f"clips24: EventBurstAt24 {b}, ThrowRelease24 {r}, StocksNeck24 (forward, up) {nk['her'][1:] if nk else None}")
+    g.modify(); les.save_current_level()
+    del g, props
+
+
+def give_clip_defs(g, clips):
+    """every def on the NPC pack's Manny (by the skeleton's name: each pack has its own copy) given the clips; others none of them"""
+    skel = unreal.load_asset(NPC_SKEL)
+    tf = list(g.get_editor_property("townsfolk")); n = 0
+    for d in tf:
+        m = d.get_editor_property("mesh")
+        ms = m.get_editor_property("skeleton") if m else None
+        on = ms is not None and ms.get_name() == skel.get_name()
+        if on and ms != skel and not any(x == skel for x in ms.get_editor_property("compatible_skeletons")):
+            ms.add_compatible_skeleton(skel); eal.save_loaded_asset(ms, only_if_is_dirty=False)
+        wc = d.get_editor_property("work_clips")
+        for k, a in clips.items():
+            if on: wc[unreal.Name(k)] = a
+            elif unreal.Name(k) in wc: wc.pop(unreal.Name(k))
+        d.set_editor_property("work_clips", wc)
+        n += 1 if on else 0
+    g.set_editor_property("townsfolk", tf)
+    return n, len(tf)
+
+
+def give_clap_looks(g, clap):
+    """every crowd look whose body is on the NPC pack's Manny (by name) given the Clap clip"""
+    if not clap: return 0, 0
+    skel = unreal.load_asset(NPC_SKEL)
+    looks = list(g.get_editor_property("crowd_looks24")); n = 0
+    for lk in looks:
+        m = lk.get_editor_property("mesh")
+        ms = m.get_editor_property("skeleton") if m else None
+        on = ms is not None and ms.get_name() == skel.get_name()
+        if on and ms != skel and not any(x == skel for x in ms.get_editor_property("compatible_skeletons")):
+            ms.add_compatible_skeleton(skel); eal.save_loaded_asset(ms, only_if_is_dirty=False)
+        lk.set_editor_property("clap", clap if on else None)
+        n += 1 if on else 0
+    g.set_editor_property("crowd_looks24", looks)
+    return n, len(looks)
+
+
 try:
     for part in ARGS:
         if part == "crowd": crowd()
         elif part == "lineup": lineup()
         elif part == "lineupshoot": lineupshoot()
-        elif part == "rebake": pass
+        elif part == "events": events()
+        elif part == "events_lineup": events_lineup()
+        elif part == "clips24": clips24()
+        elif part in ("rebake", "rebuild"): pass
         else: REPORT.append(f"963: no part {part}")
 finally:
     for line in REPORT: print("RD963", line); unreal.log("RD963 " + line)
