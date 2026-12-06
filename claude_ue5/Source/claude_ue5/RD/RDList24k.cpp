@@ -474,9 +474,25 @@ void ARDCrowd24::React24Tick(float Dt, float Now)
 				FVector Dir = FVector::ZeroVector; float Sp = 0.f;
 				if (M.Chase24 == -2)
 				{
-					// (far off it runs its fastest to her: v24's child sent from 10 m took 6 s to come within 3 m of her walking away)
-					if (D > 170.f) { Dir = -Rel / D; Sp = FMath::Clamp(HerSpeed * 1.05f, D > 400.f ? 520.f : RDR24KidRun, 650.f); }
-					else M.FaceYaw = RDR24Yaw(-Rel);
+					// (far off it runs its fastest to her: v24's child sent from 10 m took 6 s to come within 3 m of her walking away. Straight at
+					// her, or along a way over the square's free tiles once it has not come 50 cm nearer in a second: v34's children stood 10 m off for
+					// the whole chase, every step toward her refused (what stood between them not known: the log says so now))
+					if (D > 170.f)
+					{
+						FVector Goal = HerAt24;
+						if (M.Line.Num() >= 2 && M.Seg + 1 < M.Line.Num())
+						{
+							Goal = M.Line[M.Seg + 1];
+							if (FVector::Dist2D(M.Pos, Goal) < 60.f && ++M.Seg + 1 >= M.Line.Num()) { M.Line.Reset(); M.Seg = 0; Goal = HerAt24; }
+						}
+						Dir = (Goal - M.Pos).GetSafeNormal2D(); Sp = FMath::Clamp(HerSpeed * 1.05f, D > 400.f ? 520.f : RDR24KidRun, 650.f);
+						if (Now >= M.KidCheck24)
+						{
+							if (M.KidCheck24 > 0.f && M.KidLastD24 - D < 50.f) KidWay24(M);
+							M.KidLastD24 = D; M.KidCheck24 = Now + 1.f;
+						}
+					}
+					else { M.FaceYaw = RDR24Yaw(-Rel); M.Line.Reset(); M.Seg = 0; }
 				}
 				else if (M.Chase24 == -3 && D > 1.f) { Dir = Rel / D; Sp = 360.f; }
 				else if (M.Chase24 >= 0)
@@ -605,6 +621,23 @@ void ARDCrowd24::Bump24(FRDCrowdMember24& M, const FVector& Away, float Now)
 	M.AsideUntil = FMath::Max(M.AsideUntil, Now + RDR24Stagger + 0.6f);          // (its walk held through the stagger)
 	++Bumps24; ++Mutters24;
 	SayMember24(M, TEXT("mutter"));
+}
+
+void ARDCrowd24::KidWay24(FRDCrowdMember24& M)
+{
+	ARDSection* S = Section.Get();
+	if (!S) return;
+	// (a way over the square's free tiles to the free tile nearest her)
+	int32 Best = -1; float Bd = 1e9f;
+	for (int32 K = 0; K < PFree.Num(); ++K) { const float D = FVector::Dist2D(PFree[K], HerAt24); if (D < Bd) { Bd = D; Best = K; } }
+	TArray<FVector> Way;
+	const bool bOk = Best >= 0 && S->CrowdTilePath24(M.Pos, PFree[Best], Way) && Way.Num() >= 2;
+	++KidWays24;
+	if (bOk) { M.Line = MoveTemp(Way); M.Seg = 0; }
+	else ++KidWaysFailed24;
+	if (KidWays24 <= 6 || !bOk)
+		UE_LOG(LogRDList24k, Log, TEXT("RDREACT24 child %d after her came no nearer in a second (%.0f cm off; on free ground %d): %s"), M.Id,
+			FVector::Dist2D(M.Pos, HerAt24), S->CrowdFree24(M.Pos, 22.f) ? 1 : 0, bOk ? *FString::Printf(TEXT("a way of %d points"), M.Line.Num()) : TEXT("no way found"));
 }
 
 bool ARDCrowd24::OnCartWay24(const FVector& Q) const
@@ -801,7 +834,7 @@ void ARDCrowd24::React24Pass(float Now)
 		{
 			if (Now >= M.ChaseUntil24)
 			{
-				M.Chase24 = -3; M.ChaseUntil24 = Now + 3.f; ++KidRunOff24;
+				M.Chase24 = -3; M.ChaseUntil24 = Now + 3.f; ++KidRunOff24; M.Line.Reset(); M.Seg = 0; M.KidCheck24 = 0.f;
 				UE_LOG(LogRDList24k, Log, TEXT("RDREACT24 child %d runs off from her"), M.Id);
 			}
 			continue;
@@ -841,7 +874,7 @@ void ARDCrowd24::React24Pass(float Now)
 			const float Dh = FVector::Dist2D(M.Pos, HerAt24);
 			if (!bHerTaken && Dh < 1000.f && Now >= NextHerChase24 && ShopU24(0x7C0u, (uint32)(Now * 5.f) * 131u + (uint32)M.Id) < 0.15f)
 			{
-				M.Chase24 = -2; M.ChaseUntil24 = Now + FMath::Lerp(5.f, 8.f, Rand01(M, 0x7C1u)); M.State = 6; M.Line.Reset();
+				M.Chase24 = -2; M.KidCheck24 = 0.f; M.Seg = 0; M.ChaseUntil24 = Now + FMath::Lerp(5.f, 8.f, Rand01(M, 0x7C1u)); M.State = 6; M.Line.Reset();
 				NextHerChase24 = Now + FMath::Lerp(20.f, 40.f, Rand01(M, 0x7C2u)); bHerTaken = true; ++KidChaseHer24;
 				SayMember24(M, TEXT("child"));
 				UE_LOG(LogRDList24k, Log, TEXT("RDREACT24 child %d after her for %.1f s"), M.Id, M.ChaseUntil24 - Now);
@@ -959,6 +992,9 @@ bool ARDCrowd24::ForceReact24(FName What)
 			}
 		if (Best < 0 && !BestT) { Best = AddKid24(Now, true); if (Best < 0) return false; }
 		for (FRDCrowdMember24& M : Members) if (M.Kind == 6 && M.Chase24 >= 0) { const int32 Ti = FindMember24(M.Chase24); if (Ti >= 0) Members[Ti].Flee24 = -1; M.Chase24 = -1; M.State = 3; }
+		// (one after her at a time: a chase of hers under way ended first, so the test reads the one forced)
+		for (FRDCrowdMember24& M : Members) if (M.Kind == 6 && (M.Chase24 == -2 || M.Chase24 == -3)) { M.Chase24 = -1; M.State = 3; M.Until = Now + 1.f; M.Line.Reset(); M.Seg = 0; SetClip(M, 0); }
+		for (const TWeakObjectPtr<ARDTownsfolk>& Wt : Folk24) if (ARDTownsfolk* T = Wt.Get()) { T->React24.ChaseUntil = FMath::Min(T->React24.ChaseUntil, Now); T->React24.RunOffUntil = FMath::Min(T->React24.RunOffUntil, Now); }
 		if (BestT)
 		{
 			BestT->React24.ChaseUntil = Now + 8.f; BestT->React24.RunOffUntil = BestT->React24.ChaseUntil + 3.f; BestT->React24.bActive = true; ++BestT->React24.Chases;
@@ -967,11 +1003,18 @@ bool ARDCrowd24::ForceReact24(FName What)
 			return true;
 		}
 		FRDCrowdMember24& M = Members[Best];
-		M.Flee24 = -1; M.Chase24 = -2; M.ChaseUntil24 = Now + 8.f; M.State = 6; M.Line.Reset(); M.CoolPlay24 = 0.f;
+		M.Flee24 = -1; M.Chase24 = -2; M.KidCheck24 = 0.f; M.Seg = 0; M.ChaseUntil24 = Now + 8.f; M.State = 6; M.Line.Reset(); M.CoolPlay24 = 0.f;
 		++KidChaseHer24; NextHerChase24 = Now + 30.f;
 		SayMember24(M, TEXT("child"));
 		return true;
 	}
+	return false;
+}
+
+bool ARDCrowd24::Drawn24(const FRDCrowdMember24& M)
+{
+	if (M.Body && M.Body->WasRecentlyRendered(1.f)) return true;
+	for (const USkeletalMeshComponent* P : M.Parts) if (P && P->WasRecentlyRendered(1.f)) return true;
 	return false;
 }
 
@@ -982,10 +1025,10 @@ TArray<FString> ARDCrowd24::ReactLines24() const
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	int32 Kids = 0; for (const FRDCrowdMember24& M : Members) if (M.Kind == 6 && M.FadeDir >= 0) ++Kids;
 	int32 Mine = 0; for (const FRDBark24& B : Barks24) if (B.City == BarkCity24 || (B.City.IsEmpty() && BarkCity24 != TEXT("Heaven"))) ++Mine;
-	Out.Add(FString::Printf(TEXT("state|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), RDReact24On() ? 1 : 0, RDBarks24On() ? 1 : 0,
+	Out.Add(FString::Printf(TEXT("state|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), RDReact24On() ? 1 : 0, RDBarks24On() ? 1 : 0,
 		*BarkCity24, Mine, Barks24.Num(), Asides24, Bumps24, Mutters24, MuttersShown24, Pairs24, PairLines24, BarksShown24, BarksVoiced24, BarksSilent24,
 		Kids, KidsMade24, KidChases24, KidChaseHer24, KidRunOff24, HeadsNow24, bArmed24 ? 1 : 0, Folk24.Num(), FolkSteps24, FolkBumps24, FolkHeadsNow24,
-		KidLooks24.Num(), Heads24.Num(), AsideBlocked24));
+		KidLooks24.Num(), Heads24.Num(), AsideBlocked24, KidWays24, KidWaysFailed24));
 	for (const FRDCrowdMember24& M : Members)
 	{
 		const USkeletalMeshComponent* B = M.Body.Get();
@@ -994,7 +1037,7 @@ TArray<FString> ARDCrowd24::ReactLines24() const
 		const bool bShown = M.Text && M.Text->IsVisible() && Now < M.SaidUntil;
 		Out.Add(FString::Printf(TEXT("member|%d|%d|%.0f|%.0f|%.0f|%.1f|%d|%d|%.1f|%.1f|%.1f|%d|%d|%.1f|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%d|%s"), M.Id, (int32)M.Kind, M.Pos.X, M.Pos.Y, M.Pos.Z, M.Yaw,
 			(int32)M.State, (int32)M.Goal, M.Head24, M.HeadWant24, HeadMeasured24(B), M.Asides24, Now < M.BumpUntil24 ? 1 : 0, M.Lean24, M.Pair24, M.Chase24, M.Flee24,
-			bShown ? 1 : 0, (int32)M.Gender24, (int32)M.Clip, Playing ? *Playing->GetName() : TEXT("-"), M.Fade, M.Band, B && B->WasRecentlyRendered(0.3f) ? 1 : 0, *M.Said24.Replace(TEXT("|"), TEXT("/"))));
+			bShown ? 1 : 0, (int32)M.Gender24, (int32)M.Clip, Playing ? *Playing->GetName() : TEXT("-"), M.Fade, M.Band, Drawn24(M) ? 1 : 0, *M.Said24.Replace(TEXT("|"), TEXT("/"))));
 		if (M.Pair24 >= 0 && M.Id < M.Pair24) Out.Add(FString::Printf(TEXT("pair|%d|%d|%.1f|%d"), M.Id, M.Pair24, M.PairUntil24 - Now, M.PairSaid24));
 	}
 	for (const TWeakObjectPtr<ARDTownsfolk>& Wt : Folk24)

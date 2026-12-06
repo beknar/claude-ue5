@@ -80,6 +80,8 @@ struct FRDCrowdMember24
 	int32 Pair24 = -1; float PairUntil24 = 0.f, PairNext24 = 0.f; int32 PairSaid24 = 0;
 	int32 Chase24 = -1, Flee24 = -1; float ChaseUntil24 = 0.f, CoolPlay24 = 0.f;
 	uint8 Gender24 = 255;
+	/** a child after her: when its nearing is next checked, how far off her it was then */
+	float KidCheck24 = 0.f, KidLastD24 = 0.f;
 	FString Said24;
 };
 
@@ -249,7 +251,7 @@ public:
 	bool SayMember24(FRDCrowdMember24& M, const FString& Kind);
 	bool SayFolk24(class ARDTownsfolk* T, const FString& Kind);
 	int32 Asides24 = 0, Bumps24 = 0, Mutters24 = 0, MuttersShown24 = 0, Pairs24 = 0, PairLines24 = 0, BarksShown24 = 0, BarksVoiced24 = 0, BarksSilent24 = 0,
-		AsideBlocked24 = 0, KidsMade24 = 0, KidChases24 = 0, KidChaseHer24 = 0, KidRunOff24 = 0, FolkSteps24 = 0, FolkBumps24 = 0, HeadsNow24 = 0, FolkHeadsNow24 = 0;
+		AsideBlocked24 = 0, KidWays24 = 0, KidWaysFailed24 = 0, KidsMade24 = 0, KidChases24 = 0, KidChaseHer24 = 0, KidRunOff24 = 0, FolkSteps24 = 0, FolkBumps24 = 0, HeadsNow24 = 0, FolkHeadsNow24 = 0;
 	bool bArmed24 = false;
 
 private:
@@ -266,6 +268,10 @@ private:
 	bool KidStep24(FRDCrowdMember24& M, FVector Dir, float Speed, float Dt);
 	/** a point on a cart's way: its box and the beast before it, 75 cm round */
 	bool OnCartWay24(const FVector& Q) const;
+	/** a child after her that came no nearer: a way over the free tiles to her */
+	void KidWay24(FRDCrowdMember24& M);
+	/** its body or a part drawn in the last second */
+	static bool Drawn24(const FRDCrowdMember24& M);
 	void KidFadeOut24(FRDCrowdMember24& M);
 	bool TryPair24(float Now, const FVector* Near);
 	int32 AddKid24(float Now, bool bNear);

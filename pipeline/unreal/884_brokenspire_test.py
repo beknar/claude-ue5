@@ -16547,7 +16547,7 @@ STEPS.update({"shoppers24": step_shoppers24, "shoppers24h": step_shoppers24h})
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 11: people reacting
 REACT24_STATE = ["on", "barks", "city", "lines_city", "lines_all", "asides", "bumps", "mutters", "mutters_shown", "pairs", "pair_lines", "barks_shown",
                  "barks_voiced", "barks_silent", "kids", "kids_made", "kid_chases", "kid_chase_her", "kid_run_off", "heads_now", "armed", "folk_near",
-                 "folk_steps", "folk_bumps", "folk_heads_now", "kid_looks", "heads_registered", "aside_blocked"]
+                 "folk_steps", "folk_bumps", "folk_heads_now", "kid_looks", "heads_registered", "aside_blocked", "kid_ways", "kid_ways_failed"]
 
 
 def react24():
@@ -16788,10 +16788,19 @@ def react24_core(res, heaven):
         her = G["pawn"].get_actor_location()
         f0 = facing(her); unarmed_turned += sum(1 for i in f0 if abs(f0[i]["head_measured"]) >= 10.0)
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.React24Armed " + ("-1" if heads["armed_by_weapon"] else "1")); yield from rwait(2.5)
-        f1 = facing(G["pawn"].get_actor_location())
-        heads["spots"].append({"at": [round(at.x), round(at.y)], "unarmed_read": len(f0), "armed_read": len(f1)})
+        f1 = facing(G["pawn"].get_actor_location()); reads = [len(f1)]
         for i, v in f1.items():
             if v["off_body"] < 125.0: heads["members"]["%d:%d" % (spot_i, i)] = v
+        # (too few drawn near her (v34's Heaven read none at five spots): the camera turned to the members round her, one moment each)
+        cr = G["pc"].get_control_rotation()
+        for turn in (120.0, -120.0):
+            if sum(1 for k_ in heads["members"] if k_.startswith("%d:" % spot_i)) >= 3: break
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=cr.pitch, yaw=cr.yaw + turn)); yield from rwait(1.5)
+            fx = facing(G["pawn"].get_actor_location()); reads.append(len(fx))
+            for i, v in fx.items():
+                if v["off_body"] < 125.0 and "%d:%d" % (spot_i, i) not in heads["members"]: heads["members"]["%d:%d" % (spot_i, i)] = v
+        G["pc"].set_control_rotation(cr)
+        heads["spots"].append({"at": [round(at.x), round(at.y)], "unarmed_read": len(f0), "armed_reads": reads})
         if spot_i == 0:
             st_ = react24()["state"]
             heads["state_armed"] = {k: st_.get(k) for k in ("armed", "heads_now", "folk_heads_now", "heads_registered")}
@@ -16875,7 +16884,7 @@ def react24_core(res, heaven):
             if f["chase"]: return ("folk", f["i"], f["at"], -2 if f["chase"] == 1 else -3, f["asset"])
         return None
     follow = []; t0 = time.time(); reached = None
-    while time.time() - t0 < 6.0:
+    while time.time() - t0 < (7.5 if reached is None else reached + 5.0):
         c = chaser()
         if reached is None and c and dist2(c[2], G["pawn"].get_actor_location()) < 300.0: reached = round(time.time() - t0, 2)
         if reached is not None: G["pawn"].add_movement_input(away, 0.35)
