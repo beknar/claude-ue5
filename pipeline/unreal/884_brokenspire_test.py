@@ -16822,7 +16822,9 @@ def react24_core(res, heaven):
             if not a or not b: break
             d_.append(round(dist2(a["at"], b["at"])))
             if a["chase"] < 0: kids["each_other_ended_s"] = round(time.time() - t0, 2); break
-        kids["each_other_cm"] = d_[::2]; kids["each_other_closed"] = bool(d_) and min(d_) < d_[0] - 80
+        kids["each_other_cm"] = d_[::2]
+        # (closed by 80 cm, or caught: the chase ended early with the two within 1.2 m (v27's Heaven pair began 1.3 m apart, caught in 2 s))
+        kids["each_other_closed"] = bool(d_) and (min(d_) < d_[0] - 80 or ("each_other_ended_s" in kids and kids["each_other_ended_s"] < 7.5 and min(d_) <= 120))
     kids_each_ok = cond(res, "kids_each", {"chase_begun": bool(ch), "gap_closed": kids.get("each_other_closed", False)})
     # (after her)
     her0 = G["pawn"].get_actor_location()

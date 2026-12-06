@@ -608,13 +608,16 @@ bool ARDCrowd24::KidStep24(FRDCrowdMember24& M, FVector Dir, float Speed, float 
 {
 	ARDSection* S = Section.Get();
 	if (!S) return false;
-	// (straight on, else a little to one side or the other: the square's free ground only)
+	// (straight on, else a little to one side or the other: the square's free ground only. A child standing off it (a road's mouth at the
+	// square's edge, where the children come in: no step from there was free ground, and v27's Heaven child after her stood 18 m off for the
+	// whole chase) steps over any walkable tile until it is on it again)
+	const bool bOffFree = !S->CrowdFree24(M.Pos, 22.f);
 	static const float Turns[7] = { 0.f, 35.f, -35.f, 70.f, -70.f, 110.f, -110.f };
 	for (const float A : Turns)
 	{
 		const FVector D = Dir.RotateAngleAxis(A, FVector::UpVector);
 		const FVector Q = M.Pos + D * Speed * Dt;
-		if (!S->CrowdFree24(Q, 22.f)) continue;
+		if (!S->CrowdFree24(Q, 22.f) && !(bOffFree && S->IsWalkable(S->WorldToLocal(Q)))) continue;
 		M.Pos = FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q)));
 		M.Yaw = FMath::FixedTurn(M.Yaw, RDR24Yaw(D), 720.f * Dt); M.FaceYaw = M.Yaw;
 		SetClip(M, 1);
@@ -903,7 +906,16 @@ bool ARDCrowd24::ForceReact24(FName What)
 		for (int32 I = 0; I < Members.Num(); ++I) { const FRDCrowdMember24& M = Members[I]; if (M.Kind == 6 && M.FadeDir >= 0 && M.Chase24 == -1 && M.Flee24 == -1) Free.Add(I); }
 		while (Free.Num() < 2) { const int32 I = AddKid24(Now, true); if (I < 0) break; Free.Add(I); }
 		if (Free.Num() < 2) return false;
-		FRDCrowdMember24& A = Members[Free[0]]; FRDCrowdMember24& B = Members[Free[1]];
+		// (the two 3 to 25 m apart when there are such: v27's Heaven pair stood 1.3 m apart, caught in 2 s, no chase to see)
+		int32 Ia = Free[0], Ib = Free[1]; float Best = -1e9f;
+		for (int32 X = 0; X < Free.Num(); ++X)
+			for (int32 Y = X + 1; Y < Free.Num(); ++Y)
+			{
+				const float D = FVector::Dist2D(Members[Free[X]].Pos, Members[Free[Y]].Pos);
+				const float Score = D >= 300.f && D <= 2500.f ? 10000.f - FMath::Abs(D - 800.f) : FMath::Min(D, 2500.f) - 5000.f;
+				if (Score > Best) { Best = Score; Ia = Free[X]; Ib = Free[Y]; }
+			}
+		FRDCrowdMember24& A = Members[Ia]; FRDCrowdMember24& B = Members[Ib];
 		A.Chase24 = B.Id; B.Flee24 = A.Id; A.ChaseUntil24 = Now + 8.f; A.State = B.State = 6; A.Line.Reset(); B.Line.Reset();
 		++KidChases24;
 		return true;
