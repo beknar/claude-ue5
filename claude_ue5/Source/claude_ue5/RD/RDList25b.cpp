@@ -25,6 +25,14 @@
 #include "RD/RDTown.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Animation/AnimationAsset.h"
+#include "Animation/AnimSequenceBase.h"
+#include "Animation/AnimationPoseData.h"
+#include "Animation/AnimCurveTypes.h"
+#include "Animation/AttributesRuntime.h"
+#include "Animation/Skeleton.h"
+#include "BoneContainer.h"
+#include "BonePose.h"
+#include "Misc/MemStack.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
@@ -166,6 +174,94 @@ void URDNpcMesh25::SetFixedBox25(const FBox* Box)
 	UpdateBounds(); MarkRenderTransformDirty();
 	TArray<USkeletalMeshComponent*> Ps; RDL25bParts(this, Ps);
 	for (USkeletalMeshComponent* P : Ps) { P->UpdateBounds(); P->MarkRenderTransformDirty(); }
+}
+
+namespace
+{
+	/** the reference pose's bones in the mesh's space */
+	FBox RDL25bRefBoneBox(const USkeletalMesh* Mesh)
+	{
+		FBox B(ForceInit);
+		if (!Mesh) return B;
+		const FReferenceSkeleton& R = Mesh->GetRefSkeleton();
+		const TArray<FTransform>& L = R.GetRefBonePose();
+		TArray<FTransform> Cs; Cs.SetNum(L.Num());
+		for (int32 I = 0; I < L.Num(); ++I)
+		{
+			const int32 P = R.GetParentIndex(I);
+			Cs[I] = P >= 0 && P < I ? L[I] * Cs[P] : L[I];
+			B += Cs[I].GetLocation();
+		}
+		return B;
+	}
+}
+
+TArray<float> URDNpcMesh25::NpcBoneBox25(USkeletalMesh* Mesh, UAnimationAsset* Clip, int32 Samples)
+{
+	TArray<float> Out;
+	const UAnimSequenceBase* Seq = Cast<UAnimSequenceBase>(Clip);
+	USkeleton* Sk = Mesh ? Mesh->GetSkeleton() : nullptr;
+	if (!Seq || !Sk || Mesh->GetRefSkeleton().GetNum() == 0) return Out;
+	// (a clip of another skeleton is evaluated only when the mesh's skeleton takes it (the packs' Manny copies made compatible))
+	if (const USkeleton* Cs = Seq->GetSkeleton(); Cs && Cs != Sk)
+	{
+#if WITH_EDITOR
+		if (!Sk->IsCompatibleForEditor(Cs)) { UE_LOG(LogRDList25b, Warning, TEXT("RDANIM25 bounds: %s's skeleton does not take %s"), *Mesh->GetName(), *Seq->GetName()); return Out; }
+#else
+		return Out;
+#endif
+	}
+	// (the pose, its curves and attributes live on the anim stack: marked here, freed on return)
+	FMemMark Mark(FMemStack::Get());
+	TArray<FBoneIndexType> Req;
+	const int32 N = Mesh->GetRefSkeleton().GetNum();
+	Req.Reserve(N);
+	for (int32 I = 0; I < N; ++I) Req.Add((FBoneIndexType)I);
+	FBoneContainer Bc;
+	Bc.InitializeTo(Req, UE::Anim::FCurveFilterSettings(UE::Anim::ECurveFilterMode::DisallowAll), *Mesh);
+	FCompactPose Pose; Pose.SetBoneContainer(&Bc);
+	FBlendedCurve Curve; Curve.InitFrom(Bc);
+	UE::Anim::FStackAttributeContainer Attr;
+	FAnimationPoseData Pd(Pose, Curve, Attr);
+	const float Len = FMath::Max(Seq->GetPlayLength(), 0.f);
+	const int32 S = FMath::Clamp(Samples, 1, 64);
+	FBox B(ForceInit);
+	TArray<FTransform> Cs;
+	for (int32 K = 0; K <= S; ++K)
+	{
+		const double T = Len * (double)K / (double)S;
+		Pose.ResetToRefPose();
+		Seq->GetAnimationPose(Pd, FAnimExtractContext(T, false));
+		const int32 Nc = Pose.GetNumBones();
+		Cs.SetNum(Nc);
+		for (int32 I = 0; I < Nc; ++I)
+		{
+			const FCompactPoseBoneIndex Ci(I);
+			const FCompactPoseBoneIndex Pi = Bc.GetParentBoneIndex(Ci);
+			Cs[I] = Pi.IsValid() && Pi.GetInt() < I ? Pose[Ci] * Cs[Pi.GetInt()] : Pose[Ci];
+			B += Cs[I].GetLocation();
+		}
+	}
+	if (!B.IsValid) return Out;
+	Out = { (float)B.Min.X, (float)B.Min.Y, (float)B.Min.Z, (float)B.Max.X, (float)B.Max.Y, (float)B.Max.Z };
+	return Out;
+}
+
+float URDNpcMesh25::NpcSkinMargin25(USkeletalMesh* Mesh, const TArray<USkeletalMesh*>& Parts)
+{
+	const FBox B0 = RDL25bRefBoneBox(Mesh);
+	if (!B0.IsValid) return 0.f;
+	float M = 0.f;
+	auto Past = [&](const USkeletalMesh* Sm)
+	{
+		if (!Sm) return;
+		const FBox Bi = Sm->GetImportedBounds().GetBox();
+		M = FMath::Max(M, (float)FMath::Max3(B0.Min.X - Bi.Min.X, B0.Min.Y - Bi.Min.Y, B0.Min.Z - Bi.Min.Z));
+		M = FMath::Max(M, (float)FMath::Max3(Bi.Max.X - B0.Max.X, Bi.Max.Y - B0.Max.Y, Bi.Max.Z - B0.Max.Z));
+	};
+	Past(Mesh);
+	for (const USkeletalMesh* P : Parts) Past(P);
+	return M;
 }
 
 URDNpcMesh25* RDNewNpcBody25(UObject* Outer)

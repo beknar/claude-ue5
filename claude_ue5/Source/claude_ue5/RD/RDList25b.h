@@ -50,6 +50,13 @@ public:
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") FBox FixedBox25 = FBox(ForceInit);
 	/** the box set (none: off) */
 	void SetFixedBox25(const FBox* Box);
+
+	/** 970 bounds: the box of a mesh's bones (its own space) over a clip, evaluated on the CPU at Samples moments (no component, no pose
+	 *  drawn, nothing made): [min x, y, z, max x, y, z], empty when the clip is no sequence or its skeleton is not the mesh's nor compatible */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") static TArray<float> NpcBoneBox25(USkeletalMesh* Mesh, UAnimationAsset* Clip, int32 Samples);
+	/** 970 bounds: how far the skin reaches past the bones (cm): the body's and its parts' imported bounds past the body's reference-pose
+	 *  bone box, the most on any side */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") static float NpcSkinMargin25(USkeletalMesh* Mesh, const TArray<USkeletalMesh*>& Parts);
 };
 
 /** a body for an NPC (registered with the budget as it begins play) and a part on its pose (not registered) */
