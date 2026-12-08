@@ -151,6 +151,30 @@ public:
 	bool StartProcession(bool bForced);
 	/** the lines a test reads */
 	TArray<FString> Lines() const;
+
+	// ---- the list of 2026-12-07, PR 4 (RDList25d.cpp, rd.Procession25): the procession's walkers each a look of their own, solid to her near her,
+	// kept apart along their way, shown and taken away only where she cannot see them
+	/** each walker's distance along the way (cm from the door; negative: inside it, to -ProcDepth25) and its step (0 waiting inside, 1 out,
+	 *  2 at its way's end inside, 3 gone); the door, the point inside it, the way back's length; held by a test */
+	TArray<float> ProcS25; TArray<uint8> ProcSt25;
+	FVector ProcDoor25 = FVector::ZeroVector, ProcIn25 = FVector::ZeroVector; float ProcDepth25 = 0.f; bool bProcHold25 = false, bProcLeaderOut25 = false;
+	/** the leader's way out kept while it waits for her */
+	TArray<FVector> ProcLine25;
+	/** the capsules on the walkers nearest her (pawns only) */
+	UPROPERTY() TArray<TObjectPtr<class UCapsuleComponent>> ProcCaps25;
+	/** tests: frames a walker waited for her, walkers taken away (and of them while seen: only the last end's, 700 s on), frames a walker
+	 *  waited inside to be shown because she could see it */
+	int32 ProcHolds25 = 0, ProcVanished25 = 0, ProcVanishedSeen25 = 0, ProcShownSeen25 = 0;
+	/** defs for N walkers, each a look of its own (the robed first); fewer when the town has fewer looks */
+	TArray<int32> ProcessionDefs25(int32 N) const;
+	void StartProcession25(FRDSqEvent24& E, float DoorYaw, bool bBuilding);
+	void TickProcession25(FRDSqEvent24& E, float Dt);
+	/** a point a body stands at is seen from her camera (in its view and not hidden behind what blocks sight) */
+	bool Seen25(const FVector& Feet, float Height) const;
+	FVector ProcWay25(float S) const;
+	TArray<FString> ProcLines25() const;
+	/** a look's key (its mesh, parts and swaps): two walkers of one key look the same */
+	uint32 LookKey25(int32 Def) const;
 	/** her deeds as the crier tells them (none: the town's news) */
 	TArray<FString> Deeds() const;
 

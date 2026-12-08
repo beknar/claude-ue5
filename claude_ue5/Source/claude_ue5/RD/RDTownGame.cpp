@@ -321,6 +321,8 @@ void ARDTownsfolk::Tick(float Dt)
 			if (Door == 0) { SetClip(false); return; }
 		}
 		FVector Step = D.GetSafeNormal() * FMath::Min(Speed * Dt, D.Size());
+		// (the list of 2026-12-07, PR 4: its step turned round the walkers near it; held more than 2 s, it steps aside and plans again (RDList25d.cpp))
+		if (Steer25(L, D, Step, Dt, Now)) { SetClip(true); return; }
 		// (the list of 2026-11-16: a farmstead's family walks over the wilds' ground, at its height under each step)
 		if (bWildFarm && Gen && !bWildIndoors) Step.Z = Gen->WildGroundZ(L + Step) + 94.f - L.Z;
 		FHitResult Hit;
@@ -336,6 +338,8 @@ void ARDTownsfolk::Tick(float Dt)
 			else SetActorLocation(L + Step, false);
 		}
 		else SetActorLocation(L + Step, true, &Hit);
+		// (the list of 2026-12-07, PR 4: a walker or she in the way is waited for on its way, not given up (RDList25d.cpp))
+		if (Hit.bBlockingHit && Blocked25(Hit, Now)) { Turn(D, 300.f); SetClip(false); return; }
 		// (the list of 2026-12-05, PR 9 (t24a): a square's worker on its way to a place of its round takes the step through what stops it (a person,
 		// a crowd member's capsule, a stand's part, a car; started inside one it never moved: Heaven's courier): its way is a tile path, off the
 		// buildings and blocked tiles; said, the first times)
@@ -362,6 +366,7 @@ void ARDTownsfolk::Tick(float Dt)
 		SetClip(true);
 		return;
 	}
+	if (bForced25 && Forced25Tick(Now)) return;          // (the list of 2026-12-07, PR 4: a test's forced walk done, it stands there)
 	if (TickWork(Now, Dt)) return;
 	// standing: back to its own way of facing; now and then a walk within its round (not while it is home for the evening)
 	if (bWentHome) return;

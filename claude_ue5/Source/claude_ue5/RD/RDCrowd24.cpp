@@ -11,6 +11,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDList25b.h"
+#include "RD/RDList25d.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -464,6 +465,7 @@ void ARDCrowd24::Step(float Dt)
 		if (M.Kind != 0) ShopPlace24(M, Dt);          // (PR 7: the horse, the trolley, the rope, the line over its head; a fade at its way's end)
 	}
 	if (!bDormant) ShopTick24(Dt, Now);          // (PR 7: the carts)
+	RDL25dSolids(this);          // (the list of 2026-12-07, PR 4: the carts, their animals and the led horses solid to her where they now stand)
 	PassClock -= Dt;
 	if (PassClock <= 0.f) { PassClock = 0.2f; const double P0 = FPlatformTime::Seconds(); Pass(Now); PassMs = (FPlatformTime::Seconds() - P0) * 1000.0; }
 	BandClock -= Dt;

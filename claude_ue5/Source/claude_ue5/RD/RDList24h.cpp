@@ -26,6 +26,7 @@
 #include "RD/RDCrowd24.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
+#include "RD/RDList25d.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -1562,11 +1563,15 @@ bool ARDSquare24::StartProcession(bool bForced)
 			const float D = FVector::Dist2D(P, Door);
 			if (D > Fd && FreeSpot(P, 60.f)) { Fd = D; Far = Ground(P); }
 		}
-	const int32 N = 6 + (int32)(H(0x9B, (uint32)G->GetTownDay()) % 5u);
+	int32 N = 6 + (int32)(H(0x9B, (uint32)G->GetTownDay()) % 5u);
+	// (the list of 2026-12-07, PR 4: each walker a look of its own, the robed first: PickDef's best pool was often one def, a line of twins
+	// (RDList25d.cpp))
+	const TArray<int32> Defs25 = RDProcession25On() ? ProcessionDefs25(N) : TArray<int32>();
+	if (Defs25.Num() > 0) N = Defs25.Num();
 	FRDSqEvent24 E; E.Kind = TEXT("procession"); E.Start = Now(); E.StateAt = Now(); E.At = Far; E.Door = Door; E.bForced = bForced; E.N = N;
 	for (int32 K = 0; K < N; ++K)
 	{
-		const int32 Df = PickDef({ TEXT("Walk") }, { (uint8)ERDTownRole::Monk, (uint8)ERDTownRole::Priest, (uint8)ERDTownRole::Pilgrim, (uint8)ERDTownRole::Templar }, 0x9C + K);
+		const int32 Df = Defs25.IsValidIndex(K) ? Defs25[K] : PickDef({ TEXT("Walk") }, { (uint8)ERDTownRole::Monk, (uint8)ERDTownRole::Priest, (uint8)ERDTownRole::Pilgrim, (uint8)ERDTownRole::Templar }, 0x9C + K);
 		if (Df < 0) break;
 		const int32 Fi = MakeFig(Df, K == 0 ? FName(TEXT("leader")) : FName(TEXT("walker")), Door, DoorYaw);
 		Figs[Fi].Speed = 75.f;
@@ -1581,7 +1586,9 @@ bool ARDSquare24::StartProcession(bool bForced)
 	const int32 I = Events.Add(E);
 	UE_LOG(LogRDList24h, Log, TEXT("RDSQUARE24 %s: a procession of %d from the %s (%.0f m across)%s"), *CityName, E.Figs.Num(), Ch >= 0 ? *RDTownKindName(S->TownBlds[Ch].Kind) : TEXT("square's edge"),
 		FVector::Dist2D(Door, Far) / 100.f, bForced ? TEXT(", forced") : TEXT(""));
-	(void)I;
+	// (the list of 2026-12-07, PR 4: out of the door from inside, kept apart, back in their own order, gone only unseen (RDList25d.cpp))
+	if (RDProcession25On()) StartProcession25(Events[I], DoorYaw, Ch >= 0);
+	else { ProcS25.Reset(); ProcSt25.Reset(); }
 	return true;
 }
 
@@ -1591,6 +1598,7 @@ void ARDSquare24::TickProcession(FRDSqEvent24& E, float Dt)
 	FRDSqFig24* L = E.Figs.Num() ? Fig(E.Figs[0]) : nullptr;
 	const float T = Now();
 	if (!G) return;
+	if (ProcS25.Num() > 0 && ProcS25.Num() == E.Figs.Num()) { TickProcession25(E, Dt); return; }          // (the list of 2026-12-07, PR 4: RDList25d.cpp)
 	if (T - E.Start > 400.f) { EndEvent(E, TEXT("out of time")); return; }
 	if (L && L->FadeDir >= 0 && (Trail.Num() == 0 || FVector::Dist2D(Trail.Last(), L->Pos) > 20.f))
 	{
