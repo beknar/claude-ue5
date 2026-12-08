@@ -1,0 +1,104 @@
+
+profile the game and see if there are optimizations that can be made that would increase the frame rate in the town square in towns without sacrificing graphical quality.  is processing being limited to a single thread?  could processing be spread out to multiple threads that are on other cores?  how well is the load being spread through the multiple cores?
+
+Enable the animation budget allocator, and register my NPC skeletal meshes.  dynamically throttle skeletal mesh animation updates: closest characters stay at full rate; farther ones update less often or interpolate.
+
+use the significance manager to drive:
+	actor and component tick rates for distance NPCs or disable tick entirely on distant NPCs
+	AI / behavior tree update frequency
+	perception / sight traces
+	character movement updates
+
+enable the following animation and mesh optimizations:
+	enable Update Rate Optimizaitons (URO) on skeletal mesh components
+	use master prose component or animation sharing plugin when many NPCs share the same skeleton and animation set
+	enable component use fixed skel bounds to avoid expensive bounds calculations
+	prefer fewer materials per character (NPCs that are just there to provide livelihood or crowding so a scene looks organic) to avoid expensive bounds calculations
+	disable dynamic shadow casting on distant NPCs (or use distance-based shadow settings).  contact shadows or virtual shadow maps should still look good up close.
+
+use the built-in Crowd Manager / Detour Crowd manager built into Unreal Engine where appropriate, especially in heavy crowds in the town square.
+
+enable multi-threaded animation update.
+
+pool NPCs instead of constantly spawning / destroying them
+
+investigate unreal engine's Mass Entity + representation switching (or VAT / AnimToTexture for pure crowd filling).
+
+once all of the optimizations are done above, re-profile, and re-measure graphical performance in the big cities and in heavy areas in the wilderness and compare it to previous performance numbers.
+
+the player can walk right through the horse with the cart
+
+some NPCs have transparent heads or are missing their heads entirely
+
+some walkers get stuck on each other and can't move away after getting stuck
+
+there are two reflective grey lines that runs through the town square one after the other
+
+there is sometimes a line of identical NPCs that walk to the temple and disappear there.  the player can walk through them.  the NPCs should only be passing through each other when the player cannot see them
+
+model a several different pigeon variants in blender, then texture them, rig and animate them, then import them into the game.
+
+model several different dog variants in blender, then texture them, rig and animate them, then import them into the game.
+
+model several different cat variants in blender, then texture them, rig and animate them, then import them into the game.
+
+create different meshes for the datacenter racks in blender, then texture them.  look for examples for what they should look like.
+
+create a covered wagon model driven by an NPC and pulled by two horses.  the covered wagon model should be created in blender, textured, rigged and animated, then imported into the game.  whichever NPC is driving the covered wagon needs to have a sitting animation and one that holds the reins.
+
+in heaven, inside buildings, some lights look as if they're hanging in mid-air unsupported by anything.
+
+in heaven, inside the towers, on the first floor and above, the walls, the ceiling look as if there are no textures or color, and the light is blinding.  look at this picture as an example: "C:\Users\kestanol\Videos\Captures\Captures - File Explorer 12_6_2026 8_38_26 AM.png"  the towers are meant to be clean and antiseptic, but they should have texture and color like all the other buildings.
+
+in heaven, inside the towers, during the daytime, there should be some NPCs wandering around, sitting at desks, sitting on chairs inside the conference rooms, a few technicians in the datacenters.  if the towers need to be made bigger in order to accommodate the wandering NPCs, design them as larger.
+
+in heaven, on the 5th floor, you can't enter the conference room because the table is blocking the entrance
+
+in heaven on the tower 5th floor, there are brick walls.  the walls should be consistent in design, color and texture with the rest of the building's walls, unless it is on purpose like mural or a wall dedicated to notices.
+
+in heaven, in the towers, some of the offices are empty, with no desk, storage, chairs, etc.
+
+in heaven, in the towers, many of the offices don't have any doors.  these should have doors.
+
+in heaven, the bathrooms don't have any doors.  these should have doors, and one should be labeled Men and the other labeled Women.  if there is only one bathroom, it should be labeled All-Gender.
+
+in heaven, in the towers, the exit from the lobby isn't clear.  there should be an exit sign there.
+
+in heaven, in the hotel, there is a sleeping bag in the lobby.  the vendors should not be sleeping in the lobby.  they should walk to a room and sleep there or fade away until morning.
+
+in heaven, in the hotel, the stairs should be spiral stairs to save floor space, otherwise they take up too much room
+
+in heaven, in the hotel, the rooms should all have doors and room numbers.  the rooms on the first floor do not have doors.  the bathrooms should all have doors.
+
+in heaven, if the roof is reachable by stairs, there should be a structure on the roof where the stairs come up to with a door and a roof.
+
+in heaven, if the elevator can access the stairs, there should be a structure on the roof where the elevators ascends into with a door and a roof.
+
+in heaven, in the town square vendors, their kiosks or stands should have a sign or label indicating what they sell
+
+in heaven, the stop signs should be colored and have the STOP text on both sides.  the post that holds the sign should stop at the bottom of the sign instead of going all the way through it.
+
+in heaven, the tower's name should be printed next to the entrance
+
+in heaven, the tower lobby when you're inside looks like it's one floor above the street.  it should be level with the street.
+
+in heaven, every conference room should have a door.  if the conference room's walls are translucent, the door should also be made of glass with a handle.  every conference room should have a name on a sign near the entrance or on the door itself.
+
+in heaven, while inside one of the towers, when using the console command rd.GoTo brokenspire, the command deposits you on the sidewalk next to that tower
+
+in brokenspire, when you reveal the Tier 2 dungeon, all of the new revealed dungeon rooms have their names on them.  they should not.
+
+in brokenspire, when you reveal the Tier 2 dungeon, take its teleporter back to Tier 1, and then go back to Brokenspire, when you return to the Tier 1 teleporter, the other teleporter will no longer take you to the Tier 2 teleporter.
+
+in the cities, there should be 20-30 wanderers walking up and down the main streets that go north, south, east and west.  20-30 wanderers going to the north wall and then back to the town square where they disappear when out of sight of the player.  0-30 wanderers going to the south  wall and then back to the town square where they disappear when out of sight of the player.  0-30 wanderers going to the west wall and then back to the town square where they disappear when out of sight of the player.  0-30 wanderers going to the east wall and then back to the town square where they disappear when out of sight of the player.  this is so the rest of the town doesn't feel empty.  these wanderers should fade away one by one when night comes.
+
+in every city, when a building is not lit by lights, their dark sides have what look like tiny pin point lights blinking on and off
+
+in every city, when opening the door to the chapel, it is dark inside, but when entering, the room becomes lit up.  this is when using immersive interiors.
+
+in every city, when entering a building and the door opens, the wall next to the door disappears.  that wall is not occluding the player, so it should not disappear.
+
+in the choose your hero menu, witching from option to option should have kind of sound.  there should also be some kind of music playing.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
