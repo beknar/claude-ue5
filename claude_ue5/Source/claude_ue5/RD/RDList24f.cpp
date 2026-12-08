@@ -115,13 +115,18 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 	// (its draws: the town's own seed and name, never the plan's or the section's streams)
 	C->Init(this, S, City, L, W, HashCombine((uint32)S->Seed * 2654435761u, GetTypeHash(TownName)) ^ 0xC20D24u);
 	Crowd24 = C; RDC24WhyNot = TEXT("made");
+	C->WanderAdopt25();          // (the list of 2026-12-07, PR 10: the wanderers of the crowd it replaces this moment, if any (RDList25h.cpp))
 	UE_LOG(LogRDList24f, Log, TEXT("RDCROWD24 %s's square (%s's looks, %d): %d wanted at %.2f h (%s)"), *TownName, *City, L.Num(), CrowdWant24(CrowdHour24()), CrowdHour24(), *CrowdName24(CrowdChoice24()));
 }
 
 void ARDDungeonGenerator::RebuildCrowd24()
 {
-	if (Crowd24) { Crowd24->Clear(); Crowd24->Destroy(); Crowd24 = nullptr; }
+	// (the list of 2026-12-07, PR 10: the wanderers kept, and the crowd made again at once so the new one takes them over in the same frame;
+	// list 24 makes the crowd again whenever the Crowd line changes or the square's clutter is laid again)
+	const bool bHad = Crowd24 != nullptr;
+	if (Crowd24) { Crowd24->WanderKeep25(); Crowd24->Clear(); Crowd24->Destroy(); Crowd24 = nullptr; }
 	RDC24Refused = nullptr;
+	if (bHad) TickCrowd24(0.f);
 }
 
 // ================================================================================================ the tests

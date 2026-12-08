@@ -276,6 +276,11 @@ public:
 	TArray<FRDWanderWay25> WanderWays25;
 	/** every wanderer gone and the streets forgotten (made again) */
 	void WanderReset25();
+	/** the crowd made again on the same town (RebuildCrowd24: list 24 does it when the Crowd line changes or the square's clutter is laid
+	 *  again): the wanderers, their streets and counts kept before this crowd goes, and taken over by the new one in the same frame (each
+	 *  where it stood, with its number, look and walk): none vanishes where she can see it */
+	void WanderKeep25();
+	void WanderAdopt25();
 	/** tests: "<rd.Wander25>|<streets>|<want>|<standing>|<fading out>|<dormant>|<filled once>|<ms a frame (mean of the last second)>|<appeared>|
 	 *  <went unseen>|<went while seen (by its own test)>|<appeared seen>|<faded out at night>|<hour>|<the Crowd line's scale>|<not placed>|
 	 *  <events logged>|<streets made>|<the street's ground key>|<frames stepped>|<passes>|<why none>" */

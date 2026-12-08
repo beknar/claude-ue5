@@ -19267,6 +19267,8 @@ def wander25_core(res, heaven):
         sc[lab] = {"wants": [w["want"] for w in w_], "expected": [wander25_round(w["base"] * f) for w in w_]}
     g.set_crowd_setting24(1, False)
     res["by_crowd_line"] = sc
+    # (list 24 makes the crowd again when the Crowd line changes: the wanderers are taken over by the new one, read again once it stands)
+    res["ready_after_line"] = yield from wander25_ready(60.0)
     cond(res, "counts", {"made": st.get("made") == 1, "filled": res["ready"]["ok"], "four_ways": len(ways) == 4, "main_two": len(mains) == 2,
                          "main_20_30": mains != [] and all(20 <= w["base"] <= 30 for w in mains), "main_walked": mains != [] and all(w["lanes"] > 0 for w in mains),
                          "others_0_30": all(0 <= w["base"] <= 30 for w in others), "noon_medium_is_base": all(w["want"] == w["base"] for w in ways),

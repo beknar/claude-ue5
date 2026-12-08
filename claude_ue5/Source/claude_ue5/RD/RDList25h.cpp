@@ -861,6 +861,95 @@ void ARDCrowd24::WanderPass25(float Now)
 	}
 }
 
+// ------------------------------------------------------------------------------------------------ a crowd made again: the wanderers taken over
+namespace
+{
+	/** what a crowd made again takes over (the old one's wanderers without their components, its streets, counts and clocks) */
+	struct FRDL25hKeep
+	{
+		TWeakObjectPtr<ARDSection> Section;
+		double RealAt = -1.0;
+		TArray<FRDCrowdMember24> Members;
+		TArray<FRDWanderWay25> Ways;
+		bool bPave = false, bFilled = false, bDormant = false;
+		uint32 Key = 0;
+		float Born = 0.f, LeaveAt = 0.f, ComeAt = 0.f, KeyAt = 0.f, Reach = 0.f;
+		FVector Mid = FVector::ZeroVector;
+		int32 Appeared = 0, Gone = 0, GoneSeen = 0, AppearedSeen = 0, NightFades = 0, AddFails = 0, Steps = 0, Passes = 0, EventsBase = 0;
+		TArray<FString> Events;
+	};
+	TMap<TObjectKey<ARDDungeonGenerator>, FRDL25hKeep> GRDL25hKeeps;
+}
+
+void ARDCrowd24::WanderKeep25()
+{
+	ARDDungeonGenerator* G = Gen.Get();
+	if (!G || !GetWorld()) return;
+	FRDL25hKeep K;
+	K.Section = Section; K.RealAt = GetWorld()->GetRealTimeSeconds();
+	for (const FRDCrowdMember24& M : Members)
+	{
+		if (M.Kind != RDWanderKind25) continue;
+		FRDCrowdMember24 C = M;
+		// (no component kept: the old crowd gives them back to the pool, the new one takes them again)
+		C.Body = nullptr; C.Parts.Reset(); C.Held = nullptr; C.Horse = nullptr; C.Rope = nullptr; C.Trolley = nullptr; C.Crate = nullptr; C.Text = nullptr;
+		C.Capsule = -1;
+		K.Members.Add(MoveTemp(C));
+	}
+	K.Ways = WanderWays25; K.bPave = bWanderPave25; K.bFilled = bWanderFilled25; K.bDormant = bWanderDormant25; K.Key = WanderKey25;
+	K.Born = WanderBorn25; K.LeaveAt = WanderLeaveAt25; K.ComeAt = WanderComeAt25; K.KeyAt = WanderKeyAt25; K.Reach = WanderReach25; K.Mid = WanderMid25;
+	K.Appeared = WanderAppeared25; K.Gone = WanderGone25; K.GoneSeen = WanderGoneSeen25; K.AppearedSeen = WanderAppearedSeen25; K.NightFades = WanderNightFades25;
+	K.AddFails = WanderAddFails25; K.Steps = WanderSteps25; K.Passes = WanderPasses25; K.EventsBase = WanderEventsBase25; K.Events = WanderEvents25;
+	// (streets not finished are made again by the new crowd)
+	if (!bWanderReady25 || WanderInitAt25 < WanderWays25.Num()) K.Ways.Reset();
+	GRDL25hKeeps.Add(G, MoveTemp(K));
+	// (their bodies back to the pool now, their going not counted: the old crowd's Clear then finds none)
+	for (int32 I = Members.Num() - 1; I >= 0; --I) if (Members[I].Kind == RDWanderKind25) RemoveMember(I);
+}
+
+void ARDCrowd24::WanderAdopt25()
+{
+	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get(); UWorld* W = GetWorld();
+	if (!G || !S || !W) return;
+	FRDL25hKeep K;
+	if (!GRDL25hKeeps.RemoveAndCopyValue(G, K)) return;
+	// (only the crowd it replaces this moment, on the same town: a keep left from before (the crowd not made at once) is dropped)
+	if (K.Section.Get() != S || W->GetRealTimeSeconds() - K.RealAt > 0.5) return;
+	const float Now = W->GetTimeSeconds();
+	WanderEvents25 = MoveTemp(K.Events); WanderEventsBase25 = K.EventsBase;
+	WanderAppeared25 = K.Appeared; WanderGone25 = K.Gone; WanderGoneSeen25 = K.GoneSeen; WanderAppearedSeen25 = K.AppearedSeen; WanderNightFades25 = K.NightFades;
+	WanderAddFails25 = K.AddFails; WanderSteps25 = K.Steps; WanderPasses25 = K.Passes;
+	if (K.Ways.Num() == 0) return;          // (its streets were not made yet: this crowd makes them)
+	WanderWays25 = MoveTemp(K.Ways); bWanderPave25 = K.bPave; bWanderFilled25 = K.bFilled; bWanderDormant25 = K.bDormant; WanderKey25 = K.Key;
+	WanderBorn25 = K.Born; WanderLeaveAt25 = K.LeaveAt; WanderComeAt25 = K.ComeAt; WanderKeyAt25 = K.KeyAt; WanderReach25 = K.Reach; WanderMid25 = K.Mid;
+	WanderInitAt25 = WanderWays25.Num(); bWanderReady25 = true; WanderNot25.Reset();
+	int32 Lost = 0;
+	for (const FRDCrowdMember24& O : K.Members)
+	{
+		// (made where it stood, in its own look, with its number: the same member to her and to the tests)
+		const int32 Ix = AddMember(Now, false, RDWanderKind25, &O.Pos, O.Look);
+		if (Ix < 0) { ++Lost; continue; }
+		FRDCrowdMember24& M = Members[Ix];
+		USkeletalMeshComponent* Body = M.Body;
+		const TArray<TObjectPtr<USkeletalMeshComponent>> Parts = M.Parts;
+		const int8 Clip = M.Clip;
+		M = O;
+		M.Body = Body; M.Parts = Parts; M.Clip = Clip; M.Capsule = -1; M.Band = 255; M.bHidden = false; M.bShadow = false; M.bInst = false;
+		RestoreLook(M);
+		if (M.FadeDir != 0)
+		{
+			TArray<USkeletalMeshComponent*> Ps; for (USkeletalMeshComponent* P : M.Parts) Ps.Add(P);
+			M.bFadeMats = RDFadeBody24(G->FadeMasters24, M.Body, Ps, M.Fade) > 0;
+			if (!M.bFadeMats) M.Fade = M.FadeDir > 0 ? 1.f : 0.f;
+		}
+		SetClip(M, M.State == 0 && M.FadeDir >= 0 ? 1 : 0);
+		PlaceBody(M);
+		ApplyBand(M, 0);
+	}
+	BandPass(Now);
+	UE_LOG(LogRDList25h, Log, TEXT("RDWANDER25 %s: the crowd made again, %d wanderers taken over (%d not placed)"), *City, K.Members.Num() - Lost, Lost);
+}
+
 // ------------------------------------------------------------------------------------------------ the tests
 FString ARDCrowd24::WanderState25() const
 {
