@@ -236,8 +236,12 @@ void ARDSection::Shimmer23Tick(float Now)
 			const bool bTake = bOn && RDL23eTagNum(L, TEXT("W"), 1e9f) <= Near;
 			const float Orig = RDL23eTagNum(L, TEXT("F"), 0.15f);
 			F.Amount = bTake ? Orig * Keep : Orig;
-			const bool bShadow = !bTake && RDL23eTagNum(L, TEXT("S"), 1.f) > 0.5f;
-			if (L->CastShadows != bShadow) L->SetCastShadows(bShadow);
+			// (the list of 2026-12-07, PR 3 (884 dist16 u25b: Ashenreach 10 lights casting past 20 m): a shadow's distance is the town's rule's
+			// (RDList16d.cpp, every 0.25 s); this pass set every untaken light built to cast back on every 0.5 s, whatever its distance. Here a
+			// taken light is only turned off and marked, and 16d leaves it off)
+			static const FName RDL23eTakenTag(TEXT("RDForgeTaken23"));
+			if (bTake) { L->ComponentTags.AddUnique(RDL23eTakenTag); if (L->CastShadows) L->SetCastShadows(false); }
+			else L->ComponentTags.Remove(RDL23eTakenTag);
 			if (bTake && FMath::Abs(Keep) < KINDA_SMALL_NUMBER) L->SetIntensity(F.Base);
 		}
 		const TObjectPtr<UNiagaraSystem>* Sp = Generator->Effects.Find(TEXT("ForgeSparks"));

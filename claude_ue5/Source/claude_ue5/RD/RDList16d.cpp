@@ -25,6 +25,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDTownLod(TEXT("rd.TownLod"), 1, TEXT("The towns' lights, people and dome by distance (1), or all drawn and ticked at full rate as before (0)"));
 	const FName RDStreetLampTag16(TEXT("RDStreetLamp16"));
 	const FName RDHeavenDomeTag16(TEXT("HeavenDome"));
+	const FName RDForgeTaken16(TEXT("RDForgeTaken23"));
+	const FName RDForgeBuiltShadow16(TEXT("S1"));
 }
 
 FName ARDDungeonGenerator::StreetLampTag16() { return RDStreetLampTag16; }
@@ -67,7 +69,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			TArray<UPointLightComponent*> Ls; S->GetComponents<UPointLightComponent>(Ls);
 			for (UPointLightComponent* L : Ls)
 			{
-				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows; Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
+				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows || L->ComponentHasTag(RDForgeBuiltShadow16); Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
 				TownLights16.Add(Tl);
 			}
 			TArray<UStaticMeshComponent*> Ms; S->GetComponents<UStaticMeshComponent>(Ms);
@@ -93,7 +95,9 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 		{
 			UPointLightComponent* L = Tl.L.Get(); if (!L || !Tl.bShadows) continue;
 			const float D = FVector::Dist(L->GetComponentLocation(), Cam);
-			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f);
+			// (the list of 2026-12-07, PR 3: a forge light list 23 takes from shadows (RDList23e.cpp) stays without; one built to cast is known by
+			// its S1 tag, gathered while taken or not)
+			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f) && !L->ComponentHasTag(RDForgeTaken16);
 			if (bWant != L->CastShadows) L->SetCastShadows(bWant);
 			if (bWant) ++TownShadowing16;
 		}
@@ -167,6 +171,6 @@ TArray<FString> ARDDungeonGenerator::GetTownLightLines16() const
 	const FVector Cam = PC->PlayerCameraManager->GetCameraLocation();
 	for (const FTownLight16& Tl : TownLights16)
 		if (const UPointLightComponent* L = Tl.L.Get())
-			Out.Add(FString::Printf(TEXT("%.0f|%d|%d|%d|%.0f"), FVector::Dist(L->GetComponentLocation(), Cam), Tl.bShadows ? 1 : 0, L->CastShadows ? 1 : 0, Tl.bLamp ? 1 : 0, L->MaxDrawDistance));
+			Out.Add(FString::Printf(TEXT("%.0f|%d|%d|%d|%.0f"), FVector::Dist(L->GetComponentLocation(), Cam), Tl.bShadows && !L->ComponentHasTag(RDForgeTaken16) ? 1 : 0, L->CastShadows ? 1 : 0, Tl.bLamp ? 1 : 0, L->MaxDrawDistance));
 	return Out;
 }
