@@ -144,6 +144,8 @@ claude_ue5/SourceArt/list24/audio_barks/
 claude_ue5/SourceArt/list24/audio_square/
 claude_ue5/SourceArt/list24/audio_voices/
 claude_ue5/SourceArt/list24/voices_raw/
+# racks25.py's FBX and atlas (the list of 2026-12-07, PR 7; made again by the script)
+claude_ue5/SourceArt/list25/racks25/
 
 # the FBX importer's unpacked textures (Tripo's, beside tripo_animals.py's FBX)
 *.fbm/

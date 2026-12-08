@@ -1274,7 +1274,12 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 				extern bool RDRacks24On(); extern bool RDRackFlip24();
 				if (RDRacks24On())
 				{
-					const uint32 HRk = HashCombine(HashCombine(GetTypeHash(TowerSeedNow24), GetTypeHash(Ri)), HashCombine(GetTypeHash(Q), GetTypeHash(Sg > 0.f ? 1 : 0)));
+					// (the list of 2026-12-07, PR 7: under rd.Racks25 the room's hash stepped one slot a rack along one row and on along the other,
+					// RDList25j.cpp: a room of eight racks or more shows every slot)
+					extern bool RDRacks25On(); extern uint32 RDRackHash25(uint32 RowHash, int32 Along);
+					const uint32 HRk = RDRacks25On()
+						? RDRackHash25(HashCombine(GetTypeHash(TowerSeedNow24), GetTypeHash(Ri)), Q + (Sg > 0.f ? Racks : 0))
+						: HashCombine(HashCombine(GetTypeHash(TowerSeedNow24), GetTypeHash(Ri)), HashCombine(GetTypeHash(Q), GetTypeHash(Sg > 0.f ? 1 : 0)));
 					const FName Rk = TowerRackPiece24(HRk);
 					if (TowerPiece24(Rk, P, Face.Rotation().Yaw + (RDRackFlip24() ? 180.f : 0.f)))
 					{
