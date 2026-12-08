@@ -30,7 +30,7 @@ Blender first: -b -P pipeline/blender_numpy/animals25.py -- claude_ue5/SourceArt
   -b -P pipeline/blender_numpy/town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
   claude_ue5/SourceArt/list25/wagon25/driver only=Reins,ReinsDrive writefbx (<src>: SourceArt/brokenspire/work_clips/src)
 Run on the editor with any level open (it opens the scratch level to move clips, then brokenspire)."""
-import unreal, sys, os, json, gc
+import unreal, sys, os, json, gc, math
 
 ARGS = [a for a in (sys.argv[1].split(",") if len(sys.argv) > 1 else []) if a]
 REPORT = []
@@ -381,6 +381,7 @@ def measure_horse(hm, col_hw, col_hh):
     head = [v for v in V if v[2] > 0.4 * H]
     tip = max(head, key=lambda v: v[1]); yb = tip[1] - 11.0
     sl2 = [v for v in head if abs(v[1] - yb) < 4.0 and v[2] > tip[2] - 40.0]
+    if len(sl2) < 6: raise RuntimeError(f"969 wagon: the mouth's section at y {yb:.0f} has {len(sl2)} points")
     zb0, zb1 = min(v[2] for v in sl2), max(v[2] for v in sl2); xb = max(abs(v[0]) for v in sl2)
     bit = unreal.Vector(0.0, yb, zb0 + 0.35 * (zb1 - zb0))
     hb = nearest(bit, "head")
@@ -419,8 +420,8 @@ def do_wagon():
     R = cj["clips"]["Reins"]
     w = unreal.RDWagon25()
     sets = {"mesh": mesh, "collar": col, "driver_idle": clips["Reins"], "driver_drive": clips["ReinsDrive"], "line_material": mis["Leather"],
-            "driver_looks": looks, "axle_bone": W["axle_front"]["bone"], "axle_pivot": V3(W["axle_front"]["pivot"]),
-            "wheel_bones": [W["wheels"][k]["bone"] for k in ("fl", "fr", "rl", "rr")], "wheel_marks": [W["wheels"][k]["mark"] for k in ("fl", "fr", "rl", "rr")],
+            "driver_looks": [unreal.Name(str(n)) for n in looks], "axle_bone": unreal.Name(W["axle_front"]["bone"]), "axle_pivot": V3(W["axle_front"]["pivot"]),
+            "wheel_bones": [unreal.Name(W["wheels"][k]["bone"]) for k in ("fl", "fr", "rl", "rr")], "wheel_marks": [unreal.Name(W["wheels"][k]["mark"]) for k in ("fl", "fr", "rl", "rr")],
             "wheel_radius": [float(W["wheels"][k]["radius_cm"]) for k in ("fl", "fr", "rl", "rr")],
             "rear_axle_x": float(W["axle_rear"]["x"]), "front_axle_x": float(W["axle_front"]["pivot"][0]),
             "singletrees": [V3(e) for s in ("left", "right") for e in W["singletrees"][s]["ends"]],
@@ -430,9 +431,9 @@ def do_wagon():
             "body_box_centre": V3(W["boxes"]["body"]["centre"]), "body_box_half": V3(W["boxes"]["body"]["half"]),
             "tongue_from_x": float(W["boxes"]["tongue"]["from_x"]), "tongue_to_x": float(W["boxes"]["tongue"]["to_x"]),
             "tongue_half_y": float(W["boxes"]["tongue"]["half_y"]), "tongue_top_z": float(W["boxes"]["tongue"]["top_z"]),
-            "pair_half": float(W["pair_half_apart_cm"]), "collar_bone": hrec["collar"]["bone"], "collar_xf": crel,
+            "pair_half": float(W["pair_half_apart_cm"]), "collar_bone": unreal.Name(hrec["collar"]["bone"]), "collar_xf": crel,
             "collar_hook_l": V3(W["collar"]["hooks"]["l"]), "collar_hook_r": V3(W["collar"]["hooks"]["r"]),
-            "bit_bone": hrec["bit"]["bone"], "bit_l": bit_l, "bit_r": bit_r,
+            "bit_bone": unreal.Name(hrec["bit"]["bone"]), "bit_l": bit_l, "bit_r": bit_r,
             "horse_back": float(hrec["back"]), "horse_front": float(hrec["front"]), "horse_half_w": float(hrec["half_width"]), "horse_height": float(hrec["height"])}
     for k, v in sets.items(): w.set_editor_property(k, v)
     g.set_editor_property("wagon25", w)
