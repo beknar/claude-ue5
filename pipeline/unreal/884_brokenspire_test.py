@@ -18554,8 +18554,16 @@ def step_heads25():
         cl = g.get_editor_property("crowd_looks24")
         mine = [i for i in range(len(cl)) if md(cl[i].get_editor_property("city_weights")).get(city, 0.0) > 0.0]
         res["city"] = city; res["city_looks"] = len(mine)
-        made = [g.spawn_crowd_look25(i) for i in mine]
-        res["made"] = sum(1 for m in made if m >= 0)
+        # (r25c: 98 of 100 made at once: a member is made on a free tile 80 cm from every other in 8 tries, and a hundred at once crowd the
+        # square's tiles; the looks refused are tried again in rounds as the others walk off)
+        made = {i: g.spawn_crowd_look25(i) for i in mine}
+        res["refused_first_round"] = sum(1 for m in made.values() if m < 0)
+        for _round in range(6):
+            left = [i for i, m in made.items() if m < 0]
+            if not left: break
+            yield from rwait(2.0)
+            for i in left: made[i] = g.spawn_crowd_look25(i)
+        res["made"] = sum(1 for m in made.values() if m >= 0)
         yield from rwait(4.0)
         D = [str(l).split("|") for l in g.get_drawn_heads25()]
         members = [d for d in D if d[0] == "member"]; folkl = [d for d in D if d[0] == "folk"]
@@ -18691,12 +18699,27 @@ def step_blink25():
             g.set_town_hour(hour); yield from rwait(6.0)
             sn = sun23(); res["times"][str(hour)] = t = {"sun": sn}
             sdir = sn[0] if sn else (1.0, 0.0)
-            view = None
-            for b in homes[:20]:
-                c = b["c"]; cam = V(c.x - sdir[0] * 900.0, c.y - sdir[1] * 900.0, 220.0)
-                h = hit_of24(cam, V(c.x, c.y, 220.0))
-                if not h or h[2] < 350.0 or h[2] > 880.0: continue
-                view = (cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"]); break
+            view = None; why = {}
+            # (r25c: from 9 m straight down-sun of the home's middle every line met something nearer (a dense town): stands from 5 to 12 m, the
+            # way off the sun turned up to 45 degrees either side, each outside any building, the line's first hit on this home's own walls)
+            S_ = section()
+            for b in homes[:60]:
+                c = b["c"]
+                for dd in (500.0, 700.0, 900.0, 1200.0):
+                    for turn in (0.0, 25.0, -25.0, 45.0, -45.0):
+                        a_ = math.atan2(-sdir[1], -sdir[0]) + math.radians(turn)
+                        cam = V(c.x + math.cos(a_) * dd, c.y + math.sin(a_) * dd, 220.0)
+                        if S_.town_building_at(cam) >= 0: why["stand in a building"] = why.get("stand in a building", 0) + 1; continue
+                        h = hit_of24(cam, V(c.x, c.y, 220.0))
+                        if not h: why["no hit"] = why.get("no hit", 0) + 1; continue
+                        hp = h[3]; ln = max(dist2(cam, c), 1.0)
+                        inside = V(hp.x + (c.x - cam.x) / ln * 40.0, hp.y + (c.y - cam.y) / ln * 40.0, hp.z)
+                        if S_.town_building_at(inside) != b["i"]: why["another thing first"] = why.get("another thing first", 0) + 1; continue
+                        if h[2] < 300.0: why["too near"] = why.get("too near", 0) + 1; continue
+                        view = (cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"]); break
+                    if view: break
+                if view: break
+            t["view_search"] = why
             if not view: t["view"] = "none found"; continue
             t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)]}
             for mode in (0, 1, 3, 4, 0, 1):
@@ -18828,7 +18851,12 @@ def step_wall25():
                 near = [l for l in pcs if math.hypot(float(l[1]) - dp.x, float(l[2]) - dp.y) < 350.0]
                 cam = G["pc"].player_camera_manager.get_camera_location(); her = G["pawn"].get_actor_location()
                 head = V(her.x, her.y, her.z + 60.0)
-                hit = hit_of24(cam, head)
+                # (r25c: a Visibility trace met the hidden piece's own copy, which keeps its collision for sight lines by design (RDList10b.cpp):
+                # what the camera sees is traced on the camera's channel, as its boom traces, and what it met is recorded)
+                hr = unreal.SystemLibrary.line_trace_single(G["w"], cam, head, unreal.TraceTypeQuery.TRACE_TYPE_QUERY2, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                ht = hr.to_tuple() if hr else None
+                hit = (ht[10], ht[9], float(ht[3]), ht[4]) if (ht and ht[0]) else None
+                h.setdefault("head_hit", {})[mode] = (f"{hit[0].get_name() if hit[0] else '?'} of {hit[1].get_name() if hit[1] else '?'} at {round(hit[2])} cm") if hit else None
                 h[f"mode{mode}"] = {"hidden": len(pcs), "hidden_near_door": len(near),
                                     "near_faces_meet": sum(1 for l in near if l[4] == "1" or l[6] == "1"),
                                     "near_box_only": sum(1 for l in near if l[4] == "0" and l[6] == "0"),

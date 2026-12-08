@@ -11133,10 +11133,16 @@ def step_roomnames25():
         cvar24("rd.RoomNames25", 0); res["old_rule_named_not_visited"] = sum(1 for n in names() if n["named"] and not n["visited"]); cvar24("rd.RoomNames25", 1)
         # (into a room of tier 2's set: named once she is in it)
         S1 = g.get_section(I2(1, 0))
-        ri = next((r for r in range(S1.get_num_rooms()) if len(S1.get_room_free_tiles(r)) >= 6), None) if S1 else None
+        # (r25d: the first room with free tiles was a Junction (a hallway to the maps: never named), and a shaped room's middle can lie off its
+        # own tiles: a room the maps name, stood on one of its free tiles)
+        rooms_ = {n["rect"] for n in N1}
+        ri = next((r for r in range(S1.get_num_rooms()) if r in rooms_ and len(S1.get_room_free_tiles(r)) >= 6), None) if S1 else None
+        res["walked_room"] = ri
         if ri is not None:
-            put(S1.get_room_center(ri), 0.0); yield from wait(1.0)
-            res["walked_in_named"] = any(n["named"] for n in names((1, 0)) if n["visited"])
+            put(list(S1.get_room_free_tiles(ri))[0], 0.0); yield from wait(1.0)
+            me = next((n for n in names((1, 0)) if n["rect"] == ri), None)
+            res["walked_rect"] = me
+            res["walked_in_named"] = bool(me and me["visited"] and me["named"])
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-700:]

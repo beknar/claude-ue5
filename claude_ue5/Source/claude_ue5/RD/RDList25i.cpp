@@ -7,7 +7,7 @@
 //     head loses its far band's pre-posed copies (baked without it). FixHeads25.
 //   - "two reflective grey lines that runs through the town square one after the other" (rd.Gutter25): the square's gutter (RDList24j.cpp), a
 //     1.2 cm box of 963's M_C24_Color at roughness 0.3 and specular 0.5 laid along the main road's middle line and broken at the well: two
-//     lines one after the other that mirror the sky. 1: a matte channel of dark wet stone (roughness 0.9, specular 0.1) sunk to 0.4 cm over
+//     lines one after the other that mirror the sky. 1: a matte channel of worn stone near the cobbles' shade (roughness 0.9, specular 0.1) sunk to 0.4 cm over
 //     the cobbles; 2: none; 0: as before.
 //   - "their dark sides have what look like tiny pin point lights blinking on and off" (rd.Blink25): the project draws its lights through
 //     MegaLights (r.MegaLights.EnableForProject), which samples a few lights a pixel and weighs the rare ones up; on a wall in no light's
@@ -62,7 +62,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList25i, Log, All);
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDHeads25(TEXT("rd.Heads25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a crowd look or townsfolk def whose body stops at its neck with no head part is given its pack's head at play's start (a look that finds none is not drawn); 0 = as before"));
-	TAutoConsoleVariable<int32> CVarRDGutter25(TEXT("rd.Gutter25"), 1, TEXT("The list of 2026-12-07 (PR 11): the square's gutter: 1 = a matte channel of dark wet stone sunk to the cobbles, 2 = none, 0 = as before (a glossy strip); read when the square's clutter is laid"));
+	TAutoConsoleVariable<int32> CVarRDGutter25(TEXT("rd.Gutter25"), 1, TEXT("The list of 2026-12-07 (PR 11): the square's gutter: 1 = a matte channel of worn stone sunk to the cobbles, 2 = none, 0 = as before (a glossy strip); read when the square's clutter is laid"));
 	TAutoConsoleVariable<int32> CVarRDBlink25(TEXT("rd.Blink25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = MegaLights' rare samples clamped (no pin-points flashing on dark walls), 2 = and a longer history, 3 = MegaLights off (diagnosis), 4 = Lumen's reflections traced below roughness 0.25 only (diagnosis), 0 = as set"));
 	TAutoConsoleVariable<int32> CVarRDDoorLit25(TEXT("rd.DoorLit25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a town building whose door is open within 10 m of her is lit and shown as if she stood in it; 0 = as before (dark until she enters)"));
 	TAutoConsoleVariable<int32> CVarRDSeeExact25(TEXT("rd.SeeExact25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = the see-through hides a piece with collision only when the line to the camera meets its own faces (a doorway lets it through); 0 = by its box, as before"));
@@ -270,16 +270,25 @@ void RDGutterLook25(UHierarchicalInstancedStaticMeshComponent* C)
 	const int32 Mode = CVarRDGutter25.GetValueOnGameThread();
 	if (!C || Mode == 0) return;
 	if (Mode == 2) { C->SetHiddenInGame(true); return; }
-	// (a channel of dark wet stone: matte, its colour the cobbles' shade, its top 0.4 cm over them (laid 0.4 cm up, 1.2 cm high: 1.6 before))
+	// (a channel of worn stone: matte, its colour near the cobbles' (r25c: dark wet stone at 0.055 stood out more than the glossy strip, 92 grey
+	// levels against the road's 139), its top 0.4 cm over them (laid 0.4 cm up, 1.2 cm high: 1.6 before))
 	if (UMaterialInterface* M = C->GetMaterial(0))
 	{
 		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(M, C, TEXT("RDGutter25"));
-		Mid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.055f, 0.047f, 0.04f, 1.f));
+		Mid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.1f, 0.09f, 0.08f, 1.f));
 		Mid->SetScalarParameterValue(TEXT("Roughness"), 0.9f);
 		Mid->SetScalarParameterValue(TEXT("Specular"), 0.1f);
 		C->SetMaterial(0, Mid);
 	}
-	C->SetWorldLocation(FVector(0.f, 0.f, -1.2f));
+	// (r25c: the instances are added in world space, so the component's place moved none of them: each is lowered itself, after it is added)
+	const int32 N = C->GetInstanceCount();
+	for (int32 I = 0; I < N; ++I)
+	{
+		FTransform T;
+		if (!C->GetInstanceTransform(I, T, true)) continue;
+		T.AddToTranslation(FVector(0.f, 0.f, -1.2f));
+		C->UpdateInstanceTransform(I, T, true, I == N - 1, true);
+	}
 }
 
 TArray<FString> ARDDungeonGenerator::GetGutter25() const
