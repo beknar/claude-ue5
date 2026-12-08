@@ -17045,6 +17045,10 @@ def step_animals24():
             try: yield from to_town("Brokenspire")
             except Exception as e_: res["to_brokenspire"] = str(e_)
         refresh(); g = G["gen"]
+        # (until the town's frame runs: the square's animals are stepped by the generator's tick (list 25's n25a: run first after a long load,
+        # it read a world that had not ticked yet))
+        res["world_wait"] = yield from crowd24_world(300.0)
+        if not res["world_wait"].get("ok"): raise RuntimeError(f"the town's frame never ran: {res['world_wait']}")
         clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1)
         g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
         g.rebuild_square_life24(); yield from rwait(2.0)
@@ -17173,6 +17177,10 @@ def step_animals25():
             try: yield from to_town("Brokenspire")
             except Exception as e_: res["to_brokenspire"] = str(e_)
         refresh(); g = G["gen"]
+        # (until the town's frame runs: n25a began 23 s after a 270 s load, while the generator had not yet ticked (its cover up for the
+        # whole run, never timed out): no animal stepped, no clip moved, and every reaction "failed")
+        res["world_wait"] = yield from crowd24_world(300.0)
+        if not res["world_wait"].get("ok"): raise RuntimeError(f"the town's frame never ran: {res['world_wait']}")
         defs = {}
         for a in g.get_editor_property("square_animals25"):
             defs.setdefault(AN24_KIND.get(int(a.get_editor_property("kind")), "?"), []).append(str(a.get_editor_property("name")))
@@ -17192,6 +17200,9 @@ def step_animals25():
         res["stand_ins_left"] = sorted(set(stand_ins))
         res["coats_missing"] = {k: sorted(set(v) - seen.get(k, set())) for k, v in defs.items() if set(v) - seen.get(k, set())}
         clutter24_cvar("rd.Animals25Shift", 0); g.rebuild_square_life24(); yield from rwait(2.0)
+        # (she stands in the square: the bodies tick their poses only where they are drawn, and their feet bones are read)
+        sq = place("square")
+        if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
         # ---- the clips play, the feet on the ground
         A0 = {a["i"]: a for a in animals25()}
         yield from rwait(0.8)
