@@ -275,7 +275,8 @@ void RDGutterLook25(UHierarchicalInstancedStaticMeshComponent* C)
 	if (UMaterialInterface* M = C->GetMaterial(0))
 	{
 		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(M, C, TEXT("RDGutter25"));
-		Mid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.1f, 0.09f, 0.08f, 1.f));
+		// (t25b: at 0.1 it read 120 against the road's 142, at 0.055 92 against 139: by those two the road's shade is about 0.14)
+		Mid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.14f, 0.125f, 0.11f, 1.f));
 		Mid->SetScalarParameterValue(TEXT("Roughness"), 0.9f);
 		Mid->SetScalarParameterValue(TEXT("Specular"), 0.1f);
 		C->SetMaterial(0, Mid);

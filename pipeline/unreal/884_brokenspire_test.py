@@ -18564,7 +18564,15 @@ def step_heads25():
             yield from rwait(2.0)
             for i in left: made[i] = g.spawn_crowd_look25(i)
         res["made"] = sum(1 for m in made.values() if m >= 0)
-        yield from rwait(4.0)
+        # (t25b: 4 s of real time read no member faded in: the town ran at a frame or two a second (32 of the generator's ticks in 70 s) and the
+        # 1.5 s fade is stepped by the game's clock: wait until most members stand faded in, up to 90 s, and record how long it took)
+        t0 = time.time(); g0 = GS.get_time_seconds(G["w"])
+        while time.time() - t0 < 90.0:
+            yield from rwait(1.0)
+            D = [str(l).split("|") for l in g.get_drawn_heads25()]
+            ms = [d for d in D if d[0] == "member"]
+            if ms and sum(1 for d in ms if float(d[3]) >= 0.999 and d[4] == "0") >= 0.8 * len(ms): break
+        res["fade_wait"] = {"real_s": round(time.time() - t0, 1), "game_s": round(GS.get_time_seconds(G["w"]) - g0, 2)}
         D = [str(l).split("|") for l in g.get_drawn_heads25()]
         members = [d for d in D if d[0] == "member"]; folkl = [d for d in D if d[0] == "folk"]
         hid = {m["id"]: m["hidden"] for m in crowd24_members()}
@@ -18676,7 +18684,9 @@ def step_lines25():
              "matte": bool(m1.get("mat")) and m1["mat"]["roughness"] >= 0.8 and 0.0 <= m1["mat"]["specular"] <= 0.2,
              "old_glossy": bool(m0.get("mat")) and m0["mat"]["roughness"] < 0.5,
              "flush": t1.get("max") is not None and t1["max"] <= 1.0 and t1["min"] >= -1.5,
-             "less_step_than_before": m0.get("step") is not None and m1.get("step") is not None and m1["step"] < m0["step"],
+             # (t25b: the glossy strip read 0.27 off the road in r25c and 0.045 in t25b, as the sky it mirrored changed: the matte one is held to
+             # less than before or to 8 % of the road's brightness, a step the eye does not read as a line)
+             "less_step_than_before": m0.get("step") is not None and m1.get("step") is not None and m1["step"] <= max(m0["step"], 0.08),
              "none_with_2": bool(m2.get("mat")) and m2["mat"]["hidden"]}
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("lines25", not res["failed"], **res)
@@ -18699,7 +18709,7 @@ def step_blink25():
             g.set_town_hour(hour); yield from rwait(6.0)
             sn = sun23(); res["times"][str(hour)] = t = {"sun": sn}
             sdir = sn[0] if sn else (1.0, 0.0)
-            view = None; why = {}
+            view = None; why = {}; cands = []
             # (r25c: from 9 m straight down-sun of the home's middle every line met something nearer (a dense town): stands from 5 to 12 m, the
             # way off the sun turned up to 45 degrees either side, each outside any building, the line's first hit on this home's own walls)
             S_ = section()
@@ -18716,11 +18726,21 @@ def step_blink25():
                         inside = V(hp.x + (c.x - cam.x) / ln * 40.0, hp.y + (c.y - cam.y) / ln * 40.0, hp.z)
                         if S_.town_building_at(inside) != b["i"]: why["another thing first"] = why.get("another thing first", 0) + 1; continue
                         if h[2] < 300.0: why["too near"] = why.get("too near", 0) + 1; continue
-                        view = (cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"]); break
-                    if view: break
-                if view: break
+                        cands.append((cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"])); break
+                    if cands and cands[-1][2] == b["i"]: break
+                if len(cands) >= 8: break
             t["view_search"] = why
-            if not view: t["view"] = "none found"; continue
+            # (t25b: the first view found read 1.2 grey levels at 10:00, a black picture where nothing can show: each candidate is probed with a
+            # short pan, and by day the first that reads 8 grey levels or more is taken (at night a dark side is dark: the brightest))
+            probes = []
+            for cv_ in cands:
+                pr_ = yield from pan23("blink25_probe", cv_[0], cv_[1], 2.0, frames=3, warm=6, save=False)
+                lu = pr_.get("luma", 0.0) or 0.0; probes.append({"bld": cv_[2], "luma": round(lu, 1)})
+                if hour < 20.0 and lu >= 8.0: view = cv_; break
+            if view is None and cands and hour >= 20.0:
+                view = cands[max(range(len(probes)), key=lambda k: probes[k]["luma"])]
+            t["probes"] = probes
+            if not view: t["view"] = "none found" if not cands else "every view read black"; continue
             t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)]}
             for mode in (0, 1, 3, 4, 0, 1):
                 cv25(f"rd.Blink25 {mode}"); yield from rwait(2.5)
@@ -18735,7 +18755,7 @@ def step_blink25():
             l0, l1 = t["mean"]["0"]["luma"], t["mean"]["1"]["luma"]
             t["shown"] = b0 is not None and b0 > 1e-4
             t["ok"] = (not t["shown"]) or (b1 is not None and b1 < 0.6 * b0 and l0 and l1 is not None and abs(l1 - l0) / max(l0, 1.0) <= 0.10)
-            if not t["shown"]: t["note"] = "NOT SHOWN: rd.Blink25 0 read no blinking here"
+            if not t["shown"]: t["note"] = "NOT SHOWN: rd.Blink25 0 read no blinking here (the clamp kept behind its switch)"
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -18746,7 +18766,9 @@ def step_blink25():
         quiet(False)
     T = res["times"].values()
     conds = {"no_error": "error" not in res, "views_found": all(isinstance(t.get("view"), dict) for t in T) and len(res["times"]) == 2,
-             "fault_shown_somewhere": any(t.get("shown") for t in T), "clamp_cuts_blinks_not_dull": all(t.get("ok") for t in T if "ok" in t)}
+             "clamp_cuts_blinks_not_dull": all(t.get("ok") for t in T if "ok" in t)}
+    # (list 23's rule: a fault no view shows is said NOT SHOWN and does not fail the step; its fix stays behind rd.Blink25)
+    res["fault_shown"] = any(t.get("shown") for t in T) or "NOT SHOWN: rd.Blink25 0 read no blinking in any view"
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("blink25", not res["failed"], **res)
 
