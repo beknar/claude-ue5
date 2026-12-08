@@ -1074,7 +1074,7 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	}
 	for (const FRDCrowdMember24& M : Members)
 	{
-		if (M.Kind == 0) continue;
+		if (M.Kind == 0 || M.Kind == RDWanderKind25) continue;          // (the list of 2026-12-07, PR 10: the wanderers are listed by WanderLines25)
 		const FVector Hp = M.Held ? M.Held->Bounds.Origin : FVector::ZeroVector;          // (the thing's middle as drawn)
 		const FVector Fp = M.Body ? M.Body->GetSocketLocation(TEXT("hand_r")) : FVector::ZeroVector;
 		const FVector Hz = M.Horse ? M.Horse->GetComponentLocation() : FVector::ZeroVector;

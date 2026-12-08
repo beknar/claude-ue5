@@ -19127,3 +19127,332 @@ def step_pool25():
 
 
 STEPS.update({"sig25": lambda: sig25_step("sig25", "Brokenspire"), "sig25h": lambda: sig25_step("sig25h", "Heaven"), "pool25": step_pool25})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 10: the cities' wanderers
+WANDER25_STATE = ["on", "ways", "want", "live", "fading", "dormant", "filled", "ms", "appeared", "gone", "gone_seen", "appeared_seen", "night_fades", "hour",
+                  "scale", "add_fails", "events", "made", "key", "steps", "passes", "why"]
+
+
+def wander25_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def wander25_state(): return sig25_parse(G["gen"].get_wander_state25(), WANDER25_STATE)
+
+
+def wander25_lines():
+    """the streets and the wanderers (GetWanderLines25): ways (a list by index), members (a dict by id)"""
+    ways, ms = [], {}
+    for l in G["gen"].get_wander_lines25():
+        q = str(l).split("|")
+        if q[0] == "way" and len(q) >= 14:
+            ways.append({"i": int(q[1]), "name": q[2], "main": q[3] == "1", "base": int(q[4]), "want": int(q[5]), "live": int(q[6]), "lanes": int(q[7]),
+                         "len": float(q[8]), "a": V(float(q[9]), float(q[10]), 0), "b": V(float(q[11]), float(q[12]), 0), "why": q[13]})
+        elif q[0] == "m" and len(q) >= 18:
+            ms[int(q[1])] = {"id": int(q[1]), "way": int(q[2]), "lane": int(q[3]), "leg": int(q[4]), "state": int(q[5]), "at": V(float(q[6]), float(q[7]), float(q[8])),
+                             "fade": float(q[9]), "fdir": int(q[10]), "band": int(q[11]), "hidden": q[12] == "1", "trips": int(q[13]), "yaw": float(q[14]), "look": q[17]}
+    return ways, ms
+
+
+def wander25_log(frm):
+    out = []
+    for l in G["gen"].get_wander_log25(frm):
+        q = str(l).split("|")
+        if len(q) < 11: continue
+        out.append({"n": int(q[0]), "t": float(q[1]), "ev": q[2], "id": int(q[3]), "way": int(q[4]), "seen": q[5] == "1", "at": V(float(q[6]), float(q[7]), float(q[8])),
+                    "live": int(q[9]), "want": int(q[10])})
+    return out
+
+
+def wander25_clear(cam, p):
+    """the test's own line from the camera to p: clear of the world's static things (a hit within 40 cm of p counts as clear)"""
+    try:
+        hit = unreal.SystemLibrary.line_trace_single_for_objects(G["w"], cam, p, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1], False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    except Exception:
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], cam, p, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    if not (t and t[0]): return True
+    ln = math.sqrt((p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2)
+    return float(t[3]) > ln - 40.0
+
+
+def wander25_onscreen(p, h=175.0):
+    """by the test's own projection and traces: its head, middle or feet inside the picture with a clear line to it"""
+    cam = G["pc"].player_camera_manager.get_camera_location()
+    for z in (h * 0.9, h * 0.55, 30.0):
+        q = V(p.x, p.y, p.z + z)
+        pr = project24(q)
+        if pr is None: continue
+        if -0.01 <= pr[0] <= 1.01 and -0.01 <= pr[1] <= 1.01 and wander25_clear(cam, q): return True
+    return False
+
+
+def wander25_poly_dist(p, pts):
+    """a point's distance (2D, cm) to a polyline"""
+    best = 1e12
+    for a, b in zip(pts, pts[1:]):
+        dx, dy = b.x - a.x, b.y - a.y; L2 = dx * dx + dy * dy
+        t = 0.0 if L2 < 1e-6 else max(0.0, min(1.0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2))
+        best = min(best, math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)))
+    return best
+
+
+def wander25_round(x): return int(math.floor(x + 0.5))
+
+
+def wander25_ready(sec=120.0):
+    """until the streets are made and the wanderers stand at their number once (none fading)"""
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        st = wander25_state()
+        if st.get("made") == 1 and st.get("filled") == 1 and st.get("want", 0) > 0 and abs(st.get("live", 0) - st.get("want", 0)) <= 1 and st.get("fading", 0) == 0:
+            return {"ok": True, "s": round(time.time() - t0, 1)}
+    st = wander25_state()
+    return {"ok": False, "s": round(time.time() - t0, 1), "last": st}
+
+
+def wander25_watch(sec, churn, label):
+    """sec seconds of real time from where she stands: every 0.2 s the events since the last reading and the members (appeared: an id new
+    to the list; gone: an id that left it), each judged by the test's own projection and traces where it was; churn flips the Crowd line
+    between Medium and Low every 8 s (a coming and going by day). The members on screen counted, so the watch could have failed"""
+    g = G["gen"]; n0 = wander25_state().get("events", 0)
+    _, prev = wander25_lines(); t0 = time.time(); flip = 0; next_flip = t0 + 8.0
+    out = {"events": {}, "in_seen": [], "out_seen": [], "diff_in_seen": [], "diff_out_seen": [], "on_screen_max": 0, "readings": 0}
+    while time.time() - t0 < sec:
+        yield from rwait(0.2)
+        if churn and time.time() >= next_flip:
+            flip += 1; next_flip = time.time() + 8.0; g.set_crowd_setting24(0 if flip % 2 else 1, False)
+        evs = wander25_log(n0)
+        if evs: n0 = evs[-1]["n"] + 1
+        _, cur = wander25_lines()
+        out["readings"] += 1
+        for e in evs:
+            out["events"][e["ev"]] = out["events"].get(e["ev"], 0) + 1
+            if e["ev"] in ("in", "out") and wander25_onscreen(e["at"]):
+                (out["in_seen"] if e["ev"] == "in" else out["out_seen"]).append({"id": e["id"], "at": [round(e["at"].x), round(e["at"].y)], "t": e["t"]})
+        for i, m in cur.items():
+            if i not in prev and wander25_onscreen(m["at"]): out["diff_in_seen"].append({"id": i, "at": [round(m["at"].x), round(m["at"].y)], "fade": m["fade"]})
+        for i, m in prev.items():
+            # (gone from the list: judged where it last stood; a night fade (fdir -1) fades where it can be seen)
+            if i not in cur and m["fdir"] >= 0 and wander25_onscreen(m["at"]): out["diff_out_seen"].append({"id": i, "at": [round(m["at"].x), round(m["at"].y)]})
+        on = sum(1 for m in cur.values() if wander25_onscreen(m["at"])) if out["readings"] % 5 == 0 else 0
+        out["on_screen_max"] = max(out["on_screen_max"], on)
+        prev = cur
+    g.set_crowd_setting24(1, False)
+    out["label"] = label
+    for k in ("in_seen", "out_seen", "diff_in_seen", "diff_out_seen"): out[k + "_n"] = len(out[k]); out[k] = out[k][:6]
+    return out
+
+
+def wander25_core(res, heaven):
+    """the checks a city shares (see wander25_step); res filled in place, its false conditions in res["failed"]"""
+    g = G["gen"]
+    for k, v in (("rd.Crowd24", 1), ("rd.Wander25", 1), ("rd.WanderStep25", 1.0), ("rd.Pool25", 1)): wander25_cv(k, v)
+    g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False)
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    res["world_wait"] = yield from crowd24_world(300.0)
+    counts = g.get_editor_property("crowd_counts24")
+    res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+    res["ready"] = yield from wander25_ready(120.0)
+    st = wander25_state(); res["state_noon"] = st
+    ways, ms = wander25_lines()
+    res["ways"] = [{"name": w["name"], "main": w["main"], "base": w["base"], "want": w["want"], "live": w["live"], "lanes": w["lanes"], "len_m": round(w["len"] / 100.0), "why": w["why"]} for w in ways]
+    mains = [w for w in ways if w["main"]]; others = [w for w in ways if not w["main"]]
+    # ---- 1. the numbers: the main road's two ways 20 to 30, the others 0 to 30, at noon at Medium; scaled by the Crowd line
+    sc = {}
+    for s_, lab in ((0, "low"), (2, "high")):
+        g.set_crowd_setting24(s_, False); yield from rwait(0.6)
+        w_, _ = wander25_lines(); f = [counts.x, counts.y, counts.z][s_] / max(counts.y, 1)
+        sc[lab] = {"wants": [w["want"] for w in w_], "expected": [wander25_round(w["base"] * f) for w in w_]}
+    g.set_crowd_setting24(1, False)
+    res["by_crowd_line"] = sc
+    cond(res, "counts", {"made": st.get("made") == 1, "filled": res["ready"]["ok"], "four_ways": len(ways) == 4, "main_two": len(mains) == 2,
+                         "main_20_30": mains != [] and all(20 <= w["base"] <= 30 for w in mains), "main_walked": mains != [] and all(w["lanes"] > 0 for w in mains),
+                         "others_0_30": all(0 <= w["base"] <= 30 for w in others), "noon_medium_is_base": all(w["want"] == w["base"] for w in ways),
+                         "standing_near_want": all(abs(w["live"] - w["want"]) <= 2 for w in ways),
+                         "scaled_low": sc["low"]["wants"] == sc["low"]["expected"], "scaled_high": sc["high"]["wants"] == sc["high"]["expected"]})
+    # ---- 2. every wanderer on its street's ground: a trace down meets the ground under its feet, the town's rule says the point is the
+    # street's (Heaven: the pavement's), nothing of the world's static things stands where its body is (a sphere at its waist and chest)
+    _, ms = wander25_lines()
+    off = []; inside = []
+    for m in ms.values():
+        a = m["at"]
+        h = hit_of24(V(a.x, a.y, a.z + 200.0), V(a.x, a.y, a.z - 300.0))
+        why = str(g.wander_point_why25(a, 10.0))
+        if not h or abs(h[3].z - a.z) > 40.0 or why != "":
+            off.append({"id": m["id"], "at": [round(a.x), round(a.y), round(a.z)], "ground": round(h[3].z) if h else None, "why": why})
+        try:
+            sh = unreal.SystemLibrary.sphere_trace_single_for_objects(G["w"], V(a.x, a.y, a.z + 100.0), V(a.x, a.y, a.z + 101.0), 22.0, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1],
+                                                                       False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            t = sh.to_tuple() if sh else None
+            if t and t[0]: inside.append({"id": m["id"], "at": [round(a.x), round(a.y)], "what": str(t[9].get_name()) if t[9] else "?", "comp": str(t[10].get_name()) if t[10] else "?"})
+        except Exception as e_: res["inside_error"] = str(e_)
+    res["ground"] = {"members": len(ms), "off": off[:10], "off_n": len(off), "inside": inside[:10], "inside_n": len(inside)}
+    cond(res, "ground", {"read": len(ms) > 0, "on_street": len(off) == 0, "clear_of_things": len(inside) == 0})
+    # ---- 3. out and back along their streets: 60 s of their places, each against its street's middle line
+    cen = {w["i"]: list(g.get_wander_way25(w["i"], -1)) for w in ways}
+    tracks = {}; t0 = time.time()
+    while time.time() - t0 < 60.0:
+        yield from rwait(1.0)
+        _, cur = wander25_lines()
+        for i, m in cur.items(): tracks.setdefault(i, []).append(m)
+    out_mv = back_mv = 0; turns = []; far_off = []
+    for i, tr in tracks.items():
+        w = ways[tr[0]["way"]] if 0 <= tr[0]["way"] < len(ways) else None
+        if not w or not cen.get(w["i"]): continue
+        c0 = cen[w["i"]][0]
+        d = [dist2(m["at"], c0) for m in tr]
+        for m in tr:
+            if m["leg"] in (0, 1, 2) and dist2(m["at"], c0) > 2800.0:
+                dd = wander25_poly_dist(m["at"], cen[w["i"]])
+                if dd > 600.0: far_off.append({"id": i, "way": w["name"], "off_cm": round(dd), "leg": m["leg"]})
+        legs = [m["leg"] for m in tr]
+        o = [d[k] for k in range(len(tr)) if legs[k] == 0]; b = [d[k] for k in range(len(tr)) if legs[k] == 2]
+        if len(o) >= 3 and o[-1] - o[0] > 800.0 and all(y >= x - 150.0 for x, y in zip(o, o[1:])): out_mv += 1
+        if len(b) >= 3 and b[0] - b[-1] > 800.0 and all(y <= x + 150.0 for x, y in zip(b, b[1:])): back_mv += 1
+        if 0 in legs and 2 in legs and legs.index(2) > legs.index(0):
+            far = max(d); end_ = dist2(cen[w["i"]][-1], c0)
+            turns.append({"id": i, "way": w["name"], "turned_at_m": round(far / 100.0), "street_end_m": round(end_ / 100.0)})
+    res["walks"] = {"tracked": len(tracks), "out_moving": out_mv, "back_moving": back_mv, "turns": turns[:8], "turns_n": len(turns), "far_off": far_off[:8], "far_off_n": len(far_off)}
+    cond(res, "walks", {"out": out_mv >= 3, "back": back_mv >= 3, "turned": len(turns) >= 1,
+                        "turned_near_end": turns != [] and all(t["turned_at_m"] >= t["street_end_m"] - 25 for t in turns), "on_their_street": len(far_off) == 0})
+    # ---- 4. out of her sight: from the square looking down a main street, and from half way along it looking back, comings and goings forced
+    # by the Crowd line flipped every 8 s and quick steps: none appears or goes where the test's own projection and traces see it
+    wander25_cv("rd.WanderStep25", 0.3)
+    watches = []
+    mw = mains[0] if mains else (ways[0] if ways else None)
+    if mw and cen.get(mw["i"]):
+        line = cen[mw["i"]]; mid = line[len(line) // 2]; a = line[0]
+        look_at19(V(sq.x, sq.y, 0), mid, -4.0); stop21(); yield from rwait(1.0)
+        r1 = yield from wander25_watch(40.0, True, "square, down the " + mw["name"] + " street"); watches.append(r1)
+        look_at19(mid, a, -4.0); stop21(); yield from rwait(1.0)
+        r2 = yield from wander25_watch(40.0, True, "half way along it, toward the square"); watches.append(r2)
+    wander25_cv("rd.WanderStep25", 1.0)
+    res["sight"] = watches
+    cond(res, "sight", {"watched": len(watches) == 2, "events": sum(sum(w["events"].get(k, 0) for k in ("in", "out")) for w in watches) >= 6,
+                        "some_on_screen": all(w["on_screen_max"] > 0 for w in watches),
+                        "none_in_seen": all(w["in_seen_n"] == 0 and w["diff_in_seen_n"] == 0 for w in watches),
+                        "none_out_seen": all(w["out_seen_n"] == 0 and w["diff_out_seen_n"] == 0 for w in watches),
+                        "own_count_none_seen": wander25_state().get("gone_seen", 1) == 0})
+    # ---- 5. pooling: after a warm-up of comings and goings, none of the pool's bodies or parts made new
+    p0 = pool25_state()
+    wander25_cv("rd.WanderStep25", 0.2)
+    for k in range(2):
+        g.set_crowd_setting24(0, False); yield from rwait(6.0); g.set_crowd_setting24(1, False); yield from rwait(6.0)
+    pw = pool25_state(); gone_w = wander25_state().get("gone", 0)
+    for k in range(3):
+        g.set_crowd_setting24(0, False); yield from rwait(6.0); g.set_crowd_setting24(1, False); yield from rwait(6.0)
+    pe = pool25_state(); gone_e = wander25_state().get("gone", 0)
+    wander25_cv("rd.WanderStep25", 1.0)
+    made = [pe["made"][k] - pw["made"][k] for k in range(5)]; reused = [pe["reused"][k] - pw["reused"][k] for k in range(5)]
+    res["pool"] = {"made_after_warm": made, "reused_after_warm": reused, "made_in_warm": [pw["made"][k] - p0["made"][k] for k in range(5)], "cap": pe.get("cap"),
+                   "wanderers_gone_in_count": gone_e - gone_w}
+    cond(res, "pool", {"on": pe.get("on") == 1, "churned": gone_e - gone_w > 0, "bodies_reused": reused[0] > 0, "no_bodies_made": made[0] == 0, "no_parts_made": made[1] == 0})
+    # ---- 6. the old steps' members: the crowd's own number unchanged with the wanderers, none of them among the crowd's or the shoppers' lines
+    res["ready_again"] = yield from wander25_ready(60.0)
+    yield from crowd24_ready(counts.y, 30.0)
+    cst = crowd24_state(); wl = set(wander25_lines()[1].keys())
+    crowd_ids = {m["id"] for m in crowd24_members()}
+    shop_kinds = sorted({m["kind"] for m in shop24()["member"]})
+    res["old"] = {"crowd_count": cst.get("count"), "crowd_want": counts.y, "wanderers": len(wl), "in_crowd_lines": len(wl & crowd_ids), "shop_kinds": shop_kinds}
+    cond(res, "old", {"crowd_number": cst.get("count") == counts.y, "not_crowd_lines": len(wl & crowd_ids) == 0, "not_shop_lines": 7 not in shop_kinds})
+    # ---- 7. the city's own looks (Heaven: its modern bodies)
+    looks = g.get_editor_property("crowd_looks24"); city = str(cst.get("city"))
+    by_name = {}
+    for L in looks:
+        try: by_name[str(L.get_editor_property("name"))] = {str(k): float(v) for k, v in L.get_editor_property("city_weights").items()}
+        except Exception: pass
+    seen_looks = sorted({m["look"] for m in wander25_lines()[1].values()})
+    not_city = [n for n in seen_looks if by_name.get(n, {}).get(city, 0.0) <= 0.0]
+    res["looks"] = {"city": city, "seen": seen_looks[:30], "not_the_citys": not_city[:10]}
+    cond(res, "looks", {"read": len(seen_looks) > 0, "the_citys": not_city == [], "heaven": not heaven or city == "Heaven"})
+    # ---- 8. night: from 19:30 one at a time, out of her sight first; at 21:00 none; in the morning one at a time again
+    look_at19(V(sq.x, sq.y, 0), (cen[mw["i"]][len(cen[mw["i"]]) // 2] if mw and cen.get(mw["i"]) else V(sq.x + 3000.0, sq.y, 0)), -4.0); stop21(); yield from rwait(1.0)
+    n0 = wander25_state().get("events", 0)
+    seq = []; mid_fades = 0
+    g.force_crowd_hour24(19.5); g.set_town_hour(19.5)
+    t0 = time.time()
+    while time.time() - t0 < 20.0:
+        yield from rwait(0.25)
+        st_ = wander25_state(); seq.append(st_.get("live", 0))
+        mid_fades += sum(1 for m in wander25_lines()[1].values() if m["fdir"] < 0 and 0.02 < m["fade"] < 0.98)
+    g.force_crowd_hour24(21.0); g.set_town_hour(21.0)
+    t0 = time.time()
+    while time.time() - t0 < 180.0:
+        yield from rwait(0.25)
+        st_ = wander25_state(); seq.append(st_.get("live", 0))
+        ms_ = wander25_lines()[1]
+        mid_fades += sum(1 for m in ms_.values() if m["fdir"] < 0 and 0.02 < m["fade"] < 0.98)
+        if st_.get("live", 1) == 0 and not ms_: break
+    night_left = len(wander25_lines()[1])
+    evs = wander25_log(n0)
+    leaves = [e for e in evs if e["ev"] in ("out", "fade")]
+    gaps = [round(b["t"] - a["t"], 3) for a, b in zip(leaves, leaves[1:])]
+    drops = [a - b for a, b in zip(seq, seq[1:]) if a > b]
+    res["night"] = {"counts": seq[::8][:40], "largest_drop": max(drops) if drops else 0, "leaves": len(leaves), "unseen_first": sum(1 for e in leaves if e["ev"] == "out"),
+                    "faded_seen": sum(1 for e in leaves if e["ev"] == "fade"), "smallest_gap_s": min(gaps) if gaps else None, "mid_fades_read": mid_fades,
+                    "left_at_21": night_left, "came_at_night": sum(1 for e in evs if e["ev"] == "in")}
+    nt = res["night"]
+    cond(res, "night", {"went": nt["leaves"] > 0, "none_left": night_left == 0, "one_at_a_time": nt["largest_drop"] <= 1 and (nt["smallest_gap_s"] is None or nt["smallest_gap_s"] >= 0.25),
+                        "none_came": nt["came_at_night"] == 0})
+    # ---- the morning: back one at a time, out of her sight
+    n1 = wander25_state().get("events", 0)
+    g.force_crowd_hour24(7.0); g.set_town_hour(7.0)
+    seq2 = []; t0 = time.time(); ins_seen = 0
+    while time.time() - t0 < 20.0:
+        yield from rwait(0.25)
+        seq2.append(wander25_state().get("live", 0))
+        evs = wander25_log(n1)
+        if evs:
+            n1 = evs[-1]["n"] + 1
+            ins_seen += sum(1 for e in evs if e["ev"] == "in" and wander25_onscreen(e["at"]))
+    rises = [b - a for a, b in zip(seq2, seq2[1:]) if b > a]
+    res["morning"] = {"counts": seq2[::4], "want": wander25_state().get("want"), "largest_rise": max(rises) if rises else 0, "came": seq2[-1] if seq2 else 0, "came_seen": ins_seen}
+    mo = res["morning"]
+    cond(res, "morning", {"came": mo["came"] >= 3, "one_at_a_time": mo["largest_rise"] <= 1, "out_of_sight": ins_seen == 0})
+    # ---- 9. the switch: none with rd.Wander25 0, back with 1; the cost a frame recorded (sys:wander)
+    g.force_crowd_hour24(12.0); g.set_town_hour(12.0)
+    wander25_cv("rd.Wander25", 0); yield from rwait(1.0); off_n = len(wander25_lines()[1]); off_st = wander25_state()
+    wander25_cv("rd.Wander25", 1)
+    back = yield from wander25_ready(120.0)
+    res["switch"] = {"off_members": off_n, "off_why": off_st.get("why"), "back": back, "ms_a_frame": wander25_state().get("ms")}
+    cond(res, "switch", {"off_none": off_n == 0, "back": back["ok"]})
+    return not res.get("failed")
+
+
+def wander25_step(name, city):
+    """the list of 2026-12-07, PR 10 (RD/RDList25h.cpp: rd.Wander25, rd.WanderStep25): "20-30 wanderers walking up and down the main
+    streets ... to the north wall and then back to the town square where they disappear when out of sight ... fade away one by one when
+    night comes". In the city at noon at Medium, the town's frame waited for: four streets out of the square, the main road's two with 20 to
+    30, the others 0 to 30, each street's number at Low and High the Crowd line's share; every wanderer on its street's ground (a trace down
+    meets the ground under its feet, the town's rule, nothing static where its body stands); 60 s of their places: some going out and some
+    coming back along their street (within 6 m of its middle line), one or more turned near its end; two watches of 40 s with comings and
+    goings forced, none appearing or going where the test's own projection and traces see it; the pool's bodies and parts not made new after
+    a warm-up; the crowd's own number and lines unchanged; the city's looks; dusk at 19:30 and 21:00: one at a time, none left, none coming;
+    7:00 one at a time again out of her sight; rd.Wander25 0 none, 1 back"""
+    g = G["gen"]; res = {"city": city}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) < 2 or st[1] not in ((city, "") if city == "Brokenspire" else (city,)):
+            yield from to_town(city); refresh(); g = G["gen"]
+        ok = yield from wander25_core(res, city == "Heaven")
+        shot_ = yield from shot_file19(name + "_noon"); res["shot"] = bool(shot_)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        for k, v in (("rd.Wander25", 1), ("rd.WanderStep25", 1.0), ("rd.Crowd24", 1)): wander25_cv(k, v)
+        try:
+            g.set_crowd_setting24(set_was, False); g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result(name, ok and "error" not in res, **res)
+
+
+STEPS.update({"wander25": lambda: wander25_step("wander25", "Brokenspire"), "wander25h": lambda: wander25_step("wander25h", "Heaven")})

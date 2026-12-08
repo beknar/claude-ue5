@@ -9,6 +9,7 @@
 #include "GameFramework/Actor.h"
 #include "UObject/ObjectKey.h"
 #include "RDTypes.h"
+#include "RDList25h.h"
 #include "RDCrowd24.generated.h"
 
 class USkeletalMesh;
@@ -83,6 +84,9 @@ struct FRDCrowdMember24
 	/** a child after her: when its nearing is next checked, how far off her it was then */
 	float KidCheck24 = 0.f, KidLastD24 = 0.f;
 	FString Said24;
+	/** the list of 2026-12-07, PR 10 (RDList25h.cpp): a wanderer (kind 7): its street and lane (indices of the crowd's WanderWays25), its leg
+	 *  (0 going out, 1 standing at the far end, 2 coming back, 3 at its place in the square), that place, its trips, when it came */
+	int32 Way25 = -1, Lane25 = -1; uint8 Leg25 = 0; FVector Home25 = FVector::ZeroVector; int32 Trips25 = 0; float Born25 = 0.f;
 };
 
 /** PR 11 (RDList24k.cpp): a body whose head, neck and upper spine are turned after its animation (the bones' component-space transforms,
@@ -264,6 +268,38 @@ public:
 		AsideBlocked24 = 0, KidWays24 = 0, KidWaysFailed24 = 0, KidsMade24 = 0, KidChases24 = 0, KidChaseHer24 = 0, KidRunOff24 = 0, FolkSteps24 = 0, FolkBumps24 = 0, HeadsNow24 = 0, FolkHeadsNow24 = 0;
 	bool bArmed24 = false;
 
+	// ---- the list of 2026-12-07, PR 10 (RDList25h.cpp; rd.Wander25, rd.WanderStep25): the wanderers on the main streets, members of kind 7
+	/** a frame of the wanderers, from the generator's town tick every frame (the crowd's own Step may come at the significance manager's
+	 *  interval: the wanderers walk the whole town, not the square) */
+	void WanderStep25(float Dt);
+	/** the streets, their lanes and numbers (made over a few frames once the town is built; again when what stands on them changes) */
+	TArray<FRDWanderWay25> WanderWays25;
+	/** every wanderer gone and the streets forgotten (made again) */
+	void WanderReset25();
+	/** tests: "<rd.Wander25>|<streets>|<want>|<standing>|<fading out>|<dormant>|<filled once>|<ms a frame (mean of the last second)>|<appeared>|
+	 *  <went unseen>|<went while seen (by its own test)>|<appeared seen>|<faded out at night>|<hour>|<the Crowd line's scale>|<not placed>|
+	 *  <events logged>|<streets made>|<the street's ground key>|<frames stepped>|<passes>|<why none>" */
+	FString WanderState25() const;
+	/** tests: "way|<i>|<name>|<main>|<base>|<want>|<standing>|<lanes>|<length cm>|<x0>|<y0>|<x1>|<y1>|<why>" and a member a line,
+	 *  "m|<id>|<way>|<lane>|<leg>|<state>|<x>|<y>|<z>|<fade>|<fade dir>|<band>|<hidden>|<trips>|<yaw>|<line points>|<seg>|<look>" */
+	TArray<FString> WanderLines25() const;
+	/** tests: the events from the N-th on, "<n>|<game s>|<event: in, out, fade, gone, on, turn>|<id>|<way>|<seen by its own test>|<x>|<y>|<z>|
+	 *  <standing>|<want>" */
+	TArray<FString> WanderLog25(int32 From) const;
+	float BandAt25 = -1.f;
+	bool bWanderDormant25 = false;
+	int32 WanderInitAt25 = -1;          // (-1 not begun; 0..N-1 the street whose lanes are made next; N done)
+	bool bWanderPave25 = false, bWanderFilled25 = false, bWanderReady25 = false;
+	uint32 WanderKey25 = 0;
+	float WanderBorn25 = 0.f, WanderPassClock25 = 0.f, WanderLeaveAt25 = 0.f, WanderComeAt25 = 0.f, WanderKeyAt25 = 0.f, WanderReach25 = 0.f;
+	FVector WanderMid25 = FVector::ZeroVector;
+	int32 WanderWant25 = 0, WanderLive25 = 0, WanderFading25 = 0, WanderAppeared25 = 0, WanderGone25 = 0, WanderGoneSeen25 = 0, WanderAppearedSeen25 = 0,
+		WanderNightFades25 = 0, WanderAddFails25 = 0, WanderSteps25 = 0, WanderPasses25 = 0;
+	float WanderScale25 = 1.f;
+	double WanderMsAcc25 = 0.0, WanderMs25 = 0.0; int32 WanderMsN25 = 0; float WanderMsAt25 = 0.f;
+	TArray<FString> WanderEvents25; int32 WanderEventsBase25 = 0;
+	FString WanderNot25 = TEXT("not stepped yet");
+
 private:
 	// ---- PR 11
 	void React24Tick(float Dt, float Now);
@@ -301,6 +337,28 @@ private:
 	TSet<int32> HeadSet24;
 
 private:
+	// ---- PR 10 of the list of 2026-12-07 (RDList25h.cpp)
+	bool WanderInit25(float Now);
+	void WanderLanes25(FRDWanderWay25& W) const;
+	void WanderPass25(float Now);
+	int32 WanderSpawn25(int32 Way, float Now, bool bAnywhere);
+	void WanderArrive25(FRDCrowdMember24& M, float Now);
+	void WanderNext25(FRDCrowdMember24& M, float Now);
+	/** its trip out from its place in the square (or from where it stands on the lane, at S cm along it) to the far end; back from where it
+	 *  stands to its place in the square */
+	bool WanderOut25(FRDCrowdMember24& M, float S, bool bFromHome);
+	bool WanderBack25(FRDCrowdMember24& M, float S);
+	/** a point S cm along a lane (and the index of the lane's point after it) */
+	FVector WanderAt25(const TArray<FVector>& Lane, float S, int32& After) const;
+	/** a body at its feet with its height (cm) seen from her camera: inside the view's cone (a little wider than the picture) and a line from
+	 *  the camera to its head, middle or feet clear of the world's static things */
+	bool WanderSeen25(const FVector& Feet, float Height) const;
+	float WanderHeight25(const FRDCrowdMember24& M) const;
+	/** gone at once (unseen), its event logged */
+	void WanderRemove25(int32 I, const TCHAR* Ev, bool bSeen);
+	void WanderLog25Add(const TCHAR* Ev, const FRDCrowdMember24& M, bool bSeen);
+	FVector WanderHome25(const FRDWanderWay25& W, FRDCrowdMember24& M);
+
 	float PassClock = 0.f, BandClock = 0.f, ChangeAt = 0.f;
 	void Pass(float Now);
 	void BandPass(float Now);

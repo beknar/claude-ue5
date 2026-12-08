@@ -83,7 +83,12 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 	RDC24WhyNot = Crowd24 ? FString(TEXT("made")) : CVarRDCrowd24.GetValueOnGameThread() == 0 ? FString(TEXT("rd.Crowd24 0")) : !bTown ? FString(TEXT("no town level"))
 		: !S ? FString(TEXT("no town section")) : S->IsBuilding() ? FString(TEXT("the town is being built")) : S->TownSquare.Area() <= 0 ? FString(TEXT("no square"))
 		: CrowdLooks24.Num() == 0 ? FString(TEXT("no looks (963 crowd)")) : FString(TEXT("to be made"));
-	if (Crowd24) { if (const float Sd = SigStepDt25(Crowd24, Dt); Sd > 0.f) Crowd24->Step(Sd); return; }          // (the list of 2026-12-07, PR 3: at the significance manager's rate, the time passed given (RDList25c.cpp))
+	if (Crowd24)
+	{
+		if (const float Sd = SigStepDt25(Crowd24, Dt); Sd > 0.f) Crowd24->Step(Sd);          // (the list of 2026-12-07, PR 3: at the significance manager's rate, the time passed given (RDList25c.cpp))
+		Crowd24->WanderStep25(Dt);          // (PR 10: the wanderers walk the whole town, every frame (RDList25h.cpp))
+		return;
+	}
 	if (!bWant || !GetWorld()) return;
 	if (RDC24Refused.Get() == S) { RDC24WhyNot = TEXT("no looks for this city"); return; }
 	// (the city's looks: its own name's, Heaven's for the modern plan, else Brokenspire's (every medieval town))

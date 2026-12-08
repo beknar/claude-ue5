@@ -30,6 +30,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
 #include "RD/RDCrowd24.h"
+#include "RD/RDList25h.h"
 #include "RD/RDSquare24.h"
 #include "RD/RDSquareLife24.h"
 #include "RD/RDMonster.h"
@@ -445,7 +446,8 @@ void ARDDungeonGenerator::ApplySig25()
 		if (!SigOwn25) SigOwn25 = NewObject<USignificanceManager>(W, USignificanceManager::StaticClass());
 		Mgr = Cast<USignificanceManager>(SigOwn25.Get());
 	}
-	if (ARDNpcPool25* P = RDL25cPool(W, false)) P->CapBodies = FMath::Max(CrowdCounts24.Z, 8) + 16;
+	// (PR 10: and the wanderers at High besides (RDList25h.cpp))
+	if (ARDNpcPool25* P = RDL25cPool(W, false)) P->CapBodies = FMath::Max(CrowdCounts24.Z, 8) + 16 + RDWanderCap25(this);
 
 	// ---- a thing's ticks put back as they were (the rules let go of it)
 	auto Restore = [&](URDSig25* E)
