@@ -11,7 +11,7 @@ Blender. (A file of its own: 969 is the same list's animals, made on another bra
           v >= 0.5 blinking at its own rate and phase; a simple box for its collision; each mesh's bounds checked against SM_server's (1 cm);
         - the pieces, each one of racks25.json's eight slots: on heaven_tower Tower.ServerRack25_<n> (Tower.ServerRack's entry as text, its mesh
           the design's), on brokenspire Heaven.ServerRack25_<n> (959's Heaven.ServerRack23 as text); the code takes them under rd.Racks25
-          (C++ RD/RDList25j.cpp) by a hash of the rack's row stepped along it; rd.Racks25 0 lays list 24's racks (966's) as before.
+          (C++ RD/RDList25k.cpp) by a hash of the rack's row stepped along it; rd.Racks25 0 lays list 24's racks (966's) as before.
         Made again in place, never deleted (the levels' pieces point at them). check: import and report, nothing written on the levels.
     Make the racks first:  blender -b -P pipeline/blender_numpy/racks25.py -- claude_ue5/SourceArt/list25/racks25 [--render <dir>]
     Then 869 (the materials' usage for a package).

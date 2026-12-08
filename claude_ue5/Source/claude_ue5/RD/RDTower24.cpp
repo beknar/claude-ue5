@@ -1275,7 +1275,7 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 				if (RDRacks24On())
 				{
 					// (the list of 2026-12-07, PR 7: under rd.Racks25 the room's hash stepped one slot a rack along one row and on along the other,
-					// RDList25j.cpp: a room of eight racks or more shows every slot)
+					// RDList25k.cpp: a room of eight racks or more shows every slot)
 					extern bool RDRacks25On(); extern uint32 RDRackHash25(uint32 RowHash, int32 Along);
 					const uint32 HRk = RDRacks25On()
 						? RDRackHash25(HashCombine(GetTypeHash(TowerSeedNow24), GetTypeHash(Ri)), Q + (Sg > 0.f ? Racks : 0))

@@ -590,7 +590,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 							if (!Aisle(An, Par)) continue;
 							const float Ur = U + Dd.X * 85.f, Vr = V + Dd.Y * 85.f;
 							const float Theta = DirTheta(Dd);
-							// (the list of 2026-12-07, PR 7: under rd.Racks25 the row's hash stepped one slot a rack along it, RDList25j.cpp)
+							// (the list of 2026-12-07, PR 7: under rd.Racks25 the row's hash stepped one slot a rack along it, RDList25k.cpp)
 							extern bool RDRacks25On(); extern uint32 RDRackHash25(uint32 RowHash, int32 Along);
 							const uint32 HRk = RDRacks25On()
 								? RDRackHash25(HashCombine(HashCombine(GetTypeHash(BI), GetTypeHash(K)), HashCombine(GetTypeHash(Ax == 0 ? T.Y : T.X), GetTypeHash(Sg * 2 + Ax))), Ax == 0 ? T.X : T.Y)

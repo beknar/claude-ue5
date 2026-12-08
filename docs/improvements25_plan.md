@@ -125,7 +125,7 @@ It comes after PR 5, sharing the import path. Its tests are `884 wagon25 -Light`
 - **Its place in the game:** it replaces the ox cart's role in PR 7 of list 24.
 - **Collision:** the wagon and the horses are solid to her and the crowd. The current ox cart is made solid in PR 4 ("the player can walk right through the horse with the cart"), and the wagon keeps that rule.
 
-### PR 7: datacentre racks (stage `971 racks`, a file of its own beside `969`'s animals; `blender_numpy/racks25.py`; C++ `RDList25j.cpp`)
+### PR 7: datacentre racks (stage `971 racks`, a file of its own beside `969`'s animals; `blender_numpy/racks25.py`; C++ `RDList25k.cpp`)
 Its tests are `884 racks25 -Light` and the pictures.
 
 - **The racks:** four or more rack designs modelled and textured in Blender from reference pictures of real datacentre racks:

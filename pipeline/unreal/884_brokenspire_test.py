@@ -16215,7 +16215,7 @@ def rack_design25(piece, slots):
 
 def step_racks25():
     """the list of 2026-12-07: "create different meshes for the datacenter racks in blender, then texture them" (pipeline/blender_numpy/racks25.py,
-    971 racks, RD/RDList25j.cpp, rd.Racks25). In Heaven, built with rd.Racks25 0 first: no rack of racks25 laid (list 24's racks, the switch
+    971 racks, RD/RDList25k.cpp, rd.Racks25). In Heaven, built with rd.Racks25 0 first: no rack of racks25 laid (list 24's racks, the switch
     back). Built with rd.Racks25 1: every design of racks25.json among the city's racks; each piece's mesh in the generator's table the design
     its slot names, and the instance standing at a rack's place that mesh; every rack's front toward an aisle tile it borders and that tile
     walkable (list 24's check); the lights blink: one rack of each of four designs pictured three times 0.5 s apart from its aisle (the exposure

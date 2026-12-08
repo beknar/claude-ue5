@@ -53,7 +53,7 @@ static const int32 RDL24eRackKinds = 8;
 // ================================================================================================ the racks' machines
 FName ARDSection::RackPiece24(uint32 H) const
 {
-	// (the list of 2026-12-07, PR 7: racks25.py's designs first under rd.Racks25 (RDList25j.cpp))
+	// (the list of 2026-12-07, PR 7: racks25.py's designs first under rd.Racks25 (RDList25k.cpp))
 	extern FName RDRackPick25(const TCHAR* Prefix, uint32 H, TFunctionRef<bool(FName)> Has);
 	const FName R25 = RDRackPick25(TEXT("Heaven.ServerRack25_"), H, [this](FName Nm) { const FRDPiece* P = Pc(Nm); return P && P->Mesh; });
 	if (!R25.IsNone()) return R25;

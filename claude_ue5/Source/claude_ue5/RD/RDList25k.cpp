@@ -15,7 +15,7 @@ static TAutoConsoleVariable<int32> CVarRDRacks25(TEXT("rd.Racks25"), 1,
 
 bool RDRacks25On() { return CVarRDRacks25.GetValueOnGameThread() != 0; }
 
-static const int32 RDL25jSlots = 8;
+static const int32 RDL25kSlots = 8;
 
 /** a rack's hash under rd.Racks25: its row's hash stepped by its place along the row (one slot a rack: every design in a row of eight) */
 uint32 RDRackHash25(uint32 RowHash, int32 Along) { return RowHash + (uint32)Along; }
@@ -24,8 +24,8 @@ uint32 RDRackHash25(uint32 RowHash, int32 Along) { return RowHash + (uint32)Alon
 FName RDRackPick25(const TCHAR* Prefix, uint32 H, TFunctionRef<bool(FName)> Has)
 {
 	if (!RDRacks25On()) return NAME_None;
-	TArray<FName, TInlineAllocator<RDL25jSlots>> Have;
-	for (int32 I = 0; I < RDL25jSlots; ++I)
+	TArray<FName, TInlineAllocator<RDL25kSlots>> Have;
+	for (int32 I = 0; I < RDL25kSlots; ++I)
 	{
 		const FName Nm(*FString::Printf(TEXT("%s%d"), Prefix, I));
 		if (Has(Nm)) Have.Add(Nm);
