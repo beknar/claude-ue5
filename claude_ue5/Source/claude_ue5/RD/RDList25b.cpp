@@ -247,21 +247,31 @@ TArray<float> URDNpcMesh25::NpcBoneBox25(USkeletalMesh* Mesh, UAnimationAsset* C
 	return Out;
 }
 
-float URDNpcMesh25::NpcSkinMargin25(USkeletalMesh* Mesh, const TArray<USkeletalMesh*>& Parts)
+TArray<float> URDNpcMesh25::NpcSkinMargin25(USkeletalMesh* Mesh, const TArray<USkeletalMesh*>& Parts)
 {
+	TArray<float> M = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
 	const FBox B0 = RDL25bRefBoneBox(Mesh);
-	if (!B0.IsValid) return 0.f;
-	float M = 0.f;
+	if (!B0.IsValid) return M;
 	auto Past = [&](const USkeletalMesh* Sm)
 	{
 		if (!Sm) return;
 		const FBox Bi = Sm->GetImportedBounds().GetBox();
-		M = FMath::Max(M, (float)FMath::Max3(B0.Min.X - Bi.Min.X, B0.Min.Y - Bi.Min.Y, B0.Min.Z - Bi.Min.Z));
-		M = FMath::Max(M, (float)FMath::Max3(Bi.Max.X - B0.Max.X, Bi.Max.Y - B0.Max.Y, Bi.Max.Z - B0.Max.Z));
+		for (int32 A = 0; A < 3; ++A)
+		{
+			M[A] = FMath::Max(M[A], (float)(B0.Min[A] - Bi.Min[A]));
+			M[A + 3] = FMath::Max(M[A + 3], (float)(Bi.Max[A] - B0.Max[A]));
+		}
 	};
 	Past(Mesh);
 	for (const USkeletalMesh* P : Parts) Past(P);
 	return M;
+}
+
+TArray<float> URDNpcMesh25::NpcRefBoneBox25(USkeletalMesh* Mesh)
+{
+	const FBox B = RDL25bRefBoneBox(Mesh);
+	if (!B.IsValid) return {};
+	return { (float)B.Min.X, (float)B.Min.Y, (float)B.Min.Z, (float)B.Max.X, (float)B.Max.Y, (float)B.Max.Z };
 }
 
 URDNpcMesh25* RDNewNpcBody25(UObject* Outer)
