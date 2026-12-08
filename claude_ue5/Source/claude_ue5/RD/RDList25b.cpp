@@ -42,6 +42,7 @@
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Scalability.h"
+#include "IAnimationBudgetAllocator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList25b, Log, All);
 
@@ -321,7 +322,9 @@ void ARDDungeonGenerator::Tick25b(float Dt)
 			if (!Si) continue;
 			const double T = Si->GetCurrentTime();
 			// (drawn in the frame before this one: read here, in the generator's tick, before this frame is drawn)
-			if (RDL25bDrawn(C, Now, FMath::Max(0.05f, Dt * 1.5f))) { ++E.Frames; if (E.LastT >= 0.0 && T != E.LastT) ++E.Updates; }
+			// (r25b: within 1.5 frames nothing counted: the render thread runs a frame or two behind the game, and the time it stamps is that
+			// frame's; three and a half frames allowed)
+			if (RDL25bDrawn(C, Now, FMath::Max(0.1f, Dt * 3.5f))) { ++E.Frames; if (E.LastT >= 0.0 && T != E.LastT) ++E.Updates; }
 			E.LastT = T;
 		}
 	}
@@ -339,6 +342,13 @@ void ARDDungeonGenerator::ApplyAnim25()
 	// ---- the switches into the engine's: the budget, the sun's contact shadows
 	const int32 Budget = CVarRDAnimBudget25.GetValueOnGameThread() != 0 ? 1 : 0;
 	if (IConsoleVariable* En = IConsoleManager::Get().FindConsoleVariable(TEXT("a.Budget.Enabled")); En && En->GetInt() != Budget) En->Set(Budget, ECVF_SetByCode);
+	// (r25b: no body driven: a world's allocator is made disabled (FAnimationBudgetAllocator's bEnabled false) and a.Budget.Enabled alone
+	// does not start it; the engine's own way is UAnimationBudgetBlueprintLibrary::EnableAnimationBudget, which calls SetEnabled)
+	if (IAnimationBudgetAllocator* Al = IAnimationBudgetAllocator::Get(W); Al && Al->GetEnabled() != (Budget != 0))
+	{
+		Al->SetEnabled(Budget != 0);
+		UE_LOG(LogRDList25b, Log, TEXT("RDANIM25 the world's allocator %s"), Budget ? TEXT("enabled") : TEXT("disabled"));
+	}
 	if (GRDL25bBudgetWas != Budget)
 	{
 		// (the crowd's bands applied again: its middle band's tick interval is 0 under the budget, its own without; every significance pushed again)
@@ -412,7 +422,10 @@ void ARDDungeonGenerator::ApplyAnim25()
 			else if (D > ShadowCm + 200.f) Want = 0;
 			else if (D < ShadowCm || Want < 0) Want = 1;
 			RDL25bParts(C, Ps);
-			if (Want != E.Shadow)
+			// (set again whenever a body's or a part's own flag disagrees: r25b's Heaven had one far body casting, set back by another rule)
+			bool bDiffers = C->CastShadow != (Want != 0);
+			for (const USkeletalMeshComponent* P : Ps) bDiffers |= P->CastShadow != (Want != 0);
+			if (Want != E.Shadow || bDiffers)
 			{
 				E.Shadow = Want;
 				C->SetCastShadow(Want != 0);

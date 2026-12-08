@@ -18552,8 +18552,9 @@ def anim25_median(xs):
 
 def anim25_rates(L, near_cm, far_cm, kinds):
     """the update rate measured (clip moved on / frames drawn) of the bodies drawn 20 frames or more, near and far"""
-    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 20 and m["dist"] < near_cm and not m["hidden"]]
-    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 20 and m["dist"] > far_cm and not m["hidden"]]
+    # (r25b: the editor's play ran near 7 frames a second: 20 drawn frames in a 6 s probe was more than most bodies had)
+    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and m["dist"] < near_cm and not m["hidden"]]
+    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and m["dist"] > far_cm and not m["hidden"]]
     return {"near_n": len(near), "far_n": len(far),
             "near_min": round(min((anim25_ratio(m) for m in near), default=-1.0), 3), "near_median": anim25_median([anim25_ratio(m) for m in near]),
             "far_median": anim25_median([anim25_ratio(m) for m in far]), "far_slowed": sum(1 for m in far if anim25_ratio(m) < 0.75),
@@ -18632,7 +18633,7 @@ def anim25_core(res, heaven):
     ms_was = st.get("budget_ms") or 1.0
     anim25_cv("a.Budget.BudgetMs", 0.1); yield from rwait(2.0)
     try:
-        Lb = yield from anim25_probe(6.0)
+        Lb = yield from anim25_probe(8.0)
     finally:
         anim25_cv("a.Budget.BudgetMs", ms_was)
     rb = anim25_rates(Lb, 1400.0, 2500.0, (0, 1)); res["budget_rates"] = rb
@@ -18648,7 +18649,7 @@ def anim25_core(res, heaven):
     cond(res, "bands_budget", {"middle_no_interval": cb_["middle"] == cb_["middle_interval_0"], "far_frozen": cb_["far"] == cb_["far_frozen"]})
     # ---- 5. the budget off: URO with our distance factors; the townsfolk near at full rate, far slower; the crowd's middle band its own interval again
     anim25_cv("rd.AnimBudget25", 0); g.apply_anim25(); yield from rwait(2.0); g.apply_anim25(); yield from rwait(1.0)
-    Lu = yield from anim25_probe(6.0)
+    Lu = yield from anim25_probe(8.0)
     want_thr = [round(2 * 0.889 * 100.0 / (15.0 * 100.0 * f), 3) for f in (1, 2, 4)]
     folk_u = [m for m in Lu if m["kind"] == 1]
     ru = anim25_rates(Lu, 1400.0, 2500.0, (1,)); res["uro_rates"] = ru
@@ -18697,11 +18698,13 @@ def anim25_core(res, heaven):
     res["shadows"] = {"near": len(near_), "near_cast": sum(1 for m in near_ if m["shadow"]), "near_contact": sum(1 for m in near_ if m["contact"]),
                       "far": len(far_s), "far_cast": sum(1 for m in far_s if m["shadow"]), "crowd_shadows": crowd24_state().get("shadows")}
     anim25_cv("rd.NpcShadow25", 0); g.apply_anim25(); yield from rwait(0.5)
-    res["shadows"]["far_cast_with_0"] = sum(1 for m in anim25_lines() if m["kind"] == 1 and m["dist"] > 2800.0 and m["shadow"])
+    # (r25b: counted over the hidden too (140 against 40): the same set as "far")
+    w0 = [m for m in anim25_lines() if m["kind"] == 1 and not m["hidden"] and m["dist"] > 2800.0]
+    res["shadows"]["far_with_0"] = len(w0); res["shadows"]["far_cast_with_0"] = sum(1 for m in w0 if m["shadow"])
     anim25_cv("rd.NpcShadow25", 25); g.apply_anim25(); yield from rwait(0.5)
     sh = res["shadows"]
     cond(res, "shadows", {"near_read": sh["near"] > 0, "far_read": sh["far"] > 0, "near_cast": sh["near"] == sh["near_cast"], "near_contact": sh["near"] == sh["near_contact"],
-                          "far_none": sh["far_cast"] == 0, "switch_back": sh["far"] == 0 or sh["far_cast_with_0"] == sh["far"],
+                          "far_none": sh["far_cast"] == 0, "switch_back": sh["far_with_0"] == 0 or sh["far_cast_with_0"] == sh["far_with_0"],
                           "crowd_10": (sh["crowd_shadows"] or 0) <= 10})
     # ---- 8. no head turn or fade broke: armed 3 m from the most crowded spot, the members drawn within 6 m turn their heads (read off their
     # pose); the crowd made again fades in (a fade between 0 and 1 seen) and every steady member back in its own materials
