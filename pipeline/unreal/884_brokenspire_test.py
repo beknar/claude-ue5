@@ -19318,6 +19318,9 @@ def step_stairs25():
         pts = spiral25_points(bi)
         res["points_n"] = len(pts); res["storeys"] = d["cores"][bi]["storeys"]
         conds["points_every_storey"] = len(pts) == 17 * d["cores"][bi]["storeys"]
+        # (the flights laid are the wedge treads' mesh (973 spiral's SM_HV25_Spiral2), none of the first mesh's)
+        res["flights_mesh"] = {"Spiral2": len(ism_instances("SM_HV25_Spiral2")), "Spiral_first": len(ism_instances("SM_HV25_Spiral")) - len(ism_instances("SM_HV25_Spiral2"))}
+        conds["wedge_treads_laid"] = res["flights_mesh"]["Spiral2"] >= d["cores"][bi]["storeys"] and res["flights_mesh"]["Spiral_first"] == 0
         reach = []
         if len(rt) >= 2 and pts:
             g.set_doors25g(1)
@@ -19345,7 +19348,12 @@ def step_stairs25():
                 q_ = G["pawn"].get_actor_location()
                 tt = tread_top(p_["k"], q_) if p_["i"] < 16 else None
                 r_ = {"k": p_["k"], "i": p_["i"], "off_cm": best, "z_over": round(z - (tt if tt is not None else p_["at"].z), 1), "by_angle": tt is not None}
-                r_["ok"] = best < 60 and 60 < r_["z_over"] < 115
+                # (her capsule's foot is 34 cm wide and a tread 27 cm deep at the walking line: she stands on the tread under her middle or on the
+                # next one up, its edge under her (t25d: 118.5 on the roof's flight, its rise 20.1 cm, one tread up). A fault is two treads or more)
+                t_k = turns.get(p_["k"], [])
+                rise_k = (t_k[1].z - t_k[0].z) if len(t_k) > 1 else 18.75
+                r_["rise"] = round(rise_k, 2)
+                r_["ok"] = best < 60 and 60 < r_["z_over"] < 115 + (rise_k if tt is not None else 0.0)
                 reach.append(r_)
                 if not r_["ok"]: break
             stop21()
@@ -19496,22 +19504,31 @@ def step_kiosk25():
             res["stands"].append(v)
             if not v["ok"]: bad.append(v)
         conds["every_stand_a_board"] = bool(stands) and not bad
-        # ---- two pictured, from 6 m before their counters
-        reads = []
-        for s in stands[:2]:
-            k = next((k for k in d["kiosk"] if dist2(k["at"], s["at"]) < 30), None)
-            if not k: continue
-            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
-            stand = V(s["at"].x + f_.x * 600.0, s["at"].y + f_.y * 600.0, 0)
-            put(stand, yaw=s["yaw"] + 180.0, z=0.0); stop21()
-            bz = k["board"].z + 18.0
-            pitch = math.degrees(math.atan2(bz - (z0 + 165.0), dist2(stand, k["board"])))
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=s["yaw"] + 180.0))
-            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5)
-            bx = project25(V(k["board"].x, k["board"].y, bz), (0.05, 0.02))
-            p_ = yield from shot_file19(f"kiosk25_{k['key']}")
+        # ---- two pictured by a camera of the test's own 5 m before the board at its height, over the square's heads (t25d: from behind her
+        # at 6 m, a passer-by of the square's crowd filled the SAFETY picture and its box read 3.0); the best of three pictures, people moving
+        reads = []; cam_on = False
+        try:
+            for s in stands[:2]:
+                k = next((k for k in d["kiosk"] if dist2(k["at"], s["at"]) < 30), None)
+                if not k: continue
+                f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+                bz = k["board"].z + 18.0
+                cam = V(k["board"].x + f_.x * 500.0, k["board"].y + f_.y * 500.0, bz)
+                put(V(cam.x + f_.x * 400.0, cam.y + f_.y * 400.0, 0), z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                G["gen"].set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=s["yaw"] + 180.0), True); cam_on = True
+                yield from rwait(1.5)
+                bx = project25(V(k["board"].x, k["board"].y, bz), (0.05, 0.02))
+                best_ = None
+                for n_ in range(3):
+                    p_ = yield from shot_file19(f"kiosk25_{k['key']}_{n_}")
+                    if p_ and bx:
+                        m_ = png_measure(p_, {"b": bx})["b"]
+                        if best_ is None or m_[1] > best_[1]: best_ = m_
+                    yield from rwait(0.6)
+                if best_: reads.append({"key": k["key"], "board": best_, "box": bx})
+        finally:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
             G["pawn"].set_actor_hidden_in_game(False)
-            if p_ and bx: reads.append({"key": k["key"], "board": png_measure(p_, {"b": bx})["b"]})
         res["pictures"] = reads
         conds["boards_read_in_pictures"] = len(reads) >= 1 and all(r_["board"][1] >= 8 for r_ in reads)
     except Exception as e_:
