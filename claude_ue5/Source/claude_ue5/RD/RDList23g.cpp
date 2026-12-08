@@ -64,9 +64,9 @@ namespace
 		if (bRows)
 		{
 			// (the corridor across the depth at a = Ac: with the core the row of its way in)
-			const int32 Ac = Pb.bCore ? 3 : FMath::Clamp(D - 3, 1, 3);
+			const int32 Ac = Pb.bCore ? Pb.CoreA : FMath::Clamp(D - 3, 1, 3);
 			if (Ac >= D - 1 && !Pb.bCore) return false;
-			FRDP8Seg Bk; Bk.bAlongB = true; Bk.F0 = 0; Bk.F1 = Ac; Bk.S0 = Pb.bCore ? 4 : 0; Bk.S1 = W;
+			FRDP8Seg Bk; Bk.bAlongB = true; Bk.F0 = 0; Bk.F1 = Ac; Bk.S0 = Pb.bCore ? Pb.CoreB : 0; Bk.S1 = W;
 			if (Bk.F1 - Bk.F0 >= 2) Segs.Add(Bk);
 			if (D - (Ac + 1) >= 2)
 			{
@@ -91,15 +91,15 @@ namespace
 			// (the corridor along the depth in the door's column, from the core's way in (a 3) to the door)
 			const int32 Bc = Db;
 			if (Pb.bCore && Bc < 1) return false;
-			const int32 A0 = Pb.bCore ? 4 : 0;
+			const int32 A0 = Pb.bCore ? Pb.CoreA + 1 : 0;
 			const int32 Lobby = bGround && bHotel ? 2 : 0;
 			FRDP8Seg L; L.bAlongB = false; L.F0 = 0; L.F1 = Bc; L.S0 = A0; L.S1 = D - Lobby;
 			if (L.F1 - L.F0 >= 2) Segs.Add(L);
-			if (Pb.bCore && Bc - 4 >= 2) { FRDP8Seg Bl; Bl.bAlongB = true; Bl.F0 = 0; Bl.F1 = 3; Bl.S0 = 4; Bl.S1 = Bc; Segs.Add(Bl); }
+			if (Pb.bCore && Bc - Pb.CoreB >= 2) { FRDP8Seg Bl; Bl.bAlongB = true; Bl.F0 = 0; Bl.F1 = Pb.CoreA; Bl.S0 = Pb.CoreB; Bl.S1 = Bc; Segs.Add(Bl); }
 			if (W - Bc - 1 >= 2)
 			{
 				FRDP8Seg R; R.bAlongB = false; R.F0 = Bc + 1; R.F1 = W; R.S0 = 0; R.S1 = D - Lobby;
-				R.FirstMin = Pb.bCore && Bc <= 3 ? 4 : 0;
+				R.FirstMin = Pb.bCore && Bc <= Pb.CoreB - 1 ? Pb.CoreA + 1 : 0;
 				Segs.Add(R);
 			}
 			if (bGround && bHotel) for (const int32 Sd : { 1, -1 }) if (Pb.In(D - 2, Bc + Sd)) { Pb.Desk = FIntPoint(D - 2, Bc + Sd); break; }
@@ -120,7 +120,7 @@ namespace
 		int32 Closet = -1;
 		if (bHotel && Slots.Num() >= 3)
 		{
-			const FVector2D Way = Pb.bCore ? FVector2D(3.f, 2.f) : FVector2D(D - 1.f, Db);
+			const FVector2D Way = Pb.bCore ? FVector2D((float)Pb.CoreA, Pb.CoreB * 0.5f) : FVector2D(D - 1.f, Db);
 			float Best = -1.f;
 			for (int32 I = 0; I < Slots.Num(); ++I)
 			{
@@ -270,7 +270,9 @@ bool ARDSection::FitHomes23(int32 BI, FRDBldPlan23& P) const
 	P.bMirror = DoorY < 0.f;
 	P.DoorB = P.bMirror ? Ny - 1 - DoorK : DoorK;
 	P.bCore = CoreWanted20(BI);
-	FRDPlanBuilder23 Pb; Pb.D = Nx; Pb.W = Ny; Pb.DoorB = P.DoorB; Pb.bCore = P.bCore;
+	// (the list of 2026-12-07, PR 9: the hotel's spiral core two tiles by two (rd.Spiral25, RDList25g.cpp))
+	if (P.bCore && SpiralWanted25(BI)) { P.CoreA = 2; P.CoreB = 2; }
+	FRDPlanBuilder23 Pb; Pb.D = Nx; Pb.W = Ny; Pb.DoorB = P.DoorB; Pb.bCore = P.bCore; Pb.CoreA = P.CoreA; Pb.CoreB = P.CoreB;
 	const bool bHouse = B.Kind == TK_Home && B.Home23 == 1;
 	const bool bHotel = B.Kind == TK_Tavern;
 	if (bHouse)
@@ -356,7 +358,7 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 		TArray<FIntPoint> O;
 		for (const FIntPoint& T : Tiles)
 		{
-			if (TakenT.Contains(T) || DoorT.Contains(T) || (R == 0 && S.Keep.Contains(T)) || T == S.Desk || (Cx.P->bCore && T.X < 4 && T.Y < 4)) continue;
+			if (TakenT.Contains(T) || DoorT.Contains(T) || (R == 0 && S.Keep.Contains(T)) || T == S.Desk || (Cx.P->bCore && T.X <= Cx.P->CoreA && T.Y < Cx.P->CoreB)) continue;
 			// (the hotel's lobby is the door's end of its open room: the hallway beyond keeps clear)
 			if (Rm.Role == PR23_Lobby && (FMath::Abs(T.X - (Cx.D - 1)) > 1 || FMath::Abs(T.Y - Cx.P->DoorB) > 2)) continue;
 			O.Add(T);
@@ -443,6 +445,15 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 					{
 						const FBox2D Li = BoxE(Lu + 0.5f, Lu + 7.5f, G1, G2);          // (the lintel a hair thinner than the wall: no shared face)
 						Cx.WallBox(Li.Min.X, Li.Max.X, Li.Min.Y, Li.Max.Y, WZ + 215.f, WT);
+					}
+					// (the list of 2026-12-07, PR 9: "every bathroom has a door": the hotel's bath's doorway noted for its leaf (RDList25g.cpp's HotelDoors25):
+					// its middle on the partition's line, along the gap, into the bath)
+					if (Kind == 0 && B.Kind == TK_Tavern)
+					{
+						const float Gm = (G1 + G2) * 0.5f;
+						const FVector2D Pm = Pt(Lu + 4.f, Gm), Pa = Pt(Lu + 4.f, Gm + 10.f), Pi = Pt(Lu - 6.f, Gm);
+						const FVector M3 = PlanPoint23(B, *Cx.P, Pm.X, Pm.Y, Cx.Z);
+						NoteBathDoor25(Cx.BI, Cx.K, M3, (PlanPoint23(B, *Cx.P, Pa.X, Pa.Y, Cx.Z) - M3).GetSafeNormal2D(), (PlanPoint23(B, *Cx.P, Pi.X, Pi.Y, Cx.Z) - M3).GetSafeNormal2D(), G2 - G1);
 					}
 					Wall(BoxE(E1s, Lu + 7.f, Lv + 0.5f, Lv + 7.5f), WZ, WT);
 					// (its inside kept off: nothing more of the room is laid in it; its doorway's way kept)

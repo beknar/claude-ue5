@@ -3120,6 +3120,16 @@ public:
 	float TowerHour25() const;
 	/** for the tests: what rd.GoTo did last ("<city>|<stage>|<why>") */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") FString GetGoto25() const;
+	// ---- the list of 2026-12-07, PR 9: Heaven's hotel, roofs, streets and kiosks (RDList25g.cpp; 973)
+	/** the doors made in play (the hotel's rooms and baths, the roofs' housings) eased open as she or a townsperson comes near */
+	void TickHotel25(float Dt);
+	/** a hotel's person (or one whose night home is the hotel) given a free guest room's bed (rd.HotelSleep25); false: none free */
+	bool HotelBed25(class ARDSection* S, class ARDTownsfolk* T, int32 Who);
+	/** tests: "switches25|...", "core25|...", "hotel25|...", "hotelplan25|...", "hstorey25|...", "hroom25|...", "door25g|...", "num25|...", "housing25|...",
+	 *  "hway25|...", "kiosk25|...", "stop25|...", "folk25g|...", "hbed25|..." */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetHotel25() const;
+	/** tests: the doors made in play at once (every one opened, 1, or shut, 0; -1 back to the rule) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void SetDoors25g(int32 Force);
 	/** for the tests: the marks and found ids the cave links made this session taken off again */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") int32 ForgetCaveLinkMarks16();
 	TArray<int32> CaveLinkMarked16;

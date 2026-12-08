@@ -116,6 +116,7 @@ void ARDSection::CheckCoreReach24(int32 BI)
 {
 	const FCore20* C = Cores20.Find(BI);
 	if (!C || !TownBlds.IsValidIndex(BI) || !Generator) return;
+	if (C->bSpiral25) { CheckSpiralReach25(BI); return; }          // (the list of 2026-12-07, PR 9: the hotel's spiral core, RDList25g.cpp)
 	const FTownBld& B = TownBlds[BI];
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;

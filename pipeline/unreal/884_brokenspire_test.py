@@ -19099,3 +19099,485 @@ def step_tower25_goto():
 
 STEPS.update({"tower25_look": step_tower25_look, "tower25_rooms": step_tower25_rooms, "tower25_doors": step_tower25_doors, "tower25_signs": step_tower25_signs,
               "tower25_lobby": step_tower25_lobby, "tower25_people": step_tower25_people, "tower25_goto": step_tower25_goto})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 9: Heaven's hotel, roofs, streets and kiosks
+KIOSK25 = ["SPORTS", "OUTDOOR", "SAFETY", "JEWELLER", "PHARMACY", "FOOD", "PRINT", "BOOKS", "HERBS", "HARDWARE", "ELECTRONICS", "NOVELTY"]
+
+
+def hotel25():
+    """GetHotel25 (RD/RDList25g.cpp): the switches, the cores, the hotels' plans, rooms and doorways, the leaves made in play, the rooms' numbers,
+    the roofs' housings and their ways, the kiosks' boards, the stop signs, the hotel's people and every bed in a hotel"""
+    d = {"switches": None, "cores": {}, "hotel": {}, "plans": {}, "storeys": [], "rooms": [], "doors": [], "nums": [], "housing": {}, "hway": {}, "kiosk": [], "stop": [],
+         "folk": [], "beds": []}
+    for l in G["gen"].get_hotel25():
+        p = str(l).split("|"); k = p[0]
+        try:
+            if k == "switches25": d["switches"] = [int(x) for x in p[1:]]
+            elif k == "core25": d["cores"][int(p[1])] = {"kind": p[2], "spiral": p[3] == "1", "storeys": int(p[4])}
+            elif k == "hotel25": d["hotel"][int(p[1])] = {"storeys": int(p[2]), "spiral": p[3] == "1", "leaves": int(p[4]), "town": int(p[5]), "plates": int(p[6]), "baths": int(p[7])}
+            elif k == "hotelplan25": d["plans"][int(p[1])] = {"D": int(p[2]), "W": int(p[3]), "n": int(p[4]), "core": p[5] == "1", "core_a": int(p[6]), "core_b": int(p[7]), "storeys": int(p[8])}
+            elif k == "hstorey25": d["storeys"].append({"bld": int(p[1]), "k": int(p[2]), "rooms": int(p[3]), "doors": int(p[4]), "guests": int(p[5])})
+            elif k == "hroom25":
+                d["rooms"].append({"bld": int(p[1]), "k": int(p[2]), "ra": int(p[3]), "name": p[4], "role": p[5], "mid": V(float(p[6]), float(p[7]), float(p[8])),
+                                   "in": V(float(p[9]), float(p[10]), 0), "town": int(p[11]), "town_leaf": V(float(p[12]), float(p[13]), float(p[14]))})
+            elif k == "door25g":
+                d["doors"].append({"i": int(p[1]), "bld": int(p[2]), "k": int(p[3]), "kind": int(p[4]), "label": p[5], "mid": V(float(p[6]), float(p[7]), float(p[8])),
+                                   "along": V(float(p[9]), float(p[10]), 0), "in": V(float(p[11]), float(p[12]), 0), "w": float(p[13]), "h": float(p[14]), "alpha": float(p[15]),
+                                   "leaf": V(float(p[16]), float(p[17]), float(p[18])), "leaf_ext": [float(p[19]), float(p[20])], "visible": p[21] == "1"})
+            elif k == "num25": d["nums"].append({"bld": int(p[1]), "k": int(p[2]), "room": int(p[3]), "label": p[4], "at": V(float(p[5]), float(p[6]), float(p[7])),
+                                                 "face": V(float(p[8]), float(p[9]), 0), "text": p[10]})
+            elif k == "housing25":
+                d["housing"][int(p[1])] = {"spiral": p[2] == "1", "np": int(p[3]), "nt": int(p[4]), "td": int(p[5]), "door": int(p[6]), "mid": V(float(p[7]), float(p[8]), float(p[9])),
+                                           "in": V(float(p[10]), float(p[11]), 0), "roof": float(p[12]), "slab": float(p[13]), "boxes": int(p[14]), "kind": p[15]}
+            elif k == "hway25": d["hway"].setdefault((int(p[1]), int(p[2])), []).append(V(float(p[4]), float(p[5]), float(p[6])))
+            elif k == "kiosk25": d["kiosk"].append({"at": V(float(p[1]), float(p[2]), 0), "yaw": float(p[3]), "trade": int(p[4]), "key": p[5], "ok": p[6] == "1",
+                                                    "board": V(float(p[7]), float(p[8]), float(p[9])), "top": float(p[10]), "min_x": float(p[11])})
+            elif k == "stop25": d["stop"].append({"at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4])})
+            elif k == "folk25g":
+                d["folk"].append({"i": int(p[1]), "role": p[2], "title": p[3], "home": int(p[4]), "night": int(p[5]), "stall": int(p[6]), "asleep": p[7] == "1", "inbed": p[8] == "1",
+                                  "hidden": p[9] == "1", "fade": p[10] == "1", "state": int(p[11]), "at": V(float(p[12]), float(p[13]), float(p[14])), "hb": int(p[15]), "k": int(p[16]),
+                                  "room": int(p[17]), "hasbed": p[18] == "1", "bed_hb": int(p[19]), "bed_k": int(p[20]), "bed_room": int(p[21]),
+                                  "bed": V(float(p[22]), float(p[23]), float(p[24])), "keeper": p[25] == "1", "away": p[26] == "1"})
+            elif k == "hbed25": d["beds"].append({"i": int(p[1]), "bld": int(p[2]), "made": p[3] == "1", "taken": int(p[4]), "hb": int(p[5]), "k": int(p[6]), "room": int(p[7]),
+                                                  "at": V(float(p[8]), float(p[9]), float(p[10]))})
+        except Exception as e_:
+            d.setdefault("bad", []).append(f"{l} ({e_})")
+    return d
+
+
+def trace25(a, b, complex_=True):
+    """a line trace a to b (complex by default): the hit's point or None"""
+    h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, complex_, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h = h.to_tuple() if h else None
+    return h[4] if h and h[0] else None
+
+
+def door_test25(dr_i, far, z_floor, inside_cm):
+    """one leaf made in play measured: with her at far, shut across its doorway (the leaf's middle within 20 cm of the doorway's); 1.4 m before
+    it on the doorway's outer side, swung into the room (its middle inside_cm or more in); she walks through to 60 cm inside it"""
+    def now_(i): return next((x for x in hotel25()["doors"] if x["i"] == i), None)
+    x = now_(dr_i)
+    if not x: return {"i": dr_i, "ok": False, "why": "gone"}
+    out = V(-x["in"].x, -x["in"].y, 0)
+    put(V(far.x, far.y, 0), z=far.z); stop21(); yield from wait(3.0)
+    s = now_(dr_i); v = {"i": dr_i, "label": x["label"], "kind": x["kind"], "k": x["k"], "shut": {"alpha": s["alpha"], "leaf_off_cm": round(dist2(s["leaf"], s["mid"]))}}
+    put(V(x["mid"].x + out.x * 140.0, x["mid"].y + out.y * 140.0, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=z_floor); stop21()
+    yield from wait(2.0)
+    o = now_(dr_i); inside = (o["leaf"].x - o["mid"].x) * o["in"].x + (o["leaf"].y - o["mid"].y) * o["in"].y
+    v["open"] = {"alpha": o["alpha"], "leaf_inside_cm": round(inside)}
+    best, zz = yield from walk20(V(x["mid"].x + x["in"].x * 60.0, x["mid"].y + x["in"].y * 60.0, z_floor), 6.0, 40.0)
+    v["walked_in_cm"] = round(best); stop21()
+    v["ok"] = v["shut"]["alpha"] < 0.01 and v["shut"]["leaf_off_cm"] < 20 and v["open"]["alpha"] > 0.99 and v["open"]["leaf_inside_cm"] >= inside_cm and v["walked_in_cm"] < 60
+    return v
+
+
+def step_hotel25():
+    """the list of 2026-12-07, PR 9, items 1 and 3. Item 3: "every hotel room has a door and a room number, the first floor too; every bathroom has
+    a door": in Heaven's hotel, every guest room's and the storage closet's doorway on every storey a leaf (the town's on the ground floor where
+    its plan's edge took one, else one made in play: GetHotel25's hroom25 against door25g), each guest room's number beside its door (its text the
+    room's own, within 1.5 m of its doorway, 150 cm up, facing the hallway) on a plate, every bath enclosure (GetHomes23's encl) a leaf within 2 m;
+    up to four leaves measured (an upper storey's room, the ground floor's if one was made, an upper and a ground bath): shut with her a storey
+    away, swung in as she stands before it, walked through; a number pictured. Item 1: "no sleeping in the hotel's lobby": at 23:00 (from noon)
+    nobody asleep in the hotel's lobby (the ground floor's open room) and no bedroll or bed made in the hotel; the hotel's people asleep in a guest
+    room's bed or faded away (the innkeeper awake), every night keeper whose night home is the hotel in a guest room's bed or gone, every one marked
+    to fade gone (hidden); at 8:00 every one faded back; a picture of the lobby at night"""
+    res = {}; conds = {}; quiet(True); h_was = None
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; h_was = g.get_town_hour(); g.set_town_hour(12.0); yield from rwait(2.0)
+        d = hotel25()
+        res["switches"] = d["switches"]; res["hotels"] = d["hotel"]; res["plans"] = d["plans"]
+        conds["hotel_found"] = bool(d["plans"]) and bool(d["hotel"])
+        if not conds["hotel_found"]: raise RuntimeError("no planned hotel in Heaven")
+        bi = sorted(d["plans"])[0]
+        # ---- every room's doorway a leaf
+        doors = [x for x in d["doors"] if x["bld"] == bi]
+        rooms = [r for r in d["rooms"] if r["bld"] == bi and r["role"] in ("guestroom", "laundry")]
+        def leaf_at(r, kind):
+            return next((x for x in doors if x["kind"] == kind and x["k"] == r["k"] and dist2(x["mid"], r["mid"]) < 25 and abs(x["mid"].z - r["mid"].z) < 60), None)
+        missing = [(r["k"], r["name"]) for r in rooms if r["town"] < 0 and not leaf_at(r, 1)]
+        res["rooms"] = {"n": len(rooms), "by_storey": {str(k): sum(1 for r in rooms if r["k"] == k) for k in sorted({r["k"] for r in rooms})},
+                        "town_leaves": sum(1 for r in rooms if r["town"] >= 0), "made_leaves": sum(1 for r in rooms if r["town"] < 0 and leaf_at(r, 1)), "missing": missing[:10]}
+        conds["every_room_a_door"] = bool(rooms) and not missing and any(r["k"] >= 1 for r in rooms)
+        # ---- every guest room its number
+        nums = [n_ for n_ in d["nums"] if n_["bld"] == bi]
+        no_num = []
+        for r in rooms:
+            if r["role"] != "guestroom": continue
+            want = r["name"].split(" ")[-1]
+            n_ = next((n_ for n_ in nums if n_["k"] == r["k"] and n_["text"] == want and dist2(n_["at"], r["mid"]) < 150 and abs(n_["at"].z - r["mid"].z - 150) < 30), None)
+            faces_hall = n_ is not None and (n_["face"].x * -r["in"].x + n_["face"].y * -r["in"].y) > 0.9
+            if not (n_ and faces_hall): no_num.append((r["k"], r["name"], bool(n_)))
+        plates = ism_instances("SM_HV25_NumberPlate")
+        guestrooms = sum(1 for r in rooms if r["role"] == "guestroom")
+        res["numbers"] = {"n": len(nums), "guestrooms": guestrooms, "missing": no_num[:10], "plates": len(plates), "ground": sum(1 for n_ in nums if n_["k"] == 0)}
+        conds["every_room_a_number"] = guestrooms > 0 and not no_num and len(plates) >= guestrooms
+        # ---- every bath a leaf
+        H = homes23_lines(bi)
+        baths = [e for e in H["encl"] if e["kind"] == "bath"]
+        bath_bad = [(e["k"], e["room"]) for e in baths if not any(x["kind"] == 2 and x["k"] == e["k"] and dist2(x["mid"], e["at"]) < 200 for x in doors)]
+        res["baths"] = {"n": len(baths), "leaves": sum(1 for x in doors if x["kind"] == 2), "missing": bath_bad[:10]}
+        conds["every_bath_a_door"] = bool(baths) and not bath_bad
+        # ---- leaves measured
+        g.set_doors25g(-1)
+        picks = []
+        for kind, upper in ((1, True), (1, False), (2, True), (2, False)):
+            x = next((x for x in doors if x["kind"] == kind and ((x["k"] >= 1) == upper)), None)
+            if x: picks.append(x)
+        meas = []
+        for x in picks:
+            # (away: the same point a storey up or down)
+            far = V(x["mid"].x - x["in"].x * 140.0, x["mid"].y - x["in"].y * 140.0, x["mid"].z + (300.0 if x["k"] == 0 else -300.0))
+            v = yield from door_test25(x["i"], far, x["mid"].z, 40.0 if x["kind"] == 1 else 30.0)
+            meas.append(v)
+        res["measured"] = meas
+        conds["doors_work"] = len(meas) >= 2 and all(v["ok"] for v in meas)
+        # ---- a number pictured, from the hallway 1.2 m off it
+        n_ = next((n_ for n_ in nums if n_["k"] >= 1), None) or (nums[0] if nums else None)
+        if n_:
+            yaw = math.degrees(math.atan2(-n_["face"].y, -n_["face"].x))
+            put(V(n_["at"].x + n_["face"].x * 120.0, n_["at"].y + n_["face"].y * 120.0, 0), yaw=yaw, z=n_["at"].z - 150.0); stop21()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5)
+            bx = project25(n_["at"], (0.05, 0.05))
+            p_ = yield from shot_file19(f"hotel25_number_{n_['text']}")
+            G["pawn"].set_actor_hidden_in_game(False)
+            if p_ and bx: res["number_plate"] = {"text": n_["text"], "box": png_measure(p_, {"p": bx})["p"]}
+            conds["number_read_in_picture"] = bool(res.get("number_plate")) and res["number_plate"]["box"][1] >= 6
+        # ---- the night
+        g.set_town_hour(23.0); yield from rwait(5.0)
+        n = hotel25()
+        lobby_sleep = [(f["role"], f["title"]) for f in n["folk"] if f["hb"] == bi and f["k"] == 0 and f["room"] == 0 and (f["asleep"] or f["inbed"]) and not f["hidden"]]
+        lobby_bed = [(f["role"], f["title"]) for f in n["folk"] if f["inbed"] and f["bed_hb"] == bi and f["bed_k"] == 0 and f["bed_room"] == 0]
+        made = [(b["i"], b["k"], b["room"]) for b in n["beds"] if b["made"] and (b["bld"] == bi or b["hb"] == bi)]
+        people = [f for f in n["folk"] if f["home"] == bi]
+        bad_people = [(f["role"], f["title"], f["asleep"], f["inbed"], f["hidden"], f["bed_room"]) for f in people
+                      if not (f["role"] == "Innkeeper" and not f["asleep"]) and not (f["inbed"] and f["bed_hb"] == bi and f["bed_room"] > 0) and not f["hidden"]]
+        guests = [f for f in n["folk"] if f["night"] == bi]
+        bad_guests = [(f["role"], f["title"], f["inbed"], f["hidden"], f["bed_room"]) for f in guests if not ((f["inbed"] and f["bed_room"] > 0) or f["hidden"])]
+        faders = [f for f in n["folk"] if f["fade"]]
+        not_gone = [(f["role"], f["title"], f["state"]) for f in faders if not f["hidden"]]
+        res["night"] = {"lobby_asleep": lobby_sleep, "lobby_beds": lobby_bed, "made_beds": made, "hotel_people": len(people), "bad_people": bad_people[:8],
+                        "guests": len(guests), "bad_guests": bad_guests[:8], "faders": len(faders), "fader_roles": sorted({f["role"] for f in faders}), "not_gone": not_gone[:8],
+                        "asleep_in_rooms": sum(1 for f in people + guests if f["inbed"] and f["bed_room"] > 0)}
+        conds["no_lobby_sleeper"] = not lobby_sleep and not lobby_bed
+        conds["no_bedroll_in_hotel"] = not made
+        conds["hotel_people_in_rooms_or_gone"] = not bad_people
+        conds["guests_in_rooms_or_gone"] = not bad_guests
+        conds["faders_gone"] = not not_gone
+        # (the lobby at night, from its door looking in)
+        bb = next((b for b in blds() if b["i"] == bi), None)
+        if bb:
+            look_at19(bb["door"], bb["c"], -10.0); yield from rwait(1.5)
+            shot("hotel25_lobby_night", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        # ---- the morning: every one faded back
+        g.set_town_hour(8.0); yield from rwait(5.0)
+        m = hotel25()
+        back = [(f["role"], f["title"], f["state"]) for f in m["folk"] if f["fade"] and (f["hidden"] or f["state"] != 0)]
+        res["morning"] = {"still_gone": back[:8], "faders": sum(1 for f in m["folk"] if f["fade"])}
+        conds["faders_back"] = not back
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
+            if h_was is not None: G["gen"].set_town_hour(12.0)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("hotel25", not res["failed"], **res)
+
+
+def spiral25_points(bi):
+    pts = []
+    for l in section().get_storeys20():
+        q = str(l).split("|")
+        if q[0] == "spiral25" and int(q[1]) == bi: pts.append({"k": int(q[2]), "i": int(q[3]), "at": V(float(q[4]), float(q[5]), float(q[6]))})
+    return pts
+
+
+def step_stairs25():
+    """item 2: "spiral stairs in the hotel, to save floor space; she must still be able to climb it". The hotel's core a spiral (core25; its plan's
+    core 2 x 2 tiles against the switchback's 3 x 4); she walks (her own movement) from its landing on the ground floor round every turn over each
+    tread's middle (spiral25: 16 a storey, 68 cm from the post) and onto the landing of every floor up to the roof: each point reached within
+    60 cm, her middle 60 to 115 cm over the tread's top; on the roof she stands in its housing (its slab traced over her). Pictures of the
+    spiral from its landing and from the floor above"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0)
+        d = hotel25()
+        sp = [b for b, c in d["cores"].items() if c["spiral"]]
+        res["spiral_cores"] = sp
+        conds["hotel_core_spiral"] = bool(sp)
+        if not sp: raise RuntimeError("no spiral core")
+        bi = sp[0]; pl = d["plans"].get(bi, {})
+        res["plan_core"] = [pl.get("core_a"), pl.get("core_b")]
+        conds["core_two_by_two"] = pl.get("core_a") == 2 and pl.get("core_b") == 2
+        st = storeys20(); rt = st["routes"].get(bi, [])
+        pts = spiral25_points(bi)
+        res["points_n"] = len(pts); res["storeys"] = d["cores"][bi]["storeys"]
+        conds["points_every_storey"] = len(pts) == 17 * d["cores"][bi]["storeys"]
+        reach = []
+        if len(rt) >= 2 and pts:
+            g.set_doors25g(1)
+            l0 = rt[1]; c0 = pts[0]["at"]
+            put(V(l0.x, l0.y, 0), z=l0.z); stop21(); yield from wait(1.2)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=10, yaw=math.degrees(math.atan2(c0.y - l0.y, c0.x - l0.x))))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot("stairs25_from_landing", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            for p_ in pts:
+                best, z = yield from walk20(p_["at"], 6.0, 40.0)
+                r_ = {"k": p_["k"], "i": p_["i"], "off_cm": best, "z_over": round(z - p_["at"].z, 1)}
+                r_["ok"] = best < 60 and 60 < r_["z_over"] < 115
+                reach.append(r_)
+                if not r_["ok"]: break
+            stop21()
+            q = G["pawn"].get_actor_location()
+            res["her_end"] = [round(q.x), round(q.y), round(q.z)]
+            # (on the roof: in its housing, its slab over her)
+            hz = trace25(V(q.x, q.y, q.z + 60), V(q.x, q.y, q.z + 600), False)
+            hs = d["housing"].get(bi)
+            res["over_her_on_roof"] = round(hz.z - q.z, 1) if hz else None
+            res["housing_slab_over_her"] = round(hs["slab"] - q.z, 1) if hs else None
+            conds["roof_reached_in_housing"] = bool(reach) and reach[-1]["ok"] and len(reach) == len(pts) and hz is not None and hs is not None and abs(hz.z - hs["slab"]) < 8
+            # (the spiral from the first floor's landing, looking down into it)
+            p1 = next((x for x in pts if x["k"] == 0 and x["i"] == 16), None)
+            if p1:
+                put(V(p1["at"].x, p1["at"].y, 0), z=p1["at"].z); stop21()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=math.degrees(math.atan2(c0.y - p1["at"].y, c0.x - p1["at"].x))))
+                G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot("stairs25_from_floor1", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        res["walk_n"] = len(reach); res["walk_failed_at"] = next((r_ for r_ in reach if not r_["ok"]), None)
+        res["walk_sample"] = reach[::8] + reach[-2:]
+        conds["climbed_every_tread"] = bool(reach) and len(reach) == len(pts) and all(r_["ok"] for r_ in reach)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("stairs25", not res["failed"], **res)
+
+
+def step_roof25():
+    """items 4 and 5: "where stairs reach a roof, a housing over them with a door and a roof; where a lift reaches the roof, a housing over it with
+    a door and a roof". In Heaven every core a housing on its roof (housing25: its walls and roof laid, its door's leaf); up to three (the hotel's
+    spiral one first, then the tallest office's, another) measured: its roof traced over the stair's landing and over the lift's (the housing's
+    slab, 280 cm over the roof), a wall traced from the roof outside it, its door shut with her away and swung in as she stands before it outside;
+    she walks (her own movement) from the stair's landing out of its door onto the roof, and from the lift's; in the tallest office she rides the
+    lift to the roof by its panel and walks out of the housing from its car. A picture of each housing from the roof"""
+    res = {"housings": []}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0)
+        d = hotel25(); st = storeys20()
+        no_h = [b for b in d["cores"] if b not in d["housing"] or d["housing"][b]["door"] < 0 or d["housing"][b]["boxes"] < 7]
+        res["cores"] = len(d["cores"]); res["housings_n"] = len(d["housing"]); res["without"] = no_h[:10]
+        conds["every_core_housed"] = bool(d["cores"]) and not no_h
+        sp = [b for b, h in d["housing"].items() if h["spiral"]]
+        b_off, c_off = tallest_core20(st, "office block")
+        order = sp[:1] + ([b_off] if b_off is not None and b_off in d["housing"] else []) + [b for b in d["housing"] if b not in sp and b != b_off][:1]
+        g.set_doors25g(-1)
+        for bi in order:
+            h = d["housing"][bi]; v = {"bld": bi, "kind": h["kind"], "spiral": h["spiral"]}
+            ws, wl = d["hway"].get((bi, 0), []), d["hway"].get((bi, 1), [])
+            v["ways"] = [len(ws), len(wl)]
+            # (its roof over the landings: the first slab met tracing up from 60 cm over the roof)
+            for nm, w_ in (("stair", ws), ("lift", wl)):
+                if not w_: v[f"roof_over_{nm}"] = None; continue
+                p0 = w_[0]; hz = trace25(V(p0.x, p0.y, h["roof"] + 60), V(p0.x, p0.y, h["roof"] + 600), False)
+                v[f"roof_over_{nm}"] = round(hz.z - h["slab"], 1) if hz else None
+            # (a wall: from 2 m out on the roof beside the door's wall, 1 m along it from the doorway, toward the core, 150 cm up: met within 2.3 m)
+            out = V(-h["in"].x, -h["in"].y, 0); al = V(-out.y, out.x, 0)
+            a = V(h["mid"].x + out.x * 200 + al.x * 100, h["mid"].y + out.y * 200 + al.y * 100, h["roof"] + 150)
+            b = V(h["mid"].x - out.x * 100 + al.x * 100, h["mid"].y - out.y * 100 + al.y * 100, h["roof"] + 150)
+            hw_ = trace25(a, b, False)
+            v["wall_met_cm"] = round(dist2(a, hw_)) if hw_ else None
+            # (its door)
+            far = V(h["mid"].x + out.x * 700.0, h["mid"].y + out.y * 700.0, h["roof"])
+            dm = {"ok": False}
+            if h["door"] >= 0: dm = yield from door_test25(h["door"], far, h["roof"], 40.0)
+            v["door"] = dm
+            # (walked out from the stair's landing and from the lift's)
+            for nm, w_ in (("stair", ws), ("lift", wl)):
+                if not w_: v[f"out_{nm}"] = None; continue
+                put(V(w_[0].x, w_[0].y, 0), z=w_[0].z); stop21(); yield from wait(1.0)
+                offs = []
+                for p_ in w_[1:]:
+                    best, z = yield from walk20(p_, 6.0, 45.0); offs.append(round(best))
+                    if best >= 70: break
+                q = G["pawn"].get_actor_location()
+                outside = (q.x - h["mid"].x) * out.x + (q.y - h["mid"].y) * out.y
+                v[f"out_{nm}"] = {"offs": offs, "outside_cm": round(outside), "z_over_roof": round(q.z - h["roof"], 1)}
+                stop21()
+            v["ok"] = (v["roof_over_stair"] is not None and abs(v["roof_over_stair"]) < 8 and v["roof_over_lift"] is not None and abs(v["roof_over_lift"]) < 8
+                       and v["wall_met_cm"] is not None and v["wall_met_cm"] < 230 and bool(dm.get("ok"))
+                       and all(v.get(f"out_{nm}") and v[f"out_{nm}"]["outside_cm"] > 100 and 75 < v[f"out_{nm}"]["z_over_roof"] < 110 for nm in ("stair", "lift")))
+            # (a picture of it from the roof, 6 m before its door)
+            yaw = math.degrees(math.atan2(-out.y, -out.x))
+            put(V(h["mid"].x + out.x * 600.0, h["mid"].y + out.y * 600.0, 0), yaw=yaw, z=h["roof"]); stop21()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot(f"roof25_housing_{bi}", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            res["housings"].append(v)
+        conds["housings_measured"] = len(res["housings"]) >= 2 and all(v["ok"] for v in res["housings"])
+        # ---- the lift ridden to the roof and walked out of its housing
+        L = next((x for x in st["lifts"] if x["bld"] == b_off), None)
+        if L and b_off in d["housing"]:
+            h = d["housing"][b_off]; out = V(-h["in"].x, -h["in"].y, 0)
+            put(V(L["shaft"].x, L["shaft"].y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
+            f_, floors_, sent = ride_panel21("the roof")
+            t1 = now(); x = None
+            while now() - t1 < 40:
+                yield from wait(0.25)
+                x = next((y for y in storeys20()["lifts"] if y["bld"] == b_off), None)
+                if x and not x["moving"] and x["at"] == x["target"]: break
+            yield from wait(1.5)
+            wl = d["hway"].get((b_off, 1), [])
+            offs = []
+            for p_ in wl:
+                best, z = yield from walk20(p_, 8.0, 45.0); offs.append(round(best))
+                if best >= 70: break
+            q = G["pawn"].get_actor_location()
+            res["lift_ride"] = {"f": f_, "sent": sent, "at": x["at"] if x else None, "floors": len(L["floors"]), "offs": offs,
+                                "outside_cm": round((q.x - h["mid"].x) * out.x + (q.y - h["mid"].y) * out.y), "z_over_roof": round(q.z - h["roof"], 1)}
+            conds["lift_out_of_housing"] = bool(sent) and x is not None and x["at"] == len(L["floors"]) - 1 and res["lift_ride"]["outside_cm"] > 100 and 75 < res["lift_ride"]["z_over_roof"] < 110
+        else: conds["lift_found"] = False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("roof25", not res["failed"], **res)
+
+
+def step_kiosk25():
+    """item 6: "the square's vendors' kiosks each carry a sign or label of what they sell". In Heaven every stand of the square (GetStalls18) its
+    board laid (kiosk25: its trade's own key) and drawn: the board's instance of its trade's mesh (SM_HV25_Kiosk_<KEY>) within 3 m of the stand,
+    its foot 195 cm or more over the ground and over everything the stand's design has; two stands pictured from 6 m before their counters, the
+    board's box where it projects read for its letters (the brightness step)"""
+    res = {"stands": []}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0)
+        d = hotel25()
+        st = [str(l).split("|") for l in g.get_stalls18()]
+        stands = [{"at": V(float(p[0]), float(p[1]), 0), "yaw": float(p[2]), "trade": int(p[3])} for p in st]
+        res["stands_n"] = len(stands); res["boards_n"] = len(d["kiosk"])
+        z0 = S.get_actor_location().z
+        bad = []
+        for s in stands:
+            key = KIOSK25[s["trade"]] if 0 <= s["trade"] < 12 else "?"
+            k = next((k for k in d["kiosk"] if dist2(k["at"], s["at"]) < 30), None)
+            inst = [p_ for p_ in ism_instances(f"SM_HV25_Kiosk_{key}") if dist2(p_, s["at"]) < 300]
+            v = {"trade": s["trade"], "key": key, "line": bool(k), "own_key": bool(k) and k["key"] == key, "ok_line": bool(k) and k["ok"], "instances": len(inst),
+                 "board_over_ground": round(inst[0].z - z0) if inst else None, "parts_top": round(k["top"]) if k else None}
+            v["ok"] = v["own_key"] and v["ok_line"] and len(inst) == 1 and v["board_over_ground"] >= 195 and v["board_over_ground"] >= (k["top"] + 5 if k else 0)
+            res["stands"].append(v)
+            if not v["ok"]: bad.append(v)
+        conds["every_stand_a_board"] = bool(stands) and not bad
+        # ---- two pictured, from 6 m before their counters
+        reads = []
+        for s in stands[:2]:
+            k = next((k for k in d["kiosk"] if dist2(k["at"], s["at"]) < 30), None)
+            if not k: continue
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            stand = V(s["at"].x + f_.x * 600.0, s["at"].y + f_.y * 600.0, 0)
+            put(stand, yaw=s["yaw"] + 180.0, z=0.0); stop21()
+            bz = k["board"].z + 18.0
+            pitch = math.degrees(math.atan2(bz - (z0 + 165.0), dist2(stand, k["board"])))
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=s["yaw"] + 180.0))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5)
+            bx = project25(V(k["board"].x, k["board"].y, bz), (0.05, 0.02))
+            p_ = yield from shot_file19(f"kiosk25_{k['key']}")
+            G["pawn"].set_actor_hidden_in_game(False)
+            if p_ and bx: reads.append({"key": k["key"], "board": png_measure(p_, {"b": bx})["b"]})
+        res["pictures"] = reads
+        conds["boards_read_in_pictures"] = len(reads) >= 1 and all(r_["board"][1] >= 8 for r_ in reads)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("kiosk25", not res["failed"], **res)
+
+
+def step_stop25():
+    """item 7: "stop signs red with STOP on both faces; the post stops at the sign's bottom instead of running through it". In Heaven every stop sign
+    of the streets (streets19's stopsign) the new piece (stop25 and its instance of SM_HV25_StopSign there), none of phase 19's left; up to three
+    measured by traces (complex: the faces' planes): across the sign's middle column 20 to 30 cm over and under its middle from 60 cm out, front
+    and back, the first thing met no further out than the face (1.6 cm: the old post stood 3 cm proud); under the sign (175 cm) the post met; over
+    it (272 cm) nothing. Two signs pictured front and back from 3.5 m (a camera of the test's own at the face's height), each face's boxes where
+    they project: its red band over the letters red (red over green and blue by 40), its letters' box brighter than the red band"""
+    res = {"signs": [], "pictures": []}; conds = {}; quiet(True); cam_on = False
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(1.0)
+        d = hotel25(); ss = streets19()["stopsigns"]
+        inst = ism_instances("SM_HV25_StopSign")
+        old = ism_instances("SM_HV_StopSign19")
+        res.update({"stopsigns": len(ss), "new_lines": len(d["stop"]), "new_instances": len(inst), "old_instances": len(old)})
+        miss = [(round(s["at"].x), round(s["at"].y)) for s in ss if not any(dist2(p_, s["at"]) < 10 for p_ in inst)]
+        res["missing"] = miss[:8]
+        conds["every_sign_new"] = bool(ss) and not miss and not old
+        z0 = S.get_actor_location().z
+        for s in d["stop"][:3]:
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            at = s["at"]; fz = z0 + 225.0
+            v = {"at": [round(at.x), round(at.y)], "face_cm": {}, "under": None, "over": None}
+            for side, sg in (("front", 1.0), ("back", -1.0)):
+                worst = -99.0
+                for dz in (-30.0, -20.0, 20.0, 30.0):
+                    a = V(at.x + f_.x * sg * 60.0, at.y + f_.y * sg * 60.0, fz + dz); b = V(at.x - f_.x * sg * 20.0, at.y - f_.y * sg * 20.0, fz + dz)
+                    hp = trace25(a, b)
+                    if hp is None: worst = 99.0; break
+                    worst = max(worst, ((hp.x - at.x) * f_.x + (hp.y - at.y) * f_.y) * sg)
+                v["face_cm"][side] = round(worst, 2)
+            hu = trace25(V(at.x + f_.x * 30, at.y + f_.y * 30, z0 + 175.0), V(at.x - f_.x * 30, at.y - f_.y * 30, z0 + 175.0))
+            v["under"] = round(abs((hu.x - at.x) * f_.x + (hu.y - at.y) * f_.y), 1) if hu else None
+            ho = trace25(V(at.x + f_.x * 30, at.y + f_.y * 30, z0 + 272.0), V(at.x - f_.x * 30, at.y - f_.y * 30, z0 + 272.0))
+            v["over"] = round(abs((ho.x - at.x) * f_.x + (ho.y - at.y) * f_.y), 1) if ho else None
+            v["ok"] = all(0.0 <= x <= 1.6 for x in v["face_cm"].values()) and v["under"] is not None and v["under"] <= 4.0 and v["over"] is None
+            res["signs"].append(v)
+        conds["post_ends_at_sign"] = bool(res["signs"]) and all(v["ok"] for v in res["signs"])
+        # ---- pictured, both faces
+        for s in d["stop"][:2]:
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0); at = s["at"]; fz = z0 + 225.0
+            for side, sg in (("front", 1.0), ("back", -1.0)):
+                cam = V(at.x + f_.x * sg * 350.0, at.y + f_.y * sg * 350.0, fz)
+                yaw = math.degrees(math.atan2(-f_.y * sg, -f_.x * sg))
+                put(V(cam.x + f_.x * sg * 300.0, cam.y + f_.y * sg * 300.0, 0), z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); cam_on = True
+                yield from rwait(1.5)
+                red_b = project25(V(at.x + f_.x * sg * 2, at.y + f_.y * sg * 2, fz + 26.0), (0.02, 0.008))
+                txt_b = project25(V(at.x + f_.x * sg * 2, at.y + f_.y * sg * 2, fz), (0.035, 0.012))
+                p_ = yield from shot_file19(f"stop25_{side}_{len(res['pictures'])}")
+                r_ = {"side": side, "boxes": bool(red_b and txt_b)}
+                if p_ and red_b and txt_b:
+                    rgb = png_rgb(p_, {"red": red_b, "txt": txt_b})
+                    r_["red"] = [round(x) for x in rgb["red"]]; r_["txt"] = [round(x) for x in rgb["txt"]]
+                    r_["red_ok"] = rgb["red"][0] > rgb["red"][1] + 40 and rgb["red"][0] > rgb["red"][2] + 40
+                    r_["letters_ok"] = sum(rgb["txt"]) > sum(rgb["red"]) + 60
+                res["pictures"].append(r_)
+        g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False); cam_on = False
+        conds["faces_red_with_stop"] = len(res["pictures"]) >= 2 and all(r_.get("red_ok") and r_.get("letters_ok") for r_ in res["pictures"])
+        conds["both_faces_pictured"] = {r_["side"] for r_ in res["pictures"] if r_.get("red_ok")} == {"front", "back"}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("stop25", not res["failed"], **res)
+
+
+STEPS.update({"hotel25": step_hotel25, "stairs25": step_stairs25, "roof25": step_roof25, "kiosk25": step_kiosk25, "stop25": step_stop25})
