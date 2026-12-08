@@ -69,7 +69,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			TArray<UPointLightComponent*> Ls; S->GetComponents<UPointLightComponent>(Ls);
 			for (UPointLightComponent* L : Ls)
 			{
-				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows || L->ComponentHasTag(RDForgeBuiltShadow16); Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
+				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows || (RDForgeShadow25On() && L->ComponentHasTag(RDForgeBuiltShadow16)); Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
 				TownLights16.Add(Tl);
 			}
 			TArray<UStaticMeshComponent*> Ms; S->GetComponents<UStaticMeshComponent>(Ms);
@@ -97,7 +97,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			const float D = FVector::Dist(L->GetComponentLocation(), Cam);
 			// (the list of 2026-12-07, PR 3: a forge light list 23 takes from shadows (RDList23e.cpp) stays without; one built to cast is known by
 			// its S1 tag, gathered while taken or not)
-			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f) && !L->ComponentHasTag(RDForgeTaken16);
+			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f) && !(RDForgeShadow25On() && L->ComponentHasTag(RDForgeTaken16));
 			if (bWant != L->CastShadows) L->SetCastShadows(bWant);
 			if (bWant) ++TownShadowing16;
 		}

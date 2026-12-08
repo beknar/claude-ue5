@@ -322,6 +322,8 @@ public:
 	/** the game time of its last step (-1 none yet); its engine ticks and heartbeats counted (tests) */
 	double SigLastT25 = -1.0;
 	int32 SigTicks25 = 0, SigBeats25 = 0, SigSubSteps25 = 0;
+	/** the game time its last walk ended, counted inside its steps (a heartbeat's catch-up ends a walk part way through the time it makes up) */
+	double SigArriveAt25 = -1.0;
 protected:
 	virtual void Tick(float Dt) override;
 private:

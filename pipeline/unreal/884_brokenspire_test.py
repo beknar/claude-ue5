@@ -18804,7 +18804,8 @@ def sig25_lines():
         out.append({"kind": SIG25_KINDS[int(q[0])] if 0 <= int(q[0]) < 7 else q[0], "name": q[1], "dist": float(q[2]), "screen": q[3] == "1", "hidden": q[4] == "1",
                     "mode": int(q[5]), "interval": float(q[6]), "act_on": int(q[7]), "act_i": float(q[8]), "cm_on": int(q[9]), "cm_i": float(q[10]),
                     "body_on": int(q[11]), "body_i": float(q[12]), "ticks": int(q[13]), "frames": int(q[14]), "beats": int(q[15]), "steps": int(q[16]),
-                    "sig": float(q[17]), "at": V(float(q[18]), float(q[19]), float(q[20])), "sub": int(q[21]), "budgeted": q[22] == "1"})
+                    "sig": float(q[17]), "at": V(float(q[18]), float(q[19]), float(q[20])), "sub": int(q[21]), "budgeted": q[22] == "1",
+                    "engine": int(q[23]) if len(q) > 23 else -1})
     return out
 
 
@@ -18926,8 +18927,8 @@ def sig25_core(res, heaven):
     # taken away for the step)
     sight_was = g.get_editor_property("town_guard_sight"); g.set_editor_property("town_guard_sight", 0.0)
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
-    pi = g.sig_pick_walker25(30.0, 70.0, True)
-    if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False)
+    pi = g.sig_pick_walker25(30.0, 70.0, True, [])
+    if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False, [])
     try:
         if pi >= 0:
             at = g.get_townsfolk(pi).get_actor_location()
@@ -18946,7 +18947,7 @@ def sig25_core(res, heaven):
             mm = [m for m in Lm if m["kind"] == "monster" and m["name"] == mo.get_name()]
             if mm:
                 m = mm[0]; mon["far"] = {"dist": round(m["dist"]), "screen": m["screen"], "mode": m["mode"], "act_i": m["act_i"], "cm_i": m["cm_i"], "act_on": m["act_on"], "ratio": sig25_ratio(m),
-                                         "ticks": m["ticks"], "frames": m["frames"], "game_s": round(mg_, 2)}
+                                         "ticks": m["ticks"], "frames": m["frames"], "game_s": round(mg_, 2), "engine_ticks": m["engine"]}
                 # (its ticks against its interval, one a frame at most: at the editor's few frames a second an interval of 0.3 s is near a frame)
                 want_ = min(m["frames"], mg_ / m["interval"]) if m["interval"] > 0 and m["frames"] > 0 else 0
                 mon["far"]["vs_interval"] = round(m["ticks"] / want_, 2) if want_ > 0 else None
@@ -18995,11 +18996,11 @@ def sig25_core(res, heaven):
 
 
 def sig25_walk_try(g, tried):
-    """one walker 30 to 70 m off (none tried before) out 12 m or more at its interval and back at full rate"""
+    """one walker 20 to 100 m off (none tried before) along the same way of 12 m or more twice from the same start: at its interval, then
+    at full rate (rd.SigFolk25 0); its arrival read inside its steps (SigArriveAt25), not when a heartbeat's catch-up is seen"""
     walk = {}
-    pi = g.sig_pick_walker25(30.0, 70.0, False)
-    if pi < 0 or pi in tried: pi = g.sig_pick_walker25(25.0, 100.0, False)
-    if pi in tried: pi = -1
+    pi = g.sig_pick_walker25(30.0, 70.0, False, [p for p in tried if p >= 0])
+    if pi < 0: pi = g.sig_pick_walker25(20.0, 100.0, False, [p for p in tried if p >= 0])
     tried.append(pi)
     if pi >= 0:
         t = g.get_townsfolk(pi); home = t.get_actor_location()
@@ -19013,7 +19014,9 @@ def sig25_walk_try(g, tried):
             w1 = yield from sig25_walk_once(t, to, 120.0)
             yield from rwait(1.0)
             sig25_cv("rd.SigFolk25", 0); g.apply_sig25(); yield from rwait(0.5)
-            w2 = yield from sig25_walk_once(t, home, 120.0)
+            # (the same way again from the same start: put back where it began, standing)
+            t.set_actor_location(home, False, True); yield from rwait(0.5)
+            w2 = yield from sig25_walk_once(t, to, 120.0)
             sig25_cv("rd.SigFolk25", 1); g.apply_sig25()
             walk = {"sig": w1, "full": w2}
             if w1 and w2 and w1.get("took") and w2.get("took"):
@@ -19125,18 +19128,26 @@ def step_pool25():
         res["rebuild"] = {"moved_bodies": p1["moved"][0] - p0["moved"][0], "reused_bodies": p1["reused"][0] - p0["reused"][0], "made_bodies": p1["made"][0] - p0["made"][0]}
         # ---- churn: warm-up, then counted
         sig25_cv("rd.CrowdStep24", 0.15)
-        def churn(sec):
+        def live():
+            p_ = pool25_state(); return [p_["made"][k] - p_["idle"][k] - p_["dropped"][k] for k in range(5)]
+        def churn(sec, peak):
+            # (the components out at once, sampled every second: a component made after the warm-up is one more than were ever out at once)
             t0 = time.time(); flip = 0
             while time.time() - t0 < sec:
                 g.force_crowd_hour24(7.0 if flip % 2 == 0 else 12.0); flip += 1
                 for kind in (2, 3):
                     try: g.force_shop_passer24(kind)
                     except Exception: pass
-                yield from rwait(6.0)
-        yield from churn(20.0)
+                for _ in range(6):
+                    yield from rwait(1.0)
+                    lv = live()
+                    for k in range(5): peak[k] = max(peak[k], lv[k])
+        peak_w = [0] * 5; peak_c = [0] * 5
+        yield from churn(20.0, peak_w)
         pw = pool25_state()
-        yield from churn(60.0)
+        yield from churn(60.0, peak_c)
         pe = pool25_state()
+        res["peak_out"] = {"warm": peak_w, "churn": peak_c}
         res["warm"] = pw; res["end"] = pe
         made = [pe["made"][k] - pw["made"][k] for k in range(5)]
         reused = [pe["reused"][k] - pw["reused"][k] for k in range(5)]
@@ -19145,8 +19156,9 @@ def step_pool25():
         cond(res, "pool", {"on": pe.get("on") == 1, "rebuild_moved": res["rebuild"]["moved_bodies"] > 0, "rebuild_reused": res["rebuild"]["reused_bodies"] > 0,
                            "bodies_reused": reused[0] > 0, "parts_reused": reused[1] > 0, "given_back": given[0] > 0,
                            "no_bodies_made": made[0] == 0, "no_parts_made": made[1] == 0, "no_texts_made": made[4] == 0,
-                           # (a passer's or cart's things: one more led horse or cart than the warm-up saw at once is made, then kept (s25b: 3 horses))
-                           "few_things_made": made[2] + made[3] <= 4})
+                           # (a passer's or cart's things: none made unless more were out at once than in the warm-up (x25a: 7 led horses for
+                           # riders forced every 6 s, each a minute on its way))
+                           "things_made_only_for_more_out": all(made[k] <= max(0, peak_c[k] - peak_w[k]) for k in (2, 3))})
         # ---- the reused ones look right, steady at noon
         sig25_cv("rd.CrowdStep24", 1.5); g.force_crowd_hour24(12.0)
         res["ready1"] = yield from crowd24_ready(counts.z, 90.0); yield from rwait(2.0)

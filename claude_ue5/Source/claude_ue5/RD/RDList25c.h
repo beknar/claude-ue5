@@ -51,6 +51,8 @@ public:
 	float Accum = 0.f; double LastBeat = -1.0; int32 Beats = 0;
 	/** the probe (tests): frames counted, the target's own ticks at the probe's start */
 	int32 ProbeFrames = 0, Ticks0 = 0, Steps = 0;
+	/** the probe: the engine's own interval ticks of its actor tick (its last interval tick's time seen to change), a frame at a time */
+	int32 EngineTicks = 0; double EngineLast = -1.0;
 	/** the square's kinds: where they are scored from (the square's middle) and how far its people spread from it */
 	FVector Center = FVector::ZeroVector; float Radius = 0.f;
 	/** a car: its body (drawn or not), its driver and riders (their ticks); a horse: its body and saddle */
@@ -95,3 +97,7 @@ bool RDPoolOn25();
 
 /** rd.Sig25 and rd.SigFolk25 on: the townsfolk's steps are this PR's (16d leaves their tick interval alone) */
 bool RDSigFolkOn25();
+
+/** rd.ForgeShadow25: the forge lights' shadows by the distance rule alone (RDList16d.cpp), list 23's pass only turning a taken one off (1),
+ *  or both passes as before (0) */
+bool RDForgeShadow25On();

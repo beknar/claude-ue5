@@ -67,6 +67,7 @@ namespace
 	TAutoConsoleVariable<float> CVarRDSigOff25(TEXT("rd.SigOff25"), 110.f, TEXT("Metres from the camera beyond which what is not drawn is not ticked (the town's far band, RDList16d.cpp's 110 m)"));
 	TAutoConsoleVariable<float> CVarRDSigCarOff25(TEXT("rd.SigCarOff25"), 70.f, TEXT("Metres beyond which a car's driver and riders are not ticked (the traffic hides them past 60 m)"));
 	TAutoConsoleVariable<float> CVarRDSigBeat25(TEXT("rd.SigBeat25"), 2.f, TEXT("Seconds between the heartbeats of a townsperson or square actor whose tick is off (their day goes on)"));
+	TAutoConsoleVariable<int32> CVarRDForgeShadow25(TEXT("rd.ForgeShadow25"), 1, TEXT("The forge lights' shadows by the town's distance rule alone, list 23's pass only turning a taken light off (1), or both passes setting them as before (0)"));
 	TAutoConsoleVariable<float> CVarRDSigCatch25(TEXT("rd.SigCatch25"), 30.f, TEXT("The most time (s) a townsperson's steps make up at once"));
 
 	const FName RDL25cKindNames[7] = { TEXT("Folk25"), TEXT("Crowd25"), TEXT("Square25"), TEXT("SquareLife25"), TEXT("Horse25"), TEXT("Monster25"), TEXT("Car25") };
@@ -94,6 +95,19 @@ namespace
 	}
 
 	bool RDL25cWorldOk(const UWorld* W) { return W && W->IsGameWorld() && !W->bIsTearingDown; }
+
+	/** drawn on the screen in the last quarter second: a primitive's on-screen render time, not its render time (which the shadow passes
+	 *  stamp: x25a's monster behind the camera, under the sky, read as drawn) */
+	bool RDL25cPrimOnScreen(const UPrimitiveComponent* P, double Now) { return P && P->IsRegistered() && P->GetLastRenderTimeOnScreen() >= Now - 0.25; }
+	bool RDL25cOnScreen(const AActor* A)
+	{
+		const UWorld* W = A ? A->GetWorld() : nullptr;
+		if (!W) return false;
+		const double Now = W->GetTimeSeconds();
+		bool bOn = false;
+		A->ForEachComponent<UPrimitiveComponent>(false, [&](const UPrimitiveComponent* P) { if (!bOn && RDL25cPrimOnScreen(P, Now)) bOn = true; });
+		return bOn;
+	}
 
 	ARDNpcPool25* RDL25cPool(UWorld* W, bool bMake)
 	{
@@ -293,6 +307,8 @@ void RDPoolAdopt25(AActor* Owner)
 	}
 }
 
+bool RDForgeShadow25On() { return CVarRDForgeShadow25.GetValueOnGameThread() != 0; }
+
 bool RDSigFolkOn25()
 {
 	return CVarRDSig25.GetValueOnGameThread() != 0 && CVarRDSigTick25.GetValueOnGameThread() != 0 && CVarRDSigFolk25.GetValueOnGameThread() != 0;
@@ -324,7 +340,9 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 	if (!bSig25 || !RDSigFolkOn25() || Gap <= FMath::Max(Frame * 1.5, 0.05))
 	{
 		const float S = bMine ? (float)Gap : Dt;
+		const bool bWalked = Path.Num() > 0 || Act == 2;
 		if (S > 0.f) TickStep25(S);
+		if (bWalked && Path.Num() == 0 && Act != 2) SigArriveAt25 = Now;
 		return;
 	}
 	// (the time passed, walked in steps: a step goes up to its next waypoint, and only the time it walked is counted; a waypoint reached costs
@@ -344,6 +362,7 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 		++SigSubSteps25;
 		if (!IsValid(this) || IsActorBeingDestroyed()) return;
 		float Used = C;
+		const bool bEnded = bWalk && Path.Num() == 0 && Act != 2;
 		if (bWalk)
 		{
 			const float Moved = FVector::Dist2D(L0, GetActorLocation());
@@ -353,6 +372,8 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 		}
 		// (nothing moved and nothing changed a few times over: it stands (a door ahead, a way held): the time is spent standing)
 		if (Used < 0.002f) { if (++Idle > 3) Used = C; } else Idle = 0;
+		// (its walk ended in this step: when, in the time made up, not when the catch-up is seen (a heartbeat's comes up to 2 s later))
+		if (bEnded) SigArriveAt25 = Now - Left + (bWalk ? Used : 0.f);
 		Left -= Used;
 	}
 }
@@ -388,8 +409,17 @@ void ARDDungeonGenerator::Tick25c(float Dt)
 	for (URDSig25* E : Sig25)
 	{
 		if (!E) continue;
-		if (bSigProbe25) ++E->ProbeFrames;
 		UObject* T = E->Target.Get();
+		if (bSigProbe25)
+		{
+			++E->ProbeFrames;
+			// (the engine's own: its actor tick's last interval tick, seen to change)
+			if (const AActor* A = Cast<AActor>(T))
+			{
+				const double Lt = A->PrimaryActorTick.GetLastTickGameTime();
+				if (Lt >= 0.0 && Lt != E->EngineLast) { if (E->EngineLast >= 0.0) ++E->EngineTicks; E->EngineLast = Lt; }
+			}
+		}
 		if (!T || E->Mode < 0) continue;
 		if (E->Mode == 2 && E->bOffByMe && Beats < 24)
 		{
@@ -417,7 +447,7 @@ void ARDDungeonGenerator::Tick25c(float Dt)
 	}
 	if (ARDTownsfolk* Wk = SigWalker25.Get(); Wk && SigWalkDone25 < 0.0)
 	{
-		if (!Wk->IsWalking()) SigWalkDone25 = Now;
+		if (!Wk->IsWalking()) SigWalkDone25 = Wk->SigArriveAt25 >= SigWalkAt25 ? Wk->SigArriveAt25 : Now;
 		else
 		{
 			const URDSig25* const* Ep = SigByTarget25.Find(FObjectKey(Wk));
@@ -523,7 +553,7 @@ void ARDDungeonGenerator::ApplySig25()
 			case ERDSig25::Crowd: case ERDSig25::SquareLife: case ERDSig25::Square:
 			{
 				const AActor* A = Cast<AActor>(T);
-				At = E->Center; bOn = A && A->WasRecentlyRendered(0.25f);
+				At = E->Center; bOn = RDL25cOnScreen(A);
 				const float D = FMath::Max(0.f, (float)FVector::Dist(V, At) - E->Radius);
 				E->Dist = D; E->bOnScreen = bOn; E->bHidden = false;
 				return (bOn ? 2e6f : 1e6f) - FMath::Min(D, 999999.f);
@@ -533,7 +563,7 @@ void ARDDungeonGenerator::ApplySig25()
 				const USceneComponent* C = Cast<USceneComponent>(T);
 				At = C ? C->GetComponentLocation() : FVector::ZeroVector;
 				const UPrimitiveComponent* Body = E->Parts.Num() > 0 ? E->Parts[0].Get() : nullptr;
-				bOn = Body && Body->WasRecentlyRendered(0.25f);
+				bOn = Body && Body->GetWorld() && RDL25cPrimOnScreen(Body, Body->GetWorld()->GetTimeSeconds());
 				bHid = !Body || !Body->IsVisible();
 				break;
 			}
@@ -541,14 +571,14 @@ void ARDDungeonGenerator::ApplySig25()
 			{
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
-				bOn = A && A->WasRecentlyRendered(0.25f); bHid = !A || A->IsHidden();
+				bOn = RDL25cOnScreen(A); bHid = !A || A->IsHidden();
 				break;
 			}
 			default:
 			{
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
-				bOn = A && A->WasRecentlyRendered(0.25f); bHid = !A || A->IsHidden();
+				bOn = RDL25cOnScreen(A); bHid = !A || A->IsHidden();
 				break;
 			}
 			}
@@ -622,6 +652,9 @@ void ARDDungeonGenerator::ApplySig25()
 		if (E->Dist >= OffAt && !E->bOnScreen) return 2;
 		const float T = FMath::Clamp((E->Dist - Near) / (Far - Near), 0.f, 1.f);
 		OutI = E->bOnScreen ? FMath::Lerp(1.f / 30.f, 0.1f, T) : FMath::Lerp(0.1f, 0.5f, T);
+		// (in steps of 1/30 s: every change of a tick's interval starts its cooldown again, and a walker's interval set anew every pass by
+		// a few centimetres of distance was pushed back over and over (x25a's monster: 0.72 of its interval's ticks))
+		OutI = FMath::Max(1.f / 30.f, FMath::RoundToFloat(OutI * 30.f) / 30.f);
 		return 1;
 	};
 	auto SetSkel = [](USkeletalMeshComponent* S, bool bOnTick, float I)
@@ -761,7 +794,7 @@ void ARDDungeonGenerator::ArmSigProbe25(bool bOn)
 	for (URDSig25* E : Sig25)
 	{
 		if (!E) continue;
-		E->ProbeFrames = 0; E->Beats = 0; E->Steps = 0;
+		E->ProbeFrames = 0; E->Beats = 0; E->Steps = 0; E->EngineTicks = 0; E->EngineLast = -1.0;
 		UObject* T = E->Target.Get();
 		if (const ARDTownsfolk* F = Cast<ARDTownsfolk>(T)) E->Ticks0 = F->SigTicks25;
 		else if (const ARDMonster* M = Cast<ARDMonster>(T)) E->Ticks0 = M->SigTicks25;
@@ -820,14 +853,14 @@ TArray<FString> ARDDungeonGenerator::GetSigLines25() const
 		}
 		if (Body) { BodyOn = Body->IsComponentTickEnabled() ? 1 : 0; BodyI = Body->PrimaryComponentTick.TickInterval; Budgeted = RDNpcBudgeted25(Body) ? 1 : 0; }
 		const USignificanceManager::FManagedObjectInfo* Info = Mgr ? Mgr->GetManagedObject(E) : nullptr;
-		Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%d|%d|%d|%.3f|%d|%.3f|%d|%.3f|%d|%.3f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d"),
+		Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%d|%d|%d|%.3f|%d|%.3f|%d|%.3f|%d|%.3f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d"),
 			(int32)E->Kind, A ? *A->GetName() : *T->GetName(), E->Dist, E->bOnScreen ? 1 : 0, E->bHidden ? 1 : 0, (int32)E->Mode, E->Interval, ActOn, ActI, CmOn, CmI,
-			BodyOn, BodyI, Ticks, E->ProbeFrames, E->Beats, E->Steps, Info ? Info->GetSignificance() : -1.f, At.X, At.Y, At.Z, Sub, Budgeted));
+			BodyOn, BodyI, Ticks, E->ProbeFrames, E->Beats, E->Steps, Info ? Info->GetSignificance() : -1.f, At.X, At.Y, At.Z, Sub, Budgeted, E->EngineTicks));
 	}
 	return Out;
 }
 
-int32 ARDDungeonGenerator::SigPickWalker25(float MinM, float MaxM, bool bBehind) const
+int32 ARDDungeonGenerator::SigPickWalker25(float MinM, float MaxM, bool bBehind, const TArray<int32>& Skip) const
 {
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC || !PC->PlayerCameraManager) return -1;
@@ -837,6 +870,7 @@ int32 ARDDungeonGenerator::SigPickWalker25(float MinM, float MaxM, bool bBehind)
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
 	{
 		const ARDTownsfolk* T = TownPeople[I];
+		if (Skip.Contains(I)) continue;
 		if (!IsValid(T) || T->bWork24 || T->bPave22 || T->bMilitia22 || T->bRoadWalker || T->GuardFoe.IsValid() || T->Path.Num() > 0 || T->Act != 0
 			|| T->bInBed || T->bSleeping || T->IsHidden() || !T->Section) continue;
 		const FVector L = T->GetActorLocation();

@@ -5682,8 +5682,8 @@ public:
 	 *  walked at>|<engine ticks>|<heartbeats>|<substeps>|<x>|<y>|<from the way's end cm>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetSigWalk25() const;
 	/** tests: a townsperson for the walk: at rest, of no special kind (no worker, pedestrian, militia, guard), not in bed, its distance to
-	 *  the camera between MinM and MaxM (and behind the camera when bBehind); -1 none */
-	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") int32 SigPickWalker25(float MinM, float MaxM, bool bBehind) const;
+	 *  the camera between MinM and MaxM (and behind the camera when bBehind), none of Skip (TownPeople indices); -1 none */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") int32 SigPickWalker25(float MinM, float MaxM, bool bBehind, const TArray<int32>& Skip) const;
 	/** tests: "<rd.Pool25>|<made: body,part,static,skel,text>|<reused ...>|<given ...>|<moved ...>|<dropped ...>|<idle ...>|<same mesh>|<cap bodies>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetPoolState25() const;
 	/** tests: a line a crowd member, "<id>|<body's uses (0 made for it)>|<steady (not fading)>|<slots not its look's>|<slots in a faded copy>|

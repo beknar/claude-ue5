@@ -28,6 +28,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
+#include "RD/RDList25c.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Kismet/GameplayStatics.h"
@@ -240,7 +241,13 @@ void ARDSection::Shimmer23Tick(float Now)
 			// (RDList16d.cpp, every 0.25 s); this pass set every untaken light built to cast back on every 0.5 s, whatever its distance. Here a
 			// taken light is only turned off and marked, and 16d leaves it off)
 			static const FName RDL23eTakenTag(TEXT("RDForgeTaken23"));
-			if (bTake) { L->ComponentTags.AddUnique(RDL23eTakenTag); if (L->CastShadows) L->SetCastShadows(false); }
+			if (!RDForgeShadow25On())          // (rd.ForgeShadow25 0: as list 23 made it)
+			{
+				L->ComponentTags.Remove(RDL23eTakenTag);
+				const bool bShadow = !bTake && RDL23eTagNum(L, TEXT("S"), 1.f) > 0.5f;
+				if (L->CastShadows != bShadow) L->SetCastShadows(bShadow);
+			}
+			else if (bTake) { L->ComponentTags.AddUnique(RDL23eTakenTag); if (L->CastShadows) L->SetCastShadows(false); }
 			else L->ComponentTags.Remove(RDL23eTakenTag);
 			if (bTake && FMath::Abs(Keep) < KINDA_SMALL_NUMBER) L->SetIntensity(F.Base);
 		}
