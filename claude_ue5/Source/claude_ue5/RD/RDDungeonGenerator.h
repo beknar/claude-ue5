@@ -1070,6 +1070,32 @@ public:
 	FVector Perf16From = FVector::ZeroVector, Perf16Last = FVector::ZeroVector, Perf16SecPos = FVector::ZeroVector;
 	float Perf16SecT = 0.f, Perf16Turned = -10.f;
 	FString Perf16Broken;
+	/** the list of 2026-12-07, PR 1 (RDList25a.cpp): the profile beside each -RDPerf place: "cpu25|..." (the threads, the cores, the town's
+	 *  systems on the game thread) and "gpu25|..." (the GPU's passes from ProfileGPU's captures where the build has them, draw calls,
+	 *  primitives, skeletal meshes drawn) lines; -RDTrace25=<dir> an Unreal Insights trace of each place's measure; -RDNoProfile25 none */
+	void Perf25Begin(const FString& File, const FString& Kind, const FString& Name, float Hour, bool bStandalone = false, float Seconds = 0.f);
+	void Perf25Frame();
+	/** the measure's end: the cpu25 lines written; the GPU's captures asked (bGpu) */
+	void Perf25End(bool bGpu);
+	/** true once the gpu25 lines are written (at once with no profile or no captures) */
+	bool Perf25GpuDone();
+	void Perf25Abort();
+	/** "perf25|run|..." once a leg: the build, the crowd's setting, what is hidden, whether ProfileGPU and the trace are there */
+	void Perf25RunLine(const FString& File);
+	void TickProfile25(float Dt);
+	TSharedPtr<struct FRDProfile25> Profile25;
+	/** the profile of the place she stands in, for Seconds, into File (884 perf25): the same lines as -RDPerf's; its state read by
+	 *  GetProfile25State ("idle", "measuring", "gpu", "done") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool StartProfile25(const FString& File, const FString& Kind, float Seconds);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetProfile25State() const;
+	/** rd.Hide25 (-RDHide25=townsfolk,workers,crowd,anim or a number): 1 the townsfolk hidden and not ticking, 2 the square's workers the
+	 *  same, 4 the crowd off (rd.Crowd24 0 while it is set), 8 the people's and crowd's skeletal meshes not ticking (their animation and
+	 *  bounds frozen, still drawn) */
+	void TickHide25();
+	bool bHide25Read = false, bCrowdOff25 = false;
+	int32 Hide25Applied = 0;
+	/** "<mask>|<people>|<hidden>|<drawn>|<ticking>|<tagged hidden>|<components off>|<crowd off>|<crowd skeletal ticking>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetHide25State() const;
 	/** the list of 2026-11-22's second phase (RDList16b.cpp): the loading cover over the game's view after a level opens, a fast travel, the map's
 	 *  teleport or a respawn, until the world round her is built and the textures streamed in (at most Cover16Cap s once it is built);
 	 *  rd.LoadingCover 0 turns it off (tests that picture the first seconds) */

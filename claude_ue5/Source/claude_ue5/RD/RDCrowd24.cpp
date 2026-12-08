@@ -23,6 +23,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "RD/RDList25a.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
 
 namespace
@@ -414,6 +415,7 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 // ------------------------------------------------------------------------------------------------ a frame
 void ARDCrowd24::Step(float Dt)
 {
+	RD_SYS25(CrowdStep);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	++Steps;
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
@@ -472,6 +474,7 @@ void ARDCrowd24::Step(float Dt)
 // ------------------------------------------------------------------------------------------------ the decisions (five times a second)
 void ARDCrowd24::Pass(float Now)
 {
+	RD_SYS25(CrowdPass);
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
 	++Passes;
@@ -610,6 +613,7 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 
 void ARDCrowd24::BandPass(float Now)
 {
+	RD_SYS25(CrowdBand);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!G || !S || !PC || !PC->PlayerCameraManager) return;

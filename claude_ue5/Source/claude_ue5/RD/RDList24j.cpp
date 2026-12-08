@@ -50,6 +50,7 @@
 #include "CollisionQueryParams.h"
 #include "WorldCollision.h"
 #include "UObject/UObjectIterator.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList24j, Log, All);
 
@@ -238,6 +239,7 @@ float ARDDungeonGenerator::ClutterShareNow24() const
 
 void ARDDungeonGenerator::TickSquareLife24(float Dt)
 {
+	RD_SYS25(SquareLife);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	const bool bAny = RDClutter24On() || RDAnimals24On() || RDSquareLifeSound24On();
 	const bool bWant = bAny && bTown && S && !S->IsBuilding() && S->TownSquare.Area() > 0;

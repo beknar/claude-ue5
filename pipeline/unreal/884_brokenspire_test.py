@@ -18499,3 +18499,160 @@ def step_react24h():
 
 
 STEPS.update({"react24": step_react24, "react24h": step_react24h})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 1: the profile
+PERF25_HIDE_KEYS = ("mask", "people", "hidden", "drawn", "ticking", "tagged", "comps_off", "crowd_off", "crowd_ticking")
+PERF25_PASSES = ("upscaler", "hair_skin", "skinning", "shadows", "lumen", "translucency", "base_nanite", "lights", "fog_sky", "post")
+
+
+def perf25_lines(path):
+    """a profile's lines: cpu25|, gpu25| and gpu25raw| keys of its one place, numbers where they read as numbers"""
+    out = {"cpu25": {}, "gpu25": {}, "gpu25raw": {}}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            p = line.rstrip("\n").split("|")
+            if len(p) >= 6 and p[0] in out:
+                v = "|".join(p[5:])
+                try: v = float(v)
+                except ValueError: pass
+                out[p[0]][p[4]] = v
+    return out
+
+
+def perf25_hide():
+    q = str(G["gen"].get_hide25_state()).split("|")
+    out = {}
+    for k, v in zip(PERF25_HIDE_KEYS, q):
+        try: out[k] = int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def step_perf25():
+    """the list of 2026-12-07, PR 1: "profile the game": Brokenspire's square at noon profiled 8 s (the same code as the package's -RDPerf
+    places, RDList25a.cpp): its cpu25 lines (the engine's thread times; the game, render, RHI and workers' threads' busy shares; the cores'
+    loads, one a core; the town's systems on the game thread, the crowd's pass inside its step, the town's tick inside the generator's) and
+    gpu25 lines (the GPU's frame, draw calls, primitives, skeletal meshes drawn; in the editor, a Development build, ProfileGPU's captures:
+    the passes adding up to the queues' totals, the base pass measured, none negative) come out with sane values; rd.Hide25 hides the
+    townsfolk and workers (none drawn, none ticking), freezes the skeletal meshes (the crowd's not ticking), turns the crowd off and puts all
+    back. Each false condition named in "failed" """
+    g = G["gen"]; res = {"failed": []}; failed = res["failed"]; quiet(True)
+    h_was = g.get_town_hour()
+
+    def need(name, cond):
+        if not cond: failed.append(name)
+
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        res["world"] = yield from crowd24_world()
+        need("the town's frame runs", res["world"].get("ok"))
+        g.set_town_hour(12.0)
+        sq = place("square")
+        need("a square to stand in", sq is not None)
+        if sq is not None:
+            put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        yield from rwait(5.0)
+        import tempfile
+        path = os.path.join(tempfile.gettempdir(), f"rd_perf25_{TAG}.txt")
+        if os.path.exists(path): os.remove(path)
+        started = g.start_profile25(path, "square", 8.0)
+        need("the profile started", started)
+        t0 = time.time(); state = ""
+        while started and time.time() - t0 < 120.0:
+            yield from rwait(0.5)
+            state = str(g.get_profile25_state())
+            if state.startswith("done"): break
+        res["state"] = state; res["profile_s"] = round(time.time() - t0, 1)
+        need("the profile finished", state.startswith("done"))
+        L = perf25_lines(path); c = L["cpu25"]; gp = L["gpu25"]
+        res["file"] = path; res["cpu25_n"] = len(c); res["gpu25_n"] = len(gp); res["gpu25raw_n"] = len(L["gpu25raw"])
+        res["cpu25"] = {k: v for k, v in c.items() if not k.startswith("thread:")}
+        res["threads_top"] = {k: v for k, v in c.items() if k.startswith("thread:")}
+        res["gpu25"] = gp
+        res["gpu25raw_top"] = dict(sorted(L["gpu25raw"].items(), key=lambda kv: -kv[1] if isinstance(kv[1], float) else 0)[:12])
+
+        def n(d, k, dflt=-1.0):
+            v = d.get(k)
+            return v if isinstance(v, float) else dflt
+
+        # ---- the CPU
+        need("cpu25 lines", len(c) >= 30)
+        need("frames counted", n(c, "frames") >= 20)
+        game = n(c, "game_ms")
+        need("the game thread's time", 0.0 < game < 1000.0)
+        need("the render thread's time", 0.0 < n(c, "render_ms") < 1000.0)
+        need("the game thread's busy share", 1.0 <= n(c, "thread_game") <= 101.0)
+        need("the render thread's busy share", 0.0 <= n(c, "thread_render") <= 101.0 * 4)
+        need("the task graph's workers found", n(c, "workers_n") >= 1.0)
+        need("the workers' share", 0.0 <= n(c, "workers_busy") <= 101.0 and n(c, "workers_busy") <= n(c, "workers_max") + 0.01)
+        cores = n(c, "cores")
+        need("the process's cores", 0.0 < n(c, "process_cores") <= cores + 0.5)
+        need("the game thread's share of the game", 0.0 < n(c, "game_share") <= 101.0)
+        loads = [float(x) for x in str(c.get("core_load", "")).split(",") if x.strip() not in ("", "unavailable")]
+        res["core_loads"] = loads
+        need("a load for each core", len(loads) == int(cores) and all(0.0 <= x <= 100.0 for x in loads))
+        need("the cores' mean between their least and most", n(c, "core_min") - 0.01 <= n(c, "core_mean") <= n(c, "core_max") + 0.01)
+        need("thread lines", len(res["threads_top"]) >= 3)
+        # ---- the town's systems on the game thread
+        need("the crowd stepped every frame", n(c, "sys:crowd.step:calls") >= 0.9)
+        need("the crowd's step timed", 0.0 < n(c, "sys:crowd.step") < max(game, 0.0) + 0.01)
+        need("the crowd's pass inside its step", 0.0 <= n(c, "sys:crowd.pass") <= n(c, "sys:crowd.step") + 0.01)
+        need("the crowd's bands inside its step", 0.0 <= n(c, "sys:crowd.band") <= n(c, "sys:crowd.step") + 0.01)
+        need("the townsfolk ticked", n(c, "sys:townsfolk:calls") > 0.0)
+        need("the town's tick inside the generator's", 0.0 < n(c, "sys:town.tick") <= n(c, "sys:gen.tick") + 0.01)
+        need("the square's life inside the generator's", 0.0 <= n(c, "sys:square.life") <= n(c, "sys:gen.tick") + 0.01)
+        need("the generator's tick within the game thread", n(c, "sys:gen.tick") < max(game, 0.0) + 0.01)
+        need("no traffic outside Heaven", n(c, "sys:traffic") <= 0.001)
+        # ---- the GPU
+        need("the GPU's frame", 0.0 < n(gp, "frame") < 1000.0)
+        need("draw calls", n(gp, "drawcalls") > 0.0)
+        need("primitives", n(gp, "primitives") > 0.0)
+        need("skeletal meshes drawn of those there", 0.0 < n(gp, "skel_drawn") <= n(gp, "skel_total"))
+        caps = n(gp, "captures", 0.0)
+        res["captures"] = caps
+        # (the editor is a Development build: ProfileGPU is there)
+        need("ProfileGPU captures in the editor", caps >= 1.0)
+        if caps >= 1.0:
+            tot = n(gp, "total_graphics", 0.0) + n(gp, "total_compute", 0.0)
+            parts = sum(n(gp, k, 0.0) for k in PERF25_PASSES) + n(gp, "other", 0.0)
+            res["passes_sum"] = round(parts, 3); res["queues_total"] = round(tot, 3)
+            need("the graphics queue's total", 0.0 < n(gp, "total_graphics") < 1000.0)
+            need("the passes add up to the queues", abs(parts - tot) <= 0.02 * tot + 0.05)
+            need("the base pass measured", n(gp, "base_nanite") > 0.0)
+            need("no pass negative", all(n(gp, k, 0.0) >= -0.01 for k in PERF25_PASSES))
+            need("the tree's nodes kept", len(L["gpu25raw"]) >= 5)
+        # ---- who is drawn (rd.Hide25)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 3"); yield from rwait(1.5)
+        h3 = perf25_hide(); res["hide_people"] = h3
+        need("people in the town", h3.get("people", 0) > 0)
+        need("the townsfolk and workers hidden", h3.get("hidden") == h3.get("people"))
+        need("none of them drawn", h3.get("drawn") == 0)
+        need("none of them ticking", h3.get("ticking") == 0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 8"); yield from rwait(1.5)
+        h8 = perf25_hide(); res["hide_anim"] = h8
+        need("the people shown again", h8.get("tagged") == 0 and h8.get("drawn", 0) > 0)
+        need("the people ticking again", h8.get("ticking", 0) > 0)
+        need("the skeletal meshes frozen", h8.get("comps_off", 0) > 0 and h8.get("crowd_ticking", -1) == 0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 4"); yield from rwait(1.5)
+        h4 = perf25_hide(); cs = crowd24_state(); res["hide_crowd"] = {"state": h4, "crowd_count": cs.get("count"), "crowd_why": cs.get("why")}
+        need("the crowd off", h4.get("crowd_off") == 1 and not cs.get("count"))
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 0"); yield from rwait(1.5)
+        h0 = perf25_hide(); res["hide_none"] = h0
+        need("all put back", h0.get("crowd_off") == 0 and h0.get("tagged") == 0 and h0.get("comps_off") == 0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 0")
+        g.set_town_hour(h_was)
+        quiet(False)
+    step_result("perf25", "error" not in res and not res["failed"], **res)
+
+
+STEPS.update({"perf25": step_perf25})
