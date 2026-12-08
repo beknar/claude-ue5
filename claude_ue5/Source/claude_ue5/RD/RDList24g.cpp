@@ -1097,8 +1097,15 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	}
 	for (const FRDShopCart24& C : Carts24)
 	{
-		const FVector Ap = C.Animal ? C.Animal->GetComponentLocation() : FVector::ZeroVector;
-		const FString An = G->ShopAnimals24.IsValidIndex(C.AnimalDef) ? G->ShopAnimals24[C.AnimalDef].Name.ToString() : FString(TEXT("-"));
+		FVector Ap = C.Animal ? C.Animal->GetComponentLocation() : FVector::ZeroVector;
+		FString An = G->ShopAnimals24.IsValidIndex(C.AnimalDef) ? G->ShopAnimals24[C.AnimalDef].Name.ToString() : FString(TEXT("-"));
+		// (the list of 2026-12-07, PR 6: a wagon's animal before it is its team, at the pair's middle where the horses stand now)
+		if (C.bWagon25)
+		{
+			FVector Sum = FVector::ZeroVector; int32 N = 0;
+			for (const USkeletalMeshComponent* H : C.Rig25.Horses) if (H) { Sum += H->GetComponentLocation(); ++N; }
+			if (N > 0) { Ap = Sum / N; An = N == 2 ? TEXT("HorsePair") : TEXT("Horse"); }
+		}
 		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s|%d"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
 			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder, C.Cleared));
 	}
