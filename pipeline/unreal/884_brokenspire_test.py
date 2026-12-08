@@ -18218,6 +18218,267 @@ def step_shoppers24h():
 STEPS.update({"shoppers24": step_shoppers24, "shoppers24h": step_shoppers24h})
 
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 6: the covered wagon
+def w25_v(q, i): return V(float(q[i]), float(q[i + 1]), float(q[i + 2]))
+
+
+def wagon25():
+    """GetWagon25Lines parsed: the count line, and each wagon's body, wheels, horses, driver, lines and boxes (RDList25e.cpp)"""
+    out = {"wagons": {}, "w": {}}
+    for l in G["gen"].get_wagon25_lines():
+        q = str(l).split("|")
+        if q[0] == "wagons":
+            out["wagons"] = {"made": q[1], "cvar": q[2], "want": q[3], "hold": q[4] if len(q) > 4 else "", "carts": q[5] if len(q) > 5 else "", "missing": q[6] if len(q) > 6 else ""}
+            continue
+        if len(q) < 2: continue
+        w = out["w"].setdefault(int(q[1]), {"wheels": {}, "horses": {}, "lines": {}, "boxes": {}})
+        if q[0] == "wagon":
+            w.update({"at": w25_v(q, 2), "yaw": float(q[5]), "steer": float(q[6]), "moving": q[7] == "1", "why": q[8], "moved": float(q[9]), "s": float(q[10]),
+                      "len": float(q[11]), "half_l": float(q[12]), "half_w": float(q[13]), "front": float(q[14]), "pushed": int(q[15]), "min_gap": float(q[16]),
+                      "intruders": int(q[17]), "speed_now": float(q[18]), "steer_max": float(q[19]), "speed": float(q[20])})
+        elif q[0] == "way":
+            w["way"] = w25_v(q, 2); w["way_yaw"] = math.degrees(math.atan2(float(q[6]), float(q[5])))
+        elif q[0] == "wheel":
+            w["wheels"][int(q[2])] = {"bone": q[3], "hub": w25_v(q, 4), "mark": w25_v(q, 7), "radius": float(q[10]), "roll": float(q[11])}
+        elif q[0] == "horse":
+            w["horses"][int(q[2])] = {"at": w25_v(q, 3), "yaw": float(q[6]), "clip": q[7], "t": float(q[8]), "rate": float(q[9]), "back": float(q[10]), "front": float(q[11]),
+                                      "half_w": float(q[12]), "height": float(q[13]), "bit_l": w25_v(q, 14), "collar": w25_v(q, 17)}
+        elif q[0] == "driver":
+            w["driver"] = {"look": q[2], "clip": q[3], "t": float(q[4]), "pelvis": w25_v(q, 5), "fist_l": w25_v(q, 8), "fist_r": w25_v(q, 11), "seat": w25_v(q, 14),
+                           "grip_l": w25_v(q, 17), "grip_r": w25_v(q, 20), "root": w25_v(q, 23), "pelvis_over_seat": float(q[26]), "scale": float(q[27])}
+        elif q[0] == "line":
+            w["lines"][int(q[2])] = {"shown": q[3] == "1", "a": w25_v(q, 4), "b": w25_v(q, 7)}
+        elif q[0] == "box":
+            w["boxes"][int(q[2])] = {"at": w25_v(q, 3), "ext": w25_v(q, 6), "yaw": float(q[9]), "on": q[10] == "1"}
+    return out
+
+
+def w25_d3(a, b): return math.dist((a.x, a.y, a.z), (b.x, b.y, b.z))
+
+
+def w25_local(p, at, yaw):
+    """a point's (along, across) from `at` in a frame turned by yaw (deg)"""
+    yr = math.radians(yaw); dx, dy = p.x - at.x, p.y - at.y
+    return dx * math.cos(yr) + dy * math.sin(yr), -dx * math.sin(yr) + dy * math.cos(yr)
+
+
+def w25_push(start, toward, sec=2.5):
+    """her put at start, pushed every frame toward a point for sec seconds: her places (each frame)"""
+    d = V(toward.x - start.x, toward.y - start.y, 0); n_ = math.hypot(d.x, d.y); d = V(d.x / n_, d.y / n_, 0)
+    put(V(start.x, start.y, 0), yaw=math.degrees(math.atan2(d.y, d.x)), z=start.z); stop21()
+    yield from rwait(0.4)
+    path = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        G["pawn"].add_movement_input(d, 1.0, False); yield
+        path.append(G["pawn"].get_actor_location())
+    stop21()
+    return path
+
+
+def step_wagon25():
+    """the list of 2026-12-07, PR 6: "create a covered wagon model driven by an NPC and pulled by two horses ... created in blender, textured,
+    rigged and animated, then imported into the game. whichever NPC is driving the covered wagon needs to have a sitting animation and one
+    that holds the reins" (wagon25.py, town_work_clips.py's Reins / ReinsDrive, 969 wagon, RDList25e.cpp): Brokenspire's square at 11:00, a
+    wagon forced along the main road and followed. It drives 10 m or more; each wheel's turn, read off its rim's mark against its hub where
+    the mesh's bones stand, comes to the distance its hub went over its radius (within 10 %, forward); the front axle steers (the front hubs'
+    line turned with the reported steer, within 2 degrees, 0.5 degrees or more at some time); two horses walk with it on their walk at its
+    pace (rate x the clip's speed within 15 % of its speed), staying beside it; the driver on ReinsDrive while it moves, her pelvis over the
+    bench's seat (13 cm, within 6) and within 15 cm of it across; no crowd member inside its box (the test's measure and the game's). Held: the
+    driver on Reins, her fists within 5 cm of the clip's designed grips, the reins from her fists (3 cm) to the bits; the horses on an idle;
+    she cannot walk into its body (from either side and from behind) or into either horse (pushed 2.5 s each). rd.Wagon25 0: the ox cart
+    again. A picture."""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False; conds = {}
+    WJ = json.load(open(os.path.join(os.path.dirname(OUT), "list25", "wagon25.json"), encoding="utf-8"))
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1); crowd24_cvar("rd.Wagon25", 1)
+        g.hold_wagon25(False)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        g.rebuild_crowd24()
+        counts = g.get_editor_property("crowd_counts24")
+        res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+        wd = g.get_editor_property("wagon25")
+        res["data"] = {"mesh": str(wd.get_editor_property("mesh").get_name()) if wd.get_editor_property("mesh") else None,
+                       "looks": len(wd.get_editor_property("driver_looks")), "collar_bone": str(wd.get_editor_property("collar_bone")), "bit_bone": str(wd.get_editor_property("bit_bone"))}
+        hd = g.get_editor_property("horse_def"); clip_speed = float(hd.get_editor_property("walk_clip_speed"))
+        made = False
+        for k in range(4):
+            made = bool(g.force_wagon25())
+            if made: break
+            yield from rwait(1.0)
+        res["made"] = made; res["counts"] = wagon25()["wagons"]
+        # ---- followed while it moves (her beside its way, 8 m ahead and 6 m aside: drawn, out of its way)
+        wid = None; first = None; samples = []; hub_prev = {}; ang_prev = {}; ang_sum = {}; hub_dist = {}; py_gap = 1e9; inside = []
+        steer_check = []; horse_rate = []; horse_off = {}; drive = {"n": 0, "clip_ok": 0, "pelvis_dz": [], "pelvis_across": [], "fist_cm": []}
+        t0 = time.time()
+        while made and time.time() - t0 < 45.0:
+            yield from rwait(0.1)
+            W_ = wagon25()["w"]
+            if wid is None and W_: wid = max(W_)
+            w = W_.get(wid)
+            if not w or "at" not in w:
+                if wid is not None and samples: break
+                continue
+            yr = math.radians(w["yaw"])
+            put(V(w["at"].x + math.cos(yr) * 900.0 - math.sin(yr) * 700.0, w["at"].y + math.sin(yr) * 900.0 + math.cos(yr) * 700.0, 0), yaw=w["yaw"] + 140.0, z=w["at"].z); stop21()
+            if first is None: first = w["at"]
+            samples.append({"moved": w["moved"], "steer": w["steer"], "moving": w["moving"]})
+            f = V(math.cos(yr), math.sin(yr), 0)
+            for k, wh in w["wheels"].items():
+                d = V(wh["mark"].x - wh["hub"].x, wh["mark"].y - wh["hub"].y, wh["mark"].z - wh["hub"].z)
+                a = math.atan2(d.x * f.x + d.y * f.y, d.z)
+                if k in ang_prev:
+                    da = (a - ang_prev[k] + math.pi) % (2 * math.pi) - math.pi
+                    ang_sum[k] = ang_sum.get(k, 0.0) + da; hub_dist[k] = hub_dist.get(k, 0.0) + dist2(wh["hub"], hub_prev[k])
+                ang_prev[k] = a; hub_prev[k] = wh["hub"]
+            # (the front axle's turn as its hubs stand: their line against the body's right)
+            if 0 in w["wheels"] and 1 in w["wheels"]:
+                a_, b_ = w["wheels"][0]["hub"], w["wheels"][1]["hub"]
+                ax = math.degrees(math.atan2(b_.y - a_.y, b_.x - a_.x)) - (w["yaw"] + 90.0)
+                ax = (ax + 180.0) % 360.0 - 180.0
+                steer_check.append(round(abs(ax - w["steer"]), 2))
+            for k, h in w["horses"].items():
+                al, ac = w25_local(h["at"], w["at"], w["yaw"])
+                horse_off.setdefault(k, []).append((round(al), round(ac)))
+                if w["moving"] and w["speed_now"] > 30.0: horse_rate.append({"clip": h["clip"], "pace": round(h["rate"] * clip_speed), "speed": round(w["speed"])})
+            dv = w.get("driver")
+            if dv and w["moving"]:
+                drive["n"] += 1; drive["clip_ok"] += "ReinsDrive" in dv["clip"]
+                drive["pelvis_dz"].append(round(dv["pelvis"].z - dv["seat"].z, 1)); drive["pelvis_across"].append(round(dist2(dv["pelvis"], dv["seat"]), 1))
+                drive["fist_cm"].append(round(max(w25_d3(dv["fist_l"], dv["grip_l"]), w25_d3(dv["fist_r"], dv["grip_r"])), 1))
+            # (the crowd against its box: the cart's own box (its middle on the way, the way's yaw, its half length and width))
+            if w["moved"] >= 100.0 and "way" in w:
+                c = {"at": w["way"], "yaw": w["way_yaw"], "half_l": w["half_l"], "half_w": w["half_w"]}
+                for m in crowd24_members() + shop24()["member"]:
+                    if m["fade"] < 0.5 or m.get("hidden"): continue
+                    gp, al, ac = shop24_box_gap(m["at"], c)
+                    py_gap = min(py_gap, gp)
+                    if gp <= 0.0: inside.append({"id": m.get("id"), "along": round(al), "across": round(ac)})
+            if w["moved"] >= 1500.0: break
+        last = (wagon25()["w"]).get(wid, {}) if wid is not None else {}
+        res["moved_cm"] = round(last.get("moved", samples[-1]["moved"] if samples else 0.0))
+        res["wheels"] = {}
+        for k in sorted(ang_sum):
+            R_ = float(WJ["wheels"][("fl", "fr", "rl", "rr")[k]]["radius_cm"]); want = hub_dist[k] / R_
+            res["wheels"][k] = {"turned_rad": round(ang_sum[k], 3), "hub_cm": round(hub_dist[k]), "want_rad": round(want, 3), "off": round(abs(ang_sum[k] - want) / max(want, 1e-3), 3)}
+        res["steer_max"] = round(last.get("steer_max", 0.0), 2); res["steer_vs_hubs_deg_max"] = max(steer_check) if steer_check else None
+        hr = [x for x in horse_rate if x["speed"] > 0]
+        res["horse_pace"] = hr[:4]; res["horse_off"] = {k: (v[0], v[-1]) for k, v in horse_off.items()}
+        drift = {k: max(math.hypot(a[0] - v[0][0], a[1] - v[0][1]) for a in v) for k, v in horse_off.items()}
+        res["horse_drift_cm"] = {k: round(x) for k, x in drift.items()}
+        res["drive"] = {k: (v if not isinstance(v, list) else ([min(v), max(v)] if v else [])) for k, v in drive.items()}
+        res["crowd"] = {"py_min_gap": round(py_gap, 1), "inside": inside[:6], "game_intruders": last.get("intruders"), "game_min_gap": last.get("min_gap"), "pushed": last.get("pushed")}
+        conds["made"] = made
+        conds["drove 10 m"] = res["moved_cm"] >= 1000
+        conds["four wheels read"] = len(res["wheels"]) == 4
+        conds["each wheel turned by its distance over its radius (10 %)"] = bool(res["wheels"]) and all(v["off"] <= 0.10 and v["turned_rad"] > 0 and v["hub_cm"] >= 500 for v in res["wheels"].values())
+        conds["the front axle steered (0.5 deg or more)"] = res["steer_max"] >= 0.5
+        conds["the front hubs' line turned with the steer (2 deg)"] = bool(steer_check) and max(steer_check) <= 2.0
+        conds["two horses"] = len(horse_off) == 2
+        conds["the horses on their walk"] = bool(hr) and all("Walk" in x["clip"] for x in hr)
+        conds["the horses at its pace (15 %)"] = bool(hr) and all(abs(x["pace"] - x["speed"]) <= 0.15 * x["speed"] for x in hr)
+        conds["the horses kept beside it (30 cm)"] = len(drift) == 2 and max(drift.values()) <= 30.0
+        conds["the driver driving on ReinsDrive"] = drive["n"] > 0 and drive["clip_ok"] == drive["n"]
+        conds["her pelvis over the seat (13 cm, within 6)"] = bool(drive["pelvis_dz"]) and all(abs(z - 13.3) <= 6.0 for z in drive["pelvis_dz"])
+        conds["her pelvis on the seat (15 cm across)"] = bool(drive["pelvis_across"]) and max(drive["pelvis_across"]) <= 15.0
+        conds["her fists at the lines while driving (12 cm)"] = bool(drive["fist_cm"]) and max(drive["fist_cm"]) <= 12.0
+        conds["no member inside its box (test)"] = not inside and py_gap > 0.0
+        conds["no member inside its box (game)"] = (last.get("intruders") or 0) == 0
+        # ---- held: the idle clips, the fists, the reins, then pushed at
+        g.hold_wagon25(True); yield from rwait(1.5)
+        w = wagon25()["w"].get(wid, {})
+        dv = w.get("driver") or {}
+        held = {"moving": w.get("moving"), "why": w.get("why"), "driver_clip": dv.get("clip"), "horse_clips": [h["clip"] for h in w.get("horses", {}).values()]}
+        if dv:
+            held["fist_l_cm"] = round(w25_d3(dv["fist_l"], dv["grip_l"]), 2); held["fist_r_cm"] = round(w25_d3(dv["fist_r"], dv["grip_r"]), 2)
+            ln = w.get("lines", {})
+            held["reins_from_fists_cm"] = [round(w25_d3(ln[k]["a"], dv["fist_l"] if k < 2 else dv["fist_r"]), 2) for k in range(4) if k in ln]
+            hs = w.get("horses", {})
+            held["rein_to_bit_cm"] = [round(w25_d3(ln[k]["b"], hs[k]["bit_l"]), 2) for k in (0, 1) if k in ln and k in hs]
+            held["reins_shown"] = [ln[k]["shown"] for k in range(4) if k in ln]
+            held["traces_shown"] = [ln[k]["shown"] for k in range(4, 8) if k in ln]
+        res["held"] = held
+        conds["held: it stands"] = w.get("moving") is False
+        conds["held: the driver on Reins"] = "Reins" in str(dv.get("clip")) and "ReinsDrive" not in str(dv.get("clip"))
+        conds["held: the horses off their walk"] = bool(held["horse_clips"]) and all("Walk" not in c for c in held["horse_clips"])
+        conds["held: her fists at the designed grips (5 cm)"] = bool(dv) and held["fist_l_cm"] <= 5.0 and held["fist_r_cm"] <= 5.0
+        conds["held: the reins from her fists (3 cm)"] = bool(held.get("reins_from_fists_cm")) and len(held["reins_from_fists_cm"]) == 4 and max(held["reins_from_fists_cm"]) <= 3.0
+        conds["held: the reins to the bits (3 cm)"] = bool(held.get("rein_to_bit_cm")) and max(held["rein_to_bit_cm"]) <= 3.0
+        conds["held: reins and traces shown"] = bool(held.get("reins_shown")) and all(held["reins_shown"]) and all(held.get("traces_shown", [False]))
+        # ---- pushed at: each side of the body, its back, each horse (her capsule must stay outside what is drawn: the wheels' hubs, the
+        # bed's back, each horse's flank)
+        pushes = {}
+        if w and "at" in w:
+            O, yaw = w["at"], w["yaw"]; yr = math.radians(yaw)
+            fw = V(math.cos(yr), math.sin(yr), 0); rt = V(-math.sin(yr), math.cos(yr), 0)
+            hub_half = max(abs(float(WJ["wheels"][k]["hub"][1])) for k in WJ["wheels"]) + 10.0
+            back = -float(WJ["size_cm"]["min"][0])
+            def P(al, ac): return V(O.x + fw.x * al + rt.x * ac, O.y + fw.y * al + rt.y * ac, O.z)
+            tries = {"right side": (P(0, 380), P(0, 0), "across", hub_half), "left side": (P(0, -380), P(0, 0), "across", hub_half),
+                     "back": (P(-back - 300, 0), P(0, 0), "along", back)}
+            for k, h in w.get("horses", {}).items():
+                hal, hac = w25_local(h["at"], O, yaw); s_ = 1.0 if hac > 0 else -1.0
+                tries[f"horse {k}"] = (P(hal, hac + s_ * 330), P(hal, hac), ("horse", k), h["half_w"])
+            for name, (a, b, kind, edge) in tries.items():
+                path = yield from w25_push(a, b)
+                if not path: pushes[name] = {"error": "no path"}; continue
+                if kind == "across": near = min(abs(w25_local(p, O, yaw)[1]) for p in path); travel = abs(w25_local(a, O, yaw)[1]) - near
+                elif kind == "along": near = -max(w25_local(p, O, yaw)[0] for p in path); travel = near * 0 + (abs(w25_local(a, O, yaw)[0]) - near)
+                else:
+                    hh = w["horses"][kind[1]]
+                    near = min(abs(w25_local(p, hh["at"], hh["yaw"])[1]) for p in path); travel = 330.0 - near
+                pushes[name] = {"nearest_cm": round(near), "edge_cm": round(edge), "walked_cm": round(travel)}
+        res["pushes"] = pushes
+        for name, p_ in pushes.items():
+            conds[f"she stops outside it: {name}"] = "nearest_cm" in p_ and p_["nearest_cm"] >= p_["edge_cm"] + 10
+            conds[f"she walked up to it: {name}"] = "walked_cm" in p_ and p_["walked_cm"] >= 120
+        conds["pushed at five places"] = len(pushes) == 5
+        # ---- a picture, held, from before it and to its side
+        if w and "at" in w:
+            O = w["at"]; yr = math.radians(w["yaw"])
+            look_at19(V(O.x + math.cos(yr) * 650.0 - math.sin(yr) * 650.0, O.y + math.sin(yr) * 650.0 + math.cos(yr) * 650.0, 0), V(O.x + math.cos(yr) * 150.0, O.y + math.sin(yr) * 150.0, O.z + 120.0), 0.0)
+            stop21(); yield from rwait(1.0)
+            shot_ = yield from shot_file19("wagon25"); res["shot"] = bool(shot_)
+            if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        g.hold_wagon25(False)
+        # ---- rd.Wagon25 0: the ox cart again
+        crowd24_cvar("rd.Wagon25", 0); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(0.5)
+        n0 = len(shop24()["cart"]); cart_made = False
+        for k in range(4):
+            cart_made = bool(g.force_shop_cart24())
+            if cart_made: break
+            yield from rwait(1.0)
+        carts = shop24()["cart"]
+        res["off"] = {"made": cart_made, "animals": [c["animal"] for c in carts], "wagons_after": res["counts"].get("made"), "lines": wagon25()["wagons"]}
+        conds["off: an ox cart made (an animal before it)"] = cart_made and any(c["animal"] != "-" for c in carts)
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res.setdefault("failed", []).append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        crowd24_cvar("rd.Wagon25", 1)
+        try: g.hold_wagon25(False)
+        except Exception: pass
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("wagon25", ok and "error" not in res, **res)
+
+
+STEPS.update({"wagon25": step_wagon25})
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 11: people reacting
 REACT24_STATE = ["on", "barks", "city", "lines_city", "lines_all", "asides", "bumps", "mutters", "mutters_shown", "pairs", "pair_lines", "barks_shown",
                  "barks_voiced", "barks_silent", "kids", "kids_made", "kid_chases", "kid_chase_her", "kid_run_off", "heads_now", "armed", "folk_near",

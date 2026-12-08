@@ -105,7 +105,14 @@ The list of 2026-12-05, PR 7 (shoppers and passers-through; imported by 963 clip
   LeadWalk   MM_Walk_Fwd's length: the walk's body exactly, the right fist out to her right and forward (LEAD_HAND: round a lead rope under
              a led horse's bit); lead_fist_root (the game puts the bit over it)
   Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
-  SourceArt/brokenspire/work_clips/shop24 only=SackCarry,LeadWalk writefbx"""
+  SourceArt/brokenspire/work_clips/shop24 only=SackCarry,LeadWalk writefbx
+The list of 2026-12-07, PR 6 (the covered wagon's driver; imported by 969 wagon), its own out_dir:
+  Reins      4.0 s: seated on the wagon's bench as at the table (the 45 cm seat, the feet on the footboard), both fists closed on a line
+             each over her thighs (REINS_FIST: 13 cm either side, 36 forward, 84 up), the lines running forward and 8 degrees down to the
+             team; a breath and a look round; socket_rein_hand_l / _r (the line through the fist, z toward the horses)
+  ReinsDrive 4.0 s: the same, the hands giving and taking with the team's walk (five times a loop) and the lines shaken once (1.0 to 1.6 s)
+  Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
+  SourceArt/list25/wagon25/driver only=Reins,ReinsDrive writefbx"""
 import json, math, os, sys
 import bpy
 import numpy as np
@@ -1910,6 +1917,66 @@ def make_sweep(B):
     return Ws, info, extra, summary, {"broom": (sk, L)}
 
 
+# ---- Reins, ReinsDrive (the list of 2026-12-07, PR 6: "whichever NPC is driving the covered wagon needs to have a sitting animation and
+# one that holds the reins"; wagon25.py's bench is 45 cm over its footboard, as SEAT_Z)
+REINS_LEN = 4.0
+REINS_FIST = (13.0, 36.0, 84.0)               # the right fist's hole (her right, forward, up; the left mirrored): over her thighs, the elbows bent
+REINS_DOWN = 8.0                              # the lines run forward and this far down to the horses' bits (deg)
+REINS_AXIS = (F * math.cos(math.radians(REINS_DOWN)) - U * math.sin(math.radians(REINS_DOWN))).normalized()
+
+
+def reins_grips(t, drive):
+    """each fist's hole at time t: still but for a breath (Reins); driving, the hands give and take with the team's walk (five times a loop)
+    and the lines are shaken once (1.0 to 1.6 s: up 7 cm, forward 5, down again)"""
+    sw = 2.0 * math.pi * t / REINS_LEN
+    if drive:
+        fwd = 2.0 * math.sin(5.0 * sw); up = 0.8 * math.sin(5.0 * sw + 1.0)
+        fl = bump(t, 1.0, 1.6, 0.25); fwd += 5.0 * fl; up += 7.0 * math.sin(math.pi * min(max((t - 1.0) / 0.6, 0.0), 1.0))
+    else:
+        fwd = 0.6 * math.sin(sw); up = 0.8 * math.sin(sw + 0.6)
+    return {s: from_her(REINS_FIST[0] * (1.0 if s == "r" else -1.0), REINS_FIST[1] + fwd, REINS_FIST[2] + up) for s in "rl"}
+
+
+def make_reins(B, drive):
+    """seated on the wagon's bench as at the table (the buttocks on the 45 cm seat, the feet on the footboard), both fists closed on a
+    line each before her over her thighs (REINS_FIST), the lines running forward and down; a breath and a look round (Reins), or the
+    hands giving with the team's walk and a shake of the lines (ReinsDrive)"""
+    P = B.poser
+    ensure_seat(B)
+    n = int(round(REINS_LEN * FPS))
+    hands = {}; hands.update(fingers("r", STIR_CURL, 0.7)); hands.update(fingers("l", STIR_CURL, 0.7))
+    def body(t):
+        sw = 2.0 * math.pi * t / REINS_LEN
+        lean = 7.0 + (1.5 * math.sin(5.0 * sw) if drive else 1.0 * math.sin(sw))
+        look = -3.0 + (2.0 * math.sin(2.0 * sw) if drive else 4.0 * math.sin(sw))
+        seat(B, B.seat_z, lean, look=look, twist=(0.0 if drive else 3.0 * math.sin(sw))); P.hands(hands)
+    poles = {s: C.D(s, 1.0, -0.4, -0.6) for s in "lr"}
+    tag = "reins_drive" if drive else "reins"
+    Ws, loc_m = two_fists(B, n, REINS_LEN, body, lambda t: reins_grips(t, drive), lambda t: REINS_AXIS, poles, tag)
+    W0 = Ws[0]; G0 = {s: W0[f"hand_{s}"] @ loc_m[s] for s in "rl"}
+    info = {"seat_z_cm": SEAT_Z, "pelvis_height_cm": round(B.seat_z, 1),
+            "fists_root": {s: {"her": rnd(her(G0[s])), "ue": ue(G0[s])} for s in "rl"},
+            "fist_designed_her": {s: list(REINS_FIST) if s == "r" else [-REINS_FIST[0], REINS_FIST[1], REINS_FIST[2]] for s in "rl"},
+            "line_way_her": rnd(her(REINS_AXIS), 3), "line_down_deg": REINS_DOWN,
+            "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1),
+            "note": "each line through its fist's hole (socket_rein_hand_<s>: z along the line toward the horses); the game draws the lines from there"}
+    for s in "rl": info[f"socket_rein_hand_{s}"] = socket(W0, f"hand_{s}", G0[s], REINS_AXIS, RT)
+    def extra(i, W, co):
+        g = reins_grips(i / FPS, drive)
+        r = {f"grip_{s}": ((W[f"hand_{s}"] @ loc_m[s]) - g[s]).length for s in "rl"}
+        r["fist_r"] = W["hand_r"] @ loc_m["r"]; r["fist_l"] = W["hand_l"] @ loc_m["l"]
+        sel = seat_sel(W, co); k = sel[int(np.argmin(co[sel, 2]))]; r["seat"] = Vector(co[k])
+        return r
+    def summary(rows):
+        Fr = np.array([her(r["fist_r"]) for r in rows]); Fl = np.array([her(r["fist_l"]) for r in rows])
+        return {"fists_off_their_place_cm_max": round(max(max(r["grip_r"], r["grip_l"]) for r in rows), 2),
+                "fist_r_moves_cm": round(float(np.linalg.norm(Fr - Fr[0], axis=1).max()), 2), "fist_l_moves_cm": round(float(np.linalg.norm(Fl - Fl[0], axis=1).max()), 2),
+                "seat_point_root": {"her": rnd(her(rows[0]["seat"])), "ue": ue(rows[0]["seat"]),
+                                    "z_range_cm": rnd((min(r["seat"].z for r in rows), max(r["seat"].z for r in rows))),
+                                    "note": "the buttocks' lowest skin: the bench under it"}}
+    return Ws, info, extra, summary, {"reins": loc_m}
+
+
 # ---------------------------------------------------------------- the list of 2026-12-05, PR 8: things happening in the squares
 CLAP_LEN, CLAP_AT, CLAP_OPEN, CLAP_RATE = 2.0, (0.0, 44.0, 121.0), 9.0, 2.0      # the palms' meeting point (her right, forward, up); half the gap open (cm); claps a second
 JUGGLE_LEN, JUGGLE_PERIOD, JUGGLE_HAND = 1.8, 0.9, (21.0, 40.0, 103.0)          # the right palm's rest point (the left mirrored)
@@ -2604,7 +2671,7 @@ def previews(B, clips, props):
         for o in made.values(): o.hide_render = True
         pr = props.get(name, {}); paths = []
         L = len(frames) - 1; picks = [0, L // 4, L // 2, (3 * L) // 4]
-        seated = name in ("SitDrink", "SitTalk", "Tend", "Drive", "Write", "Beg")
+        seated = name in ("SitDrink", "SitTalk", "Tend", "Drive", "Write", "Beg", "Reins", "ReinsDrive")
         for fi in picks:
             set_basis(B.arm, frames[fi]); W = world(B.arm)
             if "ladle" in pr:
@@ -2622,6 +2689,11 @@ def previews(B, clips, props):
                 c0, upw = pr["wheel"]
                 o = get("wheel", "ring", (WHEEL_R, 1.6), COLS["iron"]); o.matrix_world = frame_of(c0, upw.cross(RT).normalized() * -1.0, RT)
                 o = get("seat", "box", (50.0, 50.0, SEAT_Z), COLS["wood"]); o.matrix_world = Matrix.Translation(from_her(0.0, 0.0, SEAT_Z / 2))
+            if "reins" in pr:
+                lm = pr["reins"]
+                o = get("seat", "box", (50.0, 32.0, SEAT_Z), COLS["wood"]); o.matrix_world = Matrix.Translation(from_her(0.0, 0.0, SEAT_Z / 2))
+                for s in "rl":
+                    o = get(f"rein_{s}", "cyl", (0.7, -20.0, 160.0), COLS["red"]); o.matrix_world = frame_of(W[f"hand_{s}"] @ lm[s], REINS_AXIS, RT)
             if "weed" in pr:
                 o = get("weed", "ball", (3.0,), COLS["green"]); o.matrix_world = Matrix.Translation(pr["weed"])
             if "bowl" in pr:
@@ -2904,6 +2976,8 @@ def main():
         elif name == "Beg": Ws, info, extra, summ, pr = make_beg(B)
         elif name == "DrawWater": Ws, info, extra, summ, pr = make_draw(B)
         elif name == "Sweep": Ws, info, extra, summ, pr = make_sweep(B)
+        # (the list of 2026-12-07, PR 6: the wagon's driver)
+        elif name in ("Reins", "ReinsDrive"): Ws, info, extra, summ, pr = make_reins(B, name == "ReinsDrive")
         # (the list of 2026-12-05, PR 8's clips: the idle's body under the arms, but the pillory's)
         elif name in ("Clap", "Juggle", "Lute", "Breathe", "RingBell", "Throw"):
             L_ = {"Clap": CLAP_LEN, "Juggle": JUGGLE_LEN, "Lute": LUTE_LEN, "Breathe": BREATHE_LEN, "RingBell": BELL_LEN, "Throw": THROW_LEN}[name]
