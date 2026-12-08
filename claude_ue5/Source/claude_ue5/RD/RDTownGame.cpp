@@ -12,6 +12,7 @@
 #include "RD/RDTown.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDMistward.h"
+#include "RD/RDList25b.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -47,7 +48,8 @@ ARDTownsfolk::ARDTownsfolk()
 	Capsule->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	Capsule->SetCanEverAffectNavigation(false);
 	RootComponent = Capsule;
-	Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Body"));
+	// (the list of 2026-12-07, PR 2: a budgeted body (RDList25b.cpp), registered with the animation budget as it begins play)
+	Body = CreateDefaultSubobject<URDNpcMesh25>(TEXT("Body"));
 	Body->SetupAttachment(Capsule);
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Body->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -72,7 +74,7 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 	for (USkeletalMesh* P : D.Parts)
 	{
 		if (!P) { PartComps.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(Body);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -80,6 +82,7 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 		C->SetLeaderPoseComponent(Body);
 		PartComps.Add(C);
 	}
+	RDSetupNpc25(Body, ERDNpc25::Folk);
 	// (the list of 2026-12-01: its colourway, slot by slot)
 	for (const FRDMatSwap21& Sw : D.MaterialSwaps)
 	{

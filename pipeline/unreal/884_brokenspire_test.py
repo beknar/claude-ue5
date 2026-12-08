@@ -16347,7 +16347,10 @@ def crowd24_core(res, full):
     b0 = [m for m in M if m["band"] == 0]; b1 = [m for m in M if m["band"] == 1]; b2 = [m for m in M if m["band"] == 2]; b3 = [m for m in M if m["band"] == 3]
     res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
     res["near_ticking_full"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
-    res["middle_slower"] = sum(1 for m in b1 if m["ticking"] and m["interval"] > 0.03)
+    # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
+    # allocator slows it by its distance; anim25 measures its rate)
+    budget25 = unreal.SystemLibrary.get_console_variable_int_value("rd.AnimBudget25") == 1
+    res["middle_slower"] = sum(1 for m in b1 if m["ticking"] and (m["interval"] > 0.03 or budget25))
     res["far_frozen"] = sum(1 for m in b2 if not m["ticking"])
     res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"])
     res["very_far_instanced"] = sum(1 for m in b3 if m["inst"]); res["very_far_blocked_hidden"] = sum(1 for m in b3 if m["hidden"] and not m["inst"])
@@ -18499,3 +18502,269 @@ def step_react24h():
 
 
 STEPS.update({"react24": step_react24, "react24h": step_react24h})
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 2: animation and mesh settings
+ANIM25_STATE = ["budget", "budget_enabled", "budget_ms", "view_quality", "uro", "uro_dist", "fixed", "npc_shadow_m", "contact", "sun_contact",
+                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m"]
+ANIM25_BUDGET_MS = {0: 0.75, 1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0}          # (Config/DefaultScalability.ini's ViewDistanceQuality groups)
+
+
+def anim25_state():
+    out = {}
+    for k, v in zip(ANIM25_STATE, str(G["gen"].get_anim_state25()).split("|")):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def anim25_lines():
+    out = []
+    for l in G["gen"].get_anim_lines25():
+        q = str(l).split("|")
+        if len(q) < 31: continue
+        out.append({"kind": int(q[0]), "owner": q[1], "worker": q[2] == "1", "dist": float(q[3]), "budgeted": q[4] == "1", "driven": q[5] == "1",
+                    "rate": int(q[6]), "interp": q[7] == "1", "uro": q[8] == "1", "uro_rate": int(q[9]), "uro_eval": int(q[10]),
+                    "uro_thr": [float(x) for x in q[11].split(",")] if q[11] != "-" else [], "ticking": q[12] == "1", "interval": float(q[13]),
+                    "drawn": q[14] == "1", "shadow": q[15] == "1", "contact": q[16] == "1", "fixed": q[17] == "1",
+                    "box": [float(q[18]), float(q[19]), float(q[20])], "radius": float(q[21]), "clip": q[22], "sig": float(q[23]), "never": q[24] == "1",
+                    "parts": int(q[25]), "parts_on_box": int(q[26]), "frames": int(q[27]), "updates": int(q[28]), "vis_tick": int(q[29]), "hidden": q[30] == "1"})
+    return out
+
+
+def anim25_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def anim25_probe(sec):
+    """each body's clip time read every frame for sec seconds of real time: the frames it was drawn and those its clip moved on"""
+    g = G["gen"]; g.arm_anim_probe25(True)
+    yield from rwait(sec)
+    g.arm_anim_probe25(False)
+    return anim25_lines()
+
+
+def anim25_ratio(m): return m["updates"] / m["frames"] if m["frames"] > 0 else None
+
+
+def anim25_median(xs):
+    s = sorted(x for x in xs if x is not None); n = len(s)
+    return None if n == 0 else (s[n // 2] if n % 2 else 0.5 * (s[n // 2 - 1] + s[n // 2]))
+
+
+def anim25_rates(L, near_cm, far_cm, kinds):
+    """the update rate measured (clip moved on / frames drawn) of the bodies drawn 20 frames or more, near and far"""
+    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 20 and m["dist"] < near_cm and not m["hidden"]]
+    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 20 and m["dist"] > far_cm and not m["hidden"]]
+    return {"near_n": len(near), "far_n": len(far),
+            "near_min": round(min((anim25_ratio(m) for m in near), default=-1.0), 3), "near_median": anim25_median([anim25_ratio(m) for m in near]),
+            "far_median": anim25_median([anim25_ratio(m) for m in far]), "far_slowed": sum(1 for m in far if anim25_ratio(m) < 0.75),
+            "near_rates": sorted({m["rate"] for m in near}), "far_rates": sorted({m["rate"] for m in far}),
+            "near_uro_rates": sorted({m["uro_rate"] for m in near}), "far_uro_rates": sorted({m["uro_rate"] for m in far})}
+
+
+def anim25_bodies():
+    """every NPC body component of the world now: the townsfolk's (and workers') bodies, the crowd's members, the square's figures"""
+    out = []
+    i = 0
+    while True:
+        t = G["gen"].get_townsfolk(i)
+        if t is None: break
+        b = t.get_body24()
+        if b: out.append(("folk", b))
+        i += 1
+    for a_ in GS.get_all_actors_of_class(G["w"], unreal.RDCrowd24):
+        for c_ in a_.get_components_by_class(unreal.SkeletalMeshComponent):
+            if c_.component_has_tag("RDCrowd24"): out.append(("crowd", c_))
+    return out
+
+
+def anim25_inside(c, bones=("head", "hand_l", "hand_r", "foot_l", "foot_r")):
+    """the bones of a body that stand outside its bounds' box now (the box grown 1 cm)"""
+    o, e, _ = unreal.SystemLibrary.get_component_bounds(c)
+    out = []
+    for b in bones:
+        if not c.does_socket_exist(b): continue
+        p = c.get_socket_location(b)
+        if abs(p.x - o.x) > e.x + 1.0 or abs(p.y - o.y) > e.y + 1.0 or abs(p.z - o.z) > e.z + 1.0: out.append(b)
+    return out
+
+
+def anim25_core(res, heaven):
+    """the checks a city's square shares (see step_anim25); res filled in place, its false conditions in res["failed"]"""
+    g = G["gen"]
+    for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.Crowd24", 1), ("rd.React24", 1)):
+        anim25_cv(k, v)
+    g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False)
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    res["world_wait"] = yield from crowd24_world(300.0)
+    g.rebuild_crowd24()
+    counts = g.get_editor_property("crowd_counts24")
+    res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+    g.apply_anim25(); yield from rwait(1.5)
+    # ---- 1. the switches take: the budget on in the engine, its time from the graphics settings, the threaded update, the contact shadows
+    st = anim25_state(); res["state"] = st
+    want_ms = ANIM25_BUDGET_MS.get(st.get("view_quality"))
+    cond(res, "switches", {"budget_enabled": st.get("budget_enabled") == 1, "budget_ms_from_settings": want_ms is not None and abs(st.get("budget_ms", -1) - want_ms) < 0.01,
+                           "parallel_update": st.get("parallel_update") == 1, "parallel_eval": st.get("parallel_eval") == 1, "engine_mt": st.get("engine_mt") == 1,
+                           "sun_contact": (st.get("sun_contact") or 0) > 0, "bodies_listed": st.get("bodies", 0) > 0})
+    # ---- 2. every body budgeted and registered (the budget drives it), its parts on its box, URO thresholds ours where the budget does not drive
+    L = anim25_lines(); res["n_by_kind"] = {k: sum(1 for m in L if m["kind"] == i) for i, k in enumerate(("crowd", "folk", "fig"))}
+    res["workers"] = sum(1 for m in L if m["worker"])
+    bodies = anim25_bodies(); res["components"] = {"folk": sum(1 for k, _ in bodies if k == "folk"), "crowd": sum(1 for k, _ in bodies if k == "crowd")}
+    not_budgeted = [c.get_class().get_name() for _, c in bodies if not isinstance(c, unreal.RDNpcMesh25)]
+    not_driven = [m["owner"] for m in L if not m["driven"]]
+    res["not_budgeted"] = not_budgeted[:8]; res["not_driven"] = not_driven[:8]
+    cond(res, "budgeted", {"crowd_listed": res["n_by_kind"]["crowd"] > 0, "folk_listed": res["n_by_kind"]["folk"] > 0, "workers_listed": res["workers"] > 0,
+                           "every_component_budgeted": bodies != [] and not not_budgeted, "every_body_driven": L != [] and not not_driven,
+                           "every_townsperson_listed": res["n_by_kind"]["folk"] >= res["components"]["folk"]})
+    # ---- 3. the performers: forced, never skipped
+    ev = "musician" if heaven else "lute"
+    res["event_forced"] = bool(g.force_square_event24(unreal.Name(ev))); yield from rwait(2.0)
+    figs = [m for m in anim25_lines() if m["kind"] == 2]
+    res["figs"] = [{"never": m["never"], "sig": m["sig"], "driven": m["driven"], "vis_tick": m["vis_tick"]} for m in figs][:6]
+    cond(res, "figs", {"made": len(figs) > 0, "never_skipped": figs != [] and all(m["never"] and m["driven"] for m in figs)})
+    # ---- 4. near at full rate, far slower: from a corner of the square over it, the budget pressed (a.Budget.BudgetMs 0.1), 6 s measured
+    P = crowd24_points(); fr = P.get("free", [])
+    if fr:
+        cx = min(p.x for p in fr); cy = min(p.y for p in fr); far_ = V(max(p.x for p in fr), max(p.y for p in fr), 0)
+        look_at19(V(cx, cy, 0), far_, -6.0)
+    else: look_at19(V(sq.x - 1500.0, sq.y, 0), V(sq.x + 1500.0, sq.y, 0), -6.0)
+    stop21(); yield from rwait(1.5)
+    ms_was = st.get("budget_ms") or 1.0
+    anim25_cv("a.Budget.BudgetMs", 0.1); yield from rwait(2.0)
+    try:
+        Lb = yield from anim25_probe(6.0)
+    finally:
+        anim25_cv("a.Budget.BudgetMs", ms_was)
+    rb = anim25_rates(Lb, 1400.0, 2500.0, (0, 1)); res["budget_rates"] = rb
+    near_never = [m for m in Lb if m["kind"] in (0, 1) and m["dist"] < 1400.0]
+    cond(res, "budget_rates", {"near_read": rb["near_n"] > 0, "far_read": rb["far_n"] > 0, "near_full_rate": rb["near_n"] > 0 and rb["near_min"] >= 0.85,
+                               "near_never_skipped": near_never != [] and all(m["never"] for m in near_never), "far_slower": rb["far_slowed"] > 0,
+                               "far_below_near": rb["far_median"] is not None and rb["near_median"] is not None and rb["far_median"] < rb["near_median"] - 0.1})
+    # (the crowd's bands under the budget: the middle band ticks with no interval of its own, the far band frozen)
+    M = crowd24_members()
+    res["crowd_bands_budget"] = {"middle": sum(1 for m in M if m["band"] == 1), "middle_interval_0": sum(1 for m in M if m["band"] == 1 and m["interval"] < 0.001),
+                                 "far": sum(1 for m in M if m["band"] == 2), "far_frozen": sum(1 for m in M if m["band"] == 2 and not m["ticking"])}
+    cb_ = res["crowd_bands_budget"]
+    cond(res, "bands_budget", {"middle_no_interval": cb_["middle"] == cb_["middle_interval_0"], "far_frozen": cb_["far"] == cb_["far_frozen"]})
+    # ---- 5. the budget off: URO with our distance factors; the townsfolk near at full rate, far slower; the crowd's middle band its own interval again
+    anim25_cv("rd.AnimBudget25", 0); g.apply_anim25(); yield from rwait(2.0); g.apply_anim25(); yield from rwait(1.0)
+    Lu = yield from anim25_probe(6.0)
+    want_thr = [round(2 * 0.889 * 100.0 / (15.0 * 100.0 * f), 3) for f in (1, 2, 4)]
+    folk_u = [m for m in Lu if m["kind"] == 1]
+    ru = anim25_rates(Lu, 1400.0, 2500.0, (1,)); res["uro_rates"] = ru
+    M = crowd24_members()
+    mid = [m for m in M if m["band"] == 1]
+    res["uro"] = {"driven": sum(1 for m in Lu if m["driven"]), "folk_uro_on": sum(1 for m in folk_u if m["uro"]), "folk": len(folk_u),
+                  "thresholds_seen": sorted({tuple(round(x, 3) for x in m["uro_thr"]) for m in folk_u})[:3], "want": want_thr,
+                  "crowd_middle": len(mid), "crowd_middle_interval": sum(1 for m in mid if m["interval"] > 0.03)}
+    u = res["uro"]
+    cond(res, "uro", {"none_driven": u["driven"] == 0, "folk_uro_on": u["folk"] > 0 and u["folk_uro_on"] == u["folk"],
+                      "folk_thresholds_ours": folk_u != [] and all([round(x, 3) for x in m["uro_thr"]] == want_thr for m in folk_u if m["uro_thr"]),
+                      "near_full_rate": ru["near_n"] > 0 and ru["near_min"] >= 0.85,
+                      "far_slower": ru["far_n"] == 0 or ru["far_slowed"] > 0, "far_read": ru["far_n"] > 0,
+                      "crowd_middle_own_interval": u["crowd_middle"] == u["crowd_middle_interval"]})
+    anim25_cv("rd.AnimBudget25", 1); g.apply_anim25(); yield from rwait(2.0); g.apply_anim25(); yield from rwait(0.5)
+    L2 = anim25_lines()
+    cond(res, "budget_back", {"driven_again": L2 != [] and all(m["driven"] for m in L2)})
+    # ---- 6. fixed bounds: every body with a measured box draws on it (970 bounds), its head, hands and feet inside it now; off and on again
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.5)
+    L = anim25_lines()
+    fixed = [m for m in L if m["fixed"]]
+    outside = []
+    for k_, c_ in anim25_bodies():
+        try:
+            # (drawn in the last half second: a body not drawn is not posed (OnlyTickPoseWhenRendered) and can stand in its reference pose)
+            if not c_.get_editor_property("fixed_on25") or not c_.is_visible() or not c_.was_recently_rendered(0.5): continue
+        except Exception:
+            continue
+        o_ = anim25_inside(c_)
+        if o_: outside.append({"kind": k_, "owner": c_.get_owner().get_name(), "bones": o_})
+    anim25_cv("rd.FixedBounds25", 0); g.apply_anim25(); yield from rwait(0.5)
+    n_off = sum(1 for m in anim25_lines() if m["fixed"])
+    anim25_cv("rd.FixedBounds25", 1); g.apply_anim25(); yield from rwait(0.5)
+    n_on = sum(1 for m in anim25_lines() if m["fixed"])
+    res["fixed"] = {"boxes": st.get("boxes"), "bodies": len(L), "on_box": len(fixed), "outside": outside[:8], "outside_n": len(outside), "off": n_off, "on_again": n_on,
+                    "parts_on_box": sum(m["parts_on_box"] for m in fixed), "parts": sum(m["parts"] for m in fixed),
+                    "box_sizes_sample": [m["box"] for m in fixed[:4]]}
+    fx = res["fixed"]
+    if not fx["boxes"]: res["fixed_why"] = "no boxes on the generator: run 970_perf25.py bounds"
+    cond(res, "fixed", {"boxes_measured": (fx["boxes"] or 0) > 0, "bodies_on_box": fx["on_box"] > 0, "bones_inside": fx["outside_n"] == 0,
+                        "switch_off": fx["off"] == 0, "switch_on": fx["on_again"] > 0, "parts_follow": fx["parts_on_box"] == fx["parts"]})
+    # ---- 7. shadows by distance: townsfolk and workers past 25 m (27 with its margin) cast none, near ones cast and cast contact shadows; the crowd
+    # keeps its nearest 10; rd.NpcShadow25 0 gives every one its shadow back
+    folk = [m for m in anim25_lines() if m["kind"] == 1 and not m["hidden"]]
+    near_ = [m for m in folk if m["dist"] < 2400.0]; far_s = [m for m in folk if m["dist"] > 2800.0]
+    res["shadows"] = {"near": len(near_), "near_cast": sum(1 for m in near_ if m["shadow"]), "near_contact": sum(1 for m in near_ if m["contact"]),
+                      "far": len(far_s), "far_cast": sum(1 for m in far_s if m["shadow"]), "crowd_shadows": crowd24_state().get("shadows")}
+    anim25_cv("rd.NpcShadow25", 0); g.apply_anim25(); yield from rwait(0.5)
+    res["shadows"]["far_cast_with_0"] = sum(1 for m in anim25_lines() if m["kind"] == 1 and m["dist"] > 2800.0 and m["shadow"])
+    anim25_cv("rd.NpcShadow25", 25); g.apply_anim25(); yield from rwait(0.5)
+    sh = res["shadows"]
+    cond(res, "shadows", {"near_read": sh["near"] > 0, "far_read": sh["far"] > 0, "near_cast": sh["near"] == sh["near_cast"], "near_contact": sh["near"] == sh["near_contact"],
+                          "far_none": sh["far_cast"] == 0, "switch_back": sh["far"] == 0 or sh["far_cast_with_0"] == sh["far"],
+                          "crowd_10": (sh["crowd_shadows"] or 0) <= 10})
+    # ---- 8. no head turn or fade broke: armed 3 m from the most crowded spot, the members drawn within 6 m turn their heads (read off their
+    # pose); the crowd made again fades in (a fade between 0 and 1 seen) and every steady member back in its own materials
+    heads = {}
+    ms = [m for m in react24()["member"] if m["kind"] <= 1 and m["fade"] >= 0.99]
+    if ms:
+        best = max(ms, key=lambda m: sum(1 for o in ms if dist2(o["at"], m["at"]) < 500.0))
+        at = V(best["at"].x + 300.0, best["at"].y, 0)
+        for k in range(8):
+            a_ = math.radians(k * 45.0); q_ = V(best["at"].x + math.cos(a_) * 300.0, best["at"].y + math.sin(a_) * 300.0, 0)
+            if str(g.crowd_point_why24(V(q_.x, q_.y, sq.z), 40.0)) == "": at = q_; break
+        put(at, yaw=math.degrees(math.atan2(best["at"].y - at.y, best["at"].x - at.x)), z=0.0); stop21()
+        anim25_cv("rd.React24Armed", 1); yield from rwait(2.5)
+        her = G["pawn"].get_actor_location()
+        near_m = [m for m in react24()["member"] if m["kind"] <= 1 and m["fade"] >= 0.99 and m["drawn"] and dist2(m["at"], her) < 600.0]
+        heads = {"read": len(near_m), "turned": sum(1 for m in near_m if abs(m["head_measured"]) >= 10.0), "wanted": sum(1 for m in near_m if abs(m["head_want"]) >= 10.0)}
+        anim25_cv("rd.React24Armed", -1)
+    res["heads"] = heads
+    g.rebuild_crowd24(); fade_seen = 0; t0 = time.time()
+    while time.time() - t0 < 4.0:
+        yield from rwait(0.25)
+        fade_seen += sum(1 for m in crowd24_members() if 0.02 < m["fade"] < 0.98)
+    ready = yield from crowd24_ready(counts.y, 40.0); yield from rwait(1.0)
+    res["fade"] = {"between_seen": fade_seen, "settled": ready.get("ok"), "faded_steady": crowd24_state().get("faded_steady")}
+    cond(res, "react", {"heads_read": heads.get("read", 0) > 0, "heads_turned": heads.get("turned", 0) >= 1 and heads.get("turned", 0) >= min(2, heads.get("wanted", 0)),
+                        "fade_in_seen": fade_seen > 0, "fade_settled": bool(ready.get("ok")), "no_faded_copy_left": res["fade"]["faded_steady"] == 0})
+    shot_ = yield from shot_file19("anim25" + ("h" if heaven else "")); res["shot"] = bool(shot_)
+    return not res.get("failed")
+
+
+def anim25_step(name, city):
+    """the list of 2026-12-07, PR 2 (RD/RDList25b.cpp: rd.AnimBudget25, rd.URO25, rd.FixedBounds25, rd.NpcShadow25, rd.Contact25): the square at
+    noon at Medium: the switches take (a.Budget.Enabled 1, a.Budget.BudgetMs the graphics settings' (Config/DefaultScalability.ini), the
+    threaded update on, the sun's contact shadows); every NPC body (the crowd's members, the townsfolk, the workers) of the budgeted class and
+    driven by the budget, the performers (an event forced) never skipped; from a corner of the square, the budget pressed (a.Budget.BudgetMs
+    0.1), the clip times read every frame for 6 s: the near ones (under 14 m) moved on every frame they were drawn and are never skipped, the
+    far ones (past 25 m) slower; the crowd's middle band with no tick interval of its own under the budget and its own without; the budget off:
+    URO's distance factors ours, near at full rate and far slower, and on again; fixed bounds: bodies on their measured boxes (970 bounds), their
+    head, hands and feet inside their bounds, off and on; shadows: townsfolk past 27 m none, near ones with shadows and contact shadows, the
+    crowd's 10; the heads of the crowd turning to her armed, the crowd faded in and none left in faded copies; a picture"""
+    g = G["gen"]; res = {"city": city}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) < 2 or st[1] not in ((city, "") if city == "Brokenspire" else (city,)):
+            yield from to_town(city); refresh(); g = G["gen"]
+        ok = yield from anim25_core(res, city == "Heaven")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.React24Armed", -1)):
+            anim25_cv(k, v)
+        try:
+            g.arm_anim_probe25(False); g.apply_anim25()
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result(name, ok and "error" not in res, **res)
+
+
+STEPS.update({"anim25": lambda: anim25_step("anim25", "Brokenspire"), "anim25h": lambda: anim25_step("anim25h", "Heaven")})

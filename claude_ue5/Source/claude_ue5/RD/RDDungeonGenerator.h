@@ -26,6 +26,7 @@
 #include "RDFace.h"
 #include "RDWild.h"
 #include "RDList22.h"
+#include "RDList25b.h"
 #include "RDDungeonGenerator.generated.h"
 
 class ARDSection;
@@ -5616,6 +5617,26 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdPoints24() const;
 	/** tests: this frame's times, "<game thread ms>|<render thread ms>|<rhi ms>|<gpu ms>|<frame ms>" (stat unit's numbers) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetFrameTimes24() const;
+
+	// ---- the list of 2026-12-07, PR 2 (RDList25b.h, RDList25b.cpp): the NPC bodies' animation and mesh settings (rd.AnimBudget25, rd.URO25,
+	// rd.FixedBounds25, rd.NpcShadow25, rd.Contact25)
+	/** 970 bounds: the NPC bodies' boxes over their clips (a body with none keeps the engine's bounds) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDNpcBounds25> NpcBounds25;
+	/** every NPC body's rules set from the switches and the camera (four times a second; the probe every frame), from the town's tick */
+	void Tick25b(float Dt);
+	/** tests: "<rd.AnimBudget25>|<a.Budget.Enabled>|<a.Budget.BudgetMs>|<view distance quality>|<rd.URO25>|<rd.URODist25>|<rd.FixedBounds25>|
+	 *  <rd.NpcShadow25>|<rd.Contact25>|<the sun's contact length>|<a.ParallelAnimUpdate>|<a.ParallelAnimEvaluation>|<a.ForceParallelAnimUpdate>|
+	 *  <the engine allows threaded update>|<bodies listed>|<boxes in the table>|<passes>|<probe on>|<probe frames>|<rd.AnimNear25 m>|<rd.AnimFar25 m>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetAnimState25() const;
+	/** tests: a line an NPC body of this world, "<kind 0 crowd 1 folk 2 fig>|<owner>|<worker 0/1>|<dist to the camera cm>|<budgeted class>|
+	 *  <driven by the budget>|<budget tick rate>|<interpolating>|<URO on>|<URO update rate>|<URO evaluation rate>|<URO thresholds, comma>|<tick on>|
+	 *  <tick interval>|<rendered within 0.5 s>|<casts shadow>|<casts contact shadow>|<fixed box on>|<box x>|<y>|<z>|<bounds radius>|<clip>|
+	 *  <significance pushed>|<never skipped>|<parts>|<parts on its box>|<probe frames drawn>|<probe updates drawn>|<visibility tick option>|<hidden>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimLines25() const;
+	/** tests: the probe (each body's clip time read every frame: the frames it was drawn and those its clip moved on) cleared and started, or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmAnimProbe25(bool bOn);
+	/** tests: every rule set again now (after a switch: the crowd's bands applied again) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ApplyAnim25();
 
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): work in sight in every city's square
 	/** the square's places of work laid and their workers spawned (after the town's life, before the beds' second pass); none with rd.Work24 0 */

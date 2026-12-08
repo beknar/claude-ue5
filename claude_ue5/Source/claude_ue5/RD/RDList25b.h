@@ -1,0 +1,62 @@
+// The user's list of 2026-12-07 (docs/improvements25.txt; the plan docs/improvements25_plan.md), PR 2: animation and mesh settings for the
+// towns' people (RDList25b.cpp). Every NPC body of the towns (the squares' crowd, the townsfolk and the squares' workers, the square's
+// performers) is a URDNpcMesh25: a skinned mesh of the AnimationBudgetAllocator plugin's budgeted kind, registered with the world's
+// allocator as it begins play (its parts (clothes, heads, hair on its pose) are the same class, never registered: they follow the body's
+// pose and take its bounds). Each item is a switch of its own, so it can be measured with and without:
+//   rd.AnimBudget25  the animation budget allocator (a.Budget.Enabled follows it; a.Budget.BudgetMs from the scalability groups'
+//                    ViewDistanceQuality, Config/DefaultScalability.ini); the nearest at full rate (never skipped), the rest by distance
+//   rd.URO25         update-rate optimisation's distance factors from rd.URODist25 and interpolation of skipped frames, where the budget does
+//                    not drive a body (with the budget on the engine turns URO off for a registered body: the allocator replaces it)
+//   rd.FixedBounds25 a body's bounds a box measured on its clips (970 bounds: the generator's NpcBounds25), not its physics bodies each frame
+//   rd.NpcShadow25   townsfolk and workers past this many metres cast no dynamic shadow (0: always cast); rd.Contact25 the sun's contact shadows
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SkeletalMeshComponentBudgeted.h"
+#include "RDList25b.generated.h"
+
+class USkeletalMesh;
+class UAnimationAsset;
+class ARDDungeonGenerator;
+
+/** 970 bounds: a body's box over a clip (Clip none: over every clip measured), in the mesh's own space (unscaled), its parts in it */
+USTRUCT(BlueprintType)
+struct FRDNpcBounds25
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<USkeletalMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Clip = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector Min = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector Max = FVector::ZeroVector;
+	/** the poses measured */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Samples = 0;
+};
+
+/** what an NPC body is (the rules differ a little) */
+enum class ERDNpc25 : uint8 { Crowd = 0, Folk = 1, Fig = 2 };
+
+/** an NPC's skinned body (or one of its parts): budgeted, its bounds a measured box while one is set */
+UCLASS()
+class CLAUDE_UE5_API URDNpcMesh25 : public USkeletalMeshComponentBudgeted
+{
+	GENERATED_BODY()
+public:
+	URDNpcMesh25(const FObjectInitializer& ObjectInitializer);
+	virtual FBoxSphereBounds CalcBounds(const FTransform& LocalToWorld) const override;
+	/** a part (on a body's pose): never registered with the allocator; its bounds the body's box while the body has one */
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") bool bPart25 = false;
+	/** the measured box (the mesh's space) used for the bounds; off: the engine's own bounds */
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") bool bFixedOn25 = false;
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") FBox FixedBox25 = FBox(ForceInit);
+	/** the box set (none: off) */
+	void SetFixedBox25(const FBox* Box);
+};
+
+/** a body for an NPC (registered with the budget as it begins play) and a part on its pose (not registered) */
+URDNpcMesh25* RDNewNpcBody25(UObject* Outer);
+URDNpcMesh25* RDNewNpcPart25(UObject* Outer);
+/** after the body's mesh is set and it is registered: kept in the list the generator's pass (Tick25b) sets every rule from */
+void RDSetupNpc25(USkeletalMeshComponent* Body, ERDNpc25 Kind);
+/** the budget drives the body (rd.AnimBudget25 on and the body budgeted): its own tick interval must stay 0 (the allocator throttles; a tick
+ *  interval under it loses the time of the frames it was queued for: AccumulatedDeltaTime is reset when it is queued, ticked or not) */
+bool RDNpcBudgeted25(const USkeletalMeshComponent* C);
