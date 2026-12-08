@@ -232,7 +232,8 @@ def do_family(part):
 WSRC = os.path.join(SA, "wagon25")
 WT = "/Game/RandomDungeon/Wagon25"
 NPC_SKEL = "/Game/NPC_Characters_Pack/Demoscene_UE5/Mesh/SKM_Manny_Skeleton"
-KP = unreal.KismetProceduralMeshLibrary
+# (5.9's Python names it ProceduralMeshLibrary: r25 stopped on the Kismet name)
+KP = unreal.ProceduralMeshLibrary
 APE = unreal.AnimPoseExtensions
 
 
