@@ -16352,9 +16352,15 @@ def crowd24_core(res, full):
     # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
     # allocator slows it by its distance; anim25 measures its rate)
     budget25 = unreal.SystemLibrary.get_console_variable_int_value("rd.AnimBudget25") == 1
-    res["middle_slower"] = sum(1 for m in b1 if m["ticking"] and (m["interval"] > 0.03 or budget25))
+    # (the list of 2026-12-07, PR 10: under the budget a middle-band body the allocator throttles has its tick off between its updates; with
+    # the wanderers' bodies under the same budget, x25b read 2 of 16 so at the moment of reading. Under the budget a middle body counts as
+    # slower whether its tick is on or off now; without it, it must tick at its interval)
+    res["middle_slower"] = sum(1 for m in b1 if (m["ticking"] and m["interval"] > 0.03) or budget25)
+    res["middle_tick_off_now"] = sum(1 for m in b1 if not m["ticking"])
     res["far_frozen"] = sum(1 for m in b2 if not m["ticking"])
-    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"])
+    # (a fading member stays skinned in every band (ApplyBand: no pre-posed copy while it fades); x25b read one of 5 so)
+    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"] or m["fade"] < 0.999)
+    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
     res["very_far_instanced"] = sum(1 for m in b3 if m["inst"]); res["very_far_blocked_hidden"] = sum(1 for m in b3 if m["hidden"] and not m["inst"])
     res["shadow_casters"] = sum(1 for m in M if m["shadow"]); res["shadow_off_near_band"] = sum(1 for m in M if m["shadow"] and m["band"] != 0)
     res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
@@ -19286,7 +19292,8 @@ def wander25_core(res, heaven):
     off = []; inside = []
     for m in ms.values():
         a = m["at"]
-        h = hit_of24(V(a.x, a.y, a.z + 200.0), V(a.x, a.y, a.z - 300.0))
+        # (from 60 cm over its feet: traced from 2 m up, x25b met an awning over Heaven's pavement at 166 cm)
+        h = hit_of24(V(a.x, a.y, a.z + 60.0), V(a.x, a.y, a.z - 300.0))
         why = str(g.wander_point_why25(a, 10.0))
         if not h or abs(h[3].z - a.z) > 40.0 or why != "":
             off.append({"id": m["id"], "at": [round(a.x), round(a.y), round(a.z)], "ground": round(h[3].z) if h else None, "why": why})
