@@ -404,7 +404,12 @@ void ARDSection::KioskSign25(const FTownSpot& Sp, const FRDStallDesign18& Ds)
 	// (behind the stand (and its keeper: the stands' 2.6 m square's back at -130), over everything the design has and over a head (205 cm), on
 	// two posts from the ground; facing the counter's side, its words on both faces)
 	const float BackX = FMath::Min((float)Bx.Min.X, -130.f) - 10.f;
-	const float Zb = FMath::Max((float)Bx.Max.Z + 12.f, 205.f);
+	// (seen over the stand: the board's foot over the line from an eye 165 cm up 5 m before the stand's middle across the design's top at its
+	// front. Only 12 cm over its top, behind a roofed kiosk (250 cm, its front about 130 cm before the middle), the roof hid it from 6 m (884
+	// r25e's kiosk25: the BOOKS board read flat, a step of 0.84))
+	const float FrontX = FMath::Clamp((float)Bx.Max.X, -100.f, 260.f), DesTop = (float)Bx.Max.Z;
+	const float OverZ = DesTop > 165.f ? (DesTop - 165.f) / FMath::Max(500.f - FrontX, 120.f) * (FrontX - BackX) : 0.f;
+	const float Zb = FMath::Max(DesTop + 12.f + OverZ, 205.f);
 	const FTransform St(FRotator(0, Sp.Yaw, 0), Sp.At);
 	AddPiece(Nm, FTransform(FRotator::ZeroRotator, FVector(BackX, 0.f, Zb)) * St, true);
 	if (Generator->Piece(TEXT("Heaven.KioskPost25")))

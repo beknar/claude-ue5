@@ -19325,9 +19325,26 @@ def step_stairs25():
             put(V(l0.x, l0.y, 0), z=l0.z); stop21(); yield from wait(1.2)
             G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=10, yaw=math.degrees(math.atan2(c0.y - l0.y, c0.x - l0.x))))
             G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot("stairs25_from_landing", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            # (each turn's middle (its 16 points' mean) and its first tread's lower edge: her height is read against the top of the tread under
+            # her, found by her own angle round the post. r25e read it against the point she walked toward, and her overshoot past it within
+            # the 40 cm counted a tread higher as a fault)
+            turns = {}
+            for x in pts:
+                if x["i"] < 16: turns.setdefault(x["k"], []).append(x["at"])
+            def tread_top(k, q):
+                t_ = turns.get(k)
+                if not t_ or len(t_) < 2: return None
+                cx = sum(a.x for a in t_) / len(t_); cy = sum(a.y for a in t_) / len(t_)
+                if math.hypot(q.x - cx, q.y - cy) > 125: return None
+                a0 = math.degrees(math.atan2(t_[0].y - cy, t_[0].x - cx)) - 11.25
+                rel = (math.degrees(math.atan2(q.y - cy, q.x - cx)) - a0) % 360.0
+                rise = t_[1].z - t_[0].z
+                return t_[0].z - rise + (int(rel // 22.5) + 1) * rise
             for p_ in pts:
                 best, z = yield from walk20(p_["at"], 6.0, 40.0)
-                r_ = {"k": p_["k"], "i": p_["i"], "off_cm": best, "z_over": round(z - p_["at"].z, 1)}
+                q_ = G["pawn"].get_actor_location()
+                tt = tread_top(p_["k"], q_) if p_["i"] < 16 else None
+                r_ = {"k": p_["k"], "i": p_["i"], "off_cm": best, "z_over": round(z - (tt if tt is not None else p_["at"].z), 1), "by_angle": tt is not None}
                 r_["ok"] = best < 60 and 60 < r_["z_over"] < 115
                 reach.append(r_)
                 if not r_["ok"]: break

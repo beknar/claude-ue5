@@ -104,12 +104,18 @@ def spiral(g):
     def build():
         acts = []
         step = 360.0 / SP_TREADS
-        half = SP_ROUT * math.tan(math.radians(step / 2)) + 1.0          # (the tread's half width at its outer end, its wedge covered)
+        tn = math.tan(math.radians(step / 2))
+        # (the tread a wedge: six boxes out from the post, each as wide as the wedge at its own outer end. One box from the post out (the first
+        # mesh, SM_HV25_Spiral) was as wide at the post as at the rail: at the walking line it reached 9 degrees into each neighbour's sector
+        # and up to two treads higher near the post, and she stood 37 cm over the tread she walked on (884 r25e's stairs25))
+        bands = [SP_RIN + (SP_ROUT - SP_RIN) * k / 6.0 for k in range(7)]
         for i in range(SP_TREADS):
             th = (i + 0.5) * step; c, s = math.cos(math.radians(th)), math.sin(math.radians(th))
             top = (i + 1) * SP_RISE; rm = (SP_RIN + SP_ROUT) / 2
-            # (the tread: a box from the post out to SP_ROUT, turned to its angle, 6 cm thick; a dark nosing along its leading edge)
-            acts.append(cube(mats, c * rm, s * rm, top - 3.0, SP_ROUT - SP_RIN, 2 * half, 6.0, th, "concrete"))
+            # (the tread, 6 cm thick, turned to its angle; a dark nosing along its leading edge)
+            for r0, r1 in zip(bands[:-1], bands[1:]):
+                rb = (r0 + r1) / 2
+                acts.append(cube(mats, c * rb, s * rb, top - 3.0, r1 - r0 + 0.5, 2 * (r1 * tn + 0.5), 6.0, th, "concrete"))
             # (the nosing: along the tread's lower edge, the one met climbing)
             lead = th - step / 2 + 1.2
             acts.append(cube(mats, math.cos(math.radians(lead)) * rm, math.sin(math.radians(lead)) * rm, top - 0.6, SP_ROUT - SP_RIN, 2.4, 1.4, lead, "dark"))
@@ -132,7 +138,7 @@ def spiral(g):
                 acts.append(box(mats, x0, x1, yi, 150, 269.6, 299.6, "concrete"))
                 acts.append(box(mats, x0, x1, -150, -yi, 269.6, 299.6, "concrete"))
         return acts
-    m, made = once("SM_HV25_Spiral", build)
+    m, made = once("SM_HV25_Spiral2", build)          # (a new name for the wedge treads: the first mesh stays for the level that uses it)
     p = raw(m, True)
     set_pieces(g, {"Heaven.Spiral25": p})
     REPORT.append(f"spiral: Heaven.Spiral25 {'made' if made else 'kept'}, size {[round(x) for x in (p.size.x, p.size.y, p.size.z)]}")
