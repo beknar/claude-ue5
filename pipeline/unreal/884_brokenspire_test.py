@@ -19177,3 +19177,62 @@ def step_through25():
 
 
 STEPS.update({"cart25": step_cart25, "stuck25": step_stuck25, "through25": step_through25})
+
+
+def step_events24off25():
+    """the list of 2026-12-07, PR 4's check on list 24's doomsayer's ring: events24's doomsayer measure alone (the same 75 s watch, the most
+    standing round him at once, the calls that found no ring place and the ways refused) with list 25's switches off (rd.Procession25,
+    rd.Avoid25, rd.Unstick25, rd.Sig25, rd.Wander25, rd.AnimBudget25 all 0), each put back in a finally. Run it in the same session right
+    after events24 to compare the two; its own bar is events24's (3 at once and a heckler)"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    gap_was = g.get_editor_property("event_gap24"); ring_was = g.get_editor_property("ring_secs24")
+    off = ("rd.Procession25", "rd.Avoid25", "rd.Unstick25", "rd.Sig25", "rd.Wander25", "rd.AnimBudget25")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        for n_ in off: l25d_cv(n_, 0)
+        try: g.apply_anim25()
+        except Exception: pass
+        res["switches_off"] = list(off)
+        # (as events24's square: the director quiet, the rings' 6 to 10 s, 11:00, the square made again with her in it)
+        g.set_editor_property("event_gap24", unreal.Vector2D(9999.0, 9999.0))
+        g.set_editor_property("ring_secs24", unreal.Vector2D(6.0, 10.0))
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+        sq0 = place("square")
+        if sq0: put(V(sq0.x, sq0.y, 0), yaw=0.0, z=0.0); stop21()
+        g.rebuild_square24()
+        res["square_made"] = yield from sq24_ready(240.0)
+        s = sq24(); mid = s["mid"] or place("square")
+        put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
+        yield from rwait(3.0)
+        # ---- the doomsayer's ring: events24's own watch
+        t0 = time.time(); doom = {}; most = 0
+        while time.time() - t0 < 75.0:
+            yield from rwait(1.0)
+            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
+            if doom.get("heckles", 0) >= 1 and most >= 3: break
+        doom["most_watching"] = most
+        res["doom"] = doom
+        res["most_watching"] = most; res["ring_none"] = doom.get("ring_none"); res["ring_no_way"] = doom.get("ring_no_way")
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
+        res["doom_ok"] = doom_ok; ok = doom_ok
+        if not doom_ok: res["failed"].append("the doomsayer's ring (3 at once) and a heckler, list 25's switches off")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        for n_ in off: l25d_cv(n_, 1)
+        try: g.apply_anim25()
+        except Exception: pass
+        g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("events24off25", ok and "error" not in res, **res)
+
+
+STEPS.update({"events24off25": step_events24off25})
