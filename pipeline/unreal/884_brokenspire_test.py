@@ -18539,12 +18539,14 @@ def anim25_probe(sec):
     """each body's clip time read every frame for sec seconds of real time: the frames it was drawn and those its clip moved on; each line's
     "dist0" its distance at the start (t25a's Heaven: a member that walked in from past 15 m read 0.7, its rate still the far one's for part
     of the probe)"""
-    g = G["gen"]; d0 = {m["comp"]: m["dist"] for m in anim25_lines()}
+    # (y25a: keyed by the component's name alone, every townsperson's body is "Body" (its default subobject): each took the last one's start
+    # distance, a far one, and no townsperson was ever near at both ends. Keyed by its owner and its name)
+    g = G["gen"]; d0 = {(m["owner"], m["comp"]): m["dist"] for m in anim25_lines()}
     g.arm_anim_probe25(True)
     yield from rwait(sec)
     g.arm_anim_probe25(False)
     L = anim25_lines()
-    for m in L: m["dist0"] = d0.get(m["comp"], m["dist"])
+    for m in L: m["dist0"] = d0.get((m["owner"], m["comp"]), m["dist"])
     return L
 
 
@@ -18562,7 +18564,13 @@ def anim25_rates(L, near_cm, far_cm, kinds):
     # (near and far both at the probe's start and its end)
     near = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and max(m["dist"], m.get("dist0", m["dist"])) < near_cm and not m["hidden"]]
     far = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and min(m["dist"], m.get("dist0", m["dist"])) > far_cm and not m["hidden"]]
-    return {"near_n": len(near), "far_n": len(far),
+    # (why a body under near_cm at the probe's end was left out of the near set)
+    why = []
+    for m in L:
+        if m["kind"] not in kinds or m["dist"] >= near_cm or m in near: continue
+        why.append({"owner": m["owner"], "dist": round(m["dist"]), "dist0": round(m.get("dist0", m["dist"])), "frames": m["frames"], "hidden": m["hidden"],
+                    "why": "hidden" if m["hidden"] else "drawn under 12 frames" if m["frames"] < 12 else "not near at the start"})
+    return {"near_left_out": why[:8], "near_n": len(near), "far_n": len(far),
             "near_min": round(min((anim25_ratio(m) for m in near), default=-1.0), 3), "near_median": anim25_median([anim25_ratio(m) for m in near]),
             "far_median": anim25_median([anim25_ratio(m) for m in far]), "far_slowed": sum(1 for m in far if anim25_ratio(m) < 0.75),
             "near_rates": sorted({m["rate"] for m in near}), "far_rates": sorted({m["rate"] for m in far}),
@@ -18678,7 +18686,7 @@ def anim25_core(res, heaven):
             look_at19(stand, at, -8.0); stop21(); yield from rwait(1.5)
             Ln = yield from anim25_probe(8.0)
             rn = anim25_rates(Ln, 1400.0, 1e9, (1,))
-            tried.append({"worker": w.get_name(), "near_n": rn["near_n"], "near_min": rn["near_min"], "near_uro_rates": rn["near_uro_rates"]})
+            tried.append({"worker": w.get_name(), "near_n": rn["near_n"], "near_min": rn["near_min"], "near_uro_rates": rn["near_uro_rates"], "left_out": rn["near_left_out"]})
             if rn["near_n"] > 0:
                 ru = dict(ru); ru.update({k: rn[k] for k in ("near_n", "near_min", "near_median", "near_rates", "near_uro_rates")}); res["uro_rates"] = ru
                 break
