@@ -11,6 +11,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDCrowd24.h"
 #include "RD/RDTown.h"
+#include "RD/RDList25a.h"
 #include "Engine/World.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
@@ -86,7 +87,7 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 	if (Crowd24)
 	{
 		if (const float Sd = SigStepDt25(Crowd24, Dt); Sd > 0.f) Crowd24->Step(Sd);          // (the list of 2026-12-07, PR 3: at the significance manager's rate, the time passed given (RDList25c.cpp))
-		Crowd24->WanderStep25(Dt);          // (PR 10: the wanderers walk the whole town, every frame (RDList25h.cpp))
+		{ RD_SYS25(Wander); Crowd24->WanderStep25(Dt); }          // (PR 10: the wanderers walk the whole town, every frame (RDList25h.cpp); PR 1's profile times it as sys:wander)
 		return;
 	}
 	if (!bWant || !GetWorld()) return;

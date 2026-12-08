@@ -10,7 +10,7 @@
  *  SquareLife and CrowdStep; the townsfolk and the square's actor tick by themselves, outside GenTick) */
 enum class ERDSys25 : uint8
 {
-	GenTick, TownTick, CrowdStep, CrowdPass, CrowdBand, SquareGen, SquareActor, SquareLife, Townsfolk, Traffic, HeavenCars, Count
+	GenTick, TownTick, CrowdStep, CrowdPass, CrowdBand, SquareGen, SquareActor, SquareLife, Townsfolk, Traffic, HeavenCars, Wander, Count
 };
 
 struct FRDSys25
