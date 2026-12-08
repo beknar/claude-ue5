@@ -5673,6 +5673,12 @@ public:
 	/** tests: every sound component playing in this world paused (bHush) but the square's own and Keep, or those paused so let go again;
 	 *  how many */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 HushOtherSounds24(bool bHush, UAudioComponent* Keep);
+	// ---- the list of 2026-12-07, PR 5 (RDList25j.cpp: rd.Animals25, rd.Animals25Shift): the squares' pigeons, dog and cats made in Blender
+	/** 969 pigeons,dogs,cats: the kinds and coats (none of a kind: list 24's stand-in for it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDSquareAnimal25> SquareAnimals25;
+	/** tests: each animal "<i>|<kind>|<state>|<def name or ->|<clip>|<clip's position s>|<scatters>|<foot bone>:<its height over the animal's
+	 *  ground less its rest height, cm>,...|<x>|<y>|<z>|<ground z>|<peak rise>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimals25Lines() const;
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
@@ -5769,6 +5775,10 @@ bool RDWork24On();
 bool RDClutter24On();
 bool RDAnimals24On();
 bool RDSquareLifeSound24On();
+/** the list of 2026-12-07, PR 5: rd.Animals25 (the Blender pigeons, dog and cats; 0: list 24's stand-ins), rd.Animals25Shift (the coats'
+ *  turn moved on: a test sees every coat) */
+bool RDAnimals25On();
+int32 RDAnimals25Shift();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
 

@@ -1791,6 +1791,46 @@ struct FRDWildFauna
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName DeathSound;
 };
 
+/** the list of 2026-12-07, PR 5 (969 pigeons,dogs,cats; pipeline/blender_numpy/animals25.py; RDList25j.cpp): a square animal made in
+ *  Blender in place of list 24's stand-ins (ARDSquareLife24: the tinted hen, the small wolf, the squirrel): one shape and coat. Its clips
+ *  are in place (the square moves the component); the coats of one shape share its mesh and skeleton, each its own material. */
+USTRUCT(BlueprintType)
+struct FRDSquareAnimal25
+{
+	GENERATED_BODY()
+	/** "<Shape>.<Coat>": Pigeon.Feral, Hound.Tricolour, Cat.Tabby... */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Name;
+	/** ARDSquareLife24's kind it stands for: 1 a pigeon, 2 the dog, 4 a cat */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Kind = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<USkeletalMesh> Mesh = nullptr;
+	/** its coat on every slot (none: the mesh's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UMaterialInterface> Material = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Idle = nullptr;
+	/** the pigeon's Peck, the dogs' Sniff (none: the cat) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Eat = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Walk = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Run = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Flee = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Sit = nullptr;
+	/** the pigeon's (played once, then Fly) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> TakeOff = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Fly = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Scale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MeshYaw = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MeshZ = 0.f;
+	/** its strides' ground speeds at Scale 1 (cm/s; the clip plays at the speed it is moved / this) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WalkClipSpeed = 30.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RunClipSpeed = 100.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FleeClipSpeed = 120.f;
+	/** TakeOff's length (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TakeOffSecs = 0.5f;
+	/** its planted bones (feet, paws) and their heads' height over the ground at rest (cm at Scale 1): the test reads them */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> Feet;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FootZ = 0.f;
+	/** its body's half length (cm at Scale 1) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HalfLength = 20.f;
+};
+
 /** the wilderness's insects and the sky's birds (the list of 2026-11-04): a Niagara system of the packs' (butterflies,
  *  fireflies, flies; flocks of birds), the biomes it is in ("*": any; "town": Brokenspire's walls), by day, by night or both,
  *  how high over the ground (birds: tens of metres) and its scale */
