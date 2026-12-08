@@ -18844,7 +18844,7 @@ def l25d_push_box(kind, id_, fixed=None, sec=2.5):
 
 def step_cart25():
     """the list of 2026-12-07, PR 4 ("the player can walk right through the horse with the cart"; rd.Solid25): Brokenspire's square at 11:00:
-    a cart forced along the main road and held still, her pushed at the cart's box and at its draught animal's from their sides (each side in
+    a cart forced along the main road (or one already going: two at a time) and held still, her pushed at the cart's box and at its draught animal's from their sides (each side in
     turn until she reaches it) for 2.5 s each: she reaches it (her capsule's edge within 40 cm) and never inside it (no deeper than 10 cm); a
     rider forced and held, her pushed at the led horse the same; each blocker ignores the camera and blocks pawns; the unfixed case: with
     rd.Solid25 0 the same push at the horse's last box takes her into it (20 cm or deeper)"""
@@ -18865,6 +18865,8 @@ def step_cart25():
             made = bool(g.force_shop_cart24())
             if made: break
             yield from rwait(1.0)
+        # (r25a: two carts were already on the road and ForceCart24 refuses a third (two at a time): a cart going counts as made)
+        if not made and shop24()["cart"]: made = True; res["cart_already_going"] = len(shop24()["cart"])
         res["cart_made"] = made
         cid = None; t0 = time.time()
         while made and time.time() - t0 < 15.0:
