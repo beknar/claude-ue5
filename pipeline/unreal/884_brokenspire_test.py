@@ -18585,7 +18585,13 @@ def step_perf25():
         need("frames counted", n(c, "frames") >= 20)
         game = n(c, "game_ms")
         need("the game thread's time", 0.0 < game < 1000.0)
-        need("the render thread's time", 0.0 < n(c, "render_ms") < 1000.0)
+        # (GRenderThreadTime is set once per Slate window presented, timed from the previous present (SlateRHIRenderer.cpp's
+        # PresentWindow_RenderThread): in the editor several windows present each frame and it holds the last one's sliver (r25: 0.000 ms
+        # with the render thread 21 % busy). Recorded, not judged here; the render thread is judged by its own CPU time (a packaged game
+        # presents one window: its perf| lines read 9 ms)
+        res["render_ms_editor"] = n(c, "render_ms")
+        need("the render thread's time", 0.0 <= n(c, "render_ms") < 1000.0)
+        need("the render thread busy", n(c, "thread_render") > 0.0)
         need("the game thread's busy share", 1.0 <= n(c, "thread_game") <= 101.0)
         need("the render thread's busy share", 0.0 <= n(c, "thread_render") <= 101.0 * 4)
         need("the task graph's workers found", n(c, "workers_n") >= 1.0)
