@@ -7606,7 +7606,9 @@ def step_dist16():
                 q = str(l).split("|"); d, built, casting, lamp, md = float(q[0]), q[1] == "1", q[2] == "1", q[3] == "1", float(q[4])
                 if casting and d > 2000.0: bad_sh += 1
                 if built and not casting and d < 1800.0: near_off += 1
-                if (not lamp and md > 4500.0 + 1.0) or (lamp and md < 8999.0): bad_draw += 1
+                # (Heaven's street lamps drawn to HeavenLampDraw16 since PR #125's review (35 m, the glowing heads beyond), not 90 m)
+                lamp_draw = float(g.get_editor_property("heaven_lamp_draw16"))
+                if (not lamp and md > 4500.0 + 1.0) or (lamp and md < lamp_draw - 1.0): bad_draw += 1
             r["shadow_far"] = bad_sh; r["shadow_near_missing"] = near_off; r["draw_wrong"] = bad_draw
             def lod_lines():
                 out = {}
@@ -18809,7 +18811,8 @@ def sig25_lines():
 def sig25_walk():
     q = str(G["gen"].get_sig_walk25()).split("|")
     return {"walking": q[0] == "1", "len": float(q[1]), "speed": float(q[2]), "at": float(q[3]), "done": float(q[4]), "now": float(q[5]), "dist": float(q[6]),
-            "max_interval": float(q[7]), "ticks": int(q[8]), "beats": int(q[9]), "sub": int(q[10]), "x": float(q[11]), "y": float(q[12])}
+            "max_interval": float(q[7]), "ticks": int(q[8]), "beats": int(q[9]), "sub": int(q[10]), "x": float(q[11]), "y": float(q[12]),
+            "from_end": float(q[13]) if len(q) > 13 else -1.0}
 
 
 def sig25_probe(sec):
@@ -18864,13 +18867,16 @@ def sig25_core(res, heaven):
         sig25_cv("rd.SigFar25", 30); sig25_cv("rd.SigOff25", 40); res["far_band_m"] = 40
         g.apply_sig25(); yield from rwait(1.0)
     off_cm = res["far_band_m"] * 100.0
+    # (the modes before the probe: a townsperson turned off or on during it ticked for a part of it (s25b's 12 ticks of 90 "off"))
+    mode0 = {m["name"]: m["mode"] for m in sig25_lines()}
     L, game_s = yield from sig25_probe(6.0)
     res["probe_game_s"] = round(game_s, 2)
     folk = [m for m in L if m["kind"] == "folk"]
     near = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"] and m["mode"] == 0]
     near_all = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"]]
-    far = [m for m in folk if 2000.0 < m["dist"] < off_cm - 500.0 and not m["hidden"] and m["mode"] == 1]
-    off = [m for m in folk if m["mode"] == 2]
+    far = [m for m in folk if 2000.0 < m["dist"] < off_cm - 500.0 and not m["hidden"] and m["mode"] == 1 and mode0.get(m["name"]) == 1]
+    off = [m for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2]
+    res["off_changed_in_probe"] = sum(1 for m in folk if m["mode"] == 2 and mode0.get(m["name"]) != 2)
     res["folk"] = {"n": len(folk), "near": len(near_all), "near_full": len(near), "far": len(far), "off": len(off), "hidden": sum(1 for m in folk if m["hidden"])}
     near_r = [sig25_ratio(m) for m in near if sig25_ratio(m) is not None]
     far_r = [sig25_ratio(m) for m in far if sig25_ratio(m) is not None]
@@ -18911,6 +18917,9 @@ def sig25_core(res, heaven):
     sig25_cv("rd.SigFar25", 80); sig25_cv("rd.SigOff25", 110)
     # ---- 4. a monster far and unseen thinks and moves at an interval; seen near, every frame
     mon = {}; mo = None
+    # (the town's guards fight a monster in their town (RDList11.cpp): it fought, in a fight it is kept at full rate (s25b). Their sight is
+    # taken away for the step)
+    sight_was = g.get_editor_property("town_guard_sight"); g.set_editor_property("town_guard_sight", 0.0)
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
     pi = g.sig_pick_walker25(30.0, 70.0, True)
     if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False)
@@ -18919,8 +18928,15 @@ def sig25_core(res, heaven):
             at = g.get_townsfolk(pi).get_actor_location()
             mo = g.spawn_monster_named(str(g.get_editor_property("monsters")[0].name), V(at.x + 120.0, at.y, at.z), 1)
         if mo:
+            # (the camera turned away from it: unseen (s25b's Brokenspire monster stood on screen))
+            ml = mo.get_actor_location(); her = G["pawn"].get_actor_location()
+            G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x))))
             yield from rwait(1.5); g.apply_sig25(); yield from rwait(0.5)
+            m0 = [m for m in sig25_lines() if m["kind"] == "monster" and m["name"] == mo.get_name()]
+            mon["mode_before"] = m0[0]["mode"] if m0 else None
             Lm, _ = yield from sig25_probe(5.0)
+            mon["aggro"] = bool(mo.is_aggro())
             mm = [m for m in Lm if m["kind"] == "monster" and m["name"] == mo.get_name()]
             if mm:
                 m = mm[0]; mon["far"] = {"dist": round(m["dist"]), "screen": m["screen"], "mode": m["mode"], "act_i": m["act_i"], "cm_i": m["cm_i"], "act_on": m["act_on"], "ratio": sig25_ratio(m)}
@@ -18936,6 +18952,7 @@ def sig25_core(res, heaven):
             if mm: mon["switch_off"] = {"mode": mm[0]["mode"], "act_i": mm[0]["act_i"], "cm_i": mm[0]["cm_i"], "act_on": mm[0]["act_on"]}
             sig25_cv("rd.SigMonster25", 1)
     finally:
+        g.set_editor_property("town_guard_sight", sight_was)
         if mo:
             try: mo.destroy_actor()
             except Exception: pass
@@ -18969,9 +18986,10 @@ def sig25_core(res, heaven):
             if w1 and w2 and w1.get("took") and w2.get("took"):
                 v1 = w1["len"] / w1["took"]; v2 = w2["len"] / w2["took"]
                 walk["v_sig"] = round(v1, 1); walk["v_full"] = round(v2, 1); walk["v_diff"] = round(abs(v1 - v2) / v2, 3)
+                walk["reached"] = 0 <= w1.get("from_end", -1) < 100.0 and 0 <= w2.get("from_end", -1) < 100.0
     res["walk"] = walk
     w1 = walk.get("sig") or {}
-    cond(res, "walk", {"walked": bool(walk.get("v_sig")), "slowed": w1.get("max_interval", 0) >= 0.1 and w1.get("sub", 0) > 0,
+    cond(res, "walk", {"walked": bool(walk.get("v_sig")), "reached": bool(walk.get("reached")), "slowed": w1.get("max_interval", 0) >= 0.1 and w1.get("sub", 0) > 0,
                        "on_time": walk.get("v_diff") is not None and walk["v_diff"] < 0.1})
     G["pawn"].set_actor_hidden_in_game(False)
     # ---- 6. the switch: everything back at full rate, none listed; on again
@@ -19094,7 +19112,9 @@ def step_pool25():
         res["churn"] = {"made": made, "reused": reused, "given": given}
         cond(res, "pool", {"on": pe.get("on") == 1, "rebuild_moved": res["rebuild"]["moved_bodies"] > 0, "rebuild_reused": res["rebuild"]["reused_bodies"] > 0,
                            "bodies_reused": reused[0] > 0, "parts_reused": reused[1] > 0, "given_back": given[0] > 0,
-                           "no_bodies_made": made[0] == 0, "no_parts_made": made[1] == 0, "few_things_made": made[2] + made[3] + made[4] <= 2})
+                           "no_bodies_made": made[0] == 0, "no_parts_made": made[1] == 0, "no_texts_made": made[4] == 0,
+                           # (a passer's or cart's things: one more led horse or cart than the warm-up saw at once is made, then kept (s25b: 3 horses))
+                           "few_things_made": made[2] + made[3] <= 4})
         # ---- the reused ones look right, steady at noon
         sig25_cv("rd.CrowdStep24", 1.5); g.force_crowd_hour24(12.0)
         res["ready1"] = yield from crowd24_ready(counts.z, 90.0); yield from rwait(2.0)

@@ -317,8 +317,11 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 	const double Gap = bMine ? FMath::Max(Now - SigLastT25, 0.0) : (double)Dt;
 	SigLastT25 = Now;
 	if (bBeat) ++SigBeats25; else ++SigTicks25;
-	// (at full rate, or not the significance manager's: one step of the frame's time, as before)
-	if (!bSig25 || !RDSigFolkOn25() || Gap <= FMath::Max((double)Dt * 1.5, 0.05))
+	// (at full rate, or not the significance manager's: one step of the frame's time, as before. The gap is held against the world's frame,
+	// not the tick's own delta: an interval tick's delta is the gap itself (s25b: every far walker took its whole interval in one step,
+	// no substeps, and a long sweep stopped it short of its way's end))
+	const double Frame = FMath::Max((double)W->GetDeltaSeconds(), 0.001);
+	if (!bSig25 || !RDSigFolkOn25() || Gap <= FMath::Max(Frame * 1.5, 0.05))
 	{
 		const float S = bMine ? (float)Gap : Dt;
 		if (S > 0.f) TickStep25(S);
@@ -328,10 +331,12 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 	// nothing (its step pops it and stands); standing, a second at a time, so a trip due in the gap begins in it)
 	float Left = (float)FMath::Min(Gap, (double)FMath::Max(CVarRDSigCatch25.GetValueOnGameThread(), 0.1f));
 	int32 Guard = 0, Idle = 0;
-	while (Left > 0.002f && Guard++ < 96)
+	while (Left > 0.002f && Guard++ < 256)
 	{
 		const bool bWalk = Path.Num() > 0 || Act == 2;
-		const float C = bWalk ? Left : FMath::Min(Left, 1.f);
+		// (walking, a quarter second at most a step: a step's sweep is no longer than at four frames a second, so it meets no more of the
+		// people in its way than a frame's would)
+		const float C = FMath::Min(Left, bWalk ? 0.25f : 1.f);
 		const int32 PathN = Path.Num();
 		const uint8 Act0 = Act;
 		const FVector L0 = GetActorLocation();
@@ -856,6 +861,7 @@ float ARDDungeonGenerator::SigWalk25(ARDTownsfolk* T, FVector To)
 	for (FVector& Q : P) Q.Z = L.Z;
 	float Len = 0.f; FVector Prev = L;
 	for (const FVector& Q : P) { Len += FVector::Dist2D(Prev, Q); Prev = Q; }
+	SigWalkEnd25 = P.Last();
 	const float Now = GetWorld()->GetTimeSeconds();
 	T->Path = P; ++T->Walks;
 	T->NextTrip = Now + 60.f;          // (it stands where it arrives: the arrival is read)
@@ -872,9 +878,9 @@ FString ARDDungeonGenerator::GetSigWalk25() const
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	const FVector Cam = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	const FVector L = T ? T->GetActorLocation() : FVector::ZeroVector;
-	return FString::Printf(TEXT("%d|%.0f|%.1f|%.3f|%.3f|%.3f|%.0f|%.3f|%d|%d|%d|%.0f|%.0f"), T && T->IsWalking() ? 1 : 0, SigWalkLen25, SigWalkSpeed25, SigWalkAt25, SigWalkDone25,
+	return FString::Printf(TEXT("%d|%.0f|%.1f|%.3f|%.3f|%.3f|%.0f|%.3f|%d|%d|%d|%.0f|%.0f|%.0f"), T && T->IsWalking() ? 1 : 0, SigWalkLen25, SigWalkSpeed25, SigWalkAt25, SigWalkDone25,
 		W ? W->GetTimeSeconds() : 0.f, T ? FVector::Dist(L, Cam) : -1.f, SigWalkMaxInterval25, T ? T->SigTicks25 - SigWalkTicks0_25 : 0, T ? T->SigBeats25 - SigWalkBeats0_25 : 0,
-		T ? T->SigSubSteps25 - SigWalkSub0_25 : 0, L.X, L.Y);
+		T ? T->SigSubSteps25 - SigWalkSub0_25 : 0, L.X, L.Y, T ? FVector::Dist2D(L, SigWalkEnd25) : -1.f);
 }
 
 FString ARDDungeonGenerator::GetPoolState25() const

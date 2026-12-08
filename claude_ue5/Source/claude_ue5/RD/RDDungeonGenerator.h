@@ -5661,6 +5661,7 @@ public:
 	bool bSigProbe25 = false; int32 SigProbeFrames25 = 0;
 	/** tests: the walk followed: its walker, path length, speed, game time begun and arrived (-1 not yet), the interval and steps it walked with */
 	TWeakObjectPtr<class ARDTownsfolk> SigWalker25; float SigWalkLen25 = 0.f, SigWalkSpeed25 = 0.f, SigWalkMaxInterval25 = 0.f;
+	FVector SigWalkEnd25 = FVector::ZeroVector;
 	double SigWalkAt25 = -1.0, SigWalkDone25 = -1.0; int32 SigWalkTicks0_25 = 0, SigWalkBeats0_25 = 0, SigWalkSub0_25 = 0;
 	/** tests: "<rd.Sig25>|<rd.SigTick25>|<rd.SigMonster25>|<rd.SigFolk25>|<rd.Pool25>|<the plugin's manager 1, ours 0, none -1>|<entries>|
 	 *  <passes>|<folk>|<crowd>|<square>|<square life>|<horse>|<monster>|<car>|<full>|<interval>|<off>|<rd.SigNear25 m>|<rd.SigFar25 m>|
@@ -5678,7 +5679,7 @@ public:
 	 *  the path's length (cm), -1 none */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") float SigWalk25(class ARDTownsfolk* T, FVector To);
 	/** tests: "<walking>|<path cm>|<speed cm/s>|<begun game s>|<arrived game s (-1)>|<now>|<dist to the camera cm>|<the largest interval it
-	 *  walked at>|<engine ticks>|<heartbeats>|<substeps>|<x>|<y>" */
+	 *  walked at>|<engine ticks>|<heartbeats>|<substeps>|<x>|<y>|<from the way's end cm>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetSigWalk25() const;
 	/** tests: a townsperson for the walk: at rest, of no special kind (no worker, pedestrian, militia, guard), not in bed, its distance to
 	 *  the camera between MinM and MaxM (and behind the camera when bBehind); -1 none */
