@@ -3057,6 +3057,69 @@ public:
 	TArray<FString> TowerLines24, TowerStairs24;
 	FVector TowerExit24 = FVector::ZeroVector, TowerStart24 = FVector::ZeroVector;
 	bool bTowerPlaced24 = false;
+	// ---- the list of 2026-12-07 (docs/improvements25.txt), PR 8: Heaven's towers (RDList25f.cpp; 972 tower)
+	/** 972 tower: list 23's surfaces (960 surfaces' instances of M_HV_Surface22) by key: "Floor23.<surface>", "Paint.<paint>", "Ceil23"; the tower's
+	 *  floors, walls and ceilings take them while rd.TowerSurf25 is on (none: the pack's materials of before) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TMap<FName, TObjectPtr<UMaterialInterface>> TowerSurfaces25;
+	/** 972 tower: Heaven's townsfolk (brokenspire's defs of Heaven, their meshes, parts, dyes, idle, walk and work clips), the towers' people by day */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDTownsfolkDef> TowerFolk25;
+	/** 972 tower: brokenspire's TownWorkReach (a work clip's root before its seat or bench, cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TMap<FName, float> TowerReach25;
+	/** a sitter's root raised over the floor (cm: an office chair's seat against the town's bench) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") float TowerSitZ25 = 0.f;
+	/** the doors' leaves (none: the pack's wood of before, TowerWoodMat24) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TObjectPtr<UMaterialInterface> TowerDoorMat25;
+	/** list 23's surfaces put on the tower's material slots for its build (bIn) and given back (rd.TowerSurf25) */
+	void TowerSurfSwap25(bool bIn);
+	TArray<TObjectPtr<UMaterialInterface>> TowerSurfWas25;
+	UMaterialInterface* TowerSurf25(const TCHAR* Key) const;
+	/** the tower's ceiling light under the ceiling's face over P (the slab's top at P.Z; rd.HangLights25) */
+	void TowerCeilLamp25(const FVector& P);
+	/** an office, the executive's: desks with their chairs, screens and keyboards, storage against a wall, clear of the doorways (rd.TowerOffice25) */
+	void FurnishOffice25(int32 Ri, const TArray<FVector>& DoorSpots);
+	/** a meeting room, the boardroom: the table where it and its chairs keep off the doorways' cells (rd.TowerTable25) */
+	void FurnishMeeting25(int32 Ri, const TArray<FVector>& DoorSpots);
+	/** the doors, signs and people laid once the tower is built (BuildTower24's end) */
+	void TowerAfterBuild25();
+	void TowerDoors25();
+	void TowerSigns25();
+	void TickTower25(float Dt);
+	/** the people of floor K laid (her floor; by day), the last floor's taken away */
+	void LayTowerFolk25(int32 K);
+	void ClearTowerFolk25();
+	/** a chair laid by TowerPiece24 (its seat for a person), while the room TowerFurnRoom25 is furnished */
+	int32 TowerFurnRoom25 = -1;
+	struct FTowerSeat25 { int32 Floor = 0, Room = -1; FVector At = FVector::ZeroVector; float Yaw = 0.f; };
+	TArray<FTowerSeat25> TowerSeats25;
+	struct FTowerDoor25 { int32 Room = -1, Floor = 0; FVector Mid = FVector::ZeroVector, Along = FVector::ZeroVector, In = FVector::ZeroVector; float Yaw0 = 0.f, Sign = 1.f, Alpha = 0.f, Hold = 0.f; bool bGlass = false; FString Sign25;
+		TWeakObjectPtr<USceneComponent> Pivot; TArray<TWeakObjectPtr<UPrimitiveComponent>> Parts; };
+	TArray<FTowerDoor25> TowerDoorList25;
+	struct FTowerFolk25 { int32 Def = -1, Floor = 0, Seat = -1; uint8 Kind = 0; FName Clip; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f, ClipSpeed = 150.f, Pause = 0.f;
+		TArray<FVector> Path; int32 PathI = 0; bool bWalking = false; FVector Start = FVector::ZeroVector;
+		TWeakObjectPtr<USkeletalMeshComponent> Body; TArray<TWeakObjectPtr<USkeletalMeshComponent>> Parts; };
+	TArray<FTowerFolk25> TowerFolkNow25;
+	int32 TowerFolkFloor25 = -2, TowerFolkMode25 = -1;
+	TArray<FString> TowerLines25;
+	FRandomStream TowerFolkR25;
+	/** tests: "surf25|...", "office25|...", "meet25|...", "keep25|...", "door25|...", "sign25|...", "seat25|...", "folk25|...", "people25|...",
+	 *  "lamps25|<lamps>|<with a ceiling over>|<gap over 3 cm>|<largest gap cm>|<lowest gap cm>", "light25|<cd>|<scale>|<lamp piece>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetTower25() const;
+	/** tests: the tower built again where it stands (its lifts, lights and people too), the switches read anew; she kept where she is. Seed > 0:
+	 *  the tower of that seed (its design, floors and name; the city's pictures stay the ones she came in with) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool RebuildTower25(int32 Seed = 0);
+	/** tests: the doors' leaves at once (every door opened, 1, or shut, 0; -1 back to the rule) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void SetTowerDoors25(int32 Force);
+	int32 TowerDoorForce25 = -1;
+	/** for the tests: the floor's people laid again now (after a switch or the hour changed) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void RelayTowerFolk25();
+	/** for the tests: the city's tower names' plates (the section's "name25|..." lines) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetTowerNames25() const;
+	/** for the tests: the ceiling lights of Heaven's buildings measured against the ceiling over each (the section's GetHvLamps25) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetHvLamps25() const;
+	/** for the tests: the hour the tower's people take (the pictures' hour carried in, else the town's) */
+	float TowerHour25() const;
+	/** for the tests: what rd.GoTo did last ("<city>|<stage>|<why>") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") FString GetGoto25() const;
 	/** for the tests: the marks and found ids the cave links made this session taken off again */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") int32 ForgetCaveLinkMarks16();
 	TArray<int32> CaveLinkMarked16;

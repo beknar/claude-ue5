@@ -1118,10 +1118,20 @@ void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 	if (bTown && bTownPlaced)
 		if (URDGameInstance* GI = URDGameInstance::Of(this); GI && !(GI->TownGoTown.IsEmpty() && GI->TownGoMark.IsEmpty()))
 		{
-			if (!GI->TownGoTown.IsEmpty() && IsWildReady())
+			// (the list of 2026-12-07, PR 8: "rd.GoTo brokenspire from inside a tower puts her on the pavement next to that tower": back from a
+			// dungeon of the town (the tower), her way back is a pending load (GI->ReturnAt, put by TickWildLoad once the wilds are ready); travelled
+			// before it, the load put her back before the tower's door after. The travel waits for it, and rd.GoTo's is forced as its wild way is)
+			extern bool RDGoTo25On();
+			if (!GI->TownGoTown.IsEmpty() && IsWildReady() && !(RDGoTo25On() && GI->bLoadPending))
 			{
-				if (WildTravelToTown(GI->TownGoTown)) { GI->TownGoMark = GI->TownGoTown.Replace(TEXT(" "), TEXT("")).ToLower(); UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN -RDTownGo: out to %s"), *GI->TownGoTown); }
+				const bool bForce25 = RDGoTo25On() && GI->bTownGoForced25;
+				if (bForce25) bTravelForced = true;
+				const bool bOk25 = WildTravelToTown(GI->TownGoTown);
+				if (bForce25) bTravelForced = false;
+				if (bOk25) { GI->TownGoMark = GI->TownGoTown.Replace(TEXT(" "), TEXT("")).ToLower(); UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN -RDTownGo: out to %s"), *GI->TownGoTown); }
 				else UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN -RDTownGo=town:%s refused: %s"), *GI->TownGoTown, *WildTravelRefusal);
+				if (GI->bTownGoForced25) GI->GoTo25 = FString::Printf(TEXT("%s|%s|%s"), *GI->TownGoTown, bOk25 ? TEXT("travelled") : TEXT("refused"), bOk25 ? TEXT("-") : *WildTravelRefusal);
+				GI->bTownGoForced25 = false;
 				GI->TownGoTown.Reset();
 			}
 			const ARDSection* Here = GI->TownGoMark.IsEmpty() ? nullptr : GetSection(FIntPoint::ZeroValue);

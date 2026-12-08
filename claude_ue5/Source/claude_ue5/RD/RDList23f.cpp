@@ -748,7 +748,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		for (const FIntPoint& T : TilesOf(Wd))
 		{
 			if (bNoCorePanel24 && ((T.X < 3 && T.Y < 4) || InCore20(PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 0.f)))) continue;
-			if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 300.f * K + 268.f)), true);
+			if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, HvPanelZ25(BI, K, 300.f * K + 268.f))), true);          // (the list of 2026-12-07, PR 8: under the ceiling's face)
 		}
 		if (K == 0)
 		{
@@ -764,7 +764,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		{
 			// (the restrooms' second half: its own ceiling panels were laid by the first loop only over this half's id: lay the other's)
 			for (const FIntPoint& T : TilesOf(Wd + 1))
-				if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 300.f * K + 268.f)), true);
+				if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, HvPanelZ25(BI, K, 300.f * K + 268.f))), true);          // (the list of 2026-12-07, PR 8: under the ceiling's face)
 		}
 	}
 	// (the ground floor's kept tiles (its doorways, the ways to them) walkable whatever laid before marked them: never the core's)

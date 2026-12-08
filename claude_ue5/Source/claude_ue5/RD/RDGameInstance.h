@@ -354,6 +354,9 @@ public:
 	/** -RDTownGo=town:<name>: the wilderness town she travels to once the wilds are ready (as given), and the one whose
 	 *  building round her is still to be marked (-RDMarkFile; lower case, no spaces) */
 	FString TownGoTown, TownGoMark;
+	/** the list of 2026-12-07, PR 8: TownGoTown set by rd.GoTo (forced as its wild way is: enemies near refuse nothing), and what it did last */
+	bool bTownGoForced25 = false;
+	FString GoTo25;
 	/** -RDTownGo=tower: out to Heaven, then in by its first tower's door (the list of 2026-11-22's phase 24) */
 	bool bTownGoTower24 = false;
 	/** the showcase tour: the castle's autoplay seconds when it comes through the Mistgate (0: none) */
