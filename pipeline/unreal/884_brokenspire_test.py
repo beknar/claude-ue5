@@ -19201,15 +19201,21 @@ def wander25_round(x): return int(math.floor(x + 0.5))
 
 
 def wander25_ready(sec=120.0):
-    """until the streets are made and the wanderers stand at their number once (none fading)"""
-    t0 = time.time()
-    while time.time() - t0 < sec:
-        yield from rwait(0.5)
+    """until the streets are made and the wanderers stand at their number once (none fading). Her view turned down at her feet while it
+    waits: a wanderer is made only where she cannot see, and a street she looks straight down was never filled (u25c: 86 of 95 for 120 s
+    from the square looking down the north street); her view put back after"""
+    t0 = time.time(); rot = G["pc"].get_control_rotation()
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-85.0, yaw=rot.yaw))
+    try:
+        while time.time() - t0 < sec:
+            yield from rwait(0.5)
+            st = wander25_state()
+            if st.get("made") == 1 and st.get("filled") == 1 and st.get("want", 0) > 0 and abs(st.get("live", 0) - st.get("want", 0)) <= 1 and st.get("fading", 0) == 0:
+                return {"ok": True, "s": round(time.time() - t0, 1)}
         st = wander25_state()
-        if st.get("made") == 1 and st.get("filled") == 1 and st.get("want", 0) > 0 and abs(st.get("live", 0) - st.get("want", 0)) <= 1 and st.get("fading", 0) == 0:
-            return {"ok": True, "s": round(time.time() - t0, 1)}
-    st = wander25_state()
-    return {"ok": False, "s": round(time.time() - t0, 1), "last": st}
+        return {"ok": False, "s": round(time.time() - t0, 1), "last": st}
+    finally:
+        G["pc"].set_control_rotation(rot)
 
 
 def wander25_watch(sec, churn, label):
@@ -19337,7 +19343,9 @@ def wander25_core(res, heaven):
                         "none_in_seen": all(w["in_seen_n"] == 0 and w["diff_in_seen_n"] == 0 for w in watches),
                         "none_out_seen": all(w["out_seen_n"] == 0 and w["diff_out_seen_n"] == 0 for w in watches),
                         "own_count_none_seen": wander25_state().get("gone_seen", 1) == 0})
-    # ---- 5. pooling: after a warm-up of comings and goings, none of the pool's bodies or parts made new
+    # ---- 5. pooling: after a warm-up of comings and goings, none of the pool's bodies or parts made new (back in the square first: the
+    # second watch stood her 160 m off it, the crowd was dormant there and made none of its own (u25c's old.crowd_number read 0))
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); G["pawn"].set_actor_hidden_in_game(False); stop21(); yield from rwait(1.0)
     p0 = pool25_state()
     wander25_cv("rd.WanderStep25", 0.2)
     for k in range(2):
@@ -19392,11 +19400,20 @@ def wander25_core(res, heaven):
     leaves = [e for e in evs if e["ev"] in ("out", "fade")]
     gaps = [round(b["t"] - a["t"], 3) for a, b in zip(leaves, leaves[1:])]
     drops = [a - b for a, b in zip(seq, seq[1:]) if a > b]
-    res["night"] = {"counts": seq[::8][:40], "largest_drop": max(drops) if drops else 0, "leaves": len(leaves), "unseen_first": sum(1 for e in leaves if e["ev"] == "out"),
+    # (one at a time is read on the game's clock, from its own events: a reading every 0.25 s of real time took two leaves 0.354 s apart in
+    # one reading when the editor's frames came slowly (u25c). Each leave at least 0.3 s after the one before, and a fade seen never begun
+    # while another fades (its "gone" comes first))
+    open_fades = set(); overlap = 0
+    for e in evs:
+        if e["ev"] == "fade":
+            if open_fades: overlap += 1
+            open_fades.add(e["id"])
+        elif e["ev"] == "gone": open_fades.discard(e["id"])
+    res["night"] = {"counts": seq[::8][:40], "largest_drop_a_reading": max(drops) if drops else 0, "leaves": len(leaves), "unseen_first": sum(1 for e in leaves if e["ev"] == "out"),
                     "faded_seen": sum(1 for e in leaves if e["ev"] == "fade"), "smallest_gap_s": min(gaps) if gaps else None, "mid_fades_read": mid_fades,
-                    "left_at_21": night_left, "came_at_night": sum(1 for e in evs if e["ev"] == "in")}
+                    "fades_overlapping": overlap, "left_at_21": night_left, "came_at_night": sum(1 for e in evs if e["ev"] == "in")}
     nt = res["night"]
-    cond(res, "night", {"went": nt["leaves"] > 0, "none_left": night_left == 0, "one_at_a_time": nt["largest_drop"] <= 1 and (nt["smallest_gap_s"] is None or nt["smallest_gap_s"] >= 0.25),
+    cond(res, "night", {"went": nt["leaves"] > 0, "none_left": night_left == 0, "one_at_a_time": (nt["smallest_gap_s"] is None or nt["smallest_gap_s"] >= 0.3) and overlap == 0,
                         "none_came": nt["came_at_night"] == 0})
     # ---- the morning: back one at a time, out of her sight
     n1 = wander25_state().get("events", 0)

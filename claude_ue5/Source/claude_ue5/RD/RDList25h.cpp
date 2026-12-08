@@ -821,13 +821,20 @@ void ARDCrowd24::WanderPass25(float Now)
 	if (!bNight && LiveAll < WantAll && (bWanderDormant25 || Now >= WanderComeAt25))
 	{
 		const bool bFill = !bWanderFilled25 || bWanderDormant25;
-		for (int32 K = 0; K < (bFill ? 2 : 1) && LiveAll < WantAll; ++K)
+		// (the streets short of their number, the shortest first: one she sees all of (a straight street she looks down) is passed over for
+		// the next; u25c's square looking down the north street tried only it, failed every second and the others stayed short)
+		TArray<TPair<int32, int32>> Short;
+		for (int32 J = 0; J < WanderWays25.Num(); ++J) if (WanderWays25[J].Want - Live[J] > 0) Short.Add(TPair<int32, int32>(WanderWays25[J].Want - Live[J], J));
+		Short.Sort([](const TPair<int32, int32>& A, const TPair<int32, int32>& B) { return A.Key > B.Key; });
+		int32 Made_ = 0;
+		for (const TPair<int32, int32>& Sh : Short)
 		{
-			int32 Wb = -1, Short = 0;
-			for (int32 J = 0; J < WanderWays25.Num(); ++J) if (WanderWays25[J].Want - Live[J] > Short) { Short = WanderWays25[J].Want - Live[J]; Wb = J; }
-			if (Wb < 0) break;
-			if (WanderSpawn25(Wb, Now, bFill) >= 0) { ++Live[Wb]; ++LiveAll; }
-			else { ++WanderAddFails25; break; }
+			if (Made_ >= (bFill ? 2 : 1) || LiveAll >= WantAll) break;
+			for (int32 K = 0; K < (bFill ? 2 : 1) && Made_ < (bFill ? 2 : 1) && Live[Sh.Value] < WanderWays25[Sh.Value].Want; ++K)
+			{
+				if (WanderSpawn25(Sh.Value, Now, bFill) >= 0) { ++Live[Sh.Value]; ++LiveAll; ++Made_; }
+				else { ++WanderAddFails25; break; }
+			}
 		}
 		WanderComeAt25 = Now + (bFill ? 0.1f : Step);
 	}
@@ -875,7 +882,7 @@ namespace
 		uint32 Key = 0;
 		float Born = 0.f, LeaveAt = 0.f, ComeAt = 0.f, KeyAt = 0.f, Reach = 0.f;
 		FVector Mid = FVector::ZeroVector;
-		int32 Appeared = 0, Gone = 0, GoneSeen = 0, AppearedSeen = 0, NightFades = 0, AddFails = 0, Steps = 0, Passes = 0, EventsBase = 0;
+		int32 Appeared = 0, Gone = 0, GoneSeen = 0, AppearedSeen = 0, NightFades = 0, AddFails = 0, Steps = 0, Passes = 0, EventsBase = 0, InitAt = 0;
 		TArray<FString> Events;
 	};
 	TMap<TObjectKey<ARDDungeonGenerator>, FRDL25hKeep> GRDL25hKeeps;
@@ -900,8 +907,11 @@ void ARDCrowd24::WanderKeep25()
 	K.Born = WanderBorn25; K.LeaveAt = WanderLeaveAt25; K.ComeAt = WanderComeAt25; K.KeyAt = WanderKeyAt25; K.Reach = WanderReach25; K.Mid = WanderMid25;
 	K.Appeared = WanderAppeared25; K.Gone = WanderGone25; K.GoneSeen = WanderGoneSeen25; K.AppearedSeen = WanderAppearedSeen25; K.NightFades = WanderNightFades25;
 	K.AddFails = WanderAddFails25; K.Steps = WanderSteps25; K.Passes = WanderPasses25; K.EventsBase = WanderEventsBase25; K.Events = WanderEvents25;
-	// (streets not finished are made again by the new crowd)
-	if (!bWanderReady25 || WanderInitAt25 < WanderWays25.Num()) K.Ways.Reset();
+	// (streets never finished are made by the new crowd; streets being made again (their ground changed: the square's clutter laid again) are
+	// taken as they stand and the new crowd goes on with them. u25c: the crowd was made again while its lanes were being made again, the
+	// streets were dropped and the wanderers kept with them (86 gone at once, 23 standing a minute later))
+	if (!bWanderReady25) K.Ways.Reset();
+	K.InitAt = WanderInitAt25;
 	GRDL25hKeeps.Add(G, MoveTemp(K));
 	// (their bodies back to the pool now, their going not counted: the old crowd's Clear then finds none)
 	for (int32 I = Members.Num() - 1; I >= 0; --I) if (Members[I].Kind == RDWanderKind25) RemoveMember(I);
@@ -922,7 +932,10 @@ void ARDCrowd24::WanderAdopt25()
 	if (K.Ways.Num() == 0) return;          // (its streets were not made yet: this crowd makes them)
 	WanderWays25 = MoveTemp(K.Ways); bWanderPave25 = K.bPave; bWanderFilled25 = K.bFilled; bWanderDormant25 = K.bDormant; WanderKey25 = K.Key;
 	WanderBorn25 = K.Born; WanderLeaveAt25 = K.LeaveAt; WanderComeAt25 = K.ComeAt; WanderKeyAt25 = K.KeyAt; WanderReach25 = K.Reach; WanderMid25 = K.Mid;
-	WanderInitAt25 = WanderWays25.Num(); bWanderReady25 = true; WanderNot25.Reset();
+	WanderInitAt25 = FMath::Clamp(K.InitAt, 0, WanderWays25.Num()); bWanderReady25 = true; WanderNot25.Reset();
+	// (the new crowd's own members numbered after the wanderers it takes over: its numbers began at 0 again, and u25c's Heaven read 17 of the
+	// crowd's numbers among the wanderers')
+	for (const FRDCrowdMember24& O : K.Members) Made = FMath::Max(Made, O.Id + 1);
 	int32 Lost = 0;
 	for (const FRDCrowdMember24& O : K.Members)
 	{
