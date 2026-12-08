@@ -18661,6 +18661,28 @@ def anim25_core(res, heaven):
     want_thr = [(0.889 * 100.0 / (15.0 * 100.0 * f)) ** 2 for f in (1, 2, 4)]
     folk_u = [m for m in Lu if m["kind"] == 1]
     ru = anim25_rates(Lu, 1400.0, 2500.0, (1,)); res["uro_rates"] = ru
+    # (w25a: from the square's corner no townsperson stood within 14 m at both ends of the probe (near_n 0 in both cities): the near set is
+    # read again from 5 m before the workers (standing at their places of work), one after another until a probe has some near)
+    if ru["near_n"] == 0:
+        tried = []
+        ws = [w for w in g.get_work24_people() if w]
+        her0 = G["pawn"].get_actor_location()
+        ws.sort(key=lambda w: dist2(w.get_actor_location(), her0))
+        for w in ws[:4]:
+            at = w.get_actor_location()
+            stand = None
+            for k in range(8):
+                a_ = math.radians(k * 45.0); q_ = V(at.x + math.cos(a_) * 500.0, at.y + math.sin(a_) * 500.0, 0)
+                if hit_of24(V(q_.x, q_.y, at.z + 120.0), V(at.x, at.y, at.z + 120.0)) is None: stand = q_; break
+            if stand is None: tried.append({"worker": w.get_name(), "why": "no clear stand"}); continue
+            look_at19(stand, at, -8.0); stop21(); yield from rwait(1.5)
+            Ln = yield from anim25_probe(8.0)
+            rn = anim25_rates(Ln, 1400.0, 1e9, (1,))
+            tried.append({"worker": w.get_name(), "near_n": rn["near_n"], "near_min": rn["near_min"], "near_uro_rates": rn["near_uro_rates"]})
+            if rn["near_n"] > 0:
+                ru = dict(ru); ru.update({k: rn[k] for k in ("near_n", "near_min", "near_median", "near_rates", "near_uro_rates")}); res["uro_rates"] = ru
+                break
+        res["uro_near_from_workers"] = tried
     M = crowd24_members()
     mid = [m for m in M if m["band"] == 1]
     res["uro"] = {"driven": sum(1 for m in Lu if m["driven"]), "folk_uro_on": sum(1 for m in folk_u if m["uro"]), "folk": len(folk_u),
