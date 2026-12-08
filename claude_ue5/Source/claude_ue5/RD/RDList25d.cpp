@@ -52,7 +52,8 @@ namespace
 	/** the procession: the gap kept along the way (cm), its walk and the catching up (cm/s), a body's height (cm) */
 	constexpr float RDL25dGap = 160.f, RDL25dWalk = 75.f, RDL25dCatch = 110.f, RDL25dBody = 175.f;
 
-	struct FRDL25dNb { FVector2D P = FVector2D::ZeroVector, V = FVector2D::ZeroVector; float R = 30.f; };
+	/** a neighbour: where, its velocity, its radius; solid (a townsperson, her: its capsule stops this one) or not (the crowd, the figures) */
+	struct FRDL25dNb { FVector2D P = FVector2D::ZeroVector, V = FVector2D::ZeroVector; float R = 30.f; bool bSolid = false; };
 
 	FVector2D RDL25dRot(const FVector2D& V, float Deg)
 	{
@@ -161,10 +162,10 @@ void RDL25dSolids(ARDCrowd24* C)
 bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, float Dt, float Now)
 {
 	// ---- its headway: a new walk (no walking frame in the last half second) starts the count again
-	if (Now - Walk25T > 0.5f) { Prog25At = L; Prog25T = Now; Held25Max = 0.f; Asides25InRow = 0; Vel25 = FVector::ZeroVector; Avoid25V = FVector::ZeroVector; }
+	if (Now - Walk25T > 0.5f) { Prog25At = L; Prog25T = Now; Held25Max = 0.f; Asides25InRow = 0; Vel25 = FVector::ZeroVector; Avoid25V = FVector::ZeroVector; Why25.Reset(); Stand25T = -1.f; }
 	else if (Dt > 1e-4f) { Vel25 = (L - Last25At) / Dt; Vel25.Z = 0.f; Vel25 = Vel25.GetClampedToMaxSize(400.f); }
 	Walk25T = Now; Last25At = L;
-	if (FVector::Dist2D(L, Prog25At) > 25.f) { Prog25At = L; Prog25T = Now; }
+	if (FVector::Dist2D(L, Prog25At) > 25.f) { Prog25At = L; Prog25T = Now; Why25.Reset(); if (!bAside25 && FVector::Dist2D(L, Aside25At) > 150.f) Asides25InRow = 0; }
 	const float Held = Now - Prog25T;
 	Held25Max = FMath::Max(Held25Max, Held); Held25Ever = FMath::Max(Held25Ever, Held);
 	if (bAside25 && (Path.Num() == 0 || FVector::Dist2D(Path[0], Aside25At) > 5.f || Now - Aside25T > 5.f)) EndAside25();
@@ -181,7 +182,8 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 			NextTrip = Now + R.FRandRange(2.f, 4.f); Asides25InRow = 0;
 			return true;
 		}
-		if (StepAside25(Now, FString::Printf(TEXT("held %.1f s"), Held))) return true;
+		const FString Why = FString::Printf(TEXT("held %.1f s (%s)"), Held, Why25.IsEmpty() ? (Stand25T >= 0.f ? TEXT("its avoidance stood it") : TEXT("no headway")) : *Why25);
+		if (StepAside25(Now, Why)) return true;
 		Prog25T = Now - RDL25dHeld + 1.f;          // (nowhere to step: tried again in a second)
 	}
 	if (!RDAvoid25On() || bAside25) return false;
@@ -196,12 +198,12 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 	const FVector2D Pref = Dn * Sp;
 	TArray<FRDL25dNb, TInlineAllocator<24>> Nb;
 	TArray<AActor*> NearActors;
-	auto Add = [&](const FVector& P, const FVector2D& V, float Rr) -> bool
+	auto Add = [&](const FVector& P, const FVector2D& V, float Rr, bool bSolid) -> bool
 	{
 		const FVector2D Dp = FVector2D(P.X, P.Y) - P0;
 		if (Dp.SizeSquared() > RDL25dReach * RDL25dReach || FMath::Abs(P.Z - L.Z) > 250.f) return false;
 		if (FVector2D::DotProduct(Dp, Dn) < -60.f && Dp.Size() > R0 + Rr + 20.f) return false;
-		FRDL25dNb N_; N_.P = FVector2D(P.X, P.Y); N_.V = V; N_.R = Rr;
+		FRDL25dNb N_; N_.P = FVector2D(P.X, P.Y); N_.V = V; N_.R = Rr; N_.bSolid = bSolid;
 		Nb.Add(N_);
 		return true;
 	};
@@ -209,21 +211,21 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 	{
 		if (!IsValid(O) || O == this || O->IsHidden() || O->bInBed) continue;
 		const FVector2D Ov = Now - O->Walk25T < 0.5f ? FVector2D(O->Vel25.X, O->Vel25.Y) : FVector2D::ZeroVector;
-		if (Add(O->GetActorLocation(), Ov, O->Capsule ? O->Capsule->GetScaledCapsuleRadius() : 34.f)) NearActors.Add(O);
+		if (Add(O->GetActorLocation(), Ov, O->Capsule ? O->Capsule->GetScaledCapsuleRadius() : 34.f, true)) NearActors.Add(O);
 	}
 	if (ARDCrowd24* Cw = Gen->Crowd24.Get(); Cw && !Cw->bDormant)
 		for (const FRDCrowdMember24& M : Cw->Members)
-			if (M.Fade >= 0.3f && !M.bHidden) Add(M.Pos + FVector(0.f, 0.f, 90.f), RDL25dMemberV(M, Now), 30.f);
+			if (M.Fade >= 0.3f && !M.bHidden) Add(M.Pos + FVector(0.f, 0.f, 90.f), RDL25dMemberV(M, Now), 30.f, false);
 	if (ARDSquare24* Sq = Gen->Square24.Get(); Sq && !Sq->bDormant)
 		for (const FRDSqFig24& F : Sq->Figs)
 		{
 			if (F.bDone || F.Def < 0 || !F.Body || !F.Body->IsVisible()) continue;
 			FVector2D V = FVector2D::ZeroVector;
 			if (F.Line.Num() > 0) { FVector Dd = F.Line[0] - F.Pos; Dd.Z = 0.f; V = FVector2D(Dd.GetSafeNormal()) * F.Speed; }
-			Add(F.Pos + FVector(0.f, 0.f, 90.f), V, 30.f);
+			Add(F.Pos + FVector(0.f, 0.f, 90.f), V, 30.f, false);
 		}
-	if (APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0)) { const FVector Hv = Her->GetVelocity(); Add(Her->GetActorLocation(), FVector2D(Hv.X, Hv.Y), 42.f); }
-	if (Nb.Num() == 0) { Avoid25V = FVector(Pref, 0.f); return false; }
+	if (APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0)) { const FVector Hv = Her->GetVelocity(); Add(Her->GetActorLocation(), FVector2D(Hv.X, Hv.Y), 42.f, true); }
+	if (Nb.Num() == 0) { Avoid25V = FVector(Pref, 0.f); Stand25T = -1.f; return false; }
 	// ---- the candidates scored as Detour's sampling scores them: away from the wanted velocity, away from the one it has, and the time to the
 	// first collision (each neighbour doing half: its velocity against 2 v - v now); walking into one it stands in costs more still
 	const FVector2D Vcur(Vel25.X, Vel25.Y);
@@ -244,12 +246,14 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 	float Tp = 0.f;
 	const float PrefPen = Score(Pref, Tp);
 	const float Free = 0.75f * (Pref - Vcur).Size() / Sp + 2.5f / 1.1f;
-	if (Tp >= RDL25dHorizon - 1e-3f && PrefPen <= Free + 1e-3f) { Avoid25V = FVector(Pref, 0.f); return false; }          // (no one in its way)
+	if (Tp >= RDL25dHorizon - 1e-3f && PrefPen <= Free + 1e-3f) { Avoid25V = FVector(Pref, 0.f); Stand25T = -1.f; return false; }          // (no one in its way)
 	FVector2D Best = Pref; float BestPen = PrefPen;
-	static const float Angles[] = { 15.f, -15.f, 30.f, -30.f, 50.f, -50.f, 75.f, -75.f, 105.f, -105.f };
+	static const float Angles[] = { 0.f, 15.f, -15.f, 30.f, -30.f, 50.f, -50.f, 75.f, -75.f, 105.f, -105.f };
 	for (const float A : Angles)
-		for (const float Sc : { 1.f, 0.55f })
+		for (const float Sc : { 1.f, 0.55f, 0.3f })
 		{
+			if (A == 0.f && Sc == 1.f) continue;          // (the wanted velocity, scored above)
+			if (A != 0.f && Sc < 0.5f) continue;          // (slowest only along its way: it slows down rather than wanders)
 			const FVector2D Vc = RDL25dRot(Pref, A) * Sc;
 			// (only onto ground the town's paths walk)
 			const FVector Ahead = L + FVector(Vc.GetSafeNormal() * 60.f, 0.f);
@@ -258,6 +262,12 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 			const float Pen = Score(Vc, T_) + (A < 0.f ? 0.05f : 0.f);          // (one side a little dearer: two meeting head on both turn the same way)
 			if (Pen < BestPen) { BestPen = Pen; Best = Vc; }
 		}
+	// (standing still only for something solid close ahead (a townsperson, her): the crowd and the figures are no reason to stop, it slows
+	// along its way instead; r25's "held, 0 near" steps aside were walkers stood by the crowd's members)
+	bool bSolidAhead = false;
+	for (const FRDL25dNb& N_ : Nb)
+		if (N_.bSolid && FVector2D::Distance(N_.P, P0) < R0 + N_.R + 60.f && FVector2D::DotProduct(N_.P - P0, Dn) > 0.f) bSolidAhead = true;
+	if (bSolidAhead)
 	{
 		float T_ = 0.f;
 		const float Pen = Score(FVector2D::ZeroVector, T_);
@@ -267,7 +277,13 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 	const FVector2D V2 = FMath::Lerp(FVector2D(Avoid25V.X, Avoid25V.Y), Best, FMath::Min(1.f, Dt * 8.f));
 	Avoid25V = FVector(V2, 0.f);
 	const float Vs = V2.Size();
-	if (Vs < 5.f) { Step = FVector(0.f, 0.f, Step.Z); ++Turned25; return false; }
+	if (Vs < 5.f)
+	{
+		if (Stand25T < 0.f) Stand25T = Now;
+		Why25 = TEXT("its avoidance stood it for a walker or her ahead");
+		Step = FVector(0.f, 0.f, Step.Z); ++Turned25; return false;
+	}
+	Stand25T = -1.f;
 	const FVector Dir(V2 / Vs, 0.f);
 	FVector NewStep = Dir * FMath::Min(Vs * Dt, Dl + 30.f);
 	NewStep.Z = Step.Z;
@@ -300,12 +316,20 @@ bool ARDTownsfolk::Blocked25(const FHitResult& Hit, float Now)
 	{
 		// (started inside it: every step into it refused for good: aside at once, through it)
 		if (UPrimitiveComponent* Pc = Hit.GetComponent()) Aside25Ignore.AddUnique(Pc);
+		Why25 = FString::Printf(TEXT("started inside %s"), A ? *A->GetName() : TEXT("?"));
 		Prog25T = FMath::Min(Prog25T, Now - RDL25dHeld - 0.05f);
 		Walk25T = Now;
 		return true;
 	}
-	if (bWalker) { Walk25T = Now; return true; }          // (waited for on its way; held 2 s it steps aside)
+	if (bWalker) { Walk25T = Now; Why25 = FString::Printf(TEXT("waiting for %s"), *A->GetName()); return true; }          // (waited for on its way; held 2 s it steps aside)
 	return false;
+}
+
+void ARDTownsfolk::DoorWait25(float Now)
+{
+	// (the held clock stopped while a door opens: r25's "held, 0 near" steps aside were walkers at doors)
+	if (Now - Walk25T < 0.5f) Prog25T += Now - Walk25T;
+	Walk25T = Now; ++DoorWaits25;
 }
 
 void ARDTownsfolk::EndAside25()
@@ -333,7 +357,31 @@ bool ARDTownsfolk::StepAside25(float Now, const FString& Why)
 		if (FVector::Dist2D(O->GetActorLocation(), L) < 150.f) { Near.Add(O); Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal(); }
 	}
 	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (Her && FVector::Dist2D(Her->GetActorLocation(), L) < 150.f) { const FVector Dd = L - Her->GetActorLocation(); Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal(); }
+	const bool bHerNear = Her && FVector::Dist2D(Her->GetActorLocation(), L) < 150.f;
+	if (bHerNear) { const FVector Dd = L - Her->GetActorLocation(); Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal(); }
+	// (the crowd's members and the square's figures near count too: they are what its avoidance turned round)
+	int32 NearCrowd = 0, NearFigs = 0;
+	if (ARDCrowd24* Cw = Gen->Crowd24.Get(); Cw && !Cw->bDormant)
+		for (const FRDCrowdMember24& M : Cw->Members)
+			if (M.Fade >= 0.3f && !M.bHidden && FVector::Dist2D(M.Pos, L) < 150.f) { ++NearCrowd; const FVector Dd = L - M.Pos; Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal() * 0.5f; }
+	if (ARDSquare24* Sq = Gen->Square24.Get(); Sq && !Sq->bDormant)
+		for (const FRDSqFig24& F : Sq->Figs)
+			if (!F.bDone && F.Def >= 0 && F.Body && F.Body->IsVisible() && FVector::Dist2D(F.Pos, L) < 150.f) { ++NearFigs; const FVector Dd = L - F.Pos; Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal() * 0.5f; }
+	const FString NearSaid = FString::Printf(TEXT("%d townsfolk, %d of the crowd, %d figures%s near"), Near.Num(), NearCrowd, NearFigs, bHerNear ? TEXT(", she") : TEXT(""));
+	// ---- nothing near and nothing it started inside: no reason to step aside where she could see it; its way planned again from where it stands
+	bool bPen = false; for (const TWeakObjectPtr<UPrimitiveComponent>& Pc : Pen) if (Pc.IsValid()) bPen = true;
+	if (Near.Num() == 0 && NearCrowd == 0 && NearFigs == 0 && !bHerNear && !bPen)
+	{
+		TArray<FVector> P = Section->FindPathWorld(L, Goal);
+		if (P.Num() >= 2) P.RemoveAt(0);
+		for (FVector& Q : P) Q.Z = L.Z;
+		++Replans25; ++Asides25InRow;
+		Prog25At = L; Prog25T = Now;
+		UE_LOG(LogRDList25d, Log, TEXT("RDSTUCK25 %s %s at (%.0f, %.0f), nothing near: its way planned again where it stands (%d points)"), *Title, *Why, L.X, L.Y, P.Num());
+		if (P.Num() == 0) return false;
+		Path = MoveTemp(P);
+		return true;
+	}
 	// ---- the places: the tiles round it and points 1.2 m off it, on walkable tiles
 	TArray<FVector> Cs;
 	const FIntPoint T = Section->WorldToLocal(L);
@@ -411,8 +459,7 @@ bool ARDTownsfolk::StepAside25(float Now, const FString& Why)
 		}
 		++Unsticks25; ++Asides25InRow;
 		Prog25At = L; Prog25T = Now;
-		if (Unsticks25 <= 6 || bForced25)
-			UE_LOG(LogRDList25d, Log, TEXT("RDSTUCK25 %s %s at (%.0f, %.0f), %d near: aside to (%.0f, %.0f), %d points on to its goal%s"), *Title, *Why, L.X, L.Y, Near.Num(), C.X, C.Y, P.Num(),
+		UE_LOG(LogRDList25d, Log, TEXT("RDSTUCK25 %s %s at (%.0f, %.0f), %s: aside to (%.0f, %.0f), %d points on to its goal%s"), *Title, *Why, L.X, L.Y, *NearSaid, C.X, C.Y, P.Num(),
 				Pen.Num() > 0 || Ok[K].Pen ? TEXT(" (started inside something: passed through it)") : TEXT(""));
 		return true;
 	}

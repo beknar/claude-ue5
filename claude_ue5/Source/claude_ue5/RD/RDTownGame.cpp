@@ -318,7 +318,7 @@ void ARDTownsfolk::Tick(float Dt)
 			// (a boarded door never opens: the walk is given up, or it waited there for good (the PR review's find))
 			const int32 Door = Section->OpenDoorAhead(L, D, 160.f, true);
 			if (Door == 1) { Path.Reset(); SetClip(false); NextTrip = Now + R.FRandRange(1.f, 3.f); if (Act == 1) { EndWork(); NextTrip = Now + 2.f; } return; }
-			if (Door == 0) { SetClip(false); return; }
+			if (Door == 0) { DoorWait25(Now); SetClip(false); return; }          // (the list of 2026-12-07, PR 4: no held time while a door opens)
 		}
 		FVector Step = D.GetSafeNormal() * FMath::Min(Speed * Dt, D.Size());
 		// (the list of 2026-12-07, PR 4: its step turned round the walkers near it; held more than 2 s, it steps aside and plans again (RDList25d.cpp))

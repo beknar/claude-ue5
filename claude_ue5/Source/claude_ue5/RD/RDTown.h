@@ -328,6 +328,11 @@ public:
 	bool bForced25 = false; FVector Goal25 = FVector::ZeroVector; float Reached25 = -1.f, Forced25T = 0.f, Forced25Plan = 0.f;
 	/** its step turned round the walkers near it, its headway kept; true: it took the frame (it stepped aside) */
 	bool Steer25(const FVector& L, const FVector& D, FVector& Step, float Dt, float Now);
+	/** why it is held now (what blocked it, what it started inside, the avoidance standing it), logged with each step aside; since when
+	 *  the avoidance has stood it (-1 not standing); door waits (not counted as held) and plans made again with nothing near (tests) */
+	FString Why25; float Stand25T = -1.f; int32 DoorWaits25 = 0, Replans25 = 0;
+	/** a frame waiting on a door that is opening: its held clock stopped */
+	void DoorWait25(float Now);
 	/** its step blocked: by a walker or her it waits on its way (true), started inside something it steps aside; else false (the old rule) */
 	bool Blocked25(const struct FHitResult& Hit, float Now);
 	bool StepAside25(float Now, const FString& Why);
