@@ -11098,6 +11098,64 @@ def step_block24():
 STEPS["block24"] = step_block24
 
 
+def step_roomnames25():
+    """the list of 2026-12-07 (PR 11): "when you reveal the Tier 2 dungeon, all of the new revealed dungeon rooms have their names on them. they
+    should not". The castle restarted; three rooms of the start set walked into; tier 2 opened by its share (the start set cleared but three) and
+    the tier-2 set east built while she stands in the great hall: no room named on the maps that she has not been in (GetRoomNames25: discovered,
+    visited, named), tier 2's set's rooms none named; the big map open: its labels (the HUD's RoomLabels) no more than the rooms named; with
+    rd.RoomNames25 0 (the old rule) the rooms discovered without her visit are named (the fault's measure); she walks into a room of tier 2's
+    set: that one named"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def names(sx=None):
+        out = []
+        for l in (str(x) for x in G["gen"].get_room_names25()):
+            p = l.split("|")
+            if sx is None or (int(p[0]), int(p[1])) == sx: out.append({"set": (int(p[0]), int(p[1])), "rect": int(p[2]), "kind": p[3], "disc": p[5] == "1", "visited": p[6] == "1", "named": p[7] == "1"})
+        return out
+    try:
+        yield from visit_rooms24()
+        res["visited_start"] = sum(1 for n in names((0, 0)) if n["visited"])
+        g.debug_clear_section(I2(0, 0), 3, g.get_start_room_center()); yield from wait(1.5)
+        res["tier2_by_share"] = g.is_tier_open(2)
+        if not res["tier2_by_share"]: g.debug_open_tiers(2, True); yield from wait(1.0)
+        put(g.get_start_room_center(), 0.0); yield from wait(0.5)
+        if not g.is_section_generated(I2(1, 0)): g.generate_section_now(I2(1, 0))
+        yield from built(I2(1, 0)); yield from wait(1.5)
+        N1 = names((1, 0))
+        res["tier2_set"] = {"rooms": len(N1), "discovered": sum(1 for n in N1 if n["disc"]), "visited": sum(1 for n in N1 if n["visited"]), "named": sum(1 for n in N1 if n["named"])}
+        allN = names()
+        res["named_not_visited"] = [f"{n['set']}#{n['rect']}" for n in allN if n["named"] and not n["visited"]]
+        res["discovered_not_visited"] = [f"{n['set']}#{n['rect']}" for n in allN if n["disc"] and not n["visited"]][:20]
+        res["named_total"] = sum(1 for n in allN if n["named"])
+        g.set_map_open(True); yield from rwait(0.8)
+        hud = G["pc"].get_hud(); res["map_labels"] = list(hud.get_room_labels()) if hud else None
+        g.set_map_open(False); yield from rwait(0.3)
+        cvar24("rd.RoomNames25", 0); res["old_rule_named_not_visited"] = sum(1 for n in names() if n["named"] and not n["visited"]); cvar24("rd.RoomNames25", 1)
+        # (into a room of tier 2's set: named once she is in it)
+        S1 = g.get_section(I2(1, 0))
+        ri = next((r for r in range(S1.get_num_rooms()) if len(S1.get_room_free_tiles(r)) >= 6), None) if S1 else None
+        if ri is not None:
+            put(S1.get_room_center(ri), 0.0); yield from wait(1.0)
+            res["walked_in_named"] = any(n["named"] for n in names((1, 0)) if n["visited"])
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cvar24("rd.RoomNames25", 1); quiet(False)
+        try: G["gen"].set_map_open(False)
+        except Exception: pass
+    res["fault_shown"] = res.get("old_rule_named_not_visited", 0) > 0 or "NOT SHOWN: no room discovered without her visit"
+    conds = {"no_error": "error" not in res, "visited_start": res.get("visited_start", 0) >= 3, "tier2_set_built": (res.get("tier2_set") or {}).get("rooms", 0) > 0,
+             "tier2_set_unnamed": (res.get("tier2_set") or {}).get("named", 1) == 0, "named_only_visited": not res.get("named_not_visited"),
+             "labels_within_named": res.get("map_labels") is not None and len(res["map_labels"]) <= res.get("named_total", 0),
+             "walked_in_named": bool(res.get("walked_in_named"))}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("roomnames25", not res["failed"], **res)
+
+
+STEPS["roomnames25"] = step_roomnames25
+
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

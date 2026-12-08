@@ -139,6 +139,7 @@ void ARDDungeonGenerator::TickTownInteriors16(float Dt)
 		if (!bShow && Far < SeeM)
 		{
 			for (const int32 D : I.Doors) if (S->GetDoorOpenAlpha(D) > 0.001f || S->IsTargetOpen(true, D)) { bShow = true; Why = 3; break; }
+			if (!bShow && DoorLit25.Contains(BI)) { bShow = true; Why = 3; }          // (the list of 2026-12-07: a door of it open by her, found by its place: RDList25i.cpp)
 			if (!bShow && bFull && CVarRDInteriorWindows.GetValueOnGameThread() != 0)
 				for (const int32 W : I.Windows)
 				{

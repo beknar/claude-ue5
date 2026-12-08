@@ -905,6 +905,7 @@ void ARDSquareLife24::LayClutter()
 		else C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->RegisterComponent();
 		C->SetWorldTransform(FTransform::Identity);
+		if (Nm.Contains(TEXT(".Gutter"))) RDGutterLook25(C);          // (the list of 2026-12-07: "two reflective grey lines": its look, RDList25i.cpp)
 		C->AddInstances(Kv.Value, false, true, false);
 		Hisms.Add(Kv.Key, C);
 	}

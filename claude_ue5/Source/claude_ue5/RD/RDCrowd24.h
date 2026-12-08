@@ -196,6 +196,8 @@ public:
 	bool bDormant = false;
 
 	FString MemberLine(int32 I) const;
+	/** the list of 2026-12-07, PR 11 (RDList25i.cpp; tests): a member of that look made now (its id, -1 none) */
+	int32 AddLook25(int32 Look);
 
 	// ---- PR 8 (RDList24h.cpp): rings of onlookers
 	/** up to WantN members (two more a call at most: new ones come a few at a time) sent to stand round At at Radius cm, in the half facing

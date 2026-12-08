@@ -18499,3 +18499,510 @@ def step_react24h():
 
 
 STEPS.update({"react24": step_react24, "react24h": step_react24h})
+
+
+# ================================================================================================ the list of 2026-12-07 (docs/improvements25_plan.md), PR 11
+def cv25(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+
+
+def in_brokenspire25(res):
+    """the step on Brokenspire's town (a step before it may end in another town)"""
+    st = str(G["gen"].get_wild_town_state()).split("|")
+    if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+        try: yield from to_town("Brokenspire")
+        except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh()
+
+
+def door_index25(at):
+    """the town's door nearest a point (its index, cm)"""
+    S = section(); best = (-1, 1e9)
+    for d in range(S.get_num_doors()):
+        p = S.get_door_location(d); dd = dist2(p, at)
+        if dd < best[1]: best = (d, dd)
+    return best
+
+
+def set_door25(di, pt, want):
+    S = section(); n_ = 0
+    while di >= 0 and S.is_target_open(True, di) != want and n_ < 4:
+        S.push_door(di, pt); n_ += 1; yield from rwait(1.5)
+    return S.is_target_open(True, di) == want
+
+
+def step_heads25():
+    """the list of 2026-12-07 (PR 11): "some NPCs have transparent heads or are missing their heads entirely". Every crowd look and townsfolk
+    def read (GetHeads25): none whose body stops at its neck without a head part (the packs' "_Full_<n>" bodies whose head is a part; 953's
+    rule found only an exact "_Head" and gave the Beggar 04's body its hair alone), unless left out of the crowd; what play's start gave a head
+    listed. In Brokenspire's square at noon a member of every look of the city's crowd made (SpawnCrowdLook25) and, 4 s on, every member read
+    (GetDrawnHeads25): a head on each (its body's or a part), on the steady ones (faded in) shown, no slot in a faded copy, opaque or masked
+    slots on it, its parts on its body's pose; the townspeople whose actor is shown the same"""
+    g = G["gen"]; res = {}; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        H = [str(l).split("|") for l in g.get_heads25()]
+        looks = [h for h in H if h[0] == "look"]; defs = [h for h in H if h[0] == "def"]
+        res["looks"] = len(looks); res["defs"] = len(defs)
+        res["fixed_at_start"] = ["|".join(h[1:]) for h in H if h[0] == "fixed"]
+        res["looks_cut_without_head"] = [h[2] for h in looks if h[3] == "1" and h[4] == "0" and h[5] == "0"]
+        res["defs_cut_without_head"] = [h[2] for h in defs if h[3] == "1" and h[4] == "0"]
+        res["looks_left_out"] = [h[2] for h in looks if h[5] == "1"]
+        g.force_crowd_hour24(12.0); g.set_town_hour(12.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        city = str(crowd24_state().get("city", "Brokenspire"))
+        cl = g.get_editor_property("crowd_looks24")
+        mine = [i for i in range(len(cl)) if md(cl[i].get_editor_property("city_weights")).get(city, 0.0) > 0.0]
+        res["city"] = city; res["city_looks"] = len(mine)
+        made = [g.spawn_crowd_look25(i) for i in mine]
+        res["made"] = sum(1 for m in made if m >= 0)
+        yield from rwait(4.0)
+        D = [str(l).split("|") for l in g.get_drawn_heads25()]
+        members = [d for d in D if d[0] == "member"]; folkl = [d for d in D if d[0] == "folk"]
+        hid = {m["id"]: m["hidden"] for m in crowd24_members()}
+        bad = {"no_head": [], "faded_slot": [], "not_opaque": [], "parts_off_pose": [], "head_not_shown": []}
+        steady = 0
+        for d in members:
+            on, shown, faded, opq, leader = d[5], d[6] == "1", int(d[8]), int(d[9]), d[11] == "1"
+            who = f"{d[1]} {d[2]}"
+            if on == "none": bad["no_head"].append(who)
+            if not leader: bad["parts_off_pose"].append(who)
+            if float(d[3]) >= 0.999 and d[4] == "0":
+                steady += 1
+                if faded > 0: bad["faded_slot"].append(who)
+                if on != "none" and opq == 0: bad["not_opaque"].append(who)
+                if on != "none" and not shown and not hid.get(int(d[1]), False): bad["head_not_shown"].append(who)
+        res["members"] = len(members); res["steady"] = steady
+        fbad = {"no_head": [], "faded_slot": [], "not_opaque": [], "parts_off_pose": []}
+        for d in folkl:
+            on, faded, opq, leader = d[4], int(d[7]), int(d[8]), d[10] == "1"
+            who = f"{d[1]} {d[2]}"
+            if on == "none": fbad["no_head"].append(who)
+            if not leader: fbad["parts_off_pose"].append(who)
+            if d[3] == "0" and d[5] == "1":
+                if faded > 0: fbad["faded_slot"].append(who)
+                if on != "none" and opq == 0: fbad["not_opaque"].append(who)
+        res["folk"] = len(folkl)
+        res["members_bad"] = {k: v[:10] for k, v in bad.items()}; res["folk_bad"] = {k: v[:10] for k, v in fbad.items()}
+        shot_ = yield from shot_file19("heads25_square"); res["shot"] = bool(shot_)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: g.force_crowd_hour24(-1.0); g.set_town_hour(h0)
+        except Exception: pass
+        quiet(False)
+    conds = {"no_error": "error" not in res, "looks_read": res.get("looks", 0) > 0, "no_look_cut_without_head": not res.get("looks_cut_without_head"),
+             "no_def_cut_without_head": not res.get("defs_cut_without_head"), "city_looks_made": res.get("made", 0) >= max(1, res.get("city_looks", 0) - len(res.get("looks_left_out", []))),
+             "members_read": res.get("steady", 0) > 0, "members_heads_drawn_opaque": not any(res.get("members_bad", {"x": [1]}).values()),
+             "folk_heads_drawn_opaque": not any(res.get("folk_bad", {"x": [1]}).values())}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("heads25", not res["failed"], **res)
+
+
+def gutter25():
+    L = [str(l).split("|") for l in G["gen"].get_gutter25()]
+    mat = next((l for l in L if l[0] == "mat"), None)
+    pcs = [{"at": V(float(l[0]), float(l[1]), float(l[2])), "top": float(l[2]), "ground": float(l[3])} for l in L if l[0] != "mat"]
+    return ({"mode": int(mat[1]), "roughness": float(mat[2]), "specular": float(mat[3]), "hidden": mat[4] == "1"} if mat else None), pcs
+
+
+def step_lines25():
+    """the list of 2026-12-07 (PR 11): "there are two reflective grey lines that runs through the town square one after the other": the square's
+    gutter (RDList24j.cpp: a 1.2 cm strip of roughness 0.3 and specular 0.5 laid along the main road's middle line, broken at the well).
+    Brokenspire's square at noon, its clutter laid again with rd.Gutter25 0 (as it was) and 1: with 1 its material matte (roughness 0.8 or
+    more, specular 0.2 or less) and every piece's top within 1 cm over the ground under it; the strip pictured from 4 m beside it, looking
+    along it at 35 degrees down, her hidden, the same place each way: its brightness against the road's 70 cm beside it (boxed where they
+    project): the strip's step from the road smaller with 1 than with 0 (a mirror of the sky no more); with 2 none drawn"""
+    g = G["gen"]; res = {}; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        g.set_town_hour(12.0); cv25("rd.Weather clear"); yield from rwait(4.0)
+        out = {}
+        view = None
+        for mode in (0, 1, 2):
+            cv25(f"rd.Gutter25 {mode}"); g.rebuild_square_life24(); yield from rwait(1.5)
+            mat, pcs = gutter25()
+            r_ = {"mat": mat, "pieces": len(pcs)}
+            if pcs:
+                ups = [round(p["top"] - p["ground"], 2) for p in pcs if p["ground"] > -1e8]
+                r_["top_over_ground_cm"] = {"min": min(ups) if ups else None, "max": max(ups) if ups else None}
+                if view is None:
+                    a = pcs[len(pcs) // 2]["at"]; b = pcs[min(len(pcs) - 1, len(pcs) // 2 + 1)]["at"]
+                    dx, dy = b.x - a.x, b.y - a.y; n_ = math.hypot(dx, dy) or 1.0; dx, dy = dx / n_, dy / n_
+                    view = {"at": a, "side": V(-dy, dx, 0), "along": V(dx, dy, 0)}
+                if view and mode in (0, 1):
+                    a = view["at"]; sd = view["side"]
+                    stand = V(a.x + sd.x * 400.0 - view["along"].x * 300.0, a.y + sd.y * 400.0 - view["along"].y * 300.0, 0)
+                    look_at19(stand, a, -35.0); stop21(); yield from rwait(1.5)
+                    p_ = yield from shot_file19(f"lines25_{mode}")
+                    if p_:
+                        vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+                        def box(at_, half=0.012):
+                            r2 = unreal.GameplayStatics.project_world_to_screen(G["pc"], at_, False)
+                            ok_, sp = (r2[0], r2[1]) if isinstance(r2, tuple) else (r2 is not None, r2)
+                            if not ok_ or sp is None: return None
+                            u, v = sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)
+                            return (max(u - half, 0.0), max(v - half, 0.0), min(u + half, 1.0), min(v + half, 1.0))
+                        bx = {"strip": box(V(a.x, a.y, a.z)), "road": box(V(a.x + sd.x * 70.0, a.y + sd.y * 70.0, a.z))}
+                        bx = {k: v for k, v in bx.items() if v}
+                        if len(bx) == 2:
+                            m = png_measure(p_, bx)
+                            r_["strip_luma"] = round(m["strip"][0], 1); r_["road_luma"] = round(m["road"][0], 1)
+                            r_["step"] = round(abs(m["strip"][0] - m["road"][0]) / max(m["road"][0], 1.0), 3)
+            out[mode] = r_
+        res["modes"] = out
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.Gutter25 1"); cv25("rd.Weather auto")
+        try: g.rebuild_square_life24(); g.set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    m0, m1, m2 = (res.get("modes", {}).get(k, {}) for k in (0, 1, 2))
+    t1 = (m1.get("top_over_ground_cm") or {})
+    shown = m0.get("pieces", 0) > 0
+    res["shown"] = shown if shown else "NOT SHOWN: no gutter in this square"
+    conds = {"no_error": "error" not in res, "gutter_laid": shown,
+             "matte": bool(m1.get("mat")) and m1["mat"]["roughness"] >= 0.8 and 0.0 <= m1["mat"]["specular"] <= 0.2,
+             "old_glossy": bool(m0.get("mat")) and m0["mat"]["roughness"] < 0.5,
+             "flush": t1.get("max") is not None and t1["max"] <= 1.0 and t1["min"] >= -1.5,
+             "less_step_than_before": m0.get("step") is not None and m1.get("step") is not None and m1["step"] < m0["step"],
+             "none_with_2": bool(m2.get("mat")) and m2["mat"]["hidden"]}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("lines25", not res["failed"], **res)
+
+
+def step_blink25():
+    """the list of 2026-12-07 (PR 11): "in every city, when a building is not lit by lights, their dark sides have what look like tiny pin point
+    lights blinking on and off": the project lights through MegaLights (DefaultEngine.ini), whose rare samples of lights shadowed from a wall flash
+    single pixels. A lived-in home's side facing away from the sun (sun23), seen from 9 m with nothing nearer in the way, at 10:00 and at
+    22:00 in clear weather, her hidden: list 23's slow pan (pan23: 30 frames after 15) with rd.Blink25 0 (as set), 1 (MegaLights' weights
+    clamped), 3 (MegaLights off: names the cause) and 4 (Lumen's reflections: the other suspect), each twice: the blinking pixels' share and the
+    sparkle's fast part, the brightness. Ok when, wherever 0 shows the fault (blinks over 1e-4), 1's blinks are under 60 % of 0's and its
+    brightness within 10 % of 0's (not dulled); a time 0 does not show it is NOT SHOWN, and the step needs one shown"""
+    g = G["gen"]; res = {"times": {}}; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        cv25("rd.Weather clear"); cv25("DisableAllScreenMessages")
+        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
+        for hour in (10.0, 22.0):
+            g.set_town_hour(hour); yield from rwait(6.0)
+            sn = sun23(); res["times"][str(hour)] = t = {"sun": sn}
+            sdir = sn[0] if sn else (1.0, 0.0)
+            view = None
+            for b in homes[:20]:
+                c = b["c"]; cam = V(c.x - sdir[0] * 900.0, c.y - sdir[1] * 900.0, 220.0)
+                h = hit_of24(cam, V(c.x, c.y, 220.0))
+                if not h or h[2] < 350.0 or h[2] > 880.0: continue
+                view = (cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"]); break
+            if not view: t["view"] = "none found"; continue
+            t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)]}
+            for mode in (0, 1, 3, 4, 0, 1):
+                cv25(f"rd.Blink25 {mode}"); yield from rwait(2.5)
+                r_ = yield from pan23(f"blink25_{int(hour)}_{mode}", view[0], view[1], 2.0, frames=30, warm=15, save=(mode in (0, 1)))
+                t.setdefault(str(mode), []).append({k: r_.get(k) for k in ("blink", "blink_max", "sparkle_hf", "luma", "fps", "fail")})
+            t["blink25"] = str(g.get_blink25())
+            def mean(k, mode):
+                xs = [x[k] for x in t.get(str(mode), []) if x.get(k) is not None]
+                return sum(xs) / len(xs) if xs else None
+            t["mean"] = {str(m): {"blink": mean("blink", m), "luma": mean("luma", m), "sparkle_hf": mean("sparkle_hf", m)} for m in (0, 1, 3, 4)}
+            b0, b1 = t["mean"]["0"]["blink"], t["mean"]["1"]["blink"]
+            l0, l1 = t["mean"]["0"]["luma"], t["mean"]["1"]["luma"]
+            t["shown"] = b0 is not None and b0 > 1e-4
+            t["ok"] = (not t["shown"]) or (b1 is not None and b1 < 0.6 * b0 and l0 and l1 is not None and abs(l1 - l0) / max(l0, 1.0) <= 0.10)
+            if not t["shown"]: t["note"] = "NOT SHOWN: rd.Blink25 0 read no blinking here"
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.Blink25 1"); cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        try: g.set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    T = res["times"].values()
+    conds = {"no_error": "error" not in res, "views_found": all(isinstance(t.get("view"), dict) for t in T) and len(res["times"]) == 2,
+             "fault_shown_somewhere": any(t.get("shown") for t in T), "clamp_cuts_blinks_not_dull": all(t.get("ok") for t in T if "ok" in t)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("blink25", not res["failed"], **res)
+
+
+def step_chapel25():
+    """the list of 2026-12-07 (PR 11): "in every city, when opening the door to the chapel, it is dark inside, but when entering, the room becomes
+    lit up. this is when using immersive interiors": a building's lights burn while one of its people is awake in it or she stands in it
+    (rd.LitWhenIn), and nobody lives in the chapel. Immersive; Brokenspire's chapel (else its temple) at 21:00, its door shut, her 2.5 m out
+    before it facing it: its lights (GetTownLightLines: lit, shown, its people awake) and its interior (GetInteriorLines16: shown, why); the
+    door opened, 1.5 s, the same read (her still outside its walls), the door shut again, 2 s, read again; with rd.DoorLit25 0 and 1. Ok when
+    with 1 the open door lights it (lit, a light shown) and shows its inside while she is outside and it goes dark again once shut; with 0 it
+    stays dark (the fault shown; NOT SHOWN when somebody awake inside lit it)"""
+    g = G["gen"]; res = {}; quiet(True); h0 = g.get_town_hour(); was = None
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        was = yield from structures22(0); g = G["gen"]
+        g.set_town_hour(21.0); cv25("rd.Weather clear"); yield from rwait(3.0)
+        B = blds()
+        b = next((x for x in B if x["kind"] == "chapel"), None) or next((x for x in B if x["kind"] == "temple"), None)
+        if not b: raise RuntimeError("no chapel or temple")
+        res["bld"] = {"i": b["i"], "kind": b["kind"]}
+        di, dcm = door_index25(b["door"]); res["door"] = {"index": di, "off_cm": round(dcm)}
+        ox, oy = b["door"].x - b["c"].x, b["door"].y - b["c"].y; n_ = math.hypot(ox, oy) or 1.0; ox, oy = ox / n_, oy / n_
+        stand = V(b["door"].x + ox * 250.0, b["door"].y + oy * 250.0, 0)
+        def lights():
+            for l in g.get_town_light_lines():
+                p = str(l).split("|")
+                if int(p[0]) == b["i"]: return {"lit": int(p[2]), "n": int(p[3]), "awake": int(p[4]), "on": int(p[6])}
+            return None
+        def interior():
+            for l in g.get_interior_lines16():
+                p = str(l).split("|")
+                if int(p[0]) == b["i"]: return {"shown": int(p[1]), "why": int(p[11])}
+            return None
+        for mode in (0, 1):
+            cv25(f"rd.DoorLit25 {mode}")
+            put(stand, yaw=math.degrees(math.atan2(-oy, -ox))); stop21()
+            yield from set_door25(di, V(stand.x, stand.y, 100.0), False); yield from rwait(2.0)
+            r_ = {"shut": {"lights": lights(), "interior": interior()}}
+            r_["opened"] = yield from set_door25(di, V(stand.x, stand.y, 100.0), True); yield from rwait(1.5)
+            her = G["pawn"].get_actor_location()
+            r_["open"] = {"lights": lights(), "interior": interior(), "her_in_it": section().town_building_at(her) == b["i"], "door_lit": list(g.get_door_lit25())}
+            if mode == 1:
+                p_ = yield from shot_file19("chapel25_open"); r_["shot"] = bool(p_)
+            yield from set_door25(di, V(stand.x, stand.y, 100.0), False); yield from rwait(2.0)
+            r_["shut_again"] = {"lights": lights(), "interior": interior()}
+            res[f"mode{mode}"] = r_
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.DoorLit25 1"); cv25("rd.Weather auto")
+        try: g.set_town_hour(h0)
+        except Exception: pass
+        if was is not None and was != 0:
+            try: yield from structures22(was)
+            except Exception: pass
+        quiet(False)
+    m0, m1 = res.get("mode0", {}), res.get("mode1", {})
+    def L(m, k): return ((m.get(k) or {}).get("lights") or {})
+    def I(m, k): return ((m.get(k) or {}).get("interior") or {})
+    awake = (L(m0, "open").get("awake", 0) or 0) + (L(m1, "open").get("awake", 0) or 0)
+    res["fault_shown"] = bool(m0) and L(m0, "open").get("lit") == 0 if not awake else "NOT SHOWN: somebody awake in it"
+    conds = {"no_error": "error" not in res, "door_found": res.get("door", {}).get("index", -1) >= 0 and res.get("door", {}).get("off_cm", 1e9) < 300,
+             "opened": bool(m1.get("opened")), "her_outside": not (m1.get("open") or {}).get("her_in_it", True),
+             "dark_shut": L(m1, "shut").get("lit") == 0 or L(m1, "shut").get("awake", 0) > 0,
+             "lit_open": L(m1, "open").get("lit") == 1 and L(m1, "open").get("on", 0) > 0 and L(m1, "open").get("n", 0) > 0,
+             "inside_shown_open": I(m1, "open").get("shown") == 1,
+             "dark_again": L(m1, "shut_again").get("lit") == 0 or L(m1, "shut_again").get("awake", 0) > 0}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("chapel25", not res["failed"], **res)
+
+
+def step_wall25():
+    """the list of 2026-12-07 (PR 11): "in every city, when entering a building and the door opens, the wall next to the door disappears. that
+    wall is not occluding the player": the see-through (RDList10b.cpp) hid a piece whose box a line from her head to the camera, or to where its
+    boom would put it, crossed: the door wall's box spans its doorway. Immersive, at noon, up to six lived-in homes: she 1.2 m inside her door
+    facing in (the camera behind her, out through the door), the door open, 1.5 s: the pieces hidden (GetSeeHidden25) with rd.SeeExact25 0 and
+    1. Ok when with 1 every piece hidden meets, with its own faces, the line from her head to the camera or to the boom's end, and the pieces
+    hidden within 3.5 m of the door are fewer than with 0 wherever 0 hid one whose faces the line does not meet (the fault shown); her head
+    seen from the camera with 1 (a trace from the camera to her head meets her first or nothing)"""
+    g = G["gen"]; res = {"homes": []}; quiet(True); h0 = g.get_town_hour(); was = None
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        was = yield from structures22(0); g = G["gen"]
+        g.set_town_hour(12.0); yield from rwait(1.0)
+        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
+        for b in homes[:6]:
+            di, dcm = door_index25(b["door"])
+            if di < 0 or dcm > 300: continue
+            ox, oy = b["door"].x - b["c"].x, b["door"].y - b["c"].y; n_ = math.hypot(ox, oy) or 1.0; ox, oy = ox / n_, oy / n_
+            dp = section().get_door_location(di)
+            at = V(dp.x - ox * 120.0, dp.y - oy * 120.0, 0); yaw = math.degrees(math.atan2(-oy, -ox))
+            h = {"i": b["i"], "door": di}
+            for mode in (0, 1):
+                cv25(f"rd.SeeExact25 {mode}")
+                put(V(dp.x + ox * 200.0, dp.y + oy * 200.0, 0), yaw=yaw); stop21(); yield from rwait(0.6)
+                yield from set_door25(di, V(dp.x + ox * 200.0, dp.y + oy * 200.0, 100.0), True)
+                put(at, yaw=yaw); stop21(); yield from rwait(1.5)
+                L = [str(l).split("|") for l in g.get_see_hidden25()]
+                pcs = [l for l in L if l[0] != "skipped"]
+                near = [l for l in pcs if math.hypot(float(l[1]) - dp.x, float(l[2]) - dp.y) < 350.0]
+                cam = G["pc"].player_camera_manager.get_camera_location(); her = G["pawn"].get_actor_location()
+                head = V(her.x, her.y, her.z + 60.0)
+                hit = hit_of24(cam, head)
+                h[f"mode{mode}"] = {"hidden": len(pcs), "hidden_near_door": len(near),
+                                    "near_faces_meet": sum(1 for l in near if l[4] == "1" or l[6] == "1"),
+                                    "near_box_only": sum(1 for l in near if l[4] == "0" and l[6] == "0"),
+                                    "all_faces_meet": all(l[4] == "1" or l[6] == "1" for l in pcs),
+                                    "skipped_total": int(next((l[1] for l in L if l[0] == "skipped"), "0")),
+                                    "camera_cm": round(dist3_25(cam, head)), "head_seen": hit is None or hit[2] >= dist3_25(cam, head) - 40.0,
+                                    "near_meshes": sorted({l[0] for l in near})[:6]}
+                if mode == 1 and len(res["homes"]) < 2:
+                    p_ = yield from shot_file19(f"wall25_{b['i']}"); h["shot"] = bool(p_)
+            res["homes"].append(h)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.SeeExact25 1")
+        try: g.set_town_hour(h0)
+        except Exception: pass
+        if was is not None and was != 0:
+            try: yield from structures22(was)
+            except Exception: pass
+        quiet(False)
+    H = res["homes"]
+    shown = [h for h in H if (h.get("mode0") or {}).get("near_box_only", 0) > 0]
+    res["fault_shown_in"] = len(shown) if shown else "NOT SHOWN: rd.SeeExact25 0 hid no piece by its box alone here"
+    conds = {"no_error": "error" not in res, "homes_read": len(H) >= 3,
+             "hidden_meet_their_faces": all((h.get("mode1") or {}).get("all_faces_meet", False) for h in H),
+             "fewer_near_door": all(h["mode1"]["hidden_near_door"] < h["mode0"]["hidden_near_door"] for h in shown),
+             "head_seen": all((h.get("mode1") or {}).get("head_seen", False) for h in H)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("wall25", not res["failed"], **res)
+
+
+def dist3_25(a, b): return math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2)
+
+
+def step_tier25():
+    """the list of 2026-12-07 (PR 11), Brokenspire's castle: "when you reveal the Tier 2 dungeon, all of the new revealed dungeon rooms have
+    their names on them. they should not" and "take its teleporter back to Tier 1, and then go back to Brokenspire, when you return to the Tier 1
+    teleporter, the other teleporter will no longer take you to the Tier 2 teleporter". Into the castle by the Mistgate; three rooms of the start
+    set walked into; the start set cleared but three (tier 2 opens by its share, its boss in a room seen); the tier-2 set east built while she
+    stands in the great hall: its rooms named on the maps none (GetRoomNames25), the big map's labels (the HUD's RoomLabels) no more than the
+    rooms named (with rd.RoomNames25 0 how many of tier 2's rooms were discovered without her visit: the fault's measure); she takes tier 2's
+    pad's ring there and is carried back by its F; tier 2's boss slain; the hall's pad offers tier 2 and the boss of tier 2 (102). Out to the
+    town by the Escape menu and in again: before any tier-2 set is built the hall's pad offers 2 and 102, tier 2's pad and the boss's
+    teleporter where they stood (GetKeep25); the pad's way to tier 2 puts her beside its pad, laid where it stood; the boss's way beside his
+    teleporter in his room, the boss slain still. With rd.KeepPads25 0 (the old rule, the step can see it) a trip out and in leaves tier 2's
+    pad unplaced until a tier-2 set is built"""
+    g = G["gen"]; res = {}
+    S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
+    def built(S_, sec=60.0):
+        g_ = G["gen"]; t0 = time.time()
+        g_.generate_section_now(S_)
+        while time.time() - t0 < sec:
+            s_ = g_.get_section(S_)
+            if s_ and not s_.is_building(): return s_
+            yield from rwait(0.3)
+        return g_.get_section(S_)
+    def into_castle():
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        mg = place("mistgate")
+        yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
+        yield from wait(3.0)
+    def keep():
+        out = {"pads": {}, "ports": {}}
+        for l in (str(x) for x in G["gen"].get_keep25()):
+            p = l.split("|")
+            if p[0] == "pad": out["pads"][int(p[1])] = {"set": [int(p[2]), int(p[3])], "at": [float(p[4]), float(p[5]), float(p[6])], "actor": p[7] == "1"}
+            elif p[0] == "bossport": out["ports"][int(p[1])] = {"at": [float(p[2]), float(p[3]), float(p[4])], "actor": p[5] == "1", "slain": p[6] == "1"}
+        return out
+    def names(sx=None):
+        out = []
+        for l in (str(x) for x in G["gen"].get_room_names25()):
+            p = l.split("|")
+            if sx is None or (int(p[0]), int(p[1])) == sx: out.append({"set": (int(p[0]), int(p[1])), "rect": int(p[2]), "kind": p[3], "disc": p[5] == "1", "visited": p[6] == "1", "named": p[7] == "1"})
+        return out
+    def at_hall_pad():
+        p1 = {int(k): v for k, v in G["gen"].pads.items()}[1]
+        put(V(p1.x + 100, p1.y, p1.z), 180.0); G["pawn"].get_movement_component().stop_movement_immediately()
+        return p1
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior")
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        sec0 = g.get_section(S0); hall = sec0.room_at(g.get_start_room_center()); seen = 0
+        for ri in range(sec0.get_num_rooms()):
+            if ri == hall or seen >= 3 or len(sec0.get_room_free_tiles(ri)) < 6: continue
+            put(sec0.get_room_center(ri), 0.0); yield from wait(0.6); seen += 1
+        put(g.get_start_room_center(), 0.0); yield from wait(1.0)
+        g.debug_clear_section(S0, 3, sec0.get_room_center(0)); yield from wait(1.5)
+        res["tier2_by_share"] = g.is_tier_open(2)
+        if not res["tier2_by_share"]: g.debug_open_tiers(2, True); yield from wait(1.0)
+        if not any(b.split("|")[0] == "2" and b.split("|")[1] == "0" for b in (str(x) for x in g.get_bosses24())): res["boss_placed_by_test"] = g.debug_place_boss24(2)
+        put(g.get_start_room_center(), 0.0); yield from wait(0.5)
+        # ---- the reveal: the tier-2 set built while she stands in the hall
+        s1 = yield from built(S1); yield from wait(1.5)
+        N1 = names((1, 0))
+        res["reveal"] = {"rooms": len(N1), "discovered": sum(1 for n in N1 if n["disc"]), "visited": sum(1 for n in N1 if n["visited"]), "named": sum(1 for n in N1 if n["named"])}
+        allN = names(); res["named_not_visited"] = [f"{n['set']}#{n['rect']}" for n in allN if n["named"] and not n["visited"]]
+        g.set_map_open(True); yield from rwait(0.8)
+        hud = G["pc"].get_hud(); res["map_labels"] = len(list(hud.get_room_labels())) if hud else None
+        g.set_map_open(False); yield from rwait(0.3)
+        res["named_total"] = sum(1 for n in allN if n["named"])
+        cv25("rd.RoomNames25 0"); res["old_rule_named_tier2"] = sum(1 for n in names((1, 0)) if n["named"]); cv25("rd.RoomNames25 1")
+        # ---- tier 2's pad: its ring, and back to the hall by its F
+        K = keep(); res["left_pads"] = K["pads"]
+        if 2 not in K["pads"]: raise RuntimeError("no tier 2 pad after its set was built")
+        p2 = K["pads"][2]["at"]
+        put(V(p2[0] + 100, p2[1], p2[2]), 180.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.6)
+        here = G["pawn"].get_actor_location()
+        res["in_tier2_room_named"] = any(n["named"] for n in names((1, 0)) if n["visited"])
+        res["ring_f"] = str(g.interact_nearest(here, 260.0)); yield from wait(0.5)
+        res["back_f"] = str(g.interact_nearest(G["pawn"].get_actor_location(), 260.0)); yield from wait(1.0)
+        res["back_at_hall_cm"] = round(dist2(G["pawn"].get_actor_location(), {int(k): v for k, v in g.pads.items()}[1]))
+        # ---- tier 2's boss slain
+        bl = next((str(x).split("|") for x in g.get_encounter_lines() if str(x).startswith("boss|") and str(x).split("|")[6] == "2"), None)
+        if bl:
+            bat = V(float(bl[1]), float(bl[2]), float(bl[3]))
+            for m in g.get_monsters():
+                if m and not m.is_dead() and m.boss and dist2(m.get_actor_location(), bat) < 900: m.apply_damage(1e7, None)
+            yield from wait(1.0)
+        res["slain"] = g.is_tier_boss_slain24(2)
+        at_hall_pad(); yield from wait(0.5)
+        res["left_dest"] = list(g.get_pad_destinations()); res["left_ports"] = keep()["ports"]
+        quiet(False)
+        # ---- out to the town and in again
+        yield from travel("brokenspire", via_menu)
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        at_hall_pad(); yield from wait(0.8)
+        K2 = keep()
+        res["back"] = {"restored": g.was_dungeon_restored22(), "set1_built": g.is_section_generated(S1), "dest": list(g.get_pad_destinations()),
+                       "says": str(g.describe_nearest(G["pawn"].get_actor_location(), 260.0)), "pads": K2["pads"], "ports": K2["ports"],
+                       "named_not_visited": [f"{n['set']}#{n['rect']}" for n in names() if n["named"] and not n["visited"]]}
+        res["back"]["pad2_moved_cm"] = round(math.dist(K2["pads"][2]["at"], p2)) if 2 in K2["pads"] else None
+        bp = res["left_ports"].get(2)
+        res["back"]["port2_moved_cm"] = round(math.dist(K2["ports"][2]["at"], bp["at"])) if (bp and 2 in K2["ports"]) else None
+        res["to_tier2"] = g.teleport_to_tier(2); yield from wait(1.0)
+        K3 = keep(); her = G["pawn"].get_actor_location()
+        res["to_tier2_her_from_pad_cm"] = round(dist2(her, V(*p2))) if 2 in K3["pads"] else None
+        res["pad2_actor"] = K3["pads"].get(2, {}).get("actor")
+        at_hall_pad(); yield from wait(0.5)
+        res["to_boss"] = g.teleport_to_boss_port24(2); yield from wait(1.0)
+        K4 = keep(); her = G["pawn"].get_actor_location()
+        if 2 in K4["ports"]:
+            pt = K4["ports"][2]["at"]; res["boss_her_from_port_cm"] = round(dist2(her, V(*pt))); res["boss_port_actor"] = K4["ports"][2]["actor"]
+            Sb = G["gen"].get_section(G["gen"].world_to_section(V(*pt))); res["boss_same_room"] = bool(Sb and Sb.room_at(her) == Sb.room_at(V(*pt)))
+        res["boss_still_slain"] = g.is_tier_boss_slain24(2)
+        # ---- the old rule
+        quiet(False); cv25("rd.KeepPads25 0")
+        yield from travel("brokenspire", via_menu)
+        yield from into_castle(); g = G["gen"]
+        res["old_rule"] = {"set1_built": g.is_section_generated(S1), "pads": sorted(int(k) for k in g.pads.keys())}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        cv25("rd.KeepPads25 1"); cv25("rd.RoomNames25 1"); quiet(False)
+    Bk = res.get("back", {})
+    conds = {"no_error": "error" not in res, "tier2_open": bool(res.get("tier2_by_share")) or "boss_placed_by_test" in res,
+             "reveal_unnamed": (res.get("reveal") or {}).get("named", 1) == 0, "named_only_visited": not res.get("named_not_visited"),
+             "labels_within_named": res.get("map_labels") is not None and res["map_labels"] <= res.get("named_total", 0),
+             "visited_room_named": bool(res.get("in_tier2_room_named")),
+             "ring_and_back": res.get("ring_f") == "ring" and res.get("back_f") == "teleport" and res.get("back_at_hall_cm", 1e9) < 400,
+             "slain": bool(res.get("slain")), "left_offers_both": 2 in res.get("left_dest", []) and 102 in res.get("left_dest", []),
+             "restored": bool(Bk.get("restored")), "back_offers_both": 2 in Bk.get("dest", []) and 102 in Bk.get("dest", []),
+             "pad2_kept": Bk.get("pad2_moved_cm") is not None and Bk["pad2_moved_cm"] <= 1,
+             "port2_kept": Bk.get("port2_moved_cm") is not None and Bk["port2_moved_cm"] <= 1,
+             "back_names_only_visited": not Bk.get("named_not_visited"),
+             "to_tier2_beside_its_pad": bool(res.get("to_tier2")) and res.get("to_tier2_her_from_pad_cm") is not None and res["to_tier2_her_from_pad_cm"] <= 300 and bool(res.get("pad2_actor")),
+             "to_boss_beside_his_port": bool(res.get("to_boss")) and res.get("boss_her_from_port_cm") is not None and 80 <= res["boss_her_from_port_cm"] <= 450 and bool(res.get("boss_same_room")) and bool(res.get("boss_port_actor")),
+             "boss_still_slain": bool(res.get("boss_still_slain"))}
+    o = res.get("old_rule", {})
+    res["old_rule_shows_fault"] = (not o.get("set1_built")) and 2 not in o.get("pads", [2]) if o else None
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("tier25", not res["failed"], **res)
+
+
+STEPS.update({"heads25": step_heads25, "lines25": step_lines25, "blink25": step_blink25, "chapel25": step_chapel25, "wall25": step_wall25, "tier25": step_tier25})

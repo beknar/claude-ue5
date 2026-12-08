@@ -5757,7 +5757,62 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") bool IsHerArmed24() const;
 	/** tests: the head's turn of a townsperson read off its body's pose (degrees) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") float GetFolkHeadTurn24(class ARDTownsfolk* T) const;
+
+	// ---- the list of 2026-12-07, PR 11 (RDList25i.cpp): the cities' fixes and the dungeon
+	/** rd.Heads25: every crowd look and townsfolk def whose body stops at its neck with no head part given its pack's head, at play's start;
+	 *  the looks that found none (never drawn in the crowd) and what was changed ("look|..." / "def|...") */
+	void FixHeads25();
+	TSet<int32> HeadlessLooks25;
+	TArray<FString> HeadsFixed25;
+	bool IsHeadlessLook25(int32 Look) const { return HeadlessLooks25.Contains(Look); }
+	/** tests: each look and def "<look|def>|<index>|<name>|<body cut at its neck>|<a head part>|<left out>", then "fixed|..." */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetHeads25() const;
+	/** tests: each crowd member and townsperson: its head's drawing ("member|<id>|<look>|<fade>|<fading>|<on>|<shown>|<drawn>|<faded slots>|
+	 *  <opaque slots>|<translucent slots>|<parts on its pose>", "folk|<i>|<def>|<actor hidden>|...") */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetDrawnHeads25() const;
+	/** tests: a crowd member of that look made now (its id, -1 none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") int32 SpawnCrowdLook25(int32 Look);
+	/** tests: the square's gutter: "mat|<rd.Gutter25>|<roughness>|<specular>|<hidden>", then each piece "<x>|<y>|<top>|<ground under it>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetGutter25() const;
+	/** rd.Blink25: the render switches it set (their values before), applied as the switch changes, put back at the end of play */
+	void ApplyBlink25(int32 Mode);
+	TMap<FString, FString> Blink25Was;
+	TArray<FString> Blink25Missing;
+	int32 Blink25Applied = -1;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetBlink25() const;
+	/** rd.DoorLit25: the town's buildings whose door is open within 10 m of her (lit and shown as hers); true when the set changed */
+	bool DoorLitChanged25();
+	TSet<int32> DoorLit25;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<int32> GetDoorLit25() const { return DoorLit25.Array(); }
+	/** rd.SeeExact25: the line A-B meets the piece's own faces (its collision; a hidden piece's by its copy); a piece of no collision: true */
+	bool SeeBlocks25(class UInstancedStaticMeshComponent* C, int32 I, class UInstancedStaticMeshComponent* Proxy, int32 ProxyI, const FVector& A, const FVector& B) const;
+	/** the pieces whose box a line crossed and whose faces it did not (left drawn), since play began */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List25") int32 SeeSkipped25 = 0;
+	/** tests: each piece hidden now, "<mesh>|<x>|<y>|<z>|<faces meet her head-camera line>|<box does>|<faces meet the head-boom line>|<box does>", then "skipped|<n>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetSeeHidden25() const;
+	/** rd.RoomNames25: the dungeon's rooms she has been in (set x, set y, the map's rect), kept with the dungeon; a room's name only then */
+	TSet<FIntVector> Visited25;
+	void NoteVisited25(const FVector& L);
+	bool IsRoomNamed25(FIntPoint S, int32 Rect) const;
+	/** tests: a room a line "<sx>|<sy>|<rect>|<kind>|<tier>|<discovered>|<visited>|<named>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetRoomNames25() const;
+	/** rd.KeepPads25: the tiers' pads and the tier bosses' rooms and teleporters into a kept dungeon ("P25|<tier>", "B25|<tier>", "V25|<sx>|<sy>"
+	 *  in its EncDead22) and laid again from it; the kept bosses not laid again yet (their sets not built) */
+	void Keep25(TMap<FString, FString>& Out) const;
+	void RestoreKeep25();
+	TArray<int32> KeptBoss25;
+	bool KeptBossAt25(int32 Tier, FIntPoint& OutSection, int32& OutRoom) const;
+	/** 0 no kept room for the tier's boss, 1 kept and its set built (OutS, OutRoom), 2 kept and its set not built yet */
+	int32 KeptBossRoom25(int32 Tier, class ARDSection*& OutS, int32& OutRoom);
+	bool KeptBossDead25(int32 Tier) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetKeep25() const;
+	void Tick25i(float Dt);
+	float Tick25iT = 0.f;
+	void EndPlay25i();
 };
+
+/** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
+void RDGutterLook25(class UHierarchicalInstancedStaticMeshComponent* C);
 
 /** the list of 2026-12-05, PR 11: rd.React24, rd.Barks24 */
 bool RDReact24On();

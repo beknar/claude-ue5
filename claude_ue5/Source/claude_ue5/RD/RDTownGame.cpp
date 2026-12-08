@@ -1191,6 +1191,7 @@ void ARDDungeonGenerator::TickTownLights(float Dt)
 	if (!S || S->TownBlds.Num() == 0) return;
 	if (S->IsBuilding()) return;          // (the list of 2026-11-22, PR #113's review: a wilderness city's lights gathered while it was built missed most)
 	TownLightsT -= Dt;
+	if (DoorLitChanged25()) TownLightsT = 0.f;          // (the list of 2026-12-07: a door opened near her lights its building at once: RDList25i.cpp)
 	if (TownLightsFor.Get() == S && TownLightsT > 0.f) return;
 	TownLightsT = 1.f;
 	if (TownLightsFor.Get() != S)
@@ -1237,7 +1238,8 @@ void ARDDungeonGenerator::TickTownLights(float Dt)
 	for (auto& KV : TownBldLights)
 	{
 		const FIntPoint* Pp = People.Find(KV.Key);
-		const bool bLit = !bDayNight || (Pp && Pp->X > 0) || KV.Key == HerBld19;
+		// (the list of 2026-12-07: "when opening the door to the chapel, it is dark inside": a building whose door she has open is lit as hers is)
+		const bool bLit = !bDayNight || (Pp && Pp->X > 0) || KV.Key == HerBld19 || DoorLit25.Contains(KV.Key);
 		if (const bool* Was = TownBldLit.Find(KV.Key); Was && *Was == bLit) continue;
 		TownBldLit.Add(KV.Key, bLit);
 		for (const TWeakObjectPtr<USceneComponent>& W : KV.Value)

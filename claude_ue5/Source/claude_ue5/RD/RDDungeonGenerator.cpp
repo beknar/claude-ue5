@@ -1046,6 +1046,7 @@ void ARDDungeonGenerator::EndPlay(const EEndPlayReason::Type Reason)
 	// (the clouds' render-target mode as it was before this level's sky set it: RDSky.cpp)
 	if (VrtModeWas >= 0)
 		if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricRenderTarget.Mode"))) { V->Set(VrtModeWas, ECVF_SetByCode); VrtModeWas = -1; }
+	EndPlay25i();          // (the list of 2026-12-07: rd.Blink25's render switches put back)
 	Super::EndPlay(Reason);
 }
 
@@ -1567,7 +1568,7 @@ void ARDDungeonGenerator::RestartPlay(int32 Seed)
 		It.RemoveCurrent();
 	}
 	Queue.Reset(); Building = nullptr; MapData.Reset(); HitTexts.Reset();
-	SeenKeep22.Reset(); bDungeonRestored22 = false; TiersQuiet22.Reset(); EncDeadKeep22.Reset();          // (the list of 2026-12-03, item 7: a kept dungeon's rooms seen are the old layout's: a run starts with none)
+	SeenKeep22.Reset(); bDungeonRestored22 = false; TiersQuiet22.Reset(); EncDeadKeep22.Reset(); Visited25.Reset(); KeptBoss25.Reset();          // (Visited25, KeptBoss25: the list of 2026-12-07's)          // (the list of 2026-12-03, item 7: a kept dungeon's rooms seen are the old layout's: a run starts with none)
 	CaveNodesLaid16.Reset(); RubbleCleared16.Reset(); bLostBladeLaid16 = false; DrownedLaid16.Reset(); bDrownedLaid16 = false;
 	bCaveContractLaid16 = false; if (ARDMonster* Cb = CaveContractBeast16.Get()) Cb->Destroy(); CaveContractBeast16.Reset();          // (phase 16: a fled contract beast laid again with the run)          // (phase 12: the rubble and the lost blade laid again)          // (the list of 2026-11-22's caves: a new run lays the veins' and growths' piles again (the old ones go with the piles))
 	// (the list of 2026-12-03b: a cave's way out laid again with the run, as its switch now says: RDList23c.cpp's recess or the old disc)
@@ -1937,6 +1938,7 @@ void ARDDungeonGenerator::BeginPlay()
 	MapData.Reset();
 	for (auto It = Sections.CreateIterator(); It; ++It) if (!It->Value) It.RemoveCurrent();
 	// (Brokenspire: the game's town (its seed), what was looted and opened in it or in the castle)
+	if (bTown) FixHeads25();          // (the list of 2026-12-07: every body drawn with its head, before anyone is made: RDList25i.cpp)
 	if (bTown || bTownLink) { BeginTownPlay(); if (bOpeningMenu) return; }
 	if (bTower24) BeginTower24();          // (the skyscrapers' level: the tower alone, built from its seed)
 	else if (Sections.Num() == 0) SpawnSection(FIntPoint::ZeroValue, false);
@@ -2161,6 +2163,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 			BossPortChoice = 1 - BossPortChoice;
 	if (bSeeThrough) TickSeeThrough(Dt);
 	else if (SeeHidden.Num() > 0) ClearSeeThrough();
+	Tick25i(Dt);          // (the list of 2026-12-07: the blink's switch, the kept bosses laid again: RDList25i.cpp)
 	TickAnkh(Dt);          // (the list of 2026-11-10: the ankh's light)
 	if (!SoundTestDir.IsEmpty()) TickSoundTest(Dt);
 	else TickMusic(Dt);         // (the self test measures single sounds: no music under them, only the room tone)
@@ -2204,6 +2207,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 			}
 		}
 		UpdateDiscovery(L);
+		NoteVisited25(L);          // (the list of 2026-12-07: the rooms she has been in, whose names the maps show)
 		FireTimer -= Dt;
 		if (FireTimer <= 0.f && Sounds.Num() > 0) { FireTimer = 0.2f; UpdateFireLoops(L); }
 	}
