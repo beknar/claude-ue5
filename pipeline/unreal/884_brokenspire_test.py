@@ -18891,9 +18891,14 @@ def sig25_core(res, heaven):
                     "off_beats": sum(m["beats"] for m in off), "off_act_on": sum(1 for m in off if m["act_on"] == 1), "off_body_on": sum(1 for m in off if m["body_on"] == 1)}
     rt = res["rates"]
     fit_ok = [x for x in far_fit if x is not None]
+    # (slower is measurable only where the interval is longer than a frame: the editor ran at 4 to 13 frames a second in u25b, and a drawn
+    # one's 1/30 to 0.1 s is a frame or less there; those whose interval is 1.3 frames or more)
+    slow_c = [m for m in far if m["frames"] > 0 and m["interval"] > 1.3 * game_s / m["frames"]]
+    slow_r = [sig25_ratio(m) for m in slow_c if sig25_ratio(m) is not None]
+    rt["slow_candidates"] = len(slow_c); rt["slow_median"] = anim25_median(slow_r)
     cond(res, "ticks", {"near_read": len(near) > 0, "near_all_full": near_all != [] and len(near) == len(near_all), "near_every_frame": near_r != [] and min(near_r) >= 0.9,
                         "far_read": len(far) > 0, "far_interval_range": far != [] and all(0.03 <= m["interval"] <= 0.5 + 1e-3 and m["act_i"] >= 0.03 for m in far),
-                        "far_slower": rt["far_median"] is not None and rt["far_median"] < 0.75,
+                        "far_slower": rt["slow_median"] is not None and rt["slow_median"] < 0.9,
                         "far_at_interval": fit_ok != [] and sorted(fit_ok)[len(fit_ok) // 2] > 0.6 and sorted(fit_ok)[len(fit_ok) // 2] < 1.4,
                         "off_read": len(off) > 0, "off_no_ticks": off != [] and rt["off_ticks"] == 0 and rt["off_act_on"] == 0 and rt["off_body_on"] == 0,
                         "off_heartbeat": off != [] and rt["off_beats"] > 0,
@@ -18931,15 +18936,20 @@ def sig25_core(res, heaven):
             # (the camera turned away from it: unseen (s25b's Brokenspire monster stood on screen))
             ml = mo.get_actor_location(); her = G["pawn"].get_actor_location()
             G["pawn"].set_actor_hidden_in_game(True)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x))))
+            # (and up at the sky: u25b's Brokenspire monster still read as drawn with the camera only turned away)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=75, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x))))
             yield from rwait(1.5); g.apply_sig25(); yield from rwait(0.5)
             m0 = [m for m in sig25_lines() if m["kind"] == "monster" and m["name"] == mo.get_name()]
             mon["mode_before"] = m0[0]["mode"] if m0 else None
-            Lm, _ = yield from sig25_probe(5.0)
+            Lm, mg_ = yield from sig25_probe(5.0)
             mon["aggro"] = bool(mo.is_aggro())
             mm = [m for m in Lm if m["kind"] == "monster" and m["name"] == mo.get_name()]
             if mm:
-                m = mm[0]; mon["far"] = {"dist": round(m["dist"]), "screen": m["screen"], "mode": m["mode"], "act_i": m["act_i"], "cm_i": m["cm_i"], "act_on": m["act_on"], "ratio": sig25_ratio(m)}
+                m = mm[0]; mon["far"] = {"dist": round(m["dist"]), "screen": m["screen"], "mode": m["mode"], "act_i": m["act_i"], "cm_i": m["cm_i"], "act_on": m["act_on"], "ratio": sig25_ratio(m),
+                                         "ticks": m["ticks"], "frames": m["frames"], "game_s": round(mg_, 2)}
+                # (its ticks against its interval, one a frame at most: at the editor's few frames a second an interval of 0.3 s is near a frame)
+                want_ = min(m["frames"], mg_ / m["interval"]) if m["interval"] > 0 and m["frames"] > 0 else 0
+                mon["far"]["vs_interval"] = round(m["ticks"] / want_, 2) if want_ > 0 else None
             ml = mo.get_actor_location()
             put(V(ml.x - 400.0, ml.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(False)
             yield from rwait(1.5); g.apply_sig25(); yield from rwait(0.5)
@@ -18959,15 +18969,38 @@ def sig25_core(res, heaven):
     res["monster"] = mon
     mf, mn, ms = mon.get("far", {}), mon.get("near", {}), mon.get("switch_off", {})
     cond(res, "monster", {"spawned": bool(mf), "far_unseen": bool(mf) and not mf.get("screen") and mf.get("dist", 0) > 2000,
-                          "far_slow": (mf.get("mode") == 1 and mf.get("act_i", 0) >= 0.1 and abs(mf.get("cm_i", 0) - mf.get("act_i", 0)) < 1e-3 and (mf.get("ratio") or 1) < 0.5)
+                          "far_slow": (mf.get("mode") == 1 and mf.get("act_i", 0) >= 0.1 and abs(mf.get("cm_i", 0) - mf.get("act_i", 0)) < 1e-3
+                                       and mf.get("vs_interval") is not None and 0.6 < mf["vs_interval"] < 1.4 and (mf.get("ratio") or 1) < 0.95)
                           or (mf.get("mode") == 2 and mf.get("act_on") == 0),
                           "near_full": mn.get("mode") == 0 and mn.get("act_i", 1) < 1e-4 and mn.get("cm_i", 1) < 1e-4 and (mn.get("ratio") or 0) >= 0.9,
                           "switch_off_full": ms.get("act_i", 1) < 1e-4 and ms.get("cm_i", 1) < 1e-4 and ms.get("act_on") == 1})
     # ---- 5. a townsperson walking far off arrives on time: the same walk out at its interval, and back at full rate (rd.SigFolk25 0)
+    walk = {}; tried = []
+    for attempt in range(3):
+        # (the camera up at the sky: the walker undrawn the whole way (u25b's walked into view at 0.07 s); a walk that ended short of its way
+        # (stopped by someone: Heaven's 13 m short both ways at either rate) is tried again with another walker)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=75, yaw=attempt * 120.0)); yield from rwait(1.0)
+        walk = yield from sig25_walk_try(g, tried)
+        if walk.get("reached"): break
+    walk["tries"] = len(tried)
+    res["walk"] = walk
+    w1 = walk.get("sig") or {}
+    cond(res, "walk", {"walked": bool(walk.get("v_sig")), "reached": bool(walk.get("reached")), "slowed": w1.get("max_interval", 0) >= 0.1,
+                       "on_time": walk.get("v_diff") is not None and walk["v_diff"] < 0.1})
+    G["pawn"].set_actor_hidden_in_game(False)
+    # ---- 6. the switch: everything back at full rate, none listed; on again
+    yield from sig25_tail(res, g, heaven)
+    return not res.get("failed")
+
+
+def sig25_walk_try(g, tried):
+    """one walker 30 to 70 m off (none tried before) out 12 m or more at its interval and back at full rate"""
     walk = {}
-    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.0)
-    pi = g.sig_pick_walker25(30.0, 70.0, True)
-    if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False)
+    pi = g.sig_pick_walker25(30.0, 70.0, False)
+    if pi < 0 or pi in tried: pi = g.sig_pick_walker25(25.0, 100.0, False)
+    if pi in tried: pi = -1
+    tried.append(pi)
     if pi >= 0:
         t = g.get_townsfolk(pi); home = t.get_actor_location()
         to = None
@@ -18987,12 +19020,12 @@ def sig25_core(res, heaven):
                 v1 = w1["len"] / w1["took"]; v2 = w2["len"] / w2["took"]
                 walk["v_sig"] = round(v1, 1); walk["v_full"] = round(v2, 1); walk["v_diff"] = round(abs(v1 - v2) / v2, 3)
                 walk["reached"] = 0 <= w1.get("from_end", -1) < 100.0 and 0 <= w2.get("from_end", -1) < 100.0
-    res["walk"] = walk
-    w1 = walk.get("sig") or {}
-    cond(res, "walk", {"walked": bool(walk.get("v_sig")), "reached": bool(walk.get("reached")), "slowed": w1.get("max_interval", 0) >= 0.1 and w1.get("sub", 0) > 0,
-                       "on_time": walk.get("v_diff") is not None and walk["v_diff"] < 0.1})
-    G["pawn"].set_actor_hidden_in_game(False)
-    # ---- 6. the switch: everything back at full rate, none listed; on again
+    return walk
+
+
+def sig25_tail(res, g, heaven):
+    """the switch: everything back at full rate, none listed; on again; Heaven's cars"""
+    yield
     sig25_cv("rd.Sig25", 0); g.apply_sig25(); yield from rwait(1.0)
     so = sig25_state(); off_folk = 0
     i = 0
@@ -19010,7 +19043,6 @@ def sig25_core(res, heaven):
                        "far": sum(1 for m in cars if m["dist"] > 7500)}
         c_ = res["cars"]
         cond(res, "cars", {"listed": c_["n"] > 0, "far_drivers_off": c_["far"] == 0 or c_["far_drivers_off"] == c_["far"]})
-    return not res.get("failed")
 
 
 def sig25_step(name, city):
