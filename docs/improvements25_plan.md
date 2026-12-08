@@ -36,8 +36,23 @@ The plan follows the lists before it:
 
 The PRs are ordered by what touches what. PRs that change the same files go one after the other.
 
-### PR 1: measure first (no stage; C++ `RDList25a.cpp`; `perf_mistward.ps1`)
-This PR measures where the time goes before anything is changed. Its tests are `884 perf25`, the package runs, and `docs/performance.md`'s "Before list 25".
+### PR 1: profile the game (no stage; C++ `RDList25a.cpp`; `perf_mistward.ps1`)
+This PR profiles where the time goes, on the CPU and the GPU, before anything is changed. Its tests are `884 perf25`, the package runs, and `docs/performance.md`'s "Before list 25".
+
+- **The GPU frame by pass.** In the squares the GPU is the larger share (about 32 ms against a game thread of about 17 ms in list 24's package), so the GPU is profiled first.
+  - **Per-pass times:** the engine's GPU timings in the package, from `stat gpu`'s counters, a `ProfileGPU` dump per place, and the GPU track of the Insights trace (`-trace=gpu`).
+  - **What they break down into:**
+    - shadow depths (virtual shadow maps' pages);
+    - the base pass and Nanite's raster;
+    - Lumen's lighting and reflections;
+    - translucency;
+    - the hair and skin of the NPCs;
+    - skinning (skeletal meshes' compute);
+    - post-processing;
+    - the upscaler.
+  - **Who costs what:** the same places are profiled with the crowd at Low and High, and with the townsfolk and workers hidden (`rd.*` switches), so each pass's share of the people is read.
+  - **Where it lands:** written as a `gpu25|<place>|<pass>|<ms>` line, kept beside the `perf|` lines, and tabulated by `perf_doc.py`.
+  - **Driver counters:** `-RDPerf` records the draw calls and primitives drawn per frame (`stat rhi`'s counters) and the skeletal meshes drawn.
 
 - **Threads.** `-RDPerf` records the game, render and RHI thread times, the worker threads' busy share, and the task graph's per-core load.
   - It takes `stat threading`-style counters through `FTaskGraphInterface` and `FPlatformTime` and a short Unreal Insights trace (`-trace=cpu,frame,task`) in the squares of Brokenspire, Heaven and Graymourne.
@@ -54,7 +69,7 @@ This PR measures where the time goes before anything is changed. Its tests are `
 - **A baseline.** The package is run with list 24's places (cities and biomes) at 3840 x 2160 and 1920 x 1080.
 
 ### PR 2: animation and mesh settings (stage `970 meshes`; C++ `RDList25b.cpp`)
-This PR depends on PR 1's baseline. Its tests are `884 anim25,anim25h -Light`, plus the cost again in the package (PR 13).
+This PR depends on PR 1's baseline, and its GPU passes say which of these settings to try first (skinning and shadows if the people's share is there). Its tests are `884 anim25,anim25h -Light`, plus the cost again in the package (PR 13).
 
 - **The animation budget allocator.** The `AnimationBudgetAllocator` plugin is enabled. Every crowd member's, townsperson's and worker's skeletal mesh is a `USkeletalMeshComponentBudgeted` registered with it, so that:
   - the nearest keep full rate;
@@ -185,8 +200,8 @@ It is small and independent. Its test is `868 menu25 -lv mistward_castle_select`
 - **Music:** the menu's music loop, from the library's music, chosen by name and measured by a recording.
 
 ### PR 13: the package and the measure after (no stage; `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list25`)
-- **The frame rate after.** The cities and the heavy wild places (the volcano, glacial, the autumn forest) are measured again with PR 1's places and settings, against the baseline and list 24's.
-- **`docs/performance.md`'s "After list 25":** a table per place of FPS, GPU, game thread and the threads' spread.
+- **The frame rate after.** The cities and the heavy wild places (the volcano, glacial, the autumn forest) are profiled again with PR 1's places and settings, CPU and GPU, against the baseline and list 24's.
+- **`docs/performance.md`'s "After list 25":** a table per place of FPS, GPU, game thread and the threads' spread, and the GPU's passes before and after.
 - **Docs:** CLAUDE.md, the level documents, the rules files and TODO.md.
 
 ## The engine's large-crowd systems (investigated in PR 1, decided in PR 2)
@@ -219,6 +234,7 @@ Tests run one editor at a time on the integration branch. Each PR merges main in
 - **Detour crowd** is tied to the engine's AI and nav mesh. PR 4 decides between it and the same rule on the town's tiles by a spike, not by assumption.
 - **The Blender models** are the largest risk of time: rigging and animating several animals and a wagon. Each is pictured and measured before import, and each animal kind is its own PR commit, so one can be merged without the others.
 - **PR 8 is large.** It is kept as one PR because every item changes the tower's floor plan, and a later PR would re-plan what an earlier one tested.
+- **The GPU is profiled.** The first version of this plan profiled only the CPU's threads while the GPU is the larger share of the squares' frame. PR 1 now breaks the GPU frame down by pass and by who is drawn (the owner's question of 2026-12-07).
 - **Coverage.** Every item of the list is placed in one PR. The review read the list against the PRs, item by item; the horse and cart was in two PRs and is now PR 4's alone.
 - **"Without sacrificing graphical quality."** Each speed change is measured with and without it in one session (`rd.*25` switches), and pictured near and far. A change that shows in the near pictures is kept off.
 
