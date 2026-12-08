@@ -18505,6 +18505,7 @@ STEPS.update({"react24": step_react24, "react24h": step_react24h})
 KIND25 = {1: "lobby", 2: "office", 3: "cubicles", 4: "meeting", 5: "bathroom", 6: "closet", 7: "cafeteria", 8: "datacentre", 9: "executive", 10: "boardroom",
           11: "reception", 12: "break"}
 DIR25 = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+LIGHT25 = 0.15          # (rd.TowerLight25's default: RDList25f.cpp)
 
 
 def tower25():
@@ -18627,7 +18628,7 @@ def step_tower25_look():
         sd = seed_for25(2)          # (the Loft: brick with punched windows)
         res["seed"] = sd
         settings = (("old", {"rd.TowerSurf25": 0, "rd.TowerLight25": 1, "rd.HangLights25": 0, "rd.TowerLining25": 0}),
-                    ("new", {"rd.TowerSurf25": 1, "rd.TowerLight25": 0.45, "rd.HangLights25": 1, "rd.TowerLining25": 1}))
+                    ("new", {"rd.TowerSurf25": 1, "rd.TowerLight25": LIGHT25, "rd.HangLights25": 1, "rd.TowerLining25": 1}))
         for tag, cv in settings:
             for k_, v_ in cv.items(): con25(f"{k_} {v_}")
             if not (yield from rebuild25(sd[0] if sd else 0)): raise RuntimeError("RebuildTower25 refused (not the tower level?)")
@@ -18652,9 +18653,13 @@ def step_tower25_look():
                         try: mn = c.get_material(0).get_name() if c and c.get_material(0) else "?"
                         except Exception: mn = "?"
                         mats[mn] = mats.get(mn, 0) + 1
-            nm = sum(mats.values()) or 1
-            v["facade_inside"] = mats
-            v["painted_share"] = round(sum(n_ for m_, n_ in mats.items() if "Paint" in m_) / nm, 3)
+            # (t25e: the traces met furniture too (shelving, chairs, racks: 14 % of them); the share is of the hits on the facade's own materials
+            # (TowerFacadeMats22) and the paint)
+            fac = {m_.get_name() for m_ in g.get_editor_property("tower_facade_mats22") if m_}
+            on_wall = {m_: n_ for m_, n_ in mats.items() if "Paint" in m_ or m_ in fac}
+            v["facade_inside"] = mats; v["facade_mats"] = sorted(fac)
+            v["painted_share"] = round(sum(n_ for m_, n_ in on_wall.items() if "Paint" in m_) / (sum(on_wall.values()) or 1), 3)
+            v["facade_hits"] = sum(on_wall.values())
             # ---- an office on floor 1 (or the lowest above the lobby), pictured from the corridor before its doorway
             rooms = [r for r in tower24()["rooms"] if r["floor"] >= 1 and r["kind"] in ("office", "executive")]
             rooms.sort(key=lambda r_: (r_["floor"], r_["i"]))
@@ -18696,21 +18701,23 @@ def step_tower25_look():
         conds["tower_light_scaled"] = (new.get("light") or {}).get("scale", 1.0) < 1.0 and (new.get("light") or {}).get("piece") == "Tower.CeilingLight25"
         ln, lo = new.get("lamps") or {}, old.get("lamps") or {}
         conds["tower_lamps_under_ceiling"] = ln.get("n", 0) > 0 and ln.get("with") == ln.get("n") and ln.get("over3", 1) == 0
-        conds["tower_lamp_fault_seen_old"] = lo.get("over3", 0) > 0
+        # (t25e: the tower's old lamps stood flush already (0.2 to 0.3 cm under their ceiling): the mid-air lamps were Heaven's (1202 of 2769, up
+        # to 330 cm, heaven_fault_seen_off); the tower's old gaps are recorded only)
+        res["tower_lamps_old"] = lo
         cn, co = avg(new, "clipped"), avg(old, "clipped")
         conds["clipped_under_2pc"] = cn is not None and cn < 0.02
         conds["clipped_not_more"] = cn is not None and co is not None and cn <= co + 0.002
         fgn, fgo, wgn, wgo = avg(new, "floor_grain"), avg(old, "floor_grain"), avg(new, "wall_grain"), avg(old, "wall_grain")
         conds["floor_textured"] = fgn is not None and fgn >= 0.02 and (fgo is None or fgn > fgo)
         conds["wall_textured"] = wgn is not None and (wgo is None or wgn > wgo)
-        conds["facade_painted_inside"] = new.get("painted_share", 0) >= 0.9
-        conds["facade_brick_seen_old"] = old.get("painted_share", 1) < 0.5
+        conds["facade_painted_inside"] = new.get("facade_hits", 0) > 0 and new.get("painted_share", 0) >= 0.99
+        conds["facade_brick_seen_old"] = old.get("facade_hits", 0) > 0 and old.get("painted_share", 1) < 0.5
         res["measures"] = {"clipped": [cn, co], "floor_grain": [fgn, fgo], "wall_grain": [wgn, wgo]}
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        for c_ in ("rd.TowerSurf25 1", "rd.TowerLight25 0.45", "rd.HangLights25 1", "rd.TowerLining25 1", f"r.EyeAdaptationQuality {ea0}"): con25(c_)
+        for c_ in ("rd.TowerSurf25 1", f"rd.TowerLight25 {LIGHT25}", "rd.HangLights25 1", "rd.TowerLining25 1", f"r.EyeAdaptationQuality {ea0}"): con25(c_)
         try:
             if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
             G["gen"].set_tower_doors25(-1)
@@ -18870,12 +18877,16 @@ def step_tower25_signs():
                 h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 h = h.to_tuple() if h else None
                 v["wall_behind_cm"] = round((at.x - h[5].x) * out.x + (at.y - h[5].y) * out.y, 1) if h and h[0] else None
+                # (t25e: through her boom the first plate projected off the picture: a camera of the test's own, 6 m out at the plate's height)
                 put(V(at.x + out.x * 700.0, at.y + out.y * 700.0, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=at.z - 250.0); stop21()
-                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=math.degrees(math.atan2(-out.y, -out.x))))
-                G["pawn"].set_actor_hidden_in_game(True); yield from rwait(2.0)
+                G["pawn"].set_actor_hidden_in_game(True)
+                g.set_test_view23(V(at.x + out.x * 600.0, at.y + out.y * 600.0, at.z + 26.0), unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(-out.y, -out.x))), True)
+                yield from rwait(2.0)
                 bx = project25(V(at.x, at.y, at.z + 26.0), (0.06, 0.03))
                 p_ = yield from shot_file19(f"tower25_name_{v['key']}")
+                g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
                 G["pawn"].set_actor_hidden_in_game(False)
+                v["plate_box"] = bx
                 if p_ and bx: v["plate"] = png_measure(p_, {"p": bx})["p"]
                 v["ok"] = v["laid"] and v["own"] and v["wall_behind_cm"] is not None and -5 <= v["wall_behind_cm"] <= 40 and (v.get("plate") or (0, 0))[1] >= 8
             res["city"].append(v)
@@ -18907,12 +18918,12 @@ def step_tower25_signs():
         if ex:
             e = ex[0]["at"]
             put(V(e.x, e.y + 600.0, 0), yaw=-90.0, z=0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
-            for nm, cam, yaw in (("in", V(e.x, e.y + 400.0, e.z + 11.0), -90.0), ("out", V(e.x, e.y - 60.0, e.z + 11.0), 90.0)):
+            for side, cam, yaw in (("in", V(e.x, e.y + 400.0, e.z + 11.0), -90.0), ("out", V(e.x, e.y - 60.0, e.z + 11.0), 90.0)):
                 g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); yield from rwait(2.0)
-                bx = project25(V(e.x, e.y + (1.0 if nm == "in" else -4.0), e.z + 11.0), (0.02, 0.02))
-                p_ = yield from shot_file19(f"tower25_exit_{nm}")
-                res["tower"][f"exit_{nm}_box"] = bx
-                if p_ and bx: res["tower"][f"exit_{nm}_rgb"] = png_rgb(p_, {"e": bx})["e"]
+                bx = project25(V(e.x, e.y + (1.0 if side == "in" else -4.0), e.z + 11.0), (0.02, 0.02))
+                p_ = yield from shot_file19(f"tower25_exit_{side}")
+                res["tower"][f"exit_{side}_box"] = bx
+                if p_ and bx: res["tower"][f"exit_{side}_rgb"] = png_rgb(p_, {"e": bx})["e"]
             g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
             rgb = res["tower"].get("exit_in_rgb")
             conds["exit_green_in_picture"] = bool(rgb) and rgb[1] > rgb[0] + 20 and rgb[1] > rgb[2]

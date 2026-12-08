@@ -35,7 +35,9 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList25f, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDTowerSurf25(TEXT("rd.TowerSurf25"), 1,
 	TEXT("The list of 2026-12-07, PR 8: 1 = the tower level's floors, walls and ceilings in list 23's surfaces (972 tower), its ceiling lights dimmed; 0 = the pack's materials of before (a tower built after it changes)"));
-static TAutoConsoleVariable<float> CVarRDTowerLight25(TEXT("rd.TowerLight25"), 0.45f,
+// (t25e: at 0.45 (270 cd) an office on floor 1 read 9 % of its room clipped with the exposure held, its walls at 250 of 255; 0.15 is 90 cd, the
+// town's rooms' lights' strength (60 to 80 cd, RDList23f.cpp))
+static TAutoConsoleVariable<float> CVarRDTowerLight25(TEXT("rd.TowerLight25"), 0.15f,
 	TEXT("PR 8: the tower level's point lights scaled by this (1: as before; a tower built after it changes)"));
 static TAutoConsoleVariable<int32> CVarRDHangLights25(TEXT("rd.HangLights25"), 1,
 	TEXT("PR 8: 1 = the tower's and Heaven's ceiling lights under the ceiling's own face; 0 = at the heights of before (a building built after it changes)"));
@@ -391,33 +393,51 @@ void ARDDungeonGenerator::FurnishMeeting25(int32 Ri, const TArray<FVector>& Door
 		const float Len = FMath::Max(Ts.X, Ts.Y), Wd = FMath::Min(Ts.X, Ts.Y);
 		// (the table and its chairs, room behind the chairs to pull them out)
 		const float GA = Len * 0.5f + (Pass == 0 ? 25.f : 20.f), GC = Wd * 0.5f + (Pass == 0 ? 30.f + ChairD : 20.f);
+		// (the chairs' places round a table at P: along both long sides and, from pass 1, at its two ends; those free of the walls and doorways)
+		const int32 Per = FMath::Max(2, FMath::FloorToInt(Len / 90.f));
+		auto Seats = [&](const FVector& P, TArray<TPair<FVector, float>>& Out)
+		{
+			Out.Reset();
+			for (int32 Q = 0; Q < Per; ++Q)
+			{
+				const float U = (Q + 0.5f) / Per - 0.5f;
+				for (const float Sg : { -1.f, 1.f })
+				{
+					const FVector S = P + Al * (U * Len) + Ac * Sg * (Wd * 0.5f + 30.f);
+					const float Cy = (Ac * -Sg).Rotation().Yaw;
+					if (Free(Foot(S, Cy, ChairSz, 2.f))) Out.Add(TPair<FVector, float>(S, Cy));
+				}
+			}
+			if (Pass > 0)
+				for (const float Sg : { -1.f, 1.f })
+				{
+					const FVector S = P + Al * Sg * (Len * 0.5f + 30.f);
+					const float Cy = (Al * -Sg).Rotation().Yaw;
+					if (Free(Foot(S, Cy, ChairSz, 2.f))) Out.Add(TPair<FVector, float>(S, Cy));
+				}
+		};
+		// (t25e: pass 1 put the table at the middle whatever its chairs, and a doorway's lane took the chairs of one side or both: 22 rooms of the
+		// 12-cell designs had fewer than two. Pass 1 takes the place with the most chairs, then the nearest the middle)
+		TArray<TPair<FVector, float>> Sp;
 		float BestS = 1e30f; FVector BestP = FVector::ZeroVector;
 		for (float X = In.Min.X; X <= In.Max.X; X += 10.f)
 			for (float Y = In.Min.Y; Y <= In.Max.Y; Y += 10.f)
 			{
 				const FVector P(X, Y, Z);
-				const float S = FVector::Dist2D(P, Ctr);
-				if (S >= BestS) continue;
+				float S = FVector::Dist2D(P, Ctr);
+				if (Pass == 0 && S >= BestS) continue;
 				const FVector Ex = Al * GA + Ac * GC;
 				const FBox2D G(FVector2D(P.X - FMath::Abs(Ex.X), P.Y - FMath::Abs(Ex.Y)), FVector2D(P.X + FMath::Abs(Ex.X), P.Y + FMath::Abs(Ex.Y)));
 				if (!Free(G)) continue;
+				if (Pass > 0) { Seats(P, Sp); S -= 1000.f * Sp.Num(); }
+				if (S >= BestS) continue;
 				BestS = S; BestP = P;
 			}
 		if (BestS >= 1e29f) continue;
 		if (!TowerPiece24(T.Name, BestP, Yaw, true, T.Sc)) continue;
 		bTable = true;
-		const int32 Per = FMath::Max(2, FMath::FloorToInt(Len / 90.f));
-		for (int32 Q = 0; Q < Per; ++Q)
-		{
-			const float U = (Q + 0.5f) / Per - 0.5f;
-			for (const float Sg : { -1.f, 1.f })
-			{
-				const FVector P = BestP + Al * (U * Len) + Ac * Sg * (Wd * 0.5f + 30.f);
-				const float Cy = (Ac * -Sg).Rotation().Yaw;
-				if (!Free(Foot(P, Cy, ChairSz, 2.f))) continue;
-				if (TowerPiece24(ChairN, P, Cy)) ++Chairs;
-			}
-		}
+		Seats(BestP, Sp);
+		for (const TPair<FVector, float>& S : Sp) if (TowerPiece24(ChairN, S.Key, S.Value)) ++Chairs;
 		const FVector Ex = Al * (Len * 0.5f) + Ac * (Wd * 0.5f);
 		TowerLines25.Add(FString::Printf(TEXT("meet25|%d|%d|%d|%s|%.2f|%.0f|%.0f|%.0f|%.0f|%d|%s"), Ri, Rm.Floor, Rm.Kind, *T.Name.ToString(), T.Sc,
 			BestP.X - FMath::Abs(Ex.X), BestP.Y - FMath::Abs(Ex.Y), BestP.X + FMath::Abs(Ex.X), BestP.Y + FMath::Abs(Ex.Y), Chairs, Rm.Role23.IsEmpty() ? TEXT("-") : *Rm.Role23));
