@@ -16213,6 +16213,19 @@ def rack_design25(piece, slots):
     except (ValueError, IndexError): return None
 
 
+def rack_instance25(S, at):
+    """the instanced mesh component and index of the rack standing at at: its middle within 30 cm across and 60 cm up or down (the storeys
+    stack their racks at the same x and y)"""
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or "Server" not in m.get_name() and "server" not in m.get_name(): continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            if dist2(t.translation, at) < 30.0 and abs(t.translation.z - at.z) < 60.0: return c, i, t
+    return None, -1, None
+
+
 def step_racks25():
     """the list of 2026-12-07: "create different meshes for the datacenter racks in blender, then texture them" (pipeline/blender_numpy/racks25.py,
     971 racks, RD/RDList25k.cpp, rd.Racks25). In Heaven, built with rd.Racks25 0 first: no rack of racks25 laid (list 24's racks, the switch
@@ -16256,7 +16269,9 @@ def step_racks25():
         for d, rs in by.items():
             if d is None: continue
             for r in rs[:3]:
-                c, i, t = rack_instance24(S, r["at"]); checked += 1
+                # (r25a: rack_instance24 matches in plan only, and a datacentre's storeys stack their racks at the same x and y: 5 of 18
+                # read the rack of another storey. Matched here in all three axes)
+                c, i, t = rack_instance25(S, r["at"]); checked += 1
                 mn = c.get_editor_property("static_mesh").get_name() if c else None
                 if mn != "SM_ServerRack25_" + d: inst.append({"design": d, "at": [round(r["at"].x), round(r["at"].y)], "mesh": mn})
         res["instances_checked"] = checked; res["instances_bad"] = inst
@@ -16282,12 +16297,16 @@ def step_racks25():
         def changed(X, Y): return sum(1 for x, y in zip(X, Y) if abs(x - y) >= 20) / max(len(X), 1)
 
         def three(r, tag):
-            ps = []; bx = fl = None
+            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time: the floor beside the rack
+            # changed in up to 42 % of its pixels between pictures. She is set down once, the view left 2 s to settle, then three
+            # pictures 0.5 s apart from the same place)
+            p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
+            yield from rwait(2.0)
+            ps = []
             for q_ in ("a", "b", "c"):
                 if q_ != "a": yield from rwait(0.5)
-                p_, bx_, fl_ = yield from rack_view24(r, f"{tag}_{q_}"); ps.append(p_)
-                bx, fl = bx or bx_, fl or fl_
-            if not (all(ps) and bx and fl): return None
+                ps.append((yield from shot_file19(f"{tag}_{q_}2")))
+            if not (p0 and all(ps) and bx and fl): return None
             # (the rack's front, larger than list 24's box: its lights are small and many)
             f = r["front"]; yaw = math.degrees(math.atan2(-f.y, -f.x))
             bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
