@@ -237,6 +237,9 @@ public:
 	int32 ShopCounter24 = 0;
 	/** why the last passer asked for was or was not made (tests) */
 	FString PasserWhy24;
+	/** the list of 2026-12-07, PR 10: why the last cart asked for was refused, each way ("<+|->: her within 12 m" or "<n> carts within 15 m,
+	 *  <n> members, <n> wanderers on its start"), "made" when one set off */
+	FString CartWhy24;
 	/** the camera and her this frame (the lines over heads face the camera; a call is shown to her within 12 m) */
 	FVector ShopCam24 = FVector::ZeroVector, ShopHer24 = FVector::ZeroVector;
 	TArray<FString> ShopMissing24;

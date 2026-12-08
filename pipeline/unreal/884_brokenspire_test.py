@@ -17694,7 +17694,7 @@ STEPS.update({"events24": step_events24, "events24h": step_events24h})
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 7: shoppers and passers-through
-SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing", "passer_why"]
+SHOP24_KEYS = ["city", "joined", "left", "left_holding", "calls", "shown", "silent", "porters", "riders", "trolleys", "carts", "pushed", "main", "cross", "doors", "missing", "passer_why", "cart_why"]
 
 
 def shop24():
