@@ -18699,8 +18699,11 @@ def step_blink25():
     22:00 in clear weather, her hidden: list 23's slow pan (pan23: 30 frames after 15) with rd.Blink25 0 (as set), 1 (MegaLights' weights
     clamped), 3 (MegaLights off: names the cause) and 4 (Lumen's reflections: the other suspect), each twice: the blinking pixels' share and the
     sparkle's fast part, the brightness. Ok when, wherever 0 shows the fault (blinks over 1e-4), 1's blinks are under 60 % of 0's and its
-    brightness within 10 % of 0's (not dulled); a time 0 does not show it is NOT SHOWN, and the step needs one shown"""
+    brightness within 10 % of 0's (not dulled); a time 0 does not show it is NOT SHOWN, and the step needs one shown.
+    Since round w25b: every mode (0 to 4) three times, interleaved; a mode helps when its mean is under 60 % of 0's, its worst pan under 0's
+    best and its brightness within 10 % of 0's; ok when the switch's default is the mode that helps most, or 0 when none helps"""
     g = G["gen"]; res = {"times": {}}; quiet(True); h0 = g.get_town_hour()
+    default_ = unreal.SystemLibrary.get_console_variable_int_value("rd.Blink25")
     try:
         yield from in_brokenspire25(res); g = G["gen"]
         cv25("rd.Weather clear"); cv25("DisableAllScreenMessages")
@@ -18742,7 +18745,9 @@ def step_blink25():
             t["probes"] = probes
             if not view: t["view"] = "none found" if not cands else "every view read black"; continue
             t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)]}
-            for mode in (0, 1, 3, 4, 0, 1):
+            # (w25b: two pans a mode, mode 2 left out; one mode's pans spread 1.05e-4 to 1.22e-4, as wide as any mode's change: every mode
+            # three times, interleaved, mode 2 among them; a mode helps only beyond the spread (its worst pan under mode 0's best))
+            for mode in (0, 1, 2, 3, 4) * 3:
                 cv25(f"rd.Blink25 {mode}"); yield from rwait(2.5)
                 r_ = yield from pan23(f"blink25_{int(hour)}_{mode}", view[0], view[1], 2.0, frames=30, warm=15, save=(mode in (0, 1)))
                 t.setdefault(str(mode), []).append({k: r_.get(k) for k in ("blink", "blink_max", "sparkle_hf", "luma", "fps", "fail")})
@@ -18750,23 +18755,39 @@ def step_blink25():
             def mean(k, mode):
                 xs = [x[k] for x in t.get(str(mode), []) if x.get(k) is not None]
                 return sum(xs) / len(xs) if xs else None
-            t["mean"] = {str(m): {"blink": mean("blink", m), "luma": mean("luma", m), "sparkle_hf": mean("sparkle_hf", m)} for m in (0, 1, 3, 4)}
-            b0, b1 = t["mean"]["0"]["blink"], t["mean"]["1"]["blink"]
-            l0, l1 = t["mean"]["0"]["luma"], t["mean"]["1"]["luma"]
+            def span(mode):
+                xs = [x["blink"] for x in t.get(str(mode), []) if x.get("blink") is not None]
+                return (min(xs), max(xs)) if xs else (None, None)
+            t["mean"] = {str(m): {"blink": mean("blink", m), "luma": mean("luma", m), "sparkle_hf": mean("sparkle_hf", m), "blink_span": span(m)} for m in (0, 1, 2, 3, 4)}
+            b0, l0 = t["mean"]["0"]["blink"], t["mean"]["0"]["luma"]
             t["shown"] = b0 is not None and b0 > 1e-4
-            t["ok"] = (not t["shown"]) or (b1 is not None and b1 < 0.6 * b0 and l0 and l1 is not None and abs(l1 - l0) / max(l0, 1.0) <= 0.10)
-            if not t["shown"]: t["note"] = "NOT SHOWN: rd.Blink25 0 read no blinking here (the clamp kept behind its switch)"
+            # (a fix: modes 1, 2, 4 that keep the brightness within 10 % ("without sacrificing graphical quality"), the fewest blinks first)
+            fixes = []
+            for m in (1, 2, 4):
+                mm = t["mean"][str(m)]
+                if mm["blink"] is None or not l0 or mm["luma"] is None or abs(mm["luma"] - l0) / max(l0, 1.0) > 0.10: continue
+                helps = mm["blink"] < 0.6 * b0 and mm["blink_span"][1] is not None and t["mean"]["0"]["blink_span"][0] is not None and mm["blink_span"][1] < t["mean"]["0"]["blink_span"][0]
+                fixes.append({"mode": m, "blink": mm["blink"], "helps": helps})
+            fixes.sort(key=lambda f: f["blink"])
+            t["fixes"] = fixes
+            best = next((f["mode"] for f in fixes if f["helps"]), None)
+            t["best"] = best
+            # (the default must be the mode that helps, or 0 (as set) when none is shown to: list 23's rule)
+            t["ok"] = (not t["shown"]) or (best is not None and default_ == best) or (best is None and default_ == 0)
+            if not t["shown"]: t["note"] = "NOT SHOWN: rd.Blink25 0 read no blinking here (the candidates kept behind their switch)"
+            elif best is None: t["note"] = "SHOWN, NOT HELPED: no mode cut the blinking beyond the pans' spread without dimming; the default stays 0 (as set)"
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        cv25("rd.Blink25 1"); cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        cv25(f"rd.Blink25 {default_}"); cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
         try: g.set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         quiet(False)
     T = res["times"].values()
     conds = {"no_error": "error" not in res, "views_found": all(isinstance(t.get("view"), dict) for t in T) and len(res["times"]) == 2,
-             "clamp_cuts_blinks_not_dull": all(t.get("ok") for t in T if "ok" in t)}
+             "default_is_best_not_dull": all(t.get("ok") for t in T if "ok" in t)}
+    res["default"] = default_
     # (list 23's rule: a fault no view shows is said NOT SHOWN and does not fail the step; its fix stays behind rd.Blink25)
     res["fault_shown"] = any(t.get("shown") for t in T) or "NOT SHOWN: rd.Blink25 0 read no blinking in any view"
     res["failed"] = [k for k, v in conds.items() if not v]

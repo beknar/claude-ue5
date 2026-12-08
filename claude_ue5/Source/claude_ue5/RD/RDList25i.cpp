@@ -15,6 +15,11 @@
 //     weights clamped (r.MegaLights.MaxShadingWeight 20 -> 6, MaxShadingWeightForHiddenLight 5 -> 2); 2: and a longer history; 3: MegaLights
 //     off (a diagnosis for the test: names the cause); 4: Lumen's reflections traced only below roughness 0.25 (the other suspect, for the test);
 //     0: as set. Each switch's values are put back as they were when it changes or play ends.
+//     Round w25b measured it (884 blink25, a home's sun-away side, the share of blinking pixels per mode, two pans each): at 10:00 mode 0
+//     1.14e-4, 1 (the clamp) 0.96e-4, 3 (MegaLights off) 1.53e-4, 4 (Lumen's reflections) 1.10e-4; at 22:00 0.89e-4, 0.89e-4, 0.94e-4,
+//     0.69e-4; the brightness the same in every mode (9.0 to 9.5 grey levels by day, 6.2 to 6.5 by night). MegaLights off did not take the
+//     blinking away, and no mode cut it below the pans' own spread (1.05e-4 to 1.22e-4 for one mode): the cause is not shown to be either
+//     suspect. By list 23's rule what is not shown to help stays behind its switch: the default is 0, as set (no setting changed).
 //   - "when opening the door to the chapel, it is dark inside, but when entering, the room becomes lit up" (rd.DoorLit25): a building's lights
 //     burn only while one of its people is awake in it or she stands in it (RDTownGame.cpp's TickTownLights, rd.LitWhenIn); the chapel has
 //     nobody living in it. A building whose door is open (or opening) within 10 m of her is lit as hers is, at once, and its interior shown.
@@ -63,7 +68,7 @@ namespace
 {
 	TAutoConsoleVariable<int32> CVarRDHeads25(TEXT("rd.Heads25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a crowd look or townsfolk def whose body stops at its neck with no head part is given its pack's head at play's start (a look that finds none is not drawn); 0 = as before"));
 	TAutoConsoleVariable<int32> CVarRDGutter25(TEXT("rd.Gutter25"), 1, TEXT("The list of 2026-12-07 (PR 11): the square's gutter: 1 = a matte channel of worn stone sunk to the cobbles, 2 = none, 0 = as before (a glossy strip); read when the square's clutter is laid"));
-	TAutoConsoleVariable<int32> CVarRDBlink25(TEXT("rd.Blink25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = MegaLights' rare samples clamped (no pin-points flashing on dark walls), 2 = and a longer history, 3 = MegaLights off (diagnosis), 4 = Lumen's reflections traced below roughness 0.25 only (diagnosis), 0 = as set"));
+	TAutoConsoleVariable<int32> CVarRDBlink25(TEXT("rd.Blink25"), 0, TEXT("The list of 2026-12-07 (PR 11): 0 = as set (the default: no candidate was shown to cut the blinking, round w25b); 1 = MegaLights' rare samples clamped, 2 = and a longer history, 3 = MegaLights off (diagnosis), 4 = Lumen's reflections traced below roughness 0.25 only (diagnosis)"));
 	TAutoConsoleVariable<int32> CVarRDDoorLit25(TEXT("rd.DoorLit25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a town building whose door is open within 10 m of her is lit and shown as if she stood in it; 0 = as before (dark until she enters)"));
 	TAutoConsoleVariable<int32> CVarRDSeeExact25(TEXT("rd.SeeExact25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = the see-through hides a piece with collision only when the line to the camera meets its own faces (a doorway lets it through); 0 = by its box, as before"));
 	TAutoConsoleVariable<int32> CVarRDRoomNames25(TEXT("rd.RoomNames25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a dungeon room's name on the maps only once she has been in it; 0 = every room shown, as before"));
