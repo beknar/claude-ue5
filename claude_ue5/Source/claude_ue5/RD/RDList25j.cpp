@@ -83,8 +83,10 @@ TArray<FString> ARDSquareLife24::Animal25Lines() const
 				Feet += FString::Printf(TEXT("%s%s:%.2f"), Feet.IsEmpty() ? TEXT("") : TEXT(","), *F.ToString(), Dz);
 			}
 		const float Pos = A.Body ? A.Body->GetPosition() : -1.f;
-		Out.Add(FString::Printf(TEXT("%d|%d|%d|%s|%s|%.3f|%d|%s|%.0f|%.0f|%.0f|%.1f|%.0f"), I, A.Kind, A.State, D ? *D->Name.ToString() : TEXT("-"),
-			A.Playing ? *A.Playing->GetName() : TEXT("-"), Pos, A.Scatters, Feet.IsEmpty() ? TEXT("-") : *Feet, A.Pos.X, A.Pos.Y, A.Pos.Z, Ground, A.PeakRise));
+		// (drawn in the last half second: a body ticks its clip only where it is drawn (OnlyTickPoseWhenRendered), so a test reads clips there)
+		const bool bDrawn = A.Body && A.Body->IsVisible() && A.Body->WasRecentlyRendered(0.5f);
+		Out.Add(FString::Printf(TEXT("%d|%d|%d|%s|%s|%.3f|%d|%s|%.0f|%.0f|%.0f|%.1f|%.0f|%d"), I, A.Kind, A.State, D ? *D->Name.ToString() : TEXT("-"),
+			A.Playing ? *A.Playing->GetName() : TEXT("-"), Pos, A.Scatters, Feet.IsEmpty() ? TEXT("-") : *Feet, A.Pos.X, A.Pos.Y, A.Pos.Z, Ground, A.PeakRise, bDrawn ? 1 : 0));
 	}
 	return Out;
 }

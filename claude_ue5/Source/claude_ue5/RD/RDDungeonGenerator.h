@@ -5677,7 +5677,7 @@ public:
 	/** 969 pigeons,dogs,cats: the kinds and coats (none of a kind: list 24's stand-in for it) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDSquareAnimal25> SquareAnimals25;
 	/** tests: each animal "<i>|<kind>|<state>|<def name or ->|<clip>|<clip's position s>|<scatters>|<foot bone>:<its height over the animal's
-	 *  ground less its rest height, cm>,...|<x>|<y>|<z>|<ground z>|<peak rise>" */
+	 *  ground less its rest height, cm>,...|<x>|<y>|<z>|<ground z>|<peak rise>|<drawn in the last 0.5 s 0/1>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimals25Lines() const;
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */

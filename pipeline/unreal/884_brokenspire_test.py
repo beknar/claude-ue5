@@ -17112,7 +17112,8 @@ def animals25():
         q = str(l).split("|")
         feet = {} if q[7] == "-" else {f.split(":")[0]: float(f.split(":")[1]) for f in q[7].split(",")}
         out.append({"i": int(q[0]), "kind": AN24_KIND.get(int(q[1]), q[1]), "state": int(q[2]), "def": q[3], "clip": q[4], "pos": float(q[5]),
-                    "scatters": int(q[6]), "feet": feet, "at": V(float(q[8]), float(q[9]), float(q[10])), "ground": float(q[11]), "peak": float(q[12])})
+                    "scatters": int(q[6]), "feet": feet, "at": V(float(q[8]), float(q[9]), float(q[10])), "ground": float(q[11]), "peak": float(q[12]),
+                    "drawn": len(q) > 13 and q[13] == "1"})
     return out
 
 
@@ -17204,12 +17205,34 @@ def step_animals25():
         sq = place("square")
         if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
         # ---- the clips play, the feet on the ground
-        A0 = {a["i"]: a for a in animals25()}
-        yield from rwait(0.8)
-        A1 = {a["i"]: a for a in animals25()}
-        still = [f"{a['kind']}#{i}:{an25_clip(a['clip'])}" for i, a in A1.items() if a["def"] != "-" and i in A0
-                 and A0[i]["clip"] == a["clip"] and abs(A0[i]["pos"] - a["pos"]) < 0.01]
+        # (a body ticks its clip only where it is drawn (PR 2's OnlyTickPoseWhenRendered): r25 read the cats on the crates and the walking
+        # dog off screen as still. Each kind is read where it is drawn: the animals in view first, then one of each kind not yet seen
+        # playing looked at from 3 m)
+        def clip_moves(only=None):
+            A0 = {a["i"]: a for a in animals25()}
+            yield from rwait(0.8)
+            A1 = {a["i"]: a for a in animals25()}
+            moving, still, undrawn = set(), [], []
+            for i, a in A1.items():
+                if a["def"] == "-" or i not in A0 or (only is not None and i != only): continue
+                if not (a["drawn"] and A0[i]["drawn"]): undrawn.append(i); continue
+                if A0[i]["clip"] != a["clip"] or abs(A0[i]["pos"] - a["pos"]) >= 0.01: moving.add(a["kind"])
+                else: still.append(f"{a['kind']}#{i}:{an25_clip(a['clip'])}")
+            return moving, still, undrawn, A1
+        moving, still, undrawn, A1 = yield from clip_moves()
         res["clips_playing"] = sorted({f"{a['kind']}:{an25_clip(a['clip'])}" for a in A1.values() if a["def"] != "-"})
+        res["clips_drawn_first"] = sorted(moving)
+        for kind in ("pigeon", "dog", "cat"):
+            if kind in moving: continue
+            for a in [b for b in animals25() if b["kind"] == kind and b["def"] != "-"][:2]:
+                p_ = a["at"]
+                look_at19(V(p_.x - 300.0, p_.y - 60.0, 0), p_, 0.0); stop21(); yield from rwait(1.0)
+                m_, s_, u_, _A = yield from clip_moves(a["i"])
+                if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+                still += s_
+                if u_: res.setdefault("clips_not_drawn", []).append(f"{kind}#{a['i']}")
+                if m_: moving |= m_; break
+        res["clips_seen_moving"] = sorted(moving)
         res["clips_still"] = still
         feet_off = []; feet_read = 0; worst = 0.0
         for _ in range(10):
@@ -17239,7 +17262,7 @@ def step_animals25():
         pc = pr.get("clips", [])
         conds = {"defs_pigeons_3": len(defs.get("pigeon", [])) >= 3, "defs_dogs_4": len(defs.get("dog", [])) >= 4, "defs_cats_3": len(defs.get("cat", [])) >= 3,
                  "every_coat_seen": not res["coats_missing"], "no_stand_in": not res["stand_ins_left"],
-                 "clips_play": not still and bool(res["clips_playing"]),
+                 "clips_play": not still and all(k in moving for k in ("pigeon", "dog", "cat") if defs.get(k)),
                  "feet_read": feet_read > 0, "feet_on_ground": not feet_off,
                  "pigeon_scatters": pr.get("scatters", 0) >= 1, "pigeon_flew_4m": pr.get("moved_cm", 0) >= 400, "pigeon_rose_1m": pr.get("rose_cm", 0) >= 100,
                  "pigeon_takeoff_then_fly": "TakeOff" in pc and "Fly" in pc and pc.index("TakeOff") < pc.index("Fly"),
