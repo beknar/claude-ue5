@@ -5626,12 +5626,12 @@ public:
 	void Tick25b(float Dt);
 	/** tests: "<rd.AnimBudget25>|<a.Budget.Enabled>|<a.Budget.BudgetMs>|<view distance quality>|<rd.URO25>|<rd.URODist25>|<rd.FixedBounds25>|
 	 *  <rd.NpcShadow25>|<rd.Contact25>|<the sun's contact length>|<a.ParallelAnimUpdate>|<a.ParallelAnimEvaluation>|<a.ForceParallelAnimUpdate>|
-	 *  <the engine allows threaded update>|<bodies listed>|<boxes in the table>|<passes>|<probe on>|<probe frames>|<rd.AnimNear25 m>|<rd.AnimFar25 m>" */
+	 *  <the engine allows threaded update>|<bodies listed>|<boxes in the table>|<passes>|<probe on>|<probe frames>|<rd.AnimNear25 m>|<rd.AnimFar25 m>|<boxes grown in play>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetAnimState25() const;
 	/** tests: a line an NPC body of this world, "<kind 0 crowd 1 folk 2 fig>|<owner>|<worker 0/1>|<dist to the camera cm>|<budgeted class>|
 	 *  <driven by the budget>|<budget tick rate>|<interpolating>|<URO on>|<URO update rate>|<URO evaluation rate>|<URO thresholds, comma>|<tick on>|
 	 *  <tick interval>|<rendered within 0.5 s>|<casts shadow>|<casts contact shadow>|<fixed box on>|<box x>|<y>|<z>|<bounds radius>|<clip>|
-	 *  <significance pushed>|<never skipped>|<parts>|<parts on its box>|<probe frames drawn>|<probe updates drawn>|<visibility tick option>|<hidden>" */
+	 *  <significance pushed>|<never skipped>|<parts>|<parts on its box>|<probe frames drawn>|<probe updates drawn>|<visibility tick option>|<hidden>|<component>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimLines25() const;
 	/** tests: the probe (each body's clip time read every frame: the frames it was drawn and those its clip moved on) cleared and started, or stopped */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmAnimProbe25(bool bOn);

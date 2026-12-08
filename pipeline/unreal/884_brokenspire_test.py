@@ -18505,7 +18505,7 @@ STEPS.update({"react24": step_react24, "react24h": step_react24h})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 2: animation and mesh settings
 ANIM25_STATE = ["budget", "budget_enabled", "budget_ms", "view_quality", "uro", "uro_dist", "fixed", "npc_shadow_m", "contact", "sun_contact",
-                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m"]
+                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m", "grown"]
 ANIM25_BUDGET_MS = {0: 0.75, 1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0}          # (Config/DefaultScalability.ini's ViewDistanceQuality groups)
 
 
@@ -18527,7 +18527,8 @@ def anim25_lines():
                     "uro_thr": [float(x) for x in q[11].split(",")] if q[11] != "-" else [], "ticking": q[12] == "1", "interval": float(q[13]),
                     "drawn": q[14] == "1", "shadow": q[15] == "1", "contact": q[16] == "1", "fixed": q[17] == "1",
                     "box": [float(q[18]), float(q[19]), float(q[20])], "radius": float(q[21]), "clip": q[22], "sig": float(q[23]), "never": q[24] == "1",
-                    "parts": int(q[25]), "parts_on_box": int(q[26]), "frames": int(q[27]), "updates": int(q[28]), "vis_tick": int(q[29]), "hidden": q[30] == "1"})
+                    "parts": int(q[25]), "parts_on_box": int(q[26]), "frames": int(q[27]), "updates": int(q[28]), "vis_tick": int(q[29]), "hidden": q[30] == "1",
+                    "comp": q[31] if len(q) > 31 else q[1]})
     return out
 
 
@@ -18535,11 +18536,16 @@ def anim25_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{
 
 
 def anim25_probe(sec):
-    """each body's clip time read every frame for sec seconds of real time: the frames it was drawn and those its clip moved on"""
-    g = G["gen"]; g.arm_anim_probe25(True)
+    """each body's clip time read every frame for sec seconds of real time: the frames it was drawn and those its clip moved on; each line's
+    "dist0" its distance at the start (t25a's Heaven: a member that walked in from past 15 m read 0.7, its rate still the far one's for part
+    of the probe)"""
+    g = G["gen"]; d0 = {m["comp"]: m["dist"] for m in anim25_lines()}
+    g.arm_anim_probe25(True)
     yield from rwait(sec)
     g.arm_anim_probe25(False)
-    return anim25_lines()
+    L = anim25_lines()
+    for m in L: m["dist0"] = d0.get(m["comp"], m["dist"])
+    return L
 
 
 def anim25_ratio(m): return m["updates"] / m["frames"] if m["frames"] > 0 else None
@@ -18553,8 +18559,9 @@ def anim25_median(xs):
 def anim25_rates(L, near_cm, far_cm, kinds):
     """the update rate measured (clip moved on / frames drawn) of the bodies drawn 20 frames or more, near and far"""
     # (r25b: the editor's play ran near 7 frames a second: 20 drawn frames in a 6 s probe was more than most bodies had)
-    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and m["dist"] < near_cm and not m["hidden"]]
-    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and m["dist"] > far_cm and not m["hidden"]]
+    # (near and far both at the probe's start and its end)
+    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and max(m["dist"], m.get("dist0", m["dist"])) < near_cm and not m["hidden"]]
+    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and min(m["dist"], m.get("dist0", m["dist"])) > far_cm and not m["hidden"]]
     return {"near_n": len(near), "far_n": len(far),
             "near_min": round(min((anim25_ratio(m) for m in near), default=-1.0), 3), "near_median": anim25_median([anim25_ratio(m) for m in near]),
             "far_median": anim25_median([anim25_ratio(m) for m in far]), "far_slowed": sum(1 for m in far if anim25_ratio(m) < 0.75),
@@ -18637,7 +18644,7 @@ def anim25_core(res, heaven):
     finally:
         anim25_cv("a.Budget.BudgetMs", ms_was)
     rb = anim25_rates(Lb, 1400.0, 2500.0, (0, 1)); res["budget_rates"] = rb
-    near_never = [m for m in Lb if m["kind"] in (0, 1) and m["dist"] < 1400.0]
+    near_never = [m for m in Lb if m["kind"] in (0, 1) and max(m["dist"], m.get("dist0", m["dist"])) < 1400.0]
     cond(res, "budget_rates", {"near_read": rb["near_n"] > 0, "far_read": rb["far_n"] > 0, "near_full_rate": rb["near_n"] > 0 and rb["near_min"] >= 0.85,
                                "near_never_skipped": near_never != [] and all(m["never"] for m in near_never), "far_slower": rb["far_slowed"] > 0,
                                "far_below_near": rb["far_median"] is not None and rb["near_median"] is not None and rb["far_median"] < rb["near_median"] - 0.1})
@@ -18650,17 +18657,18 @@ def anim25_core(res, heaven):
     # ---- 5. the budget off: URO with our distance factors; the townsfolk near at full rate, far slower; the crowd's middle band its own interval again
     anim25_cv("rd.AnimBudget25", 0); g.apply_anim25(); yield from rwait(2.0); g.apply_anim25(); yield from rwait(1.0)
     Lu = yield from anim25_probe(8.0)
-    want_thr = [round(2 * 0.889 * 100.0 / (15.0 * 100.0 * f), 3) for f in (1, 2, 4)]
+    # (URO compares the screen radius squared (MaxDistanceFactor): (0.889 * 100 / d)^2)
+    want_thr = [(0.889 * 100.0 / (15.0 * 100.0 * f)) ** 2 for f in (1, 2, 4)]
     folk_u = [m for m in Lu if m["kind"] == 1]
     ru = anim25_rates(Lu, 1400.0, 2500.0, (1,)); res["uro_rates"] = ru
     M = crowd24_members()
     mid = [m for m in M if m["band"] == 1]
     res["uro"] = {"driven": sum(1 for m in Lu if m["driven"]), "folk_uro_on": sum(1 for m in folk_u if m["uro"]), "folk": len(folk_u),
-                  "thresholds_seen": sorted({tuple(round(x, 3) for x in m["uro_thr"]) for m in folk_u})[:3], "want": want_thr,
+                  "thresholds_seen": sorted({tuple(round(x, 7) for x in m["uro_thr"]) for m in folk_u})[:3], "want": [round(x, 7) for x in want_thr],
                   "crowd_middle": len(mid), "crowd_middle_interval": sum(1 for m in mid if m["interval"] > 0.03)}
     u = res["uro"]
     cond(res, "uro", {"none_driven": u["driven"] == 0, "folk_uro_on": u["folk"] > 0 and u["folk_uro_on"] == u["folk"],
-                      "folk_thresholds_ours": folk_u != [] and all([round(x, 3) for x in m["uro_thr"]] == want_thr for m in folk_u if m["uro_thr"]),
+                      "folk_thresholds_ours": folk_u != [] and all(len(m["uro_thr"]) == 3 and all(abs(a - b) <= 0.01 * b for a, b in zip(m["uro_thr"], want_thr)) for m in folk_u if m["uro_thr"]),
                       "near_full_rate": ru["near_n"] > 0 and ru["near_min"] >= 0.85,
                       "far_slower": ru["far_n"] == 0 or ru["far_slowed"] > 0, "far_read": ru["far_n"] > 0,
                       "crowd_middle_own_interval": u["crowd_middle"] == u["crowd_middle_interval"]})
@@ -18684,7 +18692,7 @@ def anim25_core(res, heaven):
     n_off = sum(1 for m in anim25_lines() if m["fixed"])
     anim25_cv("rd.FixedBounds25", 1); g.apply_anim25(); yield from rwait(0.5)
     n_on = sum(1 for m in anim25_lines() if m["fixed"])
-    res["fixed"] = {"boxes": st.get("boxes"), "bodies": len(L), "on_box": len(fixed), "outside": outside[:8], "outside_n": len(outside), "off": n_off, "on_again": n_on,
+    res["fixed"] = {"grown_in_play": anim25_state().get("grown"), "boxes": st.get("boxes"), "bodies": len(L), "on_box": len(fixed), "outside": outside[:8], "outside_n": len(outside), "off": n_off, "on_again": n_on,
                     "parts_on_box": sum(m["parts_on_box"] for m in fixed), "parts": sum(m["parts"] for m in fixed),
                     "box_sizes_sample": [m["box"] for m in fixed[:4]]}
     fx = res["fixed"]

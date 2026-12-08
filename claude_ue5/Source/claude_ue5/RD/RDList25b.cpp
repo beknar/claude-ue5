@@ -81,6 +81,9 @@ namespace
 	int32 GRDL25bBudgetWas = -1;
 	bool GRDL25bProbe = false;
 	int32 GRDL25bProbeFrames = 0;
+	/** boxes grown in play (a drawn body's head, hands or feet found outside its measured box) and the bones looked at */
+	int32 GRDL25bGrown = 0;
+	const FName RDL25bCheckBones[5] = { FName(TEXT("head")), FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
 	/** the sun given a contact length (and what it had) */
 	TWeakObjectPtr<UDirectionalLightComponent> GRDL25bSun;
 	float GRDL25bSunWas = 0.f;
@@ -96,13 +99,17 @@ namespace
 		return V ? V->GetFloat() : Def;
 	}
 
-	/** the URO thresholds (screen size, as the LODs') for a body of about 1 m radius at rd.URODist25 and twice and four times it, at a 90-degree
-	 *  view on a 16:9 screen (the screen multiple 0.89): 2 * 0.89 * 100 cm / d */
+	/** the URO thresholds for a body of about 1 m radius at rd.URODist25 and twice and four times it, at a 90-degree view on a 16:9 screen
+	 *  (the screen multiple 0.89). URO compares them with the component's MaxDistanceFactor, which is the screen radius SQUARED
+	 *  (FSkeletalMeshObject::UpdateMinDesiredLODLevel: ScreenRadiusSquared), not the screen size: (0.89 * 100 cm / d)^2. t25a's thresholds
+	 *  were screen sizes (2 * 0.89 * 100 / d: 0.119 at 15 m against 0.0035 measured there), and the near townsfolk updated every 3rd or 4th
+	 *  frame. */
 	TArray<float> RDL25bUroThresholds()
 	{
 		const float D = FMath::Max(CVarRDURODist25.GetValueOnGameThread(), 1.f) * 100.f;
-		const float K = 2.f * 0.889f * 100.f;
-		return { K / D, K / (2.f * D), K / (4.f * D) };
+		const float K = 0.889f * 100.f;
+		auto Sq = [&](float Dist) { return FMath::Square(K / Dist); };
+		return { Sq(D), Sq(2.f * D), Sq(4.f * D) };
 	}
 	const TArray<float>& RDL25bUroDefault()
 	{
@@ -414,6 +421,30 @@ void ARDDungeonGenerator::ApplyAnim25()
 		const UAnimSingleNodeInstance* Si = C->GetSingleNodeInstance();
 		const UAnimationAsset* Clip = Si ? Si->GetAnimationAsset() : nullptr;
 		C->SetFixedBox25(bFixed ? RDL25bBoxFor(C->GetSkeletalMeshAsset(), Clip) : nullptr);
+		// (a guard under the measure: a drawn body's head, hands and feet read off its pose against its box; one outside grows the table's box
+		// round it (10 cm) for every body on that mesh and clip, said in the log and counted (t25a: crowd members' hands outside boxes from a
+		// measure since made again: the measure is the rule, this only keeps a bad box from culling a body))
+		if (bFixed && C->bFixedOn25 && C->GetLastRenderTimeOnScreen() >= W->GetTimeSeconds() - 0.5f)
+		{
+			FBox* Bx = const_cast<FBox*>(RDL25bBoxFor(C->GetSkeletalMeshAsset(), Clip));
+			float Most = 0.f;
+			for (const FName& Bn : RDL25bCheckBones)
+			{
+				const int32 Bi = C->GetBoneIndex(Bn);
+				if (Bi == INDEX_NONE || !Bx) continue;
+				const FVector Pt = C->GetBoneTransform(Bi, FTransform::Identity).GetLocation();
+				if (Bx->ExpandBy(1.0).IsInside(Pt)) continue;
+				Most = FMath::Max(Most, (float)FMath::Sqrt(Bx->ComputeSquaredDistanceToPoint(Pt)));
+				*Bx += FBox(Pt - FVector(10.f), Pt + FVector(10.f));
+			}
+			if (Most > 0.f)
+			{
+				++GRDL25bGrown;
+				UE_LOG(LogRDList25b, Warning, TEXT("RDANIM25 bounds: %s on %s had a bone %.0f cm outside its box: grown (970 bounds to measure again)"),
+					*GetNameSafe(C->GetSkeletalMeshAsset()), Clip ? *Clip->GetName() : TEXT("-"), Most);
+				C->SetFixedBox25(Bx);
+			}
+		}
 		// (townsfolk and workers: no shadow past rd.NpcShadow25, 2 m kept between turning off and on again; contact shadows with rd.Contact25)
 		if (E.Kind == ERDNpc25::Folk)
 		{
@@ -455,13 +486,13 @@ FString ARDDungeonGenerator::GetAnimState25() const
 	const UWorld* W = GetWorld();
 	int32 N = 0; for (const FRDL25bEntry& E : GRDL25bNpcs) if (const URDNpcMesh25* C = E.C.Get(); C && C->GetWorld() == W) ++N;
 	const UDirectionalLightComponent* Sun = DaySun.Get();
-	return FString::Printf(TEXT("%d|%d|%.3f|%d|%d|%.1f|%d|%.1f|%d|%.4f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.1f"),
+	return FString::Printf(TEXT("%d|%d|%.3f|%d|%d|%.1f|%d|%.1f|%d|%.4f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.1f|%d"),
 		CVarRDAnimBudget25.GetValueOnGameThread(), RDL25bCVarInt(TEXT("a.Budget.Enabled")), RDL25bCVarFloat(TEXT("a.Budget.BudgetMs")), Q.ViewDistanceQuality,
 		CVarRDURO25.GetValueOnGameThread(), CVarRDURODist25.GetValueOnGameThread(), CVarRDFixedBounds25.GetValueOnGameThread(), CVarRDNpcShadow25.GetValueOnGameThread(),
 		CVarRDContact25.GetValueOnGameThread(), Sun ? Sun->ContactShadowLength : -1.f,
 		RDL25bCVarInt(TEXT("a.ParallelAnimUpdate")), RDL25bCVarInt(TEXT("a.ParallelAnimEvaluation")), RDL25bCVarInt(TEXT("a.ForceParallelAnimUpdate")),
 		GEngine && GEngine->bAllowMultiThreadedAnimationUpdate ? 1 : 0, N, GRDL25bBoxes.Num(), GRDL25bPasses, GRDL25bProbe ? 1 : 0, GRDL25bProbeFrames,
-		CVarRDAnimNear25.GetValueOnGameThread(), CVarRDAnimFar25.GetValueOnGameThread());
+		CVarRDAnimNear25.GetValueOnGameThread(), CVarRDAnimFar25.GetValueOnGameThread(), GRDL25bGrown);
 }
 
 TArray<FString> ARDDungeonGenerator::GetAnimLines25() const
@@ -482,21 +513,21 @@ TArray<FString> ARDDungeonGenerator::GetAnimLines25() const
 		for (const TObjectPtr<ARDTownsfolk>& Wk : Work24People) if (Ow && Wk.Get() == Ow) { bWorker = true; break; }
 		const FAnimUpdateRateParameters* P = C->AnimUpdateRateParams;
 		FString Thr;
-		if (P) for (int32 K = 0; K < P->BaseVisibleDistanceFactorThesholds.Num(); ++K) Thr += FString::Printf(TEXT("%s%.3f"), K ? TEXT(",") : TEXT(""), P->BaseVisibleDistanceFactorThesholds[K]);
+		if (P) for (int32 K = 0; K < P->BaseVisibleDistanceFactorThesholds.Num(); ++K) Thr += FString::Printf(TEXT("%s%.7f"), K ? TEXT(",") : TEXT(""), P->BaseVisibleDistanceFactorThesholds[K]);
 		RDL25bParts(C, Ps);
 		int32 PartsOnBox = 0;
 		for (const USkeletalMeshComponent* Pp : Ps) if (const URDNpcMesh25* Pn = Cast<URDNpcMesh25>(Pp); Pn && Pn->bPart25) ++PartsOnBox;
 		const UAnimSingleNodeInstance* Si = C->GetSingleNodeInstance();
 		const UAnimationAsset* Clip = Si ? Si->GetAnimationAsset() : nullptr;
 		const FVector Sz = C->bFixedOn25 ? C->FixedBox25.GetSize() : FVector::ZeroVector;
-		Out.Add(FString::Printf(TEXT("%d|%s|%d|%.0f|%d|%d|%d|%d|%d|%d|%d|%s|%d|%.4f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%s|%.3f|%d|%d|%d|%d|%d|%d|%d"),
+		Out.Add(FString::Printf(TEXT("%d|%s|%d|%.0f|%d|%d|%d|%d|%d|%d|%d|%s|%d|%.4f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%s|%.3f|%d|%d|%d|%d|%d|%d|%d|%s"),
 			(int32)E.Kind, Ow ? *Ow->GetName() : TEXT("-"), bWorker ? 1 : 0, FVector::Dist(Cam, C->Bounds.Origin),
 			C->IsA<USkeletalMeshComponentBudgeted>() ? 1 : 0, C->IsUsingExternalTickRateControl() ? 1 : 0, (int32)C->GetExternalTickRate(), C->IsUsingExternalInterpolation() ? 1 : 0,
 			C->bEnableUpdateRateOptimizations ? 1 : 0, P ? P->UpdateRate : -1, P ? P->EvaluationRate : -1, Thr.IsEmpty() ? TEXT("-") : *Thr,
 			C->PrimaryComponentTick.IsTickFunctionEnabled() ? 1 : 0, C->PrimaryComponentTick.TickInterval, RDL25bDrawn(C, Now, 0.5f) ? 1 : 0,
 			C->CastShadow ? 1 : 0, C->CastShadow && C->bCastContactShadow ? 1 : 0, C->bFixedOn25 ? 1 : 0, Sz.X, Sz.Y, Sz.Z, C->Bounds.SphereRadius,
 			Clip ? *Clip->GetName() : TEXT("-"), E.Sig, E.bNever ? 1 : 0, Ps.Num(), PartsOnBox, E.Frames, E.Updates, (int32)C->VisibilityBasedAnimTickOption,
-			(Ow && Ow->IsHidden()) || !C->IsVisible() ? 1 : 0));
+			(Ow && Ow->IsHidden()) || !C->IsVisible() ? 1 : 0, *C->GetName()));
 	}
 	return Out;
 }
