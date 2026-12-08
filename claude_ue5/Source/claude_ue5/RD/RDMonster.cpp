@@ -1124,6 +1124,7 @@ void ARDMonster::KeepFeetOnFloor()
 void ARDMonster::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	++SigTicks25;          // (the list of 2026-12-07, PR 3: counted for the significance manager's probe)
 	if (!Section) return;
 	if (FeetCheckLeft > 0.f) { FeetCheckLeft -= Dt; KeepFeetOnFloor(); }
 	if (bAlly)

@@ -2009,6 +2009,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 	TickDungeonKeys();
 	if (bCave16) TickCaveContract16();          // (the list of 2026-11-22's caves: a contract's beast fled into this cave)
 	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHeaven22(Dt); TickSquare24(Dt); TickSquareLife24(Dt); TickCrowd24(Dt); Tick25b(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night; the list of 2026-12-05: the squares' things happening, clutter, animals and sound, crowd; the list of 2026-12-07, PR 2: the NPC bodies' animation settings)
+	Tick25c(Dt);          // (the list of 2026-12-07, PR 3: the significance manager over the town's people and the monsters, in towns and dungeons (RDList25c.cpp))
 	// input: F interacts, M toggles the map
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 	{

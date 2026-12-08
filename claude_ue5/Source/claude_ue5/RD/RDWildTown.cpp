@@ -84,7 +84,7 @@ void ARDDungeonGenerator::UnloadWildTown()
 	SaveTownState();
 	CloseTownPanel();
 	if (bMapOpen && !IsWildMapShown()) SetMapOpen(false);
-	for (ARDTownsfolk* P : TownPeople) if (IsValid(P)) P->Destroy();
+	for (ARDTownsfolk* P : TownPeople) if (IsValid(P)) { PoolFolk25(P); P->Destroy(); }          // (the list of 2026-12-07, PR 3: its prop to the pool)
 	TownPeople.Reset();
 	for (ARDMonster* M : TownGuards) if (IsValid(M)) M->Destroy();
 	TownGuards.Reset();

@@ -10,6 +10,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
+#include "RD/RDList25c.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/BoxComponent.h"
@@ -45,20 +46,20 @@ UAnimationAsset* ARDTownsfolk::WorkClip(FName Kind) const
 
 void ARDTownsfolk::SetProp(FName Prop)
 {
-	if (PropComp) { PropComp->DestroyComponent(); PropComp = nullptr; }
-	// (the lantern goes with any other prop: its light with it (PR #43's review: left hanging, and the lantern never came back))
+	// (the lantern goes with any other prop: its light with it (PR #43's review: left hanging, and the lantern never came back); its light
+	// first: it hangs on the prop, which the pool takes back)
 	if (LanternLight) { LanternLight->DestroyComponent(); LanternLight = nullptr; }
+	// (the list of 2026-12-07, PR 3: the prop given back to the pool and the next taken from it (RDList25c.cpp))
+	if (PropComp) { RDPoolGive25(PropComp); PropComp = nullptr; }
 	bLanternOn = false;
 	if (Prop.IsNone() || !Gen) return;
 	const FRDTownProp* P = Gen->TownProps.Find(Prop);
 	if (!P || !P->Mesh) return;
-	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-	C->SetStaticMesh(P->Mesh);
+	UStaticMeshComponent* C = RDPoolStatic25(this, Body, P->Bone, P->Mesh);
+	if (!C) return;
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->SetCastShadow(false);
-	C->SetupAttachment(Body, P->Bone);
 	C->SetRelativeTransform(P->Grip);
-	C->RegisterComponent();
 	PropComp = C;
 }
 

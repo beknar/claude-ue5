@@ -50,6 +50,10 @@ public:
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") FBox FixedBox25 = FBox(ForceInit);
 	/** the box set (none: off) */
 	void SetFixedBox25(const FBox* Box);
+	/** the list of 2026-12-07, PR 3 (RDList25c.cpp): idle in the pool (hidden, its tick off, not under the budget): the pass leaves it be */
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") bool bPooled25 = false;
+	/** times it was taken from the pool (0: made for its first holder) */
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List25") int32 PoolUses25 = 0;
 };
 
 /** a body for an NPC (registered with the budget as it begins play) and a part on its pose (not registered) */

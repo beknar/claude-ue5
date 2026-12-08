@@ -205,6 +205,11 @@ FString ARDTownsfolk::NextLine()
 void ARDTownsfolk::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	TickSig25(Dt, false);          // (the list of 2026-12-07, PR 3: at its interval, the time passed walked in steps (RDList25c.cpp))
+}
+
+void ARDTownsfolk::TickStep25(float Dt)
+{
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (the list of 2026-12-03: a village's militiaman fights what comes near its gate (RDList22f.cpp); dead, it is TickWild14's)
 	if (bMilitia22 && TickMilitia22(Dt, Now)) return;
@@ -881,7 +886,7 @@ void ARDDungeonGenerator::AfterTownBuilt()
 
 void ARDDungeonGenerator::SpawnTownPeople()
 {
-	for (ARDTownsfolk* P : TownPeople) if (IsValid(P)) P->Destroy();
+	for (ARDTownsfolk* P : TownPeople) if (IsValid(P)) { PoolFolk25(P); P->Destroy(); }          // (the list of 2026-12-07, PR 3: its prop to the pool)
 	TownPeople.Reset();
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S) return;
@@ -1020,7 +1025,7 @@ void ARDDungeonGenerator::RebuildTown(int32 Seed)
 {
 	if (!bTown) return;
 	CloseTownPanel();
-	for (ARDTownsfolk* P : TownPeople) if (IsValid(P)) P->Destroy();
+	for (ARDTownsfolk* P : TownPeople) if (IsValid(P)) { PoolFolk25(P); P->Destroy(); }          // (the list of 2026-12-07, PR 3: its prop to the pool)
 	TownPeople.Reset();
 	for (ARDMonster* M : TownGuards) if (IsValid(M)) M->Destroy();
 	TownGuards.Reset();

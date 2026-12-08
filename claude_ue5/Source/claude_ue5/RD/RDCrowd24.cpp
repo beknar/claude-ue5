@@ -11,6 +11,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDList25b.h"
+#include "RD/RDList25c.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -90,15 +91,18 @@ void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const F
 void ARDCrowd24::Clear()
 {
 	React24Clear();          // (PR 11: every turned head let go, the townsfolk's too)
+	// (the list of 2026-12-07, PR 3: every body, part and thing given back to the pool, and the pool's idle ones of this crowd moved to the
+	// pool's own actor: the crowd goes with its town, the pool stays for the next (RDList25c.cpp))
 	for (FRDCrowdMember24& M : Members)
 	{
 		ShopGone24(M);
-		for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
-		if (M.Body) M.Body->DestroyComponent();
+		for (USkeletalMeshComponent* P : M.Parts) RDPoolGive25(P);
+		RDPoolGive25(M.Body);
 	}
 	Members.Reset();
 	for (UInstancedStaticMeshComponent* I : Isms) if (I) I->ClearInstances();
 	ShopClear24();
+	RDPoolAdopt25(this);
 }
 
 // ------------------------------------------------------------------------------------------------ a member made and taken away
@@ -142,9 +146,9 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	M.FaceYaw = M.Yaw;
 	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes. The list of 2026-12-07, PR 2: a budgeted body
 	// (RDList25b.cpp), its parts on its bounds)
-	USkeletalMeshComponent* B = RDNewNpcBody25(this);
-	B->SetSkeletalMeshAsset(L.Mesh);
-	B->SetupAttachment(RootComponent);
+	// (the list of 2026-12-07, PR 3: taken from the pool, made only when it has none (RDList25c.cpp))
+	USkeletalMeshComponent* B = RDPoolBody25(this, RootComponent, L.Mesh);
+	if (!B) return -1;
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	B->SetCanEverAffectNavigation(false);
 	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -152,19 +156,16 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	B->bEnableUpdateRateOptimizations = true;
 	B->SetCastShadow(false);
 	B->SetRelativeScale3D(FVector(L.Scale));
-	B->RegisterComponent();
-	B->ComponentTags.Add(RDC24Tag);
+	B->ComponentTags.AddUnique(RDC24Tag);
 	M.Body = B;
 	for (USkeletalMesh* P : L.Parts)
 	{
 		if (!P) { M.Parts.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = RDNewNpcPart25(this);
-		C->SetSkeletalMeshAsset(P);
-		C->SetupAttachment(B);
+		USkeletalMeshComponent* C = RDPoolPart25(this, B, P);
+		if (!C) { M.Parts.Add(nullptr); continue; }
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
 		C->SetCastShadow(false);
-		C->RegisterComponent();
 		C->SetLeaderPoseComponent(B);
 		M.Parts.Add(C);
 	}
@@ -200,8 +201,9 @@ void ARDCrowd24::RemoveMember(int32 I)
 	ShopGone24(M);
 	React24Gone(M);          // (PR 11: its head let go)
 	if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
-	if (M.Body) M.Body->DestroyComponent();
+	// (the list of 2026-12-07, PR 3: its body and parts back to the pool, reset and hidden, for the next member (RDList25c.cpp))
+	for (USkeletalMeshComponent* P : M.Parts) RDPoolGive25(P);
+	RDPoolGive25(M.Body);
 	Members.RemoveAt(I);
 }
 
