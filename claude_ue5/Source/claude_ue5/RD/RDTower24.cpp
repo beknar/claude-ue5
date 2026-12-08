@@ -1146,6 +1146,7 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 		const float AisleSide = bAlongX ? (DoorOut.Y > 0 ? 1.f : -1.f) : (DoorOut.X > 0 ? 1.f : -1.f);          // (the corridor's side)
 		const int32 Pods = FMath::Max(1, FMath::FloorToInt((bAlongX ? Lx : Ly) / 300.f));
 		const float PodDepth = FMath::Min(300.f, Depth - 140.f);
+		int32 Pods25 = 0;          // (the list of 2026-12-07, PR 8: the pods laid)
 		for (int32 Pd = 0; Pd < Pods; ++Pd)
 		{
 			const float A0 = (bAlongX ? Lo.X : Lo.Y) + Pd * ((bAlongX ? Lx : Ly) / Pods), A1 = A0 + (bAlongX ? Lx : Ly) / Pods;
@@ -1157,7 +1158,7 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 			if (NearDoor(P, 100.f)) continue;
 			const float Yaw = (bAlongX ? FVector(0, AisleSide, 0) : FVector(AisleSide, 0, 0)).Rotation().Yaw;          // (facing the aisle)
 			const FVector F = FRotator(0, Yaw, 0).Vector();
-			TowerPiece24(TEXT("Tower.Desk"), P - F * 30.f, Yaw);
+			if (TowerPiece24(TEXT("Tower.Desk"), P - F * 30.f, Yaw)) ++Pods25;
 			TowerPiece24(TEXT("Tower.OfficeChair"), P + F * 45.f, Yaw + 180.f);          // (the one sitting faces the window's way, at the desk)
 			TowerPiece24(TEXT("Tower.Monitor"), P - F * 55.f + FVector(0, 0, TowerPieceSize24(TEXT("Tower.Desk")).Z), Yaw, false);
 			TowerPiece24(TEXT("Tower.PcTower"), P - F * 60.f + FRotator(0, Yaw + 90.f, 0).Vector() * 70.f, Yaw);
@@ -1172,6 +1173,10 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 		}
 		const TArray<int32> Ws = WallSides();
 		for (const int32 Sd : Ws) Against(TEXT("Tower.Printer"), Sd, 0.5f);
+		// (the list of 2026-12-07, PR 8, r25f: a 3 m by 4.5 m "cubicles 2" fits one pod, and its middle stood within reach of the doorway: none was
+		// laid and the room stood empty. It is furnished as an office then: desks, chairs and storage off the doorways (RDList25f.cpp))
+		extern bool RDTowerOffice25On();
+		if (Pods25 == 0 && RDTowerOffice25On()) FurnishOffice25(Ri, DoorSpots23);
 		break;
 	}
 	case T24_Meeting: case T24_Board:

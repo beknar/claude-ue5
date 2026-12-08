@@ -192,6 +192,51 @@ void ARDDungeonGenerator::TowerCeilLamp25(const FVector& P)
 	TowerPiece24(Nm, FVector(P.X, P.Y, Z), 0.f, false);
 }
 
+namespace RDL25f
+{
+	/** a room's floor less its walls: 18 cm off a facade's line (its boxes reach 16 cm in), 9 cm off an inner wall's (6 cm) */
+	FBox2D RoomIn(const ARDDungeonGenerator& G, const ARDDungeonGenerator::FRoom24& Rm, const FVector& Lo, const FVector& Hi)
+	{
+		const int32 N = G.TowerCells24;
+		return FBox2D(FVector2D(Lo.X + (Rm.Min.X == 0 ? 18.f : 9.f), Lo.Y + (Rm.Min.Y == 0 ? 18.f : 9.f)), FVector2D(Hi.X - (Rm.Max.X == N - 1 ? 18.f : 9.f), Hi.Y - (Rm.Max.Y == N - 1 ? 18.f : 9.f)));
+	}
+	/** what is kept clear for each doorway into a room: a lane 140 cm wide (the opening 127 cm) from the doorway's line 130 cm in, her way in and
+	 *  the leaf's swing (r25f: the whole doorway cell and 10 cm round it took a 3 m deep room's middle, and the 12-cell designs' offices and meeting
+	 *  rooms took no desk and no table) */
+	TArray<FBox2D> DoorKeeps(const ARDDungeonGenerator& G, int32 Ri)
+	{
+		TArray<FBox2D> Out;
+		const TArray<ARDDungeonGenerator::FRoom24>& Rooms = G.TowerRooms24;
+		const ARDDungeonGenerator::FRoom24& Rm = Rooms[Ri];
+		const float C = G.TowerCellSize24;
+		auto Add = [&](const FIntPoint& Cell, int32 Dir)
+		{
+			if (Dir < 0 || Dir > 3) return;
+			const FVector O(Dir4[Dir].X, Dir4[Dir].Y, 0.f), Al(-O.Y, O.X, 0.f);
+			const FVector M = G.TowerCell24(Cell.X, Cell.Y, 0.f) + O * (C * 0.5f), F = M - O * 130.f;
+			FBox2D B(ForceInit);
+			for (const FVector& P : { M + Al * 70.f, M - Al * 70.f, F + Al * 70.f, F - Al * 70.f }) B += FVector2D(P.X, P.Y);
+			Out.Add(B);
+		};
+		Add(Rm.DoorCell, Rm.DoorDir);
+		Add(Rm.Door2Cell, Rm.Door2Dir);
+		auto InRoom = [&](const FIntPoint& Q) { return Q.X >= Rm.Min.X && Q.X <= Rm.Max.X && Q.Y >= Rm.Min.Y && Q.Y <= Rm.Max.Y; };
+		for (int32 Oi = 0; Oi < Rooms.Num(); ++Oi)
+		{
+			const ARDDungeonGenerator::FRoom24& Ot = Rooms[Oi];
+			if (Oi == Ri || Ot.Floor != Rm.Floor || Ot.Kind == KLobby) continue;
+			for (int32 Dk = 0; Dk < 2; ++Dk)
+			{
+				const int32 Dd = Dk == 0 ? Ot.DoorDir : Ot.Door2Dir;
+				if (Dd < 0 || Dd > 3) continue;
+				const FIntPoint Q = (Dk == 0 ? Ot.DoorCell : Ot.Door2Cell) + Dir4[Dd];
+				if (InRoom(Q)) Add(Q, Dd ^ 1);
+			}
+		}
+		return Out;
+	}
+}
+
 // ================================================================================================ an office
 void ARDDungeonGenerator::FurnishOffice25(int32 Ri, const TArray<FVector>& DoorSpots)
 {
@@ -200,15 +245,14 @@ void ARDDungeonGenerator::FurnishOffice25(int32 Ri, const TArray<FVector>& DoorS
 	const float C = TowerCellSize24, Z = Rm.Floor * TowerStoreyH24;
 	const int32 N = TowerCells24;
 	const FVector Lo = TowerCell24(Rm.Min.X - 0.5f, Rm.Min.Y - 0.5f, Z), Hi = TowerCell24(Rm.Max.X + 0.5f, Rm.Max.Y + 0.5f, Z);
-	// (the walls stand 6 cm into the room, a facade's boxes up to 16: everything 18 cm in)
-	const FBox2D In(FVector2D(Lo.X + 18.f, Lo.Y + 18.f), FVector2D(Hi.X - 18.f, Hi.Y - 18.f));
+	const FBox2D In = RoomIn(*this, Rm, Lo, Hi);
 	const float Lx = Hi.X - Lo.X, Ly = Hi.Y - Lo.Y;
 	const bool bLong = Lx >= Ly, bExec = Rm.Kind == KExec;
 	const FVector Ctr = (Lo + Hi) * 0.5f;
 	const FVector DoorOut(Dir4[FMath::Clamp(Rm.DoorDir, 0, 3)].X, Dir4[FMath::Clamp(Rm.DoorDir, 0, 3)].Y, 0.f);
-	// (kept clear: every doorway's cell (inside the room) and 10 cm round it)
-	TArray<FBox2D> Keep;
-	for (const FVector& S : DoorSpots) Keep.Add(FBox2D(FVector2D(S.X - C * 0.5f - 10.f, S.Y - C * 0.5f - 10.f), FVector2D(S.X + C * 0.5f + 10.f, S.Y + C * 0.5f + 10.f)));
+	// (kept clear: each doorway's lane in)
+	const TArray<FBox2D> Keep = DoorKeeps(*this, Ri);
+	(void)DoorSpots; (void)C;
 	TArray<FBox2D> Used;
 	auto KeepFree = [&](const FBox2D& B) { for (const FBox2D& K : Keep) if (Overlap(B, K)) return false; return true; };
 	auto Free = [&](const FBox2D& B) { if (!Inside(In, B) || !KeepFree(B)) return false; for (const FBox2D& U : Used) if (Overlap(B, U)) return false; return true; };
@@ -260,7 +304,7 @@ void ARDDungeonGenerator::FurnishOffice25(int32 Ri, const TArray<FVector>& DoorS
 	for (int32 Sd = 0; Sd < 4; ++Sd) if (!IsFacade(Sd) && Sd != Rm.DoorDir) Sides.Add(Sd);
 	if (Rm.DoorDir >= 0 && Rm.DoorDir < 4 && !IsFacade(Rm.DoorDir)) Sides.Add(Rm.DoorDir);
 	for (int32 Sd = 0; Sd < 4; ++Sd) if (IsFacade(Sd)) Sides.Add(Sd);
-	auto Against = [&](FName Nm, bool bSolid, float& OutYaw, FVector& OutP) -> bool
+	auto Against = [&](FName Nm, bool bSolid, float& OutYaw, FVector& OutP, bool bRelax = false) -> bool
 	{
 		const FVector Sz = TowerPieceSize24(Nm);
 		for (const int32 Sd : Sides)
@@ -275,7 +319,7 @@ void ARDDungeonGenerator::FurnishOffice25(int32 Ri, const TArray<FVector>& DoorS
 				const FBox2D Fp = Foot(P, Yaw, Sz, 1.f);
 				// (a wall-hung piece only off the doorways; a standing one off everything, and room before it)
 				if (!bSolid) { if (!KeepFree(Fp) || !Inside(In, Fp)) continue; }
-				else if (!Free(Fp) || !Free(Foot(P + Inw * (Sz.X * 0.5f + 30.f), Yaw, FVector(60.f, Sz.Y, 1.f), 0.f))) continue;
+				else if (!Free(Fp) || (!bRelax && !Free(Foot(P + Inw * (Sz.X * 0.5f + 30.f), Yaw, FVector(60.f, Sz.Y, 1.f), 0.f)))) continue;
 				if (!TowerPiece24(Nm, P, Yaw, bSolid)) continue;
 				if (bSolid) Used.Add(Fp);
 				OutYaw = Yaw; OutP = P;
@@ -293,6 +337,12 @@ void ARDDungeonGenerator::FurnishOffice25(int32 Ri, const TArray<FVector>& DoorS
 	{
 		const FName Nm = Stores[(First + K) % Stores.Num()];
 		if (Against(Nm, true, Yw, Pp)) { ++Storage; StoreNames += Nm.ToString() + TEXT(";"); }
+	}
+	// (r25f: an office whose desk took the room's middle had no wall with 60 cm free before it: the storage then without that room before it)
+	for (int32 K = 0; K < Stores.Num() && Storage < 1; ++K)
+	{
+		const FName Nm = Stores[(First + K) % Stores.Num()];
+		if (Against(Nm, true, Yw, Pp, true)) { ++Storage; StoreNames += Nm.ToString() + TEXT("(relaxed);"); }
 	}
 	// ---- a plant in a free corner, something on a wall
 	for (const FVector2D Cn : { FVector2D(In.Min.X + 30.f, In.Min.Y + 30.f), FVector2D(In.Max.X - 30.f, In.Max.Y - 30.f), FVector2D(In.Min.X + 30.f, In.Max.Y - 30.f), FVector2D(In.Max.X - 30.f, In.Min.Y + 30.f) })
@@ -314,12 +364,12 @@ void ARDDungeonGenerator::FurnishMeeting25(int32 Ri, const TArray<FVector>& Door
 	const float C = TowerCellSize24, Z = Rm.Floor * TowerStoreyH24;
 	const int32 N = TowerCells24;
 	const FVector Lo = TowerCell24(Rm.Min.X - 0.5f, Rm.Min.Y - 0.5f, Z), Hi = TowerCell24(Rm.Max.X + 0.5f, Rm.Max.Y + 0.5f, Z);
-	const FBox2D In(FVector2D(Lo.X + 18.f, Lo.Y + 18.f), FVector2D(Hi.X - 18.f, Hi.Y - 18.f));
+	const FBox2D In = RoomIn(*this, Rm, Lo, Hi);
 	const float Lx = Hi.X - Lo.X, Ly = Hi.Y - Lo.Y;
 	const bool bLongX = Lx >= Ly;
 	const FVector Ctr = (Lo + Hi) * 0.5f;
-	TArray<FBox2D> Keep;
-	for (const FVector& S : DoorSpots) Keep.Add(FBox2D(FVector2D(S.X - C * 0.5f - 10.f, S.Y - C * 0.5f - 10.f), FVector2D(S.X + C * 0.5f + 10.f, S.Y + C * 0.5f + 10.f)));
+	const TArray<FBox2D> Keep = DoorKeeps(*this, Ri);
+	(void)DoorSpots; (void)C;
 	auto Free = [&](const FBox2D& B) { if (!Inside(In, B)) return false; for (const FBox2D& K : Keep) if (Overlap(B, K)) return false; return true; };
 	const FVector Al = bLongX ? FVector(1, 0, 0) : FVector(0, 1, 0), Ac = bLongX ? FVector(0, 1, 0) : FVector(1, 0, 0);
 	const FName ChairN(TEXT("Tower.Chair"));
@@ -329,6 +379,9 @@ void ARDDungeonGenerator::FurnishMeeting25(int32 Ri, const TArray<FVector>& Door
 	struct FTry { FName Name; float Sc; };
 	const FTry Tries[4] = { { Tb, 1.f }, { Tb, 0.85f }, { FName(TEXT("Tower.LunchTable")), 1.f }, { FName(TEXT("Tower.LunchTable")), 0.85f } };
 	bool bTable = false; int32 Chairs = 0;
+	// (pass 0: the table with its chairs' room round it; pass 1 (r25f: a 3 m deep room had room for none): the table with 20 cm round it, its chairs
+	// where they fit)
+	for (int32 Pass = 0; Pass < 2 && !bTable; ++Pass)
 	for (const FTry& T : Tries)
 	{
 		const FVector Ts = TowerPieceSize24(T.Name) * T.Sc;
@@ -337,7 +390,7 @@ void ARDDungeonGenerator::FurnishMeeting25(int32 Ri, const TArray<FVector>& Door
 		const float Yaw = (bXLong == bLongX) ? 0.f : 90.f;
 		const float Len = FMath::Max(Ts.X, Ts.Y), Wd = FMath::Min(Ts.X, Ts.Y);
 		// (the table and its chairs, room behind the chairs to pull them out)
-		const float GA = Len * 0.5f + 25.f, GC = Wd * 0.5f + 30.f + ChairD;
+		const float GA = Len * 0.5f + (Pass == 0 ? 25.f : 20.f), GC = Wd * 0.5f + (Pass == 0 ? 30.f + ChairD : 20.f);
 		float BestS = 1e30f; FVector BestP = FVector::ZeroVector;
 		for (float X = In.Min.X; X <= In.Max.X; X += 10.f)
 			for (float Y = In.Min.Y; Y <= In.Max.Y; Y += 10.f)

@@ -18558,6 +18558,18 @@ def seed_for25(design, n=300):
     return best
 
 
+def tower25_in():
+    """in a tower (tower24_in), tried again once when the trip did not land in the tower level (r25f: the first try, straight after Heaven was
+    built again twice, left her in brokenspire and the tower's lines were empty)"""
+    door = None
+    for attempt in range(2):
+        door = yield from tower24_in()
+        refresh()
+        if "heaven_tower" in G["w"].get_path_name() and tower24().get("tower"): return door
+        G.pop("t24_door", None); yield from rwait(3.0)
+    raise RuntimeError("not in the tower level after two tries: " + G["w"].get_path_name())
+
+
 def rebuild25(seed=0):
     """the tower built again (with a seed: that tower's design); her kept; its people laid on the next tick"""
     ok = G["gen"].rebuild_tower25(int(seed)); yield from wait(1.5)
@@ -18610,7 +18622,7 @@ def step_tower25_look():
         conds["heaven_lamps_under_ceiling"] = hv_on.get("n", 0) > 0 and hv_on.get("with") == hv_on.get("n") and hv_on.get("over3", 1) == 0
         conds["heaven_fault_seen_off"] = hv_off.get("over3", 0) > 0
         # ---- the tower
-        door = yield from tower24_in(); g = G["gen"]
+        door = yield from tower25_in(); g = G["gen"]
         res["entered"] = (door or {}).get("name")
         sd = seed_for25(2)          # (the Loft: brick with punched windows)
         res["seed"] = sd
@@ -18618,7 +18630,8 @@ def step_tower25_look():
                     ("new", {"rd.TowerSurf25": 1, "rd.TowerLight25": 0.45, "rd.HangLights25": 1, "rd.TowerLining25": 1}))
         for tag, cv in settings:
             for k_, v_ in cv.items(): con25(f"{k_} {v_}")
-            yield from rebuild25(sd[0] if sd else 0); g = G["gen"]
+            if not (yield from rebuild25(sd[0] if sd else 0)): raise RuntimeError("RebuildTower25 refused (not the tower level?)")
+            g = G["gen"]
             t = tower24()["tower"]; d = tower25(); H = t["storey"]; C = t["cell"]; hw = t["cells"] * C / 2
             v = {"design": str(g.get_tower_design22()), "surf": d["surf"], "light": d["light"], "lamps": d["lamps"], "lamp_worst": d["lampw"][:4]}
             # ---- the facade's inside: traced outward 25 cm over the floor, from 30 cm inside its line, at every other cell of every side
@@ -18889,17 +18902,20 @@ def step_tower25_signs():
         conds["conference_rooms_signed"] = not conf_bad
         conds["exit_sign"] = len(ex) >= 1
         conds["name_in_lobby"] = len(nm) == 1 and nm[0]["key"] == "NAME_" + t["name"].split(" ")[0].upper()
-        # (the EXIT from inside the lobby, 6 m in, looking at the doors; the name on the core's face from before the reception)
+        # (the EXIT through a camera of the test's own, 4 m inside it looking at it level (r25f: her boom's camera, 6 m in, stood in the core
+        # and the box read the lobby's beige, 169 / 162 / 150), then 60 cm before its outer face looking in; each face's box where it projects)
         if ex:
             e = ex[0]["at"]
-            put(V(e.x, e.y + 600.0, 0), yaw=-90.0, z=0); stop21(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=12, yaw=-90.0))
-            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(2.0)
-            bx = project25(V(e.x, e.y + 1.0, e.z + 11.0), (0.02, 0.012))
-            p_ = yield from shot_file19("tower25_exit")
-            if p_ and bx:
-                rgb = png_rgb(p_, {"e": bx})["e"]; res["tower"]["exit_rgb"] = rgb
-                conds["exit_green_in_picture"] = rgb[1] > rgb[0] + 20 and rgb[1] > rgb[2]
-            else: conds["exit_green_in_picture"] = False
+            put(V(e.x, e.y + 600.0, 0), yaw=-90.0, z=0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+            for nm, cam, yaw in (("in", V(e.x, e.y + 400.0, e.z + 11.0), -90.0), ("out", V(e.x, e.y - 60.0, e.z + 11.0), 90.0)):
+                g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); yield from rwait(2.0)
+                bx = project25(V(e.x, e.y + (1.0 if nm == "in" else -4.0), e.z + 11.0), (0.02, 0.02))
+                p_ = yield from shot_file19(f"tower25_exit_{nm}")
+                res["tower"][f"exit_{nm}_box"] = bx
+                if p_ and bx: res["tower"][f"exit_{nm}_rgb"] = png_rgb(p_, {"e": bx})["e"]
+            g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            rgb = res["tower"].get("exit_in_rgb")
+            conds["exit_green_in_picture"] = bool(rgb) and rgb[1] > rgb[0] + 20 and rgb[1] > rgb[2]
         if nm:
             n_ = nm[0]["at"]
             put(V(n_.x, n_.y - 450.0, 0), yaw=90.0, z=0); stop21(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=90.0))
@@ -18918,6 +18934,8 @@ def step_tower25_signs():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
+        try: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
         quiet(False)
