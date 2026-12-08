@@ -18735,22 +18735,35 @@ def step_blink25():
             t["view_search"] = why
             # (t25b: the first view found read 1.2 grey levels at 10:00, a black picture where nothing can show: each candidate is probed with a
             # short pan, and by day the first that reads 8 grey levels or more is taken (at night a dark side is dark: the brightest))
+            # (w25b: the view taken read 9 grey levels, the blink detector's 12-level step near its noise: every candidate probed, the brightest
+            # taken (by day 8 or more))
             probes = []
             for cv_ in cands:
                 pr_ = yield from pan23("blink25_probe", cv_[0], cv_[1], 2.0, frames=3, warm=6, save=False)
                 lu = pr_.get("luma", 0.0) or 0.0; probes.append({"bld": cv_[2], "luma": round(lu, 1)})
-                if hour < 20.0 and lu >= 8.0: view = cv_; break
-            if view is None and cands and hour >= 20.0:
-                view = cands[max(range(len(probes)), key=lambda k: probes[k]["luma"])]
+            if cands:
+                kb = max(range(len(probes)), key=lambda k: probes[k]["luma"])
+                if hour >= 20.0 or probes[kb]["luma"] >= 8.0: view = cands[kb]
             t["probes"] = probes
             if not view: t["view"] = "none found" if not cands else "every view read black"; continue
             t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)]}
             # (w25b: two pans a mode, mode 2 left out; one mode's pans spread 1.05e-4 to 1.22e-4, as wide as any mode's change: every mode
             # three times, interleaved, mode 2 among them; a mode helps only beyond the spread (its worst pan under mode 0's best))
-            for mode in (0, 1, 2, 3, 4) * 3:
+            # (the coordinator's after w25b: modes 5 to 9 too (shadow maps' rays, their dither, TSR's flickering, Lumen's screen traces, the
+            # walls' materials); each mode's switches read back in play the first time it is set (r.MegaLights.Allowed among them))
+            MODES = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+            readback = {}
+            def cvi(n):
+                try: return unreal.SystemLibrary.get_console_variable_int_value(n)
+                except Exception as e_: return str(e_)[:60]
+            t["renderer"] = {"aa_method": cvi("r.AntiAliasingMethod"), "upscaler": cvi("rd.Upscaler"), "megalights_project": cvi("r.MegaLights.EnableForProject")}
+            for mode in MODES * 3:
                 cv25(f"rd.Blink25 {mode}"); yield from rwait(2.5)
+                if str(mode) not in readback:
+                    readback[str(mode)] = {"blink25": str(g.get_blink25()), "megalights_allowed": cvi("r.MegaLights.Allowed")}
                 r_ = yield from pan23(f"blink25_{int(hour)}_{mode}", view[0], view[1], 2.0, frames=30, warm=15, save=(mode in (0, 1)))
                 t.setdefault(str(mode), []).append({k: r_.get(k) for k in ("blink", "blink_max", "sparkle_hf", "luma", "fps", "fail")})
+            t["readback"] = readback
             t["blink25"] = str(g.get_blink25())
             def mean(k, mode):
                 xs = [x[k] for x in t.get(str(mode), []) if x.get(k) is not None]
@@ -18758,12 +18771,13 @@ def step_blink25():
             def span(mode):
                 xs = [x["blink"] for x in t.get(str(mode), []) if x.get("blink") is not None]
                 return (min(xs), max(xs)) if xs else (None, None)
-            t["mean"] = {str(m): {"blink": mean("blink", m), "luma": mean("luma", m), "sparkle_hf": mean("sparkle_hf", m), "blink_span": span(m)} for m in (0, 1, 2, 3, 4)}
+            t["mean"] = {str(m): {"blink": mean("blink", m), "luma": mean("luma", m), "sparkle_hf": mean("sparkle_hf", m), "blink_span": span(m)} for m in MODES}
             b0, l0 = t["mean"]["0"]["blink"], t["mean"]["0"]["luma"]
             t["shown"] = b0 is not None and b0 > 1e-4
-            # (a fix: modes 1, 2, 4 that keep the brightness within 10 % ("without sacrificing graphical quality"), the fewest blinks first)
+            # (a fix: the modes that keep the brightness within 10 % ("without sacrificing graphical quality"), the fewest blinks first; 3 (MegaLights
+            # off) is a diagnosis, never a fix)
             fixes = []
-            for m in (1, 2, 4):
+            for m in (1, 2, 4, 5, 6, 7, 8, 9):
                 mm = t["mean"][str(m)]
                 if mm["blink"] is None or not l0 or mm["luma"] is None or abs(mm["luma"] - l0) / max(l0, 1.0) > 0.10: continue
                 helps = mm["blink"] < 0.6 * b0 and mm["blink_span"][1] is not None and t["mean"]["0"]["blink_span"][0] is not None and mm["blink_span"][1] < t["mean"]["0"]["blink_span"][0]

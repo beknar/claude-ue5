@@ -20,6 +20,11 @@
 //     0.69e-4; the brightness the same in every mode (9.0 to 9.5 grey levels by day, 6.2 to 6.5 by night). MegaLights off did not take the
 //     blinking away, and no mode cut it below the pans' own spread (1.05e-4 to 1.22e-4 for one mode): the cause is not shown to be either
 //     suspect. By list 23's rule what is not shown to help stays behind its switch: the default is 0, as set (no setting changed).
+//     The next candidates (the coordinator's, after w25b), each measured the same way: 5 virtual shadow maps' directional rays and samples
+//     doubled (r.Shadow.Virtual.SMRT.RayCountDirectional 7 -> 16, SamplesPerRayDirectional 8 -> 16); 6 their dither off
+//     (TexelDitherScaleDirectional 2 -> 0); 7 TSR's flickering rejection over 5 frames (r.TSR.ShadingRejection.Flickering 1, its Period 2 -> 5);
+//     8 Lumen's screen traces off (r.Lumen.ScreenProbeGather.ScreenTraces 0); 9 the town's pieces' materials given a roughness floor of 0.65
+//     and their normal's strength halved, by their own parameters (a probe in play; a stage on copies if it helps).
 //   - "when opening the door to the chapel, it is dark inside, but when entering, the room becomes lit up" (rd.DoorLit25): a building's lights
 //     burn only while one of its people is awake in it or she stands in it (RDTownGame.cpp's TickTownLights, rd.LitWhenIn); the chapel has
 //     nobody living in it. A building whose door is open (or opening) within 10 m of her is lit as hers is, at once, and its interior shown.
@@ -55,6 +60,7 @@
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Components/MeshComponent.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "ReferenceSkeleton.h"
@@ -68,7 +74,7 @@ namespace
 {
 	TAutoConsoleVariable<int32> CVarRDHeads25(TEXT("rd.Heads25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a crowd look or townsfolk def whose body stops at its neck with no head part is given its pack's head at play's start (a look that finds none is not drawn); 0 = as before"));
 	TAutoConsoleVariable<int32> CVarRDGutter25(TEXT("rd.Gutter25"), 1, TEXT("The list of 2026-12-07 (PR 11): the square's gutter: 1 = a matte channel of worn stone sunk to the cobbles, 2 = none, 0 = as before (a glossy strip); read when the square's clutter is laid"));
-	TAutoConsoleVariable<int32> CVarRDBlink25(TEXT("rd.Blink25"), 0, TEXT("The list of 2026-12-07 (PR 11): 0 = as set (the default: no candidate was shown to cut the blinking, round w25b); 1 = MegaLights' rare samples clamped, 2 = and a longer history, 3 = MegaLights off (diagnosis), 4 = Lumen's reflections traced below roughness 0.25 only (diagnosis)"));
+	TAutoConsoleVariable<int32> CVarRDBlink25(TEXT("rd.Blink25"), 0, TEXT("The list of 2026-12-07 (PR 11): 0 = as set (the default: no candidate was shown to cut the blinking, round w25b); 1 = MegaLights' rare samples clamped, 2 = and a longer history, 3 = MegaLights off (diagnosis), 4 = Lumen's reflections traced below roughness 0.25 only (diagnosis), 5 = virtual shadow maps' directional rays and samples doubled, 6 = their dither off, 7 = TSR's flickering rejection over 5 frames, 8 = Lumen's screen traces off, 9 = the town's pieces' materials: roughness floored at 0.65, normal halved"));
 	TAutoConsoleVariable<int32> CVarRDDoorLit25(TEXT("rd.DoorLit25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a town building whose door is open within 10 m of her is lit and shown as if she stood in it; 0 = as before (dark until she enters)"));
 	TAutoConsoleVariable<int32> CVarRDSeeExact25(TEXT("rd.SeeExact25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = the see-through hides a piece with collision only when the line to the camera meets its own faces (a doorway lets it through); 0 = by its box, as before"));
 	TAutoConsoleVariable<int32> CVarRDRoomNames25(TEXT("rd.RoomNames25"), 1, TEXT("The list of 2026-12-07 (PR 11): 1 = a dungeon room's name on the maps only once she has been in it; 0 = every room shown, as before"));
@@ -186,6 +192,14 @@ namespace
 		{ TEXT("r.MegaLights.Temporal.MaxFramesAccumulated"), TEXT("20") }, { TEXT("r.MegaLights.Temporal.NeighborhoodClampScale"), TEXT("1.5") } };
 	const FRDL25iCv RDL25iBlink3[] = { { TEXT("r.MegaLights.Allowed"), TEXT("0") } };
 	const FRDL25iCv RDL25iBlink4[] = { { TEXT("r.Lumen.Reflections.MaxRoughnessToTrace"), TEXT("0.25") } };
+	// (the coordinator's next candidates, after w25b: virtual shadow maps' ray noise and dither on the sides facing away from the sun; TSR's
+	// flickering rejection over a longer period; Lumen's screen traces; mode 9 the walls' own specular detail (ApplyBlinkMats25))
+	const FRDL25iCv RDL25iBlink5[] = { { TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), TEXT("16") }, { TEXT("r.Shadow.Virtual.SMRT.SamplesPerRayDirectional"), TEXT("16") } };
+	const FRDL25iCv RDL25iBlink6[] = { { TEXT("r.Shadow.Virtual.SMRT.TexelDitherScaleDirectional"), TEXT("0") } };
+	const FRDL25iCv RDL25iBlink7[] = { { TEXT("r.TSR.ShadingRejection.Flickering"), TEXT("1") }, { TEXT("r.TSR.ShadingRejection.Flickering.Period"), TEXT("5") } };
+	const FRDL25iCv RDL25iBlink8[] = { { TEXT("r.Lumen.ScreenProbeGather.ScreenTraces"), TEXT("0") } };
+	/** mode 9: a roughness floor and the normal's strength halved on the town's wall pieces' materials, by their own parameters */
+	constexpr float RDL25iRoughFloor = 0.65f, RDL25iNormalScale = 0.5f;
 
 	/** "<a>|<b>|..." as numbers */
 	TArray<FString> RDL25iSplit(const FString& S, const TCHAR* By = TEXT("|")) { TArray<FString> P; S.ParseIntoArray(P, By, true); return P; }
@@ -340,6 +354,8 @@ void ARDDungeonGenerator::ApplyBlink25(int32 Mode)
 	Blink25Was.Reset(); Blink25Missing.Reset();
 	TArrayView<const FRDL25iCv> Set;
 	if (Mode == 1) Set = MakeArrayView(RDL25iBlink1); else if (Mode == 2) Set = MakeArrayView(RDL25iBlink2); else if (Mode == 3) Set = MakeArrayView(RDL25iBlink3); else if (Mode == 4) Set = MakeArrayView(RDL25iBlink4);
+	else if (Mode == 5) Set = MakeArrayView(RDL25iBlink5); else if (Mode == 6) Set = MakeArrayView(RDL25iBlink6); else if (Mode == 7) Set = MakeArrayView(RDL25iBlink7); else if (Mode == 8) Set = MakeArrayView(RDL25iBlink8);
+	ApplyBlinkMats25(Mode == 9);
 	for (const FRDL25iCv& C : Set)
 	{
 		IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(C.Name);
@@ -360,7 +376,61 @@ FString ARDDungeonGenerator::GetBlink25() const
 		const IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(*Kv.Key);
 		S += FString::Printf(TEXT("%s=%s(was %s);"), *Kv.Key, V ? *V->GetString() : TEXT("?"), *Kv.Value);
 	}
-	return S + TEXT("|") + FString::Join(Blink25Missing, TEXT(","));
+	// (mode 9: "|mats <slots changed>/<materials>/<pieces' components> <params changed>")
+	return S + TEXT("|") + FString::Join(Blink25Missing, TEXT(",")) + FString::Printf(TEXT("|mats %d/%d/%d %s"), BlinkMats25.Num(), BlinkMids25.Num(), BlinkMatComps25,
+		*FString::Join(BlinkMatParams25.Array(), TEXT(",")));
+}
+
+void ARDDungeonGenerator::ApplyBlinkMats25(bool bOn)
+{
+	// (put back what an earlier mode 9 changed)
+	for (const FBlinkMat25& B : BlinkMats25) if (UMeshComponent* C = B.C.Get()) C->SetMaterial(B.Slot, B.Was.Get());
+	BlinkMats25.Reset(); BlinkMids25.Reset(); BlinkMatParams25.Reset(); BlinkMatComps25 = 0;
+	ARDSection* S = bOn && bTown ? GetSection(FIntPoint::ZeroValue) : nullptr;
+	if (!S) return;
+	// (the town's built pieces (its walls, roofs, doorways: its instanced components, not the grass or what fades with distance), each slot's
+	// material read by its own parameters: a "rough..." scalar floored at 0.65, a "normal ... strength / intensity / power / scale / amount"
+	// scalar halved; one dynamic copy a material, shared by every piece that wears it)
+	TArray<UInstancedStaticMeshComponent*> Cs; S->GetComponents<UInstancedStaticMeshComponent>(Cs);
+	for (UInstancedStaticMeshComponent* C : Cs)
+	{
+		if (!C || !C->GetStaticMesh() || C->InstanceEndCullDistance > 0 || C->ComponentHasTag(TEXT("RDSeeProxy"))) continue;
+		bool bAny = false;
+		for (int32 I = 0; I < C->GetNumMaterials(); ++I)
+		{
+			UMaterialInterface* M = C->GetMaterial(I);
+			if (!M) continue;
+			UMaterialInstanceDynamic** Have = BlinkMids25.Find(M);
+			UMaterialInstanceDynamic* Mid = Have ? *Have : nullptr;
+			if (!Have)
+			{
+				TArray<FMaterialParameterInfo> Infos; TArray<FGuid> Ids;
+				M->GetAllScalarParameterInfo(Infos, Ids);
+				TArray<TPair<FName, float>> Sets;
+				for (const FMaterialParameterInfo& P : Infos)
+				{
+					const FString N = P.Name.ToString().ToLower();
+					float V = 0.f;
+					if (!M->GetScalarParameterValue(FHashedMaterialParameterInfo(P), V)) continue;
+					if (N.Contains(TEXT("rough")) && V < RDL25iRoughFloor) Sets.Add({ P.Name, RDL25iRoughFloor });
+					else if (N.Contains(TEXT("normal")) && (N.Contains(TEXT("strength")) || N.Contains(TEXT("intensity")) || N.Contains(TEXT("power")) || N.Contains(TEXT("scale")) || N.Contains(TEXT("amount"))))
+						Sets.Add({ P.Name, V * RDL25iNormalScale });
+				}
+				if (Sets.Num() > 0)
+				{
+					Mid = UMaterialInstanceDynamic::Create(M, this);
+					for (const TPair<FName, float>& St : Sets) { Mid->SetScalarParameterValue(St.Key, St.Value); if (BlinkMatParams25.Num() < 24) BlinkMatParams25.Add(St.Key.ToString()); }
+				}
+				BlinkMids25.Add(M, Mid);
+			}
+			if (!Mid) continue;
+			BlinkMats25.Add({ C, I, M });
+			C->SetMaterial(I, Mid);
+			bAny = true;
+		}
+		if (bAny) ++BlinkMatComps25;
+	}
+	UE_LOG(LogRDList25i, Log, TEXT("RDBLINK25 mode 9: %d slots on %d components, %d materials read (%s)"), BlinkMats25.Num(), BlinkMatComps25, BlinkMids25.Num(), *FString::Join(BlinkMatParams25.Array(), TEXT(", ")));
 }
 
 // ================================================================================================ a building lit from its open door

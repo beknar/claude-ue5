@@ -5779,6 +5779,13 @@ public:
 	TMap<FString, FString> Blink25Was;
 	TArray<FString> Blink25Missing;
 	int32 Blink25Applied = -1;
+	/** rd.Blink25 9: the town's pieces' material slots given a roughness floor and a softer normal (each slot and what it wore, put back after) */
+	void ApplyBlinkMats25(bool bOn);
+	struct FBlinkMat25 { TWeakObjectPtr<class UMeshComponent> C; int32 Slot = 0; TWeakObjectPtr<UMaterialInterface> Was; };
+	TArray<FBlinkMat25> BlinkMats25;
+	TMap<UMaterialInterface*, UMaterialInstanceDynamic*> BlinkMids25;
+	TSet<FString> BlinkMatParams25;
+	int32 BlinkMatComps25 = 0;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetBlink25() const;
 	/** rd.DoorLit25: the town's buildings whose door is open within 10 m of her (lit and shown as hers); true when the set changed */
 	bool DoorLitChanged25();
