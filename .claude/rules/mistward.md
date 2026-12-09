@@ -449,3 +449,9 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **5.9's BlueprintToolset has its own names**: `list_variables`' scope, `find_node_types`' context pins, `disconnect_pins`, the bool blend in the palette as `Animation|Blends|BlendPosesbybool`; pins read by their fields' likely names and printed when missed (d24 to i24).
 - **An asset moved by opening the maps of its users loses its handle**: the new clip is renamed by its path (j24), and a clip already there is not imported again unless asked (`reimport`: a re-import lost the clip, k24).
 - **Only the copy on the bar is kept from the anvil**: the Warrior's dagger is always in slot one, so a rule by item would have made every found dagger unbreakable; spares break down.
+
+## The list of 2026-12-07, PRs 11 and 12 (`968 menu`, `RD/RDList25i.cpp`, `RDHeroSelect.cpp`, `868 roomnames25`, `868 menu25 -lv mistward_castle_select`, `884 tier25`)
+
+- **A thing placed in a visit's first set is lost with the visit**: a tier's pad stands in the first set of that tier built in a visit, and its place was not kept with the dungeon, so after a trip to the town no tier-2 pad stood until a tier-2 set was built. The pads and the tier bosses' rooms and teleporters are kept (`rd.KeepPads25`), and the test shows the old rule failing (`rd.KeepPads25 0`).
+- **A room walked into for a name must be one that has a name**: `roomnames25` walked into a Junction (never named) or to a shaped room's middle off its tiles (r25); it stands on a named room's free tile.
+- **Music that plays may be heard by nobody**: the menu's music played in the packaged game at the owner's saved `[RandomDungeon.Volume] Music=0`. The test reads it playing, looping and not muted, and records it (the music -26.5 dB against silence -75.4); the music's start says in the log when saved volumes mute it.
