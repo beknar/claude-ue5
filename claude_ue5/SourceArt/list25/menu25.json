@@ -1,0 +1,11 @@
+{
+  "comment": "the list of 2026-12-07, PR 12: the hero menu's sounds (mistward_castle_select's RDHeroSelect: MenuMoveSound, MenuConfirmSound). Chosen by name and measure from The Sound Guild's User Interface SFX Bundle (Clicks_Sounds 132 files, General_UI_Sounds 133, measured: sounding length, attack, peak, RMS, spectral centroid): the move is Click_Elegant_01 (80 ms sounding, 3 ms attack, centroid 3.1 kHz: a soft, short tick; the Fantasy_RPG clicks sound 57 to 277 ms with centroids of 4.5 to 10.9 kHz, shrill, and the Wood clicks are 7 to 22 ms knocks); the confirm is General_UI_Sounds/Select_01 (99 ms, 3 ms attack, centroid 3.0 kHz, the same family's tone, a little fuller). The music stays 885's (menu_sounds.json: VHCMusic's Fantasy RPG Complete OST, its MENU-LOOP). Converted by pipeline/blender_numpy/rdc_sound_prep.py into SourceArt/list25/audio_menu25/ (ignored), imported by pipeline/unreal/968_improvements25.py menu",
+  "root": "I:/game assets",
+  "packs": {
+    "uisfx": "complete rpg creator bundle/user interface sfx bundle/The_Sound_Guild_User_Interface_SFX_Bundle/WAV - 44100 Hz - 16 Bit"
+  },
+  "sets": {
+    "UI.Move": {"from": [["uisfx", "Clicks_Sounds/Click_Elegant_01\\.wav$"]], "stereo": true, "level": -22, "volume": 0.6},
+    "UI.Confirm": {"from": [["uisfx", "General_UI_Sounds/Select_01\\.wav$"]], "stereo": true, "level": -20, "volume": 0.7}
+  }
+}

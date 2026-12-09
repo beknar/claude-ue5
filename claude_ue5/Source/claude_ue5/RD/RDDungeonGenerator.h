@@ -26,6 +26,7 @@
 #include "RDFace.h"
 #include "RDWild.h"
 #include "RDList22.h"
+#include "RDList25b.h"
 #include "RDDungeonGenerator.generated.h"
 
 class ARDSection;
@@ -1070,6 +1071,32 @@ public:
 	FVector Perf16From = FVector::ZeroVector, Perf16Last = FVector::ZeroVector, Perf16SecPos = FVector::ZeroVector;
 	float Perf16SecT = 0.f, Perf16Turned = -10.f;
 	FString Perf16Broken;
+	/** the list of 2026-12-07, PR 1 (RDList25a.cpp): the profile beside each -RDPerf place: "cpu25|..." (the threads, the cores, the town's
+	 *  systems on the game thread) and "gpu25|..." (the GPU's passes from ProfileGPU's captures where the build has them, draw calls,
+	 *  primitives, skeletal meshes drawn) lines; -RDTrace25=<dir> an Unreal Insights trace of each place's measure; -RDNoProfile25 none */
+	void Perf25Begin(const FString& File, const FString& Kind, const FString& Name, float Hour, bool bStandalone = false, float Seconds = 0.f);
+	void Perf25Frame();
+	/** the measure's end: the cpu25 lines written; the GPU's captures asked (bGpu) */
+	void Perf25End(bool bGpu);
+	/** true once the gpu25 lines are written (at once with no profile or no captures) */
+	bool Perf25GpuDone();
+	void Perf25Abort();
+	/** "perf25|run|..." once a leg: the build, the crowd's setting, what is hidden, whether ProfileGPU and the trace are there */
+	void Perf25RunLine(const FString& File);
+	void TickProfile25(float Dt);
+	TSharedPtr<struct FRDProfile25> Profile25;
+	/** the profile of the place she stands in, for Seconds, into File (884 perf25): the same lines as -RDPerf's; its state read by
+	 *  GetProfile25State ("idle", "measuring", "gpu", "done") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool StartProfile25(const FString& File, const FString& Kind, float Seconds);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetProfile25State() const;
+	/** rd.Hide25 (-RDHide25=townsfolk,workers,crowd,anim or a number): 1 the townsfolk hidden and not ticking, 2 the square's workers the
+	 *  same, 4 the crowd off (rd.Crowd24 0 while it is set), 8 the people's and crowd's skeletal meshes not ticking (their animation and
+	 *  bounds frozen, still drawn) */
+	void TickHide25();
+	bool bHide25Read = false, bCrowdOff25 = false;
+	int32 Hide25Applied = 0;
+	/** "<mask>|<people>|<hidden>|<drawn>|<ticking>|<tagged hidden>|<components off>|<crowd off>|<crowd skeletal ticking>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetHide25State() const;
 	/** the list of 2026-11-22's second phase (RDList16b.cpp): the loading cover over the game's view after a level opens, a fast travel, the map's
 	 *  teleport or a respawn, until the world round her is built and the textures streamed in (at most Cover16Cap s once it is built);
 	 *  rd.LoadingCover 0 turns it off (tests that picture the first seconds) */
@@ -5690,6 +5717,26 @@ public:
 	/** tests: this frame's times, "<game thread ms>|<render thread ms>|<rhi ms>|<gpu ms>|<frame ms>" (stat unit's numbers) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetFrameTimes24() const;
 
+	// ---- the list of 2026-12-07, PR 2 (RDList25b.h, RDList25b.cpp): the NPC bodies' animation and mesh settings (rd.AnimBudget25, rd.URO25,
+	// rd.FixedBounds25, rd.NpcShadow25, rd.Contact25)
+	/** 970 bounds: the NPC bodies' boxes over their clips (a body with none keeps the engine's bounds) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDNpcBounds25> NpcBounds25;
+	/** every NPC body's rules set from the switches and the camera (four times a second; the probe every frame), from the town's tick */
+	void Tick25b(float Dt);
+	/** tests: "<rd.AnimBudget25>|<a.Budget.Enabled>|<a.Budget.BudgetMs>|<view distance quality>|<rd.URO25>|<rd.URODist25>|<rd.FixedBounds25>|
+	 *  <rd.NpcShadow25>|<rd.Contact25>|<the sun's contact length>|<a.ParallelAnimUpdate>|<a.ParallelAnimEvaluation>|<a.ForceParallelAnimUpdate>|
+	 *  <the engine allows threaded update>|<bodies listed>|<boxes in the table>|<passes>|<probe on>|<probe frames>|<rd.AnimNear25 m>|<rd.AnimFar25 m>|<boxes grown in play>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetAnimState25() const;
+	/** tests: a line an NPC body of this world, "<kind 0 crowd 1 folk 2 fig>|<owner>|<worker 0/1>|<dist to the camera cm>|<budgeted class>|
+	 *  <driven by the budget>|<budget tick rate>|<interpolating>|<URO on>|<URO update rate>|<URO evaluation rate>|<URO thresholds, comma>|<tick on>|
+	 *  <tick interval>|<rendered within 0.5 s>|<casts shadow>|<casts contact shadow>|<fixed box on>|<box x>|<y>|<z>|<bounds radius>|<clip>|
+	 *  <significance pushed>|<never skipped>|<parts>|<parts on its box>|<probe frames drawn>|<probe updates drawn>|<visibility tick option>|<hidden>|<component>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimLines25() const;
+	/** tests: the probe (each body's clip time read every frame: the frames it was drawn and those its clip moved on) cleared and started, or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmAnimProbe25(bool bOn);
+	/** tests: every rule set again now (after a switch: the crowd's bands applied again) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ApplyAnim25();
+
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): work in sight in every city's square
 	/** the square's places of work laid and their workers spawned (after the town's life, before the beds' second pass); none with rd.Work24 0 */
 	void SpawnWork24();
@@ -5746,6 +5793,21 @@ public:
 	/** tests: every sound component playing in this world paused (bHush) but the square's own and Keep, or those paused so let go again;
 	 *  how many */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 HushOtherSounds24(bool bHush, UAudioComponent* Keep);
+	// ---- the list of 2026-12-07, PR 5 (RDList25j.cpp: rd.Animals25, rd.Animals25Shift): the squares' pigeons, dog and cats made in Blender
+	/** 969 pigeons,dogs,cats: the kinds and coats (none of a kind: list 24's stand-in for it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDSquareAnimal25> SquareAnimals25;
+	/** tests: each animal "<i>|<kind>|<state>|<def name or ->|<clip>|<clip's position s>|<scatters>|<foot bone>:<its height over the animal's
+	 *  ground less its rest height, cm>,...|<x>|<y>|<z>|<ground z>|<peak rise>|<drawn in the last 0.5 s 0/1>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimals25Lines() const;
+	// ---- the list of 2026-12-07, PR 6 (RDList25e.cpp: rd.Wagon25): the covered wagon made in Blender, in place of list 24's ox cart
+	/** 969 wagon: the wagon, its collar, the driver's clips and looks, its measures and the pack's horse's (no mesh: the ox cart as before) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") FRDWagon25 Wagon25;
+	/** tests: "wagon|...", "wheel|...", "horse|...", "driver|...", "line|...", "box|..." for each wagon on its way (RDList25e.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetWagon25Lines() const;
+	/** tests: a wagon set going now along the main road (false: none can be here, or the wagon is off) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool ForceWagon25();
+	/** tests: every wagon held still where it is (true) or let go */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void HoldWagon25(bool bHold);
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
@@ -5842,6 +5904,10 @@ bool RDWork24On();
 bool RDClutter24On();
 bool RDAnimals24On();
 bool RDSquareLifeSound24On();
+/** the list of 2026-12-07, PR 5: rd.Animals25 (the Blender pigeons, dog and cats; 0: list 24's stand-ins), rd.Animals25Shift (the coats'
+ *  turn moved on: a test sees every coat) */
+bool RDAnimals25On();
+int32 RDAnimals25Shift();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
 

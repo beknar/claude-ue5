@@ -22,6 +22,7 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
+#include "TimerManager.h"
 
 /** a hero's name as the menu shows it: her title ("MARTIAL ARTIST"), else her name */
 static FString RDHSShown(const FRDHeroDef& H) { return (H.Title.IsEmpty() ? H.Name.ToString() : H.Title).ToUpper(); }
@@ -83,20 +84,28 @@ void ARDHeroSelect::BeginPlay()
 	Index = -1;
 	Show(Start);
 	// the menu's music: flat, looped, at the saved volumes (overall and music), faded in over two seconds
-	if (MenuMusic)
-	{
-		float Overall = 1.f, Music = 1.f;
-		if (GConfig) { GConfig->GetFloat(TEXT("RandomDungeon.Volume"), TEXT("Overall"), Overall, GGameUserSettingsIni); GConfig->GetFloat(TEXT("RandomDungeon.Volume"), TEXT("Music"), Music, GGameUserSettingsIni); }
-		const float Vol = MenuMusicVolume * FMath::Clamp(Overall, 0.f, 1.f) * FMath::Clamp(Music, 0.f, 1.f);
-		// (it ends with the menu's level: persisting across the travel, it played on in the town and the castle over their own
-		// music (the PR review's find))
-		MenuMusicComp = UGameplayStatics::CreateSound2D(this, MenuMusic, 1.f, 1.f, 0.f, nullptr, false, true);
-		// (the user's volumes in the multiplier alone, the fade to the music's own: the Menu's sliders move it (PR #168's review: in both,
-		// they counted twice))
-		if (MenuMusicComp) { MenuMusicComp->bIsUISound = true; MenuMusicComp->SetVolumeMultiplier(Vol / FMath::Max(MenuMusicVolume, 0.001f)); MenuMusicComp->FadeIn(2.f, MenuMusicVolume); }
-		UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT music %s at %.2f"), *MenuMusic->GetName(), Vol);
-	}
-	UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT %d heroes, showing %s"), Heroes.Num(), *GetHeroName().ToString());
+	StartMenuMusic25();
+	UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT %d heroes, showing %s; sounds: move %s, confirm %s"), Heroes.Num(), *GetHeroName().ToString(),
+		MenuMoveSound ? *MenuMoveSound->GetName() : TEXT("none"), MenuConfirmSound ? *MenuConfirmSound->GetName() : TEXT("none"));
+}
+
+void ARDHeroSelect::StartMenuMusic25()
+{
+	if (!MenuMusic) return;
+	if (MenuMusicComp) { MenuMusicComp->Stop(); MenuMusicComp = nullptr; }
+	bMusicFading25 = false;
+	float Overall = 1.f, Music = 1.f;
+	if (GConfig) { GConfig->GetFloat(TEXT("RandomDungeon.Volume"), TEXT("Overall"), Overall, GGameUserSettingsIni); GConfig->GetFloat(TEXT("RandomDungeon.Volume"), TEXT("Music"), Music, GGameUserSettingsIni); }
+	const float Vol = MenuMusicVolume * FMath::Clamp(Overall, 0.f, 1.f) * FMath::Clamp(Music, 0.f, 1.f);
+	// (it ends with the menu's level: persisting across the travel, it played on in the town and the castle over their own
+	// music (the PR review's find))
+	// (not auto-destroyed (the list of 2026-12-07): faded out on START it would be gone, and a test starts it again)
+	MenuMusicComp = UGameplayStatics::CreateSound2D(this, MenuMusic, 1.f, 1.f, 0.f, nullptr, false, false);
+	// (the user's volumes in the multiplier alone, the fade to the music's own: the Menu's sliders move it (PR #168's review: in both,
+	// they counted twice))
+	if (MenuMusicComp) { MenuMusicComp->bIsUISound = true; MenuMusicComp->SetVolumeMultiplier(Vol / FMath::Max(MenuMusicVolume, 0.001f)); MenuMusicComp->FadeIn(2.f, MenuMusicVolume); }
+	// (a music volume of 0 saved by the Options page plays it silent: said, so a menu with no music is told from one muted)
+	UE_LOG(LogRDHeroSelect, Log, TEXT("RDSELECT music %s at %.2f (overall %.2f, music %.2f)%s"), *MenuMusic->GetName(), Vol, Overall, Music, Vol <= 0.001f ? TEXT(": muted by the saved volumes") : TEXT(""));
 }
 
 bool ARDHeroSelect::IsMenuMusicPlaying() const { return MenuMusicComp && MenuMusicComp->IsPlaying(); }
@@ -117,7 +126,9 @@ void ARDHeroSelect::Show(int32 I)
 	if (N == 0) return;
 	I = (I % N + N) % N;
 	if (I == Index) return;
+	const bool bMoved = Index >= 0;          // (the first hero shown at play's start is no move)
 	Index = I;
+	if (bMoved) PlayMenuSound25(false);
 	for (int32 K = 0; K < Figures.Num(); ++K) SetFigureShown(Figures[K], K == Index);
 	// (each hero is first seen from the front, then turns)
 	Yaw = 0.f;
@@ -158,7 +169,9 @@ FString ARDHeroSelect::GetAutoplayLabel() const
 bool ARDHeroSelect::ConfirmWith(const FString& More)
 {
 	if (TargetLevel.IsEmpty() || !Heroes.IsValidIndex(Index)) return false;
-	if (!bStayOnConfirm) LiftBoard20();          // (the list of 2026-11-30: the textures' board never outlives the screen)
+	if (bLeaving25) return true;             // (the list of 2026-12-07: already on the way, the music fading)
+	PlayMenuSound25(true);
+	if (!bStayOnConfirm) LiftBoard20();         // (the list of 2026-11-30: the textures' board never outlives the screen)
 	const FString Options = FString::Printf(TEXT("Hero=%s%s"), *Heroes[Index].Name.ToString(), *More);
 	Opened = FString::Printf(TEXT("%s?%s"), *TargetLevel, *Options);
 	ConfirmTime = GetWorld()->GetTimeSeconds();
@@ -169,7 +182,21 @@ bool ARDHeroSelect::ConfirmWith(const FString& More)
 		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) { PC->SetShowMouseCursor(false); PC->SetInputMode(FInputModeGameOnly()); }
 	// (Brokenspire: a hero chosen is a new game: nothing carried, an empty purse, a new town)
 	if (!bStayOnConfirm) if (URDGameInstance* GI = URDGameInstance::Of(this)) GI->NewGame(Heroes[Index].Name);
-	if (!bStayOnConfirm) UGameplayStatics::OpenLevel(this, FName(*TargetLevel), true, Options);
+	if (!bStayOnConfirm)
+	{
+		// (the list of 2026-12-07: the music faded out and the level opened after the fade, the keys read no more meanwhile)
+		if (MenuMusicFadeOut > 0.f && MenuMusicComp && MenuMusicComp->IsPlaying())
+		{
+			bLeaving25 = true;
+			FadeMenuMusic25(MenuMusicFadeOut);
+			const FString Level = TargetLevel;
+			GetWorldTimerManager().SetTimer(LeaveTimer25, FTimerDelegate::CreateWeakLambda(this, [this, Level, Options]()
+			{
+				UGameplayStatics::OpenLevel(this, FName(*Level), true, Options);
+			}), MenuMusicFadeOut, false);
+		}
+		else UGameplayStatics::OpenLevel(this, FName(*TargetLevel), true, Options);
+	}
 	return true;
 }
 
@@ -203,7 +230,9 @@ void ARDHeroSelect::Tick(float Dt)
 		ContinueSlot = URDSaveGame::Latest();
 		ContinueInfo = ContinueSlot.IsEmpty() ? FString() : URDSaveGame::Info(ContinueSlot);
 	}
-	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
+	// (the list of 2026-12-07: START pressed, the music fading before the level opens: no key is read)
+	APlayerController* PC = bLeaving25 ? nullptr : UGameplayStatics::GetPlayerController(this, 0);
+	if (PC)
 	{
 		if (!ContinueSlot.IsEmpty() && !IsMenu20Open() && (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))) { ContinueGame(); return; }
 		if (!bViewSet && Camera)
@@ -282,6 +311,7 @@ void ARDHeroSelect::Tick(float Dt)
 		// M or the pad's View opens them)
 		const bool bMenuNow20 = IsMenu20Open(), bMenu20 = bMenuNow20 || bMenu20OpenLast;
 		bMenu20OpenLast = bMenuNow20;
+		TickMenuSound25(bMenuNow20);          // (the list of 2026-12-07: the Menu's moves click)
 		if (MenuHost20.IsValid() && MenuMusicComp && bMenu20) MenuMusicComp->SetVolumeMultiplier(MenuHost20->UserVolumeOf(TEXT("Music.Menu")));
 		if (!bMenu20 && MenuHost20.IsValid() && (PC->WasInputKeyJustPressed(EKeys::M) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left))) { OpenMenu20(); return; }
 		if (bMenu20) Hovered = NAME_None;

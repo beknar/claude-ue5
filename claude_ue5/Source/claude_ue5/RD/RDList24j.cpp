@@ -50,6 +50,7 @@
 #include "CollisionQueryParams.h"
 #include "WorldCollision.h"
 #include "UObject/UObjectIterator.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList24j, Log, All);
 
@@ -238,6 +239,7 @@ float ARDDungeonGenerator::ClutterShareNow24() const
 
 void ARDDungeonGenerator::TickSquareLife24(float Dt)
 {
+	RD_SYS25(SquareLife);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	const bool bAny = RDClutter24On() || RDAnimals24On() || RDSquareLifeSound24On();
 	const bool bWant = bAny && bTown && S && !S->IsBuilding() && S->TownSquare.Area() > 0;
@@ -940,10 +942,13 @@ void ARDSquareLife24::ClearAnimals()
 void ARDSquareLife24::AnimalClip(FRDSquareAnimal24& A, int8 Clip, float Rate)
 {
 	if (!A.Body) return;
-	UAnimationAsset* C = Clip == 1 ? (A.Eat ? A.Eat.Get() : A.Idle.Get()) : Clip == 2 ? A.Walk.Get() : Clip == 3 ? (A.Run ? A.Run.Get() : A.Walk.Get()) : A.Idle.Get();
+	// (0 idle, 1 eat, 2 walk, 3 run; the list of 2026-12-07, PR 5's Blender animals: 4 sit, 5 take off (once), 6 fly, 7 flee)
+	UAnimationAsset* C = Clip == 1 ? (A.Eat ? A.Eat.Get() : A.Idle.Get()) : Clip == 2 ? A.Walk.Get() : Clip == 3 ? (A.Run ? A.Run.Get() : A.Walk.Get())
+		: Clip == 4 ? (A.Sit ? A.Sit.Get() : A.Idle.Get()) : Clip == 5 ? (A.TakeOff ? A.TakeOff.Get() : A.Fly ? A.Fly.Get() : A.Walk.Get())
+		: Clip == 6 ? (A.Fly ? A.Fly.Get() : A.Walk.Get()) : Clip == 7 ? (A.Flee ? A.Flee.Get() : A.Run ? A.Run.Get() : A.Walk.Get()) : A.Idle.Get();
 	if (!C) C = A.Idle ? A.Idle.Get() : A.Walk.Get();
 	if (!C) return;
-	if (A.Clip != Clip) { A.Body->PlayAnimation(C, true); A.Clip = Clip; }
+	if (A.Clip != Clip) { A.Body->PlayAnimation(C, Clip != 5 || !A.TakeOff); A.Clip = Clip; A.Playing = C; }
 	if (!FMath::IsNearlyEqual(A.Rate, Rate, 0.01f)) { A.Body->SetPlayRate(Rate); A.Rate = Rate; }
 }
 
@@ -967,6 +972,7 @@ void ARDSquareLife24::MakeAnimals()
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	ClearAnimals();
 	bAnimalsMade = true;
+	Animals25Key = Animals25KeyNow();
 	if (!G || !S) return;
 	const float Share = G->ClutterShareNow24();
 	auto TownDef = [&](const TCHAR* N) -> int32
@@ -1037,19 +1043,24 @@ void ARDSquareLife24::MakeAnimals()
 		PlaceAnimal(R);
 		return &R;
 	};
-	// ---- hens (not in Heaven) and pigeons
+	// ---- hens (not in Heaven) and pigeons (the list of 2026-12-07, PR 5: the Blender pigeons' coats in turn, SquareAnimals25; none: the hen
+	// drawn small and grey-blue as list 24's)
+	const TArray<int32> P25 = Defs25(1), D25 = Defs25(2), C25 = Defs25(4);
 	const int32 Ch = TownDef(TEXT("Chicken"));
-	if (Ch >= 0)
+	if (Ch >= 0 || P25.Num() > 0)
 	{
-		const FRDTownAnimalDef& D = G->TownAnimals[Ch];
-		const int32 Hens = bModern ? 0 : 3 + FMath::RoundToInt(3.f * Share);
 		FVector Home;
-		for (int32 K = 0; K < Hens; ++K)
+		if (Ch >= 0)
 		{
-			if (K % 3 == 0 && !FreePoint(Home, 60.f)) break;
-			const FVector At = Home + FVector((U() - 0.5f) * 150.f, (U() - 0.5f) * 150.f, 0.f);
-			if (!FreeFlat(At, 20.f)) continue;
-			if (FRDSquareAnimal24* A = Make(0, D.Mesh, D.Idle, D.Graze, D.Walk, nullptr, D.Scale, D.MeshYaw, 0.f, D.WalkSpeed * D.Scale, D.WalkSpeed * D.Scale, FVector(At.X, At.Y, S->CrowdGroundZ24(FVector2D(At))))) A->Reach = 160.f;
+			const FRDTownAnimalDef& D = G->TownAnimals[Ch];
+			const int32 Hens = bModern ? 0 : 3 + FMath::RoundToInt(3.f * Share);
+			for (int32 K = 0; K < Hens; ++K)
+			{
+				if (K % 3 == 0 && !FreePoint(Home, 60.f)) break;
+				const FVector At = Home + FVector((U() - 0.5f) * 150.f, (U() - 0.5f) * 150.f, 0.f);
+				if (!FreeFlat(At, 20.f)) continue;
+				if (FRDSquareAnimal24* A = Make(0, D.Mesh, D.Idle, D.Graze, D.Walk, nullptr, D.Scale, D.MeshYaw, 0.f, D.WalkSpeed * D.Scale, D.WalkSpeed * D.Scale, FVector(At.X, At.Y, S->CrowdGroundZ24(FVector2D(At))))) A->Reach = 160.f;
+			}
 		}
 		const int32 Pigeons = 4 + FMath::RoundToInt(6.f * Share);
 		if (FreePoint(Home, 120.f))
@@ -1057,19 +1068,44 @@ void ARDSquareLife24::MakeAnimals()
 			{
 				const FVector At = Home + FVector((U() - 0.5f) * 220.f, (U() - 0.5f) * 220.f, 0.f);
 				if (!FreeFlat(At, 10.f)) continue;
-				const float Sc = D.Scale * 0.5f;
-				if (FRDSquareAnimal24* A = Make(1, D.Mesh, D.Idle, D.Graze, D.Walk, nullptr, Sc, D.MeshYaw, 0.f, D.WalkSpeed * Sc, D.WalkSpeed * Sc, FVector(At.X, At.Y, S->CrowdGroundZ24(FVector2D(At))))) A->Reach = 200.f;
+				const FVector Gr(At.X, At.Y, S->CrowdGroundZ24(FVector2D(At)));
+				if (P25.Num() > 0)
+				{
+					const int32 Di = PickDef25(P25, K);
+					const FRDSquareAnimal25& D = G->SquareAnimals25[Di];
+					const float V = D.WalkClipSpeed * D.Scale;
+					if (FRDSquareAnimal24* A = Make(1, D.Mesh, D.Idle, D.Eat, D.Walk, D.Run, D.Scale, D.MeshYaw, D.MeshZ, V, V, Gr)) { A->Reach = 200.f; Apply25(*A, Di); }
+				}
+				else
+				{
+					const FRDTownAnimalDef& D = G->TownAnimals[Ch];
+					const float Sc = D.Scale * 0.5f;
+					if (FRDSquareAnimal24* A = Make(1, D.Mesh, D.Idle, D.Graze, D.Walk, nullptr, Sc, D.MeshYaw, 0.f, D.WalkSpeed * Sc, D.WalkSpeed * Sc, Gr)) A->Reach = 200.f;
+				}
 			}
 	}
-	// ---- the dog: the wilds' wolf, small (no medieval dog in the packs), from stand to stand
+	// ---- the dog, from stand to stand: a Blender breed (PR 5; its walk 1.3 times its stride's own speed, 60 to 110 cm/s), else the wilds'
+	// wolf made small (no medieval dog in the packs)
 	const int32 Wf = FaunaDef(TEXT("Wolf"));
-	if (Wf >= 0 && StallFronts.Num() >= 2)
+	if (StallFronts.Num() >= 2 && (D25.Num() > 0 || Wf >= 0))
 	{
-		const FRDWildFauna& D = G->WildFauna[Wf];
-		const float Sc = D.Scale * 0.62f;
 		const int32 First = (int32)(RDJ24Hash(TownSeed, 0xD06u) % (uint32)StallFronts.Num());
-		if (FRDSquareAnimal24* A = Make(2, D.Mesh, D.Idle, D.Eat, D.Walk, D.Run, Sc, D.MeshYaw, D.MeshZ, 110.f, D.WalkClipSpeed * Sc, StallFronts[First]))
-		{ A->Stall = First; A->Visits = 1; A->Seen.Add(First); }
+		FRDSquareAnimal24* A = nullptr;
+		if (D25.Num() > 0)
+		{
+			const int32 Di = PickDef25(D25, 0);
+			const FRDSquareAnimal25& D = G->SquareAnimals25[Di];
+			const float Clip = D.WalkClipSpeed * D.Scale;
+			A = Make(2, D.Mesh, D.Idle, D.Eat, D.Walk, D.Run, D.Scale, D.MeshYaw, D.MeshZ, FMath::Clamp(Clip * 1.3f, 60.f, 110.f), Clip, StallFronts[First]);
+			if (A) Apply25(*A, Di);
+		}
+		else
+		{
+			const FRDWildFauna& D = G->WildFauna[Wf];
+			const float Sc = D.Scale * 0.62f;
+			A = Make(2, D.Mesh, D.Idle, D.Eat, D.Walk, D.Run, Sc, D.MeshYaw, D.MeshZ, 110.f, D.WalkClipSpeed * Sc, StallFronts[First]);
+		}
+		if (A) { A->Stall = First; A->Visits = 1; A->Seen.Add(First); }
 	}
 	// ---- the goat by its post (the "Post" piece laid by a wall), on a rope
 	const int32 Gt = bModern ? -1 : TownDef(TEXT("Goat"));
@@ -1105,25 +1141,45 @@ void ARDSquareLife24::MakeAnimals()
 			}
 			break;
 		}
-	// ---- cats on the crates' and barrels' tops (the wilds' squirrel at a cat's size: no cat in the packs)
+	// ---- cats on the crates' and barrels' tops: the Blender cat's coats in turn (PR 5; three of them, sitting), else the wilds' squirrel at
+	// a cat's size (no cat in the packs)
 	const int32 Sq = FaunaDef(TEXT("Squirrel"));
-	if (Sq >= 0)
+	if (Sq >= 0 || C25.Num() > 0)
 	{
-		const FRDWildFauna& D = G->WildFauna[Sq];
 		int32 Cats = 0;
+		const int32 MaxCats = C25.Num() > 0 ? 3 : 2;
 		for (const FRDClutter24& C : Laid)
 		{
-			if (Cats >= 2) break;
+			if (Cats >= MaxCats) break;
 			if (!(C.Kind == TEXT("Crate") || C.Kind == TEXT("Barrel") || C.Kind == TEXT("Bin")) || C.Top < 50.f || U() < 0.4f) continue;
 			bool bTaken = false;
 			for (const FRDSquareAnimal24& O : Animals) if (O.Kind == 4 && FVector::Dist2D(O.Pos, C.At) < 50.f) bTaken = true;
 			if (bTaken) continue;
-			const float Sc = D.Scale * 1.25f;
-			if (Make(4, D.Mesh, D.Idle, nullptr, nullptr, nullptr, Sc, D.MeshYaw, D.MeshZ, 0.f, 1.f, FVector(C.At.X, C.At.Y, C.At.Z + C.Top))) ++Cats;
+			const FVector Top(C.At.X, C.At.Y, C.At.Z + C.Top);
+			if (C25.Num() > 0)
+			{
+				const int32 Di = PickDef25(C25, Cats);
+				const FRDSquareAnimal25& D = G->SquareAnimals25[Di];
+				if (FRDSquareAnimal24* A = Make(4, D.Mesh, D.Idle, nullptr, D.Walk, D.Run, D.Scale, D.MeshYaw, D.MeshZ, 0.f, FMath::Max(D.WalkClipSpeed * D.Scale, 1.f), Top))
+				{
+					Apply25(*A, Di);
+					AnimalClip(*A, 4, 1.f);
+					if (const UAnimSequenceBase* Sq_ = Cast<UAnimSequenceBase>(A->Sit.Get())) A->Body->SetPosition(U() * Sq_->GetPlayLength(), false);
+					++Cats;
+				}
+			}
+			else
+			{
+				const FRDWildFauna& D = G->WildFauna[Sq];
+				const float Sc = D.Scale * 1.25f;
+				if (Make(4, D.Mesh, D.Idle, nullptr, nullptr, nullptr, Sc, D.MeshYaw, D.MeshZ, 0.f, 1.f, Top)) ++Cats;
+			}
 		}
 	}
-	UE_LOG(LogRDList24j, Log, TEXT("RDANIMALS24 %d animals (hens and pigeons from %s, the dog from %s, the goat from %s, cats from %s), %d stands for the dog"), Animals.Num(),
-		Ch >= 0 ? TEXT("the farm's hen") : TEXT("none"), Wf >= 0 ? TEXT("the wolf") : TEXT("none"), Gt >= 0 ? TEXT("the farm's goat") : TEXT("none"), Sq >= 0 ? TEXT("the squirrel") : TEXT("none"), StallFronts.Num());
+	UE_LOG(LogRDList24j, Log, TEXT("RDANIMALS24 %d animals (hens from %s, pigeons from %s, the dog from %s, the goat from %s, cats from %s), %d stands for the dog"), Animals.Num(),
+		Ch >= 0 ? TEXT("the farm's hen") : TEXT("none"), P25.Num() > 0 ? TEXT("SquareAnimals25") : Ch >= 0 ? TEXT("the farm's hen") : TEXT("none"),
+		D25.Num() > 0 ? TEXT("SquareAnimals25") : Wf >= 0 ? TEXT("the wolf") : TEXT("none"), Gt >= 0 ? TEXT("the farm's goat") : TEXT("none"),
+		C25.Num() > 0 ? TEXT("SquareAnimals25") : Sq >= 0 ? TEXT("the squirrel") : TEXT("none"), StallFronts.Num());
 }
 
 void ARDSquareLife24::NextGoal(FRDSquareAnimal24& A, float Now)
@@ -1134,7 +1190,10 @@ void ARDSquareLife24::NextGoal(FRDSquareAnimal24& A, float Now)
 	{
 	case 2:          // (the dog: another stand, over the crowd's free tiles; a sniff there)
 	{
-		if (StallFronts.Num() < 2) { A.State = 0; A.Until = Now + 5.f; AnimalClip(A, 0, 1.f); return; }
+		A.SpeedNow = 0.f;
+		if (StallFronts.Num() < 2) { A.State = 0; A.Until = Now + 5.f; AnimalClip(A, A.Sit ? 4 : 0, 1.f); return; }
+		// (PR 5: a Blender dog sits a while now and then after a sniff)
+		if (A.Sit && A.State == 1 && ARand(A, 0x25A1u) < 0.3f) { A.State = 0; A.Until = Now + FMath::Lerp(4.f, 8.f, ARand(A, 0x25A2u)); AnimalClip(A, 4, 1.f); return; }
 		for (int32 T = 0; T < 4; ++T)
 		{
 			int32 K = (int32)(ARand(A, 0x51u) * StallFronts.Num()) % StallFronts.Num();
@@ -1150,8 +1209,9 @@ void ARDSquareLife24::NextGoal(FRDSquareAnimal24& A, float Now)
 		A.State = 0; A.Until = Now + 3.f; AnimalClip(A, 0, 1.f);
 		return;
 	}
-	case 4:          // (a cat: sits, now and then turns)
-		A.State = 0; A.Until = Now + FMath::Lerp(4.f, 12.f, ARand(A, 0x52u)); A.Yaw += (ARand(A, 0x53u) - 0.5f) * 120.f; AnimalClip(A, 0, 1.f);
+	case 4:          // (a cat: sits, now and then turns; a Blender cat sits mostly, and stands a while)
+		A.State = 0; A.Until = Now + FMath::Lerp(4.f, 12.f, ARand(A, 0x52u)); A.Yaw += (ARand(A, 0x53u) - 0.5f) * 120.f;
+		AnimalClip(A, A.Sit && ARand(A, 0x25A3u) < 0.7f ? 4 : 0, 1.f);
 		return;
 	default:          // (a hen, a pigeon, the goat: a few steps about its home, then pecking or grazing)
 	{
@@ -1208,7 +1268,41 @@ void ARDSquareLife24::TickAnimals(float Dt, float Now, const FVector& Her)
 				F.Arc = bFly ? FMath::Lerp(220.f, 380.f, ARand(F, 0x64u)) : 0.f;
 				F.State = 3; F.Line.Reset(); ++F.Scatters; F.LastScatter = Now;
 				F.Yaw = RDJ24Yaw(F.To - F.From);
-				AnimalClip(F, 2, bFly ? 4.f : 3.f);
+				// (PR 5: a Blender pigeon takes off (once), then flies through the arc)
+				if (bFly && (F.TakeOff || F.Fly))
+				{
+					const ARDDungeonGenerator* G_ = Gen.Get();
+					const float To_ = F.TakeOff && G_ && G_->SquareAnimals25.IsValidIndex(F.Def25) ? G_->SquareAnimals25[F.Def25].TakeOffSecs : 0.f;
+					F.FlyAt = Now + To_; F.Clip = -1;
+					AnimalClip(F, F.TakeOff ? 5 : 6, 1.f);
+				}
+				else AnimalClip(F, 2, bFly ? 4.f : 3.f);
+			}
+		}
+		// ---- PR 5: she runs at a Blender dog within 3 m: it runs off (Flee) to the stand farthest from her
+		if (A.Kind == 2 && A.Flee && A.State != 3 && bRunning && FVector::Dist2D(A.Pos, Her) < 300.f && Now - A.LastScatter > 4.f && StallFronts.Num() >= 2)
+		{
+			int32 Best = -1; float BestD = -1.f;
+			for (int32 K = 0; K < StallFronts.Num(); ++K)
+			{
+				const float D = FVector::Dist2D(StallFronts[K], Her);
+				if (K != A.Stall && D > BestD) { BestD = D; Best = K; }
+			}
+			TArray<FVector> Way;
+			bool bWay = false;
+			if (Best >= 0)
+			{
+				if (S->CrowdSegFree24(A.Pos, StallFronts[Best], 25.f)) { Way.Add(A.Pos); Way.Add(StallFronts[Best]); bWay = true; }
+				else bWay = S->CrowdTilePath24(A.Pos, StallFronts[Best], Way) && Way.Num() >= 2;
+			}
+			if (bWay)
+			{
+				for (FVector& P : Way) P.Z = S->CrowdGroundZ24(FVector2D(P));
+				const ARDDungeonGenerator* G_ = Gen.Get();
+				const float V = G_ && G_->SquareAnimals25.IsValidIndex(A.Def25) ? G_->SquareAnimals25[A.Def25].FleeClipSpeed * A.Scale : 300.f;
+				A.Line = MoveTemp(Way); A.Seg = 0; A.Stall = Best; A.State = 2; A.SpeedNow = FMath::Max(V, A.WalkSpeed);
+				++A.Scatters; A.LastScatter = Now;
+				AnimalClip(A, 7, 1.f);
 			}
 		}
 		switch (A.State)
@@ -1220,6 +1314,7 @@ void ARDSquareLife24::TickAnimals(float Dt, float Now, const FVector& Her)
 			A.Pos = FMath::Lerp(A.From, A.To, E);
 			A.Pos.Z = S->CrowdGroundZ24(FVector2D(A.Pos)) + A.Arc * 4.f * E * (1.f - E);
 			A.PeakRise = FMath::Max(A.PeakRise, A.Arc * 4.f * E * (1.f - E));
+			if (A.Clip == 5 && A.FlyAt >= 0.f && Now >= A.FlyAt) AnimalClip(A, 6, 1.f);
 			if (T >= 1.f) { A.Pos = A.To; A.Home = A.To; A.State = 1; A.Until = Now + FMath::Lerp(3.f, 8.f, ARand(A, 0x65u)); AnimalClip(A, 1, 1.f); }
 			break;
 		}
@@ -1228,13 +1323,13 @@ void ARDSquareLife24::TickAnimals(float Dt, float Now, const FVector& Her)
 			if (A.Line.Num() < 2) { NextGoal(A, Now); break; }
 			const FVector To = A.Line[FMath::Min(A.Seg + 1, A.Line.Num() - 1)];
 			FVector D = To - A.Pos; D.Z = 0.f;
-			const float Len = D.Size(), Step = A.WalkSpeed * Dt;
+			const float Len = D.Size(), Step = (A.SpeedNow > 0.f ? A.SpeedNow : A.WalkSpeed) * Dt;
 			if (Step >= Len || Len < 1.f)
 			{
 				A.Pos = FVector(To.X, To.Y, A.Pos.Z);
 				if (++A.Seg >= A.Line.Num() - 1)
 				{
-					A.Line.Reset(); A.Seg = 0;
+					A.Line.Reset(); A.Seg = 0; A.SpeedNow = 0.f;
 					if (A.Kind == 2)
 					{
 						// (at a stand: it sniffs there a while)
@@ -1524,6 +1619,7 @@ void ARDSquareLife24::Step(float Dt)
 	if (bSlow)
 	{
 		if (RDAnimals24On() != bAnimalsMade) { if (RDAnimals24On()) MakeAnimals(); else ClearAnimals(); }
+		else if (bAnimalsMade && Animals25Key != Animals25KeyNow()) MakeAnimals();          // (list 25, PR 5: rd.Animals25 or its shift changed)
 		const float H = G->CrowdHour24();
 		TickSound(0.25f, Now, Her, H >= 7.f && H < 20.f);
 	}
@@ -1557,7 +1653,7 @@ TArray<FString> ARDSquareLife24::AnimalLines() const
 	for (int32 I = 0; I < Animals.Num(); ++I)
 	{
 		const FRDSquareAnimal24& A = Animals[I];
-		const UAnimationAsset* C = A.Clip == 1 ? (A.Eat ? A.Eat.Get() : A.Idle.Get()) : A.Clip == 2 || A.Clip == 3 ? A.Walk.Get() : A.Idle.Get();
+		const UAnimationAsset* C = A.Playing ? A.Playing.Get() : A.Clip == 1 ? (A.Eat ? A.Eat.Get() : A.Idle.Get()) : A.Clip == 2 || A.Clip == 3 ? A.Walk.Get() : A.Idle.Get();
 		Out.Add(FString::Printf(TEXT("%d|%d|%d|%.0f|%.0f|%.0f|%d|%d|%d|%s|%d|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f"), I, A.Kind, A.State, A.Pos.X, A.Pos.Y, A.Pos.Z, A.Scatters, A.Seen.Num(), A.Stall,
 			C ? *C->GetName() : TEXT("-"), A.Body && A.Body->IsVisible() ? 0 : 1, A.Home.X, A.Home.Y, A.Post.X, A.Post.Y, A.PeakRise, HerSpeed));
 	}

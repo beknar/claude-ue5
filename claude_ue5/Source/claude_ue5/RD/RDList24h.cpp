@@ -42,6 +42,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "HAL/IConsoleManager.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList24h, Log, All);
 
@@ -110,6 +111,7 @@ void ARDSection::ClearEvent24()
 // ================================================================================================ the generator's side
 void ARDDungeonGenerator::TickSquare24(float Dt)
 {
+	RD_SYS25(SquareGen);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	const bool bWant = RDEvents24On() && bTown && S && !S->IsBuilding() && S->TownSquare.Area() > 0 && GetWorld();
 	if (Square24 && (!bWant || Square24->Section.Get() != S))
@@ -503,7 +505,8 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 	F.Id = FigsMade++; F.Def = Def; F.Tag = Tag; F.Pos = Ground(At); F.Yaw = Yaw; F.FaceYaw = Yaw;
 	F.MeshZ = D.MeshZ; F.MeshYaw = D.MeshYaw; F.Scale = D.Scale; F.ClipSpeed = FMath::Max(D.WalkClipSpeed, 10.f) * FMath::Max(D.Scale, 0.3f);
 	F.Speed = F.ClipSpeed;
-	USkeletalMeshComponent* B = NewObject<USkeletalMeshComponent>(this);
+	// (the list of 2026-12-07, PR 2: a budgeted body (RDList25b.cpp), never skipped: its clip times place what it holds)
+	USkeletalMeshComponent* B = RDNewNpcBody25(this);
 	B->SetSkeletalMeshAsset(D.Mesh);
 	B->SetupAttachment(RootComponent);
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -519,7 +522,7 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 	for (USkeletalMesh* P : D.Parts)
 	{
 		if (!P) { F.Parts.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(B);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -528,6 +531,7 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 		C->SetLeaderPoseComponent(B);
 		F.Parts.Add(C);
 	}
+	RDSetupNpc25(B, ERDNpc25::Fig);
 	FigLook(F);
 	const int32 I = Figs.Add(F);
 	SetFigClip(Figs[I], TEXT("Idle"));
@@ -760,6 +764,7 @@ void ARDSquare24::TickFig(FRDSqFig24& F, float Dt)
 // ------------------------------------------------------------------------------------------------ a frame
 void ARDSquare24::Tick(float Dt)
 {
+	RD_SYS25(SquareActor);
 	Super::Tick(Dt);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;

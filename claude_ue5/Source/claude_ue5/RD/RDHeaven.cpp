@@ -21,6 +21,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDHeaven, Log, All);
 
@@ -351,6 +352,7 @@ void ARDSection::HeavenWorks()
 
 void ARDSection::TickHeavenCars(float Dt, const FVector& Her)
 {
+	RD_SYS25(HeavenCars);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	// each car drives its lane (the right of its way); at the street's end it turns back into the other lane. It waits while she
 	// or another car stands within 9 m ahead of it in its lane, so it never drives into her
 	// (PR #33's review: still while she is far beyond the shield (they stand where they were); each car checks only its own

@@ -10,11 +10,15 @@
 //   Lines: "perf|info|<WxH>|<GPU>|<when>|<quality>|<screen %>", "place|<kind>|<name>|<hour>|<x>|<y>|<z>|<yaw>" (where it stood: replayed by
 //   -RDPerfPlaces=<file>), "perf|<kind>|<name>|<hour>|<fps>|<p95 ms>|<p99 ms>|<game ms>|<draw ms>|<rhi ms>|<gpu ms>|<frames>|<x m>|<y m>|
 //   <biome there>|<metres run>", "perf|<kind>|<name>|<hour>|skipped|<why>", "perf|done" at the end; then the game quits.
+//   The list of 2026-12-07, PR 1 (RDList25a.cpp): "perf25|run|..." after the info line; each place's "cpu25|..." and "gpu25|..." lines after
+//   its perf line (the GPU's passes from ProfileGPU's captures taken after the measured frames, standing places only, where the build has
+//   ProfileGPU); -RDPerfOnly=<kind>:<name>[:<hour>],... those places alone.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDSection.h"
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
+#include "RD/RDList25a.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -107,6 +111,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 			+ TEXT(" upscaler ") + ARDDungeonGenerator::UpscalerState31().Replace(TEXT("|"), TEXT(","));
 		RDPerf16Write(Perf16File, FString::Printf(TEXT("perf|info|%dx%d|%s|%s|%d|%.0f|%s|%s"), GSystemResolution.ResX, GSystemResolution.ResY, *GRHIAdapterName,
 			*FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M")), Q.GetSingleQualityLevel(), Sp ? Sp->GetFloat() : -1.f, *GetWorld()->GetName(), *Groups));
+		Perf25RunLine(Perf16File);          // (the list of 2026-12-07, PR 1: the build, the crowd, who is hidden: RDList25a.cpp)
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 measuring into %s"), *Perf16File);
 	}
 	if (Perf16File.IsEmpty() || !P || !GetWorld()) return;
@@ -146,6 +151,13 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		}
 		else { FPerf16Place Pl; Pl.Kind = TEXT("hall"); Pl.Name = GetWorld()->GetName(); Perf16Places.Add(Pl); }
 		for (FPerf16Place& Pl : Perf16Places) if (const FPerf16Place* R = Perf16Replay.Find(RDPerf16Key(Pl.Kind, Pl.Name, Pl.Hour))) { Pl.bFixed = true; Pl.At = R->At; Pl.Yaw = R->Yaw; }
+		// (the list of 2026-12-07, PR 1: -RDPerfOnly=<kind>:<name>[:<hour>],... some places alone (the squares' Insights traces))
+		FString Only25;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RDPerfOnly="), Only25, false) && !Only25.IsEmpty())
+		{
+			Perf16Places.RemoveAll([&Only25](const FPerf16Place& Pl) { return !RDPerfOnly25(Only25, Pl.Kind, Pl.Name, Pl.Hour); });
+			UE_LOG(LogRDList16, Log, TEXT("RDPERF16 -RDPerfOnly=%s: %d places"), *Only25, Perf16Places.Num());
+		}
 		Perf16Index = 0; Perf16Stage = 0; Perf16T = 0.f;
 	}
 	if (!Perf16Places.IsValidIndex(Perf16Index))
@@ -159,6 +171,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 	const FPerf16Place Pl = Perf16Places[Perf16Index];
 	auto Next = [&](const TCHAR* Why)
 	{
+		Perf25Abort();          // (a place's profile not finished goes with it)
 		if (Why) RDPerf16Write(Perf16File, FString::Printf(TEXT("perf|%s|%s|%.0f|skipped|%s"), *Pl.Kind, *Pl.Name, Pl.Hour, Why));
 		++Perf16Index; Perf16Stage = 0; Perf16T = 0.f; Perf16Ready = 0.f;
 		// (a skipped biome's run is skipped too: it would run from the place before (BEFORE's glacial row))
@@ -253,6 +266,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		if (bRun && PlayerCombat) PlayerCombat->SetRunMode(true);
 		Perf16Stage = 3; Perf16T = 0.f; Perf16Frames.Reset(); Perf16Game = Perf16Draw = Perf16Rhi = Perf16Gpu = 0.0; Perf16From = At; Perf19IsoN = 0;
 		Perf16Last = At; Perf16SecPos = At; Perf16SecT = 0.f; Perf16Turned = -10.f;
+		Perf25Begin(Perf16File, Pl.Kind, Pl.Name, Pl.Hour);          // (the list of 2026-12-07, PR 1: the threads', cores' and systems' profile of the same frames)
 		return;
 	}
 	case 3:
@@ -284,6 +298,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		if (bHome && bIsolated17) ++Perf19IsoN;          // (the share of the home's frames she was isolated in)
 		Perf16Game += FPlatformTime::ToMilliseconds(GGameThreadTime); Perf16Draw += FPlatformTime::ToMilliseconds(GRenderThreadTime);
 		Perf16Rhi += FPlatformTime::ToMilliseconds(GRHIThreadTime); Perf16Gpu += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0));
+		Perf25Frame();
 		const int32 N = Perf16Frames.Num();
 		if (bRun ? Perf16T < RDPerf16Run : (Perf16T < RDPerf16MeasureMax && (Perf16T < RDPerf16Measure || N < RDPerf16Frames))) return;
 		if (bRun && PlayerCombat) PlayerCombat->SetRunMode(false);
@@ -299,6 +314,16 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		RDPerf16Write(Perf16File, L);
 		if (Pl.Kind == TEXT("home")) RDPerf16Write(Perf16File, PerfHomeLine19(Pl.Name));          // (which home, and whether she stood in its level, isolated)
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 %s"), *L);
+		// (the list of 2026-12-07, PR 1: the cpu25 lines now; then, standing (not on a run), ProfileGPU's captures of the GPU's passes, after
+		// the measured frames so they take nothing from them)
+		Perf25End(!bRun);
+		Perf16Stage = 4;
+		return;
+	}
+	case 4:
+	{
+		if (bTown) SetTownHour(Pl.Hour);
+		if (!Perf25GpuDone()) return;
 		// (its picture after the measure: the capture's stall falls outside the measured frames (PR #111's review))
 		if (!bRun)
 		{
