@@ -13,6 +13,8 @@ public class claude_ue5 : ModuleRules
 		PublicDependencyModuleNames.Add("ApplicationCore");
 		// (the list of 2026-12-07, PR 2: the NPC bodies under the animation budget (RD/RDList25b.h: USkeletalMeshComponentBudgeted))
 		PublicDependencyModuleNames.Add("AnimationBudgetAllocator");
+		// (the list of 2026-12-07, PR 3: ticks by the significance manager (RD/RDList25c.cpp))
+		PublicDependencyModuleNames.Add("SignificanceManager");
 		// (tests in the editor: play in a window of its own (RD/RDEditorPlay.cpp); never in a game)
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("UnrealEd");
 	}

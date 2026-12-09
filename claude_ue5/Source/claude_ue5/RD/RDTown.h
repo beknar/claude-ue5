@@ -321,6 +321,17 @@ public:
 	/** what the crowd set carried out (true while it takes the frame) */
 	bool TickReact24(float Dt, float Now);
 	friend class ARDCrowd24;
+	// ---- the list of 2026-12-07, PR 3 (RDList25c.cpp): stepped at its interval by the significance manager, the time passed walked in steps
+	/** its steps for Dt of the engine's tick or a heartbeat (the time since its last step, walked in steps when the significance manager
+	 *  slowed it; rd.SigFolk25 0: one step of Dt as before) */
+	void TickSig25(float Dt, bool bBeat);
+	/** managed by the significance manager (a townsperson of a town: its catch-up steps are taken only then) */
+	bool bSig25 = false;
+	/** the game time of its last step (-1 none yet); its engine ticks and heartbeats counted (tests) */
+	double SigLastT25 = -1.0;
+	int32 SigTicks25 = 0, SigBeats25 = 0, SigSubSteps25 = 0;
+	/** the game time its last walk ended, counted inside its steps (a heartbeat's catch-up ends a walk part way through the time it makes up) */
+	double SigArriveAt25 = -1.0;
 
 	// ---- the list of 2026-12-07, PR 4 (RDList25d.cpp, rd.Avoid25, rd.Unstick25): a walker turns its step round the walkers near it and steps
 	// aside when it is held
@@ -357,6 +368,8 @@ public:
 protected:
 	virtual void Tick(float Dt) override;
 private:
+	/** one step of its day (the tick's body; the list of 2026-12-07, PR 3: TickSig25 calls it once, or a few times for the time passed) */
+	void TickStep25(float Dt);
 	/** true when the fight took the frame */
 	bool TickGuardFight(float Dt, float Now);
 	/** the eighth phase: true when its death or its flight took the frame */

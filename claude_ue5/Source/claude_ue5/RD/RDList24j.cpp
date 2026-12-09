@@ -248,7 +248,7 @@ void ARDDungeonGenerator::TickSquareLife24(float Dt)
 		UE_LOG(LogRDList24j, Log, TEXT("RDSQUARELIFE24 taken away (%s): %d pieces, %d animals"), !bWant ? TEXT("off, or no town") : TEXT("another town"), SquareLife24->Laid.Num(), SquareLife24->Animals.Num());
 		SquareLife24->Clear(); SquareLife24->Destroy(); SquareLife24 = nullptr;
 	}
-	if (SquareLife24) { SquareLife24->Step(Dt); return; }
+	if (SquareLife24) { if (const float Sd = SigStepDt25(SquareLife24, Dt); Sd > 0.f) SquareLife24->Step(Sd); return; }          // (the list of 2026-12-07, PR 3: at the significance manager's rate (RDList25c.cpp))
 	if (!bWant || !GetWorld()) return;
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ARDSquareLife24* Q = GetWorld()->SpawnActor<ARDSquareLife24>(ARDSquareLife24::StaticClass(), FTransform::Identity, Sp);

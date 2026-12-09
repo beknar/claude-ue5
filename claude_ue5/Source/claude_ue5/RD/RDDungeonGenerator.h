@@ -27,6 +27,7 @@
 #include "RDWild.h"
 #include "RDList22.h"
 #include "RDList25b.h"
+#include "UObject/ObjectKey.h"
 #include "RDDungeonGenerator.generated.h"
 
 class ARDSection;
@@ -5736,6 +5737,64 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmAnimProbe25(bool bOn);
 	/** tests: every rule set again now (after a switch: the crowd's bands applied again) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ApplyAnim25();
+
+	// ---- the list of 2026-12-07, PR 3 (RDList25c.h, RDList25c.cpp): the significance manager, ticks and pooling (rd.Sig25, rd.SigTick25,
+	// rd.SigMonster25, rd.SigFolk25, rd.Pool25)
+	/** the entries listed every second, the manager's scores four times a second, the stepped kinds' gate and the heartbeats every frame
+	 *  (towns and dungeons) */
+	void Tick25c(float Dt);
+	/** the time a stepped actor (the crowd, the square's life) is stepped with now: Dt at full rate, the time gathered at its interval, 0
+	 *  in the frames between */
+	float SigStepDt25(AActor* A, float Dt);
+	/** a townsperson going: its prop given back to the pool and its idle pooled things moved to the pool's actor */
+	void PoolFolk25(class ARDTownsfolk* T);
+	/** the significance manager's entries (they hold the manager's references; each one's target is weak) */
+	UPROPERTY(Transient) TArray<TObjectPtr<class URDSig25>> Sig25;
+	/** a manager of our own where the plugin made none for this world (the ini's class missing) */
+	UPROPERTY(Transient) TObjectPtr<UObject> SigOwn25;
+	/** the pool's actor (kept across towns: the world's) */
+	UPROPERTY(Transient) TObjectPtr<class ARDNpcPool25> Pool25;
+	TMap<FObjectKey, class URDSig25*> SigByTarget25;
+	float SigClock25 = 0.f, SigScanClock25 = 0.f;
+	int32 SigPasses25 = 0, SigWas25 = -1;
+	bool bSigProbe25 = false; int32 SigProbeFrames25 = 0;
+	/** tests: the walk followed: its walker, path length, speed, game time begun and arrived (-1 not yet), the interval and steps it walked with */
+	TWeakObjectPtr<class ARDTownsfolk> SigWalker25; float SigWalkLen25 = 0.f, SigWalkSpeed25 = 0.f, SigWalkMaxInterval25 = 0.f;
+	FVector SigWalkEnd25 = FVector::ZeroVector;
+	double SigWalkAt25 = -1.0, SigWalkDone25 = -1.0; int32 SigWalkTicks0_25 = 0, SigWalkBeats0_25 = 0, SigWalkSub0_25 = 0;
+	/** tests: "<rd.Sig25>|<rd.SigTick25>|<rd.SigMonster25>|<rd.SigFolk25>|<rd.Pool25>|<the plugin's manager 1, ours 0, none -1>|<entries>|
+	 *  <passes>|<folk>|<crowd>|<square>|<square life>|<horse>|<monster>|<car>|<full>|<interval>|<off>|<rd.SigNear25 m>|<rd.SigFar25 m>|
+	 *  <rd.SigOff25 m>|<rd.SigBeat25 s>|<probe on>|<probe frames>|<the manager's objects>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetSigState25() const;
+	/** tests: a line an entry, "<kind>|<name>|<dist cm>|<drawn>|<hidden>|<mode -1 none 0 full 1 interval 2 off>|<interval s>|<actor tick on>|
+	 *  <actor tick interval>|<movement tick on (monsters, -1)>|<movement interval>|<body tick on>|<body interval>|<its own ticks in the probe
+	 *  (-1 uncounted)>|<probe frames>|<heartbeats>|<steps (stepped kinds)>|<the manager's score>|<x>|<y>|<z>|<substeps (folk)>|<body budgeted>|<the engine's interval ticks in the probe>|<mode changes in the probe>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetSigLines25() const;
+	/** tests: the probe (each entry's own ticks and the frames counted) cleared and started, or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmSigProbe25(bool bOn);
+	/** tests: the entries listed, scored and applied now */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ApplySig25();
+	/** tests: a townsperson at rest sent on a walk to To over the town's tiles (its trips held for 60 s after), followed until it arrives;
+	 *  the path's length (cm), -1 none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") float SigWalk25(class ARDTownsfolk* T, FVector To);
+	/** tests: "<walking>|<path cm>|<speed cm/s>|<begun game s>|<arrived game s (-1)>|<now>|<dist to the camera cm>|<the largest interval it
+	 *  walked at>|<engine ticks>|<heartbeats>|<substeps>|<x>|<y>|<from the way's end cm>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetSigWalk25() const;
+	/** tests: a townsperson for the walk: at rest, of no special kind (no worker, pedestrian, militia, guard), not in bed, its distance to
+	 *  the camera between MinM and MaxM (and behind the camera when bBehind), none of Skip (TownPeople indices); -1 none */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") int32 SigPickWalker25(float MinM, float MaxM, bool bBehind, const TArray<int32>& Skip) const;
+	/** tests: "<rd.Pool25>|<made: body,part,static,skel,text>|<reused ...>|<given ...>|<moved ...>|<dropped ...>|<idle ...>|<same mesh>|<cap bodies>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetPoolState25() const;
+	/** tests: a line a crowd member, "<id>|<body's uses (0 made for it)>|<steady (not fading)>|<slots not its look's>|<slots in a faded copy>|
+	 *  <parts>|<parts off its body's pose>|<clip it plays is its own>|<driven by the budget 0/1>|<pooled flag>|<visible>|<fixed box on>|<kind>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetPoolLines25() const;
+	/** a crowd ring's record (the doomsayer's is tag 900, a performer's 1000 on): "ring|<tag>|<calls>|<dormant>|<full>|<none near>|<sent>|
+	 *  <passed by: other kind>|<in a ring>|<fading>|<faded>|<watching>|<beyond 30 m>|<let go stale>|<s since the last call>|<x>|<y>|<crowd
+	 *  dormant>|<members>", then "member|..." for each sent, "near|..." for the eight nearest, "sig|<mode>|<interval>|<dist>|<steps>" and
+	 *  "sigsquare|<mode>|<interval>|<dist>|<ticking>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetRingLines25(int32 Tag) const;
+	/** tests: the pool's counts cleared */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ResetPoolCounts25();
 
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): work in sight in every city's square
 	/** the square's places of work laid and their workers spawned (after the town's life, before the beds' second pass); none with rd.Work24 0 */

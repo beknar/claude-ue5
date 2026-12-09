@@ -317,7 +317,8 @@ void RDSetupNpc25(USkeletalMeshComponent* Body, ERDNpc25 Kind)
 {
 	URDNpcMesh25* C = Cast<URDNpcMesh25>(Body);
 	if (!C || C->bPart25) return;
-	for (const FRDL25bEntry& E : GRDL25bNpcs) if (E.C.Get() == C) return;
+	// (the list of 2026-12-07, PR 3: a body taken from the pool again: its significance and shadow pushed anew, as a new one's)
+	for (FRDL25bEntry& E : GRDL25bNpcs) if (E.C.Get() == C) { E.Kind = Kind; E.Sig = -1.f; E.bNever = false; E.Shadow = -1; E.LastT = -1.0; return; }
 	FRDL25bEntry E; E.C = C; E.Kind = Kind;
 	GRDL25bNpcs.Add(E);
 }
@@ -353,7 +354,7 @@ void ARDDungeonGenerator::Tick25b(float Dt)
 		for (FRDL25bEntry& E : GRDL25bNpcs)
 		{
 			const URDNpcMesh25* C = E.C.Get();
-			if (!C || C->GetWorld() != W) continue;
+			if (!C || C->GetWorld() != W || C->bPooled25) continue;
 			const UAnimSingleNodeInstance* Si = C->GetSingleNodeInstance();
 			if (!Si) continue;
 			const double T = Si->GetCurrentTime();
@@ -424,7 +425,7 @@ void ARDDungeonGenerator::ApplyAnim25()
 		FRDL25bEntry& E = GRDL25bNpcs[I];
 		URDNpcMesh25* C = E.C.Get();
 		if (!C || !IsValid(C) || !C->IsRegistered()) { GRDL25bNpcs.RemoveAtSwap(I); continue; }
-		if (C->GetWorld() != W) continue;
+		if (C->GetWorld() != W || C->bPooled25) continue;          // (PR 3: idle in the pool)
 		const float D = FVector::Dist(Cam, C->Bounds.Origin);
 		// (the budget: the significance by distance; the performers never skipped)
 		const bool bDriven = C->IsUsingExternalTickRateControl();
@@ -513,7 +514,7 @@ FString ARDDungeonGenerator::GetAnimState25() const
 {
 	const Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 	const UWorld* W = GetWorld();
-	int32 N = 0; for (const FRDL25bEntry& E : GRDL25bNpcs) if (const URDNpcMesh25* C = E.C.Get(); C && C->GetWorld() == W) ++N;
+	int32 N = 0; for (const FRDL25bEntry& E : GRDL25bNpcs) if (const URDNpcMesh25* C = E.C.Get(); C && C->GetWorld() == W && !C->bPooled25) ++N;
 	const UDirectionalLightComponent* Sun = DaySun.Get();
 	return FString::Printf(TEXT("%d|%d|%.3f|%d|%d|%.1f|%d|%.1f|%d|%.4f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.1f|%d"),
 		CVarRDAnimBudget25.GetValueOnGameThread(), RDL25bCVarInt(TEXT("a.Budget.Enabled")), RDL25bCVarFloat(TEXT("a.Budget.BudgetMs")), Q.ViewDistanceQuality,
@@ -536,7 +537,7 @@ TArray<FString> ARDDungeonGenerator::GetAnimLines25() const
 	for (const FRDL25bEntry& E : GRDL25bNpcs)
 	{
 		const URDNpcMesh25* C = E.C.Get();
-		if (!C || C->GetWorld() != W) continue;
+		if (!C || C->GetWorld() != W || C->bPooled25) continue;          // (PR 3: idle in the pool)
 		const AActor* Ow = C->GetOwner();
 		bool bWorker = false;
 		for (const TObjectPtr<ARDTownsfolk>& Wk : Work24People) if (Ow && Wk.Get() == Ow) { bWorker = true; break; }

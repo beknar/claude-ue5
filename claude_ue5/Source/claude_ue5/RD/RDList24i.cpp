@@ -234,7 +234,8 @@ namespace
 void ARDDungeonGenerator::SpawnWork24()
 {
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	for (ARDTownsfolk* P : Work24People) if (IsValid(P)) { TownPeople.Remove(P); P->Destroy(); }
+	// (the list of 2026-12-07, PR 3: each worker's prop and idle pooled things to the pool first (RDList25c.cpp))
+	for (ARDTownsfolk* P : Work24People) if (IsValid(P)) { PoolFolk25(P); TownPeople.Remove(P); P->Destroy(); }
 	Work24People.Reset();
 	if (!S || !bTown || !GetWorld()) return;
 	S->ClearWork24();

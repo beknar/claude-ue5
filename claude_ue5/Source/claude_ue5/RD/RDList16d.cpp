@@ -10,6 +10,8 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
+#include "RD/RDList25b.h"
+#include "RD/RDList25c.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -23,6 +25,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDTownLod(TEXT("rd.TownLod"), 1, TEXT("The towns' lights, people and dome by distance (1), or all drawn and ticked at full rate as before (0)"));
 	const FName RDStreetLampTag16(TEXT("RDStreetLamp16"));
 	const FName RDHeavenDomeTag16(TEXT("HeavenDome"));
+	const FName RDForgeTaken16(TEXT("RDForgeTaken23"));
+	const FName RDForgeBuiltShadow16(TEXT("S1"));
 }
 
 FName ARDDungeonGenerator::StreetLampTag16() { return RDStreetLampTag16; }
@@ -65,7 +69,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			TArray<UPointLightComponent*> Ls; S->GetComponents<UPointLightComponent>(Ls);
 			for (UPointLightComponent* L : Ls)
 			{
-				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows; Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
+				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows || (RDForgeShadow25On() && L->ComponentHasTag(RDForgeBuiltShadow16)); Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
 				TownLights16.Add(Tl);
 			}
 			TArray<UStaticMeshComponent*> Ms; S->GetComponents<UStaticMeshComponent>(Ms);
@@ -91,7 +95,9 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 		{
 			UPointLightComponent* L = Tl.L.Get(); if (!L || !Tl.bShadows) continue;
 			const float D = FVector::Dist(L->GetComponentLocation(), Cam);
-			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f);
+			// (the list of 2026-12-07, PR 3: a forge light list 23 takes from shadows (RDList23e.cpp) stays without; one built to cast is known by
+			// its S1 tag, gathered while taken or not)
+			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f) && !(RDForgeShadow25On() && L->ComponentHasTag(RDForgeTaken16));
 			if (bWant != L->CastShadows) L->SetCastShadows(bWant);
 			if (bWant) ++TownShadowing16;
 		}
@@ -102,11 +108,18 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 		const int32 B = !bOn ? 0 : D < 1500.f ? 0 : D < 4000.f ? 1 : D < 8000.f ? 2 : D < 11000.f ? 3 : 4;
 		static const float Rate[5] = { 0.f, 1.f / 30.f, 1.f / 15.f, 1.f / 7.5f, 1.f };
 		TInlineComponentArray<USkeletalMeshComponent*> Ms(A);
-		for (USkeletalMeshComponent* M : Ms) if (M && !FMath::IsNearlyEqual(M->PrimaryComponentTick.TickInterval, Rate[B])) M->SetComponentTickInterval(Rate[B]);
+		// (the list of 2026-12-07, PR 3: a body the animation budget drives keeps no interval of its own (the budget slows it), its parts too)
+		for (USkeletalMeshComponent* M : Ms)
+		{
+			const USkeletalMeshComponent* Ld = Cast<USkeletalMeshComponent>(M ? M->LeaderPoseComponent.Get() : nullptr);
+			const float Want = M && (RDNpcBudgeted25(M) || RDNpcBudgeted25(Ld)) ? 0.f : Rate[B];
+			if (M && !FMath::IsNearlyEqual(M->PrimaryComponentTick.TickInterval, Want)) M->SetComponentTickInterval(Want);
+		}
 		// (beyond 110 m hidden whole (its held prop and lantern with it); its logic ten times a second: its steps and pushes were written for a
 		// frame's time, and a second's tick moved a pen's animal through its fence (PR #113's review))
 		SetHidden16(A, TEXT("RDDist16"), B == 4);
-		A->SetActorTickInterval(B == 4 ? 0.1f : 0.f);
+		// (the list of 2026-12-07, PR 3: a townsperson's tick is the significance manager's while it drives them (RDList25c.cpp))
+		if (!(RDSigFolkOn25() && A->IsA<ARDTownsfolk>())) A->SetActorTickInterval(B == 4 ? 0.1f : 0.f);
 		++TownBands16[B];
 	};
 	for (int32& N : TownBands16) N = 0;
@@ -158,6 +171,6 @@ TArray<FString> ARDDungeonGenerator::GetTownLightLines16() const
 	const FVector Cam = PC->PlayerCameraManager->GetCameraLocation();
 	for (const FTownLight16& Tl : TownLights16)
 		if (const UPointLightComponent* L = Tl.L.Get())
-			Out.Add(FString::Printf(TEXT("%.0f|%d|%d|%d|%.0f"), FVector::Dist(L->GetComponentLocation(), Cam), Tl.bShadows ? 1 : 0, L->CastShadows ? 1 : 0, Tl.bLamp ? 1 : 0, L->MaxDrawDistance));
+			Out.Add(FString::Printf(TEXT("%.0f|%d|%d|%d|%.0f"), FVector::Dist(L->GetComponentLocation(), Cam), Tl.bShadows && !L->ComponentHasTag(RDForgeTaken16) ? 1 : 0, L->CastShadows ? 1 : 0, Tl.bLamp ? 1 : 0, L->MaxDrawDistance));
 	return Out;
 }

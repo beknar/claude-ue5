@@ -11,6 +11,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDList25b.h"
+#include "RD/RDList25c.h"
 #include "RD/RDList25d.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -25,6 +26,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/ScopeExit.h"
 #include "RD/RDList25a.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
 
@@ -92,15 +94,18 @@ void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const F
 void ARDCrowd24::Clear()
 {
 	React24Clear();          // (PR 11: every turned head let go, the townsfolk's too)
+	// (the list of 2026-12-07, PR 3: every body, part and thing given back to the pool, and the pool's idle ones of this crowd moved to the
+	// pool's own actor: the crowd goes with its town, the pool stays for the next (RDList25c.cpp))
 	for (FRDCrowdMember24& M : Members)
 	{
 		ShopGone24(M);
-		for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
-		if (M.Body) M.Body->DestroyComponent();
+		for (USkeletalMeshComponent* P : M.Parts) RDPoolGive25(P);
+		RDPoolGive25(M.Body);
 	}
 	Members.Reset();
 	for (UInstancedStaticMeshComponent* I : Isms) if (I) I->ClearInstances();
 	ShopClear24();
+	RDPoolAdopt25(this);
 }
 
 // ------------------------------------------------------------------------------------------------ a member made and taken away
@@ -149,9 +154,9 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	M.FaceYaw = M.Yaw;
 	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes. The list of 2026-12-07, PR 2: a budgeted body
 	// (RDList25b.cpp), its parts on its bounds)
-	USkeletalMeshComponent* B = RDNewNpcBody25(this);
-	B->SetSkeletalMeshAsset(L.Mesh);
-	B->SetupAttachment(RootComponent);
+	// (the list of 2026-12-07, PR 3: taken from the pool, made only when it has none (RDList25c.cpp))
+	USkeletalMeshComponent* B = RDPoolBody25(this, RootComponent, L.Mesh);
+	if (!B) return -1;
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	B->SetCanEverAffectNavigation(false);
 	B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -159,19 +164,16 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	B->bEnableUpdateRateOptimizations = true;
 	B->SetCastShadow(false);
 	B->SetRelativeScale3D(FVector(L.Scale));
-	B->RegisterComponent();
-	B->ComponentTags.Add(RDC24Tag);
+	B->ComponentTags.AddUnique(RDC24Tag);
 	M.Body = B;
 	for (USkeletalMesh* P : L.Parts)
 	{
 		if (!P) { M.Parts.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = RDNewNpcPart25(this);
-		C->SetSkeletalMeshAsset(P);
-		C->SetupAttachment(B);
+		USkeletalMeshComponent* C = RDPoolPart25(this, B, P);
+		if (!C) { M.Parts.Add(nullptr); continue; }
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
 		C->SetCastShadow(false);
-		C->RegisterComponent();
 		C->SetLeaderPoseComponent(B);
 		M.Parts.Add(C);
 	}
@@ -207,8 +209,9 @@ void ARDCrowd24::RemoveMember(int32 I)
 	ShopGone24(M);
 	React24Gone(M);          // (PR 11: its head let go)
 	if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	for (USkeletalMeshComponent* P : M.Parts) if (P) P->DestroyComponent();
-	if (M.Body) M.Body->DestroyComponent();
+	// (the list of 2026-12-07, PR 3: its body and parts back to the pool, reset and hidden, for the next member (RDList25c.cpp))
+	for (USkeletalMeshComponent* P : M.Parts) RDPoolGive25(P);
+	RDPoolGive25(M.Body);
 	Members.RemoveAt(I);
 }
 
@@ -314,11 +317,32 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 {
 	const ARDSection* S = Section.Get();
 	UWorld* W = GetWorld();
-	if (!S || !W || bDormant) return Watching24(Tag) ;
+	// (the list of 2026-12-07, PR 3: what the gathering met, by tag, for the tests (RingLines25))
+	FRDRing25& Rd = Ring25.FindOrAdd(Tag);
+	++Rd.Calls; Rd.At = At;
+	if (W) Rd.LastAt = W->GetTimeSeconds();
+	if (!S || !W || bDormant) { ++Rd.Dormant; return Watching24(Tag); }
 	const float Now = W->GetTimeSeconds();
+	RingStale25(Now);
 	int32 Have = 0;
 	TArray<FVector> Taken;
 	for (const FRDCrowdMember24& M : Members) if (M.Ring == Tag && M.FadeDir >= 0) { ++Have; Taken.Add(M.RingAt); }
+	if (Have >= WantN) ++Rd.Full;
+	else
+	{
+		// (each member once a call, by the first reason it would be passed by)
+		for (const FRDCrowdMember24& M : Members)
+		{
+			if (M.Kind != 0) ++Rd.Kind;
+			else if (M.Ring >= 0) ++Rd.InRing;
+			else if (M.FadeDir != 0) ++Rd.Fading;
+			else if (M.Fade < 1.f) ++Rd.Faded;
+			else if (M.State == 4) ++Rd.Watching;
+			else if (FVector::Dist2D(M.Pos, At) >= 3000.f) ++Rd.Far;
+		}
+	}
+	const int32 Have0 = Have;
+	ON_SCOPE_EXIT { Rd.Sent += Have - Have0; };
 	// (two more a call at most, eight tries: a member with no way to its place is passed over and another tried (v26: 123 ways refused
 	// round the doomsayer, one try a call, and his ring stood empty most of the time))
 	TSet<int32> Tried;
@@ -338,7 +362,7 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 			const float D = FVector::Dist2D(M.Pos, At);
 			if (D < Bd) { Bd = D; Best = I; }
 		}
-		if (Best < 0) break;
+		if (Best < 0) { if (Tries == 0) ++Rd.NoneNear; break; }
 		// (its place: round the front of what it watches (0, +-20 ... +-120 degrees), at the radius or 60 cm further, free ground, apart)
 		FVector P = FVector::ZeroVector; bool bFound = false;
 		// (then all round it and further out, to 7 m beyond the radius: one standing off the square's free ground, the doomsayer by the

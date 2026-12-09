@@ -20,6 +20,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
+#include "RD/RDList25c.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -62,11 +63,10 @@ namespace
 	UStaticMeshComponent* RDS24Mesh(AActor* Owner, const FRDPiece* P, bool bCollide)
 	{
 		if (!Owner || !P || !P->Mesh) return nullptr;
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Owner);
-		C->SetStaticMesh(P->Mesh);
+		UStaticMeshComponent* C = RDPoolStatic25(Owner, Owner->GetRootComponent(), NAME_None, P->Mesh);          // (the list of 2026-12-07, PR 3: the pool's, registered)
+		if (!C) return nullptr;
 		if (P->Material) C->SetMaterial(0, P->Material);
 		C->SetMobility(EComponentMobility::Movable);
-		C->SetupAttachment(Owner->GetRootComponent());
 		C->SetCanEverAffectNavigation(false);
 		if (bCollide && P->bCollision)
 		{
@@ -76,23 +76,20 @@ namespace
 			C->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		}
 		else C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->RegisterComponent();
 		C->ComponentTags.Add(RDS24Tag);
 		return C;
 	}
 	USkeletalMeshComponent* RDS24Animal(AActor* Owner, const FRDTownAnimalDef& D)
 	{
 		if (!Owner || !D.Mesh) return nullptr;
-		USkeletalMeshComponent* B = NewObject<USkeletalMeshComponent>(Owner);
-		B->SetSkeletalMeshAsset(D.Mesh);
-		B->SetupAttachment(Owner->GetRootComponent());
+		USkeletalMeshComponent* B = RDPoolSkel25(Owner, Owner->GetRootComponent(), D.Mesh);          // (the list of 2026-12-07, PR 3: the pool's, registered)
+		if (!B) return nullptr;
 		B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		B->SetCanEverAffectNavigation(false);
 		B->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 		B->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 		B->bEnableUpdateRateOptimizations = true;
 		B->SetRelativeScale3D(FVector(FMath::Max(D.Scale, 0.05f)));
-		B->RegisterComponent();
 		B->ComponentTags.Add(RDS24Tag);
 		if (D.Walk) B->PlayAnimation(D.Walk, true);
 		return B;
@@ -226,7 +223,7 @@ void ARDCrowd24::ShopInit24()
 
 void ARDCrowd24::ShopClear24()
 {
-	for (FRDShopCart24& C : Carts24) { if (C.Cart) C.Cart->DestroyComponent(); if (C.Animal) C.Animal->DestroyComponent(); Wagon25Free(C); }
+	for (FRDShopCart24& C : Carts24) { RDPoolGive25(C.Cart); RDPoolGive25(C.Animal); Wagon25Free(C); }          // (the list of 2026-12-07, PR 3: back to the pool; PR 6: the wagon's rig)
 	Carts24.Reset();
 	for (FRDShopStall24& St : ShopStalls24) St.Queue.Reset();
 }
@@ -235,7 +232,7 @@ void ARDCrowd24::ShopGone24(FRDCrowdMember24& M)
 {
 	for (UPrimitiveComponent* C : { (UPrimitiveComponent*)M.Held.Get(), (UPrimitiveComponent*)M.Horse.Get(), (UPrimitiveComponent*)M.Rope.Get(),
 		(UPrimitiveComponent*)M.Trolley.Get(), (UPrimitiveComponent*)M.Crate.Get(), (UPrimitiveComponent*)M.Text.Get() })
-		if (C) C->DestroyComponent();
+		RDPoolGive25(C);          // (the list of 2026-12-07, PR 3: back to the pool, reset and hidden)
 	M.Held = nullptr; M.Horse = nullptr; M.Rope = nullptr; M.Trolley = nullptr; M.Crate = nullptr; M.Text = nullptr;
 }
 
@@ -373,18 +370,16 @@ int32 ARDCrowd24::ShopLook24(uint8 Kind, uint32 Salt) const
 void ARDCrowd24::ShopHold24(FRDCrowdMember24& M, FName Prop)
 {
 	ARDDungeonGenerator* G = Gen.Get();
-	if (M.Held) { M.Held->DestroyComponent(); M.Held = nullptr; M.HeldName = NAME_None; }
+	if (M.Held) { RDPoolGive25(M.Held); M.Held = nullptr; M.HeldName = NAME_None; }          // (the list of 2026-12-07, PR 3: to the pool)
 	if (!G || !M.Body || Prop.IsNone()) return;
 	const FRDTownProp* P = G->TownProps.Find(Prop);
 	if (!P || !P->Mesh) { ShopMissing24.AddUnique(FString::Printf(TEXT("no prop %s (963 shop)"), *Prop.ToString())); return; }
-	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-	C->SetStaticMesh(P->Mesh);
+	UStaticMeshComponent* C = RDPoolStatic25(this, M.Body, P->Bone, P->Mesh);          // (the list of 2026-12-07, PR 3: the pool's, registered)
+	if (!C) return;
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->SetCanEverAffectNavigation(false);
 	C->SetCastShadow(false);
-	C->SetupAttachment(M.Body, P->Bone);
 	C->SetRelativeTransform(P->Grip);
-	C->RegisterComponent();
 	C->ComponentTags.Add(RDS24Tag);
 	M.Held = C; M.HeldName = Prop;
 }
@@ -394,9 +389,8 @@ void ARDCrowd24::ShopSay24(FRDCrowdMember24& M, const FString& Line, float Secs)
 	if (Line.IsEmpty()) return;
 	if (!M.Text)
 	{
-		UTextRenderComponent* T = NewObject<UTextRenderComponent>(this);
-		T->SetupAttachment(RootComponent);
-		T->RegisterComponent();
+		UTextRenderComponent* T = RDPoolText25(this, RootComponent);          // (the list of 2026-12-07, PR 3: the pool's, registered)
+		if (!T) return;
 		T->SetHorizontalAlignment(EHTA_Center); T->SetVerticalAlignment(EVRTA_TextBottom);
 		T->SetWorldSize(16.f); T->SetTextRenderColor(FColor(255, 236, 200)); T->SetCastShadow(false);
 		T->ComponentTags.Add(RDS24Tag);
@@ -606,15 +600,16 @@ bool ARDCrowd24::ShopPasser24(uint8 Kind, float Now)
 		M.HorseOff = FVector2D(G->ShopLeadFist24.X - (D.HalfSize.X > 10.f ? D.HalfSize.X * 0.95f : 140.f), FMath::Max(G->ShopLeadFist24.Y + G->ShopHorseBit24.Y, 44.f));
 		if (G->ReinsMesh)
 		{
-			UStaticMeshComponent* R = NewObject<UStaticMeshComponent>(this);
-			R->SetStaticMesh(G->ReinsMesh); R->SetMobility(EComponentMobility::Movable);
+			UStaticMeshComponent* R = RDPoolStatic25(this, RootComponent, NAME_None, G->ReinsMesh);          // (the list of 2026-12-07, PR 3: the pool's)
+			if (R)
+			{
+			R->SetMobility(EComponentMobility::Movable);
 			R->SetCollisionEnabled(ECollisionEnabled::NoCollision); R->SetCastShadow(false);
-			R->SetupAttachment(RootComponent);
 			if (G->ReinsMaterial) R->SetMaterial(0, G->ReinsMaterial);
-			R->RegisterComponent();
 			if (UMaterialInstanceDynamic* Md = R->CreateDynamicMaterialInstance(0)) Md->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.12f, 0.06f, 0.03f));
 			R->ComponentTags.Add(RDS24Tag);
 			M.Rope = R;
+			}
 		}
 		++Riders24;
 	}
@@ -700,6 +695,11 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (L.X > -C.HalfL && L.X < C.Front + 300.f && FMath::Abs(L.Y) < HalfW + 60.f) Why = TEXT("her");
 	}
 	// ---- the crowd: off its way (moved aside and held there while it passes), but a led horse or a trolley it waits for
+	// (the list of 2026-12-07, PR 3 after G25b: a cart held still for rd.CartStall25 s holds nobody at its way's edge: the doomsayer's ring
+	// across a held cart's way stood empty for 70 s, its six sent members re-held 0.6 s every frame while the cart never came. The push
+	// below still moves anyone off its way once it goes on)
+	const float Stall25 = RDCartStallS25();
+	const bool bStalled25 = Stall25 >= 0.f && C.HeldSince >= 0.f && Now - C.HeldSince > Stall25;
 	for (FRDCrowdMember24& M : Members)
 	{
 		if (M.Fade < 0.05f) continue;
@@ -707,7 +707,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (L.X < -C.HalfL - 120.f || L.X > C.Front + 380.f) continue;
 		const float Ay = FMath::Abs(L.Y);
 		// (near its way and walking onto it: it stands until the cart is by; one walking beside the way or away from it goes on)
-		if (Ay < HalfW + 150.f)
+		if (Ay < HalfW + 150.f && !bStalled25)
 		{
 			bool bInto = Ay < HalfW + 90.f;
 			if (!bInto && M.State == 0 && M.Line.IsValidIndex(M.Seg + 1)) bInto = FMath::Abs(Local(M.Line[M.Seg + 1]).Y) < Ay - 5.f;
@@ -1050,8 +1050,7 @@ void ARDCrowd24::ShopTick24(float Dt, float Now)
 		if (Carts24[I].bDone)
 		{
 			UE_LOG(LogRDList24g, Log, TEXT("RDSHOP24 a cart through: %.0f m, %d moved aside, the nearest member %.0f cm from it"), Carts24[I].Moved / 100.f, Carts24[I].Pushed, Carts24[I].MinGap);
-			if (Carts24[I].Cart) Carts24[I].Cart->DestroyComponent();
-			if (Carts24[I].Animal) Carts24[I].Animal->DestroyComponent();
+			RDPoolGive25(Carts24[I].Cart); RDPoolGive25(Carts24[I].Animal);          // (the list of 2026-12-07, PR 3: back to the pool)
 			Wagon25Free(Carts24[I]);
 			Carts24.RemoveAt(I);
 		}

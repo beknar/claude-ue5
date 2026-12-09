@@ -319,6 +319,8 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsWoundOnSkin(int32 Index) const { return Wounds.IsValidIndex(Index) && Wounds[Index].Vertex >= 0; }
 	/** this monster's own wound material (none until it is hit) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") UMaterialInstanceDynamic* GetWoundMaterial() const { return WoundMID; }
+	/** the list of 2026-12-07, PR 3 (RDList25c.cpp): its own ticks counted (the significance manager's probe reads how often it ran) */
+	int32 SigTicks25 = 0;
 
 protected:
 	virtual void Tick(float DeltaSeconds) override;
