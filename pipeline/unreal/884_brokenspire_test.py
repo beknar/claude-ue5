@@ -7606,7 +7606,9 @@ def step_dist16():
                 q = str(l).split("|"); d, built, casting, lamp, md = float(q[0]), q[1] == "1", q[2] == "1", q[3] == "1", float(q[4])
                 if casting and d > 2000.0: bad_sh += 1
                 if built and not casting and d < 1800.0: near_off += 1
-                if (not lamp and md > 4500.0 + 1.0) or (lamp and md < 8999.0): bad_draw += 1
+                # (Heaven's street lamps drawn to HeavenLampDraw16 since PR #125's review (35 m, the glowing heads beyond), not 90 m)
+                lamp_draw = float(g.get_editor_property("heaven_lamp_draw16"))
+                if (not lamp and md > 4500.0 + 1.0) or (lamp and md < lamp_draw - 1.0): bad_draw += 1
             r["shadow_far"] = bad_sh; r["shadow_near_missing"] = near_off; r["draw_wrong"] = bad_draw
             def lod_lines():
                 out = {}
@@ -13749,6 +13751,9 @@ def step_shimmer23():
             ACONF = (("fixed", {}), ("sparks_on", {"rd.ForgeFx23": 0}), ("lights_off", {"rd.ForgeLights23": 0}), ("both_off", {"rd.ForgeLights23": 0, "rd.ForgeFx23": 0}))
             for tn, h in TIMES:
                 yield from hour(h); hide()
+                # (the list of 2026-12-07, PR 3: the hour's change settled before the first pan (z25a: the night's first pan, "fixed", read one
+                # frame with 12 % of its pixels changed among 30 at 5.9 frames a second, its median 0.0003))
+                yield from rwait(4.0)
                 for cn, sw in ACONF:
                     for k_, v_ in sw.items(): cv(k_, v_)
                     yield from rwait(1.5)
@@ -13761,6 +13766,14 @@ def step_shimmer23():
                         res["basket"].setdefault(tn, {})[cn] = r_
                     for k_ in sw: cv(k_, 1)
             if vf:
+                # (the list of 2026-12-07, PR 3: the night's fixed view with the forge lights' shadows by the distance rule alone (rd.ForgeShadow25 1)
+                # and as list 23 made them (0), and with the significance manager off (rd.Sig25 0), in one session)
+                yield from hour(23.0); hide(); yield from rwait(4.0)
+                for cn, sw in (("fixed_fs1", {"rd.ForgeShadow25": 1}), ("fixed_fs0", {"rd.ForgeShadow25": 0}), ("fixed_sig0", {"rd.Sig25": 0}), ("fixed_again", {})):
+                    for k_, v_ in sw.items(): cv(k_, v_)
+                    yield from rwait(1.5)
+                    res.setdefault("ashen_ab_night", {})[cn] = yield from pan23(f"shimmer23_ash_forge_night_{cn}", vf[0], vf[1], 2.0, roi=AROI)
+                    for k_ in sw: cv(k_, 1)
                 yield from hour(23.0); hide(); cv("r.AntiAliasingMethod", 0); yield from rwait(1.0)
                 res["ashen"].setdefault("night", {})["tsr_off"] = yield from pan23("shimmer23_ash_forge_night_tsr_off", vf[0], vf[1], 2.0, roi=AROI)
                 cv("r.AntiAliasingMethod", aa0)
@@ -16203,6 +16216,241 @@ def step_dcstairs24():
 STEPS.update({"lift24": step_lift24, "office24": step_office24, "towerlift24": step_towerlift24, "datacenter24": step_datacenter24, "dcstairs24": step_dcstairs24})
 
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 7: the racks made in Blender
+def racks25_json():
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list25", "racks25.json"), encoding="utf-8"))
+
+
+def rack_design25(piece, slots):
+    """the design a laid piece stands for (racks25.json's slot of its number), or None for another piece"""
+    if "ServerRack25_" not in piece: return None
+    try: return slots[int(piece.rsplit("_", 1)[1])]
+    except (ValueError, IndexError): return None
+
+
+def rack_instance25(S, at):
+    """the instanced mesh component and index of the rack standing at at: its middle within 30 cm across and 60 cm up or down (the storeys
+    stack their racks at the same x and y)"""
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or "Server" not in m.get_name() and "server" not in m.get_name(): continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            if dist2(t.translation, at) < 30.0 and abs(t.translation.z - at.z) < 60.0: return c, i, t
+    return None, -1, None
+
+
+def step_racks25():
+    """the list of 2026-12-07: "create different meshes for the datacenter racks in blender, then texture them" (pipeline/blender_numpy/racks25.py,
+    971 racks, RD/RDList25k.cpp, rd.Racks25). In Heaven, built with rd.Racks25 0 first: no rack of racks25 laid (list 24's racks, the switch
+    back). Built with rd.Racks25 1: every design of racks25.json among the city's racks; each piece's mesh in the generator's table the design
+    its slot names, and the instance standing at a rack's place that mesh; every rack's front toward an aisle tile it borders and that tile
+    walkable (list 24's check); the lights blink: one rack of each of four designs pictured three times 0.5 s apart from its aisle (the exposure
+    held), the share of the rack's pixels that changed by 20 or more, over three times the same rack's from the same place with the lights'
+    material dark (a dynamic instance of each racks25 component's LED slot with Strength 0; the control must darken the rack: its mean lower
+    and 0.1 % of its pixels 20 or more darker; the floor's beside it recorded). Then the tower: its datacentres' racks every
+    design, each facing its aisle. A failed list names each check that did not hold"""
+    g = G["gen"]; res = {}; failed = []; quiet(True)
+    J = racks25_json(); slots = J["slots"]; designs = sorted(J["designs"])
+    res["designs"] = designs; res["slots"] = slots
+    mi_path = "/Game/RandomDungeon/Heaven/Racks25/MI_RackLed25"
+    strength_was = None; dark_was = []
+    try:
+        # ---- the switch back: rd.Racks25 0
+        S = yield from rebuilt24({"rd.Racks25": 0}); g = G["gen"]
+        R0 = racks24_city()
+        res["off"] = {"racks": len(R0), "racks25": sum(1 for r in R0 if "ServerRack25_" in r["piece"]), "pieces": sorted({r["piece"] for r in R0})}
+        if not R0 or res["off"]["racks25"]: failed.append("off: rd.Racks25 0 laid racks25's pieces (or no racks)")
+        # ---- rd.Racks25 1
+        S = yield from rebuilt24({"rd.Racks25": 1}); g = G["gen"]; g.set_town_hour(12.0)
+        R_ = racks24_city()
+        res["racks"] = len(R_)
+        by = {}
+        for r in R_: by.setdefault(rack_design25(r["piece"], slots), []).append(r)
+        res["city_designs"] = {str(k): len(v) for k, v in by.items()}
+        miss = [d for d in designs if d not in by]
+        if None in by: failed.append(f"city: {len(by[None])} racks not of racks25's pieces")
+        if miss: failed.append(f"city: designs not laid {miss}")
+        # (each slot's piece: its mesh the design's)
+        pcs = g.get_editor_property("pieces"); bad_p = []
+        for i, d in enumerate(slots):
+            q = pcs.get(unreal.Name(f"Heaven.ServerRack25_{i}"))
+            mn = q.mesh.get_name() if q and q.mesh else None
+            if mn != "SM_ServerRack25_" + d: bad_p.append([i, d, mn])
+        res["pieces_bad"] = bad_p
+        if bad_p: failed.append(f"pieces: {bad_p}")
+        # (the instance standing at each of a few racks of every design: its mesh the design's)
+        inst = []; checked = 0
+        for d, rs in by.items():
+            if d is None: continue
+            for r in rs[:3]:
+                # (r25a: rack_instance24 matches in plan only, and a datacentre's storeys stack their racks at the same x and y: 5 of 18
+                # read the rack of another storey. Matched here in all three axes)
+                c, i, t = rack_instance25(S, r["at"]); checked += 1
+                mn = c.get_editor_property("static_mesh").get_name() if c else None
+                if mn != "SM_ServerRack25_" + d: inst.append({"design": d, "at": [round(r["at"].x), round(r["at"].y)], "mesh": mn})
+        res["instances_checked"] = checked; res["instances_bad"] = inst
+        if inst: failed.append(f"instances: {len(inst)} of {checked} not the design's mesh")
+        # (facing and aisles: list 24's)
+        bad = []
+        for r in R_:
+            dx, dy = r["aisle"].x - r["at"].x, r["aisle"].y - r["at"].y
+            dd = math.hypot(dx, dy); dot = (dx * r["front"].x + dy * r["front"].y) / max(dd, 1.0)
+            if dd > 320.0 or dot < 0.7: bad.append({"at": [round(r["at"].x), round(r["at"].y), round(r["at"].z)], "aisle_cm": round(dd), "dot": round(dot, 2)})
+        res["facing_bad"] = bad[:6]; res["facing_bad_n"] = len(bad)
+        if bad or not R_: failed.append(f"city: {len(bad)} racks not facing an aisle (of {len(R_)})")
+        blocked = []
+        for a in {(round(r["aisle"].x), round(r["aisle"].y), round(r["aisle"].z)) for r in R_}:
+            h = sweep24(V(a[0], a[1], a[2] + 120.0), V(a[0], a[1], a[2] + 95.0))
+            if h: blocked.append({"aisle": list(a), **h})
+        res["aisles_blocked"] = blocked[:6]; res["aisles_blocked_n"] = len(blocked)
+        if blocked: failed.append(f"city: {len(blocked)} aisle tiles blocked")
+        # ---- the blink
+        ea_was = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+        res["exposure_was"] = ea_was
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
+        def changed(X, Y): return sum(1 for x, y in zip(X, Y) if abs(x - y) >= 20) / max(len(X), 1)
+
+        mi = unreal.load_asset(mi_path)
+        if not mi: failed.append(f"blink: no {mi_path}")
+
+        # (F25a: MI_RackLed25's Strength set to 0 in the editor did not reach the drawn racks in play: the dark pictures blinked as much
+        # as the lit ones and the rack's mean fell only 7.3 to 6.9. The lights are put out on the drawn components themselves: a dynamic
+        # instance of the LED slot with Strength 0 on every racks25 component of the section, the slot's own material put back after;
+        # the asset is not touched)
+        def leds_dark(on):
+            if on:
+                for c in S.get_components_by_class(unreal.InstancedStaticMeshComponent):
+                    m = c.get_editor_property("static_mesh")
+                    if not m or not m.get_name().startswith("SM_ServerRack25_"): continue
+                    idx = c.get_material_index("Rack25_LED")
+                    if idx < 0: continue
+                    m0 = c.get_material(idx)
+                    mid = c.create_dynamic_material_instance(idx, m0 or mi)
+                    if mid:
+                        mid.set_scalar_parameter_value("Strength", 0.0); dark_was.append((c, idx, m0))
+            else:
+                while dark_was:
+                    c, idx, m0 = dark_was.pop()
+                    try: c.set_material(idx, m0)
+                    except Exception: pass
+
+        def shots(tag, bx, fl):
+            ps = []
+            for q_ in ("a", "b", "c", "d"):
+                if q_ != "a": yield from rwait(0.4)
+                ps.append((yield from shot_file19(f"{tag}_{q_}2")))
+            if not all(ps): return None
+            As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
+            n_ = len(As)
+            ch = max(changed(As[u], As[w]) for u in range(n_) for w in range(u + 1, n_))
+            chf = max(changed(Fs[u], Fs[w]) for u in range(n_) for w in range(u + 1, n_))
+            return {"rack_changed": round(ch, 5), "floor_changed": round(chf, 5), "rack_mean": round(sum(As[0]) / max(len(As[0]), 1), 2),
+                    "_A": As}
+
+        def three(r, tag):
+            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time. She is set down once and
+            # the view left to settle before the pictures, all from the same place.
+            # R25a: the floor beside the rack changed in 7 % of its pixels at 5 frames a second (its lit reflections, passers-by): no
+            # reference. The reference is the same rack from the same place with its lights dark (leds_dark).
+            # G25a: with the lights truly out (went_dark 1 to 4 %) the dark pictures still changed nearly as much as the lit ones, and at
+            # the lights' own pixels: TSR's history let the 1-pixel lights fade over the dark pictures (dark a, b, c each dimmer) and
+            # blended a blink of up to 9 a second at 5 frames a second into a mean. The pictures are taken with r.AntiAliasingMethod 0
+            # (no history: each frame the lights as they are), and the change is read on the lights' pixels only: those 20 or more
+            # brighter lit than dark (their brightest picture each way). A blink changes them between lit pictures; steady lights or a
+            # still view do not; a view that moved changes the rack's other pixels too, which the dark pictures read)
+            p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
+            if not (p0 and bx and fl): return None
+            # (the rack's front, larger than list 24's box: its lights are small and many)
+            f = r["front"]; yaw = math.degrees(math.atan2(-f.y, -f.x))
+            bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.AntiAliasingMethod 0")
+            try:
+                yield from rwait(3.0)
+                lit = yield from shots(tag, bx, fl)
+                leds_dark(True); dark_n = len(dark_was)
+                yield from rwait(2.0)
+                dark = yield from shots(f"{tag}_dark", bx, fl)
+            finally:
+                leds_dark(False)
+                unreal.SystemLibrary.execute_console_command(G["w"], f"r.AntiAliasingMethod {res['aa_was']}")
+            yield from rwait(0.5)
+            if not (lit and dark): return None
+            La, Da = lit.pop("_A"), dark.pop("_A")
+            # (the lights went out: the share of the rack's pixels 20 or more darker lit -> dark, and its mean lower)
+            went = sum(1 for x, y in zip(La[0], Da[0]) if x - y >= 20) / max(len(La[0]), 1)
+            hiL = [max(v) for v in zip(*La)]; loL = [min(v) for v in zip(*La)]
+            hiD = [max(v) for v in zip(*Da)]; loD = [min(v) for v in zip(*Da)]
+            led = [i for i in range(len(hiL)) if hiL[i] - hiD[i] >= 20]
+            led_lit = sum(1 for i in led if hiL[i] - loL[i] >= 20) / max(len(led), 1)
+            led_dark = sum(1 for i in led if hiD[i] - loD[i] >= 20) / max(len(led), 1)
+            # (the rest of the rack between lit pictures: a view that moved changes its edges far more than its lights)
+            ls = set(led); rest = sum(1 for i in range(len(hiL)) if i not in ls and hiL[i] - loL[i] >= 20)
+            return {**lit, "led_px": len(led), "led_share": round(len(led) / max(len(hiL), 1), 5), "led_changed": round(led_lit, 4),
+                    "led_changed_px": sum(1 for i in led if hiL[i] - loL[i] >= 20), "rest_changed_px": rest,
+                    "dark": {**dark, "components": dark_n, "went_dark": round(went, 5), "led_changed": round(led_dark, 4)}}
+        blink = []
+        res["aa_was"] = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+        if mi:
+            for d in ("ServerA", "Network", "Storage", "ServerB"):
+                if d not in by: continue
+                r = by[d][len(by[d]) // 2]
+                b = yield from three(r, f"rk25_{d}")
+                if b: blink.append({"design": d, **b})
+        res["blink"] = blink
+        not_dark = [x["design"] for x in blink if not (x["dark"]["components"] and x["dark"]["rack_mean"] < x["rack_mean"]
+                                                         and x["dark"]["went_dark"] >= 0.001 and x["led_share"] >= 0.001)]
+        if not_dark: failed.append(f"blink: the dark control did not put the lights out on {not_dark}")
+        # (a design whose rack changed elsewhere than at its lights more than half as much as at them, lit, is not counted: its view moved)
+        moved = [x["design"] for x in blink if x["rest_changed_px"] > 0.5 * x["led_changed_px"]]
+        res["blink_moved"] = moved
+        n_ok = sum(1 for x in blink if x["design"] not in not_dark and x["design"] not in moved
+                   and x["led_changed"] >= 0.05 and x["led_changed"] > 3 * x["dark"]["led_changed"])
+        if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} blinked (5 % or more of the lights' pixels changed between lit pictures, over three times as many as dark)")
+        unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
+        G["pawn"].set_actor_hidden_in_game(False)
+        # ---- the tower's datacentres
+        door = yield from tower24_in()
+        kp = tower_keep24(); tr = kp["racks"]
+        tby = {}
+        for r in tr: tby.setdefault(rack_design25(r["piece"], slots), []).append(r)
+        tb = [[round(r["at"].x), round(r["at"].y), r["floor"]] for r in tr
+              if ((r["aisle"].x - r["at"].x) * r["front"].x + (r["aisle"].y - r["at"].y) * r["front"].y) <= 0]
+        res["tower"] = {"racks": len(tr), "designs": {str(k): len(v) for k, v in tby.items()}, "facing_bad": tb[:6], "facing_bad_n": len(tb)}
+        tmiss = [d for d in designs if d not in tby]
+        if not tr: failed.append("tower: no racks (no datacentre floor in the tower entered)")
+        if tmiss: failed.append(f"tower: designs not laid {tmiss}")
+        if None in tby: failed.append(f"tower: {len(tby[None])} racks not of racks25's pieces")
+        if tb: failed.append(f"tower: {len(tb)} racks not facing their aisle")
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+        failed.append("error")
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        while dark_was:
+            c_, i_, m_ = dark_was.pop()
+            try: c_.set_material(i_, m_)
+            except Exception: pass
+        if strength_was is not None:
+            mi = unreal.load_asset(mi_path)
+            if mi:
+                unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", strength_was)
+                unreal.MaterialEditingLibrary.update_material_instance(mi)
+        if res.get("exposure_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {res['exposure_was']}")
+        if res.get("aa_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.AntiAliasingMethod {res['aa_was']}")
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Racks25 1")
+        quiet(False)
+    res["failed"] = failed
+    step_result("racks25", not failed, **res)
+
+
+STEPS.update({"racks25": step_racks25})
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
 CROWD24_KEYS = ["on", "city", "looks", "want", "count", "fade_in", "fade_out", "b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules",
                 "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why", "steps", "passes", "add_fails", "filled"]
@@ -17056,6 +17304,10 @@ def step_animals24():
             try: yield from to_town("Brokenspire")
             except Exception as e_: res["to_brokenspire"] = str(e_)
         refresh(); g = G["gen"]
+        # (until the town's frame runs: the square's animals are stepped by the generator's tick (list 25's n25a: run first after a long load,
+        # it read a world that had not ticked yet))
+        res["world_wait"] = yield from crowd24_world(300.0)
+        if not res["world_wait"].get("ok"): raise RuntimeError(f"the town's frame never ran: {res['world_wait']}")
         clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1)
         g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
         g.rebuild_square_life24(); yield from rwait(2.0)
@@ -17110,6 +17362,183 @@ def step_animals24():
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
     step_result("animals24", ok and "error" not in res, **res)
+
+
+def animals25():
+    """the square's animals as the list of 2026-12-07's PR 5 reads them (GetAnimals25Lines)"""
+    out = []
+    for l in G["gen"].get_animals25_lines():
+        q = str(l).split("|")
+        feet = {} if q[7] == "-" else {f.split(":")[0]: float(f.split(":")[1]) for f in q[7].split(",")}
+        out.append({"i": int(q[0]), "kind": AN24_KIND.get(int(q[1]), q[1]), "state": int(q[2]), "def": q[3], "clip": q[4], "pos": float(q[5]),
+                    "scatters": int(q[6]), "feet": feet, "at": V(float(q[8]), float(q[9]), float(q[10])), "ground": float(q[11]), "peak": float(q[12]),
+                    "drawn": len(q) > 13 and q[13] == "1"})
+    return out
+
+
+def an25_clip(c):
+    """a clip asset's take ("SK_A25_Pigeon_Anim_TakeOff" -> "TakeOff")"""
+    return str(c).split("_")[-1]
+
+
+def animals25_run_at(a, speed, past=150.0):
+    """her moved every frame straight at an animal from 8 m off at a speed (cm/s) until she is past it, then 3 s more: how far it went from
+    where it stood, its highest over the ground, its scatters and the takes it played, in order"""
+    i = a["i"]; start = a["at"]
+    d = V(1.0, 0.3, 0.0); n_ = math.hypot(d.x, d.y); d = V(d.x / n_, d.y / n_, 0)
+    her = V(start.x - d.x * 800.0, start.y - d.y * 800.0, 0)
+    put(her, yaw=math.degrees(math.atan2(d.y, d.x)), z=start.z); stop21()
+    yield from rwait(1.0)
+    far = 0.0; top = 0.0; clips = []; now_at = [start]
+    t_last = time.time(); travelled = 0.0; met = None
+
+    def look():
+        nonlocal far, top
+        for b in animals25():
+            if b["i"] != i: continue
+            far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - b["ground"], b["peak"])
+            now_at[0] = b["at"]
+            c = an25_clip(b["clip"])
+            if not clips or clips[-1] != c: clips.append(c)
+    # (steered at where it is now until she comes within 1 m of it (a walking dog moves off her line), then straight on past it)
+    p = her
+    while travelled < 1600.0 and (met is None or travelled - met < past):
+        yield
+        t = time.time(); dt = min(t - t_last, 0.5); t_last = t
+        step = speed * dt; travelled += step
+        if met is None:
+            tg = now_at[0]; dd = V(tg.x - p.x, tg.y - p.y, 0); n_ = math.hypot(dd.x, dd.y)
+            if n_ < 100.0: met = travelled
+            elif n_ > 1.0: d = V(dd.x / n_, dd.y / n_, 0)
+        p = V(p.x + d.x * step, p.y + d.y * step, 0)
+        G["pawn"].set_actor_location(V(p.x, p.y, start.z + 100.0), False, True)
+        look()
+    t0 = time.time()
+    while time.time() - t0 < 3.0:
+        yield from rwait(0.05); look()
+    sc = next((b["scatters"] for b in animals25() if b["i"] == i), -1)
+    return {"moved_cm": round(far), "rose_cm": round(top), "scatters": sc, "clips": clips, "asked_cm_s": speed}
+
+
+def step_animals25():
+    """the list of 2026-12-07, PR 5: "model several different pigeon variants in blender, then texture them, rig and animate them, then import
+    them into the game", the same for dogs and cats (animals25.py, 969 pigeons,dogs,cats): Brokenspire's square at noon with rd.Animals25 1.
+    Each kind appears with its variants: the square's animals made anew with rd.Animals25Shift 0 to 3, the coats seen by kind against the
+    generator's SquareAnimals25 (every pigeon, dog and cat a Blender one: no stand-in left). The clips play: each animal's clip position read
+    twice, 0.8 s apart, has moved (or its clip changed). The feet on the ground: every pigeon, dog and cat standing, pecking, sniffing or
+    sitting has its feet bones within 4 cm of their rest height over its ground, read ten times over 5 s. The pigeons rise when she runs at
+    them (450 cm/s): it scatters, goes 4 m or more, rises 1 m or more, plays TakeOff then Fly. She runs at the dog: it runs off (Flee).
+    rd.Animals25 0: the stand-ins again (no def). A picture of the pigeons."""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        # (until the town's frame runs: n25a began 23 s after a 270 s load, while the generator had not yet ticked (its cover up for the
+        # whole run, never timed out): no animal stepped, no clip moved, and every reaction "failed")
+        res["world_wait"] = yield from crowd24_world(300.0)
+        if not res["world_wait"].get("ok"): raise RuntimeError(f"the town's frame never ran: {res['world_wait']}")
+        defs = {}
+        for a in g.get_editor_property("square_animals25"):
+            defs.setdefault(AN24_KIND.get(int(a.get_editor_property("kind")), "?"), []).append(str(a.get_editor_property("name")))
+        res["defs"] = defs
+        clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.Animals25", 1); clutter24_cvar("rd.Animals25Shift", 0)
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
+        # ---- every coat of each kind, over four makings
+        seen = {}; stand_ins = []; counts = []
+        for sh in range(4):
+            clutter24_cvar("rd.Animals25Shift", sh); g.rebuild_square_life24(); yield from rwait(1.5)
+            A = animals25(); counts.append(len(A))
+            for a in A:
+                if a["kind"] not in ("pigeon", "dog", "cat"): continue
+                if a["def"] == "-": stand_ins.append(a["kind"])
+                else: seen.setdefault(a["kind"], set()).add(a["def"])
+        res["seen"] = {k: sorted(v) for k, v in seen.items()}; res["animals_per_making"] = counts
+        res["stand_ins_left"] = sorted(set(stand_ins))
+        res["coats_missing"] = {k: sorted(set(v) - seen.get(k, set())) for k, v in defs.items() if set(v) - seen.get(k, set())}
+        clutter24_cvar("rd.Animals25Shift", 0); g.rebuild_square_life24(); yield from rwait(2.0)
+        # (she stands in the square: the bodies tick their poses only where they are drawn, and their feet bones are read)
+        sq = place("square")
+        if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
+        # ---- the clips play, the feet on the ground
+        # (a body ticks its clip only where it is drawn (PR 2's OnlyTickPoseWhenRendered): r25 read the cats on the crates and the walking
+        # dog off screen as still. Each kind is read where it is drawn: the animals in view first, then one of each kind not yet seen
+        # playing looked at from 3 m)
+        def clip_moves(only=None):
+            A0 = {a["i"]: a for a in animals25()}
+            yield from rwait(0.8)
+            A1 = {a["i"]: a for a in animals25()}
+            moving, still, undrawn = set(), [], []
+            for i, a in A1.items():
+                if a["def"] == "-" or i not in A0 or (only is not None and i != only): continue
+                if not (a["drawn"] and A0[i]["drawn"]): undrawn.append(i); continue
+                if A0[i]["clip"] != a["clip"] or abs(A0[i]["pos"] - a["pos"]) >= 0.01: moving.add(a["kind"])
+                else: still.append(f"{a['kind']}#{i}:{an25_clip(a['clip'])}")
+            return moving, still, undrawn, A1
+        moving, still, undrawn, A1 = yield from clip_moves()
+        res["clips_playing"] = sorted({f"{a['kind']}:{an25_clip(a['clip'])}" for a in A1.values() if a["def"] != "-"})
+        res["clips_drawn_first"] = sorted(moving)
+        for kind in ("pigeon", "dog", "cat"):
+            if kind in moving: continue
+            for a in [b for b in animals25() if b["kind"] == kind and b["def"] != "-"][:2]:
+                p_ = a["at"]
+                look_at19(V(p_.x - 300.0, p_.y - 60.0, 0), p_, 0.0); stop21(); yield from rwait(1.0)
+                m_, s_, u_, _A = yield from clip_moves(a["i"])
+                if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+                still += s_
+                if u_: res.setdefault("clips_not_drawn", []).append(f"{kind}#{a['i']}")
+                if m_: moving |= m_; break
+        res["clips_seen_moving"] = sorted(moving)
+        res["clips_still"] = still
+        feet_off = []; feet_read = 0; worst = 0.0
+        for _ in range(10):
+            yield from rwait(0.5)
+            for a in animals25():
+                if a["def"] == "-" or a["state"] not in (0, 1) or not a["feet"]: continue
+                feet_read += 1
+                for b, dz in a["feet"].items():
+                    worst = max(worst, abs(dz))
+                    if abs(dz) > 4.0: feet_off.append(f"{a['def']}#{a['i']}:{an25_clip(a['clip'])}:{b}:{dz:.1f}")
+        res["feet"] = {"read": feet_read, "worst_cm": round(worst, 2), "off": feet_off[:12], "off_n": len(feet_off)}
+        # ---- a picture of the pigeons, then she runs at one
+        pigeons = [a for a in animals25() if a["kind"] == "pigeon" and a["def"] != "-"]
+        if pigeons:
+            p0 = pigeons[0]["at"]
+            look_at19(V(p0.x - 420.0, p0.y - 160.0, 0), p0, 0.0); stop21(); yield from rwait(1.0)
+            shot_ = yield from shot_file19("animals25"); res["shot"] = bool(shot_)
+            if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+            res["pigeon_run_at"] = yield from animals25_run_at(pigeons[0], 450.0)
+        dogs = [a for a in animals25() if a["kind"] == "dog" and a["def"] != "-"]
+        if dogs:
+            res["dog_run_at"] = yield from animals25_run_at(dogs[0], 450.0)
+        # ---- the switch: the stand-ins back
+        clutter24_cvar("rd.Animals25", 0); g.rebuild_square_life24(); yield from rwait(1.5)
+        res["off_defs"] = sorted({a["def"] for a in animals25()})
+        pr, dr = res.get("pigeon_run_at", {}), res.get("dog_run_at", {})
+        pc = pr.get("clips", [])
+        conds = {"defs_pigeons_3": len(defs.get("pigeon", [])) >= 3, "defs_dogs_4": len(defs.get("dog", [])) >= 4, "defs_cats_3": len(defs.get("cat", [])) >= 3,
+                 "every_coat_seen": not res["coats_missing"], "no_stand_in": not res["stand_ins_left"],
+                 "clips_play": not still and all(k in moving for k in ("pigeon", "dog", "cat") if defs.get(k)),
+                 "feet_read": feet_read > 0, "feet_on_ground": not feet_off,
+                 "pigeon_scatters": pr.get("scatters", 0) >= 1, "pigeon_flew_4m": pr.get("moved_cm", 0) >= 400, "pigeon_rose_1m": pr.get("rose_cm", 0) >= 100,
+                 "pigeon_takeoff_then_fly": "TakeOff" in pc and "Fly" in pc and pc.index("TakeOff") < pc.index("Fly"),
+                 "dog_flees": dr.get("scatters", 0) >= 1 and "Flee" in dr.get("clips", []),
+                 "off_stand_ins": res["off_defs"] == ["-"]}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Animals25", 1); clutter24_cvar("rd.Animals25Shift", 0)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result("animals25", ok and "error" not in res, **res)
 
 
 SQL24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant", "bx", "by", "bz"]
@@ -17285,8 +17714,30 @@ def step_sound24():
 
 
 STEPS.update({"clutter24": step_clutter24, "clutter24h": step_clutter24h, "animals24": step_animals24, "sound24": step_sound24})
+STEPS.update({"animals25": step_animals25})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 8: things happening
+def doom24_ring(g, t):
+    """the doomsayer's ring's record at t seconds of his preaching (RDList25c.cpp's GetRingLines25: the gathering's counts by why each member
+    was passed by, the members sent, the eight nearest, the crowd's and square's significance), parsed"""
+    out = {"t": t}
+    try:
+        for l in g.get_ring_lines25(900):
+            q = str(l).split("|"); k = q[0]
+            if k == "ring":
+                out["ring"] = dict(zip(("tag", "calls", "dormant", "full", "none_near", "sent", "other_kind", "in_ring", "fading", "faded", "watching",
+                                        "beyond_30m", "stale", "since_call_s", "x", "y", "crowd_dormant", "members"), q[1:]))
+            elif k in ("member", "near"):
+                out.setdefault(k, []).append("|".join(q[1:]))
+            elif k == "cart":          # (id|why held|held s (-1 moving)|along|length|cm from the ring's middle)
+                out.setdefault(k, []).append("|".join(q[1:]))
+            elif k in ("sig", "sigsquare"):
+                out[k] = dict(zip(("mode", "interval", "dist", "steps_or_ticking"), q[1:]))
+    except Exception as e_:
+        out["error"] = str(e_)
+    return out
+
+
 def sq24():
     """the square's state from the generator's lines (RDList24h.cpp's ARDSquare24::Lines)"""
     out = {"act": [], "fig": {}, "event": [], "thing": [], "piece": [], "missing": [], "state": None, "well": None, "mid": None}
@@ -17624,16 +18075,30 @@ def step_events24():
         if not proc_ok: res.setdefault("failed", []).append("procession: 6 to 10 walkers, the leader 10 m, the file 1 to 2.6 m apart")
         # ---- the doomsayer: his ring and a heckler (when the town has him in the square)
         # (the most standing round him over the window, not the last reading: they come and go on the ring's 6 to 10 s here)
-        t0 = time.time(); doom = {}; most = 0
-        while time.time() - t0 < 75.0:          # (listeners walk up to 30 m to him)
+        # (his ring stands only while he preaches within 35 m of the square's middle (TickDoom); his round takes him to chatting places up to
+        # 120 m off (RDTownLife.cpp), and R25c's window fell while he was 46 m out: off throughout, no one gathered. The window counts the
+        # time he preaches, after waiting for him, and the heckles made in it)
+        t0 = time.time(); doom = {}; most = 0; on_s = 0.0; first_on = None; h0 = None; away = []; rings = []
+        while time.time() - t0 < 180.0 and on_s < 75.0:          # (listeners walk up to 30 m to him)
             yield from rwait(1.0)
-            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
-            if doom.get("heckles", 0) >= 1 and most >= 3: break
-        doom["most_watching"] = most
+            doom = sq24().get("doom", {})
+            if not doom.get("on"):
+                if len(away) < 6: away.append(round(doom.get("from_middle_cm", -1)))
+                continue
+            if first_on is None: first_on = round(time.time() - t0, 1); h0 = doom.get("heckles", 0)
+            on_s += 1.0; most = max(most, doom.get("watching", 0))
+            # (the list of 2026-12-07, PR 3: what his ring's gathering met, who was sent and where they are, and the crowd's and square's
+            # significance (F25b: his ring stood empty with no place and no way refused))
+            if on_s in (3.0, 20.0, 45.0, 74.0): rings.append(doom24_ring(g, on_s))
+            if doom.get("heckles", 0) - h0 >= 1 and most >= 3: break
+        rings.append(doom24_ring(g, on_s))
+        doom["most_watching"] = most; doom["preaching_s"] = on_s; doom["first_on_s"] = first_on; doom["away_from_middle_cm"] = away
+        doom["rings"] = rings
+        doom["heckles_in_window"] = (doom.get("heckles", 0) - h0) if h0 is not None else 0
         res["doom"] = doom
-        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom["heckles_in_window"] >= 1)
         res["doom_ok"] = doom_ok; ok = ok and doom_ok
-        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring (3 at once) and a heckler")
+        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring (3 at once) and a heckler" + ("" if first_on is not None else ": he never preached in 180 s"))
         shot_ = yield from shot_file19("events24_square"); res["shot_square"] = bool(shot_)
         # ---- the town's containers built with the events off and on
         seed0 = G["gi"].get_editor_property("town_seed")
@@ -18081,6 +18546,305 @@ def step_shoppers24h():
 STEPS.update({"shoppers24": step_shoppers24, "shoppers24h": step_shoppers24h})
 
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 6: the covered wagon
+def w25_v(q, i): return V(float(q[i]), float(q[i + 1]), float(q[i + 2]))
+
+
+def wagon25():
+    """GetWagon25Lines parsed: the count line, and each wagon's body, wheels, horses, driver, lines and boxes (RDList25e.cpp)"""
+    out = {"wagons": {}, "w": {}}
+    for l in G["gen"].get_wagon25_lines():
+        q = str(l).split("|")
+        if q[0] == "wagons":
+            out["wagons"] = {"made": q[1], "cvar": q[2], "want": q[3], "hold": q[4] if len(q) > 4 else "", "carts": q[5] if len(q) > 5 else "", "missing": q[6] if len(q) > 6 else ""}
+            continue
+        if len(q) < 2: continue
+        w = out["w"].setdefault(int(q[1]), {"wheels": {}, "horses": {}, "lines": {}, "boxes": {}})
+        if q[0] == "wagon":
+            w.update({"at": w25_v(q, 2), "yaw": float(q[5]), "steer": float(q[6]), "moving": q[7] == "1", "why": q[8], "moved": float(q[9]), "s": float(q[10]),
+                      "len": float(q[11]), "half_l": float(q[12]), "half_w": float(q[13]), "front": float(q[14]), "pushed": int(q[15]), "min_gap": float(q[16]),
+                      "intruders": int(q[17]), "speed_now": float(q[18]), "steer_max": float(q[19]), "speed": float(q[20])})
+        elif q[0] == "way":
+            w["way"] = w25_v(q, 2); w["way_yaw"] = math.degrees(math.atan2(float(q[6]), float(q[5])))
+        elif q[0] == "wheel":
+            w["wheels"][int(q[2])] = {"bone": q[3], "hub": w25_v(q, 4), "mark": w25_v(q, 7), "radius": float(q[10]), "roll": float(q[11])}
+        elif q[0] == "horse":
+            w["horses"][int(q[2])] = {"at": w25_v(q, 3), "yaw": float(q[6]), "clip": q[7], "t": float(q[8]), "rate": float(q[9]), "back": float(q[10]), "front": float(q[11]),
+                                      "half_w": float(q[12]), "height": float(q[13]), "bit_l": w25_v(q, 14), "collar": w25_v(q, 17)}
+        elif q[0] == "driver":
+            w["driver"] = {"look": q[2], "clip": q[3], "t": float(q[4]), "pelvis": w25_v(q, 5), "fist_l": w25_v(q, 8), "fist_r": w25_v(q, 11), "seat": w25_v(q, 14),
+                           "grip_l": w25_v(q, 17), "grip_r": w25_v(q, 20), "root": w25_v(q, 23), "pelvis_over_seat": float(q[26]), "scale": float(q[27])}
+        elif q[0] == "line":
+            w["lines"][int(q[2])] = {"shown": q[3] == "1", "a": w25_v(q, 4), "b": w25_v(q, 7)}
+        elif q[0] == "box":
+            w["boxes"][int(q[2])] = {"at": w25_v(q, 3), "ext": w25_v(q, 6), "yaw": float(q[9]), "on": q[10] == "1"}
+    return out
+
+
+def w25_d3(a, b): return math.dist((a.x, a.y, a.z), (b.x, b.y, b.z))
+
+
+def w25_local(p, at, yaw):
+    """a point's (along, across) from `at` in a frame turned by yaw (deg)"""
+    yr = math.radians(yaw); dx, dy = p.x - at.x, p.y - at.y
+    return dx * math.cos(yr) + dy * math.sin(yr), -dx * math.sin(yr) + dy * math.cos(yr)
+
+
+def w25_push(start, toward, sec=2.5):
+    """her put at start, pushed every frame toward a point for sec seconds: her places (each frame)"""
+    d = V(toward.x - start.x, toward.y - start.y, 0); n_ = math.hypot(d.x, d.y); d = V(d.x / n_, d.y / n_, 0)
+    put(V(start.x, start.y, 0), yaw=math.degrees(math.atan2(d.y, d.x)), z=start.z); stop21()
+    yield from rwait(0.4)
+    path = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        G["pawn"].add_movement_input(d, 1.0, False); yield
+        path.append(G["pawn"].get_actor_location())
+    stop21()
+    return path
+
+
+def step_wagon25():
+    """the list of 2026-12-07, PR 6: "create a covered wagon model driven by an NPC and pulled by two horses ... created in blender, textured,
+    rigged and animated, then imported into the game. whichever NPC is driving the covered wagon needs to have a sitting animation and one
+    that holds the reins" (wagon25.py, town_work_clips.py's Reins / ReinsDrive, 969 wagon, RDList25e.cpp): Brokenspire's square at 11:00, a
+    wagon forced along the main road and followed. It drives 10 m or more; each wheel's turn, read off its rim's mark against its hub where
+    the mesh's bones stand, comes to the distance its hub went over its radius (within 10 %, forward); the front axle steers (the front hubs'
+    line turned with the reported steer, within 2 degrees, 0.5 degrees or more at some time); two horses walk with it on their walk at its
+    pace (rate x the clip's speed within 15 % of its speed), staying beside it; the driver on ReinsDrive while it moves, her pelvis over the
+    bench's seat (13 cm, within 6) and within 15 cm of it across; no crowd member inside its box (the test's measure and the game's). Held: the
+    driver on Reins, her fists within 5 cm of the clip's designed grips, the reins from her fists (3 cm) to the bits; the horses on an idle;
+    she cannot walk into its body (from either side and from behind) or into either horse (pushed 2.5 s each; a way stopped short by
+    something else, the crowd's members or a stand, is walked again 50 to 80 cm to one side and what stopped her recorded). rd.Wagon25 0: the ox cart
+    again. A picture."""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False; conds = {}
+    WJ = json.load(open(os.path.join(os.path.dirname(OUT), "list25", "wagon25.json"), encoding="utf-8"))
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1); crowd24_cvar("rd.Wagon25", 1)
+        g.hold_wagon25(False)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0); g.set_crowd_setting24(1, False)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        g.rebuild_crowd24()
+        counts = g.get_editor_property("crowd_counts24")
+        res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+        wd = g.get_editor_property("wagon25")
+        res["data"] = {"mesh": str(wd.get_editor_property("mesh").get_name()) if wd.get_editor_property("mesh") else None,
+                       "looks": len(wd.get_editor_property("driver_looks")), "collar_bone": str(wd.get_editor_property("collar_bone")), "bit_bone": str(wd.get_editor_property("bit_bone"))}
+        hd = g.get_editor_property("horse_def"); clip_speed = float(hd.get_editor_property("walk_clip_speed"))
+        made = False
+        for k in range(4):
+            made = bool(g.force_wagon25())
+            if made: break
+            yield from rwait(1.0)
+        res["made"] = made; res["counts"] = wagon25()["wagons"]
+        # ---- followed while it moves (her beside its way, 8 m ahead and 6 m aside: drawn, out of its way)
+        wid = None; first = None; samples = []; hub_prev = {}; ang_prev = {}; ang_sum = {}; hub_dist = {}; py_gap = 1e9; inside = []
+        steer_check = []; horse_rate = []; horse_off = {}; drive = {"n": 0, "clip_ok": 0, "pelvis_dz": [], "pelvis_across": [], "fist_cm": []}
+        t0 = time.time()
+        while made and time.time() - t0 < 45.0:
+            yield from rwait(0.1)
+            W_ = wagon25()["w"]
+            if wid is None and W_: wid = max(W_)
+            w = W_.get(wid)
+            if not w or "at" not in w:
+                if wid is not None and samples: break
+                continue
+            yr = math.radians(w["yaw"])
+            put(V(w["at"].x + math.cos(yr) * 900.0 - math.sin(yr) * 700.0, w["at"].y + math.sin(yr) * 900.0 + math.cos(yr) * 700.0, 0), yaw=w["yaw"] + 140.0, z=w["at"].z); stop21()
+            if first is None: first = w["at"]
+            samples.append({"moved": w["moved"], "steer": w["steer"], "moving": w["moving"]})
+            f = V(math.cos(yr), math.sin(yr), 0)
+            for k, wh in w["wheels"].items():
+                d = V(wh["mark"].x - wh["hub"].x, wh["mark"].y - wh["hub"].y, wh["mark"].z - wh["hub"].z)
+                a = math.atan2(d.x * f.x + d.y * f.y, d.z)
+                if k in ang_prev:
+                    da = (a - ang_prev[k] + math.pi) % (2 * math.pi) - math.pi
+                    ang_sum[k] = ang_sum.get(k, 0.0) + da; hub_dist[k] = hub_dist.get(k, 0.0) + dist2(wh["hub"], hub_prev[k])
+                ang_prev[k] = a; hub_prev[k] = wh["hub"]
+            # (the front axle's turn as its hubs stand: their line against the body's right)
+            if 0 in w["wheels"] and 1 in w["wheels"]:
+                a_, b_ = w["wheels"][0]["hub"], w["wheels"][1]["hub"]
+                ax = math.degrees(math.atan2(b_.y - a_.y, b_.x - a_.x)) - (w["yaw"] + 90.0)
+                ax = (ax + 180.0) % 360.0 - 180.0
+                steer_check.append(round(abs(ax - w["steer"]), 2))
+            for k, h in w["horses"].items():
+                al, ac = w25_local(h["at"], w["at"], w["yaw"])
+                horse_off.setdefault(k, []).append((round(al), round(ac)))
+                if w["moving"] and w["speed_now"] > 30.0: horse_rate.append({"clip": h["clip"], "pace": round(h["rate"] * clip_speed), "speed": round(w["speed"])})
+            dv = w.get("driver")
+            if dv and w["moving"]:
+                drive["n"] += 1; drive["clip_ok"] += "ReinsDrive" in dv["clip"]
+                drive["pelvis_dz"].append(round(dv["pelvis"].z - dv["seat"].z, 1)); drive["pelvis_across"].append(round(dist2(dv["pelvis"], dv["seat"]), 1))
+                drive["fist_cm"].append(round(max(w25_d3(dv["fist_l"], dv["grip_l"]), w25_d3(dv["fist_r"], dv["grip_r"])), 1))
+            # (the crowd against its box: the cart's own box (its middle on the way, the way's yaw, its half length and width))
+            if w["moved"] >= 100.0 and "way" in w:
+                c = {"at": w["way"], "yaw": w["way_yaw"], "half_l": w["half_l"], "half_w": w["half_w"]}
+                for m in crowd24_members() + shop24()["member"]:
+                    if m["fade"] < 0.5 or m.get("hidden"): continue
+                    gp, al, ac = shop24_box_gap(m["at"], c)
+                    py_gap = min(py_gap, gp)
+                    if gp <= 0.0: inside.append({"id": m.get("id"), "along": round(al), "across": round(ac)})
+            if w["moved"] >= 1500.0: break
+        last = (wagon25()["w"]).get(wid, {}) if wid is not None else {}
+        res["moved_cm"] = round(last.get("moved", samples[-1]["moved"] if samples else 0.0))
+        res["wheels"] = {}
+        for k in sorted(ang_sum):
+            R_ = float(WJ["wheels"][("fl", "fr", "rl", "rr")[k]]["radius_cm"]); want = hub_dist[k] / R_
+            res["wheels"][k] = {"turned_rad": round(ang_sum[k], 3), "hub_cm": round(hub_dist[k]), "want_rad": round(want, 3), "off": round(abs(ang_sum[k] - want) / max(want, 1e-3), 3)}
+        res["steer_max"] = round(last.get("steer_max", 0.0), 2); res["steer_vs_hubs_deg_max"] = max(steer_check) if steer_check else None
+        hr = [x for x in horse_rate if x["speed"] > 0]
+        res["horse_pace"] = hr[:4]; res["horse_off"] = {k: (v[0], v[-1]) for k, v in horse_off.items()}
+        drift = {k: max(math.hypot(a[0] - v[0][0], a[1] - v[0][1]) for a in v) for k, v in horse_off.items()}
+        res["horse_drift_cm"] = {k: round(x) for k, x in drift.items()}
+        res["drive"] = {k: (v if not isinstance(v, list) else ([min(v), max(v)] if v else [])) for k, v in drive.items()}
+        res["crowd"] = {"py_min_gap": round(py_gap, 1), "inside": inside[:6], "game_intruders": last.get("intruders"), "game_min_gap": last.get("min_gap"), "pushed": last.get("pushed")}
+        conds["made"] = made
+        conds["drove 10 m"] = res["moved_cm"] >= 1000
+        conds["four wheels read"] = len(res["wheels"]) == 4
+        conds["each wheel turned by its distance over its radius (10 %)"] = bool(res["wheels"]) and all(v["off"] <= 0.10 and v["turned_rad"] > 0 and v["hub_cm"] >= 500 for v in res["wheels"].values())
+        conds["the front axle steered (0.5 deg or more)"] = res["steer_max"] >= 0.5
+        conds["the front hubs' line turned with the steer (2 deg)"] = bool(steer_check) and max(steer_check) <= 2.0
+        conds["two horses"] = len(horse_off) == 2
+        conds["the horses on their walk"] = bool(hr) and all("Walk" in x["clip"] for x in hr)
+        conds["the horses at its pace (15 %)"] = bool(hr) and all(abs(x["pace"] - x["speed"]) <= 0.15 * x["speed"] for x in hr)
+        conds["the horses kept beside it (30 cm)"] = len(drift) == 2 and max(drift.values()) <= 30.0
+        conds["the driver driving on ReinsDrive"] = drive["n"] > 0 and drive["clip_ok"] == drive["n"]
+        conds["her pelvis over the seat (13 cm, within 6)"] = bool(drive["pelvis_dz"]) and all(abs(z - 13.3) <= 6.0 for z in drive["pelvis_dz"])
+        conds["her pelvis on the seat (15 cm across)"] = bool(drive["pelvis_across"]) and max(drive["pelvis_across"]) <= 15.0
+        conds["her fists at the lines while driving (12 cm)"] = bool(drive["fist_cm"]) and max(drive["fist_cm"]) <= 12.0
+        conds["no member inside its box (test)"] = not inside and py_gap > 0.0
+        conds["no member inside its box (game)"] = (last.get("intruders") or 0) == 0
+        # ---- held: the idle clips, the fists, the reins, then pushed at
+        g.hold_wagon25(True); yield from rwait(1.5)
+        w = wagon25()["w"].get(wid, {})
+        dv = w.get("driver") or {}
+        held = {"moving": w.get("moving"), "why": w.get("why"), "driver_clip": dv.get("clip"), "horse_clips": [h["clip"] for h in w.get("horses", {}).values()]}
+        if dv:
+            held["fist_l_cm"] = round(w25_d3(dv["fist_l"], dv["grip_l"]), 2); held["fist_r_cm"] = round(w25_d3(dv["fist_r"], dv["grip_r"]), 2)
+            ln = w.get("lines", {})
+            held["reins_from_fists_cm"] = [round(w25_d3(ln[k]["a"], dv["fist_l"] if k < 2 else dv["fist_r"]), 2) for k in range(4) if k in ln]
+            hs = w.get("horses", {})
+            held["rein_to_bit_cm"] = [round(w25_d3(ln[k]["b"], hs[k]["bit_l"]), 2) for k in (0, 1) if k in ln and k in hs]
+            held["reins_shown"] = [ln[k]["shown"] for k in range(4) if k in ln]
+            held["traces_shown"] = [ln[k]["shown"] for k in range(4, 8) if k in ln]
+        res["held"] = held
+        conds["held: it stands"] = w.get("moving") is False
+        conds["held: the driver on Reins"] = "Reins" in str(dv.get("clip")) and "ReinsDrive" not in str(dv.get("clip"))
+        conds["held: the horses off their walk"] = bool(held["horse_clips"]) and all("Walk" not in c for c in held["horse_clips"])
+        conds["held: her fists at the designed grips (5 cm)"] = bool(dv) and held["fist_l_cm"] <= 5.0 and held["fist_r_cm"] <= 5.0
+        conds["held: the reins from her fists (3 cm)"] = bool(held.get("reins_from_fists_cm")) and len(held["reins_from_fists_cm"]) == 4 and max(held["reins_from_fists_cm"]) <= 3.0
+        conds["held: the reins to the bits (3 cm)"] = bool(held.get("rein_to_bit_cm")) and max(held["rein_to_bit_cm"]) <= 3.0
+        conds["held: reins and traces shown"] = bool(held.get("reins_shown")) and all(held["reins_shown"]) and all(held.get("traces_shown", [False]))
+        # ---- pushed at: each side of the body, its back, each horse (her capsule must stay outside what is drawn: the wheels' hubs, the
+        # bed's back, each horse's flank)
+        pushes = {}
+        if w and "at" in w:
+            O, yaw = w["at"], w["yaw"]; yr = math.radians(yaw)
+            fw = V(math.cos(yr), math.sin(yr), 0); rt = V(-math.sin(yr), math.cos(yr), 0)
+            hub_half = max(abs(float(WJ["wheels"][k]["hub"][1])) for k in WJ["wheels"]) + 10.0
+            back = -float(WJ["size_cm"]["min"][0])
+            def P(al, ac): return V(O.x + fw.x * al + rt.x * ac, O.y + fw.y * al + rt.y * ac, O.z)
+            tries = {"right side": (P(0, 380), P(0, 0), "across", hub_half), "left side": (P(0, -380), P(0, 0), "across", hub_half),
+                     "back": (P(-back - 300, 0), P(0, 0), "along", back)}
+            for k, h in w.get("horses", {}).items():
+                hal, hac = w25_local(h["at"], O, yaw); s_ = 1.0 if hac > 0 else -1.0
+                tries[f"horse {k}"] = (P(hal, hac + s_ * 330), P(hal, hac), ("horse", k), h["half_w"])
+            def w25_measure(a, path, kind):
+                if kind == "across": near = min(abs(w25_local(p, O, yaw)[1]) for p in path); return near, abs(w25_local(a, O, yaw)[1]) - near
+                if kind == "along": near = -max(w25_local(p, O, yaw)[0] for p in path); return near, abs(w25_local(a, O, yaw)[0]) - near
+                hh = w["horses"][kind[1]]
+                near = min(abs(w25_local(p, hh["at"], hh["yaw"])[1]) for p in path); return near, 330.0 - near
+
+            def w25_blockers(stop, toward):
+                """what stood in her way where she stopped short: the crowd's members with a capsule within 1.2 m of her, and what a
+                trace of her capsule's width on toward the wagon meets first (R25a: from behind she stopped 2.1 m short of the bed in
+                the square's crowd, with nothing of the wagon there)"""
+                out = {"crowd": [], "trace": None}
+                try:
+                    for m in crowd24_members():
+                        if m["capsule"] >= 0 and dist2(m["at"], stop) < 120.0: out["crowd"].append({"id": m["id"], "cm": round(dist2(m["at"], stop))})
+                except Exception as e: out["crowd_error"] = str(e)
+                try:
+                    a_ = V(stop.x, stop.y, stop.z); b_ = V(toward.x, toward.y, stop.z)
+                    h = unreal.SystemLibrary.capsule_trace_single(G["w"], a_, b_, 34.0, 60.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    t = h.to_tuple() if h else None
+                    if t and t[0]:
+                        c = t[10]; ow = c.get_owner() if c else None
+                        mesh = c.get_editor_property("static_mesh").get_name() if isinstance(c, unreal.StaticMeshComponent) and c.get_editor_property("static_mesh") else (c.get_class().get_name() if c else "-")
+                        out["trace"] = {"cm": round(dist2(t[4], stop)), "what": mesh, "owner": ow.get_name() if ow else "-"}
+                except Exception as e: out["trace_error"] = str(e)
+                return out
+
+            for name, (a, b, kind, edge) in tries.items():
+                # her way into it is walked again a little to one side when something other than it stops her short (a member of the
+                # square's crowd, a stand): she must stop outside it every time, and reach it on one way at least
+                d_ = V(b.x - a.x, b.y - a.y, 0); n_ = math.hypot(d_.x, d_.y) or 1.0; sd = V(-d_.y / n_, d_.x / n_, 0)
+                side = 60.0 if kind == "along" else 80.0 if kind == "across" else 50.0
+                best = None; near_min = None; ways = []
+                for k_, off in enumerate((0.0, side, -side)):
+                    a2 = V(a.x + sd.x * off, a.y + sd.y * off, a.z); b2 = V(b.x + sd.x * off, b.y + sd.y * off, b.z)
+                    path = yield from w25_push(a2, b2)
+                    if not path: ways.append({"off_cm": off, "error": "no path"}); continue
+                    near, travel = w25_measure(a2, path, kind)
+                    way = {"off_cm": off, "nearest_cm": round(near), "walked_cm": round(travel)}
+                    near_min = near if near_min is None else min(near_min, near)
+                    if best is None or travel > best: best = travel
+                    if travel < 120: way["blocked_by"] = w25_blockers(path[-1], b2)
+                    ways.append(way)
+                    if travel >= 120: break
+                if best is None: pushes[name] = {"error": "no path", "ways": ways}; continue
+                pushes[name] = {"nearest_cm": round(near_min), "edge_cm": round(edge), "walked_cm": round(best)}
+                if len(ways) > 1: pushes[name]["ways"] = ways
+        res["pushes"] = pushes
+        for name, p_ in pushes.items():
+            conds[f"she stops outside it: {name}"] = "nearest_cm" in p_ and p_["nearest_cm"] >= p_["edge_cm"] + 10
+            conds[f"she walked up to it: {name}"] = "walked_cm" in p_ and p_["walked_cm"] >= 120
+        conds["pushed at five places"] = len(pushes) == 5
+        # ---- a picture, held, from before it and to its side
+        if w and "at" in w:
+            O = w["at"]; yr = math.radians(w["yaw"])
+            look_at19(V(O.x + math.cos(yr) * 650.0 - math.sin(yr) * 650.0, O.y + math.sin(yr) * 650.0 + math.cos(yr) * 650.0, 0), V(O.x + math.cos(yr) * 150.0, O.y + math.sin(yr) * 150.0, O.z + 120.0), 0.0)
+            stop21(); yield from rwait(1.0)
+            shot_ = yield from shot_file19("wagon25"); res["shot"] = bool(shot_)
+            if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        g.hold_wagon25(False)
+        # ---- rd.Wagon25 0: the ox cart again
+        crowd24_cvar("rd.Wagon25", 0); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(0.5)
+        n0 = len(shop24()["cart"]); cart_made = False
+        for k in range(4):
+            cart_made = bool(g.force_shop_cart24())
+            if cart_made: break
+            yield from rwait(1.0)
+        carts = shop24()["cart"]
+        res["off"] = {"made": cart_made, "animals": [c["animal"] for c in carts], "wagons_after": res["counts"].get("made"), "lines": wagon25()["wagons"]}
+        conds["off: an ox cart made (an animal before it)"] = cart_made and any(c["animal"] != "-" for c in carts)
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res.setdefault("failed", []).append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        crowd24_cvar("rd.Wagon25", 1)
+        try: g.hold_wagon25(False)
+        except Exception: pass
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("wagon25", ok and "error" not in res, **res)
+
+
+STEPS.update({"wagon25": step_wagon25})
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 11: people reacting
 REACT24_STATE = ["on", "barks", "city", "lines_city", "lines_all", "asides", "bumps", "mutters", "mutters_shown", "pairs", "pair_lines", "barks_shown",
                  "barks_voiced", "barks_silent", "kids", "kids_made", "kid_chases", "kid_chase_her", "kid_run_off", "heads_now", "armed", "folk_near",
@@ -18511,9 +19275,172 @@ def step_react24h():
 
 STEPS.update({"react24": step_react24, "react24h": step_react24h})
 
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 1: the profile
+PERF25_HIDE_KEYS = ("mask", "people", "hidden", "drawn", "ticking", "tagged", "comps_off", "crowd_off", "crowd_ticking")
+PERF25_PASSES = ("upscaler", "hair_skin", "skinning", "shadows", "lumen", "translucency", "base_nanite", "lights", "fog_sky", "post")
+
+
+def perf25_lines(path):
+    """a profile's lines: cpu25|, gpu25| and gpu25raw| keys of its one place, numbers where they read as numbers"""
+    out = {"cpu25": {}, "gpu25": {}, "gpu25raw": {}}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            p = line.rstrip("\n").split("|")
+            if len(p) >= 6 and p[0] in out:
+                v = "|".join(p[5:])
+                try: v = float(v)
+                except ValueError: pass
+                out[p[0]][p[4]] = v
+    return out
+
+
+def perf25_hide():
+    q = str(G["gen"].get_hide25_state()).split("|")
+    out = {}
+    for k, v in zip(PERF25_HIDE_KEYS, q):
+        try: out[k] = int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def step_perf25():
+    """the list of 2026-12-07, PR 1: "profile the game": Brokenspire's square at noon profiled 8 s (the same code as the package's -RDPerf
+    places, RDList25a.cpp): its cpu25 lines (the engine's thread times; the game, render, RHI and workers' threads' busy shares; the cores'
+    loads, one a core; the town's systems on the game thread, the crowd's pass inside its step, the town's tick inside the generator's) and
+    gpu25 lines (the GPU's frame, draw calls, primitives, skeletal meshes drawn; in the editor, a Development build, ProfileGPU's captures:
+    the passes adding up to the queues' totals, the base pass measured, none negative) come out with sane values; rd.Hide25 hides the
+    townsfolk and workers (none drawn, none ticking), freezes the skeletal meshes (the crowd's not ticking), turns the crowd off and puts all
+    back. Each false condition named in "failed" """
+    g = G["gen"]; res = {"failed": []}; failed = res["failed"]; quiet(True)
+    h_was = g.get_town_hour()
+
+    def need(name, cond):
+        if not cond: failed.append(name)
+
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        res["world"] = yield from crowd24_world()
+        need("the town's frame runs", res["world"].get("ok"))
+        g.set_town_hour(12.0)
+        sq = place("square")
+        need("a square to stand in", sq is not None)
+        if sq is not None:
+            put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        yield from rwait(5.0)
+        import tempfile
+        path = os.path.join(tempfile.gettempdir(), f"rd_perf25_{TAG}.txt")
+        if os.path.exists(path): os.remove(path)
+        started = g.start_profile25(path, "square", 8.0)
+        need("the profile started", started)
+        t0 = time.time(); state = ""
+        while started and time.time() - t0 < 120.0:
+            yield from rwait(0.5)
+            state = str(g.get_profile25_state())
+            if state.startswith("done"): break
+        res["state"] = state; res["profile_s"] = round(time.time() - t0, 1)
+        need("the profile finished", state.startswith("done"))
+        L = perf25_lines(path); c = L["cpu25"]; gp = L["gpu25"]
+        res["file"] = path; res["cpu25_n"] = len(c); res["gpu25_n"] = len(gp); res["gpu25raw_n"] = len(L["gpu25raw"])
+        res["cpu25"] = {k: v for k, v in c.items() if not k.startswith("thread:")}
+        res["threads_top"] = {k: v for k, v in c.items() if k.startswith("thread:")}
+        res["gpu25"] = gp
+        res["gpu25raw_top"] = dict(sorted(L["gpu25raw"].items(), key=lambda kv: -kv[1] if isinstance(kv[1], float) else 0)[:12])
+
+        def n(d, k, dflt=-1.0):
+            v = d.get(k)
+            return v if isinstance(v, float) else dflt
+
+        # ---- the CPU
+        need("cpu25 lines", len(c) >= 30)
+        need("frames counted", n(c, "frames") >= 20)
+        game = n(c, "game_ms")
+        need("the game thread's time", 0.0 < game < 1000.0)
+        # (GRenderThreadTime is set once per Slate window presented, timed from the previous present (SlateRHIRenderer.cpp's
+        # PresentWindow_RenderThread): in the editor several windows present each frame and it holds the last one's sliver (r25: 0.000 ms
+        # with the render thread 21 % busy). Recorded, not judged here; the render thread is judged by its own CPU time (a packaged game
+        # presents one window: its perf| lines read 9 ms)
+        res["render_ms_editor"] = n(c, "render_ms")
+        need("the render thread's time", 0.0 <= n(c, "render_ms") < 1000.0)
+        need("the render thread busy", n(c, "thread_render") > 0.0)
+        need("the game thread's busy share", 1.0 <= n(c, "thread_game") <= 101.0)
+        need("the render thread's busy share", 0.0 <= n(c, "thread_render") <= 101.0 * 4)
+        need("the task graph's workers found", n(c, "workers_n") >= 1.0)
+        need("the workers' share", 0.0 <= n(c, "workers_busy") <= 101.0 and n(c, "workers_busy") <= n(c, "workers_max") + 0.01)
+        cores = n(c, "cores")
+        need("the process's cores", 0.0 < n(c, "process_cores") <= cores + 0.5)
+        need("the game thread's share of the game", 0.0 < n(c, "game_share") <= 101.0)
+        loads = [float(x) for x in str(c.get("core_load", "")).split(",") if x.strip() not in ("", "unavailable")]
+        res["core_loads"] = loads
+        need("a load for each core", len(loads) == int(cores) and all(0.0 <= x <= 100.0 for x in loads))
+        need("the cores' mean between their least and most", n(c, "core_min") - 0.01 <= n(c, "core_mean") <= n(c, "core_max") + 0.01)
+        need("thread lines", len(res["threads_top"]) >= 3)
+        # ---- the town's systems on the game thread
+        need("the crowd stepped every frame", n(c, "sys:crowd.step:calls") >= 0.9)
+        need("the crowd's step timed", 0.0 < n(c, "sys:crowd.step") < max(game, 0.0) + 0.01)
+        need("the crowd's pass inside its step", 0.0 <= n(c, "sys:crowd.pass") <= n(c, "sys:crowd.step") + 0.01)
+        need("the crowd's bands inside its step", 0.0 <= n(c, "sys:crowd.band") <= n(c, "sys:crowd.step") + 0.01)
+        need("the townsfolk ticked", n(c, "sys:townsfolk:calls") > 0.0)
+        need("the town's tick inside the generator's", 0.0 < n(c, "sys:town.tick") <= n(c, "sys:gen.tick") + 0.01)
+        need("the square's life inside the generator's", 0.0 <= n(c, "sys:square.life") <= n(c, "sys:gen.tick") + 0.01)
+        need("the generator's tick within the game thread", n(c, "sys:gen.tick") < max(game, 0.0) + 0.01)
+        need("no traffic outside Heaven", n(c, "sys:traffic") <= 0.001)
+        # ---- the GPU
+        need("the GPU's frame", 0.0 < n(gp, "frame") < 1000.0)
+        need("draw calls", n(gp, "drawcalls") > 0.0)
+        need("primitives", n(gp, "primitives") > 0.0)
+        need("skeletal meshes drawn of those there", 0.0 < n(gp, "skel_drawn") <= n(gp, "skel_total"))
+        caps = n(gp, "captures", 0.0)
+        res["captures"] = caps
+        # (the editor is a Development build: ProfileGPU is there)
+        need("ProfileGPU captures in the editor", caps >= 1.0)
+        if caps >= 1.0:
+            tot = n(gp, "total_graphics", 0.0) + n(gp, "total_compute", 0.0)
+            parts = sum(n(gp, k, 0.0) for k in PERF25_PASSES) + n(gp, "other", 0.0)
+            res["passes_sum"] = round(parts, 3); res["queues_total"] = round(tot, 3)
+            need("the graphics queue's total", 0.0 < n(gp, "total_graphics") < 1000.0)
+            need("the passes add up to the queues", abs(parts - tot) <= 0.02 * tot + 0.05)
+            need("the base pass measured", n(gp, "base_nanite") > 0.0)
+            need("no pass negative", all(n(gp, k, 0.0) >= -0.01 for k in PERF25_PASSES))
+            need("the tree's nodes kept", len(L["gpu25raw"]) >= 5)
+        # ---- who is drawn (rd.Hide25)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 3"); yield from rwait(1.5)
+        h3 = perf25_hide(); res["hide_people"] = h3
+        need("people in the town", h3.get("people", 0) > 0)
+        need("the townsfolk and workers hidden", h3.get("hidden") == h3.get("people"))
+        need("none of them drawn", h3.get("drawn") == 0)
+        need("none of them ticking", h3.get("ticking") == 0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 8"); yield from rwait(1.5)
+        h8 = perf25_hide(); res["hide_anim"] = h8
+        need("the people shown again", h8.get("tagged") == 0 and h8.get("drawn", 0) > 0)
+        need("the people ticking again", h8.get("ticking", 0) > 0)
+        need("the skeletal meshes frozen", h8.get("comps_off", 0) > 0 and h8.get("crowd_ticking", -1) == 0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 4"); yield from rwait(1.5)
+        h4 = perf25_hide(); cs = crowd24_state(); res["hide_crowd"] = {"state": h4, "crowd_count": cs.get("count"), "crowd_why": cs.get("why")}
+        need("the crowd off", h4.get("crowd_off") == 1 and not cs.get("count"))
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 0"); yield from rwait(1.5)
+        h0 = perf25_hide(); res["hide_none"] = h0
+        need("all put back", h0.get("crowd_off") == 0 and h0.get("tagged") == 0 and h0.get("comps_off") == 0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Hide25 0")
+        g.set_town_hour(h_was)
+        quiet(False)
+    step_result("perf25", "error" not in res and not res["failed"], **res)
+
+
+STEPS.update({"perf25": step_perf25})
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 2: animation and mesh settings
 ANIM25_STATE = ["budget", "budget_enabled", "budget_ms", "view_quality", "uro", "uro_dist", "fixed", "npc_shadow_m", "contact", "sun_contact",
-                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m"]
+                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m", "grown"]
 ANIM25_BUDGET_MS = {0: 0.75, 1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0}          # (Config/DefaultScalability.ini's ViewDistanceQuality groups)
 
 
@@ -18535,7 +19462,13 @@ def anim25_lines():
                     "uro_thr": [float(x) for x in q[11].split(",")] if q[11] != "-" else [], "ticking": q[12] == "1", "interval": float(q[13]),
                     "drawn": q[14] == "1", "shadow": q[15] == "1", "contact": q[16] == "1", "fixed": q[17] == "1",
                     "box": [float(q[18]), float(q[19]), float(q[20])], "radius": float(q[21]), "clip": q[22], "sig": float(q[23]), "never": q[24] == "1",
-                    "parts": int(q[25]), "parts_on_box": int(q[26]), "frames": int(q[27]), "updates": int(q[28]), "vis_tick": int(q[29]), "hidden": q[30] == "1"})
+                    "parts": int(q[25]), "parts_on_box": int(q[26]), "frames": int(q[27]), "updates": int(q[28]), "vis_tick": int(q[29]), "hidden": q[30] == "1",
+                    "comp": q[31] if len(q) > 31 else q[1]})
+        # (R25b: the renderer's distance factor, ours (rd.UROOwn25), the one URO read; its recently rendered flag; seconds since drawn on screen
+        # and drawn at all; its actor's tick interval and tick)
+        if len(q) >= 40:
+            out[-1].update({"mdf_engine": float(q[32]), "mdf_own": float(q[33]), "mdf": float(q[34]), "recent": q[35] == "1",
+                            "screen_age": float(q[36]), "render_age": float(q[37]), "actor_interval": float(q[38]), "actor_tick": q[39] == "1"})
     return out
 
 
@@ -18543,11 +19476,18 @@ def anim25_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{
 
 
 def anim25_probe(sec):
-    """each body's clip time read every frame for sec seconds of real time: the frames it was drawn and those its clip moved on"""
-    g = G["gen"]; g.arm_anim_probe25(True)
+    """each body's clip time read every frame for sec seconds of real time: the frames it was drawn and those its clip moved on; each line's
+    "dist0" its distance at the start (t25a's Heaven: a member that walked in from past 15 m read 0.7, its rate still the far one's for part
+    of the probe)"""
+    # (y25a: keyed by the component's name alone, every townsperson's body is "Body" (its default subobject): each took the last one's start
+    # distance, a far one, and no townsperson was ever near at both ends. Keyed by its owner and its name)
+    g = G["gen"]; d0 = {(m["owner"], m["comp"]): m["dist"] for m in anim25_lines()}
+    g.arm_anim_probe25(True)
     yield from rwait(sec)
     g.arm_anim_probe25(False)
-    return anim25_lines()
+    L = anim25_lines()
+    for m in L: m["dist0"] = d0.get((m["owner"], m["comp"]), m["dist"])
+    return L
 
 
 def anim25_ratio(m): return m["updates"] / m["frames"] if m["frames"] > 0 else None
@@ -18560,9 +19500,23 @@ def anim25_median(xs):
 
 def anim25_rates(L, near_cm, far_cm, kinds):
     """the update rate measured (clip moved on / frames drawn) of the bodies drawn 20 frames or more, near and far"""
-    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 20 and m["dist"] < near_cm and not m["hidden"]]
-    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 20 and m["dist"] > far_cm and not m["hidden"]]
-    return {"near_n": len(near), "far_n": len(far),
+    # (r25b: the editor's play ran near 7 frames a second: 20 drawn frames in a 6 s probe was more than most bodies had)
+    # (near and far both at the probe's start and its end)
+    near = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and max(m["dist"], m.get("dist0", m["dist"])) < near_cm and not m["hidden"]]
+    far = [m for m in L if m["kind"] in kinds and m["frames"] >= 12 and min(m["dist"], m.get("dist0", m["dist"])) > far_cm and not m["hidden"]]
+    # (why a body under near_cm at the probe's end was left out of the near set)
+    why = []
+    for m in L:
+        if m["kind"] not in kinds or m["dist"] >= near_cm or m in near: continue
+        why.append({"owner": m["owner"], "dist": round(m["dist"]), "dist0": round(m.get("dist0", m["dist"])), "frames": m["frames"], "hidden": m["hidden"],
+                    "why": "hidden" if m["hidden"] else "drawn under 12 frames" if m["frames"] < 12 else "not near at the start"})
+    # (R25b: one near townsperson at 0.217 with URO's rate 4, the others' numbers not kept: each near body's own, the slowest first)
+    det = sorted(({"owner": m["owner"], "dist": round(m["dist"]), "dist0": round(m.get("dist0", m["dist"])), "frames": m["frames"], "updates": m["updates"],
+                   "ratio": round(anim25_ratio(m), 3), "rate": m["rate"], "driven": m["driven"], "uro": m["uro"], "uro_rate": m["uro_rate"], "uro_eval": m["uro_eval"],
+                   "interval": m["interval"], "ticking": m["ticking"], "never": m["never"],
+                   **{k: m[k] for k in ("mdf_engine", "mdf_own", "mdf", "recent", "screen_age", "render_age", "actor_interval", "actor_tick") if k in m}}
+                  for m in near), key=lambda d: d["ratio"])
+    return {"near_left_out": why[:8], "near_detail": det[:8], "near_n": len(near), "far_n": len(far),
             "near_min": round(min((anim25_ratio(m) for m in near), default=-1.0), 3), "near_median": anim25_median([anim25_ratio(m) for m in near]),
             "far_median": anim25_median([anim25_ratio(m) for m in far]), "far_slowed": sum(1 for m in far if anim25_ratio(m) < 0.75),
             "near_rates": sorted({m["rate"] for m in near}), "far_rates": sorted({m["rate"] for m in far}),
@@ -18599,7 +19553,7 @@ def anim25_inside(c, bones=("head", "hand_l", "hand_r", "foot_l", "foot_r")):
 def anim25_core(res, heaven):
     """the checks a city's square shares (see step_anim25); res filled in place, its false conditions in res["failed"]"""
     g = G["gen"]
-    for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.Crowd24", 1), ("rd.React24", 1)):
+    for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.UROOwn25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.Crowd24", 1), ("rd.React24", 1)):
         anim25_cv(k, v)
     g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False)
     sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
@@ -18640,11 +19594,11 @@ def anim25_core(res, heaven):
     ms_was = st.get("budget_ms") or 1.0
     anim25_cv("a.Budget.BudgetMs", 0.1); yield from rwait(2.0)
     try:
-        Lb = yield from anim25_probe(6.0)
+        Lb = yield from anim25_probe(8.0)
     finally:
         anim25_cv("a.Budget.BudgetMs", ms_was)
     rb = anim25_rates(Lb, 1400.0, 2500.0, (0, 1)); res["budget_rates"] = rb
-    near_never = [m for m in Lb if m["kind"] in (0, 1) and m["dist"] < 1400.0]
+    near_never = [m for m in Lb if m["kind"] in (0, 1) and max(m["dist"], m.get("dist0", m["dist"])) < 1400.0]
     cond(res, "budget_rates", {"near_read": rb["near_n"] > 0, "far_read": rb["far_n"] > 0, "near_full_rate": rb["near_n"] > 0 and rb["near_min"] >= 0.85,
                                "near_never_skipped": near_never != [] and all(m["never"] for m in near_never), "far_slower": rb["far_slowed"] > 0,
                                "far_below_near": rb["far_median"] is not None and rb["near_median"] is not None and rb["far_median"] < rb["near_median"] - 0.1})
@@ -18656,18 +19610,52 @@ def anim25_core(res, heaven):
     cond(res, "bands_budget", {"middle_no_interval": cb_["middle"] == cb_["middle_interval_0"], "far_frozen": cb_["far"] == cb_["far_frozen"]})
     # ---- 5. the budget off: URO with our distance factors; the townsfolk near at full rate, far slower; the crowd's middle band its own interval again
     anim25_cv("rd.AnimBudget25", 0); g.apply_anim25(); yield from rwait(2.0); g.apply_anim25(); yield from rwait(1.0)
-    Lu = yield from anim25_probe(6.0)
-    want_thr = [round(2 * 0.889 * 100.0 / (15.0 * 100.0 * f), 3) for f in (1, 2, 4)]
+    Lu = yield from anim25_probe(8.0)
+    # (URO compares the screen radius squared (MaxDistanceFactor): (0.889 * 100 / d)^2)
+    want_thr = [(0.889 * 100.0 / (15.0 * 100.0 * f)) ** 2 for f in (1, 2, 4)]
     folk_u = [m for m in Lu if m["kind"] == 1]
     ru = anim25_rates(Lu, 1400.0, 2500.0, (1,)); res["uro_rates"] = ru
+    # (w25a: from the square's corner no townsperson stood within 14 m at both ends of the probe (near_n 0 in both cities): the near set is
+    # read again from 5 m before the workers (standing at their places of work), one after another until a probe has some near)
+    if ru["near_n"] == 0:
+        tried = []
+        ws = [w for w in g.get_work24_people() if w]
+        her0 = G["pawn"].get_actor_location()
+        ws.sort(key=lambda w: dist2(w.get_actor_location(), her0))
+        for w in ws[:4]:
+            at = w.get_actor_location()
+            stand = None
+            for k in range(8):
+                a_ = math.radians(k * 45.0); q_ = V(at.x + math.cos(a_) * 500.0, at.y + math.sin(a_) * 500.0, 0)
+                if hit_of24(V(q_.x, q_.y, at.z + 120.0), V(at.x, at.y, at.z + 120.0)) is None: stand = q_; break
+            if stand is None: tried.append({"worker": w.get_name(), "why": "no clear stand"}); continue
+            look_at19(stand, at, -8.0); stop21(); yield from rwait(1.5)
+            Ln = yield from anim25_probe(8.0)
+            rn = anim25_rates(Ln, 1400.0, 1e9, (1,))
+            tried.append({"worker": w.get_name(), "near_n": rn["near_n"], "near_min": rn["near_min"], "near_uro_rates": rn["near_uro_rates"], "left_out": rn["near_left_out"]})
+            if rn["near_n"] > 0:
+                ru = dict(ru); ru.update({k: rn[k] for k in ("near_n", "near_min", "near_median", "near_rates", "near_uro_rates", "near_detail")}); res["uro_rates"] = ru
+                break
+        res["uro_near_from_workers"] = tried
+    # (R25b: a near townsperson read 0.217 at URO's rate 4: the renderer's factor is written only in a frame whose main view draws the body and
+    # held otherwise. The same place measured with the renderer's factor (rd.UROOwn25 0), as before: the case the fix is for, said, not a condition)
+    anim25_cv("rd.UROOwn25", 0)
+    try:
+        yield from rwait(1.0)
+        Le = yield from anim25_probe(8.0)
+        re_ = anim25_rates(Le, 1400.0, 2500.0, (1,))
+        res["uro_rates_engine_factor"] = {k: re_[k] for k in ("near_n", "near_min", "near_median", "near_uro_rates", "near_detail", "far_n", "far_median", "far_uro_rates")}
+    finally:
+        anim25_cv("rd.UROOwn25", 1)
+    yield from rwait(1.0)
     M = crowd24_members()
     mid = [m for m in M if m["band"] == 1]
     res["uro"] = {"driven": sum(1 for m in Lu if m["driven"]), "folk_uro_on": sum(1 for m in folk_u if m["uro"]), "folk": len(folk_u),
-                  "thresholds_seen": sorted({tuple(round(x, 3) for x in m["uro_thr"]) for m in folk_u})[:3], "want": want_thr,
+                  "thresholds_seen": sorted({tuple(round(x, 7) for x in m["uro_thr"]) for m in folk_u})[:3], "want": [round(x, 7) for x in want_thr],
                   "crowd_middle": len(mid), "crowd_middle_interval": sum(1 for m in mid if m["interval"] > 0.03)}
     u = res["uro"]
     cond(res, "uro", {"none_driven": u["driven"] == 0, "folk_uro_on": u["folk"] > 0 and u["folk_uro_on"] == u["folk"],
-                      "folk_thresholds_ours": folk_u != [] and all([round(x, 3) for x in m["uro_thr"]] == want_thr for m in folk_u if m["uro_thr"]),
+                      "folk_thresholds_ours": folk_u != [] and all(len(m["uro_thr"]) == 3 and all(abs(a - b) <= 0.01 * b for a, b in zip(m["uro_thr"], want_thr)) for m in folk_u if m["uro_thr"]),
                       "near_full_rate": ru["near_n"] > 0 and ru["near_min"] >= 0.85,
                       "far_slower": ru["far_n"] == 0 or ru["far_slowed"] > 0, "far_read": ru["far_n"] > 0,
                       "crowd_middle_own_interval": u["crowd_middle"] == u["crowd_middle_interval"]})
@@ -18691,7 +19679,7 @@ def anim25_core(res, heaven):
     n_off = sum(1 for m in anim25_lines() if m["fixed"])
     anim25_cv("rd.FixedBounds25", 1); g.apply_anim25(); yield from rwait(0.5)
     n_on = sum(1 for m in anim25_lines() if m["fixed"])
-    res["fixed"] = {"boxes": st.get("boxes"), "bodies": len(L), "on_box": len(fixed), "outside": outside[:8], "outside_n": len(outside), "off": n_off, "on_again": n_on,
+    res["fixed"] = {"grown_in_play": anim25_state().get("grown"), "boxes": st.get("boxes"), "bodies": len(L), "on_box": len(fixed), "outside": outside[:8], "outside_n": len(outside), "off": n_off, "on_again": n_on,
                     "parts_on_box": sum(m["parts_on_box"] for m in fixed), "parts": sum(m["parts"] for m in fixed),
                     "box_sizes_sample": [m["box"] for m in fixed[:4]]}
     fx = res["fixed"]
@@ -18705,11 +19693,13 @@ def anim25_core(res, heaven):
     res["shadows"] = {"near": len(near_), "near_cast": sum(1 for m in near_ if m["shadow"]), "near_contact": sum(1 for m in near_ if m["contact"]),
                       "far": len(far_s), "far_cast": sum(1 for m in far_s if m["shadow"]), "crowd_shadows": crowd24_state().get("shadows")}
     anim25_cv("rd.NpcShadow25", 0); g.apply_anim25(); yield from rwait(0.5)
-    res["shadows"]["far_cast_with_0"] = sum(1 for m in anim25_lines() if m["kind"] == 1 and m["dist"] > 2800.0 and m["shadow"])
+    # (r25b: counted over the hidden too (140 against 40): the same set as "far")
+    w0 = [m for m in anim25_lines() if m["kind"] == 1 and not m["hidden"] and m["dist"] > 2800.0]
+    res["shadows"]["far_with_0"] = len(w0); res["shadows"]["far_cast_with_0"] = sum(1 for m in w0 if m["shadow"])
     anim25_cv("rd.NpcShadow25", 25); g.apply_anim25(); yield from rwait(0.5)
     sh = res["shadows"]
     cond(res, "shadows", {"near_read": sh["near"] > 0, "far_read": sh["far"] > 0, "near_cast": sh["near"] == sh["near_cast"], "near_contact": sh["near"] == sh["near_contact"],
-                          "far_none": sh["far_cast"] == 0, "switch_back": sh["far"] == 0 or sh["far_cast_with_0"] == sh["far"],
+                          "far_none": sh["far_cast"] == 0, "switch_back": sh["far_with_0"] == 0 or sh["far_cast_with_0"] == sh["far_with_0"],
                           "crowd_10": (sh["crowd_shadows"] or 0) <= 10})
     # ---- 8. no head turn or fade broke: armed 3 m from the most crowded spot, the members drawn within 6 m turn their heads (read off their
     # pose); the crowd made again fades in (a fade between 0 and 1 seen) and every steady member back in its own materials
@@ -18763,7 +19753,7 @@ def anim25_step(name, city):
         ok = False
     finally:
         g = G["gen"]
-        for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.React24Armed", -1)):
+        for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.UROOwn25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.React24Armed", -1)):
             anim25_cv(k, v)
         try:
             g.arm_anim_probe25(False); g.apply_anim25()
@@ -18776,6 +19766,2233 @@ def anim25_step(name, city):
 
 
 STEPS.update({"anim25": lambda: anim25_step("anim25", "Brokenspire"), "anim25h": lambda: anim25_step("anim25h", "Heaven")})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 8: Heaven's towers
+KIND25 = {1: "lobby", 2: "office", 3: "cubicles", 4: "meeting", 5: "bathroom", 6: "closet", 7: "cafeteria", 8: "datacentre", 9: "executive", 10: "boardroom",
+          11: "reception", 12: "break"}
+DIR25 = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+LIGHT25 = 0.15          # (rd.TowerLight25's default: RDList25f.cpp)
+
+
+def tower25():
+    """the tower level's PR 8 lines (GetTower25): its surfaces and lights, offices, meeting rooms, doorways kept, doors, signs, seats, people, lamps"""
+    d = {"surf": None, "light": None, "office": [], "meet": [], "keep": {}, "doors": [], "signs": [], "seats": [], "folk": [], "people": None, "lamps": None, "lampw": []}
+    for l in G["gen"].get_tower25():
+        p = str(l).split("|"); k = p[0]
+        try:
+            if k == "surf25": d["surf"] = p[1:]
+            elif k == "light25": d["light"] = {"cd": float(p[1]), "scale": float(p[2]), "piece": p[3]}
+            elif k == "office25": d["office"].append({"ri": int(p[1]), "floor": int(p[2]), "kind": KIND25.get(int(p[3])), "desks": int(p[4]), "chairs": int(p[5]), "storage": int(p[6]), "stores": p[7]})
+            elif k == "meet25": d["meet"].append({"ri": int(p[1]), "floor": int(p[2]), "kind": KIND25.get(int(p[3])), "piece": p[4], "sc": float(p[5]), "box": [float(x) for x in p[6:10]], "chairs": int(p[10]), "role": p[11]})
+            elif k == "keep25": d["keep"].setdefault(int(p[1]), []).append([float(x) for x in p[2:6]])
+            elif k == "door25":
+                d["doors"].append({"i": int(p[1]), "room": int(p[2]), "floor": int(p[3]), "kind": KIND25.get(int(p[4])), "mid": V(float(p[5]), float(p[6]), float(p[7])),
+                                   "along": V(float(p[8]), float(p[9]), 0), "in": V(float(p[10]), float(p[11]), 0), "glass": p[12] == "1", "alpha": float(p[13]), "yaw": float(p[14]),
+                                   "parts": int(p[15]), "leaf": V(float(p[16]), float(p[17]), float(p[18])), "leaf_ext": [float(p[19]), float(p[20])], "yaw0": float(p[21])})
+            elif k == "sign25": d["signs"].append({"key": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "yaw": float(p[5]), "placed": p[6] == "1", "room": int(p[7])})
+            elif k == "seat25": d["seats"].append({"i": int(p[1]), "floor": int(p[2]), "room": int(p[3]), "kind": KIND25.get(int(p[4])), "at": V(float(p[5]), float(p[6]), float(p[7])), "yaw": float(p[8])})
+            elif k == "folk25": d["folk"].append({"i": int(p[1]), "floor": int(p[2]), "kind": int(p[3]), "def": int(p[4]), "at": V(float(p[5]), float(p[6]), float(p[7])), "yaw": float(p[8]),
+                                                  "clip": p[9], "walking": p[10] == "1", "seat": int(p[11]), "pelvis": float(p[12]), "playing": p[13] == "1", "name": p[14]})
+            elif k == "people25": d["people"] = {"floor": int(p[1]), "day": p[2] == "1", "n": int(p[3]), "sit": int(p[4]), "work": int(p[5]), "walk": int(p[6]), "talk": int(p[7]), "hour": float(p[8]), "defs": int(p[9]), "mode": int(p[10])}
+            elif k == "lamps25": d["lamps"] = {"n": int(p[1]), "with": int(p[2]), "over3": int(p[3]), "max": float(p[4]), "min": float(p[5])}
+            elif k == "lamp25": d["lampw"].append(p[1:])
+            elif k == "doors25": d["doors_n"] = int(p[1])
+            elif k == "seats25": d["seats_n"] = int(p[1]); d["folk_defs"] = int(p[2])
+        except Exception as e_:
+            d.setdefault("bad", []).append(f"{l} ({e_})")
+    return d
+
+
+def lamps25(lines):
+    out = {"worst": []}
+    for l in lines:
+        p = str(l).split("|")
+        if p[0] == "lamps25": out.update({"n": int(p[1]), "with": int(p[2]), "over3": int(p[3]), "max": float(p[4]), "min": float(p[5])})
+        elif p[0] == "lamp25": out["worst"].append(p[1:])
+    out["worst"] = out["worst"][:5]
+    return out
+
+
+def con25(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+
+
+def seed_for25(design, n=300):
+    """a seed of a tower design (the most floors of the first n seeds GetTowerDesigns22 lists): RebuildTower25's; (seed, floors) or None"""
+    best = None
+    for l in G["gen"].get_tower_designs22(n):
+        p = str(l).split("|")
+        if p[0] == "seed" and int(p[2]) == design and (best is None or int(p[3]) > best[1]): best = (int(p[1]), int(p[3]))
+    return best
+
+
+def tower25_in():
+    """in a tower (tower24_in), tried again once when the trip did not land in the tower level (r25f: the first try, straight after Heaven was
+    built again twice, left her in brokenspire and the tower's lines were empty)"""
+    door = None
+    for attempt in range(2):
+        door = yield from tower24_in()
+        refresh()
+        if "heaven_tower" in G["w"].get_path_name() and tower24().get("tower"): return door
+        G.pop("t24_door", None); yield from rwait(3.0)
+    raise RuntimeError("not in the tower level after two tries: " + G["w"].get_path_name())
+
+
+def rebuild25(seed=0):
+    """the tower built again (with a seed: that tower's design); her kept; its people laid on the next tick"""
+    ok = G["gen"].rebuild_tower25(int(seed)); yield from wait(1.5)
+    return bool(ok)
+
+
+def project25(at, half=(0.03, 0.04)):
+    """a box (shares of the picture) round where a point projects, or None when it is off the picture"""
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], at, False)
+    ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+    if not ok_ or sp is None or vp.x < 2: return None
+    u, v = sp.x / vp.x, sp.y / vp.y
+    if not (0.02 < u < 0.98 and 0.02 < v < 0.98): return None
+    return (max(u - half[0], 0.0), max(v - half[1], 0.0), min(u + half[0], 1.0), min(v + half[1], 1.0))
+
+
+def corridor25(r, t):
+    """a tower room's doorway cell (inside), the open cell before it (outside) and its way out"""
+    dx, dy = DIR25[max(0, min(3, r["way"]))]
+    c = t["cell"]
+    return r["door"], V(r["door"].x + dx * c, r["door"].y + dy * c, 0), V(dx, dy, 0)
+
+
+def step_tower25_look():
+    """the list of 2026-12-07, PR 8, items 1 to 3: "from the first floor up, walls and ceilings look untextured and colourless, and the light is
+    blinding"; "brick walls on the 5th floor"; "lights in mid-air". In Heaven, its buildings' ceiling lights measured against the ceiling face
+    over each (GetHvLamps25: the lowest flat box laid over a lamp's middle) with rd.HangLights25 0 and 1 (the town built again each time). In a
+    tower of a brick design (Loft, forced by its seed), built old (rd.TowerSurf25 0, rd.TowerLight25 1, rd.HangLights25 0, rd.TowerLining25 0) and
+    new: the surfaces laid; the ceiling lights against the ceiling; with the exposure held (r.EyeAdaptationQuality 0), an office on floor 1 pictured
+    from the corridor by a camera of the test's own (three pictures): the clipped share of the room box, the floor's and the far wall's grain where
+    they project; the facade's inside traced 25 cm over every floor from 30 cm inside it (the material met). Ends in the tower level"""
+    res = {"heaven": {}, "tower": {}}; conds = {}; quiet(True)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    cam_on = False
+    try:
+        # ---- Heaven's lamps
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0)
+        for tag, v in (("off", 0), ("on", 1)):
+            con25(f"rd.HangLights25 {v}"); taken = False
+            for attempt in range(4):
+                refresh(); gg = G["gen"]
+                if gg and gg.rebuild_here23(): taken = True; break
+                yield from rwait(4.0)
+            yield from rwait(3.0); refresh(); yield from settle23(); refresh()
+            res["heaven"][tag] = {"rebuilt": taken, **lamps25(G["gen"].get_hv_lamps25())}
+        hv_on, hv_off = res["heaven"]["on"], res["heaven"]["off"]
+        conds["heaven_rebuilt"] = hv_on["rebuilt"] and hv_off["rebuilt"]
+        conds["heaven_lamps_under_ceiling"] = hv_on.get("n", 0) > 0 and hv_on.get("with") == hv_on.get("n") and hv_on.get("over3", 1) == 0
+        conds["heaven_fault_seen_off"] = hv_off.get("over3", 0) > 0
+        # ---- the tower
+        door = yield from tower25_in(); g = G["gen"]
+        res["entered"] = (door or {}).get("name")
+        sd = seed_for25(2)          # (the Loft: brick with punched windows)
+        res["seed"] = sd
+        settings = (("old", {"rd.TowerSurf25": 0, "rd.TowerLight25": 1, "rd.HangLights25": 0, "rd.TowerLining25": 0}),
+                    ("new", {"rd.TowerSurf25": 1, "rd.TowerLight25": LIGHT25, "rd.HangLights25": 1, "rd.TowerLining25": 1}))
+        for tag, cv in settings:
+            for k_, v_ in cv.items(): con25(f"{k_} {v_}")
+            if not (yield from rebuild25(sd[0] if sd else 0)): raise RuntimeError("RebuildTower25 refused (not the tower level?)")
+            g = G["gen"]
+            t = tower24()["tower"]; d = tower25(); H = t["storey"]; C = t["cell"]; hw = t["cells"] * C / 2
+            v = {"design": str(g.get_tower_design22()), "surf": d["surf"], "light": d["light"], "lamps": d["lamps"], "lamp_worst": d["lampw"][:4]}
+            # ---- the facade's inside: traced outward 25 cm over the floor, from 30 cm inside its line, at every other cell of every side
+            mats = {}
+            for k in range(1, t["floors"]):
+                z = k * H + 25.0
+                for s in range(4):
+                    for i in range(1, t["cells"] - 1, 2):
+                        a_ = (i + 0.5) * C - hw
+                        if s == 0: p0, p1 = V(-hw + 30, a_, z), V(-hw - 40, a_, z)
+                        elif s == 1: p0, p1 = V(hw - 30, a_, z), V(hw + 40, a_, z)
+                        elif s == 2: p0, p1 = V(a_, -hw + 30, z), V(a_, -hw - 40, z)
+                        else: p0, p1 = V(a_, hw - 30, z), V(a_, hw + 40, z)
+                        h = unreal.SystemLibrary.line_trace_single(G["w"], p0, p1, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                        h = h.to_tuple() if h else None
+                        if not h or not h[0]: continue
+                        c = h[10]
+                        try: mn = c.get_material(0).get_name() if c and c.get_material(0) else "?"
+                        except Exception: mn = "?"
+                        mats[mn] = mats.get(mn, 0) + 1
+            # (t25e: the traces met furniture too (shelving, chairs, racks: 14 % of them); the share is of the hits on the facade's own materials
+            # (TowerFacadeMats22) and the paint)
+            fac = {m_.get_name() for m_ in g.get_editor_property("tower_facade_mats22") if m_}
+            on_wall = {m_: n_ for m_, n_ in mats.items() if "Paint" in m_ or m_ in fac}
+            v["facade_inside"] = mats; v["facade_mats"] = sorted(fac)
+            v["painted_share"] = round(sum(n_ for m_, n_ in on_wall.items() if "Paint" in m_) / (sum(on_wall.values()) or 1), 3)
+            v["facade_hits"] = sum(on_wall.values())
+            # ---- an office on floor 1 (or the lowest above the lobby), pictured from the corridor before its doorway
+            rooms = [r for r in tower24()["rooms"] if r["floor"] >= 1 and r["kind"] in ("office", "executive")]
+            rooms.sort(key=lambda r_: (r_["floor"], r_["i"]))
+            if rooms:
+                r = rooms[0]; dc, cc, out = corridor25(r, t)
+                z0 = r["floor"] * H
+                mid = V((r["a"].x + r["b"].x) / 2, (r["a"].y + r["b"].y) / 2, z0)
+                put(V(cc.x, cc.y, 0), z=z0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                g.set_tower_doors25(1)
+                cam = V(cc.x + out.x * 60.0, cc.y + out.y * 60.0, z0 + 170.0)
+                yaw = math.degrees(math.atan2(mid.y - cam.y, mid.x - cam.x))
+                g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=-18, yaw=yaw), True); cam_on = True
+                con25("r.EyeAdaptationQuality 0"); yield from rwait(4.0)
+                # (the far wall: the room's side across from its doorway, 150 cm up; the floor 60 cm before the room's middle toward the camera)
+                fx = mid.x - out.x * (abs(r["b"].x - r["a"].x) / 2 + C * 0.5 - 20) if out.x else mid.x
+                fy = mid.y - out.y * (abs(r["b"].y - r["a"].y) / 2 + C * 0.5 - 20) if out.y else mid.y
+                far = V(fx, fy, z0 + 150.0)
+                fl = V(mid.x + out.x * 60.0, mid.y + out.y * 60.0, z0 + 1.0)
+                fb, wb = project25(fl), project25(far)
+                reads = []
+                for n_ in range(3):
+                    p_ = yield from shot_file19(f"tower25_look_{tag}_{n_}")
+                    if not p_: continue
+                    m_ = png_measure(p_, {k_: b_ for k_, b_ in (("floor", fb), ("wall", wb)) if b_})
+                    rd_ = {"pic": os.path.basename(p_), "clipped": png_clip23(p_, box=ROOM23)[0]}
+                    for k_ in ("floor", "wall"):
+                        if k_ in m_: rd_[k_] = m_[k_][0]; rd_[k_ + "_grain"] = round(m_[k_][1] / max(m_[k_][0], 1.0), 4)
+                    reads.append(rd_); yield from rwait(0.5)
+                con25(f"r.EyeAdaptationQuality {ea0}")
+                v.update({"room": {"i": r["i"], "floor": r["floor"], "kind": r["kind"]}, "floor_box": fb, "wall_box": wb, "reads": reads})
+            res["tower"][tag] = v
+        g.set_tower_doors25(-1)
+        old, new = res["tower"].get("old", {}), res["tower"].get("new", {})
+        def avg(v_, k_):
+            xs = [x[k_] for x in v_.get("reads", []) if k_ in x]
+            return sum(xs) / len(xs) if xs else None
+        su = new.get("surf") or []
+        conds["tower_surfaces_laid"] = bool(su) and su[0] == "1" and "missing" not in "|".join(su)
+        conds["tower_light_scaled"] = (new.get("light") or {}).get("scale", 1.0) < 1.0 and (new.get("light") or {}).get("piece") == "Tower.CeilingLight25"
+        ln, lo = new.get("lamps") or {}, old.get("lamps") or {}
+        conds["tower_lamps_under_ceiling"] = ln.get("n", 0) > 0 and ln.get("with") == ln.get("n") and ln.get("over3", 1) == 0
+        # (t25e: the tower's old lamps stood flush already (0.2 to 0.3 cm under their ceiling): the mid-air lamps were Heaven's (1202 of 2769, up
+        # to 330 cm, heaven_fault_seen_off); the tower's old gaps are recorded only)
+        res["tower_lamps_old"] = lo
+        cn, co = avg(new, "clipped"), avg(old, "clipped")
+        conds["clipped_under_2pc"] = cn is not None and cn < 0.02
+        conds["clipped_not_more"] = cn is not None and co is not None and cn <= co + 0.002
+        fgn, fgo, wgn, wgo = avg(new, "floor_grain"), avg(old, "floor_grain"), avg(new, "wall_grain"), avg(old, "wall_grain")
+        conds["floor_textured"] = fgn is not None and fgn >= 0.02 and (fgo is None or fgn > fgo)
+        conds["wall_textured"] = wgn is not None and (wgo is None or wgn > wgo)
+        conds["facade_painted_inside"] = new.get("facade_hits", 0) > 0 and new.get("painted_share", 0) >= 0.99
+        conds["facade_brick_seen_old"] = old.get("facade_hits", 0) > 0 and old.get("painted_share", 1) < 0.5
+        res["measures"] = {"clipped": [cn, co], "floor_grain": [fgn, fgo], "wall_grain": [wgn, wgo]}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        for c_ in ("rd.TowerSurf25 1", f"rd.TowerLight25 {LIGHT25}", "rd.HangLights25 1", "rd.TowerLining25 1", f"r.EyeAdaptationQuality {ea0}"): con25(c_)
+        try:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            G["gen"].set_tower_doors25(-1)
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_look", not res["failed"], **res)
+
+
+def step_tower25_rooms():
+    """items 4 and 5: "the 5th floor's conference room can't be entered: the table blocks the entrance"; "every office has a desk, a chair and
+    storage". A tower of each of the six designs (forced by its seed, RebuildTower25): every meeting room and boardroom its table laid (its box
+    and its chairs off the doorways' cells, GetTower25's meet25 and keep25), every office and executive office a desk, a chair and storage
+    (office25); she walks (her own movement) from the corridor's cell before up to four meeting rooms' doorways (the 5th floor's first) and three
+    offices' into their doorway's cell (within 60 cm), her capsule swept the same way first. Ends in the tower level"""
+    res = {"designs": []}; conds = {}; quiet(True)
+    try:
+        door = yield from tower24_in(); g = G["gen"]
+        g.set_tower_doors25(1)
+        for dz in range(6):
+            sd = seed_for25(dz)
+            if not sd: res["designs"].append({"design": dz, "seed": None}); continue
+            yield from rebuild25(sd[0]); g = G["gen"]
+            t = tower24()["tower"]; d = tower25(); rooms = tower24()["rooms"]
+            meets = [r for r in rooms if r["kind"] in ("meeting", "boardroom")]
+            offices = [r for r in rooms if r["kind"] in ("office", "executive")]
+            m_by = {m["ri"]: m for m in d["meet"]}; o_by = {o["ri"]: o for o in d["office"]}
+            def ov(a, b): return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+            no_table = [r["i"] for r in meets if m_by.get(r["i"], {}).get("piece", "none") == "none"]
+            blocked = [r["i"] for r in meets if r["i"] in m_by and m_by[r["i"]]["piece"] != "none" and any(ov(m_by[r["i"]]["box"], k) for k in d["keep"].get(r["i"], []))]
+            few_chairs = [r["i"] for r in meets if m_by.get(r["i"], {}).get("chairs", 0) < 2]
+            bare = [{"i": r["i"], "floor": r["floor"], **{k: o_by.get(r["i"], {}).get(k, 0) for k in ("desks", "chairs", "storage")}} for r in offices
+                    if not (o_by.get(r["i"], {}).get("desks", 0) >= 1 and o_by.get(r["i"], {}).get("chairs", 0) >= 1 and o_by.get(r["i"], {}).get("storage", 0) >= 1)]
+            # ---- walked in
+            walks = []
+            pick = sorted(meets, key=lambda r_: (r_["floor"] != 5, r_["floor"], r_["i"]))[:4] + sorted(offices, key=lambda r_: (r_["floor"], r_["i"]))[:3]
+            for r in pick:
+                dc, cc, out = corridor25(r, t); z = r["floor"] * t["storey"]
+                put(V(cc.x, cc.y, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=z); stop21(); yield from wait(0.6)
+                sw = sweep24(V(cc.x, cc.y, z + 96.0), V(dc.x, dc.y, z + 96.0))
+                best, zz = yield from walk20(V(dc.x, dc.y, 0), 6.0, 45.0)
+                walks.append({"room": r["i"], "kind": r["kind"], "floor": r["floor"], "swept": sw, "off_cm": round(best), "in": best < 60 and sw is None})
+                stop21()
+            v = {"design": dz, "seed": sd[0], "floors": t["floors"], "meetings": len(meets), "offices": len(offices), "no_table": no_table, "table_on_doorway": blocked,
+                 "few_chairs": few_chairs, "bare_offices": bare[:6], "bare_n": len(bare), "walks": walks,
+                 "tables": sorted({f"{m['piece']}@{m['sc']}" for m in d["meet"]})}
+            v["ok"] = not no_table and not blocked and not few_chairs and not bare and bool(walks) and all(w["in"] for w in walks)
+            res["designs"].append(v)
+            for w in walks:
+                if w["kind"] in ("meeting", "boardroom") and w["floor"] == 5 and w["in"]:
+                    shot(f"tower25_conf5_d{dz}", "1280x720"); yield from rwait(1.2); break
+        for v in res["designs"]: conds[f"design{v['design']}"] = v.get("ok", False) if v.get("seed") else False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_tower_doors25(-1)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_rooms", not res["failed"], **res)
+
+
+def step_tower25_doors():
+    """items 6 to 8 (the doors): the offices, bathrooms, conference rooms, closets, datacentres and break rooms each a door in their doorway
+    (GetTower25's door25), the conference rooms' on the corridor glass with steel bars; up to six doors (an office, a bathroom, a meeting room
+    first) measured: with her a floor away the leaf stands shut across the doorway (its middle within 20 cm of the doorway's), with her 1.4 m
+    before it the leaf swings into the room (its middle 40 cm or more inside) and she walks into the doorway's cell; a floor away again it shuts.
+    Pictures of each near and of a glass and a bathroom door shut. Ends in the tower level"""
+    res = {"doors": []}; conds = {}; quiet(True)
+    try:
+        door = yield from tower24_in(); g = G["gen"]
+        sd = seed_for25(4) or seed_for25(0)          # (the Grid: many meeting rooms)
+        yield from rebuild25(sd[0] if sd else 0); g = G["gen"]
+        g.set_tower_doors25(-1)
+        t = tower24()["tower"]; rooms = tower24()["rooms"]; d = tower25(); H = t["storey"]
+        need = ("office", "executive", "meeting", "boardroom", "bathroom", "closet", "datacentre", "break")
+        by_room = {}
+        for x in d["doors"]: by_room.setdefault(x["room"], []).append(x)
+        missing = [(r["i"], r["kind"], r["floor"]) for r in rooms if r["kind"] in need and not by_room.get(r["i"])]
+        glass_bad = [(r["i"], r["floor"]) for r in rooms if r["kind"] in ("meeting", "boardroom") and by_room.get(r["i"]) and not any(x["glass"] and x["parts"] >= 7 for x in by_room[r["i"]])]
+        res.update({"doors_n": len(d["doors"]), "missing": missing[:10], "missing_n": len(missing), "meeting_without_glass": glass_bad[:10]})
+        conds["every_room_a_door"] = not missing
+        conds["conference_glass_with_bar"] = not glass_bad
+        plan = tower_plan23(); lift = plan.get("lift")
+        picks = []
+        for kind in ("office", "bathroom", "meeting", "closet", "datacentre", "executive"):
+            x = next((x for x in d["doors"] if x["kind"] == kind and 1 <= x["floor"] < t["floors"] - 1), None)
+            if x: picks.append(x)
+        def door_now(i): return next((x for x in tower25()["doors"] if x["i"] == i), None)
+        for x in picks:
+            z = x["floor"] * H; out = V(-x["in"].x, -x["in"].y, 0)
+            v = {"i": x["i"], "kind": x["kind"], "floor": x["floor"], "glass": x["glass"]}
+            # (a floor up, at the lift's door: the door far from her)
+            if lift is not None: put(V(lift.x, lift.y, 0), z=z + H); stop21()
+            yield from wait(3.0)
+            s = door_now(x["i"]); v["shut"] = {"alpha": s["alpha"], "leaf_off_cm": round(dist2(s["leaf"], s["mid"]))}
+            # (1.4 m before it in the corridor, facing it)
+            stand = V(x["mid"].x + out.x * 140.0, x["mid"].y + out.y * 140.0, 0)
+            put(stand, yaw=math.degrees(math.atan2(-out.y, -out.x)), z=z); stop21()
+            yield from wait(2.0)
+            o = door_now(x["i"]); inside = (o["leaf"].x - o["mid"].x) * o["in"].x + (o["leaf"].y - o["mid"].y) * o["in"].y
+            v["open"] = {"alpha": o["alpha"], "leaf_inside_cm": round(inside)}
+            G["pawn"].set_actor_hidden_in_game(True); shot(f"tower25_door_{x['kind']}_open", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+            inner = V(x["mid"].x + x["in"].x * 75.0, x["mid"].y + x["in"].y * 75.0, 0)
+            best, zz = yield from walk20(inner, 6.0, 45.0)
+            v["walked_in_cm"] = round(best); stop21()
+            if lift is not None: put(V(lift.x, lift.y, 0), z=z + H); stop21()
+            yield from wait(3.5)
+            s2 = door_now(x["i"]); v["shut_again"] = {"alpha": s2["alpha"], "leaf_off_cm": round(dist2(s2["leaf"], s2["mid"]))}
+            v["ok"] = (v["shut"]["alpha"] < 0.01 and v["shut"]["leaf_off_cm"] < 20 and v["open"]["alpha"] > 0.99 and v["open"]["leaf_inside_cm"] >= 40
+                       and v["walked_in_cm"] < 60 and v["shut_again"]["alpha"] < 0.01)
+            res["doors"].append(v)
+        # (a shut glass door and a shut bathroom door from the corridor)
+        g.set_tower_doors25(0)
+        for kind in ("meeting", "bathroom"):
+            x = next((x for x in picks if x["kind"] == kind), None)
+            if not x: continue
+            out = V(-x["in"].x, -x["in"].y, 0); z = x["floor"] * H
+            put(V(x["mid"].x + out.x * 220.0, x["mid"].y + out.y * 220.0, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=z); stop21()
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.0)
+            shot(f"tower25_door_{kind}_shut", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+        g.set_tower_doors25(-1)
+        conds["doors_measured"] = len(res["doors"]) >= 3 and all(v["ok"] for v in res["doors"])
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_tower_doors25(-1); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_doors", not res["failed"], **res)
+
+
+def step_tower25_signs():
+    """items 7 to 9 (the signs): in Heaven, every tower's name on a plate over its door (GetTowerNames25: laid, the name its own), up to three
+    measured against their wall (a trace from 3 m out at the plate's height meets the wall within 40 cm behind the plate) and pictured from the
+    street, the plate's box read for its letters (the brightness step in it); in the tower: the bathrooms signed (a floor with one all-gender, with
+    two men and women), every conference room and boardroom signed, the lobby's EXIT (green where it projects in a picture from inside the
+    lobby) and the tower's name in the lobby. Ends in the tower level"""
+    res = {"city": [], "tower": {}}; conds = {}; quiet(True)
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(11.0)
+        names = [str(l).split("|") for l in g.get_tower_names25()]
+        res["names_n"] = len(names)
+        for p in names[:12]:
+            at = V(float(p[4]), float(p[5]), float(p[6])); out = V(float(p[7]), float(p[8]), 0)
+            v = {"bld": int(p[1]), "key": p[2], "laid": p[3] == "1", "name": p[9], "own": p[2] == "NAME_" + p[9].split(" ")[0].upper()}
+            if sum(1 for x in res["city"] if "wall_behind_cm" in x) < 3:
+                a = V(at.x + out.x * 300.0, at.y + out.y * 300.0, at.z + 25.0); b = V(at.x - out.x * 120.0, at.y - out.y * 120.0, at.z + 25.0)
+                h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                h = h.to_tuple() if h else None
+                v["wall_behind_cm"] = round((at.x - h[5].x) * out.x + (at.y - h[5].y) * out.y, 1) if h and h[0] else None
+                # (t25e: through her boom the first plate projected off the picture: a camera of the test's own, 6 m out at the plate's height)
+                put(V(at.x + out.x * 700.0, at.y + out.y * 700.0, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=at.z - 250.0); stop21()
+                G["pawn"].set_actor_hidden_in_game(True)
+                g.set_test_view23(V(at.x + out.x * 600.0, at.y + out.y * 600.0, at.z + 26.0), unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(-out.y, -out.x))), True)
+                yield from rwait(2.0)
+                bx = project25(V(at.x, at.y, at.z + 26.0), (0.06, 0.03))
+                p_ = yield from shot_file19(f"tower25_name_{v['key']}")
+                g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+                G["pawn"].set_actor_hidden_in_game(False)
+                v["plate_box"] = bx
+                if p_ and bx: v["plate"] = png_measure(p_, {"p": bx})["p"]
+                v["ok"] = v["laid"] and v["own"] and v["wall_behind_cm"] is not None and -5 <= v["wall_behind_cm"] <= 40 and (v.get("plate") or (0, 0))[1] >= 8
+            res["city"].append(v)
+        conds["every_tower_named"] = bool(names) and all(v["laid"] and v["own"] for v in res["city"])
+        conds["names_on_their_walls"] = any("ok" in v for v in res["city"]) and all(v.get("ok", True) for v in res["city"])
+        # ---- the tower
+        door = yield from tower24_in(); g = G["gen"]
+        t = tower24()["tower"]; rooms = tower24()["rooms"]; d = tower25(); H = t["storey"]
+        by_room = {}
+        for s in d["signs"]: by_room.setdefault(s["room"], []).append(s)
+        baths = {}
+        for r in rooms:
+            if r["kind"] == "bathroom": baths.setdefault(r["floor"], []).append(r["i"])
+        bad_bath = []
+        for f, ids in baths.items():
+            keys = sorted(s["key"] for i in ids for s in by_room.get(i, []) if s["placed"])
+            want = ["ALLGENDER"] if len(ids) == 1 else ["MEN", "WOMEN"] if len(ids) == 2 else None
+            if (want and keys != want) or len(keys) != len(ids): bad_bath.append({"floor": f, "keys": keys})
+        conf_bad = [r["i"] for r in rooms if r["kind"] in ("meeting", "boardroom") and not any(s["placed"] and (s["key"].startswith("CONF_") or s["key"] == "BOARDROOM") for s in by_room.get(r["i"], []))]
+        ex = [s for s in d["signs"] if s["key"] == "EXIT" and s["placed"]]
+        nm = [s for s in d["signs"] if s["key"].startswith("NAME_") and s["placed"]]
+        res["tower"] = {"signs": len(d["signs"]), "bath_bad": bad_bath[:6], "conf_unsigned": conf_bad[:8], "exit": len(ex), "name": [s["key"] for s in nm], "tower": t["name"]}
+        conds["bathrooms_signed"] = bool(baths) and not bad_bath
+        conds["conference_rooms_signed"] = not conf_bad
+        conds["exit_sign"] = len(ex) >= 1
+        conds["name_in_lobby"] = len(nm) == 1 and nm[0]["key"] == "NAME_" + t["name"].split(" ")[0].upper()
+        # (the EXIT through a camera of the test's own, 4 m inside it looking at it level (r25f: her boom's camera, 6 m in, stood in the core
+        # and the box read the lobby's beige, 169 / 162 / 150), then 60 cm before its outer face looking in; each face's box where it projects)
+        if ex:
+            e = ex[0]["at"]
+            put(V(e.x, e.y + 600.0, 0), yaw=-90.0, z=0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+            for side, cam, yaw in (("in", V(e.x, e.y + 400.0, e.z + 11.0), -90.0), ("out", V(e.x, e.y - 60.0, e.z + 11.0), 90.0)):
+                g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); yield from rwait(2.0)
+                bx = project25(V(e.x, e.y + (1.0 if side == "in" else -4.0), e.z + 11.0), (0.02, 0.02))
+                p_ = yield from shot_file19(f"tower25_exit_{side}")
+                res["tower"][f"exit_{side}_box"] = bx
+                if p_ and bx: res["tower"][f"exit_{side}_rgb"] = png_rgb(p_, {"e": bx})["e"]
+            g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            rgb = res["tower"].get("exit_in_rgb")
+            conds["exit_green_in_picture"] = bool(rgb) and rgb[1] > rgb[0] + 20 and rgb[1] > rgb[2]
+        if nm:
+            n_ = nm[0]["at"]
+            put(V(n_.x, n_.y - 450.0, 0), yaw=90.0, z=0); stop21(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=90.0))
+            yield from rwait(2.0); shot("tower25_lobbyname", "1280x720"); yield from rwait(1.2)
+        G["pawn"].set_actor_hidden_in_game(False)
+        # (a bathroom's door and a conference room's from the corridor)
+        for kind in ("bathroom", "meeting"):
+            r = next((r for r in rooms if r["kind"] == kind and r["floor"] >= 1), None)
+            if not r: continue
+            dc, cc, out = corridor25(r, t)
+            put(V(cc.x + out.x * 60.0, cc.y + out.y * 60.0, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=r["floor"] * H); stop21()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=10, yaw=math.degrees(math.atan2(-out.y, -out.x))))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5); shot(f"tower25_sign_{kind}", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_signs", not res["failed"], **res)
+
+
+def tower25_out():
+    """out of the tower by its lobby's doors (the game's own F), back in Heaven before its door"""
+    d = tower24(); ex = d["exit"]
+    put(V(ex.x, ex.y + 140, 0), yaw=-90.0, z=0); yield from wait(1.0)
+    yield from travel("brokenspire", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+    t0 = time.time()
+    while time.time() - t0 < 90:
+        yield
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if len(st) > 3 and st[1] == "Heaven" and st[2] == "0" and st[3] == "1": break
+    yield from wait(2.0)
+
+
+def step_tower25_lobby():
+    """item 10: "the lobby looks one floor above the street from inside". The tallest tower entered with rd.TowerLobby25 0 (as before) and 1: its
+    window pictures' floors and heights (the lowest picture taken at the lobby with it on: floor 0, its eye 150 to 180 cm over the door's ground;
+    with it off a tower of 6 floors or more took floor 1, the fault seen); in the lobby the picture she sees is the lowest's; a picture out of the
+    lobby's front glass each time. Ends in the tower level"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        for tag, v in (("old", 0), ("new", 1)):
+            if "heaven_tower" in G["w"].get_path_name(): yield from tower25_out()
+            con25(f"rd.TowerLobby25 {v}")
+            door = yield from tower24_in(); g = G["gen"]
+            d = tower24(); t = d["tower"]
+            hw = t["cells"] * t["cell"] / 2
+            put(V(0, -hw + 260, 0), yaw=-90.0, z=0); stop21(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=-90.0)); yield from wait(2.0)
+            here = tower24()["here"]
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.0); shot(f"tower25_lobby_{tag}", "1280x720"); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False)
+            v0 = d["views"][0] if d["views"] else None
+            res[tag] = {"floors": t["floors"], "views": [{"k": x["k"], "floor": x["floor"], "z": round(x["at"].z)} for x in d["views"]], "door_z": round(door["at"].z) if door else None,
+                        "here": here, "eye_over_door": round(v0["at"].z - door["at"].z) if v0 and door else None}
+        o, n = res.get("old", {}), res.get("new", {})
+        conds["lobby_picture_floor0"] = bool(n.get("views")) and n["views"][0]["floor"] == 0
+        conds["lobby_eye_at_street"] = n.get("eye_over_door") is not None and 150 <= n["eye_over_door"] <= 180
+        conds["lobby_sees_lowest"] = n.get("here", {}).get("floor") == 0 and n.get("here", {}).get("view") == 0 and n.get("here", {}).get("view_floor") == 0
+        conds["fault_seen_old"] = o.get("floors", 0) < 6 or (bool(o.get("views")) and o["views"][0]["floor"] >= 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.TowerLobby25 1")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_lobby", not res["failed"], **res)
+
+
+def step_tower25_people():
+    """item 11: "in daytime, NPCs wander the floors, sit at desks and sit in conference rooms, and a few technicians work in the datacentres". In
+    a tower of 6 floors or more (forced by a seed of the Grid, Spire, Curtain... design: one with a datacentre floor), at 11:00: on an office floor
+    people seated at the desks and in a meeting room (each within 70 cm of a chair laid there, its pelvis 25 to 85 cm over the floor, on a seated
+    clip), walkers (moved 80 cm or more in 5 s), a pair talking; on the datacentre floor two technicians or more at work; every body playing its
+    clip. At 23:00 (the hour carried in set and the floor laid again) no walker and no one at a desk but the reception's; rd.TowerPeople25 0: no
+    one. Pictures. Ends in the tower level"""
+    res = {}; conds = {}; quiet(True)
+    gi = G.get("gi")
+    try:
+        door = yield from tower24_in(); g = G["gen"]; gi = G["gi"]
+        con25("rd.TowerPeople25 1")
+        gi.set_editor_property("tower_view_hour24", 11.0)
+        sd = None
+        for dz in (4, 3, 0, 1, 5, 2):
+            s_ = seed_for25(dz)
+            if s_ and s_[1] >= 6: sd = s_; break
+        yield from rebuild25(sd[0] if sd else 0); g = G["gen"]
+        t = tower24()["tower"]; H = t["storey"]; plan = tower_plan23(); lift = plan.get("lift")
+        floors = {}
+        for r in plan["rooms"].values(): floors.setdefault(r["floor"], []).append(r)
+        office = next((f for f, rs in sorted(floors.items()) if any(r["role"] == "reception" for r in rs) and not any(r["kind"] == "datacentre" for r in rs)), None)
+        data = next((f for f, rs in sorted(floors.items()) if any(r["kind"] == "datacentre" for r in rs)), None)
+        res["floors"] = {"office": office, "data": data, "count": t["floors"], "seed": sd}
+        def visit(f):
+            put(V(lift.x, lift.y, 0), z=f * H); stop21(); yield from wait(2.5)
+            return tower25()
+        seated_clips = ("SitTalk", "SitDrink", "Drive")
+        if office is not None and lift is not None:
+            d = yield from visit(office)
+            fk = [x for x in d["folk"] if x["floor"] == office]
+            seats = {s["i"]: s for s in d["seats"]}
+            sit = [x for x in fk if x["kind"] == 1]
+            sit_bad = [x["i"] for x in sit if not (x["clip"] in seated_clips and 25 <= x["pelvis"] <= 85 and x["seat"] in seats and dist2(x["at"], seats[x["seat"]]["at"]) < 70)]
+            meet_sit = [x for x in sit if x["seat"] in seats and seats[x["seat"]]["kind"] in ("meeting", "boardroom")]
+            desk_sit = [x for x in sit if x["seat"] in seats and seats[x["seat"]]["kind"] in ("office", "executive", "cubicles")]
+            walkers = {x["i"]: x["at"] for x in fk if x["kind"] == 3}
+            talk = [x for x in fk if x["kind"] == 4]
+            G["pawn"].set_actor_hidden_in_game(True); shot("tower25_people_office", "1280x720"); yield from rwait(1.2)
+            yield from wait(5.0)
+            d2 = tower25()
+            moved = [x["i"] for x in d2["folk"] if x["kind"] == 3 and x["i"] in walkers and dist2(x["at"], walkers[x["i"]]) >= 80]
+            G["pawn"].set_actor_hidden_in_game(False)
+            res["office"] = {"people": d["people"], "sit": len(sit), "desk_sit": len(desk_sit), "meeting_sit": len(meet_sit), "sit_bad": sit_bad[:8], "walkers": len(walkers), "moved": len(moved),
+                             "talk": len(talk), "not_playing": [x["i"] for x in fk if not x["playing"]][:8], "pelvis": sorted({round(x["pelvis"]) for x in sit})[:12],
+                             "clips": sorted({x["clip"] for x in fk}), "seats_floor": sum(1 for s in d["seats"] if s["floor"] == office), "defs": d.get("folk_defs")}
+            o = res["office"]
+            conds["desks_occupied"] = o["desk_sit"] >= 3
+            conds["meeting_occupied"] = o["meeting_sit"] >= 2
+            conds["sitters_seated"] = o["sit"] > 0 and not o["sit_bad"]
+            conds["walkers_walk"] = o["walkers"] >= 3 and o["moved"] >= 2
+            conds["pair_talks"] = o["talk"] >= 2
+            conds["all_playing"] = not o["not_playing"]
+        else: conds["office_floor_found"] = False
+        if data is not None and lift is not None:
+            d = yield from visit(data)
+            tech = [x for x in d["folk"] if x["floor"] == data and x["kind"] == 2]
+            res["data"] = {"tech": len(tech), "clips": sorted({x["clip"] for x in tech}), "pelvis": sorted({round(x["pelvis"]) for x in tech})}
+            G["pawn"].set_actor_hidden_in_game(True); shot("tower25_people_data", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            conds["technicians"] = len(tech) >= 2 and all(x["playing"] for x in tech)
+        else: conds["datacentre_floor_found"] = False
+        # ---- night, and the switch off
+        if office is not None and lift is not None:
+            yield from visit(office)
+            gi.set_editor_property("tower_view_hour24", 23.0); g.relay_tower_folk25(); yield from wait(1.0)
+            d = tower25(); fk = [x for x in d["folk"] if x["floor"] == office]
+            seats = {s["i"]: s for s in d["seats"]}
+            res["night"] = {"people": d["people"], "walkers": sum(1 for x in fk if x["kind"] == 3), "desk": sum(1 for x in fk if x["kind"] == 1 and seats.get(x["seat"], {}).get("kind") not in ("reception", "lobby"))}
+            conds["night_quiet"] = res["night"]["walkers"] == 0 and res["night"]["desk"] == 0
+            gi.set_editor_property("tower_view_hour24", 11.0)
+            con25("rd.TowerPeople25 0"); yield from wait(1.0)
+            res["off"] = tower25()["people"]
+            conds["switch_off_empties"] = (res["off"] or {}).get("n", 1) == 0
+            con25("rd.TowerPeople25 1"); yield from wait(1.0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.TowerPeople25 1")
+        try:
+            if gi: gi.set_editor_property("tower_view_hour24", 11.0)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_people", not res["failed"], **res)
+
+
+def step_tower25_goto():
+    """item 12: "rd.GoTo brokenspire from inside a tower puts her on the pavement next to that tower". In a tower, rd.GoTo brokenspire with
+    rd.GoTo25 0 (as before) and 1: where she ends up (Brokenspire's square is the wilds' 0, 0) within 120 s, how far from the tower's door,
+    and what the command did (GetGoTo25). With it on she is in Brokenspire (its town built, she within 400 m of its middle); with it off the fault
+    is seen (left by the tower). Ends in Brokenspire: run it last"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        for tag, v in (("old", 0), ("new", 1)):
+            con25(f"rd.GoTo25 {v}")
+            door = yield from tower24_in()
+            dz = door["at"] if door else None
+            yield from travel("brokenspire", lambda: con25("rd.GoTo brokenspire"))
+            t0 = time.time(); st = []
+            while time.time() - t0 < 120:
+                yield
+                st = str(G["gen"].get_wild_town_state()).split("|")
+                if len(st) > 3 and st[1] == "Brokenspire" and st[2] == "0" and st[3] == "1" and time.time() - t0 > 15: break
+            yield from wait(3.0)
+            p = G["pawn"].get_actor_location()
+            res[tag] = {"level": G["w"].get_path_name().split(".")[-1], "town": st[1] if len(st) > 1 else None, "at_m": [round(p.x / 100), round(p.y / 100)],
+                        "from_home_m": round(math.hypot(p.x, p.y) / 100), "from_door_m": round(dist2(p, dz) / 100) if dz else None, "goto": str(G["gen"].get_goto25())}
+        n, o = res.get("new", {}), res.get("old", {})
+        conds["in_brokenspire"] = n.get("town") == "Brokenspire" and n.get("from_home_m", 1e9) <= 400
+        conds["away_from_tower"] = n.get("from_door_m") is None or n["from_door_m"] > 1000
+        conds["fault_seen_old"] = o.get("from_door_m") is not None and o["from_door_m"] < 50
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.GoTo25 1"); quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("tower25_goto", not res["failed"], **res)
+
+
+STEPS.update({"tower25_look": step_tower25_look, "tower25_rooms": step_tower25_rooms, "tower25_doors": step_tower25_doors, "tower25_signs": step_tower25_signs,
+              "tower25_lobby": step_tower25_lobby, "tower25_people": step_tower25_people, "tower25_goto": step_tower25_goto})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 9: Heaven's hotel, roofs, streets and kiosks
+KIOSK25 = ["SPORTS", "OUTDOOR", "SAFETY", "JEWELLER", "PHARMACY", "FOOD", "PRINT", "BOOKS", "HERBS", "HARDWARE", "ELECTRONICS", "NOVELTY"]
+
+
+def hotel25():
+    """GetHotel25 (RD/RDList25g.cpp): the switches, the cores, the hotels' plans, rooms and doorways, the leaves made in play, the rooms' numbers,
+    the roofs' housings and their ways, the kiosks' boards, the stop signs, the hotel's people and every bed in a hotel"""
+    d = {"switches": None, "cores": {}, "hotel": {}, "plans": {}, "storeys": [], "rooms": [], "doors": [], "nums": [], "housing": {}, "hway": {}, "kiosk": [], "stop": [],
+         "folk": [], "beds": []}
+    for l in G["gen"].get_hotel25():
+        p = str(l).split("|"); k = p[0]
+        try:
+            if k == "switches25": d["switches"] = [int(x) for x in p[1:]]
+            elif k == "core25": d["cores"][int(p[1])] = {"kind": p[2], "spiral": p[3] == "1", "storeys": int(p[4])}
+            elif k == "hotel25": d["hotel"][int(p[1])] = {"storeys": int(p[2]), "spiral": p[3] == "1", "leaves": int(p[4]), "town": int(p[5]), "plates": int(p[6]), "baths": int(p[7])}
+            elif k == "hotelplan25": d["plans"][int(p[1])] = {"D": int(p[2]), "W": int(p[3]), "n": int(p[4]), "core": p[5] == "1", "core_a": int(p[6]), "core_b": int(p[7]), "storeys": int(p[8])}
+            elif k == "hstorey25": d["storeys"].append({"bld": int(p[1]), "k": int(p[2]), "rooms": int(p[3]), "doors": int(p[4]), "guests": int(p[5])})
+            elif k == "hroom25":
+                d["rooms"].append({"bld": int(p[1]), "k": int(p[2]), "ra": int(p[3]), "name": p[4], "role": p[5], "mid": V(float(p[6]), float(p[7]), float(p[8])),
+                                   "in": V(float(p[9]), float(p[10]), 0), "town": int(p[11]), "town_leaf": V(float(p[12]), float(p[13]), float(p[14]))})
+            elif k == "door25g":
+                d["doors"].append({"i": int(p[1]), "bld": int(p[2]), "k": int(p[3]), "kind": int(p[4]), "label": p[5], "mid": V(float(p[6]), float(p[7]), float(p[8])),
+                                   "along": V(float(p[9]), float(p[10]), 0), "in": V(float(p[11]), float(p[12]), 0), "w": float(p[13]), "h": float(p[14]), "alpha": float(p[15]),
+                                   "leaf": V(float(p[16]), float(p[17]), float(p[18])), "leaf_ext": [float(p[19]), float(p[20])], "visible": p[21] == "1"})
+            elif k == "num25": d["nums"].append({"bld": int(p[1]), "k": int(p[2]), "room": int(p[3]), "label": p[4], "at": V(float(p[5]), float(p[6]), float(p[7])),
+                                                 "face": V(float(p[8]), float(p[9]), 0), "text": p[10]})
+            elif k == "housing25":
+                d["housing"][int(p[1])] = {"spiral": p[2] == "1", "np": int(p[3]), "nt": int(p[4]), "td": int(p[5]), "door": int(p[6]), "mid": V(float(p[7]), float(p[8]), float(p[9])),
+                                           "in": V(float(p[10]), float(p[11]), 0), "roof": float(p[12]), "slab": float(p[13]), "boxes": int(p[14]), "kind": p[15]}
+            elif k == "hway25": d["hway"].setdefault((int(p[1]), int(p[2])), []).append(V(float(p[4]), float(p[5]), float(p[6])))
+            elif k == "kiosk25": d["kiosk"].append({"at": V(float(p[1]), float(p[2]), 0), "yaw": float(p[3]), "trade": int(p[4]), "key": p[5], "ok": p[6] == "1",
+                                                    "board": V(float(p[7]), float(p[8]), float(p[9])), "top": float(p[10]), "min_x": float(p[11])})
+            elif k == "stop25": d["stop"].append({"at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4])})
+            elif k == "folk25g":
+                d["folk"].append({"i": int(p[1]), "role": p[2], "title": p[3], "home": int(p[4]), "night": int(p[5]), "stall": int(p[6]), "asleep": p[7] == "1", "inbed": p[8] == "1",
+                                  "hidden": p[9] == "1", "fade": p[10] == "1", "state": int(p[11]), "at": V(float(p[12]), float(p[13]), float(p[14])), "hb": int(p[15]), "k": int(p[16]),
+                                  "room": int(p[17]), "hasbed": p[18] == "1", "bed_hb": int(p[19]), "bed_k": int(p[20]), "bed_room": int(p[21]),
+                                  "bed": V(float(p[22]), float(p[23]), float(p[24])), "keeper": p[25] == "1", "away": p[26] == "1"})
+            elif k == "hbed25": d["beds"].append({"i": int(p[1]), "bld": int(p[2]), "made": p[3] == "1", "taken": int(p[4]), "hb": int(p[5]), "k": int(p[6]), "room": int(p[7]),
+                                                  "at": V(float(p[8]), float(p[9]), float(p[10]))})
+        except Exception as e_:
+            d.setdefault("bad", []).append(f"{l} ({e_})")
+    return d
+
+
+def trace25(a, b, complex_=True):
+    """a line trace a to b (complex by default): the hit's point or None"""
+    h = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, complex_, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h = h.to_tuple() if h else None
+    return h[4] if h and h[0] else None
+
+
+def door_test25(dr_i, far, z_floor, inside_cm):
+    """one leaf made in play measured: with her at far, shut across its doorway (the leaf's middle within 20 cm of the doorway's); 1.4 m before
+    it on the doorway's outer side, swung into the room (its middle inside_cm or more in); she walks through to 60 cm inside it"""
+    def now_(i): return next((x for x in hotel25()["doors"] if x["i"] == i), None)
+    x = now_(dr_i)
+    if not x: return {"i": dr_i, "ok": False, "why": "gone"}
+    out = V(-x["in"].x, -x["in"].y, 0)
+    put(V(far.x, far.y, 0), z=far.z); stop21(); yield from wait(3.0)
+    s = now_(dr_i); v = {"i": dr_i, "label": x["label"], "kind": x["kind"], "k": x["k"], "shut": {"alpha": s["alpha"], "leaf_off_cm": round(dist2(s["leaf"], s["mid"]))}}
+    put(V(x["mid"].x + out.x * 140.0, x["mid"].y + out.y * 140.0, 0), yaw=math.degrees(math.atan2(-out.y, -out.x)), z=z_floor); stop21()
+    yield from wait(2.0)
+    o = now_(dr_i); inside = (o["leaf"].x - o["mid"].x) * o["in"].x + (o["leaf"].y - o["mid"].y) * o["in"].y
+    v["open"] = {"alpha": o["alpha"], "leaf_inside_cm": round(inside)}
+    best, zz = yield from walk20(V(x["mid"].x + x["in"].x * 60.0, x["mid"].y + x["in"].y * 60.0, z_floor), 6.0, 40.0)
+    v["walked_in_cm"] = round(best); stop21()
+    v["ok"] = v["shut"]["alpha"] < 0.01 and v["shut"]["leaf_off_cm"] < 20 and v["open"]["alpha"] > 0.99 and v["open"]["leaf_inside_cm"] >= inside_cm and v["walked_in_cm"] < 60
+    return v
+
+
+def step_hotel25():
+    """the list of 2026-12-07, PR 9, items 1 and 3. Item 3: "every hotel room has a door and a room number, the first floor too; every bathroom has
+    a door": in Heaven's hotel, every guest room's and the storage closet's doorway on every storey a leaf (the town's on the ground floor where
+    its plan's edge took one, else one made in play: GetHotel25's hroom25 against door25g), each guest room's number beside its door (its text the
+    room's own, within 1.5 m of its doorway, 150 cm up, facing the hallway) on a plate, every bath enclosure (GetHomes23's encl) a leaf within 2 m;
+    up to four leaves measured (an upper storey's room, the ground floor's if one was made, an upper and a ground bath): shut with her a storey
+    away, swung in as she stands before it, walked through; a number pictured. Item 1: "no sleeping in the hotel's lobby": at 23:00 (from noon)
+    nobody asleep in the hotel's lobby (the ground floor's open room) and no bedroll or bed made in the hotel; the hotel's people asleep in a guest
+    room's bed or faded away (the innkeeper awake), every night keeper whose night home is the hotel in a guest room's bed or gone, every one marked
+    to fade gone (hidden); at 8:00 every one faded back; a picture of the lobby at night"""
+    res = {}; conds = {}; quiet(True); h_was = None
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; h_was = g.get_town_hour(); g.set_town_hour(12.0); yield from rwait(2.0)
+        d = hotel25()
+        res["switches"] = d["switches"]; res["hotels"] = d["hotel"]; res["plans"] = d["plans"]
+        conds["hotel_found"] = bool(d["plans"]) and bool(d["hotel"])
+        if not conds["hotel_found"]: raise RuntimeError("no planned hotel in Heaven")
+        bi = sorted(d["plans"])[0]
+        # ---- every room's doorway a leaf
+        doors = [x for x in d["doors"] if x["bld"] == bi]
+        rooms = [r for r in d["rooms"] if r["bld"] == bi and r["role"] in ("guestroom", "laundry")]
+        def leaf_at(r, kind):
+            return next((x for x in doors if x["kind"] == kind and x["k"] == r["k"] and dist2(x["mid"], r["mid"]) < 25 and abs(x["mid"].z - r["mid"].z) < 60), None)
+        missing = [(r["k"], r["name"]) for r in rooms if r["town"] < 0 and not leaf_at(r, 1)]
+        res["rooms"] = {"n": len(rooms), "by_storey": {str(k): sum(1 for r in rooms if r["k"] == k) for k in sorted({r["k"] for r in rooms})},
+                        "town_leaves": sum(1 for r in rooms if r["town"] >= 0), "made_leaves": sum(1 for r in rooms if r["town"] < 0 and leaf_at(r, 1)), "missing": missing[:10]}
+        conds["every_room_a_door"] = bool(rooms) and not missing and any(r["k"] >= 1 for r in rooms)
+        # ---- every guest room its number
+        nums = [n_ for n_ in d["nums"] if n_["bld"] == bi]
+        no_num = []
+        for r in rooms:
+            if r["role"] != "guestroom": continue
+            want = r["name"].split(" ")[-1]
+            n_ = next((n_ for n_ in nums if n_["k"] == r["k"] and n_["text"] == want and dist2(n_["at"], r["mid"]) < 150 and abs(n_["at"].z - r["mid"].z - 150) < 30), None)
+            faces_hall = n_ is not None and (n_["face"].x * -r["in"].x + n_["face"].y * -r["in"].y) > 0.9
+            if not (n_ and faces_hall): no_num.append((r["k"], r["name"], bool(n_)))
+        plates = ism_instances("SM_HV25_NumberPlate")
+        guestrooms = sum(1 for r in rooms if r["role"] == "guestroom")
+        res["numbers"] = {"n": len(nums), "guestrooms": guestrooms, "missing": no_num[:10], "plates": len(plates), "ground": sum(1 for n_ in nums if n_["k"] == 0)}
+        conds["every_room_a_number"] = guestrooms > 0 and not no_num and len(plates) >= guestrooms
+        # ---- every bath a leaf
+        H = homes23_lines(bi)
+        baths = [e for e in H["encl"] if e["kind"] == "bath"]
+        bath_bad = [(e["k"], e["room"]) for e in baths if not any(x["kind"] == 2 and x["k"] == e["k"] and dist2(x["mid"], e["at"]) < 200 for x in doors)]
+        res["baths"] = {"n": len(baths), "leaves": sum(1 for x in doors if x["kind"] == 2), "missing": bath_bad[:10]}
+        conds["every_bath_a_door"] = bool(baths) and not bath_bad
+        # ---- leaves measured
+        g.set_doors25g(-1)
+        picks = []
+        for kind, upper in ((1, True), (1, False), (2, True), (2, False)):
+            x = next((x for x in doors if x["kind"] == kind and ((x["k"] >= 1) == upper)), None)
+            if x: picks.append(x)
+        meas = []
+        for x in picks:
+            # (away: the same point a storey up or down)
+            far = V(x["mid"].x - x["in"].x * 140.0, x["mid"].y - x["in"].y * 140.0, x["mid"].z + (300.0 if x["k"] == 0 else -300.0))
+            v = yield from door_test25(x["i"], far, x["mid"].z, 40.0 if x["kind"] == 1 else 30.0)
+            meas.append(v)
+        res["measured"] = meas
+        conds["doors_work"] = len(meas) >= 2 and all(v["ok"] for v in meas)
+        # ---- a number pictured, from the hallway 1.2 m off it
+        n_ = next((n_ for n_ in nums if n_["k"] >= 1), None) or (nums[0] if nums else None)
+        if n_:
+            yaw = math.degrees(math.atan2(-n_["face"].y, -n_["face"].x))
+            put(V(n_["at"].x + n_["face"].x * 120.0, n_["at"].y + n_["face"].y * 120.0, 0), yaw=yaw, z=n_["at"].z - 150.0); stop21()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.5)
+            bx = project25(n_["at"], (0.05, 0.05))
+            p_ = yield from shot_file19(f"hotel25_number_{n_['text']}")
+            G["pawn"].set_actor_hidden_in_game(False)
+            if p_ and bx: res["number_plate"] = {"text": n_["text"], "box": png_measure(p_, {"p": bx})["p"]}
+            conds["number_read_in_picture"] = bool(res.get("number_plate")) and res["number_plate"]["box"][1] >= 6
+        # ---- the night
+        g.set_town_hour(23.0); yield from rwait(5.0)
+        n = hotel25()
+        lobby_sleep = [(f["role"], f["title"]) for f in n["folk"] if f["hb"] == bi and f["k"] == 0 and f["room"] == 0 and (f["asleep"] or f["inbed"]) and not f["hidden"]]
+        lobby_bed = [(f["role"], f["title"]) for f in n["folk"] if f["inbed"] and f["bed_hb"] == bi and f["bed_k"] == 0 and f["bed_room"] == 0]
+        made = [(b["i"], b["k"], b["room"]) for b in n["beds"] if b["made"] and (b["bld"] == bi or b["hb"] == bi)]
+        people = [f for f in n["folk"] if f["home"] == bi]
+        bad_people = [(f["role"], f["title"], f["asleep"], f["inbed"], f["hidden"], f["bed_room"]) for f in people
+                      if not (f["role"] == "Innkeeper" and not f["asleep"]) and not (f["inbed"] and f["bed_hb"] == bi and f["bed_room"] > 0) and not f["hidden"]]
+        guests = [f for f in n["folk"] if f["night"] == bi]
+        bad_guests = [(f["role"], f["title"], f["inbed"], f["hidden"], f["bed_room"]) for f in guests if not ((f["inbed"] and f["bed_room"] > 0) or f["hidden"])]
+        faders = [f for f in n["folk"] if f["fade"]]
+        not_gone = [(f["role"], f["title"], f["state"]) for f in faders if not f["hidden"]]
+        res["night"] = {"lobby_asleep": lobby_sleep, "lobby_beds": lobby_bed, "made_beds": made, "hotel_people": len(people), "bad_people": bad_people[:8],
+                        "guests": len(guests), "bad_guests": bad_guests[:8], "faders": len(faders), "fader_roles": sorted({f["role"] for f in faders}), "not_gone": not_gone[:8],
+                        "asleep_in_rooms": sum(1 for f in people + guests if f["inbed"] and f["bed_room"] > 0)}
+        conds["no_lobby_sleeper"] = not lobby_sleep and not lobby_bed
+        conds["no_bedroll_in_hotel"] = not made
+        conds["hotel_people_in_rooms_or_gone"] = not bad_people
+        conds["guests_in_rooms_or_gone"] = not bad_guests
+        conds["faders_gone"] = not not_gone
+        # (the lobby at night, from its door looking in)
+        bb = next((b for b in blds() if b["i"] == bi), None)
+        if bb:
+            look_at19(bb["door"], bb["c"], -10.0); yield from rwait(1.5)
+            shot("hotel25_lobby_night", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        # ---- the morning: every one faded back
+        g.set_town_hour(8.0); yield from rwait(5.0)
+        m = hotel25()
+        back = [(f["role"], f["title"], f["state"]) for f in m["folk"] if f["fade"] and (f["hidden"] or f["state"] != 0)]
+        res["morning"] = {"still_gone": back[:8], "faders": sum(1 for f in m["folk"] if f["fade"])}
+        conds["faders_back"] = not back
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
+            if h_was is not None: G["gen"].set_town_hour(12.0)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("hotel25", not res["failed"], **res)
+
+
+def spiral25_points(bi):
+    pts = []
+    for l in section().get_storeys20():
+        q = str(l).split("|")
+        if q[0] == "spiral25" and int(q[1]) == bi: pts.append({"k": int(q[2]), "i": int(q[3]), "at": V(float(q[4]), float(q[5]), float(q[6]))})
+    return pts
+
+
+def step_stairs25():
+    """item 2: "spiral stairs in the hotel, to save floor space; she must still be able to climb it". The hotel's core a spiral (core25; its plan's
+    core 2 x 2 tiles against the switchback's 3 x 4); she walks (her own movement) from its landing on the ground floor round every turn over each
+    tread's middle (spiral25: 16 a storey, 68 cm from the post) and onto the landing of every floor up to the roof: each point reached within
+    60 cm, her middle 60 to 115 cm over the tread's top; on the roof she stands in its housing (its slab traced over her). Pictures of the
+    spiral from its landing and from the floor above"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0)
+        d = hotel25()
+        sp = [b for b, c in d["cores"].items() if c["spiral"]]
+        res["spiral_cores"] = sp
+        conds["hotel_core_spiral"] = bool(sp)
+        if not sp: raise RuntimeError("no spiral core")
+        bi = sp[0]; pl = d["plans"].get(bi, {})
+        res["plan_core"] = [pl.get("core_a"), pl.get("core_b")]
+        conds["core_two_by_two"] = pl.get("core_a") == 2 and pl.get("core_b") == 2
+        st = storeys20(); rt = st["routes"].get(bi, [])
+        pts = spiral25_points(bi)
+        res["points_n"] = len(pts); res["storeys"] = d["cores"][bi]["storeys"]
+        conds["points_every_storey"] = len(pts) == 17 * d["cores"][bi]["storeys"]
+        # (the flights laid are the wedge treads' mesh (973 spiral's SM_HV25_Spiral2), none of the first mesh's)
+        res["flights_mesh"] = {"Spiral2": len(ism_instances("SM_HV25_Spiral2")), "Spiral_first": len(ism_instances("SM_HV25_Spiral")) - len(ism_instances("SM_HV25_Spiral2"))}
+        conds["wedge_treads_laid"] = res["flights_mesh"]["Spiral2"] >= d["cores"][bi]["storeys"] and res["flights_mesh"]["Spiral_first"] == 0
+        reach = []
+        if len(rt) >= 2 and pts:
+            g.set_doors25g(1)
+            l0 = rt[1]; c0 = pts[0]["at"]
+            put(V(l0.x, l0.y, 0), z=l0.z); stop21(); yield from wait(1.2)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=10, yaw=math.degrees(math.atan2(c0.y - l0.y, c0.x - l0.x))))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot("stairs25_from_landing", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            # (each turn's middle (its 16 points' mean) and its first tread's lower edge: her height is read against the top of the tread under
+            # her, found by her own angle round the post. r25e read it against the point she walked toward, and her overshoot past it within
+            # the 40 cm counted a tread higher as a fault)
+            turns = {}
+            for x in pts:
+                if x["i"] < 16: turns.setdefault(x["k"], []).append(x["at"])
+            def tread_top(k, q):
+                t_ = turns.get(k)
+                if not t_ or len(t_) < 2: return None
+                cx = sum(a.x for a in t_) / len(t_); cy = sum(a.y for a in t_) / len(t_)
+                if math.hypot(q.x - cx, q.y - cy) > 125: return None
+                a0 = math.degrees(math.atan2(t_[0].y - cy, t_[0].x - cx)) - 11.25
+                rel = (math.degrees(math.atan2(q.y - cy, q.x - cx)) - a0) % 360.0
+                rise = t_[1].z - t_[0].z
+                return t_[0].z - rise + (int(rel // 22.5) + 1) * rise
+            for p_ in pts:
+                best, z = yield from walk20(p_["at"], 6.0, 40.0)
+                q_ = G["pawn"].get_actor_location()
+                tt = tread_top(p_["k"], q_) if p_["i"] < 16 else None
+                r_ = {"k": p_["k"], "i": p_["i"], "off_cm": best, "z_over": round(z - (tt if tt is not None else p_["at"].z), 1), "by_angle": tt is not None}
+                # (her capsule's foot is 34 cm wide and a tread 27 cm deep at the walking line: she stands on the tread under her middle or on the
+                # next one up, its edge under her (t25d: 118.5 on the roof's flight, its rise 20.1 cm, one tread up). A fault is two treads or more)
+                t_k = turns.get(p_["k"], [])
+                rise_k = (t_k[1].z - t_k[0].z) if len(t_k) > 1 else 18.75
+                r_["rise"] = round(rise_k, 2)
+                r_["ok"] = best < 60 and 60 < r_["z_over"] < 115 + (rise_k if tt is not None else 0.0)
+                reach.append(r_)
+                if not r_["ok"]: break
+            stop21()
+            q = G["pawn"].get_actor_location()
+            res["her_end"] = [round(q.x), round(q.y), round(q.z)]
+            # (on the roof: in its housing, its slab over her)
+            hz = trace25(V(q.x, q.y, q.z + 60), V(q.x, q.y, q.z + 600), False)
+            hs = d["housing"].get(bi)
+            res["over_her_on_roof"] = round(hz.z - q.z, 1) if hz else None
+            res["housing_slab_over_her"] = round(hs["slab"] - q.z, 1) if hs else None
+            conds["roof_reached_in_housing"] = bool(reach) and reach[-1]["ok"] and len(reach) == len(pts) and hz is not None and hs is not None and abs(hz.z - hs["slab"]) < 8
+            # (the spiral from the first floor's landing, looking down into it)
+            p1 = next((x for x in pts if x["k"] == 0 and x["i"] == 16), None)
+            if p1:
+                put(V(p1["at"].x, p1["at"].y, 0), z=p1["at"].z); stop21()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-35, yaw=math.degrees(math.atan2(c0.y - p1["at"].y, c0.x - p1["at"].x))))
+                G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot("stairs25_from_floor1", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        res["walk_n"] = len(reach); res["walk_failed_at"] = next((r_ for r_ in reach if not r_["ok"]), None)
+        res["walk_sample"] = reach[::8] + reach[-2:]
+        conds["climbed_every_tread"] = bool(reach) and len(reach) == len(pts) and all(r_["ok"] for r_ in reach)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("stairs25", not res["failed"], **res)
+
+
+def step_roof25():
+    """items 4 and 5: "where stairs reach a roof, a housing over them with a door and a roof; where a lift reaches the roof, a housing over it with
+    a door and a roof". In Heaven every core a housing on its roof (housing25: its walls and roof laid, its door's leaf); up to three (the hotel's
+    spiral one first, then the tallest office's, another) measured: its roof traced over the stair's landing and over the lift's (the housing's
+    slab, 280 cm over the roof), a wall traced from the roof outside it, its door shut with her away and swung in as she stands before it outside;
+    she walks (her own movement) from the stair's landing out of its door onto the roof, and from the lift's; in the tallest office she rides the
+    lift to the roof by its panel and walks out of the housing from its car. A picture of each housing from the roof"""
+    res = {"housings": []}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0)
+        d = hotel25(); st = storeys20()
+        no_h = [b for b in d["cores"] if b not in d["housing"] or d["housing"][b]["door"] < 0 or d["housing"][b]["boxes"] < 7]
+        res["cores"] = len(d["cores"]); res["housings_n"] = len(d["housing"]); res["without"] = no_h[:10]
+        conds["every_core_housed"] = bool(d["cores"]) and not no_h
+        sp = [b for b, h in d["housing"].items() if h["spiral"]]
+        b_off, c_off = tallest_core20(st, "office block")
+        order = sp[:1] + ([b_off] if b_off is not None and b_off in d["housing"] else []) + [b for b in d["housing"] if b not in sp and b != b_off][:1]
+        g.set_doors25g(-1)
+        for bi in order:
+            h = d["housing"][bi]; v = {"bld": bi, "kind": h["kind"], "spiral": h["spiral"]}
+            ws, wl = d["hway"].get((bi, 0), []), d["hway"].get((bi, 1), [])
+            v["ways"] = [len(ws), len(wl)]
+            # (its roof over the landings: the first slab met tracing up from 60 cm over the roof)
+            for nm, w_ in (("stair", ws), ("lift", wl)):
+                if not w_: v[f"roof_over_{nm}"] = None; continue
+                p0 = w_[0]; hz = trace25(V(p0.x, p0.y, h["roof"] + 60), V(p0.x, p0.y, h["roof"] + 600), False)
+                v[f"roof_over_{nm}"] = round(hz.z - h["slab"], 1) if hz else None
+            # (a wall: from 2 m out on the roof beside the door's wall, 1 m along it from the doorway, toward the core, 150 cm up: met within 2.3 m)
+            out = V(-h["in"].x, -h["in"].y, 0); al = V(-out.y, out.x, 0)
+            a = V(h["mid"].x + out.x * 200 + al.x * 100, h["mid"].y + out.y * 200 + al.y * 100, h["roof"] + 150)
+            b = V(h["mid"].x - out.x * 100 + al.x * 100, h["mid"].y - out.y * 100 + al.y * 100, h["roof"] + 150)
+            hw_ = trace25(a, b, False)
+            v["wall_met_cm"] = round(dist2(a, hw_)) if hw_ else None
+            # (its door)
+            far = V(h["mid"].x + out.x * 700.0, h["mid"].y + out.y * 700.0, h["roof"])
+            dm = {"ok": False}
+            if h["door"] >= 0: dm = yield from door_test25(h["door"], far, h["roof"], 40.0)
+            v["door"] = dm
+            # (walked out from the stair's landing and from the lift's)
+            for nm, w_ in (("stair", ws), ("lift", wl)):
+                if not w_: v[f"out_{nm}"] = None; continue
+                put(V(w_[0].x, w_[0].y, 0), z=w_[0].z); stop21(); yield from wait(1.0)
+                offs = []
+                for p_ in w_[1:]:
+                    best, z = yield from walk20(p_, 6.0, 45.0); offs.append(round(best))
+                    if best >= 70: break
+                q = G["pawn"].get_actor_location()
+                outside = (q.x - h["mid"].x) * out.x + (q.y - h["mid"].y) * out.y
+                v[f"out_{nm}"] = {"offs": offs, "outside_cm": round(outside), "z_over_roof": round(q.z - h["roof"], 1)}
+                stop21()
+            v["ok"] = (v["roof_over_stair"] is not None and abs(v["roof_over_stair"]) < 8 and v["roof_over_lift"] is not None and abs(v["roof_over_lift"]) < 8
+                       and v["wall_met_cm"] is not None and v["wall_met_cm"] < 230 and bool(dm.get("ok"))
+                       and all(v.get(f"out_{nm}") and v[f"out_{nm}"]["outside_cm"] > 100 and 75 < v[f"out_{nm}"]["z_over_roof"] < 110 for nm in ("stair", "lift")))
+            # (a picture of it from the roof, 6 m before its door)
+            yaw = math.degrees(math.atan2(-out.y, -out.x))
+            put(V(h["mid"].x + out.x * 600.0, h["mid"].y + out.y * 600.0, 0), yaw=yaw, z=h["roof"]); stop21()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.2); shot(f"roof25_housing_{bi}", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            res["housings"].append(v)
+        conds["housings_measured"] = len(res["housings"]) >= 2 and all(v["ok"] for v in res["housings"])
+        # ---- the lift ridden to the roof and walked out of its housing
+        L = next((x for x in st["lifts"] if x["bld"] == b_off), None)
+        if L and b_off in d["housing"]:
+            h = d["housing"][b_off]; out = V(-h["in"].x, -h["in"].y, 0)
+            put(V(L["shaft"].x, L["shaft"].y, 0), z=L["floors"][0]); stop21(); yield from wait(1.0)
+            f_, floors_, sent = ride_panel21("the roof")
+            t1 = now(); x = None
+            while now() - t1 < 40:
+                yield from wait(0.25)
+                x = next((y for y in storeys20()["lifts"] if y["bld"] == b_off), None)
+                if x and not x["moving"] and x["at"] == x["target"]: break
+            yield from wait(1.5)
+            wl = d["hway"].get((b_off, 1), [])
+            offs = []
+            for p_ in wl:
+                best, z = yield from walk20(p_, 8.0, 45.0); offs.append(round(best))
+                if best >= 70: break
+            q = G["pawn"].get_actor_location()
+            res["lift_ride"] = {"f": f_, "sent": sent, "at": x["at"] if x else None, "floors": len(L["floors"]), "offs": offs,
+                                "outside_cm": round((q.x - h["mid"].x) * out.x + (q.y - h["mid"].y) * out.y), "z_over_roof": round(q.z - h["roof"], 1)}
+            conds["lift_out_of_housing"] = bool(sent) and x is not None and x["at"] == len(L["floors"]) - 1 and res["lift_ride"]["outside_cm"] > 100 and 75 < res["lift_ride"]["z_over_roof"] < 110
+        else: conds["lift_found"] = False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
+            if G["gen"].is_town_panel_open(): G["gen"].close_town_panel()
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("roof25", not res["failed"], **res)
+
+
+def step_kiosk25():
+    """item 6: "the square's vendors' kiosks each carry a sign or label of what they sell". In Heaven every stand of the square (GetStalls18) its
+    board laid (kiosk25: its trade's own key) and drawn: the board's instance of its trade's mesh (SM_HV25_Kiosk_<KEY>) within 3 m of the stand,
+    its foot 195 cm or more over the ground and over everything the stand's design has; two stands pictured from 6 m before their counters, the
+    board's box where it projects read for its letters (the brightness step)"""
+    res = {"stands": []}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0)
+        d = hotel25()
+        st = [str(l).split("|") for l in g.get_stalls18()]
+        stands = [{"at": V(float(p[0]), float(p[1]), 0), "yaw": float(p[2]), "trade": int(p[3])} for p in st]
+        res["stands_n"] = len(stands); res["boards_n"] = len(d["kiosk"])
+        z0 = S.get_actor_location().z
+        bad = []
+        for s in stands:
+            key = KIOSK25[s["trade"]] if 0 <= s["trade"] < 12 else "?"
+            k = next((k for k in d["kiosk"] if dist2(k["at"], s["at"]) < 30), None)
+            inst = [p_ for p_ in ism_instances(f"SM_HV25_Kiosk_{key}") if dist2(p_, s["at"]) < 300]
+            v = {"trade": s["trade"], "key": key, "line": bool(k), "own_key": bool(k) and k["key"] == key, "ok_line": bool(k) and k["ok"], "instances": len(inst),
+                 "board_over_ground": round(inst[0].z - z0) if inst else None, "parts_top": round(k["top"]) if k else None}
+            v["ok"] = v["own_key"] and v["ok_line"] and len(inst) == 1 and v["board_over_ground"] >= 195 and v["board_over_ground"] >= (k["top"] + 5 if k else 0)
+            res["stands"].append(v)
+            if not v["ok"]: bad.append(v)
+        conds["every_stand_a_board"] = bool(stands) and not bad
+        # ---- two pictured by a camera of the test's own 5 m before the board at its height, over the square's heads (t25d: from behind her
+        # at 6 m, a passer-by of the square's crowd filled the SAFETY picture and its box read 3.0); the best of three pictures, people moving
+        reads = []; cam_on = False
+        try:
+            for s in stands[:2]:
+                k = next((k for k in d["kiosk"] if dist2(k["at"], s["at"]) < 30), None)
+                if not k: continue
+                f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+                bz = k["board"].z + 18.0
+                cam = V(k["board"].x + f_.x * 500.0, k["board"].y + f_.y * 500.0, bz)
+                put(V(cam.x + f_.x * 400.0, cam.y + f_.y * 400.0, 0), z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                G["gen"].set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=s["yaw"] + 180.0), True); cam_on = True
+                yield from rwait(1.5)
+                bx = project25(V(k["board"].x, k["board"].y, bz), (0.05, 0.02))
+                best_ = None
+                for n_ in range(3):
+                    p_ = yield from shot_file19(f"kiosk25_{k['key']}_{n_}")
+                    if p_ and bx:
+                        m_ = png_measure(p_, {"b": bx})["b"]
+                        if best_ is None or m_[1] > best_[1]: best_ = m_
+                    yield from rwait(0.6)
+                if best_: reads.append({"key": k["key"], "board": best_, "box": bx})
+        finally:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            G["pawn"].set_actor_hidden_in_game(False)
+        res["pictures"] = reads
+        conds["boards_read_in_pictures"] = len(reads) >= 1 and all(r_["board"][1] >= 8 for r_ in reads)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("kiosk25", not res["failed"], **res)
+
+
+def step_stop25():
+    """item 7: "stop signs red with STOP on both faces; the post stops at the sign's bottom instead of running through it". In Heaven every stop sign
+    of the streets (streets19's stopsign) the new piece (stop25 and its instance of SM_HV25_StopSign there), none of phase 19's left; up to three
+    measured by traces (complex: the faces' planes): across the sign's middle column 20 to 30 cm over and under its middle from 60 cm out, front
+    and back, the first thing met no further out than the face (1.6 cm: the old post stood 3 cm proud); under the sign (175 cm) the post met; over
+    it (272 cm) nothing. Two signs pictured front and back from 3.5 m (a camera of the test's own at the face's height), each face's boxes where
+    they project: its red band over the letters red (red over green and blue by 40), its letters' box brighter than the red band"""
+    res = {"signs": [], "pictures": []}; conds = {}; quiet(True); cam_on = False
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(1.0)
+        d = hotel25(); ss = streets19()["stopsigns"]
+        inst = ism_instances("SM_HV25_StopSign")
+        old = ism_instances("SM_HV_StopSign19")
+        res.update({"stopsigns": len(ss), "new_lines": len(d["stop"]), "new_instances": len(inst), "old_instances": len(old)})
+        miss = [(round(s["at"].x), round(s["at"].y)) for s in ss if not any(dist2(p_, s["at"]) < 10 for p_ in inst)]
+        res["missing"] = miss[:8]
+        conds["every_sign_new"] = bool(ss) and not miss and not old
+        z0 = S.get_actor_location().z
+        for s in d["stop"][:3]:
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0)
+            at = s["at"]; fz = z0 + 225.0
+            v = {"at": [round(at.x), round(at.y)], "face_cm": {}, "under": None, "over": None}
+            for side, sg in (("front", 1.0), ("back", -1.0)):
+                worst = -99.0
+                for dz in (-30.0, -20.0, 20.0, 30.0):
+                    a = V(at.x + f_.x * sg * 60.0, at.y + f_.y * sg * 60.0, fz + dz); b = V(at.x - f_.x * sg * 20.0, at.y - f_.y * sg * 20.0, fz + dz)
+                    hp = trace25(a, b)
+                    if hp is None: worst = 99.0; break
+                    worst = max(worst, ((hp.x - at.x) * f_.x + (hp.y - at.y) * f_.y) * sg)
+                v["face_cm"][side] = round(worst, 2)
+            hu = trace25(V(at.x + f_.x * 30, at.y + f_.y * 30, z0 + 175.0), V(at.x - f_.x * 30, at.y - f_.y * 30, z0 + 175.0))
+            v["under"] = round(abs((hu.x - at.x) * f_.x + (hu.y - at.y) * f_.y), 1) if hu else None
+            ho = trace25(V(at.x + f_.x * 30, at.y + f_.y * 30, z0 + 272.0), V(at.x - f_.x * 30, at.y - f_.y * 30, z0 + 272.0))
+            v["over"] = round(abs((ho.x - at.x) * f_.x + (ho.y - at.y) * f_.y), 1) if ho else None
+            v["ok"] = all(0.0 <= x <= 1.6 for x in v["face_cm"].values()) and v["under"] is not None and v["under"] <= 4.0 and v["over"] is None
+            res["signs"].append(v)
+        conds["post_ends_at_sign"] = bool(res["signs"]) and all(v["ok"] for v in res["signs"])
+        # ---- pictured, both faces
+        for s in d["stop"][:2]:
+            f_ = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0); at = s["at"]; fz = z0 + 225.0
+            for side, sg in (("front", 1.0), ("back", -1.0)):
+                cam = V(at.x + f_.x * sg * 350.0, at.y + f_.y * sg * 350.0, fz)
+                yaw = math.degrees(math.atan2(-f_.y * sg, -f_.x * sg))
+                put(V(cam.x + f_.x * sg * 300.0, cam.y + f_.y * sg * 300.0, 0), z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); cam_on = True
+                yield from rwait(1.5)
+                red_b = project25(V(at.x + f_.x * sg * 2, at.y + f_.y * sg * 2, fz + 26.0), (0.02, 0.008))
+                txt_b = project25(V(at.x + f_.x * sg * 2, at.y + f_.y * sg * 2, fz), (0.035, 0.012))
+                p_ = yield from shot_file19(f"stop25_{side}_{len(res['pictures'])}")
+                r_ = {"side": side, "boxes": bool(red_b and txt_b)}
+                if p_ and red_b and txt_b:
+                    rgb = png_rgb(p_, {"red": red_b, "txt": txt_b})
+                    r_["red"] = [round(x) for x in rgb["red"]]; r_["txt"] = [round(x) for x in rgb["txt"]]
+                    r_["red_ok"] = rgb["red"][0] > rgb["red"][1] + 40 and rgb["red"][0] > rgb["red"][2] + 40
+                    r_["letters_ok"] = sum(rgb["txt"]) > sum(rgb["red"]) + 60
+                res["pictures"].append(r_)
+        g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False); cam_on = False
+        conds["faces_red_with_stop"] = len(res["pictures"]) >= 2 and all(r_.get("red_ok") and r_.get("letters_ok") for r_ in res["pictures"])
+        conds["both_faces_pictured"] = {r_["side"] for r_ in res["pictures"] if r_.get("red_ok")} == {"front", "back"}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("stop25", not res["failed"], **res)
+
+
+STEPS.update({"hotel25": step_hotel25, "stairs25": step_stairs25, "roof25": step_roof25, "kiosk25": step_kiosk25, "stop25": step_stop25})
+
+
+# ================================================================================================ the list of 2026-12-07 (docs/improvements25_plan.md), PR 11
+def cv25(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+
+
+def in_brokenspire25(res):
+    """the step on Brokenspire's town (a step before it may end in another town)"""
+    st = str(G["gen"].get_wild_town_state()).split("|")
+    if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+        try: yield from to_town("Brokenspire")
+        except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh()
+
+
+def door_index25(at):
+    """the town's door nearest a point (its index, cm)"""
+    S = section(); best = (-1, 1e9)
+    for d in range(S.get_num_doors()):
+        p = S.get_door_location(d); dd = dist2(p, at)
+        if dd < best[1]: best = (d, dd)
+    return best
+
+
+def set_door25(di, pt, want):
+    S = section(); n_ = 0
+    while di >= 0 and S.is_target_open(True, di) != want and n_ < 4:
+        S.push_door(di, pt); n_ += 1; yield from rwait(1.5)
+    return S.is_target_open(True, di) == want
+
+
+def step_heads25():
+    """the list of 2026-12-07 (PR 11): "some NPCs have transparent heads or are missing their heads entirely". Every crowd look and townsfolk
+    def read (GetHeads25): none whose body stops at its neck without a head part (the packs' "_Full_<n>" bodies whose head is a part; 953's
+    rule found only an exact "_Head" and gave the Beggar 04's body its hair alone), unless left out of the crowd; what play's start gave a head
+    listed. In Brokenspire's square at noon a member of every look of the city's crowd made (SpawnCrowdLook25) and, 4 s on, every member read
+    (GetDrawnHeads25): a head on each (its body's or a part), on the steady ones (faded in) shown, no slot in a faded copy, opaque or masked
+    slots on it, its parts on its body's pose; the townspeople whose actor is shown the same"""
+    g = G["gen"]; res = {}; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        H = [str(l).split("|") for l in g.get_heads25()]
+        looks = [h for h in H if h[0] == "look"]; defs = [h for h in H if h[0] == "def"]
+        res["looks"] = len(looks); res["defs"] = len(defs)
+        res["fixed_at_start"] = ["|".join(h[1:]) for h in H if h[0] == "fixed"]
+        res["looks_cut_without_head"] = [h[2] for h in looks if h[3] == "1" and h[4] == "0" and h[5] == "0"]
+        res["defs_cut_without_head"] = [h[2] for h in defs if h[3] == "1" and h[4] == "0"]
+        res["looks_left_out"] = [h[2] for h in looks if h[5] == "1"]
+        g.force_crowd_hour24(12.0); g.set_town_hour(12.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        city = str(crowd24_state().get("city", "Brokenspire"))
+        cl = g.get_editor_property("crowd_looks24")
+        mine = [i for i in range(len(cl)) if md(cl[i].get_editor_property("city_weights")).get(city, 0.0) > 0.0]
+        res["city"] = city; res["city_looks"] = len(mine)
+        # (r25c: 98 of 100 made at once: a member is made on a free tile 80 cm from every other in 8 tries, and a hundred at once crowd the
+        # square's tiles; the looks refused are tried again in rounds as the others walk off)
+        made = {i: g.spawn_crowd_look25(i) for i in mine}
+        res["refused_first_round"] = sum(1 for m in made.values() if m < 0)
+        for _round in range(6):
+            left = [i for i, m in made.items() if m < 0]
+            if not left: break
+            yield from rwait(2.0)
+            for i in left: made[i] = g.spawn_crowd_look25(i)
+        res["made"] = sum(1 for m in made.values() if m >= 0)
+        # (t25b: 4 s of real time read no member faded in: the town ran at a frame or two a second (32 of the generator's ticks in 70 s) and the
+        # 1.5 s fade is stepped by the game's clock: wait until most members stand faded in, up to 90 s, and record how long it took)
+        t0 = time.time(); g0 = GS.get_time_seconds(G["w"])
+        while time.time() - t0 < 90.0:
+            yield from rwait(1.0)
+            D = [str(l).split("|") for l in g.get_drawn_heads25()]
+            ms = [d for d in D if d[0] == "member"]
+            if ms and sum(1 for d in ms if float(d[3]) >= 0.999 and d[4] == "0") >= 0.8 * len(ms): break
+        res["fade_wait"] = {"real_s": round(time.time() - t0, 1), "game_s": round(GS.get_time_seconds(G["w"]) - g0, 2)}
+        D = [str(l).split("|") for l in g.get_drawn_heads25()]
+        members = [d for d in D if d[0] == "member"]; folkl = [d for d in D if d[0] == "folk"]
+        hid = {m["id"]: m["hidden"] for m in crowd24_members()}
+        bad = {"no_head": [], "faded_slot": [], "not_opaque": [], "parts_off_pose": [], "head_not_shown": []}
+        steady = 0
+        for d in members:
+            on, shown, faded, opq, leader = d[5], d[6] == "1", int(d[8]), int(d[9]), d[11] == "1"
+            who = f"{d[1]} {d[2]}"
+            if on == "none": bad["no_head"].append(who)
+            if not leader: bad["parts_off_pose"].append(who)
+            if float(d[3]) >= 0.999 and d[4] == "0":
+                steady += 1
+                if faded > 0: bad["faded_slot"].append(who)
+                if on != "none" and opq == 0: bad["not_opaque"].append(who)
+                if on != "none" and not shown and not hid.get(int(d[1]), False): bad["head_not_shown"].append(who)
+        res["members"] = len(members); res["steady"] = steady
+        fbad = {"no_head": [], "faded_slot": [], "not_opaque": [], "parts_off_pose": []}
+        for d in folkl:
+            on, faded, opq, leader = d[4], int(d[7]), int(d[8]), d[10] == "1"
+            who = f"{d[1]} {d[2]}"
+            if on == "none": fbad["no_head"].append(who)
+            if not leader: fbad["parts_off_pose"].append(who)
+            if d[3] == "0" and d[5] == "1":
+                if faded > 0: fbad["faded_slot"].append(who)
+                if on != "none" and opq == 0: fbad["not_opaque"].append(who)
+        res["folk"] = len(folkl)
+        res["members_bad"] = {k: v[:10] for k, v in bad.items()}; res["folk_bad"] = {k: v[:10] for k, v in fbad.items()}
+        shot_ = yield from shot_file19("heads25_square"); res["shot"] = bool(shot_)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: g.force_crowd_hour24(-1.0); g.set_town_hour(h0)
+        except Exception: pass
+        quiet(False)
+    conds = {"no_error": "error" not in res, "looks_read": res.get("looks", 0) > 0, "no_look_cut_without_head": not res.get("looks_cut_without_head"),
+             "no_def_cut_without_head": not res.get("defs_cut_without_head"), "city_looks_made": res.get("made", 0) >= max(1, res.get("city_looks", 0) - len(res.get("looks_left_out", []))),
+             "members_read": res.get("steady", 0) > 0, "members_heads_drawn_opaque": not any(res.get("members_bad", {"x": [1]}).values()),
+             "folk_heads_drawn_opaque": not any(res.get("folk_bad", {"x": [1]}).values())}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("heads25", not res["failed"], **res)
+
+
+def gutter25():
+    L = [str(l).split("|") for l in G["gen"].get_gutter25()]
+    mat = next((l for l in L if l[0] == "mat"), None)
+    pcs = [{"at": V(float(l[0]), float(l[1]), float(l[2])), "top": float(l[2]), "ground": float(l[3])} for l in L if l[0] != "mat"]
+    return ({"mode": int(mat[1]), "roughness": float(mat[2]), "specular": float(mat[3]), "hidden": mat[4] == "1"} if mat else None), pcs
+
+
+def step_lines25():
+    """the list of 2026-12-07 (PR 11): "there are two reflective grey lines that runs through the town square one after the other": the square's
+    gutter (RDList24j.cpp: a 1.2 cm strip of roughness 0.3 and specular 0.5 laid along the main road's middle line, broken at the well).
+    Brokenspire's square at noon, its clutter laid again with rd.Gutter25 0 (as it was) and 1: with 1 its material matte (roughness 0.8 or
+    more, specular 0.2 or less) and every piece's top within 1 cm over the ground under it; the strip pictured from 4 m beside it, looking
+    along it at 35 degrees down, her hidden, the same place each way: its brightness against the road's 70 cm beside it (boxed where they
+    project): the strip's step from the road smaller with 1 than with 0 (a mirror of the sky no more); with 2 none drawn"""
+    g = G["gen"]; res = {}; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        g.set_town_hour(12.0); cv25("rd.Weather clear"); yield from rwait(4.0)
+        out = {}
+        view = None
+        for mode in (0, 1, 2):
+            cv25(f"rd.Gutter25 {mode}"); g.rebuild_square_life24(); yield from rwait(1.5)
+            mat, pcs = gutter25()
+            r_ = {"mat": mat, "pieces": len(pcs)}
+            if pcs:
+                ups = [round(p["top"] - p["ground"], 2) for p in pcs if p["ground"] > -1e8]
+                r_["top_over_ground_cm"] = {"min": min(ups) if ups else None, "max": max(ups) if ups else None}
+                if view is None:
+                    a = pcs[len(pcs) // 2]["at"]; b = pcs[min(len(pcs) - 1, len(pcs) // 2 + 1)]["at"]
+                    dx, dy = b.x - a.x, b.y - a.y; n_ = math.hypot(dx, dy) or 1.0; dx, dy = dx / n_, dy / n_
+                    view = {"at": a, "side": V(-dy, dx, 0), "along": V(dx, dy, 0)}
+                if view and mode in (0, 1):
+                    a = view["at"]; sd = view["side"]
+                    stand = V(a.x + sd.x * 400.0 - view["along"].x * 300.0, a.y + sd.y * 400.0 - view["along"].y * 300.0, 0)
+                    look_at19(stand, a, -35.0); stop21(); yield from rwait(1.5)
+                    p_ = yield from shot_file19(f"lines25_{mode}")
+                    if p_:
+                        vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+                        def box(at_, half=0.012):
+                            r2 = unreal.GameplayStatics.project_world_to_screen(G["pc"], at_, False)
+                            ok_, sp = (r2[0], r2[1]) if isinstance(r2, tuple) else (r2 is not None, r2)
+                            if not ok_ or sp is None: return None
+                            u, v = sp.x / max(vp.x, 1.0), sp.y / max(vp.y, 1.0)
+                            return (max(u - half, 0.0), max(v - half, 0.0), min(u + half, 1.0), min(v + half, 1.0))
+                        bx = {"strip": box(V(a.x, a.y, a.z)), "road": box(V(a.x + sd.x * 70.0, a.y + sd.y * 70.0, a.z))}
+                        bx = {k: v for k, v in bx.items() if v}
+                        if len(bx) == 2:
+                            m = png_measure(p_, bx)
+                            r_["strip_luma"] = round(m["strip"][0], 1); r_["road_luma"] = round(m["road"][0], 1)
+                            r_["step"] = round(abs(m["strip"][0] - m["road"][0]) / max(m["road"][0], 1.0), 3)
+            out[mode] = r_
+        res["modes"] = out
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.Gutter25 1"); cv25("rd.Weather auto")
+        try: g.rebuild_square_life24(); g.set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    m0, m1, m2 = (res.get("modes", {}).get(k, {}) for k in (0, 1, 2))
+    t1 = (m1.get("top_over_ground_cm") or {})
+    shown = m0.get("pieces", 0) > 0
+    res["shown"] = shown if shown else "NOT SHOWN: no gutter in this square"
+    conds = {"no_error": "error" not in res, "gutter_laid": shown,
+             "matte": bool(m1.get("mat")) and m1["mat"]["roughness"] >= 0.8 and 0.0 <= m1["mat"]["specular"] <= 0.2,
+             "old_glossy": bool(m0.get("mat")) and m0["mat"]["roughness"] < 0.5,
+             "flush": t1.get("max") is not None and t1["max"] <= 1.0 and t1["min"] >= -1.5,
+             # (t25b: the glossy strip read 0.27 off the road in r25c and 0.045 in t25b, as the sky it mirrored changed: the matte one is held to
+             # less than before or to 8 % of the road's brightness, a step the eye does not read as a line)
+             "less_step_than_before": m0.get("step") is not None and m1.get("step") is not None and m1["step"] <= max(m0["step"], 0.08),
+             "none_with_2": bool(m2.get("mat")) and m2["mat"]["hidden"]}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("lines25", not res["failed"], **res)
+
+
+def step_blink25():
+    """the list of 2026-12-07 (PR 11): "in every city, when a building is not lit by lights, their dark sides have what look like tiny pin point
+    lights blinking on and off": the project lights through MegaLights (DefaultEngine.ini), whose rare samples of lights shadowed from a wall flash
+    single pixels. A lived-in home's side facing away from the sun (sun23), seen from 9 m with nothing nearer in the way, at 10:00 and at
+    22:00 in clear weather, her hidden: list 23's slow pan (pan23: 30 frames after 15) with rd.Blink25 0 (as set), 1 (MegaLights' weights
+    clamped), 3 (MegaLights off: names the cause) and 4 (Lumen's reflections: the other suspect), each twice: the blinking pixels' share and the
+    sparkle's fast part, the brightness. Ok when, wherever 0 shows the fault (blinks over 1e-4), 1's blinks are under 60 % of 0's and its
+    brightness within 10 % of 0's (not dulled); a time 0 does not show it is NOT SHOWN, and the step needs one shown.
+    Since round w25b: every mode (0 to 4) three times, interleaved; a mode helps when its mean is under 60 % of 0's, its worst pan under 0's
+    best and its brightness within 10 % of 0's; ok when the switch's default is the mode that helps most, or 0 when none helps"""
+    g = G["gen"]; res = {"times": {}}; quiet(True); h0 = g.get_town_hour()
+    default_ = unreal.SystemLibrary.get_console_variable_int_value("rd.Blink25")
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        cv25("rd.Weather clear"); cv25("DisableAllScreenMessages")
+        # (R25e: at 10:00 the eight homes' dark sides probed read 0.4 to 5.5 grey levels and none reached the 8 asked, so no view was taken
+        # and the step failed; the town differs every run: every standing building is a candidate (the homes first), up to sixteen are
+        # probed, and by day the brightest is taken when none reaches 8, if it reads 1.5 or more (not black); the view's brightness is
+        # recorded ("dim" when under 8))
+        bl_ = [b for b in blds() if b["state"] == 0]
+        homes = [b for b in bl_ if b["kind"] == "home"] + [b for b in bl_ if b["kind"] != "home"]
+        for hour in (10.0, 22.0):
+            g.set_town_hour(hour); yield from rwait(6.0)
+            sn = sun23(); res["times"][str(hour)] = t = {"sun": sn}
+            sdir = sn[0] if sn else (1.0, 0.0)
+            view = None; why = {}; cands = []
+            # (r25c: from 9 m straight down-sun of the home's middle every line met something nearer (a dense town): stands from 5 to 12 m, the
+            # way off the sun turned up to 45 degrees either side, each outside any building, the line's first hit on this home's own walls)
+            S_ = section()
+            for b in homes:
+                c = b["c"]
+                for dd in (500.0, 700.0, 900.0, 1200.0, 1500.0):
+                    for turn in (0.0, 25.0, -25.0, 45.0, -45.0, 70.0, -70.0):
+                        a_ = math.atan2(-sdir[1], -sdir[0]) + math.radians(turn)
+                        cam = V(c.x + math.cos(a_) * dd, c.y + math.sin(a_) * dd, 220.0)
+                        if S_.town_building_at(cam) >= 0: why["stand in a building"] = why.get("stand in a building", 0) + 1; continue
+                        h = hit_of24(cam, V(c.x, c.y, 220.0))
+                        if not h: why["no hit"] = why.get("no hit", 0) + 1; continue
+                        hp = h[3]; ln = max(dist2(cam, c), 1.0)
+                        inside = V(hp.x + (c.x - cam.x) / ln * 40.0, hp.y + (c.y - cam.y) / ln * 40.0, hp.z)
+                        if S_.town_building_at(inside) != b["i"]: why["another thing first"] = why.get("another thing first", 0) + 1; continue
+                        if h[2] < 300.0: why["too near"] = why.get("too near", 0) + 1; continue
+                        cands.append((cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"])); break
+                    if cands and cands[-1][2] == b["i"]: break
+                if len(cands) >= 16: break
+            t["view_search"] = why
+            # (t25b: the first view found read 1.2 grey levels at 10:00, a black picture where nothing can show: each candidate is probed with a
+            # short pan, and by day the first that reads 8 grey levels or more is taken (at night a dark side is dark: the brightest))
+            # (w25b: the view taken read 9 grey levels, the blink detector's 12-level step near its noise: every candidate probed, the brightest
+            # taken (by day 8 or more))
+            probes = []
+            for cv_ in cands:
+                pr_ = yield from pan23("blink25_probe", cv_[0], cv_[1], 2.0, frames=3, warm=6, save=False)
+                lu = pr_.get("luma", 0.0) or 0.0; probes.append({"bld": cv_[2], "luma": round(lu, 1)})
+            if cands:
+                kb = max(range(len(probes)), key=lambda k: probes[k]["luma"])
+                if hour >= 20.0 or probes[kb]["luma"] >= 1.5: view = cands[kb]
+            t["probes"] = probes
+            if not view: t["view"] = "none found" if not cands else "every view read black"; continue
+            t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)], "luma": probes[kb]["luma"],
+                         "dim": hour < 20.0 and probes[kb]["luma"] < 8.0}
+            # (w25b: two pans a mode, mode 2 left out; one mode's pans spread 1.05e-4 to 1.22e-4, as wide as any mode's change: every mode
+            # three times, interleaved, mode 2 among them; a mode helps only beyond the spread (its worst pan under mode 0's best))
+            # (the coordinator's after w25b: modes 5 to 9 too (shadow maps' rays, their dither, TSR's flickering, Lumen's screen traces, the
+            # walls' materials); each mode's switches read back in play the first time it is set (r.MegaLights.Allowed among them))
+            MODES = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+            readback = {}
+            def cvi(n):
+                try: return unreal.SystemLibrary.get_console_variable_int_value(n)
+                except Exception as e_: return str(e_)[:60]
+            t["renderer"] = {"aa_method": cvi("r.AntiAliasingMethod"), "upscaler": cvi("rd.Upscaler"), "megalights_project": cvi("r.MegaLights.EnableForProject")}
+            for mode in MODES * 3:
+                cv25(f"rd.Blink25 {mode}"); yield from rwait(2.5)
+                if str(mode) not in readback:
+                    readback[str(mode)] = {"blink25": str(g.get_blink25()), "megalights_allowed": cvi("r.MegaLights.Allowed")}
+                r_ = yield from pan23(f"blink25_{int(hour)}_{mode}", view[0], view[1], 2.0, frames=30, warm=15, save=(mode in (0, 1)))
+                t.setdefault(str(mode), []).append({k: r_.get(k) for k in ("blink", "blink_max", "sparkle_hf", "luma", "fps", "fail")})
+            t["readback"] = readback
+            t["blink25"] = str(g.get_blink25())
+            def mean(k, mode):
+                xs = [x[k] for x in t.get(str(mode), []) if x.get(k) is not None]
+                return sum(xs) / len(xs) if xs else None
+            def span(mode):
+                xs = [x["blink"] for x in t.get(str(mode), []) if x.get("blink") is not None]
+                return (min(xs), max(xs)) if xs else (None, None)
+            t["mean"] = {str(m): {"blink": mean("blink", m), "luma": mean("luma", m), "sparkle_hf": mean("sparkle_hf", m), "blink_span": span(m)} for m in MODES}
+            b0, l0 = t["mean"]["0"]["blink"], t["mean"]["0"]["luma"]
+            t["shown"] = b0 is not None and b0 > 1e-4
+            # (a fix: the modes that keep the brightness within 10 % ("without sacrificing graphical quality"), the fewest blinks first; 3 (MegaLights
+            # off) is a diagnosis, never a fix)
+            fixes = []
+            for m in (1, 2, 4, 5, 6, 7, 8, 9):
+                mm = t["mean"][str(m)]
+                if mm["blink"] is None or not l0 or mm["luma"] is None or abs(mm["luma"] - l0) / max(l0, 1.0) > 0.10: continue
+                helps = mm["blink"] < 0.6 * b0 and mm["blink_span"][1] is not None and t["mean"]["0"]["blink_span"][0] is not None and mm["blink_span"][1] < t["mean"]["0"]["blink_span"][0]
+                fixes.append({"mode": m, "blink": mm["blink"], "helps": helps})
+            fixes.sort(key=lambda f: f["blink"])
+            t["fixes"] = fixes
+            best = next((f["mode"] for f in fixes if f["helps"]), None)
+            t["best"] = best
+            # (the default must be the mode that helps, or 0 (as set) when none is shown to: list 23's rule)
+            t["ok"] = (not t["shown"]) or (best is not None and default_ == best) or (best is None and default_ == 0)
+            if not t["shown"]: t["note"] = "NOT SHOWN: rd.Blink25 0 read no blinking here (the candidates kept behind their switch)"
+            elif best is None: t["note"] = "SHOWN, NOT HELPED: no mode cut the blinking beyond the pans' spread without dimming; the default stays 0 (as set)"
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25(f"rd.Blink25 {default_}"); cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        try: g.set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    T = res["times"].values()
+    conds = {"no_error": "error" not in res, "views_found": all(isinstance(t.get("view"), dict) for t in T) and len(res["times"]) == 2,
+             "default_is_best_not_dull": all(t.get("ok") for t in T if "ok" in t)}
+    res["default"] = default_
+    # (list 23's rule: a fault no view shows is said NOT SHOWN and does not fail the step; its fix stays behind rd.Blink25)
+    res["fault_shown"] = any(t.get("shown") for t in T) or "NOT SHOWN: rd.Blink25 0 read no blinking in any view"
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("blink25", not res["failed"], **res)
+
+
+def step_chapel25():
+    """the list of 2026-12-07 (PR 11): "in every city, when opening the door to the chapel, it is dark inside, but when entering, the room becomes
+    lit up. this is when using immersive interiors": a building's lights burn while one of its people is awake in it or she stands in it
+    (rd.LitWhenIn), and nobody lives in the chapel. Immersive; Brokenspire's chapel (else its temple) at 21:00, its door shut, her 2.5 m out
+    before it facing it: its lights (GetTownLightLines: lit, shown, its people awake) and its interior (GetInteriorLines16: shown, why); the
+    door opened, 1.5 s, the same read (her still outside its walls), the door shut again, 2 s, read again; with rd.DoorLit25 0 and 1. Ok when
+    with 1 the open door lights it (lit, a light shown) and shows its inside while she is outside and it goes dark again once shut; with 0 it
+    stays dark (the fault shown; NOT SHOWN when somebody awake inside lit it)"""
+    g = G["gen"]; res = {}; quiet(True); h0 = g.get_town_hour(); was = None
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        was = yield from structures22(0); g = G["gen"]
+        g.set_town_hour(21.0); cv25("rd.Weather clear"); yield from rwait(3.0)
+        B = blds()
+        b = next((x for x in B if x["kind"] == "chapel"), None) or next((x for x in B if x["kind"] == "temple"), None)
+        if not b: raise RuntimeError("no chapel or temple")
+        res["bld"] = {"i": b["i"], "kind": b["kind"]}
+        di, dcm = door_index25(b["door"]); res["door"] = {"index": di, "off_cm": round(dcm)}
+        ox, oy = b["door"].x - b["c"].x, b["door"].y - b["c"].y; n_ = math.hypot(ox, oy) or 1.0; ox, oy = ox / n_, oy / n_
+        stand = V(b["door"].x + ox * 250.0, b["door"].y + oy * 250.0, 0)
+        def lights():
+            for l in g.get_town_light_lines():
+                p = str(l).split("|")
+                if int(p[0]) == b["i"]: return {"lit": int(p[2]), "n": int(p[3]), "awake": int(p[4]), "on": int(p[6])}
+            return None
+        def interior():
+            for l in g.get_interior_lines16():
+                p = str(l).split("|")
+                if int(p[0]) == b["i"]: return {"shown": int(p[1]), "why": int(p[11])}
+            return None
+        for mode in (0, 1):
+            cv25(f"rd.DoorLit25 {mode}")
+            put(stand, yaw=math.degrees(math.atan2(-oy, -ox))); stop21()
+            yield from set_door25(di, V(stand.x, stand.y, 100.0), False); yield from rwait(2.0)
+            r_ = {"shut": {"lights": lights(), "interior": interior()}}
+            r_["opened"] = yield from set_door25(di, V(stand.x, stand.y, 100.0), True); yield from rwait(1.5)
+            her = G["pawn"].get_actor_location()
+            r_["open"] = {"lights": lights(), "interior": interior(), "her_in_it": section().town_building_at(her) == b["i"], "door_lit": list(g.get_door_lit25())}
+            if mode == 1:
+                p_ = yield from shot_file19("chapel25_open"); r_["shot"] = bool(p_)
+            yield from set_door25(di, V(stand.x, stand.y, 100.0), False); yield from rwait(2.0)
+            r_["shut_again"] = {"lights": lights(), "interior": interior()}
+            res[f"mode{mode}"] = r_
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.DoorLit25 1"); cv25("rd.Weather auto")
+        try: g.set_town_hour(h0)
+        except Exception: pass
+        if was is not None and was != 0:
+            try: yield from structures22(was)
+            except Exception: pass
+        quiet(False)
+    m0, m1 = res.get("mode0", {}), res.get("mode1", {})
+    def L(m, k): return ((m.get(k) or {}).get("lights") or {})
+    def I(m, k): return ((m.get(k) or {}).get("interior") or {})
+    awake = (L(m0, "open").get("awake", 0) or 0) + (L(m1, "open").get("awake", 0) or 0)
+    res["fault_shown"] = bool(m0) and L(m0, "open").get("lit") == 0 if not awake else "NOT SHOWN: somebody awake in it"
+    conds = {"no_error": "error" not in res, "door_found": res.get("door", {}).get("index", -1) >= 0 and res.get("door", {}).get("off_cm", 1e9) < 300,
+             "opened": bool(m1.get("opened")), "her_outside": not (m1.get("open") or {}).get("her_in_it", True),
+             "dark_shut": L(m1, "shut").get("lit") == 0 or L(m1, "shut").get("awake", 0) > 0,
+             "lit_open": L(m1, "open").get("lit") == 1 and L(m1, "open").get("on", 0) > 0 and L(m1, "open").get("n", 0) > 0,
+             "inside_shown_open": I(m1, "open").get("shown") == 1,
+             "dark_again": L(m1, "shut_again").get("lit") == 0 or L(m1, "shut_again").get("awake", 0) > 0}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("chapel25", not res["failed"], **res)
+
+
+def step_wall25():
+    """the list of 2026-12-07 (PR 11): "in every city, when entering a building and the door opens, the wall next to the door disappears. that
+    wall is not occluding the player": the see-through (RDList10b.cpp) hid a piece whose box a line from her head to the camera, or to where its
+    boom would put it, crossed: the door wall's box spans its doorway. Immersive, at noon, up to six lived-in homes: she 1.2 m inside her door
+    facing in (the camera behind her, out through the door), the door open, 1.5 s: the pieces hidden (GetSeeHidden25) with rd.SeeExact25 0 and
+    1. Ok when with 1 every piece hidden meets, with its own faces, the line from her head to the camera or to the boom's end, and the pieces
+    hidden within 3.5 m of the door are fewer than with 0 wherever 0 hid one whose faces the line does not meet (the fault shown); her head
+    seen from the camera with 1 (a trace from the camera to her head meets her first or nothing)"""
+    g = G["gen"]; res = {"homes": []}; quiet(True); h0 = g.get_town_hour(); was = None
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        was = yield from structures22(0); g = G["gen"]
+        g.set_town_hour(12.0); yield from rwait(1.0)
+        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
+        for b in homes[:6]:
+            di, dcm = door_index25(b["door"])
+            if di < 0 or dcm > 300: continue
+            ox, oy = b["door"].x - b["c"].x, b["door"].y - b["c"].y; n_ = math.hypot(ox, oy) or 1.0; ox, oy = ox / n_, oy / n_
+            dp = section().get_door_location(di)
+            at = V(dp.x - ox * 120.0, dp.y - oy * 120.0, 0); yaw = math.degrees(math.atan2(-oy, -ox))
+            h = {"i": b["i"], "door": di}
+            for mode in (0, 1):
+                cv25(f"rd.SeeExact25 {mode}")
+                put(V(dp.x + ox * 200.0, dp.y + oy * 200.0, 0), yaw=yaw); stop21(); yield from rwait(0.6)
+                yield from set_door25(di, V(dp.x + ox * 200.0, dp.y + oy * 200.0, 100.0), True)
+                put(at, yaw=yaw); stop21(); yield from rwait(1.5)
+                L = [str(l).split("|") for l in g.get_see_hidden25()]
+                pcs = [l for l in L if l[0] != "skipped"]
+                near = [l for l in pcs if math.hypot(float(l[1]) - dp.x, float(l[2]) - dp.y) < 350.0]
+                cam = G["pc"].player_camera_manager.get_camera_location(); her = G["pawn"].get_actor_location()
+                head = V(her.x, her.y, her.z + 60.0)
+                # (r25c: a Visibility trace met the hidden piece's own copy, which keeps its collision for sight lines by design (RDList10b.cpp):
+                # what the camera sees is traced on the camera's channel, as its boom traces, and what it met is recorded)
+                hr = unreal.SystemLibrary.line_trace_single(G["w"], cam, head, unreal.TraceTypeQuery.TRACE_TYPE_QUERY2, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                ht = hr.to_tuple() if hr else None
+                hit = (ht[10], ht[9], float(ht[3]), ht[4]) if (ht and ht[0]) else None
+                h.setdefault("head_hit", {})[mode] = (f"{hit[0].get_name() if hit[0] else '?'} of {hit[1].get_name() if hit[1] else '?'} at {round(hit[2])} cm") if hit else None
+                h[f"mode{mode}"] = {"hidden": len(pcs), "hidden_near_door": len(near),
+                                    "near_faces_meet": sum(1 for l in near if l[4] == "1" or l[6] == "1"),
+                                    "near_box_only": sum(1 for l in near if l[4] == "0" and l[6] == "0"),
+                                    "all_faces_meet": all(l[4] == "1" or l[6] == "1" for l in pcs),
+                                    "skipped_total": int(next((l[1] for l in L if l[0] == "skipped"), "0")),
+                                    "camera_cm": round(dist3_25(cam, head)), "head_seen": hit is None or hit[2] >= dist3_25(cam, head) - 40.0,
+                                    "near_meshes": sorted({l[0] for l in near})[:6]}
+                if mode == 1 and len(res["homes"]) < 2:
+                    p_ = yield from shot_file19(f"wall25_{b['i']}"); h["shot"] = bool(p_)
+            res["homes"].append(h)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cv25("rd.SeeExact25 1")
+        try: g.set_town_hour(h0)
+        except Exception: pass
+        if was is not None and was != 0:
+            try: yield from structures22(was)
+            except Exception: pass
+        quiet(False)
+    H = res["homes"]
+    shown = [h for h in H if (h.get("mode0") or {}).get("near_box_only", 0) > 0]
+    res["fault_shown_in"] = len(shown) if shown else "NOT SHOWN: rd.SeeExact25 0 hid no piece by its box alone here"
+    conds = {"no_error": "error" not in res, "homes_read": len(H) >= 3,
+             "hidden_meet_their_faces": all((h.get("mode1") or {}).get("all_faces_meet", False) for h in H),
+             "fewer_near_door": all(h["mode1"]["hidden_near_door"] < h["mode0"]["hidden_near_door"] for h in shown),
+             "head_seen": all((h.get("mode1") or {}).get("head_seen", False) for h in H)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("wall25", not res["failed"], **res)
+
+
+def dist3_25(a, b): return math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2)
+
+
+def step_tier25():
+    """the list of 2026-12-07 (PR 11), Brokenspire's castle: "when you reveal the Tier 2 dungeon, all of the new revealed dungeon rooms have
+    their names on them. they should not" and "take its teleporter back to Tier 1, and then go back to Brokenspire, when you return to the Tier 1
+    teleporter, the other teleporter will no longer take you to the Tier 2 teleporter". Into the castle by the Mistgate; three rooms of the start
+    set walked into; the start set cleared but three (tier 2 opens by its share, its boss in a room seen); the tier-2 set east built while she
+    stands in the great hall: its rooms named on the maps none (GetRoomNames25), the big map's labels (the HUD's RoomLabels) no more than the
+    rooms named (with rd.RoomNames25 0 how many of tier 2's rooms were discovered without her visit: the fault's measure); she takes tier 2's
+    pad's ring there and is carried back by its F; tier 2's boss slain; the hall's pad offers tier 2 and the boss of tier 2 (102). Out to the
+    town by the Escape menu and in again: before any tier-2 set is built the hall's pad offers 2 and 102, tier 2's pad and the boss's
+    teleporter where they stood (GetKeep25); the pad's way to tier 2 puts her beside its pad, laid where it stood; the boss's way beside his
+    teleporter in his room, the boss slain still. With rd.KeepPads25 0 (the old rule, the step can see it) a trip out and in leaves tier 2's
+    pad unplaced until a tier-2 set is built"""
+    g = G["gen"]; res = {}
+    S0, S1 = unreal.IntPoint(0, 0), unreal.IntPoint(1, 0)
+    def built(S_, sec=60.0):
+        g_ = G["gen"]; t0 = time.time()
+        g_.generate_section_now(S_)
+        while time.time() - t0 < sec:
+            s_ = g_.get_section(S_)
+            if s_ and not s_.is_building(): return s_
+            yield from rwait(0.3)
+        return g_.get_section(S_)
+    def into_castle():
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        mg = place("mistgate")
+        yield from travel("mistward_castle", lambda: put(V(mg.x, mg.y, 0)))
+        yield from wait(3.0)
+    def keep():
+        out = {"pads": {}, "ports": {}}
+        for l in (str(x) for x in G["gen"].get_keep25()):
+            p = l.split("|")
+            if p[0] == "pad": out["pads"][int(p[1])] = {"set": [int(p[2]), int(p[3])], "at": [float(p[4]), float(p[5]), float(p[6])], "actor": p[7] == "1"}
+            elif p[0] == "bossport": out["ports"][int(p[1])] = {"at": [float(p[2]), float(p[3]), float(p[4])], "actor": p[5] == "1", "slain": p[6] == "1"}
+        return out
+    def names(sx=None):
+        out = []
+        for l in (str(x) for x in G["gen"].get_room_names25()):
+            p = l.split("|")
+            if sx is None or (int(p[0]), int(p[1])) == sx: out.append({"set": (int(p[0]), int(p[1])), "rect": int(p[2]), "kind": p[3], "disc": p[5] == "1", "visited": p[6] == "1", "named": p[7] == "1"})
+        return out
+    def at_hall_pad():
+        p1 = {int(k): v for k, v in G["gen"].pads.items()}[1]
+        put(V(p1.x + 100, p1.y, p1.z), 180.0); G["pawn"].get_movement_component().stop_movement_immediately()
+        return p1
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior")
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        sec0 = g.get_section(S0); hall = sec0.room_at(g.get_start_room_center()); seen = 0
+        for ri in range(sec0.get_num_rooms()):
+            if ri == hall or seen >= 3 or len(sec0.get_room_free_tiles(ri)) < 6: continue
+            put(sec0.get_room_center(ri), 0.0); yield from wait(0.6); seen += 1
+        put(g.get_start_room_center(), 0.0); yield from wait(1.0)
+        g.debug_clear_section(S0, 3, sec0.get_room_center(0)); yield from wait(1.5)
+        res["tier2_by_share"] = g.is_tier_open(2)
+        if not res["tier2_by_share"]: g.debug_open_tiers(2, True); yield from wait(1.0)
+        if not any(b.split("|")[0] == "2" and b.split("|")[1] == "0" for b in (str(x) for x in g.get_bosses24())): res["boss_placed_by_test"] = g.debug_place_boss24(2)
+        put(g.get_start_room_center(), 0.0); yield from wait(0.5)
+        # ---- the reveal: the tier-2 set built while she stands in the hall
+        s1 = yield from built(S1); yield from wait(1.5)
+        N1 = names((1, 0))
+        res["reveal"] = {"rooms": len(N1), "discovered": sum(1 for n in N1 if n["disc"]), "visited": sum(1 for n in N1 if n["visited"]), "named": sum(1 for n in N1 if n["named"])}
+        allN = names(); res["named_not_visited"] = [f"{n['set']}#{n['rect']}" for n in allN if n["named"] and not n["visited"]]
+        g.set_map_open(True); yield from rwait(0.8)
+        hud = G["pc"].get_hud(); res["map_labels"] = len(list(hud.get_room_labels())) if hud else None
+        g.set_map_open(False); yield from rwait(0.3)
+        res["named_total"] = sum(1 for n in allN if n["named"])
+        cv25("rd.RoomNames25 0"); res["old_rule_named_tier2"] = sum(1 for n in names((1, 0)) if n["named"]); cv25("rd.RoomNames25 1")
+        # ---- tier 2's pad: its ring, and back to the hall by its F
+        K = keep(); res["left_pads"] = K["pads"]
+        if 2 not in K["pads"]: raise RuntimeError("no tier 2 pad after its set was built")
+        p2 = K["pads"][2]["at"]
+        put(V(p2[0] + 100, p2[1], p2[2]), 180.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.6)
+        here = G["pawn"].get_actor_location()
+        res["in_tier2_room_named"] = any(n["named"] for n in names((1, 0)) if n["visited"])
+        res["ring_f"] = str(g.interact_nearest(here, 260.0)); yield from wait(0.5)
+        res["back_f"] = str(g.interact_nearest(G["pawn"].get_actor_location(), 260.0)); yield from wait(1.0)
+        res["back_at_hall_cm"] = round(dist2(G["pawn"].get_actor_location(), {int(k): v for k, v in g.pads.items()}[1]))
+        # ---- tier 2's boss slain
+        bl = next((str(x).split("|") for x in g.get_encounter_lines() if str(x).startswith("boss|") and str(x).split("|")[6] == "2"), None)
+        if bl:
+            bat = V(float(bl[1]), float(bl[2]), float(bl[3]))
+            for m in g.get_monsters():
+                if m and not m.is_dead() and m.boss and dist2(m.get_actor_location(), bat) < 900: m.apply_damage(1e7, None)
+            yield from wait(1.0)
+        res["slain"] = g.is_tier_boss_slain24(2)
+        at_hall_pad(); yield from wait(0.5)
+        res["left_dest"] = list(g.get_pad_destinations()); res["left_ports"] = keep()["ports"]
+        quiet(False)
+        # ---- out to the town and in again
+        yield from travel("brokenspire", via_menu)
+        yield from into_castle(); g = G["gen"]; quiet(True)
+        at_hall_pad(); yield from wait(0.8)
+        K2 = keep()
+        res["back"] = {"restored": g.was_dungeon_restored22(), "set1_built": g.is_section_generated(S1), "dest": list(g.get_pad_destinations()),
+                       "says": str(g.describe_nearest(G["pawn"].get_actor_location(), 260.0)), "pads": K2["pads"], "ports": K2["ports"],
+                       "named_not_visited": [f"{n['set']}#{n['rect']}" for n in names() if n["named"] and not n["visited"]]}
+        res["back"]["pad2_moved_cm"] = round(math.dist(K2["pads"][2]["at"], p2)) if 2 in K2["pads"] else None
+        bp = res["left_ports"].get(2)
+        res["back"]["port2_moved_cm"] = round(math.dist(K2["ports"][2]["at"], bp["at"])) if (bp and 2 in K2["ports"]) else None
+        res["to_tier2"] = g.teleport_to_tier(2); yield from wait(1.0)
+        K3 = keep(); her = G["pawn"].get_actor_location()
+        res["to_tier2_her_from_pad_cm"] = round(dist2(her, V(*p2))) if 2 in K3["pads"] else None
+        res["pad2_actor"] = K3["pads"].get(2, {}).get("actor")
+        at_hall_pad(); yield from wait(0.5)
+        res["to_boss"] = g.teleport_to_boss_port24(2); yield from wait(1.0)
+        K4 = keep(); her = G["pawn"].get_actor_location()
+        if 2 in K4["ports"]:
+            pt = K4["ports"][2]["at"]; res["boss_her_from_port_cm"] = round(dist2(her, V(*pt))); res["boss_port_actor"] = K4["ports"][2]["actor"]
+            Sb = G["gen"].get_section(G["gen"].world_to_section(V(*pt))); res["boss_same_room"] = bool(Sb and Sb.room_at(her) == Sb.room_at(V(*pt)))
+        res["boss_still_slain"] = g.is_tier_boss_slain24(2)
+        # ---- the old rule
+        quiet(False); cv25("rd.KeepPads25 0")
+        yield from travel("brokenspire", via_menu)
+        yield from into_castle(); g = G["gen"]
+        res["old_rule"] = {"set1_built": g.is_section_generated(S1), "pads": sorted(int(k) for k in g.pads.keys())}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        cv25("rd.KeepPads25 1"); cv25("rd.RoomNames25 1"); quiet(False)
+    Bk = res.get("back", {})
+    conds = {"no_error": "error" not in res, "tier2_open": bool(res.get("tier2_by_share")) or "boss_placed_by_test" in res,
+             "reveal_unnamed": (res.get("reveal") or {}).get("named", 1) == 0, "named_only_visited": not res.get("named_not_visited"),
+             "labels_within_named": res.get("map_labels") is not None and res["map_labels"] <= res.get("named_total", 0),
+             "visited_room_named": bool(res.get("in_tier2_room_named")),
+             "ring_and_back": res.get("ring_f") == "ring" and res.get("back_f") == "teleport" and res.get("back_at_hall_cm", 1e9) < 400,
+             "slain": bool(res.get("slain")), "left_offers_both": 2 in res.get("left_dest", []) and 102 in res.get("left_dest", []),
+             "restored": bool(Bk.get("restored")), "back_offers_both": 2 in Bk.get("dest", []) and 102 in Bk.get("dest", []),
+             "pad2_kept": Bk.get("pad2_moved_cm") is not None and Bk["pad2_moved_cm"] <= 1,
+             "port2_kept": Bk.get("port2_moved_cm") is not None and Bk["port2_moved_cm"] <= 1,
+             "back_names_only_visited": not Bk.get("named_not_visited"),
+             "to_tier2_beside_its_pad": bool(res.get("to_tier2")) and res.get("to_tier2_her_from_pad_cm") is not None and res["to_tier2_her_from_pad_cm"] <= 300 and bool(res.get("pad2_actor")),
+             "to_boss_beside_his_port": bool(res.get("to_boss")) and res.get("boss_her_from_port_cm") is not None and 80 <= res["boss_her_from_port_cm"] <= 450 and bool(res.get("boss_same_room")) and bool(res.get("boss_port_actor")),
+             "boss_still_slain": bool(res.get("boss_still_slain"))}
+    o = res.get("old_rule", {})
+    res["old_rule_shows_fault"] = (not o.get("set1_built")) and 2 not in o.get("pads", [2]) if o else None
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("tier25", not res["failed"], **res)
+
+
+STEPS.update({"heads25": step_heads25, "lines25": step_lines25, "blink25": step_blink25, "chapel25": step_chapel25, "wall25": step_wall25, "tier25": step_tier25})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 4 (RD/RDList25d.cpp)
+L25D = unreal.RDList25dLib
+
+
+def l25d_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def l25d_solids():
+    """the blockers of the carts, their animals and the led horses laid now (RDList25d.cpp's GetSolids25)"""
+    out = []
+    for l in L25D.get_solids25(G["gen"]):
+        q = str(l).split("|")
+        if q[0] != "solid" or len(q) < 13: continue
+        out.append({"kind": q[1], "id": int(q[2]), "c": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]),
+                    "ext": V(float(q[7]), float(q[8]), float(q[9])), "on": q[10] == "1", "camera": int(q[11]), "pawn": int(q[12])})
+    return out
+
+
+def l25d_her_radius():
+    c_ = G["pawn"].get_component_by_class(unreal.CapsuleComponent)
+    return c_.get_scaled_capsule_radius() if c_ else 42.0
+
+
+def l25d_box_gap(p, b):
+    """a point's distance from a box's footprint on the ground (its middle, yaw and half extents): negative inside it"""
+    yr = math.radians(b["yaw"]); dx, dy = p.x - b["c"].x, p.y - b["c"].y
+    al = dx * math.cos(yr) + dy * math.sin(yr); ac = -dx * math.sin(yr) + dy * math.cos(yr)
+    ox, oy = abs(al) - b["ext"].x, abs(ac) - b["ext"].y
+    if ox <= 0.0 and oy <= 0.0: return max(ox, oy)
+    return math.hypot(max(ox, 0.0), max(oy, 0.0))
+
+
+def l25d_push(target, gap_of, sec=2.5):
+    """her pushed at the target's middle every frame for sec seconds (target() its place now, or None); the least and the last gap between her
+    capsule's edge and it (gap_of(her place, target): negative inside)"""
+    r = l25d_her_radius(); least = 1e9; last = None; t0 = time.time()
+    while time.time() - t0 < sec:
+        t = target()
+        if t is None: break
+        p = G["pawn"].get_actor_location()
+        last = gap_of(p, t) - r; least = min(least, last)
+        c = t["c"] if isinstance(t, dict) else t
+        d = V(c.x - p.x, c.y - p.y, 0); n = math.hypot(d.x, d.y) or 1.0
+        G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False)
+        yield
+    return least, last
+
+
+def l25d_push_box(kind, id_, fixed=None, sec=2.5):
+    """her at a blocker's side (each side in turn until she reaches it), pushed at it; the gaps, the box, its responses"""
+    def cur():
+        if fixed is not None: return fixed
+        return next((b for b in l25d_solids() if b["kind"] == kind and b["id"] == id_), None)
+    b = cur()
+    if b is None: return {"found": False}
+    out = {"found": True, "box": {"c": [round(b["c"].x), round(b["c"].y), round(b["c"].z)], "yaw": round(b["yaw"], 1), "ext": [round(b["ext"].x), round(b["ext"].y), round(b["ext"].z)]},
+           "camera_ignored": b["camera"] == 0, "pawn_blocked": b["pawn"] == 2, "tries": []}
+    r = l25d_her_radius()
+    for sgn in (1.0, -1.0):
+        b = cur() or b
+        yr = math.radians(b["yaw"]); n = V(-math.sin(yr) * sgn, math.cos(yr) * sgn, 0)
+        off = b["ext"].y + r + 160.0
+        put(V(b["c"].x + n.x * off, b["c"].y + n.y * off, 0), yaw=math.degrees(math.atan2(-n.y, -n.x)), z=b["c"].z - b["ext"].z); stop21()
+        yield from rwait(0.4)
+        least, last = yield from l25d_push(cur, l25d_box_gap, sec)
+        out["tries"].append({"side": sgn, "least_gap_cm": round(least, 1), "end_gap_cm": None if last is None else round(last, 1)})
+        if least < 40.0: break
+    t_ = out["tries"][-1]
+    out["least_gap_cm"] = t_["least_gap_cm"]; out["reached"] = t_["least_gap_cm"] < 40.0
+    return out
+
+
+def step_cart25():
+    """the list of 2026-12-07, PR 4 ("the player can walk right through the horse with the cart"; rd.Solid25): Brokenspire's square at 11:00:
+    a cart forced along the main road (or one already going: two at a time) and held still, her pushed at the cart's box and at its draught animal's from their sides (each side in
+    turn until she reaches it) for 2.5 s each: she reaches it (her capsule's edge within 40 cm) and never inside it (no deeper than 10 cm); a
+    rider forced and held, her pushed at the led horse the same; each blocker ignores the camera and blocks pawns; the unfixed case: with
+    rd.Solid25 0 the same push at the horse's last box takes her into it (20 cm or deeper)"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1); l25d_cv("rd.Solid25", 1)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        yield from rwait(2.0)
+        # ---- a cart, held once its blockers stand. (F25b: with PR 6 merged the forced cart is its covered wagon (rd.Wagon25), which has
+        # blockers of its own (wagon25's pushes) and none of these: the ox cart and its animal are asked for with rd.Wagon25 0, put back after)
+        l25d_cv("rd.Wagon25", 0); yield from rwait(0.3)
+        made = False
+        for k in range(4):
+            made = bool(g.force_shop_cart24())
+            if made: break
+            yield from rwait(1.0)
+        # (r25a: two carts were already on the road and ForceCart24 refuses a third (two at a time): a cart going counts as made)
+        if not made and any(b["kind"] == "cart" for b in l25d_solids()): made = True; res["cart_already_going"] = len(shop24()["cart"])
+        if not made: res["cart_why"] = str(shop24().get("why", ""))[:300] if isinstance(shop24(), dict) else None
+        res["cart_made"] = made
+        cid = None; t0 = time.time()
+        while made and time.time() - t0 < 15.0:
+            yield from rwait(0.5)
+            cs = shop24()["cart"]
+            # (an ox cart: one with a cart's blocker laid (a wagon still on the road has none), the newest of them; else the newest)
+            sol = l25d_solids(); with_box = [c_ for c_ in cs if any(b["kind"] == "cart" and b["id"] == c_["id"] for b in sol)]
+            cs = with_box or cs
+            if cs:
+                c = cs[-1]; cid = c["id"]
+                put(V(c["at"].x + 1200.0, c["at"].y, 0), yaw=180.0, z=0.0); stop21()
+                kinds = {b["kind"] for b in l25d_solids() if b["id"] == cid}
+                if "cart" in kinds and "animal" in kinds and (c["moved"] or 0) >= 150.0: break
+        res["held"] = L25D.hold_passers25(g, True); yield from rwait(0.5)
+        res["solids_at_cart"] = [b["kind"] for b in l25d_solids()]
+        res["cart"] = {"found": False}; res["animal"] = {"found": False}
+        if cid is not None:
+            res["cart"] = yield from l25d_push_box("cart", cid)
+            res["animal"] = yield from l25d_push_box("animal", cid)
+        L25D.hold_passers25(g, False)
+        res["cart_id"] = cid; l25d_cv("rd.Wagon25", 1)
+        # ---- a rider and the horse he leads
+        made_, whys = yield from shop24_force_passer(3)
+        res["rider_forced"] = made_; res["rider_whys"] = whys
+        mid_ = None; t0 = time.time()
+        while time.time() - t0 < 25.0:
+            yield from rwait(0.5)
+            ms = [m for m in shop24()["member"] if m["kind"] == 3]
+            if not ms: continue
+            m = ms[-1]; mid_ = m["id"]
+            yr = math.radians(m["yaw"])
+            put(V(m["at"].x - math.sin(yr) * 800.0, m["at"].y + math.cos(yr) * 800.0, 0), yaw=m["yaw"] - 90.0, z=0.0); stop21()
+            if m["fade"] >= 0.95 and any(b["kind"] == "horse" and b["id"] == mid_ for b in l25d_solids()): break
+        L25D.hold_passers25(g, True); yield from rwait(0.5)
+        hb = next((b for b in l25d_solids() if b["kind"] == "horse" and b["id"] == mid_), None) if mid_ is not None else None
+        res["horse"] = {"found": False}
+        if hb: res["horse"] = yield from l25d_push_box("horse", mid_)
+        # ---- the unfixed case: the switch off, her pushed at the horse's last box
+        if hb:
+            l25d_cv("rd.Solid25", 0); yield from rwait(0.5)
+            res["horse_unfixed"] = yield from l25d_push_box("horse", mid_, fixed=hb)
+            l25d_cv("rd.Solid25", 1); yield from rwait(0.3)
+        L25D.hold_passers25(g, False)
+        conds = {"a cart made": made}
+        for k_ in ("cart", "animal", "horse"):
+            r_ = res.get(k_, {})
+            conds[f"{k_}: its blocker laid"] = bool(r_.get("found"))
+            conds[f"{k_}: blocks pawns, not the camera"] = bool(r_.get("pawn_blocked")) and bool(r_.get("camera_ignored"))
+            conds[f"{k_}: she reached it"] = bool(r_.get("reached"))
+            conds[f"{k_}: she never went in (10 cm)"] = r_.get("least_gap_cm", -1e9) >= -10.0
+        hu = res.get("horse_unfixed", {})
+        conds["unfixed (rd.Solid25 0): she walks into the horse"] = hu.get("least_gap_cm", 1e9) <= -20.0
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: L25D.hold_passers25(g, False)
+        except Exception: pass
+        l25d_cv("rd.Solid25", 1); l25d_cv("rd.Wagon25", 1); shop24_cvars(1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("cart25", ok and "error" not in res, **res)
+
+
+def l25d_walkers(all_=False):
+    out = {"walkers": [], "lane": None}
+    for l in L25D.get_walkers25(G["gen"], all_):
+        q = str(l).split("|")
+        try:
+            if q[0] == "walker":
+                out["walkers"].append({"i": int(q[1]), "title": q[2], "at": V(float(q[3]), float(q[4]), 0), "goal": V(float(q[5]), float(q[6]), 0),
+                                       "reached_s": float(q[7]), "forced_t": float(q[8]), "held_now": float(q[9]), "held_max": float(q[10]),
+                                       "asides": int(q[11]), "turned": int(q[12]), "path_n": int(q[13]), "forced": q[14] == "1"})
+            elif q[0] == "lane":
+                out["lane"] = {"a": V(float(q[1]), float(q[2]), 0), "b": V(float(q[3]), float(q[4]), 0), "walls": int(q[5])}
+        except (ValueError, IndexError):
+            pass
+    return out
+
+
+def l25d_stuck_run(sec, sq):
+    """three townsfolk forced into a lane near the square (A and B head on from its ends, C started 25 cm inside B walking out past B's back),
+    watched sec real seconds: each one's reached time and longest held (the game's), and the longest any two stood inside each other (their
+    places under 60 cm apart, read by the test every 0.2 s)"""
+    why = L25D.force_stuck25(G["gen"], V(sq.x, sq.y, 0), 3)
+    if why: return {"forced": False, "why": str(why)}
+    w0 = l25d_walkers(); lane = w0["lane"]
+    # (her out of their way: at the square's middle, or 10 m from the lane's middle if that is nearer than 8 m)
+    lm = V((lane["a"].x + lane["b"].x) / 2, (lane["a"].y + lane["b"].y) / 2, 0)
+    stand = V(sq.x, sq.y, 0)
+    if dist2(stand, lm) < 800.0:
+        d = V(stand.x - lm.x, stand.y - lm.y, 0); n = math.hypot(d.x, d.y) or 1.0
+        stand = V(lm.x + d.x / n * 1000.0, lm.y + d.y / n * 1000.0, 0)
+    put(stand, yaw=math.degrees(math.atan2(lm.y - stand.y, lm.x - stand.x)), z=0.0); stop21()
+    pairs = {}; t0 = time.time(); last = w0["walkers"]
+    while time.time() - t0 < sec:
+        yield from rwait(0.2)
+        w = l25d_walkers()["walkers"]
+        if not w: break
+        last = w; tn = time.time()
+        for i in range(len(w)):
+            for j in range(i + 1, len(w)):
+                k = f"{w[i]['i']}-{w[j]['i']}"; d = dist2(w[i]["at"], w[j]["at"])
+                p = pairs.setdefault(k, {"since": None, "longest_s": 0.0, "least_cm": 1e9})
+                p["least_cm"] = min(p["least_cm"], d)
+                if d < 60.0:
+                    if p["since"] is None: p["since"] = tn
+                    p["longest_s"] = max(p["longest_s"], tn - p["since"])
+                else: p["since"] = None
+        if all(x["reached_s"] >= 0.0 for x in w): break
+    L25D.release_stuck25(G["gen"])
+    return {"forced": True, "lane": {"a": [round(lane["a"].x), round(lane["a"].y)], "b": [round(lane["b"].x), round(lane["b"].y)], "walls": lane["walls"]},
+            "walkers": [{"title": x["title"], "reached_s": round(x["reached_s"], 1), "held_max_s": round(x["held_max"], 2), "asides": x["asides"], "turned": x["turned"]} for x in last],
+            "together": {k: {"longest_s": round(v["longest_s"], 1), "least_cm": round(v["least_cm"])} for k, v in pairs.items()}}
+
+
+def step_stuck25():
+    """the list of 2026-12-07, PR 4 ("some walkers get stuck on each other and can't move away"; rd.Avoid25, rd.Unstick25): Brokenspire at noon,
+    a lane of seven walkable tiles of open ground near the square (the most of its sides walled): three townsfolk forced into it, two head on
+    and the third started 25 cm inside one of them walking out past its back. First the unfixed case (both switches 0, 20 s): two stand inside
+    each other 5 s or more, or one never reaches its goal (the fault seen); then with both on (45 s): each reaches its goal, none held more
+    than 3 s (the game's own measure: no 25 cm of headway), no two inside each other (under 60 cm) more than 3 s"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        yield from rwait(1.0)
+        l25d_cv("rd.Avoid25", 0); l25d_cv("rd.Unstick25", 0)
+        res["unfixed"] = yield from l25d_stuck_run(20.0, sq)
+        l25d_cv("rd.Avoid25", 1); l25d_cv("rd.Unstick25", 1)
+        yield from rwait(2.0)
+        res["fixed"] = yield from l25d_stuck_run(45.0, sq)
+        u = res["unfixed"]; f = res["fixed"]
+        u_seen = u.get("forced") and (any(v["longest_s"] >= 5.0 for v in u["together"].values()) or any(x["reached_s"] < 0 for x in u["walkers"]))
+        conds = {"forced (a lane, three walkers)": bool(f.get("forced")) and len(f.get("walkers", [])) == 3,
+                 "unfixed (rd.Avoid25 0, rd.Unstick25 0): two inside each other 5 s or one never there": bool(u_seen),
+                 "each reached its goal": bool(f.get("forced")) and all(x["reached_s"] >= 0 for x in f["walkers"]),
+                 "none held more than 3 s": bool(f.get("forced")) and all(x["held_max_s"] <= 3.0 for x in f["walkers"]),
+                 "no two inside each other more than 3 s": bool(f.get("forced")) and all(v["longest_s"] <= 3.0 for v in f["together"].values())}
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: L25D.release_stuck25(g)
+        except Exception: pass
+        l25d_cv("rd.Avoid25", 1); l25d_cv("rd.Unstick25", 1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("stuck25", ok and "error" not in res, **res)
+
+
+def l25d_proc():
+    out = {"state": None, "walkers": []}
+    for l in L25D.get_procession25(G["gen"]):
+        q = str(l).split("|")
+        try:
+            if q[0] == "proc":
+                out["state"] = int(q[1])
+                if len(q) > 11:
+                    out.update({"door": V(float(q[2]), float(q[3]), 0), "in": V(float(q[4]), float(q[5]), 0), "holds": int(q[6]), "vanished": int(q[7]),
+                                "vanished_seen": int(q[8]), "reveal_waits": int(q[9]), "on": q[10] == "1", "depth": float(q[11])})
+                if len(q) > 14:
+                    out.update({"hide_points": int(q[12]), "shown_aside": int(q[13]), "gone_aside": int(q[14])})
+            elif q[0] == "pw":
+                out["walkers"].append({"k": int(q[1]), "fig": int(q[2]), "st": int(q[3]), "s": float(q[4]), "at": V(float(q[5]), float(q[6]), float(q[7])),
+                                       "fade": float(q[8]), "drawn": q[9] == "1", "seen": q[10] == "1", "look": q[11], "def": q[12], "cap": q[13] == "1"})
+        except (ValueError, IndexError):
+            pass
+    return out
+
+
+def l25d_seen(p, h=170.0):
+    """the test's own: a body at p on her screen (projected inside the picture) and not hidden (a sight trace to it reaches it), at its head,
+    chest or knees"""
+    cam = G["pc"].player_camera_manager.get_camera_location()
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    for z in (h * 0.9, h * 0.55, 30.0):
+        pw = V(p.x, p.y, p.z + z)
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], pw, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None or not (0 <= sp.x <= vs.x and 0 <= sp.y <= vs.y): continue
+        d = V(pw.x - cam.x, pw.y - cam.y, pw.z - cam.z); n = math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z) or 1.0
+        end = V(pw.x - d.x / n * 40.0, pw.y - d.y / n * 40.0, pw.z - d.z / n * 40.0)
+        h_ = unreal.SystemLibrary.line_trace_single(G["w"], cam, end, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t_ = h_.to_tuple() if h_ else None
+        if not (t_ and t_[0]): return True
+    return False
+
+
+def step_through25():
+    """the list of 2026-12-07, PR 4 ("a line of identical NPCs that walk to the temple and disappear there ... the player can walk through them";
+    rd.Procession25): Brokenspire at 10:00, the procession forced; her watching the chapel's door from 9 m before it and 5 m aside, the game's
+    clock at 3: each walker a look of its own (their mesh, parts and dyes); with three or more out, the file held and her pushed at the middle
+    walker from its side 2.5 s: she reaches it and never into it (her capsule's edge and its 30 cm no deeper than 10 cm); every 0.25 s no two
+    drawn walkers both on her screen (projected and not hidden: the test's own sight traces) under 56 cm apart; no walker taken away while on
+    her screen at the reading before; once all are back at the door she turns away and the last are gone within 20 s; the game's count of
+    those taken away while seen 0"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        l25d_cv("rd.Procession25", 1); l25d_cv("rd.Events24", 1)
+        g.force_crowd_hour24(10.0); g.set_town_hour(10.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        res["square_ready"] = yield from sq24_ready(240.0)
+        res["forced"] = bool(g.force_procession24())
+        P = l25d_proc()
+        door = P.get("door")
+        if not res["forced"] or door is None: raise RuntimeError(f"no procession: {P}")
+        d = V(sq.x - door.x, sq.y - door.y, 0); n = math.hypot(d.x, d.y) or 1.0; d = V(d.x / n, d.y / n, 0)
+        watch = V(door.x + d.x * 900.0 - d.y * 500.0, door.y + d.y * 900.0 + d.x * 500.0, 0)
+        watch_yaw = math.degrees(math.atan2(door.y - watch.y, door.x - watch.x))
+        put(watch, yaw=watch_yaw, z=0.0); stop21()
+        # (whether she sees the point inside the door from here: R25a's town did, through the open doorway, and only the leader came out)
+        yield from rwait(0.2)
+        res["door_point_seen"] = P.get("in") is not None and l25d_seen(P["in"])
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 3.0)
+        looks = {}; overlaps = []; vanished_seen = []; prev = {}; push = None; turned_at = None; samples = 0; most_out = 0
+        t0 = time.time()
+        while time.time() - t0 < 200.0:
+            yield from rwait(0.25)
+            P = l25d_proc(); W_ = P["walkers"]; samples += 1
+            for w in W_:
+                if w["st"] in (1, 2) and w["drawn"]: looks[w["k"]] = (w["look"], w["def"])
+            out_ = [w for w in W_ if w["st"] in (1, 2) and w["drawn"]]
+            most_out = max(most_out, len(out_))
+            seen = {w["k"]: l25d_seen(w["at"]) for w in out_}
+            for i in range(len(out_)):
+                for j in range(i + 1, len(out_)):
+                    a, b = out_[i], out_[j]
+                    if seen[a["k"]] and seen[b["k"]] and dist2(a["at"], b["at"]) < 56.0:
+                        overlaps.append({"a": a["k"], "b": b["k"], "cm": round(dist2(a["at"], b["at"])), "state": P["state"]})
+            for w in W_:
+                pv = prev.get(w["k"])
+                if pv and pv["st"] in (1, 2) and pv["drawn"] and w["st"] == 3 and pv["seen_test"]:
+                    vanished_seen.append({"k": w["k"], "at": [round(pv["at"].x), round(pv["at"].y)]})
+            prev = {w["k"]: dict(w, seen_test=seen.get(w["k"], False)) for w in W_}
+            # ---- with three or more out, the file held and her pushed at its middle walker
+            if push is None and P["state"] == 0 and len(out_) >= 3:
+                L25D.hold_procession25(g, True); yield from rwait(0.4)
+                W2 = [w for w in l25d_proc()["walkers"] if w["st"] == 1 and w["drawn"]]
+                if len(W2) >= 3:
+                    i_ = len(W2) // 2; a, m = W2[i_ - 1], W2[i_]; b = W2[i_ + 1] if i_ + 1 < len(W2) else m
+                    ax = V(b["at"].x - a["at"].x, b["at"].y - a["at"].y, 0); an = math.hypot(ax.x, ax.y) or 1.0
+                    side = V(-ax.y / an, ax.x / an, 0)
+                    k_ = m["k"]
+                    def tgt():
+                        ww = next((w for w in l25d_proc()["walkers"] if w["k"] == k_), None)
+                        return ww["at"] if ww and ww["st"] in (1, 2) else None
+                    push = {"walker": k_, "tries": []}
+                    for sgn in (1.0, -1.0):
+                        put(V(m["at"].x + side.x * sgn * 260.0, m["at"].y + side.y * sgn * 260.0, 0), yaw=math.degrees(math.atan2(-side.y * sgn, -side.x * sgn)), z=0.0); stop21()
+                        yield from rwait(0.4)
+                        least, last = yield from l25d_push(tgt, lambda p, c: dist2(p, c) - 30.0, 2.5)
+                        push["tries"].append({"side": sgn, "least_gap_cm": round(least, 1), "capsule_on_it": any(w["k"] == k_ and w["cap"] for w in l25d_proc()["walkers"])})
+                        if least < 40.0: break
+                    push["least_gap_cm"] = push["tries"][-1]["least_gap_cm"]
+                else:
+                    push = {"walker": None, "why": "fewer than three out once held"}
+                put(watch, yaw=watch_yaw, z=0.0); stop21(); yield from rwait(0.3)
+                L25D.hold_procession25(g, False)
+            # ---- all back at the door (or past the procession's way back for 60 s): she turns away
+            left = [w for w in W_ if w["st"] in (0, 1, 2)]
+            if turned_at is None and P["state"] == 3 and (all(w["st"] == 2 for w in left) or time.time() - t0 > 150.0):
+                turned_at = time.time(); put(watch, yaw=watch_yaw + 180.0, z=0.0); stop21()
+                # (what was on her screen before she turned is not on it after: R25a's leader, seen at the reading before the turn, was
+                # taken away once she had turned and counted "in her sight")
+                yield from rwait(0.2)
+                prev = {k_: dict(w, seen_test=(w["st"] in (1, 2) and w["drawn"] and l25d_seen(w["at"]))) for k_, w in prev.items()}
+            if P["state"] in (-1, -2) or (W_ and not left): break
+        res["samples"] = samples; res["most_out"] = most_out
+        res["looks"] = {str(k): v[1] for k, v in looks.items()}
+        res["push"] = push; res["overlaps_on_screen"] = overlaps[:10]; res["overlaps_n"] = len(overlaps)
+        res["vanished_in_sight"] = vanished_seen
+        P = l25d_proc(); res["game"] = {k: P.get(k) for k in ("state", "holds", "vanished", "vanished_seen", "reveal_waits", "depth", "hide_points", "shown_aside", "gone_aside")}
+        res["gone_after_turn_s"] = None if turned_at is None else round(time.time() - turned_at, 1)
+        left = [w for w in P["walkers"] if w["st"] in (0, 1, 2)]
+        lk = [v[0] for v in looks.values()]
+        conds = {"forced": res["forced"], "three or more out at once": most_out >= 3,
+                 "each walker a look of its own": len(lk) >= 3 and len(set(lk)) == len(lk),
+                 "she reached the walker pushed at": bool(push) and push.get("least_gap_cm", 1e9) < 40.0,
+                 "she never went into it (10 cm)": bool(push) and push.get("least_gap_cm", -1e9) >= -10.0,
+                 "no two overlapping on her screen": not overlaps,
+                 "none taken away in her sight (the test's)": not vanished_seen,
+                 "none taken away in her sight (the game's)": (P.get("vanished_seen") or 0) == 0,
+                 "all gone after she turned away (20 s)": not left and (res["gone_after_turn_s"] is None or res["gone_after_turn_s"] <= 20.0)}
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: L25D.hold_procession25(g, False)
+        except Exception: pass
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        l25d_cv("rd.Procession25", 1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("through25", ok and "error" not in res, **res)
+
+
+STEPS.update({"cart25": step_cart25, "stuck25": step_stuck25, "through25": step_through25})
+
+
+def step_events24off25():
+    """the list of 2026-12-07, PR 4's check on list 24's doomsayer's ring: events24's doomsayer measure alone (the same 75 s watch, the most
+    standing round him at once, the calls that found no ring place and the ways refused) with list 25's switches off (rd.Procession25,
+    rd.Avoid25, rd.Unstick25, rd.Sig25, rd.Wander25, rd.AnimBudget25 all 0), each put back in a finally. Run it in the same session right
+    after events24 to compare the two; its own bar is events24's (3 at once and a heckler)"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    gap_was = g.get_editor_property("event_gap24"); ring_was = g.get_editor_property("ring_secs24")
+    off = ("rd.Procession25", "rd.Avoid25", "rd.Unstick25", "rd.Sig25", "rd.Wander25", "rd.AnimBudget25")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        for n_ in off: l25d_cv(n_, 0)
+        try: g.apply_anim25()
+        except Exception: pass
+        res["switches_off"] = list(off)
+        # (as events24's square: the director quiet, the rings' 6 to 10 s, 11:00, the square made again with her in it)
+        g.set_editor_property("event_gap24", unreal.Vector2D(9999.0, 9999.0))
+        g.set_editor_property("ring_secs24", unreal.Vector2D(6.0, 10.0))
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+        sq0 = place("square")
+        if sq0: put(V(sq0.x, sq0.y, 0), yaw=0.0, z=0.0); stop21()
+        g.rebuild_square24()
+        res["square_made"] = yield from sq24_ready(240.0)
+        s = sq24(); mid = s["mid"] or place("square")
+        put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
+        yield from rwait(3.0)
+        # ---- the doomsayer's ring: events24's own watch
+        t0 = time.time(); doom = {}; most = 0
+        while time.time() - t0 < 75.0:
+            yield from rwait(1.0)
+            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
+            if doom.get("heckles", 0) >= 1 and most >= 3: break
+        doom["most_watching"] = most
+        res["doom"] = doom
+        res["most_watching"] = most; res["ring_none"] = doom.get("ring_none"); res["ring_no_way"] = doom.get("ring_no_way")
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
+        res["doom_ok"] = doom_ok; ok = doom_ok
+        if not doom_ok: res["failed"].append("the doomsayer's ring (3 at once) and a heckler, list 25's switches off")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        for n_ in off: l25d_cv(n_, 1)
+        try: g.apply_anim25()
+        except Exception: pass
+        g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("events24off25", ok and "error" not in res, **res)
+
+
+STEPS.update({"events24off25": step_events24off25})
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 3: the significance manager, ticks and pooling
@@ -18808,14 +22025,16 @@ def sig25_lines():
         out.append({"kind": SIG25_KINDS[int(q[0])] if 0 <= int(q[0]) < 7 else q[0], "name": q[1], "dist": float(q[2]), "screen": q[3] == "1", "hidden": q[4] == "1",
                     "mode": int(q[5]), "interval": float(q[6]), "act_on": int(q[7]), "act_i": float(q[8]), "cm_on": int(q[9]), "cm_i": float(q[10]),
                     "body_on": int(q[11]), "body_i": float(q[12]), "ticks": int(q[13]), "frames": int(q[14]), "beats": int(q[15]), "steps": int(q[16]),
-                    "sig": float(q[17]), "at": V(float(q[18]), float(q[19]), float(q[20])), "sub": int(q[21]), "budgeted": q[22] == "1"})
+                    "sig": float(q[17]), "at": V(float(q[18]), float(q[19]), float(q[20])), "sub": int(q[21]), "budgeted": q[22] == "1",
+                    "engine": int(q[23]) if len(q) > 23 else -1, "changes": int(q[24]) if len(q) > 24 else -1})
     return out
 
 
 def sig25_walk():
     q = str(G["gen"].get_sig_walk25()).split("|")
     return {"walking": q[0] == "1", "len": float(q[1]), "speed": float(q[2]), "at": float(q[3]), "done": float(q[4]), "now": float(q[5]), "dist": float(q[6]),
-            "max_interval": float(q[7]), "ticks": int(q[8]), "beats": int(q[9]), "sub": int(q[10]), "x": float(q[11]), "y": float(q[12])}
+            "max_interval": float(q[7]), "ticks": int(q[8]), "beats": int(q[9]), "sub": int(q[10]), "x": float(q[11]), "y": float(q[12]),
+            "from_end": float(q[13]) if len(q) > 13 else -1.0}
 
 
 def sig25_probe(sec):
@@ -18870,13 +22089,20 @@ def sig25_core(res, heaven):
         sig25_cv("rd.SigFar25", 30); sig25_cv("rd.SigOff25", 40); res["far_band_m"] = 40
         g.apply_sig25(); yield from rwait(1.0)
     off_cm = res["far_band_m"] * 100.0
+    # (the modes before the probe: a townsperson turned off or on during it ticked for a part of it (s25b's 12 ticks of 90 "off"))
+    mode0 = {m["name"]: m["mode"] for m in sig25_lines()}
     L, game_s = yield from sig25_probe(6.0)
     res["probe_game_s"] = round(game_s, 2)
     folk = [m for m in L if m["kind"] == "folk"]
     near = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"] and m["mode"] == 0]
     near_all = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"]]
-    far = [m for m in folk if 2000.0 < m["dist"] < off_cm - 500.0 and not m["hidden"] and m["mode"] == 1]
-    off = [m for m in folk if m["mode"] == 2]
+    far = [m for m in folk if 2000.0 < m["dist"] < off_cm - 500.0 and not m["hidden"] and m["mode"] == 1 and mode0.get(m["name"]) == 1]
+    # (off throughout: off before and after, its mode never changed between (B25b: 6 ticks among those off at both ends))
+    # (R25b: a game built before the count (no 25th field, changes -1) gave no "off" at all; there the modes at both ends alone)
+    off = [m for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["changes"] <= 0]
+    res["off_ticked"] = [{"name": m["name"], "dist": round(m["dist"]), "ticks": m["ticks"], "changes": m["changes"], "hidden": m["hidden"]}
+                         for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["ticks"] > 0][:8]
+    res["off_changed_in_probe"] = sum(1 for m in folk if m["mode"] == 2 and mode0.get(m["name"]) != 2)
     res["folk"] = {"n": len(folk), "near": len(near_all), "near_full": len(near), "far": len(far), "off": len(off), "hidden": sum(1 for m in folk if m["hidden"])}
     near_r = [sig25_ratio(m) for m in near if sig25_ratio(m) is not None]
     far_r = [sig25_ratio(m) for m in far if sig25_ratio(m) is not None]
@@ -18891,9 +22117,14 @@ def sig25_core(res, heaven):
                     "off_beats": sum(m["beats"] for m in off), "off_act_on": sum(1 for m in off if m["act_on"] == 1), "off_body_on": sum(1 for m in off if m["body_on"] == 1)}
     rt = res["rates"]
     fit_ok = [x for x in far_fit if x is not None]
+    # (slower is measurable only where the interval is longer than a frame: the editor ran at 4 to 13 frames a second in u25b, and a drawn
+    # one's 1/30 to 0.1 s is a frame or less there; those whose interval is 1.3 frames or more)
+    slow_c = [m for m in far if m["frames"] > 0 and m["interval"] > 1.3 * game_s / m["frames"]]
+    slow_r = [sig25_ratio(m) for m in slow_c if sig25_ratio(m) is not None]
+    rt["slow_candidates"] = len(slow_c); rt["slow_median"] = anim25_median(slow_r)
     cond(res, "ticks", {"near_read": len(near) > 0, "near_all_full": near_all != [] and len(near) == len(near_all), "near_every_frame": near_r != [] and min(near_r) >= 0.9,
                         "far_read": len(far) > 0, "far_interval_range": far != [] and all(0.03 <= m["interval"] <= 0.5 + 1e-3 and m["act_i"] >= 0.03 for m in far),
-                        "far_slower": rt["far_median"] is not None and rt["far_median"] < 0.75,
+                        "far_slower": rt["slow_median"] is not None and rt["slow_median"] < 0.9,
                         "far_at_interval": fit_ok != [] and sorted(fit_ok)[len(fit_ok) // 2] > 0.6 and sorted(fit_ok)[len(fit_ok) // 2] < 1.4,
                         "off_read": len(off) > 0, "off_no_ticks": off != [] and rt["off_ticks"] == 0 and rt["off_act_on"] == 0 and rt["off_body_on"] == 0,
                         "off_heartbeat": off != [] and rt["off_beats"] > 0,
@@ -18917,19 +22148,42 @@ def sig25_core(res, heaven):
     sig25_cv("rd.SigFar25", 80); sig25_cv("rd.SigOff25", 110)
     # ---- 4. a monster far and unseen thinks and moves at an interval; seen near, every frame
     mon = {}; mo = None
+    # (the town's guards fight a monster in their town (RDList11.cpp): it fought, in a fight it is kept at full rate (s25b). Their sight is
+    # taken away for the step)
+    sight_was = g.get_editor_property("town_guard_sight"); g.set_editor_property("town_guard_sight", 0.0)
     put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
-    pi = g.sig_pick_walker25(30.0, 70.0, True)
-    if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False)
+    pi = g.sig_pick_walker25(30.0, 70.0, True, [])
+    if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False, [])
     try:
         if pi >= 0:
             at = g.get_townsfolk(pi).get_actor_location()
             mo = g.spawn_monster_named(str(g.get_editor_property("monsters")[0].name), V(at.x + 120.0, at.y, at.z), 1)
         if mo:
+            # (the camera turned away from it: unseen (s25b's Brokenspire monster stood on screen))
+            ml = mo.get_actor_location(); her = G["pawn"].get_actor_location()
+            G["pawn"].set_actor_hidden_in_game(True)
+            # (and up at the sky: u25b's Brokenspire monster still read as drawn with the camera only turned away)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=75, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x))))
             yield from rwait(1.5); g.apply_sig25(); yield from rwait(0.5)
-            Lm, _ = yield from sig25_probe(5.0)
+            m0 = [m for m in sig25_lines() if m["kind"] == "monster" and m["name"] == mo.get_name()]
+            # (unseen confirmed before the probe: turned further away until the rule reads it out of view (z25a's Heaven read on screen))
+            aims = 0
+            while m0 and m0[0]["screen"] and aims < 4:
+                aims += 1
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=60 + aims * 7, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x)) + aims * 25.0))
+                yield from rwait(1.0); g.apply_sig25(); yield from rwait(0.3)
+                m0 = [m for m in sig25_lines() if m["kind"] == "monster" and m["name"] == mo.get_name()]
+            mon["aims"] = aims; mon["screen_before"] = m0[0]["screen"] if m0 else None
+            mon["mode_before"] = m0[0]["mode"] if m0 else None
+            Lm, mg_ = yield from sig25_probe(5.0)
+            mon["aggro"] = bool(mo.is_aggro())
             mm = [m for m in Lm if m["kind"] == "monster" and m["name"] == mo.get_name()]
             if mm:
-                m = mm[0]; mon["far"] = {"dist": round(m["dist"]), "screen": m["screen"], "mode": m["mode"], "act_i": m["act_i"], "cm_i": m["cm_i"], "act_on": m["act_on"], "ratio": sig25_ratio(m)}
+                m = mm[0]; mon["far"] = {"dist": round(m["dist"]), "screen": m["screen"], "mode": m["mode"], "act_i": m["act_i"], "cm_i": m["cm_i"], "act_on": m["act_on"], "ratio": sig25_ratio(m),
+                                         "ticks": m["ticks"], "frames": m["frames"], "game_s": round(mg_, 2), "engine_ticks": m["engine"]}
+                # (its ticks against its interval, one a frame at most: at the editor's few frames a second an interval of 0.3 s is near a frame)
+                want_ = min(m["frames"], mg_ / m["interval"]) if m["interval"] > 0 and m["frames"] > 0 else 0
+                mon["far"]["vs_interval"] = round(m["ticks"] / want_, 2) if want_ > 0 else None
             ml = mo.get_actor_location()
             put(V(ml.x - 400.0, ml.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(False)
             yield from rwait(1.5); g.apply_sig25(); yield from rwait(0.5)
@@ -18942,21 +22196,45 @@ def sig25_core(res, heaven):
             if mm: mon["switch_off"] = {"mode": mm[0]["mode"], "act_i": mm[0]["act_i"], "cm_i": mm[0]["cm_i"], "act_on": mm[0]["act_on"]}
             sig25_cv("rd.SigMonster25", 1)
     finally:
+        g.set_editor_property("town_guard_sight", sight_was)
         if mo:
             try: mo.destroy_actor()
             except Exception: pass
     res["monster"] = mon
     mf, mn, ms = mon.get("far", {}), mon.get("near", {}), mon.get("switch_off", {})
     cond(res, "monster", {"spawned": bool(mf), "far_unseen": bool(mf) and not mf.get("screen") and mf.get("dist", 0) > 2000,
-                          "far_slow": (mf.get("mode") == 1 and mf.get("act_i", 0) >= 0.1 and abs(mf.get("cm_i", 0) - mf.get("act_i", 0)) < 1e-3 and (mf.get("ratio") or 1) < 0.5)
+                          "far_slow": (mf.get("mode") == 1 and mf.get("act_i", 0) >= 0.1 and abs(mf.get("cm_i", 0) - mf.get("act_i", 0)) < 1e-3
+                                       and mf.get("vs_interval") is not None and 0.6 < mf["vs_interval"] < 1.4 and (mf.get("ratio") or 1) < 0.95)
                           or (mf.get("mode") == 2 and mf.get("act_on") == 0),
                           "near_full": mn.get("mode") == 0 and mn.get("act_i", 1) < 1e-4 and mn.get("cm_i", 1) < 1e-4 and (mn.get("ratio") or 0) >= 0.9,
                           "switch_off_full": ms.get("act_i", 1) < 1e-4 and ms.get("cm_i", 1) < 1e-4 and ms.get("act_on") == 1})
     # ---- 5. a townsperson walking far off arrives on time: the same walk out at its interval, and back at full rate (rd.SigFolk25 0)
+    walk = {}; tried = []
+    for attempt in range(3):
+        # (the camera up at the sky: the walker undrawn the whole way (u25b's walked into view at 0.07 s); a walk that ended short of its way
+        # (stopped by someone: Heaven's 13 m short both ways at either rate) is tried again with another walker)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=75, yaw=attempt * 120.0)); yield from rwait(1.0)
+        walk = yield from sig25_walk_try(g, tried)
+        if walk.get("reached"): break
+    walk["tries"] = len(tried)
+    res["walk"] = walk
+    w1 = walk.get("sig") or {}
+    cond(res, "walk", {"walked": bool(walk.get("v_sig")), "reached": bool(walk.get("reached")), "slowed": w1.get("max_interval", 0) >= 0.1,
+                       "on_time": walk.get("t_diff") is not None and walk["t_diff"] < 0.1})
+    G["pawn"].set_actor_hidden_in_game(False)
+    # ---- 6. the switch: everything back at full rate, none listed; on again
+    yield from sig25_tail(res, g, heaven)
+    return not res.get("failed")
+
+
+def sig25_walk_try(g, tried):
+    """one walker 20 to 100 m off (none tried before) along the same way of 12 m or more twice from the same start: at its interval, then
+    at full rate (rd.SigFolk25 0); its arrival read inside its steps (SigArriveAt25), not when a heartbeat's catch-up is seen"""
     walk = {}
-    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.0)
-    pi = g.sig_pick_walker25(30.0, 70.0, True)
-    if pi < 0: pi = g.sig_pick_walker25(25.0, 100.0, False)
+    pi = g.sig_pick_walker25(30.0, 70.0, False, [p for p in tried if p >= 0])
+    if pi < 0: pi = g.sig_pick_walker25(20.0, 100.0, False, [p for p in tried if p >= 0])
+    tried.append(pi)
     if pi >= 0:
         t = g.get_townsfolk(pi); home = t.get_actor_location()
         to = None
@@ -18969,18 +22247,25 @@ def sig25_core(res, heaven):
             w1 = yield from sig25_walk_once(t, to, 120.0)
             yield from rwait(1.0)
             sig25_cv("rd.SigFolk25", 0); g.apply_sig25(); yield from rwait(0.5)
-            w2 = yield from sig25_walk_once(t, home, 120.0)
+            # (the same way again from the same start: put back where it began, standing)
+            t.set_actor_location(home, False, True); yield from rwait(0.5)
+            w2 = yield from sig25_walk_once(t, to, 120.0)
             sig25_cv("rd.SigFolk25", 1); g.apply_sig25()
             walk = {"sig": w1, "full": w2}
             if w1 and w2 and w1.get("took") and w2.get("took"):
                 v1 = w1["len"] / w1["took"]; v2 = w2["len"] / w2["took"]
                 walk["v_sig"] = round(v1, 1); walk["v_full"] = round(v2, 1); walk["v_diff"] = round(abs(v1 - v2) / v2, 3)
-    res["walk"] = walk
-    w1 = walk.get("sig") or {}
-    cond(res, "walk", {"walked": bool(walk.get("v_sig")), "slowed": w1.get("max_interval", 0) >= 0.1 and w1.get("sub", 0) > 0,
-                       "on_time": walk.get("v_diff") is not None and walk["v_diff"] < 0.1})
-    G["pawn"].set_actor_hidden_in_game(False)
-    # ---- 6. the switch: everything back at full rate, none listed; on again
+                # (the two walks the same: same way, same start, both ended at the same point 6 m or more along (z25a's Heaven: both stopped 14.5 m
+                # short at one place, at either rate: something on the way, not the rate); their times compared)
+                walk["end_apart_cm"] = round(math.hypot(w1["x"] - w2["x"], w1["y"] - w2["y"]), 1)
+                walk["reached"] = walk["end_apart_cm"] < 100.0 and w1["len"] - w1.get("from_end", 0) >= 600.0
+                walk["t_diff"] = round(abs(w1["took"] - w2["took"]) / w2["took"], 3)
+    return walk
+
+
+def sig25_tail(res, g, heaven):
+    """the switch: everything back at full rate, none listed; on again; Heaven's cars"""
+    yield
     sig25_cv("rd.Sig25", 0); g.apply_sig25(); yield from rwait(1.0)
     so = sig25_state(); off_folk = 0
     i = 0
@@ -18998,7 +22283,6 @@ def sig25_core(res, heaven):
                        "far": sum(1 for m in cars if m["dist"] > 7500)}
         c_ = res["cars"]
         cond(res, "cars", {"listed": c_["n"] > 0, "far_drivers_off": c_["far"] == 0 or c_["far_drivers_off"] == c_["far"]})
-    return not res.get("failed")
 
 
 def sig25_step(name, city):
@@ -19081,18 +22365,26 @@ def step_pool25():
         res["rebuild"] = {"moved_bodies": p1["moved"][0] - p0["moved"][0], "reused_bodies": p1["reused"][0] - p0["reused"][0], "made_bodies": p1["made"][0] - p0["made"][0]}
         # ---- churn: warm-up, then counted
         sig25_cv("rd.CrowdStep24", 0.15)
-        def churn(sec):
+        def live():
+            p_ = pool25_state(); return [p_["made"][k] - p_["idle"][k] - p_["dropped"][k] for k in range(5)]
+        def churn(sec, peak):
+            # (the components out at once, sampled every second: a component made after the warm-up is one more than were ever out at once)
             t0 = time.time(); flip = 0
             while time.time() - t0 < sec:
                 g.force_crowd_hour24(7.0 if flip % 2 == 0 else 12.0); flip += 1
                 for kind in (2, 3):
                     try: g.force_shop_passer24(kind)
                     except Exception: pass
-                yield from rwait(6.0)
-        yield from churn(20.0)
+                for _ in range(6):
+                    yield from rwait(1.0)
+                    lv = live()
+                    for k in range(5): peak[k] = max(peak[k], lv[k])
+        peak_w = [0] * 5; peak_c = [0] * 5
+        yield from churn(20.0, peak_w)
         pw = pool25_state()
-        yield from churn(60.0)
+        yield from churn(60.0, peak_c)
         pe = pool25_state()
+        res["peak_out"] = {"warm": peak_w, "churn": peak_c}
         res["warm"] = pw; res["end"] = pe
         made = [pe["made"][k] - pw["made"][k] for k in range(5)]
         reused = [pe["reused"][k] - pw["reused"][k] for k in range(5)]
@@ -19100,7 +22392,10 @@ def step_pool25():
         res["churn"] = {"made": made, "reused": reused, "given": given}
         cond(res, "pool", {"on": pe.get("on") == 1, "rebuild_moved": res["rebuild"]["moved_bodies"] > 0, "rebuild_reused": res["rebuild"]["reused_bodies"] > 0,
                            "bodies_reused": reused[0] > 0, "parts_reused": reused[1] > 0, "given_back": given[0] > 0,
-                           "no_bodies_made": made[0] == 0, "no_parts_made": made[1] == 0, "few_things_made": made[2] + made[3] + made[4] <= 2})
+                           "no_bodies_made": made[0] == 0, "no_parts_made": made[1] == 0, "no_texts_made": made[4] == 0,
+                           # (a passer's or cart's things: none made unless more were out at once than in the warm-up (x25a: 7 led horses for
+                           # riders forced every 6 s, each a minute on its way))
+                           "things_made_only_for_more_out": all(made[k] <= max(0, peak_c[k] - peak_w[k]) for k in (2, 3))})
         # ---- the reused ones look right, steady at noon
         sig25_cv("rd.CrowdStep24", 1.5); g.force_crowd_hour24(12.0)
         res["ready1"] = yield from crowd24_ready(counts.z, 90.0); yield from rwait(2.0)

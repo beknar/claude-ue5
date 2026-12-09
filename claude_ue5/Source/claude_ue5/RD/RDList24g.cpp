@@ -223,7 +223,7 @@ void ARDCrowd24::ShopInit24()
 
 void ARDCrowd24::ShopClear24()
 {
-	for (FRDShopCart24& C : Carts24) { RDPoolGive25(C.Cart); RDPoolGive25(C.Animal); }          // (the list of 2026-12-07, PR 3: back to the pool)
+	for (FRDShopCart24& C : Carts24) { RDPoolGive25(C.Cart); RDPoolGive25(C.Animal); Wagon25Free(C); }          // (the list of 2026-12-07, PR 3: back to the pool; PR 6: the wagon's rig)
 	Carts24.Reset();
 	for (FRDShopStall24& St : ShopStalls24) St.Queue.Reset();
 }
@@ -632,6 +632,7 @@ bool ARDCrowd24::ShopCart24(float Now)
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !bMain24 || ShopCity24 == 1) return false;
+	if (Wagon25Want()) return ShopWagon25(Now);          // (the list of 2026-12-07, PR 6: the covered wagon in its place; rd.Wagon25 0 the cart)
 	const FRDPiece* P = G->Piece(TEXT("Town.Cart"));
 	if (!P || !P->Mesh) { ShopMissing24.AddUnique(TEXT("no piece Town.Cart")); return false; }
 	TArray<int32> Defs; for (int32 K = 0; K < G->ShopAnimals24.Num(); ++K) if (G->ShopAnimals24[K].Mesh && G->ShopAnimals24[K].Walk) Defs.Add(K);
@@ -705,6 +706,11 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (L.X > -C.HalfL && L.X < C.Front + 300.f && FMath::Abs(L.Y) < HalfW + 60.f) Why = TEXT("her");
 	}
 	// ---- the crowd: off its way (moved aside and held there while it passes), but a led horse or a trolley it waits for
+	// (the list of 2026-12-07, PR 3 after G25b: a cart held still for rd.CartStall25 s holds nobody at its way's edge: the doomsayer's ring
+	// across a held cart's way stood empty for 70 s, its six sent members re-held 0.6 s every frame while the cart never came. The push
+	// below still moves anyone off its way once it goes on)
+	const float Stall25 = RDCartStallS25();
+	const bool bStalled25 = Stall25 >= 0.f && C.HeldSince >= 0.f && Now - C.HeldSince > Stall25;
 	for (FRDCrowdMember24& M : Members)
 	{
 		if (M.Fade < 0.05f) continue;
@@ -712,7 +718,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (L.X < -C.HalfL - 120.f || L.X > C.Front + 380.f) continue;
 		const float Ay = FMath::Abs(L.Y);
 		// (near its way and walking onto it: it stands until the cart is by; one walking beside the way or away from it goes on)
-		if (Ay < HalfW + 150.f)
+		if (Ay < HalfW + 150.f && !bStalled25)
 		{
 			bool bInto = Ay < HalfW + 90.f;
 			if (!bInto && M.State == 0 && M.Line.IsValidIndex(M.Seg + 1)) bInto = FMath::Abs(Local(M.Line[M.Seg + 1]).Y) < Ay - 5.f;
@@ -758,6 +764,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 			if (L.X > -C.HalfL && L.X < C.Front + 250.f && FMath::Abs(L.Y) < HalfW + 50.f) { Why = TEXT("a townsperson"); break; }
 		}
 	if (Why == TEXT("a townsperson") && C.HeldSince >= 0.f && Now - C.HeldSince > 8.f) Why.Reset();
+	if (C.bWagon25 && bWagon25Hold) Why = TEXT("held (test)");
 	// ---- on, or held
 	const FVector P0 = C.Pos;
 	if (Why.IsEmpty()) { C.S = FMath::Min(C.S + C.Speed * Dt, C.Len); C.HeldSince = -1.f; }
@@ -816,6 +823,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 	// ---- placed: the cart turned so its shafts lead (ShopCartYaw24), the animal before it
 	const float Yaw = RDS24Yaw(Dir);
 	C.Yaw = Yaw;
+	if (C.bWagon25) Wagon25Place(C, Dt, Why.IsEmpty());
 	if (const FRDPiece* P = G->Piece(TEXT("Town.Cart"))) if (C.Cart) C.Cart->SetWorldTransform(P->Adjust * FTransform(FRotator(0.f, Yaw + G->ShopCartYaw24, 0.f), C.Pos));
 	if (C.Animal && G->ShopAnimals24.IsValidIndex(C.AnimalDef))
 	{
@@ -1054,6 +1062,7 @@ void ARDCrowd24::ShopTick24(float Dt, float Now)
 		{
 			UE_LOG(LogRDList24g, Log, TEXT("RDSHOP24 a cart through: %.0f m, %d moved aside, the nearest member %.0f cm from it"), Carts24[I].Moved / 100.f, Carts24[I].Pushed, Carts24[I].MinGap);
 			RDPoolGive25(Carts24[I].Cart); RDPoolGive25(Carts24[I].Animal);          // (the list of 2026-12-07, PR 3: back to the pool)
+			Wagon25Free(Carts24[I]);
 			Carts24.RemoveAt(I);
 		}
 }
@@ -1098,8 +1107,15 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	}
 	for (const FRDShopCart24& C : Carts24)
 	{
-		const FVector Ap = C.Animal ? C.Animal->GetComponentLocation() : FVector::ZeroVector;
-		const FString An = G->ShopAnimals24.IsValidIndex(C.AnimalDef) ? G->ShopAnimals24[C.AnimalDef].Name.ToString() : FString(TEXT("-"));
+		FVector Ap = C.Animal ? C.Animal->GetComponentLocation() : FVector::ZeroVector;
+		FString An = G->ShopAnimals24.IsValidIndex(C.AnimalDef) ? G->ShopAnimals24[C.AnimalDef].Name.ToString() : FString(TEXT("-"));
+		// (the list of 2026-12-07, PR 6: a wagon's animal before it is its team, at the pair's middle where the horses stand now)
+		if (C.bWagon25)
+		{
+			FVector Sum = FVector::ZeroVector; int32 N = 0;
+			for (const USkeletalMeshComponent* H : C.Rig25.Horses) if (H) { Sum += H->GetComponentLocation(); ++N; }
+			if (N > 0) { Ap = Sum / N; An = N == 2 ? TEXT("HorsePair") : TEXT("Horse"); }
+		}
 		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s|%d"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
 			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder, C.Cleared));
 	}

@@ -53,6 +53,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "UObject/UObjectGlobals.h"
+#include "Misc/ScopeExit.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList25c, Log, All);
 
@@ -68,7 +69,10 @@ namespace
 	TAutoConsoleVariable<float> CVarRDSigOff25(TEXT("rd.SigOff25"), 110.f, TEXT("Metres from the camera beyond which what is not drawn is not ticked (the town's far band, RDList16d.cpp's 110 m)"));
 	TAutoConsoleVariable<float> CVarRDSigCarOff25(TEXT("rd.SigCarOff25"), 70.f, TEXT("Metres beyond which a car's driver and riders are not ticked (the traffic hides them past 60 m)"));
 	TAutoConsoleVariable<float> CVarRDSigBeat25(TEXT("rd.SigBeat25"), 2.f, TEXT("Seconds between the heartbeats of a townsperson or square actor whose tick is off (their day goes on)"));
+	TAutoConsoleVariable<int32> CVarRDForgeShadow25(TEXT("rd.ForgeShadow25"), 1, TEXT("The forge lights' shadows by the town's distance rule alone, list 23's pass only turning a taken light off (1), or both passes setting them as before (0)"));
 	TAutoConsoleVariable<float> CVarRDSigCatch25(TEXT("rd.SigCatch25"), 30.f, TEXT("The most time (s) a townsperson's steps make up at once"));
+	TAutoConsoleVariable<float> CVarRDCartStall25(TEXT("rd.CartStall25"), 3.f, TEXT("Seconds a square's cart may stand held before the crowd at its way's edge stops waiting for it (G25b: a held cart froze the doomsayer's ring for 70 s); -1 waits for ever (list 24's rule)"));
+	TAutoConsoleVariable<int32> CVarRDRingStale25(TEXT("rd.RingStale25"), 1, TEXT("A ring's member sent and not standing in it 3 s past its ring's end is let go, its place free for another (1), or kept on its way (0)"));
 
 	const FName RDL25cKindNames[7] = { TEXT("Folk25"), TEXT("Crowd25"), TEXT("Square25"), TEXT("SquareLife25"), TEXT("Horse25"), TEXT("Monster25"), TEXT("Car25") };
 
@@ -95,6 +99,20 @@ namespace
 	}
 
 	bool RDL25cWorldOk(const UWorld* W) { return W && W->IsGameWorld() && !W->bIsTearingDown; }
+
+	/** half the view's angle and a margin (degrees), set each pass from the camera (read by the score on its workers) */
+	float GRDL25cConeHalf = 65.f;
+	/** in the view's cone (a ball of radius R at At): what will be drawn, before it is (z25a: a render time comes a frame after the thing is
+	 *  already drawn, at a stale place, and the shadow and Lumen passes stamped a monster behind the camera as drawn) */
+	bool RDL25cInCone(const FTransform& View, const FVector& At, float R)
+	{
+		const FVector D = At - View.GetLocation();
+		const float L = (float)D.Size();
+		if (L <= R + 300.f) return true;
+		const float Cosv = FMath::Clamp((float)FVector::DotProduct(D / L, View.GetRotation().GetForwardVector()), -1.f, 1.f);
+		const float Ang = FMath::RadiansToDegrees(FMath::Acos(Cosv));
+		return Ang <= GRDL25cConeHalf + FMath::RadiansToDegrees(FMath::Asin(FMath::Min(R / L, 1.f)));
+	}
 
 	ARDNpcPool25* RDL25cPool(UWorld* W, bool bMake)
 	{
@@ -294,6 +312,9 @@ void RDPoolAdopt25(AActor* Owner)
 	}
 }
 
+bool RDForgeShadow25On() { return CVarRDForgeShadow25.GetValueOnGameThread() != 0; }
+float RDCartStallS25() { const float S = CVarRDCartStall25.GetValueOnGameThread(); return S < 0.f ? -1.f : S; }
+
 bool RDSigFolkOn25()
 {
 	return CVarRDSig25.GetValueOnGameThread() != 0 && CVarRDSigTick25.GetValueOnGameThread() != 0 && CVarRDSigFolk25.GetValueOnGameThread() != 0;
@@ -318,21 +339,28 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 	const double Gap = bMine ? FMath::Max(Now - SigLastT25, 0.0) : (double)Dt;
 	SigLastT25 = Now;
 	if (bBeat) ++SigBeats25; else ++SigTicks25;
-	// (at full rate, or not the significance manager's: one step of the frame's time, as before)
-	if (!bSig25 || !RDSigFolkOn25() || Gap <= FMath::Max((double)Dt * 1.5, 0.05))
+	// (at full rate, or not the significance manager's: one step of the frame's time, as before. The gap is held against the world's frame,
+	// not the tick's own delta: an interval tick's delta is the gap itself (s25b: every far walker took its whole interval in one step,
+	// no substeps, and a long sweep stopped it short of its way's end))
+	const double Frame = FMath::Max((double)W->GetDeltaSeconds(), 0.001);
+	if (!bSig25 || !RDSigFolkOn25() || Gap <= FMath::Max(Frame * 1.5, 0.05))
 	{
 		const float S = bMine ? (float)Gap : Dt;
+		const bool bWalked = Path.Num() > 0 || Act == 2;
 		if (S > 0.f) TickStep25(S);
+		if (bWalked && Path.Num() == 0 && Act != 2) SigArriveAt25 = Now;
 		return;
 	}
 	// (the time passed, walked in steps: a step goes up to its next waypoint, and only the time it walked is counted; a waypoint reached costs
 	// nothing (its step pops it and stands); standing, a second at a time, so a trip due in the gap begins in it)
 	float Left = (float)FMath::Min(Gap, (double)FMath::Max(CVarRDSigCatch25.GetValueOnGameThread(), 0.1f));
 	int32 Guard = 0, Idle = 0;
-	while (Left > 0.002f && Guard++ < 96)
+	while (Left > 0.002f && Guard++ < 256)
 	{
 		const bool bWalk = Path.Num() > 0 || Act == 2;
-		const float C = bWalk ? Left : FMath::Min(Left, 1.f);
+		// (walking, a quarter second at most a step: a step's sweep is no longer than at four frames a second, so it meets no more of the
+		// people in its way than a frame's would)
+		const float C = FMath::Min(Left, bWalk ? 0.25f : 1.f);
 		const int32 PathN = Path.Num();
 		const uint8 Act0 = Act;
 		const FVector L0 = GetActorLocation();
@@ -340,6 +368,7 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 		++SigSubSteps25;
 		if (!IsValid(this) || IsActorBeingDestroyed()) return;
 		float Used = C;
+		const bool bEnded = bWalk && Path.Num() == 0 && Act != 2;
 		if (bWalk)
 		{
 			const float Moved = FVector::Dist2D(L0, GetActorLocation());
@@ -349,6 +378,8 @@ void ARDTownsfolk::TickSig25(float Dt, bool bBeat)
 		}
 		// (nothing moved and nothing changed a few times over: it stands (a door ahead, a way held): the time is spent standing)
 		if (Used < 0.002f) { if (++Idle > 3) Used = C; } else Idle = 0;
+		// (its walk ended in this step: when, in the time made up, not when the catch-up is seen (a heartbeat's comes up to 2 s later))
+		if (bEnded) SigArriveAt25 = Now - Left + (bWalk ? Used : 0.f);
 		Left -= Used;
 	}
 }
@@ -384,8 +415,17 @@ void ARDDungeonGenerator::Tick25c(float Dt)
 	for (URDSig25* E : Sig25)
 	{
 		if (!E) continue;
-		if (bSigProbe25) ++E->ProbeFrames;
 		UObject* T = E->Target.Get();
+		if (bSigProbe25)
+		{
+			++E->ProbeFrames;
+			// (the engine's own: its actor tick's last interval tick, seen to change)
+			if (const AActor* A = Cast<AActor>(T))
+			{
+				const double Lt = A->PrimaryActorTick.GetLastTickGameTime();
+				if (Lt >= 0.0 && Lt != E->EngineLast) { if (E->EngineLast >= 0.0) ++E->EngineTicks; E->EngineLast = Lt; }
+			}
+		}
 		if (!T || E->Mode < 0) continue;
 		if (E->Mode == 2 && E->bOffByMe && Beats < 24)
 		{
@@ -413,7 +453,7 @@ void ARDDungeonGenerator::Tick25c(float Dt)
 	}
 	if (ARDTownsfolk* Wk = SigWalker25.Get(); Wk && SigWalkDone25 < 0.0)
 	{
-		if (!Wk->IsWalking()) SigWalkDone25 = Now;
+		if (!Wk->IsWalking()) SigWalkDone25 = Wk->SigArriveAt25 >= SigWalkAt25 ? Wk->SigArriveAt25 : Now;
 		else
 		{
 			const URDSig25* const* Ep = SigByTarget25.Find(FObjectKey(Wk));
@@ -520,7 +560,7 @@ void ARDDungeonGenerator::ApplySig25()
 			case ERDSig25::Crowd: case ERDSig25::SquareLife: case ERDSig25::Square:
 			{
 				const AActor* A = Cast<AActor>(T);
-				At = E->Center; bOn = A && A->WasRecentlyRendered(0.25f);
+				At = E->Center; bOn = A && RDL25cInCone(View, At, E->Radius + 200.f);
 				const float D = FMath::Max(0.f, (float)FVector::Dist(V, At) - E->Radius);
 				E->Dist = D; E->bOnScreen = bOn; E->bHidden = false;
 				return (bOn ? 2e6f : 1e6f) - FMath::Min(D, 999999.f);
@@ -530,7 +570,7 @@ void ARDDungeonGenerator::ApplySig25()
 				const USceneComponent* C = Cast<USceneComponent>(T);
 				At = C ? C->GetComponentLocation() : FVector::ZeroVector;
 				const UPrimitiveComponent* Body = E->Parts.Num() > 0 ? E->Parts[0].Get() : nullptr;
-				bOn = Body && Body->WasRecentlyRendered(0.25f);
+				bOn = RDL25cInCone(View, At, 400.f);
 				bHid = !Body || !Body->IsVisible();
 				break;
 			}
@@ -538,14 +578,14 @@ void ARDDungeonGenerator::ApplySig25()
 			{
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
-				bOn = A && A->WasRecentlyRendered(0.25f); bHid = !A || A->IsHidden();
+				bOn = A && RDL25cInCone(View, At, 250.f); bHid = !A || A->IsHidden();
 				break;
 			}
 			default:
 			{
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
-				bOn = A && A->WasRecentlyRendered(0.25f); bHid = !A || A->IsHidden();
+				bOn = A && RDL25cInCone(View, At, 150.f); bHid = !A || A->IsHidden();
 				break;
 			}
 			}
@@ -604,6 +644,7 @@ void ARDDungeonGenerator::ApplySig25()
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC || !PC->PlayerCameraManager) return;
 	const FTransform View(PC->PlayerCameraManager->GetCameraRotation(), PC->PlayerCameraManager->GetCameraLocation());
+	GRDL25cConeHalf = FMath::Clamp(PC->PlayerCameraManager->GetFOVAngle() * 0.5f + 20.f, 30.f, 89.f);
 	Mgr->Update(TArrayView<const FTransform>(&View, 1));
 
 	// ---- the rules from the scores
@@ -617,8 +658,14 @@ void ARDDungeonGenerator::ApplySig25()
 		if (E->bHidden) return 2;
 		if (E->Dist < Near) return 0;
 		if (E->Dist >= OffAt && !E->bOnScreen) return 2;
+		// (off stays off until 5 m inside the far band: the distance rule hides a townsperson at 110 m with no margin, and one walking about
+		// that line came off and went off again pass after pass, ticking each time (B25b: 6 ticks among those off before and after a probe))
+		if (E->Mode == 2 && !E->bOnScreen && E->Dist >= OffAt - 500.f) return 2;
 		const float T = FMath::Clamp((E->Dist - Near) / (Far - Near), 0.f, 1.f);
 		OutI = E->bOnScreen ? FMath::Lerp(1.f / 30.f, 0.1f, T) : FMath::Lerp(0.1f, 0.5f, T);
+		// (in steps of 1/30 s: every change of a tick's interval starts its cooldown again, and a walker's interval set anew every pass by
+		// a few centimetres of distance was pushed back over and over (x25a's monster: 0.72 of its interval's ticks))
+		OutI = FMath::Max(1.f / 30.f, FMath::RoundToFloat(OutI * 30.f) / 30.f);
 		return 1;
 	};
 	auto SetSkel = [](USkeletalMeshComponent* S, bool bOnTick, float I)
@@ -635,6 +682,8 @@ void ARDDungeonGenerator::ApplySig25()
 		UObject* T = E ? E->Target.Get() : nullptr;
 		if (!T) continue;
 		float I = 0.f;
+		const int8 Prev = E->Mode;
+		ON_SCOPE_EXIT { if (bSigProbe25 && Prev >= 0 && E->Mode != Prev) ++E->ModeChanges; };
 		switch (E->Kind)
 		{
 		case ERDSig25::Folk:
@@ -758,7 +807,7 @@ void ARDDungeonGenerator::ArmSigProbe25(bool bOn)
 	for (URDSig25* E : Sig25)
 	{
 		if (!E) continue;
-		E->ProbeFrames = 0; E->Beats = 0; E->Steps = 0;
+		E->ProbeFrames = 0; E->Beats = 0; E->Steps = 0; E->EngineTicks = 0; E->EngineLast = -1.0; E->ModeChanges = 0;
 		UObject* T = E->Target.Get();
 		if (const ARDTownsfolk* F = Cast<ARDTownsfolk>(T)) E->Ticks0 = F->SigTicks25;
 		else if (const ARDMonster* M = Cast<ARDMonster>(T)) E->Ticks0 = M->SigTicks25;
@@ -817,14 +866,14 @@ TArray<FString> ARDDungeonGenerator::GetSigLines25() const
 		}
 		if (Body) { BodyOn = Body->IsComponentTickEnabled() ? 1 : 0; BodyI = Body->PrimaryComponentTick.TickInterval; Budgeted = RDNpcBudgeted25(Body) ? 1 : 0; }
 		const USignificanceManager::FManagedObjectInfo* Info = Mgr ? Mgr->GetManagedObject(E) : nullptr;
-		Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%d|%d|%d|%.3f|%d|%.3f|%d|%.3f|%d|%.3f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d"),
+		Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%d|%d|%d|%.3f|%d|%.3f|%d|%.3f|%d|%.3f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%d"),
 			(int32)E->Kind, A ? *A->GetName() : *T->GetName(), E->Dist, E->bOnScreen ? 1 : 0, E->bHidden ? 1 : 0, (int32)E->Mode, E->Interval, ActOn, ActI, CmOn, CmI,
-			BodyOn, BodyI, Ticks, E->ProbeFrames, E->Beats, E->Steps, Info ? Info->GetSignificance() : -1.f, At.X, At.Y, At.Z, Sub, Budgeted));
+			BodyOn, BodyI, Ticks, E->ProbeFrames, E->Beats, E->Steps, Info ? Info->GetSignificance() : -1.f, At.X, At.Y, At.Z, Sub, Budgeted, E->EngineTicks, E->ModeChanges));
 	}
 	return Out;
 }
 
-int32 ARDDungeonGenerator::SigPickWalker25(float MinM, float MaxM, bool bBehind) const
+int32 ARDDungeonGenerator::SigPickWalker25(float MinM, float MaxM, bool bBehind, const TArray<int32>& Skip) const
 {
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC || !PC->PlayerCameraManager) return -1;
@@ -834,6 +883,7 @@ int32 ARDDungeonGenerator::SigPickWalker25(float MinM, float MaxM, bool bBehind)
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
 	{
 		const ARDTownsfolk* T = TownPeople[I];
+		if (Skip.Contains(I)) continue;
 		if (!IsValid(T) || T->bWork24 || T->bPave22 || T->bMilitia22 || T->bRoadWalker || T->GuardFoe.IsValid() || T->Path.Num() > 0 || T->Act != 0
 			|| T->bInBed || T->bSleeping || T->IsHidden() || !T->Section) continue;
 		const FVector L = T->GetActorLocation();
@@ -858,6 +908,7 @@ float ARDDungeonGenerator::SigWalk25(ARDTownsfolk* T, FVector To)
 	for (FVector& Q : P) Q.Z = L.Z;
 	float Len = 0.f; FVector Prev = L;
 	for (const FVector& Q : P) { Len += FVector::Dist2D(Prev, Q); Prev = Q; }
+	SigWalkEnd25 = P.Last();
 	const float Now = GetWorld()->GetTimeSeconds();
 	T->Path = P; ++T->Walks;
 	T->NextTrip = Now + 60.f;          // (it stands where it arrives: the arrival is read)
@@ -874,9 +925,9 @@ FString ARDDungeonGenerator::GetSigWalk25() const
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	const FVector Cam = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	const FVector L = T ? T->GetActorLocation() : FVector::ZeroVector;
-	return FString::Printf(TEXT("%d|%.0f|%.1f|%.3f|%.3f|%.3f|%.0f|%.3f|%d|%d|%d|%.0f|%.0f"), T && T->IsWalking() ? 1 : 0, SigWalkLen25, SigWalkSpeed25, SigWalkAt25, SigWalkDone25,
+	return FString::Printf(TEXT("%d|%.0f|%.1f|%.3f|%.3f|%.3f|%.0f|%.3f|%d|%d|%d|%.0f|%.0f|%.0f"), T && T->IsWalking() ? 1 : 0, SigWalkLen25, SigWalkSpeed25, SigWalkAt25, SigWalkDone25,
 		W ? W->GetTimeSeconds() : 0.f, T ? FVector::Dist(L, Cam) : -1.f, SigWalkMaxInterval25, T ? T->SigTicks25 - SigWalkTicks0_25 : 0, T ? T->SigBeats25 - SigWalkBeats0_25 : 0,
-		T ? T->SigSubSteps25 - SigWalkSub0_25 : 0, L.X, L.Y);
+		T ? T->SigSubSteps25 - SigWalkSub0_25 : 0, L.X, L.Y, T ? FVector::Dist2D(L, SigWalkEnd25) : -1.f);
 }
 
 FString ARDDungeonGenerator::GetPoolState25() const
@@ -939,6 +990,76 @@ TArray<FString> ARDDungeonGenerator::GetPoolLines25() const
 		const bool bClip = M.Clip < 0 || Playing == Want || ((M.Clip == 4 || M.Clip == 5) && Playing == L.Walk.Get()) || (!Want && Playing == L.Idle.Get());
 		Out.Add(FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), M.Id, B->PoolUses25, bSteady ? 1 : 0, bSteady ? Wrong : 0, Faded, Parts, OffPose,
 			bClip ? 1 : 0, B->IsUsingExternalTickRateControl() ? 1 : 0, B->bPooled25 ? 1 : 0, B->IsVisible() ? 1 : 0, B->bFixedOn25 ? 1 : 0, (int32)M.Kind));
+	}
+	return Out;
+}
+
+// ================================================================================================ the rings' record (F25b's empty doomsayer's ring)
+void ARDCrowd24::RingStale25(float Now)
+{
+	// (a member sent to a ring and not standing in it 3 s past its ring's end never arrived: its walk was held. Let go, it frees its place
+	// in the ring's count (Gather24 counts every member sent, there or not), and goes on as to a free tile)
+	if (CVarRDRingStale25.GetValueOnGameThread() == 0) return;
+	for (FRDCrowdMember24& M : Members)
+	{
+		if (M.Kind != 0 || M.Ring < 0 || M.State == 4 || M.FadeDir < 0 || Now < M.RingUntil + 3.f) continue;
+		if (FRDRing25* R = Ring25.Find(M.Ring)) ++R->Stale;
+		UE_LOG(LogRDList25c, Log, TEXT("RDRING25 member %d of ring %d let go: not there %.1f s past its ring's end (state %d, goal %d, %d of %d waypoints, %.0f cm from its place, held %.1f s more)"),
+			M.Id, M.Ring, Now - M.RingUntil, (int32)M.State, (int32)M.Goal, M.Seg, M.Line.Num(), FVector::Dist2D(M.Pos, M.RingAt), FMath::Max(M.AsideUntil - Now, 0.f));
+		M.Ring = -1;
+		if (M.Goal == 4) M.Goal = 3;
+	}
+}
+
+TArray<FString> ARDCrowd24::RingLines25(int32 Tag) const
+{
+	TArray<FString> Out;
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	const FRDRing25* R = Ring25.Find(Tag);
+	const FRDRing25 Z;
+	const FRDRing25& Rd = R ? *R : Z;
+	Out.Add(FString::Printf(TEXT("ring|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.0f|%.0f|%d|%d"), Tag, Rd.Calls, Rd.Dormant, Rd.Full, Rd.NoneNear, Rd.Sent,
+		Rd.Kind, Rd.InRing, Rd.Fading, Rd.Faded, Rd.Watching, Rd.Far, Rd.Stale, Rd.LastAt >= 0.f ? Now - Rd.LastAt : -1.f, Rd.At.X, Rd.At.Y, bDormant ? 1 : 0, Members.Num()));
+	// (its members: state (0 walking, 1 browsing, 2 talking, 3 standing, 4 watching), goal, waypoints, distance to its place, seconds to its
+	// ring's end, held still for, band, drawn, kind)
+	for (const FRDCrowdMember24& M : Members)
+		if (M.Ring == Tag)
+			Out.Add(FString::Printf(TEXT("member|%d|%d|%d|%d|%d|%.0f|%.1f|%.1f|%d|%d|%d|%.0f|%.0f"), M.Id, (int32)M.State, (int32)M.Goal, M.Seg, M.Line.Num(),
+				FVector::Dist2D(M.Pos, M.RingAt), M.RingUntil - Now, FMath::Max(M.AsideUntil - Now, 0.f), (int32)M.Band, M.bHidden ? 0 : 1, (int32)M.Kind, M.Pos.X, M.Pos.Y));
+	// (the members at leisure nearest the ring's middle: whom it could have asked)
+	TArray<TPair<float, int32>> Near;
+	for (int32 I = 0; I < Members.Num(); ++I) Near.Add(TPair<float, int32>((float)FVector::Dist2D(Members[I].Pos, Rd.At), I));
+	Near.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+	for (int32 K = 0; K < Near.Num() && K < 8; ++K)
+	{
+		const FRDCrowdMember24& M = Members[Near[K].Value];
+		Out.Add(FString::Printf(TEXT("near|%d|%.0f|%d|%d|%d|%d|%.2f|%d|%.1f"), M.Id, Near[K].Key, (int32)M.Kind, M.Ring, (int32)M.State, (int32)M.FadeDir, M.Fade, (int32)M.Goal, FMath::Max(M.AsideUntil - Now, 0.f)));
+	}
+	// (the carts under way: why each is held and since when, how far along, how far from the ring's middle (G25b: the ring's members were held
+	// 0.6 s every frame by a cart's way for 70 s))
+	for (const FRDShopCart24& C : Carts24)
+		if (!C.bDone)
+			Out.Add(FString::Printf(TEXT("cart|%d|%s|%.1f|%.0f|%.0f|%.0f"), C.Id, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.HeldSince >= 0.f ? Now - C.HeldSince : -1.f,
+				C.S, C.Len, FVector::Dist2D(C.Pos, Rd.At)));
+	return Out;
+}
+
+TArray<FString> ARDDungeonGenerator::GetRingLines25(int32 Tag) const
+{
+	TArray<FString> Out;
+	if (const ARDCrowd24* C = Crowd24.Get())
+	{
+		Out = C->RingLines25(Tag);
+		// (the crowd's significance: its mode, interval, the distance it was scored at; -1 when not listed)
+		const URDSig25* const* Ep = SigByTarget25.Find(FObjectKey(C));
+		const URDSig25* E = Ep ? *Ep : nullptr;
+		Out.Add(FString::Printf(TEXT("sig|%d|%.3f|%.0f|%d"), E ? (int32)E->Mode : -1, E ? E->Interval : 0.f, E ? E->Dist : -1.f, E ? E->Steps : -1));
+		if (const ARDSquare24* Q = Square24.Get())
+		{
+			const URDSig25* const* Eq = SigByTarget25.Find(FObjectKey(Q));
+			const URDSig25* F = Eq ? *Eq : nullptr;
+			Out.Add(FString::Printf(TEXT("sigsquare|%d|%.3f|%.0f|%d"), F ? (int32)F->Mode : -1, F ? F->Interval : 0.f, F ? F->Dist : -1.f, Q->IsActorTickEnabled() ? 1 : 0));
+		}
 	}
 	return Out;
 }

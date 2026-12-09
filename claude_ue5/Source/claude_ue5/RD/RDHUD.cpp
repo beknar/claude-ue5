@@ -194,6 +194,7 @@ void ARDHUD::DrawDungeon(const FVector2D& S0, const FVector2D& S1, TFunctionRef<
 			for (const FRDMapRect& R : KV.Value.Rects)
 			{
 				if (!R.bDiscovered || R.bCorridor || R.Kind == ERDRoomKind::Junction) continue;
+				if (!Gen->IsRoomNamed25(KV.Key, (int32)(&R - KV.Value.Rects.GetData()))) continue;          // (the list of 2026-12-07: once she has been in it)
 				const FVector2D A = ToS(FVector2D(R.Min) * TS), B = ToS(FVector2D(R.Max) * TS);
 				const FVector2D Lo(FMath::Min(A.X, B.X), FMath::Min(A.Y, B.Y)), Hi(FMath::Max(A.X, B.X), FMath::Max(A.Y, B.Y));
 				FString N = ARDDungeonGenerator::KindName(R.Kind);
@@ -904,7 +905,7 @@ void ARDHUD::DrawHUD()
 				const FVector2D Lo(FMath::Min(P0.X, P1.X), FMath::Min(P0.Y, P1.Y)), Hi(FMath::Max(P0.X, P1.X), FMath::Max(P0.Y, P1.Y));
 				Box(Lo, Hi, R.bCorridor ? HallLit : RoomLit);
 				if (!R.bCorridor) Frame(Lo, Hi, FLinearColor(0.32f, 0.24f, 0.14f, 0.95f), 1.5f);
-				if (!R.bCorridor && R.Kind != ERDRoomKind::Junction)
+				if (!R.bCorridor && R.Kind != ERDRoomKind::Junction && Gen->IsRoomNamed25(KV.Key, (int32)(&R - M.Rects.GetData())))          // (the list of 2026-12-07)
 				{
 					// full name when it fits, else a short code (legend below)
 					FString N = ARDDungeonGenerator::KindName(R.Kind);
@@ -1518,6 +1519,7 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 			for (const FRDMapRect& R : KV.Value.Rects)
 			{
 				if (!R.bDiscovered || R.bCorridor || R.Kind == ERDRoomKind::Junction) continue;
+				if (!Gen->IsRoomNamed25(KV.Key, (int32)(&R - KV.Value.Rects.GetData()))) continue;          // (the list of 2026-12-07: once she has been in it)
 				const FVector2D Pa = ToS(FVector2D(R.Min) * TS), Pb = ToS(FVector2D(R.Max) * TS);
 				const FVector2D Lo(FMath::Min(Pa.X, Pb.X), FMath::Min(Pa.Y, Pb.Y)), Hi(FMath::Max(Pa.X, Pb.X), FMath::Max(Pa.Y, Pb.Y)), Mid = (Lo + Hi) * 0.5f;
 				const float Al = Fade(Mid);

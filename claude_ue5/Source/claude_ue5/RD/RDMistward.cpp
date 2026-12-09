@@ -486,7 +486,10 @@ bool ARDDungeonGenerator::PlaceBoss(int32 Tier)
 	// (the list of 2026-12-05: one boss a tier, whichever way reaches here (the share, a restore, the debug open))
 	if (RDOneBoss24On() && HasTierBoss24(Tier)) { UE_LOG(LogRDMistward, Log, TEXT("RDBOSS tier %d: it has its boss already, none laid again"), Tier); return true; }
 	ARDSection* S = nullptr; int32 Room = -1;
-	if (!PickExploredRoom(Tier - 1, 1, S, Room)) { UE_LOG(LogRDMistward, Warning, TEXT("RDBOSS tier %d: no explored room of tier %d to set it in"), Tier, Tier - 1); return false; }
+	// (the list of 2026-12-07: a kept dungeon's boss in the room he had (his dead and his teleporter as kept), once his set is built: RDList25i.cpp)
+	const int32 Kept25 = KeptBossRoom25(Tier, S, Room);
+	if (Kept25 == 2) { UE_LOG(LogRDMistward, Log, TEXT("RDBOSS tier %d: his kept room's set is not built yet"), Tier); return false; }
+	if (Kept25 == 0 && !PickExploredRoom(Tier - 1, 1, S, Room)) { UE_LOG(LogRDMistward, Warning, TEXT("RDBOSS tier %d: no explored room of tier %d to set it in"), Tier, Tier - 1); return false; }
 	FEncounter E; E.Tier = Tier; E.bBoss = true; E.Section = S->Coord; E.Room = Room; E.At = S->GetRoomCenter(Room);
 	TArray<int32> Kinds; MonsterKindsFor(FIntPoint(Tier - 1, 0), Kinds);
 	if (Kinds.Num() == 0) return true;

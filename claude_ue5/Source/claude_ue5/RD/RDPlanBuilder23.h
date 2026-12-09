@@ -17,6 +17,9 @@ struct FRDPlanBuilder23
 	bool bCore = false, bEntry = false;
 	/** the row before the core kept from its tile 0 (PR 5 of 2026-12-05), else from its tile 1 as before */
 	bool bWay0 = RDDcStairs24On();
+	/** the list of 2026-12-07, PR 9: the core's size in tiles (a 0 to CoreA - 1, b 0 to CoreB - 1; its way in the row a = CoreA): 3 x 4, the hotel's
+	 *  spiral core 2 x 2 */
+	int32 CoreA = 3, CoreB = 4;
 	/** a tile of the open room held for a fixture (the reception desk): no room takes it, no way goes through it */
 	FIntPoint Desk = FIntPoint(-1, -1);
 	TArray<int32> G;
@@ -30,8 +33,8 @@ struct FRDPlanBuilder23
 	}
 	bool In(int32 A, int32 B) const { return A >= 0 && B >= 0 && A < D && B < W; }
 	int32 Get(int32 A, int32 B) const { return In(A, B) ? G[A * W + B] : -1; }
-	bool IsCore(int32 A, int32 B) const { return bCore && A >= 0 && A < 3 && B >= 0 && B < 4; }
-	bool IsWay(int32 A, int32 B) const { return bCore && A == 3 && B >= (bWay0 ? 0 : 1) && B < 4; }
+	bool IsCore(int32 A, int32 B) const { return bCore && A >= 0 && A < CoreA && B >= 0 && B < CoreB; }
+	bool IsWay(int32 A, int32 B) const { return bCore && A == CoreA && B >= (bWay0 ? 0 : 1) && B < CoreB; }
 	bool Reserved(int32 A, int32 B) const { return IsCore(A, B) || IsWay(A, B) || (bEntry && B == DoorB && A >= D - 2) || FIntPoint(A, B) == Desk; }
 	bool Walk(int32 A, int32 B) const { return Get(A, B) == 0 && !IsCore(A, B) && FIntPoint(A, B) != Desk; }
 	bool Has(uint8 Role) const { for (const FRDPlanRoom23& R : Rooms) if (R.Role == Role) return true; return false; }
@@ -52,7 +55,7 @@ struct FRDPlanBuilder23
 		TArray<FIntPoint> Q;
 		auto Seed = [&](int32 A, int32 B) { if (Walk(A, B) && Dist[A * W + B] < 0) { Dist[A * W + B] = 0; Q.Add(FIntPoint(A, B)); } };
 		if (bEntry) Seed(D - 1, DoorB);
-		else if (bCore) for (int32 B = bWay0 ? 0 : 1; B < 4; ++B) Seed(3, B);
+		else if (bCore) for (int32 B = bWay0 ? 0 : 1; B < CoreB; ++B) Seed(CoreA, B);
 		if (Q.Num() == 0) for (int32 I = 0; I < D * W && Q.Num() == 0; ++I) Seed(I / W, I % W);
 		for (int32 H = 0; H < Q.Num(); ++H)
 			for (int32 K = 0; K < 4; ++K)
@@ -68,7 +71,7 @@ struct FRDPlanBuilder23
 	{
 		TArray<int32> Dist, Prev;
 		// (PR 5 of 2026-12-05: a fixture's tile on the row before the core would shut an even storey's landing in)
-		if (bCore && bWay0 && Desk == FIntPoint(3, 0)) return false;
+		if (bCore && bWay0 && Desk == FIntPoint(CoreA, 0)) return false;
 		Reach(Dist, Prev);
 		for (int32 I = 0; I < D * W; ++I) if (Walk(I / W, I % W) && Dist[I] < 0) return false;
 		TArray<FRDPlanDoor23> Doors;
@@ -112,7 +115,7 @@ struct FRDPlanBuilder23
 		};
 		for (const FRDPlanDoor23& Dr : Doors) { Keep.Add(Dr.Ta); Keep.Add(Dr.Tb); if (Dr.Rb == 0) KeepWay(Dr.Tb); }
 		if (bEntry) { Keep.Add(FIntPoint(D - 1, DoorB)); Keep.Add(FIntPoint(D - 2, DoorB)); }
-		if (bCore) { for (int32 A = 0; A < 4; ++A) for (int32 B = 0; B < 4; ++B) if (IsCore(A, B) || IsWay(A, B)) Keep.Add(FIntPoint(A, B)); KeepWay(FIntPoint(3, 2)); }
+		if (bCore) { for (int32 A = 0; A <= CoreA; ++A) for (int32 B = 0; B < CoreB; ++B) if (IsCore(A, B) || IsWay(A, B)) Keep.Add(FIntPoint(A, B)); KeepWay(FIntPoint(CoreA, CoreB / 2)); }
 		Out.Rooms = Rooms; Out.Doors = Doors; Out.Keep = Keep; Out.Grid = G; Out.Desk = Desk;
 		return true;
 	}

@@ -162,7 +162,13 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		{
 			// (PR 11: its night home once; one with no Sleep clip sleeps standing there)
 			const bool bClip23 = Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"));
+			// (the list of 2026-12-07, PR 9: "the vendors should not be sleeping in the hotel's lobby": one with no Sleep clip stood asleep at its night
+			// home's door (the hotel's lobby), one with no free bed at its work; both fade away at night instead (RDList25g.cpp, rd.HotelSleep25))
+			extern bool RDHotelSleep25On();
+			const bool bFadeOn25 = RDHotelSleep25On() && TownPlan == 5;
+			if (T->NightBld23 < 0 && bFadeOn25 && !bClip23) { T->bFade25 = true; continue; }
 			if (T->NightBld23 < 0) { if (bClip23) ++Sleepers; if (NightHome23(S, T, I, bClip23) && bClip23) ++Given; }
+			T->bFade25 = bFadeOn25 && T->NightBld23 < 0;
 			continue;
 		}
 		const int32 Hb = T->GetHomeBuilding();
@@ -172,6 +178,16 @@ void ARDDungeonGenerator::AssignTownBeds(ARDSection* S)
 		if (Hb < 0) continue;
 		// (a resident sleeps at home; a keeper where it works if its post is inside (the trader at a stall outside never goes in))
 		const bool bIndoors = Hb >= 0 && (T->IsResident() || S->TownBuildingAt(T->Post) == Hb);
+		// (the list of 2026-12-07, PR 9: "a sleeping bag in the hotel's lobby": in Heaven the hotel's people (its drunk by the bar too) sleep in a free
+		// guest room's bed, never a bedroll or a bed made in the lobby; with none free, or no Sleep clip, they fade away at night (RDList25g.cpp))
+		if (bIndoors && !T->bNightDesk23 && S->HotelSleep25(Hb))
+		{
+			const bool bClip25 = Townsfolk.IsValidIndex(T->Def) && Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"));
+			if (bClip25) ++Sleepers;
+			if (bClip25 && HotelBed25(S, T, I)) ++Given;
+			else T->bFade25 = true;
+			continue;
+		}
 		// (one with no Sleep clip sleeps where it stands, as before: put in a bed it stood upright on it (954's drunk's clip: 956 life))
 		if (!Townsfolk.IsValidIndex(T->Def) || !Townsfolk[T->Def].WorkClips.Contains(TEXT("Sleep"))) continue;
 		++Sleepers;

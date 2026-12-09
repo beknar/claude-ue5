@@ -124,11 +124,40 @@ struct FRDBark24
 	FName Key;
 };
 
+/** the list of 2026-12-07, PR 6 (RDList25e.cpp): a covered wagon's parts and its running state (a cart of list 24 with bWagon25) */
+USTRUCT()
+struct FRDWagonRig25
+{
+	GENERATED_BODY()
+	UPROPERTY() TObjectPtr<class UPoseableMeshComponent> Wagon = nullptr;
+	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> Horses;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Collars;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Driver = nullptr;
+	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> DriverParts;
+	/** the reins (left hand to each horse's left ring, right hand to each right) then the traces (each horse's two) */
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Lines;
+	/** the body's, the tongue's and each horse's collider (pawns only) */
+	UPROPERTY() TArray<TObjectPtr<class UBoxComponent>> Boxes;
+	/** the driver's look (a CrowdLooks24 index) */
+	int32 Look = -1;
+	/** the axles' last places (world), each wheel's turn (rad), the front axle's steer (deg), the body's yaw, its frame */
+	bool bInit = false;
+	FVector Front = FVector::ZeroVector, Rear = FVector::ZeroVector;
+	float Roll[4] = { 0.f, 0.f, 0.f, 0.f };
+	float Steer = 0.f, BodyYaw = 0.f, HorseYaw = 0.f, SteerMax = 0.f;
+	FTransform BodyXf = FTransform::Identity;
+	/** the ref pose's component-space transforms of the axle and the wheels (index as WheelBones; the axle last) */
+	TArray<FTransform> RefCs;
+};
+
 /** PR 7: a cart drawn slowly along the main road through the square (the town's Town.Cart on a mover, a draught animal walking before it) */
 USTRUCT()
 struct FRDShopCart24
 {
 	GENERATED_BODY()
+	/** the list of 2026-12-07, PR 6: the covered wagon in place of the cart (its parts in Rig25) */
+	bool bWagon25 = false;
+	UPROPERTY() FRDWagonRig25 Rig25;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Cart = nullptr;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Animal = nullptr;
 	int32 Id = 0, AnimalDef = -1;
@@ -202,6 +231,8 @@ public:
 	bool bDormant = false;
 
 	FString MemberLine(int32 I) const;
+	/** the list of 2026-12-07, PR 11 (RDList25i.cpp; tests): a member of that look made now (its id, -1 none) */
+	int32 AddLook25(int32 Look);
 
 	// ---- PR 8 (RDList24h.cpp): rings of onlookers
 	/** up to WantN members (two more a call at most: new ones come a few at a time) sent to stand round At at Radius cm, in the half facing
@@ -217,6 +248,16 @@ public:
 	int32 RingNone24 = 0, RingNoWay24 = 0;
 	/** ring places no member found a way to, by tag (not offered again until RingBadReset24) */
 	TMap<int32, TArray<FVector>> RingBad24; float RingBadReset24 = 0.f;
+	/** the list of 2026-12-07, PR 3 (F25b's empty doomsayer's ring): what each tag's gathering met, for the tests. Calls; returned at once
+	 *  (dormant); calls with the ring full already; calls with no member at leisure within 30 m; sent; and, over the members looked at, why
+	 *  each was passed by: another kind, in a ring, fading, faded, watching, beyond 30 m. Stale: sent but not there by its ring's end,
+	 *  let go (RDList25c.cpp's ring rule) */
+	struct FRDRing25 { int32 Calls = 0, Dormant = 0, Full = 0, NoneNear = 0, Sent = 0, Kind = 0, InRing = 0, Fading = 0, Faded = 0, Watching = 0, Far = 0, Stale = 0; float LastAt = -1.f; FVector At = FVector::ZeroVector; };
+	TMap<int32, FRDRing25> Ring25;
+	/** the tag's record and its members' lines (884 events24) */
+	TArray<FString> RingLines25(int32 Tag) const;
+	/** a ring's member sent and not standing in it by its ring's end let go (rd.RingStale25) */
+	void RingStale25(float Now);
 
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);
@@ -250,8 +291,25 @@ public:
 	/** tests: a cart (or a passer of a kind: 2 porter, 3 leader, 4 trolley) set going now; false: none can be here */
 	bool ForceCart24();
 	bool ForcePasser24(uint8 Kind);
+	// ---- the list of 2026-12-07, PR 6 (RDList25e.cpp; rd.Wagon25): the covered wagon in place of the ox cart
+	/** the wagon is wanted and can be made here (its data on the generator, the pack's horse) */
+	bool Wagon25Want() const;
+	/** a wagon set going along the main road (ShopCart24's ends and refusals); false: none made */
+	bool ShopWagon25(float Now);
+	/** its parts placed for this frame (after the cart's own rules moved it along its way); bMoving: not held */
+	void Wagon25Place(FRDShopCart24& C, float Dt, bool bMoving);
+	/** its parts taken away */
+	void Wagon25Free(FRDShopCart24& C);
+	TArray<FString> Wagon25Lines() const;
+	/** tests: every wagon held where it is */
+	bool bWagon25Hold = false;
+	int32 Wagons25 = 0;
 	/** the crowd's own members (kind 0) */
 	int32 CrowdNum24() const;
+	/** the list of 2026-12-07, PR 4 (RDList25d.cpp, rd.Solid25): the blockers of the carts, their animals and the led horses (pawns only, never
+	 *  the camera), placed after the frame's moves; each one's kind ("cart", "animal", "horse") and its cart's or member's id */
+	UPROPERTY() TArray<TObjectPtr<class UBoxComponent>> Solids25;
+	TArray<FName> SolidKinds25; TArray<int32> SolidIds25;
 
 	// ---- PR 11 (RDList24k.cpp; rd.React24, rd.Barks24): people reacting to her and to each other. Kind 6: a child at play
 	/** tests: "state|...", "member|...", "folk|...", "pair|..." (RDList24k.cpp) */

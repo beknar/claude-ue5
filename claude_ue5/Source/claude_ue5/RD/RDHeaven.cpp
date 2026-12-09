@@ -21,6 +21,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDHeaven, Log, All);
 
@@ -178,11 +179,13 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 			const FVector2D P = Si < 2 ? FVector2D(Sides[Si].Out.X * Hx, (K + 0.5f) * M - Hy) : FVector2D((K + 0.5f) * M - Hx, Sides[Si].Out.Y * Hy);
 			AddPiece(TEXT("Modern.Parapet"), WallT(P, Sides[Si].Out, Top), !Cores20.Contains(BI));
 		}
+	RoofHousing25(BI);          // (the list of 2026-12-07, PR 9: a housing over the stair and lift core where it reaches the roof; RDList25g.cpp)
 	HeavenTallestZ = FMath::Max(HeavenTallestZ, Top);
 	HeavenBillboard22(BI, Top, Hx, Hy, Yaw0);          // (the list of 2026-11-22's phase 22: a billboard by its seed)
 	// ---- a tower: its floors stacked over the lobby, fitted to the lobby's footprint, its rooftop; how many floors by its seed
 	if (B.Kind == TK_SkyTower)
 	{
+		HeavenTowerName25(BI);          // (the list of 2026-12-07, PR 8: its name over its door; RDList25f.cpp)
 		const int32 Floors = RDTowerFloors22(B.Seed) - 1;          // (the list of 2026-12-03: the design's floors, as the tower level's; RDList22e.cpp)
 		// (PR 7's review: the ribbon, brick, grid and tile designs their facing's walls and windows, storey by storey: RDList22e.cpp)
 		if (bWalled22 && HeavenTowerWalls22(BI, Top, Floors)) return;
@@ -349,6 +352,7 @@ void ARDSection::HeavenWorks()
 
 void ARDSection::TickHeavenCars(float Dt, const FVector& Her)
 {
+	RD_SYS25(HeavenCars);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	// each car drives its lane (the right of its way); at the street's end it turns back into the other lane. It waits while she
 	// or another car stands within 9 m ahead of it in its lane, so it never drives into her
 	// (PR #33's review: still while she is far beyond the shield (they stand where they were); each car checks only its own

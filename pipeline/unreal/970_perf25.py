@@ -1,16 +1,22 @@
 """970: the user's list of 2026-12-07 (docs/improvements25.txt; the plan docs/improvements25_plan.md), the speed work's assets, by part.
 
-    970_perf25.py bounds [only=<part of a mesh's path>]   PR 2, fixed skeletal bounds (C++ RD/RDList25b.cpp, rd.FixedBounds25): every NPC body
-        of brokenspire's generator (the squares' crowd's looks, CrowdLooks24, and every townsfolk def, Townsfolk: the townsfolk, the workers
-        and the square's performers are townsfolk defs) measured over its clips: on the scratch level the body and every part any look or def
-        puts on it posed by ARDCrowd24::PoseForBake24 at six moments of each clip it plays (a look's idle, walk, talk, clap, sack carry and lead
-        walk; a def's idle, walk and work clips), each posed copy taken by Geometry Script (CopyMeshFromComponent: the component skinned on the
-        CPU, in its own space) at the mesh's last level of detail, and the box round them all. The generator's NpcBounds25 gets a box per
-        (mesh, clip) and one per mesh over every clip (Clip none: the fallback for a clip not measured); the game pads them by rd.FixedPad25
-        (5 cm, for the last level of detail's smaller outline). A clip that does not play on the body (PoseForBake24 false, or the right hand
-        not moved from the reference pose in any of its moments) is said and left out. SourceArt/list25/bounds25.json: each mesh's box against
-        its own imported bounds and its clips'. Run again after 963 crowd, 882 or any stage that writes the defs' or looks' meshes or clips.
-        No 869 (no new mesh or material).
+    970_perf25.py bounds [from=<n>] [count=<n>] [only=<part of a mesh's path>] [samples=<n>]   PR 2, fixed skeletal bounds (C++
+        RD/RDList25b.cpp, rd.FixedBounds25): every NPC body of brokenspire's generator (the squares' crowd's looks, CrowdLooks24, and every
+        townsfolk def, Townsfolk: the townsfolk, the workers and the square's performers are townsfolk defs) measured over the clips it plays
+        (a look's idle, walk, talk, clap, sack carry and lead walk; a def's idle, walk and work clips) from its skeleton alone, on the CPU:
+        URDNpcMesh25::NpcBoneBox25 evaluates each clip at samples+1 moments (8 by default) into the mesh's bones in its own space and boxes
+        them; URDNpcMesh25::NpcSkinMargin25 is how far the skin reaches past the bones, measured once a body (its own and its parts' imported
+        bounds past its reference-pose bone box, side by side), and every clip's box is grown by it: a side by its own margin
+        while the clip's bones stay within 20 cm of the reference pose's on that side, by the largest beyond. A clip reaching more than 40 cm
+        past the reference skin (a fall, lying down) keeps its own box but stays out of the body's fallback box (one over every other clip);
+        a box over 450 cm or 350 cm past the reference skin is dropped as implausible and said. No level is opened but brokenspire, no
+        actor, component, pose drawn or asset made (the first version posed bodies on the scratch level and copied each pose with Geometry
+        Script: in p25 it stalled after 10 of 92 bodies and took the editor down in D3D12 seven hours later). The bodies are taken in their
+        sorted order, from=<n> (0) for count=<n> (all) of them: each call merges its bodies into SourceArt/list25/bounds25.json and writes the
+        generator's NpcBounds25 from the whole json (a box per (mesh, clip), and one per mesh over all its clips: the fallback for a clip not
+        measured), obj gc every 20 bodies; a clip that does not evaluate on its body (no sequence, or a skeleton the body's does not take) is
+        said and left out. Minutes for all 92 (most of it loading the clips). The game pads every box by rd.FixedPad25 (5 cm). Run again
+        after 963 crowd, 882 or any stage that writes the defs' or looks' meshes or clips. No 869 (nothing made).
     970_perf25.py meshes   PR 2, fewer materials per NPC: a report, no merge. Every crowd look and townsfolk def: its components (the body
         and its parts), each one's material slots, the materials they draw with after the dyes (FRDMatSwap21), the slots of one component that
         draw with the same material (the only merge that loses nothing: their sections could be one), the masters' blend modes; written to
@@ -24,7 +30,7 @@
         montages: a single node plays any); every Anim Blueprint under /Game/RandomDungeon with its "use multi-threaded animation update"
         (the heroes' and the horse's: not NPCs, listed so a game-thread graph is known); the project's a.ParallelAnimUpdate,
         a.ParallelAnimEvaluation and a.ForceParallelAnimUpdate. Written to SourceArt/list25/animbp25.json.
-Run on the editor with any level open (it opens brokenspire, and the scratch level for bounds)."""
+Run on the editor with any level open (it opens brokenspire)."""
 import unreal, sys, os, json, math, gc, time
 
 ARGS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
@@ -40,8 +46,6 @@ MAP = "/Game/RandomDungeon/Maps/brokenspire"
 SCRATCH = "/Game/RandomLevel/Test/rl_scratch"
 SA = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "SourceArt")
 OUT = os.path.join(SA, "list25")
-O = unreal.Vector(0.0, 0.0, 300000.0)
-FRACS = (0.0, 0.17, 0.33, 0.5, 0.67, 0.83)
 
 
 def apath(o): return o.get_path_name().split(".")[0] if o else None
@@ -64,44 +68,6 @@ def generator():
         unreal.SystemLibrary.execute_console_command(None, "obj gc")
     w = ues.get_editor_world(); assert w.get_path_name().startswith(MAP + "."), w.get_path_name()
     return next(a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.RDDungeonGenerator))
-
-
-def on_scratch():
-    unreal.EditorLoadingAndSavingUtils.load_map(SCRATCH)
-
-
-def scratch_done():
-    for a in eas.get_all_level_actors():
-        if isinstance(a, unreal.SkeletalMeshActor) and a.get_actor_location().z > 250000.0: eas.destroy_actor(a)
-    les.save_current_level()
-
-
-def lod_last(m):
-    n = 1
-    for f in (lambda: m.get_lod_num(), lambda: unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem).get_lod_count(m),
-              lambda: unreal.EditorSkeletalMeshLibrary.get_lod_count(m), lambda: len(m.get_editor_property("lod_info"))):
-        try: n = int(f()); break
-        except Exception: continue
-    return max(0, n - 1)
-
-
-def copy_posed(comp, lod):
-    o = unreal.GeometryScriptCopyMeshFromComponentOptions()
-    o.set_editor_property("want_normals", False); o.set_editor_property("want_tangents", False)
-    rl = unreal.GeometryScriptMeshReadLOD()
-    rl.set_editor_property("lod_type", unreal.GeometryScriptLODType.RENDER_DATA); rl.set_editor_property("lod_index", lod)
-    o.set_editor_property("requested_lod", rl)
-    r = unreal.GeometryScript_SceneUtils.copy_mesh_from_component(comp, unreal.DynamicMesh(), o, False)
-    return out_of(r, unreal.DynamicMesh)
-
-
-def box_of(dm):
-    r = unreal.GeometryScript_MeshQueries.get_mesh_bounding_box(dm)
-    b = out_of(r, unreal.Box)
-    if b is None: return None
-    mn, mx = b.get_editor_property("min"), b.get_editor_property("max")
-    if mx.x < mn.x: return None
-    return [mn.x, mn.y, mn.z, mx.x, mx.y, mx.z]
 
 
 def grow(a, b):
@@ -152,70 +118,86 @@ def npc_bodies():
     return out
 
 
+# (a side's own skin margin while the clip's bones stay within REACH_SIDE of the reference pose's bones on that side, the largest margin
+# beyond; a clip box past the reference skin by more than FALLBACK_REACH stays out of the body's fallback box; dropped as implausible past
+# MAX_REACH or MAX_SIZE (cm))
+REACH_SIDE = 20.0
+FALLBACK_REACH = 40.0
+MAX_REACH = 350.0
+MAX_SIZE = 450.0
+
+
 def bounds():
     only = OPTS.get("only", "")
+    first = int(OPTS.get("from", "0")); count = int(OPTS.get("count", "0")); samples = int(OPTS.get("samples", "8"))
     bodies = npc_bodies()
     if only: bodies = {k: v for k, v in bodies.items() if only.lower() in k.lower()}
-    REPORT.append(f"bounds: {len(bodies)} bodies, {sum(len(v['clips']) for v in bodies.values())} (body, clip) pairs, {len(FRACS)} moments each")
-    results = {}
+    keys = sorted(bodies)
+    todo = keys[first:first + count] if count > 0 else keys[first:]
+    REPORT.append(f"bounds: {len(keys)} bodies; this call {len(todo)} (from {first}), {sum(len(bodies[k]['clips']) for k in todo)} (body, clip) pairs, "
+                  f"{samples + 1} moments each, from the skeleton")
+    jp = os.path.join(OUT, "bounds25.json")
+    old = {}
+    if os.path.exists(jp):
+        try: old = json.load(open(jp, encoding="utf-8")).get("bodies", {})
+        except Exception: old = {}
     t0 = time.time()
-    on_scratch()
-    try:
-        for mi, (mp, e) in enumerate(sorted(bodies.items())):
-            m = unreal.load_asset(mp)
-            if not m: REPORT.append(f"bounds: {mp} does not load"); continue
-            acts = []; res = {"parts": e["parts"], "who": e["who"][:6], "who_n": len(e["who"]), "clips": {}, "not_played": [], "own": mesh_bounds(m)}
-            try:
-                a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, O, unreal.Rotator(0, 0, 0)); acts.append(a)
-                body = a.skeletal_mesh_component; body.set_skinned_asset_and_update(m)
-                pcs = []
-                for p in e["parts"]:
-                    pm = unreal.load_asset(p)
-                    if not pm: continue
-                    pa = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, O, unreal.Rotator(0, 0, 0)); acts.append(pa)
-                    pc = pa.skeletal_mesh_component; pc.set_skinned_asset_and_update(pm); pcs.append((pc, lod_last(pm)))
-                lod = lod_last(m)
-                hand0 = body.get_socket_location("hand_r") if body.does_socket_exist("hand_r") else None
-                union = None
-                for cp in sorted(e["clips"]):
-                    anim = unreal.load_asset(cp)
-                    if not anim: continue
-                    try: ln = float(anim.get_play_length())
-                    except Exception: ln = 1.0
-                    cb = None; played = 0; moved_max = -1.0
-                    for f in FRACS:
-                        ok = unreal.RDCrowd24.pose_for_bake24(body, [pc for pc, _ in pcs], anim, ln * f)
-                        if not ok: continue
-                        if hand0 is not None:
-                            moved_max = max(moved_max, (body.get_socket_location("hand_r") - hand0).length())
-                        dm = copy_posed(body, lod)
-                        b = box_of(dm) if dm else None
-                        if b is None: continue
-                        for pc, pl in pcs:
-                            dp = copy_posed(pc, pl)
-                            cb_ = box_of(dp) if dp else None
-                            b = grow(b, cb_)
-                        cb = grow(cb, b); played += 1
-                    if played == 0 or (hand0 is not None and 0.0 <= moved_max < 0.5):
-                        res["not_played"].append({"clip": cp.split("/")[-1], "posed": played, "hand_moved_cm": round(moved_max, 1)}); continue
-                    res["clips"][cp] = {"box": [round(v, 1) for v in cb], "size": size(cb), "samples": played}
-                    union = grow(union, cb)
-                res["box"] = [round(v, 1) for v in union] if union else None; res["size"] = size(union); res["own_size"] = size(res["own"])
-            finally:
-                for x in acts: eas.destroy_actor(x)
-            results[mp] = res
-            if mi % 10 == 9:
-                gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
-                unreal.log(f"RD970 bounds: {mi + 1}/{len(bodies)} bodies, {time.time() - t0:.0f} s")
-    finally:
-        scratch_done()
-    # (onto the generator)
+    for mi, mp in enumerate(todo):
+        e = bodies[mp]
+        m = unreal.load_asset(mp)
+        if not m: REPORT.append(f"bounds: {mp} does not load"); continue
+        parts = [unreal.load_asset(p) for p in e["parts"]]
+        parts = [p for p in parts if p]
+        # (r25: one margin, the largest side's (the knights' 45 cm), on every side of every clip, and the per-mesh box taken over every clip
+        # with the death clip in it (its fall moves the root 1 m and lays the body 2 m along the ground): every fallback box stood up to 257 cm
+        # past the mesh's own bounds. Now each side keeps its own margin, the largest only where the clip's bones go past the reference pose's
+        # bones on that side; a clip reaching far (a fall, lying down) keeps its own box but stays out of the body's fallback box; an
+        # implausible clip box is dropped and said)
+        ref = list(unreal.RDNpcMesh25.npc_ref_bone_box25(m))
+        mg = list(unreal.RDNpcMesh25.npc_skin_margin25(m, parts))
+        if len(ref) != 6 or len(mg) != 6: REPORT.append(f"bounds: {mp} has no skeleton"); continue
+        mmax = max(mg)
+        skin = [ref[0] - mg[0], ref[1] - mg[1], ref[2] - mg[2], ref[3] + mg[3], ref[4] + mg[4], ref[5] + mg[5]]
+        res = {"parts": e["parts"], "who": e["who"][:6], "who_n": len(e["who"]), "margin": [round(v, 1) for v in mg], "ref_skin": [round(v, 1) for v in skin],
+               "clips": {}, "not_played": [], "reaching": [], "own": mesh_bounds(m)}
+        union = list(skin)
+        for cp in sorted(e["clips"]):
+            anim = unreal.load_asset(cp)
+            if not anim: res["not_played"].append({"clip": cp.split("/")[-1], "why": "does not load"}); continue
+            bb = list(unreal.RDNpcMesh25.npc_bone_box25(m, anim, samples))
+            if len(bb) != 6: res["not_played"].append({"clip": cp.split("/")[-1], "why": "not a sequence, or another skeleton"}); continue
+            cb = []
+            for i in range(6):
+                beyond = (ref[i] - bb[i]) if i < 3 else (bb[i] - ref[i])
+                g_ = mg[i] if beyond <= REACH_SIDE else mmax
+                cb.append(bb[i] - g_ if i < 3 else bb[i] + g_)
+            reach = max(max(skin[i] - cb[i] for i in range(3)), max(cb[i] - skin[i] for i in range(3, 6)))
+            sz = size(cb)
+            if any(v != v for v in cb) or max(sz) > MAX_SIZE or reach > MAX_REACH:
+                res["not_played"].append({"clip": cp.split("/")[-1], "why": f"implausible box (size {sz}, {reach:.0f} cm past the reference skin)"})
+                unreal.log_warning(f"RD970 bounds: {mp.split('/')[-1]} {cp.split('/')[-1]}: implausible box {sz}, {reach:.0f} cm past its reference skin: left out")
+                continue
+            res["clips"][cp] = {"box": [round(v, 1) for v in cb], "size": sz, "samples": samples + 1, "reach": round(reach, 1)}
+            if reach > FALLBACK_REACH: res["reaching"].append({"clip": cp.split("/")[-1], "reach": round(reach, 1)})
+            else: union = grow(union, cb)
+        res["box"] = [round(v, 1) for v in union]; res["size"] = size(union); res["own_size"] = size(res["own"])
+        old[mp] = res
+        if mi % 20 == 19:
+            gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+            unreal.log(f"RD970 bounds: {mi + 1}/{len(todo)} bodies, {time.time() - t0:.0f} s")
+    results = old
+    os.makedirs(OUT, exist_ok=True)
+    with open(jp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"_about": "970 bounds: each NPC body's box (its own space, cm: min x y z, max x y z) over its clips: its bones evaluated on the CPU at "
+                             f"{samples + 1} moments of each clip, grown by its skin's margin past the reference pose's bones; 'own' the mesh's imported bounds",
+                   "bodies": results}, f, indent=1)
+    # (onto the generator: every body the json holds, this call's and the earlier calls')
     g = generator()
-    arr = [] if not only else [x for x in g.get_editor_property("npc_bounds25") if apath(x.get_editor_property("mesh")) not in results]
-    n_clip = 0
+    arr = []; n_clip = 0
     for mp, res in sorted(results.items()):
         if not res.get("box"): continue
         m = unreal.load_asset(mp)
+        if not m: continue
         def entry(clip, b, n):
             x = unreal.RDNpcBounds25()
             x.set_editor_property("mesh", m); x.set_editor_property("clip", unreal.load_asset(clip) if clip else None)
@@ -226,7 +208,6 @@ def bounds():
             arr.append(entry(cp, c["box"], c["samples"])); n_clip += 1
     g.set_editor_property("npc_bounds25", arr)
     g.modify(); les.save_current_level()
-    # (said: the boxes against the meshes' own bounds, the clips that did not play)
     grew = []
     for mp, res in results.items():
         if res.get("box") and res.get("own"):
@@ -234,15 +215,15 @@ def bounds():
             grew.append((max(o[0] - b[0], o[1] - b[1], o[2] - b[2], b[3] - o[3], b[4] - o[4], b[5] - o[5]), mp))
     grew.sort(reverse=True)
     np_ = sum(len(r["not_played"]) for r in results.values())
-    REPORT.append(f"bounds: {len(arr)} boxes on brokenspire's generator ({sum(1 for r in results.values() if r.get('box'))} bodies, {n_clip} clips) "
-                  f"in {time.time() - t0:.0f} s; {np_} clips did not play on their body (left out)")
-    REPORT.append("bounds: the clips' boxes past the meshes' own bounds by most (cm): " + ", ".join(f"{p.split('/')[-1]} {d:.0f}" for d, p in grew[:8]))
-    REPORT.append("bounds: within their own bounds: " + str(sum(1 for d, _ in grew if d <= 0.0)) + " of " + str(len(grew)))
-    os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, "bounds25.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"_about": "970 bounds: each NPC body's box (its own space, cm: min x y z, max x y z) over its clips, body and parts posed at "
-                             f"{list(FRACS)} of each clip, copied at the last level of detail; 'own' the mesh's imported bounds", "bodies": results}, f, indent=1)
-    REPORT.append(f"bounds: -> {os.path.join(OUT, 'bounds25.json')}")
+    REPORT.append(f"bounds: this call {len(todo)} bodies in {time.time() - t0:.0f} s; on brokenspire's generator {len(arr)} boxes "
+                  f"({sum(1 for r in results.values() if r.get('box'))} of {len(keys)} bodies, {n_clip} clips); {np_} clips left out (said in the json)")
+    REPORT.append("bounds: margins (cm, -x -y -z +x +y +z) " + ", ".join(f"{p.split('/')[-1]} {r['margin']}" for p, r in sorted(results.items(), key=lambda x: -max(x[1].get("margin") or [0]))[:4]))
+    rc = sorted(((c["reach"], p.split("/")[-1], c["clip"]) for p, r in results.items() for c in r.get("reaching", [])), reverse=True)
+    REPORT.append(f"bounds: {len(rc)} clips reach past {FALLBACK_REACH:.0f} cm (their own boxes, kept out of the bodies' fallback boxes): "
+                  + ", ".join(f"{b} {c} {d:.0f}" for d, b, c in rc[:6]))
+    REPORT.append("bounds: the bodies' fallback boxes past the meshes' own bounds by most (cm): " + ", ".join(f"{p.split('/')[-1]} {d:.0f}" for d, p in grew[:8]))
+    if first + len(todo) < len(keys): REPORT.append(f"bounds: next call from={first + len(todo)}")
+    REPORT.append(f"bounds: -> {jp}")
     del g, arr
 
 

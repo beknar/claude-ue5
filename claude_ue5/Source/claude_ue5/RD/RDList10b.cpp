@@ -310,8 +310,9 @@ void ARDDungeonGenerator::TickSeeThrough(float Dt)
 	{
 		if (!H.C.IsValid() || !H.C->GetStaticMesh()) continue;
 		const FBox Bx = H.C->GetStaticMesh()->GetBoundingBox().TransformBy(H.T);
+		// (the list of 2026-12-07: and its own faces, by its hidden copy's collision (RDList25i.cpp): a line through its doorway lets it back)
 		for (const FVector& E : Ends)
-			if (FMath::LineBoxIntersection(Bx, Head, E, E - Head)) { H.Until = SeeThroughClock + SeeThroughHold; break; }
+			if (FMath::LineBoxIntersection(Bx, Head, E, E - Head) && SeeBlocks25(H.C.Get(), H.I, H.Proxy.Get(), H.ProxyI, Head, E)) { H.Until = SeeThroughClock + SeeThroughHold; break; }
 	}
 	// (the new ones: every piece of her set (and the sets beside it) whose box the line meets: the town's roofs
 	// have no collision, so no trace finds them; the pieces' boxes on a grid, made once a set)
@@ -343,6 +344,9 @@ void ARDDungeonGenerator::TickSeeThrough(float Dt)
 						if (Rf.B.Max.Z < Feet.Z + RDSeeAbove || !Rf.C.IsValid()) continue;
 						if (Rf.B.IsInsideXY(Her->GetActorLocation()) && Rf.B.Min.Z < Feet.Z + 30.f) continue;          // (a piece round her feet)
 						if (!FMath::LineBoxIntersection(Rf.B, Head, E, E - Head)) continue;
+						// (the list of 2026-12-07: "the wall next to the door disappears": the door wall's box spans its doorway; a piece with
+						// collision is hidden only when the line meets its own faces (RDList25i.cpp), a roof by its box as before)
+						if (!SeeBlocks25(Rf.C.Get(), Rf.I, nullptr, -1, Head, E)) { ++SeeSkipped25; continue; }
 						HideSeeThrough(Rf.C.Get(), Rf.I);
 					}
 				}

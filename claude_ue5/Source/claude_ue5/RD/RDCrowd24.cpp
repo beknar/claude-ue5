@@ -12,6 +12,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDList25b.h"
 #include "RD/RDList25c.h"
+#include "RD/RDList25d.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -25,6 +26,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/ScopeExit.h"
+#include "RD/RDList25a.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
 
 namespace
@@ -119,6 +122,11 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	int32 Li = 0;
 	for (int32 K = 0; K < Looks.Num(); ++K) { Pick -= Weights[K]; if (Pick <= 0.f) { Li = K; break; } Li = K; }
 	M.Look = G->CrowdLooks24.IsValidIndex(ForceLook) ? ForceLook : Looks[Li];
+	// (the list of 2026-12-07: a look cut at its neck that found no head (RDList25i.cpp's FixHeads25) is passed for the next of the city's)
+	// (asked for by a passer, a child or a test too: none of them is drawn without a head)
+	if (G->IsHeadlessLook25(M.Look))
+		for (int32 K = 1; K <= Looks.Num(); ++K) if (!G->IsHeadlessLook25(Looks[(Li + K) % Looks.Num()])) { M.Look = Looks[(Li + K) % Looks.Num()]; break; }
+	if (G->IsHeadlessLook25(M.Look)) { ++Made; return -1; }
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
 	if (!L.Mesh) { ++Made; return -1; }
 	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another; PR 7: where asked)
@@ -310,11 +318,32 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 {
 	const ARDSection* S = Section.Get();
 	UWorld* W = GetWorld();
-	if (!S || !W || bDormant) return Watching24(Tag) ;
+	// (the list of 2026-12-07, PR 3: what the gathering met, by tag, for the tests (RingLines25))
+	FRDRing25& Rd = Ring25.FindOrAdd(Tag);
+	++Rd.Calls; Rd.At = At;
+	if (W) Rd.LastAt = W->GetTimeSeconds();
+	if (!S || !W || bDormant) { ++Rd.Dormant; return Watching24(Tag); }
 	const float Now = W->GetTimeSeconds();
+	RingStale25(Now);
 	int32 Have = 0;
 	TArray<FVector> Taken;
 	for (const FRDCrowdMember24& M : Members) if (M.Ring == Tag && M.FadeDir >= 0) { ++Have; Taken.Add(M.RingAt); }
+	if (Have >= WantN) ++Rd.Full;
+	else
+	{
+		// (each member once a call, by the first reason it would be passed by)
+		for (const FRDCrowdMember24& M : Members)
+		{
+			if (M.Kind != 0) ++Rd.Kind;
+			else if (M.Ring >= 0) ++Rd.InRing;
+			else if (M.FadeDir != 0) ++Rd.Fading;
+			else if (M.Fade < 1.f) ++Rd.Faded;
+			else if (M.State == 4) ++Rd.Watching;
+			else if (FVector::Dist2D(M.Pos, At) >= 3000.f) ++Rd.Far;
+		}
+	}
+	const int32 Have0 = Have;
+	ON_SCOPE_EXIT { Rd.Sent += Have - Have0; };
 	// (two more a call at most, eight tries: a member with no way to its place is passed over and another tried (v26: 123 ways refused
 	// round the doomsayer, one try a call, and his ring stood empty most of the time))
 	TSet<int32> Tried;
@@ -334,7 +363,7 @@ int32 ARDCrowd24::Gather24(int32 Tag, const FVector& At, float FaceYaw, float Ra
 			const float D = FVector::Dist2D(M.Pos, At);
 			if (D < Bd) { Bd = D; Best = I; }
 		}
-		if (Best < 0) break;
+		if (Best < 0) { if (Tries == 0) ++Rd.NoneNear; break; }
 		// (its place: round the front of what it watches (0, +-20 ... +-120 degrees), at the radius or 60 cm further, free ground, apart)
 		FVector P = FVector::ZeroVector; bool bFound = false;
 		// (then all round it and further out, to 7 m beyond the radius: one standing off the square's free ground, the doomsayer by the
@@ -420,6 +449,7 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 // ------------------------------------------------------------------------------------------------ a frame
 void ARDCrowd24::Step(float Dt)
 {
+	RD_SYS25(CrowdStep);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	++Steps;
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
@@ -468,6 +498,7 @@ void ARDCrowd24::Step(float Dt)
 		if (M.Kind != 0) ShopPlace24(M, Dt);          // (PR 7: the horse, the trolley, the rope, the line over its head; a fade at its way's end)
 	}
 	if (!bDormant) ShopTick24(Dt, Now);          // (PR 7: the carts)
+	RDL25dSolids(this);          // (the list of 2026-12-07, PR 4: the carts, their animals and the led horses solid to her where they now stand)
 	PassClock -= Dt;
 	if (PassClock <= 0.f) { PassClock = 0.2f; const double P0 = FPlatformTime::Seconds(); Pass(Now); PassMs = (FPlatformTime::Seconds() - P0) * 1000.0; }
 	BandClock -= Dt;
@@ -479,6 +510,7 @@ void ARDCrowd24::Step(float Dt)
 // ------------------------------------------------------------------------------------------------ the decisions (five times a second)
 void ARDCrowd24::Pass(float Now)
 {
+	RD_SYS25(CrowdPass);
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
 	++Passes;
@@ -619,6 +651,7 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 
 void ARDCrowd24::BandPass(float Now)
 {
+	RD_SYS25(CrowdBand);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!G || !S || !PC || !PC->PlayerCameraManager) return;

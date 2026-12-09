@@ -53,7 +53,8 @@ int32 ARDDungeonGenerator::SeeThroughCopies19(const FVector& Head, const FVector
 				for (const FVector& E : Ends)
 				{
 					const FVector Le = T.InverseTransformPosition(E);
-					if (FMath::LineBoxIntersection(Mb, Lh, Le, Le - Lh)) { HideSeeThrough(C, I); ++N; break; }
+					// (the list of 2026-12-07: and its own faces, as the town's pieces (RDList25i.cpp))
+					if (FMath::LineBoxIntersection(Mb, Lh, Le, Le - Lh) && SeeBlocks25(C, I, nullptr, -1, Head, E)) { HideSeeThrough(C, I); ++N; break; }
 				}
 			}
 		}

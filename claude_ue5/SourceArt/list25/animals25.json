@@ -1,0 +1,3351 @@
+{
+ "fps": 30,
+ "units": "cm",
+ "faces": "+X",
+ "root_motion": "none: every clip in place, the root still",
+ "shapes": {
+  "Pigeon": {
+   "family": "Pigeon",
+   "size_cm": {
+    "length_x": 33.9,
+    "width_y": 46.0,
+    "height_z": 22.5,
+    "min": [
+     -17.7,
+     -23.0,
+     0.0
+    ],
+    "max": [
+     16.2,
+     23.0,
+     22.5
+    ]
+   },
+   "triangles": 2476,
+   "vertices": 1276,
+   "body_triangles_before_decimation": 39062,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "neck_01",
+    "neck_02",
+    "head",
+    "tail_01",
+    "wing_l",
+    "wing2_l",
+    "wing_r",
+    "wing2_r",
+    "thigh_l",
+    "shin_l",
+    "tarsus_l",
+    "toes_l",
+    "thigh_r",
+    "shin_r",
+    "tarsus_r",
+    "toes_r"
+   ],
+   "legs": {
+    "leg_l": [
+     "thigh_l",
+     "shin_l",
+     "tarsus_l",
+     "toes_l"
+    ],
+    "leg_r": [
+     "thigh_r",
+     "shin_r",
+     "tarsus_r",
+     "toes_r"
+    ]
+   },
+   "feet_bones_rest_z_cm": {
+    "toes_l": 0.5,
+    "toes_r": 0.5
+   },
+   "rest_pose_rebuilt_err_cm": 0.0,
+   "weights": {
+    "sum_min": 1.0,
+    "sum_max": 1.0,
+    "bones_per_vertex_max": 4,
+    "unweighted_vertices": 0,
+    "farthest_from_moving_bone_cm": 12.0,
+    "that_bone": "spine_01"
+   },
+   "coats": {
+    "Feral": {
+     "file": "T_A25_Pigeon_Feral.png",
+     "size": 512,
+     "uv_cover": 0.502
+    },
+    "White": {
+     "file": "T_A25_Pigeon_White.png",
+     "size": 512,
+     "uv_cover": 0.502
+    },
+    "Chequer": {
+     "file": "T_A25_Pigeon_Chequer.png",
+     "size": 512,
+     "uv_cover": 0.502
+    }
+   },
+   "clips": {
+    "Idle": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.339,
+     "edge_stretch_p99_5": 1.212,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "leg_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      },
+      "leg_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Peck": {
+     "neck_down_deg": 56.51,
+     "beak_z_solved": 0.3,
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 2.232,
+     "edge_stretch_p99_5": 1.724,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "leg_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "leg_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Walk": {
+     "length_s": 0.5,
+     "frames": 16,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 26.3,
+     "wanted_speed_cm_s": 34,
+     "cycle_s": 0.5,
+     "stance_sweep_cm": {
+      "leg": 7.9
+     },
+     "half_sweep_limit_cm": {
+      "leg_l": 3.94,
+      "leg_r": 3.94
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 2.281,
+     "edge_stretch_p99_5": 1.582,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 26.29,
+     "stride_cm": 13.1,
+     "speed_off_design_pct": -0.02,
+     "feet": {
+      "leg_l": {
+       "stance_frames": 6,
+       "speed_cm_s": 26.29,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "leg_r": {
+       "stance_frames": 7,
+       "speed_cm_s": 26.29,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      }
+     }
+    },
+    "Run": {
+     "length_s": 0.3,
+     "frames": 10,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 54.1,
+     "wanted_speed_cm_s": 110,
+     "cycle_s": 0.3,
+     "stance_sweep_cm": {
+      "leg": 7.3
+     },
+     "half_sweep_limit_cm": {
+      "leg_l": 3.65,
+      "leg_r": 3.65
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 2.533,
+     "edge_stretch_p99_5": 1.731,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 54.12,
+     "stride_cm": 16.2,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "leg_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 54.12,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "leg_r": {
+       "stance_frames": 4,
+       "speed_cm_s": 54.12,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      }
+     }
+    },
+    "Flee": {
+     "length_s": 0.26,
+     "frames": 9,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 64.1,
+     "wanted_speed_cm_s": 140,
+     "cycle_s": 0.26,
+     "stance_sweep_cm": {
+      "leg": 7.0
+     },
+     "half_sweep_limit_cm": {
+      "leg_l": 3.5,
+      "leg_r": 3.5
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 2.557,
+     "edge_stretch_p99_5": 1.737,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 64.06,
+     "stride_cm": 16.7,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "leg_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 64.06,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "leg_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 64.06,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      }
+     }
+    },
+    "Sit": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "fit": {
+      "drop": 4.176735496520996,
+      "belly_rest_z": 4.58
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.808,
+     "edge_stretch_p99_5": 1.496,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "leg_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      },
+      "leg_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "TakeOff": {
+     "length_s": 0.5,
+     "frames": 16,
+     "loops": false,
+     "ik_overreach_cm": {
+      "leg_l": 1.743,
+      "leg_r": 1.743
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.695,
+     "edge_stretch_p99_5": 2.425,
+     "loop_seam_cm": 12.7332,
+     "feet": {
+      "leg_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      },
+      "leg_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Fly": {
+     "length_s": 0.5333,
+     "frames": 17,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": 2.39,
+     "edge_stretch_max": 3.722,
+     "edge_stretch_p99_5": 2.454,
+     "loop_seam_cm": 0.0,
+     "feet": {}
+    }
+   },
+   "walk_speed_cm_s": 26.29,
+   "walk_cycle_s": 0.5,
+   "run_speed_cm_s": 54.12,
+   "run_cycle_s": 0.3,
+   "flee_speed_cm_s": 64.06,
+   "flee_cycle_s": 0.26,
+   "pictures": [
+    "pigeon_feral_side.png",
+    "pigeon_feral_front.png",
+    "pigeon_feral_q.png",
+    "pigeon_white_side.png",
+    "pigeon_white_front.png",
+    "pigeon_white_q.png",
+    "pigeon_chequer_side.png",
+    "pigeon_chequer_front.png",
+    "pigeon_chequer_q.png"
+   ],
+   "fbx": "SK_A25_Pigeon.fbx",
+   "fbx_check": {
+    "bones": 19,
+    "root_bone": "root",
+    "triangles": 2476,
+    "takes": {
+     "Armature|Armature|Flee": [
+      1.0,
+      9.0
+     ],
+     "Armature|Armature|Fly": [
+      1.0,
+      17.0
+     ],
+     "Armature|Armature|Idle": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Peck": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Run": [
+      1.0,
+      10.0
+     ],
+     "Armature|Armature|Sit": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|TakeOff": [
+      1.0,
+      16.0
+     ],
+     "Armature|Armature|Walk": [
+      1.0,
+      16.0
+     ]
+    },
+    "size_read_back_cm": [
+     33.9,
+     46.0,
+     22.5
+    ]
+   }
+  },
+  "Hound": {
+   "family": "Dog",
+   "size_cm": {
+    "length_x": 119.7,
+    "width_y": 22.3,
+    "height_z": 77.0,
+    "min": [
+     -56.7,
+     -11.2,
+     0.0
+    ],
+    "max": [
+     63.0,
+     11.2,
+     77.0
+    ]
+   },
+   "triangles": 3907,
+   "vertices": 1966,
+   "body_triangles_before_decimation": 33747,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "jaw",
+    "ear_l",
+    "ear_r",
+    "tail_01",
+    "tail_02",
+    "tail_03",
+    "upperarm_l",
+    "forearm_l",
+    "wrist_l",
+    "paw_front_l",
+    "thigh_l",
+    "shin_l",
+    "hock_l",
+    "paw_rear_l",
+    "upperarm_r",
+    "forearm_r",
+    "wrist_r",
+    "paw_front_r",
+    "thigh_r",
+    "shin_r",
+    "hock_r",
+    "paw_rear_r"
+   ],
+   "legs": {
+    "front_l": [
+     "upperarm_l",
+     "forearm_l",
+     "wrist_l",
+     "paw_front_l"
+    ],
+    "rear_l": [
+     "thigh_l",
+     "shin_l",
+     "hock_l",
+     "paw_rear_l"
+    ],
+    "front_r": [
+     "upperarm_r",
+     "forearm_r",
+     "wrist_r",
+     "paw_front_r"
+    ],
+    "rear_r": [
+     "thigh_r",
+     "shin_r",
+     "hock_r",
+     "paw_rear_r"
+    ]
+   },
+   "feet_bones_rest_z_cm": {
+    "paw_front_l": 2.7,
+    "paw_rear_l": 2.7,
+    "paw_front_r": 2.7,
+    "paw_rear_r": 2.7
+   },
+   "rest_pose_rebuilt_err_cm": 0.0,
+   "weights": {
+    "sum_min": 1.0,
+    "sum_max": 1.0,
+    "bones_per_vertex_max": 4,
+    "unweighted_vertices": 0,
+    "farthest_from_moving_bone_cm": 33.3,
+    "that_bone": "spine_02"
+   },
+   "coats": {
+    "Tricolour": {
+     "file": "T_A25_Hound_Tricolour.png",
+     "size": 1024,
+     "uv_cover": 0.324
+    }
+   },
+   "clips": {
+    "Idle": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.26,
+     "edge_stretch_p99_5": 1.115,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Sniff": {
+     "neck_down_deg": 89.33,
+     "nose_z_solved": 2.4,
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.022,
+     "edge_stretch_p99_5": 1.99,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Walk": {
+     "length_s": 0.6,
+     "frames": 19,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 71.7,
+     "wanted_speed_cm_s": 120,
+     "cycle_s": 0.6,
+     "stance_sweep_cm": {
+      "front": 24.1,
+      "rear": 24.1
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 12.04,
+      "rear_l": 20.01,
+      "front_r": 12.04,
+      "rear_r": 20.01
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 6.644,
+     "edge_stretch_p99_5": 1.969,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 71.69,
+     "stride_cm": 43.0,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 8,
+       "speed_cm_s": 71.69,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 7,
+       "speed_cm_s": 71.69,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 8,
+       "speed_cm_s": 71.69,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 7,
+       "speed_cm_s": 71.69,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Run": {
+     "length_s": 0.4,
+     "frames": 13,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 213.6,
+     "wanted_speed_cm_s": 700,
+     "cycle_s": 0.4,
+     "stance_sweep_cm": {
+      "front": 25.6,
+      "rear": 25.6
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 12.81,
+      "rear_l": 20.57,
+      "front_r": 12.81,
+      "rear_r": 20.57
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.394,
+     "edge_stretch_p99_5": 2.2,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 213.55,
+     "stride_cm": 85.4,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 213.55,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "rear_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 213.55,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 213.55,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "rear_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 213.55,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Flee": {
+     "length_s": 0.36,
+     "frames": 12,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 254.2,
+     "wanted_speed_cm_s": 840.0,
+     "cycle_s": 0.36000000000000004,
+     "stance_sweep_cm": {
+      "front": 25.6,
+      "rear": 25.6
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 12.81,
+      "rear_l": 20.57,
+      "front_r": 12.81,
+      "rear_r": 20.57
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.275,
+     "edge_stretch_p99_5": 2.243,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 254.23,
+     "stride_cm": 91.5,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 254.23,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "rear_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 254.23,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "front_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 254.23,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "rear_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 254.23,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Sit": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "fit": {
+      "theta": 34.5,
+      "drop": 39.47,
+      "back": 2.64,
+      "fwd": 4.62,
+      "fold": -76.0,
+      "front_back": 4.38,
+      "hock_z": 2.07,
+      "hock_mismatch_cm": 0.0,
+      "tip_search": [
+       [
+        5.0,
+        34.4,
+        0.0,
+        0.0
+       ],
+       [
+        7.5,
+        34.9,
+        0.0,
+        0.0
+       ],
+       [
+        10.0,
+        35.4,
+        0.0,
+        0.0
+       ],
+       [
+        12.5,
+        36.0,
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        36.4,
+        0.0,
+        0.0
+       ],
+       [
+        17.5,
+        36.7,
+        0.0,
+        0.0
+       ],
+       [
+        20.0,
+        37.2,
+        0.0,
+        0.0
+       ],
+       [
+        22.5,
+        37.6,
+        0.0,
+        0.0
+       ],
+       [
+        25.0,
+        38.0,
+        0.5,
+        0.0
+       ],
+       [
+        27.5,
+        38.4,
+        1.4,
+        0.0
+       ],
+       [
+        30.0,
+        38.7,
+        2.3,
+        0.0
+       ],
+       [
+        32.5,
+        39.1,
+        3.4,
+        0.0
+       ],
+       [
+        35.0,
+        39.6,
+        4.6,
+        0.0
+       ],
+       [
+        37.5,
+        40.0,
+        6.0,
+        0.0
+       ],
+       [
+        40.0,
+        40.5,
+        7.5,
+        0.46
+       ],
+       [
+        42.5,
+        40.9,
+        9.1,
+        2.51
+       ],
+       [
+        45.0,
+        41.3,
+        10.9,
+        4.46
+       ],
+       [
+        47.5,
+        41.7,
+        12.7,
+        6.3
+       ],
+       [
+        50.0,
+        42.2,
+        14.7,
+        8.02
+       ],
+       [
+        52.5,
+        42.6,
+        16.8,
+        9.69
+       ],
+       [
+        55.0,
+        43.0,
+        19.0,
+        11.26
+       ],
+       [
+        57.5,
+        43.5,
+        21.3,
+        12.7
+       ],
+       [
+        60.0,
+        43.9,
+        23.7,
+        14.02
+       ]
+      ]
+     },
+     "lowest_vertex_z": -4.035,
+     "edge_stretch_max": 2.898,
+     "edge_stretch_p99_5": 2.064,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    }
+   },
+   "walk_speed_cm_s": 71.69,
+   "walk_cycle_s": 0.6,
+   "run_speed_cm_s": 213.55,
+   "run_cycle_s": 0.4,
+   "flee_speed_cm_s": 254.23,
+   "flee_cycle_s": 0.36000000000000004,
+   "dims": {
+    "H": 60.0,
+    "L": 66.0,
+    "Cs": [
+     44.73,
+     0.0,
+     67.95
+    ],
+    "stop_x": 50.73299026489258,
+    "nose": [
+     62.23,
+     0.0,
+     64.35
+    ],
+    "skull": [
+     15.0,
+     11.0,
+     10.5
+    ],
+    "zbr": 28.799999999999997,
+    "nose_c": [
+     60.59,
+     0.0,
+     64.82
+    ],
+    "nose_r": 1.95,
+    "tail_root": [
+     -33.0,
+     0.0,
+     51.08
+    ],
+    "tail_len": 36.0
+   },
+   "pictures": [
+    "hound_tricolour_side.png",
+    "hound_tricolour_front.png",
+    "hound_tricolour_q.png"
+   ],
+   "fbx": "SK_A25_Hound.fbx",
+   "fbx_check": {
+    "bones": 29,
+    "root_bone": "root",
+    "triangles": 3907,
+    "takes": {
+     "Armature|Armature|Flee": [
+      1.0,
+      12.0
+     ],
+     "Armature|Armature|Idle": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Run": [
+      1.0,
+      13.0
+     ],
+     "Armature|Armature|Sit": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Sniff": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Walk": [
+      1.0,
+      19.0
+     ]
+    },
+    "size_read_back_cm": [
+     119.7,
+     22.3,
+     77.0
+    ]
+   }
+  },
+  "Mastiff": {
+   "family": "Dog",
+   "size_cm": {
+    "length_x": 125.4,
+    "width_y": 41.7,
+    "height_z": 86.2,
+    "min": [
+     -54.3,
+     -20.8,
+     0.0
+    ],
+    "max": [
+     71.1,
+     20.8,
+     86.2
+    ]
+   },
+   "triangles": 4208,
+   "vertices": 2116,
+   "body_triangles_before_decimation": 48184,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "jaw",
+    "ear_l",
+    "ear_r",
+    "tail_01",
+    "tail_02",
+    "tail_03",
+    "upperarm_l",
+    "forearm_l",
+    "wrist_l",
+    "paw_front_l",
+    "thigh_l",
+    "shin_l",
+    "hock_l",
+    "paw_rear_l",
+    "upperarm_r",
+    "forearm_r",
+    "wrist_r",
+    "paw_front_r",
+    "thigh_r",
+    "shin_r",
+    "hock_r",
+    "paw_rear_r"
+   ],
+   "legs": {
+    "front_l": [
+     "upperarm_l",
+     "forearm_l",
+     "wrist_l",
+     "paw_front_l"
+    ],
+    "rear_l": [
+     "thigh_l",
+     "shin_l",
+     "hock_l",
+     "paw_rear_l"
+    ],
+    "front_r": [
+     "upperarm_r",
+     "forearm_r",
+     "wrist_r",
+     "paw_front_r"
+    ],
+    "rear_r": [
+     "thigh_r",
+     "shin_r",
+     "hock_r",
+     "paw_rear_r"
+    ]
+   },
+   "feet_bones_rest_z_cm": {
+    "paw_front_l": 3.24,
+    "paw_rear_l": 3.24,
+    "paw_front_r": 3.24,
+    "paw_rear_r": 3.24
+   },
+   "rest_pose_rebuilt_err_cm": 1e-05,
+   "weights": {
+    "sum_min": 1.0,
+    "sum_max": 1.0,
+    "bones_per_vertex_max": 4,
+    "unweighted_vertices": 0,
+    "farthest_from_moving_bone_cm": 40.0,
+    "that_bone": "spine_02"
+   },
+   "coats": {
+    "Fawn": {
+     "file": "T_A25_Mastiff_Fawn.png",
+     "size": 1024,
+     "uv_cover": 0.466
+    }
+   },
+   "clips": {
+    "Idle": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.592,
+     "edge_stretch_p99_5": 1.257,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Sniff": {
+     "neck_down_deg": 99.62,
+     "nose_z_solved": 2.88,
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.558,
+     "edge_stretch_p99_5": 2.082,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Walk": {
+     "length_s": 0.7,
+     "frames": 22,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 74.6,
+     "wanted_speed_cm_s": 115,
+     "cycle_s": 0.7,
+     "stance_sweep_cm": {
+      "front": 29.2,
+      "rear": 29.2
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 14.61,
+      "rear_l": 24.26,
+      "front_r": 14.61,
+      "rear_r": 24.26
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 5.996,
+     "edge_stretch_p99_5": 1.719,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 74.56,
+     "stride_cm": 52.2,
+     "speed_off_design_pct": 0.01,
+     "feet": {
+      "front_l": {
+       "stance_frames": 9,
+       "speed_cm_s": 74.55,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 9,
+       "speed_cm_s": 74.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 9,
+       "speed_cm_s": 74.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 9,
+       "speed_cm_s": 74.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Run": {
+     "length_s": 0.5,
+     "frames": 16,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 207.0,
+     "wanted_speed_cm_s": 500,
+     "cycle_s": 0.5,
+     "stance_sweep_cm": {
+      "front": 31.1,
+      "rear": 31.1
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 15.53,
+      "rear_l": 24.92,
+      "front_r": 15.53,
+      "rear_r": 24.92
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.393,
+     "edge_stretch_p99_5": 2.163,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 207.01,
+     "stride_cm": 103.5,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 207.01,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 207.02,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 207.01,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 4,
+       "speed_cm_s": 207.01,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Flee": {
+     "length_s": 0.45,
+     "frames": 15,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 246.4,
+     "wanted_speed_cm_s": 600.0,
+     "cycle_s": 0.45,
+     "stance_sweep_cm": {
+      "front": 31.1,
+      "rear": 31.1
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 15.53,
+      "rear_l": 24.92,
+      "front_r": 15.53,
+      "rear_r": 24.92
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.669,
+     "edge_stretch_p99_5": 2.368,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 246.45,
+     "stride_cm": 110.9,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 246.45,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 246.45,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "front_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 246.45,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 246.45,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Sit": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "fit": {
+      "theta": 34.5,
+      "drop": 46.11,
+      "back": 3.2,
+      "fwd": 5.6,
+      "fold": -70.0,
+      "front_back": 6.1,
+      "hock_z": 3.4,
+      "hock_mismatch_cm": 0.0,
+      "tip_search": [
+       [
+        5.0,
+        39.1,
+        0.0,
+        0.0
+       ],
+       [
+        7.5,
+        39.7,
+        0.0,
+        0.0
+       ],
+       [
+        10.0,
+        40.3,
+        0.0,
+        0.0
+       ],
+       [
+        12.5,
+        41.0,
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        41.7,
+        0.0,
+        0.0
+       ],
+       [
+        17.5,
+        42.5,
+        0.0,
+        0.0
+       ],
+       [
+        20.0,
+        43.2,
+        0.0,
+        0.0
+       ],
+       [
+        22.5,
+        43.8,
+        0.3,
+        0.0
+       ],
+       [
+        25.0,
+        44.2,
+        1.2,
+        0.0
+       ],
+       [
+        27.5,
+        44.7,
+        2.3,
+        0.0
+       ],
+       [
+        30.0,
+        45.2,
+        3.5,
+        0.0
+       ],
+       [
+        32.5,
+        45.7,
+        4.9,
+        0.0
+       ],
+       [
+        35.0,
+        46.2,
+        6.4,
+        0.0
+       ],
+       [
+        37.5,
+        46.7,
+        8.1,
+        0.0
+       ],
+       [
+        40.0,
+        47.3,
+        10.0,
+        1.9
+       ],
+       [
+        42.5,
+        47.8,
+        12.0,
+        4.29
+       ],
+       [
+        45.0,
+        48.3,
+        14.2,
+        6.62
+       ],
+       [
+        47.5,
+        48.9,
+        16.5,
+        8.83
+       ],
+       [
+        50.0,
+        49.4,
+        18.9,
+        10.89
+       ],
+       [
+        52.5,
+        50.0,
+        21.5,
+        12.8
+       ],
+       [
+        55.0,
+        50.5,
+        24.2,
+        14.66
+       ],
+       [
+        57.5,
+        51.0,
+        27.0,
+        16.39
+       ],
+       [
+        60.0,
+        51.5,
+        29.9,
+        17.97
+       ]
+      ]
+     },
+     "lowest_vertex_z": -5.038,
+     "edge_stretch_max": 3.674,
+     "edge_stretch_p99_5": 2.16,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    }
+   },
+   "walk_speed_cm_s": 74.56,
+   "walk_cycle_s": 0.7,
+   "run_speed_cm_s": 207.01,
+   "run_cycle_s": 0.5,
+   "flee_speed_cm_s": 246.45,
+   "flee_cycle_s": 0.45,
+   "dims": {
+    "H": 72.0,
+    "L": 80.0,
+    "Cs": [
+     53.59,
+     0.0,
+     75.77
+    ],
+    "stop_x": 62.38969039916992,
+    "nose": [
+     70.39,
+     0.0,
+     70.47
+    ],
+    "skull": [
+     22.0,
+     25.0,
+     19.0
+    ],
+    "zbr": 36.0,
+    "nose_c": [
+     67.45,
+     0.0,
+     71.31
+    ],
+    "nose_r": 2.8000000000000003,
+    "tail_root": [
+     -40.0,
+     0.0,
+     60.06
+    ],
+    "tail_len": 34.0
+   },
+   "pictures": [
+    "mastiff_fawn_side.png",
+    "mastiff_fawn_front.png",
+    "mastiff_fawn_q.png"
+   ],
+   "fbx": "SK_A25_Mastiff.fbx",
+   "fbx_check": {
+    "bones": 29,
+    "root_bone": "root",
+    "triangles": 4208,
+    "takes": {
+     "Armature|Armature|Flee": [
+      1.0,
+      15.0
+     ],
+     "Armature|Armature|Idle": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Run": [
+      1.0,
+      16.0
+     ],
+     "Armature|Armature|Sit": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Sniff": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Walk": [
+      1.0,
+      22.0
+     ]
+    },
+    "size_read_back_cm": [
+     125.4,
+     41.7,
+     86.2
+    ]
+   }
+  },
+  "Terrier": {
+   "family": "Dog",
+   "size_cm": {
+    "length_x": 50.9,
+    "width_y": 13.2,
+    "height_z": 37.9,
+    "min": [
+     -20.6,
+     -6.6,
+     0.0
+    ],
+    "max": [
+     30.3,
+     6.6,
+     37.9
+    ]
+   },
+   "triangles": 3367,
+   "vertices": 1696,
+   "body_triangles_before_decimation": 40579,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "jaw",
+    "ear_l",
+    "ear_r",
+    "tail_01",
+    "tail_02",
+    "tail_03",
+    "upperarm_l",
+    "forearm_l",
+    "wrist_l",
+    "paw_front_l",
+    "thigh_l",
+    "shin_l",
+    "hock_l",
+    "paw_rear_l",
+    "upperarm_r",
+    "forearm_r",
+    "wrist_r",
+    "paw_front_r",
+    "thigh_r",
+    "shin_r",
+    "hock_r",
+    "paw_rear_r"
+   ],
+   "legs": {
+    "front_l": [
+     "upperarm_l",
+     "forearm_l",
+     "wrist_l",
+     "paw_front_l"
+    ],
+    "rear_l": [
+     "thigh_l",
+     "shin_l",
+     "hock_l",
+     "paw_rear_l"
+    ],
+    "front_r": [
+     "upperarm_r",
+     "forearm_r",
+     "wrist_r",
+     "paw_front_r"
+    ],
+    "rear_r": [
+     "thigh_r",
+     "shin_r",
+     "hock_r",
+     "paw_rear_r"
+    ]
+   },
+   "feet_bones_rest_z_cm": {
+    "paw_front_l": 1.35,
+    "paw_rear_l": 1.35,
+    "paw_front_r": 1.35,
+    "paw_rear_r": 1.35
+   },
+   "rest_pose_rebuilt_err_cm": 0.0,
+   "weights": {
+    "sum_min": 1.0,
+    "sum_max": 1.0,
+    "bones_per_vertex_max": 4,
+    "unweighted_vertices": 0,
+    "farthest_from_moving_bone_cm": 15.8,
+    "that_bone": "spine_02"
+   },
+   "coats": {
+    "Patched": {
+     "file": "T_A25_Terrier_Patched.png",
+     "size": 512,
+     "uv_cover": 0.388
+    }
+   },
+   "clips": {
+    "Idle": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.391,
+     "edge_stretch_p99_5": 1.155,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Sniff": {
+     "neck_down_deg": 94.51,
+     "nose_z_solved": 1.2,
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.067,
+     "edge_stretch_p99_5": 1.985,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Walk": {
+     "length_s": 0.42,
+     "frames": 14,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 51.2,
+     "wanted_speed_cm_s": 72,
+     "cycle_s": 0.42,
+     "stance_sweep_cm": {
+      "front": 12.0,
+      "rear": 12.0
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 6.02,
+      "rear_l": 10.01,
+      "front_r": 6.02,
+      "rear_r": 10.01
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 7.145,
+     "edge_stretch_p99_5": 1.809,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 51.21,
+     "stride_cm": 21.5,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 6,
+       "speed_cm_s": 51.21,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 6,
+       "speed_cm_s": 51.21,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 6,
+       "speed_cm_s": 51.21,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 5,
+       "speed_cm_s": 51.21,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Run": {
+     "length_s": 0.32,
+     "frames": 11,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 133.5,
+     "wanted_speed_cm_s": 330,
+     "cycle_s": 0.32,
+     "stance_sweep_cm": {
+      "front": 12.8,
+      "rear": 12.8
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 6.41,
+      "rear_l": 10.29,
+      "front_r": 6.41,
+      "rear_r": 10.29
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 5.652,
+     "edge_stretch_p99_5": 1.989,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 133.47,
+     "stride_cm": 42.7,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 133.47,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "rear_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 133.47,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 133.47,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 133.47,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Flee": {
+     "length_s": 0.288,
+     "frames": 10,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 158.9,
+     "wanted_speed_cm_s": 396.0,
+     "cycle_s": 0.28800000000000003,
+     "stance_sweep_cm": {
+      "front": 12.8,
+      "rear": 12.8
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 6.41,
+      "rear_l": 10.29,
+      "front_r": 6.41,
+      "rear_r": 10.29
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.977,
+     "edge_stretch_p99_5": 2.15,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 158.9,
+     "stride_cm": 45.8,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "rear_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 158.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 158.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 158.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Sit": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "fit": {
+      "theta": 34.5,
+      "drop": 19.72,
+      "back": 1.32,
+      "fwd": 2.31,
+      "fold": -74.0,
+      "front_back": 2.04,
+      "hock_z": 1.35,
+      "hock_mismatch_cm": 0.0,
+      "tip_search": [
+       [
+        5.0,
+        17.0,
+        0.0,
+        0.0
+       ],
+       [
+        7.5,
+        17.3,
+        0.0,
+        0.0
+       ],
+       [
+        10.0,
+        17.5,
+        0.0,
+        0.0
+       ],
+       [
+        12.5,
+        17.8,
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        18.1,
+        0.0,
+        0.0
+       ],
+       [
+        17.5,
+        18.3,
+        0.0,
+        0.0
+       ],
+       [
+        20.0,
+        18.6,
+        0.0,
+        0.0
+       ],
+       [
+        22.5,
+        18.7,
+        0.0,
+        0.0
+       ],
+       [
+        25.0,
+        18.9,
+        0.2,
+        0.0
+       ],
+       [
+        27.5,
+        19.1,
+        0.6,
+        0.0
+       ],
+       [
+        30.0,
+        19.3,
+        1.0,
+        0.0
+       ],
+       [
+        32.5,
+        19.5,
+        1.6,
+        0.0
+       ],
+       [
+        35.0,
+        19.8,
+        2.2,
+        0.0
+       ],
+       [
+        37.5,
+        20.0,
+        2.8,
+        0.0
+       ],
+       [
+        40.0,
+        20.2,
+        3.6,
+        0.33
+       ],
+       [
+        42.5,
+        20.4,
+        4.4,
+        1.36
+       ],
+       [
+        45.0,
+        20.6,
+        5.2,
+        2.33
+       ],
+       [
+        47.5,
+        20.9,
+        6.2,
+        3.25
+       ],
+       [
+        50.0,
+        21.1,
+        7.2,
+        4.11
+       ],
+       [
+        52.5,
+        21.3,
+        8.2,
+        4.93
+       ],
+       [
+        55.0,
+        21.5,
+        9.3,
+        5.72
+       ],
+       [
+        57.5,
+        21.8,
+        10.4,
+        6.46
+       ],
+       [
+        60.0,
+        22.0,
+        11.6,
+        7.16
+       ]
+      ]
+     },
+     "lowest_vertex_z": -2.597,
+     "edge_stretch_max": 4.003,
+     "edge_stretch_p99_5": 2.104,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    }
+   },
+   "walk_speed_cm_s": 51.21,
+   "walk_cycle_s": 0.42,
+   "run_speed_cm_s": 133.47,
+   "run_cycle_s": 0.32,
+   "flee_speed_cm_s": 158.9,
+   "flee_cycle_s": 0.28800000000000003,
+   "dims": {
+    "H": 30.0,
+    "L": 33.0,
+    "Cs": [
+     21.01,
+     0.0,
+     32.42
+    ],
+    "stop_x": 24.614152908325195,
+    "nose": [
+     30.01,
+     0.0,
+     30.38
+    ],
+    "skull": [
+     9.0,
+     7.6,
+     7.2
+    ],
+    "zbr": 15.600000000000001,
+    "nose_c": [
+     29.01,
+     0.0,
+     30.67
+    ],
+    "nose_r": 1.2,
+    "tail_root": [
+     -16.5,
+     0.0,
+     25.8
+    ],
+    "tail_len": 11.0
+   },
+   "pictures": [
+    "terrier_patched_side.png",
+    "terrier_patched_front.png",
+    "terrier_patched_q.png"
+   ],
+   "fbx": "SK_A25_Terrier.fbx",
+   "fbx_check": {
+    "bones": 29,
+    "root_bone": "root",
+    "triangles": 3367,
+    "takes": {
+     "Armature|Armature|Flee": [
+      1.0,
+      10.0
+     ],
+     "Armature|Armature|Idle": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Run": [
+      1.0,
+      11.0
+     ],
+     "Armature|Armature|Sit": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Sniff": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Walk": [
+      1.0,
+      14.0
+     ]
+    },
+    "size_read_back_cm": [
+     50.9,
+     13.2,
+     37.9
+    ]
+   }
+  },
+  "Sheepdog": {
+   "family": "Dog",
+   "size_cm": {
+    "length_x": 92.4,
+    "width_y": 34.7,
+    "height_z": 67.6,
+    "min": [
+     -37.2,
+     -16.6,
+     0.0
+    ],
+    "max": [
+     55.2,
+     18.1,
+     67.6
+    ]
+   },
+   "triangles": 4623,
+   "vertices": 2324,
+   "body_triangles_before_decimation": 53095,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "jaw",
+    "ear_l",
+    "ear_r",
+    "tail_01",
+    "tail_02",
+    "tail_03",
+    "upperarm_l",
+    "forearm_l",
+    "wrist_l",
+    "paw_front_l",
+    "thigh_l",
+    "shin_l",
+    "hock_l",
+    "paw_rear_l",
+    "upperarm_r",
+    "forearm_r",
+    "wrist_r",
+    "paw_front_r",
+    "thigh_r",
+    "shin_r",
+    "hock_r",
+    "paw_rear_r"
+   ],
+   "legs": {
+    "front_l": [
+     "upperarm_l",
+     "forearm_l",
+     "wrist_l",
+     "paw_front_l"
+    ],
+    "rear_l": [
+     "thigh_l",
+     "shin_l",
+     "hock_l",
+     "paw_rear_l"
+    ],
+    "front_r": [
+     "upperarm_r",
+     "forearm_r",
+     "wrist_r",
+     "paw_front_r"
+    ],
+    "rear_r": [
+     "thigh_r",
+     "shin_r",
+     "hock_r",
+     "paw_rear_r"
+    ]
+   },
+   "feet_bones_rest_z_cm": {
+    "paw_front_l": 2.52,
+    "paw_rear_l": 2.52,
+    "paw_front_r": 2.52,
+    "paw_rear_r": 2.52
+   },
+   "rest_pose_rebuilt_err_cm": 0.0,
+   "weights": {
+    "sum_min": 1.0,
+    "sum_max": 1.0,
+    "bones_per_vertex_max": 4,
+    "unweighted_vertices": 0,
+    "farthest_from_moving_bone_cm": 34.3,
+    "that_bone": "spine_02"
+   },
+   "coats": {
+    "Grey": {
+     "file": "T_A25_Sheepdog_Grey.png",
+     "size": 1024,
+     "uv_cover": 0.462
+    }
+   },
+   "clips": {
+    "Idle": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.744,
+     "edge_stretch_p99_5": 1.24,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Sniff": {
+     "neck_down_deg": 98.44,
+     "nose_z_solved": 2.24,
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.123,
+     "edge_stretch_p99_5": 1.97,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Walk": {
+     "length_s": 0.62,
+     "frames": 20,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 62.9,
+     "wanted_speed_cm_s": 110,
+     "cycle_s": 0.62,
+     "stance_sweep_cm": {
+      "front": 21.8,
+      "rear": 21.8
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 10.92,
+      "rear_l": 18.18,
+      "front_r": 10.92,
+      "rear_r": 18.18
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 4.903,
+     "edge_stretch_p99_5": 1.808,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 62.9,
+     "stride_cm": 39.0,
+     "speed_off_design_pct": -0.01,
+     "feet": {
+      "front_l": {
+       "stance_frames": 8,
+       "speed_cm_s": 62.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 8,
+       "speed_cm_s": 62.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 8,
+       "speed_cm_s": 62.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 8,
+       "speed_cm_s": 62.9,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Run": {
+     "length_s": 0.46,
+     "frames": 15,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 168.9,
+     "wanted_speed_cm_s": 520,
+     "cycle_s": 0.46,
+     "stance_sweep_cm": {
+      "front": 23.3,
+      "rear": 23.3
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 11.66,
+      "rear_l": 18.72,
+      "front_r": 11.66,
+      "rear_r": 18.72
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 6.486,
+     "edge_stretch_p99_5": 2.349,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 168.95,
+     "stride_cm": 77.7,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 168.95,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 168.95,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 168.95,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 168.95,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Flee": {
+     "length_s": 0.414,
+     "frames": 13,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 201.1,
+     "wanted_speed_cm_s": 624.0,
+     "cycle_s": 0.41400000000000003,
+     "stance_sweep_cm": {
+      "front": 23.3,
+      "rear": 23.3
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 11.66,
+      "rear_l": 18.72,
+      "front_r": 11.66,
+      "rear_r": 18.72
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 7.095,
+     "edge_stretch_p99_5": 2.607,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 201.13,
+     "stride_cm": 83.3,
+     "speed_off_design_pct": -0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 201.13,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 201.13,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 201.13,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 201.13,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Sit": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "fit": {
+      "theta": 27.0,
+      "drop": 27.88,
+      "back": 2.4,
+      "fwd": 4.2,
+      "fold": -70.0,
+      "front_back": 0.0,
+      "hock_z": 4.1,
+      "hock_mismatch_cm": 0.0,
+      "tip_search": [
+       [
+        5.0,
+        21.7,
+        0.0,
+        0.0
+       ],
+       [
+        7.5,
+        22.3,
+        0.0,
+        0.0
+       ],
+       [
+        10.0,
+        22.9,
+        0.0,
+        0.0
+       ],
+       [
+        12.5,
+        23.5,
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        24.2,
+        0.0,
+        0.0
+       ],
+       [
+        17.5,
+        24.9,
+        0.0,
+        0.0
+       ],
+       [
+        20.0,
+        25.6,
+        0.0,
+        0.0
+       ],
+       [
+        22.5,
+        26.4,
+        0.0,
+        0.0
+       ],
+       [
+        25.0,
+        27.2,
+        0.0,
+        0.0
+       ],
+       [
+        27.5,
+        28.1,
+        0.0,
+        0.0
+       ],
+       [
+        30.0,
+        28.9,
+        0.8,
+        0.0
+       ],
+       [
+        32.5,
+        29.9,
+        1.7,
+        0.81
+       ],
+       [
+        35.0,
+        30.8,
+        2.7,
+        2.32
+       ],
+       [
+        37.5,
+        31.9,
+        3.8,
+        3.74
+       ],
+       [
+        40.0,
+        32.9,
+        5.1,
+        5.09
+       ],
+       [
+        42.5,
+        33.9,
+        6.5,
+        6.4
+       ],
+       [
+        45.0,
+        34.9,
+        8.0,
+        7.6
+       ],
+       [
+        47.5,
+        36.0,
+        9.6,
+        8.7
+       ],
+       [
+        50.0,
+        37.1,
+        11.3,
+        9.69
+       ],
+       [
+        52.5,
+        38.2,
+        13.1,
+        10.56
+       ],
+       [
+        55.0,
+        39.4,
+        15.1,
+        11.31
+       ],
+       [
+        57.5,
+        40.6,
+        17.1,
+        11.95
+       ],
+       [
+        60.0,
+        41.8,
+        19.2,
+        12.46
+       ]
+      ]
+     },
+     "lowest_vertex_z": -1.166,
+     "edge_stretch_max": 4.564,
+     "edge_stretch_p99_5": 2.67,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    }
+   },
+   "walk_speed_cm_s": 62.9,
+   "walk_cycle_s": 0.62,
+   "run_speed_cm_s": 168.95,
+   "run_cycle_s": 0.46,
+   "flee_speed_cm_s": 201.13,
+   "flee_cycle_s": 0.41400000000000003,
+   "dims": {
+    "H": 56.0,
+    "L": 60.0,
+    "Cs": [
+     39.4,
+     0.0,
+     58.24
+    ],
+    "stop_x": 46.201904296875,
+    "nose": [
+     54.2,
+     0.0,
+     54.04
+    ],
+    "skull": [
+     17.0,
+     16.0,
+     15.0
+    ],
+    "zbr": 24.639999999999997,
+    "nose_c": [
+     51.85,
+     0.0,
+     54.72
+    ],
+    "nose_r": 2.8,
+    "tail_root": [
+     -30.0,
+     0.0,
+     50.09
+    ],
+    "tail_len": 7.0
+   },
+   "pictures": [
+    "sheepdog_grey_side.png",
+    "sheepdog_grey_front.png",
+    "sheepdog_grey_q.png"
+   ],
+   "fbx": "SK_A25_Sheepdog.fbx",
+   "fbx_check": {
+    "bones": 29,
+    "root_bone": "root",
+    "triangles": 4623,
+    "takes": {
+     "Armature|Armature|Flee": [
+      1.0,
+      13.0
+     ],
+     "Armature|Armature|Idle": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Run": [
+      1.0,
+      15.0
+     ],
+     "Armature|Armature|Sit": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Sniff": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Walk": [
+      1.0,
+      20.0
+     ]
+    },
+    "size_read_back_cm": [
+     92.4,
+     34.7,
+     67.6
+    ]
+   }
+  },
+  "Cat": {
+   "family": "Cat",
+   "size_cm": {
+    "length_x": 66.5,
+    "width_y": 13.0,
+    "height_z": 32.4,
+    "min": [
+     -41.4,
+     -6.5,
+     0.0
+    ],
+    "max": [
+     25.1,
+     6.5,
+     32.4
+    ]
+   },
+   "triangles": 3376,
+   "vertices": 1700,
+   "body_triangles_before_decimation": 67590,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "jaw",
+    "ear_l",
+    "ear_r",
+    "tail_01",
+    "tail_02",
+    "tail_03",
+    "tail_04",
+    "upperarm_l",
+    "forearm_l",
+    "wrist_l",
+    "paw_front_l",
+    "thigh_l",
+    "shin_l",
+    "hock_l",
+    "paw_rear_l",
+    "upperarm_r",
+    "forearm_r",
+    "wrist_r",
+    "paw_front_r",
+    "thigh_r",
+    "shin_r",
+    "hock_r",
+    "paw_rear_r"
+   ],
+   "legs": {
+    "front_l": [
+     "upperarm_l",
+     "forearm_l",
+     "wrist_l",
+     "paw_front_l"
+    ],
+    "rear_l": [
+     "thigh_l",
+     "shin_l",
+     "hock_l",
+     "paw_rear_l"
+    ],
+    "front_r": [
+     "upperarm_r",
+     "forearm_r",
+     "wrist_r",
+     "paw_front_r"
+    ],
+    "rear_r": [
+     "thigh_r",
+     "shin_r",
+     "hock_r",
+     "paw_rear_r"
+    ]
+   },
+   "feet_bones_rest_z_cm": {
+    "paw_front_l": 1.125,
+    "paw_rear_l": 1.125,
+    "paw_front_r": 1.125,
+    "paw_rear_r": 1.125
+   },
+   "rest_pose_rebuilt_err_cm": 0.0,
+   "weights": {
+    "sum_min": 1.0,
+    "sum_max": 1.0,
+    "bones_per_vertex_max": 4,
+    "unweighted_vertices": 0,
+    "farthest_from_moving_bone_cm": 14.6,
+    "that_bone": "spine_02"
+   },
+   "coats": {
+    "Tabby": {
+     "file": "T_A25_Cat_Tabby.png",
+     "size": 512,
+     "uv_cover": 0.442
+    },
+    "Black": {
+     "file": "T_A25_Cat_Black.png",
+     "size": 512,
+     "uv_cover": 0.442
+    },
+    "Ginger": {
+     "file": "T_A25_Cat_Ginger.png",
+     "size": 512,
+     "uv_cover": 0.442
+    }
+   },
+   "clips": {
+    "Idle": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 1.87,
+     "edge_stretch_p99_5": 1.328,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    },
+    "Walk": {
+     "length_s": 0.7,
+     "frames": 22,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 31.1,
+     "wanted_speed_cm_s": 55,
+     "cycle_s": 0.7,
+     "stance_sweep_cm": {
+      "front": 12.2,
+      "rear": 12.2
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 6.1,
+      "rear_l": 10.02,
+      "front_r": 6.1,
+      "rear_r": 10.02
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.707,
+     "edge_stretch_p99_5": 1.841,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 31.11,
+     "stride_cm": 21.8,
+     "speed_off_design_pct": -0.01,
+     "feet": {
+      "front_l": {
+       "stance_frames": 9,
+       "speed_cm_s": 31.11,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 9,
+       "speed_cm_s": 31.11,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "front_r": {
+       "stance_frames": 9,
+       "speed_cm_s": 31.11,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 9,
+       "speed_cm_s": 31.11,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Run": {
+     "length_s": 0.34,
+     "frames": 11,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 124.8,
+     "wanted_speed_cm_s": 380,
+     "cycle_s": 0.34,
+     "stance_sweep_cm": {
+      "front": 12.7,
+      "rear": 12.7
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 6.36,
+      "rear_l": 10.21,
+      "front_r": 6.36,
+      "rear_r": 10.21
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.443,
+     "edge_stretch_p99_5": 2.081,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 124.79,
+     "stride_cm": 42.4,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 3,
+       "speed_cm_s": 124.79,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 124.79,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "front_r": {
+       "stance_frames": 3,
+       "speed_cm_s": 124.79,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 124.79,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Flee": {
+     "length_s": 0.306,
+     "frames": 10,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "designed_speed_cm_s": 148.6,
+     "wanted_speed_cm_s": 456.0,
+     "cycle_s": 0.30600000000000005,
+     "stance_sweep_cm": {
+      "front": 12.7,
+      "rear": 12.7
+     },
+     "half_sweep_limit_cm": {
+      "front_l": 6.36,
+      "rear_l": 10.21,
+      "front_r": 6.36,
+      "rear_r": 10.21
+     },
+     "lowest_vertex_z": -0.0,
+     "edge_stretch_max": 3.936,
+     "edge_stretch_p99_5": 2.082,
+     "loop_seam_cm": 0.0,
+     "ground_speed_cm_s": 148.56,
+     "stride_cm": 45.5,
+     "speed_off_design_pct": 0.0,
+     "feet": {
+      "front_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 148.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "rear_l": {
+       "stance_frames": 2,
+       "speed_cm_s": 148.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": -0.0
+      },
+      "front_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 148.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0
+      },
+      "rear_r": {
+       "stance_frames": 2,
+       "speed_cm_s": 148.56,
+       "off_steady_cm": 0.0,
+       "sole_z_min": 0.0,
+       "sole_z_max": 0.0
+      }
+     }
+    },
+    "Sit": {
+     "length_s": 4.0,
+     "frames": 121,
+     "loops": true,
+     "ik_overreach_cm": {},
+     "fit": {
+      "theta": 32.0,
+      "drop": 17.41,
+      "back": 1.32,
+      "fwd": 2.31,
+      "fold": -74.0,
+      "front_back": 0.91,
+      "hock_z": 1.19,
+      "hock_mismatch_cm": 0.0,
+      "tip_search": [
+       [
+        5.0,
+        15.0,
+        0.0,
+        0.0
+       ],
+       [
+        7.5,
+        15.2,
+        0.0,
+        0.0
+       ],
+       [
+        10.0,
+        15.4,
+        0.0,
+        0.0
+       ],
+       [
+        12.5,
+        15.6,
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        15.8,
+        0.0,
+        0.0
+       ],
+       [
+        17.5,
+        16.0,
+        0.0,
+        0.0
+       ],
+       [
+        20.0,
+        16.3,
+        0.0,
+        0.0
+       ],
+       [
+        22.5,
+        16.5,
+        0.0,
+        0.0
+       ],
+       [
+        25.0,
+        16.7,
+        0.0,
+        0.0
+       ],
+       [
+        27.5,
+        17.0,
+        0.0,
+        0.0
+       ],
+       [
+        30.0,
+        17.2,
+        0.5,
+        0.0
+       ],
+       [
+        32.5,
+        17.5,
+        1.0,
+        0.0
+       ],
+       [
+        35.0,
+        17.7,
+        1.6,
+        0.0
+       ],
+       [
+        37.5,
+        17.9,
+        2.3,
+        1.0
+       ],
+       [
+        40.0,
+        18.0,
+        3.0,
+        2.09
+       ],
+       [
+        42.5,
+        18.2,
+        3.8,
+        3.16
+       ],
+       [
+        45.0,
+        18.4,
+        4.7,
+        4.18
+       ],
+       [
+        47.5,
+        18.5,
+        5.6,
+        5.15
+       ],
+       [
+        50.0,
+        18.7,
+        6.5,
+        6.07
+       ],
+       [
+        52.5,
+        18.9,
+        7.6,
+        6.97
+       ],
+       [
+        55.0,
+        19.0,
+        8.6,
+        7.81
+       ],
+       [
+        57.5,
+        19.2,
+        9.8,
+        8.59
+       ],
+       [
+        60.0,
+        19.3,
+        10.9,
+        9.3
+       ]
+      ]
+     },
+     "lowest_vertex_z": -3.468,
+     "edge_stretch_max": 3.492,
+     "edge_stretch_p99_5": 2.173,
+     "loop_seam_cm": 0.0,
+     "feet": {
+      "front_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_l": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "front_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      },
+      "rear_r": {
+       "sole_z_min": -0.0,
+       "sole_z_max": 0.0,
+       "slide_cm": 0.0
+      }
+     }
+    }
+   },
+   "walk_speed_cm_s": 31.11,
+   "walk_cycle_s": 0.7,
+   "run_speed_cm_s": 124.79,
+   "run_cycle_s": 0.34,
+   "flee_speed_cm_s": 148.56,
+   "flee_cycle_s": 0.30600000000000005,
+   "dims": {
+    "H": 25.0,
+    "L": 33.0,
+    "Cs": [
+     19.33,
+     0.0,
+     25.24
+    ],
+    "stop_x": 22.4476318359375,
+    "nose": [
+     24.65,
+     0.0,
+     23.4
+    ],
+    "skull": [
+     7.8,
+     8.4,
+     7.2
+    ],
+    "zbr": 13.25,
+    "nose_c": [
+     23.77,
+     0.0,
+     23.65
+    ],
+    "nose_r": 1.05,
+    "tail_root": [
+     -16.5,
+     0.0,
+     22.79
+    ],
+    "tail_len": 27.0
+   },
+   "pictures": [
+    "cat_tabby_side.png",
+    "cat_tabby_front.png",
+    "cat_tabby_q.png",
+    "cat_black_side.png",
+    "cat_black_front.png",
+    "cat_black_q.png",
+    "cat_ginger_side.png",
+    "cat_ginger_front.png",
+    "cat_ginger_q.png"
+   ],
+   "fbx": "SK_A25_Cat.fbx",
+   "fbx_check": {
+    "bones": 30,
+    "root_bone": "root",
+    "triangles": 3376,
+    "takes": {
+     "Armature|Armature|Flee": [
+      1.0,
+      10.0
+     ],
+     "Armature|Armature|Idle": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Run": [
+      1.0,
+      11.0
+     ],
+     "Armature|Armature|Sit": [
+      1.0,
+      121.0
+     ],
+     "Armature|Armature|Walk": [
+      1.0,
+      22.0
+     ]
+    },
+    "size_read_back_cm": [
+     66.5,
+     13.0,
+     32.4
+    ]
+   }
+  }
+ },
+ "lineup_person_height_cm": 180.0
+}
