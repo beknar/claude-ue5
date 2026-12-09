@@ -721,3 +721,3903 @@ The packaged game of `builds\list24` (Shipping, 2026-12-06), at 3840 x 2160 with
 - 40 members more (Low to High) cost 1.4 ms of GPU and 1.6 ms of the game thread on average.
 - At that rate the 60 members of Medium cost about 2 ms of GPU, inside the plan's bar of 3 ms. This is read from the slope; there is no run with the crowd off, because the game has no "off" on the Crowd line.
 - **Not judged:** the slope is near the noise between runs, so the per-member cost is not measured more closely than that.
+
+## Before list 25
+
+Written 2026-12-09 12:36 from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1`, `RD/RDList16.cpp`), the editor closed, full screen: each city's square and a street about 100 m off it at noon and at midnight; each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there; the castle's and Heaven's fortress's first hall. Each standing place settled 20 s after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden, facing the longest clear line from her eyes. FPS is the mean over the frames; p95 and p99 are the 95th and 99th percentile frame times in ms; the thread times are the engine's own (stat unit's game, draw, RHI and GPU) averaged over the frames (0 where the build does not keep them). A biome whose name differs from the one under her feet was measured where the put-down found ground.
+
+The list of 2026-12-07's profile (`RD/RDList25a.cpp`): each run's heading names its build (a Development package for the GPU's passes, which a Shipping build compiles out), its crowd setting and who was hidden (`perf_mistward.ps1 -Hide`). Under each run's table: its threads and cores, the game thread by system and the GPU by pass, from the same places' `cpu25|` and `gpu25|` lines.
+
+### 3840x2160 (Shipping, crowd Medium)
+
+Measured 2026-12-08 23:10 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_shipping_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.1 | 38.2 | 90.1 | 19.6 | 8.5 | 15.1 | 31.9 | 437 | 0.0, -0.1 | farms |
+| Brokenspire: square, midnight | 29.7 | 52.1 | 61.8 | 15.6 | 8.3 | 10.7 | 25.3 | 445 | 0.0, -0.1 | farms |
+| Brokenspire: street, noon | 31.5 | 43.0 | 46.6 | 16.4 | 9.1 | 10.9 | 29.9 | 473 | 0.0, -0.2 | farms |
+| Brokenspire: street, midnight | 36.6 | 40.0 | 46.0 | 15.0 | 7.7 | 10.1 | 25.1 | 550 | 0.0, -0.2 | farms |
+| Brokenspire: inside a home, noon | 30.5 | 42.6 | 48.3 | 17.3 | 10.1 | 10.7 | 25.7 | 458 | 0.0, -0.0 | farms |
+| Ashenreach: square, noon | 28.5 | 38.5 | 40.9 | 20.9 | 8.0 | 15.0 | 33.8 | 428 | 35.0, -0.1 | burned plain |
+| Ashenreach: square, midnight | 35.1 | 31.7 | 35.6 | 17.6 | 7.2 | 12.2 | 26.7 | 527 | 35.0, -0.1 | burned plain |
+| Ashenreach: street, noon | 28.0 | 39.8 | 41.8 | 15.2 | 6.1 | 9.5 | 34.3 | 420 | 35.0, -0.2 | burned plain |
+| Ashenreach: street, midnight | 31.5 | 34.3 | 35.6 | 14.0 | 5.9 | 9.6 | 30.1 | 473 | 35.0, -0.2 | burned plain |
+| Ashenreach: inside a home, noon | 33.0 | 37.8 | 41.4 | 17.9 | 7.3 | 10.8 | 29.0 | 495 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 29.1 | 38.2 | 40.5 | 12.3 | 6.3 | 10.3 | 33.2 | 437 | 99.0, -0.0 | coastal regions |
+| Graymourne: square, midnight | 34.6 | 30.9 | 36.0 | 10.6 | 5.6 | 9.4 | 27.8 | 519 | 99.0, -0.0 | coastal regions |
+| Graymourne: street, noon | 33.4 | 32.9 | 33.4 | 9.4 | 5.3 | 7.4 | 28.9 | 502 | 98.9, -0.0 | coastal regions |
+| Graymourne: street, midnight | 40.8 | 25.5 | 26.0 | 8.1 | 4.9 | 7.0 | 23.6 | 613 | 98.9, -0.0 | coastal regions |
+| Graymourne: inside a home, noon | 37.4 | 30.3 | 31.0 | 10.0 | 5.3 | 7.8 | 25.7 | 561 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 29.8 | 36.8 | 38.2 | 15.8 | 6.5 | 11.9 | 32.5 | 447 | 27.5, 37.6 | mountains |
+| Vel Morrath: square, midnight | 35.1 | 34.1 | 43.4 | 14.1 | 6.4 | 10.6 | 26.7 | 527 | 27.5, 37.6 | mountains |
+| Vel Morrath: street, noon | 31.4 | 45.2 | 59.1 | 17.3 | 9.5 | 11.5 | 28.9 | 471 | 27.5, 37.7 | mountains |
+| Vel Morrath: street, midnight | 37.6 | 36.4 | 50.3 | 14.7 | 8.4 | 10.1 | 23.7 | 564 | 27.5, 37.7 | mountains |
+| Vel Morrath: inside a home, noon | 39.5 | 27.8 | 29.9 | 14.1 | 6.3 | 10.0 | 24.2 | 594 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 27.6 | 41.2 | 45.8 | 20.2 | 8.6 | 15.1 | 34.9 | 415 | 76.3, -35.0 | glacial |
+| Kethrys Spire: square, midnight | 38.5 | 29.5 | 31.6 | 14.7 | 7.3 | 10.9 | 24.7 | 578 | 76.3, -35.0 | glacial |
+| Kethrys Spire: street, noon | 33.6 | 32.5 | 33.5 | 14.2 | 6.2 | 8.9 | 28.6 | 505 | 76.3, -35.1 | glacial |
+| Kethrys Spire: street, midnight | 40.1 | 26.5 | 27.6 | 13.1 | 6.3 | 8.8 | 23.8 | 602 | 76.3, -35.1 | glacial |
+| Kethrys Spire: inside a home, noon | 38.5 | 30.2 | 41.9 | 15.0 | 7.0 | 9.3 | 24.5 | 578 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 29.1 | 39.7 | 41.9 | 17.1 | 6.6 | 12.5 | 33.1 | 437 | 57.1, -55.5 | volcanoes |
+| Heaven: square, midnight | 36.0 | 30.0 | 31.0 | 14.2 | 5.4 | 10.3 | 26.6 | 540 | 57.1, -55.5 | volcanoes |
+| Heaven: street, noon | 34.1 | 32.7 | 33.3 | 13.9 | 5.5 | 9.2 | 28.2 | 512 | 57.1, -55.6 | volcanoes |
+| Heaven: street, midnight | 38.4 | 27.9 | 29.1 | 13.2 | 5.2 | 9.1 | 25.0 | 576 | 57.1, -55.6 | volcanoes |
+| Heaven: inside a home, noon | 38.1 | 29.2 | 30.5 | 13.9 | 5.7 | 9.3 | 25.1 | 572 | 57.1, -55.5 | volcanoes |
+| grasslands | 37.4 | 27.8 | 28.6 | 8.6 | 4.3 | 6.6 | 25.6 | 562 | 4.5, -0.4 | grasslands |
+| grasslands: running | 38.3 | 27.5 | 28.4 | 9.3 | 4.4 | 6.6 | 25.0 | 1150 | 4.4, -0.3 (106 m run) | grasslands |
+| meadows | 37.1 | 28.3 | 29.0 | 8.8 | 4.4 | 6.3 | 25.8 | 558 | 6.4, 5.9 | meadows |
+| meadows: running | 41.1 | 26.6 | 27.5 | 8.7 | 4.3 | 6.1 | 23.3 | 1233 | 6.4, 6.0 (104 m run) | meadows |
+| farms | 38.0 | 27.6 | 28.5 | 8.9 | 4.2 | 6.6 | 25.2 | 571 | 1.5, -1.2 | farms |
+| farms: running | 37.8 | 27.7 | 28.3 | 9.0 | 4.2 | 6.5 | 25.4 | 1136 | 1.6, -1.1 (106 m run) | farms |
+| savannahs | 39.5 | 26.8 | 27.3 | 7.0 | 4.0 | 5.7 | 24.4 | 593 | -6.8, -17.3 | savannahs |
+| savannahs: running | 38.3 | 27.9 | 28.9 | 7.3 | 4.2 | 5.9 | 25.1 | 1148 | -6.6, -17.3 (105 m run) | savannahs |
+| hills | 38.2 | 27.5 | 28.2 | 7.7 | 4.0 | 5.8 | 25.2 | 573 | -9.7, 5.3 | hills |
+| hills: running | 39.9 | 27.4 | 28.5 | 8.2 | 4.2 | 6.0 | 24.2 | 1196 | -9.7, 5.2 (62 m run) | hills |
+| mountains | 46.3 | 22.8 | 23.4 | 3.8 | 3.8 | 4.9 | 20.4 | 696 | 10.5, 0.4 | mountains |
+| mountains: running | 43.9 | 24.4 | 25.1 | 3.7 | 3.9 | 4.9 | 21.8 | 1318 | 10.5, 0.5 (104 m run) | mountains |
+| tundras | 37.1 | 28.5 | 29.7 | 14.7 | 5.1 | 11.0 | 25.9 | 557 | 59.3, -10.2 | tundras |
+| tundras: running | 35.6 | 29.5 | 32.2 | 15.6 | 5.6 | 11.2 | 26.9 | 1069 | 59.4, -10.2 (105 m run) | tundras |
+| plains | 38.3 | 27.3 | 28.1 | 13.9 | 4.9 | 8.8 | 25.1 | 575 | 0.7, -8.0 | plains |
+| plains: running | 42.0 | 26.4 | 27.1 | 14.5 | 5.0 | 8.3 | 22.8 | 1261 | 0.7, -7.9 (74 m run) | plains |
+| pine forests | 38.3 | 27.4 | 28.0 | 9.6 | 4.4 | 7.3 | 25.2 | 575 | 31.2, -16.9 | pine forests |
+| pine forests: running | 36.9 | 28.8 | 29.4 | 9.8 | 4.7 | 7.2 | 26.2 | 1107 | 31.3, -17.0 (105 m run) | pine forests |
+| temperate autumn forests | 31.8 | 38.5 | 39.8 | 10.8 | 4.8 | 8.1 | 30.4 | 478 | 13.3, -38.6 | temperate autumn forests |
+| temperate autumn forests: running | 32.1 | 38.6 | 39.8 | 12.2 | 4.9 | 8.5 | 30.1 | 965 | 13.3, -38.6 (106 m run) | temperate autumn forests |
+| marshes | 39.5 | 26.7 | 27.5 | 6.9 | 4.2 | 7.0 | 24.1 | 593 | 24.6, 13.0 | marshes |
+| marshes: running | 38.9 | 27.1 | 28.0 | 7.2 | 4.3 | 6.9 | 24.5 | 1167 | 24.7, 13.0 (90 m run) | marshes |
+| wetlands | 36.1 | 30.0 | 30.5 | 8.1 | 4.3 | 7.0 | 26.6 | 543 | 20.7, 18.4 | wetlands |
+| wetlands: running | 37.7 | 29.5 | 30.9 | 8.2 | 4.5 | 7.1 | 25.5 | 1132 | 20.7, 18.5 (90 m run) | wetlands |
+| mountains and peaks | 45.3 | 23.2 | 23.9 | 3.5 | 3.9 | 5.4 | 21.1 | 680 | -15.1, -17.9 | mountains and peaks |
+| mountains and peaks: running | 45.5 | 23.3 | 24.0 | 3.8 | 4.0 | 5.4 | 20.8 | 1367 | -15.1, -17.8 (71 m run) | mountains and peaks |
+| volcanoes | 19.5 | 54.4 | 58.6 | 20.4 | 11.2 | 12.2 | 20.6 | 300 | 61.6, -55.5 | volcanoes |
+| volcanoes: running | 19.1 | 56.0 | 61.9 | 21.2 | 10.1 | 12.5 | 21.2 | 575 | 61.5, -55.4 (106 m run) | volcanoes |
+| coastal regions | 38.9 | 27.1 | 27.6 | 5.7 | 4.0 | 6.1 | 24.5 | 584 | -30.8, -1.3 | coastal regions |
+| coastal regions: running | 39.2 | 27.3 | 28.2 | 5.8 | 4.3 | 6.1 | 24.3 | 1177 | -30.7, -1.2 (105 m run) | coastal regions |
+| arctic regions | 35.7 | 29.2 | 29.7 | 7.0 | 4.0 | 7.3 | 27.0 | 536 | 84.0, 19.0 | arctic regions |
+| arctic regions: running | 35.6 | 29.3 | 30.1 | 6.8 | 3.9 | 7.2 | 27.2 | 1067 | 83.9, 19.1 (105 m run) | arctic regions |
+| canyons | 41.7 | 25.3 | 25.9 | 12.9 | 4.7 | 7.9 | 23.1 | 626 | -8.0, -8.7 | canyons |
+| canyons: running | 42.0 | 25.1 | 25.7 | 13.6 | 4.9 | 7.8 | 22.9 | 1261 | -8.1, -8.8 (106 m run) | canyons |
+| mesas | 41.5 | 25.3 | 25.9 | 12.6 | 4.8 | 7.6 | 23.0 | 623 | -16.4, 4.6 | mesas |
+| mesas: running | 41.9 | 25.5 | 26.5 | 13.0 | 4.8 | 8.1 | 22.8 | 1256 | -16.3, 4.6 (104 m run) | mesas |
+| canyon networks | 49.9 | 21.0 | 21.5 | 11.4 | 4.4 | 6.4 | 19.1 | 749 | -13.0, -2.9 | canyon networks |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | |
+| cold steppes | 37.5 | 27.8 | 28.7 | 8.1 | 4.3 | 7.8 | 25.6 | 563 | 39.8, 34.8 | cold steppes |
+| cold steppes: running | 37.2 | 28.2 | 28.9 | 8.0 | 4.3 | 7.4 | 25.8 | 1118 | 39.9, 34.7 (106 m run) | cold steppes |
+| highland moorland | 38.8 | 26.8 | 27.7 | 9.5 | 4.4 | 8.5 | 24.6 | 583 | 26.6, 19.2 | highland moorland |
+| highland moorland: running | 38.8 | 27.2 | 28.0 | 10.2 | 4.7 | 8.7 | 24.7 | 1163 | 26.7, 19.3 (105 m run) | highland moorland |
+| boreal pine forest | 35.7 | 29.2 | 29.8 | 10.0 | 4.6 | 7.3 | 27.0 | 537 | 52.6, -23.5 | boreal pine forest |
+| boreal pine forest: running | 35.2 | 29.9 | 30.6 | 10.0 | 4.6 | 7.2 | 27.4 | 1057 | 52.5, -23.5 (105 m run) | boreal pine forest |
+| temperate aspen | 40.7 | 26.3 | 27.1 | 8.4 | 4.5 | 6.8 | 23.6 | 611 | 31.2, -10.3 | temperate aspen |
+| temperate aspen: running | 40.3 | 26.8 | 27.8 | 8.5 | 4.6 | 7.0 | 23.8 | 1211 | 31.3, -10.2 (105 m run) | temperate aspen |
+| volcanic tundra | 37.8 | 27.7 | 28.8 | 15.3 | 5.7 | 10.6 | 25.5 | 567 | 61.5, -0.8 | volcanic tundra |
+| volcanic tundra: running | 38.2 | 28.0 | 29.7 | 15.9 | 6.5 | 10.6 | 25.0 | 1148 | 61.6, -0.8 (101 m run) | volcanic tundra |
+| burned plain | 42.6 | 24.7 | 25.6 | 8.4 | 4.5 | 6.9 | 22.4 | 640 | 37.5, 0.0 | burned plain |
+| burned plain: running | 41.6 | 25.3 | 26.0 | 8.3 | 4.5 | 6.8 | 23.1 | 1249 | 37.5, 0.1 (106 m run) | burned plain |
+| geothermal caldera | 35.2 | 29.6 | 30.1 | 9.8 | 4.5 | 8.6 | 27.6 | 528 | 27.8, -43.8 | geothermal caldera |
+| geothermal caldera: running | 33.3 | 32.2 | 32.9 | 10.3 | 4.7 | 8.5 | 29.1 | 1000 | 27.9, -43.8 (105 m run) | geothermal caldera |
+| glacial | 27.0 | 40.0 | 41.5 | 17.4 | 7.0 | 12.7 | 35.9 | 406 | 76.3, -35.0 | glacial |
+| glacial: running | 29.1 | 40.1 | 42.1 | 17.1 | 7.4 | 11.9 | 33.1 | 873 | 76.3, -35.1 (22 m run) | glacial |
+| taigas | 36.0 | 29.1 | 29.9 | 9.3 | 4.4 | 8.0 | 26.8 | 541 | 67.6, 20.8 | taigas |
+| taigas: running | 35.1 | 30.3 | 32.6 | 10.0 | 4.5 | 8.0 | 27.6 | 1054 | 67.7, 20.9 (106 m run) | taigas |
+| rocky coastal | 49.0 | 21.4 | 21.9 | 6.1 | 3.9 | 6.0 | 19.3 | 736 | -22.9, -13.1 | rocky coastal |
+| rocky coastal: running | 47.6 | 22.2 | 22.9 | 6.2 | 4.0 | 6.0 | 19.9 | 1427 | -22.8, -13.1 (105 m run) | rocky coastal |
+| mistward_castle: first hall | 47.6 | 22.1 | 22.7 | 3.7 | 3.7 | 5.5 | 20.0 | 715 | 0.0, 0.0 | - |
+| heaven_fortress: first hall | 47.7 | 21.8 | 22.3 | 2.7 | 2.8 | 4.4 | 20.1 | 715 | 0.0, 0.0 | - |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 19.6 | 8.5 | 15.1 | 31.9 | 51 | 24 | 72 | 20 | 22 | 55 | 6.46 | 8 | 100 | 100-100 | 0 |
+| Brokenspire: square, midnight | 15.6 | 8.3 | 10.7 | 25.3 | 42 | 19 | 58 | 20 | 14 | 42 | 4.80 | 9 | 100 | 100-100 | 0 |
+| Brokenspire: street, noon | 16.4 | 9.1 | 10.9 | 29.9 | 49 | 21 | 70 | 20 | 16 | 40 | 4.68 | 11 | 100 | 100-100 | 0 |
+| Brokenspire: street, midnight | 15.0 | 7.7 | 10.1 | 25.1 | 48 | 21 | 72 | 20 | 15 | 41 | 4.71 | 10 | 100 | 100-100 | 0 |
+| Brokenspire: inside a home, noon | 17.3 | 10.1 | 10.7 | 25.7 | 48 | 21 | 62 | 20 | 16 | 43 | 4.97 | 10 | 100 | 100-100 | 0 |
+| Ashenreach: square, noon | 20.9 | 8.0 | 15.0 | 33.8 | 56 | 22 | 70 | 20 | 23 | 55 | 7.26 | 8 | 85 | 76-96 | 6 |
+| Ashenreach: square, midnight | 17.6 | 7.2 | 12.2 | 26.7 | 59 | 22 | 74 | 20 | 23 | 56 | 6.21 | 10 | 76 | 63-91 | 9 |
+| Ashenreach: street, noon | 15.2 | 6.1 | 9.5 | 34.3 | 40 | 16 | 55 | 20 | 13 | 35 | 3.75 | 11 | 47 | 37-59 | 7 |
+| Ashenreach: street, midnight | 14.0 | 5.9 | 9.6 | 30.1 | 42 | 16 | 53 | 20 | 14 | 36 | 3.93 | 11 | 49 | 40-68 | 8 |
+| Ashenreach: inside a home, noon | 17.8 | 7.3 | 10.8 | 29.0 | 56 | 20 | 70 | 20 | 22 | 54 | 6.03 | 9 | 68 | 61-81 | 6 |
+| Graymourne: square, noon | 12.4 | 6.3 | 10.3 | 33.2 | 36 | 18 | 61 | 20 | 20 | 45 | 5.24 | 7 | 52 | 40-68 | 9 |
+| Graymourne: square, midnight | 10.6 | 5.6 | 9.4 | 27.8 | 37 | 18 | 62 | 20 | 20 | 45 | 5.22 | 7 | 50 | 36-67 | 9 |
+| Graymourne: street, noon | 9.4 | 5.3 | 7.4 | 28.9 | 31 | 15 | 53 | 20 | 15 | 35 | 4.14 | 7 | 44 | 39-56 | 6 |
+| Graymourne: street, midnight | 8.1 | 4.9 | 7.0 | 23.6 | 32 | 19 | 62 | 20 | 15 | 37 | 4.30 | 8 | 46 | 37-62 | 8 |
+| Graymourne: inside a home, noon | 10.0 | 5.3 | 7.8 | 25.7 | 36 | 18 | 60 | 20 | 20 | 44 | 5.22 | 7 | 51 | 40-67 | 9 |
+| Vel Morrath: square, noon | 15.8 | 6.5 | 11.9 | 32.5 | 46 | 20 | 66 | 20 | 23 | 55 | 6.02 | 8 | 59 | 43-76 | 10 |
+| Vel Morrath: square, midnight | 14.1 | 6.4 | 10.6 | 26.7 | 47 | 19 | 63 | 20 | 20 | 51 | 5.33 | 9 | 70 | 62-82 | 6 |
+| Vel Morrath: street, noon | 17.3 | 9.5 | 11.5 | 28.9 | 53 | 23 | 67 | 20 | 18 | 48 | 5.13 | 10 | 94 | 91-96 | 2 |
+| Vel Morrath: street, midnight | 14.7 | 8.4 | 10.1 | 23.7 | 50 | 23 | 70 | 20 | 19 | 48 | 5.20 | 10 | 94 | 92-96 | 1 |
+| Vel Morrath: inside a home, noon | 14.1 | 6.3 | 10.0 | 24.2 | 56 | 24 | 78 | 20 | 24 | 58 | 6.57 | 8 | 65 | 48-81 | 9 |
+| Kethrys Spire: square, noon | 20.2 | 8.6 | 15.1 | 34.9 | 55 | 22 | 73 | 20 | 27 | 67 | 7.06 | 8 | 75 | 63-85 | 6 |
+| Kethrys Spire: square, midnight | 14.7 | 7.3 | 10.9 | 24.7 | 53 | 23 | 75 | 20 | 26 | 64 | 6.83 | 8 | 70 | 56-82 | 7 |
+| Kethrys Spire: street, noon | 14.2 | 6.2 | 8.9 | 28.6 | 47 | 19 | 62 | 20 | 21 | 49 | 5.52 | 9 | 56 | 43-72 | 9 |
+| Kethrys Spire: street, midnight | 13.1 | 6.3 | 8.8 | 23.8 | 54 | 22 | 72 | 20 | 20 | 53 | 5.60 | 10 | 70 | 60-80 | 6 |
+| Kethrys Spire: inside a home, noon | 15.0 | 7.0 | 9.3 | 24.5 | 55 | 26 | 74 | 20 | 24 | 57 | 6.42 | 9 | 78 | 69-86 | 5 |
+| Heaven: square, noon | 17.2 | 6.6 | 12.5 | 33.1 | 46 | 18 | 70 | 20 | 27 | 56 | 6.83 | 7 | 74 | 64-83 | 6 |
+| Heaven: square, midnight | 14.3 | 5.4 | 10.3 | 26.6 | 50 | 16 | 66 | 20 | 27 | 57 | 6.86 | 7 | 68 | 53-82 | 9 |
+| Heaven: street, noon | 13.9 | 5.5 | 9.2 | 28.2 | 47 | 17 | 65 | 20 | 27 | 58 | 6.70 | 7 | 65 | 48-78 | 9 |
+| Heaven: street, midnight | 13.2 | 5.2 | 9.1 | 25.0 | 47 | 16 | 65 | 20 | 30 | 62 | 7.28 | 6 | 69 | 50-84 | 10 |
+| Heaven: inside a home, noon | 13.9 | 5.7 | 9.3 | 25.1 | 50 | 20 | 67 | 20 | 31 | 66 | 7.59 | 7 | 70 | 51-83 | 9 |
+| grasslands | 8.6 | 4.3 | 6.6 | 25.6 | 33 | 15 | 49 | 20 | 9 | 27 | 2.78 | 12 | 31 | 21-47 | 8 |
+| grasslands: running | 9.4 | 4.4 | 6.6 | 25.0 | 36 | 15 | 52 | 20 | 10 | 30 | 3.07 | 12 | 32 | 20-48 | 9 |
+| meadows | 8.8 | 4.4 | 6.3 | 25.8 | 33 | 14 | 46 | 20 | 9 | 27 | 2.74 | 12 | 30 | 21-46 | 8 |
+| meadows: running | 8.7 | 4.3 | 6.1 | 23.3 | 35 | 16 | 54 | 20 | 9 | 31 | 3.00 | 12 | 31 | 22-47 | 8 |
+| farms | 8.9 | 4.2 | 6.6 | 25.2 | 33 | 14 | 50 | 20 | 9 | 27 | 2.83 | 12 | 30 | 20-45 | 7 |
+| farms: running | 9.0 | 4.2 | 6.5 | 25.4 | 34 | 15 | 50 | 20 | 9 | 29 | 2.98 | 11 | 31 | 20-47 | 9 |
+| savannahs | 7.0 | 4.0 | 5.7 | 24.4 | 28 | 15 | 45 | 20 | 7 | 23 | 2.29 | 12 | 25 | 17-38 | 7 |
+| savannahs: running | 7.3 | 4.2 | 5.9 | 25.2 | 28 | 14 | 48 | 20 | 7 | 25 | 2.45 | 11 | 27 | 19-42 | 8 |
+| hills | 7.6 | 4.0 | 5.8 | 25.2 | 29 | 15 | 46 | 20 | 7 | 25 | 2.42 | 12 | 26 | 18-40 | 7 |
+| hills: running | 8.2 | 4.2 | 6.0 | 24.2 | 33 | 15 | 49 | 20 | 8 | 28 | 2.76 | 12 | 30 | 20-47 | 9 |
+| mountains | 3.8 | 3.8 | 4.9 | 20.4 | 18 | 16 | 51 | 20 | 7 | 23 | 2.37 | 8 | 28 | 20-40 | 7 |
+| mountains: running | 3.7 | 3.9 | 4.9 | 21.8 | 16 | 15 | 51 | 20 | 8 | 23 | 2.41 | 7 | 26 | 18-34 | 6 |
+| tundras | 14.7 | 5.1 | 11.0 | 25.9 | 52 | 16 | 68 | 20 | 30 | 67 | 7.40 | 7 | 75 | 63-90 | 9 |
+| tundras: running | 15.6 | 5.6 | 11.2 | 26.9 | 54 | 17 | 68 | 20 | 30 | 67 | 7.49 | 7 | 70 | 53-90 | 12 |
+| plains | 13.9 | 4.9 | 8.8 | 25.1 | 53 | 17 | 61 | 20 | 10 | 32 | 3.35 | 16 | 35 | 19-63 | 15 |
+| plains: running | 14.5 | 5.0 | 8.3 | 22.8 | 61 | 18 | 66 | 20 | 12 | 40 | 4.02 | 15 | 40 | 21-73 | 18 |
+| pine forests | 9.6 | 4.4 | 7.3 | 25.2 | 36 | 14 | 55 | 20 | 8 | 25 | 2.70 | 13 | 29 | 16-51 | 12 |
+| pine forests: running | 9.8 | 4.7 | 7.2 | 26.2 | 36 | 16 | 53 | 20 | 8 | 27 | 2.79 | 13 | 31 | 15-53 | 13 |
+| temperate autumn forests | 10.9 | 4.8 | 8.1 | 30.4 | 33 | 14 | 48 | 20 | 11 | 30 | 3.11 | 11 | 32 | 18-54 | 12 |
+| temperate autumn forests: running | 12.2 | 4.9 | 8.5 | 30.1 | 39 | 14 | 52 | 20 | 10 | 30 | 3.18 | 12 | 34 | 19-57 | 13 |
+| marshes | 6.9 | 4.2 | 7.0 | 24.1 | 27 | 16 | 55 | 20 | 11 | 29 | 3.23 | 8 | 35 | 23-55 | 11 |
+| marshes: running | 7.2 | 4.3 | 6.9 | 24.5 | 28 | 16 | 57 | 20 | 12 | 30 | 3.39 | 8 | 35 | 23-54 | 10 |
+| wetlands | 8.1 | 4.3 | 7.0 | 26.7 | 29 | 14 | 50 | 20 | 10 | 28 | 2.98 | 10 | 32 | 20-49 | 10 |
+| wetlands: running | 8.2 | 4.5 | 7.1 | 25.5 | 31 | 15 | 51 | 20 | 11 | 30 | 3.19 | 10 | 33 | 20-54 | 11 |
+| mountains and peaks | 3.5 | 3.9 | 5.4 | 21.1 | 16 | 15 | 54 | 20 | 8 | 23 | 2.44 | 7 | 28 | 17-44 | 10 |
+| mountains and peaks: running | 3.8 | 4.1 | 5.4 | 20.8 | 17 | 16 | 54 | 20 | 8 | 25 | 2.56 | 7 | 31 | 17-49 | 12 |
+| volcanoes | 20.4 | 11.2 | 12.2 | 20.6 | 38 | 11 | 37 | 20 | 38 | 84 | 8.45 | 4 | 83 | 72-96 | 8 |
+| volcanoes: running | 21.2 | 10.1 | 12.5 | 21.2 | 39 | 12 | 38 | 20 | 38 | 84 | 8.51 | 5 | 79 | 60-95 | 11 |
+| coastal regions | 5.7 | 4.0 | 6.1 | 24.5 | 21 | 13 | 48 | 20 | 7 | 22 | 2.31 | 9 | 33 | 16-54 | 13 |
+| coastal regions: running | 5.8 | 4.3 | 6.1 | 24.3 | 22 | 16 | 52 | 20 | 8 | 24 | 2.46 | 9 | 35 | 19-54 | 12 |
+| arctic regions | 7.0 | 4.0 | 7.3 | 27.0 | 26 | 13 | 46 | 20 | 6 | 22 | 2.14 | 12 | 30 | 16-48 | 12 |
+| arctic regions: running | 6.8 | 3.9 | 7.2 | 27.2 | 24 | 12 | 45 | 20 | 6 | 20 | 2.05 | 12 | 25 | 12-43 | 11 |
+| canyons | 12.9 | 4.7 | 7.9 | 23.1 | 52 | 18 | 62 | 20 | 9 | 31 | 3.23 | 16 | 35 | 17-66 | 16 |
+| canyons: running | 13.6 | 4.9 | 7.8 | 22.9 | 58 | 17 | 64 | 20 | 9 | 34 | 3.28 | 18 | 39 | 20-68 | 16 |
+| mesas | 12.6 | 4.8 | 7.6 | 23.0 | 52 | 17 | 58 | 20 | 9 | 32 | 3.18 | 16 | 36 | 19-65 | 15 |
+| mesas: running | 13.0 | 4.9 | 8.1 | 22.8 | 53 | 19 | 61 | 20 | 10 | 32 | 3.33 | 16 | 38 | 18-69 | 17 |
+| canyon networks | 11.4 | 4.4 | 6.4 | 19.1 | 56 | 20 | 62 | 20 | 10 | 35 | 3.37 | 17 | 37 | 18-68 | 17 |
+| cold steppes | 8.0 | 4.3 | 7.8 | 25.6 | 30 | 14 | 55 | 20 | 11 | 30 | 3.30 | 9 | 36 | 22-54 | 11 |
+| cold steppes: running | 8.0 | 4.3 | 7.4 | 25.8 | 30 | 15 | 54 | 20 | 11 | 29 | 3.16 | 10 | 34 | 20-52 | 10 |
+| highland moorland | 9.5 | 4.4 | 8.5 | 24.6 | 37 | 14 | 61 | 20 | 13 | 35 | 3.84 | 10 | 41 | 26-64 | 12 |
+| highland moorland: running | 10.2 | 4.7 | 8.7 | 24.7 | 40 | 16 | 60 | 20 | 14 | 38 | 4.10 | 10 | 41 | 24-65 | 14 |
+| boreal pine forest | 10.0 | 4.6 | 7.4 | 27.0 | 35 | 16 | 52 | 20 | 14 | 36 | 3.82 | 9 | 40 | 24-62 | 13 |
+| boreal pine forest: running | 10.0 | 4.6 | 7.2 | 27.4 | 35 | 15 | 47 | 20 | 13 | 34 | 3.60 | 10 | 36 | 22-58 | 12 |
+| temperate aspen | 8.4 | 4.5 | 6.8 | 23.6 | 35 | 17 | 59 | 20 | 9 | 29 | 2.96 | 12 | 38 | 22-62 | 14 |
+| temperate aspen: running | 8.5 | 4.6 | 7.0 | 23.8 | 35 | 17 | 59 | 20 | 9 | 30 | 3.09 | 11 | 40 | 24-60 | 13 |
+| volcanic tundra | 15.3 | 5.6 | 10.6 | 25.5 | 56 | 19 | 68 | 20 | 29 | 68 | 7.31 | 8 | 75 | 60-91 | 10 |
+| volcanic tundra: running | 15.9 | 6.5 | 10.6 | 25.0 | 59 | 21 | 71 | 20 | 29 | 69 | 7.36 | 8 | 77 | 64-91 | 9 |
+| burned plain | 8.4 | 4.5 | 6.9 | 22.4 | 38 | 16 | 53 | 20 | 8 | 26 | 2.64 | 14 | 37 | 20-64 | 14 |
+| burned plain: running | 8.3 | 4.5 | 6.8 | 23.1 | 35 | 17 | 60 | 20 | 8 | 29 | 2.88 | 12 | 35 | 20-54 | 12 |
+| geothermal caldera | 9.8 | 4.5 | 8.6 | 27.6 | 34 | 16 | 55 | 20 | 10 | 30 | 3.14 | 11 | 36 | 22-58 | 12 |
+| geothermal caldera: running | 10.3 | 4.7 | 8.5 | 29.1 | 35 | 16 | 52 | 20 | 10 | 30 | 3.01 | 12 | 35 | 22-56 | 12 |
+| glacial | 17.4 | 7.0 | 12.7 | 35.8 | 46 | 17 | 63 | 20 | 23 | 52 | 5.90 | 8 | 62 | 49-79 | 10 |
+| glacial: running | 17.1 | 7.4 | 11.9 | 33.1 | 49 | 20 | 63 | 20 | 24 | 54 | 6.15 | 8 | 60 | 46-78 | 10 |
+| taigas | 9.3 | 4.4 | 8.0 | 26.8 | 34 | 15 | 55 | 20 | 13 | 33 | 3.62 | 9 | 39 | 26-57 | 11 |
+| taigas: running | 10.0 | 4.5 | 8.0 | 27.6 | 35 | 14 | 51 | 20 | 13 | 33 | 3.59 | 10 | 39 | 24-60 | 12 |
+| rocky coastal | 6.1 | 3.9 | 6.0 | 19.3 | 30 | 18 | 59 | 20 | 9 | 28 | 2.87 | 11 | 34 | 21-54 | 11 |
+| rocky coastal: running | 6.2 | 4.0 | 6.0 | 19.9 | 29 | 18 | 55 | 20 | 8 | 26 | 2.79 | 10 | 32 | 20-51 | 11 |
+| mistward_castle: first hall | 3.7 | 3.7 | 5.5 | 20.0 | 17 | 16 | 58 | 16 | 11 | 26 | 2.74 | 6 | 31 | 20-48 | 8 |
+| heaven_fortress: first hall | 2.7 | 2.8 | 4.4 | 20.1 | 14 | 13 | 43 | 16 | 9 | 19 | 2.10 | 7 | 24 | 16-37 | 6 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.01 | 0.24 | 0.60 | 0.16 | 0.03 | 0.00 | 0.07 | 0.08 | 0.62 | 0.00 | 0.00 | - |
+| Brokenspire: square, midnight | 0.69 | 0.23 | 0.28 | 0.02 | 0.02 | 0.00 | 0.02 | 0.08 | 0.35 | 0.00 | 0.00 | - |
+| Brokenspire: street, noon | 0.83 | 0.23 | 0.42 | 0.21 | 0.05 | 0.00 | 0.09 | 0.07 | 0.63 | 0.00 | 0.00 | - |
+| Brokenspire: street, midnight | 0.52 | 0.22 | 0.15 | 0.01 | 0.04 | 0.00 | 0.02 | 0.07 | 0.30 | 0.00 | 0.00 | - |
+| Brokenspire: inside a home, noon | 0.91 | 0.25 | 0.47 | 0.19 | 0.06 | 0.00 | 0.07 | 0.09 | 0.84 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 1.06 | 0.19 | 0.70 | 0.33 | 0.03 | 0.00 | 0.09 | 0.08 | 0.69 | 0.00 | 0.00 | - |
+| Ashenreach: square, midnight | 0.55 | 0.17 | 0.23 | 0.02 | 0.02 | 0.00 | 0.01 | 0.07 | 0.38 | 0.00 | 0.00 | - |
+| Ashenreach: street, noon | 0.90 | 0.20 | 0.56 | 0.37 | 0.04 | 0.00 | 0.06 | 0.07 | 0.65 | 0.00 | 0.00 | - |
+| Ashenreach: street, midnight | 0.51 | 0.17 | 0.21 | 0.03 | 0.03 | 0.00 | 0.02 | 0.07 | 0.20 | 0.00 | 0.00 | - |
+| Ashenreach: inside a home, noon | 1.32 | 0.19 | 0.94 | 0.62 | 0.03 | 0.00 | 0.05 | 0.08 | 0.72 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 0.84 | 0.21 | 0.45 | 0.06 | 0.03 | 0.00 | 0.07 | 0.09 | 0.71 | 0.00 | 0.00 | - |
+| Graymourne: square, midnight | 0.53 | 0.16 | 0.21 | 0.02 | 0.01 | 0.00 | 0.01 | 0.08 | 0.40 | 0.00 | 0.00 | - |
+| Graymourne: street, noon | 0.57 | 0.20 | 0.22 | 0.05 | 0.04 | 0.00 | 0.06 | 0.07 | 0.77 | 0.00 | 0.00 | - |
+| Graymourne: street, midnight | 0.46 | 0.19 | 0.14 | 0.02 | 0.02 | 0.00 | 0.02 | 0.06 | 0.28 | 0.00 | 0.00 | - |
+| Graymourne: inside a home, noon | 0.58 | 0.18 | 0.25 | 0.04 | 0.02 | 0.00 | 0.06 | 0.07 | 0.76 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.75 | 0.18 | 0.42 | 0.09 | 0.02 | 0.00 | 0.06 | 0.08 | 0.68 | 0.00 | 0.00 | - |
+| Vel Morrath: square, midnight | 0.59 | 0.17 | 0.28 | 0.03 | 0.01 | 0.00 | 0.02 | 0.07 | 0.40 | 0.00 | 0.00 | - |
+| Vel Morrath: street, noon | 1.22 | 0.24 | 0.79 | 0.50 | 0.06 | 0.00 | 0.05 | 0.09 | 0.99 | 0.00 | 0.00 | - |
+| Vel Morrath: street, midnight | 0.64 | 0.22 | 0.27 | 0.04 | 0.03 | 0.00 | 0.02 | 0.07 | 0.32 | 0.00 | 0.00 | - |
+| Vel Morrath: inside a home, noon | 0.70 | 0.18 | 0.38 | 0.21 | 0.02 | 0.00 | 0.07 | 0.07 | 0.67 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 0.96 | 0.24 | 0.55 | 0.16 | 0.03 | 0.00 | 0.10 | 0.08 | 0.92 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, midnight | 0.51 | 0.18 | 0.20 | 0.02 | 0.01 | 0.00 | 0.03 | 0.06 | 0.32 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, noon | 0.96 | 0.18 | 0.65 | 0.49 | 0.03 | 0.00 | 0.04 | 0.06 | 0.74 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, midnight | 0.46 | 0.20 | 0.12 | 0.02 | 0.02 | 0.00 | 0.02 | 0.06 | 0.27 | 0.00 | 0.00 | - |
+| Kethrys Spire: inside a home, noon | 0.95 | 0.19 | 0.61 | 0.41 | 0.03 | 0.00 | 0.06 | 0.06 | 0.71 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.22 | 0.69 | 0.32 | 0.04 | 0.02 | 0.00 | 0.06 | 0.07 | 0.73 | 0.17 | 0.00 | - |
+| Heaven: square, midnight | 0.80 | 0.52 | 0.16 | 0.01 | 0.01 | 0.00 | 0.02 | 0.06 | 0.26 | 0.46 | 0.00 | - |
+| Heaven: street, noon | 0.74 | 0.39 | 0.20 | 0.07 | 0.02 | 0.00 | 0.03 | 0.06 | 0.59 | 0.11 | 0.00 | - |
+| Heaven: street, midnight | 0.55 | 0.36 | 0.06 | 0.01 | 0.01 | 0.00 | 0.01 | 0.06 | 0.26 | 0.47 | 0.00 | - |
+| Heaven: inside a home, noon | 0.84 | 0.48 | 0.21 | 0.06 | 0.02 | 0.00 | 0.04 | 0.06 | 0.59 | 0.16 | 0.00 | - |
+| grasslands | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| grasslands: running | 0.20 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows: running | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs | 0.13 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills: running | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains: running | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras: running | 0.23 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| plains | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.29 | 0.00 | 0.00 | - |
+| plains: running | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.21 | 0.00 | 0.00 | - |
+| pine forests | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| pine forests: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests: running | 0.37 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| marshes | 0.16 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| marshes: running | 0.22 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks: running | 0.17 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.14 | 0.00 | 0.00 | - |
+| volcanoes | 0.18 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanoes: running | 0.36 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions: running | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons | 0.13 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas: running | 0.17 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyon networks | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland: running | 0.19 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| boreal pine forest | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| boreal pine forest: running | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate aspen | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate aspen: running | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra: running | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera: running | 0.20 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| glacial | 0.89 | 0.22 | 0.50 | 0.16 | 0.02 | 0.00 | 0.08 | 0.08 | 0.89 | 0.00 | 0.00 | - |
+| glacial: running | 0.92 | 0.21 | 0.51 | 0.23 | 0.03 | 0.00 | 0.07 | 0.07 | 0.88 | 0.00 | 0.00 | - |
+| taigas | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| taigas: running | 0.21 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal | 0.16 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal: running | 0.17 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mistward_castle: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| heaven_fortress: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.9 | - | - | - | - | - | - | - | - | - | - | - | 1570 | 6850 | 107 / 626 |
+| Brokenspire: square, midnight | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 1597 | 4114 | 59 / 548 |
+| Brokenspire: street, noon | 29.9 | - | - | - | - | - | - | - | - | - | - | - | 1925 | 6852 | 95 / 640 |
+| Brokenspire: street, midnight | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 2018 | 4729 | 69 / 599 |
+| Brokenspire: inside a home, noon | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 726 | 1383 | 50 / 668 |
+| Ashenreach: square, noon | 33.8 | - | - | - | - | - | - | - | - | - | - | - | 1691 | 8578 | 151 / 659 |
+| Ashenreach: square, midnight | 26.7 | - | - | - | - | - | - | - | - | - | - | - | 1432 | 4296 | 72 / 603 |
+| Ashenreach: street, noon | 34.3 | - | - | - | - | - | - | - | - | - | - | - | 878 | 3564 | 25 / 663 |
+| Ashenreach: street, midnight | 30.1 | - | - | - | - | - | - | - | - | - | - | - | 1255 | 3657 | 24 / 626 |
+| Ashenreach: inside a home, noon | 29.0 | - | - | - | - | - | - | - | - | - | - | - | 910 | 1290 | 47 / 681 |
+| Graymourne: square, noon | 33.2 | - | - | - | - | - | - | - | - | - | - | - | 1416 | 6903 | 109 / 562 |
+| Graymourne: square, midnight | 27.8 | - | - | - | - | - | - | - | - | - | - | - | 1577 | 6449 | 87 / 497 |
+| Graymourne: street, noon | 28.9 | - | - | - | - | - | - | - | - | - | - | - | 861 | 5014 | 19 / 554 |
+| Graymourne: street, midnight | 23.6 | - | - | - | - | - | - | - | - | - | - | - | 1202 | 4896 | 18 / 511 |
+| Graymourne: inside a home, noon | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 706 | 1386 | 35 / 560 |
+| Vel Morrath: square, noon | 32.5 | - | - | - | - | - | - | - | - | - | - | - | 1280 | 6505 | 123 / 699 |
+| Vel Morrath: square, midnight | 26.7 | - | - | - | - | - | - | - | - | - | - | - | 1345 | 3693 | 73 / 612 |
+| Vel Morrath: street, noon | 28.9 | - | - | - | - | - | - | - | - | - | - | - | 1838 | 6536 | 108 / 680 |
+| Vel Morrath: street, midnight | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 1988 | 4638 | 74 / 638 |
+| Vel Morrath: inside a home, noon | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 1311 | 1488 | 39 / 699 |
+| Kethrys Spire: square, noon | 34.9 | - | - | - | - | - | - | - | - | - | - | - | 2437 | 8604 | 131 / 708 |
+| Kethrys Spire: square, midnight | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 2338 | 4091 | 66 / 617 |
+| Kethrys Spire: street, noon | 28.6 | - | - | - | - | - | - | - | - | - | - | - | 883 | 4227 | 29 / 673 |
+| Kethrys Spire: street, midnight | 23.8 | - | - | - | - | - | - | - | - | - | - | - | 1269 | 4231 | 26 / 633 |
+| Kethrys Spire: inside a home, noon | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 838 | 1213 | 22 / 701 |
+| Heaven: square, noon | 33.1 | - | - | - | - | - | - | - | - | - | - | - | 1820 | 5642 | 86 / 493 |
+| Heaven: square, midnight | 26.6 | - | - | - | - | - | - | - | - | - | - | - | 1689 | 3283 | 37 / 411 |
+| Heaven: street, noon | 28.2 | - | - | - | - | - | - | - | - | - | - | - | 1415 | 3334 | 27 / 469 |
+| Heaven: street, midnight | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 1703 | 3492 | 29 / 399 |
+| Heaven: inside a home, noon | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 1258 | 1525 | 30 / 472 |
+| grasslands | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 688 | 666 | 1 / 274 |
+| grasslands: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 714 | 601 | 1 / 299 |
+| meadows | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 745 | 1266 | 24 / 248 |
+| meadows: running | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 697 | 1141 | 16 / 248 |
+| farms | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 812 | 1776 | 23 / 265 |
+| farms: running | 25.4 | - | - | - | - | - | - | - | - | - | - | - | 752 | 1474 | 22 / 265 |
+| savannahs | 24.4 | - | - | - | - | - | - | - | - | - | - | - | 699 | 1108 | 7 / 188 |
+| savannahs: running | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 671 | 1027 | 7 / 188 |
+| hills | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 640 | 1385 | 12 / 197 |
+| hills: running | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 589 | 773 | 4 / 197 |
+| mountains | 20.4 | - | - | - | - | - | - | - | - | - | - | - | 393 | 435 | 1 / 97 |
+| mountains: running | 21.8 | - | - | - | - | - | - | - | - | - | - | - | 395 | 546 | 1 / 97 |
+| tundras | 25.9 | - | - | - | - | - | - | - | - | - | - | - | 787 | 5046 | 30 / 201 |
+| tundras: running | 26.9 | - | - | - | - | - | - | - | - | - | - | - | 863 | 4963 | 34 / 215 |
+| plains | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 919 | 1268 | 29 / 409 |
+| plains: running | 22.8 | - | - | - | - | - | - | - | - | - | - | - | 815 | 880 | 16 / 409 |
+| pine forests | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 688 | 463 | 3 / 282 |
+| pine forests: running | 26.2 | - | - | - | - | - | - | - | - | - | - | - | 651 | 485 | 3 / 282 |
+| temperate autumn forests | 30.4 | - | - | - | - | - | - | - | - | - | - | - | 575 | 680 | 4 / 244 |
+| temperate autumn forests: running | 30.1 | - | - | - | - | - | - | - | - | - | - | - | 697 | 545 | 3 / 299 |
+| marshes | 24.1 | - | - | - | - | - | - | - | - | - | - | - | 790 | 1018 | 1 / 154 |
+| marshes: running | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 806 | 826 | 1 / 160 |
+| wetlands | 26.7 | - | - | - | - | - | - | - | - | - | - | - | 706 | 755 | 6 / 226 |
+| wetlands: running | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 699 | 831 | 5 / 226 |
+| mountains and peaks | 21.1 | - | - | - | - | - | - | - | - | - | - | - | 450 | 1024 | 3 / 98 |
+| mountains and peaks: running | 20.8 | - | - | - | - | - | - | - | - | - | - | - | 385 | 658 | 2 / 98 |
+| volcanoes | 20.6 | - | - | - | - | - | - | - | - | - | - | - | 594 | 748 | 10 / 658 |
+| volcanoes: running | 21.2 | - | - | - | - | - | - | - | - | - | - | - | 611 | 705 | 11 / 668 |
+| coastal regions | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 756 | 2999 | 35 / 130 |
+| coastal regions: running | 24.3 | - | - | - | - | - | - | - | - | - | - | - | 721 | 3089 | 37 / 130 |
+| arctic regions | 27.0 | - | - | - | - | - | - | - | - | - | - | - | 576 | 890 | 1 / 174 |
+| arctic regions: running | 27.2 | - | - | - | - | - | - | - | - | - | - | - | 603 | 2613 | 6 / 174 |
+| canyons | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 895 | 1623 | 30 / 428 |
+| canyons: running | 22.9 | - | - | - | - | - | - | - | - | - | - | - | 863 | 1396 | 29 / 428 |
+| mesas | 23.0 | - | - | - | - | - | - | - | - | - | - | - | 692 | 1049 | 15 / 361 |
+| mesas: running | 22.8 | - | - | - | - | - | - | - | - | - | - | - | 646 | 949 | 15 / 389 |
+| canyon networks | 19.1 | - | - | - | - | - | - | - | - | - | - | - | 570 | 435 | 1 / 277 |
+| cold steppes | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 625 | 683 | 1 / 194 |
+| cold steppes: running | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 676 | 1417 | 9 / 194 |
+| highland moorland | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 672 | 1717 | 6 / 233 |
+| highland moorland: running | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 677 | 1525 | 6 / 244 |
+| boreal pine forest | 27.0 | - | - | - | - | - | - | - | - | - | - | - | 663 | 534 | 2 / 299 |
+| boreal pine forest: running | 27.4 | - | - | - | - | - | - | - | - | - | - | - | 659 | 671 | 5 / 299 |
+| temperate aspen | 23.6 | - | - | - | - | - | - | - | - | - | - | - | 637 | 756 | 17 / 234 |
+| temperate aspen: running | 23.8 | - | - | - | - | - | - | - | - | - | - | - | 608 | 683 | 13 / 234 |
+| volcanic tundra | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 829 | 4339 | 26 / 280 |
+| volcanic tundra: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 709 | 3226 | 18 / 280 |
+| burned plain | 22.4 | - | - | - | - | - | - | - | - | - | - | - | 653 | 907 | 3 / 210 |
+| burned plain: running | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 619 | 828 | 6 / 210 |
+| geothermal caldera | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 773 | 6101 | 19 / 287 |
+| geothermal caldera: running | 29.1 | - | - | - | - | - | - | - | - | - | - | - | 845 | 7558 | 25 / 302 |
+| glacial | 35.8 | - | - | - | - | - | - | - | - | - | - | - | 1514 | 7344 | 107 / 715 |
+| glacial: running | 33.1 | - | - | - | - | - | - | - | - | - | - | - | 1516 | 4987 | 80 / 710 |
+| taigas | 26.8 | - | - | - | - | - | - | - | - | - | - | - | 602 | 1090 | 6 / 183 |
+| taigas: running | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 622 | 1250 | 7 / 203 |
+| rocky coastal | 19.3 | - | - | - | - | - | - | - | - | - | - | - | 447 | 1096 | 7 / 203 |
+| rocky coastal: running | 19.9 | - | - | - | - | - | - | - | - | - | - | - | 437 | 1060 | 7 / 203 |
+| mistward_castle: first hall | 20.0 | - | - | - | - | - | - | - | - | - | - | - | 376 | 112 | 4 / 31 |
+| heaven_fortress: first hall | 20.1 | - | - | - | - | - | - | - | - | - | - | - | 237 | 105 | 3 / 31 |
+
+No passes: unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them).
+
+### 1920x1080 (Shipping, crowd Medium)
+
+Measured 2026-12-09 00:08 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_shipping_1920x1080.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.6 | 36.2 | 37.7 | 14.8 | 5.9 | 9.5 | 31.5 | 460 | 0.0, -0.1 | farms |
+| Brokenspire: square, midnight | 37.0 | 28.1 | 28.6 | 11.7 | 5.0 | 7.9 | 25.6 | 556 | 0.0, -0.1 | farms |
+| Brokenspire: street, noon | 32.5 | 33.9 | 34.6 | 12.7 | 5.1 | 7.2 | 29.7 | 488 | 0.0, -0.2 | farms |
+| Brokenspire: street, midnight | 39.6 | 26.2 | 26.9 | 10.7 | 4.8 | 6.5 | 24.2 | 594 | 0.0, -0.2 | farms |
+| Brokenspire: inside a home, noon | 40.4 | 28.4 | 29.1 | 12.5 | 5.2 | 7.0 | 23.7 | 606 | 0.0, -0.0 | farms |
+| Ashenreach: square, noon | 31.3 | 35.3 | 38.0 | 15.8 | 6.1 | 10.2 | 30.8 | 470 | 35.0, -0.1 | burned plain |
+| Ashenreach: square, midnight | 36.5 | 29.0 | 33.3 | 14.1 | 5.5 | 9.2 | 26.2 | 547 | 35.0, -0.1 | burned plain |
+| Ashenreach: street, noon | 34.1 | 31.7 | 32.2 | 13.4 | 5.3 | 8.1 | 28.3 | 512 | 35.0, -0.2 | burned plain |
+| Ashenreach: street, midnight | 41.4 | 25.1 | 25.8 | 11.6 | 5.0 | 7.2 | 23.2 | 621 | 35.0, -0.2 | burned plain |
+| Ashenreach: inside a home, noon | 41.2 | 27.0 | 30.8 | 15.4 | 6.0 | 8.9 | 23.1 | 619 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 29.2 | 38.0 | 39.6 | 11.8 | 5.5 | 9.5 | 33.2 | 438 | 99.0, -0.0 | coastal regions |
+| Graymourne: square, midnight | 33.6 | 31.2 | 32.5 | 10.3 | 5.0 | 8.6 | 28.8 | 504 | 99.0, -0.0 | coastal regions |
+| Graymourne: street, noon | 34.9 | 31.7 | 32.5 | 8.9 | 4.6 | 6.7 | 27.5 | 525 | 98.9, -0.0 | coastal regions |
+| Graymourne: street, midnight | 38.6 | 27.0 | 27.7 | 7.8 | 4.3 | 6.2 | 24.8 | 580 | 98.9, -0.0 | coastal regions |
+| Graymourne: inside a home, noon | 38.1 | 30.0 | 30.4 | 9.7 | 4.8 | 7.0 | 25.2 | 571 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 30.5 | 36.3 | 40.1 | 15.4 | 6.2 | 11.1 | 31.6 | 458 | 27.5, 37.6 | mountains |
+| Vel Morrath: square, midnight | 34.8 | 29.9 | 30.7 | 12.3 | 5.1 | 9.0 | 27.7 | 523 | 27.5, 37.6 | mountains |
+| Vel Morrath: street, noon | 40.1 | 30.1 | 33.2 | 12.2 | 5.2 | 7.5 | 23.8 | 601 | 27.5, 37.7 | mountains |
+| Vel Morrath: street, midnight | 38.8 | 26.7 | 27.6 | 11.2 | 5.0 | 7.8 | 24.7 | 582 | 27.5, 37.7 | mountains |
+| Vel Morrath: inside a home, noon | 40.8 | 26.8 | 27.6 | 12.4 | 5.1 | 8.4 | 23.4 | 613 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 29.6 | 39.7 | 48.6 | 17.1 | 6.7 | 11.5 | 32.3 | 445 | 76.3, -35.0 | glacial |
+| Kethrys Spire: square, midnight | 42.5 | 25.9 | 29.6 | 13.3 | 6.2 | 9.0 | 22.3 | 638 | 76.3, -35.0 | glacial |
+| Kethrys Spire: street, noon | 34.4 | 31.7 | 32.5 | 13.1 | 5.3 | 7.7 | 27.9 | 517 | 76.3, -35.1 | glacial |
+| Kethrys Spire: street, midnight | 40.7 | 25.3 | 26.1 | 11.1 | 4.9 | 7.2 | 23.3 | 611 | 76.3, -35.1 | glacial |
+| Kethrys Spire: inside a home, noon | 39.1 | 29.1 | 30.0 | 13.2 | 5.5 | 7.6 | 24.5 | 587 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 30.2 | 37.6 | 41.0 | 15.9 | 6.0 | 10.9 | 31.9 | 453 | 57.1, -55.5 | volcanoes |
+| Heaven: square, midnight | 37.1 | 29.1 | 30.9 | 13.5 | 5.4 | 9.0 | 25.8 | 556 | 57.1, -55.5 | volcanoes |
+| Heaven: street, noon | 36.0 | 30.9 | 31.8 | 13.5 | 5.3 | 8.6 | 26.6 | 541 | 57.1, -55.6 | volcanoes |
+| Heaven: street, midnight | 39.4 | 27.1 | 28.2 | 12.6 | 5.0 | 8.2 | 24.3 | 592 | 57.1, -55.6 | volcanoes |
+| Heaven: inside a home, noon | 38.5 | 29.1 | 31.1 | 13.9 | 5.7 | 8.7 | 24.8 | 578 | 57.1, -55.5 | volcanoes |
+| grasslands | 38.3 | 27.2 | 28.2 | 8.1 | 3.8 | 5.8 | 25.1 | 574 | 4.5, -0.4 | grasslands |
+| grasslands: running | 38.5 | 27.3 | 28.0 | 8.9 | 4.0 | 6.0 | 24.8 | 1156 | 4.4, -0.3 (106 m run) | grasslands |
+| meadows | 37.7 | 27.9 | 28.6 | 8.2 | 3.9 | 5.5 | 25.5 | 566 | 6.4, 5.9 | meadows |
+| meadows: running | 41.4 | 26.3 | 27.3 | 8.4 | 3.9 | 5.5 | 23.2 | 1243 | 6.4, 6.0 (104 m run) | meadows |
+| farms | 37.4 | 28.0 | 28.8 | 8.7 | 3.8 | 5.9 | 25.8 | 562 | 1.5, -1.2 | farms |
+| farms: running | 38.0 | 27.7 | 28.4 | 8.5 | 3.8 | 5.7 | 25.3 | 1140 | 1.6, -1.1 (105 m run) | farms |
+| savannahs | 40.5 | 26.0 | 26.7 | 6.7 | 3.7 | 5.1 | 23.7 | 608 | -6.8, -17.3 | savannahs |
+| savannahs: running | 38.8 | 27.5 | 28.4 | 6.7 | 3.7 | 5.1 | 24.7 | 1164 | -6.6, -17.3 (105 m run) | savannahs |
+| hills | 38.7 | 27.1 | 27.9 | 7.1 | 3.7 | 5.2 | 25.0 | 581 | -9.7, 5.3 | hills |
+| hills: running | 39.5 | 27.7 | 28.7 | 7.6 | 3.8 | 5.4 | 24.4 | 1186 | -9.7, 5.2 (71 m run) | hills |
+| mountains | 46.7 | 22.5 | 23.2 | 3.7 | 3.3 | 4.2 | 20.5 | 701 | 10.5, 0.4 | mountains |
+| mountains: running | 45.4 | 23.5 | 24.4 | 3.6 | 3.5 | 4.3 | 21.1 | 1363 | 10.5, 0.5 (104 m run) | mountains |
+| tundras | 36.8 | 28.7 | 29.4 | 14.1 | 4.4 | 9.2 | 26.1 | 552 | 59.3, -10.2 | tundras |
+| tundras: running | 36.2 | 29.2 | 31.2 | 15.1 | 5.0 | 9.6 | 26.3 | 1087 | 59.4, -10.2 (105 m run) | tundras |
+| plains | 38.2 | 27.4 | 28.6 | 12.6 | 4.6 | 7.7 | 25.3 | 573 | 0.7, -8.0 | plains |
+| plains: running | 44.5 | 26.8 | 27.8 | 13.3 | 4.6 | 6.9 | 21.5 | 1335 | 0.7, -7.9 (59 m run) | plains |
+| pine forests | 38.1 | 27.6 | 28.2 | 9.0 | 3.9 | 6.0 | 25.4 | 572 | 31.2, -16.9 | pine forests |
+| pine forests: running | 36.9 | 28.9 | 29.8 | 9.1 | 4.2 | 6.0 | 26.2 | 1108 | 31.3, -17.0 (105 m run) | pine forests |
+| temperate autumn forests | 30.8 | 39.0 | 40.1 | 10.2 | 4.4 | 7.4 | 31.4 | 462 | 13.3, -38.6 | temperate autumn forests |
+| temperate autumn forests: running | 31.9 | 38.9 | 40.1 | 11.1 | 4.4 | 7.5 | 30.4 | 957 | 13.3, -38.6 (105 m run) | temperate autumn forests |
+| marshes | 39.5 | 26.5 | 27.0 | 6.6 | 3.7 | 5.8 | 24.2 | 593 | 24.6, 13.0 | marshes |
+| marshes: running | 39.5 | 26.6 | 27.1 | 6.9 | 3.8 | 6.0 | 24.2 | 1186 | 24.7, 13.0 (90 m run) | marshes |
+| wetlands | 35.1 | 29.9 | 30.5 | 7.6 | 3.8 | 5.9 | 27.5 | 527 | 20.7, 18.4 | wetlands |
+| wetlands: running | 38.2 | 29.1 | 30.6 | 7.9 | 4.0 | 6.0 | 25.2 | 1146 | 20.7, 18.5 (90 m run) | wetlands |
+| mountains and peaks | 45.3 | 23.1 | 23.7 | 3.4 | 3.4 | 4.5 | 21.2 | 680 | -15.1, -17.9 | mountains and peaks |
+| mountains and peaks: running | 45.7 | 23.2 | 24.1 | 3.7 | 3.5 | 4.5 | 20.9 | 1370 | -15.1, -17.8 (71 m run) | mountains and peaks |
+| volcanoes | 20.7 | 50.7 | 52.7 | 18.9 | 9.9 | 10.6 | 20.7 | 310 | 61.6, -55.5 | volcanoes |
+| volcanoes: running | 19.9 | 54.6 | 60.5 | 20.2 | 8.1 | 10.9 | 21.4 | 597 | 61.5, -55.4 (105 m run) | volcanoes |
+| coastal regions | 39.3 | 26.9 | 27.5 | 5.5 | 3.7 | 5.0 | 24.4 | 590 | -30.8, -1.3 | coastal regions |
+| coastal regions: running | 39.2 | 27.2 | 28.3 | 5.6 | 4.0 | 5.1 | 24.5 | 1175 | -30.7, -1.2 (105 m run) | coastal regions |
+| arctic regions | 35.3 | 29.6 | 30.4 | 6.2 | 3.5 | 6.2 | 27.3 | 531 | 84.0, 19.0 | arctic regions |
+| arctic regions: running | 35.0 | 29.9 | 30.6 | 6.5 | 3.8 | 6.4 | 27.6 | 1051 | 83.9, 19.1 (106 m run) | arctic regions |
+| canyons | 41.4 | 25.5 | 26.0 | 11.9 | 4.3 | 7.2 | 23.3 | 621 | -8.0, -8.7 | canyons |
+| canyons: running | 41.7 | 25.4 | 26.2 | 12.6 | 4.4 | 7.0 | 23.1 | 1252 | -8.1, -8.8 (105 m run) | canyons |
+| mesas | 41.4 | 25.2 | 25.9 | 11.7 | 4.3 | 6.8 | 23.1 | 622 | -16.4, 4.6 | mesas |
+| mesas: running | 41.7 | 25.5 | 26.3 | 11.8 | 4.3 | 7.0 | 23.0 | 1252 | -16.3, 4.6 (104 m run) | mesas |
+| canyon networks | 50.5 | 20.9 | 21.4 | 10.0 | 3.8 | 5.8 | 18.8 | 758 | -13.0, -2.9 | canyon networks |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | |
+| cold steppes | 39.4 | 26.7 | 27.6 | 7.5 | 3.9 | 6.7 | 24.4 | 591 | 39.8, 34.8 | cold steppes |
+| cold steppes: running | 38.2 | 27.4 | 28.1 | 7.5 | 4.0 | 6.4 | 25.1 | 1146 | 39.9, 34.7 (106 m run) | cold steppes |
+| highland moorland: running | 39.6 | 26.5 | 27.3 | 9.5 | 4.4 | 7.6 | 24.1 | 1187 | 26.7, 19.3 (105 m run) | highland moorland |
+| boreal pine forest | 36.3 | 28.9 | 29.5 | 9.4 | 4.1 | 6.4 | 26.5 | 545 | 52.6, -23.5 | boreal pine forest |
+| boreal pine forest: running | 35.6 | 29.6 | 30.3 | 9.3 | 4.2 | 6.4 | 27.1 | 1068 | 52.5, -23.5 (105 m run) | boreal pine forest |
+| temperate aspen | 40.8 | 26.3 | 26.9 | 7.8 | 4.0 | 6.1 | 23.5 | 613 | 31.2, -10.3 | temperate aspen |
+| temperate aspen: running | 41.0 | 26.3 | 27.0 | 7.8 | 4.0 | 5.9 | 23.5 | 1230 | 31.3, -10.2 (106 m run) | temperate aspen |
+| volcanic tundra | 38.2 | 27.4 | 28.2 | 14.1 | 4.4 | 9.3 | 25.2 | 574 | 61.5, -0.8 | volcanic tundra |
+| volcanic tundra: running | 38.9 | 27.4 | 29.0 | 14.4 | 4.8 | 9.6 | 24.7 | 1167 | 61.6, -0.8 (101 m run) | volcanic tundra |
+| burned plain | 43.2 | 24.3 | 25.1 | 7.4 | 3.9 | 5.7 | 22.1 | 649 | 37.5, 0.0 | burned plain |
+| burned plain: running | 42.8 | 24.8 | 25.4 | 7.3 | 3.9 | 5.7 | 22.4 | 1285 | 37.5, 0.1 (106 m run) | burned plain |
+| geothermal caldera | 36.5 | 28.6 | 29.4 | 8.9 | 4.1 | 7.0 | 26.6 | 548 | 27.8, -43.8 | geothermal caldera |
+| geothermal caldera: running | 34.8 | 31.1 | 31.8 | 9.3 | 4.3 | 7.2 | 27.8 | 1046 | 27.9, -43.8 (106 m run) | geothermal caldera |
+| glacial | 28.2 | 38.7 | 41.0 | 16.1 | 6.1 | 11.2 | 34.2 | 423 | 76.3, -35.0 | glacial |
+| glacial: running | 30.7 | 38.9 | 41.0 | 17.3 | 7.3 | 10.9 | 31.3 | 920 | 76.3, -35.1 (12 m run) | glacial |
+| taigas | 36.5 | 28.8 | 29.4 | 9.1 | 4.1 | 6.9 | 26.2 | 548 | 67.6, 20.8 | taigas |
+| taigas: running | 35.3 | 30.7 | 32.8 | 10.1 | 4.3 | 7.2 | 27.2 | 1060 | 67.7, 20.9 (105 m run) | taigas |
+| rocky coastal | 49.9 | 21.1 | 21.8 | 6.0 | 3.8 | 5.3 | 19.1 | 750 | -22.9, -13.1 | rocky coastal |
+| rocky coastal: running | 48.8 | 21.7 | 22.4 | 5.7 | 3.6 | 5.0 | 19.4 | 1465 | -22.8, -13.1 (106 m run) | rocky coastal |
+| mistward_castle: first hall | 47.8 | 21.9 | 22.3 | 3.6 | 3.5 | 5.2 | 20.0 | 717 | 0.0, 0.0 | - |
+| heaven_fortress: first hall | 47.6 | 21.9 | 22.6 | 2.7 | 2.8 | 4.3 | 20.1 | 715 | 0.0, 0.0 | - |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 14.8 | 5.9 | 9.5 | 31.5 | 40 | 18 | 54 | 16 | 25 | 48 | 5.43 | 7 | 53 | 38-73 | 9 |
+| Brokenspire: square, midnight | 11.7 | 5.0 | 7.9 | 25.6 | 41 | 16 | 55 | 16 | 21 | 42 | 4.67 | 9 | 48 | 35-63 | 8 |
+| Brokenspire: street, noon | 12.7 | 5.1 | 7.2 | 29.7 | 38 | 16 | 48 | 16 | 19 | 37 | 4.35 | 9 | 43 | 30-60 | 8 |
+| Brokenspire: street, midnight | 10.7 | 4.8 | 6.5 | 24.2 | 40 | 17 | 53 | 17 | 19 | 40 | 4.52 | 9 | 43 | 31-58 | 8 |
+| Brokenspire: inside a home, noon | 12.5 | 5.2 | 7.0 | 23.7 | 49 | 18 | 58 | 17 | 23 | 45 | 5.22 | 9 | 51 | 38-66 | 8 |
+| Ashenreach: square, noon | 15.9 | 6.1 | 10.2 | 30.8 | 48 | 20 | 56 | 17 | 25 | 51 | 5.70 | 8 | 55 | 39-66 | 8 |
+| Ashenreach: square, midnight | 14.1 | 5.5 | 9.2 | 26.2 | 50 | 16 | 57 | 17 | 24 | 47 | 5.44 | 9 | 52 | 37-66 | 9 |
+| Ashenreach: street, noon | 13.4 | 5.3 | 8.0 | 28.3 | 45 | 17 | 56 | 17 | 18 | 38 | 4.35 | 10 | 43 | 31-55 | 8 |
+| Ashenreach: street, midnight | 11.6 | 5.0 | 7.2 | 23.2 | 47 | 17 | 64 | 17 | 19 | 39 | 4.51 | 10 | 45 | 34-61 | 8 |
+| Ashenreach: inside a home, noon | 15.4 | 6.0 | 8.9 | 23.1 | 60 | 23 | 70 | 17 | 28 | 54 | 6.47 | 9 | 63 | 50-77 | 8 |
+| Graymourne: square, noon | 11.8 | 5.5 | 9.5 | 33.2 | 33 | 14 | 54 | 17 | 22 | 43 | 4.84 | 7 | 48 | 35-58 | 8 |
+| Graymourne: square, midnight | 10.3 | 5.0 | 8.6 | 28.8 | 35 | 15 | 53 | 17 | 22 | 43 | 4.85 | 7 | 47 | 36-61 | 8 |
+| Graymourne: street, noon | 8.9 | 4.6 | 6.7 | 27.5 | 30 | 14 | 52 | 17 | 18 | 34 | 4.07 | 7 | 43 | 34-52 | 6 |
+| Graymourne: street, midnight | 7.8 | 4.4 | 6.2 | 24.8 | 29 | 14 | 53 | 17 | 17 | 33 | 4.00 | 7 | 40 | 30-52 | 7 |
+| Graymourne: inside a home, noon | 9.7 | 4.8 | 7.0 | 25.2 | 38 | 17 | 54 | 17 | 22 | 41 | 4.95 | 8 | 49 | 38-62 | 7 |
+| Vel Morrath: square, noon | 15.4 | 6.2 | 11.1 | 31.6 | 45 | 17 | 62 | 17 | 25 | 52 | 5.64 | 8 | 57 | 44-73 | 8 |
+| Vel Morrath: square, midnight | 12.3 | 5.1 | 9.0 | 27.7 | 41 | 15 | 54 | 17 | 22 | 44 | 4.85 | 8 | 47 | 32-64 | 9 |
+| Vel Morrath: street, noon | 12.2 | 5.2 | 7.5 | 23.8 | 47 | 16 | 63 | 17 | 23 | 45 | 5.27 | 9 | 51 | 39-68 | 8 |
+| Vel Morrath: street, midnight | 11.2 | 5.0 | 7.8 | 24.7 | 41 | 17 | 62 | 17 | 22 | 44 | 5.03 | 8 | 51 | 40-68 | 8 |
+| Vel Morrath: inside a home, noon | 12.4 | 5.1 | 8.4 | 23.4 | 48 | 19 | 67 | 17 | 23 | 47 | 5.43 | 9 | 52 | 39-69 | 9 |
+| Kethrys Spire: square, noon | 17.1 | 6.7 | 11.5 | 32.3 | 46 | 19 | 61 | 17 | 31 | 58 | 6.62 | 7 | 66 | 51-77 | 7 |
+| Kethrys Spire: square, midnight | 13.3 | 6.1 | 9.0 | 22.3 | 54 | 21 | 71 | 17 | 31 | 58 | 6.81 | 8 | 66 | 53-81 | 8 |
+| Kethrys Spire: street, noon | 13.1 | 5.3 | 7.7 | 27.9 | 46 | 17 | 57 | 17 | 23 | 44 | 5.18 | 9 | 50 | 36-68 | 9 |
+| Kethrys Spire: street, midnight | 11.1 | 4.9 | 7.2 | 23.3 | 45 | 19 | 60 | 17 | 22 | 45 | 5.07 | 9 | 50 | 38-66 | 8 |
+| Kethrys Spire: inside a home, noon | 13.2 | 5.5 | 7.6 | 24.5 | 51 | 19 | 63 | 17 | 27 | 49 | 6.09 | 8 | 57 | 44-72 | 8 |
+| Heaven: square, noon | 15.9 | 6.0 | 10.9 | 31.9 | 45 | 15 | 59 | 20 | 27 | 58 | 6.70 | 7 | 64 | 52-82 | 9 |
+| Heaven: square, midnight | 13.5 | 5.4 | 9.0 | 25.8 | 46 | 16 | 58 | 20 | 27 | 57 | 6.66 | 7 | 65 | 49-80 | 9 |
+| Heaven: street, noon | 13.5 | 5.4 | 8.6 | 26.6 | 43 | 17 | 65 | 20 | 26 | 58 | 6.63 | 7 | 64 | 50-80 | 9 |
+| Heaven: street, midnight | 12.6 | 4.9 | 8.2 | 24.3 | 45 | 15 | 58 | 20 | 27 | 56 | 6.62 | 7 | 64 | 52-80 | 8 |
+| Heaven: inside a home, noon | 13.9 | 5.7 | 8.7 | 24.8 | 48 | 20 | 64 | 20 | 29 | 63 | 7.28 | 7 | 69 | 56-85 | 8 |
+| grasslands | 8.1 | 3.8 | 5.8 | 25.1 | 29 | 13 | 49 | 20 | 9 | 26 | 2.72 | 11 | 28 | 18-46 | 8 |
+| grasslands: running | 8.9 | 4.0 | 6.0 | 24.8 | 33 | 12 | 47 | 20 | 8 | 26 | 2.73 | 12 | 31 | 19-46 | 8 |
+| meadows | 8.2 | 3.9 | 5.5 | 25.5 | 28 | 13 | 42 | 20 | 8 | 24 | 2.52 | 11 | 28 | 18-48 | 8 |
+| meadows: running | 8.4 | 3.9 | 5.5 | 23.2 | 31 | 14 | 47 | 20 | 9 | 26 | 2.82 | 11 | 31 | 19-47 | 8 |
+| farms | 8.7 | 3.8 | 5.9 | 25.8 | 31 | 14 | 44 | 20 | 9 | 26 | 2.69 | 11 | 31 | 20-47 | 8 |
+| farms: running | 8.5 | 3.8 | 5.7 | 25.3 | 31 | 12 | 46 | 20 | 8 | 24 | 2.56 | 12 | 28 | 17-42 | 7 |
+| savannahs | 6.7 | 3.7 | 5.1 | 23.7 | 27 | 14 | 47 | 20 | 6 | 21 | 2.15 | 12 | 27 | 16-43 | 8 |
+| savannahs: running | 6.7 | 3.7 | 5.1 | 24.7 | 25 | 13 | 42 | 20 | 7 | 21 | 2.23 | 11 | 25 | 16-39 | 7 |
+| hills | 7.1 | 3.7 | 5.2 | 25.0 | 26 | 12 | 41 | 20 | 7 | 21 | 2.21 | 12 | 25 | 16-43 | 7 |
+| hills: running | 7.6 | 3.8 | 5.4 | 24.5 | 28 | 14 | 45 | 20 | 8 | 23 | 2.50 | 11 | 27 | 17-43 | 7 |
+| mountains | 3.7 | 3.3 | 4.2 | 20.5 | 16 | 14 | 49 | 20 | 7 | 21 | 2.25 | 7 | 25 | 16-39 | 6 |
+| mountains: running | 3.6 | 3.5 | 4.3 | 21.1 | 16 | 14 | 47 | 20 | 7 | 21 | 2.32 | 7 | 27 | 19-42 | 7 |
+| tundras | 14.1 | 4.4 | 9.2 | 26.1 | 50 | 14 | 62 | 20 | 28 | 65 | 7.07 | 7 | 67 | 50-80 | 9 |
+| tundras: running | 15.1 | 5.0 | 9.6 | 26.3 | 52 | 15 | 62 | 20 | 30 | 67 | 7.41 | 7 | 70 | 54-83 | 9 |
+| plains | 12.6 | 4.6 | 7.7 | 25.3 | 47 | 16 | 56 | 20 | 11 | 33 | 3.38 | 14 | 34 | 21-52 | 9 |
+| plains: running | 13.3 | 4.6 | 6.9 | 21.5 | 55 | 19 | 61 | 20 | 12 | 36 | 3.93 | 14 | 40 | 26-65 | 11 |
+| pine forests | 9.0 | 3.9 | 6.0 | 25.4 | 33 | 15 | 52 | 20 | 8 | 26 | 2.71 | 12 | 31 | 21-48 | 8 |
+| pine forests: running | 9.1 | 4.2 | 6.0 | 26.2 | 32 | 14 | 48 | 20 | 7 | 25 | 2.51 | 13 | 28 | 17-45 | 8 |
+| temperate autumn forests | 10.2 | 4.4 | 7.4 | 31.4 | 29 | 12 | 47 | 20 | 10 | 26 | 2.84 | 10 | 30 | 19-48 | 8 |
+| temperate autumn forests: running | 11.1 | 4.4 | 7.5 | 30.4 | 34 | 13 | 45 | 20 | 10 | 27 | 3.01 | 11 | 32 | 21-50 | 8 |
+| marshes | 6.6 | 3.7 | 5.8 | 24.2 | 25 | 13 | 49 | 20 | 11 | 28 | 3.14 | 8 | 32 | 24-43 | 6 |
+| marshes: running | 6.9 | 3.8 | 6.0 | 24.2 | 27 | 15 | 51 | 20 | 11 | 29 | 3.13 | 9 | 33 | 24-48 | 7 |
+| wetlands | 7.6 | 3.8 | 5.9 | 27.5 | 26 | 12 | 44 | 20 | 10 | 27 | 2.86 | 9 | 32 | 22-44 | 7 |
+| wetlands: running | 7.9 | 4.0 | 6.1 | 25.2 | 29 | 14 | 50 | 20 | 11 | 28 | 3.18 | 9 | 34 | 23-49 | 7 |
+| mountains and peaks | 3.4 | 3.4 | 4.5 | 21.2 | 14 | 13 | 47 | 20 | 7 | 20 | 2.14 | 7 | 24 | 15-41 | 7 |
+| mountains and peaks: running | 3.7 | 3.5 | 4.5 | 20.9 | 16 | 14 | 48 | 20 | 8 | 21 | 2.38 | 7 | 27 | 17-39 | 7 |
+| volcanoes | 18.9 | 9.9 | 10.6 | 20.7 | 37 | 10 | 34 | 20 | 39 | 86 | 8.69 | 4 | 81 | 66-91 | 9 |
+| volcanoes: running | 20.2 | 8.1 | 10.9 | 21.4 | 38 | 11 | 34 | 20 | 38 | 83 | 8.48 | 4 | 78 | 62-90 | 10 |
+| coastal regions | 5.5 | 3.7 | 5.0 | 24.4 | 21 | 12 | 40 | 20 | 7 | 20 | 2.12 | 10 | 28 | 17-42 | 8 |
+| coastal regions: running | 5.6 | 4.0 | 5.1 | 24.5 | 21 | 14 | 45 | 20 | 7 | 22 | 2.27 | 9 | 34 | 20-53 | 11 |
+| arctic regions | 6.2 | 3.5 | 6.3 | 27.3 | 20 | 10 | 40 | 20 | 5 | 18 | 1.80 | 11 | 21 | 12-37 | 7 |
+| arctic regions: running | 6.5 | 3.8 | 6.4 | 27.6 | 23 | 11 | 43 | 20 | 6 | 19 | 1.98 | 12 | 30 | 15-49 | 12 |
+| canyons | 11.9 | 4.3 | 7.2 | 23.3 | 45 | 17 | 54 | 20 | 8 | 28 | 2.85 | 16 | 38 | 22-60 | 13 |
+| canyons: running | 12.6 | 4.4 | 7.0 | 23.1 | 51 | 16 | 54 | 20 | 9 | 29 | 3.08 | 16 | 37 | 23-55 | 11 |
+| mesas | 11.7 | 4.3 | 6.8 | 23.1 | 47 | 16 | 55 | 20 | 8 | 25 | 2.83 | 17 | 30 | 17-48 | 9 |
+| mesas: running | 11.8 | 4.3 | 6.9 | 23.0 | 48 | 16 | 57 | 20 | 9 | 30 | 3.14 | 15 | 33 | 21-51 | 10 |
+| canyon networks | 10.0 | 3.8 | 5.8 | 18.8 | 50 | 17 | 57 | 20 | 9 | 30 | 3.10 | 16 | 33 | 20-52 | 9 |
+| cold steppes | 7.5 | 3.9 | 6.7 | 24.4 | 28 | 13 | 54 | 20 | 11 | 30 | 3.12 | 9 | 34 | 24-50 | 8 |
+| cold steppes: running | 7.5 | 4.0 | 6.4 | 25.1 | 28 | 14 | 50 | 20 | 10 | 28 | 2.91 | 10 | 31 | 21-45 | 7 |
+| highland moorland: running | 9.5 | 4.4 | 7.6 | 24.1 | 36 | 15 | 55 | 20 | 14 | 36 | 3.90 | 9 | 39 | 28-56 | 8 |
+| boreal pine forest | 9.4 | 4.1 | 6.4 | 26.5 | 32 | 13 | 51 | 20 | 13 | 31 | 3.54 | 9 | 35 | 22-52 | 9 |
+| boreal pine forest: running | 9.3 | 4.2 | 6.4 | 27.1 | 32 | 13 | 48 | 20 | 13 | 31 | 3.50 | 9 | 36 | 24-51 | 8 |
+| temperate aspen | 7.8 | 4.1 | 6.1 | 23.5 | 31 | 14 | 56 | 20 | 9 | 27 | 2.81 | 11 | 30 | 20-46 | 7 |
+| temperate aspen: running | 7.8 | 4.0 | 5.9 | 23.5 | 31 | 15 | 54 | 20 | 9 | 29 | 2.88 | 11 | 30 | 20-45 | 8 |
+| volcanic tundra | 14.1 | 4.4 | 9.3 | 25.2 | 50 | 14 | 60 | 20 | 28 | 64 | 6.87 | 7 | 66 | 47-80 | 10 |
+| volcanic tundra: running | 14.4 | 4.8 | 9.6 | 24.7 | 53 | 18 | 66 | 20 | 28 | 65 | 6.96 | 8 | 68 | 51-81 | 9 |
+| burned plain | 7.4 | 3.9 | 5.7 | 22.1 | 31 | 16 | 50 | 20 | 8 | 27 | 2.71 | 11 | 31 | 21-48 | 7 |
+| burned plain: running | 7.3 | 3.8 | 5.7 | 22.4 | 31 | 15 | 53 | 20 | 8 | 26 | 2.67 | 12 | 29 | 19-45 | 8 |
+| geothermal caldera | 8.9 | 4.1 | 7.0 | 26.6 | 33 | 13 | 54 | 20 | 10 | 28 | 3.05 | 11 | 34 | 22-49 | 8 |
+| geothermal caldera: running | 9.3 | 4.3 | 7.2 | 27.8 | 32 | 14 | 47 | 20 | 10 | 27 | 2.89 | 11 | 31 | 20-43 | 8 |
+| glacial | 16.1 | 6.1 | 11.2 | 34.2 | 45 | 14 | 60 | 20 | 23 | 52 | 5.88 | 8 | 57 | 44-68 | 7 |
+| glacial: running | 17.3 | 7.3 | 10.9 | 31.3 | 51 | 19 | 65 | 20 | 25 | 58 | 6.47 | 8 | 70 | 58-81 | 7 |
+| taigas | 9.1 | 4.1 | 6.9 | 26.2 | 32 | 12 | 50 | 20 | 13 | 33 | 3.60 | 9 | 45 | 32-61 | 11 |
+| taigas: running | 10.1 | 4.3 | 7.2 | 27.2 | 34 | 13 | 49 | 20 | 13 | 34 | 3.67 | 9 | 47 | 33-64 | 11 |
+| rocky coastal | 6.0 | 3.8 | 5.3 | 19.0 | 31 | 19 | 59 | 20 | 8 | 26 | 2.75 | 11 | 38 | 25-52 | 10 |
+| rocky coastal: running | 5.7 | 3.6 | 5.0 | 19.4 | 28 | 16 | 54 | 20 | 8 | 23 | 2.64 | 10 | 30 | 19-44 | 7 |
+| mistward_castle: first hall | 3.6 | 3.5 | 5.2 | 20.0 | 16 | 12 | 49 | 16 | 10 | 23 | 2.47 | 7 | 27 | 18-42 | 6 |
+| heaven_fortress: first hall | 2.7 | 2.8 | 4.3 | 20.2 | 12 | 13 | 44 | 16 | 8 | 17 | 1.95 | 6 | 22 | 15-34 | 6 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 0.81 | 0.19 | 0.46 | 0.10 | 0.02 | 0.00 | 0.06 | 0.08 | 0.38 | 0.00 | 0.00 | - |
+| Brokenspire: square, midnight | 0.45 | 0.16 | 0.17 | 0.01 | 0.01 | 0.00 | 0.01 | 0.06 | 0.20 | 0.00 | 0.00 | - |
+| Brokenspire: street, noon | 0.58 | 0.16 | 0.29 | 0.15 | 0.03 | 0.00 | 0.04 | 0.06 | 0.39 | 0.00 | 0.00 | - |
+| Brokenspire: street, midnight | 0.36 | 0.15 | 0.10 | 0.01 | 0.02 | 0.00 | 0.01 | 0.05 | 0.17 | 0.00 | 0.00 | - |
+| Brokenspire: inside a home, noon | 0.56 | 0.15 | 0.29 | 0.09 | 0.03 | 0.00 | 0.04 | 0.05 | 0.43 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 0.73 | 0.17 | 0.41 | 0.08 | 0.02 | 0.00 | 0.05 | 0.08 | 0.41 | 0.00 | 0.00 | - |
+| Ashenreach: square, midnight | 0.44 | 0.14 | 0.19 | 0.02 | 0.01 | 0.00 | 0.02 | 0.06 | 0.26 | 0.00 | 0.00 | - |
+| Ashenreach: street, noon | 0.79 | 0.15 | 0.54 | 0.43 | 0.03 | 0.00 | 0.03 | 0.05 | 0.46 | 0.00 | 0.00 | - |
+| Ashenreach: street, midnight | 0.32 | 0.14 | 0.08 | 0.01 | 0.02 | 0.00 | 0.01 | 0.05 | 0.16 | 0.00 | 0.00 | - |
+| Ashenreach: inside a home, noon | 0.98 | 0.17 | 0.67 | 0.45 | 0.02 | 0.00 | 0.05 | 0.07 | 0.42 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 0.77 | 0.19 | 0.41 | 0.06 | 0.02 | 0.00 | 0.07 | 0.09 | 0.62 | 0.00 | 0.00 | - |
+| Graymourne: square, midnight | 0.51 | 0.15 | 0.21 | 0.02 | 0.01 | 0.00 | 0.01 | 0.07 | 0.34 | 0.00 | 0.00 | - |
+| Graymourne: street, noon | 0.53 | 0.19 | 0.20 | 0.04 | 0.04 | 0.00 | 0.06 | 0.07 | 0.67 | 0.00 | 0.00 | - |
+| Graymourne: street, midnight | 0.45 | 0.18 | 0.15 | 0.02 | 0.02 | 0.00 | 0.01 | 0.06 | 0.24 | 0.00 | 0.00 | - |
+| Graymourne: inside a home, noon | 0.56 | 0.16 | 0.27 | 0.04 | 0.02 | 0.00 | 0.06 | 0.07 | 0.67 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.75 | 0.17 | 0.44 | 0.11 | 0.02 | 0.00 | 0.05 | 0.08 | 0.54 | 0.00 | 0.00 | - |
+| Vel Morrath: square, midnight | 0.47 | 0.14 | 0.21 | 0.02 | 0.01 | 0.00 | 0.01 | 0.06 | 0.28 | 0.00 | 0.00 | - |
+| Vel Morrath: street, noon | 0.63 | 0.15 | 0.36 | 0.17 | 0.02 | 0.00 | 0.06 | 0.06 | 0.53 | 0.00 | 0.00 | - |
+| Vel Morrath: street, midnight | 0.47 | 0.15 | 0.20 | 0.04 | 0.02 | 0.00 | 0.02 | 0.06 | 0.21 | 0.00 | 0.00 | - |
+| Vel Morrath: inside a home, noon | 0.66 | 0.15 | 0.38 | 0.15 | 0.02 | 0.00 | 0.05 | 0.06 | 0.50 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 0.84 | 0.20 | 0.49 | 0.14 | 0.02 | 0.00 | 0.06 | 0.07 | 0.68 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, midnight | 0.46 | 0.15 | 0.20 | 0.02 | 0.01 | 0.00 | 0.02 | 0.05 | 0.25 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, noon | 0.72 | 0.16 | 0.45 | 0.31 | 0.03 | 0.00 | 0.05 | 0.05 | 0.61 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, midnight | 0.36 | 0.16 | 0.09 | 0.01 | 0.02 | 0.00 | 0.02 | 0.05 | 0.23 | 0.00 | 0.00 | - |
+| Kethrys Spire: inside a home, noon | 0.68 | 0.16 | 0.40 | 0.22 | 0.03 | 0.00 | 0.05 | 0.05 | 0.57 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.04 | 0.57 | 0.28 | 0.04 | 0.01 | 0.00 | 0.05 | 0.07 | 0.53 | 0.14 | 0.00 | - |
+| Heaven: square, midnight | 0.71 | 0.47 | 0.12 | 0.01 | 0.01 | 0.00 | 0.01 | 0.05 | 0.22 | 0.50 | 0.00 | - |
+| Heaven: street, noon | 0.68 | 0.35 | 0.18 | 0.07 | 0.02 | 0.00 | 0.02 | 0.05 | 0.47 | 0.12 | 0.00 | - |
+| Heaven: street, midnight | 0.48 | 0.32 | 0.05 | 0.01 | 0.01 | 0.00 | 0.01 | 0.04 | 0.20 | 0.53 | 0.00 | - |
+| Heaven: inside a home, noon | 0.76 | 0.44 | 0.19 | 0.05 | 0.02 | 0.00 | 0.04 | 0.06 | 0.52 | 0.18 | 0.00 | - |
+| grasslands | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| grasslands: running | 0.18 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs: running | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills: running | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains: running | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras: running | 0.22 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| plains | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.30 | 0.00 | 0.00 | - |
+| plains: running | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.20 | 0.00 | 0.00 | - |
+| pine forests | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| pine forests: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests: running | 0.35 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| marshes | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| marshes: running | 0.19 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands | 0.11 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks: running | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.12 | 0.00 | 0.00 | - |
+| volcanoes | 0.16 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanoes: running | 0.33 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions: running | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas | 0.10 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas: running | 0.15 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyon networks | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland: running | 0.17 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| boreal pine forest | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| boreal pine forest: running | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| temperate aspen | 0.11 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate aspen: running | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain: running | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera | 0.13 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera: running | 0.18 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| glacial | 0.75 | 0.21 | 0.39 | 0.11 | 0.02 | 0.00 | 0.04 | 0.08 | 0.75 | 0.00 | 0.00 | - |
+| glacial: running | 0.96 | 0.22 | 0.55 | 0.25 | 0.03 | 0.00 | 0.07 | 0.07 | 0.88 | 0.00 | 0.00 | - |
+| taigas | 0.12 | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| taigas: running | 0.20 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal: running | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mistward_castle: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| heaven_fortress: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.5 | - | - | - | - | - | - | - | - | - | - | - | 1383 | 6937 | 103 / 621 |
+| Brokenspire: square, midnight | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 1782 | 5842 | 77 / 547 |
+| Brokenspire: street, noon | 29.7 | - | - | - | - | - | - | - | - | - | - | - | 1983 | 7359 | 98 / 639 |
+| Brokenspire: street, midnight | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 1857 | 4995 | 69 / 594 |
+| Brokenspire: inside a home, noon | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 731 | 1331 | 54 / 669 |
+| Ashenreach: square, noon | 30.8 | - | - | - | - | - | - | - | - | - | - | - | 1144 | 4610 | 88 / 661 |
+| Ashenreach: square, midnight | 26.2 | - | - | - | - | - | - | - | - | - | - | - | 1694 | 5580 | 91 / 592 |
+| Ashenreach: street, noon | 28.3 | - | - | - | - | - | - | - | - | - | - | - | 891 | 3514 | 30 / 653 |
+| Ashenreach: street, midnight | 23.2 | - | - | - | - | - | - | - | - | - | - | - | 1302 | 3918 | 23 / 608 |
+| Ashenreach: inside a home, noon | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 919 | 1411 | 48 / 669 |
+| Graymourne: square, noon | 33.2 | - | - | - | - | - | - | - | - | - | - | - | 1425 | 6921 | 109 / 562 |
+| Graymourne: square, midnight | 28.8 | - | - | - | - | - | - | - | - | - | - | - | 1585 | 6377 | 87 / 499 |
+| Graymourne: street, noon | 27.5 | - | - | - | - | - | - | - | - | - | - | - | 858 | 5012 | 19 / 564 |
+| Graymourne: street, midnight | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 1206 | 4880 | 18 / 507 |
+| Graymourne: inside a home, noon | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 715 | 1379 | 34 / 556 |
+| Vel Morrath: square, noon | 31.6 | - | - | - | - | - | - | - | - | - | - | - | 1432 | 6728 | 138 / 699 |
+| Vel Morrath: square, midnight | 27.7 | - | - | - | - | - | - | - | - | - | - | - | 1349 | 3676 | 74 / 619 |
+| Vel Morrath: street, noon | 23.8 | - | - | - | - | - | - | - | - | - | - | - | 1296 | 1824 | 26 / 683 |
+| Vel Morrath: street, midnight | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 2016 | 4987 | 73 / 642 |
+| Vel Morrath: inside a home, noon | 23.4 | - | - | - | - | - | - | - | - | - | - | - | 1230 | 1439 | 27 / 696 |
+| Kethrys Spire: square, noon | 32.3 | - | - | - | - | - | - | - | - | - | - | - | 2021 | 6660 | 106 / 715 |
+| Kethrys Spire: square, midnight | 22.3 | - | - | - | - | - | - | - | - | - | - | - | 2211 | 2621 | 49 / 626 |
+| Kethrys Spire: street, noon | 27.9 | - | - | - | - | - | - | - | - | - | - | - | 878 | 4221 | 28 / 687 |
+| Kethrys Spire: street, midnight | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 1238 | 4217 | 26 / 632 |
+| Kethrys Spire: inside a home, noon | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 860 | 1231 | 25 / 694 |
+| Heaven: square, noon | 31.9 | - | - | - | - | - | - | - | - | - | - | - | 1838 | 5838 | 90 / 493 |
+| Heaven: square, midnight | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 1708 | 3310 | 38 / 410 |
+| Heaven: street, noon | 26.6 | - | - | - | - | - | - | - | - | - | - | - | 1353 | 3016 | 30 / 469 |
+| Heaven: street, midnight | 24.3 | - | - | - | - | - | - | - | - | - | - | - | 1567 | 3422 | 29 / 402 |
+| Heaven: inside a home, noon | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 1213 | 1524 | 33 / 475 |
+| grasslands | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 694 | 687 | 3 / 274 |
+| grasslands: running | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 717 | 620 | 2 / 299 |
+| meadows | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 737 | 1255 | 24 / 248 |
+| meadows: running | 23.2 | - | - | - | - | - | - | - | - | - | - | - | 693 | 1141 | 16 / 248 |
+| farms | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 817 | 1776 | 22 / 265 |
+| farms: running | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 755 | 1471 | 22 / 265 |
+| savannahs | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 702 | 1108 | 7 / 188 |
+| savannahs: running | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 671 | 1032 | 7 / 188 |
+| hills | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 644 | 1389 | 12 / 197 |
+| hills: running | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 593 | 779 | 4 / 197 |
+| mountains | 20.5 | - | - | - | - | - | - | - | - | - | - | - | 389 | 435 | 1 / 97 |
+| mountains: running | 21.1 | - | - | - | - | - | - | - | - | - | - | - | 392 | 547 | 1 / 97 |
+| tundras | 26.1 | - | - | - | - | - | - | - | - | - | - | - | 786 | 5064 | 29 / 201 |
+| tundras: running | 26.3 | - | - | - | - | - | - | - | - | - | - | - | 857 | 4930 | 34 / 214 |
+| plains | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 890 | 1277 | 30 / 409 |
+| plains: running | 21.5 | - | - | - | - | - | - | - | - | - | - | - | 783 | 538 | 12 / 409 |
+| pine forests | 25.4 | - | - | - | - | - | - | - | - | - | - | - | 685 | 462 | 3 / 282 |
+| pine forests: running | 26.2 | - | - | - | - | - | - | - | - | - | - | - | 648 | 484 | 3 / 282 |
+| temperate autumn forests | 31.4 | - | - | - | - | - | - | - | - | - | - | - | 582 | 670 | 3 / 244 |
+| temperate autumn forests: running | 30.4 | - | - | - | - | - | - | - | - | - | - | - | 697 | 544 | 2 / 299 |
+| marshes | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 790 | 1018 | 1 / 154 |
+| marshes: running | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 805 | 825 | 1 / 160 |
+| wetlands | 27.5 | - | - | - | - | - | - | - | - | - | - | - | 733 | 935 | 7 / 226 |
+| wetlands: running | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 703 | 840 | 6 / 226 |
+| mountains and peaks | 21.2 | - | - | - | - | - | - | - | - | - | - | - | 456 | 1041 | 4 / 98 |
+| mountains and peaks: running | 20.9 | - | - | - | - | - | - | - | - | - | - | - | 389 | 672 | 3 / 98 |
+| volcanoes | 20.7 | - | - | - | - | - | - | - | - | - | - | - | 591 | 749 | 10 / 658 |
+| volcanoes: running | 21.4 | - | - | - | - | - | - | - | - | - | - | - | 609 | 705 | 11 / 668 |
+| coastal regions | 24.4 | - | - | - | - | - | - | - | - | - | - | - | 755 | 2969 | 34 / 130 |
+| coastal regions: running | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 723 | 3084 | 36 / 130 |
+| arctic regions | 27.3 | - | - | - | - | - | - | - | - | - | - | - | 576 | 890 | 1 / 174 |
+| arctic regions: running | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 600 | 2591 | 5 / 174 |
+| canyons | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 897 | 1622 | 30 / 428 |
+| canyons: running | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 863 | 1395 | 29 / 428 |
+| mesas | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 709 | 1050 | 15 / 361 |
+| mesas: running | 23.0 | - | - | - | - | - | - | - | - | - | - | - | 650 | 950 | 15 / 389 |
+| canyon networks | 18.8 | - | - | - | - | - | - | - | - | - | - | - | 568 | 435 | 1 / 277 |
+| cold steppes | 24.4 | - | - | - | - | - | - | - | - | - | - | - | 627 | 684 | 1 / 194 |
+| cold steppes: running | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 675 | 1420 | 9 / 194 |
+| highland moorland: running | 24.1 | - | - | - | - | - | - | - | - | - | - | - | 689 | 1546 | 6 / 244 |
+| boreal pine forest | 26.5 | - | - | - | - | - | - | - | - | - | - | - | 665 | 534 | 2 / 299 |
+| boreal pine forest: running | 27.1 | - | - | - | - | - | - | - | - | - | - | - | 664 | 695 | 6 / 299 |
+| temperate aspen | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 654 | 766 | 17 / 234 |
+| temperate aspen: running | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 618 | 692 | 13 / 234 |
+| volcanic tundra | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 839 | 4475 | 28 / 280 |
+| volcanic tundra: running | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 719 | 3349 | 20 / 280 |
+| burned plain | 22.1 | - | - | - | - | - | - | - | - | - | - | - | 651 | 907 | 3 / 210 |
+| burned plain: running | 22.4 | - | - | - | - | - | - | - | - | - | - | - | 617 | 828 | 6 / 210 |
+| geothermal caldera | 26.6 | - | - | - | - | - | - | - | - | - | - | - | 770 | 6107 | 19 / 287 |
+| geothermal caldera: running | 27.8 | - | - | - | - | - | - | - | - | - | - | - | 844 | 7559 | 25 / 302 |
+| glacial | 34.2 | - | - | - | - | - | - | - | - | - | - | - | 1475 | 6845 | 103 / 711 |
+| glacial: running | 31.3 | - | - | - | - | - | - | - | - | - | - | - | 1881 | 6526 | 102 / 712 |
+| taigas | 26.2 | - | - | - | - | - | - | - | - | - | - | - | 602 | 1094 | 7 / 184 |
+| taigas: running | 27.2 | - | - | - | - | - | - | - | - | - | - | - | 623 | 1270 | 7 / 204 |
+| rocky coastal | 19.0 | - | - | - | - | - | - | - | - | - | - | - | 448 | 1096 | 7 / 204 |
+| rocky coastal: running | 19.4 | - | - | - | - | - | - | - | - | - | - | - | 437 | 1061 | 7 / 204 |
+| mistward_castle: first hall | 20.0 | - | - | - | - | - | - | - | - | - | - | - | 378 | 112 | 4 / 31 |
+| heaven_fortress: first hall | 20.2 | - | - | - | - | - | - | - | - | - | - | - | 239 | 105 | 3 / 31 |
+
+No passes: unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them).
+
+### 3840x2160 (Development, crowd Medium)
+
+Measured 2026-12-09 01:06 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_dev_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 27.5 | 41.6 | 57.4 | 29.6 | 35.1 | 18.8 | 34.0 | 414 | 0.0, -0.1 | farms |
+| Brokenspire: square, midnight | 34.0 | 31.1 | 32.6 | 19.0 | 29.4 | 12.2 | 27.7 | 510 | 0.0, -0.1 | farms |
+| Brokenspire: street, noon | 30.2 | 36.9 | 37.8 | 17.3 | 33.0 | 10.3 | 31.6 | 454 | 0.0, -0.2 | farms |
+| Brokenspire: street, midnight | 35.1 | 29.8 | 30.5 | 15.2 | 28.5 | 9.5 | 27.1 | 527 | 0.0, -0.2 | farms |
+| Brokenspire: inside a home, noon | 34.8 | 33.5 | 34.9 | 20.5 | 28.7 | 12.1 | 27.4 | 522 | 0.0, -0.0 | farms |
+| Ashenreach: square, noon | 27.1 | 42.0 | 47.4 | 28.2 | 35.9 | 18.7 | 35.3 | 407 | 35.0, -0.1 | burned plain |
+| Ashenreach: square, midnight | 32.2 | 34.4 | 40.4 | 24.4 | 29.7 | 15.8 | 29.4 | 483 | 35.0, -0.0 | burned plain |
+| Ashenreach: street, noon | 32.6 | 33.5 | 37.3 | 19.4 | 30.6 | 11.2 | 29.2 | 489 | 35.0, -0.2 | burned plain |
+| Ashenreach: street, midnight | 37.3 | 28.4 | 29.0 | 16.6 | 26.8 | 10.6 | 25.4 | 560 | 35.0, -0.2 | burned plain |
+| Ashenreach: inside a home, noon | 34.5 | 34.4 | 45.9 | 25.5 | 13.6 | 13.2 | 24.6 | 518 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 27.2 | 40.2 | 41.5 | 21.9 | 36.8 | 15.0 | 35.4 | 408 | 99.0, -0.0 | coastal regions |
+| Graymourne: square, midnight | 32.5 | 32.6 | 33.9 | 17.9 | 30.8 | 13.2 | 29.4 | 488 | 99.0, -0.0 | coastal regions |
+| Graymourne: street, noon | 33.1 | 33.4 | 34.8 | 13.9 | 30.2 | 10.0 | 28.7 | 497 | 98.9, -0.0 | coastal regions |
+| Graymourne: street, midnight | 38.7 | 27.4 | 28.2 | 11.4 | 25.8 | 9.2 | 24.4 | 581 | 98.9, -0.0 | coastal regions |
+| Graymourne: inside a home, noon | 35.3 | 31.9 | 32.8 | 16.4 | 28.3 | 11.5 | 26.9 | 531 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 27.9 | 39.3 | 40.8 | 25.8 | 35.8 | 17.0 | 34.4 | 420 | 27.5, 37.6 | mountains |
+| Vel Morrath: square, midnight | 32.2 | 32.6 | 33.5 | 21.2 | 31.1 | 14.8 | 29.8 | 483 | 27.5, 37.6 | mountains |
+| Vel Morrath: street, noon | 29.6 | 37.3 | 38.2 | 20.5 | 33.8 | 12.4 | 32.3 | 445 | 27.5, 37.7 | mountains |
+| Vel Morrath: street, midnight | 35.7 | 29.3 | 30.0 | 17.7 | 28.0 | 11.9 | 26.6 | 536 | 27.5, 37.7 | mountains |
+| Vel Morrath: inside a home, noon | 37.2 | 30.6 | 37.5 | 21.8 | 23.1 | 14.0 | 25.3 | 558 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 25.7 | 44.5 | 53.7 | 33.1 | 38.0 | 19.9 | 36.9 | 386 | 76.3, -35.0 | glacial |
+| Kethrys Spire: square, midnight | 32.0 | 33.9 | 39.6 | 26.3 | 30.9 | 15.9 | 29.7 | 480 | 76.3, -35.0 | glacial |
+| Kethrys Spire: street, noon | 31.0 | 35.2 | 40.3 | 22.2 | 31.9 | 11.5 | 30.7 | 466 | 76.3, -35.1 | glacial |
+| Kethrys Spire: street, midnight | 38.0 | 28.0 | 29.0 | 19.2 | 26.3 | 11.6 | 24.9 | 571 | 76.3, -35.1 | glacial |
+| Kethrys Spire: inside a home, noon | 35.9 | 30.8 | 39.8 | 23.9 | 25.7 | 12.4 | 26.4 | 539 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 25.6 | 44.9 | 60.2 | 30.4 | 38.5 | 17.6 | 36.8 | 384 | 57.1, -55.5 | volcanoes |
+| Heaven: square, midnight | 33.6 | 33.1 | 35.3 | 26.6 | 11.9 | 11.0 | 24.6 | 505 | 57.1, -55.5 | volcanoes |
+| Heaven: street, noon | 32.2 | 34.1 | 36.3 | 26.8 | 29.2 | 13.6 | 29.4 | 484 | 57.1, -55.6 | volcanoes |
+| Heaven: street, midnight | 33.1 | 32.2 | 34.2 | 25.4 | 30.2 | 12.9 | 28.6 | 497 | 57.1, -55.6 | volcanoes |
+| Heaven: inside a home, noon | 32.7 | 34.7 | 37.8 | 27.1 | 16.7 | 12.1 | 26.6 | 492 | 57.1, -55.5 | volcanoes |
+| grasslands | 35.5 | 29.6 | 30.2 | 11.9 | 28.1 | 8.3 | 26.9 | 534 | 4.5, -0.4 | grasslands |
+| grasslands: running | 34.9 | 30.3 | 31.8 | 13.3 | 28.4 | 8.4 | 27.3 | 1049 | 4.4, -0.3 (106 m run) | grasslands |
+| meadows | 35.5 | 30.0 | 30.8 | 11.7 | 28.2 | 7.4 | 26.9 | 532 | 6.4, 5.9 | meadows |
+| meadows: running | 38.7 | 28.1 | 29.3 | 11.6 | 25.9 | 7.5 | 24.6 | 1160 | 6.4, 6.0 (104 m run) | meadows |
+| farms | 34.7 | 30.5 | 31.4 | 12.6 | 28.8 | 8.1 | 27.6 | 521 | 1.5, -1.2 | farms |
+| farms: running | 34.0 | 31.3 | 32.0 | 12.3 | 29.4 | 8.4 | 28.1 | 1021 | 1.6, -1.1 (106 m run) | farms |
+| savannahs | 37.6 | 28.1 | 28.9 | 9.7 | 26.6 | 7.8 | 25.5 | 565 | -6.8, -17.3 | savannahs |
+| savannahs: running | 37.2 | 29.3 | 31.1 | 10.4 | 26.9 | 8.1 | 25.7 | 1117 | -6.6, -17.3 (105 m run) | savannahs |
+| hills | 36.3 | 29.4 | 30.3 | 10.9 | 27.6 | 7.7 | 26.4 | 544 | -9.7, 5.3 | hills |
+| hills: running | 37.8 | 28.7 | 29.6 | 11.1 | 26.5 | 7.5 | 25.4 | 1134 | -9.7, 5.3 (24 m run) | hills |
+| mountains | 43.2 | 24.7 | 25.4 | 5.7 | 23.1 | 6.2 | 22.0 | 648 | 10.5, 0.4 | mountains |
+| mountains: running | 40.6 | 26.7 | 27.6 | 5.7 | 24.6 | 6.2 | 23.5 | 1220 | 10.5, 0.5 (104 m run) | mountains |
+| tundras | 31.6 | 34.3 | 35.4 | 31.5 | 14.1 | 12.7 | 29.3 | 474 | 59.3, -10.2 | tundras |
+| tundras: running | 30.5 | 36.3 | 40.0 | 32.5 | 14.9 | 13.0 | 29.5 | 916 | 59.4, -10.2 (106 m run) | tundras |
+| plains | 35.3 | 30.0 | 30.7 | 19.2 | 28.3 | 10.8 | 26.9 | 530 | 0.7, -8.0 | plains |
+| plains: running | 37.5 | 30.3 | 33.8 | 22.7 | 22.3 | 11.5 | 25.0 | 1124 | 0.7, -7.9 (73 m run) | plains |
+| pine forests | 35.6 | 29.8 | 30.5 | 12.8 | 28.1 | 8.0 | 27.0 | 534 | 31.2, -16.9 | pine forests |
+| pine forests: running | 34.6 | 31.1 | 32.0 | 13.1 | 28.9 | 8.1 | 27.7 | 1039 | 31.3, -17.0 (105 m run) | pine forests |
+| temperate autumn forests | 29.3 | 40.6 | 41.9 | 16.4 | 34.1 | 11.4 | 32.8 | 441 | 13.3, -38.6 | temperate autumn forests |
+| temperate autumn forests: running | 29.2 | 41.5 | 43.5 | 17.5 | 33.7 | 11.4 | 32.9 | 877 | 13.3, -38.6 (105 m run) | temperate autumn forests |
+| marshes | 36.4 | 29.1 | 29.9 | 10.5 | 27.5 | 8.6 | 26.1 | 546 | 24.6, 13.0 | marshes |
+| marshes: running | 36.5 | 29.1 | 30.2 | 11.2 | 27.4 | 8.2 | 26.0 | 1095 | 24.7, 13.0 (90 m run) | marshes |
+| wetlands | 33.4 | 32.3 | 33.2 | 12.3 | 29.9 | 8.1 | 28.8 | 502 | 20.7, 18.4 | wetlands |
+| wetlands: running | 35.5 | 31.8 | 33.3 | 12.7 | 28.2 | 8.2 | 27.0 | 1064 | 20.7, 18.5 (90 m run) | wetlands |
+| mountains and peaks | 42.4 | 25.0 | 25.8 | 5.5 | 23.6 | 6.0 | 22.5 | 636 | -15.1, -17.9 | mountains and peaks |
+| mountains and peaks: running | 42.7 | 25.2 | 26.2 | 5.8 | 23.4 | 6.2 | 22.3 | 1282 | -15.1, -17.8 (71 m run) | mountains and peaks |
+| volcanoes | 16.3 | 68.4 | 76.2 | 61.5 | 25.8 | 16.7 | 22.3 | 300 | 61.6, -55.5 | volcanoes |
+| volcanoes: running | 16.0 | 71.1 | 81.9 | 62.5 | 27.8 | 16.8 | 23.1 | 480 | 61.5, -55.4 (106 m run) | volcanoes |
+| coastal regions | 35.4 | 30.4 | 31.0 | 8.0 | 28.2 | 6.8 | 27.0 | 532 | -30.8, -1.3 | coastal regions |
+| coastal regions: running | 36.2 | 29.4 | 30.6 | 7.9 | 27.6 | 6.6 | 26.4 | 1088 | -30.7, -1.2 (106 m run) | coastal regions |
+| arctic regions | 34.4 | 31.0 | 31.7 | 9.3 | 29.1 | 9.1 | 28.1 | 516 | 84.0, 19.0 | arctic regions |
+| arctic regions: running | 33.6 | 31.6 | 32.3 | 9.5 | 29.8 | 9.2 | 28.7 | 1008 | 83.9, 19.1 (105 m run) | arctic regions |
+| canyons | 38.9 | 27.1 | 28.0 | 17.0 | 25.7 | 9.3 | 24.5 | 584 | -8.0, -8.7 | canyons |
+| canyons: running | 38.7 | 27.4 | 28.5 | 17.7 | 25.8 | 9.3 | 24.6 | 1161 | -8.1, -8.8 (105 m run) | canyons |
+| mesas | 38.0 | 27.8 | 29.0 | 16.6 | 26.3 | 9.1 | 25.0 | 571 | -16.4, 4.6 | mesas |
+| mesas: running | 37.5 | 29.5 | 32.3 | 18.1 | 26.4 | 9.6 | 25.3 | 1126 | -16.3, 4.6 (104 m run) | mesas |
+| canyon networks | 46.2 | 23.3 | 24.6 | 15.8 | 21.6 | 7.9 | 20.5 | 693 | -13.0, -2.9 | canyon networks |
+| canyon networks: running | skipped: not measured: she was moved 13324 m in a frame | | | | | | | | | |
+| cold steppes | 36.8 | 28.6 | 29.4 | 11.7 | 27.1 | 9.4 | 25.9 | 553 | 39.8, 34.8 | cold steppes |
+| cold steppes: running | 36.4 | 29.2 | 30.4 | 12.0 | 27.4 | 9.6 | 26.1 | 1094 | 39.9, 34.7 (106 m run) | cold steppes |
+| highland moorland | 37.2 | 28.3 | 29.1 | 14.5 | 26.9 | 10.6 | 25.7 | 558 | 26.6, 19.2 | highland moorland |
+| highland moorland: running | 36.2 | 29.2 | 31.7 | 15.8 | 27.4 | 10.3 | 26.3 | 1086 | 26.7, 19.3 (105 m run) | highland moorland |
+| boreal pine forest | 34.0 | 31.0 | 31.9 | 16.4 | 29.4 | 8.6 | 28.2 | 510 | 52.6, -23.5 | boreal pine forest |
+| boreal pine forest: running | 33.4 | 31.6 | 32.5 | 16.0 | 30.0 | 8.3 | 28.8 | 1001 | 52.5, -23.5 (105 m run) | boreal pine forest |
+| temperate aspen | 38.4 | 28.2 | 29.1 | 11.0 | 26.1 | 8.1 | 24.9 | 576 | 31.2, -10.3 | temperate aspen |
+| temperate aspen: running | 38.2 | 28.3 | 29.5 | 10.9 | 26.2 | 8.1 | 25.0 | 1146 | 31.3, -10.2 (105 m run) | temperate aspen |
+| volcanic tundra | 33.9 | 32.3 | 34.0 | 29.4 | 11.6 | 11.9 | 27.8 | 509 | 61.5, -0.8 | volcanic tundra |
+| volcanic tundra: running | 33.8 | 32.6 | 34.4 | 29.6 | 11.1 | 12.0 | 27.3 | 1014 | 61.6, -0.8 (100 m run) | volcanic tundra |
+| burned plain | 38.0 | 27.8 | 28.6 | 10.7 | 26.3 | 7.6 | 25.2 | 571 | 37.5, 0.0 | burned plain |
+| burned plain: running | 37.9 | 28.1 | 28.8 | 10.8 | 26.4 | 7.6 | 25.2 | 1137 | 37.5, 0.1 (105 m run) | burned plain |
+| geothermal caldera | 32.8 | 32.2 | 33.1 | 13.9 | 30.5 | 10.5 | 29.4 | 493 | 27.8, -43.8 | geothermal caldera |
+| geothermal caldera: running | 31.7 | 34.4 | 36.3 | 15.3 | 31.5 | 10.9 | 30.3 | 951 | 27.9, -43.8 (105 m run) | geothermal caldera |
+| glacial | 26.5 | 41.3 | 49.6 | 29.8 | 37.5 | 18.2 | 35.9 | 398 | 76.3, -35.0 | glacial |
+| glacial: running | 26.9 | 45.6 | 51.9 | 30.3 | 34.9 | 17.6 | 35.3 | 807 | 76.3, -35.1 (9 m run) | glacial |
+| taigas | 34.7 | 31.1 | 32.2 | 15.5 | 28.8 | 8.9 | 27.5 | 521 | 67.6, 20.8 | taigas |
+| taigas: running | 33.3 | 33.2 | 35.4 | 17.6 | 29.8 | 10.2 | 28.7 | 999 | 67.7, 20.9 (105 m run) | taigas |
+| rocky coastal | 46.3 | 23.5 | 24.7 | 8.8 | 21.6 | 7.1 | 20.5 | 695 | -22.9, -13.1 | rocky coastal |
+| rocky coastal: running | 45.4 | 24.1 | 25.7 | 9.1 | 22.0 | 7.2 | 20.9 | 1362 | -22.8, -13.1 (105 m run) | rocky coastal |
+| mistward_castle: first hall | 45.4 | 23.0 | 23.5 | 7.6 | 22.0 | 7.3 | 21.0 | 681 | 0.0, 0.0 | - |
+| heaven_fortress: first hall | 45.3 | 23.0 | 23.6 | 4.5 | 22.1 | 6.0 | 21.1 | 680 | 0.0, 0.0 | - |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.6 | 35.1 | 18.8 | 34.0 | 60 | 39 | 89 | 16 | 32 | 61 | 9.52 | 6 | 89 | 81-95 | 4 |
+| Brokenspire: square, midnight | 19.0 | 29.4 | 12.1 | 27.7 | 54 | 30 | 73 | 16 | 28 | 55 | 6.28 | 9 | 62 | 49-77 | 9 |
+| Brokenspire: street, noon | 17.3 | 33.0 | 10.3 | 31.6 | 45 | 29 | 56 | 16 | 23 | 46 | 5.13 | 9 | 51 | 38-73 | 10 |
+| Brokenspire: street, midnight | 15.2 | 28.5 | 9.5 | 27.1 | 48 | 30 | 65 | 16 | 22 | 45 | 4.99 | 10 | 51 | 38-70 | 9 |
+| Brokenspire: inside a home, noon | 20.5 | 28.7 | 12.1 | 27.4 | 56 | 36 | 79 | 17 | 29 | 60 | 6.73 | 8 | 63 | 51-80 | 9 |
+| Ashenreach: square, noon | 28.2 | 35.9 | 18.7 | 35.3 | 63 | 33 | 80 | 17 | 31 | 65 | 7.20 | 9 | 67 | 53-82 | 8 |
+| Ashenreach: square, midnight | 24.4 | 29.7 | 15.8 | 29.4 | 61 | 34 | 83 | 17 | 31 | 61 | 7.27 | 8 | 71 | 60-86 | 8 |
+| Ashenreach: street, noon | 19.4 | 30.6 | 11.2 | 29.2 | 60 | 33 | 71 | 17 | 23 | 51 | 5.65 | 11 | 55 | 41-76 | 10 |
+| Ashenreach: street, midnight | 16.6 | 26.8 | 10.6 | 25.4 | 59 | 33 | 73 | 17 | 23 | 51 | 5.64 | 10 | 55 | 41-78 | 10 |
+| Ashenreach: inside a home, noon | 25.5 | 13.6 | 13.3 | 24.6 | 72 | 42 | 87 | 17 | 31 | 68 | 7.29 | 10 | 72 | 59-87 | 8 |
+| Graymourne: square, noon | 21.9 | 36.8 | 15.0 | 35.4 | 43 | 29 | 73 | 17 | 28 | 57 | 6.29 | 7 | 62 | 50-79 | 9 |
+| Graymourne: square, midnight | 17.9 | 30.8 | 13.3 | 29.4 | 43 | 27 | 73 | 17 | 25 | 50 | 5.81 | 7 | 58 | 44-81 | 10 |
+| Graymourne: street, noon | 13.9 | 30.2 | 10.0 | 28.7 | 42 | 32 | 64 | 17 | 23 | 47 | 5.37 | 8 | 58 | 45-75 | 10 |
+| Graymourne: street, midnight | 11.4 | 25.8 | 9.2 | 24.5 | 41 | 32 | 71 | 17 | 22 | 47 | 5.35 | 8 | 54 | 42-74 | 10 |
+| Graymourne: inside a home, noon | 16.4 | 28.3 | 11.5 | 26.9 | 45 | 34 | 76 | 17 | 27 | 56 | 6.41 | 7 | 65 | 54-81 | 8 |
+| Vel Morrath: square, noon | 25.8 | 35.8 | 17.0 | 34.4 | 54 | 31 | 80 | 17 | 30 | 63 | 6.85 | 8 | 64 | 50-80 | 9 |
+| Vel Morrath: square, midnight | 21.2 | 31.1 | 14.8 | 29.8 | 51 | 34 | 65 | 17 | 27 | 57 | 6.19 | 8 | 62 | 47-79 | 9 |
+| Vel Morrath: street, noon | 20.5 | 33.8 | 12.4 | 32.3 | 49 | 31 | 68 | 17 | 24 | 51 | 5.78 | 9 | 56 | 42-77 | 10 |
+| Vel Morrath: street, midnight | 17.7 | 28.0 | 11.9 | 26.6 | 51 | 32 | 83 | 17 | 26 | 55 | 6.29 | 8 | 61 | 47-78 | 9 |
+| Vel Morrath: inside a home, noon | 21.8 | 23.2 | 14.0 | 25.3 | 64 | 44 | 92 | 17 | 31 | 67 | 7.37 | 9 | 71 | 59-87 | 8 |
+| Kethrys Spire: square, noon | 33.1 | 38.0 | 19.9 | 36.9 | 65 | 36 | 89 | 17 | 35 | 68 | 7.93 | 8 | 78 | 67-91 | 7 |
+| Kethrys Spire: square, midnight | 26.3 | 30.9 | 15.9 | 29.7 | 60 | 39 | 84 | 17 | 34 | 65 | 7.62 | 8 | 74 | 65-88 | 7 |
+| Kethrys Spire: street, noon | 22.2 | 31.9 | 11.5 | 30.7 | 56 | 31 | 72 | 17 | 28 | 57 | 6.35 | 9 | 62 | 48-77 | 9 |
+| Kethrys Spire: street, midnight | 19.2 | 26.3 | 11.6 | 24.9 | 56 | 35 | 78 | 17 | 28 | 58 | 6.56 | 8 | 66 | 52-83 | 9 |
+| Kethrys Spire: inside a home, noon | 23.9 | 25.7 | 12.4 | 26.4 | 66 | 46 | 88 | 17 | 34 | 69 | 7.81 | 8 | 75 | 63-89 | 7 |
+| Heaven: square, noon | 30.4 | 38.5 | 17.6 | 36.8 | 49 | 29 | 78 | 18 | 31 | 60 | 7.26 | 7 | 67 | 55-85 | 9 |
+| Heaven: square, midnight | 26.6 | 11.9 | 11.0 | 24.6 | 55 | 32 | 64 | 18 | 31 | 67 | 7.15 | 8 | 68 | 53-85 | 10 |
+| Heaven: street, noon | 26.8 | 29.2 | 13.6 | 29.4 | 55 | 34 | 89 | 18 | 35 | 68 | 8.17 | 7 | 77 | 67-89 | 6 |
+| Heaven: street, midnight | 25.4 | 30.2 | 12.9 | 28.7 | 53 | 31 | 72 | 18 | 32 | 63 | 7.45 | 7 | 69 | 56-83 | 8 |
+| Heaven: inside a home, noon | 27.1 | 16.7 | 12.1 | 26.6 | 55 | 39 | 72 | 18 | 33 | 71 | 7.72 | 7 | 74 | 60-89 | 8 |
+| grasslands | 11.9 | 28.1 | 8.3 | 26.9 | 40 | 26 | 59 | 18 | 11 | 32 | 3.32 | 12 | 37 | 24-58 | 10 |
+| grasslands: running | 13.3 | 28.4 | 8.4 | 27.3 | 44 | 28 | 59 | 18 | 12 | 35 | 3.83 | 11 | 42 | 28-65 | 11 |
+| meadows | 11.7 | 28.2 | 7.4 | 26.9 | 40 | 28 | 53 | 18 | 11 | 31 | 3.26 | 12 | 35 | 23-60 | 11 |
+| meadows: running | 11.6 | 25.9 | 7.5 | 24.6 | 42 | 29 | 61 | 18 | 12 | 35 | 3.57 | 12 | 38 | 26-60 | 10 |
+| farms | 12.5 | 28.8 | 8.1 | 27.6 | 39 | 26 | 60 | 18 | 12 | 34 | 3.40 | 12 | 39 | 23-56 | 11 |
+| farms: running | 12.3 | 29.4 | 8.4 | 28.2 | 40 | 26 | 60 | 18 | 12 | 33 | 3.49 | 11 | 38 | 24-59 | 11 |
+| savannahs | 9.7 | 26.6 | 7.8 | 25.5 | 34 | 27 | 55 | 18 | 10 | 29 | 2.94 | 12 | 31 | 18-48 | 9 |
+| savannahs: running | 10.4 | 26.9 | 8.1 | 25.7 | 37 | 28 | 60 | 18 | 9 | 30 | 3.62 | 10 | 41 | 26-59 | 10 |
+| hills | 10.9 | 27.6 | 7.7 | 26.4 | 38 | 27 | 60 | 18 | 11 | 31 | 3.21 | 12 | 37 | 23-56 | 12 |
+| hills: running | 11.1 | 26.5 | 7.5 | 25.4 | 38 | 28 | 60 | 18 | 11 | 31 | 3.25 | 12 | 38 | 24-57 | 10 |
+| mountains | 5.7 | 23.1 | 6.2 | 22.0 | 23 | 31 | 65 | 18 | 10 | 28 | 3.04 | 7 | 37 | 24-53 | 10 |
+| mountains: running | 5.7 | 24.6 | 6.2 | 23.5 | 21 | 30 | 54 | 18 | 10 | 27 | 2.91 | 7 | 33 | 21-53 | 10 |
+| tundras | 31.5 | 14.1 | 12.7 | 29.3 | 62 | 32 | 74 | 18 | 32 | 71 | 7.52 | 8 | 78 | 67-90 | 7 |
+| tundras: running | 32.5 | 14.9 | 13.0 | 29.5 | 59 | 31 | 70 | 18 | 33 | 72 | 7.57 | 8 | 73 | 56-88 | 9 |
+| plains | 19.2 | 28.3 | 10.8 | 26.9 | 63 | 31 | 68 | 18 | 14 | 39 | 4.13 | 15 | 43 | 26-65 | 12 |
+| plains: running | 22.7 | 22.3 | 11.5 | 25.0 | 77 | 36 | 80 | 18 | 16 | 47 | 5.38 | 14 | 56 | 40-77 | 11 |
+| pine forests | 12.8 | 28.1 | 8.0 | 27.0 | 43 | 29 | 61 | 18 | 11 | 30 | 3.29 | 13 | 36 | 21-56 | 11 |
+| pine forests: running | 13.1 | 28.9 | 8.1 | 27.7 | 43 | 29 | 61 | 18 | 10 | 29 | 3.26 | 13 | 37 | 22-59 | 11 |
+| temperate autumn forests | 16.4 | 34.1 | 11.4 | 32.8 | 42 | 24 | 58 | 18 | 13 | 33 | 3.69 | 12 | 40 | 26-66 | 12 |
+| temperate autumn forests: running | 17.5 | 33.7 | 11.4 | 32.9 | 43 | 25 | 53 | 18 | 14 | 35 | 3.75 | 12 | 37 | 22-63 | 11 |
+| marshes | 10.5 | 27.5 | 8.6 | 26.1 | 32 | 26 | 64 | 18 | 14 | 34 | 3.72 | 9 | 38 | 25-60 | 10 |
+| marshes: running | 11.2 | 27.4 | 8.2 | 26.0 | 34 | 28 | 59 | 18 | 15 | 36 | 3.92 | 9 | 40 | 28-60 | 9 |
+| wetlands | 12.3 | 29.9 | 8.0 | 28.7 | 35 | 25 | 59 | 18 | 13 | 35 | 3.72 | 9 | 38 | 25-58 | 10 |
+| wetlands: running | 12.7 | 28.2 | 8.2 | 27.0 | 39 | 28 | 62 | 18 | 14 | 39 | 4.03 | 10 | 41 | 27-62 | 10 |
+| mountains and peaks | 5.5 | 23.6 | 6.0 | 22.5 | 21 | 30 | 60 | 18 | 10 | 27 | 2.98 | 7 | 32 | 20-56 | 10 |
+| mountains and peaks: running | 5.8 | 23.4 | 6.2 | 22.3 | 22 | 32 | 61 | 18 | 10 | 28 | 3.02 | 7 | 34 | 23-55 | 9 |
+| volcanoes | 61.4 | 25.8 | 16.7 | 22.3 | 40 | 19 | 45 | 18 | 41 | 83 | 8.50 | 5 | 80 | 60-92 | 10 |
+| volcanoes: running | 62.5 | 27.8 | 16.8 | 23.1 | 40 | 20 | 42 | 18 | 41 | 82 | 8.45 | 5 | 78 | 61-91 | 9 |
+| coastal regions | 8.0 | 28.2 | 6.8 | 27.0 | 24 | 26 | 58 | 18 | 10 | 27 | 2.83 | 9 | 37 | 22-62 | 12 |
+| coastal regions: running | 7.9 | 27.6 | 6.6 | 26.4 | 27 | 26 | 52 | 18 | 10 | 27 | 2.89 | 9 | 31 | 19-49 | 9 |
+| arctic regions | 9.3 | 29.1 | 9.1 | 28.1 | 30 | 24 | 56 | 18 | 8 | 26 | 2.62 | 11 | 35 | 19-59 | 14 |
+| arctic regions: running | 9.5 | 29.8 | 9.2 | 28.7 | 29 | 24 | 56 | 18 | 8 | 26 | 2.50 | 12 | 35 | 19-60 | 14 |
+| canyons | 17.0 | 25.7 | 9.3 | 24.5 | 61 | 32 | 72 | 18 | 13 | 38 | 4.07 | 15 | 43 | 28-64 | 11 |
+| canyons: running | 17.7 | 25.8 | 9.3 | 24.6 | 64 | 31 | 66 | 18 | 13 | 36 | 3.91 | 16 | 40 | 24-63 | 12 |
+| mesas | 16.6 | 26.3 | 9.1 | 25.0 | 60 | 32 | 63 | 18 | 12 | 35 | 3.70 | 16 | 40 | 24-64 | 12 |
+| mesas: running | 18.1 | 26.4 | 9.6 | 25.3 | 63 | 33 | 66 | 18 | 12 | 38 | 4.44 | 14 | 45 | 30-67 | 11 |
+| canyon networks | 15.8 | 21.6 | 7.9 | 20.5 | 67 | 36 | 76 | 18 | 12 | 37 | 4.02 | 17 | 42 | 26-68 | 12 |
+| cold steppes | 11.6 | 27.1 | 9.4 | 25.9 | 37 | 26 | 62 | 18 | 14 | 34 | 3.80 | 10 | 38 | 24-63 | 11 |
+| cold steppes: running | 12.0 | 27.4 | 9.6 | 26.1 | 37 | 27 | 65 | 18 | 15 | 38 | 4.06 | 9 | 42 | 29-65 | 10 |
+| highland moorland | 14.5 | 26.9 | 10.6 | 25.7 | 43 | 30 | 66 | 18 | 18 | 46 | 4.63 | 9 | 44 | 28-72 | 12 |
+| highland moorland: running | 15.8 | 27.4 | 10.3 | 26.3 | 45 | 30 | 68 | 18 | 18 | 45 | 4.77 | 10 | 47 | 33-72 | 11 |
+| boreal pine forest | 16.4 | 29.4 | 8.6 | 28.2 | 43 | 28 | 62 | 18 | 18 | 43 | 4.53 | 9 | 46 | 29-67 | 10 |
+| boreal pine forest: running | 16.0 | 30.0 | 8.3 | 28.7 | 40 | 27 | 58 | 18 | 18 | 43 | 4.50 | 9 | 44 | 27-63 | 11 |
+| temperate aspen | 11.0 | 26.1 | 8.1 | 24.9 | 42 | 29 | 60 | 18 | 12 | 33 | 3.48 | 12 | 36 | 23-62 | 11 |
+| temperate aspen: running | 10.9 | 26.2 | 8.1 | 25.0 | 39 | 29 | 64 | 18 | 12 | 37 | 3.57 | 11 | 36 | 23-58 | 10 |
+| volcanic tundra | 29.4 | 11.6 | 11.9 | 27.8 | 62 | 34 | 70 | 18 | 33 | 74 | 7.59 | 8 | 70 | 52-87 | 10 |
+| volcanic tundra: running | 29.6 | 11.1 | 12.0 | 27.3 | 61 | 33 | 70 | 18 | 32 | 71 | 7.40 | 8 | 71 | 56-87 | 9 |
+| burned plain | 10.7 | 26.3 | 7.6 | 25.2 | 39 | 27 | 57 | 18 | 10 | 30 | 3.03 | 13 | 32 | 17-48 | 10 |
+| burned plain: running | 10.8 | 26.4 | 7.6 | 25.2 | 39 | 29 | 63 | 18 | 11 | 32 | 3.31 | 12 | 35 | 21-56 | 10 |
+| geothermal caldera | 13.9 | 30.5 | 10.5 | 29.3 | 42 | 26 | 60 | 18 | 13 | 36 | 3.67 | 11 | 37 | 23-64 | 12 |
+| geothermal caldera: running | 15.3 | 31.5 | 10.9 | 30.3 | 42 | 29 | 61 | 18 | 14 | 36 | 4.47 | 9 | 45 | 29-67 | 11 |
+| glacial | 29.8 | 37.5 | 18.2 | 35.9 | 59 | 33 | 81 | 18 | 32 | 66 | 7.49 | 8 | 70 | 57-85 | 8 |
+| glacial: running | 30.3 | 34.9 | 17.6 | 35.3 | 61 | 37 | 83 | 18 | 32 | 69 | 7.79 | 8 | 75 | 64-90 | 7 |
+| taigas | 15.5 | 28.8 | 8.9 | 27.5 | 42 | 28 | 62 | 18 | 18 | 45 | 4.53 | 9 | 52 | 37-80 | 12 |
+| taigas: running | 17.6 | 29.8 | 10.2 | 28.7 | 47 | 27 | 67 | 18 | 17 | 43 | 4.49 | 10 | 56 | 41-77 | 10 |
+| rocky coastal | 8.9 | 21.6 | 7.1 | 20.5 | 39 | 37 | 74 | 18 | 11 | 33 | 3.58 | 11 | 46 | 28-72 | 13 |
+| rocky coastal: running | 9.1 | 22.0 | 7.2 | 20.9 | 38 | 37 | 71 | 18 | 12 | 33 | 3.64 | 11 | 48 | 33-74 | 12 |
+| mistward_castle: first hall | 7.6 | 22.0 | 7.3 | 21.0 | 25 | 31 | 69 | 16 | 16 | 35 | 3.94 | 6 | 39 | 27-55 | 9 |
+| heaven_fortress: first hall | 4.4 | 22.1 | 6.0 | 21.1 | 17 | 25 | 58 | 15 | 11 | 24 | 2.67 | 6 | 30 | 20-50 | 9 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.29 | 0.29 | 0.77 | 0.23 | 0.04 | 0.00 | 0.07 | 0.12 | 0.64 | 0.00 | 0.00 | - |
+| Brokenspire: square, midnight | 0.59 | 0.18 | 0.25 | 0.02 | 0.01 | 0.00 | 0.01 | 0.08 | 0.26 | 0.00 | 0.00 | - |
+| Brokenspire: street, noon | 0.68 | 0.18 | 0.34 | 0.18 | 0.04 | 0.00 | 0.05 | 0.08 | 0.43 | 0.00 | 0.00 | - |
+| Brokenspire: street, midnight | 0.41 | 0.17 | 0.11 | 0.01 | 0.03 | 0.00 | 0.01 | 0.07 | 0.21 | 0.00 | 0.00 | - |
+| Brokenspire: inside a home, noon | 0.81 | 0.20 | 0.45 | 0.26 | 0.05 | 0.00 | 0.04 | 0.08 | 0.58 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 0.96 | 0.22 | 0.56 | 0.15 | 0.03 | 0.00 | 0.10 | 0.10 | 0.56 | 0.00 | 0.00 | - |
+| Ashenreach: square, midnight | 0.56 | 0.17 | 0.25 | 0.03 | 0.02 | 0.00 | 0.02 | 0.07 | 0.35 | 0.00 | 0.00 | - |
+| Ashenreach: street, noon | 1.04 | 0.19 | 0.72 | 0.59 | 0.03 | 0.00 | 0.04 | 0.06 | 0.56 | 0.00 | 0.00 | - |
+| Ashenreach: street, midnight | 0.41 | 0.19 | 0.10 | 0.02 | 0.02 | 0.00 | 0.01 | 0.06 | 0.21 | 0.00 | 0.00 | - |
+| Ashenreach: inside a home, noon | 1.69 | 0.27 | 1.22 | 0.91 | 0.04 | 0.00 | 0.07 | 0.10 | 0.73 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 1.01 | 0.24 | 0.54 | 0.07 | 0.03 | 0.00 | 0.09 | 0.13 | 0.84 | 0.00 | 0.00 | - |
+| Graymourne: square, midnight | 0.58 | 0.18 | 0.23 | 0.02 | 0.01 | 0.00 | 0.02 | 0.10 | 0.41 | 0.00 | 0.00 | - |
+| Graymourne: street, noon | 0.67 | 0.22 | 0.27 | 0.06 | 0.04 | 0.00 | 0.07 | 0.10 | 0.94 | 0.00 | 0.00 | - |
+| Graymourne: street, midnight | 0.49 | 0.21 | 0.12 | 0.02 | 0.02 | 0.00 | 0.02 | 0.08 | 0.36 | 0.00 | 0.00 | - |
+| Graymourne: inside a home, noon | 0.70 | 0.20 | 0.33 | 0.08 | 0.03 | 0.00 | 0.06 | 0.09 | 0.93 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.91 | 0.21 | 0.53 | 0.16 | 0.03 | 0.00 | 0.05 | 0.10 | 0.67 | 0.00 | 0.00 | - |
+| Vel Morrath: square, midnight | 0.60 | 0.17 | 0.28 | 0.03 | 0.01 | 0.00 | 0.01 | 0.08 | 0.37 | 0.00 | 0.00 | - |
+| Vel Morrath: street, noon | 0.98 | 0.19 | 0.63 | 0.40 | 0.04 | 0.00 | 0.08 | 0.08 | 0.80 | 0.00 | 0.00 | - |
+| Vel Morrath: street, midnight | 0.55 | 0.19 | 0.22 | 0.03 | 0.03 | 0.00 | 0.01 | 0.08 | 0.29 | 0.00 | 0.00 | - |
+| Vel Morrath: inside a home, noon | 1.12 | 0.24 | 0.70 | 0.40 | 0.03 | 0.00 | 0.08 | 0.10 | 0.81 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 1.18 | 0.27 | 0.71 | 0.27 | 0.03 | 0.00 | 0.11 | 0.10 | 0.93 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, midnight | 0.66 | 0.22 | 0.28 | 0.04 | 0.02 | 0.00 | 0.02 | 0.08 | 0.37 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, noon | 0.96 | 0.20 | 0.63 | 0.49 | 0.04 | 0.00 | 0.05 | 0.07 | 0.73 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, midnight | 0.43 | 0.20 | 0.11 | 0.01 | 0.02 | 0.00 | 0.02 | 0.06 | 0.29 | 0.00 | 0.00 | - |
+| Kethrys Spire: inside a home, noon | 1.06 | 0.24 | 0.65 | 0.41 | 0.05 | 0.00 | 0.05 | 0.08 | 0.84 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.43 | 0.79 | 0.37 | 0.06 | 0.02 | 0.00 | 0.04 | 0.10 | 0.78 | 0.18 | 0.00 | - |
+| Heaven: square, midnight | 1.35 | 0.94 | 0.22 | 0.02 | 0.01 | 0.00 | 0.01 | 0.09 | 0.38 | 0.97 | 0.00 | - |
+| Heaven: street, noon | 0.96 | 0.47 | 0.26 | 0.12 | 0.03 | 0.00 | 0.04 | 0.09 | 0.72 | 0.16 | 0.00 | - |
+| Heaven: street, midnight | 0.60 | 0.41 | 0.06 | 0.01 | 0.02 | 0.00 | 0.01 | 0.06 | 0.28 | 0.68 | 0.00 | - |
+| Heaven: inside a home, noon | 1.27 | 0.71 | 0.33 | 0.14 | 0.03 | 0.00 | 0.03 | 0.09 | 0.77 | 0.36 | 0.00 | - |
+| grasslands | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| grasslands: running | 0.32 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms: running | 0.17 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs: running | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains: running | 0.18 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras | 0.17 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras: running | 0.35 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| plains | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.44 | 0.00 | 0.00 | - |
+| plains: running | 0.18 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.40 | 0.00 | 0.00 | - |
+| pine forests | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| pine forests: running | 0.16 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests: running | 0.51 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| marshes | 0.17 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| marshes: running | 0.27 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands: running | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks: running | 0.20 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.00 | 0.00 | - |
+| volcanoes | 0.24 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanoes: running | 0.58 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions | 0.15 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions: running | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions | 0.13 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions: running | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons: running | 0.19 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyon networks | 0.20 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland: running | 0.25 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| boreal pine forest | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| boreal pine forest: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| temperate aspen | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate aspen: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra | 0.19 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra: running | 0.20 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain: running | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera | 0.16 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera: running | 0.27 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| glacial | 1.01 | 0.24 | 0.58 | 0.20 | 0.03 | 0.00 | 0.12 | 0.10 | 0.93 | 0.00 | 0.00 | - |
+| glacial: running | 1.18 | 0.26 | 0.66 | 0.33 | 0.04 | 0.00 | 0.07 | 0.10 | 0.99 | 0.00 | 0.00 | - |
+| taigas | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| taigas: running | 0.30 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal | 0.17 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal: running | 0.19 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mistward_castle: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| heaven_fortress: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 34.0 | 7.68 | 7.40 | 10.03 | 0.17 | 0.13 | 1.85 | 1.81 | 8.23 | 1.53 | 1.78 | 4.66 | 1609 | 6702 | 108 / 624 |
+| Brokenspire: square, midnight | 27.7 | 0.03 | 5.83 | 7.76 | 0.17 | 0.17 | 0.95 | 1.75 | 8.27 | 2.10 | 2.22 | 3.58 | 1708 | 5054 | 64 / 557 |
+| Brokenspire: street, noon | 31.6 | 6.45 | 7.86 | 8.06 | 0.17 | 0.12 | 0.91 | 1.56 | 8.21 | 1.25 | 1.75 | 3.36 | 1895 | 6969 | 102 / 645 |
+| Brokenspire: street, midnight | 27.1 | 0.02 | 6.84 | 5.39 | 0.17 | 0.18 | 0.67 | 1.62 | 8.34 | 1.92 | 2.67 | 3.09 | 2019 | 5081 | 71 / 603 |
+| Brokenspire: inside a home, noon | 27.4 | 6.42 | 4.27 | 8.30 | 0.13 | 0.12 | 0.53 | 1.54 | 8.24 | 1.49 | 0.75 | 3.06 | 740 | 1412 | 54 / 653 |
+| Ashenreach: square, noon | 35.3 | 6.85 | 6.69 | 9.94 | 0.19 | 0.25 | 2.25 | 1.73 | 8.25 | 1.67 | 2.47 | 5.23 | 1646 | 7892 | 142 / 660 |
+| Ashenreach: square, midnight | 29.4 | 0.02 | 4.65 | 8.73 | 0.18 | 0.38 | 1.53 | 1.75 | 8.27 | 2.74 | 2.81 | 4.28 | 1451 | 4702 | 73 / 600 |
+| Ashenreach: street, noon | 29.2 | 5.77 | 4.54 | 8.25 | 0.17 | 0.13 | 0.90 | 1.57 | 8.22 | 1.37 | 2.37 | 3.25 | 895 | 3730 | 32 / 642 |
+| Ashenreach: street, midnight | 25.4 | 0.02 | 4.83 | 6.17 | 0.19 | 0.19 | 0.73 | 1.63 | 8.36 | 1.97 | 3.27 | 2.76 | 1292 | 3923 | 23 / 600 |
+| Ashenreach: inside a home, noon | 24.6 | 3.80 | 2.64 | 6.78 | 0.07 | 0.18 | 1.29 | 1.58 | 8.22 | 1.70 | 0.33 | 3.47 | 910 | 1406 | 46 / 660 |
+| Graymourne: square, noon | 35.4 | 6.04 | 7.40 | 8.88 | 0.18 | 0.12 | 3.60 | 1.75 | 8.50 | 1.44 | 1.59 | 5.03 | 1439 | 7196 | 111 / 558 |
+| Graymourne: square, midnight | 29.4 | 0.03 | 5.37 | 7.27 | 0.19 | 0.21 | 3.08 | 1.70 | 8.25 | 2.10 | 2.29 | 3.97 | 1591 | 6598 | 87 / 495 |
+| Graymourne: street, noon | 28.7 | 4.79 | 5.25 | 8.08 | 0.11 | 0.13 | 1.96 | 1.55 | 8.24 | 1.42 | 1.28 | 2.83 | 863 | 5085 | 20 / 543 |
+| Graymourne: street, midnight | 24.5 | 0.02 | 4.86 | 6.13 | 0.15 | 0.18 | 1.79 | 1.58 | 8.23 | 1.91 | 1.44 | 2.59 | 1194 | 4801 | 19 / 489 |
+| Graymourne: inside a home, noon | 26.9 | 4.21 | 3.41 | 7.67 | 0.07 | 0.28 | 2.40 | 1.57 | 8.28 | 1.95 | 0.22 | 3.35 | 708 | 1381 | 36 / 539 |
+| Vel Morrath: square, noon | 34.4 | 5.78 | 5.91 | 8.77 | 0.20 | 0.12 | 2.72 | 1.68 | 8.22 | 1.45 | 2.68 | 4.85 | 1237 | 5720 | 121 / 699 |
+| Vel Morrath: square, midnight | 29.8 | 0.02 | 5.09 | 7.38 | 0.19 | 0.17 | 2.09 | 1.65 | 8.26 | 2.12 | 3.90 | 4.03 | 1396 | 4121 | 82 / 628 |
+| Vel Morrath: street, noon | 32.3 | 6.20 | 8.59 | 8.10 | 0.15 | 0.15 | 1.50 | 1.60 | 8.24 | 1.45 | 0.57 | 3.46 | 1871 | 7093 | 112 / 679 |
+| Vel Morrath: street, midnight | 26.6 | 0.03 | 6.71 | 5.96 | 0.14 | 0.22 | 0.97 | 1.63 | 8.40 | 2.13 | 1.42 | 3.27 | 2022 | 5358 | 80 / 643 |
+| Vel Morrath: inside a home, noon | 25.3 | 3.81 | 3.31 | 7.30 | 0.07 | 0.14 | 1.26 | 1.65 | 8.26 | 1.69 | 0.34 | 3.61 | 1233 | 1765 | 30 / 700 |
+| Kethrys Spire: square, noon | 36.9 | 6.69 | 5.78 | 8.84 | 0.14 | 0.18 | 3.38 | 1.79 | 8.22 | 2.31 | 0.85 | 6.23 | 2166 | 7048 | 111 / 713 |
+| Kethrys Spire: square, midnight | 29.7 | 0.02 | 5.40 | 8.45 | 0.17 | 0.24 | 1.58 | 1.79 | 8.36 | 3.26 | 1.87 | 6.09 | 2489 | 6204 | 96 / 631 |
+| Kethrys Spire: street, noon | 30.7 | 5.81 | 5.71 | 9.43 | 0.13 | 0.13 | 0.84 | 1.59 | 8.21 | 1.39 | 1.24 | 4.62 | 888 | 4295 | 31 / 691 |
+| Kethrys Spire: street, midnight | 24.9 | 0.02 | 5.06 | 6.65 | 0.16 | 0.19 | 0.63 | 1.65 | 8.25 | 1.90 | 1.46 | 3.40 | 1283 | 4228 | 25 / 648 |
+| Kethrys Spire: inside a home, noon | 26.4 | 3.96 | 3.66 | 7.44 | 0.07 | 0.13 | 0.77 | 1.56 | 8.20 | 1.74 | 0.74 | 4.61 | 841 | 1209 | 26 / 716 |
+| Heaven: square, noon | 36.8 | 5.81 | 6.46 | 9.20 | 1.52 | 2.24 | 4.28 | 1.58 | 8.31 | 1.23 | 2.97 | 4.10 | 1806 | 5445 | 87 / 493 |
+| Heaven: square, midnight | 24.6 | 0.04 | 3.85 | 7.12 | 1.92 | 0.27 | 3.47 | 1.70 | 8.35 | 1.85 | 3.06 | 3.31 | 1485 | 1867 | 27 / 410 |
+| Heaven: street, noon | 29.4 | 4.71 | 2.88 | 8.84 | 1.61 | 1.41 | 3.00 | 1.56 | 8.46 | 1.45 | 2.14 | 2.91 | 1417 | 3204 | 23 / 469 |
+| Heaven: street, midnight | 28.7 | 0.04 | 2.81 | 9.36 | 1.26 | 0.44 | 3.00 | 1.55 | 8.31 | 2.10 | 3.81 | 2.87 | 1672 | 3409 | 27 / 400 |
+| Heaven: inside a home, noon | 26.6 | 2.65 | 2.63 | 7.33 | 0.92 | 0.15 | 3.15 | 1.68 | 8.27 | 1.76 | 0.25 | 3.30 | 1209 | 1398 | 36 / 473 |
+| grasslands | 26.9 | 3.98 | 4.22 | 8.91 | 0.23 | 0.00 | 0.42 | 1.61 | 8.43 | 0.52 | 4.34 | 2.70 | 692 | 686 | 2 / 274 |
+| grasslands: running | 27.3 | - | - | - | - | - | - | - | - | - | - | - | 717 | 618 | 2 / 299 |
+| meadows | 26.9 | 6.86 | 4.16 | 11.01 | 0.12 | 0.00 | 0.44 | 1.65 | 8.43 | 0.58 | 1.48 | 2.38 | 731 | 1256 | 25 / 248 |
+| meadows: running | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 694 | 1147 | 16 / 248 |
+| farms | 27.6 | 3.58 | 4.71 | 9.56 | 0.23 | 0.00 | 0.54 | 1.63 | 8.24 | 0.51 | 4.53 | 2.68 | 822 | 1783 | 22 / 265 |
+| farms: running | 28.2 | - | - | - | - | - | - | - | - | - | - | - | 759 | 1462 | 22 / 265 |
+| savannahs | 25.5 | 3.35 | 3.32 | 5.53 | 0.21 | 0.00 | 0.34 | 1.53 | 8.22 | 0.47 | 5.20 | 1.84 | 701 | 1110 | 7 / 188 |
+| savannahs: running | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 671 | 1039 | 7 / 188 |
+| hills | 26.4 | 4.15 | 4.26 | 10.76 | 0.18 | 0.00 | 0.36 | 1.60 | 8.26 | 0.53 | 3.82 | 1.98 | 643 | 1389 | 12 / 197 |
+| hills: running | 25.4 | - | - | - | - | - | - | - | - | - | - | - | 543 | 673 | 4 / 197 |
+| mountains | 22.0 | 2.59 | 3.23 | 5.29 | 0.16 | 0.14 | 0.11 | 1.52 | 8.19 | 0.46 | 3.11 | 1.73 | 393 | 436 | 1 / 97 |
+| mountains: running | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 395 | 547 | 1 / 97 |
+| tundras | 29.3 | 3.46 | 4.62 | 7.99 | 0.17 | 0.00 | 3.48 | 1.66 | 8.26 | 0.46 | 4.32 | 2.40 | 787 | 5054 | 29 / 201 |
+| tundras: running | 29.5 | - | - | - | - | - | - | - | - | - | - | - | 860 | 4967 | 33 / 214 |
+| plains | 26.9 | 3.58 | 3.34 | 6.67 | 0.24 | 0.14 | 1.07 | 1.62 | 8.26 | 0.49 | 4.99 | 2.63 | 931 | 1275 | 29 / 409 |
+| plains: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 823 | 880 | 15 / 409 |
+| pine forests | 27.0 | 5.48 | 5.51 | 8.46 | 0.12 | 0.15 | 0.41 | 1.62 | 8.44 | 0.67 | 1.79 | 2.19 | 690 | 464 | 3 / 282 |
+| pine forests: running | 27.7 | - | - | - | - | - | - | - | - | - | - | - | 652 | 490 | 4 / 282 |
+| temperate autumn forests | 32.8 | 8.05 | 4.42 | 10.38 | 1.09 | 0.01 | 3.88 | 1.65 | 8.35 | 1.52 | 0.84 | 2.44 | 575 | 672 | 4 / 244 |
+| temperate autumn forests: running | 32.9 | - | - | - | - | - | - | - | - | - | - | - | 697 | 541 | 2 / 299 |
+| marshes | 26.1 | 3.87 | 2.99 | 7.65 | 0.20 | 0.00 | 0.80 | 1.59 | 8.30 | 0.52 | 4.99 | 2.12 | 788 | 1019 | 1 / 154 |
+| marshes: running | 26.0 | - | - | - | - | - | - | - | - | - | - | - | 804 | 825 | 1 / 160 |
+| wetlands | 28.7 | 7.15 | 3.29 | 7.52 | 0.14 | 0.00 | 0.57 | 1.83 | 8.19 | 1.40 | 3.10 | 2.23 | 707 | 771 | 7 / 226 |
+| wetlands: running | 27.0 | - | - | - | - | - | - | - | - | - | - | - | 701 | 853 | 6 / 226 |
+| mountains and peaks | 22.5 | 2.85 | 3.45 | 6.83 | 0.08 | 0.01 | 0.17 | 1.62 | 8.26 | 1.49 | 1.06 | 1.90 | 448 | 1025 | 3 / 98 |
+| mountains and peaks: running | 22.3 | - | - | - | - | - | - | - | - | - | - | - | 384 | 659 | 2 / 98 |
+| volcanoes | 22.3 | 3.05 | 2.69 | 5.89 | 0.08 | 0.00 | 2.21 | 1.57 | 8.08 | 0.48 | 0.60 | 2.64 | 591 | 749 | 10 / 658 |
+| volcanoes: running | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 610 | 707 | 11 / 668 |
+| coastal regions | 27.0 | 3.89 | 3.72 | 6.28 | 0.27 | 0.00 | 0.23 | 1.65 | 8.19 | 0.47 | 5.72 | 2.04 | 747 | 2965 | 33 / 130 |
+| coastal regions: running | 26.4 | - | - | - | - | - | - | - | - | - | - | - | 721 | 3096 | 37 / 130 |
+| arctic regions | 28.1 | 2.90 | 2.36 | 5.80 | 0.19 | 0.00 | 6.03 | 1.57 | 8.30 | 0.54 | 4.55 | 1.76 | 573 | 892 | 1 / 174 |
+| arctic regions: running | 28.7 | - | - | - | - | - | - | - | - | - | - | - | 600 | 2589 | 5 / 174 |
+| canyons | 24.5 | 2.86 | 3.40 | 5.28 | 0.18 | 0.15 | 0.84 | 1.52 | 8.22 | 0.48 | 3.50 | 2.40 | 897 | 1623 | 30 / 428 |
+| canyons: running | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 864 | 1394 | 29 / 428 |
+| mesas | 25.0 | 2.85 | 3.13 | 7.17 | 0.19 | 0.00 | 0.78 | 1.62 | 8.22 | 0.48 | 4.38 | 2.16 | 722 | 1112 | 16 / 360 |
+| mesas: running | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 658 | 1004 | 15 / 388 |
+| canyon networks | 20.5 | 2.40 | 3.02 | 5.07 | 0.11 | 0.15 | 0.49 | 1.55 | 8.20 | 0.52 | 1.31 | 1.87 | 575 | 483 | 1 / 277 |
+| cold steppes | 25.9 | 3.83 | 3.34 | 7.21 | 0.18 | 0.00 | 0.90 | 1.61 | 8.42 | 0.51 | 4.36 | 2.12 | 628 | 684 | 1 / 194 |
+| cold steppes: running | 26.1 | - | - | - | - | - | - | - | - | - | - | - | 678 | 1416 | 9 / 194 |
+| highland moorland | 25.7 | 3.35 | 3.26 | 8.62 | 0.23 | 0.00 | 1.73 | 1.55 | 8.37 | 0.50 | 3.78 | 2.24 | 678 | 1724 | 6 / 233 |
+| highland moorland: running | 26.3 | - | - | - | - | - | - | - | - | - | - | - | 676 | 1533 | 5 / 244 |
+| boreal pine forest | 28.2 | 6.43 | 4.68 | 8.82 | 0.13 | 0.12 | 1.56 | 1.74 | 8.50 | 0.52 | 2.27 | 2.11 | 660 | 534 | 2 / 299 |
+| boreal pine forest: running | 28.7 | - | - | - | - | - | - | - | - | - | - | - | 656 | 652 | 4 / 299 |
+| temperate aspen | 24.9 | 4.70 | 3.63 | 7.23 | 0.22 | 0.13 | 0.39 | 1.63 | 8.27 | 0.51 | 2.47 | 2.54 | 650 | 791 | 18 / 234 |
+| temperate aspen: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 612 | 697 | 14 / 234 |
+| volcanic tundra | 27.8 | 2.82 | 3.27 | 4.82 | 0.19 | 0.17 | 3.38 | 1.67 | 8.21 | 0.45 | 4.61 | 2.30 | 830 | 4343 | 26 / 280 |
+| volcanic tundra: running | 27.3 | - | - | - | - | - | - | - | - | - | - | - | 719 | 3295 | 18 / 280 |
+| burned plain | 25.2 | 2.76 | 3.04 | 5.29 | 0.20 | 0.15 | 0.39 | 1.50 | 8.20 | 0.43 | 5.55 | 1.91 | 650 | 908 | 3 / 210 |
+| burned plain: running | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 616 | 828 | 6 / 210 |
+| geothermal caldera | 29.3 | 2.59 | 4.05 | 5.88 | 0.26 | 0.13 | 3.85 | 1.52 | 8.23 | 0.47 | 5.38 | 2.00 | 769 | 6088 | 18 / 287 |
+| geothermal caldera: running | 30.3 | - | - | - | - | - | - | - | - | - | - | - | 844 | 7557 | 24 / 302 |
+| glacial | 35.9 | 8.22 | 6.33 | 11.80 | 0.18 | 0.17 | 2.08 | 1.67 | 8.21 | 1.47 | 1.56 | 6.62 | 1550 | 7690 | 111 / 713 |
+| glacial: running | 35.3 | - | - | - | - | - | - | - | - | - | - | - | 1885 | 6525 | 102 / 707 |
+| taigas | 27.5 | 5.80 | 4.34 | 8.09 | 0.13 | 0.07 | 1.55 | 1.63 | 8.59 | 0.49 | 1.76 | 2.05 | 597 | 1077 | 5 / 183 |
+| taigas: running | 28.7 | - | - | - | - | - | - | - | - | - | - | - | 619 | 1201 | 5 / 203 |
+| rocky coastal | 20.5 | 2.68 | 3.67 | 5.55 | 0.09 | 0.00 | 0.24 | 1.51 | 8.20 | 0.50 | 0.64 | 1.92 | 446 | 1096 | 7 / 203 |
+| rocky coastal: running | 20.9 | - | - | - | - | - | - | - | - | - | - | - | 435 | 1060 | 7 / 203 |
+| mistward_castle: first hall | 21.0 | 0.02 | 2.18 | 7.88 | 0.05 | 0.28 | 0.16 | 1.78 | 8.29 | 3.87 | 0.22 | 2.62 | 378 | 112 | 4 / 31 |
+| heaven_fortress: first hall | 21.1 | 0.02 | 1.99 | 8.56 | 0.05 | 0.28 | 0.27 | 1.70 | 8.49 | 3.16 | 0.22 | 2.21 | 242 | 105 | 3 / 31 |
+
+### 1920x1080 (Development, crowd Medium)
+
+Measured 2026-12-09 02:08 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_dev_1920x1080.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 28.3 | 40.4 | 44.6 | 30.0 | 33.6 | 19.1 | 33.6 | 425 | 0.0, -0.1 | farms |
+| Brokenspire: square, midnight | 35.0 | 29.9 | 31.3 | 19.5 | 28.6 | 12.8 | 26.7 | 525 | 0.0, -0.1 | farms |
+| Brokenspire: street, noon | 29.9 | 37.3 | 38.7 | 18.3 | 33.4 | 10.8 | 32.0 | 449 | 0.0, -0.2 | farms |
+| Brokenspire: street, midnight | 36.5 | 28.6 | 29.2 | 15.3 | 27.4 | 9.7 | 26.0 | 548 | 0.0, -0.2 | farms |
+| Brokenspire: inside a home, noon | 37.3 | 30.5 | 35.0 | 21.5 | 26.0 | 12.2 | 25.4 | 560 | 0.0, -0.0 | farms |
+| Ashenreach: square, noon | 28.6 | 40.1 | 47.2 | 27.2 | 34.4 | 17.9 | 33.1 | 430 | 35.0, -0.1 | burned plain |
+| Ashenreach: square, midnight | 28.9 | 36.2 | 37.3 | 24.8 | 34.6 | 16.5 | 33.1 | 434 | 35.0, -0.0 | burned plain |
+| Ashenreach: street, noon | 32.6 | 34.0 | 35.6 | 20.3 | 30.6 | 12.3 | 29.2 | 489 | 35.0, -0.2 | burned plain |
+| Ashenreach: street, midnight | 37.3 | 28.2 | 29.1 | 17.2 | 26.8 | 11.1 | 25.4 | 560 | 35.0, -0.2 | burned plain |
+| Ashenreach: inside a home, noon | 34.7 | 33.0 | 41.9 | 25.8 | 13.3 | 13.8 | 24.6 | 521 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 27.2 | 40.5 | 42.4 | 21.6 | 36.8 | 14.8 | 35.4 | 408 | 99.0, -0.0 | coastal regions |
+| Graymourne: square, midnight | 33.0 | 32.1 | 33.5 | 17.7 | 30.3 | 13.0 | 29.0 | 495 | 99.0, -0.0 | coastal regions |
+| Graymourne: street, noon | 33.1 | 33.6 | 34.6 | 13.6 | 30.2 | 9.7 | 28.8 | 497 | 98.9, -0.0 | coastal regions |
+| Graymourne: street, midnight | 38.8 | 27.2 | 27.8 | 11.4 | 25.7 | 9.1 | 24.3 | 583 | 98.9, -0.0 | coastal regions |
+| Graymourne: inside a home, noon | 35.3 | 31.8 | 32.7 | 16.8 | 28.3 | 11.6 | 27.0 | 531 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 27.6 | 40.2 | 41.5 | 28.2 | 36.0 | 19.3 | 34.9 | 415 | 27.5, 37.6 | mountains |
+| Vel Morrath: square, midnight | 34.6 | 33.4 | 37.6 | 23.6 | 25.9 | 16.9 | 27.5 | 519 | 27.5, 37.6 | mountains |
+| Vel Morrath: street, noon | 32.5 | 33.6 | 35.0 | 19.4 | 30.6 | 11.4 | 29.3 | 489 | 27.5, 37.7 | mountains |
+| Vel Morrath: street, midnight | 36.8 | 28.8 | 29.9 | 17.4 | 27.1 | 11.1 | 25.7 | 553 | 27.5, 37.7 | mountains |
+| Vel Morrath: inside a home, noon | 36.2 | 30.6 | 35.2 | 21.8 | 27.2 | 14.8 | 26.2 | 543 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 25.6 | 44.3 | 48.2 | 33.5 | 35.4 | 20.3 | 37.4 | 384 | 76.3, -35.0 | glacial |
+| Kethrys Spire: square, midnight | 32.9 | 33.5 | 35.0 | 26.4 | 26.2 | 15.6 | 27.9 | 495 | 76.3, -35.0 | glacial |
+| Kethrys Spire: street, noon | 32.1 | 34.7 | 42.8 | 23.6 | 30.5 | 12.8 | 29.7 | 481 | 76.3, -35.1 | glacial |
+| Kethrys Spire: street, midnight | 38.2 | 27.7 | 28.7 | 19.3 | 26.2 | 11.6 | 24.8 | 573 | 76.3, -35.1 | glacial |
+| Kethrys Spire: inside a home, noon | 36.3 | 31.6 | 38.6 | 24.4 | 21.6 | 12.7 | 25.8 | 546 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 27.0 | 41.6 | 45.1 | 31.4 | 34.4 | 18.0 | 35.0 | 406 | 57.1, -55.5 | volcanoes |
+| Heaven: square, midnight | 31.8 | 35.2 | 36.8 | 27.7 | 25.0 | 14.1 | 29.6 | 477 | 57.1, -55.5 | volcanoes |
+| Heaven: street, noon | 32.1 | 34.3 | 39.9 | 26.9 | 28.1 | 13.7 | 29.6 | 482 | 57.1, -55.6 | volcanoes |
+| Heaven: street, midnight | 34.1 | 32.5 | 34.3 | 25.7 | 18.2 | 11.7 | 27.6 | 512 | 57.1, -55.6 | volcanoes |
+| Heaven: inside a home, noon | 32.8 | 34.1 | 36.5 | 26.8 | 17.5 | 12.5 | 27.2 | 492 | 57.1, -55.5 | volcanoes |
+| grasslands | 35.4 | 29.5 | 30.1 | 12.0 | 28.2 | 8.3 | 27.0 | 532 | 4.5, -0.4 | grasslands |
+| grasslands: running | 35.0 | 30.2 | 31.2 | 13.1 | 28.4 | 8.3 | 27.4 | 1052 | 4.4, -0.3 (106 m run) | grasslands |
+| meadows | 35.3 | 30.0 | 30.8 | 11.9 | 28.3 | 7.9 | 27.0 | 530 | 6.4, 5.9 | meadows |
+| meadows: running | 38.5 | 28.3 | 29.2 | 11.9 | 25.9 | 7.8 | 24.7 | 1156 | 6.4, 6.0 (104 m run) | meadows |
+| farms | 34.7 | 30.1 | 30.6 | 12.4 | 28.8 | 8.2 | 27.5 | 521 | 1.5, -1.2 | farms |
+| farms: running | 34.1 | 31.1 | 32.3 | 12.5 | 29.3 | 8.4 | 28.1 | 1025 | 1.6, -1.1 (106 m run) | farms |
+| savannahs | 37.5 | 28.5 | 29.3 | 10.0 | 26.6 | 7.7 | 25.5 | 564 | -6.8, -17.3 | savannahs |
+| savannahs: running | 37.2 | 29.2 | 31.0 | 10.4 | 26.9 | 7.8 | 25.6 | 1117 | -6.6, -17.3 (105 m run) | savannahs |
+| hills | 36.2 | 29.1 | 29.9 | 11.2 | 27.6 | 8.0 | 26.5 | 543 | -9.7, 5.3 | hills |
+| hills: running | 37.6 | 29.2 | 29.9 | 11.6 | 26.6 | 7.9 | 25.5 | 1128 | -9.7, 5.3 (22 m run) | hills |
+| mountains | 43.2 | 24.9 | 25.8 | 6.0 | 23.1 | 6.4 | 22.0 | 648 | 10.5, 0.4 | mountains |
+| mountains: running | 40.6 | 26.8 | 27.8 | 6.1 | 24.6 | 6.6 | 23.5 | 1217 | 10.5, 0.5 (104 m run) | mountains |
+| tundras | 31.4 | 34.6 | 36.3 | 31.8 | 12.9 | 12.5 | 30.0 | 471 | 59.3, -10.2 | tundras |
+| tundras: running | 29.4 | 37.0 | 46.6 | 33.9 | 13.0 | 13.2 | 29.5 | 882 | 59.4, -10.2 (105 m run) | tundras |
+| plains | 34.6 | 30.5 | 31.6 | 21.0 | 28.9 | 11.6 | 27.5 | 520 | 0.7, -8.0 | plains |
+| plains: running | 39.8 | 29.5 | 31.7 | 23.1 | 15.8 | 11.4 | 23.1 | 1194 | 0.7, -7.9 (59 m run) | plains |
+| pine forests | 35.6 | 29.7 | 30.6 | 13.5 | 28.1 | 8.4 | 26.9 | 535 | 31.2, -16.9 | pine forests |
+| pine forests: running | 34.7 | 31.0 | 32.0 | 14.0 | 28.8 | 8.8 | 27.6 | 1041 | 31.3, -17.0 (106 m run) | pine forests |
+| temperate autumn forests | 28.6 | 41.6 | 43.0 | 17.1 | 35.0 | 11.6 | 33.5 | 430 | 13.3, -38.6 | temperate autumn forests |
+| temperate autumn forests: running | 28.6 | 42.2 | 45.2 | 19.4 | 34.5 | 12.4 | 33.6 | 857 | 13.3, -38.6 (105 m run) | temperate autumn forests |
+| marshes | 36.8 | 28.7 | 29.5 | 11.3 | 27.1 | 8.8 | 25.8 | 553 | 24.6, 13.0 | marshes |
+| marshes: running | 36.9 | 28.8 | 29.9 | 11.9 | 27.1 | 8.9 | 25.7 | 1107 | 24.7, 13.0 (90 m run) | marshes |
+| wetlands | 33.6 | 32.5 | 33.1 | 13.2 | 29.8 | 8.7 | 28.6 | 504 | 20.7, 18.4 | wetlands |
+| wetlands: running | 35.7 | 31.6 | 33.0 | 13.2 | 28.0 | 9.1 | 26.8 | 1073 | 20.7, 18.5 (90 m run) | wetlands |
+| mountains and peaks | 42.3 | 25.0 | 25.7 | 5.8 | 23.7 | 6.8 | 22.5 | 634 | -15.1, -17.9 | mountains and peaks |
+| mountains and peaks: running | 42.6 | 25.4 | 26.9 | 6.2 | 23.5 | 6.8 | 22.2 | 1278 | -15.1, -17.8 (71 m run) | mountains and peaks |
+| volcanoes | 15.4 | 68.7 | 70.1 | 65.0 | 30.1 | 17.3 | 23.4 | 300 | 61.6, -55.5 | volcanoes |
+| volcanoes: running | 14.8 | 74.6 | 86.6 | 67.4 | 29.8 | 17.9 | 23.8 | 445 | 61.5, -55.4 (105 m run) | volcanoes |
+| coastal regions | 35.9 | 29.9 | 31.0 | 8.8 | 27.9 | 7.7 | 26.6 | 539 | -30.8, -1.3 | coastal regions |
+| coastal regions: running | 36.7 | 29.3 | 30.8 | 8.7 | 27.2 | 7.5 | 26.0 | 1102 | -30.7, -1.2 (106 m run) | coastal regions |
+| arctic regions | 34.5 | 30.4 | 30.9 | 10.4 | 29.0 | 9.7 | 27.9 | 518 | 84.0, 19.0 | arctic regions |
+| arctic regions: running | 33.8 | 31.3 | 32.2 | 10.2 | 29.6 | 9.7 | 28.5 | 1015 | 83.9, 19.1 (105 m run) | arctic regions |
+| canyons | 39.0 | 27.5 | 28.1 | 19.1 | 25.7 | 10.1 | 24.4 | 585 | -8.0, -8.7 | canyons |
+| canyons: running | 38.7 | 27.8 | 29.2 | 20.2 | 25.1 | 10.1 | 24.6 | 1161 | -8.1, -8.8 (105 m run) | canyons |
+| mesas | 38.1 | 28.1 | 29.1 | 18.4 | 26.2 | 9.8 | 25.0 | 573 | -16.4, 4.6 | mesas |
+| mesas: running | 37.6 | 29.2 | 34.1 | 20.0 | 25.9 | 10.5 | 25.2 | 1129 | -16.3, 4.6 (104 m run) | mesas |
+| canyon networks | 45.5 | 23.5 | 24.7 | 16.9 | 22.0 | 8.5 | 20.8 | 682 | -13.0, -2.9 | canyon networks |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | |
+| cold steppes | 36.8 | 28.7 | 29.6 | 12.6 | 27.2 | 9.5 | 25.9 | 552 | 39.8, 34.8 | cold steppes |
+| cold steppes: running | 36.5 | 29.0 | 29.9 | 12.8 | 27.4 | 9.5 | 26.1 | 1095 | 39.9, 34.7 (105 m run) | cold steppes |
+| highland moorland | 37.0 | 28.3 | 28.9 | 16.2 | 27.0 | 10.8 | 25.6 | 556 | 26.6, 19.2 | highland moorland |
+| highland moorland: running | 36.2 | 29.3 | 33.4 | 17.5 | 27.4 | 11.1 | 26.1 | 1086 | 26.7, 19.3 (105 m run) | highland moorland |
+| boreal pine forest | 33.8 | 31.2 | 32.3 | 17.8 | 29.6 | 9.4 | 28.2 | 508 | 52.6, -23.5 | boreal pine forest |
+| boreal pine forest: running | 33.4 | 31.6 | 32.8 | 18.0 | 29.9 | 9.4 | 28.6 | 1002 | 52.5, -23.5 (105 m run) | boreal pine forest |
+| temperate aspen | 38.4 | 28.1 | 29.3 | 11.8 | 26.0 | 9.0 | 24.8 | 577 | 31.2, -10.3 | temperate aspen |
+| temperate aspen: running | 38.2 | 28.5 | 29.7 | 11.9 | 26.2 | 8.6 | 25.0 | 1145 | 31.3, -10.2 (105 m run) | temperate aspen |
+| volcanic tundra | 32.0 | 34.3 | 35.4 | 31.2 | 11.8 | 12.6 | 27.6 | 480 | 61.5, -0.8 | volcanic tundra |
+| volcanic tundra: running | 32.1 | 34.2 | 35.9 | 31.1 | 12.0 | 12.5 | 27.1 | 962 | 61.6, -0.8 (101 m run) | volcanic tundra |
+| burned plain | 38.0 | 27.7 | 28.6 | 11.6 | 26.3 | 9.3 | 25.1 | 571 | 37.5, 0.0 | burned plain |
+| burned plain: running | 37.9 | 28.3 | 29.2 | 11.7 | 26.4 | 8.8 | 25.2 | 1137 | 37.5, 0.1 (106 m run) | burned plain |
+| geothermal caldera | 32.9 | 31.9 | 32.9 | 15.0 | 30.4 | 10.6 | 29.2 | 494 | 27.8, -43.8 | geothermal caldera |
+| geothermal caldera: running | 31.8 | 34.2 | 35.9 | 16.5 | 31.3 | 11.4 | 30.2 | 954 | 27.9, -43.8 (105 m run) | geothermal caldera |
+| glacial | 27.0 | 41.0 | 48.9 | 31.5 | 35.6 | 18.6 | 35.0 | 406 | 76.3, -35.0 | glacial |
+| glacial: running | 28.3 | 42.4 | 49.4 | 31.0 | 30.7 | 17.2 | 33.1 | 849 | 76.3, -35.1 (23 m run) | glacial |
+| taigas | 34.7 | 30.5 | 31.4 | 15.7 | 28.8 | 9.4 | 27.5 | 520 | 67.6, 20.8 | taigas |
+| taigas: running | 33.4 | 32.3 | 34.5 | 17.4 | 29.7 | 9.9 | 28.6 | 1003 | 67.7, 20.9 (105 m run) | taigas |
+| rocky coastal | 46.3 | 23.2 | 24.7 | 9.6 | 21.6 | 7.8 | 20.4 | 694 | -22.9, -13.1 | rocky coastal |
+| rocky coastal: running | 45.3 | 24.0 | 25.4 | 9.6 | 22.1 | 7.8 | 20.8 | 1360 | -22.8, -13.1 (105 m run) | rocky coastal |
+| mistward_castle: first hall | 45.3 | 23.9 | 25.7 | 8.6 | 22.1 | 8.3 | 20.9 | 681 | 0.0, 0.0 | - |
+| heaven_fortress: first hall | 45.6 | 23.0 | 23.6 | 4.6 | 21.9 | 6.1 | 21.1 | 684 | 0.0, 0.0 | - |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.0 | 33.6 | 19.1 | 33.6 | 62 | 41 | 90 | 16 | 33 | 66 | 9.69 | 6 | 89 | 82-94 | 4 |
+| Brokenspire: square, midnight | 19.5 | 28.6 | 12.8 | 26.7 | 56 | 30 | 81 | 16 | 29 | 57 | 6.59 | 8 | 62 | 47-77 | 9 |
+| Brokenspire: street, noon | 18.3 | 33.4 | 10.8 | 32.0 | 49 | 32 | 63 | 16 | 25 | 50 | 5.49 | 9 | 55 | 42-72 | 9 |
+| Brokenspire: street, midnight | 15.3 | 27.4 | 9.7 | 26.0 | 53 | 32 | 71 | 16 | 24 | 48 | 5.48 | 10 | 53 | 39-68 | 9 |
+| Brokenspire: inside a home, noon | 21.5 | 26.0 | 12.2 | 25.4 | 66 | 44 | 81 | 16 | 33 | 63 | 7.22 | 9 | 68 | 55-81 | 8 |
+| Ashenreach: square, noon | 27.2 | 34.4 | 17.9 | 33.1 | 67 | 39 | 84 | 16 | 32 | 62 | 7.21 | 9 | 70 | 60-81 | 7 |
+| Ashenreach: square, midnight | 24.8 | 34.6 | 16.5 | 33.1 | 60 | 28 | 75 | 17 | 28 | 60 | 6.49 | 9 | 63 | 50-78 | 8 |
+| Ashenreach: street, noon | 20.3 | 30.6 | 12.3 | 29.2 | 60 | 35 | 69 | 17 | 25 | 55 | 6.03 | 10 | 60 | 47-76 | 9 |
+| Ashenreach: street, midnight | 17.2 | 26.8 | 11.1 | 25.4 | 61 | 35 | 79 | 17 | 24 | 53 | 5.98 | 10 | 58 | 43-78 | 10 |
+| Ashenreach: inside a home, noon | 25.7 | 13.3 | 13.7 | 24.6 | 72 | 45 | 84 | 17 | 33 | 71 | 7.67 | 9 | 73 | 59-88 | 8 |
+| Graymourne: square, noon | 21.5 | 36.8 | 14.8 | 35.4 | 43 | 28 | 70 | 17 | 26 | 53 | 5.93 | 7 | 55 | 41-73 | 9 |
+| Graymourne: square, midnight | 17.7 | 30.3 | 13.0 | 29.0 | 44 | 29 | 77 | 17 | 26 | 50 | 6.07 | 7 | 61 | 48-78 | 9 |
+| Graymourne: street, noon | 13.6 | 30.2 | 9.7 | 28.8 | 40 | 32 | 64 | 17 | 23 | 48 | 5.35 | 8 | 52 | 41-67 | 8 |
+| Graymourne: street, midnight | 11.4 | 25.7 | 9.1 | 24.3 | 41 | 32 | 69 | 17 | 22 | 42 | 5.23 | 8 | 51 | 39-71 | 9 |
+| Graymourne: inside a home, noon | 16.8 | 28.3 | 11.6 | 27.0 | 48 | 34 | 83 | 17 | 27 | 54 | 6.44 | 7 | 60 | 47-77 | 9 |
+| Vel Morrath: square, noon | 28.2 | 36.0 | 19.3 | 34.9 | 60 | 33 | 89 | 17 | 31 | 63 | 7.17 | 8 | 71 | 58-85 | 8 |
+| Vel Morrath: square, midnight | 23.6 | 25.9 | 16.9 | 27.5 | 62 | 37 | 95 | 17 | 33 | 64 | 7.68 | 8 | 72 | 63-88 | 7 |
+| Vel Morrath: street, noon | 19.4 | 30.7 | 11.4 | 29.3 | 51 | 34 | 65 | 17 | 25 | 54 | 5.91 | 9 | 57 | 42-72 | 10 |
+| Vel Morrath: street, midnight | 17.4 | 27.1 | 11.1 | 25.7 | 51 | 33 | 78 | 17 | 26 | 54 | 6.11 | 8 | 59 | 44-76 | 9 |
+| Vel Morrath: inside a home, noon | 21.8 | 27.2 | 14.8 | 26.3 | 60 | 41 | 92 | 17 | 30 | 65 | 7.24 | 8 | 71 | 60-85 | 7 |
+| Kethrys Spire: square, noon | 33.5 | 35.4 | 20.3 | 37.4 | 63 | 37 | 89 | 17 | 34 | 70 | 7.76 | 8 | 79 | 70-89 | 6 |
+| Kethrys Spire: square, midnight | 26.4 | 26.2 | 15.6 | 27.9 | 63 | 41 | 86 | 17 | 35 | 71 | 7.96 | 8 | 78 | 69-87 | 6 |
+| Kethrys Spire: street, noon | 23.6 | 30.5 | 12.8 | 29.7 | 57 | 39 | 71 | 17 | 28 | 60 | 6.43 | 9 | 64 | 49-82 | 9 |
+| Kethrys Spire: street, midnight | 19.3 | 26.2 | 11.6 | 24.8 | 58 | 36 | 80 | 17 | 29 | 59 | 6.70 | 9 | 65 | 53-80 | 7 |
+| Kethrys Spire: inside a home, noon | 24.4 | 21.6 | 12.7 | 25.8 | 72 | 47 | 89 | 17 | 34 | 72 | 7.91 | 9 | 78 | 68-87 | 6 |
+| Heaven: square, noon | 31.4 | 34.4 | 18.0 | 35.0 | 56 | 32 | 86 | 18 | 34 | 66 | 7.94 | 7 | 76 | 65-87 | 7 |
+| Heaven: square, midnight | 27.7 | 25.0 | 14.1 | 29.6 | 56 | 30 | 80 | 19 | 31 | 67 | 7.71 | 7 | 74 | 62-85 | 7 |
+| Heaven: street, noon | 26.9 | 28.1 | 13.7 | 29.6 | 49 | 39 | 88 | 19 | 33 | 70 | 8.16 | 6 | 76 | 66-89 | 6 |
+| Heaven: street, midnight | 25.7 | 18.2 | 11.7 | 27.6 | 55 | 36 | 70 | 19 | 30 | 67 | 7.39 | 7 | 70 | 56-83 | 8 |
+| Heaven: inside a home, noon | 26.8 | 17.5 | 12.5 | 27.2 | 55 | 40 | 71 | 19 | 32 | 72 | 7.70 | 7 | 74 | 62-86 | 7 |
+| grasslands | 12.0 | 28.2 | 8.3 | 27.0 | 39 | 28 | 58 | 19 | 11 | 34 | 3.40 | 12 | 36 | 24-57 | 10 |
+| grasslands: running | 13.1 | 28.4 | 8.3 | 27.4 | 43 | 29 | 59 | 19 | 12 | 35 | 3.62 | 12 | 38 | 23-57 | 10 |
+| meadows | 11.9 | 28.3 | 7.9 | 27.0 | 41 | 28 | 54 | 19 | 11 | 34 | 3.45 | 12 | 35 | 23-59 | 11 |
+| meadows: running | 11.9 | 25.9 | 7.8 | 24.7 | 43 | 31 | 64 | 19 | 12 | 39 | 3.77 | 11 | 39 | 26-58 | 10 |
+| farms | 12.4 | 28.8 | 8.2 | 27.5 | 40 | 27 | 59 | 19 | 11 | 33 | 3.35 | 12 | 36 | 24-52 | 9 |
+| farms: running | 12.5 | 29.3 | 8.4 | 28.1 | 42 | 26 | 60 | 19 | 11 | 34 | 3.47 | 12 | 35 | 21-57 | 10 |
+| savannahs | 10.0 | 26.6 | 7.7 | 25.5 | 37 | 28 | 61 | 19 | 9 | 30 | 3.01 | 12 | 32 | 19-48 | 10 |
+| savannahs: running | 10.4 | 26.9 | 7.8 | 25.6 | 37 | 30 | 61 | 19 | 9 | 31 | 3.71 | 10 | 38 | 23-54 | 10 |
+| hills | 11.2 | 27.6 | 8.0 | 26.5 | 38 | 28 | 59 | 19 | 9 | 28 | 3.09 | 12 | 38 | 23-57 | 11 |
+| hills: running | 11.6 | 26.6 | 7.9 | 25.5 | 41 | 31 | 61 | 19 | 11 | 33 | 3.41 | 12 | 44 | 28-65 | 12 |
+| mountains | 6.0 | 23.2 | 6.4 | 22.0 | 22 | 32 | 65 | 19 | 11 | 33 | 3.31 | 7 | 40 | 26-61 | 12 |
+| mountains: running | 6.1 | 24.7 | 6.6 | 23.5 | 23 | 31 | 59 | 19 | 9 | 29 | 3.01 | 8 | 41 | 26-61 | 12 |
+| tundras | 31.8 | 12.9 | 12.5 | 30.0 | 58 | 32 | 74 | 19 | 31 | 74 | 7.50 | 8 | 77 | 62-89 | 8 |
+| tundras: running | 33.9 | 13.0 | 13.2 | 29.5 | 59 | 30 | 69 | 19 | 32 | 74 | 7.66 | 8 | 77 | 64-88 | 8 |
+| plains | 21.0 | 28.9 | 11.6 | 27.5 | 67 | 34 | 74 | 19 | 13 | 42 | 4.35 | 15 | 52 | 34-72 | 12 |
+| plains: running | 23.1 | 15.8 | 11.4 | 23.1 | 83 | 40 | 84 | 19 | 15 | 49 | 5.13 | 16 | 58 | 43-76 | 11 |
+| pine forests | 13.5 | 28.1 | 8.4 | 26.9 | 45 | 31 | 64 | 19 | 11 | 34 | 3.53 | 13 | 45 | 26-67 | 13 |
+| pine forests: running | 14.0 | 28.8 | 8.8 | 27.6 | 46 | 32 | 64 | 19 | 11 | 33 | 3.68 | 12 | 46 | 28-66 | 13 |
+| temperate autumn forests | 17.2 | 34.9 | 11.5 | 33.5 | 43 | 27 | 61 | 19 | 12 | 33 | 3.79 | 11 | 45 | 29-63 | 13 |
+| temperate autumn forests: running | 19.4 | 34.5 | 12.4 | 33.6 | 47 | 28 | 66 | 19 | 13 | 36 | 3.99 | 12 | 48 | 33-67 | 12 |
+| marshes | 11.3 | 27.1 | 8.8 | 25.8 | 36 | 29 | 67 | 19 | 13 | 38 | 3.94 | 9 | 47 | 31-68 | 12 |
+| marshes: running | 11.9 | 27.1 | 8.9 | 25.7 | 36 | 30 | 65 | 19 | 14 | 39 | 4.09 | 9 | 49 | 34-67 | 11 |
+| wetlands | 13.2 | 29.8 | 8.7 | 28.6 | 37 | 28 | 59 | 19 | 14 | 40 | 3.99 | 9 | 49 | 36-67 | 11 |
+| wetlands: running | 13.2 | 28.0 | 9.1 | 26.8 | 41 | 30 | 67 | 19 | 14 | 39 | 4.05 | 10 | 48 | 33-65 | 11 |
+| mountains and peaks | 5.8 | 23.7 | 6.8 | 22.5 | 22 | 33 | 61 | 19 | 10 | 29 | 3.05 | 7 | 40 | 25-66 | 12 |
+| mountains and peaks: running | 6.2 | 23.5 | 6.7 | 22.2 | 24 | 34 | 66 | 19 | 11 | 31 | 3.37 | 7 | 43 | 29-63 | 12 |
+| volcanoes | 65.0 | 30.1 | 17.3 | 23.4 | 39 | 19 | 44 | 19 | 39 | 82 | 8.42 | 5 | 87 | 76-93 | 5 |
+| volcanoes: running | 67.4 | 29.8 | 17.9 | 23.8 | 40 | 19 | 42 | 19 | 38 | 81 | 8.33 | 5 | 87 | 79-94 | 5 |
+| coastal regions | 8.8 | 27.9 | 7.7 | 26.6 | 29 | 29 | 58 | 19 | 10 | 31 | 3.06 | 9 | 49 | 34-66 | 12 |
+| coastal regions: running | 8.7 | 27.2 | 7.5 | 26.0 | 30 | 30 | 60 | 19 | 10 | 31 | 3.23 | 9 | 48 | 29-66 | 14 |
+| arctic regions | 10.4 | 29.0 | 9.7 | 27.9 | 33 | 28 | 61 | 19 | 9 | 31 | 2.92 | 11 | 45 | 26-64 | 14 |
+| arctic regions: running | 10.2 | 29.6 | 9.6 | 28.5 | 33 | 27 | 57 | 19 | 8 | 28 | 2.78 | 12 | 39 | 23-61 | 14 |
+| canyons | 19.1 | 25.7 | 10.1 | 24.4 | 68 | 35 | 78 | 19 | 12 | 40 | 4.25 | 16 | 49 | 31-70 | 12 |
+| canyons: running | 20.2 | 25.1 | 10.1 | 24.6 | 71 | 37 | 77 | 19 | 12 | 40 | 4.30 | 17 | 52 | 33-68 | 12 |
+| mesas | 18.4 | 26.2 | 9.7 | 25.0 | 65 | 35 | 74 | 19 | 12 | 40 | 4.12 | 16 | 48 | 30-70 | 13 |
+| mesas: running | 20.0 | 25.9 | 10.5 | 25.2 | 69 | 36 | 74 | 19 | 12 | 41 | 4.51 | 15 | 53 | 36-71 | 12 |
+| canyon networks | 16.9 | 22.0 | 8.5 | 20.8 | 67 | 39 | 79 | 19 | 12 | 40 | 4.26 | 16 | 52 | 34-72 | 12 |
+| cold steppes | 12.6 | 27.2 | 9.5 | 25.9 | 40 | 29 | 64 | 19 | 14 | 40 | 4.11 | 10 | 50 | 35-64 | 11 |
+| cold steppes: running | 12.8 | 27.4 | 9.5 | 26.1 | 41 | 29 | 63 | 19 | 15 | 40 | 4.21 | 10 | 49 | 35-66 | 11 |
+| highland moorland | 16.2 | 27.0 | 10.8 | 25.6 | 49 | 32 | 71 | 19 | 17 | 44 | 4.88 | 10 | 55 | 40-70 | 11 |
+| highland moorland: running | 17.5 | 27.4 | 11.1 | 26.1 | 51 | 33 | 73 | 19 | 18 | 47 | 4.97 | 10 | 56 | 41-71 | 11 |
+| boreal pine forest | 17.8 | 29.6 | 9.4 | 28.2 | 48 | 30 | 70 | 19 | 18 | 46 | 4.99 | 10 | 57 | 42-72 | 10 |
+| boreal pine forest: running | 18.0 | 29.9 | 9.4 | 28.6 | 47 | 29 | 65 | 19 | 18 | 46 | 4.83 | 10 | 55 | 41-71 | 11 |
+| temperate aspen | 11.8 | 26.0 | 9.0 | 24.8 | 44 | 33 | 69 | 19 | 12 | 35 | 3.73 | 12 | 47 | 30-67 | 12 |
+| temperate aspen: running | 11.9 | 26.2 | 8.6 | 25.0 | 43 | 33 | 72 | 19 | 12 | 39 | 4.27 | 10 | 50 | 34-67 | 12 |
+| volcanic tundra | 31.2 | 11.9 | 12.6 | 27.6 | 63 | 34 | 70 | 19 | 30 | 71 | 7.41 | 9 | 77 | 65-90 | 8 |
+| volcanic tundra: running | 31.1 | 12.0 | 12.5 | 27.1 | 61 | 31 | 75 | 19 | 31 | 73 | 7.64 | 8 | 78 | 68-88 | 6 |
+| burned plain | 11.6 | 26.3 | 9.3 | 25.1 | 41 | 31 | 68 | 19 | 10 | 35 | 3.40 | 12 | 44 | 27-69 | 13 |
+| burned plain: running | 11.7 | 26.4 | 8.8 | 25.2 | 42 | 31 | 66 | 19 | 10 | 34 | 3.43 | 12 | 44 | 27-63 | 13 |
+| geothermal caldera | 15.0 | 30.4 | 10.6 | 29.3 | 42 | 27 | 62 | 19 | 13 | 37 | 3.77 | 11 | 46 | 29-63 | 12 |
+| geothermal caldera: running | 16.5 | 31.3 | 11.4 | 30.2 | 45 | 28 | 67 | 19 | 13 | 37 | 4.23 | 11 | 49 | 33-69 | 12 |
+| glacial | 31.5 | 35.6 | 18.6 | 35.0 | 60 | 39 | 83 | 19 | 31 | 72 | 7.84 | 8 | 81 | 73-89 | 5 |
+| glacial: running | 31.0 | 30.7 | 17.2 | 33.1 | 64 | 42 | 85 | 19 | 31 | 71 | 8.02 | 8 | 80 | 72-89 | 5 |
+| taigas | 15.7 | 28.8 | 9.4 | 27.5 | 42 | 29 | 63 | 19 | 17 | 44 | 4.54 | 9 | 52 | 37-70 | 12 |
+| taigas: running | 17.4 | 29.7 | 9.9 | 28.6 | 46 | 28 | 66 | 19 | 17 | 45 | 4.66 | 10 | 54 | 38-70 | 11 |
+| rocky coastal | 9.6 | 21.6 | 7.8 | 20.4 | 42 | 39 | 81 | 19 | 12 | 39 | 3.98 | 10 | 56 | 38-74 | 12 |
+| rocky coastal: running | 9.6 | 22.1 | 7.8 | 20.8 | 42 | 37 | 77 | 19 | 11 | 35 | 3.75 | 11 | 54 | 37-72 | 12 |
+| mistward_castle: first hall | 8.6 | 22.1 | 8.3 | 20.9 | 28 | 33 | 80 | 17 | 17 | 40 | 4.50 | 6 | 60 | 44-77 | 11 |
+| heaven_fortress: first hall | 4.6 | 21.9 | 6.1 | 21.0 | 17 | 26 | 61 | 16 | 10 | 27 | 2.71 | 6 | 37 | 23-60 | 12 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.38 | 0.29 | 0.86 | 0.31 | 0.04 | 0.00 | 0.07 | 0.12 | 0.68 | 0.00 | 0.00 | - |
+| Brokenspire: square, midnight | 0.59 | 0.19 | 0.23 | 0.02 | 0.01 | 0.00 | 0.01 | 0.08 | 0.25 | 0.00 | 0.00 | - |
+| Brokenspire: street, noon | 0.74 | 0.19 | 0.39 | 0.21 | 0.04 | 0.00 | 0.05 | 0.08 | 0.47 | 0.00 | 0.00 | - |
+| Brokenspire: street, midnight | 0.41 | 0.17 | 0.10 | 0.01 | 0.03 | 0.00 | 0.01 | 0.06 | 0.20 | 0.00 | 0.00 | - |
+| Brokenspire: inside a home, noon | 0.99 | 0.23 | 0.58 | 0.34 | 0.05 | 0.00 | 0.07 | 0.09 | 0.61 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 0.98 | 0.24 | 0.54 | 0.11 | 0.03 | 0.00 | 0.07 | 0.11 | 0.59 | 0.00 | 0.00 | - |
+| Ashenreach: square, midnight | 0.65 | 0.18 | 0.32 | 0.04 | 0.02 | 0.00 | 0.03 | 0.08 | 0.35 | 0.00 | 0.00 | - |
+| Ashenreach: street, noon | 0.94 | 0.19 | 0.62 | 0.46 | 0.03 | 0.00 | 0.04 | 0.06 | 0.63 | 0.00 | 0.00 | - |
+| Ashenreach: street, midnight | 0.45 | 0.19 | 0.13 | 0.03 | 0.02 | 0.00 | 0.01 | 0.06 | 0.22 | 0.00 | 0.00 | - |
+| Ashenreach: inside a home, noon | 1.56 | 0.26 | 1.08 | 0.74 | 0.04 | 0.00 | 0.06 | 0.11 | 0.82 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 1.03 | 0.25 | 0.55 | 0.07 | 0.03 | 0.00 | 0.08 | 0.13 | 0.92 | 0.00 | 0.00 | - |
+| Graymourne: square, midnight | 0.61 | 0.18 | 0.24 | 0.03 | 0.01 | 0.00 | 0.02 | 0.10 | 0.42 | 0.00 | 0.00 | - |
+| Graymourne: street, noon | 0.66 | 0.21 | 0.27 | 0.06 | 0.04 | 0.00 | 0.07 | 0.10 | 0.97 | 0.00 | 0.00 | - |
+| Graymourne: street, midnight | 0.49 | 0.23 | 0.11 | 0.01 | 0.03 | 0.00 | 0.01 | 0.08 | 0.34 | 0.00 | 0.00 | - |
+| Graymourne: inside a home, noon | 0.72 | 0.21 | 0.33 | 0.09 | 0.03 | 0.00 | 0.07 | 0.09 | 0.95 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 1.07 | 0.23 | 0.63 | 0.22 | 0.03 | 0.00 | 0.06 | 0.11 | 0.77 | 0.00 | 0.00 | - |
+| Vel Morrath: square, midnight | 0.70 | 0.20 | 0.33 | 0.03 | 0.02 | 0.00 | 0.02 | 0.09 | 0.43 | 0.00 | 0.00 | - |
+| Vel Morrath: street, noon | 0.89 | 0.16 | 0.59 | 0.41 | 0.03 | 0.00 | 0.06 | 0.07 | 0.73 | 0.00 | 0.00 | - |
+| Vel Morrath: street, midnight | 0.48 | 0.18 | 0.17 | 0.03 | 0.02 | 0.00 | 0.01 | 0.07 | 0.27 | 0.00 | 0.00 | - |
+| Vel Morrath: inside a home, noon | 1.04 | 0.22 | 0.62 | 0.33 | 0.03 | 0.00 | 0.07 | 0.10 | 0.75 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 1.19 | 0.28 | 0.70 | 0.23 | 0.04 | 0.00 | 0.13 | 0.11 | 1.02 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, midnight | 0.69 | 0.23 | 0.28 | 0.04 | 0.02 | 0.00 | 0.02 | 0.08 | 0.44 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, noon | 1.03 | 0.23 | 0.66 | 0.48 | 0.04 | 0.00 | 0.05 | 0.07 | 0.79 | 0.00 | 0.00 | - |
+| Kethrys Spire: street, midnight | 0.44 | 0.20 | 0.11 | 0.02 | 0.02 | 0.00 | 0.02 | 0.06 | 0.29 | 0.00 | 0.00 | - |
+| Kethrys Spire: inside a home, noon | 1.07 | 0.23 | 0.66 | 0.43 | 0.05 | 0.00 | 0.06 | 0.08 | 0.87 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.54 | 0.85 | 0.41 | 0.07 | 0.02 | 0.00 | 0.04 | 0.11 | 0.80 | 0.18 | 0.00 | - |
+| Heaven: square, midnight | 0.99 | 0.66 | 0.17 | 0.02 | 0.01 | 0.00 | 0.01 | 0.07 | 0.34 | 0.85 | 0.00 | - |
+| Heaven: street, noon | 0.94 | 0.47 | 0.28 | 0.14 | 0.03 | 0.00 | 0.05 | 0.08 | 0.71 | 0.11 | 0.00 | - |
+| Heaven: street, midnight | 0.79 | 0.53 | 0.08 | 0.01 | 0.02 | 0.00 | 0.02 | 0.08 | 0.38 | 0.72 | 0.00 | - |
+| Heaven: inside a home, noon | 1.24 | 0.68 | 0.29 | 0.08 | 0.03 | 0.00 | 0.03 | 0.09 | 0.77 | 0.23 | 0.00 | - |
+| grasslands | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| grasslands: running | 0.27 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| meadows: running | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| farms: running | 0.16 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| savannahs: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| hills: running | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains: running | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras | 0.18 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| tundras: running | 0.37 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| plains | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.47 | 0.00 | 0.00 | - |
+| plains: running | 0.17 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.36 | 0.00 | 0.00 | - |
+| pine forests | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| pine forests: running | 0.16 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate autumn forests: running | 0.56 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| marshes | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| marshes: running | 0.28 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| wetlands: running | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mountains and peaks: running | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.19 | 0.00 | 0.00 | - |
+| volcanoes | 0.25 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanoes: running | 0.68 | 0.15 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions | 0.17 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| coastal regions: running | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions | 0.13 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| arctic regions: running | 0.14 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons | 0.21 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyons: running | 0.22 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mesas: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| canyon networks | 0.22 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes | 0.12 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| cold steppes: running | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| highland moorland: running | 0.27 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| boreal pine forest | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | - |
+| boreal pine forest: running | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate aspen | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| temperate aspen: running | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra | 0.20 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| volcanic tundra: running | 0.21 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain | 0.14 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| burned plain: running | 0.15 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera | 0.15 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| geothermal caldera: running | 0.29 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| glacial | 1.00 | 0.27 | 0.54 | 0.17 | 0.03 | 0.00 | 0.05 | 0.10 | 1.00 | 0.00 | 0.00 | - |
+| glacial: running | 1.30 | 0.28 | 0.75 | 0.38 | 0.05 | 0.00 | 0.10 | 0.10 | 1.12 | 0.00 | 0.00 | - |
+| taigas | 0.13 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| taigas: running | 0.30 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| rocky coastal: running | 0.20 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| mistward_castle: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+| heaven_fortress: first hall | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 33.6 | 5.48 | 6.44 | 9.30 | 0.16 | 0.13 | 1.87 | 1.76 | 8.21 | 1.56 | 1.88 | 4.27 | 1590 | 6299 | 103 / 624 |
+| Brokenspire: square, midnight | 26.7 | 0.03 | 5.80 | 7.79 | 0.18 | 0.18 | 1.03 | 1.78 | 8.26 | 2.20 | 1.45 | 3.64 | 1734 | 5288 | 66 / 554 |
+| Brokenspire: street, noon | 32.0 | 4.65 | 7.64 | 7.52 | 0.13 | 0.12 | 0.88 | 1.57 | 8.22 | 1.30 | 1.80 | 3.86 | 1959 | 7237 | 101 / 645 |
+| Brokenspire: street, midnight | 26.0 | 0.03 | 6.95 | 5.43 | 0.18 | 0.16 | 0.68 | 1.63 | 8.22 | 1.81 | 1.51 | 2.96 | 2036 | 5199 | 76 / 602 |
+| Brokenspire: inside a home, noon | 25.4 | 6.26 | 3.76 | 8.33 | 0.06 | 0.12 | 0.76 | 1.62 | 8.42 | 1.43 | 0.23 | 3.10 | 743 | 1442 | 55 / 659 |
+| Ashenreach: square, noon | 33.1 | 5.92 | 5.48 | 9.31 | 0.20 | 0.12 | 1.80 | 1.68 | 8.22 | 1.60 | 2.01 | 5.15 | 1184 | 4848 | 92 / 660 |
+| Ashenreach: square, midnight | 33.1 | 0.03 | 6.07 | 11.11 | 0.20 | 0.40 | 2.16 | 1.77 | 8.27 | 2.85 | 4.55 | 4.67 | 1920 | 7393 | 117 / 599 |
+| Ashenreach: street, noon | 29.2 | 5.13 | 4.70 | 8.49 | 0.18 | 0.12 | 1.01 | 1.58 | 8.24 | 1.30 | 2.38 | 3.33 | 900 | 3694 | 32 / 652 |
+| Ashenreach: street, midnight | 25.4 | 0.02 | 4.74 | 6.21 | 0.19 | 0.18 | 0.84 | 1.63 | 8.22 | 1.84 | 2.54 | 2.93 | 1088 | 3829 | 23 / 605 |
+| Ashenreach: inside a home, noon | 24.6 | 3.57 | 3.08 | 7.18 | 0.11 | 0.15 | 1.09 | 1.60 | 8.20 | 1.68 | 0.25 | 3.75 | 925 | 1400 | 47 / 661 |
+| Graymourne: square, noon | 35.4 | 5.88 | 6.79 | 9.98 | 0.16 | 0.12 | 3.17 | 1.62 | 8.22 | 1.52 | 1.43 | 4.55 | 1437 | 7132 | 116 / 561 |
+| Graymourne: square, midnight | 29.0 | 0.03 | 5.78 | 6.89 | 0.19 | 0.23 | 3.04 | 1.71 | 8.24 | 2.11 | 2.19 | 3.96 | 1550 | 5733 | 77 / 499 |
+| Graymourne: street, noon | 28.8 | 6.12 | 5.45 | 7.82 | 0.15 | 0.13 | 1.75 | 1.54 | 8.21 | 1.49 | 1.36 | 2.96 | 866 | 5091 | 19 / 554 |
+| Graymourne: street, midnight | 24.3 | 0.02 | 4.82 | 5.83 | 0.16 | 0.20 | 1.68 | 1.58 | 8.23 | 1.88 | 1.43 | 2.45 | 1196 | 4804 | 18 / 509 |
+| Graymourne: inside a home, noon | 27.0 | 3.17 | 3.32 | 6.79 | 0.08 | 0.24 | 2.26 | 1.56 | 8.22 | 1.98 | 0.50 | 3.15 | 725 | 1391 | 36 / 559 |
+| Vel Morrath: square, noon | 34.9 | 6.62 | 6.75 | 11.32 | 0.23 | 0.19 | 2.62 | 1.72 | 8.23 | 1.67 | 1.94 | 5.04 | 1404 | 6393 | 126 / 696 |
+| Vel Morrath: square, midnight | 27.5 | 0.03 | 5.31 | 7.89 | 0.18 | 0.23 | 1.58 | 1.67 | 8.23 | 2.07 | 1.43 | 4.19 | 1450 | 3694 | 88 / 629 |
+| Vel Morrath: street, noon | 29.3 | 5.69 | 4.82 | 7.37 | 0.14 | 0.15 | 0.90 | 1.59 | 8.23 | 1.35 | 2.04 | 3.32 | 871 | 3708 | 21 / 682 |
+| Vel Morrath: street, midnight | 25.7 | 0.02 | 4.59 | 6.70 | 0.17 | 0.21 | 0.85 | 1.63 | 8.22 | 1.93 | 2.89 | 3.10 | 1270 | 3593 | 16 / 646 |
+| Vel Morrath: inside a home, noon | 26.3 | 3.33 | 3.28 | 7.32 | 0.07 | 0.18 | 1.41 | 1.61 | 8.23 | 1.80 | 0.22 | 3.66 | 1239 | 1787 | 29 / 704 |
+| Kethrys Spire: square, noon | 37.4 | 6.24 | 7.10 | 10.72 | 0.19 | 0.16 | 2.29 | 1.81 | 8.23 | 2.42 | 1.17 | 7.03 | 2402 | 8407 | 123 / 717 |
+| Kethrys Spire: square, midnight | 27.9 | 0.02 | 2.81 | 6.67 | 0.14 | 0.19 | 1.07 | 1.71 | 8.27 | 3.39 | 1.38 | 3.93 | 2365 | 5186 | 82 / 631 |
+| Kethrys Spire: street, noon | 29.7 | 4.47 | 4.93 | 9.26 | 0.12 | 0.13 | 0.71 | 1.59 | 8.22 | 1.48 | 1.28 | 4.50 | 867 | 4103 | 29 / 698 |
+| Kethrys Spire: street, midnight | 24.8 | 0.02 | 5.27 | 6.82 | 0.17 | 0.19 | 0.65 | 1.65 | 8.21 | 1.94 | 1.28 | 3.49 | 1278 | 4228 | 25 / 650 |
+| Kethrys Spire: inside a home, noon | 25.8 | 5.63 | 3.19 | 8.19 | 0.08 | 0.13 | 0.72 | 1.56 | 8.35 | 1.56 | 0.68 | 4.63 | 845 | 1210 | 25 / 714 |
+| Heaven: square, noon | 35.0 | 5.86 | 4.63 | 9.01 | 1.54 | 2.26 | 3.89 | 1.74 | 8.39 | 1.22 | 2.98 | 4.17 | 1759 | 5143 | 79 / 492 |
+| Heaven: square, midnight | 29.6 | 0.04 | 3.66 | 7.74 | 2.88 | 0.19 | 3.34 | 1.61 | 8.28 | 1.82 | 4.10 | 3.06 | 1889 | 3404 | 38 / 409 |
+| Heaven: street, noon | 29.6 | 3.88 | 2.90 | 8.27 | 1.39 | 1.62 | 3.10 | 1.56 | 8.64 | 1.64 | 2.11 | 2.89 | 1405 | 3231 | 29 / 468 |
+| Heaven: street, midnight | 27.6 | 0.04 | 2.79 | 8.55 | 1.66 | 0.24 | 3.00 | 1.55 | 8.31 | 2.12 | 2.97 | 2.87 | 1650 | 3213 | 27 / 404 |
+| Heaven: inside a home, noon | 27.2 | 3.78 | 2.96 | 7.39 | 1.07 | 0.16 | 3.16 | 1.54 | 8.26 | 1.65 | 0.33 | 3.23 | 1232 | 1523 | 34 / 472 |
+| grasslands | 27.0 | 4.08 | 4.65 | 10.18 | 0.24 | 0.00 | 0.43 | 1.61 | 8.29 | 0.52 | 4.36 | 2.31 | 689 | 686 | 2 / 274 |
+| grasslands: running | 27.4 | - | - | - | - | - | - | - | - | - | - | - | 715 | 619 | 2 / 299 |
+| meadows | 27.0 | 6.70 | 4.07 | 10.94 | 0.17 | 0.00 | 0.46 | 1.65 | 8.32 | 0.57 | 1.45 | 2.49 | 742 | 1272 | 24 / 248 |
+| meadows: running | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 696 | 1151 | 17 / 248 |
+| farms | 27.5 | 3.77 | 4.73 | 10.22 | 0.19 | 0.00 | 0.58 | 1.62 | 8.29 | 0.50 | 4.57 | 2.72 | 806 | 1768 | 22 / 265 |
+| farms: running | 28.1 | - | - | - | - | - | - | - | - | - | - | - | 757 | 1462 | 22 / 265 |
+| savannahs | 25.5 | 3.33 | 3.10 | 6.11 | 0.20 | 0.00 | 0.35 | 1.53 | 8.23 | 0.46 | 5.29 | 1.90 | 698 | 1109 | 7 / 188 |
+| savannahs: running | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 667 | 1024 | 7 / 188 |
+| hills | 26.5 | 4.57 | 4.24 | 10.15 | 0.18 | 0.00 | 0.36 | 1.60 | 8.26 | 0.52 | 3.92 | 2.08 | 641 | 1389 | 12 / 197 |
+| hills: running | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 543 | 672 | 4 / 197 |
+| mountains | 22.0 | 2.76 | 3.19 | 5.16 | 0.16 | 0.13 | 0.11 | 1.52 | 8.19 | 0.46 | 3.08 | 1.69 | 390 | 436 | 1 / 97 |
+| mountains: running | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 393 | 548 | 1 / 97 |
+| tundras | 30.0 | 3.75 | 5.28 | 8.86 | 0.17 | 0.00 | 3.46 | 1.66 | 8.30 | 0.45 | 4.17 | 2.59 | 785 | 5031 | 29 / 201 |
+| tundras: running | 29.5 | - | - | - | - | - | - | - | - | - | - | - | 857 | 4922 | 32 / 214 |
+| plains | 27.5 | 3.49 | 3.31 | 6.52 | 0.24 | 0.14 | 1.10 | 1.60 | 8.23 | 0.47 | 5.46 | 2.49 | 904 | 1290 | 31 / 409 |
+| plains: running | 23.1 | - | - | - | - | - | - | - | - | - | - | - | 787 | 543 | 13 / 409 |
+| pine forests | 26.9 | 5.33 | 5.29 | 7.33 | 0.12 | 0.16 | 0.38 | 1.61 | 8.40 | 0.53 | 1.67 | 2.38 | 690 | 464 | 3 / 282 |
+| pine forests: running | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 650 | 489 | 3 / 282 |
+| temperate autumn forests | 33.5 | 10.58 | 5.52 | 12.88 | 1.18 | 0.04 | 3.75 | 1.65 | 8.34 | 1.47 | 0.75 | 2.51 | 576 | 674 | 4 / 244 |
+| temperate autumn forests: running | 33.6 | - | - | - | - | - | - | - | - | - | - | - | 700 | 554 | 3 / 299 |
+| marshes | 25.8 | 3.37 | 3.23 | 9.77 | 0.19 | 0.00 | 0.75 | 1.59 | 8.27 | 0.51 | 4.49 | 1.98 | 788 | 1019 | 1 / 154 |
+| marshes: running | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 805 | 825 | 1 / 160 |
+| wetlands | 28.6 | 6.42 | 3.22 | 7.03 | 0.14 | 0.00 | 0.54 | 1.97 | 8.23 | 1.25 | 2.76 | 2.18 | 708 | 777 | 7 / 226 |
+| wetlands: running | 26.8 | - | - | - | - | - | - | - | - | - | - | - | 699 | 844 | 6 / 226 |
+| mountains and peaks | 22.5 | 3.19 | 3.60 | 7.09 | 0.09 | 0.00 | 0.17 | 1.62 | 8.22 | 1.40 | 1.05 | 1.92 | 450 | 1022 | 3 / 98 |
+| mountains and peaks: running | 22.2 | - | - | - | - | - | - | - | - | - | - | - | 386 | 659 | 2 / 98 |
+| volcanoes | 23.4 | 3.15 | 2.75 | 6.45 | 0.09 | 0.00 | 2.23 | 1.67 | 8.62 | 0.52 | 0.73 | 2.85 | 589 | 746 | 10 / 658 |
+| volcanoes: running | 23.8 | - | - | - | - | - | - | - | - | - | - | - | 608 | 706 | 11 / 668 |
+| coastal regions | 26.6 | 3.95 | 3.73 | 6.67 | 0.28 | 0.00 | 0.23 | 1.52 | 8.20 | 0.47 | 5.37 | 2.08 | 757 | 2967 | 32 / 130 |
+| coastal regions: running | 26.0 | - | - | - | - | - | - | - | - | - | - | - | 721 | 3085 | 36 / 130 |
+| arctic regions | 27.9 | 2.47 | 2.37 | 5.78 | 0.19 | 0.00 | 6.05 | 1.50 | 8.19 | 0.46 | 3.99 | 1.62 | 579 | 903 | 2 / 174 |
+| arctic regions: running | 28.5 | - | - | - | - | - | - | - | - | - | - | - | 603 | 2598 | 6 / 174 |
+| canyons | 24.4 | 3.18 | 3.66 | 5.50 | 0.17 | 0.13 | 0.82 | 1.51 | 8.20 | 0.47 | 3.45 | 2.01 | 899 | 1624 | 30 / 428 |
+| canyons: running | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 867 | 1393 | 29 / 428 |
+| mesas | 25.0 | 2.96 | 3.43 | 7.06 | 0.19 | 0.00 | 0.75 | 1.57 | 8.31 | 0.48 | 4.39 | 1.90 | 723 | 1050 | 15 / 360 |
+| mesas: running | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 652 | 953 | 15 / 388 |
+| canyon networks | 20.8 | 2.21 | 2.64 | 4.88 | 0.12 | 0.16 | 0.51 | 1.55 | 8.23 | 0.51 | 1.93 | 1.86 | 569 | 437 | 1 / 277 |
+| cold steppes | 25.9 | 3.76 | 3.58 | 8.51 | 0.19 | 0.00 | 0.74 | 1.62 | 8.37 | 0.49 | 4.06 | 2.01 | 626 | 684 | 1 / 194 |
+| cold steppes: running | 26.1 | - | - | - | - | - | - | - | - | - | - | - | 676 | 1416 | 9 / 194 |
+| highland moorland | 25.6 | 3.64 | 3.11 | 6.77 | 0.23 | 0.00 | 1.75 | 1.55 | 8.53 | 0.49 | 4.19 | 2.26 | 682 | 1734 | 6 / 233 |
+| highland moorland: running | 26.1 | - | - | - | - | - | - | - | - | - | - | - | 674 | 1532 | 6 / 244 |
+| boreal pine forest | 28.2 | 5.59 | 4.71 | 7.43 | 0.13 | 0.14 | 1.40 | 1.60 | 8.29 | 0.52 | 2.29 | 2.36 | 659 | 535 | 2 / 299 |
+| boreal pine forest: running | 28.6 | - | - | - | - | - | - | - | - | - | - | - | 655 | 649 | 4 / 299 |
+| temperate aspen | 24.8 | 4.64 | 4.01 | 6.62 | 0.22 | 0.13 | 0.37 | 1.63 | 8.23 | 0.48 | 2.35 | 2.36 | 647 | 738 | 15 / 234 |
+| temperate aspen: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 612 | 667 | 12 / 234 |
+| volcanic tundra | 27.6 | 2.88 | 3.21 | 4.90 | 0.18 | 0.14 | 3.31 | 1.65 | 8.20 | 0.45 | 4.52 | 2.23 | 827 | 4346 | 27 / 280 |
+| volcanic tundra: running | 27.1 | - | - | - | - | - | - | - | - | - | - | - | 713 | 3272 | 18 / 280 |
+| burned plain | 25.1 | 2.69 | 3.15 | 5.32 | 0.20 | 0.13 | 0.38 | 1.51 | 8.22 | 0.44 | 5.38 | 1.94 | 653 | 907 | 3 / 210 |
+| burned plain: running | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 618 | 828 | 6 / 210 |
+| geothermal caldera | 29.3 | 2.69 | 4.05 | 5.90 | 0.27 | 0.13 | 4.07 | 1.53 | 8.20 | 0.47 | 5.16 | 1.85 | 773 | 6111 | 20 / 287 |
+| geothermal caldera: running | 30.2 | - | - | - | - | - | - | - | - | - | - | - | 846 | 7569 | 25 / 302 |
+| glacial | 35.0 | 7.48 | 6.04 | 10.57 | 0.16 | 0.18 | 2.33 | 1.70 | 8.20 | 1.50 | 1.41 | 5.95 | 1472 | 6937 | 103 / 708 |
+| glacial: running | 33.1 | - | - | - | - | - | - | - | - | - | - | - | 1462 | 4928 | 78 / 710 |
+| taigas | 27.5 | 5.77 | 4.29 | 7.86 | 0.13 | 0.05 | 1.58 | 1.63 | 8.28 | 0.48 | 1.67 | 2.48 | 606 | 1105 | 7 / 184 |
+| taigas: running | 28.6 | - | - | - | - | - | - | - | - | - | - | - | 624 | 1215 | 7 / 204 |
+| rocky coastal | 20.4 | 2.82 | 3.84 | 5.85 | 0.09 | 0.00 | 0.23 | 1.51 | 8.18 | 0.50 | 0.65 | 1.77 | 449 | 1097 | 7 / 204 |
+| rocky coastal: running | 20.8 | - | - | - | - | - | - | - | - | - | - | - | 439 | 1061 | 7 / 204 |
+| mistward_castle: first hall | 20.9 | 0.02 | 2.20 | 7.65 | 0.05 | 0.29 | 0.16 | 1.79 | 8.38 | 3.84 | 0.22 | 2.31 | 377 | 112 | 4 / 31 |
+| heaven_fortress: first hall | 21.0 | 0.02 | 1.96 | 8.47 | 0.05 | 0.30 | 0.34 | 1.70 | 8.19 | 3.13 | 0.22 | 2.19 | 240 | 104 | 3 / 31 |
+
+### 3840x2160 (Development, crowd Low)
+
+Measured 2026-12-09 03:09 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_who_crowd_low_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.1 | 38.5 | 43.1 | 29.0 | 32.8 | 18.1 | 32.6 | 437 | 0.0, -0.1 | farms |
+| Ashenreach: square, noon | 28.7 | 39.8 | 49.1 | 30.3 | 31.1 | 18.4 | 33.2 | 431 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 27.8 | 39.8 | 42.4 | 22.1 | 36.0 | 14.6 | 34.2 | 418 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 28.4 | 38.8 | 40.2 | 26.4 | 35.1 | 17.5 | 33.7 | 427 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 26.6 | 42.9 | 52.1 | 32.0 | 36.7 | 19.1 | 35.9 | 399 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 27.9 | 40.4 | 43.4 | 31.9 | 22.9 | 17.4 | 33.9 | 419 | 57.1, -55.5 | volcanoes |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.0 | 32.8 | 18.1 | 32.6 | 63 | 40 | 92 | 16 | 33 | 67 | 9.41 | 7 | 93 | 87-97 | 3 |
+| Ashenreach: square, noon | 30.3 | 31.1 | 18.4 | 33.2 | 67 | 38 | 89 | 17 | 32 | 65 | 7.44 | 9 | 75 | 64-89 | 7 |
+| Graymourne: square, noon | 22.0 | 36.0 | 14.6 | 34.2 | 42 | 31 | 72 | 17 | 28 | 56 | 6.22 | 7 | 68 | 56-84 | 8 |
+| Vel Morrath: square, noon | 26.4 | 35.2 | 17.5 | 33.7 | 57 | 33 | 85 | 17 | 29 | 62 | 6.83 | 8 | 71 | 62-83 | 7 |
+| Kethrys Spire: square, noon | 32.0 | 36.7 | 19.1 | 35.9 | 61 | 38 | 83 | 17 | 35 | 70 | 7.89 | 8 | 79 | 72-88 | 5 |
+| Heaven: square, noon | 31.9 | 22.9 | 17.4 | 33.9 | 56 | 37 | 80 | 17 | 35 | 68 | 7.75 | 7 | 79 | 72-88 | 5 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.18 | 0.29 | 0.67 | 0.23 | 0.03 | 0.00 | 0.09 | 0.11 | 0.68 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 1.37 | 0.26 | 0.90 | 0.49 | 0.03 | 0.00 | 0.07 | 0.11 | 0.70 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 0.92 | 0.24 | 0.46 | 0.11 | 0.03 | 0.00 | 0.08 | 0.13 | 0.86 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.92 | 0.23 | 0.52 | 0.24 | 0.02 | 0.00 | 0.06 | 0.09 | 0.69 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 1.19 | 0.27 | 0.75 | 0.41 | 0.03 | 0.00 | 0.10 | 0.09 | 0.88 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.64 | 1.01 | 0.35 | 0.06 | 0.02 | 0.00 | 0.05 | 0.11 | 0.87 | 0.20 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 32.6 | 6.83 | 6.69 | 11.67 | 0.12 | 0.12 | 1.26 | 1.79 | 8.24 | 1.51 | 1.56 | 5.99 | 1490 | 5488 | 92 / 589 |
+| Ashenreach: square, noon | 33.2 | 5.30 | 5.80 | 9.16 | 0.17 | 0.20 | 2.19 | 1.72 | 8.96 | 1.57 | 1.92 | 5.05 | 1519 | 6459 | 122 / 626 |
+| Graymourne: square, noon | 34.2 | 5.12 | 7.29 | 8.73 | 0.17 | 0.12 | 2.77 | 1.69 | 8.19 | 1.54 | 1.43 | 4.14 | 1290 | 5744 | 96 / 532 |
+| Vel Morrath: square, noon | 33.7 | 6.92 | 5.60 | 9.48 | 0.14 | 0.12 | 2.59 | 1.60 | 8.21 | 1.45 | 2.86 | 4.58 | 1155 | 5127 | 112 / 660 |
+| Kethrys Spire: square, noon | 35.9 | 6.45 | 6.05 | 12.20 | 0.16 | 0.15 | 2.31 | 1.76 | 8.20 | 2.35 | 1.18 | 6.39 | 2250 | 7049 | 110 / 676 |
+| Heaven: square, noon | 33.9 | 4.23 | 3.46 | 8.75 | 1.29 | 0.49 | 3.92 | 1.80 | 8.55 | 1.40 | 1.08 | 3.83 | 1794 | 5329 | 81 / 469 |
+
+### 3840x2160 (Development, crowd High)
+
+Measured 2026-12-09 03:15 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_who_crowd_high_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 28.3 | 41.6 | 45.2 | 31.6 | 24.7 | 19.6 | 33.1 | 425 | 0.0, -0.1 | farms |
+| Ashenreach: square, noon | 26.1 | 44.2 | 50.8 | 34.7 | 21.0 | 20.5 | 35.0 | 392 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 26.9 | 41.8 | 45.3 | 24.2 | 37.2 | 17.3 | 35.7 | 404 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 26.6 | 41.3 | 44.4 | 29.0 | 37.6 | 19.5 | 36.2 | 399 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 24.5 | 47.0 | 61.5 | 37.5 | 33.8 | 21.8 | 38.5 | 368 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 26.1 | 46.3 | 57.3 | 34.7 | 28.8 | 19.6 | 35.8 | 393 | 57.1, -55.5 | volcanoes |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.6 | 24.7 | 19.6 | 33.1 | 66 | 42 | 94 | 16 | 33 | 69 | 9.38 | 7 | 94 | 91-97 | 2 |
+| Ashenreach: square, noon | 34.7 | 21.0 | 20.5 | 35.0 | 74 | 41 | 84 | 16 | 35 | 70 | 7.74 | 9 | 83 | 77-92 | 4 |
+| Graymourne: square, noon | 24.2 | 37.2 | 17.3 | 35.7 | 45 | 32 | 81 | 16 | 31 | 61 | 6.89 | 6 | 75 | 66-88 | 5 |
+| Vel Morrath: square, noon | 29.0 | 37.6 | 19.5 | 36.3 | 56 | 33 | 83 | 16 | 32 | 63 | 6.93 | 8 | 72 | 63-85 | 6 |
+| Kethrys Spire: square, noon | 37.5 | 33.8 | 21.8 | 38.5 | 65 | 43 | 84 | 16 | 39 | 72 | 8.18 | 8 | 85 | 80-93 | 4 |
+| Heaven: square, noon | 34.7 | 28.8 | 19.7 | 35.8 | 58 | 35 | 85 | 19 | 31 | 68 | 7.90 | 7 | 80 | 72-89 | 5 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.49 | 0.29 | 0.95 | 0.30 | 0.04 | 0.00 | 0.07 | 0.12 | 0.71 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 1.46 | 0.28 | 0.94 | 0.34 | 0.04 | 0.00 | 0.10 | 0.12 | 0.87 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 1.15 | 0.27 | 0.63 | 0.09 | 0.05 | 0.00 | 0.09 | 0.14 | 0.93 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 1.14 | 0.23 | 0.71 | 0.30 | 0.04 | 0.00 | 0.06 | 0.11 | 0.73 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 1.53 | 0.30 | 1.00 | 0.41 | 0.05 | 0.00 | 0.10 | 0.13 | 1.05 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.91 | 1.01 | 0.55 | 0.08 | 0.03 | 0.00 | 0.05 | 0.13 | 0.95 | 0.21 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 33.1 | 5.30 | 5.95 | 9.57 | 0.15 | 0.13 | 1.53 | 1.76 | 8.24 | 1.70 | 1.58 | 5.00 | 1583 | 6437 | 115 / 649 |
+| Ashenreach: square, noon | 35.0 | 5.17 | 6.57 | 7.60 | 0.17 | 0.17 | 2.36 | 1.85 | 8.34 | 1.62 | 1.86 | 5.14 | 1627 | 7718 | 147 / 701 |
+| Graymourne: square, noon | 35.7 | 6.72 | 7.04 | 9.66 | 0.15 | 0.12 | 3.25 | 1.79 | 8.21 | 1.49 | 1.28 | 4.53 | 1450 | 7258 | 114 / 591 |
+| Vel Morrath: square, noon | 36.3 | 5.35 | 6.88 | 8.65 | 0.20 | 0.12 | 2.80 | 1.73 | 8.22 | 1.46 | 2.80 | 4.75 | 1320 | 6307 | 135 / 732 |
+| Kethrys Spire: square, noon | 38.5 | 6.34 | 7.37 | 10.68 | 0.17 | 0.25 | 2.70 | 1.82 | 8.21 | 2.45 | 1.61 | 6.70 | 2545 | 10216 | 158 / 746 |
+| Heaven: square, noon | 35.8 | 5.45 | 5.38 | 10.32 | 1.31 | 1.45 | 4.42 | 1.97 | 8.27 | 1.27 | 1.96 | 4.40 | 1880 | 6011 | 93 / 513 |
+
+### 3840x2160 (Development, crowd Medium, hidden: crowd)
+
+Measured 2026-12-09 03:20 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_who_no_crowd_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.2 | 35.7 | 37.8 | 24.4 | 31.9 | 15.5 | 30.6 | 468 | 0.0, -0.1 | farms |
+| Ashenreach: square, noon | 30.2 | 36.8 | 37.7 | 24.5 | 33.1 | 15.3 | 31.5 | 454 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 29.2 | 37.9 | 39.0 | 18.1 | 34.2 | 12.7 | 32.8 | 439 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 29.6 | 37.1 | 38.0 | 25.2 | 33.8 | 17.1 | 32.2 | 445 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 27.6 | 40.1 | 42.0 | 27.3 | 36.2 | 16.3 | 34.5 | 415 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 28.3 | 39.9 | 42.5 | 29.0 | 34.2 | 16.4 | 33.6 | 425 | 57.1, -55.5 | volcanoes |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 24.4 | 31.9 | 15.5 | 30.6 | 58 | 41 | 93 | 16 | 28 | 60 | 9.04 | 6 | 89 | 82-93 | 4 |
+| Ashenreach: square, noon | 24.5 | 33.1 | 15.3 | 31.5 | 59 | 35 | 84 | 16 | 30 | 62 | 6.72 | 9 | 71 | 62-83 | 6 |
+| Graymourne: square, noon | 18.1 | 34.2 | 12.7 | 32.8 | 41 | 30 | 75 | 16 | 27 | 50 | 5.89 | 7 | 63 | 53-75 | 6 |
+| Vel Morrath: square, noon | 25.2 | 33.8 | 17.0 | 32.2 | 57 | 34 | 86 | 16 | 31 | 64 | 6.93 | 8 | 75 | 69-87 | 5 |
+| Kethrys Spire: square, noon | 27.3 | 36.2 | 16.3 | 34.5 | 57 | 34 | 85 | 17 | 31 | 63 | 7.13 | 8 | 74 | 66-86 | 6 |
+| Heaven: square, noon | 29.0 | 34.2 | 16.4 | 33.6 | 53 | 31 | 80 | 18 | 32 | 64 | 7.54 | 7 | 76 | 69-85 | 5 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 0.60 | 0.28 | 0.00 | 0.00 | 0.00 | 0.00 | 0.07 | 0.12 | 0.65 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 0.43 | 0.21 | 0.00 | 0.00 | 0.00 | 0.00 | 0.08 | 0.08 | 0.55 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 0.55 | 0.25 | 0.00 | 0.00 | 0.00 | 0.00 | 0.08 | 0.12 | 0.85 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.49 | 0.23 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 | 0.09 | 0.75 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 0.49 | 0.24 | 0.00 | 0.00 | 0.00 | 0.00 | 0.07 | 0.09 | 0.82 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.12 | 0.79 | 0.00 | 0.00 | 0.00 | 0.00 | 0.04 | 0.09 | 0.75 | 0.20 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.6 | 5.68 | 6.08 | 9.05 | 0.16 | 0.12 | 0.84 | 1.60 | 8.21 | 1.49 | 1.51 | 3.78 | 1204 | 2283 | 52 / 477 |
+| Ashenreach: square, noon | 31.5 | 5.77 | 5.71 | 9.10 | 0.16 | 0.19 | 1.35 | 1.58 | 8.35 | 1.53 | 1.85 | 4.26 | 1209 | 3540 | 79 / 522 |
+| Graymourne: square, noon | 32.8 | 5.03 | 6.65 | 8.03 | 0.16 | 0.12 | 3.03 | 1.54 | 8.22 | 1.52 | 1.56 | 3.92 | 1117 | 3658 | 71 / 435 |
+| Vel Morrath: square, noon | 32.2 | 5.79 | 4.99 | 8.99 | 0.16 | 0.12 | 1.94 | 1.60 | 8.23 | 1.45 | 2.92 | 4.24 | 993 | 3215 | 79 / 538 |
+| Kethrys Spire: square, noon | 34.5 | 6.19 | 5.95 | 10.21 | 0.20 | 0.16 | 1.58 | 1.66 | 8.33 | 2.33 | 1.23 | 6.30 | 2016 | 4426 | 71 / 556 |
+| Heaven: square, noon | 33.6 | 4.09 | 4.83 | 8.54 | 1.25 | 1.76 | 3.95 | 1.53 | 8.39 | 1.26 | 2.10 | 3.81 | 1590 | 3581 | 63 / 389 |
+
+### 3840x2160 (Development, crowd Medium, hidden: townsfolk, workers)
+
+Measured 2026-12-09 03:26 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_who_no_people_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.4 | 36.9 | 41.2 | 19.2 | 32.9 | 13.1 | 31.3 | 457 | 0.0, -0.1 | farms |
+| Ashenreach: square, noon | 28.8 | 39.0 | 40.9 | 21.6 | 34.7 | 14.8 | 33.0 | 433 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 29.6 | 37.7 | 38.7 | 14.5 | 33.8 | 12.7 | 32.4 | 445 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 30.0 | 37.2 | 38.4 | 20.8 | 33.3 | 13.9 | 31.7 | 451 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 28.6 | 38.9 | 40.9 | 25.0 | 35.0 | 15.8 | 33.3 | 429 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 28.9 | 40.5 | 51.1 | 28.1 | 34.1 | 15.2 | 32.3 | 435 | 57.1, -55.5 | volcanoes |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 19.2 | 32.9 | 13.1 | 31.3 | 51 | 35 | 78 | 16 | 25 | 53 | 6.13 | 8 | 68 | 57-80 | 6 |
+| Ashenreach: square, noon | 21.6 | 34.7 | 14.8 | 33.0 | 55 | 33 | 77 | 16 | 27 | 51 | 6.05 | 9 | 67 | 57-81 | 7 |
+| Graymourne: square, noon | 14.5 | 33.8 | 12.7 | 32.4 | 37 | 30 | 73 | 16 | 22 | 44 | 5.12 | 7 | 63 | 53-74 | 5 |
+| Vel Morrath: square, noon | 20.7 | 33.3 | 13.9 | 31.7 | 50 | 33 | 74 | 16 | 27 | 56 | 5.93 | 8 | 68 | 59-81 | 6 |
+| Kethrys Spire: square, noon | 25.0 | 35.0 | 15.8 | 33.3 | 57 | 35 | 81 | 16 | 30 | 60 | 6.69 | 8 | 73 | 66-88 | 6 |
+| Heaven: square, noon | 28.0 | 34.1 | 15.2 | 32.3 | 50 | 34 | 78 | 17 | 36 | 65 | 7.83 | 6 | 79 | 74-89 | 4 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 0.93 | 0.18 | 0.52 | 0.17 | 0.02 | 0.00 | 0.07 | 0.08 | 0.00 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 0.96 | 0.18 | 0.51 | 0.13 | 0.03 | 0.00 | 0.07 | 0.10 | 0.00 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 1.11 | 0.24 | 0.55 | 0.08 | 0.03 | 0.00 | 0.07 | 0.12 | 0.00 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.93 | 0.18 | 0.51 | 0.17 | 0.02 | 0.00 | 0.06 | 0.08 | 0.00 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 1.13 | 0.24 | 0.60 | 0.22 | 0.03 | 0.00 | 0.07 | 0.09 | 0.00 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.54 | 0.77 | 0.41 | 0.05 | 0.03 | 0.00 | 0.04 | 0.10 | 0.00 | 0.21 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.3 | 5.59 | 6.29 | 9.70 | 0.17 | 0.12 | 0.85 | 1.71 | 8.35 | 1.59 | 1.66 | 3.63 | 1387 | 5667 | 61 / 628 |
+| Ashenreach: square, noon | 33.0 | 5.01 | 6.21 | 8.42 | 0.20 | 0.29 | 1.26 | 1.72 | 8.21 | 1.74 | 2.08 | 3.99 | 1500 | 6705 | 93 / 660 |
+| Graymourne: square, noon | 32.4 | 5.53 | 6.05 | 8.56 | 0.17 | 0.12 | 2.39 | 1.66 | 8.21 | 1.59 | 1.46 | 3.45 | 1130 | 5083 | 61 / 558 |
+| Vel Morrath: square, noon | 31.7 | 4.99 | 5.71 | 8.19 | 0.14 | 0.12 | 1.39 | 1.64 | 8.26 | 1.55 | 2.96 | 3.44 | 1058 | 4804 | 62 / 700 |
+| Kethrys Spire: square, noon | 33.3 | 5.15 | 5.78 | 10.42 | 0.17 | 0.17 | 1.26 | 1.87 | 8.26 | 2.40 | 1.17 | 5.67 | 2168 | 6452 | 69 / 714 |
+| Heaven: square, noon | 32.3 | 6.86 | 4.46 | 8.70 | 1.22 | 1.71 | 3.04 | 1.68 | 8.42 | 1.22 | 2.25 | 3.25 | 1662 | 4797 | 36 / 494 |
+
+### 3840x2160 (Development, crowd Medium, hidden: anim)
+
+Measured 2026-12-09 03:31 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_who_anim_frozen_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.2 | 36.6 | 39.1 | 17.8 | 32.0 | 11.7 | 30.5 | 468 | 0.0, -0.1 | farms |
+| Ashenreach: square, noon | 29.7 | 37.7 | 41.4 | 18.9 | 33.7 | 12.8 | 32.2 | 446 | 35.0, -0.1 | burned plain |
+| Graymourne: square, noon | 29.9 | 37.5 | 38.9 | 13.1 | 33.4 | 11.0 | 31.7 | 449 | 99.0, -0.0 | coastal regions |
+| Vel Morrath: square, noon | 29.9 | 37.1 | 38.3 | 19.1 | 33.5 | 12.0 | 31.9 | 449 | 27.5, 37.6 | mountains |
+| Kethrys Spire: square, noon | 28.7 | 40.1 | 48.2 | 21.4 | 34.7 | 12.9 | 32.7 | 432 | 76.3, -35.0 | glacial |
+| Heaven: square, noon | 28.1 | 41.0 | 46.2 | 29.2 | 31.4 | 14.1 | 33.2 | 421 | 57.1, -55.5 | volcanoes |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 17.8 | 32.0 | 11.7 | 30.5 | 50 | 38 | 81 | 16 | 23 | 50 | 6.92 | 7 | 74 | 65-83 | 6 |
+| Ashenreach: square, noon | 18.9 | 33.7 | 12.8 | 32.2 | 55 | 34 | 79 | 16 | 24 | 47 | 5.73 | 10 | 61 | 52-79 | 8 |
+| Graymourne: square, noon | 13.1 | 33.4 | 11.0 | 31.7 | 35 | 32 | 72 | 16 | 21 | 45 | 4.80 | 7 | 60 | 52-70 | 5 |
+| Vel Morrath: square, noon | 19.1 | 33.5 | 12.0 | 31.9 | 46 | 34 | 71 | 16 | 26 | 52 | 5.66 | 8 | 62 | 50-77 | 7 |
+| Kethrys Spire: square, noon | 21.4 | 34.7 | 12.9 | 32.7 | 53 | 36 | 75 | 16 | 28 | 52 | 6.27 | 8 | 65 | 56-79 | 7 |
+| Heaven: square, noon | 29.2 | 31.4 | 14.1 | 33.3 | 53 | 38 | 74 | 16 | 36 | 65 | 7.59 | 7 | 83 | 76-92 | 4 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 0.97 | 0.21 | 0.53 | 0.17 | 0.03 | 0.00 | 0.07 | 0.08 | 0.60 | 0.00 | 0.00 | - |
+| Ashenreach: square, noon | 0.76 | 0.16 | 0.41 | 0.12 | 0.03 | 0.00 | 0.08 | 0.06 | 0.60 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 1.01 | 0.21 | 0.49 | 0.07 | 0.03 | 0.00 | 0.07 | 0.11 | 0.93 | 0.00 | 0.00 | - |
+| Vel Morrath: square, noon | 0.85 | 0.17 | 0.46 | 0.18 | 0.03 | 0.00 | 0.06 | 0.07 | 0.73 | 0.00 | 0.00 | - |
+| Kethrys Spire: square, noon | 1.00 | 0.21 | 0.55 | 0.22 | 0.03 | 0.00 | 0.09 | 0.07 | 0.89 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.59 | 0.91 | 0.39 | 0.07 | 0.03 | 0.00 | 0.09 | 0.08 | 0.88 | 0.23 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.5 | 6.36 | 7.29 | 9.69 | 0.17 | 0.12 | 0.41 | 1.66 | 8.20 | 1.57 | 2.03 | 2.85 | 1560 | 6086 | 99 / 625 |
+| Ashenreach: square, noon | 32.2 | 5.38 | 7.08 | 8.01 | 0.20 | 0.28 | 0.80 | 1.70 | 8.21 | 1.84 | 2.17 | 3.36 | 1753 | 8857 | 154 / 660 |
+| Graymourne: square, noon | 31.7 | 5.68 | 6.78 | 8.11 | 0.18 | 0.12 | 1.73 | 1.63 | 8.32 | 1.52 | 1.45 | 3.15 | 1440 | 6894 | 109 / 558 |
+| Vel Morrath: square, noon | 31.9 | 6.49 | 6.40 | 8.10 | 0.19 | 0.12 | 0.98 | 1.67 | 8.16 | 1.39 | 2.83 | 3.12 | 1281 | 6113 | 127 / 699 |
+| Kethrys Spire: square, noon | 32.7 | 6.76 | 6.29 | 10.41 | 0.17 | 0.14 | 0.59 | 1.80 | 8.19 | 2.28 | 1.08 | 5.23 | 2340 | 7939 | 119 / 710 |
+| Heaven: square, noon | 33.3 | 6.94 | 6.05 | 8.91 | 1.42 | 1.21 | 2.55 | 1.74 | 8.47 | 1.23 | 2.03 | 3.01 | 1824 | 5513 | 87 / 493 |
+
+### 3840x2160 (Development, crowd Medium, traced)
+
+Measured 2026-12-09 03:37 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_before_trace_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 28.4 | 41.0 | 46.4 | 31.6 | 25.2 | 18.9 | 33.0 | 427 | 0.0, -0.1 | farms |
+| Graymourne: square, noon | 27.4 | 40.4 | 42.5 | 25.5 | 36.5 | 17.2 | 35.0 | 412 | 99.0, 0.0 | coastal regions |
+| Heaven: square, noon | 25.0 | 46.1 | 53.1 | 37.1 | 21.1 | 19.5 | 35.7 | 376 | 57.1, -55.5 | volcanoes |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.6 | 25.2 | 18.9 | 33.0 | 70 | 47 | 91 | 16 | 33 | 68 | 9.44 | 7 | 94 | 90-97 | 2 |
+| Graymourne: square, noon | 25.5 | 36.5 | 17.2 | 35.0 | 51 | 36 | 83 | 17 | 29 | 59 | 7.00 | 7 | 78 | 71-86 | 5 |
+| Heaven: square, noon | 37.1 | 21.1 | 19.5 | 35.7 | 60 | 39 | 84 | 17 | 34 | 68 | 7.65 | 8 | 86 | 81-93 | 3 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.35 | 0.30 | 0.83 | 0.28 | 0.04 | 0.00 | 0.07 | 0.12 | 0.73 | 0.00 | 0.00 | - |
+| Graymourne: square, noon | 1.08 | 0.26 | 0.58 | 0.09 | 0.04 | 0.00 | 0.08 | 0.13 | 0.89 | 0.00 | 0.00 | - |
+| Heaven: square, noon | 1.91 | 1.09 | 0.51 | 0.09 | 0.04 | 0.00 | 0.05 | 0.13 | 1.02 | 0.22 | 0.00 | - |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 33.0 | 5.99 | 6.03 | 8.66 | 0.17 | 0.13 | 1.60 | 1.82 | 8.21 | 1.54 | 1.62 | 4.49 | 1588 | 6384 | 105 / 624 |
+| Graymourne: square, noon | 35.0 | 6.03 | 6.65 | 9.73 | 0.15 | 0.12 | 3.40 | 1.63 | 8.21 | 1.55 | 1.46 | 4.50 | 1425 | 7040 | 116 / 560 |
+| Heaven: square, noon | 35.7 | 5.50 | 5.69 | 9.87 | 1.16 | 2.14 | 4.17 | 1.77 | 8.35 | 1.24 | 2.33 | 4.03 | 1875 | 5980 | 89 / 493 |
+
+### 3840x2160: the runs side by side
+
+#### Who costs what
+
+The squares in each run at this resolution (the runs' builds, crowd settings and what was hidden).
+
+| Place | Run | FPS | GPU ms | Game ms | shadows | base_nanite | skinning | hair_skin | translucency | townsfolk ms | crowd.step ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | Shipping, crowd Medium | 29.1 | 31.9 | 19.6 | - | - | - | - | - | 0.62 | 0.60 |
+| Brokenspire: square, noon | Development, crowd Medium | 27.5 | 34.0 | 29.6 | 7.68 | 7.40 | 1.85 | 0.13 | 0.17 | 0.64 | 0.77 |
+| Brokenspire: square, noon | Development, crowd Low | 29.1 | 32.6 | 29.0 | 6.83 | 6.69 | 1.26 | 0.12 | 0.12 | 0.68 | 0.67 |
+| Brokenspire: square, noon | Development, crowd High | 28.3 | 33.1 | 31.6 | 5.30 | 5.95 | 1.53 | 0.13 | 0.15 | 0.71 | 0.95 |
+| Brokenspire: square, noon | Development, crowd Medium, hidden: crowd | 31.2 | 30.6 | 24.4 | 5.68 | 6.08 | 0.84 | 0.12 | 0.16 | 0.65 | 0.00 |
+| Brokenspire: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 30.4 | 31.3 | 19.2 | 5.59 | 6.29 | 0.85 | 0.12 | 0.17 | 0.00 | 0.52 |
+| Brokenspire: square, noon | Development, crowd Medium, hidden: anim | 31.2 | 30.5 | 17.8 | 6.36 | 7.29 | 0.41 | 0.12 | 0.17 | 0.60 | 0.53 |
+| Brokenspire: square, noon | Development, crowd Medium, traced | 28.4 | 33.0 | 31.6 | 5.99 | 6.03 | 1.60 | 0.13 | 0.17 | 0.73 | 0.83 |
+| Brokenspire: square, midnight | Shipping, crowd Medium | 29.7 | 25.3 | 15.6 | - | - | - | - | - | 0.35 | 0.28 |
+| Brokenspire: square, midnight | Development, crowd Medium | 34.0 | 27.7 | 19.0 | 0.03 | 5.83 | 0.95 | 0.17 | 0.17 | 0.26 | 0.25 |
+| Ashenreach: square, noon | Shipping, crowd Medium | 28.5 | 33.8 | 20.9 | - | - | - | - | - | 0.69 | 0.70 |
+| Ashenreach: square, noon | Development, crowd Medium | 27.1 | 35.3 | 28.2 | 6.85 | 6.69 | 2.25 | 0.25 | 0.19 | 0.56 | 0.56 |
+| Ashenreach: square, noon | Development, crowd Low | 28.7 | 33.2 | 30.3 | 5.30 | 5.80 | 2.19 | 0.20 | 0.17 | 0.70 | 0.90 |
+| Ashenreach: square, noon | Development, crowd High | 26.1 | 35.0 | 34.7 | 5.17 | 6.57 | 2.36 | 0.17 | 0.17 | 0.87 | 0.94 |
+| Ashenreach: square, noon | Development, crowd Medium, hidden: crowd | 30.2 | 31.5 | 24.5 | 5.77 | 5.71 | 1.35 | 0.19 | 0.16 | 0.55 | 0.00 |
+| Ashenreach: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 28.8 | 33.0 | 21.6 | 5.01 | 6.21 | 1.26 | 0.29 | 0.20 | 0.00 | 0.51 |
+| Ashenreach: square, noon | Development, crowd Medium, hidden: anim | 29.7 | 32.2 | 18.9 | 5.38 | 7.08 | 0.80 | 0.28 | 0.20 | 0.60 | 0.41 |
+| Ashenreach: square, midnight | Shipping, crowd Medium | 35.1 | 26.7 | 17.6 | - | - | - | - | - | 0.38 | 0.23 |
+| Ashenreach: square, midnight | Development, crowd Medium | 32.2 | 29.4 | 24.4 | 0.02 | 4.65 | 1.53 | 0.38 | 0.18 | 0.35 | 0.25 |
+| Graymourne: square, noon | Shipping, crowd Medium | 29.1 | 33.2 | 12.3 | - | - | - | - | - | 0.71 | 0.45 |
+| Graymourne: square, noon | Development, crowd Medium | 27.2 | 35.4 | 21.9 | 6.04 | 7.40 | 3.60 | 0.12 | 0.18 | 0.84 | 0.54 |
+| Graymourne: square, noon | Development, crowd Low | 27.8 | 34.2 | 22.1 | 5.12 | 7.29 | 2.77 | 0.12 | 0.17 | 0.86 | 0.46 |
+| Graymourne: square, noon | Development, crowd High | 26.9 | 35.7 | 24.2 | 6.72 | 7.04 | 3.25 | 0.12 | 0.15 | 0.93 | 0.63 |
+| Graymourne: square, noon | Development, crowd Medium, hidden: crowd | 29.2 | 32.8 | 18.1 | 5.03 | 6.65 | 3.03 | 0.12 | 0.16 | 0.85 | 0.00 |
+| Graymourne: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 29.6 | 32.4 | 14.5 | 5.53 | 6.05 | 2.39 | 0.12 | 0.17 | 0.00 | 0.55 |
+| Graymourne: square, noon | Development, crowd Medium, hidden: anim | 29.9 | 31.7 | 13.1 | 5.68 | 6.78 | 1.73 | 0.12 | 0.18 | 0.93 | 0.49 |
+| Graymourne: square, noon | Development, crowd Medium, traced | 27.4 | 35.0 | 25.5 | 6.03 | 6.65 | 3.40 | 0.12 | 0.15 | 0.89 | 0.58 |
+| Graymourne: square, midnight | Shipping, crowd Medium | 34.6 | 27.8 | 10.6 | - | - | - | - | - | 0.40 | 0.21 |
+| Graymourne: square, midnight | Development, crowd Medium | 32.5 | 29.4 | 17.9 | 0.03 | 5.37 | 3.08 | 0.21 | 0.19 | 0.41 | 0.23 |
+| Vel Morrath: square, noon | Shipping, crowd Medium | 29.8 | 32.5 | 15.8 | - | - | - | - | - | 0.68 | 0.42 |
+| Vel Morrath: square, noon | Development, crowd Medium | 27.9 | 34.4 | 25.8 | 5.78 | 5.91 | 2.72 | 0.12 | 0.20 | 0.67 | 0.53 |
+| Vel Morrath: square, noon | Development, crowd Low | 28.4 | 33.7 | 26.4 | 6.92 | 5.60 | 2.59 | 0.12 | 0.14 | 0.69 | 0.52 |
+| Vel Morrath: square, noon | Development, crowd High | 26.6 | 36.2 | 29.0 | 5.35 | 6.88 | 2.80 | 0.12 | 0.20 | 0.73 | 0.71 |
+| Vel Morrath: square, noon | Development, crowd Medium, hidden: crowd | 29.6 | 32.2 | 25.2 | 5.79 | 4.99 | 1.94 | 0.12 | 0.16 | 0.75 | 0.00 |
+| Vel Morrath: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 30.0 | 31.7 | 20.8 | 4.99 | 5.71 | 1.39 | 0.12 | 0.14 | 0.00 | 0.51 |
+| Vel Morrath: square, noon | Development, crowd Medium, hidden: anim | 29.9 | 31.9 | 19.1 | 6.49 | 6.40 | 0.98 | 0.12 | 0.19 | 0.73 | 0.46 |
+| Vel Morrath: square, midnight | Shipping, crowd Medium | 35.1 | 26.7 | 14.1 | - | - | - | - | - | 0.40 | 0.28 |
+| Vel Morrath: square, midnight | Development, crowd Medium | 32.2 | 29.8 | 21.2 | 0.02 | 5.09 | 2.09 | 0.17 | 0.19 | 0.37 | 0.28 |
+| Kethrys Spire: square, noon | Shipping, crowd Medium | 27.6 | 34.9 | 20.2 | - | - | - | - | - | 0.92 | 0.55 |
+| Kethrys Spire: square, noon | Development, crowd Medium | 25.7 | 36.9 | 33.1 | 6.69 | 5.78 | 3.38 | 0.18 | 0.14 | 0.93 | 0.71 |
+| Kethrys Spire: square, noon | Development, crowd Low | 26.6 | 35.9 | 32.0 | 6.45 | 6.05 | 2.31 | 0.15 | 0.16 | 0.88 | 0.75 |
+| Kethrys Spire: square, noon | Development, crowd High | 24.5 | 38.5 | 37.5 | 6.34 | 7.37 | 2.70 | 0.25 | 0.17 | 1.05 | 1.00 |
+| Kethrys Spire: square, noon | Development, crowd Medium, hidden: crowd | 27.6 | 34.5 | 27.3 | 6.19 | 5.95 | 1.58 | 0.16 | 0.20 | 0.82 | 0.00 |
+| Kethrys Spire: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 28.6 | 33.3 | 25.0 | 5.15 | 5.78 | 1.26 | 0.17 | 0.17 | 0.00 | 0.60 |
+| Kethrys Spire: square, noon | Development, crowd Medium, hidden: anim | 28.7 | 32.7 | 21.4 | 6.76 | 6.29 | 0.59 | 0.14 | 0.17 | 0.89 | 0.55 |
+| Kethrys Spire: square, midnight | Shipping, crowd Medium | 38.5 | 24.7 | 14.7 | - | - | - | - | - | 0.32 | 0.20 |
+| Kethrys Spire: square, midnight | Development, crowd Medium | 32.0 | 29.7 | 26.3 | 0.02 | 5.40 | 1.58 | 0.24 | 0.17 | 0.37 | 0.28 |
+| Heaven: square, noon | Shipping, crowd Medium | 29.1 | 33.1 | 17.1 | - | - | - | - | - | 0.73 | 0.32 |
+| Heaven: square, noon | Development, crowd Medium | 25.6 | 36.8 | 30.4 | 5.81 | 6.46 | 4.28 | 2.24 | 1.52 | 0.78 | 0.37 |
+| Heaven: square, noon | Development, crowd Low | 27.9 | 33.9 | 31.9 | 4.23 | 3.46 | 3.92 | 0.49 | 1.29 | 0.87 | 0.35 |
+| Heaven: square, noon | Development, crowd High | 26.1 | 35.8 | 34.7 | 5.45 | 5.38 | 4.42 | 1.45 | 1.31 | 0.95 | 0.55 |
+| Heaven: square, noon | Development, crowd Medium, hidden: crowd | 28.3 | 33.6 | 29.0 | 4.09 | 4.83 | 3.95 | 1.76 | 1.25 | 0.75 | 0.00 |
+| Heaven: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 28.9 | 32.3 | 28.1 | 6.86 | 4.46 | 3.04 | 1.71 | 1.22 | 0.00 | 0.41 |
+| Heaven: square, noon | Development, crowd Medium, hidden: anim | 28.1 | 33.2 | 29.2 | 6.94 | 6.05 | 2.55 | 1.21 | 1.42 | 0.88 | 0.39 |
+| Heaven: square, noon | Development, crowd Medium, traced | 25.0 | 35.7 | 37.1 | 5.50 | 5.69 | 4.17 | 2.14 | 1.16 | 1.02 | 0.51 |
+| Heaven: square, midnight | Shipping, crowd Medium | 36.0 | 26.6 | 14.2 | - | - | - | - | - | 0.26 | 0.16 |
+| Heaven: square, midnight | Development, crowd Medium | 33.6 | 24.6 | 26.6 | 0.04 | 3.85 | 3.47 | 0.27 | 1.92 | 0.38 | 0.22 |
+
+### 1920x1080: the runs side by side
+
+#### Who costs what
+
+The squares in each run at this resolution (the runs' builds, crowd settings and what was hidden).
+
+| Place | Run | FPS | GPU ms | Game ms | shadows | base_nanite | skinning | hair_skin | translucency | townsfolk ms | crowd.step ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | Shipping, crowd Medium | 30.6 | 31.5 | 14.8 | - | - | - | - | - | 0.38 | 0.46 |
+| Brokenspire: square, noon | Development, crowd Medium | 28.3 | 33.6 | 30.0 | 5.48 | 6.44 | 1.87 | 0.13 | 0.16 | 0.68 | 0.86 |
+| Brokenspire: square, midnight | Shipping, crowd Medium | 37.0 | 25.6 | 11.7 | - | - | - | - | - | 0.20 | 0.17 |
+| Brokenspire: square, midnight | Development, crowd Medium | 35.0 | 26.7 | 19.5 | 0.03 | 5.80 | 1.03 | 0.18 | 0.18 | 0.25 | 0.23 |
+| Ashenreach: square, noon | Shipping, crowd Medium | 31.3 | 30.8 | 15.8 | - | - | - | - | - | 0.41 | 0.41 |
+| Ashenreach: square, noon | Development, crowd Medium | 28.6 | 33.1 | 27.2 | 5.92 | 5.48 | 1.80 | 0.12 | 0.20 | 0.59 | 0.54 |
+| Ashenreach: square, midnight | Shipping, crowd Medium | 36.5 | 26.2 | 14.1 | - | - | - | - | - | 0.26 | 0.19 |
+| Ashenreach: square, midnight | Development, crowd Medium | 28.9 | 33.1 | 24.8 | 0.03 | 6.07 | 2.16 | 0.40 | 0.20 | 0.35 | 0.32 |
+| Graymourne: square, noon | Shipping, crowd Medium | 29.2 | 33.2 | 11.8 | - | - | - | - | - | 0.62 | 0.41 |
+| Graymourne: square, noon | Development, crowd Medium | 27.2 | 35.4 | 21.6 | 5.88 | 6.79 | 3.17 | 0.12 | 0.16 | 0.92 | 0.55 |
+| Graymourne: square, midnight | Shipping, crowd Medium | 33.6 | 28.8 | 10.3 | - | - | - | - | - | 0.34 | 0.21 |
+| Graymourne: square, midnight | Development, crowd Medium | 33.0 | 29.0 | 17.7 | 0.03 | 5.78 | 3.04 | 0.23 | 0.19 | 0.42 | 0.24 |
+| Vel Morrath: square, noon | Shipping, crowd Medium | 30.5 | 31.6 | 15.4 | - | - | - | - | - | 0.54 | 0.44 |
+| Vel Morrath: square, noon | Development, crowd Medium | 27.6 | 34.9 | 28.2 | 6.62 | 6.75 | 2.62 | 0.19 | 0.23 | 0.77 | 0.63 |
+| Vel Morrath: square, midnight | Shipping, crowd Medium | 34.8 | 27.7 | 12.3 | - | - | - | - | - | 0.28 | 0.21 |
+| Vel Morrath: square, midnight | Development, crowd Medium | 34.6 | 27.5 | 23.6 | 0.03 | 5.31 | 1.58 | 0.23 | 0.18 | 0.43 | 0.33 |
+| Kethrys Spire: square, noon | Shipping, crowd Medium | 29.6 | 32.3 | 17.1 | - | - | - | - | - | 0.68 | 0.49 |
+| Kethrys Spire: square, noon | Development, crowd Medium | 25.6 | 37.4 | 33.5 | 6.24 | 7.10 | 2.29 | 0.16 | 0.19 | 1.02 | 0.70 |
+| Kethrys Spire: square, midnight | Shipping, crowd Medium | 42.5 | 22.3 | 13.3 | - | - | - | - | - | 0.25 | 0.20 |
+| Kethrys Spire: square, midnight | Development, crowd Medium | 32.9 | 27.9 | 26.4 | 0.02 | 2.81 | 1.07 | 0.19 | 0.14 | 0.44 | 0.28 |
+| Heaven: square, noon | Shipping, crowd Medium | 30.2 | 31.9 | 15.9 | - | - | - | - | - | 0.53 | 0.28 |
+| Heaven: square, noon | Development, crowd Medium | 27.0 | 35.0 | 31.4 | 5.86 | 4.63 | 3.89 | 2.26 | 1.54 | 0.80 | 0.41 |
+| Heaven: square, midnight | Shipping, crowd Medium | 37.1 | 25.8 | 13.5 | - | - | - | - | - | 0.22 | 0.12 |
+| Heaven: square, midnight | Development, crowd Medium | 31.8 | 29.6 | 27.7 | 0.04 | 3.66 | 3.34 | 0.19 | 2.88 | 0.34 | 0.17 |
+
+## After list 25
+
+Written 2026-12-09 12:36 from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1`, `RD/RDList16.cpp`), the editor closed, full screen: each city's square and a street about 100 m off it at noon and at midnight; each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there; the castle's and Heaven's fortress's first hall. Each standing place settled 20 s after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden, facing the longest clear line from her eyes. FPS is the mean over the frames; p95 and p99 are the 95th and 99th percentile frame times in ms; the thread times are the engine's own (stat unit's game, draw, RHI and GPU) averaged over the frames (0 where the build does not keep them). A biome whose name differs from the one under her feet was measured where the put-down found ground.
+
+The list of 2026-12-07's profile (`RD/RDList25a.cpp`): each run's heading names its build (a Development package for the GPU's passes, which a Shipping build compiles out), its crowd setting and who was hidden (`perf_mistward.ps1 -Hide`). Under each run's table: its threads and cores, the game thread by system and the GPU by pass, from the same places' `cpu25|` and `gpu25|` lines.
+
+### 3840x2160 (Shipping, crowd Medium)
+
+Measured 2026-12-09 08:03 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_shipping_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 19.2 | 78.1 | 91.0 | 14.4 | 15.0 | 11.1 | 31.0 | 300 | 0.0, -0.1 | farms | -34 % |
+| Brokenspire: square, midnight | 17.6 | 90.9 | 102.7 | 12.5 | 14.2 | 9.4 | 25.3 | 300 | 0.0, -0.1 | farms | -41 % |
+| Brokenspire: street, noon | 24.5 | 54.2 | 64.5 | 15.3 | 15.7 | 9.0 | 30.4 | 367 | 0.0, -0.2 | farms | -22 % |
+| Brokenspire: street, midnight | 26.3 | 56.7 | 69.2 | 12.7 | 16.6 | 7.8 | 24.7 | 395 | 0.0, -0.2 | farms | -28 % |
+| Brokenspire: inside a home, noon | 39.9 | 29.0 | 30.0 | 11.1 | 6.6 | 8.8 | 23.9 | 600 | 0.0, -0.0 | farms | +31 % |
+| Ashenreach: square, noon | 15.3 | 116.1 | 185.1 | 22.2 | 27.8 | 15.2 | 33.4 | 300 | 35.0, -0.1 | burned plain | -46 % |
+| Ashenreach: square, midnight | 37.1 | 29.1 | 32.3 | 12.0 | 7.5 | 11.2 | 25.6 | 558 | 35.0, -0.1 | burned plain | +6 % |
+| Ashenreach: street, noon | 34.0 | 32.1 | 32.9 | 11.3 | 6.5 | 8.7 | 28.4 | 510 | 35.0, -0.2 | burned plain | +21 % |
+| Ashenreach: street, midnight | 40.1 | 26.1 | 26.7 | 9.3 | 5.5 | 7.6 | 23.9 | 602 | 35.0, -0.2 | burned plain | +27 % |
+| Ashenreach: inside a home, noon | 39.5 | 28.4 | 29.6 | 12.2 | 6.3 | 9.6 | 24.2 | 594 | 35.0, -0.1 | burned plain | +20 % |
+| Graymourne: square, noon | 28.2 | 39.2 | 41.9 | 10.2 | 6.2 | 10.5 | 34.3 | 424 | 99.0, -0.0 | coastal regions | -3 % |
+| Graymourne: square, midnight | 31.7 | 33.3 | 35.0 | 9.9 | 5.4 | 9.5 | 30.6 | 476 | 99.0, -0.0 | coastal regions | -8 % |
+| Graymourne: street, noon | 34.7 | 31.8 | 32.8 | 9.0 | 5.1 | 7.1 | 27.8 | 521 | 98.9, -0.0 | coastal regions | +4 % |
+| Graymourne: street, midnight | 38.8 | 27.0 | 27.6 | 8.1 | 4.8 | 6.8 | 24.9 | 582 | 98.9, -0.0 | coastal regions | -5 % |
+| Graymourne: inside a home, noon | 37.2 | 31.1 | 33.0 | 10.3 | 5.4 | 8.0 | 25.7 | 559 | 99.0, -0.0 | coastal regions | -1 % |
+| Vel Morrath: square, noon | 29.6 | 36.9 | 38.1 | 11.2 | 6.2 | 10.4 | 32.6 | 444 | 27.5, 37.6 | mountains | -1 % |
+| Vel Morrath: square, midnight | 35.5 | 30.7 | 35.1 | 9.0 | 5.5 | 9.4 | 26.9 | 533 | 27.5, 37.6 | mountains | +1 % |
+| Vel Morrath: street, noon | 35.0 | 33.2 | 34.3 | 10.2 | 5.5 | 7.4 | 27.4 | 526 | 27.5, 37.7 | mountains | +11 % |
+| Vel Morrath: street, midnight | 40.3 | 25.6 | 26.3 | 9.0 | 4.8 | 6.9 | 23.7 | 605 | 27.5, 37.7 | mountains | +7 % |
+| Vel Morrath: inside a home, noon | 39.6 | 28.9 | 31.2 | 8.8 | 5.3 | 7.9 | 24.2 | 594 | 27.5, 37.6 | mountains | +0 % |
+| Kethrys Spire: square, noon | 26.6 | 42.5 | 48.8 | 15.6 | 7.1 | 12.0 | 36.3 | 400 | 76.3, -35.0 | glacial | -4 % |
+| Kethrys Spire: square, midnight | 34.6 | 31.2 | 35.7 | 11.9 | 6.6 | 9.6 | 27.6 | 519 | 76.3, -35.0 | glacial | -10 % |
+| Kethrys Spire: street, noon | 33.9 | 32.2 | 33.1 | 11.6 | 5.7 | 8.1 | 28.4 | 509 | 76.3, -35.1 | glacial | +1 % |
+| Kethrys Spire: street, midnight | 40.7 | 25.4 | 26.2 | 8.6 | 5.1 | 7.3 | 23.5 | 612 | 76.3, -35.1 | glacial | +1 % |
+| Kethrys Spire: inside a home, noon | 38.2 | 29.0 | 30.4 | 10.4 | 5.7 | 8.0 | 25.1 | 573 | 76.3, -35.0 | glacial | -1 % |
+| Heaven: square, noon | 30.5 | 38.2 | 44.9 | 8.7 | 5.8 | 9.8 | 31.4 | 458 | 57.1, -55.5 | volcanoes | +5 % |
+| Heaven: square, midnight | 38.4 | 28.6 | 32.1 | 6.5 | 5.0 | 6.7 | 24.8 | 577 | 57.1, -55.5 | volcanoes | +7 % |
+| Heaven: street, noon | 35.6 | 31.5 | 32.8 | 9.2 | 5.2 | 7.1 | 26.7 | 534 | 57.1, -55.6 | volcanoes | +4 % |
+| Heaven: street, midnight | 40.5 | 26.3 | 27.5 | 8.6 | 5.0 | 7.0 | 23.4 | 608 | 57.1, -55.6 | volcanoes | +5 % |
+| Heaven: inside a home, noon | 38.8 | 29.2 | 31.8 | 8.4 | 5.4 | 7.0 | 24.5 | 583 | 57.1, -55.5 | volcanoes | +2 % |
+| grasslands | 37.4 | 27.9 | 28.9 | 4.4 | 4.0 | 5.3 | 25.5 | 562 | 4.5, -0.4 | grasslands | +0 % |
+| grasslands: running | 38.5 | 27.3 | 28.0 | 4.8 | 4.1 | 5.3 | 24.9 | 1156 | 4.4, -0.3 (106 m run) | grasslands | +1 % |
+| meadows | 37.7 | 27.8 | 28.7 | 4.1 | 3.8 | 4.8 | 25.5 | 566 | 6.4, 5.9 | meadows | +2 % |
+| meadows: running | 41.3 | 26.3 | 27.2 | 4.0 | 3.7 | 4.6 | 23.3 | 1240 | 6.4, 6.0 (104 m run) | meadows | +0 % |
+| farms | 38.3 | 27.4 | 28.0 | 5.1 | 3.7 | 5.3 | 25.1 | 575 | 1.5, -1.2 | farms | +1 % |
+| farms: running | 37.9 | 27.6 | 28.4 | 5.1 | 3.9 | 5.3 | 25.4 | 1137 | 1.6, -1.1 (102 m run) | farms | +0 % |
+| savannahs | 39.0 | 26.9 | 27.8 | 4.3 | 3.8 | 5.0 | 24.7 | 585 | -6.8, -17.3 | savannahs | -1 % |
+| savannahs: running | 38.0 | 28.0 | 28.7 | 4.0 | 3.8 | 4.8 | 25.3 | 1141 | -6.6, -17.3 (106 m run) | savannahs | -1 % |
+| hills | 37.1 | 28.3 | 28.9 | 4.0 | 3.7 | 4.7 | 26.0 | 557 | -9.7, 5.3 | hills | -3 % |
+| hills: running | 39.3 | 27.7 | 28.7 | 4.0 | 3.8 | 4.8 | 24.6 | 1181 | -9.7, 5.2 (73 m run) | hills | -2 % |
+| mountains | 46.2 | 22.9 | 23.6 | 2.2 | 3.6 | 4.3 | 20.6 | 693 | 10.5, 0.4 | mountains | -0 % |
+| mountains: running | 43.3 | 24.7 | 25.4 | 2.1 | 3.7 | 4.3 | 22.1 | 1300 | 10.5, 0.5 (104 m run) | mountains | -1 % |
+| tundras | 38.5 | 27.4 | 28.2 | 6.6 | 4.0 | 6.2 | 24.7 | 577 | 59.3, -10.2 | tundras | +4 % |
+| tundras: running | 37.2 | 28.5 | 29.5 | 7.2 | 4.2 | 6.4 | 25.7 | 1115 | 59.4, -10.2 (105 m run) | tundras | +4 % |
+| plains | 38.2 | 27.5 | 28.2 | 7.0 | 4.4 | 6.4 | 25.2 | 574 | 0.7, -8.0 | plains | -0 % |
+| plains: running | 41.8 | 26.6 | 27.5 | 6.5 | 4.2 | 6.2 | 23.0 | 1254 | 0.7, -7.9 (74 m run) | plains | -0 % |
+| pine forests | 38.2 | 27.7 | 28.2 | 4.6 | 4.2 | 5.8 | 25.3 | 573 | 31.2, -16.9 | pine forests | -0 % |
+| pine forests: running | 36.7 | 29.4 | 30.7 | 4.9 | 4.9 | 5.8 | 26.2 | 1102 | 31.3, -17.0 (105 m run) | pine forests | -1 % |
+| temperate autumn forests | 33.6 | 36.8 | 37.9 | 5.0 | 4.8 | 6.0 | 28.6 | 504 | 13.3, -38.6 | temperate autumn forests | +6 % |
+| temperate autumn forests: running | 21.5 | 58.9 | 60.9 | 6.5 | 4.9 | 6.6 | 44.4 | 646 | 13.3, -38.6 (105 m run) | temperate autumn forests | -33 % |
+| marshes | 32.2 | 40.7 | 42.2 | 4.0 | 4.2 | 6.0 | 29.6 | 484 | 24.6, 13.0 | marshes | -18 % |
+| marshes: running | 38.3 | 27.7 | 28.6 | 3.7 | 4.0 | 5.4 | 25.0 | 1148 | 24.7, 13.0 (90 m run) | marshes | -2 % |
+| wetlands | 27.5 | 40.4 | 41.4 | 4.7 | 4.5 | 5.7 | 34.7 | 412 | 20.7, 18.4 | wetlands | -24 % |
+| wetlands: running | 25.2 | 45.0 | 47.2 | 4.7 | 4.7 | 5.9 | 37.7 | 756 | 20.7, 18.5 (90 m run) | wetlands | -33 % |
+| mountains and peaks | 45.3 | 23.3 | 24.0 | 1.9 | 3.9 | 4.8 | 21.1 | 680 | -15.1, -17.9 | mountains and peaks | +0 % |
+| mountains and peaks: running | 45.3 | 23.5 | 24.3 | 2.0 | 3.9 | 4.7 | 20.9 | 1361 | -15.1, -17.8 (71 m run) | mountains and peaks | -0 % |
+| volcanoes | 21.7 | 50.2 | 55.7 | 15.0 | 34.8 | 8.2 | 19.6 | 326 | 61.6, -55.5 | volcanoes | +11 % |
+| volcanoes: running | 21.0 | 50.2 | 62.1 | 15.7 | 36.2 | 8.4 | 20.4 | 631 | 61.5, -55.4 (105 m run) | volcanoes | +10 % |
+| coastal regions | 37.3 | 28.4 | 28.9 | 3.7 | 4.2 | 5.2 | 25.8 | 560 | -30.8, -1.3 | coastal regions | -4 % |
+| coastal regions: running | 37.9 | 27.9 | 28.7 | 3.5 | 4.1 | 5.0 | 25.4 | 1136 | -30.7, -1.2 (105 m run) | coastal regions | -3 % |
+| arctic regions | 40.4 | 27.1 | 34.7 | 3.9 | 4.9 | 6.2 | 23.5 | 607 | 84.0, 19.0 | arctic regions | +13 % |
+| arctic regions: running | 40.8 | 26.1 | 27.0 | 3.5 | 4.3 | 5.8 | 23.4 | 1223 | 83.9, 19.1 (105 m run) | arctic regions | +15 % |
+| canyons | 41.9 | 25.4 | 34.0 | 6.3 | 5.1 | 6.5 | 22.8 | 629 | -8.0, -8.7 | canyons | +0 % |
+| canyons: running | 36.2 | 33.7 | 35.1 | 6.0 | 4.8 | 6.4 | 26.5 | 1085 | -8.1, -8.8 (105 m run) | canyons | -14 % |
+| mesas | 31.7 | 33.2 | 33.9 | 5.7 | 4.5 | 6.2 | 29.9 | 476 | -16.4, 4.6 | mesas | -24 % |
+| mesas: running | 31.6 | 33.8 | 34.9 | 6.4 | 4.6 | 6.6 | 29.9 | 949 | -16.3, 4.6 (104 m run) | mesas | -25 % |
+| canyon networks | 37.4 | 29.0 | 30.2 | 4.5 | 4.3 | 5.9 | 24.8 | 562 | -13.0, -2.9 | canyon networks | -25 % |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | | |
+| cold steppes | 38.0 | 27.7 | 28.3 | 3.7 | 4.0 | 5.6 | 25.3 | 570 | 39.8, 34.8 | cold steppes | +1 % |
+| cold steppes: running | 37.5 | 28.2 | 29.1 | 3.7 | 4.1 | 5.3 | 25.6 | 1126 | 39.9, 34.7 (105 m run) | cold steppes | +1 % |
+| highland moorland | 37.8 | 27.9 | 28.7 | 5.0 | 4.3 | 6.0 | 25.3 | 568 | 26.6, 19.2 | highland moorland | -3 % |
+| highland moorland: running | 39.9 | 26.8 | 27.6 | 5.2 | 4.4 | 6.1 | 23.9 | 1197 | 26.7, 19.3 (105 m run) | highland moorland | +3 % |
+| boreal pine forest | 35.9 | 29.3 | 30.0 | 6.7 | 4.5 | 6.3 | 26.8 | 539 | 52.6, -23.5 | boreal pine forest | +1 % |
+| boreal pine forest: running | 35.1 | 30.4 | 31.5 | 6.3 | 4.4 | 6.0 | 27.4 | 1055 | 52.5, -23.5 (106 m run) | boreal pine forest | -0 % |
+| temperate aspen | 38.9 | 27.9 | 29.1 | 5.0 | 4.6 | 6.0 | 24.6 | 584 | 31.2, -10.3 | temperate aspen | -4 % |
+| temperate aspen: running | 38.7 | 28.2 | 29.1 | 4.9 | 4.7 | 5.9 | 24.9 | 1160 | 31.3, -10.2 (105 m run) | temperate aspen | -4 % |
+| volcanic tundra | 38.6 | 27.8 | 28.4 | 8.7 | 5.2 | 7.6 | 24.8 | 579 | 61.5, -0.8 | volcanic tundra | +2 % |
+| volcanic tundra: running | 40.7 | 26.4 | 27.3 | 8.1 | 5.1 | 7.3 | 23.5 | 1220 | 61.6, -0.8 (105 m run) | volcanic tundra | +7 % |
+| burned plain | 41.4 | 25.6 | 26.1 | 4.0 | 4.0 | 5.1 | 23.2 | 621 | 37.5, 0.0 | burned plain | -3 % |
+| burned plain: running | 40.4 | 26.3 | 27.0 | 3.9 | 4.1 | 5.2 | 23.8 | 1211 | 37.5, 0.1 (105 m run) | burned plain | -3 % |
+| geothermal caldera | 36.3 | 29.0 | 29.7 | 4.7 | 4.2 | 6.3 | 26.6 | 544 | 27.8, -43.8 | geothermal caldera | +3 % |
+| geothermal caldera: running | 34.9 | 31.0 | 31.9 | 5.1 | 4.6 | 6.6 | 27.5 | 1047 | 27.9, -43.8 (105 m run) | geothermal caldera | +5 % |
+| glacial | 15.2 | 113.9 | 137.4 | 19.9 | 25.6 | 14.6 | 34.4 | 300 | 76.3, -35.1 | glacial | -44 % |
+| glacial: running | 16.9 | 118.6 | 152.8 | 18.5 | 23.7 | 13.1 | 32.9 | 506 | 76.3, -35.0 (47 m run) | glacial | -42 % |
+| taigas | 37.4 | 28.4 | 29.6 | 4.0 | 4.4 | 5.9 | 25.8 | 561 | 67.6, 20.8 | taigas | +4 % |
+| taigas: running | 36.0 | 30.1 | 32.3 | 4.3 | 4.2 | 5.6 | 26.7 | 1081 | 67.7, 20.9 (106 m run) | taigas | +3 % |
+| rocky coastal | 48.5 | 21.7 | 22.2 | 2.4 | 3.7 | 4.6 | 19.5 | 729 | -22.9, -13.1 | rocky coastal | -1 % |
+| rocky coastal: running | 47.5 | 22.3 | 23.1 | 2.3 | 3.8 | 4.6 | 19.8 | 1427 | -22.8, -13.1 (105 m run) | rocky coastal | -0 % |
+| mistward_castle: first hall | 47.5 | 22.0 | 22.5 | 3.3 | 4.1 | 5.8 | 20.2 | 713 | 0.0, 0.0 | - | -0 % |
+| heaven_fortress: first hall | 47.6 | 21.9 | 22.4 | 2.2 | 3.1 | 4.7 | 19.9 | 715 | 0.0, 0.0 | - | -0 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 14.4 | 15.0 | 11.1 | 31.0 | 28 | 19 | 38 | 15 | 17 | 54 | 3.41 | 8 | 100 | 100-100 | 0 |
+| Brokenspire: square, midnight | 12.5 | 14.2 | 9.4 | 25.3 | 24 | 13 | 32 | 15 | 13 | 57 | 2.70 | 9 | 100 | 100-100 | 0 |
+| Brokenspire: street, noon | 15.3 | 15.7 | 9.0 | 30.5 | 32 | 18 | 50 | 15 | 30 | 62 | 5.71 | 6 | 100 | 100-100 | 0 |
+| Brokenspire: street, midnight | 12.6 | 16.6 | 7.8 | 24.7 | 30 | 18 | 43 | 16 | 22 | 52 | 4.76 | 6 | 100 | 100-100 | 0 |
+| Brokenspire: inside a home, noon | 11.1 | 6.6 | 8.8 | 23.9 | 44 | 24 | 80 | 16 | 30 | 59 | 8.71 | 5 | 95 | 89-98 | 3 |
+| Ashenreach: square, noon | 22.2 | 27.8 | 15.2 | 33.4 | 30 | 18 | 44 | 16 | 18 | 46 | 3.80 | 8 | 100 | 100-100 | 0 |
+| Ashenreach: square, midnight | 12.0 | 7.5 | 11.2 | 25.5 | 45 | 23 | 78 | 16 | 31 | 58 | 6.99 | 6 | 89 | 85-93 | 3 |
+| Ashenreach: street, noon | 11.3 | 6.5 | 8.7 | 28.3 | 40 | 23 | 67 | 16 | 29 | 56 | 6.05 | 7 | 71 | 65-80 | 5 |
+| Ashenreach: street, midnight | 9.3 | 5.5 | 7.6 | 23.9 | 34 | 18 | 64 | 16 | 23 | 44 | 4.87 | 7 | 62 | 50-79 | 8 |
+| Ashenreach: inside a home, noon | 12.2 | 6.3 | 9.6 | - | - | - | - | - | - | - | - | - | 49 | 40-60 | 6 |
+| Graymourne: square, noon | 10.2 | 6.2 | 10.5 | 34.3 | 29 | 15 | 57 | 16 | 24 | 42 | 4.91 | 6 | 52 | 43-65 | 7 |
+| Graymourne: square, midnight | 9.9 | 5.4 | 9.5 | 30.6 | 28 | 16 | 55 | 17 | 24 | 47 | 5.21 | 5 | 50 | 36-66 | 9 |
+| Graymourne: street, noon | 9.0 | 5.1 | 7.1 | 27.8 | 32 | 17 | 58 | 17 | 26 | 51 | 5.59 | 6 | 54 | 43-66 | 7 |
+| Graymourne: street, midnight | 8.1 | 4.8 | 6.8 | 24.9 | 31 | 16 | 55 | 17 | 27 | 49 | 5.74 | 5 | 54 | 38-66 | 8 |
+| Graymourne: inside a home, noon | 10.3 | 5.4 | 7.9 | 25.7 | 39 | 20 | 62 | 17 | 31 | 59 | 6.72 | 6 | 67 | 53-78 | 7 |
+| Vel Morrath: square, noon | 11.2 | 6.2 | 10.4 | 32.6 | 34 | 16 | 61 | 17 | 23 | 44 | 5.05 | 7 | 48 | 36-61 | 8 |
+| Vel Morrath: square, midnight | 9.0 | 5.4 | 9.4 | 26.9 | 31 | 17 | 63 | 17 | 22 | 45 | 5.06 | 6 | 48 | 36-62 | 9 |
+| Vel Morrath: street, noon | 10.2 | 5.5 | 7.4 | 27.4 | 33 | 18 | 57 | 17 | 31 | 56 | 6.44 | 5 | 63 | 50-75 | 7 |
+| Vel Morrath: street, midnight | 9.0 | 4.8 | 6.9 | 23.7 | 35 | 17 | 59 | 17 | 28 | 55 | 5.93 | 6 | 58 | 42-68 | 8 |
+| Vel Morrath: inside a home, noon | 8.8 | 5.3 | 7.9 | 24.2 | 38 | 19 | 71 | 17 | 24 | 49 | 5.50 | 7 | 53 | 41-67 | 8 |
+| Kethrys Spire: square, noon | 15.6 | 7.1 | 12.0 | 36.3 | 41 | 17 | 61 | 17 | 33 | 62 | 6.96 | 6 | 68 | 54-80 | 8 |
+| Kethrys Spire: square, midnight | 11.9 | 6.6 | 9.6 | 27.6 | 40 | 19 | 65 | 17 | 33 | 61 | 6.98 | 6 | 70 | 56-81 | 7 |
+| Kethrys Spire: street, noon | 11.6 | 5.7 | 8.1 | 28.3 | 42 | 14 | 66 | 17 | 33 | 59 | 7.00 | 6 | 66 | 51-79 | 8 |
+| Kethrys Spire: street, midnight | 8.6 | 5.1 | 7.3 | 23.5 | 34 | 19 | 70 | 17 | 26 | 54 | 5.75 | 6 | 57 | 46-70 | 8 |
+| Kethrys Spire: inside a home, noon | 10.4 | 5.7 | 8.0 | 25.1 | 38 | 20 | 67 | 17 | 33 | 62 | 6.92 | 5 | 64 | 49-79 | 9 |
+| Heaven: square, noon | 8.7 | 5.8 | 9.8 | 31.4 | 24 | 17 | 60 | 19 | 16 | 35 | 4.26 | 6 | 43 | 34-58 | 8 |
+| Heaven: square, midnight | 6.6 | 5.0 | 6.7 | 24.8 | 25 | 17 | 55 | 19 | 15 | 33 | 3.82 | 7 | 40 | 32-52 | 7 |
+| Heaven: street, noon | 9.2 | 5.2 | 7.1 | 26.7 | 33 | 19 | 64 | 19 | 22 | 47 | 5.45 | 6 | 58 | 47-71 | 7 |
+| Heaven: street, midnight | 8.6 | 5.0 | 7.0 | 23.4 | 35 | 17 | 59 | 19 | 20 | 44 | 4.98 | 7 | 57 | 46-72 | 8 |
+| Heaven: inside a home, noon | 8.4 | 5.4 | 7.0 | 24.5 | 33 | 20 | 62 | 19 | 18 | 42 | 4.68 | 7 | 54 | 42-68 | 8 |
+| grasslands | 4.4 | 4.0 | 5.3 | 25.5 | 17 | 13 | 48 | 19 | 9 | 23 | 2.54 | 7 | 36 | 23-59 | 10 |
+| grasslands: running | 4.8 | 4.1 | 5.3 | 24.9 | 18 | 15 | 50 | 19 | 9 | 25 | 2.74 | 7 | 36 | 24-52 | 9 |
+| meadows | 4.1 | 3.8 | 4.8 | 25.5 | 16 | 14 | 40 | 19 | 8 | 21 | 2.28 | 7 | 26 | 20-34 | 4 |
+| meadows: running | 4.0 | 3.7 | 4.6 | 23.3 | 16 | 15 | 47 | 19 | 9 | 24 | 2.55 | 6 | 29 | 21-42 | 7 |
+| farms | 5.1 | 3.7 | 5.3 | 25.1 | 18 | 13 | 51 | 19 | 8 | 22 | 2.44 | 7 | 29 | 20-40 | 6 |
+| farms: running | 5.1 | 3.9 | 5.3 | 25.4 | 19 | 14 | 44 | 19 | 9 | 24 | 2.53 | 8 | 27 | 19-40 | 6 |
+| savannahs | 4.3 | 3.7 | 5.0 | 24.7 | 17 | 14 | 41 | 19 | 7 | 20 | 2.06 | 8 | 26 | 18-40 | 6 |
+| savannahs: running | 4.0 | 3.8 | 4.8 | 25.3 | 16 | 13 | 41 | 19 | 7 | 20 | 2.09 | 7 | 23 | 16-37 | 6 |
+| hills | 3.9 | 3.7 | 4.7 | 26.0 | 15 | 13 | 44 | 19 | 7 | 19 | 2.12 | 7 | 23 | 14-36 | 7 |
+| hills: running | 4.0 | 3.8 | 4.8 | 24.6 | 16 | 13 | 44 | 19 | 8 | 22 | 2.37 | 7 | 27 | 18-43 | 8 |
+| mountains | 2.2 | 3.6 | 4.3 | 20.6 | 10 | 16 | 50 | 19 | 8 | 24 | 2.25 | 5 | 25 | 19-39 | 6 |
+| mountains: running | 2.1 | 3.7 | 4.3 | 22.1 | 10 | 16 | 44 | 19 | 7 | 22 | 2.14 | 5 | 25 | 18-35 | 6 |
+| tundras | 6.6 | 4.0 | 6.2 | 24.7 | 26 | 15 | 57 | 19 | 17 | 39 | 4.22 | 6 | 42 | 32-58 | 8 |
+| tundras: running | 7.2 | 4.2 | 6.4 | 25.7 | 26 | 14 | 56 | 19 | 17 | 40 | 4.40 | 6 | 44 | 36-59 | 7 |
+| plains | 7.0 | 4.4 | 6.4 | 25.2 | 28 | 14 | 54 | 19 | 9 | 26 | 2.80 | 10 | 31 | 20-43 | 7 |
+| plains: running | 6.5 | 4.2 | 6.2 | 23.0 | 28 | 15 | 59 | 19 | 11 | 30 | 3.30 | 8 | 34 | 25-48 | 7 |
+| pine forests | 4.6 | 4.2 | 5.8 | 25.3 | 17 | 14 | 51 | 19 | 7 | 23 | 2.31 | 7 | 25 | 15-43 | 9 |
+| pine forests: running | 4.9 | 4.9 | 5.9 | 26.2 | 17 | 15 | 50 | 19 | 8 | 23 | 2.45 | 7 | 44 | 33-60 | 9 |
+| temperate autumn forests | 5.0 | 4.9 | 6.0 | 28.6 | 17 | 13 | 52 | 19 | 8 | 22 | 2.39 | 7 | 46 | 33-62 | 8 |
+| temperate autumn forests: running | 6.5 | 4.9 | 6.6 | 44.4 | 13 | 9 | 31 | 19 | 6 | 16 | 1.74 | 7 | 31 | 21-47 | 7 |
+| marshes | 4.0 | 4.2 | 6.0 | 29.5 | 13 | 11 | 45 | 19 | 7 | 20 | 2.18 | 6 | 33 | 24-49 | 9 |
+| marshes: running | 3.7 | 4.0 | 5.4 | 25.0 | 15 | 14 | 48 | 19 | 9 | 23 | 2.50 | 6 | 31 | 24-44 | 5 |
+| wetlands | 4.7 | 4.5 | 5.7 | 34.7 | 12 | 10 | 37 | 19 | 7 | 19 | 1.91 | 6 | 32 | 21-51 | 8 |
+| wetlands: running | 4.7 | 4.7 | 5.9 | 37.7 | 12 | 10 | 36 | 19 | 6 | 17 | 1.81 | 7 | 31 | 20-45 | 9 |
+| mountains and peaks | 1.9 | 3.9 | 4.8 | 21.1 | 8 | 16 | 51 | 19 | 8 | 24 | 2.25 | 4 | 27 | 17-47 | 9 |
+| mountains and peaks: running | 2.0 | 3.9 | 4.6 | 20.9 | 8 | 16 | 49 | 19 | 8 | 22 | 2.29 | 4 | 27 | 18-45 | 8 |
+| volcanoes | 15.0 | 34.8 | 8.2 | 19.5 | 29 | 16 | 33 | 19 | 43 | 88 | 8.98 | 3 | 86 | 71-95 | 8 |
+| volcanoes: running | 15.7 | 36.2 | 8.4 | 20.3 | 31 | 13 | 34 | 19 | 43 | 87 | 8.99 | 3 | 83 | 58-96 | 12 |
+| coastal regions | 3.7 | 4.1 | 5.2 | 25.8 | 14 | 12 | 43 | 19 | 7 | 21 | 2.14 | 7 | 30 | 22-44 | 6 |
+| coastal regions: running | 3.5 | 4.1 | 5.0 | 25.4 | 14 | 15 | 47 | 19 | 8 | 22 | 2.25 | 6 | 30 | 18-45 | 8 |
+| arctic regions | 3.9 | 4.9 | 6.2 | 23.5 | 13 | 15 | 55 | 19 | 7 | 22 | 2.18 | 6 | 69 | 52-87 | 12 |
+| arctic regions: running | 3.5 | 4.3 | 5.8 | 23.4 | 14 | 15 | 50 | 19 | 7 | 22 | 2.19 | 6 | 41 | 27-68 | 12 |
+| canyons | 6.3 | 5.1 | 6.5 | 22.8 | 26 | 19 | 64 | 19 | 9 | 26 | 2.84 | 9 | 65 | 54-76 | 8 |
+| canyons: running | 6.0 | 4.8 | 6.4 | 26.5 | 20 | 17 | 51 | 19 | 8 | 24 | 2.40 | 8 | 42 | 30-56 | 9 |
+| mesas | 5.7 | 4.5 | 6.2 | 29.9 | 18 | 12 | 43 | 19 | 6 | 18 | 1.97 | 9 | 32 | 21-48 | 8 |
+| mesas: running | 6.4 | 4.6 | 6.6 | 29.9 | 19 | 11 | 42 | 19 | 7 | 20 | 2.06 | 9 | 32 | 21-51 | 9 |
+| canyon networks | 4.5 | 4.3 | 5.9 | 24.8 | 15 | 14 | 42 | 19 | 7 | 24 | 2.13 | 7 | 33 | 20-54 | 10 |
+| cold steppes | 3.7 | 4.0 | 5.6 | 25.3 | 14 | 15 | 46 | 19 | 8 | 22 | 2.25 | 6 | 33 | 21-54 | 11 |
+| cold steppes: running | 3.7 | 4.1 | 5.3 | 25.6 | 14 | 13 | 43 | 19 | 8 | 21 | 2.25 | 6 | 25 | 18-46 | 8 |
+| highland moorland | 5.0 | 4.3 | 6.0 | 25.3 | 17 | 16 | 47 | 19 | 10 | 27 | 2.66 | 6 | 40 | 25-65 | 12 |
+| highland moorland: running | 5.2 | 4.4 | 6.1 | 23.9 | 20 | 16 | 53 | 19 | 11 | 27 | 2.95 | 7 | 40 | 25-63 | 13 |
+| boreal pine forest | 6.7 | 4.5 | 6.3 | 26.8 | 23 | 14 | 56 | 19 | 13 | 32 | 3.48 | 7 | 48 | 37-64 | 8 |
+| boreal pine forest: running | 6.3 | 4.4 | 6.0 | 27.4 | 22 | 15 | 52 | 19 | 13 | 32 | 3.51 | 6 | 41 | 33-52 | 6 |
+| temperate aspen | 5.0 | 4.6 | 6.0 | 24.6 | 19 | 16 | 51 | 19 | 9 | 25 | 2.51 | 7 | 34 | 26-55 | 9 |
+| temperate aspen: running | 4.9 | 4.6 | 5.9 | 24.9 | 18 | 16 | 53 | 19 | 9 | 25 | 2.66 | 7 | 44 | 36-61 | 7 |
+| volcanic tundra | 8.7 | 5.2 | 7.6 | 24.8 | 31 | 18 | 62 | 19 | 18 | 43 | 4.53 | 7 | 88 | 85-94 | 3 |
+| volcanic tundra: running | 8.1 | 5.1 | 7.3 | 23.5 | 32 | 17 | 65 | 19 | 16 | 39 | 4.32 | 7 | 85 | 79-94 | 4 |
+| burned plain | 4.0 | 4.1 | 5.1 | 23.2 | 14 | 15 | 48 | 19 | 8 | 22 | 2.23 | 6 | 27 | 15-50 | 11 |
+| burned plain: running | 3.9 | 4.1 | 5.2 | 23.8 | 14 | 15 | 46 | 19 | 7 | 23 | 2.19 | 6 | 26 | 15-48 | 11 |
+| geothermal caldera | 4.7 | 4.2 | 6.3 | 26.6 | 17 | 14 | 45 | 19 | 9 | 23 | 2.44 | 7 | 27 | 16-50 | 10 |
+| geothermal caldera: running | 5.1 | 4.6 | 6.6 | 27.5 | 17 | 14 | 47 | 19 | 9 | 23 | 2.47 | 7 | 29 | 17-52 | 10 |
+| glacial | 19.9 | 25.6 | 14.6 | 34.4 | 25 | 18 | 40 | 19 | 14 | 35 | 3.42 | 7 | 100 | 100-100 | 0 |
+| glacial: running | 18.5 | 23.7 | 13.1 | 32.9 | 28 | 18 | 41 | 19 | 13 | 37 | 3.45 | 8 | 99 | 99-100 | 0 |
+| taigas | 4.0 | 4.4 | 5.9 | 25.8 | 15 | 13 | 47 | 19 | 7 | 20 | 2.18 | 7 | 33 | 19-56 | 12 |
+| taigas: running | 4.3 | 4.2 | 5.6 | 26.7 | 15 | 13 | 44 | 19 | 7 | 21 | 2.16 | 7 | 25 | 14-49 | 10 |
+| rocky coastal | 2.4 | 3.7 | 4.6 | 19.5 | 11 | 17 | 49 | 19 | 8 | 24 | 2.37 | 5 | 26 | 15-48 | 10 |
+| rocky coastal: running | 2.3 | 3.8 | 4.6 | 19.8 | 11 | 16 | 49 | 19 | 8 | 22 | 2.28 | 5 | 26 | 15-50 | 10 |
+| mistward_castle: first hall | 3.3 | 4.1 | 5.8 | 20.2 | 15 | 16 | 52 | 20 | 9 | 26 | 2.63 | 6 | 27 | 15-53 | 11 |
+| heaven_fortress: first hall | 2.2 | 3.1 | 4.7 | 19.9 | 10 | 14 | 47 | 16 | 7 | 18 | 1.94 | 5 | 22 | 10-44 | 11 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.90 | 0.27 | 0.85 | 0.33 | 0.08 | 0.00 | 0.13 | 0.12 | 0.59 | 0.00 | 0.00 | 0.20 |
+| Brokenspire: square, midnight | 1.20 | 0.26 | 0.40 | 0.06 | 0.04 | 0.00 | 0.02 | 0.11 | 0.54 | 0.00 | 0.00 | 0.10 |
+| Brokenspire: street, noon | 1.93 | 0.36 | 0.45 | 0.20 | 0.13 | 0.00 | 0.12 | 0.07 | 0.29 | 0.00 | 0.00 | 0.28 |
+| Brokenspire: street, midnight | 1.44 | 0.31 | 0.22 | 0.01 | 0.10 | 0.00 | 0.02 | 0.06 | 0.18 | 0.00 | 0.00 | 0.38 |
+| Brokenspire: inside a home, noon | 1.04 | 0.26 | 0.17 | 0.11 | 0.07 | 0.00 | 0.03 | 0.04 | 0.18 | 0.00 | 0.00 | 0.18 |
+| Ashenreach: square, noon | 2.74 | 0.41 | 1.10 | 0.48 | 0.09 | 0.00 | 0.14 | 0.16 | 0.53 | 0.00 | 0.00 | 0.20 |
+| Ashenreach: square, midnight | 0.91 | 0.20 | 0.28 | 0.03 | 0.02 | 0.00 | 0.03 | 0.07 | 0.23 | 0.00 | 0.00 | 0.03 |
+| Ashenreach: street, noon | 1.01 | 0.25 | 0.11 | 0.07 | 0.06 | 0.00 | 0.00 | 0.03 | 0.19 | 0.00 | 0.00 | 0.11 |
+| Ashenreach: street, midnight | 0.70 | 0.24 | 0.04 | 0.01 | 0.03 | 0.00 | 0.00 | 0.03 | 0.11 | 0.00 | 0.00 | 0.02 |
+| Ashenreach: inside a home, noon | 1.00 | 0.20 | 0.36 | 0.09 | 0.03 | 0.00 | 0.05 | 0.07 | 0.32 | 0.00 | 0.00 | 0.05 |
+| Graymourne: square, noon | 1.39 | 0.20 | 0.57 | 0.18 | 0.04 | 0.00 | 0.07 | 0.09 | 0.28 | 0.00 | 0.00 | 0.18 |
+| Graymourne: square, midnight | 0.88 | 0.17 | 0.28 | 0.03 | 0.02 | 0.00 | 0.01 | 0.08 | 0.25 | 0.00 | 0.00 | 0.05 |
+| Graymourne: street, noon | 1.03 | 0.23 | 0.10 | 0.04 | 0.07 | 0.00 | 0.01 | 0.04 | 0.14 | 0.00 | 0.00 | 0.12 |
+| Graymourne: street, midnight | 0.77 | 0.23 | 0.06 | 0.02 | 0.04 | 0.00 | 0.00 | 0.04 | 0.07 | 0.00 | 0.00 | 0.03 |
+| Graymourne: inside a home, noon | 1.34 | 0.22 | 0.41 | 0.05 | 0.03 | 0.00 | 0.07 | 0.08 | 0.27 | 0.00 | 0.00 | 0.09 |
+| Vel Morrath: square, noon | 1.28 | 0.19 | 0.55 | 0.17 | 0.04 | 0.00 | 0.05 | 0.08 | 0.36 | 0.00 | 0.00 | 0.13 |
+| Vel Morrath: square, midnight | 0.74 | 0.16 | 0.26 | 0.02 | 0.01 | 0.00 | 0.02 | 0.07 | 0.30 | 0.00 | 0.00 | 0.03 |
+| Vel Morrath: street, noon | 1.20 | 0.23 | 0.28 | 0.18 | 0.06 | 0.00 | 0.05 | 0.05 | 0.18 | 0.00 | 0.00 | 0.12 |
+| Vel Morrath: street, midnight | 0.84 | 0.21 | 0.09 | 0.02 | 0.04 | 0.00 | 0.01 | 0.04 | 0.08 | 0.00 | 0.00 | 0.11 |
+| Vel Morrath: inside a home, noon | 1.06 | 0.21 | 0.28 | 0.15 | 0.03 | 0.00 | 0.06 | 0.06 | 0.34 | 0.00 | 0.00 | 0.09 |
+| Kethrys Spire: square, noon | 1.48 | 0.22 | 0.65 | 0.30 | 0.04 | 0.00 | 0.06 | 0.08 | 0.42 | 0.00 | 0.00 | 0.11 |
+| Kethrys Spire: square, midnight | 0.91 | 0.20 | 0.31 | 0.04 | 0.02 | 0.00 | 0.02 | 0.07 | 0.65 | 0.00 | 0.00 | 0.04 |
+| Kethrys Spire: street, noon | 0.94 | 0.23 | 0.11 | 0.06 | 0.05 | 0.00 | 0.01 | 0.03 | 0.20 | 0.00 | 0.00 | 0.09 |
+| Kethrys Spire: street, midnight | 0.68 | 0.22 | 0.05 | 0.02 | 0.03 | 0.00 | 0.00 | 0.03 | 0.09 | 0.00 | 0.00 | 0.02 |
+| Kethrys Spire: inside a home, noon | 1.16 | 0.21 | 0.24 | 0.09 | 0.04 | 0.00 | 0.06 | 0.05 | 0.20 | 0.00 | 0.00 | 0.11 |
+| Heaven: square, noon | 1.65 | 0.74 | 0.34 | 0.04 | 0.03 | 0.00 | 0.03 | 0.07 | 0.36 | 0.14 | 0.00 | 0.10 |
+| Heaven: square, midnight | 1.18 | 0.57 | 0.16 | 0.01 | 0.01 | 0.00 | 0.01 | 0.07 | 0.18 | 0.53 | 0.00 | 0.01 |
+| Heaven: street, noon | 1.27 | 0.47 | 0.08 | 0.04 | 0.05 | 0.00 | 0.01 | 0.04 | 0.24 | 0.14 | 0.00 | 0.09 |
+| Heaven: street, midnight | 0.82 | 0.40 | 0.03 | 0.01 | 0.03 | 0.00 | 0.01 | 0.03 | 0.10 | 0.57 | 0.00 | 0.02 |
+| Heaven: inside a home, noon | 1.44 | 0.60 | 0.22 | 0.03 | 0.03 | 0.00 | 0.03 | 0.07 | 0.24 | 0.25 | 0.00 | 0.06 |
+| grasslands | 0.30 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| grasslands: running | 0.38 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows: running | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms | 0.24 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs: running | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills | 0.20 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills: running | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains: running | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras: running | 0.33 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| plains | 0.23 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.53 | 0.00 | 0.00 | 0.00 |
+| plains: running | 0.25 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.40 | 0.00 | 0.00 | 0.00 |
+| pine forests | 0.22 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| pine forests: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests | 0.26 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests: running | 0.71 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| marshes | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| marshes: running | 0.26 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands | 0.24 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks | 0.16 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks: running | 0.19 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.14 | 0.00 | 0.00 | 0.00 |
+| volcanoes | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanoes: running | 0.45 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions | 0.18 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions: running | 0.19 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions: running | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons | 0.34 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons: running | 0.34 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas: running | 0.34 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyon networks | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes: running | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland: running | 0.32 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest | 0.25 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest: running | 0.26 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| temperate aspen | 0.22 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate aspen: running | 0.24 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra | 0.28 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra: running | 0.28 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain | 0.21 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain: running | 0.21 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera | 0.25 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera: running | 0.34 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| glacial | 2.54 | 0.38 | 1.20 | 0.74 | 0.07 | 0.00 | 0.10 | 0.12 | 0.61 | 0.00 | 0.00 | 0.15 |
+| glacial: running | 2.66 | 0.38 | 1.05 | 0.62 | 0.08 | 0.00 | 0.09 | 0.12 | 0.58 | 0.00 | 0.00 | 0.26 |
+| taigas | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| taigas: running | 0.30 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal: running | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mistward_castle: first hall | 0.05 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| heaven_fortress: first hall | 0.05 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.0 | - | - | - | - | - | - | - | - | - | - | - | 1591 | 6296 | 111 / 748 |
+| Brokenspire: square, midnight | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 1802 | 5832 | 84 / 752 |
+| Brokenspire: street, noon | 30.5 | - | - | - | - | - | - | - | - | - | - | - | 2200 | 10170 | 132 / 788 |
+| Brokenspire: street, midnight | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 2081 | 5134 | 68 / 783 |
+| Brokenspire: inside a home, noon | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 696 | 1352 | 103 / 783 |
+| Ashenreach: square, noon | 33.4 | - | - | - | - | - | - | - | - | - | - | - | 1802 | 10232 | 192 / 783 |
+| Ashenreach: square, midnight | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 1438 | 4352 | 89 / 790 |
+| Ashenreach: street, noon | 28.3 | - | - | - | - | - | - | - | - | - | - | - | 871 | 3639 | 36 / 790 |
+| Ashenreach: street, midnight | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 1294 | 3926 | 33 / 785 |
+| Ashenreach: inside a home, noon | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 885 | 1296 | 71 / 804 |
+| Graymourne: square, noon | 34.3 | - | - | - | - | - | - | - | - | - | - | - | 1401 | 7615 | 129 / 662 |
+| Graymourne: square, midnight | 30.6 | - | - | - | - | - | - | - | - | - | - | - | 1694 | 7895 | 105 / 669 |
+| Graymourne: street, noon | 27.8 | - | - | - | - | - | - | - | - | - | - | - | 822 | 5053 | 20 / 684 |
+| Graymourne: street, midnight | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 1197 | 4717 | 18 / 686 |
+| Graymourne: inside a home, noon | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 709 | 1598 | 42 / 689 |
+| Vel Morrath: square, noon | 32.6 | - | - | - | - | - | - | - | - | - | - | - | 1298 | 6857 | 164 / 806 |
+| Vel Morrath: square, midnight | 26.9 | - | - | - | - | - | - | - | - | - | - | - | 1492 | 4740 | 115 / 805 |
+| Vel Morrath: street, noon | 27.4 | - | - | - | - | - | - | - | - | - | - | - | 1622 | 4658 | 83 / 809 |
+| Vel Morrath: street, midnight | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 1755 | 4022 | 64 / 810 |
+| Vel Morrath: inside a home, noon | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 1181 | 1640 | 46 / 809 |
+| Kethrys Spire: square, noon | 36.3 | - | - | - | - | - | - | - | - | - | - | - | 2675 | 12053 | 182 / 794 |
+| Kethrys Spire: square, midnight | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 2518 | 6477 | 107 / 796 |
+| Kethrys Spire: street, noon | 28.3 | - | - | - | - | - | - | - | - | - | - | - | 850 | 4229 | 32 / 812 |
+| Kethrys Spire: street, midnight | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 1181 | 4232 | 32 / 807 |
+| Kethrys Spire: inside a home, noon | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 855 | 1228 | 40 / 816 |
+| Heaven: square, noon | 31.4 | - | - | - | - | - | - | - | - | - | - | - | 1896 | 5995 | 96 / 555 |
+| Heaven: square, midnight | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 1675 | 2933 | 41 / 534 |
+| Heaven: street, noon | 26.7 | - | - | - | - | - | - | - | - | - | - | - | 1315 | 3027 | 31 / 556 |
+| Heaven: street, midnight | 23.4 | - | - | - | - | - | - | - | - | - | - | - | 1658 | 3225 | 31 / 537 |
+| Heaven: inside a home, noon | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 1233 | 1524 | 30 / 557 |
+| grasslands | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 695 | 680 | 2 / 274 |
+| grasslands: running | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 718 | 601 | 1 / 299 |
+| meadows | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 739 | 1269 | 26 / 248 |
+| meadows: running | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 698 | 1192 | 19 / 248 |
+| farms | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 793 | 1608 | 21 / 265 |
+| farms: running | 25.4 | - | - | - | - | - | - | - | - | - | - | - | 750 | 1457 | 21 / 265 |
+| savannahs | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 700 | 1128 | 9 / 188 |
+| savannahs: running | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 670 | 1039 | 8 / 188 |
+| hills | 26.0 | - | - | - | - | - | - | - | - | - | - | - | 645 | 1365 | 12 / 197 |
+| hills: running | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 599 | 791 | 5 / 197 |
+| mountains | 20.6 | - | - | - | - | - | - | - | - | - | - | - | 390 | 435 | 1 / 97 |
+| mountains: running | 22.1 | - | - | - | - | - | - | - | - | - | - | - | 393 | 547 | 1 / 97 |
+| tundras | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 785 | 5155 | 30 / 201 |
+| tundras: running | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 857 | 4944 | 33 / 214 |
+| plains | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 919 | 1267 | 30 / 409 |
+| plains: running | 23.0 | - | - | - | - | - | - | - | - | - | - | - | 814 | 873 | 16 / 409 |
+| pine forests | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 691 | 469 | 4 / 282 |
+| pine forests: running | 26.2 | - | - | - | - | - | - | - | - | - | - | - | 650 | 493 | 4 / 282 |
+| temperate autumn forests | 28.6 | - | - | - | - | - | - | - | - | - | - | - | 571 | 631 | 4 / 244 |
+| temperate autumn forests: running | 44.4 | - | - | - | - | - | - | - | - | - | - | - | 695 | 552 | 3 / 299 |
+| marshes | 29.5 | - | - | - | - | - | - | - | - | - | - | - | 787 | 1018 | 1 / 154 |
+| marshes: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 806 | 825 | 1 / 160 |
+| wetlands | 34.7 | - | - | - | - | - | - | - | - | - | - | - | 702 | 739 | 3 / 226 |
+| wetlands: running | 37.7 | - | - | - | - | - | - | - | - | - | - | - | 699 | 820 | 4 / 226 |
+| mountains and peaks | 21.1 | - | - | - | - | - | - | - | - | - | - | - | 457 | 926 | 3 / 98 |
+| mountains and peaks: running | 20.9 | - | - | - | - | - | - | - | - | - | - | - | 383 | 666 | 2 / 98 |
+| volcanoes | 19.5 | - | - | - | - | - | - | - | - | - | - | - | 585 | 724 | 8 / 658 |
+| volcanoes: running | 20.3 | - | - | - | - | - | - | - | - | - | - | - | 608 | 705 | 11 / 668 |
+| coastal regions | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 758 | 2989 | 34 / 130 |
+| coastal regions: running | 25.4 | - | - | - | - | - | - | - | - | - | - | - | 721 | 3104 | 37 / 130 |
+| arctic regions | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 575 | 890 | 1 / 174 |
+| arctic regions: running | 23.4 | - | - | - | - | - | - | - | - | - | - | - | 601 | 2588 | 5 / 174 |
+| canyons | 22.8 | - | - | - | - | - | - | - | - | - | - | - | 890 | 1598 | 29 / 428 |
+| canyons: running | 26.5 | - | - | - | - | - | - | - | - | - | - | - | 861 | 1373 | 27 / 428 |
+| mesas | 29.9 | - | - | - | - | - | - | - | - | - | - | - | 721 | 1087 | 17 / 361 |
+| mesas: running | 29.9 | - | - | - | - | - | - | - | - | - | - | - | 649 | 964 | 14 / 389 |
+| canyon networks | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 568 | 437 | 1 / 277 |
+| cold steppes | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 630 | 715 | 3 / 194 |
+| cold steppes: running | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 683 | 1466 | 11 / 194 |
+| highland moorland | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 688 | 1729 | 6 / 233 |
+| highland moorland: running | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 678 | 1543 | 5 / 244 |
+| boreal pine forest | 26.8 | - | - | - | - | - | - | - | - | - | - | - | 661 | 530 | 2 / 299 |
+| boreal pine forest: running | 27.4 | - | - | - | - | - | - | - | - | - | - | - | 656 | 642 | 3 / 299 |
+| temperate aspen | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 642 | 700 | 15 / 234 |
+| temperate aspen: running | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 611 | 684 | 14 / 234 |
+| volcanic tundra | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 837 | 4501 | 27 / 280 |
+| volcanic tundra: running | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 704 | 3249 | 20 / 280 |
+| burned plain | 23.2 | - | - | - | - | - | - | - | - | - | - | - | 645 | 907 | 3 / 210 |
+| burned plain: running | 23.8 | - | - | - | - | - | - | - | - | - | - | - | 613 | 832 | 6 / 210 |
+| geothermal caldera | 26.6 | - | - | - | - | - | - | - | - | - | - | - | 768 | 6078 | 19 / 287 |
+| geothermal caldera: running | 27.5 | - | - | - | - | - | - | - | - | - | - | - | 843 | 7534 | 25 / 302 |
+| glacial | 34.4 | - | - | - | - | - | - | - | - | - | - | - | 1581 | 8707 | 154 / 779 |
+| glacial: running | 32.9 | - | - | - | - | - | - | - | - | - | - | - | 1111 | 3799 | 89 / 812 |
+| taigas | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 611 | 1298 | 7 / 183 |
+| taigas: running | 26.7 | - | - | - | - | - | - | - | - | - | - | - | 625 | 1296 | 8 / 203 |
+| rocky coastal | 19.5 | - | - | - | - | - | - | - | - | - | - | - | 447 | 1099 | 7 / 203 |
+| rocky coastal: running | 19.8 | - | - | - | - | - | - | - | - | - | - | - | 436 | 1060 | 7 / 203 |
+| mistward_castle: first hall | 20.2 | - | - | - | - | - | - | - | - | - | - | - | 374 | 112 | 2 / 31 |
+| heaven_fortress: first hall | 19.9 | - | - | - | - | - | - | - | - | - | - | - | 238 | 99 | 2 / 31 |
+
+No passes: unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them).
+
+### 1920x1080 (Shipping, crowd Medium)
+
+Measured 2026-12-09 09:03 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_shipping_1920x1080.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.0 | 38.4 | 43.9 | 12.4 | 7.4 | 10.6 | 33.1 | 436 | 0.0, -0.1 | farms | -5 % |
+| Brokenspire: square, midnight | 37.1 | 28.2 | 29.3 | 9.5 | 5.5 | 8.4 | 25.6 | 557 | 0.0, -0.1 | farms | +0 % |
+| Brokenspire: street, noon | 31.2 | 35.2 | 35.9 | 11.7 | 5.8 | 7.4 | 30.8 | 469 | 0.0, -0.2 | farms | -4 % |
+| Brokenspire: street, midnight | 39.5 | 26.5 | 27.1 | 9.3 | 5.2 | 6.7 | 24.2 | 593 | 0.0, -0.2 | farms | -0 % |
+| Brokenspire: inside a home, noon | 39.2 | 29.9 | 31.3 | 9.8 | 5.9 | 7.7 | 24.4 | 588 | 0.0, -0.0 | farms | -3 % |
+| Ashenreach: square, noon | 31.2 | 35.9 | 37.1 | 11.9 | 7.1 | 10.4 | 30.8 | 468 | 35.0, -0.1 | burned plain | -0 % |
+| Ashenreach: square, midnight | 35.7 | 29.9 | 32.5 | 11.9 | 6.0 | 9.8 | 26.7 | 537 | 35.0, -0.1 | burned plain | -2 % |
+| Ashenreach: street, noon | 34.3 | 31.6 | 32.3 | 10.4 | 5.9 | 7.7 | 28.0 | 515 | 35.0, -0.2 | burned plain | +1 % |
+| Ashenreach: street, midnight | 40.9 | 25.5 | 26.1 | 9.0 | 5.2 | 7.0 | 23.3 | 614 | 35.0, -0.2 | burned plain | -1 % |
+| Ashenreach: inside a home, noon | 39.4 | 28.8 | 30.2 | 12.0 | 6.3 | 9.0 | 24.2 | 592 | 35.0, -0.1 | burned plain | -4 % |
+| Graymourne: square, noon | 27.1 | 40.2 | 42.5 | 11.3 | 6.3 | 10.8 | 35.8 | 407 | 99.0, -0.0 | coastal regions | -7 % |
+| Graymourne: square, midnight | 32.2 | 32.7 | 33.6 | 10.7 | 5.5 | 9.8 | 30.0 | 483 | 99.0, -0.0 | coastal regions | -4 % |
+| Graymourne: street, noon | 34.7 | 32.0 | 32.7 | 9.3 | 5.5 | 7.0 | 27.8 | 521 | 98.9, -0.0 | coastal regions | -1 % |
+| Graymourne: street, midnight | 38.7 | 27.1 | 27.8 | 7.8 | 4.7 | 6.6 | 24.8 | 581 | 98.9, -0.0 | coastal regions | +0 % |
+| Graymourne: inside a home, noon | 36.2 | 30.5 | 32.3 | 12.2 | 6.0 | 8.3 | 25.1 | 544 | 99.0, -0.0 | coastal regions | -5 % |
+| Vel Morrath: square, noon | 29.4 | 37.8 | 39.0 | 12.7 | 6.8 | 11.3 | 32.9 | 441 | 27.5, 37.6 | mountains | -4 % |
+| Vel Morrath: square, midnight | 35.3 | 29.6 | 30.8 | 10.0 | 5.5 | 9.7 | 27.1 | 531 | 27.5, 37.6 | mountains | +1 % |
+| Vel Morrath: street, noon | 33.7 | 32.2 | 33.0 | 9.8 | 5.5 | 7.3 | 28.5 | 507 | 27.5, 37.7 | mountains | -16 % |
+| Vel Morrath: street, midnight | 39.3 | 26.6 | 27.4 | 9.2 | 4.8 | 7.1 | 24.3 | 590 | 27.5, 37.7 | mountains | +1 % |
+| Vel Morrath: inside a home, noon | 40.4 | 28.3 | 29.1 | 8.9 | 5.6 | 7.7 | 23.6 | 607 | 27.5, 37.6 | mountains | -1 % |
+| Kethrys Spire: square, noon | 25.6 | 47.6 | 53.7 | 15.5 | 7.3 | 12.6 | 37.9 | 385 | 76.3, -35.0 | glacial | -14 % |
+| Kethrys Spire: square, midnight | 34.8 | 31.0 | 34.2 | 12.9 | 6.8 | 10.4 | 27.4 | 523 | 76.3, -35.0 | glacial | -18 % |
+| Kethrys Spire: street, noon | 34.3 | 31.9 | 33.6 | 10.7 | 6.0 | 8.1 | 28.0 | 515 | 76.3, -35.1 | glacial | -0 % |
+| Kethrys Spire: street, midnight | 40.3 | 26.0 | 27.1 | 9.0 | 5.2 | 7.4 | 23.7 | 604 | 76.3, -35.1 | glacial | -1 % |
+| Kethrys Spire: inside a home, noon | 39.9 | 28.4 | 29.6 | 11.1 | 6.2 | 8.3 | 23.9 | 599 | 76.3, -35.0 | glacial | +2 % |
+| Heaven: square, noon | 30.7 | 37.5 | 40.2 | 10.5 | 6.1 | 9.9 | 31.4 | 461 | 57.1, -55.5 | volcanoes | +2 % |
+| Heaven: square, midnight | 35.7 | 31.9 | 34.2 | 10.4 | 5.5 | 8.6 | 26.9 | 536 | 57.1, -55.5 | volcanoes | -4 % |
+| Heaven: street, noon | 35.7 | 31.5 | 32.8 | 9.1 | 5.5 | 7.2 | 26.6 | 536 | 57.1, -55.6 | volcanoes | -1 % |
+| Heaven: street, midnight | 36.3 | 29.5 | 32.7 | 7.9 | 4.9 | 7.6 | 26.1 | 545 | 57.1, -55.6 | volcanoes | -8 % |
+| Heaven: inside a home, noon | 38.8 | 29.3 | 31.8 | 8.7 | 5.4 | 7.3 | 24.5 | 582 | 57.1, -55.5 | volcanoes | +1 % |
+| grasslands | 36.4 | 28.8 | 29.8 | 4.5 | 4.3 | 5.5 | 26.4 | 546 | 4.5, -0.4 | grasslands | -5 % |
+| grasslands: running | 37.2 | 28.6 | 29.5 | 4.8 | 4.4 | 5.3 | 25.8 | 1117 | 4.4, -0.3 (106 m run) | grasslands | -3 % |
+| meadows | 37.5 | 28.2 | 29.1 | 4.2 | 4.0 | 4.8 | 25.6 | 562 | 6.4, 5.9 | meadows | -1 % |
+| meadows: running | 41.0 | 26.7 | 27.7 | 4.0 | 4.0 | 4.6 | 23.4 | 1231 | 6.4, 6.0 (104 m run) | meadows | -1 % |
+| farms | 38.2 | 27.6 | 28.4 | 5.5 | 4.3 | 5.8 | 25.1 | 574 | 1.5, -1.2 | farms | +2 % |
+| farms: running | 37.6 | 28.0 | 28.7 | 5.4 | 4.4 | 5.7 | 25.6 | 1129 | 1.6, -1.1 (104 m run) | farms | -1 % |
+| savannahs | 40.0 | 26.6 | 27.5 | 4.5 | 4.3 | 5.5 | 24.0 | 600 | -6.8, -17.3 | savannahs | -1 % |
+| savannahs: running | 38.4 | 28.0 | 29.0 | 4.4 | 4.3 | 5.3 | 25.0 | 1152 | -6.6, -17.3 (105 m run) | savannahs | -1 % |
+| hills | 38.2 | 27.7 | 28.2 | 4.0 | 4.0 | 4.8 | 25.3 | 573 | -9.7, 5.3 | hills | -1 % |
+| hills: running | 40.6 | 26.8 | 27.8 | 3.9 | 4.0 | 4.7 | 23.7 | 1219 | -9.7, 5.3 (23 m run) | hills | +3 % |
+| mountains | 45.1 | 23.4 | 24.3 | 2.2 | 4.0 | 4.5 | 21.1 | 677 | 10.5, 0.4 | mountains | -3 % |
+| mountains: running | 44.1 | 24.4 | 25.4 | 2.1 | 4.2 | 4.3 | 21.7 | 1323 | 10.5, 0.5 (104 m run) | mountains | -3 % |
+| tundras | 38.7 | 27.7 | 28.3 | 6.8 | 4.2 | 6.5 | 24.6 | 581 | 59.3, -10.2 | tundras | +5 % |
+| tundras: running | 38.2 | 27.9 | 28.8 | 7.3 | 4.5 | 6.7 | 24.9 | 1147 | 59.4, -10.2 (106 m run) | tundras | +6 % |
+| plains | 37.6 | 28.1 | 28.7 | 7.1 | 4.6 | 6.5 | 25.6 | 565 | 0.7, -8.0 | plains | -2 % |
+| plains: running | 45.1 | 27.1 | 28.0 | 7.0 | 4.7 | 6.1 | 21.2 | 1352 | 0.7, -7.9 (57 m run) | plains | +1 % |
+| pine forests | 38.1 | 27.7 | 28.4 | 4.6 | 4.1 | 5.4 | 25.3 | 572 | 31.2, -16.9 | pine forests | +0 % |
+| temperate autumn forests | 33.8 | 36.3 | 37.5 | 4.4 | 4.4 | 5.6 | 28.4 | 507 | 13.3, -38.6 | temperate autumn forests | +10 % |
+| temperate autumn forests: running | 34.2 | 36.8 | 38.4 | 5.2 | 4.5 | 5.8 | 28.1 | 1027 | 13.3, -38.6 (106 m run) | temperate autumn forests | +7 % |
+| marshes | 39.8 | 26.4 | 27.0 | 3.6 | 4.0 | 5.2 | 24.0 | 597 | 24.6, 13.0 | marshes | +1 % |
+| marshes: running | 39.9 | 26.5 | 27.3 | 3.7 | 4.2 | 5.2 | 23.9 | 1196 | 24.7, 13.0 (90 m run) | marshes | +1 % |
+| wetlands | 35.3 | 30.0 | 30.5 | 4.2 | 4.1 | 5.2 | 27.4 | 530 | 20.7, 18.4 | wetlands | +1 % |
+| wetlands: running | 38.3 | 29.1 | 30.4 | 4.1 | 4.2 | 5.0 | 25.1 | 1150 | 20.7, 18.5 (90 m run) | wetlands | +0 % |
+| mountains and peaks | 45.2 | 23.6 | 24.0 | 1.8 | 3.7 | 4.3 | 21.1 | 679 | -15.1, -17.9 | mountains and peaks | -0 % |
+| mountains and peaks: running | 45.6 | 23.3 | 24.2 | 2.0 | 3.9 | 4.6 | 20.8 | 1368 | -15.1, -17.8 (71 m run) | mountains and peaks | -0 % |
+| volcanoes | 22.1 | 48.0 | 48.8 | 14.8 | 32.6 | 7.8 | 19.6 | 332 | 61.6, -55.5 | volcanoes | +7 % |
+| volcanoes: running | 21.5 | 49.2 | 59.2 | 15.6 | 34.9 | 8.1 | 20.1 | 645 | 61.5, -55.4 (105 m run) | volcanoes | +8 % |
+| coastal regions | 39.0 | 27.2 | 27.8 | 3.7 | 4.1 | 5.0 | 24.6 | 585 | -30.8, -1.3 | coastal regions | -1 % |
+| coastal regions: running | 38.6 | 27.6 | 28.5 | 3.4 | 4.2 | 4.8 | 24.9 | 1160 | -30.7, -1.2 (106 m run) | coastal regions | -2 % |
+| arctic regions | 39.8 | 26.6 | 27.5 | 3.1 | 3.9 | 5.1 | 24.2 | 598 | 84.0, 19.0 | arctic regions | +13 % |
+| arctic regions: running | 39.6 | 26.6 | 27.2 | 3.0 | 3.9 | 5.0 | 24.3 | 1188 | 83.9, 19.1 (105 m run) | arctic regions | +13 % |
+| canyons | 40.9 | 25.9 | 26.6 | 5.3 | 4.3 | 5.8 | 23.6 | 613 | -8.0, -8.7 | canyons | -1 % |
+| canyons: running | 41.3 | 25.7 | 26.5 | 5.1 | 4.3 | 5.7 | 23.3 | 1241 | -8.1, -8.8 (106 m run) | canyons | -1 % |
+| mesas | 40.8 | 26.1 | 26.9 | 5.0 | 4.5 | 5.4 | 23.5 | 613 | -16.4, 4.6 | mesas | -1 % |
+| mesas: running | 41.2 | 26.0 | 26.7 | 5.6 | 4.5 | 5.7 | 23.3 | 1236 | -16.3, 4.6 (104 m run) | mesas | -1 % |
+| canyon networks | 50.3 | 21.2 | 22.0 | 3.9 | 4.2 | 4.8 | 18.9 | 755 | -13.0, -2.9 | canyon networks | -0 % |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | | |
+| cold steppes | 38.9 | 27.0 | 27.7 | 3.6 | 3.8 | 5.0 | 24.6 | 584 | 39.8, 34.8 | cold steppes | -1 % |
+| cold steppes: running | 37.4 | 28.2 | 29.3 | 3.6 | 3.9 | 5.0 | 25.7 | 1123 | 39.9, 34.7 (106 m run) | cold steppes | -2 % |
+| highland moorland | 40.4 | 26.1 | 26.8 | 4.8 | 4.3 | 5.7 | 23.6 | 606 | 26.6, 19.2 | highland moorland | - |
+| highland moorland: running | 39.4 | 26.9 | 28.2 | 5.1 | 4.5 | 6.0 | 24.2 | 1182 | 26.7, 19.3 (105 m run) | highland moorland | -1 % |
+| boreal pine forest | 36.4 | 29.0 | 29.7 | 6.1 | 4.2 | 5.8 | 26.4 | 547 | 52.6, -23.5 | boreal pine forest | +0 % |
+| boreal pine forest: running | 35.7 | 29.6 | 30.3 | 6.0 | 4.4 | 5.9 | 26.9 | 1072 | 52.5, -23.5 (105 m run) | boreal pine forest | +0 % |
+| temperate aspen | 39.8 | 27.0 | 27.6 | 4.8 | 4.6 | 5.7 | 24.2 | 597 | 31.2, -10.3 | temperate aspen | -2 % |
+| temperate aspen: running | 40.1 | 27.1 | 28.0 | 4.7 | 4.6 | 5.5 | 24.1 | 1203 | 31.3, -10.2 (105 m run) | temperate aspen | -2 % |
+| volcanic tundra | 38.8 | 27.3 | 28.1 | 7.4 | 4.7 | 7.1 | 24.6 | 582 | 61.5, -0.8 | volcanic tundra | +2 % |
+| volcanic tundra: running | 39.9 | 26.8 | 27.7 | 7.2 | 4.6 | 7.0 | 23.9 | 1199 | 61.6, -0.8 (106 m run) | volcanic tundra | +3 % |
+| burned plain | 42.4 | 25.1 | 26.1 | 3.9 | 4.2 | 5.0 | 22.6 | 637 | 37.5, 0.0 | burned plain | -2 % |
+| burned plain: running | 42.0 | 25.5 | 26.3 | 3.9 | 4.3 | 5.0 | 22.8 | 1261 | 37.5, 0.1 (105 m run) | burned plain | -2 % |
+| geothermal caldera | 37.3 | 28.2 | 28.9 | 4.6 | 4.2 | 6.2 | 25.9 | 559 | 27.8, -43.8 | geothermal caldera | +2 % |
+| geothermal caldera: running | 35.8 | 30.3 | 31.2 | 4.9 | 4.5 | 6.2 | 26.9 | 1074 | 27.9, -43.8 (106 m run) | geothermal caldera | +3 % |
+| glacial | 25.0 | 44.0 | 50.4 | 14.5 | 7.0 | 12.4 | 38.9 | 375 | 76.3, -35.0 | glacial | -11 % |
+| glacial: running | 28.0 | 41.5 | 44.9 | 12.8 | 7.0 | 10.7 | 34.5 | 841 | 76.3, -35.1 (74 m run) | glacial | -9 % |
+| taigas | 37.1 | 28.5 | 29.4 | 3.7 | 4.0 | 5.3 | 26.1 | 556 | 67.6, 20.8 | taigas | +2 % |
+| taigas: running | 36.0 | 29.9 | 31.5 | 4.2 | 4.1 | 5.3 | 26.8 | 1080 | 67.7, 20.9 (105 m run) | taigas | +2 % |
+| rocky coastal | 49.2 | 21.7 | 22.1 | 2.4 | 4.0 | 4.5 | 19.2 | 738 | -22.9, -13.1 | rocky coastal | -1 % |
+| rocky coastal: running | 48.3 | 22.1 | 22.8 | 2.3 | 4.0 | 4.5 | 19.5 | 1451 | -22.8, -13.1 (106 m run) | rocky coastal | -1 % |
+| mistward_castle: first hall | 47.7 | 21.9 | 22.4 | 3.3 | 4.1 | 5.8 | 20.1 | 715 | 0.0, 0.0 | - | -0 % |
+| heaven_fortress: first hall | 47.6 | 21.8 | 22.3 | 2.3 | 3.2 | 4.9 | 19.9 | 715 | 0.0, 0.0 | - | +0 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 12.4 | 7.4 | 10.6 | 33.1 | 34 | 18 | 63 | 16 | 26 | 47 | 7.60 | 5 | 71 | 54-92 | 13 |
+| Brokenspire: square, midnight | 9.5 | 5.5 | 8.4 | 25.6 | 33 | 17 | 62 | 16 | 27 | 48 | 5.65 | 6 | 56 | 43-77 | 11 |
+| Brokenspire: street, noon | 11.7 | 5.8 | 7.4 | 30.8 | 34 | 17 | 56 | 16 | 31 | 53 | 6.32 | 5 | 62 | 49-82 | 10 |
+| Brokenspire: street, midnight | 9.3 | 5.2 | 6.7 | 24.2 | 37 | 16 | 64 | 16 | 30 | 53 | 6.07 | 6 | 58 | 43-81 | 12 |
+| Brokenspire: inside a home, noon | 9.8 | 5.9 | 7.6 | 24.4 | 36 | 21 | 66 | 16 | 31 | 55 | 6.24 | 6 | 60 | 47-80 | 11 |
+| Ashenreach: square, noon | 11.9 | 7.1 | 10.5 | 30.8 | 35 | 20 | 64 | 17 | 27 | 51 | 5.81 | 6 | 58 | 42-78 | 11 |
+| Ashenreach: square, midnight | 11.9 | 6.0 | 9.8 | 26.7 | 42 | 18 | 65 | 17 | 30 | 56 | 6.62 | 6 | 61 | 46-83 | 13 |
+| Ashenreach: street, noon | 10.4 | 5.9 | 7.7 | 28.0 | 34 | 18 | 61 | 17 | 26 | 50 | 5.64 | 6 | 53 | 38-74 | 12 |
+| Ashenreach: street, midnight | 9.0 | 5.2 | 7.0 | 23.3 | 36 | 18 | 60 | 17 | 21 | 41 | 4.86 | 7 | 48 | 36-72 | 11 |
+| Ashenreach: inside a home, noon | 12.0 | 6.3 | 9.0 | 24.2 | 45 | 21 | 71 | 17 | 32 | 60 | 6.92 | 6 | 64 | 48-86 | 13 |
+| Graymourne: square, noon | 11.3 | 6.3 | 10.8 | 35.8 | 29 | 16 | 54 | 17 | 24 | 44 | 5.18 | 6 | 49 | 37-70 | 11 |
+| Graymourne: square, midnight | 10.7 | 5.5 | 9.8 | 30.0 | 32 | 13 | 58 | 17 | 27 | 50 | 5.75 | 6 | 56 | 42-76 | 11 |
+| Graymourne: street, noon | 9.3 | 5.5 | 7.0 | 27.8 | 30 | 17 | 53 | 17 | 28 | 49 | 5.75 | 5 | 55 | 43-75 | 11 |
+| Graymourne: street, midnight | 7.8 | 4.7 | 6.6 | 24.8 | 29 | 15 | 56 | 17 | 24 | 42 | 5.14 | 6 | 52 | 39-74 | 11 |
+| Graymourne: inside a home, noon | 12.2 | 6.0 | 8.3 | 25.1 | 37 | 18 | 62 | 17 | 30 | 54 | 6.42 | 6 | 65 | 53-83 | 10 |
+| Vel Morrath: square, noon | 12.7 | 6.8 | 11.3 | 32.8 | 37 | 19 | 65 | 17 | 24 | 47 | 5.41 | 7 | 60 | 46-81 | 11 |
+| Vel Morrath: square, midnight | 10.0 | 5.5 | 9.7 | 27.1 | 34 | 16 | 63 | 18 | 23 | 46 | 5.35 | 6 | 52 | 39-75 | 12 |
+| Vel Morrath: street, noon | 9.8 | 5.5 | 7.3 | 28.5 | 31 | 15 | 60 | 18 | 25 | 47 | 5.58 | 6 | 54 | 41-76 | 11 |
+| Vel Morrath: street, midnight | 9.2 | 4.8 | 7.1 | 24.3 | 34 | 16 | 59 | 18 | 28 | 55 | 6.20 | 5 | 61 | 47-80 | 11 |
+| Vel Morrath: inside a home, noon | 8.9 | 5.6 | 7.7 | 23.6 | 36 | 17 | 67 | 18 | 21 | 45 | 5.03 | 7 | 48 | 34-73 | 12 |
+| Kethrys Spire: square, noon | 15.5 | 7.3 | 12.6 | 37.9 | 37 | 18 | 56 | 18 | 26 | 52 | 5.92 | 6 | 58 | 45-78 | 10 |
+| Kethrys Spire: square, midnight | 12.9 | 6.8 | 10.4 | 27.4 | 44 | 21 | 67 | 18 | 33 | 62 | 7.33 | 6 | 70 | 57-89 | 11 |
+| Kethrys Spire: street, noon | 10.7 | 6.0 | 8.1 | 28.0 | 35 | 18 | 58 | 18 | 27 | 54 | 6.15 | 6 | 58 | 45-80 | 12 |
+| Kethrys Spire: street, midnight | 9.0 | 5.2 | 7.4 | 23.7 | 34 | 17 | 58 | 18 | 24 | 49 | 5.66 | 6 | 55 | 41-79 | 12 |
+| Kethrys Spire: inside a home, noon | 11.1 | 6.2 | 8.3 | 23.9 | 40 | 23 | 69 | 18 | 29 | 59 | 6.66 | 6 | 66 | 53-87 | 11 |
+| Heaven: square, noon | 10.5 | 6.1 | 9.9 | 31.4 | 30 | 17 | 56 | 18 | 20 | 39 | 4.67 | 6 | 46 | 33-68 | 11 |
+| Heaven: square, midnight | 10.4 | 5.5 | 8.6 | 26.9 | 36 | 16 | 54 | 18 | 24 | 46 | 5.38 | 7 | 53 | 39-75 | 12 |
+| Heaven: street, noon | 9.1 | 5.5 | 7.2 | 26.6 | 32 | 17 | 55 | 18 | 22 | 46 | 5.00 | 6 | 52 | 40-73 | 10 |
+| Heaven: street, midnight | 7.9 | 4.9 | 7.6 | 26.1 | 27 | 15 | 56 | 19 | 19 | 40 | 4.63 | 6 | 47 | 34-68 | 11 |
+| Heaven: inside a home, noon | 8.7 | 5.4 | 7.3 | 24.5 | 32 | 18 | 60 | 20 | 19 | 43 | 4.91 | 6 | 47 | 35-71 | 11 |
+| grasslands | 4.5 | 4.3 | 5.5 | 26.4 | 15 | 13 | 46 | 20 | 8 | 23 | 2.44 | 6 | 34 | 20-54 | 11 |
+| grasslands: running | 4.8 | 4.4 | 5.3 | 25.8 | 17 | 13 | 46 | 20 | 8 | 24 | 2.55 | 7 | 31 | 18-57 | 11 |
+| meadows | 4.2 | 4.0 | 4.8 | 25.6 | 15 | 11 | 40 | 20 | 7 | 21 | 2.17 | 7 | 25 | 15-44 | 9 |
+| meadows: running | 4.0 | 4.0 | 4.6 | 23.4 | 16 | 14 | 47 | 20 | 8 | 22 | 2.43 | 7 | 26 | 16-49 | 9 |
+| farms | 5.4 | 4.3 | 5.8 | 25.1 | 19 | 13 | 49 | 20 | 8 | 24 | 2.57 | 8 | 35 | 20-55 | 12 |
+| farms: running | 5.4 | 4.4 | 5.7 | 25.5 | 19 | 14 | 47 | 20 | 9 | 24 | 2.64 | 7 | 37 | 22-60 | 12 |
+| savannahs | 4.5 | 4.3 | 5.5 | 24.0 | 18 | 14 | 46 | 20 | 7 | 22 | 2.23 | 8 | 32 | 16-58 | 13 |
+| savannahs: running | 4.4 | 4.3 | 5.3 | 25.0 | 17 | 14 | 45 | 20 | 7 | 22 | 2.26 | 8 | 34 | 19-58 | 12 |
+| hills | 4.0 | 4.0 | 4.8 | 25.3 | 14 | 14 | 46 | 20 | 7 | 20 | 2.24 | 6 | 25 | 14-48 | 10 |
+| hills: running | 3.9 | 4.0 | 4.7 | 23.7 | 15 | 13 | 44 | 20 | 7 | 21 | 2.25 | 7 | 27 | 16-48 | 10 |
+| mountains | 2.2 | 4.0 | 4.5 | 21.0 | 10 | 14 | 47 | 20 | 7 | 22 | 2.21 | 5 | 27 | 15-49 | 10 |
+| mountains: running | 2.1 | 4.2 | 4.3 | 21.7 | 9 | 15 | 44 | 20 | 7 | 21 | 2.18 | 4 | 24 | 14-47 | 10 |
+| tundras | 6.8 | 4.2 | 6.5 | 24.6 | 26 | 13 | 54 | 20 | 17 | 38 | 4.28 | 6 | 44 | 31-65 | 11 |
+| tundras: running | 7.3 | 4.5 | 6.7 | 24.9 | 27 | 16 | 58 | 20 | 17 | 39 | 4.59 | 6 | 46 | 32-70 | 12 |
+| plains | 7.1 | 4.6 | 6.5 | 25.6 | 26 | 15 | 54 | 20 | 9 | 25 | 2.73 | 10 | 30 | 18-52 | 10 |
+| plains: running | 7.0 | 4.7 | 6.1 | 21.2 | 30 | 19 | 60 | 20 | 12 | 34 | 3.50 | 9 | 37 | 23-62 | 12 |
+| pine forests | 4.6 | 4.1 | 5.4 | 25.3 | 17 | 14 | 48 | 20 | 7 | 20 | 2.24 | 8 | 24 | 14-45 | 10 |
+| temperate autumn forests | 4.4 | 4.4 | 5.6 | 28.4 | 14 | 12 | 43 | 20 | 7 | 20 | 2.13 | 7 | 25 | 15-44 | 9 |
+| temperate autumn forests: running | 5.2 | 4.5 | 5.8 | 28.1 | 18 | 14 | 46 | 20 | 8 | 23 | 2.43 | 8 | 26 | 15-47 | 9 |
+| marshes | 3.6 | 4.0 | 5.2 | 24.0 | 15 | 13 | 46 | 20 | 9 | 23 | 2.53 | 6 | 29 | 18-49 | 9 |
+| marshes: running | 3.7 | 4.2 | 5.2 | 23.9 | 14 | 14 | 48 | 20 | 8 | 23 | 2.48 | 6 | 27 | 17-50 | 10 |
+| wetlands | 4.2 | 4.1 | 5.2 | 27.3 | 14 | 13 | 43 | 20 | 8 | 21 | 2.27 | 6 | 25 | 15-46 | 9 |
+| wetlands: running | 4.1 | 4.2 | 5.0 | 25.1 | 16 | 15 | 43 | 20 | 8 | 23 | 2.41 | 7 | 26 | 16-50 | 10 |
+| mountains and peaks | 1.8 | 3.7 | 4.3 | 21.1 | 8 | 16 | 45 | 20 | 7 | 21 | 2.10 | 4 | 25 | 15-48 | 10 |
+| mountains and peaks: running | 2.0 | 3.9 | 4.6 | 20.8 | 9 | 15 | 50 | 20 | 7 | 22 | 2.23 | 4 | 27 | 16-48 | 10 |
+| volcanoes | 14.9 | 32.6 | 7.8 | 19.6 | 30 | 15 | 32 | 20 | 42 | 88 | 9.16 | 3 | 83 | 66-96 | 10 |
+| volcanoes: running | 15.6 | 34.9 | 8.1 | 20.1 | 31 | 15 | 32 | 20 | 41 | 86 | 8.95 | 3 | 83 | 67-96 | 10 |
+| coastal regions | 3.7 | 4.1 | 5.0 | 24.6 | 14 | 14 | 46 | 20 | 7 | 21 | 2.14 | 6 | 28 | 18-50 | 10 |
+| coastal regions: running | 3.4 | 4.2 | 4.8 | 24.9 | 13 | 15 | 42 | 20 | 7 | 21 | 2.13 | 6 | 24 | 14-46 | 10 |
+| arctic regions | 3.1 | 3.9 | 5.1 | 24.2 | 12 | 13 | 42 | 20 | 6 | 18 | 1.99 | 6 | 25 | 15-45 | 9 |
+| arctic regions: running | 3.0 | 3.9 | 5.1 | 24.3 | 12 | 13 | 41 | 20 | 6 | 18 | 1.85 | 6 | 21 | 12-45 | 10 |
+| canyons | 5.3 | 4.3 | 5.8 | 23.6 | 20 | 14 | 52 | 20 | 8 | 24 | 2.44 | 8 | 26 | 15-48 | 10 |
+| canyons: running | 5.1 | 4.4 | 5.7 | 23.3 | 21 | 14 | 52 | 20 | 8 | 24 | 2.57 | 8 | 27 | 16-50 | 11 |
+| mesas | 5.0 | 4.5 | 5.4 | 23.5 | 21 | 16 | 53 | 20 | 7 | 24 | 2.41 | 9 | 27 | 13-50 | 11 |
+| mesas: running | 5.6 | 4.5 | 5.7 | 23.3 | 22 | 17 | 51 | 20 | 8 | 24 | 2.52 | 9 | 28 | 16-53 | 12 |
+| canyon networks | 3.9 | 4.2 | 4.8 | 18.9 | 20 | 17 | 54 | 20 | 9 | 27 | 2.66 | 7 | 28 | 14-55 | 12 |
+| cold steppes | 3.6 | 3.8 | 5.0 | 24.6 | 14 | 13 | 46 | 20 | 8 | 21 | 2.33 | 6 | 28 | 18-45 | 8 |
+| cold steppes: running | 3.6 | 3.9 | 5.0 | 25.7 | 14 | 12 | 40 | 20 | 7 | 21 | 2.16 | 7 | 24 | 15-45 | 9 |
+| highland moorland | 4.8 | 4.3 | 5.7 | 23.6 | 20 | 14 | 53 | 20 | 9 | 26 | 2.72 | 7 | 32 | 18-56 | 12 |
+| highland moorland: running | 5.1 | 4.5 | 6.0 | 24.2 | 20 | 15 | 54 | 20 | 10 | 27 | 2.90 | 7 | 38 | 22-64 | 13 |
+| boreal pine forest | 6.1 | 4.2 | 5.8 | 26.4 | 22 | 14 | 52 | 20 | 13 | 33 | 3.49 | 6 | 35 | 25-56 | 10 |
+| boreal pine forest: running | 6.0 | 4.4 | 5.9 | 26.9 | 21 | 14 | 51 | 20 | 13 | 32 | 3.50 | 6 | 43 | 29-64 | 12 |
+| temperate aspen | 4.8 | 4.6 | 5.7 | 24.2 | 20 | 14 | 54 | 20 | 8 | 24 | 2.61 | 8 | 35 | 20-56 | 13 |
+| temperate aspen: running | 4.7 | 4.6 | 5.5 | 24.1 | 18 | 16 | 54 | 20 | 8 | 25 | 2.57 | 7 | 36 | 19-60 | 13 |
+| volcanic tundra | 7.4 | 4.7 | 7.1 | 24.6 | 28 | 17 | 56 | 20 | 16 | 40 | 4.23 | 7 | 44 | 30-69 | 12 |
+| volcanic tundra: running | 7.2 | 4.6 | 7.0 | 23.9 | 28 | 16 | 58 | 20 | 15 | 37 | 4.09 | 7 | 41 | 28-66 | 12 |
+| burned plain | 3.9 | 4.2 | 5.0 | 22.6 | 17 | 14 | 50 | 20 | 7 | 21 | 2.26 | 8 | 25 | 12-45 | 11 |
+| burned plain: running | 3.9 | 4.3 | 5.0 | 22.8 | 16 | 15 | 47 | 20 | 7 | 23 | 2.32 | 7 | 25 | 14-49 | 11 |
+| geothermal caldera | 4.6 | 4.2 | 6.2 | 25.9 | 17 | 13 | 45 | 20 | 8 | 21 | 2.30 | 8 | 24 | 14-48 | 9 |
+| geothermal caldera: running | 4.9 | 4.5 | 6.2 | 26.9 | 18 | 14 | 49 | 20 | 8 | 24 | 2.52 | 7 | 28 | 17-51 | 11 |
+| glacial | 14.5 | 7.0 | 12.4 | 38.8 | 35 | 15 | 58 | 20 | 22 | 49 | 5.64 | 6 | 54 | 39-73 | 11 |
+| glacial: running | 12.8 | 7.0 | 10.7 | 34.5 | 33 | 19 | 59 | 20 | 22 | 49 | 5.59 | 6 | 55 | 43-75 | 11 |
+| taigas | 3.7 | 4.0 | 5.3 | 26.0 | 13 | 15 | 45 | 20 | 8 | 22 | 2.28 | 6 | 24 | 14-45 | 9 |
+| taigas: running | 4.2 | 4.1 | 5.3 | 26.8 | 14 | 13 | 42 | 20 | 7 | 21 | 2.17 | 7 | 25 | 15-46 | 9 |
+| rocky coastal | 2.4 | 4.0 | 4.5 | 19.2 | 11 | 17 | 55 | 20 | 8 | 24 | 2.43 | 4 | 29 | 16-53 | 11 |
+| rocky coastal: running | 2.3 | 4.0 | 4.5 | 19.5 | 11 | 18 | 51 | 20 | 7 | 23 | 2.30 | 5 | 25 | 15-48 | 11 |
+| mistward_castle: first hall | 3.3 | 4.1 | 5.8 | 20.1 | 15 | 17 | 51 | 16 | 11 | 25 | 2.54 | 6 | 27 | 15-52 | 11 |
+| heaven_fortress: first hall | 2.3 | 3.2 | 4.9 | 19.9 | 13 | 11 | 51 | 17 | 9 | 20 | 2.27 | 6 | 26 | 14-49 | 10 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.55 | 0.23 | 0.69 | 0.25 | 0.05 | 0.00 | 0.08 | 0.08 | 0.18 | 0.00 | 0.00 | 0.22 |
+| Brokenspire: square, midnight | 0.87 | 0.19 | 0.30 | 0.02 | 0.02 | 0.00 | 0.01 | 0.07 | 0.15 | 0.00 | 0.00 | 0.09 |
+| Brokenspire: street, noon | 1.09 | 0.23 | 0.21 | 0.08 | 0.06 | 0.00 | 0.06 | 0.06 | 0.23 | 0.00 | 0.00 | 0.16 |
+| Brokenspire: street, midnight | 0.75 | 0.20 | 0.07 | 0.01 | 0.03 | 0.00 | 0.00 | 0.04 | 0.12 | 0.00 | 0.00 | 0.16 |
+| Brokenspire: inside a home, noon | 0.84 | 0.21 | 0.15 | 0.09 | 0.05 | 0.00 | 0.01 | 0.04 | 0.14 | 0.00 | 0.00 | 0.12 |
+| Ashenreach: square, noon | 1.41 | 0.19 | 0.62 | 0.21 | 0.04 | 0.00 | 0.07 | 0.08 | 0.24 | 0.00 | 0.00 | 0.15 |
+| Ashenreach: square, midnight | 0.94 | 0.20 | 0.30 | 0.03 | 0.02 | 0.00 | 0.02 | 0.07 | 0.14 | 0.00 | 0.00 | 0.05 |
+| Ashenreach: street, noon | 0.98 | 0.23 | 0.16 | 0.12 | 0.05 | 0.00 | 0.00 | 0.04 | 0.17 | 0.00 | 0.00 | 0.14 |
+| Ashenreach: street, midnight | 0.64 | 0.21 | 0.03 | 0.01 | 0.03 | 0.00 | 0.00 | 0.03 | 0.09 | 0.00 | 0.00 | 0.03 |
+| Ashenreach: inside a home, noon | 1.24 | 0.20 | 0.54 | 0.23 | 0.03 | 0.00 | 0.05 | 0.07 | 0.31 | 0.00 | 0.00 | 0.11 |
+| Graymourne: square, noon | 1.58 | 0.22 | 0.63 | 0.17 | 0.06 | 0.00 | 0.08 | 0.11 | 0.33 | 0.00 | 0.00 | 0.23 |
+| Graymourne: square, midnight | 1.02 | 0.19 | 0.36 | 0.03 | 0.03 | 0.00 | 0.02 | 0.09 | 0.27 | 0.00 | 0.00 | 0.07 |
+| Graymourne: street, noon | 1.16 | 0.25 | 0.13 | 0.07 | 0.07 | 0.00 | 0.02 | 0.04 | 0.15 | 0.00 | 0.00 | 0.17 |
+| Graymourne: street, midnight | 0.81 | 0.24 | 0.05 | 0.02 | 0.04 | 0.00 | 0.00 | 0.04 | 0.06 | 0.00 | 0.00 | 0.03 |
+| Graymourne: inside a home, noon | 1.42 | 0.23 | 0.46 | 0.04 | 0.03 | 0.00 | 0.06 | 0.09 | 0.22 | 0.00 | 0.00 | 0.09 |
+| Vel Morrath: square, noon | 1.41 | 0.22 | 0.58 | 0.15 | 0.04 | 0.00 | 0.05 | 0.08 | 0.41 | 0.00 | 0.00 | 0.15 |
+| Vel Morrath: square, midnight | 0.88 | 0.19 | 0.29 | 0.02 | 0.02 | 0.00 | 0.01 | 0.08 | 0.28 | 0.00 | 0.00 | 0.04 |
+| Vel Morrath: street, noon | 1.12 | 0.21 | 0.23 | 0.19 | 0.05 | 0.00 | 0.02 | 0.04 | 0.15 | 0.00 | 0.00 | 0.10 |
+| Vel Morrath: street, midnight | 0.86 | 0.21 | 0.11 | 0.02 | 0.03 | 0.00 | 0.01 | 0.05 | 0.09 | 0.00 | 0.00 | 0.06 |
+| Vel Morrath: inside a home, noon | 1.13 | 0.21 | 0.30 | 0.16 | 0.02 | 0.00 | 0.04 | 0.06 | 0.29 | 0.00 | 0.00 | 0.10 |
+| Kethrys Spire: square, noon | 1.60 | 0.20 | 0.73 | 0.33 | 0.05 | 0.00 | 0.07 | 0.09 | 0.42 | 0.00 | 0.00 | 0.16 |
+| Kethrys Spire: square, midnight | 0.99 | 0.23 | 0.31 | 0.03 | 0.02 | 0.00 | 0.03 | 0.07 | 0.75 | 0.00 | 0.00 | 0.08 |
+| Kethrys Spire: street, noon | 1.08 | 0.25 | 0.16 | 0.11 | 0.05 | 0.00 | 0.01 | 0.03 | 0.18 | 0.00 | 0.00 | 0.12 |
+| Kethrys Spire: street, midnight | 0.72 | 0.23 | 0.06 | 0.02 | 0.03 | 0.00 | 0.00 | 0.03 | 0.12 | 0.00 | 0.00 | 0.03 |
+| Kethrys Spire: inside a home, noon | 1.13 | 0.20 | 0.27 | 0.10 | 0.04 | 0.00 | 0.04 | 0.05 | 0.21 | 0.00 | 0.00 | 0.07 |
+| Heaven: square, noon | 1.76 | 0.71 | 0.37 | 0.04 | 0.03 | 0.00 | 0.04 | 0.08 | 0.53 | 0.17 | 0.00 | 0.12 |
+| Heaven: square, midnight | 1.31 | 0.62 | 0.19 | 0.01 | 0.01 | 0.00 | 0.01 | 0.07 | 0.25 | 0.62 | 0.00 | 0.03 |
+| Heaven: street, noon | 1.24 | 0.49 | 0.08 | 0.04 | 0.05 | 0.00 | 0.01 | 0.04 | 0.26 | 0.17 | 0.00 | 0.10 |
+| Heaven: street, midnight | 1.00 | 0.46 | 0.04 | 0.01 | 0.03 | 0.00 | 0.01 | 0.04 | 0.14 | 0.54 | 0.00 | 0.07 |
+| Heaven: inside a home, noon | 1.44 | 0.60 | 0.24 | 0.04 | 0.03 | 0.00 | 0.04 | 0.07 | 0.32 | 0.19 | 0.00 | 0.06 |
+| grasslands | 0.28 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| grasslands: running | 0.37 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows: running | 0.20 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms: running | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs: running | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills: running | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains: running | 0.18 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras: running | 0.33 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| plains | 0.22 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.50 | 0.00 | 0.00 | 0.00 |
+| plains: running | 0.22 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.36 | 0.00 | 0.00 | 0.00 |
+| pine forests | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests: running | 0.52 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| marshes | 0.20 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| marshes: running | 0.27 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands: running | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks | 0.16 | 0.07 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks: running | 0.19 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.13 | 0.00 | 0.00 | 0.00 |
+| volcanoes | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanoes: running | 0.45 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions | 0.18 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions: running | 0.18 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions | 0.18 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions: running | 0.18 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons | 0.28 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons: running | 0.29 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas: running | 0.29 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyon networks | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes | 0.19 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes: running | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland | 0.21 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland: running | 0.33 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest: running | 0.25 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| temperate aspen | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate aspen: running | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain: running | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera | 0.24 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera: running | 0.33 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| glacial | 1.57 | 0.26 | 0.66 | 0.29 | 0.04 | 0.00 | 0.06 | 0.09 | 0.45 | 0.00 | 0.00 | 0.09 |
+| glacial: running | 1.51 | 0.28 | 0.53 | 0.20 | 0.04 | 0.00 | 0.07 | 0.07 | 0.39 | 0.00 | 0.00 | 0.15 |
+| taigas | 0.18 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| taigas: running | 0.29 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal | 0.21 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal: running | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mistward_castle: first hall | 0.05 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| heaven_fortress: first hall | 0.05 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 33.1 | - | - | - | - | - | - | - | - | - | - | - | 1456 | 8148 | 127 / 744 |
+| Brokenspire: square, midnight | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 1801 | 5722 | 82 / 742 |
+| Brokenspire: street, noon | 30.8 | - | - | - | - | - | - | - | - | - | - | - | 2174 | 10363 | 141 / 775 |
+| Brokenspire: street, midnight | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 1985 | 4277 | 57 / 770 |
+| Brokenspire: inside a home, noon | 24.4 | - | - | - | - | - | - | - | - | - | - | - | 704 | 1355 | 110 / 776 |
+| Ashenreach: square, noon | 30.8 | - | - | - | - | - | - | - | - | - | - | - | 1149 | 5297 | 105 / 745 |
+| Ashenreach: square, midnight | 26.7 | - | - | - | - | - | - | - | - | - | - | - | 1761 | 5670 | 112 / 753 |
+| Ashenreach: street, noon | 28.0 | - | - | - | - | - | - | - | - | - | - | - | 897 | 3724 | 38 / 766 |
+| Ashenreach: street, midnight | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 1305 | 3989 | 31 / 767 |
+| Ashenreach: inside a home, noon | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 892 | 1327 | 71 / 778 |
+| Graymourne: square, noon | 35.8 | - | - | - | - | - | - | - | - | - | - | - | 1431 | 7763 | 128 / 661 |
+| Graymourne: square, midnight | 30.0 | - | - | - | - | - | - | - | - | - | - | - | 1658 | 8473 | 108 / 667 |
+| Graymourne: street, noon | 27.8 | - | - | - | - | - | - | - | - | - | - | - | 825 | 5101 | 22 / 690 |
+| Graymourne: street, midnight | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 1198 | 4754 | 19 / 689 |
+| Graymourne: inside a home, noon | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 689 | 1429 | 40 / 694 |
+| Vel Morrath: square, noon | 32.8 | - | - | - | - | - | - | - | - | - | - | - | 1498 | 7770 | 164 / 788 |
+| Vel Morrath: square, midnight | 27.1 | - | - | - | - | - | - | - | - | - | - | - | 1657 | 4997 | 112 / 789 |
+| Vel Morrath: street, noon | 28.5 | - | - | - | - | - | - | - | - | - | - | - | 865 | 3854 | 27 / 802 |
+| Vel Morrath: street, midnight | 24.3 | - | - | - | - | - | - | - | - | - | - | - | 1608 | 4302 | 71 / 803 |
+| Vel Morrath: inside a home, noon | 23.6 | - | - | - | - | - | - | - | - | - | - | - | 1109 | 1359 | 43 / 800 |
+| Kethrys Spire: square, noon | 37.9 | - | - | - | - | - | - | - | - | - | - | - | 1650 | 8902 | 143 / 806 |
+| Kethrys Spire: square, midnight | 27.4 | - | - | - | - | - | - | - | - | - | - | - | 2609 | 6755 | 119 / 809 |
+| Kethrys Spire: street, noon | 28.0 | - | - | - | - | - | - | - | - | - | - | - | 840 | 4106 | 32 / 812 |
+| Kethrys Spire: street, midnight | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 1295 | 4500 | 32 / 810 |
+| Kethrys Spire: inside a home, noon | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 822 | 1233 | 37 / 817 |
+| Heaven: square, noon | 31.4 | - | - | - | - | - | - | - | - | - | - | - | 2097 | 5290 | 83 / 551 |
+| Heaven: square, midnight | 26.9 | - | - | - | - | - | - | - | - | - | - | - | 2043 | 4670 | 58 / 530 |
+| Heaven: street, noon | 26.6 | - | - | - | - | - | - | - | - | - | - | - | 1329 | 3237 | 30 / 559 |
+| Heaven: street, midnight | 26.1 | - | - | - | - | - | - | - | - | - | - | - | 2068 | 3331 | 52 / 542 |
+| Heaven: inside a home, noon | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 1237 | 1498 | 37 / 562 |
+| grasslands | 26.4 | - | - | - | - | - | - | - | - | - | - | - | 697 | 692 | 3 / 274 |
+| grasslands: running | 25.8 | - | - | - | - | - | - | - | - | - | - | - | 723 | 622 | 3 / 299 |
+| meadows | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 741 | 1299 | 27 / 248 |
+| meadows: running | 23.4 | - | - | - | - | - | - | - | - | - | - | - | 700 | 1199 | 19 / 248 |
+| farms | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 807 | 1615 | 21 / 265 |
+| farms: running | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 756 | 1459 | 21 / 265 |
+| savannahs | 24.0 | - | - | - | - | - | - | - | - | - | - | - | 703 | 1128 | 9 / 188 |
+| savannahs: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 673 | 1035 | 7 / 188 |
+| hills | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 635 | 1342 | 11 / 197 |
+| hills: running | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 538 | 671 | 4 / 197 |
+| mountains | 21.0 | - | - | - | - | - | - | - | - | - | - | - | 393 | 435 | 1 / 97 |
+| mountains: running | 21.7 | - | - | - | - | - | - | - | - | - | - | - | 397 | 555 | 2 / 97 |
+| tundras | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 788 | 5180 | 31 / 201 |
+| tundras: running | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 861 | 4988 | 33 / 215 |
+| plains | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 878 | 1292 | 32 / 409 |
+| plains: running | 21.2 | - | - | - | - | - | - | - | - | - | - | - | 771 | 480 | 11 / 409 |
+| pine forests | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 691 | 479 | 4 / 282 |
+| temperate autumn forests | 28.4 | - | - | - | - | - | - | - | - | - | - | - | 567 | 625 | 4 / 244 |
+| temperate autumn forests: running | 28.1 | - | - | - | - | - | - | - | - | - | - | - | 695 | 551 | 3 / 299 |
+| marshes | 24.0 | - | - | - | - | - | - | - | - | - | - | - | 788 | 1018 | 1 / 154 |
+| marshes: running | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 806 | 824 | 1 / 160 |
+| wetlands | 27.3 | - | - | - | - | - | - | - | - | - | - | - | 725 | 892 | 3 / 226 |
+| wetlands: running | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 699 | 832 | 5 / 226 |
+| mountains and peaks | 21.1 | - | - | - | - | - | - | - | - | - | - | - | 449 | 1051 | 3 / 98 |
+| mountains and peaks: running | 20.8 | - | - | - | - | - | - | - | - | - | - | - | 384 | 668 | 2 / 98 |
+| volcanoes | 19.6 | - | - | - | - | - | - | - | - | - | - | - | 586 | 725 | 8 / 658 |
+| volcanoes: running | 20.1 | - | - | - | - | - | - | - | - | - | - | - | 608 | 705 | 11 / 668 |
+| coastal regions | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 740 | 2984 | 35 / 130 |
+| coastal regions: running | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 718 | 3109 | 37 / 130 |
+| arctic regions | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 575 | 890 | 1 / 174 |
+| arctic regions: running | 24.3 | - | - | - | - | - | - | - | - | - | - | - | 601 | 2587 | 5 / 174 |
+| canyons | 23.6 | - | - | - | - | - | - | - | - | - | - | - | 894 | 1599 | 30 / 428 |
+| canyons: running | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 862 | 1354 | 27 / 428 |
+| mesas | 23.5 | - | - | - | - | - | - | - | - | - | - | - | 715 | 1067 | 16 / 361 |
+| mesas: running | 23.3 | - | - | - | - | - | - | - | - | - | - | - | 650 | 957 | 15 / 389 |
+| canyon networks | 18.9 | - | - | - | - | - | - | - | - | - | - | - | 573 | 436 | 1 / 277 |
+| cold steppes | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 628 | 702 | 2 / 194 |
+| cold steppes: running | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 678 | 1436 | 10 / 194 |
+| highland moorland | 23.6 | - | - | - | - | - | - | - | - | - | - | - | 687 | 1729 | 6 / 233 |
+| highland moorland: running | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 677 | 1541 | 5 / 244 |
+| boreal pine forest | 26.4 | - | - | - | - | - | - | - | - | - | - | - | 667 | 553 | 3 / 299 |
+| boreal pine forest: running | 26.9 | - | - | - | - | - | - | - | - | - | - | - | 662 | 681 | 5 / 299 |
+| temperate aspen | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 644 | 700 | 15 / 234 |
+| temperate aspen: running | 24.1 | - | - | - | - | - | - | - | - | - | - | - | 608 | 680 | 13 / 234 |
+| volcanic tundra | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 841 | 4496 | 27 / 280 |
+| volcanic tundra: running | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 706 | 3256 | 19 / 280 |
+| burned plain | 22.6 | - | - | - | - | - | - | - | - | - | - | - | 649 | 907 | 3 / 210 |
+| burned plain: running | 22.8 | - | - | - | - | - | - | - | - | - | - | - | 616 | 832 | 6 / 210 |
+| geothermal caldera | 25.9 | - | - | - | - | - | - | - | - | - | - | - | 771 | 6066 | 19 / 287 |
+| geothermal caldera: running | 26.9 | - | - | - | - | - | - | - | - | - | - | - | 845 | 7531 | 24 / 302 |
+| glacial | 38.8 | - | - | - | - | - | - | - | - | - | - | - | 1501 | 7483 | 128 / 746 |
+| glacial: running | 34.5 | - | - | - | - | - | - | - | - | - | - | - | 907 | 2682 | 63 / 787 |
+| taigas | 26.0 | - | - | - | - | - | - | - | - | - | - | - | 605 | 1271 | 6 / 184 |
+| taigas: running | 26.8 | - | - | - | - | - | - | - | - | - | - | - | 620 | 1268 | 6 / 204 |
+| rocky coastal | 19.2 | - | - | - | - | - | - | - | - | - | - | - | 449 | 1099 | 7 / 204 |
+| rocky coastal: running | 19.5 | - | - | - | - | - | - | - | - | - | - | - | 438 | 1061 | 7 / 204 |
+| mistward_castle: first hall | 20.1 | - | - | - | - | - | - | - | - | - | - | - | 374 | 112 | 2 / 31 |
+| heaven_fortress: first hall | 19.9 | - | - | - | - | - | - | - | - | - | - | - | 236 | 99 | 2 / 31 |
+
+No passes: unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them).
+
+### 3840x2160 (Development, crowd Medium)
+
+Measured 2026-12-09 10:01 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_dev_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 27.1 | 41.7 | 72.8 | 25.1 | 36.9 | 17.1 | 34.3 | 407 | 0.0, -0.1 | farms | -1 % |
+| Brokenspire: square, midnight | 34.9 | 30.8 | 34.7 | 17.4 | 28.6 | 12.6 | 27.0 | 524 | 0.0, -0.1 | farms | +3 % |
+| Brokenspire: street, noon | 29.2 | 37.9 | 39.0 | 21.4 | 34.2 | 11.0 | 32.8 | 439 | 0.0, -0.2 | farms | -3 % |
+| Brokenspire: street, midnight | 35.1 | 30.2 | 31.2 | 20.5 | 28.5 | 10.5 | 27.2 | 527 | 0.0, -0.2 | farms | +0 % |
+| Brokenspire: inside a home, noon | 35.5 | 32.6 | 33.8 | 19.2 | 28.1 | 11.2 | 26.7 | 533 | 0.0, -0.0 | farms | +2 % |
+| Ashenreach: square, noon | 27.0 | 43.3 | 59.0 | 26.7 | 36.8 | 19.5 | 35.2 | 405 | 35.0, -0.1 | burned plain | -0 % |
+| Ashenreach: square, midnight | 32.7 | 33.3 | 37.2 | 19.0 | 30.6 | 14.5 | 29.1 | 491 | 35.0, -0.1 | burned plain | +2 % |
+| Ashenreach: street, noon | 32.9 | 33.5 | 34.7 | 18.8 | 30.4 | 12.1 | 29.0 | 494 | 35.0, -0.2 | burned plain | +1 % |
+| Ashenreach: street, midnight | 37.5 | 28.6 | 29.8 | 15.6 | 26.7 | 10.8 | 25.4 | 562 | 35.0, -0.2 | burned plain | +1 % |
+| Ashenreach: inside a home, noon | 36.7 | 30.5 | 31.7 | 22.5 | 25.5 | 14.0 | 25.2 | 551 | 35.0, -0.1 | burned plain | +6 % |
+| Graymourne: square, noon | 27.7 | 40.3 | 47.7 | 21.8 | 36.0 | 15.7 | 34.4 | 415 | 99.0, 0.0 | coastal regions | +2 % |
+| Graymourne: square, midnight | 29.7 | 35.6 | 37.3 | 21.9 | 33.6 | 15.1 | 32.3 | 446 | 99.0, -0.0 | coastal regions | -9 % |
+| Graymourne: street, noon | 31.8 | 35.0 | 36.8 | 21.2 | 31.3 | 11.4 | 30.0 | 478 | 98.9, -0.0 | coastal regions | -4 % |
+| Graymourne: street, midnight | 36.5 | 29.5 | 30.5 | 15.0 | 27.4 | 9.9 | 26.0 | 548 | 98.9, -0.0 | coastal regions | -6 % |
+| Graymourne: inside a home, noon | 34.2 | 33.3 | 35.6 | 19.8 | 29.2 | 12.3 | 27.9 | 513 | 99.0, -0.0 | coastal regions | -3 % |
+| Vel Morrath: square, noon | 27.4 | 40.5 | 41.8 | 20.4 | 36.4 | 16.0 | 35.1 | 412 | 27.5, 37.6 | mountains | -2 % |
+| Vel Morrath: square, midnight | 31.8 | 33.8 | 35.6 | 16.5 | 31.4 | 13.9 | 30.1 | 478 | 27.5, 37.6 | mountains | -1 % |
+| Vel Morrath: street, noon | 31.4 | 35.6 | 37.3 | 21.5 | 31.9 | 11.8 | 30.5 | 471 | 27.5, 37.7 | mountains | +6 % |
+| Vel Morrath: street, midnight | 37.2 | 29.1 | 31.1 | 18.2 | 26.9 | 10.9 | 25.6 | 558 | 27.5, 37.7 | mountains | +4 % |
+| Vel Morrath: inside a home, noon | 37.3 | 31.1 | 34.0 | 16.3 | 26.6 | 12.3 | 25.4 | 560 | 27.5, 37.6 | mountains | +0 % |
+| Kethrys Spire: square, noon | 21.7 | 60.8 | 62.5 | 31.7 | 45.9 | 20.2 | 44.3 | 326 | 76.3, -35.0 | glacial | -16 % |
+| Kethrys Spire: square, midnight | 31.5 | 35.5 | 40.0 | 25.7 | 31.6 | 15.4 | 28.9 | 473 | 76.3, -35.0 | glacial | -2 % |
+| Kethrys Spire: street, noon | 32.2 | 34.4 | 38.1 | 22.9 | 30.9 | 11.6 | 29.6 | 483 | 76.3, -35.1 | glacial | +4 % |
+| Kethrys Spire: street, midnight | 36.3 | 29.3 | 30.0 | 18.1 | 27.6 | 11.2 | 26.2 | 544 | 76.3, -35.1 | glacial | -4 % |
+| Kethrys Spire: inside a home, noon | 37.2 | 29.4 | 32.3 | 19.7 | 26.6 | 11.7 | 25.2 | 559 | 76.3, -35.0 | glacial | +4 % |
+| Heaven: square, noon | 27.8 | 41.7 | 44.9 | 15.4 | 35.9 | 14.4 | 34.1 | 418 | 57.1, -55.5 | volcanoes | +9 % |
+| Heaven: square, midnight | 35.2 | 31.7 | 34.9 | 12.6 | 28.4 | 10.7 | 26.7 | 529 | 57.1, -55.5 | volcanoes | +5 % |
+| Heaven: street, noon | 33.5 | 33.9 | 35.3 | 17.6 | 29.9 | 10.9 | 28.2 | 503 | 57.1, -55.6 | volcanoes | +4 % |
+| Heaven: street, midnight | 34.6 | 31.3 | 33.1 | 17.1 | 28.9 | 10.4 | 27.3 | 520 | 57.1, -55.6 | volcanoes | +5 % |
+| Heaven: inside a home, noon | 36.0 | 31.3 | 33.6 | 15.8 | 27.7 | 11.6 | 26.1 | 541 | 57.1, -55.5 | volcanoes | +10 % |
+| grasslands | 35.7 | 29.9 | 30.8 | 6.8 | 28.0 | 6.9 | 26.8 | 535 | 4.5, -0.4 | grasslands | +1 % |
+| grasslands: running | 35.3 | 30.4 | 31.6 | 7.2 | 28.3 | 7.0 | 27.1 | 1059 | 4.4, -0.3 (106 m run) | grasslands | +1 % |
+| meadows | 35.3 | 30.2 | 30.8 | 6.4 | 28.3 | 7.0 | 26.9 | 531 | 6.4, 5.9 | meadows | -1 % |
+| meadows: running | 38.7 | 28.4 | 29.6 | 6.1 | 25.8 | 6.6 | 24.5 | 1162 | 6.4, 6.0 (104 m run) | meadows | +0 % |
+| farms | 35.0 | 30.6 | 31.8 | 7.8 | 28.6 | 7.1 | 27.3 | 525 | 1.5, -1.2 | farms | +1 % |
+| farms: running | 34.2 | 31.6 | 32.5 | 7.9 | 29.2 | 7.2 | 28.0 | 1027 | 1.6, -1.1 (104 m run) | farms | +1 % |
+| savannahs | 37.7 | 28.7 | 29.7 | 6.6 | 26.5 | 6.8 | 25.4 | 566 | -6.8, -17.3 | savannahs | +0 % |
+| savannahs: running | 37.4 | 29.2 | 30.6 | 6.5 | 26.7 | 6.7 | 25.5 | 1123 | -6.6, -17.3 (105 m run) | savannahs | +1 % |
+| hills | 35.1 | 30.6 | 32.3 | 6.8 | 28.5 | 7.4 | 27.3 | 526 | -9.7, 5.3 | hills | -3 % |
+| hills: running | 37.6 | 30.1 | 31.3 | 6.5 | 26.6 | 7.0 | 25.4 | 1130 | -9.7, 5.3 (22 m run) | hills | -1 % |
+| mountains | 42.7 | 25.7 | 27.1 | 3.9 | 23.4 | 6.1 | 22.2 | 641 | 10.5, 0.4 | mountains | -1 % |
+| mountains: running | 40.2 | 27.4 | 28.5 | 3.7 | 24.9 | 6.0 | 23.7 | 1206 | 10.5, 0.5 (104 m run) | mountains | -1 % |
+| tundras | 35.5 | 30.0 | 30.7 | 13.9 | 28.1 | 8.6 | 26.8 | 534 | 59.3, -10.2 | tundras | +12 % |
+| tundras: running | 34.8 | 31.0 | 32.4 | 15.3 | 28.5 | 9.0 | 27.3 | 1044 | 59.4, -10.2 (106 m run) | tundras | +14 % |
+| plains | 35.1 | 30.1 | 31.3 | 10.4 | 28.4 | 8.4 | 27.2 | 528 | 0.7, -8.0 | plains | -1 % |
+| plains: running | 38.4 | 29.8 | 31.0 | 10.1 | 26.0 | 8.4 | 24.8 | 1154 | 0.7, -7.9 (74 m run) | plains | +2 % |
+| pine forests | 35.9 | 29.8 | 30.6 | 7.2 | 27.9 | 7.1 | 26.7 | 539 | 31.2, -16.9 | pine forests | +1 % |
+| pine forests: running | 34.9 | 31.0 | 32.4 | 7.1 | 28.6 | 7.1 | 27.5 | 1048 | 31.3, -17.0 (105 m run) | pine forests | +1 % |
+| temperate autumn forests | 31.5 | 38.5 | 39.5 | 6.8 | 31.8 | 7.7 | 30.3 | 473 | 13.3, -38.6 | temperate autumn forests | +8 % |
+| temperate autumn forests: running | 31.8 | 39.2 | 40.7 | 8.2 | 31.1 | 8.0 | 29.9 | 954 | 13.3, -38.6 (105 m run) | temperate autumn forests | +9 % |
+| marshes | 36.8 | 29.1 | 30.1 | 6.2 | 27.1 | 6.8 | 25.9 | 553 | 24.6, 13.0 | marshes | +1 % |
+| marshes: running | 37.0 | 29.2 | 30.2 | 6.6 | 27.0 | 6.9 | 25.7 | 1112 | 24.7, 13.0 (90 m run) | marshes | +1 % |
+| wetlands | 32.8 | 32.6 | 33.6 | 7.2 | 30.5 | 7.1 | 29.3 | 492 | 20.7, 18.4 | wetlands | -2 % |
+| wetlands: running | 35.9 | 31.7 | 33.7 | 6.8 | 27.8 | 6.7 | 26.6 | 1078 | 20.7, 18.5 (90 m run) | wetlands | +1 % |
+| mountains and peaks | 42.2 | 25.5 | 26.4 | 3.2 | 23.7 | 5.9 | 22.6 | 633 | -15.1, -17.9 | mountains and peaks | -0 % |
+| mountains and peaks: running | 42.5 | 25.5 | 26.6 | 3.5 | 23.5 | 5.8 | 22.3 | 1275 | -15.1, -17.8 (71 m run) | mountains and peaks | -0 % |
+| volcanoes | 18.2 | 59.0 | 60.5 | 54.8 | 49.9 | 12.8 | 20.7 | 300 | 61.6, -55.5 | volcanoes | +12 % |
+| volcanoes: running | 17.5 | 64.2 | 74.0 | 56.9 | 50.5 | 12.6 | 21.4 | 525 | 61.5, -55.4 (105 m run) | volcanoes | +9 % |
+| coastal regions | 35.4 | 30.2 | 30.9 | 5.9 | 28.2 | 6.7 | 27.1 | 531 | -30.8, -1.3 | coastal regions | +0 % |
+| coastal regions: running | 36.2 | 29.7 | 30.7 | 5.7 | 27.6 | 6.5 | 26.4 | 1087 | -30.7, -1.2 (105 m run) | coastal regions | +0 % |
+| arctic regions | 39.3 | 27.2 | 28.3 | 5.1 | 25.4 | 6.9 | 24.2 | 591 | 84.0, 19.0 | arctic regions | +14 % |
+| arctic regions: running | 38.6 | 27.8 | 29.0 | 5.0 | 25.9 | 6.8 | 24.7 | 1159 | 83.9, 19.1 (105 m run) | arctic regions | +15 % |
+| canyons | 39.6 | 27.2 | 28.5 | 7.9 | 25.2 | 7.3 | 24.1 | 595 | -8.0, -8.7 | canyons | +2 % |
+| canyons: running | 40.0 | 27.1 | 28.2 | 7.7 | 25.0 | 7.0 | 23.9 | 1199 | -8.1, -8.8 (105 m run) | canyons | +3 % |
+| mesas | 38.4 | 28.2 | 29.2 | 7.5 | 26.0 | 7.0 | 24.8 | 577 | -16.4, 4.6 | mesas | +1 % |
+| mesas: running | 38.2 | 28.7 | 30.1 | 8.5 | 26.2 | 7.7 | 25.0 | 1145 | -16.3, 4.6 (104 m run) | mesas | +2 % |
+| canyon networks | 46.1 | 23.8 | 24.3 | 6.2 | 21.7 | 6.5 | 20.5 | 692 | -13.0, -2.9 | canyon networks | -0 % |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | | |
+| cold steppes | 37.2 | 28.7 | 29.6 | 5.8 | 26.9 | 6.6 | 25.7 | 559 | 39.8, 34.8 | cold steppes | +1 % |
+| cold steppes: running | 36.8 | 29.5 | 30.7 | 6.0 | 27.1 | 6.9 | 25.9 | 1106 | 39.9, 34.7 (106 m run) | cold steppes | +1 % |
+| highland moorland | 37.0 | 28.8 | 29.6 | 8.2 | 27.0 | 7.6 | 25.8 | 556 | 26.6, 19.2 | highland moorland | -1 % |
+| highland moorland: running | 36.1 | 30.1 | 31.3 | 8.7 | 27.6 | 7.9 | 26.4 | 1083 | 26.7, 19.3 (105 m run) | highland moorland | -0 % |
+| boreal pine forest | 34.2 | 31.5 | 32.0 | 12.4 | 29.2 | 7.9 | 27.8 | 514 | 52.6, -23.5 | boreal pine forest | +1 % |
+| boreal pine forest: running | 33.9 | 31.7 | 32.7 | 12.4 | 29.5 | 7.7 | 28.2 | 1018 | 52.5, -23.5 (106 m run) | boreal pine forest | +1 % |
+| temperate aspen | 38.5 | 28.4 | 29.8 | 7.1 | 26.0 | 7.3 | 24.8 | 578 | 31.2, -10.3 | temperate aspen | +0 % |
+| temperate aspen: running | 38.3 | 28.6 | 29.8 | 6.9 | 26.1 | 7.0 | 24.9 | 1150 | 31.3, -10.2 (105 m run) | temperate aspen | +0 % |
+| volcanic tundra | 36.6 | 29.4 | 30.6 | 14.6 | 27.3 | 9.1 | 26.1 | 550 | 61.5, -0.8 | volcanic tundra | +8 % |
+| volcanic tundra: running | 37.6 | 29.1 | 30.5 | 14.6 | 26.6 | 9.4 | 25.2 | 1128 | 61.6, -0.8 (105 m run) | volcanic tundra | +11 % |
+| burned plain | 38.2 | 28.2 | 29.2 | 6.2 | 26.1 | 6.5 | 24.9 | 574 | 37.5, 0.0 | burned plain | +1 % |
+| burned plain: running | 38.1 | 28.4 | 29.3 | 6.2 | 26.2 | 6.6 | 25.0 | 1144 | 37.5, 0.1 (105 m run) | burned plain | +1 % |
+| geothermal caldera | 35.2 | 30.9 | 31.7 | 7.9 | 28.4 | 8.0 | 27.2 | 528 | 27.8, -43.8 | geothermal caldera | +7 % |
+| geothermal caldera: running | 34.3 | 32.0 | 33.2 | 8.2 | 29.2 | 8.1 | 27.9 | 1028 | 27.9, -43.8 (105 m run) | geothermal caldera | +8 % |
+| glacial | 24.5 | 45.8 | 83.8 | 28.2 | 40.6 | 18.6 | 38.6 | 369 | 76.3, -35.1 | glacial | -8 % |
+| glacial: running | 26.7 | 44.5 | 51.2 | 26.6 | 37.2 | 17.3 | 35.6 | 801 | 76.3, -35.1 (20 m run) | glacial | -1 % |
+| taigas | 35.7 | 29.7 | 30.4 | 6.3 | 28.0 | 6.7 | 26.8 | 537 | 67.6, 20.8 | taigas | +3 % |
+| taigas: running | 34.8 | 31.1 | 32.8 | 7.1 | 28.7 | 7.0 | 27.6 | 1043 | 67.7, 20.9 (105 m run) | taigas | +5 % |
+| rocky coastal | 46.4 | 23.4 | 24.6 | 4.0 | 21.5 | 5.8 | 20.4 | 697 | -22.9, -13.1 | rocky coastal | +0 % |
+| rocky coastal: running | 45.4 | 23.9 | 24.7 | 3.9 | 22.0 | 5.7 | 20.7 | 1364 | -22.8, -13.1 (106 m run) | rocky coastal | +0 % |
+| mistward_castle: first hall | 45.5 | 23.4 | 24.2 | 7.7 | 22.0 | 8.0 | 20.9 | 682 | 0.0, 0.0 | - | +0 % |
+| heaven_fortress: first hall | 45.5 | 23.2 | 24.0 | 3.9 | 21.9 | 6.4 | 21.0 | 684 | 0.0, 0.0 | - | +0 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 25.1 | 36.9 | 17.1 | 34.3 | 43 | 37 | 85 | 16 | 34 | 63 | 8.78 | 5 | 81 | 69-94 | 9 |
+| Brokenspire: square, midnight | 17.5 | 28.6 | 12.6 | 27.0 | 43 | 33 | 84 | 16 | 33 | 60 | 6.94 | 6 | 67 | 50-93 | 14 |
+| Brokenspire: street, noon | 21.4 | 34.2 | 11.0 | 32.8 | 43 | 32 | 67 | 16 | 35 | 64 | 7.11 | 6 | 67 | 51-91 | 13 |
+| Brokenspire: street, midnight | 20.5 | 28.5 | 10.5 | 27.2 | 47 | 33 | 78 | 16 | 40 | 67 | 7.96 | 6 | 74 | 60-94 | 12 |
+| Brokenspire: inside a home, noon | 19.2 | 28.1 | 11.2 | 26.7 | 46 | 40 | 82 | 16 | 38 | 69 | 7.85 | 6 | 72 | 59-93 | 12 |
+| Ashenreach: square, noon | 26.7 | 36.7 | 19.5 | 35.2 | 53 | 37 | 90 | 16 | 35 | 65 | 7.48 | 7 | 73 | 62-93 | 11 |
+| Ashenreach: square, midnight | 19.0 | 30.6 | 14.5 | 29.1 | 48 | 34 | 84 | 17 | 29 | 58 | 6.74 | 7 | 66 | 49-92 | 14 |
+| Ashenreach: street, noon | 18.8 | 30.4 | 12.1 | 29.0 | 46 | 37 | 77 | 17 | 32 | 65 | 7.15 | 6 | 69 | 54-94 | 14 |
+| Ashenreach: street, midnight | 15.6 | 26.7 | 10.8 | 25.4 | 48 | 36 | 75 | 17 | 30 | 60 | 6.76 | 7 | 66 | 50-93 | 14 |
+| Ashenreach: inside a home, noon | 22.5 | 25.5 | 14.0 | 25.2 | 61 | 54 | 98 | 17 | 39 | 77 | 8.77 | 7 | 81 | 67-96 | 10 |
+| Graymourne: square, noon | 21.8 | 36.0 | 15.7 | 34.4 | 38 | 32 | 79 | 17 | 32 | 62 | 6.99 | 5 | 67 | 51-90 | 13 |
+| Graymourne: square, midnight | 21.9 | 33.6 | 15.1 | 32.3 | 42 | 30 | 77 | 17 | 32 | 59 | 6.99 | 6 | 66 | 51-89 | 14 |
+| Graymourne: street, noon | 21.2 | 31.3 | 11.4 | 30.0 | 38 | 37 | 71 | 17 | 33 | 62 | 7.05 | 5 | 72 | 58-92 | 12 |
+| Graymourne: street, midnight | 15.0 | 27.4 | 9.9 | 26.0 | 38 | 31 | 70 | 17 | 29 | 54 | 6.39 | 6 | 61 | 47-91 | 14 |
+| Graymourne: inside a home, noon | 19.8 | 29.2 | 12.3 | 28.0 | 45 | 38 | 83 | 17 | 34 | 65 | 7.52 | 6 | 71 | 56-93 | 12 |
+| Vel Morrath: square, noon | 20.5 | 36.4 | 16.0 | 35.1 | 39 | 31 | 75 | 17 | 26 | 53 | 5.87 | 7 | 56 | 40-86 | 15 |
+| Vel Morrath: square, midnight | 16.5 | 31.4 | 13.9 | 30.1 | 38 | 34 | 75 | 17 | 25 | 52 | 5.76 | 7 | 58 | 41-86 | 15 |
+| Vel Morrath: street, noon | 21.5 | 31.9 | 11.8 | 30.5 | 42 | 36 | 77 | 17 | 34 | 64 | 7.36 | 6 | 74 | 60-94 | 12 |
+| Vel Morrath: street, midnight | 18.2 | 26.9 | 10.9 | 25.6 | 44 | 36 | 82 | 17 | 34 | 65 | 7.51 | 6 | 73 | 59-95 | 12 |
+| Vel Morrath: inside a home, noon | 16.3 | 26.6 | 12.3 | 25.4 | 46 | 41 | 88 | 17 | 30 | 62 | 6.92 | 7 | 69 | 55-94 | 13 |
+| Kethrys Spire: square, noon | 31.7 | 45.9 | 20.2 | 44.3 | 47 | 31 | 79 | 17 | 31 | 59 | 6.96 | 7 | 69 | 55-90 | 12 |
+| Kethrys Spire: square, midnight | 25.7 | 31.6 | 15.4 | 28.9 | 48 | 39 | 82 | 17 | 38 | 71 | 8.26 | 6 | 78 | 62-96 | 11 |
+| Kethrys Spire: street, noon | 22.9 | 30.9 | 11.6 | 29.6 | 50 | 41 | 78 | 17 | 36 | 67 | 7.84 | 6 | 73 | 57-96 | 12 |
+| Kethrys Spire: street, midnight | 18.1 | 27.6 | 11.2 | 26.2 | 44 | 35 | 85 | 17 | 32 | 60 | 7.06 | 6 | 69 | 53-93 | 13 |
+| Kethrys Spire: inside a home, noon | 19.7 | 26.6 | 11.7 | 25.2 | 55 | 47 | 89 | 17 | 36 | 72 | 8.12 | 7 | 75 | 61-95 | 12 |
+| Heaven: square, noon | 15.5 | 35.9 | 14.4 | 34.1 | 32 | 33 | 73 | 18 | 19 | 43 | 4.88 | 7 | 48 | 33-79 | 15 |
+| Heaven: square, midnight | 12.6 | 28.4 | 10.7 | 26.7 | 33 | 32 | 74 | 18 | 18 | 41 | 4.73 | 7 | 49 | 34-78 | 15 |
+| Heaven: street, noon | 17.6 | 29.9 | 10.9 | 28.2 | 41 | 36 | 75 | 18 | 27 | 55 | 6.36 | 6 | 61 | 46-88 | 13 |
+| Heaven: street, midnight | 17.1 | 28.9 | 10.4 | 27.3 | 40 | 32 | 71 | 18 | 26 | 53 | 6.14 | 7 | 59 | 43-88 | 14 |
+| Heaven: inside a home, noon | 15.8 | 27.7 | 11.6 | 26.1 | 40 | 38 | 82 | 18 | 24 | 52 | 6.03 | 7 | 57 | 40-89 | 16 |
+| grasslands | 6.8 | 28.0 | 6.9 | 26.8 | 21 | 28 | 58 | 19 | 10 | 27 | 2.96 | 7 | 32 | 19-62 | 13 |
+| grasslands: running | 7.2 | 28.3 | 7.0 | 27.2 | 23 | 29 | 59 | 19 | 10 | 30 | 3.18 | 7 | 33 | 19-64 | 14 |
+| meadows | 6.4 | 28.3 | 7.0 | 26.9 | 21 | 27 | 54 | 19 | 10 | 28 | 2.95 | 7 | 31 | 18-62 | 14 |
+| meadows: running | 6.1 | 25.8 | 6.6 | 24.5 | 21 | 29 | 60 | 19 | 10 | 31 | 3.17 | 7 | 33 | 19-66 | 15 |
+| farms | 7.8 | 28.6 | 7.1 | 27.3 | 26 | 27 | 59 | 19 | 10 | 29 | 3.10 | 8 | 32 | 19-61 | 13 |
+| farms: running | 7.9 | 29.2 | 7.2 | 28.0 | 24 | 27 | 55 | 19 | 10 | 30 | 3.12 | 8 | 33 | 20-63 | 14 |
+| savannahs | 6.6 | 26.5 | 6.8 | 25.4 | 23 | 29 | 58 | 19 | 9 | 29 | 2.78 | 8 | 29 | 15-61 | 14 |
+| savannahs: running | 6.5 | 26.7 | 6.7 | 25.5 | 21 | 30 | 56 | 19 | 9 | 27 | 3.18 | 7 | 34 | 17-67 | 16 |
+| hills | 6.8 | 28.5 | 7.4 | 27.3 | 22 | 28 | 63 | 19 | 9 | 27 | 2.91 | 7 | 44 | 24-71 | 15 |
+| hills: running | 6.5 | 26.6 | 7.0 | 25.4 | 22 | 30 | 63 | 19 | 10 | 28 | 3.08 | 7 | 43 | 26-69 | 14 |
+| mountains | 3.9 | 23.4 | 6.1 | 22.2 | 15 | 36 | 66 | 19 | 9 | 29 | 2.98 | 5 | 41 | 20-76 | 17 |
+| mountains: running | 3.7 | 24.9 | 6.0 | 23.7 | 13 | 33 | 61 | 19 | 9 | 28 | 2.89 | 5 | 38 | 20-70 | 15 |
+| tundras | 13.9 | 28.1 | 8.6 | 26.8 | 31 | 27 | 72 | 19 | 19 | 46 | 5.07 | 6 | 49 | 33-80 | 15 |
+| tundras: running | 15.3 | 28.5 | 9.0 | 27.3 | 33 | 28 | 68 | 19 | 21 | 48 | 5.39 | 6 | 54 | 40-83 | 14 |
+| plains | 10.4 | 28.4 | 8.4 | 27.2 | 34 | 31 | 69 | 19 | 12 | 33 | 3.58 | 9 | 36 | 19-70 | 17 |
+| plains: running | 10.1 | 26.0 | 8.4 | 24.8 | 36 | 34 | 74 | 19 | 14 | 40 | 4.89 | 7 | 48 | 28-84 | 19 |
+| pine forests | 7.2 | 27.9 | 7.1 | 26.7 | 24 | 28 | 65 | 19 | 10 | 30 | 3.10 | 8 | 33 | 18-65 | 15 |
+| pine forests: running | 7.1 | 28.6 | 7.1 | 27.5 | 22 | 30 | 60 | 19 | 10 | 30 | 3.25 | 7 | 34 | 18-67 | 15 |
+| temperate autumn forests | 6.8 | 31.8 | 7.7 | 30.3 | 19 | 26 | 57 | 19 | 9 | 27 | 2.83 | 7 | 29 | 17-58 | 12 |
+| temperate autumn forests: running | 8.2 | 31.1 | 8.0 | 29.9 | 22 | 28 | 62 | 19 | 10 | 27 | 3.14 | 7 | 34 | 20-65 | 14 |
+| marshes | 6.2 | 27.1 | 6.8 | 25.9 | 18 | 28 | 58 | 19 | 10 | 29 | 3.07 | 6 | 32 | 18-64 | 14 |
+| marshes: running | 6.6 | 27.0 | 6.9 | 25.7 | 19 | 30 | 61 | 19 | 11 | 32 | 3.35 | 6 | 35 | 22-68 | 14 |
+| wetlands | 7.2 | 30.5 | 7.1 | 29.3 | 20 | 26 | 57 | 19 | 10 | 28 | 3.05 | 7 | 33 | 20-62 | 13 |
+| wetlands: running | 6.8 | 27.8 | 6.7 | 26.6 | 20 | 30 | 57 | 19 | 11 | 30 | 3.18 | 6 | 33 | 19-67 | 15 |
+| mountains and peaks | 3.2 | 23.7 | 5.9 | 22.6 | 12 | 31 | 62 | 19 | 9 | 30 | 2.83 | 4 | 32 | 17-66 | 16 |
+| mountains and peaks: running | 3.5 | 23.5 | 5.8 | 22.3 | 14 | 33 | 62 | 19 | 10 | 31 | 3.10 | 5 | 33 | 18-66 | 15 |
+| volcanoes | 54.8 | 49.9 | 12.8 | 20.7 | 33 | 24 | 45 | 19 | 43 | 85 | 9.12 | 4 | 82 | 60-97 | 12 |
+| volcanoes: running | 56.8 | 50.5 | 12.6 | 21.4 | 34 | 23 | 42 | 19 | 42 | 84 | 8.94 | 4 | 82 | 65-97 | 11 |
+| coastal regions | 5.9 | 28.2 | 6.7 | 27.1 | 19 | 28 | 55 | 19 | 9 | 27 | 2.86 | 7 | 31 | 18-60 | 13 |
+| coastal regions: running | 5.7 | 27.6 | 6.5 | 26.4 | 19 | 28 | 58 | 19 | 10 | 29 | 2.93 | 7 | 31 | 16-63 | 15 |
+| arctic regions | 5.1 | 25.4 | 6.9 | 24.2 | 17 | 30 | 56 | 19 | 9 | 27 | 2.73 | 6 | 29 | 15-61 | 14 |
+| arctic regions: running | 5.0 | 25.9 | 6.8 | 24.7 | 16 | 29 | 54 | 19 | 8 | 26 | 2.54 | 6 | 28 | 15-60 | 14 |
+| canyons | 7.9 | 25.2 | 7.3 | 24.1 | 28 | 34 | 65 | 19 | 10 | 33 | 3.28 | 9 | 35 | 19-68 | 16 |
+| canyons: running | 7.7 | 25.0 | 7.0 | 23.9 | 28 | 33 | 64 | 19 | 11 | 32 | 3.42 | 8 | 36 | 21-71 | 15 |
+| mesas | 7.5 | 26.0 | 7.0 | 24.8 | 27 | 32 | 65 | 19 | 11 | 34 | 3.30 | 8 | 35 | 19-69 | 16 |
+| mesas: running | 8.5 | 26.2 | 7.7 | 25.0 | 30 | 32 | 65 | 19 | 10 | 32 | 3.43 | 9 | 36 | 19-71 | 17 |
+| canyon networks | 6.2 | 21.7 | 6.5 | 20.5 | 27 | 38 | 71 | 19 | 11 | 36 | 3.45 | 8 | 38 | 20-74 | 16 |
+| cold steppes | 5.8 | 26.8 | 6.6 | 25.7 | 18 | 28 | 60 | 19 | 10 | 28 | 3.00 | 6 | 31 | 17-60 | 14 |
+| cold steppes: running | 6.0 | 27.1 | 6.9 | 25.9 | 19 | 29 | 61 | 19 | 10 | 30 | 3.06 | 6 | 39 | 20-69 | 16 |
+| highland moorland | 8.2 | 27.0 | 7.6 | 25.8 | 26 | 29 | 64 | 19 | 12 | 35 | 3.55 | 7 | 36 | 22-70 | 14 |
+| highland moorland: running | 8.7 | 27.7 | 7.9 | 26.4 | 25 | 31 | 69 | 19 | 12 | 34 | 3.62 | 7 | 46 | 27-73 | 15 |
+| boreal pine forest | 12.4 | 29.2 | 7.9 | 27.8 | 32 | 29 | 62 | 19 | 16 | 41 | 4.40 | 7 | 52 | 33-79 | 14 |
+| boreal pine forest: running | 12.4 | 29.5 | 7.7 | 28.2 | 28 | 29 | 64 | 19 | 17 | 40 | 4.47 | 6 | 52 | 35-77 | 13 |
+| temperate aspen | 7.1 | 26.0 | 7.3 | 24.8 | 26 | 32 | 69 | 19 | 10 | 30 | 3.30 | 8 | 37 | 22-68 | 15 |
+| temperate aspen: running | 6.9 | 26.1 | 7.0 | 24.9 | 23 | 33 | 62 | 19 | 11 | 32 | 3.41 | 7 | 35 | 21-70 | 15 |
+| volcanic tundra | 14.6 | 27.3 | 9.1 | 26.1 | 36 | 32 | 68 | 19 | 20 | 50 | 5.29 | 7 | 51 | 34-85 | 16 |
+| volcanic tundra: running | 14.6 | 26.6 | 9.5 | 25.2 | 37 | 34 | 72 | 19 | 20 | 49 | 5.25 | 7 | 55 | 39-87 | 16 |
+| burned plain | 6.2 | 26.1 | 6.5 | 24.9 | 23 | 31 | 59 | 19 | 9 | 29 | 2.92 | 8 | 31 | 17-66 | 15 |
+| burned plain: running | 6.2 | 26.2 | 6.6 | 25.0 | 21 | 31 | 57 | 19 | 9 | 29 | 2.94 | 7 | 32 | 18-65 | 15 |
+| geothermal caldera | 7.9 | 28.4 | 8.0 | 27.2 | 24 | 28 | 63 | 19 | 10 | 29 | 3.11 | 8 | 35 | 20-66 | 14 |
+| geothermal caldera: running | 8.2 | 29.2 | 8.1 | 27.9 | 23 | 30 | 59 | 19 | 10 | 29 | 3.18 | 7 | 33 | 18-64 | 15 |
+| glacial | 28.2 | 40.6 | 18.6 | 38.6 | 44 | 30 | 79 | 19 | 30 | 64 | 7.38 | 6 | 69 | 54-91 | 12 |
+| glacial: running | 26.6 | 37.2 | 17.3 | 35.6 | 51 | 37 | 87 | 19 | 30 | 65 | 7.50 | 7 | 72 | 56-93 | 12 |
+| taigas | 6.3 | 28.0 | 6.7 | 26.8 | 20 | 28 | 55 | 19 | 9 | 28 | 2.80 | 7 | 30 | 17-64 | 14 |
+| taigas: running | 7.1 | 28.7 | 7.0 | 27.6 | 20 | 28 | 58 | 19 | 9 | 26 | 2.90 | 7 | 30 | 16-61 | 14 |
+| rocky coastal | 4.0 | 21.5 | 5.8 | 20.4 | 17 | 35 | 71 | 19 | 10 | 31 | 3.08 | 5 | 34 | 20-69 | 16 |
+| rocky coastal: running | 3.9 | 22.0 | 5.7 | 20.7 | 16 | 35 | 64 | 19 | 10 | 30 | 3.05 | 5 | 32 | 18-68 | 15 |
+| mistward_castle: first hall | 7.7 | 22.0 | 8.0 | 20.9 | 24 | 32 | 78 | 16 | 17 | 40 | 4.17 | 6 | 42 | 23-75 | 17 |
+| heaven_fortress: first hall | 3.9 | 21.9 | 6.4 | 21.0 | 15 | 27 | 62 | 15 | 11 | 25 | 2.79 | 5 | 29 | 15-58 | 14 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.88 | 0.31 | 0.76 | 0.20 | 0.07 | 0.00 | 0.09 | 0.11 | 0.29 | 0.00 | 0.00 | 0.24 |
+| Brokenspire: square, midnight | 1.08 | 0.23 | 0.38 | 0.03 | 0.03 | 0.00 | 0.02 | 0.09 | 0.20 | 0.00 | 0.00 | 0.10 |
+| Brokenspire: street, noon | 1.40 | 0.28 | 0.30 | 0.15 | 0.10 | 0.00 | 0.07 | 0.07 | 0.33 | 0.00 | 0.00 | 0.23 |
+| Brokenspire: street, midnight | 1.17 | 0.25 | 0.15 | 0.02 | 0.07 | 0.00 | 0.01 | 0.06 | 0.13 | 0.00 | 0.00 | 0.33 |
+| Brokenspire: inside a home, noon | 1.21 | 0.27 | 0.26 | 0.14 | 0.07 | 0.00 | 0.01 | 0.06 | 0.25 | 0.00 | 0.00 | 0.19 |
+| Ashenreach: square, noon | 1.90 | 0.29 | 0.84 | 0.27 | 0.06 | 0.00 | 0.19 | 0.12 | 0.39 | 0.00 | 0.00 | 0.17 |
+| Ashenreach: square, midnight | 0.99 | 0.20 | 0.32 | 0.03 | 0.02 | 0.00 | 0.03 | 0.09 | 0.24 | 0.00 | 0.00 | 0.03 |
+| Ashenreach: street, noon | 1.14 | 0.27 | 0.19 | 0.14 | 0.06 | 0.00 | 0.01 | 0.05 | 0.26 | 0.00 | 0.00 | 0.10 |
+| Ashenreach: street, midnight | 0.78 | 0.27 | 0.04 | 0.02 | 0.03 | 0.00 | 0.00 | 0.04 | 0.14 | 0.00 | 0.00 | 0.03 |
+| Ashenreach: inside a home, noon | 1.47 | 0.26 | 0.55 | 0.17 | 0.04 | 0.00 | 0.07 | 0.12 | 0.42 | 0.00 | 0.00 | 0.07 |
+| Graymourne: square, noon | 1.97 | 0.26 | 0.77 | 0.24 | 0.06 | 0.00 | 0.07 | 0.14 | 0.38 | 0.00 | 0.00 | 0.31 |
+| Graymourne: square, midnight | 1.27 | 0.25 | 0.41 | 0.05 | 0.03 | 0.00 | 0.02 | 0.14 | 0.34 | 0.00 | 0.00 | 0.09 |
+| Graymourne: street, noon | 1.49 | 0.29 | 0.14 | 0.07 | 0.09 | 0.00 | 0.14 | 0.07 | 0.21 | 0.00 | 0.00 | 0.20 |
+| Graymourne: street, midnight | 0.97 | 0.27 | 0.07 | 0.02 | 0.04 | 0.00 | 0.01 | 0.05 | 0.06 | 0.00 | 0.00 | 0.03 |
+| Graymourne: inside a home, noon | 1.74 | 0.31 | 0.49 | 0.04 | 0.04 | 0.00 | 0.08 | 0.12 | 0.47 | 0.00 | 0.00 | 0.10 |
+| Vel Morrath: square, noon | 1.87 | 0.26 | 0.82 | 0.28 | 0.06 | 0.00 | 0.07 | 0.12 | 0.55 | 0.00 | 0.00 | 0.20 |
+| Vel Morrath: square, midnight | 0.98 | 0.21 | 0.33 | 0.04 | 0.02 | 0.00 | 0.02 | 0.10 | 0.43 | 0.00 | 0.00 | 0.03 |
+| Vel Morrath: street, noon | 1.48 | 0.28 | 0.28 | 0.13 | 0.06 | 0.00 | 0.04 | 0.09 | 0.26 | 0.00 | 0.00 | 0.16 |
+| Vel Morrath: street, midnight | 1.09 | 0.27 | 0.14 | 0.02 | 0.03 | 0.00 | 0.01 | 0.07 | 0.14 | 0.00 | 0.00 | 0.11 |
+| Vel Morrath: inside a home, noon | 1.45 | 0.26 | 0.39 | 0.21 | 0.03 | 0.00 | 0.06 | 0.08 | 0.51 | 0.00 | 0.00 | 0.09 |
+| Kethrys Spire: square, noon | 2.54 | 0.33 | 1.15 | 0.55 | 0.07 | 0.00 | 0.10 | 0.14 | 0.61 | 0.00 | 0.00 | 0.27 |
+| Kethrys Spire: square, midnight | 1.41 | 0.29 | 0.52 | 0.06 | 0.03 | 0.00 | 0.02 | 0.12 | 0.99 | 0.00 | 0.00 | 0.04 |
+| Kethrys Spire: street, noon | 1.49 | 0.30 | 0.24 | 0.18 | 0.06 | 0.00 | 0.04 | 0.05 | 0.27 | 0.00 | 0.00 | 0.10 |
+| Kethrys Spire: street, midnight | 0.98 | 0.29 | 0.06 | 0.03 | 0.04 | 0.00 | 0.00 | 0.04 | 0.16 | 0.00 | 0.00 | 0.03 |
+| Kethrys Spire: inside a home, noon | 1.56 | 0.26 | 0.36 | 0.15 | 0.05 | 0.00 | 0.04 | 0.08 | 0.29 | 0.00 | 0.00 | 0.12 |
+| Heaven: square, noon | 2.51 | 1.07 | 0.49 | 0.05 | 0.06 | 0.00 | 0.04 | 0.12 | 0.61 | 0.20 | 0.00 | 0.17 |
+| Heaven: square, midnight | 1.60 | 0.71 | 0.23 | 0.02 | 0.02 | 0.00 | 0.04 | 0.10 | 0.28 | 1.25 | 0.00 | 0.03 |
+| Heaven: street, noon | 1.65 | 0.57 | 0.09 | 0.04 | 0.06 | 0.00 | 0.00 | 0.06 | 0.34 | 0.21 | 0.00 | 0.11 |
+| Heaven: street, midnight | 1.17 | 0.56 | 0.04 | 0.01 | 0.04 | 0.00 | 0.00 | 0.06 | 0.19 | 1.16 | 0.00 | 0.03 |
+| Heaven: inside a home, noon | 1.83 | 0.71 | 0.27 | 0.05 | 0.04 | 0.00 | 0.05 | 0.10 | 0.42 | 0.36 | 0.00 | 0.08 |
+| grasslands | 0.30 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| grasslands: running | 0.45 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows: running | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms: running | 0.32 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs | 0.22 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs: running | 0.26 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills | 0.26 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills: running | 0.26 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains | 0.22 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains: running | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras: running | 0.45 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| plains | 0.26 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.66 | 0.00 | 0.00 | 0.00 |
+| plains: running | 0.28 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.50 | 0.00 | 0.00 | 0.00 |
+| pine forests | 0.29 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| pine forests: running | 0.31 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests | 0.28 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests: running | 0.73 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| marshes | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| marshes: running | 0.38 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks | 0.23 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks: running | 0.28 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.23 | 0.00 | 0.00 | 0.00 |
+| volcanoes | 0.34 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanoes: running | 0.73 | 0.14 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions | 0.20 | 0.08 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions: running | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions | 0.24 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions: running | 0.24 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons | 0.33 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons: running | 0.36 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas | 0.28 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas: running | 0.38 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyon networks | 0.30 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland | 0.28 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland: running | 0.45 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest: running | 0.30 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| temperate aspen | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate aspen: running | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra: running | 0.29 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain: running | 0.28 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera | 0.33 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera: running | 0.46 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| glacial | 2.11 | 0.30 | 0.97 | 0.41 | 0.05 | 0.00 | 0.10 | 0.12 | 0.53 | 0.00 | 0.00 | 0.12 |
+| glacial: running | 2.14 | 0.32 | 0.82 | 0.36 | 0.06 | 0.00 | 0.10 | 0.12 | 0.64 | 0.00 | 0.00 | 0.20 |
+| taigas | 0.24 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| taigas: running | 0.42 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal | 0.24 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mistward_castle: first hall | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| heaven_fortress: first hall | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 34.3 | 5.88 | 6.78 | 9.24 | 0.16 | 0.13 | 1.82 | 1.68 | 8.21 | 1.60 | 1.63 | 4.79 | 1617 | 7603 | 134 / 734 |
+| Brokenspire: square, midnight | 27.0 | 0.03 | 6.13 | 7.47 | 0.17 | 0.17 | 0.93 | 1.67 | 8.23 | 2.22 | 1.54 | 3.86 | 1642 | 5386 | 80 / 737 |
+| Brokenspire: street, noon | 32.8 | 6.37 | 8.85 | 8.45 | 0.18 | 0.17 | 0.88 | 1.63 | 8.23 | 1.36 | 1.89 | 3.66 | 2180 | 10894 | 151 / 775 |
+| Brokenspire: street, midnight | 27.2 | 0.03 | 7.10 | 5.46 | 0.17 | 0.19 | 0.61 | 1.64 | 8.49 | 1.85 | 2.17 | 3.42 | 2227 | 6758 | 95 / 772 |
+| Brokenspire: inside a home, noon | 26.7 | 5.82 | 4.11 | 8.12 | 0.11 | 0.12 | 0.46 | 1.57 | 8.24 | 1.54 | 0.98 | 3.44 | 711 | 1489 | 118 / 773 |
+| Ashenreach: square, noon | 35.2 | 6.95 | 6.71 | 9.76 | 0.18 | 0.17 | 2.42 | 1.70 | 8.24 | 1.64 | 2.16 | 5.28 | 1733 | 8981 | 170 / 750 |
+| Ashenreach: square, midnight | 29.1 | 0.02 | 4.77 | 8.74 | 0.18 | 0.30 | 1.13 | 1.76 | 8.25 | 2.57 | 2.73 | 4.44 | 1444 | 4557 | 92 / 763 |
+| Ashenreach: street, noon | 29.0 | 4.25 | 4.63 | 7.68 | 0.19 | 0.14 | 0.47 | 1.61 | 8.45 | 1.35 | 2.43 | 3.77 | 881 | 3714 | 36 / 771 |
+| Ashenreach: street, midnight | 25.4 | 0.02 | 4.81 | 6.63 | 0.19 | 0.19 | 0.40 | 1.63 | 8.25 | 1.84 | 2.58 | 3.24 | 1300 | 3960 | 31 / 766 |
+| Ashenreach: inside a home, noon | 25.2 | 3.77 | 2.96 | 7.63 | 0.07 | 0.19 | 0.87 | 1.57 | 8.19 | 1.78 | 0.36 | 4.47 | 881 | 1285 | 67 / 775 |
+| Graymourne: square, noon | 34.4 | 6.02 | 6.90 | 9.01 | 0.17 | 0.12 | 2.51 | 1.74 | 8.25 | 1.53 | 1.41 | 5.04 | 1330 | 6918 | 119 / 662 |
+| Graymourne: square, midnight | 32.3 | 0.02 | 5.85 | 7.28 | 0.19 | 0.25 | 2.87 | 1.68 | 8.30 | 2.12 | 4.08 | 4.14 | 1698 | 7987 | 109 / 672 |
+| Graymourne: street, noon | 30.0 | 5.20 | 6.14 | 7.11 | 0.11 | 0.12 | 1.93 | 1.57 | 8.23 | 1.50 | 1.23 | 3.11 | 827 | 5107 | 21 / 683 |
+| Graymourne: street, midnight | 26.0 | 0.02 | 5.06 | 5.91 | 0.16 | 0.19 | 1.53 | 1.59 | 8.23 | 1.92 | 2.58 | 2.66 | 1202 | 4840 | 18 / 682 |
+| Graymourne: inside a home, noon | 28.0 | 5.17 | 2.90 | 8.12 | 0.07 | 0.32 | 2.02 | 1.89 | 8.37 | 2.07 | 0.22 | 3.83 | 739 | 1937 | 43 / 684 |
+| Vel Morrath: square, noon | 35.1 | 6.58 | 5.96 | 10.72 | 0.20 | 0.14 | 1.78 | 1.75 | 8.28 | 1.52 | 2.71 | 5.24 | 1341 | 7310 | 175 / 807 |
+| Vel Morrath: square, midnight | 30.1 | 0.02 | 5.26 | 8.40 | 0.19 | 0.20 | 1.37 | 1.89 | 8.28 | 2.28 | 3.79 | 4.63 | 1542 | 5173 | 123 / 807 |
+| Vel Morrath: street, noon | 30.5 | 5.75 | 7.57 | 8.44 | 0.14 | 0.16 | 0.63 | 1.64 | 8.43 | 1.54 | 0.59 | 4.00 | 1903 | 7180 | 118 / 811 |
+| Vel Morrath: street, midnight | 25.6 | 0.03 | 6.11 | 6.84 | 0.14 | 0.24 | 0.44 | 1.67 | 8.44 | 2.00 | 1.87 | 3.16 | 1927 | 3342 | 55 / 808 |
+| Vel Morrath: inside a home, noon | 25.4 | 3.25 | 3.19 | 6.87 | 0.07 | 0.18 | 0.49 | 1.58 | 8.24 | 1.76 | 0.34 | 3.94 | 1163 | 1651 | 44 / 812 |
+| Kethrys Spire: square, noon | 44.3 | 8.09 | 8.75 | 10.54 | 0.15 | 0.17 | 1.99 | 1.74 | 8.24 | 2.42 | 1.07 | 6.98 | 2439 | 9977 | 158 / 789 |
+| Kethrys Spire: square, midnight | 28.9 | 0.02 | 4.47 | 7.78 | 0.15 | 0.24 | 1.20 | 1.78 | 8.29 | 3.50 | 1.93 | 5.05 | 2477 | 6116 | 100 / 802 |
+| Kethrys Spire: street, noon | 29.6 | 5.89 | 5.06 | 9.42 | 0.12 | 0.13 | 0.57 | 1.62 | 8.26 | 1.48 | 1.25 | 4.68 | 851 | 4192 | 35 / 814 |
+| Kethrys Spire: street, midnight | 26.2 | 0.02 | 4.60 | 7.01 | 0.17 | 0.18 | 0.48 | 1.66 | 8.43 | 2.00 | 2.45 | 4.39 | 1282 | 4311 | 33 / 812 |
+| Kethrys Spire: inside a home, noon | 25.2 | 3.81 | 2.85 | 7.08 | 0.06 | 0.13 | 0.54 | 1.57 | 8.21 | 1.65 | 0.58 | 4.60 | 823 | 1230 | 37 / 813 |
+| Heaven: square, noon | 34.1 | 5.62 | 5.06 | 9.16 | 1.49 | 2.09 | 2.54 | 1.70 | 8.33 | 1.26 | 2.65 | 4.34 | 1849 | 6143 | 97 / 558 |
+| Heaven: square, midnight | 26.7 | 0.04 | 3.92 | 8.00 | 1.39 | 0.17 | 0.92 | 1.70 | 8.53 | 1.84 | 3.03 | 3.14 | 1741 | 3347 | 45 / 539 |
+| Heaven: street, noon | 28.2 | 4.20 | 3.16 | 9.32 | 1.33 | 1.50 | 1.16 | 1.52 | 8.42 | 1.50 | 2.16 | 3.04 | 1366 | 3436 | 32 / 560 |
+| Heaven: street, midnight | 27.3 | 0.04 | 3.22 | 9.66 | 1.63 | 0.17 | 1.67 | 1.54 | 8.47 | 2.13 | 3.96 | 2.83 | 1729 | 3762 | 32 / 536 |
+| Heaven: inside a home, noon | 26.1 | 2.36 | 2.93 | 7.52 | 0.86 | 0.13 | 1.45 | 1.52 | 8.29 | 1.61 | 0.34 | 3.66 | 1238 | 1408 | 34 / 564 |
+| grasslands | 26.8 | 3.98 | 4.61 | 10.06 | 0.24 | 0.00 | 0.11 | 1.64 | 8.54 | 0.67 | 4.29 | 2.33 | 700 | 677 | 1 / 274 |
+| grasslands: running | 27.2 | - | - | - | - | - | - | - | - | - | - | - | 721 | 615 | 2 / 299 |
+| meadows | 26.9 | 7.07 | 4.12 | 11.40 | 0.18 | 0.00 | 0.16 | 1.66 | 8.55 | 0.62 | 1.26 | 2.37 | 749 | 1285 | 26 / 248 |
+| meadows: running | 24.5 | - | - | - | - | - | - | - | - | - | - | - | 705 | 1209 | 19 / 248 |
+| farms | 27.3 | 3.91 | 4.26 | 9.89 | 0.23 | 0.00 | 0.25 | 1.62 | 8.26 | 0.52 | 4.64 | 2.94 | 807 | 1628 | 21 / 265 |
+| farms: running | 28.0 | - | - | - | - | - | - | - | - | - | - | - | 756 | 1461 | 21 / 265 |
+| savannahs | 25.4 | 3.33 | 3.18 | 6.26 | 0.19 | 0.00 | 0.19 | 1.53 | 8.24 | 0.48 | 5.33 | 1.87 | 696 | 1111 | 8 / 188 |
+| savannahs: running | 25.5 | - | - | - | - | - | - | - | - | - | - | - | 666 | 1014 | 7 / 188 |
+| hills | 27.3 | 4.65 | 5.07 | 10.98 | 0.17 | 0.00 | 0.27 | 1.60 | 8.60 | 0.56 | 4.29 | 1.93 | 642 | 1354 | 11 / 197 |
+| hills: running | 25.4 | - | - | - | - | - | - | - | - | - | - | - | 543 | 679 | 4 / 197 |
+| mountains | 22.2 | 2.50 | 3.25 | 4.72 | 0.16 | 0.14 | 0.06 | 1.52 | 8.26 | 0.49 | 3.06 | 1.83 | 393 | 436 | 1 / 97 |
+| mountains: running | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 397 | 557 | 2 / 97 |
+| tundras | 26.8 | 2.98 | 4.25 | 9.64 | 0.17 | 0.00 | 1.35 | 1.66 | 8.44 | 0.50 | 4.27 | 2.04 | 792 | 5150 | 29 / 201 |
+| tundras: running | 27.3 | - | - | - | - | - | - | - | - | - | - | - | 865 | 4987 | 33 / 214 |
+| plains | 27.2 | 3.42 | 4.17 | 6.57 | 0.24 | 0.14 | 0.36 | 1.82 | 8.51 | 0.51 | 5.11 | 2.75 | 925 | 1273 | 30 / 409 |
+| plains: running | 24.8 | - | - | - | - | - | - | - | - | - | - | - | 820 | 891 | 15 / 409 |
+| pine forests | 26.7 | 5.99 | 4.85 | 8.16 | 0.12 | 0.14 | 0.14 | 1.62 | 8.31 | 0.57 | 1.90 | 2.40 | 694 | 466 | 4 / 282 |
+| pine forests: running | 27.5 | - | - | - | - | - | - | - | - | - | - | - | 653 | 487 | 3 / 282 |
+| temperate autumn forests | 30.3 | 6.56 | 5.66 | 9.91 | 1.18 | 0.04 | 0.55 | 1.65 | 8.38 | 1.55 | 0.75 | 2.32 | 567 | 614 | 3 / 244 |
+| temperate autumn forests: running | 29.9 | - | - | - | - | - | - | - | - | - | - | - | 692 | 535 | 2 / 299 |
+| marshes | 25.9 | 3.38 | 3.29 | 9.90 | 0.20 | 0.00 | 0.31 | 1.61 | 8.40 | 0.56 | 4.73 | 2.35 | 790 | 1019 | 1 / 154 |
+| marshes: running | 25.7 | - | - | - | - | - | - | - | - | - | - | - | 807 | 825 | 1 / 160 |
+| wetlands | 29.3 | 6.27 | 3.79 | 7.50 | 0.18 | 0.01 | 0.17 | 1.58 | 8.27 | 1.33 | 4.36 | 2.34 | 733 | 908 | 5 / 226 |
+| wetlands: running | 26.6 | - | - | - | - | - | - | - | - | - | - | - | 707 | 857 | 5 / 226 |
+| mountains and peaks | 22.6 | 3.04 | 3.38 | 7.26 | 0.14 | 0.01 | 0.09 | 1.62 | 8.38 | 1.44 | 1.21 | 2.10 | 457 | 1071 | 4 / 98 |
+| mountains and peaks: running | 22.3 | - | - | - | - | - | - | - | - | - | - | - | 391 | 681 | 3 / 98 |
+| volcanoes | 20.7 | 2.96 | 2.67 | 5.88 | 0.08 | 0.00 | 0.85 | 1.58 | 8.11 | 0.51 | 0.70 | 2.68 | 591 | 743 | 9 / 658 |
+| volcanoes: running | 21.4 | - | - | - | - | - | - | - | - | - | - | - | 611 | 702 | 11 / 668 |
+| coastal regions | 27.1 | 4.27 | 3.51 | 6.21 | 0.28 | 0.00 | 0.16 | 1.51 | 8.17 | 0.48 | 5.96 | 2.37 | 767 | 3030 | 36 / 130 |
+| coastal regions: running | 26.4 | - | - | - | - | - | - | - | - | - | - | - | 729 | 3145 | 39 / 130 |
+| arctic regions | 24.2 | 3.26 | 2.48 | 7.50 | 0.19 | 0.00 | 1.95 | 1.49 | 8.90 | 0.47 | 4.18 | 1.61 | 578 | 891 | 1 / 174 |
+| arctic regions: running | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 600 | 2586 | 5 / 174 |
+| canyons | 24.1 | 3.11 | 3.75 | 5.31 | 0.17 | 0.15 | 0.21 | 1.53 | 8.24 | 0.50 | 3.67 | 2.01 | 892 | 1600 | 30 / 428 |
+| canyons: running | 23.9 | - | - | - | - | - | - | - | - | - | - | - | 866 | 1401 | 27 / 428 |
+| mesas | 24.8 | 2.90 | 3.17 | 6.32 | 0.19 | 0.00 | 0.18 | 1.59 | 8.25 | 0.48 | 4.67 | 2.25 | 713 | 1088 | 17 / 360 |
+| mesas: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 651 | 959 | 14 / 388 |
+| canyon networks | 20.5 | 2.25 | 3.12 | 5.22 | 0.11 | 0.18 | 0.16 | 1.55 | 8.20 | 0.53 | 1.99 | 1.72 | 574 | 437 | 1 / 277 |
+| cold steppes | 25.7 | 4.03 | 3.31 | 7.78 | 0.18 | 0.00 | 0.17 | 1.62 | 8.28 | 0.53 | 4.44 | 2.03 | 625 | 684 | 1 / 194 |
+| cold steppes: running | 25.9 | - | - | - | - | - | - | - | - | - | - | - | 677 | 1428 | 9 / 194 |
+| highland moorland | 25.8 | 3.25 | 4.58 | 8.80 | 0.24 | 0.00 | 0.47 | 1.54 | 8.35 | 0.52 | 3.95 | 2.13 | 691 | 1748 | 7 / 233 |
+| highland moorland: running | 26.4 | - | - | - | - | - | - | - | - | - | - | - | 682 | 1546 | 6 / 244 |
+| boreal pine forest | 27.8 | 5.74 | 5.18 | 8.15 | 0.25 | 0.14 | 0.77 | 1.60 | 8.27 | 0.56 | 2.49 | 2.00 | 667 | 532 | 1 / 299 |
+| boreal pine forest: running | 28.2 | - | - | - | - | - | - | - | - | - | - | - | 660 | 662 | 5 / 299 |
+| temperate aspen | 24.8 | 4.99 | 3.86 | 7.35 | 0.31 | 0.14 | 0.15 | 1.64 | 8.43 | 0.53 | 2.62 | 2.56 | 646 | 703 | 15 / 234 |
+| temperate aspen: running | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 611 | 682 | 13 / 234 |
+| volcanic tundra | 26.1 | 2.82 | 3.33 | 5.16 | 0.19 | 0.13 | 1.14 | 1.62 | 8.36 | 0.48 | 4.83 | 2.37 | 826 | 4378 | 26 / 280 |
+| volcanic tundra: running | 25.2 | - | - | - | - | - | - | - | - | - | - | - | 697 | 3168 | 19 / 280 |
+| burned plain | 24.9 | 2.82 | 3.12 | 5.36 | 0.20 | 0.13 | 0.14 | 1.50 | 8.23 | 0.46 | 5.53 | 2.12 | 648 | 907 | 3 / 210 |
+| burned plain: running | 25.0 | - | - | - | - | - | - | - | - | - | - | - | 616 | 831 | 6 / 210 |
+| geothermal caldera | 27.2 | 2.52 | 3.98 | 5.68 | 0.27 | 0.11 | 1.78 | 1.53 | 8.30 | 0.49 | 5.39 | 1.80 | 779 | 6066 | 20 / 287 |
+| geothermal caldera: running | 27.9 | - | - | - | - | - | - | - | - | - | - | - | 850 | 7544 | 25 / 302 |
+| glacial | 38.6 | 6.88 | 8.87 | 12.37 | 0.25 | 0.15 | 1.95 | 1.73 | 8.34 | 1.62 | 1.62 | 6.90 | 1601 | 8773 | 149 / 772 |
+| glacial: running | 35.6 | - | - | - | - | - | - | - | - | - | - | - | 1518 | 5743 | 112 / 805 |
+| taigas | 26.8 | 5.94 | 4.88 | 8.15 | 0.13 | 0.13 | 0.51 | 1.63 | 8.38 | 0.52 | 1.79 | 1.85 | 610 | 1306 | 7 / 183 |
+| taigas: running | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 625 | 1309 | 8 / 203 |
+| rocky coastal | 20.4 | 2.68 | 3.70 | 6.24 | 0.09 | 0.00 | 0.06 | 1.51 | 8.21 | 0.54 | 0.78 | 1.77 | 448 | 1100 | 7 / 203 |
+| rocky coastal: running | 20.7 | - | - | - | - | - | - | - | - | - | - | - | 436 | 1061 | 7 / 203 |
+| mistward_castle: first hall | 20.9 | 0.02 | 2.21 | 8.07 | 0.05 | 0.37 | 0.15 | 1.78 | 8.43 | 3.68 | 0.23 | 2.50 | 375 | 112 | 2 / 31 |
+| heaven_fortress: first hall | 21.0 | 0.14 | 1.45 | 8.45 | 0.18 | 0.28 | 0.57 | 1.70 | 8.34 | 3.15 | 0.23 | 2.15 | 239 | 99 | 2 / 31 |
+
+### 1920x1080 (Development, crowd Medium)
+
+Measured 2026-12-09 11:02 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_dev_1920x1080.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 27.6 | 41.8 | 46.8 | 25.2 | 36.1 | 18.4 | 34.6 | 415 | 0.0, -0.1 | farms | -2 % |
+| Brokenspire: square, midnight | 33.9 | 31.8 | 33.0 | 18.4 | 29.5 | 13.6 | 27.8 | 509 | 0.0, -0.1 | farms | -3 % |
+| Brokenspire: street, noon | 28.1 | 39.4 | 40.6 | 22.5 | 35.5 | 11.4 | 34.1 | 422 | 0.0, -0.2 | farms | -6 % |
+| Brokenspire: street, midnight | 34.8 | 30.4 | 32.0 | 20.6 | 28.7 | 11.1 | 27.4 | 522 | 0.0, -0.2 | farms | -5 % |
+| Brokenspire: inside a home, noon | 35.7 | 30.8 | 32.4 | 20.8 | 27.7 | 12.3 | 25.4 | 536 | 0.0, -0.0 | farms | -4 % |
+| Ashenreach: square, noon | 28.3 | 41.8 | 65.9 | 22.7 | 35.2 | 16.6 | 33.2 | 425 | 35.0, -0.1 | burned plain | -1 % |
+| Ashenreach: square, midnight | 31.4 | 35.0 | 37.1 | 23.3 | 31.9 | 16.5 | 30.3 | 471 | 35.0, -0.1 | burned plain | +9 % |
+| Ashenreach: street, noon | 33.1 | 33.2 | 34.2 | 17.8 | 30.2 | 11.9 | 28.9 | 497 | 35.0, -0.2 | burned plain | +2 % |
+| Ashenreach: street, midnight | 37.4 | 28.6 | 29.3 | 15.0 | 26.7 | 11.0 | 25.5 | 561 | 35.0, -0.2 | burned plain | +0 % |
+| Ashenreach: inside a home, noon | 35.6 | 31.1 | 33.5 | 22.5 | 26.8 | 14.6 | 26.0 | 535 | 35.0, -0.1 | burned plain | +3 % |
+| Graymourne: square, noon | 27.4 | 40.5 | 42.5 | 22.7 | 36.3 | 17.0 | 35.0 | 412 | 99.0, -0.0 | coastal regions | +1 % |
+| Graymourne: square, midnight | 29.2 | 37.9 | 41.2 | 23.9 | 34.2 | 17.4 | 32.7 | 439 | 99.0, -0.0 | coastal regions | -12 % |
+| Graymourne: street, noon | 32.9 | 34.0 | 35.8 | 18.5 | 30.4 | 11.7 | 29.0 | 494 | 98.9, -0.0 | coastal regions | -1 % |
+| Graymourne: street, midnight | 37.6 | 28.7 | 31.0 | 16.8 | 26.6 | 10.8 | 25.2 | 564 | 98.9, -0.0 | coastal regions | -3 % |
+| Graymourne: inside a home, noon | 33.9 | 33.6 | 35.9 | 21.2 | 29.3 | 13.4 | 27.9 | 510 | 99.0, -0.0 | coastal regions | -4 % |
+| Vel Morrath: square, noon | 26.2 | 42.8 | 54.5 | 21.6 | 38.1 | 17.1 | 36.7 | 394 | 27.5, 37.6 | mountains | -5 % |
+| Vel Morrath: square, midnight | 32.5 | 34.0 | 35.7 | 20.7 | 30.7 | 17.1 | 29.2 | 488 | 27.5, 37.6 | mountains | -6 % |
+| Vel Morrath: street, noon | 33.3 | 33.3 | 34.7 | 19.4 | 30.0 | 12.1 | 28.7 | 499 | 27.5, 37.7 | mountains | +2 % |
+| Vel Morrath: street, midnight | 37.3 | 29.3 | 31.5 | 17.7 | 26.8 | 11.5 | 25.5 | 560 | 27.5, 37.7 | mountains | +1 % |
+| Vel Morrath: inside a home, noon | 38.1 | 30.0 | 31.8 | 14.8 | 26.1 | 12.6 | 24.9 | 572 | 27.5, 37.6 | mountains | +5 % |
+| Kethrys Spire: square, noon | 25.1 | 44.6 | 65.4 | 31.8 | 39.6 | 19.9 | 37.4 | 377 | 76.3, -35.0 | glacial | -2 % |
+| Kethrys Spire: square, midnight | 29.9 | 38.7 | 41.1 | 26.0 | 33.5 | 16.5 | 30.2 | 448 | 76.3, -35.0 | glacial | -9 % |
+| Kethrys Spire: street, noon | 32.0 | 34.6 | 36.2 | 21.0 | 31.1 | 12.3 | 29.7 | 481 | 76.3, -35.1 | glacial | -0 % |
+| Kethrys Spire: street, midnight | 36.2 | 29.3 | 30.3 | 16.7 | 27.6 | 11.2 | 26.2 | 544 | 76.3, -35.1 | glacial | -5 % |
+| Kethrys Spire: inside a home, noon | 36.7 | 30.0 | 32.0 | 20.2 | 27.1 | 12.1 | 25.3 | 551 | 76.3, -35.0 | glacial | +1 % |
+| Heaven: square, noon | 27.3 | 41.8 | 48.7 | 15.2 | 36.7 | 14.3 | 34.8 | 410 | 57.1, -55.5 | volcanoes | +1 % |
+| Heaven: square, midnight | 33.5 | 34.8 | 39.4 | 20.3 | 29.8 | 13.1 | 28.3 | 503 | 57.1, -55.5 | volcanoes | +5 % |
+| Heaven: street, noon | 33.4 | 33.6 | 36.1 | 17.2 | 29.9 | 10.9 | 28.2 | 502 | 57.1, -55.6 | volcanoes | +4 % |
+| Heaven: street, midnight | 34.0 | 33.1 | 37.0 | 15.1 | 29.4 | 9.9 | 27.5 | 510 | 57.1, -55.6 | volcanoes | -0 % |
+| Heaven: inside a home, noon | 35.8 | 32.3 | 36.2 | 15.2 | 28.0 | 11.4 | 26.4 | 537 | 57.1, -55.5 | volcanoes | +9 % |
+| grasslands | 34.8 | 30.5 | 31.4 | 6.9 | 28.8 | 7.5 | 27.6 | 522 | 4.5, -0.4 | grasslands | -2 % |
+| grasslands: running | 34.3 | 31.3 | 32.7 | 7.3 | 29.1 | 7.1 | 27.9 | 1031 | 4.4, -0.3 (106 m run) | grasslands | -2 % |
+| meadows | 35.5 | 29.9 | 30.9 | 6.5 | 28.1 | 7.1 | 26.8 | 533 | 6.4, 5.9 | meadows | +1 % |
+| meadows: running | 38.8 | 28.2 | 29.3 | 6.2 | 25.7 | 6.9 | 24.4 | 1166 | 6.4, 6.0 (104 m run) | meadows | +1 % |
+| farms | 36.6 | 29.0 | 30.1 | 7.9 | 27.3 | 7.5 | 26.1 | 549 | 1.5, -1.2 | farms | +5 % |
+| farms: running | 35.7 | 29.9 | 31.1 | 7.9 | 28.0 | 7.5 | 26.8 | 1073 | 1.6, -1.1 (104 m run) | farms | +5 % |
+| savannahs | 38.5 | 27.9 | 29.1 | 6.7 | 25.9 | 7.0 | 24.8 | 578 | -6.8, -17.3 | savannahs | +3 % |
+| savannahs: running | 38.1 | 28.6 | 29.7 | 6.5 | 26.3 | 6.8 | 25.1 | 1142 | -6.6, -17.3 (105 m run) | savannahs | +2 % |
+| hills | 36.5 | 29.2 | 30.3 | 6.4 | 27.4 | 6.8 | 26.2 | 548 | -9.7, 5.3 | hills | +1 % |
+| hills: running | 38.4 | 29.3 | 30.8 | 6.7 | 26.0 | 7.6 | 24.9 | 1154 | -9.7, 5.2 (73 m run) | hills | +2 % |
+| mountains | 43.8 | 24.9 | 26.0 | 3.8 | 22.8 | 6.4 | 21.6 | 658 | 10.5, 0.4 | mountains | +1 % |
+| mountains: running | 41.4 | 26.5 | 27.7 | 3.7 | 24.1 | 6.4 | 22.9 | 1244 | 10.5, 0.5 (104 m run) | mountains | +2 % |
+| tundras | 34.8 | 30.9 | 31.7 | 14.8 | 28.7 | 9.4 | 27.4 | 523 | 59.3, -10.2 | tundras | +11 % |
+| tundras: running | 34.5 | 31.3 | 32.6 | 15.3 | 28.8 | 9.1 | 27.6 | 1035 | 59.4, -10.2 (106 m run) | tundras | +17 % |
+| plains | 35.9 | 29.7 | 30.7 | 10.5 | 27.8 | 8.5 | 26.5 | 540 | 0.7, -8.0 | plains | +4 % |
+| plains: running | 42.5 | 28.1 | 29.7 | 10.7 | 23.5 | 8.7 | 22.2 | 1277 | 0.7, -7.9 (57 m run) | plains | +7 % |
+| pine forests | 36.3 | 29.4 | 29.8 | 7.2 | 27.6 | 7.3 | 26.4 | 545 | 31.2, -16.9 | pine forests | +2 % |
+| pine forests: running | 35.3 | 31.1 | 32.5 | 7.3 | 28.3 | 7.6 | 27.1 | 1060 | 31.3, -17.0 (105 m run) | pine forests | +2 % |
+| temperate autumn forests | 32.2 | 38.0 | 38.9 | 7.1 | 31.1 | 7.9 | 29.6 | 483 | 13.3, -38.6 | temperate autumn forests | +13 % |
+| temperate autumn forests: running | 32.2 | 38.4 | 40.7 | 8.4 | 30.7 | 8.2 | 29.4 | 967 | 13.3, -38.6 (105 m run) | temperate autumn forests | +13 % |
+| marshes | 37.9 | 27.8 | 28.4 | 6.3 | 26.4 | 6.8 | 25.2 | 569 | 24.6, 13.0 | marshes | +3 % |
+| marshes: running | 38.0 | 27.6 | 28.3 | 6.5 | 26.3 | 6.9 | 25.1 | 1141 | 24.7, 13.0 (90 m run) | marshes | +3 % |
+| wetlands | 33.2 | 31.6 | 32.4 | 7.2 | 30.1 | 6.9 | 28.9 | 498 | 20.7, 18.4 | wetlands | -1 % |
+| wetlands: running | 36.5 | 31.3 | 33.0 | 6.9 | 27.4 | 6.8 | 26.2 | 1096 | 20.7, 18.5 (90 m run) | wetlands | +2 % |
+| mountains and peaks | 42.9 | 24.6 | 25.2 | 3.1 | 23.3 | 5.9 | 22.2 | 644 | -15.1, -17.9 | mountains and peaks | +1 % |
+| mountains and peaks: running | 43.1 | 24.6 | 25.7 | 3.4 | 23.2 | 5.8 | 22.0 | 1294 | -15.1, -17.8 (71 m run) | mountains and peaks | +1 % |
+| volcanoes | 18.1 | 63.4 | 67.5 | 54.8 | 50.5 | 12.3 | 20.6 | 300 | 61.6, -55.5 | volcanoes | +18 % |
+| volcanoes: running | 17.4 | 66.2 | 81.5 | 57.0 | 50.8 | 12.6 | 21.4 | 522 | 61.5, -55.4 (105 m run) | volcanoes | +18 % |
+| coastal regions | 36.1 | 29.1 | 29.5 | 6.1 | 27.7 | 6.8 | 26.5 | 542 | -30.8, -1.3 | coastal regions | +1 % |
+| coastal regions: running | 36.9 | 28.7 | 29.6 | 6.0 | 27.1 | 7.0 | 25.9 | 1109 | -30.7, -1.2 (106 m run) | coastal regions | +1 % |
+| arctic regions | 40.1 | 26.1 | 26.8 | 5.1 | 24.9 | 6.6 | 23.7 | 603 | 84.0, 19.0 | arctic regions | +16 % |
+| arctic regions: running | 39.5 | 26.7 | 27.6 | 5.1 | 25.3 | 6.6 | 24.2 | 1186 | 83.9, 19.1 (106 m run) | arctic regions | +17 % |
+| canyons | 40.5 | 26.2 | 27.0 | 8.0 | 24.7 | 7.3 | 23.6 | 608 | -8.0, -8.7 | canyons | +4 % |
+| canyons: running | 40.3 | 26.3 | 26.9 | 7.7 | 24.8 | 7.1 | 23.7 | 1209 | -8.1, -8.8 (105 m run) | canyons | +4 % |
+| mesas | 39.4 | 26.6 | 26.9 | 7.6 | 25.4 | 7.0 | 24.2 | 592 | -16.4, 4.6 | mesas | +3 % |
+| mesas: running | 38.8 | 27.4 | 28.3 | 8.4 | 25.8 | 7.4 | 24.6 | 1164 | -16.3, 4.6 (104 m run) | mesas | +3 % |
+| canyon networks | 46.7 | 22.4 | 23.0 | 6.3 | 21.4 | 6.5 | 20.3 | 701 | -13.0, -2.9 | canyon networks | +3 % |
+| canyon networks: running | skipped: not measured: she was moved 13323 m in a frame | | | | | | | | | | |
+| cold steppes | 38.1 | 27.4 | 28.0 | 5.9 | 26.2 | 6.5 | 25.1 | 573 | 39.8, 34.8 | cold steppes | +4 % |
+| cold steppes: running | 37.9 | 28.0 | 29.0 | 6.2 | 26.4 | 6.9 | 25.3 | 1138 | 39.9, 34.7 (105 m run) | cold steppes | +4 % |
+| highland moorland | 37.7 | 27.8 | 28.6 | 8.4 | 26.5 | 7.7 | 25.4 | 565 | 26.6, 19.2 | highland moorland | +2 % |
+| highland moorland: running | 37.3 | 28.4 | 29.5 | 8.9 | 26.7 | 7.9 | 25.6 | 1120 | 26.7, 19.3 (105 m run) | highland moorland | +3 % |
+| boreal pine forest | 34.8 | 30.0 | 31.0 | 12.0 | 28.7 | 7.7 | 27.5 | 523 | 52.6, -23.5 | boreal pine forest | +3 % |
+| boreal pine forest: running | 34.4 | 30.5 | 31.5 | 11.8 | 29.1 | 7.5 | 27.9 | 1033 | 52.5, -23.5 (106 m run) | boreal pine forest | +3 % |
+| temperate aspen | 39.0 | 27.6 | 28.3 | 6.9 | 25.7 | 7.1 | 24.5 | 585 | 31.2, -10.3 | temperate aspen | +2 % |
+| temperate aspen: running | 38.7 | 27.7 | 28.6 | 6.8 | 25.8 | 7.1 | 24.7 | 1162 | 31.3, -10.2 (106 m run) | temperate aspen | +1 % |
+| volcanic tundra | 37.3 | 28.1 | 28.7 | 14.3 | 26.8 | 8.8 | 25.6 | 559 | 61.5, -0.8 | volcanic tundra | +17 % |
+| volcanic tundra: running | 38.0 | 28.0 | 28.7 | 14.1 | 26.3 | 8.8 | 25.1 | 1139 | 61.6, -0.8 (105 m run) | volcanic tundra | +18 % |
+| burned plain | 39.0 | 26.8 | 27.2 | 6.3 | 25.6 | 6.5 | 24.5 | 586 | 37.5, 0.0 | burned plain | +3 % |
+| burned plain: running | 38.9 | 27.0 | 27.8 | 6.2 | 25.7 | 6.5 | 24.6 | 1166 | 37.5, 0.1 (105 m run) | burned plain | +3 % |
+| geothermal caldera | 35.8 | 29.1 | 29.7 | 7.8 | 27.9 | 7.7 | 26.8 | 538 | 27.8, -43.8 | geothermal caldera | +9 % |
+| geothermal caldera: running | 34.8 | 30.9 | 31.8 | 8.2 | 28.7 | 7.8 | 27.5 | 1046 | 27.9, -43.8 (106 m run) | geothermal caldera | +9 % |
+| glacial | 26.6 | 43.3 | 50.5 | 26.9 | 37.5 | 17.4 | 35.9 | 399 | 76.3, -35.0 | glacial | -1 % |
+| glacial: running | 29.6 | 41.8 | 45.4 | 22.9 | 33.7 | 14.4 | 32.3 | 888 | 76.3, -35.1 (74 m run) | glacial | +5 % |
+| taigas | 36.3 | 29.1 | 29.7 | 6.3 | 27.5 | 6.8 | 26.5 | 545 | 67.6, 20.8 | taigas | +5 % |
+| taigas: running | 35.2 | 30.5 | 32.6 | 7.1 | 28.4 | 6.9 | 27.3 | 1057 | 67.7, 20.9 (106 m run) | taigas | +5 % |
+| rocky coastal | 47.1 | 22.4 | 22.8 | 3.8 | 21.2 | 5.9 | 20.1 | 706 | -22.9, -13.1 | rocky coastal | +2 % |
+| rocky coastal: running | 46.1 | 23.0 | 23.9 | 3.7 | 21.7 | 5.9 | 20.5 | 1382 | -22.8, -13.1 (105 m run) | rocky coastal | +2 % |
+| mistward_castle: first hall | 45.3 | 22.9 | 23.3 | 7.6 | 22.1 | 7.8 | 21.1 | 680 | 0.0, 0.0 | - | +0 % |
+| heaven_fortress: first hall | 45.6 | 22.8 | 23.3 | 4.0 | 21.9 | 6.4 | 21.1 | 684 | 0.0, 0.0 | - | +0 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 25.2 | 36.1 | 18.4 | 34.6 | 45 | 37 | 91 | 18 | 31 | 64 | 7.71 | 6 | 76 | 63-94 | 11 |
+| Brokenspire: square, midnight | 18.4 | 29.5 | 13.6 | 27.8 | 44 | 34 | 83 | 18 | 28 | 59 | 6.79 | 6 | 66 | 49-91 | 14 |
+| Brokenspire: street, noon | 22.5 | 35.5 | 11.4 | 34.1 | 40 | 33 | 62 | 18 | 33 | 66 | 7.37 | 5 | 68 | 53-90 | 13 |
+| Brokenspire: street, midnight | 20.6 | 28.7 | 11.1 | 27.3 | 45 | 36 | 78 | 18 | 34 | 64 | 7.79 | 6 | 75 | 61-95 | 11 |
+| Brokenspire: inside a home, noon | 20.8 | 27.7 | 12.3 | 25.4 | 48 | 45 | 87 | 18 | 36 | 72 | 8.37 | 6 | 79 | 67-95 | 10 |
+| Ashenreach: square, noon | 22.7 | 35.2 | 16.6 | 33.2 | 49 | 35 | 83 | 18 | 30 | 62 | 7.10 | 7 | 67 | 51-93 | 14 |
+| Ashenreach: square, midnight | 23.3 | 31.9 | 16.5 | 30.3 | 55 | 33 | 86 | 18 | 31 | 66 | 7.52 | 7 | 74 | 60-94 | 12 |
+| Ashenreach: street, noon | 17.8 | 30.2 | 11.9 | 28.8 | 49 | 36 | 80 | 18 | 29 | 61 | 6.90 | 7 | 66 | 51-91 | 13 |
+| Ashenreach: street, midnight | 15.0 | 26.7 | 11.0 | 25.5 | 47 | 35 | 75 | 18 | 26 | 56 | 6.36 | 7 | 60 | 44-91 | 15 |
+| Ashenreach: inside a home, noon | 22.5 | 26.8 | 14.6 | 26.0 | 58 | 49 | 95 | 18 | 34 | 70 | 8.15 | 7 | 77 | 64-94 | 11 |
+| Graymourne: square, noon | 22.7 | 36.3 | 17.0 | 35.0 | 37 | 33 | 82 | 18 | 30 | 62 | 7.03 | 5 | 68 | 54-90 | 12 |
+| Graymourne: square, midnight | 23.9 | 34.2 | 17.4 | 32.7 | 42 | 31 | 79 | 18 | 32 | 62 | 7.45 | 6 | 73 | 58-93 | 12 |
+| Graymourne: street, noon | 18.5 | 30.4 | 11.7 | 29.0 | 41 | 35 | 78 | 18 | 30 | 61 | 7.08 | 6 | 71 | 57-90 | 11 |
+| Graymourne: street, midnight | 16.8 | 26.6 | 10.8 | 25.2 | 44 | 32 | 80 | 18 | 30 | 57 | 7.02 | 6 | 68 | 54-91 | 13 |
+| Graymourne: inside a home, noon | 21.2 | 29.3 | 13.5 | 27.9 | 46 | 40 | 87 | 18 | 34 | 70 | 7.96 | 6 | 78 | 63-95 | 11 |
+| Vel Morrath: square, noon | 21.6 | 38.1 | 17.1 | 36.7 | 41 | 31 | 78 | 18 | 24 | 52 | 6.00 | 7 | 58 | 41-88 | 15 |
+| Vel Morrath: square, midnight | 20.7 | 30.7 | 17.1 | 29.2 | 50 | 36 | 92 | 18 | 29 | 62 | 7.19 | 7 | 69 | 52-94 | 14 |
+| Vel Morrath: street, noon | 19.4 | 30.0 | 12.1 | 28.7 | 42 | 34 | 80 | 18 | 30 | 60 | 7.09 | 6 | 71 | 57-92 | 12 |
+| Vel Morrath: street, midnight | 17.7 | 26.8 | 11.5 | 25.5 | 46 | 36 | 88 | 18 | 31 | 62 | 7.34 | 6 | 71 | 56-94 | 13 |
+| Vel Morrath: inside a home, noon | 14.8 | 26.1 | 12.6 | 24.9 | 45 | 41 | 95 | 18 | 28 | 63 | 6.83 | 7 | 64 | 48-90 | 14 |
+| Kethrys Spire: square, noon | 31.8 | 39.6 | 19.9 | 37.4 | 51 | 39 | 83 | 18 | 36 | 71 | 8.25 | 6 | 78 | 63-95 | 11 |
+| Kethrys Spire: square, midnight | 26.0 | 33.5 | 16.5 | 30.2 | 50 | 39 | 82 | 18 | 35 | 72 | 8.00 | 6 | 77 | 64-95 | 11 |
+| Kethrys Spire: street, noon | 21.0 | 31.1 | 12.3 | 29.7 | 53 | 36 | 85 | 18 | 35 | 68 | 8.04 | 7 | 76 | 63-95 | 11 |
+| Kethrys Spire: street, midnight | 16.7 | 27.6 | 11.2 | 26.2 | 43 | 34 | 78 | 18 | 29 | 58 | 6.77 | 6 | 64 | 49-89 | 13 |
+| Kethrys Spire: inside a home, noon | 20.2 | 27.1 | 12.1 | 25.3 | 51 | 45 | 86 | 18 | 35 | 69 | 8.11 | 6 | 77 | 63-94 | 10 |
+| Heaven: square, noon | 15.2 | 36.7 | 14.3 | 34.8 | 31 | 29 | 68 | 18 | 19 | 42 | 4.79 | 6 | 46 | 31-79 | 15 |
+| Heaven: square, midnight | 20.3 | 29.8 | 13.1 | 28.3 | 43 | 34 | 73 | 18 | 28 | 56 | 6.50 | 7 | 63 | 47-89 | 14 |
+| Heaven: street, noon | 17.2 | 29.9 | 10.9 | 28.2 | 40 | 34 | 74 | 18 | 25 | 52 | 6.02 | 7 | 58 | 41-88 | 15 |
+| Heaven: street, midnight | 15.1 | 29.4 | 9.9 | 27.5 | 36 | 29 | 69 | 20 | 21 | 47 | 5.67 | 6 | 55 | 40-83 | 14 |
+| Heaven: inside a home, noon | 15.2 | 28.0 | 11.4 | 26.4 | 41 | 36 | 80 | 20 | 20 | 50 | 5.68 | 7 | 54 | 37-88 | 16 |
+| grasslands | 6.9 | 28.7 | 7.5 | 27.6 | 22 | 28 | 58 | 20 | 9 | 28 | 2.99 | 7 | 31 | 18-60 | 13 |
+| grasslands: running | 7.3 | 29.1 | 7.1 | 27.9 | 23 | 28 | 54 | 20 | 10 | 28 | 3.14 | 7 | 34 | 20-64 | 14 |
+| meadows | 6.5 | 28.2 | 7.1 | 26.8 | 21 | 28 | 58 | 20 | 9 | 26 | 2.94 | 7 | 32 | 19-60 | 13 |
+| meadows: running | 6.2 | 25.7 | 6.9 | 24.4 | 21 | 29 | 64 | 20 | 10 | 30 | 3.22 | 7 | 34 | 20-64 | 14 |
+| farms | 7.9 | 27.3 | 7.5 | 26.1 | 27 | 29 | 63 | 20 | 10 | 33 | 3.32 | 8 | 35 | 19-65 | 14 |
+| farms: running | 7.9 | 28.0 | 7.5 | 26.8 | 25 | 27 | 60 | 20 | 10 | 30 | 3.23 | 8 | 34 | 18-67 | 15 |
+| savannahs | 6.7 | 25.9 | 7.0 | 24.8 | 23 | 28 | 59 | 20 | 8 | 27 | 2.81 | 8 | 32 | 16-64 | 15 |
+| savannahs: running | 6.5 | 26.3 | 6.8 | 25.1 | 23 | 31 | 57 | 20 | 9 | 31 | 3.34 | 7 | 35 | 19-67 | 15 |
+| hills | 6.4 | 27.4 | 6.8 | 26.2 | 20 | 28 | 57 | 20 | 8 | 24 | 2.79 | 7 | 31 | 18-58 | 13 |
+| hills: running | 6.7 | 26.0 | 7.6 | 24.9 | 24 | 33 | 68 | 20 | 10 | 31 | 3.96 | 6 | 50 | 29-74 | 15 |
+| mountains | 3.8 | 22.8 | 6.4 | 21.6 | 14 | 37 | 66 | 20 | 10 | 34 | 3.32 | 4 | 43 | 24-75 | 16 |
+| mountains: running | 3.7 | 24.1 | 6.4 | 22.9 | 15 | 35 | 62 | 20 | 9 | 31 | 3.06 | 5 | 42 | 23-74 | 16 |
+| tundras | 14.8 | 28.7 | 9.4 | 27.3 | 31 | 29 | 71 | 20 | 19 | 47 | 5.20 | 6 | 55 | 38-82 | 14 |
+| tundras: running | 15.3 | 28.8 | 9.1 | 27.6 | 34 | 29 | 67 | 20 | 19 | 47 | 5.28 | 6 | 52 | 36-81 | 14 |
+| plains | 10.5 | 27.8 | 8.5 | 26.5 | 36 | 32 | 68 | 20 | 12 | 33 | 3.76 | 10 | 39 | 24-72 | 16 |
+| plains: running | 10.7 | 23.5 | 8.7 | 22.2 | 41 | 38 | 80 | 20 | 14 | 43 | 4.53 | 9 | 46 | 26-81 | 18 |
+| pine forests | 7.2 | 27.5 | 7.3 | 26.4 | 24 | 32 | 64 | 20 | 9 | 29 | 3.05 | 8 | 32 | 18-63 | 15 |
+| pine forests: running | 7.3 | 28.3 | 7.6 | 27.1 | 23 | 33 | 63 | 20 | 9 | 29 | 3.69 | 6 | 38 | 20-70 | 16 |
+| temperate autumn forests | 7.1 | 31.1 | 7.9 | 29.6 | 19 | 28 | 59 | 20 | 9 | 26 | 2.92 | 7 | 31 | 18-62 | 14 |
+| temperate autumn forests: running | 8.4 | 30.7 | 8.2 | 29.4 | 23 | 26 | 57 | 20 | 10 | 27 | 3.04 | 8 | 33 | 19-63 | 14 |
+| marshes | 6.3 | 26.4 | 6.9 | 25.2 | 19 | 30 | 64 | 20 | 10 | 31 | 3.24 | 6 | 36 | 22-56 | 11 |
+| marshes: running | 6.5 | 26.3 | 6.9 | 25.1 | 22 | 31 | 66 | 20 | 11 | 35 | 3.49 | 6 | 37 | 22-59 | 13 |
+| wetlands | 7.2 | 30.1 | 6.9 | 28.9 | 20 | 26 | 55 | 20 | 9 | 30 | 2.96 | 7 | 32 | 19-51 | 11 |
+| wetlands: running | 6.9 | 27.4 | 6.8 | 26.2 | 22 | 30 | 63 | 20 | 10 | 32 | 3.37 | 6 | 36 | 22-58 | 12 |
+| mountains and peaks | 3.1 | 23.3 | 5.9 | 22.2 | 13 | 34 | 60 | 20 | 8 | 31 | 2.77 | 5 | 33 | 18-55 | 13 |
+| mountains and peaks: running | 3.4 | 23.2 | 5.8 | 22.0 | 14 | 33 | 62 | 20 | 9 | 31 | 3.05 | 5 | 33 | 17-54 | 13 |
+| volcanoes | 54.8 | 50.5 | 12.3 | 20.6 | 34 | 24 | 41 | 20 | 41 | 86 | 9.18 | 4 | 85 | 70-97 | 10 |
+| volcanoes: running | 57.0 | 50.8 | 12.6 | 21.4 | 34 | 23 | 39 | 20 | 41 | 86 | 9.11 | 4 | 84 | 69-96 | 10 |
+| coastal regions | 6.1 | 27.7 | 6.8 | 26.5 | 20 | 29 | 56 | 20 | 9 | 29 | 2.87 | 7 | 36 | 20-54 | 12 |
+| coastal regions: running | 6.0 | 27.1 | 7.0 | 25.9 | 21 | 30 | 67 | 20 | 9 | 31 | 3.08 | 7 | 47 | 29-65 | 13 |
+| arctic regions | 5.1 | 24.9 | 6.6 | 23.7 | 18 | 30 | 56 | 20 | 9 | 29 | 2.83 | 6 | 30 | 16-51 | 12 |
+| arctic regions: running | 5.1 | 25.3 | 6.6 | 24.2 | 19 | 30 | 58 | 20 | 8 | 26 | 2.69 | 7 | 29 | 15-50 | 12 |
+| canyons | 8.0 | 24.7 | 7.3 | 23.6 | 30 | 35 | 71 | 20 | 11 | 34 | 3.60 | 8 | 37 | 21-60 | 13 |
+| canyons: running | 7.7 | 24.8 | 7.1 | 23.7 | 30 | 35 | 68 | 20 | 10 | 34 | 3.40 | 9 | 36 | 20-58 | 13 |
+| mesas | 7.6 | 25.4 | 7.0 | 24.2 | 29 | 33 | 64 | 20 | 9 | 33 | 3.19 | 9 | 35 | 19-58 | 13 |
+| mesas: running | 8.4 | 25.8 | 7.4 | 24.6 | 31 | 33 | 66 | 20 | 10 | 34 | 3.57 | 9 | 36 | 19-60 | 14 |
+| canyon networks | 6.3 | 21.4 | 6.5 | 20.3 | 26 | 38 | 72 | 20 | 11 | 37 | 3.61 | 7 | 42 | 23-63 | 13 |
+| cold steppes | 5.9 | 26.2 | 6.5 | 25.1 | 19 | 30 | 65 | 20 | 10 | 32 | 3.16 | 6 | 32 | 19-54 | 12 |
+| cold steppes: running | 6.2 | 26.4 | 6.9 | 25.3 | 21 | 29 | 62 | 20 | 11 | 32 | 3.32 | 6 | 41 | 22-59 | 13 |
+| highland moorland | 8.4 | 26.5 | 7.7 | 25.4 | 27 | 31 | 70 | 20 | 11 | 33 | 3.59 | 7 | 45 | 26-63 | 12 |
+| highland moorland: running | 8.9 | 26.7 | 7.9 | 25.6 | 27 | 32 | 71 | 20 | 12 | 35 | 3.83 | 7 | 46 | 29-64 | 12 |
+| boreal pine forest | 12.0 | 28.7 | 7.7 | 27.5 | 32 | 29 | 70 | 20 | 15 | 39 | 4.32 | 7 | 45 | 31-66 | 12 |
+| boreal pine forest: running | 11.8 | 29.1 | 7.5 | 27.9 | 28 | 29 | 63 | 20 | 16 | 40 | 4.41 | 6 | 45 | 32-66 | 11 |
+| temperate aspen | 6.9 | 25.7 | 7.1 | 24.5 | 24 | 31 | 65 | 20 | 11 | 33 | 3.38 | 7 | 36 | 23-57 | 11 |
+| temperate aspen: running | 6.8 | 25.8 | 7.1 | 24.7 | 25 | 33 | 67 | 20 | 11 | 33 | 3.47 | 7 | 36 | 22-57 | 12 |
+| volcanic tundra | 14.3 | 26.8 | 8.8 | 25.6 | 37 | 33 | 70 | 20 | 20 | 51 | 5.51 | 7 | 51 | 34-78 | 15 |
+| volcanic tundra: running | 14.1 | 26.3 | 8.8 | 25.1 | 36 | 33 | 67 | 20 | 20 | 51 | 5.44 | 7 | 54 | 36-78 | 14 |
+| burned plain | 6.3 | 25.6 | 6.6 | 24.5 | 22 | 31 | 65 | 20 | 9 | 31 | 3.03 | 7 | 33 | 18-54 | 12 |
+| burned plain: running | 6.2 | 25.7 | 6.5 | 24.6 | 22 | 32 | 58 | 20 | 9 | 30 | 2.99 | 7 | 31 | 16-55 | 13 |
+| geothermal caldera | 7.8 | 27.9 | 7.7 | 26.8 | 24 | 29 | 61 | 20 | 10 | 31 | 3.23 | 8 | 33 | 20-54 | 12 |
+| geothermal caldera: running | 8.2 | 28.7 | 7.8 | 27.5 | 24 | 30 | 63 | 20 | 11 | 32 | 3.44 | 7 | 36 | 22-57 | 12 |
+| glacial | 26.9 | 37.4 | 17.4 | 35.9 | 51 | 36 | 87 | 20 | 29 | 66 | 7.61 | 7 | 74 | 59-89 | 11 |
+| glacial: running | 22.9 | 33.7 | 14.4 | 32.3 | 51 | 38 | 85 | 20 | 30 | 69 | 7.83 | 6 | 75 | 61-91 | 11 |
+| taigas | 6.4 | 27.5 | 6.9 | 26.5 | 18 | 26 | 57 | 20 | 8 | 26 | 2.75 | 7 | 28 | 17-49 | 11 |
+| taigas: running | 7.1 | 28.4 | 6.9 | 27.3 | 21 | 27 | 59 | 20 | 9 | 28 | 3.05 | 7 | 33 | 19-53 | 12 |
+| rocky coastal | 3.8 | 21.2 | 5.9 | 20.1 | 18 | 37 | 68 | 20 | 9 | 31 | 3.14 | 6 | 35 | 19-56 | 13 |
+| rocky coastal: running | 3.7 | 21.7 | 5.9 | 20.5 | 16 | 35 | 67 | 20 | 9 | 32 | 3.13 | 5 | 34 | 20-55 | 12 |
+| mistward_castle: first hall | 7.6 | 22.1 | 7.8 | 21.1 | 23 | 32 | 78 | 16 | 17 | 39 | 4.11 | 6 | 41 | 22-65 | 15 |
+| heaven_fortress: first hall | 4.0 | 21.9 | 6.4 | 21.0 | 15 | 27 | 65 | 16 | 11 | 26 | 2.98 | 5 | 32 | 18-50 | 11 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.98 | 0.30 | 0.80 | 0.23 | 0.07 | 0.00 | 0.07 | 0.11 | 0.26 | 0.00 | 0.00 | 0.32 |
+| Brokenspire: square, midnight | 1.02 | 0.23 | 0.35 | 0.02 | 0.03 | 0.00 | 0.02 | 0.09 | 0.19 | 0.00 | 0.00 | 0.08 |
+| Brokenspire: street, noon | 1.40 | 0.29 | 0.31 | 0.14 | 0.07 | 0.00 | 0.06 | 0.08 | 0.35 | 0.00 | 0.00 | 0.22 |
+| Brokenspire: street, midnight | 1.00 | 0.26 | 0.10 | 0.02 | 0.07 | 0.00 | 0.01 | 0.06 | 0.15 | 0.00 | 0.00 | 0.22 |
+| Brokenspire: inside a home, noon | 1.20 | 0.27 | 0.26 | 0.16 | 0.08 | 0.00 | 0.01 | 0.06 | 0.28 | 0.00 | 0.00 | 0.17 |
+| Ashenreach: square, noon | 1.93 | 0.27 | 0.87 | 0.35 | 0.05 | 0.00 | 0.10 | 0.11 | 0.36 | 0.00 | 0.00 | 0.19 |
+| Ashenreach: square, midnight | 1.22 | 0.25 | 0.39 | 0.04 | 0.03 | 0.00 | 0.03 | 0.11 | 0.23 | 0.00 | 0.00 | 0.06 |
+| Ashenreach: street, noon | 1.22 | 0.29 | 0.21 | 0.16 | 0.06 | 0.00 | 0.01 | 0.05 | 0.25 | 0.00 | 0.00 | 0.15 |
+| Ashenreach: street, midnight | 0.82 | 0.27 | 0.04 | 0.02 | 0.03 | 0.00 | 0.00 | 0.04 | 0.13 | 0.00 | 0.00 | 0.03 |
+| Ashenreach: inside a home, noon | 1.52 | 0.28 | 0.57 | 0.15 | 0.04 | 0.00 | 0.08 | 0.11 | 0.55 | 0.00 | 0.00 | 0.07 |
+| Graymourne: square, noon | 1.91 | 0.26 | 0.78 | 0.24 | 0.07 | 0.00 | 0.09 | 0.14 | 0.34 | 0.00 | 0.00 | 0.23 |
+| Graymourne: square, midnight | 1.36 | 0.27 | 0.48 | 0.04 | 0.04 | 0.00 | 0.02 | 0.13 | 0.33 | 0.00 | 0.00 | 0.10 |
+| Graymourne: street, noon | 1.43 | 0.29 | 0.15 | 0.08 | 0.08 | 0.00 | 0.01 | 0.06 | 0.21 | 0.00 | 0.00 | 0.19 |
+| Graymourne: street, midnight | 0.98 | 0.29 | 0.07 | 0.02 | 0.04 | 0.00 | 0.00 | 0.05 | 0.09 | 0.00 | 0.00 | 0.04 |
+| Graymourne: inside a home, noon | 1.81 | 0.30 | 0.52 | 0.07 | 0.05 | 0.00 | 0.07 | 0.12 | 0.52 | 0.00 | 0.00 | 0.10 |
+| Vel Morrath: square, noon | 1.85 | 0.26 | 0.74 | 0.21 | 0.06 | 0.00 | 0.07 | 0.12 | 0.55 | 0.00 | 0.00 | 0.26 |
+| Vel Morrath: square, midnight | 1.17 | 0.23 | 0.41 | 0.03 | 0.03 | 0.00 | 0.02 | 0.10 | 0.42 | 0.00 | 0.00 | 0.09 |
+| Vel Morrath: street, noon | 1.35 | 0.24 | 0.16 | 0.11 | 0.05 | 0.00 | 0.03 | 0.05 | 0.27 | 0.00 | 0.00 | 0.14 |
+| Vel Morrath: street, midnight | 1.20 | 0.26 | 0.13 | 0.02 | 0.03 | 0.00 | 0.01 | 0.07 | 0.17 | 0.00 | 0.00 | 0.16 |
+| Vel Morrath: inside a home, noon | 1.40 | 0.25 | 0.33 | 0.18 | 0.03 | 0.00 | 0.04 | 0.08 | 0.49 | 0.00 | 0.00 | 0.09 |
+| Kethrys Spire: square, noon | 2.23 | 0.34 | 0.94 | 0.36 | 0.06 | 0.00 | 0.16 | 0.13 | 0.55 | 0.00 | 0.00 | 0.19 |
+| Kethrys Spire: square, midnight | 1.33 | 0.31 | 0.41 | 0.06 | 0.03 | 0.00 | 0.03 | 0.11 | 0.93 | 0.00 | 0.00 | 0.06 |
+| Kethrys Spire: street, noon | 1.43 | 0.28 | 0.33 | 0.25 | 0.07 | 0.00 | 0.01 | 0.04 | 0.26 | 0.00 | 0.00 | 0.16 |
+| Kethrys Spire: street, midnight | 0.87 | 0.28 | 0.07 | 0.02 | 0.04 | 0.00 | 0.00 | 0.04 | 0.17 | 0.00 | 0.00 | 0.04 |
+| Kethrys Spire: inside a home, noon | 1.62 | 0.27 | 0.39 | 0.18 | 0.05 | 0.00 | 0.06 | 0.08 | 0.30 | 0.00 | 0.00 | 0.11 |
+| Heaven: square, noon | 2.48 | 1.07 | 0.47 | 0.05 | 0.05 | 0.00 | 0.04 | 0.12 | 0.58 | 0.20 | 0.00 | 0.16 |
+| Heaven: square, midnight | 1.62 | 0.74 | 0.21 | 0.02 | 0.02 | 0.00 | 0.03 | 0.10 | 0.34 | 1.23 | 0.00 | 0.04 |
+| Heaven: street, noon | 1.68 | 0.57 | 0.10 | 0.05 | 0.06 | 0.00 | 0.00 | 0.05 | 0.34 | 0.20 | 0.00 | 0.12 |
+| Heaven: street, midnight | 1.35 | 0.65 | 0.05 | 0.01 | 0.04 | 0.00 | 0.01 | 0.07 | 0.22 | 1.27 | 0.00 | 0.07 |
+| Heaven: inside a home, noon | 1.82 | 0.81 | 0.15 | 0.04 | 0.05 | 0.00 | 0.03 | 0.07 | 0.40 | 0.33 | 0.00 | 0.10 |
+| grasslands | 0.31 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| grasslands: running | 0.48 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows | 0.28 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| meadows: running | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| farms: running | 0.32 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| savannahs: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hills: running | 0.27 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains: running | 0.23 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| tundras: running | 0.44 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| plains | 0.26 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.68 | 0.00 | 0.00 | 0.00 |
+| plains: running | 0.27 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.46 | 0.00 | 0.00 | 0.00 |
+| pine forests | 0.30 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| pine forests: running | 0.31 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests | 0.30 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate autumn forests: running | 0.72 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| marshes | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| marshes: running | 0.36 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands | 0.24 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| wetlands: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks | 0.22 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mountains and peaks: running | 0.25 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.23 | 0.00 | 0.00 | 0.00 |
+| volcanoes | 0.33 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanoes: running | 0.75 | 0.14 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions | 0.20 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| coastal regions: running | 0.23 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| arctic regions: running | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons | 0.34 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyons: running | 0.37 | 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas | 0.28 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mesas: running | 0.36 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| canyon networks | 0.30 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes | 0.21 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cold steppes: running | 0.24 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| highland moorland: running | 0.42 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| boreal pine forest: running | 0.29 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| temperate aspen | 0.25 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| temperate aspen: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra | 0.27 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| volcanic tundra: running | 0.29 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| burned plain: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera | 0.32 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| geothermal caldera: running | 0.45 | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| glacial | 1.85 | 0.28 | 0.77 | 0.36 | 0.05 | 0.00 | 0.06 | 0.11 | 0.43 | 0.00 | 0.00 | 0.13 |
+| glacial: running | 1.67 | 0.30 | 0.63 | 0.28 | 0.06 | 0.00 | 0.11 | 0.09 | 0.48 | 0.00 | 0.00 | 0.12 |
+| taigas | 0.23 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| taigas: running | 0.41 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal | 0.24 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| rocky coastal: running | 0.26 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mistward_castle: first hall | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| heaven_fortress: first hall | 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 34.6 | 6.31 | 6.46 | 9.51 | 0.20 | 0.13 | 1.90 | 1.73 | 8.23 | 1.45 | 2.56 | 4.86 | 1439 | 7509 | 128 / 735 |
+| Brokenspire: square, midnight | 27.8 | 0.02 | 5.92 | 7.60 | 0.26 | 0.26 | 0.90 | 1.66 | 8.26 | 2.43 | 2.08 | 4.07 | 1790 | 5554 | 82 / 736 |
+| Brokenspire: street, noon | 34.1 | 5.36 | 10.25 | 7.27 | 0.18 | 0.13 | 0.84 | 1.62 | 8.22 | 1.33 | 1.75 | 3.79 | 2241 | 10308 | 143 / 769 |
+| Brokenspire: street, midnight | 27.3 | 0.03 | 6.44 | 5.50 | 0.17 | 0.18 | 0.55 | 1.66 | 8.25 | 1.97 | 2.65 | 3.46 | 2141 | 5608 | 79 / 766 |
+| Brokenspire: inside a home, noon | 25.4 | 5.43 | 3.46 | 7.57 | 0.12 | 0.13 | 0.55 | 1.61 | 8.28 | 1.57 | 0.27 | 3.70 | 728 | 1517 | 137 / 771 |
+| Ashenreach: square, noon | 33.2 | 4.98 | 5.72 | 9.52 | 0.19 | 0.12 | 1.57 | 1.65 | 8.44 | 1.65 | 2.21 | 5.26 | 1171 | 5589 | 114 / 745 |
+| Ashenreach: square, midnight | 30.3 | 0.02 | 5.37 | 7.95 | 0.18 | 0.27 | 1.20 | 1.65 | 8.28 | 2.31 | 3.71 | 4.28 | 1777 | 5840 | 113 / 757 |
+| Ashenreach: street, noon | 28.8 | 5.25 | 5.10 | 8.31 | 0.14 | 0.15 | 0.47 | 1.59 | 8.25 | 1.32 | 2.26 | 3.37 | 866 | 3677 | 36 / 770 |
+| Ashenreach: street, midnight | 25.5 | 0.02 | 4.66 | 6.43 | 0.32 | 0.20 | 0.44 | 1.65 | 8.60 | 1.87 | 2.44 | 3.10 | 1300 | 3985 | 34 / 772 |
+| Ashenreach: inside a home, noon | 26.0 | 4.60 | 2.92 | 7.78 | 0.07 | 0.19 | 0.96 | 1.59 | 8.20 | 1.74 | 0.47 | 4.64 | 907 | 1555 | 69 / 782 |
+| Graymourne: square, noon | 35.0 | 6.33 | 7.24 | 10.18 | 0.17 | 0.13 | 2.17 | 1.77 | 8.26 | 1.57 | 1.61 | 5.46 | 1414 | 7557 | 129 / 661 |
+| Graymourne: square, midnight | 32.7 | 0.03 | 6.10 | 6.99 | 0.19 | 0.25 | 3.05 | 1.75 | 8.27 | 2.20 | 2.29 | 4.48 | 1819 | 8998 | 133 / 665 |
+| Graymourne: street, noon | 29.0 | 5.76 | 5.34 | 7.74 | 0.15 | 0.13 | 1.72 | 1.54 | 8.46 | 1.41 | 1.40 | 2.96 | 819 | 5072 | 21 / 674 |
+| Graymourne: street, midnight | 25.2 | 0.02 | 5.00 | 6.13 | 0.16 | 0.20 | 1.66 | 1.60 | 8.39 | 1.96 | 1.40 | 2.73 | 981 | 4644 | 19 / 673 |
+| Graymourne: inside a home, noon | 27.9 | 6.05 | 2.96 | 7.93 | 0.11 | 0.28 | 2.02 | 2.07 | 8.30 | 1.83 | 0.33 | 4.80 | 770 | 2082 | 43 / 676 |
+| Vel Morrath: square, noon | 36.7 | 6.12 | 6.39 | 10.29 | 0.18 | 0.12 | 2.18 | 1.92 | 8.29 | 1.45 | 2.11 | 5.49 | 1326 | 7093 | 163 / 806 |
+| Vel Morrath: square, midnight | 29.2 | 0.02 | 5.58 | 8.14 | 0.18 | 0.18 | 1.33 | 1.69 | 8.40 | 2.11 | 2.25 | 4.70 | 1584 | 6364 | 143 / 810 |
+| Vel Morrath: street, noon | 28.7 | 5.59 | 3.37 | 7.87 | 0.12 | 0.16 | 0.53 | 1.68 | 8.59 | 1.40 | 1.44 | 3.47 | 843 | 3520 | 28 / 817 |
+| Vel Morrath: street, midnight | 25.5 | 0.03 | 6.09 | 6.85 | 0.14 | 0.24 | 0.46 | 1.65 | 8.24 | 2.00 | 1.28 | 3.15 | 1936 | 3985 | 63 / 811 |
+| Vel Morrath: inside a home, noon | 24.9 | 4.62 | 3.02 | 7.85 | 0.11 | 0.16 | 0.47 | 1.63 | 8.29 | 1.69 | 0.34 | 3.96 | 1160 | 1720 | 42 / 810 |
+| Kethrys Spire: square, noon | 37.4 | 6.50 | 6.92 | 10.26 | 0.15 | 0.20 | 2.15 | 1.94 | 8.65 | 2.38 | 1.03 | 7.19 | 2497 | 9778 | 163 / 783 |
+| Kethrys Spire: square, midnight | 30.2 | 0.02 | 5.58 | 8.50 | 0.15 | 0.24 | 1.86 | 1.97 | 8.45 | 3.53 | 1.46 | 5.68 | 2365 | 6637 | 119 / 791 |
+| Kethrys Spire: street, noon | 29.7 | 4.95 | 4.90 | 9.33 | 0.17 | 0.13 | 0.52 | 1.61 | 8.30 | 1.50 | 1.30 | 5.09 | 856 | 4286 | 35 / 807 |
+| Kethrys Spire: street, midnight | 26.2 | 0.02 | 4.70 | 6.92 | 0.17 | 0.20 | 0.43 | 1.67 | 8.44 | 1.94 | 2.43 | 3.94 | 1296 | 4552 | 39 / 806 |
+| Kethrys Spire: inside a home, noon | 25.3 | 4.45 | 3.21 | 7.24 | 0.11 | 0.13 | 0.55 | 1.57 | 8.25 | 1.53 | 0.82 | 4.62 | 830 | 1232 | 37 / 822 |
+| Heaven: square, noon | 34.8 | 5.85 | 6.21 | 10.18 | 1.40 | 2.02 | 2.12 | 1.76 | 8.30 | 1.28 | 2.55 | 4.24 | 1843 | 6203 | 89 / 557 |
+| Heaven: square, midnight | 28.3 | 0.04 | 3.73 | 7.86 | 1.44 | 0.26 | 2.27 | 1.78 | 8.38 | 2.04 | 2.24 | 3.38 | 1972 | 3797 | 50 / 537 |
+| Heaven: street, noon | 28.2 | 4.69 | 2.94 | 8.77 | 1.60 | 1.39 | 1.29 | 1.51 | 8.41 | 1.53 | 2.28 | 3.24 | 1357 | 3387 | 31 / 561 |
+| Heaven: street, midnight | 27.5 | 0.03 | 5.39 | 8.85 | 1.37 | 0.20 | 1.51 | 1.57 | 8.34 | 2.14 | 1.55 | 2.81 | 1841 | 2490 | 28 / 539 |
+| Heaven: inside a home, noon | 26.4 | 3.27 | 3.19 | 8.20 | 0.85 | 0.13 | 1.65 | 1.52 | 8.36 | 1.55 | 0.34 | 3.48 | 1186 | 1544 | 29 / 564 |
+| grasslands | 27.6 | 4.16 | 5.22 | 10.75 | 0.23 | 0.00 | 0.11 | 1.63 | 8.32 | 0.55 | 4.34 | 2.30 | 695 | 671 | 1 / 274 |
+| grasslands: running | 27.9 | - | - | - | - | - | - | - | - | - | - | - | 715 | 602 | 1 / 299 |
+| meadows | 26.8 | 6.81 | 4.01 | 10.73 | 0.17 | 0.00 | 0.16 | 1.66 | 8.35 | 0.62 | 1.30 | 2.57 | 749 | 1275 | 27 / 248 |
+| meadows: running | 24.4 | - | - | - | - | - | - | - | - | - | - | - | 706 | 1202 | 19 / 248 |
+| farms | 26.1 | 3.72 | 3.47 | 9.99 | 0.23 | 0.00 | 0.25 | 1.71 | 8.49 | 0.54 | 4.24 | 3.07 | 814 | 1642 | 21 / 265 |
+| farms: running | 26.8 | - | - | - | - | - | - | - | - | - | - | - | 758 | 1470 | 22 / 265 |
+| savannahs | 24.8 | 3.14 | 2.90 | 5.37 | 0.19 | 0.00 | 0.18 | 1.53 | 8.24 | 0.50 | 5.13 | 2.02 | 696 | 1111 | 8 / 188 |
+| savannahs: running | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 666 | 1025 | 7 / 188 |
+| hills | 26.2 | 4.62 | 4.39 | 11.03 | 0.17 | 0.00 | 0.14 | 1.61 | 8.31 | 0.60 | 3.52 | 2.04 | 638 | 1328 | 10 / 197 |
+| hills: running | 24.9 | - | - | - | - | - | - | - | - | - | - | - | 594 | 778 | 4 / 197 |
+| mountains | 21.6 | 2.67 | 3.56 | 5.13 | 0.15 | 0.14 | 0.06 | 1.52 | 8.35 | 0.50 | 2.63 | 1.73 | 392 | 436 | 1 / 97 |
+| mountains: running | 22.9 | - | - | - | - | - | - | - | - | - | - | - | 395 | 548 | 1 / 97 |
+| tundras | 27.3 | 3.82 | 5.30 | 7.57 | 0.17 | 0.00 | 1.49 | 1.62 | 8.27 | 0.50 | 3.89 | 2.06 | 794 | 5170 | 31 / 201 |
+| tundras: running | 27.6 | - | - | - | - | - | - | - | - | - | - | - | 867 | 4984 | 34 / 215 |
+| plains | 26.5 | 3.73 | 3.63 | 6.43 | 0.24 | 0.14 | 0.34 | 1.60 | 8.29 | 0.50 | 4.89 | 2.96 | 887 | 1307 | 34 / 409 |
+| plains: running | 22.2 | - | - | - | - | - | - | - | - | - | - | - | 777 | 494 | 13 / 409 |
+| pine forests | 26.4 | 5.81 | 5.33 | 7.27 | 0.12 | 0.12 | 0.14 | 1.62 | 8.28 | 0.56 | 1.45 | 2.24 | 698 | 486 | 4 / 282 |
+| pine forests: running | 27.1 | - | - | - | - | - | - | - | - | - | - | - | 657 | 504 | 4 / 282 |
+| temperate autumn forests | 29.6 | 8.10 | 4.96 | 10.50 | 1.08 | 0.02 | 0.55 | 1.64 | 8.68 | 1.54 | 0.71 | 2.52 | 575 | 634 | 4 / 244 |
+| temperate autumn forests: running | 29.4 | - | - | - | - | - | - | - | - | - | - | - | 700 | 556 | 3 / 299 |
+| marshes | 25.2 | 3.74 | 3.33 | 8.37 | 0.20 | 0.00 | 0.31 | 1.58 | 8.28 | 0.54 | 4.22 | 2.09 | 791 | 1019 | 1 / 154 |
+| marshes: running | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 809 | 825 | 1 / 160 |
+| wetlands | 28.9 | 6.45 | 3.92 | 7.61 | 0.18 | 0.01 | 0.17 | 1.58 | 8.30 | 1.26 | 3.98 | 2.12 | 726 | 886 | 3 / 226 |
+| wetlands: running | 26.2 | - | - | - | - | - | - | - | - | - | - | - | 700 | 842 | 4 / 226 |
+| mountains and peaks | 22.2 | 3.00 | 3.30 | 7.21 | 0.08 | 0.01 | 0.09 | 1.62 | 8.38 | 1.37 | 0.81 | 2.19 | 453 | 1054 | 3 / 98 |
+| mountains and peaks: running | 22.0 | - | - | - | - | - | - | - | - | - | - | - | 387 | 671 | 2 / 98 |
+| volcanoes | 20.6 | 2.86 | 2.66 | 5.58 | 0.08 | 0.00 | 0.73 | 1.57 | 8.12 | 0.51 | 0.73 | 2.67 | 589 | 733 | 9 / 658 |
+| volcanoes: running | 21.4 | - | - | - | - | - | - | - | - | - | - | - | 609 | 707 | 11 / 668 |
+| coastal regions | 26.5 | 4.32 | 3.89 | 6.52 | 0.27 | 0.00 | 0.16 | 1.51 | 8.16 | 0.49 | 5.32 | 2.04 | 755 | 3025 | 37 / 130 |
+| coastal regions: running | 25.9 | - | - | - | - | - | - | - | - | - | - | - | 721 | 3121 | 38 / 130 |
+| arctic regions | 23.7 | 2.63 | 2.39 | 6.79 | 0.19 | 0.00 | 2.04 | 1.49 | 8.33 | 0.48 | 3.93 | 1.92 | 579 | 891 | 1 / 174 |
+| arctic regions: running | 24.2 | - | - | - | - | - | - | - | - | - | - | - | 605 | 2588 | 5 / 174 |
+| canyons | 23.6 | 3.39 | 3.37 | 5.66 | 0.17 | 0.16 | 0.20 | 1.52 | 8.23 | 0.50 | 3.22 | 2.02 | 892 | 1601 | 30 / 428 |
+| canyons: running | 23.7 | - | - | - | - | - | - | - | - | - | - | - | 859 | 1354 | 27 / 428 |
+| mesas | 24.2 | 3.02 | 3.13 | 6.86 | 0.19 | 0.00 | 0.18 | 1.62 | 8.24 | 0.49 | 4.31 | 2.19 | 712 | 1089 | 17 / 360 |
+| mesas: running | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 652 | 959 | 14 / 388 |
+| canyon networks | 20.3 | 2.32 | 2.77 | 5.50 | 0.12 | 0.17 | 0.16 | 1.55 | 8.22 | 0.54 | 1.57 | 1.97 | 572 | 438 | 1 / 277 |
+| cold steppes | 25.1 | 4.44 | 3.81 | 7.36 | 0.18 | 0.00 | 0.16 | 1.62 | 8.41 | 0.52 | 3.97 | 1.95 | 628 | 684 | 1 / 194 |
+| cold steppes: running | 25.3 | - | - | - | - | - | - | - | - | - | - | - | 681 | 1428 | 9 / 194 |
+| highland moorland | 25.4 | 3.36 | 4.52 | 8.85 | 0.24 | 0.00 | 0.46 | 1.56 | 8.30 | 0.53 | 3.67 | 2.25 | 694 | 1730 | 6 / 233 |
+| highland moorland: running | 25.6 | - | - | - | - | - | - | - | - | - | - | - | 683 | 1554 | 6 / 244 |
+| boreal pine forest | 27.5 | 5.68 | 5.14 | 7.96 | 0.13 | 0.12 | 0.63 | 1.60 | 8.29 | 0.56 | 2.09 | 2.25 | 666 | 551 | 3 / 299 |
+| boreal pine forest: running | 27.9 | - | - | - | - | - | - | - | - | - | - | - | 659 | 653 | 3 / 299 |
+| temperate aspen | 24.5 | 3.98 | 3.73 | 6.94 | 0.23 | 0.15 | 0.15 | 1.64 | 8.30 | 0.54 | 2.25 | 2.47 | 637 | 679 | 14 / 234 |
+| temperate aspen: running | 24.7 | - | - | - | - | - | - | - | - | - | - | - | 608 | 672 | 13 / 234 |
+| volcanic tundra | 25.6 | 3.18 | 3.31 | 5.24 | 0.19 | 0.13 | 1.14 | 1.70 | 8.22 | 0.49 | 4.32 | 2.21 | 844 | 4503 | 27 / 280 |
+| volcanic tundra: running | 25.1 | - | - | - | - | - | - | - | - | - | - | - | 717 | 3313 | 21 / 280 |
+| burned plain | 24.5 | 2.78 | 2.90 | 5.55 | 0.19 | 0.14 | 0.14 | 1.52 | 8.24 | 0.47 | 5.22 | 2.12 | 649 | 907 | 3 / 210 |
+| burned plain: running | 24.6 | - | - | - | - | - | - | - | - | - | - | - | 616 | 831 | 6 / 210 |
+| geothermal caldera | 26.8 | 2.73 | 4.02 | 5.57 | 0.26 | 0.11 | 1.89 | 1.53 | 8.27 | 0.48 | 4.78 | 1.97 | 772 | 6062 | 20 / 287 |
+| geothermal caldera: running | 27.5 | - | - | - | - | - | - | - | - | - | - | - | 845 | 7541 | 25 / 302 |
+| glacial | 35.9 | 5.69 | 7.26 | 11.30 | 0.17 | 0.19 | 3.29 | 1.71 | 8.24 | 1.63 | 1.37 | 6.80 | 1501 | 7662 | 127 / 747 |
+| glacial: running | 32.3 | - | - | - | - | - | - | - | - | - | - | - | 906 | 2705 | 64 / 797 |
+| taigas | 26.5 | 5.78 | 4.88 | 8.14 | 0.13 | 0.13 | 0.41 | 1.62 | 8.25 | 0.52 | 1.39 | 1.94 | 608 | 1289 | 6 / 184 |
+| taigas: running | 27.3 | - | - | - | - | - | - | - | - | - | - | - | 623 | 1294 | 7 / 204 |
+| rocky coastal | 20.1 | 2.89 | 3.75 | 6.03 | 0.09 | 0.00 | 0.06 | 1.51 | 8.21 | 0.53 | 0.71 | 1.77 | 451 | 1100 | 7 / 204 |
+| rocky coastal: running | 20.5 | - | - | - | - | - | - | - | - | - | - | - | 439 | 1061 | 7 / 204 |
+| mistward_castle: first hall | 21.1 | 0.02 | 2.17 | 7.56 | 0.05 | 0.30 | 0.15 | 1.78 | 8.17 | 3.77 | 0.23 | 2.37 | 378 | 112 | 2 / 31 |
+| heaven_fortress: first hall | 21.0 | 0.02 | 2.16 | 8.57 | 0.05 | 0.27 | 0.33 | 1.70 | 8.41 | 3.24 | 0.22 | 2.29 | 240 | 99 | 2 / 31 |
+
+### 3840x2160 (Development, crowd Low)
+
+Measured 2026-12-09 12:04 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_who_crowd_low_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.1 | 37.9 | 39.1 | 21.0 | 34.4 | 13.4 | 32.9 | 437 | 0.0, -0.1 | farms | +0 % |
+| Ashenreach: square, noon | 28.2 | 40.3 | 47.3 | 27.0 | 35.2 | 17.8 | 33.6 | 423 | 35.0, -0.1 | burned plain | -2 % |
+| Graymourne: square, noon | 25.7 | 42.3 | 43.5 | 20.7 | 38.9 | 14.0 | 37.6 | 385 | 99.0, -0.0 | coastal regions | -8 % |
+| Vel Morrath: square, noon | 27.8 | 39.4 | 39.9 | 19.9 | 35.9 | 14.9 | 34.5 | 418 | 27.5, 37.6 | mountains | -2 % |
+| Kethrys Spire: square, noon | 26.2 | 41.8 | 45.4 | 28.5 | 38.1 | 17.5 | 36.2 | 393 | 76.3, -35.0 | glacial | -2 % |
+| Heaven: square, noon | 29.4 | 38.8 | 41.0 | 13.9 | 34.0 | 12.1 | 32.5 | 442 | 57.1, -55.5 | volcanoes | +5 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 21.0 | 34.4 | 13.4 | 32.9 | 41 | 34 | 81 | 16 | 31 | 61 | 7.53 | 5 | 70 | 54-88 | 11 |
+| Ashenreach: square, noon | 27.0 | 35.2 | 17.8 | 33.6 | 56 | 39 | 93 | 16 | 35 | 67 | 7.62 | 7 | 78 | 66-93 | 10 |
+| Graymourne: square, noon | 20.7 | 38.9 | 14.0 | 37.6 | 36 | 30 | 76 | 16 | 30 | 55 | 6.48 | 6 | 61 | 48-79 | 11 |
+| Vel Morrath: square, noon | 19.9 | 35.9 | 14.9 | 34.5 | 41 | 32 | 76 | 16 | 27 | 53 | 5.98 | 7 | 58 | 43-79 | 12 |
+| Kethrys Spire: square, noon | 28.5 | 38.1 | 17.5 | 36.2 | 51 | 36 | 82 | 16 | 40 | 69 | 8.08 | 6 | 75 | 62-93 | 12 |
+| Heaven: square, noon | 13.9 | 34.0 | 12.1 | 32.5 | 32 | 29 | 73 | 18 | 18 | 41 | 4.70 | 7 | 45 | 29-71 | 14 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.55 | 0.28 | 0.66 | 0.21 | 0.04 | 0.00 | 0.06 | 0.09 | 0.23 | 0.00 | 0.00 | 0.13 |
+| Ashenreach: square, noon | 1.78 | 0.29 | 0.73 | 0.28 | 0.04 | 0.00 | 0.10 | 0.10 | 0.35 | 0.00 | 0.00 | 0.17 |
+| Graymourne: square, noon | 1.68 | 0.26 | 0.67 | 0.26 | 0.05 | 0.00 | 0.08 | 0.13 | 0.27 | 0.00 | 0.00 | 0.10 |
+| Vel Morrath: square, noon | 1.56 | 0.25 | 0.64 | 0.25 | 0.04 | 0.00 | 0.06 | 0.11 | 0.50 | 0.00 | 0.00 | 0.12 |
+| Kethrys Spire: square, noon | 1.94 | 0.30 | 0.82 | 0.36 | 0.04 | 0.00 | 0.10 | 0.11 | 0.55 | 0.00 | 0.00 | 0.16 |
+| Heaven: square, noon | 2.11 | 0.94 | 0.38 | 0.05 | 0.04 | 0.00 | 0.04 | 0.11 | 0.54 | 0.20 | 0.00 | 0.11 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 32.9 | 6.66 | 7.08 | 9.82 | 0.15 | 0.12 | 0.99 | 1.62 | 8.48 | 1.57 | 1.41 | 4.53 | 1483 | 6119 | 109 / 656 |
+| Ashenreach: square, noon | 33.6 | 7.12 | 10.29 | 9.33 | 0.17 | 0.15 | 2.14 | 1.72 | 8.23 | 1.75 | 1.74 | 5.02 | 1576 | 7000 | 138 / 672 |
+| Graymourne: square, noon | 37.6 | 5.28 | 8.83 | 8.66 | 0.20 | 0.28 | 2.52 | 1.64 | 8.23 | 1.55 | 2.29 | 4.82 | 1753 | 11817 | 167 / 601 |
+| Vel Morrath: square, noon | 34.5 | 6.62 | 6.20 | 9.84 | 0.14 | 0.13 | 1.67 | 1.66 | 8.24 | 1.42 | 2.75 | 5.10 | 1247 | 6237 | 154 / 737 |
+| Kethrys Spire: square, noon | 36.2 | 6.12 | 7.32 | 9.39 | 0.20 | 0.18 | 1.83 | 1.73 | 8.24 | 2.49 | 1.25 | 6.75 | 2390 | 8115 | 147 / 747 |
+| Heaven: square, noon | 32.5 | 4.31 | 4.97 | 9.62 | 1.50 | 1.45 | 2.05 | 1.54 | 8.33 | 1.27 | 2.16 | 4.14 | 1865 | 6440 | 88 / 509 |
+
+### 3840x2160 (Development, crowd High)
+
+Measured 2026-12-09 12:10 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_who_crowd_high_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 26.5 | 42.6 | 46.8 | 24.4 | 37.7 | 17.1 | 36.2 | 399 | 0.0, -0.1 | farms | -6 % |
+| Ashenreach: square, noon | 27.3 | 40.7 | 43.5 | 26.8 | 36.5 | 19.1 | 35.2 | 411 | 35.0, -0.1 | burned plain | +5 % |
+| Graymourne: square, noon | 26.7 | 41.3 | 64.7 | 21.3 | 37.4 | 15.7 | 35.7 | 400 | 99.0, -0.0 | coastal regions | -1 % |
+| Vel Morrath: square, noon | 26.8 | 42.0 | 47.5 | 21.5 | 37.3 | 16.7 | 35.7 | 403 | 27.5, 37.6 | mountains | +1 % |
+| Kethrys Spire: square, noon | 23.7 | 47.6 | 52.0 | 32.7 | 42.1 | 20.9 | 40.0 | 356 | 76.3, -35.0 | glacial | -3 % |
+| Heaven: square, noon | 28.1 | 40.1 | 42.8 | 16.3 | 35.5 | 14.8 | 33.9 | 422 | 57.1, -55.5 | volcanoes | +8 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 24.4 | 37.7 | 17.1 | 36.2 | 45 | 34 | 85 | 17 | 33 | 63 | 7.59 | 6 | 71 | 56-89 | 12 |
+| Ashenreach: square, noon | 26.8 | 36.5 | 19.1 | 35.2 | 56 | 37 | 88 | 17 | 35 | 68 | 7.85 | 7 | 76 | 62-92 | 10 |
+| Graymourne: square, noon | 21.3 | 37.4 | 15.7 | 35.7 | 38 | 31 | 81 | 17 | 30 | 58 | 6.73 | 6 | 64 | 48-83 | 12 |
+| Vel Morrath: square, noon | 21.5 | 37.3 | 16.7 | 35.7 | 43 | 32 | 78 | 17 | 28 | 55 | 6.37 | 7 | 60 | 45-81 | 13 |
+| Kethrys Spire: square, noon | 32.7 | 42.1 | 20.9 | 40.0 | 53 | 37 | 83 | 17 | 38 | 70 | 8.22 | 6 | 79 | 66-94 | 10 |
+| Heaven: square, noon | 16.3 | 35.6 | 14.8 | 33.9 | 34 | 33 | 75 | 18 | 21 | 46 | 5.27 | 7 | 54 | 38-76 | 13 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.98 | 0.29 | 0.82 | 0.22 | 0.09 | 0.00 | 0.07 | 0.11 | 0.30 | 0.00 | 0.00 | 0.32 |
+| Ashenreach: square, noon | 1.91 | 0.28 | 0.86 | 0.21 | 0.06 | 0.00 | 0.10 | 0.12 | 0.37 | 0.00 | 0.00 | 0.15 |
+| Graymourne: square, noon | 2.06 | 0.26 | 0.84 | 0.23 | 0.09 | 0.00 | 0.07 | 0.14 | 0.32 | 0.00 | 0.00 | 0.28 |
+| Vel Morrath: square, noon | 1.97 | 0.27 | 0.80 | 0.21 | 0.08 | 0.00 | 0.07 | 0.13 | 0.59 | 0.00 | 0.00 | 0.28 |
+| Kethrys Spire: square, noon | 2.38 | 0.33 | 1.01 | 0.32 | 0.08 | 0.00 | 0.15 | 0.15 | 0.68 | 0.00 | 0.00 | 0.26 |
+| Heaven: square, noon | 2.59 | 1.10 | 0.55 | 0.06 | 0.06 | 0.00 | 0.07 | 0.11 | 0.56 | 0.22 | 0.00 | 0.18 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 36.2 | 6.47 | 7.55 | 10.03 | 0.17 | 0.15 | 2.19 | 1.72 | 8.22 | 1.57 | 1.83 | 5.35 | 1859 | 9288 | 148 / 788 |
+| Ashenreach: square, noon | 35.2 | 6.23 | 6.41 | 10.09 | 0.20 | 0.15 | 2.48 | 1.75 | 8.23 | 1.63 | 1.77 | 5.60 | 1643 | 8060 | 152 / 771 |
+| Graymourne: square, noon | 35.7 | 6.30 | 7.47 | 9.74 | 0.16 | 0.12 | 2.43 | 1.82 | 8.21 | 1.53 | 1.44 | 5.17 | 1451 | 8615 | 126 / 721 |
+| Vel Morrath: square, noon | 35.7 | 6.27 | 6.40 | 8.42 | 0.20 | 0.12 | 2.14 | 1.69 | 8.24 | 1.44 | 2.77 | 5.59 | 1323 | 7172 | 160 / 874 |
+| Kethrys Spire: square, noon | 40.0 | 7.48 | 7.98 | 12.13 | 0.17 | 0.19 | 2.46 | 1.81 | 8.29 | 2.52 | 1.31 | 7.72 | 2670 | 12128 | 195 / 849 |
+| Heaven: square, noon | 33.9 | 5.07 | 5.37 | 9.34 | 1.40 | 1.43 | 2.46 | 1.66 | 8.32 | 1.27 | 2.02 | 4.17 | 2019 | 7053 | 102 / 598 |
+
+### 3840x2160 (Development, crowd Medium, hidden: crowd)
+
+Measured 2026-12-09 12:15 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_who_no_crowd_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.5 | 35.3 | 36.1 | 15.7 | 31.7 | 10.5 | 30.3 | 474 | 0.0, -0.1 | farms | +1 % |
+| Ashenreach: square, noon | 30.7 | 35.7 | 37.0 | 18.0 | 32.5 | 12.6 | 31.1 | 461 | 35.0, -0.1 | burned plain | +2 % |
+| Graymourne: square, noon | 30.9 | 35.7 | 36.7 | 16.6 | 32.3 | 11.6 | 30.9 | 465 | 99.0, -0.0 | coastal regions | +6 % |
+| Vel Morrath: square, noon | 30.1 | 36.7 | 37.9 | 16.0 | 33.2 | 12.8 | 31.8 | 452 | 27.5, 37.6 | mountains | +2 % |
+| Kethrys Spire: square, noon | 29.2 | 37.7 | 38.7 | 21.5 | 34.3 | 13.6 | 32.8 | 438 | 76.3, -35.0 | glacial | +6 % |
+| Heaven: square, noon | 31.6 | 36.1 | 37.8 | 12.4 | 31.7 | 10.7 | 30.2 | 474 | 57.1, -55.5 | volcanoes | +12 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 15.7 | 31.7 | 10.5 | 30.3 | 35 | 32 | 73 | 16 | 28 | 54 | 6.11 | 6 | 58 | 42-78 | 12 |
+| Ashenreach: square, noon | 18.0 | 32.5 | 12.6 | 31.1 | 46 | 32 | 82 | 16 | 27 | 54 | 6.04 | 8 | 59 | 41-81 | 13 |
+| Graymourne: square, noon | 16.6 | 32.3 | 11.6 | 30.9 | 34 | 31 | 79 | 16 | 27 | 53 | 5.91 | 6 | 61 | 47-78 | 10 |
+| Vel Morrath: square, noon | 16.0 | 33.2 | 12.8 | 31.8 | 36 | 33 | 84 | 16 | 24 | 48 | 5.43 | 7 | 56 | 39-77 | 13 |
+| Kethrys Spire: square, noon | 21.5 | 34.3 | 13.6 | 32.8 | 46 | 34 | 85 | 16 | 33 | 61 | 7.04 | 7 | 66 | 50-86 | 13 |
+| Heaven: square, noon | 12.4 | 31.7 | 10.7 | 30.2 | 30 | 30 | 71 | 18 | 19 | 43 | 4.87 | 6 | 46 | 31-71 | 13 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 0.72 | 0.24 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 | 0.09 | 0.18 | 0.00 | 0.00 | 0.00 |
+| Ashenreach: square, noon | 0.82 | 0.26 | 0.00 | 0.00 | 0.00 | 0.00 | 0.08 | 0.10 | 0.25 | 0.00 | 0.00 | 0.00 |
+| Graymourne: square, noon | 0.83 | 0.23 | 0.00 | 0.00 | 0.00 | 0.00 | 0.07 | 0.12 | 0.26 | 0.00 | 0.00 | 0.00 |
+| Vel Morrath: square, noon | 0.79 | 0.24 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 | 0.11 | 0.40 | 0.00 | 0.00 | 0.00 |
+| Kethrys Spire: square, noon | 0.96 | 0.29 | 0.00 | 0.00 | 0.00 | 0.00 | 0.08 | 0.10 | 0.39 | 0.00 | 0.00 | 0.00 |
+| Heaven: square, noon | 1.54 | 0.84 | 0.00 | 0.00 | 0.00 | 0.00 | 0.04 | 0.10 | 0.41 | 0.23 | 0.00 | 0.00 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.3 | 5.20 | 6.35 | 8.65 | 0.11 | 0.12 | 0.66 | 1.73 | 8.23 | 1.54 | 1.43 | 3.74 | 1165 | 2404 | 57 / 478 |
+| Ashenreach: square, noon | 31.1 | 5.45 | 5.63 | 8.74 | 0.19 | 0.17 | 1.06 | 1.58 | 8.24 | 1.52 | 1.80 | 4.22 | 1217 | 3414 | 88 / 523 |
+| Graymourne: square, noon | 30.9 | 6.06 | 5.86 | 8.21 | 0.17 | 0.12 | 1.47 | 1.55 | 8.24 | 1.47 | 1.44 | 4.17 | 1050 | 3796 | 85 / 437 |
+| Vel Morrath: square, noon | 31.8 | 5.84 | 4.98 | 8.57 | 0.19 | 0.12 | 1.03 | 1.60 | 8.25 | 1.43 | 2.87 | 4.42 | 992 | 3478 | 104 / 543 |
+| Kethrys Spire: square, noon | 32.8 | 5.62 | 5.26 | 8.87 | 0.22 | 0.17 | 0.82 | 1.67 | 8.23 | 2.48 | 1.21 | 6.35 | 2020 | 4471 | 79 / 557 |
+| Heaven: square, noon | 30.2 | 4.18 | 3.94 | 7.66 | 1.36 | 1.42 | 1.76 | 1.53 | 8.41 | 1.25 | 1.99 | 3.56 | 1588 | 3617 | 62 / 390 |
+
+### 3840x2160 (Development, crowd Medium, hidden: townsfolk, workers)
+
+Measured 2026-12-09 12:21 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_who_no_people_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 29.8 | 37.2 | 39.5 | 19.6 | 33.5 | 12.9 | 32.0 | 447 | 0.0, -0.1 | farms | -2 % |
+| Ashenreach: square, noon | 32.4 | 34.7 | 36.7 | 15.6 | 30.8 | 12.1 | 29.5 | 487 | 35.0, -0.1 | burned plain | +12 % |
+| Graymourne: square, noon | 30.5 | 37.0 | 40.1 | 11.8 | 32.7 | 11.7 | 31.3 | 458 | 99.0, -0.0 | coastal regions | +3 % |
+| Vel Morrath: square, noon | 29.7 | 37.6 | 38.5 | 15.7 | 33.7 | 13.0 | 32.3 | 446 | 27.5, 37.6 | mountains | -1 % |
+| Kethrys Spire: square, noon | 27.3 | 40.9 | 43.4 | 25.7 | 36.5 | 16.4 | 34.8 | 410 | 76.3, -35.0 | glacial | -5 % |
+| Heaven: square, noon | 33.3 | 35.8 | 39.2 | 12.5 | 30.0 | 10.1 | 28.1 | 501 | 57.1, -55.5 | volcanoes | +15 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 19.6 | 33.6 | 12.9 | 32.0 | 42 | 36 | 81 | 16 | 32 | 58 | 6.85 | 6 | 68 | 54-83 | 10 |
+| Ashenreach: square, noon | 15.6 | 30.7 | 12.1 | 29.5 | 50 | 37 | 89 | 16 | 27 | 53 | 6.27 | 8 | 61 | 44-82 | 13 |
+| Graymourne: square, noon | 11.8 | 32.7 | 11.7 | 31.3 | 29 | 35 | 79 | 16 | 23 | 46 | 5.30 | 5 | 52 | 36-73 | 13 |
+| Vel Morrath: square, noon | 15.7 | 33.7 | 13.0 | 32.3 | 38 | 34 | 86 | 16 | 24 | 51 | 5.61 | 7 | 57 | 38-80 | 15 |
+| Kethrys Spire: square, noon | 25.7 | 36.5 | 16.4 | 34.8 | 49 | 41 | 87 | 16 | 38 | 65 | 7.95 | 6 | 77 | 63-92 | 10 |
+| Heaven: square, noon | 12.5 | 30.0 | 10.1 | 28.0 | 29 | 38 | 72 | 18 | 19 | 46 | 5.06 | 6 | 55 | 46-78 | 9 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.89 | 0.26 | 0.68 | 0.18 | 0.06 | 0.00 | 0.06 | 0.10 | 0.00 | 0.00 | 0.00 | 0.29 |
+| Ashenreach: square, noon | 1.80 | 0.26 | 0.73 | 0.24 | 0.05 | 0.00 | 0.07 | 0.09 | 0.00 | 0.00 | 0.00 | 0.14 |
+| Graymourne: square, noon | 1.76 | 0.23 | 0.68 | 0.20 | 0.05 | 0.00 | 0.08 | 0.11 | 0.00 | 0.00 | 0.00 | 0.16 |
+| Vel Morrath: square, noon | 1.81 | 0.24 | 0.62 | 0.16 | 0.05 | 0.00 | 0.07 | 0.10 | 0.00 | 0.00 | 0.00 | 0.18 |
+| Kethrys Spire: square, noon | 2.44 | 0.32 | 0.95 | 0.34 | 0.06 | 0.00 | 0.08 | 0.12 | 0.00 | 0.00 | 0.00 | 0.26 |
+| Heaven: square, noon | 2.51 | 0.95 | 0.48 | 0.05 | 0.04 | 0.00 | 0.07 | 0.10 | 0.00 | 0.27 | 0.00 | 0.13 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 32.0 | 6.47 | 6.60 | 9.44 | 0.17 | 0.14 | 1.04 | 1.92 | 8.25 | 1.51 | 1.61 | 4.47 | 1616 | 7119 | 89 / 748 |
+| Ashenreach: square, noon | 29.5 | 5.23 | 5.07 | 8.74 | 0.15 | 0.23 | 0.40 | 1.65 | 8.26 | 1.73 | 1.30 | 3.91 | 1146 | 3461 | 32 / 725 |
+| Graymourne: square, noon | 31.3 | 5.72 | 6.30 | 8.65 | 0.17 | 0.12 | 1.13 | 1.66 | 8.34 | 1.49 | 1.38 | 4.11 | 1089 | 4733 | 56 / 663 |
+| Vel Morrath: square, noon | 32.3 | 5.80 | 6.35 | 8.77 | 0.19 | 0.14 | 0.84 | 1.70 | 8.25 | 1.46 | 2.82 | 4.31 | 1232 | 6507 | 96 / 816 |
+| Kethrys Spire: square, noon | 34.8 | 6.10 | 6.34 | 9.58 | 0.16 | 0.20 | 0.71 | 1.93 | 8.39 | 1.84 | 1.14 | 5.92 | 2334 | 8356 | 105 / 805 |
+| Heaven: square, noon | 28.0 | 5.80 | 4.53 | 8.51 | 1.32 | 1.38 | 0.88 | 1.82 | 8.31 | 1.41 | 1.90 | 3.10 | 1471 | 3160 | 22 / 550 |
+
+### 3840x2160 (Development, crowd Medium, hidden: anim)
+
+Measured 2026-12-09 12:27 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_who_anim_frozen_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 30.2 | 37.9 | 43.3 | 17.1 | 33.0 | 10.5 | 31.6 | 454 | 0.0, -0.1 | farms | -3 % |
+| Ashenreach: square, noon | 30.2 | 37.5 | 55.1 | 17.5 | 33.0 | 11.6 | 31.4 | 453 | 35.0, -0.1 | burned plain | +2 % |
+| Graymourne: square, noon | 29.4 | 38.0 | 45.4 | 14.7 | 34.0 | 9.5 | 32.5 | 441 | 99.0, 0.0 | coastal regions | -2 % |
+| Vel Morrath: square, noon | 30.9 | 36.2 | 37.3 | 14.8 | 32.4 | 9.8 | 31.1 | 463 | 27.5, 37.6 | mountains | +3 % |
+| Kethrys Spire: square, noon | 27.7 | 42.1 | 57.5 | 22.9 | 36.0 | 11.8 | 34.3 | 416 | 76.3, -35.0 | glacial | -3 % |
+| Heaven: square, noon | 29.8 | 39.3 | 42.9 | 12.2 | 33.6 | 8.8 | 31.9 | 447 | 57.1, -55.5 | volcanoes | +6 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 17.1 | 33.0 | 10.5 | 31.6 | 41 | 39 | 82 | 16 | 29 | 56 | 6.86 | 6 | 75 | 64-88 | 7 |
+| Ashenreach: square, noon | 17.5 | 33.0 | 11.6 | 31.4 | 47 | 36 | 75 | 16 | 29 | 54 | 6.37 | 7 | 63 | 48-82 | 11 |
+| Graymourne: square, noon | 14.7 | 34.0 | 9.5 | 32.5 | 30 | 34 | 70 | 16 | 26 | 50 | 5.66 | 5 | 57 | 45-71 | 8 |
+| Vel Morrath: square, noon | 14.8 | 32.4 | 9.8 | 31.1 | 38 | 36 | 75 | 16 | 24 | 50 | 5.62 | 7 | 53 | 39-73 | 11 |
+| Kethrys Spire: square, noon | 22.9 | 36.0 | 11.8 | 34.3 | 47 | 37 | 76 | 16 | 36 | 63 | 7.39 | 6 | 70 | 56-86 | 10 |
+| Heaven: square, noon | 12.1 | 33.6 | 8.7 | 31.8 | 27 | 30 | 63 | 18 | 18 | 40 | 4.57 | 6 | 48 | 39-63 | 8 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 2.11 | 0.28 | 0.93 | 0.32 | 0.08 | 0.00 | 0.08 | 0.10 | 0.31 | 0.00 | 0.00 | 0.28 |
+| Ashenreach: square, noon | 2.12 | 0.26 | 0.95 | 0.36 | 0.05 | 0.00 | 0.10 | 0.11 | 0.39 | 0.00 | 0.00 | 0.18 |
+| Graymourne: square, noon | 1.98 | 0.24 | 0.79 | 0.23 | 0.06 | 0.00 | 0.07 | 0.12 | 0.33 | 0.00 | 0.00 | 0.26 |
+| Vel Morrath: square, noon | 1.83 | 0.24 | 0.69 | 0.14 | 0.06 | 0.00 | 0.06 | 0.11 | 0.61 | 0.00 | 0.00 | 0.25 |
+| Kethrys Spire: square, noon | 2.24 | 0.30 | 0.92 | 0.41 | 0.06 | 0.00 | 0.10 | 0.11 | 0.56 | 0.00 | 0.00 | 0.27 |
+| Heaven: square, noon | 2.34 | 0.96 | 0.44 | 0.04 | 0.05 | 0.00 | 0.06 | 0.11 | 0.58 | 0.25 | 0.00 | 0.15 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 31.6 | 6.73 | 7.23 | 8.63 | 0.17 | 0.13 | 0.37 | 1.80 | 8.49 | 1.53 | 1.79 | 3.33 | 1686 | 8072 | 143 / 736 |
+| Ashenreach: square, noon | 31.4 | 5.88 | 6.43 | 7.77 | 0.19 | 0.15 | 0.35 | 1.77 | 8.22 | 1.65 | 1.93 | 3.18 | 1658 | 7776 | 150 / 727 |
+| Graymourne: square, noon | 32.5 | 6.32 | 8.36 | 7.98 | 0.16 | 0.12 | 0.50 | 1.66 | 8.24 | 1.50 | 1.41 | 2.96 | 1377 | 7809 | 121 / 662 |
+| Vel Morrath: square, noon | 31.1 | 5.86 | 6.36 | 8.39 | 0.19 | 0.12 | 0.27 | 1.65 | 8.21 | 1.43 | 2.84 | 3.23 | 1290 | 6878 | 155 / 807 |
+| Kethrys Spire: square, noon | 34.3 | 6.11 | 7.34 | 9.13 | 0.15 | 0.15 | 0.31 | 1.78 | 8.21 | 2.37 | 1.15 | 4.96 | 2438 | 9544 | 171 / 802 |
+| Heaven: square, noon | 31.8 | 6.85 | 6.58 | 10.23 | 1.28 | 1.42 | 0.52 | 1.85 | 8.59 | 1.24 | 1.99 | 2.74 | 1898 | 6587 | 95 / 556 |
+
+### 3840x2160 (Development, crowd Medium, traced)
+
+Measured 2026-12-09 12:32 on NVIDIA GeForce RTX 3060, overall quality level -1 (0 low to 3 epic) (by group: res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)), screen percentage 33, vertical sync off and no frame cap. From `perf_LIST25_after_trace_3840x2160.txt`.
+
+| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there | Change |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 27.0 | 42.7 | 46.1 | 26.2 | 37.0 | 17.2 | 35.4 | 406 | 0.0, -0.1 | farms | -5 % |
+| Graymourne: square, noon | 26.1 | 43.0 | 47.6 | 24.6 | 38.2 | 18.3 | 36.6 | 392 | 99.0, -0.0 | coastal regions | -5 % |
+| Heaven: square, noon | 28.2 | 40.4 | 43.8 | 16.8 | 35.4 | 15.2 | 33.6 | 424 | 57.1, -55.5 | volcanoes | +13 % |
+
+#### Threads and cores
+
+The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.
+
+| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 26.2 | 37.0 | 17.2 | 35.4 | 50 | 38 | 86 | 16 | 33 | 61 | 8.19 | 6 | 85 | 79-92 | 4 |
+| Graymourne: square, noon | 24.6 | 38.2 | 18.3 | 36.6 | 42 | 35 | 86 | 16 | 34 | 62 | 7.19 | 6 | 81 | 73-88 | 4 |
+| Heaven: square, noon | 16.8 | 35.4 | 15.2 | 33.6 | 38 | 33 | 84 | 18 | 21 | 48 | 5.42 | 7 | 64 | 55-76 | 7 |
+
+#### The game thread by system
+
+Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.
+
+| Place | gen.tick | town.tick | crowd.step | crowd.pass | crowd.band | square.gen | square.actor | square.life | townsfolk | traffic | heaven.cars | wander |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 1.95 | 0.30 | 0.75 | 0.19 | 0.08 | 0.00 | 0.08 | 0.13 | 0.31 | 0.00 | 0.00 | 0.31 |
+| Graymourne: square, noon | 2.08 | 0.29 | 0.76 | 0.20 | 0.07 | 0.00 | 0.09 | 0.16 | 0.32 | 0.00 | 0.00 | 0.30 |
+| Heaven: square, noon | 2.53 | 1.08 | 0.52 | 0.05 | 0.05 | 0.00 | 0.05 | 0.12 | 0.65 | 0.23 | 0.00 | 0.17 |
+
+#### The GPU by pass
+
+The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.
+
+| Place | Frame ms | shadows | base_nanite | lumen | translucency | hair_skin | skinning | post | upscaler | lights | fog_sky | other | Draw calls | Primitives (k) | Skeletal drawn / all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | 35.4 | 6.90 | 7.32 | 9.82 | 0.17 | 0.13 | 2.03 | 1.78 | 8.23 | 1.56 | 1.78 | 4.84 | 1706 | 8656 | 151 / 739 |
+| Graymourne: square, noon | 36.6 | 7.38 | 8.37 | 10.55 | 0.18 | 0.28 | 3.81 | 1.68 | 8.24 | 1.64 | 1.63 | 5.38 | 1512 | 9151 | 142 / 663 |
+| Heaven: square, noon | 33.6 | 4.76 | 5.45 | 9.29 | 1.26 | 1.78 | 2.31 | 1.67 | 8.30 | 1.26 | 2.15 | 4.05 | 1902 | 6739 | 97 / 554 |
+
+### 3840x2160: the runs side by side
+
+#### Who costs what
+
+The squares in each run at this resolution (the runs' builds, crowd settings and what was hidden).
+
+| Place | Run | FPS | GPU ms | Game ms | shadows | base_nanite | skinning | hair_skin | translucency | townsfolk ms | crowd.step ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | Shipping, crowd Medium | 19.2 | 31.0 | 14.4 | - | - | - | - | - | 0.59 | 0.85 |
+| Brokenspire: square, noon | Development, crowd Medium | 27.1 | 34.3 | 25.1 | 5.88 | 6.78 | 1.82 | 0.13 | 0.16 | 0.29 | 0.76 |
+| Brokenspire: square, noon | Development, crowd Low | 29.1 | 32.9 | 21.0 | 6.66 | 7.08 | 0.99 | 0.12 | 0.15 | 0.23 | 0.66 |
+| Brokenspire: square, noon | Development, crowd High | 26.5 | 36.2 | 24.4 | 6.47 | 7.55 | 2.19 | 0.15 | 0.17 | 0.30 | 0.82 |
+| Brokenspire: square, noon | Development, crowd Medium, hidden: crowd | 31.5 | 30.3 | 15.7 | 5.20 | 6.35 | 0.66 | 0.12 | 0.11 | 0.18 | 0.00 |
+| Brokenspire: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 29.8 | 32.0 | 19.6 | 6.47 | 6.60 | 1.04 | 0.14 | 0.17 | 0.00 | 0.68 |
+| Brokenspire: square, noon | Development, crowd Medium, hidden: anim | 30.2 | 31.6 | 17.1 | 6.73 | 7.23 | 0.37 | 0.13 | 0.17 | 0.31 | 0.93 |
+| Brokenspire: square, noon | Development, crowd Medium, traced | 27.0 | 35.4 | 26.2 | 6.90 | 7.32 | 2.03 | 0.13 | 0.17 | 0.31 | 0.75 |
+| Brokenspire: square, midnight | Shipping, crowd Medium | 17.6 | 25.3 | 12.5 | - | - | - | - | - | 0.54 | 0.40 |
+| Brokenspire: square, midnight | Development, crowd Medium | 34.9 | 27.0 | 17.4 | 0.03 | 6.13 | 0.93 | 0.17 | 0.17 | 0.20 | 0.38 |
+| Ashenreach: square, noon | Shipping, crowd Medium | 15.3 | 33.4 | 22.2 | - | - | - | - | - | 0.53 | 1.10 |
+| Ashenreach: square, noon | Development, crowd Medium | 27.0 | 35.2 | 26.7 | 6.95 | 6.71 | 2.42 | 0.17 | 0.18 | 0.39 | 0.84 |
+| Ashenreach: square, noon | Development, crowd Low | 28.2 | 33.6 | 27.0 | 7.12 | 10.29 | 2.14 | 0.15 | 0.17 | 0.35 | 0.73 |
+| Ashenreach: square, noon | Development, crowd High | 27.3 | 35.2 | 26.8 | 6.23 | 6.41 | 2.48 | 0.15 | 0.20 | 0.37 | 0.86 |
+| Ashenreach: square, noon | Development, crowd Medium, hidden: crowd | 30.7 | 31.1 | 18.0 | 5.45 | 5.63 | 1.06 | 0.17 | 0.19 | 0.25 | 0.00 |
+| Ashenreach: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 32.4 | 29.5 | 15.6 | 5.23 | 5.07 | 0.40 | 0.23 | 0.15 | 0.00 | 0.73 |
+| Ashenreach: square, noon | Development, crowd Medium, hidden: anim | 30.2 | 31.4 | 17.5 | 5.88 | 6.43 | 0.35 | 0.15 | 0.19 | 0.39 | 0.95 |
+| Ashenreach: square, midnight | Shipping, crowd Medium | 37.1 | 25.6 | 12.0 | - | - | - | - | - | 0.23 | 0.28 |
+| Ashenreach: square, midnight | Development, crowd Medium | 32.7 | 29.1 | 19.0 | 0.02 | 4.77 | 1.13 | 0.30 | 0.18 | 0.24 | 0.32 |
+| Graymourne: square, noon | Shipping, crowd Medium | 28.2 | 34.3 | 10.2 | - | - | - | - | - | 0.28 | 0.57 |
+| Graymourne: square, noon | Development, crowd Medium | 27.7 | 34.4 | 21.8 | 6.02 | 6.90 | 2.51 | 0.12 | 0.17 | 0.38 | 0.77 |
+| Graymourne: square, noon | Development, crowd Low | 25.7 | 37.6 | 20.7 | 5.28 | 8.83 | 2.52 | 0.28 | 0.20 | 0.27 | 0.67 |
+| Graymourne: square, noon | Development, crowd High | 26.7 | 35.7 | 21.3 | 6.30 | 7.47 | 2.43 | 0.12 | 0.16 | 0.32 | 0.84 |
+| Graymourne: square, noon | Development, crowd Medium, hidden: crowd | 30.9 | 30.9 | 16.6 | 6.06 | 5.86 | 1.47 | 0.12 | 0.17 | 0.26 | 0.00 |
+| Graymourne: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 30.5 | 31.3 | 11.8 | 5.72 | 6.30 | 1.13 | 0.12 | 0.17 | 0.00 | 0.68 |
+| Graymourne: square, noon | Development, crowd Medium, hidden: anim | 29.4 | 32.5 | 14.7 | 6.32 | 8.36 | 0.50 | 0.12 | 0.16 | 0.33 | 0.79 |
+| Graymourne: square, noon | Development, crowd Medium, traced | 26.1 | 36.6 | 24.6 | 7.38 | 8.37 | 3.81 | 0.28 | 0.18 | 0.32 | 0.76 |
+| Graymourne: square, midnight | Shipping, crowd Medium | 31.7 | 30.6 | 9.9 | - | - | - | - | - | 0.25 | 0.28 |
+| Graymourne: square, midnight | Development, crowd Medium | 29.7 | 32.3 | 21.9 | 0.02 | 5.85 | 2.87 | 0.25 | 0.19 | 0.34 | 0.41 |
+| Vel Morrath: square, noon | Shipping, crowd Medium | 29.6 | 32.6 | 11.2 | - | - | - | - | - | 0.36 | 0.55 |
+| Vel Morrath: square, noon | Development, crowd Medium | 27.4 | 35.1 | 20.4 | 6.58 | 5.96 | 1.78 | 0.14 | 0.20 | 0.55 | 0.82 |
+| Vel Morrath: square, noon | Development, crowd Low | 27.8 | 34.5 | 19.9 | 6.62 | 6.20 | 1.67 | 0.13 | 0.14 | 0.50 | 0.64 |
+| Vel Morrath: square, noon | Development, crowd High | 26.8 | 35.7 | 21.5 | 6.27 | 6.40 | 2.14 | 0.12 | 0.20 | 0.59 | 0.80 |
+| Vel Morrath: square, noon | Development, crowd Medium, hidden: crowd | 30.1 | 31.8 | 16.0 | 5.84 | 4.98 | 1.03 | 0.12 | 0.19 | 0.40 | 0.00 |
+| Vel Morrath: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 29.7 | 32.3 | 15.7 | 5.80 | 6.35 | 0.84 | 0.14 | 0.19 | 0.00 | 0.62 |
+| Vel Morrath: square, noon | Development, crowd Medium, hidden: anim | 30.9 | 31.1 | 14.8 | 5.86 | 6.36 | 0.27 | 0.12 | 0.19 | 0.61 | 0.69 |
+| Vel Morrath: square, midnight | Shipping, crowd Medium | 35.5 | 26.9 | 9.0 | - | - | - | - | - | 0.30 | 0.26 |
+| Vel Morrath: square, midnight | Development, crowd Medium | 31.8 | 30.1 | 16.5 | 0.02 | 5.26 | 1.37 | 0.20 | 0.19 | 0.43 | 0.33 |
+| Kethrys Spire: square, noon | Shipping, crowd Medium | 26.6 | 36.3 | 15.6 | - | - | - | - | - | 0.42 | 0.65 |
+| Kethrys Spire: square, noon | Development, crowd Medium | 21.7 | 44.3 | 31.7 | 8.09 | 8.75 | 1.99 | 0.17 | 0.15 | 0.61 | 1.15 |
+| Kethrys Spire: square, noon | Development, crowd Low | 26.2 | 36.2 | 28.5 | 6.12 | 7.32 | 1.83 | 0.18 | 0.20 | 0.55 | 0.82 |
+| Kethrys Spire: square, noon | Development, crowd High | 23.7 | 40.0 | 32.7 | 7.48 | 7.98 | 2.46 | 0.19 | 0.17 | 0.68 | 1.01 |
+| Kethrys Spire: square, noon | Development, crowd Medium, hidden: crowd | 29.2 | 32.8 | 21.5 | 5.62 | 5.26 | 0.82 | 0.17 | 0.22 | 0.39 | 0.00 |
+| Kethrys Spire: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 27.3 | 34.8 | 25.7 | 6.10 | 6.34 | 0.71 | 0.20 | 0.16 | 0.00 | 0.95 |
+| Kethrys Spire: square, noon | Development, crowd Medium, hidden: anim | 27.7 | 34.3 | 22.9 | 6.11 | 7.34 | 0.31 | 0.15 | 0.15 | 0.56 | 0.92 |
+| Kethrys Spire: square, midnight | Shipping, crowd Medium | 34.6 | 27.6 | 11.9 | - | - | - | - | - | 0.65 | 0.31 |
+| Kethrys Spire: square, midnight | Development, crowd Medium | 31.5 | 28.9 | 25.7 | 0.02 | 4.47 | 1.20 | 0.24 | 0.15 | 0.99 | 0.52 |
+| Heaven: square, noon | Shipping, crowd Medium | 30.5 | 31.4 | 8.7 | - | - | - | - | - | 0.36 | 0.34 |
+| Heaven: square, noon | Development, crowd Medium | 27.8 | 34.1 | 15.4 | 5.62 | 5.06 | 2.54 | 2.09 | 1.49 | 0.61 | 0.49 |
+| Heaven: square, noon | Development, crowd Low | 29.4 | 32.5 | 13.9 | 4.31 | 4.97 | 2.05 | 1.45 | 1.50 | 0.54 | 0.38 |
+| Heaven: square, noon | Development, crowd High | 28.1 | 33.9 | 16.3 | 5.07 | 5.37 | 2.46 | 1.43 | 1.40 | 0.56 | 0.55 |
+| Heaven: square, noon | Development, crowd Medium, hidden: crowd | 31.6 | 30.2 | 12.4 | 4.18 | 3.94 | 1.76 | 1.42 | 1.36 | 0.41 | 0.00 |
+| Heaven: square, noon | Development, crowd Medium, hidden: townsfolk, workers | 33.3 | 28.1 | 12.5 | 5.80 | 4.53 | 0.88 | 1.38 | 1.32 | 0.00 | 0.48 |
+| Heaven: square, noon | Development, crowd Medium, hidden: anim | 29.8 | 31.9 | 12.2 | 6.85 | 6.58 | 0.52 | 1.42 | 1.28 | 0.58 | 0.44 |
+| Heaven: square, noon | Development, crowd Medium, traced | 28.2 | 33.6 | 16.8 | 4.76 | 5.45 | 2.31 | 1.78 | 1.26 | 0.65 | 0.52 |
+| Heaven: square, midnight | Shipping, crowd Medium | 38.4 | 24.8 | 6.5 | - | - | - | - | - | 0.18 | 0.16 |
+| Heaven: square, midnight | Development, crowd Medium | 35.2 | 26.7 | 12.6 | 0.04 | 3.92 | 0.92 | 0.17 | 1.39 | 0.28 | 0.23 |
+
+### 1920x1080: the runs side by side
+
+#### Who costs what
+
+The squares in each run at this resolution (the runs' builds, crowd settings and what was hidden).
+
+| Place | Run | FPS | GPU ms | Game ms | shadows | base_nanite | skinning | hair_skin | translucency | townsfolk ms | crowd.step ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, noon | Shipping, crowd Medium | 29.0 | 33.1 | 12.4 | - | - | - | - | - | 0.18 | 0.69 |
+| Brokenspire: square, noon | Development, crowd Medium | 27.6 | 34.6 | 25.2 | 6.31 | 6.46 | 1.90 | 0.13 | 0.20 | 0.26 | 0.80 |
+| Brokenspire: square, midnight | Shipping, crowd Medium | 37.1 | 25.6 | 9.5 | - | - | - | - | - | 0.15 | 0.30 |
+| Brokenspire: square, midnight | Development, crowd Medium | 33.9 | 27.8 | 18.4 | 0.02 | 5.92 | 0.90 | 0.26 | 0.26 | 0.19 | 0.35 |
+| Ashenreach: square, noon | Shipping, crowd Medium | 31.2 | 30.8 | 11.9 | - | - | - | - | - | 0.24 | 0.62 |
+| Ashenreach: square, noon | Development, crowd Medium | 28.3 | 33.2 | 22.7 | 4.98 | 5.72 | 1.57 | 0.12 | 0.19 | 0.36 | 0.87 |
+| Ashenreach: square, midnight | Shipping, crowd Medium | 35.7 | 26.7 | 11.9 | - | - | - | - | - | 0.14 | 0.30 |
+| Ashenreach: square, midnight | Development, crowd Medium | 31.4 | 30.3 | 23.3 | 0.02 | 5.37 | 1.20 | 0.27 | 0.18 | 0.23 | 0.39 |
+| Graymourne: square, noon | Shipping, crowd Medium | 27.1 | 35.8 | 11.3 | - | - | - | - | - | 0.33 | 0.63 |
+| Graymourne: square, noon | Development, crowd Medium | 27.4 | 35.0 | 22.7 | 6.33 | 7.24 | 2.17 | 0.13 | 0.17 | 0.34 | 0.78 |
+| Graymourne: square, midnight | Shipping, crowd Medium | 32.2 | 30.0 | 10.7 | - | - | - | - | - | 0.27 | 0.36 |
+| Graymourne: square, midnight | Development, crowd Medium | 29.2 | 32.7 | 23.9 | 0.03 | 6.10 | 3.05 | 0.25 | 0.19 | 0.33 | 0.48 |
+| Vel Morrath: square, noon | Shipping, crowd Medium | 29.4 | 32.9 | 12.7 | - | - | - | - | - | 0.41 | 0.58 |
+| Vel Morrath: square, noon | Development, crowd Medium | 26.2 | 36.7 | 21.6 | 6.12 | 6.39 | 2.18 | 0.12 | 0.18 | 0.55 | 0.74 |
+| Vel Morrath: square, midnight | Shipping, crowd Medium | 35.3 | 27.1 | 10.0 | - | - | - | - | - | 0.28 | 0.29 |
+| Vel Morrath: square, midnight | Development, crowd Medium | 32.5 | 29.2 | 20.7 | 0.02 | 5.58 | 1.33 | 0.18 | 0.18 | 0.42 | 0.41 |
+| Kethrys Spire: square, noon | Shipping, crowd Medium | 25.6 | 37.9 | 15.5 | - | - | - | - | - | 0.42 | 0.73 |
+| Kethrys Spire: square, noon | Development, crowd Medium | 25.1 | 37.4 | 31.8 | 6.50 | 6.92 | 2.15 | 0.20 | 0.15 | 0.55 | 0.94 |
+| Kethrys Spire: square, midnight | Shipping, crowd Medium | 34.8 | 27.4 | 12.9 | - | - | - | - | - | 0.75 | 0.31 |
+| Kethrys Spire: square, midnight | Development, crowd Medium | 29.9 | 30.2 | 26.0 | 0.02 | 5.58 | 1.86 | 0.24 | 0.15 | 0.93 | 0.41 |
+| Heaven: square, noon | Shipping, crowd Medium | 30.7 | 31.4 | 10.5 | - | - | - | - | - | 0.53 | 0.37 |
+| Heaven: square, noon | Development, crowd Medium | 27.3 | 34.8 | 15.2 | 5.85 | 6.21 | 2.12 | 2.02 | 1.40 | 0.58 | 0.47 |
+| Heaven: square, midnight | Shipping, crowd Medium | 35.7 | 26.9 | 10.4 | - | - | - | - | - | 0.25 | 0.19 |
+| Heaven: square, midnight | Development, crowd Medium | 33.5 | 28.3 | 20.3 | 0.04 | 3.73 | 2.27 | 0.26 | 1.44 | 0.34 | 0.21 |
+
+## What list 25 changed (read from the two sections above)
+
+Measured 2026-12-08/09 on the same machine (RTX 3060, DLSS Ultra Performance, crowd Medium), from list 24's places replayed (`-PlacesFrom`), the Shipping and Development packages before (`builds\list25before`, main with PRs 1 and 12) and after (`builds\list25`, every PR). The before packages were cooked while the project's Content (not in git) already held list 25's animals and racks: the two differ by the code, not those assets.
+
+- **The game thread is faster, the frame is not:** the cities' squares and streets took 12.7 ms of game thread a frame before and 10.5 after in the Shipping package at 1920 x 1080 (22.1 to 20.1 in the Development package at 4K; 32.0 to 23.8 with crowd High). The GPU's frame stayed at 30 to 32 ms, so the frame rate is the GPU's: the cities' mean FPS moved 31.8 to 31.8 (Development, 4K) and 35.6 to 34.3 (Shipping, 1080p).
+- **By system** (Development, 4K, the squares and streets' mean): the townsfolk 0.51 to 0.33 ms (the significance and pooling); `gen.tick` 0.80 to 1.45 ms (the new carts, animals, wanderers and racks it now ticks); the wanderers 0.13 ms; the crowd's step unchanged (0.36 to 0.37).
+- **The GPU in the squares** (Development, 4K, ProfileGPU): skinning 2.56 to 1.79 ms with 22 % more skeletal meshes registered (589 to 718; 92 to 117 drawn) (the budget allocator and the mesh settings); shadows (3.25 / 3.27), Nanite's base pass (5.82 / 5.88) and Lumen (8.53 / 8.84) unchanged; draw calls 1669 to 1738. The draw thread rose 1 to 2 ms (7 ms with crowd High), from the meshes added.
+- **The wilds and the dungeons are unchanged** within a few per cent, except the arctic regions, tundras and volcanoes (+8 to +18 % in the Development runs) and the Shipping 4K run's slow places below.
+- **The Shipping 4K run's drops were hitches, not the code:** Brokenspire's square (-34 %, -41 %), Ashenreach's square at noon (-46 %), glacial (-44 %), the wetlands, mesas and canyons (-18 to -25 %) had the GPU's time unchanged but the draw thread doubled and p95 frames of 80 to 116 ms, at the run's minimum of 300 frames; neither the Development run nor the 1080p run showed them. Measured again alone in the same package (`perf_LIST25_after_recheck_3840x2160.txt`): Brokenspire's square 29.7 at noon (before 29.1) and 35.8 at midnight (29.7), its street 31.3 (31.5), Ashenreach's square 29.2 (28.5), glacial 26.9 (27.0) and running 28.4 (29.1), mesas 41.6 (41.5), the wetlands 33.8 (36.1).

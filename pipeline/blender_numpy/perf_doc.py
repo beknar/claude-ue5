@@ -178,21 +178,35 @@ def place(r):
     return r["name"]
 
 
-def before_rows(text):
-    """the BEFORE section's fps per (resolution, place), from its tables"""
+def before_rows(text, heading=""):
+    """the BEFORE section's fps per (resolution, place), from its tables; for "After <x>" the section "Before <x>" if the page has one
+    (the list of 2026-12-07: "After list 25" against "Before list 25", not list 16's BEFORE), its rows also keyed by the run's variant
+    (its heading's build and crowd: several runs a resolution), and only its runs' own tables read (not the threads' or the GPU's)"""
     out = {}
-    m = re.search(r"^## BEFORE[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    m = None
+    rest = re.sub(r"^(after|mid)\s+", "", heading, flags=re.I)
+    if rest != heading:
+        m = re.search(r"^## Before " + re.escape(rest) + r"[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M | re.I)
+    if not m:
+        m = re.search(r"^## BEFORE[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not m:
         return out
-    res = None
+    res, var, intable = None, "", False
     for line in m.group(1).splitlines():
-        h = re.match(r"^### (\d+x\d+)", line)
+        h = re.match(r"^### (\d+x\d+)(?: \((.*)\))?\s*$", line)
         if h:
-            res = h.group(1)
+            res, var, intable = h.group(1), h.group(2) or "", False
+            continue
+        if line.startswith("#"):
+            intable = False
+            continue
+        if line.startswith("| Place |"):
+            intable = line.startswith("| Place | FPS |")
             continue
         c = [x.strip() for x in line.strip().strip("|").split("|")]
-        if res and len(c) >= 3 and re.match(r"^[\d.]+$", c[1]):
-            out[(res, c[0])] = float(c[1])
+        if intable and res and len(c) >= 3 and re.match(r"^[\d.]+$", c[1]):
+            out.setdefault((res, c[0]), float(c[1]))
+            out[(res, var, c[0])] = float(c[1])
     return out
 
 
@@ -218,7 +232,7 @@ def section(heading, files, before):
                 continue
             ch = ""
             if after:
-                b = before.get((res, place(r)))
+                b = before.get((res, var, place(r))) if var else before.get((res, place(r)))
                 ch = f" {100.0 * (r['fps'] - b) / b:+.0f} % |" if b else " - |"
             where = f"{r['x'] / 1000:.1f}, {r['y'] / 1000:.1f}" + (f" ({r['run']:.0f} m run)" if r["kind"] == "run" else "")
             lines.append(f"| {place(r)} | {r['fps']:.1f} | {r['p95']:.1f} | {r['p99']:.1f} | {r['game']:.1f} | {r['draw']:.1f} | {r['rhi']:.1f} | {r['gpu']:.1f} | {r['frames']} | {where} | {r['biome']} |{ch}")
@@ -322,7 +336,7 @@ DLSS_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pipel
 def main():
     doc, heading, files = sys.argv[1], sys.argv[2], sys.argv[3:]
     text = open(doc, encoding="utf-8").read() if os.path.exists(doc) else "# Performance\n\nThe packaged game's frame rate in every city and every biome, measured before and after the list of 2026-11-22 ([improvements16.txt](improvements16.txt)).\n\n"
-    before = before_rows(text) if heading.upper().startswith(("AFTER", "MID")) else {}
+    before = before_rows(text, heading) if heading.upper().startswith(("AFTER", "MID")) else {}
     if heading.lower().startswith("closed structures"):
         new = closed_section(heading, files)
     elif heading.lower().startswith("dlss"):
