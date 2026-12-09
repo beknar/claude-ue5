@@ -18707,7 +18707,12 @@ def step_blink25():
     try:
         yield from in_brokenspire25(res); g = G["gen"]
         cv25("rd.Weather clear"); cv25("DisableAllScreenMessages")
-        homes = [b for b in blds() if b["kind"] == "home" and b["state"] == 0]
+        # (R25e: at 10:00 the eight homes' dark sides probed read 0.4 to 5.5 grey levels and none reached the 8 asked, so no view was taken
+        # and the step failed; the town differs every run: every standing building is a candidate (the homes first), up to sixteen are
+        # probed, and by day the brightest is taken when none reaches 8, if it reads 1.5 or more (not black); the view's brightness is
+        # recorded ("dim" when under 8))
+        bl_ = [b for b in blds() if b["state"] == 0]
+        homes = [b for b in bl_ if b["kind"] == "home"] + [b for b in bl_ if b["kind"] != "home"]
         for hour in (10.0, 22.0):
             g.set_town_hour(hour); yield from rwait(6.0)
             sn = sun23(); res["times"][str(hour)] = t = {"sun": sn}
@@ -18716,10 +18721,10 @@ def step_blink25():
             # (r25c: from 9 m straight down-sun of the home's middle every line met something nearer (a dense town): stands from 5 to 12 m, the
             # way off the sun turned up to 45 degrees either side, each outside any building, the line's first hit on this home's own walls)
             S_ = section()
-            for b in homes[:60]:
+            for b in homes:
                 c = b["c"]
-                for dd in (500.0, 700.0, 900.0, 1200.0):
-                    for turn in (0.0, 25.0, -25.0, 45.0, -45.0):
+                for dd in (500.0, 700.0, 900.0, 1200.0, 1500.0):
+                    for turn in (0.0, 25.0, -25.0, 45.0, -45.0, 70.0, -70.0):
                         a_ = math.atan2(-sdir[1], -sdir[0]) + math.radians(turn)
                         cam = V(c.x + math.cos(a_) * dd, c.y + math.sin(a_) * dd, 220.0)
                         if S_.town_building_at(cam) >= 0: why["stand in a building"] = why.get("stand in a building", 0) + 1; continue
@@ -18731,7 +18736,7 @@ def step_blink25():
                         if h[2] < 300.0: why["too near"] = why.get("too near", 0) + 1; continue
                         cands.append((cam, math.degrees(math.atan2(c.y - cam.y, c.x - cam.x)), b["i"])); break
                     if cands and cands[-1][2] == b["i"]: break
-                if len(cands) >= 8: break
+                if len(cands) >= 16: break
             t["view_search"] = why
             # (t25b: the first view found read 1.2 grey levels at 10:00, a black picture where nothing can show: each candidate is probed with a
             # short pan, and by day the first that reads 8 grey levels or more is taken (at night a dark side is dark: the brightest))
@@ -18743,10 +18748,11 @@ def step_blink25():
                 lu = pr_.get("luma", 0.0) or 0.0; probes.append({"bld": cv_[2], "luma": round(lu, 1)})
             if cands:
                 kb = max(range(len(probes)), key=lambda k: probes[k]["luma"])
-                if hour >= 20.0 or probes[kb]["luma"] >= 8.0: view = cands[kb]
+                if hour >= 20.0 or probes[kb]["luma"] >= 1.5: view = cands[kb]
             t["probes"] = probes
             if not view: t["view"] = "none found" if not cands else "every view read black"; continue
-            t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)]}
+            t["view"] = {"bld": view[2], "at": [round(view[0].x), round(view[0].y)], "luma": probes[kb]["luma"],
+                         "dim": hour < 20.0 and probes[kb]["luma"] < 8.0}
             # (w25b: two pans a mode, mode 2 left out; one mode's pans spread 1.05e-4 to 1.22e-4, as wide as any mode's change: every mode
             # three times, interleaved, mode 2 among them; a mode helps only beyond the spread (its worst pan under mode 0's best))
             # (the coordinator's after w25b: modes 5 to 9 too (shadow maps' rays, their dither, TSR's flickering, Lumen's screen traces, the
