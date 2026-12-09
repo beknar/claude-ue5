@@ -18285,7 +18285,8 @@ def step_wagon25():
     pace (rate x the clip's speed within 15 % of its speed), staying beside it; the driver on ReinsDrive while it moves, her pelvis over the
     bench's seat (13 cm, within 6) and within 15 cm of it across; no crowd member inside its box (the test's measure and the game's). Held: the
     driver on Reins, her fists within 5 cm of the clip's designed grips, the reins from her fists (3 cm) to the bits; the horses on an idle;
-    she cannot walk into its body (from either side and from behind) or into either horse (pushed 2.5 s each). rd.Wagon25 0: the ox cart
+    she cannot walk into its body (from either side and from behind) or into either horse (pushed 2.5 s each; a way stopped short by
+    something else, the crowd's members or a stand, is walked again 50 to 80 cm to one side and what stopped her recorded). rd.Wagon25 0: the ox cart
     again. A picture."""
     g = G["gen"]; res = {}; quiet(True)
     h_was = g.get_town_hour(); ok = False; conds = {}
@@ -18425,15 +18426,52 @@ def step_wagon25():
             for k, h in w.get("horses", {}).items():
                 hal, hac = w25_local(h["at"], O, yaw); s_ = 1.0 if hac > 0 else -1.0
                 tries[f"horse {k}"] = (P(hal, hac + s_ * 330), P(hal, hac), ("horse", k), h["half_w"])
+            def w25_measure(a, path, kind):
+                if kind == "across": near = min(abs(w25_local(p, O, yaw)[1]) for p in path); return near, abs(w25_local(a, O, yaw)[1]) - near
+                if kind == "along": near = -max(w25_local(p, O, yaw)[0] for p in path); return near, abs(w25_local(a, O, yaw)[0]) - near
+                hh = w["horses"][kind[1]]
+                near = min(abs(w25_local(p, hh["at"], hh["yaw"])[1]) for p in path); return near, 330.0 - near
+
+            def w25_blockers(stop, toward):
+                """what stood in her way where she stopped short: the crowd's members with a capsule within 1.2 m of her, and what a
+                trace of her capsule's width on toward the wagon meets first (R25a: from behind she stopped 2.1 m short of the bed in
+                the square's crowd, with nothing of the wagon there)"""
+                out = {"crowd": [], "trace": None}
+                try:
+                    for m in crowd24_members():
+                        if m["capsule"] >= 0 and dist2(m["at"], stop) < 120.0: out["crowd"].append({"id": m["id"], "cm": round(dist2(m["at"], stop))})
+                except Exception as e: out["crowd_error"] = str(e)
+                try:
+                    a_ = V(stop.x, stop.y, stop.z); b_ = V(toward.x, toward.y, stop.z)
+                    h = unreal.SystemLibrary.capsule_trace_single(G["w"], a_, b_, 34.0, 60.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    t = h.to_tuple() if h else None
+                    if t and t[0]:
+                        c = t[10]; ow = c.get_owner() if c else None
+                        mesh = c.get_editor_property("static_mesh").get_name() if isinstance(c, unreal.StaticMeshComponent) and c.get_editor_property("static_mesh") else (c.get_class().get_name() if c else "-")
+                        out["trace"] = {"cm": round(dist2(t[4], stop)), "what": mesh, "owner": ow.get_name() if ow else "-"}
+                except Exception as e: out["trace_error"] = str(e)
+                return out
+
             for name, (a, b, kind, edge) in tries.items():
-                path = yield from w25_push(a, b)
-                if not path: pushes[name] = {"error": "no path"}; continue
-                if kind == "across": near = min(abs(w25_local(p, O, yaw)[1]) for p in path); travel = abs(w25_local(a, O, yaw)[1]) - near
-                elif kind == "along": near = -max(w25_local(p, O, yaw)[0] for p in path); travel = near * 0 + (abs(w25_local(a, O, yaw)[0]) - near)
-                else:
-                    hh = w["horses"][kind[1]]
-                    near = min(abs(w25_local(p, hh["at"], hh["yaw"])[1]) for p in path); travel = 330.0 - near
-                pushes[name] = {"nearest_cm": round(near), "edge_cm": round(edge), "walked_cm": round(travel)}
+                # her way into it is walked again a little to one side when something other than it stops her short (a member of the
+                # square's crowd, a stand): she must stop outside it every time, and reach it on one way at least
+                d_ = V(b.x - a.x, b.y - a.y, 0); n_ = math.hypot(d_.x, d_.y) or 1.0; sd = V(-d_.y / n_, d_.x / n_, 0)
+                side = 60.0 if kind == "along" else 80.0 if kind == "across" else 50.0
+                best = None; near_min = None; ways = []
+                for k_, off in enumerate((0.0, side, -side)):
+                    a2 = V(a.x + sd.x * off, a.y + sd.y * off, a.z); b2 = V(b.x + sd.x * off, b.y + sd.y * off, b.z)
+                    path = yield from w25_push(a2, b2)
+                    if not path: ways.append({"off_cm": off, "error": "no path"}); continue
+                    near, travel = w25_measure(a2, path, kind)
+                    way = {"off_cm": off, "nearest_cm": round(near), "walked_cm": round(travel)}
+                    near_min = near if near_min is None else min(near_min, near)
+                    if best is None or travel > best: best = travel
+                    if travel < 120: way["blocked_by"] = w25_blockers(path[-1], b2)
+                    ways.append(way)
+                    if travel >= 120: break
+                if best is None: pushes[name] = {"error": "no path", "ways": ways}; continue
+                pushes[name] = {"nearest_cm": round(near_min), "edge_cm": round(edge), "walked_cm": round(best)}
+                if len(ways) > 1: pushes[name]["ways"] = ways
         res["pushes"] = pushes
         for name, p_ in pushes.items():
             conds[f"she stops outside it: {name}"] = "nearest_cm" in p_ and p_["nearest_cm"] >= p_["edge_cm"] + 10
