@@ -147,6 +147,12 @@ The list of 2026-12-05, PR 3 (964, RD/RDList24c.cpp):
            GUARD on her status line; both palms within 4 cm of the drawn sword's hilt line (the bones against the weapon's
            component and 854's frame), the blade between her and the foe; let go, no guard. The Warlock the same for the share
            and her held clip (BlockClip2H); rd.Block2H24 0: no guard. Pictures
+The list of 2026-12-07, PR 12 (968 menu, RD/RDHeroMenu20.cpp; -lv mistward_castle_select):
+  menu25   the hero menu's sounds and music: the music playing, looping, not muted; each move of the selection (D, A, the Next button,
+           ] for the autoplay's length, the Menu's cursor by S) one move recorded and one click started; a key held 1.5 s one; the Menu
+           opened a confirm; the device's output recorded (Saved/BouncedWavFiles/Menu25/<tag>): the music alone, the clicks with the music
+           paused, and nothing: the music 10 dB or more over nothing, each click's tenth-second 15 dB or more over nothing and as many
+           bursts as clicks; the music faded out by fade_menu_music25 (START's) and started again. A "failed" list says what did not hold
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -11096,6 +11102,235 @@ def step_block24():
 
 
 STEPS["block24"] = step_block24
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 12
+def menu25_windows(path, win=0.1):
+    """the recording's level in windows (dB of each window's RMS, all channels), as 884's sound24_windows"""
+    import wave, array
+    w_ = wave.open(path, "rb"); ch = w_.getnchannels(); sr = w_.getframerate(); data = array.array("h", w_.readframes(w_.getnframes())); w_.close()
+    n = int(sr * win) * ch; out = []
+    for i in range(0, len(data) - n, n):
+        s = 0.0
+        for v in data[i:i + n]: s += float(v) * v
+        out.append(round(20 * math.log10(max(math.sqrt(s / n) / 32768.0, 1e-6)), 1))
+    return out
+
+
+def step_menu25():
+    """(play in mistward_castle_select: 868_mistward_test.ps1 menu25 <tag> -lv mistward_castle_select) the list of 2026-12-07's "switching
+    from option to option should have some kind of sound. there should also be some kind of music playing": see the docstring's menu25"""
+    w = G["w"]; s = (GS.get_all_actors_of_class(w, unreal.RDHeroSelect) or [None])[0]
+    assert s, "open mistward_castle_select for the menu25 step"
+    s.set_editor_property("stay_on_confirm", True); yield from rwait(2.5)          # (the music's fade in: 2 s)
+    h = s.get_menu_host20()
+    res = {"move_sound": str(s.get_editor_property("menu_move_sound").get_name()) if s.get_editor_property("menu_move_sound") else None,
+           "confirm_sound": str(s.get_editor_property("menu_confirm_sound").get_name()) if s.get_editor_property("menu_confirm_sound") else None,
+           "menu_music": str(s.get_editor_property("menu_music").get_name()) if s.get_editor_property("menu_music") else None}
+    failed = []
+    def music():
+        p_ = str(s.get_menu_music25()).split("|")
+        return {"playing": p_[0] == "1", "sound": p_[1], "multiplier": float(p_[2]), "looping": p_[3] == "1", "fading": p_[4] == "1"}
+    def counts(): return (s.menu_moves25, s.menu_moves_played25, s.menu_confirms_played25)
+    def tap(k_, hold=0.1, after=0.45):
+        why = str(s.slate_key(key(k_), True)); yield from rwait(hold)
+        why = why or str(s.slate_key(key(k_), False)); yield from rwait(after)
+        return why
+    def buttons(): return {str(l).split("|")[0]: tuple(float(v) for v in str(l).split("|")[1:5]) for l in s.get_buttons()}
+    def click(name):
+        b = buttons().get(name)
+        if not b: return f"no button {name}"
+        why = str(s.slate_mouse_move(mid(b))); yield from rwait(0.15)
+        why = why or str(s.slate_mouse_button(mid(b), key("LeftMouseButton"), True)); yield from rwait(0.1)
+        why = why or str(s.slate_mouse_button(mid(b), key("LeftMouseButton"), False)); yield from rwait(0.45)
+        return why
+    if not res["move_sound"]: failed.append("no MenuMoveSound on the menu (968 menu not run)")
+    if not res["confirm_sound"]: failed.append("no MenuConfirmSound on the menu (968 menu not run)")
+    # ---- the music
+    res["music"] = music()
+    res["user_volumes"] = [round(h.get_user_volume(i_), 2) for i_ in range(4)] if h else None
+    if not res["music"]["playing"]: failed.append("the menu's music is not playing")
+    if not res["music"]["looping"]: failed.append("the menu's music does not loop")
+    if res["music"]["multiplier"] <= 0.001: failed.append(f"the menu's music is muted by the saved volumes {res['user_volumes']}")
+    # ---- the heroes: D, D, A (a move each, a click each, the click heard at once)
+    i0 = s.get_index(); c0 = counts(); steps = []
+    for k_ in ("D", "D", "A"):
+        p0 = s.menu_moves_played25
+        why = str(s.slate_key(key(k_), True)); t0 = time.time(); heard = False
+        # (the click's component playing in any frame of the 0.3 s after the key: the click lasts 0.12 s, a frame here up to 0.1)
+        while time.time() - t0 < 0.3 and not heard:
+            yield
+            heard = s.menu_moves_played25 > p0 and bool(s.is_menu_sound_playing25())
+        why = why or str(s.slate_key(key(k_), False)); yield from rwait(0.45)
+        steps.append({"key": k_, "why": why, "index": s.get_index(), "heard_playing": heard, "last": str(s.last_menu_sound25)})
+    c1 = counts()
+    res["heroes"] = {"from": i0, "steps": steps, "moves": c1[0] - c0[0], "played": c1[1] - c0[1]}
+    if any(st_["why"] for st_ in steps): failed.append("a hero key was refused: " + "; ".join(st_["why"] for st_ in steps if st_["why"]))
+    if res["heroes"]["moves"] != 3 or res["heroes"]["played"] != 3: failed.append(f"three hero moves gave {res['heroes']['moves']} moves and {res['heroes']['played']} clicks")
+    if not all(st_["heard_playing"] for st_ in steps): failed.append("a hero move's click was not seen playing within 0.3 s of the key")
+    if not all(st_["last"].startswith("move|") for st_ in steps): failed.append("a hero move's last sound was not the move's")
+    # ---- a key held 1.5 s: one move, one click
+    c0 = counts(); i0 = s.get_index()
+    why = str(s.slate_key(key("D"), True)); yield from rwait(1.5); why = why or str(s.slate_key(key("D"), False)); yield from rwait(0.4)
+    c1 = counts()
+    res["held"] = {"why": why, "moves": c1[0] - c0[0], "played": c1[1] - c0[1], "index_moved": (s.get_index() - i0) % max(len(s.get_editor_property("heroes")), 1)}
+    if res["held"]["moves"] != 1 or res["held"]["played"] != 1: failed.append(f"D held 1.5 s gave {res['held']['moves']} moves and {res['held']['played']} clicks (want 1)")
+    # ---- the pointer: Next clicked; the autoplay's length (])
+    c0 = counts()
+    why = yield from click("Next")
+    c1 = counts(); res["next_button"] = {"why": why, "moves": c1[0] - c0[0], "played": c1[1] - c0[1]}
+    if why or res["next_button"]["played"] != 1: failed.append(f"Next clicked: {why or ''} {res['next_button']['played']} clicks")
+    if s.get_editor_property("autoplay_button"):
+        c0 = counts(); a0 = s.autoplay_choice
+        why = yield from tap("RightBracket")
+        c1 = counts(); res["autoplay_length"] = {"why": why, "choice": [a0, s.autoplay_choice], "played": c1[1] - c0[1]}
+        if why or res["autoplay_length"]["played"] != 1 or a0 == s.autoplay_choice: failed.append(f"] for the autoplay's length: {res['autoplay_length']}")
+        yield from tap("LeftBracket")
+    # ---- the Menu: M opens it (a confirm), S twice (two moves), S held (one), Escape shuts it
+    if h:
+        c0 = counts()
+        why = yield from tap("M", 0.08, 0.5)
+        c1 = counts(); res["menu_open"] = {"why": why, "open": h.is_menu_open(), "confirms": c1[2] - c0[2], "last": str(s.last_menu_sound25)}
+        if not h.is_menu_open() or res["menu_open"]["confirms"] != 1: failed.append(f"M: the Menu open {h.is_menu_open()}, {res['menu_open']['confirms']} confirms")
+        c0 = counts(); cur0 = h.get_menu_cursor()
+        for k_ in ("S", "S"): yield from tap(k_, 0.08, 0.35)
+        c1 = counts(); res["menu_cursor"] = {"cursor": [cur0, h.get_menu_cursor()], "moves": c1[0] - c0[0], "played": c1[1] - c0[1]}
+        if res["menu_cursor"]["played"] != 2 or cur0 == h.get_menu_cursor(): failed.append(f"S twice in the Menu: {res['menu_cursor']}")
+        c0 = counts()
+        s.slate_key(key("S"), True); yield from rwait(1.2); s.slate_key(key("S"), False); yield from rwait(0.4)
+        c1 = counts(); res["menu_held"] = {"moves": c1[0] - c0[0], "played": c1[1] - c0[1]}
+        if res["menu_held"]["played"] != 1: failed.append(f"S held 1.2 s in the Menu gave {res['menu_held']['played']} clicks (want 1)")
+        for _ in range(3):
+            if not h.is_menu_open(): break
+            yield from tap("Escape", 0.08, 0.35)
+        res["menu_shut"] = not h.is_menu_open()
+        if h.is_menu_open(): h.set_menu_open(False)
+    else: failed.append("no Menu host on the screen")
+    # ---- the device's output: the music alone, the clicks with the music paused, nothing (other loops paused: list 24's sound24)
+    lms = unreal.find_object(None, "/Script/UnrealEd.Default__LevelEditorMiscSettings"); bg0 = lms.get_editor_property("bAllowBackgroundAudio")
+    out_rel = f"Menu25/{TAG}"
+    out = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "BouncedWavFiles", "Menu25", TAG); os.makedirs(out, exist_ok=True)
+    keep = None
+    def rec(name, sec, clicks=0):
+        h.start_recording_output(sec + 0.5); t0 = time.time(); done = 0
+        while time.time() - t0 < sec:
+            yield from rwait(0.05)
+            if done < clicks and time.time() - t0 >= 0.5 + done * 0.7:
+                c_ = counts(); s.step(1 if done % 2 == 0 else -1); done += 1
+                if counts()[1] == c_[1]: failed.append(f"{name}: a step played no click")
+        h.stop_recording_output(out_rel, name); yield from rwait(0.8)
+        p_ = os.path.join(out, name + ".wav"); t0 = time.time()
+        while time.time() - t0 < 8.0:
+            try:
+                with open(p_, "rb"): return menu25_windows(p_)
+            except OSError: yield
+        failed.append(f"no recording {p_}"); return []
+    if h:
+        try:
+            lms.set_editor_property("bAllowBackgroundAudio", True); unreal.RDDungeonGenerator.set_unfocused_volume(1.0)
+            yield from rwait(0.5)
+            w_music = yield from rec("music", 3.0)
+            # (the quiet loop that keeps the submix processed (sound24's): the music itself at 1 %, in both of the next readings)
+            ms = s.get_editor_property("menu_music")
+            if ms: keep = GS.spawn_sound2d(G["w"], ms, 0.01, 1.0, 0.0, None, False, False)
+            res["hushed"] = h.hush_other_sounds24(True, keep); yield from rwait(0.6)
+            res["playing_while_hushed"] = [str(x_) for x_ in h.get_playing_sounds24() if not str(x_).endswith("|1")][:8]
+            w_clicks = yield from rec("clicks", 3.6, 4)
+            w_none = yield from rec("none", 3.0)
+        finally:
+            h.hush_other_sounds24(False, None)
+            if keep: keep.stop()
+            lms.set_editor_property("bAllowBackgroundAudio", bg0)
+        med = lambda xs: sorted(xs)[len(xs) // 2] if xs else -120.0
+        base = med(w_none)
+        # (a click is 0.1 s: a burst is a run of tenth-seconds 15 dB over nothing)
+        loud = [v_ > base + 15.0 for v_ in w_clicks]
+        bursts = sum(1 for i_, v_ in enumerate(loud) if v_ and (i_ == 0 or not loud[i_ - 1]))
+        res["recorded"] = {"out": out, "music_db": med(w_music), "none_db": base, "clicks_max_db": max(w_clicks) if w_clicks else None,
+                           "click_bursts": bursts, "music_over_none_db": round(med(w_music) - base, 1),
+                           "clicks_over_none_db": round((max(w_clicks) if w_clicks else -120.0) - base, 1)}
+        if res["recorded"]["music_over_none_db"] < 10.0: failed.append(f"the music recorded only {res['recorded']['music_over_none_db']} dB over nothing")
+        if res["recorded"]["clicks_over_none_db"] < 15.0: failed.append(f"the clicks recorded only {res['recorded']['clicks_over_none_db']} dB over nothing")
+        if bursts != 4: failed.append(f"{bursts} click bursts recorded for 4 clicks")
+    # ---- START's fade: the music faded out over 0.8 s, then started again
+    s.fade_menu_music25(0.8); yield from rwait(0.3); mid_ = music(); yield from rwait(1.4); after = music()
+    s.start_menu_music25(); yield from rwait(0.6); again = music()
+    res["fade"] = {"during": mid_, "after": after, "again": again}
+    if not mid_["fading"] or after["playing"] or not again["playing"]: failed.append(f"the fade: during {mid_}, after {after}, again {again}")
+    # ---- START (stays: the test): a confirm
+    c0 = counts()
+    why = yield from click("Start")
+    c1 = counts(); res["start"] = {"why": why, "opened": str(s.opened), "confirms": c1[2] - c0[2], "last": str(s.last_menu_sound25)}
+    if res["start"]["confirms"] != 1: failed.append(f"START gave {res['start']['confirms']} confirms")
+    res["failed"] = failed
+    step_result("menu25", not failed, **res)
+
+
+STEPS["menu25"] = step_menu25
+
+
+def step_roomnames25():
+    """the list of 2026-12-07 (PR 11): "when you reveal the Tier 2 dungeon, all of the new revealed dungeon rooms have their names on them. they
+    should not". The castle restarted; three rooms of the start set walked into; tier 2 opened by its share (the start set cleared but three) and
+    the tier-2 set east built while she stands in the great hall: no room named on the maps that she has not been in (GetRoomNames25: discovered,
+    visited, named), tier 2's set's rooms none named; the big map open: its labels (the HUD's RoomLabels) no more than the rooms named; with
+    rd.RoomNames25 0 (the old rule) the rooms discovered without her visit are named (the fault's measure); she walks into a room of tier 2's
+    set: that one named"""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    def names(sx=None):
+        out = []
+        for l in (str(x) for x in G["gen"].get_room_names25()):
+            p = l.split("|")
+            if sx is None or (int(p[0]), int(p[1])) == sx: out.append({"set": (int(p[0]), int(p[1])), "rect": int(p[2]), "kind": p[3], "disc": p[5] == "1", "visited": p[6] == "1", "named": p[7] == "1"})
+        return out
+    try:
+        yield from visit_rooms24()
+        res["visited_start"] = sum(1 for n in names((0, 0)) if n["visited"])
+        g.debug_clear_section(I2(0, 0), 3, g.get_start_room_center()); yield from wait(1.5)
+        res["tier2_by_share"] = g.is_tier_open(2)
+        if not res["tier2_by_share"]: g.debug_open_tiers(2, True); yield from wait(1.0)
+        put(g.get_start_room_center(), 0.0); yield from wait(0.5)
+        if not g.is_section_generated(I2(1, 0)): g.generate_section_now(I2(1, 0))
+        yield from built(I2(1, 0)); yield from wait(1.5)
+        N1 = names((1, 0))
+        res["tier2_set"] = {"rooms": len(N1), "discovered": sum(1 for n in N1 if n["disc"]), "visited": sum(1 for n in N1 if n["visited"]), "named": sum(1 for n in N1 if n["named"])}
+        allN = names()
+        res["named_not_visited"] = [f"{n['set']}#{n['rect']}" for n in allN if n["named"] and not n["visited"]]
+        res["discovered_not_visited"] = [f"{n['set']}#{n['rect']}" for n in allN if n["disc"] and not n["visited"]][:20]
+        res["named_total"] = sum(1 for n in allN if n["named"])
+        g.set_map_open(True); yield from rwait(0.8)
+        hud = G["pc"].get_hud(); res["map_labels"] = list(hud.get_room_labels()) if hud else None
+        g.set_map_open(False); yield from rwait(0.3)
+        cvar24("rd.RoomNames25", 0); res["old_rule_named_not_visited"] = sum(1 for n in names() if n["named"] and not n["visited"]); cvar24("rd.RoomNames25", 1)
+        # (into a room of tier 2's set: named once she is in it)
+        S1 = g.get_section(I2(1, 0))
+        # (r25d: the first room with free tiles was a Junction (a hallway to the maps: never named), and a shaped room's middle can lie off its
+        # own tiles: a room the maps name, stood on one of its free tiles)
+        rooms_ = {n["rect"] for n in N1}
+        ri = next((r for r in range(S1.get_num_rooms()) if r in rooms_ and len(S1.get_room_free_tiles(r)) >= 6), None) if S1 else None
+        res["walked_room"] = ri
+        if ri is not None:
+            put(list(S1.get_room_free_tiles(ri))[0], 0.0); yield from wait(1.0)
+            me = next((n for n in names((1, 0)) if n["rect"] == ri), None)
+            res["walked_rect"] = me
+            res["walked_in_named"] = bool(me and me["visited"] and me["named"])
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cvar24("rd.RoomNames25", 1); quiet(False)
+        try: G["gen"].set_map_open(False)
+        except Exception: pass
+    res["fault_shown"] = res.get("old_rule_named_not_visited", 0) > 0 or "NOT SHOWN: no room discovered without her visit"
+    conds = {"no_error": "error" not in res, "visited_start": res.get("visited_start", 0) >= 3, "tier2_set_built": (res.get("tier2_set") or {}).get("rooms", 0) > 0,
+             "tier2_set_unnamed": (res.get("tier2_set") or {}).get("named", 1) == 0, "named_only_visited": not res.get("named_not_visited"),
+             "labels_within_named": res.get("map_labels") is not None and len(res["map_labels"]) <= res.get("named_total", 0),
+             "walked_in_named": bool(res.get("walked_in_named"))}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("roomnames25", not res["failed"], **res)
+
+
+STEPS["roomnames25"] = step_roomnames25
 
 
 def run():

@@ -10,6 +10,8 @@
 #include "RD/RDCrowd24.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
+#include "RD/RDList25b.h"
+#include "RD/RDList25d.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -23,6 +25,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "RD/RDList25a.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
 
 namespace
@@ -113,6 +116,11 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	int32 Li = 0;
 	for (int32 K = 0; K < Looks.Num(); ++K) { Pick -= Weights[K]; if (Pick <= 0.f) { Li = K; break; } Li = K; }
 	M.Look = G->CrowdLooks24.IsValidIndex(ForceLook) ? ForceLook : Looks[Li];
+	// (the list of 2026-12-07: a look cut at its neck that found no head (RDList25i.cpp's FixHeads25) is passed for the next of the city's)
+	// (asked for by a passer, a child or a test too: none of them is drawn without a head)
+	if (G->IsHeadlessLook25(M.Look))
+		for (int32 K = 1; K <= Looks.Num(); ++K) if (!G->IsHeadlessLook25(Looks[(Li + K) % Looks.Num()])) { M.Look = Looks[(Li + K) % Looks.Num()]; break; }
+	if (G->IsHeadlessLook25(M.Look)) { ++Made; return -1; }
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
 	if (!L.Mesh) { ++Made; return -1; }
 	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another; PR 7: where asked)
@@ -139,8 +147,9 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	const FVector Mid = PFree.Num() > 0 ? PFree[PFree.Num() / 2] : M.Pos + FVector(100, 0, 0);
 	M.Yaw = RDC24Yaw(Mid - M.Pos) + (Rand01(M, 0x21u) - 0.5f) * 60.f;
 	M.FaceYaw = M.Yaw;
-	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes)
-	USkeletalMeshComponent* B = NewObject<USkeletalMeshComponent>(this);
+	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes. The list of 2026-12-07, PR 2: a budgeted body
+	// (RDList25b.cpp), its parts on its bounds)
+	USkeletalMeshComponent* B = RDNewNpcBody25(this);
 	B->SetSkeletalMeshAsset(L.Mesh);
 	B->SetupAttachment(RootComponent);
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -156,7 +165,7 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	for (USkeletalMesh* P : L.Parts)
 	{
 		if (!P) { M.Parts.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(B);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -166,6 +175,7 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 		C->SetLeaderPoseComponent(B);
 		M.Parts.Add(C);
 	}
+	RDSetupNpc25(B, ERDNpc25::Crowd);
 	RestoreLook(M);
 	M.ClipSpeed = FMath::Max(L.WalkClipSpeed, 10.f) * FMath::Max(L.Scale, 0.3f);
 	M.Speed = M.ClipSpeed * FMath::Lerp(0.85f, 1.1f, Rand01(M, 0x22u));
@@ -414,6 +424,7 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 // ------------------------------------------------------------------------------------------------ a frame
 void ARDCrowd24::Step(float Dt)
 {
+	RD_SYS25(CrowdStep);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	++Steps;
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
@@ -461,6 +472,7 @@ void ARDCrowd24::Step(float Dt)
 		if (M.Kind != 0) ShopPlace24(M, Dt);          // (PR 7: the horse, the trolley, the rope, the line over its head; a fade at its way's end)
 	}
 	if (!bDormant) ShopTick24(Dt, Now);          // (PR 7: the carts)
+	RDL25dSolids(this);          // (the list of 2026-12-07, PR 4: the carts, their animals and the led horses solid to her where they now stand)
 	PassClock -= Dt;
 	if (PassClock <= 0.f) { PassClock = 0.2f; const double P0 = FPlatformTime::Seconds(); Pass(Now); PassMs = (FPlatformTime::Seconds() - P0) * 1000.0; }
 	BandClock -= Dt;
@@ -472,6 +484,7 @@ void ARDCrowd24::Step(float Dt)
 // ------------------------------------------------------------------------------------------------ the decisions (five times a second)
 void ARDCrowd24::Pass(float Now)
 {
+	RD_SYS25(CrowdPass);
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
 	++Passes;
@@ -602,7 +615,9 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 		if (!C) return;
 		C->SetForcedLOD(Forced);
 		C->SetComponentTickEnabled(bTick);
-		if (bOwnAnim) { C->bPauseAnims = !bTick; C->SetComponentTickInterval(Rate); }
+		// (the list of 2026-12-07, PR 2: a body the budget drives keeps no tick interval of its own: the allocator slows it by its distance
+		// (RDList25b.cpp), and an interval under it would lose the time of the frames it was queued for)
+		if (bOwnAnim) { C->bPauseAnims = !bTick; C->SetComponentTickInterval(RDNpcBudgeted25(C) ? 0.f : Rate); }
 	};
 	Set(M.Body, true);
 	for (USkeletalMeshComponent* P : M.Parts) Set(P, false);
@@ -610,6 +625,7 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 
 void ARDCrowd24::BandPass(float Now)
 {
+	RD_SYS25(CrowdBand);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!G || !S || !PC || !PC->PlayerCameraManager) return;

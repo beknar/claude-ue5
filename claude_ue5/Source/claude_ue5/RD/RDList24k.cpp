@@ -646,7 +646,7 @@ bool ARDCrowd24::OnCartWay24(const FVector& Q) const
 	// does not go there)
 	for (const FRDShopCart24& C : Carts24)
 	{
-		if (C.bDone || !C.Cart) continue;
+		if (C.bDone || (!C.Cart && !C.bWagon25)) continue;
 		const FVector D = Q - C.Pos; const FVector Rt(-C.Dir.Y, C.Dir.X, 0.f);
 		const float Al = D.X * C.Dir.X + D.Y * C.Dir.Y, Ac = D.X * Rt.X + D.Y * Rt.Y;
 		if (Al > -C.HalfL - 75.f && Al < C.Front + C.AnimalHalf + 75.f && FMath::Abs(Ac) < C.HalfW + 75.f) return true;

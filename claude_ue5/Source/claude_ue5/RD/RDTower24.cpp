@@ -194,7 +194,12 @@ void ARDDungeonGenerator::CaptureTowerViews24(int32 BI)
 	const float Height = FMath::Max(HeavenTowerHeight24(S, BI), 900.f);
 	const float Z0 = S->GetActorLocation().Z;
 	GI->TowerViews24.SetNum(3); GI->TowerViewFloors24.SetNum(3); GI->TowerViewAt24.SetNum(3);
-	const float Shares[3] = { 0.12f, 0.5f, 0.88f };
+	// (the list of 2026-12-07, PR 8: "the lobby looks one floor above the street from inside": the lowest picture stood for 12 % of the floors,
+	// rounded: in a tower of 6 floors or more that is floor 1, and the lobby took it (the nearest picture). The lowest is the lobby's own now,
+	// its eye over the tower's own ground (rd.TowerLobby25))
+	extern bool RDTowerLobby25On();
+	const bool bLobby25 = RDTowerLobby25On();
+	const float Shares[3] = { bLobby25 ? 0.f : 0.12f, 0.5f, 0.88f };
 	const FVector Ctr = S->TownBldPoint24(B, 0.f, 0.f, 0.f);
 	(void)Height;
 	// (the clouds hidden for the capture: their render-target mode drew them over near things without their depth in a cube)
@@ -211,7 +216,7 @@ void ARDDungeonGenerator::CaptureTowerViews24(int32 BI)
 		const int32 Fk = FMath::Clamp(FMath::RoundToInt(Shares[K] * (Floors - 1)), 0, Floors - 1);
 		// (PR 7's review: the level's storey is its design's (this is brokenspire's generator: its TowerStoreyH24 is the old 350))
 		const FRDTowerDesign22* Dg = RDTowerDesignOf22(RDTowerDesign22(B.Seed));
-		const float Z = Z0 + 160.f + Fk * (Dg ? Dg->Storey : TowerStoreyH24);
+		const float Z = (bLobby25 ? Ctr.Z + 4.f : Z0) + 160.f + Fk * (Dg ? Dg->Storey : TowerStoreyH24);
 		Cap->SetWorldLocation(FVector(Ctr.X, Ctr.Y, Z));
 		GI->TowerViewAt24[K] = FVector(Ctr.X, Ctr.Y, Z);
 		// (twice: the first capture drew the tower's pieces where they stood before they were moved (the GPU's copy of the instances is
@@ -677,6 +682,12 @@ bool ARDDungeonGenerator::TowerPiece24(FName Name, const FVector& At, float Yaw,
 	if (!C) return false;
 	C->AddInstance(P->Adjust * FTransform(FRotator(0.f, Yaw, 0.f), At, FVector(Sxy)), true);
 	++TowerProps24;
+	// (the list of 2026-12-07, PR 8: a chair's seat kept for the people by day (RDList25f.cpp))
+	if (TowerFurnRoom25 >= 0 && (Name == FName(TEXT("Tower.OfficeChair")) || Name == FName(TEXT("Tower.Chair"))))
+	{
+		FTowerSeat25 St; St.Floor = FMath::RoundToInt(At.Z / FMath::Max(TowerStoreyH24, 1.f)); St.Room = TowerFurnRoom25; St.At = At; St.Yaw = Yaw;
+		TowerSeats25.Add(St);
+	}
 	return true;
 }
 
@@ -694,6 +705,11 @@ void ARDDungeonGenerator::BuildTower24()
 	TowerLobbyRaw22.Reset(); TowerBoxRaw22.Reset(); TowerBoxStep22.Reset(); TowerBoxGrid22.Reset();
 	TowerKeep24.Reset(); TowerRacks24.Reset();          // (the list of 2026-12-05, PR 5)
 	PlanTower24();
+	// (the list of 2026-12-07, PR 8: "from the first floor up, walls and ceilings look untextured and colourless": the pack's materials are laid
+	// by their UVs, and every box here is the engine's cube stretched over a cell or a wall, so one repeat of their texture covered a whole
+	// 1.5 m cell or 3.5 m wall and read as a flat colour. List 23's surfaces are laid by the world's position (RDList25f.cpp, rd.TowerSurf25))
+	TowerSeats25.Reset(); TowerLines25.Reset();
+	TowerSurfSwap25(true);
 	const int32 N = TowerCells24, Nf = TowerFloorsNow24;
 	const float C = TowerCellSize24, H = TowerStoreyH24, W = N * C, Hw = W * 0.5f;
 	const int32 C0 = N / 2 - 2, C1 = N / 2 + 1;
@@ -738,7 +754,7 @@ void ARDDungeonGenerator::BuildTower24()
 				if (K > 0 && !(bShaft && !bRoof) && !(K < Nf && InStairOpen(I, J)))
 				{
 					TowerBox24(P + FVector(-C * 0.5f, -C * 0.5f, -30.f), P + FVector(C * 0.5f, C * 0.5f, -26.f), TowerCeilMat24, false);
-					if ((I + J) % 2 == 0 && RoomOf(K - 1, I, J) != -2) TowerPiece24(TEXT("Tower.CeilingLight"), P + FVector(0, 0, -38.f), 0.f, false);
+					if ((I + J) % 2 == 0 && RoomOf(K - 1, I, J) != -2) TowerCeilLamp25(P);          // (the list of 2026-12-07, PR 8: under the ceiling's face, RDList25f.cpp)
 				}
 			}
 		if (bRoof) break;
@@ -767,6 +783,10 @@ void ARDDungeonGenerator::BuildTower24()
 		{
 			const FVector Dm = TowerCell24(N * 0.5f - 0.5f, 0.f, 0.f);
 			TowerExit24 = FVector(Dm.X, -Hw, 0.f);
+			// (the list of 2026-12-07, PR 8: "an exit sign over the lobby's way out": the pack's sign stood against the doors' glass; a lit EXIT
+			// hung from the lobby's ceiling over the doors takes its place where 972 made it (TowerSigns25))
+			extern bool RDTowerSigns25On();
+			if (!RDTowerSigns25On() || !TowerPieces24.Contains(FName(TEXT("Tower.Sign25_EXIT"))))
 			TowerPiece24(TEXT("Tower.ExitSign"), FVector(Dm.X, -Hw + 14.f, 260.f), 90.f, false);
 		}
 		// ---- the walls between rooms, the corridor and the core: on every cell edge between two kinds of space
@@ -872,6 +892,7 @@ void ARDDungeonGenerator::BuildTower24()
 			TowerBox24(FVector(Xm - 6.f, Yb - C, Z), FVector(Xm + 6.f, Ya, Z + 105.f), TowerMetalMat24, true);
 		}
 	}
+	TowerSurfSwap25(false);          // (the list of 2026-12-07, PR 8: the slots given back)
 	// ---- the rooms furnished
 	for (int32 Ri = 0; Ri < TowerRooms24.Num(); ++Ri) FurnishTower24(Ri);
 	// ---- the lifts: A at the north shaft stopping at every floor, B at the south one between the lobby and the top
@@ -997,6 +1018,7 @@ void ARDDungeonGenerator::BuildTower24()
 	}
 	for (const FString& S : TowerStairs24) TowerLines24.Add(S);
 	TowerStairs24.Reset();
+	TowerAfterBuild25();          // (the list of 2026-12-07, PR 8: the lights tamed, the doors, signs and people; RDList25f.cpp)
 	UE_LOG(LogRDTower24, Log, TEXT("RDTOWER24 built %s: %d floors, %d rooms, %d boxes, %d props in %d components, %.0f ms%s"), *TowerNameNow24, Nf, TowerRooms24.Num(),
 		TowerBoxes24, TowerProps24, TowerIsms24.Num(), (FPlatformTime::Seconds() - T0) * 1000.0, TowerMissing24.Num() ? *FString::Printf(TEXT(" (missing pieces: %d)"), TowerMissing24.Num()) : TEXT(""));
 	for (const FName& Mn : TowerMissing24) UE_LOG(LogRDTower24, Warning, TEXT("RDTOWER24 no piece %s"), *Mn.ToString());
@@ -1010,6 +1032,8 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 	const float Z = Rm.Floor * H;
 	FRandomStream R((TowerSeedNow24 * 131) ^ (Ri * 977 + 3));
 	const int32 Before = TowerProps24;
+	TowerFurnRoom25 = Ri;          // (the list of 2026-12-07, PR 8: its chairs' seats kept for the people)
+	ON_SCOPE_EXIT { TowerFurnRoom25 = -1; };
 	const FVector Lo = TowerCell24(Rm.Min.X - 0.5f, Rm.Min.Y - 0.5f, Z), Hi = TowerCell24(Rm.Max.X + 0.5f, Rm.Max.Y + 0.5f, Z);
 	const float Lx = Hi.X - Lo.X, Ly = Hi.Y - Lo.Y;
 	const bool bLong = Lx >= Ly;          // (the room's long way)
@@ -1081,6 +1105,10 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 	}
 	case T24_Office: case T24_Exec:
 	{
+		// (the list of 2026-12-07, PR 8: "empty offices": the one desk of a small office stood at its middle, near its doorway, and was skipped,
+		// and its storage fell on the doorway's side; each office searched for a desk with its chair, and storage against a wall (RDList25f.cpp))
+		extern bool RDTowerOffice25On();
+		if (RDTowerOffice25On()) { FurnishOffice25(Ri, DoorSpots23); break; }
 		// (a desk a 3 m by 3 m of room, the chair behind it, the screen and computer on it; shelving and drawers against the walls; a
 		// plant in a corner)
 		const int32 Desks = FMath::Max(1, FMath::RoundToInt(Lx * Ly / (Rm.Kind == T24_Exec ? 2000000.f : 1100000.f)));
@@ -1118,6 +1146,7 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 		const float AisleSide = bAlongX ? (DoorOut.Y > 0 ? 1.f : -1.f) : (DoorOut.X > 0 ? 1.f : -1.f);          // (the corridor's side)
 		const int32 Pods = FMath::Max(1, FMath::FloorToInt((bAlongX ? Lx : Ly) / 300.f));
 		const float PodDepth = FMath::Min(300.f, Depth - 140.f);
+		int32 Pods25 = 0;          // (the list of 2026-12-07, PR 8: the pods laid)
 		for (int32 Pd = 0; Pd < Pods; ++Pd)
 		{
 			const float A0 = (bAlongX ? Lo.X : Lo.Y) + Pd * ((bAlongX ? Lx : Ly) / Pods), A1 = A0 + (bAlongX ? Lx : Ly) / Pods;
@@ -1129,7 +1158,7 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 			if (NearDoor(P, 100.f)) continue;
 			const float Yaw = (bAlongX ? FVector(0, AisleSide, 0) : FVector(AisleSide, 0, 0)).Rotation().Yaw;          // (facing the aisle)
 			const FVector F = FRotator(0, Yaw, 0).Vector();
-			TowerPiece24(TEXT("Tower.Desk"), P - F * 30.f, Yaw);
+			if (TowerPiece24(TEXT("Tower.Desk"), P - F * 30.f, Yaw)) ++Pods25;
 			TowerPiece24(TEXT("Tower.OfficeChair"), P + F * 45.f, Yaw + 180.f);          // (the one sitting faces the window's way, at the desk)
 			TowerPiece24(TEXT("Tower.Monitor"), P - F * 55.f + FVector(0, 0, TowerPieceSize24(TEXT("Tower.Desk")).Z), Yaw, false);
 			TowerPiece24(TEXT("Tower.PcTower"), P - F * 60.f + FRotator(0, Yaw + 90.f, 0).Vector() * 70.f, Yaw);
@@ -1144,10 +1173,18 @@ void ARDDungeonGenerator::FurnishTower24(int32 Ri)
 		}
 		const TArray<int32> Ws = WallSides();
 		for (const int32 Sd : Ws) Against(TEXT("Tower.Printer"), Sd, 0.5f);
+		// (the list of 2026-12-07, PR 8, r25f: a 3 m by 4.5 m "cubicles 2" fits one pod, and its middle stood within reach of the doorway: none was
+		// laid and the room stood empty. It is furnished as an office then: desks, chairs and storage off the doorways (RDList25f.cpp))
+		extern bool RDTowerOffice25On();
+		if (Pods25 == 0 && RDTowerOffice25On()) FurnishOffice25(Ri, DoorSpots23);
 		break;
 	}
 	case T24_Meeting: case T24_Board:
 	{
+		// (the list of 2026-12-07, PR 8: "the 5th floor's conference room can't be entered, the table blocks the entrance": the table stood at the
+		// room's middle whatever its doorway; placed where it and its chairs keep off the doorways' cells (RDList25f.cpp))
+		extern bool RDTowerTable25On();
+		if (RDTowerTable25On()) { FurnishMeeting25(Ri, DoorSpots23); break; }
 		// (the table along the room's length, chairs round it, a whiteboard on an inner wall)
 		const bool bBig = (bLong ? Lx : Ly) >= 650.f;
 		const FName Tb = bBig ? FName(TEXT("Tower.BoardTable")) : FName(TEXT("Tower.LunchTable"));
@@ -1542,6 +1579,7 @@ void ARDDungeonGenerator::TickTower24(float Dt)
 		}
 		if (UStaticMeshComponent* Sp = TowerSphereC24.Get()) Sp->SetWorldLocation(FVector(0.f, 0.f, Floor * TowerStoreyH24 + 160.f));
 	}
+	TickTower25(Dt);          // (the list of 2026-12-07, PR 8: the doors and the people of her floor; RDList25f.cpp)
 }
 
 FString ARDDungeonGenerator::TowerLiftNear24(const FVector& From, int32& OutLift, int32& OutFloor, bool& bOnIt) const

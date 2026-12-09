@@ -1,0 +1,372 @@
+{
+ "units": "cm",
+ "axes": "UE: +X the wagon's front, +Y its right, +Z up (Blender (x, -y, z)); the bed's middle over the origin, the ground at z 0",
+ "triangles": 9712,
+ "triangles_by_bone": {
+  "body": 5816,
+  "axle_f": 696,
+  "wheel_rr": 844,
+  "wheel_fr": 756,
+  "wheel_rl": 844,
+  "wheel_fl": 756
+ },
+ "collar_triangles": 1148,
+ "vertices": 19212,
+ "size_cm": {
+  "min": [
+   -220.6,
+   -89.0,
+   0.0
+  ],
+  "max": [
+   472.4,
+   89.0,
+   269.4
+  ],
+  "length_x": 693.0,
+  "width_y": 178.0,
+  "height_z": 269.4
+ },
+ "bones": [
+  "root",
+  "body",
+  "axle_f",
+  "wheel_fl",
+  "wheel_fr",
+  "wheel_rl",
+  "wheel_rr",
+  "wheel_fl_mark",
+  "wheel_fr_mark",
+  "wheel_rl_mark",
+  "wheel_rr_mark"
+ ],
+ "wheels": {
+  "fl": {
+   "bone": "wheel_fl",
+   "mark": "wheel_fl_mark",
+   "radius_cm": 54.0,
+   "hub": [
+    112.0,
+    -78.0,
+    54.0
+   ],
+   "spokes": 12
+  },
+  "fr": {
+   "bone": "wheel_fr",
+   "mark": "wheel_fr_mark",
+   "radius_cm": 54.0,
+   "hub": [
+    112.0,
+    78.0,
+    54.0
+   ],
+   "spokes": 12
+  },
+  "rl": {
+   "bone": "wheel_rl",
+   "mark": "wheel_rl_mark",
+   "radius_cm": 66.0,
+   "hub": [
+    -118.0,
+    -78.0,
+    66.0
+   ],
+   "spokes": 14
+  },
+  "rr": {
+   "bone": "wheel_rr",
+   "mark": "wheel_rr_mark",
+   "radius_cm": 66.0,
+   "hub": [
+    -118.0,
+    78.0,
+    66.0
+   ],
+   "spokes": 14
+  }
+ },
+ "roll_note": "a wheel rolling forward turns about UE +Y (its top toward +X) by the distance its hub went over its radius",
+ "axle_front": {
+  "bone": "axle_f",
+  "pivot": [
+   112.0,
+   -0.0,
+   54.0
+  ],
+  "steer_axis": "UE +Z"
+ },
+ "axle_rear": {
+  "x": -118.0,
+  "z": 66.0
+ },
+ "wheelbase_cm": 230.0,
+ "seat": {
+  "point": [
+   164.0,
+   -0.0,
+   157.0
+  ],
+  "top_z": 157.0,
+  "x": [
+   146.0,
+   178.0
+  ],
+  "half_width": 60.0,
+  "note": "where the driver's buttocks rest; her clips' seat is 45 cm over her root"
+ },
+ "footboard": {
+  "z": 112.0,
+  "x": [
+   172.0,
+   226.0
+  ]
+ },
+ "tongue": {
+  "root": [
+   72.0,
+   -0.0,
+   56.0
+  ],
+  "tip": [
+   470.0,
+   -0.0,
+   98.0
+  ],
+  "radius_cm": 5.0
+ },
+ "doubletree": {
+  "x": 236.0,
+  "z": 80.3
+ },
+ "singletrees": {
+  "left": {
+   "middle": [
+    230.0,
+    -52.0,
+    64.0
+   ],
+   "ends": [
+    [
+     230.0,
+     -17.5,
+     64.0
+    ],
+    [
+     230.0,
+     -86.5,
+     64.0
+    ]
+   ]
+  },
+  "right": {
+   "middle": [
+    230.0,
+    52.0,
+    64.0
+   ],
+   "ends": [
+    [
+     230.0,
+     86.5,
+     64.0
+    ],
+    [
+     230.0,
+     17.5,
+     64.0
+    ]
+   ]
+  }
+ },
+ "neck_yoke": {
+  "ends": [
+   [
+    466.0,
+    -60.0,
+    100.0
+   ],
+   [
+    466.0,
+    60.0,
+    100.0
+   ]
+  ]
+ },
+ "pair_half_apart_cm": 52.0,
+ "boxes": {
+  "body": {
+   "centre": [
+    7.3,
+    0.0,
+    134.7
+   ],
+   "half": [
+    227.9,
+    89.0,
+    134.7
+   ]
+  },
+  "tongue": {
+   "from_x": 172.0,
+   "to_x": 470.0,
+   "half_y": 8.0,
+   "top_z": 106.0
+  },
+  "note": "the body's box covers the bed, the bonnet and the wheels' hubs (UE, the wagon's frame); the tongue's from before the front wheels to its tip"
+ },
+ "collar": {
+  "opening_half_width": 14.0,
+  "opening_half_height": 30.0,
+  "axis": "UE +X the way the horse pulls, +Z its top",
+  "hooks": {
+   "r": [
+    -6.0,
+    32.89,
+    -8.57
+   ],
+   "l": [
+    -6.0,
+    -32.89,
+    -8.57
+   ]
+  },
+  "size_cm": [
+   16.4,
+   71.0,
+   89.0
+  ]
+ },
+ "materials": {
+  "Wood": {
+   "file": "T_W25_Wood.png",
+   "tile_cm": 110.0,
+   "mean_rgb": [
+    0.519,
+    0.401,
+    0.282
+   ]
+  },
+  "Blue": {
+   "file": "T_W25_Blue.png",
+   "tile_cm": 110.0,
+   "mean_rgb": [
+    0.299,
+    0.4,
+    0.497
+   ]
+  },
+  "Red": {
+   "file": "T_W25_Red.png",
+   "tile_cm": 80.0,
+   "mean_rgb": [
+    0.551,
+    0.254,
+    0.17
+   ]
+  },
+  "Iron": {
+   "file": "T_W25_Iron.png",
+   "tile_cm": 60.0,
+   "mean_rgb": [
+    0.263,
+    0.23,
+    0.204
+   ]
+  },
+  "Canvas": {
+   "file": "T_W25_Canvas.png",
+   "tile_cm": 160.0,
+   "mean_rgb": [
+    0.848,
+    0.801,
+    0.689
+   ]
+  },
+  "Leather": {
+   "file": "T_W25_Leather.png",
+   "tile_cm": 50.0,
+   "mean_rgb": [
+    0.304,
+    0.187,
+    0.125
+   ]
+  }
+ },
+ "material_slots": [
+  "Wood",
+  "Blue",
+  "Red",
+  "Iron",
+  "Canvas"
+ ],
+ "collar_material_slots": [
+  "Wood",
+  "Iron",
+  "Leather"
+ ],
+ "pictures": [
+  "wagon_side_left.png",
+  "wagon_side_right.png",
+  "wagon_front_q.png",
+  "wagon_back_q.png",
+  "wagon_front.png",
+  "wagon_back.png",
+  "wagon_above.png",
+  "wagon_steered.png",
+  "wagon_wheel.png",
+  "wagon_seat.png",
+  "wagon_inside_back.png",
+  "collar_q.png",
+  "collar_front.png",
+  "wagon_sheet.png"
+ ],
+ "fbx": "SK_W25_Wagon.fbx",
+ "collar_fbx": "SM_W25_Collar.fbx",
+ "fbx_check": {
+  "bones": 11,
+  "root_bone": "root",
+  "bone_names": [
+   "root",
+   "body",
+   "axle_f",
+   "wheel_fl",
+   "wheel_fl_mark",
+   "wheel_fr",
+   "wheel_fr_mark",
+   "wheel_rl",
+   "wheel_rl_mark",
+   "wheel_rr",
+   "wheel_rr_mark"
+  ],
+  "triangles": 9712,
+  "materials": [
+   "M_W25_Blue",
+   "M_W25_Canvas",
+   "M_W25_Iron",
+   "M_W25_Red",
+   "M_W25_Wood"
+  ],
+  "size_read_back_cm": [
+   693.0,
+   178.0,
+   269.4
+  ]
+ },
+ "collar_fbx_check": {
+  "bones": 0,
+  "root_bone": null,
+  "bone_names": [],
+  "triangles": 1148,
+  "materials": [
+   "M_W25_Iron",
+   "M_W25_Leather",
+   "M_W25_Wood"
+  ],
+  "size_read_back_cm": [
+   16.4,
+   71.0,
+   89.0
+  ]
+ }
+}
