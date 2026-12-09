@@ -70,10 +70,13 @@ bool ARDSection::HeavenCorePlan20(int32 BI)
 		// the back wall puts the second stair strip's landing beside the row before the core on every storey (rd.DcStairs24, RDList24e.cpp))
 		extern bool RDDcStairs24On();
 		C.bBack24 = RDDcStairs24On();
+		// (the list of 2026-12-07, PR 9: the hotel's spiral core two tiles by two, its lift's strip at the back (rd.Spiral25, RDList25g.cpp))
+		if (SpiralWanted25(BI)) { C.bSpiral25 = true; C.bBack24 = true; }
+		const int32 Np25 = C.bSpiral25 ? 2 : 3, Nt25 = C.bSpiral25 ? 2 : 4;
 		bool bOk = true;
 		TArray<FIntPoint> Tiles;
-		for (int32 S = 0; S < 3 && bOk; ++S)
-			for (int32 T = 0; T < 4 && bOk; ++T)
+		for (int32 S = 0; S < Np25 && bOk; ++S)
+			for (int32 T = 0; T < Nt25 && bOk; ++T)
 			{
 				const FIntPoint Tl = WorldToLocal(CorePoint20(C, S, T, 0.f));
 				if (!In(Tl) || Tl == B.DoorTile || Type[Idx(Tl)] != 1 || !B.Rooms.Contains(Owner[Idx(Tl)])) bOk = false;
@@ -104,6 +107,8 @@ bool ARDSection::CoreOpenAt20(int32 BI, int32 Storey, const FVector& W) const
 	const FCore20* C = Cores20.Find(BI);
 	if (!C || Storey < 1) return false;
 	const FIntPoint T = WorldToLocal(W);
+	// (the list of 2026-12-07, PR 9: the spiral core open over its shaft and its spiral only, every storey and the roof)
+	if (C->bSpiral25) return T == WorldToLocal(CorePoint20(*C, 0.f, 0.f, 0.f)) || T == WorldToLocal(CorePoint20(*C, 1.f, 0.f, 0.f));
 	if (T == WorldToLocal(CorePoint20(*C, C->Strip24(2), 0, 0.f))) return true;
 	const float S = C->Strip24((float)((Storey - 1) % 2));
 	return T == WorldToLocal(CorePoint20(*C, S, 1, 0.f)) || T == WorldToLocal(CorePoint20(*C, S, 2, 0.f));
@@ -134,7 +139,9 @@ void ARDSection::HeavenStoreys20(int32 BI)
 			}
 	// ---- the flights: flight k from storey k's floor up to k + 1's (the last to the roof); even ones up strip 0 toward the far tile,
 	// odd ones up strip 1 back toward the corner
-	for (int32 K = 0; K < B.Storeys; ++K)
+	// (the list of 2026-12-07, PR 9: the spiral core's a spiral a storey and no rails: RDList25g.cpp)
+	if (C.bSpiral25) Flights += SpiralFlights25(BI, C);
+	for (int32 K = 0; K < (C.bSpiral25 ? 0 : B.Storeys); ++K)
 	{
 		const int32 S = K % 2;
 		const bool bOut = S == 0;
@@ -248,6 +255,7 @@ void ARDSection::HeavenStoreys20(int32 BI)
 		MakeLiftCar20(Lifts20.Last(), BI);          // (the list of 2026-12-03, item 12: its car, made again)
 	}
 	Storeys20.Add(FString::Printf(TEXT("core|%d|%s|%d|%.0f|%.0f|%d|%d|%d"), BI, *TownKindName(B.Kind), B.Storeys, Shaft.X, Shaft.Y, Slabs, Flights, Rails));
+	if (C.bSpiral25) { SpiralLines25(BI, C); return; }          // (the list of 2026-12-07, PR 9: the spiral core's probes and ways, RDList25g.cpp)
 	// (the slabs probed for the tests: over the flight coming up (open), over the shaft (open), the lift strip's far tile and the tile in
 	// front of it (closed); the roof's front edge tile and its way out; the way in from the door to the core)
 	for (int32 K = 1; K <= B.Storeys; ++K)
@@ -295,6 +303,13 @@ void ARDSection::AddCoreFeet20(int32 RI)
 	{
 		const FTownBld& B = TownBlds[Kv.Key];
 		if (!B.Rooms.Contains(RI)) continue;
+		// (the list of 2026-12-07, PR 9: the spiral core two tiles by two, its way the row of two before it)
+		if (Kv.Value.bSpiral25)
+		{
+			AddFoot(CorePoint20(Kv.Value, 0.5f, 0.5f, 0.f), TownBldYaw(B), FVector2D(2.f * Generator->TileSize, 2.f * Generator->TileSize), false, TEXT("Core20"));
+			AddFoot(CorePoint20(Kv.Value, 2.f, 0.5f, 0.f), TownBldYaw(B), FVector2D(Generator->TileSize, 2.f * Generator->TileSize), true, TEXT("Core20Way"));
+			continue;
+		}
 		const FVector Ctr = CorePoint20(Kv.Value, 1.f, 1.5f, 0.f);
 		AddFoot(Ctr, TownBldYaw(B), FVector2D(3.f * Generator->TileSize, 4.f * Generator->TileSize), false, TEXT("Core20"));
 		// (the way into it: the row before the lift's strip, beside its three floor tiles, kept clear of furniture (PR #127's review))

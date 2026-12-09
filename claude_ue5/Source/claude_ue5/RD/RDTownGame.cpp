@@ -262,6 +262,8 @@ void ARDTownsfolk::Tick(float Dt)
 	if (bPave22) { TickPave22(Dt, Now); return; }
 	// (the list of 2026-12-05, PR 9: a square's worker with no home walks off at dusk and comes back in the morning (RDList24i.cpp))
 	if (bWork24Homeless && TickWork24Day(Now, Dt)) return;
+	// (the list of 2026-12-07, PR 9: no bed for it in Heaven: faded away at night (RDList25g.cpp))
+	if (bFade25 && TickFade25(Now, Dt)) return;
 	// (its day: home at evening, asleep at night; asleep, it stands where it is, or keeps its seat)
 	TickDay(Now);
 	// (the list of 2026-11-10: asleep, in its bed, lying, on its Sleep clip; awake, out of it where it stood before)

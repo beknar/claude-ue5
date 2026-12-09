@@ -239,7 +239,7 @@ bool ARDSection::HeavenPlanRooms23(int32 BI, TFunctionRef<int32(int32, const FIn
 	}
 	// (the ground floor's kept tiles (its doorways, the ways to them; not the core): no bed nor anything MarkBlocked lays takes them later (e23b:
 	// a bed made for a sleeper with none took the hall's last tile before conference B's doorway, the tile nearest a wall)
-	for (const FIntPoint& T : S.Keep) if (!(P.bCore && T.X < 3 && T.Y < 4)) KeptLocal23.Add(PlanTile23(B, P, T.X, T.Y));
+	for (const FIntPoint& T : S.Keep) if (!(P.bCore && T.X < P.CoreA && T.Y < P.CoreB)) KeptLocal23.Add(PlanTile23(B, P, T.X, T.Y));
 	// (its own door first: the building's door is its first edge (TownDoors), then the rooms' doorways)
 	const FIntPoint Out = B.DoorTile + RDP23Dir4[B.DoorSide];
 	if (Rooms.IsValidIndex(S.Rooms[0].Section)) Rooms[S.Rooms[0].Section].bDoorSide[B.DoorSide] = true;
@@ -465,7 +465,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 	{
 		TArray<FIntPoint> O;
 		for (int32 A = 0; A < D; ++A) for (int32 Bb = 0; Bb < W; ++Bb)
-			if (RoomAtP(A, Bb) == 0 && !S.Keep.Contains(FIntPoint(A, Bb)) && !(P.bCore && A < 3 && Bb < 4) && FIntPoint(A, Bb) != S.Desk) O.Add(FIntPoint(A, Bb));
+			if (RoomAtP(A, Bb) == 0 && !S.Keep.Contains(FIntPoint(A, Bb)) && !(P.bCore && A < P.CoreA && Bb < P.CoreB) && FIntPoint(A, Bb) != S.Desk) O.Add(FIntPoint(A, Bb));
 		return O;
 	};
 	const FVector DeskSz = Pc(TEXT("Heaven.Desk23")) ? Pc(TEXT("Heaven.Desk23"))->Size : FVector(100.f, 180.f, 75.f);
@@ -560,7 +560,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 			{
 				const TArray<FIntPoint> Free24 = FreeOpen();
 				const TSet<FIntPoint> FreeSet(Free24);
-				auto IsCoreT = [&](const FIntPoint& T) { return P.bCore && T.X >= 0 && T.X < 3 && T.Y >= 0 && T.Y < 4; };
+				auto IsCoreT = [&](const FIntPoint& T) { return P.bCore && T.X >= 0 && T.X < P.CoreA && T.Y >= 0 && T.Y < P.CoreB; };
 				// (the rows of racks across b, of parity Par; the other rows aisles: the parity whose rack tiles border the most aisles)
 				auto RackT = [&](const FIntPoint& T, int32 Par) { return FreeSet.Contains(T) && ((T.Y % 2) + 2) % 2 == Par; };
 				auto Aisle = [&](const FIntPoint& T, int32 Par)
@@ -747,7 +747,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 		const bool bNoCorePanel24 = RDHvLift24On() && P.bCore;
 		for (const FIntPoint& T : TilesOf(Wd))
 		{
-			if (bNoCorePanel24 && ((T.X < 3 && T.Y < 4) || InCore20(PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 0.f)))) continue;
+			if (bNoCorePanel24 && ((T.X < P.CoreA && T.Y < P.CoreB) || InCore20(PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, 0.f)))) continue;
 			if ((T.X + T.Y) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), PlanPoint23(B, P, (T.X + 0.5f) * M, (T.Y + 0.5f) * M, HvPanelZ25(BI, K, 300.f * K + 268.f))), true);          // (the list of 2026-12-07, PR 8: under the ceiling's face)
 		}
 		if (K == 0)
@@ -771,7 +771,7 @@ void ARDSection::FurnishPlan23(int32 BI, int32 K)
 	if (K == 0)
 		for (const FIntPoint& T : S.Keep)
 		{
-			if (P.bCore && T.X < 3 && T.Y < 4) continue;
+			if (P.bCore && T.X < P.CoreA && T.Y < P.CoreB) continue;
 			const FIntPoint Lt = PlanTile23(B, P, T.X, T.Y);
 			if (In(Lt) && Blocked[Idx(Lt)]) { Blocked[Idx(Lt)] = 0; ++S.Unblocked; }
 		}
@@ -845,7 +845,7 @@ TArray<FString> ARDSection::GetBldRooms23(int32 BI) const
 				const FIntPoint Lt = PlanTile23(B, P, T.X, T.Y);
 				const FVector Pw = TileWorld(Lt, Z);
 				Out.Add(FString::Printf(TEXT("keep|%d|%d|%.0f|%.0f|%d|%d|%d"), T.X, T.Y, Pw.X, Pw.Y, In(Lt) && Blocked[Idx(Lt)] ? 1 : 0, In(Lt) ? (int32)Owner[Idx(Lt)] : -1,
-					P.bCore && T.X < 3 && T.Y < 4 ? 1 : 0));
+					P.bCore && T.X < P.CoreA && T.Y < P.CoreB ? 1 : 0));
 			}
 			Out.Add(FString::Printf(TEXT("unblocked|%d"), S.Unblocked));
 		}

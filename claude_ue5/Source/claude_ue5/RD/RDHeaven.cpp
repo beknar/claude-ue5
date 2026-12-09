@@ -179,6 +179,7 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 			const FVector2D P = Si < 2 ? FVector2D(Sides[Si].Out.X * Hx, (K + 0.5f) * M - Hy) : FVector2D((K + 0.5f) * M - Hx, Sides[Si].Out.Y * Hy);
 			AddPiece(TEXT("Modern.Parapet"), WallT(P, Sides[Si].Out, Top), !Cores20.Contains(BI));
 		}
+	RoofHousing25(BI);          // (the list of 2026-12-07, PR 9: a housing over the stair and lift core where it reaches the roof; RDList25g.cpp)
 	HeavenTallestZ = FMath::Max(HeavenTallestZ, Top);
 	HeavenBillboard22(BI, Top, Hx, Hy, Yaw0);          // (the list of 2026-11-22's phase 22: a billboard by its seed)
 	// ---- a tower: its floors stacked over the lobby, fitted to the lobby's footprint, its rooftop; how many floors by its seed
