@@ -639,6 +639,7 @@ bool ARDCrowd24::ShopCart24(float Now)
 	if (Defs.Num() == 0) { ShopMissing24.AddUnique(TEXT("no draught animal (963 shop's ShopAnimals24)")); return false; }
 	const uint32 Salt = (uint32)CartsMade24 * 31u + (uint32)ShopCounter24++;
 	const FVector Her = ShopHer24;
+	CartWhy24.Reset();
 	for (int32 Try = 0; Try < 2; ++Try)
 	{
 		const float Sg = ((ShopHash24(0x160u, Salt) + Try) & 1u) ? 1.f : -1.f;
@@ -646,17 +647,26 @@ bool ARDCrowd24::ShopCart24(float Now)
 		const FVector E0 = MainA24 + MainDir24 * (Sg > 0.f ? MainIn24 : MainOut24), E1 = MainA24 + MainDir24 * (Sg > 0.f ? MainOut24 : MainIn24);
 		const float Rb = ShopReach24(E0, -Dir, 1800.f), Rf = ShopReach24(E1, Dir, 1800.f);
 		const FVector A = E0 - Dir * Rb, B = E1 + Dir * Rf;
+		// (the list of 2026-12-07, PR 10: why each way was refused, said in the shop line (tests))
+		const TCHAR* Way = Sg > 0.f ? TEXT("+") : TEXT("-");
 		// (not made under her eyes, nor on another cart)
-		if (FVector::Dist2D(A, Her) < 1200.f) continue;
-		bool bNear = false;
-		for (const FRDShopCart24& O : Carts24) if (!O.bDone && FVector::Dist2D(O.Pos, A) < 1500.f) bNear = true;
-		// (nor on anyone: its rig's length from where it starts, 1.5 m about)
+		if (FVector::Dist2D(A, Her) < 1200.f) { CartWhy24 += FString::Printf(TEXT("%s: her within 12 m; "), Way); continue; }
+		int32 NCarts = 0, NMembers = 0, NWanderers = 0;
+		for (const FRDShopCart24& O : Carts24) if (!O.bDone && FVector::Dist2D(O.Pos, A) < 1500.f) ++NCarts;
+		// (nor on anyone: its rig's length from where it starts, 1.5 m about. The list of 2026-12-07, PR 10: the wanderers walk the main road
+		// all day and kept that box taken; one only where the cart itself stands refuses it (they wait at a cart's way's edge, and the cart's
+		// push steps the rest off its way, as it does every member it meets))
 		for (const FRDCrowdMember24& M : Members)
 		{
 			const FVector D = M.Pos - A; const float Al = FVector::DotProduct(D, Dir), Ac = FVector::DotProduct(D, RDS24Right(Dir));
-			if (Al > -300.f && Al < 900.f && FMath::Abs(Ac) < 250.f) bNear = true;
+			if (M.Kind == RDWanderKind25) { if (Al > -220.f && Al < 220.f && FMath::Abs(Ac) < 160.f) ++NWanderers; }
+			else if (Al > -300.f && Al < 900.f && FMath::Abs(Ac) < 250.f) ++NMembers;
 		}
-		if (bNear) continue;
+		if (NCarts + NMembers + NWanderers > 0)
+		{
+			CartWhy24 += FString::Printf(TEXT("%s: %d carts within 15 m, %d members, %d wanderers on its start; "), Way, NCarts, NMembers, NWanderers);
+			continue;
+		}
 		FRDShopCart24 C;
 		C.Id = CartsMade24; C.A = FVector(A.X, A.Y, 0.f); C.Dir = Dir; C.Len = FVector::Dist2D(A, B); C.S = 0.f;
 		C.Speed = G->ShopCartSpeed24 * FMath::Lerp(0.85f, 1.1f, ShopU24(0x161u, Salt));
@@ -673,6 +683,7 @@ bool ARDCrowd24::ShopCart24(float Now)
 		C.Pos = C.A;
 		Carts24.Add(C);
 		++CartsMade24;
+		CartWhy24 += TEXT("made");
 		ShopTickCart24(Carts24.Last(), 0.f, Now);
 		UE_LOG(LogRDList24g, Log, TEXT("RDSHOP24 a cart (%s before it) along the main road, %.0f m at %.0f cm/s"), *D.Name.ToString(), C.Len / 100.f, C.Speed);
 		return true;
@@ -1083,7 +1094,7 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 	}
 	for (const FRDCrowdMember24& M : Members)
 	{
-		if (M.Kind == 0) continue;
+		if (M.Kind == 0 || M.Kind == RDWanderKind25) continue;          // (the list of 2026-12-07, PR 10: the wanderers are listed by WanderLines25)
 		const FVector Hp = M.Held ? M.Held->Bounds.Origin : FVector::ZeroVector;          // (the thing's middle as drawn)
 		const FVector Fp = M.Body ? M.Body->GetSocketLocation(TEXT("hand_r")) : FVector::ZeroVector;
 		const FVector Hz = M.Horse ? M.Horse->GetComponentLocation() : FVector::ZeroVector;
@@ -1108,7 +1119,9 @@ TArray<FString> ARDCrowd24::ShopLines24() const
 		Out.Add(FString::Printf(TEXT("cart|%d|%.0f|%.0f|%.0f|%.1f|%.1f|%.0f|%.0f|%d|%s|%d|%.0f|%.0f|%s|%.0f|%.0f|%d|%s|%d"), C.Id, C.Pos.X, C.Pos.Y, C.Pos.Z, C.Yaw, C.SpeedNow, C.HalfL, C.HalfW,
 			C.Why.IsEmpty() ? 1 : 0, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.Pushed, C.MinGap > 1e8f ? -1.f : C.MinGap, C.Moved, *An, Ap.X, Ap.Y, C.Intruders, C.Intruder.IsEmpty() ? TEXT("-") : *C.Intruder, C.Cleared));
 	}
-	Out.Add(FString::Printf(TEXT("shop|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s"), ShopCity24, Joined24, Left24, LeftHolding24, Calls24, CallsShown24, CallsSilent24,
-		Porters24, Riders24, Trolleys24, CartsMade24, Pushed24, bMain24 ? 1 : 0, CrossMouths24.Num(), TradeDoors24.Num(), *FString::Join(ShopMissing24, TEXT("; ")), PasserWhy24.IsEmpty() ? TEXT("-") : *PasserWhy24));
+	// (the list of 2026-12-07, PR 10: the last cart asked for, why it was refused, last)
+	Out.Add(FString::Printf(TEXT("shop|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%s"), ShopCity24, Joined24, Left24, LeftHolding24, Calls24, CallsShown24, CallsSilent24,
+		Porters24, Riders24, Trolleys24, CartsMade24, Pushed24, bMain24 ? 1 : 0, CrossMouths24.Num(), TradeDoors24.Num(), *FString::Join(ShopMissing24, TEXT("; ")), PasserWhy24.IsEmpty() ? TEXT("-") : *PasserWhy24,
+		CartWhy24.IsEmpty() ? TEXT("-") : *CartWhy24));
 	return Out;
 }

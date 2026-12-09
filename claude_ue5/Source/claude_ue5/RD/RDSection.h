@@ -16,6 +16,7 @@ class UInstancedStaticMeshComponent;
 class UStaticMeshComponent;
 class UPointLightComponent;
 class UMaterialInterface;
+struct FRDWanderWay25;          // (RDList25h.h)
 
 /** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
 bool RDPews23();
@@ -736,6 +737,27 @@ public:
 	void CrowdCache24() const;
 	/** (PR 8: whether the straight way from a square's tile's middle to its neighbour's is free, by tile and way; kept while CrowdFeetN24 holds) */
 	mutable TMap<int32, uint8> CrowdEdge24; mutable uint32 CrowdEdgeKey24 = 0;
+
+	// ---- the list of 2026-12-07, PR 10 (RDList25h.cpp): the wanderers' streets
+	/** why a point is no ground for a wanderer within R cm ("" it is): in the square the crowd's rule (CrowdWhy24); elsewhere off the open
+	 *  ground, a blocked tile, off the cobbled streets (bPave, Heaven: off the pavement), a footprint, a spot (a stand, a well, a rune circle),
+	 *  a post, a place of work, a doorway */
+	FString WanderWhy25(const FVector& P, float R, bool bPave) const;
+	/** a straight way free every 40 cm by WanderWhy25 */
+	bool WanderSegFree25(const FVector& A, const FVector& B, float R, bool bPave) const;
+	/** the main streets out of the square, north, south, east and west: each the way over the street's tiles (a search kept to their middle)
+	 *  from the square to its farthest tile that way, near the wall or the gate */
+	void WanderWays25(bool bPave, TArray<FRDWanderWay25>& Out) const;
+	/** what WanderWhy25 reads near a tile (footprints, spots, posts, places of work, doorways: an index list a tile), made again when they change */
+	mutable TArray<TArray<int32>> WanderGrid25; mutable uint32 WanderGridKey25 = 0;
+	void WanderCache25() const;
+	/** the key WanderCache25 is made for (the things it reads, counted) */
+	uint32 WanderKey25() const;
+	/** what stands there, measured: a 50 cm cell of the ground under a body at P (radius R) is solid when anything static of the world is
+	 *  in it from 50 to 170 cm over the town's ground (a raised platform, a bench, a bin, a post, an awning low over the pavement); each cell
+	 *  asked once while WanderKey25 holds */
+	bool WanderSolid25(const FVector& P, float R) const;
+	mutable TMap<int64, uint8> WanderSolidCells25; mutable uint32 WanderSolidKey25 = 0;
 
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp): the squares' places of work (laid in play after the furnishing, off the plan's streams)
 	/** why a point is no ground for a place of work within R cm ("" it is): off the town (or, bSquare, off the square), an unwalkable or blocked

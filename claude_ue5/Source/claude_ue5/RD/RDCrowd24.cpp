@@ -94,6 +94,7 @@ void ARDCrowd24::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, const F
 void ARDCrowd24::Clear()
 {
 	React24Clear();          // (PR 11: every turned head let go, the townsfolk's too)
+	WanderReset25();          // (the list of 2026-12-07, PR 10: the wanderers given back, their streets forgotten (RDList25h.cpp))
 	// (the list of 2026-12-07, PR 3: every body, part and thing given back to the pool, and the pool's idle ones of this crowd moved to the
 	// pool's own actor: the crowd goes with its town, the pool stays for the next (RDList25c.cpp))
 	for (FRDCrowdMember24& M : Members)
@@ -459,6 +460,7 @@ void ARDCrowd24::Step(float Dt)
 	for (int32 I = Members.Num() - 1; I >= 0; --I)
 	{
 		FRDCrowdMember24& M = Members[I];
+		if (M.Kind == RDWanderKind25) continue;          // (the list of 2026-12-07, PR 10: the wanderers are stepped every frame by WanderStep25)
 		if (M.FadeDir != 0)
 		{
 			M.Fade = FMath::Clamp(M.Fade + M.FadeDir * Dt / RDC24Fade, 0.f, 1.f);
@@ -653,6 +655,7 @@ void ARDCrowd24::BandPass(float Now)
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!G || !S || !PC || !PC->PlayerCameraManager) return;
+	BandAt25 = Now;          // (the list of 2026-12-07, PR 10: WanderStep25 runs a band pass of its own when the crowd's step is slowed)
 	const FVector Cam = PC->PlayerCameraManager->GetCameraLocation();
 	const FVector Fwd = PC->PlayerCameraManager->GetCameraRotation().Vector();
 	const float CosHalf = FMath::Cos(FMath::DegreesToRadians(FMath::Min(PC->PlayerCameraManager->GetFOVAngle() * 0.5f + 12.f, 89.f)));
@@ -687,7 +690,9 @@ void ARDCrowd24::BandPass(float Now)
 		const FVector Head = M.Pos + FVector(0, 0, 150.f);
 		M.Dist = FVector::Dist(Cam, Head);
 		M.bOnScreen = M.Dist < 300.f || FVector::DotProduct((Head - Cam).GetSafeNormal(), Fwd) >= CosHalf;
-		uint8 B = bDormant ? 4 : !bBands ? 0 : M.Dist < RDC24Near ? 0 : M.Dist < RDC24Mid ? 1 : M.Dist < RDC24Far ? 2 : 3;
+		// (the list of 2026-12-07, PR 10: a wanderer is dormant by the whole town's reach, not the square's)
+		const bool bDormantM = M.Kind == RDWanderKind25 ? bWanderDormant25 : bDormant;
+		uint8 B = bDormantM ? 4 : !bBands ? 0 : M.Dist < RDC24Near ? 0 : M.Dist < RDC24Mid ? 1 : M.Dist < RDC24Far ? 2 : 3;
 		M.bBlocked = B == 3 && S->CrowdSightBlocked24(Cam, Head);
 		if (B == 4)
 		{
@@ -699,7 +704,7 @@ void ARDCrowd24::BandPass(float Now)
 		++Bands[FMath::Min<int32>(B, 4)];
 		if (B == 0) Near.Add(TPair<float, int32>(M.Dist, I));
 		const float Dh = FVector::Dist2D(M.Pos, HerAt);
-		if (!bDormant && Dh < RDC24CapReach && M.FadeDir >= 0) (M.Kind == 0 ? ForCaps : ForShopCaps).Add(TPair<float, int32>(Dh, I));
+		if (!bDormantM && Dh < RDC24CapReach && M.FadeDir >= 0) (M.Kind == 0 ? ForCaps : ForShopCaps).Add(TPair<float, int32>(Dh, I));
 		if (M.Kind != 0) ShopBand24(M);          // (PR 7: the horse, trolley and rope shown and ticked as the body)
 	}
 	// ---- shadows for the nearest few
@@ -710,7 +715,7 @@ void ARDCrowd24::BandPass(float Now)
 		FRDCrowdMember24& M = Members[I];
 		int32 Rank = -1;
 		for (int32 K = 0; K < Near.Num(); ++K) if (Near[K].Value == I) { Rank = K; break; }
-		const bool bWant = !bDormant && (bBands ? (Rank >= 0 && Rank < MaxSh) : !M.bHidden);
+		const bool bWant = !(M.Kind == RDWanderKind25 ? bWanderDormant25 : bDormant) && (bBands ? (Rank >= 0 && Rank < MaxSh) : !M.bHidden);
 		if (bWant != M.bShadow)
 		{
 			M.bShadow = bWant;

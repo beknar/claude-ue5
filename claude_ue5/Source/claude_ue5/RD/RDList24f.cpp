@@ -11,6 +11,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDCrowd24.h"
 #include "RD/RDTown.h"
+#include "RD/RDList25a.h"
 #include "Engine/World.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
@@ -83,7 +84,12 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 	RDC24WhyNot = Crowd24 ? FString(TEXT("made")) : CVarRDCrowd24.GetValueOnGameThread() == 0 ? FString(TEXT("rd.Crowd24 0")) : !bTown ? FString(TEXT("no town level"))
 		: !S ? FString(TEXT("no town section")) : S->IsBuilding() ? FString(TEXT("the town is being built")) : S->TownSquare.Area() <= 0 ? FString(TEXT("no square"))
 		: CrowdLooks24.Num() == 0 ? FString(TEXT("no looks (963 crowd)")) : FString(TEXT("to be made"));
-	if (Crowd24) { if (const float Sd = SigStepDt25(Crowd24, Dt); Sd > 0.f) Crowd24->Step(Sd); return; }          // (the list of 2026-12-07, PR 3: at the significance manager's rate, the time passed given (RDList25c.cpp))
+	if (Crowd24)
+	{
+		if (const float Sd = SigStepDt25(Crowd24, Dt); Sd > 0.f) Crowd24->Step(Sd);          // (the list of 2026-12-07, PR 3: at the significance manager's rate, the time passed given (RDList25c.cpp))
+		{ RD_SYS25(Wander); Crowd24->WanderStep25(Dt); }          // (PR 10: the wanderers walk the whole town, every frame (RDList25h.cpp); PR 1's profile times it as sys:wander)
+		return;
+	}
 	if (!bWant || !GetWorld()) return;
 	if (RDC24Refused.Get() == S) { RDC24WhyNot = TEXT("no looks for this city"); return; }
 	// (the city's looks: its own name's, Heaven's for the modern plan, else Brokenspire's (every medieval town))
@@ -110,13 +116,18 @@ void ARDDungeonGenerator::TickCrowd24(float Dt)
 	// (its draws: the town's own seed and name, never the plan's or the section's streams)
 	C->Init(this, S, City, L, W, HashCombine((uint32)S->Seed * 2654435761u, GetTypeHash(TownName)) ^ 0xC20D24u);
 	Crowd24 = C; RDC24WhyNot = TEXT("made");
+	C->WanderAdopt25();          // (the list of 2026-12-07, PR 10: the wanderers of the crowd it replaces this moment, if any (RDList25h.cpp))
 	UE_LOG(LogRDList24f, Log, TEXT("RDCROWD24 %s's square (%s's looks, %d): %d wanted at %.2f h (%s)"), *TownName, *City, L.Num(), CrowdWant24(CrowdHour24()), CrowdHour24(), *CrowdName24(CrowdChoice24()));
 }
 
 void ARDDungeonGenerator::RebuildCrowd24()
 {
-	if (Crowd24) { Crowd24->Clear(); Crowd24->Destroy(); Crowd24 = nullptr; }
+	// (the list of 2026-12-07, PR 10: the wanderers kept, and the crowd made again at once so the new one takes them over in the same frame;
+	// list 24 makes the crowd again whenever the Crowd line changes or the square's clutter is laid again)
+	const bool bHad = Crowd24 != nullptr;
+	if (Crowd24) { Crowd24->WanderKeep25(); Crowd24->Clear(); Crowd24->Destroy(); Crowd24 = nullptr; }
 	RDC24Refused = nullptr;
+	if (bHad) TickCrowd24(0.f);
 }
 
 // ================================================================================================ the tests

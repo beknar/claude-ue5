@@ -5796,6 +5796,20 @@ public:
 	/** tests: the pool's counts cleared */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ResetPoolCounts25();
 
+	// ---- the list of 2026-12-07, PR 10 (RDList25h.h, RDList25h.cpp): the cities' wanderers on the main streets (rd.Wander25, rd.WanderStep25)
+	/** tests: the wanderers' state (ARDCrowd24::WanderState25's line; with no crowd "<rd.Wander25>|0|...|no crowd") */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetWanderState25() const;
+	/** tests: the streets ("way|...") and the wanderers ("m|...") (ARDCrowd24::WanderLines25) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetWanderLines25() const;
+	/** tests: the wanderers' events from the N-th on (ARDCrowd24::WanderLog25) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetWanderLog25(int32 From) const;
+	/** tests: a street's middle line (world points), or its lane's (Lane >= 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FVector> GetWanderWay25(int32 Way, int32 Lane) const;
+	/** tests: why a point is no wanderer's ground within R cm ("" it is; the town's street rule, Heaven's pavement) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString WanderPointWhy25(FVector At, float R) const;
+	/** tests: every wanderer gone at once and the streets made again (the wanderers fill in again, out of her sight) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void RebuildWander25();
+
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): work in sight in every city's square
 	/** the square's places of work laid and their workers spawned (after the town's life, before the beds' second pass); none with rd.Work24 0 */
 	void SpawnWork24();

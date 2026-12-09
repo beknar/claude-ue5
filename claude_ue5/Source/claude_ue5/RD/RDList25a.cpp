@@ -48,7 +48,7 @@ uint32 FRDSys25::Calls[(int32)ERDSys25::Count] = {};
 const TCHAR* FRDSys25::Name(int32 I)
 {
 	static const TCHAR* N[(int32)ERDSys25::Count] = { TEXT("gen.tick"), TEXT("town.tick"), TEXT("crowd.step"), TEXT("crowd.pass"), TEXT("crowd.band"),
-		TEXT("square.gen"), TEXT("square.actor"), TEXT("square.life"), TEXT("townsfolk"), TEXT("traffic"), TEXT("heaven.cars") };
+		TEXT("square.gen"), TEXT("square.actor"), TEXT("square.life"), TEXT("townsfolk"), TEXT("traffic"), TEXT("heaven.cars"), TEXT("wander") };
 	return I >= 0 && I < (int32)ERDSys25::Count ? N[I] : TEXT("?");
 }
 
