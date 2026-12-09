@@ -18859,19 +18859,25 @@ def step_cart25():
         sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         res["world_wait"] = yield from crowd24_world(300.0)
         yield from rwait(2.0)
-        # ---- a cart, held once its blockers stand
+        # ---- a cart, held once its blockers stand. (F25b: with PR 6 merged the forced cart is its covered wagon (rd.Wagon25), which has
+        # blockers of its own (wagon25's pushes) and none of these: the ox cart and its animal are asked for with rd.Wagon25 0, put back after)
+        l25d_cv("rd.Wagon25", 0); yield from rwait(0.3)
         made = False
         for k in range(4):
             made = bool(g.force_shop_cart24())
             if made: break
             yield from rwait(1.0)
         # (r25a: two carts were already on the road and ForceCart24 refuses a third (two at a time): a cart going counts as made)
-        if not made and shop24()["cart"]: made = True; res["cart_already_going"] = len(shop24()["cart"])
+        if not made and any(b["kind"] == "cart" for b in l25d_solids()): made = True; res["cart_already_going"] = len(shop24()["cart"])
+        if not made: res["cart_why"] = str(shop24().get("why", ""))[:300] if isinstance(shop24(), dict) else None
         res["cart_made"] = made
         cid = None; t0 = time.time()
         while made and time.time() - t0 < 15.0:
             yield from rwait(0.5)
             cs = shop24()["cart"]
+            # (an ox cart: one with a cart's blocker laid (a wagon still on the road has none), the newest of them; else the newest)
+            sol = l25d_solids(); with_box = [c_ for c_ in cs if any(b["kind"] == "cart" and b["id"] == c_["id"] for b in sol)]
+            cs = with_box or cs
             if cs:
                 c = cs[-1]; cid = c["id"]
                 put(V(c["at"].x + 1200.0, c["at"].y, 0), yaw=180.0, z=0.0); stop21()
@@ -18884,6 +18890,7 @@ def step_cart25():
             res["cart"] = yield from l25d_push_box("cart", cid)
             res["animal"] = yield from l25d_push_box("animal", cid)
         L25D.hold_passers25(g, False)
+        res["cart_id"] = cid; l25d_cv("rd.Wagon25", 1)
         # ---- a rider and the horse he leads
         made_, whys = yield from shop24_force_passer(3)
         res["rider_forced"] = made_; res["rider_whys"] = whys
@@ -18926,7 +18933,7 @@ def step_cart25():
         g = G["gen"]
         try: L25D.hold_passers25(g, False)
         except Exception: pass
-        l25d_cv("rd.Solid25", 1); shop24_cvars(1)
+        l25d_cv("rd.Solid25", 1); l25d_cv("rd.Wagon25", 1); shop24_cvars(1)
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
     step_result("cart25", ok and "error" not in res, **res)

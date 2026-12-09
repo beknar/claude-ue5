@@ -331,6 +331,9 @@ public:
 	/** why it is held now (what blocked it, what it started inside, the avoidance standing it), logged with each step aside; since when
 	 *  the avoidance has stood it (-1 not standing); door waits (not counted as held) and plans made again with nothing near (tests) */
 	FString Why25; float Stand25T = -1.f; int32 DoorWaits25 = 0, Replans25 = 0;
+	/** the crowd's and the square's actors its capsule passes when it moves (their capsules are hers to meet: F25b's scribe and Brother Kelm
+	 *  were stopped by a crowd member's capsule their avoidance walked round) */
+	TWeakObjectPtr<AActor> Ign25Crowd, Ign25Square;
 	/** a frame waiting on a door that is opening: its held clock stopped */
 	void DoorWait25(float Now);
 	/** its step blocked: by a walker or her it waits on its way (true), started inside something it steps aside; else false (the old rule) */

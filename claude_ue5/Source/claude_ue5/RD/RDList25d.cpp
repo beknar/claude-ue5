@@ -170,6 +170,16 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 	Held25Max = FMath::Max(Held25Max, Held); Held25Ever = FMath::Max(Held25Ever, Held);
 	if (bAside25 && (Path.Num() == 0 || FVector::Dist2D(Path[0], Aside25At) > 5.f || Now - Aside25T > 5.f)) EndAside25();
 	if (!Section || !Gen || bWildFarm || bRoadWalker || bPave22) return false;
+	// ---- the crowd's members' and the procession's capsules are hers (pawns only): its avoidance walks round them, its sweep passes them.
+	// (F25b: the scribe and Brother Kelm, their avoidance turned round a crowd member, were stopped by its capsule step after step (it moves
+	// with her) and never got by; rd.Avoid25 0 as before)
+	if (Capsule)
+	{
+		AActor* Cw = RDAvoid25On() ? Cast<AActor>(Gen->Crowd24.Get()) : nullptr;
+		AActor* Sq = RDAvoid25On() ? Cast<AActor>(Gen->Square24.Get()) : nullptr;
+		if (Ign25Crowd.Get() != Cw) { if (AActor* O = Ign25Crowd.Get()) Capsule->IgnoreActorWhenMoving(O, false); if (Cw) Capsule->IgnoreActorWhenMoving(Cw, true); Ign25Crowd = Cw; }
+		if (Ign25Square.Get() != Sq) { if (AActor* O = Ign25Square.Get()) Capsule->IgnoreActorWhenMoving(O, false); if (Sq) Capsule->IgnoreActorWhenMoving(Sq, true); Ign25Square = Sq; }
+	}
 	// ---- held: aside, its way planned again from there
 	if (RDUnstick25On() && Held > RDL25dHeld)
 	{
@@ -264,9 +274,12 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 		}
 	// (standing still only for something solid close ahead (a townsperson, her): the crowd and the figures are no reason to stop, it slows
 	// along its way instead; r25's "held, 0 near" steps aside were walkers stood by the crowd's members)
+	// (and only for one that moves: one standing will not get out of its way, and waiting there was for good. F25b's scribe stood behind Gerda,
+	// at her goal in the middle of the lane: once stopped, moving again cost more than standing (the change from its velocity) and it stood
+	// until each step aside, 8 of them)
 	bool bSolidAhead = false;
 	for (const FRDL25dNb& N_ : Nb)
-		if (N_.bSolid && FVector2D::Distance(N_.P, P0) < R0 + N_.R + 60.f && FVector2D::DotProduct(N_.P - P0, Dn) > 0.f) bSolidAhead = true;
+		if (N_.bSolid && N_.V.Size() > 15.f && FVector2D::Distance(N_.P, P0) < R0 + N_.R + 60.f && FVector2D::DotProduct(N_.P - P0, Dn) > 0.f) bSolidAhead = true;
 	if (bSolidAhead)
 	{
 		float T_ = 0.f;
@@ -354,7 +367,10 @@ bool ARDTownsfolk::StepAside25(float Now, const FString& Why)
 	{
 		if (!IsValid(O) || O == this || O->IsHidden()) continue;
 		const FVector Dd = L - O->GetActorLocation();
-		if (FVector::Dist2D(O->GetActorLocation(), L) < 150.f) { Near.Add(O); Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal(); }
+		// (away from one walking at it; one standing is passed rather than backed from (F25b: the scribe stepped back from Gerda standing at
+		// her goal, away from its own, eight times))
+		const bool bMoving = Now - O->Walk25T < 0.5f && O->Vel25.Size2D() > 15.f;
+		if (FVector::Dist2D(O->GetActorLocation(), L) < 150.f) { Near.Add(O); Away += FVector(Dd.X, Dd.Y, 0.f).GetSafeNormal() * (bMoving ? 1.f : 0.3f); }
 	}
 	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
 	const bool bHerNear = Her && FVector::Dist2D(Her->GetActorLocation(), L) < 150.f;
@@ -435,7 +451,8 @@ bool ARDTownsfolk::StepAside25(float Now, const FString& Why)
 			if (W->SweepSingleByObjectType(H, L + Up, C + Up, FQuat::Identity, Op, Sh, Qp2)) continue;
 		}
 		const FVector Dir = (C - L).GetSafeNormal2D();
-		Ok.Add({ C, (float)(FVector::DotProduct(Dir, Away.GetSafeNormal2D()) * 1.5 + FVector::DotProduct(Dir, ToGoal) * 0.5 - Dd / 1000.0), Through });
+		const FVector Aw = Away.Size2D() > 1.f ? Away.GetSafeNormal2D() : FVector(Away.X, Away.Y, 0.f);
+		Ok.Add({ C, (float)(FVector::DotProduct(Dir, Aw) * 1.5 + FVector::DotProduct(Dir, ToGoal) * 0.75 - Dd / 1000.0), Through });
 	}
 	Ok.Sort([](const FRDL25dC& A, const FRDL25dC& B) { return A.Score > B.Score; });
 	// ---- the first a straight way of the town's own search reaches (its tiles joined as its paths join them: one test), and its way on to the goal
