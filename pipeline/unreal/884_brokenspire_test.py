@@ -18816,7 +18816,7 @@ def sig25_lines():
                     "mode": int(q[5]), "interval": float(q[6]), "act_on": int(q[7]), "act_i": float(q[8]), "cm_on": int(q[9]), "cm_i": float(q[10]),
                     "body_on": int(q[11]), "body_i": float(q[12]), "ticks": int(q[13]), "frames": int(q[14]), "beats": int(q[15]), "steps": int(q[16]),
                     "sig": float(q[17]), "at": V(float(q[18]), float(q[19]), float(q[20])), "sub": int(q[21]), "budgeted": q[22] == "1",
-                    "engine": int(q[23]) if len(q) > 23 else -1})
+                    "engine": int(q[23]) if len(q) > 23 else -1, "changes": int(q[24]) if len(q) > 24 else -1})
     return out
 
 
@@ -18887,7 +18887,10 @@ def sig25_core(res, heaven):
     near = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"] and m["mode"] == 0]
     near_all = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"]]
     far = [m for m in folk if 2000.0 < m["dist"] < off_cm - 500.0 and not m["hidden"] and m["mode"] == 1 and mode0.get(m["name"]) == 1]
-    off = [m for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2]
+    # (off throughout: off before and after, its mode never changed between (B25b: 6 ticks among those off at both ends))
+    off = [m for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["changes"] == 0]
+    res["off_ticked"] = [{"name": m["name"], "dist": round(m["dist"]), "ticks": m["ticks"], "changes": m["changes"], "hidden": m["hidden"]}
+                         for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["ticks"] > 0][:8]
     res["off_changed_in_probe"] = sum(1 for m in folk if m["mode"] == 2 and mode0.get(m["name"]) != 2)
     res["folk"] = {"n": len(folk), "near": len(near_all), "near_full": len(near), "far": len(far), "off": len(off), "hidden": sum(1 for m in folk if m["hidden"])}
     near_r = [sig25_ratio(m) for m in near if sig25_ratio(m) is not None]

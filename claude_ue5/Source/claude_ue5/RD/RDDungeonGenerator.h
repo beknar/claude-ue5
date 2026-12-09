@@ -5669,7 +5669,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetSigState25() const;
 	/** tests: a line an entry, "<kind>|<name>|<dist cm>|<drawn>|<hidden>|<mode -1 none 0 full 1 interval 2 off>|<interval s>|<actor tick on>|
 	 *  <actor tick interval>|<movement tick on (monsters, -1)>|<movement interval>|<body tick on>|<body interval>|<its own ticks in the probe
-	 *  (-1 uncounted)>|<probe frames>|<heartbeats>|<steps (stepped kinds)>|<the manager's score>|<x>|<y>|<z>|<substeps (folk)>|<body budgeted>" */
+	 *  (-1 uncounted)>|<probe frames>|<heartbeats>|<steps (stepped kinds)>|<the manager's score>|<x>|<y>|<z>|<substeps (folk)>|<body budgeted>|<the engine's interval ticks in the probe>|<mode changes in the probe>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetSigLines25() const;
 	/** tests: the probe (each entry's own ticks and the frames counted) cleared and started, or stopped */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmSigProbe25(bool bOn);

@@ -53,6 +53,8 @@ public:
 	int32 ProbeFrames = 0, Ticks0 = 0, Steps = 0;
 	/** the probe: the engine's own interval ticks of its actor tick (its last interval tick's time seen to change), a frame at a time */
 	int32 EngineTicks = 0; double EngineLast = -1.0;
+	/** the probe: its mode changed (a pass's rule against the one before) */
+	int32 ModeChanges = 0;
 	/** the square's kinds: where they are scored from (the square's middle) and how far its people spread from it */
 	FVector Center = FVector::ZeroVector; float Radius = 0.f;
 	/** a car: its body (drawn or not), its driver and riders (their ticks); a horse: its body and saddle */

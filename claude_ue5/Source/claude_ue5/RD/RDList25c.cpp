@@ -52,6 +52,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "UObject/UObjectGlobals.h"
+#include "Misc/ScopeExit.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList25c, Log, All);
 
@@ -652,6 +653,9 @@ void ARDDungeonGenerator::ApplySig25()
 		if (E->bHidden) return 2;
 		if (E->Dist < Near) return 0;
 		if (E->Dist >= OffAt && !E->bOnScreen) return 2;
+		// (off stays off until 5 m inside the far band: the distance rule hides a townsperson at 110 m with no margin, and one walking about
+		// that line came off and went off again pass after pass, ticking each time (B25b: 6 ticks among those off before and after a probe))
+		if (E->Mode == 2 && !E->bOnScreen && E->Dist >= OffAt - 500.f) return 2;
 		const float T = FMath::Clamp((E->Dist - Near) / (Far - Near), 0.f, 1.f);
 		OutI = E->bOnScreen ? FMath::Lerp(1.f / 30.f, 0.1f, T) : FMath::Lerp(0.1f, 0.5f, T);
 		// (in steps of 1/30 s: every change of a tick's interval starts its cooldown again, and a walker's interval set anew every pass by
@@ -673,6 +677,8 @@ void ARDDungeonGenerator::ApplySig25()
 		UObject* T = E ? E->Target.Get() : nullptr;
 		if (!T) continue;
 		float I = 0.f;
+		const int8 Prev = E->Mode;
+		ON_SCOPE_EXIT { if (bSigProbe25 && Prev >= 0 && E->Mode != Prev) ++E->ModeChanges; };
 		switch (E->Kind)
 		{
 		case ERDSig25::Folk:
@@ -796,7 +802,7 @@ void ARDDungeonGenerator::ArmSigProbe25(bool bOn)
 	for (URDSig25* E : Sig25)
 	{
 		if (!E) continue;
-		E->ProbeFrames = 0; E->Beats = 0; E->Steps = 0; E->EngineTicks = 0; E->EngineLast = -1.0;
+		E->ProbeFrames = 0; E->Beats = 0; E->Steps = 0; E->EngineTicks = 0; E->EngineLast = -1.0; E->ModeChanges = 0;
 		UObject* T = E->Target.Get();
 		if (const ARDTownsfolk* F = Cast<ARDTownsfolk>(T)) E->Ticks0 = F->SigTicks25;
 		else if (const ARDMonster* M = Cast<ARDMonster>(T)) E->Ticks0 = M->SigTicks25;
@@ -855,9 +861,9 @@ TArray<FString> ARDDungeonGenerator::GetSigLines25() const
 		}
 		if (Body) { BodyOn = Body->IsComponentTickEnabled() ? 1 : 0; BodyI = Body->PrimaryComponentTick.TickInterval; Budgeted = RDNpcBudgeted25(Body) ? 1 : 0; }
 		const USignificanceManager::FManagedObjectInfo* Info = Mgr ? Mgr->GetManagedObject(E) : nullptr;
-		Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%d|%d|%d|%.3f|%d|%.3f|%d|%.3f|%d|%.3f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d"),
+		Out.Add(FString::Printf(TEXT("%d|%s|%.0f|%d|%d|%d|%.3f|%d|%.3f|%d|%.3f|%d|%.3f|%d|%d|%d|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%d"),
 			(int32)E->Kind, A ? *A->GetName() : *T->GetName(), E->Dist, E->bOnScreen ? 1 : 0, E->bHidden ? 1 : 0, (int32)E->Mode, E->Interval, ActOn, ActI, CmOn, CmI,
-			BodyOn, BodyI, Ticks, E->ProbeFrames, E->Beats, E->Steps, Info ? Info->GetSignificance() : -1.f, At.X, At.Y, At.Z, Sub, Budgeted, E->EngineTicks));
+			BodyOn, BodyI, Ticks, E->ProbeFrames, E->Beats, E->Steps, Info ? Info->GetSignificance() : -1.f, At.X, At.Y, At.Z, Sub, Budgeted, E->EngineTicks, E->ModeChanges));
 	}
 	return Out;
 }
