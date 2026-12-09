@@ -60,6 +60,17 @@ namespace
 	/** a body's height for the sight test (cm, at its look's scale 1) */
 	constexpr float RDL25hBody = 175.f;
 	constexpr int32 RDL25hLog = 4000;
+	/** a wanderer goes only once out of her sight this long without a break, watched every frame (R25c: one that walked out of view
+	    behind an edge was taken at once, on screen 0.2 s before) */
+	constexpr float RDL25hUnseenHold = 1.f;
+	constexpr int32 RDL25hUnseenWatch = 32;
+	/** whether a wanderer may go now: out of sight (bSeen false) and so for RDL25hUnseenHold; its watch started on the first ask */
+	bool RDL25hMayGo(FRDCrowdMember24& M, bool bSeen, float Now)
+	{
+		if (bSeen) { M.Unseen25 = -1.f; return false; }
+		if (M.Unseen25 < 0.f) { M.Unseen25 = Now; return false; }
+		return Now - M.Unseen25 >= RDL25hUnseenHold;
+	}
 
 	float RDL25hHour(float Hour) { return FMath::Fmod(FMath::Fmod(Hour, 24.f) + 24.f, 24.f); }
 	/** the share of the day's number at an hour: the crowd's own curve (RDList24f.cpp's CrowdWant24) */
@@ -785,6 +796,17 @@ void ARDCrowd24::WanderStep25(float Dt)
 		if (M.Band <= 2 || !M.bHidden) PlaceBody(M);
 		if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetWorldLocation(M.Pos + FVector(0, 0, 85.f));
 	}
+	// (those waiting to go out of her sight: watched every frame, so one seen even a moment starts its wait again)
+	if (!bWanderDormant25)
+	{
+		int32 Watched = 0;
+		for (FRDCrowdMember24& M : Members)
+		{
+			if (M.Kind != RDWanderKind25 || M.Unseen25 < 0.f) continue;
+			if (++Watched > RDL25hUnseenWatch) { M.Unseen25 = -1.f; continue; }          // (past the watch's cap: asked again from the start)
+			if (WanderSeen25(M.Pos, WanderHeight25(M))) M.Unseen25 = -1.f;
+		}
+	}
 	WanderPassClock25 -= Dt;
 	if (WanderPassClock25 <= 0.f) { WanderPassClock25 = 0.2f; WanderPass25(Now); }
 	// (the bands: the crowd's pass, run here too while the crowd's own step is slowed by the significance manager)
@@ -844,9 +866,17 @@ void ARDCrowd24::WanderPass25(float Now)
 			if (M.Kind == RDWanderKind25 && M.FadeDir >= 0 && M.Way25 == Wb) C.Add(TPair<float, int32>(FVector::Dist(M.Pos, Cam), I));
 		}
 		C.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key > B.Key; });
-		int32 Unseen = -1;
-		for (int32 K = 0; K < C.Num() && K < 16 && Unseen < 0; ++K) if (bWanderDormant25 || !WanderSeen25(Members[C[K].Value].Pos, WanderHeight25(Members[C[K].Value]))) Unseen = C[K].Value;
+		// (one out of her sight goes only once it has been so for RDL25hUnseenHold, watched every frame: one waiting holds the fade back)
+		int32 Unseen = -1; bool bWaiting = false;
+		for (int32 K = 0; K < C.Num() && K < 16 && Unseen < 0; ++K)
+		{
+			FRDCrowdMember24& Mk = Members[C[K].Value];
+			if (bWanderDormant25) { Unseen = C[K].Value; break; }
+			if (RDL25hMayGo(Mk, WanderSeen25(Mk.Pos, WanderHeight25(Mk)), Now)) Unseen = C[K].Value;
+			else if (Mk.Unseen25 >= 0.f) bWaiting = true;
+		}
 		if (Unseen >= 0) WanderRemove25(Unseen, TEXT("out"), false);
+		else if (bWaiting) break;
 		else if (bNight && WanderFading25 == 0 && C.Num() > 0)
 		{
 			FRDCrowdMember24& M = Members[C[0].Value];
@@ -899,6 +929,8 @@ void ARDCrowd24::WanderPass25(float Now)
 			// (by day one that goes is replaced; at dusk and at night, and while there are too many, its going is the next one-at-a-time step)
 			const bool bSeen = WanderSeen25(M.Pos, WanderHeight25(M));
 			const bool bStepped = bNight || LiveAll > WantAll;
+			if (!bSeen && !RDL25hMayGo(M, false, Now)) { M.Until = Now + 0.2f; continue; }          // (out of sight not long enough yet)
+			if (bSeen) M.Unseen25 = -1.f;
 			if (!bSeen && (!bStepped || Now >= WanderLeaveAt25))
 			{
 				if (bStepped) WanderLeaveAt25 = Now + (LiveAll - WantAll > 10 ? FMath::Min(Step, 0.35f) : Step);

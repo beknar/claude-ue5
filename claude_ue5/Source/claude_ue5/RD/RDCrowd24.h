@@ -87,6 +87,8 @@ struct FRDCrowdMember24
 	/** the list of 2026-12-07, PR 10 (RDList25h.cpp): a wanderer (kind 7): its street and lane (indices of the crowd's WanderWays25), its leg
 	 *  (0 going out, 1 standing at the far end, 2 coming back, 3 at its place in the square), that place, its trips, when it came */
 	int32 Way25 = -1, Lane25 = -1; uint8 Leg25 = 0; FVector Home25 = FVector::ZeroVector; int32 Trips25 = 0; float Born25 = 0.f;
+	/** a wanderer's going: since when it has been out of her sight without a break (-1: seen, or not asked yet); watched every frame while set */
+	float Unseen25 = -1.f;
 };
 
 /** PR 11 (RDList24k.cpp): a body whose head, neck and upper spine are turned after its animation (the bones' component-space transforms,
