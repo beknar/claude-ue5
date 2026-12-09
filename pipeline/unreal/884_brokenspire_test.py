@@ -16323,40 +16323,60 @@ def step_racks25():
 
         def shots(tag, bx, fl):
             ps = []
-            for q_ in ("a", "b", "c"):
-                if q_ != "a": yield from rwait(0.5)
+            for q_ in ("a", "b", "c", "d"):
+                if q_ != "a": yield from rwait(0.4)
                 ps.append((yield from shot_file19(f"{tag}_{q_}2")))
             if not all(ps): return None
             As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
-            ch = max(changed(As[u], As[w]) for u in range(3) for w in range(u + 1, 3))
-            chf = max(changed(Fs[u], Fs[w]) for u in range(3) for w in range(u + 1, 3))
+            n_ = len(As)
+            ch = max(changed(As[u], As[w]) for u in range(n_) for w in range(u + 1, n_))
+            chf = max(changed(Fs[u], Fs[w]) for u in range(n_) for w in range(u + 1, n_))
             return {"rack_changed": round(ch, 5), "floor_changed": round(chf, 5), "rack_mean": round(sum(As[0]) / max(len(As[0]), 1), 2),
                     "_A": As}
 
         def three(r, tag):
-            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time. She is set down once, the
-            # view left 2 s to settle, then three pictures 0.5 s apart from the same place.
-            # R25a: from one place the floor beside the rack still changed in 7 % of its pixels at 5 frames a second (the floor's lit
-            # reflections and passers-by, not the rack), and ServerB's 0.50 % against its floor's 0.42 % failed though its lights blinked.
-            # The reference is the same rack from the same place with its lights dark (leds_dark): only the lights differ)
+            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time. She is set down once and
+            # the view left to settle before the pictures, all from the same place.
+            # R25a: the floor beside the rack changed in 7 % of its pixels at 5 frames a second (its lit reflections, passers-by): no
+            # reference. The reference is the same rack from the same place with its lights dark (leds_dark).
+            # G25a: with the lights truly out (went_dark 1 to 4 %) the dark pictures still changed nearly as much as the lit ones, and at
+            # the lights' own pixels: TSR's history let the 1-pixel lights fade over the dark pictures (dark a, b, c each dimmer) and
+            # blended a blink of up to 9 a second at 5 frames a second into a mean. The pictures are taken with r.AntiAliasingMethod 0
+            # (no history: each frame the lights as they are), and the change is read on the lights' pixels only: those 20 or more
+            # brighter lit than dark (their brightest picture each way). A blink changes them between lit pictures; steady lights or a
+            # still view do not; a view that moved changes the rack's other pixels too, which the dark pictures read)
             p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
             if not (p0 and bx and fl): return None
             # (the rack's front, larger than list 24's box: its lights are small and many)
             f = r["front"]; yaw = math.degrees(math.atan2(-f.y, -f.x))
             bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
-            yield from rwait(2.0)
-            lit = yield from shots(tag, bx, fl)
-            leds_dark(True); dark_n = len(dark_was)
-            yield from rwait(1.5)
-            dark = yield from shots(f"{tag}_dark", bx, fl)
-            leds_dark(False)
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.AntiAliasingMethod 0")
+            try:
+                yield from rwait(3.0)
+                lit = yield from shots(tag, bx, fl)
+                leds_dark(True); dark_n = len(dark_was)
+                yield from rwait(2.0)
+                dark = yield from shots(f"{tag}_dark", bx, fl)
+            finally:
+                leds_dark(False)
+                unreal.SystemLibrary.execute_console_command(G["w"], f"r.AntiAliasingMethod {res['aa_was']}")
             yield from rwait(0.5)
             if not (lit and dark): return None
-            # (the lights went out: the share of the rack's pixels 20 or more darker lit -> dark, and its mean lower)
             La, Da = lit.pop("_A"), dark.pop("_A")
+            # (the lights went out: the share of the rack's pixels 20 or more darker lit -> dark, and its mean lower)
             went = sum(1 for x, y in zip(La[0], Da[0]) if x - y >= 20) / max(len(La[0]), 1)
-            return {**lit, "dark": {**dark, "components": dark_n, "went_dark": round(went, 5)}}
+            hiL = [max(v) for v in zip(*La)]; loL = [min(v) for v in zip(*La)]
+            hiD = [max(v) for v in zip(*Da)]; loD = [min(v) for v in zip(*Da)]
+            led = [i for i in range(len(hiL)) if hiL[i] - hiD[i] >= 20]
+            led_lit = sum(1 for i in led if hiL[i] - loL[i] >= 20) / max(len(led), 1)
+            led_dark = sum(1 for i in led if hiD[i] - loD[i] >= 20) / max(len(led), 1)
+            # (the rest of the rack between lit pictures: a view that moved changes its edges far more than its lights)
+            ls = set(led); rest = sum(1 for i in range(len(hiL)) if i not in ls and hiL[i] - loL[i] >= 20)
+            return {**lit, "led_px": len(led), "led_share": round(len(led) / max(len(hiL), 1), 5), "led_changed": round(led_lit, 4),
+                    "led_changed_px": sum(1 for i in led if hiL[i] - loL[i] >= 20), "rest_changed_px": rest,
+                    "dark": {**dark, "components": dark_n, "went_dark": round(went, 5), "led_changed": round(led_dark, 4)}}
         blink = []
+        res["aa_was"] = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
         if mi:
             for d in ("ServerA", "Network", "Storage", "ServerB"):
                 if d not in by: continue
@@ -16365,10 +16385,14 @@ def step_racks25():
                 if b: blink.append({"design": d, **b})
         res["blink"] = blink
         not_dark = [x["design"] for x in blink if not (x["dark"]["components"] and x["dark"]["rack_mean"] < x["rack_mean"]
-                                                         and x["dark"]["went_dark"] >= 0.001)]
+                                                         and x["dark"]["went_dark"] >= 0.001 and x["led_share"] >= 0.001)]
         if not_dark: failed.append(f"blink: the dark control did not put the lights out on {not_dark}")
-        n_ok = sum(1 for x in blink if x["rack_changed"] >= 0.001 and x["rack_changed"] > 3 * x["dark"]["rack_changed"])
-        if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} changed (0.1 % or more, over three times the same rack's change with its lights dark)")
+        # (a design whose rack changed elsewhere than at its lights more than half as much as at them, lit, is not counted: its view moved)
+        moved = [x["design"] for x in blink if x["rest_changed_px"] > 0.5 * x["led_changed_px"]]
+        res["blink_moved"] = moved
+        n_ok = sum(1 for x in blink if x["design"] not in not_dark and x["design"] not in moved
+                   and x["led_changed"] >= 0.05 and x["led_changed"] > 3 * x["dark"]["led_changed"])
+        if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} blinked (5 % or more of the lights' pixels changed between lit pictures, over three times as many as dark)")
         unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
         G["pawn"].set_actor_hidden_in_game(False)
         # ---- the tower's datacentres
@@ -16402,6 +16426,7 @@ def step_racks25():
                 unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", strength_was)
                 unreal.MaterialEditingLibrary.update_material_instance(mi)
         if res.get("exposure_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {res['exposure_was']}")
+        if res.get("aa_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.AntiAliasingMethod {res['aa_was']}")
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Racks25 1")
         quiet(False)
     res["failed"] = failed
