@@ -184,6 +184,7 @@ void ARDSection::ModernRoof(int32 BI, float Top)
 	// ---- a tower: its floors stacked over the lobby, fitted to the lobby's footprint, its rooftop; how many floors by its seed
 	if (B.Kind == TK_SkyTower)
 	{
+		HeavenTowerName25(BI);          // (the list of 2026-12-07, PR 8: its name over its door; RDList25f.cpp)
 		const int32 Floors = RDTowerFloors22(B.Seed) - 1;          // (the list of 2026-12-03: the design's floors, as the tower level's; RDList22e.cpp)
 		// (PR 7's review: the ribbon, brick, grid and tile designs their facing's walls and windows, storey by storey: RDList22e.cpp)
 		if (bWalled22 && HeavenTowerWalls22(BI, Top, Floors)) return;

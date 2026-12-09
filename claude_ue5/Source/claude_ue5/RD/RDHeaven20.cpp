@@ -346,7 +346,8 @@ void ARDSection::FurnishStoreys20(int32 BI)
 				if (CoreT.Contains(T)) continue;
 				++Tiles;
 				// (a ceiling light on every other tile: the storey seen lit through its windows)
-				if ((I + J) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, X, Y, 300.f * K + 272.f - 4.f)), true);
+				// (the list of 2026-12-07, PR 8: under the ceiling's face itself: the top storey's is the roof's, 30 cm higher; RDList25f.cpp)
+				if ((I + J) % 2 == 0) AddPiece(TEXT("Heaven.CeilingPanel20"), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, X, Y, HvPanelZ25(BI, K, 300.f * K + 272.f - 4.f))), true);
 				// (the edge tiles: something against the wall, facing in; the inner ones: something free-standing; one tile in three left clear)
 				const bool bEdgeX = I == 0 || I == Nx - 1, bEdgeY = J == 0 || J == Ny - 1;
 				const float U = R.FRand(), V = R.FRand();

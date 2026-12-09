@@ -1452,6 +1452,17 @@ private:
 	/** the gate's frame on the wall's line through it: its foot there, its +X the wall's outward normal (false: no gate on the wall) */
 public:
 	bool GateWallXf18(FTransform& Out) const;
+	// ---- the list of 2026-12-07, PR 8 (RDList25f.cpp): Heaven's ceilings and the towers' names
+	/** the face over storey K of Heaven's building BI (its frame's z, as TownBldPoint's): the slab's underside or the roof's, less the acoustic
+	 *  board (HvSurfaces23) where it is laid */
+	float HvCeilUnder25(int32 BI, int32 K) const;
+	/** a ceiling panel's foot under that face (rd.HangLights25; off: Old) */
+	float HvPanelZ25(int32 BI, int32 K, float Old) const;
+	/** the tower's name on a plate over its door, in the street (rd.TowerSigns25) */
+	void HeavenTowerName25(int32 BI);
+	TArray<FString> TowerNames25;
+	/** the lamps hung from a ceiling (Heaven's panels and chandeliers) measured against the lowest ceiling face over each: "lamps25|..." and the worst */
+	TArray<FString> HvLamps25() const;
 private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();
