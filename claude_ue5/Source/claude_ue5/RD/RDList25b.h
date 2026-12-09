@@ -51,6 +51,15 @@ public:
 	/** the box set (none: off) */
 	void SetFixedBox25(const FBox* Box);
 
+	/** URO's distance factor taken from the camera's distance (rd.UROOwn25): the renderer's (MaxDistanceFactor, the screen radius squared)
+	 *  is written only in a frame whose main view draws the body (GetViewRelevance), and held from the last such frame otherwise: a body that
+	 *  came near off screen, or one drawn only in the frames the renderer skipped it, kept a far rate while near (R25b: a townsperson 14 m off
+	 *  at rate 4 for a whole probe). Set by the generator's pass every frame from the camera; below 0: the renderer's own */
+	virtual bool UpdateLODStatus() override;
+	float OwnDistFactor25 = -1.f;
+	/** the renderer's own factor as last read in UpdateLODStatus (tests: the two side by side) */
+	float EngineDistFactor25 = 0.f;
+
 	/** 970 bounds: the box of a mesh's bones (its own space) over a clip, evaluated on the CPU at Samples moments (no component, no pose
 	 *  drawn, nothing made): [min x, y, z, max x, y, z], empty when the clip is no sequence or its skeleton is not the mesh's nor compatible */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") static TArray<float> NpcBoneBox25(USkeletalMesh* Mesh, UAnimationAsset* Clip, int32 Samples);

@@ -18529,6 +18529,11 @@ def anim25_lines():
                     "box": [float(q[18]), float(q[19]), float(q[20])], "radius": float(q[21]), "clip": q[22], "sig": float(q[23]), "never": q[24] == "1",
                     "parts": int(q[25]), "parts_on_box": int(q[26]), "frames": int(q[27]), "updates": int(q[28]), "vis_tick": int(q[29]), "hidden": q[30] == "1",
                     "comp": q[31] if len(q) > 31 else q[1]})
+        # (R25b: the renderer's distance factor, ours (rd.UROOwn25), the one URO read; its recently rendered flag; seconds since drawn on screen
+        # and drawn at all; its actor's tick interval and tick)
+        if len(q) >= 40:
+            out[-1].update({"mdf_engine": float(q[32]), "mdf_own": float(q[33]), "mdf": float(q[34]), "recent": q[35] == "1",
+                            "screen_age": float(q[36]), "render_age": float(q[37]), "actor_interval": float(q[38]), "actor_tick": q[39] == "1"})
     return out
 
 
@@ -18570,7 +18575,13 @@ def anim25_rates(L, near_cm, far_cm, kinds):
         if m["kind"] not in kinds or m["dist"] >= near_cm or m in near: continue
         why.append({"owner": m["owner"], "dist": round(m["dist"]), "dist0": round(m.get("dist0", m["dist"])), "frames": m["frames"], "hidden": m["hidden"],
                     "why": "hidden" if m["hidden"] else "drawn under 12 frames" if m["frames"] < 12 else "not near at the start"})
-    return {"near_left_out": why[:8], "near_n": len(near), "far_n": len(far),
+    # (R25b: one near townsperson at 0.217 with URO's rate 4, the others' numbers not kept: each near body's own, the slowest first)
+    det = sorted(({"owner": m["owner"], "dist": round(m["dist"]), "dist0": round(m.get("dist0", m["dist"])), "frames": m["frames"], "updates": m["updates"],
+                   "ratio": round(anim25_ratio(m), 3), "rate": m["rate"], "driven": m["driven"], "uro": m["uro"], "uro_rate": m["uro_rate"], "uro_eval": m["uro_eval"],
+                   "interval": m["interval"], "ticking": m["ticking"], "never": m["never"],
+                   **{k: m[k] for k in ("mdf_engine", "mdf_own", "mdf", "recent", "screen_age", "render_age", "actor_interval", "actor_tick") if k in m}}
+                  for m in near), key=lambda d: d["ratio"])
+    return {"near_left_out": why[:8], "near_detail": det[:8], "near_n": len(near), "far_n": len(far),
             "near_min": round(min((anim25_ratio(m) for m in near), default=-1.0), 3), "near_median": anim25_median([anim25_ratio(m) for m in near]),
             "far_median": anim25_median([anim25_ratio(m) for m in far]), "far_slowed": sum(1 for m in far if anim25_ratio(m) < 0.75),
             "near_rates": sorted({m["rate"] for m in near}), "far_rates": sorted({m["rate"] for m in far}),
@@ -18607,7 +18618,7 @@ def anim25_inside(c, bones=("head", "hand_l", "hand_r", "foot_l", "foot_r")):
 def anim25_core(res, heaven):
     """the checks a city's square shares (see step_anim25); res filled in place, its false conditions in res["failed"]"""
     g = G["gen"]
-    for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.Crowd24", 1), ("rd.React24", 1)):
+    for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.UROOwn25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.Crowd24", 1), ("rd.React24", 1)):
         anim25_cv(k, v)
     g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False)
     sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
@@ -18688,9 +18699,20 @@ def anim25_core(res, heaven):
             rn = anim25_rates(Ln, 1400.0, 1e9, (1,))
             tried.append({"worker": w.get_name(), "near_n": rn["near_n"], "near_min": rn["near_min"], "near_uro_rates": rn["near_uro_rates"], "left_out": rn["near_left_out"]})
             if rn["near_n"] > 0:
-                ru = dict(ru); ru.update({k: rn[k] for k in ("near_n", "near_min", "near_median", "near_rates", "near_uro_rates")}); res["uro_rates"] = ru
+                ru = dict(ru); ru.update({k: rn[k] for k in ("near_n", "near_min", "near_median", "near_rates", "near_uro_rates", "near_detail")}); res["uro_rates"] = ru
                 break
         res["uro_near_from_workers"] = tried
+    # (R25b: a near townsperson read 0.217 at URO's rate 4: the renderer's factor is written only in a frame whose main view draws the body and
+    # held otherwise. The same place measured with the renderer's factor (rd.UROOwn25 0), as before: the case the fix is for, said, not a condition)
+    anim25_cv("rd.UROOwn25", 0)
+    try:
+        yield from rwait(1.0)
+        Le = yield from anim25_probe(8.0)
+        re_ = anim25_rates(Le, 1400.0, 2500.0, (1,))
+        res["uro_rates_engine_factor"] = {k: re_[k] for k in ("near_n", "near_min", "near_median", "near_uro_rates", "near_detail", "far_n", "far_median", "far_uro_rates")}
+    finally:
+        anim25_cv("rd.UROOwn25", 1)
+    yield from rwait(1.0)
     M = crowd24_members()
     mid = [m for m in M if m["band"] == 1]
     res["uro"] = {"driven": sum(1 for m in Lu if m["driven"]), "folk_uro_on": sum(1 for m in folk_u if m["uro"]), "folk": len(folk_u),
@@ -18796,7 +18818,7 @@ def anim25_step(name, city):
         ok = False
     finally:
         g = G["gen"]
-        for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.React24Armed", -1)):
+        for k, v in (("rd.AnimBudget25", 1), ("rd.URO25", 1), ("rd.UROOwn25", 1), ("rd.FixedBounds25", 1), ("rd.NpcShadow25", 25), ("rd.Contact25", 1), ("rd.React24Armed", -1)):
             anim25_cv(k, v)
         try:
             g.arm_anim_probe25(False); g.apply_anim25()
