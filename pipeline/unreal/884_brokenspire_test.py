@@ -16232,8 +16232,8 @@ def step_racks25():
     back). Built with rd.Racks25 1: every design of racks25.json among the city's racks; each piece's mesh in the generator's table the design
     its slot names, and the instance standing at a rack's place that mesh; every rack's front toward an aisle tile it borders and that tile
     walkable (list 24's check); the lights blink: one rack of each of four designs pictured three times 0.5 s apart from its aisle (the exposure
-    held), the share of the rack's pixels that changed by 20 or more against the floor's beside it; and the first again with the lights' material
-    dark (MI_RackLed25's Strength 0), its change falling to under half (the change is the lights'). Then the tower: its datacentres' racks every
+    held), the share of the rack's pixels that changed by 20 or more, over three times the same rack's from the same place with the lights'
+    material dark (MI_RackLed25's Strength 0: the change is the lights'; the floor's beside it recorded). Then the tower: its datacentres' racks every
     design, each facing its aisle. A failed list names each check that did not hold"""
     g = G["gen"]; res = {}; failed = []; quiet(True)
     J = racks25_json(); slots = J["slots"]; designs = sorted(J["designs"])
@@ -16296,48 +16296,56 @@ def step_racks25():
         unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
         def changed(X, Y): return sum(1 for x, y in zip(X, Y) if abs(x - y) >= 20) / max(len(X), 1)
 
-        def three(r, tag):
-            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time: the floor beside the rack
-            # changed in up to 42 % of its pixels between pictures. She is set down once, the view left 2 s to settle, then three
-            # pictures 0.5 s apart from the same place)
-            p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
-            yield from rwait(2.0)
+        mi = unreal.load_asset(mi_path)
+        if not mi: failed.append(f"blink: no {mi_path}")
+
+        def set_strength(v):
+            unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", v)
+            unreal.MaterialEditingLibrary.update_material_instance(mi)
+
+        def shots(tag, bx, fl):
             ps = []
             for q_ in ("a", "b", "c"):
                 if q_ != "a": yield from rwait(0.5)
                 ps.append((yield from shot_file19(f"{tag}_{q_}2")))
-            if not (p0 and all(ps) and bx and fl): return None
-            # (the rack's front, larger than list 24's box: its lights are small and many)
-            f = r["front"]; yaw = math.degrees(math.atan2(-f.y, -f.x))
-            bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
+            if not all(ps): return None
             As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
             ch = max(changed(As[u], As[w]) for u in range(3) for w in range(u + 1, 3))
             chf = max(changed(Fs[u], Fs[w]) for u in range(3) for w in range(u + 1, 3))
             return {"rack_changed": round(ch, 5), "floor_changed": round(chf, 5), "rack_mean": round(sum(As[0]) / max(len(As[0]), 1), 1)}
+
+        def three(r, tag):
+            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time. She is set down once, the
+            # view left 2 s to settle, then three pictures 0.5 s apart from the same place.
+            # R25a: from one place the floor beside the rack still changed in 7 % of its pixels at 5 frames a second (the floor's lit
+            # reflections and passers-by, not the rack), and ServerB's 0.50 % against its floor's 0.42 % failed though its lights blinked.
+            # The reference is the same rack from the same place with its lights dark (MI_RackLed25's Strength 0): only the lights differ)
+            p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
+            if not (p0 and bx and fl): return None
+            # (the rack's front, larger than list 24's box: its lights are small and many)
+            f = r["front"]; yaw = math.degrees(math.atan2(-f.y, -f.x))
+            bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
+            yield from rwait(2.0)
+            lit = yield from shots(tag, bx, fl)
+            set_strength(0.0)
+            yield from rwait(1.5)
+            dark = yield from shots(f"{tag}_dark", bx, fl)
+            set_strength(strength_was)
+            yield from rwait(0.5)
+            if not (lit and dark): return None
+            return {**lit, "dark": dark}
         blink = []
-        for d in ("ServerA", "Network", "Storage", "ServerB"):
-            if d not in by: continue
-            r = by[d][len(by[d]) // 2]
-            b = yield from three(r, f"rk25_{d}")
-            if b: blink.append({"design": d, **b})
+        if mi:
+            strength_was = unreal.MaterialEditingLibrary.get_material_instance_scalar_parameter_value(mi, "Strength")
+            for d in ("ServerA", "Network", "Storage", "ServerB"):
+                if d not in by: continue
+                r = by[d][len(by[d]) // 2]
+                b = yield from three(r, f"rk25_{d}")
+                if b: blink.append({"design": d, **b})
+            set_strength(strength_was); strength_was = None
         res["blink"] = blink
-        n_ok = sum(1 for x in blink if x["rack_changed"] >= 0.001 and x["rack_changed"] > 3 * x["floor_changed"])
-        if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} changed (0.1 % or more, over three times the floor)")
-        # (the control: the same rack with its lights dark)
-        if blink:
-            mi = unreal.load_asset(mi_path)
-            if mi:
-                strength_was = unreal.MaterialEditingLibrary.get_material_instance_scalar_parameter_value(mi, "Strength")
-                unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", 0.0)
-                unreal.MaterialEditingLibrary.update_material_instance(mi)
-                yield from rwait(0.5)
-                d = blink[0]["design"]; r = by[d][len(by[d]) // 2]
-                b0 = yield from three(r, f"rk25_{d}_dark")
-                unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", strength_was)
-                unreal.MaterialEditingLibrary.update_material_instance(mi); strength_was = None
-                res["dark"] = {"design": d, **(b0 or {})}
-                if not b0 or b0["rack_changed"] >= 0.5 * blink[0]["rack_changed"]: failed.append("blink: the rack changed as much with its lights dark")
-            else: failed.append(f"blink: no {mi_path}")
+        n_ok = sum(1 for x in blink if x["rack_changed"] >= 0.001 and x["rack_changed"] > 3 * x["dark"]["rack_changed"])
+        if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} changed (0.1 % or more, over three times the same rack's change with its lights dark)")
         unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
         G["pawn"].set_actor_hidden_in_game(False)
         # ---- the tower's datacentres
