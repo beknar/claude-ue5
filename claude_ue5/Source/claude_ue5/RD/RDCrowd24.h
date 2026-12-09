@@ -287,6 +287,10 @@ public:
 	int32 Wagons25 = 0;
 	/** the crowd's own members (kind 0) */
 	int32 CrowdNum24() const;
+	/** the list of 2026-12-07, PR 4 (RDList25d.cpp, rd.Solid25): the blockers of the carts, their animals and the led horses (pawns only, never
+	 *  the camera), placed after the frame's moves; each one's kind ("cart", "animal", "horse") and its cart's or member's id */
+	UPROPERTY() TArray<TObjectPtr<class UBoxComponent>> Solids25;
+	TArray<FName> SolidKinds25; TArray<int32> SolidIds25;
 
 	// ---- PR 11 (RDList24k.cpp; rd.React24, rd.Barks24): people reacting to her and to each other. Kind 6: a child at play
 	/** tests: "state|...", "member|...", "folk|...", "pair|..." (RDList24k.cpp) */

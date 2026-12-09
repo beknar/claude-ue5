@@ -21218,3 +21218,487 @@ def step_tier25():
 
 
 STEPS.update({"heads25": step_heads25, "lines25": step_lines25, "blink25": step_blink25, "chapel25": step_chapel25, "wall25": step_wall25, "tier25": step_tier25})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 4 (RD/RDList25d.cpp)
+L25D = unreal.RDList25dLib
+
+
+def l25d_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def l25d_solids():
+    """the blockers of the carts, their animals and the led horses laid now (RDList25d.cpp's GetSolids25)"""
+    out = []
+    for l in L25D.get_solids25(G["gen"]):
+        q = str(l).split("|")
+        if q[0] != "solid" or len(q) < 13: continue
+        out.append({"kind": q[1], "id": int(q[2]), "c": V(float(q[3]), float(q[4]), float(q[5])), "yaw": float(q[6]),
+                    "ext": V(float(q[7]), float(q[8]), float(q[9])), "on": q[10] == "1", "camera": int(q[11]), "pawn": int(q[12])})
+    return out
+
+
+def l25d_her_radius():
+    c_ = G["pawn"].get_component_by_class(unreal.CapsuleComponent)
+    return c_.get_scaled_capsule_radius() if c_ else 42.0
+
+
+def l25d_box_gap(p, b):
+    """a point's distance from a box's footprint on the ground (its middle, yaw and half extents): negative inside it"""
+    yr = math.radians(b["yaw"]); dx, dy = p.x - b["c"].x, p.y - b["c"].y
+    al = dx * math.cos(yr) + dy * math.sin(yr); ac = -dx * math.sin(yr) + dy * math.cos(yr)
+    ox, oy = abs(al) - b["ext"].x, abs(ac) - b["ext"].y
+    if ox <= 0.0 and oy <= 0.0: return max(ox, oy)
+    return math.hypot(max(ox, 0.0), max(oy, 0.0))
+
+
+def l25d_push(target, gap_of, sec=2.5):
+    """her pushed at the target's middle every frame for sec seconds (target() its place now, or None); the least and the last gap between her
+    capsule's edge and it (gap_of(her place, target): negative inside)"""
+    r = l25d_her_radius(); least = 1e9; last = None; t0 = time.time()
+    while time.time() - t0 < sec:
+        t = target()
+        if t is None: break
+        p = G["pawn"].get_actor_location()
+        last = gap_of(p, t) - r; least = min(least, last)
+        c = t["c"] if isinstance(t, dict) else t
+        d = V(c.x - p.x, c.y - p.y, 0); n = math.hypot(d.x, d.y) or 1.0
+        G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False)
+        yield
+    return least, last
+
+
+def l25d_push_box(kind, id_, fixed=None, sec=2.5):
+    """her at a blocker's side (each side in turn until she reaches it), pushed at it; the gaps, the box, its responses"""
+    def cur():
+        if fixed is not None: return fixed
+        return next((b for b in l25d_solids() if b["kind"] == kind and b["id"] == id_), None)
+    b = cur()
+    if b is None: return {"found": False}
+    out = {"found": True, "box": {"c": [round(b["c"].x), round(b["c"].y), round(b["c"].z)], "yaw": round(b["yaw"], 1), "ext": [round(b["ext"].x), round(b["ext"].y), round(b["ext"].z)]},
+           "camera_ignored": b["camera"] == 0, "pawn_blocked": b["pawn"] == 2, "tries": []}
+    r = l25d_her_radius()
+    for sgn in (1.0, -1.0):
+        b = cur() or b
+        yr = math.radians(b["yaw"]); n = V(-math.sin(yr) * sgn, math.cos(yr) * sgn, 0)
+        off = b["ext"].y + r + 160.0
+        put(V(b["c"].x + n.x * off, b["c"].y + n.y * off, 0), yaw=math.degrees(math.atan2(-n.y, -n.x)), z=b["c"].z - b["ext"].z); stop21()
+        yield from rwait(0.4)
+        least, last = yield from l25d_push(cur, l25d_box_gap, sec)
+        out["tries"].append({"side": sgn, "least_gap_cm": round(least, 1), "end_gap_cm": None if last is None else round(last, 1)})
+        if least < 40.0: break
+    t_ = out["tries"][-1]
+    out["least_gap_cm"] = t_["least_gap_cm"]; out["reached"] = t_["least_gap_cm"] < 40.0
+    return out
+
+
+def step_cart25():
+    """the list of 2026-12-07, PR 4 ("the player can walk right through the horse with the cart"; rd.Solid25): Brokenspire's square at 11:00:
+    a cart forced along the main road (or one already going: two at a time) and held still, her pushed at the cart's box and at its draught animal's from their sides (each side in
+    turn until she reaches it) for 2.5 s each: she reaches it (her capsule's edge within 40 cm) and never inside it (no deeper than 10 cm); a
+    rider forced and held, her pushed at the led horse the same; each blocker ignores the camera and blocks pawns; the unfixed case: with
+    rd.Solid25 0 the same push at the horse's last box takes her into it (20 cm or deeper)"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        shop24_cvars(1); crowd24_cvar("rd.Crowd24", 1); l25d_cv("rd.Solid25", 1)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        yield from rwait(2.0)
+        # ---- a cart, held once its blockers stand. (F25b: with PR 6 merged the forced cart is its covered wagon (rd.Wagon25), which has
+        # blockers of its own (wagon25's pushes) and none of these: the ox cart and its animal are asked for with rd.Wagon25 0, put back after)
+        l25d_cv("rd.Wagon25", 0); yield from rwait(0.3)
+        made = False
+        for k in range(4):
+            made = bool(g.force_shop_cart24())
+            if made: break
+            yield from rwait(1.0)
+        # (r25a: two carts were already on the road and ForceCart24 refuses a third (two at a time): a cart going counts as made)
+        if not made and any(b["kind"] == "cart" for b in l25d_solids()): made = True; res["cart_already_going"] = len(shop24()["cart"])
+        if not made: res["cart_why"] = str(shop24().get("why", ""))[:300] if isinstance(shop24(), dict) else None
+        res["cart_made"] = made
+        cid = None; t0 = time.time()
+        while made and time.time() - t0 < 15.0:
+            yield from rwait(0.5)
+            cs = shop24()["cart"]
+            # (an ox cart: one with a cart's blocker laid (a wagon still on the road has none), the newest of them; else the newest)
+            sol = l25d_solids(); with_box = [c_ for c_ in cs if any(b["kind"] == "cart" and b["id"] == c_["id"] for b in sol)]
+            cs = with_box or cs
+            if cs:
+                c = cs[-1]; cid = c["id"]
+                put(V(c["at"].x + 1200.0, c["at"].y, 0), yaw=180.0, z=0.0); stop21()
+                kinds = {b["kind"] for b in l25d_solids() if b["id"] == cid}
+                if "cart" in kinds and "animal" in kinds and (c["moved"] or 0) >= 150.0: break
+        res["held"] = L25D.hold_passers25(g, True); yield from rwait(0.5)
+        res["solids_at_cart"] = [b["kind"] for b in l25d_solids()]
+        res["cart"] = {"found": False}; res["animal"] = {"found": False}
+        if cid is not None:
+            res["cart"] = yield from l25d_push_box("cart", cid)
+            res["animal"] = yield from l25d_push_box("animal", cid)
+        L25D.hold_passers25(g, False)
+        res["cart_id"] = cid; l25d_cv("rd.Wagon25", 1)
+        # ---- a rider and the horse he leads
+        made_, whys = yield from shop24_force_passer(3)
+        res["rider_forced"] = made_; res["rider_whys"] = whys
+        mid_ = None; t0 = time.time()
+        while time.time() - t0 < 25.0:
+            yield from rwait(0.5)
+            ms = [m for m in shop24()["member"] if m["kind"] == 3]
+            if not ms: continue
+            m = ms[-1]; mid_ = m["id"]
+            yr = math.radians(m["yaw"])
+            put(V(m["at"].x - math.sin(yr) * 800.0, m["at"].y + math.cos(yr) * 800.0, 0), yaw=m["yaw"] - 90.0, z=0.0); stop21()
+            if m["fade"] >= 0.95 and any(b["kind"] == "horse" and b["id"] == mid_ for b in l25d_solids()): break
+        L25D.hold_passers25(g, True); yield from rwait(0.5)
+        hb = next((b for b in l25d_solids() if b["kind"] == "horse" and b["id"] == mid_), None) if mid_ is not None else None
+        res["horse"] = {"found": False}
+        if hb: res["horse"] = yield from l25d_push_box("horse", mid_)
+        # ---- the unfixed case: the switch off, her pushed at the horse's last box
+        if hb:
+            l25d_cv("rd.Solid25", 0); yield from rwait(0.5)
+            res["horse_unfixed"] = yield from l25d_push_box("horse", mid_, fixed=hb)
+            l25d_cv("rd.Solid25", 1); yield from rwait(0.3)
+        L25D.hold_passers25(g, False)
+        conds = {"a cart made": made}
+        for k_ in ("cart", "animal", "horse"):
+            r_ = res.get(k_, {})
+            conds[f"{k_}: its blocker laid"] = bool(r_.get("found"))
+            conds[f"{k_}: blocks pawns, not the camera"] = bool(r_.get("pawn_blocked")) and bool(r_.get("camera_ignored"))
+            conds[f"{k_}: she reached it"] = bool(r_.get("reached"))
+            conds[f"{k_}: she never went in (10 cm)"] = r_.get("least_gap_cm", -1e9) >= -10.0
+        hu = res.get("horse_unfixed", {})
+        conds["unfixed (rd.Solid25 0): she walks into the horse"] = hu.get("least_gap_cm", 1e9) <= -20.0
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: L25D.hold_passers25(g, False)
+        except Exception: pass
+        l25d_cv("rd.Solid25", 1); l25d_cv("rd.Wagon25", 1); shop24_cvars(1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("cart25", ok and "error" not in res, **res)
+
+
+def l25d_walkers(all_=False):
+    out = {"walkers": [], "lane": None}
+    for l in L25D.get_walkers25(G["gen"], all_):
+        q = str(l).split("|")
+        try:
+            if q[0] == "walker":
+                out["walkers"].append({"i": int(q[1]), "title": q[2], "at": V(float(q[3]), float(q[4]), 0), "goal": V(float(q[5]), float(q[6]), 0),
+                                       "reached_s": float(q[7]), "forced_t": float(q[8]), "held_now": float(q[9]), "held_max": float(q[10]),
+                                       "asides": int(q[11]), "turned": int(q[12]), "path_n": int(q[13]), "forced": q[14] == "1"})
+            elif q[0] == "lane":
+                out["lane"] = {"a": V(float(q[1]), float(q[2]), 0), "b": V(float(q[3]), float(q[4]), 0), "walls": int(q[5])}
+        except (ValueError, IndexError):
+            pass
+    return out
+
+
+def l25d_stuck_run(sec, sq):
+    """three townsfolk forced into a lane near the square (A and B head on from its ends, C started 25 cm inside B walking out past B's back),
+    watched sec real seconds: each one's reached time and longest held (the game's), and the longest any two stood inside each other (their
+    places under 60 cm apart, read by the test every 0.2 s)"""
+    why = L25D.force_stuck25(G["gen"], V(sq.x, sq.y, 0), 3)
+    if why: return {"forced": False, "why": str(why)}
+    w0 = l25d_walkers(); lane = w0["lane"]
+    # (her out of their way: at the square's middle, or 10 m from the lane's middle if that is nearer than 8 m)
+    lm = V((lane["a"].x + lane["b"].x) / 2, (lane["a"].y + lane["b"].y) / 2, 0)
+    stand = V(sq.x, sq.y, 0)
+    if dist2(stand, lm) < 800.0:
+        d = V(stand.x - lm.x, stand.y - lm.y, 0); n = math.hypot(d.x, d.y) or 1.0
+        stand = V(lm.x + d.x / n * 1000.0, lm.y + d.y / n * 1000.0, 0)
+    put(stand, yaw=math.degrees(math.atan2(lm.y - stand.y, lm.x - stand.x)), z=0.0); stop21()
+    pairs = {}; t0 = time.time(); last = w0["walkers"]
+    while time.time() - t0 < sec:
+        yield from rwait(0.2)
+        w = l25d_walkers()["walkers"]
+        if not w: break
+        last = w; tn = time.time()
+        for i in range(len(w)):
+            for j in range(i + 1, len(w)):
+                k = f"{w[i]['i']}-{w[j]['i']}"; d = dist2(w[i]["at"], w[j]["at"])
+                p = pairs.setdefault(k, {"since": None, "longest_s": 0.0, "least_cm": 1e9})
+                p["least_cm"] = min(p["least_cm"], d)
+                if d < 60.0:
+                    if p["since"] is None: p["since"] = tn
+                    p["longest_s"] = max(p["longest_s"], tn - p["since"])
+                else: p["since"] = None
+        if all(x["reached_s"] >= 0.0 for x in w): break
+    L25D.release_stuck25(G["gen"])
+    return {"forced": True, "lane": {"a": [round(lane["a"].x), round(lane["a"].y)], "b": [round(lane["b"].x), round(lane["b"].y)], "walls": lane["walls"]},
+            "walkers": [{"title": x["title"], "reached_s": round(x["reached_s"], 1), "held_max_s": round(x["held_max"], 2), "asides": x["asides"], "turned": x["turned"]} for x in last],
+            "together": {k: {"longest_s": round(v["longest_s"], 1), "least_cm": round(v["least_cm"])} for k, v in pairs.items()}}
+
+
+def step_stuck25():
+    """the list of 2026-12-07, PR 4 ("some walkers get stuck on each other and can't move away"; rd.Avoid25, rd.Unstick25): Brokenspire at noon,
+    a lane of seven walkable tiles of open ground near the square (the most of its sides walled): three townsfolk forced into it, two head on
+    and the third started 25 cm inside one of them walking out past its back. First the unfixed case (both switches 0, 20 s): two stand inside
+    each other 5 s or more, or one never reaches its goal (the fault seen); then with both on (45 s): each reaches its goal, none held more
+    than 3 s (the game's own measure: no 25 cm of headway), no two inside each other (under 60 cm) more than 3 s"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        yield from rwait(1.0)
+        l25d_cv("rd.Avoid25", 0); l25d_cv("rd.Unstick25", 0)
+        res["unfixed"] = yield from l25d_stuck_run(20.0, sq)
+        l25d_cv("rd.Avoid25", 1); l25d_cv("rd.Unstick25", 1)
+        yield from rwait(2.0)
+        res["fixed"] = yield from l25d_stuck_run(45.0, sq)
+        u = res["unfixed"]; f = res["fixed"]
+        u_seen = u.get("forced") and (any(v["longest_s"] >= 5.0 for v in u["together"].values()) or any(x["reached_s"] < 0 for x in u["walkers"]))
+        conds = {"forced (a lane, three walkers)": bool(f.get("forced")) and len(f.get("walkers", [])) == 3,
+                 "unfixed (rd.Avoid25 0, rd.Unstick25 0): two inside each other 5 s or one never there": bool(u_seen),
+                 "each reached its goal": bool(f.get("forced")) and all(x["reached_s"] >= 0 for x in f["walkers"]),
+                 "none held more than 3 s": bool(f.get("forced")) and all(x["held_max_s"] <= 3.0 for x in f["walkers"]),
+                 "no two inside each other more than 3 s": bool(f.get("forced")) and all(v["longest_s"] <= 3.0 for v in f["together"].values())}
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: L25D.release_stuck25(g)
+        except Exception: pass
+        l25d_cv("rd.Avoid25", 1); l25d_cv("rd.Unstick25", 1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("stuck25", ok and "error" not in res, **res)
+
+
+def l25d_proc():
+    out = {"state": None, "walkers": []}
+    for l in L25D.get_procession25(G["gen"]):
+        q = str(l).split("|")
+        try:
+            if q[0] == "proc":
+                out["state"] = int(q[1])
+                if len(q) > 11:
+                    out.update({"door": V(float(q[2]), float(q[3]), 0), "in": V(float(q[4]), float(q[5]), 0), "holds": int(q[6]), "vanished": int(q[7]),
+                                "vanished_seen": int(q[8]), "reveal_waits": int(q[9]), "on": q[10] == "1", "depth": float(q[11])})
+                if len(q) > 14:
+                    out.update({"hide_points": int(q[12]), "shown_aside": int(q[13]), "gone_aside": int(q[14])})
+            elif q[0] == "pw":
+                out["walkers"].append({"k": int(q[1]), "fig": int(q[2]), "st": int(q[3]), "s": float(q[4]), "at": V(float(q[5]), float(q[6]), float(q[7])),
+                                       "fade": float(q[8]), "drawn": q[9] == "1", "seen": q[10] == "1", "look": q[11], "def": q[12], "cap": q[13] == "1"})
+        except (ValueError, IndexError):
+            pass
+    return out
+
+
+def l25d_seen(p, h=170.0):
+    """the test's own: a body at p on her screen (projected inside the picture) and not hidden (a sight trace to it reaches it), at its head,
+    chest or knees"""
+    cam = G["pc"].player_camera_manager.get_camera_location()
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    for z in (h * 0.9, h * 0.55, 30.0):
+        pw = V(p.x, p.y, p.z + z)
+        r_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], pw, False)
+        ok_, sp = (r_[0], r_[1]) if isinstance(r_, tuple) else (r_ is not None, r_)
+        if not ok_ or sp is None or not (0 <= sp.x <= vs.x and 0 <= sp.y <= vs.y): continue
+        d = V(pw.x - cam.x, pw.y - cam.y, pw.z - cam.z); n = math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z) or 1.0
+        end = V(pw.x - d.x / n * 40.0, pw.y - d.y / n * 40.0, pw.z - d.z / n * 40.0)
+        h_ = unreal.SystemLibrary.line_trace_single(G["w"], cam, end, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t_ = h_.to_tuple() if h_ else None
+        if not (t_ and t_[0]): return True
+    return False
+
+
+def step_through25():
+    """the list of 2026-12-07, PR 4 ("a line of identical NPCs that walk to the temple and disappear there ... the player can walk through them";
+    rd.Procession25): Brokenspire at 10:00, the procession forced; her watching the chapel's door from 9 m before it and 5 m aside, the game's
+    clock at 3: each walker a look of its own (their mesh, parts and dyes); with three or more out, the file held and her pushed at the middle
+    walker from its side 2.5 s: she reaches it and never into it (her capsule's edge and its 30 cm no deeper than 10 cm); every 0.25 s no two
+    drawn walkers both on her screen (projected and not hidden: the test's own sight traces) under 56 cm apart; no walker taken away while on
+    her screen at the reading before; once all are back at the door she turns away and the last are gone within 20 s; the game's count of
+    those taken away while seen 0"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        l25d_cv("rd.Procession25", 1); l25d_cv("rd.Events24", 1)
+        g.force_crowd_hour24(10.0); g.set_town_hour(10.0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        res["square_ready"] = yield from sq24_ready(240.0)
+        res["forced"] = bool(g.force_procession24())
+        P = l25d_proc()
+        door = P.get("door")
+        if not res["forced"] or door is None: raise RuntimeError(f"no procession: {P}")
+        d = V(sq.x - door.x, sq.y - door.y, 0); n = math.hypot(d.x, d.y) or 1.0; d = V(d.x / n, d.y / n, 0)
+        watch = V(door.x + d.x * 900.0 - d.y * 500.0, door.y + d.y * 900.0 + d.x * 500.0, 0)
+        watch_yaw = math.degrees(math.atan2(door.y - watch.y, door.x - watch.x))
+        put(watch, yaw=watch_yaw, z=0.0); stop21()
+        # (whether she sees the point inside the door from here: R25a's town did, through the open doorway, and only the leader came out)
+        yield from rwait(0.2)
+        res["door_point_seen"] = P.get("in") is not None and l25d_seen(P["in"])
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 3.0)
+        looks = {}; overlaps = []; vanished_seen = []; prev = {}; push = None; turned_at = None; samples = 0; most_out = 0
+        t0 = time.time()
+        while time.time() - t0 < 200.0:
+            yield from rwait(0.25)
+            P = l25d_proc(); W_ = P["walkers"]; samples += 1
+            for w in W_:
+                if w["st"] in (1, 2) and w["drawn"]: looks[w["k"]] = (w["look"], w["def"])
+            out_ = [w for w in W_ if w["st"] in (1, 2) and w["drawn"]]
+            most_out = max(most_out, len(out_))
+            seen = {w["k"]: l25d_seen(w["at"]) for w in out_}
+            for i in range(len(out_)):
+                for j in range(i + 1, len(out_)):
+                    a, b = out_[i], out_[j]
+                    if seen[a["k"]] and seen[b["k"]] and dist2(a["at"], b["at"]) < 56.0:
+                        overlaps.append({"a": a["k"], "b": b["k"], "cm": round(dist2(a["at"], b["at"])), "state": P["state"]})
+            for w in W_:
+                pv = prev.get(w["k"])
+                if pv and pv["st"] in (1, 2) and pv["drawn"] and w["st"] == 3 and pv["seen_test"]:
+                    vanished_seen.append({"k": w["k"], "at": [round(pv["at"].x), round(pv["at"].y)]})
+            prev = {w["k"]: dict(w, seen_test=seen.get(w["k"], False)) for w in W_}
+            # ---- with three or more out, the file held and her pushed at its middle walker
+            if push is None and P["state"] == 0 and len(out_) >= 3:
+                L25D.hold_procession25(g, True); yield from rwait(0.4)
+                W2 = [w for w in l25d_proc()["walkers"] if w["st"] == 1 and w["drawn"]]
+                if len(W2) >= 3:
+                    i_ = len(W2) // 2; a, m = W2[i_ - 1], W2[i_]; b = W2[i_ + 1] if i_ + 1 < len(W2) else m
+                    ax = V(b["at"].x - a["at"].x, b["at"].y - a["at"].y, 0); an = math.hypot(ax.x, ax.y) or 1.0
+                    side = V(-ax.y / an, ax.x / an, 0)
+                    k_ = m["k"]
+                    def tgt():
+                        ww = next((w for w in l25d_proc()["walkers"] if w["k"] == k_), None)
+                        return ww["at"] if ww and ww["st"] in (1, 2) else None
+                    push = {"walker": k_, "tries": []}
+                    for sgn in (1.0, -1.0):
+                        put(V(m["at"].x + side.x * sgn * 260.0, m["at"].y + side.y * sgn * 260.0, 0), yaw=math.degrees(math.atan2(-side.y * sgn, -side.x * sgn)), z=0.0); stop21()
+                        yield from rwait(0.4)
+                        least, last = yield from l25d_push(tgt, lambda p, c: dist2(p, c) - 30.0, 2.5)
+                        push["tries"].append({"side": sgn, "least_gap_cm": round(least, 1), "capsule_on_it": any(w["k"] == k_ and w["cap"] for w in l25d_proc()["walkers"])})
+                        if least < 40.0: break
+                    push["least_gap_cm"] = push["tries"][-1]["least_gap_cm"]
+                else:
+                    push = {"walker": None, "why": "fewer than three out once held"}
+                put(watch, yaw=watch_yaw, z=0.0); stop21(); yield from rwait(0.3)
+                L25D.hold_procession25(g, False)
+            # ---- all back at the door (or past the procession's way back for 60 s): she turns away
+            left = [w for w in W_ if w["st"] in (0, 1, 2)]
+            if turned_at is None and P["state"] == 3 and (all(w["st"] == 2 for w in left) or time.time() - t0 > 150.0):
+                turned_at = time.time(); put(watch, yaw=watch_yaw + 180.0, z=0.0); stop21()
+                # (what was on her screen before she turned is not on it after: R25a's leader, seen at the reading before the turn, was
+                # taken away once she had turned and counted "in her sight")
+                yield from rwait(0.2)
+                prev = {k_: dict(w, seen_test=(w["st"] in (1, 2) and w["drawn"] and l25d_seen(w["at"]))) for k_, w in prev.items()}
+            if P["state"] in (-1, -2) or (W_ and not left): break
+        res["samples"] = samples; res["most_out"] = most_out
+        res["looks"] = {str(k): v[1] for k, v in looks.items()}
+        res["push"] = push; res["overlaps_on_screen"] = overlaps[:10]; res["overlaps_n"] = len(overlaps)
+        res["vanished_in_sight"] = vanished_seen
+        P = l25d_proc(); res["game"] = {k: P.get(k) for k in ("state", "holds", "vanished", "vanished_seen", "reveal_waits", "depth", "hide_points", "shown_aside", "gone_aside")}
+        res["gone_after_turn_s"] = None if turned_at is None else round(time.time() - turned_at, 1)
+        left = [w for w in P["walkers"] if w["st"] in (0, 1, 2)]
+        lk = [v[0] for v in looks.values()]
+        conds = {"forced": res["forced"], "three or more out at once": most_out >= 3,
+                 "each walker a look of its own": len(lk) >= 3 and len(set(lk)) == len(lk),
+                 "she reached the walker pushed at": bool(push) and push.get("least_gap_cm", 1e9) < 40.0,
+                 "she never went into it (10 cm)": bool(push) and push.get("least_gap_cm", -1e9) >= -10.0,
+                 "no two overlapping on her screen": not overlaps,
+                 "none taken away in her sight (the test's)": not vanished_seen,
+                 "none taken away in her sight (the game's)": (P.get("vanished_seen") or 0) == 0,
+                 "all gone after she turned away (20 s)": not left and (res["gone_after_turn_s"] is None or res["gone_after_turn_s"] <= 20.0)}
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: L25D.hold_procession25(g, False)
+        except Exception: pass
+        unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0)
+        l25d_cv("rd.Procession25", 1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("through25", ok and "error" not in res, **res)
+
+
+STEPS.update({"cart25": step_cart25, "stuck25": step_stuck25, "through25": step_through25})
+
+
+def step_events24off25():
+    """the list of 2026-12-07, PR 4's check on list 24's doomsayer's ring: events24's doomsayer measure alone (the same 75 s watch, the most
+    standing round him at once, the calls that found no ring place and the ways refused) with list 25's switches off (rd.Procession25,
+    rd.Avoid25, rd.Unstick25, rd.Sig25, rd.Wander25, rd.AnimBudget25 all 0), each put back in a finally. Run it in the same session right
+    after events24 to compare the two; its own bar is events24's (3 at once and a heckler)"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    gap_was = g.get_editor_property("event_gap24"); ring_was = g.get_editor_property("ring_secs24")
+    off = ("rd.Procession25", "rd.Avoid25", "rd.Unstick25", "rd.Sig25", "rd.Wander25", "rd.AnimBudget25")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        for n_ in off: l25d_cv(n_, 0)
+        try: g.apply_anim25()
+        except Exception: pass
+        res["switches_off"] = list(off)
+        # (as events24's square: the director quiet, the rings' 6 to 10 s, 11:00, the square made again with her in it)
+        g.set_editor_property("event_gap24", unreal.Vector2D(9999.0, 9999.0))
+        g.set_editor_property("ring_secs24", unreal.Vector2D(6.0, 10.0))
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+        sq0 = place("square")
+        if sq0: put(V(sq0.x, sq0.y, 0), yaw=0.0, z=0.0); stop21()
+        g.rebuild_square24()
+        res["square_made"] = yield from sq24_ready(240.0)
+        s = sq24(); mid = s["mid"] or place("square")
+        put(V(mid.x, mid.y, 0), yaw=0.0, z=0.0); stop21()
+        yield from rwait(3.0)
+        # ---- the doomsayer's ring: events24's own watch
+        t0 = time.time(); doom = {}; most = 0
+        while time.time() - t0 < 75.0:
+            yield from rwait(1.0)
+            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
+            if doom.get("heckles", 0) >= 1 and most >= 3: break
+        doom["most_watching"] = most
+        res["doom"] = doom
+        res["most_watching"] = most; res["ring_none"] = doom.get("ring_none"); res["ring_no_way"] = doom.get("ring_no_way")
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
+        res["doom_ok"] = doom_ok; ok = doom_ok
+        if not doom_ok: res["failed"].append("the doomsayer's ring (3 at once) and a heckler, list 25's switches off")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        res["failed"].append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        for n_ in off: l25d_cv(n_, 1)
+        try: g.apply_anim25()
+        except Exception: pass
+        g.set_editor_property("event_gap24", gap_was); g.set_editor_property("ring_secs24", ring_was)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("events24off25", ok and "error" not in res, **res)
+
+
+STEPS.update({"events24off25": step_events24off25})
