@@ -19039,6 +19039,8 @@ def l25d_proc():
                 if len(q) > 11:
                     out.update({"door": V(float(q[2]), float(q[3]), 0), "in": V(float(q[4]), float(q[5]), 0), "holds": int(q[6]), "vanished": int(q[7]),
                                 "vanished_seen": int(q[8]), "reveal_waits": int(q[9]), "on": q[10] == "1", "depth": float(q[11])})
+                if len(q) > 14:
+                    out.update({"hide_points": int(q[12]), "shown_aside": int(q[13]), "gone_aside": int(q[14])})
             elif q[0] == "pw":
                 out["walkers"].append({"k": int(q[1]), "fig": int(q[2]), "st": int(q[3]), "s": float(q[4]), "at": V(float(q[5]), float(q[6]), float(q[7])),
                                        "fade": float(q[8]), "drawn": q[9] == "1", "seen": q[10] == "1", "look": q[11], "def": q[12], "cap": q[13] == "1"})
@@ -19092,6 +19094,9 @@ def step_through25():
         watch = V(door.x + d.x * 900.0 - d.y * 500.0, door.y + d.y * 900.0 + d.x * 500.0, 0)
         watch_yaw = math.degrees(math.atan2(door.y - watch.y, door.x - watch.x))
         put(watch, yaw=watch_yaw, z=0.0); stop21()
+        # (whether she sees the point inside the door from here: R25a's town did, through the open doorway, and only the leader came out)
+        yield from rwait(0.2)
+        res["door_point_seen"] = P.get("in") is not None and l25d_seen(P["in"])
         unreal.GameplayStatics.set_global_time_dilation(G["w"], 3.0)
         looks = {}; overlaps = []; vanished_seen = []; prev = {}; push = None; turned_at = None; samples = 0; most_out = 0
         t0 = time.time()
@@ -19141,12 +19146,16 @@ def step_through25():
             left = [w for w in W_ if w["st"] in (0, 1, 2)]
             if turned_at is None and P["state"] == 3 and (all(w["st"] == 2 for w in left) or time.time() - t0 > 150.0):
                 turned_at = time.time(); put(watch, yaw=watch_yaw + 180.0, z=0.0); stop21()
+                # (what was on her screen before she turned is not on it after: R25a's leader, seen at the reading before the turn, was
+                # taken away once she had turned and counted "in her sight")
+                yield from rwait(0.2)
+                prev = {k_: dict(w, seen_test=(w["st"] in (1, 2) and w["drawn"] and l25d_seen(w["at"]))) for k_, w in prev.items()}
             if P["state"] in (-1, -2) or (W_ and not left): break
         res["samples"] = samples; res["most_out"] = most_out
         res["looks"] = {str(k): v[1] for k, v in looks.items()}
         res["push"] = push; res["overlaps_on_screen"] = overlaps[:10]; res["overlaps_n"] = len(overlaps)
         res["vanished_in_sight"] = vanished_seen
-        P = l25d_proc(); res["game"] = {k: P.get(k) for k in ("state", "holds", "vanished", "vanished_seen", "reveal_waits", "depth")}
+        P = l25d_proc(); res["game"] = {k: P.get(k) for k in ("state", "holds", "vanished", "vanished_seen", "reveal_waits", "depth", "hide_points", "shown_aside", "gone_aside")}
         res["gone_after_turn_s"] = None if turned_at is None else round(time.time() - turned_at, 1)
         left = [w for w in P["walkers"] if w["st"] in (0, 1, 2)]
         lk = [v[0] for v in looks.values()]

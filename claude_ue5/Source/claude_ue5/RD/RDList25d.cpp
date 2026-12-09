@@ -614,6 +614,30 @@ void ARDSquare24::StartProcession25(FRDSqEvent24& E, float DoorYaw, bool bBuildi
 			if (S->IsWalkable(S->WorldToLocal(P)) && S->TownBuildingAt(P) >= 0) { ProcIn25 = FVector(P.X, P.Y, E.Door.Z); ProcDepth25 = G->TileSize * F_; break; }
 		}
 	}
+	// (the building's points a straight, clear walk from the door's point: in, beside, in and beside, two in, two beside; a walker shown or taken
+	// away where she cannot see while she looks through the doorway)
+	ProcHide25.Reset(); ProcEnter25.Init(0, Nw); ProcLeave25.Init(-1, Nw);
+	if (ProcDepth25 > 1.f && G && S)
+	{
+		const FVector In = (ProcIn25 - ProcDoor25).GetSafeNormal2D(), Side(-In.Y, In.X, 0.f);
+		const int32 Bld = S->TownBuildingAt(ProcIn25);
+		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDL25dHide), false, this);
+		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) if (APawn* Her = PC->GetPawn()) Qp.AddIgnoredActor(Her);
+		static const FVector2D RDL25dHideAt[] = { {1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {2, 0}, {0, 2}, {0, -2}, {2, 1}, {2, -1} };
+		for (const FVector2D& O : RDL25dHideAt)
+		{
+			const FVector P = ProcIn25 + (In * O.X + Side * O.Y) * G->TileSize;
+			if (!S->IsWalkable(S->WorldToLocal(P)) || S->TownBuildingAt(P) != Bld) continue;
+			bool bClear = true;
+			for (const float Z : { 40.f, 100.f, 160.f })
+			{
+				FHitResult Hh;
+				const FVector A = FVector(ProcIn25.X, ProcIn25.Y, E.Door.Z + Z), B = FVector(P.X, P.Y, E.Door.Z + Z);
+				if (GetWorld() && GetWorld()->SweepSingleByChannel(Hh, A, B, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(25.f), Qp)) { bClear = false; break; }
+			}
+			if (bClear) ProcHide25.Add(FVector(P.X, P.Y, E.Door.Z));
+		}
+	}
 	for (int32 K = 0; K < Nw; ++K)
 	{
 		ProcS25[K] = -ProcDepth25;
@@ -625,7 +649,7 @@ void ARDSquare24::StartProcession25(FRDSqEvent24& E, float DoorYaw, bool bBuildi
 		if (F->Body) F->Body->SetVisibility(false, true);
 	}
 	Trail.Reset(); Trail.Add(ProcDoor25); TrailLen = 0.f;
-	UE_LOG(LogRDList25d, Log, TEXT("RDPROC25 %s: %d walkers inside the door (%.0f cm in)"), *CityName, Nw, ProcDepth25);
+	UE_LOG(LogRDList25d, Log, TEXT("RDPROC25 %s: %d walkers inside the door (%.0f cm in, %d points beside it)"), *CityName, Nw, ProcDepth25, ProcHide25.Num());
 }
 
 void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
@@ -729,9 +753,18 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 	};
 	auto Reveal = [&](FRDSqFig24& F, int32 K)
 	{
-		if (Seen25(ProcIn25, RDL25dBody * F.Scale)) { ++ProcShownSeen25; return false; }
+		// (at the door's point, else at the nearest of the building's points beside it she cannot see, from where it first walks to the door's
+		// point: looked at through the open doorway the door's point never came free, and only the leader came out (R25a))
+		FVector At = ProcIn25;
+		if (Seen25(ProcIn25, RDL25dBody * F.Scale))
+		{
+			const FVector* Hid = ProcHide25.FindByPredicate([&](const FVector& P) { return !Seen25(P, RDL25dBody * F.Scale); });
+			if (!Hid) { ++ProcShownSeen25; return false; }
+			At = *Hid; ++ProcShownAside25;
+			if (ProcEnter25.IsValidIndex(K)) ProcEnter25[K] = 1;
+		}
 		F.Tag = K == 0 ? FName(TEXT("leader")) : FName(TEXT("walker"));
-		F.Pos = ProcIn25; PlaceFig(F);
+		F.Pos = Ground(At); F.Yaw = (ProcIn25 - At).IsNearlyZero() ? F.Yaw : (ProcIn25 - At).Rotation().Yaw; PlaceFig(F);
 		if (F.Body) F.Body->SetVisibility(true, true);
 		FadeFig(F, 1);
 		ProcSt25[K] = 1; ProcS25[K] = -ProcDepth25;
@@ -751,6 +784,13 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 				continue;
 			}
 			if (ProcSt25[K] != 1) continue;
+			// (shown beside the door's point: first a walk to it, its way not begun)
+			if (ProcEnter25.IsValidIndex(K) && ProcEnter25[K])
+			{
+				if (bProcHold25) { F->Line.Reset(); continue; }
+				if (FVector::Dist2D(F->Pos, ProcIn25) < 20.f) { ProcEnter25[K] = 0; F->Line.Reset(); }
+				else { F->Line = { Ground(ProcIn25) }; F->Speed = RDL25dWalk; F->MoveClip = TEXT("Walk"); continue; }
+			}
 			if (K == 0)
 			{
 				if (!bProcLeaderOut25)
@@ -806,8 +846,20 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 				// (at its way's end inside the door: taken away only where she cannot see it)
 				if (!Seen25(F->Pos, RDL25dBody * F->Scale))
 				{
+					if (ProcLeave25.IsValidIndex(K) && ProcLeave25[K] >= 0) ++ProcGoneAside25;
 					GoneFig(*F); ProcSt25[K] = 3; ++ProcVanished25;
 					continue;
+				}
+				// (seen there, through the open doorway: on to the building's nearest point beside it she cannot see, taken away there)
+				if (ProcLeave25.IsValidIndex(K))
+				{
+					int32& Lv = ProcLeave25[K];
+					if (!ProcHide25.IsValidIndex(Lv) || Seen25(ProcHide25[Lv], RDL25dBody * F->Scale))
+						Lv = ProcHide25.IndexOfByPredicate([&](const FVector& P) { return !Seen25(P, RDL25dBody * F->Scale); });
+					if (ProcHide25.IsValidIndex(Lv) && FVector::Dist2D(F->Pos, ProcHide25[Lv]) > 15.f)
+					{
+						F->Line = { Ground(ProcHide25[Lv]) }; F->Speed = RDL25dWalk; F->MoveClip = TEXT("Walk");
+					}
 				}
 				Next = K;
 				continue;
@@ -842,8 +894,8 @@ TArray<FString> ARDSquare24::ProcLines25() const
 	const FRDSqEvent24* E = nullptr;
 	for (const FRDSqEvent24& Ev : Events) if (Ev.Kind == TEXT("procession")) E = &Ev;
 	const ARDDungeonGenerator* G = Gen.Get();
-	Out.Add(FString::Printf(TEXT("proc|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%d|%d|%.0f"), E ? (E->End >= 0.f ? -1 : E->State) : -2, ProcDoor25.X, ProcDoor25.Y, ProcIn25.X, ProcIn25.Y,
-		ProcHolds25, ProcVanished25, ProcVanishedSeen25, ProcShownSeen25, RDProcession25On() ? 1 : 0, ProcDepth25));
+	Out.Add(FString::Printf(TEXT("proc|%d|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%d|%d|%.0f|%d|%d|%d"), E ? (E->End >= 0.f ? -1 : E->State) : -2, ProcDoor25.X, ProcDoor25.Y, ProcIn25.X, ProcIn25.Y,
+		ProcHolds25, ProcVanished25, ProcVanishedSeen25, ProcShownSeen25, RDProcession25On() ? 1 : 0, ProcDepth25, ProcHide25.Num(), ProcShownAside25, ProcGoneAside25));
 	if (!E || ProcS25.Num() != E->Figs.Num()) return Out;
 	for (int32 K = 0; K < E->Figs.Num(); ++K)
 	{

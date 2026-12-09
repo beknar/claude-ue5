@@ -165,6 +165,12 @@ public:
 	/** tests: frames a walker waited for her, walkers taken away (and of them while seen: only the last end's, 700 s on), frames a walker
 	 *  waited inside to be shown because she could see it */
 	int32 ProcHolds25 = 0, ProcVanished25 = 0, ProcVanishedSeen25 = 0, ProcShownSeen25 = 0;
+	/** the building's other points a straight walk from the point inside the door (R25a: she looked through the open doorway at that point and
+	 *  only the leader ever came out): a walker is shown at the first she cannot see and walks to the door's point before its way (ProcEnter25),
+	 *  and one back at its way's end in her sight walks on to one she cannot see before it is taken away (ProcLeave25 the point, or none);
+	 *  tests: walkers shown off the door's point, taken away off it */
+	TArray<FVector> ProcHide25; TArray<uint8> ProcEnter25; TArray<int32> ProcLeave25;
+	int32 ProcShownAside25 = 0, ProcGoneAside25 = 0;
 	/** defs for N walkers, each a look of its own (the robed first); fewer when the town has fewer looks */
 	TArray<int32> ProcessionDefs25(int32 N) const;
 	void StartProcession25(FRDSqEvent24& E, float DoorYaw, bool bBuilding);
