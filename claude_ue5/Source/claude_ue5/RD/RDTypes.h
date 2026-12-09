@@ -1831,6 +1831,76 @@ struct FRDSquareAnimal25
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HalfLength = 20.f;
 };
 
+/** the list of 2026-12-07 (docs/improvements25.txt), PR 6: the covered wagon made in Blender (pipeline/blender_numpy/wagon25.py; 969 wagon
+ *  fills it from SourceArt/list25/wagon25.json and wagon25_horse.json), drawn by two of the pack's horses (brokenspire's HorseDef) and driven
+ *  by a crowd look on the reins clips (town_work_clips.py's Reins, ReinsDrive). Every place is in the wagon's frame (UE cm: +X its front, +Y
+ *  its right, the ground under its bed's middle at the origin) unless said */
+USTRUCT(BlueprintType)
+struct FRDWagon25
+{
+	GENERATED_BODY()
+	/** the wagon (a poseable mesh: its wheels and front axle turned in code), the collar (a static mesh on each horse's neck bone) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<USkeletalMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> Collar = nullptr;
+	/** the driver's clips: seated holding the reins (standing), and driving (moving) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> DriverIdle = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> DriverDrive = nullptr;
+	/** the reins' and traces' material (leather; none: the generator's ReinsMaterial) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UMaterialInterface> LineMaterial = nullptr;
+	/** the crowd looks (CrowdLooks24 names) whose skeleton plays the driver's clips */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> DriverLooks;
+	/** the front axle's bone and its king pin; the wheels' bones (front left, front right, rear left, rear right), their rim marks, radii */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName AxleBone = TEXT("axle_f");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector AxlePivot = FVector(112.f, 0.f, 54.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> WheelBones;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> WheelMarks;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> WheelRadius;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RearAxleX = -118.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FrontAxleX = 112.f;
+	/** the singletrees' ends at rest (left pair, then right pair: the traces' ends; they turn with the front axle) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FVector> Singletrees;
+	/** where the driver's buttocks rest, the footboard's top */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector SeatPoint = FVector(164.f, 0.f, 157.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FootZ = 112.f;
+	/** the clips' seat from her root (forward, up), her pelvis over her root, her fists' holes from her root (her right, forward, up), and
+	 *  the line's frame in each hand bone (z along the line toward the horses) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DriverSeatFwd = 2.7f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DriverSeatUp = 45.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DriverPelvisUp = 58.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector FistR = FVector(13.f, 36.f, 84.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector FistL = FVector(-13.f, 36.f, 84.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform ReinSocketL;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform ReinSocketR;
+	/** the colliders: the body's box (the bed, the bonnet, the wheels' hubs), the tongue's (from before the front wheels to its tip) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector BodyBoxCentre = FVector(13.f, 0.f, 135.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector BodyBoxHalf = FVector(220.f, 89.f, 135.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TongueFromX = 172.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TongueToX = 470.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TongueHalfY = 8.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TongueTopZ = 106.f;
+	/** each horse's middle off the tongue; its tail's tip this far before the singletrees; the wagon's speed (cm/s); its weave across the
+	 *  road (cm, and its wave's length: the front axle steers with it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PairHalf = 52.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HitchGap = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Speed = 130.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WeaveAmp = 22.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WeaveLen = 3000.f;
+	/** the collar on the horse: its bone and its place there (scaled to the neck as measured); its hooks (the collar's own frame) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName CollarBone;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform CollarXf;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector CollarHookL = FVector(-6.f, -25.f, 0.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector CollarHookR = FVector(-6.f, 25.f, 0.f);
+	/** the bit's left and right rings on the horse's head bone (bone-local) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName BitBone;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector BitL = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector BitR = FVector::ZeroVector;
+	/** the pack's horse measured on its triangles (its own frame): behind and before its origin, half width, height */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HorseBack = 120.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HorseFront = 130.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HorseHalfW = 32.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HorseHeight = 200.f;
+};
+
 /** the wilderness's insects and the sky's birds (the list of 2026-11-04): a Niagara system of the packs' (butterflies,
  *  fireflies, flies; flocks of birds), the biomes it is in ("*": any; "town": Brokenspire's walls), by day, by night or both,
  *  how high over the ground (birds: tens of metres) and its scale */

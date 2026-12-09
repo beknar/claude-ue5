@@ -146,6 +146,9 @@ claude_ue5/SourceArt/list24/audio_voices/
 claude_ue5/SourceArt/list24/voices_raw/
 # the squares' Blender animals' FBX and baked coats (pipeline/blender_numpy/animals25.py; its measures, animals25.json, beside the folder)
 claude_ue5/SourceArt/list25/animals25/
+# the covered wagon's FBX, textures and its driver's clips (pipeline/blender_numpy/wagon25.py, town_work_clips.py only=Reins,ReinsDrive;
+# its measures, wagon25.json and wagon25_horse.json, beside the folder)
+claude_ue5/SourceArt/list25/wagon25/
 claude_ue5/SourceArt/list25/audio_menu25/
 
 # the FBX importer's unpacked textures (Tripo's, beside tripo_animals.py's FBX)

@@ -5726,6 +5726,15 @@ public:
 	/** tests: each animal "<i>|<kind>|<state>|<def name or ->|<clip>|<clip's position s>|<scatters>|<foot bone>:<its height over the animal's
 	 *  ground less its rest height, cm>,...|<x>|<y>|<z>|<ground z>|<peak rise>|<drawn in the last 0.5 s 0/1>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimals25Lines() const;
+	// ---- the list of 2026-12-07, PR 6 (RDList25e.cpp: rd.Wagon25): the covered wagon made in Blender, in place of list 24's ox cart
+	/** 969 wagon: the wagon, its collar, the driver's clips and looks, its measures and the pack's horse's (no mesh: the ox cart as before) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") FRDWagon25 Wagon25;
+	/** tests: "wagon|...", "wheel|...", "horse|...", "driver|...", "line|...", "box|..." for each wagon on its way (RDList25e.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetWagon25Lines() const;
+	/** tests: a wagon set going now along the main road (false: none can be here, or the wagon is off) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool ForceWagon25();
+	/** tests: every wagon held still where it is (true) or let go */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void HoldWagon25(bool bHold);
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
