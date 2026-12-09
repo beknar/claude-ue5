@@ -125,7 +125,7 @@ It comes after PR 5, sharing the import path. Its tests are `884 wagon25 -Light`
 - **Its place in the game:** it replaces the ox cart's role in PR 7 of list 24.
 - **Collision:** the wagon and the horses are solid to her and the crowd. The current ox cart is made solid in PR 4 ("the player can walk right through the horse with the cart"), and the wagon keeps that rule.
 
-### PR 7: datacentre racks (stage `969 racks`; `blender_numpy/racks25.py`)
+### PR 7: datacentre racks (stage `971 racks`, a file of its own beside `969`'s animals; `blender_numpy/racks25.py`; C++ `RDList25k.cpp`)
 Its tests are `884 racks25 -Light` and the pictures.
 
 - **The racks:** four or more rack designs modelled and textured in Blender from reference pictures of real datacentre racks:
@@ -136,6 +136,9 @@ Its tests are `884 racks25 -Light` and the pictures.
 
   They replace list 24's one mesh with four light patterns.
 - **Their lights:** the blinking LED material (`M_RackBlink24`) is kept on each design's light faces.
+- **As made:** six designs (ServerA, ServerB, Storage, Network, Power, Cooling) at SM_server's measured size, one texture atlas, every light a
+  quad of its own on the slot `Rack25_LED` in `M_RackLed25` (list 24's blink on each light's own UV cell); eight slots a level
+  (`Heaven.ServerRack25_<n>`, `Tower.ServerRack25_<n>`), the rack's row hash stepped one slot a rack along it; `rd.Racks25 0` lays list 24's.
 
 ### PR 8: Heaven's towers (stage `968 tower`; C++ `RDList25f.cpp`, `RDTower24.cpp`, `RDList23f.cpp`)
 This is one PR, because every item changes the tower floors' plan and pieces (list 23's lesson: change every footprint in one PR). Its tests are `884 tower25_*,towerplan23,tower24_* -Light`.

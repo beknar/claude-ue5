@@ -16201,6 +16201,241 @@ def step_dcstairs24():
 STEPS.update({"lift24": step_lift24, "office24": step_office24, "towerlift24": step_towerlift24, "datacenter24": step_datacenter24, "dcstairs24": step_dcstairs24})
 
 
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 7: the racks made in Blender
+def racks25_json():
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list25", "racks25.json"), encoding="utf-8"))
+
+
+def rack_design25(piece, slots):
+    """the design a laid piece stands for (racks25.json's slot of its number), or None for another piece"""
+    if "ServerRack25_" not in piece: return None
+    try: return slots[int(piece.rsplit("_", 1)[1])]
+    except (ValueError, IndexError): return None
+
+
+def rack_instance25(S, at):
+    """the instanced mesh component and index of the rack standing at at: its middle within 30 cm across and 60 cm up or down (the storeys
+    stack their racks at the same x and y)"""
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m or "Server" not in m.get_name() and "server" not in m.get_name(): continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            if dist2(t.translation, at) < 30.0 and abs(t.translation.z - at.z) < 60.0: return c, i, t
+    return None, -1, None
+
+
+def step_racks25():
+    """the list of 2026-12-07: "create different meshes for the datacenter racks in blender, then texture them" (pipeline/blender_numpy/racks25.py,
+    971 racks, RD/RDList25k.cpp, rd.Racks25). In Heaven, built with rd.Racks25 0 first: no rack of racks25 laid (list 24's racks, the switch
+    back). Built with rd.Racks25 1: every design of racks25.json among the city's racks; each piece's mesh in the generator's table the design
+    its slot names, and the instance standing at a rack's place that mesh; every rack's front toward an aisle tile it borders and that tile
+    walkable (list 24's check); the lights blink: one rack of each of four designs pictured three times 0.5 s apart from its aisle (the exposure
+    held), the share of the rack's pixels that changed by 20 or more, over three times the same rack's from the same place with the lights'
+    material dark (a dynamic instance of each racks25 component's LED slot with Strength 0; the control must darken the rack: its mean lower
+    and 0.1 % of its pixels 20 or more darker; the floor's beside it recorded). Then the tower: its datacentres' racks every
+    design, each facing its aisle. A failed list names each check that did not hold"""
+    g = G["gen"]; res = {}; failed = []; quiet(True)
+    J = racks25_json(); slots = J["slots"]; designs = sorted(J["designs"])
+    res["designs"] = designs; res["slots"] = slots
+    mi_path = "/Game/RandomDungeon/Heaven/Racks25/MI_RackLed25"
+    strength_was = None; dark_was = []
+    try:
+        # ---- the switch back: rd.Racks25 0
+        S = yield from rebuilt24({"rd.Racks25": 0}); g = G["gen"]
+        R0 = racks24_city()
+        res["off"] = {"racks": len(R0), "racks25": sum(1 for r in R0 if "ServerRack25_" in r["piece"]), "pieces": sorted({r["piece"] for r in R0})}
+        if not R0 or res["off"]["racks25"]: failed.append("off: rd.Racks25 0 laid racks25's pieces (or no racks)")
+        # ---- rd.Racks25 1
+        S = yield from rebuilt24({"rd.Racks25": 1}); g = G["gen"]; g.set_town_hour(12.0)
+        R_ = racks24_city()
+        res["racks"] = len(R_)
+        by = {}
+        for r in R_: by.setdefault(rack_design25(r["piece"], slots), []).append(r)
+        res["city_designs"] = {str(k): len(v) for k, v in by.items()}
+        miss = [d for d in designs if d not in by]
+        if None in by: failed.append(f"city: {len(by[None])} racks not of racks25's pieces")
+        if miss: failed.append(f"city: designs not laid {miss}")
+        # (each slot's piece: its mesh the design's)
+        pcs = g.get_editor_property("pieces"); bad_p = []
+        for i, d in enumerate(slots):
+            q = pcs.get(unreal.Name(f"Heaven.ServerRack25_{i}"))
+            mn = q.mesh.get_name() if q and q.mesh else None
+            if mn != "SM_ServerRack25_" + d: bad_p.append([i, d, mn])
+        res["pieces_bad"] = bad_p
+        if bad_p: failed.append(f"pieces: {bad_p}")
+        # (the instance standing at each of a few racks of every design: its mesh the design's)
+        inst = []; checked = 0
+        for d, rs in by.items():
+            if d is None: continue
+            for r in rs[:3]:
+                # (r25a: rack_instance24 matches in plan only, and a datacentre's storeys stack their racks at the same x and y: 5 of 18
+                # read the rack of another storey. Matched here in all three axes)
+                c, i, t = rack_instance25(S, r["at"]); checked += 1
+                mn = c.get_editor_property("static_mesh").get_name() if c else None
+                if mn != "SM_ServerRack25_" + d: inst.append({"design": d, "at": [round(r["at"].x), round(r["at"].y)], "mesh": mn})
+        res["instances_checked"] = checked; res["instances_bad"] = inst
+        if inst: failed.append(f"instances: {len(inst)} of {checked} not the design's mesh")
+        # (facing and aisles: list 24's)
+        bad = []
+        for r in R_:
+            dx, dy = r["aisle"].x - r["at"].x, r["aisle"].y - r["at"].y
+            dd = math.hypot(dx, dy); dot = (dx * r["front"].x + dy * r["front"].y) / max(dd, 1.0)
+            if dd > 320.0 or dot < 0.7: bad.append({"at": [round(r["at"].x), round(r["at"].y), round(r["at"].z)], "aisle_cm": round(dd), "dot": round(dot, 2)})
+        res["facing_bad"] = bad[:6]; res["facing_bad_n"] = len(bad)
+        if bad or not R_: failed.append(f"city: {len(bad)} racks not facing an aisle (of {len(R_)})")
+        blocked = []
+        for a in {(round(r["aisle"].x), round(r["aisle"].y), round(r["aisle"].z)) for r in R_}:
+            h = sweep24(V(a[0], a[1], a[2] + 120.0), V(a[0], a[1], a[2] + 95.0))
+            if h: blocked.append({"aisle": list(a), **h})
+        res["aisles_blocked"] = blocked[:6]; res["aisles_blocked_n"] = len(blocked)
+        if blocked: failed.append(f"city: {len(blocked)} aisle tiles blocked")
+        # ---- the blink
+        ea_was = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+        res["exposure_was"] = ea_was
+        unreal.SystemLibrary.execute_console_command(G["w"], "r.EyeAdaptationQuality 0")
+        def changed(X, Y): return sum(1 for x, y in zip(X, Y) if abs(x - y) >= 20) / max(len(X), 1)
+
+        mi = unreal.load_asset(mi_path)
+        if not mi: failed.append(f"blink: no {mi_path}")
+
+        # (F25a: MI_RackLed25's Strength set to 0 in the editor did not reach the drawn racks in play: the dark pictures blinked as much
+        # as the lit ones and the rack's mean fell only 7.3 to 6.9. The lights are put out on the drawn components themselves: a dynamic
+        # instance of the LED slot with Strength 0 on every racks25 component of the section, the slot's own material put back after;
+        # the asset is not touched)
+        def leds_dark(on):
+            if on:
+                for c in S.get_components_by_class(unreal.InstancedStaticMeshComponent):
+                    m = c.get_editor_property("static_mesh")
+                    if not m or not m.get_name().startswith("SM_ServerRack25_"): continue
+                    idx = c.get_material_index("Rack25_LED")
+                    if idx < 0: continue
+                    m0 = c.get_material(idx)
+                    mid = c.create_dynamic_material_instance(idx, m0 or mi)
+                    if mid:
+                        mid.set_scalar_parameter_value("Strength", 0.0); dark_was.append((c, idx, m0))
+            else:
+                while dark_was:
+                    c, idx, m0 = dark_was.pop()
+                    try: c.set_material(idx, m0)
+                    except Exception: pass
+
+        def shots(tag, bx, fl):
+            ps = []
+            for q_ in ("a", "b", "c", "d"):
+                if q_ != "a": yield from rwait(0.4)
+                ps.append((yield from shot_file19(f"{tag}_{q_}2")))
+            if not all(ps): return None
+            As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
+            n_ = len(As)
+            ch = max(changed(As[u], As[w]) for u in range(n_) for w in range(u + 1, n_))
+            chf = max(changed(Fs[u], Fs[w]) for u in range(n_) for w in range(u + 1, n_))
+            return {"rack_changed": round(ch, 5), "floor_changed": round(chf, 5), "rack_mean": round(sum(As[0]) / max(len(As[0]), 1), 2),
+                    "_A": As}
+
+        def three(r, tag):
+            # (r25a: each picture set her down again through rack_view24, and the view settled anew each time. She is set down once and
+            # the view left to settle before the pictures, all from the same place.
+            # R25a: the floor beside the rack changed in 7 % of its pixels at 5 frames a second (its lit reflections, passers-by): no
+            # reference. The reference is the same rack from the same place with its lights dark (leds_dark).
+            # G25a: with the lights truly out (went_dark 1 to 4 %) the dark pictures still changed nearly as much as the lit ones, and at
+            # the lights' own pixels: TSR's history let the 1-pixel lights fade over the dark pictures (dark a, b, c each dimmer) and
+            # blended a blink of up to 9 a second at 5 frames a second into a mean. The pictures are taken with r.AntiAliasingMethod 0
+            # (no history: each frame the lights as they are), and the change is read on the lights' pixels only: those 20 or more
+            # brighter lit than dark (their brightest picture each way). A blink changes them between lit pictures; steady lights or a
+            # still view do not; a view that moved changes the rack's other pixels too, which the dark pictures read)
+            p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
+            if not (p0 and bx and fl): return None
+            # (the rack's front, larger than list 24's box: its lights are small and many)
+            f = r["front"]; yaw = math.degrees(math.atan2(-f.y, -f.x))
+            bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.AntiAliasingMethod 0")
+            try:
+                yield from rwait(3.0)
+                lit = yield from shots(tag, bx, fl)
+                leds_dark(True); dark_n = len(dark_was)
+                yield from rwait(2.0)
+                dark = yield from shots(f"{tag}_dark", bx, fl)
+            finally:
+                leds_dark(False)
+                unreal.SystemLibrary.execute_console_command(G["w"], f"r.AntiAliasingMethod {res['aa_was']}")
+            yield from rwait(0.5)
+            if not (lit and dark): return None
+            La, Da = lit.pop("_A"), dark.pop("_A")
+            # (the lights went out: the share of the rack's pixels 20 or more darker lit -> dark, and its mean lower)
+            went = sum(1 for x, y in zip(La[0], Da[0]) if x - y >= 20) / max(len(La[0]), 1)
+            hiL = [max(v) for v in zip(*La)]; loL = [min(v) for v in zip(*La)]
+            hiD = [max(v) for v in zip(*Da)]; loD = [min(v) for v in zip(*Da)]
+            led = [i for i in range(len(hiL)) if hiL[i] - hiD[i] >= 20]
+            led_lit = sum(1 for i in led if hiL[i] - loL[i] >= 20) / max(len(led), 1)
+            led_dark = sum(1 for i in led if hiD[i] - loD[i] >= 20) / max(len(led), 1)
+            # (the rest of the rack between lit pictures: a view that moved changes its edges far more than its lights)
+            ls = set(led); rest = sum(1 for i in range(len(hiL)) if i not in ls and hiL[i] - loL[i] >= 20)
+            return {**lit, "led_px": len(led), "led_share": round(len(led) / max(len(hiL), 1), 5), "led_changed": round(led_lit, 4),
+                    "led_changed_px": sum(1 for i in led if hiL[i] - loL[i] >= 20), "rest_changed_px": rest,
+                    "dark": {**dark, "components": dark_n, "went_dark": round(went, 5), "led_changed": round(led_dark, 4)}}
+        blink = []
+        res["aa_was"] = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+        if mi:
+            for d in ("ServerA", "Network", "Storage", "ServerB"):
+                if d not in by: continue
+                r = by[d][len(by[d]) // 2]
+                b = yield from three(r, f"rk25_{d}")
+                if b: blink.append({"design": d, **b})
+        res["blink"] = blink
+        not_dark = [x["design"] for x in blink if not (x["dark"]["components"] and x["dark"]["rack_mean"] < x["rack_mean"]
+                                                         and x["dark"]["went_dark"] >= 0.001 and x["led_share"] >= 0.001)]
+        if not_dark: failed.append(f"blink: the dark control did not put the lights out on {not_dark}")
+        # (a design whose rack changed elsewhere than at its lights more than half as much as at them, lit, is not counted: its view moved)
+        moved = [x["design"] for x in blink if x["rest_changed_px"] > 0.5 * x["led_changed_px"]]
+        res["blink_moved"] = moved
+        n_ok = sum(1 for x in blink if x["design"] not in not_dark and x["design"] not in moved
+                   and x["led_changed"] >= 0.05 and x["led_changed"] > 3 * x["dark"]["led_changed"])
+        if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} blinked (5 % or more of the lights' pixels changed between lit pictures, over three times as many as dark)")
+        unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
+        G["pawn"].set_actor_hidden_in_game(False)
+        # ---- the tower's datacentres
+        door = yield from tower24_in()
+        kp = tower_keep24(); tr = kp["racks"]
+        tby = {}
+        for r in tr: tby.setdefault(rack_design25(r["piece"], slots), []).append(r)
+        tb = [[round(r["at"].x), round(r["at"].y), r["floor"]] for r in tr
+              if ((r["aisle"].x - r["at"].x) * r["front"].x + (r["aisle"].y - r["at"].y) * r["front"].y) <= 0]
+        res["tower"] = {"racks": len(tr), "designs": {str(k): len(v) for k, v in tby.items()}, "facing_bad": tb[:6], "facing_bad_n": len(tb)}
+        tmiss = [d for d in designs if d not in tby]
+        if not tr: failed.append("tower: no racks (no datacentre floor in the tower entered)")
+        if tmiss: failed.append(f"tower: designs not laid {tmiss}")
+        if None in tby: failed.append(f"tower: {len(tby[None])} racks not of racks25's pieces")
+        if tb: failed.append(f"tower: {len(tb)} racks not facing their aisle")
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+        failed.append("error")
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        while dark_was:
+            c_, i_, m_ = dark_was.pop()
+            try: c_.set_material(i_, m_)
+            except Exception: pass
+        if strength_was is not None:
+            mi = unreal.load_asset(mi_path)
+            if mi:
+                unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", strength_was)
+                unreal.MaterialEditingLibrary.update_material_instance(mi)
+        if res.get("exposure_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {res['exposure_was']}")
+        if res.get("aa_was") is not None: unreal.SystemLibrary.execute_console_command(G["w"], f"r.AntiAliasingMethod {res['aa_was']}")
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Racks25 1")
+        quiet(False)
+    res["failed"] = failed
+    step_result("racks25", not failed, **res)
+
+
+STEPS.update({"racks25": step_racks25})
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 6: the squares' crowd
 CROWD24_KEYS = ["on", "city", "looks", "want", "count", "fade_in", "fade_out", "b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules",
                 "pass_ms", "lines", "refused", "hour", "setting", "faded_slots", "band_ms", "dormant", "faded_now", "faded_steady", "why", "steps", "passes", "add_fails", "filled"]
