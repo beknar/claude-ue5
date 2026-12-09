@@ -13751,6 +13751,9 @@ def step_shimmer23():
             ACONF = (("fixed", {}), ("sparks_on", {"rd.ForgeFx23": 0}), ("lights_off", {"rd.ForgeLights23": 0}), ("both_off", {"rd.ForgeLights23": 0, "rd.ForgeFx23": 0}))
             for tn, h in TIMES:
                 yield from hour(h); hide()
+                # (the list of 2026-12-07, PR 3: the hour's change settled before the first pan (z25a: the night's first pan, "fixed", read one
+                # frame with 12 % of its pixels changed among 30 at 5.9 frames a second, its median 0.0003))
+                yield from rwait(4.0)
                 for cn, sw in ACONF:
                     for k_, v_ in sw.items(): cv(k_, v_)
                     yield from rwait(1.5)
@@ -13763,6 +13766,14 @@ def step_shimmer23():
                         res["basket"].setdefault(tn, {})[cn] = r_
                     for k_ in sw: cv(k_, 1)
             if vf:
+                # (the list of 2026-12-07, PR 3: the night's fixed view with the forge lights' shadows by the distance rule alone (rd.ForgeShadow25 1)
+                # and as list 23 made them (0), and with the significance manager off (rd.Sig25 0), in one session)
+                yield from hour(23.0); hide(); yield from rwait(4.0)
+                for cn, sw in (("fixed_fs1", {"rd.ForgeShadow25": 1}), ("fixed_fs0", {"rd.ForgeShadow25": 0}), ("fixed_sig0", {"rd.Sig25": 0}), ("fixed_again", {})):
+                    for k_, v_ in sw.items(): cv(k_, v_)
+                    yield from rwait(1.5)
+                    res.setdefault("ashen_ab_night", {})[cn] = yield from pan23(f"shimmer23_ash_forge_night_{cn}", vf[0], vf[1], 2.0, roi=AROI)
+                    for k_ in sw: cv(k_, 1)
                 yield from hour(23.0); hide(); cv("r.AntiAliasingMethod", 0); yield from rwait(1.0)
                 res["ashen"].setdefault("night", {})["tsr_off"] = yield from pan23("shimmer23_ash_forge_night_tsr_off", vf[0], vf[1], 2.0, roi=AROI)
                 cv("r.AntiAliasingMethod", aa0)
@@ -18941,6 +18952,14 @@ def sig25_core(res, heaven):
             G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=75, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x))))
             yield from rwait(1.5); g.apply_sig25(); yield from rwait(0.5)
             m0 = [m for m in sig25_lines() if m["kind"] == "monster" and m["name"] == mo.get_name()]
+            # (unseen confirmed before the probe: turned further away until the rule reads it out of view (z25a's Heaven read on screen))
+            aims = 0
+            while m0 and m0[0]["screen"] and aims < 4:
+                aims += 1
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=60 + aims * 7, yaw=math.degrees(math.atan2(her.y - ml.y, her.x - ml.x)) + aims * 25.0))
+                yield from rwait(1.0); g.apply_sig25(); yield from rwait(0.3)
+                m0 = [m for m in sig25_lines() if m["kind"] == "monster" and m["name"] == mo.get_name()]
+            mon["aims"] = aims; mon["screen_before"] = m0[0]["screen"] if m0 else None
             mon["mode_before"] = m0[0]["mode"] if m0 else None
             Lm, mg_ = yield from sig25_probe(5.0)
             mon["aggro"] = bool(mo.is_aggro())
@@ -18988,7 +19007,7 @@ def sig25_core(res, heaven):
     res["walk"] = walk
     w1 = walk.get("sig") or {}
     cond(res, "walk", {"walked": bool(walk.get("v_sig")), "reached": bool(walk.get("reached")), "slowed": w1.get("max_interval", 0) >= 0.1,
-                       "on_time": walk.get("v_diff") is not None and walk["v_diff"] < 0.1})
+                       "on_time": walk.get("t_diff") is not None and walk["t_diff"] < 0.1})
     G["pawn"].set_actor_hidden_in_game(False)
     # ---- 6. the switch: everything back at full rate, none listed; on again
     yield from sig25_tail(res, g, heaven)
@@ -19022,7 +19041,11 @@ def sig25_walk_try(g, tried):
             if w1 and w2 and w1.get("took") and w2.get("took"):
                 v1 = w1["len"] / w1["took"]; v2 = w2["len"] / w2["took"]
                 walk["v_sig"] = round(v1, 1); walk["v_full"] = round(v2, 1); walk["v_diff"] = round(abs(v1 - v2) / v2, 3)
-                walk["reached"] = 0 <= w1.get("from_end", -1) < 100.0 and 0 <= w2.get("from_end", -1) < 100.0
+                # (the two walks the same: same way, same start, both ended at the same point 6 m or more along (z25a's Heaven: both stopped 14.5 m
+                # short at one place, at either rate: something on the way, not the rate); their times compared)
+                walk["end_apart_cm"] = round(math.hypot(w1["x"] - w2["x"], w1["y"] - w2["y"]), 1)
+                walk["reached"] = walk["end_apart_cm"] < 100.0 and w1["len"] - w1.get("from_end", 0) >= 600.0
+                walk["t_diff"] = round(abs(w1["took"] - w2["took"]) / w2["took"], 3)
     return walk
 
 

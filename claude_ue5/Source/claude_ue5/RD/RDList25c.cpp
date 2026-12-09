@@ -96,17 +96,18 @@ namespace
 
 	bool RDL25cWorldOk(const UWorld* W) { return W && W->IsGameWorld() && !W->bIsTearingDown; }
 
-	/** drawn on the screen in the last quarter second: a primitive's on-screen render time, not its render time (which the shadow passes
-	 *  stamp: x25a's monster behind the camera, under the sky, read as drawn) */
-	bool RDL25cPrimOnScreen(const UPrimitiveComponent* P, double Now) { return P && P->IsRegistered() && P->GetLastRenderTimeOnScreen() >= Now - 0.25; }
-	bool RDL25cOnScreen(const AActor* A)
+	/** half the view's angle and a margin (degrees), set each pass from the camera (read by the score on its workers) */
+	float GRDL25cConeHalf = 65.f;
+	/** in the view's cone (a ball of radius R at At): what will be drawn, before it is (z25a: a render time comes a frame after the thing is
+	 *  already drawn, at a stale place, and the shadow and Lumen passes stamped a monster behind the camera as drawn) */
+	bool RDL25cInCone(const FTransform& View, const FVector& At, float R)
 	{
-		const UWorld* W = A ? A->GetWorld() : nullptr;
-		if (!W) return false;
-		const double Now = W->GetTimeSeconds();
-		bool bOn = false;
-		A->ForEachComponent<UPrimitiveComponent>(false, [&](const UPrimitiveComponent* P) { if (!bOn && RDL25cPrimOnScreen(P, Now)) bOn = true; });
-		return bOn;
+		const FVector D = At - View.GetLocation();
+		const float L = (float)D.Size();
+		if (L <= R + 300.f) return true;
+		const float Cosv = FMath::Clamp((float)FVector::DotProduct(D / L, View.GetRotation().GetForwardVector()), -1.f, 1.f);
+		const float Ang = FMath::RadiansToDegrees(FMath::Acos(Cosv));
+		return Ang <= GRDL25cConeHalf + FMath::RadiansToDegrees(FMath::Asin(FMath::Min(R / L, 1.f)));
 	}
 
 	ARDNpcPool25* RDL25cPool(UWorld* W, bool bMake)
@@ -553,7 +554,7 @@ void ARDDungeonGenerator::ApplySig25()
 			case ERDSig25::Crowd: case ERDSig25::SquareLife: case ERDSig25::Square:
 			{
 				const AActor* A = Cast<AActor>(T);
-				At = E->Center; bOn = RDL25cOnScreen(A);
+				At = E->Center; bOn = A && RDL25cInCone(View, At, E->Radius + 200.f);
 				const float D = FMath::Max(0.f, (float)FVector::Dist(V, At) - E->Radius);
 				E->Dist = D; E->bOnScreen = bOn; E->bHidden = false;
 				return (bOn ? 2e6f : 1e6f) - FMath::Min(D, 999999.f);
@@ -563,7 +564,7 @@ void ARDDungeonGenerator::ApplySig25()
 				const USceneComponent* C = Cast<USceneComponent>(T);
 				At = C ? C->GetComponentLocation() : FVector::ZeroVector;
 				const UPrimitiveComponent* Body = E->Parts.Num() > 0 ? E->Parts[0].Get() : nullptr;
-				bOn = Body && Body->GetWorld() && RDL25cPrimOnScreen(Body, Body->GetWorld()->GetTimeSeconds());
+				bOn = RDL25cInCone(View, At, 400.f);
 				bHid = !Body || !Body->IsVisible();
 				break;
 			}
@@ -571,14 +572,14 @@ void ARDDungeonGenerator::ApplySig25()
 			{
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
-				bOn = RDL25cOnScreen(A); bHid = !A || A->IsHidden();
+				bOn = A && RDL25cInCone(View, At, 250.f); bHid = !A || A->IsHidden();
 				break;
 			}
 			default:
 			{
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
-				bOn = RDL25cOnScreen(A); bHid = !A || A->IsHidden();
+				bOn = A && RDL25cInCone(View, At, 150.f); bHid = !A || A->IsHidden();
 				break;
 			}
 			}
@@ -637,6 +638,7 @@ void ARDDungeonGenerator::ApplySig25()
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC || !PC->PlayerCameraManager) return;
 	const FTransform View(PC->PlayerCameraManager->GetCameraRotation(), PC->PlayerCameraManager->GetCameraLocation());
+	GRDL25cConeHalf = FMath::Clamp(PC->PlayerCameraManager->GetFOVAngle() * 0.5f + 20.f, 30.f, 89.f);
 	Mgr->Update(TArrayView<const FTransform>(&View, 1));
 
 	// ---- the rules from the scores
