@@ -53,6 +53,10 @@ static const int32 RDL24eRackKinds = 8;
 // ================================================================================================ the racks' machines
 FName ARDSection::RackPiece24(uint32 H) const
 {
+	// (the list of 2026-12-07, PR 7: racks25.py's designs first under rd.Racks25 (RDList25k.cpp))
+	extern FName RDRackPick25(const TCHAR* Prefix, uint32 H, TFunctionRef<bool(FName)> Has);
+	const FName R25 = RDRackPick25(TEXT("Heaven.ServerRack25_"), H, [this](FName Nm) { const FRDPiece* P = Pc(Nm); return P && P->Mesh; });
+	if (!R25.IsNone()) return R25;
 	TArray<FName, TInlineAllocator<RDL24eRackKinds>> Have;
 	for (int32 I = 0; I < RDL24eRackKinds; ++I)
 	{
@@ -64,6 +68,9 @@ FName ARDSection::RackPiece24(uint32 H) const
 
 FName ARDDungeonGenerator::TowerRackPiece24(uint32 H) const
 {
+	extern FName RDRackPick25(const TCHAR* Prefix, uint32 H, TFunctionRef<bool(FName)> Has);
+	const FName R25 = RDRackPick25(TEXT("Tower.ServerRack25_"), H, [this](FName Nm) { const FRDPiece* P = TowerPieces24.Find(Nm); return P && P->Mesh; });
+	if (!R25.IsNone()) return R25;
 	TArray<FName, TInlineAllocator<RDL24eRackKinds>> Have;
 	for (int32 I = 0; I < RDL24eRackKinds; ++I)
 	{
@@ -116,6 +123,7 @@ void ARDSection::CheckCoreReach24(int32 BI)
 {
 	const FCore20* C = Cores20.Find(BI);
 	if (!C || !TownBlds.IsValidIndex(BI) || !Generator) return;
+	if (C->bSpiral25) { CheckSpiralReach25(BI); return; }          // (the list of 2026-12-07, PR 9: the hotel's spiral core, RDList25g.cpp)
 	const FTownBld& B = TownBlds[BI];
 	const float M = Generator->TileSize;
 	const int32 Nx = B.DoorSide < 2 ? B.Max.X - B.Min.X : B.Max.Y - B.Min.Y;

@@ -1,0 +1,297 @@
+{
+ "units": "cm; Unreal axes, the front toward the mesh's +Y (as SM_server; 948's pieces turn it to +X); origin mid footprint, bottom z 0",
+ "source_rack": {
+  "mesh": "/Game/Data_Center/Meshes/Server/SM_server",
+  "bounds_cm": {
+   "min": [
+    -57.44,
+    -64.58,
+    -0.12
+   ],
+   "max": [
+    57.44,
+    64.59,
+    251.19
+   ]
+  },
+  "measured": "the asset's bounding box (its FBox in SM_server.uasset)"
+ },
+ "slots": [
+  "ServerA",
+  "Storage",
+  "ServerB",
+  "Network",
+  "ServerA",
+  "Power",
+  "ServerB",
+  "Cooling"
+ ],
+ "material_slots": [
+  "Rack25_Body",
+  "Rack25_LED"
+ ],
+ "textures": {
+  "T_Rack25_Base": "sRGB base colour",
+  "T_Rack25_Mask": "linear: R occlusion, G roughness, B metallic"
+ },
+ "atlas_px": 4096,
+ "led_uv": "colour floor(u*4): 0 green 1 amber 2 blue 3 white; unit floor(u*256) + 256*floor(v*256); v < 0.5 steady, v >= 0.5 blinking",
+ "scale": {
+  "times_real": 1.25,
+  "u_cm": 5.556,
+  "face_19in_cm": 60.32,
+  "first_u_z_cm": 6.0
+ },
+ "designs": {
+  "ServerA": {
+   "fbx": "ServerA.fbx",
+   "mesh": "SM_ServerRack25_ServerA",
+   "triangles": 5052,
+   "led_triangles": 2024,
+   "lights": 1012,
+   "bounds_cm": {
+    "min": [
+     -57.44,
+     -64.58,
+     0.0
+    ],
+    "max": [
+     57.44,
+     64.58,
+     251.3
+    ]
+   },
+   "units": [
+    "blank2",
+    "srv2a",
+    "srv2a",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "blank1",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "srv1b",
+    "blank1",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "blank1",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "srv1a",
+    "hcm",
+    "tor",
+    "tor"
+   ]
+  },
+  "ServerB": {
+   "fbx": "ServerB.fbx",
+   "mesh": "SM_ServerRack25_ServerB",
+   "triangles": 2986,
+   "led_triangles": 1390,
+   "lights": 695,
+   "bounds_cm": {
+    "min": [
+     -57.44,
+     -64.58,
+     0.0
+    ],
+    "max": [
+     57.44,
+     64.58,
+     251.3
+    ]
+   },
+   "units": [
+    "blank1",
+    "srv2b",
+    "srv2b",
+    "srv2b",
+    "srv2b",
+    "gpu4u",
+    "gpu4u",
+    "blank1",
+    "gpu4u",
+    "gpu4u",
+    "srv2a",
+    "srv2a",
+    "srv2a",
+    "srv2a",
+    "srv2a",
+    "blank1",
+    "srv1a",
+    "srv1a",
+    "hcm",
+    "tor",
+    "tor"
+   ]
+  },
+  "Storage": {
+   "fbx": "Storage.fbx",
+   "mesh": "SM_ServerRack25_Storage",
+   "triangles": 3354,
+   "led_triangles": 1750,
+   "lights": 875,
+   "bounds_cm": {
+    "min": [
+     -57.44,
+     -64.58,
+     0.0
+    ],
+    "max": [
+     57.44,
+     64.58,
+     251.3
+    ]
+   },
+   "units": [
+    "blank2",
+    "stor4u",
+    "stor4u",
+    "stor4u",
+    "stor12",
+    "stor12",
+    "stor12",
+    "stor12",
+    "stor12",
+    "stor24",
+    "stor24",
+    "stor24",
+    "stor24",
+    "stor24",
+    "stor24",
+    "ctrl",
+    "ctrl",
+    "blank1",
+    "tor"
+   ]
+  },
+  "Network": {
+   "fbx": "Network.fbx",
+   "mesh": "SM_ServerRack25_Network",
+   "triangles": 6236,
+   "led_triangles": 2092,
+   "lights": 1046,
+   "bounds_cm": {
+    "min": [
+     -57.44,
+     -64.58,
+     0.0
+    ],
+    "max": [
+     57.44,
+     64.58,
+     251.3
+    ]
+   },
+   "units": [
+    "chassis",
+    "blank1",
+    "chassis",
+    "blank1",
+    "patch",
+    "hcm",
+    "sw48",
+    "sw48",
+    "hcm",
+    "patch",
+    "patch",
+    "hcm",
+    "sw48",
+    "sw48",
+    "hcm",
+    "patch",
+    "patch",
+    "hcm",
+    "sw48",
+    "sw48",
+    "hcm",
+    "patch",
+    "patch",
+    "hcm",
+    "sw48",
+    "sw48",
+    "hcm",
+    "patch",
+    "hcm",
+    "fiber"
+   ]
+  },
+  "Power": {
+   "fbx": "Power.fbx",
+   "mesh": "SM_ServerRack25_Power",
+   "triangles": 280,
+   "led_triangles": 56,
+   "lights": 28,
+   "bounds_cm": {
+    "min": [
+     -57.44,
+     -64.58,
+     0.0
+    ],
+    "max": [
+     57.44,
+     64.58,
+     251.3
+    ]
+   },
+   "units": [
+    "ups_batt",
+    "ups_batt",
+    "ups_batt",
+    "ups_batt",
+    "ups_batt",
+    "ups_batt",
+    "ups_batt",
+    "ups_batt",
+    "ups_byp",
+    "ups_pm",
+    "ups_pm",
+    "ups_pm",
+    "ups_pm",
+    "ups_ctrl"
+   ]
+  },
+  "Cooling": {
+   "fbx": "Cooling.fbx",
+   "mesh": "SM_ServerRack25_Cooling",
+   "triangles": 124,
+   "led_triangles": 8,
+   "lights": 4,
+   "bounds_cm": {
+    "min": [
+     -57.44,
+     -64.58,
+     0.0
+    ],
+    "max": [
+     57.44,
+     64.58,
+     251.3
+    ]
+   },
+   "units": [
+    "cooling cabinet"
+   ]
+  }
+ }
+}

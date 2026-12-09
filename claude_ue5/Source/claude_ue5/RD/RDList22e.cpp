@@ -260,13 +260,28 @@ void ARDDungeonGenerator::TowerFacade22(int32 K, float Z, float Top)
 			const bool bX = Si < 2;
 			const float F = Si == 0 || Si == 2 ? -Hw : Hw;
 			// (a box across the cell between depths D0 and D1 out of the face line, heights Z0 and Z1)
-			auto Box = [&](float D0, float D1, float Z0, float Z1, float B0, float B1, UMaterialInterface* M)
+			auto Lay = [&](float D0, float D1, float Z0, float Z1, float B0, float B1, UMaterialInterface* M)
 			{
 				const float Sg = (Si == 0 || Si == 2) ? -1.f : 1.f;
 				const float P0 = F + Sg * D0, P1 = F + Sg * D1;
 				const FVector Mn = bX ? FVector(FMath::Min(P0, P1), B0, Z0) : FVector(B0, FMath::Min(P0, P1), Z0);
 				const FVector Mx = bX ? FVector(FMath::Max(P0, P1), B1, Z1) : FVector(B1, FMath::Max(P0, P1), Z1);
 				TowerBox24(Mn, Mx, M, true); ++TowerFacadeBoxes22;
+			};
+			// (the list of 2026-12-07, PR 8: "brick walls on the 5th floor ... must match the building's walls": each facade box stood through the
+			// wall, its brick, concrete or tiles both outside and in. The part inside the face's line is the rooms' own paint (TowerWallMat24 while
+			// the tower is built; rd.TowerLining25), the glass and the dark metal of the mullions and fins left whole; negative depths are inside)
+			extern bool RDTowerLining25On();
+			auto Box = [&](float D0, float D1, float Z0, float Z1, float B0, float B1, UMaterialInterface* M)
+			{
+				const bool bSolid = M && M != TowerGlassMat24.Get() && M != TowerDoorGlassMat24.Get() && M != Mat(2) && TowerWallMat24 && M != TowerWallMat24.Get();
+				if (RDTowerLining25On() && bSolid && D0 < -0.5f && D1 > 0.5f)
+				{
+					Lay(D0, 0.f, Z0, Z1, B0, B1, TowerWallMat24.Get());
+					Lay(0.f, D1, Z0, Z1, B0, B1, M);
+					return;
+				}
+				Lay(D0, D1, Z0, Z1, B0, B1, M);
 			};
 			const bool bEntry = K == 0 && Si == 2 && (T == N / 2 - 1 || T == N / 2);
 			if (bEntry) { Box(-4.f, 4.f, Z, Top, A0, A1, TowerDoorGlassMat24); continue; }

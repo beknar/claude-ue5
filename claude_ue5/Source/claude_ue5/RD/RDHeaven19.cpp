@@ -46,7 +46,7 @@ void ARDDungeonGenerator::TickSignals19(float Dt)
 	if (Show != Streets19Shown || S != Streets19Of.Get())
 	{
 		Streets19Shown = Show; Streets19Of = S;
-		static const TCHAR* Names[] = { TEXT("Heaven.Mark"), TEXT("Heaven.Signal19"), TEXT("Heaven.StopSign19"), TEXT("Heaven.StreetSign19"), TEXT("Heaven.DistrictSign19"),
+		static const TCHAR* Names[] = { TEXT("Heaven.Mark"), TEXT("Heaven.Signal19"), TEXT("Heaven.StopSign19"), TEXT("Heaven.StopSign25"), TEXT("Heaven.StreetSign19"), TEXT("Heaven.DistrictSign19"),
 			TEXT("Heaven.Car_1"), TEXT("Heaven.Car_2"), TEXT("Heaven.Car_3"), TEXT("Heaven.Car_4"), TEXT("Heaven.Car_5"), TEXT("Heaven.Car_6") };
 		TSet<const UStaticMesh*> Ms;
 		for (const TCHAR* N : Names) if (const FRDPiece* P = Piece(N)) if (P->Mesh) Ms.Add(P->Mesh);
@@ -409,8 +409,12 @@ void ARDSection::HeavenStreets19Build()
 				}
 				if (Pt.X >= 0 && Generator->Piece(TEXT("Heaven.StopSign19")))
 				{
-					AddPieceAt(TEXT("Heaven.StopSign19"), P, (-Way).Rotation().Yaw);
-					AddText19(TEXT("STOP"), FTransform((-Way).Rotation(), P + (-Way) * 2.8f + FVector(0, 0, Generator->StopSignFace19)), 52.f, 20.f, FColor::White);
+					// (the list of 2026-12-07, PR 9: red with STOP on both faces, its post ending at its bottom (973 stop, RDList25g.cpp))
+					if (!StopSign25(P, (-Way).Rotation().Yaw))
+					{
+						AddPieceAt(TEXT("Heaven.StopSign19"), P, (-Way).Rotation().Yaw);
+						AddText19(TEXT("STOP"), FTransform((-Way).Rotation(), P + (-Way) * 2.8f + FVector(0, 0, Generator->StopSignFace19)), 52.f, 20.f, FColor::White);
+					}
 					MarkBlocked(P, 0.f, FVector2D(40.f, 40.f), true);
 					Placed.Add(P); ++StopSigns;
 					Streets19.Add(FString::Printf(TEXT("stopsign|%.0f|%.0f|%.0f"), P.X, P.Y, (-Way).Rotation().Yaw));

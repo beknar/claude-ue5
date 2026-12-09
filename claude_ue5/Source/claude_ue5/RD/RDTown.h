@@ -259,6 +259,14 @@ public:
 	bool TickNight23(float Now);
 	// ---- PR 11 end
 
+	// ---- the list of 2026-12-07, PR 9 (RDList25g.cpp, rd.HotelSleep25): no bed for it in Heaven (a keeper or vendor with no free bed or no Sleep
+	// clip, one of the hotel's with no free guest room's bed): it fades away where it stands at 21:00 and comes back faded in at its post at half
+	// past six, its work shut meanwhile; 0 here, 2 fading out, 3 gone, 4 fading in; the nights it faded (tests)
+	bool bFade25 = false;
+	int32 Fade25State = 0, Fades25 = 0;
+	bool TickFade25(float Now, float Dt);
+	// ---- PR 9 end
+
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): a worker of the square (a washerwoman, a butcher, a baker's boy...)
 	/** one of the square's workers; one with no home (a beggar, or none to give) walks off the square at dusk and fades, and comes back faded
 	 *  in at the morning */
@@ -324,6 +332,39 @@ public:
 	int32 SigTicks25 = 0, SigBeats25 = 0, SigSubSteps25 = 0;
 	/** the game time its last walk ended, counted inside its steps (a heartbeat's catch-up ends a walk part way through the time it makes up) */
 	double SigArriveAt25 = -1.0;
+
+	// ---- the list of 2026-12-07, PR 4 (RDList25d.cpp, rd.Avoid25, rd.Unstick25): a walker turns its step round the walkers near it and steps
+	// aside when it is held
+	/** its walk's headway: where it last made 25 cm of it and when (held: the time since), the walk's last frame; the longest held this walk
+	 *  and ever (tests); the times it stepped aside; the frames its step was turned; its velocity (the others' avoidance reads it) */
+	FVector Prog25At = FVector::ZeroVector; float Prog25T = 0.f, Walk25T = -100.f, Held25Max = 0.f, Held25Ever = 0.f;
+	int32 Unsticks25 = 0, Turned25 = 0, Asides25InRow = 0;
+	FVector Vel25 = FVector::ZeroVector, Last25At = FVector::ZeroVector, Avoid25V = FVector::ZeroVector;
+	/** stepping aside: the point, since when, what it passes through on the way there (the walkers it stood in, a part it started inside) */
+	bool bAside25 = false; FVector Aside25At = FVector::ZeroVector; float Aside25T = 0.f;
+	TArray<TWeakObjectPtr<class UPrimitiveComponent>> Aside25Ignore;
+	/** a test's forced walk (884 stuck25): its goal, when it was forced and reached it (-1 not yet); it stands there once it is */
+	bool bForced25 = false; FVector Goal25 = FVector::ZeroVector; float Reached25 = -1.f, Forced25T = 0.f, Forced25Plan = 0.f;
+	/** its step turned round the walkers near it, its headway kept; true: it took the frame (it stepped aside) */
+	bool Steer25(const FVector& L, const FVector& D, FVector& Step, float Dt, float Now);
+	/** why it is held now (what blocked it, what it started inside, the avoidance standing it), logged with each step aside; since when
+	 *  the avoidance has stood it (-1 not standing); door waits (not counted as held) and plans made again with nothing near (tests) */
+	FString Why25; float Stand25T = -1.f; int32 DoorWaits25 = 0, Replans25 = 0;
+	/** the crowd's and the square's actors its capsule passes when it moves (their capsules are hers to meet: F25b's scribe and Brother Kelm
+	 *  were stopped by a crowd member's capsule their avoidance walked round) */
+	TWeakObjectPtr<AActor> Ign25Crowd, Ign25Square;
+	/** a frame waiting on a door that is opening: its held clock stopped */
+	void DoorWait25(float Now);
+	/** its step blocked: by a walker or her it waits on its way (true), started inside something it steps aside; else false (the old rule) */
+	bool Blocked25(const struct FHitResult& Hit, float Now);
+	bool StepAside25(float Now, const FString& Why);
+	void EndAside25();
+	/** a forced walker's frame once its path is done (true: it took the frame) */
+	bool Forced25Tick(float Now);
+	bool ForceWalk25(const FVector& To);
+	void EndForced25();
+	float Held25Now(float Now) const { return Now - Walk25T < 0.5f ? Now - Prog25T : 0.f; }
+	int32 PathNum25() const { return Path.Num(); }
 protected:
 	virtual void Tick(float Dt) override;
 private:

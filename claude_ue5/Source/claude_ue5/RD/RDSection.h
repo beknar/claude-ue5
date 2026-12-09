@@ -58,7 +58,9 @@ struct FRDPlanStorey23 { FString Name; TArray<FRDPlanRoom23> Rooms; TArray<FRDPl
 	FIntPoint Desk = FIntPoint(-1, -1); };
 /** a building's plan: its depth D and width W in tiles, its door's b, whether b runs against the building's own +Y (mirrored), whether a
  *  stair core stands in it (a 0-2, b 0-3, its way in a 3, b 1-3), a plan for each storey */
-struct FRDBldPlan23 { int32 D = 0, W = 0, DoorB = 0; bool bMirror = false, bCore = false; TArray<FRDPlanStorey23> Storeys; };
+struct FRDBldPlan23 { int32 D = 0, W = 0, DoorB = 0; bool bMirror = false, bCore = false; TArray<FRDPlanStorey23> Storeys;
+	/** the list of 2026-12-07, PR 9: the core's size in tiles (a, b): 3 x 4, the hotel's spiral core 2 x 2 (rd.Spiral25) */
+	int32 CoreA = 3, CoreB = 4; };
 // ---- PR 8 (RDList23g.cpp): Heaven's houses, apartment buildings and hotel
 /** FurnishPlan23's tools for a room furnished in another file (its lambdas, in the plan's cm: u along the depth, v across; Wd a wall id: a
  *  room's index times 2). Put(name, u, v, theta, wd, z over the floor, free of checks); Against(name, tile, side, offset -1..1, z);
@@ -1292,7 +1294,7 @@ public:
 	/** (the list of 2026-12-05, PR 5 (RDList24e.cpp, rd.DcStairs24): bBack24 the lift's strip against the back wall and the two stair strips
 	 *  before it, so that the even storeys' landings (at the strips' tile 0) open onto the row before the core; Strip24 maps a strip's role
 	 *  (0, 1 the stairs, 2 the lift; 3 the row before the core) to its place from the back wall) */
-	struct FCore20 { int32 Bld = -1; int32 N = 0; float Sgn = 1.f; float X0 = 0.f, Y0 = 0.f; bool bBack24 = false;
+	struct FCore20 { int32 Bld = -1; int32 N = 0; float Sgn = 1.f; float X0 = 0.f, Y0 = 0.f; bool bBack24 = false; bool bSpiral25 = false;
 		float Strip24(float S) const { return !bBack24 ? S : S == 0.f ? 1.f : S == 1.f ? 2.f : S == 2.f ? 0.f : S; } };
 	/** the list of 2026-12-05, PR 5: every storey of a cored building walked on its plan's tiles from its floor to its stair's landings (the
 	 *  open room's tiles and the core's floor tiles, the shaft, openings and flights left out); lines "reach24|..." and the way to them
@@ -1452,6 +1454,56 @@ private:
 	/** the gate's frame on the wall's line through it: its foot there, its +X the wall's outward normal (false: no gate on the wall) */
 public:
 	bool GateWallXf18(FTransform& Out) const;
+	// ---- the list of 2026-12-07, PR 8 (RDList25f.cpp): Heaven's ceilings and the towers' names
+	/** the face over storey K of Heaven's building BI (its frame's z, as TownBldPoint's): the slab's underside or the roof's, less the acoustic
+	 *  board (HvSurfaces23) where it is laid */
+	float HvCeilUnder25(int32 BI, int32 K) const;
+	/** a ceiling panel's foot under that face (rd.HangLights25; off: Old) */
+	float HvPanelZ25(int32 BI, int32 K, float Old) const;
+	/** the tower's name on a plate over its door, in the street (rd.TowerSigns25) */
+	void HeavenTowerName25(int32 BI);
+	TArray<FString> TowerNames25;
+	/** the lamps hung from a ceiling (Heaven's panels and chandeliers) measured against the lowest ceiling face over each: "lamps25|..." and the worst */
+	TArray<FString> HvLamps25() const;
+	// ---- the list of 2026-12-07, PR 9 (RDList25g.cpp): Heaven's hotel, roofs, streets and kiosks
+	/** the hotel's core two tiles by two with a spiral stair (rd.Spiral25, 973's Heaven.Spiral25): the lift's shaft at (0, 0), its landing (0, 1),
+	 *  the spiral at (1, 0), its landing (1, 1) (places from the back wall, tiles from the side wall) */
+	bool SpiralWanted25(int32 BI) const;
+	/** the spiral a storey (the flights' count) and the tests' lines (probes, the roof's edge, the way in, the route up, "spiral25|...") */
+	int32 SpiralFlights25(int32 BI, const FCore20& C);
+	void SpiralLines25(int32 BI, const FCore20& C);
+	void CheckSpiralReach25(int32 BI);
+	/** a door's leaf made in play (no collision; open while she or a townsperson is near): Kind 1 a hotel room's, 2 a bath's, 3 a roof housing's */
+	struct FDoor25g { int32 Bld = -1, K = 0; uint8 Kind = 0; FString Label; FVector Along = FVector::ZeroVector, In = FVector::ZeroVector; float W = 118.f, H = 220.f;
+		float Yaw0 = 0.f, Sign = 1.f, Alpha = 0.f, Hold = 0.f; TWeakObjectPtr<class USceneComponent> Pivot; TWeakObjectPtr<class UStaticMeshComponent> Leaf; };
+	TArray<FDoor25g> Doors25g;
+	/** tests: every leaf open (1), shut (0), or by the rule (-1) */
+	int32 Doors25gForce = -1;
+	/** a guest room's number (its text beside its door) */
+	struct FNumber25 { int32 Bld = -1, K = 0, Room = -1; FString Label; TWeakObjectPtr<class UTextRenderComponent> Text; };
+	TArray<FNumber25> Numbers25g;
+	/** a bath enclosure's doorway noted as it is laid (RDList23g.cpp), for its leaf once its building is furnished */
+	struct FBathDoor25 { int32 Bld = -1, K = 0; FVector Mid = FVector::ZeroVector, Along = FVector::ZeroVector, In = FVector::ZeroVector; float W = 90.f; };
+	TArray<FBathDoor25> BathDoors25;
+	void NoteBathDoor25(int32 BI, int32 K, const FVector& Mid, const FVector& Along, const FVector& In, float W);
+	int32 MakeDoor25g(int32 BI, int32 K, uint8 Kind, const FString& Label, const FVector& Mid, const FVector& Along, const FVector& In, float W, float H);
+	void ClearDoors25g(int32 BI, uint8 Kind);
+	/** the hotel's rooms' and baths' leaves and its guest rooms' numbers (after its storeys are furnished; rd.HotelDoors25) */
+	void HotelDoors25(int32 BI);
+	/** walls, a roof and a door over a core's tiles on its building's roof (rd.RoofHousing25) */
+	void RoofHousing25(int32 BI);
+	/** a Heaven kiosk's board of its trade's words behind it (rd.KioskSigns25) */
+	void KioskSign25(const FTownSpot& Sp, const struct FRDStallDesign18& Ds);
+	/** 973's stop sign at P facing Yaw (false: not laid, phase 19's to be laid) */
+	bool StopSign25(const FVector& P, float Yaw);
+	void TickDoors25(float Dt, const FVector& Her, const TArray<FVector>& Folk);
+	/** a planned hotel in Heaven whose people sleep in its guest rooms (rd.HotelSleep25) */
+	bool HotelSleep25(int32 Hb) const;
+	/** the plan's room index under a point of a planned hotel (0 the open room: the lobby on the ground floor), -1 none; its storey and building */
+	int32 HotelRoomAt25(const FVector& W, int32* OutStorey, int32* OutBld) const;
+	void HotelLines25(TArray<FString>& Out) const;
+	/** "hotel25|...", "housing25|...", "hway25|...", "kiosk25|...", "stop25|..." */
+	TArray<FString> Lines25g;
 private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();

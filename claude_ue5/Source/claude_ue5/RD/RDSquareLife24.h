@@ -41,6 +41,16 @@ struct FRDSquareAnimal24
 	UPROPERTY() TObjectPtr<UAnimationAsset> Eat = nullptr;
 	UPROPERTY() TObjectPtr<UAnimationAsset> Walk = nullptr;
 	UPROPERTY() TObjectPtr<UAnimationAsset> Run = nullptr;
+	/** the list of 2026-12-07, PR 5: a Blender animal's own clips (none: a stand-in) and the clip playing */
+	UPROPERTY() TObjectPtr<UAnimationAsset> Sit = nullptr;
+	UPROPERTY() TObjectPtr<UAnimationAsset> Flee = nullptr;
+	UPROPERTY() TObjectPtr<UAnimationAsset> TakeOff = nullptr;
+	UPROPERTY() TObjectPtr<UAnimationAsset> Fly = nullptr;
+	UPROPERTY() TObjectPtr<UAnimationAsset> Playing = nullptr;
+	/** its def in the generator's SquareAnimals25 (-1: a stand-in) */
+	int32 Def25 = -1;
+	/** the speed it moves along its line now (0: its WalkSpeed); when a take-off gives way to Fly (game s) */
+	float SpeedNow = 0.f, FlyAt = -1.f;
 	/** 0 a hen, 1 a pigeon, 2 the dog, 3 the goat, 4 a cat */
 	uint8 Kind = 0;
 	/** 0 standing, 1 pecking or sniffing (its Eat clip), 2 walking its line, 3 fleeing (a hen runs, a pigeon flies) */
@@ -140,4 +150,16 @@ private:
 	bool FreeFlat(const FVector& P, float R) const;
 	void NextGoal(FRDSquareAnimal24& A, float Now);
 	TArray<FVector> StallFronts; TArray<int32> StallIds;
+public:
+	/** the list of 2026-12-07, PR 5 (RDList25j.cpp): the generator's SquareAnimals25 of a kind (1 pigeon, 2 dog, 4 cat), or none while
+	 *  rd.Animals25 is 0; the def the n-th animal of that kind takes (the coats in turn from a hash of the town's seed, rd.Animals25Shift on) */
+	TArray<int32> Defs25(int32 Kind) const;
+	int32 PickDef25(const TArray<int32>& Defs, int32 Nth) const;
+	/** a made animal given its def's clips, coat and speeds */
+	void Apply25(FRDSquareAnimal24& A, int32 Def);
+	/** the tests' lines (ARDDungeonGenerator::GetAnimals25Lines) */
+	TArray<FString> Animal25Lines() const;
+	/** rd.Animals25 and rd.Animals25Shift as the animals were made with (made anew when either changes) */
+	int32 Animals25Key = -1;
+	static int32 Animals25KeyNow();
 };

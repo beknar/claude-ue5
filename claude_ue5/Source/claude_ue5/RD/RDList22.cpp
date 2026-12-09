@@ -229,6 +229,7 @@ void ARDDungeonGenerator::KeepDungeon22()
 		for (const bool B : E.Dead) Bits.AppendChar(B ? TCHAR('1') : TCHAR('0'));
 		D.EncDead22.Add(EncKey22(E), Bits);
 	}
+	Keep25(D.EncDead22);          // (the list of 2026-12-07: the tiers' pads, the tier bosses' rooms and teleporters, the rooms she has been in: RDList25i.cpp)
 	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s kept: seed %d, %d looted, %d seen, %d sets, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), D.Seed22,
 		D.Looted22.Num(), D.Seen22.Num(), D.Progress22.Num(), KKilled, KCorpses, D.Spent22.Num());
 }
@@ -262,6 +263,7 @@ void ARDDungeonGenerator::RestoreDungeon22()
 	TiersQuiet22.Reset(); for (const int32 T : D->Tiers22) TiersQuiet22.Add(T);
 	EncDeadKeep22 = D->EncDead22;
 	bDungeonRestored22 = true;
+	RestoreKeep25();          // (the list of 2026-12-07: the pads where they stood, the bosses' rooms and teleporters, the rooms been in: RDList25i.cpp)
 	int32 KKilled = 0, KCorpses = 0;
 	RDL22Counts(D->Progress22, KKilled, KCorpses);
 	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s laid again: seed %d, %d looted, %d seen, %d sets, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), SessionSeed,
