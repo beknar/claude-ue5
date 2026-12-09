@@ -12,6 +12,7 @@
 #include "RD/RDTown.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDMistward.h"
+#include "RD/RDList25b.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -27,6 +28,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDTownGame, Log, All);
 
@@ -47,7 +49,8 @@ ARDTownsfolk::ARDTownsfolk()
 	Capsule->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	Capsule->SetCanEverAffectNavigation(false);
 	RootComponent = Capsule;
-	Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Body"));
+	// (the list of 2026-12-07, PR 2: a budgeted body (RDList25b.cpp), registered with the animation budget as it begins play)
+	Body = CreateDefaultSubobject<URDNpcMesh25>(TEXT("Body"));
 	Body->SetupAttachment(Capsule);
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Body->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -72,7 +75,7 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 	for (USkeletalMesh* P : D.Parts)
 	{
 		if (!P) { PartComps.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(Body);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -80,6 +83,7 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 		C->SetLeaderPoseComponent(Body);
 		PartComps.Add(C);
 	}
+	RDSetupNpc25(Body, ERDNpc25::Folk);
 	// (the list of 2026-12-01: its colourway, slot by slot)
 	for (const FRDMatSwap21& Sw : D.MaterialSwaps)
 	{
@@ -201,6 +205,7 @@ FString ARDTownsfolk::NextLine()
 
 void ARDTownsfolk::Tick(float Dt)
 {
+	RD_SYS25(Townsfolk);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	Super::Tick(Dt);
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (the list of 2026-12-03: a village's militiaman fights what comes near its gate (RDList22f.cpp); dead, it is TickWild14's)
@@ -1034,6 +1039,7 @@ void ARDDungeonGenerator::RebuildTown(int32 Seed)
 // ================================================================================================ every frame
 void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 {
+	RD_SYS25(TownTick);
 	if (bTown) { TickTownLod16(Dt); TickBuilding17(Dt); if (Windows18On()) TickBoards18(GetSection(FIntPoint::ZeroValue)); else { SyncWindowModes18(); TickPanes17(Dt); } TickTownInteriors16(Dt); TickDayNight(Dt); TickTownLights(Dt); TickTownLife(Dt); TickTownSatellite(Dt); TickSky7(Dt, PC); if (PC && PC->GetPawn()) { TickWildLife(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) TickWildEncounters(Dt, PC->GetPawn()->GetActorLocation()); TickHorse(Dt); TickWild10(Dt, PC->GetPawn()->GetActorLocation()); TickWild11(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) { TickWildSites12(Dt, PC->GetPawn()->GetActorLocation()); TickWildQuests12(Dt, PC->GetPawn()->GetActorLocation()); TickWildRuins12(Dt, PC->GetPawn()->GetActorLocation()); TickWildScenery13(Dt, PC->GetPawn()->GetActorLocation()); } } }
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) return;

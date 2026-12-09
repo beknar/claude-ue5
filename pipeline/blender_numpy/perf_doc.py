@@ -16,6 +16,11 @@ row giving both modes side by side and the change from Immersive Interiors to Cl
 Under the heading "DLSS Ultra Performance" (the list of 2026-12-01, docs/improvements21.txt) the files are the same places in Immersive
 Interiors drawn by TSR (`..._immersive_<WxH>.txt`: the earlier run without DLSS, replayed) and by DLSS Ultra Performance (`..._dlss_<WxH>.txt`),
 side by side in the same way; each run's upscaler as its perf|info line read it from the engine.
+
+The list of 2026-12-07 (docs/improvements25.txt, PR 1, RD/RDList25a.cpp): a run's "perf25|run|build=..|crowd=..|hide=..|profilegpu=..|trace=..|cores=.."
+line names it in its heading, and each place's "cpu25|<kind>|<name>|<hour>|<key>|<value>" and "gpu25|<kind>|<name>|<hour>|<key>|<value>"
+lines give three more tables under its run's table (threads and cores, the game thread by system, the GPU by pass); several runs at one
+resolution (crowd Low and High, people hidden) get the squares side by side. The baseline's heading is "Before list 25".
 """
 import os
 import re
@@ -23,11 +28,32 @@ import sys
 from datetime import datetime
 
 
+PASSES25 = ("shadows", "base_nanite", "lumen", "translucency", "hair_skin", "skinning", "post", "upscaler", "lights", "fog_sky", "other")
+SYS25 = ("gen.tick", "town.tick", "crowd.step", "crowd.pass", "crowd.band", "square.gen", "square.actor", "square.life", "townsfolk", "traffic", "heaven.cars")
+CROWD25 = {"0": "Low", "1": "Medium", "2": "High"}
+
+
+def num(v):
+    try:
+        return float(v)
+    except ValueError:
+        return v
+
+
 def read(path):
     info, rows = {}, []
+    prof = {}          # (the list of 2026-12-07, PR 1: (kind, name, hour) -> {"cpu": {key: value}, "gpu": {key: value}})
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
             p = line.rstrip("\n").split("|")
+            if len(p) >= 2 and p[0] == "perf25" and p[1] == "run":
+                if "run25" not in info:
+                    info["run25"] = dict(x.split("=", 1) for x in p[2:] if "=" in x)
+                continue
+            if len(p) >= 6 and p[0] in ("cpu25", "gpu25"):
+                d = prof.setdefault((p[1], p[2], float(p[3])), {"cpu": {}, "gpu": {}})
+                d[p[0][:3]][p[4]] = num("|".join(p[5:]))
+                continue
             # (the user's of 2026-11-29, piece 5: "home|<city>|<building>|<closed>|<entered>|<isolated share>" after a home's row: a Closed
             # home is filed only if she stood in its level, isolated throughout (the review: a plain stand would pass as Closed's))
             if len(p) >= 6 and p[0] == "home":
@@ -57,7 +83,85 @@ def read(path):
                 rows.append({"kind": p[1], "name": p[2], "hour": float(p[3]), "fps": float(p[4]), "p95": float(p[5]), "p99": float(p[6]),
                              "game": float(p[7]), "draw": float(p[8]), "rhi": float(p[9]), "gpu": float(p[10]), "frames": int(p[11]),
                              "x": float(p[12]), "y": float(p[13]), "biome": p[14], "run": float(p[15])})
+    for r in rows:
+        r["prof"] = prof.get((r["kind"], r["name"], r["hour"]))
     return info, rows
+
+
+def variant25(info):
+    """a run's build, crowd and who was hidden (its perf25|run line), for the headings and the comparison"""
+    v = info.get("run25")
+    if not v:
+        return ""
+    parts = [v.get("build", "?"), "crowd " + CROWD25.get(v.get("crowd", ""), v.get("crowd", "?"))]
+    if v.get("hide", "none") != "none":
+        parts.append("hidden: " + v["hide"].replace(",", ", "))
+    if v.get("trace") == "1":
+        parts.append("traced")
+    return ", ".join(parts)
+
+
+def f25(d, k, fmt="{:.1f}"):
+    v = d.get(k) if d else None
+    return fmt.format(v) if isinstance(v, float) else "-"
+
+
+def tables25(rows):
+    """the list of 2026-12-07, PR 1: the threads and cores, the game thread by system, the GPU by pass, for the places with a profile"""
+    have = [r for r in rows if r.get("prof")]
+    if not have:
+        return []
+    out = ["#### Threads and cores", "",
+           "The engine's thread times (ms a frame); each thread's busy share of one core over the measure (the operating system's CPU time per thread); the task graph's workers' number, mean and largest share; the process's CPU in cores' worth; the game thread's share of all the game's CPU time (near 100 % is a game on one thread); the logical cores' load over the measure (the machine's) as mean, least, most and spread.", "",
+           "| Place | Game ms | Render ms | RHI ms | GPU ms | Game thread % | Render % | RHI % | Workers | Workers mean % | Workers max % | Process cores | Game share % | Cores mean % | Cores min-max % | Cores sd |",
+           "|" + "---|" * 16]
+    for r in have:
+        c = r["prof"]["cpu"]
+        out.append(f"| {place(r)} | {f25(c, 'game_ms')} | {f25(c, 'render_ms')} | {f25(c, 'rhi_ms')} | {f25(c, 'gpu_ms')} | {f25(c, 'thread_game', '{:.0f}')} | {f25(c, 'thread_render', '{:.0f}')} | {f25(c, 'thread_rhi', '{:.0f}')} | {f25(c, 'workers_n', '{:.0f}')} | {f25(c, 'workers_busy', '{:.0f}')} | {f25(c, 'workers_max', '{:.0f}')} | {f25(c, 'process_cores', '{:.2f}')} | {f25(c, 'game_share', '{:.0f}')} | {f25(c, 'core_mean', '{:.0f}')} | {f25(c, 'core_min', '{:.0f}')}-{f25(c, 'core_max', '{:.0f}')} | {f25(c, 'core_sd', '{:.0f}')} |")
+    out += ["", "#### The game thread by system", "",
+            "Our own cycle counters round the town's systems, in ms a frame (inclusive: gen.tick holds town.tick, square.gen, square.life and crowd.step; crowd.step holds crowd.pass and crowd.band; the townsfolk and the square's actor tick by themselves). The engine's own work (the skeletal meshes' animation and bounds among it) is not timed here: a Shipping build has no stats; it is read by the `anim` run's difference and in the Development package's Insights traces.", "",
+            "| Place | " + " | ".join(SYS25) + " |", "|" + "---|" * (len(SYS25) + 1)]
+    for r in have:
+        c = r["prof"]["cpu"]
+        out.append(f"| {place(r)} | " + " | ".join(f25(c, 'sys:' + s, '{:.2f}') for s in SYS25) + " |")
+    out += ["", "#### The GPU by pass", "",
+            "The GPU's frame (the engine's own), and its passes in ms: the mean of ProfileGPU's captured frames after the measure (a Development package only), each breadcrumb's time given to the pass its name or its nearest sorted ancestor's name falls in (the upscaler out of post-processing, hair and skin and skinning out of the passes round them, shadows out of the lights). Async compute runs beside the graphics queue, so the passes may add up to more than the frame. Skinning reads 0 when the skeletal meshes are skinned in their passes' vertex shaders (no skin cache). Draw calls and primitives a frame; the skeletal meshes drawn on screen of those registered.", "",
+            "| Place | Frame ms | " + " | ".join(PASSES25) + " | Draw calls | Primitives (k) | Skeletal drawn / all |", "|" + "---|" * (len(PASSES25) + 5)]
+    for r in have:
+        g = r["prof"]["gpu"]
+        why = "" if isinstance(g.get("captures"), float) and g["captures"] > 0 else (g.get("passes") if isinstance(g.get("passes"), str) else "no ProfileGPU capture")
+        cells = [f25(g, k, "{:.2f}") for k in PASSES25] if not why else ["-"] * len(PASSES25)
+        prims = f"{g['primitives'] / 1000:.0f}" if isinstance(g.get("primitives"), float) else "-"
+        out.append(f"| {place(r)} | {f25(g, 'frame', '{:.1f}')} | " + " | ".join(cells) + f" | {f25(g, 'drawcalls', '{:.0f}')} | {prims} | {f25(g, 'skel_drawn', '{:.0f}')} / {f25(g, 'skel_total', '{:.0f}')} |")
+    nopass = sorted({r["prof"]["gpu"]["passes"] for r in have if isinstance(r["prof"]["gpu"].get("passes"), str)})
+    if nopass:
+        out += ["", "No passes: " + "; ".join(nopass) + "."]
+    out.append("")
+    return out
+
+
+def compare25(runs):
+    """the squares in every run at one resolution side by side (crowd Low and High, the townsfolk, workers or crowd hidden, the animation
+    frozen): who costs what"""
+    by = {}
+    for info, rows in runs:
+        for r in rows:
+            if r["kind"] != "square" or "skipped" in r:
+                continue
+            by.setdefault(place(r), []).append((variant25(info) or "-", r))
+    if not by or len(runs) < 2:
+        return []
+    out = ["#### Who costs what", "", "The squares in each run at this resolution (the runs' builds, crowd settings and what was hidden).", "",
+           "| Place | Run | FPS | GPU ms | Game ms | shadows | base_nanite | skinning | hair_skin | translucency | townsfolk ms | crowd.step ms |",
+           "|" + "---|" * 12]
+    for k, lst in by.items():
+        for v, r in lst:
+            g = (r.get("prof") or {}).get("gpu", {}); c = (r.get("prof") or {}).get("cpu", {})
+            if not (isinstance(g.get("captures"), float) and g["captures"] > 0):
+                g = {}          # (no passes in this run: its build has no ProfileGPU)
+            out.append(f"| {k} | {v} | {r['fps']:.1f} | {r['gpu']:.1f} | {r['game']:.1f} | {f25(g, 'shadows', '{:.2f}')} | {f25(g, 'base_nanite', '{:.2f}')} | {f25(g, 'skinning', '{:.2f}')} | {f25(g, 'hair_skin', '{:.2f}')} | {f25(g, 'translucency', '{:.2f}')} | {f25(c, 'sys:townsfolk', '{:.2f}')} | {f25(c, 'sys:crowd.step', '{:.2f}')} |")
+    out.append("")
+    return out
 
 
 def place(r):
@@ -96,12 +200,15 @@ def section(heading, files, before):
     lines = [f"## {heading}", ""]
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines += [f"Written {stamp} from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1`, `RD/RDList16.cpp`), the editor closed, full screen: each city's square and a street about 100 m off it at noon and at midnight; each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there; the castle's and Heaven's fortress's first hall. Each standing place settled 20 s after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden, facing the longest clear line from her eyes. FPS is the mean over the frames; p95 and p99 are the 95th and 99th percentile frame times in ms; the thread times are the engine's own (stat unit's game, draw, RHI and GPU) averaged over the frames (0 where the build does not keep them). A biome whose name differs from the one under her feet was measured where the put-down found ground.", ""]
+    by_res = {}
     for path in files:
         info, rows = read(path)
         res = info.get("res", "?")
+        by_res.setdefault(res, []).append((info, rows))
         unfinished = "" if info.get("done", 0) >= info.get("legs", 1) else " (a leg did not finish: the places after its last row were not measured)"
         grp = f" (by group: {info['groups']})" if info.get("groups") else ""
-        lines += [f"### {res}", "", f"Measured {info.get('when', '?')} on {info.get('gpu', '?')}, overall quality level {info.get('quality', '?')} (0 low to 3 epic){grp}, screen percentage {info.get('sp', '?')}, vertical sync off and no frame cap{unfinished}.", ""]
+        var = variant25(info)
+        lines += [f"### {res}" + (f" ({var})" if var else ""), "", f"Measured {info.get('when', '?')} on {info.get('gpu', '?')}, overall quality level {info.get('quality', '?')} (0 low to 3 epic){grp}, screen percentage {info.get('sp', '?')}, vertical sync off and no frame cap{unfinished}. From `{os.path.basename(path)}`.", ""]
         after = bool(before)
         head = "| Place | FPS | p95 ms | p99 ms | Game ms | Draw ms | RHI ms | GPU ms | Frames | Where (km) | Biome there |" + (" Change |" if after else "")
         lines += [head, "|" + "---|" * (head.count("|") - 1)]
@@ -116,6 +223,14 @@ def section(heading, files, before):
             where = f"{r['x'] / 1000:.1f}, {r['y'] / 1000:.1f}" + (f" ({r['run']:.0f} m run)" if r["kind"] == "run" else "")
             lines.append(f"| {place(r)} | {r['fps']:.1f} | {r['p95']:.1f} | {r['p99']:.1f} | {r['game']:.1f} | {r['draw']:.1f} | {r['rhi']:.1f} | {r['gpu']:.1f} | {r['frames']} | {where} | {r['biome']} |{ch}")
         lines.append("")
+        lines += tables25([r for r in rows if "skipped" not in r])
+    if any(info.get("run25") for runs in by_res.values() for info, _ in runs):
+        # (the list of 2026-12-07, PR 1: the runs carry their own build in their headings: a Development package's numbers are its own)
+        lines.insert(3, "\nThe list of 2026-12-07's profile (`RD/RDList25a.cpp`): each run's heading names its build (a Development package for the GPU's passes, which a Shipping build compiles out), its crowd setting and who was hidden (`perf_mistward.ps1 -Hide`). Under each run's table: its threads and cores, the game thread by system and the GPU by pass, from the same places' `cpu25|` and `gpu25|` lines.")
+    for res, runs in by_res.items():
+        cmp_ = compare25(runs)
+        if cmp_:
+            lines += [f"### {res}: the runs side by side", ""] + cmp_
     return "\n".join(lines)
 
 

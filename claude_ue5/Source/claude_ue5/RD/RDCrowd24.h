@@ -118,11 +118,40 @@ struct FRDBark24
 	FName Key;
 };
 
+/** the list of 2026-12-07, PR 6 (RDList25e.cpp): a covered wagon's parts and its running state (a cart of list 24 with bWagon25) */
+USTRUCT()
+struct FRDWagonRig25
+{
+	GENERATED_BODY()
+	UPROPERTY() TObjectPtr<class UPoseableMeshComponent> Wagon = nullptr;
+	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> Horses;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Collars;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Driver = nullptr;
+	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> DriverParts;
+	/** the reins (left hand to each horse's left ring, right hand to each right) then the traces (each horse's two) */
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Lines;
+	/** the body's, the tongue's and each horse's collider (pawns only) */
+	UPROPERTY() TArray<TObjectPtr<class UBoxComponent>> Boxes;
+	/** the driver's look (a CrowdLooks24 index) */
+	int32 Look = -1;
+	/** the axles' last places (world), each wheel's turn (rad), the front axle's steer (deg), the body's yaw, its frame */
+	bool bInit = false;
+	FVector Front = FVector::ZeroVector, Rear = FVector::ZeroVector;
+	float Roll[4] = { 0.f, 0.f, 0.f, 0.f };
+	float Steer = 0.f, BodyYaw = 0.f, HorseYaw = 0.f, SteerMax = 0.f;
+	FTransform BodyXf = FTransform::Identity;
+	/** the ref pose's component-space transforms of the axle and the wheels (index as WheelBones; the axle last) */
+	TArray<FTransform> RefCs;
+};
+
 /** PR 7: a cart drawn slowly along the main road through the square (the town's Town.Cart on a mover, a draught animal walking before it) */
 USTRUCT()
 struct FRDShopCart24
 {
 	GENERATED_BODY()
+	/** the list of 2026-12-07, PR 6: the covered wagon in place of the cart (its parts in Rig25) */
+	bool bWagon25 = false;
+	UPROPERTY() FRDWagonRig25 Rig25;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Cart = nullptr;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Animal = nullptr;
 	int32 Id = 0, AnimalDef = -1;
@@ -241,6 +270,19 @@ public:
 	/** tests: a cart (or a passer of a kind: 2 porter, 3 leader, 4 trolley) set going now; false: none can be here */
 	bool ForceCart24();
 	bool ForcePasser24(uint8 Kind);
+	// ---- the list of 2026-12-07, PR 6 (RDList25e.cpp; rd.Wagon25): the covered wagon in place of the ox cart
+	/** the wagon is wanted and can be made here (its data on the generator, the pack's horse) */
+	bool Wagon25Want() const;
+	/** a wagon set going along the main road (ShopCart24's ends and refusals); false: none made */
+	bool ShopWagon25(float Now);
+	/** its parts placed for this frame (after the cart's own rules moved it along its way); bMoving: not held */
+	void Wagon25Place(FRDShopCart24& C, float Dt, bool bMoving);
+	/** its parts taken away */
+	void Wagon25Free(FRDShopCart24& C);
+	TArray<FString> Wagon25Lines() const;
+	/** tests: every wagon held where it is */
+	bool bWagon25Hold = false;
+	int32 Wagons25 = 0;
 	/** the crowd's own members (kind 0) */
 	int32 CrowdNum24() const;
 
