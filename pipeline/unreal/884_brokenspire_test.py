@@ -17048,6 +17048,10 @@ def step_animals24():
             try: yield from to_town("Brokenspire")
             except Exception as e_: res["to_brokenspire"] = str(e_)
         refresh(); g = G["gen"]
+        # (until the town's frame runs: the square's animals are stepped by the generator's tick (list 25's n25a: run first after a long load,
+        # it read a world that had not ticked yet))
+        res["world_wait"] = yield from crowd24_world(300.0)
+        if not res["world_wait"].get("ok"): raise RuntimeError(f"the town's frame never ran: {res['world_wait']}")
         clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1)
         g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
         g.rebuild_square_life24(); yield from rwait(2.0)
@@ -17102,6 +17106,183 @@ def step_animals24():
         g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
         quiet(False)
     step_result("animals24", ok and "error" not in res, **res)
+
+
+def animals25():
+    """the square's animals as the list of 2026-12-07's PR 5 reads them (GetAnimals25Lines)"""
+    out = []
+    for l in G["gen"].get_animals25_lines():
+        q = str(l).split("|")
+        feet = {} if q[7] == "-" else {f.split(":")[0]: float(f.split(":")[1]) for f in q[7].split(",")}
+        out.append({"i": int(q[0]), "kind": AN24_KIND.get(int(q[1]), q[1]), "state": int(q[2]), "def": q[3], "clip": q[4], "pos": float(q[5]),
+                    "scatters": int(q[6]), "feet": feet, "at": V(float(q[8]), float(q[9]), float(q[10])), "ground": float(q[11]), "peak": float(q[12]),
+                    "drawn": len(q) > 13 and q[13] == "1"})
+    return out
+
+
+def an25_clip(c):
+    """a clip asset's take ("SK_A25_Pigeon_Anim_TakeOff" -> "TakeOff")"""
+    return str(c).split("_")[-1]
+
+
+def animals25_run_at(a, speed, past=150.0):
+    """her moved every frame straight at an animal from 8 m off at a speed (cm/s) until she is past it, then 3 s more: how far it went from
+    where it stood, its highest over the ground, its scatters and the takes it played, in order"""
+    i = a["i"]; start = a["at"]
+    d = V(1.0, 0.3, 0.0); n_ = math.hypot(d.x, d.y); d = V(d.x / n_, d.y / n_, 0)
+    her = V(start.x - d.x * 800.0, start.y - d.y * 800.0, 0)
+    put(her, yaw=math.degrees(math.atan2(d.y, d.x)), z=start.z); stop21()
+    yield from rwait(1.0)
+    far = 0.0; top = 0.0; clips = []; now_at = [start]
+    t_last = time.time(); travelled = 0.0; met = None
+
+    def look():
+        nonlocal far, top
+        for b in animals25():
+            if b["i"] != i: continue
+            far = max(far, dist2(b["at"], start)); top = max(top, b["at"].z - b["ground"], b["peak"])
+            now_at[0] = b["at"]
+            c = an25_clip(b["clip"])
+            if not clips or clips[-1] != c: clips.append(c)
+    # (steered at where it is now until she comes within 1 m of it (a walking dog moves off her line), then straight on past it)
+    p = her
+    while travelled < 1600.0 and (met is None or travelled - met < past):
+        yield
+        t = time.time(); dt = min(t - t_last, 0.5); t_last = t
+        step = speed * dt; travelled += step
+        if met is None:
+            tg = now_at[0]; dd = V(tg.x - p.x, tg.y - p.y, 0); n_ = math.hypot(dd.x, dd.y)
+            if n_ < 100.0: met = travelled
+            elif n_ > 1.0: d = V(dd.x / n_, dd.y / n_, 0)
+        p = V(p.x + d.x * step, p.y + d.y * step, 0)
+        G["pawn"].set_actor_location(V(p.x, p.y, start.z + 100.0), False, True)
+        look()
+    t0 = time.time()
+    while time.time() - t0 < 3.0:
+        yield from rwait(0.05); look()
+    sc = next((b["scatters"] for b in animals25() if b["i"] == i), -1)
+    return {"moved_cm": round(far), "rose_cm": round(top), "scatters": sc, "clips": clips, "asked_cm_s": speed}
+
+
+def step_animals25():
+    """the list of 2026-12-07, PR 5: "model several different pigeon variants in blender, then texture them, rig and animate them, then import
+    them into the game", the same for dogs and cats (animals25.py, 969 pigeons,dogs,cats): Brokenspire's square at noon with rd.Animals25 1.
+    Each kind appears with its variants: the square's animals made anew with rd.Animals25Shift 0 to 3, the coats seen by kind against the
+    generator's SquareAnimals25 (every pigeon, dog and cat a Blender one: no stand-in left). The clips play: each animal's clip position read
+    twice, 0.8 s apart, has moved (or its clip changed). The feet on the ground: every pigeon, dog and cat standing, pecking, sniffing or
+    sitting has its feet bones within 4 cm of their rest height over its ground, read ten times over 5 s. The pigeons rise when she runs at
+    them (450 cm/s): it scatters, goes 4 m or more, rises 1 m or more, plays TakeOff then Fly. She runs at the dog: it runs off (Flee).
+    rd.Animals25 0: the stand-ins again (no def). A picture of the pigeons."""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        # (until the town's frame runs: n25a began 23 s after a 270 s load, while the generator had not yet ticked (its cover up for the
+        # whole run, never timed out): no animal stepped, no clip moved, and every reaction "failed")
+        res["world_wait"] = yield from crowd24_world(300.0)
+        if not res["world_wait"].get("ok"): raise RuntimeError(f"the town's frame never ran: {res['world_wait']}")
+        defs = {}
+        for a in g.get_editor_property("square_animals25"):
+            defs.setdefault(AN24_KIND.get(int(a.get_editor_property("kind")), "?"), []).append(str(a.get_editor_property("name")))
+        res["defs"] = defs
+        clutter24_cvar("rd.Animals24", 1); clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.Animals25", 1); clutter24_cvar("rd.Animals25Shift", 0)
+        g.set_town_hour(12.0); g.force_crowd_hour24(12.0)
+        # ---- every coat of each kind, over four makings
+        seen = {}; stand_ins = []; counts = []
+        for sh in range(4):
+            clutter24_cvar("rd.Animals25Shift", sh); g.rebuild_square_life24(); yield from rwait(1.5)
+            A = animals25(); counts.append(len(A))
+            for a in A:
+                if a["kind"] not in ("pigeon", "dog", "cat"): continue
+                if a["def"] == "-": stand_ins.append(a["kind"])
+                else: seen.setdefault(a["kind"], set()).add(a["def"])
+        res["seen"] = {k: sorted(v) for k, v in seen.items()}; res["animals_per_making"] = counts
+        res["stand_ins_left"] = sorted(set(stand_ins))
+        res["coats_missing"] = {k: sorted(set(v) - seen.get(k, set())) for k, v in defs.items() if set(v) - seen.get(k, set())}
+        clutter24_cvar("rd.Animals25Shift", 0); g.rebuild_square_life24(); yield from rwait(2.0)
+        # (she stands in the square: the bodies tick their poses only where they are drawn, and their feet bones are read)
+        sq = place("square")
+        if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
+        # ---- the clips play, the feet on the ground
+        # (a body ticks its clip only where it is drawn (PR 2's OnlyTickPoseWhenRendered): r25 read the cats on the crates and the walking
+        # dog off screen as still. Each kind is read where it is drawn: the animals in view first, then one of each kind not yet seen
+        # playing looked at from 3 m)
+        def clip_moves(only=None):
+            A0 = {a["i"]: a for a in animals25()}
+            yield from rwait(0.8)
+            A1 = {a["i"]: a for a in animals25()}
+            moving, still, undrawn = set(), [], []
+            for i, a in A1.items():
+                if a["def"] == "-" or i not in A0 or (only is not None and i != only): continue
+                if not (a["drawn"] and A0[i]["drawn"]): undrawn.append(i); continue
+                if A0[i]["clip"] != a["clip"] or abs(A0[i]["pos"] - a["pos"]) >= 0.01: moving.add(a["kind"])
+                else: still.append(f"{a['kind']}#{i}:{an25_clip(a['clip'])}")
+            return moving, still, undrawn, A1
+        moving, still, undrawn, A1 = yield from clip_moves()
+        res["clips_playing"] = sorted({f"{a['kind']}:{an25_clip(a['clip'])}" for a in A1.values() if a["def"] != "-"})
+        res["clips_drawn_first"] = sorted(moving)
+        for kind in ("pigeon", "dog", "cat"):
+            if kind in moving: continue
+            for a in [b for b in animals25() if b["kind"] == kind and b["def"] != "-"][:2]:
+                p_ = a["at"]
+                look_at19(V(p_.x - 300.0, p_.y - 60.0, 0), p_, 0.0); stop21(); yield from rwait(1.0)
+                m_, s_, u_, _A = yield from clip_moves(a["i"])
+                if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+                still += s_
+                if u_: res.setdefault("clips_not_drawn", []).append(f"{kind}#{a['i']}")
+                if m_: moving |= m_; break
+        res["clips_seen_moving"] = sorted(moving)
+        res["clips_still"] = still
+        feet_off = []; feet_read = 0; worst = 0.0
+        for _ in range(10):
+            yield from rwait(0.5)
+            for a in animals25():
+                if a["def"] == "-" or a["state"] not in (0, 1) or not a["feet"]: continue
+                feet_read += 1
+                for b, dz in a["feet"].items():
+                    worst = max(worst, abs(dz))
+                    if abs(dz) > 4.0: feet_off.append(f"{a['def']}#{a['i']}:{an25_clip(a['clip'])}:{b}:{dz:.1f}")
+        res["feet"] = {"read": feet_read, "worst_cm": round(worst, 2), "off": feet_off[:12], "off_n": len(feet_off)}
+        # ---- a picture of the pigeons, then she runs at one
+        pigeons = [a for a in animals25() if a["kind"] == "pigeon" and a["def"] != "-"]
+        if pigeons:
+            p0 = pigeons[0]["at"]
+            look_at19(V(p0.x - 420.0, p0.y - 160.0, 0), p0, 0.0); stop21(); yield from rwait(1.0)
+            shot_ = yield from shot_file19("animals25"); res["shot"] = bool(shot_)
+            if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+            res["pigeon_run_at"] = yield from animals25_run_at(pigeons[0], 450.0)
+        dogs = [a for a in animals25() if a["kind"] == "dog" and a["def"] != "-"]
+        if dogs:
+            res["dog_run_at"] = yield from animals25_run_at(dogs[0], 450.0)
+        # ---- the switch: the stand-ins back
+        clutter24_cvar("rd.Animals25", 0); g.rebuild_square_life24(); yield from rwait(1.5)
+        res["off_defs"] = sorted({a["def"] for a in animals25()})
+        pr, dr = res.get("pigeon_run_at", {}), res.get("dog_run_at", {})
+        pc = pr.get("clips", [])
+        conds = {"defs_pigeons_3": len(defs.get("pigeon", [])) >= 3, "defs_dogs_4": len(defs.get("dog", [])) >= 4, "defs_cats_3": len(defs.get("cat", [])) >= 3,
+                 "every_coat_seen": not res["coats_missing"], "no_stand_in": not res["stand_ins_left"],
+                 "clips_play": not still and all(k in moving for k in ("pigeon", "dog", "cat") if defs.get(k)),
+                 "feet_read": feet_read > 0, "feet_on_ground": not feet_off,
+                 "pigeon_scatters": pr.get("scatters", 0) >= 1, "pigeon_flew_4m": pr.get("moved_cm", 0) >= 400, "pigeon_rose_1m": pr.get("rose_cm", 0) >= 100,
+                 "pigeon_takeoff_then_fly": "TakeOff" in pc and "Fly" in pc and pc.index("TakeOff") < pc.index("Fly"),
+                 "dog_flees": dr.get("scatters", 0) >= 1 and "Flee" in dr.get("clips", []),
+                 "off_stand_ins": res["off_defs"] == ["-"]}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Animals25", 1); clutter24_cvar("rd.Animals25Shift", 0)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result("animals25", ok and "error" not in res, **res)
 
 
 SQL24_KEYS = ["on", "bed_vol", "bed_target", "near", "hawks", "hammers", "bells", "carts", "barks", "laughs", "argues", "last_hawk", "hx", "hy", "hz", "stands", "smithy", "dormant", "bx", "by", "bz"]
@@ -17277,6 +17458,7 @@ def step_sound24():
 
 
 STEPS.update({"clutter24": step_clutter24, "clutter24h": step_clutter24h, "animals24": step_animals24, "sound24": step_sound24})
+STEPS.update({"animals25": step_animals25})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 8: things happening
 def sq24():
