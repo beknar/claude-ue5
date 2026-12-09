@@ -10,6 +10,7 @@
 #include "RD/RDCrowd24.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
+#include "RD/RDList25b.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -140,8 +141,9 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	const FVector Mid = PFree.Num() > 0 ? PFree[PFree.Num() / 2] : M.Pos + FVector(100, 0, 0);
 	M.Yaw = RDC24Yaw(Mid - M.Pos) + (Rand01(M, 0x21u) - 0.5f) * 60.f;
 	M.FaceYaw = M.Yaw;
-	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes)
-	USkeletalMeshComponent* B = NewObject<USkeletalMeshComponent>(this);
+	// (the body: a skinned mesh on a single clip, no collision; its parts on its pose; its dyes. The list of 2026-12-07, PR 2: a budgeted body
+	// (RDList25b.cpp), its parts on its bounds)
+	USkeletalMeshComponent* B = RDNewNpcBody25(this);
 	B->SetSkeletalMeshAsset(L.Mesh);
 	B->SetupAttachment(RootComponent);
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -157,7 +159,7 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	for (USkeletalMesh* P : L.Parts)
 	{
 		if (!P) { M.Parts.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(B);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -167,6 +169,7 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 		C->SetLeaderPoseComponent(B);
 		M.Parts.Add(C);
 	}
+	RDSetupNpc25(B, ERDNpc25::Crowd);
 	RestoreLook(M);
 	M.ClipSpeed = FMath::Max(L.WalkClipSpeed, 10.f) * FMath::Max(L.Scale, 0.3f);
 	M.Speed = M.ClipSpeed * FMath::Lerp(0.85f, 1.1f, Rand01(M, 0x22u));
@@ -605,7 +608,9 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 		if (!C) return;
 		C->SetForcedLOD(Forced);
 		C->SetComponentTickEnabled(bTick);
-		if (bOwnAnim) { C->bPauseAnims = !bTick; C->SetComponentTickInterval(Rate); }
+		// (the list of 2026-12-07, PR 2: a body the budget drives keeps no tick interval of its own: the allocator slows it by its distance
+		// (RDList25b.cpp), and an interval under it would lose the time of the frames it was queued for)
+		if (bOwnAnim) { C->bPauseAnims = !bTick; C->SetComponentTickInterval(RDNpcBudgeted25(C) ? 0.f : Rate); }
 	};
 	Set(M.Body, true);
 	for (USkeletalMeshComponent* P : M.Parts) Set(P, false);

@@ -505,7 +505,8 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 	F.Id = FigsMade++; F.Def = Def; F.Tag = Tag; F.Pos = Ground(At); F.Yaw = Yaw; F.FaceYaw = Yaw;
 	F.MeshZ = D.MeshZ; F.MeshYaw = D.MeshYaw; F.Scale = D.Scale; F.ClipSpeed = FMath::Max(D.WalkClipSpeed, 10.f) * FMath::Max(D.Scale, 0.3f);
 	F.Speed = F.ClipSpeed;
-	USkeletalMeshComponent* B = NewObject<USkeletalMeshComponent>(this);
+	// (the list of 2026-12-07, PR 2: a budgeted body (RDList25b.cpp), never skipped: its clip times place what it holds)
+	USkeletalMeshComponent* B = RDNewNpcBody25(this);
 	B->SetSkeletalMeshAsset(D.Mesh);
 	B->SetupAttachment(RootComponent);
 	B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -521,7 +522,7 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 	for (USkeletalMesh* P : D.Parts)
 	{
 		if (!P) { F.Parts.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(B);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -530,6 +531,7 @@ int32 ARDSquare24::MakeFig(int32 Def, FName Tag, const FVector& At, float Yaw)
 		C->SetLeaderPoseComponent(B);
 		F.Parts.Add(C);
 	}
+	RDSetupNpc25(B, ERDNpc25::Fig);
 	FigLook(F);
 	const int32 I = Figs.Add(F);
 	SetFigClip(Figs[I], TEXT("Idle"));
