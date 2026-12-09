@@ -19296,7 +19296,7 @@ def wander25_core(res, heaven):
         h = hit_of24(V(a.x, a.y, a.z + 60.0), V(a.x, a.y, a.z - 300.0))
         why = str(g.wander_point_why25(a, 10.0))
         if not h or abs(h[3].z - a.z) > 40.0 or why != "":
-            off.append({"id": m["id"], "at": [round(a.x), round(a.y), round(a.z)], "ground": round(h[3].z) if h else None, "why": why})
+            off.append({"id": m["id"], "at": [round(a.x), round(a.y), round(a.z)], "ground": round(h[3].z) if h else None, "why": why, "hit": (str(h[1].get_name()) if h and h[1] else None), "hit_comp": (str(h[0].get_name()) if h and h[0] else None), "hit_dist": (round(h[2]) if h else None), "solid_here": str(g.wander_point_why25(a, 30.0))})
         try:
             sh = unreal.SystemLibrary.sphere_trace_single_for_objects(G["w"], V(a.x, a.y, a.z + 100.0), V(a.x, a.y, a.z + 101.0), 22.0, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1],
                                                                        False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)

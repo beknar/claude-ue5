@@ -751,6 +751,11 @@ public:
 	void WanderCache25() const;
 	/** the key WanderCache25 is made for (the things it reads, counted) */
 	uint32 WanderKey25() const;
+	/** what stands there, measured: a 50 cm cell of the ground under a body at P (radius R) is solid when anything static of the world is
+	 *  in it from 50 to 170 cm over the town's ground (a raised platform, a bench, a bin, a post, an awning low over the pavement); each cell
+	 *  asked once while WanderKey25 holds */
+	bool WanderSolid25(const FVector& P, float R) const;
+	mutable TMap<int64, uint8> WanderSolidCells25; mutable uint32 WanderSolidKey25 = 0;
 
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp): the squares' places of work (laid in play after the furnishing, off the plan's streams)
 	/** why a point is no ground for a place of work within R cm ("" it is): off the town (or, bSquare, off the square), an unwalkable or blocked

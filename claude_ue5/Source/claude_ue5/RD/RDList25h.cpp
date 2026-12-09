@@ -216,7 +216,37 @@ FString ARDSection::WanderWhy25(const FVector& P, float R, bool bPave) const
 		default: break;
 		}
 	}
+	// (what the town's records do not hold, measured: z25a's wanderer in Heaven stood where a trace down from 60 cm over its feet began
+	// inside something, on a point the records called pavement)
+	if (WanderSolid25(P, R)) return TEXT("something solid (measured)");
 	return FString();
+}
+
+bool ARDSection::WanderSolid25(const FVector& P, float R) const
+{
+	const UWorld* W = GetWorld();
+	if (!W) return false;
+	const uint32 Key = WanderKey25();
+	if (Key != WanderSolidKey25) { WanderSolidKey25 = Key; WanderSolidCells25.Reset(); }
+	constexpr float Cell = 50.f;
+	const int32 X0 = FMath::FloorToInt((P.X - R) / Cell), X1 = FMath::FloorToInt((P.X + R) / Cell);
+	const int32 Y0 = FMath::FloorToInt((P.Y - R) / Cell), Y1 = FMath::FloorToInt((P.Y + R) / Cell);
+	for (int32 X = X0; X <= X1; ++X)
+		for (int32 Y = Y0; Y <= Y1; ++Y)
+		{
+			const int64 K = ((int64)X << 32) ^ (int64)(uint32)Y;
+			if (const uint8* C = WanderSolidCells25.Find(K)) { if (*C) return true; continue; }
+			// (a box over the cell from 50 cm (over kerbs and steps of the pavement) to 170 cm over the town's ground; the world's static
+			// things only: the crowd's capsules, the townsfolk and her are not in the way of a lane)
+			const FVector2D Cc((X + 0.5f) * Cell, (Y + 0.5f) * Cell);
+			const FVector Mid(Cc.X, Cc.Y, CrowdGroundZ24(Cc) + 110.f);
+			FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
+			FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDL25hSolid), false);
+			const bool bSolid = W->OverlapAnyTestByObjectType(Mid, FQuat::Identity, Op, FCollisionShape::MakeBox(FVector(Cell * 0.5f, Cell * 0.5f, 60.f)), Qp);
+			WanderSolidCells25.Add(K, bSolid ? 1 : 0);
+			if (bSolid) return true;
+		}
+	return false;
 }
 
 bool ARDSection::WanderSegFree25(const FVector& A, const FVector& B, float R, bool bPave) const
