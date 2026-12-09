@@ -16233,13 +16233,14 @@ def step_racks25():
     its slot names, and the instance standing at a rack's place that mesh; every rack's front toward an aisle tile it borders and that tile
     walkable (list 24's check); the lights blink: one rack of each of four designs pictured three times 0.5 s apart from its aisle (the exposure
     held), the share of the rack's pixels that changed by 20 or more, over three times the same rack's from the same place with the lights'
-    material dark (MI_RackLed25's Strength 0: the change is the lights'; the floor's beside it recorded). Then the tower: its datacentres' racks every
+    material dark (a dynamic instance of each racks25 component's LED slot with Strength 0; the control must darken the rack: its mean lower
+    and 0.1 % of its pixels 20 or more darker; the floor's beside it recorded). Then the tower: its datacentres' racks every
     design, each facing its aisle. A failed list names each check that did not hold"""
     g = G["gen"]; res = {}; failed = []; quiet(True)
     J = racks25_json(); slots = J["slots"]; designs = sorted(J["designs"])
     res["designs"] = designs; res["slots"] = slots
     mi_path = "/Game/RandomDungeon/Heaven/Racks25/MI_RackLed25"
-    strength_was = None
+    strength_was = None; dark_was = []
     try:
         # ---- the switch back: rd.Racks25 0
         S = yield from rebuilt24({"rd.Racks25": 0}); g = G["gen"]
@@ -16299,9 +16300,26 @@ def step_racks25():
         mi = unreal.load_asset(mi_path)
         if not mi: failed.append(f"blink: no {mi_path}")
 
-        def set_strength(v):
-            unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, "Strength", v)
-            unreal.MaterialEditingLibrary.update_material_instance(mi)
+        # (F25a: MI_RackLed25's Strength set to 0 in the editor did not reach the drawn racks in play: the dark pictures blinked as much
+        # as the lit ones and the rack's mean fell only 7.3 to 6.9. The lights are put out on the drawn components themselves: a dynamic
+        # instance of the LED slot with Strength 0 on every racks25 component of the section, the slot's own material put back after;
+        # the asset is not touched)
+        def leds_dark(on):
+            if on:
+                for c in S.get_components_by_class(unreal.InstancedStaticMeshComponent):
+                    m = c.get_editor_property("static_mesh")
+                    if not m or not m.get_name().startswith("SM_ServerRack25_"): continue
+                    idx = c.get_material_index("Rack25_LED")
+                    if idx < 0: continue
+                    m0 = c.get_material(idx)
+                    mid = c.create_dynamic_material_instance(idx, m0 or mi)
+                    if mid:
+                        mid.set_scalar_parameter_value("Strength", 0.0); dark_was.append((c, idx, m0))
+            else:
+                while dark_was:
+                    c, idx, m0 = dark_was.pop()
+                    try: c.set_material(idx, m0)
+                    except Exception: pass
 
         def shots(tag, bx, fl):
             ps = []
@@ -16312,14 +16330,15 @@ def step_racks25():
             As = [png_box_lumas24(x, bx) for x in ps]; Fs = [png_box_lumas24(x, fl) for x in ps]
             ch = max(changed(As[u], As[w]) for u in range(3) for w in range(u + 1, 3))
             chf = max(changed(Fs[u], Fs[w]) for u in range(3) for w in range(u + 1, 3))
-            return {"rack_changed": round(ch, 5), "floor_changed": round(chf, 5), "rack_mean": round(sum(As[0]) / max(len(As[0]), 1), 1)}
+            return {"rack_changed": round(ch, 5), "floor_changed": round(chf, 5), "rack_mean": round(sum(As[0]) / max(len(As[0]), 1), 2),
+                    "_A": As}
 
         def three(r, tag):
             # (r25a: each picture set her down again through rack_view24, and the view settled anew each time. She is set down once, the
             # view left 2 s to settle, then three pictures 0.5 s apart from the same place.
             # R25a: from one place the floor beside the rack still changed in 7 % of its pixels at 5 frames a second (the floor's lit
             # reflections and passers-by, not the rack), and ServerB's 0.50 % against its floor's 0.42 % failed though its lights blinked.
-            # The reference is the same rack from the same place with its lights dark (MI_RackLed25's Strength 0): only the lights differ)
+            # The reference is the same rack from the same place with its lights dark (leds_dark): only the lights differ)
             p0, bx, fl = yield from rack_view24(r, f"{tag}_a")
             if not (p0 and bx and fl): return None
             # (the rack's front, larger than list 24's box: its lights are small and many)
@@ -16327,23 +16346,27 @@ def step_racks25():
             bx = screen_box24(V(r["at"].x + f.x * 62.0, r["at"].y + f.y * 62.0, r["at"].z + 125.0), 45.0, 105.0, yaw) or bx
             yield from rwait(2.0)
             lit = yield from shots(tag, bx, fl)
-            set_strength(0.0)
+            leds_dark(True); dark_n = len(dark_was)
             yield from rwait(1.5)
             dark = yield from shots(f"{tag}_dark", bx, fl)
-            set_strength(strength_was)
+            leds_dark(False)
             yield from rwait(0.5)
             if not (lit and dark): return None
-            return {**lit, "dark": dark}
+            # (the lights went out: the share of the rack's pixels 20 or more darker lit -> dark, and its mean lower)
+            La, Da = lit.pop("_A"), dark.pop("_A")
+            went = sum(1 for x, y in zip(La[0], Da[0]) if x - y >= 20) / max(len(La[0]), 1)
+            return {**lit, "dark": {**dark, "components": dark_n, "went_dark": round(went, 5)}}
         blink = []
         if mi:
-            strength_was = unreal.MaterialEditingLibrary.get_material_instance_scalar_parameter_value(mi, "Strength")
             for d in ("ServerA", "Network", "Storage", "ServerB"):
                 if d not in by: continue
                 r = by[d][len(by[d]) // 2]
                 b = yield from three(r, f"rk25_{d}")
                 if b: blink.append({"design": d, **b})
-            set_strength(strength_was); strength_was = None
         res["blink"] = blink
+        not_dark = [x["design"] for x in blink if not (x["dark"]["components"] and x["dark"]["rack_mean"] < x["rack_mean"]
+                                                         and x["dark"]["went_dark"] >= 0.001)]
+        if not_dark: failed.append(f"blink: the dark control did not put the lights out on {not_dark}")
         n_ok = sum(1 for x in blink if x["rack_changed"] >= 0.001 and x["rack_changed"] > 3 * x["dark"]["rack_changed"])
         if n_ok < 3: failed.append(f"blink: {n_ok} designs of {len(blink)} changed (0.1 % or more, over three times the same rack's change with its lights dark)")
         unreal.SystemLibrary.execute_console_command(G["w"], f"r.EyeAdaptationQuality {ea_was}")
@@ -16369,6 +16392,10 @@ def step_racks25():
     finally:
         try: G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
+        while dark_was:
+            c_, i_, m_ = dark_was.pop()
+            try: c_.set_material(i_, m_)
+            except Exception: pass
         if strength_was is not None:
             mi = unreal.load_asset(mi_path)
             if mi:
