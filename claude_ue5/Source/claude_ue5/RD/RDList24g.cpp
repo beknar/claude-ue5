@@ -694,6 +694,11 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (L.X > -C.HalfL && L.X < C.Front + 300.f && FMath::Abs(L.Y) < HalfW + 60.f) Why = TEXT("her");
 	}
 	// ---- the crowd: off its way (moved aside and held there while it passes), but a led horse or a trolley it waits for
+	// (the list of 2026-12-07, PR 3 after G25b: a cart held still for rd.CartStall25 s holds nobody at its way's edge: the doomsayer's ring
+	// across a held cart's way stood empty for 70 s, its six sent members re-held 0.6 s every frame while the cart never came. The push
+	// below still moves anyone off its way once it goes on)
+	const float Stall25 = RDCartStallS25();
+	const bool bStalled25 = Stall25 >= 0.f && C.HeldSince >= 0.f && Now - C.HeldSince > Stall25;
 	for (FRDCrowdMember24& M : Members)
 	{
 		if (M.Fade < 0.05f) continue;
@@ -701,7 +706,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (L.X < -C.HalfL - 120.f || L.X > C.Front + 380.f) continue;
 		const float Ay = FMath::Abs(L.Y);
 		// (near its way and walking onto it: it stands until the cart is by; one walking beside the way or away from it goes on)
-		if (Ay < HalfW + 150.f)
+		if (Ay < HalfW + 150.f && !bStalled25)
 		{
 			bool bInto = Ay < HalfW + 90.f;
 			if (!bInto && M.State == 0 && M.Line.IsValidIndex(M.Seg + 1)) bInto = FMath::Abs(Local(M.Line[M.Seg + 1]).Y) < Ay - 5.f;

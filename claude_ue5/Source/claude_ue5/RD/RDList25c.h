@@ -103,3 +103,5 @@ bool RDSigFolkOn25();
 /** rd.ForgeShadow25: the forge lights' shadows by the distance rule alone (RDList16d.cpp), list 23's pass only turning a taken one off (1),
  *  or both passes as before (0) */
 bool RDForgeShadow25On();
+/** rd.CartStall25: seconds a square's cart may stand held before it holds nobody at its way's edge; -1 off (list 24's rule) */
+float RDCartStallS25();

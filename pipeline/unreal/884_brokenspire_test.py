@@ -17306,6 +17306,8 @@ def doom24_ring(g, t):
                                         "beyond_30m", "stale", "since_call_s", "x", "y", "crowd_dormant", "members"), q[1:]))
             elif k in ("member", "near"):
                 out.setdefault(k, []).append("|".join(q[1:]))
+            elif k == "cart":          # (id|why held|held s (-1 moving)|along|length|cm from the ring's middle)
+                out.setdefault(k, []).append("|".join(q[1:]))
             elif k in ("sig", "sigsquare"):
                 out[k] = dict(zip(("mode", "interval", "dist", "steps_or_ticking"), q[1:]))
     except Exception as e_:

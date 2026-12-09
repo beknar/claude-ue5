@@ -70,6 +70,7 @@ namespace
 	TAutoConsoleVariable<float> CVarRDSigBeat25(TEXT("rd.SigBeat25"), 2.f, TEXT("Seconds between the heartbeats of a townsperson or square actor whose tick is off (their day goes on)"));
 	TAutoConsoleVariable<int32> CVarRDForgeShadow25(TEXT("rd.ForgeShadow25"), 1, TEXT("The forge lights' shadows by the town's distance rule alone, list 23's pass only turning a taken light off (1), or both passes setting them as before (0)"));
 	TAutoConsoleVariable<float> CVarRDSigCatch25(TEXT("rd.SigCatch25"), 30.f, TEXT("The most time (s) a townsperson's steps make up at once"));
+	TAutoConsoleVariable<float> CVarRDCartStall25(TEXT("rd.CartStall25"), 3.f, TEXT("Seconds a square's cart may stand held before the crowd at its way's edge stops waiting for it (G25b: a held cart froze the doomsayer's ring for 70 s); -1 waits for ever (list 24's rule)"));
 	TAutoConsoleVariable<int32> CVarRDRingStale25(TEXT("rd.RingStale25"), 1, TEXT("A ring's member sent and not standing in it 3 s past its ring's end is let go, its place free for another (1), or kept on its way (0)"));
 
 	const FName RDL25cKindNames[7] = { TEXT("Folk25"), TEXT("Crowd25"), TEXT("Square25"), TEXT("SquareLife25"), TEXT("Horse25"), TEXT("Monster25"), TEXT("Car25") };
@@ -311,6 +312,7 @@ void RDPoolAdopt25(AActor* Owner)
 }
 
 bool RDForgeShadow25On() { return CVarRDForgeShadow25.GetValueOnGameThread() != 0; }
+float RDCartStallS25() { const float S = CVarRDCartStall25.GetValueOnGameThread(); return S < 0.f ? -1.f : S; }
 
 bool RDSigFolkOn25()
 {
@@ -1031,6 +1033,12 @@ TArray<FString> ARDCrowd24::RingLines25(int32 Tag) const
 		const FRDCrowdMember24& M = Members[Near[K].Value];
 		Out.Add(FString::Printf(TEXT("near|%d|%.0f|%d|%d|%d|%d|%.2f|%d|%.1f"), M.Id, Near[K].Key, (int32)M.Kind, M.Ring, (int32)M.State, (int32)M.FadeDir, M.Fade, (int32)M.Goal, FMath::Max(M.AsideUntil - Now, 0.f)));
 	}
+	// (the carts under way: why each is held and since when, how far along, how far from the ring's middle (G25b: the ring's members were held
+	// 0.6 s every frame by a cart's way for 70 s))
+	for (const FRDShopCart24& C : Carts24)
+		if (!C.bDone)
+			Out.Add(FString::Printf(TEXT("cart|%d|%s|%.1f|%.0f|%.0f|%.0f"), C.Id, C.Why.IsEmpty() ? TEXT("-") : *C.Why, C.HeldSince >= 0.f ? Now - C.HeldSince : -1.f,
+				C.S, C.Len, FVector::Dist2D(C.Pos, Rd.At)));
 	return Out;
 }
 
