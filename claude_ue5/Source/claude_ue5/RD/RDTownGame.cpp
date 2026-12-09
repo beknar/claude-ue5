@@ -28,6 +28,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDTownGame, Log, All);
 
@@ -204,6 +205,7 @@ FString ARDTownsfolk::NextLine()
 
 void ARDTownsfolk::Tick(float Dt)
 {
+	RD_SYS25(Townsfolk);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	Super::Tick(Dt);
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (the list of 2026-12-03: a village's militiaman fights what comes near its gate (RDList22f.cpp); dead, it is TickWild14's)
@@ -260,6 +262,8 @@ void ARDTownsfolk::Tick(float Dt)
 	if (bPave22) { TickPave22(Dt, Now); return; }
 	// (the list of 2026-12-05, PR 9: a square's worker with no home walks off at dusk and comes back in the morning (RDList24i.cpp))
 	if (bWork24Homeless && TickWork24Day(Now, Dt)) return;
+	// (the list of 2026-12-07, PR 9: no bed for it in Heaven: faded away at night (RDList25g.cpp))
+	if (bFade25 && TickFade25(Now, Dt)) return;
 	// (its day: home at evening, asleep at night; asleep, it stands where it is, or keeps its seat)
 	TickDay(Now);
 	// (the list of 2026-11-10: asleep, in its bed, lying, on its Sleep clip; awake, out of it where it stood before)
@@ -1042,6 +1046,7 @@ void ARDDungeonGenerator::RebuildTown(int32 Seed)
 // ================================================================================================ every frame
 void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 {
+	RD_SYS25(TownTick);
 	if (bTown) { TickTownLod16(Dt); TickBuilding17(Dt); if (Windows18On()) TickBoards18(GetSection(FIntPoint::ZeroValue)); else { SyncWindowModes18(); TickPanes17(Dt); } TickTownInteriors16(Dt); TickDayNight(Dt); TickTownLights(Dt); TickTownLife(Dt); TickTownSatellite(Dt); TickSky7(Dt, PC); if (PC && PC->GetPawn()) { TickWildLife(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) TickWildEncounters(Dt, PC->GetPawn()->GetActorLocation()); TickHorse(Dt); TickWild10(Dt, PC->GetPawn()->GetActorLocation()); TickWild11(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) { TickWildSites12(Dt, PC->GetPawn()->GetActorLocation()); TickWildQuests12(Dt, PC->GetPawn()->GetActorLocation()); TickWildRuins12(Dt, PC->GetPawn()->GetActorLocation()); TickWildScenery13(Dt, PC->GetPawn()->GetActorLocation()); } } }
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) return;
@@ -1126,10 +1131,20 @@ void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 	if (bTown && bTownPlaced)
 		if (URDGameInstance* GI = URDGameInstance::Of(this); GI && !(GI->TownGoTown.IsEmpty() && GI->TownGoMark.IsEmpty()))
 		{
-			if (!GI->TownGoTown.IsEmpty() && IsWildReady())
+			// (the list of 2026-12-07, PR 8: "rd.GoTo brokenspire from inside a tower puts her on the pavement next to that tower": back from a
+			// dungeon of the town (the tower), her way back is a pending load (GI->ReturnAt, put by TickWildLoad once the wilds are ready); travelled
+			// before it, the load put her back before the tower's door after. The travel waits for it, and rd.GoTo's is forced as its wild way is)
+			extern bool RDGoTo25On();
+			if (!GI->TownGoTown.IsEmpty() && IsWildReady() && !(RDGoTo25On() && GI->bLoadPending))
 			{
-				if (WildTravelToTown(GI->TownGoTown)) { GI->TownGoMark = GI->TownGoTown.Replace(TEXT(" "), TEXT("")).ToLower(); UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN -RDTownGo: out to %s"), *GI->TownGoTown); }
+				const bool bForce25 = RDGoTo25On() && GI->bTownGoForced25;
+				if (bForce25) bTravelForced = true;
+				const bool bOk25 = WildTravelToTown(GI->TownGoTown);
+				if (bForce25) bTravelForced = false;
+				if (bOk25) { GI->TownGoMark = GI->TownGoTown.Replace(TEXT(" "), TEXT("")).ToLower(); UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN -RDTownGo: out to %s"), *GI->TownGoTown); }
 				else UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN -RDTownGo=town:%s refused: %s"), *GI->TownGoTown, *WildTravelRefusal);
+				if (GI->bTownGoForced25) GI->GoTo25 = FString::Printf(TEXT("%s|%s|%s"), *GI->TownGoTown, bOk25 ? TEXT("travelled") : TEXT("refused"), bOk25 ? TEXT("-") : *WildTravelRefusal);
+				GI->bTownGoForced25 = false;
 				GI->TownGoTown.Reset();
 			}
 			const ARDSection* Here = GI->TownGoMark.IsEmpty() ? nullptr : GetSection(FIntPoint::ZeroValue);
@@ -1199,6 +1214,7 @@ void ARDDungeonGenerator::TickTownLights(float Dt)
 	if (!S || S->TownBlds.Num() == 0) return;
 	if (S->IsBuilding()) return;          // (the list of 2026-11-22, PR #113's review: a wilderness city's lights gathered while it was built missed most)
 	TownLightsT -= Dt;
+	if (DoorLitChanged25()) TownLightsT = 0.f;          // (the list of 2026-12-07: a door opened near her lights its building at once: RDList25i.cpp)
 	if (TownLightsFor.Get() == S && TownLightsT > 0.f) return;
 	TownLightsT = 1.f;
 	if (TownLightsFor.Get() != S)
@@ -1245,7 +1261,8 @@ void ARDDungeonGenerator::TickTownLights(float Dt)
 	for (auto& KV : TownBldLights)
 	{
 		const FIntPoint* Pp = People.Find(KV.Key);
-		const bool bLit = !bDayNight || (Pp && Pp->X > 0) || KV.Key == HerBld19;
+		// (the list of 2026-12-07: "when opening the door to the chapel, it is dark inside": a building whose door she has open is lit as hers is)
+		const bool bLit = !bDayNight || (Pp && Pp->X > 0) || KV.Key == HerBld19 || DoorLit25.Contains(KV.Key);
 		if (const bool* Was = TownBldLit.Find(KV.Key); Was && *Was == bLit) continue;
 		TownBldLit.Add(KV.Key, bLit);
 		for (const TWeakObjectPtr<USceneComponent>& W : KV.Value)

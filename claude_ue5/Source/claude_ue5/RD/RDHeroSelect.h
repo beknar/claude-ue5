@@ -108,7 +108,37 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|Heroes") int32 AutoplayChoice = 2;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Heroes") bool ConfirmAutoplay();
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") FString GetAutoplayLabel() const;
-	void StepAutoplayLength(int32 Delta) { if (AutoplayLengths.Num() > 0) AutoplayChoice = (AutoplayChoice + Delta + AutoplayLengths.Num()) % AutoplayLengths.Num(); }
+	void StepAutoplayLength(int32 Delta) { if (AutoplayLengths.Num() > 0) { AutoplayChoice = (AutoplayChoice + Delta + AutoplayLengths.Num()) % AutoplayLengths.Num(); PlayMenuSound25(false); } }
+	/** the list of 2026-12-07, PR 12 (RDHeroMenu20.cpp): "switching from option to option should have some kind of sound. there should also be
+	 *  some kind of music playing". A short click each time the selection moves (another hero, the autoplay's length, the Menu's cursor, page or
+	 *  a line's value), once a move: the keys are read as just pressed and the stick repeats every 0.35 s, so a held key clicks once; never two
+	 *  within MenuSoundGap seconds (a slider dragged). A confirm on START and on the Menu opened. Both at their volume times the saved overall and
+	 *  action volumes (the Menu's sliders move them as they play). Set by pipeline/unreal/968 menu. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heroes") TObjectPtr<class USoundBase> MenuMoveSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heroes") TObjectPtr<class USoundBase> MenuConfirmSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heroes") float MenuSoundVolume = 0.6f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heroes") float MenuSoundGap = 0.08f;
+	/** START: the music fades out over these seconds, and the level opens after them (0: at once, as before) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Heroes") float MenuMusicFadeOut = 0.8f;
+	/** tests: the selection's moves seen, the clicks and confirms played (a sound started), the last "<kind>|<sound>|<volume>" */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Heroes") int32 MenuMoves25 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Heroes") int32 MenuMovesPlayed25 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Heroes") int32 MenuConfirmsPlayed25 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Heroes") FString LastMenuSound25;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") bool IsMenuSoundPlaying25() const;
+	/** the music faded out over Seconds (START does it); StartMenuMusic25 starts it again (BeginPlay's, faded in) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Heroes") void FadeMenuMusic25(float Seconds);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Heroes") void StartMenuMusic25();
+	/** "<playing>|<sound>|<volume multiplier>|<looping>|<fading out>" (tests) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Heroes") FString GetMenuMusic25() const;
+	void PlayMenuSound25(bool bConfirm);
+	void TickMenuSound25(bool bMenuOpenNow);
+	float MenuVolume25(int32 Category) const;
+	FString Menu20State25;
+	bool bMenu20Was25 = false, bLeaving25 = false, bMusicFading25 = false;
+	double MenuSoundAt25 = -100.0;
+	TWeakObjectPtr<class UAudioComponent> MenuSoundComp25;
+	FTimerHandle LeaveTimer25;
 	/** tests: QUIT only says what it would do */
 	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|Heroes") bool bQuitDryRun = false;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Heroes") int32 QuitsAsked = 0;

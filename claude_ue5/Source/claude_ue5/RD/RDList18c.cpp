@@ -77,6 +77,7 @@ bool ARDSection::LayStall18(const FTownSpot& Sp)
 	const FRDStallDesign18& Ds = Generator->StallDesigns18[*D];
 	const FTransform St(FRotator(0, Sp.Yaw, 0), Sp.At);
 	for (int32 K = 0; K < Ds.Parts.Num(); ++K) AddPiece(Ds.Parts[K], (Ds.PartXf.IsValidIndex(K) ? Ds.PartXf[K] : FTransform::Identity) * St);
+	if (Generator->TownPlan == 5) KioskSign25(Sp, Ds);          // (the list of 2026-12-07, PR 9: a board of what it sells behind it; RDList25g.cpp)
 	// (the list of 2026-12-01, PR 7: the fishmonger's stand shows its goods: boxes of fish, buckets, a trap beside it (954 sea's
 	// SeaStallShow21, <piece>|x|y|z|yaw in the stand's frame))
 	if (Sp.Bld >= 0 && Generator->IsSeaStall21(Sp.Bld & 15))

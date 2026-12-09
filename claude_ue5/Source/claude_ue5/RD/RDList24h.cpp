@@ -43,6 +43,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "HAL/IConsoleManager.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList24h, Log, All);
 
@@ -111,6 +112,7 @@ void ARDSection::ClearEvent24()
 // ================================================================================================ the generator's side
 void ARDDungeonGenerator::TickSquare24(float Dt)
 {
+	RD_SYS25(SquareGen);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	const bool bWant = RDEvents24On() && bTown && S && !S->IsBuilding() && S->TownSquare.Area() > 0 && GetWorld();
 	if (Square24 && (!bWant || Square24->Section.Get() != S))
@@ -763,6 +765,7 @@ void ARDSquare24::TickFig(FRDSqFig24& F, float Dt)
 // ------------------------------------------------------------------------------------------------ a frame
 void ARDSquare24::Tick(float Dt)
 {
+	RD_SYS25(SquareActor);
 	Super::Tick(Dt);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;

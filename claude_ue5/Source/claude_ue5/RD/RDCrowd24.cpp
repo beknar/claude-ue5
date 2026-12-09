@@ -25,6 +25,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "RD/RDList25a.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
 
 namespace
@@ -115,6 +116,11 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 	int32 Li = 0;
 	for (int32 K = 0; K < Looks.Num(); ++K) { Pick -= Weights[K]; if (Pick <= 0.f) { Li = K; break; } Li = K; }
 	M.Look = G->CrowdLooks24.IsValidIndex(ForceLook) ? ForceLook : Looks[Li];
+	// (the list of 2026-12-07: a look cut at its neck that found no head (RDList25i.cpp's FixHeads25) is passed for the next of the city's)
+	// (asked for by a passer, a child or a test too: none of them is drawn without a head)
+	if (G->IsHeadlessLook25(M.Look))
+		for (int32 K = 1; K <= Looks.Num(); ++K) if (!G->IsHeadlessLook25(Looks[(Li + K) % Looks.Num()])) { M.Look = Looks[(Li + K) % Looks.Num()]; break; }
+	if (G->IsHeadlessLook25(M.Look)) { ++Made; return -1; }
 	const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
 	if (!L.Mesh) { ++Made; return -1; }
 	// (where: a road's mouth at the edge (the morning), a free tile (a load by day); never within 80 cm of another; PR 7: where asked)
@@ -418,6 +424,7 @@ void ARDCrowd24::Arrive(FRDCrowdMember24& M, float Now)
 // ------------------------------------------------------------------------------------------------ a frame
 void ARDCrowd24::Step(float Dt)
 {
+	RD_SYS25(CrowdStep);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	++Steps;
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || !GetWorld()) return;
@@ -477,6 +484,7 @@ void ARDCrowd24::Step(float Dt)
 // ------------------------------------------------------------------------------------------------ the decisions (five times a second)
 void ARDCrowd24::Pass(float Now)
 {
+	RD_SYS25(CrowdPass);
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
 	++Passes;
@@ -617,6 +625,7 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 
 void ARDCrowd24::BandPass(float Now)
 {
+	RD_SYS25(CrowdBand);
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!G || !S || !PC || !PC->PlayerCameraManager) return;

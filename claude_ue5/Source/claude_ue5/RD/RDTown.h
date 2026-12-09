@@ -259,6 +259,14 @@ public:
 	bool TickNight23(float Now);
 	// ---- PR 11 end
 
+	// ---- the list of 2026-12-07, PR 9 (RDList25g.cpp, rd.HotelSleep25): no bed for it in Heaven (a keeper or vendor with no free bed or no Sleep
+	// clip, one of the hotel's with no free guest room's bed): it fades away where it stands at 21:00 and comes back faded in at its post at half
+	// past six, its work shut meanwhile; 0 here, 2 fading out, 3 gone, 4 fading in; the nights it faded (tests)
+	bool bFade25 = false;
+	int32 Fade25State = 0, Fades25 = 0;
+	bool TickFade25(float Now, float Dt);
+	// ---- PR 9 end
+
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): a worker of the square (a washerwoman, a butcher, a baker's boy...)
 	/** one of the square's workers; one with no home (a beggar, or none to give) walks off the square at dusk and fades, and comes back faded
 	 *  in at the morning */

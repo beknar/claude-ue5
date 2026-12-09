@@ -201,7 +201,9 @@ bool ARDDungeonGenerator::ConsoleGoTo(const FString& City)
 	}
 	if (bTownLink && !bTown)
 	{
-		if (URDGameInstance* GI = URDGameInstance::Of(this)) GI->TownGoTown = City;
+		// (the list of 2026-12-07, PR 8: the way back from the tower level its own (ReturnToTown, before the tower's door), then the trip taken
+		// once that way is done (RDTownGame.cpp's TownGoTown waits for the pending load), forced as the wild way is)
+		if (URDGameInstance* GI = URDGameInstance::Of(this)) { GI->TownGoTown = City; GI->bTownGoForced25 = true; GI->GoTo25 = FString::Printf(TEXT("%s|back|%s"), *City, bTower24 ? TEXT("tower") : *DungeonKey); }
 		const bool bOk = ReturnToTown();
 		UE_LOG(LogRDConsoleCmds, Display, TEXT("rd.GoTo %s: %s"), *City, bOk ? TEXT("back to Brokenspire first") : TEXT("the way back refused it"));
 		return bOk;
