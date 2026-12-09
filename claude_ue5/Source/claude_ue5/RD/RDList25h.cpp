@@ -670,6 +670,23 @@ int32 ARDCrowd24::WanderSpawn25(int32 Way, float Now, bool bAnywhere)
 		else if (Rand01(M, 0x25C3u) < 0.5f) bTrip = WanderOut25(M, At, false);
 		else bTrip = WanderBack25(M, At);
 		if (!bTrip) { RemoveMember(Ix); continue; }
+		// (nor where it would step into her sight at once: the points of its way within its next 3 m out of her sight too. B25a: one made
+		// behind an edge of the square's things walked into her view before the next reading, 0.2 s later)
+		{
+			bool bSoon = false;
+			float Left = 300.f; FVector A = M.Pos;
+			for (int32 K = 1; K < M.Line.Num() && Left > 0.f && !bSoon; ++K)
+			{
+				const float SegL = FVector::Dist2D(A, M.Line[K]);
+				for (float Dd = 75.f; Dd <= FMath::Min(SegL, Left) + 1.f && !bSoon; Dd += 75.f)
+				{
+					const FVector Q = FMath::Lerp(A, M.Line[K], FMath::Min(Dd / FMath::Max(SegL, 1.f), 1.f));
+					bSoon = WanderSeen25(FVector(Q.X, Q.Y, S->CrowdGroundZ24(FVector2D(Q))), WanderHeight25(M));
+				}
+				Left -= SegL; A = M.Line[K];
+			}
+			if (bSoon) { RemoveMember(Ix); continue; }
+		}
 		if (M.Line.Num() >= 2) { M.Yaw = RDL25hYaw(M.Line[1] - M.Line[0]); M.FaceYaw = M.Yaw; }
 		PlaceBody(M);
 		++WanderAppeared25;

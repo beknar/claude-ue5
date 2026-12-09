@@ -19230,7 +19230,8 @@ def wander25_watch(sec, churn, label):
     between Medium and Low every 8 s (a coming and going by day). The members on screen counted, so the watch could have failed"""
     g = G["gen"]; n0 = wander25_state().get("events", 0)
     _, prev = wander25_lines(); t0 = time.time(); flip = 0; next_flip = t0 + 8.0
-    out = {"events": {}, "in_seen": [], "out_seen": [], "diff_in_seen": [], "diff_out_seen": [], "on_screen_max": 0, "readings": 0}
+    out = {"events": {}, "in_seen": [], "out_seen": [], "diff_in_seen": [], "diff_out_seen": [], "on_screen_max": 0, "readings": 0, "walked_into_view": []}
+    logged_in = set()
     while time.time() - t0 < sec:
         yield from rwait(0.2)
         if churn and time.time() >= next_flip:
@@ -19241,10 +19242,15 @@ def wander25_watch(sec, churn, label):
         out["readings"] += 1
         for e in evs:
             out["events"][e["ev"]] = out["events"].get(e["ev"], 0) + 1
+            if e["ev"] == "in": logged_in.add(e["id"])
             if e["ev"] in ("in", "out") and wander25_onscreen(e["at"]):
                 (out["in_seen"] if e["ev"] == "in" else out["out_seen"]).append({"id": e["id"], "at": [round(e["at"].x), round(e["at"].y)], "t": e["t"]})
         for i, m in cur.items():
-            if i not in prev and wander25_onscreen(m["at"]): out["diff_in_seen"].append({"id": i, "at": [round(m["at"].x), round(m["at"].y)], "fade": m["fade"]})
+            if i in prev or not wander25_onscreen(m["at"]): continue
+            # (one with its coming logged was judged where it came (in_seen); on screen at the next reading it walked into view after it came
+            # (B25a: one, 0.2 s after): recorded apart. One new to the list with no coming logged appeared from nowhere)
+            if i in logged_in: out["walked_into_view"].append({"id": i, "at": [round(m["at"].x), round(m["at"].y)]})
+            else: out["diff_in_seen"].append({"id": i, "at": [round(m["at"].x), round(m["at"].y)], "fade": m["fade"]})
         for i, m in prev.items():
             # (gone from the list: judged where it last stood; a night fade (fdir -1) fades where it can be seen)
             if i not in cur and m["fdir"] >= 0 and wander25_onscreen(m["at"]): out["diff_out_seen"].append({"id": i, "at": [round(m["at"].x), round(m["at"].y)]})
@@ -19253,7 +19259,7 @@ def wander25_watch(sec, churn, label):
         prev = cur
     g.set_crowd_setting24(1, False)
     out["label"] = label
-    for k in ("in_seen", "out_seen", "diff_in_seen", "diff_out_seen"): out[k + "_n"] = len(out[k]); out[k] = out[k][:6]
+    for k in ("in_seen", "out_seen", "diff_in_seen", "diff_out_seen", "walked_into_view"): out[k + "_n"] = len(out[k]); out[k] = out[k][:6]
     return out
 
 
