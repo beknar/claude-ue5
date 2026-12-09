@@ -5689,6 +5689,11 @@ public:
 	/** tests: a line a crowd member, "<id>|<body's uses (0 made for it)>|<steady (not fading)>|<slots not its look's>|<slots in a faded copy>|
 	 *  <parts>|<parts off its body's pose>|<clip it plays is its own>|<driven by the budget 0/1>|<pooled flag>|<visible>|<fixed box on>|<kind>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetPoolLines25() const;
+	/** a crowd ring's record (the doomsayer's is tag 900, a performer's 1000 on): "ring|<tag>|<calls>|<dormant>|<full>|<none near>|<sent>|
+	 *  <passed by: other kind>|<in a ring>|<fading>|<faded>|<watching>|<beyond 30 m>|<let go stale>|<s since the last call>|<x>|<y>|<crowd
+	 *  dormant>|<members>", then "member|..." for each sent, "near|..." for the eight nearest, "sig|<mode>|<interval>|<dist>|<steps>" and
+	 *  "sigsquare|<mode>|<interval>|<dist>|<ticking>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetRingLines25(int32 Tag) const;
 	/** tests: the pool's counts cleared */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ResetPoolCounts25();
 

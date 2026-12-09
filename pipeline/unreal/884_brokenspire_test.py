@@ -17294,6 +17294,25 @@ def step_sound24():
 STEPS.update({"clutter24": step_clutter24, "clutter24h": step_clutter24h, "animals24": step_animals24, "sound24": step_sound24})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 8: things happening
+def doom24_ring(g, t):
+    """the doomsayer's ring's record at t seconds of his preaching (RDList25c.cpp's GetRingLines25: the gathering's counts by why each member
+    was passed by, the members sent, the eight nearest, the crowd's and square's significance), parsed"""
+    out = {"t": t}
+    try:
+        for l in g.get_ring_lines25(900):
+            q = str(l).split("|"); k = q[0]
+            if k == "ring":
+                out["ring"] = dict(zip(("tag", "calls", "dormant", "full", "none_near", "sent", "other_kind", "in_ring", "fading", "faded", "watching",
+                                        "beyond_30m", "stale", "since_call_s", "x", "y", "crowd_dormant", "members"), q[1:]))
+            elif k in ("member", "near"):
+                out.setdefault(k, []).append("|".join(q[1:]))
+            elif k in ("sig", "sigsquare"):
+                out[k] = dict(zip(("mode", "interval", "dist", "steps_or_ticking"), q[1:]))
+    except Exception as e_:
+        out["error"] = str(e_)
+    return out
+
+
 def sq24():
     """the square's state from the generator's lines (RDList24h.cpp's ARDSquare24::Lines)"""
     out = {"act": [], "fig": {}, "event": [], "thing": [], "piece": [], "missing": [], "state": None, "well": None, "mid": None}
@@ -17634,7 +17653,7 @@ def step_events24():
         # (his ring stands only while he preaches within 35 m of the square's middle (TickDoom); his round takes him to chatting places up to
         # 120 m off (RDTownLife.cpp), and R25c's window fell while he was 46 m out: off throughout, no one gathered. The window counts the
         # time he preaches, after waiting for him, and the heckles made in it)
-        t0 = time.time(); doom = {}; most = 0; on_s = 0.0; first_on = None; h0 = None; away = []
+        t0 = time.time(); doom = {}; most = 0; on_s = 0.0; first_on = None; h0 = None; away = []; rings = []
         while time.time() - t0 < 180.0 and on_s < 75.0:          # (listeners walk up to 30 m to him)
             yield from rwait(1.0)
             doom = sq24().get("doom", {})
@@ -17643,8 +17662,13 @@ def step_events24():
                 continue
             if first_on is None: first_on = round(time.time() - t0, 1); h0 = doom.get("heckles", 0)
             on_s += 1.0; most = max(most, doom.get("watching", 0))
+            # (the list of 2026-12-07, PR 3: what his ring's gathering met, who was sent and where they are, and the crowd's and square's
+            # significance (F25b: his ring stood empty with no place and no way refused))
+            if on_s in (3.0, 20.0, 45.0, 74.0): rings.append(doom24_ring(g, on_s))
             if doom.get("heckles", 0) - h0 >= 1 and most >= 3: break
+        rings.append(doom24_ring(g, on_s))
         doom["most_watching"] = most; doom["preaching_s"] = on_s; doom["first_on_s"] = first_on; doom["away_from_middle_cm"] = away
+        doom["rings"] = rings
         doom["heckles_in_window"] = (doom.get("heckles", 0) - h0) if h0 is not None else 0
         res["doom"] = doom
         doom_ok = (not doom.get("preacher")) or (most >= 3 and doom["heckles_in_window"] >= 1)

@@ -70,6 +70,7 @@ namespace
 	TAutoConsoleVariable<float> CVarRDSigBeat25(TEXT("rd.SigBeat25"), 2.f, TEXT("Seconds between the heartbeats of a townsperson or square actor whose tick is off (their day goes on)"));
 	TAutoConsoleVariable<int32> CVarRDForgeShadow25(TEXT("rd.ForgeShadow25"), 1, TEXT("The forge lights' shadows by the town's distance rule alone, list 23's pass only turning a taken light off (1), or both passes setting them as before (0)"));
 	TAutoConsoleVariable<float> CVarRDSigCatch25(TEXT("rd.SigCatch25"), 30.f, TEXT("The most time (s) a townsperson's steps make up at once"));
+	TAutoConsoleVariable<int32> CVarRDRingStale25(TEXT("rd.RingStale25"), 1, TEXT("A ring's member sent and not standing in it 3 s past its ring's end is let go, its place free for another (1), or kept on its way (0)"));
 
 	const FName RDL25cKindNames[7] = { TEXT("Folk25"), TEXT("Crowd25"), TEXT("Square25"), TEXT("SquareLife25"), TEXT("Horse25"), TEXT("Monster25"), TEXT("Car25") };
 
@@ -985,6 +986,70 @@ TArray<FString> ARDDungeonGenerator::GetPoolLines25() const
 		const bool bClip = M.Clip < 0 || Playing == Want || ((M.Clip == 4 || M.Clip == 5) && Playing == L.Walk.Get()) || (!Want && Playing == L.Idle.Get());
 		Out.Add(FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), M.Id, B->PoolUses25, bSteady ? 1 : 0, bSteady ? Wrong : 0, Faded, Parts, OffPose,
 			bClip ? 1 : 0, B->IsUsingExternalTickRateControl() ? 1 : 0, B->bPooled25 ? 1 : 0, B->IsVisible() ? 1 : 0, B->bFixedOn25 ? 1 : 0, (int32)M.Kind));
+	}
+	return Out;
+}
+
+// ================================================================================================ the rings' record (F25b's empty doomsayer's ring)
+void ARDCrowd24::RingStale25(float Now)
+{
+	// (a member sent to a ring and not standing in it 3 s past its ring's end never arrived: its walk was held. Let go, it frees its place
+	// in the ring's count (Gather24 counts every member sent, there or not), and goes on as to a free tile)
+	if (CVarRDRingStale25.GetValueOnGameThread() == 0) return;
+	for (FRDCrowdMember24& M : Members)
+	{
+		if (M.Kind != 0 || M.Ring < 0 || M.State == 4 || M.FadeDir < 0 || Now < M.RingUntil + 3.f) continue;
+		if (FRDRing25* R = Ring25.Find(M.Ring)) ++R->Stale;
+		UE_LOG(LogRDList25c, Log, TEXT("RDRING25 member %d of ring %d let go: not there %.1f s past its ring's end (state %d, goal %d, %d of %d waypoints, %.0f cm from its place, held %.1f s more)"),
+			M.Id, M.Ring, Now - M.RingUntil, (int32)M.State, (int32)M.Goal, M.Seg, M.Line.Num(), FVector::Dist2D(M.Pos, M.RingAt), FMath::Max(M.AsideUntil - Now, 0.f));
+		M.Ring = -1;
+		if (M.Goal == 4) M.Goal = 3;
+	}
+}
+
+TArray<FString> ARDCrowd24::RingLines25(int32 Tag) const
+{
+	TArray<FString> Out;
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	const FRDRing25* R = Ring25.Find(Tag);
+	const FRDRing25 Z;
+	const FRDRing25& Rd = R ? *R : Z;
+	Out.Add(FString::Printf(TEXT("ring|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.0f|%.0f|%d|%d"), Tag, Rd.Calls, Rd.Dormant, Rd.Full, Rd.NoneNear, Rd.Sent,
+		Rd.Kind, Rd.InRing, Rd.Fading, Rd.Faded, Rd.Watching, Rd.Far, Rd.Stale, Rd.LastAt >= 0.f ? Now - Rd.LastAt : -1.f, Rd.At.X, Rd.At.Y, bDormant ? 1 : 0, Members.Num()));
+	// (its members: state (0 walking, 1 browsing, 2 talking, 3 standing, 4 watching), goal, waypoints, distance to its place, seconds to its
+	// ring's end, held still for, band, drawn, kind)
+	for (const FRDCrowdMember24& M : Members)
+		if (M.Ring == Tag)
+			Out.Add(FString::Printf(TEXT("member|%d|%d|%d|%d|%d|%.0f|%.1f|%.1f|%d|%d|%d|%.0f|%.0f"), M.Id, (int32)M.State, (int32)M.Goal, M.Seg, M.Line.Num(),
+				FVector::Dist2D(M.Pos, M.RingAt), M.RingUntil - Now, FMath::Max(M.AsideUntil - Now, 0.f), (int32)M.Band, M.bHidden ? 0 : 1, (int32)M.Kind, M.Pos.X, M.Pos.Y));
+	// (the members at leisure nearest the ring's middle: whom it could have asked)
+	TArray<TPair<float, int32>> Near;
+	for (int32 I = 0; I < Members.Num(); ++I) Near.Add(TPair<float, int32>((float)FVector::Dist2D(Members[I].Pos, Rd.At), I));
+	Near.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+	for (int32 K = 0; K < Near.Num() && K < 8; ++K)
+	{
+		const FRDCrowdMember24& M = Members[Near[K].Value];
+		Out.Add(FString::Printf(TEXT("near|%d|%.0f|%d|%d|%d|%d|%.2f|%d|%.1f"), M.Id, Near[K].Key, (int32)M.Kind, M.Ring, (int32)M.State, (int32)M.FadeDir, M.Fade, (int32)M.Goal, FMath::Max(M.AsideUntil - Now, 0.f)));
+	}
+	return Out;
+}
+
+TArray<FString> ARDDungeonGenerator::GetRingLines25(int32 Tag) const
+{
+	TArray<FString> Out;
+	if (const ARDCrowd24* C = Crowd24.Get())
+	{
+		Out = C->RingLines25(Tag);
+		// (the crowd's significance: its mode, interval, the distance it was scored at; -1 when not listed)
+		const URDSig25* const* Ep = SigByTarget25.Find(FObjectKey(C));
+		const URDSig25* E = Ep ? *Ep : nullptr;
+		Out.Add(FString::Printf(TEXT("sig|%d|%.3f|%.0f|%d"), E ? (int32)E->Mode : -1, E ? E->Interval : 0.f, E ? E->Dist : -1.f, E ? E->Steps : -1));
+		if (const ARDSquare24* Q = Square24.Get())
+		{
+			const URDSig25* const* Eq = SigByTarget25.Find(FObjectKey(Q));
+			const URDSig25* F = Eq ? *Eq : nullptr;
+			Out.Add(FString::Printf(TEXT("sigsquare|%d|%.3f|%.0f|%d"), F ? (int32)F->Mode : -1, F ? F->Interval : 0.f, F ? F->Dist : -1.f, Q->IsActorTickEnabled() ? 1 : 0));
+		}
 	}
 	return Out;
 }

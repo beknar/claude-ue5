@@ -211,6 +211,16 @@ public:
 	int32 RingNone24 = 0, RingNoWay24 = 0;
 	/** ring places no member found a way to, by tag (not offered again until RingBadReset24) */
 	TMap<int32, TArray<FVector>> RingBad24; float RingBadReset24 = 0.f;
+	/** the list of 2026-12-07, PR 3 (F25b's empty doomsayer's ring): what each tag's gathering met, for the tests. Calls; returned at once
+	 *  (dormant); calls with the ring full already; calls with no member at leisure within 30 m; sent; and, over the members looked at, why
+	 *  each was passed by: another kind, in a ring, fading, faded, watching, beyond 30 m. Stale: sent but not there by its ring's end,
+	 *  let go (RDList25c.cpp's ring rule) */
+	struct FRDRing25 { int32 Calls = 0, Dormant = 0, Full = 0, NoneNear = 0, Sent = 0, Kind = 0, InRing = 0, Fading = 0, Faded = 0, Watching = 0, Far = 0, Stale = 0; float LastAt = -1.f; FVector At = FVector::ZeroVector; };
+	TMap<int32, FRDRing25> Ring25;
+	/** the tag's record and its members' lines (884 events24) */
+	TArray<FString> RingLines25(int32 Tag) const;
+	/** a ring's member sent and not standing in it by its ring's end let go (rd.RingStale25) */
+	void RingStale25(float Now);
 
 	/** the stage's bake (963 squares24 crowd): a skinned body posed at a clip's moment (its parts on its pose), for Geometry Script's copy */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") static bool PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time);
