@@ -591,6 +591,21 @@ void ARDCrowd24::WanderLanes25(FRDWanderWay25& W) const
 		for (FVector& P : Sm) P.Z = S->CrowdGroundZ24(FVector2D(P));
 		W.Lanes.Add(MoveTemp(Sm)); W.LaneLen.Add(Len); W.LaneOff.Add(Off);
 	}
+	// (a lane cut short by something in the street (a point or a step not free) would turn its walkers back far from the wall: F25b's
+	// turned_near_end. Only the lanes that reach within 10 m of the farthest lane's end are kept; the street's walkers take those)
+	if (W.Lanes.Num() > 1)
+	{
+		const FVector End = W.Centre.Last();
+		float Best = 1e18f;
+		for (const TArray<FVector>& L : W.Lanes) Best = FMath::Min(Best, FVector::Dist2D(L.Last(), End));
+		for (int32 K = W.Lanes.Num() - 1; K >= 0; --K)
+		{
+			if (FVector::Dist2D(W.Lanes[K].Last(), End) <= Best + 1000.f) continue;
+			UE_LOG(LogRDList25h, Log, TEXT("RDWANDER25 the %s street's lane at %.0f cm ends %.0f m from its end (the best %.0f m): left out"), *W.Name, W.LaneOff[K],
+				FVector::Dist2D(W.Lanes[K].Last(), End) / 100.f, Best / 100.f);
+			W.Lanes.RemoveAt(K); W.LaneLen.RemoveAt(K); W.LaneOff.RemoveAt(K);
+		}
+	}
 }
 
 bool ARDCrowd24::WanderInit25(float Now)

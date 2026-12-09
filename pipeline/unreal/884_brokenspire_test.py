@@ -19334,7 +19334,13 @@ def wander25_core(res, heaven):
         if len(b) >= 3 and b[0] - b[-1] > 800.0 and all(y <= x + 150.0 for x, y in zip(b, b[1:])): back_mv += 1
         if 0 in legs and 2 in legs and legs.index(2) > legs.index(0):
             far = max(d); end_ = dist2(cen[w["i"]][-1], c0)
-            turns.append({"id": i, "way": w["name"], "turned_at_m": round(far / 100.0), "street_end_m": round(end_ / 100.0)})
+            # (its lane and where that lane ends, so a turn short of the street's end names its cause: F25b's one was not among the 8 kept)
+            k_far = d.index(far); ln = tr[k_far]["lane"]
+            try: lane_pts = list(g.get_wander_way25(w["i"], ln))
+            except Exception: lane_pts = []
+            turns.append({"id": i, "way": w["name"], "turned_at_m": round(far / 100.0), "street_end_m": round(end_ / 100.0), "lane": ln,
+                          "lane_end_m": round(dist2(lane_pts[-1], c0) / 100.0) if lane_pts else None, "legs": "".join(str(x) for x in legs)})
+    turns.sort(key=lambda t: t["turned_at_m"] - t["street_end_m"])
     res["walks"] = {"tracked": len(tracks), "out_moving": out_mv, "back_moving": back_mv, "turns": turns[:8], "turns_n": len(turns), "far_off": far_off[:8], "far_off_n": len(far_off)}
     cond(res, "walks", {"out": out_mv >= 3, "back": back_mv >= 3, "turned": len(turns) >= 1,
                         "turned_near_end": turns != [] and all(t["turned_at_m"] >= t["street_end_m"] - 25 for t in turns), "on_their_street": len(far_off) == 0})
