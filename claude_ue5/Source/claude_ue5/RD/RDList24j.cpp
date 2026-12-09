@@ -908,6 +908,7 @@ void ARDSquareLife24::LayClutter()
 		C->RegisterComponent();
 		C->SetWorldTransform(FTransform::Identity);
 		C->AddInstances(Kv.Value, false, true, false);
+		if (Nm.Contains(TEXT(".Gutter"))) RDGutterLook25(C);          // (the list of 2026-12-07: "two reflective grey lines": its look and height, RDList25i.cpp)
 		Hisms.Add(Kv.Key, C);
 	}
 	UE_LOG(LogRDList24j, Log, TEXT("RDCLUTTER24 %s: %d pieces of %d drawn (share %.2f%s), %d components, %d lines, %d footprints"), *G->TownName, Laid.Num(), Want.Num(), Share,

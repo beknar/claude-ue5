@@ -230,7 +230,8 @@ bool ARDDungeonGenerator::IsTierBossSlain24(int32 Tier) const
 {
 	for (const FEncounter& E : Encounters)
 		if (E.bBoss && !E.bThrone && !E.bFinal && E.Tier == Tier && E.Dead.Num() > 0 && E.Dead[0]) return true;
-	return false;
+	// (the list of 2026-12-07: a kept dungeon's slain boss whose set is not built again yet: his teleporter is still the hall's way to him)
+	return !HasTierBoss24(Tier) && KeptBossDead25(Tier);
 }
 
 bool ARDDungeonGenerator::HasUsurper24() const
@@ -258,7 +259,17 @@ bool ARDDungeonGenerator::TeleportToBossPort24(int32 Tier)
 	if (!At || !Her) return false;
 	const FEncounter* E = Encounters.FindByPredicate([Tier](const FEncounter& X) { return X.bBoss && !X.bThrone && !X.bFinal && X.Tier == Tier; });
 	// (his set of rooms is there before she is)
+	FIntPoint Ks; int32 Kr = -1;
 	if (E) GenerateSectionNow(E->Section);
+	// (the list of 2026-12-07: a kept boss not laid again yet: his set built now, and he (slain, as kept) and his teleporter laid in it)
+	else if (KeptBossAt25(Tier, Ks, Kr))
+	{
+		GenerateSectionNow(Ks);
+		PlaceBoss(Tier);
+		E = Encounters.FindByPredicate([Tier](const FEncounter& X) { return X.bBoss && !X.bThrone && !X.bFinal && X.Tier == Tier; });
+		At = BossPorts.Find(Tier);
+		if (!At) return false;
+	}
 	// (beside the pad, not on it (F there would send her straight back): a tile of his own room 1.2 m or more off it, the nearest, where her
 	// capsule stands clear (the free tiles first, then any of the room's); a guess beside the pad pushed her out into the next room (PR 1's run))
 	const float Hh = Her->GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Rr = Her->GetCapsuleComponent()->GetScaledCapsuleRadius();
