@@ -28,6 +28,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDTownGame, Log, All);
 
@@ -204,6 +205,7 @@ FString ARDTownsfolk::NextLine()
 
 void ARDTownsfolk::Tick(float Dt)
 {
+	RD_SYS25(Townsfolk);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	Super::Tick(Dt);
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (the list of 2026-12-03: a village's militiaman fights what comes near its gate (RDList22f.cpp); dead, it is TickWild14's)
@@ -1037,6 +1039,7 @@ void ARDDungeonGenerator::RebuildTown(int32 Seed)
 // ================================================================================================ every frame
 void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 {
+	RD_SYS25(TownTick);
 	if (bTown) { TickTownLod16(Dt); TickBuilding17(Dt); if (Windows18On()) TickBoards18(GetSection(FIntPoint::ZeroValue)); else { SyncWindowModes18(); TickPanes17(Dt); } TickTownInteriors16(Dt); TickDayNight(Dt); TickTownLights(Dt); TickTownLife(Dt); TickTownSatellite(Dt); TickSky7(Dt, PC); if (PC && PC->GetPawn()) { TickWildLife(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) TickWildEncounters(Dt, PC->GetPawn()->GetActorLocation()); TickHorse(Dt); TickWild10(Dt, PC->GetPawn()->GetActorLocation()); TickWild11(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) { TickWildSites12(Dt, PC->GetPawn()->GetActorLocation()); TickWildQuests12(Dt, PC->GetPawn()->GetActorLocation()); TickWildRuins12(Dt, PC->GetPawn()->GetActorLocation()); TickWildScenery13(Dt, PC->GetPawn()->GetActorLocation()); } } }
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) return;
