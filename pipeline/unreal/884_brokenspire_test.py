@@ -17631,16 +17631,25 @@ def step_events24():
         if not proc_ok: res.setdefault("failed", []).append("procession: 6 to 10 walkers, the leader 10 m, the file 1 to 2.6 m apart")
         # ---- the doomsayer: his ring and a heckler (when the town has him in the square)
         # (the most standing round him over the window, not the last reading: they come and go on the ring's 6 to 10 s here)
-        t0 = time.time(); doom = {}; most = 0
-        while time.time() - t0 < 75.0:          # (listeners walk up to 30 m to him)
+        # (his ring stands only while he preaches within 35 m of the square's middle (TickDoom); his round takes him to chatting places up to
+        # 120 m off (RDTownLife.cpp), and R25c's window fell while he was 46 m out: off throughout, no one gathered. The window counts the
+        # time he preaches, after waiting for him, and the heckles made in it)
+        t0 = time.time(); doom = {}; most = 0; on_s = 0.0; first_on = None; h0 = None; away = []
+        while time.time() - t0 < 180.0 and on_s < 75.0:          # (listeners walk up to 30 m to him)
             yield from rwait(1.0)
-            doom = sq24().get("doom", {}); most = max(most, doom.get("watching", 0))
-            if doom.get("heckles", 0) >= 1 and most >= 3: break
-        doom["most_watching"] = most
+            doom = sq24().get("doom", {})
+            if not doom.get("on"):
+                if len(away) < 6: away.append(round(doom.get("from_middle_cm", -1)))
+                continue
+            if first_on is None: first_on = round(time.time() - t0, 1); h0 = doom.get("heckles", 0)
+            on_s += 1.0; most = max(most, doom.get("watching", 0))
+            if doom.get("heckles", 0) - h0 >= 1 and most >= 3: break
+        doom["most_watching"] = most; doom["preaching_s"] = on_s; doom["first_on_s"] = first_on; doom["away_from_middle_cm"] = away
+        doom["heckles_in_window"] = (doom.get("heckles", 0) - h0) if h0 is not None else 0
         res["doom"] = doom
-        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom.get("heckles", 0) >= 1)
+        doom_ok = (not doom.get("preacher")) or (most >= 3 and doom["heckles_in_window"] >= 1)
         res["doom_ok"] = doom_ok; ok = ok and doom_ok
-        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring (3 at once) and a heckler")
+        if not doom_ok: res.setdefault("failed", []).append("the doomsayer's ring (3 at once) and a heckler" + ("" if first_on is not None else ": he never preached in 180 s"))
         shot_ = yield from shot_file19("events24_square"); res["shot_square"] = bool(shot_)
         # ---- the town's containers built with the events off and on
         seed0 = G["gi"].get_editor_property("town_seed")
@@ -18823,7 +18832,7 @@ def sig25_lines():
 def sig25_walk():
     q = str(G["gen"].get_sig_walk25()).split("|")
     return {"walking": q[0] == "1", "len": float(q[1]), "speed": float(q[2]), "at": float(q[3]), "done": float(q[4]), "now": float(q[5]), "dist": float(q[6]),
-            "max_interval": float(q[7]), "ticks": int(q[8]), "beats": int(q[9]), "sub": int(q[10]), "x": float(q[11]), "y": float(q[12]),
+            "max_interval": float(q[7]), "ticks": int(q[8]), "beats": int(q[9]), "sub": int(q[10]), "x": float(q[11]), "y": float(q[12]),
             "from_end": float(q[13]) if len(q) > 13 else -1.0}
 
 
@@ -18888,7 +18897,8 @@ def sig25_core(res, heaven):
     near_all = [m for m in folk if m["dist"] < 1400.0 and not m["hidden"]]
     far = [m for m in folk if 2000.0 < m["dist"] < off_cm - 500.0 and not m["hidden"] and m["mode"] == 1 and mode0.get(m["name"]) == 1]
     # (off throughout: off before and after, its mode never changed between (B25b: 6 ticks among those off at both ends))
-    off = [m for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["changes"] == 0]
+    # (R25b: a game built before the count (no 25th field, changes -1) gave no "off" at all; there the modes at both ends alone)
+    off = [m for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["changes"] <= 0]
     res["off_ticked"] = [{"name": m["name"], "dist": round(m["dist"]), "ticks": m["ticks"], "changes": m["changes"], "hidden": m["hidden"]}
                          for m in folk if m["mode"] == 2 and mode0.get(m["name"]) == 2 and m["ticks"] > 0][:8]
     res["off_changed_in_probe"] = sum(1 for m in folk if m["mode"] == 2 and mode0.get(m["name"]) != 2)
