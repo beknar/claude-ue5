@@ -26,6 +26,7 @@
 #include "RDFace.h"
 #include "RDWild.h"
 #include "RDList22.h"
+#include "RDList25b.h"
 #include "RDDungeonGenerator.generated.h"
 
 class ARDSection;
@@ -1070,6 +1071,32 @@ public:
 	FVector Perf16From = FVector::ZeroVector, Perf16Last = FVector::ZeroVector, Perf16SecPos = FVector::ZeroVector;
 	float Perf16SecT = 0.f, Perf16Turned = -10.f;
 	FString Perf16Broken;
+	/** the list of 2026-12-07, PR 1 (RDList25a.cpp): the profile beside each -RDPerf place: "cpu25|..." (the threads, the cores, the town's
+	 *  systems on the game thread) and "gpu25|..." (the GPU's passes from ProfileGPU's captures where the build has them, draw calls,
+	 *  primitives, skeletal meshes drawn) lines; -RDTrace25=<dir> an Unreal Insights trace of each place's measure; -RDNoProfile25 none */
+	void Perf25Begin(const FString& File, const FString& Kind, const FString& Name, float Hour, bool bStandalone = false, float Seconds = 0.f);
+	void Perf25Frame();
+	/** the measure's end: the cpu25 lines written; the GPU's captures asked (bGpu) */
+	void Perf25End(bool bGpu);
+	/** true once the gpu25 lines are written (at once with no profile or no captures) */
+	bool Perf25GpuDone();
+	void Perf25Abort();
+	/** "perf25|run|..." once a leg: the build, the crowd's setting, what is hidden, whether ProfileGPU and the trace are there */
+	void Perf25RunLine(const FString& File);
+	void TickProfile25(float Dt);
+	TSharedPtr<struct FRDProfile25> Profile25;
+	/** the profile of the place she stands in, for Seconds, into File (884 perf25): the same lines as -RDPerf's; its state read by
+	 *  GetProfile25State ("idle", "measuring", "gpu", "done") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool StartProfile25(const FString& File, const FString& Kind, float Seconds);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetProfile25State() const;
+	/** rd.Hide25 (-RDHide25=townsfolk,workers,crowd,anim or a number): 1 the townsfolk hidden and not ticking, 2 the square's workers the
+	 *  same, 4 the crowd off (rd.Crowd24 0 while it is set), 8 the people's and crowd's skeletal meshes not ticking (their animation and
+	 *  bounds frozen, still drawn) */
+	void TickHide25();
+	bool bHide25Read = false, bCrowdOff25 = false;
+	int32 Hide25Applied = 0;
+	/** "<mask>|<people>|<hidden>|<drawn>|<ticking>|<tagged hidden>|<components off>|<crowd off>|<crowd skeletal ticking>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetHide25State() const;
 	/** the list of 2026-11-22's second phase (RDList16b.cpp): the loading cover over the game's view after a level opens, a fast travel, the map's
 	 *  teleport or a respawn, until the world round her is built and the textures streamed in (at most Cover16Cap s once it is built);
 	 *  rd.LoadingCover 0 turns it off (tests that picture the first seconds) */
@@ -3057,6 +3084,79 @@ public:
 	TArray<FString> TowerLines24, TowerStairs24;
 	FVector TowerExit24 = FVector::ZeroVector, TowerStart24 = FVector::ZeroVector;
 	bool bTowerPlaced24 = false;
+	// ---- the list of 2026-12-07 (docs/improvements25.txt), PR 8: Heaven's towers (RDList25f.cpp; 972 tower)
+	/** 972 tower: list 23's surfaces (960 surfaces' instances of M_HV_Surface22) by key: "Floor23.<surface>", "Paint.<paint>", "Ceil23"; the tower's
+	 *  floors, walls and ceilings take them while rd.TowerSurf25 is on (none: the pack's materials of before) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TMap<FName, TObjectPtr<UMaterialInterface>> TowerSurfaces25;
+	/** 972 tower: Heaven's townsfolk (brokenspire's defs of Heaven, their meshes, parts, dyes, idle, walk and work clips), the towers' people by day */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDTownsfolkDef> TowerFolk25;
+	/** 972 tower: brokenspire's TownWorkReach (a work clip's root before its seat or bench, cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TMap<FName, float> TowerReach25;
+	/** a sitter's root raised over the floor (cm: an office chair's seat against the town's bench) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") float TowerSitZ25 = 0.f;
+	/** the doors' leaves (none: the pack's wood of before, TowerWoodMat24) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TObjectPtr<UMaterialInterface> TowerDoorMat25;
+	/** list 23's surfaces put on the tower's material slots for its build (bIn) and given back (rd.TowerSurf25) */
+	void TowerSurfSwap25(bool bIn);
+	TArray<TObjectPtr<UMaterialInterface>> TowerSurfWas25;
+	UMaterialInterface* TowerSurf25(const TCHAR* Key) const;
+	/** the tower's ceiling light under the ceiling's face over P (the slab's top at P.Z; rd.HangLights25) */
+	void TowerCeilLamp25(const FVector& P);
+	/** an office, the executive's: desks with their chairs, screens and keyboards, storage against a wall, clear of the doorways (rd.TowerOffice25) */
+	void FurnishOffice25(int32 Ri, const TArray<FVector>& DoorSpots);
+	/** a meeting room, the boardroom: the table where it and its chairs keep off the doorways' cells (rd.TowerTable25) */
+	void FurnishMeeting25(int32 Ri, const TArray<FVector>& DoorSpots);
+	/** the doors, signs and people laid once the tower is built (BuildTower24's end) */
+	void TowerAfterBuild25();
+	void TowerDoors25();
+	void TowerSigns25();
+	void TickTower25(float Dt);
+	/** the people of floor K laid (her floor; by day), the last floor's taken away */
+	void LayTowerFolk25(int32 K);
+	void ClearTowerFolk25();
+	/** a chair laid by TowerPiece24 (its seat for a person), while the room TowerFurnRoom25 is furnished */
+	int32 TowerFurnRoom25 = -1;
+	struct FTowerSeat25 { int32 Floor = 0, Room = -1; FVector At = FVector::ZeroVector; float Yaw = 0.f; };
+	TArray<FTowerSeat25> TowerSeats25;
+	struct FTowerDoor25 { int32 Room = -1, Floor = 0; FVector Mid = FVector::ZeroVector, Along = FVector::ZeroVector, In = FVector::ZeroVector; float Yaw0 = 0.f, Sign = 1.f, Alpha = 0.f, Hold = 0.f; bool bGlass = false; FString Sign25;
+		TWeakObjectPtr<USceneComponent> Pivot; TArray<TWeakObjectPtr<UPrimitiveComponent>> Parts; };
+	TArray<FTowerDoor25> TowerDoorList25;
+	struct FTowerFolk25 { int32 Def = -1, Floor = 0, Seat = -1; uint8 Kind = 0; FName Clip; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f, ClipSpeed = 150.f, Pause = 0.f;
+		TArray<FVector> Path; int32 PathI = 0; bool bWalking = false; FVector Start = FVector::ZeroVector;
+		TWeakObjectPtr<USkeletalMeshComponent> Body; TArray<TWeakObjectPtr<USkeletalMeshComponent>> Parts; };
+	TArray<FTowerFolk25> TowerFolkNow25;
+	int32 TowerFolkFloor25 = -2, TowerFolkMode25 = -1;
+	TArray<FString> TowerLines25;
+	FRandomStream TowerFolkR25;
+	/** tests: "surf25|...", "office25|...", "meet25|...", "keep25|...", "door25|...", "sign25|...", "seat25|...", "folk25|...", "people25|...",
+	 *  "lamps25|<lamps>|<with a ceiling over>|<gap over 3 cm>|<largest gap cm>|<lowest gap cm>", "light25|<cd>|<scale>|<lamp piece>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetTower25() const;
+	/** tests: the tower built again where it stands (its lifts, lights and people too), the switches read anew; she kept where she is. Seed > 0:
+	 *  the tower of that seed (its design, floors and name; the city's pictures stay the ones she came in with) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool RebuildTower25(int32 Seed = 0);
+	/** tests: the doors' leaves at once (every door opened, 1, or shut, 0; -1 back to the rule) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void SetTowerDoors25(int32 Force);
+	int32 TowerDoorForce25 = -1;
+	/** for the tests: the floor's people laid again now (after a switch or the hour changed) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void RelayTowerFolk25();
+	/** for the tests: the city's tower names' plates (the section's "name25|..." lines) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetTowerNames25() const;
+	/** for the tests: the ceiling lights of Heaven's buildings measured against the ceiling over each (the section's GetHvLamps25) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetHvLamps25() const;
+	/** for the tests: the hour the tower's people take (the pictures' hour carried in, else the town's) */
+	float TowerHour25() const;
+	/** for the tests: what rd.GoTo did last ("<city>|<stage>|<why>") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") FString GetGoto25() const;
+	// ---- the list of 2026-12-07, PR 9: Heaven's hotel, roofs, streets and kiosks (RDList25g.cpp; 973)
+	/** the doors made in play (the hotel's rooms and baths, the roofs' housings) eased open as she or a townsperson comes near */
+	void TickHotel25(float Dt);
+	/** a hotel's person (or one whose night home is the hotel) given a free guest room's bed (rd.HotelSleep25); false: none free */
+	bool HotelBed25(class ARDSection* S, class ARDTownsfolk* T, int32 Who);
+	/** tests: "switches25|...", "core25|...", "hotel25|...", "hotelplan25|...", "hstorey25|...", "hroom25|...", "door25g|...", "num25|...", "housing25|...",
+	 *  "hway25|...", "kiosk25|...", "stop25|...", "folk25g|...", "hbed25|..." */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetHotel25() const;
+	/** tests: the doors made in play at once (every one opened, 1, or shut, 0; -1 back to the rule) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void SetDoors25g(int32 Force);
 	/** for the tests: the marks and found ids the cave links made this session taken off again */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") int32 ForgetCaveLinkMarks16();
 	TArray<int32> CaveLinkMarked16;
@@ -5617,6 +5717,26 @@ public:
 	/** tests: this frame's times, "<game thread ms>|<render thread ms>|<rhi ms>|<gpu ms>|<frame ms>" (stat unit's numbers) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") FString GetFrameTimes24() const;
 
+	// ---- the list of 2026-12-07, PR 2 (RDList25b.h, RDList25b.cpp): the NPC bodies' animation and mesh settings (rd.AnimBudget25, rd.URO25,
+	// rd.FixedBounds25, rd.NpcShadow25, rd.Contact25)
+	/** 970 bounds: the NPC bodies' boxes over their clips (a body with none keeps the engine's bounds) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDNpcBounds25> NpcBounds25;
+	/** every NPC body's rules set from the switches and the camera (four times a second; the probe every frame), from the town's tick */
+	void Tick25b(float Dt);
+	/** tests: "<rd.AnimBudget25>|<a.Budget.Enabled>|<a.Budget.BudgetMs>|<view distance quality>|<rd.URO25>|<rd.URODist25>|<rd.FixedBounds25>|
+	 *  <rd.NpcShadow25>|<rd.Contact25>|<the sun's contact length>|<a.ParallelAnimUpdate>|<a.ParallelAnimEvaluation>|<a.ForceParallelAnimUpdate>|
+	 *  <the engine allows threaded update>|<bodies listed>|<boxes in the table>|<passes>|<probe on>|<probe frames>|<rd.AnimNear25 m>|<rd.AnimFar25 m>|<boxes grown in play>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") FString GetAnimState25() const;
+	/** tests: a line an NPC body of this world, "<kind 0 crowd 1 folk 2 fig>|<owner>|<worker 0/1>|<dist to the camera cm>|<budgeted class>|
+	 *  <driven by the budget>|<budget tick rate>|<interpolating>|<URO on>|<URO update rate>|<URO evaluation rate>|<URO thresholds, comma>|<tick on>|
+	 *  <tick interval>|<rendered within 0.5 s>|<casts shadow>|<casts contact shadow>|<fixed box on>|<box x>|<y>|<z>|<bounds radius>|<clip>|
+	 *  <significance pushed>|<never skipped>|<parts>|<parts on its box>|<probe frames drawn>|<probe updates drawn>|<visibility tick option>|<hidden>|<component>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimLines25() const;
+	/** tests: the probe (each body's clip time read every frame: the frames it was drawn and those its clip moved on) cleared and started, or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ArmAnimProbe25(bool bOn);
+	/** tests: every rule set again now (after a switch: the crowd's bands applied again) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void ApplyAnim25();
+
 	// ---- the list of 2026-12-05, PR 9 (RDList24i.cpp, rd.Work24): work in sight in every city's square
 	/** the square's places of work laid and their workers spawned (after the town's life, before the beds' second pass); none with rd.Work24 0 */
 	void SpawnWork24();
@@ -5673,6 +5793,21 @@ public:
 	/** tests: every sound component playing in this world paused (bHush) but the square's own and Keep, or those paused so let go again;
 	 *  how many */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List24") int32 HushOtherSounds24(bool bHush, UAudioComponent* Keep);
+	// ---- the list of 2026-12-07, PR 5 (RDList25j.cpp: rd.Animals25, rd.Animals25Shift): the squares' pigeons, dog and cats made in Blender
+	/** 969 pigeons,dogs,cats: the kinds and coats (none of a kind: list 24's stand-in for it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") TArray<FRDSquareAnimal25> SquareAnimals25;
+	/** tests: each animal "<i>|<kind>|<state>|<def name or ->|<clip>|<clip's position s>|<scatters>|<foot bone>:<its height over the animal's
+	 *  ground less its rest height, cm>,...|<x>|<y>|<z>|<ground z>|<peak rise>|<drawn in the last 0.5 s 0/1>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetAnimals25Lines() const;
+	// ---- the list of 2026-12-07, PR 6 (RDList25e.cpp: rd.Wagon25): the covered wagon made in Blender, in place of list 24's ox cart
+	/** 969 wagon: the wagon, its collar, the driver's clips and looks, its measures and the pack's horse's (no mesh: the ox cart as before) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List25") FRDWagon25 Wagon25;
+	/** tests: "wagon|...", "wheel|...", "horse|...", "driver|...", "line|...", "box|..." for each wagon on its way (RDList25e.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List25") TArray<FString> GetWagon25Lines() const;
+	/** tests: a wagon set going now along the main road (false: none can be here, or the wagon is off) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") bool ForceWagon25();
+	/** tests: every wagon held still where it is (true) or let go */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void HoldWagon25(bool bHold);
 	// ---- the list of 2026-12-05, PR 8 (RDList24h.cpp, RDSquare24.h, rd.Events24): things happening in every city's square
 	/** the square's performers, crier, director, spectacle, procession and doomsayer (one a town's section; made once it is built) */
 	UPROPERTY(Transient) TObjectPtr<class ARDSquare24> Square24;
@@ -5831,6 +5966,10 @@ bool RDWork24On();
 bool RDClutter24On();
 bool RDAnimals24On();
 bool RDSquareLifeSound24On();
+/** the list of 2026-12-07, PR 5: rd.Animals25 (the Blender pigeons, dog and cats; 0: list 24's stand-ins), rd.Animals25Shift (the coats'
+ *  turn moved on: a test sees every coat) */
+bool RDAnimals25On();
+int32 RDAnimals25Shift();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
 

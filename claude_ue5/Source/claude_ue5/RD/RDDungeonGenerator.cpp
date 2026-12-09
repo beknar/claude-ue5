@@ -43,6 +43,7 @@
 #include "Misc/ScopeExit.h"
 #include "NiagaraSystem.h"
 #include "RD/RDMistward.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRandomDungeonGen, Log, All);
 
@@ -1949,6 +1950,7 @@ void ARDDungeonGenerator::BeginPlay()
 
 void ARDDungeonGenerator::Tick(float Dt)
 {
+	RD_SYS25(GenTick);          // (the list of 2026-12-07, PR 1: the game thread's frame by system, RDList25a.cpp)
 	Super::Tick(Dt);
 	++GenTicks;
 	// (the list of 2026-11-30, PR 3: the hero screen's menu host: its menu only, on the real clock)
@@ -1966,6 +1968,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 	if (bOpeningMenu) return;
 	// (the list of 2026-11-22: -RDPerf, the frame rate in every city and biome, and the castle's and a dungeon's first hall)
 	if (bTown || bTownLink) TickPerf16(UGameplayStatics::GetPlayerPawn(this, 0));
+	TickProfile25(Dt);          // (the list of 2026-12-07, PR 1: a profile of where she stands, asked by 884 perf25)
 	TickCover16(Dt);
 	if (bTower24) TickTower24(Dt);
 	TickAlienSky27(Dt);          // (the list of 2026-11-22's phase 27: the sky over the fortress's open tiers)
@@ -2010,7 +2013,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 	if (bVillageFolk15) TickVillageFolk15();          // (the list of 2026-11-20: the villagers far off left still)
 	TickDungeonKeys();
 	if (bCave16) TickCaveContract16();          // (the list of 2026-11-22's caves: a contract's beast fled into this cave)
-	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHeaven22(Dt); TickSquare24(Dt); TickSquareLife24(Dt); TickCrowd24(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night; the list of 2026-12-05: the squares' things happening, clutter, animals and sound, crowd)
+	if (bTown) { TickStreetLamps16(Dt); TickSignals19(Dt); TickLifts20(Dt); TickHotel25(Dt); TickHeaven22(Dt); TickSquare24(Dt); TickSquareLife24(Dt); TickCrowd24(Dt); TickHide25(); Tick25b(Dt); }          // (the list of 2026-11-22: Heaven's street lamps at night; the list of 2026-12-05: the squares' things happening, clutter, animals and sound, crowd)
 	// input: F interacts, M toggles the map
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 	{

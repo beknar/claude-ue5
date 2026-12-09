@@ -1395,6 +1395,10 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		// (mistward5: under a vault, from the vault at that point)
 		if (const float Vh = VaultHeightAt(RI, P); Vh > 0.f) Ch = Vh;
 		if (Theme == FName(TEXT("Heaven"))) Ch = FMath::Min(Ch, 272.f);          // (a storey's ceiling, not the room's 6 m: the twentieth phase's floors)
+		// (the list of 2026-12-07, PR 8: "lights in mid-air inside buildings": 272 is a storey's slab's underside; a one-storey building's ceiling
+		// is its roof's (302) and a building with no core is one space up to its roof: under the ceiling's face over it (RDList25f.cpp))
+		extern bool RDHangLights25On();
+		if (Theme == FName(TEXT("Heaven")) && RDHangLights25On()) if (const int32 Bh = BldAtTile24(Tl); Bh >= 0) Ch = HvCeilUnder25(Bh, 0);
 		if (InCore20(P)) return;          // (nothing hung over a stair and lift core (PR #127's review))
 		if (Pc) AddPieceAt(Nm, P + FVector(0, 0, Ch - Pc->Size.Z), Yaw, 1.f, true);
 	};

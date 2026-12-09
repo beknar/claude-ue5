@@ -12,6 +12,7 @@
 #include "RD/RDTown.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDMistward.h"
+#include "RD/RDList25b.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -27,6 +28,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "RD/RDList25a.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDTownGame, Log, All);
 
@@ -47,7 +49,8 @@ ARDTownsfolk::ARDTownsfolk()
 	Capsule->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	Capsule->SetCanEverAffectNavigation(false);
 	RootComponent = Capsule;
-	Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Body"));
+	// (the list of 2026-12-07, PR 2: a budgeted body (RDList25b.cpp), registered with the animation budget as it begins play)
+	Body = CreateDefaultSubobject<URDNpcMesh25>(TEXT("Body"));
 	Body->SetupAttachment(Capsule);
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Body->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -72,7 +75,7 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 	for (USkeletalMesh* P : D.Parts)
 	{
 		if (!P) { PartComps.Add(nullptr); continue; }
-		USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+		USkeletalMeshComponent* C = RDNewNpcPart25(this);
 		C->SetSkeletalMeshAsset(P);
 		C->SetupAttachment(Body);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -80,6 +83,7 @@ void ARDTownsfolk::Init(ARDDungeonGenerator* InGenerator, ARDSection* InSection,
 		C->SetLeaderPoseComponent(Body);
 		PartComps.Add(C);
 	}
+	RDSetupNpc25(Body, ERDNpc25::Folk);
 	// (the list of 2026-12-01: its colourway, slot by slot)
 	for (const FRDMatSwap21& Sw : D.MaterialSwaps)
 	{
@@ -201,6 +205,7 @@ FString ARDTownsfolk::NextLine()
 
 void ARDTownsfolk::Tick(float Dt)
 {
+	RD_SYS25(Townsfolk);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	Super::Tick(Dt);
 	const float Now = GetWorld()->GetTimeSeconds();
 	// (the list of 2026-12-03: a village's militiaman fights what comes near its gate (RDList22f.cpp); dead, it is TickWild14's)
@@ -257,6 +262,8 @@ void ARDTownsfolk::Tick(float Dt)
 	if (bPave22) { TickPave22(Dt, Now); return; }
 	// (the list of 2026-12-05, PR 9: a square's worker with no home walks off at dusk and comes back in the morning (RDList24i.cpp))
 	if (bWork24Homeless && TickWork24Day(Now, Dt)) return;
+	// (the list of 2026-12-07, PR 9: no bed for it in Heaven: faded away at night (RDList25g.cpp))
+	if (bFade25 && TickFade25(Now, Dt)) return;
 	// (its day: home at evening, asleep at night; asleep, it stands where it is, or keeps its seat)
 	TickDay(Now);
 	// (the list of 2026-11-10: asleep, in its bed, lying, on its Sleep clip; awake, out of it where it stood before)
@@ -1034,6 +1041,7 @@ void ARDDungeonGenerator::RebuildTown(int32 Seed)
 // ================================================================================================ every frame
 void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 {
+	RD_SYS25(TownTick);
 	if (bTown) { TickTownLod16(Dt); TickBuilding17(Dt); if (Windows18On()) TickBoards18(GetSection(FIntPoint::ZeroValue)); else { SyncWindowModes18(); TickPanes17(Dt); } TickTownInteriors16(Dt); TickDayNight(Dt); TickTownLights(Dt); TickTownLife(Dt); TickTownSatellite(Dt); TickSky7(Dt, PC); if (PC && PC->GetPawn()) { TickWildLife(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) TickWildEncounters(Dt, PC->GetPawn()->GetActorLocation()); TickHorse(Dt); TickWild10(Dt, PC->GetPawn()->GetActorLocation()); TickWild11(Dt, PC->GetPawn()->GetActorLocation()); if (bWild) { TickWildSites12(Dt, PC->GetPawn()->GetActorLocation()); TickWildQuests12(Dt, PC->GetPawn()->GetActorLocation()); TickWildRuins12(Dt, PC->GetPawn()->GetActorLocation()); TickWildScenery13(Dt, PC->GetPawn()->GetActorLocation()); } } }
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) return;
@@ -1118,10 +1126,20 @@ void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 	if (bTown && bTownPlaced)
 		if (URDGameInstance* GI = URDGameInstance::Of(this); GI && !(GI->TownGoTown.IsEmpty() && GI->TownGoMark.IsEmpty()))
 		{
-			if (!GI->TownGoTown.IsEmpty() && IsWildReady())
+			// (the list of 2026-12-07, PR 8: "rd.GoTo brokenspire from inside a tower puts her on the pavement next to that tower": back from a
+			// dungeon of the town (the tower), her way back is a pending load (GI->ReturnAt, put by TickWildLoad once the wilds are ready); travelled
+			// before it, the load put her back before the tower's door after. The travel waits for it, and rd.GoTo's is forced as its wild way is)
+			extern bool RDGoTo25On();
+			if (!GI->TownGoTown.IsEmpty() && IsWildReady() && !(RDGoTo25On() && GI->bLoadPending))
 			{
-				if (WildTravelToTown(GI->TownGoTown)) { GI->TownGoMark = GI->TownGoTown.Replace(TEXT(" "), TEXT("")).ToLower(); UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN -RDTownGo: out to %s"), *GI->TownGoTown); }
+				const bool bForce25 = RDGoTo25On() && GI->bTownGoForced25;
+				if (bForce25) bTravelForced = true;
+				const bool bOk25 = WildTravelToTown(GI->TownGoTown);
+				if (bForce25) bTravelForced = false;
+				if (bOk25) { GI->TownGoMark = GI->TownGoTown.Replace(TEXT(" "), TEXT("")).ToLower(); UE_LOG(LogRDTownGame, Log, TEXT("RDTOWN -RDTownGo: out to %s"), *GI->TownGoTown); }
 				else UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN -RDTownGo=town:%s refused: %s"), *GI->TownGoTown, *WildTravelRefusal);
+				if (GI->bTownGoForced25) GI->GoTo25 = FString::Printf(TEXT("%s|%s|%s"), *GI->TownGoTown, bOk25 ? TEXT("travelled") : TEXT("refused"), bOk25 ? TEXT("-") : *WildTravelRefusal);
+				GI->bTownGoForced25 = false;
 				GI->TownGoTown.Reset();
 			}
 			const ARDSection* Here = GI->TownGoMark.IsEmpty() ? nullptr : GetSection(FIntPoint::ZeroValue);

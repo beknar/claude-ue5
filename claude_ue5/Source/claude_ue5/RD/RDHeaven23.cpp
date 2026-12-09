@@ -15,6 +15,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Kismet/GameplayStatics.h"
+#include "RD/RDList25a.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDHeaven23, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDTraffic23(TEXT("rd.Traffic23"), 1, TEXT("Heaven's traffic: 1 driving, 0 standing still (tests)"));
@@ -534,6 +535,7 @@ float ARDDungeonGenerator::SignalAmberLeft23(float T, float Offset, bool bAlongX
 // ------------------------------------------------------------------------------------------------ the traffic's tick
 void ARDSection::TickTraffic23(float Dt, const FVector& Her)
 {
+	RD_SYS25(Traffic);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	if (Cars23.Num() == 0 || Dt <= 0.f) return;
 	// (still while she is far beyond the shield, as the old cars were (PR #130's review: driven four times a second with her in the wilds))
 	if (HeavenDomeRadius > 0.f)

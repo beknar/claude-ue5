@@ -14,11 +14,29 @@
 #   two read the same in BEFORE's first run) [-Py <python>] [-NoDoc] (measure only)
 # The list of 2026-12-05 (docs/improvements24.txt): -Crowd <0..2> runs the game with the squares' crowd at Low, Medium or High (-RDCrowd:
 #   40, 60 or 80 members by day); with -PlacesFrom a file of the squares' places alone, two runs read the crowd's cost.
+# The list of 2026-12-07 (docs/improvements25.txt, PR 1: RD/RDList25a.cpp): beside each place's perf| line the game writes cpu25| lines
+#   (the game, render and RHI threads, each thread's share of a core, the task graph's workers, each core's load, the game thread's frame
+#   by the town's systems) and gpu25| lines (the GPU's frame, draw calls, primitives, skeletal meshes drawn; the GPU's passes from
+#   ProfileGPU's captures only in a Development package: a Shipping or Test build compiles ProfileGPU, the GPU stats and trace out).
+#   -Hide <townsfolk,workers,crowd,anim> runs with those hidden (-RDHide25: the townsfolk or the square's workers hidden and not ticking,
+#   the crowd off, the people's skeletal meshes not ticking), -Only <kind>:<name>[:<hour>],... measures those places alone (-RDPerfOnly:
+#   names without spaces, "*" any; the wilds' leg alone), -NoProfile skips the cpu25/gpu25 lines (-RDNoProfile25), -GpuCaptures <n> ProfileGPU captures a place
+#   (default 5), -Trace an Unreal Insights trace of each place's measure (cpu,gpu,frame,task,bookmark) into <Out>\perf25_traces\<label>_<res>
+#   (a Development package; with no -Only the three squares at noon: Brokenspire, Heaven, Graymourne). A label is refused only when it is
+#   the reference's own ("BEFORE LIST16 changes", whose places every later run replays).
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
-      [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1)
+      [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
+      [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
-if (($Structures -or $PlacesFrom -or $WildsOnly) -and $Label -like "BEFORE*") { "-Structures, -PlacesFrom and -WildsOnly need a -Label of their own (a BEFORE label replaces the reference the later runs replay)"; exit 1 }
+$refTag = "BEFORE_LIST16_changes"
+if (($Structures -or $PlacesFrom -or $WildsOnly -or $Hide -or $Only -or $Trace) -and ($Label -replace '[^A-Za-z0-9]+', '_') -eq $refTag) { "-Structures, -PlacesFrom, -WildsOnly, -Hide, -Only and -Trace need a -Label of their own (the reference's label replaces the reference the later runs replay)"; exit 1 }
+# (the package's build: a Shipping one has a claude_ue5-Win64-Shipping.exe; the GPU's passes and the trace need a Development one)
+$shipping = Test-Path (Join-Path $Out "Windows\claude_ue5\Binaries\Win64\claude_ue5-Win64-Shipping.exe")
+"package at $Out : $(if ($shipping) { 'Shipping (no GPU passes, no trace)' } else { 'not Shipping (Development or Test)' })"
+if ($Trace -and $shipping) { "-Trace needs a Development package (a Shipping build has no trace): package_mistward.ps1 -Config Development -Out <dir>"; exit 1 }
+if ($Trace) { $WildsOnly = $true; if (-not $Only) { $Only = "square:Brokenspire:12,square:Heaven:12,square:Graymourne:12" } }
+if ($Only) { $WildsOnly = $true }
 if ($PlacesFrom) {
     if (-not [IO.Path]::IsPathRooted($PlacesFrom)) { $PlacesFrom = Join-Path (Get-Location).Path $PlacesFrom }
     if (-not (Test-Path $PlacesFrom)) { "no places file at $PlacesFrom"; exit 1 }
@@ -72,10 +90,21 @@ try {
         $tag = $Label -replace '[^A-Za-z0-9]+', '_'
         $placesFrom = Join-Path $repo "claude_ue5\SourceArt\perf16\perf_BEFORE_LIST16_changes_$r.txt"
         if ($PlacesFrom) { $placesFrom = $PlacesFrom }
-        $replay = if ($tag -notlike "BEFORE*" -and (Test-Path $placesFrom)) { @("-RDPerfPlaces=`"$placesFrom`"") } else { @() }
+        $replay = if ($tag -ne $refTag -and (Test-Path $placesFrom)) { @("-RDPerfPlaces=`"$placesFrom`"") } else { @() }
         $mode = if ($Structures) { @("-RDStructures=$Structures") } else { @() }
         if ($Upscaler -ge 0) { $mode = @($mode) + @("-RDUpscaler=$Upscaler") }
         if ($Crowd -ge 0) { $mode = @($mode) + @("-RDCrowd=$Crowd") }
+        # (the list of 2026-12-07, PR 1: who is drawn, which places, the profile's switches, the trace's folder)
+        if ($Hide) { $mode = @($mode) + @("-RDHide25=$($Hide -replace '\s', '')") }
+        if ($Only) { $mode = @($mode) + @("-RDPerfOnly=$($Only -replace '\s', '')") }
+        if ($NoProfile) { $mode = @($mode) + @("-RDNoProfile25") }
+        if ($GpuCaptures -ge 0) { $mode = @($mode) + @("-RDProfileGpu25=$GpuCaptures") }
+        if ($Trace) {
+            $traces = Join-Path $Out "perf25_traces\$($tag)_$r"
+            if (Test-Path $traces) { Remove-Item $traces -Recurse -Force }
+            New-Item -ItemType Directory -Force $traces | Out-Null
+            $mode = @($mode) + @("-RDTrace25=`"$traces`"")
+        }
         # (the wilds' level (the cities and biomes), then the castle's and Heaven's fortress's first hall: the same file, one after the other)
         # (a list of argument lists: an if-expression unrolled @(, @()) into nothing, and the runs ran no leg)
         $legs = New-Object System.Collections.ArrayList; [void]$legs.Add([string[]]@())
@@ -102,6 +131,9 @@ try {
             $keep = Join-Path $repo "claude_ue5\SourceArt\perf16\perf_$($tag)_$r.txt"; New-Item -ItemType Directory -Force (Split-Path $keep) | Out-Null; Copy-Item $file $keep -Force; $files += $keep
             # (the pictures stay out of the repository: kept beside the package)
             $pk = Join-Path $Out "perf16_shots\$($tag)_$r"; if (Test-Path $shots) { New-Item -ItemType Directory -Force $pk | Out-Null; Copy-Item "$shots\*" $pk -Force; "    pictures: $pk" }
+            # (the list of 2026-12-07, PR 1: the profile's lines counted; the traces kept beside the package, out of the repository)
+            "    cpu25 lines: {0}, gpu25 lines: {1}, gpu25 pass lines: {2}" -f @($lines | Where-Object { $_ -like "cpu25|*" }).Count, @($lines | Where-Object { $_ -like "gpu25|*" }).Count, @($lines | Where-Object { $_ -match '^gpu25\|[^|]*\|[^|]*\|[^|]*\|(base_nanite|shadows|lumen)\|' }).Count
+            if ($Trace) { "    traces: $traces"; Get-ChildItem $traces -Filter *.utrace -ErrorAction SilentlyContinue | ForEach-Object { "      {0} ({1:N0} MB)" -f $_.Name, ($_.Length / 1MB) } }
         }
     }
 }
