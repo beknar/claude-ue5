@@ -294,12 +294,31 @@ namespace
 			const FRDClutterDecal26* Dd = G->ClutterDecals26.FindByPredicate([&](const FRDClutterDecal26& X) { return X.Name == Name; });
 			return Dd ? FMath::Lerp(Dd->Size.X, Dd->Size.Y, RDCl26wU(H)) : 0.f;
 		};
+		// (the decals left under the town's cap after the layers before this one, shared out: two fifths to the ground's kinds, a fifth each to
+		// the ways', the stains' and the damp and moss. n26h's Graymourne had 127 left after the docks and the streets, and the ground's kinds,
+		// laid first, took them all: no stain or moss)
+		static IConsoleVariable* TownCapCv = IConsoleManager::Get().FindConsoleVariable(TEXT("rd.ClutterDecals26"));
+		const int32 TownFree = FMath::Max(0, (TownCapCv ? TownCapCv->GetInt() : 400) - C.Decals.Num());
+		const int32 Budget = FMath::Min(WearCap, TownFree);
+		auto GroupOf = [](FName Cat) -> int32
+		{
+			const FString Cs = Cat.ToString();
+			if (Cs == TEXT("ruts") || Cs == TEXT("footprints") || Cs == TEXT("dirt")) return 1;
+			if (Cs == TEXT("window_stain") || Cs == TEXT("barrel_stain")) return 2;
+			if (Cs == TEXT("damp") || Cs.StartsWith(TEXT("moss"))) return 3;
+			return 0;
+		};
+		const int32 GroupCap[4] = { Budget - 3 * (Budget / 5), Budget / 5, Budget / 5, Budget / 5 };
+		int32 GroupUsed[4] = { 0, 0, 0, 0 };
+		St.Count.FindOrAdd(FName(TEXT("decal_budget"))) = Budget;
 		auto Decal = [&](FName Cat, FName Name, const FVector& At, const FVector& Nrm, float Size, float Yaw) -> bool
 		{
 			if (Size <= 0.f) { Refuse(FString::Printf(TEXT("decal %s: not in the table (975 decals, level)"), *Name.ToString())); return false; }
-			if (St.Decals.Num() >= WearCap) { ++St.CapRefused; return false; }
+			const int32 Grp = GroupOf(Cat);
+			if (St.Decals.Num() >= WearCap || GroupUsed[Grp] >= GroupCap[Grp]) { ++St.CapRefused; return false; }
 			const int32 I = C.AddDecal(Name, At, Nrm, Size, Yaw);
 			if (I < 0) { ++St.CapRefused; return false; }
+			++GroupUsed[Grp];
 			FRDCl26wDecal D; D.Cat = Cat; D.Index = I; St.Decals.Add(D);
 			St.Count.FindOrAdd(Cat)++;
 			return true;
