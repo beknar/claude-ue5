@@ -23144,7 +23144,8 @@ def faranim26_read():
                         "far_moving": int(q[7]), "gliders": int(q[8]), "farwalk": int(q[9]), "cap": int(q[10])})
         elif q[0] == "kind" and len(q) >= 8:
             out["kinds"][q[1]] = {"bodies": int(q[2]), "windows": int(q[3]), "moving": int(q[4]), "far_moving": int(q[5]), "gliders": int(q[6]), "held": int(q[7])}
-        elif q[0] == "glide" and len(q) >= 16:
+        # (a26e read none: a glide line has 15 fields, and the test wanted 16, so no glider's detail was ever recorded)
+        elif q[0] == "glide" and len(q) >= 15:
             out["glides"].append({"key": q[1], "kind": q[2], "t": float(q[3]), "moved": float(q[4]), "bones": float(q[5]), "dist": float(q[6]), "band": int(q[7]),
                                   "state": int(q[8]), "rule": int(q[9]), "anim": q[10] == "1", "ticking": q[11] == "1", "paused": q[12] == "1",
                                   "drawn": int(q[13]), "frames": int(q[14])})
@@ -23154,7 +23155,7 @@ def faranim26_read():
 def faranim26_walk():
     """the crowd's walkers by rule now (GetFarWalk26)"""
     q = str(L26D.get_far_walk26(G["gen"])).split("|")
-    keys = ("farwalk", "cap", "walking", "animated", "held", "free", "b2_walkers", "b3_walkers", "b3_skinned", "b3_inst", "drawn", "ticking")
+    keys = ("farwalk", "cap", "walking", "animated", "held", "free", "b2_walkers", "b3_walkers", "b3_skinned", "b3_inst", "drawn", "ticking", "b3_capped", "gap_never")
     out = {}
     for k, v in zip(keys, q):
         try: out[k] = int(v)
@@ -23178,7 +23179,7 @@ def faranim26_probe(sec):
         L26D.arm_far_anim26(G["gen"], False)
     r["glides"] = r["glides"][:12]
     r["walks_last"] = walks[-1] if walks else {}
-    for k in ("walking", "animated", "held", "free", "b3_walkers", "b3_skinned", "b3_inst", "ticking"):
+    for k in ("walking", "animated", "held", "free", "b3_walkers", "b3_skinned", "b3_inst", "ticking", "b3_capped", "gap_never"):
         r[k + "_max"] = max((w.get(k, 0) for w in walks if isinstance(w.get(k, 0), int)), default=0)
     return r
 
@@ -23209,7 +23210,7 @@ def faranim26_stands(sq):
 def faranim26_core(res, heaven):
     """the checks a city's square shares (see faranim26_step); res filled in place, its false conditions in res["failed"]"""
     g = G["gen"]
-    for k, v in (("rd.AnimBudget25", 1), ("rd.Crowd24", 1), ("rd.Wander25", 1), ("rd.FarWalk26", 1), ("rd.FarWalkers26", 24)):
+    for k, v in (("rd.AnimBudget25", 1), ("rd.Crowd24", 1), ("rd.Wander25", 1), ("rd.FarWalk26", 1), ("rd.FarWalkers26", 12)):
         faranim26_cv(k, v)
     g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False)
     sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
@@ -23246,9 +23247,11 @@ def faranim26_core(res, heaven):
         try:
             cap = yield from faranim26_probe(8.0)
         finally:
-            faranim26_cv("rd.FarWalkers26", 24)
+            faranim26_cv("rd.FarWalkers26", 12)
         res["cap2"] = cap
-        cond(res, "cap", {"skinned_within_cap": cap.get("b3_skinned_max", 99) <= 2 + 1, "no_gliders": cap.get("gliders", 1) == 0})
+        # (a26e: the cap counted every animated walker past 45 m, the children at play (left animated by design) among them: the capped kinds
+        # only now (GetFarWalk26's b3_capped: not a child at play, not one moved aside by a cart), and no slack)
+        cond(res, "cap", {"skinned_within_cap": cap.get("b3_capped_max", 99) <= 2, "no_gliders": cap.get("gliders", 1) == 0})
     # ---- the cost (recorded only: the editor's frame swings; the package measures it in PR 10): from the far stand, rd.FarWalk26 0 / 1
     # alternated three times, each 3 s to settle and 4 s read (stat unit's median), with the bodies ticking and skinned drawn
     cost = {"readings": []}
@@ -23294,7 +23297,7 @@ def faranim26_step(name, city):
         ok = False
     finally:
         g = G["gen"]
-        for k, v in (("rd.FarWalk26", 1), ("rd.FarWalkers26", 24)): faranim26_cv(k, v)
+        for k, v in (("rd.FarWalk26", 1), ("rd.FarWalkers26", 12)): faranim26_cv(k, v)
         try:
             L26D.arm_far_anim26(g, False)
             g.set_crowd_setting24(set_was, False); g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
