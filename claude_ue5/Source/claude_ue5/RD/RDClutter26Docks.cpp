@@ -302,6 +302,8 @@ namespace
 		int32 Scan = 0; bool bSelected = false;
 		int32 Next = 0, Lane = 0, Laid = 0, Frames = 0, Points = 0, Kept = 0;
 		double Ms = 0.0, MaxMs = 0.0;
+		/** a place's cost in LayKind as measured (ms): a batch is as many as the slice has time left for, 1 to 8 */
+		double PerMs = 1.0;
 		bool bStarted = false;
 		TMap<FName, int32> Was;
 	};
@@ -326,7 +328,8 @@ namespace
 		const uint32 Kh = HashCombine(C.TownSeed ^ 0x26C1u, GetTypeHash(K.Name));
 		while (Jb.Scan < C.Points.Num())
 		{
-			const int32 End = FMath::Min(Jb.Scan + 512, C.Points.Num());
+			if (FPlatformTime::Seconds() - T0 >= Budget) return false;
+			const int32 End = FMath::Min(Jb.Scan + 128, C.Points.Num());
 			for (int32 I = Jb.Scan; I < End; ++I)
 			{
 				const FRDClutterPoint26& P = C.Points[I];
@@ -336,7 +339,6 @@ namespace
 				if (Score >= K.Threshold && Score > 0.f) Jb.Cands.Add({ I, Score });
 			}
 			Jb.Scan = End;
-			if (Jb.Scan < C.Points.Num() && FPlatformTime::Seconds() - T0 >= Budget) return false;
 		}
 		TArray<FRDCl26dCand>& Kept = Jb.Cands;
 		Jb.Kept = Kept.Num();
@@ -377,6 +379,8 @@ namespace
 		const double Budget = FMath::Max(1.f, CVarRDDocks26SliceMs.GetValueOnGameThread()) / 1000.0;
 		while (W.J < W.Jobs.Num())
 		{
+			// (nothing begun past the budget: the first slice's is spent by the layer's reading of the harbour, its kinds wait a frame)
+			if (FPlatformTime::Seconds() - T0 >= Budget) break;
 			FRDCl26dJob& Jb = W.Jobs[W.J];
 			const double Js = FPlatformTime::Seconds();
 			const FRDClutterKind26* K = C.FindKind(Jb.Kind);
@@ -393,13 +397,20 @@ namespace
 				Jb.Ms += Part; Jb.MaxMs = FMath::Max(Jb.MaxMs, Part); ++Jb.Frames;
 				break;
 			}
-			while (Jb.Next < Jb.In.Num() && FPlatformTime::Seconds() - T0 < Budget)
+			// (r26b: 16 places a call reached 50.7 ms in one frame of an 8 ms slice; now as many as the time left allows at the cost measured,
+			// one at the least, the clock asked after every call)
+			while (Jb.Next < Jb.In.Num())
 			{
-				const int32 Nb = FMath::Min(16, Jb.In.Num() - Jb.Next);
+				const double Left = (Budget - (FPlatformTime::Seconds() - T0)) * 1000.0;
+				if (Left <= 0.0) break;
+				const int32 Nb = FMath::Clamp((int32)(Left / FMath::Max(Jb.PerMs, 0.05)), 1, FMath::Min(8, Jb.In.Num() - Jb.Next));
 				TArray<FRDClutterLayIn26> Batch;
 				Batch.Append(Jb.In.GetData() + Jb.Next, Nb);
 				Jb.Next += Nb;
+				const double Cs = FPlatformTime::Seconds();
 				Jb.Laid += C.LayKind(*K, Batch, Jb.Backend, K->Max);
+				const double Per = (FPlatformTime::Seconds() - Cs) * 1000.0 / Nb;
+				Jb.PerMs = FMath::Max(Per, Jb.PerMs * 0.7 + Per * 0.3);          // (up at once, down slowly: a pile's settling is dear)
 			}
 			const double Spent = (FPlatformTime::Seconds() - Js) * 1000.0;
 			Jb.Ms += Spent; Jb.MaxMs = FMath::Max(Jb.MaxMs, Spent); ++Jb.Frames;
