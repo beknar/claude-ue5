@@ -601,15 +601,33 @@ int32 ARDClutter26::RunCpp(const FRDClutterKind26& K, uint32 Mask, int32 Max)
 	const uint32 Kh = KindHash(K.Name);
 	struct FC { int32 I; float Score; };
 	TArray<FC> Kept;
+	// (the points dropped before the lay counted by kind and reason too (p26a: DoorBits 250 points, 0 kept, no reason said))
+	auto Drop = [&](const TCHAR* Why) { RefusedByKind.FindOrAdd(K.Name.ToString() + TEXT("|") + Why)++; };
+	float MaxD = 0.f;
 	for (int32 I = 0; I < Points.Num(); ++I)
 	{
 		const FRDClutterPoint26& P = Points[I];
-		if (!PointFor(K, P, Mask)) continue;
+		if (!PointFor(K, P, Mask))
+		{
+			if (Mask & (1u << (uint32)P.Zone))
+			{
+				if (!K.bFlat && P.DPath < K.PathClear) Drop(TEXT("pre: within path_clear of a lane"));
+				else Drop(TEXT("pre: its building's kind"));
+			}
+			continue;
+		}
 		++Run.Points;
 		// (PCG's attribute noise times the density, then the density filter at the threshold)
-		const float Score = PointDensity(K, P) * RDCl26U(RDCl26H(Kh, P.Hash));
-		if (Score >= K.Threshold && Score > 0.f) Kept.Add({ I, Score });
+		const float Dn = PointDensity(K, P);
+		MaxD = FMath::Max(MaxD, Dn);
+		const float U = RDCl26U(RDCl26H(Kh, P.Hash));
+		const float Score = Dn * U;
+		if (Score >= K.Threshold && Score > 0.f) { Kept.Add({ I, Score }); continue; }
+		if (Dn < K.Threshold) Drop(TEXT("pre: density under the threshold"));
+		else Drop(TEXT("pre: the noise under the threshold"));
 	}
+	if (Run.Points > 0 && MaxD < K.Threshold)
+		UE_LOG(LogRDClutter26, Warning, TEXT("RDCLUTTER26 %s: the densest of its %d points is %.3f, under its threshold %.3f: none can be kept"), *K.Name.ToString(), Run.Points, MaxD, K.Threshold);
 	Run.Kept = Kept.Num();
 	// (self-pruning: the higher first, none within Prune of one kept)
 	Kept.Sort([](const FC& A, const FC& B) { return A.Score > B.Score; });
@@ -619,7 +637,7 @@ int32 ARDClutter26::RunCpp(const FRDClutterKind26& K, uint32 Mask, int32 Max)
 		const FRDClutterPoint26& P = Points[C.I];
 		bool bNear = false;
 		for (const FVector& T : Taken) if (FVector::DistSquared2D(T, P.At) < FMath::Square(K.Prune)) { bNear = true; break; }
-		if (bNear) continue;
+		if (bNear) { Drop(TEXT("pre: pruned within prune of one kept")); continue; }
 		Taken.Add(P.At);
 		// (the turn and scale jitter, as PCG's transform node)
 		const uint32 H = RDCl26H(Kh ^ 0x7A11u, P.Hash);
