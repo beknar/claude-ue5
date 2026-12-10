@@ -95,6 +95,9 @@ struct FRDCrowdMember24
 	 *  far walker's animation applied to its body now; its pre-posed copy (an index of Isms and its instance in it; -1 none) */
 	uint8 FarRule26 = 0; bool bFarAnimOn26 = false;
 	int32 InstIsm26 = -1, InstIx26 = -1;
+	/** (g26g: moved by another's rule (a cart's push) until then: animated whatever the cap, its walk played while it is pushed (the clip it
+	 *  had, put back after; -1 none); its body ticking its pose while drawn on screen though its own mesh is hidden by what stands before it */
+	float FarMovedUntil26 = -1.f; int8 PushClip26 = -1; bool bTickAlways26 = false;
 };
 
 /** PR 11 (RDList24k.cpp): a body whose head, neck and upper spine are turned after its animation (the bones' component-space transforms,
@@ -442,6 +445,8 @@ private:
 	void FarWalkPass26();
 	/** a frame: the pre-posed copies of walkers that walk on placed where they now are */
 	void FarInstFrame26();
+	/** a member moved by another's rule (a cart's push): its walk played while it moves, and in a far band animated at once */
+	void FarWalkMoved26(FRDCrowdMember24& M, float Now);
 	/** rd.FarWalkRate26: a far walker's animation interval where the budget does not drive its body */
 	static float FarWalkRate26();
 

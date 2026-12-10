@@ -791,10 +791,14 @@ FString ARDCrowd24::MemberLine(int32 I) const
 	const UAnimationAsset* Playing = Si ? Si->GetAnimationAsset() : nullptr;
 	// (the list of 2026-12-09, PR 4: then its walk's rule, the far walker's animation on, its copy placed by FarInstFrame26, its animation not
 	// paused (under the budget a throttled body's tick is off between its updates: "not paused" is the body not frozen), walking now)
-	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
+	// (g26g: and the seconds since its own mesh was drawn on screen (its parts apart) and its pose's tick option: the budget ticks a body
+	// whose own mesh was drawn)
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%.2f|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
 		M.Pos.X, M.Pos.Y, M.Pos.Z, M.Fade, B && B->IsComponentTickEnabled() && !B->bPauseAnims ? 1 : 0, B ? B->PrimaryComponentTick.TickInterval : -1.f,
 		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip, M.Ring, Playing ? *Playing->GetName() : TEXT("-"),
-		(int32)M.FarRule26, M.bFarAnimOn26 ? 1 : 0, M.InstIsm26 >= 0 ? 1 : 0, B && !B->bPauseAnims ? 1 : 0, RDL26dWalking(M) ? 1 : 0);
+		(int32)M.FarRule26, M.bFarAnimOn26 ? 1 : 0, M.InstIsm26 >= 0 ? 1 : 0, B && !B->bPauseAnims ? 1 : 0, RDL26dWalking(M) ? 1 : 0,
+		B ? FMath::Min(Now - B->GetLastRenderTimeOnScreen(), 999.f) : -1.f, B ? (int32)B->VisibilityBasedAnimTickOption : -1);
 }
 
 bool ARDCrowd24::PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time)
