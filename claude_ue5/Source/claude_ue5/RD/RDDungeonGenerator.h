@@ -6027,7 +6027,30 @@ public:
 	void Tick25i(float Dt);
 	float Tick25iT = 0.f;
 	void EndPlay25i();
+
+	// ---- the list of 2026-12-09, PR 3 (RDList26c.cpp): no torchlight through the thatch
+	/** rd.TorchShadow26's value rd.TownLod's lights were gathered with (gathered again when it changes) */
+	int32 TownLodTorch26 = -1;
+	/** tests: the lights and flames inside building Bld (its rectangle grown by 1 m) shown (Mode 1) or hidden (0) whoever is in it, or as
+	 *  the lit rule has them (-1) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") void SetThatchLit26(int32 Bld, int32 Mode);
+	/** tests: "<bld>|<mode>|<components forced>|<shown>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchLit26() const;
+	void ThatchForce26();
+	int32 ThatchBld26 = -1, ThatchMode26 = -1;
+	TArray<TWeakObjectPtr<USceneComponent>> ThatchComps26;
+	TWeakObjectPtr<class ARDSection> ThatchFor26;
 };
+
+/** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
+ *  flicker); its tag; rd.TorchShadow26; rd.TorchFlicker26 holding its flicker; the switches' stamp; rd.TownLod's gather of a light (a torch
+ *  casts by rd.TorchShadow26 alone, its shadow turned off when the switch is) */
+bool RDIsTorch26(const class UPointLightComponent* L);
+void RDTagTorch26(class UPointLightComponent* L);
+bool RDTorchShadow26On();
+bool RDTorchFlickerHeld26(const class UPointLightComponent* L);
+int32 RDTorchStamp26();
+void RDTorchGather26(class UPointLightComponent* L, bool& bShadows);
 
 /** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
 void RDGutterLook25(class UHierarchicalInstancedStaticMeshComponent* C);

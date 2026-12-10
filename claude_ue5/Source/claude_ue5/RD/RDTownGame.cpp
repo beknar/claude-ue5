@@ -26,6 +26,7 @@
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
+#include "Misc/ScopeExit.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "RD/RDList25a.h"
@@ -1217,6 +1218,7 @@ void ARDDungeonGenerator::TickTownLights(float Dt)
 {
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S || S->TownBlds.Num() == 0) return;
+	ON_SCOPE_EXIT { ThatchForce26(); };          // (the list of 2026-12-09, PR 3: a test's building lit or dark whoever is in it, RDList26c.cpp)
 	if (S->IsBuilding()) return;          // (the list of 2026-11-22, PR #113's review: a wilderness city's lights gathered while it was built missed most)
 	TownLightsT -= Dt;
 	if (DoorLitChanged25()) TownLightsT = 0.f;          // (the list of 2026-12-07: a door opened near her lights its building at once: RDList25i.cpp)
