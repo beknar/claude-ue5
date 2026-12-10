@@ -192,7 +192,7 @@ void ARDSection::Clutter26Docks(FRDDocks26& D) const
 			D.QuayHalf = 120.f;
 		}
 	}
-	// ---- the band of quay ground: open ground 1.2 to 13.5 m from the water, four points a tile, each's way out from the nearest water
+	// ---- the band of quay ground: open ground 1.2 to 13.5 m from the water, two points a tile, each's way out from the nearest water
 	{
 		const FIntRect Rr(H.Min - FIntPoint(6, 6), H.Max + FIntPoint(6, 6));
 		for (int32 X = Rr.Min.X; X < Rr.Max.X; ++X)
@@ -201,7 +201,11 @@ void ARDSection::Clutter26Docks(FRDDocks26& D) const
 				const FIntPoint T(X, Y);
 				if (!Land(T) || IsPier(T)) continue;
 				const FVector C = Flat(LocalToWorld(T));
-				for (int32 K = 0; K < 4; ++K)
+				// (two points a tile on a diagonal, the other diagonal on the next tile: four a tile were 2408 points and 666 ms of laying with
+				// the C++ back-end in n26g, and the kinds' pruning kept few of them)
+				const bool bEven = ((X + Y) & 1) == 0;
+				const int32 Ks[2] = { bEven ? 0 : 1, bEven ? 3 : 2 };
+				for (const int32 K : Ks)
 				{
 					const FVector P = C + FVector((K & 1) ? M * 0.25f : -M * 0.25f, (K & 2) ? M * 0.25f : -M * 0.25f, 0.f);
 					// (the nearest water: the nearest point of the nearest water tile within 6 tiles)
