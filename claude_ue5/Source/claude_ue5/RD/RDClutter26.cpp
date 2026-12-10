@@ -155,10 +155,11 @@ void ARDSection::Clutter26Zones(TArray<FRDClutterPoint26>& Out) const
 				if (B < 0 || bPier) continue;
 				const ARDSection::FTownBld& Bd = TownBlds[B];
 				const bool bDoorSide = Bd.DoorSide >= 0 && Bd.DoorSide < 4 && RDCl26Dir4[Bd.DoorSide] == FIntPoint(-RDCl26Dir4[D].X, -RDCl26Dir4[D].Y);
-				// (the door's tile: a point at each end of its edge, 146 cm off the door's middle. The edge's four points every 75 cm with the
+				// (the door's tile: a point at each end of its edge, 136 cm off the door's middle (146 cm put the piece 11 cm off the wall's face
+				//  at the tile's corner: n26a laid no DoorBits from 246 points; DoorBits stands 60 cm out, its wall_offset 36). The edge's four points every 75 cm with the
 				//  door's 120 cm left out kept none (all four within 112 cm: 884 g26a's Doorway 0), and Why keeps anything within 120 cm and the
 				//  radius of the door's middle, and 100 cm and the radius of its way's axis, clear)
-				if (bDoorSide && O == Bd.DoorTile) { for (const float Sd : { -1.f, 1.f }) Add(ERDClutterZone26::Doorway, Mid + Along * (Sd * (M * 0.5f - 4.f)), -Dv, B); continue; }
+				if (bDoorSide && O == Bd.DoorTile) { for (const float Sd : { -1.f, 1.f }) Add(ERDClutterZone26::Doorway, Mid + Along * (Sd * (M * 0.5f - 14.f)), -Dv, B); continue; }
 				// (a building across the tile too: an alley)
 				const FIntPoint Back = T - RDCl26Dir4[D];
 				const bool bAlley = In(Back) && BldAt[Idx(Back)] >= 0;
@@ -396,7 +397,7 @@ void ARDClutter26::ClearAll()
 	if (ARDSection* S = Section.Get()) S->ClearClutter26Feet();
 	PcgQueue.Empty();
 	if (GRDCl26Running.Get() == this) GRDCl26Running.Reset();
-	Refused = 0; Candidates = 0; RefusedWhy.Empty();
+	Refused = 0; Candidates = 0; RefusedWhy.Empty(); RefusedByKind.Empty();
 }
 
 int32 ARDClutter26::GatherZones()
@@ -645,7 +646,7 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 	TMap<FIntPoint, TArray<int32>> Cells;
 	auto CellOf = [](const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / 400.f), FMath::FloorToInt(P.Y / 400.f)); };
 	for (int32 I = 0; I < Laid.Num(); ++I) if (Laid[I].R > 0.f) Cells.FindOrAdd(CellOf(Laid[I].At)).Add(I);
-	auto Refuse = [&](const TCHAR* Why) { ++Refused; RefusedWhy.FindOrAdd(FName(Why))++; };
+	auto Refuse = [&](const TCHAR* Why) { ++Refused; RefusedWhy.FindOrAdd(FName(Why))++; RefusedByKind.FindOrAdd(K.Name.ToString() + TEXT("|") + Why)++; };
 	FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDClutter26), false, this);
 	FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
 	const uint32 Kh = KindHash(K.Name);
@@ -1136,6 +1137,7 @@ TArray<FString> ARDClutter26::Lines() const
 	for (const FRun& R : Runs)
 		Out.Add(FString::Printf(TEXT("run|%s|%d|%d|%d|%d|%d|%.2f|%d|%.2f|%s"), *R.Kind.ToString(), (int32)R.Backend, R.Points, R.Kept, R.Pruned, R.Laid, R.Ms, R.Frames, R.MaxFrameMs, *R.Fallback));
 	for (const auto& Kv : RefusedWhy) Out.Add(FString::Printf(TEXT("refused|%s|%d"), *Kv.Key.ToString(), Kv.Value));
+	for (const auto& Kv : RefusedByKind) Out.Add(FString::Printf(TEXT("refusedk|%s|%d"), *Kv.Key, Kv.Value));
 	Out.Add(FString::Printf(TEXT("paint|%d|%d"), Painted.Num(), GroundMatWas.IsValid() ? 1 : 0));
 	return Out;
 }
@@ -1359,7 +1361,7 @@ bool ARDPileSettle26::Start(ARDDungeonGenerator* InGen, const FString& SpecPath,
 			}
 		Designs.Add(Dg);
 	}
-	T0 = FPlatformTime::Seconds(); QuietSince = -1.0; WinT0 = -1.0; Windows = 0; MaxMoved = MaxTurned = -1.f; State = 1;
+	T0 = FPlatformTime::Seconds(); QuietSince = -1.0; WinT0 = -1.0; Windows = 0; DampStage = 0; MaxMoved = MaxTurned = -1.f; State = 1;
 	UE_LOG(LogRDClutter26, Log, TEXT("RDCLUTTER26 piles: %d designs dropped over %s"), Designs.Num(), *Base.ToString());
 	return Designs.Num() > 0;
 }
@@ -1374,25 +1376,32 @@ void ARDPileSettle26::Tick(float DeltaSeconds)
 	if (GT0 < 0.0) { GT0 = Gt; WinT0 = Gt; }
 	// (a piece is measured where it is drawn: its mesh's transform, the one written; what fell off is left out, as Finish leaves it out)
 	auto OnFloor = [](const FDesign& D, const FVector& L) { return L.Z > D.Origin.Z - 50.f && FVector::Dist2D(L, D.Origin) <= 830.f; };
-	// (from DampFrom s of game time the bodies' damping rises: Chaos has no rolling resistance and a log or a coil rolled on for 25 s. The
-	//  damping only slows: under gravity a tipping crate still turns tens of degrees a second, far over the 0.5 degrees a second it must stay under)
-	const float Damp = FMath::Max(0.f, (float)(Gt - GT0) - DampFrom);
-	if (Damp > 0.f)
+	// (from DampFrom s of game time the bodies' damping is raised, twice and no more: Chaos has no rolling resistance and a log or a coil
+	//  rolled on for 25 s. Set every frame (m26a), it was asked of every body each tick for nothing. It only slows: under gravity a tipping
+	//  piece still turns tens of degrees a second, far over the 0.5 degrees a second it must stay under)
+	const int32 Stage = (Gt - GT0) >= DampFrom + 4.f ? 2 : (Gt - GT0) >= DampFrom ? 1 : 0;
+	if (Stage > DampStage)
+	{
+		DampStage = Stage;
 		for (FDesign& D : Designs)
 			for (FPiece& P : D.Pieces)
 				if (P.Body && P.Body->IsSimulatingPhysics())
 				{
-					P.Body->SetLinearDamping(FMath::Min(0.4f + 1.5f * Damp, 6.f));
-					P.Body->SetAngularDamping(FMath::Min(0.8f + 4.f * Damp, 30.f));
+					P.Body->SetLinearDamping(Stage == 1 ? 3.f : 6.f);
+					P.Body->SetAngularDamping(Stage == 1 ? 12.f : 30.f);
 				}
-	// (every second of game time: each piece's move and turn since the last)
+	}
+	// (every second of game time: each piece's move and turn since the last. Each design is taken on its own: once its pieces moved under
+	//  StillCm and turned under StillDeg in a second, its bodies stop simulating where they lie and that second's measure is its record.
+	//  m26a waited for all 27 to be still in one same second, and at 25 s two were not (sacks_c 0.67 cm, logs_d 1.24 degrees) while
+	//  each had been still before: 27 piles' small settling seldom stops in the same second)
 	bool bWindow = false;
 	if (Gt - WinT0 >= 1.0)
 	{
 		bWindow = true; ++Windows; WinT0 = Gt;
-		MaxMoved = 0.f; MaxTurned = 0.f;
 		for (FDesign& D : Designs)
 		{
+			if (D.bFrozen) continue;
 			D.Moved = 0.f; D.Turned = 0.f;
 			for (FPiece& P : D.Pieces)
 			{
@@ -1404,19 +1413,25 @@ void ARDPileSettle26::Tick(float DeltaSeconds)
 				if (!OnFloor(D, Wt.GetLocation())) continue;
 				D.Moved = FMath::Max(D.Moved, P.Moved); D.Turned = FMath::Max(D.Turned, P.Turned);
 			}
-			MaxMoved = FMath::Max(MaxMoved, D.Moved); MaxTurned = FMath::Max(MaxTurned, D.Turned);
+			if (Windows >= 2 && D.Moved < StillCm && D.Turned < StillDeg)
+			{
+				D.bFrozen = true; D.FrozenAt = Gt - GT0;
+				for (FPiece& P : D.Pieces) if (P.Body && P.Body->IsSimulatingPhysics()) P.Body->SetSimulatePhysics(false);
+			}
 		}
+		MaxMoved = 0.f; MaxTurned = 0.f;
+		for (const FDesign& D : Designs) { MaxMoved = FMath::Max(MaxMoved, D.Moved); MaxTurned = FMath::Max(MaxTurned, D.Turned); }
 	}
-	const bool bStill = bWindow && Windows >= 2 && MaxMoved < StillCm && MaxTurned < StillDeg;
+	const bool bStill = bWindow && !Designs.ContainsByPredicate([](const FDesign& D) { return !D.bFrozen; });
 	if (bStill || Now - T0 > MaxSec)
 	{
 		bTimedOut = !bStill;
-		if (bTimedOut)   // (which pieces kept moving in the last second: named in the log)
+		if (bTimedOut)   // (which pieces of the designs not yet still kept moving in the last second: named in the log)
 		{
 			int32 Named = 0;
 			for (const FDesign& D : Designs)
 				for (const FPiece& P : D.Pieces)
-					if (P.Mesh && Named < 16 && (P.Moved >= StillCm || P.Turned >= StillDeg) && OnFloor(D, P.Mesh->GetComponentLocation()))
+					if (!D.bFrozen && P.Mesh && Named < 16 && (P.Moved >= StillCm || P.Turned >= StillDeg) && OnFloor(D, P.Mesh->GetComponentLocation()))
 					{
 						const FVector L = P.Mesh->GetComponentLocation() - D.Origin;
 						UE_LOG(LogRDClutter26, Warning, TEXT("RDCLUTTER26 piles: still moving at %.0f s: %s %s at (%.0f, %.0f, %.0f) moved %.2f cm, turned %.2f deg in the last second"), MaxSec, *D.Id.ToString(), *P.Piece.ToString(), L.X, L.Y, L.Z, P.Moved, P.Turned);
@@ -1449,6 +1464,7 @@ void ARDPileSettle26::Finish()
 		TSharedPtr<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("id"), D.Id.ToString()); O->SetStringField(TEXT("kind"), D.Kind.ToString());
 		O->SetNumberField(TEXT("moved_cm"), FMath::RoundToFloat(D.Moved * 1000.f) / 1000.f); O->SetNumberField(TEXT("turned_deg"), FMath::RoundToFloat(D.Turned * 1000.f) / 1000.f);
+		O->SetBoolField(TEXT("still"), D.bFrozen); O->SetNumberField(TEXT("still_at_s"), FMath::RoundToFloat(D.FrozenAt * 10.f) / 10.f);          // (its record's second: the move and turn above)
 		O->SetNumberField(TEXT("radius"), FMath::RoundToFloat(FMath::Max(All.GetExtent().X, All.GetExtent().Y) + 10.f));
 		O->SetNumberField(TEXT("height"), FMath::RoundToFloat(All.Max.Z + Shift.Z));
 		TArray<TSharedPtr<FJsonValue>> Ps;
