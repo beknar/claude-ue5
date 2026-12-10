@@ -6037,6 +6037,18 @@ public:
 	int32 ThatchBld26 = -1, ThatchMode26 = -1;
 	TArray<TWeakObjectPtr<USceneComponent>> ThatchComps26;
 	TWeakObjectPtr<class ARDSection> ThatchFor26;
+	/** round i26a: the thatch's own sparkle. rd.Thatch26 swaps House Forge's MI_Thatch for 974 thatch's MI_Thatch26 on the town's meshes
+	 *  (1) or puts it back (0); applied from TickTownLights, again every 2 s while the section's meshes change */
+	void ThatchMat26(class ARDSection* S);
+	/** tests: "<rd.Thatch26>|<both materials found>|<components changed by the last pass>|<slots on MI_Thatch>|<slots on MI_Thatch26>|
+	 *  <slots on a dynamic instance of either>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchMat26() const;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> ThatchOld26;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> ThatchNew26;
+	TWeakObjectPtr<class ARDSection> ThatchMatFor26;
+	int32 ThatchMatMode26 = -1, ThatchMatComps26 = -1;
+	double ThatchMatNext26 = 0.0;
+	FString ThatchMatState26;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and

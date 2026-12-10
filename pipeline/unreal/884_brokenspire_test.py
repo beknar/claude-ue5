@@ -22820,6 +22820,15 @@ def torches26(bi=None):
     return out
 
 
+def thatch_mat26():
+    """rd.Thatch26's last pass (GetThatchMat26): the switch, both materials found, components changed, slots on MI_Thatch, on MI_Thatch26,
+    on a dynamic instance of either"""
+    try: p = str(G["gen"].get_thatch_mat26()).split("|")
+    except Exception as e: return {"error": str(e)[:80]}
+    k = ("switch", "found", "changed", "old", "new", "dynamic")
+    return {k[i]: int(p[i]) for i in range(min(len(k), len(p)))}
+
+
 def roi26(cam, yaw, pts, fov=60.0, aspect=16.0 / 9.0):
     """the screen box (x0, y0, x1, y1 as fractions, y down) of world points seen from a camera at cam turned to yaw (pitch 0, fov across)"""
     t = math.tan(math.radians(fov) * 0.5); cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -22857,7 +22866,13 @@ def step_thatch26():
     casting torch's shadow by MegaLights' ray tracing as before ("shadow_rt", "both_rt": rd.TorchMega26 0), out of MegaLights ("shadow",
     "both": 1, the default) and by virtual shadow maps ("both_vsm": 2), and old's and the defaults' pans again with TSR off
     (r.AntiAliasingMethod 0, sparkle_notsr). The sparkle is the torch's when old's lit pans sparkle over 1.2 times its dark ones; else the
-    sparkle's fault is NOT SHOWN and the step still fails on it"""
+    sparkle's fault is NOT SHOWN and the step still fails on it.
+    Round i26a: the leak was cut (8.65 to 0.8 at dusk) and the sparkle was the thatch's own (0.0029 to 0.0033 dark, the torch's part 0.0004 to
+    0.0008; 0.0093 with TSR off). Every configuration above is read with House Forge's MI_Thatch (rd.Thatch26 0); then, in the town built
+    with rd.TorchOut26 1 and the torches' defaults, "mat0" (MI_Thatch) and "mat1" (974 thatch's MI_Thatch26) at each hour, twice,
+    interleaved, each swap read back on the town's meshes (GetThatchMat26). The thatch's fix is shown when at every hour mat1's dark sparkle
+    is under 0.8 of mat0's, its worst under mat0's best; the unfixed case judged the same way (mat0's second reading against its first) must
+    not pass. default_cuts_sparkle: the defaults' material (rd.Thatch26's default) is the one shown; default_cuts_leak is read on it"""
     g = G["gen"]; res = {"configs": {}, "builds": {}, "screen": []}; quiet(True); h0 = g.get_town_hour()
     def cvi(n):
         try: return unreal.SystemLibrary.get_console_variable_int_value(n)
@@ -22865,6 +22880,7 @@ def step_thatch26():
     d_out, d_shadow, d_flicker, d_mega = cvi("rd.TorchOut26"), cvi("rd.TorchShadow26"), cvi("rd.TorchFlicker26"), cvi("rd.TorchMega26")
     res["defaults"] = {"rd.TorchOut26": d_out, "rd.TorchShadow26": d_shadow, "rd.TorchFlicker26": d_flicker, "rd.TorchMega26": d_mega}
     eye0, hide0, st0, aa0 = cvi("r.EyeAdaptationQuality"), cvi("rd.Hide25"), cvi("rd.Structures17"), cvi("r.AntiAliasingMethod")
+    d_thatch = cvi("rd.Thatch26"); res["defaults"]["rd.Thatch26"] = d_thatch
     dname = ("old" if d_out == 0 else "out") if not d_shadow else \
         {(0, 0): "shadow_rt", (0, 1): "shadow", (0, 2): "shadow_vsm", (1, 0): "both_rt", (1, 1): "both", (1, 2): "both_vsm"}.get((1 if d_out else 0, d_mega if d_mega in (0, 1, 2) else 1), "both")
     HOURS = (("night", 22.0), ("dusk", 19.5))
@@ -23012,7 +23028,7 @@ def step_thatch26():
               (1, (("out", 0, 0, 0), ("both_rt", 1, 0, 0), ("both", 1, 0, 1), ("both_vsm", 1, 0, 2), ("both_steady", 1, 1, 1))))
     try:
         yield from in_brokenspire25(res); g = G["gen"]
-        cv25("rd.Structures17 0"); cv25("r.EyeAdaptationQuality 0"); cv25("rd.Hide25 7")
+        cv25("rd.Structures17 0"); cv25("r.EyeAdaptationQuality 0"); cv25("rd.Hide25 7"); cv25("rd.Thatch26 0")
         for out, confs in BUILDS:
             res["builds"][str(out)] = bres = (yield from rebuild26(out))
             yield from at_hour(22.0); hide()
@@ -23053,6 +23069,18 @@ def step_thatch26():
                         r = yield from measure(f"{name}_{hn}", rep, notsr=(name in ("old", dname)))
                         res["configs"].setdefault(f"{name}@{hn}", []).append(r)
             cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}"); cv25(f"rd.TorchMega26 {d_mega}")
+            if out == 1:
+                # ---- the thatch's own material (round i26a): MI_Thatch against MI_Thatch26, the torches as the defaults have them
+                for hn, h in HOURS:
+                    yield from at_hour(h); hide()
+                    for rep in range(2):
+                        for m in (0, 1):
+                            cv25(f"rd.Thatch26 {m}"); yield from rwait(3.0)
+                            st_ = thatch_mat26()
+                            r = yield from measure(f"mat{m}_{hn}", rep)
+                            r["mat"] = st_
+                            res["configs"].setdefault(f"mat{m}@{hn}", []).append(r)
+                cv25("rd.Thatch26 0")
         # ---- the cost: frame rates where she stands, the shadows by the switch (with, without, with again), the people shown, the lit rule's
         if view and "view_lost" not in res:
             yield from at_hour(22.0)
@@ -23075,6 +23103,7 @@ def step_thatch26():
         try: G["gen"].set_thatch_lit26(-1, -1)
         except Exception: pass
         cv25(f"rd.TorchOut26 {d_out}"); cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}"); cv25(f"rd.TorchMega26 {d_mega}")
+        cv25(f"rd.Thatch26 {d_thatch if d_thatch is not None else 1}")
         cv25(f"r.AntiAliasingMethod {aa0 if aa0 is not None else 4}")
         cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
         if st0 is not None: cv25(f"rd.Structures17 {st0}")
@@ -23115,6 +23144,27 @@ def step_thatch26():
     oc = C.get(f"old@{hour_}", []) if hour_ else []
     lit_s = [r["sparkle_hf"] for r in oc if r.get("sparkle_hf") is not None]; dark_s = [r["sparkle_dark"] for r in oc if r.get("sparkle_dark") is not None]
     sp_shown = bool(lit_s and dark_s and oS.get("sparkle_hf") and oS.get("sparkle_dark") and oS["sparkle_hf"] > 1.2 * oS["sparkle_dark"] and min(lit_s) > max(dark_s))
+    # (the thatch's own: mat1 against mat0 by the dark pans' sparkle at every hour; the same judge on mat0's second reading against its first)
+    def dark_of(n, rep_=None): return [r["sparkle_dark"] for r in C.get(n, []) if r.get("sparkle_dark") is not None and (rep_ is None or r.get("rep") == rep_)]
+    def mat_cut(a, b):
+        if not a or not b: return None
+        ma, mb = sum(a) / len(a), sum(b) / len(b)
+        return mb < 0.8 * ma and max(b) < min(a)
+    mats = {}
+    for hn, _ in HOURS:
+        m0, m1 = dark_of(f"mat0@{hn}"), dark_of(f"mat1@{hn}")
+        mats[hn] = {"mat0": m0, "mat1": m1, "cut": mat_cut(m0, m1), "control": mat_cut(dark_of(f"mat0@{hn}", 0), dark_of(f"mat0@{hn}", 1)),
+                    "ratio": round((sum(m1) / len(m1)) / (sum(m0) / len(m0)), 3) if m0 and m1 and sum(m0) > 0 else None}
+    res["thatch_mat"] = mats
+    mat_read = all(mats[hn]["cut"] is not None for hn, _ in HOURS)
+    mat_shown = mat_read and all(mats[hn]["cut"] for hn, _ in HOURS)
+    control_fails = mat_read and not any(mats[hn]["control"] for hn, _ in HOURS)
+    res["thatch_fix"] = True if (mat_shown and control_fails) else ("NOT SHOWN: MI_Thatch26's dark sparkle against MI_Thatch's: " +
+                                                                   ", ".join(f"{hn} {mats[hn]['ratio']}" for hn, _ in HOURS) +
+                                                                   ("" if control_fails else "; MI_Thatch against itself passed the same judge"))
+    MS = [r.get("mat", {}) for k, rs in C.items() if k.startswith("mat") for r in rs]
+    swaps_ok = bool(MS) and all(x.get("found") == 1 for x in MS) and \
+        all((x.get("new", 0) > 0 and x.get("old", 1) == 0) if x.get("switch") == 1 else (x.get("old", 0) > 0 and x.get("new", 1) == 0) for x in MS)
     res["sparkle_fault"] = True if sp_shown else ("NOT SHOWN: old's lit pans sparkled %s against %s with the building's lights dark: the thatch's sparkle there is "
                                                    "not the torch's" % (oS.get("sparkle_hf"), oS.get("sparkle_dark")))
     if hour_ and oS.get("sparkle_notsr") is not None:
@@ -23132,6 +23182,7 @@ def step_thatch26():
         ts = [t for k, rs in C.items() if k.split("@")[0] == prefix for r in rs for t in r.get("torch", []) if t["casting"]]
         return bool(ts) and all(t.get("mega") == allowed and t.get("mega_method") == method for t in ts)
     dc = cuts(dname, hour_) if (dname != "old" and hour_) else {"leak": False, "sparkle": False}
+    if d_thatch and dname != "old" and hour_: dc = dict(dc, leak=cuts("mat1", hour_).get("leak"))          # (the defaults wear MI_Thatch26)
     conds = {"no_error": "error" not in res and "view_lost" not in res,
              "thatch_view": isinstance(res.get("view"), dict),
              "built": all(res["builds"].get(k, {}).get("ok") for k in ("0", "1")),
@@ -23142,7 +23193,9 @@ def step_thatch26():
              "torch_no_shadow0": bool(casting("old")) and not any(casting("old")) and not any(casting("out")),
              "fault_shown": shown,
              "default_cuts_leak": bool(dc.get("leak")),
-             "default_cuts_sparkle": sp_shown and bool(dc.get("sparkle"))}
+             "thatch_swapped": swaps_ok,
+             "thatch_unfixed_fails": control_fails,
+             "default_cuts_sparkle": bool(d_thatch) and mat_shown and control_fails}
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("thatch26", not res["failed"], **res)
 
