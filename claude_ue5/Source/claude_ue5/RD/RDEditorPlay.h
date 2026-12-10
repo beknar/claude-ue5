@@ -23,4 +23,7 @@ public:
 	/** how many loaded Niagara systems still wait on a compile: the test drivers wait for 0 before arming (a 5.9 session's first play
 	 * compiles for minutes, and a step begun in it read a town still building) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 NiagaraCompilesPending();
+	/** (2026-12-10) how many asset compiles (meshes, textures, skinned assets...) are left: while any is, UE 5.9's editor ticks no play world
+	 * (FAssetCompilingManager holds Slate's responsive mode), so play stands still; settle_play.py waits for 0 */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 AssetCompilesLeft();
 };
