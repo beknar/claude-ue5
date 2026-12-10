@@ -53,7 +53,9 @@ namespace
 		uint8 Kind = RDL26dKCrowd;
 		TArray<FVector> Prev;
 		double WinT0 = -1.0; FVector WinAt = FVector::ZeroVector;
-		int32 WinFrames = 0, WinDrawn = 0, WinHeld = 0, WinOwn = 0; float WinBones = 0.f; double PrevT = 0.0;
+		int32 WinFrames = 0, WinDrawn = 0, WinHeld = 0, WinOwn = 0, WinStopped = 0; float WinBones = 0.f; double PrevT = 0.0;
+		/** (q26b: its clip's time last frame and how far it advanced in the window, in seconds of the clip) */
+		float PrevClipT = -1.f, WinClipAdv = 0.f;
 		bool bSeen = false;
 	};
 	struct FRDL26dTally { TSet<FString> Bodies; int32 Windows = 0, Moving = 0, FarMoving = 0, Glides = 0, Held = 0; };
@@ -99,13 +101,22 @@ namespace
 	{
 		FRDL26dBody& B = GRDL26dBodies.FindOrAdd(Key);
 		B.bSeen = true;
-		if (B.C.Get() != C || B.Kind != Kind) { B.C = C; B.Kind = Kind; B.Prev.Reset(); B.WinT0 = -1.0; }
+		if (B.C.Get() != C || B.Kind != Kind) { B.C = C; B.Kind = Kind; B.Prev.Reset(); B.WinT0 = -1.0; B.PrevClipT = -1.f; }
 		const float Bones = Kind == RDL26dKInst ? 0.f : RDL26dBoneMove(B, C);
-		if (B.WinT0 < 0.0) { B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = 0; B.WinBones = 0.f; B.PrevT = Now; return; }
+		if (B.WinT0 < 0.0) { B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = B.WinStopped = 0; B.WinBones = B.WinClipAdv = 0.f; B.PrevT = Now; return; }
 		++B.WinFrames; if (bDrawn) ++B.WinDrawn; if (bHeld) ++B.WinHeld;
 		// (g26g: the body's own mesh drawn, apart from its parts: the allocator and the pose's tick ask that alone)
 		if (C && C->IsVisible() && C->GetLastRenderTimeOnScreen() >= (float)Now - FMath::Max(0.1f, (float)(Now - B.PrevT) * 3.5f)) ++B.WinOwn;
 		B.PrevT = Now;
+		// (q26b: Heaven's and Brokenspire's last gliders played their walk at rate 1, ticked every frame by the budget, drawn, and no bone
+		// moved: the clip's own time is read, so a run tells a clip that stood still from a pose that was not refreshed)
+		if (const UAnimSingleNodeInstance* Si = C ? C->GetSingleNodeInstance() : nullptr)
+		{
+			const float Ct = Si->GetCurrentTime(), Len = Si->GetLength();
+			if (B.PrevClipT >= 0.f) { float Dc = Ct - B.PrevClipT; if (Dc < 0.f && Len > 0.f) Dc += Len; B.WinClipAdv += Dc; }
+			B.PrevClipT = Ct;
+			if (!Si->IsPlaying()) ++B.WinStopped;
+		}
 		B.WinBones += Bones;
 		if (Now - B.WinT0 < 1.0) return;
 		const float Moved = (float)FVector::Dist2D(At, B.WinAt);
@@ -125,18 +136,19 @@ namespace
 					const USkeletalMeshComponent* Sc = C;
 					const UAnimSingleNodeInstance* Si = Sc ? Sc->GetSingleNodeInstance() : nullptr;
 					const UAnimationAsset* Clip = Si ? Si->GetAnimationAsset() : nullptr;
-					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
+					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%d|%d|%.2f|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
 						M ? (int32)M->Band : -1, M ? (int32)M->State : -1, M ? (int32)M->FarRule26 : -1, M && M->bFarAnimOn26 ? 1 : 0,
 						Sc && Sc->IsComponentTickEnabled() ? 1 : 0, Sc && Sc->bPauseAnims ? 1 : 0, B.WinDrawn, B.WinFrames, B.WinOwn,
 						Sc ? (int32)Sc->VisibilityBasedAnimTickOption : -1,
 						// (n26c's Heaven gliders: animated, ticking, drawn, posed every frame by rule, no bone moved: the clip, its rate, the forced
 						// level of detail and whether the budget drives it at which rate, so the next run names it)
 						Clip ? *Clip->GetName() : TEXT("-"), Si ? Si->GetPlayRate() : -1.f, Sc ? Sc->GetForcedLOD() : -1,
-						Sc && Sc->IsUsingExternalTickRateControl() ? 1 : 0, Sc ? (int32)Sc->GetExternalTickRate() : -1));
+						Sc && Sc->IsUsingExternalTickRateControl() ? 1 : 0, Sc ? (int32)Sc->GetExternalTickRate() : -1,
+						B.WinClipAdv, B.WinStopped, Sc ? Sc->GetNumComponentSpaceTransforms() : -1));
 				}
 			}
 		}
-		B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = 0; B.WinBones = 0.f;
+		B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = B.WinStopped = 0; B.WinBones = B.WinClipAdv = 0.f;
 	}
 
 	uint8 RDL26dMemberKind(const FRDCrowdMember24& M)
@@ -232,11 +244,12 @@ void ARDCrowd24::FarWalkPass26()
 		const bool bWalk = bOn && M.Band <= 3 && (RDL26dWalking(M) || bAside);
 		if (URDNpcMesh25* N = Cast<URDNpcMesh25>(M.Body.Get())) N->bWalk26 = bWalk;
 		if (!bWalk) continue;
+		// (n26c: walkers beyond the cap given "walking on unseen" (3) while the renderer drew their own mesh in 10 frames of 10 and they slid
+		// 2.3 m a second, 49 m off: what counts as seen is the cone test or the renderer having drawn it now; a drawn one is held, never slid; in band 2 too, where it
+		// decides whether its pose ticks while its body is hidden (q26b's m185: band 2, drawn, its pose ticked only when rendered))
+		if (!M.bOnScreen && M.Body && M.Body->IsVisible() && M.Body->GetLastRenderTimeOnScreen() >= Now - 0.3f) M.bOnScreen = true;
 		if (M.Band <= 2 || M.Kind == 6 || bAside) { Rules[I] = 1; continue; }
 		if (bCullOn && M.bBlocked) { Rules[I] = 3; continue; }          // (behind a building: not drawn)
-		// (n26c: walkers beyond the cap given "walking on unseen" (3) while the renderer drew their own mesh in 10 frames of 10 and they slid
-		// 2.3 m a second, 49 m off: what counts as seen is the cone test or the renderer having drawn it now; a drawn one is held, never slid)
-		if (!M.bOnScreen && M.Body && M.Body->IsVisible() && M.Body->GetLastRenderTimeOnScreen() >= Now - 0.3f) M.bOnScreen = true;
 		// (a26e: kept ahead 10 m once animated: ranked by distance alone, walkers crossing each other's distance swapped between animated and
 		// held from pass to pass, and a body held part of a second and moved the rest read as a glider)
 		Cand.Add(TPair<float, int32>((M.bOnScreen ? 0.f : 1.0e7f) + M.Dist - (M.FarRule26 == 1 ? 1000.f : 0.f), I));
