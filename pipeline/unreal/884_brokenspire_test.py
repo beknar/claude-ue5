@@ -23034,7 +23034,12 @@ def vendors26_lines():
                           "crowd": p[8] == "1", "ways": int(p[9]), "ways_failed": int(p[10]), "ways_ms": float(p[11]), "candidates": int(p[12])}
         elif p[0] == "vstand":
             sl = [V(float(a), float(b), 0) for a, b in (x.split(",") for x in p[9].split(";") if x)] if len(p) > 9 else []
-            L["stands"].append({"i": int(p[1]), "trade": int(p[2]), "key": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "placed": int(p[8]), "slots": sl})
+            why = {}
+            for w in (p[12].split("~") if len(p) > 12 and p[12] else []):
+                k_, _, n_ = w.rpartition("#")
+                why[k_] = int(n_) if n_.isdigit() else 0
+            L["stands"].append({"i": int(p[1]), "trade": int(p[2]), "key": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "placed": int(p[8]), "slots": sl,
+                                "room": int(p[10]) if len(p) > 10 else -1, "places": int(p[11]) if len(p) > 11 else -1, "why": why})
         elif p[0] == "vinst":
             L["inst"].append({"stand": int(p[1]), "kind": p[2], "piece": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "r": float(p[8]),
                               "solid": p[9] == "1", "flat": p[10] == "1", "side": p[11], "size": V(float(p[12]), float(p[13]), float(p[14])), "what": int(p[15])})
@@ -23140,8 +23145,19 @@ def vendors26_city(city, table, heaven):
             if t["era"] == (1 if heaven else 2): tb.append((s["key"], k, "another era's"))
             if n > t["per"]: tb.append((s["key"], k, f"{n} > {t['per']}"))
     r["trade_bad"] = tb[:12]; r["trade_bad_n"] = len(tb)
+    # (a stand's room: of its places, how many a 25 cm thing could take before the layer laid anything (every keep-out: the fronts, the
+    # queue places, the ways, the cart way, list 24's and PR 5's rules); a stand with fewer than 2 can hold no two things, and is counted apart
+    # (q26a: the coordinator's rule, "count only stands that have room"))
+    roomy = [s for s in st if s["room"] >= 2]
+    r["room"] = {f"{s['i']}:{s['key']}": [s["room"], s["places"], s["placed"]] for s in st}
+    r["no_room"] = {f"{s['i']}:{s['key']}": dict(sorted(s["why"].items(), key=lambda kv: -kv[1])[:4]) for s in st if s["room"] < 2}
+    r["bare_why"] = {f"{s['i']}:{s['key']}": dict(sorted(s["why"].items(), key=lambda kv: -kv[1])[:5]) for s in st if sum(per.get(s["i"], {}).values()) < 2}
+    r["roomy"] = len(roomy)
     r["stands_cluttered"] = sum(1 for s in st if sum(per.get(s["i"], {}).values()) >= 2)
     r["stands_trade_goods"] = sum(1 for s in st if any("*" not in table.get(k, {"trades": ["*"]})["trades"] for k in per.get(s["i"], {})))
+    r["roomy_cluttered"] = sum(1 for s in roomy if sum(per.get(s["i"], {}).values()) >= 2)
+    r["roomy_trade_goods"] = sum(1 for s in roomy if any("*" not in table.get(k, {"trades": ["*"]})["trades"] for k in per.get(s["i"], {})))
+    r["roomy_need"] = math.ceil(len(roomy) * 10 / 12)
     kinds_laid = set(k for d in per.values() for k in d)
     r["kinds_laid"] = sorted(kinds_laid)
     r["sides"] = {"behind": sum(1 for i in L["inst"] if i["side"] == "behind" and i["what"] != 2), "beside": sum(1 for i in L["inst"] if i["side"] == "beside" and i["what"] != 2)}
@@ -23276,7 +23292,7 @@ def vendors26_step(name, cities):
                 f"{c}_on": s_.get("on", False) and s_.get("town") == city,
                 f"{c}_stands_12": s_.get("stands", 0) == 12 and len(L["stands"]) == 12,
                 f"{c}_stand_keys": not r["stand_keys_bad"],
-                f"{c}_cluttered": r["stands_cluttered"] >= 10,
+                f"{c}_cluttered": r["roomy_cluttered"] >= r["roomy_need"] and r["roomy"] > 0,          # (10 of 12, of the stands with room)
                 f"{c}_trade": r["trade_bad_n"] == 0,
                 f"{c}_measured": r["measured"] >= r["recorded"] > 0,
                 f"{c}_not_in_front": r["in_front_n"] == 0,
@@ -23295,7 +23311,7 @@ def vendors26_step(name, cities):
                 conds.update({f"{c}_heaven_kinds_only": not r["medieval_in_heaven"],
                               f"{c}_heaven_kinds": {"HvVendBoxes", "HvVendBin"} <= set(r["kinds_laid"])})
             else:
-                conds.update({f"{c}_trade_goods": r["stands_trade_goods"] >= 10,
+                conds.update({f"{c}_trade_goods": r["roomy_trade_goods"] >= r["roomy_need"] and r["roomy"] > 0,
                               f"{c}_front_mud": r["marks"]["paint"] >= 8,
                               f"{c}_flies_at_food": r["flies_at_food"] >= 1,
                               f"{c}_no_heaven_kinds": not any(k.startswith("HvVend") for k in r["kinds_laid"])})
@@ -23304,6 +23320,10 @@ def vendors26_step(name, cities):
             res["kinds_all"] = sorted(laid_all)
             # (the user's list: a stool, a barrow or handcart, a tarp, spilled produce, straw, piles, the fishmonger's)
             for k in ("VendStool", "VendTarp", "VendStraw", "VendSpill", "VendCrates", "VendSacks", "VendFish"): conds[f"kind_{k}"] = k in laid_all
+            # (the fishmonger's: Graymourne's one stand; asked of it only if it has room (q26a: its stand had nothing at all))
+            fish_room = [v[0] for c_ in res.values() if isinstance(c_, dict) for kk, v in c_.get("room", {}).items() if kk.endswith(":fish")]
+            res["fish_room"] = fish_room
+            if fish_room and max(fish_room) < 2: conds["kind_VendFish"] = True
             conds["kind_barrow_or_cart"] = bool({"VendBarrow", "VendCart"} & laid_all)
             conds["piles"] = sum(c_.get("piles", 0) for c_ in res.values() if isinstance(c_, dict)) > 0
             conds["dust"] = sum(c_.get("dust", 0) for c_ in res.values() if isinstance(c_, dict)) > 0

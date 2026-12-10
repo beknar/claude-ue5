@@ -74,7 +74,14 @@ namespace
 		/** the largest of its settled piles' radii (a pile laid in a piece's stead: the keep-outs asked with it) */
 		float PileR = 0.f;
 	};
-	struct FRDCl26vStand { int32 Spot = -1; int32 Trade = -1; FString Key; FVector At = FVector::ZeroVector; float Yaw = 0.f; TArray<FVector> Slots; int32 Laid = 0; };
+	struct FRDCl26vStand
+	{
+		int32 Spot = -1; int32 Trade = -1; FString Key; FVector At = FVector::ZeroVector; float Yaw = 0.f; TArray<FVector> Slots; int32 Laid = 0;
+		/** its room: of its places, how many a 25 cm thing may take before anything of this layer is laid (every keep-out and PR 5's Why) */
+		int32 Room = 0, Places = 0;
+		/** why its places were refused */
+		TMap<FString, int32> Why;
+	};
 	struct FRDCl26vInst { int32 Stand = -1; FName Kind; FString Side; int32 L0 = 0, L1 = 0; float Scale = 1.f; };
 	struct FRDCl26vMark { int32 Stand = -1; FName Kind; FString What; FVector At = FVector::ZeroVector; };
 	/** what the layer laid in the town it was last run in (tests: GetVendors26Lines) */
@@ -91,6 +98,8 @@ namespace
 		TMap<FString, int32> Why;
 	};
 	FRDCl26vState GRDCl26v;
+	/** the stand being laid (its refusals counted on it too) */
+	int32 GRDCl26vCur = -1;
 
 	bool RDCl26vParse(const FRDClutterKind26& K, FRDCl26vKind& Out)
 	{
@@ -107,7 +116,11 @@ namespace
 		return Out.Trades.Num() > 0;
 	}
 
-	void RDCl26vRefuse(const FString& W) { GRDCl26v.Why.FindOrAdd(W.Left(48))++; }
+	void RDCl26vRefuse(const FString& W)
+	{
+		GRDCl26v.Why.FindOrAdd(W.Left(48))++;
+		if (GRDCl26v.Stands.IsValidIndex(GRDCl26vCur)) GRDCl26v.Stands[GRDCl26vCur].Why.FindOrAdd(W.Left(48))++;
+	}
 
 	/** the pile ARDClutter26::LayKind lays at a place of this hash instead of a piece, or none (its draw, copied: KindHash, RDCl26U, RDCl26H) */
 	const FRDClutterPile26* RDCl26vPileAt(const ARDDungeonGenerator& G, const ARDClutter26& C, const FRDClutterKind26& K, uint32 Hash)
@@ -246,7 +259,9 @@ namespace
 		if (Ks.Num() == 0 || GRDCl26v.Stands.Num() == 0) { GRDCl26v.Ms = (FPlatformTime::Seconds() - T0) * 1000.0; return; }
 		RDCl26vWays(*S, *G);
 		const uint32 StallMask = 1u << (uint32)ERDClutterZone26::StallSurround;
-		// ---- stand by stand, kind by kind
+		// ---- stand by stand, kind by kind (a first round only measures each stand's room, before any of this layer stands)
+		GRDCl26vCur = -1;
+		for (int32 Round = 0; Round < 2; ++Round)
 		for (int32 Si = 0; Si < GRDCl26v.Stands.Num(); ++Si)
 		{
 			FRDCl26vStand& St = GRDCl26v.Stands[Si];
@@ -272,6 +287,31 @@ namespace
 					C.PointAttrs(P); P.Hash = RDCl26vH(P.Hash, Sh ^ 0x52DEu); Beside.Add(P);
 				}
 			}
+			if (Round == 0)
+			{
+				// (its room: a 25 cm thing at each of its places, out from it as PointXf puts one, asked every keep-out and PR 5's Why)
+				for (const TArray<FRDClutterPoint26>* Pts : { &Behind, &Beside })
+					for (const FRDClutterPoint26& P : *Pts)
+					{
+						FVector At = P.At + P.Out * 29.f; At.Z = S->CrowdGroundZ24(FVector2D(At.X, At.Y));
+						++St.Places;
+						if (RDCl26vKeepOut(C, *S, *G, At, 25.f, false).IsEmpty() && C.Why(At, 25.f, 0).IsEmpty()) ++St.Room;
+					}
+				continue;
+			}
+			GRDCl26vCur = Si;
+			// (the flies over a food or fish stand's goods: an effect, no thing, so on the counter, where nothing else may go (n26b, q26a: laid as
+			// a 30 cm place among the stand's others, they found none at two of five food stands))
+			for (const FRDCl26vKind& Vk : Ks)
+			{
+				const FRDClutterKind26& K = Vk.Copy;
+				if (K.Pieces.Num() > 0 || K.Fx.IsNone() || K.Paint > 0.f || Vk.At == 3) continue;
+				if (!Vk.Trades.Contains(St.Key)) continue;
+				const uint32 Kh = RDCl26vH(HashCombine(C.TownSeed ^ 0x26E7u, GetTypeHash(K.Name)), Sh);
+				if (RDCl26vU(RDCl26vH(Kh, 0xF11Eu)) >= K.FxChance) continue;
+				FVector Fa = St.At + F * 40.f; Fa.Z = S->CrowdGroundZ24(FVector2D(Fa.X, Fa.Y)) + 100.f;
+				if (C.AddFx(K.Fx, Fa) >= 0) GRDCl26v.Marks.Add({ Si, K.Name, K.Fx.ToString(), Fa });
+			}
 			// (two passes: the kinds at their thresholds; then, for a stand still nearly bare (n26b: half the stands had none), every kind of
 			// its trade first and then the rest with any draw above 0, each up to its own number at the stand)
 			TMap<FName, int32> Got;
@@ -286,6 +326,7 @@ namespace
 				const FRDCl26vKind& Vk = Pass == 0 ? Ks[Ki] : *Order2[Ki];
 				if (!Vk.Trades.Contains(TEXT("*")) && !Vk.Trades.Contains(St.Key)) continue;
 				if (Pass == 1 && Vk.At == 3) continue;
+				if (Vk.Copy.Pieces.Num() == 0 && !Vk.Copy.Fx.IsNone() && Vk.Copy.Paint <= 0.f && Vk.At != 3) continue;          // (the flies: above)
 				const FRDClutterKind26& K = Vk.Copy;
 				const uint32 Kh = RDCl26vH(HashCombine(C.TownSeed ^ 0x26E7u, GetTypeHash(K.Name)), Sh);
 				// (the front's wear: marks only, the ground's paint and a decal, never a piece; Heaven's kinds have none)
@@ -313,8 +354,9 @@ namespace
 						if ((Pass == 1 || Score >= K.Threshold) && Score > 0.f) Cand.Add({ &P, Score, Sd });
 					}
 				};
-				if (Vk.At == 0 || Vk.At == 1) Gather(Behind, TEXT("behind"));
-				if (Vk.At == 0 || Vk.At == 2) Gather(Beside, TEXT("beside"));
+				// (the second pass asks both sides of every kind: q26a's bare stands' trade kinds were behind-only or beside-only)
+				if (Pass == 1 || Vk.At == 0 || Vk.At == 1) Gather(Behind, TEXT("behind"));
+				if (Pass == 1 || Vk.At == 0 || Vk.At == 2) Gather(Beside, TEXT("beside"));
 				Cand.Sort([](const FCand& A, const FCand& B) { return A.Score > B.Score; });
 				TArray<FVector>& Taken = TakenBy.FindOrAdd(K.Name);          // (the first pass's places of the kind kept for the second's pruning)
 				int32& Made = Got.FindOrAdd(K.Name);
@@ -355,7 +397,10 @@ namespace
 				}
 			}
 		}
+		GRDCl26vCur = -1;
 		GRDCl26v.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
+		for (const FRDCl26vStand& St : GRDCl26v.Stands)
+			UE_LOG(LogRDVendors26, Log, TEXT("RDVENDORS26 stand %s: %d laid, room %d of %d places"), *St.Key, St.Laid, St.Room, St.Places);
 		int32 Nl = 0; for (const FRDCl26vInst& In : GRDCl26v.Insts) Nl += In.L1 - In.L0;
 		UE_LOG(LogRDVendors26, Log, TEXT("RDVENDORS26 %s: %d stands, %d kinds, %d placed (%d records), %d marks, %d ways (%d failed, %.1f ms), %d candidates, %.1f ms"),
 			*C.TownName, GRDCl26v.Stands.Num(), Ks.Num(), GRDCl26v.Insts.Num(), Nl, GRDCl26v.Marks.Num(), GRDCl26v.Ways.Num(), GRDCl26v.WaysFailed, GRDCl26v.WaysMs,
@@ -380,7 +425,9 @@ TArray<FString> ARDDungeonGenerator::GetVendors26Lines() const
 		const FRDCl26vStand& St = GRDCl26v.Stands[Si];
 		FString Sl;
 		for (const FVector& P : St.Slots) Sl += FString::Printf(TEXT("%s%.0f,%.0f"), Sl.IsEmpty() ? TEXT("") : TEXT(";"), P.X, P.Y);
-		Out.Add(FString::Printf(TEXT("vstand|%d|%d|%s|%.0f|%.0f|%.0f|%.1f|%d|%s"), Si, St.Trade, *St.Key, St.At.X, St.At.Y, St.At.Z, St.Yaw, St.Laid, *Sl));
+		FString Wy;
+		for (const TPair<FString, int32>& W : St.Why) Wy += FString::Printf(TEXT("%s%s#%d"), Wy.IsEmpty() ? TEXT("") : TEXT("~"), *W.Key.Replace(TEXT("|"), TEXT("/")).Replace(TEXT("~"), TEXT("-")), W.Value);
+		Out.Add(FString::Printf(TEXT("vstand|%d|%d|%s|%.0f|%.0f|%.0f|%.1f|%d|%s|%d|%d|%s"), Si, St.Trade, *St.Key, St.At.X, St.At.Y, St.At.Z, St.Yaw, St.Laid, *Sl, St.Room, St.Places, *Wy));
 	}
 	// ("vinst|<stand>|<kind>|<piece>|<x>|<y>|<z>|<yaw>|<r>|<solid>|<flat>|<behind|beside>|<sx>|<sy>|<sz>|<0 one piece, 1 a pile's record, 2 a pile's piece>")
 	for (const FRDCl26vInst& In : GRDCl26v.Insts)
