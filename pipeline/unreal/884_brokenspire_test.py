@@ -23024,7 +23024,8 @@ def streets26_lines():
         elif p[0] == "front": L["fronts"].append({"bld": int(p[1]), "kind": p[2], "state": int(p[3]), "side": int(p[4]), "a": V(float(p[5]), float(p[6]), 0), "b": V(float(p[7]), float(p[8]), 0),
                                                   "out": V(float(p[9]), float(p[10]), 0), "face": float(p[11]), "door": p[12] == "1", "hearth": p[13] == "1", "wealth": float(p[14]), "storeys": int(p[15]), "alley": p[16] == "1"})
         elif p[0] == "inst": L["inst"].append({"kind": p[1], "piece": p[2], "bld": int(p[3]), "bld_kind": p[4], "zone": p[5], "at": V(float(p[6]), float(p[7]), float(p[8])),
-                                                "face_dist": float(p[9]), "gap": float(p[10]), "road": p[11] == "1", "solid": p[12] == "1", "r": float(p[13]), "top": float(p[14])})
+                                                "face_dist": float(p[9]), "gap": float(p[10]), "road": p[11] == "1", "solid": p[12] == "1", "r": float(p[13]), "top": float(p[14]),
+                                                "laid": int(p[15]) if len(p) > 16 else -1, "pile": int(p[16]) if len(p) > 16 else -1})
         elif p[0] == "line": L["lines"].append({"a": V(float(p[1]), float(p[2]), float(p[3])), "b": V(float(p[4]), float(p[5]), float(p[6])), "cloths": int(p[7])})
         elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
         elif p[0] == "count": L["count"][p[1]] = int(p[2])
@@ -23133,7 +23134,23 @@ def streets26_city(city, res_c, lanes, L, shots):
     diffs = [abs(m[1] - m[2]) for m in meas]
     res_c["face"] = {"measured": len(meas), "within_25cm": sum(1 for x in diffs if x <= 25.0), "median_diff": round(sorted(diffs)[len(diffs) // 2], 1) if diffs else None,
                      "median_dist": round(sorted(m[1] for m in meas)[len(meas) // 2], 1) if meas else None, "inside_wall": inside[:8], "sample": meas[:8]}
-    res_c["against_wall"] = round(sum(1 for i in side if i["face_dist"] <= 130.0) / max(1, len(side)), 3)
+    # (against the wall: each thing laid once; a pile (its pieces and its own footprint's record, laid with their zone since PR 6's merge) by
+    # the piece nearest the wall: its middle stands its radius out, past the overlap box LayKind keeps off the wall (t26e: Graymourne 0.758 with
+    # every crate of its piles and nets counted, and their footprints' records))
+    placed = {}
+    for i in side:
+        if i["pile"] >= 0:
+            if i["piece"].startswith("pile:"): placed.setdefault(("pile", i["pile"]), (i["kind"], 1e9))
+            else:
+                k_ = ("pile", i["pile"]); placed[k_] = (i["kind"], min(placed.get(k_, (i["kind"], 1e9))[1], i["face_dist"]))
+        else: placed[("one", i["laid"], round(i["at"].x), round(i["at"].y))] = (i["kind"], i["face_dist"])
+    res_c["against_wall"] = round(sum(1 for v in placed.values() if v[1] <= 130.0) / max(1, len(placed)), 3)
+    res_c["against_wall_all_pieces"] = round(sum(1 for i in side if i["face_dist"] <= 130.0) / max(1, len(side)), 3)
+    by_k = {}
+    for k_, d_ in placed.values():
+        a_, n_ = by_k.get(k_, (0, 0)); by_k[k_] = (a_ + (1 if d_ <= 130.0 else 0), n_ + 1)
+    res_c["against_wall_by_kind"] = {k_: (a_, n_) for k_, (a_, n_) in sorted(by_k.items()) if a_ < n_}
+    res_c["piles"] = sum(1 for k_ in placed if k_[0] == "pile")
     # (the doors' ways swept and walked: a sample of buildings; a hit's owner by its nearest instance of every layer)
     allc = clutter26_lines()["inst"]
     doors = [l for l in lanes if l["kind"] == 2]

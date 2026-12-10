@@ -388,12 +388,15 @@ namespace
 			auto CellOf = [](const FVector& Q) { return FIntPoint(FMath::RoundToInt(Q.X), FMath::RoundToInt(Q.Y)); };
 			for (int32 J = 0; J < Batch.Num(); ++J) ByCell.Add(CellOf(Batch[J].L.Xf.GetLocation()), J);
 			TArray<int32> Src; Src.Init(-1, C.Laid.Num() - Before);
+			TArray<int32> PileOf; PileOf.Init(-1, C.Laid.Num() - Before);
 			int32 Pending = 0;
 			for (int32 I = Before; I < C.Laid.Num(); ++I)
 			{
 				const int32* Jp = ByCell.Find(CellOf(C.Laid[I].At));
 				if (!Jp) continue;
-				for (int32 Q = Pending; Q <= I - Before; ++Q) Src[Q] = *Jp;
+				// (a pile's own record closes its pieces: they and it are one pile, measured by the piece nearest the wall (t26e))
+				const bool bPileRec = C.Laid[I].Piece.ToString().StartsWith(TEXT("pile:"));
+				for (int32 Q = Pending; Q <= I - Before; ++Q) { Src[Q] = *Jp; if (bPileRec) PileOf[Q] = I; }
 				Pending = I - Before + 1;
 			}
 			for (int32 I = Before; I < C.Laid.Num(); ++I)
@@ -405,7 +408,7 @@ namespace
 					float BestD = 1e9f;
 					for (int32 J = 0; J < Batch.Num(); ++J) { const float Dd = FVector::DistSquared2D(Batch[J].L.Xf.GetLocation(), R.At); if (Dd < BestD) { BestD = Dd; Best = J; } }
 				}
-				FRDStreetLaid26 Ls; Ls.Laid = I; Ls.Bld = (bOwnBld && Best >= 0) ? Batch[Best].L.Bld : -1; Ls.Kind = K.Name;
+				FRDStreetLaid26 Ls; Ls.Laid = I; Ls.Bld = (bOwnBld && Best >= 0) ? Batch[Best].L.Bld : -1; Ls.Kind = K.Name; Ls.Pile = PileOf[I - Before];
 				if (Best >= 0)
 				{
 					const FRDCl26sIn& X = Batch[Best];
@@ -997,8 +1000,8 @@ TArray<FString> URDStreets26Lib::GetStreets26Lines(ARDDungeonGenerator* Gen)
 		if (!C->Laid.IsValidIndex(L.Laid) || C->Laid[L.Laid].Kind != L.Kind) continue;
 		const FRDClutterLaid26& R = C->Laid[L.Laid];
 		const FString Bk = S->TownBlds.IsValidIndex(L.Bld) ? RDTownKindName(S->TownBlds[L.Bld].Kind) : FString(TEXT("-"));
-		Out.Add(FString::Printf(TEXT("inst|%s|%s|%d|%s|%s|%.0f|%.0f|%.0f|%.1f|%.1f|%d|%d|%.0f|%.0f"), *L.Kind.ToString(), *R.Piece.ToString(), L.Bld, *Bk,
-			RDClutterZoneName26(R.Zone), R.At.X, R.At.Y, R.At.Z, L.FaceDist, L.Gap, L.bRoad ? 1 : 0, R.bSolid ? 1 : 0, R.R, R.Top));
+		Out.Add(FString::Printf(TEXT("inst|%s|%s|%d|%s|%s|%.0f|%.0f|%.0f|%.1f|%.1f|%d|%d|%.0f|%.0f|%d|%d"), *L.Kind.ToString(), *R.Piece.ToString(), L.Bld, *Bk,
+			RDClutterZoneName26(R.Zone), R.At.X, R.At.Y, R.At.Z, L.FaceDist, L.Gap, L.bRoad ? 1 : 0, R.bSolid ? 1 : 0, R.R, R.Top, L.Laid, L.Pile));
 		ByKind.FindOrAdd(L.Kind)++; ByBld.FindOrAdd(Bk)++;
 	}
 	for (const FRDCl26sState::FLine& Ln : St->Lines)
