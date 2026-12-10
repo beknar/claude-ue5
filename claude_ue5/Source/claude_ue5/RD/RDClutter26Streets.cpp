@@ -215,6 +215,33 @@ namespace
 		return FString();
 	}
 
+	/** how far a piece's footprint reaches from its place (cm): the farthest corner of its box (through its Adjust) in plan, at its scale;
+	 *  0 when it is not in the table. A kind's radius is its spacing, not its size: a handcart or a wagon reaches past it (g26d) */
+	float RDCl26sReach(const ARDDungeonGenerator* G, FName Piece, float Sc)
+	{
+		const FBox Bx = RDCl26sBox(G, Piece);
+		if (!Bx.IsValid) return 0.f;
+		float Rr = 0.f;
+		for (int32 I = 0; I < 4; ++I) Rr = FMath::Max(Rr, (float)FVector2D((I & 1) ? Bx.Max.X : Bx.Min.X, (I & 2) ? Bx.Max.Y : Bx.Min.Y).Size());
+		return Rr * Sc;
+	}
+	/** the street's rule over a thing's whole footprint: its middle and the four points of its reach (a pile's middle on a yard tile had its
+	 *  crates on the street beside it, 267 cm out of the face in Ashenreach, g26d) */
+	FString RDCl26sRoadWhyAll(const ARDSection* S, const FVector& At, const FVector& Out, float Rr, float Reach, bool& bRoad)
+	{
+		const FVector Al(-Out.Y, Out.X, 0.f);
+		const FVector Pts[] = { At, At + Out * Rr, At - Out * Rr * 0.5f, At + Al * Rr, At - Al * Rr };
+		bRoad = false;
+		for (const FVector& Q : Pts)
+		{
+			bool bR = false;
+			const FString Wy = RDCl26sRoadWhy(S, Q, Out, Reach, bR);
+			bRoad = bRoad || bR;
+			if (!Wy.IsEmpty()) return Wy;
+		}
+		return FString();
+	}
+
 	/** the piece (or the pile's radius) LayKind will draw for a kind at a hash: PR 5's own draws */
 	FName RDCl26sForesee(const ARDClutter26& C, const ARDDungeonGenerator* G, const FRDClutterKind26& K, uint32 Hash, float& PileR)
 	{
@@ -369,20 +396,40 @@ namespace
 		// ---- the kinds
 		TMap<FName, TArray<FVector>> TakenByKind;
 		struct FIn { FRDClutterLayIn26 L; FVector Line; FVector Out; float Face = 0.f; float Back = 0.f; float Sc = 1.f; };
-		// (lays a batch of one kind for one building through LayKind; records which building each new instance is)
-		auto LayBatch = [&](const FRDClutterKind26& K, const TArray<FIn>& Batch, int32 Bld) -> int32
+		// (lays a batch of one kind through LayKind, every building's places in one call: LayKind counts its kind and builds its apart cells
+		// over everything laid on each call, and a call a building was 2000 calls and 200 to 375 ms a city (g26d); records which building each
+		// new instance is: its place's own (bOwnBld) or none)
+		auto LayBatch = [&](const FRDClutterKind26& K, const TArray<FIn>& Batch, bool bOwnBld) -> int32
 		{
 			if (Batch.Num() == 0) return 0;
 			TArray<FRDClutterLayIn26> In; In.Reserve(Batch.Num());
 			for (const FIn& X : Batch) In.Add(X.L);
 			const int32 Before = C.Laid.Num();
 			const int32 Made = C.LayKind(K, In, 2, K.Max);
+			// (each record's input: a piece's record and a pile's own stand at their input's place; a pile's pieces come before its own record
+			// and take its input. The inputs found by their place to the centimetre, the nearest only for what matches none)
+			TMap<FIntPoint, int32> ByCell;
+			auto CellOf = [](const FVector& Q) { return FIntPoint(FMath::RoundToInt(Q.X), FMath::RoundToInt(Q.Y)); };
+			for (int32 J = 0; J < Batch.Num(); ++J) ByCell.Add(CellOf(Batch[J].L.Xf.GetLocation()), J);
+			TArray<int32> Src; Src.Init(-1, C.Laid.Num() - Before);
+			int32 Pending = 0;
+			for (int32 I = Before; I < C.Laid.Num(); ++I)
+			{
+				const int32* Jp = ByCell.Find(CellOf(C.Laid[I].At));
+				if (!Jp) continue;
+				for (int32 Q = Pending; Q <= I - Before; ++Q) Src[Q] = *Jp;
+				Pending = I - Before + 1;
+			}
 			for (int32 I = Before; I < C.Laid.Num(); ++I)
 			{
 				const FRDClutterLaid26& R = C.Laid[I];
-				int32 Best = -1; float BestD = 1e9f;
-				for (int32 J = 0; J < Batch.Num(); ++J) { const float Dd = FVector::DistSquared2D(Batch[J].L.Xf.GetLocation(), R.At); if (Dd < BestD) { BestD = Dd; Best = J; } }
-				FRDStreetLaid26 Ls; Ls.Laid = I; Ls.Bld = Bld; Ls.Kind = K.Name;
+				int32 Best = Src[I - Before];
+				if (Best < 0)
+				{
+					float BestD = 1e9f;
+					for (int32 J = 0; J < Batch.Num(); ++J) { const float Dd = FVector::DistSquared2D(Batch[J].L.Xf.GetLocation(), R.At); if (Dd < BestD) { BestD = Dd; Best = J; } }
+				}
+				FRDStreetLaid26 Ls; Ls.Laid = I; Ls.Bld = (bOwnBld && Best >= 0) ? Batch[Best].L.Bld : -1; Ls.Kind = K.Name;
 				if (Best >= 0)
 				{
 					const FIn& X = Batch[Best];
@@ -417,6 +464,8 @@ namespace
 				X.Sc = Sc;
 			}
 			FVector At = P.At + P.Out * Dist;
+			// (the footprint's reach: the pile's radius, or the larger of the kind's and the piece's box)
+			const float Rr = PileR > 0.f ? PileR : FMath::Max(R, RDCl26sReach(G, Pc, Sc));
 			FRotator Rot(0.f, RDCl26sYaw(P.Out) + Jit, 0.f);
 			if (Ru.bLean && PileR <= 0.f)
 			{
@@ -428,9 +477,9 @@ namespace
 			}
 			// (how far it reaches out of the face: its place off the face and its radius)
 			bool bRoad = false;
-			FString Wy = RDCl26sRoadWhy(S, At, P.Out, Dist + R, bRoad);
+			FString Wy = RDCl26sRoadWhyAll(S, At, P.Out, Rr, Dist + Rr, bRoad);
 			if (!Wy.IsEmpty()) return Wy;
-			Wy = RDCl26sLaneWhy(Lanes, At, R, K.PathClear, K.bFlat);
+			Wy = RDCl26sLaneWhy(Lanes, At, Rr, K.PathClear, K.bFlat);
 			if (!Wy.IsEmpty()) return Wy;
 			if (!K.bSolid && !K.bFlat && !K.bOnWall)
 			{
@@ -443,6 +492,8 @@ namespace
 			return FString();
 		};
 
+		TMap<int32, TArray<int32>> ByBld;
+		for (int32 I = 0; I < Pts.Num(); ++I) ByBld.FindOrAdd(Pts[I].Bld).Add(I);
 		for (const FRDCl26sRule& Ru : RDCl26sRules)
 		{
 			const FRDClutterKind26* Kp = C.FindKind(FName(Ru.Kind));
@@ -457,8 +508,7 @@ namespace
 			if (Ru.Place == ERDCl26sPlace::Side || Ru.Place == ERDCl26sPlace::Corner || Ru.Place == ERDCl26sPlace::Board)
 			{
 				// (the places by building: a share of the buildings, a share of their places, the best first, at most PerBld)
-				TMap<int32, TArray<int32>> ByBld;
-				for (int32 I = 0; I < Pts.Num(); ++I) ByBld.FindOrAdd(Pts[I].Bld).Add(I);
+				TArray<FIn> Batch;
 				for (auto& Kv : ByBld)
 				{
 					const int32 B = Kv.Key;
@@ -484,10 +534,10 @@ namespace
 						if (U < FMath::Min(Ch, 1.f)) Cand.Add({ I, U });
 					}
 					Cand.Sort([](const FCand& A, const FCand& Bc) { return A.S < Bc.S; });
-					TArray<FIn> Batch;
+					int32 Mine = 0;
 					for (const FCand& Cd : Cand)
 					{
-						if (Batch.Num() >= FMath::Max(Ru.PerBld, 1)) break;
+						if (Mine >= FMath::Max(Ru.PerBld, 1)) break;
 						const FRDCl26sPt& P = Pts[Cd.I];
 						if (Pruned(P.At)) continue;
 						FIn X;
@@ -504,16 +554,17 @@ namespace
 						}
 						else Wy = PlaceAt(K, Ru, P, X);
 						if (!Wy.IsEmpty()) { Refuse(FString::Printf(TEXT("%s: %s"), Ru.Kind, *Wy)); continue; }
-						Batch.Add(X); Taken.Add(P.At);
+						Batch.Add(X); Taken.Add(P.At); ++Mine;
 					}
-					LayBatch(K, Batch, B);
 				}
+				LayBatch(K, Batch, true);
 			}
 			else if (Ru.Place == ERDCl26sPlace::Window)
 			{
 				// (under each window: its hole's measure (HolesOf18, in the window piece's frame: X out, Y along, Z up), the box's back on the
 				// building's face, its top 3 cm under the sill, as wide as the opening; PR 5's guess (70 cm under the middle) where none is measured)
 				TMap<int32, int32> Count;
+				TArray<FIn> Batch;
 				for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 				{
 					if (!S->TownBlds.IsValidIndex(Wn.Bld)) continue;
@@ -528,7 +579,7 @@ namespace
 					const float* Fp = St.Faces.Find(Wn.Bld);
 					const float Face = Fp ? *Fp : 30.f;
 					TArray<FBox> Hs; G->HolesOf18(Wn.Piece, Hs);
-					TArray<FIn> Batch;
+					const int32 Was = Batch.Num();
 					auto AddUnder = [&](float SillZ, float MidY, float Width, const FTransform& Frame)
 					{
 						// (the piece LayKind will draw at this hash: the box sized and set by its own measure)
@@ -548,8 +599,9 @@ namespace
 					const FTransform Frame(Wn.Xf.GetRotation(), Wn.Xf.GetLocation(), FVector::OneVector);
 					if (Hs.Num() > 0) for (const FBox& H : Hs) AddUnder(H.Min.Z, (H.Min.Y + H.Max.Y) * 0.5f, H.Max.Y - H.Min.Y, Frame);
 					else AddUnder(Frame.InverseTransformPosition(Wn.At).Z - 67.f, Frame.InverseTransformPosition(Wn.At).Y, 90.f, Frame);
-					Nw += LayBatch(K, Batch, Wn.Bld);
+					Nw += Batch.Num() > Was ? 1 : 0;          // (a window planned, whatever LayKind then keeps)
 				}
+				LayBatch(K, Batch, true);
 			}
 			else if (Ru.Place == ERDCl26sPlace::AlleyFill)
 			{
@@ -560,13 +612,14 @@ namespace
 					for (int32 X0 = 0; X0 < Nn; ++X0)
 					{
 						const FIntPoint T(X0, Y);
-						const FVector Cw = S->LocalToWorld(T);
-						if (!S->Clutter26TileWhy(Cw, 0).IsEmpty()) continue;
 						const int32 I = Y * Nn + X0;
 						if (S->TownRoadMask.IsValidIndex(I) && S->TownRoadMask[I] != 0) continue;
+						if (S->BldAtTile24(T) >= 0) continue;
 						const bool bX = S->BldAtTile24(T + FIntPoint(1, 0)) >= 0 && S->BldAtTile24(T - FIntPoint(1, 0)) >= 0;
 						const bool bY = S->BldAtTile24(T + FIntPoint(0, 1)) >= 0 && S->BldAtTile24(T - FIntPoint(0, 1)) >= 0;
 						if (!bX && !bY) continue;
+						const FVector Cw = S->LocalToWorld(T);
+						if (!S->Clutter26TileWhy(Cw, 0).IsEmpty()) continue;
 						int32 Open = 0;
 						for (int32 D = 0; D < 4; ++D) if (S->Clutter26TileWhy(S->LocalToWorld(T + RDCl26sDir4[D]), 0).IsEmpty()) ++Open;
 						if (Open > 2) continue;
@@ -574,8 +627,8 @@ namespace
 						if (Pruned(At)) continue;
 						const uint32 Hh = RDCl26sH(C.TownSeed ^ 0xA11Eu, GetTypeHash(T));
 						if (RDCl26sU(RDCl26sH(Kh ^ 0x7001u, Hh)) >= K.Threshold) continue;
-						float PileR = 0.f; RDCl26sForesee(C, G, K, Hh, PileR);
-						const float R = PileR > 0.f ? PileR : K.Radius;
+						float PileR = 0.f; const FName Pc = RDCl26sForesee(C, G, K, Hh, PileR);
+						const float R = PileR > 0.f ? PileR : FMath::Max(K.Radius, RDCl26sReach(G, Pc, 1.f));
 						const FString Wy = RDCl26sLaneWhy(Lanes, At, R + 100.f, K.PathClear, false);
 						if (!Wy.IsEmpty()) { Refuse(FString::Printf(TEXT("%s: %s"), Ru.Kind, *Wy)); continue; }
 						FIn Xi; Xi.L.Xf = FTransform(FRotator(0.f, bX ? 90.f : 0.f, 0.f), At, FVector::OneVector); Xi.L.Hash = Hh; Xi.L.Zone = ERDClutterZone26::Alley;
@@ -583,7 +636,7 @@ namespace
 						Xi.Line = At; Xi.Out = bX ? FVector(1, 0, 0) : FVector(0, 1, 0); Xi.Face = -M; Xi.Back = -R;
 						Batch.Add(Xi); Taken.Add(At);
 					}
-				LayBatch(K, Batch, -1);
+				LayBatch(K, Batch, false);
 			}
 			else if (Ru.Place == ERDCl26sPlace::Stable)
 			{
@@ -602,8 +655,8 @@ namespace
 							if (Pruned(At)) continue;
 							const uint32 Hh = RDCl26sH(C.TownSeed ^ 0x57A8u, GetTypeHash(FIntPoint(FMath::RoundToInt(At.X / 10.f), FMath::RoundToInt(At.Y / 10.f))));
 							if (RDCl26sU(RDCl26sH(Kh ^ 0x7001u, Hh)) >= K.Threshold) continue;
-							float PileR = 0.f; RDCl26sForesee(C, G, K, Hh, PileR);
-							const FString Wy = RDCl26sLaneWhy(Lanes, At, PileR > 0.f ? PileR : K.Radius, K.PathClear, false);
+							float PileR = 0.f; const FName Pc = RDCl26sForesee(C, G, K, Hh, PileR);
+							const FString Wy = RDCl26sLaneWhy(Lanes, At, PileR > 0.f ? PileR : FMath::Max(K.Radius, RDCl26sReach(G, Pc, 1.f)), K.PathClear, false);
 							if (!Wy.IsEmpty()) { Refuse(FString::Printf(TEXT("%s: %s"), Ru.Kind, *Wy)); continue; }
 							bool bRoad = false;
 							if (!RDCl26sRoadWhy(S, At, Dir, 999.f, bRoad).IsEmpty() || bRoad) { Refuse(TEXT("StreetStable: a street")); continue; }
@@ -612,7 +665,7 @@ namespace
 							Batch.Add(Xi); Taken.Add(At);
 						}
 				}
-				LayBatch(K, Batch, -1);
+				LayBatch(K, Batch, false);
 			}
 			else if (Ru.Place == ERDCl26sPlace::Sign)
 			{

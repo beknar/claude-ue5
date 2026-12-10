@@ -23053,6 +23053,16 @@ def streets26_sweep(a, b, z, r=35.0):
     return {"at": (round(t[5].x), round(t[5].y)), "clutter": streets26_is_clutter(t)}
 
 
+def streets26_owner(at, allc):
+    """the clutter instance a sweep met, of every layer's (they share the RDClutter26 tag): the nearest by its footprint's edge (a pile's own
+    record carries its radius, its pieces none); its kind tells this layer's (Street*) from PR 5's, 6's, 7's and 9's (g26d's hits named no kind)"""
+    best = None; bd = 1e9
+    for i in allc:
+        d = math.hypot(i["at"].x - at[0], i["at"].y - at[1]) - i["r"]
+        if d < bd: bd = d; best = i
+    return (best["kind"], best["piece"], round(bd)) if best else ("?", "?", 0)
+
+
 def streets26_walk(a, b, seconds):
     """she is put at a and walks to b: whether she got there, and where she stopped"""
     put(V(a.x, a.y, 0), yaw=math.degrees(math.atan2(b.y - a.y, b.x - a.x)), z=streets26_ground(a)); stop21()
@@ -23121,7 +23131,8 @@ def streets26_city(city, res_c, lanes, L, shots):
     res_c["face"] = {"measured": len(meas), "within_25cm": sum(1 for x in diffs if x <= 25.0), "median_diff": round(sorted(diffs)[len(diffs) // 2], 1) if diffs else None,
                      "median_dist": round(sorted(m[1] for m in meas)[len(meas) // 2], 1) if meas else None, "inside_wall": inside[:8], "sample": meas[:8]}
     res_c["against_wall"] = round(sum(1 for i in side if i["face_dist"] <= 130.0) / max(1, len(side)), 3)
-    # (the doors' ways swept and walked: a sample of buildings)
+    # (the doors' ways swept and walked: a sample of buildings; a hit's owner by its nearest instance of every layer)
+    allc = clutter26_lines()["inst"]
     doors = [l for l in lanes if l["kind"] == 2]
     pick = doors[:: max(1, len(doors) // 10)][:10]
     d_res = []
@@ -23132,15 +23143,17 @@ def streets26_city(city, res_c, lanes, L, shots):
         sw = streets26_sweep(ln["b"], a, z)
         got, at = yield from streets26_walk(ln["b"], V(ln["a"].x + d.x / n * 70.0, ln["a"].y + d.y / n * 70.0, 0), 5.0)
         near = min([dist2(i["at"], at) - i["r"] for i in inst if i["solid"]] or [9999.0])
-        d_res.append({"door": (round(ln["a"].x), round(ln["a"].y)), "swept_clutter": bool(sw and sw["clutter"]), "reached": got, "stuck_by_clutter": (not got) and near < 60.0})
-    res_c["doors"] = {"n": len(d_res), "swept_clutter": [d["door"] for d in d_res if d["swept_clutter"]], "reached": sum(1 for d in d_res if d["reached"]),
-                      "stuck_by_clutter": [d["door"] for d in d_res if d["stuck_by_clutter"]]}
+        own = streets26_owner(sw["at"], allc) if (sw and sw["clutter"]) else None
+        d_res.append({"door": (round(ln["a"].x), round(ln["a"].y)), "swept_clutter": own, "reached": got, "stuck_by_clutter": (not got) and near < 60.0})
+    res_c["doors"] = {"n": len(d_res), "swept_clutter": [(d["door"],) + d["swept_clutter"] for d in d_res if d["swept_clutter"] and d["swept_clutter"][0].startswith("Street")],
+                      "other_layers": [(d["door"],) + d["swept_clutter"] for d in d_res if d["swept_clutter"] and not d["swept_clutter"][0].startswith("Street")],
+                      "reached": sum(1 for d in d_res if d["reached"]), "stuck_by_clutter": [d["door"] for d in d_res if d["stuck_by_clutter"]]}
     # (the main roads: every street's and lane's core swept, the three longest streets walked end to end)
     sw_hits = []
     for ln in lanes:
         if ln["kind"] not in (0, 1): continue
         sw = streets26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]))
-        if sw and sw["clutter"]: sw_hits.append((["street", "path"][ln["kind"]], sw["at"]))
+        if sw and sw["clutter"]: sw_hits.append((["street", "path"][ln["kind"]], sw["at"]) + streets26_owner(sw["at"], allc))
     streets = sorted([l for l in lanes if l["kind"] == 0], key=lambda l: -dist2(l["a"], l["b"]))
     walks = []
     for ln in streets[:3]:
@@ -23148,10 +23161,13 @@ def streets26_city(city, res_c, lanes, L, shots):
         got, at = yield from streets26_walk(ln["a"], ln["b"], min(25.0, L_ / 350.0 + 3.0))
         near = min([dist2(i["at"], at) - i["r"] for i in inst if i["solid"]] or [9999.0])
         walks.append({"m": round(L_ / 100.0, 1), "reached": got, "stopped": (round(at.x), round(at.y)), "stuck_by_clutter": (not got) and near < 60.0})
-    res_c["roads"] = {"swept": sum(1 for l in lanes if l["kind"] in (0, 1)), "swept_clutter": sw_hits[:10], "walks": walks}
+    res_c["roads"] = {"swept": sum(1 for l in lanes if l["kind"] in (0, 1)), "swept_clutter": [h for h in sw_hits if h[2].startswith("Street")][:10],
+                      "other_layers": [h for h in sw_hits if not h[2].startswith("Street")][:10], "walks": walks}
     # (three pictures down the streets with the most along them)
     def along(ln): return sum(1 for i in inst if clutter26_segdist(i["at"], ln["a"], ln["b"]) < 700.0)
     best = sorted([l for l in lanes if l["kind"] in (0, 1) and dist2(l["a"], l["b"]) > 1200.0], key=lambda l: -along(l))[:3]
+    if len(best) < 3:
+        best += sorted([l for l in lanes if l["kind"] in (0, 1) and l not in best and dist2(l["a"], l["b"]) > 400.0], key=lambda l: -dist2(l["a"], l["b"]))[:3 - len(best)]
     res_c["shots"] = []
     for k, ln in enumerate(best):
         d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
