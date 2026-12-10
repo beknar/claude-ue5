@@ -12,7 +12,8 @@
 //       1 PCG at run time: a UPCGComponent on the actor runs the kind's graph (975 pcg: the zone's points (URDClutterPoints26Settings, our node
 //         that hands the kind's points to PCG with their attributes), attribute noise on the density, the density filter, self-pruning, the
 //         turn and scale jitter, our spawn node (URDClutterSpawn26Settings) that lays what is left), seeded from the town's hash;
-//       0 the same rules in C++ (the same points and density, the same keep test, pruning and jitter).
+//       0 the same rules in C++ (the same points and density, the same keep test, pruning and jitter): the default, PCG having measured
+//         too slow for a frame (884 clutter26: the gate's rule, PCG behind the switch until a run shows it under 50 ms a frame).
 //     Both lay through one door (LayKind): the hard rules asked again (ARDSection::Clutter26Why: off the walked lanes, the doors, the stands
 //     and their fronts, the spots, posts and places of work, the ramps), apart from what is laid, clear of what the world has built there, kept
 //     by the Crowd line's share (list 24's ClutterShare24) by a hash of its own, into HISMs (a component per piece per town) with four floats of
@@ -42,6 +43,7 @@ class UPCGComponent;
 class UPCGGraph;
 class UMaterialInterface;
 class USceneComponent;
+class UPhysicalMaterial;
 
 /** where clutter goes: the kinds of zone the town is read as */
 UENUM(BlueprintType)
@@ -348,7 +350,8 @@ private:
 };
 
 /** Chaos piles (975 piles' designs in SourceArt/list26/piles26_spec.json): each design's pieces dropped with physics on a floor 2.5 km over
- *  her in the play world, 20 m apart, until every body sleeps (or 12 s), then their settled places written to piles26.json */
+ *  her in the play world, 20 m apart, until no piece has moved 0.5 cm or turned 0.5 degrees in a second (or max_sec), then their settled
+ *  places written to piles26.json with the last second's largest move and turn */
 UCLASS()
 class CLAUDE_UE5_API ARDPileSettle26 : public AActor
 {
@@ -358,12 +361,18 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	bool Start(ARDDungeonGenerator* InGen, const FString& SpecPath, const FString& OutPath, const FVector& Near);
 	FString StateLine() const;
-	struct FPiece { FName Piece; TObjectPtr<UStaticMeshComponent> Mesh = nullptr; TObjectPtr<class UPrimitiveComponent> Body = nullptr; FTransform Adjust; };
-	struct FDesign { FName Id; FName Kind; FVector Origin = FVector::ZeroVector; TArray<FPiece> Pieces; TObjectPtr<UStaticMeshComponent> Floor = nullptr; };
+	struct FPiece { FName Piece; TObjectPtr<UStaticMeshComponent> Mesh = nullptr; TObjectPtr<class UPrimitiveComponent> Body = nullptr; FTransform Adjust;
+		FVector PrevAt = FVector::ZeroVector; FQuat PrevQ = FQuat::Identity; float Moved = 0.f, Turned = 0.f; };          // (its move and turn over the last window)
+	struct FDesign { FName Id; FName Kind; FVector Origin = FVector::ZeroVector; TArray<FPiece> Pieces; TObjectPtr<UStaticMeshComponent> Floor = nullptr; float Moved = 0.f, Turned = 0.f; };
 	TArray<FDesign> Designs;
 	TWeakObjectPtr<ARDDungeonGenerator> Gen;
 	FString Out;
 	double T0 = 0.0, QuietSince = -1.0;
+	/** the stillness measured: every piece's move (cm) and turn (degrees) over the last 1 s of game time, the largest of them; settled when
+	 *  both stay under StillCm / StillDeg; the bodies' damping raised from DampFrom s on (Chaos lets a round body roll on for ever) */
+	double WinT0 = -1.0, GT0 = -1.0; int32 Windows = 0;
+	float MaxMoved = -1.f, MaxTurned = -1.f, StillCm = 0.5f, StillDeg = 0.5f, DampFrom = 3.f;
+	UPROPERTY(Transient) TObjectPtr<UPhysicalMaterial> Grip = nullptr;          // (friction 1, no bounce: the floor's, the rim's and the pieces')
 	int32 State = 0;          // 0 idle, 1 settling, 2 written, 3 failed
 	FString Error;
 	int32 Dropped = 0, Written = 0;

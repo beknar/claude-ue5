@@ -22806,7 +22806,8 @@ def clutter26_lines():
                                                 "backend": int(p[9]), "data": [float(x) for x in p[10:14]], "zone": p[14], "top": float(p[15]), "small": p[16] == "1"})
         elif p[0] == "hism": L["hism"].append({"piece": p[1], "n": int(p[2]), "cull": int(p[3]), "shadow": p[4] == "1", "collision": p[5] == "1", "floats": int(p[6]), "first": p[7]})
         elif p[0] == "decal": L["decal"].append({"name": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "n": V(float(p[5]), float(p[6]), float(p[7])), "size": float(p[8]), "depth": float(p[9]), "shown": p[10] == "1"})
-        elif p[0] == "fx": L["fx"].append({"name": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "active": p[5] == "1"})
+        elif p[0] == "fx": L["fx"].append({"name": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "active": p[5] == "1",
+                                            "when": int(p[6]) if len(p) > 6 else 0, "sys": (p[7] == "1") if len(p) > 7 else True})
         elif p[0] == "run": L["run"].append({"kind": p[1], "backend": int(p[2]), "points": int(p[3]), "kept": int(p[4]), "pruned": int(p[5]), "laid": int(p[6]), "ms": float(p[7]), "frames": int(p[8]), "max_frame_ms": float(p[9]), "fallback": p[10]})
         elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
         elif p[0] == "paint": L["paint"] = (int(p[1]), int(p[2]))
@@ -22827,9 +22828,11 @@ def clutter26_segdist(p, a, b):
     return math.hypot(p.x - (ax + dx * t), p.y - (ay + dy * t))
 
 
-def clutter26_check(tag, L, lanes):
+def clutter26_check(tag, L, lanes, me=None, hour=12.0, cap=24):
     """one back-end's laying: kinds, custom data, the rules asked again, the lanes, doors and stands' fronts clear (by footprint and by a
-    sphere swept down each door's way), the decals on a surface, the effects under their cap"""
+    sphere swept down each door's way), the decals on a surface, the effects under their cap; the distance rule itself: from where she
+    stood when the lines were read (me), every decal within 39 m drawn and none past 41 m, and the effects that may play (their system
+    there, their time of day) within 39 m active up to the cap and none past 46 m"""
     r = {}
     by = {}
     for i in L["inst"]: by[i["kind"]] = by.get(i["kind"], 0) + 1
@@ -22848,6 +22851,10 @@ def clutter26_check(tag, L, lanes):
         if not i["solid"] or i["r"] <= 0: continue
         w = str(G["gen"].clutter26_point_why(V(i["at"].x, i["at"].y, i["at"].z), i["r"] * 0.85, 2 if i["zone"] == "DockEdge" else 0))
         if w and not w.startswith("a footprint (Clutter26"): bad.append((i["kind"], round(i["at"].x), round(i["at"].y), w))
+    # (a tile blocked "for now" by list 24's square events or places of work, set out after the laying (g26a: StallSacks behind a stand at
+    #  another place each run): the clutter kept the rule when it was laid; listed apart, for list 24's placing to answer)
+    r["rule_later"] = [b for b in bad if "for now" in b[3]][:12]
+    bad = [b for b in bad if "for now" not in b[3]]
     r["rule_bad"] = bad[:12]; r["rule_bad_n"] = len(bad)
     # (the lanes' cores, the doors' ways and the stands' fronts by footprint)
     on = []
@@ -22885,7 +22892,18 @@ def clutter26_check(tag, L, lanes):
         t = h.to_tuple() if h else None
         if t and t[0]: on_surface += 1
     r["decals"] = {"n": len(L["decal"]), "on_surface": on_surface, "shown": sum(1 for d in L["decal"] if d["shown"]), "kinds": sorted({d["name"] for d in L["decal"]})}
-    r["fx"] = {"n": len(L["fx"]), "active": sum(1 for f in L["fx"] if f["active"]), "kinds": sorted({f["name"] for f in L["fx"]})}
+    r["fx"] = {"n": len(L["fx"]), "active": sum(1 for f in L["fx"] if f["active"]), "kinds": sorted({f["name"] for f in L["fx"]}),
+               "no_system": sorted({f["name"] for f in L["fx"] if not f["sys"]})}
+    if me is not None:
+        # ("shown" is the decal's 40 m rule (StepDistances), not a measure of its drawing: g26a's 0 of 379 was read with the game not yet ticking)
+        dd = [(math.dist((d["at"].x, d["at"].y, d["at"].z), (me.x, me.y, me.z)), d["shown"]) for d in L["decal"]]
+        r["decals"].update({"near_39m": sum(1 for x, s in dd if x < 3900), "near_shown": sum(1 for x, s in dd if x < 3900 and s),
+                            "far_41m_shown": sum(1 for x, s in dd if x > 4100 and s)})
+        day = 6.0 <= hour < 20.0
+        may = [f for f in L["fx"] if f["sys"] and (f["when"] == 0 or (f["when"] == 1 and day) or (f["when"] == 2 and not day))]
+        fd = [(math.dist((f["at"].x, f["at"].y, f["at"].z), (me.x, me.y, me.z)), f["active"]) for f in may]
+        r["fx"].update({"may_play": len(may), "near_39m": sum(1 for x, a in fd if x < 3900), "near_active": sum(1 for x, a in fd if x < 3900 and a),
+                        "far_46m_active": sum(1 for x, a in fd if x > 4600 and a), "cap": cap})
     r["paint"] = {"vertices": L["paint"][0], "material_swapped": L["paint"][1]}
     runs = [x for x in L["run"]]
     r["runs"] = {"n": len(runs), "laid": sum(x["laid"] for x in runs), "ms": round(sum(x["ms"] for x in runs), 1), "max_frame_ms": round(max([x["max_frame_ms"] for x in runs] or [0]), 1),
@@ -22900,7 +22918,9 @@ def step_clutter26():
     PCG at run time (rd.ClutterPcg26's two), each: its counts by kind, the instances' custom data (four floats, read back from the components,
     in range, varied), every solid piece where the rules allow (asked again), none on a lane's core, a door's way or a stand's front (by
     footprint, and a sphere swept down each door's way), the decals on a surface (a line down each one's axis), the effects under their cap
-    (rd.ClutterFx26), the ground painted; the generation's time (ms, the longest frame) and fallbacks; a picture of each"""
+    (rd.ClutterFx26), the ground painted; the generation's time (ms, the longest frame) and fallbacks; a picture of each. Read once the
+    town's frame runs (crowd24_world), each pass from the square: the decals and effects by their own distance rule from where she stood;
+    PCG's speed against 50 ms a frame, and when it is not fast the default rd.ClutterPcg26 0 (the gate's rule), said in pcg_speed"""
     g = G["gen"]; res = {}; quiet(True); ok = False
     h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
     try:
@@ -22909,16 +22929,22 @@ def step_clutter26():
             try: yield from to_town("Brokenspire")
             except Exception as e_: res["to_brokenspire"] = str(e_)
         refresh(); g = G["gen"]
+        # (the game ticking first: g26a ran from play's start under the loading cover, and the C++ pass's decals, effects and picture
+        #  were read before the town's frame had run once (0 of 379 decals drawn, 0 of 12 effects, no picture))
+        res["world_wait"] = yield from crowd24_world(300.0)
         clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.ClutterSample26", 0)
         g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
         sq = place("square")
         if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         yield from rwait(1.0)
+        pcg_default = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterPcg26"))
+        cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
         res["kinds_in_table"] = len(g.get_editor_property("clutter_kinds26"))
         res["graphs"] = sum(1 for k in g.get_editor_property("clutter_kinds26") if k.get_editor_property("graph"))
         lanes = clutter26_lanes(); res["lanes"] = {"n": len(lanes), "doors": sum(1 for l in lanes if l["kind"] == 2), "stands": sum(1 for l in lanes if l["kind"] == 6)}
         out = {}
         for tag, be in (("cpp", 0), ("pcg", 1)):
+            if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(False)          # (each pass read from the square)
             t0 = time.time(); last = t0; longest = 0.0
             laid_now = g.run_clutter26(be, "", True)
             while g.is_clutter26_busy() and time.time() - t0 < 90.0:
@@ -22926,17 +22952,22 @@ def step_clutter26():
                 tn = time.time(); longest = max(longest, tn - last); last = tn
             yield from rwait(1.0)          # (the effects' and decals' pass)
             L = clutter26_lines()
-            r = clutter26_check(tag, L, lanes)
+            r = clutter26_check(tag, L, lanes, me=G["pawn"].get_actor_location(), hour=12.0, cap=cap)
             r["laid_at_call"] = laid_now; r["wall_ms"] = round((time.time() - t0 - 1.0) * 1000.0, 1); r["test_longest_frame_ms"] = round(longest * 1000.0, 1)
             r["zones"] = L["zones"]; r["points"] = L["state"].get("points", 0)
             r["backends_laid"] = sorted({i["backend"] for i in L["inst"]})
             if sq: look_at19(V(sq.x - 1500.0, sq.y - 700.0, 0), V(sq.x, sq.y, 0), -14.0); stop21()
             yield from rwait(1.2)
-            p_ = yield from shot_file19(f"clutter26_{tag}"); r["shot"] = bool(p_)
+            p_ = yield from shot_file19(f"clutter26_{tag}")
+            if not p_:
+                # (the first picture after new materials can take longer than shot_file19's 10 s: g26a's C++ picture was on disk after the step)
+                pf = os.path.join(SHOTS, f"bs_{TAG}_clutter26_{tag}.png"); t1 = time.time()
+                while time.time() - t1 < 30.0 and not (os.path.exists(pf) and os.path.getsize(pf) > 1000): yield from rwait(0.5)
+                p_ = pf if os.path.exists(pf) and os.path.getsize(pf) > 1000 else None; r["shot_late_s"] = round(time.time() - t1, 1)
+            r["shot"] = bool(p_)
             if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
             out[tag] = r
         res.update(out)
-        cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
         conds = {}
         for tag in ("cpp", "pcg"):
             r = out[tag]
@@ -22944,11 +22975,21 @@ def step_clutter26():
                           f"{tag}_custom_data": r["custom_data"]["components_4_floats"] == r["components"] > 0 and r["custom_data"]["read_back"] == r["components"] and r["custom_data"]["out_of_range"] == 0 and r["custom_data"]["wear_spread"] > 0.05,
                           f"{tag}_rules": r["rule_bad_n"] == 0, f"{tag}_lanes": r["on_lanes_n"] == 0, f"{tag}_doors_swept": r["doors_swept"] > 0 and not r["doors_hit_clutter"],
                           f"{tag}_decals": r["decals"]["n"] > 0 and r["decals"]["on_surface"] >= 0.9 * r["decals"]["n"],
+                          f"{tag}_decals_by_distance": r["decals"]["near_39m"] > 0 and r["decals"]["near_shown"] == r["decals"]["near_39m"] and r["decals"]["far_41m_shown"] == 0,
                           f"{tag}_fx_cap": 0 < r["fx"]["n"] and r["fx"]["active"] <= cap, f"{tag}_small_no_shadow": r["small_no_shadow"] == 0,
+                          f"{tag}_fx_by_distance": r["fx"]["near_active"] >= min(cap, r["fx"]["near_39m"]) and r["fx"]["far_46m_active"] == 0 and not r["fx"]["no_system"],
                           f"{tag}_paint": r["paint"]["vertices"] > 0, f"{tag}_shot": r["shot"]})
-        conds["pcg_no_fallback"] = not out["pcg"]["runs"]["fallbacks"]
+        # (PCG: what it lays is judged as C++'s, whatever the default; its speed against the same 50 ms a frame, a kind past its 10 s a
+        #  slowness too. The gate's rule: a PCG not shown fast keeps rd.ClutterPcg26 0 by default, and the step says so; a fallback for any
+        #  other reason (no graph, a spawn node that never ran) fails it)
+        fb = out["pcg"]["runs"]["fallbacks"]
+        conds["pcg_no_fallback"] = not [f for f in fb if "not done" not in f[1]]
         conds["pcg_by_pcg"] = 1 in out["pcg"]["backends_laid"]
-        conds["pcg_frame_under_50ms"] = out["pcg"]["runs"]["max_frame_ms"] <= 50.0
+        pcg_fast = out["pcg"]["runs"]["max_frame_ms"] <= 50.0 and not [f for f in fb if "not done" in f[1]]
+        res["pcg_default"] = pcg_default
+        res["pcg_speed"] = ("FAST: under 50 ms a frame, no kind past 10 s" if pcg_fast else
+                            f"NOT FAST: longest frame {out['pcg']['runs']['max_frame_ms']} ms, {len([f for f in fb if 'not done' in f[1]])} kinds past 10 s; rd.ClutterPcg26 must stay 0")
+        conds["pcg_frame_under_50ms_or_off"] = pcg_fast or pcg_default == 0
         conds["graphs"] = res["graphs"] > 0
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
@@ -22967,9 +23008,11 @@ def step_clutter26():
 
 def step_piles26():
     """the list of 2026-12-09, PR 5: "Chaos Physics / Simulate + Freeze to drop piles of crates/barrels and let them settle naturally, then
-    convert to static": 975 piles' 24 designs dropped with physics on floors 2.5 km over her (ARDPileSettle26), every body asleep (or 12 s),
-    their settled places written to SourceArt/list26/piles26.json (975 level lays them into the generator); the designs, pieces written,
-    pieces that fell off the floor, the time"""
+    convert to static": 975 piles' designs dropped with physics on floors 2.5 km over her (ARDPileSettle26) until no piece moved 0.5 cm
+    or turned 0.5 degrees in a second of game time (or max_sec), their settled places written to SourceArt/list26/piles26.json (975 level
+    lays them into the generator); the designs, pieces written, pieces that fell off the floor, the time. "Settled" is the stillness itself:
+    the largest move and turn of any kept piece's drawn mesh over the last second, as ARDPileSettle26 measured them (a body's sleep flag
+    never came, and a speed under a threshold let a log roll on at 0.1 cm/s)"""
     g = G["gen"]; res = {}; ok = False
     try:
         spec = os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "piles26_spec.json")
@@ -22991,8 +23034,17 @@ def step_piles26():
             P = json.load(open(out, encoding="utf-8"))
             res["designs"] = len(P.get("designs", [])); res["timed_out"] = P.get("timed_out"); res["seconds"] = round(P.get("seconds", 0), 1)
             res["pieces_by_design"] = {d["id"]: len(d["pieces"]) for d in P.get("designs", [])}
+            res["moved_last_s_cm"] = P.get("moved_last_s_cm", -1); res["turned_last_s_deg"] = P.get("turned_last_s_deg", -1)
+            res["still_cm"] = P.get("still_cm", 0.5); res["still_deg"] = P.get("still_deg", 0.5); res["windows"] = P.get("windows", 0)
+            res["moving_designs"] = {d["id"]: [d.get("moved_cm", -1), d.get("turned_deg", -1)] for d in P.get("designs", [])
+                                     if not (0 <= d.get("moved_cm", -1) < res["still_cm"] and 0 <= d.get("turned_deg", -1) < res["still_deg"])}
+            res["radius_by_design"] = {d["id"]: d.get("radius", 0) for d in P.get("designs", [])}
+            res["wide_designs"] = {k: v for k, v in res["radius_by_design"].items() if v > 400}
         conds = {"started": res["started"], "written": "|written|" in s, "designs_all": res.get("designs", 0) == res["spec_designs"] > 0,
-                 "few_fell_off": res["fell_off"] <= max(2, res["written_pieces"] // 10), "settled": res.get("timed_out") is False,
+                 "few_fell_off": res["fell_off"] <= max(2, res["written_pieces"] // 10), "settled": res.get("windows", 0) >= 2 and 0 <= res.get("moved_last_s_cm", -1) < res.get("still_cm", 0.5)
+                 and 0 <= res.get("turned_last_s_deg", -1) < res.get("still_deg", 0.5) and not res.get("moving_designs"),
+                 "not_timed_out": res.get("timed_out") is False,
+                 "compact": bool(res.get("radius_by_design")) and not res.get("wide_designs"),   # (a pile wider than 4 m is a scatter: the floor allows 8)
                  "pieces_3_to_12": all(3 <= n <= 12 for n in res.get("pieces_by_design", {}).values()) if res.get("pieces_by_design") else False}
         res["failed"] = [k for k, v in conds.items() if not v]
         res["next"] = "975 level lays piles26.json into the generator"
