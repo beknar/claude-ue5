@@ -10,6 +10,7 @@
 #include "RD/RDTown.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -122,10 +123,16 @@ namespace
 				if (GRDL26dGlides.Num() < 60)
 				{
 					const USkeletalMeshComponent* Sc = C;
-					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
+					const UAnimSingleNodeInstance* Si = Sc ? Sc->GetSingleNodeInstance() : nullptr;
+					const UAnimationAsset* Clip = Si ? Si->GetAnimationAsset() : nullptr;
+					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
 						M ? (int32)M->Band : -1, M ? (int32)M->State : -1, M ? (int32)M->FarRule26 : -1, M && M->bFarAnimOn26 ? 1 : 0,
 						Sc && Sc->IsComponentTickEnabled() ? 1 : 0, Sc && Sc->bPauseAnims ? 1 : 0, B.WinDrawn, B.WinFrames, B.WinOwn,
-						Sc ? (int32)Sc->VisibilityBasedAnimTickOption : -1));
+						Sc ? (int32)Sc->VisibilityBasedAnimTickOption : -1,
+						// (n26c's Heaven gliders: animated, ticking, drawn, posed every frame by rule, no bone moved: the clip, its rate, the forced
+						// level of detail and whether the budget drives it at which rate, so the next run names it)
+						Clip ? *Clip->GetName() : TEXT("-"), Si ? Si->GetPlayRate() : -1.f, Sc ? Sc->GetForcedLOD() : -1,
+						Sc && Sc->IsUsingExternalTickRateControl() ? 1 : 0, Sc ? (int32)Sc->GetExternalTickRate() : -1));
 				}
 			}
 		}
@@ -227,6 +234,9 @@ void ARDCrowd24::FarWalkPass26()
 		if (!bWalk) continue;
 		if (M.Band <= 2 || M.Kind == 6 || bAside) { Rules[I] = 1; continue; }
 		if (bCullOn && M.bBlocked) { Rules[I] = 3; continue; }          // (behind a building: not drawn)
+		// (n26c: walkers beyond the cap given "walking on unseen" (3) while the renderer drew their own mesh in 10 frames of 10 and they slid
+		// 2.3 m a second, 49 m off: what counts as seen is the cone test or the renderer having drawn it now; a drawn one is held, never slid)
+		if (!M.bOnScreen && M.Body && M.Body->IsVisible() && M.Body->GetLastRenderTimeOnScreen() >= Now - 0.3f) M.bOnScreen = true;
 		// (a26e: kept ahead 10 m once animated: ranked by distance alone, walkers crossing each other's distance swapped between animated and
 		// held from pass to pass, and a body held part of a second and moved the rest read as a glider)
 		Cand.Add(TPair<float, int32>((M.bOnScreen ? 0.f : 1.0e7f) + M.Dist - (M.FarRule26 == 1 ? 1000.f : 0.f), I));

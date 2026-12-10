@@ -16480,6 +16480,9 @@ def crowd24_members():
         # (g26g: seconds since its own mesh was drawn on screen, its pose's tick option)
         if len(q) >= 27:
             out[-1].update({"own_drawn_s": float(q[25]), "vis_tick": int(q[26])})
+        # (n26d: its fade's way, whether its look has pre-posed copies)
+        if len(q) >= 29:
+            out[-1].update({"fade_dir": int(q[27]), "poses": q[28] == "1"})
     return out
 
 
@@ -16625,9 +16628,15 @@ def crowd24_core(res, full):
     res["far_walkers_frozen"] = sum(1 for m in b2 if m.get("walking") and not m.get("unpaused") and m.get("rule26", 0) != 0)
     res["far_standing_frozen"] = sum(1 for m in b2 if not m.get("walking") and not m["ticking"])
     # (a fading member stays skinned in every band (ApplyBand: no pre-posed copy while it fades); x25b read one of 5 so)
-    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"] or m["fade"] < 0.999 or (farwalk26 and m.get("anim26")))
+    # (n26d: one member read skinned at fade "1.00": a fade-out just begun prints so; its fade's way read too. ApplyBand's own rule draws a
+    # look with no pre-posed copies skinned past 45 m: counted so, and listed)
+    def vf_ok(m):
+        return (m["inst"] or m["hidden"] or m["fade"] < 0.999 or m.get("fade_dir", 0) != 0 or m.get("poses") is False
+                or (farwalk26 and m.get("anim26")))
+    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if vf_ok(m))
     res["very_far_walkers_skinned"] = sum(1 for m in b3 if m.get("anim26") and not m["hidden"])
-    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
+    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "fade_dir": m.get("fade_dir"), "poses": m.get("poses"), "rule26": m.get("rule26"),
+                                "anim26": m.get("anim26"), "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
     res["very_far_instanced"] = sum(1 for m in b3 if m["inst"]); res["very_far_blocked_hidden"] = sum(1 for m in b3 if m["hidden"] and not m["inst"])
     res["shadow_casters"] = sum(1 for m in M if m["shadow"]); res["shadow_off_near_band"] = sum(1 for m in M if m["shadow"] and m["band"] != 0)
     res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
@@ -23259,7 +23268,9 @@ def faranim26_read():
             out["glides"].append({"key": q[1], "kind": q[2], "t": float(q[3]), "moved": float(q[4]), "bones": float(q[5]), "dist": float(q[6]), "band": int(q[7]),
                                   "state": int(q[8]), "rule": int(q[9]), "anim": q[10] == "1", "ticking": q[11] == "1", "paused": q[12] == "1",
                                   "drawn": int(q[13]), "frames": int(q[14]),
-                                  "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1})
+                                  "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1,
+                                  "clip": q[17] if len(q) > 17 else "", "rate": float(q[18]) if len(q) > 18 else -1.0, "lod": int(q[19]) if len(q) > 19 else -1,
+                                  "driven": q[20] == "1" if len(q) > 20 else None, "ext_rate": int(q[21]) if len(q) > 21 else -1})
     return out
 
 
