@@ -24279,3 +24279,236 @@ def step_streets26():
 
 
 STEPS.update({"streets26": step_streets26})
+
+
+# ================================================================================================ the list of 2026-12-09, PR 9: wear and ambience
+WEAR26_GROUND = ("door", "square", "water", "stable", "hollow", "midden", "ruts", "footprints", "dirt")
+WEAR26_WALL = ("window_stain", "damp", "moss_wall")
+
+
+def wear26_lines():
+    """RDClutter26Wear.cpp's lines (URDWear26Lib::GetWear26Lines): its state, decals, paint circles, doors, effects, smokes, hearths, instances"""
+    L = {"state": {}, "decal": [], "paint": [], "door": [], "fx": [], "smoke": [], "hearth": [], "inst": [], "count": {}, "refused": {}}
+    for s in unreal.RDWear26Lib.get_wear26_lines(G["gen"]):
+        p = str(s).split("|")
+        if p[0] == "state":
+            L["state"] = {"town": p[1], "on": p[2] == "1", "wet": float(p[3]), "ms": float(p[4]), "fronts": int(p[5]), "from_streets": p[6] == "1", "decals": int(p[7]),
+                          "cap_refused": int(p[8]), "paints": int(p[9]), "verts": int(p[10]), "fx": int(p[11]), "smokes": int(p[12]), "hearths": int(p[13]), "smoked_already": int(p[14]), "laid": int(p[15])}
+        elif p[0] == "decal": L["decal"].append({"cat": p[1], "name": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "n": V(float(p[6]), float(p[7]), float(p[8])), "size": float(p[9]), "depth": float(p[10]), "shown": p[11] == "1"})
+        elif p[0] == "paint": L["paint"].append({"cat": p[1], "at": V(float(p[2]), float(p[3]), 0), "r": float(p[4]), "s": float(p[5])})
+        elif p[0] == "door": L["door"].append({"bld": int(p[1]), "at": V(float(p[2]), float(p[3]), 0), "s": float(p[4])})
+        elif p[0] == "fx": L["fx"].append({"cat": p[1], "name": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "bld": int(p[6]), "active": p[7] == "1"})
+        elif p[0] == "smoke": L["smoke"].append({"bld": int(p[1]), "kind": p[2], "state": int(p[3]), "hearth": int(p[4]), "at": V(float(p[5]), float(p[6]), float(p[7])), "traced": p[8] == "1"})
+        elif p[0] == "hearth": L["hearth"].append({"bld": int(p[1]), "kind": p[2], "smoked": p[3] == "1", "why": p[4]})
+        elif p[0] == "inst": L["inst"].append({"kind": p[1], "piece": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "r": float(p[6]), "solid": p[7] == "1", "bld": int(p[8])})
+        elif p[0] == "count": L["count"][p[1]] = int(p[2])
+        elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
+    return L
+
+
+def wear26_b(at, r=120.0):
+    return float(unreal.RDWear26Lib.sample_ground_b26(G["gen"], V(at.x, at.y, 0), r))
+
+
+def wear26_city(city, rc, L, lanes, shots):
+    """one city: the counts, the decals on their surfaces, the ground's B at the doors, nothing it laid on a lane or a door's way, the caps, the
+    smoke only over lived-in buildings with a hearth, two pictures by day and two at dusk"""
+    g = G["gen"]; S = section()
+    st = L["state"]; rc["state"] = st
+    by = {}
+    for d in L["decal"]: by[d["cat"]] = by.get(d["cat"], 0) + 1
+    rc["decals_by_cat"] = by; rc["decals_by_name"] = {}
+    for d in L["decal"]: rc["decals_by_name"][d["name"]] = rc["decals_by_name"].get(d["name"], 0) + 1
+    rc["fx_by_cat"] = {}
+    for f in L["fx"]: rc["fx_by_cat"][f["cat"]] = rc["fx_by_cat"].get(f["cat"], 0) + 1
+    rc["inst_by_kind"] = {}
+    for i in L["inst"]: rc["inst_by_kind"][i["kind"]] = rc["inst_by_kind"].get(i["kind"], 0) + 1
+    rc["count"] = L["count"]; rc["refused"] = dict(sorted(L["refused"].items(), key=lambda kv: -kv[1])[:12])
+    # (each decal on a surface: a line down its axis, through its depth, meets something; the clutter's own instances and her left out)
+    ca = streets26_clutter_actor(); ign = [G["pawn"]] + ([ca] if ca else [])
+    on_s = 0; off_s = []
+    for d in L["decal"]:
+        hd = d["depth"] * 0.5 + 5.0
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(d["at"].x + d["n"].x * hd, d["at"].y + d["n"].y * hd, d["at"].z + d["n"].z * hd),
+                                                   V(d["at"].x - d["n"].x * hd, d["at"].y - d["n"].y * hd, d["at"].z - d["n"].z * hd), unreal.TraceTypeQuery.ECC_VISIBILITY, False, ign, unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        if t and t[0]: on_s += 1
+        else: off_s.append((d["cat"], d["name"], round(d["at"].x), round(d["at"].y), round(d["at"].z)))
+    rc["decals_on_surface"] = {"n": len(L["decal"]), "on": on_s, "off": off_s[:10]}
+    rc["wall_decals_upright"] = sum(1 for d in L["decal"] if d["cat"] in WEAR26_WALL and abs(d["n"].z) < 0.2)
+    rc["wall_decals"] = sum(1 for d in L["decal"] if d["cat"] in WEAR26_WALL)
+    # (the ground's B read back at the doors (the most within 120 cm); compared after the layer is off)
+    rc["doors"] = [{"bld": d["bld"], "at": d["at"], "s": d["s"], "b_on": wear26_b(d["at"])} for d in L["door"]]
+    rc["doors_painted"] = sum(1 for d in rc["doors"] if d["b_on"] >= 0.5 * d["s"])
+    # (nothing it laid on a lane's core or a door's way, by footprint; none solid; the instances' components collide with nothing)
+    on = []
+    for i in L["inst"]:
+        if i["kind"] == "WearChimney": continue
+        r_ = max(i["r"], 15.0)
+        for ln in lanes:
+            if ln["kind"] not in (0, 1, 2): continue
+            dd = clutter26_segdist(i["at"], ln["a"], ln["b"])
+            if dd < ln["half"] + (r_ if ln["kind"] == 2 else r_ * 0.5): on.append((i["kind"], ["street", "path", "door"][ln["kind"]], round(dd), round(ln["half"]))); break
+    rc["on_lanes"] = on[:10]; rc["on_lanes_n"] = len(on)
+    rc["solid"] = sum(1 for i in L["inst"] if i["solid"])
+    CL = clutter26_lines()
+    pieces = {i["piece"] for i in L["inst"]}
+    rc["colliding_components"] = [h["piece"] for h in CL["hism"] if h["piece"] in pieces and h["collision"]]
+    # (the doors' ways swept and the main lanes' cores swept: the first thing met is not the clutter's)
+    doors = [l for l in lanes if l["kind"] == 2]
+    sw_d = []
+    for ln in doors[:: max(1, len(doors) // 15)][:15]:
+        d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
+        a = V(ln["a"].x + d.x / n * 45.0, ln["a"].y + d.y / n * 45.0, 0)
+        sw = streets26_sweep(ln["b"], a, streets26_ground(a))
+        if sw and sw["clutter"]: sw_d.append(sw["at"])
+    sw_l = []
+    for ln in lanes:
+        if ln["kind"] not in (0, 1): continue
+        sw = streets26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]))
+        if sw and sw["clutter"]: sw_l.append(sw["at"])
+    rc["swept"] = {"doors": min(15, len(doors)), "doors_clutter": sw_d[:8], "lanes": sum(1 for l in lanes if l["kind"] in (0, 1)), "lanes_clutter": sw_l[:8]}
+    # (the caps: the town's effects active, the layer's and the town's decals)
+    cap_fx = unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26")
+    cap_dec = unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterDecals26")
+    cap_wear = unreal.SystemLibrary.get_console_variable_int_value("rd.WearDecals26")
+    rc["caps"] = {"fx_active": sum(1 for f in CL["fx"] if f["active"]), "fx_cap": cap_fx, "decals": len(L["decal"]), "wear_cap": cap_wear, "town_decals": len(CL["decal"]), "town_cap": cap_dec,
+                  "shown_far": sum(1 for d in CL["decal"] if d["shown"] and dist2(d["at"], G["pawn"].get_actor_location()) > 4300.0)}
+    # (the smoke: every smoke over a lived-in building with a hearth, its chimney over that building's footprint (the section asked where it stands))
+    bad_smoke = []
+    for s_ in L["smoke"]:
+        where = S.town_building_at(V(s_["at"].x, s_["at"].y, 0)) if S else -1
+        if s_["hearth"] < 1 or s_["state"] != 0 or where != s_["bld"]: bad_smoke.append((s_["bld"], s_["kind"], s_["state"], s_["hearth"], where))
+    rc["smoke"] = {"n": len(L["smoke"]), "bad": bad_smoke[:10], "traced": sum(1 for s_ in L["smoke"] if s_["traced"]), "hearth_blds": len(L["hearth"]),
+                   "why_not": {}, "fx_day": sum(1 for f in L["fx"] if f["cat"] == "smoke"), "fx_night": sum(1 for f in L["fx"] if f["cat"] == "smoke_night")}
+    for h_ in L["hearth"]:
+        if not h_["smoked"]: rc["smoke"]["why_not"][h_["why"]] = rc["smoke"]["why_not"].get(h_["why"], 0) + 1
+    # (the pictures: the busiest door's mud and a smoking roof, at noon and at dusk)
+    rc["shots"] = []
+    door_pick = max(L["door"], key=lambda d: d["s"]) if L["door"] else None
+    smoke_pick = L["smoke"][len(L["smoke"]) // 2] if L["smoke"] else None
+    for hour, tag in ((12.0, "day"), (18.6, "dusk")):
+        g.set_town_hour(hour)
+        if door_pick:
+            b_ = door_pick["at"]
+            d_ = [l for l in lanes if l["kind"] == 2 and dist2(l["a"], b_) < 400.0]
+            st_ = d_[0]["b"] if d_ else V(b_.x + 400.0, b_.y, 0)
+            look_at19(st_, b_, -18.0); stop21()
+            yield from rwait(1.5)
+            p_ = yield from shot_file19(f"wear26_{city.replace(' ', '')}_door_{tag}")
+            rc["shots"].append({"what": f"door_{tag}", "shot": bool(p_)}); shots.append(bool(p_))
+        if smoke_pick:
+            a_ = smoke_pick["at"]
+            st_ = None
+            for ln in sorted([l for l in lanes if l["kind"] in (0, 1)], key=lambda l: clutter26_segdist(a_, l["a"], l["b"])):
+                if clutter26_segdist(a_, ln["a"], ln["b"]) > 600.0:
+                    m_ = V((ln["a"].x + ln["b"].x) * 0.5, (ln["a"].y + ln["b"].y) * 0.5, 0)
+                    if 900.0 < dist2(m_, a_) < 3500.0: st_ = m_; break
+            st_ = st_ or V(a_.x - 1500.0, a_.y, 0)
+            look_at19(st_, a_, 12.0); stop21()
+            yield from rwait(2.5)
+            p_ = yield from shot_file19(f"wear26_{city.replace(' ', '')}_smoke_{tag}")
+            rc["shots"].append({"what": f"smoke_{tag}", "shot": bool(p_)}); shots.append(bool(p_))
+        G["pawn"].set_actor_hidden_in_game(False)
+    g.set_town_hour(12.0)
+
+
+def step_wear26():
+    """the list of 2026-12-09, PR 9: "Wear and use: Dirt, mud, puddles, broken planks, moss, ivy, footprints, stains. Ambience: Chimney smoke,
+    dust, flies" in every city but Heaven (RD/RDClutter26Wear.cpp, SourceArt/list26/clutter26_wear.json): every medieval city travelled to; its
+    decals, mud, effects and instances by kind; every decal on a surface (a line down its axis), the walls' upright; the ground's B read back at
+    the doors with the layer on and off; nothing it laid on a lane's core or a door's way (by footprint and by a sphere swept down the lanes and
+    doors), none solid, no component of its pieces colliding; the effects and decals under their caps; every smoke over a lived-in building with
+    a hearth; two pictures by day and two at dusk a city; the layer's time; rd.Wear26 0 and rd.Clutter26 0 lay none of it"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); ok = False
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    shots = []
+    try:
+        clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Wear26", 1)
+        names = {str(k.get_editor_property("name")) for k in g.get_editor_property("clutter_kinds26")}
+        res["kinds_in_table"] = sorted(n for n in names if n.startswith("Wear"))
+        res["decals_in_table"] = sorted(str(d.get_editor_property("name")) for d in g.get_editor_property("clutter_decals26") if str(d.get_editor_property("name")).endswith("26"))
+        res["fx_in_table"] = sorted(str(f.get_editor_property("name")) for f in g.get_editor_property("clutter_fx26"))
+        last_doors = []
+        for city in STREETS26_CITIES:
+            rc = {}
+            st = str(g.get_wild_town_state()).split("|")
+            if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")):
+                yield from to_town(city)
+            refresh(); g = G["gen"]
+            g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+            t0 = time.time(); L = wear26_lines()
+            while time.time() - t0 < 30.0 and (L["state"].get("town") != city or L["state"].get("decals", 0) == 0):
+                yield from rwait(0.5); L = wear26_lines()
+            yield from rwait(1.0); L = wear26_lines()
+            lanes = clutter26_lanes()
+            yield from wear26_city(city, rc, L, lanes, shots)
+            res["cities"][city] = rc
+            last_doors = rc["doors"]
+        # (switched off where she stands: the layer (the doors' B again), then the whole clutter)
+        clutter24_cvar("rd.Wear26", 0); g.rebuild_clutter26(); yield from rwait(1.0)
+        Loff = wear26_lines()
+        b_off = [{"s": d["s"], "on": d["b_on"], "off": wear26_b(d["at"])} for d in last_doors]
+        res["wear_off"] = {"decals": len(Loff["decal"]), "fx": len(Loff["fx"]), "inst": len(Loff["inst"]), "other_clutter": len(clutter26_lines()["inst"]),
+                           "doors": len(b_off), "doors_lighter": sum(1 for d in b_off if d["off"] >= 0 and d["on"] - d["off"] >= 0.15), "sample": b_off[:6]}
+        clutter24_cvar("rd.Wear26", 1); clutter24_cvar("rd.Clutter26", 0); g.rebuild_clutter26(); yield from rwait(1.0)
+        Loff2 = wear26_lines()
+        res["clutter_off"] = {"decals": len(Loff2["decal"]), "inst": len(Loff2["inst"]), "actors": len(GS.get_all_actors_of_class(G["w"], unreal.RDClutter26))}
+        clutter24_cvar("rd.Clutter26", 1); g.rebuild_clutter26(); yield from rwait(1.0)
+        res["back_on"] = len(wear26_lines()["decal"])
+        conds = {"kinds_in_table": {"WearIvy", "WearPlanks"} <= set(res["kinds_in_table"]),
+                 "decals_in_table": {"DampFoot26", "Ruts26", "Erosion26", "Midden26"} <= set(res["decals_in_table"]),
+                 "fx_in_table": {"ChimneySmokeDay26", "ChimneySmokeNight26", "DustMotes26", "FliesMidden26"} <= set(res["fx_in_table"])}
+        C_ = res["cities"]
+        for city, rc in C_.items():
+            k = city.replace(" ", ""); st = rc["state"]; by = rc["decals_by_cat"]
+            conds[f"{k}_on"] = st.get("town") == city and st.get("on", False)
+            conds[f"{k}_mud_doors"] = by.get("door", 0) > 0 and len(rc["doors"]) > 0
+            conds[f"{k}_ground_painted"] = st.get("verts", 0) > 0 and rc["doors_painted"] >= 0.8 * max(1, len(rc["doors"]))
+            conds[f"{k}_puddles"] = rc["decals_by_name"].get("Puddle", 0) > 0
+            conds[f"{k}_footprints"] = rc["decals_by_name"].get("Footprints", 0) > 0
+            conds[f"{k}_ruts_or_dirt"] = by.get("ruts", 0) + by.get("dirt", 0) > 0
+            conds[f"{k}_stains"] = by.get("window_stain", 0) + by.get("barrel_stain", 0) + by.get("damp", 0) > 0
+            conds[f"{k}_moss"] = by.get("moss_wall", 0) + by.get("moss_ground", 0) > 0
+            conds[f"{k}_ivy"] = rc["inst_by_kind"].get("WearIvy", 0) > 0
+            conds[f"{k}_smoke"] = rc["smoke"]["n"] > 0 and not rc["smoke"]["bad"]
+            conds[f"{k}_smoke_night"] = rc["smoke"]["fx_night"] > 0
+            conds[f"{k}_flies"] = rc["fx_by_cat"].get("flies", 0) > 0
+            conds[f"{k}_dust"] = rc["fx_by_cat"].get("dust_alley", 0) + rc["fx_by_cat"].get("dust_trade", 0) + rc["fx_by_cat"].get("dust_cart", 0) > 0
+            conds[f"{k}_decals_on_surface"] = rc["decals_on_surface"]["n"] > 0 and rc["decals_on_surface"]["on"] >= 0.95 * rc["decals_on_surface"]["n"]
+            conds[f"{k}_wall_decals_upright"] = rc["wall_decals_upright"] == rc["wall_decals"]
+            conds[f"{k}_lanes"] = rc["on_lanes_n"] == 0
+            conds[f"{k}_none_solid"] = rc["solid"] == 0 and not rc["colliding_components"]
+            conds[f"{k}_doors_swept"] = not rc["swept"]["doors_clutter"]
+            conds[f"{k}_lanes_swept"] = not rc["swept"]["lanes_clutter"]
+            cp = rc["caps"]
+            conds[f"{k}_fx_cap"] = cp["fx_active"] <= cp["fx_cap"]
+            conds[f"{k}_decal_caps"] = cp["decals"] <= cp["wear_cap"] and cp["town_decals"] <= cp["town_cap"] and cp["shown_far"] == 0
+            conds[f"{k}_ms"] = st.get("ms", 1e9) <= 250.0
+            conds[f"{k}_shots"] = len(rc["shots"]) == 4 and all(s["shot"] for s in rc["shots"])
+        conds["planks_somewhere"] = sum(rc["inst_by_kind"].get("WearPlanks", 0) for rc in C_.values()) > 0
+        conds["middens_somewhere"] = sum(rc["decals_by_cat"].get("midden", 0) for rc in C_.values()) > 0
+        conds["wear_off_none"] = res["wear_off"]["decals"] == 0 and res["wear_off"]["fx"] == 0 and res["wear_off"]["inst"] == 0
+        conds["wear_off_ground_back"] = res["wear_off"]["doors"] > 0 and res["wear_off"]["doors_lighter"] >= 0.8 * res["wear_off"]["doors"]
+        conds["clutter_off_none"] = res["clutter_off"]["decals"] == 0 and res["clutter_off"]["inst"] == 0 and res["clutter_off"]["actors"] == 0
+        conds["back_on"] = res["back_on"] > 0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Wear26", 1); clutter24_cvar("rd.Clutter26", 1)
+        try: g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    for rc in res.get("cities", {}).values():
+        for d in rc.get("doors", []): d["at"] = (round(d["at"].x), round(d["at"].y))
+        rc["doors"] = {"n": len(rc.get("doors", [])), "sample": rc.get("doors", [])[:6]}
+    res.setdefault("failed", [])
+    step_result("wear26", ok and "error" not in res, **res)
+
+
+STEPS.update({"wear26": step_wear26})
