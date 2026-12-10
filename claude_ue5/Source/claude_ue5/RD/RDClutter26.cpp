@@ -67,6 +67,22 @@ namespace
 		const double T = L2 > 1e-4 ? FMath::Clamp(FVector2D::DotProduct(P - A, Ab) / L2, 0.0, 1.0) : 0.0;
 		return (float)FVector2D::Distance(P, A + Ab * T);
 	}
+	// (a place within Margin of a tile's edge moved inward, into the tile it floors to: a solid piece's tile is checked where it is stored,
+	//  and a place on the edge read back from its instance's float transform floored to the neighbour (884 r26a: StallSacks and StallCrates
+	//  at x -6000, a 300 cm edge, "on a blocked tile", the stand's))
+	double RDCl26OffEdge1(double V, double Origin, double M, double Margin)
+	{
+		const double F = (V - Origin) / M;
+		const double In = (F - FMath::FloorToDouble(F)) * M;          // (0 .. M inside the floored tile)
+		if (In < Margin) return V + (Margin - In);
+		if (M - In < Margin) return V - (Margin - (M - In));
+		return V;
+	}
+	FVector RDCl26OffEdge(const FVector& At, const FVector& Origin, float M, double Margin = 2.0)
+	{
+		if (M <= 4.0 * Margin) return At;
+		return FVector(RDCl26OffEdge1(At.X, Origin.X, M, Margin), RDCl26OffEdge1(At.Y, Origin.Y, M, Margin), At.Z);
+	}
 }
 
 const TCHAR* RDClutterZoneName26(ERDClutterZone26 Z)
@@ -197,12 +213,13 @@ void ARDSection::Clutter26Zones(TArray<FRDClutterPoint26>& Out) const
 			else { Add(ERDClutterZone26::DockEdge, FVector(A.X, A.Y + S, 0.f), FVector(1, 0, 0), -1); Add(ERDClutterZone26::DockEdge, FVector(Bv.X, A.Y + S, 0.f), FVector(-1, 0, 0), -1); }
 		}
 	}
-	// (behind and beside the square's stands: their front is +X, the keeper's room 310 cm behind, the queue 400 cm before)
+	// (behind and beside the square's stands: their front is +X, the keeper's room 310 cm behind, the queue 400 cm before; the back row
+	//  130 cm apart, not 150: from a stand at a tile's middle 150 put two of its three points exactly on the tiles' edges (r26a's x -6000))
 	for (const ARDSection::FTownSpot& Sp : TownSpots)
 	{
 		if (Sp.Kind != TS_Stall) continue;
 		const FRotator Ry(0.f, Sp.Yaw, 0.f);
-		for (int32 K = -1; K <= 1; ++K) Add(ERDClutterZone26::StallSurround, Sp.At + Ry.RotateVector(FVector(-370.f, K * 150.f, 0.f)), Ry.RotateVector(FVector(-1, 0, 0)), Sp.Bld);
+		for (int32 K = -1; K <= 1; ++K) Add(ERDClutterZone26::StallSurround, Sp.At + Ry.RotateVector(FVector(-370.f, K * 130.f, 0.f)), Ry.RotateVector(FVector(-1, 0, 0)), Sp.Bld);
 		for (int32 Sd = -1; Sd <= 1; Sd += 2)
 			for (int32 K = 0; K < 3; ++K) Add(ERDClutterZone26::StallSurround, Sp.At + Ry.RotateVector(FVector(-250.f + K * 150.f, Sd * 230.f, 0.f)), Ry.RotateVector(FVector(0, (float)Sd, 0)), Sp.Bld);
 	}
@@ -676,6 +693,9 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 		// (the Crowd line's share, by a hash of its own: the same places kept at every share, more of them at a higher)
 		if (RDCl26U(RDCl26H(Kh ^ 0x5A26u, L.Hash)) >= Share) { Refuse(TEXT("the share")); continue; }
 		FVector At = L.Xf.GetLocation();
+		// (a solid piece's tile is decided where it will be stored: off a tile's edge by 2 cm, into the tile its place floors to, before Why
+		//  checks that tile; the stored transform below takes this At)
+		if (K.bSolid && !K.bFlat && !K.bOnWall) At = RDCl26OffEdge(At, S->GetActorLocation(), S->TileSize24());
 		if (!K.bOnWall) At.Z = S->CrowdGroundZ24(FVector2D(At.X, At.Y));
 		const float Sc = FMath::Max((float)L.Xf.GetScale3D().X, 0.01f);
 		// (a pile now and then in its stead: its radius the pile's)
