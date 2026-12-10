@@ -110,7 +110,7 @@ namespace
 		B.PrevT = Now;
 		// (q26b: Heaven's and Brokenspire's last gliders played their walk at rate 1, ticked every frame by the budget, drawn, and no bone
 		// moved: the clip's own time is read, so a run tells a clip that stood still from a pose that was not refreshed)
-		if (const UAnimSingleNodeInstance* Si = C ? C->GetSingleNodeInstance() : nullptr)
+		if (UAnimSingleNodeInstance* Si = C ? C->GetSingleNodeInstance() : nullptr)
 		{
 			const float Ct = Si->GetCurrentTime(), Len = Si->GetLength();
 			if (B.PrevClipT >= 0.f) { float Dc = Ct - B.PrevClipT; if (Dc < 0.f && Len > 0.f) Dc += Len; B.WinClipAdv += Dc; }
