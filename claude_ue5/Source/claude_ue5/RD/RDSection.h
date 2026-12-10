@@ -1476,6 +1476,39 @@ private:
 	/** the gate's frame on the wall's line through it: its foot there, its +X the wall's outward normal (false: no gate on the wall) */
 public:
 	bool GateWallXf18(FTransform& Out) const;
+	// ---- the list of 2026-12-09, PR 3 (RDList26c.cpp): no torchlight through the thatch
+	/** rd.TorchOut26: a town torch's sconce moved onto its wall's own face on its side (the segment's piece measured through its Adjust), from
+	 *  where AddTorch was asked to put it; any other light of a town building inside a wall's box moved 10 cm clear of the face on its side */
+	FVector TorchWallPoint26(const FVector& WallPoint, float InYaw);
+	FVector LightClearOfWall26(const FVector& L);
+	/** the shell's wall pieces as laid (building, side as TownShellBuilding's Sides, segment, storey) */
+	void NoteWall26(int32 BI, int32 Si, int32 K, int32 St, FName Nm);
+	TMap<uint64, FName> WallSegs26;
+	int32 LastWallBld26 = -1;
+	/** a wall piece's depth inside its line (In) and outside it (Out), cm, from its mesh's box through its Adjust (false: no mesh) */
+	bool WallDepth26(FName Nm, float& In, float& Out) const;
+	/** a building whose walls are the shell's pieces (not the castle, the cathedral, the foundry, the spire, the research facility, Heaven's) */
+	bool WallBld26(int32 BI) const;
+	/** its frame: middle, yaw, half depth and width, the door's segment */
+	void BldFrame26(int32 BI, FVector& C, float& Yaw, float& Hx, float& Hy, int32& DoorK) const;
+	/** the shell building whose rectangle grown by Grow holds P (its storeys' height too), the one P is deepest in; -1 none */
+	int32 WallBldAt26(const FVector& P, float Grow) const;
+	bool InBld26(int32 BI, const FVector& P, float Grow) const;
+	/** building BI's wall nearest P: its side, P's depth inside its line (cm, + inward), its piece's depths; false: none within 150 cm */
+	bool WallAt26(int32 BI, const FVector& P, int32& Side, float& DepthIn, float& In, float& Out) const;
+	FVector SideOut26(int32 BI, int32 Side) const;
+	int32 TorchPushed26 = 0, LightPushed26 = 0;
+	float TorchPushMax26 = 0.f, LightPushMax26 = 0.f;
+	/** tests: each shell building "<bi>|<style>|<kind>|<state>|<boarded>|<wall in>|<wall out>|<doorway in>|<doorway out>|<cx>|<cy>|<cz>|<yaw>|
+	 *  <hx>|<hy>|<door k>|<patch x0>|<y0>|<x1>|<y1>|<z0>|<z1>|<normal x>|<normal y>|<door x>|<door y>" (the patch: the door wall's outer face
+	 *  beside the door torch, 1 cm out of it, away from the doorway) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetBldWalls26() const;
+	/** tests: each town torch light "<x>|<y>|<z>|<bld>|<style>|<depth inside its wall's line>|<wall in>|<wall out>|<in the wall's box>|<casting>|
+	 *  <intensity>|<visible>|<tagged>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetTorches26() const;
+	/** tests: "thatch26|<rd.TorchOut26>|<rd.TorchShadow26>|<rd.TorchFlicker26>|<torches moved>|<their largest move>|<lights moved>|<their
+	 *  largest move>|<torch lights>|<in a wall's box>|<other lights in a wall's box>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatch26() const;
 	// ---- the list of 2026-12-07, PR 8 (RDList25f.cpp): Heaven's ceilings and the towers' names
 	/** the face over storey K of Heaven's building BI (its frame's z, as TownBldPoint's): the slab's underside or the roof's, less the acoustic
 	 *  board (HvSurfaces23) where it is laid */

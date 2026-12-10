@@ -721,7 +721,7 @@ UPointLightComponent* ARDSection::AddLight(const FVector& Loc, const FLinearColo
 	UPointLightComponent* L = NewObject<UPointLightComponent>(this, NAME_None, RF_Transactional);
 	L->SetMobility(EComponentMobility::Movable);
 	L->SetupAttachment(RootComponent);
-	L->SetWorldLocation(Loc);
+	L->SetWorldLocation(LightClearOfWall26(Loc));          // (the list of 2026-12-09, PR 3: never inside a wall's box: RDList26c.cpp)
 	L->SetIntensityUnits(ELightUnits::Candelas);
 	L->SetIntensity(Candelas);
 	// (a dungeon's own light (the list of 2026-11-08b: the Black Tower's cold violet): every light of its sets drawn toward the
@@ -798,13 +798,17 @@ void ARDSection::AddTorch(const FVector& WallPoint, float InYaw, float Candelas,
 	// sconce on the wall (piece frame: back on the wall at x = 0, flame above its origin at FlameOffset = Hinge)
 	if (IsOpenTheme27()) return;          // (phase 27: no walls to hang it on)
 	const FRDPiece* P = this->Pc(TEXT("Torch"));
-	AddPieceAt(TEXT("Torch"), WallPoint, InYaw, 1.f, true);
+	// (the list of 2026-12-09, PR 3: "a thatch wall does not let light through": a town torch on its wall's own face, measured (the thatch kit's
+	// walls are 72 cm thick and the door torch, 24 cm in from the wall's line, stood in one); rd.TorchOut26 0: where it was asked, as before)
+	const FVector At = TorchWallPoint26(WallPoint, InYaw);
+	AddPieceAt(TEXT("Torch"), At, InYaw, 1.f, true);
 	if (!bLit || !P) return;
-	const FVector Flame = WallPoint + FRotator(0, InYaw, 0).RotateVector(P->Hinge);
+	const FVector Flame = At + FRotator(0, InYaw, 0).RotateVector(P->Hinge);
 	AddEffect(TEXT("TorchFire"), Flame, 0.6f);
 	// (Heaven's wall lamp: a steady white light, no flame)
 	const bool bLamp = IsModernTheme26();
-	AddLight(Flame + FRotator(0, InYaw, 0).RotateVector(FVector(25, 0, 10)), bLamp ? FLinearColor(1.f, 0.93f, 0.82f) : FLinearColor(1.f, 0.55f, 0.24f), Candelas, 1300.f, false, bLamp ? 0.f : 0.18f);
+	UPointLightComponent* Tl = AddLight(Flame + FRotator(0, InYaw, 0).RotateVector(FVector(25, 0, 10)), bLamp ? FLinearColor(1.f, 0.93f, 0.82f) : FLinearColor(1.f, 0.55f, 0.24f), Candelas, 1300.f, false, bLamp ? 0.f : 0.18f);
+	if (Tl && !bLamp) RDTagTorch26(Tl);          // (a town's torches cast by rd.TorchShadow26 near her: RDList16d.cpp)
 }
 
 USceneComponent* ARDSection::AddPivot(USceneComponent* Parent, const FTransform& Rel)
@@ -2935,6 +2939,8 @@ void ARDSection::Tick(float Dt)
 	for (const FFlicker& F : Flickers)
 	{
 		if (!F.Light || FVector::DistSquared(F.Light->GetComponentLocation(), PL) > 4000.f * 4000.f) continue;
+		// (the list of 2026-12-09, PR 3: rd.TorchFlicker26 1, a diagnosis: the town torches steady)
+		if (RDTorchFlickerHeld26(F.Light)) { if (!FMath::IsNearlyEqual(F.Light->Intensity, F.Base)) F.Light->SetIntensity(F.Base); continue; }
 		const float Nz = FMath::PerlinNoise1D(Now * 7.f + F.Phase) * 0.6f + FMath::PerlinNoise1D(Now * 19.f + F.Phase * 2.f) * 0.4f;
 		F.Light->SetIntensity(F.Base * (1.f + F.Amount * Nz * 1.6f));
 	}
