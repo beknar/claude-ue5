@@ -3,6 +3,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
+#include "RD/RDCrowd24.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/BoxComponent.h"
@@ -326,7 +327,7 @@ void ARDClutter26::Build()
 	for (FRDClutterLayer26* L : Ls) if (L && L->Fn) L->Fn(*this);
 	if (RDClutterSample26On())
 		for (const FRDClutterKind26& K : Gen->ClutterKinds26) if (K.bSample && KindHere(K)) RunKind(K.Name, -1);
-	LaidKey = ARDDungeonGenerator::CrowdChoice24() * 4 + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);
+	LaidKey = ARDDungeonGenerator::CrowdChoice24() * 16 + (Gen->Crowd24 != nullptr ? 8 : 0) + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);          // (PR 7: laid again once the square's crowd stands, its queue places and ways known)
 	TMap<FName, int32> ByKind; for (const FRDClutterLaid26& L : Laid) ByKind.FindOrAdd(L.Kind)++;
 	FString S; for (const auto& Kv : ByKind) S += FString::Printf(TEXT(" %s=%d"), *Kv.Key.ToString(), Kv.Value);
 	UE_LOG(LogRDClutter26, Log, TEXT("RDCLUTTER26 %s: %d points, %d layers, %d laid (%d queued for PCG), %d decals, %d effects, %d refused, %.1f ms:%s"),
@@ -860,7 +861,7 @@ int32 ARDClutter26::AddFx(FName Fx, const FVector& At, USceneComponent* Attach)
 void ARDClutter26::Step(float Dt)
 {
 	const double Now = FPlatformTime::Seconds();
-	const int32 Key = ARDDungeonGenerator::CrowdChoice24() * 4 + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);
+	const int32 Key = ARDDungeonGenerator::CrowdChoice24() * 16 + (Gen.IsValid() && Gen->Crowd24 != nullptr ? 8 : 0) + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);
 	if (Key != LaidKey && PcgQueue.Num() == 0 && GateStage == 0) Build();
 	StepPcg();
 	if (Now >= SlowAt) { SlowAt = Now + 0.5; StepDistances(); }

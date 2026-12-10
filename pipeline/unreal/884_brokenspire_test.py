@@ -23003,3 +23003,286 @@ def step_piles26():
 
 
 STEPS.update({"clutter26": step_clutter26, "piles26": step_piles26})
+
+
+# ================================================================================================ the list of 2026-12-09, PR 7: the squares' vendors
+VENDORS26_TRADES = ("weaponsmith", "armourer", "shieldmaker", "jeweller", "potions", "food", "scribe", "bookseller", "herbalist", "tinker", "chandler", "enchanter")
+
+
+def vendors26_table():
+    """clutter26_vendors.json's kinds: their trades, place (behind / beside / front / any), most a stand, era"""
+    J = json.load(open(os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "clutter26_vendors.json"), encoding="utf-8"))
+    out = {}
+    for k in J["kinds"]:
+        d = {"trades": [], "at": "any", "per": 1, "era": int(k.get("era", 1)), "pieces": list(k.get("pieces", [])), "flat": bool(k.get("flat", False))}
+        for t in k.get("bld_kinds", []):
+            a, _, b = str(t).partition(":")
+            if a == "trade": d["trades"].append(b.lower())
+            elif a == "at": d["at"] = b
+            elif a == "per": d["per"] = int(b)
+        out[k["name"]] = d
+    return out
+
+
+def vendors26_lines():
+    """the generator's GetVendors26Lines parsed (RDClutter26Squares.cpp)"""
+    L = {"state": {}, "stands": [], "inst": [], "marks": [], "ways": [], "why": {}}
+    for s in G["gen"].get_vendors26_lines():
+        p = str(s).split("|")
+        if p[0] == "vstate":
+            L["state"] = {"town": p[1], "on": p[2] == "1", "placed": int(p[3]), "stands": int(p[4]), "kinds": int(p[5]), "marks": int(p[6]), "ms": float(p[7]),
+                          "crowd": p[8] == "1", "ways": int(p[9]), "ways_failed": int(p[10]), "ways_ms": float(p[11]), "candidates": int(p[12])}
+        elif p[0] == "vstand":
+            sl = [V(float(a), float(b), 0) for a, b in (x.split(",") for x in p[9].split(";") if x)] if len(p) > 9 else []
+            L["stands"].append({"i": int(p[1]), "trade": int(p[2]), "key": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "placed": int(p[8]), "slots": sl})
+        elif p[0] == "vinst":
+            L["inst"].append({"stand": int(p[1]), "kind": p[2], "piece": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "r": float(p[8]),
+                              "solid": p[9] == "1", "flat": p[10] == "1", "side": p[11], "size": V(float(p[12]), float(p[13]), float(p[14])), "what": int(p[15])})
+        elif p[0] == "vmark": L["marks"].append({"stand": int(p[1]), "kind": p[2], "what": p[3], "at": V(float(p[4]), float(p[5]), float(p[6]))})
+        elif p[0] == "vway":
+            L["ways"].append({"stand": int(p[1]), "pts": [V(float(a), float(b), float(c)) for a, b, c in (x.split(",") for x in p[2].split(";") if x)]})
+        elif p[0] == "vwhy": L["why"][p[1]] = int(p[2])
+    return L
+
+
+def vendors26_measured(stands, near=1500.0):
+    """every clutter instance (the RDClutter26 components' own instances, PR 5's to 9's) within near of a stand, measured: its mesh's box
+    turned by its instance transform, its four corners and middle on the ground, its piece's mesh name"""
+    c = G["gen"].get_editor_property("clutter26")
+    out = []
+    if not c: return out
+    for comp in c.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent):
+        if not comp.component_has_tag("RDClutter26"): continue
+        sm = comp.get_editor_property("static_mesh")
+        if not sm: continue
+        bb = sm.get_bounding_box(); mn, mx = bb.min, bb.max; zm = (mn.z + mx.z) * 0.5
+        loc = [V(mn.x, mn.y, zm), V(mx.x, mn.y, zm), V(mx.x, mx.y, zm), V(mn.x, mx.y, zm)]
+        for i in range(comp.get_instance_count()):
+            xf = comp.get_instance_transform(i, True)
+            if isinstance(xf, tuple): xf = xf[-1]
+            if xf is None: continue
+            o = xf.translation
+            if not any(math.hypot(o.x - s["at"].x, o.y - s["at"].y) < near for s in stands): continue
+            cs = [xf.transform_location(q) for q in loc]
+            mid = V(sum(q.x for q in cs) / 4.0, sum(q.y for q in cs) / 4.0, o.z)
+            out.append({"mesh": sm.get_name(), "corners": cs, "mid": mid, "at": o, "collides": comp.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION})
+    return out
+
+
+def vendors26_local(s, p):
+    """a point in a stand's frame (its counter +X)"""
+    c, sn = math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"]))
+    dx, dy = p.x - s["at"].x, p.y - s["at"].y
+    return dx * c + dy * sn, -dx * sn + dy * c
+
+
+def vendors26_poly_seg(cs, a, b):
+    """the least distance from a footprint (its corners, a convex box) to a segment: 0 when they cross"""
+    def cross(o, p, q): return (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x)
+    def inside(q):
+        sg = [cross(cs[i], cs[(i + 1) % 4], q) for i in range(4)]
+        return all(x >= 0 for x in sg) or all(x <= 0 for x in sg)
+    if inside(a) or inside(b): return 0.0
+    for i in range(4):
+        p, q = cs[i], cs[(i + 1) % 4]
+        if (cross(a, b, p) > 0) != (cross(a, b, q) > 0) and (cross(p, q, a) > 0) != (cross(p, q, b) > 0): return 0.0
+    d = min(clutter26_segdist(c_, a, b) for c_ in cs)
+    for i in range(4): d = min(d, clutter26_segdist(a, cs[i], cs[(i + 1) % 4]), clutter26_segdist(b, cs[i], cs[(i + 1) % 4]))
+    return d
+
+
+def vendors26_city(city, table, heaven):
+    """one city's square: the layer's lines and the instances measured, each stand's counts by kind, the trades matched, nothing in a
+    front, a queue or a shopper's way (by the measured footprints and by a capsule swept down each way), the marks, the flies"""
+    g = G["gen"]; r = {}
+    L = vendors26_lines(); st = L["stands"]
+    r["state"] = L["state"]
+    r["why"] = dict(sorted(L["why"].items(), key=lambda kv: -kv[1])[:8])
+    # (counts per stand by kind; the stands' trade keys)
+    per = {}
+    for i in L["inst"]:
+        if i["what"] == 2 or i["piece"] == "mark": continue          # (a pile's pieces: its record counts once; the marks (mud, flies) are no things)
+        per.setdefault(i["stand"], {}); per[i["stand"]][i["kind"]] = per[i["stand"]].get(i["kind"], 0) + 1
+    r["by_stand"] = {f"{s['i']}:{s['key']}": per.get(s["i"], {}) for s in st}
+    r["stand_keys_bad"] = [(s["trade"], s["key"]) for s in st if s["key"] != (("fish" if city == "Graymourne" and s["trade"] == 5 and not heaven else VENDORS26_TRADES[s["trade"]]) if 0 <= s["trade"] < 12 else "?")]
+    # (the trade matched: every kind laid at a stand names the stand's trade, or every trade; its era; no more than its most a stand)
+    tb = []
+    for s in st:
+        for k, n in per.get(s["i"], {}).items():
+            t = table.get(k)
+            if t is None: tb.append((s["key"], k, "not the vendors' kind")); continue
+            if "*" not in t["trades"] and s["key"] not in t["trades"]: tb.append((s["key"], k, "another trade's"))
+            if t["era"] == (1 if heaven else 2): tb.append((s["key"], k, "another era's"))
+            if n > t["per"]: tb.append((s["key"], k, f"{n} > {t['per']}"))
+    r["trade_bad"] = tb[:12]; r["trade_bad_n"] = len(tb)
+    r["stands_cluttered"] = sum(1 for s in st if sum(per.get(s["i"], {}).values()) >= 2)
+    r["stands_trade_goods"] = sum(1 for s in st if any("*" not in table.get(k, {"trades": ["*"]})["trades"] for k in per.get(s["i"], {})))
+    kinds_laid = set(k for d in per.values() for k in d)
+    r["kinds_laid"] = sorted(kinds_laid)
+    r["sides"] = {"behind": sum(1 for i in L["inst"] if i["side"] == "behind" and i["what"] != 2), "beside": sum(1 for i in L["inst"] if i["side"] == "beside" and i["what"] != 2)}
+    r["piles"] = sum(1 for i in L["inst"] if i["what"] == 1)
+    r["marks"] = {"paint": sum(1 for m in L["marks"] if m["what"] == "paint"), "decals": sum(1 for m in L["marks"] if m["what"] != "paint")}
+    # (the measured instances against every stand's front and queue ground, the queue places now and the ways)
+    M = vendors26_measured(st)
+    r["measured"] = len(M); r["recorded"] = sum(1 for i in L["inst"] if i["what"] != 1 and not i["piece"] == "mark")
+    front = []; queue = []; ways_geo = []
+    for m in M:
+        for s in st:
+            pts = m["corners"] + [m["mid"]]
+            loc = [vendors26_local(s, q) for q in pts]
+            # (the buyers' ground before the counter: 0 to 400 cm out, the counter's width and 40 cm each side)
+            if any(0.0 <= x <= 400.0 and abs(y) <= 210.0 for x, y in loc): front.append((m["mesh"], s["key"], round(loc[-1][0]), round(loc[-1][1]))); break
+            for q in s["slots"]:
+                if min(math.hypot(p.x - q.x, p.y - q.y) for p in pts) < 26.0 + 10.0 or vendors26_poly_seg(m["corners"], q, q) == 0.0: queue.append((m["mesh"], s["key"], round(q.x), round(q.y))); break
+        for w in L["ways"]:
+            ps = w["pts"]; hit = False
+            for a, b in zip(ps, ps[1:]):
+                if vendors26_poly_seg(m["corners"], a, b) < 34.0: ways_geo.append((m["mesh"], w["stand"], round(m["mid"].x), round(m["mid"].y))); hit = True; break
+            if hit: break
+    r["in_front"] = front[:10]; r["in_front_n"] = len(front)
+    r["in_queue"] = queue[:10]; r["in_queue_n"] = len(queue)
+    r["on_ways"] = ways_geo[:10]; r["on_ways_n"] = len(ways_geo)
+    # (a shopper's capsule swept down every way: anything of the clutter's it meets)
+    swept = 0; met = []
+    obj = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1]
+    for w in L["ways"]:
+        ps = w["pts"]
+        for a, b in zip(ps, ps[1:]):
+            za, zb = section().get_town_lift_at(a) + section().get_actor_location().z, section().get_town_lift_at(b) + section().get_actor_location().z
+            h = unreal.SystemLibrary.capsule_trace_multi_for_objects(G["w"], V(a.x, a.y, za + 92.0), V(b.x, b.y, zb + 92.0), 34.0, 88.0, obj, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hits = h[1] if isinstance(h, tuple) and len(h) > 1 and isinstance(h[1], (list, tuple)) else (h or [])
+            swept += 1
+            for hh in hits:
+                t = hh.to_tuple()
+                try: tagged = t[10].component_has_tag("RDClutter26")
+                except Exception: tagged = False
+                if tagged: met.append((w["stand"], round(t[4].x), round(t[4].y))); break
+    r["ways_swept"] = swept; r["ways_met_clutter"] = met[:10]; r["ways_met_n"] = len(met)
+    # (the flies over the food and fish stalls, the dust; Heaven: none of the medieval wear)
+    CL = clutter26_lines()
+    food = [s for s in st if s["key"] in ("food", "fish")]
+    r["flies_at_food"] = sum(1 for s in food if any(f["name"] == "Flies26" and math.hypot(f["at"].x - s["at"].x, f["at"].y - s["at"].y) < 800.0 for f in CL["fx"]))
+    r["dust"] = sum(1 for f in CL["fx"] if f["name"] == "Dust26" and any(math.hypot(f["at"].x - s["at"].x, f["at"].y - s["at"].y) < 800.0 for s in st))
+    r["medieval_in_heaven"] = sorted({i["kind"] for i in L["inst"] if heaven and not i["kind"].startswith("HvVend")} | ({"marks"} if heaven and L["marks"] else set())
+                                     | {d["name"] for d in CL["decal"] if heaven and d["name"] in ("Mud", "Footprints") and any(math.hypot(d["at"].x - s["at"].x, d["at"].y - s["at"].y) < 800.0 for s in st)})
+    return r, L, M
+
+
+def vendors26_shots(city, L, n=3):
+    """pictures round the three most cluttered stands: from behind and aside, her hidden"""
+    st = sorted(L["stands"], key=lambda s: -s["placed"])[:n]; got = 0
+    for k, s in enumerate(st):
+        f = V(math.cos(math.radians(s["yaw"])), math.sin(math.radians(s["yaw"])), 0); sd = V(-f.y, f.x, 0)
+        at = V(s["at"].x - f.x * 700.0 + sd.x * 380.0, s["at"].y - f.y * 700.0 + sd.y * 380.0, 0)
+        look_at19(at, s["at"], -16.0); stop21()
+        yield from rwait(1.2)
+        p_ = yield from shot_file19(f"vendors26_{city.replace(' ', '')}_{k}_{s['key']}")
+        if p_: got += 1
+    if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+    return got
+
+
+def vendors26_step(name, cities):
+    """the list of 2026-12-09, PR 7: "Use the previous techniques to create organic clutter around the vendors in every city's town square"
+    (RD/RDClutter26Squares.cpp, the layer "vendors"): in each city's square at noon with the Crowd line's most: the twelve stands' clutter
+    counted by stand and kind, every kind laid at a stand of a trade it names (or every trade) and of the town's era, Graymourne's food stall
+    the fishmonger's; every clutter instance near the stands measured (its mesh's box turned by its own instance transform) and none in a
+    stand's front, on its queue places or within a shopper's capsule of the ways the layer kept (mouth to queue, the crowd's own paths), and a
+    capsule swept down every way meeting none of it; the front's trodden mud (paint and decals) and the flies at the food stalls; Heaven's
+    kinds only in Heaven (no straw or mud); the layer's time; each stand's queue places with the layer and without (rd.Vendors26 0); with
+    rd.Clutter26 0 none laid; pictures round three stands a city"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    heaven_only = cities == ("Heaven",)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    conds = {}
+    try:
+        table = vendors26_table()
+        clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Vendors26", 1); clutter24_cvar("rd.ClutterSample26", 0)
+        in_gen = {str(k.get_editor_property("name")) for k in g.get_editor_property("clutter_kinds26")}
+        res["table_missing"] = sorted(k for k in table if k not in in_gen)
+        conds["table_loaded"] = not res["table_missing"]
+        for city in cities:
+            heaven = city == "Heaven"
+            st_ = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+            refresh(); g = G["gen"]
+            g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+            sq = place("square")
+            if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+            yield from rwait(3.0)          # (the crowd made, the clutter laid again with its queue places and ways)
+            t0 = time.time()
+            while g.is_clutter26_busy() and time.time() - t0 < 60.0: yield
+            r, L, M = vendors26_city(city, table, heaven)
+            c = city.replace(" ", "")
+            # (each stand's queue places with the layer and without it)
+            sh_on = {round(s["at"].x / 10): s["places"] for s in shop24()["stall"]}
+            clutter24_cvar("rd.Vendors26", 0); g.rebuild_clutter26()
+            yield from rwait(6.5)          # (ShopSlots24 again every 5 s for an empty queue)
+            L0 = vendors26_lines()
+            sh_off = {round(s["at"].x / 10): s["places"] for s in shop24()["stall"]}
+            r["off_placed"] = L0["state"].get("placed", -1)
+            r["places_on_off"] = {k: (sh_on.get(k), sh_off.get(k)) for k in sh_off}
+            r["places_lost"] = [k for k, v in r["places_on_off"].items() if v[0] is not None and v[1] is not None and v[0] < v[1]]
+            # (the master switch: none)
+            clutter24_cvar("rd.Vendors26", 1); clutter24_cvar("rd.Clutter26", 0)
+            yield from rwait(1.0)
+            r["master_off"] = {"actor": bool(g.get_editor_property("clutter26")), "measured": len(vendors26_measured(L["stands"])), "state": vendors26_lines()["state"]}
+            clutter24_cvar("rd.Clutter26", 1)
+            yield from rwait(3.0)
+            r["relaid"] = vendors26_lines()["state"].get("placed", 0)
+            r["shots"] = yield from vendors26_shots(city, L)
+            res[c] = r
+            s_ = r["state"]
+            conds.update({
+                f"{c}_on": s_.get("on", False) and s_.get("town") == city,
+                f"{c}_stands_12": s_.get("stands", 0) == 12 and len(L["stands"]) == 12,
+                f"{c}_stand_keys": not r["stand_keys_bad"],
+                f"{c}_cluttered": r["stands_cluttered"] >= 10,
+                f"{c}_trade": r["trade_bad_n"] == 0,
+                f"{c}_measured": r["measured"] >= r["recorded"] > 0,
+                f"{c}_not_in_front": r["in_front_n"] == 0,
+                f"{c}_not_in_queue": r["in_queue_n"] == 0,
+                f"{c}_not_on_ways": r["on_ways_n"] == 0,
+                f"{c}_ways_swept": r["ways_swept"] > 0 and r["ways_met_n"] == 0,
+                f"{c}_ways_planned": s_.get("crowd", False) and s_.get("ways", 0) > 0,
+                f"{c}_both_sides": r["sides"]["behind"] > 0 and r["sides"]["beside"] > 0,
+                f"{c}_layer_under_500ms": 0.0 < s_.get("ms", 0.0) <= 500.0,
+                f"{c}_queue_places_kept": not r["places_lost"],
+                f"{c}_vendors_off": r["off_placed"] == 0,
+                f"{c}_master_off": not r["master_off"]["actor"] and r["master_off"]["measured"] == 0,
+                f"{c}_relaid": r["relaid"] > 0,
+                f"{c}_shots_3": r["shots"] >= 3})
+            if heaven:
+                conds.update({f"{c}_heaven_kinds_only": not r["medieval_in_heaven"],
+                              f"{c}_heaven_kinds": {"HvVendBoxes", "HvVendBin"} <= set(r["kinds_laid"])})
+            else:
+                conds.update({f"{c}_trade_goods": r["stands_trade_goods"] >= 10,
+                              f"{c}_front_mud": r["marks"]["paint"] >= 8,
+                              f"{c}_flies_at_food": r["flies_at_food"] >= 1,
+                              f"{c}_no_heaven_kinds": not any(k.startswith("HvVend") for k in r["kinds_laid"])})
+        if not heaven_only:
+            laid_all = set(k for c_ in res.values() if isinstance(c_, dict) for k in c_.get("kinds_laid", []))
+            res["kinds_all"] = sorted(laid_all)
+            # (the user's list: a stool, a barrow or handcart, a tarp, spilled produce, straw, piles, the fishmonger's)
+            for k in ("VendStool", "VendTarp", "VendStraw", "VendSpill", "VendCrates", "VendSacks", "VendFish"): conds[f"kind_{k}"] = k in laid_all
+            conds["kind_barrow_or_cart"] = bool({"VendBarrow", "VendCart"} & laid_all)
+            conds["piles"] = sum(c_.get("piles", 0) for c_ in res.values() if isinstance(c_, dict)) > 0
+            conds["dust"] = sum(c_.get("dust", 0) for c_ in res.values() if isinstance(c_, dict)) > 0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Vendors26", 1)
+        try: g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result(name, ok and "error" not in res, **res)
+
+
+STEPS.update({"vendors26": lambda: vendors26_step("vendors26", ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire")),
+              "vendors26h": lambda: vendors26_step("vendors26h", ("Heaven",))})
