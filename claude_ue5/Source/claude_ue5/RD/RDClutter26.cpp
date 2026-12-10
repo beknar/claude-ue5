@@ -51,7 +51,7 @@ bool RDClutterSample26On() { return CVarRDClutterSample26.GetValueOnGameThread()
 
 namespace
 {
-	const FIntPoint RDCl26Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };          // (FTownBld::DoorSide's order)
+	const FIntPoint RDCl26Dir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };          // (ARDSection::FTownBld::DoorSide's order)
 	const float RDCl26FxNear = 4000.f, RDCl26FxFar = 4500.f, RDCl26DecalNear = 4000.f, RDCl26SmallCull = 2500.f, RDCl26Cull = 6000.f;
 	TWeakObjectPtr<ARDClutter26> GRDCl26Running;
 
@@ -150,7 +150,7 @@ void ARDSection::Clutter26Zones(TArray<FRDClutterPoint26>& Out) const
 				if (TownHarbour.Area() > 0 && InHarbourWater(O) && !OnPier(O)) { Edge(ERDClutterZone26::DockEdge, Mid, Along, -Dv, -1, 0.f); continue; }
 				const int32 B = BldAt[Idx(O)];
 				if (B < 0 || bPier) continue;
-				const FTownBld& Bd = TownBlds[B];
+				const ARDSection::FTownBld& Bd = TownBlds[B];
 				const bool bDoorSide = Bd.DoorSide >= 0 && Bd.DoorSide < 4 && RDCl26Dir4[Bd.DoorSide] == FIntPoint(-RDCl26Dir4[D].X, -RDCl26Dir4[D].Y);
 				if (bDoorSide && O == Bd.DoorTile) { Edge(ERDClutterZone26::Doorway, Mid, Along, -Dv, B, 120.f); continue; }
 				// (a building across the tile too: an alley)
@@ -173,7 +173,7 @@ void ARDSection::Clutter26Zones(TArray<FRDClutterPoint26>& Out) const
 		}
 	}
 	// (behind and beside the square's stands: their front is +X, the keeper's room 310 cm behind, the queue 400 cm before)
-	for (const FTownSpot& Sp : TownSpots)
+	for (const ARDSection::FTownSpot& Sp : TownSpots)
 	{
 		if (Sp.Kind != TS_Stall) continue;
 		const FRotator Ry(0.f, Sp.Yaw, 0.f);
@@ -248,7 +248,7 @@ void ARDSection::Clutter26Lanes(TArray<FVector>& A, TArray<FVector>& B, TArray<f
 		for (int32 I = 0; I + 1 < Pt.Pts.Num(); ++I)
 			Add(FVector(Pt.Pts[I].X, Pt.Pts[I].Y, 0.f), FVector(Pt.Pts[I + 1].X, Pt.Pts[I + 1].Y, 0.f), FMath::Max(Pt.HalfWidth * 0.5f, 60.f), 1);
 	// (each door's way out: two tiles straight out of it)
-	for (const FTownBld& Bd : TownBlds)
+	for (const ARDSection::FTownBld& Bd : TownBlds)
 	{
 		if (Bd.DoorSide < 0 || Bd.DoorSide > 3) continue;
 		const FVector Dv(RDCl26Dir4[Bd.DoorSide].X, RDCl26Dir4[Bd.DoorSide].Y, 0.f);
@@ -428,10 +428,10 @@ void ARDClutter26::PointAttrs(FRDClutterPoint26& P) const
 	P.DPath = 1e5f;
 	for (int32 I = 0; I < La.Num(); ++I) P.DPath = FMath::Min(P.DPath, RDCl26SegDist(Q, FVector2D(La[I].X, La[I].Y), FVector2D(Lb[I].X, Lb[I].Y)) - Lh[I]);
 	P.DStall = 1e5f;
-	for (const FTownSpot& Sp : S->TownSpots) if (Sp.Kind == TS_Stall) P.DStall = FMath::Min(P.DStall, (float)FVector::Dist2D(Sp.At, P.At));
+	for (const ARDSection::FTownSpot& Sp : S->TownSpots) if (Sp.Kind == TS_Stall) P.DStall = FMath::Min(P.DStall, (float)FVector::Dist2D(Sp.At, P.At));
 	P.DDoor = 1e5f;
 	const float M = S->TileSize24();
-	for (const FTownBld& Bd : S->TownBlds)
+	for (const ARDSection::FTownBld& Bd : S->TownBlds)
 	{
 		if (Bd.DoorSide < 0 || Bd.DoorSide > 3) continue;
 		const FVector Door = S->LocalToWorld(Bd.DoorTile) + FVector(RDCl26Dir4[Bd.DoorSide].X, RDCl26Dir4[Bd.DoorSide].Y, 0.f) * (M * 0.5f);
@@ -505,7 +505,7 @@ FString ARDClutter26::Why(const FVector& P, float R, uint32 Flags) const
 	if (!W.IsEmpty()) return W;
 	const FVector2D Q(P.X, P.Y);
 	const float M = S->TileSize24();
-	for (const FTownSpot& Sp : S->TownSpots)
+	for (const ARDSection::FTownSpot& Sp : S->TownSpots)
 	{
 		const float D = FVector::Dist2D(Sp.At, P);
 		if (D > 1200.f) continue;
@@ -521,7 +521,7 @@ FString ARDClutter26::Why(const FVector& P, float R, uint32 Flags) const
 	for (const auto& Po : S->TownPosts) if (FVector::Dist2D(Po.At, P) < 90.f + R) return TEXT("a post");
 	for (const auto& Wk : S->TownWorks) if (FVector::Dist2D(Wk.At, P) < 100.f + R) return FString::Printf(TEXT("a place of work (%s)"), *Wk.Kind.ToString());
 	const FIntPoint T = S->WorldToLocal(P);
-	for (const FTownBld& Bd : S->TownBlds)
+	for (const ARDSection::FTownBld& Bd : S->TownBlds)
 	{
 		if (Bd.DoorSide < 0 || Bd.DoorSide > 3) continue;
 		const FIntPoint Od = RDCl26Dir4[Bd.DoorSide];
@@ -1167,7 +1167,7 @@ TArray<FString> ARDDungeonGenerator::GetClutter26Lanes() const
 	S->Clutter26Lanes(A, B, H, K);
 	for (int32 I = 0; I < A.Num(); ++I) Out.Add(FString::Printf(TEXT("lane|%d|%.0f|%.0f|%.0f|%.0f|%.0f"), (int32)K[I], A[I].X, A[I].Y, B[I].X, B[I].Y, H[I]));
 	// (the stands' fronts: the queue's box before each, as segments across)
-	for (const FTownSpot& Sp : S->TownSpots)
+	for (const ARDSection::FTownSpot& Sp : S->TownSpots)
 	{
 		if (Sp.Kind != TS_Stall) continue;
 		const FRotator Ry(0.f, Sp.Yaw, 0.f);
