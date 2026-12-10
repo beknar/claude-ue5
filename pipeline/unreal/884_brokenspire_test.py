@@ -23927,6 +23927,31 @@ def vendors26_poly_seg(cs, a, b):
     return d
 
 
+def vendors26_owner(L, p, slack=40.0):
+    """the vendors' record nearest a point (a measured instance's middle, a sweep's hit), or None when none is within its radius and slack
+    (PR 8's lesson: a sweep meets any layer's RDClutter26 component; another layer's piece in the square is named apart, not failed here)"""
+    best, bd = None, 1e9
+    for i in L["inst"]:
+        if i["what"] == 1 or i["piece"] == "mark": continue
+        d = math.hypot(p.x - i["at"].x, p.y - i["at"].y) - max(i["r"], 20.0)
+        if d < bd: best, bd = i, d
+    return best if best is not None and bd < slack else None
+
+
+def vendors26_settle(city, limit=110.0):          # (h26a: the cover lifted on its 93 s timeout)
+    """wait until the town's things move: no loading cover, the game not paused (h26a: in Brokenspire the cover stood a minute after the
+    step began, the town's tick never ran, the crowd was never made and rd.Clutter26 0 took nothing away), the crowd made, the clutter laid
+    again with its queue places and ways (the key's crowd bit; Graymourne's PCG jobs held it 15 s), no PCG job left"""
+    g = G["gen"]; t0 = time.time(); unpaused = False; s = {}; cover = paused = False
+    while time.time() - t0 < limit:
+        cover = bool(g.is_cover_up16()); paused = bool(unreal.GameplayStatics.is_game_paused(G["w"]))
+        if paused and time.time() - t0 > 8.0 and not unpaused: unreal.GameplayStatics.set_game_paused(G["w"], False); unpaused = True
+        s = vendors26_lines()["state"]
+        if not cover and not paused and s.get("town") == city and s.get("crowd") and s.get("ways", 0) > 0 and not g.is_clutter26_busy(): break
+        yield from rwait(0.5)
+    return {"waited_s": round(time.time() - t0, 1), "cover": cover, "paused": paused, "unpaused_by_test": unpaused, "crowd": s.get("crowd"), "ways": s.get("ways")}
+
+
 def vendors26_city(city, table, heaven):
     """one city's square: the layer's lines and the instances measured, each stand's counts by kind, the trades matched, nothing in a
     front, a queue or a shopper's way (by the measured footprints and by a capsule swept down each way), the marks, the flies"""
@@ -23959,9 +23984,16 @@ def vendors26_city(city, table, heaven):
     r["piles"] = sum(1 for i in L["inst"] if i["what"] == 1)
     r["marks"] = {"paint": sum(1 for m in L["marks"] if m["what"] == "paint"), "decals": sum(1 for m in L["marks"] if m["what"] != "paint")}
     # (the measured instances against every stand's front and queue ground, the queue places now and the ways)
-    M = vendors26_measured(st)
-    r["measured"] = len(M); r["recorded"] = sum(1 for i in L["inst"] if i["what"] != 1 and not i["piece"] == "mark")
+    M_all = vendors26_measured(st)
+    M = [m for m in M_all if vendors26_owner(L, m["mid"], 80.0) is not None]
+    r["measured"] = len(M); r["measured_others"] = len(M_all) - len(M); r["recorded"] = sum(1 for i in L["inst"] if i["what"] != 1 and not i["piece"] == "mark")
     front = []; queue = []; ways_geo = []
+    others_front = []
+    for m in M_all:
+        if m in M: continue
+        for s in st:
+            if any(0.0 <= x <= 400.0 and abs(y) <= 210.0 for x, y in (vendors26_local(s, q) for q in m["corners"] + [m["mid"]])): others_front.append((m["mesh"], s["key"])); break
+    r["others_in_front"] = others_front[:10]
     for m in M:
         for s in st:
             pts = m["corners"] + [m["mid"]]
@@ -23979,7 +24011,7 @@ def vendors26_city(city, table, heaven):
     r["in_queue"] = queue[:10]; r["in_queue_n"] = len(queue)
     r["on_ways"] = ways_geo[:10]; r["on_ways_n"] = len(ways_geo)
     # (a shopper's capsule swept down every way: anything of the clutter's it meets)
-    swept = 0; met = []
+    swept = 0; met = []; met_others = []
     obj = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1]
     for w in L["ways"]:
         ps = w["pts"]
@@ -23992,8 +24024,12 @@ def vendors26_city(city, table, heaven):
                 t = hh.to_tuple()
                 try: tagged = t[10].component_has_tag("RDClutter26")
                 except Exception: tagged = False
-                if tagged: met.append((w["stand"], round(t[4].x), round(t[4].y))); break
-    r["ways_swept"] = swept; r["ways_met_clutter"] = met[:10]; r["ways_met_n"] = len(met)
+                if tagged:
+                    o = vendors26_owner(L, t[4], 60.0)
+                    if o is not None: met.append((w["stand"], o["kind"], round(t[4].x), round(t[4].y)))
+                    else: met_others.append((w["stand"], round(t[4].x), round(t[4].y)))
+                    break
+    r["ways_swept"] = swept; r["ways_met_clutter"] = met[:10]; r["ways_met_n"] = len(met); r["ways_met_others"] = met_others[:10]
     # (the flies over the food and fish stalls, the dust; Heaven: none of the medieval wear)
     CL = clutter26_lines()
     food = [s for s in st if s["key"] in ("food", "fish")]
@@ -24045,10 +24081,10 @@ def vendors26_step(name, cities):
             g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
             sq = place("square")
             if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
-            yield from rwait(3.0)          # (the crowd made, the clutter laid again with its queue places and ways)
-            t0 = time.time()
-            while g.is_clutter26_busy() and time.time() - t0 < 60.0: yield
+            yield from rwait(3.0)
+            settled = yield from vendors26_settle(city)
             r, L, M = vendors26_city(city, table, heaven)
+            r["settled"] = settled
             c = city.replace(" ", "")
             # (each stand's queue places with the layer and without it)
             sh_on = {round(s["at"].x / 10): s["places"] for s in shop24()["stall"]}
@@ -24061,10 +24097,13 @@ def vendors26_step(name, cities):
             r["places_lost"] = [k for k, v in r["places_on_off"].items() if v[0] is not None and v[1] is not None and v[0] < v[1]]
             # (the master switch: none)
             clutter24_cvar("rd.Vendors26", 1); clutter24_cvar("rd.Clutter26", 0)
-            yield from rwait(1.0)
-            r["master_off"] = {"actor": bool(g.get_editor_property("clutter26")), "measured": len(vendors26_measured(L["stands"])), "state": vendors26_lines()["state"]}
+            t0 = time.time()
+            while g.get_editor_property("clutter26") and time.time() - t0 < 15.0: yield from rwait(0.3)
+            r["master_off"] = {"actor": bool(g.get_editor_property("clutter26")), "measured": len(vendors26_measured(L["stands"])), "state": vendors26_lines()["state"],
+                               "after_s": round(time.time() - t0, 1)}
             clutter24_cvar("rd.Clutter26", 1)
-            yield from rwait(3.0)
+            t0 = time.time()
+            while vendors26_lines()["state"].get("placed", 0) == 0 and time.time() - t0 < 30.0: yield from rwait(0.5)
             r["relaid"] = vendors26_lines()["state"].get("placed", 0)
             r["shots"] = yield from vendors26_shots(city, L)
             res[c] = r
