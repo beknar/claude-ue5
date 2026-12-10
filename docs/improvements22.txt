@@ -1,0 +1,44 @@
+
+when  player steps thorugh a teleporter, she should keep her entire state, including run state and whether the helmet is showing, plus other states
+
+trying to put any equipment into slot one (always the dagger here) should result in an error instead of falsely claiming that the piece of equipment got put into slot 1
+
+when zooming the overhead map with the right joystick, the main view should not change
+
+in the city, the map keys will disappear when viewing the overhead map and using the d-pad keys to move the map around
+
+when picking up weapons, they should not automatically be put into a quickslot
+
+the zoom size of the overhead map should remain the same the next time the overhead map is called up
+
+when the player teleports away from the dungeon back to brokenspire, the dungeon loses its state -- the dungeon should keep its state and saved
+
+in the small towns, the towns folk do not have roles or jobs that they do.  they should have their own goal tree with things that they accomplish and work at, just like in cities but at a smaller scale.  small towns should have their own wooden wall, a palisade and gate that can be opened and closed.  a few militia men in leather armor should guard those gates.
+
+in the spires like The Broken Tower, their location isn't indicated on the map when you reach them
+
+in the caves, the large rocks on the ground should have a collision layer.  it looks unnatural for a character to pass through them.
+
+when choosing an option in the game with a, the character should not jump afterwards
+
+in heaven, the elevators don't have ceilings, panels with buttons on them or sliding doors.
+
+in heaven, when the door is closed, it should shut out the sounds of the city ambience
+
+in the medieval cities, some of the thatch or straw houses have doors that are difficult to tell from the walls.  these should be more distinctive so that they can be identified just by looking at them.
+
+in heaven, the building walls are very flat and don't have very good texture.  use plaster facades, stucco walls, concrete, walls with trim, painted walls and wall tiles.  there should also be brick houses as well as concrete buildings.  use asphalt for the streets to give them texture and a realistic look.
+
+in the city of heaven, inside stores, the vendor should be standing behind the cash register table.
+
+in the city of heaven, in the bank, the storage clerk should be standing behind a receptionist desk with a computer on it.
+
+in the city of heaven's towers, both regular and express lifts should be able to have both of their doors closed at the same time.  those lifts should also close their doors once sufficient time has passed, and the lifts should have a panel
+
+in the tower's lobby, the rooms facing the lifts, some of the panels twitch and shimmer.
+
+there should be several different designs for the towers.  for example, they should have different sized floors, different maximum heights, different floor designs, and different exterior designs.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

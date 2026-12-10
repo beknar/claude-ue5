@@ -1,0 +1,39 @@
+{
+ "vertices": 25564,
+ "height": 181.7,
+ "back": 121.0,
+ "front": 106.9,
+ "half_width": 27.1,
+ "collar": {
+  "bone": "Neck1_M",
+  "centre": [
+   0.0,
+   55.3,
+   126.1
+  ],
+  "section_z": [
+   78.5,
+   173.7
+  ],
+  "section_half_width": 26.2,
+  "scale": [
+   1.8,
+   1.5
+  ],
+  "tilt_deg": 28.0
+ },
+ "bit": {
+  "bone": "Head_M",
+  "middle": [
+   0.0,
+   95.9,
+   142.2
+  ],
+  "half_width": 14.5,
+  "muzzle_tip": [
+   0.0,
+   106.9,
+   135.8
+  ]
+ }
+}

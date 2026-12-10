@@ -1,0 +1,387 @@
+{
+ "after": {
+  "MI_HV_Brick": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Roughness": 0.85,
+    "Specular": 0.3,
+    "TileCm": 200.0
+   },
+   "tex": {
+    "Base": "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388-Brick_Wall_basecolor_png.T_MT00388-Brick_Wall_basecolor_png",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_BrickN24.T_HV_BrickN24",
+    "Packed": "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388_Brick_Wall_ORME_png.T_MT00388_Brick_Wall_ORME_png"
+   }
+  },
+  "MI_HV_Concrete": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Roughness": 0.85,
+    "Specular": 0.3,
+    "TileCm": 240.0
+   },
+   "tex": {
+    "Base": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_basecolor_tga.T_MT00468-Concrete_basecolor_tga",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_ConcreteN24.T_HV_ConcreteN24",
+    "Packed": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468_Concrete_ORME_png.T_MT00468_Concrete_ORME_png"
+   }
+  },
+  "MI_HV_Facade22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "MetalB": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Specular": 0.3,
+    "TileCm": 300.0
+   },
+   "tex": {
+    "Base": "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_BC.T_1_Facade_Default_BC",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_FacadeN24.T_HV_FacadeN24",
+    "Packed": "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_ORM.T_1_Facade_Default_ORM"
+   }
+  },
+  "MI_HV_Glass": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface.M_HV_Surface",
+   "scalar": {
+    "Glow": 0.0,
+    "Metallic": 1.0,
+    "Roughness": 0.15
+   },
+   "tex": {}
+  },
+  "MI_HV_Painted22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "MetalB": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Specular": 0.3,
+    "TileCm": 260.0
+   },
+   "tex": {
+    "Base": "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_BaseColor.T_Wall_Paint_v1_BaseColor",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_PaintedN24.T_HV_PaintedN24",
+    "Packed": "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_OcculusionRoughnessMetallic.T_Wall_Paint_v1_OcculusionRoughnessMetallic"
+   }
+  },
+  "MI_HV_Paving": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.85,
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 0.4,
+    "RoughMin": 0.8,
+    "Roughness": 0.85,
+    "Specular": 0.25,
+    "TileCm": 150.0
+   },
+   "tex": {
+    "Base": "/Game/LostAndFound/Textures/Sidewalk/T_Sidewalk_BC.T_Sidewalk_BC",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_Sidewalk_N_N24.T_Sidewalk_N_N24",
+    "Packed": "/Game/RandomDungeon/Heaven/Tex24/T_Sidewalk_ORM_linearcolor24.T_Sidewalk_ORM_linearcolor24"
+   }
+  },
+  "MI_HV_Plaster22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "MetalB": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Specular": 0.3,
+    "TileCm": 260.0
+   },
+   "tex": {
+    "Base": "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_BC.T_Plaster_White_v2_BC",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_PlasterN24.T_HV_PlasterN24",
+    "Packed": "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_ORM.T_Plaster_White_v2_ORM"
+   }
+  },
+  "MI_HV_Stone": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Roughness": 0.7,
+    "Specular": 0.3,
+    "TileCm": 240.0
+   },
+   "tex": {
+    "Base": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_basecolor_tga.T_MT00468-Concrete_basecolor_tga",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_StoneN24.T_HV_StoneN24",
+    "Packed": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468_Concrete_ORME_png.T_MT00468_Concrete_ORME_png"
+   }
+  },
+  "MI_HV_Stucco22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "MetalB": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Specular": 0.3,
+    "TileCm": 260.0
+   },
+   "tex": {
+    "Base": "/Game/Checkpoint/Textures/TX_StuccoWall_DIF.TX_StuccoWall_DIF",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_StuccoN24.T_HV_StuccoN24",
+    "Packed": "/Game/Checkpoint/Textures/TX_StuccoWall_ORM.TX_StuccoWall_ORM"
+   }
+  },
+  "MI_HV_Tile22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "MetalB": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Specular": 0.3,
+    "TileCm": 150.0
+   },
+   "tex": {
+    "Base": "/Game/SilentZonePack/Assets/T/T_WallTile_v1_BaseColor.T_WallTile_v1_BaseColor",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_TileN24.T_HV_TileN24",
+    "Packed": "/Game/SilentZonePack/Assets/T/T_WallTile_v1_OcculusionRoughnessMetallic.T_WallTile_v1_OcculusionRoughnessMetallic"
+   }
+  },
+  "MI_HV_Trim22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Desat": 0.0,
+    "MetalB": 0.0,
+    "NormalStrength": 0.5,
+    "RoughMin": 0.0,
+    "Specular": 0.3,
+    "TileCm": 300.0
+   },
+   "tex": {
+    "Base": "/Game/Checkpoint/Textures/TX_WallWithTrim_DIF.TX_WallWithTrim_DIF",
+    "Normal": "/Game/RandomDungeon/Heaven/Tex24/T_HV_TrimN24.T_HV_TrimN24",
+    "Packed": "/Game/Checkpoint/Textures/TX_WallWithTrim_ORM.TX_WallWithTrim_ORM"
+   }
+  }
+ },
+ "before": {
+  "MI_HV_Brick": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Roughness": 0.85,
+    "Specular": 0.5,
+    "TileCm": 200.0
+   },
+   "tex": {
+    "Base": "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388-Brick_Wall_basecolor_png.T_MT00388-Brick_Wall_basecolor_png",
+    "Normal": "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388-Brick_Wall_normal_png.T_MT00388-Brick_Wall_normal_png",
+    "Packed": "/Game/Mod_Building_01/Textures/Tileable/MT00388_Brick_Wall/T_MT00388_Brick_Wall_ORME_png.T_MT00388_Brick_Wall_ORME_png"
+   }
+  },
+  "MI_HV_Concrete": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Roughness": 0.85,
+    "Specular": 0.5,
+    "TileCm": 240.0
+   },
+   "tex": {
+    "Base": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_basecolor_tga.T_MT00468-Concrete_basecolor_tga",
+    "Normal": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_normal_tga.T_MT00468-Concrete_normal_tga",
+    "Packed": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468_Concrete_ORME_png.T_MT00468_Concrete_ORME_png"
+   }
+  },
+  "MI_HV_Facade22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "MetalB": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Specular": 0.5,
+    "TileCm": 300.0
+   },
+   "tex": {
+    "Base": "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_BC.T_1_Facade_Default_BC",
+    "Normal": "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_N.T_1_Facade_Default_N",
+    "Packed": "/Game/BalkanStreet/Textures/Tileable/Pavement/Facade/T_1_Facade_Default_ORM.T_1_Facade_Default_ORM"
+   }
+  },
+  "MI_HV_Glass": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface.M_HV_Surface",
+   "scalar": {
+    "Glow": 0.0,
+    "Metallic": 1.0,
+    "Roughness": 0.06
+   },
+   "tex": {}
+  },
+  "MI_HV_Painted22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "MetalB": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Specular": 0.5,
+    "TileCm": 260.0
+   },
+   "tex": {
+    "Base": "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_BaseColor.T_Wall_Paint_v1_BaseColor",
+    "Normal": "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_Normal.T_Wall_Paint_v1_Normal",
+    "Packed": "/Game/SilentZonePack/Assets/T/T_Wall_Paint_v1_OcculusionRoughnessMetallic.T_Wall_Paint_v1_OcculusionRoughnessMetallic"
+   }
+  },
+  "MI_HV_Paving": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Roughness": 0.85,
+    "Specular": 0.5,
+    "TileCm": 200.0
+   },
+   "tex": {
+    "Base": "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Tiles_Sidewalk_Dirty_01/T_Ground_Tiles_Sidewalk_Dirty_01_D.T_Ground_Tiles_Sidewalk_Dirty_01_D",
+    "Normal": "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Tiles_Sidewalk_Dirty_01/T_Ground_Tiles_Sidewalk_Dirty_01_N.T_Ground_Tiles_Sidewalk_Dirty_01_N",
+    "Packed": "/Game/Scene_RoadsideConstruction/Assets/MS/Surfaces/Ground_Tiles_Sidewalk_Dirty_01/T_Ground_Tiles_Sidewalk_Dirty_01_ORDp.T_Ground_Tiles_Sidewalk_Dirty_01_ORDp"
+   }
+  },
+  "MI_HV_Plaster22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "MetalB": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Specular": 0.5,
+    "TileCm": 260.0
+   },
+   "tex": {
+    "Base": "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_BC.T_Plaster_White_v2_BC",
+    "Normal": "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_N.T_Plaster_White_v2_N",
+    "Packed": "/Game/BalkanStreet/Textures/Tileable/White_plaster/v2/T_Plaster_White_v2_ORM.T_Plaster_White_v2_ORM"
+   }
+  },
+  "MI_HV_Stone": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "Glow": 0.0,
+    "MetalB": 0.0,
+    "Metallic": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Roughness": 0.7,
+    "Specular": 0.5,
+    "TileCm": 240.0
+   },
+   "tex": {
+    "Base": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_basecolor_tga.T_MT00468-Concrete_basecolor_tga",
+    "Normal": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468-Concrete_normal_tga.T_MT00468-Concrete_normal_tga",
+    "Packed": "/Game/Mod_Building_01/Textures/Tileable/MT00468-Concrete/T_MT00468_Concrete_ORME_png.T_MT00468_Concrete_ORME_png"
+   }
+  },
+  "MI_HV_Stucco22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "MetalB": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Specular": 0.5,
+    "TileCm": 260.0
+   },
+   "tex": {
+    "Base": "/Game/Checkpoint/Textures/TX_StuccoWall_DIF.TX_StuccoWall_DIF",
+    "Normal": "/Game/Checkpoint/Textures/TX_StuccoWall_NRM.TX_StuccoWall_NRM",
+    "Packed": "/Game/Checkpoint/Textures/TX_StuccoWall_ORM.TX_StuccoWall_ORM"
+   }
+  },
+  "MI_HV_Tile22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "MetalB": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Specular": 0.5,
+    "TileCm": 150.0
+   },
+   "tex": {
+    "Base": "/Game/SilentZonePack/Assets/T/T_WallTile_v1_BaseColor.T_WallTile_v1_BaseColor",
+    "Normal": "/Game/SilentZonePack/Assets/T/T_WallTile_v1_Normal.T_WallTile_v1_Normal",
+    "Packed": "/Game/SilentZonePack/Assets/T/T_WallTile_v1_OcculusionRoughnessMetallic.T_WallTile_v1_OcculusionRoughnessMetallic"
+   }
+  },
+  "MI_HV_Trim22": {
+   "parent": "/Game/RandomDungeon/Heaven/M_HV_Surface22.M_HV_Surface22",
+   "scalar": {
+    "MetalB": 0.0,
+    "NormalStrength": 1.0,
+    "RoughMin": 0.0,
+    "Specular": 0.5,
+    "TileCm": 300.0
+   },
+   "tex": {
+    "Base": "/Game/Checkpoint/Textures/TX_WallWithTrim_DIF.TX_WallWithTrim_DIF",
+    "Normal": "/Game/Checkpoint/Textures/TX_WallWithTrim_NRM.TX_WallWithTrim_NRM",
+    "Packed": "/Game/Checkpoint/Textures/TX_WallWithTrim_ORM.TX_WallWithTrim_ORM"
+   }
+  }
+ },
+ "paving": {
+  "desat": 0.85,
+  "folder": "/Game/LostAndFound/Textures/Sidewalk",
+  "mean_colour": "not read (TextureExporterTGA takes the editor down on some formats): 884 paving24 reads the sidewalk's colour in a picture",
+  "normal": "/Game/RandomDungeon/Heaven/Tex24/T_Sidewalk_N_N24",
+  "normal_mips": [
+   "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "<TextureMipGenSettings.TMGS_SIMPLE_AVERAGE: 1>"
+  ],
+  "passed_over": [],
+  "score": 14,
+  "set": [
+   "/Game/LostAndFound/Textures/Sidewalk/T_Sidewalk_BC",
+   "/Game/LostAndFound/Textures/Sidewalk/T_Sidewalk_N",
+   "/Game/RandomDungeon/Heaven/Tex24/T_Sidewalk_ORM_linearcolor24"
+  ],
+  "source": [
+   "/Game/LostAndFound/Textures/Sidewalk/T_Sidewalk_BC",
+   "/Game/LostAndFound/Textures/Sidewalk/T_Sidewalk_N",
+   "/Game/LostAndFound/Textures/Sidewalk/T_Sidewalk_ORM"
+  ],
+  "tile": 150.0,
+  "tint": [
+   0.85,
+   0.85,
+   0.85
+  ],
+  "why": "the first of 95 sets by its name's score 14 (sidewalk / pavement / slab / concrete for, dirty / damaged / mossy / stamped / a wall's against; /Game/LostAndFound/Textures/Sidewalk/, /Game/Mod_Building_01/Textures/Tileable/MT00227-Pavement_02/ named first) whose base, normal and packed map fit the master's samplers"
+ }
+}

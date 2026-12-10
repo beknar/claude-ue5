@@ -1,0 +1,13 @@
+{
+ "_about": "970 animbp: what animates the NPC bodies and the project's Anim Blueprints",
+ "npc_instance": "UAnimSingleNodeInstance",
+ "npc_clip_classes": {
+  "AnimSequence": 7586
+ },
+ "anim_blueprints": [],
+ "cvars": {
+  "a.ParallelAnimUpdate": 1,
+  "a.ParallelAnimEvaluation": 1,
+  "a.ForceParallelAnimUpdate": 0
+ }
+}
