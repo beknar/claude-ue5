@@ -23422,7 +23422,7 @@ CLUTTER26_SAMPLE = ("WallCrates", "WallBarrels", "WallLogs", "StallSacks", "Stal
 
 def clutter26_lines():
     """RDClutter26.cpp's Lines: the state, zones, instances, components, decals, effects, runs, refusals and the ground's paint"""
-    L = {"state": {}, "zones": {}, "inst": [], "hism": [], "decal": [], "fx": [], "run": [], "refused": {}, "paint": (0, 0)}
+    L = {"state": {}, "zones": {}, "inst": [], "hism": [], "decal": [], "fx": [], "run": [], "refused": {}, "refusedk": {}, "paint": (0, 0)}
     for s in G["gen"].get_clutter26_lines():
         p = str(s).split("|")
         if p[0] == "state": L["state"] = {"town": p[1], "points": int(p[2]), "laid": int(p[3]), "hisms": int(p[4]), "decals": int(p[5]), "fx": int(p[6]), "queued": int(p[7]), "share": float(p[8]), "refused": int(p[9])}
@@ -23435,6 +23435,7 @@ def clutter26_lines():
                                             "when": int(p[6]) if len(p) > 6 else 0, "sys": (p[7] == "1") if len(p) > 7 else True})
         elif p[0] == "run": L["run"].append({"kind": p[1], "backend": int(p[2]), "points": int(p[3]), "kept": int(p[4]), "pruned": int(p[5]), "laid": int(p[6]), "ms": float(p[7]), "frames": int(p[8]), "max_frame_ms": float(p[9]), "fallback": p[10]})
         elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
+        elif p[0] == "refusedk": L["refusedk"].setdefault(p[1], {})[p[2]] = int(p[3])
         elif p[0] == "paint": L["paint"] = (int(p[1]), int(p[2]))
     return L
 
@@ -23463,6 +23464,8 @@ def clutter26_check(tag, L, lanes, me=None, hour=12.0, cap=24):
     for i in L["inst"]: by[i["kind"]] = by.get(i["kind"], 0) + 1
     r["by_kind"] = by
     r["kinds_missing"] = [k for k in CLUTTER26_SAMPLE if by.get(k, 0) == 0]
+    # (a kind that laid nothing: its runs' points (points, kept, pruned, laid) and why each place was refused)
+    r["missing_why"] = {k: {"runs": [(x["points"], x["kept"], x["pruned"], x["laid"]) for x in L["run"] if x["kind"] == k], "refused": L["refusedk"].get(k, {})} for k in r["kinds_missing"]}
     r["instances"] = len(L["inst"]); r["components"] = len(L["hism"])
     r["hism_instances"] = sum(h["n"] for h in L["hism"])
     r["custom_data"] = {"components_4_floats": sum(1 for h in L["hism"] if h["floats"] == 4), "components": len(L["hism"]),
@@ -23634,7 +23637,7 @@ def step_clutter26():
 def step_piles26():
     """the list of 2026-12-09, PR 5: "Chaos Physics / Simulate + Freeze to drop piles of crates/barrels and let them settle naturally, then
     convert to static": 975 piles' designs dropped with physics on floors 2.5 km over her (ARDPileSettle26) until no piece moved 0.5 cm
-    or turned 0.5 degrees in a second of game time (or max_sec), their settled places written to SourceArt/list26/piles26.json (975 level
+    or turned 0.5 degrees in a second of game time, each design taken (its bodies stopped) in its own still second (or max_sec), their settled places written to SourceArt/list26/piles26.json (975 level
     lays them into the generator); the designs, pieces written, pieces that fell off the floor, the time. "Settled" is the stillness itself:
     the largest move and turn of any kept piece's drawn mesh over the last second, as ARDPileSettle26 measured them (a body's sleep flag
     never came, and a speed under a threshold let a log roll on at 0.1 cm/s)"""
@@ -23662,7 +23665,8 @@ def step_piles26():
             res["moved_last_s_cm"] = P.get("moved_last_s_cm", -1); res["turned_last_s_deg"] = P.get("turned_last_s_deg", -1)
             res["still_cm"] = P.get("still_cm", 0.5); res["still_deg"] = P.get("still_deg", 0.5); res["windows"] = P.get("windows", 0)
             res["moving_designs"] = {d["id"]: [d.get("moved_cm", -1), d.get("turned_deg", -1)] for d in P.get("designs", [])
-                                     if not (0 <= d.get("moved_cm", -1) < res["still_cm"] and 0 <= d.get("turned_deg", -1) < res["still_deg"])}
+                                     if not (d.get("still", True) and 0 <= d.get("moved_cm", -1) < res["still_cm"] and 0 <= d.get("turned_deg", -1) < res["still_deg"])}
+            res["still_at_s"] = {d["id"]: d.get("still_at_s") for d in P.get("designs", [])}
             res["radius_by_design"] = {d["id"]: d.get("radius", 0) for d in P.get("designs", [])}
             res["wide_designs"] = {k: v for k, v in res["radius_by_design"].items() if v > 400}
         conds = {"started": res["started"], "written": "|written|" in s, "designs_all": res.get("designs", 0) == res["spec_designs"] > 0,
