@@ -192,6 +192,18 @@ def tab_secs(tab):
             [("slash", "SLASHES", True), ("ring", "RINGS", False), ("key", "KEYS", False), ("teleport", "TELEPORT RINGS", False), ("tome", "TOMES THE %s CANNOT LEARN" % who, False)]][max(0, min(4, tab))]
 RECIPES = {r_["item"]: r_ for r_ in C.get("recipes", [])}
 def tier_of(c): return max(abs(c[0]), abs(c[1])) + 1
+def set_number(c):
+    """ARDDungeonGenerator::SetNumberOf (the list of 2026-12-09): a set's number in its tier, clockwise from its ring's north-west corner (north +X)"""
+    x, y = c; k = max(abs(x), abs(y))
+    if k == 0: return 1
+    if x == k: return y + k + 1
+    if y == k: return 2 * k + 1 + (k - x)
+    if x == -k: return 4 * k + 1 + (k - y)
+    return 6 * k + 1 + (x + k)
+def section_at(wx, wy):
+    """ARDDungeonGenerator::WorldToSection: the set a world point (cm) stands in"""
+    h = NT // 2
+    return (math.floor((math.floor(wx / TS) + h) / NT), math.floor((math.floor(wy / TS) + h) / NT))
 TIER_INK = (1.0, 0.78, 0.38)
 def last_at(evs, t):
     out = None
@@ -472,23 +484,27 @@ def tactical(o, r, t, maps, disc, cx, cy, R, half, ua, under=None):
     if W5 and r.get("tier"):
         # (level 5: the tiers, ARDHUD::DrawTiers: her tier and its sets cleared, what is left in her set, when the next opens)
         tr = r["tier"]; t_, done, size, rx_, rn, cl_, cn, kl, mn, clr, opn, mx = tr
+        # (the list of 2026-12-09: each row labelled by set and tier, rooms, chests, monsters in that order: ARDHUD::TierRows26Build)
+        sn = set_number(section_at(px0, py0))
         ls = [("TIER %d  ·  SETS CLEARED %d / %d" % (t_, done, size), (1.0, 0.82, 0.35))]
-        if rn >= 0: ls.append(("this set of rooms is cleared" if clr else "rooms %d/%d   chests %d/%d   monsters %d/%d" % (rx_, rn, cl_, cn, kl, mn), (0.45, 0.95, 0.5) if clr else (0.86, 0.84, 0.78)))
+        if rn >= 0: ls.append(("Set %d  ·  Tier %d: cleared" % (sn, t_) if clr else "Set %d  ·  Tier %d: rooms %d/%d  ·  chests %d/%d  ·  monsters %d/%d" % (sn, t_, rx_, rn, cl_, cn, min(kl, mn), mn),
+                               (0.45, 0.95, 0.5) if clr else (0.86, 0.84, 0.78)))
         ta = r.get("tally")
         if ta and opn < mx:
             # (mistward: the share rule, as ARDHUD::DrawTiers writes it: each count against what the next tier needs)
             pct = round(ta[0] * 100)
             if len(ta) == 3:
-                need = [math.ceil(a_ * ta[0] - 1e-3) for a_ in ta[2]]
                 ls.append(("tier %d opens at %d%% of tier %d" % (opn + 1, pct, opn), (0.7, 0.72, 0.75)))
-                ls.append(("rooms %d/%d   monsters %d/%d   chests %d/%d" % (ta[1][0], need[0], ta[1][1], need[1], ta[1][2], need[2]), (0.86, 0.84, 0.78)))
+                ls.append(("Total Tier %d: rooms %d/%d  ·  chests %d/%d  ·  monsters %d/%d" % (opn, ta[1][0], ta[2][0], ta[1][2], ta[2][2], ta[1][1], ta[2][1]), (0.86, 0.84, 0.78)))
             else: ls.append(("tier %d opens at %d%% of tier %d (counting...)" % (opn + 1, pct, opn), (0.7, 0.72, 0.75)))
         else:
-            ls.append(("tier %d opens when all of tier %d is cleared" % (opn + 1, opn) if opn < mx else "all %d tiers are open" % mx, (0.7, 0.72, 0.75)))
+            ls.append((("tier %d opens when the set of tier %d is cleared" % (opn + 1, opn) if opn <= 1 else "tier %d opens when all %d sets of tier %d are cleared" % (opn + 1, 8 * (opn - 1), opn))
+                       if opn < mx else "all %d tiers are open" % mx, (0.7, 0.72, 0.75)))
         y = cy + max(R * 0.96, under or 0) + 30 * K; wmax = max(d.textlength(sc(s), font=fl_small) for s, _ in ls)
-        d.rectangle((cx - wmax / 2 - 10 * K, y - 4 * K, cx + wmax / 2 + 10 * K, y + 26 * K * len(ls) + 4 * K), fill=(5, 5, 8, int(140 * ua)))
+        tx = min(cx, W * K - 18 * K - wmax / 2)          # (the list of 2026-12-09: the wider rows kept inside the right edge, as the game's)
+        d.rectangle((tx - wmax / 2 - 10 * K, y - 4 * K, tx + wmax / 2 + 10 * K, y + 26 * K * len(ls) + 4 * K), fill=(5, 5, 8, int(140 * ua)))
         for s, c in ls:
-            d.text((cx, y), sc(s), font=fl_small, fill=lin(c, ua), anchor="ma"); y += 26 * K
+            d.text((tx, y), sc(s), font=fl_small, fill=lin(c, ua), anchor="ma"); y += 26 * K
 ANVIL_SHAPE = [(-1.0, -0.32), (-0.45, -0.52), (0.85, -0.52), (0.85, -0.14), (0.35, -0.08), (0.22, 0.22), (0.55, 0.42), (0.55, 0.58), (-0.55, 0.58),
                (-0.55, 0.42), (-0.22, 0.22), (-0.32, -0.08), (-0.62, -0.12)]
 def anvil_mark(o, d, x, y, rr, ua):
