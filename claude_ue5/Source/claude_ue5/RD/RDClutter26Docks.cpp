@@ -69,8 +69,10 @@ namespace
 	{
 		TWeakObjectPtr<ARDClutter26> Of;
 		bool bOn = false; double Ms = 0.0;
-		int32 Band = 0, Racks = 0, Chimneys = 0, Smokes = 0, Gulls = 0, Mud = 0, Own = 0, Flies = 0, Guts = 0, LaneRefused = 0;
+		int32 Band = 0, Racks = 0, Chimneys = 0, Smokes = 0, Gulls = 0, Mud = 0, Own = 0, Flies = 0, Guts = 0, LaneRefused = 0, Keep = 0;
 		TMap<FName, int32> Kinds;
+		/** the layer's own kinds: their candidates, those off the ways, and what LayKind refused of the rest */
+		TMap<FName, FString> OwnWhy;
 		FString Why;
 		TArray<FVector> RackAt; TArray<float> RackYaw; TArray<FVector> ChimneyAt; TArray<int32> ChimneyBld;
 	};
@@ -259,10 +261,15 @@ namespace
 		return L;
 	}
 
-	/** a footprint's reach for the ways: its radius, or a pile's (PR 5's piles are up to about 1.3 m across their middle) */
-	float RDCl26dReach(const FRDClutterKind26& K, float Sc)
+	/** what LayKind refused, by its reason, since a snapshot (the layer's own kinds' diagnosis: g26b laid none of two kinds, unexplained) */
+	FString RDCl26dRefusedSince(const ARDClutter26& C, const TMap<FName, int32>& Was)
 	{
-		return FMath::Max(K.Radius * Sc, (K.PileChance > 0.f && K.Piles.Num() > 0) ? 130.f : 0.f);
+		TArray<TPair<FName, int32>> D;
+		for (const auto& Kv : C.RefusedWhy) { const int32* W = Was.Find(Kv.Key); const int32 N0 = Kv.Value - (W ? *W : 0); if (N0 > 0) D.Add(TPair<FName, int32>(Kv.Key, N0)); }
+		D.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value; });
+		FString Out;
+		for (int32 I = 0; I < D.Num() && I < 4; ++I) Out += FString::Printf(TEXT("%s%s=%d"), I ? TEXT(",") : TEXT(""), *D[I].Key.ToString(), D[I].Value);
+		return Out;
 	}
 
 	void RDCl26dLayer(ARDClutter26& C)
@@ -284,24 +291,47 @@ namespace
 		S->Clutter26Lanes(Ln.A, Ln.B, Ln.Half, Ln.Kind);
 		const float M = S->TileSize24();
 		const int32 Laid0 = C.Laid.Num();
+		// ---- the walked ways kept: a record along each dock way (the piers' middles, the ramps' heads, the gangplanks' landings, the piers' roots,
+		// the quay's way) with the way's half width as its footprint and no instance. LayKind's apart rule keeps every later piece (and a pile, by
+		// the pile's own radius) off it, in both back-ends. (g26b: PR 5's lane rule asks a pile's point, not the pile's radius; piles chosen at the
+		// piers' sides spilled over their middles and stopped her on three piers)
+		for (int32 I = 0; I < Ln.A.Num(); ++I)
+		{
+			if (Ln.Kind[I] < 3 || Ln.Kind[I] > 5) continue;
+			const float L = FVector::Dist2D(Ln.A[I], Ln.B[I]);
+			const int32 Steps = FMath::Max(1, FMath::CeilToInt(L / 75.f));
+			for (int32 J = 0; J <= Steps; ++J)
+			{
+				FRDClutterLaid26 Rec; Rec.Kind = FName(TEXT("DkKeep")); Rec.Piece = FName(TEXT("keep")); Rec.At = FMath::Lerp(Ln.A[I], Ln.B[I], (float)J / Steps);
+				Rec.R = Ln.Half[I] + 25.f; Rec.bSolid = false; Rec.Backend = 2; Rec.Zone = ERDClutterZone26::Ground;
+				C.Laid.Add(Rec); ++St.Keep;
+			}
+		}
 		// ---- the band of quay ground as DockEdge points (PR 5's zone: only the dock kinds read it)
 		St.Band = C.AddZone(ERDClutterZone26::DockEdge, D.Band);
 		auto Lay = [&](const TCHAR* KindName, TArray<FRDClutterLayIn26>& In) -> int32
 		{
 			const FRDClutterKind26* K = C.FindKind(FName(KindName));
-			if (!K || !C.KindHere(*K) || In.Num() == 0) return 0;
-			// (the ways asked again for the layer's own places: PR 5's door asks the town's rules, not its lanes)
+			if (!K) { St.OwnWhy.Add(FName(KindName), TEXT("no kind")); return 0; }
+			if (!C.KindHere(*K)) { St.OwnWhy.Add(K->Name, TEXT("not here")); return 0; }
+			// (the ways asked again for the layer's own places, as the test does: the way's half and half the piece's radius; PR 5's door asks the
+			// town's rules, not its lanes. A pile is kept off them by the ways' records)
 			TArray<FRDClutterLayIn26> Ok;
+			int32 Lane = 0;
 			for (const FRDClutterLayIn26& L : In)
 			{
-				if (!K->bFlat && Ln.Clear(L.Xf.GetLocation(), RDCl26dReach(*K, (float)L.Xf.GetScale3D().X) * 0.6f) < 10.f) { ++St.LaneRefused; continue; }
+				if (!K->bFlat && Ln.Clear(L.Xf.GetLocation(), K->Radius * (float)L.Xf.GetScale3D().X * 0.5f) < 0.f) { ++St.LaneRefused; ++Lane; continue; }
 				Ok.Add(L);
 			}
+			const TMap<FName, int32> Was = C.RefusedWhy;
 			const int32 Nn = C.LayKind(*K, Ok, 2, K->Max);
 			St.Kinds.FindOrAdd(K->Name) += Nn; St.Own += Nn;
+			St.OwnWhy.Add(K->Name, FString::Printf(TEXT("%d candidates, %d on a way, %d laid; %s"), In.Num(), Lane, Nn, *RDCl26dRefusedSince(C, Was)));
 			return Nn;
 		};
-		// ---- the warehouses: their wall feet by PR 5's rules (the kind's building kinds: the warehouses only), either side of their doors our own
+		// ---- the warehouses: their wall feet by PR 5's rules (the kind's building kinds: the warehouses only), either side of their doors our own:
+		// along the door's wall 1.6 to 5 m from its middle, at the wall's foot and a step out (a thick wall or a step stood in the first: g26b's
+		// eight a door laid none)
 		{
 			TArray<FRDClutterLayIn26> In;
 			const FRDClutterKind26* K = C.FindKind(FName(RDCl26dDoorKind));
@@ -312,12 +342,13 @@ namespace
 				const FVector Dv(RDCl26dDir4[B.DoorSide].X, RDCl26dDir4[B.DoorSide].Y, 0.f), Al(-Dv.Y, Dv.X, 0.f);
 				const FVector Door = S->LocalToWorld(B.DoorTile) * FVector(1, 1, 0) + Dv * (M * 0.5f);
 				for (const float Sd : { -1.f, 1.f })
-					for (const float O : { 200.f, 270.f, 340.f, 420.f })
-					{
-						const FVector P = Door + Al * (Sd * O);
-						if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xD00Bu, P)) >= K->Density) continue;
-						In.Add(RDCl26dIn(C, *S, *K, P, Dv, ERDClutterZone26::WallFoot, 0xD00Cu));
-					}
+					for (const float O : { 160.f, 220.f, 290.f, 360.f, 430.f, 500.f })
+						for (const float Ex : { 20.f, 75.f })
+						{
+							const FVector P = Door + Al * (Sd * O) + Dv * Ex;
+							if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xD00Bu, P)) >= K->Density) continue;
+							In.Add(RDCl26dIn(C, *S, *K, P, Dv, ERDClutterZone26::WallFoot, 0xD00Cu));
+						}
 			}
 			Lay(RDCl26dDoorKind, In);
 		}
@@ -336,18 +367,22 @@ namespace
 				const FVector Ax = Ro.RotateVector(FVector(1, 0, 0)), Ay = Ro.RotateVector(FVector(0, 1, 0)), At(Sp.At.X, Sp.At.Y, 0.f);
 				if (K)
 				{
+					// (both long sides at two distances, the row's ends at two: g26b's fourteen a rack at 1.9 m and its ends laid none; the rack's
+					// mesh, its net and cages, the dead and the ramp beside it take what they take, the apart rule thins the rest)
 					for (const float Sd : { -1.f, 1.f })
-						for (int32 J = -3; J <= 3; ++J)
-						{
-							const FVector P = At + Ax * (Sd * 150.f) + Ay * (J * 140.f);
-							if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ax * Sd, ERDClutterZone26::Ground, 0xF15Bu));
-						}
+						for (const float Dx : { 170.f, 260.f })
+							for (int32 J = -4; J <= 4; ++J)
+							{
+								const FVector P = At + Ax * (Sd * Dx) + Ay * (J * 135.f);
+								if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ax * Sd, ERDClutterZone26::Ground, 0xF15Bu));
+							}
 					for (const float Sd : { -1.f, 1.f })
-						for (const float J : { -90.f, 0.f, 90.f })
-						{
-							const FVector P = At + Ay * (Sd * 470.f) + Ax * J;
-							if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ay * Sd, ERDClutterZone26::Ground, 0xF15Bu));
-						}
+						for (const float Dy : { 520.f, 620.f })
+							for (const float J : { -90.f, 0.f, 90.f })
+							{
+								const FVector P = At + Ay * (Sd * Dy) + Ax * J;
+								if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ay * Sd, ERDClutterZone26::Ground, 0xF15Bu));
+							}
 				}
 				// (the guts and scales under and beside the rack: decals draw on the ground whatever stands there; the water and off the town not)
 				for (int32 J = 0; J < 3; ++J)
@@ -444,8 +479,9 @@ namespace
 		}
 		St.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 		FString Ks; for (const auto& Kv : St.Kinds) Ks += FString::Printf(TEXT(" %s=%d"), *Kv.Key.ToString(), Kv.Value);
-		UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 %s: %d band points, %d racks, %d chimneys, %d smokes, %d gulls, %d flies, %d guts, %d mud, own %d (%d off the ways), %d laid now (PCG's later), quay's way %.0f cm in, %d of %d free, %.1f ms:%s"),
-			*C.TownName, St.Band, St.Racks, St.Chimneys, St.Smokes, St.Gulls, St.Flies, St.Guts, St.Mud, St.Own, St.LaneRefused, C.Laid.Num() - Laid0, D.QuayOff, D.QuayFree, D.QuaySamples, St.Ms, *Ks);
+		UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 %s: %d band points, %d racks, %d chimneys, %d smokes, %d gulls, %d flies, %d guts, %d mud, own %d (%d off the ways), %d ways' records, %d laid now (PCG's later), quay's way %.0f cm in, %d of %d free, %.1f ms:%s"),
+			*C.TownName, St.Band, St.Racks, St.Chimneys, St.Smokes, St.Gulls, St.Flies, St.Guts, St.Mud, St.Own, St.LaneRefused, St.Keep, C.Laid.Num() - Laid0 - St.Keep, D.QuayOff, D.QuayFree, D.QuaySamples, St.Ms, *Ks);
+		for (const auto& Kv : St.OwnWhy) UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 own %s: %s"), *Kv.Key.ToString(), *Kv.Value);
 	}
 
 	FRDClutterLayer26 GRDCl26dLayer(TEXT("docks"), 10, &RDCl26dLayer);
@@ -477,11 +513,14 @@ TArray<FString> URDDocks26Lib::GetDocks26Lines(ARDDungeonGenerator* Gen)
 	{
 		for (int32 I = 0; I < St.RackAt.Num(); ++I) Out.Add(FString::Printf(TEXT("rack|%.0f|%.0f|%.0f|%.1f"), St.RackAt[I].X, St.RackAt[I].Y, St.RackAt[I].Z, St.RackYaw[I]));
 		for (int32 I = 0; I < St.ChimneyAt.Num(); ++I) Out.Add(FString::Printf(TEXT("chimney|%d|%.0f|%.0f|%.0f"), St.ChimneyBld[I], St.ChimneyAt[I].X, St.ChimneyAt[I].Y, St.ChimneyAt[I].Z));
+		for (const auto& Kv : St.OwnWhy) Out.Add(FString::Printf(TEXT("own|%s|%s"), *Kv.Key.ToString(), *Kv.Value));
+		Out.Add(FString::Printf(TEXT("keep|%d"), St.Keep));
 	}
 	if (C)
 		for (const FRDClutterLaid26& L : C->Laid)
 		{
-			if (!L.Kind.ToString().StartsWith(TEXT("Dk"))) continue;
+			// (the ways' records are no pieces: not listed)
+			if (!L.Kind.ToString().StartsWith(TEXT("Dk")) || L.Kind == FName(TEXT("DkKeep"))) continue;
 			Out.Add(FString::Printf(TEXT("dw|%s|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%d|%s|%d|%.3f"), *L.Kind.ToString(), *L.Piece.ToString(), L.At.X, L.At.Y, L.At.Z, S->Clutter26WaterDist(L.At), L.R,
 				L.bSolid ? 1 : 0, RDClutterZoneName26(L.Zone), D.OnPier(L.At) ? 1 : 0, L.Data.W));
 		}
