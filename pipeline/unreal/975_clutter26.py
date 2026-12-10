@@ -468,7 +468,7 @@ def decal_material(d):
         MEL.delete_all_material_expressions(m)
     else: m = AT.create_asset(name, DEC, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
-    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT_GREY_TRANSMITTANCE)
+    m.set_editor_property("blend_mode", getattr(unreal.BlendMode, "BLEND_TRANSLUCENT_GREY_TRANSMITTANCE", unreal.BlendMode.BLEND_TRANSLUCENT))   # (5.9's Python names only BLEND_TRANSLUCENT: the same value under Substrate)
     try: m.set_editor_property("material_decal_response", unreal.MaterialDecalResponse.MDR_COLOR_NORMAL_ROUGHNESS)
     except Exception as e_: say(f"decals: {name}: response not set ({str(e_)[:60]})")
     ms = mnode(m, unreal.MaterialExpressionTextureSample, -900, 200, texture=mask, sampler_type=sampler_type(mask))
