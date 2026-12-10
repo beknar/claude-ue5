@@ -22973,7 +22973,9 @@ def step_piles26():
     g = G["gen"]; res = {}; ok = False
     try:
         spec = os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "piles26_spec.json")
+        res["world_wait"] = yield from crowd24_world(300.0)   # (the game ticking: under the loading cover the bodies never moved)
         res["spec"] = os.path.exists(spec)
+        res["spec_designs"] = len(json.load(open(spec, encoding="utf-8")).get("designs", [])) if res["spec"] else 0
         res["started"] = bool(g.start_piles26("SourceArt/list26/piles26_spec.json", "SourceArt/list26/piles26.json"))
         t0 = time.time(); s = ""
         while res["started"] and time.time() - t0 < 40.0:
@@ -22989,7 +22991,7 @@ def step_piles26():
             P = json.load(open(out, encoding="utf-8"))
             res["designs"] = len(P.get("designs", [])); res["timed_out"] = P.get("timed_out"); res["seconds"] = round(P.get("seconds", 0), 1)
             res["pieces_by_design"] = {d["id"]: len(d["pieces"]) for d in P.get("designs", [])}
-        conds = {"started": res["started"], "written": "|written|" in s, "designs_24": res.get("designs", 0) == 24,
+        conds = {"started": res["started"], "written": "|written|" in s, "designs_all": res.get("designs", 0) == res["spec_designs"] > 0,
                  "few_fell_off": res["fell_off"] <= max(2, res["written_pieces"] // 10), "settled": res.get("timed_out") is False,
                  "pieces_3_to_12": all(3 <= n <= 12 for n in res.get("pieces_by_design", {}).values()) if res.get("pieces_by_design") else False}
         res["failed"] = [k for k, v in conds.items() if not v]
