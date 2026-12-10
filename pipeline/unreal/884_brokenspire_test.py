@@ -23292,7 +23292,7 @@ def vendors26_step(name, cities):
                 f"{c}_on": s_.get("on", False) and s_.get("town") == city,
                 f"{c}_stands_12": s_.get("stands", 0) == 12 and len(L["stands"]) == 12,
                 f"{c}_stand_keys": not r["stand_keys_bad"],
-                f"{c}_cluttered": r["roomy_cluttered"] >= r["roomy_need"] and r["roomy"] > 0,          # (10 of 12, of the stands with room)
+                f"{c}_cluttered": r["roomy_cluttered"] >= r["roomy_need"] and r["roomy"] >= 9,          # (10 of 12, of the stands with room; and 9 of 12 with room, or a fault that leaves none would pass)
                 f"{c}_trade": r["trade_bad_n"] == 0,
                 f"{c}_measured": r["measured"] >= r["recorded"] > 0,
                 f"{c}_not_in_front": r["in_front_n"] == 0,
@@ -23307,6 +23307,7 @@ def vendors26_step(name, cities):
                 f"{c}_master_off": not r["master_off"]["actor"] and r["master_off"]["measured"] == 0,
                 f"{c}_relaid": r["relaid"] > 0,
                 f"{c}_shots_3": r["shots"] >= 3})
+            r["cluttered_roomy"] = {"roomy": r["roomy"], "roomy_cluttered": r["roomy_cluttered"], "need": r["roomy_need"], "roomy_min": 9}
             if heaven:
                 conds.update({f"{c}_heaven_kinds_only": not r["medieval_in_heaven"],
                               f"{c}_heaven_kinds": {"HvVendBoxes", "HvVendBin"} <= set(r["kinds_laid"])})
