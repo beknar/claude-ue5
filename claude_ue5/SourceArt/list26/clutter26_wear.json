@@ -1,0 +1,30 @@
+{
+  "_doc": "The list of 2026-12-09, PR 9 (RD/RDClutter26Wear.cpp, the clutter's layer 'wear'; 975_clutter26.py merges every clutter26*.json): the ivy, the broken planks and the chimneys' pieces, their kinds (laid by the layer at its own places through LayKind; no PCG graph), the wear's own decals and the smoke's, dust's and flies' effects. The other decals it lays (Puddle, Mud, WetPatch, Moss, WaterStain, Footprints, CartRuts, DirtPath) are clutter26.json's. Run 975 kit,decals,fx,level.",
+  "pieces": {
+    "WrIvyA": {"paths": ["/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_A"], "find": "(?i)^SM_Ivy_Wall_A$", "long": "y", "height": 260, "collision": false},
+    "WrIvyB": {"paths": ["/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_B"], "find": "(?i)^SM_Ivy_Wall_B$", "long": "y", "height": 240, "collision": false},
+    "WrIvyC": {"paths": ["/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_C"], "find": "(?i)^SM_Ivy_Wall_C$", "long": "y", "height": 220, "collision": false},
+    "WrIvyD": {"paths": ["/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_D"], "find": "(?i)^SM_Ivy_Wall_D$", "long": "y", "height": 250, "collision": false},
+    "WrPlank1": {"paths": ["/Game/Cave_Camp/Meshes/Props_02/SM_plank_01"], "find": "(?i)^SM_plank_01$", "long": "y", "collision": false},
+    "WrPlank2": {"paths": ["/Game/Cave_Camp/Meshes/Props_02/SM_plank_03"], "find": "(?i)^SM_plank_03$", "long": "y", "collision": false},
+    "WrPlank3": {"paths": ["/Game/FENCES/VOL4_OldFences/Meshes/LP/SM_Plank_Boards_Old_01a"], "find": "(?i)^SM_Plank_Boards_Old_01a$", "long": "y", "collision": false},
+    "WrChimney": {"paths": ["/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Chimney/SM_Chimney_Segment"], "find": "(?i)^SM_Chimney_Segment$", "height": 220, "collision": false},
+    "WrChimneyPots": {"paths": ["/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Chimney/SM_Chimney_Pots"], "find": "(?i)^SM_Chimney_Pots$", "height": 60, "collision": false}
+  },
+  "kinds": [
+    {"name": "WearIvy", "zones": ["WallFoot", "Alley", "Facade"], "pieces": ["WrIvyA", "WrIvyB", "WrIvyC", "WrIvyD"], "era": 1, "density": 1.0, "threshold": 0.0, "path_clear": 60, "radius": 15, "prune": 250, "gap": 0, "scale": [0.85, 1.1], "yaw_jitter": 0, "wall_offset": 2, "solid": false, "max": 40, "pcg": false},
+    {"name": "WearPlanks", "zones": ["WallFoot", "Alley"], "pieces": ["WrPlank1", "WrPlank2", "WrPlank3", "PlankBroken"], "era": 1, "density": 1.0, "threshold": 0.0, "path_clear": 90, "radius": 45, "prune": 200, "scale": [0.85, 1.1], "yaw_jitter": 180, "wall_offset": 0, "small": true, "solid": false, "flat": true, "max": 30, "pcg": false}
+  ],
+  "decals": [
+    {"name": "DampFoot26", "color": "/Game/MedievalCastle/Textures/Decals/T_decal_dirt_leak_02_BC", "normal": "/Game/MedievalCastle/Textures/Decals/T_decal_dirt_leak_02_N", "mask": "/Game/MedievalCastle/Textures/Decals/T_decal_dirt_leak_02_BC", "mask_channel": "a", "tint": [0.55, 0.6, 0.5], "size": [140, 240], "aspect": 1.6, "depth": 50, "wall": true, "opacity": 0.75, "rough": 0.5},
+    {"name": "Ruts26", "color": "/Game/FantasyCastle/Texture/T_Decal_DirTracks_03_BC", "normal": "/Game/FantasyCastle/Texture/T_Decal_DirTracks_03_N", "mask": "/Game/FantasyCastle/Texture/T_Decal_DirTracks_03_H", "mask_channel": "r", "size": [280, 440], "aspect": 2.8, "depth": 80, "opacity": 0.85, "rough": 0.8},
+    {"name": "Erosion26", "color": "/Game/Medieval_Lake_Village/Textures/T_Decal_Dirt_Erosion_Channel_01_BC", "normal": "/Game/Medieval_Lake_Village/Textures/T_Decal_Dirt_Erosion_Channel_01_N", "mask": "/Game/Medieval_Lake_Village/Textures/T_Decal_Dirt_Erosion_Channel_01_H", "mask_channel": "r", "size": [180, 320], "aspect": 1.6, "depth": 80, "opacity": 0.85, "rough": 0.7},
+    {"name": "Midden26", "color": "/Game/Medieval_Mansion/Textures/Decal/T_MudStainDecal2_B", "normal": "/Game/Medieval_Mansion/Textures/Decal/T_MudStainDecal2_N", "mask": "/Game/Medieval_Mansion/Textures/Decal/T_MudStainDecal2_O", "mask_channel": "r", "tint": [0.45, 0.38, 0.3], "size": [160, 260], "depth": 80, "opacity": 0.95, "rough": 0.35}
+  ],
+  "fx": [
+    {"name": "ChimneySmokeDay26", "effect": "ChimneySmoke26", "paths": ["/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a"], "find": "(?i)^NS_Smoke_Chimney", "scale": 1.0, "offset": [0, 0, 20], "when": 1},
+    {"name": "ChimneySmokeNight26", "effect": "ChimneySmoke26", "paths": ["/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a"], "find": "(?i)^NS_Smoke_Chimney", "scale": 0.55, "offset": [0, 0, 20], "when": 2},
+    {"name": "DustMotes26", "effect": "Dust26", "paths": ["/Game/Alchemy_Hut/Particles/NS_Dust"], "find": "(?i)^NS_Dust$", "scale": 1.3, "offset": [0, 0, 60], "when": 1},
+    {"name": "FliesMidden26", "effect": "Flies26", "paths": ["/Game/Volstok_District/VFX/NS_Flies_01a"], "find": "(?i)^NS_Flies", "scale": 1.0, "offset": [0, 0, 30], "when": 1}
+  ]
+}
