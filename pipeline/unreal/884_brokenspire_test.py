@@ -24414,6 +24414,7 @@ def streets26_city(city, res_c, lanes, L, shots):
         g.set_town_hour(12.0)
         look_at19(st_, ln["b"], -6.0); stop21()
         yield from rwait(1.2)
+        yield from cover26_wait(30.0)
         p_ = yield from shot_file19(f"streets26_{city.replace(' ', '')}_{k}")
         res_c["shots"].append({"along": along(ln), "shot": bool(p_)}); shots.append(bool(p_))
         G["pawn"].set_actor_hidden_in_game(False)
@@ -24441,6 +24442,7 @@ def step_streets26():
             if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")):
                 yield from to_town(city)
             refresh(); g = G["gen"]
+            rc["cover_waited"] = yield from cover26_wait()
             g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
             # (the clutter laid for this town)
             t0 = time.time(); L = streets26_lines()
@@ -24539,6 +24541,15 @@ def wear26_lines():
     return L
 
 
+def cover26_wait(limit=150.0):
+    """the level's loading cover (RDList16b) lifted: under it the world draws nothing and a HighResShot waits, replaced by the next one
+    (g26e: the run began with play's cover up until its 125 s timeout, Brokenspire's four pictures were asked under it and only the last
+    was taken once it lifted); the seconds waited"""
+    t0 = time.time()
+    while time.time() - t0 < limit and G["gen"] and G["gen"].is_cover_up16(): yield from rwait(0.5)
+    return round(time.time() - t0, 1)
+
+
 def wear26_b(at, r=120.0):
     return float(unreal.RDWear26Lib.sample_ground_b26(G["gen"], V(at.x, at.y, 0), r))
 
@@ -24628,6 +24639,7 @@ def wear26_city(city, rc, L, lanes, shots):
             st_ = d_[0]["b"] if d_ else V(b_.x + 400.0, b_.y, 0)
             look_at19(st_, b_, -18.0); stop21()
             yield from rwait(1.5)
+            yield from cover26_wait(30.0)
             p_ = yield from shot_file19(f"wear26_{city.replace(' ', '')}_door_{tag}")
             rc["shots"].append({"what": f"door_{tag}", "shot": bool(p_)}); shots.append(bool(p_))
         if smoke_pick:
@@ -24640,6 +24652,7 @@ def wear26_city(city, rc, L, lanes, shots):
             st_ = st_ or V(a_.x - 1500.0, a_.y, 0)
             look_at19(st_, a_, 12.0); stop21()
             yield from rwait(2.5)
+            yield from cover26_wait(30.0)
             p_ = yield from shot_file19(f"wear26_{city.replace(' ', '')}_smoke_{tag}")
             rc["shots"].append({"what": f"smoke_{tag}", "shot": bool(p_)}); shots.append(bool(p_))
         G["pawn"].set_actor_hidden_in_game(False)
@@ -24669,6 +24682,7 @@ def step_wear26():
             if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")):
                 yield from to_town(city)
             refresh(); g = G["gen"]
+            rc["cover_waited"] = yield from cover26_wait()
             g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
             t0 = time.time(); L = wear26_lines()
             while time.time() - t0 < 30.0 and (L["state"].get("town") != city or L["state"].get("decals", 0) == 0):
