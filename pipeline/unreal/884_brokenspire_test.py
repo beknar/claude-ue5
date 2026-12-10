@@ -24571,6 +24571,30 @@ def cover26_wait(limit=150.0):
     return round(time.time() - t0, 1)
 
 
+def wear26_meshes(L):
+    """the meshes of the layer's own pieces (the generator's table), by path"""
+    pcs = G["gen"].get_editor_property("pieces"); out = set()
+    for n in {i["piece"] for i in L["inst"]}:
+        try:
+            m = pcs[unreal.Name(n)].get_editor_property("mesh")
+            if m: out.add(m.get_path_name())
+        except Exception: pass
+    return out
+
+
+def wear26_sweep(a, b, z, meshes, r=35.0):
+    """streets26_sweep, the hit told by its mesh: the wear layer's own, or another layer's clutter (n26h: Graymourne's one hit stood where
+    docks26 swept its own hits in the same build, at the quay)"""
+    h = unreal.SystemLibrary.sphere_trace_single(G["w"], V(a.x, a.y, z + 90.0), V(b.x, b.y, z + 90.0), r, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = h.to_tuple() if h else None
+    if not (t and t[0]) or not streets26_is_clutter(t): return None
+    mesh = ""
+    try:
+        sm = t[10].get_editor_property("static_mesh"); mesh = sm.get_path_name() if sm else ""
+    except Exception: pass
+    return {"at": (round(t[5].x), round(t[5].y)), "mesh": mesh.split("/")[-1], "wear": mesh in meshes}
+
+
 def wear26_b(at, r=120.0):
     return float(unreal.RDWear26Lib.sample_ground_b26(G["gen"], V(at.x, at.y, 0), r))
 
@@ -24621,18 +24645,21 @@ def wear26_city(city, rc, L, lanes, shots):
     rc["colliding_components"] = [h["piece"] for h in CL["hism"] if h["piece"] in pieces and h["collision"]]
     # (the doors' ways swept and the main lanes' cores swept: the first thing met is not the clutter's)
     doors = [l for l in lanes if l["kind"] == 2]
+    wm = wear26_meshes(L); other = []
     sw_d = []
     for ln in doors[:: max(1, len(doors) // 15)][:15]:
         d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
         a = V(ln["a"].x + d.x / n * 45.0, ln["a"].y + d.y / n * 45.0, 0)
-        sw = streets26_sweep(ln["b"], a, streets26_ground(a))
-        if sw and sw["clutter"]: sw_d.append(sw["at"])
+        sw = wear26_sweep(ln["b"], a, streets26_ground(a), wm)
+        if sw and sw["wear"]: sw_d.append((sw["at"], sw["mesh"]))
+        elif sw: other.append((sw["at"], sw["mesh"]))
     sw_l = []
     for ln in lanes:
         if ln["kind"] not in (0, 1): continue
-        sw = streets26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]))
-        if sw and sw["clutter"]: sw_l.append(sw["at"])
-    rc["swept"] = {"doors": min(15, len(doors)), "doors_clutter": sw_d[:8], "lanes": sum(1 for l in lanes if l["kind"] in (0, 1)), "lanes_clutter": sw_l[:8]}
+        sw = wear26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]), wm)
+        if sw and sw["wear"]: sw_l.append((sw["at"], sw["mesh"]))
+        elif sw: other.append((sw["at"], sw["mesh"]))
+    rc["swept"] = {"wear_meshes": len(wm), "other_layers_clutter": other[:8], "doors": min(15, len(doors)), "doors_clutter": sw_d[:8], "lanes": sum(1 for l in lanes if l["kind"] in (0, 1)), "lanes_clutter": sw_l[:8]}
     # (the caps: the town's effects active, the layer's and the town's decals)
     cap_fx = unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26")
     cap_dec = unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterDecals26")
@@ -24749,6 +24776,7 @@ def step_wear26():
             conds[f"{k}_none_solid"] = rc["solid"] == 0 and not rc["colliding_components"]
             conds[f"{k}_doors_swept"] = not rc["swept"]["doors_clutter"]
             conds[f"{k}_lanes_swept"] = not rc["swept"]["lanes_clutter"]
+            conds[f"{k}_wear_meshes"] = rc["swept"]["wear_meshes"] > 0
             cp = rc["caps"]
             conds[f"{k}_fx_cap"] = cp["fx_active"] <= cp["fx_cap"]
             conds[f"{k}_decal_caps"] = cp["decals"] <= cp["wear_cap"] and cp["town_decals"] <= cp["town_cap"] and cp["shown_far"] == 0
