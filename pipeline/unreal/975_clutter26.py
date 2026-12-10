@@ -142,21 +142,29 @@ def set_pieces(g, items):
 
 
 def make_piece(mesh, e):
-    """list 24's piece: its front +X (its long side along the axis asked), the box's middle on the origin, its floor on z 0, its height"""
+    """list 24's piece: its front +X (its long side along the axis asked), the box's middle on the origin, its floor on z 0, its height.
+    'lay': a mesh modelled standing (its z its longest, as the docks kit's logs) laid on its side first (pitch 90: its z along x);
+    'longest': the size of its longest side in cm instead of 'height' (a flat mesh scaled by its height came out metres wide)"""
     b = mesh.get_bounding_box()
     sx, sy, sz = b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z
+    pitch = 90.0 if e.get("lay") and sz > max(sx, sy) else 0.0
+    if pitch: sx, sz = sz, sx          # (pitch 90 turns the mesh's x up and its z along x)
     yaw = YAW[e.get("front", "+x")]
     turned_long_y = (sx > sy * 1.15) == (yaw % 180 != 0)
     if e.get("long") == "y" and not turned_long_y and max(sx, sy) > min(sx, sy) * 1.15: yaw += 90.0
     if e.get("long") == "x" and turned_long_y and max(sx, sy) > min(sx, sy) * 1.15: yaw += 90.0
-    s = float(e["height"]) / sz if e.get("height") and sz > 1.0 else 1.0
-    q = yaw % 180 != 0
-    cx, cy = (b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5
-    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-    mid = V((cx * ca - cy * sa) * s, (cx * sa + cy * ca) * s, 0.0)
+    if e.get("longest") and max(sx, sy, sz) > 1.0: s = float(e["longest"]) / max(sx, sy, sz)
+    else: s = float(e["height"]) / sz if e.get("height") and sz > 1.0 else 1.0
+    rot = unreal.Rotator(roll=0.0, pitch=pitch, yaw=float(yaw))
+    # (the box's eight corners through the turn and scale: its middle on the origin, its floor on z 0, its size)
+    xf = unreal.Transform(location=V(0.0, 0.0, 0.0), rotation=rot, scale=V(s, s, s))
+    pts = [unreal.MathLibrary.transform_location(xf, V(x, y, z)) for x in (b.min.x, b.max.x) for y in (b.min.y, b.max.y) for z in (b.min.z, b.max.z)]
+    lo = V(min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)); hi = V(max(q.x for q in pts), max(q.y for q in pts), max(q.z for q in pts))
     p = unreal.RDPiece(); p.mesh = mesh
-    p.adjust = unreal.Transform(location=V(-mid.x, -mid.y, -b.min.z * s), rotation=unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw)), scale=V(s, s, s))
-    p.size = V((sy if q else sx) * s, (sx if q else sy) * s, sz * s)
+    p.adjust = unreal.Transform(location=V(-(lo.x + hi.x) * 0.5, -(lo.y + hi.y) * 0.5, -lo.z), rotation=rot, scale=V(s, s, s))
+    p.size = V(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)
+    if max(p.size.x, p.size.y) > 3.0 * max(p.size.z, 30.0) and max(p.size.x, p.size.y) > 250.0:
+        say(f"kit: {mesh.get_name()}: {p.size.x:.0f} x {p.size.y:.0f} x {p.size.z:.0f} cm, far wider than tall: check its 'height' / 'longest' / 'lay'")
     p.collision = bool(e.get("collision", True))
     return p
 
@@ -553,6 +561,9 @@ def fx():
 
 
 # ================================================================================================ piles
+PILE_WIDEST = 400.0          # (cm: a piece wider than this is no pile's; the settling floor is 16 m)
+
+
 def piles():
     J = data(); g = generator()
     pcs = g.get_editor_property("pieces")
@@ -565,6 +576,12 @@ def piles():
             p = pcs[unreal.Name(n)] if unreal.Name(n) in pcs else None
             sizes[n] = (p.size.x, p.size.y, p.size.z) if p else (60.0, 60.0, 60.0)
             if not p: say(f"piles: {r['id']}: no piece {n} (run kit first)")
+        # (a piece wider than PILE_WIDEST is no piece of a pile: the docks' RopeCoilC is a 16 m line on the ground, and its heap was dropped
+        #  12 m out, off the settling floor (884 f26a: dk_ropes kept 2 of 4))
+        wide = [n for n in names if max(sizes[n][0], sizes[n][1]) > PILE_WIDEST]
+        for n in wide: say(f"piles: {r['id']}: {n} is {sizes[n][0]:.0f} x {sizes[n][1]:.0f} cm, wider than a pile's {PILE_WIDEST:.0f}: left out")
+        names = [n for n in names if n not in wide]
+        if not names: say(f"piles: {r['id']}: NO PIECE fits a pile: the design is left out"); continue
         cnt = int(r["count"]); shape = r["shape"]; out = []
         pick = [names[i % len(names)] if shape != "heap" else rng.choice(names) for i in range(cnt)]
         if shape in ("stack", "logs"):
@@ -583,8 +600,10 @@ def piles():
                 z += tallest + 8.0; row += 1
         elif shape == "heap":
             for i in range(cnt):
-                sx, sy, sz = sizes[pick[i]]; r_ = max(sx, sy) * 0.55 * math.sqrt(i); a = i * 2.39996
-                out.append({"piece": pick[i], "at": [round(r_ * math.cos(a), 1), round(r_ * math.sin(a), 1), round(10.0 + i * sz * 0.75, 1)],
+                # (spread by the footprint's mean side, not its longest: a 1.8 m log spread by its length scattered the heap metres wide; each
+                #  dropped a whole height over the one before, so no two start inside each other)
+                sx, sy, sz = sizes[pick[i]]; r_ = math.sqrt(sx * sy) * 0.55 * math.sqrt(i); a = i * 2.39996
+                out.append({"piece": pick[i], "at": [round(r_ * math.cos(a), 1), round(r_ * math.sin(a), 1), round(10.0 + i * sz * 1.1, 1)],
                             "rot": [round(rng.uniform(-25, 25), 1), round(rng.uniform(0, 360), 1), round(rng.uniform(-25, 25), 1)]})
         else:          # cluster / tipped: upright round a middle, a tipped one beside
             up = cnt - 1 if shape == "tipped" else cnt
