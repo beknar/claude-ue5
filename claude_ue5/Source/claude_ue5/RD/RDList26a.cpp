@@ -172,7 +172,7 @@ bool ARDSection::FountainAfterQuads26(FRandomStream& R, int32 RI, FName Main, co
 		// (LightRoom's default kind: a torch every 900 cm, twice that in a town; two draws a torch)
 		const float Spacing = Generator->bTown ? 1800.f : 900.f;
 		for (int32 Side = 0; Side < 4; ++Side)
-			for (int32 N = WallSlots(Rm, Side, Spacing, 40.f, 140.f).Num(); N > 0; --N) { R.FRandRange(0.8f, 1.2f); R.FRand(); }
+			for (int32 Ns = WallSlots(Rm, Side, Spacing, 40.f, 140.f).Num(); Ns > 0; --Ns) { R.FRandRange(0.8f, 1.2f); R.FRand(); }
 	}
 	ERDRoomKind Old = Rm.KindBefore26;
 	if (RDL26aIsFountain(Old)) Old = ERDRoomKind::Junction;
@@ -286,9 +286,9 @@ void ARDSection::CrusherSolid26(int32 I, UStaticMeshComponent* Block, bool bRela
 		for (int32 Ax = 0; Ax < 2; ++Ax)
 			for (int32 Sg = -1; Sg <= 1; Sg += 2)
 			{
-				FVector N = Lo;
-				if (Ax == 0) N.X = Sg * (Half.X + Rad + 15.f); else N.Y = Sg * (Half.Y + Rad + 15.f);
-				FVector Wp = Mid + Q.RotateVector(FVector(N.X, N.Y, 0.f)); Wp.Z = L.Z;
+				FVector Np = Lo;
+				if (Ax == 0) Np.X = Sg * (Half.X + Rad + 15.f); else Np.Y = Sg * (Half.Y + Rad + 15.f);
+				FVector Wp = Mid + Q.RotateVector(FVector(Np.X, Np.Y, 0.f)); Wp.Z = L.Z;
 				Ways.Add({ Wp, (float)FVector::Dist2D(Wp, L) });
 			}
 		Ways.Sort([](const FWay& A, const FWay& Bw) { return A.D < Bw.D; });
