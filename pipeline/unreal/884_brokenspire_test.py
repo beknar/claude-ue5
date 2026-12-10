@@ -22869,10 +22869,13 @@ def step_thatch26():
     sparkle's fault is NOT SHOWN and the step still fails on it.
     Round i26a: the leak was cut (8.65 to 0.8 at dusk) and the sparkle was the thatch's own (0.0029 to 0.0033 dark, the torch's part 0.0004 to
     0.0008; 0.0093 with TSR off). Every configuration above is read with House Forge's MI_Thatch (rd.Thatch26 0); then, in the town built
-    with rd.TorchOut26 1 and the torches' defaults, "mat0" (MI_Thatch) and "mat1" (974 thatch's MI_Thatch26) at each hour, twice,
-    interleaved, each swap read back on the town's meshes (GetThatchMat26). The thatch's fix is shown when at every hour mat1's dark sparkle
-    is under 0.8 of mat0's, its worst under mat0's best; the unfixed case judged the same way (mat0's second reading against its first) must
-    not pass. default_cuts_sparkle: the defaults' material (rd.Thatch26's default) is the one shown; default_cuts_leak is read on it"""
+    with rd.TorchOut26 1 and the torches' defaults, "mat0" (MI_Thatch) and "mat1" (974 thatch's MI_Thatch26) at each hour, four times,
+    interleaved in turns (0 1, 1 0, 0 1, 1 0), each swap read back on the town's meshes (GetThatchMat26: thatch_swapped fails when the
+    swap did not reach them; round n26e's never did: C++ looked in the wrong folder). The thatch's fix is shown when at every hour mat1's
+    dark sparkle is under 0.8 of mat0's, its worst under mat0's best, and the unfixed case judged the same way (mat0's even readings against
+    its odd ones) does not pass (n26e's two readings of one material differed by 0.64). Not shown, thatch_fix says NOT SHOWN and the step
+    does not fail on it while rd.Thatch26's default is 0 (the pack's material); a default of 1 must be shown. default_cuts_leak is read on
+    the defaults' material"""
     g = G["gen"]; res = {"configs": {}, "builds": {}, "screen": []}; quiet(True); h0 = g.get_town_hour()
     def cvi(n):
         try: return unreal.SystemLibrary.get_console_variable_int_value(n)
@@ -23073,8 +23076,8 @@ def step_thatch26():
                 # ---- the thatch's own material (round i26a): MI_Thatch against MI_Thatch26, the torches as the defaults have them
                 for hn, h in HOURS:
                     yield from at_hour(h); hide()
-                    for rep in range(2):
-                        for m in (0, 1):
+                    for rep in range(4):
+                        for m in ((0, 1) if rep % 2 == 0 else (1, 0)):
                             cv25(f"rd.Thatch26 {m}"); yield from rwait(3.0)
                             st_ = thatch_mat26()
                             r = yield from measure(f"mat{m}_{hn}", rep)
@@ -23103,7 +23106,7 @@ def step_thatch26():
         try: G["gen"].set_thatch_lit26(-1, -1)
         except Exception: pass
         cv25(f"rd.TorchOut26 {d_out}"); cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}"); cv25(f"rd.TorchMega26 {d_mega}")
-        cv25(f"rd.Thatch26 {d_thatch if d_thatch is not None else 1}")
+        cv25(f"rd.Thatch26 {d_thatch if d_thatch is not None else 0}")
         cv25(f"r.AntiAliasingMethod {aa0 if aa0 is not None else 4}")
         cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
         if st0 is not None: cv25(f"rd.Structures17 {st0}")
@@ -23153,12 +23156,15 @@ def step_thatch26():
     mats = {}
     for hn, _ in HOURS:
         m0, m1 = dark_of(f"mat0@{hn}"), dark_of(f"mat1@{hn}")
-        mats[hn] = {"mat0": m0, "mat1": m1, "cut": mat_cut(m0, m1), "control": mat_cut(dark_of(f"mat0@{hn}", 0), dark_of(f"mat0@{hn}", 1)),
+        ev = dark_of(f"mat0@{hn}", 0) + dark_of(f"mat0@{hn}", 2); od = dark_of(f"mat0@{hn}", 1) + dark_of(f"mat0@{hn}", 3)
+        mats[hn] = {"mat0": m0, "mat1": m1, "cut": mat_cut(m0, m1), "control": bool(mat_cut(ev, od) or mat_cut(od, ev)),
                     "ratio": round((sum(m1) / len(m1)) / (sum(m0) / len(m0)), 3) if m0 and m1 and sum(m0) > 0 else None}
     res["thatch_mat"] = mats
     mat_read = all(mats[hn]["cut"] is not None for hn, _ in HOURS)
     mat_shown = mat_read and all(mats[hn]["cut"] for hn, _ in HOURS)
     control_fails = mat_read and not any(mats[hn]["control"] for hn, _ in HOURS)
+    res["thatch_control"] = "the pack's material against itself failed the judge" if control_fails else \
+        "NOT SHOWN: the pack's material against itself passed the judge (the pans' spread is larger than the cut)"
     res["thatch_fix"] = True if (mat_shown and control_fails) else ("NOT SHOWN: MI_Thatch26's dark sparkle against MI_Thatch's: " +
                                                                    ", ".join(f"{hn} {mats[hn]['ratio']}" for hn, _ in HOURS) +
                                                                    ("" if control_fails else "; MI_Thatch against itself passed the same judge"))
@@ -23182,7 +23188,7 @@ def step_thatch26():
         ts = [t for k, rs in C.items() if k.split("@")[0] == prefix for r in rs for t in r.get("torch", []) if t["casting"]]
         return bool(ts) and all(t.get("mega") == allowed and t.get("mega_method") == method for t in ts)
     dc = cuts(dname, hour_) if (dname != "old" and hour_) else {"leak": False, "sparkle": False}
-    if d_thatch and dname != "old" and hour_: dc = dict(dc, leak=cuts("mat1", hour_).get("leak"))          # (the defaults wear MI_Thatch26)
+    if dname != "old" and hour_: dc = dict(dc, leak=cuts("mat1" if d_thatch else "mat0", hour_).get("leak"))          # (the defaults' material)
     conds = {"no_error": "error" not in res and "view_lost" not in res,
              "thatch_view": isinstance(res.get("view"), dict),
              "built": all(res["builds"].get(k, {}).get("ok") for k in ("0", "1")),
@@ -23194,8 +23200,8 @@ def step_thatch26():
              "fault_shown": shown,
              "default_cuts_leak": bool(dc.get("leak")),
              "thatch_swapped": swaps_ok,
-             "thatch_unfixed_fails": control_fails,
-             "default_cuts_sparkle": bool(d_thatch) and mat_shown and control_fails}
+             # (the pack's material is the default until the candidate is shown; a default of 1 must be shown)
+             "default_thatch_shown": (not d_thatch) or (mat_shown and control_fails)}
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("thatch26", not res["failed"], **res)
 

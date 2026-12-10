@@ -55,10 +55,10 @@ Its tests are `884 thatch26 -Light`: pictures and a slow pan beside a thatch hom
   - Round i26a: the leak was cut (8.65 to 0.8 at dusk, at no measurable cost), but the sparkle is the thatch's own. It reads 0.0029 to 0.0033 with the building's lights dark, and the torch adds only 0.0004 to 0.0008. With TSR off it reads 0.0093. `974 thatch` makes `MI_Thatch26` from House Forge's `MI_Thatch`:
     - the roughness map takes the normal map as its composite, so the roughness rises where the normal's mips vary;
     - both maps have plain mips;
-    - the normal is flattened a third of the way;
-    - it is opaque if `MI_Thatch` was masked.
+    - it is opaque if `MI_Thatch` was masked (it was measured opaque, so this changes nothing).
 
-    `rd.Thatch26` (1; 0 is the pack's material) swaps it on the town's meshes. `thatch26` compares the dark sparkle of the two materials in one session, and runs the same judge on the old material against itself as a control.
+    `rd.Thatch26` swaps it onto the town's meshes. Its default is 0, the pack's material, until the candidate is shown to help. `thatch26` compares the dark sparkle of the two materials in one session, four readings each, and runs the same judge on the old material against itself as a control.
+  - Round n26e: the swap never reached the meshes, because C++ looked in `List26` instead of `Thatch26`. Even so, the "new" readings sparkled 1.4 to 2.1 times as much as the old. Nothing differed between them except the failed search for the missing material every 2 s, which now runs once a session. Two readings of the same material differed by a ratio of 0.64. A candidate that is not shown stays NOT SHOWN without failing the step.
 - **Its cost** is read in the editor (with and without, in one session) and in the package (PR 10).
 
 ### PR 4: far people walk (no stage; C++ `RDList26d.cpp`, `RDCrowd24.cpp`, `RDList25h.cpp`, `RDList24g.cpp`)
