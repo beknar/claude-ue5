@@ -863,6 +863,7 @@ private:
 	const FRDPiece* Pc(FName Name) const;
 	FName PcName(FName Name) const;
 	/** Heaven's theme, or the fortress's Office (the list of 2026-11-22's phase 26): modern lamps, no fires, upright locker doors, the containers' words */
+public:
 	bool IsModernTheme26() const { return Theme == FName(TEXT("Heaven")) || Theme == FName(TEXT("Office")); }
 public:
 	// ---- the list of 2026-11-22's phase 27: an open theme (the fortress's alien tiers; RDAlien27.cpp)
