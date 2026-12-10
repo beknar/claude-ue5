@@ -168,12 +168,12 @@ void ARDSection::Clutter26Zones(TArray<FRDClutterPoint26>& Out) const
 		}
 	// (the doors whose way out gave no Doorway point, and why: named in the log, so a town whose doors give none says so)
 	{
-		int32 Doors = 0, NotIn = 0, NotWalk = 0, NotOpen = 0, NotOurs = 0;
+		int32 NDoors = 0, NotIn = 0, NotWalk = 0, NotOpen = 0, NotOurs = 0;
 		for (int32 B = 0; B < TownBlds.Num(); ++B)
 		{
 			const ARDSection::FTownBld& Bd = TownBlds[B];
 			if (Bd.DoorSide < 0 || Bd.DoorSide > 3) continue;
-			++Doors;
+			++NDoors;
 			const FIntPoint T = Bd.DoorTile + RDCl26Dir4[Bd.DoorSide];
 			if (!In(T) || !In(Bd.DoorTile)) ++NotIn;
 			else if (!IsWalkable(T)) ++NotWalk;
@@ -182,7 +182,7 @@ void ARDSection::Clutter26Zones(TArray<FRDClutterPoint26>& Out) const
 		}
 		if (NotIn + NotWalk + NotOpen + NotOurs > 0)
 			UE_LOG(LogRDClutter26, Log, TEXT("RDCLUTTER26 doorways: %d doors, %d without a Doorway point (%d off the town, %d before them not walkable, %d not the open ground, %d the door's tile another building's)"),
-				Doors, NotIn + NotWalk + NotOpen + NotOurs, NotIn, NotWalk, NotOpen, NotOurs);
+				NDoors, NotIn + NotWalk + NotOpen + NotOurs, NotIn, NotWalk, NotOpen, NotOurs);
 	}
 	// (the piers' long sides, the clutter toward the deck's middle)
 	for (const FIntRect& R : TownPiers)
