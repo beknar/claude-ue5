@@ -287,7 +287,7 @@ public:
 	/** one instance of a piece (its Adjust applied) with its data; its record; -1 refused (no piece, a bad transform) */
 	int32 LayInstance(FName Piece, const FTransform& Xf, const FVector4f& Data, const FRDClutterLaid26& Rec);
 	/** a settled pile (ClutterPiles26) at a transform on the ground; its pieces' count (0: no design) */
-	int32 LayPile(FName Design, const FTransform& At, const FVector4f& Data, FName Kind = NAME_None);
+	int32 LayPile(FName Design, const FTransform& At, const FVector4f& Data, FName Kind = NAME_None, ERDClutterZone26 Zone = ERDClutterZone26::Ground);          // (Zone: its point's, on every record it writes: the rules' recheck reads it (a dock's pile on a pier))
 	/** a decal (ClutterDecals26) at a point, projected against Normal (the ground's up, a wall's out), Size cm across, turned Yaw about its normal */
 	int32 AddDecal(FName Decal, const FVector& At, const FVector& Normal, float Size, float Yaw = 0.f);
 	/** mud and wetness painted into the town ground's B channel round a point (max with what is there, a soft edge) */
