@@ -24184,7 +24184,10 @@ def streets26_lines():
     L = {"state": {}, "fronts": [], "inst": [], "lines": [], "refused": {}, "count": {}, "bldcount": {}}
     for s in unreal.RDStreets26Lib.get_streets26_lines(G["gen"]):
         p = str(s).split("|")
-        if p[0] == "state": L["state"] = {"town": p[1], "on": p[2] == "1", "fronts": int(p[3]), "laid": int(p[4]), "ms": float(p[5]), "blds": int(p[6]), "skipped": int(p[7])}
+        if p[0] == "state":
+            L["state"] = {"town": p[1], "on": p[2] == "1", "fronts": int(p[3]), "laid": int(p[4]), "ms": float(p[5]), "blds": int(p[6]), "skipped": int(p[7])}
+            # (laid over frames since i26b: ms is the longest slice, the hitch; done, all the slices' time, how many, the plan's)
+            if len(p) > 11: L["state"].update({"done": p[8] == "1", "total_ms": float(p[9]), "slices": int(p[10]), "plan_ms": float(p[11])})
         elif p[0] == "front": L["fronts"].append({"bld": int(p[1]), "kind": p[2], "state": int(p[3]), "side": int(p[4]), "a": V(float(p[5]), float(p[6]), 0), "b": V(float(p[7]), float(p[8]), 0),
                                                   "out": V(float(p[9]), float(p[10]), 0), "face": float(p[11]), "door": p[12] == "1", "hearth": p[13] == "1", "wealth": float(p[14]), "storeys": int(p[15]), "alley": p[16] == "1"})
         elif p[0] == "inst": L["inst"].append({"kind": p[1], "piece": p[2], "bld": int(p[3]), "bld_kind": p[4], "zone": p[5], "at": V(float(p[6]), float(p[7]), float(p[8])),
@@ -24334,7 +24337,10 @@ def streets26_city(city, res_c, lanes, L, shots):
     def along(ln): return sum(1 for i in inst if clutter26_segdist(i["at"], ln["a"], ln["b"]) < 700.0)
     best = sorted([l for l in lanes if l["kind"] in (0, 1) and dist2(l["a"], l["b"]) > 1200.0], key=lambda l: -along(l))[:3]
     if len(best) < 3:
-        best += sorted([l for l in lanes if l["kind"] in (0, 1) and l not in best and dist2(l["a"], l["b"]) > 400.0], key=lambda l: -dist2(l["a"], l["b"]))[:3 - len(best)]
+        ids = {id(l) for l in best}
+        rest = [l for l in lanes if l["kind"] in (0, 1) and id(l) not in ids and dist2(l["a"], l["b"]) > 100.0]
+        res_c["shot_lanes"] = {"over_12m": len(best), "rest": len(rest), "rest_longest_m": round(max([dist2(l["a"], l["b"]) for l in rest] or [0.0]) / 100.0, 1)}
+        best += sorted(rest, key=lambda l: (-along(l), -dist2(l["a"], l["b"])))[:3 - len(best)]
     res_c["shots"] = []
     for k, ln in enumerate(best):
         d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
@@ -24372,7 +24378,7 @@ def step_streets26():
             g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
             # (the clutter laid for this town)
             t0 = time.time(); L = streets26_lines()
-            while time.time() - t0 < 30.0 and (L["state"].get("town") != city or L["state"].get("laid", 0) == 0):
+            while time.time() - t0 < 30.0 and (L["state"].get("town") != city or L["state"].get("laid", 0) == 0 or not L["state"].get("done", True)):
                 yield from rwait(0.5); L = streets26_lines()
             lanes = clutter26_lanes()
             yield from streets26_city(city, rc, lanes, L, shots)
@@ -24383,6 +24389,8 @@ def step_streets26():
         clutter24_cvar("rd.Streets26", 1); clutter24_cvar("rd.Clutter26", 0); g.rebuild_clutter26(); yield from rwait(0.5)
         Loff2 = streets26_lines(); res["clutter_off"] = {"laid": Loff2["state"].get("laid", 0), "actors": len(GS.get_all_actors_of_class(G["w"], unreal.RDClutter26))}
         clutter24_cvar("rd.Clutter26", 1); g.rebuild_clutter26(); yield from rwait(0.5)
+        t0 = time.time()
+        while time.time() - t0 < 20.0 and not streets26_lines()["state"].get("done", True): yield from rwait(0.5)
         res["back_on"] = streets26_lines()["state"].get("laid", 0)
         conds = {"kinds_in_table": res["kinds_in_table"] >= 30}
         C_ = res["cities"]
@@ -24405,7 +24413,7 @@ def step_streets26():
             conds[f"{k}_doors_walked"] = not rc["doors"]["stuck_by_clutter"]
             conds[f"{k}_roads_swept"] = rc["roads"]["swept"] > 0 and not rc["roads"]["swept_clutter"]
             conds[f"{k}_roads_walked"] = bool(rc["roads"]["walks"]) and not any(w["stuck_by_clutter"] for w in rc["roads"]["walks"])
-            conds[f"{k}_ms"] = rc["state"].get("ms", 1e9) <= 250.0
+            conds[f"{k}_ms"] = rc["state"].get("done", True) and rc["state"].get("ms", 1e9) <= 250.0
             conds[f"{k}_shots"] = len(rc["shots"]) == 3 and all(s["shot"] for s in rc["shots"])
         conds["laundry"] = sum(rc["lines"] for rc in C_.values()) > 0 and sum(rc["cloths"] for rc in C_.values()) > 0
         conds["signs"] = sum(rc["by_kind"].get("StreetSigns", 0) for rc in C_.values()) > 0
