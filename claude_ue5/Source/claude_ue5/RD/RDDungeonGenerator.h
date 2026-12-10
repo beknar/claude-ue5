@@ -6087,7 +6087,7 @@ public:
 	 *  "vway|<stand>|<x,y,z;...>" (a shopper's way the layer kept clear), "vwhy|<why>|<n>" (its own refusals) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetVendors26Lines() const;
 	/** round i26a: the thatch's own sparkle. rd.Thatch26 swaps House Forge's MI_Thatch for 974 thatch's MI_Thatch26 on the town's meshes
-	 *  (1) or puts it back (0); applied from TickTownLights, again every 2 s while the section's meshes change */
+	 *  (1) or puts it back (0, the default); applied from TickTownLights, again every 2 s while the section's meshes change */
 	void ThatchMat26(class ARDSection* S);
 	/** tests: "<rd.Thatch26>|<both materials found>|<components changed by the last pass>|<slots on MI_Thatch>|<slots on MI_Thatch26>|
 	 *  <slots on a dynamic instance of either>" */
@@ -6097,6 +6097,7 @@ public:
 	TWeakObjectPtr<class ARDSection> ThatchMatFor26;
 	int32 ThatchMatMode26 = -1, ThatchMatComps26 = -1;
 	double ThatchMatNext26 = 0.0;
+	bool bThatchTried26 = false;
 	FString ThatchMatState26;
 };
 
