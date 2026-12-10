@@ -11709,7 +11709,7 @@ def step_crusher26():
                           "walked_through": bool(isinstance(ow, dict) and ow.get("inside_box")) or "NOT SHOWN: no second crusher, or she did not reach it"}
     conds = {"no_error": "error" not in res, "landed_block": bool(ln.get("block")) and bool(ln.get("col")), "her_out_from_under": not ld.get("her_inside", True),
              "walk_stopped": "error" not in w and not w.get("inside_box", True) and w.get("moved_cm", 0) > 30,
-             "relaid": rl.get("state") == 2 and rl.get("block") and rl.get("col") and (rl.get("from_trap_cm") or 999) < 30,
+             "relaid": rl.get("state") == 2 and rl.get("block") and rl.get("col") and rl.get("from_trap_cm", 999) < 30,
              "relaid_stops": "error" not in wr and not wr.get("inside_box", True)}
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("crusher26", not res["failed"], **res)

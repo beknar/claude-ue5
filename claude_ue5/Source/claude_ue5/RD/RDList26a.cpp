@@ -216,9 +216,9 @@ TArray<FString> ARDSection::GetTreasury26Lines() const
 	for (int32 RI = 0; RI < Rooms.Num(); ++RI)
 	{
 		if (Rooms[RI].Kind != ERDRoomKind::Treasury) continue;
-		// (the pedestals of the room: where, their top)
+		// (the pedestals of the room: the middle of their drawn box (a piece's pivot is not its middle: 126 cm off), their top)
 		TArray<FVector> PedAt;
-		for (const FTransform& X : Peds) if (RoomAt(X.GetLocation()) == RI) { const FBox Wb = PBox.TransformBy(X); PedAt.Add(FVector(X.GetLocation().X, X.GetLocation().Y, Wb.Max.Z)); }
+		for (const FTransform& X : Peds) if (RoomAt(X.GetLocation()) == RI) { const FBox Wb = PBox.TransformBy(X); PedAt.Add(FVector(Wb.GetCenter().X, Wb.GetCenter().Y, Wb.Max.Z)); }
 		auto Nearest = [&](const FVector& P, float& OutD) -> int32
 		{
 			int32 Best = -1; OutD = 1e9f;
