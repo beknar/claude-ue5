@@ -700,7 +700,7 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 			FMath::Lerp(K.Wear.X, K.Wear.Y, RDCl26U(Hd ^ 0xE4u)), FMath::Clamp(Wet, 0.f, 1.f));
 		const FTransform Xf(L.Xf.GetRotation(), At, FVector(Sc));
 		float Top = 0.f;
-		if (Pile) { if (LayPile(Pile->Id, Xf, Data, K.Name) <= 0) { Refuse(TEXT("no pile")); continue; } Top = Pile->Height; }
+		if (Pile) { if (LayPile(Pile->Id, Xf, Data, K.Name, L.Zone) <= 0) { Refuse(TEXT("no pile")); continue; } Top = Pile->Height; }
 		else if (K.Pieces.Num() > 0)
 		{
 			const FName Pc = K.Pieces[RDCl26H(Kh ^ 0x91ECu, L.Hash) % (uint32)K.Pieces.Num()];
@@ -781,7 +781,7 @@ int32 ARDClutter26::LayInstance(FName Piece, const FTransform& Xf, const FVector
 	return I;
 }
 
-int32 ARDClutter26::LayPile(FName Design, const FTransform& At, const FVector4f& Data, FName Kind)
+int32 ARDClutter26::LayPile(FName Design, const FTransform& At, const FVector4f& Data, FName Kind, ERDClutterZone26 Zone)
 {
 	ARDDungeonGenerator* G = Gen.Get();
 	const FRDClutterPile26* Pd = G ? G->ClutterPiles26.FindByPredicate([&](const FRDClutterPile26& X) { return X.Id == Design; }) : nullptr;
@@ -792,12 +792,12 @@ int32 ARDClutter26::LayPile(FName Design, const FTransform& At, const FVector4f&
 	{
 		const FTransform Xf = Pd->Xf[I] * Base;
 		FRDClutterLaid26 Rec; Rec.Kind = Kind.IsNone() ? Pd->Kind : Kind; Rec.Piece = Pd->Pieces[I]; Rec.At = Xf.GetLocation(); Rec.Yaw = Xf.Rotator().Yaw;
-		Rec.R = 0.f; Rec.bSolid = true; Rec.Backend = 2; Rec.Data = Data; Rec.Data.Z = FMath::Clamp(Data.Z + 0.1f * ((I % 3) - 1), 0.f, 1.f);
+		Rec.R = 0.f; Rec.bSolid = true; Rec.Backend = 2; Rec.Zone = Zone; Rec.Data = Data; Rec.Data.Z = FMath::Clamp(Data.Z + 0.1f * ((I % 3) - 1), 0.f, 1.f);
 		if (LayInstance(Pd->Pieces[I], Xf, Rec.Data, Rec) >= 0) ++Nn;
 	}
 	// (the pile's own record, its footprint for the apart rule)
 	FRDClutterLaid26 Rec; Rec.Kind = Kind.IsNone() ? Pd->Kind : Kind; Rec.Piece = FName(*(FString(TEXT("pile:")) + Design.ToString())); Rec.At = At.GetLocation();
-	Rec.Yaw = At.Rotator().Yaw; Rec.R = Pd->Radius; Rec.Top = Pd->Height; Rec.bSolid = true; Rec.Backend = 2; Rec.Data = Data;
+	Rec.Yaw = At.Rotator().Yaw; Rec.R = Pd->Radius; Rec.Top = Pd->Height; Rec.bSolid = true; Rec.Backend = 2; Rec.Data = Data; Rec.Zone = Zone;          // (its point's zone: left Ground, a dock's pile on a pier was refused by the recheck ("a pier": PR 6's 13 rule_bad))
 	Laid.Add(Rec);
 	return Nn;
 }
