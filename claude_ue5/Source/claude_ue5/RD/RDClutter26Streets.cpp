@@ -22,6 +22,8 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Algo/Reverse.h"
+#include "Containers/Ticker.h"
+#include "Misc/ScopeExit.h"
 #include "CollisionQueryParams.h"
 #include "WorldCollision.h"
 
@@ -33,6 +35,11 @@ static TAutoConsoleVariable<int32> CVarRDStreets26(TEXT("rd.Streets26"), 1,
 	ECVF_Default);
 
 bool RDStreets26On() { return CVarRDStreets26.GetValueOnGameThread() != 0; }
+
+static TAutoConsoleVariable<float> CVarRDStreets26SliceMs(TEXT("rd.Streets26SliceMs"), 8.f,
+	TEXT("PR 8's streets: the layer is laid over frames, a slice a frame of about this many ms (the plan of the fronts in the first; i26b: laid in one "
+	     "go it took 203 to 304 ms a city, a hitch); 0 lays it all in one go."),
+	ECVF_Default);
 
 namespace
 {
@@ -126,7 +133,10 @@ namespace
 		TArray<FLine> Lines;
 		TMap<FString, int32> Refused;
 		FString Town;
-		double Ms = 0.0;
+		/** the longest slice (ms: the hitch, the plan's in the first), all the slices', the plan's; how many; laid to the end */
+		double Ms = 0.0, TotalMs = 0.0, PlanMs = 0.0;
+		int32 Slices = 0;
+		bool bDone = false;
 		int32 Blds = 0, Skipped = 0;
 	};
 	TMap<TWeakObjectPtr<const ARDClutter26>, FRDCl26sState>& RDCl26sStates()
@@ -185,14 +195,40 @@ namespace
 	}
 
 	/** the walked lanes, read once a build */
-	struct FRDCl26sLanes { TArray<FVector> A, B; TArray<float> H; TArray<uint8> K; };
+	struct FRDCl26sLanes
+	{
+		TArray<FVector> A, B; TArray<float> H; TArray<uint8> K;
+		/** the lanes by 8 m cells, each within its half width and 8 m of the cell (a place's lanes are its cell's: about 2000 lanes a city were
+		 *  each asked for every place, i26b) */
+		TMap<FIntPoint, TArray<int32>> Grid;
+		static constexpr float Cell = 800.f;
+		static FIntPoint CellOf(const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / Cell), FMath::FloorToInt(P.Y / Cell)); }
+		void BuildGrid()
+		{
+			Grid.Reset();
+			for (int32 I = 0; I < A.Num(); ++I)
+			{
+				const float Pad = H[I] + Cell;
+				const FIntPoint C0 = CellOf(FVector(FMath::Min(A[I].X, B[I].X) - Pad, FMath::Min(A[I].Y, B[I].Y) - Pad, 0.f));
+				const FIntPoint C1 = CellOf(FVector(FMath::Max(A[I].X, B[I].X) + Pad, FMath::Max(A[I].Y, B[I].Y) + Pad, 0.f));
+				for (int32 Y = C0.Y; Y <= C1.Y; ++Y) for (int32 X = C0.X; X <= C1.X; ++X) Grid.FindOrAdd(FIntPoint(X, Y)).Add(I);
+			}
+		}
+	};
 	/** why a place is on a walked way: a door's way (any thing within its own reach and 15 cm of it), a lane's or street's core (a standing
 	 *  thing within its reach or PathClear of it; a flat one on it) */
 	FString RDCl26sLaneWhy(const FRDCl26sLanes& L, const FVector& At, float R, float PathClear, bool bFlat)
 	{
 		const FVector2D Q(At.X, At.Y);
-		for (int32 I = 0; I < L.A.Num(); ++I)
+		// (the cell's lanes when what is asked reaches less than the cells' pad, every lane else)
+		static const TArray<int32> NoLanes;
+		const bool bGrid = L.Grid.Num() > 0 && FMath::Max(R + 15.f, FMath::Max(R, PathClear)) < FRDCl26sLanes::Cell - 10.f;
+		const TArray<int32>* Gi = bGrid ? L.Grid.Find(FRDCl26sLanes::CellOf(At)) : nullptr;
+		if (bGrid && !Gi) Gi = &NoLanes;
+		const int32 Nl = Gi ? Gi->Num() : L.A.Num();
+		for (int32 Ii = 0; Ii < Nl; ++Ii)
 		{
+			const int32 I = Gi ? (*Gi)[Ii] : Ii;
 			const float D = RDCl26sSegDist(Q, FVector2D(L.A[I].X, L.A[I].Y), FVector2D(L.B[I].X, L.B[I].Y)) - L.H[I];
 			if (L.K[I] == 2) { if (D < R + 15.f) return TEXT("a door's way"); continue; }
 			if (D < (bFlat ? 0.f : FMath::Max(R, PathClear))) return L.K[I] == 0 ? TEXT("a street's core") : L.K[I] == 1 ? TEXT("a lane's core") : TEXT("a pier's way");
@@ -243,19 +279,26 @@ namespace
 	}
 
 	/** the piece (or the pile's radius) LayKind will draw for a kind at a hash: PR 5's own draws */
-	FName RDCl26sForesee(const ARDClutter26& C, const ARDDungeonGenerator* G, const FRDClutterKind26& K, uint32 Hash, float& PileR)
+	FName RDCl26sForesee(const ARDClutter26& C, const ARDDungeonGenerator* G, const FRDClutterKind26& K, uint32 Hash, float& PileR,
+		TMap<FName, TArray<const FRDClutterPile26*>>* Cache = nullptr)
 	{
 		PileR = 0.f;
 		const uint32 Kh = RDCl26sKh(C, K.Name);
 		if (K.PileChance > 0.f && K.Piles.Num() > 0 && RDCl26sU(RDCl26sH(Kh ^ 0x9113u, Hash)) < K.PileChance)
 		{
-			TArray<const FRDClutterPile26*> Can;
-			for (const FRDClutterPile26& Pd : G->ClutterPiles26)
-				for (const FName& Want : K.Piles)
-				{
-					const FString Ws = Want.ToString();
-					if (Ws.EndsWith(TEXT("*")) ? Pd.Id.ToString().StartsWith(Ws.LeftChop(1)) : Pd.Id == Want) { Can.Add(&Pd); break; }
-				}
+			TArray<const FRDClutterPile26*> Own;
+			TArray<const FRDClutterPile26*>* Found = Cache ? Cache->Find(K.Name) : nullptr;
+			if (!Found)
+			{
+				for (const FRDClutterPile26& Pd : G->ClutterPiles26)
+					for (const FName& Want : K.Piles)
+					{
+						const FString Ws = Want.ToString();
+						if (Ws.EndsWith(TEXT("*")) ? Pd.Id.ToString().StartsWith(Ws.LeftChop(1)) : Pd.Id == Want) { Own.Add(&Pd); break; }
+					}
+				if (Cache) Found = &Cache->Add(K.Name, Own);
+			}
+			const TArray<const FRDClutterPile26*>& Can = Found ? *Found : Own;
 			if (Can.Num() > 0) { PileR = Can[RDCl26sH(Kh ^ 0x1D3u, Hash) % (uint32)Can.Num()]->Radius; return NAME_None; }
 		}
 		if (K.Pieces.Num() == 0) return NAME_None;
@@ -269,143 +312,76 @@ namespace
 	uint8 RDCl26sStateBit(uint8 State) { return State == 1 ? 2 : State == 2 ? 4 : 1; }
 
 	// ================================================================================================ the layer
-	void RDCl26sStreets(ARDClutter26& C)
+	/** a place's input to LayKind and what the layer keeps of it: the wall's line, its way out, the face, the piece's back, its scale */
+	struct FRDCl26sIn { FRDClutterLayIn26 L; FVector Line = FVector::ZeroVector; FVector Out = FVector::ForwardVector; float Face = 0.f; float Back = 0.f; float Sc = 1.f; };
+	/** the layer's work between its slices: the plan's places, lanes and quarters, the kind and building it is at, the batch not laid yet */
+	struct FRDCl26sWork
 	{
+		uint32 Gen = 0;
+		bool bDone = true;
+		TArray<FRDCl26sPt> Pts;
+		FRDCl26sLanes Lanes;
+		TArray<float> Wealth;
+		TArray<int32> Hearth;
+		bool bAnyHearth = false;
+		int32 Nb = 0;
+		TMap<FName, TArray<FVector>> TakenByKind;
+		TMap<int32, TArray<int32>> ByBld;
+		TArray<int32> BldKeys;
+		int32 RuleI = 0, BldI = 0;
+		TArray<FRDCl26sIn> Pending;
+		TMap<FName, TArray<const FRDClutterPile26*>> PileCan;
+		double PlaceMs = 0.0, LayMs = 0.0;
+		TMap<FName, double> RuleMs;
+	};
+	TMap<TWeakObjectPtr<const ARDClutter26>, FRDCl26sWork>& RDCl26sWorks()
+	{
+		static TMap<TWeakObjectPtr<const ARDClutter26>, FRDCl26sWork> Works;
+		return Works;
+	}
+	uint32 GRDCl26sGen = 0;
+
+	/** lays the kinds from where the last slice stopped until its budget is spent (from T0: the plan's start in the first); true when laid
+	 *  to the end */
+	bool RDCl26sRun(ARDClutter26& C, double T0)
+	{
+		FRDCl26sState* Stp = RDCl26sStates().Find(TWeakObjectPtr<const ARDClutter26>(&C));
+		FRDCl26sWork* Wkp = RDCl26sWorks().Find(TWeakObjectPtr<const ARDClutter26>(&C));
+		if (!Stp || !Wkp || Wkp->bDone) return true;
+		FRDCl26sState& St = *Stp;
+		FRDCl26sWork& Wk = *Wkp;
 		ARDSection* S = C.Section.Get();
 		ARDDungeonGenerator* G = C.Gen.Get();
 		UWorld* W = C.GetWorld();
-		// (the state's stale entries let go)
-		for (auto It = RDCl26sStates().CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
-		FRDCl26sState& St = RDCl26sStates().FindOrAdd(TWeakObjectPtr<const ARDClutter26>(&C));
-		St = FRDCl26sState();
-		St.Town = C.TownName;
-		if (!S || !G || !W || C.bModern || !RDStreets26On()) return;
-		const double T0 = FPlatformTime::Seconds();
+		if (!S || !G || !W) { Wk.bDone = true; St.bDone = true; return true; }
 		const float M = S->TileSize24();
 		auto Refuse = [&](const FString& Why) { St.Refused.FindOrAdd(Why)++; };
 		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDStreets26), false, &C);
 		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
-
-		FRDCl26sLanes Lanes;
-		S->Clutter26Lanes(Lanes.A, Lanes.B, Lanes.H, Lanes.K);
-
-		// ---- the buildings: their faces, wealth and hearths
-		const int32 Nb = S->TownBlds.Num();
-		TArray<FVector> Mid; Mid.SetNum(Nb);
-		for (int32 B = 0; B < Nb; ++B) Mid[B] = (S->LocalToWorld(S->TownBlds[B].Min) + S->LocalToWorld(S->TownBlds[B].Max - FIntPoint(1, 1))) * 0.5f;
-		const FVector Sq = S->TownSquare.Area() > 0 ? (S->LocalToWorld(S->TownSquare.Min) + S->LocalToWorld(S->TownSquare.Max - FIntPoint(1, 1))) * 0.5f : S->GetActorLocation();
-		float DMax = 1.f; for (int32 B = 0; B < Nb; ++B) DMax = FMath::Max(DMax, (float)FVector::Dist2D(Mid[B], Sq));
-		const float Bias = RDCl26sCityBias(C.TownName);
-		TArray<float> Wealth; Wealth.SetNum(Nb);
-		for (int32 B = 0; B < Nb; ++B)
-		{
-			int32 Near = 0, Ruin = 0;
-			for (int32 O = 0; O < Nb; ++O) if (FVector::Dist2D(Mid[O], Mid[B]) < 2000.f) { ++Near; if (S->TownBlds[O].State != 0) ++Ruin; }
-			Wealth[B] = FMath::Clamp(0.25f + 0.6f * (1.f - (float)FVector::Dist2D(Mid[B], Sq) / DMax) - 1.2f * (Near > 0 ? (float)Ruin / Near : 0.f) + Bias, 0.f, 1.f);
-		}
-		TArray<int32> Hearth; Hearth.Init(-1, Nb);
-		bool bAnyHearth = false;
-		for (int32 F = 0; F < S->FirePoints.Num(); ++F)
-			if (S->FirePoints[F].Kind == 2) { bAnyHearth = true; const int32 B = S->TownBuildingAt(S->FirePoints[F].At); if (Hearth.IsValidIndex(B)) Hearth[B] = F; }
-
-		// ---- the fronts and their places
-		TArray<FRDCl26sPt> Pts;
-		TArray<float> EndSkip; EndSkip.Init(60.f, Nb);
-		for (int32 B = 0; B < Nb; ++B)
-		{
-			const ARDSection::FTownBld& Bd = S->TownBlds[B];
-			// (the castle's walls are the dungeon's, the black tower and Heaven's research tower their own landmarks: nothing laid round them)
-			if (Bd.Kind == TK_Castle || Bd.Kind == TK_Spire || Bd.Kind == TK_Research || Bd.Kind == TK_SkyTower || Bd.Kind == TK_Office || Bd.Kind == TK_Shop) { ++St.Skipped; continue; }
-			++St.Blds;
-			const bool bOwnShell = Bd.Kind == TK_Cathedral || Bd.Kind == TK_Foundry;
-			float Face = bOwnShell ? -1.f : RDCl26sFace(G, Bd, EndSkip[B]);
-			if (Face >= 0.f) St.Faces.Add(B, Face);
-			const FIntPoint DoorOut = (Bd.DoorSide >= 0 && Bd.DoorSide < 4) ? RDCl26sDir4[Bd.DoorSide] : FIntPoint(9, 9);
-			const FVector DoorMid = DoorOut.X != 9 ? S->LocalToWorld(Bd.DoorTile) + FVector(DoorOut.X, DoorOut.Y, 0.f) * (M * 0.5f) : FVector(1e9);
-			for (int32 D = 0; D < 4; ++D)
-			{
-				const FIntPoint Dt = RDCl26sDir4[D];
-				const FVector Dv(Dt.X, Dt.Y, 0.f), Along(-Dv.Y, Dv.X, 0.f);
-				const bool bDoorSide = Dt == DoorOut;
-				// (the side's tiles in order along +Along)
-				TArray<FIntPoint> Side;
-				if (Dt.X != 0) { const int32 X = Dt.X > 0 ? Bd.Max.X - 1 : Bd.Min.X; for (int32 Y = Bd.Min.Y; Y < Bd.Max.Y; ++Y) Side.Add(FIntPoint(X, Y)); }
-				else { const int32 Y = Dt.Y > 0 ? Bd.Max.Y - 1 : Bd.Min.Y; for (int32 X = Bd.Min.X; X < Bd.Max.X; ++X) Side.Add(FIntPoint(X, Y)); }
-				if (FVector::DotProduct(S->LocalToWorld(Side.Last()) - S->LocalToWorld(Side[0]), Along) < 0.f) Algo::Reverse(Side);
-				int32 FrontAt = -1;
-				for (int32 Ti = 0; Ti < Side.Num(); ++Ti)
-				{
-					const FIntPoint T = Side[Ti], O = T + Dt;
-					const FVector Line = S->LocalToWorld(T) + Dv * (M * 0.5f);
-					const FVector Oc = S->LocalToWorld(O);
-					if (!S->Clutter26TileWhy(Oc, 0).IsEmpty() || S->BldAtTile24(O) >= 0) { FrontAt = -1; continue; }
-					// (a building across the open tile: an alley)
-					const bool bAlley = S->BldAtTile24(O + Dt) >= 0;
-					if (FrontAt < 0)
-					{
-						FRDStreetFront26 F; F.Bld = B; F.Kind = Bd.Kind; F.State = Bd.State; F.Storeys = Bd.Storeys; F.Side = D; F.Out = Dv;
-						F.bDoorSide = bDoorSide; F.Wealth = Wealth[B]; F.bAlley = bAlley;
-						F.bHearth = Hearth[B] >= 0 || (!bAnyHearth && Bd.Kind == TK_Home && Bd.State == 0);
-						if (Hearth[B] >= 0) F.HearthAt = S->FirePoints[Hearth[B]].At;
-						F.Face = FMath::Max(Face, 0.f);
-						F.A = Line - Along * (M * 0.5f);
-						FrontAt = St.Fronts.Add(F);
-					}
-					FRDStreetFront26& F = St.Fronts[FrontAt];
-					F.bAlley = F.bAlley || bAlley;
-					for (int32 K = 0; K < 4; ++K)
-					{
-						const float Off = -M * 0.5f + M * (K + 0.5f) / 4.f;
-						const FVector L = Line + Along * Off;
-						// (the side's ends: the corner posts' reach)
-						const float FromStart = Ti * M + Off + M * 0.5f, FromEnd = (Side.Num() - Ti) * M - (Off + M * 0.5f);
-						if (FMath::Min(FromStart, FromEnd) < EndSkip[B]) continue;
-						float Fc = Face;
-						if (Fc < 0.f)
-						{
-							// (a shell of its own: its face traced from the open tile at knee height)
-							FHitResult H;
-							const float Gz = S->CrowdGroundZ24(FVector2D(L.X, L.Y));
-							Fc = 40.f;
-							if (W->LineTraceSingleByObjectType(H, FVector(L.X, L.Y, Gz + 60.f) + Dv * 250.f, FVector(L.X, L.Y, Gz + 60.f) - Dv * 100.f, Op, Qp))
-								Fc = FMath::Clamp((float)FVector::DotProduct(H.ImpactPoint - FVector(L.X, L.Y, Gz + 60.f), Dv), -50.f, 200.f);
-							F.Face = FMath::Max(F.Face, Fc);
-						}
-						FRDCl26sPt P;
-						P.Line = L; P.Out = Dv; P.Face = Fc; P.Bld = B; P.Front = FrontAt;
-						P.At = L + Dv * Fc; P.At.Z = S->CrowdGroundZ24(FVector2D(P.At.X, P.At.Y));
-						P.DDoor = bDoorSide ? (float)FMath::Abs(FVector::DotProduct(L - DoorMid, Along)) : 1e5f;
-						// (by the door: its own 140 cm kept clear either side, the doorway's band to 280 cm, the rest of its side the facade)
-						if (bDoorSide && P.DDoor < 140.f) continue;
-						P.Zone = bAlley ? ERDClutterZone26::Alley : bDoorSide ? (P.DDoor < 280.f ? ERDClutterZone26::Doorway : ERDClutterZone26::Facade) : ERDClutterZone26::WallFoot;
-						P.bCorner = FMath::Min(FromStart, FromEnd) < EndSkip[B] + 75.f;
-						P.Hash = RDCl26sH(C.TownSeed ^ 0x5726u, HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(L.X / 10.f), FMath::RoundToInt(L.Y / 10.f))), (uint32)B));
-						Pts.Add(P);
-					}
-					F.B = Line + Along * (M * 0.5f);
-				}
-			}
-		}
-		// (the fronts' ends on the measured face, at the ground)
-		for (FRDStreetFront26& F : St.Fronts)
-		{
-			F.A += F.Out * F.Face; F.B += F.Out * F.Face;
-			F.A.Z = S->CrowdGroundZ24(FVector2D(F.A.X, F.A.Y)); F.B.Z = S->CrowdGroundZ24(FVector2D(F.B.X, F.B.Y));
-		}
+		const float Budget = CVarRDStreets26SliceMs.GetValueOnGameThread();
+		auto Over = [&]() { return Budget > 0.f && (FPlatformTime::Seconds() - T0) * 1000.0 >= Budget; };
+		TArray<FRDCl26sPt>& Pts = Wk.Pts;
+		const FRDCl26sLanes& Lanes = Wk.Lanes;
+		const TArray<float>& Wealth = Wk.Wealth;
+		const TArray<int32>& Hearth = Wk.Hearth;
+		const bool bAnyHearth = Wk.bAnyHearth;
+		const int32 Nb = Wk.Nb;
+		TMap<FName, TArray<FVector>>& TakenByKind = Wk.TakenByKind;
+		const TMap<int32, TArray<int32>>& ByBld = Wk.ByBld;
 
 		// ---- the kinds
-		TMap<FName, TArray<FVector>> TakenByKind;
-		struct FIn { FRDClutterLayIn26 L; FVector Line; FVector Out; float Face = 0.f; float Back = 0.f; float Sc = 1.f; };
 		// (lays a batch of one kind through LayKind, every building's places in one call: LayKind counts its kind and builds its apart cells
 		// over everything laid on each call, and a call a building was 2000 calls and 200 to 375 ms a city (g26d); records which building each
 		// new instance is: its place's own (bOwnBld) or none)
-		auto LayBatch = [&](const FRDClutterKind26& K, const TArray<FIn>& Batch, bool bOwnBld) -> int32
+		auto LayBatch = [&](const FRDClutterKind26& K, const TArray<FRDCl26sIn>& Batch, bool bOwnBld) -> int32
 		{
 			if (Batch.Num() == 0) return 0;
 			TArray<FRDClutterLayIn26> In; In.Reserve(Batch.Num());
-			for (const FIn& X : Batch) In.Add(X.L);
+			for (const FRDCl26sIn& X : Batch) In.Add(X.L);
 			const int32 Before = C.Laid.Num();
+			const double Lt = FPlatformTime::Seconds();
 			const int32 Made = C.LayKind(K, In, 2, K.Max);
+			Wk.LayMs += (FPlatformTime::Seconds() - Lt) * 1000.0;
 			// (each record's input: a piece's record and a pile's own stand at their input's place; a pile's pieces come before its own record
 			// and take its input. The inputs found by their place to the centimetre, the nearest only for what matches none)
 			TMap<FIntPoint, int32> ByCell;
@@ -432,7 +408,7 @@ namespace
 				FRDStreetLaid26 Ls; Ls.Laid = I; Ls.Bld = (bOwnBld && Best >= 0) ? Batch[Best].L.Bld : -1; Ls.Kind = K.Name;
 				if (Best >= 0)
 				{
-					const FIn& X = Batch[Best];
+					const FRDCl26sIn& X = Batch[Best];
 					Ls.FaceDist = FVector::DotProduct(R.At - X.Line, X.Out) - X.Face;
 					Ls.Gap = Ls.FaceDist + X.Back;
 				}
@@ -443,14 +419,16 @@ namespace
 			return Made;
 		};
 		// (a place for a kind off a front's place: turned, scaled, set off the face by the piece's own back; "" or why not)
-		auto PlaceAt = [&](const FRDClutterKind26& K, const FRDCl26sRule& Ru, const FRDCl26sPt& P, FIn& X) -> FString
+		auto PlaceAt = [&](const FRDClutterKind26& K, const FRDCl26sRule& Ru, const FRDCl26sPt& P, FRDCl26sIn& X) -> FString
 		{
+			const double Pt0 = FPlatformTime::Seconds();
+			ON_SCOPE_EXIT { Wk.PlaceMs += (FPlatformTime::Seconds() - Pt0) * 1000.0; };
 			const uint32 Kh = RDCl26sKh(C, K.Name);
 			const uint32 H = RDCl26sH(Kh ^ 0x7A11u, P.Hash);
 			const float Jit = (RDCl26sU(H) - 0.5f) * 2.f * K.YawJitter;
 			const float Sc = FMath::Lerp(K.Scale.X, K.Scale.Y, RDCl26sU(H ^ 0x51CAu));
 			float PileR = 0.f;
-			const FName Pc = RDCl26sForesee(C, G, K, P.Hash, PileR);
+			const FName Pc = RDCl26sForesee(C, G, K, P.Hash, PileR, &Wk.PileCan);
 			const float R = PileR > 0.f ? PileR : K.Radius * Sc;
 			float Dist, Back;
 			if (PileR > 0.f) { Back = -PileR; Dist = K.WallOffset + PileR; }
@@ -492,10 +470,12 @@ namespace
 			return FString();
 		};
 
-		TMap<int32, TArray<int32>> ByBld;
-		for (int32 I = 0; I < Pts.Num(); ++I) ByBld.FindOrAdd(Pts[I].Bld).Add(I);
-		for (const FRDCl26sRule& Ru : RDCl26sRules)
+		bool bOut = false;
+		for (; Wk.RuleI < (int32)UE_ARRAY_COUNT(RDCl26sRules); ++Wk.RuleI)
 		{
+			const FRDCl26sRule& Ru = RDCl26sRules[Wk.RuleI];
+			const double Rt0 = FPlatformTime::Seconds();
+			ON_SCOPE_EXIT { Wk.RuleMs.FindOrAdd(FName(Ru.Kind)) += (FPlatformTime::Seconds() - Rt0) * 1000.0; };
 			const FRDClutterKind26* Kp = C.FindKind(FName(Ru.Kind));
 			if (!Kp) { Refuse(FString::Printf(TEXT("%s: not in the table (975 level)"), Ru.Kind)); continue; }
 			const FRDClutterKind26& K = *Kp;
@@ -508,10 +488,13 @@ namespace
 			if (Ru.Place == ERDCl26sPlace::Side || Ru.Place == ERDCl26sPlace::Corner || Ru.Place == ERDCl26sPlace::Board)
 			{
 				// (the places by building: a share of the buildings, a share of their places, the best first, at most PerBld)
-				TArray<FIn> Batch;
-				for (auto& Kv : ByBld)
+				TArray<FRDCl26sIn>& Batch = Wk.Pending;
+				for (; Wk.BldI < Wk.BldKeys.Num(); ++Wk.BldI)
 				{
-					const int32 B = Kv.Key;
+					if (Batch.Num() >= 48) { LayBatch(K, Batch, true); Batch.Reset(); }
+					if (Over()) { bOut = true; break; }
+					const int32 B = Wk.BldKeys[Wk.BldI];
+					const TArray<int32>& KvValue = ByBld.FindChecked(B);
 					const ARDSection::FTownBld& Bd = S->TownBlds[B];
 					if (!(Ru.States & RDCl26sStateBit(Bd.State)) || !RDCl26sKindOf(K, Bd.Kind)) continue;
 					const bool bHearth = Hearth[B] >= 0 || (!bAnyHearth && Bd.Kind == TK_Home && Bd.State == 0);
@@ -520,7 +503,7 @@ namespace
 					if (RDCl26sU(RDCl26sH(Kh ^ 0xB1D5u, Bd.Seed ^ (uint32)B)) >= FMath::Min(K.Density * Wm, 1.f)) continue;
 					struct FCand { int32 I; float S; };
 					TArray<FCand> Cand;
-					for (const int32 I : Kv.Value)
+					for (const int32 I : KvValue)
 					{
 						const FRDCl26sPt& P = Pts[I];
 						if (!(Mask & (1u << (uint32)P.Zone))) continue;
@@ -540,7 +523,7 @@ namespace
 						if (Mine >= FMath::Max(Ru.PerBld, 1)) break;
 						const FRDCl26sPt& P = Pts[Cd.I];
 						if (Pruned(P.At)) continue;
-						FIn X;
+						FRDCl26sIn X;
 						FString Wy;
 						if (Ru.Place == ERDCl26sPlace::Board)
 						{
@@ -557,14 +540,15 @@ namespace
 						Batch.Add(X); Taken.Add(P.At); ++Mine;
 					}
 				}
-				LayBatch(K, Batch, true);
+				if (bOut) break;
+				LayBatch(K, Batch, true); Batch.Reset(); Wk.BldI = 0;
 			}
 			else if (Ru.Place == ERDCl26sPlace::Window)
 			{
 				// (under each window: its hole's measure (HolesOf18, in the window piece's frame: X out, Y along, Z up), the box's back on the
 				// building's face, its top 3 cm under the sill, as wide as the opening; PR 5's guess (70 cm under the middle) where none is measured)
 				TMap<int32, int32> Count;
-				TArray<FIn> Batch;
+				TArray<FRDCl26sIn> Batch;
 				for (const ARDSection::FTownWin16& Wn : S->TownWindows16)
 				{
 					if (!S->TownBlds.IsValidIndex(Wn.Bld)) continue;
@@ -590,7 +574,7 @@ namespace
 						const float Bw = FMath::Max((float)(Bx.Max.Y - Bx.Min.Y), 1.f);
 						const float Sc = FMath::Clamp(Width * 1.05f / Bw, 0.6f, 1.4f);
 						const FVector Local(Face + K.WallOffset - Bx.Min.X * Sc, MidY - (Bx.Min.Y + Bx.Max.Y) * 0.5f * Sc, SillZ - 3.f - Bx.Max.Z * Sc);
-						FIn X;
+						FRDCl26sIn X;
 						X.L.Xf = FTransform(Frame.GetRotation(), Frame.TransformPosition(Local), FVector(Sc));
 						X.L.Hash = Lh; X.L.Zone = ERDClutterZone26::Window; X.L.Bld = Wn.Bld;
 						X.Line = Frame.GetLocation(); X.Out = Wn.Out.GetSafeNormal2D(); X.Face = Face; X.Back = Bx.Min.X * Sc; X.Sc = Sc;
@@ -607,7 +591,7 @@ namespace
 			{
 				// (the alleys too narrow to walk: open tiles between two buildings a tile apart, off every street, lane and door's way, no crossing)
 				const int32 Nn = S->GetTownTiles();
-				TArray<FIn> Batch;
+				TArray<FRDCl26sIn> Batch;
 				for (int32 Y = 0; Y < Nn; ++Y)
 					for (int32 X0 = 0; X0 < Nn; ++X0)
 					{
@@ -627,11 +611,11 @@ namespace
 						if (Pruned(At)) continue;
 						const uint32 Hh = RDCl26sH(C.TownSeed ^ 0xA11Eu, GetTypeHash(T));
 						if (RDCl26sU(RDCl26sH(Kh ^ 0x7001u, Hh)) >= K.Threshold) continue;
-						float PileR = 0.f; const FName Pc = RDCl26sForesee(C, G, K, Hh, PileR);
+						float PileR = 0.f; const FName Pc = RDCl26sForesee(C, G, K, Hh, PileR, &Wk.PileCan);
 						const float R = PileR > 0.f ? PileR : FMath::Max(K.Radius, RDCl26sReach(G, Pc, 1.f));
 						const FString Wy = RDCl26sLaneWhy(Lanes, At, R + 100.f, K.PathClear, false);
 						if (!Wy.IsEmpty()) { Refuse(FString::Printf(TEXT("%s: %s"), Ru.Kind, *Wy)); continue; }
-						FIn Xi; Xi.L.Xf = FTransform(FRotator(0.f, bX ? 90.f : 0.f, 0.f), At, FVector::OneVector); Xi.L.Hash = Hh; Xi.L.Zone = ERDClutterZone26::Alley;
+						FRDCl26sIn Xi; Xi.L.Xf = FTransform(FRotator(0.f, bX ? 90.f : 0.f, 0.f), At, FVector::OneVector); Xi.L.Hash = Hh; Xi.L.Zone = ERDClutterZone26::Alley;
 						Xi.L.Bld = S->BldAtTile24(bX ? T + FIntPoint(1, 0) : T + FIntPoint(0, 1));
 						Xi.Line = At; Xi.Out = bX ? FVector(1, 0, 0) : FVector(0, 1, 0); Xi.Face = -M; Xi.Back = -R;
 						Batch.Add(Xi); Taken.Add(At);
@@ -641,7 +625,7 @@ namespace
 			else if (Ru.Place == ERDCl26sPlace::Stable)
 			{
 				// (round the stables: hay, a trough and buckets in a ring 3 to 6 m out)
-				TArray<FIn> Batch;
+				TArray<FRDCl26sIn> Batch;
 				for (const ARDSection::FTownSpot& Sp : S->TownSpots)
 				{
 					if (Sp.Kind != TS_Stable) continue;
@@ -655,12 +639,12 @@ namespace
 							if (Pruned(At)) continue;
 							const uint32 Hh = RDCl26sH(C.TownSeed ^ 0x57A8u, GetTypeHash(FIntPoint(FMath::RoundToInt(At.X / 10.f), FMath::RoundToInt(At.Y / 10.f))));
 							if (RDCl26sU(RDCl26sH(Kh ^ 0x7001u, Hh)) >= K.Threshold) continue;
-							float PileR = 0.f; const FName Pc = RDCl26sForesee(C, G, K, Hh, PileR);
+							float PileR = 0.f; const FName Pc = RDCl26sForesee(C, G, K, Hh, PileR, &Wk.PileCan);
 							const FString Wy = RDCl26sLaneWhy(Lanes, At, PileR > 0.f ? PileR : FMath::Max(K.Radius, RDCl26sReach(G, Pc, 1.f)), K.PathClear, false);
 							if (!Wy.IsEmpty()) { Refuse(FString::Printf(TEXT("%s: %s"), Ru.Kind, *Wy)); continue; }
 							bool bRoad = false;
 							if (!RDCl26sRoadWhy(S, At, Dir, 999.f, bRoad).IsEmpty() || bRoad) { Refuse(TEXT("StreetStable: a street")); continue; }
-							FIn Xi; Xi.L.Xf = FTransform(FRotator(0.f, Ang + (RDCl26sU(Hh ^ 0x99u) - 0.5f) * 2.f * K.YawJitter, 0.f), At, FVector::OneVector);
+							FRDCl26sIn Xi; Xi.L.Xf = FTransform(FRotator(0.f, Ang + (RDCl26sU(Hh ^ 0x99u) - 0.5f) * 2.f * K.YawJitter, 0.f), At, FVector::OneVector);
 							Xi.L.Hash = Hh; Xi.L.Zone = ERDClutterZone26::Ground; Xi.L.Bld = Sp.Bld; Xi.Line = At; Xi.Out = Dir; Xi.Face = 0.f;
 							Batch.Add(Xi); Taken.Add(At);
 						}
@@ -804,12 +788,169 @@ namespace
 					FRDStreetLaid26 Ls = Ls0; Ls.Laid = Before; Ls.Kind = K.Name; St.Laid.Add(Ls); ++Made;
 				}
 			}
+			if (Over()) { ++Wk.RuleI; bOut = true; break; }
 		}
-		St.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
+		const double Slice = (FPlatformTime::Seconds() - T0) * 1000.0;
+		St.Ms = FMath::Max(St.Ms, Slice); St.TotalMs += Slice; ++St.Slices;
+		if (bOut) return false;
+		Wk.bDone = true; St.bDone = true;
 		TMap<FName, int32> ByKind; for (const FRDStreetLaid26& L : St.Laid) ByKind.FindOrAdd(L.Kind)++;
 		FString Sm; for (const auto& Kv : ByKind) Sm += FString::Printf(TEXT(" %s=%d"), *Kv.Key.ToString(), Kv.Value);
-		UE_LOG(LogRDStreets26, Log, TEXT("RDSTREETS26 %s: %d buildings (%d left out), %d fronts, %d places, %d laid, %d lines, %.1f ms:%s"),
-			*C.TownName, St.Blds, St.Skipped, St.Fronts.Num(), Pts.Num(), St.Laid.Num(), St.Lines.Num(), St.Ms, *Sm);
+		// (the phases' times: the plan, the places asked (PlaceAt), LayKind's, the six slowest kinds)
+		Wk.RuleMs.ValueSort([](double A, double B) { return A > B; });
+		FString Rm; int32 Nr = 0; for (const auto& Kv : Wk.RuleMs) { if (Nr++ >= 6) break; Rm += FString::Printf(TEXT(" %s=%.1f"), *Kv.Key.ToString(), Kv.Value); }
+		UE_LOG(LogRDStreets26, Log, TEXT("RDSTREETS26 %s: %d buildings (%d left out), %d fronts, %d places, %d laid, %d lines, %.1f ms the longest slice of %d, %.1f ms in all (plan %.1f, places %.1f, LayKind %.1f; kinds%s):%s"),
+			*C.TownName, St.Blds, St.Skipped, St.Fronts.Num(), Pts.Num(), St.Laid.Num(), St.Lines.Num(), St.Ms, St.Slices, St.TotalMs, St.PlanMs, Wk.PlaceMs, Wk.LayMs, *Rm, *Sm);
+		(void)Nb; (void)M;
+		return true;
+	}
+
+	void RDCl26sStreets(ARDClutter26& C)
+	{
+		ARDSection* S = C.Section.Get();
+		ARDDungeonGenerator* G = C.Gen.Get();
+		UWorld* W = C.GetWorld();
+		// (the state's stale entries let go)
+		for (auto It = RDCl26sStates().CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+		for (auto It = RDCl26sWorks().CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+		FRDCl26sState& St = RDCl26sStates().FindOrAdd(TWeakObjectPtr<const ARDClutter26>(&C));
+		St = FRDCl26sState();
+		FRDCl26sWork& Wk = RDCl26sWorks().FindOrAdd(TWeakObjectPtr<const ARDClutter26>(&C));
+		Wk = FRDCl26sWork(); Wk.Gen = ++GRDCl26sGen;          // (a slice of an earlier laying still ticking stops at the new number)
+		St.Town = C.TownName;
+		if (!S || !G || !W || C.bModern || !RDStreets26On()) { St.bDone = true; return; }
+		const double T0 = FPlatformTime::Seconds();
+		const float M = S->TileSize24();
+		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDStreets26), false, &C);
+		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
+
+		FRDCl26sLanes Lanes;
+		S->Clutter26Lanes(Lanes.A, Lanes.B, Lanes.H, Lanes.K);
+		Lanes.BuildGrid();
+
+		// ---- the buildings: their faces, wealth and hearths
+		const int32 Nb = S->TownBlds.Num();
+		TArray<FVector> Mid; Mid.SetNum(Nb);
+		for (int32 B = 0; B < Nb; ++B) Mid[B] = (S->LocalToWorld(S->TownBlds[B].Min) + S->LocalToWorld(S->TownBlds[B].Max - FIntPoint(1, 1))) * 0.5f;
+		const FVector Sq = S->TownSquare.Area() > 0 ? (S->LocalToWorld(S->TownSquare.Min) + S->LocalToWorld(S->TownSquare.Max - FIntPoint(1, 1))) * 0.5f : S->GetActorLocation();
+		float DMax = 1.f; for (int32 B = 0; B < Nb; ++B) DMax = FMath::Max(DMax, (float)FVector::Dist2D(Mid[B], Sq));
+		const float Bias = RDCl26sCityBias(C.TownName);
+		TArray<float> Wealth; Wealth.SetNum(Nb);
+		for (int32 B = 0; B < Nb; ++B)
+		{
+			int32 Near = 0, Ruin = 0;
+			for (int32 O = 0; O < Nb; ++O) if (FVector::Dist2D(Mid[O], Mid[B]) < 2000.f) { ++Near; if (S->TownBlds[O].State != 0) ++Ruin; }
+			Wealth[B] = FMath::Clamp(0.25f + 0.6f * (1.f - (float)FVector::Dist2D(Mid[B], Sq) / DMax) - 1.2f * (Near > 0 ? (float)Ruin / Near : 0.f) + Bias, 0.f, 1.f);
+		}
+		TArray<int32> Hearth; Hearth.Init(-1, Nb);
+		bool bAnyHearth = false;
+		for (int32 F = 0; F < S->FirePoints.Num(); ++F)
+			if (S->FirePoints[F].Kind == 2) { bAnyHearth = true; const int32 B = S->TownBuildingAt(S->FirePoints[F].At); if (Hearth.IsValidIndex(B)) Hearth[B] = F; }
+
+		// ---- the fronts and their places
+		TArray<FRDCl26sPt> Pts;
+		TArray<float> EndSkip; EndSkip.Init(60.f, Nb);
+		for (int32 B = 0; B < Nb; ++B)
+		{
+			const ARDSection::FTownBld& Bd = S->TownBlds[B];
+			// (the castle's walls are the dungeon's, the black tower and Heaven's research tower their own landmarks: nothing laid round them)
+			if (Bd.Kind == TK_Castle || Bd.Kind == TK_Spire || Bd.Kind == TK_Research || Bd.Kind == TK_SkyTower || Bd.Kind == TK_Office || Bd.Kind == TK_Shop) { ++St.Skipped; continue; }
+			++St.Blds;
+			const bool bOwnShell = Bd.Kind == TK_Cathedral || Bd.Kind == TK_Foundry;
+			float Face = bOwnShell ? -1.f : RDCl26sFace(G, Bd, EndSkip[B]);
+			if (Face >= 0.f) St.Faces.Add(B, Face);
+			const FIntPoint DoorOut = (Bd.DoorSide >= 0 && Bd.DoorSide < 4) ? RDCl26sDir4[Bd.DoorSide] : FIntPoint(9, 9);
+			const FVector DoorMid = DoorOut.X != 9 ? S->LocalToWorld(Bd.DoorTile) + FVector(DoorOut.X, DoorOut.Y, 0.f) * (M * 0.5f) : FVector(1e9);
+			for (int32 D = 0; D < 4; ++D)
+			{
+				const FIntPoint Dt = RDCl26sDir4[D];
+				const FVector Dv(Dt.X, Dt.Y, 0.f), Along(-Dv.Y, Dv.X, 0.f);
+				const bool bDoorSide = Dt == DoorOut;
+				// (the side's tiles in order along +Along)
+				TArray<FIntPoint> Side;
+				if (Dt.X != 0) { const int32 X = Dt.X > 0 ? Bd.Max.X - 1 : Bd.Min.X; for (int32 Y = Bd.Min.Y; Y < Bd.Max.Y; ++Y) Side.Add(FIntPoint(X, Y)); }
+				else { const int32 Y = Dt.Y > 0 ? Bd.Max.Y - 1 : Bd.Min.Y; for (int32 X = Bd.Min.X; X < Bd.Max.X; ++X) Side.Add(FIntPoint(X, Y)); }
+				if (FVector::DotProduct(S->LocalToWorld(Side.Last()) - S->LocalToWorld(Side[0]), Along) < 0.f) Algo::Reverse(Side);
+				int32 FrontAt = -1;
+				for (int32 Ti = 0; Ti < Side.Num(); ++Ti)
+				{
+					const FIntPoint T = Side[Ti], O = T + Dt;
+					const FVector Line = S->LocalToWorld(T) + Dv * (M * 0.5f);
+					const FVector Oc = S->LocalToWorld(O);
+					if (!S->Clutter26TileWhy(Oc, 0).IsEmpty() || S->BldAtTile24(O) >= 0) { FrontAt = -1; continue; }
+					// (a building across the open tile: an alley)
+					const bool bAlley = S->BldAtTile24(O + Dt) >= 0;
+					if (FrontAt < 0)
+					{
+						FRDStreetFront26 F; F.Bld = B; F.Kind = Bd.Kind; F.State = Bd.State; F.Storeys = Bd.Storeys; F.Side = D; F.Out = Dv;
+						F.bDoorSide = bDoorSide; F.Wealth = Wealth[B]; F.bAlley = bAlley;
+						F.bHearth = Hearth[B] >= 0 || (!bAnyHearth && Bd.Kind == TK_Home && Bd.State == 0);
+						if (Hearth[B] >= 0) F.HearthAt = S->FirePoints[Hearth[B]].At;
+						F.Face = FMath::Max(Face, 0.f);
+						F.A = Line - Along * (M * 0.5f);
+						FrontAt = St.Fronts.Add(F);
+					}
+					FRDStreetFront26& F = St.Fronts[FrontAt];
+					F.bAlley = F.bAlley || bAlley;
+					for (int32 K = 0; K < 4; ++K)
+					{
+						const float Off = -M * 0.5f + M * (K + 0.5f) / 4.f;
+						const FVector L = Line + Along * Off;
+						// (the side's ends: the corner posts' reach)
+						const float FromStart = Ti * M + Off + M * 0.5f, FromEnd = (Side.Num() - Ti) * M - (Off + M * 0.5f);
+						if (FMath::Min(FromStart, FromEnd) < EndSkip[B]) continue;
+						float Fc = Face;
+						if (Fc < 0.f)
+						{
+							// (a shell of its own: its face traced from the open tile at knee height)
+							FHitResult H;
+							const float Gz = S->CrowdGroundZ24(FVector2D(L.X, L.Y));
+							Fc = 40.f;
+							if (W->LineTraceSingleByObjectType(H, FVector(L.X, L.Y, Gz + 60.f) + Dv * 250.f, FVector(L.X, L.Y, Gz + 60.f) - Dv * 100.f, Op, Qp))
+								Fc = FMath::Clamp((float)FVector::DotProduct(H.ImpactPoint - FVector(L.X, L.Y, Gz + 60.f), Dv), -50.f, 200.f);
+							F.Face = FMath::Max(F.Face, Fc);
+						}
+						FRDCl26sPt P;
+						P.Line = L; P.Out = Dv; P.Face = Fc; P.Bld = B; P.Front = FrontAt;
+						P.At = L + Dv * Fc; P.At.Z = S->CrowdGroundZ24(FVector2D(P.At.X, P.At.Y));
+						P.DDoor = bDoorSide ? (float)FMath::Abs(FVector::DotProduct(L - DoorMid, Along)) : 1e5f;
+						// (by the door: its own 140 cm kept clear either side, the doorway's band to 280 cm, the rest of its side the facade)
+						if (bDoorSide && P.DDoor < 140.f) continue;
+						P.Zone = bAlley ? ERDClutterZone26::Alley : bDoorSide ? (P.DDoor < 280.f ? ERDClutterZone26::Doorway : ERDClutterZone26::Facade) : ERDClutterZone26::WallFoot;
+						P.bCorner = FMath::Min(FromStart, FromEnd) < EndSkip[B] + 75.f;
+						P.Hash = RDCl26sH(C.TownSeed ^ 0x5726u, HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(L.X / 10.f), FMath::RoundToInt(L.Y / 10.f))), (uint32)B));
+						Pts.Add(P);
+					}
+					F.B = Line + Along * (M * 0.5f);
+				}
+			}
+		}
+		// (the fronts' ends on the measured face, at the ground)
+		for (FRDStreetFront26& F : St.Fronts)
+		{
+			F.A += F.Out * F.Face; F.B += F.Out * F.Face;
+			F.A.Z = S->CrowdGroundZ24(FVector2D(F.A.X, F.A.Y)); F.B.Z = S->CrowdGroundZ24(FVector2D(F.B.X, F.B.Y));
+		}
+
+		// (the work kept for the slices: the places, the lanes, the quarters, the places by building in a fixed order)
+		Wk.Pts = MoveTemp(Pts); Wk.Lanes = MoveTemp(Lanes); Wk.Wealth = MoveTemp(Wealth); Wk.Hearth = MoveTemp(Hearth);
+		Wk.bAnyHearth = bAnyHearth; Wk.Nb = Nb;
+		for (int32 I = 0; I < Wk.Pts.Num(); ++I) Wk.ByBld.FindOrAdd(Wk.Pts[I].Bld).Add(I);
+		Wk.ByBld.GetKeys(Wk.BldKeys); Wk.BldKeys.Sort();
+		Wk.bDone = false;
+		St.PlanMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+		// (the first slice now, its time counted from the plan's start; the rest a frame each)
+		if (RDCl26sRun(C, T0)) return;
+		const TWeakObjectPtr<ARDClutter26> Weak(&C);
+		const uint32 Gn = Wk.Gen;
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Weak, Gn](float) -> bool
+		{
+			ARDClutter26* Cp = Weak.Get();
+			if (!Cp) return false;
+			const FRDCl26sWork* Wp = RDCl26sWorks().Find(TWeakObjectPtr<const ARDClutter26>(Cp));
+			if (!Wp || Wp->Gen != Gn || Wp->bDone) return false;
+			return !RDCl26sRun(*Cp, FPlatformTime::Seconds());
+		}));
 	}
 
 	FRDClutterLayer26 GRDCl26sLayer(TEXT("streets"), 80, &RDCl26sStreets);
@@ -844,8 +985,8 @@ TArray<FString> URDStreets26Lib::GetStreets26Lines(ARDDungeonGenerator* Gen)
 	const ARDClutter26* C = Gen ? Gen->Clutter26.Get() : nullptr;
 	const FRDCl26sState* St = C ? RDCl26sFind(*C) : nullptr;
 	const ARDSection* S = C ? C->Section.Get() : nullptr;
-	Out.Add(FString::Printf(TEXT("state|%s|%d|%d|%d|%.2f|%d|%d"), C ? *C->TownName : TEXT(""), RDStreets26On() ? 1 : 0, St ? St->Fronts.Num() : 0, St ? St->Laid.Num() : 0,
-		St ? St->Ms : 0.0, St ? St->Blds : 0, St ? St->Skipped : 0));
+	Out.Add(FString::Printf(TEXT("state|%s|%d|%d|%d|%.2f|%d|%d|%d|%.2f|%d|%.2f"), C ? *C->TownName : TEXT(""), RDStreets26On() ? 1 : 0, St ? St->Fronts.Num() : 0, St ? St->Laid.Num() : 0,
+		St ? St->Ms : 0.0, St ? St->Blds : 0, St ? St->Skipped : 0, (St && St->bDone) ? 1 : 0, St ? St->TotalMs : 0.0, St ? St->Slices : 0, St ? St->PlanMs : 0.0));
 	if (!C || !St || !S) return Out;
 	for (const FRDStreetFront26& F : St->Fronts)
 		Out.Add(FString::Printf(TEXT("front|%d|%s|%d|%d|%.0f|%.0f|%.0f|%.0f|%.2f|%.2f|%.1f|%d|%d|%.2f|%d|%d"), F.Bld, *RDTownKindName(F.Kind), (int32)F.State, F.Side,
