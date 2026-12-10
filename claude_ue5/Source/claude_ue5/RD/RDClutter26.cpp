@@ -884,7 +884,7 @@ void ARDClutter26::StepPcg()
 		if (K)
 		{
 			// (what PCG laid before it failed taken back, so the kind is laid once)
-			if (Jc.Laid > 0) UE_LOG(LogRDClutter26, Warning, TEXT("RDCLUTTER26 pcg %s had laid %d before failing: kept"), *Jc.Kind.ToString(), Jc.Laid);
+			if (Jc.Laid > 0) { UE_LOG(LogRDClutter26, Warning, TEXT("RDCLUTTER26 pcg %s had laid %d before failing: kept"), *Jc.Kind.ToString(), Jc.Laid); }
 			else { RunCpp(*K, Jc.Mask, Jc.Max); if (Runs.Num() > 0) Runs.Last().Fallback = Why; }
 		}
 	};
