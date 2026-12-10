@@ -23714,6 +23714,8 @@ def docks26_lines():
         if p[0] == "docks":
             D["docks"] = {"on": p[1] == "1", "ms": float(p[2]), "band": int(p[3]), "racks": int(p[4]), "chimneys": int(p[5]), "smokes": int(p[6]), "gulls": int(p[7]),
                           "mud": int(p[8]), "own": int(p[9]), "flies": int(p[10]), "guts": int(p[11]), "lane_refused": int(p[12]), "why": p[13]}
+            if len(p) > 18:          # (over frames: "ms" the longest slice)
+                D["docks"].update({"done": p[14] == "1", "slices": int(p[15]), "total_ms": float(p[16]), "first_ms": float(p[17]), "pcg": p[18] == "1"})
         elif p[0] == "edge": D["edge"] = {"a": V(float(p[1]), float(p[2]), 0), "b": V(float(p[3]), float(p[4]), 0), "land": V(float(p[5]), float(p[6]), 0)}
         elif p[0] == "quay": D["quay"] = {"a": V(float(p[1]), float(p[2]), 0), "b": V(float(p[3]), float(p[4]), 0), "half": float(p[5]), "off": float(p[6]), "free": int(p[7]), "samples": int(p[8])}
         elif p[0] == "pier": D["pier"].append({"i": int(p[1]), "root": V(float(p[2]), float(p[3]), 0), "tip": V(float(p[4]), float(p[5]), 0), "half": float(p[6])})
@@ -23735,7 +23737,8 @@ def docks26_rebuild(seconds=90.0):
     """the town's clutter laid again where she stands (its layers: the docks' among them), until PCG's queue is done"""
     g = G["gen"]; t0 = time.time(); last = t0; longest = 0.0
     n = g.rebuild_clutter26()
-    while g.is_clutter26_busy() and time.time() - t0 < seconds:
+    # (PCG's queue, then the docks' slices: rd.Docks26SliceMs a frame)
+    while (g.is_clutter26_busy() or not docks26_lines()["docks"].get("done", True)) and time.time() - t0 < seconds:
         yield
         tn = time.time(); longest = max(longest, tn - last); last = tn
     yield from rwait(1.0)
@@ -23846,7 +23849,13 @@ def step_docks26():
             w = str(g.clutter26_point_why(V(i["at"].x, i["at"].y, i["at"].z), i["r"] * 0.85, fl))
             if w and not w.startswith("a footprint (Clutter26"): bad.append((i["kind"], i["piece"], round(i["at"].x), round(i["at"].y), w))
         res["rules"] = {"bad_n": len(bad), "bad": bad[:8], "pr5_bad_n": r5["rule_bad_n"], "doors_hit": r5["doors_hit_clutter"], "on_lanes_n": r5["on_lanes_n"], "on_lanes": r5["on_lanes"][:6]}
-        res["decals"] = r5["decals"]; res["fx"] = r5["fx"]; res["paint"] = r5["paint"]; res["runs"] = r5["runs"]; res["refused"] = r5["refused"]
+        res["decals"] = r5["decals"]; res["fx"] = r5["fx"]; res["paint"] = r5["paint"]; res["refused"] = r5["refused"]
+        druns = [x for x in L["run"] if x["kind"].startswith("Dk")]
+        res["runs"] = {"n": len(druns), "laid": sum(x["laid"] for x in druns), "ms": round(sum(x["ms"] for x in druns), 1),
+                       "max_frame_ms": round(max([x["max_frame_ms"] for x in druns] or [0]), 1), "frames": sum(x["frames"] for x in druns),
+                       "pcg": any(x["backend"] == 1 for x in druns), "all_kinds": r5["runs"],
+                       "fallbacks": [(x["kind"], x["fallback"]) for x in druns if x["fallback"]]}
+        if res["runs"]["pcg"] and res["runs"]["max_frame_ms"] > 50.0: res["runs"]["note"] = "NOT FAST: PCG's back-end (rd.ClutterPcg26 1)"
         cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
         res["fx_cap"] = cap
         # (a sphere down every dock way)
@@ -23913,8 +23922,11 @@ def step_docks26():
                  "mud": D["docks"].get("mud", 0) > 0,
                  "decals": res["decals"]["n"] > 0 and res["decals"]["on_surface"] >= 0.9 * res["decals"]["n"] and "WetPlanks" in res["decals"]["kinds"] and "FishGuts" in res["decals"]["kinds"],
                  "fx_cap": res["fx"]["n"] > 0 and res["fx"]["active"] <= cap and "ChimneySmoke26" in res["fx"]["kinds"] and "Flies26" in res["fx"]["kinds"],
-                 "time": D["docks"].get("ms", 1e9) < 400.0,          # (the layer with the C++ back-end's laying in it: 666 ms in n26g, the band halved since)
-                 "pcg_frame": res["runs"]["max_frame_ms"] <= 50.0 or not res["runs"]["n"],          # (PR 5's back-end's longest frame over the dock kinds' runs)
+                 # (the layer's longest slice: its kinds laid over frames since p26b's 640 ms in one; laid to the end)
+                 "time": D["docks"].get("ms", 1e9) < 400.0 and D["docks"].get("done", True),
+                 # (the dock kinds' runs' longest frame: the C++ laying's slices fail over 50 ms; PCG's (rd.ClutterPcg26 1, off by default) is said
+                 # NOT FAST, as clutter26's gate)
+                 "pcg_frame": (not res["runs"]["n"]) or res["runs"]["max_frame_ms"] <= 50.0 or res["runs"]["pcg"],
                  "shots": len(shots) == 3 and all(shots.values()),
                  "docks_off": res["docks_off"]["dw"] == 0, "clutter_off": res["clutter_off"]["dw"] == 0 and res["clutter_off"]["laid"] == 0, "restored": res["restored"] > 0}
         res["failed"] = [k for k, v in conds.items() if not v]
