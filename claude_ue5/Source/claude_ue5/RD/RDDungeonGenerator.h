@@ -6036,7 +6036,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> ClutterMats26;
 	/** 975 ground's copy of the town ground's material with its B channel the mud and wetness: put on the town ground once the clutter paints it */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TObjectPtr<UMaterialInterface> TownGroundMat26 = nullptr;
-	UPROPERTY(Transient) TObjectPtr<ARDClutter26> Clutter26;
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List26", meta = (AllowPrivateAccess = "true")) TObjectPtr<ARDClutter26> Clutter26;
 	UPROPERTY(Transient) TObjectPtr<ARDPileSettle26> PileSettle26;
 	void TickClutter26(float Dt);
 	/** tests: the kinds named (comma separated; "" the sample kinds) laid by a back-end (-1 rd.ClutterPcg26, 0 C++, 1 PCG), what was there taken
