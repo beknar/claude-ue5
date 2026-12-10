@@ -111,6 +111,7 @@ void ARDSection::Plan(FRandomStream& R)
 	const int32 B = Generator->BlockTiles, NB = N / B;
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset();
 	Fixtures.Reset(); SpecialChests.Reset();          // (the third list's: furnishing makes them again)
+	Fountain26.Reset(); TreasuryQuads26.Reset();          // (the list of 2026-12-09, PR 1: the same)
 	for (FPickup& Pk : Pickups) if (Pk.Mesh.IsValid()) Pk.Mesh->DestroyComponent();
 	Pickups.Reset();
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
@@ -1862,9 +1863,22 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 	case ERDRoomKind::Treasury:
 	{
 		FurnishWalls(R, Rm, { TEXT("Chest"), TEXT("Trunk"), TEXT("Chest") }, 160.f, 0.8f, true);
+		TreasuryQuads26.Add(RI, Quads.Num());
 		for (const FVector& Q : Quads)
 		{
-			Center(TEXT("Pedestal"), Q, 0.f);
+			const bool bPed26 = Center(TEXT("Pedestal"), Q, 0.f);
+			// (the list of 2026-12-09, PR 1 (RDList26a.cpp): "the treasury's lanterns floating in the air": the crystal and its light only on a
+			// pedestal laid, at its own top; the crystal's turn drawn all the same (rd.Treasury26 0: laid at the nominal height whatever, as before))
+			extern bool RDTreasury26On();
+			if (RDTreasury26On())
+			{
+				const float Turn26 = R.FRandRange(0, 360);
+				if (!bPed26) continue;
+				const float Top26 = PieceTop26(TEXT("Pedestal"), 100.f);
+				AddPieceAt(TEXT("Crystal"), Q + FVector(0, 0, Top26), Turn26, 1.f, true);
+				AddLight(Q + FVector(0, 0, Top26 + 80.f), FLinearColor(0.55f, 0.6f, 1.f), 45.f, 900.f, false, 0.05f);
+				continue;
+			}
 			const FRDPiece* Pd = this->Pc(TEXT("Pedestal"));
 			const float Hz = Pd ? Pd->Size.Z : 100.f;
 			AddPieceAt(TEXT("Crystal"), Q + FVector(0, 0, Hz), R.FRandRange(0, 360), 1.f, true);
@@ -1916,6 +1930,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FName Main = bShrine ? TEXT("ShrineStatue") : TEXT("Fountain");
 		TArray<FVector> Spots = Quads;
 		Spots.Sort([&Ctr](const FVector& A, const FVector& Bq) { return FVector::DistSquared(A, Ctr) < FVector::DistSquared(Bq, Ctr); });
+		bool bLaid26 = false; FVector At26 = FVector::ZeroVector;          // (the list of 2026-12-09, PR 1: where it stands)
 		for (const FVector& Q : Spots)
 		{
 			const float Yaw = ((Ctr - Q) * FVector(1, 1, 0)).Rotation().Yaw;
@@ -1933,8 +1948,12 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			const FLinearColor Glow = bShrine ? FLinearColor(0.75f, 0.7f, 1.f) : Rm.Kind == ERDRoomKind::HealFountain ? FLinearColor(1.f, 0.35f, 0.3f)
 				: Rm.Kind == ERDRoomKind::SpeedFountain ? FLinearColor(0.45f, 1.f, 0.4f) : FLinearColor(0.35f, 0.55f, 1.f);
 			AddLight(Q + FVector(0, 0, FMath::Min((Mp ? Mp->Size.Z : 120.f) + 120.f, RH - 60.f)), Glow, 90.f, 900.f, false, 0.05f);
+			bLaid26 = true; At26 = Q;
 			break;
 		}
+		// (the list of 2026-12-09, PR 1 (RDList26a.cpp): "the healing fountain is sometimes missing": a fountain no quadrant took stands on the
+		// room's nearest free spot, smaller if need be, or the room is given back its kind (rd.Fountain26 0: the room left without one, as before))
+		if (!bShrine && FountainAfterQuads26(R, RI, Main, At26, bLaid26)) return;
 		for (const FVector& Cn : { FVector(B.Min.X + 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Max.Y - 150, GetActorLocation().Z) })
 			if (LaneFree(Rm, Cn, 60.f)) Candles(Cn, 20.f);
 		for (int32 Side = 0; Side < 4; ++Side)
