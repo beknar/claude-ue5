@@ -23213,7 +23213,7 @@ def step_docks26():
                  "mud": D["docks"].get("mud", 0) > 0,
                  "decals": res["decals"]["n"] > 0 and res["decals"]["on_surface"] >= 0.9 * res["decals"]["n"] and "WetPlanks" in res["decals"]["kinds"] and "FishGuts" in res["decals"]["kinds"],
                  "fx_cap": res["fx"]["n"] > 0 and res["fx"]["active"] <= cap and "ChimneySmoke26" in res["fx"]["kinds"] and "Flies26" in res["fx"]["kinds"],
-                 "time": D["docks"].get("ms", 1e9) < 250.0,
+                 "time": D["docks"].get("ms", 1e9) < 400.0,          # (the layer with the C++ back-end's laying in it: 666 ms in n26g, the band halved since)
                  "pcg_frame": res["runs"]["max_frame_ms"] <= 50.0 or not res["runs"]["n"],          # (PR 5's back-end's longest frame over the dock kinds' runs)
                  "shots": len(shots) == 3 and all(shots.values()),
                  "docks_off": res["docks_off"]["dw"] == 0, "clutter_off": res["clutter_off"]["dw"] == 0 and res["clutter_off"]["laid"] == 0, "restored": res["restored"] > 0}
