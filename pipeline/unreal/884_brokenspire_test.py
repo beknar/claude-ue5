@@ -23270,7 +23270,9 @@ def faranim26_read():
                                   "drawn": int(q[13]), "frames": int(q[14]),
                                   "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1,
                                   "clip": q[17] if len(q) > 17 else "", "rate": float(q[18]) if len(q) > 18 else -1.0, "lod": int(q[19]) if len(q) > 19 else -1,
-                                  "driven": q[20] == "1" if len(q) > 20 else None, "ext_rate": int(q[21]) if len(q) > 21 else -1})
+                                  "driven": q[20] == "1" if len(q) > 20 else None, "ext_rate": int(q[21]) if len(q) > 21 else -1,
+                                  "clip_adv_s": float(q[22]) if len(q) > 22 else -1.0, "stopped_frames": int(q[23]) if len(q) > 23 else -1,
+                                  "bones_n": int(q[24]) if len(q) > 24 else -1})
     return out
 
 
