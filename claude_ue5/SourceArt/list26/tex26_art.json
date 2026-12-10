@@ -1,0 +1,17 @@
+{
+  "_doc": "The list of 2026-12-09, PR 5: the clutter's decal masks no pack has (975 decals' 'gen:<name>'), painted by FLUX on the LAN's InvokeAI through pipeline/blender_numpy/clutter26_tex.py (rdm4_ui_gen.py's queue), then made grey masks with soft edges into SourceArt/list26/tex26/<name>.png (not committed). Prompts in positive terms only (FLUX ignores 'no X').",
+  "invoke": {"host": "http://192.168.1.35:9090", "model": "FLUX.1 Krea dev (quantized)", "t5_encoder": "t5_bnb_int8_quantized_encoder", "clip_embed": "clip-vit-large-patch14", "vae": "FLUX.1-schnell_ae", "steps": 30, "guidance": 3.5, "board": "claude-ue5 clutter26", "seeds": 3},
+  "styles": {"mask": "top-down orthographic texture photograph, flat even lighting, high contrast grayscale, white shape on a pure black background"},
+  "style": "seamless edges fading to black, centered, square composition",
+  "backdrop": "pure black surroundings",
+  "elements": [
+    {"name": "wet_patch26", "kind": "mask", "size": [1024, 1024], "prompt": "a single irregular damp patch of wet ground seen from above, soft blotchy outline with darker wetter core and lighter splashes around the rim"},
+    {"name": "moss_patch26", "kind": "mask", "size": [1024, 1024], "prompt": "a single clump of moss growth seen flat, organic lumpy outline, dense in the middle and breaking into small speckles and tufts toward the edges"},
+    {"name": "wood_scuff26", "kind": "mask", "size": [1024, 1024], "prompt": "abstract white scratch marks on black, a loose oval cloud of thin random streaks, scuffs and tiny chips like rubbed paint, sparse and fine, thinning out toward the edges"}
+  ],
+  "post": {
+    "wet_patch26": {"blur": 6, "gamma": 0.9, "edge": 0.18},
+    "moss_patch26": {"blur": 2, "gamma": 1.0, "edge": 0.15},
+    "wood_scuff26": {"blur": 1, "gamma": 1.2, "edge": 0.2}
+  }
+}
