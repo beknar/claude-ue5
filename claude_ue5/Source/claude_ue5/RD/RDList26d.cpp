@@ -21,9 +21,16 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList26d, Log, All);
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDFarWalk26(TEXT("rd.FarWalk26"), 1, TEXT("A walking NPC keeps its animation in every band it is drawn in, past 45 m the nearest rd.FarWalkers26 skinned and the rest on screen held still (1), or the crowd's bands of list 24 (0: frozen bodies moved along their lines)"));
-	TAutoConsoleVariable<int32> CVarRDFarWalkers26(TEXT("rd.FarWalkers26"), 24, TEXT("How many walkers past 45 m on screen stay skinned and animated (the nearest first); the others hold still until they are among them"));
+	// (a26e: 24 skinned walkers past 45 m cost 9.5 ms of the editor's render at Brokenspire's far stand and 28 ms at Heaven's: 12)
+	TAutoConsoleVariable<int32> CVarRDFarWalkers26(TEXT("rd.FarWalkers26"), 12, TEXT("How many walkers past 45 m on screen stay skinned and animated (the nearest first, those animated already kept ahead by 10 m); the others hold still until they are among them"));
 	TAutoConsoleVariable<float> CVarRDFarWalkSig26(TEXT("rd.FarWalkSig26"), 0.1f, TEXT("The least budget significance of a walking NPC body (the distance's own, 0.02 at 80 m, below it)"));
 	TAutoConsoleVariable<float> CVarRDFarWalkRate26(TEXT("rd.FarWalkRate26"), 0.1f, TEXT("A far walker's animation interval (s) where the budget does not drive its body (rd.AnimBudget25 0)"));
+	TAutoConsoleVariable<float> CVarRDFarWalkGap26(TEXT("rd.FarWalkGap26"), 0.3f, TEXT("The longest a walker's animation may stand between updates (s): while the budget's slowest rate (a.Budget.MaxTickRate frames) is longer at the frame rate now, walking bodies are never skipped (0: the budget alone)"));
+
+	/** the frame time, smoothed, and whether the walkers are never skipped now (on past rd.FarWalkGap26, off below 0.8 of it) */
+	float GRDL26dDt = 1.f / 30.f;
+	uint64 GRDL26dDtFrame = 0;
+	bool GRDL26dGapNever = false;
 
 	int32 RDL26dCVarInt(const TCHAR* Name, int32 Def)
 	{
@@ -140,7 +147,12 @@ bool RDL26dWalking(const FRDCrowdMember24& M)
 	return (M.State == 0 && M.Line.Num() >= 2 && (M.FadeDir >= 0 || M.Kind != 0)) || M.State == 6;
 }
 
-bool RDL26dWalkerSig(const URDNpcMesh25* C, float& InOutSig)
+bool RDL26dMovedAside(const FRDCrowdMember24& M, float Now)
+{
+	return M.State != 0 && M.State != 6 && Now < M.AsideUntil;
+}
+
+bool RDL26dWalkerSig(const URDNpcMesh25* C, float& InOutSig, bool& bInOutNever)
 {
 	if (!C || !RDFarWalk26On()) return false;
 	bool bWalk = C->bWalk26;
@@ -158,6 +170,20 @@ bool RDL26dWalkerSig(const URDNpcMesh25* C, float& InOutSig)
 	}
 	if (!bWalk) return false;
 	InOutSig = FMath::Max(InOutSig, FMath::Clamp(CVarRDFarWalkSig26.GetValueOnGameThread(), 0.f, 1.f));
+	// (a26e: the force-interpolate flag is the allocator's "never throttle", and only its first a.Budget.MaxInterpolatedComponents (16) of
+	// those are interpolated; the rest of the far walkers, the least significant (the wanderers down the streets), fell to the throttled
+	// bucket, updated once in up to a.Budget.MaxTickRate (10) frames: at the editor's 6.6 frames a second, a second and a half with no new
+	// pose, and 15 of 19 gliders were wanderers. While that slowest rate is longer than rd.FarWalkGap26 at the frame rate now, a walking body
+	// is never skipped (its lowest level of detail, capped in number past 45 m); at 33 frames a second and more the budget decides)
+	if (const UWorld* W = C->GetWorld(); W && GFrameCounter != GRDL26dDtFrame)
+	{
+		GRDL26dDtFrame = GFrameCounter;
+		GRDL26dDt = FMath::Lerp(GRDL26dDt, FMath::Clamp(W->GetDeltaSeconds(), 0.001f, 1.f), 0.3f);
+		const float Gap = FMath::Max(CVarRDFarWalkGap26.GetValueOnGameThread(), 0.f);
+		const float Slowest = GRDL26dDt * (float)FMath::Max(RDL26dCVarInt(TEXT("a.Budget.MaxTickRate"), 10), 1);
+		GRDL26dGapNever = Gap > 0.f && (GRDL26dGapNever ? Slowest > Gap * 0.8f : Slowest > Gap);
+	}
+	if (GRDL26dGapNever) bInOutNever = true;
 	return true;
 }
 
@@ -169,8 +195,9 @@ bool ARDCrowd24::FarWalkHold26(FRDCrowdMember24& M)
 	if (M.FarRule26 != 0) return false;
 	// (it began walking since the last band pass)
 	if (M.Band < 2 || M.Band > 3) return false;
-	if (M.bInst) return true;                   // (a pre-posed copy waits for the band pass, a quarter second at most)
-	if (M.bHidden) return false;                // (not drawn: it walks on)
+	if (M.bHidden && !M.bInst) return false;    // (not drawn: it walks on)
+	// (past 45 m it waits for the band pass, a quarter second at most: the cap is the pass's (a26e: one animated here at once went past it))
+	if (M.Band == 3) return true;
 	M.FarRule26 = 1;
 	ApplyBand(M, M.Band);
 	if (M.Kind != 0) ShopBand24(M);
@@ -182,17 +209,22 @@ void ARDCrowd24::FarWalkPass26()
 	const bool bOn = RDFarWalk26On();
 	const int32 Cap = FMath::Max(CVarRDFarWalkers26.GetValueOnGameThread(), 0);
 	const bool bCullOn = RDL26dCVarInt(TEXT("rd.CrowdCull24"), 1) != 0;
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	TArray<uint8> Rules; Rules.SetNumZeroed(Members.Num());
 	TArray<TPair<float, int32>> Cand;
 	for (int32 I = 0; I < Members.Num(); ++I)
 	{
 		FRDCrowdMember24& M = Members[I];
-		const bool bWalk = bOn && M.Band <= 3 && RDL26dWalking(M);
+		// (a26e: one moved aside by a cart or a step aside while standing moves too: animated, never held (the cart moves it whatever its rule))
+		const bool bAside = RDL26dMovedAside(M, Now);
+		const bool bWalk = bOn && M.Band <= 3 && (RDL26dWalking(M) || bAside);
 		if (URDNpcMesh25* N = Cast<URDNpcMesh25>(M.Body.Get())) N->bWalk26 = bWalk;
 		if (!bWalk) continue;
-		if (M.Band <= 2 || M.Kind == 6) { Rules[I] = 1; continue; }
+		if (M.Band <= 2 || M.Kind == 6 || bAside) { Rules[I] = 1; continue; }
 		if (bCullOn && M.bBlocked) { Rules[I] = 3; continue; }          // (behind a building: not drawn)
-		Cand.Add(TPair<float, int32>((M.bOnScreen ? 0.f : 1.0e7f) + M.Dist, I));
+		// (a26e: kept ahead 10 m once animated: ranked by distance alone, walkers crossing each other's distance swapped between animated and
+		// held from pass to pass, and a body held part of a second and moved the rest read as a glider)
+		Cand.Add(TPair<float, int32>((M.bOnScreen ? 0.f : 1.0e7f) + M.Dist - (M.FarRule26 == 1 ? 1000.f : 0.f), I));
 	}
 	Cand.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
 	for (int32 K = 0; K < Cand.Num(); ++K)
@@ -311,10 +343,13 @@ TArray<FString> URDList26dLib::GetFarAnim26(ARDDungeonGenerator* Gen)
 
 FString URDList26dLib::GetFarWalk26(ARDDungeonGenerator* Gen)
 {
-	int32 Walking = 0, Anim = 0, Held = 0, Free = 0, B2 = 0, B3 = 0, B3Skin = 0, B3Inst = 0, Drawn = 0, Ticking = 0;
+	int32 Walking = 0, Anim = 0, Held = 0, Free = 0, B2 = 0, B3 = 0, B3Skin = 0, B3Inst = 0, Drawn = 0, Ticking = 0, B3Capped = 0;
 	if (const ARDCrowd24* Cw = Gen ? Gen->Crowd24.Get() : nullptr)
 		for (const FRDCrowdMember24& M : Cw->Members)
 		{
+			// (the capped kinds: band 3, animated, drawn; not a child at play nor one moved aside, which the cap leaves animated)
+			const float Now = Cw->GetWorld() ? Cw->GetWorld()->GetTimeSeconds() : 0.f;
+			if (M.Band == 3 && M.bFarAnimOn26 && !M.bHidden && M.Kind != 6 && !RDL26dMovedAside(M, Now) && RDL26dWalking(M)) ++B3Capped;
 			if (M.Body && !M.bHidden && M.Body->IsVisible()) ++Drawn;
 			if (M.Body && M.Body->IsComponentTickEnabled() && !M.Body->bPauseAnims) ++Ticking;
 			if (M.Band > 3 || !RDL26dWalking(M)) continue;
@@ -323,6 +358,6 @@ FString URDList26dLib::GetFarWalk26(ARDDungeonGenerator* Gen)
 			if (M.Band == 2) ++B2;
 			if (M.Band == 3) { ++B3; if (M.bInst) ++B3Inst; else if (!M.bHidden && M.bFarAnimOn26) ++B3Skin; }
 		}
-	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), CVarRDFarWalk26.GetValueOnGameThread(), CVarRDFarWalkers26.GetValueOnGameThread(),
-		Walking, Anim, Held, Free, B2, B3, B3Skin, B3Inst, Drawn, Ticking);
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), CVarRDFarWalk26.GetValueOnGameThread(), CVarRDFarWalkers26.GetValueOnGameThread(),
+		Walking, Anim, Held, Free, B2, B3, B3Skin, B3Inst, Drawn, Ticking, B3Capped, GRDL26dGapNever ? 1 : 0);
 }

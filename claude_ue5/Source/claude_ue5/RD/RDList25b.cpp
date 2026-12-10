@@ -433,11 +433,11 @@ void ARDDungeonGenerator::ApplyAnim25()
 		const bool bDriven = C->IsUsingExternalTickRateControl();
 		if (bDriven)
 		{
-			const bool bNever = E.Kind == ERDNpc25::Fig || D < Near;
 			float Sig = E.Kind == ERDNpc25::Fig ? 1.f : FMath::Clamp(1.f - D / Far, 0.02f, 1.f);
+			bool bNever = E.Kind == ERDNpc25::Fig || D < Near;
 			// (the list of 2026-12-09, PR 4 (RDList26d.cpp, rd.FarWalk26): a body that walks is floored at rd.FarWalkSig26 and its skipped frames
 			// interpolated, so a far walker's legs move every frame it is drawn)
-			const bool bInterp = E.Kind != ERDNpc25::Fig && RDL26dWalkerSig(C, Sig);
+			const bool bInterp = E.Kind != ERDNpc25::Fig && RDL26dWalkerSig(C, Sig, bNever);
 			if (bNever != E.bNever || FMath::Abs(Sig - E.Sig) > 0.02f || bInterp != E.bInterp26)
 			{
 				C->SetComponentSignificance(Sig, bNever, false, true, bInterp);
