@@ -88,6 +88,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			if (bOn && !Tl.bLamp) { L->MaxDrawDistance = 4500.f; L->MaxDistanceFadeRange = 1000.f; }
 			else { L->MaxDrawDistance = Tl.Draw0; L->MaxDistanceFadeRange = Tl.Fade0; }
 			if (!bOn && L->CastShadows != Tl.bShadows) L->SetCastShadows(Tl.bShadows);
+			RDTorchMega26(L, L->CastShadows);
 			L->MarkRenderStateDirty();
 		}
 		bTownLodApplied16 = bOn;
@@ -102,6 +103,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			// its S1 tag, gathered while taken or not)
 			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f) && !(RDForgeShadow25On() && L->ComponentHasTag(RDForgeTaken16));
 			if (bWant != L->CastShadows) L->SetCastShadows(bWant);
+			RDTorchMega26(L, bWant);          // (the list of 2026-12-09, PR 3: a casting torch out of MegaLights by rd.TorchMega26)
 			if (bWant) ++TownShadowing16;
 		}
 	// ---- the people and animals

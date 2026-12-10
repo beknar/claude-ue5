@@ -11,6 +11,9 @@
 //   - rd.TorchShadow26 (1): the town torches' lights cast shadows, by rd.TownLod's near rule (within 18 m of the camera, 20 m to let go;
 //     RDList16d.cpp); MegaLights draws them by its rays. 0: none, as before.
 //   - rd.TorchFlicker26 (0): a diagnosis: 1 holds the town torches' flicker (each at its base intensity).
+//   - rd.TorchMega26 (1): how a torch casting its shadow is drawn (round g26f's sparkle): 0 MegaLights' own shadow, as before, 1 out of
+//     MegaLights (the renderer's own light and shadow map), 2 MegaLights with virtual shadow maps; applied where rd.TownLod turns the
+//     torches' shadows on and off. A torch casting none stays in MegaLights.
 // A torch's light is known by its tag (RDTorch26, AddTorch) or, in a build saved before it, by its colour (1, 0.55, 0.24) and flicker (0.18).
 // The castle, the cathedral, the foundry, the spire, the research facility and Heaven's buildings are left alone: their walls are not the
 // shell's pieces, and Heaven's lamps are steady.
@@ -31,6 +34,8 @@ namespace
 		TEXT("The town torches' lights cast shadows within 18 m of the camera, by rd.TownLod's rule (1), or none as before (0)"));
 	TAutoConsoleVariable<int32> CVarRDTorchFlicker26(TEXT("rd.TorchFlicker26"), 0,
 		TEXT("A diagnosis: the town torches' flicker held, each at its base intensity (1), or flickering as before (0)"));
+	TAutoConsoleVariable<int32> CVarRDTorchMega26(TEXT("rd.TorchMega26"), 1,
+		TEXT("A town torch casting its shadow: through MegaLights with its default (ray-traced) shadows, as before (0); kept out of MegaLights, the renderer's own light and shadow map (1); through MegaLights with virtual shadow maps (2). A torch casting none stays in MegaLights"));
 	const FName RDL26cTorchTag(TEXT("RDTorch26"));
 	const FName RDL26cFlickerTag(TEXT("RDFlicker"));
 	const FName RDL26cForgeTag(TEXT("RDForge23"));
@@ -67,7 +72,7 @@ bool RDTorchFlickerHeld26(const UPointLightComponent* L)
 	return CVarRDTorchFlicker26.GetValueOnGameThread() != 0 && RDIsTorch26(L);
 }
 
-int32 RDTorchStamp26() { return CVarRDTorchShadow26.GetValueOnGameThread() != 0 ? 1 : 0; }
+int32 RDTorchStamp26() { return (CVarRDTorchShadow26.GetValueOnGameThread() != 0 ? 1 : 0) + 2 * FMath::Clamp(CVarRDTorchMega26.GetValueOnGameThread(), 0, 2); }
 
 void RDTorchGather26(UPointLightComponent* L, bool& bShadows)
 {
@@ -75,6 +80,25 @@ void RDTorchGather26(UPointLightComponent* L, bool& bShadows)
 	// (a torch is built without shadows: what it casts is this switch's alone; let go of a shadow the near rule had given it)
 	bShadows = RDTorchShadow26On();
 	if (!bShadows && L->CastShadows) L->SetCastShadows(false);
+	RDTorchMega26(L, L->CastShadows);
+}
+
+void RDTorchMega26(UPointLightComponent* L, bool bCasting)
+{
+	// (round g26f: the shadows cut the light through the thatch to a third and the slow pan's sparkle rose by a third (0.0045 to 0.006 at
+	// dusk, the flicker no part of it): MegaLights' shadow is ray-traced from a few samples a pixel and smoothed by TSR over the frames.
+	// rd.TorchMega26 takes a casting torch out of MegaLights (the renderer's own light and shadow map) or gives it virtual shadow maps; a
+	// torch casting none is no different in or out, and stays in (141 lights out of MegaLights would each cost a pass))
+	if (!L || !RDIsTorch26(L)) return;
+	const int32 Mega = FMath::Clamp(CVarRDTorchMega26.GetValueOnGameThread(), 0, 2);
+	const bool bAllow = !(bCasting && Mega == 1);
+	const EMegaLightsShadowMethod::Type Method = bCasting && Mega == 2 ? EMegaLightsShadowMethod::VirtualShadowMap : EMegaLightsShadowMethod::Default;
+	if ((L->bAllowMegaLights != 0) != bAllow || L->MegaLightsShadowMethod != Method)
+	{
+		L->bAllowMegaLights = bAllow ? 1 : 0;
+		L->MegaLightsShadowMethod = Method;
+		L->MarkRenderStateDirty();
+	}
 }
 
 // ------------------------------------------------------------------------------------------------ the walls measured
@@ -261,9 +285,9 @@ TArray<FString> ARDSection::GetTorches26() const
 		const int32 BI = WallBldAt26(P, 120.f);
 		int32 Side = -1; float D = 0.f, In = 0.f, Ou = 0.f;
 		const bool bWall = BI >= 0 && WallAt26(BI, P, Side, D, In, Ou);
-		Out.Add(FString::Printf(TEXT("%.1f|%.1f|%.1f|%d|%d|%.1f|%.1f|%.1f|%d|%d|%.1f|%d|%d"), P.X, P.Y, P.Z, BI, BI >= 0 ? (int32)TownBlds[BI].Style : -1,
+		Out.Add(FString::Printf(TEXT("%.1f|%.1f|%.1f|%d|%d|%.1f|%.1f|%.1f|%d|%d|%.1f|%d|%d|%d|%d"), P.X, P.Y, P.Z, BI, BI >= 0 ? (int32)TownBlds[BI].Style : -1,
 			bWall ? D : 999.f, In, Ou, bWall && D > -Ou && D < In ? 1 : 0, L->CastShadows ? 1 : 0, L->Intensity, L->IsVisible() ? 1 : 0,
-			L->ComponentHasTag(RDL26cTorchTag) ? 1 : 0));
+			L->ComponentHasTag(RDL26cTorchTag) ? 1 : 0, L->bAllowMegaLights ? 1 : 0, (int32)L->MegaLightsShadowMethod));
 	}
 	return Out;
 }
@@ -282,8 +306,8 @@ FString ARDSection::GetThatch26() const
 		if (RDIsTorch26(L)) { ++Torches; if (bIn) ++TorchIn; }
 		else if (bIn) ++OtherIn;
 	}
-	return FString::Printf(TEXT("thatch26|%d|%d|%d|%d|%.1f|%d|%.1f|%d|%d|%d"), CVarRDTorchOut26.GetValueOnGameThread(), CVarRDTorchShadow26.GetValueOnGameThread(),
-		CVarRDTorchFlicker26.GetValueOnGameThread(), TorchPushed26, TorchPushMax26, LightPushed26, LightPushMax26, Torches, TorchIn, OtherIn);
+	return FString::Printf(TEXT("thatch26|%d|%d|%d|%d|%.1f|%d|%.1f|%d|%d|%d|%d"), CVarRDTorchOut26.GetValueOnGameThread(), CVarRDTorchShadow26.GetValueOnGameThread(),
+		CVarRDTorchFlicker26.GetValueOnGameThread(), TorchPushed26, TorchPushMax26, LightPushed26, LightPushMax26, Torches, TorchIn, OtherIn, CVarRDTorchMega26.GetValueOnGameThread());
 }
 
 // ------------------------------------------------------------------------------------------------ a test's building lit or dark

@@ -22835,7 +22835,7 @@ def torches26(bi=None):
         p = str(l).split("|")
         t = {"at": [round(float(p[0])), round(float(p[1])), round(float(p[2]))], "bld": int(p[3]), "style": int(p[4]), "depth": float(p[5]),
              "wall_in": float(p[6]), "wall_out": float(p[7]), "in_wall": p[8] == "1", "casting": p[9] == "1", "cd": float(p[10]), "visible": p[11] == "1",
-             "tagged": p[12] == "1"}
+             "tagged": p[12] == "1", "mega": int(p[13]) if len(p) > 13 else None, "mega_method": int(p[14]) if len(p) > 14 else None}
         if bi is None or t["bld"] == bi: out.append(t)
     return out
 
@@ -22870,14 +22870,23 @@ def step_thatch26():
     cost: frame rates at the stand with rd.TorchShadow26 1, 0, 1 (the people shown, the lit rule as it is). The fault is judged at the hour
     where old's leak is largest: shown when over 1 grey level, else NOT SHOWN, and the step fails then (the user saw it). failed also when
     the defaults' configuration does not cut, at that hour, the leak (to half of old's or less, its worst under old's best) and the sparkle
-    (under 0.8 of old's)"""
+    (under 0.8 of old's).
+    Round g26f: the defaults cut the leak to a third and the sparkle rose by a third (0.0045 to 0.006 at dusk) with the shadows; the flicker
+    was no part of it (old_steady 1.0 of old). The suspects taken away in turn, in one session: each configuration's slow pan read again with
+    the building's lights dark (sparkle_dark: what the thatch sparkles with no torch at all; the torch's own part is lit less dark), the
+    casting torch's shadow by MegaLights' ray tracing as before ("shadow_rt", "both_rt": rd.TorchMega26 0), out of MegaLights ("shadow",
+    "both": 1, the default) and by virtual shadow maps ("both_vsm": 2), and old's and the defaults' pans again with TSR off
+    (r.AntiAliasingMethod 0, sparkle_notsr). The sparkle is the torch's when old's lit pans sparkle over 1.2 times its dark ones; else the
+    sparkle's fault is NOT SHOWN and the step still fails on it"""
     g = G["gen"]; res = {"configs": {}, "builds": {}, "screen": []}; quiet(True); h0 = g.get_town_hour()
     def cvi(n):
         try: return unreal.SystemLibrary.get_console_variable_int_value(n)
         except Exception: return None
-    d_out, d_shadow, d_flicker = cvi("rd.TorchOut26"), cvi("rd.TorchShadow26"), cvi("rd.TorchFlicker26")
-    res["defaults"] = {"rd.TorchOut26": d_out, "rd.TorchShadow26": d_shadow, "rd.TorchFlicker26": d_flicker}
-    eye0, hide0, st0 = cvi("r.EyeAdaptationQuality"), cvi("rd.Hide25"), cvi("rd.Structures17")
+    d_out, d_shadow, d_flicker, d_mega = cvi("rd.TorchOut26"), cvi("rd.TorchShadow26"), cvi("rd.TorchFlicker26"), cvi("rd.TorchMega26")
+    res["defaults"] = {"rd.TorchOut26": d_out, "rd.TorchShadow26": d_shadow, "rd.TorchFlicker26": d_flicker, "rd.TorchMega26": d_mega}
+    eye0, hide0, st0, aa0 = cvi("r.EyeAdaptationQuality"), cvi("rd.Hide25"), cvi("rd.Structures17"), cvi("r.AntiAliasingMethod")
+    dname = ("old" if d_out == 0 else "out") if not d_shadow else \
+        {(0, 0): "shadow_rt", (0, 1): "shadow", (0, 2): "shadow_vsm", (1, 0): "both_rt", (1, 1): "both", (1, 2): "both_vsm"}.get((1 if d_out else 0, d_mega if d_mega in (0, 1, 2) else 1), "both")
     HOURS = (("night", 22.0), ("dusk", 19.5))
     view = {}
     def hud_shown(on):
@@ -22986,16 +22995,28 @@ def step_thatch26():
         r["leak"] = round(a["luma"] - d_["luma"], 3) if a.get("luma") is not None and d_.get("luma") is not None else None
         r["leak_wall"] = round(aw["luma"] - dw["luma"], 3) if aw.get("luma") is not None and dw.get("luma") is not None else None
         return r, fails
-    def measure(name, rep):
-        """one configuration: the leak and the slow pan's sparkle on the wall, lit"""
+    def measure(name, rep, notsr=False):
+        """one configuration: the leak and the slow pan's sparkle on the wall, lit and dark (and with TSR off when notsr)"""
         v = view; b = v["b"]
         yield from rwait(1.5)
         r, fails = yield from leak_of(f"{name}_{rep}", b, v)
         r["rep"] = rep
-        yield from lit(b["i"], 1)
-        c = yield from pan23(f"thatch26_{name}_{rep}_pan", v["cam"], v["yaw"], 0.0, roi=v["wroi"], frames=30, warm=15, rate=2.0, save=(rep == 0))
-        if "fail" in c: fails.append(c["fail"])
+        def slow(tag, mode):
+            yield from lit(b["i"], mode)
+            c = yield from pan23(f"thatch26_{name}_{rep}_{tag}", v["cam"], v["yaw"], 0.0, roi=v["wroi"], frames=30, warm=15, rate=2.0, save=(rep == 0 and mode == 1))
+            if "fail" in c: fails.append(c["fail"])
+            return c
+        c = yield from slow("pan", 1)
         r["sparkle_hf"] = c.get("sparkle_hf"); r["blink"] = c.get("blink"); r["pan_luma"] = c.get("luma"); r["fps"] = c.get("fps")
+        cd = yield from slow("dpan", 0)
+        r["sparkle_dark"] = cd.get("sparkle_hf"); r["pan_luma_dark"] = cd.get("luma")
+        if notsr:
+            cv25("r.AntiAliasingMethod 0")
+            try:
+                c0 = yield from slow("pan_notsr", 1); r["sparkle_notsr"] = c0.get("sparkle_hf")
+                c1 = yield from slow("dpan_notsr", 0); r["sparkle_dark_notsr"] = c1.get("sparkle_hf")
+            finally:
+                cv25(f"r.AntiAliasingMethod {aa0 if aa0 is not None else 4}")
         r["fails"] = fails
         r["torch"] = torches26(b["i"])
         r["lod"] = str(G["gen"].get_town_lod16())
@@ -23006,7 +23027,9 @@ def step_thatch26():
         m = sum(xs) / len(xs) if xs else 0.0
         lod = str(g_.get_town_lod16()).split("|")
         return {"fps": round(m, 2), "ms": round(1000.0 / m, 2) if m > 0 else None, "shadowing": int(lod[3]) if len(lod) > 3 else None}
-    BUILDS = ((0, (("old", 0, 0), ("shadow", 1, 0), ("old_steady", 0, 1))), (1, (("out", 0, 0), ("both", 1, 0), ("both_steady", 1, 1))))
+    # (name, rd.TorchShadow26, rd.TorchFlicker26, rd.TorchMega26)
+    BUILDS = ((0, (("old", 0, 0, 0), ("shadow_rt", 1, 0, 0), ("shadow", 1, 0, 1), ("old_steady", 0, 1, 0))),
+              (1, (("out", 0, 0, 0), ("both_rt", 1, 0, 0), ("both", 1, 0, 1), ("both_vsm", 1, 0, 2), ("both_steady", 1, 1, 1))))
     try:
         yield from in_brokenspire25(res); g = G["gen"]
         cv25("rd.Structures17 0"); cv25("r.EyeAdaptationQuality 0"); cv25("rd.Hide25 7")
@@ -23022,7 +23045,7 @@ def step_thatch26():
                 # (the stands screened with the old rule at night: the one whose outer face the torches' light reaches most is kept)
                 cands = candidates()
                 if not cands: res["view"] = "none found"; break
-                cv25("rd.TorchShadow26 0"); cv25("rd.TorchFlicker26 0"); yield from rwait(1.5)
+                cv25("rd.TorchShadow26 0"); cv25("rd.TorchFlicker26 0"); cv25("rd.TorchMega26 0"); yield from rwait(1.5)
                 best = None
                 for b, v in cands:
                     r, fails = yield from leak_of(f"screen_{b['i']}", b, v)
@@ -23045,20 +23068,21 @@ def step_thatch26():
             for hn, h in HOURS:
                 yield from at_hour(h); hide()
                 for rep in range(2):
-                    for name, sh, fl in confs:
-                        cv25(f"rd.TorchShadow26 {sh}"); cv25(f"rd.TorchFlicker26 {fl}")
-                        r = yield from measure(f"{name}_{hn}", rep)
+                    for name, sh, fl, mg in confs:
+                        cv25(f"rd.TorchShadow26 {sh}"); cv25(f"rd.TorchFlicker26 {fl}"); cv25(f"rd.TorchMega26 {mg}")
+                        r = yield from measure(f"{name}_{hn}", rep, notsr=(name in ("old", dname)))
                         res["configs"].setdefault(f"{name}@{hn}", []).append(r)
-            cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}")
+            cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}"); cv25(f"rd.TorchMega26 {d_mega}")
         # ---- the cost: frame rates where she stands, the shadows by the switch (with, without, with again), the people shown, the lit rule's
         if view and "view_lost" not in res:
             yield from at_hour(22.0)
             G["gen"].set_thatch_lit26(-1, -1); cv25(f"rd.Hide25 {hide0 or 0}")
             put(V(view["cam"].x, view["cam"].y, 0), yaw=view["yaw"], z=view["cam"].z - 170.0); stop21(); hide()
             cost = {}
-            for k, v in (("with", 1), ("without", 0), ("with_again", 1)):
-                cv25(f"rd.TorchShadow26 {v}")
+            for k, v, mg in (("with", 1, d_mega), ("without", 0, d_mega), ("with_again", 1, d_mega), ("with_rt", 1, 0)):
+                cv25(f"rd.TorchShadow26 {v}"); cv25(f"rd.TorchMega26 {mg}")
                 cost[k] = yield from fps26()
+            cv25(f"rd.TorchMega26 {d_mega}")
             res["cost"] = cost
             w = [cost[k]["ms"] for k in ("with", "with_again") if cost[k].get("ms")]
             if w and cost["without"].get("ms"): res["cost"]["ms_a_frame_more"] = round(sum(w) / len(w) - cost["without"]["ms"], 2)
@@ -23070,7 +23094,8 @@ def step_thatch26():
         except Exception: pass
         try: G["gen"].set_thatch_lit26(-1, -1)
         except Exception: pass
-        cv25(f"rd.TorchOut26 {d_out}"); cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}")
+        cv25(f"rd.TorchOut26 {d_out}"); cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}"); cv25(f"rd.TorchMega26 {d_mega}")
+        cv25(f"r.AntiAliasingMethod {aa0 if aa0 is not None else 4}")
         cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
         if st0 is not None: cv25(f"rd.Structures17 {st0}")
         cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
@@ -23083,9 +23108,12 @@ def step_thatch26():
     def mean(xs): return round(sum(xs) / len(xs), 4) if xs else None
     summ = {n: {"leak": mean(vals(n, "leak")), "leak_span": [min(vals(n, "leak")), max(vals(n, "leak"))] if vals(n, "leak") else None,
                 "leak_wall": mean(vals(n, "leak_wall")), "sparkle_hf": mean(vals(n, "sparkle_hf")), "lit": mean(vals(n, "lit")),
-                "blink": mean(vals(n, "blink"))} for n in C}
+                "blink": mean(vals(n, "blink")), "sparkle_dark": mean(vals(n, "sparkle_dark")),
+                "sparkle_span": [min(vals(n, "sparkle_hf")), max(vals(n, "sparkle_hf"))] if vals(n, "sparkle_hf") else None,
+                "sparkle_notsr": mean(vals(n, "sparkle_notsr")), "sparkle_dark_notsr": mean(vals(n, "sparkle_dark_notsr"))} for n in C}
+    for n, x in summ.items():
+        x["torch_sparkle"] = round(x["sparkle_hf"] - x["sparkle_dark"], 5) if x["sparkle_hf"] is not None and x["sparkle_dark"] is not None else None
     res["summary"] = summ
-    dname = {(0, 0): "old", (0, 1): "shadow", (1, 0): "out", (1, 1): "both"}.get((d_out, d_shadow), "both")
     res["default_config"] = dname
     # (the hour where the old rule's light shows most on the outer face: the fault is judged there)
     olds = [(summ[f"old@{hn}"]["leak"], hn) for hn, _ in HOURS if f"old@{hn}" in summ and summ[f"old@{hn}"]["leak"] is not None]
@@ -23100,8 +23128,19 @@ def step_thatch26():
         lk = (x["leak"] <= 0.5 * o["leak"] and x["leak_span"][1] < o["leak_span"][0]) if o["leak"] > 1.0 else None
         sp = (x["sparkle_hf"] < 0.8 * o["sparkle_hf"]) if (x.get("sparkle_hf") is not None and o.get("sparkle_hf")) else None
         return {"leak": lk, "sparkle": sp}
-    res["cuts"] = {f"{n}@{hn}": cuts(n, hn) for hn, _ in HOURS for n in ("shadow", "out", "both", "old_steady", "both_steady") if f"{n}@{hn}" in summ}
-    helps = [n for n in ("out", "shadow", "both") if hour_ and res["cuts"].get(f"{n}@{hour_}", {}).get("leak") and res["cuts"].get(f"{n}@{hour_}", {}).get("sparkle")]
+    NAMES = ("shadow_rt", "shadow", "out", "both_rt", "both", "both_vsm", "old_steady", "both_steady")
+    res["cuts"] = {f"{n}@{hn}": cuts(n, hn) for hn, _ in HOURS for n in NAMES if f"{n}@{hn}" in summ}
+    # (the sparkle is the torch's when old's lit pans sparkle over 1.2 times its dark ones (the building's lights off), their spans apart)
+    oS = summ.get(f"old@{hour_}", {}) if hour_ else {}
+    oc = C.get(f"old@{hour_}", []) if hour_ else []
+    lit_s = [r["sparkle_hf"] for r in oc if r.get("sparkle_hf") is not None]; dark_s = [r["sparkle_dark"] for r in oc if r.get("sparkle_dark") is not None]
+    sp_shown = bool(lit_s and dark_s and oS.get("sparkle_hf") and oS.get("sparkle_dark") and oS["sparkle_hf"] > 1.2 * oS["sparkle_dark"] and min(lit_s) > max(dark_s))
+    res["sparkle_fault"] = True if sp_shown else ("NOT SHOWN: old's lit pans sparkled %s against %s with the building's lights dark: the thatch's sparkle there is "
+                                                   "not the torch's" % (oS.get("sparkle_hf"), oS.get("sparkle_dark")))
+    if hour_ and oS.get("sparkle_notsr") is not None:
+        res["tsr_share"] = {"old_lit": [oS.get("sparkle_hf"), oS.get("sparkle_notsr")], "old_dark": [oS.get("sparkle_dark"), oS.get("sparkle_dark_notsr")],
+                            dname + "_lit": [summ.get(f"{dname}@{hour_}", {}).get("sparkle_hf"), summ.get(f"{dname}@{hour_}", {}).get("sparkle_notsr")]}
+    helps = [n for n in NAMES[:6] if hour_ and res["cuts"].get(f"{n}@{hour_}", {}).get("leak") and res["cuts"].get(f"{n}@{hour_}", {}).get("sparkle")]
     res["helps"] = helps or "NOT SHOWN: no candidate cut both the leak and the sparkle"
     if hour_ and summ.get(f"old_steady@{hour_}", {}).get("sparkle_hf") is not None and summ.get(f"old@{hour_}", {}).get("sparkle_hf"):
         res["flicker_share"] = round(summ[f"old_steady@{hour_}"]["sparkle_hf"] / summ[f"old@{hour_}"]["sparkle_hf"], 3)
@@ -23109,17 +23148,21 @@ def step_thatch26():
     res["in_wall_old_rule"] = b0.get("in_wall")          # (round a26d: 0 of 154 torch lights in a wall's box with rd.TorchOut26 0)
     def casting(prefix):
         return [any(t["casting"] for t in r.get("torch", [])) for k, rs in C.items() if k.split("@")[0] == prefix for r in rs]
+    def mega_ok(prefix, allowed, method):
+        ts = [t for k, rs in C.items() if k.split("@")[0] == prefix for r in rs for t in r.get("torch", []) if t["casting"]]
+        return bool(ts) and all(t.get("mega") == allowed and t.get("mega_method") == method for t in ts)
     dc = cuts(dname, hour_) if (dname != "old" and hour_) else {"leak": False, "sparkle": False}
     conds = {"no_error": "error" not in res and "view_lost" not in res,
              "thatch_view": isinstance(res.get("view"), dict),
              "built": all(res["builds"].get(k, {}).get("ok") for k in ("0", "1")),
              "pans_read": bool(C) and not any(r.get("fails") for rs in C.values() for r in rs),
-             "none_in_wall_out1": b1.get("in_wall") == 0 and str(b1.get("thatch26", "")).split("|")[-1:] == ["0"],
-             "torch_casts_shadow1": bool(casting("shadow")) and all(casting("shadow")) and all(casting("both")),
+             "none_in_wall_out1": b1.get("in_wall") == 0 and str(b1.get("thatch26", "")).split("|")[10:11] == ["0"],
+             "torch_casts_shadow1": all(bool(casting(n)) and all(casting(n)) for n in ("shadow_rt", "shadow", "both_rt", "both", "both_vsm")),
+             "mega_applied": mega_ok("both_rt", 1, 0) and mega_ok("both", 0, 0) and mega_ok("both_vsm", 1, 2),
              "torch_no_shadow0": bool(casting("old")) and not any(casting("old")) and not any(casting("out")),
              "fault_shown": shown,
              "default_cuts_leak": bool(dc.get("leak")),
-             "default_cuts_sparkle": bool(dc.get("sparkle"))}
+             "default_cuts_sparkle": sp_shown and bool(dc.get("sparkle"))}
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("thatch26", not res["failed"], **res)
 
