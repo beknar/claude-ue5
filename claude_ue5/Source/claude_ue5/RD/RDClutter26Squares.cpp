@@ -37,14 +37,19 @@ namespace
 	const TCHAR* const RDCl26vTrades[12] = { TEXT("weaponsmith"), TEXT("armourer"), TEXT("shieldmaker"), TEXT("jeweller"), TEXT("potions"), TEXT("food"),
 		TEXT("scribe"), TEXT("bookseller"), TEXT("herbalist"), TEXT("tinker"), TEXT("chandler"), TEXT("enchanter") };
 	// (the stand's frame: its counter +X, its keeper at -200; RDClutter26.cpp's Why refuses X in [-310, 400], |Y| <= 170 (with the radius))
-	const float RDCl26vBehindX = -310.f, RDCl26vSideY = 170.f;
-	const float RDCl26vBehindY[5] = { 0.f, -75.f, 75.f, -150.f, 150.f };
-	const float RDCl26vSideX[3] = { -175.f, -260.f, -90.f };
+	// (n26b: five behind and six beside were too few: behind an inner row's stand lies the outer row's buyers' ground, so its corners and a
+	// second ring aside are asked too)
+	const float RDCl26vBehindX = -310.f, RDCl26vSideY = 170.f, RDCl26vSideY2 = 300.f;
+	const float RDCl26vBehindY[9] = { 0.f, -75.f, 75.f, -150.f, 150.f, -240.f, 240.f, -330.f, 330.f };
+	const float RDCl26vSideX[4] = { -175.f, -260.f, -90.f, -345.f };
+	const float RDCl26vSideX2[2] = { -130.f, -260.f };
 	// (the queue's ground of every stand: ShopSlots24's front lines (205 to 360 out, offsets to -180, bent to -65 degrees, three places 80 cm
 	// apart) and its side lines (0 to 180 out, 240 to 320 aside, bent to 90 degrees): all at X >= -26 and |Y| <= 506 with a place's radius)
 	const float RDCl26vQueueBack = -50.f, RDCl26vQueueFront = 620.f, RDCl26vQueueSide = 520.f;
 	// (the buyers' ground before a counter: to 420 cm out, the counter's width and 40 cm each side (884 vendors26's front box))
 	const float RDCl26vFrontX = 420.f, RDCl26vFrontY = 210.f;
+	// (a stand with fewer laid than this after the first pass gets the second)
+	const int32 RDCl26vBare = 3;
 	const float RDCl26vWayKeep = 60.f, RDCl26vSlotKeep = 66.f, RDCl26vMainKeep = 300.f, RDCl26vRingKeep = 360.f;
 
 	inline float RDCl26vU(uint32 H) { return (float)((H * 2654435761u) >> 8) / 16777216.f; }
@@ -104,6 +109,24 @@ namespace
 
 	void RDCl26vRefuse(const FString& W) { GRDCl26v.Why.FindOrAdd(W.Left(48))++; }
 
+	/** the pile ARDClutter26::LayKind lays at a place of this hash instead of a piece, or none (its draw, copied: KindHash, RDCl26U, RDCl26H) */
+	const FRDClutterPile26* RDCl26vPileAt(const ARDDungeonGenerator& G, const ARDClutter26& C, const FRDClutterKind26& K, uint32 Hash)
+	{
+		if (K.PileChance <= 0.f || K.Piles.Num() == 0) return nullptr;
+		auto U = [](uint32 H) { return (float)((H * 2654435761u) >> 8) / 16777216.f; };
+		auto Hc = [](uint32 A, uint32 B) { return HashCombine(A, B * 0x9E3779B9u + 0x26u); };
+		const uint32 Kh = HashCombine(C.TownSeed ^ 0x26C1u, GetTypeHash(K.Name));
+		if (U(Hc(Kh ^ 0x9113u, Hash)) >= K.PileChance) return nullptr;
+		TArray<const FRDClutterPile26*> Can;
+		for (const FRDClutterPile26& Pd : G.ClutterPiles26)
+			for (const FName& Want : K.Piles)
+			{
+				const FString Ws = Want.ToString();
+				if (Ws.EndsWith(TEXT("*")) ? Pd.Id.ToString().StartsWith(Ws.LeftChop(1)) : Pd.Id == Want) { Can.Add(&Pd); break; }
+			}
+		return Can.Num() > 0 ? Can[Hc(Kh ^ 0x1D3u, Hash) % (uint32)Can.Num()] : nullptr;
+	}
+
 	/** the layer's own keep-outs for a place of radius R ("" it may go there) */
 	FString RDCl26vKeepOut(const ARDClutter26& C, const ARDSection& S, const ARDDungeonGenerator& G, const FVector& P, float R, bool bFlat)
 	{
@@ -116,7 +139,7 @@ namespace
 		{
 			if (Sp.Kind != TS_Stall || FVector::Dist2D(Sp.At, P) > 1400.f) continue;
 			const FVector2D D = (Q - FVector2D(Sp.At.X, Sp.At.Y)).GetRotated(-Sp.Yaw);
-			if (D.X + R > RDCl26vQueueBack && D.X - R < RDCl26vFrontX && FMath::Abs(D.Y) - R < RDCl26vFrontY) return TEXT("a stand's front");
+			if (D.X + R > 0.f && D.X - R < RDCl26vFrontX && FMath::Abs(D.Y) - R < RDCl26vFrontY) return TEXT("a stand's front");          // (from the counter's face, as 884's box: from -50 it refused the stand's own beside places at -90)
 			if (!bSlots && D.X + R > RDCl26vQueueBack && D.X - R < RDCl26vQueueFront && FMath::Abs(D.Y) - R < RDCl26vQueueSide) return TEXT("a stand's queue ground (no crowd yet)");
 		}
 		// (the crowd's queue places now, the main road's cart way)
@@ -137,7 +160,7 @@ namespace
 			for (int32 I = 0; I + 1 < W.Num(); ++I)
 				if (RDCl26vSegDist(Q, FVector2D(W[I].X, W[I].Y), FVector2D(W[I + 1].X, W[I + 1].Y)) < RDCl26vWayKeep + R) return TEXT("a shopper's way");
 		// (list 24's clutter: its rules and what it laid; the performers' rings)
-		const FString W24 = S.Clutter24Why(P, bFlat ? R * 0.3f : R, bFlat);
+		const FString W24 = S.Clutter24Why(P, bFlat ? R * 0.3f : R, bFlat, true);          // (a tile a stand blocks is no one's way: n26b refused 141 to 171 a city there)
 		if (!W24.IsEmpty()) return FString(TEXT("list 24: ")) + W24;
 		if (const ARDSquareLife24* L = G.SquareLife24)
 			for (const FRDClutter24& Cl : L->Laid)
@@ -237,14 +260,32 @@ namespace
 				C.PointAttrs(P); P.Hash = RDCl26vH(P.Hash, Sh); Behind.Add(P);
 			}
 			for (const float Sg : { -1.f, 1.f })
+			{
 				for (const float X : RDCl26vSideX)
 				{
 					FRDClutterPoint26 P; P.Zone = ERDClutterZone26::StallSurround; P.At = St.At + F * X + Side * (Sg * RDCl26vSideY); P.Out = Side * Sg;
 					C.PointAttrs(P); P.Hash = RDCl26vH(P.Hash, Sh ^ 0x51DEu); Beside.Add(P);
 				}
-			for (const FRDCl26vKind& Vk : Ks)
+				for (const float X : RDCl26vSideX2)
+				{
+					FRDClutterPoint26 P; P.Zone = ERDClutterZone26::StallSurround; P.At = St.At + F * X + Side * (Sg * RDCl26vSideY2); P.Out = Side * Sg;
+					C.PointAttrs(P); P.Hash = RDCl26vH(P.Hash, Sh ^ 0x52DEu); Beside.Add(P);
+				}
+			}
+			// (two passes: the kinds at their thresholds; then, for a stand still nearly bare (n26b: half the stands had none), every kind of
+			// its trade first and then the rest with any draw above 0, each up to its own number at the stand)
+			TMap<FName, int32> Got;
+			TMap<FName, TArray<FVector>> TakenBy;
+			TArray<const FRDCl26vKind*> Order2;
+			for (const FRDCl26vKind& Vk : Ks) if (!Vk.Trades.Contains(TEXT("*"))) Order2.Add(&Vk);
+			for (const FRDCl26vKind& Vk : Ks) if (Vk.Trades.Contains(TEXT("*"))) Order2.Add(&Vk);
+			for (int32 Pass = 0; Pass < 2; ++Pass)
+			for (int32 Ki = 0; Ki < (Pass == 0 ? Ks.Num() : Order2.Num()); ++Ki)
 			{
+				if (Pass == 1 && St.Laid >= RDCl26vBare) break;
+				const FRDCl26vKind& Vk = Pass == 0 ? Ks[Ki] : *Order2[Ki];
 				if (!Vk.Trades.Contains(TEXT("*")) && !Vk.Trades.Contains(St.Key)) continue;
+				if (Pass == 1 && Vk.At == 3) continue;
 				const FRDClutterKind26& K = Vk.Copy;
 				const uint32 Kh = RDCl26vH(HashCombine(C.TownSeed ^ 0x26E7u, GetTypeHash(K.Name)), Sh);
 				// (the front's wear: marks only, the ground's paint and a decal, never a piece; Heaven's kinds have none)
@@ -269,14 +310,14 @@ namespace
 					{
 						if (!C.PointFor(K, P, StallMask)) continue;
 						const float Score = C.PointDensity(K, P) * RDCl26vU(RDCl26vH(Kh, P.Hash));
-						if (Score >= K.Threshold && Score > 0.f) Cand.Add({ &P, Score, Sd });
+						if ((Pass == 1 || Score >= K.Threshold) && Score > 0.f) Cand.Add({ &P, Score, Sd });
 					}
 				};
 				if (Vk.At == 0 || Vk.At == 1) Gather(Behind, TEXT("behind"));
 				if (Vk.At == 0 || Vk.At == 2) Gather(Beside, TEXT("beside"));
 				Cand.Sort([](const FCand& A, const FCand& B) { return A.Score > B.Score; });
-				TArray<FVector> Taken;
-				int32 Made = 0;
+				TArray<FVector>& Taken = TakenBy.FindOrAdd(K.Name);          // (the first pass's places of the kind kept for the second's pruning)
+				int32& Made = Got.FindOrAdd(K.Name);
 				for (const FCand& Cd : Cand)
 				{
 					if (Made >= Vk.Per) break;
@@ -292,7 +333,10 @@ namespace
 					const float Sc = FMath::Lerp(K.Scale.X, K.Scale.Y, RDCl26vU(H ^ 0x51CAu));
 					Xf.SetRotation(FRotator(0.f, Yaw, 0.f).Quaternion()); Xf.SetScale3D(FVector(Sc));
 					const FVector At = Xf.GetLocation();
-					const float R = FMath::Max(K.Radius * Sc, Vk.PileR);
+					// (a pile only where LayKind's own draw lays one, with that pile's radius: n26b kept every place of a kind that may pile at
+					// its largest pile's radius (crates 261 cm), and the crates, sacks and fish were laid nowhere)
+					const FRDClutterPile26* Pile = RDCl26vPileAt(*G, C, K, P.Hash);
+					const float R = Pile ? Pile->Radius : K.Radius * Sc;
 					const FString Ko = RDCl26vKeepOut(C, *S, *G, At, R, K.bFlat);
 					if (!Ko.IsEmpty()) { RDCl26vRefuse(Ko); continue; }
 					FRDClutterLayIn26 L; L.Xf = Xf; L.Hash = P.Hash; L.DWater = P.DWater; L.Zone = ERDClutterZone26::StallSurround; L.Bld = -1;

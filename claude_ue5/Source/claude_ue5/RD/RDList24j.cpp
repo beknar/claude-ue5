@@ -121,13 +121,29 @@ void ARDSection::SquareWalls24(TArray<FVector>& At, TArray<FVector>& Out, TArray
 		}
 }
 
-FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat) const
+FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat, bool bStallTiles26) const
 {
 	const FIntPoint T = WorldToLocal(P);
 	if (!In(T) || Type.Num() != N * N) return TEXT("off the town");
 	const bool bInSquare = TownSquare.Contains(T);
 	if (!bInSquare && !FIntRect(TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(T)) return TEXT("off the square");
-	if (!IsWalkable(T)) return Blocked.IsValidIndex(Idx(T)) && Blocked[Idx(T)] ? TEXT("a blocked tile") : TEXT("no ground");
+	if (!IsWalkable(T))
+	{
+		const bool bBlk26 = Blocked.IsValidIndex(Idx(T)) && Blocked[Idx(T)];
+		// (list 26, PR 7: the tiles a stand's footprint blocks (PlanTown's MarkBlocked, 260 cm less 15 each side) are where its own clutter stands)
+		bool bStall26 = false;
+		if (bBlk26 && bStallTiles26 && Type[Idx(T)] != 0)
+			for (const FTownSpot& Sp : TownSpots)
+			{
+				if (Sp.Kind != TS_Stall || FVector::Dist2D(Sp.At, P) > 900.f) continue;
+				FBox2D Bx26(ForceInit);
+				for (const FVector2D& Cn26 : { FVector2D(-115.f, -115.f), FVector2D(115.f, -115.f), FVector2D(115.f, 115.f), FVector2D(-115.f, 115.f) })
+				{ const FVector Pc26 = Sp.At + FRotator(0, Sp.Yaw, 0).RotateVector(FVector(Cn26.X, Cn26.Y, 0)); Bx26 += FVector2D(Pc26.X, Pc26.Y); }
+				const FIntPoint Lo26 = WorldToLocal(FVector(Bx26.Min, 0)), Hi26 = WorldToLocal(FVector(Bx26.Max, 0));
+				if (T.X >= Lo26.X && T.X <= Hi26.X && T.Y >= Lo26.Y && T.Y <= Hi26.Y) { bStall26 = true; break; }
+			}
+		if (!bStall26) return bBlk26 ? TEXT("a blocked tile") : TEXT("no ground");
+	}
 	// (the open ground is the one hallway, owner 1000 (Type 2); Type 1 is a building's room)
 	if (!Owner.IsValidIndex(Idx(T)) || Owner[Idx(T)] != 1000) return TEXT("not the open ground");
 	if (!InsideTownBorder(FVector2D(P.X, P.Y))) return TEXT("outside the wall");

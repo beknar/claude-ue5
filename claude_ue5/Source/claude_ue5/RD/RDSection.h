@@ -781,7 +781,7 @@ public:
 	// ---- the list of 2026-12-05, PR 10 (RDList24j.cpp): the square's clutter (laid in play by ARDSquareLife24, off the plan's streams)
 	/** why a point is no ground for a piece of clutter within R cm ("" it is): Work24Why's rule in the square (bFlat: a road's tiles allowed but its
 	 *  middle line) with the clutter's own footprints left out, and the crowd's ways in kept: round the well (its ring of waypoints), a stand's front */
-	FString Clutter24Why(const FVector& P, float R, bool bFlat) const;
+	FString Clutter24Why(const FVector& P, float R, bool bFlat, bool bStallTiles26 = false) const;          // (bStallTiles26: a tile blocked by a market stand's own footprint is no refusal (list 26, PR 7's vendors))
 	/** a solid piece's footprint into the town's ("Clutter24.<kind>": the crowd and the places of work keep off it) */
 	void AddClutter24Foot(FName Kind, const FVector& At, float R);
 	/** every "Clutter24." footprint taken out of the town's (the crowd's ground gathered again); how many were there */
