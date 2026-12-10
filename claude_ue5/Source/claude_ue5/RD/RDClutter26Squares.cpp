@@ -6,8 +6,8 @@
 //   "trade:<key>", "at:behind|beside|front|any", "per:<n>"; Graymourne's food stall is the fishmonger's, "fish"), each through PR 5's one
 //   door (ARDClutter26::LayKind: the hard rules, apart, clear of the world, the Crowd line's share, a pile, a decal, an effect, the ground's
 //   paint). Before that door, the layer's own keep-outs:
-//     - every stand's queue ground (its front and the sides its queue may bend to: every place RDList24g.cpp's ShopSlots24 can choose lies
-//       there), the crowd's queue places as they are now, the main road's cart way (ShopOnMainWay24's rule), the shoppers' ways (from each of
+//     - every stand's buyers' ground before its counter and the crowd's queue places as they are now (before the crowd stands: every
+//       place RDList24g.cpp's ShopSlots24 could choose; the clutter is laid again once it stands), the main road's cart way (ShopOnMainWay24's rule), the shoppers' ways (from each of
 //       the square's road mouths to each stand's first and last queue place by the crowd's own tile paths (ARDSection::CrowdTilePath24),
 //       planned before the clutter stands),
 //     - list 24's clutter (its rules, ARDSection::Clutter24Why, and what it laid, ARDSquareLife24::Laid) and the performers' rings.
@@ -43,6 +43,8 @@ namespace
 	// (the queue's ground of every stand: ShopSlots24's front lines (205 to 360 out, offsets to -180, bent to -65 degrees, three places 80 cm
 	// apart) and its side lines (0 to 180 out, 240 to 320 aside, bent to 90 degrees): all at X >= -26 and |Y| <= 506 with a place's radius)
 	const float RDCl26vQueueBack = -50.f, RDCl26vQueueFront = 620.f, RDCl26vQueueSide = 520.f;
+	// (the buyers' ground before a counter: to 420 cm out, the counter's width and 40 cm each side (884 vendors26's front box))
+	const float RDCl26vFrontX = 420.f, RDCl26vFrontY = 210.f;
 	const float RDCl26vWayKeep = 60.f, RDCl26vSlotKeep = 66.f, RDCl26vMainKeep = 300.f, RDCl26vRingKeep = 360.f;
 
 	inline float RDCl26vU(uint32 H) { return (float)((H * 2654435761u) >> 8) / 16777216.f; }
@@ -106,12 +108,16 @@ namespace
 	FString RDCl26vKeepOut(const ARDClutter26& C, const ARDSection& S, const ARDDungeonGenerator& G, const FVector& P, float R, bool bFlat)
 	{
 		const FVector2D Q(P.X, P.Y);
-		// (every stand's queue ground, its own and its neighbours')
+		// (every stand's buyers' ground before its counter; with the crowd's queue places known (asked below) that and no more, else (the
+		// first laying, before the crowd stands) every place ShopSlots24 could choose. h26a: that whole envelope round every stand refused
+		// 289 to 361 places a city (the inner rows' backs and sides lie in the outer rows' envelopes 7 m off) and 8 of 12 stands got nothing)
+		const bool bSlots = G.Crowd24 && G.Crowd24->ShopStalls24.Num() > 0;
 		for (const ARDSection::FTownSpot& Sp : S.TownSpots)
 		{
 			if (Sp.Kind != TS_Stall || FVector::Dist2D(Sp.At, P) > 1400.f) continue;
 			const FVector2D D = (Q - FVector2D(Sp.At.X, Sp.At.Y)).GetRotated(-Sp.Yaw);
-			if (D.X + R > RDCl26vQueueBack && D.X - R < RDCl26vQueueFront && FMath::Abs(D.Y) - R < RDCl26vQueueSide) return TEXT("a stand's queue ground");
+			if (D.X + R > RDCl26vQueueBack && D.X - R < RDCl26vFrontX && FMath::Abs(D.Y) - R < RDCl26vFrontY) return TEXT("a stand's front");
+			if (!bSlots && D.X + R > RDCl26vQueueBack && D.X - R < RDCl26vQueueFront && FMath::Abs(D.Y) - R < RDCl26vQueueSide) return TEXT("a stand's queue ground (no crowd yet)");
 		}
 		// (the crowd's queue places now, the main road's cart way)
 		if (const ARDCrowd24* Cr = G.Crowd24)
