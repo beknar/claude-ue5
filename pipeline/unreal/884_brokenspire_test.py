@@ -23523,3 +23523,222 @@ def step_piles26():
 
 
 STEPS.update({"clutter26": step_clutter26, "piles26": step_piles26})
+
+
+def docks26_lines():
+    """RDClutter26Docks.cpp's GetDocks26Lines: the layer's counts, the quay's edge and way, the piers, ramps, gangplanks, racks and chimneys,
+    each dock instance with its water's distance"""
+    D = {"docks": {}, "edge": None, "quay": None, "pier": [], "ramp": [], "plank": [], "rack": [], "chimney": [], "dw": []}
+    for s in unreal.RDDocks26Lib.get_docks26_lines(G["gen"]):
+        p = str(s).split("|")
+        if p[0] == "docks":
+            D["docks"] = {"on": p[1] == "1", "ms": float(p[2]), "band": int(p[3]), "racks": int(p[4]), "chimneys": int(p[5]), "smokes": int(p[6]), "gulls": int(p[7]),
+                          "mud": int(p[8]), "own": int(p[9]), "flies": int(p[10]), "guts": int(p[11]), "lane_refused": int(p[12]), "why": p[13]}
+        elif p[0] == "edge": D["edge"] = {"a": V(float(p[1]), float(p[2]), 0), "b": V(float(p[3]), float(p[4]), 0), "land": V(float(p[5]), float(p[6]), 0)}
+        elif p[0] == "quay": D["quay"] = {"a": V(float(p[1]), float(p[2]), 0), "b": V(float(p[3]), float(p[4]), 0), "half": float(p[5]), "off": float(p[6]), "free": int(p[7]), "samples": int(p[8])}
+        elif p[0] == "pier": D["pier"].append({"i": int(p[1]), "root": V(float(p[2]), float(p[3]), 0), "tip": V(float(p[4]), float(p[5]), 0), "half": float(p[6])})
+        elif p[0] == "ramp": D["ramp"].append({"top": V(float(p[1]), float(p[2]), 0), "in": V(float(p[3]), float(p[4]), 0)})
+        elif p[0] == "plank": D["plank"].append({"a": V(float(p[1]), float(p[2]), 0), "mid": V(float(p[3]), float(p[4]), 0)})
+        elif p[0] == "rack": D["rack"].append({"at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4])})
+        elif p[0] == "chimney": D["chimney"].append({"bld": int(p[1]), "top": V(float(p[2]), float(p[3]), float(p[4]))})
+        elif p[0] == "dw": D["dw"].append({"kind": p[1], "piece": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "water": float(p[6]), "r": float(p[7]),
+                                           "solid": p[8] == "1", "zone": p[9], "pier": p[10] == "1", "wet": float(p[11])})
+    return D
+
+
+DOCKS26_NEED = ["DkPosts", "DkCrates", "DkBarrels", "DkSacks", "DkFish", "DkRopes", "DkNets", "DkWhPiles", "DkRackBits", "DkWetEdge", "DkMud"]
+
+
+def docks26_rebuild(seconds=90.0):
+    """the town's clutter laid again where she stands (its layers: the docks' among them), until PCG's queue is done"""
+    g = G["gen"]; t0 = time.time(); last = t0; longest = 0.0
+    n = g.rebuild_clutter26()
+    while g.is_clutter26_busy() and time.time() - t0 < seconds:
+        yield
+        tn = time.time(); longest = max(longest, tn - last); last = tn
+    yield from rwait(1.0)
+    return {"laid_at_call": n, "wall_ms": round((time.time() - t0 - 1.0) * 1000.0, 1), "test_longest_frame_ms": round(longest * 1000.0, 1)}
+
+
+def docks26_ground(at):
+    h = unreal.SystemLibrary.line_trace_single(G["w"], V(at.x, at.y, at.z + 3000), V(at.x, at.y, at.z - 3000), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = h.to_tuple() if h else None
+    return t[4].z if t and t[0] else at.z
+
+
+def docks26_sweep(a, b, z0):
+    """a sphere (her body's 35 cm) down a way at her knees and her chest: what it meets first, when it is the clutter's"""
+    hits = []
+    for up in (50.0, 100.0):
+        h = unreal.SystemLibrary.sphere_trace_single(G["w"], V(a.x, a.y, z0 + up), V(b.x, b.y, z0 + up), 35.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        if t and t[0]:
+            comp = t[10]
+            try: tagged = comp.component_has_tag("RDClutter26")
+            except Exception: tagged = "Clutter26" in str(t[9])
+            if tagged: hits.append((round(t[4].x), round(t[4].y), round(up)))
+    return hits
+
+
+def docks26_walk(a, b, label):
+    """she walks a way from a to b (pushed every frame, as edge_push does): how far short she stopped, the longest she made no way"""
+    z = docks26_ground(V(a.x, a.y, 0))
+    d = V(b.x - a.x, b.y - a.y, 0); n = math.hypot(d.x, d.y) or 1.0
+    put(V(a.x, a.y, z), yaw=math.degrees(math.atan2(d.y, d.x)), z=z); stop21()
+    yield from rwait(0.4)
+    t0 = time.time(); prog_t = t0; prog_d = 1e9; stood = 0.0; limit = n / 250.0 + 6.0
+    while time.time() - t0 < limit:
+        at = G["pawn"].get_actor_location()
+        r = math.hypot(b.x - at.x, b.y - at.y)
+        if r < 80.0: break
+        if r < prog_d - 20.0: prog_d = r; prog_t = time.time()
+        stood = max(stood, time.time() - prog_t)
+        if time.time() - prog_t > 3.0: break
+        G["pawn"].add_movement_input(V((b.x - at.x) / r, (b.y - at.y) / r, 0), 1.0); yield
+    at = G["pawn"].get_actor_location()
+    short = math.hypot(b.x - at.x, b.y - at.y)
+    stop21()
+    return {"way": label, "len_m": round(n / 100.0, 1), "short_cm": round(short), "stood_s": round(stood, 1), "ok": short < 150.0, "z_end": round(at.z)}
+
+
+def step_docks26():
+    """the list of 2026-12-09, PR 6: "In graymourne, the docks need more clutter and chaos to make them look organic" (RDClutter26Docks.cpp,
+    clutter26_docks.json): Graymourne at noon, High: the docks' layer laid with the town's clutter: its counts by kind and zone, denser at the
+    water than 8 m or more inland (by the band's width), wetter there; every dock piece off the walked ways (the piers' middles, the ramps'
+    heads, the gangplanks' landings, the piers' roots, the quay's way: by footprint, by a sphere swept down each, and walked: she goes the
+    length of every pier and the quay's way pushed every frame, and none stops her); the warehouses' piles and chimneys with their smoke, the
+    fish racks' crates, guts and flies, the mud where the streets meet the quay; the decals on a surface, the effects under their cap
+    (rd.ClutterFx26); the time; pictures from the quay, a pier and a ship's deck; rd.Docks26 0 lays none of the docks' and rd.Clutter26 0
+    nothing at all"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 1 and st[1] == "Graymourne"):
+            yield from to_town("Graymourne")
+        refresh(); g = G["gen"]
+        clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Docks26", 1); clutter24_cvar("rd.ClutterSample26", 0)
+        g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+        res["open"] = bool(g.get_editor_property("port_water_open"))
+        res["timing"] = yield from docks26_rebuild()
+        D = docks26_lines(); L = clutter26_lines(); lanes = clutter26_lanes()
+        res["docks"] = D["docks"]
+        res["quay"] = {k: ((round(v.x), round(v.y)) if isinstance(v, unreal.Vector) else v) for k, v in (D["quay"] or {}).items()}
+        res["piers"] = len(D["pier"]); res["ramps"] = len(D["ramp"]); res["planks"] = len(D["plank"])
+        dock_lanes = [l for l in lanes if l["kind"] in (3, 4, 5)]
+        res["lanes"] = {"pier_middles": sum(1 for l in lanes if l["kind"] == 3), "heads_landings_roots": sum(1 for l in lanes if l["kind"] == 4), "quay": sum(1 for l in lanes if l["kind"] == 5)}
+        dw = D["dw"]
+        # (counts by kind and by zone)
+        by_kind = {}; by_zone = {}
+        for i in dw:
+            by_kind[i["kind"]] = by_kind.get(i["kind"], 0) + 1; by_zone[i["zone"]] = by_zone.get(i["zone"], 0) + 1
+        res["by_kind"] = dict(sorted(by_kind.items())); res["by_zone"] = by_zone
+        res["kinds_missing"] = [k for k in DOCKS26_NEED if by_kind.get(k, 0) == 0]
+        res["on_piers"] = sum(1 for i in dw if i["pier"])
+        res["piles"] = sum(1 for i in dw if i["piece"].startswith("pile:"))
+        # (denser at the water: the things (not the marks) 1.2 to 5 m from the water against 8 to 13.5 m, a metre of the band's width each)
+        things = [i for i in dw if i["piece"] != "mark" and i["kind"] not in ("DkWhPiles", "DkWhDoor", "DkRackBits", "DkChimney") and not i["pier"]]
+        near = sum(1 for i in things if 120.0 <= i["water"] < 500.0); far = sum(1 for i in things if 800.0 <= i["water"] <= 1350.0)
+        res["density"] = {"near": near, "far": far, "near_per_m": round(near / 3.8, 2), "far_per_m": round(far / 5.5, 2)}
+        wet = [i["wet"] for i in things if i["water"] < 300.0]; dry = [i["wet"] for i in things if i["water"] > 800.0]
+        res["wetness"] = {"near_mean": round(sum(wet) / len(wet), 2) if wet else None, "far_mean": round(sum(dry) / len(dry), 2) if dry else None}
+        # (by footprint: every dock piece with a footprint off the dock's ways (half the way plus half its radius))
+        on = []
+        for i in dw:
+            if i["r"] <= 0 or i["piece"] == "mark": continue
+            for ln in dock_lanes:
+                d = clutter26_segdist(i["at"], ln["a"], ln["b"])
+                if d < ln["half"] + i["r"] * 0.5:
+                    on.append((i["kind"], {3: "pier", 4: "head/landing/root", 5: "quay"}[ln["kind"]], round(i["at"].x), round(i["at"].y), round(d), round(ln["half"] + i["r"] * 0.5))); break
+        res["on_ways"] = on[:12]; res["on_ways_n"] = len(on)
+        # (PR 5's checks over the town's whole laying: the rules asked again, the doors swept, the decals on a surface, the effects)
+        r5 = clutter26_check("docks", L, lanes)
+        res["rules"] = {"bad_n": r5["rule_bad_n"], "bad": r5["rule_bad"][:6], "doors_hit": r5["doors_hit_clutter"], "on_lanes_n": r5["on_lanes_n"], "on_lanes": r5["on_lanes"][:6]}
+        res["decals"] = r5["decals"]; res["fx"] = r5["fx"]; res["paint"] = r5["paint"]; res["runs"] = r5["runs"]; res["refused"] = r5["refused"]
+        cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
+        res["fx_cap"] = cap
+        # (a sphere down every dock way)
+        sweeps = []; swept = 0
+        for ln in dock_lanes:
+            z0 = docks26_ground(V((ln["a"].x + ln["b"].x) * 0.5, (ln["a"].y + ln["b"].y) * 0.5, 0))
+            h = docks26_sweep(ln["a"], ln["b"], z0); swept += 1
+            if h: sweeps.append((ln["kind"], h[:3]))
+        res["swept"] = swept; res["sweep_hits"] = sweeps[:10]
+        # (walked: every pier from 3 m inland of its root to its tip, the quay's way end to end and back)
+        walks = []
+        for pr in D["pier"]:
+            u = V(pr["tip"].x - pr["root"].x, pr["tip"].y - pr["root"].y, 0); n = math.hypot(u.x, u.y) or 1.0; u = V(u.x / n, u.y / n, 0)
+            a = V(pr["root"].x - u.x * 300.0, pr["root"].y - u.y * 300.0, 0); b = V(pr["tip"].x - u.x * 150.0, pr["tip"].y - u.y * 150.0, 0)
+            w = yield from docks26_walk(a, b, f"pier{pr['i']}"); walks.append(w)
+        if D["quay"] and D["quay"]["half"] > 0:
+            w = yield from docks26_walk(D["quay"]["a"], D["quay"]["b"], "quay"); walks.append(w)
+            w = yield from docks26_walk(D["quay"]["b"], D["quay"]["a"], "quay_back"); walks.append(w)
+        res["walks"] = walks
+        # (the warehouses: their piles and chimneys; the racks)
+        whs = [b for b in blds() if b["kind"] == "warehouse" and b["state"] != 1]
+        res["warehouses"] = len(whs); res["chimneys"] = len(D["chimney"]); res["racks"] = len(D["rack"])
+        # (pictures: from the quay, from a pier, from a ship's deck)
+        shots = {}
+        if D["edge"]:
+            e = D["edge"]; m = V((e["a"].x + e["b"].x) * 0.5, (e["a"].y + e["b"].y) * 0.5, 0)
+            st_ = V(m.x + e["land"].x * 900.0 - (e["b"].x - e["a"].x) * 0.25, m.y + e["land"].y * 900.0 - (e["b"].y - e["a"].y) * 0.25, 0)
+            look_at19(st_, V(m.x + (e["b"].x - e["a"].x) * 0.1, m.y + (e["b"].y - e["a"].y) * 0.1, 0), -10.0); stop21()
+            yield from rwait(1.5); p_ = yield from shot_file19("docks26_quay"); shots["quay"] = bool(p_)
+        if D["pier"]:
+            pr = D["pier"][len(D["pier"]) // 2]
+            mid = V((pr["root"].x + pr["tip"].x) * 0.5, (pr["root"].y + pr["tip"].y) * 0.5, 0)
+            look_at19(mid, pr["root"], -8.0); stop21()
+            yield from rwait(1.5); p_ = yield from shot_file19("docks26_pier"); shots["pier"] = bool(p_)
+        sh = ships21()
+        if sh:
+            s0 = sh[0]; pb = s0["plank_b"]; pa = s0["plank_a"]
+            yaw = math.degrees(math.atan2(pa.y - pb.y, pa.x - pb.x))
+            put(V(pb.x, pb.y, pb.z), yaw=yaw, z=pb.z); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yaw))
+            yield from rwait(1.5); p_ = yield from shot_file19("docks26_deck"); shots["deck"] = bool(p_)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        res["shots"] = shots
+        # (off: rd.Docks26 0 none of the docks', rd.Clutter26 0 nothing)
+        clutter24_cvar("rd.Docks26", 0)
+        yield from docks26_rebuild()
+        res["docks_off"] = {"dw": len(docks26_lines()["dw"]), "laid": clutter26_lines()["state"].get("laid", 0)}
+        clutter24_cvar("rd.Docks26", 1); clutter24_cvar("rd.Clutter26", 0)
+        yield from docks26_rebuild()
+        Loff = clutter26_lines()
+        res["clutter_off"] = {"dw": len(docks26_lines()["dw"]), "laid": Loff["state"].get("laid", 0), "decals": len(Loff["decal"]), "fx": len(Loff["fx"])}
+        clutter24_cvar("rd.Clutter26", 1)
+        yield from docks26_rebuild()
+        res["restored"] = len(docks26_lines()["dw"])
+        res["gulls"] = D["docks"].get("gulls", 0)          # (none when 975 fx found no gull system: said, not failed)
+        conds = {"layer_on": D["docks"].get("on", False), "laid": len(dw) > 0, "kinds": not res["kinds_missing"], "on_piers": res["on_piers"] > 0,
+                 "denser_near_water": res["density"]["near"] > 0 and res["density"]["near_per_m"] > 1.3 * res["density"]["far_per_m"],
+                 "wet_near": res["wetness"]["near_mean"] is not None and (res["wetness"]["far_mean"] is None or res["wetness"]["near_mean"] > res["wetness"]["far_mean"]),
+                 "off_ways": res["on_ways_n"] == 0, "rules": r5["rule_bad_n"] == 0 and r5["on_lanes_n"] == 0 and not r5["doors_hit_clutter"],
+                 "lanes_made": res["lanes"]["pier_middles"] == res["piers"] > 0 and res["lanes"]["heads_landings_roots"] > 0, "quay_way": res["lanes"]["quay"] == 1,
+                 "swept": swept > 0 and not sweeps, "walked": bool(walks) and all(w["ok"] for w in walks),
+                 "racks": res["racks"] > 0 and by_kind.get("DkRackBits", 0) > 0 and D["docks"].get("guts", 0) > 0 and D["docks"].get("flies", 0) > 0,
+                 "warehouses": res["warehouses"] == 0 or (by_kind.get("DkWhPiles", 0) + by_kind.get("DkWhDoor", 0) > 0 and res["chimneys"] == res["warehouses"] and D["docks"].get("smokes", 0) >= res["chimneys"]),
+                 "mud": D["docks"].get("mud", 0) > 0,
+                 "decals": res["decals"]["n"] > 0 and res["decals"]["on_surface"] >= 0.9 * res["decals"]["n"] and "WetPlanks" in res["decals"]["kinds"] and "FishGuts" in res["decals"]["kinds"],
+                 "fx_cap": res["fx"]["n"] > 0 and res["fx"]["active"] <= cap and "ChimneySmoke26" in res["fx"]["kinds"] and "Flies26" in res["fx"]["kinds"],
+                 "time": D["docks"].get("ms", 1e9) < 250.0 and res["runs"]["max_frame_ms"] <= 50.0,
+                 "shots": len(shots) == 3 and all(shots.values()),
+                 "docks_off": res["docks_off"]["dw"] == 0, "clutter_off": res["clutter_off"]["dw"] == 0 and res["clutter_off"]["laid"] == 0, "restored": res["restored"] > 0}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        try:
+            clutter24_cvar("rd.Docks26", 1); clutter24_cvar("rd.Clutter26", 1)
+            g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("docks26", ok and "error" not in res, **res)
+
+
+STEPS.update({"docks26": step_docks26})
