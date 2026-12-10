@@ -1227,7 +1227,7 @@ bool ARDPileSettle26::Start(ARDDungeonGenerator* InGen, const FString& SpecPath,
 	if (!FFileHelper::LoadFileToString(Text, *Spec)) { State = 3; Error = TEXT("no spec ") + Spec; return false; }
 	TSharedPtr<FJsonObject> Root;
 	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid()) { State = 3; Error = TEXT("the spec is no json"); return false; }
-	MaxSec = Root->HasField(TEXT("max_sec")) ? (float)Root->GetNumberField(TEXT("max_sec")) : 12.f;
+	MaxSec = Root->HasField(TEXT("max_sec")) ? (float)Root->GetNumberField(TEXT("max_sec")) : 25.f;
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	const TArray<TSharedPtr<FJsonValue>>* Ds = nullptr;
 	if (!Root->TryGetArrayField(TEXT("designs"), Ds) || !Ds || !Cube) { State = 3; Error = TEXT("no designs or no cube"); return false; }
@@ -1246,6 +1246,18 @@ bool ARDPileSettle26::Start(ARDDungeonGenerator* InGen, const FString& SpecPath,
 		Dg.Floor->SetWorldScale3D(FVector(16.f, 16.f, 1.f));
 		Dg.Floor->SetCollisionProfileName(TEXT("BlockAll"));
 		Dg.Floor->RegisterComponent();
+		// (a 50 cm rim round the floor: a rope coil or a log rolled off it and its design was short)
+		for (int32 Ri = 0; Ri < 4; ++Ri)
+		{
+			UStaticMeshComponent* Rim = NewObject<UStaticMeshComponent>(this);
+			Rim->SetStaticMesh(Cube);
+			Rim->SetupAttachment(RootComponent);
+			const bool bX = Ri < 2; const float Sg = (Ri % 2) ? 1.f : -1.f;
+			Rim->SetWorldLocation(Dg.Origin + (bX ? FVector(Sg * 810.f, 0.f, 25.f) : FVector(0.f, Sg * 810.f, 25.f)));
+			Rim->SetWorldScale3D(bX ? FVector(0.2f, 16.4f, 0.5f) : FVector(16.4f, 0.2f, 0.5f));
+			Rim->SetCollisionProfileName(TEXT("BlockAll"));
+			Rim->RegisterComponent();
+		}
 		const TArray<TSharedPtr<FJsonValue>>* Ps = nullptr;
 		if (D->TryGetArrayField(TEXT("pieces"), Ps) && Ps)
 			for (const TSharedPtr<FJsonValue>& Pv : *Ps)
@@ -1311,7 +1323,7 @@ void ARDPileSettle26::Tick(float DeltaSeconds)
 	bool bAwake = false;
 	for (FDesign& D : Designs)
 		for (FPiece& P : D.Pieces)
-			if (P.Body && P.Body->IsSimulatingPhysics() && P.Body->RigidBodyIsAwake()) bAwake = true;
+			if (P.Body && P.Body->IsSimulatingPhysics() && P.Body->RigidBodyIsAwake() && (P.Body->GetPhysicsLinearVelocity().Size() > 3.f || P.Body->GetPhysicsAngularVelocityInRadians().Size() > 0.1f)) bAwake = true;   // (still: under 3 cm/s and 0.1 rad/s; asleep alone never came in 12 s)
 	if (!bAwake) { if (QuietSince < 0.0) QuietSince = Now; }
 	else QuietSince = -1.0;
 	if ((QuietSince > 0.0 && Now - QuietSince > 0.5 && Now - T0 > 1.5) || Now - T0 > MaxSec)

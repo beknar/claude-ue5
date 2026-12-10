@@ -572,7 +572,7 @@ def piles():
         designs.append({"id": r["id"], "kind": r["kind"], "pieces": out})
         say(f"piles: {r['id']} ({shape}): {len(out)} pieces")
     json.dump({"_doc": "975 piles: the Chaos piles' drops (pieces in the pile's frame, rot pitch, yaw, roll); 884 piles26 settles them into piles26.json",
-               "max_sec": 12, "designs": designs}, open(SPEC_JSON, "w", encoding="utf-8"), indent=1)
+               "max_sec": 25, "designs": designs}, open(SPEC_JSON, "w", encoding="utf-8"), indent=1)
     say(f"piles: {len(designs)} designs -> {SPEC_JSON}")
 
 
