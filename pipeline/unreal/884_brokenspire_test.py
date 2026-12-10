@@ -16483,6 +16483,9 @@ def crowd24_members():
         # (n26d: its fade's way, whether its look has pre-posed copies)
         if len(q) >= 29:
             out[-1].update({"fade_dir": int(q[27]), "poses": q[28] == "1"})
+        # (t26: how many of its last crowd steps (up to 16) its clip moved on at, of how many recorded)
+        if len(q) >= 31:
+            out[-1].update({"clip_adv": int(q[29]), "clip_steps": int(q[30])})
     return out
 
 
@@ -16606,10 +16609,16 @@ def crowd24_core(res, full):
     M = crowd24_members(); st = crowd24_state(); res["bands_state"] = {k: st.get(k) for k in ("b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules", "band_ms", "pass_ms")}
     b0 = [m for m in M if m["band"] == 0]; b1 = [m for m in M if m["band"] == 1]; b2 = [m for m in M if m["band"] == 2]; b3 = [m for m in M if m["band"] == 3]
     res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
-    res["near_ticking_full"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    # (t26: under the budget a body's tick function is turned on and off frame by frame by the allocator, and t26g read 5 near walkers drawn
+    # 0.21 s before with their ticks off at the moment of reading while n26d read 6 of 6 standing ones on: the flag at one moment is no
+    # measure of the rate. Full rate is the clip moving on at every one of the crowd's last steps (8 at least recorded) with no interval of
+    # its own; the flag at the reading is kept beside it)
+    res["near_flag_ticking"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    res["near_ticking_full"] = sum(1 for m in b0 if m["interval"] < 0.001 and m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
     # (g26h: 0 of 6 near bodies ticking at the reading; each one's tick, interval, pause, the seconds since its own mesh was drawn and its pose's
     # tick option recorded, so the next run names why)
     res["near_detail"] = [{"id": m["id"], "state": m["state"], "ticking": m["ticking"], "interval": m["interval"], "unpaused": m.get("unpaused"),
+                           "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps"),
                            "screen": m["screen"], "hidden": m["hidden"], "fade": m["fade"], "own_drawn_s": m.get("own_drawn_s"), "vis_tick": m.get("vis_tick"),
                            "dist": round(m["dist"])} for m in b0][:12]
     # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
@@ -23272,7 +23281,8 @@ def faranim26_read():
                                   "clip": q[17] if len(q) > 17 else "", "rate": float(q[18]) if len(q) > 18 else -1.0, "lod": int(q[19]) if len(q) > 19 else -1,
                                   "driven": q[20] == "1" if len(q) > 20 else None, "ext_rate": int(q[21]) if len(q) > 21 else -1,
                                   "clip_adv_s": float(q[22]) if len(q) > 22 else -1.0, "stopped_frames": int(q[23]) if len(q) > 23 else -1,
-                                  "bones_n": int(q[24]) if len(q) > 24 else -1})
+                                  "bones_n": int(q[24]) if len(q) > 24 else -1, "tick_on_frames": int(q[25]) if len(q) > 25 else -1,
+                                  "budgeted_prereqs": int(q[26]) if len(q) > 26 else -1})
     return out
 
 
