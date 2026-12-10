@@ -11,6 +11,8 @@
 //   - rd.TorchShadow26 (1): the town torches' lights cast shadows, by rd.TownLod's near rule (within 18 m of the camera, 20 m to let go;
 //     RDList16d.cpp); MegaLights draws them by its rays. 0: none, as before.
 //   - rd.TorchFlicker26 (0): a diagnosis: 1 holds the town torches' flicker (each at its base intensity).
+//   - rd.Thatch26 (1): round i26a found the thatch's own sparkle (0.0029 to 0.0033 with no torch lit, 0.0093 with TSR off) beside the
+//     torch's (0.0004 to 0.0008): the town's meshes take 974 thatch's MI_Thatch26 for House Forge's MI_Thatch; 0 puts it back.
 //   - rd.TorchMega26 (1): how a torch casting its shadow is drawn (round g26f's sparkle): 0 MegaLights' own shadow, as before, 1 out of
 //     MegaLights (the renderer's own light and shadow map), 2 MegaLights with virtual shadow maps; applied where rd.TownLod turns the
 //     torches' shadows on and off. A torch casting none stays in MegaLights.
@@ -24,6 +26,9 @@
 #include "NiagaraComponent.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/ScopeExit.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList26c, Log, All);
 
 namespace
@@ -36,6 +41,10 @@ namespace
 		TEXT("A diagnosis: the town torches' flicker held, each at its base intensity (1), or flickering as before (0)"));
 	TAutoConsoleVariable<int32> CVarRDTorchMega26(TEXT("rd.TorchMega26"), 1,
 		TEXT("A town torch casting its shadow: through MegaLights with its default (ray-traced) shadows, as before (0); kept out of MegaLights, the renderer's own light and shadow map (1); through MegaLights with virtual shadow maps (2). A torch casting none stays in MegaLights"));
+	TAutoConsoleVariable<int32> CVarRDThatch26(TEXT("rd.Thatch26"), 1,
+		TEXT("The town's thatch in 974 thatch's MI_Thatch26 (its roughness raised where its normal's mips vary, its normal's mips plain and flattened, opaque) (1), or House Forge's MI_Thatch as before (0)"));
+	const TCHAR* RDL26cThatchOld = TEXT("/Game/HouseForge_01/Materials/Primitive/MI_Thatch.MI_Thatch");
+	const TCHAR* RDL26cThatchNew = TEXT("/Game/RandomDungeon/List26/MI_Thatch26.MI_Thatch26");
 	const FName RDL26cTorchTag(TEXT("RDTorch26"));
 	const FName RDL26cFlickerTag(TEXT("RDFlicker"));
 	const FName RDL26cForgeTag(TEXT("RDForge23"));
@@ -347,4 +356,46 @@ FString ARDDungeonGenerator::GetThatchLit26() const
 	int32 Shown = 0;
 	for (const TWeakObjectPtr<USceneComponent>& W : ThatchComps26) if (W.IsValid() && W->IsVisible()) ++Shown;
 	return FString::Printf(TEXT("%d|%d|%d|%d"), ThatchBld26, ThatchMode26, ThatchComps26.Num(), Shown);
+}
+
+// ------------------------------------------------------------------------------------------------ the thatch's own material (round i26a)
+void ARDDungeonGenerator::ThatchMat26(ARDSection* S)
+{
+	if (!S || S->IsBuilding()) return;
+	const int32 Want = CVarRDThatch26.GetValueOnGameThread() != 0 ? 1 : 0;
+	const double Now = FPlatformTime::Seconds();
+	if (ThatchMatFor26.Get() == S && ThatchMatMode26 == Want && Now < ThatchMatNext26) return;
+	ThatchMatNext26 = Now + 2.0;
+	if (!ThatchOld26) ThatchOld26 = LoadObject<UMaterialInterface>(nullptr, RDL26cThatchOld);
+	if (!ThatchNew26) ThatchNew26 = LoadObject<UMaterialInterface>(nullptr, RDL26cThatchNew);
+	TInlineComponentArray<UStaticMeshComponent*> Ms(S);
+	// (the same section, the same switch and as many meshes as the last pass: nothing new to change)
+	if (ThatchMatFor26.Get() == S && ThatchMatMode26 == Want && ThatchMatComps26 == Ms.Num()) return;
+	ThatchMatFor26 = S; ThatchMatMode26 = Want; ThatchMatComps26 = Ms.Num();
+	const bool bFound = ThatchOld26 && ThatchNew26;
+	int32 Changed = 0, NOld = 0, NNew = 0, NDyn = 0;
+	UMaterialInterface* From = Want ? ThatchOld26.Get() : ThatchNew26.Get();
+	UMaterialInterface* To = Want ? ThatchNew26.Get() : ThatchOld26.Get();
+	for (UStaticMeshComponent* M : Ms)
+	{
+		if (!M) continue;
+		bool bAny = false;
+		for (int32 I = 0; I < M->GetNumMaterials(); ++I)
+		{
+			UMaterialInterface* Mi = M->GetMaterial(I);
+			if (bFound && Mi == From) { M->SetMaterial(I, To); Mi = To; bAny = true; }
+			if (!Mi) continue;
+			if (Mi == ThatchOld26.Get()) ++NOld;
+			else if (Mi == ThatchNew26.Get()) ++NNew;
+			else if (const UMaterialInstanceDynamic* D = Cast<UMaterialInstanceDynamic>(Mi))
+				if (D->Parent && (D->Parent == ThatchOld26.Get() || D->Parent == ThatchNew26.Get())) ++NDyn;
+		}
+		if (bAny) ++Changed;
+	}
+	ThatchMatState26 = FString::Printf(TEXT("%d|%d|%d|%d|%d|%d"), Want, bFound ? 1 : 0, Changed, NOld, NNew, NDyn);
+}
+
+FString ARDDungeonGenerator::GetThatchMat26() const
+{
+	return ThatchMatState26.IsEmpty() ? FString::Printf(TEXT("%d|-1|0|0|0|0"), CVarRDThatch26.GetValueOnGameThread()) : ThatchMatState26;
 }
