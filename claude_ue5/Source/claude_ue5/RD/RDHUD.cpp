@@ -721,7 +721,7 @@ void ARDHUD::DrawHUD()
 	if (!Gen) return;
 	// (play began without a hero: the menu is being opened, the dungeon is not shown)
 	if (Gen->bOpeningMenu) { Box(FVector2D(0, 0), FVector2D(Canvas->ClipX, Canvas->ClipY), FLinearColor::Black); return; }
-	ArtDrawn.Reset(); StarsDrawn.Reset(); AnvilsDrawn.Reset(); MiniTierLabels.Reset(); MarksDrawn.Reset(); MapMarks23.Reset(); FpsBox = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
+	ArtDrawn.Reset(); StarsDrawn.Reset(); AnvilsDrawn.Reset(); MiniTierLabels.Reset(); MarksDrawn.Reset(); MapMarks23.Reset(); TierRows26.Reset(); SetBorders26.Reset(); FpsBox = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
 	UI.Hud = this; UI.Art = &Gen->UIArt; UI.Drawn = &ArtDrawn; UI.Fonts = &Gen->UIFonts; UI.FontCache = &FontCache;
 	APawn* P = GetOwningPawn();
 	if (!P) return;
@@ -1342,6 +1342,8 @@ void ARDHUD::DrawTacticalMinimap(float Sc, const FVector& L, float Yaw)
 			if (!Tiles.Contains(FIntPoint(X, Y + 1))) Edge(FVector2D(W0.X, W1.Y), FVector2D(W1.X, W1.Y));
 			if (!Tiles.Contains(FIntPoint(X, Y - 1))) Edge(FVector2D(W0.X, W0.Y), FVector2D(W1.X, W0.Y));
 		}
+	// (the list of 2026-12-09: the sets' borders, faint, hers brighter)
+	DrawSetBorders26(TEXT("mini"), ToS, [&](const FVector2D& Q26) { return FVector2D::Distance(Q26, C) > R * 0.98f ? 0.f : Fade(Q26); }, FBox2D(C - FVector2D(R), C + FVector2D(R)), false, Sc, L);
 	// the markers, bright over the dark ground
 	TArray<FRDPoi> Pois; GatherPois(Pois, L, 2500.f);
 	for (const FRDPoi& Pi : Pois)
@@ -1404,39 +1406,46 @@ void ARDHUD::DrawTiers(float Sc, const FVector2D& At)
 	if (!P) return;
 	UFont* Small = GEngine->GetSmallFont();
 	const FIntPoint S = Gen->WorldToSection(P->GetActorLocation());
-	const int32 T = Gen->TierOf(S), Open = Gen->GetOpenTiers();
-	FRDSectionProgress Pr;
-	const bool bHave = Gen->GetSectionProgress(S, Pr);
 	TArray<TPair<FString, FLinearColor>> Ls;
-	Ls.Add({ FString::Printf(TEXT("TIER %d  ·  SETS CLEARED %d / %d"), T, Gen->GetTierCleared(T), Gen->TierSize(T)), FLinearColor(1.f, 0.82f, 0.35f) });
-	if (bHave)
-		Ls.Add({ Pr.bCleared ? FString(TEXT("this set of rooms is cleared"))
-		                     : FString::Printf(TEXT("rooms %d/%d   chests %d/%d   monsters %d/%d"), Pr.RoomsExplored, Pr.Rooms, Pr.ChestsLooted, Pr.Chests.Num(), Pr.Killed.Num(), Pr.Monsters),
-		         Pr.bCleared ? FLinearColor(0.45f, 0.95f, 0.5f) : FLinearColor(0.86f, 0.84f, 0.78f) });
-	if (Gen->TierOpenShare < 1.f && Open < Gen->MaxTier)
-	{
-		// (mistward: the share rule: how far tier Open is toward it, each count against what it needs)
-		FIntVector D, A;
-		const int32 Pct = FMath::RoundToInt(Gen->TierOpenShare * 100.f);
-		if (Gen->GetTierTally(Open, D, A))
-		{
-			auto Need = [&](int32 All) { return FMath::CeilToInt(All * Gen->TierOpenShare - 1e-3f); };
-			Ls.Add({ FString::Printf(TEXT("tier %d opens at %d%% of tier %d"), Open + 1, Pct, Open), FLinearColor(0.7f, 0.72f, 0.75f) });
-			Ls.Add({ FString::Printf(TEXT("rooms %d/%d   monsters %d/%d   chests %d/%d"), D.X, Need(A.X), D.Y, Need(A.Y), D.Z, Need(A.Z)), FLinearColor(0.86f, 0.84f, 0.78f) });
-		}
-		else Ls.Add({ FString::Printf(TEXT("tier %d opens at %d%% of tier %d (counting...)"), Open + 1, Pct, Open), FLinearColor(0.7f, 0.72f, 0.75f) });
-	}
+	if (RDSetRows26On()) TierRows26Build(Ls, S);          // (the list of 2026-12-09: each row labelled by set and tier, RDList26b.cpp)
 	else
-	Ls.Add({ Open < Gen->MaxTier ? FString::Printf(TEXT("tier %d opens when all of tier %d is cleared"), Open + 1, Open) : FString::Printf(TEXT("all %d tiers are open"), Gen->MaxTier),
-	         FLinearColor(0.7f, 0.72f, 0.75f) });
+	{
+		const int32 T = Gen->TierOf(S), Open = Gen->GetOpenTiers();
+		FRDSectionProgress Pr;
+		const bool bHave = Gen->GetSectionProgress(S, Pr);
+		Ls.Add({ FString::Printf(TEXT("TIER %d  ·  SETS CLEARED %d / %d"), T, Gen->GetTierCleared(T), Gen->TierSize(T)), FLinearColor(1.f, 0.82f, 0.35f) });
+		if (bHave)
+			Ls.Add({ Pr.bCleared ? FString(TEXT("this set of rooms is cleared"))
+			                     : FString::Printf(TEXT("rooms %d/%d   chests %d/%d   monsters %d/%d"), Pr.RoomsExplored, Pr.Rooms, Pr.ChestsLooted, Pr.Chests.Num(), Pr.Killed.Num(), Pr.Monsters),
+			         Pr.bCleared ? FLinearColor(0.45f, 0.95f, 0.5f) : FLinearColor(0.86f, 0.84f, 0.78f) });
+		if (Gen->TierOpenShare < 1.f && Open < Gen->MaxTier)
+		{
+			// (mistward: the share rule: how far tier Open is toward it, each count against what it needs)
+			FIntVector D, A;
+			const int32 Pct = FMath::RoundToInt(Gen->TierOpenShare * 100.f);
+			if (Gen->GetTierTally(Open, D, A))
+			{
+				auto Need = [&](int32 All) { return FMath::CeilToInt(All * Gen->TierOpenShare - 1e-3f); };
+				Ls.Add({ FString::Printf(TEXT("tier %d opens at %d%% of tier %d"), Open + 1, Pct, Open), FLinearColor(0.7f, 0.72f, 0.75f) });
+				Ls.Add({ FString::Printf(TEXT("rooms %d/%d   monsters %d/%d   chests %d/%d"), D.X, Need(A.X), D.Y, Need(A.Y), D.Z, Need(A.Z)), FLinearColor(0.86f, 0.84f, 0.78f) });
+			}
+			else Ls.Add({ FString::Printf(TEXT("tier %d opens at %d%% of tier %d (counting...)"), Open + 1, Pct, Open), FLinearColor(0.7f, 0.72f, 0.75f) });
+		}
+		else
+		Ls.Add({ Open < Gen->MaxTier ? FString::Printf(TEXT("tier %d opens when all of tier %d is cleared"), Open + 1, Open) : FString::Printf(TEXT("all %d tiers are open"), Gen->MaxTier),
+		         FLinearColor(0.7f, 0.72f, 0.75f) });
+	}
 	float Y = At.Y, Wmax = 0.f, Tw = 0.f, Th = 0.f;
 	for (const auto& Lp : Ls) { UI.TextSize(Lp.Key, Tw, Th, Small, Sc, ERDType::Label); Wmax = FMath::Max(Wmax, Tw); }
-	Box(FVector2D(At.X - Wmax * 0.5f - 10.f * Sc, Y - 4.f * Sc), FVector2D(At.X + Wmax * 0.5f + 10.f * Sc, Y + (Th + 4.f * Sc) * Ls.Num() + 4.f * Sc), FLinearColor(0.02f, 0.02f, 0.03f, 0.55f));
+	// (the list of 2026-12-09: the labelled rows are wider; the panel is kept inside the screen's right edge)
+	const float Cx = RDSetRows26On() ? FMath::Min((float)At.X, Canvas->ClipX - 8.f * Sc - 10.f * Sc - Wmax * 0.5f) : At.X;
+	Box(FVector2D(Cx - Wmax * 0.5f - 10.f * Sc, Y - 4.f * Sc), FVector2D(Cx + Wmax * 0.5f + 10.f * Sc, Y + (Th + 4.f * Sc) * Ls.Num() + 4.f * Sc), FLinearColor(0.02f, 0.02f, 0.03f, 0.55f));
 	for (const auto& Lp : Ls)
 	{
 		UI.TextSize(Lp.Key, Tw, Th, Small, Sc, ERDType::Label);
-		UI.Text(Lp.Key, Lp.Value, At.X - Tw * 0.5f, Y, Small, Sc, ERDType::Label);
+		UI.Text(Lp.Key, Lp.Value, Cx - Tw * 0.5f, Y, Small, Sc, ERDType::Label);
 		Y += Th + 4.f * Sc;
+		TierRows26.Add(Lp.Key);
 	}
 }
 
@@ -1494,6 +1503,8 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 			if (!Tiles.Contains(FIntPoint(X, Y + 1))) Edge(FVector2D(W0.X, W1.Y), FVector2D(W1.X, W1.Y));
 			if (!Tiles.Contains(FIntPoint(X, Y - 1))) Edge(FVector2D(W0.X, W0.Y), FVector2D(W1.X, W0.Y));
 		}
+	// (the list of 2026-12-09: the sets' borders, faint, hers brighter, each labelled with its number and tier)
+	DrawSetBorders26(TEXT("painted"), ToS, [&](const FVector2D& Q26) { return Inside(Q26) ? Fade(Q26) : 0.f; }, FBox2D(A, B), true, Sc, L);
 	// doorways of the rooms she has found: a warm bar across the gap
 	for (const auto& KV : Gen->MapData)
 		for (const FVector2D& D : KV.Value.Doors)
@@ -1716,6 +1727,11 @@ void ARDHUD::DrawTacticalMap(float Sc, const FVector& L, float Yaw)
 		}
 	};
 	Runs(AlongY, true); Runs(AlongX, false);
+	// (the list of 2026-12-09: the sets' borders, faint, hers brighter, each labelled with its number and tier)
+	{
+		const FBox2D Scr(FVector2D(0, 0), FVector2D(Canvas->ClipX, Canvas->ClipY));
+		DrawSetBorders26(TEXT("tactical"), ToS, [&](const FVector2D& Q26) { return Scr.IsInside(Q26) ? 1.f : 0.f; }, Scr, true, Sc, L);
+	}
 	// doorways: a bright bar across the gap in the wall (a door stands on a grid line: the bar runs along it)
 	for (const auto& KV : Gen->MapData)
 		for (const FVector2D& D : KV.Value.Doors)

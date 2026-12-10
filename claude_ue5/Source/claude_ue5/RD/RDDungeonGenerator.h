@@ -514,6 +514,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Catacombs") float SectionFloorZ(FIntPoint Section) const { return bTierFloors ? -TierFloorDepth * (TierOf(Section) - 1) : 0.f; }
 	/** sections in a tier: 1, 8, 16, 24... */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") int32 TierSize(int32 Tier) const { return Tier <= 1 ? 1 : 8 * (Tier - 1); }
+	/** the list of 2026-12-09, PR 2 (RDList26b.cpp): a set's number within its tier, 1 to TierSize, clockwise from the north-west corner of its ring
+	 *  (north the maps' up, world +X; east their right, +Y); tier 1's start set is set 1. The set's own, the same every visit */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") int32 SetNumberOf(FIntPoint Section) const;
 	/** its sections may be generated (tier 1 always; another once the tier before it is cleared; none past MaxTier) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") bool IsTierOpen(int32 Tier) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") bool IsSectionAllowed(FIntPoint Section) const;
@@ -6051,6 +6054,10 @@ bool RDFade24On();
 bool RDPadShadow24On();
 bool RDBossPort24On();
 bool RDOneBoss24On();
+/** the list of 2026-12-09, PR 2 (RDList26b.cpp): rd.SetBorders26 (the sets outlined on the dungeon's maps), rd.SetRows26 (the tier panel's rows
+ *  labelled by set and tier; 0: the rows of before) */
+bool RDSetBorders26On();
+bool RDSetRows26On();
 /** a body's slots drawn in their masters' faded copies (dynamic instances carrying the slot's own parameters), Fade 1 shown, 0 gone;
  *  the slots that have a faded copy (0: none, nothing changed) */
 int32 RDFadeBody24(const TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>>& Masters, USkeletalMeshComponent* Body,
