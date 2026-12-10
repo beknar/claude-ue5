@@ -22789,3 +22789,217 @@ def wander25_step(name, city):
 
 
 STEPS.update({"wander25": lambda: wander25_step("wander25", "Brokenspire"), "wander25h": lambda: wander25_step("wander25h", "Heaven")})
+
+
+# ================================================================================================ the list of 2026-12-09, PR 5: the clutter's foundations
+CLUTTER26_SAMPLE = ("WallCrates", "WallBarrels", "WallLogs", "StallSacks", "StallCrates", "DoorBits", "GroundDebris", "SquareMarks", "WallStains", "WetPatches", "FlySpots", "DustSpots")
+
+
+def clutter26_lines():
+    """RDClutter26.cpp's Lines: the state, zones, instances, components, decals, effects, runs, refusals and the ground's paint"""
+    L = {"state": {}, "zones": {}, "inst": [], "hism": [], "decal": [], "fx": [], "run": [], "refused": {}, "paint": (0, 0)}
+    for s in G["gen"].get_clutter26_lines():
+        p = str(s).split("|")
+        if p[0] == "state": L["state"] = {"town": p[1], "points": int(p[2]), "laid": int(p[3]), "hisms": int(p[4]), "decals": int(p[5]), "fx": int(p[6]), "queued": int(p[7]), "share": float(p[8]), "refused": int(p[9])}
+        elif p[0] == "zone": L["zones"][p[1]] = int(p[2])
+        elif p[0] == "inst": L["inst"].append({"kind": p[1], "piece": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "yaw": float(p[6]), "r": float(p[7]), "solid": p[8] == "1",
+                                                "backend": int(p[9]), "data": [float(x) for x in p[10:14]], "zone": p[14], "top": float(p[15]), "small": p[16] == "1"})
+        elif p[0] == "hism": L["hism"].append({"piece": p[1], "n": int(p[2]), "cull": int(p[3]), "shadow": p[4] == "1", "collision": p[5] == "1", "floats": int(p[6]), "first": p[7]})
+        elif p[0] == "decal": L["decal"].append({"name": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "n": V(float(p[5]), float(p[6]), float(p[7])), "size": float(p[8]), "depth": float(p[9]), "shown": p[10] == "1"})
+        elif p[0] == "fx": L["fx"].append({"name": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "active": p[5] == "1"})
+        elif p[0] == "run": L["run"].append({"kind": p[1], "backend": int(p[2]), "points": int(p[3]), "kept": int(p[4]), "pruned": int(p[5]), "laid": int(p[6]), "ms": float(p[7]), "frames": int(p[8]), "max_frame_ms": float(p[9]), "fallback": p[10]})
+        elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
+        elif p[0] == "paint": L["paint"] = (int(p[1]), int(p[2]))
+    return L
+
+
+def clutter26_lanes():
+    out = []
+    for s in G["gen"].get_clutter26_lanes():
+        p = str(s).split("|")
+        out.append({"kind": int(p[1]), "a": V(float(p[2]), float(p[3]), 0), "b": V(float(p[4]), float(p[5]), 0), "half": float(p[6])})
+    return out
+
+
+def clutter26_segdist(p, a, b):
+    ax, ay, bx, by = a.x, a.y, b.x, b.y; dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy
+    t = 0.0 if l2 < 1e-4 else max(0.0, min(1.0, ((p.x - ax) * dx + (p.y - ay) * dy) / l2))
+    return math.hypot(p.x - (ax + dx * t), p.y - (ay + dy * t))
+
+
+def clutter26_check(tag, L, lanes):
+    """one back-end's laying: kinds, custom data, the rules asked again, the lanes, doors and stands' fronts clear (by footprint and by a
+    sphere swept down each door's way), the decals on a surface, the effects under their cap"""
+    r = {}
+    by = {}
+    for i in L["inst"]: by[i["kind"]] = by.get(i["kind"], 0) + 1
+    r["by_kind"] = by
+    r["kinds_missing"] = [k for k in CLUTTER26_SAMPLE if by.get(k, 0) == 0]
+    r["instances"] = len(L["inst"]); r["components"] = len(L["hism"])
+    r["hism_instances"] = sum(h["n"] for h in L["hism"])
+    r["custom_data"] = {"components_4_floats": sum(1 for h in L["hism"] if h["floats"] == 4), "components": len(L["hism"]),
+                        "read_back": sum(1 for h in L["hism"] if h["first"].count(",") == 3),
+                        "out_of_range": sum(1 for i in L["inst"] if not (0.0 <= i["data"][0] <= 1.0 and 0.3 <= i["data"][1] <= 1.6 and 0.0 <= i["data"][2] <= 1.0 and 0.0 <= i["data"][3] <= 1.0)),
+                        "wear_spread": round(max([i["data"][2] for i in L["inst"]] or [0]) - min([i["data"][2] for i in L["inst"]] or [0]), 3)}
+    r["small_no_shadow"] = sum(1 for h in L["hism"] if h["cull"] <= 2600 and h["shadow"])
+    # (the rules asked again: each solid piece's place, its own kind's footprints left out)
+    bad = []
+    for i in L["inst"]:
+        if not i["solid"] or i["r"] <= 0: continue
+        w = str(G["gen"].clutter26_point_why(V(i["at"].x, i["at"].y, i["at"].z), i["r"] * 0.85, 2 if i["zone"] == "DockEdge" else 0))
+        if w and not w.startswith("a footprint (Clutter26"): bad.append((i["kind"], round(i["at"].x), round(i["at"].y), w))
+    r["rule_bad"] = bad[:12]; r["rule_bad_n"] = len(bad)
+    # (the lanes' cores, the doors' ways and the stands' fronts by footprint)
+    on = []
+    for i in L["inst"]:
+        if not i["solid"] or i["r"] <= 0: continue
+        for ln in lanes:
+            d = clutter26_segdist(i["at"], ln["a"], ln["b"])
+            need = ln["half"] + i["r"] * (0.0 if ln["kind"] in (0, 1) else 0.5)
+            if ln["kind"] == 6: need = 170.0 + i["r"] * 0.5
+            if d < need: on.append((i["kind"], ["street", "path", "door", "pier", "", "", "stand front"][ln["kind"]], round(d), round(need))); break
+    r["on_lanes"] = on[:12]; r["on_lanes_n"] = len(on)
+    # (a sphere down each door's way: the first thing it meets is not the clutter's)
+    swept = 0; hit_clutter = []
+    for ln in lanes:
+        if ln["kind"] != 2: continue
+        d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
+        a = V(ln["a"].x + d.x / n * 45.0, ln["a"].y + d.y / n * 45.0, 0)
+        hz = unreal.SystemLibrary.line_trace_single(G["w"], V(a.x, a.y, 50000), V(a.x, a.y, -50000), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        hz = hz.to_tuple() if hz else None; z = hz[4].z if hz and hz[0] else 0.0
+        h = unreal.SystemLibrary.sphere_trace_single(G["w"], V(a.x, a.y, z + 90), V(ln["b"].x, ln["b"].y, z + 90), 35.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        swept += 1
+        t = h.to_tuple() if h else None
+        if t and t[0]:
+            comp = t[10]
+            try: tagged = comp.component_has_tag("RDClutter26")
+            except Exception: tagged = "Clutter26" in str(t[9])
+            if tagged: hit_clutter.append((round(a.x), round(a.y)))
+    r["doors_swept"] = swept; r["doors_hit_clutter"] = hit_clutter[:10]
+    # (the decals on a surface: a line down their axis meets something within their depth)
+    on_surface = 0
+    for d in L["decal"]:
+        hd = d["depth"] * 0.5 + 5.0
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(d["at"].x + d["n"].x * hd, d["at"].y + d["n"].y * hd, d["at"].z + d["n"].z * hd),
+                                                   V(d["at"].x - d["n"].x * hd, d["at"].y - d["n"].y * hd, d["at"].z - d["n"].z * hd), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        if t and t[0]: on_surface += 1
+    r["decals"] = {"n": len(L["decal"]), "on_surface": on_surface, "shown": sum(1 for d in L["decal"] if d["shown"]), "kinds": sorted({d["name"] for d in L["decal"]})}
+    r["fx"] = {"n": len(L["fx"]), "active": sum(1 for f in L["fx"] if f["active"]), "kinds": sorted({f["name"] for f in L["fx"]})}
+    r["paint"] = {"vertices": L["paint"][0], "material_swapped": L["paint"][1]}
+    runs = [x for x in L["run"]]
+    r["runs"] = {"n": len(runs), "laid": sum(x["laid"] for x in runs), "ms": round(sum(x["ms"] for x in runs), 1), "max_frame_ms": round(max([x["max_frame_ms"] for x in runs] or [0]), 1),
+                 "fallbacks": [(x["kind"], x["fallback"]) for x in runs if x["fallback"]]}
+    r["refused"] = dict(sorted(L["refused"].items(), key=lambda kv: -kv[1])[:10])
+    return r
+
+
+def step_clutter26():
+    """the list of 2026-12-09, PR 5: "PCG Framework to scatter crates, barrels, ropes, sacks, posts, and debris with rules ... ISM/HISM ... with
+    per-instance variation ... Decals ... Niagara": Brokenspire's square at noon, High: the sample kinds laid by the C++ back-end and then by
+    PCG at run time (rd.ClutterPcg26's two), each: its counts by kind, the instances' custom data (four floats, read back from the components,
+    in range, varied), every solid piece where the rules allow (asked again), none on a lane's core, a door's way or a stand's front (by
+    footprint, and a sphere swept down each door's way), the decals on a surface (a line down each one's axis), the effects under their cap
+    (rd.ClutterFx26), the ground painted; the generation's time (ms, the longest frame) and fallbacks; a picture of each"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.ClutterSample26", 0)
+        g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+        sq = place("square")
+        if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        yield from rwait(1.0)
+        res["kinds_in_table"] = len(g.get_editor_property("clutter_kinds26"))
+        res["graphs"] = sum(1 for k in g.get_editor_property("clutter_kinds26") if k.get_editor_property("graph"))
+        lanes = clutter26_lanes(); res["lanes"] = {"n": len(lanes), "doors": sum(1 for l in lanes if l["kind"] == 2), "stands": sum(1 for l in lanes if l["kind"] == 6)}
+        out = {}
+        for tag, be in (("cpp", 0), ("pcg", 1)):
+            t0 = time.time(); last = t0; longest = 0.0
+            laid_now = g.run_clutter26(be, "", True)
+            while g.is_clutter26_busy() and time.time() - t0 < 90.0:
+                yield
+                tn = time.time(); longest = max(longest, tn - last); last = tn
+            yield from rwait(1.0)          # (the effects' and decals' pass)
+            L = clutter26_lines()
+            r = clutter26_check(tag, L, lanes)
+            r["laid_at_call"] = laid_now; r["wall_ms"] = round((time.time() - t0 - 1.0) * 1000.0, 1); r["test_longest_frame_ms"] = round(longest * 1000.0, 1)
+            r["zones"] = L["zones"]; r["points"] = L["state"].get("points", 0)
+            r["backends_laid"] = sorted({i["backend"] for i in L["inst"]})
+            if sq: look_at19(V(sq.x - 1500.0, sq.y - 700.0, 0), V(sq.x, sq.y, 0), -14.0); stop21()
+            yield from rwait(1.2)
+            p_ = yield from shot_file19(f"clutter26_{tag}"); r["shot"] = bool(p_)
+            if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+            out[tag] = r
+        res.update(out)
+        cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
+        conds = {}
+        for tag in ("cpp", "pcg"):
+            r = out[tag]
+            conds.update({f"{tag}_laid": r["instances"] > 0, f"{tag}_kinds": not r["kinds_missing"],
+                          f"{tag}_custom_data": r["custom_data"]["components_4_floats"] == r["components"] > 0 and r["custom_data"]["read_back"] == r["components"] and r["custom_data"]["out_of_range"] == 0 and r["custom_data"]["wear_spread"] > 0.05,
+                          f"{tag}_rules": r["rule_bad_n"] == 0, f"{tag}_lanes": r["on_lanes_n"] == 0, f"{tag}_doors_swept": r["doors_swept"] > 0 and not r["doors_hit_clutter"],
+                          f"{tag}_decals": r["decals"]["n"] > 0 and r["decals"]["on_surface"] >= 0.9 * r["decals"]["n"],
+                          f"{tag}_fx_cap": 0 < r["fx"]["n"] and r["fx"]["active"] <= cap, f"{tag}_small_no_shadow": r["small_no_shadow"] == 0,
+                          f"{tag}_paint": r["paint"]["vertices"] > 0, f"{tag}_shot": r["shot"]})
+        conds["pcg_no_fallback"] = not out["pcg"]["runs"]["fallbacks"]
+        conds["pcg_by_pcg"] = 1 in out["pcg"]["backends_laid"]
+        conds["pcg_frame_under_50ms"] = out["pcg"]["runs"]["max_frame_ms"] <= 50.0
+        conds["graphs"] = res["graphs"] > 0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        try: g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("clutter26", ok and "error" not in res, **res)
+
+
+def step_piles26():
+    """the list of 2026-12-09, PR 5: "Chaos Physics / Simulate + Freeze to drop piles of crates/barrels and let them settle naturally, then
+    convert to static": 975 piles' 24 designs dropped with physics on floors 2.5 km over her (ARDPileSettle26), every body asleep (or 12 s),
+    their settled places written to SourceArt/list26/piles26.json (975 level lays them into the generator); the designs, pieces written,
+    pieces that fell off the floor, the time"""
+    g = G["gen"]; res = {}; ok = False
+    try:
+        spec = os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "piles26_spec.json")
+        res["spec"] = os.path.exists(spec)
+        res["started"] = bool(g.start_piles26("SourceArt/list26/piles26_spec.json", "SourceArt/list26/piles26.json"))
+        t0 = time.time(); s = ""
+        while res["started"] and time.time() - t0 < 40.0:
+            yield from rwait(0.5)
+            s = str(g.get_piles26_state())
+            if "|written|" in s or "|failed|" in s: break
+        p = s.split("|")
+        res["state"] = s
+        res["written_pieces"] = int(p[3]) if len(p) > 3 and p[3].isdigit() else 0
+        res["fell_off"] = int(p[4]) if len(p) > 4 and p[4].isdigit() else 0
+        out = os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "piles26.json")
+        if os.path.exists(out):
+            P = json.load(open(out, encoding="utf-8"))
+            res["designs"] = len(P.get("designs", [])); res["timed_out"] = P.get("timed_out"); res["seconds"] = round(P.get("seconds", 0), 1)
+            res["pieces_by_design"] = {d["id"]: len(d["pieces"]) for d in P.get("designs", [])}
+        conds = {"started": res["started"], "written": "|written|" in s, "designs_24": res.get("designs", 0) == 24,
+                 "few_fell_off": res["fell_off"] <= max(2, res["written_pieces"] // 10), "settled": res.get("timed_out") is False,
+                 "pieces_3_to_12": all(3 <= n <= 12 for n in res.get("pieces_by_design", {}).values()) if res.get("pieces_by_design") else False}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        res["next"] = "975 level lays piles26.json into the generator"
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    res.setdefault("failed", [])
+    step_result("piles26", ok and "error" not in res, **res)
+
+
+STEPS.update({"clutter26": step_clutter26, "piles26": step_piles26})

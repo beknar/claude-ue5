@@ -15,6 +15,8 @@ public class claude_ue5 : ModuleRules
 		PublicDependencyModuleNames.Add("AnimationBudgetAllocator");
 		// (the list of 2026-12-07, PR 3: ticks by the significance manager (RD/RDList25c.cpp))
 		PublicDependencyModuleNames.Add("SignificanceManager");
+		// (the list of 2026-12-09, PR 5: the clutter's run-time PCG back-end (RDClutterPcg26.cpp) and the piles' json (RDClutter26.cpp))
+		PublicDependencyModuleNames.AddRange(new string[] { "PCG", "Json" });
 		// (tests in the editor: play in a window of its own (RD/RDEditorPlay.cpp); never in a game)
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("UnrealEd");
 	}

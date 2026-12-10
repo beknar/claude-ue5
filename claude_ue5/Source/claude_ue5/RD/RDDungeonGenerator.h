@@ -27,6 +27,7 @@
 #include "RDWild.h"
 #include "RDList22.h"
 #include "RDList25b.h"
+#include "RDClutter26.h"
 #include "UObject/ObjectKey.h"
 #include "RDDungeonGenerator.generated.h"
 
@@ -6024,6 +6025,38 @@ public:
 	void Tick25i(float Dt);
 	float Tick25iT = 0.f;
 	void EndPlay25i();
+
+	// ---- the list of 2026-12-09, PR 5 (RDClutter26.cpp; docs/improvements26_plan.md): the clutter's foundations
+	/** the rule table (975 level from SourceArt/list26/clutter26.json): the kinds both back-ends lay, the settled piles, the decals, the effects */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TArray<FRDClutterKind26> ClutterKinds26;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TArray<FRDClutterPile26> ClutterPiles26;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TArray<FRDClutterDecal26> ClutterDecals26;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TArray<FRDClutterFx26> ClutterFx26;
+	/** a pack's material -> 975 kit's copy with MF_Clutter26 (the per-instance tint, wear and wetness), swapped slot by slot on the clutter's HISMs */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> ClutterMats26;
+	/** 975 ground's copy of the town ground's material with its B channel the mud and wetness: put on the town ground once the clutter paints it */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TObjectPtr<UMaterialInterface> TownGroundMat26 = nullptr;
+	UPROPERTY(Transient) TObjectPtr<ARDClutter26> Clutter26;
+	UPROPERTY(Transient) TObjectPtr<ARDPileSettle26> PileSettle26;
+	void TickClutter26(float Dt);
+	/** tests: the kinds named (comma separated; "" the sample kinds) laid by a back-end (-1 rd.ClutterPcg26, 0 C++, 1 PCG), what was there taken
+	 *  away first with bClear; the instances laid now (PCG's come later: IsClutter26Busy) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") int32 RunClutter26(int32 Backend, const FString& Kinds, bool bClear);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") bool IsClutter26Busy() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") int32 RebuildClutter26();
+	/** tests: "state|...", "zone|...", "inst|...", "hism|...", "decal|...", "fx|...", "run|...", "refused|...", "paint|..." (RDClutter26.cpp's Lines) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetClutter26Lines() const;
+	/** why a point is no place for clutter within R ("" it is; Flags 1 flat, 2 on a dock, 4 on a wall) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString Clutter26PointWhy(FVector At, float R, int32 Flags) const;
+	/** tests: the walked lanes' cores and the stands' fronts, "lane|<kind>|<ax>|<ay>|<bx>|<by>|<half>" (kind 0 street, 1 path, 2 door, 3 pier, 6 a stand's front) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetClutter26Lanes() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") int32 Clutter26Paint(FVector At, float Radius, float Strength);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") int32 Clutter26Decal(FName Decal, FVector At, FVector Normal, float Size);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") int32 Clutter26Fx(FName Fx, FVector At);
+	/** the Chaos piles (975 piles' spec): dropped with physics over her in play, settled, written to OutPath (both relative to the project) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") bool StartPiles26(const FString& SpecPath, const FString& OutPath);
+	/** "piles|<idle|settling|written|failed>|<designs>|<pieces written>|<fell off>|<seconds>|<error>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetPiles26State() const;
 };
 
 /** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
