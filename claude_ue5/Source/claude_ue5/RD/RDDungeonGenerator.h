@@ -6048,6 +6048,7 @@ bool RDTorchShadow26On();
 bool RDTorchFlickerHeld26(const class UPointLightComponent* L);
 int32 RDTorchStamp26();
 void RDTorchGather26(class UPointLightComponent* L, bool& bShadows);
+void RDTorchMega26(class UPointLightComponent* L, bool bCasting);
 
 /** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
 void RDGutterLook25(class UHierarchicalInstancedStaticMeshComponent* C);

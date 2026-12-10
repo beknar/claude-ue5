@@ -51,6 +51,7 @@ Its tests are `884 thatch26 -Light`: pictures and a slow pan beside a thatch hom
 - **The likely fix, by the code:**
   - A torch's light stands out of every wall's measured face: the door torch's place is read from the wall piece's box through its `Adjust` (the rule of 2026-11-22: "a piece placed against a wall stands off the wall's measured face"), so a 72 cm thatch wall puts it 10 cm past its outer face. The torch mesh moves with it.
   - Town torch lights within 18 m cast shadows (MegaLights draws them by ray tracing). They join `rd.TownLod`'s shadow rule, which already gives shadows near her only. `rd.TorchShadow26 0` keeps them unshadowed.
+  - Round g26f: the shadows cut the leak to a third, but the slow pan's sparkle rose by a third (0.0045 to 0.006 at dusk), and holding the flicker changed nothing. A casting torch is now taken out of MegaLights' ray-traced shadow (`rd.TorchMega26 1`, the renderer's own light and shadow map; `2` MegaLights with virtual shadow maps; `0` as before). The test also reads each pan with the building's lights off, to see whether the torch makes the sparkle at all, and reads old's and the defaults' pans with TSR off. It says NOT SHOWN when the torch's part is not shown.
 - **Its cost** is read in the editor (with and without, in one session) and in the package (PR 10).
 
 ### PR 4: far people walk (no stage; C++ `RDList26d.cpp`, `RDCrowd24.cpp`, `RDList25h.cpp`, `RDList24g.cpp`)

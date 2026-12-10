@@ -1504,10 +1504,10 @@ public:
 	 *  beside the door torch, 1 cm out of it, away from the doorway) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetBldWalls26() const;
 	/** tests: each town torch light "<x>|<y>|<z>|<bld>|<style>|<depth inside its wall's line>|<wall in>|<wall out>|<in the wall's box>|<casting>|
-	 *  <intensity>|<visible>|<tagged>" */
+	 *  <intensity>|<visible>|<tagged>|<allowed in MegaLights>|<its MegaLights shadow method>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetTorches26() const;
 	/** tests: "thatch26|<rd.TorchOut26>|<rd.TorchShadow26>|<rd.TorchFlicker26>|<torches moved>|<their largest move>|<lights moved>|<their
-	 *  largest move>|<torch lights>|<in a wall's box>|<other lights in a wall's box>" */
+	 *  largest move>|<torch lights>|<in a wall's box>|<other lights in a wall's box>|<rd.TorchMega26>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatch26() const;
 	// ---- the list of 2026-12-07, PR 8 (RDList25f.cpp): Heaven's ceilings and the towers' names
 	/** the face over storey K of Heaven's building BI (its frame's z, as TownBldPoint's): the slab's underside or the roof's, less the acoustic
