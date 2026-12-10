@@ -1,0 +1,396 @@
+{
+ "_note": "Heaven's modern goods' item icons (25). Made by pipeline/blender_numpy/rdm4_ui_gen.py and rdm4_ui_cut.py from hv_goods_art.json (ui_art.json's model FLUX.1 Krea dev, 30 steps, guidance 3.5; the item icons' painted style without its dark fantasy; things with white or silver parts painted on teal; 1024 x 1024, 3 seeds each, some redone with new prompts). 'chosen' is the export: the picked cut, transparent, longer side 256 like every item icon; an import gives each to the maps' UIArt under its id, as 928 icons <dir> does (T_RDM4_<id> under /Game/RandomDungeon/UI, border 0, inner 0..1).",
+ "_flags": "flags: 'backdrop' only (FLUX's teal ground is not flat at the border); every pick looked at on a dark ground: no painted shadow, no lettering. The teal ground stays inside small rings (the cans' pull rings), and the bandage is tinted pale mint by it.",
+ "model": "FLUX.1 Krea dev (quantized)",
+ "icons": [
+  {
+   "id": "icon_hv_canned_soup",
+   "prompt": "a game item illustration of one tin can of soup with a ring pull lid, its side wrapped in a plain red and cream striped paper band with a drawn bowl of steaming orange soup, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one tin can of soup with a ring pull lid, its side wrapped in a plain red and cream striped paper band with a drawn bowl of steaming orange soup, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 292711139,
+   "raw": "raw/icon_hv_canned_soup_flux1kreadev_292711139.png",
+   "cut": "cut/icon_hv_canned_soup_flux1kreadev_292711139.png",
+   "chosen": "export/icon_hv_canned_soup.png",
+   "size": [
+    192,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_energy_bar",
+   "prompt": "a game item illustration of one energy bar in a shiny plain orange foil wrapper with crimped ends, one end torn open showing a brown oat and nut bar, slight three-quarter view",
+   "full_prompt": "a game item illustration of one energy bar in a shiny plain orange foil wrapper with crimped ends, one end torn open showing a brown oat and nut bar, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 2120536624,
+   "raw": "raw/icon_hv_energy_bar_flux1kreadev_2120536624.png",
+   "cut": "cut/icon_hv_energy_bar_flux1kreadev_2120536624.png",
+   "chosen": "export/icon_hv_energy_bar.png",
+   "size": [
+    256,
+    210
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_soda_can",
+   "prompt": "a game item illustration of one aluminium soda can, plain glossy orange with two thin straight white rings round it near the top and bottom, a few small bubbles drawn on its middle, a silver top with a ring pull, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one aluminium soda can, plain glossy orange with two thin straight white rings round it near the top and bottom, a few small bubbles drawn on its middle, a silver top with a ring pull, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1625236756,
+   "raw": "raw/icon_hv_soda_can_r2_1625236756.png",
+   "cut": "cut/icon_hv_soda_can_r2_1625236756.png",
+   "chosen": "export/icon_hv_soda_can.png",
+   "size": [
+    159,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_bottled_water",
+   "prompt": "a game item illustration of one clear plastic bottle of water with a blue screw cap and a plain light blue band round its middle, the water clear and sparkling, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one clear plastic bottle of water with a blue screw cap and a plain light blue band round its middle, the water clear and sparkling, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1174377876,
+   "raw": "raw/icon_hv_bottled_water_flux1kreadev_1174377876.png",
+   "cut": "cut/icon_hv_bottled_water_flux1kreadev_1174377876.png",
+   "chosen": "export/icon_hv_bottled_water.png",
+   "size": [
+    105,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_coffee_cup",
+   "prompt": "a game item illustration of one paper takeaway coffee cup with a brown plastic lid and a brown cardboard sleeve, a thin curl of steam rising from its lid, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one paper takeaway coffee cup with a brown plastic lid and a brown cardboard sleeve, a thin curl of steam rising from its lid, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1352994508,
+   "raw": "raw/icon_hv_coffee_cup_flux1kreadev_1352994508.png",
+   "cut": "cut/icon_hv_coffee_cup_flux1kreadev_1352994508.png",
+   "chosen": "export/icon_hv_coffee_cup.png",
+   "size": [
+    205,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_sandwich",
+   "prompt": "a game item illustration of one triangular sandwich of white bread with lettuce, tomato, cheese and ham layers showing at its cut edge, slight three-quarter view",
+   "full_prompt": "a game item illustration of one triangular sandwich of white bread with lettuce, tomato, cheese and ham layers showing at its cut edge, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1793012685,
+   "raw": "raw/icon_hv_sandwich_flux1kreadev_1793012685.png",
+   "cut": "cut/icon_hv_sandwich_flux1kreadev_1793012685.png",
+   "chosen": "export/icon_hv_sandwich.png",
+   "size": [
+    256,
+    201
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_pizza_slice",
+   "prompt": "a game item illustration of one triangular slice of pepperoni pizza with melted cheese stretching, red pepperoni rounds and a golden crust, slight three-quarter view",
+   "full_prompt": "a game item illustration of one triangular slice of pepperoni pizza with melted cheese stretching, red pepperoni rounds and a golden crust, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1595793230,
+   "raw": "raw/icon_hv_pizza_slice_flux1kreadev_1595793230.png",
+   "cut": "cut/icon_hv_pizza_slice_flux1kreadev_1595793230.png",
+   "chosen": "export/icon_hv_pizza_slice.png",
+   "size": [
+    256,
+    219
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_noodle_cup",
+   "prompt": "a game item illustration of one instant noodle cup, a round paper cup with its lid peeled back showing curly noodles and green onion, a plain orange band round the cup, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one instant noodle cup, a round paper cup with its lid peeled back showing curly noodles and green onion, a plain orange band round the cup, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 176487845,
+   "raw": "raw/icon_hv_noodle_cup_r2_176487845.png",
+   "cut": "cut/icon_hv_noodle_cup_r2_176487845.png",
+   "chosen": "export/icon_hv_noodle_cup.png",
+   "size": [
+    180,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_apple_juice",
+   "prompt": "a game item illustration of one small rectangular juice carton with a bendy straw in its top, plain green with a drawn red apple on its side, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one small rectangular juice carton with a bendy straw in its top, plain green with a drawn red apple on its side, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1888097696,
+   "raw": "raw/icon_hv_apple_juice_flux1kreadev_1888097696.png",
+   "cut": "cut/icon_hv_apple_juice_flux1kreadev_1888097696.png",
+   "chosen": "export/icon_hv_apple_juice.png",
+   "size": [
+    158,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_chocolate_bar",
+   "prompt": "a game item illustration of one bar of dark chocolate half unwrapped from plain purple paper and silver foil, its squares of brown chocolate showing, one corner broken off, slight three-quarter view",
+   "full_prompt": "a game item illustration of one bar of dark chocolate half unwrapped from plain purple paper and silver foil, its squares of brown chocolate showing, one corner broken off, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1272385128,
+   "raw": "raw/icon_hv_chocolate_bar_flux1kreadev_1272385128.png",
+   "cut": "cut/icon_hv_chocolate_bar_flux1kreadev_1272385128.png",
+   "chosen": "export/icon_hv_chocolate_bar.png",
+   "size": [
+    256,
+    213
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_first_aid_kit",
+   "prompt": "a game item illustration of one compact dark green zippered first aid pouch with carry handle and a black carry handle and a white heart emblem on its front, slight three-quarter view",
+   "full_prompt": "a game item illustration of one compact dark green zippered first aid pouch with carry handle and a black carry handle and a white heart emblem on its front, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 100959143,
+   "raw": "raw/icon_hv_first_aid_kit_flux1kreadev_100959143.png",
+   "cut": "cut/icon_hv_first_aid_kit_flux1kreadev_100959143.png",
+   "chosen": "export/icon_hv_first_aid_kit.png",
+   "size": [
+    256,
+    211
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_painkillers",
+   "prompt": "a game item illustration of one small orange translucent plastic pill bottle with a white child-proof cap and a plain white band round it, white round tablets visible inside it, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one small orange translucent plastic pill bottle with a white child-proof cap and a plain white band round it, white round tablets visible inside it, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 461515078,
+   "raw": "raw/icon_hv_painkillers_r2_461515078.png",
+   "cut": "cut/icon_hv_painkillers_r2_461515078.png",
+   "chosen": "export/icon_hv_painkillers.png",
+   "size": [
+    137,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_bandage_roll",
+   "prompt": "a game item illustration of one roll of white gauze bandage with its loose end unrolling, a small metal clip on it, slight three-quarter view",
+   "full_prompt": "a game item illustration of one roll of white gauze bandage with its loose end unrolling, a small metal clip on it, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1624818615,
+   "raw": "raw/icon_hv_bandage_roll_flux1kreadev_1624818615.png",
+   "cut": "cut/icon_hv_bandage_roll_flux1kreadev_1624818615.png",
+   "chosen": "export/icon_hv_bandage_roll.png",
+   "size": [
+    256,
+    195
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_antidote_injector",
+   "prompt": "a game item illustration of one green medical auto-injector pen, a chunky green plastic tube with a yellow safety cap on one end and a clear window showing green liquid, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of one green medical auto-injector pen, a chunky green plastic tube with a yellow safety cap on one end and a clear window showing green liquid, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 477367901,
+   "raw": "raw/icon_hv_antidote_injector_flux1kreadev_477367901.png",
+   "cut": "cut/icon_hv_antidote_injector_flux1kreadev_477367901.png",
+   "chosen": "export/icon_hv_antidote_injector.png",
+   "size": [
+    256,
+    217
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_energy_drink",
+   "prompt": "a game item illustration of one tall slim aluminium energy drink can, glossy black with a jagged bright lime green lightning stripe, a silver top with a ring pull, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one tall slim aluminium energy drink can, glossy black with a jagged bright lime green lightning stripe, a silver top with a ring pull, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 180606505,
+   "raw": "raw/icon_hv_energy_drink_flux1kreadev_180606505.png",
+   "cut": "cut/icon_hv_energy_drink_flux1kreadev_180606505.png",
+   "chosen": "export/icon_hv_energy_drink.png",
+   "size": [
+    113,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_focus_stim",
+   "prompt": "a game item illustration of one small glass vial with a silver metal cap, filled with bright luminous blue liquid, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of one small glass vial with a silver metal cap, filled with bright luminous blue liquid, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1622710505,
+   "raw": "raw/icon_hv_focus_stim_r2_1622710505.png",
+   "cut": "cut/icon_hv_focus_stim_r2_1622710505.png",
+   "chosen": "export/icon_hv_focus_stim.png",
+   "size": [
+    134,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_flashlight",
+   "prompt": "a game item illustration of one black metal tactical flashlight lying diagonally, its lens end glowing with a bright white light, a rubber button on its side, slight three-quarter view",
+   "full_prompt": "a game item illustration of one black metal tactical flashlight lying diagonally, its lens end glowing with a bright white light, a rubber button on its side, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 736400694,
+   "raw": "raw/icon_hv_flashlight_flux1kreadev_736400694.png",
+   "cut": "cut/icon_hv_flashlight_flux1kreadev_736400694.png",
+   "chosen": "export/icon_hv_flashlight.png",
+   "size": [
+    256,
+    163
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_battery_pack",
+   "prompt": "a game item illustration of one rectangular rechargeable battery pack in dark grey plastic with a row of four small glowing green charge lights and a short cable, slight three-quarter view",
+   "full_prompt": "a game item illustration of one rectangular rechargeable battery pack in dark grey plastic with a row of four small glowing green charge lights and a short cable, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 4694632,
+   "raw": "raw/icon_hv_battery_pack_flux1kreadev_4694632.png",
+   "cut": "cut/icon_hv_battery_pack_flux1kreadev_4694632.png",
+   "chosen": "export/icon_hv_battery_pack.png",
+   "size": [
+    256,
+    223
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_repair_kit",
+   "prompt": "a game item illustration of a folded red multitool with its pliers open, lying on a short torn flat strip of silver grey duct tape, slight three-quarter view",
+   "full_prompt": "a game item illustration of a folded red multitool with its pliers open, lying on a short torn flat strip of silver grey duct tape, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 949955507,
+   "raw": "raw/icon_hv_repair_kit_r2_949955507.png",
+   "cut": "cut/icon_hv_repair_kit_r2_949955507.png",
+   "chosen": "export/icon_hv_repair_kit.png",
+   "size": [
+    256,
+    153
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_sewing_kit",
+   "prompt": "a game item illustration of one small open round tin sewing kit holding spools of red, blue and yellow thread, a few needles and a silver thimble, slight three-quarter view",
+   "full_prompt": "a game item illustration of one small open round tin sewing kit holding spools of red, blue and yellow thread, a few needles and a silver thimble, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1534209977,
+   "raw": "raw/icon_hv_sewing_kit_flux1kreadev_1534209977.png",
+   "cut": "cut/icon_hv_sewing_kit_flux1kreadev_1534209977.png",
+   "chosen": "export/icon_hv_sewing_kit.png",
+   "size": [
+    242,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_keycard",
+   "prompt": "a game item illustration of one plain plastic security keycard, white with a blue edge stripe, a golden chip and a black magnetic stripe, its corners rounded, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of one plain plastic security keycard, white with a blue edge stripe, a golden chip and a black magnetic stripe, its corners rounded, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1326472479,
+   "raw": "raw/icon_hv_keycard_r3_1326472479.png",
+   "cut": "cut/icon_hv_keycard_r3_1326472479.png",
+   "chosen": "export/icon_hv_keycard.png",
+   "size": [
+    252,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_hv_smartphone",
+   "prompt": "a game item illustration of one modern black smartphone, its glowing blue screen showing six plain coloured squares in two rows, slightly tilted, slight three-quarter view",
+   "full_prompt": "a game item illustration of one modern black smartphone, its glowing blue screen showing six plain coloured squares in two rows, slightly tilted, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 3074198,
+   "raw": "raw/icon_hv_smartphone_r2_3074198.png",
+   "cut": "cut/icon_hv_smartphone_r2_3074198.png",
+   "chosen": "export/icon_hv_smartphone.png",
+   "size": [
+    256,
+    251
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_credit_chip",
+   "prompt": "a game item illustration of one plastic payment card, metallic dark blue with a golden chip and a silver wave pattern, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of one plastic payment card, metallic dark blue with a golden chip and a silver wave pattern, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 959046803,
+   "raw": "raw/icon_hv_credit_chip_flux1kreadev_959046803.png",
+   "cut": "cut/icon_hv_credit_chip_flux1kreadev_959046803.png",
+   "chosen": "export/icon_hv_credit_chip.png",
+   "size": [
+    256,
+    237
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_toolbox",
+   "prompt": "a game item illustration of one red metal toolbox with a folding handle on its top and two latches on its front, a screwdriver handle peeking out of its lid, slight three-quarter view",
+   "full_prompt": "a game item illustration of one red metal toolbox with a folding handle on its top and two latches on its front, a screwdriver handle peeking out of its lid, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 569715710,
+   "raw": "raw/icon_hv_toolbox_flux1kreadev_569715710.png",
+   "cut": "cut/icon_hv_toolbox_flux1kreadev_569715710.png",
+   "chosen": "export/icon_hv_toolbox.png",
+   "size": [
+    242,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_hv_lockbox",
+   "prompt": "a game item illustration of one small steel lockbox safe, dark grey metal with a round combination dial and a chrome handle on its door, slight three-quarter view",
+   "full_prompt": "a game item illustration of one small steel lockbox safe, dark grey metal with a round combination dial and a chrome handle on its door, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat medium teal background filling the whole picture out to its edges, hand-painted video game item art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 769869820,
+   "raw": "raw/icon_hv_lockbox_flux1kreadev_769869820.png",
+   "cut": "cut/icon_hv_lockbox_flux1kreadev_769869820.png",
+   "chosen": "export/icon_hv_lockbox.png",
+   "size": [
+    245,
+    256
+   ],
+   "flags": []
+  }
+ ]
+}

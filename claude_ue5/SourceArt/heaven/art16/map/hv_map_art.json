@@ -1,0 +1,276 @@
+{
+ "_note": "Heaven's town map symbols (the list of 2026-11-22): a white pictogram on a coloured rounded square, for the modern city's facilities in place of the medieval map symbols. rdm4_ui_gen.py / rdm4_ui_cut.py on ui_art.json's model; each element's own style and white ground; exported at 512 like the colour map's mapc_ pictures.",
+ "invoke": {
+  "host": "http://192.168.1.35:9090",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14",
+  "vae": "FLUX.1-schnell_ae",
+  "steps": 30,
+  "guidance": 3.5,
+  "board": "claude-ue5 level4 UI",
+  "seeds": 3
+ },
+ "style": "hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline",
+ "styles": {
+  "panel": "made of blackened iron, worn dark leather and aged gold trim, the whole frame inside the picture with a wide empty white margin all around it",
+  "slot": "made of blackened iron, dark stone and aged gold trim, the whole frame inside the picture with a wide empty white margin all around it",
+  "bar": "made of blackened iron and aged gold trim, the whole frame inside the picture with an empty white margin all around it",
+  "icon": "a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it",
+  "ring": "made of blackened iron and aged gold trim, the whole ring inside the picture with a wide empty white margin all around it",
+  "ornament": "made of blackened iron and aged gold, the whole ornament inside the picture with a wide empty white margin all around it",
+  "texture": "a flat even painted texture, the same all along its length"
+ },
+ "backdrop": "alone on a plain pure white background, soft even light from the front",
+ "elements": [
+  {
+   "name": "hvmap_research_lab",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid deep violet rounded square tile with a single bold plain white symbol centred on it, the symbol is a laboratory flask with a small atom of three orbit rings above its neck",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_skyscraper",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid dark slate blue-grey rounded square tile with a single bold plain white symbol centred on it, the symbol is one very tall slender skyscraper tower with a pointed antenna on its top and rows of small square windows",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_office",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid steel blue rounded square tile with a single bold plain white symbol centred on it, the symbol is a wide rectangular office block with a grid of square windows and a door at the bottom middle",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_shop",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid magenta rounded square tile with a single bold plain white symbol centred on it, the symbol is a shopping bag with two rope handles",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_apartment",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid orange rounded square tile with a single bold plain white symbol centred on it, the symbol is a residential apartment block of three storeys with a flat roof, balconies and rows of windows",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_gear_shop",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid dark crimson rounded square tile with a single bold plain white symbol centred on it, the symbol is a wrench crossed over a heater shield",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_grocery",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid bright green rounded square tile with a single bold plain white symbol centred on it, the symbol is a supermarket shopping cart with two wheels",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_clinic",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid teal rounded square tile with a single bold plain white symbol centred on it, the symbol is a heart with a heartbeat pulse line running across it",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_chapel",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid indigo rounded square tile with a single bold plain white symbol centred on it, the symbol is a small chapel with a steep pointed roof, a round window and a five-pointed star above its peak",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_storage",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid brown rounded square tile with a single bold plain white symbol centred on it, the symbol is a self storage unit with a roll-up garage door of horizontal slats",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_bar",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid plum purple rounded square tile with a single bold plain white symbol centred on it, the symbol is a cocktail glass with a triangular bowl, a thin stem, an olive on a stick and a slice of lime on its rim",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_hotel",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid navy blue rounded square tile with a single bold plain white symbol centred on it, the symbol is a bed seen from the side with a pillow and a blanket",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_security",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid charcoal black rounded square tile with a single bold plain white symbol centred on it, the symbol is a police shield badge with a five-pointed star in its middle",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_bank",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid dark gold rounded square tile with a single bold plain white symbol centred on it, the symbol is a classical bank building front with a triangular roof pediment, four columns and a wide step under them",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_bus_stop",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid sky blue rounded square tile with a single bold plain white symbol centred on it, the symbol is a city bus seen from the front with a wide windscreen, two round headlights and two wheels",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_parking",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid royal blue rounded square tile with a single bold plain white symbol centred on it, the symbol is the capital letter P, large and bold",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_board",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid dark olive green rounded square tile with a single bold plain white symbol centred on it, the symbol is a notice board seen from the front: a wide rectangle drawn as a thick white outline standing on two short white legs, three small white paper notes pinned inside it",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_fountain",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid light cyan blue rounded square tile with a single bold plain white symbol centred on it, the symbol is a round city fountain basin with water jets arching up and falling back into it",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  },
+  {
+   "name": "hvmap_square",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "export": 512,
+   "prompt": "a city map facility icon: a solid forest green rounded square tile with a single bold plain white symbol centred on it, the symbol is a round leafy tree beside a park bench",
+   "style": "a perfectly flat two-colour vector pictogram in a clean modern transit map style, only the tile's one solid colour and pure white, the rounded square tile small in the middle of the picture, about half as wide as the picture, with a wide empty white margin all around it, crisp sharp edges, simple bold geometric shapes, minimal and clear",
+   "backdrop": "alone on a plain pure white background, soft even light from the front"
+  }
+ ],
+ "picks": {
+  "hvmap_research_lab": 1951365009,
+  "hvmap_skyscraper": 1951332859,
+  "hvmap_office": 272874320,
+  "hvmap_shop": 2019811537,
+  "hvmap_apartment": 799750890,
+  "hvmap_grocery": 167067804,
+  "hvmap_clinic": 1670451159,
+  "hvmap_chapel": 2031590141,
+  "hvmap_storage": 2455295,
+  "hvmap_bar": 558314042,
+  "hvmap_hotel": 527127876,
+  "hvmap_security": 680692983,
+  "hvmap_bank": 208236570,
+  "hvmap_bus_stop": 189977141,
+  "hvmap_fountain": 767675794,
+  "hvmap_gear_shop": 2022924889,
+  "hvmap_parking": 1718152235,
+  "hvmap_square": 703748452,
+  "hvmap_board": 1148092841
+ }
+}

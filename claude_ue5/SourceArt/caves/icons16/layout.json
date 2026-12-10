@@ -1,0 +1,1372 @@
+{
+ "icon_cave_deepiron_ore": {
+  "kind": "icon",
+  "size": [
+   237,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_glowcap": {
+  "kind": "icon",
+  "size": [
+   219,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blindfish_oil": {
+  "kind": "icon",
+  "size": [
+   228,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_batwing_leather": {
+  "kind": "icon",
+  "size": [
+   226,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_shard_red": {
+  "kind": "icon",
+  "size": [
+   194,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_shard_blue": {
+  "kind": "icon",
+  "size": [
+   215,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_shard_green": {
+  "kind": "icon",
+  "size": [
+   230,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_shard_yellow": {
+  "kind": "icon",
+  "size": [
+   256,
+   221
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_shard_violet": {
+  "kind": "icon",
+  "size": [
+   256,
+   241
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_socket_stone_red": {
+  "kind": "icon",
+  "size": [
+   239,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_socket_stone_blue": {
+  "kind": "icon",
+  "size": [
+   207,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_socket_stone_green": {
+  "kind": "icon",
+  "size": [
+   250,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_socket_stone_yellow": {
+  "kind": "icon",
+  "size": [
+   165,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_socket_stone_violet": {
+  "kind": "icon",
+  "size": [
+   204,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_ink": {
+  "kind": "icon",
+  "size": [
+   219,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_petrified_wood": {
+  "kind": "icon",
+  "size": [
+   256,
+   217
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_amber_insect": {
+  "kind": "icon",
+  "size": [
+   256,
+   242
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_sun_glass": {
+  "kind": "icon",
+  "size": [
+   197,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_darksight_potion": {
+  "kind": "icon",
+  "size": [
+   166,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_poison_resist_potion": {
+  "kind": "icon",
+  "size": [
+   90,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_slow_regen_potion": {
+  "kind": "icon",
+  "size": [
+   151,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_shard_blade": {
+  "kind": "icon",
+  "size": [
+   207,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_jawbone_club": {
+  "kind": "icon",
+  "size": [
+   256,
+   246
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_rib_dagger": {
+  "kind": "icon",
+  "size": [
+   170,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_lightless_bow": {
+  "kind": "icon",
+  "size": [
+   229,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blade_notched": {
+  "kind": "icon",
+  "size": [
+   256,
+   255
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blade_rapier": {
+  "kind": "icon",
+  "size": [
+   256,
+   200
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blade_falchion": {
+  "kind": "icon",
+  "size": [
+   249,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blade_runed": {
+  "kind": "icon",
+  "size": [
+   245,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blade_gladius": {
+  "kind": "icon",
+  "size": [
+   256,
+   232
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_spelunker_leathers": {
+  "kind": "icon",
+  "size": [
+   159,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_chitin_plate": {
+  "kind": "icon",
+  "size": [
+   256,
+   244
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_drowned_helm": {
+  "kind": "icon",
+  "size": [
+   194,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_drowned_cuirass": {
+  "kind": "icon",
+  "size": [
+   189,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_drowned_gauntlets": {
+  "kind": "icon",
+  "size": [
+   118,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_drowned_greaves": {
+  "kind": "icon",
+  "size": [
+   123,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_deepiron_armour": {
+  "kind": "icon",
+  "size": [
+   237,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_lucky_stone": {
+  "kind": "icon",
+  "size": [
+   214,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_bleeding_idol": {
+  "kind": "icon",
+  "size": [
+   160,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_gilded_skull": {
+  "kind": "icon",
+  "size": [
+   191,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_black_candle": {
+  "kind": "icon",
+  "size": [
+   256,
+   248
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_thorned_crown": {
+  "kind": "icon",
+  "size": [
+   256,
+   246
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_fossil_ammonite": {
+  "kind": "icon",
+  "size": [
+   252,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_fossil_fern": {
+  "kind": "icon",
+  "size": [
+   256,
+   225
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_fossil_fish": {
+  "kind": "icon",
+  "size": [
+   256,
+   201
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_fossil_claw": {
+  "kind": "icon",
+  "size": [
+   175,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_fossil_egg": {
+  "kind": "icon",
+  "size": [
+   192,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_ancient_tablet": {
+  "kind": "icon",
+  "size": [
+   161,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_cave_painting": {
+  "kind": "icon",
+  "size": [
+   256,
+   228
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_waystone_fragment": {
+  "kind": "icon",
+  "size": [
+   243,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_tower_key": {
+  "kind": "icon",
+  "size": [
+   230,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_raw_ruby": {
+  "kind": "icon",
+  "size": [
+   247,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_raw_sapphire": {
+  "kind": "icon",
+  "size": [
+   256,
+   254
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_raw_emerald": {
+  "kind": "icon",
+  "size": [
+   256,
+   250
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_raw_topaz": {
+  "kind": "icon",
+  "size": [
+   228,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_old_coins": {
+  "kind": "icon",
+  "size": [
+   256,
+   209
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_dragonglass": {
+  "kind": "icon",
+  "size": [
+   228,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blackstone": {
+  "kind": "icon",
+  "size": [
+   256,
+   218
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_cave_pearl": {
+  "kind": "icon",
+  "size": [
+   252,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_grave_moss": {
+  "kind": "icon",
+  "size": [
+   256,
+   247
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_crawler_chitin": {
+  "kind": "icon",
+  "size": [
+   256,
+   203
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_geode_shard_white": {
+  "kind": "icon",
+  "size": [
+   233,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_socket_stone_white": {
+  "kind": "icon",
+  "size": [
+   199,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_giant_femur": {
+  "kind": "icon",
+  "size": [
+   256,
+   250
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_wyrm_vertebra": {
+  "kind": "icon",
+  "size": [
+   256,
+   242
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_frost_quartz": {
+  "kind": "icon",
+  "size": [
+   195,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_miners_pick": {
+  "kind": "icon",
+  "size": [
+   210,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_glowworm_amulet": {
+  "kind": "icon",
+  "size": [
+   219,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_deepiron_ingot": {
+  "kind": "icon",
+  "size": [
+   256,
+   156
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_ring_echo": {
+  "kind": "icon",
+  "size": [
+   173,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_blade_khopesh": {
+  "kind": "icon",
+  "size": [
+   245,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_cave_fossil_trilobite": {
+  "kind": "icon",
+  "size": [
+   179,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "_icons": {},
+ "_weapons": {}
+}

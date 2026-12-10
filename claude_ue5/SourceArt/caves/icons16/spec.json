@@ -1,0 +1,1162 @@
+{
+ "_note": "Cave items' inventory icons (72). Made by pipeline/blender_numpy/rdm4_ui_gen.py and rdm4_ui_cut.py from cave16_art.json (ui_art.json's model FLUX.1 Krea dev, 30 steps, guidance 3.5, its icon style and ground; 1024 x 1024; 3 seeds each, some elements redone with new prompts). 'chosen' is the export: the picked cut, transparent, longer side 256 like every earlier item icon; an import stage gives each to the maps' UIArt under its id, as 928 icons <dir> does (T_RDM4_<id> under /Game/RandomDungeon/UI, border 0, inner 0..1).",
+ "model": "FLUX.1 Krea dev (quantized)",
+ "icons": [
+  {
+   "id": "icon_cave_deepiron_ore",
+   "category": "material",
+   "prompt": "a game item illustration of one rough chunk of dark blue-black deepiron ore, a jagged rock with glinting dark blue metallic veins and facets, slight three-quarter view",
+   "full_prompt": "a game item illustration of one rough chunk of dark blue-black deepiron ore, a jagged rock with glinting dark blue metallic veins and facets, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1905673021,
+   "raw": "raw/icon_cave_deepiron_ore_flux1kreadev_1905673021.png",
+   "cut": "cut/icon_cave_deepiron_ore_flux1kreadev_1905673021.png",
+   "chosen": "export/icon_cave_deepiron_ore.png",
+   "size": [
+    237,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_deepiron_ingot",
+   "category": "material",
+   "prompt": "a game item illustration of one dark steel ingot with a faint blue tint, a smooth cast metal bar shaped like a long flat brick with bevelled sloped sides, a dull metallic sheen with soft grey highlights, slight three-quarter view",
+   "full_prompt": "a game item illustration of one dark steel ingot with a faint blue tint, a smooth cast metal bar shaped like a long flat brick with bevelled sloped sides, a dull metallic sheen with soft grey highlights, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1742892599,
+   "raw": "raw/icon_cave_deepiron_ingot_flux1kreadev_1742892599.png",
+   "cut": "cut/icon_cave_deepiron_ingot_flux1kreadev_1742892599.png",
+   "chosen": "export/icon_cave_deepiron_ingot.png",
+   "size": [
+    256,
+    156
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_glowcap",
+   "category": "material",
+   "prompt": "a game item illustration of one glowing cyan cave mushroom with a broad round cap and a slender pale stem, its cap and gills shining bright cyan light, slight three-quarter view",
+   "full_prompt": "a game item illustration of one glowing cyan cave mushroom with a broad round cap and a slender pale stem, its cap and gills shining bright cyan light, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 567490677,
+   "raw": "raw/icon_cave_glowcap_flux1kreadev_567490677.png",
+   "cut": "cut/icon_cave_glowcap_flux1kreadev_567490677.png",
+   "chosen": "export/icon_cave_glowcap.png",
+   "size": [
+    219,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_grave_moss",
+   "category": "material",
+   "prompt": "a game item illustration of one soft round clump of grey-green moss with a few tiny pale threads and a little dark earth under it, slight three-quarter view",
+   "full_prompt": "a game item illustration of one soft round clump of grey-green moss with a few tiny pale threads and a little dark earth under it, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 762525282,
+   "raw": "raw/icon_cave_grave_moss_flux1kreadev_762525282.png",
+   "cut": "cut/icon_cave_grave_moss_flux1kreadev_762525282.png",
+   "chosen": "export/icon_cave_grave_moss.png",
+   "size": [
+    256,
+    247
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_cave_pearl",
+   "category": "material",
+   "prompt": "a game item illustration of one large round lustrous grey-white cave pearl with a soft iridescent sheen and a bright highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one large round lustrous grey-white cave pearl with a soft iridescent sheen and a bright highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 752172388,
+   "raw": "raw/icon_cave_cave_pearl_flux1kreadev_752172388.png",
+   "cut": "cut/icon_cave_cave_pearl_flux1kreadev_752172388.png",
+   "chosen": "export/icon_cave_cave_pearl.png",
+   "size": [
+    252,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_cave_blindfish_oil",
+   "category": "material",
+   "prompt": "a game item illustration of a small round glass flask with a cork stopper, filled with pale milky yellow oil, a thin cord tied round its neck, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small round glass flask with a cork stopper, filled with pale milky yellow oil, a thin cord tied round its neck, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1315569531,
+   "raw": "raw/icon_cave_blindfish_oil_flux1kreadev_1315569531.png",
+   "cut": "cut/icon_cave_blindfish_oil_flux1kreadev_1315569531.png",
+   "chosen": "export/icon_cave_blindfish_oil.png",
+   "size": [
+    228,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_batwing_leather",
+   "category": "material",
+   "prompt": "a game item illustration of a folded sheet of dark grey-brown bat-wing leather, thin membranous hide with fine veins and a scalloped edge, slight three-quarter view",
+   "full_prompt": "a game item illustration of a folded sheet of dark grey-brown bat-wing leather, thin membranous hide with fine veins and a scalloped edge, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1862831320,
+   "raw": "raw/icon_cave_batwing_leather_flux1kreadev_1862831320.png",
+   "cut": "cut/icon_cave_batwing_leather_flux1kreadev_1862831320.png",
+   "chosen": "export/icon_cave_batwing_leather.png",
+   "size": [
+    226,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_crawler_chitin",
+   "category": "material",
+   "prompt": "a game item illustration of one single detached curved shield-shaped piece of glossy black beetle shell, a broken carapace plate with an iridescent green and violet sheen and a ragged broken edge, lying flat, slight three-quarter view",
+   "full_prompt": "a game item illustration of one single detached curved shield-shaped piece of glossy black beetle shell, a broken carapace plate with an iridescent green and violet sheen and a ragged broken edge, lying flat, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1075048205,
+   "raw": "raw/icon_cave_crawler_chitin_flux1kreadev_1075048205.png",
+   "cut": "cut/icon_cave_crawler_chitin_flux1kreadev_1075048205.png",
+   "chosen": "export/icon_cave_crawler_chitin.png",
+   "size": [
+    256,
+    203
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_shard_red",
+   "category": "material",
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent deep red crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small cluster of three jagged raw translucent deep red crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1003933374,
+   "raw": "raw/icon_cave_geode_shard_red_flux1kreadev_1003933374.png",
+   "cut": "cut/icon_cave_geode_shard_red_flux1kreadev_1003933374.png",
+   "chosen": "export/icon_cave_geode_shard_red.png",
+   "size": [
+    194,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_shard_blue",
+   "category": "material",
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent deep blue crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small cluster of three jagged raw translucent deep blue crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1328119071,
+   "raw": "raw/icon_cave_geode_shard_blue_flux1kreadev_1328119071.png",
+   "cut": "cut/icon_cave_geode_shard_blue_flux1kreadev_1328119071.png",
+   "chosen": "export/icon_cave_geode_shard_blue.png",
+   "size": [
+    215,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_shard_green",
+   "category": "material",
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent emerald green crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small cluster of three jagged raw translucent emerald green crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 298822373,
+   "raw": "raw/icon_cave_geode_shard_green_flux1kreadev_298822373.png",
+   "cut": "cut/icon_cave_geode_shard_green_flux1kreadev_298822373.png",
+   "chosen": "export/icon_cave_geode_shard_green.png",
+   "size": [
+    230,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_shard_yellow",
+   "category": "material",
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent golden yellow crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small cluster of three jagged raw translucent golden yellow crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1223892348,
+   "raw": "raw/icon_cave_geode_shard_yellow_flux1kreadev_1223892348.png",
+   "cut": "cut/icon_cave_geode_shard_yellow_flux1kreadev_1223892348.png",
+   "chosen": "export/icon_cave_geode_shard_yellow.png",
+   "size": [
+    256,
+    221
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_shard_white",
+   "category": "material",
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent milky white crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small cluster of three jagged raw translucent milky white crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 60467315,
+   "raw": "raw/icon_cave_geode_shard_white_flux1kreadev_60467315.png",
+   "cut": "cut/icon_cave_geode_shard_white_flux1kreadev_60467315.png",
+   "chosen": "export/icon_cave_geode_shard_white.png",
+   "size": [
+    233,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_shard_violet",
+   "category": "material",
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent violet purple crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small cluster of three jagged raw translucent violet purple crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 218625381,
+   "raw": "raw/icon_cave_geode_shard_violet_flux1kreadev_218625381.png",
+   "cut": "cut/icon_cave_geode_shard_violet_flux1kreadev_218625381.png",
+   "chosen": "export/icon_cave_geode_shard_violet.png",
+   "size": [
+    256,
+    241
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_socket_stone_red",
+   "category": "material",
+   "prompt": "a game item illustration of one polished faceted deep red ruby gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one polished faceted deep red ruby gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 412674967,
+   "raw": "raw/icon_cave_socket_stone_red_flux1kreadev_412674967.png",
+   "cut": "cut/icon_cave_socket_stone_red_flux1kreadev_412674967.png",
+   "chosen": "export/icon_cave_socket_stone_red.png",
+   "size": [
+    239,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_socket_stone_blue",
+   "category": "material",
+   "prompt": "a game item illustration of one polished faceted deep blue sapphire gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one polished faceted deep blue sapphire gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1004454954,
+   "raw": "raw/icon_cave_socket_stone_blue_flux1kreadev_1004454954.png",
+   "cut": "cut/icon_cave_socket_stone_blue_flux1kreadev_1004454954.png",
+   "chosen": "export/icon_cave_socket_stone_blue.png",
+   "size": [
+    207,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_socket_stone_green",
+   "category": "material",
+   "prompt": "a game item illustration of one polished faceted emerald green gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one polished faceted emerald green gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1666808899,
+   "raw": "raw/icon_cave_socket_stone_green_flux1kreadev_1666808899.png",
+   "cut": "cut/icon_cave_socket_stone_green_flux1kreadev_1666808899.png",
+   "chosen": "export/icon_cave_socket_stone_green.png",
+   "size": [
+    250,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_socket_stone_yellow",
+   "category": "material",
+   "prompt": "a game item illustration of one polished faceted golden yellow topaz gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one polished faceted golden yellow topaz gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1930120808,
+   "raw": "raw/icon_cave_socket_stone_yellow_flux1kreadev_1930120808.png",
+   "cut": "cut/icon_cave_socket_stone_yellow_flux1kreadev_1930120808.png",
+   "chosen": "export/icon_cave_socket_stone_yellow.png",
+   "size": [
+    165,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_socket_stone_white",
+   "category": "material",
+   "prompt": "a game item illustration of one polished faceted clear white diamond gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one polished faceted clear white diamond gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1896636358,
+   "raw": "raw/icon_cave_socket_stone_white_flux1kreadev_1896636358.png",
+   "cut": "cut/icon_cave_socket_stone_white_flux1kreadev_1896636358.png",
+   "chosen": "export/icon_cave_socket_stone_white.png",
+   "size": [
+    199,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_socket_stone_violet",
+   "category": "material",
+   "prompt": "a game item illustration of one polished faceted violet amethyst gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "full_prompt": "a game item illustration of one polished faceted violet amethyst gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 922657873,
+   "raw": "raw/icon_cave_socket_stone_violet_flux1kreadev_922657873.png",
+   "cut": "cut/icon_cave_socket_stone_violet_flux1kreadev_922657873.png",
+   "chosen": "export/icon_cave_socket_stone_violet.png",
+   "size": [
+    204,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_geode_ink",
+   "category": "material",
+   "prompt": "a game item illustration of a small round dark glass ink pot with its cork beside it, filled with black ink glittering with tiny violet and blue crystal flecks, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small round dark glass ink pot with its cork beside it, filled with black ink glittering with tiny violet and blue crystal flecks, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 2134594315,
+   "raw": "raw/icon_cave_geode_ink_flux1kreadev_2134594315.png",
+   "cut": "cut/icon_cave_geode_ink_flux1kreadev_2134594315.png",
+   "chosen": "export/icon_cave_geode_ink.png",
+   "size": [
+    219,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_giant_femur",
+   "category": "material",
+   "prompt": "a game item illustration of one huge old giant's thigh bone, a long yellowed femur with knobbly ends, cracks and brown stains, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of one huge old giant's thigh bone, a long yellowed femur with knobbly ends, cracks and brown stains, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1866986798,
+   "raw": "raw/icon_cave_giant_femur_flux1kreadev_1866986798.png",
+   "cut": "cut/icon_cave_giant_femur_flux1kreadev_1866986798.png",
+   "chosen": "export/icon_cave_giant_femur.png",
+   "size": [
+    256,
+    250
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_wyrm_vertebra",
+   "category": "material",
+   "prompt": "a game item illustration of one great curved spinal vertebra bone of a wyrm, yellowed bone with long jutting spurs and a round hollow core, slight three-quarter view",
+   "full_prompt": "a game item illustration of one great curved spinal vertebra bone of a wyrm, yellowed bone with long jutting spurs and a round hollow core, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 752903377,
+   "raw": "raw/icon_cave_wyrm_vertebra_flux1kreadev_752903377.png",
+   "cut": "cut/icon_cave_wyrm_vertebra_flux1kreadev_752903377.png",
+   "chosen": "export/icon_cave_wyrm_vertebra.png",
+   "size": [
+    256,
+    242
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_petrified_wood",
+   "category": "material",
+   "prompt": "a game item illustration of one chunk of petrified wood, a log section turned to stone, grey and amber stone with visible growth rings on its cut end, slight three-quarter view",
+   "full_prompt": "a game item illustration of one chunk of petrified wood, a log section turned to stone, grey and amber stone with visible growth rings on its cut end, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 469776125,
+   "raw": "raw/icon_cave_petrified_wood_flux1kreadev_469776125.png",
+   "cut": "cut/icon_cave_petrified_wood_flux1kreadev_469776125.png",
+   "chosen": "export/icon_cave_petrified_wood.png",
+   "size": [
+    256,
+    217
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_amber_insect",
+   "category": "material",
+   "prompt": "a game item illustration of one smooth polished lump of golden amber with a small dark insect trapped inside it, glowing warm orange where light passes, slight three-quarter view",
+   "full_prompt": "a game item illustration of one smooth polished lump of golden amber with a small dark insect trapped inside it, glowing warm orange where light passes, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1350953104,
+   "raw": "raw/icon_cave_amber_insect_flux1kreadev_1350953104.png",
+   "cut": "cut/icon_cave_amber_insect_flux1kreadev_1350953104.png",
+   "chosen": "export/icon_cave_amber_insect.png",
+   "size": [
+    256,
+    242
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_frost_quartz",
+   "category": "material",
+   "prompt": "a game item illustration of a cluster of icy pale-blue frost quartz crystals with frosted white tips and a faint cold glow, slight three-quarter view",
+   "full_prompt": "a game item illustration of a cluster of icy pale-blue frost quartz crystals with frosted white tips and a faint cold glow, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat dark charcoal grey background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat dark charcoal grey background, soft even light from the front",
+   "ground": "charcoal",
+   "seed": 212814552,
+   "raw": "raw/icon_cave_frost_quartz_flux1kreadev_212814552.png",
+   "cut": "cut/icon_cave_frost_quartz_flux1kreadev_212814552.png",
+   "chosen": "export/icon_cave_frost_quartz.png",
+   "size": [
+    195,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_sun_glass",
+   "category": "material",
+   "prompt": "a game item illustration of one jagged shard of amber-gold glassy sun-glass, translucent and glowing warm gold inside, sharp edges, slight three-quarter view",
+   "full_prompt": "a game item illustration of one jagged shard of amber-gold glassy sun-glass, translucent and glowing warm gold inside, sharp edges, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1076579145,
+   "raw": "raw/icon_cave_sun_glass_flux1kreadev_1076579145.png",
+   "cut": "cut/icon_cave_sun_glass_flux1kreadev_1076579145.png",
+   "chosen": "export/icon_cave_sun_glass.png",
+   "size": [
+    197,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_darksight_potion",
+   "category": "potion",
+   "prompt": "a game item illustration of a round-bellied glass flask with a black iron stopper, filled with glowing dark violet liquid with tiny pale sparkles, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of a round-bellied glass flask with a black iron stopper, filled with glowing dark violet liquid with tiny pale sparkles, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1611385517,
+   "raw": "raw/icon_cave_darksight_potion_flux1kreadev_1611385517.png",
+   "cut": "cut/icon_cave_darksight_potion_flux1kreadev_1611385517.png",
+   "chosen": "export/icon_cave_darksight_potion.png",
+   "size": [
+    166,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_poison_resist_potion",
+   "category": "potion",
+   "prompt": "a game item illustration of a tall slim glass bottle with a cork stopper sealed in green wax, filled with glowing bright green liquid, a small sprig of leaves tied at its neck, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of a tall slim glass bottle with a cork stopper sealed in green wax, filled with glowing bright green liquid, a small sprig of leaves tied at its neck, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 371288555,
+   "raw": "raw/icon_cave_poison_resist_potion_flux1kreadev_371288555.png",
+   "cut": "cut/icon_cave_poison_resist_potion_flux1kreadev_371288555.png",
+   "chosen": "export/icon_cave_poison_resist_potion.png",
+   "size": [
+    90,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_slow_regen_potion",
+   "category": "potion",
+   "prompt": "a game item illustration of a pear-shaped glass flask with a cork stopper, filled with softly glowing red-gold liquid with slow rising bubbles, upright, slight three-quarter view",
+   "full_prompt": "a game item illustration of a pear-shaped glass flask with a cork stopper, filled with softly glowing red-gold liquid with slow rising bubbles, upright, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1917194471,
+   "raw": "raw/icon_cave_slow_regen_potion_flux1kreadev_1917194471.png",
+   "cut": "cut/icon_cave_slow_regen_potion_flux1kreadev_1917194471.png",
+   "chosen": "export/icon_cave_slow_regen_potion.png",
+   "size": [
+    151,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_miners_pick",
+   "category": "weapon",
+   "prompt": "a game item illustration of a miner's pickaxe: a long straight worn wooden handle with one narrow curved iron head fixed across its top end, the head tapering to a sharp point on each side, lying diagonally, the whole pickaxe small in the middle of the picture, slight three-quarter view",
+   "full_prompt": "a game item illustration of a miner's pickaxe: a long straight worn wooden handle with one narrow curved iron head fixed across its top end, the head tapering to a sharp point on each side, lying diagonally, the whole pickaxe small in the middle of the picture, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 680093114,
+   "raw": "raw/icon_cave_miners_pick_flux1kreadev_680093114.png",
+   "cut": "cut/icon_cave_miners_pick_flux1kreadev_680093114.png",
+   "chosen": "export/icon_cave_miners_pick.png",
+   "size": [
+    210,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_shard_blade",
+   "category": "weapon",
+   "prompt": "a game item illustration of a sword with a blade of translucent pale blue cave crystal, a dark iron crossguard and a leather-wrapped grip, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a sword with a blade of translucent pale blue cave crystal, a dark iron crossguard and a leather-wrapped grip, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 66610408,
+   "raw": "raw/icon_cave_shard_blade_flux1kreadev_66610408.png",
+   "cut": "cut/icon_cave_shard_blade_flux1kreadev_66610408.png",
+   "chosen": "export/icon_cave_shard_blade.png",
+   "size": [
+    207,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_jawbone_club",
+   "category": "weapon",
+   "prompt": "a game item illustration of a crude club made from a huge yellowed animal jawbone with its jagged teeth along one edge, a leather-bound grip, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a crude club made from a huge yellowed animal jawbone with its jagged teeth along one edge, a leather-bound grip, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 994487720,
+   "raw": "raw/icon_cave_jawbone_club_flux1kreadev_994487720.png",
+   "cut": "cut/icon_cave_jawbone_club_flux1kreadev_994487720.png",
+   "chosen": "export/icon_cave_jawbone_club.png",
+   "size": [
+    256,
+    246
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_rib_dagger",
+   "category": "weapon",
+   "prompt": "a game item illustration of a dagger with a curved blade carved from a sharpened pale rib bone, its grip wrapped in dark leather strips, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a dagger with a curved blade carved from a sharpened pale rib bone, its grip wrapped in dark leather strips, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1236742869,
+   "raw": "raw/icon_cave_rib_dagger_flux1kreadev_1236742869.png",
+   "cut": "cut/icon_cave_rib_dagger_flux1kreadev_1236742869.png",
+   "chosen": "export/icon_cave_rib_dagger.png",
+   "size": [
+    170,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_lightless_bow",
+   "category": "weapon",
+   "prompt": "a game item illustration of a matte black longbow, a tall curved bow with a taut thin string and a dark leather grip, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a matte black longbow, a tall curved bow with a taut thin string and a dark leather grip, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1244908537,
+   "raw": "raw/icon_cave_lightless_bow_flux1kreadev_1244908537.png",
+   "cut": "cut/icon_cave_lightless_bow_flux1kreadev_1244908537.png",
+   "chosen": "export/icon_cave_lightless_bow.png",
+   "size": [
+    229,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blade_notched",
+   "category": "weapon",
+   "prompt": "a game item illustration of an old steel broadsword with a wide blade full of notches and nicks, a worn leather grip and a heavy iron crossguard, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of an old steel broadsword with a wide blade full of notches and nicks, a worn leather grip and a heavy iron crossguard, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1729043258,
+   "raw": "raw/icon_cave_blade_notched_flux1kreadev_1729043258.png",
+   "cut": "cut/icon_cave_blade_notched_flux1kreadev_1729043258.png",
+   "chosen": "export/icon_cave_blade_notched.png",
+   "size": [
+    256,
+    255
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blade_rapier",
+   "category": "weapon",
+   "prompt": "a game item illustration of an old slender steel rapier with a long thin blade and an ornate tarnished silver swept-hilt guard, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of an old slender steel rapier with a long thin blade and an ornate tarnished silver swept-hilt guard, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 594567763,
+   "raw": "raw/icon_cave_blade_rapier_flux1kreadev_594567763.png",
+   "cut": "cut/icon_cave_blade_rapier_flux1kreadev_594567763.png",
+   "chosen": "export/icon_cave_blade_rapier.png",
+   "size": [
+    256,
+    200
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blade_falchion",
+   "category": "weapon",
+   "prompt": "a game item illustration of an old curved single-edged steel falchion with a wide blade widening toward its tip and a brass crossguard, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of an old curved single-edged steel falchion with a wide blade widening toward its tip and a brass crossguard, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 533803877,
+   "raw": "raw/icon_cave_blade_falchion_flux1kreadev_533803877.png",
+   "cut": "cut/icon_cave_blade_falchion_flux1kreadev_533803877.png",
+   "chosen": "export/icon_cave_blade_falchion.png",
+   "size": [
+    249,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blade_runed",
+   "category": "weapon",
+   "prompt": "a game item illustration of an old steel longsword with faintly glowing blue runes etched down its blade and a dark iron crossguard, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of an old steel longsword with faintly glowing blue runes etched down its blade and a dark iron crossguard, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1366918413,
+   "raw": "raw/icon_cave_blade_runed_flux1kreadev_1366918413.png",
+   "cut": "cut/icon_cave_blade_runed_flux1kreadev_1366918413.png",
+   "chosen": "export/icon_cave_blade_runed.png",
+   "size": [
+    245,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blade_gladius",
+   "category": "weapon",
+   "prompt": "a game item illustration of an old short steel gladius with a broad leaf-shaped blade, a round wooden pommel and a bronze guard, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of an old short steel gladius with a broad leaf-shaped blade, a round wooden pommel and a bronze guard, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 151401931,
+   "raw": "raw/icon_cave_blade_gladius_flux1kreadev_151401931.png",
+   "cut": "cut/icon_cave_blade_gladius_flux1kreadev_151401931.png",
+   "chosen": "export/icon_cave_blade_gladius.png",
+   "size": [
+    256,
+    232
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blade_khopesh",
+   "category": "weapon",
+   "prompt": "a game item illustration of an ancient Egyptian khopesh sword of bronze: a dark wooden grip, a straight bronze neck and then a curved blade bending outward like a big question mark, its sharp edge on the outside of the curve, lying diagonally, the whole sword small in the middle of the picture, slight three-quarter view",
+   "full_prompt": "a game item illustration of an ancient Egyptian khopesh sword of bronze: a dark wooden grip, a straight bronze neck and then a curved blade bending outward like a big question mark, its sharp edge on the outside of the curve, lying diagonally, the whole sword small in the middle of the picture, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1616516343,
+   "raw": "raw/icon_cave_blade_khopesh_flux1kreadev_1616516343.png",
+   "cut": "cut/icon_cave_blade_khopesh_flux1kreadev_1616516343.png",
+   "chosen": "export/icon_cave_blade_khopesh.png",
+   "size": [
+    245,
+    256
+   ],
+   "flags": [
+    "backdrop"
+   ]
+  },
+  {
+   "id": "icon_cave_spelunker_leathers",
+   "category": "armour",
+   "prompt": "a game item illustration of a brown leather jerkin with buckled straps and pockets, a small iron lamp hook on its shoulder, slight three-quarter view",
+   "full_prompt": "a game item illustration of a brown leather jerkin with buckled straps and pockets, a small iron lamp hook on its shoulder, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1653033876,
+   "raw": "raw/icon_cave_spelunker_leathers_flux1kreadev_1653033876.png",
+   "cut": "cut/icon_cave_spelunker_leathers_flux1kreadev_1653033876.png",
+   "chosen": "export/icon_cave_spelunker_leathers.png",
+   "size": [
+    159,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_chitin_plate",
+   "category": "armour",
+   "prompt": "a game item illustration of a cuirass of glossy black insect-shell armour plates with ridged overlapping segments and an iridescent sheen, slight three-quarter view",
+   "full_prompt": "a game item illustration of a cuirass of glossy black insect-shell armour plates with ridged overlapping segments and an iridescent sheen, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1287942639,
+   "raw": "raw/icon_cave_chitin_plate_flux1kreadev_1287942639.png",
+   "cut": "cut/icon_cave_chitin_plate_flux1kreadev_1287942639.png",
+   "chosen": "export/icon_cave_chitin_plate.png",
+   "size": [
+    256,
+    244
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_drowned_helm",
+   "category": "armour",
+   "prompt": "a game item illustration of an empty corroded sea-green iron knight's helm crusted with white barnacles and green verdigris, a narrow visor slit, slight three-quarter view",
+   "full_prompt": "a game item illustration of an empty corroded sea-green iron knight's helm crusted with white barnacles and green verdigris, a narrow visor slit, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1641240570,
+   "raw": "raw/icon_cave_drowned_helm_flux1kreadev_1641240570.png",
+   "cut": "cut/icon_cave_drowned_helm_flux1kreadev_1641240570.png",
+   "chosen": "export/icon_cave_drowned_helm.png",
+   "size": [
+    194,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_drowned_cuirass",
+   "category": "armour",
+   "prompt": "a game item illustration of a corroded sea-green iron knight's breastplate crusted with white barnacles and green verdigris, slight three-quarter view",
+   "full_prompt": "a game item illustration of a corroded sea-green iron knight's breastplate crusted with white barnacles and green verdigris, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1752330723,
+   "raw": "raw/icon_cave_drowned_cuirass_flux1kreadev_1752330723.png",
+   "cut": "cut/icon_cave_drowned_cuirass_flux1kreadev_1752330723.png",
+   "chosen": "export/icon_cave_drowned_cuirass.png",
+   "size": [
+    189,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_drowned_gauntlets",
+   "category": "armour",
+   "prompt": "a game item illustration of a pair of corroded sea-green iron gauntlets crusted with small white barnacles and green verdigris, side by side, slight three-quarter view",
+   "full_prompt": "a game item illustration of a pair of corroded sea-green iron gauntlets crusted with small white barnacles and green verdigris, side by side, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 2140522453,
+   "raw": "raw/icon_cave_drowned_gauntlets_flux1kreadev_2140522453.png",
+   "cut": "cut/icon_cave_drowned_gauntlets_flux1kreadev_2140522453.png",
+   "chosen": "export/icon_cave_drowned_gauntlets.png",
+   "size": [
+    118,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_drowned_greaves",
+   "category": "armour",
+   "prompt": "a game item illustration of a pair of corroded sea-green iron greaves, leg armour with knee plates crusted with small white barnacles and green verdigris, side by side, slight three-quarter view",
+   "full_prompt": "a game item illustration of a pair of corroded sea-green iron greaves, leg armour with knee plates crusted with small white barnacles and green verdigris, side by side, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 60117773,
+   "raw": "raw/icon_cave_drowned_greaves_flux1kreadev_60117773.png",
+   "cut": "cut/icon_cave_drowned_greaves_flux1kreadev_60117773.png",
+   "chosen": "export/icon_cave_drowned_greaves.png",
+   "size": [
+    123,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_deepiron_armour",
+   "category": "armour",
+   "prompt": "a game item illustration of a dark blue steel plate cuirass with layered pauldrons, deep blue-black metal with bright blue edges and rivets, slight three-quarter view",
+   "full_prompt": "a game item illustration of a dark blue steel plate cuirass with layered pauldrons, deep blue-black metal with bright blue edges and rivets, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1102896438,
+   "raw": "raw/icon_cave_deepiron_armour_flux1kreadev_1102896438.png",
+   "cut": "cut/icon_cave_deepiron_armour_flux1kreadev_1102896438.png",
+   "chosen": "export/icon_cave_deepiron_armour.png",
+   "size": [
+    237,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_ring_echo",
+   "category": "wearable",
+   "prompt": "a game item illustration of a silver ring set with a round lustrous dove-grey pearl with a soft pink and blue sheen, slight three-quarter view",
+   "full_prompt": "a game item illustration of a silver ring set with a round lustrous dove-grey pearl with a soft pink and blue sheen, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1183278795,
+   "raw": "raw/icon_cave_ring_echo_flux1kreadev_1183278795.png",
+   "cut": "cut/icon_cave_ring_echo_flux1kreadev_1183278795.png",
+   "chosen": "export/icon_cave_ring_echo.png",
+   "size": [
+    173,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_lucky_stone",
+   "category": "wearable",
+   "prompt": "a game item illustration of a plain bronze ring set with a rough small gold nugget, slight three-quarter view",
+   "full_prompt": "a game item illustration of a plain bronze ring set with a rough small gold nugget, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 535954692,
+   "raw": "raw/icon_cave_lucky_stone_flux1kreadev_535954692.png",
+   "cut": "cut/icon_cave_lucky_stone_flux1kreadev_535954692.png",
+   "chosen": "export/icon_cave_lucky_stone.png",
+   "size": [
+    214,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_glowworm_amulet",
+   "category": "wearable",
+   "prompt": "a game item illustration of a pendant amulet, a round glass locket in a bronze rim with a small bronze loop on top, holding a softly glowing green larva, the whole pendant small in the middle of the picture, slight three-quarter view",
+   "full_prompt": "a game item illustration of a pendant amulet, a round glass locket in a bronze rim with a small bronze loop on top, holding a softly glowing green larva, the whole pendant small in the middle of the picture, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 461043432,
+   "raw": "raw/icon_cave_glowworm_amulet_flux1kreadev_461043432.png",
+   "cut": "cut/icon_cave_glowworm_amulet_flux1kreadev_461043432.png",
+   "chosen": "export/icon_cave_glowworm_amulet.png",
+   "size": [
+    219,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_bleeding_idol",
+   "category": "wearable",
+   "prompt": "a game item illustration of a small crude carved dark stone idol of a hunched figure with dark red blood running from its eyes, slight three-quarter view",
+   "full_prompt": "a game item illustration of a small crude carved dark stone idol of a hunched figure with dark red blood running from its eyes, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 605908605,
+   "raw": "raw/icon_cave_bleeding_idol_flux1kreadev_605908605.png",
+   "cut": "cut/icon_cave_bleeding_idol_flux1kreadev_605908605.png",
+   "chosen": "export/icon_cave_bleeding_idol.png",
+   "size": [
+    160,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_gilded_skull",
+   "category": "wearable",
+   "prompt": "a game item illustration of a human skull covered in gold leaf, its gilding worn and cracked, dark hollow eyes, slight three-quarter view",
+   "full_prompt": "a game item illustration of a human skull covered in gold leaf, its gilding worn and cracked, dark hollow eyes, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 233127074,
+   "raw": "raw/icon_cave_gilded_skull_flux1kreadev_233127074.png",
+   "cut": "cut/icon_cave_gilded_skull_flux1kreadev_233127074.png",
+   "chosen": "export/icon_cave_gilded_skull.png",
+   "size": [
+    191,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_black_candle",
+   "category": "wearable",
+   "prompt": "a game item illustration of a thick black wax candle with dripping wax, burning with a small pale violet flame, standing on a small iron dish, slight three-quarter view",
+   "full_prompt": "a game item illustration of a thick black wax candle with dripping wax, burning with a small pale violet flame, standing on a small iron dish, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1881031143,
+   "raw": "raw/icon_cave_black_candle_flux1kreadev_1881031143.png",
+   "cut": "cut/icon_cave_black_candle_flux1kreadev_1881031143.png",
+   "chosen": "export/icon_cave_black_candle.png",
+   "size": [
+    256,
+    248
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_thorned_crown",
+   "category": "wearable",
+   "prompt": "a game item illustration of a crown of twisted black iron thorns with long sharp spikes, dried red stains on its points, slight three-quarter view",
+   "full_prompt": "a game item illustration of a crown of twisted black iron thorns with long sharp spikes, dried red stains on its points, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 427120399,
+   "raw": "raw/icon_cave_thorned_crown_flux1kreadev_427120399.png",
+   "cut": "cut/icon_cave_thorned_crown_flux1kreadev_427120399.png",
+   "chosen": "export/icon_cave_thorned_crown.png",
+   "size": [
+    256,
+    246
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_fossil_ammonite",
+   "category": "lasting",
+   "prompt": "a game item illustration of a round spiral ammonite fossil shell in grey-brown stone, its ribbed coil clearly carved by nature, slight three-quarter view",
+   "full_prompt": "a game item illustration of a round spiral ammonite fossil shell in grey-brown stone, its ribbed coil clearly carved by nature, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1253654023,
+   "raw": "raw/icon_cave_fossil_ammonite_flux1kreadev_1253654023.png",
+   "cut": "cut/icon_cave_fossil_ammonite_flux1kreadev_1253654023.png",
+   "chosen": "export/icon_cave_fossil_ammonite.png",
+   "size": [
+    252,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_fossil_trilobite",
+   "category": "lasting",
+   "prompt": "a game item illustration of one fossil trilobite, an ancient oval sea bug with a rounded head shield, many ribbed body segments and three lengthwise lobes, turned to dark brown stone, seen from above, slight three-quarter view",
+   "full_prompt": "a game item illustration of one fossil trilobite, an ancient oval sea bug with a rounded head shield, many ribbed body segments and three lengthwise lobes, turned to dark brown stone, seen from above, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain flat medium teal background, soft even light from the front",
+   "ground": "teal",
+   "seed": 1831196447,
+   "raw": "raw/icon_cave_fossil_trilobite_flux1kreadev_1831196447.png",
+   "cut": "cut/icon_cave_fossil_trilobite_flux1kreadev_1831196447.png",
+   "chosen": "export/icon_cave_fossil_trilobite.png",
+   "size": [
+    179,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_fossil_fern",
+   "category": "lasting",
+   "prompt": "a game item illustration of a fossil fern leaf imprint pressed in a flat slab of grey-brown stone, slight three-quarter view",
+   "full_prompt": "a game item illustration of a fossil fern leaf imprint pressed in a flat slab of grey-brown stone, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 695177583,
+   "raw": "raw/icon_cave_fossil_fern_flux1kreadev_695177583.png",
+   "cut": "cut/icon_cave_fossil_fern_flux1kreadev_695177583.png",
+   "chosen": "export/icon_cave_fossil_fern.png",
+   "size": [
+    256,
+    225
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_fossil_fish",
+   "category": "lasting",
+   "prompt": "a game item illustration of a fossil fish skeleton imprint pressed in a flat slab of pale tan stone, slight three-quarter view",
+   "full_prompt": "a game item illustration of a fossil fish skeleton imprint pressed in a flat slab of pale tan stone, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1343037328,
+   "raw": "raw/icon_cave_fossil_fish_flux1kreadev_1343037328.png",
+   "cut": "cut/icon_cave_fossil_fish_flux1kreadev_1343037328.png",
+   "chosen": "export/icon_cave_fossil_fish.png",
+   "size": [
+    256,
+    201
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_fossil_claw",
+   "category": "lasting",
+   "prompt": "a game item illustration of one large curved fossil claw of a great beast, brown and grey stone, sharp tip, slight three-quarter view",
+   "full_prompt": "a game item illustration of one large curved fossil claw of a great beast, brown and grey stone, sharp tip, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 350515038,
+   "raw": "raw/icon_cave_fossil_claw_flux1kreadev_350515038.png",
+   "cut": "cut/icon_cave_fossil_claw_flux1kreadev_350515038.png",
+   "chosen": "export/icon_cave_fossil_claw.png",
+   "size": [
+    175,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_fossil_egg",
+   "category": "lasting",
+   "prompt": "a game item illustration of one large fossilised egg of brown and grey stone with a cracked speckled surface, slight three-quarter view",
+   "full_prompt": "a game item illustration of one large fossilised egg of brown and grey stone with a cracked speckled surface, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 18586516,
+   "raw": "raw/icon_cave_fossil_egg_flux1kreadev_18586516.png",
+   "cut": "cut/icon_cave_fossil_egg_flux1kreadev_18586516.png",
+   "chosen": "export/icon_cave_fossil_egg.png",
+   "size": [
+    192,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_ancient_tablet",
+   "category": "lasting",
+   "prompt": "a game item illustration of an ancient carved stone tablet with rows of worn engraved glyphs, its corners chipped, slight three-quarter view",
+   "full_prompt": "a game item illustration of an ancient carved stone tablet with rows of worn engraved glyphs, its corners chipped, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 544500398,
+   "raw": "raw/icon_cave_ancient_tablet_flux1kreadev_544500398.png",
+   "cut": "cut/icon_cave_ancient_tablet_flux1kreadev_544500398.png",
+   "chosen": "export/icon_cave_ancient_tablet.png",
+   "size": [
+    161,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_cave_painting",
+   "category": "lasting",
+   "prompt": "a game item illustration of a broken fragment of flat cave rock painted with red ochre hunters and a deer in simple strokes, slight three-quarter view",
+   "full_prompt": "a game item illustration of a broken fragment of flat cave rock painted with red ochre hunters and a deer in simple strokes, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1807840053,
+   "raw": "raw/icon_cave_cave_painting_flux1kreadev_1807840053.png",
+   "cut": "cut/icon_cave_cave_painting_flux1kreadev_1807840053.png",
+   "chosen": "export/icon_cave_cave_painting.png",
+   "size": [
+    256,
+    228
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_waystone_fragment",
+   "category": "lasting",
+   "prompt": "a game item illustration of a broken shard of grey stone carved with softly glowing blue runes, slight three-quarter view",
+   "full_prompt": "a game item illustration of a broken shard of grey stone carved with softly glowing blue runes, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1761379032,
+   "raw": "raw/icon_cave_waystone_fragment_flux1kreadev_1761379032.png",
+   "cut": "cut/icon_cave_waystone_fragment_flux1kreadev_1761379032.png",
+   "chosen": "export/icon_cave_waystone_fragment.png",
+   "size": [
+    243,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_tower_key",
+   "category": "lasting",
+   "prompt": "a game item illustration of a heavy ornate black iron key with a large ring bow and an intricate toothed bit, lying diagonally, slight three-quarter view",
+   "full_prompt": "a game item illustration of a heavy ornate black iron key with a large ring bow and an intricate toothed bit, lying diagonally, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 634521348,
+   "raw": "raw/icon_cave_tower_key_flux1kreadev_634521348.png",
+   "cut": "cut/icon_cave_tower_key_flux1kreadev_634521348.png",
+   "chosen": "export/icon_cave_tower_key.png",
+   "size": [
+    230,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_raw_ruby",
+   "category": "trade",
+   "prompt": "a game item illustration of one rough uncut lump of raw ruby, a natural deep red gemstone with an uneven waxy surface, bits of grey rock clinging to it, slight three-quarter view",
+   "full_prompt": "a game item illustration of one rough uncut lump of raw ruby, a natural deep red gemstone with an uneven waxy surface, bits of grey rock clinging to it, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1063731471,
+   "raw": "raw/icon_cave_raw_ruby_flux1kreadev_1063731471.png",
+   "cut": "cut/icon_cave_raw_ruby_flux1kreadev_1063731471.png",
+   "chosen": "export/icon_cave_raw_ruby.png",
+   "size": [
+    247,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_raw_sapphire",
+   "category": "trade",
+   "prompt": "a game item illustration of one rough uncut lump of raw sapphire, a natural deep blue gemstone with an uneven waxy surface, bits of grey rock clinging to it, slight three-quarter view",
+   "full_prompt": "a game item illustration of one rough uncut lump of raw sapphire, a natural deep blue gemstone with an uneven waxy surface, bits of grey rock clinging to it, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 588638899,
+   "raw": "raw/icon_cave_raw_sapphire_flux1kreadev_588638899.png",
+   "cut": "cut/icon_cave_raw_sapphire_flux1kreadev_588638899.png",
+   "chosen": "export/icon_cave_raw_sapphire.png",
+   "size": [
+    256,
+    254
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_raw_emerald",
+   "category": "trade",
+   "prompt": "a game item illustration of one rough uncut hexagonal raw emerald crystal, a natural green gemstone with uneven faces, bits of grey rock clinging to it, slight three-quarter view",
+   "full_prompt": "a game item illustration of one rough uncut hexagonal raw emerald crystal, a natural green gemstone with uneven faces, bits of grey rock clinging to it, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1362588748,
+   "raw": "raw/icon_cave_raw_emerald_flux1kreadev_1362588748.png",
+   "cut": "cut/icon_cave_raw_emerald_flux1kreadev_1362588748.png",
+   "chosen": "export/icon_cave_raw_emerald.png",
+   "size": [
+    256,
+    250
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_raw_topaz",
+   "category": "trade",
+   "prompt": "a game item illustration of one rough uncut lump of raw topaz, a natural golden orange gemstone with uneven faces, bits of grey rock clinging to it, slight three-quarter view",
+   "full_prompt": "a game item illustration of one rough uncut lump of raw topaz, a natural golden orange gemstone with uneven faces, bits of grey rock clinging to it, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1960746329,
+   "raw": "raw/icon_cave_raw_topaz_flux1kreadev_1960746329.png",
+   "cut": "cut/icon_cave_raw_topaz_flux1kreadev_1960746329.png",
+   "chosen": "export/icon_cave_raw_topaz.png",
+   "size": [
+    228,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_old_coins",
+   "category": "trade",
+   "prompt": "a game item illustration of a small heap of tarnished ancient bronze and dull silver coins with worn faces, green patina on a few of them, slight three-quarter view from above",
+   "full_prompt": "a game item illustration of a small heap of tarnished ancient bronze and dull silver coins with worn faces, green patina on a few of them, slight three-quarter view from above, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1527905258,
+   "raw": "raw/icon_cave_old_coins_flux1kreadev_1527905258.png",
+   "cut": "cut/icon_cave_old_coins_flux1kreadev_1527905258.png",
+   "chosen": "export/icon_cave_old_coins.png",
+   "size": [
+    256,
+    209
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_dragonglass",
+   "category": "trade",
+   "prompt": "a game item illustration of one jagged chunk of black glassy obsidian dragonglass with a purple sheen on its sharp faces, slight three-quarter view",
+   "full_prompt": "a game item illustration of one jagged chunk of black glassy obsidian dragonglass with a purple sheen on its sharp faces, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 1953834055,
+   "raw": "raw/icon_cave_dragonglass_flux1kreadev_1953834055.png",
+   "cut": "cut/icon_cave_dragonglass_flux1kreadev_1953834055.png",
+   "chosen": "export/icon_cave_dragonglass.png",
+   "size": [
+    228,
+    256
+   ],
+   "flags": []
+  },
+  {
+   "id": "icon_cave_blackstone",
+   "category": "trade",
+   "prompt": "a game item illustration of one dense matte black stone block, a rough-hewn rectangular brick of dark stone, slight three-quarter view",
+   "full_prompt": "a game item illustration of one dense matte black stone block, a rough-hewn rectangular brick of dark stone, slight three-quarter view, a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline, alone on a plain pure white background, soft even light from the front",
+   "ground": "white",
+   "seed": 36543062,
+   "raw": "raw/icon_cave_blackstone_flux1kreadev_36543062.png",
+   "cut": "cut/icon_cave_blackstone_flux1kreadev_36543062.png",
+   "chosen": "export/icon_cave_blackstone.png",
+   "size": [
+    256,
+    218
+   ],
+   "flags": []
+  }
+ ]
+}

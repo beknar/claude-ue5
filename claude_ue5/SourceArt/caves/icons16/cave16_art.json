@@ -1,0 +1,770 @@
+{
+ "_note": "Cave items' icons (the list of 2026-11-22 caves): rdm4_ui_gen.py / rdm4_ui_cut.py on ui_art.json's model, styles and ground. Pale things (pearl, white shard and stone, bones) are painted on teal: on white the cut takes them with the ground.",
+ "invoke": {
+  "host": "http://192.168.1.35:9090",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14",
+  "vae": "FLUX.1-schnell_ae",
+  "steps": 30,
+  "guidance": 3.5,
+  "board": "claude-ue5 level4 UI",
+  "seeds": 3
+ },
+ "style": "hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline",
+ "styles": {
+  "panel": "made of blackened iron, worn dark leather and aged gold trim, the whole frame inside the picture with a wide empty white margin all around it",
+  "slot": "made of blackened iron, dark stone and aged gold trim, the whole frame inside the picture with a wide empty white margin all around it",
+  "bar": "made of blackened iron and aged gold trim, the whole frame inside the picture with an empty white margin all around it",
+  "icon": "a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it",
+  "ring": "made of blackened iron and aged gold trim, the whole ring inside the picture with a wide empty white margin all around it",
+  "ornament": "made of blackened iron and aged gold, the whole ornament inside the picture with a wide empty white margin all around it",
+  "texture": "a flat even painted texture, the same all along its length"
+ },
+ "backdrop": "alone on a plain pure white background, soft even light from the front",
+ "elements": [
+  {
+   "name": "icon_cave_deepiron_ore",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one rough chunk of dark blue-black deepiron ore, a jagged rock with glinting dark blue metallic veins and facets, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_deepiron_ingot",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one dark steel ingot with a faint blue tint, a smooth cast metal bar shaped like a long flat brick with bevelled sloped sides, a dull metallic sheen with soft grey highlights, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_glowcap",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one glowing cyan cave mushroom with a broad round cap and a slender pale stem, its cap and gills shining bright cyan light, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_grave_moss",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one soft round clump of grey-green moss with a few tiny pale threads and a little dark earth under it, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_cave_pearl",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one large round lustrous grey-white cave pearl with a soft iridescent sheen and a bright highlight, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_blindfish_oil",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small round glass flask with a cork stopper, filled with pale milky yellow oil, a thin cord tied round its neck, upright, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_batwing_leather",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a folded sheet of dark grey-brown bat-wing leather, thin membranous hide with fine veins and a scalloped edge, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_crawler_chitin",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one single detached curved shield-shaped piece of glossy black beetle shell, a broken carapace plate with an iridescent green and violet sheen and a ragged broken edge, lying flat, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_geode_shard_red",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent deep red crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_geode_shard_blue",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent deep blue crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_geode_shard_green",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent emerald green crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_geode_shard_yellow",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent golden yellow crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_geode_shard_white",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent milky white crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_geode_shard_violet",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small cluster of three jagged raw translucent violet purple crystal shards broken from a geode, sharp pointed tips, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_socket_stone_red",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one polished faceted deep red ruby gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_socket_stone_blue",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one polished faceted deep blue sapphire gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_socket_stone_green",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one polished faceted emerald green gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_socket_stone_yellow",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one polished faceted golden yellow topaz gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_socket_stone_white",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one polished faceted clear white diamond gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_socket_stone_violet",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one polished faceted violet amethyst gem stone, an oval cut jewel with sharp bright facets and a sparkling highlight, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_geode_ink",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small round dark glass ink pot with its cork beside it, filled with black ink glittering with tiny violet and blue crystal flecks, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_giant_femur",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one huge old giant's thigh bone, a long yellowed femur with knobbly ends, cracks and brown stains, lying diagonally, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_wyrm_vertebra",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one great curved spinal vertebra bone of a wyrm, yellowed bone with long jutting spurs and a round hollow core, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_petrified_wood",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one chunk of petrified wood, a log section turned to stone, grey and amber stone with visible growth rings on its cut end, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_amber_insect",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one smooth polished lump of golden amber with a small dark insect trapped inside it, glowing warm orange where light passes, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_frost_quartz",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a cluster of icy pale-blue frost quartz crystals with frosted white tips and a faint cold glow, slight three-quarter view",
+   "backdrop": "alone on a plain flat dark charcoal grey background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat dark charcoal grey background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_sun_glass",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one jagged shard of amber-gold glassy sun-glass, translucent and glowing warm gold inside, sharp edges, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_darksight_potion",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a round-bellied glass flask with a black iron stopper, filled with glowing dark violet liquid with tiny pale sparkles, upright, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_poison_resist_potion",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a tall slim glass bottle with a cork stopper sealed in green wax, filled with glowing bright green liquid, a small sprig of leaves tied at its neck, upright, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_slow_regen_potion",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a pear-shaped glass flask with a cork stopper, filled with softly glowing red-gold liquid with slow rising bubbles, upright, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_miners_pick",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a miner's pickaxe: a long straight worn wooden handle with one narrow curved iron head fixed across its top end, the head tapering to a sharp point on each side, lying diagonally, the whole pickaxe small in the middle of the picture, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_shard_blade",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a sword with a blade of translucent pale blue cave crystal, a dark iron crossguard and a leather-wrapped grip, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_jawbone_club",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a crude club made from a huge yellowed animal jawbone with its jagged teeth along one edge, a leather-bound grip, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_rib_dagger",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a dagger with a curved blade carved from a sharpened pale rib bone, its grip wrapped in dark leather strips, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_lightless_bow",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a matte black longbow, a tall curved bow with a taut thin string and a dark leather grip, lying diagonally, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "icon_cave_blade_notched",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an old steel broadsword with a wide blade full of notches and nicks, a worn leather grip and a heavy iron crossguard, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_blade_rapier",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an old slender steel rapier with a long thin blade and an ornate tarnished silver swept-hilt guard, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_blade_falchion",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an old curved single-edged steel falchion with a wide blade widening toward its tip and a brass crossguard, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_blade_runed",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an old steel longsword with faintly glowing blue runes etched down its blade and a dark iron crossguard, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_blade_gladius",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an old short steel gladius with a broad leaf-shaped blade, a round wooden pommel and a bronze guard, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_blade_khopesh",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an ancient Egyptian khopesh sword of bronze: a dark wooden grip, a straight bronze neck and then a curved blade bending outward like a big question mark, its sharp edge on the outside of the curve, lying diagonally, the whole sword small in the middle of the picture, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_spelunker_leathers",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a brown leather jerkin with buckled straps and pockets, a small iron lamp hook on its shoulder, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_chitin_plate",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a cuirass of glossy black insect-shell armour plates with ridged overlapping segments and an iridescent sheen, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_drowned_helm",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an empty corroded sea-green iron knight's helm crusted with white barnacles and green verdigris, a narrow visor slit, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_drowned_cuirass",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a corroded sea-green iron knight's breastplate crusted with white barnacles and green verdigris, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_drowned_gauntlets",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a pair of corroded sea-green iron gauntlets crusted with small white barnacles and green verdigris, side by side, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_drowned_greaves",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a pair of corroded sea-green iron greaves, leg armour with knee plates crusted with small white barnacles and green verdigris, side by side, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_deepiron_armour",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a dark blue steel plate cuirass with layered pauldrons, deep blue-black metal with bright blue edges and rivets, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_ring_echo",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a silver ring set with a round lustrous dove-grey pearl with a soft pink and blue sheen, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "icon_cave_lucky_stone",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a plain bronze ring set with a rough small gold nugget, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "icon_cave_glowworm_amulet",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a pendant amulet, a round glass locket in a bronze rim with a small bronze loop on top, holding a softly glowing green larva, the whole pendant small in the middle of the picture, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_bleeding_idol",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small crude carved dark stone idol of a hunched figure with dark red blood running from its eyes, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_gilded_skull",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a human skull covered in gold leaf, its gilding worn and cracked, dark hollow eyes, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_black_candle",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a thick black wax candle with dripping wax, burning with a small pale violet flame, standing on a small iron dish, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_thorned_crown",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a crown of twisted black iron thorns with long sharp spikes, dried red stains on its points, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "icon_cave_fossil_ammonite",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a round spiral ammonite fossil shell in grey-brown stone, its ribbed coil clearly carved by nature, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_fossil_trilobite",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one fossil trilobite, an ancient oval sea bug with a rounded head shield, many ribbed body segments and three lengthwise lobes, turned to dark brown stone, seen from above, slight three-quarter view",
+   "backdrop": "alone on a plain flat medium teal background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat teal background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "icon_cave_fossil_fern",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a fossil fern leaf imprint pressed in a flat slab of grey-brown stone, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_fossil_fish",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a fossil fish skeleton imprint pressed in a flat slab of pale tan stone, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_fossil_claw",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one large curved fossil claw of a great beast, brown and grey stone, sharp tip, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_fossil_egg",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one large fossilised egg of brown and grey stone with a cracked speckled surface, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_ancient_tablet",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an ancient carved stone tablet with rows of worn engraved glyphs, its corners chipped, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_cave_painting",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a broken fragment of flat cave rock painted with red ochre hunters and a deer in simple strokes, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_waystone_fragment",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a broken shard of grey stone carved with softly glowing blue runes, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_tower_key",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a heavy ornate black iron key with a large ring bow and an intricate toothed bit, lying diagonally, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "icon_cave_raw_ruby",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one rough uncut lump of raw ruby, a natural deep red gemstone with an uneven waxy surface, bits of grey rock clinging to it, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_raw_sapphire",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one rough uncut lump of raw sapphire, a natural deep blue gemstone with an uneven waxy surface, bits of grey rock clinging to it, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_raw_emerald",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one rough uncut hexagonal raw emerald crystal, a natural green gemstone with uneven faces, bits of grey rock clinging to it, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_raw_topaz",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one rough uncut lump of raw topaz, a natural golden orange gemstone with uneven faces, bits of grey rock clinging to it, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_old_coins",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small heap of tarnished ancient bronze and dull silver coins with worn faces, green patina on a few of them, slight three-quarter view from above"
+  },
+  {
+   "name": "icon_cave_dragonglass",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one jagged chunk of black glassy obsidian dragonglass with a purple sheen on its sharp faces, slight three-quarter view"
+  },
+  {
+   "name": "icon_cave_blackstone",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one dense matte black stone block, a rough-hewn rectangular brick of dark stone, slight three-quarter view"
+  }
+ ],
+ "picks": {
+  "icon_cave_deepiron_ore": 1905673021,
+  "icon_cave_glowcap": 567490677,
+  "icon_cave_blindfish_oil": 1315569531,
+  "icon_cave_batwing_leather": 1862831320,
+  "icon_cave_geode_shard_red": 1003933374,
+  "icon_cave_geode_shard_blue": 1328119071,
+  "icon_cave_geode_shard_green": 298822373,
+  "icon_cave_geode_shard_yellow": 1223892348,
+  "icon_cave_geode_shard_violet": 218625381,
+  "icon_cave_socket_stone_red": 412674967,
+  "icon_cave_socket_stone_blue": 1004454954,
+  "icon_cave_socket_stone_green": 1666808899,
+  "icon_cave_socket_stone_yellow": 1930120808,
+  "icon_cave_socket_stone_violet": 922657873,
+  "icon_cave_geode_ink": 2134594315,
+  "icon_cave_petrified_wood": 469776125,
+  "icon_cave_amber_insect": 1350953104,
+  "icon_cave_sun_glass": 1076579145,
+  "icon_cave_darksight_potion": 1611385517,
+  "icon_cave_poison_resist_potion": 371288555,
+  "icon_cave_slow_regen_potion": 1917194471,
+  "icon_cave_shard_blade": 66610408,
+  "icon_cave_jawbone_club": 994487720,
+  "icon_cave_rib_dagger": 1236742869,
+  "icon_cave_lightless_bow": 1244908537,
+  "icon_cave_blade_notched": 1729043258,
+  "icon_cave_blade_rapier": 594567763,
+  "icon_cave_blade_falchion": 533803877,
+  "icon_cave_blade_runed": 1366918413,
+  "icon_cave_blade_gladius": 151401931,
+  "icon_cave_spelunker_leathers": 1653033876,
+  "icon_cave_chitin_plate": 1287942639,
+  "icon_cave_drowned_helm": 1641240570,
+  "icon_cave_drowned_cuirass": 1752330723,
+  "icon_cave_drowned_gauntlets": 2140522453,
+  "icon_cave_drowned_greaves": 60117773,
+  "icon_cave_deepiron_armour": 1102896438,
+  "icon_cave_lucky_stone": 535954692,
+  "icon_cave_bleeding_idol": 605908605,
+  "icon_cave_gilded_skull": 233127074,
+  "icon_cave_black_candle": 1881031143,
+  "icon_cave_thorned_crown": 427120399,
+  "icon_cave_fossil_ammonite": 1253654023,
+  "icon_cave_fossil_fern": 695177583,
+  "icon_cave_fossil_fish": 1343037328,
+  "icon_cave_fossil_claw": 350515038,
+  "icon_cave_fossil_egg": 18586516,
+  "icon_cave_ancient_tablet": 544500398,
+  "icon_cave_cave_painting": 1807840053,
+  "icon_cave_waystone_fragment": 1761379032,
+  "icon_cave_tower_key": 634521348,
+  "icon_cave_raw_ruby": 1063731471,
+  "icon_cave_raw_sapphire": 588638899,
+  "icon_cave_raw_emerald": 1362588748,
+  "icon_cave_raw_topaz": 1960746329,
+  "icon_cave_old_coins": 1527905258,
+  "icon_cave_dragonglass": 1953834055,
+  "icon_cave_blackstone": 36543062,
+  "icon_cave_cave_pearl": 752172388,
+  "icon_cave_grave_moss": 762525282,
+  "icon_cave_crawler_chitin": 1075048205,
+  "icon_cave_geode_shard_white": 60467315,
+  "icon_cave_socket_stone_white": 1896636358,
+  "icon_cave_giant_femur": 1866986798,
+  "icon_cave_wyrm_vertebra": 752903377,
+  "icon_cave_frost_quartz": 212814552,
+  "icon_cave_miners_pick": 680093114,
+  "icon_cave_glowworm_amulet": 461043432,
+  "icon_cave_deepiron_ingot": 1742892599,
+  "icon_cave_ring_echo": 1183278795,
+  "icon_cave_blade_khopesh": 1616516343,
+  "icon_cave_fossil_trilobite": 1831196447
+ }
+}

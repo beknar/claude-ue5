@@ -1,0 +1,245 @@
+{
+ "food_fresh_mackerel": {
+  "kind": "icon",
+  "size": [
+   256,
+   184
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_smoked_herring": {
+  "kind": "icon",
+  "size": [
+   256,
+   244
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_salted_cod": {
+  "kind": "icon",
+  "size": [
+   256,
+   237
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_eel": {
+  "kind": "icon",
+  "size": [
+   256,
+   147
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_crab": {
+  "kind": "icon",
+  "size": [
+   256,
+   202
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_lobster": {
+  "kind": "icon",
+  "size": [
+   238,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_oysters": {
+  "kind": "icon",
+  "size": [
+   256,
+   194
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_mussels": {
+  "kind": "icon",
+  "size": [
+   256,
+   245
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_grilled_mackerel": {
+  "kind": "icon",
+  "size": [
+   256,
+   237
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_boiled_lobster": {
+  "kind": "icon",
+  "size": [
+   256,
+   248
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_fish_stew": {
+  "kind": "icon",
+  "size": [
+   256,
+   212
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "food_eel_pie": {
+  "kind": "icon",
+  "size": [
+   256,
+   200
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "_icons": {
+  "Fresh Mackerel": "food_fresh_mackerel",
+  "Smoked Herring": "food_smoked_herring",
+  "Salted Cod": "food_salted_cod",
+  "Eel": "food_eel",
+  "Crab": "food_crab",
+  "Lobster": "food_lobster",
+  "Oysters": "food_oysters",
+  "Mussels": "food_mussels",
+  "Grilled Mackerel": "food_grilled_mackerel",
+  "Boiled Lobster": "food_boiled_lobster",
+  "Fish Stew": "food_fish_stew",
+  "Eel Pie": "food_eel_pie"
+ },
+ "_weapons": {}
+}

@@ -1,0 +1,130 @@
+{
+ "Heaven.City": {
+  "files": [
+   "Heaven_City_01.wav",
+   "Heaven_City_02.wav",
+   "Heaven_City_03.wav",
+   "Heaven_City_04.wav",
+   "Heaven_City_05.wav",
+   "Heaven_City_06.wav"
+  ],
+  "seconds": [
+   36.788,
+   49.062,
+   33.375,
+   26.281,
+   53.498,
+   43.633
+  ],
+  "source": [
+   "guild: Ambience_City_01_Loop.wav",
+   "guild: Ambience_City_02_Loop.wav",
+   "guild: Ambience_City_03_Loop.wav",
+   "guild: Ambience_City_04_Loop.wav",
+   "guild: Ambience_City_Cars_01_Loop.wav",
+   "guild: Ambience_City_Cars_02_Loop.wav"
+  ],
+  "gain_db": [
+   10.5,
+   8.9,
+   8.9,
+   5.9,
+   7.9,
+   9.8
+  ]
+ },
+ "Heaven.CityNight": {
+  "files": [
+   "Heaven_CityNight_01.wav",
+   "Heaven_CityNight_02.wav"
+  ],
+  "seconds": [
+   28.236,
+   7.625
+  ],
+  "source": [
+   "guild: Ambience_City_Night_01_Loop.wav",
+   "guild: Ambience_City_Night_02_Loop.wav"
+  ],
+  "gain_db": [
+   13.5,
+   9.2
+  ]
+ },
+ "Heaven.Crowd": {
+  "files": [
+   "Heaven_Crowd_01.wav",
+   "Heaven_Crowd_02.wav",
+   "Heaven_Crowd_03.wav",
+   "Heaven_Crowd_04.wav"
+  ],
+  "seconds": [
+   26.34,
+   24.648,
+   26.347,
+   27.874
+  ],
+  "source": [
+   "guild: Ambience_City_Small_Crowd_Loop.wav",
+   "guild: Ambience_Crowd_01_Loop.wav",
+   "guild: Ambience_Crowd_02_Loop.wav",
+   "guild: Ambience_Crowd_03_Loop.wav"
+  ],
+  "gain_db": [
+   9.5,
+   10.6,
+   7.7,
+   7.8
+  ]
+ },
+ "Heaven.Horn": {
+  "files": [
+   "Heaven_Horn_01.wav",
+   "Heaven_Horn_02.wav"
+  ],
+  "seconds": [
+   1.182,
+   0.2
+  ],
+  "source": [
+   "honda: VEHHorn_Honda CB500F Horn Long 02_SNDBTS_MCH.wav",
+   "kawa: VEHHorn_Kawasaki Ninja ZX 10R Horn Single 03_SNDBTS_MCK.wav"
+  ],
+  "gain_db": [
+   3.5,
+   0.7
+  ]
+ },
+ "Heaven.PassBy": {
+  "files": [
+   "Heaven_PassBy_01.wav",
+   "Heaven_PassBy_02.wav"
+  ],
+  "seconds": [
+   9.0,
+   4.963
+  ],
+  "source": [
+   "pass: AMBTraf_Traffic Multiple Cars Passing By 25_SNDBTS_PB-TTC2.wav",
+   "pass: VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2.wav"
+  ],
+  "gain_db": [
+   -4.3,
+   -5.2
+  ]
+ },
+ "Heaven.Neon": {
+  "files": [
+   "Heaven_Neon_01.wav"
+  ],
+  "seconds": [
+   1.787
+  ],
+  "source": [
+   "storm: Energy/Sci-Fi Static Electricity Loop 1.wav"
+  ],
+  "gain_db": [
+   5.9
+  ]
+ }
+}

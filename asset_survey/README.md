@@ -9,6 +9,7 @@ wrote about them.
 | `ue_only.json` | The "UE only?" column of `docs/all3dassets.md`: one decision per row, by the row's key. | by hand (see below) |
 | `fab_library_ue5_survey.md` | The report of 2026-10-08 on the Fab packs downloaded as Unity packages: what works in UE5, and which clips drive which models. Not brought up to date since. | `pipeline/blender_numpy/fab_report.py` |
 | `fab_survey.json`, `fab_animations.csv` | That report's data: the packs, and every clip with its rig (`anim_text.py` reads the CSV). | `fab_report.py` |
+| `blender_addons_survey.md` | The survey of 2026-12-07 of `I:\game assets\3d blender assets addons`: the Blender add-ons, character base meshes, hair cards and creature parts, what Claude can use by script, and their licences. | by hand |
 | `asset_dirs.json` | The library's folders that hold no Unreal content (2D, sound, music, fonts), for `docs/assets.md`'s "Other asset libraries on disk". | `pipeline/blender_numpy/asset_dirs_survey.py` |
 
 ## The 3D survey (`all3d_survey.py`)

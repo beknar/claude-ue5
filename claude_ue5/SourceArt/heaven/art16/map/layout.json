@@ -1,0 +1,365 @@
+{
+ "hvmap_research_lab": {
+  "kind": "icon",
+  "size": [
+   488,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_skyscraper": {
+  "kind": "icon",
+  "size": [
+   494,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_office": {
+  "kind": "icon",
+  "size": [
+   512,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_shop": {
+  "kind": "icon",
+  "size": [
+   489,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_apartment": {
+  "kind": "icon",
+  "size": [
+   489,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_grocery": {
+  "kind": "icon",
+  "size": [
+   511,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_clinic": {
+  "kind": "icon",
+  "size": [
+   512,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_chapel": {
+  "kind": "icon",
+  "size": [
+   502,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_storage": {
+  "kind": "icon",
+  "size": [
+   490,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_bar": {
+  "kind": "icon",
+  "size": [
+   493,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_hotel": {
+  "kind": "icon",
+  "size": [
+   512,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_security": {
+  "kind": "icon",
+  "size": [
+   512,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_bank": {
+  "kind": "icon",
+  "size": [
+   494,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_bus_stop": {
+  "kind": "icon",
+  "size": [
+   512,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_fountain": {
+  "kind": "icon",
+  "size": [
+   493,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_gear_shop": {
+  "kind": "icon",
+  "size": [
+   512,
+   511
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_parking": {
+  "kind": "icon",
+  "size": [
+   489,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_square": {
+  "kind": "icon",
+  "size": [
+   498,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "hvmap_board": {
+  "kind": "icon",
+  "size": [
+   512,
+   512
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "_icons": {},
+ "_weapons": {}
+}

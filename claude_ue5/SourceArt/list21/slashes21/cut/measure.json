@@ -1,0 +1,2401 @@
+[
+ {
+  "element": "slash_ember",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 513187211,
+  "image": "7f0d0a31-48ff-49ff-9112-9d20747629b5.png",
+  "seconds": 26,
+  "file": "slash_ember_flux1kreadev_513187211.png",
+  "ground": 42.8,
+  "cover": 0.873,
+  "edge": 0,
+  "fringe": 0.977,
+  "bits": 3,
+  "pale": 0.053,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border",
+   "fills"
+  ]
+ },
+ {
+  "element": "slash_ember",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 513195130,
+  "image": "9e2a915d-9c52-4997-a50c-7cd271ad3770.png",
+  "seconds": 24,
+  "file": "slash_ember_flux1kreadev_513195130.png",
+  "ground": 3.0,
+  "cover": 0.355,
+  "edge": 0,
+  "fringe": 0.953,
+  "bits": 0,
+  "pale": 0.232,
+  "box": [
+   63,
+   13,
+   996,
+   989
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_ember",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 513203049,
+  "image": "011ab680-19b2-493e-8bf5-45c802a8ad6b.png",
+  "seconds": 25,
+  "file": "slash_ember_flux1kreadev_513203049.png",
+  "ground": 0.3,
+  "cover": 0.133,
+  "edge": 63,
+  "fringe": 0.659,
+  "bits": 0,
+  "pale": 0.049,
+  "box": [
+   95,
+   68,
+   895,
+   927
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_frost",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 745480995,
+  "image": "bad13b60-bdbc-481d-9896-a72495b03026.png",
+  "seconds": 26,
+  "file": "slash_frost_flux1kreadev_745480995.png",
+  "ground": 1.1,
+  "cover": 0.15,
+  "edge": 76,
+  "fringe": 0.509,
+  "bits": 0,
+  "pale": 0.06,
+  "box": [
+   100,
+   86,
+   860,
+   944
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_frost",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 745488914,
+  "image": "0a9c18ff-579d-4d55-be01-b86b2c9f6ac4.png",
+  "seconds": 25,
+  "file": "slash_frost_flux1kreadev_745488914.png",
+  "ground": 1.2,
+  "cover": 0.163,
+  "edge": 67,
+  "fringe": 0.631,
+  "bits": 2,
+  "pale": 0.074,
+  "box": [
+   147,
+   72,
+   854,
+   955
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_frost",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 745496833,
+  "image": "47cad0c5-0616-4d9c-bd84-1a3ecd2a495c.png",
+  "seconds": 24,
+  "file": "slash_frost_flux1kreadev_745496833.png",
+  "ground": 1.2,
+  "cover": 0.142,
+  "edge": 101,
+  "fringe": 0.608,
+  "bits": 0,
+  "pale": 0.066,
+  "box": [
+   119,
+   102,
+   869,
+   907
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_venom",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 43992109,
+  "image": "655f0738-f799-41c5-9275-afdb7dcafe85.png",
+  "seconds": 24,
+  "file": "slash_venom_flux1kreadev_43992109.png",
+  "ground": 1.6,
+  "cover": 0.091,
+  "edge": 172,
+  "fringe": 0.123,
+  "bits": 1,
+  "pale": 0.017,
+  "box": [
+   206,
+   172,
+   820,
+   813
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_venom",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 44000028,
+  "image": "ff9e7914-0035-4096-aa70-529560aa6d7e.png",
+  "seconds": 24,
+  "file": "slash_venom_flux1kreadev_44000028.png",
+  "ground": 0.3,
+  "cover": 0.102,
+  "edge": 137,
+  "fringe": 0.794,
+  "bits": 3,
+  "pale": 0.084,
+  "box": [
+   137,
+   141,
+   875,
+   821
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_venom",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 44007947,
+  "image": "1c178391-9d49-4255-b590-b64e583ae578.png",
+  "seconds": 25,
+  "file": "slash_venom_flux1kreadev_44007947.png",
+  "ground": 0.1,
+  "cover": 0.111,
+  "edge": 90,
+  "fringe": 0.281,
+  "bits": 1,
+  "pale": 0.023,
+  "box": [
+   97,
+   115,
+   933,
+   896
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_gale",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1089618994,
+  "image": "8c4014f4-4ef9-4fa8-b92b-d23469b67e7e.png",
+  "seconds": 24,
+  "file": "slash_gale_flux1kreadev_1089618994.png",
+  "ground": 1.5,
+  "cover": 0.125,
+  "edge": 105,
+  "fringe": 0.667,
+  "bits": 0,
+  "pale": 0.105,
+  "box": [
+   105,
+   175,
+   865,
+   829
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_gale",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1089626913,
+  "image": "d3495e5c-d089-4c2a-9c0e-057488e82910.png",
+  "seconds": 24,
+  "file": "slash_gale_flux1kreadev_1089626913.png",
+  "ground": 1.0,
+  "cover": 0.175,
+  "edge": 100,
+  "fringe": 0.573,
+  "bits": 0,
+  "pale": 0.106,
+  "box": [
+   104,
+   140,
+   905,
+   847
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_gale",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1089634832,
+  "image": "8f2df67d-33a9-4fa0-8850-676123321353.png",
+  "seconds": 24,
+  "file": "slash_gale_flux1kreadev_1089634832.png",
+  "ground": 0.8,
+  "cover": 0.081,
+  "edge": 229,
+  "fringe": 0.438,
+  "bits": 0,
+  "pale": 0.047,
+  "box": [
+   230,
+   263,
+   794,
+   704
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_blood",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 317319286,
+  "image": "852193d3-94a7-45bc-9c0e-e466e444a2db.png",
+  "seconds": 25,
+  "file": "slash_blood_flux1kreadev_317319286.png",
+  "ground": 0.0,
+  "cover": 0.155,
+  "edge": 89,
+  "fringe": 0.378,
+  "bits": 3,
+  "pale": 0.022,
+  "box": [
+   140,
+   105,
+   931,
+   895
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_blood",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 317327205,
+  "image": "a1ec8f0c-6b80-4ed8-8da1-d050ee4e7cf0.png",
+  "seconds": 24,
+  "file": "slash_blood_flux1kreadev_317327205.png",
+  "ground": 0.0,
+  "cover": 0.087,
+  "edge": 136,
+  "fringe": 0.314,
+  "bits": 4,
+  "pale": 0.022,
+  "box": [
+   147,
+   137,
+   879,
+   838
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_blood",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 317335124,
+  "image": "9c020f7a-d74e-4631-aa6c-316505e63efb.png",
+  "seconds": 24,
+  "file": "slash_blood_flux1kreadev_317335124.png",
+  "ground": 0.9,
+  "cover": 0.08,
+  "edge": 161,
+  "fringe": 0.166,
+  "bits": 5,
+  "pale": 0.012,
+  "box": [
+   177,
+   210,
+   896,
+   815
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_wave",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 549906806,
+  "image": "307578cb-be7c-4aa4-8108-686a3db74b61.png",
+  "seconds": 24,
+  "file": "slash_wave_flux1kreadev_549906806.png",
+  "ground": 0.0,
+  "cover": 0.147,
+  "edge": 78,
+  "fringe": 0.649,
+  "bits": 10,
+  "pale": 0.098,
+  "box": [
+   166,
+   89,
+   934,
+   945
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_wave",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 549914725,
+  "image": "6aa0786a-eaa0-4318-82f5-03cd28d4981d.png",
+  "seconds": 24,
+  "file": "slash_wave_flux1kreadev_549914725.png",
+  "ground": 144.7,
+  "cover": 0.572,
+  "edge": 0,
+  "fringe": 0.65,
+  "bits": 2,
+  "pale": 0.069,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_wave",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 549922644,
+  "image": "5f120413-3608-48db-83e2-51ea2b9c7da6.png",
+  "seconds": 24,
+  "file": "slash_wave_flux1kreadev_549922644.png",
+  "ground": 0.0,
+  "cover": 0.156,
+  "edge": 63,
+  "fringe": 0.546,
+  "bits": 0,
+  "pale": 0.081,
+  "box": [
+   179,
+   68,
+   888,
+   960
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_verdant",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1197422828,
+  "image": "6db3c413-8fbf-4f33-b60f-b95479ba155c.png",
+  "seconds": 25,
+  "file": "slash_verdant_flux1kreadev_1197422828.png",
+  "ground": 0.0,
+  "cover": 0.162,
+  "edge": 38,
+  "fringe": 0.437,
+  "bits": 0,
+  "pale": 0.122,
+  "box": [
+   80,
+   97,
+   921,
+   984
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_verdant",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1197430747,
+  "image": "36405855-f537-4f67-b951-831db387834b.png",
+  "seconds": 24,
+  "file": "slash_verdant_flux1kreadev_1197430747.png",
+  "ground": 1.3,
+  "cover": 0.151,
+  "edge": 96,
+  "fringe": 0.286,
+  "bits": 0,
+  "pale": 0.103,
+  "box": [
+   182,
+   97,
+   889,
+   891
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_verdant",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1197438666,
+  "image": "c184e532-fa50-41b2-95c2-418f0313c0a9.png",
+  "seconds": 24,
+  "file": "slash_verdant_flux1kreadev_1197438666.png",
+  "ground": 0.0,
+  "cover": 0.135,
+  "edge": 116,
+  "fringe": 0.255,
+  "bits": 0,
+  "pale": 0.063,
+  "box": [
+   118,
+   177,
+   907,
+   894
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_petal",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1978305075,
+  "image": "594f5995-c728-468e-9f10-42c466a9b7a9.png",
+  "seconds": 24,
+  "file": "slash_petal_flux1kreadev_1978305075.png",
+  "ground": 0.1,
+  "cover": 0.12,
+  "edge": 69,
+  "fringe": 0.646,
+  "bits": 16,
+  "pale": 0.121,
+  "box": [
+   140,
+   77,
+   953,
+   922
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_petal",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1978312994,
+  "image": "48757674-2e0d-4d5c-b589-3a3fac5277ad.png",
+  "seconds": 25,
+  "file": "slash_petal_flux1kreadev_1978312994.png",
+  "ground": 2.0,
+  "cover": 0.115,
+  "edge": 153,
+  "fringe": 0.754,
+  "bits": 8,
+  "pale": 0.12,
+  "box": [
+   181,
+   153,
+   860,
+   867
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_petal",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1978320913,
+  "image": "b5596c47-8ba5-4faa-b4ff-18ef332cbf4f.png",
+  "seconds": 24,
+  "file": "slash_petal_flux1kreadev_1978320913.png",
+  "ground": 0.1,
+  "cover": 0.167,
+  "edge": 66,
+  "fringe": 0.674,
+  "bits": 19,
+  "pale": 0.103,
+  "box": [
+   69,
+   26,
+   886,
+   962
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_crystal",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1483539091,
+  "image": "fe76c624-ce4b-45b3-987e-67fd974ca72a.png",
+  "seconds": 24,
+  "file": "slash_crystal_flux1kreadev_1483539091.png",
+  "ground": 1.8,
+  "cover": 0.108,
+  "edge": 149,
+  "fringe": 0.664,
+  "bits": 0,
+  "pale": 0.046,
+  "box": [
+   172,
+   150,
+   857,
+   838
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_crystal",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1483547010,
+  "image": "5688302f-78f8-413e-9090-99ea324a4ce9.png",
+  "seconds": 24,
+  "file": "slash_crystal_flux1kreadev_1483547010.png",
+  "ground": 1.8,
+  "cover": 0.112,
+  "edge": 134,
+  "fringe": 0.451,
+  "bits": 0,
+  "pale": 0.028,
+  "box": [
+   150,
+   197,
+   840,
+   889
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_crystal",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1483554929,
+  "image": "93622263-230b-4569-a69b-fbc88437e61b.png",
+  "seconds": 25,
+  "file": "slash_crystal_flux1kreadev_1483554929.png",
+  "ground": 1.2,
+  "cover": 0.111,
+  "edge": 122,
+  "fringe": 0.539,
+  "bits": 0,
+  "pale": 0.042,
+  "box": [
+   170,
+   125,
+   801,
+   890
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_storm",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1551170956,
+  "image": "81ea903f-1bc4-4e9d-9f34-40a5a9879731.png",
+  "seconds": 24,
+  "file": "slash_storm_flux1kreadev_1551170956.png",
+  "ground": 0.0,
+  "cover": 0.054,
+  "edge": 0,
+  "fringe": 0.441,
+  "bits": 4,
+  "pale": 0.078,
+  "box": [
+   497,
+   0,
+   1018,
+   598
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_storm",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1551178875,
+  "image": "2c373c57-9223-4aef-80ac-d4a4a05b56a0.png",
+  "seconds": 24,
+  "file": "slash_storm_flux1kreadev_1551178875.png",
+  "ground": 2.0,
+  "cover": 0.218,
+  "edge": 42,
+  "fringe": 0.822,
+  "bits": 0,
+  "pale": 0.19,
+  "box": [
+   85,
+   92,
+   980,
+   852
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_storm",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1551186794,
+  "image": "189e22f4-3032-41ee-b00f-409b22d103d5.png",
+  "seconds": 24,
+  "file": "slash_storm_flux1kreadev_1551186794.png",
+  "ground": 3.0,
+  "cover": 0.133,
+  "edge": 88,
+  "fringe": 0.319,
+  "bits": 0,
+  "pale": 0.053,
+  "box": [
+   89,
+   111,
+   854,
+   846
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_ink",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1411402586,
+  "image": "cfe71263-1f21-466b-ab78-5e1f43783428.png",
+  "seconds": 25,
+  "file": "slash_ink_flux1kreadev_1411402586.png",
+  "ground": 0.0,
+  "cover": 0.08,
+  "edge": 117,
+  "fringe": 0.153,
+  "bits": 2,
+  "pale": 0.011,
+  "box": [
+   418,
+   222,
+   906,
+   899
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_ink",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1411410505,
+  "image": "60a429fe-5007-4c7b-955f-2ec38f40c79e.png",
+  "seconds": 24,
+  "file": "slash_ink_flux1kreadev_1411410505.png",
+  "ground": 0.6,
+  "cover": 0.136,
+  "edge": 85,
+  "fringe": 0.239,
+  "bits": 0,
+  "pale": 0.027,
+  "box": [
+   86,
+   92,
+   925,
+   921
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_ink",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1411418424,
+  "image": "e58491c7-60b7-46e2-bea8-4cc383b06195.png",
+  "seconds": 24,
+  "file": "slash_ink_flux1kreadev_1411418424.png",
+  "ground": 0.3,
+  "cover": 0.122,
+  "edge": 135,
+  "fringe": 0.184,
+  "bits": 1,
+  "pale": 0.026,
+  "box": [
+   141,
+   174,
+   846,
+   855
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_tide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1150576627,
+  "image": "e8931df7-37c9-4bb2-a31b-3d0c70a88956.png",
+  "seconds": 24,
+  "file": "slash_tide_flux1kreadev_1150576627.png",
+  "ground": 3.5,
+  "cover": 0.493,
+  "edge": 0,
+  "fringe": 0.611,
+  "bits": 0,
+  "pale": 0.049,
+  "box": [
+   0,
+   96,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_tide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1150584546,
+  "image": "cb34637d-3305-4d31-98cc-4fbb3a0bbb04.png",
+  "seconds": 24,
+  "file": "slash_tide_flux1kreadev_1150584546.png",
+  "ground": 0.1,
+  "cover": 0.382,
+  "edge": 0,
+  "fringe": 0.573,
+  "bits": 0,
+  "pale": 0.064,
+  "box": [
+   0,
+   31,
+   984,
+   1006
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_tide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1150592465,
+  "image": "150b3221-d667-4b9b-8bee-c8d98013b3af.png",
+  "seconds": 25,
+  "file": "slash_tide_flux1kreadev_1150592465.png",
+  "ground": 0.0,
+  "cover": 0.318,
+  "edge": 0,
+  "fringe": 0.557,
+  "bits": 2,
+  "pale": 0.057,
+  "box": [
+   0,
+   132,
+   1023,
+   966
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_inferno",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 98019050,
+  "image": "eb37bea0-61e7-4743-a8f1-7a9e6a3ea40a.png",
+  "seconds": 24,
+  "file": "slash_inferno_flux1kreadev_98019050.png",
+  "ground": 0.1,
+  "cover": 0.105,
+  "edge": 119,
+  "fringe": 0.475,
+  "bits": 0,
+  "pale": 0.074,
+  "box": [
+   211,
+   119,
+   788,
+   875
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_inferno",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 98026969,
+  "image": "9f5fe683-8689-44b8-8dc0-2984dbca2330.png",
+  "seconds": 24,
+  "file": "slash_inferno_flux1kreadev_98026969.png",
+  "ground": 0.5,
+  "cover": 0.107,
+  "edge": 189,
+  "fringe": 0.488,
+  "bits": 0,
+  "pale": 0.051,
+  "box": [
+   238,
+   190,
+   808,
+   823
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_inferno",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 98034888,
+  "image": "6d2c5e51-45b5-41f2-9192-b0e3396dceb1.png",
+  "seconds": 24,
+  "file": "slash_inferno_flux1kreadev_98034888.png",
+  "ground": 3.4,
+  "cover": 0.246,
+  "edge": 19,
+  "fringe": 0.578,
+  "bits": 0,
+  "pale": 0.084,
+  "box": [
+   142,
+   20,
+   918,
+   982
+  ],
+  "flags": [
+   "backdrop"
+  ]
+ },
+ {
+  "element": "slash_shadow",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 400752660,
+  "image": "9ef1ec8b-0ba8-4948-b88a-50b8f414ceca.png",
+  "seconds": 25,
+  "file": "slash_shadow_flux1kreadev_400752660.png",
+  "ground": 1.9,
+  "cover": 0.174,
+  "edge": 0,
+  "fringe": 0.682,
+  "bits": 0,
+  "pale": 0.118,
+  "box": [
+   37,
+   0,
+   1003,
+   806
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_shadow",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 400760579,
+  "image": "e3e00487-d584-468a-9cb3-8b2fdc2ca05a.png",
+  "seconds": 24,
+  "file": "slash_shadow_flux1kreadev_400760579.png",
+  "ground": 0.1,
+  "cover": 0.358,
+  "edge": 0,
+  "fringe": 0.653,
+  "bits": 0,
+  "pale": 0.079,
+  "box": [
+   0,
+   0,
+   911,
+   983
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_shadow",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 400768498,
+  "image": "5f1a701d-89d5-44ec-9ea0-400e0af1026d.png",
+  "seconds": 24,
+  "file": "slash_shadow_flux1kreadev_400768498.png",
+  "ground": 0.1,
+  "cover": 0.187,
+  "edge": 0,
+  "fringe": 0.702,
+  "bits": 1,
+  "pale": 0.072,
+  "box": [
+   120,
+   0,
+   1023,
+   883
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_neon",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 101460271,
+  "image": "1e290709-784c-4102-8e30-a5c31235997b.png",
+  "seconds": 24,
+  "file": "slash_neon_flux1kreadev_101460271.png",
+  "ground": 1.4,
+  "cover": 0.157,
+  "edge": 76,
+  "fringe": 0.916,
+  "bits": 0,
+  "pale": 0.227,
+  "box": [
+   104,
+   239,
+   873,
+   732
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_neon",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 101468190,
+  "image": "7d768b46-9fce-43b3-8263-d8bdb42376b5.png",
+  "seconds": 25,
+  "file": "slash_neon_flux1kreadev_101468190.png",
+  "ground": 96.2,
+  "cover": 0.635,
+  "edge": 0,
+  "fringe": 0.739,
+  "bits": 0,
+  "pale": 0.024,
+  "box": [
+   0,
+   0,
+   1023,
+   872
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_neon",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 101476109,
+  "image": "c1c3ea6d-fb25-44f9-a0c4-f17e21a61c1c.png",
+  "seconds": 24,
+  "file": "slash_neon_flux1kreadev_101476109.png",
+  "ground": 427.3,
+  "cover": 0.91,
+  "edge": 0,
+  "fringe": 0.868,
+  "bits": 1,
+  "pale": 0.013,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border",
+   "fills"
+  ]
+ },
+ {
+  "element": "slash_pulse",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 921626387,
+  "image": "541c217a-7457-4754-9298-d39fd877390e.png",
+  "seconds": 24,
+  "file": "slash_pulse_flux1kreadev_921626387.png",
+  "ground": 27.6,
+  "cover": 0.65,
+  "edge": 0,
+  "fringe": 0.772,
+  "bits": 0,
+  "pale": 0.143,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_pulse",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 921634306,
+  "image": "f7730dcb-6fc0-4b1f-b884-17d74cf714f6.png",
+  "seconds": 24,
+  "file": "slash_pulse_flux1kreadev_921634306.png",
+  "ground": 0.7,
+  "cover": 0.161,
+  "edge": 103,
+  "fringe": 0.37,
+  "bits": 2,
+  "pale": 0.06,
+  "box": [
+   181,
+   228,
+   920,
+   784
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_pulse",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 921642225,
+  "image": "87d41427-ba8d-42d1-98c4-940c1248031f.png",
+  "seconds": 24,
+  "file": "slash_pulse_flux1kreadev_921642225.png",
+  "ground": 0.0,
+  "cover": 0.084,
+  "edge": 126,
+  "fringe": 0.414,
+  "bits": 0,
+  "pale": 0.211,
+  "box": [
+   126,
+   208,
+   892,
+   752
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_magma",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 782000335,
+  "image": "b81fb767-6b55-4565-a05a-c6265ec1d07d.png",
+  "seconds": 25,
+  "file": "slash_magma_flux1kreadev_782000335.png",
+  "ground": 0.0,
+  "cover": 0.186,
+  "edge": 82,
+  "fringe": 0.412,
+  "bits": 1,
+  "pale": 0.021,
+  "box": [
+   146,
+   116,
+   871,
+   941
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_magma",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 782008254,
+  "image": "02294212-aa65-4067-9fec-04c3c49581f2.png",
+  "seconds": 24,
+  "file": "slash_magma_flux1kreadev_782008254.png",
+  "ground": 0.5,
+  "cover": 0.211,
+  "edge": 76,
+  "fringe": 0.265,
+  "bits": 1,
+  "pale": 0.011,
+  "box": [
+   146,
+   92,
+   877,
+   947
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_magma",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 782016173,
+  "image": "ad25b84f-7130-400e-9c73-650d3b4a30b0.png",
+  "seconds": 24,
+  "file": "slash_magma_flux1kreadev_782016173.png",
+  "ground": 0.0,
+  "cover": 0.218,
+  "edge": 116,
+  "fringe": 0.127,
+  "bits": 0,
+  "pale": 0.006,
+  "box": [
+   130,
+   190,
+   866,
+   906
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_void",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 683253009,
+  "image": "235fccd9-ca30-432d-9625-3673a8052530.png",
+  "seconds": 24,
+  "file": "slash_void_flux1kreadev_683253009.png",
+  "ground": 0.3,
+  "cover": 0.406,
+  "edge": 77,
+  "fringe": 0.357,
+  "bits": 0,
+  "pale": 0.01,
+  "box": [
+   134,
+   90,
+   888,
+   940
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_void",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 683260928,
+  "image": "951ee847-0881-4432-8bc3-56712c8fd547.png",
+  "seconds": 24,
+  "file": "slash_void_flux1kreadev_683260928.png",
+  "ground": 0.1,
+  "cover": 0.392,
+  "edge": 80,
+  "fringe": 0.546,
+  "bits": 0,
+  "pale": 0.011,
+  "box": [
+   86,
+   158,
+   905,
+   871
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_void",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 683268847,
+  "image": "dee64e93-485f-454d-83ea-3f09fc71e9dd.png",
+  "seconds": 25,
+  "file": "slash_void_flux1kreadev_683268847.png",
+  "ground": 0.2,
+  "cover": 0.13,
+  "edge": 97,
+  "fringe": 0.576,
+  "bits": 2,
+  "pale": 0.057,
+  "box": [
+   151,
+   267,
+   787,
+   923
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_overload",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 822743819,
+  "image": "b512e8ba-d689-4942-baf4-d8c29eb676d4.png",
+  "seconds": 24,
+  "file": "slash_overload_flux1kreadev_822743819.png",
+  "ground": 1.7,
+  "cover": 0.034,
+  "edge": 0,
+  "fringe": 0.481,
+  "bits": 11,
+  "pale": 0.102,
+  "box": [
+   277,
+   0,
+   655,
+   343
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_overload",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 822751738,
+  "image": "5c7fca04-f22b-48b9-9a5a-78bb7b13d394.png",
+  "seconds": 24,
+  "file": "slash_overload_flux1kreadev_822751738.png",
+  "ground": 3.0,
+  "cover": 0.662,
+  "edge": 0,
+  "fringe": 0.523,
+  "bits": 0,
+  "pale": 0.02,
+  "box": [
+   0,
+   40,
+   963,
+   1023
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_overload",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 822759657,
+  "image": "3d6003ce-ca5d-430f-8fc8-f06b2601d8dc.png",
+  "seconds": 24,
+  "file": "slash_overload_flux1kreadev_822759657.png",
+  "ground": 0.0,
+  "cover": 0.104,
+  "edge": 94,
+  "fringe": 0.676,
+  "bits": 0,
+  "pale": 0.156,
+  "box": [
+   94,
+   246,
+   878,
+   821
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_prismatic",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 409564970,
+  "image": "c0be59c8-5f12-4911-a135-d80991a740bc.png",
+  "seconds": 25,
+  "file": "slash_prismatic_flux1kreadev_409564970.png",
+  "ground": 1.2,
+  "cover": 0.069,
+  "edge": 152,
+  "fringe": 0.723,
+  "bits": 0,
+  "pale": 0.074,
+  "box": [
+   161,
+   344,
+   871,
+   703
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_prismatic",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 409572889,
+  "image": "13bbdc91-f050-40eb-9bbe-d79f27135238.png",
+  "seconds": 24,
+  "file": "slash_prismatic_flux1kreadev_409572889.png",
+  "ground": 1.2,
+  "cover": 0.11,
+  "edge": 52,
+  "fringe": 0.586,
+  "bits": 0,
+  "pale": 0.033,
+  "box": [
+   204,
+   163,
+   971,
+   874
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_prismatic",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 409580808,
+  "image": "3bae43c9-f188-4628-8f1a-5cd7e4ef61ac.png",
+  "seconds": 24,
+  "file": "slash_prismatic_flux1kreadev_409580808.png",
+  "ground": 1.3,
+  "cover": 0.066,
+  "edge": 172,
+  "fringe": 0.559,
+  "bits": 1,
+  "pale": 0.027,
+  "box": [
+   172,
+   295,
+   820,
+   718
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_rending",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 481130010,
+  "image": "10896c28-b0c3-497a-a842-920ed85f37b5.png",
+  "seconds": 24,
+  "file": "slash_rending_flux1kreadev_481130010.png",
+  "ground": 2.0,
+  "cover": 0.223,
+  "edge": 0,
+  "fringe": 0.369,
+  "bits": 4,
+  "pale": 0.025,
+  "box": [
+   0,
+   0,
+   813,
+   962
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_rending",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 481137929,
+  "image": "77343e1c-3563-400a-a3ae-58c59fc514d4.png",
+  "seconds": 25,
+  "file": "slash_rending_flux1kreadev_481137929.png",
+  "ground": 0.0,
+  "cover": 0.267,
+  "edge": 0,
+  "fringe": 0.225,
+  "bits": 2,
+  "pale": 0.019,
+  "box": [
+   95,
+   0,
+   823,
+   907
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_rending",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 481145848,
+  "image": "e34fceb1-4575-4643-a323-200a30ef93c0.png",
+  "seconds": 24,
+  "file": "slash_rending_flux1kreadev_481145848.png",
+  "ground": 62.1,
+  "cover": 0.944,
+  "edge": 0,
+  "fringe": 1.0,
+  "bits": 4,
+  "pale": 0.037,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border",
+   "fills"
+  ]
+ },
+ {
+  "element": "slash_gust",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 2084004338,
+  "image": "d648e7f1-b742-4f4f-9209-6adc051e78c8.png",
+  "seconds": 24,
+  "file": "slash_gust_flux1kreadev_2084004338.png",
+  "ground": 1.3,
+  "cover": 0.143,
+  "edge": 115,
+  "fringe": 0.46,
+  "bits": 0,
+  "pale": 0.049,
+  "box": [
+   120,
+   117,
+   884,
+   897
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_gust",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 2084012257,
+  "image": "05971ff6-dfed-4af1-9e73-4c9987bd2c71.png",
+  "seconds": 24,
+  "file": "slash_gust_flux1kreadev_2084012257.png",
+  "ground": 1.2,
+  "cover": 0.117,
+  "edge": 207,
+  "fringe": 0.297,
+  "bits": 0,
+  "pale": 0.022,
+  "box": [
+   216,
+   207,
+   794,
+   806
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_gust",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 2084020176,
+  "image": "5c482776-07c0-4b15-8719-e61e0bef8f09.png",
+  "seconds": 24,
+  "file": "slash_gust_flux1kreadev_2084020176.png",
+  "ground": 1.1,
+  "cover": 0.153,
+  "edge": 87,
+  "fringe": 0.424,
+  "bits": 0,
+  "pale": 0.042,
+  "box": [
+   94,
+   132,
+   935,
+   880
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_thorn",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1838323713,
+  "image": "25fa3004-8af8-40ff-89b1-5d61cf199865.png",
+  "seconds": 25,
+  "file": "slash_thorn_flux1kreadev_1838323713.png",
+  "ground": 0.0,
+  "cover": 0.191,
+  "edge": 51,
+  "fringe": 0.289,
+  "bits": 0,
+  "pale": 0.018,
+  "box": [
+   60,
+   64,
+   971,
+   952
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_thorn",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1838331632,
+  "image": "aab57e84-1723-4e4c-86f9-0e7e2cc9c6a4.png",
+  "seconds": 24,
+  "file": "slash_thorn_flux1kreadev_1838331632.png",
+  "ground": 0.0,
+  "cover": 0.154,
+  "edge": 82,
+  "fringe": 0.208,
+  "bits": 0,
+  "pale": 0.033,
+  "box": [
+   134,
+   93,
+   941,
+   912
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_thorn",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1838339551,
+  "image": "37c83511-9c5a-483b-a00c-6aebdd3281fa.png",
+  "seconds": 24,
+  "file": "slash_thorn_flux1kreadev_1838339551.png",
+  "ground": 3.6,
+  "cover": 0.212,
+  "edge": 0,
+  "fringe": 0.146,
+  "bits": 4,
+  "pale": 0.01,
+  "box": [
+   70,
+   66,
+   923,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_spark",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 820765412,
+  "image": "1c33c8e1-d2b6-4dfb-b2f1-8912770be7c4.png",
+  "seconds": 24,
+  "file": "slash_spark_flux1kreadev_820765412.png",
+  "ground": 0.0,
+  "cover": 0.024,
+  "edge": 159,
+  "fringe": 0.468,
+  "bits": 7,
+  "pale": 0.077,
+  "box": [
+   196,
+   413,
+   679,
+   858
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_spark",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 820773331,
+  "image": "5f565bbe-3161-4135-a4a9-1c4ea4e61aab.png",
+  "seconds": 24,
+  "file": "slash_spark_flux1kreadev_820773331.png",
+  "ground": 1.8,
+  "cover": 0.098,
+  "edge": 70,
+  "fringe": 0.739,
+  "bits": 3,
+  "pale": 0.177,
+  "box": [
+   107,
+   126,
+   952,
+   908
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_spark",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 820781250,
+  "image": "3cda1f77-a227-45d2-8d45-d04e364d2b89.png",
+  "seconds": 25,
+  "file": "slash_spark_flux1kreadev_820781250.png",
+  "ground": 9.9,
+  "cover": 0.6,
+  "edge": 0,
+  "fringe": 0.906,
+  "bits": 0,
+  "pale": 0.132,
+  "box": [
+   0,
+   91,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_sundering",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1583062806,
+  "image": "3821276d-2f38-484b-9d8b-48c7c8af03d1.png",
+  "seconds": 24,
+  "file": "slash_sundering_flux1kreadev_1583062806.png",
+  "ground": 1.9,
+  "cover": 0.204,
+  "edge": 28,
+  "fringe": 0.619,
+  "bits": 5,
+  "pale": 0.095,
+  "box": [
+   113,
+   86,
+   994,
+   910
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_sundering",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1583070725,
+  "image": "2c6f291c-fdca-4f62-bf56-e2ea961cc5bb.png",
+  "seconds": 24,
+  "file": "slash_sundering_flux1kreadev_1583070725.png",
+  "ground": 3.1,
+  "cover": 0.529,
+  "edge": 0,
+  "fringe": 0.523,
+  "bits": 5,
+  "pale": 0.016,
+  "box": [
+   0,
+   0,
+   1023,
+   899
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_sundering",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1583078644,
+  "image": "b8faa6a3-504d-4c09-8c27-26cc7a1d75b3.png",
+  "seconds": 24,
+  "file": "slash_sundering_flux1kreadev_1583078644.png",
+  "ground": 0.8,
+  "cover": 0.219,
+  "edge": 0,
+  "fringe": 0.45,
+  "bits": 15,
+  "pale": 0.034,
+  "box": [
+   122,
+   0,
+   1023,
+   943
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_riptide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1883718075,
+  "image": "7adecf05-51e9-4215-86b0-6098321a840e.png",
+  "seconds": 25,
+  "file": "slash_riptide_flux1kreadev_1883718075.png",
+  "ground": 0.9,
+  "cover": 0.508,
+  "edge": 0,
+  "fringe": 0.747,
+  "bits": 2,
+  "pale": 0.209,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_riptide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1883725994,
+  "image": "04fd1725-2199-47c1-9036-7c017bd8f3f2.png",
+  "seconds": 24,
+  "file": "slash_riptide_flux1kreadev_1883725994.png",
+  "ground": 4.1,
+  "cover": 0.663,
+  "edge": 0,
+  "fringe": 0.891,
+  "bits": 0,
+  "pale": 0.031,
+  "box": [
+   25,
+   13,
+   1004,
+   1013
+  ],
+  "flags": [
+   "backdrop",
+   "border"
+  ]
+ },
+ {
+  "element": "slash_riptide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1883733913,
+  "image": "35f451a3-5c87-411c-a1e4-0111293ac60f.png",
+  "seconds": 24,
+  "file": "slash_riptide_flux1kreadev_1883733913.png",
+  "ground": 0.2,
+  "cover": 0.458,
+  "edge": 0,
+  "fringe": 0.681,
+  "bits": 3,
+  "pale": 0.111,
+  "box": [
+   0,
+   225,
+   1023,
+   1023
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_quake",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 21874089,
+  "image": "e71e100d-3f2c-416d-bc82-3dd0a9a88ed0.png",
+  "seconds": 24,
+  "file": "slash_quake_flux1kreadev_21874089.png",
+  "ground": 0.7,
+  "cover": 0.306,
+  "edge": 48,
+  "fringe": 0.507,
+  "bits": 6,
+  "pale": 0.033,
+  "box": [
+   88,
+   74,
+   941,
+   975
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_quake",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 21882008,
+  "image": "b00f2453-3daf-453c-8012-ff0ea09d9004.png",
+  "seconds": 24,
+  "file": "slash_quake_flux1kreadev_21882008.png",
+  "ground": 0.2,
+  "cover": 0.187,
+  "edge": 75,
+  "fringe": 0.324,
+  "bits": 9,
+  "pale": 0.027,
+  "box": [
+   169,
+   103,
+   861,
+   945
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_quake",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 21889927,
+  "image": "efec2ecb-fcbe-464a-adf2-36b9a3f51ba4.png",
+  "seconds": 25,
+  "file": "slash_quake_flux1kreadev_21889927.png",
+  "ground": 0.1,
+  "cover": 0.241,
+  "edge": 0,
+  "fringe": 0.487,
+  "bits": 8,
+  "pale": 0.033,
+  "box": [
+   20,
+   52,
+   1023,
+   1023
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_headsman",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1927530188,
+  "image": "b624c3d6-e617-4166-b19e-84f9b2b4d775.png",
+  "seconds": 24,
+  "file": "slash_headsman_flux1kreadev_1927530188.png",
+  "ground": 1.0,
+  "cover": 0.158,
+  "edge": 45,
+  "fringe": 0.357,
+  "bits": 3,
+  "pale": 0.013,
+  "box": [
+   60,
+   66,
+   969,
+   612
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_headsman",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1927538107,
+  "image": "d6d60521-7d5c-4a35-b76a-d8134daa522e.png",
+  "seconds": 24,
+  "file": "slash_headsman_flux1kreadev_1927538107.png",
+  "ground": 0.9,
+  "cover": 0.089,
+  "edge": 179,
+  "fringe": 0.79,
+  "bits": 0,
+  "pale": 0.058,
+  "box": [
+   197,
+   182,
+   774,
+   793
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_headsman",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1927546026,
+  "image": "b131d474-1184-4358-8da5-3d84299a5919.png",
+  "seconds": 24,
+  "file": "slash_headsman_flux1kreadev_1927546026.png",
+  "ground": 0.1,
+  "cover": 0.125,
+  "edge": 47,
+  "fringe": 0.668,
+  "bits": 1,
+  "pale": 0.04,
+  "box": [
+   182,
+   105,
+   974,
+   572
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_warcry",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1582665628,
+  "image": "59119828-c096-446c-a653-58ff53d5e9c0.png",
+  "seconds": 24,
+  "file": "slash_warcry_flux1kreadev_1582665628.png",
+  "ground": 0.0,
+  "cover": 0.321,
+  "edge": 34,
+  "fringe": 0.964,
+  "bits": 0,
+  "pale": 0.098,
+  "box": [
+   96,
+   43,
+   984,
+   977
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_warcry",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1582673547,
+  "image": "62cb15fc-205d-4d3e-ba5e-7fd92f5a32b8.png",
+  "seconds": 25,
+  "file": "slash_warcry_flux1kreadev_1582673547.png",
+  "ground": 45.1,
+  "cover": 0.809,
+  "edge": 0,
+  "fringe": 0.961,
+  "bits": 0,
+  "pale": 0.197,
+  "box": [
+   0,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border",
+   "fills"
+  ]
+ },
+ {
+  "element": "slash_warcry",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1582681466,
+  "image": "76f52b78-503f-4f30-987f-48785a126521.png",
+  "seconds": 24,
+  "file": "slash_warcry_flux1kreadev_1582681466.png",
+  "ground": 0.9,
+  "cover": 0.192,
+  "edge": 0,
+  "fringe": 0.456,
+  "bits": 1,
+  "pale": 0.036,
+  "box": [
+   115,
+   0,
+   1023,
+   907
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_soulfire",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1233529048,
+  "image": "7be4484c-5574-4d4b-8f3e-0ff11d3063dd.png",
+  "seconds": 24,
+  "file": "slash_soulfire_flux1kreadev_1233529048.png",
+  "ground": 1.8,
+  "cover": 0.18,
+  "edge": 0,
+  "fringe": 0.779,
+  "bits": 1,
+  "pale": 0.073,
+  "box": [
+   263,
+   4,
+   1023,
+   797
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_soulfire",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1233536967,
+  "image": "52212954-fccc-4687-8ede-09a07f6a32b6.png",
+  "seconds": 24,
+  "file": "slash_soulfire_flux1kreadev_1233536967.png",
+  "ground": 0.1,
+  "cover": 0.175,
+  "edge": 41,
+  "fringe": 0.852,
+  "bits": 1,
+  "pale": 0.162,
+  "box": [
+   117,
+   46,
+   959,
+   953
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_soulfire",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1233544886,
+  "image": "0380b85e-2c09-4c04-990d-833743a0b4dc.png",
+  "seconds": 24,
+  "file": "slash_soulfire_flux1kreadev_1233544886.png",
+  "ground": 1.8,
+  "cover": 0.177,
+  "edge": 59,
+  "fringe": 0.875,
+  "bits": 7,
+  "pale": 0.091,
+  "box": [
+   184,
+   63,
+   935,
+   802
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_tide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1150600384,
+  "image": "38f440f8-06df-466e-8be1-4658b677a148.png",
+  "seconds": 24,
+  "file": "slash_tide_flux1kreadev_1150600384.png",
+  "ground": 0.4,
+  "cover": 0.336,
+  "edge": 18,
+  "fringe": 0.533,
+  "bits": 0,
+  "pale": 0.039,
+  "box": [
+   18,
+   21,
+   998,
+   851
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_tide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1150608303,
+  "image": "263df3b3-c0df-4501-a9dc-33424d2d0925.png",
+  "seconds": 24,
+  "file": "slash_tide_flux1kreadev_1150608303.png",
+  "ground": 0.2,
+  "cover": 0.179,
+  "edge": 121,
+  "fringe": 0.368,
+  "bits": 0,
+  "pale": 0.052,
+  "box": [
+   204,
+   121,
+   882,
+   895
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_tide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1150616222,
+  "image": "1525cd02-7b79-4f7e-b5b7-7e18e3c3b6e1.png",
+  "seconds": 24,
+  "file": "slash_tide_flux1kreadev_1150616222.png",
+  "ground": 1.8,
+  "cover": 0.144,
+  "edge": 175,
+  "fringe": 0.115,
+  "bits": 0,
+  "pale": 0.03,
+  "box": [
+   260,
+   175,
+   732,
+   842
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_shadow",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 400776417,
+  "image": "754c7239-5e30-46eb-9154-73c889a0691d.png",
+  "seconds": 25,
+  "file": "slash_shadow_flux1kreadev_400776417.png",
+  "ground": 429.8,
+  "cover": 0.708,
+  "edge": 0,
+  "fringe": 0.475,
+  "bits": 0,
+  "pale": 0.086,
+  "box": [
+   127,
+   0,
+   1023,
+   1023
+  ],
+  "flags": [
+   "backdrop",
+   "border",
+   "fills"
+  ]
+ },
+ {
+  "element": "slash_shadow",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 400784336,
+  "image": "3de07d33-76df-4be6-9b4c-f9af5742c2df.png",
+  "seconds": 24,
+  "file": "slash_shadow_flux1kreadev_400784336.png",
+  "ground": 0.1,
+  "cover": 0.2,
+  "edge": 0,
+  "fringe": 0.672,
+  "bits": 0,
+  "pale": 0.078,
+  "box": [
+   105,
+   0,
+   876,
+   875
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_shadow",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 400792255,
+  "image": "a8d1fc8d-e5d4-46e0-b3ec-2ba2b6e1ce86.png",
+  "seconds": 24,
+  "file": "slash_shadow_flux1kreadev_400792255.png",
+  "ground": 0.4,
+  "cover": 0.137,
+  "edge": 32,
+  "fringe": 0.612,
+  "bits": 0,
+  "pale": 0.06,
+  "box": [
+   144,
+   37,
+   929,
+   963
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_overload",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 822767576,
+  "image": "f507fba1-3d99-458e-af3e-9e9e167cd2c2.png",
+  "seconds": 24,
+  "file": "slash_overload_flux1kreadev_822767576.png",
+  "ground": 1.4,
+  "cover": 0.11,
+  "edge": 48,
+  "fringe": 0.25,
+  "bits": 0,
+  "pale": 0.129,
+  "box": [
+   52,
+   253,
+   946,
+   749
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_overload",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 822775495,
+  "image": "f64ee944-9743-4b67-b80a-71d97af4c31d.png",
+  "seconds": 24,
+  "file": "slash_overload_flux1kreadev_822775495.png",
+  "ground": 1.2,
+  "cover": 0.116,
+  "edge": 64,
+  "fringe": 0.573,
+  "bits": 0,
+  "pale": 0.076,
+  "box": [
+   76,
+   147,
+   959,
+   759
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_overload",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 822783414,
+  "image": "a29d3e37-c789-47ce-808c-c271254f5e08.png",
+  "seconds": 25,
+  "file": "slash_overload_flux1kreadev_822783414.png",
+  "ground": 1.5,
+  "cover": 0.388,
+  "edge": 0,
+  "fringe": 0.743,
+  "bits": 0,
+  "pale": 0.442,
+  "box": [
+   0,
+   102,
+   1023,
+   1023
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_rending",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 481153767,
+  "image": "be346971-99ce-4983-a8c3-b5a200471f3c.png",
+  "seconds": 24,
+  "file": "slash_rending_flux1kreadev_481153767.png",
+  "ground": 0.0,
+  "cover": 0.088,
+  "edge": 205,
+  "fringe": 0.258,
+  "bits": 1,
+  "pale": 0.024,
+  "box": [
+   234,
+   205,
+   791,
+   798
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_rending",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 481161686,
+  "image": "882bc9a1-4dd8-43f2-9974-a967a46e73e8.png",
+  "seconds": 24,
+  "file": "slash_rending_flux1kreadev_481161686.png",
+  "ground": 0.0,
+  "cover": 0.893,
+  "edge": 0,
+  "fringe": 0.937,
+  "bits": 0,
+  "pale": 0.105,
+  "box": [
+   32,
+   0,
+   1023,
+   1006
+  ],
+  "flags": [
+   "border",
+   "fills"
+  ]
+ },
+ {
+  "element": "slash_rending",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 481169605,
+  "image": "b98b63d5-0b29-431f-b442-3e7b4134ea2f.png",
+  "seconds": 24,
+  "file": "slash_rending_flux1kreadev_481169605.png",
+  "ground": 0.0,
+  "cover": 0.084,
+  "edge": 88,
+  "fringe": 0.279,
+  "bits": 0,
+  "pale": 0.028,
+  "box": [
+   88,
+   296,
+   894,
+   791
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_riptide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1883741832,
+  "image": "bd4a060d-3a42-4fad-857a-d13ff4106a50.png",
+  "seconds": 24,
+  "file": "slash_riptide_flux1kreadev_1883741832.png",
+  "ground": 0.0,
+  "cover": 0.229,
+  "edge": 88,
+  "fringe": 0.605,
+  "bits": 1,
+  "pale": 0.1,
+  "box": [
+   131,
+   99,
+   935,
+   915
+  ],
+  "flags": []
+ },
+ {
+  "element": "slash_riptide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1883749751,
+  "image": "cf36706a-ac95-4fc5-aa73-098110231de6.png",
+  "seconds": 25,
+  "file": "slash_riptide_flux1kreadev_1883749751.png",
+  "ground": 0.2,
+  "cover": 0.329,
+  "edge": 0,
+  "fringe": 0.591,
+  "bits": 4,
+  "pale": 0.13,
+  "box": [
+   17,
+   2,
+   1000,
+   1023
+  ],
+  "flags": [
+   "border"
+  ]
+ },
+ {
+  "element": "slash_riptide",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1883757670,
+  "image": "44289112-8793-4ad4-9a3d-63bf5ae15be5.png",
+  "seconds": 24,
+  "file": "slash_riptide_flux1kreadev_1883757670.png",
+  "ground": 0.0,
+  "cover": 0.236,
+  "edge": 31,
+  "fringe": 0.593,
+  "bits": 4,
+  "pale": 0.113,
+  "box": [
+   60,
+   47,
+   992,
+   982
+  ],
+  "flags": []
+ }
+]

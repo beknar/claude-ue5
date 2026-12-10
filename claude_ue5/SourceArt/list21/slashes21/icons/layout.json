@@ -1,0 +1,605 @@
+{
+ "slash_ember": {
+  "kind": "icon",
+  "size": [
+   239,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_frost": {
+  "kind": "icon",
+  "size": [
+   227,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_venom": {
+  "kind": "icon",
+  "size": [
+   245,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_gale": {
+  "kind": "icon",
+  "size": [
+   256,
+   221
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_blood": {
+  "kind": "icon",
+  "size": [
+   256,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_wave": {
+  "kind": "icon",
+  "size": [
+   204,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_verdant": {
+  "kind": "icon",
+  "size": [
+   229,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_petal": {
+  "kind": "icon",
+  "size": [
+   224,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_crystal": {
+  "kind": "icon",
+  "size": [
+   255,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_storm": {
+  "kind": "icon",
+  "size": [
+   256,
+   246
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_ink": {
+  "kind": "icon",
+  "size": [
+   256,
+   253
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_tide": {
+  "kind": "icon",
+  "size": [
+   225,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_inferno": {
+  "kind": "icon",
+  "size": [
+   231,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_shadow": {
+  "kind": "icon",
+  "size": [
+   218,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_neon": {
+  "kind": "icon",
+  "size": [
+   256,
+   166
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_pulse": {
+  "kind": "icon",
+  "size": [
+   256,
+   183
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_magma": {
+  "kind": "icon",
+  "size": [
+   226,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_void": {
+  "kind": "icon",
+  "size": [
+   248,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_overload": {
+  "kind": "icon",
+  "size": [
+   256,
+   179
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_prismatic": {
+  "kind": "icon",
+  "size": [
+   256,
+   238
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_rending": {
+  "kind": "icon",
+  "size": [
+   241,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_gust": {
+  "kind": "icon",
+  "size": [
+   247,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_thorn": {
+  "kind": "icon",
+  "size": [
+   256,
+   250
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_spark": {
+  "kind": "icon",
+  "size": [
+   256,
+   237
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_sundering": {
+  "kind": "icon",
+  "size": [
+   256,
+   240
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_riptide": {
+  "kind": "icon",
+  "size": [
+   252,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_quake": {
+  "kind": "icon",
+  "size": [
+   243,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_headsman": {
+  "kind": "icon",
+  "size": [
+   256,
+   156
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_warcry": {
+  "kind": "icon",
+  "size": [
+   244,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "slash_soulfire": {
+  "kind": "icon",
+  "size": [
+   256,
+   252
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "_icons": {
+  "Ember Slash": "slash_ember",
+  "Frost Slash": "slash_frost",
+  "Venom Slash": "slash_venom",
+  "Gale Slash": "slash_gale",
+  "Blood Slash": "slash_blood",
+  "Wave Slash": "slash_wave",
+  "Verdant Slash": "slash_verdant",
+  "Petal Slash": "slash_petal",
+  "Crystal Slash": "slash_crystal",
+  "Storm Slash": "slash_storm",
+  "Ink Slash": "slash_ink",
+  "Tide Slash": "slash_tide",
+  "Inferno Slash": "slash_inferno",
+  "Shadow Slash": "slash_shadow",
+  "Neon Slash": "slash_neon",
+  "Pulse Slash": "slash_pulse",
+  "Magma Slash": "slash_magma",
+  "Void Slash": "slash_void",
+  "Overload Slash": "slash_overload",
+  "Prismatic Slash": "slash_prismatic",
+  "Rending Slash": "slash_rending",
+  "Gust Slash": "slash_gust",
+  "Thorn Slash": "slash_thorn",
+  "Spark Slash": "slash_spark",
+  "Sundering Slash": "slash_sundering",
+  "Riptide Slash": "slash_riptide",
+  "Quake Slash": "slash_quake",
+  "Headsman's Slash": "slash_headsman",
+  "Warcry Slash": "slash_warcry",
+  "Soulfire Slash": "slash_soulfire"
+ },
+ "_weapons": {}
+}

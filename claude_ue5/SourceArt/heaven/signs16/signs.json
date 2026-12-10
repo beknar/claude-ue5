@@ -1,0 +1,34 @@
+{
+ "plane_cm": [
+  63.0,
+  47.25
+ ],
+ "middle": [
+  90.4,
+  -89.5
+ ],
+ "modern": true,
+ "signs": {
+  "GEARSHOP": 154,
+  "GROCERY": 92,
+  "CLINIC": 128,
+  "CHAPEL": 106,
+  "STORAGE": 92,
+  "BAR": 208,
+  "SECURITY": 88,
+  "TOWER": 124,
+  "OFFICES": 100,
+  "SHOP": 156,
+  "MARKET": 104,
+  "BANK": 152,
+  "HOTEL": 132,
+  "PHARMACY": 76,
+  "HARDWARE": 146,
+  "ELECTRONICS": 60,
+  "JEWELLER": 80,
+  "BOOKS": 124,
+  "SPORTS": 108,
+  "OUTDOOR": 154,
+  "HERBS": 124
+ }
+}

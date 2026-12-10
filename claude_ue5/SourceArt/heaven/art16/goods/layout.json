@@ -1,0 +1,479 @@
+{
+ "icon_hv_canned_soup": {
+  "kind": "icon",
+  "size": [
+   192,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_energy_bar": {
+  "kind": "icon",
+  "size": [
+   256,
+   210
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_soda_can": {
+  "kind": "icon",
+  "size": [
+   159,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_bottled_water": {
+  "kind": "icon",
+  "size": [
+   105,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_coffee_cup": {
+  "kind": "icon",
+  "size": [
+   205,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_sandwich": {
+  "kind": "icon",
+  "size": [
+   256,
+   201
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_pizza_slice": {
+  "kind": "icon",
+  "size": [
+   256,
+   219
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_apple_juice": {
+  "kind": "icon",
+  "size": [
+   158,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_chocolate_bar": {
+  "kind": "icon",
+  "size": [
+   256,
+   213
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_first_aid_kit": {
+  "kind": "icon",
+  "size": [
+   256,
+   211
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_bandage_roll": {
+  "kind": "icon",
+  "size": [
+   256,
+   195
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_antidote_injector": {
+  "kind": "icon",
+  "size": [
+   256,
+   217
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_energy_drink": {
+  "kind": "icon",
+  "size": [
+   113,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_flashlight": {
+  "kind": "icon",
+  "size": [
+   256,
+   163
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_battery_pack": {
+  "kind": "icon",
+  "size": [
+   256,
+   223
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_sewing_kit": {
+  "kind": "icon",
+  "size": [
+   242,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_smartphone": {
+  "kind": "icon",
+  "size": [
+   256,
+   251
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_credit_chip": {
+  "kind": "icon",
+  "size": [
+   256,
+   237
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_toolbox": {
+  "kind": "icon",
+  "size": [
+   242,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_lockbox": {
+  "kind": "icon",
+  "size": [
+   245,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_noodle_cup": {
+  "kind": "icon",
+  "size": [
+   180,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_painkillers": {
+  "kind": "icon",
+  "size": [
+   137,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_focus_stim": {
+  "kind": "icon",
+  "size": [
+   134,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_repair_kit": {
+  "kind": "icon",
+  "size": [
+   256,
+   153
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "icon_hv_keycard": {
+  "kind": "icon",
+  "size": [
+   252,
+   256
+  ],
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "inner": [
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "_icons": {},
+ "_weapons": {}
+}

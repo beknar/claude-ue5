@@ -1,0 +1,461 @@
+[
+ {
+  "element": "food_fresh_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 672767640,
+  "image": "f0c8fcb5-c994-49c2-95b5-ea7f76deda88.png",
+  "seconds": 54,
+  "file": "food_fresh_mackerel_flux1kreadev_672767640.png"
+ },
+ {
+  "element": "food_fresh_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 672775559,
+  "image": "ef171ea3-b2c2-40e7-bef8-1065a74b2c66.png",
+  "seconds": 24,
+  "file": "food_fresh_mackerel_flux1kreadev_672775559.png"
+ },
+ {
+  "element": "food_fresh_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 672783478,
+  "image": "1fc181f8-a436-4e8b-adaa-ae9e45696c12.png",
+  "seconds": 24,
+  "file": "food_fresh_mackerel_flux1kreadev_672783478.png"
+ },
+ {
+  "element": "food_smoked_herring",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1051034607,
+  "image": "66f9557a-a113-4bf7-b08a-477e1fd131c1.png",
+  "seconds": 24,
+  "file": "food_smoked_herring_flux1kreadev_1051034607.png"
+ },
+ {
+  "element": "food_smoked_herring",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1051042526,
+  "image": "8893feca-7766-4891-a21c-5491f6574e28.png",
+  "seconds": 24,
+  "file": "food_smoked_herring_flux1kreadev_1051042526.png"
+ },
+ {
+  "element": "food_smoked_herring",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1051050445,
+  "image": "3d59fb03-8541-4f05-a0d4-4465867fe260.png",
+  "seconds": 25,
+  "file": "food_smoked_herring_flux1kreadev_1051050445.png"
+ },
+ {
+  "element": "food_salted_cod",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 134530471,
+  "image": "c8b6f0df-ff70-4ad7-9a8d-a373421f0fa5.png",
+  "seconds": 24,
+  "file": "food_salted_cod_flux1kreadev_134530471.png"
+ },
+ {
+  "element": "food_salted_cod",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 134538390,
+  "image": "91c0b4db-5a44-42ea-b012-284193fb5d7c.png",
+  "seconds": 24,
+  "file": "food_salted_cod_flux1kreadev_134538390.png"
+ },
+ {
+  "element": "food_salted_cod",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 134546309,
+  "image": "702095e1-8318-4aab-a1b4-5a67923ab687.png",
+  "seconds": 24,
+  "file": "food_salted_cod_flux1kreadev_134546309.png"
+ },
+ {
+  "element": "food_eel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 448037621,
+  "image": "47a80181-7f07-47d4-b3b7-8b9a2f56558a.png",
+  "seconds": 25,
+  "file": "food_eel_flux1kreadev_448037621.png"
+ },
+ {
+  "element": "food_eel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 448045540,
+  "image": "56c1281e-6525-4677-9e04-178b8125cb1d.png",
+  "seconds": 24,
+  "file": "food_eel_flux1kreadev_448045540.png"
+ },
+ {
+  "element": "food_eel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 448053459,
+  "image": "5e86c679-8356-4369-a169-723ba63fabcc.png",
+  "seconds": 24,
+  "file": "food_eel_flux1kreadev_448053459.png"
+ },
+ {
+  "element": "food_crab",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 903858572,
+  "image": "6db58a2e-2d0e-41c7-8830-3d5bae396992.png",
+  "seconds": 24,
+  "file": "food_crab_flux1kreadev_903858572.png"
+ },
+ {
+  "element": "food_crab",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 903866491,
+  "image": "26e7e998-56b5-4e42-8b6e-702efb29789e.png",
+  "seconds": 25,
+  "file": "food_crab_flux1kreadev_903866491.png"
+ },
+ {
+  "element": "food_crab",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 903874410,
+  "image": "68590216-f9ec-49cb-aa11-705fe529ef22.png",
+  "seconds": 24,
+  "file": "food_crab_flux1kreadev_903874410.png"
+ },
+ {
+  "element": "food_lobster",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 138869881,
+  "image": "44218797-7872-4586-a71c-90ce22204cb1.png",
+  "seconds": 24,
+  "file": "food_lobster_flux1kreadev_138869881.png"
+ },
+ {
+  "element": "food_lobster",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 138877800,
+  "image": "7d2dec67-ba8d-4e78-8fa7-705385115de9.png",
+  "seconds": 24,
+  "file": "food_lobster_flux1kreadev_138877800.png"
+ },
+ {
+  "element": "food_lobster",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 138885719,
+  "image": "da405f50-b830-44d9-9677-1b3efd6a8c2e.png",
+  "seconds": 25,
+  "file": "food_lobster_flux1kreadev_138885719.png"
+ },
+ {
+  "element": "food_oysters",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1125579950,
+  "image": "a42326e8-df8d-4f8e-af19-257a32a8ecb8.png",
+  "seconds": 24,
+  "file": "food_oysters_flux1kreadev_1125579950.png"
+ },
+ {
+  "element": "food_oysters",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1125587869,
+  "image": "ef7806a1-4aa6-4e29-8398-fa4b45d4a0e9.png",
+  "seconds": 24,
+  "file": "food_oysters_flux1kreadev_1125587869.png"
+ },
+ {
+  "element": "food_oysters",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1125595788,
+  "image": "b666df57-1e7f-4326-b48c-52b766c91cba.png",
+  "seconds": 24,
+  "file": "food_oysters_flux1kreadev_1125595788.png"
+ },
+ {
+  "element": "food_mussels",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1792879258,
+  "image": "78fcc1bf-6b01-4cad-9f6d-0df1c24e5341.png",
+  "seconds": 25,
+  "file": "food_mussels_flux1kreadev_1792879258.png"
+ },
+ {
+  "element": "food_mussels",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1792887177,
+  "image": "93317e3b-5087-45fd-b1f0-4576925e08b9.png",
+  "seconds": 24,
+  "file": "food_mussels_flux1kreadev_1792887177.png"
+ },
+ {
+  "element": "food_mussels",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1792895096,
+  "image": "3e0d79ca-0ec7-4082-a24f-6179cfc70c1d.png",
+  "seconds": 24,
+  "file": "food_mussels_flux1kreadev_1792895096.png"
+ },
+ {
+  "element": "food_grilled_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1801193712,
+  "image": "4b4a9fac-3104-4416-b5bf-cfa0d17ae6de.png",
+  "seconds": 24,
+  "file": "food_grilled_mackerel_flux1kreadev_1801193712.png"
+ },
+ {
+  "element": "food_grilled_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1801201631,
+  "image": "e3d3e7db-9930-4903-b4ed-54839c979f1b.png",
+  "seconds": 25,
+  "file": "food_grilled_mackerel_flux1kreadev_1801201631.png"
+ },
+ {
+  "element": "food_grilled_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1801209550,
+  "image": "8c3b25a0-7ebc-4bb8-81be-17bb5ae7ac61.png",
+  "seconds": 25,
+  "file": "food_grilled_mackerel_flux1kreadev_1801209550.png"
+ },
+ {
+  "element": "food_boiled_lobster",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1948098892,
+  "image": "43bb357f-0262-499e-b295-ab7073a2c529.png",
+  "seconds": 25,
+  "file": "food_boiled_lobster_flux1kreadev_1948098892.png"
+ },
+ {
+  "element": "food_boiled_lobster",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1948106811,
+  "image": "7086ff1c-a24c-4bc0-a6d9-bb7adef78ad6.png",
+  "seconds": 25,
+  "file": "food_boiled_lobster_flux1kreadev_1948106811.png"
+ },
+ {
+  "element": "food_boiled_lobster",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1948114730,
+  "image": "8082dea3-8cfc-4e6b-a6fd-6e0e7d5a580f.png",
+  "seconds": 24,
+  "file": "food_boiled_lobster_flux1kreadev_1948114730.png"
+ },
+ {
+  "element": "food_fish_stew",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1641255315,
+  "image": "e108d9f9-d7bc-4a98-a17f-6bb487a341f4.png",
+  "seconds": 25,
+  "file": "food_fish_stew_flux1kreadev_1641255315.png"
+ },
+ {
+  "element": "food_fish_stew",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1641263234,
+  "image": "893568ca-f3ac-48ec-89a2-532e289cc52f.png",
+  "seconds": 25,
+  "file": "food_fish_stew_flux1kreadev_1641263234.png"
+ },
+ {
+  "element": "food_fish_stew",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1641271153,
+  "image": "50b3c05a-3d97-4297-9313-3c9fc221211d.png",
+  "seconds": 25,
+  "file": "food_fish_stew_flux1kreadev_1641271153.png"
+ },
+ {
+  "element": "food_eel_pie",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1107187260,
+  "image": "abb59c8b-bf02-4f86-8502-150e789aa68e.png",
+  "seconds": 25,
+  "file": "food_eel_pie_flux1kreadev_1107187260.png"
+ },
+ {
+  "element": "food_eel_pie",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1107195179,
+  "image": "214129c3-9f41-4294-9cab-612b353accde.png",
+  "seconds": 25,
+  "file": "food_eel_pie_flux1kreadev_1107195179.png"
+ },
+ {
+  "element": "food_eel_pie",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1107203098,
+  "image": "e9ad53fc-1657-4a8a-b545-d4a4e2d6017a.png",
+  "seconds": 26,
+  "file": "food_eel_pie_flux1kreadev_1107203098.png"
+ },
+ {
+  "element": "food_salted_cod",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 134554228,
+  "image": "74f53212-0969-439e-b72d-594c0abb9cf6.png",
+  "seconds": 25,
+  "file": "food_salted_cod_flux1kreadev_134554228.png"
+ },
+ {
+  "element": "food_salted_cod",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 134562147,
+  "image": "b203a189-9855-43d6-9067-de2c1f147c71.png",
+  "seconds": 24,
+  "file": "food_salted_cod_flux1kreadev_134562147.png"
+ },
+ {
+  "element": "food_salted_cod",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 134570066,
+  "image": "06ea7914-13a6-4421-8b3a-6f40a96fe8ab.png",
+  "seconds": 24,
+  "file": "food_salted_cod_flux1kreadev_134570066.png"
+ },
+ {
+  "element": "food_eel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 448061378,
+  "image": "e15592fc-f34d-433c-86cd-5e9b38894b4b.png",
+  "seconds": 24,
+  "file": "food_eel_flux1kreadev_448061378.png"
+ },
+ {
+  "element": "food_eel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 448069297,
+  "image": "e65ae739-8e09-4d53-84a1-0255657221c2.png",
+  "seconds": 25,
+  "file": "food_eel_flux1kreadev_448069297.png"
+ },
+ {
+  "element": "food_eel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 448077216,
+  "image": "e1cb8ccd-fa03-415b-9a5f-b7aec8fc645a.png",
+  "seconds": 24,
+  "file": "food_eel_flux1kreadev_448077216.png"
+ },
+ {
+  "element": "food_oysters",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1125603707,
+  "image": "1720e19c-4989-4d3d-94d0-3230032efa3b.png",
+  "seconds": 24,
+  "file": "food_oysters_flux1kreadev_1125603707.png"
+ },
+ {
+  "element": "food_oysters",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1125611626,
+  "image": "47ebf642-3ccd-44b5-b818-52114ab8bfb9.png",
+  "seconds": 24,
+  "file": "food_oysters_flux1kreadev_1125611626.png"
+ },
+ {
+  "element": "food_oysters",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1125619545,
+  "image": "933cbc2c-52ea-4b0d-8fc1-a3484c583525.png",
+  "seconds": 24,
+  "file": "food_oysters_flux1kreadev_1125619545.png"
+ },
+ {
+  "element": "food_grilled_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1801217469,
+  "image": "e3a12025-4d62-4063-a536-09ff1ec4532a.png",
+  "seconds": 25,
+  "file": "food_grilled_mackerel_flux1kreadev_1801217469.png"
+ },
+ {
+  "element": "food_grilled_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1801225388,
+  "image": "51922fa6-0c36-458e-bb11-c6a4352758f9.png",
+  "seconds": 24,
+  "file": "food_grilled_mackerel_flux1kreadev_1801225388.png"
+ },
+ {
+  "element": "food_grilled_mackerel",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1801233307,
+  "image": "45a1f01b-d7ca-4835-adc3-cb6e78028c02.png",
+  "seconds": 24,
+  "file": "food_grilled_mackerel_flux1kreadev_1801233307.png"
+ },
+ {
+  "element": "food_eel_pie",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1107211017,
+  "image": "65a86d08-513f-4cdc-9d15-d5c6e52d839c.png",
+  "seconds": 24,
+  "file": "food_eel_pie_flux1kreadev_1107211017.png"
+ },
+ {
+  "element": "food_eel_pie",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1107218936,
+  "image": "5f8e277b-40d8-4557-b192-af4a8d130d46.png",
+  "seconds": 24,
+  "file": "food_eel_pie_flux1kreadev_1107218936.png"
+ },
+ {
+  "element": "food_eel_pie",
+  "tag": "flux1kreadev",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "seed": 1107226855,
+  "image": "72b65a88-0296-49e9-aa12-cf20abeae096.png",
+  "seconds": 25,
+  "file": "food_eel_pie_flux1kreadev_1107226855.png"
+ }
+]
