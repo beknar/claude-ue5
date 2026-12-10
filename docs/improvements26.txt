@@ -1,0 +1,29 @@
+
+the shimmering in cities that aren't heaven only happens when the torch sconce's light goes through the walls of a thatch wall.  make it so that a thatch wall does not let light through.
+
+in the cities, sometimes far away townsfolk appear to move without walking, as if their animations aren't running
+
+in a Tier 2 healing fountain room, sometimes there is no healing fountain
+
+in a Tier 2 treasure room, sometimes there are lantern lights that are floating in mid-air
+
+in a Tier 2 trapped room, when the crusher falls, it does not have a collision layer.
+
+the sets of rooms in Tiers after the first one are not clear.  draw the set borders and label the HUD rows.  for example, for set 2, the row for the current should be labeled with a number and the Tier number, and the row for the total number of rooms/monsters/chests should be labeled as Total Tier.  Also draw the set borders faintly on the big map and the minimap, and highlight the set the player is in.
+
+when using an anvil, you should not be able to break down a weapon that has a slash on it
+
+In graymourne, the docks need more clutter and chaos to make them look organic.  Use these unreal engine features to do so:
+	PCG Framework to scatter crates, barrels, ropes, sacks, posts, and debris with rules (density falloff near water, avoid walkable paths, cluster near stalls, random rotation/scale).
+	Foliage Mode + Instanced Static Meshes (ISM/HISM) to Paint or procedurally place thousands of small props (crates, ropes, nets, buckets) with per-instance variation
+	Chaos Physics / Simulate + Freeze to Drop piles of crates/barrels and let them settle naturally, then convert to static or use as Chaos clusters
+	Decals + Vertex Painting / Layered Materials to Dirt paths, wet patches, wear on wood, moss, water stains, footprints.  Use the image server at http://192.168.1.35:9090/ to generate the materials for this if necessary.
+	Niagara to display chimney smoke, dust, flies, subtle cloth/rope movement
+
+Use the previous techniques to create organic clutter around the vendors in every city's town square.
+
+Use the techniques above to create organic clutter around every city's (except heaven) storage and trade buildings: Barrels, crates, sacks, baskets, woodpiles, hay bales, carts/handcarts, usually Against walls, near doors, stacked or leaning.  for houses, Laundry lines, flower/window boxes, hanging signs, buckets, tools, benches On façades, between buildings, street edges.  for wear and tear, Dirt/mud, puddles, broken planks, moss, ivy, footprints, stains on the Ground and lower walls.  for work related, depending on the relevant buildings: Forge tools, ropes/nets (docks), pottery, firewood stacks.  for other ambience: Chimney smoke, subtle dust, flies.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+
