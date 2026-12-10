@@ -6073,6 +6073,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") bool StartPiles26(const FString& SpecPath, const FString& OutPath);
 	/** "piles|<idle|settling|written|failed>|<designs>|<pieces written>|<fell off>|<seconds>|<error>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetPiles26State() const;
+
+	// ---- the list of 2026-12-09, PR 7 (RDClutter26Squares.cpp): the clutter round the squares' stands by trade, the layer "vendors"
+	/** tests: "vstate|<town>|<on>|<placed>|<stands>|<kinds>|<marks>|<ms>|<crowd>|<ways>|<ways failed>|<ways ms>|<candidates>",
+	 *  "vstand|<i>|<trade>|<key>|<x>|<y>|<z>|<yaw>|<placed>|<queue places x,y;...>", "vinst|<stand>|<kind>|<piece>|<x>|<y>|<z>|<yaw>|<r>|<solid>|
+	 *  <flat>|<behind|beside>|<sx>|<sy>|<sz>|<0 a piece, 1 a pile's record, 2 a pile's piece>", "vmark|<stand>|<kind>|<what>|<x>|<y>|<z>",
+	 *  "vway|<stand>|<x,y,z;...>" (a shopper's way the layer kept clear), "vwhy|<why>|<n>" (its own refusals) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetVendors26Lines() const;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
