@@ -385,6 +385,7 @@ def pcg():
     if not hasattr(unreal, "RDClutterPoints26Settings"): say("pcg: no RDClutterPoints26Settings (the C++ module not built with PR 5?): no graphs"); return
     made = 0
     for k in J["kinds"]:
+        if not k.get("pcg", True): continue   # (a layer that lays its kinds itself: PR 8's streets)
         name = kind_graph_name(k); path = f"{PCG_DIR}/{name}"
         if eal.does_asset_exist(path) and not REBUILD: say(f"pcg: {name} kept"); continue
         if eal.does_asset_exist(path): name += "_r" + crc(str(random.random()))[:4]; path = f"{PCG_DIR}/{name}"

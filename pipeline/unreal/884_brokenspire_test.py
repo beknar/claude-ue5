@@ -24025,3 +24025,255 @@ def vendors26_step(name, cities):
 
 STEPS.update({"vendors26": lambda: vendors26_step("vendors26", ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire")),
               "vendors26h": lambda: vendors26_step("vendors26h", ("Heaven",))})
+
+
+# ================================================================================================ the list of 2026-12-09, PR 8: the medieval cities' streets
+STREETS26_CITIES = ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire")
+STREETS26_GOODS = ("StreetStoreCrates", "StreetStoreBarrels", "StreetStoreSacks", "StreetTavernYard", "StreetWagon", "StreetCarts", "StreetHay", "StreetWoodStack",
+                   "StreetForge", "StreetPottery", "StreetNets", "StreetCoal", "StreetReagents", "StreetCandles", "StreetOfferings", "StreetFlowerPots", "StreetBenches", "StreetBuckets")
+STREETS26_THEME = {"Vel Morrath": ("StreetCandles", "StreetOfferings"), "Ashenreach": ("StreetCoal",), "Graymourne": ("StreetNets",), "Kethrys Spire": ("StreetReagents", "StreetReagentTops")}
+
+
+def streets26_lines():
+    """RDClutter26Streets.cpp's lines (URDStreets26Lib::GetStreets26Lines): its state, the fronts, the instances, the laundry lines, refusals, counts"""
+    L = {"state": {}, "fronts": [], "inst": [], "lines": [], "refused": {}, "count": {}, "bldcount": {}}
+    for s in unreal.RDStreets26Lib.get_streets26_lines(G["gen"]):
+        p = str(s).split("|")
+        if p[0] == "state": L["state"] = {"town": p[1], "on": p[2] == "1", "fronts": int(p[3]), "laid": int(p[4]), "ms": float(p[5]), "blds": int(p[6]), "skipped": int(p[7])}
+        elif p[0] == "front": L["fronts"].append({"bld": int(p[1]), "kind": p[2], "state": int(p[3]), "side": int(p[4]), "a": V(float(p[5]), float(p[6]), 0), "b": V(float(p[7]), float(p[8]), 0),
+                                                  "out": V(float(p[9]), float(p[10]), 0), "face": float(p[11]), "door": p[12] == "1", "hearth": p[13] == "1", "wealth": float(p[14]), "storeys": int(p[15]), "alley": p[16] == "1"})
+        elif p[0] == "inst": L["inst"].append({"kind": p[1], "piece": p[2], "bld": int(p[3]), "bld_kind": p[4], "zone": p[5], "at": V(float(p[6]), float(p[7]), float(p[8])),
+                                                "face_dist": float(p[9]), "gap": float(p[10]), "road": p[11] == "1", "solid": p[12] == "1", "r": float(p[13]), "top": float(p[14])})
+        elif p[0] == "line": L["lines"].append({"a": V(float(p[1]), float(p[2]), float(p[3])), "b": V(float(p[4]), float(p[5]), float(p[6])), "cloths": int(p[7])})
+        elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
+        elif p[0] == "count": L["count"][p[1]] = int(p[2])
+        elif p[0] == "bldcount": L["bldcount"][p[1]] = int(p[2])
+    return L
+
+
+def streets26_ground(p):
+    s_ = section()
+    return s_.get_actor_location().z + s_.get_town_lift_at(V(p.x, p.y, 0)) if s_ else 0.0
+
+
+def streets26_clutter_actor():
+    a_ = GS.get_all_actors_of_class(G["w"], unreal.RDClutter26)
+    return a_[0] if a_ else None
+
+
+def streets26_is_clutter(t):
+    comp = t[10]
+    try: return bool(comp.component_has_tag("RDClutter26"))
+    except Exception: return "Clutter26" in str(t[9])
+
+
+def streets26_sweep(a, b, z, r=35.0):
+    """a sphere of her width swept from a to b at her hips: the first thing it meets, and whether it is the clutter's"""
+    h = unreal.SystemLibrary.sphere_trace_single(G["w"], V(a.x, a.y, z + 90.0), V(b.x, b.y, z + 90.0), r, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = h.to_tuple() if h else None
+    if not (t and t[0]): return None
+    return {"at": (round(t[5].x), round(t[5].y)), "clutter": streets26_is_clutter(t)}
+
+
+def streets26_walk(a, b, seconds):
+    """she is put at a and walks to b: whether she got there, and where she stopped"""
+    put(V(a.x, a.y, 0), yaw=math.degrees(math.atan2(b.y - a.y, b.x - a.x)), z=streets26_ground(a)); stop21()
+    yield from rwait(0.3)
+    yield from walk_to(b, seconds, 110.0)
+    at = G["pawn"].get_actor_location(); stop21()
+    return dist2(at, b) <= 160.0, at
+
+
+def streets26_city(city, res_c, lanes, L, shots):
+    """one city: counts, the measured faces, the roads, the doors and the main roads walked, three pictures"""
+    g = G["gen"]
+    inst = L["inst"]; fronts = L["fronts"]
+    res_c["state"] = L["state"]; res_c["by_kind"] = L["count"]; res_c["by_bld_kind"] = L["bldcount"]
+    res_c["lines"] = len(L["lines"]); res_c["cloths"] = sum(l["cloths"] for l in L["lines"])
+    res_c["refused"] = dict(sorted(L["refused"].items(), key=lambda kv: -kv[1])[:12])
+    # (goods by storage and trade buildings, none by a burned or boarded one)
+    goods_at = {}
+    for i in inst:
+        if i["kind"] in ("StreetStoreCrates", "StreetStoreBarrels", "StreetStoreSacks"): goods_at[i["bld_kind"]] = goods_at.get(i["bld_kind"], 0) + 1
+    res_c["goods_by_bld_kind"] = goods_at
+    state_of = {f["bld"]: f["state"] for f in fronts}
+    res_c["goods_at_ruins"] = [(i["kind"], i["bld"]) for i in inst if i["kind"] in STREETS26_GOODS and state_of.get(i["bld"], 0) != 0][:10]
+    ruins = sorted({f["bld"] for f in fronts if f["state"] != 0})
+    res_c["ruins"] = len(ruins); res_c["ruin_debris"] = sum(1 for i in inst if i["kind"] in ("StreetRuin", "StreetDebris") and state_of.get(i["bld"], 0) != 0)
+    # (the quarters: window boxes and flower pots a building, debris a building, rich (wealth over 0.6) against poor (under 0.4))
+    wealth = {}
+    for f in fronts: wealth[f["bld"]] = f["wealth"]
+    rich = [b for b, w in wealth.items() if w > 0.6 and state_of.get(b, 0) == 0]; poor = [b for b, w in wealth.items() if w < 0.4]
+    def rate(kinds, group):
+        if not group: return None
+        gs = set(group); return round(sum(1 for i in inst if i["kind"] in kinds and i["bld"] in gs) / len(gs), 3)
+    res_c["wealth"] = {"rich": len(rich), "poor": len(poor), "flowers_rich": rate(("StreetWindowBoxes", "StreetFlowerPots"), rich), "flowers_poor": rate(("StreetWindowBoxes", "StreetFlowerPots"), poor),
+                       "debris_rich": rate(("StreetDebris", "StreetDeadBoxes"), rich), "debris_poor": rate(("StreetDebris", "StreetDeadBoxes"), poor)}
+    # (on a street: a standing thing reaching more than 140 cm out of the face)
+    res_c["into_street"] = [(i["kind"], round(i["at"].x), round(i["at"].y), round(i["face_dist"] + i["r"])) for i in inst
+                            if i["road"] and i["solid"] and i["zone"] != "Window" and i["face_dist"] + i["r"] > 140.0][:10]
+    # (the lanes' cores and the doors' ways by footprint)
+    on = []
+    for i in inst:
+        if not i["solid"] or i["r"] <= 0 or i["zone"] == "Window": continue
+        for ln in lanes:
+            if ln["kind"] not in (0, 1, 2): continue
+            d = clutter26_segdist(i["at"], ln["a"], ln["b"])
+            if d < ln["half"] + (i["r"] if ln["kind"] == 2 else i["r"] * 0.5): on.append((i["kind"], ["street", "path", "door"][ln["kind"]], round(d), round(ln["half"]))); break
+    res_c["on_lanes"] = on[:10]; res_c["on_lanes_n"] = len(on)
+    # (each solid thing's distance to the wall measured by a trace into the wall at knee height, the clutter left out: against what the layer said)
+    ca = streets26_clutter_actor()
+    ign = [G["pawn"]] + ([ca] if ca else [])
+    meas = []; inside = []
+    side = [i for i in inst if i["solid"] and i["zone"] in ("WallFoot", "Facade", "Doorway", "Alley") and i["bld"] >= 0 and i["kind"] != "StreetAlleyFill"]
+    step_ = max(1, len(side) // 50)
+    for i in side[::step_]:
+        fr = [f for f in fronts if f["bld"] == i["bld"]]
+        if not fr: continue
+        f = min(fr, key=lambda f: clutter26_segdist(i["at"], f["a"], f["b"]))
+        o = f["out"]; z = i["at"].z + 25.0
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(i["at"].x + o.x * 5, i["at"].y + o.y * 5, z), V(i["at"].x - o.x * 400, i["at"].y - o.y * 400, z),
+                                                   unreal.TraceTypeQuery.ECC_VISIBILITY, False, ign, unreal.DrawDebugTrace.NONE, True)
+        t = h.to_tuple() if h else None
+        if not (t and t[0]): continue
+        d = (i["at"].x - t[5].x) * o.x + (i["at"].y - t[5].y) * o.y
+        meas.append((i["kind"], round(d, 1), round(i["face_dist"], 1)))
+        if d < 0: inside.append((i["kind"], round(i["at"].x), round(i["at"].y), round(d)))
+    diffs = [abs(m[1] - m[2]) for m in meas]
+    res_c["face"] = {"measured": len(meas), "within_25cm": sum(1 for x in diffs if x <= 25.0), "median_diff": round(sorted(diffs)[len(diffs) // 2], 1) if diffs else None,
+                     "median_dist": round(sorted(m[1] for m in meas)[len(meas) // 2], 1) if meas else None, "inside_wall": inside[:8], "sample": meas[:8]}
+    res_c["against_wall"] = round(sum(1 for i in side if i["face_dist"] <= 130.0) / max(1, len(side)), 3)
+    # (the doors' ways swept and walked: a sample of buildings)
+    doors = [l for l in lanes if l["kind"] == 2]
+    pick = doors[:: max(1, len(doors) // 10)][:10]
+    d_res = []
+    for ln in pick:
+        d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
+        a = V(ln["a"].x + d.x / n * 45.0, ln["a"].y + d.y / n * 45.0, 0)
+        z = streets26_ground(a)
+        sw = streets26_sweep(ln["b"], a, z)
+        got, at = yield from streets26_walk(ln["b"], V(ln["a"].x + d.x / n * 70.0, ln["a"].y + d.y / n * 70.0, 0), 5.0)
+        near = min([dist2(i["at"], at) - i["r"] for i in inst if i["solid"]] or [9999.0])
+        d_res.append({"door": (round(ln["a"].x), round(ln["a"].y)), "swept_clutter": bool(sw and sw["clutter"]), "reached": got, "stuck_by_clutter": (not got) and near < 60.0})
+    res_c["doors"] = {"n": len(d_res), "swept_clutter": [d["door"] for d in d_res if d["swept_clutter"]], "reached": sum(1 for d in d_res if d["reached"]),
+                      "stuck_by_clutter": [d["door"] for d in d_res if d["stuck_by_clutter"]]}
+    # (the main roads: every street's and lane's core swept, the three longest streets walked end to end)
+    sw_hits = []
+    for ln in lanes:
+        if ln["kind"] not in (0, 1): continue
+        sw = streets26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]))
+        if sw and sw["clutter"]: sw_hits.append((["street", "path"][ln["kind"]], sw["at"]))
+    streets = sorted([l for l in lanes if l["kind"] == 0], key=lambda l: -dist2(l["a"], l["b"]))
+    walks = []
+    for ln in streets[:3]:
+        L_ = dist2(ln["a"], ln["b"])
+        got, at = yield from streets26_walk(ln["a"], ln["b"], min(25.0, L_ / 350.0 + 3.0))
+        near = min([dist2(i["at"], at) - i["r"] for i in inst if i["solid"]] or [9999.0])
+        walks.append({"m": round(L_ / 100.0, 1), "reached": got, "stopped": (round(at.x), round(at.y)), "stuck_by_clutter": (not got) and near < 60.0})
+    res_c["roads"] = {"swept": sum(1 for l in lanes if l["kind"] in (0, 1)), "swept_clutter": sw_hits[:10], "walks": walks}
+    # (three pictures down the streets with the most along them)
+    def along(ln): return sum(1 for i in inst if clutter26_segdist(i["at"], ln["a"], ln["b"]) < 700.0)
+    best = sorted([l for l in lanes if l["kind"] in (0, 1) and dist2(l["a"], l["b"]) > 1200.0], key=lambda l: -along(l))[:3]
+    res_c["shots"] = []
+    for k, ln in enumerate(best):
+        d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
+        st_ = V(ln["a"].x + d.x / n * 150.0, ln["a"].y + d.y / n * 150.0, 0)
+        g.set_town_hour(12.0)
+        look_at19(st_, ln["b"], -6.0); stop21()
+        yield from rwait(1.2)
+        p_ = yield from shot_file19(f"streets26_{city.replace(' ', '')}_{k}")
+        res_c["shots"].append({"along": along(ln), "shot": bool(p_)}); shots.append(bool(p_))
+        G["pawn"].set_actor_hidden_in_game(False)
+
+
+def step_streets26():
+    """the list of 2026-12-09, PR 8: "organic clutter around every city's (except heaven) storage and trade buildings ... for houses, Laundry
+    lines, flower/window boxes, hanging signs, buckets, tools, benches ... for work related, depending on the relevant buildings: Forge tools,
+    ropes/nets (docks), pottery, firewood stacks" (RD/RDClutter26Streets.cpp, the kinds of SourceArt/list26/clutter26_streets.json): every
+    medieval city travelled to; its counts by kind and by building kind, goods by the storage and trade buildings and none by a burned or boarded
+    one, the cities' own (Vel Morrath's candles and offerings, Ashenreach's coal, Graymourne's nets, Kethrys's reagents), the richer quarters'
+    flowers and the poorer's debris; each solid thing's distance to its wall measured by a trace against the layer's measured face; nothing on a
+    street more than its reach allows, on a lane's core or a door's way (by footprint, by a sphere swept down every street, lane and a sample of
+    doors, and walked: three main streets end to end and ten doors from two tiles out); three pictures down three streets a city; the layer's
+    time; rd.Streets26 0 and rd.Clutter26 0 lay none of it"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); ok = False
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    shots = []
+    try:
+        clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Streets26", 1)
+        res["kinds_in_table"] = sum(1 for k in g.get_editor_property("clutter_kinds26") if str(k.get_editor_property("name")).startswith("Street"))
+        for city in STREETS26_CITIES:
+            rc = {}
+            st = str(g.get_wild_town_state()).split("|")
+            if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")):
+                yield from to_town(city)
+            refresh(); g = G["gen"]
+            g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+            # (the clutter laid for this town)
+            t0 = time.time(); L = streets26_lines()
+            while time.time() - t0 < 30.0 and (L["state"].get("town") != city or L["state"].get("laid", 0) == 0):
+                yield from rwait(0.5); L = streets26_lines()
+            lanes = clutter26_lanes()
+            yield from streets26_city(city, rc, lanes, L, shots)
+            res["cities"][city] = rc
+        # (switched off where she stands: the layer, then the whole clutter)
+        clutter24_cvar("rd.Streets26", 0); g.rebuild_clutter26(); yield from rwait(0.5)
+        Loff = streets26_lines(); res["streets_off"] = {"laid": Loff["state"].get("laid", 0), "other_clutter": len(clutter26_lines()["inst"])}
+        clutter24_cvar("rd.Streets26", 1); clutter24_cvar("rd.Clutter26", 0); g.rebuild_clutter26(); yield from rwait(0.5)
+        Loff2 = streets26_lines(); res["clutter_off"] = {"laid": Loff2["state"].get("laid", 0), "actors": len(GS.get_all_actors_of_class(G["w"], unreal.RDClutter26))}
+        clutter24_cvar("rd.Clutter26", 1); g.rebuild_clutter26(); yield from rwait(0.5)
+        res["back_on"] = streets26_lines()["state"].get("laid", 0)
+        conds = {"kinds_in_table": res["kinds_in_table"] >= 30}
+        C_ = res["cities"]
+        for city, rc in C_.items():
+            k = city.replace(" ", "")
+            by = rc["by_kind"]
+            conds[f"{k}_laid"] = rc["state"].get("laid", 0) > 0
+            conds[f"{k}_goods"] = sum(rc["goods_by_bld_kind"].values()) > 0
+            conds[f"{k}_houses"] = by.get("StreetWindowBoxes", 0) + by.get("StreetFlowerPots", 0) + by.get("StreetBuckets", 0) + by.get("StreetBenches", 0) + by.get("StreetTools", 0) > 0
+            conds[f"{k}_work"] = by.get("StreetForge", 0) + by.get("StreetToolBoards", 0) + by.get("StreetPottery", 0) + by.get("StreetWoodStack", 0) + by.get("StreetHearthWood", 0) > 0
+            for kind in STREETS26_THEME.get(city, ()): conds[f"{k}_{kind}"] = by.get(kind, 0) > 0
+            conds[f"{k}_no_goods_at_ruins"] = not rc["goods_at_ruins"]
+            if rc["ruins"] > 0: conds[f"{k}_ruin_debris"] = rc["ruin_debris"] > 0
+            conds[f"{k}_into_street"] = not rc["into_street"]
+            conds[f"{k}_lanes"] = rc["on_lanes_n"] == 0
+            conds[f"{k}_face_measured"] = rc["face"]["measured"] > 0 and rc["face"]["within_25cm"] >= 0.85 * rc["face"]["measured"]
+            conds[f"{k}_not_in_wall"] = not rc["face"]["inside_wall"]
+            conds[f"{k}_against_wall"] = rc["against_wall"] >= 0.8
+            conds[f"{k}_doors_swept"] = rc["doors"]["n"] > 0 and not rc["doors"]["swept_clutter"]
+            conds[f"{k}_doors_walked"] = not rc["doors"]["stuck_by_clutter"]
+            conds[f"{k}_roads_swept"] = rc["roads"]["swept"] > 0 and not rc["roads"]["swept_clutter"]
+            conds[f"{k}_roads_walked"] = bool(rc["roads"]["walks"]) and not any(w["stuck_by_clutter"] for w in rc["roads"]["walks"])
+            conds[f"{k}_ms"] = rc["state"].get("ms", 1e9) <= 250.0
+            conds[f"{k}_shots"] = len(rc["shots"]) == 3 and all(s["shot"] for s in rc["shots"])
+        conds["laundry"] = sum(rc["lines"] for rc in C_.values()) > 0 and sum(rc["cloths"] for rc in C_.values()) > 0
+        conds["signs"] = sum(rc["by_kind"].get("StreetSigns", 0) for rc in C_.values()) > 0
+        conds["window_boxes"] = sum(rc["by_kind"].get("StreetWindowBoxes", 0) for rc in C_.values()) > 0
+        # (the quarters over every city: the rich more flowers a building, the poor more debris)
+        def tot(key):
+            xs = [rc["wealth"][key] for rc in C_.values() if rc["wealth"][key] is not None]
+            return sum(xs) / len(xs) if xs else None
+        res["wealth"] = {k: tot(k) for k in ("flowers_rich", "flowers_poor", "debris_rich", "debris_poor")}
+        w_ = res["wealth"]
+        conds["rich_more_flowers"] = w_["flowers_rich"] is not None and w_["flowers_poor"] is not None and w_["flowers_rich"] > w_["flowers_poor"]
+        conds["poor_more_debris"] = w_["debris_rich"] is not None and w_["debris_poor"] is not None and w_["debris_poor"] > w_["debris_rich"]
+        conds["streets_off_none"] = res["streets_off"]["laid"] == 0
+        conds["clutter_off_none"] = res["clutter_off"]["laid"] == 0 and res["clutter_off"]["actors"] == 0
+        conds["back_on"] = res["back_on"] > 0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Streets26", 1); clutter24_cvar("rd.Clutter26", 1)
+        try: g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("streets26", ok and "error" not in res, **res)
+
+
+STEPS.update({"streets26": step_streets26})
