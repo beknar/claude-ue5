@@ -52,7 +52,7 @@ namespace
 		uint8 Kind = RDL26dKCrowd;
 		TArray<FVector> Prev;
 		double WinT0 = -1.0; FVector WinAt = FVector::ZeroVector;
-		int32 WinFrames = 0, WinDrawn = 0, WinHeld = 0; float WinBones = 0.f;
+		int32 WinFrames = 0, WinDrawn = 0, WinHeld = 0, WinOwn = 0; float WinBones = 0.f; double PrevT = 0.0;
 		bool bSeen = false;
 	};
 	struct FRDL26dTally { TSet<FString> Bodies; int32 Windows = 0, Moving = 0, FarMoving = 0, Glides = 0, Held = 0; };
@@ -100,8 +100,11 @@ namespace
 		B.bSeen = true;
 		if (B.C.Get() != C || B.Kind != Kind) { B.C = C; B.Kind = Kind; B.Prev.Reset(); B.WinT0 = -1.0; }
 		const float Bones = Kind == RDL26dKInst ? 0.f : RDL26dBoneMove(B, C);
-		if (B.WinT0 < 0.0) { B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = 0; B.WinBones = 0.f; return; }
+		if (B.WinT0 < 0.0) { B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = 0; B.WinBones = 0.f; B.PrevT = Now; return; }
 		++B.WinFrames; if (bDrawn) ++B.WinDrawn; if (bHeld) ++B.WinHeld;
+		// (g26g: the body's own mesh drawn, apart from its parts: the allocator and the pose's tick ask that alone)
+		if (C && C->IsVisible() && C->GetLastRenderTimeOnScreen() >= (float)Now - FMath::Max(0.1f, (float)(Now - B.PrevT) * 3.5f)) ++B.WinOwn;
+		B.PrevT = Now;
 		B.WinBones += Bones;
 		if (Now - B.WinT0 < 1.0) return;
 		const float Moved = (float)FVector::Dist2D(At, B.WinAt);
@@ -119,13 +122,14 @@ namespace
 				if (GRDL26dGlides.Num() < 60)
 				{
 					const USkeletalMeshComponent* Sc = C;
-					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
+					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
 						M ? (int32)M->Band : -1, M ? (int32)M->State : -1, M ? (int32)M->FarRule26 : -1, M && M->bFarAnimOn26 ? 1 : 0,
-						Sc && Sc->IsComponentTickEnabled() ? 1 : 0, Sc && Sc->bPauseAnims ? 1 : 0, B.WinDrawn, B.WinFrames));
+						Sc && Sc->IsComponentTickEnabled() ? 1 : 0, Sc && Sc->bPauseAnims ? 1 : 0, B.WinDrawn, B.WinFrames, B.WinOwn,
+						Sc ? (int32)Sc->VisibilityBasedAnimTickOption : -1));
 				}
 			}
 		}
-		B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = 0; B.WinBones = 0.f;
+		B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = 0; B.WinBones = 0.f;
 	}
 
 	uint8 RDL26dMemberKind(const FRDCrowdMember24& M)
@@ -149,7 +153,8 @@ bool RDL26dWalking(const FRDCrowdMember24& M)
 
 bool RDL26dMovedAside(const FRDCrowdMember24& M, float Now)
 {
-	return M.State != 0 && M.State != 6 && Now < M.AsideUntil;
+	// (g26g: or pushed by a cart whatever it was doing: the cart moved held walkers (state 0) and they slid)
+	return (M.State != 0 && M.State != 6 && Now < M.AsideUntil) || Now < M.FarMovedUntil26;
 }
 
 bool RDL26dWalkerSig(const URDNpcMesh25* C, float& InOutSig, bool& bInOutNever)
@@ -236,13 +241,51 @@ void ARDCrowd24::FarWalkPass26()
 	{
 		FRDCrowdMember24& M = Members[I];
 		M.FarRule26 = Rules[I];
-		if (M.Band > 3) { M.bFarAnimOn26 = false; continue; }
-		const bool bWant = M.FarRule26 == 1 && M.Band >= 2;
-		if (bWant != M.bFarAnimOn26)
+		// (pushed and let go: the clip it had before the push, unless its own rule has since given it another)
+		if (M.PushClip26 >= 0 && Now >= M.FarMovedUntil26)
 		{
-			ApplyBand(M, M.Band);
-			if (M.Kind != 0) ShopBand24(M);
+			if (M.State != 0 && M.State != 6 && M.Clip == (int8)WalkClip24(M)) SetClip(M, M.PushClip26);
+			M.PushClip26 = -1;
 		}
+		if (M.Band > 3) M.bFarAnimOn26 = false;
+		else
+		{
+			const bool bWant = M.FarRule26 == 1 && M.Band >= 2;
+			if (bWant != M.bFarAnimOn26)
+			{
+				ApplyBand(M, M.Band);
+				if (M.Kind != 0) ShopBand24(M);
+			}
+		}
+		// (g26g: far walkers animated, ticking and drawn whose legs did not move: the allocator and OnlyTickPoseWhenRendered ask whether the
+		// body's own mesh was drawn, and past 30 m a body hidden behind a stand or a parked car with its head, hat or hair (its parts, which
+		// follow its pose) drawn over it is not; its pose stood still while the parts moved on. A far walker on screen ticks its pose whatever
+		// hides its body; one off screen or behind a building as before)
+		if (M.Body)
+		{
+			const bool bAlways = bOn && M.bFarAnimOn26 && M.bOnScreen && !M.bHidden && !M.bBlocked;
+			if (bAlways != M.bTickAlways26)
+			{
+				M.bTickAlways26 = bAlways;
+				M.Body->VisibilityBasedAnimTickOption = bAlways ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+			}
+		}
+	}
+}
+
+void ARDCrowd24::FarWalkMoved26(FRDCrowdMember24& M, float Now)
+{
+	if (!RDFarWalk26On()) return;
+	M.FarMovedUntil26 = Now + 0.8f;
+	// (its walk while it is pushed: standing in its idle and slid 2.4 m a second it read as a glider (g26g's m81))
+	const uint8 W = WalkClip24(M);
+	if (M.Kind != 6 && M.Clip != (int8)W) { if (M.PushClip26 < 0) M.PushClip26 = M.Clip; SetClip(M, (int8)W); }
+	// (in a far band animated now, outside the cap (RDL26dMovedAside), not at the next band pass: g26g's held walkers slid until it came)
+	if (M.Band >= 2 && M.Band <= 3 && M.FarRule26 != 1 && !(M.bHidden && !M.bInst))
+	{
+		M.FarRule26 = 1;
+		ApplyBand(M, M.Band);
+		if (M.Kind != 0) ShopBand24(M);
 	}
 }
 

@@ -16477,6 +16477,9 @@ def crowd24_members():
         # its copy placed every frame, its animation not paused (under the budget a throttled body's tick is off between updates), walking now)
         if len(q) >= 25:
             out[-1].update({"rule26": int(q[20]), "anim26": q[21] == "1", "inst26": q[22] == "1", "unpaused": q[23] == "1", "walking": q[24] == "1"})
+        # (g26g: seconds since its own mesh was drawn on screen, its pose's tick option)
+        if len(q) >= 27:
+            out[-1].update({"own_drawn_s": float(q[25]), "vis_tick": int(q[26])})
     return out
 
 
@@ -16601,6 +16604,11 @@ def crowd24_core(res, full):
     b0 = [m for m in M if m["band"] == 0]; b1 = [m for m in M if m["band"] == 1]; b2 = [m for m in M if m["band"] == 2]; b3 = [m for m in M if m["band"] == 3]
     res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
     res["near_ticking_full"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    # (g26h: 0 of 6 near bodies ticking at the reading; each one's tick, interval, pause, the seconds since its own mesh was drawn and its pose's
+    # tick option recorded, so the next run names why)
+    res["near_detail"] = [{"id": m["id"], "state": m["state"], "ticking": m["ticking"], "interval": m["interval"], "unpaused": m.get("unpaused"),
+                           "screen": m["screen"], "hidden": m["hidden"], "fade": m["fade"], "own_drawn_s": m.get("own_drawn_s"), "vis_tick": m.get("vis_tick"),
+                           "dist": round(m["dist"])} for m in b0][:12]
     # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
     # allocator slows it by its distance; anim25 measures its rate)
     budget25 = unreal.SystemLibrary.get_console_variable_int_value("rd.AnimBudget25") == 1
@@ -22832,7 +22840,8 @@ def faranim26_read():
         elif q[0] == "glide" and len(q) >= 15:
             out["glides"].append({"key": q[1], "kind": q[2], "t": float(q[3]), "moved": float(q[4]), "bones": float(q[5]), "dist": float(q[6]), "band": int(q[7]),
                                   "state": int(q[8]), "rule": int(q[9]), "anim": q[10] == "1", "ticking": q[11] == "1", "paused": q[12] == "1",
-                                  "drawn": int(q[13]), "frames": int(q[14])})
+                                  "drawn": int(q[13]), "frames": int(q[14]),
+                                  "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1})
     return out
 
 
