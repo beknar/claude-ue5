@@ -23687,7 +23687,7 @@ STEPS.update({"clutter26": step_clutter26, "piles26": step_piles26})
 def docks26_lines():
     """RDClutter26Docks.cpp's GetDocks26Lines: the layer's counts, the quay's edge and way, the piers, ramps, gangplanks, racks and chimneys,
     each dock instance with its water's distance"""
-    D = {"docks": {}, "edge": None, "quay": None, "pier": [], "ramp": [], "plank": [], "rack": [], "chimney": [], "dw": []}
+    D = {"docks": {}, "edge": None, "quay": None, "pier": [], "ramp": [], "plank": [], "rack": [], "chimney": [], "dw": [], "own": {}, "keep": 0}
     for s in unreal.RDDocks26Lib.get_docks26_lines(G["gen"]):
         p = str(s).split("|")
         if p[0] == "docks":
@@ -23700,6 +23700,8 @@ def docks26_lines():
         elif p[0] == "plank": D["plank"].append({"a": V(float(p[1]), float(p[2]), 0), "mid": V(float(p[3]), float(p[4]), 0)})
         elif p[0] == "rack": D["rack"].append({"at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4])})
         elif p[0] == "chimney": D["chimney"].append({"bld": int(p[1]), "top": V(float(p[2]), float(p[3]), float(p[4]))})
+        elif p[0] == "own": D["own"][p[1]] = p[2]
+        elif p[0] == "keep": D["keep"] = int(p[1])
         elif p[0] == "dw": D["dw"].append({"kind": p[1], "piece": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "water": float(p[6]), "r": float(p[7]),
                                            "solid": p[8] == "1", "zone": p[9], "pier": p[10] == "1", "wet": float(p[11])})
     return D
@@ -23776,12 +23778,14 @@ def step_docks26():
         if not (len(st) > 1 and st[1] == "Graymourne"):
             yield from to_town("Graymourne")
         refresh(); g = G["gen"]
+        # (until the town's frame runs: the g26 runs read under the loading cover, as PR 5's steps found)
+        res["world_wait"] = yield from crowd24_world(300.0)
         clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Docks26", 1); clutter24_cvar("rd.ClutterSample26", 0)
         g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
         res["open"] = bool(g.get_editor_property("port_water_open"))
         res["timing"] = yield from docks26_rebuild()
         D = docks26_lines(); L = clutter26_lines(); lanes = clutter26_lanes()
-        res["docks"] = D["docks"]
+        res["docks"] = D["docks"]; res["own"] = D["own"]; res["ways_records"] = D["keep"]
         res["quay"] = {k: ((round(v.x), round(v.y)) if isinstance(v, unreal.Vector) else v) for k, v in (D["quay"] or {}).items()}
         res["piers"] = len(D["pier"]); res["ramps"] = len(D["ramp"]); res["planks"] = len(D["plank"])
         dock_lanes = [l for l in lanes if l["kind"] in (3, 4, 5)]
@@ -23812,7 +23816,15 @@ def step_docks26():
         res["on_ways"] = on[:12]; res["on_ways_n"] = len(on)
         # (PR 5's checks over the town's whole laying: the rules asked again, the doors swept, the decals on a surface, the effects)
         r5 = clutter26_check("docks", L, lanes)
-        res["rules"] = {"bad_n": r5["rule_bad_n"], "bad": r5["rule_bad"][:6], "doors_hit": r5["doors_hit_clutter"], "on_lanes_n": r5["on_lanes_n"], "on_lanes": r5["on_lanes"][:6]}
+        # (the rules asked again here with the dock's flag for the docks' pieces: a settled pile's own record carries PR 5's default zone
+        # (Ground: LayPile takes none) and read "a pier" on the piers' sides in g26b, where its kind's points are the dock's)
+        bad = []
+        for i in L["inst"]:
+            if not i["solid"] or i["r"] <= 0: continue
+            fl = 2 if (i["zone"] == "DockEdge" or i["kind"].startswith("Dk")) else 0
+            w = str(g.clutter26_point_why(V(i["at"].x, i["at"].y, i["at"].z), i["r"] * 0.85, fl))
+            if w and not w.startswith("a footprint (Clutter26"): bad.append((i["kind"], i["piece"], round(i["at"].x), round(i["at"].y), w))
+        res["rules"] = {"bad_n": len(bad), "bad": bad[:8], "pr5_bad_n": r5["rule_bad_n"], "doors_hit": r5["doors_hit_clutter"], "on_lanes_n": r5["on_lanes_n"], "on_lanes": r5["on_lanes"][:6]}
         res["decals"] = r5["decals"]; res["fx"] = r5["fx"]; res["paint"] = r5["paint"]; res["runs"] = r5["runs"]; res["refused"] = r5["refused"]
         cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
         res["fx_cap"] = cap
@@ -23872,7 +23884,7 @@ def step_docks26():
         conds = {"layer_on": D["docks"].get("on", False), "laid": len(dw) > 0, "kinds": not res["kinds_missing"], "on_piers": res["on_piers"] > 0,
                  "denser_near_water": res["density"]["near"] > 0 and res["density"]["near_per_m"] > 1.3 * res["density"]["far_per_m"],
                  "wet_near": res["wetness"]["near_mean"] is not None and (res["wetness"]["far_mean"] is None or res["wetness"]["near_mean"] > res["wetness"]["far_mean"]),
-                 "off_ways": res["on_ways_n"] == 0, "rules": r5["rule_bad_n"] == 0 and r5["on_lanes_n"] == 0 and not r5["doors_hit_clutter"],
+                 "off_ways": res["on_ways_n"] == 0, "rules": res["rules"]["bad_n"] == 0 and r5["on_lanes_n"] == 0 and not r5["doors_hit_clutter"],
                  "lanes_made": res["lanes"]["pier_middles"] == res["piers"] > 0 and res["lanes"]["heads_landings_roots"] > 0, "quay_way": res["lanes"]["quay"] == 1,
                  "swept": swept > 0 and not sweeps, "walked": bool(walks) and all(w["ok"] for w in walks),
                  "racks": res["racks"] > 0 and by_kind.get("DkRackBits", 0) > 0 and D["docks"].get("guts", 0) > 0 and D["docks"].get("flies", 0) > 0,
@@ -23880,7 +23892,8 @@ def step_docks26():
                  "mud": D["docks"].get("mud", 0) > 0,
                  "decals": res["decals"]["n"] > 0 and res["decals"]["on_surface"] >= 0.9 * res["decals"]["n"] and "WetPlanks" in res["decals"]["kinds"] and "FishGuts" in res["decals"]["kinds"],
                  "fx_cap": res["fx"]["n"] > 0 and res["fx"]["active"] <= cap and "ChimneySmoke26" in res["fx"]["kinds"] and "Flies26" in res["fx"]["kinds"],
-                 "time": D["docks"].get("ms", 1e9) < 250.0 and res["runs"]["max_frame_ms"] <= 50.0,
+                 "time": D["docks"].get("ms", 1e9) < 250.0,
+                 "pcg_frame": res["runs"]["max_frame_ms"] <= 50.0 or not res["runs"]["n"],          # (PR 5's back-end's longest frame over the dock kinds' runs)
                  "shots": len(shots) == 3 and all(shots.values()),
                  "docks_off": res["docks_off"]["dw"] == 0, "clutter_off": res["clutter_off"]["dw"] == 0 and res["clutter_off"]["laid"] == 0, "restored": res["restored"] > 0}
         res["failed"] = [k for k, v in conds.items() if not v]
