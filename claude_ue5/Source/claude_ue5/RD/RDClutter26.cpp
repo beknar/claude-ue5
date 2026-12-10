@@ -1323,12 +1323,25 @@ void ARDPileSettle26::Tick(float DeltaSeconds)
 	bool bAwake = false;
 	for (FDesign& D : Designs)
 		for (FPiece& P : D.Pieces)
-			if (P.Body && P.Body->IsSimulatingPhysics() && P.Body->RigidBodyIsAwake() && (P.Body->GetPhysicsLinearVelocity().Size() > 3.f || P.Body->GetPhysicsAngularVelocityInRadians().Size() > 0.1f)) bAwake = true;   // (still: under 3 cm/s and 0.1 rad/s; asleep alone never came in 12 s)
+			if (P.Body && P.Body->IsSimulatingPhysics() && P.Body->GetComponentLocation().Z > D.Origin.Z - 100.f && P.Body->RigidBodyIsAwake() && (P.Body->GetPhysicsLinearVelocity().Size() > 3.f || P.Body->GetPhysicsAngularVelocityInRadians().Size() > 0.1f)) bAwake = true;   // (still: under 3 cm/s and 0.1 rad/s; asleep alone never came in 12 s)
 	if (!bAwake) { if (QuietSince < 0.0) QuietSince = Now; }
 	else QuietSince = -1.0;
 	if ((QuietSince > 0.0 && Now - QuietSince > 0.5 && Now - T0 > 1.5) || Now - T0 > MaxSec)
 	{
 		bTimedOut = Now - T0 > MaxSec;
+		if (bTimedOut)   // (which pieces kept moving: named in the log)
+		{
+			int32 Named = 0;
+			for (const FDesign& D : Designs)
+				for (const FPiece& P : D.Pieces)
+					if (P.Body && Named < 12 && P.Body->IsSimulatingPhysics() && P.Body->RigidBodyIsAwake())
+					{
+						const FVector V = P.Body->GetPhysicsLinearVelocity(); const FVector Wv = P.Body->GetPhysicsAngularVelocityInRadians(); const FVector L = P.Body->GetComponentLocation() - D.Origin;
+						if (V.Size() <= 3.f && Wv.Size() <= 0.1f) continue;
+						UE_LOG(LogRDClutter26, Warning, TEXT("RDCLUTTER26 piles: still moving at %.0f s: %s %s at (%.0f, %.0f, %.0f) %.1f cm/s %.2f rad/s"), MaxSec, *D.Id.ToString(), *P.Piece.ToString(), L.X, L.Y, L.Z, V.Size(), Wv.Size());
+						++Named;
+					}
+		}
 		Finish();
 	}
 }
@@ -1345,7 +1358,7 @@ void ARDPileSettle26::Finish()
 		{
 			if (!P.Mesh) continue;
 			const FTransform Wt = P.Mesh->GetComponentTransform();
-			if (Wt.GetLocation().Z < D.Origin.Z - 50.f || FVector::Dist2D(Wt.GetLocation(), D.Origin) > 750.f) { ++Dropped; continue; }
+			if (Wt.GetLocation().Z < D.Origin.Z - 50.f || FVector::Dist2D(Wt.GetLocation(), D.Origin) > 830.f) { ++Dropped; continue; }   // (past the rim at 810 cm, or under the floor)
 			Keep.Add(TPair<FName, FTransform>(P.Piece, P.Adjust.Inverse() * FTransform(Wt.GetRotation(), Wt.GetLocation() - D.Origin, Wt.GetScale3D())));
 			Boxes.Add(P.Mesh->Bounds.GetBox().ShiftBy(-D.Origin));
 		}
