@@ -23038,8 +23038,12 @@ def vendors26_lines():
             for w in (p[12].split("~") if len(p) > 12 and p[12] else []):
                 k_, _, n_ = w.rpartition("#")
                 why[k_] = int(n_) if n_.isdigit() else 0
+            room_why = {}
+            for w in (p[13].split("~") if len(p) > 13 and p[13] else []):
+                k_, _, n_ = w.rpartition("#")
+                room_why[k_] = int(n_) if n_.isdigit() else 0
             L["stands"].append({"i": int(p[1]), "trade": int(p[2]), "key": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "placed": int(p[8]), "slots": sl,
-                                "room": int(p[10]) if len(p) > 10 else -1, "places": int(p[11]) if len(p) > 11 else -1, "why": why})
+                                "room": int(p[10]) if len(p) > 10 else -1, "places": int(p[11]) if len(p) > 11 else -1, "why": why, "room_why": room_why})
         elif p[0] == "vinst":
             L["inst"].append({"stand": int(p[1]), "kind": p[2], "piece": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "r": float(p[8]),
                               "solid": p[9] == "1", "flat": p[10] == "1", "side": p[11], "size": V(float(p[12]), float(p[13]), float(p[14])), "what": int(p[15])})
@@ -23150,7 +23154,9 @@ def vendors26_city(city, table, heaven):
     # (q26a: the coordinator's rule, "count only stands that have room"))
     roomy = [s for s in st if s["room"] >= 2]
     r["room"] = {f"{s['i']}:{s['key']}": [s["room"], s["places"], s["placed"]] for s in st}
-    r["no_room"] = {f"{s['i']}:{s['key']}": dict(sorted(s["why"].items(), key=lambda kv: -kv[1])[:4]) for s in st if s["room"] < 2}
+    r["no_room"] = {f"{s['i']}:{s['key']}": dict(sorted(s["room_why"].items(), key=lambda kv: -kv[1])[:4]) for s in st if s["room"] < 2}          # (the probes' own reasons)
+    # (a stand read as without room that holds 2 things or more: the room's measure is wrong, not the stand (t26c had 16 of 60))
+    r["room_contradicted"] = [f"{s['i']}:{s['key']}" for s in st if s["room"] < 2 and sum(per.get(s["i"], {}).values()) >= 2]
     r["bare_why"] = {f"{s['i']}:{s['key']}": dict(sorted(s["why"].items(), key=lambda kv: -kv[1])[:5]) for s in st if sum(per.get(s["i"], {}).values()) < 2}
     r["roomy"] = len(roomy)
     r["stands_cluttered"] = sum(1 for s in st if sum(per.get(s["i"], {}).values()) >= 2)
@@ -23292,6 +23298,7 @@ def vendors26_step(name, cities):
                 f"{c}_on": s_.get("on", False) and s_.get("town") == city,
                 f"{c}_stands_12": s_.get("stands", 0) == 12 and len(L["stands"]) == 12,
                 f"{c}_stand_keys": not r["stand_keys_bad"],
+                f"{c}_room_measured": not r["room_contradicted"],
                 f"{c}_cluttered": r["roomy_cluttered"] >= r["roomy_need"] and r["roomy"] >= 9,          # (10 of 12, of the stands with room; and 9 of 12 with room, or a fault that leaves none would pass)
                 f"{c}_trade": r["trade_bad_n"] == 0,
                 f"{c}_measured": r["measured"] >= r["recorded"] > 0,

@@ -79,8 +79,8 @@ namespace
 		int32 Spot = -1; int32 Trade = -1; FString Key; FVector At = FVector::ZeroVector; float Yaw = 0.f; TArray<FVector> Slots; int32 Laid = 0;
 		/** its room: of its places, how many a 25 cm thing may take before anything of this layer is laid (every keep-out and PR 5's Why) */
 		int32 Room = 0, Places = 0;
-		/** why its places were refused */
-		TMap<FString, int32> Why;
+		/** why its places were refused (the laying), and why its room's probes were (RoomWhy: each place's last probe's) */
+		TMap<FString, int32> Why, RoomWhy;
 	};
 	struct FRDCl26vInst { int32 Stand = -1; FName Kind; FString Side; int32 L0 = 0, L1 = 0; float Scale = 1.f; };
 	struct FRDCl26vMark { int32 Stand = -1; FName Kind; FString What; FVector At = FVector::ZeroVector; };
@@ -289,13 +289,30 @@ namespace
 			}
 			if (Round == 0)
 			{
-				// (its room: a 25 cm thing at each of its places, out from it as PointXf puts one, asked every keep-out and PR 5's Why)
+				// (its room: of its places, those where a 25 cm thing may go, asked as the laying asks (every keep-out and PR 5's Why, a flat
+				// thing's Why at 0.3 of its radius as LayKind's), out from the place as PointXf puts things of the kinds' sizes (29, 60, 100 and
+				// 150 cm: WallOffset and radius), solid or flat. t26c's probe asked only a solid thing 29 cm out, and read no room at 16 stands
+				// of 60 that then held 2 to 4 things)
 				for (const TArray<FRDClutterPoint26>* Pts : { &Behind, &Beside })
 					for (const FRDClutterPoint26& P : *Pts)
 					{
-						FVector At = P.At + P.Out * 29.f; At.Z = S->CrowdGroundZ24(FVector2D(At.X, At.Y));
 						++St.Places;
-						if (RDCl26vKeepOut(C, *S, *G, At, 25.f, false).IsEmpty() && C.Why(At, 25.f, 0).IsEmpty()) ++St.Room;
+						FString Last;
+						bool bFits = false;
+						for (const float Out : { 29.f, 60.f, 100.f, 150.f })
+						{
+							FVector At = P.At + P.Out * Out; At.Z = S->CrowdGroundZ24(FVector2D(At.X, At.Y));
+							for (const bool bFlat : { false, true })
+							{
+								FString W = RDCl26vKeepOut(C, *S, *G, At, 25.f, bFlat);
+								if (W.IsEmpty()) W = C.Why(At, bFlat ? 25.f * 0.3f : 25.f, bFlat ? 1u : 0u);
+								if (W.IsEmpty()) { bFits = true; break; }
+								Last = W;
+							}
+							if (bFits) break;
+						}
+						if (bFits) ++St.Room;
+						else St.RoomWhy.FindOrAdd(Last.Left(48))++;
 					}
 				continue;
 			}
@@ -427,7 +444,9 @@ TArray<FString> ARDDungeonGenerator::GetVendors26Lines() const
 		for (const FVector& P : St.Slots) Sl += FString::Printf(TEXT("%s%.0f,%.0f"), Sl.IsEmpty() ? TEXT("") : TEXT(";"), P.X, P.Y);
 		FString Wy;
 		for (const TPair<FString, int32>& W : St.Why) Wy += FString::Printf(TEXT("%s%s#%d"), Wy.IsEmpty() ? TEXT("") : TEXT("~"), *W.Key.Replace(TEXT("|"), TEXT("/")).Replace(TEXT("~"), TEXT("-")), W.Value);
-		Out.Add(FString::Printf(TEXT("vstand|%d|%d|%s|%.0f|%.0f|%.0f|%.1f|%d|%s|%d|%d|%s"), Si, St.Trade, *St.Key, St.At.X, St.At.Y, St.At.Z, St.Yaw, St.Laid, *Sl, St.Room, St.Places, *Wy));
+		FString Rw;
+		for (const TPair<FString, int32>& W : St.RoomWhy) Rw += FString::Printf(TEXT("%s%s#%d"), Rw.IsEmpty() ? TEXT("") : TEXT("~"), *W.Key.Replace(TEXT("|"), TEXT("/")).Replace(TEXT("~"), TEXT("-")), W.Value);
+		Out.Add(FString::Printf(TEXT("vstand|%d|%d|%s|%.0f|%.0f|%.0f|%.1f|%d|%s|%d|%d|%s|%s"), Si, St.Trade, *St.Key, St.At.X, St.At.Y, St.At.Z, St.Yaw, St.Laid, *Sl, St.Room, St.Places, *Wy, *Rw));
 	}
 	// ("vinst|<stand>|<kind>|<piece>|<x>|<y>|<z>|<yaw>|<r>|<solid>|<flat>|<behind|beside>|<sx>|<sy>|<sz>|<0 one piece, 1 a pile's record, 2 a pile's piece>")
 	for (const FRDCl26vInst& In : GRDCl26v.Insts)
