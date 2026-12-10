@@ -75,7 +75,19 @@ def folder(p):
     if not eal.does_directory_exist(p): eal.make_directory(p)
 
 
-def data(): return json.load(open(J_PATH, encoding="utf-8"))
+def data():
+    # (the list's PRs 6 to 9 each add a clutter26_<layer>.json beside clutter26.json: every SourceArt/list26/clutter26*.json merged in
+    # sorted order, a dict updated, a list extended, anything else kept from the first file)
+    import glob
+    J = {}
+    for p in sorted(glob.glob(os.path.join(os.path.dirname(J_PATH), "clutter26*.json"))):
+        for key, v in json.load(open(p, encoding="utf-8")).items():
+            if key not in J: J[key] = v if not isinstance(v, (dict, list)) else type(v)(v)
+            elif isinstance(v, dict) and isinstance(J[key], dict): J[key].update(v)
+            elif isinstance(v, list) and isinstance(J[key], list): J[key].extend(v)
+    for key in ("pieces",): J.setdefault(key, {})
+    for key in ("kinds", "decals", "fx", "pile_recipes"): J.setdefault(key, [])
+    return J
 
 
 def generator():
@@ -360,6 +372,7 @@ def pcg():
     if not hasattr(unreal, "RDClutterPoints26Settings"): say("pcg: no RDClutterPoints26Settings (the C++ module not built with PR 5?): no graphs"); return
     made = 0
     for k in J["kinds"]:
+        if not k.get("pcg", True): continue   # (a layer that lays its kinds itself: PR 8's streets)
         name = kind_graph_name(k); path = f"{PCG_DIR}/{name}"
         if eal.does_asset_exist(path) and not REBUILD: say(f"pcg: {name} kept"); continue
         if eal.does_asset_exist(path): name += "_r" + crc(str(random.random()))[:4]; path = f"{PCG_DIR}/{name}"
