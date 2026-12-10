@@ -19,6 +19,8 @@
 #include "MoviePlayer.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "AssetCompilingManager.h"
+#include "Application/ThrottleManager.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Text/STextBlock.h"
@@ -109,6 +111,7 @@ void ARDDungeonGenerator::ShowCover16(const FString& Why)
 	if (!bCover16)
 	{
 		Cover16Start = FPlatformTime::Seconds();
+		Cover16LastTick = Cover16Start; Cover16Stall = 0.0; Cover16StallAtReady = 0.0; Cover16Stalls = 0;
 		RDLoadingBegin17(0);          // (the list of 2026-11-26: how the cover moved while it was up)
 		// (under the cover she neither moves nor turns, and nothing hurts her: she cannot see (PR #112's review))
 		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) { PC->SetIgnoreMoveInput(true); PC->SetIgnoreLookInput(true); }
@@ -117,6 +120,9 @@ void ARDDungeonGenerator::ShowCover16(const FString& Why)
 	Cover16Why = bCover16 ? Cover16Why + TEXT("+") + Why : Why;
 	bCover16 = true; Cover16ReadyAt = -1.0;
 	UE_LOG(LogRDList16b, Log, TEXT("RDCOVER16 up: %s"), *Cover16Why);
+	// (an editor's asset compiles hold its play world still: said, so a cover that waits on them is not read as the world unbuilt)
+	if (const int32 Compiling = FAssetCompilingManager::Get().GetNumRemainingAssets(); Compiling > 0)
+		UE_LOG(LogRDList16b, Log, TEXT("RDCOVER16 %d asset compiles left as it went up"), Compiling);
 }
 
 void ARDDungeonGenerator::HideCover16(const FString& How)
@@ -132,8 +138,9 @@ void ARDDungeonGenerator::HideCover16(const FString& How)
 	const FVector At = P ? P->GetActorLocation() : FVector::ZeroVector;
 	// (and the frames under it since the world was built: how many, their mean time, the steady run at the lift)
 	// (since the list of 2026-11-26 one more field: the widget's paints while it was up and the distinct phases of its ring of 64, "<paints>|<phases>")
-	const FString L = FString::Printf(TEXT("%s|%.2f|%.2f|%s|%d|%.0f|%.0f|%d|%.1f|%d|%s"), *Cover16Why, Now - Cover16Start, Cover16ReadyAt < 0.0 ? -1.0 : Now - Cover16ReadyAt, *How, IStreamingManager::Get().GetNumWantingResources(), At.X, At.Y,
-		Cover16Frames, Cover16Frames > 0 ? 1000.0 * Cover16FrameSum / Cover16Frames : 0.0, Cover16Steady, *RDLoadingEnd17(0));
+	// (since 2026-12-10 three more: the seconds the world did not tick under it, how many times it stood still, the asset compiles left)
+	const FString L = FString::Printf(TEXT("%s|%.2f|%.2f|%s|%d|%.0f|%.0f|%d|%.1f|%d|%s|%.1f|%d|%d"), *Cover16Why, Now - Cover16Start, Cover16ReadyAt < 0.0 ? -1.0 : Now - Cover16ReadyAt, *How, IStreamingManager::Get().GetNumWantingResources(), At.X, At.Y,
+		Cover16Frames, Cover16Frames > 0 ? 1000.0 * Cover16FrameSum / Cover16Frames : 0.0, Cover16Steady, *RDLoadingEnd17(0), Cover16Stall, Cover16Stalls, FAssetCompilingManager::Get().GetNumRemainingAssets());
 	Cover16Lines.Add(L);
 	UE_LOG(LogRDList16b, Log, TEXT("RDCOVER16 lifted: %s"), *L);
 }
@@ -152,10 +159,27 @@ void ARDDungeonGenerator::TickCover16(float Dt)
 	// (the list of 2026-12-03: rd.LoadingCover 0 lifts a cover already up (it had stayed up to its minute under the wilds' map steps))
 	if (CVarRDLoadingCover.GetValueOnGameThread() == 0) { HideCover16(TEXT("off")); return; }
 	const double Now = FPlatformTime::Seconds();
+	// (2026-12-10: the time the world did not tick under the cover. UE 5.9's editor ticks no play world while any asset compiles
+	// (FAssetCompilingManager::UpdateNumRemainingAssets holds Slate's responsive mode, and UEditorEngine::Tick ticks play worlds only while
+	// Slate allows expensive tasks): a session's first play stood still 60 to 115 s with the cover painting over it, and at its first tick
+	// back the cover lifted on its minute, the world never seen built ("level|90.35|-1.00|timeout"). The gap since the last tick beyond the
+	// world's own frame is left out of the minute and the cap; a game, whose world ticks every frame, has none)
+	{
+		const UWorld* W = GetWorld();
+		const double Own = FMath::Max<double>(W ? W->DeltaRealTimeSeconds : 0.0, Dt);
+		const double Lost = (Now - Cover16LastTick) - Own;
+		Cover16LastTick = Now;
+		if (Lost > 1.0)
+		{
+			Cover16Stall += Lost; ++Cover16Stalls;
+			UE_LOG(LogRDList16b, Log, TEXT("RDCOVER16 the world stood still %.1f s under the cover (%.1f s in all, %d times): %d asset compiles left, Slate %s"), Lost, Cover16Stall, Cover16Stalls,
+				FAssetCompilingManager::Get().GetNumRemainingAssets(), FSlateThrottleManager::Get().IsAllowingExpensiveTasks() ? TEXT("not throttled") : TEXT("throttled"));
+		}
+	}
 	// (nothing hurts her while she cannot see)
 	if (PlayerCombat && Cover16Health > 0.f && !PlayerCombat->IsDead() && PlayerCombat->GetHealth() < Cover16Health) PlayerCombat->SetHealth(Cover16Health);
-	// (never more than a minute, whatever waits)
-	if (Now - Cover16Start > 60.0) { HideCover16(TEXT("timeout")); return; }
+	// (never more than a minute of the world ticking, whatever waits)
+	if (Now - Cover16Start - Cover16Stall > 60.0) { HideCover16(TEXT("timeout")); return; }
 	// (the world round her: the town built (or none to build), a pending load put down, the chunks under her made)
 	bool bBuilt = true;
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
@@ -182,13 +206,14 @@ void ARDDungeonGenerator::TickCover16(float Dt)
 	}
 	else bBuilt = bTower24 ? bTowerPlaced24 : (S && !S->IsBuilding());          // (the skyscrapers' level has no sets: the tower is built at play's start)
 	if (!bBuilt) { Cover16ReadyAt = -1.0; Cover16Steady = 0; Cover16Frames = 0; Cover16FrameSum = 0.0; return; }
-	if (Cover16ReadyAt < 0.0) Cover16ReadyAt = Now;
+	if (Cover16ReadyAt < 0.0) { Cover16ReadyAt = Now; Cover16StallAtReady = Cover16Stall; }
+	const double SinceReady = Now - Cover16ReadyAt - (Cover16Stall - Cover16StallAtReady);
 	++Cover16Frames; Cover16FrameSum += FApp::GetDeltaTime();
 	// (then the frames steadied (ten in a row under 100 ms: the first frames after a town is built took 400 ms, its lights and the
 	// global illumination still dark in the test's picture), a second at least for the town's lit rule and the lighting to come in,
 	// and the textures: the streamer wanting nothing more; or the cap)
 	Cover16Steady = FApp::GetDeltaTime() < 0.1 ? Cover16Steady + 1 : 0;
 	const int32 Want = IStreamingManager::Get().GetNumWantingResources();
-	if (Now - Cover16ReadyAt > 1.0 && Cover16Steady >= 10 && Want == 0) { HideCover16(TEXT("streamed")); return; }
-	if (Now - Cover16ReadyAt > Cover16Cap) HideCover16(TEXT("cap"));
+	if (SinceReady > 1.0 && Cover16Steady >= 10 && Want == 0) { HideCover16(TEXT("streamed")); return; }
+	if (SinceReady > Cover16Cap) HideCover16(TEXT("cap"));
 }

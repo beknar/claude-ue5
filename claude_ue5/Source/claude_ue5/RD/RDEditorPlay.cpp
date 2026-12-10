@@ -8,6 +8,7 @@
 #endif
 #include "NiagaraSystem.h"
 #include "UObject/UObjectIterator.h"
+#include "AssetCompilingManager.h"
 
 bool URDEditorPlay::PlayInNewWindow(int32 W, int32 H)
 {
@@ -58,4 +59,9 @@ int32 URDEditorPlay::NiagaraCompilesPending()
 		if (!It->HasAnyFlags(RF_ClassDefaultObject) && It->HasOutstandingCompilationRequests(false) && !It->PollForCompilationComplete(true)) ++N;
 #endif
 	return N;
+}
+
+int32 URDEditorPlay::AssetCompilesLeft()
+{
+	return FAssetCompilingManager::Get().GetNumRemainingAssets();
 }
