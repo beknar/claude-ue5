@@ -817,6 +817,12 @@ public:
 	/** a solid piece's footprint into the town's ("Clutter26.<kind>": the crowd and the places of work keep off it); all taken out again */
 	void AddClutter26Foot(FName Kind, const FVector& At, float R);
 	int32 ClearClutter26Feet();
+	// ---- the list of 2026-12-09, PR 6 (RDClutter26Docks.cpp): Graymourne's docks read for the clutter
+	/** the harbour (RDClutter26Docks.h's FRDDocks26: the main quay's edge, the piers, ramps, gangplanks, the quay's way, the band of quay ground);
+	 *  bOk false where there is no harbour */
+	void Clutter26Docks(struct FRDDocks26& Out) const;
+	/** the docks' walked ways, added to Clutter26Lanes: a ramp's head, a gangplank's landing, a pier's root (kind 4), the quay's way (kind 5) */
+	void Clutter26DockLanes(TArray<FVector>& A, TArray<FVector>& B, TArray<float>& Half, TArray<uint8>& Kind) const;
 
 protected:
 	virtual void BeginPlay() override;
