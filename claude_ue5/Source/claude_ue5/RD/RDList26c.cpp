@@ -169,8 +169,8 @@ bool ARDSection::WallAt26(int32 BI, const FVector& P, int32& Side, float& DepthI
 		if (FMath::Abs(D) < BestAbs)
 		{
 			BestAbs = FMath::Abs(D); Side = Si; DepthIn = D;
-			const int32 N = FMath::Max(1, FMath::RoundToInt(2.f * Half / M));
-			K = FMath::Clamp(FMath::FloorToInt((Bv + Half) / M), 0, N - 1);
+			const int32 Nseg = FMath::Max(1, FMath::RoundToInt(2.f * Half / M));
+			K = FMath::Clamp(FMath::FloorToInt((Bv + Half) / M), 0, Nseg - 1);
 		}
 	}
 	if (Side < 0) return false;
@@ -242,10 +242,10 @@ TArray<FString> ARDSection::GetBldWalls26() const
 		const float Dc = (Dk + 0.5f) * M - Hy, Fx = Hx + Do + 1.f;
 		const FRotator R(0, Yaw, 0);
 		const FVector P0 = C + R.RotateVector(FVector(Fx, Dc - 175.f, 0)), P1 = C + R.RotateVector(FVector(Fx, Dc - 65.f, 0));
-		const FVector N = R.RotateVector(FVector(1, 0, 0)), Dw = C + R.RotateVector(FVector(Hx, Dc, 0));
+		const FVector Nw = R.RotateVector(FVector(1, 0, 0)), Dw = C + R.RotateVector(FVector(Hx, Dc, 0));
 		Out.Add(FString::Printf(TEXT("%d|%d|%s|%d|%d|%.1f|%.1f|%.1f|%.1f|%.0f|%.0f|%.0f|%.1f|%.0f|%.0f|%d|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%.4f|%.4f|%.1f|%.1f"),
 			BI, (int32)B.Style, *RDTownKindName(B.Kind), (int32)B.State, B.bBoarded ? 1 : 0, Wi, Wo, Di, Do, C.X, C.Y, C.Z, Yaw, Hx, Hy, Dk,
-			P0.X, P0.Y, P1.X, P1.Y, C.Z + 120.f, C.Z + 300.f, N.X, N.Y, Dw.X, Dw.Y));
+			P0.X, P0.Y, P1.X, P1.Y, C.Z + 120.f, C.Z + 300.f, Nw.X, Nw.Y, Dw.X, Dw.Y));
 	}
 	return Out;
 }
