@@ -2,7 +2,8 @@
 // square. ARDCrowd24 is one light actor a square: its members are components of it (a skinned body, its parts on the body's pose, no
 // controller, no movement component, no townsfolk rules), each walking a line laid ahead of time across the square's free tiles and
 // standing to browse or talk on a timer. Decisions in one pass five times a second; a frame only moves them along their lines. Bands by
-// distance and sight every 0.25 s: near full, middle slower, far frozen, very far a pre-posed instance or not drawn.
+// distance and sight every 0.25 s: near full, middle slower, far frozen, very far a pre-posed instance or not drawn (the list of
+// 2026-12-09, PR 4: a walker is never frozen while it moves; past 45 m the nearest walkers skinned, the rest held still: RDList26d.cpp).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -89,6 +90,11 @@ struct FRDCrowdMember24
 	int32 Way25 = -1, Lane25 = -1; uint8 Leg25 = 0; FVector Home25 = FVector::ZeroVector; int32 Trips25 = 0; float Born25 = 0.f;
 	/** a wanderer's going: since when it has been out of her sight without a break (-1: seen, or not asked yet); watched every frame while set */
 	float Unseen25 = -1.f;
+	/** the list of 2026-12-09, PR 4 (RDList26d.cpp, rd.FarWalk26): its walk's rule from the band pass (0 none: not walking, or not decided
+	 *  since it began; 1 animated in its band; 2 held where it stands (on screen past 45 m beyond rd.FarWalkers26); 3 walking on unseen); the
+	 *  far walker's animation applied to its body now; its pre-posed copy (an index of Isms and its instance in it; -1 none) */
+	uint8 FarRule26 = 0; bool bFarAnimOn26 = false;
+	int32 InstIsm26 = -1, InstIx26 = -1;
 };
 
 /** PR 11 (RDList24k.cpp): a body whose head, neck and upper spine are turned after its animation (the bones' component-space transforms,
@@ -426,6 +432,18 @@ private:
 	void WanderRemove25(int32 I, const TCHAR* Ev, bool bSeen);
 	void WanderLog25Add(const TCHAR* Ev, const FRDCrowdMember24& M, bool bSeen);
 	FVector WanderHome25(const FRDWanderWay25& W, FRDCrowdMember24& M);
+
+	// ---- the list of 2026-12-09, PR 4 (RDList26d.cpp; rd.FarWalk26): far people walk
+	/** a frame: true holds a walker where it stands (FarRule26 2, or a pre-posed copy whose walk began since the last band pass); one that
+	 *  began walking skinned in a far band is animated at once */
+	bool FarWalkHold26(FRDCrowdMember24& M);
+	/** the band pass's end: every member's walk rule (the nearest rd.FarWalkers26 walkers on screen past 45 m animated, the rest held; the
+	 *  unseen walk on), its body's band applied again where the rule changed */
+	void FarWalkPass26();
+	/** a frame: the pre-posed copies of walkers that walk on placed where they now are */
+	void FarInstFrame26();
+	/** rd.FarWalkRate26: a far walker's animation interval where the budget does not drive its body */
+	static float FarWalkRate26();
 
 	float PassClock = 0.f, BandClock = 0.f, ChangeAt = 0.f;
 	void Pass(float Now);

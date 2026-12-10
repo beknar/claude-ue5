@@ -1044,7 +1044,7 @@ void ARDCrowd24::ShopBand24(FRDCrowdMember24& M)
 	{
 		const bool bH = bShow && M.Fade > 0.5f;
 		if (M.Horse->IsVisible() != bH) M.Horse->SetVisibility(bH);
-		M.Horse->SetComponentTickEnabled(bH && M.Band <= 1);
+		M.Horse->SetComponentTickEnabled(bH && (M.Band <= 1 || M.bFarAnimOn26));          // (the list of 2026-12-09, PR 4: walking with its leader in a far band)
 		M.Horse->SetCastShadow(bH && M.Band == 0);
 	}
 	if (M.Rope) { const bool bR = bShow && M.Band <= 1 && M.Fade > 0.5f; if (M.Rope->IsVisible() != bR) M.Rope->SetVisibility(bR); }
