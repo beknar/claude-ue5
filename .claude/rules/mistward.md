@@ -455,3 +455,8 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **A thing placed in a visit's first set is lost with the visit**: a tier's pad stands in the first set of that tier built in a visit, and its place was not kept with the dungeon, so after a trip to the town no tier-2 pad stood until a tier-2 set was built. The pads and the tier bosses' rooms and teleporters are kept (`rd.KeepPads25`), and the test shows the old rule failing (`rd.KeepPads25 0`).
 - **A room walked into for a name must be one that has a name**: `roomnames25` walked into a Junction (never named) or to a shaped room's middle off its tiles (r25); it stands on a named room's free tile.
 - **Music that plays may be heard by nobody**: the menu's music played in the packaged game at the owner's saved `[RandomDungeon.Volume] Music=0`. The test reads it playing, looping and not muted, and records it (the music -26.5 dB against silence -75.4); the music's start says in the log when saved volumes mute it.
+
+## The list of 2026-12-09, PRs 1 and 2 (`RD/RDList26a.cpp`, `RD/RDList26b.cpp`, `868 fountain26,treasury26,crusher26,anvil26,sets26`)
+
+- **A fallback that draws less from a shared stream moves every later room**: a fountain room given back its old kind is furnished from a hashed stream of its own, and the room stream's draws are taken all the same, so the rooms after it are as they were.
+- **A result left unchecked lays what stands on it in the air**: `Center("Pedestal")` was not checked and the crystal and its light were laid at a pedestal's height over nothing (36 crystals over two seeds). What stands on a piece is laid only if the piece was, at the piece's own top.

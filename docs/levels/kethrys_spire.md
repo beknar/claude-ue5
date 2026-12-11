@@ -47,3 +47,7 @@ The living square (the list of 2026-12-05, [Brokenspire's](brokenspire.md#the-li
 3. The C++ (`RDMage.cpp`, the mage plan in `RDTownPlan.cpp`, the city's place in `RDWildWorld.cpp`, the light tint in `RDSection.cpp`): `pipeline\build_cpp.ps1` with the editor closed.
 4. The tests above; Brokenspire's (`884`) and the other cities' own (`884 holy,descend`, `forge,descendwar`, `port,descendsewer`) after anything shared.
 5. A game to play: `869_mistward_ism_usage.py` (the editor open; it reads `kethrys_spire`'s pieces too), then `pipeline\package_mistward.ps1 -Out <dir> -Test` (the editor closed; `kethrys_spire` is named to the cook).
+
+## The list of 2026-12-09: the clutter
+
+The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improvements26_plan.md`), PRs 7 to 9 in Kethrys Spire, the same code as every medieval city's ([Brokenspire's](brokenspire.md#the-list-of-2026-12-09-the-thatch-far-walkers-and-the-cities-clutter)). Measured: round the square's twelve stands 52 things by their trades (`884 vendors26`, round z27a); in the streets 1556 things by the buildings, among them 100 crates of reagents with 90 jars, books and gems on them (`884 streets26`, y26e); 211 wear decals, every one on a surface, and chimney smoke over 49 lived-in buildings with a hearth (`884 wear26`, y26c).

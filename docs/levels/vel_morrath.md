@@ -50,3 +50,7 @@ The living square (the list of 2026-12-05, [Brokenspire's](brokenspire.md#the-li
 3. The C++ (`RDHoly.cpp`, the holy plan in `RDTownPlan.cpp`, the floors in `RDSection.cpp`): `pipeline\build_cpp.ps1` with the editor closed.
 4. The tests above; the castle's (`868`) and Brokenspire's (`884`) own after anything shared.
 5. A game to play: `869_mistward_ism_usage.py` (the editor open; it reads `vel_morrath`'s pieces with the castle's and Brokenspire's: the city's church, cemetery, relics and statue materials lacked the instanced-mesh usage, and a plugin's base material is copied into the project rather than changed in the engine), then `pipeline\package_mistward.ps1 -Out builds\vel_morrath -Test` (the editor closed; the menu's START opens Brokenspire; the catacombs are named to the cook).
+
+## The list of 2026-12-09: the clutter
+
+The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improvements26_plan.md`), PRs 7 to 9 in Vel Morrath, the same code as every medieval city's ([Brokenspire's](brokenspire.md#the-list-of-2026-12-09-the-thatch-far-walkers-and-the-cities-clutter)). Measured: round the square's twelve stands 66 things by their trades (`884 vendors26`, round z27a); in the streets 1442 things by the buildings, among them the pilgrims' 91 candles and 43 offerings (`884 streets26`, y26e); 228 wear decals, every one on a surface, and chimney smoke over 42 lived-in buildings with a hearth (`884 wear26`, y26c).
