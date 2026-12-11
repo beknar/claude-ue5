@@ -348,6 +348,10 @@ void ARDCrowd24::FarInstFrame26()
 
 void ARDCrowd24::TrackClip26()
 {
+	// (w26: once a frame: read at every crowd step, 5 near bodies at full rate moved on at 5 of 16 steps, the crowd stepping about three
+	// times a frame)
+	if (GFrameCounter == TrackFrame26) return;
+	TrackFrame26 = GFrameCounter;
 	for (FRDCrowdMember24& M : Members)
 	{
 		UAnimSingleNodeInstance* Si = M.Body ? M.Body->GetSingleNodeInstance() : nullptr;

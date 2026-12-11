@@ -16483,7 +16483,7 @@ def crowd24_members():
         # (n26d: its fade's way, whether its look has pre-posed copies)
         if len(q) >= 29:
             out[-1].update({"fade_dir": int(q[27]), "poses": q[28] == "1"})
-        # (t26: how many of its last crowd steps (up to 16) its clip moved on at, of how many recorded)
+        # (t26, w26: how many of its last frames (up to 16) its clip moved on in, of how many recorded)
         if len(q) >= 31:
             out[-1].update({"clip_adv": int(q[29]), "clip_steps": int(q[30])})
     return out
@@ -16611,8 +16611,9 @@ def crowd24_core(res, full):
     res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
     # (t26: under the budget a body's tick function is turned on and off frame by frame by the allocator, and t26g read 5 near walkers drawn
     # 0.21 s before with their ticks off at the moment of reading while n26d read 6 of 6 standing ones on: the flag at one moment is no
-    # measure of the rate. Full rate is the clip moving on at every one of the crowd's last steps (8 at least recorded) with no interval of
-    # its own; the flag at the reading is kept beside it)
+    # measure of the rate. Full rate is the clip moving on in every one of its last frames (8 at least recorded) with no interval of its
+    # own; the flag at the reading is kept beside it. w26: read once a frame (by crowd step it read 5 of 16 for every near body), and shown
+    # to tell a throttled body apart below)
     res["near_flag_ticking"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
     res["near_ticking_full"] = sum(1 for m in b0 if m["interval"] < 0.001 and m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
     # (g26h: 0 of 6 near bodies ticking at the reading; each one's tick, interval, pause, the seconds since its own mesh was drawn and its pose's
@@ -16621,6 +16622,25 @@ def crowd24_core(res, full):
                            "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps"),
                            "screen": m["screen"], "hidden": m["hidden"], "fade": m["fade"], "own_drawn_s": m.get("own_drawn_s"), "vis_tick": m.get("vis_tick"),
                            "dist": round(m["dist"])} for m in b0][:12]
+    # ---- the measure shown on bodies known to be throttled: the allocator forced to tick every body every 4th frame, uninterpolated
+    # (a.Budget.Debug.Force), the same near band read again: none may read full rate. Put back whatever happens
+    ctl = {"forced_rate": 4}
+    try:
+        for c, v in (("a.Budget.Debug.Force.Rate", 4), ("a.Budget.Debug.Force.Interp", 0), ("a.Budget.Debug.Force.ExcludeAlwaysTicked", 0), ("a.Budget.Debug.Force", 1)):
+            crowd24_cvar(c, v)
+        yield from rwait(5.0)
+        Mc = [m for m in crowd24_members() if m["band"] == 0]
+        ctl["near"] = len(Mc)
+        ctl["read"] = sum(1 for m in Mc if m.get("clip_steps", 0) >= 8)
+        ctl["full"] = sum(1 for m in Mc if m["interval"] < 0.001 and m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
+        ctl["detail"] = [{"id": m["id"], "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps")} for m in Mc][:8]
+    finally:
+        # (the engine's defaults: off, rate 4, no interpolation, always-ticked ones forced too)
+        crowd24_cvar("a.Budget.Debug.Force", 0); crowd24_cvar("a.Budget.Debug.Force.Rate", 4); crowd24_cvar("a.Budget.Debug.Force.Interp", 0)
+        crowd24_cvar("a.Budget.Debug.Force.ExcludeAlwaysTicked", 0)
+    yield from rwait(2.0)
+    res["near_throttled_control"] = ctl
+    res["measure_tells"] = ctl.get("read", 0) > 0 and ctl.get("full", 1) == 0
     # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
     # allocator slows it by its distance; anim25 measures its rate)
     budget25 = unreal.SystemLibrary.get_console_variable_int_value("rd.AnimBudget25") == 1
@@ -16651,7 +16671,7 @@ def crowd24_core(res, full):
     res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
     far_band_ok = res["far_walkers_frozen"] == 0 if farwalk26 else len(b2) == res["far_frozen"]
     bands_ok = (len(b0) == res["near_ticking_full"] and len(b1) == res["middle_slower"] and far_band_ok and len(b3) == res["very_far_inst_or_hidden"]
-                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0)
+                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0 and (res["measure_tells"] or not budget25))
     # ---- the very far: from the square's corner toward the far one (62 m across: o24's Graymourne read 10 past 45 m there), members past 45 m
     # drawn as instances (their skinned body hidden), none behind a building
     far_at = V(cx, cy, 0) if fr else V(sq.x - 2000.0, sq.y - 2000.0, 0)

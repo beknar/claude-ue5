@@ -797,7 +797,7 @@ FString ARDCrowd24::MemberLine(int32 I) const
 	// whose own mesh was drawn)
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	// (n26d: then its fade's way (a fade-out begun reads 1.00 at two places) and whether its look has pre-posed copies (ApplyBand's bPoses))
-	// (t26: then how many of its last steps (up to 16) its clip moved on at, and how many were recorded)
+	// (t26, w26: then how many of its last frames (up to 16) its clip moved on in, and how many were recorded)
 	const int32 AdvN = FMath::Min<int32>(M.AdvN26, 16);
 	const int32 Adv = FMath::CountBits(uint64(M.AdvBits26 & ((1u << AdvN) - 1u)));
 	const bool bPoses = M.Kind == 0 && G && G->CrowdLooks24.IsValidIndex(M.Look) && G->CrowdLooks24[M.Look].Poses.Num() >= 2 && G->CrowdLooks24[M.Look].Poses[0] && G->CrowdLooks24[M.Look].Poses[1];
