@@ -159,3 +159,6 @@ claude_ue5/SourceArt/list25/audio_menu25/
 # --- NVIDIA DLSS plugin (the user's download, 2026-11-30; NVIDIA's licence: never committed) ---
 claude_ue5/Plugins/DLSS/
 claude_ue5/Plugins/StreamlineNGXCommon/
+# the list of 2026-12-09, PR 5: the clutter's decal masks painted on the LAN's InvokeAI (pipeline/blender_numpy/clutter26_tex.py: raw pictures,
+# masks, contact sheet and its record) and the Chaos piles' scratch
+claude_ue5/SourceArt/list26/tex26/

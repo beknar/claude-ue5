@@ -823,6 +823,23 @@ public:
 	void AddEvent24Foot(const FVector& At, const FVector2D& Half, float Yaw, FName Name, bool bBlock);
 	void ClearEvent24();
 	TArray<int32> Event24Blocked;
+	// ---- the list of 2026-12-09, PR 5 (RDClutter26.cpp): the clutter's foundations, the town read for ARDClutter26
+	/** the town's own zones as points (RDClutter26.h: a dock's edge, a wall's foot, a facade, a doorway, an alley, a window, a stand's surround, the
+	 *  square), their place, way out, zone and building; their distances are the clutter's (ARDClutter26::PointAttrs) */
+	void Clutter26Zones(TArray<struct FRDClutterPoint26>& Out) const;
+	/** a point's tile ("" it is ground for clutter): off the town, no ground (a dock's pier allowed with Flags 2, a wall's with 4), not the open
+	 *  ground, outside the wall, the harbour's water */
+	FString Clutter26TileWhy(const FVector& P, uint32 Flags) const;
+	/** a footprint of the town's within R of a point (the clutter's own "Clutter26." left out: the clutter keeps its own apart), "" none */
+	FString Clutter26FootWhy(const FVector& P, float R) const;
+	/** the harbour's water's distance from a point (cm; a pier's deck its edge's; 1e5 no harbour) */
+	float Clutter26WaterDist(const FVector& P) const;
+	/** the walked lanes' cores (world, z 0): the streets' middles (130 cm short of their edges), the earth roads and lanes (TownPaths), the doors'
+	 *  ways out (two tiles), the piers' middles; their half widths; their kinds (0 street, 1 path, 2 door, 3 pier) */
+	void Clutter26Lanes(TArray<FVector>& A, TArray<FVector>& B, TArray<float>& Half, TArray<uint8>& Kind) const;
+	/** a solid piece's footprint into the town's ("Clutter26.<kind>": the crowd and the places of work keep off it); all taken out again */
+	void AddClutter26Foot(FName Kind, const FVector& At, float R);
+	int32 ClearClutter26Feet();
 
 protected:
 	virtual void BeginPlay() override;
@@ -870,6 +887,7 @@ private:
 	const FRDPiece* Pc(FName Name) const;
 	FName PcName(FName Name) const;
 	/** Heaven's theme, or the fortress's Office (the list of 2026-11-22's phase 26): modern lamps, no fires, upright locker doors, the containers' words */
+public:
 	bool IsModernTheme26() const { return Theme == FName(TEXT("Heaven")) || Theme == FName(TEXT("Office")); }
 public:
 	// ---- the list of 2026-11-22's phase 27: an open theme (the fortress's alien tiers; RDAlien27.cpp)
