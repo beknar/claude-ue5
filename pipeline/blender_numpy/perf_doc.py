@@ -187,6 +187,10 @@ def before_rows(text, heading=""):
     rest = re.sub(r"^(after|mid)\s+", "", heading, flags=re.I)
     if rest != heading:
         m = re.search(r"^## Before " + re.escape(rest) + r"[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M | re.I)
+        n = re.match(r"^list (\d+)$", rest, re.I)
+        if not m and n:
+            # the list of 2026-12-09: "After list 26" against the list before's "After list 25" when it has no "Before" of its own
+            m = re.search(r"^## After list " + str(int(n.group(1)) - 1) + r"[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M | re.I)
     if not m:
         m = re.search(r"^## BEFORE[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not m:
