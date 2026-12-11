@@ -342,14 +342,18 @@ namespace
 			FRDCl26vStand& St = GRDCl26v.Stands[Si];
 			if (St.Laid >= Cap) continue;
 			GRDCl26vCur = Si;
+			// (the first round takes the stand's trade's kinds first (Order2: a kind whose trades are not "*", the fish for the fishmonger),
+			// then the rest: x26a's first round gave its two to the large generic kinds, and the trade's lost their places (Vel Morrath 8,
+			// Graymourne 7 stands with trade goods of 10 roomy; no fish anywhere))
+			const bool bFirst = Cap == 2;
 			// (two passes: the kinds at their thresholds; then, for a stand still nearly bare (n26b: half the stands had none), every kind of
 			// its trade first and then the rest with any draw above 0, on both sides, each up to its own number at the stand)
 			for (int32 Pass = 0; Pass < 2; ++Pass)
-			for (int32 Ki = 0; Ki < (Pass == 0 ? Ks.Num() : Order2.Num()); ++Ki)
+			for (int32 Ki = 0; Ki < (Pass == 0 && !bFirst ? Ks.Num() : Order2.Num()); ++Ki)
 			{
 				if (St.Laid >= Cap) break;
 				if (Pass == 1 && St.Laid >= RDCl26vBare) break;
-				const FRDCl26vKind& Vk = Pass == 0 ? Ks[Ki] : *Order2[Ki];
+				const FRDCl26vKind& Vk = Pass == 0 && !bFirst ? Ks[Ki] : *Order2[Ki];
 				if (!Vk.Trades.Contains(TEXT("*")) && !Vk.Trades.Contains(St.Key)) continue;
 				if (Vk.At == 3) continue;
 				if (Vk.Copy.Pieces.Num() == 0 && !Vk.Copy.Fx.IsNone() && Vk.Copy.Paint <= 0.f) continue;          // (the flies: above)
