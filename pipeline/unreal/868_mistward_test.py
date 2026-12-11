@@ -11344,6 +11344,113 @@ def step_roomnames25():
 STEPS["roomnames25"] = step_roomnames25
 
 
+def step_sets26():
+    """the list of 2026-12-09 (PR 2): "the sets of rooms in Tiers after the first one are not clear. draw the set borders and label the HUD
+    rows ... Also draw the set borders faintly on the big map and the minimap, and highlight the set the player is in". The sets' numbers
+    (SetNumberOf): tier 1's set 1, tier 2's eight 1 to 8 clockwise from the north-west corner (north the maps' up, world +X), tier 3's sixteen
+    distinct, 1 at its north-west corner and 2 east of it. The castle restarted, the start set cleared (tier 2 opens), the tier-2 set north of
+    it (set 2) built and she put in its room nearest the start set: the tier panel's rows (GetTierRows26) "TIER 2  ·  SETS CLEARED", "Set 2  ·
+    Tier 2: ..." (rooms, chests, monsters in that order, or "cleared"), "tier 3 opens at", "Total Tier 2: ..." in the same order; with
+    rd.SetRows26 0 the old rows have no set or "Total" (the fault's measure). The minimap (GetSetBorders26's "mini" lines): her set outlined
+    (pieces drawn) on its fill, the start set outlined in tier 1's ink; the big map: both outlined, her set labelled. rd.SetBorders26 0: no set
+    outlined. Pictures of the minimap and of the big map."""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    hud = None
+    def rows(): return [str(x) for x in hud.get_tier_rows26()] if hud else []
+    def borders(kind=None):
+        out = []
+        for l in (str(x) for x in hud.get_set_borders26()) if hud else []:
+            p = l.split("|")
+            if p[1] == "fill": out.append({"map": p[0], "fill": int(p[2])}); continue
+            if kind and p[0] != kind: continue
+            out.append({"map": p[0], "set": (int(p[1]), int(p[2])), "tier": int(p[3]), "num": int(p[4]), "hers": p[5] == "1", "pieces": int(p[6]),
+                        "label": p[7] == "1", "rgba": [float(v) for v in p[8:12]]})
+        return out
+    def order_ok(s):
+        i = [s.find(w) for w in ("rooms", "chests", "monsters")]
+        return all(v >= 0 for v in i) and i[0] < i[1] < i[2]
+    try:
+        # ---- the numbers (no play needed)
+        ring2 = [(1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1)]          # (north row west to east, then down the east side...)
+        res["tier1"] = g.set_number_of(I2(0, 0))
+        res["tier2"] = {f"{x},{y}": g.set_number_of(I2(x, y)) for x, y in ring2}
+        res["tier2_clockwise"] = [g.set_number_of(I2(x, y)) for x, y in ring2] == list(range(1, 9))
+        ring3 = [(x, y) for x in range(-2, 3) for y in range(-2, 3) if max(abs(x), abs(y)) == 2]
+        n3 = {(x, y): g.set_number_of(I2(x, y)) for x, y in ring3}
+        res["tier3_distinct"] = sorted(n3.values()) == list(range(1, 17))
+        res["tier3_nw_first"] = n3[(2, -2)] == 1 and n3[(2, -1)] == 2
+        # (each next number a neighbour of the last on the ring: a walk round it)
+        inv = {v: k for k, v in n3.items()}
+        res["tier3_walk"] = all(max(abs(inv[i][0] - inv[i % 16 + 1][0]), abs(inv[i][1] - inv[i % 16 + 1][1])) == 1 for i in range(1, 17))
+        # ---- tier 2 open, set 2 (north of the start) built, she in its room nearest the start set
+        g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(1.5)
+        if not g.is_tier_open(2): g.debug_open_tiers(2, True); yield from wait(1.0)
+        res["tier2_open"] = g.is_tier_open(2)
+        if not g.is_section_generated(I2(1, 0)): g.generate_section_now(I2(1, 0))
+        res["set2_built"] = yield from built(I2(1, 0))
+        S1 = g.get_section(I2(1, 0))
+        spot = None
+        if S1:
+            for r in range(S1.get_num_rooms()):
+                ft = list(S1.get_room_free_tiles(r))
+                if len(ft) < 4: continue
+                p = min(ft, key=lambda v: v.x)
+                if spot is None or p.x < spot.x: spot = p
+        res["spot"] = [round(spot.x), round(spot.y)] if spot else None
+        if spot: put(spot, 0.0); yield from wait(1.5)
+        refresh(); hud = G["pc"].get_hud()
+        res["her_set"] = [g.world_to_section(G["pawn"].get_actor_location()).x, g.world_to_section(G["pawn"].get_actor_location()).y]
+        yield from rwait(0.6)
+        R_ = rows(); res["rows"] = R_
+        res["row_tier"] = bool(R_) and R_[0].startswith("TIER 2") and "SETS CLEARED" in R_[0]
+        set_row = next((r for r in R_ if r.startswith("Set ")), None)
+        res["row_set"] = bool(set_row) and set_row.startswith("Set 2  ·  Tier 2:") and (set_row.endswith("cleared") or order_ok(set_row))
+        tot = next((r for r in R_ if r.startswith("Total Tier")), None)
+        share = g.get_editor_property("tier_open_share") < 1.0
+        res["share_rule"] = share
+        res["row_total"] = (not share) or (bool(tot) and order_ok(tot) and any(r.startswith("tier 3 opens at") for r in R_))
+        cvar24("rd.SetRows26", 0); yield from rwait(0.4)
+        res["old_rows"] = rows(); cvar24("rd.SetRows26", 1); yield from rwait(0.3)
+        res["fault_shown"] = bool(res["old_rows"]) and not any(r.startswith("Set ") or r.startswith("Total Tier") for r in res["old_rows"])
+        # ---- the minimap
+        B = borders("mini"); res["mini"] = B
+        mine = next((b for b in B if b.get("set") == (1, 0)), None)
+        start = next((b for b in B if b.get("set") == (0, 0)), None)
+        res["mini_hers"] = bool(mine and mine["hers"] and mine["pieces"] > 0 and mine["num"] == 2 and mine["tier"] == 2)
+        res["mini_fill"] = next((b["fill"] for b in borders() if "fill" in b and b["map"] == "mini"), 0)
+        res["mini_start_ink"] = bool(start and start["pieces"] > 0 and abs(start["rgba"][1] - 0.84) < 0.02 and start["rgba"][3] < 0.5)
+        shot("sets26_minimap"); yield from rwait(0.9)
+        cvar24("rd.SetBorders26", 0); yield from rwait(0.4)
+        res["off_borders"] = len([b for b in borders() if "set" in b]); cvar24("rd.SetBorders26", 1); yield from rwait(0.3)
+        # ---- the big map
+        g.set_map_open(True); yield from rwait(0.8)
+        Bm = [b for b in borders() if "set" in b and b["map"] in ("painted", "tactical")]; res["big"] = Bm
+        bm_mine = next((b for b in Bm if b["set"] == (1, 0)), None)
+        bm_start = next((b for b in Bm if b["set"] == (0, 0)), None)
+        res["big_hers_labelled"] = bool(bm_mine and bm_mine["hers"] and bm_mine["pieces"] > 0 and bm_mine["label"])
+        res["big_start"] = bool(bm_start and bm_start["pieces"] > 0)
+        shot("sets26_bigmap"); yield from rwait(0.9)
+        g.set_map_open(False); yield from rwait(0.3)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cvar24("rd.SetRows26", 1); cvar24("rd.SetBorders26", 1); quiet(False)
+        try: G["gen"].set_map_open(False)
+        except Exception: pass
+    conds = {"no_error": "error" not in res, "tier1_one": res.get("tier1") == 1, "tier2_clockwise": bool(res.get("tier2_clockwise")),
+             "tier3_distinct": bool(res.get("tier3_distinct")), "tier3_nw_first": bool(res.get("tier3_nw_first")), "tier3_walk": bool(res.get("tier3_walk")),
+             "tier2_open": bool(res.get("tier2_open")), "in_set2": res.get("her_set") == [1, 0], "row_tier": bool(res.get("row_tier")),
+             "row_set": bool(res.get("row_set")), "row_total": bool(res.get("row_total")), "fault_shown": bool(res.get("fault_shown")),
+             "mini_hers": bool(res.get("mini_hers")), "mini_fill": res.get("mini_fill", 0) > 0, "mini_start_ink": bool(res.get("mini_start_ink")),
+             "off_none": res.get("off_borders", 1) == 0, "big_hers_labelled": bool(res.get("big_hers_labelled")), "big_start": bool(res.get("big_start"))}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("sets26", not res["failed"], **res)
+
+
+STEPS["sets26"] = step_sets26
+
+
 # ================================================================================================ the list of 2026-12-09 (docs/improvements26.txt), PR 1: the dungeon's four fixes
 SETS26 = (I2(1, 0), I2(-1, 0), I2(0, 1), I2(0, -1), I2(1, 1), I2(-1, 1), I2(-1, -1), I2(1, -1))
 SEEDS26 = (0, 13421, 2024, 4242, 777, 31337, 9001, 123, 555, 8080, 1999, 4711, 26026, 61)
