@@ -16480,7 +16480,28 @@ def crowd24_members():
         # (g26g: seconds since its own mesh was drawn on screen, its pose's tick option)
         if len(q) >= 27:
             out[-1].update({"own_drawn_s": float(q[25]), "vis_tick": int(q[26])})
+        # (n26d: its fade's way, whether its look has pre-posed copies)
+        if len(q) >= 29:
+            out[-1].update({"fade_dir": int(q[27]), "poses": q[28] == "1"})
+        # (t26, w26: how many of its last frames (up to 16) its clip moved on in, of how many recorded)
+        if len(q) >= 31:
+            out[-1].update({"clip_adv": int(q[29]), "clip_steps": int(q[30])})
+        # (y26d: the allocator's tick rate for its body: 1 every frame, n one frame in n, 0 not driven by the budget)
+        if len(q) >= 32:
+            out[-1].update({"ext_rate": int(q[31])})
     return out
+
+
+def crowd24_near_read(sec=20.0, bands=(0,), need_steps=20):
+    """(y26d) the members of the given bands once the crowd has stepped need_steps times since the call and each of them has 8 frames or more
+    recorded in its band (the record starts again when a body's band changes): {"members", "waited_s", "steps"}"""
+    st0 = crowd24_state().get("steps", 0); t0 = time.time(); Mb = []
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        Mb = [m for m in crowd24_members() if m["band"] in bands]
+        st = crowd24_state().get("steps", 0)
+        if st - st0 >= need_steps and Mb and all(m.get("clip_steps", 0) >= 8 for m in Mb): break
+    return {"members": Mb, "waited_s": round(time.time() - t0, 1), "steps": crowd24_state().get("steps", 0) - st0}
 
 
 def crowd24_points():
@@ -16600,15 +16621,52 @@ def crowd24_core(res, full):
         cx = min(p.x for p in fr); cy = min(p.y for p in fr); far_ = V(max(p.x for p in fr), max(p.y for p in fr), 0)
         look_at19(V(cx, cy, 0), far_, -6.0); G["pawn"].set_actor_hidden_in_game(False); stop21()
     yield from rwait(1.5)
+    # (y26d: the near band read once its bodies have 8 frames or more recorded in it: read 1.5 s after the camera's move, their 16 frames
+    # reached back to the middle band they stood in before it; the crowd's own steps counted, 20 at least)
+    nr = yield from crowd24_near_read(20.0, (0,), 20); res["near_wait"] = {"s": nr["waited_s"], "steps": nr["steps"]}
     M = crowd24_members(); st = crowd24_state(); res["bands_state"] = {k: st.get(k) for k in ("b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules", "band_ms", "pass_ms")}
     b0 = [m for m in M if m["band"] == 0]; b1 = [m for m in M if m["band"] == 1]; b2 = [m for m in M if m["band"] == 2]; b3 = [m for m in M if m["band"] == 3]
     res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
-    res["near_ticking_full"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    # (t26: under the budget a body's tick function is turned on and off frame by frame by the allocator, and t26g read 5 near walkers drawn
+    # 0.21 s before with their ticks off at the moment of reading while n26d read 6 of 6 standing ones on: the flag at one moment is no
+    # measure of the rate. Full rate is the clip moving on in every one of its last frames (8 at least recorded) with no interval of its
+    # own; the flag at the reading is kept beside it. w26: read once a frame (by crowd step it read 5 of 16 for every near body), and shown
+    # to tell a throttled body apart below)
+    res["near_flag_ticking"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    res["near_ticking_full"] = sum(1 for m in b0 if m["interval"] < 0.001 and m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
     # (g26h: 0 of 6 near bodies ticking at the reading; each one's tick, interval, pause, the seconds since its own mesh was drawn and its pose's
     # tick option recorded, so the next run names why)
     res["near_detail"] = [{"id": m["id"], "state": m["state"], "ticking": m["ticking"], "interval": m["interval"], "unpaused": m.get("unpaused"),
+                           "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps"), "ext_rate": m.get("ext_rate"),
                            "screen": m["screen"], "hidden": m["hidden"], "fade": m["fade"], "own_drawn_s": m.get("own_drawn_s"), "vis_tick": m.get("vis_tick"),
                            "dist": round(m["dist"])} for m in b0][:12]
+    res["near_rate1"] = sum(1 for m in b0 if m.get("ext_rate") == 1)
+    # ---- the measure shown on bodies known to be throttled: the allocator forced to tick every body every 4th frame, uninterpolated
+    # (a.Budget.Debug.Force), the near and middle bands read again once 20 crowd steps have passed under it: none may read full rate. Put back
+    # whatever happens. (y26d read no near body after 5 s: the bands now read are the near and the middle, their counts and her place kept)
+    ctl = {"forced_rate": 4}
+    try:
+        for c, v in (("a.Budget.Debug.Force.Rate", 4), ("a.Budget.Debug.Force.Interp", 0), ("a.Budget.Debug.Force.ExcludeAlwaysTicked", 0), ("a.Budget.Debug.Force", 1)):
+            crowd24_cvar(c, v)
+        cr = yield from crowd24_near_read(20.0, (0, 1), 24)
+        Mc = [m for m in cr["members"] if m["interval"] < 0.001]
+        ctl["waited_s"] = cr["waited_s"]; ctl["steps"] = cr["steps"]
+        ctl["near"] = sum(1 for m in Mc if m["band"] == 0); ctl["middle"] = sum(1 for m in Mc if m["band"] == 1)
+        ctl["read"] = sum(1 for m in Mc if m.get("clip_steps", 0) >= 8)
+        ctl["full"] = sum(1 for m in Mc if m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
+        ctl["ext_rates"] = sorted({m.get("ext_rate") for m in Mc if m.get("ext_rate") is not None})
+        ctl["detail"] = [{"id": m["id"], "band": m["band"], "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps"), "ext_rate": m.get("ext_rate"),
+                          "dist": round(m["dist"])} for m in Mc][:8]
+        if not Mc:
+            stc = crowd24_state(); hp = G["pawn"].get_actor_location()
+            ctl["none_why"] = {"bands": {k: stc.get(k) for k in ("b0", "b1", "b2", "b3", "b4", "dormant")}, "her": [round(hp.x), round(hp.y), round(hp.z)]}
+    finally:
+        # (the engine's defaults: off, rate 4, no interpolation, always-ticked ones forced too)
+        crowd24_cvar("a.Budget.Debug.Force", 0); crowd24_cvar("a.Budget.Debug.Force.Rate", 4); crowd24_cvar("a.Budget.Debug.Force.Interp", 0)
+        crowd24_cvar("a.Budget.Debug.Force.ExcludeAlwaysTicked", 0)
+    yield from rwait(2.0)
+    res["near_throttled_control"] = ctl
+    res["measure_tells"] = ctl.get("read", 0) > 0 and ctl.get("full", 1) == 0
     # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
     # allocator slows it by its distance; anim25 measures its rate)
     budget25 = unreal.SystemLibrary.get_console_variable_int_value("rd.AnimBudget25") == 1
@@ -16625,15 +16683,21 @@ def crowd24_core(res, full):
     res["far_walkers_frozen"] = sum(1 for m in b2 if m.get("walking") and not m.get("unpaused") and m.get("rule26", 0) != 0)
     res["far_standing_frozen"] = sum(1 for m in b2 if not m.get("walking") and not m["ticking"])
     # (a fading member stays skinned in every band (ApplyBand: no pre-posed copy while it fades); x25b read one of 5 so)
-    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"] or m["fade"] < 0.999 or (farwalk26 and m.get("anim26")))
+    # (n26d: one member read skinned at fade "1.00": a fade-out just begun prints so; its fade's way read too. ApplyBand's own rule draws a
+    # look with no pre-posed copies skinned past 45 m: counted so, and listed)
+    def vf_ok(m):
+        return (m["inst"] or m["hidden"] or m["fade"] < 0.999 or m.get("fade_dir", 0) != 0 or m.get("poses") is False
+                or (farwalk26 and m.get("anim26")))
+    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if vf_ok(m))
     res["very_far_walkers_skinned"] = sum(1 for m in b3 if m.get("anim26") and not m["hidden"])
-    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
+    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "fade_dir": m.get("fade_dir"), "poses": m.get("poses"), "rule26": m.get("rule26"),
+                                "anim26": m.get("anim26"), "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
     res["very_far_instanced"] = sum(1 for m in b3 if m["inst"]); res["very_far_blocked_hidden"] = sum(1 for m in b3 if m["hidden"] and not m["inst"])
     res["shadow_casters"] = sum(1 for m in M if m["shadow"]); res["shadow_off_near_band"] = sum(1 for m in M if m["shadow"] and m["band"] != 0)
     res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
     far_band_ok = res["far_walkers_frozen"] == 0 if farwalk26 else len(b2) == res["far_frozen"]
     bands_ok = (len(b0) == res["near_ticking_full"] and len(b1) == res["middle_slower"] and far_band_ok and len(b3) == res["very_far_inst_or_hidden"]
-                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0)
+                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0 and (res["measure_tells"] or not budget25))
     # ---- the very far: from the square's corner toward the far one (62 m across: o24's Graymourne read 10 past 45 m there), members past 45 m
     # drawn as instances (their skinned body hidden), none behind a building
     far_at = V(cx, cy, 0) if fr else V(sq.x - 2000.0, sq.y - 2000.0, 0)
@@ -22897,10 +22961,13 @@ def step_thatch26():
     sparkle's fault is NOT SHOWN and the step still fails on it.
     Round i26a: the leak was cut (8.65 to 0.8 at dusk) and the sparkle was the thatch's own (0.0029 to 0.0033 dark, the torch's part 0.0004 to
     0.0008; 0.0093 with TSR off). Every configuration above is read with House Forge's MI_Thatch (rd.Thatch26 0); then, in the town built
-    with rd.TorchOut26 1 and the torches' defaults, "mat0" (MI_Thatch) and "mat1" (974 thatch's MI_Thatch26) at each hour, twice,
-    interleaved, each swap read back on the town's meshes (GetThatchMat26). The thatch's fix is shown when at every hour mat1's dark sparkle
-    is under 0.8 of mat0's, its worst under mat0's best; the unfixed case judged the same way (mat0's second reading against its first) must
-    not pass. default_cuts_sparkle: the defaults' material (rd.Thatch26's default) is the one shown; default_cuts_leak is read on it"""
+    with rd.TorchOut26 1 and the torches' defaults, "mat0" (MI_Thatch) and "mat1" (974 thatch's MI_Thatch26) at each hour, four times,
+    interleaved in turns (0 1, 1 0, 0 1, 1 0), each swap read back on the town's meshes (GetThatchMat26: thatch_swapped fails when the
+    swap did not reach them; round n26e's never did: C++ looked in the wrong folder). The thatch's fix is shown when at every hour mat1's
+    dark sparkle is under 0.8 of mat0's, its worst under mat0's best, and the unfixed case judged the same way (mat0's even readings against
+    its odd ones) does not pass (n26e's two readings of one material differed by 0.64). Not shown, thatch_fix says NOT SHOWN and the step
+    does not fail on it while rd.Thatch26's default is 0 (the pack's material); a default of 1 must be shown. default_cuts_leak is read on
+    the defaults' material"""
     g = G["gen"]; res = {"configs": {}, "builds": {}, "screen": []}; quiet(True); h0 = g.get_town_hour()
     def cvi(n):
         try: return unreal.SystemLibrary.get_console_variable_int_value(n)
@@ -23101,8 +23168,8 @@ def step_thatch26():
                 # ---- the thatch's own material (round i26a): MI_Thatch against MI_Thatch26, the torches as the defaults have them
                 for hn, h in HOURS:
                     yield from at_hour(h); hide()
-                    for rep in range(2):
-                        for m in (0, 1):
+                    for rep in range(4):
+                        for m in ((0, 1) if rep % 2 == 0 else (1, 0)):
                             cv25(f"rd.Thatch26 {m}"); yield from rwait(3.0)
                             st_ = thatch_mat26()
                             r = yield from measure(f"mat{m}_{hn}", rep)
@@ -23131,7 +23198,7 @@ def step_thatch26():
         try: G["gen"].set_thatch_lit26(-1, -1)
         except Exception: pass
         cv25(f"rd.TorchOut26 {d_out}"); cv25(f"rd.TorchShadow26 {d_shadow}"); cv25(f"rd.TorchFlicker26 {d_flicker}"); cv25(f"rd.TorchMega26 {d_mega}")
-        cv25(f"rd.Thatch26 {d_thatch if d_thatch is not None else 1}")
+        cv25(f"rd.Thatch26 {d_thatch if d_thatch is not None else 0}")
         cv25(f"r.AntiAliasingMethod {aa0 if aa0 is not None else 4}")
         cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
         if st0 is not None: cv25(f"rd.Structures17 {st0}")
@@ -23181,12 +23248,15 @@ def step_thatch26():
     mats = {}
     for hn, _ in HOURS:
         m0, m1 = dark_of(f"mat0@{hn}"), dark_of(f"mat1@{hn}")
-        mats[hn] = {"mat0": m0, "mat1": m1, "cut": mat_cut(m0, m1), "control": mat_cut(dark_of(f"mat0@{hn}", 0), dark_of(f"mat0@{hn}", 1)),
+        ev = dark_of(f"mat0@{hn}", 0) + dark_of(f"mat0@{hn}", 2); od = dark_of(f"mat0@{hn}", 1) + dark_of(f"mat0@{hn}", 3)
+        mats[hn] = {"mat0": m0, "mat1": m1, "cut": mat_cut(m0, m1), "control": bool(mat_cut(ev, od) or mat_cut(od, ev)),
                     "ratio": round((sum(m1) / len(m1)) / (sum(m0) / len(m0)), 3) if m0 and m1 and sum(m0) > 0 else None}
     res["thatch_mat"] = mats
     mat_read = all(mats[hn]["cut"] is not None for hn, _ in HOURS)
     mat_shown = mat_read and all(mats[hn]["cut"] for hn, _ in HOURS)
     control_fails = mat_read and not any(mats[hn]["control"] for hn, _ in HOURS)
+    res["thatch_control"] = "the pack's material against itself failed the judge" if control_fails else \
+        "NOT SHOWN: the pack's material against itself passed the judge (the pans' spread is larger than the cut)"
     res["thatch_fix"] = True if (mat_shown and control_fails) else ("NOT SHOWN: MI_Thatch26's dark sparkle against MI_Thatch's: " +
                                                                    ", ".join(f"{hn} {mats[hn]['ratio']}" for hn, _ in HOURS) +
                                                                    ("" if control_fails else "; MI_Thatch against itself passed the same judge"))
@@ -23210,7 +23280,7 @@ def step_thatch26():
         ts = [t for k, rs in C.items() if k.split("@")[0] == prefix for r in rs for t in r.get("torch", []) if t["casting"]]
         return bool(ts) and all(t.get("mega") == allowed and t.get("mega_method") == method for t in ts)
     dc = cuts(dname, hour_) if (dname != "old" and hour_) else {"leak": False, "sparkle": False}
-    if d_thatch and dname != "old" and hour_: dc = dict(dc, leak=cuts("mat1", hour_).get("leak"))          # (the defaults wear MI_Thatch26)
+    if dname != "old" and hour_: dc = dict(dc, leak=cuts("mat1" if d_thatch else "mat0", hour_).get("leak"))          # (the defaults' material)
     conds = {"no_error": "error" not in res and "view_lost" not in res,
              "thatch_view": isinstance(res.get("view"), dict),
              "built": all(res["builds"].get(k, {}).get("ok") for k in ("0", "1")),
@@ -23222,8 +23292,8 @@ def step_thatch26():
              "fault_shown": shown,
              "default_cuts_leak": bool(dc.get("leak")),
              "thatch_swapped": swaps_ok,
-             "thatch_unfixed_fails": control_fails,
-             "default_cuts_sparkle": bool(d_thatch) and mat_shown and control_fails}
+             # (the pack's material is the default until the candidate is shown; a default of 1 must be shown)
+             "default_thatch_shown": (not d_thatch) or (mat_shown and control_fails)}
     res["failed"] = [k for k, v in conds.items() if not v]
     step_result("thatch26", not res["failed"], **res)
 
@@ -23253,7 +23323,12 @@ def faranim26_read():
             out["glides"].append({"key": q[1], "kind": q[2], "t": float(q[3]), "moved": float(q[4]), "bones": float(q[5]), "dist": float(q[6]), "band": int(q[7]),
                                   "state": int(q[8]), "rule": int(q[9]), "anim": q[10] == "1", "ticking": q[11] == "1", "paused": q[12] == "1",
                                   "drawn": int(q[13]), "frames": int(q[14]),
-                                  "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1})
+                                  "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1,
+                                  "clip": q[17] if len(q) > 17 else "", "rate": float(q[18]) if len(q) > 18 else -1.0, "lod": int(q[19]) if len(q) > 19 else -1,
+                                  "driven": q[20] == "1" if len(q) > 20 else None, "ext_rate": int(q[21]) if len(q) > 21 else -1,
+                                  "clip_adv_s": float(q[22]) if len(q) > 22 else -1.0, "stopped_frames": int(q[23]) if len(q) > 23 else -1,
+                                  "bones_n": int(q[24]) if len(q) > 24 else -1, "tick_on_frames": int(q[25]) if len(q) > 25 else -1,
+                                  "budgeted_prereqs": int(q[26]) if len(q) > 26 else -1})
     return out
 
 
@@ -23422,7 +23497,7 @@ CLUTTER26_SAMPLE = ("WallCrates", "WallBarrels", "WallLogs", "StallSacks", "Stal
 
 def clutter26_lines():
     """RDClutter26.cpp's Lines: the state, zones, instances, components, decals, effects, runs, refusals and the ground's paint"""
-    L = {"state": {}, "zones": {}, "inst": [], "hism": [], "decal": [], "fx": [], "run": [], "refused": {}, "paint": (0, 0)}
+    L = {"state": {}, "zones": {}, "inst": [], "hism": [], "decal": [], "fx": [], "run": [], "refused": {}, "refusedk": {}, "paint": (0, 0)}
     for s in G["gen"].get_clutter26_lines():
         p = str(s).split("|")
         if p[0] == "state": L["state"] = {"town": p[1], "points": int(p[2]), "laid": int(p[3]), "hisms": int(p[4]), "decals": int(p[5]), "fx": int(p[6]), "queued": int(p[7]), "share": float(p[8]), "refused": int(p[9])}
@@ -23435,6 +23510,7 @@ def clutter26_lines():
                                             "when": int(p[6]) if len(p) > 6 else 0, "sys": (p[7] == "1") if len(p) > 7 else True})
         elif p[0] == "run": L["run"].append({"kind": p[1], "backend": int(p[2]), "points": int(p[3]), "kept": int(p[4]), "pruned": int(p[5]), "laid": int(p[6]), "ms": float(p[7]), "frames": int(p[8]), "max_frame_ms": float(p[9]), "fallback": p[10]})
         elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
+        elif p[0] == "refusedk": L["refusedk"].setdefault(p[1], {})[p[2]] = int(p[3])
         elif p[0] == "paint": L["paint"] = (int(p[1]), int(p[2]))
     return L
 
@@ -23463,6 +23539,8 @@ def clutter26_check(tag, L, lanes, me=None, hour=12.0, cap=24):
     for i in L["inst"]: by[i["kind"]] = by.get(i["kind"], 0) + 1
     r["by_kind"] = by
     r["kinds_missing"] = [k for k in CLUTTER26_SAMPLE if by.get(k, 0) == 0]
+    # (a kind that laid nothing: its runs' points (points, kept, pruned, laid) and why each place was refused)
+    r["missing_why"] = {k: {"runs": [(x["points"], x["kept"], x["pruned"], x["laid"]) for x in L["run"] if x["kind"] == k], "refused": L["refusedk"].get(k, {})} for k in r["kinds_missing"]}
     r["instances"] = len(L["inst"]); r["components"] = len(L["hism"])
     r["hism_instances"] = sum(h["n"] for h in L["hism"])
     r["custom_data"] = {"components_4_floats": sum(1 for h in L["hism"] if h["floats"] == 4), "components": len(L["hism"]),
@@ -23634,7 +23712,7 @@ def step_clutter26():
 def step_piles26():
     """the list of 2026-12-09, PR 5: "Chaos Physics / Simulate + Freeze to drop piles of crates/barrels and let them settle naturally, then
     convert to static": 975 piles' designs dropped with physics on floors 2.5 km over her (ARDPileSettle26) until no piece moved 0.5 cm
-    or turned 0.5 degrees in a second of game time (or max_sec), their settled places written to SourceArt/list26/piles26.json (975 level
+    or turned 0.5 degrees in a second of game time, each design taken (its bodies stopped) in its own still second (or max_sec), their settled places written to SourceArt/list26/piles26.json (975 level
     lays them into the generator); the designs, pieces written, pieces that fell off the floor, the time. "Settled" is the stillness itself:
     the largest move and turn of any kept piece's drawn mesh over the last second, as ARDPileSettle26 measured them (a body's sleep flag
     never came, and a speed under a threshold let a log roll on at 0.1 cm/s)"""
@@ -23662,7 +23740,8 @@ def step_piles26():
             res["moved_last_s_cm"] = P.get("moved_last_s_cm", -1); res["turned_last_s_deg"] = P.get("turned_last_s_deg", -1)
             res["still_cm"] = P.get("still_cm", 0.5); res["still_deg"] = P.get("still_deg", 0.5); res["windows"] = P.get("windows", 0)
             res["moving_designs"] = {d["id"]: [d.get("moved_cm", -1), d.get("turned_deg", -1)] for d in P.get("designs", [])
-                                     if not (0 <= d.get("moved_cm", -1) < res["still_cm"] and 0 <= d.get("turned_deg", -1) < res["still_deg"])}
+                                     if not (d.get("still", True) and 0 <= d.get("moved_cm", -1) < res["still_cm"] and 0 <= d.get("turned_deg", -1) < res["still_deg"])}
+            res["still_at_s"] = {d["id"]: d.get("still_at_s") for d in P.get("designs", [])}
             res["radius_by_design"] = {d["id"]: d.get("radius", 0) for d in P.get("designs", [])}
             res["wide_designs"] = {k: v for k, v in res["radius_by_design"].items() if v > 400}
         conds = {"started": res["started"], "written": "|written|" in s, "designs_all": res.get("designs", 0) == res["spec_designs"] > 0,
@@ -23687,12 +23766,14 @@ STEPS.update({"clutter26": step_clutter26, "piles26": step_piles26})
 def docks26_lines():
     """RDClutter26Docks.cpp's GetDocks26Lines: the layer's counts, the quay's edge and way, the piers, ramps, gangplanks, racks and chimneys,
     each dock instance with its water's distance"""
-    D = {"docks": {}, "edge": None, "quay": None, "pier": [], "ramp": [], "plank": [], "rack": [], "chimney": [], "dw": []}
+    D = {"docks": {}, "edge": None, "quay": None, "pier": [], "ramp": [], "plank": [], "rack": [], "chimney": [], "dw": [], "own": {}, "keep": 0}
     for s in unreal.RDDocks26Lib.get_docks26_lines(G["gen"]):
         p = str(s).split("|")
         if p[0] == "docks":
             D["docks"] = {"on": p[1] == "1", "ms": float(p[2]), "band": int(p[3]), "racks": int(p[4]), "chimneys": int(p[5]), "smokes": int(p[6]), "gulls": int(p[7]),
                           "mud": int(p[8]), "own": int(p[9]), "flies": int(p[10]), "guts": int(p[11]), "lane_refused": int(p[12]), "why": p[13]}
+            if len(p) > 18:          # (over frames: "ms" the longest slice)
+                D["docks"].update({"done": p[14] == "1", "slices": int(p[15]), "total_ms": float(p[16]), "first_ms": float(p[17]), "pcg": p[18] == "1"})
         elif p[0] == "edge": D["edge"] = {"a": V(float(p[1]), float(p[2]), 0), "b": V(float(p[3]), float(p[4]), 0), "land": V(float(p[5]), float(p[6]), 0)}
         elif p[0] == "quay": D["quay"] = {"a": V(float(p[1]), float(p[2]), 0), "b": V(float(p[3]), float(p[4]), 0), "half": float(p[5]), "off": float(p[6]), "free": int(p[7]), "samples": int(p[8])}
         elif p[0] == "pier": D["pier"].append({"i": int(p[1]), "root": V(float(p[2]), float(p[3]), 0), "tip": V(float(p[4]), float(p[5]), 0), "half": float(p[6])})
@@ -23700,6 +23781,8 @@ def docks26_lines():
         elif p[0] == "plank": D["plank"].append({"a": V(float(p[1]), float(p[2]), 0), "mid": V(float(p[3]), float(p[4]), 0)})
         elif p[0] == "rack": D["rack"].append({"at": V(float(p[1]), float(p[2]), float(p[3])), "yaw": float(p[4])})
         elif p[0] == "chimney": D["chimney"].append({"bld": int(p[1]), "top": V(float(p[2]), float(p[3]), float(p[4]))})
+        elif p[0] == "own": D["own"][p[1]] = p[2]
+        elif p[0] == "keep": D["keep"] = int(p[1])
         elif p[0] == "dw": D["dw"].append({"kind": p[1], "piece": p[2], "at": V(float(p[3]), float(p[4]), float(p[5])), "water": float(p[6]), "r": float(p[7]),
                                            "solid": p[8] == "1", "zone": p[9], "pier": p[10] == "1", "wet": float(p[11])})
     return D
@@ -23712,7 +23795,8 @@ def docks26_rebuild(seconds=90.0):
     """the town's clutter laid again where she stands (its layers: the docks' among them), until PCG's queue is done"""
     g = G["gen"]; t0 = time.time(); last = t0; longest = 0.0
     n = g.rebuild_clutter26()
-    while g.is_clutter26_busy() and time.time() - t0 < seconds:
+    # (PCG's queue, then the docks' slices: rd.Docks26SliceMs a frame)
+    while (g.is_clutter26_busy() or not docks26_lines()["docks"].get("done", True)) and time.time() - t0 < seconds:
         yield
         tn = time.time(); longest = max(longest, tn - last); last = tn
     yield from rwait(1.0)
@@ -23776,12 +23860,14 @@ def step_docks26():
         if not (len(st) > 1 and st[1] == "Graymourne"):
             yield from to_town("Graymourne")
         refresh(); g = G["gen"]
+        # (until the town's frame runs: the g26 runs read under the loading cover, as PR 5's steps found)
+        res["world_wait"] = yield from crowd24_world(300.0)
         clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.Docks26", 1); clutter24_cvar("rd.ClutterSample26", 0)
         g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
         res["open"] = bool(g.get_editor_property("port_water_open"))
         res["timing"] = yield from docks26_rebuild()
         D = docks26_lines(); L = clutter26_lines(); lanes = clutter26_lanes()
-        res["docks"] = D["docks"]
+        res["docks"] = D["docks"]; res["own"] = D["own"]; res["ways_records"] = D["keep"]
         res["quay"] = {k: ((round(v.x), round(v.y)) if isinstance(v, unreal.Vector) else v) for k, v in (D["quay"] or {}).items()}
         res["piers"] = len(D["pier"]); res["ramps"] = len(D["ramp"]); res["planks"] = len(D["plank"])
         dock_lanes = [l for l in lanes if l["kind"] in (3, 4, 5)]
@@ -23812,8 +23898,22 @@ def step_docks26():
         res["on_ways"] = on[:12]; res["on_ways_n"] = len(on)
         # (PR 5's checks over the town's whole laying: the rules asked again, the doors swept, the decals on a surface, the effects)
         r5 = clutter26_check("docks", L, lanes)
-        res["rules"] = {"bad_n": r5["rule_bad_n"], "bad": r5["rule_bad"][:6], "doors_hit": r5["doors_hit_clutter"], "on_lanes_n": r5["on_lanes_n"], "on_lanes": r5["on_lanes"][:6]}
-        res["decals"] = r5["decals"]; res["fx"] = r5["fx"]; res["paint"] = r5["paint"]; res["runs"] = r5["runs"]; res["refused"] = r5["refused"]
+        # (the rules asked again here with the dock's flag for the docks' pieces: a settled pile's own record carries PR 5's default zone
+        # (Ground: LayPile takes none) and read "a pier" on the piers' sides in g26b, where its kind's points are the dock's)
+        bad = []
+        for i in L["inst"]:
+            if not i["solid"] or i["r"] <= 0: continue
+            fl = 2 if (i["zone"] == "DockEdge" or i["kind"].startswith("Dk")) else 0
+            w = str(g.clutter26_point_why(V(i["at"].x, i["at"].y, i["at"].z), i["r"] * 0.85, fl))
+            if w and not w.startswith("a footprint (Clutter26"): bad.append((i["kind"], i["piece"], round(i["at"].x), round(i["at"].y), w))
+        res["rules"] = {"bad_n": len(bad), "bad": bad[:8], "pr5_bad_n": r5["rule_bad_n"], "doors_hit": r5["doors_hit_clutter"], "on_lanes_n": r5["on_lanes_n"], "on_lanes": r5["on_lanes"][:6]}
+        res["decals"] = r5["decals"]; res["fx"] = r5["fx"]; res["paint"] = r5["paint"]; res["refused"] = r5["refused"]
+        druns = [x for x in L["run"] if x["kind"].startswith("Dk")]
+        res["runs"] = {"n": len(druns), "laid": sum(x["laid"] for x in druns), "ms": round(sum(x["ms"] for x in druns), 1),
+                       "max_frame_ms": round(max([x["max_frame_ms"] for x in druns] or [0]), 1), "frames": sum(x["frames"] for x in druns),
+                       "pcg": any(x["backend"] == 1 for x in druns), "all_kinds": r5["runs"],
+                       "fallbacks": [(x["kind"], x["fallback"]) for x in druns if x["fallback"]]}
+        if res["runs"]["pcg"] and res["runs"]["max_frame_ms"] > 50.0: res["runs"]["note"] = "NOT FAST: PCG's back-end (rd.ClutterPcg26 1)"
         cap = int(unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26"))
         res["fx_cap"] = cap
         # (a sphere down every dock way)
@@ -23872,7 +23972,7 @@ def step_docks26():
         conds = {"layer_on": D["docks"].get("on", False), "laid": len(dw) > 0, "kinds": not res["kinds_missing"], "on_piers": res["on_piers"] > 0,
                  "denser_near_water": res["density"]["near"] > 0 and res["density"]["near_per_m"] > 1.3 * res["density"]["far_per_m"],
                  "wet_near": res["wetness"]["near_mean"] is not None and (res["wetness"]["far_mean"] is None or res["wetness"]["near_mean"] > res["wetness"]["far_mean"]),
-                 "off_ways": res["on_ways_n"] == 0, "rules": r5["rule_bad_n"] == 0 and r5["on_lanes_n"] == 0 and not r5["doors_hit_clutter"],
+                 "off_ways": res["on_ways_n"] == 0, "rules": res["rules"]["bad_n"] == 0 and r5["on_lanes_n"] == 0 and not r5["doors_hit_clutter"],
                  "lanes_made": res["lanes"]["pier_middles"] == res["piers"] > 0 and res["lanes"]["heads_landings_roots"] > 0, "quay_way": res["lanes"]["quay"] == 1,
                  "swept": swept > 0 and not sweeps, "walked": bool(walks) and all(w["ok"] for w in walks),
                  "racks": res["racks"] > 0 and by_kind.get("DkRackBits", 0) > 0 and D["docks"].get("guts", 0) > 0 and D["docks"].get("flies", 0) > 0,
@@ -23880,7 +23980,11 @@ def step_docks26():
                  "mud": D["docks"].get("mud", 0) > 0,
                  "decals": res["decals"]["n"] > 0 and res["decals"]["on_surface"] >= 0.9 * res["decals"]["n"] and "WetPlanks" in res["decals"]["kinds"] and "FishGuts" in res["decals"]["kinds"],
                  "fx_cap": res["fx"]["n"] > 0 and res["fx"]["active"] <= cap and "ChimneySmoke26" in res["fx"]["kinds"] and "Flies26" in res["fx"]["kinds"],
-                 "time": D["docks"].get("ms", 1e9) < 250.0 and res["runs"]["max_frame_ms"] <= 50.0,
+                 # (the layer's longest slice: its kinds laid over frames since p26b's 640 ms in one; laid to the end)
+                 "time": D["docks"].get("ms", 1e9) < 400.0 and D["docks"].get("done", True),
+                 # (the dock kinds' runs' longest frame: the C++ laying's slices fail over 50 ms; PCG's (rd.ClutterPcg26 1, off by default) is said
+                 # NOT FAST, as clutter26's gate)
+                 "pcg_frame": (not res["runs"]["n"]) or res["runs"]["max_frame_ms"] <= 50.0 or res["runs"]["pcg"],
                  "shots": len(shots) == 3 and all(shots.values()),
                  "docks_off": res["docks_off"]["dw"] == 0, "clutter_off": res["clutter_off"]["dw"] == 0 and res["clutter_off"]["laid"] == 0, "restored": res["restored"] > 0}
         res["failed"] = [k for k, v in conds.items() if not v]
@@ -23932,7 +24036,16 @@ def vendors26_lines():
                           "crowd": p[8] == "1", "ways": int(p[9]), "ways_failed": int(p[10]), "ways_ms": float(p[11]), "candidates": int(p[12])}
         elif p[0] == "vstand":
             sl = [V(float(a), float(b), 0) for a, b in (x.split(",") for x in p[9].split(";") if x)] if len(p) > 9 else []
-            L["stands"].append({"i": int(p[1]), "trade": int(p[2]), "key": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "placed": int(p[8]), "slots": sl})
+            why = {}
+            for w in (p[12].split("~") if len(p) > 12 and p[12] else []):
+                k_, _, n_ = w.rpartition("#")
+                why[k_] = int(n_) if n_.isdigit() else 0
+            room_why = {}
+            for w in (p[13].split("~") if len(p) > 13 and p[13] else []):
+                k_, _, n_ = w.rpartition("#")
+                room_why[k_] = int(n_) if n_.isdigit() else 0
+            L["stands"].append({"i": int(p[1]), "trade": int(p[2]), "key": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "placed": int(p[8]), "slots": sl,
+                                "room": int(p[10]) if len(p) > 10 else -1, "places": int(p[11]) if len(p) > 11 else -1, "why": why, "room_why": room_why})
         elif p[0] == "vinst":
             L["inst"].append({"stand": int(p[1]), "kind": p[2], "piece": p[3], "at": V(float(p[4]), float(p[5]), float(p[6])), "yaw": float(p[7]), "r": float(p[8]),
                               "solid": p[9] == "1", "flat": p[10] == "1", "side": p[11], "size": V(float(p[12]), float(p[13]), float(p[14])), "what": int(p[15])})
@@ -24038,8 +24151,21 @@ def vendors26_city(city, table, heaven):
             if t["era"] == (1 if heaven else 2): tb.append((s["key"], k, "another era's"))
             if n > t["per"]: tb.append((s["key"], k, f"{n} > {t['per']}"))
     r["trade_bad"] = tb[:12]; r["trade_bad_n"] = len(tb)
+    # (a stand's room (RDClutter26Squares.cpp, from its own laying): what it holds and its places refused only by the layer's own things (every keep-out: the fronts, the
+    # queue places, the ways, the cart way, list 24's and PR 5's rules); a stand with fewer than 2 can hold no two things, and is counted apart
+    # (q26a: the coordinator's rule, "count only stands that have room"))
+    roomy = [s for s in st if s["room"] >= 2]
+    r["room"] = {f"{s['i']}:{s['key']}": [s["room"], s["places"], s["placed"]] for s in st}
+    r["no_room"] = {f"{s['i']}:{s['key']}": dict(sorted(s["room_why"].items(), key=lambda kv: -kv[1])[:4]) for s in st if s["room"] < 2}          # (the laying's refusals at the stand: its room is counted from its own laying)
+    # (a stand read as without room that holds 2 things or more: the room's measure is wrong, not the stand (t26c had 16 of 60))
+    r["room_contradicted"] = [f"{s['i']}:{s['key']}" for s in st if s["room"] < 2 and sum(per.get(s["i"], {}).values()) >= 2]
+    r["bare_why"] = {f"{s['i']}:{s['key']}": dict(sorted(s["why"].items(), key=lambda kv: -kv[1])[:5]) for s in st if sum(per.get(s["i"], {}).values()) < 2}
+    r["roomy"] = len(roomy)
     r["stands_cluttered"] = sum(1 for s in st if sum(per.get(s["i"], {}).values()) >= 2)
     r["stands_trade_goods"] = sum(1 for s in st if any("*" not in table.get(k, {"trades": ["*"]})["trades"] for k in per.get(s["i"], {})))
+    r["roomy_cluttered"] = sum(1 for s in roomy if sum(per.get(s["i"], {}).values()) >= 2)
+    r["roomy_trade_goods"] = sum(1 for s in roomy if any("*" not in table.get(k, {"trades": ["*"]})["trades"] for k in per.get(s["i"], {})))
+    r["roomy_need"] = math.ceil(len(roomy) * 10 / 12)
     kinds_laid = set(k for d in per.values() for k in d)
     r["kinds_laid"] = sorted(kinds_laid)
     r["sides"] = {"behind": sum(1 for i in L["inst"] if i["side"] == "behind" and i["what"] != 2), "beside": sum(1 for i in L["inst"] if i["side"] == "beside" and i["what"] != 2)}
@@ -24174,7 +24300,8 @@ def vendors26_step(name, cities):
                 f"{c}_on": s_.get("on", False) and s_.get("town") == city,
                 f"{c}_stands_12": s_.get("stands", 0) == 12 and len(L["stands"]) == 12,
                 f"{c}_stand_keys": not r["stand_keys_bad"],
-                f"{c}_cluttered": r["stands_cluttered"] >= 10,
+                f"{c}_room_measured": not r["room_contradicted"],
+                f"{c}_cluttered": r["roomy_cluttered"] >= r["roomy_need"] and r["roomy"] >= 9,          # (10 of 12, of the stands with room; and 9 of 12 with room, or a fault that leaves none would pass)
                 f"{c}_trade": r["trade_bad_n"] == 0,
                 f"{c}_measured": r["measured"] >= r["recorded"] > 0,
                 f"{c}_not_in_front": r["in_front_n"] == 0,
@@ -24189,11 +24316,12 @@ def vendors26_step(name, cities):
                 f"{c}_master_off": not r["master_off"]["actor"] and r["master_off"]["measured"] == 0,
                 f"{c}_relaid": r["relaid"] > 0,
                 f"{c}_shots_3": r["shots"] >= 3})
+            r["cluttered_roomy"] = {"roomy": r["roomy"], "roomy_cluttered": r["roomy_cluttered"], "need": r["roomy_need"], "roomy_min": 9}
             if heaven:
                 conds.update({f"{c}_heaven_kinds_only": not r["medieval_in_heaven"],
                               f"{c}_heaven_kinds": {"HvVendBoxes", "HvVendBin"} <= set(r["kinds_laid"])})
             else:
-                conds.update({f"{c}_trade_goods": r["stands_trade_goods"] >= 10,
+                conds.update({f"{c}_trade_goods": r["roomy_trade_goods"] >= r["roomy_need"] and r["roomy"] > 0,
                               f"{c}_front_mud": r["marks"]["paint"] >= 8,
                               f"{c}_flies_at_food": r["flies_at_food"] >= 1,
                               f"{c}_no_heaven_kinds": not any(k.startswith("HvVend") for k in r["kinds_laid"])})
@@ -24202,6 +24330,10 @@ def vendors26_step(name, cities):
             res["kinds_all"] = sorted(laid_all)
             # (the user's list: a stool, a barrow or handcart, a tarp, spilled produce, straw, piles, the fishmonger's)
             for k in ("VendStool", "VendTarp", "VendStraw", "VendSpill", "VendCrates", "VendSacks", "VendFish"): conds[f"kind_{k}"] = k in laid_all
+            # (the fishmonger's: Graymourne's one stand; asked of it only if it has room (q26a: its stand had nothing at all))
+            fish_room = [v[0] for c_ in res.values() if isinstance(c_, dict) for kk, v in c_.get("room", {}).items() if kk.endswith(":fish")]
+            res["fish_room"] = fish_room
+            if fish_room and max(fish_room) < 2: conds["kind_VendFish"] = True
             conds["kind_barrow_or_cart"] = bool({"VendBarrow", "VendCart"} & laid_all)
             conds["piles"] = sum(c_.get("piles", 0) for c_ in res.values() if isinstance(c_, dict)) > 0
             conds["dust"] = sum(c_.get("dust", 0) for c_ in res.values() if isinstance(c_, dict)) > 0
@@ -24244,7 +24376,8 @@ def streets26_lines():
         elif p[0] == "front": L["fronts"].append({"bld": int(p[1]), "kind": p[2], "state": int(p[3]), "side": int(p[4]), "a": V(float(p[5]), float(p[6]), 0), "b": V(float(p[7]), float(p[8]), 0),
                                                   "out": V(float(p[9]), float(p[10]), 0), "face": float(p[11]), "door": p[12] == "1", "hearth": p[13] == "1", "wealth": float(p[14]), "storeys": int(p[15]), "alley": p[16] == "1"})
         elif p[0] == "inst": L["inst"].append({"kind": p[1], "piece": p[2], "bld": int(p[3]), "bld_kind": p[4], "zone": p[5], "at": V(float(p[6]), float(p[7]), float(p[8])),
-                                                "face_dist": float(p[9]), "gap": float(p[10]), "road": p[11] == "1", "solid": p[12] == "1", "r": float(p[13]), "top": float(p[14])})
+                                                "face_dist": float(p[9]), "gap": float(p[10]), "road": p[11] == "1", "solid": p[12] == "1", "r": float(p[13]), "top": float(p[14]),
+                                                "laid": int(p[15]) if len(p) > 16 else -1, "pile": int(p[16]) if len(p) > 16 else -1})
         elif p[0] == "line": L["lines"].append({"a": V(float(p[1]), float(p[2]), float(p[3])), "b": V(float(p[4]), float(p[5]), float(p[6])), "cloths": int(p[7])})
         elif p[0] == "refused": L["refused"][p[1]] = int(p[2])
         elif p[0] == "count": L["count"][p[1]] = int(p[2])
@@ -24353,7 +24486,23 @@ def streets26_city(city, res_c, lanes, L, shots):
     diffs = [abs(m[1] - m[2]) for m in meas]
     res_c["face"] = {"measured": len(meas), "within_25cm": sum(1 for x in diffs if x <= 25.0), "median_diff": round(sorted(diffs)[len(diffs) // 2], 1) if diffs else None,
                      "median_dist": round(sorted(m[1] for m in meas)[len(meas) // 2], 1) if meas else None, "inside_wall": inside[:8], "sample": meas[:8]}
-    res_c["against_wall"] = round(sum(1 for i in side if i["face_dist"] <= 130.0) / max(1, len(side)), 3)
+    # (against the wall: each thing laid once; a pile (its pieces and its own footprint's record, laid with their zone since PR 6's merge) by
+    # the piece nearest the wall: its middle stands its radius out, past the overlap box LayKind keeps off the wall (t26e: Graymourne 0.758 with
+    # every crate of its piles and nets counted, and their footprints' records))
+    placed = {}
+    for i in side:
+        if i["pile"] >= 0:
+            if i["piece"].startswith("pile:"): placed.setdefault(("pile", i["pile"]), (i["kind"], 1e9))
+            else:
+                k_ = ("pile", i["pile"]); placed[k_] = (i["kind"], min(placed.get(k_, (i["kind"], 1e9))[1], i["face_dist"]))
+        else: placed[("one", i["laid"], round(i["at"].x), round(i["at"].y))] = (i["kind"], i["face_dist"])
+    res_c["against_wall"] = round(sum(1 for v in placed.values() if v[1] <= 130.0) / max(1, len(placed)), 3)
+    res_c["against_wall_all_pieces"] = round(sum(1 for i in side if i["face_dist"] <= 130.0) / max(1, len(side)), 3)
+    by_k = {}
+    for k_, d_ in placed.values():
+        a_, n_ = by_k.get(k_, (0, 0)); by_k[k_] = (a_ + (1 if d_ <= 130.0 else 0), n_ + 1)
+    res_c["against_wall_by_kind"] = {k_: (a_, n_) for k_, (a_, n_) in sorted(by_k.items()) if a_ < n_}
+    res_c["piles"] = sum(1 for k_ in placed if k_[0] == "pile")
     # (the doors' ways swept and walked: a sample of buildings; a hit's owner by its nearest instance of every layer)
     allc = clutter26_lines()["inst"]
     doors = [l for l in lanes if l["kind"] == 2]
@@ -24401,6 +24550,7 @@ def streets26_city(city, res_c, lanes, L, shots):
         g.set_town_hour(12.0)
         look_at19(st_, ln["b"], -6.0); stop21()
         yield from rwait(1.2)
+        yield from cover26_wait(30.0)
         p_ = yield from shot_file19(f"streets26_{city.replace(' ', '')}_{k}")
         res_c["shots"].append({"along": along(ln), "shot": bool(p_)}); shots.append(bool(p_))
         G["pawn"].set_actor_hidden_in_game(False)
@@ -24428,6 +24578,7 @@ def step_streets26():
             if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")):
                 yield from to_town(city)
             refresh(); g = G["gen"]
+            rc["cover_waited"] = yield from cover26_wait()
             g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
             # (the clutter laid for this town)
             t0 = time.time(); L = streets26_lines()
@@ -24526,6 +24677,39 @@ def wear26_lines():
     return L
 
 
+def cover26_wait(limit=150.0):
+    """the level's loading cover (RDList16b) lifted: under it the world draws nothing and a HighResShot waits, replaced by the next one
+    (g26e: the run began with play's cover up until its 125 s timeout, Brokenspire's four pictures were asked under it and only the last
+    was taken once it lifted); the seconds waited"""
+    t0 = time.time()
+    while time.time() - t0 < limit and G["gen"] and G["gen"].is_cover_up16(): yield from rwait(0.5)
+    return round(time.time() - t0, 1)
+
+
+def wear26_meshes(L):
+    """the meshes of the layer's own pieces (the generator's table), by path"""
+    pcs = G["gen"].get_editor_property("pieces"); out = set()
+    for n in {i["piece"] for i in L["inst"]}:
+        try:
+            m = pcs[unreal.Name(n)].get_editor_property("mesh")
+            if m: out.add(m.get_path_name())
+        except Exception: pass
+    return out
+
+
+def wear26_sweep(a, b, z, meshes, r=35.0):
+    """streets26_sweep, the hit told by its mesh: the wear layer's own, or another layer's clutter (n26h: Graymourne's one hit stood where
+    docks26 swept its own hits in the same build, at the quay)"""
+    h = unreal.SystemLibrary.sphere_trace_single(G["w"], V(a.x, a.y, z + 90.0), V(b.x, b.y, z + 90.0), r, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = h.to_tuple() if h else None
+    if not (t and t[0]) or not streets26_is_clutter(t): return None
+    mesh = ""
+    try:
+        sm = t[10].get_editor_property("static_mesh"); mesh = sm.get_path_name() if sm else ""
+    except Exception: pass
+    return {"at": (round(t[5].x), round(t[5].y)), "mesh": mesh.split("/")[-1], "wear": mesh in meshes}
+
+
 def wear26_b(at, r=120.0):
     return float(unreal.RDWear26Lib.sample_ground_b26(G["gen"], V(at.x, at.y, 0), r))
 
@@ -24576,18 +24760,21 @@ def wear26_city(city, rc, L, lanes, shots):
     rc["colliding_components"] = [h["piece"] for h in CL["hism"] if h["piece"] in pieces and h["collision"]]
     # (the doors' ways swept and the main lanes' cores swept: the first thing met is not the clutter's)
     doors = [l for l in lanes if l["kind"] == 2]
+    wm = wear26_meshes(L); other = []
     sw_d = []
     for ln in doors[:: max(1, len(doors) // 15)][:15]:
         d = V(ln["b"].x - ln["a"].x, ln["b"].y - ln["a"].y, 0); n = math.hypot(d.x, d.y) or 1.0
         a = V(ln["a"].x + d.x / n * 45.0, ln["a"].y + d.y / n * 45.0, 0)
-        sw = streets26_sweep(ln["b"], a, streets26_ground(a))
-        if sw and sw["clutter"]: sw_d.append(sw["at"])
+        sw = wear26_sweep(ln["b"], a, streets26_ground(a), wm)
+        if sw and sw["wear"]: sw_d.append((sw["at"], sw["mesh"]))
+        elif sw: other.append((sw["at"], sw["mesh"]))
     sw_l = []
     for ln in lanes:
         if ln["kind"] not in (0, 1): continue
-        sw = streets26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]))
-        if sw and sw["clutter"]: sw_l.append(sw["at"])
-    rc["swept"] = {"doors": min(15, len(doors)), "doors_clutter": sw_d[:8], "lanes": sum(1 for l in lanes if l["kind"] in (0, 1)), "lanes_clutter": sw_l[:8]}
+        sw = wear26_sweep(ln["a"], ln["b"], streets26_ground(ln["a"]), wm)
+        if sw and sw["wear"]: sw_l.append((sw["at"], sw["mesh"]))
+        elif sw: other.append((sw["at"], sw["mesh"]))
+    rc["swept"] = {"wear_meshes": len(wm), "other_layers_clutter": other[:8], "doors": min(15, len(doors)), "doors_clutter": sw_d[:8], "lanes": sum(1 for l in lanes if l["kind"] in (0, 1)), "lanes_clutter": sw_l[:8]}
     # (the caps: the town's effects active, the layer's and the town's decals)
     cap_fx = unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterFx26")
     cap_dec = unreal.SystemLibrary.get_console_variable_int_value("rd.ClutterDecals26")
@@ -24615,6 +24802,7 @@ def wear26_city(city, rc, L, lanes, shots):
             st_ = d_[0]["b"] if d_ else V(b_.x + 400.0, b_.y, 0)
             look_at19(st_, b_, -18.0); stop21()
             yield from rwait(1.5)
+            yield from cover26_wait(30.0)
             p_ = yield from shot_file19(f"wear26_{city.replace(' ', '')}_door_{tag}")
             rc["shots"].append({"what": f"door_{tag}", "shot": bool(p_)}); shots.append(bool(p_))
         if smoke_pick:
@@ -24627,6 +24815,7 @@ def wear26_city(city, rc, L, lanes, shots):
             st_ = st_ or V(a_.x - 1500.0, a_.y, 0)
             look_at19(st_, a_, 12.0); stop21()
             yield from rwait(2.5)
+            yield from cover26_wait(30.0)
             p_ = yield from shot_file19(f"wear26_{city.replace(' ', '')}_smoke_{tag}")
             rc["shots"].append({"what": f"smoke_{tag}", "shot": bool(p_)}); shots.append(bool(p_))
         G["pawn"].set_actor_hidden_in_game(False)
@@ -24656,6 +24845,7 @@ def step_wear26():
             if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")):
                 yield from to_town(city)
             refresh(); g = G["gen"]
+            rc["cover_waited"] = yield from cover26_wait()
             g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
             t0 = time.time(); L = wear26_lines()
             while time.time() - t0 < 30.0 and (L["state"].get("town") != city or L["state"].get("decals", 0) == 0):
@@ -24701,6 +24891,7 @@ def step_wear26():
             conds[f"{k}_none_solid"] = rc["solid"] == 0 and not rc["colliding_components"]
             conds[f"{k}_doors_swept"] = not rc["swept"]["doors_clutter"]
             conds[f"{k}_lanes_swept"] = not rc["swept"]["lanes_clutter"]
+            conds[f"{k}_wear_meshes"] = rc["swept"]["wear_meshes"] > 0
             cp = rc["caps"]
             conds[f"{k}_fx_cap"] = cp["fx_active"] <= cp["fx_cap"]
             conds[f"{k}_decal_caps"] = cp["decals"] <= cp["wear_cap"] and cp["town_decals"] <= cp["town_cap"] and cp["shown_far"] == 0

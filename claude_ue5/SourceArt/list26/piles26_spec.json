@@ -1,0 +1,2092 @@
+{
+ "_doc": "975 piles: the Chaos piles' drops (pieces in the pile's frame, rot pitch, yaw, roll); 884 piles26 settles them into piles26.json",
+ "max_sec": 25,
+ "designs": [
+  {
+   "id": "crates_a",
+   "kind": "WallCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      -92.5,
+      1.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -1.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA2",
+     "at": [
+      73.2,
+      1.3,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      5.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      -2.0,
+      -3.3,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      4.4,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crates_b",
+   "kind": "WallCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      -183.4,
+      1.5,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      7.2,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      -2.1,
+      3.3,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      6.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      183.7,
+      3.2,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      5.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      -27.4,
+      2.2,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      -3.4,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      93.1,
+      -1.8,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crates_c",
+   "kind": "WallCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      -82.2,
+      -0.7,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      3.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA2",
+     "at": [
+      -70.4,
+      -3.6,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -1.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      91.3,
+      -0.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -6.9,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      87.8,
+      1.0,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      5.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA2",
+     "at": [
+      -144.1,
+      -2.5,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      -6.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      -2.3,
+      -4.0,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      -7.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      55.9,
+      -1.5,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      -2.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crates_d",
+   "kind": "WallCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      -16.5,
+      37.0,
+      1.1
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      -22.3,
+      20.4,
+      70.5
+     ],
+     "rot": [
+      -10.4,
+      72.8,
+      9.4
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      3.7,
+      -42.6,
+      131.0
+     ],
+     "rot": [
+      11.6,
+      216.3,
+      -11.3
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      83.3,
+      108.6,
+      241.0
+     ],
+     "rot": [
+      -24.7,
+      62.5,
+      19.2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crates_e",
+   "kind": "WallCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Cargo",
+     "at": [
+      -161.8,
+      2.7,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -5.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      1.5,
+      0.6,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      6.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Cargo",
+     "at": [
+      160.7,
+      3.5,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -6.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      -93.7,
+      -1.0,
+      111.0
+     ],
+     "rot": [
+      0.0,
+      -7.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crates_f",
+   "kind": "WallCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      8.8,
+      46.9,
+      -3.7
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      -58.3,
+      53.4,
+      87.0
+     ],
+     "rot": [
+      5.0,
+      28.4,
+      22.7
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      3.7,
+      -42.6,
+      131.0
+     ],
+     "rot": [
+      12.2,
+      60.3,
+      -14.5
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateA",
+     "at": [
+      83.3,
+      108.6,
+      241.0
+     ],
+     "rot": [
+      3.6,
+      162.2,
+      21.4
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      -59.6,
+      -10.5,
+      252.0
+     ],
+     "rot": [
+      19.7,
+      79.5,
+      -19.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrateB",
+     "at": [
+      57.1,
+      -36.3,
+      312.5
+     ],
+     "rot": [
+      14.0,
+      120.3,
+      10.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barrels_a",
+   "kind": "WallBarrels",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      131.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel2",
+     "at": [
+      73.1,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      123.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      -74.1,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      28.2,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barrels_b",
+   "kind": "WallBarrels",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      134.9,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel2",
+     "at": [
+      73.1,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      305.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.ClothBarrel",
+     "at": [
+      0.0,
+      126.4,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      346.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      -74.1,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      158.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel2",
+     "at": [
+      -0.0,
+      -73.1,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      148.1,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barrels_c",
+   "kind": "WallBarrels",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      60.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel2",
+     "at": [
+      73.1,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      124.4,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      -74.1,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      18.4,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel2",
+     "at": [
+      111.4,
+      0.0,
+      42.8
+     ],
+     "rot": [
+      0.0,
+      255.3,
+      90.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barrels_d",
+   "kind": "WallBarrels",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      -72.3,
+      3.0,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -3.4,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      0.3,
+      3.5,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -2.6,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      73.9,
+      3.3,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -0.9,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      -34.1,
+      2.2,
+      111.0
+     ],
+     "rot": [
+      0.0,
+      -6.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      38.9,
+      2.3,
+      111.0
+     ],
+     "rot": [
+      0.0,
+      -5.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Barrel",
+     "at": [
+      1.4,
+      -1.2,
+      214.0
+     ],
+     "rot": [
+      0.0,
+      -3.5,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sacks_a",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      15.9,
+      297.4,
+      0.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -36.1,
+      33.1,
+      59.5
+     ],
+     "rot": [
+      0.1,
+      65.3,
+      -7.6
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      6.1,
+      -69.1,
+      109.0
+     ],
+     "rot": [
+      -8.6,
+      140.5,
+      -4.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      51.7,
+      67.4,
+      158.5
+     ],
+     "rot": [
+      18.7,
+      165.3,
+      -4.2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sacks_b",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      24.1,
+      37.4,
+      9.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -36.1,
+      33.1,
+      59.5
+     ],
+     "rot": [
+      3.5,
+      298.3,
+      -16.5
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      4.0,
+      -45.1,
+      131.0
+     ],
+     "rot": [
+      -4.5,
+      255.0,
+      -21.4
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      51.7,
+      67.4,
+      158.5
+     ],
+     "rot": [
+      14.1,
+      171.0,
+      -1.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      -63.1,
+      -11.2,
+      252.0
+     ],
+     "rot": [
+      -21.6,
+      155.7,
+      22.1
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      60.4,
+      -38.4,
+      312.5
+     ],
+     "rot": [
+      16.3,
+      211.8,
+      -12.1
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -31.2,
+      115.9,
+      307.0
+     ],
+     "rot": [
+      20.8,
+      69.4,
+      -23.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sacks_c",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      15.7,
+      21.2,
+      0.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -36.1,
+      33.1,
+      59.5
+     ],
+     "rot": [
+      10.9,
+      299.1,
+      21.4
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      6.1,
+      -69.1,
+      109.0
+     ],
+     "rot": [
+      22.0,
+      315.8,
+      -21.1
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      51.7,
+      67.4,
+      158.5
+     ],
+     "rot": [
+      12.0,
+      287.0,
+      -22.6
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -96.5,
+      -17.1,
+      208.0
+     ],
+     "rot": [
+      24.0,
+      34.0,
+      -12.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      92.5,
+      -58.8,
+      257.5
+     ],
+     "rot": [
+      24.7,
+      104.5,
+      20.7
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -31.2,
+      115.9,
+      307.0
+     ],
+     "rot": [
+      18.3,
+      32.1,
+      24.5
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -59.8,
+      -115.1,
+      356.5
+     ],
+     "rot": [
+      20.6,
+      346.2,
+      10.8
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      130.2,
+      47.6,
+      406.0
+     ],
+     "rot": [
+      -16.3,
+      170.9,
+      -18.9
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -135.9,
+      56.1,
+      455.5
+     ],
+     "rot": [
+      4.7,
+      212.6,
+      22.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sacks_d",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      -59.7,
+      2.7,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      5.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -1.2,
+      -0.3,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      60.2,
+      -1.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      3.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack2",
+     "at": [
+      -56.6,
+      -3.0,
+      71.0
+     ],
+     "rot": [
+      0.0,
+      2.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Sack",
+     "at": [
+      28.9,
+      2.1,
+      71.0
+     ],
+     "rot": [
+      0.0,
+      -5.2,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baskets_a",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Basket",
+     "at": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      3.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket",
+     "at": [
+      56.9,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      174.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Basket",
+     "at": [
+      -63.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      217.1,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baskets_b",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Basket",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      12.5,
+      242.9,
+      -8.6
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Basket",
+     "at": [
+      -19.1,
+      17.5,
+      19.6
+     ],
+     "rot": [
+      19.5,
+      262.9,
+      4.3
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket2",
+     "at": [
+      4.6,
+      -52.8,
+      28.1
+     ],
+     "rot": [
+      -18.7,
+      36.5,
+      1.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket",
+     "at": [
+      30.8,
+      40.1,
+      142.0
+     ],
+     "rot": [
+      -8.9,
+      117.3,
+      -22.9
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket",
+     "at": [
+      -57.5,
+      -10.2,
+      186.0
+     ],
+     "rot": [
+      24.5,
+      137.5,
+      6.9
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket",
+     "at": [
+      55.1,
+      -35.0,
+      230.0
+     ],
+     "rot": [
+      4.2,
+      137.6,
+      -0.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baskets_c",
+   "kind": "StallSacks",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.Basket",
+     "at": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      224.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket2",
+     "at": [
+      78.8,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      79.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.Basket",
+     "at": [
+      -63.0,
+      0.0,
+      4.0
+     ],
+     "rot": [
+      0.0,
+      155.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.CrabBasket2",
+     "at": [
+      120.0,
+      0.0,
+      45.5
+     ],
+     "rot": [
+      0.0,
+      14.0,
+      90.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logs_a",
+   "kind": "WallLogs",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.LogA",
+     "at": [
+      -24.8,
+      -3.8,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -2.2,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      -2.6,
+      -3.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -1.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogA",
+     "at": [
+      21.6,
+      2.1,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -2.6,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      -6.9,
+      -1.7,
+      37.8
+     ],
+     "rot": [
+      0.0,
+      2.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogA",
+     "at": [
+      10.0,
+      -1.9,
+      37.8
+     ],
+     "rot": [
+      0.0,
+      2.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      -1.2,
+      -1.5,
+      67.5
+     ],
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logs_b",
+   "kind": "WallLogs",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      -25.1,
+      0.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -1.9,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -5.6,
+      1.7,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      3.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      8.7,
+      2.8,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -1.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      18.7,
+      -2.0,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -0.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      -16.5,
+      0.1,
+      33.7
+     ],
+     "rot": [
+      0.0,
+      0.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      2.1,
+      2.7,
+      33.7
+     ],
+     "rot": [
+      0.0,
+      -0.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      19.2,
+      -2.4,
+      33.7
+     ],
+     "rot": [
+      0.0,
+      1.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -7.5,
+      -2.9,
+      59.4
+     ],
+     "rot": [
+      0.0,
+      -1.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      9.0,
+      -2.8,
+      59.4
+     ],
+     "rot": [
+      0.0,
+      -2.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -0.1,
+      3.5,
+      85.1
+     ],
+     "rot": [
+      0.0,
+      -1.7,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logs_c",
+   "kind": "WallLogs",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.LogA",
+     "at": [
+      -11.7,
+      1.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      1.9,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      8.9,
+      -0.6,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -0.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogA",
+     "at": [
+      0.8,
+      -3.1,
+      37.8
+     ],
+     "rot": [
+      0.0,
+      -1.3,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logs_d",
+   "kind": "WallLogs",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      -8.6,
+      343.3,
+      11.4
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -18.2,
+      16.7,
+      24.7
+     ],
+     "rot": [
+      2.3,
+      353.8,
+      -4.5
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      3.1,
+      -34.8,
+      39.4
+     ],
+     "rot": [
+      -10.3,
+      272.6,
+      8.6
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogB",
+     "at": [
+      30.3,
+      39.6,
+      68.4
+     ],
+     "rot": [
+      13.2,
+      290.6,
+      10.8
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -48.7,
+      -8.6,
+      68.8
+     ],
+     "rot": [
+      -7.9,
+      54.6,
+      -17.8
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogA",
+     "at": [
+      66.9,
+      -42.5,
+      129.8
+     ],
+     "rot": [
+      -17.4,
+      218.5,
+      17.6
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -15.7,
+      58.4,
+      98.2
+     ],
+     "rot": [
+      -7.4,
+      52.6,
+      23.1
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.LogC",
+     "at": [
+      -30.1,
+      -58.0,
+      112.9
+     ],
+     "rot": [
+      9.4,
+      317.9,
+      -11.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nets_a",
+   "kind": "DockNets",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      4.2,
+      30.6,
+      22.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle",
+     "at": [
+      -67.9,
+      62.2,
+      37.5
+     ],
+     "rot": [
+      -14.3,
+      296.9,
+      -21.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle",
+     "at": [
+      11.4,
+      -129.8,
+      65.0
+     ],
+     "rot": [
+      13.5,
+      103.2,
+      8.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nets_b",
+   "kind": "DockNets",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      20.6,
+      49.3,
+      -13.5
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.BigNet",
+     "at": [
+      -70.6,
+      64.7,
+      353.5
+     ],
+     "rot": [
+      18.4,
+      247.4,
+      2.4
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle2",
+     "at": [
+      7.8,
+      -88.4,
+      58.4
+     ],
+     "rot": [
+      14.0,
+      235.2,
+      -0.7
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      95.7,
+      124.8,
+      807.1
+     ],
+     "rot": [
+      7.7,
+      179.4,
+      -10.2
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle2",
+     "at": [
+      -123.5,
+      -21.8,
+      106.8
+     ],
+     "rot": [
+      -18.1,
+      331.9,
+      -19.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fish_a",
+   "kind": "DockCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      -139.6,
+      3.9,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -3.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox2",
+     "at": [
+      -57.3,
+      3.6,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -1.3,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      1.9,
+      0.2,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -2.6,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox2",
+     "at": [
+      59.8,
+      -1.5,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -7.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      142.3,
+      -2.9,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      5.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox2",
+     "at": [
+      -87.2,
+      1.6,
+      51.0
+     ],
+     "rot": [
+      0.0,
+      -4.6,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      -34.3,
+      0.9,
+      51.0
+     ],
+     "rot": [
+      0.0,
+      5.4,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox2",
+     "at": [
+      26.4,
+      -1.3,
+      51.0
+     ],
+     "rot": [
+      0.0,
+      7.5,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      108.0,
+      -3.2,
+      51.0
+     ],
+     "rot": [
+      0.0,
+      -2.1,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox2",
+     "at": [
+      -57.3,
+      3.6,
+      94.0
+     ],
+     "rot": [
+      0.0,
+      -1.2,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      -1.0,
+      0.3,
+      94.0
+     ],
+     "rot": [
+      0.0,
+      -5.7,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox2",
+     "at": [
+      58.3,
+      1.9,
+      94.0
+     ],
+     "rot": [
+      0.0,
+      -6.4,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dk_whcrates",
+   "kind": "DkCrates",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.WhCrateA",
+     "at": [
+      -75.0,
+      2.7,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      6.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.WhCrateB",
+     "at": [
+      -2.5,
+      -1.4,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      5.6,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.WhCrateA",
+     "at": [
+      74.0,
+      2.3,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      7.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.WhCrateB",
+     "at": [
+      -44.1,
+      -3.2,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      3.0,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.WhCrateA",
+     "at": [
+      38.7,
+      -2.0,
+      86.0
+     ],
+     "rot": [
+      0.0,
+      -4.7,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dk_ice",
+   "kind": "DkFish",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.IceBox",
+     "at": [
+      -175.6,
+      3.2,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      4.4,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      -1.4,
+      -0.3,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      0.8,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.IceBox",
+     "at": [
+      177.7,
+      -2.9,
+      8.0
+     ],
+     "rot": [
+      0.0,
+      -0.2,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      -35.0,
+      -2.7,
+      71.0
+     ],
+     "rot": [
+      0.0,
+      7.9,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.IceBox",
+     "at": [
+      87.7,
+      -3.7,
+      71.0
+     ],
+     "rot": [
+      0.0,
+      -7.6,
+      0.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      -0.7,
+      0.9,
+      134.0
+     ],
+     "rot": [
+      0.0,
+      3.1,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dk_ropes",
+   "kind": "DkRopes",
+   "pieces": [
+    {
+     "piece": "Town.Clutter26.RopeBundle",
+     "at": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "rot": [
+      19.3,
+      350.0,
+      14.5
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle2",
+     "at": [
+      -46.2,
+      42.4,
+      34.2
+     ],
+     "rot": [
+      15.8,
+      324.5,
+      -10.0
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle2",
+     "at": [
+      7.8,
+      -88.4,
+      58.4
+     ],
+     "rot": [
+      -21.8,
+      88.1,
+      -0.8
+     ]
+    },
+    {
+     "piece": "Town.Clutter26.RopeBundle",
+     "at": [
+      97.1,
+      126.6,
+      92.5
+     ],
+     "rot": [
+      -18.2,
+      343.3,
+      -5.2
+     ]
+    }
+   ]
+  }
+ ]
+}

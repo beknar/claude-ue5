@@ -287,7 +287,7 @@ public:
 	/** one instance of a piece (its Adjust applied) with its data; its record; -1 refused (no piece, a bad transform) */
 	int32 LayInstance(FName Piece, const FTransform& Xf, const FVector4f& Data, const FRDClutterLaid26& Rec);
 	/** a settled pile (ClutterPiles26) at a transform on the ground; its pieces' count (0: no design) */
-	int32 LayPile(FName Design, const FTransform& At, const FVector4f& Data, FName Kind = NAME_None);
+	int32 LayPile(FName Design, const FTransform& At, const FVector4f& Data, FName Kind = NAME_None, ERDClutterZone26 Zone = ERDClutterZone26::Ground);          // (Zone: its point's, on every record it writes: the rules' recheck reads it (a dock's pile on a pier))
 	/** a decal (ClutterDecals26) at a point, projected against Normal (the ground's up, a wall's out), Size cm across, turned Yaw about its normal */
 	int32 AddDecal(FName Decal, const FVector& At, const FVector& Normal, float Size, float Yaw = 0.f);
 	/** mud and wetness painted into the town ground's B channel round a point (max with what is there, a soft edge) */
@@ -310,6 +310,7 @@ public:
 	TWeakObjectPtr<UMaterialInterface> GroundMatWas;
 	int32 Refused = 0, Candidates = 0;
 	TMap<FName, int32> RefusedWhy;
+	TMap<FString, int32> RefusedByKind;          // ("<kind>|<why>": a kind that laid nothing says why, Lines' refusedk)
 	/** a run of a kind (tests): its back-end, the candidates, kept by the density, after pruning, laid; its time (ms; PCG: from asked to laid),
 	 *  the frames it spanned and the longest of them (ms), why a PCG run fell back to C++ */
 	struct FRun { FName Kind; uint8 Backend = 0; int32 Points = 0, Kept = 0, Pruned = 0, Laid = 0, Frames = 0; double Ms = 0.0, MaxFrameMs = 0.0; FString Fallback; };
@@ -350,7 +351,8 @@ private:
 };
 
 /** Chaos piles (975 piles' designs in SourceArt/list26/piles26_spec.json): each design's pieces dropped with physics on a floor 2.5 km over
- *  her in the play world, 20 m apart, until no piece has moved 0.5 cm or turned 0.5 degrees in a second (or max_sec), then their settled
+ *  her in the play world, 20 m apart, each design until none of its pieces moved 0.5 cm or turned 0.5 degrees in a second (then its bodies
+ *  stop where they lie) or max_sec, then their settled
  *  places written to piles26.json with the last second's largest move and turn */
 UCLASS()
 class CLAUDE_UE5_API ARDPileSettle26 : public AActor
@@ -363,14 +365,15 @@ public:
 	FString StateLine() const;
 	struct FPiece { FName Piece; TObjectPtr<UStaticMeshComponent> Mesh = nullptr; TObjectPtr<class UPrimitiveComponent> Body = nullptr; FTransform Adjust;
 		FVector PrevAt = FVector::ZeroVector; FQuat PrevQ = FQuat::Identity; float Moved = 0.f, Turned = 0.f; };          // (its move and turn over the last window)
-	struct FDesign { FName Id; FName Kind; FVector Origin = FVector::ZeroVector; TArray<FPiece> Pieces; TObjectPtr<UStaticMeshComponent> Floor = nullptr; float Moved = 0.f, Turned = 0.f; };
+	struct FDesign { FName Id; FName Kind; FVector Origin = FVector::ZeroVector; TArray<FPiece> Pieces; TObjectPtr<UStaticMeshComponent> Floor = nullptr; float Moved = 0.f, Turned = 0.f;
+		bool bFrozen = false; double FrozenAt = -1.0; };          // (still: its bodies stopped where they lay, Moved / Turned that second's)
 	TArray<FDesign> Designs;
 	TWeakObjectPtr<ARDDungeonGenerator> Gen;
 	FString Out;
 	double T0 = 0.0, QuietSince = -1.0;
 	/** the stillness measured: every piece's move (cm) and turn (degrees) over the last 1 s of game time, the largest of them; settled when
 	 *  both stay under StillCm / StillDeg; the bodies' damping raised from DampFrom s on (Chaos lets a round body roll on for ever) */
-	double WinT0 = -1.0, GT0 = -1.0; int32 Windows = 0;
+	double WinT0 = -1.0, GT0 = -1.0; int32 Windows = 0, DampStage = 0;
 	float MaxMoved = -1.f, MaxTurned = -1.f, StillCm = 0.5f, StillDeg = 0.5f, DampFrom = 3.f;
 	UPROPERTY(Transient) TObjectPtr<UPhysicalMaterial> Grip = nullptr;          // (friction 1, no bounce: the floor's, the rim's and the pieces')
 	int32 State = 0;          // 0 idle, 1 settling, 2 written, 3 failed

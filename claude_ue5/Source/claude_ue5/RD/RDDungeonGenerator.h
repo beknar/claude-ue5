@@ -6035,19 +6035,6 @@ public:
 	float Tick25iT = 0.f;
 	void EndPlay25i();
 
-	// ---- the list of 2026-12-09, PR 3 (RDList26c.cpp): no torchlight through the thatch
-	/** rd.TorchShadow26's value rd.TownLod's lights were gathered with (gathered again when it changes) */
-	int32 TownLodTorch26 = -1;
-	/** tests: the lights and flames inside building Bld (its rectangle grown by 1 m) shown (Mode 1) or hidden (0) whoever is in it, or as
-	 *  the lit rule has them (-1) */
-	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") void SetThatchLit26(int32 Bld, int32 Mode);
-	/** tests: "<bld>|<mode>|<components forced>|<shown>" */
-	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchLit26() const;
-	void ThatchForce26();
-	int32 ThatchBld26 = -1, ThatchMode26 = -1;
-	TArray<TWeakObjectPtr<USceneComponent>> ThatchComps26;
-	TWeakObjectPtr<class ARDSection> ThatchFor26;
-
 	// ---- the list of 2026-12-09, PR 5 (RDClutter26.cpp; docs/improvements26_plan.md): the clutter's foundations
 	/** the rule table (975 level from SourceArt/list26/clutter26.json): the kinds both back-ends lay, the settled piles, the decals, the effects */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List26") TArray<FRDClutterKind26> ClutterKinds26;
@@ -6086,8 +6073,23 @@ public:
 	 *  <flat>|<behind|beside>|<sx>|<sy>|<sz>|<0 a piece, 1 a pile's record, 2 a pile's piece>", "vmark|<stand>|<kind>|<what>|<x>|<y>|<z>",
 	 *  "vway|<stand>|<x,y,z;...>" (a shopper's way the layer kept clear), "vwhy|<why>|<n>" (its own refusals) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetVendors26Lines() const;
+
+
+
+	// ---- the list of 2026-12-09, PR 3 (RDList26c.cpp): no torchlight through the thatch
+	/** rd.TorchShadow26's value rd.TownLod's lights were gathered with (gathered again when it changes) */
+	int32 TownLodTorch26 = -1;
+	/** tests: the lights and flames inside building Bld (its rectangle grown by 1 m) shown (Mode 1) or hidden (0) whoever is in it, or as
+	 *  the lit rule has them (-1) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") void SetThatchLit26(int32 Bld, int32 Mode);
+	/** tests: "<bld>|<mode>|<components forced>|<shown>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchLit26() const;
+	void ThatchForce26();
+	int32 ThatchBld26 = -1, ThatchMode26 = -1;
+	TArray<TWeakObjectPtr<USceneComponent>> ThatchComps26;
+	TWeakObjectPtr<class ARDSection> ThatchFor26;
 	/** round i26a: the thatch's own sparkle. rd.Thatch26 swaps House Forge's MI_Thatch for 974 thatch's MI_Thatch26 on the town's meshes
-	 *  (1) or puts it back (0); applied from TickTownLights, again every 2 s while the section's meshes change */
+	 *  (1) or puts it back (0, the default); applied from TickTownLights, again every 2 s while the section's meshes change */
 	void ThatchMat26(class ARDSection* S);
 	/** tests: "<rd.Thatch26>|<both materials found>|<components changed by the last pass>|<slots on MI_Thatch>|<slots on MI_Thatch26>|
 	 *  <slots on a dynamic instance of either>" */
@@ -6097,6 +6099,7 @@ public:
 	TWeakObjectPtr<class ARDSection> ThatchMatFor26;
 	int32 ThatchMatMode26 = -1, ThatchMatComps26 = -1;
 	double ThatchMatNext26 = 0.0;
+	bool bThatchTried26 = false;
 	FString ThatchMatState26;
 };
 

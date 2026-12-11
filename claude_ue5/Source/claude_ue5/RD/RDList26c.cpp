@@ -11,8 +11,9 @@
 //   - rd.TorchShadow26 (1): the town torches' lights cast shadows, by rd.TownLod's near rule (within 18 m of the camera, 20 m to let go;
 //     RDList16d.cpp); MegaLights draws them by its rays. 0: none, as before.
 //   - rd.TorchFlicker26 (0): a diagnosis: 1 holds the town torches' flicker (each at its base intensity).
-//   - rd.Thatch26 (1): round i26a found the thatch's own sparkle (0.0029 to 0.0033 with no torch lit, 0.0093 with TSR off) beside the
-//     torch's (0.0004 to 0.0008): the town's meshes take 974 thatch's MI_Thatch26 for House Forge's MI_Thatch; 0 puts it back.
+//   - rd.Thatch26 (0): round i26a found the thatch's own sparkle (0.0029 to 0.0033 with no torch lit, 0.0093 with TSR off) beside the
+//     torch's (0.0004 to 0.0008): 1 gives the town's meshes 974 thatch's MI_Thatch26 for House Forge's MI_Thatch. A candidate kept behind
+//     its switch until 884 thatch26 shows it cuts the sparkle.
 //   - rd.TorchMega26 (1): how a torch casting its shadow is drawn (round g26f's sparkle): 0 MegaLights' own shadow, as before, 1 out of
 //     MegaLights (the renderer's own light and shadow map), 2 MegaLights with virtual shadow maps; applied where rd.TownLod turns the
 //     torches' shadows on and off. A torch casting none stays in MegaLights.
@@ -41,10 +42,10 @@ namespace
 		TEXT("A diagnosis: the town torches' flicker held, each at its base intensity (1), or flickering as before (0)"));
 	TAutoConsoleVariable<int32> CVarRDTorchMega26(TEXT("rd.TorchMega26"), 1,
 		TEXT("A town torch casting its shadow: through MegaLights with its default (ray-traced) shadows, as before (0); kept out of MegaLights, the renderer's own light and shadow map (1); through MegaLights with virtual shadow maps (2). A torch casting none stays in MegaLights"));
-	TAutoConsoleVariable<int32> CVarRDThatch26(TEXT("rd.Thatch26"), 1,
-		TEXT("The town's thatch in 974 thatch's MI_Thatch26 (its roughness raised where its normal's mips vary, its normal's mips plain and flattened, opaque) (1), or House Forge's MI_Thatch as before (0)"));
+	TAutoConsoleVariable<int32> CVarRDThatch26(TEXT("rd.Thatch26"), 0,
+		TEXT("A candidate, not shown to help: the town's thatch in 974 thatch's MI_Thatch26 (its roughness raised where its normal's mips vary, its maps' mips plain) (1), or House Forge's MI_Thatch as before (0)"));
 	const TCHAR* RDL26cThatchOld = TEXT("/Game/HouseForge_01/Materials/Primitive/MI_Thatch.MI_Thatch");
-	const TCHAR* RDL26cThatchNew = TEXT("/Game/RandomDungeon/List26/MI_Thatch26.MI_Thatch26");
+	const TCHAR* RDL26cThatchNew = TEXT("/Game/RandomDungeon/Thatch26/MI_Thatch26.MI_Thatch26");          // (974 thatch's folder: round n26e looked in List26 and found nothing)
 	const FName RDL26cTorchTag(TEXT("RDTorch26"));
 	const FName RDL26cFlickerTag(TEXT("RDFlicker"));
 	const FName RDL26cForgeTag(TEXT("RDForge23"));
@@ -366,8 +367,14 @@ void ARDDungeonGenerator::ThatchMat26(ARDSection* S)
 	const double Now = FPlatformTime::Seconds();
 	if (ThatchMatFor26.Get() == S && ThatchMatMode26 == Want && Now < ThatchMatNext26) return;
 	ThatchMatNext26 = Now + 2.0;
-	if (!ThatchOld26) ThatchOld26 = LoadObject<UMaterialInterface>(nullptr, RDL26cThatchOld);
-	if (!ThatchNew26) ThatchNew26 = LoadObject<UMaterialInterface>(nullptr, RDL26cThatchNew);
+	// (each looked for once a session: round n26e's search for a missing instance every 2 s was the only difference between its "mat1"
+	// readings and its "mat0" ones, and they sparkled 1.4 to 2.1 times as much)
+	if (!bThatchTried26)
+	{
+		bThatchTried26 = true;
+		ThatchOld26 = LoadObject<UMaterialInterface>(nullptr, RDL26cThatchOld);
+		ThatchNew26 = LoadObject<UMaterialInterface>(nullptr, RDL26cThatchNew);
+	}
 	TInlineComponentArray<UStaticMeshComponent*> Ms(S);
 	// (the same section, the same switch and as many meshes as the last pass: nothing new to change)
 	if (ThatchMatFor26.Get() == S && ThatchMatMode26 == Want && ThatchMatComps26 == Ms.Num()) return;

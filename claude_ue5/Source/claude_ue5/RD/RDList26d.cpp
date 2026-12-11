@@ -10,6 +10,8 @@
 #include "RD/RDTown.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSingleNodeInstance.h"
+#include "SkeletalMeshComponentBudgeted.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -52,7 +54,11 @@ namespace
 		uint8 Kind = RDL26dKCrowd;
 		TArray<FVector> Prev;
 		double WinT0 = -1.0; FVector WinAt = FVector::ZeroVector;
-		int32 WinFrames = 0, WinDrawn = 0, WinHeld = 0, WinOwn = 0; float WinBones = 0.f; double PrevT = 0.0;
+		int32 WinFrames = 0, WinDrawn = 0, WinHeld = 0, WinOwn = 0, WinStopped = 0; float WinBones = 0.f; double PrevT = 0.0;
+		/** (q26b: its clip's time last frame and how far it advanced in the window, in seconds of the clip) */
+		float PrevClipT = -1.f, WinClipAdv = 0.f;
+		/** (t26: the frames its tick function was on when read) */
+		int32 WinTickOn = 0;
 		bool bSeen = false;
 	};
 	struct FRDL26dTally { TSet<FString> Bodies; int32 Windows = 0, Moving = 0, FarMoving = 0, Glides = 0, Held = 0; };
@@ -92,19 +98,39 @@ namespace
 		return Most;
 	}
 
+	/** the budgeted skeletal meshes among a component's tick prerequisites */
+	int32 RDL26dBudgetedPrereqs(const USkeletalMeshComponent* C)
+	{
+		if (!C) return -1;
+		int32 N = 0;
+		for (const FTickPrerequisite& P : const_cast<USkeletalMeshComponent*>(C)->PrimaryComponentTick.GetPrerequisites())
+			if (Cast<USkeletalMeshComponentBudgeted>(P.PrerequisiteObject.Get())) ++N;
+		return N;
+	}
+
 	/** one body's frame: its window closed once a second of game time has passed */
 	void RDL26dFrame(const FString& Key, uint8 Kind, USkeletalMeshComponent* C, const FVector& At, bool bDrawn, bool bHeld, float Dist, double Now,
 		const FRDCrowdMember24* M)
 	{
 		FRDL26dBody& B = GRDL26dBodies.FindOrAdd(Key);
 		B.bSeen = true;
-		if (B.C.Get() != C || B.Kind != Kind) { B.C = C; B.Kind = Kind; B.Prev.Reset(); B.WinT0 = -1.0; }
+		if (B.C.Get() != C || B.Kind != Kind) { B.C = C; B.Kind = Kind; B.Prev.Reset(); B.WinT0 = -1.0; B.PrevClipT = -1.f; }
 		const float Bones = Kind == RDL26dKInst ? 0.f : RDL26dBoneMove(B, C);
-		if (B.WinT0 < 0.0) { B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = 0; B.WinBones = 0.f; B.PrevT = Now; return; }
+		if (B.WinT0 < 0.0) { B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = B.WinStopped = B.WinTickOn = 0; B.WinBones = B.WinClipAdv = 0.f; B.PrevT = Now; return; }
 		++B.WinFrames; if (bDrawn) ++B.WinDrawn; if (bHeld) ++B.WinHeld;
 		// (g26g: the body's own mesh drawn, apart from its parts: the allocator and the pose's tick ask that alone)
 		if (C && C->IsVisible() && C->GetLastRenderTimeOnScreen() >= (float)Now - FMath::Max(0.1f, (float)(Now - B.PrevT) * 3.5f)) ++B.WinOwn;
 		B.PrevT = Now;
+		// (q26b: Heaven's and Brokenspire's last gliders played their walk at rate 1, ticked every frame by the budget, drawn, and no bone
+		// moved: the clip's own time is read, so a run tells a clip that stood still from a pose that was not refreshed)
+		if (UAnimSingleNodeInstance* Si = C ? C->GetSingleNodeInstance() : nullptr)
+		{
+			const float Ct = Si->GetCurrentTime(), Len = Si->GetLength();
+			if (B.PrevClipT >= 0.f) { float Dc = Ct - B.PrevClipT; if (Dc < 0.f && Len > 0.f) Dc += Len; B.WinClipAdv += Dc; }
+			B.PrevClipT = Ct;
+			if (!Si->IsPlaying()) ++B.WinStopped;
+		}
+		if (C && C->IsComponentTickEnabled()) ++B.WinTickOn;
 		B.WinBones += Bones;
 		if (Now - B.WinT0 < 1.0) return;
 		const float Moved = (float)FVector::Dist2D(At, B.WinAt);
@@ -122,14 +148,23 @@ namespace
 				if (GRDL26dGlides.Num() < 60)
 				{
 					const USkeletalMeshComponent* Sc = C;
-					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
+					const UAnimSingleNodeInstance* Si = Sc ? Sc->GetSingleNodeInstance() : nullptr;
+					const UAnimationAsset* Clip = Si ? Si->GetAnimationAsset() : nullptr;
+					GRDL26dGlides.Add(FString::Printf(TEXT("glide|%s|%s|%.1f|%.0f|%.2f|%.0f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%.2f|%d|%d|%d|%.2f|%d|%d|%d|%d"), *Key, RDL26dKindName[Kind], Now - GRDL26dT0, Moved, B.WinBones, Dist,
 						M ? (int32)M->Band : -1, M ? (int32)M->State : -1, M ? (int32)M->FarRule26 : -1, M && M->bFarAnimOn26 ? 1 : 0,
 						Sc && Sc->IsComponentTickEnabled() ? 1 : 0, Sc && Sc->bPauseAnims ? 1 : 0, B.WinDrawn, B.WinFrames, B.WinOwn,
-						Sc ? (int32)Sc->VisibilityBasedAnimTickOption : -1));
+						Sc ? (int32)Sc->VisibilityBasedAnimTickOption : -1,
+						// (n26c's Heaven gliders: animated, ticking, drawn, posed every frame by rule, no bone moved: the clip, its rate, the forced
+						// level of detail and whether the budget drives it at which rate, so the next run names it)
+						Clip ? *Clip->GetName() : TEXT("-"), Si ? Si->GetPlayRate() : -1.f, Sc ? Sc->GetForcedLOD() : -1,
+						Sc && Sc->IsUsingExternalTickRateControl() ? 1 : 0, Sc ? (int32)Sc->GetExternalTickRate() : -1,
+						B.WinClipAdv, B.WinStopped, Sc ? Sc->GetNumComponentSpaceTransforms() : -1, B.WinTickOn,
+						// (t26: the budgeted skeletal meshes it waits on: the allocator ticks a body at its root prerequisite's rate, not its own)
+						RDL26dBudgetedPrereqs(Sc)));
 				}
 			}
 		}
-		B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = 0; B.WinBones = 0.f;
+		B.WinT0 = Now; B.WinAt = At; B.WinFrames = B.WinDrawn = B.WinHeld = B.WinOwn = B.WinStopped = B.WinTickOn = 0; B.WinBones = B.WinClipAdv = 0.f;
 	}
 
 	uint8 RDL26dMemberKind(const FRDCrowdMember24& M)
@@ -225,6 +260,10 @@ void ARDCrowd24::FarWalkPass26()
 		const bool bWalk = bOn && M.Band <= 3 && (RDL26dWalking(M) || bAside);
 		if (URDNpcMesh25* N = Cast<URDNpcMesh25>(M.Body.Get())) N->bWalk26 = bWalk;
 		if (!bWalk) continue;
+		// (n26c: walkers beyond the cap given "walking on unseen" (3) while the renderer drew their own mesh in 10 frames of 10 and they slid
+		// 2.3 m a second, 49 m off: what counts as seen is the cone test or the renderer having drawn it now; a drawn one is held, never slid; in band 2 too, where it
+		// decides whether its pose ticks while its body is hidden (q26b's m185: band 2, drawn, its pose ticked only when rendered))
+		if (!M.bOnScreen && M.Body && M.Body->IsVisible() && M.Body->GetLastRenderTimeOnScreen() >= Now - 0.3f) M.bOnScreen = true;
 		if (M.Band <= 2 || M.Kind == 6 || bAside) { Rules[I] = 1; continue; }
 		if (bCullOn && M.bBlocked) { Rules[I] = 3; continue; }          // (behind a building: not drawn)
 		// (a26e: kept ahead 10 m once animated: ranked by distance alone, walkers crossing each other's distance swapped between animated and
@@ -305,6 +344,27 @@ void ARDCrowd24::FarInstFrame26()
 		Touched.Add(I);
 	}
 	for (UInstancedStaticMeshComponent* I : Touched) I->MarkRenderStateDirty();
+}
+
+void ARDCrowd24::TrackClip26()
+{
+	// (y26d: the crowd's step comes from the generator's tick (TickCrowd24 through SigStepDt25), once a frame at most: w26's "three steps a
+	// frame" was wrong and this guard changes nothing. w26d's 5 of 16 for every near body alike was the camera's move: the record reached back
+	// to before it, when those bodies stood in the middle band. The record starts again when a body's band changes)
+	if (GFrameCounter == TrackFrame26) return;
+	TrackFrame26 = GFrameCounter;
+	for (FRDCrowdMember24& M : Members)
+	{
+		UAnimSingleNodeInstance* Si = M.Body ? M.Body->GetSingleNodeInstance() : nullptr;
+		if (!Si || M.bHidden || M.Band > 3 || M.Band != M.AdvBand26) { M.AdvN26 = 0; M.AdvBits26 = 0; M.PrevClipT26 = -1.f; M.AdvBand26 = M.Band; if (!Si || M.bHidden || M.Band > 3) continue; }
+		const float Ct = Si->GetCurrentTime();
+		if (M.PrevClipT26 >= 0.f)
+		{
+			M.AdvBits26 = (M.AdvBits26 << 1) | (FMath::Abs(Ct - M.PrevClipT26) > 1.0e-5f ? 1u : 0u);
+			M.AdvN26 = (uint8)FMath::Min<int32>(M.AdvN26 + 1, 32);
+		}
+		M.PrevClipT26 = Ct;
+	}
 }
 
 float ARDCrowd24::FarWalkRate26() { return FMath::Max(CVarRDFarWalkRate26.GetValueOnGameThread(), 0.f); }
