@@ -46,6 +46,8 @@ static TAutoConsoleVariable<int32> CVarRDClutterFx26(TEXT("rd.ClutterFx26"), 24,
 	TEXT("The most clutter effects (smoke, dust, flies, gulls) playing at once, the nearest within 40 m."), ECVF_Default);
 static TAutoConsoleVariable<int32> CVarRDClutterDecals26(TEXT("rd.ClutterDecals26"), 400,
 	TEXT("The most clutter decals a town (each drawn within 40 m only)."), ECVF_Default);
+static TAutoConsoleVariable<int32> CVarRDDecalSurface26(TEXT("rd.DecalSurface26"), 1,
+	TEXT("PR 6: a clutter decal laid only where a line along its normal meets a surface within 80 cm, and moved onto it (0: where asked)."), ECVF_Default);
 static TAutoConsoleVariable<int32> CVarRDGroundPaint26(TEXT("rd.GroundPaint26"), 1,
 	TEXT("The town ground's mud and wetness (M_IV_Ground26's B channel) where the clutter paints it; 0 the old ground."), ECVF_Default);
 
@@ -848,19 +850,38 @@ int32 ARDClutter26::AddDecal(FName Decal, const FVector& At, const FVector& Norm
 	if (!Dd || !Dd->Material || Decals.Num() >= CVarRDClutterDecals26.GetValueOnGameThread()) return -1;
 	const FVector Nrm = Normal.GetSafeNormal().IsNearlyZero() ? FVector::UpVector : Normal.GetSafeNormal();
 	if (!RDLaySane23(At, FVector(Size))) return -1;
+	// (PR 6, w26e: 41 of 400 decals in Graymourne met no surface along their own normal within their depth (the test's trace). A decal is laid
+	// only where a line along its normal meets a surface within 80 cm of its place, and is moved onto it: the first surface from 80 cm out, or,
+	// when that is more than half the decal's depth out (a table or a cart over the ground), the first from there. The clutter's own instances and
+	// her pawn are no surface: a decal goes on the ground or wall under them. rd.DecalSurface26 0: laid where asked, as before)
+	FVector On = At;
+	if (CVarRDDecalSurface26.GetValueOnGameThread() != 0)
+	{
+		UWorld* W = GetWorld();
+		if (!W) return -1;
+		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDClutter26Decal), true, this);
+		if (APawn* Pw = UGameplayStatics::GetPlayerPawn(W, 0)) Qp.AddIgnoredActor(Pw);
+		const float Hd = Dd->Depth * 0.5f + 5.f, Reach = FMath::Max(80.f, Hd);
+		FHitResult Hit;
+		bool bHit = W->LineTraceSingleByChannel(Hit, At + Nrm * Reach, At - Nrm * Reach, ECC_Visibility, Qp);
+		if (bHit && FVector::DotProduct(Hit.ImpactPoint - At, Nrm) > Hd)
+			bHit = W->LineTraceSingleByChannel(Hit, At + Nrm * Hd, At - Nrm * Reach, ECC_Visibility, Qp);
+		if (!bHit) { ++Refused; RefusedWhy.FindOrAdd(FName(TEXT("a decal: no surface")))++; return -1; }
+		On = Hit.ImpactPoint;
+	}
 	UDecalComponent* C = NewObject<UDecalComponent>(this);
 	C->SetDecalMaterial(Dd->Material);
 	// (the decal's box: X along its projection into the surface, half its depth; Y and Z half its size across, Y its length)
 	C->DecalSize = FVector(Dd->Depth * 0.5f, Size * 0.5f * FMath::Max(Dd->Aspect, 0.1f), Size * 0.5f);
 	const FQuat Q = FQuat(-Nrm, FMath::DegreesToRadians(Yaw)) * FRotationMatrix::MakeFromX(-Nrm).ToQuat();
 	C->SetupAttachment(RootComponent);
-	C->SetWorldLocationAndRotation(At, Q);
+	C->SetWorldLocationAndRotation(On, Q);
 	C->SetFadeScreenSize(0.003f);
 	C->SortOrder = 26;
 	C->ComponentTags.Add(FName(TEXT("RDClutter26")));
 	C->SetVisibility(false);
 	C->RegisterComponent();
-	FDecal D; D.Name = Decal; D.C = C; D.At = At; D.Normal = Nrm; D.Size = Size; D.Depth = Dd->Depth;
+	FDecal D; D.Name = Decal; D.C = C; D.At = On; D.Normal = Nrm; D.Size = Size; D.Depth = Dd->Depth;
 	Decals.Add(D);
 	SlowAt = 0.0;          // (shown at the next pass if near)
 	return Decals.Num() - 1;
