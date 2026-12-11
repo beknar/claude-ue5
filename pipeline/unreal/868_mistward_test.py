@@ -153,6 +153,17 @@ The list of 2026-12-07, PR 12 (968 menu, RD/RDHeroMenu20.cpp; -lv mistward_castl
            opened a confirm; the device's output recorded (Saved/BouncedWavFiles/Menu25/<tag>): the music alone, the clicks with the music
            paused, and nothing: the music 10 dB or more over nothing, each click's tenth-second 15 dB or more over nothing and as many
            bursts as clicks; the music faded out by fade_menu_music25 (START's) and started again. A "failed" list says what did not hold
+The list of 2026-12-09, PR 1 (RD/RDList26a.cpp; each a "failed" list, the old rule's fault shown with its switch at 0 first):
+  fountain26  tier 2's eight sets built on session seeds until 20 fountain rooms are seen: with rd.Fountain26 0 a fountain room with no
+           fountain found (the fault); with 1 every fountain room has its fountain and fixture (a quadrant's, or a free spot's, smaller
+           if need be) or is given back its kind with none; the containers outside the rooms given back where they were with 0
+  treasury26  the same sets until 20 treasuries: every crystal within 5 cm over a laid pedestal (40 cm across), every blue light 80 cm
+           over one; with rd.Treasury26 0 a crystal or light over no pedestal (the fault)
+  crusher26  a crusher set off on her: its block lands, she is pushed out from under it, the block blocks her (pushed at it 2.5 s
+           she stops at its face); its set built again: the block laid again and blocking; with rd.Crusher26 0 none laid again
+           and a fresh crusher's block walked through (the fault)
+  anvil26  a found weapon with a slash: the anvil marks it, Enter refuses it (the slash named), break-all passes it by; the slash
+           taken off (RemoveSlash), it breaks down; with rd.SlashKeep26 0 broken down with the slash back in her pack
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -11438,6 +11449,356 @@ def step_sets26():
 
 
 STEPS["sets26"] = step_sets26
+
+
+# ================================================================================================ the list of 2026-12-09 (docs/improvements26.txt), PR 1: the dungeon's four fixes
+SETS26 = (I2(1, 0), I2(-1, 0), I2(0, 1), I2(0, -1), I2(1, 1), I2(-1, 1), I2(-1, -1), I2(1, -1))
+SEEDS26 = (0, 13421, 2024, 4242, 777, 31337, 9001, 123, 555, 8080, 1999, 4711, 26026, 61)
+def sets26(seed, cvars):
+    """the castle restarted on a session seed with the switches given, tier 2 opened (the start set cleared), its eight sets round the start
+    built: the sets built"""
+    for k_, v_ in cvars.items(): cvar24(k_, v_)
+    g = G["gen"]; g.restart_play(seed); yield from wait(0.8); refresh(); g = G["gen"]; quiet(True)
+    g.debug_clear_section(I2(0, 0), 0, V(0, 0, 0)); yield from wait(0.5)
+    if not g.is_tier_open(2): g.debug_open_tiers(2, True); yield from wait(0.5)
+    done = []
+    for s_ in SETS26:
+        if not g.is_section_generated(s_): g.generate_section_now(s_)
+        if (yield from built(s_)): done.append(s_)
+    return done
+def rebuild26(sets, cvars):
+    """the sets made again (the same seed) with the switches given: the sets built"""
+    for k_, v_ in cvars.items(): cvar24(k_, v_)
+    g = G["gen"]
+    for s_ in sets: g.reload_section(s_)
+    out = []
+    for s_ in sets:
+        t0 = time.time()
+        while not g.is_section_generated(s_) and time.time() - t0 < 30: yield
+        if (yield from built(s_)): out.append(s_)
+    return out
+def fountains26(sets):
+    out = []
+    for s_ in sets:
+        S = G["gen"].get_section(s_)
+        if not S: continue
+        for l in S.get_fountain26_lines():
+            p = str(l).split("|")
+            out.append({"set": [s_.x, s_.y], "room": int(p[1]), "kind": p[2], "how": p[3], "at": [round(float(p[4])), round(float(p[5]))], "scale": float(p[7]),
+                        "meshes": int(p[8]), "fixtures": int(p[9]), "before": p[10]})
+    return out
+def containers26(sets, skip):
+    """the sets' containers (set, x, y) but those in the rooms of skip ((set x, set y, room))"""
+    out = []
+    for s_ in sets:
+        S = G["gen"].get_section(s_)
+        if not S: continue
+        for i in range(S.get_num_containers()):
+            p = S.get_container_location(i)
+            if (s_.x, s_.y, S.room_at(p)) in skip: continue
+            out.append((s_.x, s_.y, round(p.x), round(p.y)))
+    return sorted(out)
+
+
+def step_fountain26():
+    """the list of 2026-12-09: "the healing fountain is sometimes missing from its room". Tier 2's eight sets built on session seeds: with
+    rd.Fountain26 0 (the old rule) until a fountain room with no fountain is found (GetFountain26Lines: "none", no fountain mesh in the room:
+    the fault); then with 1 until 20 fountain rooms are seen: each has its fountain (a mesh in the room) and its fixture, laid in a quadrant or
+    on a free spot (its scale), or was given back its kind (RDFOUNTAIN26) with no fountain and no fixture; none left without one. The same
+    sets built with 0 and with 1: their containers outside the rooms given back are where they were (the room's draws taken all the same)"""
+    yield from restart("Warrior"); res = {"seeds": []}; quiet(True)
+    on = []; fault = None; same = []
+    try:
+        for seed in SEEDS26:
+            if len(on) >= 20 and fault: break
+            sets = yield from sets26(seed, {"rd.Fountain26": 0})
+            off = fountains26(sets); c_off = None
+            miss = [f for f in off if f["how"] == "none"]
+            if miss and not fault: fault = {"seed": seed, **miss[0]}
+            sets = yield from rebuild26(sets, {"rd.Fountain26": 1})
+            F = fountains26(sets)
+            back = {(f["set"][0], f["set"][1], f["room"]) for f in F if f["how"] == "reverted"}
+            if back:
+                c_on = containers26(sets, back)
+                sets = yield from rebuild26(sets, {"rd.Fountain26": 0}); c_off = containers26(sets, back)
+                same.append({"seed": seed, "given_back": len(back), "containers": len(c_on), "same": c_on == c_off})
+                sets = yield from rebuild26(sets, {"rd.Fountain26": 1})
+            on += [{"seed": seed, **f} for f in F]
+            res["seeds"].append({"seed": seed, "sets": len(sets), "fountain_rooms_old": len(off), "missing_old": len(miss), "fountain_rooms": len(F),
+                                 "how": {h: sum(1 for f in F if f["how"] == h) for h in ("quad", "tile", "reverted", "none")}})
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cvar24("rd.Fountain26", 1); quiet(False)
+    res["rooms"] = len(on); res["fault"] = fault; res["layout_kept"] = same
+    res["how"] = {h: sum(1 for f in on if f["how"] == h) for h in ("quad", "tile", "reverted", "none")}
+    res["tile_rooms"] = [f for f in on if f["how"] == "tile"][:12]
+    res["given_back"] = [f for f in on if f["how"] == "reverted"][:12]
+    bad = [f for f in on if f["how"] == "none" or (f["how"] in ("quad", "tile") and (f["meshes"] < 1 or f["fixtures"] < 1))
+           or (f["how"] == "reverted" and (f["meshes"] or f["fixtures"] or "fountain" in f["kind"].lower()))]
+    res["bad"] = bad[:12]
+    res["fault_shown"] = bool(fault and fault["meshes"] == 0) or "NOT SHOWN: every fountain room took its fountain with the old rule"
+    conds = {"no_error": "error" not in res, "rooms_20": len(on) >= 20, "every_room_has_one_or_given_back": not bad,
+             "layout_kept": all(x["same"] for x in same)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("fountain26", not res["failed"], **res)
+
+
+def treasury26(sets):
+    """the treasuries' lines of the sets: rooms, crystals, lights"""
+    rooms, crys, lights = [], [], []
+    for s_ in sets:
+        S = G["gen"].get_section(s_)
+        if not S: continue
+        for l in S.get_treasury26_lines():
+            p = str(l).split("|"); st = [s_.x, s_.y]
+            if p[0] == "room26": rooms.append({"set": st, "room": int(p[1]), "quads": int(p[2]), "pedestals": int(p[3]), "crystals": int(p[4]), "lights": int(p[5])})
+            elif p[0] == "crystal26": crys.append({"set": st, "room": int(p[1]), "at": [round(float(p[2])), round(float(p[3]))], "bottom": round(float(p[4]), 1),
+                                                   "ped_across": round(float(p[5]), 1), "ped_top": round(float(p[6]), 1), "gap": round(float(p[7]), 1),
+                                                   "down_z": round(float(p[8]), 1), "down_on_pedestal": p[9] == "1"})
+            elif p[0] == "light26": lights.append({"set": st, "room": int(p[1]), "at": [round(float(p[2])), round(float(p[3])), round(float(p[4]))],
+                                                   "ped_across": round(float(p[5]), 1), "over_top": round(float(p[6]), 1)})
+            else: rooms.append({"set": st, "error": str(l)})
+    return rooms, crys, lights
+def treasury26_bad(crys, lights):
+    bc = [x for x in crys if not (0 <= x["ped_across"] <= 40.0 and abs(x["gap"]) <= 5.0)]
+    bl = [x for x in lights if not (0 <= x["ped_across"] <= 40.0 and abs(x["over_top"] - 80.0) <= 5.0)]
+    return bc, bl
+
+
+def step_treasury26():
+    """the list of 2026-12-09: "the treasury's lanterns float in the air". Tier 2's eight sets built on session seeds until 20 treasuries are
+    seen, each set with rd.Treasury26 0 and 1: every crystal and blue light of the treasuries read on the set's own instances and lights
+    (GetTreasury26Lines): with 1 each crystal within 40 cm across of a laid pedestal and within 5 cm of its top (a line down from it: what it
+    meets), each light 80 cm over a laid pedestal, no more crystals than pedestals; with 0 a crystal or light over no pedestal (the fault)"""
+    yield from restart("Warrior"); res = {"seeds": []}; quiet(True)
+    R_on = []; C_on = []; L_on = []; bad_off = []
+    try:
+        for seed in SEEDS26:
+            if len(R_on) >= 20 and bad_off: break
+            sets = yield from sets26(seed, {"rd.Treasury26": 0})
+            r0, c0, l0 = treasury26(sets); bc0, bl0 = treasury26_bad(c0, l0)
+            bad_off += [{"seed": seed, "crystal": x} for x in bc0] + [{"seed": seed, "light": x} for x in bl0]
+            sets = yield from rebuild26(sets, {"rd.Treasury26": 1})
+            r1, c1, l1 = treasury26(sets)
+            R_on += [{"seed": seed, **x} for x in r1]; C_on += [{"seed": seed, **x} for x in c1]; L_on += [{"seed": seed, **x} for x in l1]
+            res["seeds"].append({"seed": seed, "sets": len(sets), "treasuries": len(r1), "crystals_old": len(c0), "bad_old": len(bc0) + len(bl0),
+                                 "crystals": len(c1), "lights": len(l1)})
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cvar24("rd.Treasury26", 1); quiet(False)
+    bc, bl = treasury26_bad(C_on, L_on)
+    res.update({"treasuries": len(R_on), "crystals": len(C_on), "lights": len(L_on), "bad_crystals": bc[:12], "bad_lights": bl[:12],
+                "rooms": R_on[:20], "crystal_sample": C_on[:6], "old_rule_bad": len(bad_off), "old_rule_sample": bad_off[:8],
+                "line_errors": [x for x in R_on if "error" in x][:4]})
+    over = [x for x in R_on if "error" not in x and (x["crystals"] > x["pedestals"] or x["lights"] > x["pedestals"])]
+    res["fault_shown"] = len(bad_off) > 0 or "NOT SHOWN: no treasury's pedestal refused with the old rule"
+    conds = {"no_error": "error" not in res and not res["line_errors"], "treasuries_20": len(R_on) >= 20, "crystals_seen": len(C_on) > 0,
+             "crystals_on_pedestals": not bc, "lights_over_pedestals": not bl, "none_without_pedestal": not over}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("treasury26", not res["failed"], **res)
+
+
+def crushers26(S):
+    out = []
+    for l in S.get_crusher26_lines():
+        p = str(l).split("|")
+        out.append({"i": int(p[1]), "state": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "block": p[6] == "1", "bp": V(float(p[7]), float(p[8]), float(p[9])),
+                    "half": [float(p[10]), float(p[11]), float(p[12])], "yaw": float(p[13]), "col": p[14] == "1", "pushed": p[15] if len(p) > 15 else ""})
+    return out
+def inside26(L, cr, pad=0.0):
+    """a point inside a crusher line's box in plan (grown by pad)"""
+    a = math.radians(-cr["yaw"]); dx, dy = L.x - cr["bp"].x, L.y - cr["bp"].y
+    lx, ly = dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)
+    return abs(lx) < cr["half"][0] + pad and abs(ly) < cr["half"][1] + pad
+def push_into26(at, cr, tag, solid):
+    """her put 2.6 m from the block's place on a side with floor and nothing else in the way, pushed at it 2.5 s: how near its middle she
+    came (solid: a side whose line meets the block's box first)"""
+    pawn = G["pawn"]; c = V(at.x, at.y, at.z)
+    for k in range(8):
+        a = math.radians(k * 45.0); d = V(math.cos(a), math.sin(a), 0.0)
+        stand = V(c.x + d.x * 260.0, c.y + d.y * 260.0, c.z)
+        fz = floor_at24(stand)
+        if fz is None or abs(fz - c.z) > 30.0: continue
+        h = hit_of24(V(stand.x, stand.y, c.z + 60.0), V(c.x - d.x * 150.0, c.y - d.y * 150.0, c.z + 60.0))
+        if solid:
+            if not h or not h[0] or not h[0].component_has_tag("RDCrusher26"): continue
+        elif h: continue
+        put(V(stand.x, stand.y, fz), yaw=math.degrees(math.atan2(-d.y, -d.x))); pawn.get_movement_component().stop_movement_immediately()
+        yield from rwait(0.4)
+        L0 = pawn.get_actor_location()
+        if dist2(L0, stand) > 40.0: continue
+        near = 1e9; t0 = time.time(); was_in = False
+        while time.time() - t0 < 2.5:
+            pawn.add_movement_input(V(-d.x, -d.y, 0.0), 1.0); yield
+            L = pawn.get_actor_location(); near = min(near, (L.x - c.x) * d.x + (L.y - c.y) * d.y)
+            if cr and inside26(L, cr): was_in = True
+        L = pawn.get_actor_location()
+        out = {"side_deg": k * 45, "moved_cm": round(dist2(L, L0)), "nearest_along_cm": round(near), "end_along_cm": round((L.x - c.x) * d.x + (L.y - c.y) * d.y),
+               "inside_box": was_in, "line_hit": str(h[0].get_name()) if h and h[0] else None}
+        shot(f"{tag}_crusher26", "1280x720"); yield from rwait(0.6)
+        return out
+    return {"error": "no side with floor and a clear way"}
+def fresh_crushers26():
+    return [t for t in trap_lines() if t["name"] == "Crusher" and t["state"] == 0]
+
+
+def step_crusher26():
+    """the list of 2026-12-09: "the crusher's block can be walked through once it lands". Tier 2's sets built on session seeds until two crushers
+    are found unspent. The first set off with her on it (rd.Crusher26 1): its block lands, she is pushed out from under it (outside its box),
+    the block laid with its box blocking (GetCrusher26Lines); pushed at it 2.5 s from 2.6 m she stops at its face, never inside its box. Its set
+    built again: the spent crusher's block laid again with its box, and it stops her again. With rd.Crusher26 0 the set built again lays no
+    block (the fault), and the second crusher's block, set off, is walked through (the fault)"""
+    c = yield from restart("Warrior"); res = {}; quiet(True)
+    try:
+        cand = []
+        for seed in SEEDS26:
+            sets = yield from sets26(seed, {"rd.Crusher26": 1})
+            cand = fresh_crushers26()
+            res["seed"] = seed; res["crushers"] = len(cand)
+            if len(cand) >= 2 or (cand and seed == SEEDS26[-1]): break
+        if not cand: raise RuntimeError("no crusher in tier 2's sets")
+        c = cb(); g = G["gen"]
+        def fire(t):
+            yield from built(t["s"])
+            put(V(t["at"].x + 400, t["at"].y, t["at"].z), 0.0); yield from wait(0.4)
+            mx = c.get_max_health(); c.set_health(mx)
+            put(t["at"], 0.0); G["pawn"].get_movement_component().stop_movement_immediately()
+            yield from wait(3.0)
+            c.set_health(c.get_max_health())
+            S = g.get_section(t["s"]); cr = next((x for x in crushers26(S) if x["i"] == t["i"]), None) if S else None
+            return S, cr
+        # ---- the first: set off on her, solid
+        t = cand[0]; res["first"] = {"set": [t["s"].x, t["s"].y], "i": t["i"], "at": [round(t["at"].x), round(t["at"].y), round(t["at"].z)]}
+        S, cr = yield from fire(t)
+        L = G["pawn"].get_actor_location()
+        res["landed"] = {"line": {k: (str(v) if isinstance(v, unreal.Vector) else v) for k, v in (cr or {}).items()}, "her_inside": bool(cr and inside26(L, cr)),
+                         "her_pushed": bool(cr and G["pawn"].get_name() in cr["pushed"]), "her_from_middle_cm": round(dist2(L, t["at"]))}
+        res["walk"] = (yield from push_into26(t["at"], cr, "landed", True)) if cr and cr["col"] else {"error": "no box"}
+        # ---- its set built again: laid again
+        yield from rebuild26([t["s"]], {"rd.Crusher26": 1})
+        S = g.get_section(t["s"]); cr2 = next((x for x in crushers26(S) if x["i"] == t["i"]), None) if S else None
+        res["relaid"] = {"state": cr2["state"] if cr2 else None, "block": bool(cr2 and cr2["block"]), "col": bool(cr2 and cr2["col"]),
+                         "from_trap_cm": round(dist2(cr2["bp"], t["at"])) if cr2 and cr2["block"] else None}
+        res["walk_relaid"] = (yield from push_into26(t["at"], cr2, "relaid", True)) if cr2 and cr2["col"] else {"error": "no box"}
+        # ---- the old rule: built again with none; the second crusher walked through
+        yield from rebuild26([t["s"]], {"rd.Crusher26": 0})
+        S = g.get_section(t["s"]); cr3 = next((x for x in crushers26(S) if x["i"] == t["i"]), None) if S else None
+        res["old_relaid"] = {"block": bool(cr3 and cr3["block"]), "col": bool(cr3 and cr3["col"])}
+        t2 = next((x for x in fresh_crushers26() if (x["s"].x, x["s"].y, x["i"]) != (t["s"].x, t["s"].y, t["i"])), None)
+        if t2:
+            S2, cr4 = yield from fire(t2)
+            shape = dict(cr or {}); shape.update({"bp": t2["at"], "yaw": 0.0})
+            if shape.get("half"): shape["half"] = [min(shape["half"][0], shape["half"][1])] * 2 + [shape["half"][2]]          # (its turn unknown: the box's inner square)
+            res["old_walk"] = yield from push_into26(t2["at"], shape if cr else None, "old", False)
+            res["old_walk"]["line"] = {"block": bool(cr4 and cr4["block"]), "col": bool(cr4 and cr4["col"])}
+        else: res["old_walk"] = "no second crusher"
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        cvar24("rd.Crusher26", 1); quiet(False)
+        try: cb().set_health(cb().get_max_health())
+        except Exception: pass
+    ld = res.get("landed", {}); ln = ld.get("line") or {}; w = res.get("walk", {}); rl = res.get("relaid", {}); wr = res.get("walk_relaid", {})
+    ow = res.get("old_walk")
+    res["fault_shown"] = {"not_relaid": res.get("old_relaid") == {"block": False, "col": False},
+                          "walked_through": bool(isinstance(ow, dict) and ow.get("inside_box")) or "NOT SHOWN: no second crusher, or she did not reach it"}
+    conds = {"no_error": "error" not in res, "landed_block": bool(ln.get("block")) and bool(ln.get("col")), "her_out_from_under": not ld.get("her_inside", True),
+             "walk_stopped": "error" not in w and not w.get("inside_box", True) and w.get("moved_cm", 0) > 30,
+             "relaid": rl.get("state") == 2 and rl.get("block") and rl.get("col") and rl.get("from_trap_cm", 999) < 30,
+             "relaid_stops": "error" not in wr and not wr.get("inside_box", True)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("crusher26", not res["failed"], **res)
+
+
+def step_anvil26():
+    """the list of 2026-12-09: "a weapon with a slash on it can be broken down at the anvil and the slash is lost". The Warrior with two copies
+    of a found weapon, a slash on the first: the anvil's line marks it (GetCraftSlash26, the HUD's SLASH ON row), the panel's Enter refuses it
+    (her weapons unchanged, the slash still on, the message names the slash), break-all on its line breaks down the other copy only; the slash
+    taken off (RemoveSlash, back in her pack), the same weapon breaks down. With rd.SlashKeep26 0 a slashed copy breaks down at once, the slash
+    back in her pack (the old rule); a picture of the anvil with the mark"""
+    res = {}; quiet(True)
+    def craft_enter(c, code):
+        L = [str(l) for l in c.get_craft_lines()]
+        row = next((i for i, l in enumerate(L) if l.split("|")[2:3] == [code]), None)
+        if row is None: return None, "no line"
+        c.move_craft_cursor(row - c.get_craft_cursor())
+        return c.craft_entry(), str(c.message)
+    def cursor_on(c, code):
+        L = [str(l) for l in c.get_craft_lines()]
+        row = next((i for i, l in enumerate(L) if l.split("|")[2:3] == [code]), None)
+        if row is not None: c.move_craft_cursor(row - c.get_craft_cursor())
+        return row
+    try:
+        yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        wname, witem, _ = quick24_found(c, g)
+        if not wname: raise RuntimeError("no found weapon with a break-down line")
+        c.add_item(witem, 1); yield from rwait(0.4)
+        idx = quick24_windex(g, wname)
+        sl = "Ember Slash" if any(str(s.name) == "Ember Slash" for s in g.get_editor_property("slashes")) else str(g.get_editor_property("slashes")[0].name)
+        c.add_item(sl, 1)
+        res["found"] = {"weapon": wname, "item": witem, "copies": len(idx), "slash": sl, "on_bar": [c.quick_slot_of_weapon24(i) for i in idx]}
+        if len(idx) < 2: raise RuntimeError("no second copy")
+        res["applied"] = c.apply_slash(sl, idx[0]); yield from rwait(0.2)
+        W = g.get_editor_property("weapons"); res["slash_on"] = [str(W[i].slash) for i in idx]
+        slashed = next((i for i in quick24_windex(g, wname) if str(g.get_editor_property("weapons")[i].slash) == sl), None)
+        plain = next((i for i in quick24_windex(g, wname) if str(g.get_editor_property("weapons")[i].slash) in ("None", "")), None)
+        c.set_crafting_open(True); yield from rwait(0.4)
+        res["mark"] = {"slashed": str(c.get_craft_slash26(f"w{slashed}")), "plain": str(c.get_craft_slash26(f"w{plain}"))}
+        cursor_on(c, f"w{slashed}"); yield from rwait(0.3)
+        shot("anvil26_mark", "1280x720"); yield from rwait(1.0)
+        r0, n0 = c.slash_keep_refused26, len(g.get_editor_property("weapons"))
+        res["refuse"] = craft_enter(c, f"w{slashed}")
+        res["after_refuse"] = {"refused": c.slash_keep_refused26 - r0, "weapons_lost": n0 - len(g.get_editor_property("weapons")),
+                               "slash_still_on": any(str(w.slash) == sl for w in g.get_editor_property("weapons")), "slash_in_pack": c.get_item_count(sl)}
+        # ---- break-all on its line: the other copy only
+        cursor_on(c, f"w{slashed}")
+        res["break_all"] = c.craft_entry_all(); yield from rwait(0.3)
+        left = quick24_windex(g, wname)
+        res["after_break_all"] = {"copies": len(left), "slash_on_left": [str(g.get_editor_property("weapons")[i].slash) for i in left], "slash_in_pack": c.get_item_count(sl)}
+        # ---- the slash off: it breaks down
+        c.set_crafting_open(False); yield from rwait(0.2)
+        res["removed"] = c.remove_slash(left[0]) if left else None; yield from rwait(0.2)
+        res["after_remove"] = {"slash_in_pack": c.get_item_count(sl), "mark": str(c.get_craft_slash26(f"w{left[0]}")) if left else None}
+        c.set_crafting_open(True); yield from rwait(0.3)
+        res["broken_after"] = craft_enter(c, f"w{left[0]}") if left else (None, "none")
+        res["after_broken"] = {"copies": len(quick24_windex(g, wname)), "slash_in_pack": c.get_item_count(sl)}
+        c.set_crafting_open(False); yield from rwait(0.2)
+        # ---- the old rule: a slashed copy breaks down at once, the slash back in her pack
+        cvar24("rd.SlashKeep26", 0)
+        c.add_item(witem, 1); yield from rwait(0.4)
+        oi = quick24_windex(g, wname)
+        res["old"] = {"applied": c.apply_slash(sl, oi[0]) if oi else None}
+        res["old"]["pack_before"] = c.get_item_count(sl)
+        c.set_crafting_open(True); yield from rwait(0.3)
+        res["old"]["mark"] = str(c.get_craft_slash26(f"w{oi[0]}")) if oi else None
+        res["old"]["broken"] = craft_enter(c, f"w{oi[0]}") if oi else (None, "none")
+        res["old"]["copies_after"] = len(quick24_windex(g, wname)); res["old"]["pack_after"] = c.get_item_count(sl)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cvar24("rd.SlashKeep26", 1); quiet(False)
+        try: cb().set_crafting_open(False); cb().set_inventory_open(False)
+        except Exception: pass
+    f = res.get("found", {}); sl = f.get("slash", ""); ar = res.get("after_refuse", {}); ab = res.get("after_break_all", {}); od = res.get("old", {})
+    res["fault_shown"] = (bool(od.get("broken", (None,))[0]) and od.get("pack_after", 0) == od.get("pack_before", 0) + 1) or "NOT SHOWN: the old rule refused it"
+    conds = {"no_error": "error" not in res, "applied": bool(res.get("applied")),
+             "marked": res.get("mark", {}).get("slashed") == sl and res.get("mark", {}).get("plain") == "",
+             "refused": res.get("refuse", (True,))[0] is False and "slash" in res.get("refuse", (None, ""))[1].lower(),
+             "kept": ar.get("refused") == 1 and ar.get("weapons_lost") == 0 and ar.get("slash_still_on") and ar.get("slash_in_pack") == 0,
+             "break_all_skips": res.get("break_all") == 1 and ab.get("copies") == 1 and ab.get("slash_on_left") == [sl] and ab.get("slash_in_pack") == 0,
+             "removed": bool(res.get("removed")) and res.get("after_remove", {}).get("slash_in_pack") == 1 and res.get("after_remove", {}).get("mark") == "",
+             "broken_after_removal": res.get("broken_after", (None,))[0] is True and res.get("after_broken", {}).get("copies") == 0}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("anvil26", not res["failed"], **res)
+
+
+STEPS.update({"fountain26": step_fountain26, "treasury26": step_treasury26, "crusher26": step_crusher26, "anvil26": step_anvil26})
 
 
 def run():
