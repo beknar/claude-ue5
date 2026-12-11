@@ -1109,7 +1109,8 @@ public:
 	void TickCover16(float Dt);
 	void HideCover16(const FString& How);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List16") bool IsCoverUp16() const { return bCover16; }
-	/** tests: every cover so far, "<why>|<seconds up>|<seconds after the world was built>|<how it lifted>|<textures still wanting>|<her x cm>|<her y cm>" */
+	/** tests: every cover so far, "<why>|<seconds up>|<seconds after the world was built>|<how it lifted>|<textures still wanting>|<her x cm>|<her y cm>|
+	 *  <frames>|<mean ms>|<steady run>|<paints>|<phases>|<seconds the world did not tick under it>|<times it stood still>|<asset compiles left>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List16") TArray<FString> GetCoverLines16() const { return Cover16Lines; }
 	/** tests: the map's travel to a town by name, as the package's -RDTownGo=town: does (found first, the refusal for enemies near passed) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List16") bool TravelToTown16(const FString& Name);
@@ -1124,6 +1125,11 @@ public:
 	double Cover16Start = 0.0, Cover16ReadyAt = -1.0;
 	int32 Cover16Steady = 0, Cover16Frames = 0;
 	double Cover16FrameSum = 0.0;
+	/** (2026-12-10: UE 5.9's editor ticks no play world while an asset compiles (FAssetCompilingManager holds Slate's responsive mode); a
+	 *  session's first play stood still 60 to 115 s under the cover, which then lifted on its minute at its first tick back, the world never
+	 *  seen built. The time the world did not tick is left out of the minute and the cap, and logged) */
+	double Cover16LastTick = 0.0, Cover16Stall = 0.0, Cover16StallAtReady = 0.0;
+	int32 Cover16Stalls = 0;
 	float Cover16Health = -1.f;
 	TSharedPtr<class SWidget> Cover16Widget;
 	TArray<FString> Cover16Lines;

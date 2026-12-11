@@ -313,6 +313,8 @@ void ARDSection::Clutter26Lanes(TArray<FVector>& A, TArray<FVector>& B, TArray<f
 		if (R.Width() >= R.Height()) Add(FVector(P0.X, (P0.Y + P1.Y) * 0.5f, 0.f), FVector(P1.X, (P0.Y + P1.Y) * 0.5f, 0.f), 90.f, 3);
 		else Add(FVector((P0.X + P1.X) * 0.5f, P0.Y, 0.f), FVector((P0.X + P1.X) * 0.5f, P1.Y, 0.f), 90.f, 3);
 	}
+	// (PR 6: the docks' ways: the ramps' heads, the gangplanks' landings, the piers' roots (4), the quay's way (5); RDClutter26Docks.cpp)
+	Clutter26DockLanes(A, B, Half, Kind);
 }
 
 void ARDSection::AddClutter26Foot(FName Kind, const FVector& At, float R)

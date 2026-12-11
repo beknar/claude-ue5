@@ -2,7 +2,9 @@
 
     python pipeline/blender_numpy/ue_exec.py pipeline/unreal/975_clutter26.py <parts>[,<parts>...] [rebuild]
 
-The rule table is claude_ue5/SourceArt/list26/clutter26.json (RD/RDClutter26.h's FRDClutterKind26, FRDClutterDecal26, FRDClutterFx26 and the
+The rule table is claude_ue5/SourceArt/list26/clutter26.json and every other SourceArt/list26/clutter26*.json merged after it in sorted
+order (PR 6's clutter26_docks.json, PRs 7 and 8's: data(); a later file's piece, kind, decal, effect or recipe of the same name replaces
+the earlier's, new ones are appended) (RD/RDClutter26.h's FRDClutterKind26, FRDClutterDecal26, FRDClutterFx26 and the
 piles' recipes). Parts, in their order (`all` runs kit,pcg,decals,ground,fx,piles,level):
   kit     the pieces Town.Clutter26.<name> from the packs' meshes (front +X, floor z 0, the height asked, as list 24's clutter); the material
           function MF_Clutter26 (PerInstanceCustomData 0 the tint's blend warm to cool, 1 its brightness, 2 the wear, 3 the wetness: the base
@@ -75,19 +77,30 @@ def folder(p):
     if not eal.does_directory_exist(p): eal.make_directory(p)
 
 
+def data_files():
+    """clutter26.json first, then every other list26/clutter26*.json in sorted order (PRs 6 to 8 add their own)"""
+    d_ = os.path.dirname(J_PATH)
+    rest = sorted(f for f in os.listdir(d_) if f.startswith("clutter26") and f.endswith(".json") and f != "clutter26.json")
+    return [J_PATH] + [os.path.join(d_, f) for f in rest]
+
+
 def data():
-    # (the list's PRs 6 to 9 each add a clutter26_<layer>.json beside clutter26.json: every SourceArt/list26/clutter26*.json merged in
-    # sorted order, a dict updated, a list extended, anything else kept from the first file)
-    import glob
-    J = {}
-    for p in sorted(glob.glob(os.path.join(os.path.dirname(J_PATH), "clutter26*.json"))):
-        for key, v in json.load(open(p, encoding="utf-8")).items():
-            if key not in J: J[key] = v if not isinstance(v, (dict, list)) else type(v)(v)
-            elif isinstance(v, dict) and isinstance(J[key], dict): J[key].update(v)
-            elif isinstance(v, list) and isinstance(J[key], list): J[key].extend(v)
-    for key in ("pieces",): J.setdefault(key, {})
-    for key in ("kinds", "decals", "fx", "pile_recipes"): J.setdefault(key, [])
-    return J
+    """the rule table: every data file merged in data_files()'s order; dicts ('pieces') by key, lists ('kinds', 'decals', 'fx',
+    'pile_recipes') by their 'name' (or 'id'): a later entry of a name replaces the earlier in its place, a new one is appended"""
+    out = {}
+    for f in data_files():
+        j = json.load(open(f, encoding="utf-8"))
+        for k, v in j.items():
+            if isinstance(v, dict) and isinstance(out.get(k), dict): out[k].update(v)
+            elif isinstance(v, list) and isinstance(out.get(k), list):
+                at = {(e.get("name") or e.get("id")): i for i, e in enumerate(out[k]) if isinstance(e, dict) and (e.get("name") or e.get("id"))}
+                for e in v:
+                    n_ = (e.get("name") or e.get("id")) if isinstance(e, dict) else None
+                    if n_ is not None and n_ in at: out[k][at[n_]] = e
+                    else: out[k].append(e)
+            elif k.startswith("_") and k in out: continue
+            else: out[k] = v
+    return out
 
 
 def generator():
