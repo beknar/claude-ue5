@@ -348,10 +348,15 @@ void ARDCrowd24::FarInstFrame26()
 
 void ARDCrowd24::TrackClip26()
 {
+	// (y26d: the crowd's step comes from the generator's tick (TickCrowd24 through SigStepDt25), once a frame at most: w26's "three steps a
+	// frame" was wrong and this guard changes nothing. w26d's 5 of 16 for every near body alike was the camera's move: the record reached back
+	// to before it, when those bodies stood in the middle band. The record starts again when a body's band changes)
+	if (GFrameCounter == TrackFrame26) return;
+	TrackFrame26 = GFrameCounter;
 	for (FRDCrowdMember24& M : Members)
 	{
 		UAnimSingleNodeInstance* Si = M.Body ? M.Body->GetSingleNodeInstance() : nullptr;
-		if (!Si || M.bHidden || M.Band > 3) { M.AdvN26 = 0; M.AdvBits26 = 0; M.PrevClipT26 = -1.f; continue; }
+		if (!Si || M.bHidden || M.Band > 3 || M.Band != M.AdvBand26) { M.AdvN26 = 0; M.AdvBits26 = 0; M.PrevClipT26 = -1.f; M.AdvBand26 = M.Band; if (!Si || M.bHidden || M.Band > 3) continue; }
 		const float Ct = Si->GetCurrentTime();
 		if (M.PrevClipT26 >= 0.f)
 		{

@@ -98,9 +98,12 @@ struct FRDCrowdMember24
 	/** (g26g: moved by another's rule (a cart's push) until then: animated whatever the cap, its walk played while it is pushed (the clip it
 	 *  had, put back after; -1 none); its body ticking its pose while drawn on screen though its own mesh is hidden by what stands before it */
 	float FarMovedUntil26 = -1.f; int8 PushClip26 = -1; bool bTickAlways26 = false;
-	/** (t26: its clip's time at the last crowd step, and whether it moved on at each of the last steps (a bit each, the newest lowest; N of
-	 *  them recorded): a body's animation measured at its clip, not at its tick flag, which the budget turns on and off frame by frame) */
+	/** (t26, w26: its clip's time at the last frame read, and whether it moved on in each of the last frames (a bit each, the newest lowest;
+	 *  N of them recorded): a body's animation measured at its clip, not at its tick flag, which the budget turns on and off frame by frame) */
 	float PrevClipT26 = -1.f; uint32 AdvBits26 = 0; uint8 AdvN26 = 0;
+	/** (y26d: the band its record was begun in: the record starts again when its band changes, so a near body's frames are its frames near
+	 *  (y26d's 16 frames reached back to before the camera was moved, when the same bodies stood in the middle band, throttled by design)) */
+	uint8 AdvBand26 = 255;
 };
 
 /** PR 11 (RDList24k.cpp): a body whose head, neck and upper spine are turned after its animation (the bones' component-space transforms,
@@ -450,6 +453,8 @@ private:
 	void FarInstFrame26();
 	/** a crowd step: each body's clip read, and whether it moved on since the last step recorded (AdvBits26) */
 	void TrackClip26();
+	/** (the frame TrackClip26 last read: a guard only, the crowd steps once a frame at most (the generator's tick, slowed by SigStepDt25)) */
+	uint64 TrackFrame26 = 0;
 	/** a member moved by another's rule (a cart's push): its walk played while it moves, and in a far band animated at once */
 	void FarWalkMoved26(FRDCrowdMember24& M, float Now);
 	/** rd.FarWalkRate26: a far walker's animation interval where the budget does not drive its body */

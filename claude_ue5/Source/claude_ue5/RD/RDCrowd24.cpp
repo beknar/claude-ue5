@@ -797,15 +797,18 @@ FString ARDCrowd24::MemberLine(int32 I) const
 	// whose own mesh was drawn)
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	// (n26d: then its fade's way (a fade-out begun reads 1.00 at two places) and whether its look has pre-posed copies (ApplyBand's bPoses))
-	// (t26: then how many of its last steps (up to 16) its clip moved on at, and how many were recorded)
+	// (t26, w26: then how many of its last frames (up to 16) its clip moved on in, and how many were recorded)
 	const int32 AdvN = FMath::Min<int32>(M.AdvN26, 16);
 	const int32 Adv = FMath::CountBits(uint64(M.AdvBits26 & ((1u << AdvN) - 1u)));
 	const bool bPoses = M.Kind == 0 && G && G->CrowdLooks24.IsValidIndex(M.Look) && G->CrowdLooks24[M.Look].Poses.Num() >= 2 && G->CrowdLooks24[M.Look].Poses[0] && G->CrowdLooks24[M.Look].Poses[1];
-	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%.2f|%d|%d|%d|%d|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
+	// (y26d: then the allocator's tick rate for its body (1 every frame, 2 or more one frame in that many; 0 not driven by the budget))
+	const USkinnedMeshComponent* Bs = B;
+	const int32 ExtRate = Bs && Bs->IsUsingExternalTickRateControl() ? (int32)Bs->GetExternalTickRate() : 0;
+	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%.2f|%d|%d|%d|%d|%d|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
 		M.Pos.X, M.Pos.Y, M.Pos.Z, M.Fade, B && B->IsComponentTickEnabled() && !B->bPauseAnims ? 1 : 0, B ? B->PrimaryComponentTick.TickInterval : -1.f,
 		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip, M.Ring, Playing ? *Playing->GetName() : TEXT("-"),
 		(int32)M.FarRule26, M.bFarAnimOn26 ? 1 : 0, M.InstIsm26 >= 0 ? 1 : 0, B && !B->bPauseAnims ? 1 : 0, RDL26dWalking(M) ? 1 : 0,
-		B ? FMath::Min(Now - B->GetLastRenderTimeOnScreen(), 999.f) : -1.f, B ? (int32)B->VisibilityBasedAnimTickOption : -1, (int32)M.FadeDir, bPoses ? 1 : 0, Adv, AdvN);
+		B ? FMath::Min(Now - B->GetLastRenderTimeOnScreen(), 999.f) : -1.f, B ? (int32)B->VisibilityBasedAnimTickOption : -1, (int32)M.FadeDir, bPoses ? 1 : 0, Adv, AdvN, ExtRate);
 }
 
 bool ARDCrowd24::PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time)
