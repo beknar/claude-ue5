@@ -2808,11 +2808,14 @@ void ARDHUD::DrawCrafting(float Sc)
 			UI.Text(P[1], bOn ? FLinearColor::White : FLinearColor(0.86f, 0.84f, 0.78f), R0.X + 12.f * Sc + Ix, R0.Y + 8.f * Sc, Small, Nk);
 			// (the list of 2026-12-05, PR 2: "they should show that they're in the quickbar in the anvil menu": the copy on the bar)
 			const int32 Bar24 = Cb->GetCraftBarSlot24(P[2]);
-			FString Tag = bDrawn ? FString(TEXT("IN YOUR HANDS")) : Bar24 >= 0 ? FString::Printf(TEXT("ON THE QUICK BAR (slot %s)"), *URDCombatComponent::SlotLabel(Bar24)) : FString(TEXT("BREAK DOWN"));
+			// (the list of 2026-12-09, PR 1: a weapon with a slash on it is kept until the slash comes off)
+			const FString Slash26 = Cb->GetCraftSlash26(P[2]);
+			FString Tag = bDrawn ? FString(TEXT("IN YOUR HANDS")) : Bar24 >= 0 ? FString::Printf(TEXT("ON THE QUICK BAR (slot %s)"), *URDCombatComponent::SlotLabel(Bar24))
+				: !Slash26.IsEmpty() ? FString(TEXT("SLASH ON: TAKE IT OFF FIRST")) : FString(TEXT("BREAK DOWN"));
 			// (the third list: how many of it she has)
 			if (Gen->bInventoryTabs) Tag += FString::Printf(TEXT("   x %d"), BreakdownCount(P[2]));
 			UI.TextSize(Tag, Tw, Th, Small, Sc, ERDType::Label);
-			UI.Text(Tag, bDrawn || Bar24 >= 0 ? Dim : Gold, R1.X - 12.f * Sc - Tw, R0.Y + 10.f * Sc, Small, Sc, ERDType::Label);
+			UI.Text(Tag, bDrawn || Bar24 >= 0 || !Slash26.IsEmpty() ? Dim : Gold, R1.X - 12.f * Sc - Tw, R0.Y + 10.f * Sc, Small, Sc, ERDType::Label);
 			Y += Rh;
 			continue;
 		}
@@ -2909,10 +2912,13 @@ void ARDHUD::DrawCrafting(float Sc)
 		// (the list of 2026-12-05, PR 2: the copy on the quick bar is not broken down: take it off the bar first)
 		const int32 Bar24 = Cb->GetCraftBarSlot24(P[2]), BarAny24 = Cb->GetCraftBarSlotAny24(P[2]);
 		const bool bBar24 = !bDrawn && Bar24 >= 0;
+		const FString Slash26 = Cb->GetCraftSlash26(P[2]);          // (the list of 2026-12-09, PR 1)
+		const bool bSlash26 = !bDrawn && !bBar24 && !Slash26.IsEmpty();
 		UI.Text(bDrawn ? FString(TEXT("It is in your hands: draw another weapon first"))
 		        : bBar24 ? FString::Printf(TEXT("It is on the quick bar (slot %s): take it off the bar first (%s in the inventory)"), *URDCombatComponent::SlotLabel(Bar24), bPad ? TEXT("R3") : TEXT("Delete or Backspace"))
+		        : bSlash26 ? FString::Printf(TEXT("The %s is on it: take the slash off first (%s on it in the inventory)"), *Slash26.ToLower(), bPad ? TEXT("X") : TEXT("T"))
 		        : FString(bPad ? TEXT("A  break it down (it is gone)") : TEXT("Enter  break it down (it is gone)")),
-		        bDrawn || bBar24 ? Dim : Gold, Rx, Ry, Small, Sc * 1.05f);
+		        bDrawn || bBar24 || bSlash26 ? Dim : Gold, Rx, Ry, Small, Sc * 1.05f);
 		if (!bDrawn && !bBar24 && BarAny24 >= 0)
 		{
 			// (a stack with spares: the spares break down, the last one is the bar's)

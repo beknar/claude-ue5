@@ -1470,7 +1470,7 @@ void ARDSection::AssignSpecialRooms()
 		{
 			if (Used.Contains(K.K) || Side < K.MinSide || Off(K.K)) continue;
 			X -= K.W;
-			if (X <= 0.f) { Rm.Kind = K.K; Used.Add(K.K); break; }
+			if (X <= 0.f) { Rm.KindBefore26 = Rm.Kind; Rm.Kind = K.K; Used.Add(K.K); break; }          // (the list of 2026-12-09: its kind kept, RDList26a.cpp)
 		}
 	}
 }
