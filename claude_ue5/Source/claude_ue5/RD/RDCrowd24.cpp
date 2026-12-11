@@ -28,6 +28,7 @@
 #include "HAL/PlatformTime.h"
 #include "Misc/ScopeExit.h"
 #include "RD/RDList25a.h"
+#include "RD/RDList26d.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCrowd24, Log, All);
 
 namespace
@@ -475,7 +476,8 @@ void ARDCrowd24::Step(float Dt)
 		}
 		if (bDormant) continue;
 		// (PR 7: a passer or a leaving shopper walks on while it fades at its way's end; one stepped aside from a cart stands a moment)
-		if (M.State == 0 && M.Line.Num() >= 2 && (M.FadeDir >= 0 || M.Kind != 0) && Now >= M.AsideUntil)
+		// (the list of 2026-12-09, PR 4: a walker on screen past 45 m beyond rd.FarWalkers26 holds still rather than slide (RDList26d.cpp))
+		if (M.State == 0 && M.Line.Num() >= 2 && (M.FadeDir >= 0 || M.Kind != 0) && Now >= M.AsideUntil && !FarWalkHold26(M))
 		{
 			const FVector To = M.Line[FMath::Min(M.Seg + 1, M.Line.Num() - 1)];
 			FVector D = To - M.Pos; D.Z = 0.f;
@@ -497,6 +499,7 @@ void ARDCrowd24::Step(float Dt)
 		if (M.Capsule >= 0 && Capsules.IsValidIndex(M.Capsule)) Capsules[M.Capsule]->SetWorldLocation(M.Pos + FVector(0, 0, 85.f));
 		if (M.Kind != 0) ShopPlace24(M, Dt);          // (PR 7: the horse, the trolley, the rope, the line over its head; a fade at its way's end)
 	}
+	if (!bDormant) { FarInstFrame26(); TrackClip26(); }          // (the list of 2026-12-09, PR 4: a walking pre-posed copy placed every frame, not four times a second)
 	if (!bDormant) ShopTick24(Dt, Now);          // (PR 7: the carts)
 	RDL25dSolids(this);          // (the list of 2026-12-07, PR 4: the carts, their animals and the led horses solid to her where they now stand)
 	PassClock -= Dt;
@@ -626,16 +629,21 @@ void ARDCrowd24::ApplyBand(FRDCrowdMember24& M, uint8 B)
 	// (PR 7's members carry things, lead horses and push trolleys: never drawn as a bare pre-posed copy)
 	const bool bPoses = M.Kind == 0 && CVarRDCrowdInst24.GetValueOnGameThread() != 0 && L.Poses.Num() >= 2 && L.Poses[0] && L.Poses[1];
 	const bool bCull = CVarRDCrowdCull24.GetValueOnGameThread() != 0 && M.bBlocked;
+	// (the list of 2026-12-09, PR 4: a walker the band pass animates (RDList26d.cpp, rd.FarWalk26) ticks in the far bands, and past 45 m is
+	// its skinned body, not a pre-posed copy)
+	const bool bWalkAnim = RDFarWalk26On() && M.FarRule26 == 1 && B >= 2 && B <= 3;
 	// (the skinned body drawn: near to far; past 45 m only with no copies and nothing in the way; a fading one stays skinned)
-	const bool bSkin = B <= 2 || (B == 3 && (!bPoses || M.FadeDir != 0) && !bCull);
-	M.bInst = B == 3 && bPoses && M.FadeDir == 0 && !bCull;
-	if (M.bHidden == bSkin) { M.Body->SetVisibility(bSkin, true); M.bHidden = !bSkin; }
-	if (B == M.Band) return;
-	M.Band = B;
+	const bool bSkin = B <= 2 || (B == 3 && (!bPoses || M.FadeDir != 0 || bWalkAnim) && !bCull);
+	M.bInst = B == 3 && bPoses && M.FadeDir == 0 && !bCull && !bWalkAnim;
+	// (the list of 2026-12-09, PR 4, n26c: a body hidden past 45 m is not placed (Step), so shown again it stood a frame where it was last
+	// placed and jumped 3 to 7.6 m to its member: placed before it is shown)
+	if (M.bHidden == bSkin) { if (bSkin) PlaceBody(M); M.Body->SetVisibility(bSkin, true); M.bHidden = !bSkin; }
+	if (B == M.Band && bWalkAnim == M.bFarAnimOn26) return;
+	M.Band = B; M.bFarAnimOn26 = bWalkAnim;
 	const int32 Lods = L.Mesh ? L.Mesh->GetLODNum() : 1;
 	const int32 Forced = B == 0 ? 0 : B == 1 ? (Lods > 1 ? Lods / 2 + 1 : 0) : Lods;          // (1-based; 0 the engine's own choice)
-	const bool bTick = B <= 1;
-	const float Rate = B == 0 ? 0.f : CVarRDCrowdMidRate24.GetValueOnGameThread();
+	const bool bTick = B <= 1 || bWalkAnim;
+	const float Rate = B == 0 ? 0.f : bWalkAnim ? FarWalkRate26() : CVarRDCrowdMidRate24.GetValueOnGameThread();
 	auto Set = [&](USkeletalMeshComponent* C, bool bOwnAnim)
 	{
 		if (!C) return;
@@ -707,6 +715,8 @@ void ARDCrowd24::BandPass(float Now)
 		if (!bDormantM && Dh < RDC24CapReach && M.FadeDir >= 0) (M.Kind == 0 ? ForCaps : ForShopCaps).Add(TPair<float, int32>(Dh, I));
 		if (M.Kind != 0) ShopBand24(M);          // (PR 7: the horse, trolley and rope shown and ticked as the body)
 	}
+	// ---- the list of 2026-12-09, PR 4: the walkers' rules (RDList26d.cpp): those that walk animated, past 45 m the nearest on screen, the rest held
+	FarWalkPass26();
 	// ---- shadows for the nearest few
 	Near.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B_) { return A.Key < B_.Key; });
 	const int32 MaxSh = bBands ? CVarRDCrowdShadows24.GetValueOnGameThread() : 1000000;
@@ -750,13 +760,16 @@ void ARDCrowd24::BandPass(float Now)
 	for (UInstancedStaticMeshComponent* I : Isms) if (I) Xfs.Add(I);
 	for (FRDCrowdMember24& M : Members)
 	{
+		M.InstIsm26 = M.InstIx26 = -1;
 		if (!M.bInst) continue;
 		const int32 Pose = M.State == 0 ? 1 : M.State == 2 ? 2 : 0;
 		UInstancedStaticMeshComponent* I = IsmFor(LookSlot(M.Look), Pose);
 		if (!I && Pose == 2) I = IsmFor(LookSlot(M.Look), 0);
 		if (!I) continue;
 		const FRDCrowdLook24& L = G->CrowdLooks24[M.Look];
-		Xfs.FindOrAdd(I).Add(FTransform(FRotator(0.f, M.Yaw + L.MeshYaw, 0.f), M.Pos + FVector(0, 0, L.MeshZ), FVector(L.Scale)));
+		TArray<FTransform>& Xa = Xfs.FindOrAdd(I);
+		Xa.Add(FTransform(FRotator(0.f, M.Yaw + L.MeshYaw, 0.f), M.Pos + FVector(0, 0, L.MeshZ), FVector(L.Scale)));
+		M.InstIsm26 = Isms.IndexOfByKey(I); M.InstIx26 = Xa.Num() - 1;          // (the list of 2026-12-09, PR 4: FarInstFrame26 moves it every frame)
 		++Instances;
 	}
 	for (TPair<UInstancedStaticMeshComponent*, TArray<FTransform>>& P : Xfs)
@@ -778,9 +791,24 @@ FString ARDCrowd24::MemberLine(int32 I) const
 	// (PR 8: its ring's tag (-1 none) and the clip its body plays, read from its single node)
 	const UAnimSingleNodeInstance* Si = B ? B->GetSingleNodeInstance() : nullptr;
 	const UAnimationAsset* Playing = Si ? Si->GetAnimationAsset() : nullptr;
-	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
+	// (the list of 2026-12-09, PR 4: then its walk's rule, the far walker's animation on, its copy placed by FarInstFrame26, its animation not
+	// paused (under the budget a throttled body's tick is off between its updates: "not paused" is the body not frozen), walking now)
+	// (g26g: and the seconds since its own mesh was drawn on screen (its parts apart) and its pose's tick option: the budget ticks a body
+	// whose own mesh was drawn)
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	// (n26d: then its fade's way (a fade-out begun reads 1.00 at two places) and whether its look has pre-posed copies (ApplyBand's bPoses))
+	// (t26, w26: then how many of its last frames (up to 16) its clip moved on in, and how many were recorded)
+	const int32 AdvN = FMath::Min<int32>(M.AdvN26, 16);
+	const int32 Adv = FMath::CountBits(uint64(M.AdvBits26 & ((1u << AdvN) - 1u)));
+	const bool bPoses = M.Kind == 0 && G && G->CrowdLooks24.IsValidIndex(M.Look) && G->CrowdLooks24[M.Look].Poses.Num() >= 2 && G->CrowdLooks24[M.Look].Poses[0] && G->CrowdLooks24[M.Look].Poses[1];
+	// (y26d: then the allocator's tick rate for its body (1 every frame, 2 or more one frame in that many; 0 not driven by the budget))
+	const USkinnedMeshComponent* Bs = B;
+	const int32 ExtRate = Bs && Bs->IsUsingExternalTickRateControl() ? (int32)Bs->GetExternalTickRate() : 0;
+	return FString::Printf(TEXT("%d|%s|%d|%d|%.0f|%d|%d|%d|%.0f|%.0f|%.0f|%.2f|%d|%.4f|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%.2f|%d|%d|%d|%d|%d|%d"), M.Id, *Look, M.State, M.Band, M.Dist, M.bShadow ? 1 : 0, M.bHidden ? 1 : 0, M.bInst ? 1 : 0,
 		M.Pos.X, M.Pos.Y, M.Pos.Z, M.Fade, B && B->IsComponentTickEnabled() && !B->bPauseAnims ? 1 : 0, B ? B->PrimaryComponentTick.TickInterval : -1.f,
-		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip, M.Ring, Playing ? *Playing->GetName() : TEXT("-"));
+		B ? B->GetForcedLOD() : -1, M.bOnScreen ? 1 : 0, M.Capsule, M.Clip, M.Ring, Playing ? *Playing->GetName() : TEXT("-"),
+		(int32)M.FarRule26, M.bFarAnimOn26 ? 1 : 0, M.InstIsm26 >= 0 ? 1 : 0, B && !B->bPauseAnims ? 1 : 0, RDL26dWalking(M) ? 1 : 0,
+		B ? FMath::Min(Now - B->GetLastRenderTimeOnScreen(), 999.f) : -1.f, B ? (int32)B->VisibilityBasedAnimTickOption : -1, (int32)M.FadeDir, bPoses ? 1 : 0, Adv, AdvN, ExtRate);
 }
 
 bool ARDCrowd24::PoseForBake24(USkeletalMeshComponent* Body, const TArray<USkeletalMeshComponent*>& Parts, UAnimationAsset* Anim, float Time)

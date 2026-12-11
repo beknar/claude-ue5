@@ -1081,6 +1081,13 @@ public:
 	void LeftForGood24(FName Entry);
 	/** the refusal's words for a thing on the bar ("" when it may go) */
 	FString QuickBreakRefusal24(const FString& Code) const;
+	/** the list of 2026-12-09, PR 1 (RDList26a.cpp): the refusal's words for a weapon of her list with a slash on it ("" when it may go, or
+	 *  rd.SlashKeep26 0) */
+	FString SlashKeepRefusal26(int32 Index) const;
+	/** an anvil line's code ("w<index>") whose weapon keeps its slash from the break-down: the slash's name, "" none (the HUD's mark, tests) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetCraftSlash26(const FString& Code) const;
+	/** break-downs refused for a slash on the weapon (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List26") int32 SlashKeepRefused26 = 0;
 	/** the attack button's use of the bar's chosen slot (rd.QuickCursor24): true when it took the press (no blow then) */
 	bool QuickChosenAttack24(const class APlayerController* PC, bool bOldLayout);
 	/** the D-pad's step of the bar's cursor (rd.QuickCursor24) */

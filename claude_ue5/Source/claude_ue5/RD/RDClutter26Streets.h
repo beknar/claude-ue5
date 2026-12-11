@@ -38,6 +38,8 @@ struct FRDStreetFront26
 struct FRDStreetLaid26
 {
 	int32 Laid = -1; int32 Bld = -1; FName Kind; float FaceDist = 0.f, Gap = 0.f; bool bRoad = false;
+	/** a pile's pieces and its own record: the C.Laid index of the pile's own record ("pile:<design>"); -1 a piece of its own */
+	int32 Pile = -1;
 };
 
 /** rd.Streets26 (the layer; rd.Clutter26 the whole clutter) */
