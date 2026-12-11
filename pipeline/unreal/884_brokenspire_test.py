@@ -16473,7 +16473,35 @@ def crowd24_members():
         out.append({"id": int(q[0]), "look": q[1], "state": int(q[2]), "band": int(q[3]), "dist": float(q[4]), "shadow": q[5] == "1", "hidden": q[6] == "1",
                     "inst": q[7] == "1", "at": V(float(q[8]), float(q[9]), float(q[10])), "fade": float(q[11]), "ticking": q[12] == "1", "interval": float(q[13]),
                     "lod": int(q[14]), "screen": q[15] == "1", "capsule": int(q[16]), "clip": int(q[17])})
+        # (the list of 2026-12-09, PR 4 (RDList26d.cpp): its walk's rule (0 none, 1 animated, 2 held, 3 unseen), the far walker's animation on,
+        # its copy placed every frame, its animation not paused (under the budget a throttled body's tick is off between updates), walking now)
+        if len(q) >= 25:
+            out[-1].update({"rule26": int(q[20]), "anim26": q[21] == "1", "inst26": q[22] == "1", "unpaused": q[23] == "1", "walking": q[24] == "1"})
+        # (g26g: seconds since its own mesh was drawn on screen, its pose's tick option)
+        if len(q) >= 27:
+            out[-1].update({"own_drawn_s": float(q[25]), "vis_tick": int(q[26])})
+        # (n26d: its fade's way, whether its look has pre-posed copies)
+        if len(q) >= 29:
+            out[-1].update({"fade_dir": int(q[27]), "poses": q[28] == "1"})
+        # (t26, w26: how many of its last frames (up to 16) its clip moved on in, of how many recorded)
+        if len(q) >= 31:
+            out[-1].update({"clip_adv": int(q[29]), "clip_steps": int(q[30])})
+        # (y26d: the allocator's tick rate for its body: 1 every frame, n one frame in n, 0 not driven by the budget)
+        if len(q) >= 32:
+            out[-1].update({"ext_rate": int(q[31])})
     return out
+
+
+def crowd24_near_read(sec=20.0, bands=(0,), need_steps=20):
+    """(y26d) the members of the given bands once the crowd has stepped need_steps times since the call and each of them has 8 frames or more
+    recorded in its band (the record starts again when a body's band changes): {"members", "waited_s", "steps"}"""
+    st0 = crowd24_state().get("steps", 0); t0 = time.time(); Mb = []
+    while time.time() - t0 < sec:
+        yield from rwait(0.5)
+        Mb = [m for m in crowd24_members() if m["band"] in bands]
+        st = crowd24_state().get("steps", 0)
+        if st - st0 >= need_steps and Mb and all(m.get("clip_steps", 0) >= 8 for m in Mb): break
+    return {"members": Mb, "waited_s": round(time.time() - t0, 1), "steps": crowd24_state().get("steps", 0) - st0}
 
 
 def crowd24_points():
@@ -16593,10 +16621,52 @@ def crowd24_core(res, full):
         cx = min(p.x for p in fr); cy = min(p.y for p in fr); far_ = V(max(p.x for p in fr), max(p.y for p in fr), 0)
         look_at19(V(cx, cy, 0), far_, -6.0); G["pawn"].set_actor_hidden_in_game(False); stop21()
     yield from rwait(1.5)
+    # (y26d: the near band read once its bodies have 8 frames or more recorded in it: read 1.5 s after the camera's move, their 16 frames
+    # reached back to the middle band they stood in before it; the crowd's own steps counted, 20 at least)
+    nr = yield from crowd24_near_read(20.0, (0,), 20); res["near_wait"] = {"s": nr["waited_s"], "steps": nr["steps"]}
     M = crowd24_members(); st = crowd24_state(); res["bands_state"] = {k: st.get(k) for k in ("b0", "b1", "b2", "b3", "b4", "shadows", "instances", "capsules", "band_ms", "pass_ms")}
     b0 = [m for m in M if m["band"] == 0]; b1 = [m for m in M if m["band"] == 1]; b2 = [m for m in M if m["band"] == 2]; b3 = [m for m in M if m["band"] == 3]
     res["bands"] = {"near": len(b0), "middle": len(b1), "far": len(b2), "very_far": len(b3)}
-    res["near_ticking_full"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    # (t26: under the budget a body's tick function is turned on and off frame by frame by the allocator, and t26g read 5 near walkers drawn
+    # 0.21 s before with their ticks off at the moment of reading while n26d read 6 of 6 standing ones on: the flag at one moment is no
+    # measure of the rate. Full rate is the clip moving on in every one of its last frames (8 at least recorded) with no interval of its
+    # own; the flag at the reading is kept beside it. w26: read once a frame (by crowd step it read 5 of 16 for every near body), and shown
+    # to tell a throttled body apart below)
+    res["near_flag_ticking"] = sum(1 for m in b0 if m["ticking"] and m["interval"] < 0.001)
+    res["near_ticking_full"] = sum(1 for m in b0 if m["interval"] < 0.001 and m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
+    # (g26h: 0 of 6 near bodies ticking at the reading; each one's tick, interval, pause, the seconds since its own mesh was drawn and its pose's
+    # tick option recorded, so the next run names why)
+    res["near_detail"] = [{"id": m["id"], "state": m["state"], "ticking": m["ticking"], "interval": m["interval"], "unpaused": m.get("unpaused"),
+                           "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps"), "ext_rate": m.get("ext_rate"),
+                           "screen": m["screen"], "hidden": m["hidden"], "fade": m["fade"], "own_drawn_s": m.get("own_drawn_s"), "vis_tick": m.get("vis_tick"),
+                           "dist": round(m["dist"])} for m in b0][:12]
+    res["near_rate1"] = sum(1 for m in b0 if m.get("ext_rate") == 1)
+    # ---- the measure shown on bodies known to be throttled: the allocator forced to tick every body every 4th frame, uninterpolated
+    # (a.Budget.Debug.Force), the near and middle bands read again once 20 crowd steps have passed under it: none may read full rate. Put back
+    # whatever happens. (y26d read no near body after 5 s: the bands now read are the near and the middle, their counts and her place kept)
+    ctl = {"forced_rate": 4}
+    try:
+        for c, v in (("a.Budget.Debug.Force.Rate", 4), ("a.Budget.Debug.Force.Interp", 0), ("a.Budget.Debug.Force.ExcludeAlwaysTicked", 0), ("a.Budget.Debug.Force", 1)):
+            crowd24_cvar(c, v)
+        cr = yield from crowd24_near_read(20.0, (0, 1), 24)
+        Mc = [m for m in cr["members"] if m["interval"] < 0.001]
+        ctl["waited_s"] = cr["waited_s"]; ctl["steps"] = cr["steps"]
+        ctl["near"] = sum(1 for m in Mc if m["band"] == 0); ctl["middle"] = sum(1 for m in Mc if m["band"] == 1)
+        ctl["read"] = sum(1 for m in Mc if m.get("clip_steps", 0) >= 8)
+        ctl["full"] = sum(1 for m in Mc if m.get("clip_steps", 0) >= 8 and m.get("clip_adv", -1) == m.get("clip_steps"))
+        ctl["ext_rates"] = sorted({m.get("ext_rate") for m in Mc if m.get("ext_rate") is not None})
+        ctl["detail"] = [{"id": m["id"], "band": m["band"], "clip_adv": m.get("clip_adv"), "clip_steps": m.get("clip_steps"), "ext_rate": m.get("ext_rate"),
+                          "dist": round(m["dist"])} for m in Mc][:8]
+        if not Mc:
+            stc = crowd24_state(); hp = G["pawn"].get_actor_location()
+            ctl["none_why"] = {"bands": {k: stc.get(k) for k in ("b0", "b1", "b2", "b3", "b4", "dormant")}, "her": [round(hp.x), round(hp.y), round(hp.z)]}
+    finally:
+        # (the engine's defaults: off, rate 4, no interpolation, always-ticked ones forced too)
+        crowd24_cvar("a.Budget.Debug.Force", 0); crowd24_cvar("a.Budget.Debug.Force.Rate", 4); crowd24_cvar("a.Budget.Debug.Force.Interp", 0)
+        crowd24_cvar("a.Budget.Debug.Force.ExcludeAlwaysTicked", 0)
+    yield from rwait(2.0)
+    res["near_throttled_control"] = ctl
+    res["measure_tells"] = ctl.get("read", 0) > 0 and ctl.get("full", 1) == 0
     # (the list of 2026-12-07, PR 2: under the animation budget (rd.AnimBudget25 1) a middle-band body keeps no tick interval of its own: the
     # allocator slows it by its distance; anim25 measures its rate)
     budget25 = unreal.SystemLibrary.get_console_variable_int_value("rd.AnimBudget25") == 1
@@ -16605,15 +16675,29 @@ def crowd24_core(res, full):
     # slower whether its tick is on or off now; without it, it must tick at its interval)
     res["middle_slower"] = sum(1 for m in b1 if (m["ticking"] and m["interval"] > 0.03) or budget25)
     res["middle_tick_off_now"] = sum(1 for m in b1 if not m["ticking"])
+    # (the list of 2026-12-09, PR 4: rd.FarWalk26 1 animates the walkers in the far band; one standing may still be frozen. A walker frozen with
+    # its rule decided (not one that began walking since the last band pass) is a fault; with the switch off, the far band frozen as before)
+    farwalk26 = unreal.SystemLibrary.get_console_variable_int_value("rd.FarWalk26") == 1
     res["far_frozen"] = sum(1 for m in b2 if not m["ticking"])
+    res["far_walkers"] = sum(1 for m in b2 if m.get("walking")); res["far_standing"] = len(b2) - res["far_walkers"]
+    res["far_walkers_frozen"] = sum(1 for m in b2 if m.get("walking") and not m.get("unpaused") and m.get("rule26", 0) != 0)
+    res["far_standing_frozen"] = sum(1 for m in b2 if not m.get("walking") and not m["ticking"])
     # (a fading member stays skinned in every band (ApplyBand: no pre-posed copy while it fades); x25b read one of 5 so)
-    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if m["inst"] or m["hidden"] or m["fade"] < 0.999)
-    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
+    # (n26d: one member read skinned at fade "1.00": a fade-out just begun prints so; its fade's way read too. ApplyBand's own rule draws a
+    # look with no pre-posed copies skinned past 45 m: counted so, and listed)
+    def vf_ok(m):
+        return (m["inst"] or m["hidden"] or m["fade"] < 0.999 or m.get("fade_dir", 0) != 0 or m.get("poses") is False
+                or (farwalk26 and m.get("anim26")))
+    res["very_far_inst_or_hidden"] = sum(1 for m in b3 if vf_ok(m))
+    res["very_far_walkers_skinned"] = sum(1 for m in b3 if m.get("anim26") and not m["hidden"])
+    res["very_far_skinned"] = [{"id": m["id"], "fade": m["fade"], "fade_dir": m.get("fade_dir"), "poses": m.get("poses"), "rule26": m.get("rule26"),
+                                "anim26": m.get("anim26"), "state": m["state"], "dist": round(m["dist"])} for m in b3 if not (m["inst"] or m["hidden"])][:6]
     res["very_far_instanced"] = sum(1 for m in b3 if m["inst"]); res["very_far_blocked_hidden"] = sum(1 for m in b3 if m["hidden"] and not m["inst"])
     res["shadow_casters"] = sum(1 for m in M if m["shadow"]); res["shadow_off_near_band"] = sum(1 for m in M if m["shadow"] and m["band"] != 0)
     res["forced_lod_by_band"] = {b: sorted({m["lod"] for m in M if m["band"] == b}) for b in range(4)}
-    bands_ok = (len(b0) == res["near_ticking_full"] and len(b1) == res["middle_slower"] and len(b2) == res["far_frozen"] and len(b3) == res["very_far_inst_or_hidden"]
-                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0)
+    far_band_ok = res["far_walkers_frozen"] == 0 if farwalk26 else len(b2) == res["far_frozen"]
+    bands_ok = (len(b0) == res["near_ticking_full"] and len(b1) == res["middle_slower"] and far_band_ok and len(b3) == res["very_far_inst_or_hidden"]
+                and res["shadow_casters"] <= 10 and res["shadow_off_near_band"] == 0 and (res["measure_tells"] or not budget25))
     # ---- the very far: from the square's corner toward the far one (62 m across: o24's Graymourne read 10 past 45 m there), members past 45 m
     # drawn as instances (their skinned body hidden), none behind a building
     far_at = V(cx, cy, 0) if fr else V(sq.x - 2000.0, sq.y - 2000.0, 0)
@@ -16627,9 +16711,11 @@ def crowd24_core(res, full):
             isms_n += c_.get_instance_count(); isms_vis += 1 if c_.is_visible() and c_.get_instance_count() > 0 else 0
     res["far_view"] = {"stand": [round(far_at.x), round(far_at.y)], "dormant": st2.get("dormant"), "very_far": len(vf), "instanced": sum(1 for m in vf if m["inst"]),
                        "instanced_skin_hidden": sum(1 for m in vf if m["inst"] and m["hidden"]), "hidden_not_instanced": sum(1 for m in vf if m["hidden"] and not m["inst"]),
-                       "skinned_shown": sum(1 for m in vf if not m["hidden"]), "state_instances": st2.get("instances"), "ism_instances": isms_n, "isms_drawn": isms_vis}
+                       "skinned_shown": sum(1 for m in vf if not m["hidden"]), "state_instances": st2.get("instances"), "ism_instances": isms_n, "isms_drawn": isms_vis,
+                       "walkers_skinned": sum(1 for m in vf if m.get("anim26") and not m["hidden"])}
     fv = res["far_view"]
-    far_ok = fv["very_far"] == 0 or fv["instanced"] > 0 and fv["instanced"] == fv["instanced_skin_hidden"] and fv["ism_instances"] == fv["instanced"]
+    # (the list of 2026-12-09, PR 4: the nearest walkers past 45 m are their skinned bodies, animated, not copies)
+    far_ok = fv["very_far"] == 0 or (fv["instanced"] + fv["walkers_skinned"]) > 0 and fv["instanced"] == fv["instanced_skin_hidden"] and fv["ism_instances"] == fv["instanced"]
     res["far_ok"] = far_ok
     bands_ok = bands_ok and far_ok
     res["bands_ok"] = bands_ok
@@ -19605,9 +19691,15 @@ def anim25_core(res, heaven):
     # (the crowd's bands under the budget: the middle band ticks with no interval of its own, the far band frozen)
     M = crowd24_members()
     res["crowd_bands_budget"] = {"middle": sum(1 for m in M if m["band"] == 1), "middle_interval_0": sum(1 for m in M if m["band"] == 1 and m["interval"] < 0.001),
-                                 "far": sum(1 for m in M if m["band"] == 2), "far_frozen": sum(1 for m in M if m["band"] == 2 and not m["ticking"])}
+                                 "far": sum(1 for m in M if m["band"] == 2), "far_frozen": sum(1 for m in M if m["band"] == 2 and not m["ticking"]),
+                                 "far_walkers": sum(1 for m in M if m["band"] == 2 and m.get("walking")),
+                                 "far_walkers_frozen": sum(1 for m in M if m["band"] == 2 and m.get("walking") and not m.get("unpaused") and m.get("rule26", 0) != 0),
+                                 "far_standing_frozen": sum(1 for m in M if m["band"] == 2 and not m.get("walking") and not m["ticking"])}
     cb_ = res["crowd_bands_budget"]
-    cond(res, "bands_budget", {"middle_no_interval": cb_["middle"] == cb_["middle_interval_0"], "far_frozen": cb_["far"] == cb_["far_frozen"]})
+    # (the list of 2026-12-09, PR 4: far standing members may be frozen; a far walker must not be (rd.FarWalk26 1); with the switch off as before)
+    fw26 = unreal.SystemLibrary.get_console_variable_int_value("rd.FarWalk26") == 1
+    cond(res, "bands_budget", {"middle_no_interval": cb_["middle"] == cb_["middle_interval_0"],
+                               "far_walkers_not_frozen": cb_["far_walkers_frozen"] == 0 if fw26 else cb_["far"] == cb_["far_frozen"]})
     # ---- 5. the budget off: URO with our distance factors; the townsfolk near at full rate, far slower; the crowd's middle band its own interval again
     anim25_cv("rd.AnimBudget25", 0); g.apply_anim25(); yield from rwait(2.0); g.apply_anim25(); yield from rwait(1.0)
     Lu = yield from anim25_probe(8.0)
@@ -22789,6 +22881,197 @@ def wander25_step(name, city):
 
 
 STEPS.update({"wander25": lambda: wander25_step("wander25", "Brokenspire"), "wander25h": lambda: wander25_step("wander25h", "Heaven")})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-09, PR 4: far people walk
+L26D = unreal.RDList26dLib
+
+
+def faranim26_cv(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def faranim26_read():
+    """the probe's records (RDList26d.cpp's GetFarAnim26)"""
+    out = {"kinds": {}, "glides": []}
+    for l in L26D.get_far_anim26(G["gen"]):
+        q = str(l).split("|")
+        if q[0] == "probe" and len(q) >= 11:
+            out.update({"armed": q[1] == "1", "frames": int(q[2]), "secs": float(q[3]), "bodies": int(q[4]), "windows": int(q[5]), "moving": int(q[6]),
+                        "far_moving": int(q[7]), "gliders": int(q[8]), "farwalk": int(q[9]), "cap": int(q[10])})
+        elif q[0] == "kind" and len(q) >= 8:
+            out["kinds"][q[1]] = {"bodies": int(q[2]), "windows": int(q[3]), "moving": int(q[4]), "far_moving": int(q[5]), "gliders": int(q[6]), "held": int(q[7])}
+        # (a26e read none: a glide line has 15 fields, and the test wanted 16, so no glider's detail was ever recorded)
+        elif q[0] == "glide" and len(q) >= 15:
+            out["glides"].append({"key": q[1], "kind": q[2], "t": float(q[3]), "moved": float(q[4]), "bones": float(q[5]), "dist": float(q[6]), "band": int(q[7]),
+                                  "state": int(q[8]), "rule": int(q[9]), "anim": q[10] == "1", "ticking": q[11] == "1", "paused": q[12] == "1",
+                                  "drawn": int(q[13]), "frames": int(q[14]),
+                                  "own_drawn": int(q[15]) if len(q) > 15 else -1, "vis_tick": int(q[16]) if len(q) > 16 else -1,
+                                  "clip": q[17] if len(q) > 17 else "", "rate": float(q[18]) if len(q) > 18 else -1.0, "lod": int(q[19]) if len(q) > 19 else -1,
+                                  "driven": q[20] == "1" if len(q) > 20 else None, "ext_rate": int(q[21]) if len(q) > 21 else -1,
+                                  "clip_adv_s": float(q[22]) if len(q) > 22 else -1.0, "stopped_frames": int(q[23]) if len(q) > 23 else -1,
+                                  "bones_n": int(q[24]) if len(q) > 24 else -1, "tick_on_frames": int(q[25]) if len(q) > 25 else -1,
+                                  "budgeted_prereqs": int(q[26]) if len(q) > 26 else -1})
+    return out
+
+
+def faranim26_walk():
+    """the crowd's walkers by rule now (GetFarWalk26)"""
+    q = str(L26D.get_far_walk26(G["gen"])).split("|")
+    keys = ("farwalk", "cap", "walking", "animated", "held", "free", "b2_walkers", "b3_walkers", "b3_skinned", "b3_inst", "drawn", "ticking", "b3_capped", "gap_never")
+    out = {}
+    for k, v in zip(keys, q):
+        try: out[k] = int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def faranim26_probe(sec):
+    """every drawn NPC body (the crowd's members of every kind, the wanderers, the led horses, the townsfolk and workers) for sec seconds: a
+    second at a time, its place's move against its bones' movement in its own frame (C++, every frame); the walkers' rules read each second"""
+    g = G["gen"]
+    L26D.arm_far_anim26(g, True)
+    walks = []
+    try:
+        t0 = time.time()
+        while time.time() - t0 < sec:
+            yield from rwait(1.0)
+            walks.append(faranim26_walk())
+        r = faranim26_read()
+    finally:
+        L26D.arm_far_anim26(G["gen"], False)
+    r["glides"] = r["glides"][:12]
+    r["walks_last"] = walks[-1] if walks else {}
+    for k in ("walking", "animated", "held", "free", "b3_walkers", "b3_skinned", "b3_inst", "ticking", "b3_capped", "gap_never"):
+        r[k + "_max"] = max((w.get(k, 0) for w in walks if isinstance(w.get(k, 0), int)), default=0)
+    return r
+
+
+def faranim26_stands(sq):
+    """the stands: a corner of the square looking over it (its far members past 30 and 45 m), and 50 to 70 m out of the square looking back at
+    it with a clear line (every member past 45 m: the cap, the held and the instanced)"""
+    out = []
+    fr = crowd24_points().get("free", [])
+    if fr:
+        cx = min(p.x for p in fr); cy = min(p.y for p in fr)
+        out.append(("corner", V(cx, cy, 0), V(max(p.x for p in fr), max(p.y for p in fr), 0)))
+    else:
+        out.append(("corner", V(sq.x - 2000.0, sq.y - 2000.0, 0), V(sq.x + 1500.0, sq.y + 1500.0, 0)))
+    tried = []
+    for d in (5500.0, 6500.0, 5000.0, 7000.0):
+        for k in range(16):
+            a_ = math.radians(k * 22.5); q_ = V(sq.x + math.cos(a_) * d, sq.y + math.sin(a_) * d, 0)
+            gh = hit_of24(V(q_.x, q_.y, sq.z + 1500.0), V(q_.x, q_.y, sq.z - 1500.0))
+            if gh is None or abs(gh[3].z - sq.z) > 250.0: tried.append("roof or no ground"); continue
+            gz = gh[3].z
+            if hit_of24(V(q_.x, q_.y, gz + 170.0), V(sq.x, sq.y, sq.z + 150.0)) is not None: tried.append("blocked"); continue
+            out.append(("out", V(q_.x, q_.y, gz), V(sq.x, sq.y, sq.z)))
+            return out, tried[-6:]
+    return out, tried[-6:]
+
+
+def faranim26_core(res, heaven):
+    """the checks a city's square shares (see faranim26_step); res filled in place, its false conditions in res["failed"]"""
+    g = G["gen"]
+    for k, v in (("rd.AnimBudget25", 1), ("rd.Crowd24", 1), ("rd.Wander25", 1), ("rd.FarWalk26", 1), ("rd.FarWalkers26", 12)):
+        faranim26_cv(k, v)
+    g.force_crowd_hour24(12.0); g.set_town_hour(12.0); g.set_crowd_setting24(1, False)
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    res["world_wait"] = yield from crowd24_world(300.0)
+    counts = g.get_editor_property("crowd_counts24")
+    res["crowd_ready"] = yield from crowd24_ready(counts.y, 60.0)
+    stands, tried = faranim26_stands(sq)
+    res["stands"] = [{"name": n, "at": [round(a.x), round(a.y)]} for n, a, _ in stands]; res["stands_refused"] = tried
+    # ---- each stand: the old rule first (its gliders recorded), then the new one, 10 s each
+    old_g = new_g = 0; new_far = 0; new_bodies = 0; held_glides = 0; out_read = False
+    for n, at, look in stands:
+        look_at19(at, look, -5.0 if n == "corner" else -3.0); stop21()
+        yield from rwait(2.0)
+        rec = {}
+        for fw in (0, 1):
+            faranim26_cv("rd.FarWalk26", fw); yield from rwait(2.5)
+            rec["old" if fw == 0 else "new"] = yield from faranim26_probe(10.0)
+        res["stand_" + n] = rec
+        old_g += rec["old"].get("gliders", 0); new_g += rec["new"].get("gliders", 0)
+        new_far += rec["new"].get("far_moving", 0); new_bodies += rec["new"].get("bodies", 0)
+        held_glides += sum(1 for x in rec["new"]["glides"] if x["rule"] == 2)
+        if n == "out": out_read = rec["new"].get("windows", 0) > 0
+        if n == "out":
+            shot_ = yield from shot_file19("faranim26" + ("h" if heaven else "") + "_out"); res["shot_out"] = bool(shot_)
+    res["gliders"] = {"old_rule": old_g, "new_rule": new_g, "new_far_moving_windows": new_far, "held_gliding": held_glides}
+    cond(res, "walk", {"bodies_read": new_bodies > 0, "old_rule_glides_shown": old_g > 0, "no_gliders": new_g == 0,
+                       "far_walkers_read": new_far > 0, "held_do_not_slide": held_glides == 0, "out_stand_read": out_read})
+    # ---- the cap: rd.FarWalkers26 2 from the far stand: more held, none gliding; back to 24
+    far_stand = [s for s in stands if s[0] == "out"]
+    if far_stand:
+        n, at, look = far_stand[0]
+        look_at19(at, look, -3.0); stop21()
+        faranim26_cv("rd.FarWalkers26", 2); yield from rwait(2.5)
+        try:
+            cap = yield from faranim26_probe(8.0)
+        finally:
+            faranim26_cv("rd.FarWalkers26", 12)
+        res["cap2"] = cap
+        # (a26e: the cap counted every animated walker past 45 m, the children at play (left animated by design) among them: the capped kinds
+        # only now (GetFarWalk26's b3_capped: not a child at play, not one moved aside by a cart), and no slack)
+        cond(res, "cap", {"skinned_within_cap": cap.get("b3_capped_max", 99) <= 2, "no_gliders": cap.get("gliders", 1) == 0})
+    # ---- the cost (recorded only: the editor's frame swings; the package measures it in PR 10): from the far stand, rd.FarWalk26 0 / 1
+    # alternated three times, each 3 s to settle and 4 s read (stat unit's median), with the bodies ticking and skinned drawn
+    cost = {"readings": []}
+    if far_stand:
+        n, at, look = far_stand[0]
+        look_at19(at, look, -3.0); stop21()
+        for k in range(3):
+            for fw in (0, 1):
+                faranim26_cv("rd.FarWalk26", fw); yield from rwait(3.0)
+                ms = yield from crowd24_times(4.0)
+                w_ = faranim26_walk()
+                cost["readings"].append({"farwalk": fw, "ms": ms, "ticking": w_.get("ticking"), "drawn": w_.get("drawn"), "b3_skinned": w_.get("b3_skinned")})
+        names = ("game", "render", "rhi", "gpu", "frame")
+        def med(fw, i):
+            xs = [r["ms"][i] for r in cost["readings"] if r["farwalk"] == fw and r["ms"]]
+            return round(crowd24_median(xs), 2) if xs else None
+        cost["median_ms"] = {("on" if fw else "off"): {names[i]: med(fw, i) for i in range(5)} for fw in (0, 1)}
+        cost["note"] = "recorded in the editor only; the package's cost is read in PR 10"
+    res["cost_editor"] = cost
+    faranim26_cv("rd.FarWalk26", 1)
+    shot_ = yield from shot_file19("faranim26" + ("h" if heaven else "")); res["shot"] = bool(shot_)
+    return not res.get("failed")
+
+
+def faranim26_step(name, city):
+    """the list of 2026-12-09, PR 4 (RD/RDList26d.cpp: rd.FarWalk26, rd.FarWalkers26): "in the cities, sometimes far away townsfolk appear to
+    move without walking, as if their animations aren't running". The city's square at noon at Medium, from a corner of the square and from
+    50 to 70 m out of it looking back: every drawn NPC body (the crowd's members of every kind, the wanderers, the led horses, the townsfolk
+    and workers) sampled every frame for 10 s, a second at a time; a "glider" moved more than 30 cm in a second while its bones moved less
+    than 2 cm in its own frame. The old rule (rd.FarWalk26 0) first, its gliders recorded (shown), then the new: none, some walkers past 30 m
+    read moving, none held sliding; rd.FarWalkers26 2: no more than its number skinned past 45 m and none gliding; the cost with and without
+    (recorded); pictures"""
+    g = G["gen"]; res = {"city": city}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24(); ok = False
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) < 2 or st[1] not in ((city, "") if city == "Brokenspire" else (city,)):
+            yield from to_town(city); refresh(); g = G["gen"]
+        ok = yield from faranim26_core(res, city == "Heaven")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        ok = False
+    finally:
+        g = G["gen"]
+        for k, v in (("rd.FarWalk26", 1), ("rd.FarWalkers26", 12)): faranim26_cv(k, v)
+        try:
+            L26D.arm_far_anim26(g, False)
+            g.set_crowd_setting24(set_was, False); g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result(name, ok and "error" not in res, **res)
+
+
+STEPS.update({"faranim26": lambda: faranim26_step("faranim26", "Brokenspire"), "faranim26h": lambda: faranim26_step("faranim26h", "Heaven")})
+
 
 # ================================================================================================ the list of 2026-12-09 (docs/improvements26_plan.md), PR 3: the thatch
 def bld_walls26():
