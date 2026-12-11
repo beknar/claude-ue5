@@ -21,19 +21,24 @@
 #include "RD/RDTown.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Containers/Ticker.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDDocks26, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDDocks26(TEXT("rd.Docks26"), 1,
 	TEXT("The list of 2026-12-09, PR 6: Graymourne's docks' clutter (RDClutter26Docks.cpp); 0 none of it (the clutter's other layers stay)."), ECVF_Default);
+static TAutoConsoleVariable<float> CVarRDDocks26SliceMs(TEXT("rd.Docks26SliceMs"), 8.f,
+	TEXT("PR 6's docks: the kinds are laid over frames, a slice a frame of about this many ms (the layer's own reading of the harbour in the first; "
+	     "p26b: laid in one call they were 640 ms, one kind 139 ms)."), ECVF_Default);
 
 bool RDDocks26On() { return CVarRDDocks26.GetValueOnGameThread() != 0; }
 
 namespace
 {
 	// (the dock kinds this layer runs by PR 5's rules, over the DockEdge band; the warehouses' by their wall feet; its own: the layer's points)
-	const TCHAR* const RDCl26dEdgeKinds[] = { TEXT("DkPosts"), TEXT("DkFrames"), TEXT("DkCrates"), TEXT("DkBarrels"), TEXT("DkSacks"), TEXT("DkFish"),
-		TEXT("DkGear"), TEXT("DkRopes"), TEXT("DkNets"), TEXT("DkBuckets"), TEXT("DkPlanks"), TEXT("DkDebris"), TEXT("DkWetEdge"), TEXT("DkEdgeStain") };
+	// (the nets early: laid after the crates and ropes, p26b's apart rule left them no place)
+	const TCHAR* const RDCl26dEdgeKinds[] = { TEXT("DkPosts"), TEXT("DkFrames"), TEXT("DkNets"), TEXT("DkCrates"), TEXT("DkBarrels"), TEXT("DkSacks"), TEXT("DkFish"),
+		TEXT("DkGear"), TEXT("DkRopes"), TEXT("DkBuckets"), TEXT("DkPlanks"), TEXT("DkDebris"), TEXT("DkWetEdge"), TEXT("DkEdgeStain") };
 	const TCHAR* const RDCl26dWhKind = TEXT("DkWhPiles");
 	const TCHAR* const RDCl26dDoorKind = TEXT("DkWhDoor");
 	const TCHAR* const RDCl26dRackKind = TEXT("DkRackBits");
@@ -55,11 +60,16 @@ namespace
 	struct FRDCl26dLanes
 	{
 		TArray<FVector> A, B; TArray<float> Half; TArray<uint8> Kind;
-		/** how far a footprint of radius R at P keeps off every way's core (negative: on one) */
-		float Clear(const FVector& P, float R) const
+		/** how far a footprint of radius R at P keeps off the cores of the ways whose kinds are in the mask (bit per kind; negative: on one).
+		 *  As the tests measure: a street's or path's core by the piece's place, every other way's by its footprint (R) */
+		float Clear(const FVector& P, float R, uint32 KindMask) const
 		{
 			float Best = 1e9f;
-			for (int32 I = 0; I < A.Num(); ++I) Best = FMath::Min(Best, RDCl26dSegDist(P, A[I], B[I]) - Half[I] - R);
+			for (int32 I = 0; I < A.Num(); ++I)
+			{
+				if (!(KindMask & (1u << Kind[I]))) continue;
+				Best = FMath::Min(Best, RDCl26dSegDist(P, A[I], B[I]) - Half[I] - (Kind[I] <= 1 ? 0.f : R));
+			}
 			return Best;
 		}
 	};
@@ -69,8 +79,13 @@ namespace
 	{
 		TWeakObjectPtr<ARDClutter26> Of;
 		bool bOn = false; double Ms = 0.0;
-		int32 Band = 0, Racks = 0, Chimneys = 0, Smokes = 0, Gulls = 0, Mud = 0, Own = 0, Flies = 0, Guts = 0, LaneRefused = 0;
+		/** over frames: all the slices' time, how many, the first's part before its kinds (the harbour read, the ways kept, the marks), laid to
+		 *  the end; PCG's queue asked (rd.ClutterPcg26) instead of this layer's slices for the kinds by PR 5's rules */
+		double TotalMs = 0.0, SyncMs = 0.0; int32 Slices = 0; bool bDone = false, bPcg = false;
+		int32 Band = 0, Racks = 0, Chimneys = 0, Smokes = 0, Gulls = 0, Mud = 0, Own = 0, Flies = 0, Guts = 0, LaneRefused = 0, Keep = 0;
 		TMap<FName, int32> Kinds;
+		/** the layer's own kinds: their candidates, those off the ways, and what LayKind refused of the rest */
+		TMap<FName, FString> OwnWhy;
 		FString Why;
 		TArray<FVector> RackAt; TArray<float> RackYaw; TArray<FVector> ChimneyAt; TArray<int32> ChimneyBld;
 	};
@@ -190,7 +205,7 @@ void ARDSection::Clutter26Docks(FRDDocks26& D) const
 			D.QuayHalf = 120.f;
 		}
 	}
-	// ---- the band of quay ground: open ground 1.2 to 13.5 m from the water, four points a tile, each's way out from the nearest water
+	// ---- the band of quay ground: open ground 1.2 to 13.5 m from the water, two points a tile, each's way out from the nearest water
 	{
 		const FIntRect Rr(H.Min - FIntPoint(6, 6), H.Max + FIntPoint(6, 6));
 		for (int32 X = Rr.Min.X; X < Rr.Max.X; ++X)
@@ -199,7 +214,11 @@ void ARDSection::Clutter26Docks(FRDDocks26& D) const
 				const FIntPoint T(X, Y);
 				if (!Land(T) || IsPier(T)) continue;
 				const FVector C = Flat(LocalToWorld(T));
-				for (int32 K = 0; K < 4; ++K)
+				// (two points a tile on a diagonal, the other diagonal on the next tile: four a tile were 2408 points and 666 ms of laying with
+				// the C++ back-end in n26g, and the kinds' pruning kept few of them)
+				const bool bEven = ((X + Y) & 1) == 0;
+				const int32 Ks[2] = { bEven ? 0 : 1, bEven ? 3 : 2 };
+				for (const int32 K : Ks)
 				{
 					const FVector P = C + FVector((K & 1) ? M * 0.25f : -M * 0.25f, (K & 2) ? M * 0.25f : -M * 0.25f, 0.f);
 					// (the nearest water: the nearest point of the nearest water tile within 6 tiles)
@@ -259,10 +278,170 @@ namespace
 		return L;
 	}
 
-	/** a footprint's reach for the ways: its radius, or a pile's (PR 5's piles are up to about 1.3 m across their middle) */
-	float RDCl26dReach(const FRDClutterKind26& K, float Sc)
+	/** what LayKind refused, by its reason, since a snapshot (each kind's diagnosis) */
+	FString RDCl26dRefusedSince(const ARDClutter26& C, const TMap<FName, int32>& Was)
 	{
-		return FMath::Max(K.Radius * Sc, (K.PileChance > 0.f && K.Piles.Num() > 0) ? 130.f : 0.f);
+		TArray<TPair<FName, int32>> D;
+		for (const auto& Kv : C.RefusedWhy) { const int32* W = Was.Find(Kv.Key); const int32 N0 = Kv.Value - (W ? *W : 0); if (N0 > 0) D.Add(TPair<FName, int32>(Kv.Key, N0)); }
+		D.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value; });
+		FString Out;
+		for (int32 I = 0; I < D.Num() && I < 4; ++I) Out += FString::Printf(TEXT("%s%s=%d"), I ? TEXT(",") : TEXT(""), *D[I].Key.ToString(), D[I].Value);
+		return Out;
+	}
+
+	// ---- the laying over frames (p26b: the fifteen kinds laid in one call by PR 5's C++ back-end were 640 ms, one kind 139 ms; now a queue of
+	// kinds, each's places chosen (PR 5's RunCpp's rules: the points, density x draw over the threshold, pruned, turned and scaled) and laid
+	// through LayKind a few at a time, until rd.Docks26SliceMs is spent, a slice a frame)
+	struct FRDCl26dCand { int32 I; float Score; };
+	/** a kind to lay: its places (own: made by the layer; bSelect: chosen from the zones' points, a share of them a slice), where it is */
+	struct FRDCl26dJob
+	{
+		FName Kind; bool bSelect = false; bool bOwn = false; uint8 Backend = 2;
+		TArray<FRDClutterLayIn26> In;
+		TArray<FRDCl26dCand> Cands;
+		int32 Scan = 0; bool bSelected = false;
+		int32 Next = 0, Lane = 0, Laid = 0, Frames = 0, Points = 0, Kept = 0;
+		double Ms = 0.0, MaxMs = 0.0;
+		/** a place's cost in LayKind as measured (ms): a batch is as many as the slice has time left for, 1 to 8 */
+		double PerMs = 1.0;
+		bool bStarted = false;
+		TMap<FName, int32> Was;
+	};
+	struct FRDCl26dWork
+	{
+		uint32 Gen = 0;
+		TWeakObjectPtr<ARDClutter26> Of;
+		TArray<FRDCl26dJob> Jobs;
+		int32 J = 0;
+		FRDCl26dLanes Ln;
+		int32 Laid0 = 0, KeepAt = -1;
+		float QuayOff = 0.f; int32 QuayFree = 0, QuaySamples = 0;
+	};
+	FRDCl26dWork GRDCl26dWork;
+	uint32 GRDCl26dGen = 0;
+
+	/** a kind's places from the zones' points, as PR 5's RunCpp chooses them (its hash, density x draw over the threshold, pruned, turned and
+	 *  scaled), and off the ways by the test's own measure: the points scanned until the slice's budget is spent; true when chosen */
+	bool RDCl26dSelect(const ARDClutter26& C, const FRDClutterKind26& K, const FRDCl26dLanes& Ln, FRDCl26dJob& Jb, double T0, double Budget)
+	{
+		const uint32 Mask = ARDClutter26::ZoneMask(K);
+		const uint32 Kh = HashCombine(C.TownSeed ^ 0x26C1u, GetTypeHash(K.Name));
+		while (Jb.Scan < C.Points.Num())
+		{
+			if (FPlatformTime::Seconds() - T0 >= Budget) return false;
+			const int32 End = FMath::Min(Jb.Scan + 128, C.Points.Num());
+			for (int32 I = Jb.Scan; I < End; ++I)
+			{
+				const FRDClutterPoint26& P = C.Points[I];
+				if (!C.PointFor(K, P, Mask)) continue;
+				++Jb.Points;
+				const float Score = C.PointDensity(K, P) * RDCl26dU(HashCombine(Kh, P.Hash));
+				if (Score >= K.Threshold && Score > 0.f) Jb.Cands.Add({ I, Score });
+			}
+			Jb.Scan = End;
+		}
+		TArray<FRDCl26dCand>& Kept = Jb.Cands;
+		Jb.Kept = Kept.Num();
+		Kept.Sort([](const FRDCl26dCand& A, const FRDCl26dCand& B) { return A.Score > B.Score; });
+		// (self-pruning by cells of the pruning distance)
+		const float Pr = FMath::Max(K.Prune, 1.f);
+		TMap<FIntPoint, TArray<FVector>> Cells;
+		for (const FRDCl26dCand& Kc : Kept)
+		{
+			const FRDClutterPoint26& P = C.Points[Kc.I];
+			const FIntPoint Cp(FMath::FloorToInt(P.At.X / Pr), FMath::FloorToInt(P.At.Y / Pr));
+			bool bNear = false;
+			for (int32 Dx = -1; Dx <= 1 && !bNear; ++Dx)
+				for (int32 Dy = -1; Dy <= 1 && !bNear; ++Dy)
+					if (const TArray<FVector>* Ce = Cells.Find(Cp + FIntPoint(Dx, Dy)))
+						for (const FVector& T : *Ce) if (FVector::DistSquared2D(T, P.At) < Pr * Pr) { bNear = true; break; }
+			if (bNear) continue;
+			Cells.FindOrAdd(Cp).Add(P.At);
+			const uint32 H = HashCombine(Kh ^ 0x7A11u, P.Hash);
+			FTransform Xf = C.PointXf(K, P);
+			const float Yaw = Xf.Rotator().Yaw + (RDCl26dU(H) - 0.5f) * 2.f * K.YawJitter;
+			const float Sc = FMath::Lerp(K.Scale.X, K.Scale.Y, RDCl26dU(H ^ 0x51CAu));
+			Xf.SetRotation(FRotator(0.f, Yaw, 0.f).Quaternion()); Xf.SetScale3D(FVector(Sc));
+			if (!K.bFlat && Ln.Clear(Xf.GetLocation(), K.Radius * Sc * 0.5f, ~0u) < 0.f) { ++Jb.Lane; continue; }
+			FRDClutterLayIn26 L; L.Xf = Xf; L.Hash = P.Hash; L.DWater = P.DWater; L.Zone = P.Zone; L.Bld = P.Bld;
+			Jb.In.Add(L);
+		}
+		Jb.Cands.Empty();
+		Jb.bSelected = true;
+		return true;
+	}
+
+	/** the queue from where it stopped until the slice's budget is spent (from T0: the layer's start in the first); true when all is laid */
+	bool RDCl26dRun(ARDClutter26& C, double T0)
+	{
+		FRDCl26dWork& W = GRDCl26dWork;
+		FRDCl26dStats& St = GRDCl26dStats;
+		const double Budget = FMath::Max(1.f, CVarRDDocks26SliceMs.GetValueOnGameThread()) / 1000.0;
+		while (W.J < W.Jobs.Num())
+		{
+			// (nothing begun past the budget: the first slice's is spent by the layer's reading of the harbour, its kinds wait a frame)
+			if (FPlatformTime::Seconds() - T0 >= Budget) break;
+			FRDCl26dJob& Jb = W.Jobs[W.J];
+			const double Js = FPlatformTime::Seconds();
+			const FRDClutterKind26* K = C.FindKind(Jb.Kind);
+			if (!K || !C.KindHere(*K))
+			{
+				St.OwnWhy.Add(Jb.Kind, K ? TEXT("not here") : TEXT("no kind (975 level with clutter26_docks.json)"));
+				++W.J;
+				continue;
+			}
+			if (!Jb.bStarted) { Jb.bStarted = true; Jb.Was = C.RefusedWhy; }
+			if (Jb.bSelect && !Jb.bSelected && !RDCl26dSelect(C, *K, W.Ln, Jb, T0, Budget))
+			{
+				const double Part = (FPlatformTime::Seconds() - Js) * 1000.0;
+				Jb.Ms += Part; Jb.MaxMs = FMath::Max(Jb.MaxMs, Part); ++Jb.Frames;
+				break;
+			}
+			// (r26b: 16 places a call reached 50.7 ms in one frame of an 8 ms slice; now as many as the time left allows at the cost measured,
+			// one at the least, the clock asked after every call)
+			while (Jb.Next < Jb.In.Num())
+			{
+				const double Left = (Budget - (FPlatformTime::Seconds() - T0)) * 1000.0;
+				if (Left <= 0.0) break;
+				const int32 Nb = FMath::Clamp((int32)(Left / FMath::Max(Jb.PerMs, 0.05)), 1, FMath::Min(8, Jb.In.Num() - Jb.Next));
+				TArray<FRDClutterLayIn26> Batch;
+				Batch.Append(Jb.In.GetData() + Jb.Next, Nb);
+				Jb.Next += Nb;
+				const double Cs = FPlatformTime::Seconds();
+				Jb.Laid += C.LayKind(*K, Batch, Jb.Backend, K->Max);
+				const double Per = (FPlatformTime::Seconds() - Cs) * 1000.0 / Nb;
+				Jb.PerMs = FMath::Max(Per, Jb.PerMs * 0.7 + Per * 0.3);          // (up at once, down slowly: a pile's settling is dear)
+			}
+			const double Spent = (FPlatformTime::Seconds() - Js) * 1000.0;
+			Jb.Ms += Spent; Jb.MaxMs = FMath::Max(Jb.MaxMs, Spent); ++Jb.Frames;
+			if (Jb.Next >= Jb.In.Num())
+			{
+				St.Kinds.FindOrAdd(K->Name) += Jb.Laid;
+				if (Jb.bOwn) St.Own += Jb.Laid;
+				St.LaneRefused += Jb.Lane;
+				St.OwnWhy.Add(K->Name, FString::Printf(TEXT("%d candidates, %d on a way, %d laid; %s"), Jb.In.Num() + Jb.Lane, Jb.Lane, Jb.Laid, *RDCl26dRefusedSince(C, Jb.Was)));
+				if (Jb.bSelect)
+				{
+					// (a run as PR 5's back-end records it: its frames and its longest)
+					ARDClutter26::FRun Run; Run.Kind = K->Name; Run.Backend = 0; Run.Points = Jb.Points; Run.Kept = Jb.Kept; Run.Pruned = Jb.In.Num(); Run.Laid = Jb.Laid;
+					Run.Ms = Jb.Ms; Run.Frames = Jb.Frames; Run.MaxFrameMs = Jb.MaxMs;
+					C.Runs.Add(Run);
+				}
+				++W.J;
+			}
+			if (FPlatformTime::Seconds() - T0 >= Budget) break;
+		}
+		const double Slice = (FPlatformTime::Seconds() - T0) * 1000.0;
+		St.Ms = FMath::Max(St.Ms, Slice); St.TotalMs += Slice; ++St.Slices;
+		if (W.J < W.Jobs.Num()) return false;
+		St.bDone = true;
+		if (const int32* Mu = St.Kinds.Find(FName(RDCl26dMudKind))) St.Mud = *Mu;
+		FString Ks; for (const auto& Kv : St.Kinds) Ks += FString::Printf(TEXT(" %s=%d"), *Kv.Key.ToString(), Kv.Value);
+		UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 %s: %d band points, %d racks, %d chimneys, %d smokes, %d gulls, %d flies, %d guts, %d mud, own %d (%d off the ways), %d ways' records, %d laid, quay's way %.0f cm in, %d of %d free, %d slices, %.1f ms the longest (the first %.1f), %.1f ms in all:%s"),
+			*C.TownName, St.Band, St.Racks, St.Chimneys, St.Smokes, St.Gulls, St.Flies, St.Guts, St.Mud, St.Own, St.LaneRefused, St.Keep, C.Laid.Num() - W.Laid0 - St.Keep,
+			W.QuayOff, W.QuayFree, W.QuaySamples, St.Slices, St.Ms, St.SyncMs, St.TotalMs, *Ks);
+		for (const auto& Kv : St.OwnWhy) UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 kind %s: %s"), *Kv.Key.ToString(), *Kv.Value);
+		return true;
 	}
 
 	void RDCl26dLayer(ARDClutter26& C)
@@ -271,37 +450,60 @@ namespace
 		ARDDungeonGenerator* G = C.Gen.Get();
 		FRDCl26dStats& St = GRDCl26dStats;
 		St = FRDCl26dStats(); St.Of = &C;
-		if (!S || !G) { St.Why = TEXT("no town"); return; }
-		if (!RDDocks26On()) { St.Why = TEXT("rd.Docks26 0"); return; }
+		GRDCl26dWork = FRDCl26dWork(); GRDCl26dWork.Gen = ++GRDCl26dGen;          // (a slice of an earlier laying still ticking stops at the new number)
+		if (!S || !G) { St.Why = TEXT("no town"); St.bDone = true; return; }
+		if (!RDDocks26On()) { St.Why = TEXT("rd.Docks26 0"); St.bDone = true; return; }
 		// (Graymourne: the port plan with its harbour; TownPlan outlives its town (heaven.md), so the harbour of this section is asked too)
-		if (G->TownPlan != 3 || !S->HasHarbour() || C.bModern) { St.Why = TEXT("not the port"); return; }
+		if (G->TownPlan != 3 || !S->HasHarbour() || C.bModern) { St.Why = TEXT("not the port"); St.bDone = true; return; }
 		const double T0 = FPlatformTime::Seconds();
 		St.bOn = true;
 		FRDDocks26 D;
 		S->Clutter26Docks(D);
-		if (!D.bOk) { St.Why = TEXT("no quay"); return; }
-		FRDCl26dLanes Ln;
+		if (!D.bOk) { St.Why = TEXT("no quay"); St.bDone = true; return; }
+		FRDCl26dWork& W = GRDCl26dWork;
+		W.Of = &C; W.QuayOff = D.QuayOff; W.QuayFree = D.QuayFree; W.QuaySamples = D.QuaySamples;
+		FRDCl26dLanes& Ln = W.Ln;
 		S->Clutter26Lanes(Ln.A, Ln.B, Ln.Half, Ln.Kind);
 		const float M = S->TileSize24();
-		const int32 Laid0 = C.Laid.Num();
+		W.Laid0 = C.Laid.Num();
+		// ---- the walked ways kept: a record along each dock way (the piers' middles, the ramps' heads, the gangplanks' landings, the piers' roots,
+		// the quay's way) with the way's half width as its footprint and no instance. LayKind's apart rule keeps every later piece (and a pile, by
+		// the pile's own radius) off it, in both back-ends. (g26b: PR 5's lane rule asks a pile's point, not the pile's radius; piles chosen at the
+		// piers' sides spilled over their middles and stopped her on three piers)
+		for (int32 I = 0; I < Ln.A.Num(); ++I)
+		{
+			if (Ln.Kind[I] < 3 || Ln.Kind[I] > 5) continue;
+			const float L = FVector::Dist2D(Ln.A[I], Ln.B[I]);
+			const int32 Steps = FMath::Max(1, FMath::CeilToInt(L / 75.f));
+			for (int32 J = 0; J <= Steps; ++J)
+			{
+				FRDClutterLaid26 Rec; Rec.Kind = FName(TEXT("DkKeep")); Rec.Piece = FName(TEXT("keep")); Rec.At = FMath::Lerp(Ln.A[I], Ln.B[I], (float)J / Steps);
+				Rec.R = Ln.Half[I] + 25.f; Rec.bSolid = false; Rec.Backend = 2; Rec.Zone = ERDClutterZone26::Ground;
+				const int32 Ki = C.Laid.Add(Rec); ++St.Keep;
+				if (W.KeepAt < 0) W.KeepAt = Ki;
+			}
+		}
 		// ---- the band of quay ground as DockEdge points (PR 5's zone: only the dock kinds read it)
 		St.Band = C.AddZone(ERDClutterZone26::DockEdge, D.Band);
-		auto Lay = [&](const TCHAR* KindName, TArray<FRDClutterLayIn26>& In) -> int32
+		// (a job of the layer's own places, off the ways as the test measures them: the way's half and half the piece's radius; PR 5's door
+		// asks the town's rules, not its lanes. A pile is kept off them by the ways' records)
+		auto Own = [&](const TCHAR* KindName, const TArray<FRDClutterLayIn26>& In, uint32 WayKinds)
 		{
-			const FRDClutterKind26* K = C.FindKind(FName(KindName));
-			if (!K || !C.KindHere(*K) || In.Num() == 0) return 0;
-			// (the ways asked again for the layer's own places: PR 5's door asks the town's rules, not its lanes)
-			TArray<FRDClutterLayIn26> Ok;
+			FRDCl26dJob Jb; Jb.Kind = FName(KindName); Jb.bOwn = true; Jb.Backend = 2;
+			const FRDClutterKind26* K = C.FindKind(Jb.Kind);
 			for (const FRDClutterLayIn26& L : In)
 			{
-				if (!K->bFlat && Ln.Clear(L.Xf.GetLocation(), RDCl26dReach(*K, (float)L.Xf.GetScale3D().X) * 0.6f) < 10.f) { ++St.LaneRefused; continue; }
-				Ok.Add(L);
+				if (K && !K->bFlat && Ln.Clear(L.Xf.GetLocation(), K->Radius * (float)L.Xf.GetScale3D().X * 0.5f, WayKinds) < 0.f) { ++Jb.Lane; continue; }
+				Jb.In.Add(L);
 			}
-			const int32 Nn = C.LayKind(*K, Ok, 2, K->Max);
-			St.Kinds.FindOrAdd(K->Name) += Nn; St.Own += Nn;
-			return Nn;
+			W.Jobs.Add(MoveTemp(Jb));
 		};
-		// ---- the warehouses: their wall feet by PR 5's rules (the kind's building kinds: the warehouses only), either side of their doors our own
+		auto Select = [&](const TCHAR* KindName)
+		{
+			FRDCl26dJob Jb; Jb.Kind = FName(KindName); Jb.bSelect = true; Jb.Backend = 0;
+			W.Jobs.Add(MoveTemp(Jb));
+		};
+		// ---- the warehouses' doors: along the door's wall 1.6 to 5 m from its middle, at the wall's foot and a step out
 		{
 			TArray<FRDClutterLayIn26> In;
 			const FRDClutterKind26* K = C.FindKind(FName(RDCl26dDoorKind));
@@ -312,14 +514,15 @@ namespace
 				const FVector Dv(RDCl26dDir4[B.DoorSide].X, RDCl26dDir4[B.DoorSide].Y, 0.f), Al(-Dv.Y, Dv.X, 0.f);
 				const FVector Door = S->LocalToWorld(B.DoorTile) * FVector(1, 1, 0) + Dv * (M * 0.5f);
 				for (const float Sd : { -1.f, 1.f })
-					for (const float O : { 200.f, 270.f, 340.f, 420.f })
-					{
-						const FVector P = Door + Al * (Sd * O);
-						if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xD00Bu, P)) >= K->Density) continue;
-						In.Add(RDCl26dIn(C, *S, *K, P, Dv, ERDClutterZone26::WallFoot, 0xD00Cu));
-					}
+					for (const float O : { 160.f, 220.f, 290.f, 360.f, 430.f, 500.f })
+						for (const float Ex : { 20.f, 75.f })
+						{
+							const FVector P = Door + Al * (Sd * O) + Dv * Ex;
+							if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xD00Bu, P)) >= K->Density) continue;
+							In.Add(RDCl26dIn(C, *S, *K, P, Dv, ERDClutterZone26::WallFoot, 0xD00Cu));
+						}
 			}
-			Lay(RDCl26dDoorKind, In);
+			Own(RDCl26dDoorKind, In, ~0u);
 		}
 		// ---- the fish racks (TS_DockProps: a rack, its fish and rope, a net, cages, a barrel in a row 9 m along the quay, its 2.6 x 9 m blocked):
 		// fish crates, buckets and loose fish round them, fish guts and scales on the ground, flies over the rack
@@ -337,17 +540,19 @@ namespace
 				if (K)
 				{
 					for (const float Sd : { -1.f, 1.f })
-						for (int32 J = -3; J <= 3; ++J)
-						{
-							const FVector P = At + Ax * (Sd * 150.f) + Ay * (J * 140.f);
-							if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ax * Sd, ERDClutterZone26::Ground, 0xF15Bu));
-						}
+						for (const float Dx : { 170.f, 260.f })
+							for (int32 J = -4; J <= 4; ++J)
+							{
+								const FVector P = At + Ax * (Sd * Dx) + Ay * (J * 135.f);
+								if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ax * Sd, ERDClutterZone26::Ground, 0xF15Bu));
+							}
 					for (const float Sd : { -1.f, 1.f })
-						for (const float J : { -90.f, 0.f, 90.f })
-						{
-							const FVector P = At + Ay * (Sd * 470.f) + Ax * J;
-							if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ay * Sd, ERDClutterZone26::Ground, 0xF15Bu));
-						}
+						for (const float Dy : { 520.f, 620.f })
+							for (const float J : { -90.f, 0.f, 90.f })
+							{
+								const FVector P = At + Ay * (Sd * Dy) + Ax * J;
+								if (RDCl26dU(RDCl26dH(C.TownSeed ^ 0xF15Au, P)) < K->Density) In.Add(RDCl26dIn(C, *S, *K, P, Ay * Sd, ERDClutterZone26::Ground, 0xF15Bu));
+							}
 				}
 				// (the guts and scales under and beside the rack: decals draw on the ground whatever stands there; the water and off the town not)
 				for (int32 J = 0; J < 3; ++J)
@@ -364,20 +569,25 @@ namespace
 				// (flies over the fish hung on the rack)
 				if (C.AddFx(TEXT("Flies26"), FVector(At.X, At.Y, S->CrowdGroundZ24(FVector2D(At.X, At.Y)) + 120.f)) >= 0) ++St.Flies;
 			}
-			Lay(RDCl26dRackKind, In);
+			// (the town's streets and lanes not asked: the racks stand in the quay road's core (4 tiles wide, its core 1.3 to 10.7 m off the water) and
+			// p26b's 118 places were all on it; the bits are small and not solid (no collision, no footprint), beside the rack that stands there
+			// already. The dock's ways (the piers, heads, landings, roots and the quay's way) and the doors' are still kept)
+			Own(RDCl26dRackKind, In, ~0x3u);
 		}
-		// ---- the kinds by PR 5's rules over the dock's edge and the band (piers' sides included), then the warehouses' wall feet
+		// ---- the kinds by PR 5's rules over the dock's edge and the band (piers' sides included), then the warehouses' wall feet: over frames by
+		// this layer with the C++ back-end's rules, or PCG's queue when rd.ClutterPcg26 asks for it
+		St.bPcg = RDClutterPcg26On();
 		for (const TCHAR* Kn : RDCl26dEdgeKinds)
 		{
-			if (!C.FindKind(FName(Kn))) { UE_LOG(LogRDDocks26, Warning, TEXT("RDDOCKS26 no kind %s (975 level with clutter26_docks.json)"), Kn); continue; }
-			C.RunKind(FName(Kn));
+			if (St.bPcg) { if (C.FindKind(FName(Kn))) C.RunKind(FName(Kn), 1); }
+			else Select(Kn);
 		}
-		if (C.FindKind(FName(RDCl26dWhKind))) C.RunKind(FName(RDCl26dWhKind));
+		if (St.bPcg) { if (C.FindKind(FName(RDCl26dWhKind))) C.RunKind(FName(RDCl26dWhKind), 1); }
+		else Select(RDCl26dWhKind);
 		// ---- mud where the town's streets and lanes come down to the quay: their cores 3 to 14 m from the water, a point every 1.5 m, 5 m apart
 		{
 			TArray<FRDClutterLayIn26> In; TArray<FVector> Taken;
-			const FRDClutterKind26* K = C.FindKind(FName(RDCl26dMudKind));
-			for (int32 I = 0; K && I < Ln.A.Num(); ++I)
+			for (int32 I = 0; I < Ln.A.Num(); ++I)
 			{
 				if (Ln.Kind[I] > 1) continue;
 				const float L = FVector::Dist2D(Ln.A[I], Ln.B[I]);
@@ -394,7 +604,7 @@ namespace
 					In.Add(Li);
 				}
 			}
-			St.Mud = Lay(RDCl26dMudKind, In);
+			Own(RDCl26dMudKind, In, ~0u);
 		}
 		// ---- a chimney on each warehouse's ridge, its smoke over it (a gabled roof rises a tile a tile from the walls' top, 300 cm a storey)
 		for (int32 Bi = 0; Bi < S->TownBlds.Num(); ++Bi)
@@ -442,10 +652,24 @@ namespace
 			if (C.AddFx(TEXT("Gulls26"), (D.WaterLo + D.WaterHi) * 0.5f + Wz) >= 0) ++St.Gulls;
 			if (St.Gulls == 0) UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 no gulls: the generator has no Gulls26 effect (975 fx found no gull system)"));
 		}
-		St.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
-		FString Ks; for (const auto& Kv : St.Kinds) Ks += FString::Printf(TEXT(" %s=%d"), *Kv.Key.ToString(), Kv.Value);
-		UE_LOG(LogRDDocks26, Log, TEXT("RDDOCKS26 %s: %d band points, %d racks, %d chimneys, %d smokes, %d gulls, %d flies, %d guts, %d mud, own %d (%d off the ways), %d laid now (PCG's later), quay's way %.0f cm in, %d of %d free, %.1f ms:%s"),
-			*C.TownName, St.Band, St.Racks, St.Chimneys, St.Smokes, St.Gulls, St.Flies, St.Guts, St.Mud, St.Own, St.LaneRefused, C.Laid.Num() - Laid0, D.QuayOff, D.QuayFree, D.QuaySamples, St.Ms, *Ks);
+		St.SyncMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+		// ---- the queue: the first slice now (its time from the layer's start), the rest a frame each
+		if (RDCl26dRun(C, T0)) return;
+		const TWeakObjectPtr<ARDClutter26> Weak(&C);
+		const uint32 Gn = W.Gen;
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Weak, Gn](float) -> bool
+		{
+			ARDClutter26* Cp = Weak.Get();
+			if (!Cp || GRDCl26dWork.Gen != Gn || GRDCl26dWork.Of.Get() != Cp) return false;
+			// (the clutter cleared since (rd.Clutter26 0, the town gone) or the layer switched off: what is left is not laid)
+			const FRDCl26dWork& Wk = GRDCl26dWork;
+			if (!RDDocks26On() || Cp->Laid.Num() < Wk.Laid0 || (Wk.KeepAt >= 0 && (!Cp->Laid.IsValidIndex(Wk.KeepAt) || Cp->Laid[Wk.KeepAt].Kind != FName(TEXT("DkKeep")))))
+			{
+				GRDCl26dStats.Why = TEXT("stopped: the clutter cleared"); GRDCl26dStats.bDone = true;
+				return false;
+			}
+			return !RDCl26dRun(*Cp, FPlatformTime::Seconds());
+		}));
 	}
 
 	FRDClutterLayer26 GRDCl26dLayer(TEXT("docks"), 10, &RDCl26dLayer);
@@ -460,9 +684,11 @@ TArray<FString> URDDocks26Lib::GetDocks26Lines(ARDDungeonGenerator* Gen)
 	ARDClutter26* C = Gen->Clutter26.Get();
 	const FRDCl26dStats& St = GRDCl26dStats;
 	const bool bMine = C && St.Of.Get() == C;
-	Out.Add(FString::Printf(TEXT("docks|%d|%.2f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s"), bMine && St.bOn ? 1 : 0, bMine ? St.Ms : 0.0, bMine ? St.Band : 0, bMine ? St.Racks : 0,
+	// (St.Ms: the longest slice; then whether it is laid to the end, its slices, all their time, the first's part before its kinds, PCG asked)
+	Out.Add(FString::Printf(TEXT("docks|%d|%.2f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%d|%d|%.2f|%.2f|%d"), bMine && St.bOn ? 1 : 0, bMine ? St.Ms : 0.0, bMine ? St.Band : 0, bMine ? St.Racks : 0,
 		bMine ? St.Chimneys : 0, bMine ? St.Smokes : 0, bMine ? St.Gulls : 0, bMine ? St.Mud : 0, bMine ? St.Own : 0, bMine ? St.Flies : 0, bMine ? St.Guts : 0, bMine ? St.LaneRefused : 0,
-		bMine ? *St.Why : (C ? TEXT("not laid by this clutter") : TEXT("no clutter"))));
+		bMine ? *St.Why : (C ? TEXT("not laid by this clutter") : TEXT("no clutter")), (!bMine || St.bDone) ? 1 : 0, bMine ? St.Slices : 0, bMine ? St.TotalMs : 0.0,
+		bMine ? St.SyncMs : 0.0, (bMine && St.bPcg) ? 1 : 0));
 	if (!S) return Out;
 	FRDDocks26 D;
 	S->Clutter26Docks(D);
@@ -477,11 +703,14 @@ TArray<FString> URDDocks26Lib::GetDocks26Lines(ARDDungeonGenerator* Gen)
 	{
 		for (int32 I = 0; I < St.RackAt.Num(); ++I) Out.Add(FString::Printf(TEXT("rack|%.0f|%.0f|%.0f|%.1f"), St.RackAt[I].X, St.RackAt[I].Y, St.RackAt[I].Z, St.RackYaw[I]));
 		for (int32 I = 0; I < St.ChimneyAt.Num(); ++I) Out.Add(FString::Printf(TEXT("chimney|%d|%.0f|%.0f|%.0f"), St.ChimneyBld[I], St.ChimneyAt[I].X, St.ChimneyAt[I].Y, St.ChimneyAt[I].Z));
+		for (const auto& Kv : St.OwnWhy) Out.Add(FString::Printf(TEXT("own|%s|%s"), *Kv.Key.ToString(), *Kv.Value));
+		Out.Add(FString::Printf(TEXT("keep|%d"), St.Keep));
 	}
 	if (C)
 		for (const FRDClutterLaid26& L : C->Laid)
 		{
-			if (!L.Kind.ToString().StartsWith(TEXT("Dk"))) continue;
+			// (the ways' records are no pieces: not listed)
+			if (!L.Kind.ToString().StartsWith(TEXT("Dk")) || L.Kind == FName(TEXT("DkKeep"))) continue;
 			Out.Add(FString::Printf(TEXT("dw|%s|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%d|%s|%d|%.3f"), *L.Kind.ToString(), *L.Piece.ToString(), L.At.X, L.At.Y, L.At.Z, S->Clutter26WaterDist(L.At), L.R,
 				L.bSolid ? 1 : 0, RDClutterZoneName26(L.Zone), D.OnPier(L.At) ? 1 : 0, L.Data.W));
 		}
