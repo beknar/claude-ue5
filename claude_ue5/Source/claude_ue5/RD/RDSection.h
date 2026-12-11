@@ -192,6 +192,29 @@ public:
 	 *  "slab|<piece>|x|y|z|half x|half y|half z|yaw|boxed|<lane, door, stair, off or empty>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetSlabs23() const { return Slabs23Lines; }
 	TArray<FString> Slabs23Lines;
+	/** the list of 2026-12-09, PR 1 (RDList26a.cpp), tests: every fountain room of the set as furnished and what stands in it, measured on the
+	 *  set's instances: "fountain26|<room>|<kind now>|<how: quad, tile, none, reverted>|<x>|<y>|<z>|<scale>|<fountain meshes in the room>|
+	 *  <fixtures of the room>|<kind before it was made special>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetFountain26Lines() const;
+	/** its treasuries, measured on the set's instances and lights: "room26|<room>|<quadrants>|<pedestals>|<crystals>|<blue lights>",
+	 *  "crystal26|<room>|<x>|<y>|<bottom z>|<nearest pedestal, cm across>|<its top z>|<bottom less top>|<a line down: what it met's top z>|
+	 *  <1: it met a pedestal>", "light26|<room>|<x>|<y>|<z>|<nearest pedestal, cm across>|<z less its top>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetTreasury26Lines() const;
+	/** its crushers: "crusher26|<trap>|<state>|<x>|<y>|<z>|<block laid>|<block x>|<y>|<z>|<half x>|<y>|<z>|<yaw>|<collides>|<who was
+	 *  pushed out from under it, cm>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetCrusher26Lines() const;
+	/** what furnishing said of each fountain room (the how, where, scale) */
+	struct FFountain26 { int32 Room = -1; FString How; FVector At = FVector::ZeroVector; float Scale = 1.f; };
+	TArray<FFountain26> Fountain26;
+	/** the crushers' last push-outs, by trap */
+	TMap<int32, FString> CrusherPush26;
+	/** each treasury's quadrants as furnished */
+	TMap<int32, int32> TreasuryQuads26;
+	/** the crusher's block landed (or laid again, bRelay): a hidden box over it that blocks her and the monsters, not the camera; whoever
+	 *  stands under it pushed out to its nearest free side first (rd.Crusher26) */
+	void CrusherSolid26(int32 TrapIndex, class UStaticMeshComponent* Block, bool bRelay);
+	/** a spent crusher's block laid down again with its set (rd.Crusher26) */
+	void CrusherRelay26(int32 TrapIndex);
 	/** it was opened once: what it held was found (a wardrobe's two doors are one container). Kept by the generator, so a
 	 *  section dropped and generated again has its looted containers looted still; it never fills again */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsContainerLooted(int32 Index) const;
@@ -817,6 +840,7 @@ private:
 		uint8 Shape = 0;          // mistward: 0 rect (see RDShapeName)
 		uint8 Ceil = 0;           // mistward5: its ceiling's style (RDCeilNames), how high a vault rises (cm)
 		float CeilRise = 0.f;
+		ERDRoomKind KindBefore26 = ERDRoomKind::Junction;          // the list of 2026-12-09: its kind before AssignSpecialRooms made it special
 	};
 	/** mistward5: each room's ceiling style (its own stream after the plan) */
 	void StyleCeilings();
@@ -1476,6 +1500,39 @@ private:
 	/** the gate's frame on the wall's line through it: its foot there, its +X the wall's outward normal (false: no gate on the wall) */
 public:
 	bool GateWallXf18(FTransform& Out) const;
+	// ---- the list of 2026-12-09, PR 3 (RDList26c.cpp): no torchlight through the thatch
+	/** rd.TorchOut26: a town torch's sconce moved onto its wall's own face on its side (the segment's piece measured through its Adjust), from
+	 *  where AddTorch was asked to put it; any other light of a town building inside a wall's box moved 10 cm clear of the face on its side */
+	FVector TorchWallPoint26(const FVector& WallPoint, float InYaw);
+	FVector LightClearOfWall26(const FVector& L);
+	/** the shell's wall pieces as laid (building, side as TownShellBuilding's Sides, segment, storey) */
+	void NoteWall26(int32 BI, int32 Si, int32 K, int32 St, FName Nm);
+	TMap<uint64, FName> WallSegs26;
+	int32 LastWallBld26 = -1;
+	/** a wall piece's depth inside its line (In) and outside it (Out), cm, from its mesh's box through its Adjust (false: no mesh) */
+	bool WallDepth26(FName Nm, float& In, float& Out) const;
+	/** a building whose walls are the shell's pieces (not the castle, the cathedral, the foundry, the spire, the research facility, Heaven's) */
+	bool WallBld26(int32 BI) const;
+	/** its frame: middle, yaw, half depth and width, the door's segment */
+	void BldFrame26(int32 BI, FVector& C, float& Yaw, float& Hx, float& Hy, int32& DoorK) const;
+	/** the shell building whose rectangle grown by Grow holds P (its storeys' height too), the one P is deepest in; -1 none */
+	int32 WallBldAt26(const FVector& P, float Grow) const;
+	bool InBld26(int32 BI, const FVector& P, float Grow) const;
+	/** building BI's wall nearest P: its side, P's depth inside its line (cm, + inward), its piece's depths; false: none within 150 cm */
+	bool WallAt26(int32 BI, const FVector& P, int32& Side, float& DepthIn, float& In, float& Out) const;
+	FVector SideOut26(int32 BI, int32 Side) const;
+	int32 TorchPushed26 = 0, LightPushed26 = 0;
+	float TorchPushMax26 = 0.f, LightPushMax26 = 0.f;
+	/** tests: each shell building "<bi>|<style>|<kind>|<state>|<boarded>|<wall in>|<wall out>|<doorway in>|<doorway out>|<cx>|<cy>|<cz>|<yaw>|
+	 *  <hx>|<hy>|<door k>|<patch x0>|<y0>|<x1>|<y1>|<z0>|<z1>|<normal x>|<normal y>|<door x>|<door y>" (the patch: the door wall's outer face
+	 *  beside the door torch, 1 cm out of it, away from the doorway) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetBldWalls26() const;
+	/** tests: each town torch light "<x>|<y>|<z>|<bld>|<style>|<depth inside its wall's line>|<wall in>|<wall out>|<in the wall's box>|<casting>|
+	 *  <intensity>|<visible>|<tagged>|<allowed in MegaLights>|<its MegaLights shadow method>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetTorches26() const;
+	/** tests: "thatch26|<rd.TorchOut26>|<rd.TorchShadow26>|<rd.TorchFlicker26>|<torches moved>|<their largest move>|<lights moved>|<their
+	 *  largest move>|<torch lights>|<in a wall's box>|<other lights in a wall's box>|<rd.TorchMega26>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatch26() const;
 	// ---- the list of 2026-12-07, PR 8 (RDList25f.cpp): Heaven's ceilings and the towers' names
 	/** the face over storey K of Heaven's building BI (its frame's z, as TownBldPoint's): the slab's underside or the roof's, less the acoustic
 	 *  board (HvSurfaces23) where it is laid */
@@ -1546,4 +1603,15 @@ private:
 	bool LaneFree(const FRoom& Rm, const FVector& P, float Radius) const;
 	void FurnishWalls(FRandomStream& R, const FRoom& Rm, const TArray<FName>& Names, float Spacing, float Chance, bool bContainers = false, TArray<FPlacedPiece>* Placed = nullptr);
 	void LightRoom(FRandomStream& R, const FRoom& Rm, int32 RoomIndex);
+
+	// ---- the list of 2026-12-09, PR 1 (RDList26a.cpp): the dungeon's fixes
+	/** a fountain room after its quadrants were tried (bLaid: one took it, at At): noted; else (rd.Fountain26) the fountain on the room's free
+	 *  spot nearest its middle off the lanes, at 1, 0.85 or 0.7 of its size; else the room given back its kind and furnished as that from a
+	 *  stream of its own, the draws the fountain room would have taken from R taken all the same. True: the room was given back (Furnish
+	 *  returns) */
+	bool FountainAfterQuads26(FRandomStream& R, int32 RI, FName Main, const FVector& At, bool bLaid);
+	/** the fountain laid anywhere in the room it fits (its fixture and glow too); false: nowhere */
+	bool FountainAnywhere26(int32 RI, FName Main, FVector& OutAt, float& OutScale);
+	/** a piece's top over its foot, from its mesh's box through its Adjust (else its size) */
+	float PieceTop26(FName Name, float Fallback) const;
 };

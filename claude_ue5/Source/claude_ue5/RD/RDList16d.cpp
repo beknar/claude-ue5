@@ -58,9 +58,11 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 	// from them); gathered while a wilderness city was still being built, they missed nearly all its lights (884 dist16's first run)
 	if (S && S->IsBuilding()) return;
 	const int32 NowLights = S ? S->NumLights : 0;          // (counted by AddLight: no walk of the section's components each tick)
-	if (S != TownLodFor16.Get() || NowLights != TownLodLightsSeen16)
+	// (the list of 2026-12-09, PR 3: gathered again when rd.TorchShadow26 changes: the torches' shadows by it, RDList26c.cpp)
+	if (S != TownLodFor16.Get() || NowLights != TownLodLightsSeen16 || RDTorchStamp26() != TownLodTorch26)
 	{
 		TownLodLightsSeen16 = NowLights;
+		TownLodTorch26 = RDTorchStamp26();
 		// (those changed before are put back first: a light gathered again keeps what it was built with)
 		for (FTownLight16& Tl : TownLights16) if (UPointLightComponent* L = Tl.L.Get()) { L->MaxDrawDistance = Tl.Draw0; L->MaxDistanceFadeRange = Tl.Fade0; if (L->CastShadows != Tl.bShadows) L->SetCastShadows(Tl.bShadows); }
 		TownLodFor16 = S; TownLights16.Reset(); TownDome16 = nullptr;
@@ -70,6 +72,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			for (UPointLightComponent* L : Ls)
 			{
 				FTownLight16 Tl; Tl.L = L; Tl.bShadows = L->CastShadows || (RDForgeShadow25On() && L->ComponentHasTag(RDForgeBuiltShadow16)); Tl.bLamp = L->ComponentHasTag(RDStreetLampTag16); Tl.Draw0 = L->MaxDrawDistance; Tl.Fade0 = L->MaxDistanceFadeRange;
+				RDTorchGather26(L, Tl.bShadows);          // (the list of 2026-12-09, PR 3: a torch casts by rd.TorchShadow26, within 18 m as the rest)
 				TownLights16.Add(Tl);
 			}
 			TArray<UStaticMeshComponent*> Ms; S->GetComponents<UStaticMeshComponent>(Ms);
@@ -85,6 +88,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			if (bOn && !Tl.bLamp) { L->MaxDrawDistance = 4500.f; L->MaxDistanceFadeRange = 1000.f; }
 			else { L->MaxDrawDistance = Tl.Draw0; L->MaxDistanceFadeRange = Tl.Fade0; }
 			if (!bOn && L->CastShadows != Tl.bShadows) L->SetCastShadows(Tl.bShadows);
+			RDTorchMega26(L, L->CastShadows);
 			L->MarkRenderStateDirty();
 		}
 		bTownLodApplied16 = bOn;
@@ -99,6 +103,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			// its S1 tag, gathered while taken or not)
 			const bool bWant = D < (L->CastShadows ? 2000.f : 1800.f) && !(RDForgeShadow25On() && L->ComponentHasTag(RDForgeTaken16));
 			if (bWant != L->CastShadows) L->SetCastShadows(bWant);
+			RDTorchMega26(L, bWant);          // (the list of 2026-12-09, PR 3: a casting torch out of MegaLights by rd.TorchMega26)
 			if (bWant) ++TownShadowing16;
 		}
 	// ---- the people and animals
