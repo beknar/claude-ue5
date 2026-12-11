@@ -1,0 +1,360 @@
+{
+ "after": {
+  "base": "/Game/HouseForge_01/Materials/MM_SolidBase.MM_SolidBase",
+  "base_blend": "<BlendMode.BLEND_OPAQUE: 0>",
+  "base_scalars": [
+   "Desaturation",
+   "Hue Shift",
+   "Dirt - Amount",
+   "AO - Amount",
+   "AO -Intensity",
+   "Edge - Intensity",
+   "Edge - Contrast",
+   "AO - Contrast",
+   "Dirt - Contrast",
+   "Island Texture - Contrast",
+   "Island Texture - Intensity",
+   "Island Texture - Opacity",
+   "Metallic",
+   "Roughness",
+   "FlattenNormal",
+   "Dirt - Roughness",
+   "UV - VertexMask",
+   "VertexMask - Contrsat",
+   "UVs",
+   "VertexMask - Intensity",
+   "Paint Mask - Contrast",
+   "Paint Mask - Intensity",
+   "Roughness Contrast"
+  ],
+  "base_two_sided": false,
+  "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+  "overrides": {
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "opacity_mask_clip_value": 0.33329999446868896,
+   "override_blend_mode": false,
+   "override_opacity_mask_clip_value": false,
+   "override_two_sided": true,
+   "two_sided": true
+  },
+  "parent": "/Game/HouseForge_01/Materials/MM_SolidBase.MM_SolidBase",
+  "path": "/Game/RandomDungeon/Thatch26/MI_Thatch26",
+  "scalar": {
+   "AO - Amount": 1.6,
+   "AO - Contrast": 0.48,
+   "AO -Intensity": 0.4,
+   "Desaturation": 0.2,
+   "Dirt - Amount": 0.845,
+   "Edge - Contrast": 0.37,
+   "Edge - Intensity": 1.49,
+   "FlattenNormal": 0.6,
+   "Hue Shift": 0.01,
+   "Island Texture - Contrast": 0.0,
+   "Island Texture - Intensity": 1.49,
+   "Island Texture - Opacity": 0.2,
+   "RefractionDepthBias": 0.0
+  },
+  "switches": {
+   "Inv B - Vertex channel": false,
+   "Inv G - Vertex channel": false,
+   "Inv R - Vertex channel": false,
+   "Use Island Random Color": true,
+   "Use Paint Mask": false,
+   "Use Texture": true,
+   "Use Vertex Colors": true,
+   "Vertex Masks - B (Edge)": false,
+   "Vertex Masks - G (AO)": false,
+   "Vertex Masks - R (Dirt)": false
+  },
+  "tex": {
+   "BC": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_BC",
+   "Island Texture": "/Game/HouseForge_01/Textures/Misc/T_Gradient_Tile",
+   "Normal": "/Game/RandomDungeon/Thatch26/T_ThatchWall_N26",
+   "Roughness": "/Game/RandomDungeon/Thatch26/T_ThatchWall_R26"
+  },
+  "textures": {
+   "BC": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+    "path": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_BC",
+    "size": [
+     32,
+     32
+    ],
+    "srgb": true,
+    "virtual_texture_streaming": false
+   },
+   "Island Texture": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_GRAYSCALE: 3>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+    "path": "/Game/HouseForge_01/Textures/Misc/T_Gradient_Tile",
+    "size": [
+     32,
+     32
+    ],
+    "srgb": false,
+    "virtual_texture_streaming": false
+   },
+   "Normal": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_SIMPLE_AVERAGE: 1>",
+    "path": "/Game/RandomDungeon/Thatch26/T_ThatchWall_N26",
+    "size": [
+     2048,
+     2048
+    ],
+    "srgb": false,
+    "virtual_texture_streaming": false
+   },
+   "Roughness": {
+    "composite_power": 1.0,
+    "composite_texture": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_N.T_ThatchWall_N",
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_RED: 1>",
+    "compression_settings": "<TextureCompressionSettings.TC_GRAYSCALE: 3>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_SIMPLE_AVERAGE: 1>",
+    "path": "/Game/RandomDungeon/Thatch26/T_ThatchWall_R26",
+    "size": [
+     2048,
+     2048
+    ],
+    "srgb": false,
+    "virtual_texture_streaming": false
+   }
+  },
+  "vector": {
+   "AO": [
+    0.0196,
+    0.0078,
+    0.0039,
+    1.0
+   ],
+   "Base Color -Tint": [
+    0.2588,
+    0.2588,
+    0.2588,
+    1.0
+   ],
+   "Dirt": [
+    0.0667,
+    0.0353,
+    0.0039,
+    1.0
+   ],
+   "Edge": [
+    1.0,
+    0.902,
+    0.5843,
+    1.0
+   ],
+   "Tile Texture - Tint": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "before": {
+  "base": "/Game/HouseForge_01/Materials/MM_SolidBase.MM_SolidBase",
+  "base_blend": "<BlendMode.BLEND_OPAQUE: 0>",
+  "base_scalars": [
+   "Desaturation",
+   "Hue Shift",
+   "Dirt - Amount",
+   "AO - Amount",
+   "AO -Intensity",
+   "Edge - Intensity",
+   "Edge - Contrast",
+   "AO - Contrast",
+   "Dirt - Contrast",
+   "Island Texture - Contrast",
+   "Island Texture - Intensity",
+   "Island Texture - Opacity",
+   "Metallic",
+   "Roughness",
+   "FlattenNormal",
+   "Dirt - Roughness",
+   "UV - VertexMask",
+   "VertexMask - Contrsat",
+   "UVs",
+   "VertexMask - Intensity",
+   "Paint Mask - Contrast",
+   "Paint Mask - Intensity",
+   "Roughness Contrast"
+  ],
+  "base_two_sided": false,
+  "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+  "overrides": {
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "opacity_mask_clip_value": 0.33329999446868896,
+   "override_blend_mode": false,
+   "override_opacity_mask_clip_value": false,
+   "override_two_sided": true,
+   "two_sided": true
+  },
+  "parent": "/Game/HouseForge_01/Materials/MM_SolidBase.MM_SolidBase",
+  "path": "/Game/HouseForge_01/Materials/Primitive/MI_Thatch",
+  "scalar": {
+   "AO - Amount": 1.6,
+   "AO - Contrast": 0.48,
+   "AO -Intensity": 0.4,
+   "Desaturation": 0.2,
+   "Dirt - Amount": 0.845,
+   "Edge - Contrast": 0.37,
+   "Edge - Intensity": 1.49,
+   "FlattenNormal": 0.6,
+   "Hue Shift": 0.01,
+   "Island Texture - Contrast": 0.0,
+   "Island Texture - Intensity": 1.49,
+   "Island Texture - Opacity": 0.2,
+   "RefractionDepthBias": 0.0
+  },
+  "switches": {
+   "Inv B - Vertex channel": false,
+   "Inv G - Vertex channel": false,
+   "Inv R - Vertex channel": false,
+   "Use Island Random Color": true,
+   "Use Paint Mask": false,
+   "Use Texture": true,
+   "Use Vertex Colors": true,
+   "Vertex Masks - B (Edge)": false,
+   "Vertex Masks - G (AO)": false,
+   "Vertex Masks - R (Dirt)": false
+  },
+  "tex": {
+   "BC": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_BC",
+   "Island Texture": "/Game/HouseForge_01/Textures/Misc/T_Gradient_Tile",
+   "Normal": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_N",
+   "Roughness": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_R"
+  },
+  "textures": {
+   "BC": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+    "path": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_BC",
+    "size": [
+     32,
+     32
+    ],
+    "srgb": true,
+    "virtual_texture_streaming": false
+   },
+   "Island Texture": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_GRAYSCALE: 3>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+    "path": "/Game/HouseForge_01/Textures/Misc/T_Gradient_Tile",
+    "size": [
+     32,
+     32
+    ],
+    "srgb": false,
+    "virtual_texture_streaming": false
+   },
+   "Normal": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+    "path": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_N",
+    "size": [
+     32,
+     32
+    ],
+    "srgb": false,
+    "virtual_texture_streaming": false
+   },
+   "Roughness": {
+    "composite_power": 1.0,
+    "composite_texture": null,
+    "composite_texture_mode": "<CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_ALPHA: 4>",
+    "compression_settings": "<TextureCompressionSettings.TC_GRAYSCALE: 3>",
+    "filter": "<TextureFilter.TF_DEFAULT: 3>",
+    "lod_bias": 0,
+    "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+    "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+    "path": "/Game/HouseForge_01/Textures/Primitive/T_ThatchWall_R",
+    "size": [
+     32,
+     32
+    ],
+    "srgb": false,
+    "virtual_texture_streaming": false
+   }
+  },
+  "vector": {
+   "AO": [
+    0.0196,
+    0.0078,
+    0.0039,
+    1.0
+   ],
+   "Base Color -Tint": [
+    0.2588,
+    0.2588,
+    0.2588,
+    1.0
+   ],
+   "Dirt": [
+    0.0667,
+    0.0353,
+    0.0039,
+    1.0
+   ],
+   "Edge": [
+    1.0,
+    0.902,
+    0.5843,
+    1.0
+   ],
+   "Tile Texture - Tint": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "made": {
+  "flatten": 0.6,
+  "normal_param": "Normal",
+  "roughness_param": "Roughness",
+  "was_masked": false
+ }
+}

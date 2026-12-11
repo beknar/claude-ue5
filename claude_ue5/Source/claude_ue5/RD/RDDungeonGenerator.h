@@ -515,6 +515,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Catacombs") float SectionFloorZ(FIntPoint Section) const { return bTierFloors ? -TierFloorDepth * (TierOf(Section) - 1) : 0.f; }
 	/** sections in a tier: 1, 8, 16, 24... */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") int32 TierSize(int32 Tier) const { return Tier <= 1 ? 1 : 8 * (Tier - 1); }
+	/** the list of 2026-12-09, PR 2 (RDList26b.cpp): a set's number within its tier, 1 to TierSize, clockwise from the north-west corner of its ring
+	 *  (north the maps' up, world +X; east their right, +Y); tier 1's start set is set 1. The set's own, the same every visit */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") int32 SetNumberOf(FIntPoint Section) const;
 	/** its sections may be generated (tier 1 always; another once the tier before it is cleared; none past MaxTier) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") bool IsTierOpen(int32 Tier) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Tiers") bool IsSectionAllowed(FIntPoint Section) const;
@@ -6057,7 +6060,45 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") bool StartPiles26(const FString& SpecPath, const FString& OutPath);
 	/** "piles|<idle|settling|written|failed>|<designs>|<pieces written>|<fell off>|<seconds>|<error>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetPiles26State() const;
+
+
+	// ---- the list of 2026-12-09, PR 3 (RDList26c.cpp): no torchlight through the thatch
+	/** rd.TorchShadow26's value rd.TownLod's lights were gathered with (gathered again when it changes) */
+	int32 TownLodTorch26 = -1;
+	/** tests: the lights and flames inside building Bld (its rectangle grown by 1 m) shown (Mode 1) or hidden (0) whoever is in it, or as
+	 *  the lit rule has them (-1) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List26") void SetThatchLit26(int32 Bld, int32 Mode);
+	/** tests: "<bld>|<mode>|<components forced>|<shown>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchLit26() const;
+	void ThatchForce26();
+	int32 ThatchBld26 = -1, ThatchMode26 = -1;
+	TArray<TWeakObjectPtr<USceneComponent>> ThatchComps26;
+	TWeakObjectPtr<class ARDSection> ThatchFor26;
+	/** round i26a: the thatch's own sparkle. rd.Thatch26 swaps House Forge's MI_Thatch for 974 thatch's MI_Thatch26 on the town's meshes
+	 *  (1) or puts it back (0, the default); applied from TickTownLights, again every 2 s while the section's meshes change */
+	void ThatchMat26(class ARDSection* S);
+	/** tests: "<rd.Thatch26>|<both materials found>|<components changed by the last pass>|<slots on MI_Thatch>|<slots on MI_Thatch26>|
+	 *  <slots on a dynamic instance of either>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchMat26() const;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> ThatchOld26;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> ThatchNew26;
+	TWeakObjectPtr<class ARDSection> ThatchMatFor26;
+	int32 ThatchMatMode26 = -1, ThatchMatComps26 = -1;
+	double ThatchMatNext26 = 0.0;
+	bool bThatchTried26 = false;
+	FString ThatchMatState26;
 };
+
+/** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
+ *  flicker); its tag; rd.TorchShadow26; rd.TorchFlicker26 holding its flicker; the switches' stamp; rd.TownLod's gather of a light (a torch
+ *  casts by rd.TorchShadow26 alone, its shadow turned off when the switch is) */
+bool RDIsTorch26(const class UPointLightComponent* L);
+void RDTagTorch26(class UPointLightComponent* L);
+bool RDTorchShadow26On();
+bool RDTorchFlickerHeld26(const class UPointLightComponent* L);
+int32 RDTorchStamp26();
+void RDTorchGather26(class UPointLightComponent* L, bool& bShadows);
+void RDTorchMega26(class UPointLightComponent* L, bool bCasting);
 
 /** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
 void RDGutterLook25(class UHierarchicalInstancedStaticMeshComponent* C);
@@ -6084,6 +6125,10 @@ bool RDFade24On();
 bool RDPadShadow24On();
 bool RDBossPort24On();
 bool RDOneBoss24On();
+/** the list of 2026-12-09, PR 2 (RDList26b.cpp): rd.SetBorders26 (the sets outlined on the dungeon's maps), rd.SetRows26 (the tier panel's rows
+ *  labelled by set and tier; 0: the rows of before) */
+bool RDSetBorders26On();
+bool RDSetRows26On();
 /** a body's slots drawn in their masters' faded copies (dynamic instances carrying the slot's own parameters), Fade 1 shown, 0 gone;
  *  the slots that have a faded copy (0: none, nothing changed) */
 int32 RDFadeBody24(const TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>>& Masters, USkeletalMeshComponent* Body,

@@ -791,7 +791,8 @@ void ARDCrowd24::WanderStep25(float Dt)
 			else if (M.FadeDir < 0 && M.Fade <= 0.f) { WanderLog25Add(TEXT("gone"), M, false); RemoveMember(I); continue; }
 		}
 		if (bWanderDormant25) continue;
-		if (M.State == 0 && M.Line.Num() >= 2 && M.FadeDir >= 0 && Now >= M.AsideUntil)
+		// (the list of 2026-12-09, PR 4: a walker on screen past 45 m beyond rd.FarWalkers26 holds still rather than slide (RDList26d.cpp))
+		if (M.State == 0 && M.Line.Num() >= 2 && M.FadeDir >= 0 && Now >= M.AsideUntil && !FarWalkHold26(M))
 		{
 			const FVector To = M.Line[FMath::Min(M.Seg + 1, M.Line.Num() - 1)];
 			FVector D = To - M.Pos; D.Z = 0.f;

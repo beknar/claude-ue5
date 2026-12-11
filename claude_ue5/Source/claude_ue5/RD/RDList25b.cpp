@@ -45,6 +45,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Scalability.h"
 #include "IAnimationBudgetAllocator.h"
+#include "RD/RDList26d.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList25b, Log, All);
 
@@ -67,7 +68,7 @@ namespace
 	{
 		TWeakObjectPtr<URDNpcMesh25> C;
 		ERDNpc25 Kind = ERDNpc25::Folk;
-		float Sig = -1.f; bool bNever = false;
+		float Sig = -1.f; bool bNever = false; bool bInterp26 = false;
 		int8 Shadow = -1;          // (-1 not set yet, 0 off, 1 on)
 		double LastT = -1.0; int32 Frames = 0, Updates = 0;
 	};
@@ -318,7 +319,7 @@ void RDSetupNpc25(USkeletalMeshComponent* Body, ERDNpc25 Kind)
 	URDNpcMesh25* C = Cast<URDNpcMesh25>(Body);
 	if (!C || C->bPart25) return;
 	// (the list of 2026-12-07, PR 3: a body taken from the pool again: its significance and shadow pushed anew, as a new one's)
-	for (FRDL25bEntry& E : GRDL25bNpcs) if (E.C.Get() == C) { E.Kind = Kind; E.Sig = -1.f; E.bNever = false; E.Shadow = -1; E.LastT = -1.0; return; }
+	for (FRDL25bEntry& E : GRDL25bNpcs) if (E.C.Get() == C) { E.Kind = Kind; E.Sig = -1.f; E.bNever = false; E.bInterp26 = false; E.Shadow = -1; E.LastT = -1.0; return; }
 	FRDL25bEntry E; E.C = C; E.Kind = Kind;
 	GRDL25bNpcs.Add(E);
 }
@@ -334,6 +335,7 @@ void ARDDungeonGenerator::Tick25b(float Dt)
 	UWorld* W = GetWorld();
 	if (!W || !W->IsGameWorld()) return;
 	const float Now = W->GetTimeSeconds();
+	RDL26dProbe(this, Dt);          // (the list of 2026-12-09, PR 4: the far walkers' probe, after the crowd has moved this frame (RDList26d.cpp))
 	// ---- URO's distance factor from the camera: every frame (a walker is not left a quarter second on an old one)
 	{
 		const bool bOwn = CVarRDUROOwn25.GetValueOnGameThread() != 0;
@@ -431,12 +433,15 @@ void ARDDungeonGenerator::ApplyAnim25()
 		const bool bDriven = C->IsUsingExternalTickRateControl();
 		if (bDriven)
 		{
-			const bool bNever = E.Kind == ERDNpc25::Fig || D < Near;
-			const float Sig = E.Kind == ERDNpc25::Fig ? 1.f : FMath::Clamp(1.f - D / Far, 0.02f, 1.f);
-			if (bNever != E.bNever || FMath::Abs(Sig - E.Sig) > 0.02f)
+			float Sig = E.Kind == ERDNpc25::Fig ? 1.f : FMath::Clamp(1.f - D / Far, 0.02f, 1.f);
+			bool bNever = E.Kind == ERDNpc25::Fig || D < Near;
+			// (the list of 2026-12-09, PR 4 (RDList26d.cpp, rd.FarWalk26): a body that walks is floored at rd.FarWalkSig26 and its skipped frames
+			// interpolated, so a far walker's legs move every frame it is drawn)
+			const bool bInterp = E.Kind != ERDNpc25::Fig && RDL26dWalkerSig(C, Sig, bNever);
+			if (bNever != E.bNever || FMath::Abs(Sig - E.Sig) > 0.02f || bInterp != E.bInterp26)
 			{
-				C->SetComponentSignificance(Sig, bNever, false, true, false);
-				E.Sig = Sig; E.bNever = bNever;
+				C->SetComponentSignificance(Sig, bNever, false, true, bInterp);
+				E.Sig = Sig; E.bNever = bNever; E.bInterp26 = bInterp;
 			}
 		}
 		else
