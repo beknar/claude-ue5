@@ -863,3 +863,10 @@ The user's list of 2026-12-07 (`docs/improvements25.txt`, its plan `docs/improve
 - Measured (`884 hotel25`, `stairs25`, `roof25`, `kiosk25`, `stop25`: round R25h): the spiral climbed, her height read against the tread under her own angle (that tread or the next one up: her capsule's foot rests on the next tread's edge); the BOOKS board 314 cm up, read over its stand.
 
 Rebuild: C++ first; `python pipeline/blender_numpy/tower25_signs.py claude_ue5/SourceArt/heaven_tower/signs25` and `hotel25_signs.py claude_ue5/SourceArt/heaven/signs25` (the amv-maker venv); `960 surfaces`, then `972 tower,town`; `973 all`; `971 racks` (Blender first: `racks25.py`); then `869`.
+
+## The list of 2026-12-09: the kiosks' clutter and the far walkers
+
+The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improvements26_plan.md`): Heaven's part of PRs 4 and 7; the rest is [Brokenspire's](brokenspire.md#the-list-of-2026-12-09-the-thatch-far-walkers-and-the-cities-clutter). The streets' clutter and the wear (PRs 8 and 9) are the medieval cities' only.
+
+- **The kiosks' clutter** (PR 7, `RD/RDClutter26Squares.cpp`, `rd.Vendors26`): round the square's twelve kiosks, cardboard boxes, a trolley, bins, bags, litter and a newspaper rack, behind and beside them, never in a kiosk's front, its queue or a shopper's way; no straw or mud. Measured (`884 vendors26h`, round z27b): 51 things, 9 of the 10 kiosks with room for two things or more cluttered, all six kinds laid; the layer laid in one go in 172 ms in the editor.
+- **Far walkers** (PR 4, `RD/RDList26d.cpp`, `rd.FarWalk26`): Heaven's crowd and wanderers walk past 30 m as Brokenspire's do. **NOT FIXED** here: `884 faranim26h` (round z27d) read 901 gliders under the old rule and 2 under the new, and 2 more in the cap's check: wanderers and a child 38 to 40 m off, walking their clip at rate 0.93 to 1.1, driven by the budget at rate 1, ticking, unpaused and drawn; their clip's own time moved on 2.47 s in the window, but their tick function was on in 1 of their 5 frames and no bone moved. An earlier round (w26c) read 852 to 0. The cause is not found ([TODO.md](../../TODO.md)).

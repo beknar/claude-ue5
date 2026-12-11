@@ -43,3 +43,9 @@ The city is a wilderness town on `brokenspire` with the port plan (`FRDWildTown:
 - **`AddPiece`'s last argument forces no collision**: true laid the hulls and gangplanks with none (she walked the gangplank into the water and through the holds); the mill's stair had the same slip in PR 6. Check what a piece is laid with, not only its mesh's collision.
 - **A ship rides at its hold's floor**: the harbour's water is one sheet at the waterline and would show inside a hold below it; each ship is raised so its hold's floor is 10 cm over the water (moored empty, riding light).
 - **A branch's untracked copies block its checkout**: a file made in the main tree before its branch committed it stops `git checkout` (quietly with `-q`); compare its hash with the branch's before removing it.
+
+## The docks cluttered (the list of 2026-12-09, PR 6: `RD/RDClutter26Docks.cpp`, `clutter26_docks.json`, `884 docks26`)
+
+- **A kind's radius is its longest piece, measured**: the packs' fishing fence (20.8 m), a row of mooring posts (16.2 m), the tarp and stacked planks were laid as small things at the quay's edge and stood across the piers' roots; the sweeps met them at every pier's first 3 m (n26g). Every dock kind's radius is half its longest piece's side in `kit26.json`, and those long pieces are left out.
+- **A lane rule that asks a pile's point lets the pile spill**: piles chosen at the piers' sides lay over the piers' middles; the walks stopped on three and put her in the water on one (g26b). Each way (a pier's middle, a ramp's head, a gangplank's landing, a pier's root, the quay's way) is laid as a record with the way's half width plus 25 cm as its footprint, and the apart rule keeps every piece and pile off it.
+- **A pile's records carry its zone**: recorded as plain ground, a dock's pile was asked the rules again without the dock's flag and refused by "a pier" (13 of 13 "rule bad").
