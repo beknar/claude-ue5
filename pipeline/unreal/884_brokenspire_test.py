@@ -23149,12 +23149,12 @@ def vendors26_city(city, table, heaven):
             if t["era"] == (1 if heaven else 2): tb.append((s["key"], k, "another era's"))
             if n > t["per"]: tb.append((s["key"], k, f"{n} > {t['per']}"))
     r["trade_bad"] = tb[:12]; r["trade_bad_n"] = len(tb)
-    # (a stand's room: of its places, how many a 25 cm thing could take before the layer laid anything (every keep-out: the fronts, the
+    # (a stand's room (RDClutter26Squares.cpp, from its own laying): what it holds and its places refused only by the layer's own things (every keep-out: the fronts, the
     # queue places, the ways, the cart way, list 24's and PR 5's rules); a stand with fewer than 2 can hold no two things, and is counted apart
     # (q26a: the coordinator's rule, "count only stands that have room"))
     roomy = [s for s in st if s["room"] >= 2]
     r["room"] = {f"{s['i']}:{s['key']}": [s["room"], s["places"], s["placed"]] for s in st}
-    r["no_room"] = {f"{s['i']}:{s['key']}": dict(sorted(s["room_why"].items(), key=lambda kv: -kv[1])[:4]) for s in st if s["room"] < 2}          # (the probes' own reasons)
+    r["no_room"] = {f"{s['i']}:{s['key']}": dict(sorted(s["room_why"].items(), key=lambda kv: -kv[1])[:4]) for s in st if s["room"] < 2}          # (the laying's refusals at the stand: its room is counted from its own laying)
     # (a stand read as without room that holds 2 things or more: the room's measure is wrong, not the stand (t26c had 16 of 60))
     r["room_contradicted"] = [f"{s['i']}:{s['key']}" for s in st if s["room"] < 2 and sum(per.get(s["i"], {}).values()) >= 2]
     r["bare_why"] = {f"{s['i']}:{s['key']}": dict(sorted(s["why"].items(), key=lambda kv: -kv[1])[:5]) for s in st if sum(per.get(s["i"], {}).values()) < 2}
