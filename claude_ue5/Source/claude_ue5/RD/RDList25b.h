@@ -63,6 +63,9 @@ public:
 	float OwnDistFactor25 = -1.f;
 	/** the renderer's own factor as last read in UpdateLODStatus (tests: the two side by side) */
 	float EngineDistFactor25 = 0.f;
+	/** the list of 2026-12-09, PR 4 (RDList26d.cpp): a crowd member's body whose member walks now (set by the crowd's band pass); the budget's
+	 *  pass floors its significance and forces interpolation */
+	bool bWalk26 = false;
 
 	/** 970 bounds: the box of a mesh's bones (its own space) over a clip, evaluated on the CPU at Samples moments (no component, no pose
 	 *  drawn, nothing made): [min x, y, z, max x, y, z], empty when the clip is no sequence or its skeleton is not the mesh's nor compatible */

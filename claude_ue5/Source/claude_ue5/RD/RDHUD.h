@@ -105,6 +105,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List23") TArray<FString> GetMapPois23(int32 Kind);
 	/** tests: where the hunted mark was drawn last frame (x, y on the canvas; z 1 in front of her, 2 behind; z 0 none) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") FVector GetHuntedMarkDrawn() const { return HuntedMarkDrawn; }
+	/** the list of 2026-12-09, PR 2 (RDList26b.cpp): the tier panel's rows as drawn last frame (empty: not drawn) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetTierRows26() const { return TierRows26; }
+	TArray<FString> TierRows26;
+	/** the sets outlined on the maps last frame, one line a set: "<mini|painted|tactical>|<sx>|<sy>|<tier>|<number>|<hers 0/1>|<pieces of its
+	 *  outline drawn>|<label drawn 0/1>|<r>|<g>|<b>|<a>" (the colour its own edges were drawn in), and "<map>|fill|<her set's fill pieces drawn>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetSetBorders26() const { return SetBorders26; }
+	TArray<FString> SetBorders26;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") TArray<FString> GetMiniTierLabels() const { return MiniTierLabels; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Interface") TArray<FString> GetMapTierLabels() const { return MapTierLabels; }
 	/** tests (mistward4): the upper left controls panel was drawn in the last frame; the summons panel's rows
@@ -211,6 +218,13 @@ private:
 	void SealMark(const FVector2D& P, float R);
 	/** level 5: the tier she is in, its sets cleared, what is left to do in this set (under the minimap) */
 	void DrawTiers(float Sc, const FVector2D& At);
+	/** the list of 2026-12-09, PR 2 (RDList26b.cpp): the tier panel's rows (the old rows with rd.SetRows26 0) */
+	void TierRows26Build(TArray<TPair<FString, FLinearColor>>& Ls, const FIntPoint& S);
+	/** every set with a room she has found outlined (her tier's sets in a faint white, another tier's in its ink, hers brighter on a faint fill),
+	 *  each piece of an edge faded by Fade (screen point -> 0..1; 0 outside the map); bLabels: "Set n · Tier t" at the visible top left of each
+	 *  set inside Area. Map: "mini", "painted", "tactical" (SetBorders26's lines) */
+	void DrawSetBorders26(const TCHAR* Map, TFunctionRef<FVector2D(const FVector2D&)> ToS, TFunctionRef<float(const FVector2D&)> Fade, const FBox2D& Area,
+		bool bLabels, float Sc, const FVector& L);
 	void Triangle(const FVector2D& P, float R, const FLinearColor& C);
 	/** a monster much stronger than its section's average (the strongest kinds) */
 	bool IsElite(const class ARDMonster* M) const;

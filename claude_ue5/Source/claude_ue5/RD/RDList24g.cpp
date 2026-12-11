@@ -754,6 +754,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (!bMoved) { if (Why.IsEmpty()) Why = TEXT("a member it cannot move"); continue; }
 		if (!C.PushedIds.Contains(M.Id)) { C.PushedIds.Add(M.Id); ++C.Pushed; ++Pushed24; }
 		if (M.State == 0 && M.Kind == 0) { M.Line.Reset(); M.State = 3; M.Until = Now + 1.5f; SetClip(M, 0); }
+		FarWalkMoved26(M, Now);          // (the list of 2026-12-09, PR 4: pushed, it steps: g26g's held walkers slid with the cart's push)
 	}
 	// ---- the townsfolk: waited for 8 s at most
 	if (Why.IsEmpty())
@@ -811,6 +812,7 @@ void ARDCrowd24::ShopTickCart24(FRDShopCart24& C, float Dt, float Now)
 		if (!bOut) { const FVector To = Tries[0]; M.Pos = FVector(To.X, To.Y, S->CrowdGroundZ24(FVector2D(To))); }
 		M.AsideUntil = FMath::Max(M.AsideUntil, Now + 0.6f);
 		if (M.State == 0 && M.Kind == 0) { M.Line.Reset(); M.State = 3; M.Until = Now + 1.5f; SetClip(M, 0); }
+		FarWalkMoved26(M, Now);
 	}
 	for (const FRDCrowdMember24& M : Members)
 	{
@@ -1044,7 +1046,7 @@ void ARDCrowd24::ShopBand24(FRDCrowdMember24& M)
 	{
 		const bool bH = bShow && M.Fade > 0.5f;
 		if (M.Horse->IsVisible() != bH) M.Horse->SetVisibility(bH);
-		M.Horse->SetComponentTickEnabled(bH && M.Band <= 1);
+		M.Horse->SetComponentTickEnabled(bH && (M.Band <= 1 || M.bFarAnimOn26));          // (the list of 2026-12-09, PR 4: walking with its leader in a far band)
 		M.Horse->SetCastShadow(bH && M.Band == 0);
 	}
 	if (M.Rope) { const bool bR = bShow && M.Band <= 1 && M.Fade > 0.5f; if (M.Rope->IsVisible() != bR) M.Rope->SetVisibility(bR); }

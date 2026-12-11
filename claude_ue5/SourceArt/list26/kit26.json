@@ -1,0 +1,2611 @@
+{
+ "pieces": {
+  "CrateA": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Crates/SM_Crate_A_01",
+   "how": "path",
+   "size": [
+    116.1,
+    177.9,
+    70.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_LighterPlanks_241c09"
+   ]
+  },
+  "CrateA2": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Crates/SM_Crate_A_02",
+   "how": "path",
+   "size": [
+    137.6,
+    136.9,
+    62.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_LighterPlanks_241c09",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a"
+   ]
+  },
+  "CrateB": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Crates/SM_Crate_B_01",
+   "how": "path",
+   "size": [
+    55.0,
+    55.0,
+    55.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_LighterPlanks_241c09"
+   ]
+  },
+  "Cargo": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Crates/SM_Ship_Cargo_01",
+   "how": "path",
+   "size": [
+    156.6,
+    104.1,
+    95.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Cloth_Plain_897bfe",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_02_e11442"
+   ]
+  },
+  "Cargo2": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Crates/SM_Ship_Cargo_02",
+   "how": "path",
+   "size": [
+    155.4,
+    101.2,
+    90.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_02_e11442",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Cloth_Plain_897bfe"
+   ]
+  },
+  "CrateNN2": {
+   "mesh": "/Game/SeaSideDocks/VOL1_Docks/Meshes/NN/SM_Crates_NN_02a",
+   "how": "path",
+   "size": [
+    84.1,
+    64.0,
+    75.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crates_NN_02a_8895dc"
+   ]
+  },
+  "CrateNN6": {
+   "mesh": "/Game/SeaSideDocks/VOL1_Docks/Meshes/NN/SM_Crates_NN_06a",
+   "how": "path",
+   "size": [
+    131.6,
+    79.7,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crates_NN_06a_ecf919"
+   ]
+  },
+  "Covered1": {
+   "mesh": "/Game/Harbour_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1",
+   "how": "path",
+   "size": [
+    397.3,
+    297.0,
+    110.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_CoveredBoxes_Var_60f589"
+   ]
+  },
+  "Covered2": {
+   "mesh": "/Game/Harbour_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2",
+   "how": "path",
+   "size": [
+    286.3,
+    274.0,
+    105.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_CoveredBoxes_Var_60f589"
+   ]
+  },
+  "Barrel": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/SM_Barrel_01",
+   "how": "path",
+   "size": [
+    70.6,
+    70.6,
+    95.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks_959f0c",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a"
+   ]
+  },
+  "Barrel2": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Barrel_01",
+   "how": "path",
+   "size": [
+    69.6,
+    67.9,
+    88.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_BarrelsCrates_01_6bd3ee"
+   ]
+  },
+  "ClothBarrel": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Cloth_Barrel_01",
+   "how": "path",
+   "size": [
+    120.4,
+    41.5,
+    92.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Cloth_01_5ac824"
+   ]
+  },
+  "Sack": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/SM_Sack_01",
+   "how": "path",
+   "size": [
+    59.1,
+    57.4,
+    55.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_GrainSack_8b04e8"
+   ]
+  },
+  "Sack2": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/SM_Sack_02",
+   "how": "path",
+   "size": [
+    74.2,
+    107.0,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_GrainSack_8b04e8"
+   ]
+  },
+  "Basket": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_WovenBasket_01",
+   "how": "path",
+   "size": [
+    36.8,
+    60.0,
+    8.7
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_WovenBasket_01_567e4c"
+   ]
+  },
+  "CrabBasket": {
+   "mesh": "/Game/SeaSideDocks/VOL1_Docks/Meshes/NN/SM_Crab_Basket_NN_01a",
+   "how": "path",
+   "size": [
+    54.2,
+    52.0,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crab_Basket_NN_01a_9dcaa5"
+   ]
+  },
+  "CrabBasket2": {
+   "mesh": "/Game/SeaSideDocks/VOL1_Docks/Meshes/NN/SM_Crab_Basket_NN_01c",
+   "how": "path",
+   "size": [
+    75.0,
+    61.9,
+    8.2
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crab_Basket_NN_01a_9dcaa5"
+   ]
+  },
+  "RopeBundle": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Ropes/SM_Rope_Bundle_01",
+   "how": "path",
+   "size": [
+    151.2,
+    185.5,
+    25.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_01_781d13"
+   ]
+  },
+  "RopeBundle2": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Ropes/SM_Rope_Bundle_02",
+   "how": "path",
+   "size": [
+    103.2,
+    126.1,
+    22.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_01_781d13"
+   ]
+  },
+  "PierRope": {
+   "mesh": "/Game/SeaSideDocks/VOL1_Docks/Meshes/NN/SM_Pier_Rope_NN_01a",
+   "how": "path",
+   "size": [
+    323.6,
+    4.6,
+    41.3
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26S_MI_Pier_NN_01a_fa3ef6"
+   ]
+  },
+  "LogA": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Logs/SM_Log_A",
+   "how": "path",
+   "size": [
+    23.1,
+    180.0,
+    21.8
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A_6bc746",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A_6bc746"
+   ]
+  },
+  "LogB": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Logs/SM_Log_B",
+   "how": "path",
+   "size": [
+    16.1,
+    170.0,
+    17.7
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A1_460d13",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A1_460d13"
+   ]
+  },
+  "LogC": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Logs/SM_Log_C",
+   "how": "path",
+   "size": [
+    12.6,
+    160.0,
+    13.4
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A_6bc746",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A_6bc746"
+   ]
+  },
+  "Mooring": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Mooring_post_NN_01h",
+   "how": "path",
+   "size": [
+    163.2,
+    172.5,
+    120.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Mooring_Post_01a_06c020"
+   ]
+  },
+  "Mooring2": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Mooring_post_NN_01j",
+   "how": "path",
+   "size": [
+    868.9,
+    18.7,
+    110.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Mooring_Post_01a_06c020"
+   ]
+  },
+  "PlankBroken": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Plank_Deck_Broken_A",
+   "how": "path",
+   "size": [
+    23.3,
+    146.7,
+    5.2
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Planks_Beams_01_c96e7e"
+   ]
+  },
+  "WoodPile": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Wood_Piles_NN_01e",
+   "how": "path",
+   "size": [
+    144.5,
+    166.0,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Pile_NN_01a_43d0d2"
+   ]
+  },
+  "FishBox": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Boxes_NN_01B",
+   "how": "path",
+   "size": [
+    68.8,
+    40.2,
+    35.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Boxes_NN_01a_4ceb63"
+   ]
+  },
+  "FishBox2": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Boxes_NN_01c",
+   "how": "path",
+   "size": [
+    56.5,
+    32.1,
+    35.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Boxes_NN_01a_4ceb63"
+   ]
+  },
+  "Bucket": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Buckets_NN_01c",
+   "how": "path",
+   "size": [
+    44.2,
+    35.1,
+    35.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Buckets_NN_01a_3c8586"
+   ]
+  },
+  "Bucket2": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fishing_Buckets_NN_01g",
+   "how": "path",
+   "size": [
+    38.4,
+    35.0,
+    32.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Buckets_NN_01a_3c8586"
+   ]
+  },
+  "LobsterCage": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Lobster_Cage_NN_01n",
+   "how": "path",
+   "size": [
+    63.9,
+    80.1,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Lobster_Cage_NN_01a_39f01d"
+   ]
+  },
+  "CrabCage": {
+   "mesh": "/Game/SeaSideDocks/VOL1_Docks/Meshes/NN/SM_Crab_Cages_NN_01a",
+   "how": "path",
+   "size": [
+    106.2,
+    72.0,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crab_Cage_NN_01a_80ca1d"
+   ]
+  },
+  "DebrisA": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Trash_Debris_Ground_01a",
+   "how": "path",
+   "size": [
+    28.3,
+    71.4,
+    6.2
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Debris_Atlas_01a_c1f5f6"
+   ]
+  },
+  "DebrisC": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Trash_Debris_Ground_01c",
+   "how": "path",
+   "size": [
+    40.2,
+    41.1,
+    1.9
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Debris_Atlas_01a_c1f5f6"
+   ]
+  },
+  "DebrisE": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Trash_Debris_Ground_01e",
+   "how": "path",
+   "size": [
+    17.8,
+    32.7,
+    0.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Debris_Atlas_01a_c1f5f6"
+   ]
+  },
+  "DebrisI": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Trash_Debris_Ground_01i",
+   "how": "path",
+   "size": [
+    39.0,
+    87.5,
+    2.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Debris_Atlas_01a_c1f5f6"
+   ]
+  },
+  "FishNet": {
+   "mesh": "/Game/Harbour_Collection/Props/SM_FishNet/Meshes/FBX/SM_FishNet_SM_FishNet",
+   "how": "path",
+   "size": [
+    195.1,
+    139.7,
+    241.5
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26S_M_FishNet_Wood_bc5a52"
+   ]
+  },
+  "BigNet": {
+   "mesh": "/Game/Harbour_Collection/Props/SM_BigFishNet/Meshes/FBX/SM_BigFishNet",
+   "how": "path",
+   "size": [
+    290.3,
+    104.4,
+    312.3
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26S_M_BigFishNet_Net_0503da",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26S_M_BigFishNet_2eb7f4"
+   ]
+  },
+  "MooringK": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Mooring_post_NN_01k",
+   "how": "path",
+   "size": [
+    1618.7,
+    32.5,
+    115.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Mooring_Post_01a_06c020"
+   ]
+  },
+  "DryFrame": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Fishing_Fence_NN_01g",
+   "how": "path",
+   "size": [
+    2076.0,
+    1757.7,
+    190.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Fence_NN_01a_b4e273",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Fence_NN_01b_2deb22"
+   ]
+  },
+  "DryFrame2": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Fishing_Fence_NN_01m",
+   "how": "path",
+   "size": [
+    453.7,
+    992.4,
+    190.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Fence_NN_01a_b4e273"
+   ]
+  },
+  "HungNet": {
+   "mesh": "/Game/Docks/VOL4_Albert/Meshes/SM_Fishing_Nets_01h",
+   "how": "path",
+   "size": [
+    149.1,
+    27.7,
+    200.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26S_MI_Fishing_Nets_01a_1efc14"
+   ]
+  },
+  "IceBox": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Ice_Boxes_NN_01a",
+   "how": "path",
+   "size": [
+    96.2,
+    170.7,
+    55.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ice_Boxes_NN_01a_f80c7e"
+   ]
+  },
+  "Fish": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fish_NN_01a",
+   "how": "path",
+   "size": [
+    5.5,
+    20.4,
+    4.7
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fish_NN_01a_1d2620"
+   ]
+  },
+  "Fish2": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Fish_NN_01b",
+   "how": "path",
+   "size": [
+    11.6,
+    37.1,
+    13.2
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fish_NN_01a_1d2620"
+   ]
+  },
+  "TrashScatter": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Trash_Scatter_NN_01b",
+   "how": "path",
+   "size": [
+    5.4,
+    5.4,
+    20.2
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trash_Scatter_NN_01a_6c47b9"
+   ]
+  },
+  "Buoys": {
+   "mesh": "/Game/Docks/VOL2_Powell/Meshes/SM_Old_Buoys_NN_01a",
+   "how": "path",
+   "size": [
+    16.2,
+    16.5,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Old_Bouys_NN_01a_dd0501"
+   ]
+  },
+  "RopeCoilA": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Rope_NN_01a",
+   "how": "path",
+   "size": [
+    19.1,
+    20.4,
+    223.7
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Trim_01b_5ef1ad"
+   ]
+  },
+  "RopeCoilC": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Rope_NN_01c",
+   "how": "path",
+   "size": [
+    493.3,
+    1614.1,
+    12.6
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Trim_01b_5ef1ad"
+   ]
+  },
+  "WhPlanks": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Planks_NN_01a",
+   "how": "path",
+   "size": [
+    239.4,
+    298.1,
+    362.8
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Planks_NN_01a_1b9c87"
+   ]
+  },
+  "WhPlank": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Plank_NN_01a",
+   "how": "path",
+   "size": [
+    113.2,
+    21.9,
+    5.3
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Planks_NN_01a_1b9c87"
+   ]
+  },
+  "WhCrateA": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Crate_NN_01a",
+   "how": "path",
+   "size": [
+    72.2,
+    70.7,
+    70.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Crate_NN_01a1_8e9166"
+   ]
+  },
+  "WhCrateB": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Crate_NN_01b",
+   "how": "path",
+   "size": [
+    86.1,
+    60.6,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Crate_NN_01b_b9eae9"
+   ]
+  },
+  "WhBarrel": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Barrel_NN_01a",
+   "how": "path",
+   "size": [
+    62.8,
+    62.5,
+    95.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Barrel_NN_01a_36b7ae"
+   ]
+  },
+  "WhTarp": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Tarp_NN_01a",
+   "how": "path",
+   "size": [
+    484.6,
+    370.5,
+    24.8
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26S_MI_Warehouse_Tarp_01a_60afdb"
+   ]
+  },
+  "Oar": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Oar_NN_01a",
+   "how": "path",
+   "size": [
+    20.0,
+    174.0,
+    6.8
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Boat_NN_01a_8d4e6b"
+   ]
+  },
+  "Anchor": {
+   "mesh": "/Game/Harbour_Collection/Props/SM_Anchor/Meshes/FBX/SM_Anchor",
+   "how": "path",
+   "size": [
+    129.4,
+    13.6,
+    120.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Anchor_4dd846"
+   ]
+  },
+  "Chimney": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Chimney/SM_Chimney_Segment",
+   "how": "path",
+   "size": [
+    306.7,
+    311.3,
+    260.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_StoneFence_02_b2458a",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BrickWall_0d9951"
+   ]
+  },
+  "ChimneyPots": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Chimney/SM_Chimney_Pots",
+   "how": "path",
+   "size": [
+    67.1,
+    65.1,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_ChimneyPots_b6973b"
+   ]
+  },
+  "StHayBale": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_HayBale",
+   "how": "path",
+   "size": [
+    47.9,
+    92.8,
+    42.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Straw_3ae2a3",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_c50cf1"
+   ]
+  },
+  "StHayPile": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_HayPile",
+   "how": "path",
+   "size": [
+    79.4,
+    112.6,
+    70.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Straw_3ae2a3"
+   ]
+  },
+  "StHandcart": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/carts/SM_Cart_Small",
+   "how": "path",
+   "size": [
+    148.9,
+    328.2,
+    98.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks_959f0c",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks_959f0c",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a"
+   ]
+  },
+  "StBarrow": {
+   "mesh": "/Game/Ravenhold/Art/Castle_Props/Assets/SM_Wooden_Barrow_01a",
+   "how": "path",
+   "size": [
+    53.3,
+    171.0,
+    67.8
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Barrow_01a_fe2d02"
+   ]
+  },
+  "StWagon": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Cart",
+   "how": "path",
+   "size": [
+    144.0,
+    395.0,
+    120.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_porch_4cebe4",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84"
+   ]
+  },
+  "StFirewood": {
+   "mesh": "/Game/Medieval_Lake_Village/Meshs/SM_FireWoodSet01",
+   "how": "path",
+   "size": [
+    57.1,
+    62.0,
+    36.9
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FireWoodSet_da9606"
+   ]
+  },
+  "StFirewood2": {
+   "mesh": "/Game/Medieval_Lake_Village/Meshs/SM_FireWoodSet02",
+   "how": "path",
+   "size": [
+    62.0,
+    112.3,
+    66.1
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FireWoodSet_da9606"
+   ]
+  },
+  "StFirewoodKit": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Firewood",
+   "how": "path",
+   "size": [
+    75.8,
+    94.1,
+    68.5
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_tree_bark_99c4fb"
+   ]
+  },
+  "StBucket": {
+   "mesh": "/Game/Medieval_Lake_Village/Meshs/SM_WoodenBucket01",
+   "how": "path",
+   "size": [
+    29.8,
+    29.6,
+    34.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks01_904d4d",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodenProps01_08e3e9"
+   ]
+  },
+  "StBucket2": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_bucket_A",
+   "how": "path",
+   "size": [
+    53.6,
+    53.6,
+    32.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trim_Wood_A_a0be62"
+   ]
+  },
+  "StBucket3": {
+   "mesh": "/Game/Castle/Furniture/Scans/SM_Scan_Bucket",
+   "how": "path",
+   "size": [
+    44.4,
+    37.7,
+    34.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_Bucket_959773"
+   ]
+  },
+  "StPitchfork": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Pitchfork",
+   "how": "path",
+   "size": [
+    3.2,
+    26.0,
+    183.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Iron_0c62c6"
+   ]
+  },
+  "StRake": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Rake",
+   "how": "path",
+   "size": [
+    4.0,
+    48.0,
+    168.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84"
+   ]
+  },
+  "StShovel": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Shovel",
+   "how": "path",
+   "size": [
+    3.6,
+    26.0,
+    150.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Iron_0c62c6"
+   ]
+  },
+  "StToolBoard": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_ToolBoard",
+   "how": "path",
+   "size": [
+    8.9,
+    150.0,
+    90.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_porch_4cebe4",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Iron_0c62c6"
+   ]
+  },
+  "StBench": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Bench",
+   "how": "path",
+   "size": [
+    30.0,
+    180.0,
+    47.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_porch_4cebe4",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84"
+   ]
+  },
+  "StBench2": {
+   "mesh": "/Game/Gothic_Props/Assets/Meshes/SM_Prop_Bench_A",
+   "how": "path",
+   "size": [
+    37.7,
+    126.6,
+    48.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Prop_Bench_A_6f0d66"
+   ]
+  },
+  "StBarrelA": {
+   "mesh": "/Game/Castle/Furniture/Scans/SM_Scan_BarrelA",
+   "how": "path",
+   "size": [
+    69.0,
+    69.3,
+    95.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelA_6ce136"
+   ]
+  },
+  "StBarrelB": {
+   "mesh": "/Game/Castle/Furniture/Scans/SM_Scan_BarrelB",
+   "how": "path",
+   "size": [
+    64.4,
+    65.0,
+    90.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelB_f5e867"
+   ]
+  },
+  "StBarrelC": {
+   "mesh": "/Game/Castle/Furniture/Scans/SM_Scan_BarrelC",
+   "how": "path",
+   "size": [
+    62.9,
+    62.7,
+    88.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelC_82ef57"
+   ]
+  },
+  "StBarrelSmall": {
+   "mesh": "/Game/Castle/Furniture/Scans/SM_Scan_BarrelSmall",
+   "how": "path",
+   "size": [
+    50.4,
+    49.7,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelSmall_9beabb"
+   ]
+  },
+  "StKeg": {
+   "mesh": "/Game/Castle/Furniture/Scans/SM_Scan_KegStand",
+   "how": "path",
+   "size": [
+    36.0,
+    36.6,
+    80.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_KegStand_1edf65"
+   ]
+  },
+  "StQuench": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_QuenchTub",
+   "how": "path",
+   "size": [
+    93.7,
+    95.1,
+    57.5
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Iron_0c62c6",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Stew_a9cf4d"
+   ]
+  },
+  "StTrough": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Trough",
+   "how": "path",
+   "size": [
+    45.0,
+    150.0,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Straw_3ae2a3"
+   ]
+  },
+  "StAnvil": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Anvil",
+   "how": "path",
+   "size": [
+    52.0,
+    86.2,
+    93.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_tree_bark_99c4fb",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Iron_0c62c6"
+   ]
+  },
+  "StCharcoal": {
+   "mesh": "/Game/Legendary_Forge/Meshes/Props/Sm_charcoal",
+   "how": "path",
+   "size": [
+    27.1,
+    27.1,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_props_bc374e"
+   ]
+  },
+  "StCoal": {
+   "mesh": "/Game/Alleyways_of_Baghdad/Meshes/Assets/SM_Coal_01",
+   "how": "path",
+   "size": [
+    97.9,
+    40.2,
+    35.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Griller_01_bf00cb"
+   ]
+  },
+  "StCoal2": {
+   "mesh": "/Game/Alleyways_of_Baghdad/Meshes/Assets/SM_Coal_02",
+   "how": "path",
+   "size": [
+    41.0,
+    36.8,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Griller_01_bf00cb"
+   ]
+  },
+  "StCoalHeap": {
+   "mesh": "/Game/Ravenhold/Art/Castle_Props/Assets/SM_Coal_01a",
+   "how": "path",
+   "size": [
+    344.9,
+    247.9,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Coal_01a_a050b7"
+   ]
+  },
+  "StCoalSack": {
+   "mesh": "/Game/Rivervale/Props/SM_Coal_Sack_A",
+   "how": "path",
+   "size": [
+    52.5,
+    50.0,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Coal_Sack_A_980cfb"
+   ]
+  },
+  "StScrap": {
+   "mesh": "/Game/Volstok_District/Meshes/LP/SM_Metal_Scraps_01f",
+   "how": "path",
+   "size": [
+    94.6,
+    711.8,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_Scraps_01a_7d9bc5"
+   ]
+  },
+  "StPotA": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Pot_a",
+   "how": "path",
+   "size": [
+    32.1,
+    33.7,
+    34.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Pots_00a001"
+   ]
+  },
+  "StPotB": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Pot_b",
+   "how": "path",
+   "size": [
+    19.9,
+    19.1,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Pots_00a001"
+   ]
+  },
+  "StPotC": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Pot_c",
+   "how": "path",
+   "size": [
+    31.3,
+    31.0,
+    26.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Pots_00a001"
+   ]
+  },
+  "StPotGround": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Pot_Ground_A",
+   "how": "path",
+   "size": [
+    645.1,
+    646.0,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Pots_00a001"
+   ]
+  },
+  "StVase": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Vase_a",
+   "how": "path",
+   "size": [
+    43.0,
+    42.6,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Vases_6ef0ac"
+   ]
+  },
+  "StClayPot": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_ClayPot_01",
+   "how": "path",
+   "size": [
+    35.0,
+    30.0,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_ClayPot_01_082f5d"
+   ]
+  },
+  "StWaterPot": {
+   "mesh": "/Game/Alleyways_of_Baghdad/Meshes/Assets/SM_WaterPot_01",
+   "how": "path",
+   "size": [
+    28.5,
+    30.7,
+    55.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WaterPot_afced5"
+   ]
+  },
+  "StBasketL": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Basket_Large_A",
+   "how": "path",
+   "size": [
+    29.1,
+    33.8,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rattan_1e30c7"
+   ]
+  },
+  "StBasketL2": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Basket_Large_B",
+   "how": "path",
+   "size": [
+    47.5,
+    43.9,
+    42.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rattan_1e30c7"
+   ]
+  },
+  "StCrateAlch": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Crate_Square_01",
+   "how": "path",
+   "size": [
+    52.2,
+    52.2,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_BarrelsCrates_01_6bd3ee"
+   ]
+  },
+  "StFlowerBox": {
+   "mesh": "/Game/MERIDIAN/VOL31_14WidowSt/Meshes/NN/SM_Flower_Boxes_NN_01e",
+   "how": "path",
+   "size": [
+    19.8,
+    74.5,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Flower_Boxes_NN_01a_0643b4",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Flower_Boxes_NN_01b_9f4ae5"
+   ]
+  },
+  "StFlowerBox2": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Walls/SM_FlowerPot_01",
+   "how": "path",
+   "size": [
+    57.5,
+    141.9,
+    43.8
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks_959f0c",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_WorldGridMaterial_39978a"
+   ]
+  },
+  "StDeadBox": {
+   "mesh": "/Game/Docks/VOL3_GrantPier/Meshes/SM_Planters_Dead_NN_01d",
+   "how": "path",
+   "size": [
+    20.0,
+    27.0,
+    28.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Planters_Dead_NN_01a_ae43a5"
+   ]
+  },
+  "StFlowerPot": {
+   "mesh": "/Game/Medieval_Lake_Village/Meshs/SM_FlowerPot01",
+   "how": "path",
+   "size": [
+    56.5,
+    56.5,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FlowerPot0102_281abd"
+   ]
+  },
+  "StFlowerPot2": {
+   "mesh": "/Game/Medieval_Lake_Village/Meshs/SM_FlowerPot02",
+   "how": "path",
+   "size": [
+    50.9,
+    50.9,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FlowerPot0102_281abd"
+   ]
+  },
+  "StCandles": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Candles",
+   "how": "path",
+   "size": [
+    8.2,
+    14.0,
+    19.3
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wax_2f33f6",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Flame_4623e7"
+   ]
+  },
+  "StTempleCandles": {
+   "mesh": "/Game/BoneTemple/Meshes/SM_CandleTemple01",
+   "how": "path",
+   "size": [
+    90.4,
+    89.2,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Candles_33ea58"
+   ]
+  },
+  "StBread": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_BreadLoaf",
+   "how": "path",
+   "size": [
+    15.1,
+    26.3,
+    11.5
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Bread_dfdeb6",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Dough_b12784"
+   ]
+  },
+  "StApples": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_AppleBasket",
+   "how": "path",
+   "size": [
+    40.0,
+    40.0,
+    19.6
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Straw_3ae2a3",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Apple_ea332b"
+   ]
+  },
+  "StFigurine": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Figurines_a",
+   "how": "path",
+   "size": [
+    22.6,
+    13.8,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Figurines_a3e92b"
+   ]
+  },
+  "StJarA": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Jar_Labeled_01_A",
+   "how": "path",
+   "size": [
+    14.6,
+    14.6,
+    22.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Body_dd743b",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Label_c3768a"
+   ]
+  },
+  "StJarB": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Jar_Labeled_01_B",
+   "how": "path",
+   "size": [
+    12.0,
+    12.0,
+    18.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Body_dd743b",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Label_c3768a"
+   ]
+  },
+  "StJarC": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Jar_Labeled_01_C",
+   "how": "path",
+   "size": [
+    16.6,
+    16.6,
+    25.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Body_dd743b",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Label_c3768a"
+   ]
+  },
+  "StBooks": {
+   "mesh": "/Game/Gothic_Props/Assets/Meshes/SM_Prop_Bookset_A",
+   "how": "path",
+   "size": [
+    40.9,
+    28.2,
+    37.4
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Prop_Book_A_246caf"
+   ]
+  },
+  "StBooks2": {
+   "mesh": "/Game/Gothic_Props/Assets/Meshes/SM_Prop_Bookset_C",
+   "how": "path",
+   "size": [
+    90.8,
+    28.5,
+    37.5
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Prop_Book_A_246caf"
+   ]
+  },
+  "StGem": {
+   "mesh": "/Game/Castle_Collection/Props/SM_Gem/Meshes/FBX/SM_Gem_Var1",
+   "how": "path",
+   "size": [
+    5.6,
+    15.5,
+    22.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Gem_f4f0d7"
+   ]
+  },
+  "StGem2": {
+   "mesh": "/Game/Castle_Collection/Props/SM_Gem/Meshes/FBX/SM_Gem_Var2",
+   "how": "path",
+   "size": [
+    4.4,
+    17.6,
+    18.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Gem_f4f0d7"
+   ]
+  },
+  "V26AppleBox": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_AppleBoxA",
+   "how": "path",
+   "size": [
+    40.8,
+    60.6,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BarrelAndBox_a38a75",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26AppleBox2": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_AppleBoxB",
+   "how": "path",
+   "size": [
+    60.4,
+    50.0,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BarrelAndBox_a38a75",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26CarrotBox": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_CarrotBoxA",
+   "how": "path",
+   "size": [
+    47.3,
+    70.3,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BarrelAndBox_a38a75",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26CarrotBox2": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_CarrotBoxB",
+   "how": "path",
+   "size": [
+    68.1,
+    54.5,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BarrelAndBox_a38a75",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26ApplePile": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_ApplePile",
+   "how": "path",
+   "size": [
+    39.5,
+    28.1,
+    22.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26CarrotPile": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_CarrotPile",
+   "how": "path",
+   "size": [
+    54.5,
+    46.8,
+    18.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26Apple": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Apple",
+   "how": "path",
+   "size": [
+    7.7,
+    7.5,
+    8.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26Carrot": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Fruits/SM_Carrot",
+   "how": "path",
+   "size": [
+    19.7,
+    4.1,
+    4.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013"
+   ]
+  },
+  "V26Potatoes": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_Potatoes",
+   "how": "path",
+   "size": [
+    22.0,
+    19.0,
+    12.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Sacks_5f6d31"
+   ]
+  },
+  "V26PotatoSack": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_PotatoSack01",
+   "how": "path",
+   "size": [
+    44.2,
+    29.9,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Sacks_5f6d31"
+   ]
+  },
+  "V26PotatoSack2": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_PotatoSack03",
+   "how": "path",
+   "size": [
+    61.7,
+    41.0,
+    55.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Sacks_5f6d31"
+   ]
+  },
+  "V26FlourSack": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_FlourSack",
+   "how": "path",
+   "size": [
+    122.2,
+    83.3,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Sacks_5f6d31"
+   ]
+  },
+  "V26SackStack": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Sacks/SM_SackStack01",
+   "how": "path",
+   "size": [
+    242.8,
+    217.6,
+    75.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Sacks_5f6d31"
+   ]
+  },
+  "V26JuteSack": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Sack_Jute_Open_01/SM_His_Baz_Sack_Jute_Open_01",
+   "how": "path",
+   "size": [
+    55.6,
+    43.6,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Sack_Jute_Open_01_f4f5ec"
+   ]
+  },
+  "V26JuteClosed": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Sack_Jute_Closed_02/SM_His_Baz_Sack_Jute_Closed_02",
+   "how": "path",
+   "size": [
+    45.1,
+    33.3,
+    55.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Sack_Jute_Closed_02_b28d7a"
+   ]
+  },
+  "V26Zucchini": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/Food_Vegetable_Zucchini_Fresh_01/SM_Food_Vegetable_Zucchini_Fresh_01",
+   "how": "path",
+   "size": [
+    28.4,
+    8.1,
+    6.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Food_Vegetable_Zucchini_Fresh_01_e7b634"
+   ]
+  },
+  "V26Garlic": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/Food_Vegetable_Garlic_Fresh_01/SM_Food_Vegetable_Garlic_Fresh_01",
+   "how": "path",
+   "size": [
+    5.8,
+    5.8,
+    5.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Food_Vegetable_Garlic_Fresh_01_5dc06a"
+   ]
+  },
+  "V26WickerBasket": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Container_Basket_Wicker_S_01/SM_His_Baz_Container_Basket_Wicker_S_01",
+   "how": "path",
+   "size": [
+    187.4,
+    186.6,
+    30.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Container_Basket_Wicker_S_01_0558ec"
+   ]
+  },
+  "V26WickerBasket2": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Container_Basket_Wicker_S_03/SM_His_Baz_Container_Basket_Wicker_S_03",
+   "how": "path",
+   "size": [
+    47.5,
+    46.5,
+    28.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Container_Basket_Wicker_S_03_e008aa"
+   ]
+  },
+  "V26OldBasket": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Basket_Wicker_Old_01/SM_His_Baz_Storage_Basket_Wicker_Old_01",
+   "how": "path",
+   "size": [
+    120.3,
+    117.6,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Basket_Wicker_Old_01_18f6b8"
+   ]
+  },
+  "V26HvBasket": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Basket_Large_A",
+   "how": "path",
+   "size": [
+    29.1,
+    33.8,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rattan_1e30c7"
+   ]
+  },
+  "V26Sifter": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Tools_Sifter_Wicker_S_01/SM_His_Baz_Tools_Sifter_Wicker_S_01",
+   "how": "path",
+   "size": [
+    42.3,
+    31.0,
+    10.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Tools_Sifter_Wicker_S_01_c65c0e"
+   ]
+  },
+  "V26Mortar": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_MortarPestle_01",
+   "how": "path",
+   "size": [
+    18.9,
+    14.4,
+    18.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_MortarPestle_01_cbe939"
+   ]
+  },
+  "V26CarpetRoll": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Carpet_Roll_M_01/SM_His_Baz_Carpet_Roll_M_01",
+   "how": "path",
+   "size": [
+    36.5,
+    271.8,
+    32.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Carpet_Roll_M_01_7b44bc"
+   ]
+  },
+  "V26CarpetRoll2": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Carpet_Roll_M_02/SM_His_Baz_Carpet_Roll_M_02",
+   "how": "path",
+   "size": [
+    35.2,
+    330.9,
+    32.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Carpet_Roll_M_02_474586"
+   ]
+  },
+  "V26Cushion": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Furniture_Cushion_Cloth_Pattern_01/SM_His_Baz_Furniture_Cushion_Cloth_Pattern_01",
+   "how": "path",
+   "size": [
+    40.8,
+    40.0,
+    16.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Furniture_Cushion_Cloth_Pattern_01_3d227e"
+   ]
+  },
+  "V26Chest": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Chest_Wood_M_01/SM_His_Baz_Storage_Chest_Wood_M_01_A",
+   "how": "path",
+   "size": [
+    43.0,
+    65.2,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Chest_Wood_M_01_79a55e"
+   ]
+  },
+  "V26ChestB": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Chest_Wood_M_01/SM_His_Baz_Storage_Chest_Wood_M_01_B",
+   "how": "path",
+   "size": [
+    132.9,
+    205.6,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Chest_Wood_M_01_79a55e"
+   ]
+  },
+  "V26SmallChest": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Chest_01_Combined",
+   "how": "path",
+   "size": [
+    30.5,
+    39.9,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Chest_01_a7f317"
+   ]
+  },
+  "V26BazCrate": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Crate_Wood_M_01/SM_His_Baz_Storage_Crate_Wood_M_01_A",
+   "how": "path",
+   "size": [
+    117.2,
+    73.9,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Crate_Wood_M_01_37ad77"
+   ]
+  },
+  "V26BazCrateS": {
+   "mesh": "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Crate_Wood_S_01/SM_His_Baz_Storage_Crate_Wood_S_01",
+   "how": "path",
+   "size": [
+    35.2,
+    35.5,
+    35.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Crate_Wood_S_01_d14190"
+   ]
+  },
+  "V26CrateSquare": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Crate_Square_01",
+   "how": "path",
+   "size": [
+    47.0,
+    47.0,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_BarrelsCrates_01_6bd3ee"
+   ]
+  },
+  "V26CrateRect": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Crate_Rectangular_01",
+   "how": "path",
+   "size": [
+    39.5,
+    79.6,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_BarrelsCrates_01_6bd3ee"
+   ]
+  },
+  "V26PotionBox": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_PotionBox_01",
+   "how": "path",
+   "size": [
+    32.7,
+    63.9,
+    25.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_PotionBottle_Box_01_Glass_c0f01e"
+   ]
+  },
+  "V26BottleBox": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_PotionBottle_Box_01",
+   "how": "path",
+   "size": [
+    7.5,
+    7.4,
+    25.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_PotionBottle_Box_Glass_d05655"
+   ]
+  },
+  "V26Jar": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Jar_Labeled_01_A",
+   "how": "path",
+   "size": [
+    14.6,
+    14.6,
+    22.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Body_dd743b",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Label_c3768a"
+   ]
+  },
+  "V26Jar2": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Jar_Labeled_01_B",
+   "how": "path",
+   "size": [
+    13.3,
+    13.3,
+    20.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Body_dd743b",
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Label_c3768a"
+   ]
+  },
+  "V26Parchment": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Parchment_01_Rolled_01",
+   "how": "path",
+   "size": [
+    5.8,
+    0.8,
+    6.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Parchment_01_Bind_f70109"
+   ]
+  },
+  "V26Parchment2": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Parchment_01_Rolled_03",
+   "how": "path",
+   "size": [
+    5.8,
+    0.8,
+    6.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Parchment_01_Bind_f70109"
+   ]
+  },
+  "V26Book": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Books/SM_BookA",
+   "how": "path",
+   "size": [
+    3.8,
+    1.3,
+    5.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Books_eb2801"
+   ]
+  },
+  "V26Book2": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Books/SM_BookD",
+   "how": "path",
+   "size": [
+    3.9,
+    1.1,
+    6.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Books_eb2801"
+   ]
+  },
+  "V26Book3": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Books/SM_BookH",
+   "how": "path",
+   "size": [
+    3.2,
+    0.9,
+    5.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Books_eb2801"
+   ]
+  },
+  "V26Lantern": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Lantern_a",
+   "how": "path",
+   "size": [
+    27.4,
+    28.0,
+    40.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Lanterns_cb6808"
+   ]
+  },
+  "V26Lantern2": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_Lantern_c",
+   "how": "path",
+   "size": [
+    26.2,
+    26.3,
+    38.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Lanterns_cb6808"
+   ]
+  },
+  "V26Candle": {
+   "mesh": "/Game/Hearthvale/Meshes/Candle/SM_Candle_1",
+   "how": "path",
+   "size": [
+    23.7,
+    21.0,
+    14.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Candle_c6558f"
+   ]
+  },
+  "V26CandleStand": {
+   "mesh": "/Game/Hearthvale/Meshes/Candle/SM_candle_stand_A",
+   "how": "path",
+   "size": [
+    300.0,
+    229.0,
+    125.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Pots_00a001"
+   ]
+  },
+  "V26HvBucket": {
+   "mesh": "/Game/Hearthvale/Meshes/Details/SM_bucket_A",
+   "how": "path",
+   "size": [
+    58.7,
+    58.7,
+    35.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trim_Wood_A_a0be62"
+   ]
+  },
+  "V26Shield": {
+   "mesh": "/Game/Hearthvale/Meshes/Wpn/SM_Shield_a",
+   "how": "path",
+   "size": [
+    14.5,
+    77.9,
+    75.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Shields_9a8249"
+   ]
+  },
+  "V26Shield2": {
+   "mesh": "/Game/Hearthvale/Meshes/Wpn/SM_Shield_c",
+   "how": "path",
+   "size": [
+    10.6,
+    69.8,
+    70.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Shields_9a8249"
+   ]
+  },
+  "V26Shield3": {
+   "mesh": "/Game/Hearthvale/Meshes/Wpn/SM_Shield_e",
+   "how": "path",
+   "size": [
+    22.0,
+    71.7,
+    72.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Shields_9a8249"
+   ]
+  },
+  "V26Stool": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Stool_Wooden_01_A",
+   "how": "path",
+   "size": [
+    24.7,
+    24.2,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Stool_Wooden_01_A_59d4bd"
+   ]
+  },
+  "V26Stool2": {
+   "mesh": "/Game/Alchemy_Hut/Meshes/SM_Stool_Wooden_01_B",
+   "how": "path",
+   "size": [
+    29.6,
+    29.9,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Stool_Wooden_01_A_59d4bd"
+   ]
+  },
+  "V26Stool3": {
+   "mesh": "/Game/Hearthvale/Meshes/Furniture/SM_stool_A",
+   "how": "path",
+   "size": [
+    45.7,
+    87.2,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trim_Wood_A_Rough_2137a3"
+   ]
+  },
+  "V26WeaponRack": {
+   "mesh": "/Game/DwarvenCitadel/Meshes/SM_WeaponRack01",
+   "how": "path",
+   "size": [
+    69.0,
+    189.4,
+    155.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodProps_680c60",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_MetalCatapult_923064"
+   ]
+  },
+  "V26WeaponRack2": {
+   "mesh": "/Game/DwarvenCitadel/Meshes/SM_WeaponRack02",
+   "how": "path",
+   "size": [
+    80.9,
+    240.7,
+    150.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodProps_680c60",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_MetalCatapult_923064"
+   ]
+  },
+  "V26Grindstone": {
+   "mesh": "/Game/Ravenhold/Art/Castle_Props/Assets/SM_Grindstone_01a",
+   "how": "path",
+   "size": [
+    98.8,
+    73.0,
+    90.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Grindstone_01a_22f9f1"
+   ]
+  },
+  "V26Anvil": {
+   "mesh": "/Game/Ravenhold/Art/Castle_Props/Assets/SM_Anvil_01a",
+   "how": "path",
+   "size": [
+    48.6,
+    36.2,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Anvil_01a_75249d"
+   ]
+  },
+  "V26Barrow": {
+   "mesh": "/Game/Ravenhold/Art/Castle_Props/Assets/SM_Wooden_Barrow_01a",
+   "how": "path",
+   "size": [
+    189.1,
+    58.9,
+    75.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Barrow_01a_fe2d02"
+   ]
+  },
+  "V26Handcart": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/Market/SM_Market_Cart_01",
+   "how": "path",
+   "size": [
+    105.7,
+    188.6,
+    150.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Market_Cart_675aac"
+   ]
+  },
+  "V26Tarp": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Tarp_NN_01a",
+   "how": "path",
+   "size": [
+    1268.0,
+    1658.3,
+    85.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Tarp_01a_60afdb"
+   ]
+  },
+  "V26Tarp2": {
+   "mesh": "/Game/Dockhouse/Meshes/SM_Warehouse_Tarp_NN_01b",
+   "how": "path",
+   "size": [
+    715.4,
+    958.1,
+    80.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Tarp_01a_60afdb"
+   ]
+  },
+  "V26HayPile": {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_HayPile",
+   "how": "path",
+   "size": [
+    29.0,
+    20.4,
+    18.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Straw_3ae2a3"
+   ]
+  },
+  "V26FishTrap": {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Assets/Boat/SM_FishTrap",
+   "how": "path",
+   "size": [
+    46.0,
+    134.8,
+    45.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FishTrap_336ef0",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FishTrap_336ef0"
+   ]
+  },
+  "V26HvBoxBig": {
+   "mesh": "/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Big",
+   "how": "path",
+   "size": [
+    87.0,
+    67.9,
+    60.0
+   ],
+   "materials": []
+  },
+  "V26HvBoxMid": {
+   "mesh": "/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Middle_01",
+   "how": "path",
+   "size": [
+    56.3,
+    49.4,
+    40.0
+   ],
+   "materials": []
+  },
+  "V26HvBoxSealed": {
+   "mesh": "/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Middle_Sealed",
+   "how": "path",
+   "size": [
+    102.8,
+    81.9,
+    40.0
+   ],
+   "materials": []
+  },
+  "V26HvBoxSmall": {
+   "mesh": "/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Small_01",
+   "how": "path",
+   "size": [
+    59.6,
+    47.5,
+    25.0
+   ],
+   "materials": []
+  },
+  "V26HvBoxGroup": {
+   "mesh": "/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_CardboardBoxes_Group01",
+   "how": "path",
+   "size": [
+    94.3,
+    98.0,
+    85.0
+   ],
+   "materials": []
+  },
+  "V26HvBoxFlat": {
+   "mesh": "/Game/BicycleRepairShop/Content/BicycleRepairShop/Meshes/Props/SM_Cardboard_Small_folded_01",
+   "how": "path",
+   "size": [
+    49.9,
+    33.1,
+    4.0
+   ],
+   "materials": []
+  },
+  "V26HvTrolley": {
+   "mesh": "/Game/MERIDIAN/VOL55_KingWashStrip/Meshes/LP/SM_Shopping_Card_01b",
+   "how": "path",
+   "size": [
+    97.0,
+    56.2,
+    100.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Shopping_Cart_01a_dbbe4d"
+   ]
+  },
+  "V26HvBin": {
+   "mesh": "/Game/City_Assets_Kit/Assets/MM00303_Small_Waste_Bin/SM_MM00303_Small_Waste_bin_fbx",
+   "how": "path",
+   "size": [
+    47.3,
+    42.3,
+    75.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_MM00303_Small_Waste_Bin_d7c987"
+   ]
+  },
+  "V26HvBin2": {
+   "mesh": "/Game/MERIDIAN/VOL57_School/Meshes/NN/SM_Outdoor_Trashcan_NN_01a",
+   "how": "path",
+   "size": [
+    40.6,
+    40.6,
+    90.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Outdoor_Trashcan_NN_01a_57b59f"
+   ]
+  },
+  "V26HvBag": {
+   "mesh": "/Game/UrbanAlleyProps/StaticMeshes/SM_TrashBag_01",
+   "how": "path",
+   "size": [
+    55.6,
+    38.6,
+    50.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_GarbageBag_02_922190"
+   ]
+  },
+  "V26HvNews": {
+   "mesh": "/Game/MERIDIAN/VOL55_KingWashStrip/Meshes/NN/SM_Newspapers_NN_01a",
+   "how": "path",
+   "size": [
+    134.9,
+    80.5,
+    6.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Newspapers_NN_01a_48ee85"
+   ]
+  },
+  "V26HvCup": {
+   "mesh": "/Game/UrbanAlleyProps/StaticMeshes/SM_Drink",
+   "how": "path",
+   "size": [
+    23.9,
+    14.7,
+    12.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_ObjectSet02_53ee6b"
+   ]
+  },
+  "V26HvNewsRack": {
+   "mesh": "/Game/MERIDIAN/VOL55_KingWashStrip/Meshes/NN/SM_Newspaper_Stand_Set_NN_01a",
+   "how": "path",
+   "size": [
+    37.1,
+    39.1,
+    110.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Newspaper_Stand_Set_NN_01a_8d9287"
+   ]
+  },
+  "WrIvyA": {
+   "mesh": "/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_A",
+   "how": "path",
+   "size": [
+    106.4,
+    150.4,
+    260.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ivy_A_9291be"
+   ]
+  },
+  "WrIvyB": {
+   "mesh": "/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_B",
+   "how": "path",
+   "size": [
+    141.8,
+    185.8,
+    240.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ivy_A_9291be"
+   ]
+  },
+  "WrIvyC": {
+   "mesh": "/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_C",
+   "how": "path",
+   "size": [
+    71.1,
+    128.2,
+    220.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ivy_A_9291be"
+   ]
+  },
+  "WrIvyD": {
+   "mesh": "/Game/CastleofEternalMist/Meshes/Foliage/Ivy/SM_Ivy_Wall_D",
+   "how": "path",
+   "size": [
+    101.9,
+    124.8,
+    250.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ivy_A_9291be"
+   ]
+  },
+  "WrPlank1": {
+   "mesh": "/Game/Cave_Camp/Meshes/Props_02/SM_plank_01",
+   "how": "path",
+   "size": [
+    25.5,
+    176.3,
+    4.1
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_table_3a23c0"
+   ]
+  },
+  "WrPlank2": {
+   "mesh": "/Game/Cave_Camp/Meshes/Props_02/SM_plank_03",
+   "how": "path",
+   "size": [
+    25.5,
+    168.9,
+    4.1
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_table_3a23c0"
+   ]
+  },
+  "WrPlank3": {
+   "mesh": "/Game/FENCES/VOL4_OldFences/Meshes/LP/SM_Plank_Boards_Old_01a",
+   "how": "path",
+   "size": [
+    74.0,
+    207.8,
+    5.5
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Planks_Board_Old_01a_e4173b"
+   ]
+  },
+  "WrChimney": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Chimney/SM_Chimney_Segment",
+   "how": "path",
+   "size": [
+    259.5,
+    263.4,
+    220.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_StoneFence_02_b2458a",
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BrickWall_0d9951"
+   ]
+  },
+  "WrChimneyPots": {
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Building_Kit/Chimney/SM_Chimney_Pots",
+   "how": "path",
+   "size": [
+    67.1,
+    65.1,
+    60.0
+   ],
+   "materials": [
+    "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_ChimneyPots_b6973b"
+   ]
+  }
+ },
+ "materials": {
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_Metal": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_34448a",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_LighterPlanks": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_LighterPlanks_241c09",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_Cloth_Plain": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Cloth_Plain_897bfe",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_Rope_02": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_02_e11442",
+  "/Game/SeaSideDocks/VOL1_Docks/Materials/MI_Crates_NN_02a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crates_NN_02a_8895dc",
+  "/Game/SeaSideDocks/VOL1_Docks/Materials/MI_Crates_NN_06a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crates_NN_06a_ecf919",
+  "/Game/Harbour_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/M_CoveredBoxes_Var": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_CoveredBoxes_Var_60f589",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_WoodPlanks": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks_959f0c",
+  "/Game/Alchemy_Hut/Materials/MM/M_BarrelsCrates_01": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_BarrelsCrates_01_6bd3ee",
+  "/Game/Alchemy_Hut/Materials/MM/M_Cloth_01": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Cloth_01_5ac824",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_GrainSack": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_GrainSack_8b04e8",
+  "/Game/Alchemy_Hut/Materials/MM/M_WovenBasket_01": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_WovenBasket_01_567e4c",
+  "/Game/SeaSideDocks/VOL1_Docks/Materials/MI_Crab_Basket_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crab_Basket_NN_01a_9dcaa5",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_Rope_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_01_781d13",
+  "/Game/SeaSideDocks/VOL1_Docks/Materials/MI_Pier_NN_01a|sway": "/Game/RandomDungeon/Clutter26/Mats/MI_C26S_MI_Pier_NN_01a_fa3ef6",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_Wood_A": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A_6bc746",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_Wood_A1": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wood_A1_460d13",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Mooring_Post_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Mooring_Post_01a_06c020",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Wooden_Planks_Beams_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Planks_Beams_01_c96e7e",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Wooden_Pile_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Pile_NN_01a_43d0d2",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Fishing_Boxes_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Boxes_NN_01a_4ceb63",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Fishing_Buckets_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Buckets_NN_01a_3c8586",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Lobster_Cage_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Lobster_Cage_NN_01a_39f01d",
+  "/Game/SeaSideDocks/VOL1_Docks/Materials/MI_Crab_Cage_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Crab_Cage_NN_01a_80ca1d",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Debris_Atlas_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Debris_Atlas_01a_c1f5f6",
+  "/Game/Harbour_Collection/Props/SM_FishNet/Meshes/FBX/M_FishNet_Wood|sway": "/Game/RandomDungeon/Clutter26/Mats/M_C26S_M_FishNet_Wood_bc5a52",
+  "/Game/Harbour_Collection/Props/SM_BigFishNet/Meshes/FBX/M_BigFishNet_Net|sway": "/Game/RandomDungeon/Clutter26/Mats/M_C26S_M_BigFishNet_Net_0503da",
+  "/Game/Harbour_Collection/Props/SM_BigFishNet/Meshes/FBX/M_BigFishNet|sway": "/Game/RandomDungeon/Clutter26/Mats/M_C26S_M_BigFishNet_2eb7f4",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Fishing_Fence_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Fence_NN_01a_b4e273",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Fishing_Fence_NN_01b": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fishing_Fence_NN_01b_2deb22",
+  "/Game/Docks/VOL4_Albert/Materials/MI_Fishing_Nets_01a|sway": "/Game/RandomDungeon/Clutter26/Mats/MI_C26S_MI_Fishing_Nets_01a_1efc14",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Ice_Boxes_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ice_Boxes_NN_01a_f80c7e",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Fish_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fish_NN_01a_1d2620",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Trash_Scatter_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trash_Scatter_NN_01a_6c47b9",
+  "/Game/Docks/VOL2_Powell/Materials/Instances/MI_Old_Bouys_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Old_Bouys_NN_01a_dd0501",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Trim_01b": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Trim_01b_5ef1ad",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Planks_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Planks_NN_01a_1b9c87",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Crate_NN_01a1": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Crate_NN_01a1_8e9166",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Crate_NN_01b": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Crate_NN_01b_b9eae9",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Barrel_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Barrel_NN_01a_36b7ae",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Tarp_01a|sway": "/Game/RandomDungeon/Clutter26/Mats/MI_C26S_MI_Warehouse_Tarp_01a_60afdb",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Boat_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Boat_NN_01a_8d4e6b",
+  "/Game/Harbour_Collection/Props/SM_Anchor/Meshes/FBX/M_Anchor": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Anchor_4dd846",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_StoneFence_02": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_StoneFence_02_b2458a",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_BrickWall": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BrickWall_0d9951",
+  "/Game/Hivemind/Medieval_Docks/Materials/instances/MI_ChimneyPots": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_ChimneyPots_b6973b",
+  "/Game/Castle/Furniture/Materials/MI_Straw": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Straw_3ae2a3",
+  "/Game/Castle/Furniture/Materials/MI_Rope": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rope_c50cf1",
+  "/Game/Ravenhold/Art/Castle_Props/Materials/MI_Wooden_Barrow_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wooden_Barrow_01a_fe2d02",
+  "/Game/Medieval_Fantasy_Village/Materials/Props/MI_porch": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_porch_4cebe4",
+  "/Game/Medieval_Fantasy_Village/Materials/MI_wood": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_wood_040f84",
+  "/Game/Medieval_Lake_Village/Materials/MI_FireWoodSet": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FireWoodSet_da9606",
+  "/Game/Medieval_Fantasy_Village/Materials/MI_tree_bark": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_tree_bark_99c4fb",
+  "/Game/Medieval_Lake_Village/Materials/MI_WoodPlanks01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodPlanks01_904d4d",
+  "/Game/Medieval_Lake_Village/Materials/MI_WoodenProps01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodenProps01_08e3e9",
+  "/Game/Hearthvale/Material/Instances/MI_Trim_Wood_A": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trim_Wood_A_a0be62",
+  "/Game/Castle/Furniture/Scans/MI_Scan_Bucket": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_Bucket_959773",
+  "/Game/Castle/Furniture/Materials/MI_Iron": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Iron_0c62c6",
+  "/Game/Gothic_Props/MaterialInstance/MI_Prop_Bench_A": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Prop_Bench_A_6f0d66",
+  "/Game/Castle/Furniture/Scans/MI_Scan_BarrelA": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelA_6ce136",
+  "/Game/Castle/Furniture/Scans/MI_Scan_BarrelB": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelB_f5e867",
+  "/Game/Castle/Furniture/Scans/MI_Scan_BarrelC": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelC_82ef57",
+  "/Game/Castle/Furniture/Scans/MI_Scan_BarrelSmall": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_BarrelSmall_9beabb",
+  "/Game/Castle/Furniture/Scans/MI_Scan_KegStand": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Scan_KegStand_1edf65",
+  "/Game/Castle/Furniture/Materials/MI_Stew": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Stew_a9cf4d",
+  "/Game/Legendary_Forge/Materials/MI_props": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_props_bc374e",
+  "/Game/Alleyways_of_Baghdad/Materials/Emissive/MI_Griller_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Griller_01_bf00cb",
+  "/Game/Ravenhold/Art/Castle_Props/Materials/MI_Coal_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Coal_01a_a050b7",
+  "/Game/Rivervale/Material/MI/MI_Coal_Sack_A": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Coal_Sack_A_980cfb",
+  "/Game/Volstok_District/Materials/MI_Metal_Scraps_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Metal_Scraps_01a_7d9bc5",
+  "/Game/Hearthvale/Material/Instances/MI_Pots": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Pots_00a001",
+  "/Game/Hearthvale/Material/Instances/MI_Vases": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Vases_6ef0ac",
+  "/Game/Alchemy_Hut/Materials/MM/M_ClayPot_01": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_ClayPot_01_082f5d",
+  "/Game/Alleyways_of_Baghdad/Materials/Assets/MI_WaterPot": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WaterPot_afced5",
+  "/Game/Hearthvale/Material/Instances/MI_Rattan": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Rattan_1e30c7",
+  "/Game/MERIDIAN/VOL31_14WidowSt/Materials/Instances/MI_Flower_Boxes_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Flower_Boxes_NN_01a_0643b4",
+  "/Game/MERIDIAN/VOL31_14WidowSt/Materials/Instances/MI_Flower_Boxes_NN_01b": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Flower_Boxes_NN_01b_9f4ae5",
+  "/Engine/EngineMaterials/WorldGridMaterial": "/Game/RandomDungeon/Clutter26/Mats/M_C26_WorldGridMaterial_39978a",
+  "/Game/Docks/VOL3_GrantPier/Materials/MI_Planters_Dead_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Planters_Dead_NN_01a_ae43a5",
+  "/Game/Medieval_Lake_Village/Materials/MI_FlowerPot0102": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FlowerPot0102_281abd",
+  "/Game/Castle/Furniture/Materials/MI_Wax": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Wax_2f33f6",
+  "/Game/Castle/Furniture/Materials/MI_Flame": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Flame_4623e7",
+  "/Game/BoneTemple/Materials/MI_Candles": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Candles_33ea58",
+  "/Game/Castle/Furniture/Materials/MI_Bread": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Bread_dfdeb6",
+  "/Game/Castle/Furniture/Materials/MI_Dough": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Dough_b12784",
+  "/Game/Castle/Furniture/Materials/MI_Apple": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Apple_ea332b",
+  "/Game/Hearthvale/Material/Instances/MI_Figurines": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Figurines_a3e92b",
+  "/Game/Alchemy_Hut/Materials/MM/M_Jar_Labeled_01_Body": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Body_dd743b",
+  "/Game/Alchemy_Hut/Materials/MM/M_Jar_Labeled_01_Label": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Jar_Labeled_01_Label_c3768a",
+  "/Game/Gothic_Props/MaterialInstance/MI_Prop_Book_A": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Prop_Book_A_246caf",
+  "/Game/Castle_Collection/Props/SM_Gem/Materials/M_Gem": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Gem_f4f0d7",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/MI_BarrelAndBox": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_BarrelAndBox_a38a75",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/Bakes/MI_Fruits": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Fruits_84b013",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/Bakes/MI_Sacks": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Sacks_5f6d31",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Sack_Jute_Open_01/MI_His_Baz_Sack_Jute_Open_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Sack_Jute_Open_01_f4f5ec",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Sack_Jute_Closed_02/MI_His_Baz_Sack_Jute_Closed_02": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Sack_Jute_Closed_02_b28d7a",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/Food_Vegetable_Zucchini_Fresh_01/MI_Food_Vegetable_Zucchini_Fresh_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Food_Vegetable_Zucchini_Fresh_01_e7b634",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/Food_Vegetable_Garlic_Fresh_01/MI_Food_Vegetable_Garlic_Fresh_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Food_Vegetable_Garlic_Fresh_01_5dc06a",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Container_Basket_Wicker_S_01/MI_His_Baz_Container_Basket_Wicker_S_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Container_Basket_Wicker_S_01_0558ec",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Container_Basket_Wicker_S_03/MI_His_Baz_Container_Basket_Wicker_S_03": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Container_Basket_Wicker_S_03_e008aa",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Basket_Wicker_Old_01/MI_His_Baz_Storage_Basket_Wicker_Old_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Basket_Wicker_Old_01_18f6b8",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Tools_Sifter_Wicker_S_01/MI_His_Baz_Tools_Sifter_Wicker_S_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Tools_Sifter_Wicker_S_01_c65c0e",
+  "/Game/Alchemy_Hut/Materials/MM/M_MortarPestle_01": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_MortarPestle_01_cbe939",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Carpet_Roll_M_01/MI_His_Baz_Carpet_Roll_M_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Carpet_Roll_M_01_7b44bc",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Carpet_Roll_M_02/MI_His_Baz_Carpet_Roll_M_02": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Carpet_Roll_M_02_474586",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Furniture_Cushion_Cloth_Pattern_01/MI_His_Baz_Furniture_Cushion_Cloth_Pattern_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Furniture_Cushion_Cloth_Pattern_01_3d227e",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Chest_Wood_M_01/MI_His_Baz_Storage_Chest_Wood_M_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Chest_Wood_M_01_79a55e",
+  "/Game/Alchemy_Hut/Materials/MM/M_Chest_01": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Chest_01_a7f317",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Crate_Wood_M_01/MI_His_Baz_Storage_Crate_Wood_M_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Crate_Wood_M_01_37ad77",
+  "/Game/Scene_Bazaar_Vol1/Assets/MS/3D/His_Baz_Storage_Crate_Wood_S_01/MI_His_Baz_Storage_Crate_Wood_S_01": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_His_Baz_Storage_Crate_Wood_S_01_d14190",
+  "/Game/Alchemy_Hut/Materials/MM/M_PotionBottle_Box_01_Glass": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_PotionBottle_Box_01_Glass_c0f01e",
+  "/Game/Alchemy_Hut/Materials/MM/M_PotionBottle_Box_Glass": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_PotionBottle_Box_Glass_d05655",
+  "/Game/Alchemy_Hut/Materials/MM/M_Parchment_01_Bind": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Parchment_01_Bind_f70109",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/Bakes/MI_Books": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Books_eb2801",
+  "/Game/Hearthvale/Material/Instances/MI_Lanterns": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Lanterns_cb6808",
+  "/Game/Hearthvale/Material/Masters/MI_Candle": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Candle_c6558f",
+  "/Game/Hearthvale/Material/Instances/MI_Shields": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Shields_9a8249",
+  "/Game/Alchemy_Hut/Materials/MM/M_Stool_Wooden_01_A": "/Game/RandomDungeon/Clutter26/Mats/M_C26_M_Stool_Wooden_01_A_59d4bd",
+  "/Game/Hearthvale/Material/Instances/MI_Trim_Wood_A_Rough": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Trim_Wood_A_Rough_2137a3",
+  "/Game/DwarvenCitadel/Materials/MI_WoodProps": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_WoodProps_680c60",
+  "/Game/DwarvenCitadel/Materials/MI_MetalCatapult": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_MetalCatapult_923064",
+  "/Game/Ravenhold/Art/Castle_Props/Materials/MI_Grindstone_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Grindstone_01a_22f9f1",
+  "/Game/Ravenhold/Art/Castle_Props/Materials/MI_Anvil_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Anvil_01a_75249d",
+  "/Game/Hivemind/Medieval_Docks/Materials/Masters/MI_Market_Cart": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Market_Cart_675aac",
+  "/Game/Dockhouse/Materials/MI_Warehouse_Tarp_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Warehouse_Tarp_01a_60afdb",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/Bakes/MI_FishTrap": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_FishTrap_336ef0",
+  "/Game/MERIDIAN/VOL55_KingWashStrip/Materials/Instances/MI_Shopping_Cart_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Shopping_Cart_01a_dbbe4d",
+  "/Game/City_Assets_Kit/Assets/MM00303_Small_Waste_Bin/Textures/MI_MM00303_Small_Waste_Bin": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_MM00303_Small_Waste_Bin_d7c987",
+  "/Game/MERIDIAN/VOL57_School/Materials/Instance/MI_Outdoor_Trashcan_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Outdoor_Trashcan_NN_01a_57b59f",
+  "/Game/UrbanAlleyProps/Materials/MI_GarbageBag_02": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_GarbageBag_02_922190",
+  "/Game/MERIDIAN/VOL55_KingWashStrip/Materials/Instances/MI_Newspapers_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Newspapers_NN_01a_48ee85",
+  "/Game/UrbanAlleyProps/Materials/MI_ObjectSet02": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_ObjectSet02_53ee6b",
+  "/Game/MERIDIAN/VOL55_KingWashStrip/Materials/Instances/MI_Newspaper_Stand_Set_NN_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Newspaper_Stand_Set_NN_01a_8d9287",
+  "/Game/CastleofEternalMist/Material/Instances/Foliage/MI_Ivy_A": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Ivy_A_9291be",
+  "/Game/Cave_Camp/Materials/MI_table": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_table_3a23c0",
+  "/Game/FENCES/VOL4_OldFences/Materials/MI_Planks_Board_Old_01a": "/Game/RandomDungeon/Clutter26/Mats/MI_C26_MI_Planks_Board_Old_01a_e4173b"
+ }
+}

@@ -1553,6 +1553,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 				if (BldUp21 && B.Style >= 7 && B.Kind != TK_SkyTower && B.Kind != TK_Research && Nm != TownPiece(B, TEXT("Wall")) && Nm != TownPiece(B, TEXT("Doorway")))
 					if (const FName See(*(PcName(Nm).ToString() + TEXT(".See21"))); Generator->Piece(See)) { Nm = See; ++See21; }
 				AddPiece(Nm, WallT(P, Sd.Out, Z));
+				NoteWall26(BI, Si, K, St, Nm);          // (the list of 2026-12-09, PR 3: the torches and lights kept out of it, RDList26c.cpp)
 				if (Generator->TownPlan == 5) Lining23Segs.Add(FIntVector(Si, K, St), Nm);          // PR 7 (RDList23i.cpp): the lining's pieces
 				// (the list of 2026-11-22's seventh phase: a window, its middle and its way out, for the interiors' sight lines)
 				// (PR #175's review: under Ultra Performance a boarded home's windows are bare and seen through)
