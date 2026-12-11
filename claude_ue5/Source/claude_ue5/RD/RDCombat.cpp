@@ -1688,6 +1688,8 @@ bool URDCombatComponent::BreakDownWeapon(int32 Index)
 	if (Index == WeaponIndex) { SetMessage(FString::Printf(TEXT("The %s is in your hands: draw another first"), *W.Name.ToString().ToLower())); return false; }
 	// (the list of 2026-12-05, PR 2: the copy on the quick bar is not broken down)
 	if (const FString No24 = QuickBreakRefusal24(FString::Printf(TEXT("w%d"), Index)); !No24.IsEmpty()) { SetMessage(No24); ++QuickBreakRefused24; return false; }
+	// (the list of 2026-12-09, PR 1: a weapon with a slash on it is not broken down; the slash comes off first (RDList26a.cpp, rd.SlashKeep26))
+	if (const FString No26 = SlashKeepRefusal26(Index); !No26.IsEmpty()) { SetMessage(No26); ++SlashKeepRefused26; return false; }
 	const FString Gives = BreakdownText(W.Item, W.WeaponType);
 	if (Gives.IsEmpty()) return false;
 	// (it is gone from her weapons as a broken one would be, without the breaking's message)
@@ -1824,7 +1826,8 @@ int32 URDCombatComponent::CraftEntryAll()
 		{
 			int32 Pick = -1;
 			// (the list of 2026-12-05: nor the copy on the quick bar)
-			for (int32 I = 0; I < Generator->Weapons.Num(); ++I) if (Generator->Weapons[I].Item == Item && I != WeaponIndex && QuickSlotOfWeapon24(I) < 0) { Pick = I; break; }
+			// (the list of 2026-12-09: nor one with a slash on it)
+			for (int32 I = 0; I < Generator->Weapons.Num(); ++I) if (Generator->Weapons[I].Item == Item && I != WeaponIndex && QuickSlotOfWeapon24(I) < 0 && SlashKeepRefusal26(I).IsEmpty()) { Pick = I; break; }
 			if (Pick < 0 || !BreakDownWeapon(Pick)) break;
 			++Done;
 		}

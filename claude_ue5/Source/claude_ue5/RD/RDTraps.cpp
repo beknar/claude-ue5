@@ -192,6 +192,7 @@ void ARDSection::BuildTrapVisual(int32 I)
 			F->ComponentTags.Add(RDTrapTag);
 			T.Fx.Add(F);
 		}
+	CrusherRelay26(I);          // (the list of 2026-12-09, PR 1: a spent crusher's block lies where it fell, RDList26a.cpp)
 }
 
 // ------------------------------------------------------------------------------------------------ going off
@@ -305,6 +306,7 @@ void ARDSection::TickTraps(float Dt, APawn* Her, URDCombatComponent* Pc)
 			if (D.HitFx) RDMSpawnFx(this, D.HitFx, S.Goal + FVector(0, 0, 10), FRotator::ZeroRotator, D.HitFxScale, nullptr, false, true);
 			Generator->PlaySoundAt(TEXT("Env.BodyFall"), S.Goal);
 			S.bDone = true;
+			if (S.Kind == 2) CrusherSolid26(S.Trap, C, false);          // (the list of 2026-12-09, PR 1: the block solid where it lies, RDList26a.cpp)
 		}
 	}
 	for (int32 I = 0; I < TrapList.Num(); ++I)

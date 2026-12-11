@@ -111,6 +111,7 @@ void ARDSection::Plan(FRandomStream& R)
 	const int32 B = Generator->BlockTiles, NB = N / B;
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset();
 	Fixtures.Reset(); SpecialChests.Reset();          // (the third list's: furnishing makes them again)
+	Fountain26.Reset(); TreasuryQuads26.Reset();          // (the list of 2026-12-09, PR 1: the same)
 	for (FPickup& Pk : Pickups) if (Pk.Mesh.IsValid()) Pk.Mesh->DestroyComponent();
 	Pickups.Reset();
 	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
@@ -721,7 +722,7 @@ UPointLightComponent* ARDSection::AddLight(const FVector& Loc, const FLinearColo
 	UPointLightComponent* L = NewObject<UPointLightComponent>(this, NAME_None, RF_Transactional);
 	L->SetMobility(EComponentMobility::Movable);
 	L->SetupAttachment(RootComponent);
-	L->SetWorldLocation(Loc);
+	L->SetWorldLocation(LightClearOfWall26(Loc));          // (the list of 2026-12-09, PR 3: never inside a wall's box: RDList26c.cpp)
 	L->SetIntensityUnits(ELightUnits::Candelas);
 	L->SetIntensity(Candelas);
 	// (a dungeon's own light (the list of 2026-11-08b: the Black Tower's cold violet): every light of its sets drawn toward the
@@ -798,13 +799,17 @@ void ARDSection::AddTorch(const FVector& WallPoint, float InYaw, float Candelas,
 	// sconce on the wall (piece frame: back on the wall at x = 0, flame above its origin at FlameOffset = Hinge)
 	if (IsOpenTheme27()) return;          // (phase 27: no walls to hang it on)
 	const FRDPiece* P = this->Pc(TEXT("Torch"));
-	AddPieceAt(TEXT("Torch"), WallPoint, InYaw, 1.f, true);
+	// (the list of 2026-12-09, PR 3: "a thatch wall does not let light through": a town torch on its wall's own face, measured (the thatch kit's
+	// walls are 72 cm thick and the door torch, 24 cm in from the wall's line, stood in one); rd.TorchOut26 0: where it was asked, as before)
+	const FVector At = TorchWallPoint26(WallPoint, InYaw);
+	AddPieceAt(TEXT("Torch"), At, InYaw, 1.f, true);
 	if (!bLit || !P) return;
-	const FVector Flame = WallPoint + FRotator(0, InYaw, 0).RotateVector(P->Hinge);
+	const FVector Flame = At + FRotator(0, InYaw, 0).RotateVector(P->Hinge);
 	AddEffect(TEXT("TorchFire"), Flame, 0.6f);
 	// (Heaven's wall lamp: a steady white light, no flame)
 	const bool bLamp = IsModernTheme26();
-	AddLight(Flame + FRotator(0, InYaw, 0).RotateVector(FVector(25, 0, 10)), bLamp ? FLinearColor(1.f, 0.93f, 0.82f) : FLinearColor(1.f, 0.55f, 0.24f), Candelas, 1300.f, false, bLamp ? 0.f : 0.18f);
+	UPointLightComponent* Tl = AddLight(Flame + FRotator(0, InYaw, 0).RotateVector(FVector(25, 0, 10)), bLamp ? FLinearColor(1.f, 0.93f, 0.82f) : FLinearColor(1.f, 0.55f, 0.24f), Candelas, 1300.f, false, bLamp ? 0.f : 0.18f);
+	if (Tl && !bLamp) RDTagTorch26(Tl);          // (a town's torches cast by rd.TorchShadow26 near her: RDList16d.cpp)
 }
 
 USceneComponent* ARDSection::AddPivot(USceneComponent* Parent, const FTransform& Rel)
@@ -1858,9 +1863,22 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 	case ERDRoomKind::Treasury:
 	{
 		FurnishWalls(R, Rm, { TEXT("Chest"), TEXT("Trunk"), TEXT("Chest") }, 160.f, 0.8f, true);
+		TreasuryQuads26.Add(RI, Quads.Num());
 		for (const FVector& Q : Quads)
 		{
-			Center(TEXT("Pedestal"), Q, 0.f);
+			const bool bPed26 = Center(TEXT("Pedestal"), Q, 0.f);
+			// (the list of 2026-12-09, PR 1 (RDList26a.cpp): "the treasury's lanterns floating in the air": the crystal and its light only on a
+			// pedestal laid, at its own top; the crystal's turn drawn all the same (rd.Treasury26 0: laid at the nominal height whatever, as before))
+			extern bool RDTreasury26On();
+			if (RDTreasury26On())
+			{
+				const float Turn26 = R.FRandRange(0, 360);
+				if (!bPed26) continue;
+				const float Top26 = PieceTop26(TEXT("Pedestal"), 100.f);
+				AddPieceAt(TEXT("Crystal"), Q + FVector(0, 0, Top26), Turn26, 1.f, true);
+				AddLight(Q + FVector(0, 0, Top26 + 80.f), FLinearColor(0.55f, 0.6f, 1.f), 45.f, 900.f, false, 0.05f);
+				continue;
+			}
 			const FRDPiece* Pd = this->Pc(TEXT("Pedestal"));
 			const float Hz = Pd ? Pd->Size.Z : 100.f;
 			AddPieceAt(TEXT("Crystal"), Q + FVector(0, 0, Hz), R.FRandRange(0, 360), 1.f, true);
@@ -1912,6 +1930,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FName Main = bShrine ? TEXT("ShrineStatue") : TEXT("Fountain");
 		TArray<FVector> Spots = Quads;
 		Spots.Sort([&Ctr](const FVector& A, const FVector& Bq) { return FVector::DistSquared(A, Ctr) < FVector::DistSquared(Bq, Ctr); });
+		bool bLaid26 = false; FVector At26 = FVector::ZeroVector;          // (the list of 2026-12-09, PR 1: where it stands)
 		for (const FVector& Q : Spots)
 		{
 			const float Yaw = ((Ctr - Q) * FVector(1, 1, 0)).Rotation().Yaw;
@@ -1929,8 +1948,12 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			const FLinearColor Glow = bShrine ? FLinearColor(0.75f, 0.7f, 1.f) : Rm.Kind == ERDRoomKind::HealFountain ? FLinearColor(1.f, 0.35f, 0.3f)
 				: Rm.Kind == ERDRoomKind::SpeedFountain ? FLinearColor(0.45f, 1.f, 0.4f) : FLinearColor(0.35f, 0.55f, 1.f);
 			AddLight(Q + FVector(0, 0, FMath::Min((Mp ? Mp->Size.Z : 120.f) + 120.f, RH - 60.f)), Glow, 90.f, 900.f, false, 0.05f);
+			bLaid26 = true; At26 = Q;
 			break;
 		}
+		// (the list of 2026-12-09, PR 1 (RDList26a.cpp): "the healing fountain is sometimes missing": a fountain no quadrant took stands on the
+		// room's nearest free spot, smaller if need be, or the room is given back its kind (rd.Fountain26 0: the room left without one, as before))
+		if (!bShrine && FountainAfterQuads26(R, RI, Main, At26, bLaid26)) return;
 		for (const FVector& Cn : { FVector(B.Min.X + 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Max.Y - 150, GetActorLocation().Z) })
 			if (LaneFree(Rm, Cn, 60.f)) Candles(Cn, 20.f);
 		for (int32 Side = 0; Side < 4; ++Side)
@@ -2935,6 +2958,8 @@ void ARDSection::Tick(float Dt)
 	for (const FFlicker& F : Flickers)
 	{
 		if (!F.Light || FVector::DistSquared(F.Light->GetComponentLocation(), PL) > 4000.f * 4000.f) continue;
+		// (the list of 2026-12-09, PR 3: rd.TorchFlicker26 1, a diagnosis: the town torches steady)
+		if (RDTorchFlickerHeld26(F.Light)) { if (!FMath::IsNearlyEqual(F.Light->Intensity, F.Base)) F.Light->SetIntensity(F.Base); continue; }
 		const float Nz = FMath::PerlinNoise1D(Now * 7.f + F.Phase) * 0.6f + FMath::PerlinNoise1D(Now * 19.f + F.Phase * 2.f) * 0.4f;
 		F.Light->SetIntensity(F.Base * (1.f + F.Amount * Nz * 1.6f));
 	}

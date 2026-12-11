@@ -51,6 +51,14 @@ Its tests are `884 thatch26 -Light`: pictures and a slow pan beside a thatch hom
 - **The likely fix, by the code:**
   - A torch's light stands out of every wall's measured face: the door torch's place is read from the wall piece's box through its `Adjust` (the rule of 2026-11-22: "a piece placed against a wall stands off the wall's measured face"), so a 72 cm thatch wall puts it 10 cm past its outer face. The torch mesh moves with it.
   - Town torch lights within 18 m cast shadows (MegaLights draws them by ray tracing). They join `rd.TownLod`'s shadow rule, which already gives shadows near her only. `rd.TorchShadow26 0` keeps them unshadowed.
+  - Round g26f: the shadows cut the leak to a third, but the slow pan's sparkle rose by a third (0.0045 to 0.006 at dusk), and holding the flicker changed nothing. A casting torch is now taken out of MegaLights' ray-traced shadow (`rd.TorchMega26 1`, the renderer's own light and shadow map; `2` MegaLights with virtual shadow maps; `0` as before). The test also reads each pan with the building's lights off, to see whether the torch makes the sparkle at all, and reads old's and the defaults' pans with TSR off. It says NOT SHOWN when the torch's part is not shown.
+  - Round i26a: the leak was cut (8.65 to 0.8 at dusk, at no measurable cost), but the sparkle is the thatch's own. It reads 0.0029 to 0.0033 with the building's lights dark, and the torch adds only 0.0004 to 0.0008. With TSR off it reads 0.0093. `974 thatch` makes `MI_Thatch26` from House Forge's `MI_Thatch`:
+    - the roughness map takes the normal map as its composite, so the roughness rises where the normal's mips vary;
+    - both maps have plain mips;
+    - it is opaque if `MI_Thatch` was masked (it was measured opaque, so this changes nothing).
+
+    `rd.Thatch26` swaps it onto the town's meshes. Its default is 0, the pack's material, until the candidate is shown to help. `thatch26` compares the dark sparkle of the two materials in one session, four readings each, and runs the same judge on the old material against itself as a control.
+  - Round n26e: the swap never reached the meshes, because C++ looked in `List26` instead of `Thatch26`. Even so, the "new" readings sparkled 1.4 to 2.1 times as much as the old. Nothing differed between them except the failed search for the missing material every 2 s, which now runs once a session. Two readings of the same material differed by a ratio of 0.64. A candidate that is not shown stays NOT SHOWN without failing the step.
 - **Its cost** is read in the editor (with and without, in one session) and in the package (PR 10).
 
 ### PR 4: far people walk (no stage; C++ `RDList26d.cpp`, `RDCrowd24.cpp`, `RDList25h.cpp`, `RDList24g.cpp`)
