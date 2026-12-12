@@ -129,7 +129,21 @@ void ARDSection::BuildRoads23()
 	}
 	for (FLane23& Ln : Lanes23) { if (const int32* R_ = LaneOf.Find((int64)Ln.Run * 2 + (Ln.Dir > 0 ? 0 : 1))) Ln.Reverse = *R_; }
 	// ---- the bays: the lay-bys and lots without a parked car (19's hashes), each on the lane whose right it is on
-	for (const FPark19& Pk : Parks19)
+	// (the list of 2026-12-11, PR 5 (RDList27e.cpp): the grown cars' bays, three tiles along the street, as the static build laid them)
+	if (bBays27)
+	{
+		TArray<FParkBay27> Pb; ParkBays27(Pb);
+		for (const FParkBay27& Bb : Pb)
+		{
+			if (Bb.bTaken) continue;
+			const int32* Li = LaneOf.Find((int64)Bb.Run * 2 + (Bb.Dir > 0 ? 1 : 0));
+			if (!Li) continue;
+			FBay23 B; B.Lane = *Li; B.At = Bb.At; B.Yaw = Bb.Yaw;
+			B.S = (float)FVector::DotProduct(Bb.At - Lanes23[*Li].A, Lanes23[*Li].Way);
+			if (B.S > 400.f && B.S < Lanes23[*Li].Len - 300.f) Bays23.Add(B);
+		}
+	}
+	else for (const FPark19& Pk : Parks19)
 	{
 		const FRun19& Ru = Runs19[Pk.Run];
 		auto Tile = [&](int32 A, int32 C) { return Ru.bX ? FIntPoint(A, C) : FIntPoint(C, A); };
@@ -316,7 +330,7 @@ void ARDSection::SetGoal23(int32 Ci, float Hour)
 	const FVector Addr = Al >= 0 ? LanePoint23(Al, S) : FVector::ZeroVector;
 	// (a car longer than a bay takes none (the parked kinds' rule, RDHeaven19.cpp: 2 tiles less 20 cm): it drives on round its block
 	// (PR #173's review: grown, a 7.1 m car pulled nose-in into a 6 m bay))
-	const bool bFits = Cr.Len <= Generator->TileSize * 2.f - 20.f;
+	const bool bFits = Cr.Len <= BayCap27();          // (the list of 2026-12-11, PR 5: the grown cars' bays are longer)
 	for (int32 K = 0; K < Bays23.Num() && Al >= 0 && bFits; ++K)
 	{
 		if (Bays23[K].Car >= 0) continue;
@@ -367,8 +381,10 @@ void ARDSection::HeavenTraffic23()
 	BuildRoads23();
 	if (Lanes23.Num() == 0) return;
 	TArray<const FRDPiece*> Kinds; TArray<FName> KindNames;
-	for (int32 K = 1; K <= 6; ++K) { const FName Nk(*FString::Printf(TEXT("Heaven.Car_%d"), K)); if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Mesh) { Kinds.Add(P); KindNames.Add(Nk); } }
+	// (the list of 2026-12-11, PR 5 (RDList27e.cpp): the kinds grown to their people with the grown bays (rd.Drivers27))
+	for (int32 K = 1; K <= 6; ++K) { const FName Nk = CarKind27(K); if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Mesh) { Kinds.Add(P); KindNames.Add(Nk); } }
 	if (Kinds.Num() == 0) return;
+	CarPiece27.Reset(); CarColour27.Reset();
 	const FRDPiece* Bus = nullptr; TArray<const FRDPiece*> Small;
 	for (const FRDPiece* P : Kinds) { if (P->Size.X > 900.f) Bus = P; else Small.Add(P); }
 	if (Small.Num() == 0) Small = Kinds;
@@ -410,6 +426,8 @@ void ARDSection::HeavenTraffic23()
 		if (!Pv) return -1;
 		UStaticMeshComponent* C = AddMesh(Pv, P->Mesh, P->Adjust, true);
 		if (C) { if (P->Material) C->SetMaterial(0, P->Material); C->ComponentTags.Add(TEXT("HeavenCar")); }
+		const FName Kn = KindNames.IsValidIndex(Kinds.IndexOfByKey(P)) ? KindNames[Kinds.IndexOfByKey(P)] : NAME_None;
+		const int32 Col27 = C ? PaintCar27(C, Kn, Hh) : -1;          // (the list of 2026-12-11, PR 5: painted by its hash (rd.CarPaint27))
 		Pv->ComponentTags.Add(TEXT("HeavenCar"));
 		FCar23 Cr; Cr.C = Pv; Cr.Body = C; Cr.Lane = Lane; Cr.S = S; Cr.Seed = Hh; Cr.bBus = bBus_;
 		Cr.Len = (float)P->Size.X; Cr.Wid = (float)P->Size.Y;
@@ -421,6 +439,7 @@ void ARDSection::HeavenTraffic23()
 		                           : FVector(Cr.Len * Generator->DriverSeat23.X, Cr.Wid * Generator->DriverSeat23.Y, Sz ? *Sz : Generator->DriverSeat23.Z);
 		const float Bk = BodyK.Contains(P) ? BodyK[P] : 1.f;
 		if (Folk.Num() > 0) { Cr.Driver = SeatPerson23(Pv, Folk[(Hh >> 5) % (uint32)Folk.Num()], Seat, TEXT("Drive"), true, Bk); Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; }
+		if (USkeletalMeshComponent* Dk = Cr.Driver.Get()) Recline27(Dk, Kn);          // (the list of 2026-12-11, PR 5: a grown kind's driver leant back)
 		if (bBus_)
 			for (int32 K = 0; K < 6; ++K)
 			{
@@ -431,6 +450,7 @@ void ARDSection::HeavenTraffic23()
 				Cr.Riders.Add(Sk);
 			}
 		const int32 Ci = Cars23.Add(Cr);
+		CarPiece27.Add(Ci, Kn); CarColour27.Add(Ci, Col27);
 		return Ci;
 	};
 	int32 Buses = 0;

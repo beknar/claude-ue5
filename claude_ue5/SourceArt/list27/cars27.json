@@ -1,0 +1,21 @@
+{
+ "about": "The list of 2026-12-11, PR 5 (976 cars, junk; RDList27e.cpp): the palette Heaven's civilian cars are painted from (linear colours, weights in hundredths), the limits the cars are grown to their people by, and the junked vehicles' size limits. 976 reads these and writes what it measured under \"measured\".",
+ "palette": [
+  {"name": "white", "rgb": [0.85, 0.85, 0.85], "weight": 20},
+  {"name": "silver", "rgb": [0.55, 0.57, 0.6], "weight": 14},
+  {"name": "grey", "rgb": [0.25, 0.26, 0.28], "weight": 14},
+  {"name": "black", "rgb": [0.02, 0.02, 0.025], "weight": 18},
+  {"name": "red", "rgb": [0.55, 0.03, 0.03], "weight": 8},
+  {"name": "dark red", "rgb": [0.22, 0.02, 0.03], "weight": 4},
+  {"name": "blue", "rgb": [0.05, 0.15, 0.5], "weight": 8},
+  {"name": "navy", "rgb": [0.02, 0.04, 0.15], "weight": 4},
+  {"name": "green", "rgb": [0.05, 0.25, 0.08], "weight": 3},
+  {"name": "yellow", "rgb": [0.75, 0.6, 0.05], "weight": 2},
+  {"name": "beige", "rgb": [0.55, 0.48, 0.36], "weight": 3},
+  {"name": "brown", "rgb": [0.2, 0.11, 0.05], "weight": 2}
+ ],
+ "paint_kinds": ["Heaven.Car_1", "Heaven.Car_2", "Heaven.Car_3"],
+ "paint_params": ["Color_Mask", "Paint Color", "PaintColor", "Body Color", "BodyColor", "Base Color", "BaseColor", "Color", "Tint"],
+ "drivers": {"max_scale": 1.4, "max_seat_drop_cm": 8.0, "max_recline_deg": 15.0, "hip_cm": 15.0, "min_body": 0.92, "bay_tiles": 3},
+ "junk": {"max_pieces": 12, "per_quarter": 3, "per_group": 2, "longest_cm": [300, 720], "width_cm": [120, 270], "height_cm": [80, 270]}
+}

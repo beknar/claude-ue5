@@ -870,3 +870,14 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 
 - **The kiosks' clutter** (PR 7, `RD/RDClutter26Squares.cpp`, `rd.Vendors26`): round the square's twelve kiosks, cardboard boxes, a trolley, bins, bags, litter and a newspaper rack, behind and beside them, never in a kiosk's front, its queue or a shopper's way; no straw or mud. Measured (`884 vendors26h`, round z27b): 51 things, 9 of the 10 kiosks with room for two things or more cluttered, all six kinds laid; the layer laid in one go in 172 ms in the editor.
 - **Far walkers** (PR 4, `RD/RDList26d.cpp`, `rd.FarWalk26`): Heaven's crowd and wanderers walk past 30 m as Brokenspire's do. **NOT FIXED** here: `884 faranim26h` (round z27d) read 901 gliders under the old rule and 2 under the new, and 2 more in the cap's check: wanderers and a child 38 to 40 m off, walking their clip at rate 0.93 to 1.1, driven by the budget at rate 1, ticking, unpaused and drawn; their clip's own time moved on 2.47 s in the window, but their tick function was on in 1 of their 5 frames and no bone moved. An earlier round (w26c) read 852 to 0. The cause is not found ([TODO.md](../../TODO.md)).
+
+## The list of 2026-12-11: the cars' colours, junked vehicles and drivers to scale
+
+The user's list of 2026-12-11 (`docs/improvements27.txt`, its plan `docs/improvements27_plan.md`), PR 5 (`RD/RDList27e.cpp`, `976 cars,junk`, `SourceArt/list27/cars27.json`):
+
+- **Colours** (`rd.CarPaint27`): every moving and parked civilian car (`Heaven.Car_1` to `_3`) painted one of twelve weighted colours (white, silver, grey, black, red, dark red, blue, navy, green, yellow, beige, brown) by its own hash, on the body's paint slots `976 cars` found by the pack's material names, through a child of the pack's body material with its colour mask on; a parked car in an instanced component of its kind and colour. The taxi, the police car and the bus keep their colours.
+- **Junked vehicles** (`rd.Junk27`): the project's wrecks and junk cars (the vehicle gallery's four wrecks, Vehicles/VOL15_JunkCars, MERIDIAN VOL16's junk) as `Heaven.Junk27_<n>`, laid behind and beside the buildings and past the streets' ends, a few a quarter of the town by its seed, colliding, on open ground a tile clear of the streets and bays and off every door's front.
+- **Drivers to scale** (`rd.Drivers27`): the cars grown to their people up to x1.4 (`Heaven.Car_<k>.D27`), the seat lowered and the driver leant back about the hip before the body is made smaller (never under 0.92); the lay-bys three tiles and a lot's bays along the street (880 cm the longest car), decided with the streets' plan.
+- Not measured yet: `884 cars27,junk27,drivers27 -Light` were written without an editor; their numbers go here once run.
+
+Rebuild: C++ first; after `908` and `954 heaven`: `976 cars,junk`; then `869`.
