@@ -818,6 +818,18 @@ void ARDHUD::DrawHUD()
 		UI.Text(Cnt, RDInk, S1.X - Tw, S0.Y - 28.f * Sc, Small, Sc * 1.1f);
 		UI.Text(TEXT("N"), RDInk, (S0.X + S1.X) * 0.5f - 4.f * Sc, S0.Y + 2.f * Sc, Small, Sc);
 		UI.Text(bPadMap ? TEXT("Back  map") : TEXT("M  map"), FLinearColor(0.7f, 0.68f, 0.62f), S0.X, S1.Y + 6.f * Sc, Small, Sc);
+		// (the list of 2026-12-11, PR 3: the day's hour under it on the right, as the tactical minimap writes it: the levels without
+		// tactical maps (the tower level) draw this one, and the first test found nothing drawn there)
+		if (URDCombatComponent* Cb27 = Gen->GetPlayerCombat())
+		{
+			const FString Clock27 = Cb27->GetDungeonClock27();
+			Cb27->NoteClockDrawn27(Clock27);
+			if (!Clock27.IsEmpty())
+			{
+				float Cw = 0.f, Ch = 0.f; UI.TextSize(Clock27, Cw, Ch, Small, Sc);
+				UI.Text(Clock27, FLinearColor(0.7f, 0.68f, 0.62f), S1.X - Cw, S1.Y + 6.f * Sc, Small, Sc);
+			}
+		}
 	}
 
 	// ---- new section banner
@@ -2616,7 +2628,7 @@ void ARDHUD::DrawInventory(float Sc)
 				                      : FString::Printf(TEXT("Off the quick bar  ·  1-0 puts it on (Y: slot %s)"), *YSlot), Dim, Sc);
 				// (the list of 2026-12-05, PR 2: the remove key; on the bar it is not broken down at an anvil)
 				if (Qs != INDEX_NONE && RDQuickBar24())
-					Para(FString::Printf(TEXT("%s  takes it off the bar  ·  on the bar it is not broken down at an anvil"), bPad ? RDQuickOffPad27() : TEXT("Delete or Backspace")), Dim, Sc);
+					Para(FString::Printf(TEXT("%s  takes it off the bar  \u00B7  on the bar it is not broken down at an anvil"), bPad ? RDQuickOffPad27() : TEXT("Delete or Backspace")), Dim, Sc);
 			}
 		}
 		else
@@ -2638,7 +2650,7 @@ void ARDHUD::DrawInventory(float Sc)
 			{
 				const int32 Qs24 = Cb->QuickSlotOfItem24(FName(*Sel[1]));
 				if (Qs24 >= 0)
-					Para(FString::Printf(TEXT("In quick slot %s  ·  %s  takes it off the bar  ·  on the bar it is not broken down at an anvil"), *URDCombatComponent::SlotLabel(Qs24), bPad ? RDQuickOffPad27() : TEXT("Delete or Backspace")), Dim, Sc);
+					Para(FString::Printf(TEXT("In quick slot %s  \u00B7  %s  takes it off the bar  \u00B7  on the bar it is not broken down at an anvil"), *URDCombatComponent::SlotLabel(Qs24), bPad ? RDQuickOffPad27() : TEXT("Delete or Backspace")), Dim, Sc);
 				else if (Cb->IsQuickableItem(FName(*Sel[1])))
 					Para(FString::Printf(TEXT("Off the quick bar  ·  1-0 puts it on (Y: slot %s)"), *URDCombatComponent::SlotLabel(Cb->GetAssignSlot())), Dim, Sc);
 			}
@@ -3197,24 +3209,24 @@ void ARDHUD::DrawHotbar(float Sc)
 		const FVector2D A(X0 + (Hq27 - QFirst) * (S + Gp), Y0), B = A + FVector2D(S);
 		Box(FVector2D(A.X, B.Y - (B.Y - A.Y) * F27), B, FLinearColor(0.95f, 0.3f, 0.22f, 0.5f));
 		Frame(A - FVector2D(3.f * Sc), B + FVector2D(3.f * Sc), FLinearColor(0.95f, 0.35f, 0.25f, 0.95f), 3.f * Sc);
-		const FString T = TEXT("HOLD RT  ·  OFF THE BAR");
+		const FString T = TEXT("HOLD RT  \u00B7  OFF THE BAR");
 		UI.TextSize(T, Tw, Th, Small, Sc * 1.05f, ERDType::Label);
 		UI.Text(T, FLinearColor(1.f, 0.55f, 0.45f), (Canvas->ClipX - Tw) * 0.5f, Y0 - 2.f * Th - 8.f * Sc, Small, Sc * 1.05f, ERDType::Label);
 	}
 	// (the one in her hands, by name over the bar; how many more the wheel reaches)
 	// (the list of 2026-12-11, PR 3: on the pad, a slot chosen: the held right trigger takes it off the bar)
-	const TCHAR* RtHint27 = bQuick && Cb->IsUsingGamepad() && RDQuickRT27() && Cb->GetQuickChosen24() >= 0 ? TEXT("  ·  RT HELD: OFF THE BAR") : TEXT("");
+	const TCHAR* RtHint27 = bQuick && Cb->IsUsingGamepad() && RDQuickRT27() && Cb->GetQuickChosen24() >= 0 ? TEXT("  \u00B7  RT HELD: OFF THE BAR") : TEXT("");
 	if (const int32 Ch24 = bQuick ? Cb->GetQuickChosen24() : -1; Ch24 >= 0 && Cb->WeaponOfSlot(Ch24) >= 0 && Cb->GetReadyAbility().IsNone())
 	{
 		// (the list of 2026-12-05, PR 2: a weapon chosen on the D-pad, not yet drawn)
-		const FString T = FString::Printf(TEXT("%s CHOSEN  ·  THE ATTACK BUTTON DRAWS IT%s"), *Gen->Weapons[Cb->WeaponOfSlot(Ch24)].Shown().ToUpper(), RtHint27);
+		const FString T = FString::Printf(TEXT("%s CHOSEN  \u00B7  THE ATTACK BUTTON DRAWS IT%s"), *Gen->Weapons[Cb->WeaponOfSlot(Ch24)].Shown().ToUpper(), RtHint27);
 		UI.TextSize(T, Tw, Th, Small, Sc * 1.05f, ERDType::Label);
 		UI.Text(T, FLinearColor(0.6f, 0.88f, 1.f), (Canvas->ClipX - Tw) * 0.5f, Y0 - Th - 4.f * Sc, Small, Sc * 1.05f, ERDType::Label);
 	}
 	else if (!Cb->GetReadyAbility().IsNone())
 	{
 		// (an ability made ready on the D-pad)
-		const FString T = FString::Printf(TEXT("%s READY  ·  THE ATTACK BUTTON MAKES IT%s"), *Cb->GetReadyAbility().ToString().Mid(1).ToUpper(), RtHint27);
+		const FString T = FString::Printf(TEXT("%s READY  \u00B7  THE ATTACK BUTTON MAKES IT%s"), *Cb->GetReadyAbility().ToString().Mid(1).ToUpper(), RtHint27);
 		UI.TextSize(T, Tw, Th, Small, Sc * 1.05f, ERDType::Label);
 		UI.Text(T, FLinearColor(0.6f, 0.88f, 1.f), (Canvas->ClipX - Tw) * 0.5f, Y0 - Th - 4.f * Sc, Small, Sc * 1.05f, ERDType::Label);
 	}

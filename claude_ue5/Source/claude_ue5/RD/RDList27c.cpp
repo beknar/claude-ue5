@@ -36,7 +36,7 @@ static TAutoConsoleVariable<int32> CVarRDQuickRT27(TEXT("rd.QuickRT27"), 1,
 static TAutoConsoleVariable<float> CVarRDQuickRtHold27(TEXT("rd.QuickRtHold27"), 0.6f,
 	TEXT("The list of 2026-12-11 (PR 3): how long (s) the right trigger is held on a chosen slot to take it off the quick bar"));
 static TAutoConsoleVariable<int32> CVarRDDungeonClock27(TEXT("rd.DungeonClock27"), 1,
-	TEXT("The list of 2026-12-11 (PR 3): 1 = the day's hour runs in every level that is no town (at the town's rate) and \"day N · HH:MM\" is written under the tactical minimap; 0 = as before (hidden, stopped below)"));
+	TEXT("The list of 2026-12-11 (PR 3): 1 = the day's hour runs in every level that is no town (at the town's rate) and \"day N \u00B7 HH:MM\" is written under the tactical minimap; 0 = as before (hidden, stopped below)"));
 
 bool RDQuickRT27() { return CVarRDQuickRT27.GetValueOnGameThread() != 0; }
 bool RDDungeonClock27() { return CVarRDDungeonClock27.GetValueOnGameThread() != 0; }
@@ -157,7 +157,7 @@ FString URDCombatComponent::GetDungeonClock27() const
 	const float H = bGi ? GI->TownHour : Generator->GetTownHour();
 	const int32 D = bGi ? GI->TownDay : Generator->GetTownDay();
 	const int32 Mins = FMath::FloorToInt(H * 60.f);
-	return FString::Printf(TEXT("day %d · %02d:%02d"), D, (Mins / 60) % 24, Mins % 60);
+	return FString::Printf(TEXT("day %d \u00B7 %02d:%02d"), D, (Mins / 60) % 24, Mins % 60);
 }
 
 FString URDCombatComponent::GetClockDrawn27() const
