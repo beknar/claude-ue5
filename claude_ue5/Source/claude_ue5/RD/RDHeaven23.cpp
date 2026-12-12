@@ -557,6 +557,7 @@ void ARDSection::TickTraffic23(float Dt, const FVector& Her)
 {
 	RD_SYS25(Traffic);          // (the list of 2026-12-07, PR 1: RDList25a.cpp)
 	if (Cars23.Num() == 0 || Dt <= 0.f) return;
+	if (TrafficHeld27()) return;          // (the list of 2026-12-11, PR 5: the tests' pictures of a car standing still (rd.TrafficHold27))
 	// (still while she is far beyond the shield, as the old cars were (PR #130's review: driven four times a second with her in the wilds))
 	if (HeavenDomeRadius > 0.f)
 	{

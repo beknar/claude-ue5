@@ -31,6 +31,9 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDDrivers27(TEXT("rd.Drivers27"), 1,
 		TEXT("Heaven's cars grown to their people (976 cars) with three-tile bays (1), or list 21's cars and bays (0); taken when the town is planned again"));
 
+	TAutoConsoleVariable<int32> CVarRDTrafficHold27(TEXT("rd.TrafficHold27"), 0,
+		TEXT("Heaven's moving cars held where they stand (1: for a test's pictures), or driving (0)"));
+
 	const FIntPoint RDL27eDir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 
 	FString RDL27eBaseKind(FName Kind)
@@ -69,6 +72,11 @@ FName ARDSection::CarKind27(int32 K) const
 	const FName Grown(*FString::Printf(TEXT("Heaven.Car_%d.D27"), K));
 	const FRDPiece* P = Generator->Piece(Grown);
 	return P && P->Mesh ? Grown : Base;
+}
+
+bool ARDSection::TrafficHeld27() const
+{
+	return CVarRDTrafficHold27.GetValueOnGameThread() != 0;
 }
 
 // ------------------------------------------------------------------------------------------------ the bays of the grown plan
@@ -144,7 +152,8 @@ UMaterialInterface* ARDSection::Paint27(FName Kind, int32 Slot, int32 Colour)
 	UMaterialInstanceDynamic* Mi = UMaterialInstanceDynamic::Create(*Base, this);
 	if (!Mi) return nullptr;
 	const FName* Prm = Generator->CarPaintParam27.Find(Kind);
-	Mi->SetVectorParameterValue(Prm ? *Prm : FName(TEXT("Color_Mask")), Generator->CarPalette27[Colour]);
+	// (the pack's car body: its colour mask tinted by CustomColor with "Use Color Mask" on and "Color From Array" off (976 cars))
+	Mi->SetVectorParameterValue(Prm ? *Prm : FName(TEXT("CustomColor")), Generator->CarPalette27[Colour]);
 	Paints27.Add(Key, Mi);
 	return Mi;
 }

@@ -1630,6 +1630,8 @@ public:
 	void Recline27(class USkeletalMeshComponent* Sk, FName Piece) const;
 	/** the junked vehicles laid in the back lots, yards and road ends (rd.Junk27; after the streets are built) */
 	void LayJunk27();
+	/** the traffic held where it stands (rd.TrafficHold27 1: the tests' pictures; the world's time dilation drew them black) */
+	bool TrafficHeld27() const;
 	TArray<FString> Junk27Lines;
 	/** every parked car: "<piece>|<colour>|<x>|<y>"; every moving car's piece and colour by its index in Cars23 */
 	TArray<FString> Parked27;
