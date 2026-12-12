@@ -16,6 +16,12 @@ Built and compiled, but no test has run it yet:
 
 ## The list of 2026-12-11 ([docs/improvements27.txt](docs/improvements27.txt), its plan [docs/improvements27_plan.md](docs/improvements27_plan.md))
 
+- [x] **A walker sent through a tower door** (PR 8, `884 towerdoors27`): round c27f found no walker to send. Passed in round e27: the first door refused ("its outer cell 4,1 is not the open floor"), and a walker was sent through the next office door, which opened, shut behind it and opened again as it came out.
+- [x] **The closet in `884 tower25_doors`** (PR 8): passed in round e27 with the people off (`rd.TowerFolk27 0`). She walked 39 cm from the point inside, and a person stood 35 cm from her stand: in c27f that person's capsule held her there.
+- [x] **The shove in Closed Structures' far insides** (PR 8, `884 shove27c`): passed in round b27g.
+- [x] **The tower shove** (PR 8, `884 shove27`'s tower part): failed in round e27 (2 shoves of someone else, 3 passes: the floor's other people stood on her way). The step now holds them off her way and records each shove's target and why its spots were refused (`why27`); a shoved walker may stand on a room's cell. Passed in round f27: the held person shoved 84 cm, she through 0.91 s after touching it.
+- [ ] **Where nothing is free, she passes through** (PR 8): in a corridor or a closet with no free spot she walks through the person for 1.5 to 6 s instead of moving it. The walkers stepping round her are checked by counts over 25 s (the nearest 67 cm), not by a walk of each.
+
 - [ ] **The pack goods' labels on the gondolas** (PR 6): which way each of the 75 candidates' labels faces has not been looked at; `976 products_lineup <dir>` pictures them from four sides, `pack_yaw` in `SourceArt/list27/products27.json` turns them (then a new `revision` and `976 products`).
 - [ ] **The textured gondolas' cost** (PR 6): 18,374 to 40,544 vertices and 6 or 7 sections a gondola, about 100 in Heaven, not Nanite; no frame rate measured with `rd.Products27` 1 against 0, nor in a packaged game.
 

@@ -638,10 +638,14 @@ float ARDDungeonGenerator::TowerHour25() const
 
 void ARDDungeonGenerator::ClearTowerFolk25()
 {
+	// (the list of 2026-12-11, PR 8: her capsule let go of a capsule about to go, the shoves of these people ended)
+	if (PassWho27 == 1) EndPass27();
+	Shoves27.RemoveAll([](const FShove27& S) { return S.Who == 1; });
 	for (FTowerFolk25& F : TowerFolkNow25)
 	{
 		for (const TWeakObjectPtr<USkeletalMeshComponent>& P : F.Parts) if (USkeletalMeshComponent* Pc = P.Get()) Pc->DestroyComponent();
 		if (USkeletalMeshComponent* B = F.Body.Get()) B->DestroyComponent();
+		if (UPrimitiveComponent* Cp = F.Cap27.Get()) Cp->DestroyComponent();
 	}
 	TowerFolkNow25.Reset();
 }
@@ -690,6 +694,7 @@ void ARDDungeonGenerator::LayTowerFolk25(int32 K)
 	using namespace RDL25f;
 	ClearTowerFolk25();
 	TowerFolkFloor25 = K;
+	bTowerFolkLaid27 = RDTowerFolk27On();          // (the list of 2026-12-11, PR 8: laid with their capsules or without)
 	const int32 Mode = CVarRDTowerPeople25.GetValueOnGameThread();
 	TowerFolkMode25 = Mode;
 	TowerFolkR25.Initialize((int32)(TowerSeedNow24 * 7919 + K * 131 + 25));
@@ -759,7 +764,9 @@ void ARDDungeonGenerator::LayTowerFolk25(int32 K)
 		F.Speed = FMath::Clamp(Df.WalkSpeed, F.ClipSpeed * 0.8f, F.ClipSpeed * 1.2f);
 		Bd->PlayAnimation(A, true);
 		Bd->SetPosition(R.FRandRange(0.f, 3.f));
-		return &TowerFolkNow25[TowerFolkNow25.Add(F)];
+		FTowerFolk25* Nf = &TowerFolkNow25[TowerFolkNow25.Add(F)];
+		if (bTowerFolkLaid27) MakeTowerFolkCap27(*Nf);          // (the list of 2026-12-11, PR 8: solid to her (RDList27h.cpp))
+		return Nf;
 	};
 	// ---- the seats: the desks' (by day 70 %), the reception's (always: by night its guard), the meeting rooms in use (one in two, the first
 	// always), the cafeteria's and break room's (30 %)
@@ -860,13 +867,15 @@ void ARDDungeonGenerator::TickTower25(float Dt)
 	const FVector Her = Pw ? Pw->GetActorLocation() : FVector(1e9f);
 	// ---- the people of her floor (laid again when she changes floor or the switch changes)
 	const int32 Mode = CVarRDTowerPeople25.GetValueOnGameThread();
-	if (TowerFloorNow24 != TowerFolkFloor25 || Mode != TowerFolkMode25) LayTowerFolk25(TowerFloorNow24);
+	if (TowerFloorNow24 != TowerFolkFloor25 || Mode != TowerFolkMode25 || bTowerFolkLaid27 != RDTowerFolk27On()) LayTowerFolk25(TowerFloorNow24);
 	const int32 N = TowerCells24;
 	for (FTowerFolk25& F : TowerFolkNow25)
 	{
 		if (F.Kind != 3) continue;
 		USkeletalMeshComponent* Bd = F.Body.Get();
 		if (!Bd || !TowerFolk25.IsValidIndex(F.Def) || !TowerPlan24.IsValidIndex(F.Floor)) continue;
+		// (the list of 2026-12-11, PR 8: a walk swept round what blocks it, through the rooms' doors now and then (RDList27h.cpp))
+		if (TickTowerWalker27(F, Dt)) continue;
 		const FRDTownsfolkDef& Df = TowerFolk25[F.Def];
 		if (!F.bWalking)
 		{
@@ -891,19 +900,31 @@ void ARDDungeonGenerator::TickTower25(float Dt)
 		Bd->SetWorldLocationAndRotation(F.At + FVector(0.f, 0.f, Df.MeshZ), FRotator(0.f, F.Yaw + Df.MeshYaw, 0.f));
 	}
 	// ---- the doors: open while she or a walker is near, eased; shut 1.5 s after
-	for (FTowerDoor25& D : TowerDoorList25)
+	// (the list of 2026-12-11, PR 8 (rd.TowerDoors27): open while one of its people goes through or she has opened it with F, shut by itself
+	// 3 s after she has gone from it; the leaf solid while shut (RDList27h.cpp))
+	const bool bDoors27 = RDTowerDoors27On();
+	for (int32 Di = 0; Di < TowerDoorList25.Num(); ++Di)
 	{
+		FTowerDoor25& D = TowerDoorList25[Di];
 		USceneComponent* Pv = D.Pivot.Get();
 		if (!Pv) continue;
-		bool bNear = FVector::Dist2D(Her, D.Mid) < 230.f && FMath::Abs(Her.Z - D.Mid.Z - 92.f) < 200.f;
-		for (const FTowerFolk25& F : TowerFolkNow25) if (!bNear && F.Kind == 3 && F.Floor == D.Floor && FVector::Dist2D(F.At, D.Mid) < 170.f) bNear = true;
-		if (bNear) D.Hold = 1.5f; else D.Hold = FMath::Max(0.f, D.Hold - Dt);
-		float Want = D.Hold > 0.f ? 1.f : 0.f;
+		float Want = 0.f;
+		if (bDoors27) Want = TowerDoorWant27(Di, Her, Dt);
+		else
+		{
+			bool bNear = FVector::Dist2D(Her, D.Mid) < 230.f && FMath::Abs(Her.Z - D.Mid.Z - 92.f) < 200.f;
+			for (const FTowerFolk25& F : TowerFolkNow25) if (!bNear && F.Kind == 3 && F.Floor == D.Floor && FVector::Dist2D(F.At, D.Mid) < 170.f) bNear = true;
+			if (bNear) D.Hold = 1.5f; else D.Hold = FMath::Max(0.f, D.Hold - Dt);
+			Want = D.Hold > 0.f ? 1.f : 0.f;
+		}
 		if (TowerDoorForce25 >= 0) Want = TowerDoorForce25 > 0 ? 1.f : 0.f;
-		if (D.Alpha == Want) continue;
-		D.Alpha = TowerDoorForce25 >= 0 ? Want : FMath::FInterpConstantTo(D.Alpha, Want, Dt, 1.8f);
-		const float E = D.Alpha * D.Alpha * (3.f - 2.f * D.Alpha);
-		Pv->SetWorldRotation(FRotator(0.f, D.Yaw0 + D.Sign * 90.f * E, 0.f));
+		if (D.Alpha != Want)
+		{
+			D.Alpha = TowerDoorForce25 >= 0 ? Want : FMath::FInterpConstantTo(D.Alpha, Want, Dt, 1.8f);
+			const float E = D.Alpha * D.Alpha * (3.f - 2.f * D.Alpha);
+			Pv->SetWorldRotation(FRotator(0.f, D.Yaw0 + D.Sign * 90.f * E, 0.f));
+		}
+		TowerDoorCollide27(D);
 	}
 }
 

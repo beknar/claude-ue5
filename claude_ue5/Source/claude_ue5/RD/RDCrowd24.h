@@ -306,6 +306,9 @@ public:
 	/** tests: a cart (or a passer of a kind: 2 porter, 3 leader, 4 trolley) set going now; false: none can be here */
 	bool ForceCart24();
 	bool ForcePasser24(uint8 Kind);
+	/** the list of 2026-12-11, PR 8 (RDList27h.cpp): a member shoved out of her way for Secs: its walk held, a stagger's lean, its walk clip
+	 *  played while it moves (its place is set by the shove) */
+	void Shoved27(FRDCrowdMember24& M, float Now, float Secs, const FVector& Dir);
 	// ---- the list of 2026-12-07, PR 6 (RDList25e.cpp; rd.Wagon25): the covered wagon in place of the ox cart
 	/** the wagon is wanted and can be made here (its data on the generator, the pack's horse) */
 	bool Wagon25Want() const;

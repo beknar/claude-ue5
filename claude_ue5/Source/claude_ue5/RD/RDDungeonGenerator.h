@@ -3158,11 +3158,19 @@ public:
 	struct FTowerSeat25 { int32 Floor = 0, Room = -1; FVector At = FVector::ZeroVector; float Yaw = 0.f; };
 	TArray<FTowerSeat25> TowerSeats25;
 	struct FTowerDoor25 { int32 Room = -1, Floor = 0; FVector Mid = FVector::ZeroVector, Along = FVector::ZeroVector, In = FVector::ZeroVector; float Yaw0 = 0.f, Sign = 1.f, Alpha = 0.f, Hold = 0.f; bool bGlass = false; FString Sign25;
-		TWeakObjectPtr<USceneComponent> Pivot; TArray<TWeakObjectPtr<UPrimitiveComponent>> Parts; };
+		TWeakObjectPtr<USceneComponent> Pivot; TArray<TWeakObjectPtr<UPrimitiveComponent>> Parts;
+		/** the list of 2026-12-11, PR 8 (RDList27h.cpp): opened by her F (held open until 3 s after she has gone from it), its leaf solid now,
+		 *  the times a walker and she opened it (tests) */
+		bool bHer27 = false, bSolid27 = false, bResp27 = false; float HerLeft27 = 0.f; int32 Walkers27 = 0, Opens27 = 0; };
 	TArray<FTowerDoor25> TowerDoorList25;
 	struct FTowerFolk25 { int32 Def = -1, Floor = 0, Seat = -1; uint8 Kind = 0; FName Clip; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f, ClipSpeed = 150.f, Pause = 0.f;
 		TArray<FVector> Path; int32 PathI = 0; bool bWalking = false; FVector Start = FVector::ZeroVector;
-		TWeakObjectPtr<USkeletalMeshComponent> Body; TArray<TWeakObjectPtr<USkeletalMeshComponent>> Parts; };
+		TWeakObjectPtr<USkeletalMeshComponent> Body; TArray<TWeakObjectPtr<USkeletalMeshComponent>> Parts;
+		/** the list of 2026-12-11, PR 8 (RDList27h.cpp): its capsule (blocks pawns, not the camera); the door its way goes through (-1 none), the
+		 *  index of the door's middle in its path, its way out of the room; in the room it went into, by that door; moved by her shove now; held
+		 *  (s, its step blocked), the side it steps round to, rooms visited */
+		TWeakObjectPtr<UPrimitiveComponent> Cap27; int32 DoorGo27 = -1, DoorMid27 = -1, DoorIn27 = -1; bool bDoorOut27 = false, bInRoom27 = false, bShoved27 = false;
+		float Held27 = 0.f, Side27 = 0.f; int32 Visits27 = 0; };
 	TArray<FTowerFolk25> TowerFolkNow25;
 	int32 TowerFolkFloor25 = -2, TowerFolkMode25 = -1;
 	TArray<FString> TowerLines25;
@@ -6168,6 +6176,51 @@ public:
 	bool bThatchTried26 = false;
 	FString ThatchMatState26;
 
+	// ---- the list of 2026-12-11, PR 8 (RDList27h.cpp): people solid, and shoved out of her way; the tower's doors opened by F and by its people
+	/** a frame of the shove (rd.Shove27): she walking into a person (a tower person, a townsperson, a crowd member, a wanderer) for
+	 *  rd.ShoveDelay27 s moves it to the nearest free spot off her way, eased, staggering or stepping; no spot: she passes through it a while */
+	void TickShove27(float Dt);
+	/** the tower's people (rd.TowerFolk27): a capsule made with each, a walker's frame (its sweep and its steps round what blocks it, its
+	 *  visits through a room's door); false: the walk of before is to run */
+	void MakeTowerFolkCap27(FTowerFolk25& F);
+	bool TickTowerWalker27(FTowerFolk25& F, float Dt);
+	/** the tower's doors (rd.TowerDoors27): open while one of its people goes through or she has opened it (until 3 s after she has gone from
+	 *  it); its leaf solid while shut */
+	float TowerDoorWant27(int32 Di, const FVector& Her, float Dt);
+	void TowerDoorCollide27(FTowerDoor25& D);
+	/** F at a tower's door within reach on her floor: opened, or shut when she had opened it; empty when none */
+	FString TowerDoorUse27(const FVector& From);
+	/** tests: "shove27|<on>|<delay>|<contact who>|<contact id>|<contact s>|<shoves>|<passes>|<moving>|<refused>",
+	 *  "last27|<n>|<who 1 tower 2 townsperson 3 crowd>|<id>|<fromx>|<y>|<z>|<tox>|<y>|<z>|<secs>|<herx>|<y>|<pushx>|<y>|<t>|<tried>",
+	 *  "pass27|<who>|<id>|<since>|<on>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetShove27() const;
+	/** tests: "door27|<i>|<her>|<solid>|<walkers>|<opens>|<alpha>|<collision on>", "folk27|<i>|<kind>|<door>|<in room>|<out>|<visits>|<cap>|
+	 *  <capx>|<y>|<z>|<shoved>|<held>|<walking>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetTower27() const;
+	/** tests: a plain townsperson near a point made to stand in the nearest lived-in building's doorway, its door opened; "ok|<person>|<midx>|
+	 *  <y>|<z>|<inx>|<iny>|<building>|<door>" or "none|<why>". bFar (Closed Structures, rd.Far30 1): a building emptied to its far inside,
+	 *  the person 60 cm within its doorway up there (the far inside's way out) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") FString PlaceFolkInDoor27(FVector Near, bool bFar = false);
+	/** tests: tower person I held standing at a point of her floor (a walker's walk stopped, its idle played); false: none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") bool HoldTowerFolk27(int32 I, FVector At, float Yaw);
+	/** tests: a walker sent through tower door Door (bNear: put first on the open floor two cells before it, from a room too); the walker's index
+	 *  or -1, why in GetSendWhy27 */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") int32 SendTowerFolkThroughDoor27(int32 Door, bool bNear);
+	/** tests: what the last SendTowerFolkThroughDoor27 did, or why it found no walker */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") FString GetSendWhy27() const { return SendWhy27; }
+	FString SendWhy27;
+	struct FShove27 { uint8 Who = 0; int32 Idx = -1, Id = 0; TWeakObjectPtr<AActor> Actor; FVector A = FVector::ZeroVector, B = FVector::ZeroVector, C = FVector::ZeroVector;
+		float T0 = 0.f, Secs = 0.5f; bool bDone = false; };
+	TArray<FShove27> Shoves27;
+	TArray<FString> ShoveLog27;
+	uint8 ContactWho27 = 0; int32 ContactId27 = 0; float ContactT27 = 0.f;
+	TMap<uint64, float> ShoveCool27;
+	int32 ShovesN27 = 0, PassesN27 = 0, RefusedN27 = 0;
+	TWeakObjectPtr<AActor> PassActor27; TWeakObjectPtr<UPrimitiveComponent> PassComp27; uint8 PassWho27 = 0; int32 PassId27 = 0; float PassSince27 = -1.f;
+	bool bTowerFolkLaid27 = false;
+	/** her capsule let go of the person she was passing through */
+	void EndPass27();
+
 	// ---- the list of 2026-12-11, PR 9 (RDList27i.cpp): the thatch's light seen from far away
 	/** rd.ThatchFar27 over the lights inside the thatched town buildings (the shell's style 2, not burned): 1 they cast their shadows as far as
 	 *  they are drawn, 2 they are drawn only within rd.ThatchHeldM27 of the camera unless it is in the building, 0 as before; from
@@ -6252,6 +6305,11 @@ bool RDTorchFlickerHeld26(const class UPointLightComponent* L);
 int32 RDTorchStamp26();
 void RDTorchGather26(class UPointLightComponent* L, bool& bShadows);
 void RDTorchMega26(class UPointLightComponent* L, bool bCasting);
+
+/** the list of 2026-12-11, PR 8 (RDList27h.cpp): rd.Shove27, rd.TowerFolk27, rd.TowerDoors27 */
+bool RDShove27On();
+bool RDTowerFolk27On();
+bool RDTowerDoors27On();
 /** the list of 2026-12-11, PR 9 (RDList27i.cpp): a light whose shadow rd.ThatchFar27 1 sets (rd.TownLod's near rule leaves it alone) */
 bool RDThatchFarOwns27(const class UPointLightComponent* L);
 
