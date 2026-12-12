@@ -513,6 +513,9 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollisio
 	const FRDPiece* P = Pc(Name);
 	if (!P) return true;              // (false only for the castle's refusals below: callers go on as they did before)
 	if (const FRDPiece* Dim23 = HvLampSwap23(P)) P = Dim23;          // PR 7 (RDList23i.cpp): Heaven's ceiling panels and lamps dimmed
+	// (the list of 2026-12-11, PR 6 (RDList27f.cpp): a piece on 946's gondola meshes (the modern stands' parts) takes 976's textured goods)
+	extern const FRDPiece* RDGondolaSwap27(const ARDDungeonGenerator* G, FName Name, const FRDPiece* P, const FVector& At);
+	if (const FRDPiece* G27 = RDGondolaSwap27(Generator, Name, P, T.GetLocation())) P = G27;
 	// (mistward: furniture stands on its room's floor (a shaped room has no floor outside its shape), never on another piece
 	// and never where a container is opened; what hangs on a wall or from the ceiling is not on the floor)
 	if (FurnRoom >= 0 && T.GetLocation().Z - GetActorLocation().Z < 30.f && Rooms.IsValidIndex(FurnRoom))
@@ -2311,6 +2314,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		RegisterMap();          // (again: the containers and lights are there now)
 		ApplySlabs23();          // (the list of 2026-12-03 (the second): the laid Debris collides, RDList23b.cpp)
 		Generator->RecordSection(this);
+		Generator->OnSetBuilt27(this);          // (the list of 2026-12-11, PR 4: its doors as they were kept, RDList27d.cpp)
 		UpdateSeals();
 	}
 	GenerateMs = ShellMs + FurnishMs;
@@ -2421,6 +2425,7 @@ void ARDSection::ActivateForPlay()
 	CollectFlicker();
 	ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved set's Debris collides, RDList23b.cpp)
 	Generator->RecordSection(this);
+	Generator->OnSetBuilt27(this);          // (the list of 2026-12-11, PR 4: the start set's doors as they were kept, RDList27d.cpp)
 	UpdateSeals();
 	UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION (%d,%d) activated for play: %d rooms, %d doors, %d containers, %d monsters"), Coord.X, Coord.Y, Rooms.Num(), Doors.Num(), Containers.Num(), SpawnedMonsters.Num());
 }
@@ -2560,6 +2565,8 @@ void ARDSection::BeginPlay()
 void ARDSection::Destroyed()
 {
 	RDHvPoolRelease23(this);          // (the list of 2026-12-03b, PR 5: Heaven's raised streaming pool put back)
+	// (the list of 2026-12-11, PR 4: a set unbuilt in play keeps its doors for when it is built again: RDList27d.cpp)
+	if (Generator && !bCensus && GetWorld() && GetWorld()->IsGameWorld()) Generator->NoteSetGone27(this);
 	for (ARDMonster* M : SpawnedMonsters) if (M) M->Destroy();
 	SpawnedMonsters.Reset();
 	for (AActor* A : OtherActors) if (A) A->Destroy();

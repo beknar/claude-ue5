@@ -1090,6 +1090,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List26") int32 SlashKeepRefused26 = 0;
 	/** the attack button's use of the bar's chosen slot (rd.QuickCursor24): true when it took the press (no blow then) */
 	bool QuickChosenAttack24(const class APlayerController* PC, bool bOldLayout);
+	/** the chosen slot drawn or used, whatever pressed it (QuickChosenAttack24's press, the list of 2026-12-11's right trigger let go) */
+	bool QuickChosenDo24();
 	/** the D-pad's step of the bar's cursor (rd.QuickCursor24) */
 	void CycleQuickCursor24(int32 Step);
 	bool QuickChosenValid24() const;
@@ -1098,6 +1100,36 @@ public:
 	void SetRideHands(bool bRiding);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List14") bool AreRideHandsEmpty() const;
 	bool bRideHands = false;
+	// ---- the list of 2026-12-11, PR 3 (RDList27c.cpp; rd.QuickRT27, rd.DungeonClock27): the right trigger off the bar, the dungeons' clock
+	/** the right trigger on the main screen (rd.QuickRT27): with a slot chosen on the D-pad, held rd.QuickRtHold27 s it takes that slot off
+	 *  the bar; let go sooner, the press's old meaning is fired then (Layout 0, the old layout: the chosen slot drawn or used; 1, the Rogue's
+	 *  controls: the dash; 2, the casters': nothing). With no slot chosen it takes nothing. True while the press is the hold's (the caller
+	 *  fires no old action on it this tick) */
+	bool TickQuickRT27(const class APlayerController* PC, int32 Layout);
+	/** this tick's press taken by the hold (TickCasterInput's dash reads it) */
+	bool bQuickRtTook27 = false;
+	/** the hold: 0 none, 1 held on QuickRtSlot27 since QuickRtAt27 (real time), 2 spent (waiting for the trigger to be let go) */
+	uint8 QuickRtState27 = 0;
+	double QuickRtAt27 = -1.0;
+	int32 QuickRtSlot27 = -1;
+	FName QuickRtEntry27;
+	double QuickRtPausedT27 = 0.0;
+	/** how far the hold on the chosen slot is, 0 to 1 (0: none) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") float GetQuickRtHold27() const;
+	/** the slot the right trigger is held on, -1 none */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") int32 GetQuickRtSlot27() const { return QuickRtState27 == 1 ? QuickRtSlot27 : -1; }
+	/** lines taken off the bar by a held right trigger; presses let go sooner (their old meaning fired as they were let go) (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List27") int32 QuickRtRemoved27 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List27") int32 QuickRtTaps27 = 0;
+	/** the dungeons' clock: the game instance's hour run in a level that is no town, at the town's rate (rd.DungeonClock27) */
+	void TickDungeonClock27(float Dt);
+	/** the day and its hour ("day N", a middle dot, "HH:MM") for under a dungeon's minimap; "" in a town or with rd.DungeonClock27 0 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") FString GetDungeonClock27() const;
+	/** what the HUD wrote under the tactical minimap in the last half second ("" none) (tests) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") FString GetClockDrawn27() const;
+	void NoteClockDrawn27(const FString& Text) { ClockDrawn27 = Text; ClockDrawnAt27 = FPlatformTime::Seconds(); }
+	FString ClockDrawn27;
+	double ClockDrawnAt27 = -1.0;
 private:
 	/** the inventory's lines of one tab (bInventoryTabs) */
 	TArray<FString> TabLines(int32 Tab) const;
@@ -1324,3 +1356,8 @@ private:
  *  thing gone for good off the bar) and rd.QuickCursor24 (the D-pad moves a cursor; the attack button draws or uses) */
 bool RDQuickBar24();
 bool RDQuickCursor24();
+/** the list of 2026-12-11, PR 3 (RDList27c.cpp): rd.QuickRT27 (the right trigger takes a line off the quick bar), rd.DungeonClock27 (the
+ *  hour runs below and is written under the tactical minimap); the pad's key that takes a line off the bar in the inventory ("RT", "R3") */
+bool RDQuickRT27();
+bool RDDungeonClock27();
+const TCHAR* RDQuickOffPad27();

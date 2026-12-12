@@ -70,8 +70,8 @@ FString URDCombatComponent::QuickBreakRefusal24(const FString& Code) const
 		const int32 I = FCString::Atoi(*Code.Mid(1));
 		Nm = Generator->Weapons.IsValidIndex(I) ? Generator->Weapons[I].Shown() : Nm;
 	}
-	return FString::Printf(TEXT("The %s is on the quick bar (slot %s): take it off the bar first (Delete or Backspace in the inventory, R3 on the pad)"),
-		*Nm.ToLower(), *SlotLabel(S));
+	return FString::Printf(TEXT("The %s is on the quick bar (slot %s): take it off the bar first (Delete or Backspace in the inventory, %s on the pad)"),
+		*Nm.ToLower(), *SlotLabel(S), RDQuickOffPad27());
 }
 
 // ================================================================================================ off the bar
@@ -176,14 +176,23 @@ bool URDCombatComponent::QuickChosenAttack24(const APlayerController* PC, bool b
 	if (!PC || !Generator) return false;
 	if (!QuickChosenValid24()) { QuickChosen24 = -1; return false; }
 	// (the attack button's press: the left mouse button, RB; X or RT on the old layout)
+	// (the list of 2026-12-11, PR 3: RT's press on a chosen slot is the hold's (RDList27c.cpp's TickQuickRT27), its old meaning fired as it
+	// is let go)
 	const bool bJust = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) || (bOldLayout
-		? (PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger))
+		? (PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) || (PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger) && !RDQuickRT27()))
 		: PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder));
 	if (!bJust) return false;
-	const int32 S = QuickChosen24;
-	const FName E = QuickSlots[S];
 	// (the press that drew or used is no blow until it is let go: the ready item's guard)
 	bAbilityPressHeld = true;
+	return QuickChosenDo24();
+}
+
+bool URDCombatComponent::QuickChosenDo24()
+{
+	if (!Generator) return false;
+	if (!QuickChosenValid24()) { QuickChosen24 = -1; return false; }
+	const int32 S = QuickChosen24;
+	const FName E = QuickSlots[S];
 	if (IsQuickItem(E) || IsAbility(E))
 	{
 		const bool bDone = UseAbility(E);

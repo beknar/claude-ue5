@@ -37,12 +37,17 @@ public:
 	/** made in a town (Brokenspire's level): she is put back at At when it loads. A castle's save puts her at the castle's
 	 *  own start (nothing in the castle reads At: the flag left set once put her at the castle's coordinates in the wilds) */
 	UPROPERTY() bool bInTown = false;
+	/** the list of 2026-12-11, PR 4: her growth tier when it was saved (0: a save made before it: its card reads the tier from its game's
+	 *  tiers), and whether it was made in a dungeon's level (she is put back at At once her set is built: RDList27d.cpp) */
+	UPROPERTY() int32 Tier27 = 0;
+	UPROPERTY() bool bDungeonAt27 = false;
 	/** the game instance's SaveGame properties, serialized */
 	UPROPERTY() TArray<uint8> Game;
 
 	/** the game instance filled from the slot and the level opened (she is put where she was when it has loaded) */
 	static bool LoadAndOpen(UObject* Ctx, const FString& Slot);
-	/** "<date>|<level>|<place>|<hero>|<why>|<name>" of a slot, or "" (read again only when the slot's file changes) */
+	/** "<date>|<level>|<place>|<hero>|<why>|<name>|<tier>" of a slot (tier 0: a save made before it kept one), or "" (read again only
+	 *  when the slot's file changes) */
 	static FString Info(const FString& Slot);
 	/** the slots on disk ("autosave", "save", "save_<name>"...), newest first */
 	static TArray<FString> AllSlots();

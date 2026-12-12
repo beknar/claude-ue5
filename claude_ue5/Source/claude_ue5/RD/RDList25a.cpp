@@ -13,6 +13,7 @@
 // -RDTrace25=<dir>: an Unreal Insights trace of each place's measure (cpu,gpu,frame,task,bookmark), <dir>/<kind>_<name>_<hour>.utrace,
 // where the build has trace (not Shipping). -RDNoProfile25: none of it. -RDHide25=townsfolk,workers,crowd,anim (rd.Hide25): who is drawn.
 #include "RD/RDList25a.h"
+#include "RD/RDList27a.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDTown.h"
 #include "RD/RDCrowd24.h"
@@ -283,9 +284,10 @@ void ARDDungeonGenerator::Perf25RunLine(const FString& File)
 	if (File.IsEmpty()) return;
 	FString Hide; FParse::Value(FCommandLine::Get(), TEXT("RDHide25="), Hide, false);
 	FString Trace; FParse::Value(FCommandLine::Get(), TEXT("RDTrace25="), Trace);
-	RDL25aWrite(File, FString::Printf(TEXT("perf25|run|build=%s|crowd=%d|hide=%s|profilegpu=%d|trace=%d|cores=%d"), RDL25aBuild(), CrowdChoice24(),
+	// (the list of 2026-12-11, PR 1: quality27=<rd.Quality27> names a run with the light lowered or not: RDList27a.cpp)
+	RDL25aWrite(File, FString::Printf(TEXT("perf25|run|build=%s|crowd=%d|hide=%s|profilegpu=%d|trace=%d|cores=%d|quality27=%d"), RDL25aBuild(), CrowdChoice24(),
 		Hide.IsEmpty() ? TEXT("none") : *Hide.Replace(TEXT("|"), TEXT("/")), WITH_PROFILEGPU ? 1 : 0, UE_TRACE_ENABLED && !Trace.IsEmpty() ? 1 : 0,
-		FPlatformMisc::NumberOfCoresIncludingHyperthreads()));
+		FPlatformMisc::NumberOfCoresIncludingHyperthreads(), RDQuality27Mode()));
 }
 
 // ================================================================================================ the measure's start

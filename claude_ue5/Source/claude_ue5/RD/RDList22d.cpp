@@ -159,5 +159,7 @@ float ARDDungeonGenerator::CityHushTarget22(const FVector& Her, ARDSection* S) c
 	// (PR 6's review: only the building's outer door counts (an open inner door brought the whole city back), read from the section's own
 	// doors now, not from a list gathered once a section)
 	const int32 BI = S->TownBuildingAt(Her);
-	return S->OuterDoorOpen22(BI) == 0 ? RDCityHushMin22() : 1.f;
+	const float Door = S->OuterDoorOpen22(BI) == 0 ? RDCityHushMin22() : 1.f;
+	// (the list of 2026-12-11, PR 7: the storey she stands on, whatever the door (RDList27g.cpp, rd.HushUp27))
+	return FMath::Min(Door, HushUp27(Her, S, RDCityHushMin22()));
 }

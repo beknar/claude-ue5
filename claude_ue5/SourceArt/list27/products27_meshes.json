@@ -1,0 +1,917 @@
+{
+ "units": "cm; Unreal axes; the label toward +X; origin mid footprint, bottom z 0",
+ "products": {
+  "g_oatcrisp": {
+   "fbx": "g_oatcrisp.fbx",
+   "mesh": "SM_Prod27_g_oatcrisp",
+   "slot": "Prod27_grocery",
+   "cell": 0,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -9.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     9.5,
+     28.0
+    ]
+   }
+  },
+  "g_berryrings": {
+   "fbx": "g_berryrings.fbx",
+   "mesh": "SM_Prod27_g_berryrings",
+   "slot": "Prod27_grocery",
+   "cell": 1,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -9.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     9.5,
+     28.0
+    ]
+   }
+  },
+  "g_honeyflakes": {
+   "fbx": "g_honeyflakes.fbx",
+   "mesh": "SM_Prod27_g_honeyflakes",
+   "slot": "Prod27_grocery",
+   "cell": 2,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     3.5,
+     10.0,
+     30.0
+    ]
+   }
+  },
+  "g_spaghetti": {
+   "fbx": "g_spaghetti.fbx",
+   "mesh": "SM_Prod27_g_spaghetti",
+   "slot": "Prod27_grocery",
+   "cell": 3,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.0,
+     -4.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     4.0,
+     26.0
+    ]
+   }
+  },
+  "g_rice": {
+   "fbx": "g_rice.fbx",
+   "mesh": "SM_Prod27_g_rice",
+   "slot": "Prod27_grocery",
+   "cell": 4,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -7.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     7.0,
+     20.0
+    ]
+   }
+  },
+  "g_tomatosoup": {
+   "fbx": "g_tomatosoup.fbx",
+   "mesh": "SM_Prod27_g_tomatosoup",
+   "slot": "Prod27_grocery",
+   "cell": 5,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.75,
+     -3.75,
+     0.0
+    ],
+    "max": [
+     3.75,
+     3.75,
+     10.5
+    ]
+   }
+  },
+  "g_beans": {
+   "fbx": "g_beans.fbx",
+   "mesh": "SM_Prod27_g_beans",
+   "slot": "Prod27_grocery",
+   "cell": 6,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.75,
+     -3.75,
+     0.0
+    ],
+    "max": [
+     3.75,
+     3.75,
+     11.0
+    ]
+   }
+  },
+  "g_corn": {
+   "fbx": "g_corn.fbx",
+   "mesh": "SM_Prod27_g_corn",
+   "slot": "Prod27_grocery",
+   "cell": 7,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.75,
+     -3.75,
+     0.0
+    ],
+    "max": [
+     3.75,
+     3.75,
+     10.5
+    ]
+   }
+  },
+  "g_coffee": {
+   "fbx": "g_coffee.fbx",
+   "mesh": "SM_Prod27_g_coffee",
+   "slot": "Prod27_grocery",
+   "cell": 8,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -5.0,
+     -5.0,
+     0.0
+    ],
+    "max": [
+     5.0,
+     5.0,
+     14.0
+    ]
+   }
+  },
+  "g_water": {
+   "fbx": "g_water.fbx",
+   "mesh": "SM_Prod27_g_water",
+   "slot": "Prod27_grocery",
+   "cell": 9,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -3.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     3.5,
+     24.0
+    ]
+   }
+  },
+  "g_lemonade": {
+   "fbx": "g_lemonade.fbx",
+   "mesh": "SM_Prod27_g_lemonade",
+   "slot": "Prod27_grocery",
+   "cell": 10,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.75,
+     -3.75,
+     0.0
+    ],
+    "max": [
+     3.75,
+     3.75,
+     26.0
+    ]
+   }
+  },
+  "g_orangesoda": {
+   "fbx": "g_orangesoda.fbx",
+   "mesh": "SM_Prod27_g_orangesoda",
+   "slot": "Prod27_grocery",
+   "cell": 11,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.75,
+     -3.75,
+     0.0
+    ],
+    "max": [
+     3.75,
+     3.75,
+     26.0
+    ]
+   }
+  },
+  "g_crisps": {
+   "fbx": "g_crisps.fbx",
+   "mesh": "SM_Prod27_g_crisps",
+   "slot": "Prod27_grocery",
+   "cell": 12,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -8.5,
+     0.0
+    ],
+    "max": [
+     3.0,
+     8.5,
+     24.0
+    ]
+   }
+  },
+  "g_cookies": {
+   "fbx": "g_cookies.fbx",
+   "mesh": "SM_Prod27_g_cookies",
+   "slot": "Prod27_grocery",
+   "cell": 13,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.5,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     2.5,
+     10.0,
+     13.0
+    ]
+   }
+  },
+  "g_jam": {
+   "fbx": "g_jam.fbx",
+   "mesh": "SM_Prod27_g_jam",
+   "slot": "Prod27_grocery",
+   "cell": 14,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -3.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     3.5,
+     10.0
+    ]
+   }
+  },
+  "g_honey": {
+   "fbx": "g_honey.fbx",
+   "mesh": "SM_Prod27_g_honey",
+   "slot": "Prod27_grocery",
+   "cell": 15,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -3.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     3.5,
+     11.0
+    ]
+   }
+  },
+  "p_painrelief": {
+   "fbx": "p_painrelief.fbx",
+   "mesh": "SM_Prod27_p_painrelief",
+   "slot": "Prod27_pharmacy",
+   "cell": 0,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -1.5,
+     -6.0,
+     0.0
+    ],
+    "max": [
+     1.5,
+     6.0,
+     8.0
+    ]
+   }
+  },
+  "p_coldflu": {
+   "fbx": "p_coldflu.fbx",
+   "mesh": "SM_Prod27_p_coldflu",
+   "slot": "Prod27_pharmacy",
+   "cell": 1,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -1.5,
+     -6.5,
+     0.0
+    ],
+    "max": [
+     1.5,
+     6.5,
+     9.0
+    ]
+   }
+  },
+  "p_allergy": {
+   "fbx": "p_allergy.fbx",
+   "mesh": "SM_Prod27_p_allergy",
+   "slot": "Prod27_pharmacy",
+   "cell": 2,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -1.5,
+     -6.0,
+     0.0
+    ],
+    "max": [
+     1.5,
+     6.0,
+     8.0
+    ]
+   }
+  },
+  "p_antacid": {
+   "fbx": "p_antacid.fbx",
+   "mesh": "SM_Prod27_p_antacid",
+   "slot": "Prod27_pharmacy",
+   "cell": 3,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.0,
+     -5.5,
+     0.0
+    ],
+    "max": [
+     2.0,
+     5.5,
+     9.0
+    ]
+   }
+  },
+  "p_eyedrops": {
+   "fbx": "p_eyedrops.fbx",
+   "mesh": "SM_Prod27_p_eyedrops",
+   "slot": "Prod27_pharmacy",
+   "cell": 4,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -1.5,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     1.5,
+     3.0,
+     11.0
+    ]
+   }
+  },
+  "p_vitc": {
+   "fbx": "p_vitc.fbx",
+   "mesh": "SM_Prod27_p_vitc",
+   "slot": "Prod27_pharmacy",
+   "cell": 5,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     3.0,
+     11.0
+    ]
+   }
+  },
+  "p_multivit": {
+   "fbx": "p_multivit.fbx",
+   "mesh": "SM_Prod27_p_multivit",
+   "slot": "Prod27_pharmacy",
+   "cell": 6,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     3.0,
+     11.0
+    ]
+   }
+  },
+  "p_fishoil": {
+   "fbx": "p_fishoil.fbx",
+   "mesh": "SM_Prod27_p_fishoil",
+   "slot": "Prod27_pharmacy",
+   "cell": 7,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.25,
+     -3.25,
+     0.0
+    ],
+    "max": [
+     3.25,
+     3.25,
+     12.0
+    ]
+   }
+  },
+  "p_plasters": {
+   "fbx": "p_plasters.fbx",
+   "mesh": "SM_Prod27_p_plasters",
+   "slot": "Prod27_pharmacy",
+   "cell": 8,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.0,
+     -5.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     5.0,
+     14.0
+    ]
+   }
+  },
+  "p_gauze": {
+   "fbx": "p_gauze.fbx",
+   "mesh": "SM_Prod27_p_gauze",
+   "slot": "Prod27_pharmacy",
+   "cell": 9,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.5,
+     -4.5,
+     0.0
+    ],
+    "max": [
+     2.5,
+     4.5,
+     9.0
+    ]
+   }
+  },
+  "p_cough": {
+   "fbx": "p_cough.fbx",
+   "mesh": "SM_Prod27_p_cough",
+   "slot": "Prod27_pharmacy",
+   "cell": 10,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     3.0,
+     16.0
+    ]
+   }
+  },
+  "p_mouthwash": {
+   "fbx": "p_mouthwash.fbx",
+   "mesh": "SM_Prod27_p_mouthwash",
+   "slot": "Prod27_pharmacy",
+   "cell": 11,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -4.0,
+     -4.0,
+     0.0
+    ],
+    "max": [
+     4.0,
+     4.0,
+     22.0
+    ]
+   }
+  },
+  "p_lotion": {
+   "fbx": "p_lotion.fbx",
+   "mesh": "SM_Prod27_p_lotion",
+   "slot": "Prod27_pharmacy",
+   "cell": 12,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     3.0,
+     18.0
+    ]
+   }
+  },
+  "p_toothpaste": {
+   "fbx": "p_toothpaste.fbx",
+   "mesh": "SM_Prod27_p_toothpaste",
+   "slot": "Prod27_pharmacy",
+   "cell": 13,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.0,
+     -9.5,
+     0.0
+    ],
+    "max": [
+     2.0,
+     9.5,
+     5.0
+    ]
+   }
+  },
+  "p_shampoo": {
+   "fbx": "p_shampoo.fbx",
+   "mesh": "SM_Prod27_p_shampoo",
+   "slot": "Prod27_pharmacy",
+   "cell": 14,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -3.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     3.5,
+     22.0
+    ]
+   }
+  },
+  "p_suncream": {
+   "fbx": "p_suncream.fbx",
+   "mesh": "SM_Prod27_p_suncream",
+   "slot": "Prod27_pharmacy",
+   "cell": 15,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -2.5,
+     -2.5,
+     0.0
+    ],
+    "max": [
+     2.5,
+     2.5,
+     16.0
+    ]
+   }
+  },
+  "h_paintwhite": {
+   "fbx": "h_paintwhite.fbx",
+   "mesh": "SM_Prod27_h_paintwhite",
+   "slot": "Prod27_hardware",
+   "cell": 0,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -8.5,
+     -8.5,
+     0.0
+    ],
+    "max": [
+     8.5,
+     8.5,
+     19.0
+    ]
+   }
+  },
+  "h_paintblue": {
+   "fbx": "h_paintblue.fbx",
+   "mesh": "SM_Prod27_h_paintblue",
+   "slot": "Prod27_hardware",
+   "cell": 1,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -8.5,
+     -8.5,
+     0.0
+    ],
+    "max": [
+     8.5,
+     8.5,
+     19.0
+    ]
+   }
+  },
+  "h_varnish": {
+   "fbx": "h_varnish.fbx",
+   "mesh": "SM_Prod27_h_varnish",
+   "slot": "Prod27_hardware",
+   "cell": 2,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -5.5,
+     -5.5,
+     0.0
+    ],
+    "max": [
+     5.5,
+     5.5,
+     13.0
+    ]
+   }
+  },
+  "h_screws": {
+   "fbx": "h_screws.fbx",
+   "mesh": "SM_Prod27_h_screws",
+   "slot": "Prod27_hardware",
+   "cell": 3,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -6.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     6.0,
+     8.0
+    ]
+   }
+  },
+  "h_nails": {
+   "fbx": "h_nails.fbx",
+   "mesh": "SM_Prod27_h_nails",
+   "slot": "Prod27_hardware",
+   "cell": 4,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -6.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     6.0,
+     8.0
+    ]
+   }
+  },
+  "h_bolts": {
+   "fbx": "h_bolts.fbx",
+   "mesh": "SM_Prod27_h_bolts",
+   "slot": "Prod27_hardware",
+   "cell": 5,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -6.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     6.0,
+     8.0
+    ]
+   }
+  },
+  "h_sprayred": {
+   "fbx": "h_sprayred.fbx",
+   "mesh": "SM_Prod27_h_sprayred",
+   "slot": "Prod27_hardware",
+   "cell": 6,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.25,
+     -3.25,
+     0.0
+    ],
+    "max": [
+     3.25,
+     3.25,
+     20.0
+    ]
+   }
+  },
+  "h_sprayblack": {
+   "fbx": "h_sprayblack.fbx",
+   "mesh": "SM_Prod27_h_sprayblack",
+   "slot": "Prod27_hardware",
+   "cell": 7,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.25,
+     -3.25,
+     0.0
+    ],
+    "max": [
+     3.25,
+     3.25,
+     20.0
+    ]
+   }
+  },
+  "h_oil": {
+   "fbx": "h_oil.fbx",
+   "mesh": "SM_Prod27_h_oil",
+   "slot": "Prod27_hardware",
+   "cell": 8,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     3.0,
+     18.0
+    ]
+   }
+  },
+  "h_hammer": {
+   "fbx": "h_hammer.fbx",
+   "mesh": "SM_Prod27_h_hammer",
+   "slot": "Prod27_hardware",
+   "cell": 9,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.0,
+     -7.5,
+     0.0
+    ],
+    "max": [
+     2.0,
+     7.5,
+     30.0
+    ]
+   }
+  },
+  "h_screwdrivers": {
+   "fbx": "h_screwdrivers.fbx",
+   "mesh": "SM_Prod27_h_screwdrivers",
+   "slot": "Prod27_hardware",
+   "cell": 10,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.0,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     10.0,
+     26.0
+    ]
+   }
+  },
+  "h_tapemeasure": {
+   "fbx": "h_tapemeasure.fbx",
+   "mesh": "SM_Prod27_h_tapemeasure",
+   "slot": "Prod27_hardware",
+   "cell": 11,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -2.5,
+     -4.5,
+     0.0
+    ],
+    "max": [
+     2.5,
+     4.5,
+     11.0
+    ]
+   }
+  },
+  "h_ducttape": {
+   "fbx": "h_ducttape.fbx",
+   "mesh": "SM_Prod27_h_ducttape",
+   "slot": "Prod27_hardware",
+   "cell": 12,
+   "triangles": 128,
+   "bounds_cm": {
+    "min": [
+     -5.5,
+     -5.5,
+     0.0
+    ],
+    "max": [
+     5.5,
+     5.5,
+     5.0
+    ]
+   }
+  },
+  "h_glue": {
+   "fbx": "h_glue.fbx",
+   "mesh": "SM_Prod27_h_glue",
+   "slot": "Prod27_hardware",
+   "cell": 13,
+   "triangles": 288,
+   "bounds_cm": {
+    "min": [
+     -3.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     3.0,
+     3.0,
+     17.0
+    ]
+   }
+  },
+  "h_bulbs": {
+   "fbx": "h_bulbs.fbx",
+   "mesh": "SM_Prod27_h_bulbs",
+   "slot": "Prod27_hardware",
+   "cell": 14,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -3.5,
+     -3.5,
+     0.0
+    ],
+    "max": [
+     3.5,
+     3.5,
+     12.0
+    ]
+   }
+  },
+  "h_batteries": {
+   "fbx": "h_batteries.fbx",
+   "mesh": "SM_Prod27_h_batteries",
+   "slot": "Prod27_hardware",
+   "cell": 15,
+   "triangles": 12,
+   "bounds_cm": {
+    "min": [
+     -1.0,
+     -4.5,
+     0.0
+    ],
+    "max": [
+     1.0,
+     4.5,
+     14.0
+    ]
+   }
+  }
+ }
+}

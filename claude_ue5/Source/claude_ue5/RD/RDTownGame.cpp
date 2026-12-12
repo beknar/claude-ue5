@@ -1572,6 +1572,8 @@ FString ARDDungeonGenerator::TownDescribe(const FVector& From) const
 		// (the list of 2026-11-16: a farm's sleeper, when nothing else is in reach)
 		if (!Dc) if (const ARDTownsfolk* Sl = WildSleeperNear14(From)) return FString::Printf(TEXT("%s (asleep)"), *RDTTheTitle(Sl->Title, false));
 	}
+	// (the list of 2026-12-11, PR 7: a locked guest room's door of Heaven's hotel before her (RDList27g.cpp))
+	if (const FString Lk = HotelLockDescribe27(From); !Lk.IsEmpty()) return Lk;
 	// (someone near: talk)
 	int32 Who = -1; float Best = 240.f;
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
@@ -1665,6 +1667,8 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 			return TEXT("asleep");
 		}
 	}
+	// (the list of 2026-12-11, PR 7: a locked guest room's door of Heaven's hotel: broken, picked or opened by magic (RDList27g.cpp))
+	if (const FString Lk = HotelLockInteract27(From); !Lk.IsEmpty()) return Lk;
 	int32 Who = -1; float Best = 240.f;
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
 		if (const ARDTownsfolk* T = TownPeople[I]; IsValid(T) && T->Work24Away != 3 && !(bTownSkipSleepers && T->IsSleeping() && !RDTServesNow(T))) { const float D = FVector::Dist2D(T->GetActorLocation(), From); if (D < Best && FMath::Abs(T->GetActorLocation().Z - From.Z) < 200.f) { Best = D; Who = I; } }

@@ -239,6 +239,7 @@ void ARDSection::HeavenStreets()
 		}
 	UE_LOG(LogRDHeaven, Log, TEXT("RDHEAVEN streets: %d tiles of asphalt, %d paved"), Roads, Paved);
 	HeavenStreets19Build();          // (the markings, signs and parked cars)
+	LayJunk27();          // (the list of 2026-12-11, PR 5 (RDList27e.cpp): the junked vehicles in the back lots, yards and road ends)
 }
 
 void ARDSection::HeavenSpotBuild(const FTownSpot& Sp)
@@ -301,8 +302,8 @@ void ARDSection::HeavenWorks()
 	if (Generator->bTraffic23) { bTraffic23Due = true; return; }
 	// ---- the traffic: on every street 14 tiles long or more, a car every 70 m or so in each lane, of the kinds 908 made (at 45 m
 	// 160 cars drove the streets)
-	TArray<const FRDPiece*> Kinds;
-	for (int32 K = 1; K <= 6; ++K) if (const FRDPiece* P = Generator->Piece(FName(*FString::Printf(TEXT("Heaven.Car_%d"), K)))) if (P->Mesh) Kinds.Add(P);
+	TArray<const FRDPiece*> Kinds; TArray<FName> KindNames;
+	for (int32 K = 1; K <= 6; ++K) if (const FRDPiece* P = Generator->Piece(FName(*FString::Printf(TEXT("Heaven.Car_%d"), K)))) if (P->Mesh) { Kinds.Add(P); KindNames.Add(FName(*FString::Printf(TEXT("Heaven.Car_%d"), K))); }
 	if (Kinds.Num() == 0) return;
 	int32 Made = 0;
 	// (not on the main road or the cross road through the square: PR #33's review: cars drove across the paved square and turned
@@ -329,6 +330,7 @@ void ARDSection::HeavenWorks()
 			{
 				const uint32 Hh = HashCombine(GetTypeHash(Rr.Min), GetTypeHash(FIntPoint(Lane, K)));
 				const FRDPiece* P = Kinds[Hh % (uint32)Kinds.Num()];
+				const FName Kn = KindNames[Hh % (uint32)Kinds.Num()];
 				USceneComponent* Pv = AddPivot(RootComponent, FTransform::Identity);
 				if (!Pv) continue;
 				UStaticMeshComponent* C = AddMesh(Pv, P->Mesh, P->Adjust, true);
@@ -336,6 +338,7 @@ void ARDSection::HeavenWorks()
 				{
 					if (P->Material) C->SetMaterial(0, P->Material);
 					C->ComponentTags.Add(RDHeavenCarTag);
+					PaintCar27(C, Kn, Hh);          // (the list of 2026-12-11, PR 5: painted by its hash (rd.CarPaint27))
 				}
 				Pv->ComponentTags.Add(RDHeavenCarTag);
 				FRDHeavenCar Cr;
