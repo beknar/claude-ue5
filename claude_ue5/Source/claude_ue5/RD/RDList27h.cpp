@@ -533,11 +533,23 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 	if (OwnCap) Qp.AddIgnoredComponent(OwnCap);
 	const FCollisionShape Sh = FCollisionShape::MakeCapsule(BestR - 6.f, SweepHH27h);
 	const FVector Up(0.f, 0.f, SweepUp27h);
+	// (why the spots were refused, for the tests: no ground, a crowd member, a tower person, the tower's cell, the town's tile, a leg swept into
+	// something (the first thing met named))
+	int32 WhyN[6] = { 0, 0, 0, 0, 0, 0 };
+	FString FirstHit;
 	auto Leg = [&](const FVector& A, const FVector& B) -> bool
 	{
 		if (FVector::DistSquared2D(A, B) < 1.f) return true;
 		FHitResult H;
-		return !W->SweepSingleByChannel(H, A + Up, B + Up, FQuat::Identity, ECC_Pawn, Sh, Qp);
+		if (!W->SweepSingleByChannel(H, A + Up, B + Up, FQuat::Identity, ECC_Pawn, Sh, Qp)) return true;
+		if (FirstHit.IsEmpty())
+		{
+			const UPrimitiveComponent* Hc2 = H.GetComponent();
+			FirstHit = FString::Printf(TEXT("%s.%s"), H.GetActor() ? *H.GetActor()->GetName() : TEXT("-"), Hc2 ? *Hc2->GetName() : TEXT("-"));
+			if (Hc2 && Hc2->ComponentHasTag(TEXT("TowerFolk27")))
+				for (int32 I = 0; I < TowerFolkNow25.Num(); ++I) if (TowerFolkNow25[I].Cap27.Get() == Hc2) { FirstHit += FString::Printf(TEXT("#%d"), I); break; }
+		}
+		return false;
 	};
 	// (a leg that crosses a far inside's walls: swept up there to where it crosses, and in the town from there)
 	auto LegAny = [&](const FVector& A, const FVector& B) -> bool
@@ -558,25 +570,21 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 	};
 	auto SpotOk = [&](const FVector& Q) -> bool
 	{
-		// (no one else standing there; on the town's walked tiles, or on the tower's open floor (a walker) or its floor's cells)
-		if (Cw) for (const FRDCrowdMember24& M : Cw->Members) if (M.Id != BestId && M.Fade > 0.f && FVector::DistSquared2D(M.Pos, Q) < 55.f * 55.f) return false;
+		// (no one else standing there; on the town's walked tiles, or on a cell of the tower's floor (the corridor's or a room's: the sweeps keep
+		// her walls between; e27b: a walker kept to the open floor's cells found none beside a corridor 1.5 m wide, and she passed through it))
+		if (Cw) for (const FRDCrowdMember24& M : Cw->Members) if (M.Id != BestId && M.Fade > 0.f && FVector::DistSquared2D(M.Pos, Q) < 55.f * 55.f) { ++WhyN[1]; return false; }
 		if (bTower24)
 		{
-			for (int32 I = 0; I < TowerFolkNow25.Num(); ++I) if (I != BestId && FVector::DistSquared2D(TowerFolkNow25[I].At, Q) < 62.f * 62.f) return false;
+			for (int32 I = 0; I < TowerFolkNow25.Num(); ++I) if (I != BestId && FVector::DistSquared2D(TowerFolkNow25[I].At, Q) < 62.f * 62.f) { ++WhyN[2]; return false; }
 			if (Fk && TowerPlan24.IsValidIndex(Fk->Floor))
 			{
 				const FIntPoint Cc = CellOf27h(*this, Q);
 				const TArray<int32>& Gp = TowerPlan24[Fk->Floor];
 				const int32 V = Gp.IsValidIndex(Cc.Y * TowerCells24 + Cc.X) ? Gp[Cc.Y * TowerCells24 + Cc.X] : 0;
-				if (Fk->Kind == 3)
-				{
-					const bool bOwnRoom = Fk->bInRoom27 && TowerDoorList25.IsValidIndex(Fk->DoorGo27) && V == TowerDoorList25[Fk->DoorGo27].Room + 1;
-					if (!bOwnRoom && !Walkable27h(Gp, TowerRooms24, TowerCells24, Cc.X, Cc.Y)) return false;
-				}
-				else if (V != -1 && V <= 0) return false;
+				if (V != -1 && V <= 0) { ++WhyN[3]; return false; }
 			}
 		}
-		if (Sec && !Sec->IsWalkableAt27(Q)) return false;
+		if (Sec && !Sec->IsWalkableAt27(Q)) { ++WhyN[4]; return false; }
 		return true;
 	};
 	// ---- the nearest free spot off her way: sideways (its own side first), ahead of her and sideways (out of a doorway)
@@ -600,16 +608,20 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 			const FVector Q = BestFeet + Push * Cd.F + Rt * (Cd.Sd * Cd.Dl);
 			const FVector Ql = Low(Q);
 			float Gz = Ql.Z;
-			if (!Ground(Ql, Gz) || !SpotOk(Ql)) continue;
+			if (!Ground(Ql, Gz)) { ++WhyN[0]; continue; }
+			if (!SpotOk(Ql)) continue;
 			// (out through a far inside's doorway: eased at the inside's height, put down in the street as it crosses the walls' line (the shove's tick))
 			const FVector Qg(Q.X, Q.Y, Gz + (Outside(Q) ? FarV.Z : 0.0));
 			// (sideways first, then on; or on first, then sideways: a doorway's walls let only the second)
 			const FVector S1 = BestFeet + Rt * (Cd.Sd * Cd.Dl), S2 = BestFeet + Push * Cd.F;
 			if (LegAny(BestFeet, S1) && LegAny(S1, Q)) { Bm = FVector(S1.X, S1.Y, BestFeet.Z); C = Qg; bFound = true; break; }
 			if (Cd.F > 0.f && LegAny(BestFeet, S2) && LegAny(S2, Q)) { Bm = FVector(S2.X, S2.Y, BestFeet.Z); C = Qg; bFound = true; break; }
+			++WhyN[5];
 		}
 	}
 	const FVector Pp = P;
+	ShoveLog27.Add(FString::Printf(TEXT("why27|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s"), (int32)BestWho, BestId, bFound ? 1 : 0, Tried, WhyN[0], WhyN[1], WhyN[2], WhyN[3], WhyN[4], WhyN[5],
+		bSeated ? 1 : 0, FirstHit.IsEmpty() ? TEXT("-") : *FirstHit));
 	if (!bFound)
 	{
 		// ---- no free spot: she passes through it a while

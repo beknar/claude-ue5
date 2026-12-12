@@ -24977,6 +24977,9 @@ def shove27():
             elif p[0] == "last27": d["last"].append({"n": int(p[1]), "who": int(p[2]), "id": int(p[3]), "from": V(float(p[4]), float(p[5]), float(p[6])),
                                                      "to": V(float(p[7]), float(p[8]), float(p[9])), "secs": float(p[10]), "tried": int(p[16])})
             elif p[0] == "pass27": d["pass"].append({"who": int(p[1]), "id": int(p[2])})
+            elif p[0] == "why27":
+                d.setdefault("why", []).append({"who": int(p[1]), "id": int(p[2]), "found": p[3] == "1", "tried": int(p[4]), "no_ground": int(p[5]), "crowd": int(p[6]),
+                                                "person": int(p[7]), "cell": int(p[8]), "tile": int(p[9]), "leg": int(p[10]), "seated": p[11] == "1", "first_hit": "|".join(p[12:])})
         except (ValueError, IndexError):
             pass
     return d
@@ -25282,17 +25285,47 @@ def step_shove27():
         line = open_line27(plan, office, z)
         if not line: raise RuntimeError("no open line on the floor")
         side_yaw = math.degrees(math.atan2(line["dir"].x, -line["dir"].y))
+        res["line"] = {"at": [round(line["at"].x), round(line["at"].y)], "dir": [round(line["dir"].x, 2), round(line["dir"].y, 2)]}
+        # (e27b: someone else stood between her stand and the held person (the old case never reached it, the shoves moved another, the held
+        # one was passed through): every other walker is held, and anyone of the floor but the seated within 3.5 m of her way is held 4.5 m off it)
+        sa, sb = line["stand"], line["goal"]
+        def seg_d(p):
+            ax, ay = sb.x - sa.x, sb.y - sa.y; L2 = ax * ax + ay * ay or 1.0
+            u = max(0.0, min(1.0, ((p.x - sa.x) * ax + (p.y - sa.y) * ay) / L2))
+            return math.hypot(p.x - (sa.x + ax * u), p.y - (sa.y + ay * u))
+        park = []
+        for ri, pts in plan["routes"].items():
+            if plan["rooms"].get(ri, {}).get("floor") != office: continue
+            for p_ in pts:
+                if seg_d(p_) >= 450 and all(dist2(p_, q_) >= 130 for q_ in park): park.append(V(p_.x, p_.y, 0))
+        def clear_way(keep):
+            moved = []; left = []
+            for i_, f_ in tower27()["folk"].items():
+                if i_ == keep or f_["kind"] == 1: continue
+                d_ = seg_d(f_["cap_at"])
+                if d_ < 350:
+                    q_ = park.pop(0) if park else None
+                    if q_ is None: left.append({"i": i_, "kind": f_["kind"], "cm": round(d_)}); continue
+                    g.hold_tower_folk27(i_, q_, 0.0); moved.append({"i": i_, "kind": f_["kind"], "from_cm": round(d_)})
+                elif f_["kind"] == 3: g.hold_tower_folk27(i_, V(f_["cap_at"].x, f_["cap_at"].y, 0), 0.0)
+            seated = [round(seg_d(f_["cap_at"])) for i_, f_ in tower27()["folk"].items() if i_ != keep and f_["kind"] == 1 and seg_d(f_["cap_at"]) < 120]
+            return {"parked": moved, "not_parked": left, "seated_near": seated}
         tw = {}
+        w = next((i for i, f in tower27()["folk"].items() if f["kind"] == 3), None)
         for tag, v in (("old", 0), ("new", 1)):
             con25(f"rd.Shove27 {v}")
-            w = next((i for i, f in tower27()["folk"].items() if f["kind"] == 3), None)
             if w is None: tw["none"] = True; break
-            g.hold_tower_folk27(w, line["at"], side_yaw); yield from wait(0.3)
+            g.hold_tower_folk27(w, line["at"], side_yaw)
+            cl = clear_way(w); yield from wait(0.5)
+            others = [round(seg_d(f_["cap_at"])) for i_, f_ in tower27()["folk"].items() if i_ != w]
             s0 = shove27()
             w_ = yield from shove_walk27(line["stand"], line["goal"], z, lambda: tower27()["folk"][w]["cap_at"], 3.0 if v == 0 else 4.0)
             s1 = shove27()
-            w_.update({"person": w, "shoves": s1.get("shoves", 0) - s0.get("shoves", 0), "passes": s1.get("passes", 0) - s0.get("passes", 0),
-                       "last": [{"who": x["who"], "secs": x["secs"], "tried": x["tried"]} for x in s1["last"][-2:]]})
+            n_why = len(s1.get("why", [])) - len(s0.get("why", []))
+            w_.update({"person": w, "cleared": cl, "nearest_other_cm": min(others) if others else None,
+                       "shoves": s1.get("shoves", 0) - s0.get("shoves", 0), "passes": s1.get("passes", 0) - s0.get("passes", 0),
+                       "last": [{"who": x["who"], "id": x["id"], "secs": x["secs"], "tried": x["tried"]} for x in s1["last"][-2:]],
+                       "why": s1.get("why", [])[-max(0, min(n_why, 6)):] if n_why > 0 else []})
             tw[tag] = w_
             if v == 1:
                 G["pawn"].set_actor_hidden_in_game(True); shot("shove27_tower", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
@@ -25300,7 +25333,9 @@ def step_shove27():
         res["tower"] = tw
         o, n = tw.get("old", {}), tw.get("new", {})
         conds["tower_old_solid"] = bool(o) and o["min_cm"] >= 55 and o["moved_cm"] < 20          # (on the open floor she may slide round it; never into it)
-        conds["tower_shoved"] = bool(n) and n["shoves"] >= 1 and n["passes"] == 0 and n["off_line_cm"] >= 50
+        conds["tower_old_reached"] = bool(o) and o.get("touch_s") is not None and o.get("start_off_line_cm", 999) < 10          # (on her line, and she came to it)
+        conds["tower_way_clear"] = all(not tw.get(k, {}).get("cleared", {}).get("not_parked") for k in ("old", "new"))
+        conds["tower_shoved"] = bool(n) and n["shoves"] >= 1 and n["passes"] == 0 and n["off_line_cm"] >= 50 and all(x["id"] == n["person"] for x in n["last"] if x["who"] == 1)
         conds["tower_through_in_2s"] = bool(n) and n["through_after_touch_s"] is not None and n["through_after_touch_s"] <= 2.0
     except Exception as e_:
         import traceback

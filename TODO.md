@@ -16,9 +16,10 @@ Built and compiled, but no test has run it yet:
 
 ## The list of 2026-12-11 (its plan [docs/improvements27_plan.md](docs/improvements27_plan.md))
 
-- [ ] **A walker sent through a tower door** (PR 8, `884 towerdoors27`): round c27f found no walker to send (`walker` -1). `SendTowerFolkThroughDoor27` now tries every walker of the floor and records why it refuses (`GetSendWhy27`, the step's `walker.tries`). It is to be run again (round e27).
-- [ ] **The closet in `884 tower25_doors`** (PR 8): in c27f she never moved from her stand before the closet's door (215 cm, the stand's own distance from the point inside). The likely cause, read in the code, is a tower person's new capsule at the stand. The step now runs with `rd.TowerFolk27 0` and records the people near the stand and what a sweep meets on the way in. If it still fails, it is the closet's stand point (round e27).
-- [ ] **The shove in Closed Structures' far insides** (PR 8, `884 shove27c`): written, not run.
+- [x] **A walker sent through a tower door** (PR 8, `884 towerdoors27`): round c27f found no walker to send. Passed in round e27: the first door refused ("its outer cell 4,1 is not the open floor"), and a walker was sent through the next office door, which opened, shut behind it and opened again as it came out.
+- [x] **The closet in `884 tower25_doors`** (PR 8): passed in round e27 with the people off (`rd.TowerFolk27 0`). She walked 39 cm from the point inside, and a person stood 35 cm from her stand: in c27f that person's capsule held her there.
+- [x] **The shove in Closed Structures' far insides** (PR 8, `884 shove27c`): passed in round b27g.
+- [ ] **The tower shove** (PR 8, `884 shove27`'s tower part): failed in round e27. She touched the held person after 0.73 s and was past it 2.72 s later: 2 shoves, 3 passes, the person not moved. The step now holds the floor's other people off her way. It records each shove's target and why its spots were refused (`why27`). A shoved walker may now stand on a room's cell, as the others may. To run again.
 - [ ] **Where nothing is free, she passes through** (PR 8): in a corridor or a closet with no free spot she walks through the person for 1.5 to 6 s instead of moving it. The walkers stepping round her are checked by counts over 25 s (the nearest 67 cm), not by a walk of each.
 
 ## The list of 2026-12-09 ([docs/improvements26.txt](docs/improvements26.txt), its plan [docs/improvements26_plan.md](docs/improvements26_plan.md))
