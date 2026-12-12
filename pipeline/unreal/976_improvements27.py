@@ -22,6 +22,7 @@
         kept when car-sized (cars27.json's "junk" limits), at most two of a family (SM_Sedan_Car_JC_01, ...) and twelve in all, a box
         collision added where the mesh has none (the pack's asset, never committed); as "Heaven.Junk27_<n>" with JunkPieces27 and
         JunkPerQuarter27. The town lays them with rd.Junk27 (1). Then 869 (meshes new to the town's instanced components).
+    976_improvements27.py products [check]   PR 6 (Heaven's products), and products_lineup <dir>: run from products27.py (its docstring).
 Run on the editor with any level open, play stopped (it opens brokenspire and saves it). Args: parts, comma separated."""
 import os, sys, json, math, re
 import unreal
@@ -285,12 +286,27 @@ def junk():
     REPORT.append(f"junk: {len(names)} pieces of {len(paths)} candidates ({len(refused)} refused): " + ", ".join(f"{m['piece']} <- {m['mesh'].rsplit('/', 1)[-1]} {m['size_cm']}" for m in meas))
 
 
+def products_parts(asked):
+    """PR 6: products27.py (the same folder) runs the products parts with its own arguments."""
+    import runpy
+    keep = sys.argv
+    try:
+        sys.argv = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "products27.py"), ",".join(asked)] + [a for a in keep[2:]]
+        runpy.run_path(sys.argv[0], run_name="__main__")
+    finally:
+        sys.argv = keep
+
+
 PARTS = {"cars": cars, "junk": junk}
+PRODUCT_PARTS = ("products", "products_lineup")
 args = [a for a in sys.argv[1:] if not a.startswith("-")]
 parts = (args[0] if args else "cars").split(",")
 for p in parts:
-    assert p in PARTS, f"976: no part {p} (of {', '.join(PARTS)})"
-    PARTS[p]()
+    assert p in PARTS or p in PRODUCT_PARTS, f"976: no part {p} (of {', '.join(list(PARTS) + list(PRODUCT_PARTS))})"
+for p in parts:
+    if p in PARTS: PARTS[p]()
+asked = [p for p in parts if p in PRODUCT_PARTS]
+if asked: products_parts(asked)
 for line in REPORT: print("976 " + line)
 print(f"976 done: {', '.join(parts)}")
 import gc
