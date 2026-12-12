@@ -5369,7 +5369,7 @@ def step_heaven21_shops():
     # store's F said "closed23" late in the run))
     g.set_town_hour(12.0); yield from wait(1.0)
     sh = shops21()
-    gond = ism_instances("SM_HV_Gondola21_")
+    gond = ism_instances("SM_HV_Gondola2")          # (946's Gondola21_ and, under rd.Products27, 976's Gondola27_)
     cks = ism_instances("SM_HV_Checkout21")
     res["shops"] = len(sh); res["checkouts"] = len(cks)
     per = []
@@ -5402,7 +5402,7 @@ def step_heaven21_shops():
         x0, y0, x1, y1 = x["rect"]; ds = set()
         for c in isms(S):
             m = c.get_editor_property("static_mesh")
-            if not m or not m.get_name().startswith("SM_HV_Gondola21_"): continue
+            if not m or not m.get_name().startswith(("SM_HV_Gondola21_", "SM_HV_Gondola27_")): continue
             for i_ in range(c.get_instance_count()):
                 t = c.get_instance_transform(i_, True); t = t[-1] if isinstance(t, tuple) else t; p_ = t.translation
                 if not (x0 <= p_.x <= x1 and y0 <= p_.y <= y1): continue
@@ -24923,3 +24923,143 @@ def step_wear26():
 
 
 STEPS.update({"wear26": step_wear26})
+
+
+# ================================================================================================ the list of 2026-12-11, PR 6: the products
+def layout27():
+    p_ = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "SourceArt", "list27", "products27_layout.json")
+    return json.load(open(p_, encoding="utf-8")) if os.path.exists(p_) else None
+
+
+def gondolas27(S):
+    """every gondola instance of the section: {mesh, key ("k_v" of 976's layout, or "old_<k>" for 946's), kind, t (its world transform)}"""
+    out = []
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m: continue
+        n = m.get_name()
+        if n.startswith("SM_HV_Gondola21_"): key = "old_" + n[len("SM_HV_Gondola21_"):]; kind = int(n[-1])
+        elif n.startswith("SM_HV_Gondola27_"): p_ = n.split("_"); key = f"{p_[3]}_{p_[4]}"; kind = int(p_[3])
+        else: continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True); t = t[-1] if isinstance(t, tuple) else t
+            out.append({"mesh": n, "key": key, "kind": kind, "t": t})
+    return out
+
+
+def step_products27():
+    """the list of 2026-12-11, PR 6: "the products in Heaven's shops should look like products, with labels and pictures": Heaven built
+    with 946's gondolas (rd.Products27 0) and with 976's (1) where she stands; in each build one gondola of each kind (grocery, pharmacy,
+    hardware) in a shop of that kind, the same one in both builds, pictured square on from each of its aisles at shelf height (the test's
+    own camera, the exposure held); every good's front face of 976's layout (or of 946's, laid out again by its own draws) boxed where it
+    projects, 20 % in from its edges, and its grain read (png_measure's step over its brightness): the painted labels' grain against the flat
+    colours'. Also: each build laid only its own gondolas and the same number of them; two variants or more of each kind laid; each
+    gondola's vertices within the budget; pictures"""
+    g = G["gen"]; res = {"builds": {}}; conds = {}; quiet(True)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    cam_on = False
+    LAY = layout27()
+    KIND_OF_SHOP = {}
+    try:
+        if LAY is None: raise RuntimeError("no SourceArt/list27/products27_layout.json (976 products first)")
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0); yield from wait(1.0)
+        chosen = {}          # (the gondola kind -> its place: the same gondola pictured in both builds)
+        for tag, v in (("old", 0), ("new", 1)):
+            con25(f"rd.Products27 {v}"); taken = False
+            for attempt in range(4):
+                refresh(); gg = G["gen"]
+                if gg and gg.rebuild_here23(): taken = True; break
+                yield from rwait(4.0)
+            yield from rwait(3.0); refresh(); yield from settle23(); refresh()
+            g = G["gen"]; S = section(); g.set_town_hour(12.0)
+            sh = shops21(); gs = gondolas27(S)
+            b = {"rebuilt": taken, "gondolas": len(gs), "meshes": sorted({x["mesh"] for x in gs}), "faces": {}, "pics": []}
+            for x in gs:
+                p_ = x["t"].translation
+                x["shop"] = next((s_ for s_ in sh if s_["rect"][0] <= p_.x <= s_["rect"][2] and s_["rect"][1] <= p_.y <= s_["rect"][3]), None)
+            for k in range(3):
+                cand = [x for x in gs if x["kind"] == k and x["shop"] and x["shop"]["kind"] >= 0]
+                if not cand: continue
+                if k not in chosen:
+                    # (a gondola of a row's middle: the one nearest its shop's middle, away from the walls)
+                    def mid_d(x):
+                        r_ = x["shop"]["rect"]; p_ = x["t"].translation
+                        return math.hypot(p_.x - (r_[0] + r_[2]) / 2, p_.y - (r_[1] + r_[3]) / 2)
+                    chosen[k] = min(cand, key=mid_d)["t"].translation
+                x = min(cand, key=lambda x_: dist2(x_["t"].translation, chosen[k]))
+                if dist2(x["t"].translation, chosen[k]) > 30.0: b["faces"][k] = {"error": "not the same gondola"}; continue
+                t = x["t"]
+                faces = (LAY["old"].get(str(k)) if x["key"].startswith("old_") else (LAY["gondolas"].get(x["key"]) or {}).get("faces")) or []
+                L = lambda lx, ly, lz: unreal.MathLibrary.transform_location(t, V(lx, ly, lz))
+                # (her, hidden, in the aisle before its +X side: not in the gondola's own collision)
+                put(L(175.0, 0.0, 0.0), z=t.translation.z); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                reads = []
+                for side in (1, -1):
+                    cam = L(side * 175.0, 0.0, 100.0)
+                    yaw = t.rotation.rotator().yaw + (180.0 if side > 0 else 0.0)
+                    g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); cam_on = True
+                    con25("r.EyeAdaptationQuality 0"); yield from rwait(3.0)
+                    boxes = {}
+                    for fi, f in enumerate(faces):
+                        sgn, y0, y1, z0, z1, xf, src = f
+                        if sgn != side: continue
+                        dy, dz = (y1 - y0) * 0.2, (z1 - z0) * 0.2
+                        pts = [project25(L(xf, yy, zz), half=(0.0, 0.0)) for yy in (y0 + dy, y1 - dy) for zz in (z0 + dz, z1 - dz)]
+                        if any(p_ is None for p_ in pts): continue
+                        u0, v0 = min(p_[0] for p_ in pts), min(p_[1] for p_ in pts)
+                        u1, v1 = max(p_[2] for p_ in pts), max(p_[3] for p_ in pts)
+                        if (u1 - u0) * 1280 < 6 or (v1 - v0) * 720 < 6: continue
+                        boxes[f"f{fi}"] = (u0, v0, u1, v1)
+                    pic = yield from shot_file19(f"products27_{tag}_{k}_{'a' if side > 0 else 'b'}")
+                    if pic:
+                        b["pics"].append(os.path.basename(pic))
+                        if boxes:
+                            m_ = png_measure(pic, boxes)
+                            for key_, (lum, stp) in m_.items():
+                                f = faces[int(key_[1:])]
+                                reads.append({"src": f[6], "lum": round(lum, 1), "grain": round(stp / max(lum, 1.0), 4)})
+                    con25(f"r.EyeAdaptationQuality {ea0}")
+                    g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False); cam_on = False
+                G["pawn"].set_actor_hidden_in_game(False)
+                gr = sorted(r_["grain"] for r_ in reads)
+                b["faces"][k] = {"mesh": x["mesh"], "shop": x["shop"]["bld"], "shop_kind": x["shop"]["kind"], "read": len(reads),
+                                 "median_grain": gr[len(gr) // 2] if gr else None, "dark": sum(1 for r_ in reads if r_["lum"] < 12),
+                                 "pack_faces": sum(1 for r_ in reads if r_["src"].startswith("pack")), "sample": reads[:6]}
+            # (the variants laid of each kind)
+            b["variants"] = {k: sorted({x["key"] for x in gs if x["kind"] == k}) for k in range(3)}
+            res["builds"][tag] = b
+        old, new = res["builds"].get("old", {}), res["builds"].get("new", {})
+        conds["rebuilt_both"] = bool(old.get("rebuilt")) and bool(new.get("rebuilt"))
+        conds["old_only_946"] = bool(old.get("meshes")) and all(m_.startswith("SM_HV_Gondola21_") for m_ in old["meshes"])
+        conds["new_only_976"] = bool(new.get("meshes")) and all(m_.startswith("SM_HV_Gondola27_") for m_ in new["meshes"])
+        conds["same_gondola_count"] = old.get("gondolas", 0) > 0 and old.get("gondolas") == new.get("gondolas")
+        conds["variants_laid"] = all(len((new.get("variants") or {}).get(k, [])) >= 2 for k in range(3))
+        cmp_ = {}
+        for k in range(3):
+            fo, fn = (old.get("faces") or {}).get(k) or {}, (new.get("faces") or {}).get(k) or {}
+            go, gn = fo.get("median_grain"), fn.get("median_grain")
+            cmp_[k] = [gn, go, fn.get("read"), fo.get("read")]
+            conds[f"kind{k}_faces_read"] = (fn.get("read") or 0) >= 8 and (fo.get("read") or 0) >= 8
+            conds[f"kind{k}_labels_textured"] = gn is not None and go is not None and gn >= 0.03 and gn >= 2.0 * go
+            conds[f"kind{k}_not_dark"] = (fn.get("read") or 0) > 0 and fn.get("dark", 0) <= fn["read"] * 0.2
+        res["grain_new_old_reads"] = cmp_
+        vs = {kv: e.get("verts") for kv, e in LAY["gondolas"].items()}
+        res["vertices"] = vs
+        conds["vertices_in_budget"] = bool(vs) and all(v_ is not None and v_ <= 100000 for v_ in vs.values())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.Products27 1"); con25(f"r.EyeAdaptationQuality {ea0}")
+        try:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("products27", not res["failed"], **res)
+
+
+STEPS.update({"products27": step_products27})
