@@ -42,6 +42,9 @@ static TAutoConsoleVariable<float> CVarRDQualityMargin27(TEXT("rd.QualityMargin2
 static TAutoConsoleVariable<FString> CVarRDQualityBiomes27(TEXT("rd.QualityBiomes27"), TEXT("volcanoes,glacial,temperate autumn forests"),
 	TEXT("The list of 2026-12-11 (PR 1): the wilds' biomes (their names in the world's table, comma separated) where rd.Quality27 1 lowers the groups"));
 
+static TAutoConsoleVariable<float> CVarRDQualitySpread27(TEXT("rd.QualitySpread27"), 0.f,
+	TEXT("The list of 2026-12-11 (PR 1): 0 = the three groups changed together; more = one group at a time (the shadows, the reflections, then the global illumination), this many real seconds apart, each change recorded by itself (all together while the loading cover is up)"));
+
 int32 RDQuality27Mode() { return FMath::Clamp(CVarRDQuality27.GetValueOnGameThread(), 0, 2); }
 
 namespace
@@ -50,6 +53,9 @@ namespace
 	const TCHAR* const RDQ27Short[RDQ27Groups] = { TEXT("gi"), TEXT("refl"), TEXT("shadow") };
 	const TCHAR* const RDQ27Cvar[RDQ27Groups] = { TEXT("sg.GlobalIlluminationQuality"), TEXT("sg.ReflectionQuality"), TEXT("sg.ShadowQuality") };
 	const int32 RDQ27Epic = 3, RDQ27High = 2;
+	// (the order a spread change takes them in: the shadows, the reflections, then the global illumination (its section also switches the ray
+	// tracing scene's build mode and hit lighting: the likeliest of the three to stall))
+	const int32 RDQ27Order[RDQ27Groups] = { 2, 1, 0 };
 
 	struct FRDQ27Frame { double T = 0.0; float Ms = 0.f; };
 	struct FRDQ27Change
@@ -70,7 +76,8 @@ namespace
 		TWeakObjectPtr<ARDDungeonGenerator> Gen;
 		double Start = -1.0, LastFrame = 0.0, LastEval = -1e9, LastChange = -1e9, LastFind = -1e9;
 		bool bCover = false;
-		int32 Changes = 0;
+		bool bStepping = false;                     // (a spread change under way: the next group after rd.QualitySpread27, not the gap)
+		int32 Changes = 0, Evals = 0;
 		TArray<FRDQ27Frame> Frames;
 		TArray<FRDQ27Change> Log;
 	};
@@ -135,22 +142,26 @@ namespace
 		}
 	}
 
-	void RDQ27Lower(const FString& Why)
+	/** the groups lowered from Epic: all at once, or (bOne: rd.QualitySpread27) the next one alone, its change recorded by itself */
+	void RDQ27Lower(const FString& Why, bool bOne = false)
 	{
 		FRDQ27& S = GRDQ27;
 		const double T0 = RDQ27Now();
 		Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 		const FString From = RDQ27Text(Q);
-		bool bAny = false;
-		for (int32 I = 0; I < RDQ27Groups; ++I)
+		FString Which;
+		bool bAny = false, bMore = false;
+		for (const int32 I : RDQ27Order)
 		{
 			int32& L = RDQ27Field(Q, I);
 			if (L != RDQ27Epic) continue;
+			if (bOne && bAny) { bMore = true; continue; }
 			if (S.Saved[I] < 0) S.Saved[I] = L;
 			L = RDQ27High; bAny = true;
+			Which += Which.IsEmpty() ? RDQ27Short[I] : *(FString(TEXT("+")) + RDQ27Short[I]);
 		}
 		const bool bWas = S.bActive;
-		S.bActive = true; S.Why = Why;
+		S.bActive = true; S.Why = Why; S.bStepping = bMore;
 		if (!bAny)
 		{
 			if (!bWas) UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 %s: nothing at Epic to lower (gi refl shadow %s)"), *Why, *From);
@@ -159,37 +170,43 @@ namespace
 		RDQ27Apply(Q);
 		const FString To = RDQ27Text(Scalability::GetQualityLevels());
 		const float Ms = (float)((RDQ27Now() - T0) * 1000.0);
-		RDQ27Record(true, Why, From, To, Ms);
-		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 lowered (%s, biome %s%s): gi refl shadow %s -> %s in %.2f ms"), *Why, *S.Biome, S.bCover ? TEXT(", under the loading cover") : TEXT(""), *From, *To, Ms);
+		RDQ27Record(true, FString::Printf(TEXT("%s [%s]"), *Why, *Which), From, To, Ms);
+		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 lowered %s (%s, biome %s%s): gi refl shadow %s -> %s in %.2f ms%s"), *Which, *Why, *S.Biome, S.bCover ? TEXT(", under the loading cover") : TEXT(""),
+			*From, *To, Ms, bMore ? TEXT(" (the next group after rd.QualitySpread27)") : TEXT(""));
 	}
 
-	void RDQ27Restore(const TCHAR* Why)
+	/** the groups put back: all at once, or (bOne) the next one alone; the rule lets go once none is left lowered */
+	void RDQ27Restore(const TCHAR* Why, bool bOne = false)
 	{
 		FRDQ27& S = GRDQ27;
 		const bool bWas = S.bActive;
-		S.bActive = false; S.Why = TEXT("none");
 		bool bSaved = false;
 		for (int32 I = 0; I < RDQ27Groups; ++I) bSaved |= S.Saved[I] >= 0;
-		if (!bSaved) { if (bWas) UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 let go (%s): nothing had been lowered"), Why); S.World.Reset(); return; }
+		auto LetGo = [&S]() { S.bActive = false; S.bStepping = false; S.Why = TEXT("none"); S.World.Reset(); };
+		if (!bSaved) { if (bWas) UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 let go (%s): nothing had been lowered"), Why); LetGo(); return; }
 		const double T0 = RDQ27Now();
 		Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 		const FString From = RDQ27Text(Q);
+		FString Which;
 		bool bAny = false;
-		for (int32 I = 0; I < RDQ27Groups; ++I)
+		for (const int32 I : RDQ27Order)
 		{
 			if (S.Saved[I] < 0) continue;
+			if (bOne && bAny) continue;
 			int32& L = RDQ27Field(Q, I);
 			// (only what still reads as the rule set it: a group the player changed since stays as the player set it)
-			if (L == RDQ27High) { L = S.Saved[I]; bAny = true; }
+			if (L == RDQ27High) { L = S.Saved[I]; bAny = true; Which += Which.IsEmpty() ? RDQ27Short[I] : *(FString(TEXT("+")) + RDQ27Short[I]); }
 			S.Saved[I] = -1;
 		}
-		S.World.Reset();
+		bool bLeft = false;
+		for (int32 I = 0; I < RDQ27Groups; ++I) bLeft |= S.Saved[I] >= 0;
+		if (bLeft) S.bStepping = true; else LetGo();
 		if (!bAny) { UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 let go (%s): the groups were changed since (%s), left as they are"), Why, *From); return; }
 		RDQ27Apply(Q);
 		const FString To = RDQ27Text(Scalability::GetQualityLevels());
 		const float Ms = (float)((RDQ27Now() - T0) * 1000.0);
-		RDQ27Record(false, Why, From, To, Ms);
-		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 put back (%s): gi refl shadow %s -> %s in %.2f ms"), Why, *From, *To, Ms);
+		RDQ27Record(false, FString::Printf(TEXT("%s [%s]"), Why, *Which), From, To, Ms);
+		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 put back %s (%s): gi refl shadow %s -> %s in %.2f ms"), *Which, Why, *From, *To, Ms);
 	}
 
 	bool RDQ27IsWorst(const FRDWildWorld& W, int32 B, const TArray<FString>& Worst)
@@ -260,7 +277,7 @@ namespace
 		if (Drop > 0) S.Frames.RemoveAt(0, Drop, EAllowShrinking::No);
 		for (FRDQ27Change& C : S.Log) RDQ27Measure(C, Now, false);
 		if (Now - S.LastEval < 0.25) return;
-		S.LastEval = Now;
+		S.LastEval = Now; ++S.Evals;
 		const int32 Mode = RDQuality27Mode();
 		ARDDungeonGenerator* G = RDQ27Gen(W, Now);
 		S.bCover = G && G->IsCoverUp16();
@@ -268,7 +285,9 @@ namespace
 		const bool bWant = RDQ27Want(W, G, Mode, Why);
 		S.bWanted = bWant;
 		if (Mode == 0) { if (S.bActive) RDQ27Restore(TEXT("rd.Quality27 0")); return; }
-		const bool bGapOk = S.bCover || Now - S.LastChange >= FMath::Max(0.f, CVarRDQualityGap27.GetValueOnGameThread());
+		const float Spread = FMath::Max(0.f, CVarRDQualitySpread27.GetValueOnGameThread());
+		const bool bOne = Spread > 0.f && !S.bCover;          // (under the cover all at once: it hides them)
+		const bool bGapOk = S.bCover || Now - S.LastChange >= (S.bStepping && bOne ? Spread : FMath::Max(0.f, CVarRDQualityGap27.GetValueOnGameThread()));
 		if (bWant)
 		{
 			// (a group set back to Epic by someone while held lowered is lowered again, within the same gap)
@@ -280,9 +299,9 @@ namespace
 			if (S.bActive && !bEpicLeft) { S.Why = Why; return; }
 			if (!bGapOk) return;
 			S.World = W;
-			RDQ27Lower(Why);
+			RDQ27Lower(Why, bOne);
 		}
-		else if (S.bActive && bGapOk) RDQ27Restore(TEXT("left"));
+		else if (S.bActive && bGapOk) RDQ27Restore(TEXT("left"), bOne);
 	}
 }
 
@@ -354,9 +373,9 @@ FString URDQuality27Lib::GetQuality27()
 	const FRDQ27& S = GRDQ27;
 	const Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 	const double Since = S.LastChange > -1e8 ? RDQ27Now() - S.LastChange : -1.0;
-	return FString::Printf(TEXT("quality27|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%.2f|%s|%d|%d|%.1f"), RDQuality27Mode(), S.bActive ? 1 : 0, *S.Why.Replace(TEXT("|"), TEXT("/")),
+	return FString::Printf(TEXT("quality27|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%.2f|%s|%d|%d|%.1f|%d|%.1f|%d"), RDQuality27Mode(), S.bActive ? 1 : 0, *S.Why.Replace(TEXT("|"), TEXT("/")),
 		Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.ShadowQuality, S.Saved[0], S.Saved[1], S.Saved[2], S.Changes, Since,
-		*S.Biome.Replace(TEXT("|"), TEXT("/")), S.bWanted ? 1 : 0, S.bCover ? 1 : 0, CVarRDQualityGap27.GetValueOnGameThread());
+		*S.Biome.Replace(TEXT("|"), TEXT("/")), S.bWanted ? 1 : 0, S.bCover ? 1 : 0, CVarRDQualityGap27.GetValueOnGameThread(), S.Evals, CVarRDQualitySpread27.GetValueOnGameThread(), S.bStepping ? 1 : 0);
 }
 
 FString URDQuality27Lib::GetEngineLight27()

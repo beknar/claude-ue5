@@ -25,7 +25,7 @@ class CLAUDE_UE5_API URDQuality27Lib : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 public:
 	/** "quality27|<mode>|<active>|<why>|<gi>|<refl>|<shadow>|<saved gi>|<saved refl>|<saved shadow>|<changes>|<s since the last change>|
-	 *  <biome under her>|<wanted>|<cover up>|<gap s>": the groups as the engine reads them now (Scalability::GetQualityLevels), what the rule
+	 *  <biome under her>|<wanted>|<cover up>|<gap s>|<evaluations so far>|<spread s>|<a spread change under way>": the groups as the engine reads them now (Scalability::GetQualityLevels), what the rule
 	 *  saved (-1: not lowered by it), why it holds them lowered (city, building, biome, everywhere, or none) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27")
 	static FString GetQuality27();
@@ -37,7 +37,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27")
 	static FString GetEngineLight27();
 
-	/** every change made since play started (the last 32): "change|<n>|<s since the first frame seen>|<down or up>|<why>|<gi refl shadow before>|
+	/** every change made since play started (the last 32): "change|<n>|<s since the first frame seen>|<down or up>|<why [the groups changed]>|<gi refl shadow before>|
 	 *  <after>|<set ms (the call itself)>|<cover up>|<before max ms>|<before mean ms>|<after max ms>|<after mean ms>|<after frames>|<done>":
 	 *  the frames' times 2 s before the change and 3 s after it (done 1 once the 3 s have passed, 2 cut short by the world's cleanup, 0 not yet) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27")

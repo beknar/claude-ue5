@@ -11258,11 +11258,12 @@ STEPS["caveguards23"] = step_caveguards23
 def q27_read():
     """the rule's state (RD/RDList27a.cpp: URDQuality27Lib.get_quality27)"""
     p = str(unreal.RDQuality27Lib.get_quality27()).split("|")
-    k = ["mode", "active", "why", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "since", "biome", "wanted", "cover", "gap"]
+    k = ["mode", "active", "why", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "since", "biome", "wanted", "cover", "gap",
+         "evals", "spread", "stepping"]
     d = dict(zip(k, p[1:]))
-    for a in ("mode", "active", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "wanted", "cover"):
+    for a in ("mode", "active", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "wanted", "cover", "evals", "stepping"):
         if a in d: d[a] = int(d[a])
-    for a in ("since", "gap"):
+    for a in ("since", "gap", "spread"):
         if a in d: d[a] = float(d[a])
     return d
 
@@ -11280,6 +11281,25 @@ def q27_changes():
         if len(p) < 15: continue
         out.append({"n": int(p[1]), "t": float(p[2]), "dir": p[3], "why": p[4], "from": p[5], "to": p[6], "set_ms": float(p[7]), "cover": int(p[8]),
                     "before_max": float(p[9]), "before_mean": float(p[10]), "after_max": float(p[11]), "after_mean": float(p[12]), "after_n": int(p[13]), "done": int(p[14])})
+    return out
+
+
+def q27_off(rc, sec=30.0):
+    """rd.Quality27 0: put back at the rule's first evaluation after it (a29c/a29d: the editor's frames took 1 to 4.6 s in the volcanoes,
+    and a 3 s wait read the rule before it had run once); the evaluations it took and the seconds"""
+    e0 = q27_read().get("evals", 0)
+    q27_cvar("rd.Quality27", 0)
+    d, rc["back_after_s"] = yield from q27_until(q27_epic, sec)
+    rc["back_after_evals"] = d.get("evals", 0) - e0
+    return d
+
+
+def q27_hitches(ch):
+    """each change's longest frame in the 3 s after it, less the mean frame of the 2 s before it (the editor's own slowness)"""
+    out = []
+    for c in ch:
+        out.append({"n": c["n"], "dir": c["dir"], "why": c["why"], "set_ms": c["set_ms"], "after_max": c["after_max"], "before_mean": c["before_mean"],
+                    "excess_ms": round(c["after_max"] - c["before_mean"], 1) if c["before_mean"] > 0 else None})
     return out
 
 
@@ -11345,15 +11365,14 @@ def step_quality27w():
         if pt:
             rc = P.setdefault("volcano", {})
             yield from q27_put(pt[0], pt[1], rc)
-            d, rc["lowered_after_s"] = yield from q27_until(q27_lowered, 15.0)
+            d, rc["lowered_after_s"] = yield from q27_until(q27_lowered, 30.0)
             rc["on"] = d; rc["light_on"] = q27_light()
             yield from rwait(2.0); rc["shot_on"] = (yield from shot_wait13("quality27w_volcano_on")) is not None
-            q27_cvar("rd.Quality27", 0)
-            d, rc["back_after_s"] = yield from q27_until(q27_epic, 3.0)
+            d = yield from q27_off(rc)
             rc["off"] = d; rc["light_off"] = q27_light()
             yield from rwait(2.0); rc["shot_off"] = (yield from shot_wait13("quality27w_volcano_off")) is not None
             q27_cvar("rd.Quality27", 1)
-            d, rc["again_after_s"] = yield from q27_until(q27_lowered, 12.0)
+            d, rc["again_after_s"] = yield from q27_until(q27_lowered, 30.0)
             rc["again"] = d
             # ---- the border: 30 m over it held (the margin), 400 m over it put back
             b = q27_border(pt[0], pt[1], "volcanoes")
@@ -11361,7 +11380,9 @@ def step_quality27w():
                 s_, bx, by, ux, uy = b
                 rb = P.setdefault("border", {"from_point_m": s_ * 25})
                 mg = {}; yield from q27_put(bx + ux * 30.0, by + uy * 30.0, mg)
-                yield from rwait(7.0)          # (longer than the gap: a put back would have come)
+                e0 = q27_read().get("evals", 0); t0 = time.time()
+                while time.time() - t0 < 30.0 and (time.time() - t0 < 7.0 or q27_read().get("evals", 0) - e0 < 8): yield from rwait(0.5)
+                mg["evals"] = q27_read().get("evals", 0) - e0          # (longer than the gap, and the rule run again and again: a put back would have come)
                 mg["state"] = q27_read(); rb["margin"] = mg
                 far = {}
                 fx, fy = bx + ux * 400.0, by + uy * 400.0
@@ -11369,7 +11390,7 @@ def step_quality27w():
                     if sample(fx, fy)["biome"] != "volcanoes": break
                     fx += ux * 100.0; fy += uy * 100.0
                 yield from q27_put(fx, fy, far)
-                far["state"], far["back_after_s"] = yield from q27_until(q27_epic, 12.0)
+                far["state"], far["back_after_s"] = yield from q27_until(q27_epic, 30.0)
                 rb["far"] = far
         # ---- an ordinary biome: nothing lowered; rd.Quality27 2 lowers, 1 puts back
         pp = find_biome_point("plains", 80)
@@ -11377,26 +11398,40 @@ def step_quality27w():
         if pp:
             rc = P.setdefault("plains", {})
             yield from q27_put(pp[0], pp[1], rc)
-            rc["state"], rc["epic_after_s"] = yield from q27_until(q27_epic, 12.0)
+            rc["state"], rc["epic_after_s"] = yield from q27_until(q27_epic, 30.0)
             yield from rwait(5.5); rc["state_later"] = q27_read(); rc["light"] = q27_light()
             rc["shot"] = (yield from shot_wait13("quality27w_plains")) is not None
             q27_cvar("rd.Quality27", 2)
-            rc["everywhere"], rc["everywhere_after_s"] = yield from q27_until(q27_lowered, 12.0)
+            rc["everywhere"], rc["everywhere_after_s"] = yield from q27_until(q27_lowered, 30.0)
             q27_cvar("rd.Quality27", 1)
-            rc["one_again"], rc["one_after_s"] = yield from q27_until(q27_epic, 12.0)
+            rc["one_again"], rc["one_after_s"] = yield from q27_until(q27_epic, 30.0)
+            # (the same place with the groups changed one at a time (rd.QualitySpread27 3): each group's own hitch, against all three at once above)
+            res["spread_from_n"] = (q27_changes() or [{"n": 0}])[-1]["n"] + 1
+            q27_cvar("rd.QualitySpread27", 3)
+            q27_cvar("rd.Quality27", 2)
+            rc["spread_down"], rc["spread_down_s"] = yield from q27_until(lambda d_: q27_lowered(d_) and d_.get("stepping") == 0, 60.0)
+            q27_cvar("rd.Quality27", 1)
+            rc["spread_up"], rc["spread_up_s"] = yield from q27_until(q27_epic, 60.0)
+            q27_cvar("rd.QualitySpread27", 0)
         # ---- the other worst biomes
         for bn, mk in (("glacial", 160), ("temperate autumn forests", 80)):
             bp = find_biome_point(bn, mk)
             rc = P.setdefault(bn, {"point_km": [round(bp[0] / 1000, 1), round(bp[1] / 1000, 1)] if bp else None})
             if not bp: continue
             yield from q27_put(bp[0], bp[1], rc)
-            rc["state"], rc["lowered_after_s"] = yield from q27_until(q27_lowered, 15.0)
+            rc["state"], rc["lowered_after_s"] = yield from q27_until(q27_lowered, 30.0)
         yield from rwait(3.5)
         ch = q27_changes(); res["changes"] = ch
         gap = q27_read().get("gap", 5.0)
-        res["gaps"] = [round(b_["t"] - a_["t"], 2) for a_, b_ in zip(ch, ch[1:]) if b_["why"] != "rd.Quality27 0" and not b_["cover"]]
+        sn = res.get("spread_from_n", 10 ** 9)
+        ch0 = [c for c in ch if c["n"] < sn or c["why"].startswith("biome")]          # (the spread trial's own steps come 3 s apart)
+        res["gaps"] = [round(b_["t"] - a_["t"], 2) for a_, b_ in zip(ch0, ch0[1:]) if not b_["why"].startswith("rd.Quality27 0") and not b_["cover"]
+                       and not (a_["n"] >= sn and b_["n"] >= sn and b_["n"] - a_["n"] == 1 and not b_["why"].startswith("biome"))]
+        res["hitches"] = q27_hitches(ch)
+        ex = [h["excess_ms"] for h in res["hitches"] if h["excess_ms"] is not None]
         res["hitch"] = {"worst_after_ms": max([c["after_max"] for c in ch] or [0.0]), "worst_before_ms": max([c["before_max"] for c in ch] or [0.0]),
-                        "worst_set_ms": max([c["set_ms"] for c in ch] or [0.0])}
+                        "worst_set_ms": max([c["set_ms"] for c in ch] or [0.0]), "worst_excess_ms": max(ex or [0.0]),
+                        "all_at_once": [h for h in res["hitches"] if h["n"] < sn], "spread": [h for h in res["hitches"] if h["n"] >= sn]}
 
         def num_(x):
             try: return float(x)
@@ -11404,7 +11439,7 @@ def step_quality27w():
         v = P.get("volcano", {}); lo, lf = v.get("light_on", {}), v.get("light_off", {})
         conds = {"volcano_found": bool(pt), "volcano_out_of_walls": v.get("in_walls") is False,
                  "volcano_lowered": q27_lowered(v.get("on", {})) and str(v.get("on", {}).get("why", "")).startswith("biome volcanoes"),
-                 "volcano_off_back_at_once": q27_epic(v.get("off", {})) and v.get("back_after_s", 99) <= 1.5,
+                 "volcano_off_back_at_once": q27_epic(v.get("off", {})) and v.get("back_after_evals", 99) <= 2,
                  "volcano_on_again": q27_lowered(v.get("again", {})),
                  "volcano_lumen_gi_lower": (num_(lo.get("gi_downsample")) or 0) > (num_(lf.get("gi_downsample")) or 0),
                  "volcano_lumen_refl_lower": (num_(lo.get("refl_downsample")) or 0) > (num_(lf.get("refl_downsample")) or 0),
@@ -11420,19 +11455,22 @@ def step_quality27w():
         conds["plains_shot"] = bool(pl.get("shot"))
         conds["plains_everywhere"] = q27_lowered(pl.get("everywhere", {})) and pl.get("everywhere", {}).get("why") == "everywhere"
         conds["plains_one_back"] = q27_epic(pl.get("one_again", {}))
+        conds["spread_down"] = q27_lowered(pl.get("spread_down", {}))
+        conds["spread_up"] = q27_epic(pl.get("spread_up", {}))
+        conds["spread_one_at_a_time"] = len([h for h in res["hitch"]["spread"] if "[" in h["why"] and "+" not in h["why"]]) >= 6
         for bn in ("glacial", "temperate autumn forests"):
             rc = P.get(bn, {}); k = bn.replace(" ", "_")
             conds[f"{k}_lowered"] = rc.get("point_km") is not None and q27_lowered(rc.get("state", {})) and str(rc.get("state", {}).get("why", "")).startswith("biome")
         conds["gap_kept"] = all(x >= 0.95 * gap for x in res["gaps"])
         conds["changes_logged"] = len(ch) >= 6 and all(c["done"] for c in ch)
-        conds["no_long_hitch"] = res["hitch"]["worst_after_ms"] <= 1000.0
+        conds["no_long_hitch"] = res["hitch"]["worst_excess_ms"] <= 1000.0
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        q27_cvar("rd.Quality27", 0)
+        q27_cvar("rd.QualitySpread27", 0); q27_cvar("rd.Quality27", 0)
         yield from rwait(0.6)          # (the rule's tick puts back what it lowered before the forced groups are)
         for n in forced: q27_cvar(n, was[n])
         q27_cvar("rd.Quality27", 1)
