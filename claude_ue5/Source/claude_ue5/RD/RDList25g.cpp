@@ -249,6 +249,7 @@ void ARDSection::HotelDoors25(int32 BI)
 	if (!Generator || Generator->TownPlan != 5 || !TownBlds.IsValidIndex(BI) || TownBlds[BI].Kind != TK_Tavern) return;
 	const FRDBldPlan23* Pp = Plans23.Find(BI);
 	ClearDoors25g(BI, 1); ClearDoors25g(BI, 2);
+	if (bBuildStatic) HotelTownLocks27.RemoveAll([BI](const FHotelTownLock27& L) { return L.Bld == BI; });          // (the list of 2026-12-11, PR 7)
 	if (!Pp || !RDHotelDoors25On() || !bBuildStatic) return;
 	const FTownBld& B = TownBlds[BI];
 	const float M = Generator->TileSize;
@@ -267,9 +268,11 @@ void ARDSection::HotelDoors25(int32 BI)
 			const FVector In = (Ca - Cb).GetSafeNormal2D(), Along(-In.Y, In.X, 0.f);
 			// (the ground floor's doorways have the town's own leaves (TownDoors), where the plan's edge took one)
 			bool bTown = false;
-			if (K == 0) if (const int32* Di = DoorEdges.Find(EdgeKey(PlanTile23(B, *Pp, Dr.Ta.X, Dr.Ta.Y), PlanTile23(B, *Pp, Dr.Tb.X, Dr.Tb.Y)))) bTown = Doors.IsValidIndex(*Di);
-			if (bTown) ++Town;
-			else if (MakeDoor25g(BI, K, 1, Rm.Name, Mid, Along, In, 118.f, 220.f) >= 0) ++Leaves;
+			int32 TownDi = -1;
+			if (K == 0) if (const int32* Di = DoorEdges.Find(EdgeKey(PlanTile23(B, *Pp, Dr.Ta.X, Dr.Ta.Y), PlanTile23(B, *Pp, Dr.Tb.X, Dr.Tb.Y)))) { bTown = Doors.IsValidIndex(*Di); TownDi = *Di; }
+			// (the list of 2026-12-11, PR 7: a guest room's doorway noted with its lock (RDList27g.cpp))
+			if (bTown) { ++Town; if (Rm.Role == PR23_GuestRoom) NoteHotelLock27(BI, K, Rm.Name, -1, TownDi, Mid, In); }
+			else if (const int32 Di25 = MakeDoor25g(BI, K, 1, Rm.Name, Mid, Along, In, 118.f, 220.f); Di25 >= 0) { ++Leaves; if (Rm.Role == PR23_GuestRoom) NoteHotelLock27(BI, K, Rm.Name, Di25, -1, Mid, In); }
 			if (Rm.Role != PR23_GuestRoom) continue;
 			// (its number on a plate beside the door on the hallway's side, on the latch's side 80 cm from the doorway's middle, 150 cm up; the
 			// partition's face 6 cm off its line)
@@ -437,10 +440,14 @@ void ARDSection::TickDoors25(float Dt, const FVector& Her, const TArray<FVector>
 		// (where it is now: its pivot is lifted with a Closed Structures building's inside)
 		const FVector Mid = Pv->GetComponentLocation() - FVector(0.f, 0.f, 1.f) + D.Along * (D.W * 0.5f);
 		const float Dh = FVector::Dist2D(Her, Mid);
-		bool bNear = Dh < 230.f && FMath::Abs(Her.Z - Mid.Z - 92.f) < 160.f;
+		// (the list of 2026-12-11, PR 7 (RDList27g.cpp): a guest room's locked door does not open for her from the hallway (from inside it does);
+		// a broken one stands open)
+		const uint8 Lock27 = D.Lock27.IsEmpty() ? 1 : HotelLockState27(D.Lock27);
+		const bool bHerShut27 = Lock27 == 0 && FVector::DotProduct(FVector(Her.X - Mid.X, Her.Y - Mid.Y, 0.f), D.In) < 10.f;
+		bool bNear = !bHerShut27 && Dh < 230.f && FMath::Abs(Her.Z - Mid.Z - 92.f) < 160.f;
 		if (!bNear && Dh < 2500.f)
 			for (const FVector& F : Folk) if (FVector::Dist2D(F, Mid) < 170.f && FMath::Abs(F.Z - Mid.Z - 92.f) < 160.f) { bNear = true; break; }
-		if (bNear) D.Hold = 1.5f; else D.Hold = FMath::Max(0.f, D.Hold - Dt);
+		if (bNear || Lock27 == 2) D.Hold = 1.5f; else D.Hold = FMath::Max(0.f, D.Hold - Dt);
 		float Want = D.Hold > 0.f ? 1.f : 0.f;
 		if (Doors25gForce >= 0) Want = Doors25gForce > 0 ? 1.f : 0.f;
 		if (D.Alpha == Want) continue;
@@ -452,6 +459,7 @@ void ARDSection::TickDoors25(float Dt, const FVector& Her, const TArray<FVector>
 
 void ARDDungeonGenerator::TickHotel25(float Dt)
 {
+	TickHotelLocks27();          // (the list of 2026-12-11, PR 7: a pick or a cast at a guest room's lock (RDList27g.cpp))
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!S || S->IsBuilding() || S->Doors25g.Num() == 0) return;
 	const APawn* Pw = UGameplayStatics::GetPlayerPawn(this, 0);

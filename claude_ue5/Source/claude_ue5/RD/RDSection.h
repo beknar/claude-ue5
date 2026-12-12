@@ -1578,7 +1578,9 @@ public:
 	void CheckSpiralReach25(int32 BI);
 	/** a door's leaf made in play (no collision; open while she or a townsperson is near): Kind 1 a hotel room's, 2 a bath's, 3 a roof housing's */
 	struct FDoor25g { int32 Bld = -1, K = 0; uint8 Kind = 0; FString Label; FVector Along = FVector::ZeroVector, In = FVector::ZeroVector; float W = 118.f, H = 220.f;
-		float Yaw0 = 0.f, Sign = 1.f, Alpha = 0.f, Hold = 0.f; TWeakObjectPtr<class USceneComponent> Pivot; TWeakObjectPtr<class UStaticMeshComponent> Leaf; };
+		float Yaw0 = 0.f, Sign = 1.f, Alpha = 0.f, Hold = 0.f; TWeakObjectPtr<class USceneComponent> Pivot; TWeakObjectPtr<class UStaticMeshComponent> Leaf;
+		/** the list of 2026-12-11, PR 7 (RDList27g.cpp): a guest room's lock's key (HotelLockKey27), empty for any other leaf */
+		FString Lock27; };
 	TArray<FDoor25g> Doors25g;
 	/** tests: every leaf open (1), shut (0), or by the rule (-1) */
 	int32 Doors25gForce = -1;
@@ -1607,6 +1609,26 @@ public:
 	void HotelLines25(TArray<FString>& Out) const;
 	/** "hotel25|...", "housing25|...", "hway25|...", "kiosk25|...", "stop25|..." */
 	TArray<FString> Lines25g;
+	// ---- the list of 2026-12-11, PR 7 (RDList27g.cpp, rd.HotelLocks27): Heaven's hotel's guest rooms locked for her
+	/** a guest room's doorway with the town's own leaf (the ground floor, where its plan's edge took one): its door in Doors, its key */
+	struct FHotelTownLock27 { int32 Bld = -1, K = 0, Door = -1; FString Key, Label; FVector Mid = FVector::ZeroVector, In = FVector::ZeroVector; };
+	TArray<FHotelTownLock27> HotelTownLocks27;
+	/** a guest room's lock as found for her: a leaf of Doors25g's (Door25) or a town door (TownLock: its index in HotelTownLocks27) */
+	struct FHotelLockAt27 { int32 Door25 = -1, TownLock = -1; FString Key, Label; FVector Mid = FVector::ZeroVector, In = FVector::ZeroVector, Along = FVector::ZeroVector; bool bShut = true; };
+	/** "<town>|<section seed>|<building>|<storey>|<room's name>" */
+	FString HotelLockKey27(int32 BI, int32 K, const FString& Label) const;
+	/** a guest room's doorway noted as HotelDoors25 lays it (its leaf made in play, or the town's door) */
+	void NoteHotelLock27(int32 BI, int32 K, const FString& Label, int32 Door25, int32 TownDoor, const FVector& Mid, const FVector& In);
+	/** 0 locked, 1 opened (picked, or by magic), 2 broken (left open): kept by the game instance for the session; with rd.HotelLocks27 0 none
+	 *  is locked (1) */
+	uint8 HotelLockState27(const FString& Key) const;
+	/** the guest room's lock nearest P within Reach at her height, on its hallway's side (false: none) */
+	bool HotelLockNear27(const FVector& P, float Reach, FHotelLockAt27& Out) const;
+	bool HotelLockByKey27(const FString& Key, FHotelLockAt27& Out) const;
+	/** its door opened for her (the town's door turned; a leaf held open by the rule) */
+	void OpenHotelLock27(const FHotelLockAt27& L, const FVector& From);
+	/** tests: "lock27|..." each guest room's lock */
+	void HotelLines27(TArray<FString>& Out) const;
 private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();
