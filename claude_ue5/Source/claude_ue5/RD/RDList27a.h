@@ -15,6 +15,9 @@
 FString RDQuality27Line();
 /** rd.Quality27 as it stands (0, 1 or 2) */
 int32 RDQuality27Mode();
+/** a save (or apply) of the game's user settings made with the player's own levels: the groups the rule holds lowered put back (and the
+ *  settings' ScalabilityQuality given them) for the call, lowered again after it, so the saved file never holds the rule's High */
+void RDQuality27AroundSave(class UGameUserSettings* Gs, TFunctionRef<void()> Do);
 
 UCLASS()
 class CLAUDE_UE5_API URDQuality27Lib : public UBlueprintFunctionLibrary

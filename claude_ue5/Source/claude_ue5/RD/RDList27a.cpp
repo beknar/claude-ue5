@@ -30,6 +30,7 @@
 #include "Misc/DelayedAutoRegister.h"
 #include "Misc/Parse.h"
 #include "Scalability.h"
+#include "GameFramework/GameUserSettings.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList27a, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDQuality27(TEXT("rd.Quality27"), 1,
@@ -290,6 +291,39 @@ FString RDQuality27Line()
 	const FRDQ27& S = GRDQ27;
 	const Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 	return FString::Printf(TEXT("%d|%d|%s|%d|%d|%d"), RDQuality27Mode(), S.bActive ? 1 : 0, *S.Why.Replace(TEXT("|"), TEXT("/")), Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.ShadowQuality);
+}
+
+void RDQuality27AroundSave(UGameUserSettings* Gs, TFunctionRef<void()> Do)
+{
+	FRDQ27& S = GRDQ27;
+	// (the groups the rule lowered and that still read as it set them: the player's own levels for the call)
+	bool bOurs[RDQ27Groups] = { false, false, false };
+	bool bAny = false;
+	Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
+	for (int32 I = 0; I < RDQ27Groups; ++I)
+	{
+		int32& L = RDQ27Field(Q, I);
+		if (S.Saved[I] >= 0 && L == RDQ27High) { L = S.Saved[I]; bOurs[I] = bAny = true; }
+	}
+	if (!bAny) { Do(); return; }
+	RDQ27Apply(Q);
+	// (ApplySettings sets the groups from the settings' own levels: those are the player's too)
+	if (Gs)
+		for (int32 I = 0; I < RDQ27Groups; ++I)
+			if (bOurs[I]) { int32& M = RDQ27Field(Gs->ScalabilityQuality, I); if (M == RDQ27High) M = S.Saved[I]; }
+	Do();
+	// (lowered again: only a group the call left at the player's level)
+	Scalability::FQualityLevels After = Scalability::GetQualityLevels();
+	bool bLower = false;
+	for (int32 I = 0; I < RDQ27Groups; ++I)
+	{
+		if (!bOurs[I]) continue;
+		int32& L = RDQ27Field(After, I);
+		if (L == S.Saved[I]) { L = RDQ27High; bLower = true; }
+		else S.Saved[I] = -1;          // (the call changed it: the player's choice now, not the rule's to put back)
+	}
+	if (bLower) RDQ27Apply(After);
+	UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 the user settings saved with the player's own levels (gi refl shadow %s), held at %s again"), *RDQ27Text(Q), *RDQ27Text(Scalability::GetQualityLevels()));
 }
 
 static FDelayedAutoRegisterHelper GRDQ27Register(EDelayedRegisterRunPhase::EndOfEngineInit, []()
