@@ -24,13 +24,21 @@
 #   (default 5), -Trace an Unreal Insights trace of each place's measure (cpu,gpu,frame,task,bookmark) into <Out>\perf25_traces\<label>_<res>
 #   (a Development package; with no -Only the three squares at noon: Brokenspire, Heaven, Graymourne). A label is refused only when it is
 #   the reference's own ("BEFORE LIST16 changes", whose places every later run replays).
+# The list of 2026-12-11 (docs/improvements27.txt, PR 1: RD/RDList27a.cpp): -Quality27 <0|1|2> runs the game with rd.Quality27 at that value
+#   (-RDQuality27: 0 the light at the player's groups, 1 Global Illumination, Reflections and Shadows lowered from Epic to High in the cities
+#   and the worst biomes, 2 everywhere); the run's perf25|run line says quality27=<n> and each place's q27| line the groups it was measured
+#   at. Two runs of one package with -PlacesFrom one places file and labels ending "q27off" / "q27on" (their files ..._q27off_<WxH>.txt,
+#   ..._q27on_<WxH>.txt), -NoDoc, then perf_doc.py <performance.md> "List 27: Lumen and shadows at High" <the four files>.
+#   Each change of the groups measured since the place before is a q27change| line after the place's q27| line ("q27change|<kind>|<name>|
+#   <hour>|<n>|<t>|<down/up>|<why [groups]>|<from>|<to>|<set ms>|<cover>|<before max ms>|<before mean>|<after max ms>|<after mean>|
+#   <after frames>|<done>|<step>"): the package's own hitch, printed below as each change's longest frame after it less the mean before it.
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
       [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
-      [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace)
+      [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $refTag = "BEFORE_LIST16_changes"
-if (($Structures -or $PlacesFrom -or $WildsOnly -or $Hide -or $Only -or $Trace) -and ($Label -replace '[^A-Za-z0-9]+', '_') -eq $refTag) { "-Structures, -PlacesFrom, -WildsOnly, -Hide, -Only and -Trace need a -Label of their own (the reference's label replaces the reference the later runs replay)"; exit 1 }
+if (($Structures -or $PlacesFrom -or $WildsOnly -or $Hide -or $Only -or $Trace -or $Quality27 -ge 0) -and ($Label -replace '[^A-Za-z0-9]+', '_') -eq $refTag) { "-Structures, -PlacesFrom, -WildsOnly, -Hide, -Only, -Trace and -Quality27 need a -Label of their own (the reference's label replaces the reference the later runs replay)"; exit 1 }
 # (the package's build: a Shipping one has a claude_ue5-Win64-Shipping.exe; the GPU's passes and the trace need a Development one)
 $shipping = Test-Path (Join-Path $Out "Windows\claude_ue5\Binaries\Win64\claude_ue5-Win64-Shipping.exe")
 "package at $Out : $(if ($shipping) { 'Shipping (no GPU passes, no trace)' } else { 'not Shipping (Development or Test)' })"
@@ -94,6 +102,8 @@ try {
         $mode = if ($Structures) { @("-RDStructures=$Structures") } else { @() }
         if ($Upscaler -ge 0) { $mode = @($mode) + @("-RDUpscaler=$Upscaler") }
         if ($Crowd -ge 0) { $mode = @($mode) + @("-RDCrowd=$Crowd") }
+        # (the list of 2026-12-11, PR 1: the light lowered where it costs most, or not)
+        if ($Quality27 -ge 0) { $mode = @($mode) + @("-RDQuality27=$Quality27") }
         # (the list of 2026-12-07, PR 1: who is drawn, which places, the profile's switches, the trace's folder)
         if ($Hide) { $mode = @($mode) + @("-RDHide25=$($Hide -replace '\s', '')") }
         if ($Only) { $mode = @($mode) + @("-RDPerfOnly=$($Only -replace '\s', '')") }
@@ -132,6 +142,16 @@ try {
             # (the pictures stay out of the repository: kept beside the package)
             $pk = Join-Path $Out "perf16_shots\$($tag)_$r"; if (Test-Path $shots) { New-Item -ItemType Directory -Force $pk | Out-Null; Copy-Item "$shots\*" $pk -Force; "    pictures: $pk" }
             # (the list of 2026-12-07, PR 1: the profile's lines counted; the traces kept beside the package, out of the repository)
+            if ($Quality27 -ge 0) {
+                $q = @($lines | Where-Object { $_ -like "q27|*" })
+                "    quality27={0} (-RDQuality27): {1} places' q27 lines, {2} measured with the groups lowered" -f $Quality27, $q.Count, @($q | Where-Object { ($_ -split '\|')[5] -eq '1' }).Count
+                foreach ($c in @($lines | Where-Object { $_ -like "q27change|*" })) {
+                    $f = $c -split '\|'
+                    if ($f.Count -lt 19) { continue }
+                    "      change {0} at {1} ({2} {3}{4}{5}): call {6} ms, frames before max {7} mean {8} ms, after max {9} ms: hitch {10:N1} ms" -f $f[4], $f[2], $f[6], $f[7],
+                        $(if ($f[11] -eq '1') { ', under the cover' } else { '' }), $(if ($f[18] -eq '1') { ', a step' } else { '' }), $f[10], $f[12], $f[13], $f[14], ([double]$f[14] - [double]$f[13])
+                }
+            }
             "    cpu25 lines: {0}, gpu25 lines: {1}, gpu25 pass lines: {2}" -f @($lines | Where-Object { $_ -like "cpu25|*" }).Count, @($lines | Where-Object { $_ -like "gpu25|*" }).Count, @($lines | Where-Object { $_ -match '^gpu25\|[^|]*\|[^|]*\|[^|]*\|(base_nanite|shadows|lumen)\|' }).Count
             if ($Trace) { "    traces: $traces"; Get-ChildItem $traces -Filter *.utrace -ErrorAction SilentlyContinue | ForEach-Object { "      {0} ({1:N0} MB)" -f $_.Name, ($_.Length / 1MB) } }
         }
