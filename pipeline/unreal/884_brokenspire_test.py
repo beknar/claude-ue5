@@ -24160,7 +24160,10 @@ def step_docks27():
         WAYS = ("door", "pier", "landing", "quay")
         res["bad_unboxed"] = [(b["kind"], b["piece"], b["why"], round(b["h"])) for b in unboxed if b["why"] not in ("low", "flat", "water", "overhead") + WAYS
                               or (b["why"] == "low" and b["h"] > 45.0)][:8]
-        res["bad_boxed"] = [(b["kind"], b["piece"], round(b["h"])) for b in boxed if b["kind"] != "body" and b["h"] <= 45.0][:8]
+        # (a boxed piece taller than her step (its top over the ground, to a tenth of a cm: a27b's 45.3 read 45 rounded), and its box 1 m
+        # over the ground at least (a27b: a 46 cm box was climbed))
+        res["bad_boxed"] = [(b["kind"], b["piece"], round(b["h"], 1), round(b["c"].z + b["e"][2] - b["ground"])) for b in boxed
+                            if (b["kind"] != "body" and b["h"] <= 45.0) or b["c"].z + b["e"][2] - b["ground"] < 99.0][:8]
         # (no box's footprint on a way: measured here on each footprint against the lanes' cores and half widths)
         lanes = [l for l in clutter26_lanes() if 2 <= l["kind"] <= 5]
         on_way = []

@@ -6,7 +6,7 @@
 // debris and rack bits non-solid, and every small piece (buckets, the doors' sacks) with none: a HISM a piece, its collision decided by the
 // first record laid with it. This file gives each of them she would walk into a hidden box over its mesh's bounds (through the piece's
 // Adjust: the instance's own world transform), in play only:
-//  - the bodies always (their box at least 1 m over the ground: lying, they are lower than her step and she would climb a box their height);
+//  - the bodies always; every box reaches at least 1 m over the ground (a lying body, or a sack just over her step: she climbed a box its height);
 //  - every other piece only when it stands more than her step (45 cm) over the ground, on land (half its footprint or more off the harbour's
 //    water; its box cut to the part over land), and not over her head (its bottom 1.8 m or more up: a hung net, a rack's top, a chimney);
 //  - flat things (the wet planks, stains, mud: marks with no piece) and the roofs' chimneys never; the pilings, the quay's face, the ships and
@@ -47,7 +47,7 @@ namespace
 	constexpr float RDDock27Step = 45.f;
 	/** a piece whose bottom is this high over the ground is over her head */
 	constexpr float RDDock27Head = 180.f;
-	/** a body's box reaches at least this high over the ground */
+	/** every box (a body's, or a piece just over her step) reaches at least this high over the ground */
 	constexpr float RDDock27BodyTop = 100.f;
 	/** the footprint's samples, at most this far apart (cm) */
 	constexpr float RDDock27Sample = 25.f;
@@ -271,7 +271,9 @@ int32 ARDSection::ApplyDockSolid27()
 			BLo.Y = FMath::Max(Lo.Y, LandLo.Y - Sy * 0.5f); BHi.Y = FMath::Min(Hi.Y, LandHi.Y + Sy * 0.5f);
 		}
 		BLo.Z = FMath::Max(Lo.Z, Gz - 10.f - O.Z);
-		BHi.Z = FMath::Max(Hi.Z, bBody ? Gz + RDDock27BodyTop - O.Z : Hi.Z);
+		// (every box at least 1 m over the ground: a sack 46 cm high boxed at its own height was climbed (a27b: her step and the floor's
+		// tolerance took her over it))
+		BHi.Z = FMath::Max(Hi.Z, Gz + RDDock27BodyTop - O.Z);
 		if (BHi.Z - BLo.Z < 2.f) BHi.Z = BLo.Z + 2.f;
 		const FVector BC = O + Qy.RotateVector((BLo + BHi) * 0.5f), BE = (BHi - BLo) * 0.5f;
 		// ---- never on a way: every sample of the box's footprint off each way's core by the way's half width
@@ -319,7 +321,7 @@ int32 ARDSection::ApplyDockSolid27()
 		}
 		// (for the tests: the box laid (or where it would be), else the piece's own measured box; its ground and its height over it)
 		const FVector LC = bWould ? BC : Mid0, LE = bWould ? BE : (Hi - Lo) * 0.5f;
-		DockSolid27Lines.Add(FString::Printf(TEXT("dock27|%s|%s|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.1f|%d|%s|%.0f|%.0f"), C.Src, *C.Kind.ToString(), *C.Piece.ToString(),
+		DockSolid27Lines.Add(FString::Printf(TEXT("dock27|%s|%s|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.1f|%d|%s|%.0f|%.1f"), C.Src, *C.Kind.ToString(), *C.Piece.ToString(),
 			LC.X, LC.Y, LC.Z, LE.X, LE.Y, LE.Z, Yaw, bBox ? 1 : 0, *Why, Gz, Top - Gz));
 	}
 	const double Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
