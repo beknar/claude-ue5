@@ -4614,7 +4614,8 @@ def streets19():
         elif q[0] == "namesign": d["namesigns"].append({"at": V(float(q[1]), float(q[2]), 0), "names": q[3:5]})
         elif q[0] == "district": d["districts"].append({"at": V(float(q[1]), float(q[2]), 0), "words": q[3]})
         elif q[0] == "yard": d["yard"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "len": float(q[4]), "wid": float(q[5]), "lot": None})
-        elif q[0] == "car": d["cars"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "lot": q[4] == "1", "len": float(q[5]) if len(q) > 5 else 500.0, "wid": float(q[6]) if len(q) > 6 else 216.0})
+        elif q[0] == "car": d["cars"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "lot": q[4] == "1", "len": float(q[5]) if len(q) > 5 else 500.0, "wid": float(q[6]) if len(q) > 6 else 216.0,
+                                         "piece": q[7] if len(q) > 7 else "", "colour": int(q[8]) if len(q) > 8 else -1})
     return d
 
 
@@ -4981,8 +4982,10 @@ def step_heaven19_parking():
     finally:
         G["pawn"].set_actor_hidden_in_game(False)
     res["shots"] = shots
+    # (the list of 2026-12-11, PR 5: with the grown cars (rd.Drivers27, 976 cars) the bays are three tiles: 880 cm the longest)
+    res["bay_cap_cm"] = 880 if cvar_int27("rd.Drivers27") and any(".D27" in c.get("piece", "") for c in d["cars"]) else 580
     ok = h.get("parked", 0) >= 15 and h.get("lots", 0) >= 1 and res["lot_cars"] > 0 and res["laybys_cars"] > 0 and close == 0 and near == 0 \
-        and res["longest_parked_cm"] <= 580
+        and res["longest_parked_cm"] <= res["bay_cap_cm"]
     step_result("heaven19_parking", bool(ok), **res)
 
 
@@ -24923,3 +24926,345 @@ def step_wear26():
 
 
 STEPS.update({"wear26": step_wear26})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-11, PR 5: Heaven's cars
+def cvar_int27(name):
+    try: return int(unreal.SystemLibrary.get_console_variable_int_value(name))
+    except Exception: return 1
+
+
+def hold27(on):
+    """the town's traffic held still (the world's time dilation) while she, her controller and its camera keep real time (their own dilation
+    against it: a lagged camera would not settle on a picture's view otherwise)"""
+    d = 0.0001 if on else 1.0
+    GS.set_global_time_dilation(G["w"], d)
+    for a in (G["pawn"], G["pc"]):
+        try: a.set_editor_property("custom_time_dilation", 1.0 / d)
+        except Exception: pass
+    try:
+        cm = GS.get_player_camera_manager(G["w"], 0)
+        if cm: cm.set_editor_property("custom_time_dilation", 1.0 / d)
+    except Exception: pass
+
+
+def paints27():
+    """GetCarPaints27: (the head {cars, painted, colours}, every car {parked, piece, colour, at})"""
+    head = {"cars": 0, "painted": 0, "colours": 0}; cars = []
+    for l in G["gen"].get_car_paints27():
+        q = str(l).split("|")
+        if q[0] == "paint": head = {"cars": int(q[1]), "painted": int(q[2]), "colours": int(q[3])}
+        elif q[0] == "car": cars.append({"parked": q[1] == "1", "piece": q[2], "colour": int(q[3]), "at": V(float(q[4]), float(q[5]), 0)})
+    return head, cars
+
+
+def paints27_wait(sec=40.0):
+    """the paints once the traffic is made (it is made from the section's tick once the town is built)"""
+    t0 = time.time(); h, cs = paints27()
+    while time.time() - t0 < sec and not any(not c["parked"] for c in cs):
+        yield from rwait(1.0); h, cs = paints27()
+    return h, cs
+
+
+def step_cars27():
+    """the list of 2026-12-11, PR 5: "the cars in heaven are all the same colour": rd.CarPaint27 0 first (the old rule: no car painted), then 1:
+    every moving and parked car of the three civilian kinds painted one of the palette's twelve colours by its own hash (RDList27e.cpp,
+    976 cars), eight colours or more among them and none over 30 %; the taxi, the police car and the bus unpainted; the paint seen in a
+    picture: the moving cars held still (time dilation) and painted red, then blue, the car's own box on the screen redder in the first
+    than in the second; a street picture of the parked cars"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    try:
+        # ---- the old rule
+        yield from rebuilt24({"rd.CarPaint27": 0})
+        h0, c0 = yield from paints27_wait()
+        res["off"] = {"cars": h0["cars"], "painted": h0["painted"]}
+        # ---- painted
+        S = yield from rebuilt24({"rd.CarPaint27": 1}); g = G["gen"]
+        h1, c1 = yield from paints27_wait()
+        civil = [c for c in c1 if any(c["piece"].startswith(f"Heaven.Car_{k}") for k in (1, 2, 3))]
+        other = [c for c in c1 if c not in civil]
+        by = {}
+        for c in civil:
+            if c["colour"] >= 0: by[c["colour"]] = by.get(c["colour"], 0) + 1
+        n = sum(by.values())
+        names = [str(x) for x in g.get_editor_property("car_palette_names27")]
+        res["on"] = {"cars": h1["cars"], "painted": h1["painted"], "civil": len(civil), "moving": sum(1 for c in c1 if not c["parked"]),
+                     "parked": sum(1 for c in c1 if c["parked"]), "colours": len(by),
+                     "shares": {(names[k] if k < len(names) else str(k)): round(v / max(n, 1), 3) for k, v in sorted(by.items(), key=lambda kv: -kv[1])},
+                     "other_painted": sum(1 for c in other if c["colour"] >= 0), "palette": len(names)}
+        res["max_share"] = max((v / max(n, 1) for v in by.values()), default=1.0)
+        # ---- the paint seen: the moving cars held still, all red then all blue, the nearest painted one pictured from beside it
+        red = names.index("red") if "red" in names else 4
+        blue = names.index("blue") if "blue" in names else 6
+        hold27(True); yield from rwait(0.5)
+        bodies = [b for b in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar")
+                  if b.get_editor_property("static_mesh") and any(("SM_HV_Car_%d" % k) in b.get_editor_property("static_mesh").get_name() for k in (1, 2, 3))]
+        res["bodies"] = len(bodies)
+        pics = {}
+        if bodies:
+            her = G["pawn"].get_actor_location()
+            b = min(bodies, key=lambda b_: dist2(b_.get_world_location(), her))
+            par = b.get_attach_parent(); at = par.get_world_location(); fw = par.get_forward_vector()
+            side = V(-fw.y, fw.x, 0)
+            stand = V(at.x + side.x * 750 + fw.x * 250, at.y + side.y * 750 + fw.y * 250, 0)
+            look_at19(stand, at, -10.0); yield from rwait(1.5)
+            for nm, col in (("red", red), ("blue", blue)):
+                res[f"repainted_{nm}"] = g.repaint_cars27(col); yield from rwait(1.0)
+                pth = yield from shot_file19(f"cars27_{nm}")
+                pr = project24(V(at.x, at.y, at.z + 80))
+                if pth and pr:
+                    bx = (max(0.0, pr[0] - 0.05), max(0.0, pr[1] - 0.05), min(1.0, pr[0] + 0.05), min(1.0, pr[1] + 0.05))
+                    rgb = png_rgb(pth, {"car": bx})["car"]
+                    r_, g_, b_ = rgb[0], rgb[1], rgb[2]
+                    pics[nm] = {"rgb": [round(r_, 1), round(g_, 1), round(b_, 1)], "r_minus_b": round(r_ - b_, 1), "box": [round(x, 3) for x in bx]}
+                else: pics[nm] = {"shot": bool(pth), "on_screen": bool(pr)}
+            g.repaint_cars27(-1)
+        hold27(False)
+        res["pictures"] = pics
+        # ---- a street of parked cars: the parked car with the most others within 20 m, pictured from across the street
+        parked = [c for c in c1 if c["parked"]]
+        if parked:
+            c = max(parked, key=lambda c_: sum(1 for o in parked if dist2(o["at"], c_["at"]) < 2000))
+            d19 = streets19(); sl = min(d19["stoplines"], key=lambda x: dist2(x["at"], c["at"])) if d19["stoplines"] else None
+            w_ = sl["way"] if sl else V(1, 0, 0); across = V(-w_.y, w_.x, 0)
+            if sl and ((sl["at"].x - c["at"].x) * across.x + (sl["at"].y - c["at"].y) * across.y) < 0: across = V(-across.x, -across.y, 0)
+            look_at19(V(c["at"].x + across.x * 800 + w_.x * 900, c["at"].y + across.y * 800 + w_.y * 900, 0), c["at"], -12.0); yield from wait(2.0)
+            res["street_shot"] = bool((yield from shot_file19("cars27_street")))
+        pr_, pb_ = pics.get("red", {}), pics.get("blue", {})
+        conds = {"off_unpainted": res["off"]["painted"] == 0 and res["off"]["cars"] > 0,
+                 "palette": res["on"]["palette"] >= 12,
+                 "cars": len(civil) >= 20,
+                 "all_civil_painted": n == len(civil),
+                 "moving_and_parked": res["on"]["moving"] > 0 and res["on"]["parked"] > 0,
+                 "colours_8": len(by) >= 8,
+                 "max_share_30": res["max_share"] <= 0.30,
+                 "taxi_police_bus_own": res["on"]["other_painted"] == 0,
+                 "repainted": res.get("repainted_red", 0) > 0 and res.get("repainted_blue", 0) > 0,
+                 "red_seen": "r_minus_b" in pr_ and "r_minus_b" in pb_ and pr_["r_minus_b"] - pb_["r_minus_b"] >= 25.0,
+                 "street_shot": res.get("street_shot", False)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: hold27(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.CarPaint27 1")
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("cars27", ok and "error" not in res, **res)
+
+
+def junk27():
+    out = {"sum": None, "junk": []}
+    for l in G["gen"].get_junk27():
+        q = str(l).split("|")
+        if q[0] == "junksum": out["sum"] = {"laid": int(q[1]), "tried": int(q[2]), "pieces": int(q[3])}
+        elif q[0] == "junk": out["junk"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "len": float(q[4]), "wid": float(q[5]), "piece": q[6], "road_cm": float(q[7]), "quarter": int(q[8])})
+    return out
+
+
+def corners27(c, grow=0.0):
+    """a footprint's corners, edges' middles and middle"""
+    f = V(math.cos(math.radians(c["yaw"])), math.sin(math.radians(c["yaw"])), 0); s_ = V(-f.y, f.x, 0)
+    hl, hw = c["len"] / 2 + grow, c["wid"] / 2 + grow
+    return [V(c["at"].x + f.x * a * hl + s_.x * b * hw, c["at"].y + f.y * a * hl + s_.y * b * hw, 0) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+
+
+def inside27(p, c, grow=0.0):
+    f = V(math.cos(math.radians(c["yaw"])), math.sin(math.radians(c["yaw"])), 0)
+    dx, dy = p.x - c["at"].x, p.y - c["at"].y
+    return abs(dx * f.x + dy * f.y) < c["len"] / 2 + grow and abs(-dx * f.y + dy * f.x) < c["wid"] / 2 + grow
+
+
+def seg_dist27(p, a, b):
+    ab = V(b.x - a.x, b.y - a.y, 0); L2 = ab.x * ab.x + ab.y * ab.y
+    t = 0.0 if L2 < 1 else max(0.0, min(1.0, ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / L2))
+    return math.hypot(p.x - (a.x + ab.x * t), p.y - (a.y + ab.y * t))
+
+
+def step_junk27():
+    """the list of 2026-12-11, PR 5: "junked vehicles" in Heaven (RDList27e.cpp, 976 junk): rd.Junk27 0 first (none laid), then 1: a few a
+    quarter of the town, of several pieces; each one's footprint (its length and width turned by its yaw) clear of every lane's line by 2.5 m,
+    of every parked car's and yard thing's footprint, of the streets and bays by a tile (the town's own measure), off every door's front; its
+    instances drawn and colliding (a trace down onto it meets its own component; she walked at one stops at its side); pictures of two"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    try:
+        yield from rebuilt24({"rd.Junk27": 0})
+        j0 = junk27(); res["off"] = j0["sum"] or {"laid": 0}
+        S = yield from rebuilt24({"rd.Junk27": 1}); g = G["gen"]
+        J = junk27(); js = J["junk"]; res["sum"] = J["sum"]
+        res["junk"] = [{"at": (round(j["at"].x), round(j["at"].y)), "piece": j["piece"], "len": j["len"], "wid": j["wid"], "road_cm": j["road_cm"], "q": j["quarter"]} for j in js]
+        res["quarters"] = sorted(set(j["quarter"] for j in js)); res["pieces_used"] = sorted(set(j["piece"] for j in js))
+        # ---- against the lanes, the parked cars and the yard things, the doors
+        T = traffic23(); d19 = streets19()
+        res["lanes"] = len(T["lanes"])
+        near_lane = []
+        for j in js:
+            dmin = min((seg_dist27(p, ln["a"], ln["b"]) for p in corners27(j) for ln in T["lanes"]), default=1e9)
+            if dmin < 250: near_lane.append({"piece": j["piece"], "at": (round(j["at"].x), round(j["at"].y)), "cm": round(dmin)})
+        res["near_lane"] = near_lane
+        over = []
+        for j in js:
+            for c in d19["cars"] + d19["yard"]:
+                if dist2(j["at"], c["at"]) < 1200 and (any(inside27(p, c, 10) for p in corners27(j)) or any(inside27(p, j, 10) for p in corners27(c))):
+                    over.append({"piece": j["piece"], "with": c.get("piece") or "yard"})
+        res["over_parked"] = over
+        doors = [door_front(b, 150.0) for b in blds()]
+        res["at_doors"] = [j["piece"] for j in js if any(inside27(dr, j, 300) for dr in doors)]
+        res["road_tile_close"] = [j["piece"] for j in js if j["road_cm"] < 100]
+        # ---- drawn and colliding
+        meshes = {}
+        pcs = g.get_editor_property("pieces")
+        for j in js:
+            p = pcs.get(unreal.Name(j["piece"]))
+            if p and p.mesh: meshes[p.mesh.get_path_name()] = j["piece"]
+        inst = 0; col_ok = True
+        for c in isms(S):
+            m = c.get_editor_property("static_mesh")
+            if m and m.get_path_name() in meshes:
+                inst += c.get_instance_count()
+                if c.get_collision_enabled() == unreal.CollisionEnabled.NO_COLLISION: col_ok = False
+        res["instances"] = inst; res["colliding"] = col_ok
+        hits = 0
+        for j in js:
+            h = unreal.SystemLibrary.line_trace_single(G["w"], V(j["at"].x, j["at"].y, 600), V(j["at"].x, j["at"].y, -200),
+                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            t = h.to_tuple() if h else None
+            comp = None
+            if t and t[0]:
+                comp = next((x for x in t if isinstance(x, unreal.PrimitiveComponent)), None)
+            if comp and isinstance(comp, unreal.InstancedStaticMeshComponent) and comp.get_editor_property("static_mesh") and comp.get_editor_property("static_mesh").get_path_name() in meshes: hits += 1
+        res["traced_onto"] = hits
+        # ---- walked at: from 4 m out across its side, pushed at its middle for 3 s (every frame)
+        walked = None; shots = []
+        if js:
+            j = js[0]
+            f = V(math.cos(math.radians(j["yaw"])), math.sin(math.radians(j["yaw"])), 0); sd = V(-f.y, f.x, 0)
+            st = V(j["at"].x + sd.x * (j["wid"] / 2 + 400), j["at"].y + sd.y * (j["wid"] / 2 + 400), 0)
+            put(st, yaw=math.degrees(math.atan2(-sd.y, -sd.x)), z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+            t0 = time.time()
+            while time.time() - t0 < 3.0:
+                G["pawn"].add_movement_input(V(-sd.x, -sd.y, 0), 1.0, False); yield
+            q = G["pawn"].get_actor_location()
+            off = abs((q.x - j["at"].x) * sd.x + (q.y - j["at"].y) * sd.y)
+            walked = {"stopped_cm_from_middle": round(off), "half_width": round(j["wid"] / 2)}
+            for i, j in enumerate(js[:2]):
+                f = V(math.cos(math.radians(j["yaw"])), math.sin(math.radians(j["yaw"])), 0); sd = V(-f.y, f.x, 0)
+                look_at19(V(j["at"].x + sd.x * 650 + f.x * 300, j["at"].y + sd.y * 650 + f.y * 300, 0), j["at"], -14.0); yield from wait(2.0)
+                shots.append(bool((yield from shot_file19(f"junk27_{i}"))))
+        res["walked"] = walked; res["shots"] = shots
+        pq = g.get_editor_property("junk_per_quarter27")
+        conds = {"off_none": res["off"].get("laid", 0) == 0,
+                 "laid": len(js) >= 4,
+                 "quarters": len(res["quarters"]) >= 3,
+                 "per_quarter": all(sum(1 for j in js if j["quarter"] == q_) <= pq for q_ in res["quarters"]),
+                 "pieces": len(res["pieces_used"]) >= 2,
+                 "clear_of_lanes": not near_lane,
+                 "clear_of_parked": not over,
+                 "clear_of_doors": not res["at_doors"],
+                 "tile_from_roads": not res["road_tile_close"],
+                 "instances": inst == len(js),
+                 "colliding": col_ok and hits >= max(1, len(js) // 2),
+                 "walked_stopped": walked is not None and walked["stopped_cm_from_middle"] >= walked["half_width"],
+                 "shots": len(shots) >= 1 and all(shots)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Junk27 1")
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("junk27", ok and "error" not in res, **res)
+
+
+def drivers27():
+    out = {"drivers": [], "folk": {}}
+    for l in G["gen"].get_drivers27():
+        q = str(l).split("|")
+        if q[0] == "driver":
+            out["drivers"].append({"car": int(q[1]), "kind": q[2], "scale": float(q[3]), "def_scale": float(q[4]), "mesh": q[5], "head": float(q[6]),
+                                   "roof": float(q[7]), "recline": float(q[8]), "bus": q[9] == "1"})
+        elif q[0] == "folk": out["folk"].setdefault(q[1], []).append(float(q[2]))
+    return out
+
+
+def step_drivers27():
+    """the list of 2026-12-11, PR 5: "the drivers are shrunk to fit their cars": rd.Drivers27 0 first (list 21's cars, its drivers' sizes
+    read), then 1 (976 cars' grown cars, RDList27e.cpp): every car's driver's head bone 8 cm or more under its kind's roof as grown (the
+    roof measured on the car's own triangles), each driver 0.92 of its own size or more and against the walking people of its own body
+    0.92 or more, larger than with the switch off; the grown cars parked in the three-tile bays (none longer than 880 cm, none on
+    another); the moving cars' lengths; pictures of two cars from beside"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    try:
+        yield from rebuilt24({"rd.Drivers27": 0})
+        yield from paints27_wait()
+        D0 = drivers27(); d0 = [d for d in D0["drivers"] if not d["bus"]]
+        res["off"] = {"drivers": len(d0), "grown": sum(1 for d in d0 if d["kind"].endswith(".D27")),
+                      "body_mean": round(sum(d["scale"] / max(d["def_scale"], 1e-3) for d in d0) / max(len(d0), 1), 3)}
+        S = yield from rebuilt24({"rd.Drivers27": 1}); g = G["gen"]
+        yield from paints27_wait(); yield from wait(2.0)
+        D = drivers27(); ds = [d for d in D["drivers"] if not d["bus"]]
+        res["drivers"] = len(ds); res["grown"] = sum(1 for d in ds if d["kind"].endswith(".D27"))
+        for d in ds: d["body"] = d["scale"] / max(d["def_scale"], 1e-3)
+        res["body_mean"] = round(sum(d["body"] for d in ds) / max(len(ds), 1), 3); res["body_min"] = round(min((d["body"] for d in ds), default=0), 3)
+        res["heads_out"] = [{"car": d["car"], "kind": d["kind"], "head": d["head"], "roof": d["roof"]} for d in ds if d["roof"] <= 0 or d["head"] + 8.0 > d["roof"]][:8]
+        # (against the walking people of the same body)
+        vs = []
+        for d in ds:
+            fs = D["folk"].get(d["mesh"])
+            if fs: vs.append(d["scale"] / (sum(fs) / len(fs)))
+        res["vs_folk"] = {"n": len(vs), "min": round(min(vs), 3) if vs else None, "mean": round(sum(vs) / len(vs), 3) if vs else None}
+        res["reclined"] = sum(1 for d in ds if d["recline"] > 0)
+        T = traffic23(); res["longest_moving_cm"] = max((c["len"] for c in T["cars"] if not c["bus"]), default=0)
+        d19 = streets19(); pk = d19["cars"]
+        res["parked"] = len(pk); res["parked_grown"] = sum(1 for c in pk if c["piece"].endswith(".D27")); res["longest_parked_cm"] = max((c["len"] for c in pk), default=0)
+        close = 0
+        for i, a in enumerate(pk):
+            for b in pk[i + 1:]:
+                if dist2(a["at"], b["at"]) < 1000 and (any(inside27(p, b, 5) for p in corners27(a)) or any(inside27(p, a, 5) for p in corners27(b))): close += 1
+        res["parked_overlapping"] = close
+        res["lots"] = sum(1 for c in pk if c["lot"])
+        # ---- pictures of two moving cars held still
+        shots = []
+        hold27(True); yield from rwait(0.5)
+        bodies = [b for b in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar") if b.get_editor_property("static_mesh") and "Car_6" not in b.get_editor_property("static_mesh").get_name()]
+        her = G["pawn"].get_actor_location()
+        for i, b in enumerate(sorted(bodies, key=lambda b_: dist2(b_.get_world_location(), her))[:2]):
+            par = b.get_attach_parent(); at = par.get_world_location(); fw = par.get_forward_vector(); sd = V(-fw.y, fw.x, 0)
+            look_at19(V(at.x - sd.x * 480 + fw.x * 120, at.y - sd.y * 480 + fw.y * 120, 0), at, -6.0); yield from rwait(1.5)
+            shots.append(bool((yield from shot_file19(f"drivers27_{i}"))))
+        hold27(False)
+        res["shots"] = shots
+        conds = {"off_list21": res["off"]["grown"] == 0 and res["off"]["drivers"] > 0,
+                 "drivers": len(ds) >= 10,
+                 "grown": res["grown"] >= 0.9 * len(ds),
+                 "heads_in": not res["heads_out"],
+                 "body_092": res["body_min"] >= 0.915,
+                 "bigger_than_before": res["body_mean"] > res["off"]["body_mean"],
+                 "vs_folk": res["vs_folk"]["n"] > 0 and res["vs_folk"]["min"] >= 0.915,
+                 "moving_fit_bays": res["longest_moving_cm"] <= 880,
+                 "parked_grown": res["parked_grown"] > 0 and res["longest_parked_cm"] <= 880,
+                 "parked_apart": close == 0,
+                 "shots": len(shots) == 2 and all(shots)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: hold27(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Drivers27 1")
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("drivers27", ok and "error" not in res, **res)
+
+
+STEPS.update({"cars27": step_cars27, "junk27": step_junk27, "drivers27": step_drivers27})
