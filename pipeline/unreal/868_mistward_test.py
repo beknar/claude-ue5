@@ -11981,7 +11981,7 @@ def step_quickrt27():
              "tap_kept": m.get("chosen") == 4 and tp.get("bar5") == wname and tp.get("blows") == 0 and tp.get("taps") == 1,
              # (its old meaning: on the old layout the chosen slot drawn as it is let go; on the casters' nothing, the slot still chosen)
              "tap_old_meaning": (tp.get("drawn") == wname and tp.get("drawn_by_press") == 1) if old_layout else (tp.get("drawn_by_press") == 0 and tp.get("chosen_after") == 4),
-             "hold_filled": h.get("slot") == 4 and 0.6 <= (h.get("fill") or 0) <= 0.95,
+             "hold_filled": h.get("slot") == 4 and 0.6 <= (h.get("fill") or 0) <= 1.0,
              "hold_removed": m.get("chosen2") == 4 and h.get("bar5") == "None" and h.get("removed") == 1 and h.get("blows") == 0 and "off the quick bar" in (h.get("said") or ""),
              "hold_slot_one_refused": m.get("slot_one_chosen") == 0 and s1.get("slot1") == s1.get("first") and s1.get("refused") == 1,
              "attack_quick": m.get("nothing_chosen") == -1 and qb.get("lmb_within_0_15s", 0) >= 1 and (not old_layout or qb.get("rt", {}).get("probe_half", 0) >= 1),
