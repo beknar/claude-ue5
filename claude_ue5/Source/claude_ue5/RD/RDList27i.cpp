@@ -25,8 +25,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList27i, Log, All);
 
 namespace
 {
-	TAutoConsoleVariable<int32> CVarRDThatchFar27(TEXT("rd.ThatchFar27"), 0,
-		TEXT("The thatched town buildings' lights seen from far away: as before (0); casting their shadows as far as they are drawn (1); held inside, drawn only within rd.ThatchHeldM27 of the camera unless it is in the building (2)"));
+	TAutoConsoleVariable<int32> CVarRDThatchFar27(TEXT("rd.ThatchFar27"), 1,
+		TEXT("The thatched town buildings' lights seen from far away: as before (0); casting their shadows as far as they are drawn (1, the default: round a27e showed it cutting the leak at 20 to 40 m, and the cheaper of the two); held inside, drawn only within rd.ThatchHeldM27 of the camera unless it is in the building (2)"));
 	TAutoConsoleVariable<float> CVarRDThatchHeldM27(TEXT("rd.ThatchHeldM27"), 1800.f,
 		TEXT("rd.ThatchFar27 2: how far (cm) from the camera a thatched building's own light is drawn (fading over its last 300 cm)"));
 	const FName RDL27iTag(TEXT("RDThatchFar27"));
