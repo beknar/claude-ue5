@@ -14,7 +14,7 @@
           8 cm), then the body leant back about its hip (up to 15 degrees), and only then the body made smaller, never under 0.92. Their
           seat (CarSeatZ21), body (CarBodyScale21), recline (CarRecline27, CarHip27) and the roof over the seat as grown (CarRoof27, for
           the list 21 kinds too) into the generator. The town lays them with rd.Drivers27 (1) in three-tile bays.
-        The measures into SourceArt/list27/cars27.json's "measured". Run after 908 (which deletes every Heaven piece) and 954 heaven
+        The measures into SourceArt/list27/cars27_measured.json (cars27.json is laid out by hand and only read). Run after 908 (which deletes every Heaven piece) and 954 heaven
         (cars21.json's measures); then 869.
     976_improvements27.py junk   PR 5 (junked vehicles) on brokenspire: the wrecks the project has (the vehicle gallery's four "wreck"s:
         MERIDIAN's SM_Car_24a and SM_Wagon_01a, Volstok's hatchback and sedan; and Vehicles/VOL15_JunkCars' and MERIDIAN
@@ -34,6 +34,7 @@ eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 MAP = "/Game/RandomDungeon/Maps/brokenspire"
 SA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt"))
 JSON27 = os.path.join(SA, "list27", "cars27.json")
+JSON27M = os.path.join(SA, "list27", "cars27_measured.json")
 JSON21 = os.path.join(SA, "heaven", "cars21.json")
 PAINT_DIR = "/Game/RandomDungeon/Heaven/Cars27"
 REPORT = []
@@ -44,7 +45,11 @@ def jload(p):
 
 
 def jsave(d):
-    with open(JSON27, "w", encoding="utf-8", newline="\n") as f: json.dump(d, f, indent=1); f.write("\n")
+    # (the measures only, into cars27_measured.json: cars27.json is laid out by hand, one palette entry a line, and json.dump rewrote it)
+    m = {}
+    if os.path.exists(JSON27M): m = jload(JSON27M)
+    m.update(d.get("measured", {}))
+    with open(JSON27M, "w", encoding="utf-8", newline="\n") as f: json.dump(m, f, indent=1); f.write("\n")
 
 
 def gen():

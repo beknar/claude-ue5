@@ -1,0 +1,504 @@
+{
+ "cars": {
+  "paint": {
+   "Heaven.Car_1": {
+    "slots": [
+     0
+    ],
+    "all": [
+     "MI_MM00588-Body",
+     "MI_MM00588-Interior",
+     "MI_MM00627-Seat_01",
+     "MI_MM00627-Accessories_01",
+     "MI_Vehicle_Trans_Glass",
+     "MI_MM00626-Tire_01"
+    ],
+    "slot0": {
+     "material": "/Game/Vehicles_Vol1/Materials/Instances/Vehicles/MM00588/MI_MM00588-Body",
+     "parents": [
+      "MI_MM00588-Body",
+      "M_ScansMatter_Master_Car_Body"
+     ],
+     "switches": [
+      "WS Dust",
+      "Use Detail Normal",
+      "Base Color Texture Input",
+      "Metallic Texture Input",
+      "Roughness Texture Input",
+      "Use Emissive",
+      "Use AO",
+      "Emissive Texture",
+      "Base Color Alpha Texture Input",
+      "Use Normal",
+      "Use Color Mask",
+      "Seperate_Emissive_Texture",
+      "Roughness Grunge_Breakup",
+      "Multiply_Breakup",
+      "Has_Grunge_Overlay_01",
+      "Color From Array",
+      "Paint_Glitter"
+     ],
+     "scalars": [
+      "Roughness Multiplier",
+      "Metallic Constant",
+      "Roughness Constant",
+      "Normal Strength",
+      "Detail Normal Strength",
+      "Texture Tiling",
+      "Detail Texture Tiling",
+      "Dust_Roughness",
+      "Dust Texture Tiling",
+      "Dust Texture Contrast",
+      "Dust Falloff",
+      "AO Strength Offset",
+      "Alpha Constant",
+      "Dust Opacity",
+      "Emissive_Intencity",
+      "Roughness_Grunge_01_Amount",
+      "R_01_Grunge_Power",
+      "R_02_Grunge_Power",
+      "Roughness_Grunge_02_Amount",
+      "R_Overall_Grunge_Power",
+      "Roughness_Grunge_Tilling",
+      "Overlay_Grunge_01_Tilling",
+      "Grunge_Overlay_01_Mask_Strength",
+      "Glitter_Strength",
+      "Color_Mask_Strength"
+     ],
+     "vectors": [
+      "Base Color Constant",
+      "Emissive Constant",
+      "Dust Color",
+      "Grunge_Overaly_Color",
+      "CustomColor",
+      "Base Color Multiplier"
+     ],
+     "textures": [
+      "Base Color Texture",
+      "Normal Texture",
+      "Detail Normal Texture",
+      "ORMA(AO,Rough,Mat,Emis)",
+      "Color_Mask",
+      "Unique_Emissive_Texture",
+      "Roughness_Grunge_01",
+      "Roughness_Grunge_02",
+      "Overlay_Grunge_01"
+     ],
+     "switches_before": {
+      "WS Dust": false,
+      "Use Detail Normal": false,
+      "Base Color Texture Input": true,
+      "Metallic Texture Input": true,
+      "Roughness Texture Input": true,
+      "Use Emissive": false,
+      "Use AO": true,
+      "Emissive Texture": false,
+      "Base Color Alpha Texture Input": true,
+      "Use Normal": true,
+      "Use Color Mask": true,
+      "Seperate_Emissive_Texture": false,
+      "Roughness Grunge_Breakup": false,
+      "Multiply_Breakup": true,
+      "Has_Grunge_Overlay_01": false,
+      "Color From Array": true,
+      "Paint_Glitter": true
+     },
+     "switches_after": {
+      "WS Dust": false,
+      "Use Detail Normal": false,
+      "Base Color Texture Input": true,
+      "Metallic Texture Input": true,
+      "Roughness Texture Input": true,
+      "Use Emissive": false,
+      "Use AO": true,
+      "Emissive Texture": false,
+      "Base Color Alpha Texture Input": true,
+      "Use Normal": true,
+      "Use Color Mask": true,
+      "Seperate_Emissive_Texture": false,
+      "Roughness Grunge_Breakup": false,
+      "Multiply_Breakup": true,
+      "Has_Grunge_Overlay_01": false,
+      "Color From Array": false,
+      "Paint_Glitter": true
+     },
+     "custom_color_before": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "base_color_constant": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "param": "CustomColor",
+     "made": "/Game/RandomDungeon/Heaven/Cars27/MI_Car27_1_0"
+    }
+   },
+   "Heaven.Car_2": {
+    "slots": [
+     0
+    ],
+    "all": [
+     "MI_MM00582-Body",
+     "MI_MM00582-Interior",
+     "MI_MM00627-Seat_02",
+     "MI_MM00627-Accessories_02",
+     "MI_MM00626-Tire_01",
+     "MI_Vehicle_Trans_Glass"
+    ],
+    "slot0": {
+     "material": "/Game/Vehicles_Vol1/Materials/Instances/Vehicles/MM00582/MI_MM00582-Body",
+     "parents": [
+      "MI_MM00582-Body",
+      "M_ScansMatter_Master_Car_Body"
+     ],
+     "switches": [
+      "WS Dust",
+      "Use Detail Normal",
+      "Base Color Texture Input",
+      "Metallic Texture Input",
+      "Roughness Texture Input",
+      "Use Emissive",
+      "Use AO",
+      "Emissive Texture",
+      "Base Color Alpha Texture Input",
+      "Use Normal",
+      "Use Color Mask",
+      "Seperate_Emissive_Texture",
+      "Roughness Grunge_Breakup",
+      "Multiply_Breakup",
+      "Has_Grunge_Overlay_01",
+      "Color From Array",
+      "Paint_Glitter"
+     ],
+     "scalars": [
+      "Roughness Multiplier",
+      "Metallic Constant",
+      "Roughness Constant",
+      "Normal Strength",
+      "Detail Normal Strength",
+      "Texture Tiling",
+      "Detail Texture Tiling",
+      "Dust_Roughness",
+      "Dust Texture Tiling",
+      "Dust Texture Contrast",
+      "Dust Falloff",
+      "AO Strength Offset",
+      "Alpha Constant",
+      "Dust Opacity",
+      "Emissive_Intencity",
+      "Roughness_Grunge_01_Amount",
+      "R_01_Grunge_Power",
+      "R_02_Grunge_Power",
+      "Roughness_Grunge_02_Amount",
+      "R_Overall_Grunge_Power",
+      "Roughness_Grunge_Tilling",
+      "Overlay_Grunge_01_Tilling",
+      "Grunge_Overlay_01_Mask_Strength",
+      "Glitter_Strength",
+      "Color_Mask_Strength"
+     ],
+     "vectors": [
+      "Base Color Constant",
+      "Emissive Constant",
+      "Dust Color",
+      "Grunge_Overaly_Color",
+      "CustomColor",
+      "Base Color Multiplier"
+     ],
+     "textures": [
+      "Base Color Texture",
+      "Normal Texture",
+      "Detail Normal Texture",
+      "ORMA(AO,Rough,Mat,Emis)",
+      "Color_Mask",
+      "Unique_Emissive_Texture",
+      "Roughness_Grunge_01",
+      "Roughness_Grunge_02",
+      "Overlay_Grunge_01"
+     ],
+     "switches_before": {
+      "WS Dust": false,
+      "Use Detail Normal": false,
+      "Base Color Texture Input": true,
+      "Metallic Texture Input": true,
+      "Roughness Texture Input": true,
+      "Use Emissive": false,
+      "Use AO": true,
+      "Emissive Texture": false,
+      "Base Color Alpha Texture Input": true,
+      "Use Normal": true,
+      "Use Color Mask": true,
+      "Seperate_Emissive_Texture": false,
+      "Roughness Grunge_Breakup": false,
+      "Multiply_Breakup": true,
+      "Has_Grunge_Overlay_01": false,
+      "Color From Array": true,
+      "Paint_Glitter": true
+     },
+     "switches_after": {
+      "WS Dust": false,
+      "Use Detail Normal": false,
+      "Base Color Texture Input": true,
+      "Metallic Texture Input": true,
+      "Roughness Texture Input": true,
+      "Use Emissive": false,
+      "Use AO": true,
+      "Emissive Texture": false,
+      "Base Color Alpha Texture Input": true,
+      "Use Normal": true,
+      "Use Color Mask": true,
+      "Seperate_Emissive_Texture": false,
+      "Roughness Grunge_Breakup": false,
+      "Multiply_Breakup": true,
+      "Has_Grunge_Overlay_01": false,
+      "Color From Array": false,
+      "Paint_Glitter": true
+     },
+     "custom_color_before": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "base_color_constant": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "param": "CustomColor",
+     "made": "/Game/RandomDungeon/Heaven/Cars27/MI_Car27_2_0"
+    }
+   },
+   "Heaven.Car_3": {
+    "slots": [
+     1
+    ],
+    "all": [
+     "MI_MM00589-Interior",
+     "MI_MM00589-Body",
+     "MI_MM00627-Accessories_02",
+     "MI_GroundFloor_Trans_Glass",
+     "MI_MM00627-Accessories_01",
+     "MI_MM00626-Tire_03",
+     "MI_MM00627-Seat_01"
+    ],
+    "slot1": {
+     "material": "/Game/Vehicles_Vol1/Materials/Instances/Vehicles/MM00589/MI_MM00589-Body",
+     "parents": [
+      "MI_MM00589-Body",
+      "M_ScansMatter_Master_Car_Body"
+     ],
+     "switches": [
+      "WS Dust",
+      "Use Detail Normal",
+      "Base Color Texture Input",
+      "Metallic Texture Input",
+      "Roughness Texture Input",
+      "Use Emissive",
+      "Use AO",
+      "Emissive Texture",
+      "Base Color Alpha Texture Input",
+      "Use Normal",
+      "Use Color Mask",
+      "Seperate_Emissive_Texture",
+      "Roughness Grunge_Breakup",
+      "Multiply_Breakup",
+      "Has_Grunge_Overlay_01",
+      "Color From Array",
+      "Paint_Glitter"
+     ],
+     "scalars": [
+      "Roughness Multiplier",
+      "Metallic Constant",
+      "Roughness Constant",
+      "Normal Strength",
+      "Detail Normal Strength",
+      "Texture Tiling",
+      "Detail Texture Tiling",
+      "Dust_Roughness",
+      "Dust Texture Tiling",
+      "Dust Texture Contrast",
+      "Dust Falloff",
+      "AO Strength Offset",
+      "Alpha Constant",
+      "Dust Opacity",
+      "Emissive_Intencity",
+      "Roughness_Grunge_01_Amount",
+      "R_01_Grunge_Power",
+      "R_02_Grunge_Power",
+      "Roughness_Grunge_02_Amount",
+      "R_Overall_Grunge_Power",
+      "Roughness_Grunge_Tilling",
+      "Overlay_Grunge_01_Tilling",
+      "Grunge_Overlay_01_Mask_Strength",
+      "Glitter_Strength",
+      "Color_Mask_Strength"
+     ],
+     "vectors": [
+      "Base Color Constant",
+      "Emissive Constant",
+      "Dust Color",
+      "Grunge_Overaly_Color",
+      "CustomColor",
+      "Base Color Multiplier"
+     ],
+     "textures": [
+      "Base Color Texture",
+      "Normal Texture",
+      "Detail Normal Texture",
+      "ORMA(AO,Rough,Mat,Emis)",
+      "Color_Mask",
+      "Unique_Emissive_Texture",
+      "Roughness_Grunge_01",
+      "Roughness_Grunge_02",
+      "Overlay_Grunge_01"
+     ],
+     "switches_before": {
+      "WS Dust": false,
+      "Use Detail Normal": false,
+      "Base Color Texture Input": true,
+      "Metallic Texture Input": true,
+      "Roughness Texture Input": true,
+      "Use Emissive": false,
+      "Use AO": true,
+      "Emissive Texture": false,
+      "Base Color Alpha Texture Input": true,
+      "Use Normal": true,
+      "Use Color Mask": true,
+      "Seperate_Emissive_Texture": false,
+      "Roughness Grunge_Breakup": false,
+      "Multiply_Breakup": true,
+      "Has_Grunge_Overlay_01": false,
+      "Color From Array": true,
+      "Paint_Glitter": true
+     },
+     "switches_after": {
+      "WS Dust": false,
+      "Use Detail Normal": false,
+      "Base Color Texture Input": true,
+      "Metallic Texture Input": true,
+      "Roughness Texture Input": true,
+      "Use Emissive": false,
+      "Use AO": true,
+      "Emissive Texture": false,
+      "Base Color Alpha Texture Input": true,
+      "Use Normal": true,
+      "Use Color Mask": true,
+      "Seperate_Emissive_Texture": false,
+      "Roughness Grunge_Breakup": false,
+      "Multiply_Breakup": true,
+      "Has_Grunge_Overlay_01": false,
+      "Color From Array": false,
+      "Paint_Glitter": true
+     },
+     "custom_color_before": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "base_color_constant": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "param": "CustomColor",
+     "made": "/Game/RandomDungeon/Heaven/Cars27/MI_Car27_3_1"
+    }
+   }
+  },
+  "drivers": {
+   "Heaven.Car_1.D27": {
+    "scale": 1.4,
+    "need": 1.57,
+    "length_cm": 685.8,
+    "width_cm": 302.1,
+    "seat_z_cm": 26.3,
+    "seat_drop_cm": 8.0,
+    "recline_deg": 15.0,
+    "body_scale": 0.962,
+    "crown_z_cm": 179.2,
+    "roof_cm": 191.2,
+    "clear_cm": 12.0,
+    "short": false,
+    "list21": {
+     "scale": 1.184,
+     "body_scale": 0.736
+    }
+   },
+   "Heaven.Car_2.D27": {
+    "scale": 1.4,
+    "need": 1.571,
+    "length_cm": 592.3,
+    "width_cm": 300.1,
+    "seat_z_cm": 29.0,
+    "seat_drop_cm": 8.0,
+    "recline_deg": 15.0,
+    "body_scale": 0.961,
+    "crown_z_cm": 181.8,
+    "roof_cm": 193.8,
+    "clear_cm": 12.0,
+    "short": false,
+    "list21": {
+     "scale": 1.25,
+     "body_scale": 0.781
+    }
+   },
+   "Heaven.Car_3.D27": {
+    "scale": 1.4,
+    "need": 1.468,
+    "length_cm": 711.7,
+    "width_cm": 301.9,
+    "seat_z_cm": 23.4,
+    "seat_drop_cm": 8.0,
+    "recline_deg": 2.5,
+    "body_scale": 1.0,
+    "crown_z_cm": 187.2,
+    "roof_cm": 199.2,
+    "clear_cm": 12.0,
+    "short": false,
+    "list21": {
+     "scale": 1.141,
+     "body_scale": 0.762
+    }
+   },
+   "Heaven.Car_4.D27": {
+    "scale": 1.4,
+    "need": 1.57,
+    "length_cm": 685.8,
+    "width_cm": 302.1,
+    "seat_z_cm": 26.3,
+    "seat_drop_cm": 8.0,
+    "recline_deg": 15.0,
+    "body_scale": 0.962,
+    "crown_z_cm": 179.2,
+    "roof_cm": 191.2,
+    "clear_cm": 12.0,
+    "short": false,
+    "list21": {
+     "scale": 1.184,
+     "body_scale": 0.736
+    }
+   },
+   "Heaven.Car_5.D27": {
+    "scale": 1.4,
+    "need": 1.558,
+    "length_cm": 794.5,
+    "width_cm": 291.8,
+    "seat_z_cm": 28.8,
+    "seat_drop_cm": 8.0,
+    "recline_deg": 15.0,
+    "body_scale": 0.97,
+    "crown_z_cm": 183.0,
+    "roof_cm": 195.0,
+    "clear_cm": 12.0,
+    "short": false,
+    "list21": {
+     "scale": 1.25,
+     "body_scale": 0.788
+    }
+   }
+  }
+ }
+}
