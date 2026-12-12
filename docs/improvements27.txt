@@ -1,0 +1,41 @@
+
+Lower these quality settings in all of the cities and in the worst performing areas of the wilderness : lumen global illumination and reflections, and virtual shadow maps from Epic to High.  measure the performance gains and put them in docs/performance.md
+
+in graymourne, some of the clutter need collision layers near the docks.
+
+in graymourne, the dead bodies near the docks need collision layers.
+
+in the inventory menu, there needs to be a more obvious way to take an item off of the quick bar using the game pad.  enable the right trigger to take the item off of the quick bar in either the inventory or when chosen in the main screen by the d-pad.
+
+in heaven, nearly all of the cars are the same color.  retexture the cars to have multiple different colors other than just black.
+
+in heaven, there are no junked cars or vehicles.  scan the fab cache for
+
+inside a dungeon area, like the towers of heaven, the time of day should still be shown underneath the mini map
+
+in the heaven towers, some of the people wandering around do not have collision layers.  they should, but the player should be able to push them out of the way.
+
+in heaven, the noise of the city should fade away on the upper floors of any building, even with the front door open
+
+in the heaven hotel rooms, there should always be a toilet in the bathroom, even if there's no sink.
+
+in heaven, the hotel rooms should not open unless the player breaks them open with the fighter / martial artist or picks the locks with the rogue or a magic user uses magic to open the door.
+
+in the heaven towers, the doors should not open automatically when the player passes by.  they should only open when an NPC walks in /out or when the player opens the door.
+
+in heaven, some of the people driving cars look too small.  the people should be scaled for the cars they're driving in.
+
+the products on display in the pharmacy, grocery store, etc, in heaven need to have textures that make them look like real products instead of just having colors and no text or pictures.
+
+on a loaded save, all of the doors are closed and any already explored Tier 2 rooms are now not visible and need to be re-generated.  already explored rooms, including Tier 2/3/4/5, etc rooms need to be saved and re-loaded as already explored on the big overhead map and on the mini map.
+
+on a loaded save, items that are on a table that had already been taken are respawned - these should not be respawned.
+
+on the load a save screen, every save should state what tier the character is at.
+
+the shimmering for houses build with thatch material and the light shows through, only happens from far away.  upon approaching the house or building, the shimmering stops.  this also only happens at night or when there's no light shining on the house and there is light on the inside.
+
+a player can be trapped inside a house by an NPC.  the player should be able to shove the NPC away from the entrance / doorway.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
