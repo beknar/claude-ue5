@@ -24923,3 +24923,170 @@ def step_wear26():
 
 
 STEPS.update({"wear26": step_wear26})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-11, PR 1: the light lowered
+def q27_read():
+    """the rule's state (RD/RDList27a.cpp: URDQuality27Lib.get_quality27)"""
+    p = str(unreal.RDQuality27Lib.get_quality27()).split("|")
+    k = ["mode", "active", "why", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "since", "biome", "wanted", "cover", "gap"]
+    d = dict(zip(k, p[1:]))
+    for a in ("mode", "active", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "wanted", "cover"):
+        if a in d: d[a] = int(d[a])
+    for a in ("since", "gap"):
+        if a in d: d[a] = float(d[a])
+    return d
+
+
+def q27_light():
+    """the engine's own variables the three groups set (as strings), by name"""
+    p = str(unreal.RDQuality27Lib.get_engine_light27()).split("|")[1:]
+    k = ["gi_downsample", "refl_downsample", "vsm_pages", "vsm_bias_dir", "radiosity_spacing", "mesh_sdfs", "hit_lighting", "fog_grid", "ssr", "vsm_rays_local"]
+    return dict(zip(k, p))
+
+
+def q27_changes():
+    out = []
+    for l in unreal.RDQuality27Lib.get_quality27_changes():
+        p = str(l).split("|")
+        if len(p) < 15: continue
+        out.append({"n": int(p[1]), "t": float(p[2]), "dir": p[3], "why": p[4], "from": p[5], "to": p[6], "set_ms": float(p[7]), "cover": int(p[8]),
+                    "before_max": float(p[9]), "before_mean": float(p[10]), "after_max": float(p[11]), "after_mean": float(p[12]), "after_n": int(p[13]), "done": int(p[14])})
+    return out
+
+
+def q27_until(cond, sec):
+    """until cond(state) or sec real seconds; the state and the seconds waited"""
+    t0 = time.time(); d = q27_read()
+    while time.time() - t0 < sec and not cond(d):
+        yield from rwait(0.25); d = q27_read()
+    return d, round(time.time() - t0, 2)
+
+
+def q27_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def q27_lowered(d): return d.get("active") == 1 and d.get("gi") == 2 and d.get("refl") == 2 and d.get("shadow") == 2
+def q27_epic(d): return d.get("active") == 0 and d.get("gi") == 3 and d.get("refl") == 3 and d.get("shadow") == 3
+
+
+def q27_place(name, rc, stand, yaw):
+    """at a city's stand: the rule lowers the groups (read with the engine's variables, a picture), the switch at 0 puts them back at once
+    (read, the same picture), at 1 again they are lowered again (within the gap)"""
+    put(stand, yaw=yaw); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw))
+    rc["cover_waited"] = yield from cover26_wait(60.0)
+    rc["in_walls"] = G["gen"].is_in_town_walls(G["pawn"].get_actor_location())
+    d, rc["lowered_after_s"] = yield from q27_until(q27_lowered, 15.0)
+    rc["on"] = d; rc["light_on"] = q27_light()
+    yield from rwait(2.0)          # (Lumen's caches settle after the change)
+    rc["shot_on"] = (yield from shot_file19(f"quality27_{name}_on")) is not None
+    q27_cvar("rd.Quality27", 0)
+    d, rc["back_after_s"] = yield from q27_until(q27_epic, 3.0)
+    rc["off"] = d; rc["light_off"] = q27_light()
+    yield from rwait(2.0)
+    rc["shot_off"] = (yield from shot_file19(f"quality27_{name}_off")) is not None
+    q27_cvar("rd.Quality27", 1)
+    d, rc["again_after_s"] = yield from q27_until(q27_lowered, 12.0)
+    rc["again"] = d
+
+
+def step_quality27():
+    """the list of 2026-12-11, PR 1: "lower lumen and shadows from epic to high in the cities" (RD/RDList27a.cpp, rd.Quality27): every group
+    at Epic first (sg.* set if the editor's were lower); in Brokenspire's square and in Heaven's the rule lowers Global Illumination,
+    Reflections and Shadows to High (within its gap) and only those, the engine's own Lumen and shadow variables follow (the screen probes'
+    and reflections' downsampling up, the virtual shadow maps' pages down), rd.Quality27 0 puts them back at once, 1 lowers them again; a
+    picture of each square both ways (judged by eye: what Lumen at High loses); she walks out of Brokenspire's gate 80 m and the groups are
+    put back; every change spaced by the gap unless the switch went off or the cover was up; the frames 2 s before and 3 s after each
+    change (a hitch: the longest frame after it)"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); ok = False
+    gs = unreal.SystemLibrary
+    was = {n: gs.get_console_variable_int_value(n) for n in ("sg.GlobalIlluminationQuality", "sg.ReflectionQuality", "sg.ShadowQuality", "sg.PostProcessQuality", "sg.TextureQuality")}
+    res["groups_before"] = was; forced = []
+    h_was = g.get_town_hour()
+    try:
+        q27_cvar("rd.Quality27", 0); yield from rwait(0.5)
+        for n in ("sg.GlobalIlluminationQuality", "sg.ReflectionQuality", "sg.ShadowQuality"):
+            if was[n] != 3: q27_cvar(n, 3); forced.append(n)
+        res["forced_epic"] = forced
+        unreal.RDQuality27Lib.clear_quality27_changes()
+        q27_cvar("rd.Quality27", 1)
+        others_before = {n: gs.get_console_variable_int_value(n) for n in ("sg.PostProcessQuality", "sg.TextureQuality", "sg.EffectsQuality", "sg.FoliageQuality", "sg.ViewDistanceQuality")}
+        for city in ("Brokenspire", "Heaven"):
+            rc = {}
+            st = str(g.get_wild_town_state()).split("|")
+            if not (len(st) > 3 and st[1] == city and st[2] == "0" and st[3] == "1"):
+                yield from to_town(city)
+            refresh(); g = G["gen"]; quiet(True)
+            g.set_town_hour(12.0)
+            sq = place("square")
+            gate = place("gate")
+            d = V(gate.x - sq.x, gate.y - sq.y, 0) if gate else V(1, 0, 0)
+            yaw = math.degrees(math.atan2(d.y, d.x))
+            yield from q27_place(city, rc, V(sq.x, sq.y, sq.z), yaw)
+            rc["others_after"] = {n: gs.get_console_variable_int_value(n) for n in others_before}
+            if city == "Brokenspire" and gate:
+                # (walked out of the gate: 6 m inside it, then 80 m out along the square's way to it)
+                n_ = math.hypot(d.x, d.y) or 1.0; u = V(d.x / n_, d.y / n_, 0)
+                put(V(gate.x - u.x * 600.0, gate.y - u.y * 600.0, gate.z), yaw=yaw)
+                yield from q27_until(q27_lowered, 8.0)
+                out = V(gate.x + u.x * 8000.0, gate.y + u.y * 8000.0, gate.z)
+                yield from walk_to(out, 45.0, 150.0)
+                at = G["pawn"].get_actor_location()
+                rc["walked_out"] = {"from_gate_m": round(dist2(at, gate) / 100.0, 1), "in_walls": g.is_in_town_walls(at),
+                                    "biome": str(g.get_wild_sample_at(at)).split("|")[2] if g.get_editor_property("wild") else "-"}
+                dd, rc["walked_out"]["back_after_s"] = yield from q27_until(q27_epic, 12.0)
+                rc["walked_out"]["state"] = dd
+                # (back in: lowered again)
+                put(V(sq.x, sq.y, sq.z), yaw=yaw)
+                dd, s_ = yield from q27_until(q27_lowered, 12.0)
+                rc["walked_in"] = {"state": dd, "after_s": s_}
+            res["cities"][city] = rc
+        yield from rwait(3.5)          # (the last change's 3 s after it)
+        ch = q27_changes(); res["changes"] = ch
+        gap = q27_read().get("gap", 5.0)
+        res["gaps"] = [round(b["t"] - a["t"], 2) for a, b in zip(ch, ch[1:]) if b["why"] != "rd.Quality27 0" and not b["cover"]]
+        res["hitch"] = {"worst_after_ms": max([c["after_max"] for c in ch] or [0.0]), "worst_before_ms": max([c["before_max"] for c in ch] or [0.0]),
+                        "worst_set_ms": max([c["set_ms"] for c in ch] or [0.0])}
+        conds = {}
+        for city, rc in res["cities"].items():
+            on, off, again = rc.get("on", {}), rc.get("off", {}), rc.get("again", {})
+            lo, lf = rc.get("light_on", {}), rc.get("light_off", {})
+            def num_(x):
+                try: return float(x)
+                except Exception: return None
+            conds[f"{city}_in_walls"] = rc.get("in_walls") is True
+            conds[f"{city}_lowered"] = q27_lowered(on) and str(on.get("why", "")).startswith("city")
+            conds[f"{city}_saved_epic"] = on.get("saved_gi") == 3 and on.get("saved_refl") == 3 and on.get("saved_shadow") == 3
+            conds[f"{city}_off_back_at_once"] = q27_epic(off) and rc.get("back_after_s", 99) <= 1.5
+            conds[f"{city}_on_again"] = q27_lowered(again)
+            conds[f"{city}_others_untouched"] = rc.get("others_after") == others_before
+            conds[f"{city}_lumen_gi_lower"] = (num_(lo.get("gi_downsample")) or 0) > (num_(lf.get("gi_downsample")) or 0)
+            conds[f"{city}_lumen_refl_lower"] = (num_(lo.get("refl_downsample")) or 0) > (num_(lf.get("refl_downsample")) or 0)
+            conds[f"{city}_vsm_lower"] = (num_(lo.get("vsm_pages")) or 1e9) < (num_(lf.get("vsm_pages")) or 0)
+            conds[f"{city}_shots"] = rc.get("shot_on") and rc.get("shot_off")
+        wo = res["cities"].get("Brokenspire", {}).get("walked_out")
+        conds["walked_out"] = bool(wo) and not wo["in_walls"] and wo["from_gate_m"] >= 40.0
+        conds["walked_out_put_back"] = bool(wo) and q27_epic(wo.get("state", {}))
+        conds["walked_in_lowered"] = q27_lowered(res["cities"].get("Brokenspire", {}).get("walked_in", {}).get("state", {}))
+        conds["gap_kept"] = all(x >= 0.95 * gap for x in res["gaps"])
+        conds["changes_logged"] = len(ch) >= 6 and all(c["done"] for c in ch)
+        conds["no_long_hitch"] = res["hitch"]["worst_after_ms"] <= 1000.0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.Quality27", 0)
+        yield from rwait(0.6)          # (the rule's tick puts back what it lowered before the forced groups are)
+        for n in forced: q27_cvar(n, was[n])
+        q27_cvar("rd.Quality27", 1)
+        try: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("quality27", ok and "error" not in res, **res)
+
+
+STEPS.update({"quality27": step_quality27})

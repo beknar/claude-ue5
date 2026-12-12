@@ -19,6 +19,7 @@
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDList25a.h"
+#include "RD/RDList27a.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -313,6 +314,8 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 			Perf16Game / N, Perf16Draw / N, Perf16Rhi / N, Perf16Gpu / N, N, Her.X / 100.0, Her.Y / 100.0, *Biome, bRun ? FVector::Dist2D(Her, Perf16From) / 100.0 : 0.0);
 		RDPerf16Write(Perf16File, L);
 		if (Pl.Kind == TEXT("home")) RDPerf16Write(Perf16File, PerfHomeLine19(Pl.Name));          // (which home, and whether she stood in its level, isolated)
+		// (the list of 2026-12-11, PR 1: the light's groups as they stood over the measure, and whether rd.Quality27 held them lowered: RDList27a.cpp)
+		RDPerf16Write(Perf16File, FString::Printf(TEXT("q27|%s|%s|%.0f|%s"), *Pl.Kind, *Pl.Name, Pl.Hour, *RDQuality27Line()));
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 %s"), *L);
 		// (the list of 2026-12-07, PR 1: the cpu25 lines now; then, standing (not on a run), ProfileGPU's captures of the GPU's passes, after
 		// the measured frames so they take nothing from them)
