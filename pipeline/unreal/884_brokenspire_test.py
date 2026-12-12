@@ -25029,16 +25029,19 @@ def lock27_now(key):
 
 
 def step_locks27():
-    """the list of 2026-12-11, PR 7: "hotel rooms locked": a guest room's door on an upper storey of Heaven's hotel (a leaf made in play):
-    first the old rule (rd.HotelLocks27 0): it opens as she stands before it; then locked (1): it stays shut with her 1.4 m before it on the
-    hallway's side, and F says how this hero opens it. A guest set in the hallway beside the locked door opens it as they walk through (she a
-    storey away). Each of the six heroes in turn, the lock made locked again before each: the Warrior and the Martial Artist break it (F:
-    break27; the lock broken, the door open and held open, a hotel person 4 m down the hallway alarmed by the noise); the Rogue picks it (F:
-    pick27; she stays by it its time, then it is opened and swings open for her; a hotel person 3 m off in sight alarmed; a second pick left
-    half way (she a storey down) slips). The guest and the witnesses are the hotel's people on the door's storey (a townsperson is held to
-    its own floor's height), moved in plan; each hero's record names its conditions ("conds") and the false ones ("failed"); the Mage, the Warlock and the Summoner open it by magic (F with no mana: nomana27 and still locked; with mana: cast27, the glow lit
-    while it lasts, the mana spent, then opened). The ground floor's guest door of the town's own (if the plan took one) broken by the Warrior"""
-    res = {}; conds = {}; quiet(True); hero_was = None
+    """the list of 2026-12-11, PR 7: "hotel rooms locked". Two of Heaven's hotel's guest room doors:
+    - an upper storey's (a leaf made in play): first the old rule (rd.HotelLocks27 0): it opens as she stands before it; then locked (1): it
+      stays shut with her 1.4 m before it on the hallway's side, and F says how this hero opens it. Each of the six heroes in turn, the lock made
+      locked again before each: the Warrior and the Martial Artist break it (F: break27; the lock broken, the door open and held open); the
+      Rogue picks it (F: pick27; she stays by it its time, then it is opened and swings open for her; a second pick left half way (she a storey
+      down) slips); the Mage, the Warlock and the Summoner open it by magic (F with no mana: nomana27 and still locked; with mana: cast27, the
+      glow lit while it lasts, the mana spent, then opened)
+    - a ground floor's (the town's own door), where the hotel's people stand by day (c27e: all three at the ground floor's height; a
+      townsperson is held to the floor it was laid on, and by day none walks the upper storeys): the Warrior and the Martial Artist break it
+      with a hotel person 4 m down the hallway (heard), the Rogue picks it with one 3 m off in sight (seen); a guest walked by the town's path
+      (WalkPerson27) from the hallway into the room opens the locked door as they go through, the lock still locked after
+    Each hero's record names its conditions ("conds") and the false ones ("failed")"""
+    res = {}; conds = {}; quiet(True); hero_was = None; walked = []
     try:
         S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(2.0)
         hero_was = str(g.get_editor_property("current_hero"))
@@ -25049,24 +25052,38 @@ def step_locks27():
         conds["locks_found"] = len(L["locks"]) > 0
         up = [x for x in L["locks"] if x["kind"] == "25g" and x["k"] >= 1]
         if not up: raise RuntimeError("no guest room's leaf on an upper storey")
-        # (b27f: a townsperson's height is held to the floor it was laid on every tick (RDTownGame.cpp's FloorZ0 + the town's lift), so one
-        # set on another storey dropped back to its own and neither opened the door nor heard the lock: the guest and the witnesses are the
-        # hotel's people already on the door's storey, moved in plan only; the door is a leaf on a storey where some stand)
-        hotel_all = [f for f in folk() if S.town_building_at(f["at"]) == up[0]["bld"]]
-        def on_storey(f, x): return abs(f["at"].z - x["mid"].z - 92.0) < 150.0
-        made = [x for x in L["locks"] if x["kind"] == "25g"]
-        ranked = sorted(made, key=lambda x: (-min(2, sum(1 for f in hotel_all if on_storey(f, x) and S.town_building_at(f["at"]) == x["bld"])), x["k"] < 1))
-        lk = ranked[0]; key = lk["key"]; bi = lk["bld"]
+        lk = up[0]; key = lk["key"]; bi = lk["bld"]
+        hotel_all = [f for f in folk() if S.town_building_at(f["at"]) == bi]
         res["folk_z"] = [(f["i"], f["title"], round(f["at"].z)) for f in hotel_all][:12]
-        mid, inn = lk["mid"], lk["in"]
-        along = V(-inn.y, inn.x, 0)
-        before = V(mid.x - inn.x * 140.0, mid.y - inn.y * 140.0, 0)
-        face = math.degrees(math.atan2(inn.y, inn.x))
-        def stand_before():
-            put(before, yaw=face, z=mid.z); stop21()
-        def stand_away():
-            put(before, z=mid.z + (300.0 if lk["k"] == 0 else -300.0)); stop21()
         res["door"] = {"key": key, "label": lk["label"], "k": lk["k"], "bld": bi}
+
+        def frame(x):
+            """a door's hallway frame: its middle, way in, along the hallway, her stand 1.4 m before it, her yaw facing it"""
+            mid_, in_ = x["mid"], x["in"]
+            return mid_, in_, V(-in_.y, in_.x, 0), V(mid_.x - in_.x * 140.0, mid_.y - in_.y * 140.0, 0), math.degrees(math.atan2(in_.y, in_.x))
+        mid, inn, along, before, face = frame(lk)
+        def stand_before(x=None):
+            m_, i_, a_, b_, f_ = frame(x or lk)
+            put(b_, yaw=f_, z=m_.z); stop21()
+        def stand_away(x=None):
+            x = x or lk; m_, i_, a_, b_, f_ = frame(x)
+            put(b_, z=m_.z + (300.0 if x["k"] == 0 else -300.0)); stop21()
+        def person(i, x=None):
+            m_ = (x or lk)["mid"]
+            t_ = g.get_townsfolk(i)
+            if not t_: return None
+            p_ = t_.get_actor_location()
+            try: hid_ = bool(t_.get_editor_property("hidden"))
+            except Exception: hid_ = None
+            return {"i": i, "at": [round(p_.x), round(p_.y), round(p_.z)], "dz": round(p_.z - m_.z - 92.0), "hidden": hid_,
+                    "asleep": bool(t_.is_sleeping()), "in_bld": S.town_building_at(p_), "door_cm": round(dist2(p_, m_))}
+        def move_plan(i, x, y):
+            """a hotel person moved in plan to (x, y) at its own height (the height it is held to)"""
+            t_ = g.get_townsfolk(i); z_ = t_.get_actor_location().z
+            t_.set_actor_location(V(x, y, z_), False, True)
+        def finish(h, cs):
+            h["conds"] = cs; h["failed"] = [k_ for k_, v_ in cs.items() if not v_]; h["ok"] = not h["failed"]
+
         # ---- the old rule: it opens for her
         con25("rd.HotelLocks27 0"); stand_away(); yield from wait(3.0)
         stand_before(); yield from wait(2.5)
@@ -25079,43 +25096,9 @@ def step_locks27():
         s1 = lock27_now(key)
         res["locked"] = {"away_alpha": s0["alpha"], "before_alpha": s1["alpha"], "state": s1["state"], "said": str(g.describe_nearest(G["pawn"].get_actor_location()))}
         conds["locked_stays_shut"] = s0["alpha"] < 0.01 and s1["alpha"] < 0.01 and s1["state"] == 0
-        # ---- a guest walks through: the door opens for them (she a storey away)
-        hotel_folk = [f for f in folk() if S.town_building_at(f["at"]) == bi and on_storey(f, lk)]
-        res["hotel_folk"] = {"building": sum(1 for f in hotel_all if S.town_building_at(f["at"]) == bi), "on_storey": len(hotel_folk)}
-        def person(i):
-            t_ = g.get_townsfolk(i)
-            if not t_: return None
-            p_ = t_.get_actor_location()
-            try: hid_ = bool(t_.get_editor_property("hidden"))
-            except Exception: hid_ = None
-            return {"i": i, "at": [round(p_.x), round(p_.y), round(p_.z)], "dz": round(p_.z - mid.z - 92.0), "hidden": hid_,
-                    "asleep": bool(t_.is_sleeping()), "in_bld": S.town_building_at(p_), "door_cm": round(dist2(p_, mid))}
-        def move_plan(i, x, y):
-            """a hotel person moved in plan to (x, y) at its own height (the height it is held to)"""
-            t_ = g.get_townsfolk(i); z_ = t_.get_actor_location().z
-            t_.set_actor_location(V(x, y, z_), False, True)
-        if hotel_folk:
-            stand_away(); yield from wait(2.0)
-            gi = hotel_folk[0]["i"]; t = g.get_townsfolk(gi); was = t.get_actor_location()
-            move_plan(gi, mid.x - inn.x * 90.0, mid.y - inn.y * 90.0)
-            yield from wait(2.0)
-            gx = lock27_now(key)
-            res["guest"] = {"title": hotel_folk[0]["title"], "alpha": gx["alpha"], "state": gx["state"], "person": person(gi)}
-            conds["guest_opens"] = gx["alpha"] > 0.9 and gx["state"] == 0
-            t.set_actor_location(was, False, True); yield from wait(3.0)
-        else:
-            res["guest"] = {"why": "nobody of the hotel on the door's storey"}
-            conds["guest_opens"] = False
-        # ---- each hero
+
+        # ---- each hero on the upper storey's leaf: the locks and the opening
         heroes = {}
-        def place_witness(dist_along):
-            """a hotel person on the door's storey set in the hallway beside her (along the corridor), at its own height: for the alarm"""
-            if not hotel_folk: return None
-            f = hotel_folk[-1]
-            move_plan(f["i"], before.x + along.x * dist_along, before.y + along.y * dist_along)
-            return f["i"]
-        def finish(h, cs):
-            h["conds"] = cs; h["failed"] = [k_ for k_, v_ in cs.items() if not v_]; h["ok"] = not h["failed"]
         for hero in ("Warrior", "MartialArtist", "Rogue", "Mage", "Warlock", "Summoner"):
             h = {}
             g.reset_hotel_locks27(); stand_away(); yield from wait(2.5)
@@ -25125,26 +25108,19 @@ def step_locks27():
             h["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             c = cb()
             if hero in ("Warrior", "MartialArtist"):
-                wi = place_witness(400.0); yield from wait(0.5)
-                h["witness"] = person(wi) if wi is not None else None
                 h["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
-                h["alarm"] = locks27()["alarm"]
                 yield from wait(2.5)
                 x = lock27_now(key); h["state"] = x["state"]; h["alpha"] = x["alpha"]
                 stand_away(); yield from wait(3.0)
                 h["alpha_away"] = lock27_now(key)["alpha"]
                 finish(h, {"said_break": "break" in h["said"], "f_break27": h["f"] == "break27", "state_broken": h["state"] == 2, "open": h["alpha"] > 0.99,
-                           "held_open_away": h["alpha_away"] > 0.99, "witness_placed": wi is not None,
-                           "witness_alarmed": wi is not None and h["alarm"]["n"] >= 1 and h["alarm"]["heard"] >= 1 and wi in h["alarm"]["who"]})
+                           "held_open_away": h["alpha_away"] > 0.99})
             elif hero == "Rogue":
-                wi = place_witness(300.0); yield from wait(0.5)
-                h["witness"] = person(wi) if wi is not None else None
                 h["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
                 p0 = locks27()["pend"]; h["pend"] = {"kind": p0["kind"], "left": p0["left"]}
                 yield from wait(1.0); h["state_half"] = lock27_now(key)["state"]
                 yield from wait(2.0)
                 x = lock27_now(key); h["state"] = x["state"]
-                h["alarm"] = locks27()["alarm"]; h["witness_after"] = person(wi) if wi is not None else None
                 yield from wait(2.0); h["alpha"] = lock27_now(key)["alpha"]
                 # (a second pick left half way: she goes a storey down (0 cm off in plan: b27f's pick went on there, the slip measured in
                 # plan), it slips, the lock stays locked)
@@ -25154,8 +25130,7 @@ def step_locks27():
                 stand_away(); yield from wait(3.0)
                 h["slipped"] = locks27()["count"]["slips"] > n_slips; h["state_slipped"] = lock27_now(key)["state"]
                 finish(h, {"said_pick": "pick" in h["said"], "f_pick27": h["f"] == "pick27", "pend_pick": h["pend"]["kind"] == 1, "locked_half_way": h["state_half"] == 0,
-                           "state_opened": h["state"] == 1, "open": h["alpha"] > 0.99, "witness_placed": wi is not None,
-                           "witness_alarmed": wi is not None and h["alarm"]["n"] >= 1 and wi in h["alarm"]["who"],
+                           "state_opened": h["state"] == 1, "open": h["alpha"] > 0.99,
                            "f2_pick27": h["f2"] == "pick27", "slipped": h["slipped"], "locked_after_slip": h["state_slipped"] == 0})
             else:
                 c.set_mana(0.0); yield from wait(0.2)
@@ -25175,25 +25150,75 @@ def step_locks27():
             heroes[hero] = h
             conds[f"hero_{hero}"] = h["ok"]
         res["heroes"] = heroes
-        # ---- the ground floor's town door, broken by the Warrior
-        town = [x for x in locks27()["locks"] if x["kind"] == "town"]
+
+        # ---- the ground floor's town door: the alarms and the guest, where the hotel's people stand
+        town = [x for x in locks27()["locks"] if x["kind"] == "town" and x["bld"] == bi]
         res["town_doors"] = len(town)
+        conds["ground_lock_found"] = bool(town)
         if town:
-            tl = town[0]; g.reset_hotel_locks27()
-            yield from as_hero("Warrior"); g = G["gen"]; S = section(); refresh()
-            put(V(tl["mid"].x - tl["in"].x * 140.0, tl["mid"].y - tl["in"].y * 140.0, 0), yaw=math.degrees(math.atan2(tl["in"].y, tl["in"].x)), z=tl["mid"].z); stop21()
-            yield from wait(1.0)
-            was_open = S.is_target_open(True, tl["i"])
-            f_ = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(2.0)
-            res["town_door"] = {"label": tl["label"], "was_open": was_open, "f": f_, "open": S.is_target_open(True, tl["i"]), "state": lock27_now(tl["key"])["state"]}
-            conds["town_door_broken"] = (was_open or f_ == "break27") and res["town_door"]["open"]
+            tl = town[0]; tkey = tl["key"]
+            tmid, tin, talong, tbefore, tface = frame(tl)
+            ground = [f for f in folk() if S.town_building_at(f["at"]) == bi and abs(f["at"].z - tmid.z - 92.0) < 150.0]
+            res["ground_door"] = {"key": tkey, "label": tl["label"], "door": tl["i"], "folk_on_storey": len(ground)}
+            conds["ground_folk_found"] = bool(ground)
+            def town_open(): return bool(S.is_target_open(True, tl["i"]))
+            def shut_town():
+                if town_open(): S.push_door(tl["i"], G["pawn"].get_actor_location())
+            alarms = {}
+            for hero, dist_along in (("Warrior", 400.0), ("MartialArtist", 400.0), ("Rogue", 300.0)):
+                a = {}
+                g.reset_hotel_locks27(); shut_town(); yield from wait(2.0)
+                yield from as_hero(hero); g = G["gen"]; S = section(); refresh()
+                stand_before(tl); yield from wait(1.0)
+                wi = ground[-1]["i"] if ground else None
+                if wi is not None: move_plan(wi, tbefore.x + talong.x * dist_along, tbefore.y + talong.y * dist_along)
+                yield from wait(0.5)
+                a["witness"] = person(wi, tl) if wi is not None else None
+                a["was_open"] = town_open()
+                a["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+                yield from wait(3.0 if hero == "Rogue" else 2.0)
+                a["alarm"] = locks27()["alarm"]; a["state"] = lock27_now(tkey)["state"]; a["open"] = town_open()
+                want_f = "pick27" if hero == "Rogue" else "break27"
+                cs = {"was_shut": not a["was_open"], f"f_{want_f}": a["f"] == want_f, "state": a["state"] == (1 if hero == "Rogue" else 2), "open": a["open"],
+                      "witness_placed": wi is not None,
+                      "witness_alarmed": wi is not None and a["alarm"]["n"] >= 1 and wi in a["alarm"]["who"]}
+                if hero != "Rogue": cs["witness_heard"] = a["alarm"]["heard"] >= 1
+                finish(a, cs)
+                alarms[hero] = a
+                conds[f"ground_{hero}"] = a["ok"]
+            res["ground_alarms"] = alarms
+            # (a guest walks through: from the hallway 2.5 m before the door into the room 1.5 m past it, by the town's path; the lock locked,
+            # she a storey up)
+            g.reset_hotel_locks27(); shut_town(); yield from wait(2.0)
+            stand_away(tl); yield from wait(1.0)
+            gv = {"was_open": town_open()}
+            if ground:
+                gi = ground[0]["i"]; walked.append(gi)
+                gv["title"] = ground[0]["title"]
+                gv["walk"] = bool(g.walk_person27(gi, V(tmid.x - tin.x * 250.0, tmid.y - tin.y * 250.0, tmid.z), V(tmid.x + tin.x * 150.0, tmid.y + tin.y * 150.0, tmid.z)))
+                opened = False; t0 = now()
+                while now() - t0 < 10.0:
+                    if town_open(): opened = True; break
+                    yield
+                gv["opened_s"] = round(now() - t0, 1) if opened else None
+                yield from wait(2.0)
+                gv["person"] = person(gi, tl); gv["state"] = lock27_now(tkey)["state"]
+                g.release_person27(gi)
+                finish(gv, {"was_shut": not gv["was_open"], "walk_started": gv["walk"], "door_opened": opened, "lock_still_locked": gv["state"] == 0})
+            else:
+                gv["why"] = "nobody of the hotel on the ground floor"
+                finish(gv, {"guest_found": False})
+            res["guest"] = gv
+            conds["guest_opens"] = gv["ok"]
         res["counts"] = locks27()["count"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         con25("rd.HotelLocks27 1")
-        try: G["gen"].reset_hotel_locks27()
+        try:
+            G["gen"].reset_hotel_locks27()
+            for i_ in walked: G["gen"].release_person27(i_)
         except Exception: pass
         quiet(False)
     try:

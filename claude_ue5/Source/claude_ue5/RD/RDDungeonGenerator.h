@@ -3192,6 +3192,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetHotelLocks27() const;
 	/** tests: every guest room's lock made locked again for this session, a pick or a cast going on dropped */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void ResetHotelLocks27();
+	/** tests: TownPeople[Index] set at From in plan (at its own height: a townsperson is held to its floor's) and walked by the town's path to
+	 *  To (ARDTownsfolk::ForceWalk25: the doors on its way opened as in play); ReleasePerson27 ends the walk */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") bool WalkPerson27(int32 Index, FVector From, FVector To);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void ReleasePerson27(int32 Index);
 	/** tests: "hushup27|<switch>|<storey>|<building>|<kind>|<storeys>|<storey's share>|<door's share>|<target>|<hush now>|<volume now>" where she
 	 *  stands, "hbld27|<bi>|<kind>|<storeys>|<state>|<cx>|<cy>|<door x>|<door y>|<door index>" each Heaven building of two storeys or more,
 	 *  "hstand27|<bi>|<storey>|<x>|<y>|<z>" a tile of a kept way on each planned storey */

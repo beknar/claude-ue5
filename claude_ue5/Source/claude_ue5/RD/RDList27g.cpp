@@ -420,6 +420,22 @@ void ARDDungeonGenerator::ResetHotelLocks27()
 	HotelAlarmed27.Reset(); HotelHeard27 = HotelSeen27 = 0;
 }
 
+bool ARDDungeonGenerator::WalkPerson27(int32 Index, FVector From, FVector To)
+{
+	ARDTownsfolk* T = TownPeople.IsValidIndex(Index) ? TownPeople[Index].Get() : nullptr;
+	if (!IsValid(T)) return false;
+	const FVector L = T->GetActorLocation();
+	T->SetActorLocation(FVector(From.X, From.Y, L.Z), false, nullptr, ETeleportType::TeleportPhysics);
+	T->SetActorRotation(FRotator(0.f, (To - From).Rotation().Yaw, 0.f));
+	return T->ForceWalk25(To);
+}
+
+void ARDDungeonGenerator::ReleasePerson27(int32 Index)
+{
+	ARDTownsfolk* T = TownPeople.IsValidIndex(Index) ? TownPeople[Index].Get() : nullptr;
+	if (IsValid(T) && T->bForced25) T->EndForced25();
+}
+
 TArray<FString> ARDDungeonGenerator::GetHushUp27() const
 {
 	TArray<FString> Out;
