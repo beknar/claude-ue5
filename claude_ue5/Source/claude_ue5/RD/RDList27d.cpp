@@ -179,7 +179,7 @@ TArray<FString> ARDSection::GetTableFood27() const
 		int32 Drawn = 0;
 		for (const TWeakObjectPtr<UStaticMeshComponent>& C : F.Comps) if (const UStaticMeshComponent* Cp = C.Get(); Cp && Cp->IsVisible()) ++Drawn;
 		FString Items;
-		for (const FName& N : F.Items) { if (!Items.IsEmpty()) Items += TEXT(","); Items += N.ToString(); }
+		for (const FName& It27 : F.Items) { if (!Items.IsEmpty()) Items += TEXT(","); Items += It27.ToString(); }
 		Out.Add(FString::Printf(TEXT("%d|%.0f|%.0f|%.0f|%d|%d|%s"), I, F.At.X, F.At.Y, F.At.Z, F.bTaken ? 1 : 0, Drawn, *Items));
 	}
 	return Out;
