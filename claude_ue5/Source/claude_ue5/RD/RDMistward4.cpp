@@ -8,6 +8,7 @@
 #include "RD/RDCombat.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
+#include "RD/RDList27a.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Engine/Engine.h"
@@ -138,12 +139,13 @@ bool ARDDungeonGenerator::ApplyDisplaySettings()
 		// (play in the editor does not own its window: the choice goes to the editor's own user settings, not the packaged
 		// game's (those are its own, in its Saved folder), and is not applied; the game is checked by package_mistward.ps1's
 		// test with -RDApplyDisplay, its window measured)
-		Gs->ConfirmVideoMode(); Gs->SaveSettings();
+		// (the list of 2026-12-11, PR 1: saved with the player's own light levels, not rd.Quality27's High: RDList27a.cpp)
+		RDQuality27AroundSave(Gs, [Gs]() { Gs->ConfirmVideoMode(); Gs->SaveSettings(); });
 		LastApplied = FString::Printf(TEXT("saved %dx%d mode %d in the editor's user settings (the editor's play window keeps its size)"), Res.X, Res.Y, (int32)Mode);
 	}
 	else
 	{
-		Gs->ApplySettings(false); Gs->ConfirmVideoMode(); Gs->SaveSettings();
+		RDQuality27AroundSave(Gs, [Gs]() { Gs->ApplySettings(false); Gs->ConfirmVideoMode(); Gs->SaveSettings(); });
 		ApplyWindowLimits();            // (the frame came or went with the mode)
 		ApplyBorderless20();
 		LastApplied = FString::Printf(TEXT("applied %dx%d mode %d"), Res.X, Res.Y, (int32)Mode);

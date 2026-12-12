@@ -160,6 +160,7 @@ static void RDL22Forget(FRDDungeonSave& D)
 	D.Seed22 = 0; D.Looted22.Reset(); D.Seen22.Reset(); D.Progress22.Reset(); D.Cells22.Reset(); D.Pickups22.Reset(); D.Fixtures22.Reset();
 	D.Arenas22.Reset(); D.Vaults22.Reset(); D.Shelves22.Reset(); D.Rubble22.Reset(); D.Ankh22.Reset(); D.Spent22.Reset(); D.SpentHow22.Reset(); D.PadRings22.Reset();
 	D.Tiers22.Reset(); D.EncDead22.Reset();
+	D.Doors27.Reset(); D.Built27.Reset(); D.Pickups27.Reset();          // (the list of 2026-12-11, PR 4)
 }
 
 FString ARDDungeonGenerator::EncKey22(const FEncounter& E)
@@ -230,6 +231,7 @@ void ARDDungeonGenerator::KeepDungeon22()
 		D.EncDead22.Add(EncKey22(E), Bits);
 	}
 	Keep25(D.EncDead22);          // (the list of 2026-12-07: the tiers' pads, the tier bosses' rooms and teleporters, the rooms she has been in: RDList25i.cpp)
+	Keep27(D);          // (the list of 2026-12-11, PR 4: the doors, the sets on her maps, the table pickups by their keys: RDList27d.cpp)
 	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s kept: seed %d, %d looted, %d seen, %d sets, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), D.Seed22,
 		D.Looted22.Num(), D.Seen22.Num(), D.Progress22.Num(), KKilled, KCorpses, D.Spent22.Num());
 }
@@ -264,6 +266,7 @@ void ARDDungeonGenerator::RestoreDungeon22()
 	EncDeadKeep22 = D->EncDead22;
 	bDungeonRestored22 = true;
 	RestoreKeep25();          // (the list of 2026-12-07: the pads where they stood, the bosses' rooms and teleporters, the rooms been in: RDList25i.cpp)
+	RestoreKeep27(*D);          // (the list of 2026-12-11, PR 4: RDList27d.cpp)
 	int32 KKilled = 0, KCorpses = 0;
 	RDL22Counts(D->Progress22, KKilled, KCorpses);
 	UE_LOG(LogRDList22, Log, TEXT("RDL22 dungeon %s laid again: seed %d, %d looted, %d seen, %d sets, %d killed, %d corpses, %d traps"), *RDL22KeepKey(DungeonKey), SessionSeed,

@@ -76,13 +76,12 @@ static void RDMenuDrawGrid20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDunge
 			const FVector2D R0(A.X + Pd + Cx * (Cw + Gap), A.Y + 104.f * Sc + Cy * (Ch + Gap)), R1 = R0 + FVector2D(Cw, Ch);
 			Gen->MenuRowBoxes.Add(FBox2D(R0, R1)); Gen->MenuTrackBoxes.Add(FBox2D(ForceInit));
 			Plate(R0, R1, bOn);
-			// (the line's "<name>: <where>, <when> (<hero>)": the name big, the rest under it)
-			FString Name = Label, Rest;
-			Label.Split(TEXT(": "), &Name, &Rest);
+			// (the name big, where and when under it: the list of 2026-12-11, PR 4 takes them from the line's own fields, so a place with a
+			// comma ("the wilds: Forest, 3 km from Brokenspire") is no longer cut at its first ", ")
+			FString Name, Where, When;
+			ARDDungeonGenerator::MenuCardParts27(Lines[I], Name, Where, When);
 			const float Tx = R0.X + 14.f * Sc, MaxW = Cw - 28.f * Sc;
 			UI.Text(Fit(Name, MaxW, Sc * 1.2f, ERDType::Title), bOn ? FLinearColor::White : Gold, Tx, R0.Y + 12.f * Sc, Small, Sc * 1.2f, ERDType::Title);
-			FString Where = Rest, When;
-			Rest.Split(TEXT(", "), &Where, &When);
 			if (!Where.IsEmpty()) UI.Text(Fit(Where, MaxW, Sc, ERDType::Text), bOn ? FLinearColor::White : Pale, Tx, R0.Y + 44.f * Sc, Small, Sc);
 			if (!When.IsEmpty()) UI.Text(Fit(When, MaxW, Sc * 0.95f, ERDType::Text), Dim, Tx, R0.Y + 68.f * Sc, Small, Sc * 0.95f);
 		}

@@ -2314,6 +2314,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 		RegisterMap();          // (again: the containers and lights are there now)
 		ApplySlabs23();          // (the list of 2026-12-03 (the second): the laid Debris collides, RDList23b.cpp)
 		Generator->RecordSection(this);
+		Generator->OnSetBuilt27(this);          // (the list of 2026-12-11, PR 4: its doors as they were kept, RDList27d.cpp)
 		UpdateSeals();
 	}
 	GenerateMs = ShellMs + FurnishMs;
@@ -2424,6 +2425,7 @@ void ARDSection::ActivateForPlay()
 	CollectFlicker();
 	ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved set's Debris collides, RDList23b.cpp)
 	Generator->RecordSection(this);
+	Generator->OnSetBuilt27(this);          // (the list of 2026-12-11, PR 4: the start set's doors as they were kept, RDList27d.cpp)
 	UpdateSeals();
 	UE_LOG(LogRandomDungeon, Log, TEXT("RDSECTION (%d,%d) activated for play: %d rooms, %d doors, %d containers, %d monsters"), Coord.X, Coord.Y, Rooms.Num(), Doors.Num(), Containers.Num(), SpawnedMonsters.Num());
 }
@@ -2563,6 +2565,8 @@ void ARDSection::BeginPlay()
 void ARDSection::Destroyed()
 {
 	RDHvPoolRelease23(this);          // (the list of 2026-12-03b, PR 5: Heaven's raised streaming pool put back)
+	// (the list of 2026-12-11, PR 4: a set unbuilt in play keeps its doors for when it is built again: RDList27d.cpp)
+	if (Generator && !bCensus && GetWorld() && GetWorld()->IsGameWorld()) Generator->NoteSetGone27(this);
 	for (ARDMonster* M : SpawnedMonsters) if (M) M->Destroy();
 	SpawnedMonsters.Reset();
 	for (AActor* A : OtherActors) if (A) A->Destroy();

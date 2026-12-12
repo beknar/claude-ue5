@@ -175,6 +175,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumRooms() const { return Rooms.Num(); }
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumDoors() const { return Doors.Num(); }
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumContainers() const { return Containers.Num(); }
+	// ---- the list of 2026-12-11, PR 4 (RDList27d.cpp): a save keeps the doors and the maps
+	/** each door that swings (no cell, lift or lever), "<i>|<target>|<alpha>|<open angle>|<x>|<y>|<z>|<by a monster>|<angle measured on its pivot>" */
+	TArray<FString> GetDoorStates27() const;
+	/** a door laid as it was kept: at once, no swing heard (false: no such door, or not the one kept there: its middle 30 cm off) */
+	bool SetDoorState27(int32 I, const FVector2D& Center, float Target, float Angle, bool bByMonster);
+	/** a set's map from its plan alone, nothing built (as Census: its rooms and hallways, no doors, chests or torches) */
+	static bool PlanMap27(class ARDDungeonGenerator* InGenerator, FIntPoint InCoord, int32 InSeed, FRDSectionMap& Out);
+	/** its table food, "<i>|<x>|<y>|<z>|<taken>|<pieces drawn>|<items, comma separated>" */
+	TArray<FString> GetTableFood27() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FVector GetDoorLocation(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetDoorOpenAlpha(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") bool IsDoorCell(int32 Index) const;
@@ -192,6 +201,17 @@ public:
 	 *  "slab|<piece>|x|y|z|half x|half y|half z|yaw|boxed|<lane, door, stair, off or empty>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List23") TArray<FString> GetSlabs23() const { return Slabs23Lines; }
 	TArray<FString> Slabs23Lines;
+	/** the list of 2026-12-11, PR 2 (RDList27b.cpp): Graymourne's bodies by the docks and every dock piece taller than her step on land get a
+	 *  hidden box over their bounds (rd.DockSolid27), made once the town's clutter is laid; again when called. The number boxed */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") int32 ApplyDockSolid27();
+	/** its lines: "docksolid27|on|measured|boxed|bodies|bodies boxed|low|water|overhead|flat|on a way|clutter solid already|ms|clutter read|why",
+	 *  "kind27|<port or clutter>|<piece or kind>|<body, tall, water, indoors, flat, roof>", then each piece measured: "dock27|<port or clutter>|
+	 *  <kind>|<piece>|x|y|z|half x|half y|half z|yaw|boxed|<why not: low, water, overhead, flat, door, pier, landing, quay, off; empty boxed>|
+	 *  <ground z>|<its top over the ground>" (x .. half z the box laid, or where it would be; the piece's own box when it would have none) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetDockSolid27() const { return DockSolid27Lines; }
+	TArray<FString> DockSolid27Lines;
+	/** its boxes taken away (a new laying of the clutter starts with none) */
+	void ClearDockSolid27();
 	/** the list of 2026-12-09, PR 1 (RDList26a.cpp), tests: every fountain room of the set as furnished and what stands in it, measured on the
 	 *  set's instances: "fountain26|<room>|<kind now>|<how: quad, tile, none, reverted>|<x>|<y>|<z>|<scale>|<fountain meshes in the room>|
 	 *  <fixtures of the room>|<kind before it was made special>" */

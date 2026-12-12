@@ -6127,6 +6127,63 @@ public:
 	double ThatchMatNext26 = 0.0;
 	bool bThatchTried26 = false;
 	FString ThatchMatState26;
+
+	// ---- the list of 2026-12-11, PR 4 (RDList27d.cpp): a save keeps the dungeon as it was (its doors, the maps of every set she had
+	// built, what was taken from its tables by what and where, her place), and the save cards say the tier
+public:
+	/** what the keep adds to a dungeon's (KeepDungeon22 / RestoreDungeon22): the doors of every set (built now, or kept from before),
+	 *  the sets whose maps she had, the table pickups taken by their keys */
+	void Keep27(struct FRDDungeonSave& D) const;
+	void RestoreKeep27(const struct FRDDungeonSave& D);
+	/** RestartPlay: a new run keeps none of it */
+	void ResetSave27();
+	/** a set built (after RecordSection): its doors laid as they were */
+	void OnSetBuilt27(class ARDSection* S);
+	/** a set unbuilt (ARDSection::Destroyed): its doors kept for when it is built again */
+	void NoteSetGone27(const class ARDSection* S);
+	/** every tick of a dungeon level (before the pause): the kept sets' maps planned from their seeds, her place after a load */
+	void Tick27d(float Dt);
+	/** a table pickup taken: by its key (set, place to 10 cm, item) with rd.KeepTaken27, its index without; a save made before keys
+	 *  were kept has its sets' indexes read until the set takes a key */
+	bool PickupTaken27(const class ARDSection* S, int32 Index) const;
+	bool PickupTakenAt27(FIntPoint Coord, int32 Index, const FVector& At, FName Item);
+	void TakePickup27(const class ARDSection* S, int32 Index);
+	static FString PickupKey27(FIntPoint Coord, const FVector& At, FName Item);
+	/** a save card's three lines from its menu line: "button|<label>|<name>|<place>|<date>|<hero>|<tier>" by field; an older line
+	 *  ("button|<label>") split as before */
+	static void MenuCardParts27(const FString& Line, FString& Name, FString& Where, FString& When);
+	/** a load or save-over line of a slot: "button|<what>: <place>, <date> (<hero>, Tier <n>)|<what>|<place>|<date>|<hero>|<tier>" */
+	FString SaveCardLine27(const FString& What, const FString& Slot, bool bNoneWord) const;
+	/** a save's tier: its own (Tier27), else read from its game's tiers (a save made before it), else 0 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") int32 GetSaveTier27(const FString& Slot) const;
+	/** tests: each menu line's card as drawn, "<name>|<where>|<when>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetMenuCards27() const;
+	/** tests: the next saves' place in words ("" the game's own) and a save written with no tier (as one made before it) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void SetSaveTest27(const FString& Place, bool bNoTier) { SavePlace27 = Place; bSaveNoTier27 = bNoTier; }
+	/** tests: every built set's doors, "<sx>|<sy>|<i>|<target>|<alpha>|<angle measured on its pivot>|<x>|<y>|<cell>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetDoors27() const;
+	/** tests: every set on the maps, "<sx>|<sy>|<built>|<rects>|<discovered>|<discovered rects, comma separated>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetMapSeen27() const;
+	/** tests: every built set's table food, "<sx>|<sy>|<i>|<x>|<y>|<z>|<taken>|<pieces drawn>|<items, comma separated>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetTableFood27() const;
+	/** tests: "maps|<planned>|<waiting>|<ms>", "place|<state>|<x>|<y>|<z>", "doors|<sets kept>|<doors laid>|<doors missed>",
+	 *  "taken|<pickup keys>|<sets read by index>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetSave27() const;
+	FString SavePlace27;
+	bool bSaveNoTier27 = false;
+	TSet<FString> TakenPickups27;
+	TSet<FIntPoint> LegacyPickupSets27;
+	struct FRDDoorKeep27 { int32 I = -1; FVector2D C = FVector2D::ZeroVector; float Target = 0.f; float Angle = 95.f; bool bMonster = false; };
+	TMap<FIntPoint, TArray<FRDDoorKeep27>> DoorsKeep27;
+	TArray<FIntPoint> MapPlan27;
+	int32 MapPlanned27 = 0, DoorsLaid27 = 0, DoorsMissed27 = 0;
+	double MapPlanMs27 = 0.0;
+	bool bPlacePending27 = false;
+	FVector PlaceAt27 = FVector::ZeroVector;
+	float PlaceYaw27 = 0.f, PlaceWait27 = 0.f;
+	FString PlaceState27 = TEXT("none");
+	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
+	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
@@ -6159,6 +6216,15 @@ bool RDAnimals25On();
 int32 RDAnimals25Shift();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
+
+/** the list of 2026-12-11, PR 4's switches (RDList27d.cpp): rd.KeepDoors27, rd.KeepMap27, rd.KeepTaken27, rd.KeepPlace27; a table's food
+ *  taken (by its set's seed and its place in the set, to 10 cm, with rd.KeepTaken27; by its index without) and its key written */
+bool RDKeepDoors27On();
+bool RDKeepMap27On();
+bool RDKeepTaken27On();
+bool RDKeepPlace27On();
+bool RDFoodTaken27(class URDGameInstance* GI, int32 Seed, int32 Index, const FVector& Local);
+void RDFoodTake27(class URDGameInstance* GI, int32 Seed, const FVector& Local);
 
 /** the list of 2026-12-05's switches (RDList24a.cpp) */
 bool RDFade24On();
