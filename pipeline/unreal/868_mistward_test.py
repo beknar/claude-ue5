@@ -11808,6 +11808,253 @@ def step_anvil26():
 
 STEPS.update({"fountain26": step_fountain26, "treasury26": step_treasury26, "crusher26": step_crusher26, "anvil26": step_anvil26})
 
+# ================================================================================================ the list of 2026-12-11 (docs/improvements27.txt), PR 3: the quick bar's trigger, the clock
+def cvar27(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def rt_press27(c, sec, probe=None, shot_name=None):
+    """the right trigger pressed sec s as a pad sends it (its button, and its axis every frame), then let go: the hold's fill and slot half
+    way, probe() half way (pressed), at the end (still pressed) and after it is let go"""
+    out = {}
+    c.simulate_key(key("Gamepad_RightTrigger"), True)
+    t0 = time.time(); half = False
+    while time.time() - t0 < sec:
+        c.simulate_axis(key("Gamepad_RightTriggerAxis"), 1.0)
+        if not half and time.time() - t0 >= sec * 0.5:
+            half = True
+            out["fill"] = round(c.get_quick_rt_hold27(), 2); out["slot"] = c.get_quick_rt_slot27()
+            if probe: out["probe_half"] = probe()
+            if shot_name: shot(shot_name, "1280x720")
+        yield
+    if probe: out["probe_held"] = probe()
+    c.simulate_axis(key("Gamepad_RightTriggerAxis"), 0.0); c.simulate_key(key("Gamepad_RightTrigger"), False)
+    yield from rwait(0.3)
+    if probe: out["probe_after"] = probe()
+    return out
+
+
+def put5_27(c, g, wname):
+    """the found weapon into slot 5 unless it is there (a weapon put into its own slot is taken off the bar: the first run's switch-1
+    inventory case and slot one's case began with it off)"""
+    if quick24_bar(c)[4] == wname: return True
+    return c.assign_quick_slot(4, quick24_windex(g, wname)[0])
+
+
+def choose27(c, slot=None):
+    """the D-pad right (as the pad sends it) until the bar's cursor stands on slot (or, with None, on any slot but slot one); the slot"""
+    for _ in range(24):
+        ch = c.get_quick_chosen24()
+        if (slot is None and ch >= 1) or (slot is not None and ch == slot): return ch
+        yield from press("Gamepad_DPad_Right"); yield from rwait(0.12)
+    return c.get_quick_chosen24()
+
+
+def inv_to27(c, prefix):
+    """the inventory's cursor on the first line starting with prefix (its tab found first); the row or None"""
+    for t in range(6):
+        try: c.set_inventory_tab(t)
+        except Exception: pass
+        yield from rwait(0.25)
+        r = next((i for i, l in enumerate(lines(c)) if l.startswith(prefix)), None)
+        if r is not None:
+            yield from cursor_to(c, r); return r
+    return None
+
+
+def step_quickrt27():
+    """the list of 2026-12-11, PR 3 (rd.QuickRT27): "the right trigger should remove an item from the quick bar: in the inventory, and on
+    the main screen when the D-pad has chosen it". The Warrior with a found weapon in slot 5: in the inventory RT (as the pad sends it,
+    through Slate) on its line leaves it on the bar with the switch at 0 (the old rule) and takes it off at 1; RT on slot one's Dagger
+    is refused. On the main screen, slot 5 chosen by the D-pad: with the switch at 0 RT held 0.9 s takes nothing off; at 1 a short press
+    (0.2 s) takes nothing off (its old meaning: on the casters' layout nothing, on the old layout the chosen slot drawn as it is let go),
+    held 0.9 s the slot fills (half way 0.6 to 0.95 of the hold) and comes off the bar with no blow and the message naming it (a picture
+    of the fill); slot one chosen and held, refused. The attack is as quick as before: with nothing chosen the left mouse button strikes
+    within 0.15 s of its press, and on the old layout RT too. The Martial Artist: with nothing chosen RT dashes on its press (before it is
+    let go); a slot chosen with the switch at 0, RT dashes on its press and nothing comes off; at 1 a short press dashes only as it is let
+    go and keeps the slot, a 0.9 s hold dashes never and takes the slot off"""
+    res = {}; quiet(True)
+    bar = quick24_bar
+    try:
+        yield from restart("Warrior"); c = cb(); g = G["gen"]; yield from rwait(0.5)
+        kill_all_near(G["pawn"].get_actor_location(), 5000)
+        old_layout = not g.get_editor_property("caster_controls")
+        res["layout"] = {"caster_controls": not old_layout, "rogue_controls": bool(g.get_editor_property("rogue_controls"))}
+        wname, witem, shield = quick24_found(c, g)
+        res["found"] = {"weapon": wname}
+        if not wname: raise RuntimeError("no found weapon")
+        # ---- the inventory: RT on the weapon's line, the old rule first
+        inv = {}
+        for v in (0, 1):
+            cvar27("rd.QuickRT27", v)
+            inv[f"put{v}"] = put5_27(c, g, wname); yield from rwait(0.2)
+            before = bar(c)[4]
+            c.set_inventory_open(True); yield from rwait(0.3)
+            row = yield from inv_to27(c, f"weapon|{wname}|")
+            why = yield from slate_hold("Gamepad_RightTrigger", 0.08)
+            inv[f"switch{v}"] = {"row": row, "why": why, "before": before, "after": bar(c)[4], "said": str(c.message)}
+            c.set_inventory_open(False); yield from rwait(0.3)
+        first = str(c.first_quick_weapon22()); q0 = c.quick_refusals22
+        c.set_inventory_open(True); yield from rwait(0.3)
+        row = yield from inv_to27(c, f"weapon|{first}|")
+        why = yield from slate_hold("Gamepad_RightTrigger", 0.08)
+        inv["slot_one"] = {"first": first, "row": row, "why": why, "slot1": bar(c)[0], "refused": c.quick_refusals22 - q0, "said": str(c.message)}
+        c.set_inventory_open(False); yield from rwait(0.3)
+        res["inventory"] = inv
+        # ---- the main screen: slot 5 chosen by the D-pad; the old rule first
+        main = {}
+        main["put"] = put5_27(c, g, wname); yield from press("One"); yield from rwait(0.4)
+        cvar27("rd.QuickRT27", 0)
+        main["old_chosen"] = yield from choose27(c, 4)
+        a0 = c.attacks_made
+        o = yield from rt_press27(c, 0.9)
+        o.update({"bar5": bar(c)[4], "blows": c.attacks_made - a0}); main["old_hold"] = o
+        cvar27("rd.QuickRT27", 1)
+        yield from press("One"); yield from rwait(0.4)
+        main["chosen"] = yield from choose27(c, 4)
+        a0, d0, t0 = c.attacks_made, c.quick_drawn_by_attack24, c.quick_rt_taps27
+        tp = yield from rt_press27(c, 0.2)
+        tp.update({"bar5": bar(c)[4], "blows": c.attacks_made - a0, "drawn_by_press": c.quick_drawn_by_attack24 - d0, "taps": c.quick_rt_taps27 - t0,
+                   "drawn": str(c.get_weapon_name()), "chosen_after": c.get_quick_chosen24()})
+        main["tap"] = tp
+        yield from press("One"); yield from rwait(0.4)
+        main["chosen2"] = yield from choose27(c, 4)
+        a0, r0 = c.attacks_made, c.quick_rt_removed27
+        # (held 1.2 s: the picture half way makes a long frame, and the hold must go on past it; the probe reads the hold and the count)
+        h = yield from rt_press27(c, 1.2, probe=lambda: [round(c.get_quick_rt_hold27(), 2), c.quick_rt_removed27 - r0], shot_name="quickrt27_fill")
+        h.update({"bar5": bar(c)[4], "removed": c.quick_rt_removed27 - r0, "blows": c.attacks_made - a0, "said": str(c.message), "chosen_after": c.get_quick_chosen24()})
+        main["hold"] = h
+        yield from rwait(1.0)
+        # (slot one chosen (another weapon in her hands) and held: refused)
+        main["put_again"] = put5_27(c, g, wname); yield from rwait(0.2)
+        yield from press("Five"); yield from rwait(0.5)
+        main["slot_one_chosen"] = yield from choose27(c, 0)
+        q0 = c.quick_refusals22
+        s1 = yield from rt_press27(c, 0.9)
+        s1.update({"slot1": bar(c)[0], "first": first, "refused": c.quick_refusals22 - q0, "said": str(c.message)})
+        main["slot_one"] = s1
+        # (nothing chosen: the attack as quick as before)
+        yield from press("One"); yield from rwait(0.8)
+        main["nothing_chosen"] = c.get_quick_chosen24()
+        a0 = c.attacks_made
+        c.simulate_key(key("LeftMouseButton"), True); yield from rwait(0.15); lmb = c.attacks_made - a0
+        c.simulate_key(key("LeftMouseButton"), False); yield from rwait(0.9)
+        a0 = c.attacks_made
+        rt = yield from rt_press27(c, 0.2, probe=lambda: c.attacks_made - a0)
+        main["quick_blow"] = {"lmb_within_0_15s": lmb, "rt": rt}
+        yield from rwait(0.9)
+        res["main"] = main
+        # ---- the Martial Artist: RT is her dash
+        yield from restart("MartialArtist"); c = cb(); g = G["gen"]; yield from rwait(0.6)
+        kill_all_near(G["pawn"].get_actor_location(), 5000)
+        ma = {"rogue_controls": bool(g.get_editor_property("rogue_controls")), "dash_clip": g.get_editor_property("dash_clip") is not None}
+        d0 = c.dashes
+        ma["free"] = yield from rt_press27(c, 0.25, probe=lambda: c.dashes - d0)
+        yield from rwait(1.5)
+        cvar27("rd.QuickRT27", 0)
+        ch = yield from choose27(c); e = bar(c)[ch] if 0 <= ch < len(bar(c)) else None
+        d0 = c.dashes
+        o = yield from rt_press27(c, 0.9, probe=lambda: c.dashes - d0)
+        o.update({"slot": ch, "entry": e, "kept": e is not None and e in bar(c)}); ma["old_hold"] = o
+        cvar27("rd.QuickRT27", 1)
+        yield from rwait(1.5)
+        ch = yield from choose27(c); e = bar(c)[ch] if 0 <= ch < len(bar(c)) else None
+        d0 = c.dashes
+        o = yield from rt_press27(c, 0.25, probe=lambda: c.dashes - d0)
+        o.update({"slot": ch, "entry": e, "kept": e is not None and e in bar(c)}); ma["tap"] = o
+        yield from rwait(1.5)
+        ch = yield from choose27(c); e = bar(c)[ch] if 0 <= ch < len(bar(c)) else None
+        d0, r0 = c.dashes, c.quick_rt_removed27
+        o = yield from rt_press27(c, 0.9, probe=lambda: c.dashes - d0)
+        o.update({"slot": ch, "entry": e, "on_bar_after": e is not None and e in bar(c), "removed": c.quick_rt_removed27 - r0, "said": str(c.message)}); ma["hold"] = o
+        res["martial"] = ma
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cvar27("rd.QuickRT27", 1); quiet(False)
+        try: cb().set_inventory_open(False)
+        except Exception: pass
+    wname = res.get("found", {}).get("weapon")
+    inv = res.get("inventory", {}); i0, i1, i1s = inv.get("switch0", {}), inv.get("switch1", {}), inv.get("slot_one", {})
+    m = res.get("main", {}); oh, tp, h, s1, qb = m.get("old_hold", {}), m.get("tap", {}), m.get("hold", {}), m.get("slot_one", {}), m.get("quick_blow", {})
+    ma = res.get("martial", {}); mf, mo, mt, mh = ma.get("free", {}), ma.get("old_hold", {}), ma.get("tap", {}), ma.get("hold", {})
+    old_layout = not res.get("layout", {}).get("caster_controls", True)
+    # (the old rule shown: R3's place in the inventory and the main screen's hold took nothing off with the switch at 0)
+    res["fault_shown"] = {"inventory": i0.get("after") == wname, "main": oh.get("bar5") == wname, "martial_dash_at_press": mo.get("probe_half", 0) >= 1 and bool(mo.get("kept"))}
+    conds = {"no_error": "error" not in res,
+             "old_inventory_kept": i0.get("before") == wname and i0.get("after") == wname and not i0.get("why"),
+             "inventory_removed": i1.get("before") == wname and i1.get("after") == "None" and not i1.get("why"),
+             "inventory_slot_one_refused": i1s.get("slot1") == i1s.get("first") and i1s.get("refused") == 1,
+             "old_main_kept": m.get("old_chosen") == 4 and oh.get("bar5") == wname,
+             "tap_kept": m.get("chosen") == 4 and tp.get("bar5") == wname and tp.get("blows") == 0 and tp.get("taps") == 1,
+             # (its old meaning: on the old layout the chosen slot drawn as it is let go; on the casters' nothing, the slot still chosen)
+             "tap_old_meaning": (tp.get("drawn") == wname and tp.get("drawn_by_press") == 1) if old_layout else (tp.get("drawn_by_press") == 0 and tp.get("chosen_after") == 4),
+             "hold_filled": h.get("slot") == 4 and 0.6 <= (h.get("fill") or 0) <= 1.0,
+             "hold_removed": m.get("chosen2") == 4 and h.get("bar5") == "None" and h.get("removed") == 1 and h.get("blows") == 0 and "off the quick bar" in (h.get("said") or ""),
+             "hold_slot_one_refused": m.get("slot_one_chosen") == 0 and s1.get("slot1") == s1.get("first") and s1.get("refused") == 1,
+             "attack_quick": m.get("nothing_chosen") == -1 and qb.get("lmb_within_0_15s", 0) >= 1 and (not old_layout or qb.get("rt", {}).get("probe_half", 0) >= 1),
+             "martial_layout": ma.get("rogue_controls") is True and ma.get("dash_clip") is True,
+             "martial_free_dash_at_press": mf.get("probe_half", 0) >= 1,
+             "martial_old_dash_at_press": mo.get("probe_half", 0) >= 1 and bool(mo.get("kept")),
+             "martial_tap_dash_at_release": (mt.get("slot") or 0) >= 1 and mt.get("probe_half") == 0 and mt.get("probe_held") == 0 and mt.get("probe_after", 0) >= 1 and bool(mt.get("kept")),
+             "martial_hold_no_dash": (mh.get("slot") or 0) >= 1 and mh.get("probe_after") == 0 and not mh.get("on_bar_after") and mh.get("removed") == 1}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("quickrt27", not res["failed"], **res)
+
+
+def step_clock27():
+    """the list of 2026-12-11, PR 3 (rd.DungeonClock27): "the time of day under the minimap in a dungeon level". In the level it runs in
+    (the castle; a city's dungeon with -lv <its level>): with the switch at 0 (the old rule) the game instance's hour stands still over
+    20 s of play and nothing is written under the minimap; at 1 the line the HUD writes under the tactical minimap (GetClockDrawn27) is
+    "day N · HH:MM" of the game instance's hour (to the minute), the level's own hour (GetTownHour) the same, and over 60 s of play the
+    hour runs 60 s of the town's day (24 h in DayLengthSeconds times rd.TimeSpeed) within 3 %; a picture of the minimap"""
+    import re
+    res = {"level": G["w"].get_path_name().split(".")[-1]}; quiet(True)
+    try:
+        c = yield from restart("Warrior"); g = G["gen"]; yield from rwait(0.5)
+        kill_all_near(G["pawn"].get_actor_location(), 5000)
+        gi = GS.get_game_instance(G["w"])
+        day_len = float(g.get_editor_property("day_length_seconds"))
+        speed = float(unreal.SystemLibrary.get_console_variable_float_value("rd.TimeSpeed"))
+        res["day_length"] = day_len; res["time_speed"] = speed
+        def read():
+            return {"hour": round(float(gi.get_editor_property("town_hour")), 4), "day": int(gi.get_editor_property("town_day")),
+                    "gen_hour": round(float(g.get_town_hour()), 4), "drawn": str(c.get_clock_drawn27()), "clock": str(c.get_dungeon_clock27())}
+        cvar27("rd.DungeonClock27", 0); yield from wait(0.5)
+        t0 = now(); a = read(); yield from wait(20.0); b = read()
+        res["old"] = {"a": a, "b": b, "game_s": round(now() - t0, 2)}
+        cvar27("rd.DungeonClock27", 1); yield from wait(1.0)
+        t0 = now(); a = read(); yield from wait(60.0); b = read(); el = now() - t0
+        shot("clock27_minimap", "1280x720"); yield from rwait(1.2)
+        ran = (b["day"] * 24.0 + b["hour"]) - (a["day"] * 24.0 + a["hour"])
+        res["new"] = {"a": a, "b": b, "game_s": round(el, 2), "ran_h": round(ran, 4), "want_h": round(el * speed * 24.0 / day_len, 4)}
+        def parsed(r):
+            m_ = re.match(r"^day (\d+) · (\d\d):(\d\d)$", r["drawn"])
+            if not m_: return None
+            return {"day": int(m_.group(1)), "min": int(m_.group(2)) * 60 + int(m_.group(3)), "want_min": int(math.floor(r["hour"] * 60.0)), "want_day": r["day"]}
+        res["parsed"] = [parsed(a), parsed(b)]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cvar27("rd.DungeonClock27", 1); quiet(False)
+    o, n = res.get("old", {}), res.get("new", {})
+    oa, ob, na, nb = o.get("a", {}), o.get("b", {}), n.get("a", {}), n.get("b", {})
+    res["fault_shown"] = o.get("game_s", 0) >= 19.0 and oa.get("hour") == ob.get("hour") and oa.get("day") == ob.get("day")
+    ps = [p for p in res.get("parsed", []) if p]
+    conds = {"no_error": "error" not in res,
+             "old_stood_still": res["fault_shown"],
+             "old_hidden": oa.get("drawn") == "" and ob.get("drawn") == "",
+             "drawn": bool(na.get("drawn")) and bool(nb.get("drawn")) and na.get("drawn") == na.get("clock") and nb.get("drawn") == nb.get("clock"),
+             "drawn_is_the_hour": len(ps) == 2 and all(p["day"] == p["want_day"] and abs(p["min"] - p["want_min"]) <= 1 for p in ps),
+             "level_hour_same": abs(nb.get("gen_hour", -9) - nb.get("hour", 9)) < 0.01,
+             "ran_at_town_rate": n.get("want_h", 0) > 0 and abs(n.get("ran_h", 0) - n["want_h"]) <= 0.03 * n["want_h"]}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("clock27", not res["failed"], **res)
+
+
+STEPS.update({"quickrt27": step_quickrt27, "clock27": step_clock27})
+
 
 # ================================================================================================ the list of 2026-12-11 (docs/improvements27.txt), PR 4: saves
 SWITCHES27 = ("rd.KeepDoors27", "rd.KeepMap27", "rd.KeepTaken27", "rd.KeepPlace27")

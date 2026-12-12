@@ -21,6 +21,11 @@ The list of 2026-12-07 (docs/improvements25.txt, PR 1, RD/RDList25a.cpp): a run'
 line names it in its heading, and each place's "cpu25|<kind>|<name>|<hour>|<key>|<value>" and "gpu25|<kind>|<name>|<hour>|<key>|<value>"
 lines give three more tables under its run's table (threads and cores, the game thread by system, the GPU by pass); several runs at one
 resolution (crowd Low and High, people hidden) get the squares side by side. The baseline's heading is "Before list 25".
+
+Under the heading "List 27: Lumen and shadows at High" (the list of 2026-12-11, docs/improvements27.txt, PR 1, RD/RDList27a.cpp) the files
+are the same places run with rd.Quality27 off (`..._q27off_<WxH>.txt`: `perf_mistward.ps1 -Quality27 0`) and on (`..._q27on_<WxH>.txt`:
+`-Quality27 1`), side by side in the same way, each row also giving the groups (GI / reflections / shadows) the place was measured at in the
+run with the rule on, from its "q27|<kind>|<name>|<hour>|<mode>|<active>|<why>|<gi>|<refl>|<shadow>" line.
 """
 import os
 import re
@@ -43,6 +48,7 @@ def num(v):
 def read(path):
     info, rows = {}, []
     prof = {}          # (the list of 2026-12-07, PR 1: (kind, name, hour) -> {"cpu": {key: value}, "gpu": {key: value}})
+    q27 = {}           # (the list of 2026-12-11, PR 1: (kind, name, hour) -> the light's groups over the measure)
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
             p = line.rstrip("\n").split("|")
@@ -53,6 +59,9 @@ def read(path):
             if len(p) >= 6 and p[0] in ("cpu25", "gpu25"):
                 d = prof.setdefault((p[1], p[2], float(p[3])), {"cpu": {}, "gpu": {}})
                 d[p[0][:3]][p[4]] = num("|".join(p[5:]))
+                continue
+            if len(p) >= 10 and p[0] == "q27":
+                q27[(p[1], p[2], float(p[3]))] = {"mode": p[4], "active": p[5] == "1", "why": p[6], "groups": "/".join(p[7:10])}
                 continue
             # (the user's of 2026-11-29, piece 5: "home|<city>|<building>|<closed>|<entered>|<isolated share>" after a home's row: a Closed
             # home is filed only if she stood in its level, isolated throughout (the review: a plain stand would pass as Closed's))
@@ -85,6 +94,7 @@ def read(path):
                              "x": float(p[12]), "y": float(p[13]), "biome": p[14], "run": float(p[15])})
     for r in rows:
         r["prof"] = prof.get((r["kind"], r["name"], r["hour"]))
+        r["q27"] = q27.get((r["kind"], r["name"], r["hour"]))
     return info, rows
 
 
@@ -254,11 +264,13 @@ def section(heading, files, before):
 
 CLOSED_PAIR = ("immersive", "Immersive", "Immersive Interiors", "closed", "Closed", "Closed Structures")
 DLSS_PAIR = ("immersive", "TSR", "TSR", "dlss", "DLSS UP", "DLSS Ultra Performance")
+QUALITY_PAIR = ("q27off", "Epic", "Epic everywhere (rd.Quality27 0)", "q27on", "High", "High where it costs (rd.Quality27 1)")
 
 
 def closed_section(heading, files, pair=CLOSED_PAIR, intro=None):
     """two runs side by side, a table a resolution (the files named by their mode: `_<key>_` in the name)"""
     ka, sa, la, kb, sb, lb = pair
+    q27 = pair is QUALITY_PAIR          # (the list of 2026-12-11, PR 1: the groups each place was measured at with the rule on)
     runs = {}
     for path in files:
         base = os.path.basename(path).lower()
@@ -287,7 +299,7 @@ def closed_section(heading, files, pair=CLOSED_PAIR, intro=None):
             each = "; ".join(f"{m}: overall quality level {v[0].get('quality', '?')}, screen percentage {v[0].get('sp', '?')}" + (f" (by group: {v[0]['groups']})" if v[0].get("groups") else "")
                              for m, v in ((la, im), (lb, cl)) if v)
             lines += [f"### {res}", "", f"Measured ({when}) on {info.get('gpu', '?')}, vertical sync off and no frame cap{note}. {each}.", ""]
-        head = f"| Place | {sa} FPS | {sb} FPS | Change | {sa} p95 ms | {sb} p95 ms | {sa} GPU ms | {sb} GPU ms | Where (km) | Biome there |"
+        head = f"| Place | {sa} FPS | {sb} FPS | Change |" + (" Groups with the rule on (GI/refl/shadow) |" if q27 else "") + f" {sa} p95 ms | {sb} p95 ms | {sa} GPU ms | {sb} GPU ms | Where (km) | Biome there |"
         lines += [head, "|" + "---|" * (head.count("|") - 1)]
         rows_i = {place(r): r for r in (im[1] if im else [])}
         rows_c = {place(r): r for r in (cl[1] if cl else [])}
@@ -297,7 +309,7 @@ def closed_section(heading, files, pair=CLOSED_PAIR, intro=None):
             a, b = rows_i.get(k), rows_c.get(k)
             if (not a or "skipped" in a) and (not b or "skipped" in b):
                 why = (b or a)["skipped"]
-                lines.append(f"| {k} | skipped in both{' modes' if pair is CLOSED_PAIR else ''}: {why} |" + " |" * 8)
+                lines.append(f"| {k} | skipped in both{' modes' if pair is CLOSED_PAIR else ''}: {why} |" + " |" * (9 if q27 else 8))
                 continue
             def f(r, key, fmt="{:.1f}"):
                 return "-" if not r else ("skipped" if key != "fps" else f"skipped: {r['skipped']}") if "skipped" in r else fmt.format(r[key])
@@ -308,7 +320,11 @@ def closed_section(heading, files, pair=CLOSED_PAIR, intro=None):
             r0 = b if b and "skipped" not in b else a
             where = f"{r0['x'] / 1000:.1f}, {r0['y'] / 1000:.1f}" if r0 and "skipped" not in r0 else "-"
             biome = r0["biome"] if r0 and "skipped" not in r0 else "-"
-            lines.append(f"| {k} | {f(a, 'fps')} | {f(b, 'fps')} | {ch} | {f(a, 'p95')} | {f(b, 'p95')} | {f(a, 'gpu')} | {f(b, 'gpu')} | {where} | {biome} |")
+            grp_on = ""
+            if q27:
+                qd = b.get("q27") if b and "skipped" not in b else None
+                grp_on = f" {qd['groups']}{' (lowered: ' + qd['why'] + ')' if qd['active'] else ''} |" if qd else " - |"
+            lines.append(f"| {k} | {f(a, 'fps')} | {f(b, 'fps')} | {ch} |{grp_on} {f(a, 'p95')} | {f(b, 'p95')} | {f(a, 'gpu')} | {f(b, 'gpu')} | {where} | {biome} |")
         if means["closed"]:
             mi, mc = sum(means["immersive"]) / len(means["immersive"]), sum(means["closed"]) / len(means["closed"])
             cities = [(rows_i[k]["fps"], rows_c[k]["fps"]) for k in rows_c if rows_c[k].get("kind") in ("square", "street") and k in rows_i and "skipped" not in rows_i[k] and "skipped" not in rows_c[k]]
@@ -337,6 +353,19 @@ DLSS_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pipel
               "earlier run predates that field.")
 
 
+QUALITY_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Quality27 0|1 -WildsOnly -PlacesFrom "
+                 "<one places file>`, `RD/RDList16.cpp`), the editor closed, full screen, the same package run twice over the same places: "
+                 "**Epic** (`-RDQuality27=0`: the player's groups, every one at Epic) and **High** (`-RDQuality27=1`, the list of 2026-12-11's "
+                 "PR 1, `RD/RDList27a.cpp`: the scalability groups Global Illumination (Lumen's GI), Reflections (Lumen's reflections) and "
+                 "Shadows (the virtual shadow maps) lowered from Epic to High while she is in a city or in the wilds' worst biomes: the volcanoes, "
+                 "the glacial land, the temperate autumn forests). Each city's square and a street about 100 m off it at noon and at midnight, "
+                 "each biome at its nearest site to Brokenspire at noon, standing, then running 30 s from there. Each standing place settled 20 s "
+                 "after the world round her was built, then measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD "
+                 "hidden. FPS is the mean over the frames; p95 is the 95th percentile frame time in ms; GPU ms the engine's own GPU time. The "
+                 "groups column is what the engine read at the end of the place's measure in the run with the rule on (lowered: why the rule held "
+                 "them there); a place whose groups read 3/3/3 there was measured at Epic in both runs.")
+
+
 def main():
     doc, heading, files = sys.argv[1], sys.argv[2], sys.argv[3:]
     text = open(doc, encoding="utf-8").read() if os.path.exists(doc) else "# Performance\n\nThe packaged game's frame rate in every city and every biome, measured before and after the list of 2026-11-22 ([improvements16.txt](improvements16.txt)).\n\n"
@@ -345,6 +374,8 @@ def main():
         new = closed_section(heading, files)
     elif heading.lower().startswith("dlss"):
         new = closed_section(heading, files, DLSS_PAIR, DLSS_INTRO)
+    elif heading.lower().startswith("list 27: lumen"):
+        new = closed_section(heading, files, QUALITY_PAIR, QUALITY_INTRO)
     else:
         new = section(heading, files, before)
     # (the section of exactly this heading (not one that only starts with it); the new text put in as it is, not as a pattern)
