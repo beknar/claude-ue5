@@ -175,6 +175,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumRooms() const { return Rooms.Num(); }
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumDoors() const { return Doors.Num(); }
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") int32 GetNumContainers() const { return Containers.Num(); }
+	// ---- the list of 2026-12-11, PR 4 (RDList27d.cpp): a save keeps the doors and the maps
+	/** each door that swings (no cell, lift or lever), "<i>|<target>|<alpha>|<open angle>|<x>|<y>|<z>|<by a monster>|<angle measured on its pivot>" */
+	TArray<FString> GetDoorStates27() const;
+	/** a door laid as it was kept: at once, no swing heard (false: no such door, or not the one kept there: its middle 30 cm off) */
+	bool SetDoorState27(int32 I, const FVector2D& Center, float Target, float Angle, bool bByMonster);
+	/** a set's map from its plan alone, nothing built (as Census: its rooms and hallways, no doors, chests or torches) */
+	static bool PlanMap27(class ARDDungeonGenerator* InGenerator, FIntPoint InCoord, int32 InSeed, FRDSectionMap& Out);
+	/** its table food, "<i>|<x>|<y>|<z>|<taken>|<pieces drawn>|<items, comma separated>" */
+	TArray<FString> GetTableFood27() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FVector GetDoorLocation(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetDoorOpenAlpha(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") bool IsDoorCell(int32 Index) const;

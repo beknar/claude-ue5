@@ -164,6 +164,14 @@ The list of 2026-12-09, PR 1 (RD/RDList26a.cpp; each a "failed" list, the old ru
            and a fresh crusher's block walked through (the fault)
   anvil26  a found weapon with a slash: the anvil marks it, Enter refuses it (the slash named), break-all passes it by; the slash
            taken off (RemoveSlash), it breaks down; with rd.SlashKeep26 0 broken down with the slash back in her pack
+  save27   (the list of 2026-12-11, PR 4) doors opened, rooms seen, a table's weapon or shield and its food taken in the start set and
+           tier 2's sets, a save in a tier 2 set, loaded: every door as it stood (its leaf's angle measured on its pivot), every set's
+           seen rooms on the maps at once (the sets not built too: planned from their seeds), the things taken still gone (by what
+           and where), she where she saved. Run first with rd.KeepDoors27, KeepMap27, KeepTaken27, KeepPlace27 at 0 (what fails is
+           recorded: the fault), then at 1
+  cards27  two saves, one with a place holding a comma, one written with no tier (as one made before it): the save's head has its
+           tier, the Load page's and the drop-down's card lines say "Tier N" after the hero, the card's place is the whole place
+           (split by field, not at its first ", "), the old save's tier read from its game
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -12046,6 +12054,248 @@ def step_clock27():
 
 
 STEPS.update({"quickrt27": step_quickrt27, "clock27": step_clock27})
+
+
+# ================================================================================================ the list of 2026-12-11 (docs/improvements27.txt), PR 4: saves
+SWITCHES27 = ("rd.KeepDoors27", "rd.KeepMap27", "rd.KeepTaken27", "rd.KeepPlace27")
+def lines27(fn): return [str(l).split("|") for l in fn()]
+def load27(slot):
+    """a save loaded as the menu loads it: the level opened again, its world's clock begun again; the generator, her pawn read anew"""
+    g = G["gen"]; out = {}
+    G["travel_until"] = time.time() + 120
+    tw0 = now(); out["load"] = g.load_game_from(slot)
+    t0 = time.time(); gone = False
+    while time.time() - t0 < 100:
+        yield
+        w = UES.get_game_world()
+        if w is None: gone = True; continue
+        refresh()
+        if G.get("gen") and G.get("pawn") and cb() and GS.get_time_seconds(w) < tw0 - 5: break
+    G.pop("travel_until", None); yield from wait(1.0); refresh()
+    out["reopened"] = gone or now() < tw0 - 3
+    # (the kept sets' maps planned and her place put back: read when they are done)
+    t0 = time.time()
+    while time.time() - t0 < 30:
+        st = {l[0]: l for l in lines27(G["gen"].get_save27)}
+        if st.get("maps", ["", "0", "0"])[2] == "0" and st.get("place", ["", "none"])[1] not in ("waiting",): break
+        yield from rwait(0.2)
+    yield from wait(0.5); refresh()
+    out["state"] = {l[0]: l[1:] for l in lines27(G["gen"].get_save27)}
+    return out
+def take_pickup27(p):
+    """a table's weapon or shield taken with F from beside its table (as step_pickups): True once its line reads taken"""
+    g = G["gen"]; at = V(float(p[4]), float(p[5]), float(p[6])); S = g.get_section(I2(int(p[0]), int(p[1]))); room = S.room_at(at)
+    for r_ in (120.0, 150.0, 175.0):
+        for k in range(16):
+            q = V(at.x + math.cos(k * math.pi / 8) * r_, at.y + math.sin(k * math.pi / 8) * r_, at.z - 80.0)
+            if S.room_at(q) != room: continue
+            put(q, face(q, at, -30)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.2)
+            hl = G["pawn"].get_actor_location()
+            if dist2(hl, at) < 190.0 and str(g.describe_nearest(hl, 260.0)).startswith("take the"):
+                yield from slate_hold("F", 0.08); yield from wait(0.3)
+                mine = next((a for a in lines27(g.get_pickup_lines) if a[:3] == p[:3]), None)
+                return bool(mine and mine[7] == "1")
+    return False
+def take_food27(f):
+    """a prep table's food taken with F from one of its four sides: True once its line reads taken"""
+    g = G["gen"]; at = V(float(f[3]), float(f[4]), float(f[5]))
+    for dx, dy, yaw in ((110, 0, 180), (-110, 0, 0), (0, 110, -90), (0, -110, 90)):
+        put(V(at.x + dx, at.y + dy, at.z - 80.0), yaw); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+        yield from slate_hold("F", 0.08); yield from wait(0.3)
+        mine = next((a for a in lines27(g.get_table_food27) if a[:3] == f[:3]), None)
+        if mine and mine[6] == "1": return True
+    return False
+def save27_run(on, tag):
+    """one run: the switches set, the things done, saved, loaded and compared; the result's "failed" names what did not come back"""
+    for s in SWITCHES27: cvar24(s, 1 if on else 0)
+    out = {"switches": 1 if on else 0}
+    c = yield from restart("Warrior"); g = G["gen"]; quiet(True)
+    made = yield from tier2_sets()
+    if not made: g.debug_open_tiers(2, True); yield from wait(0.5); made = yield from tier2_sets()
+    if not made: raise RuntimeError("no tier 2 set made")
+    T2 = made[0]; out["sets"] = [[0, 0]] + [[s_.x, s_.y] for s_ in made]
+    # ---- doors: two of each of the start set and the first tier 2 set opened, from either side; the others left as they are
+    opened = []
+    for S_ in (I2(0, 0), T2):
+        S = g.get_section(S_); n = 0
+        for d in [x for x in lines27(g.get_doors27) if int(x[0]) == S_.x and int(x[1]) == S_.y]:
+            i = int(d[2])
+            if n >= 2 or float(d[3]) > 0.5: continue
+            dl = S.get_door_location(i); sd = 60.0 if n == 0 else -60.0
+            S.push_door(i, V(dl.x + sd, dl.y + sd, dl.z)); yield from wait(0.1)
+            if S.is_target_open(True, i): opened.append([S_.x, S_.y, i]); n += 1
+    yield from wait(2.0)
+    out["doors_opened"] = opened
+    # ---- rooms seen: three rooms of each tier 2 set made, the start set's too
+    for S_ in [I2(0, 0)] + made:
+        S = g.get_section(S_)
+        if not S: continue
+        seen = 0
+        for ri in range(S.get_num_rooms()):
+            if seen >= 3 or len(S.get_room_free_tiles(ri)) < 2: continue
+            put(S.get_room_center(ri), 0.0); yield from wait(0.4); seen += 1
+    # ---- a table's weapon or shield and a prep table's food
+    P = [p for p in lines27(g.get_pickup_lines) if p[7] == "0" and p[8] == "1"]
+    out["pickups_found"] = len(P); out["pickup_items"] = sorted({p[3] for p in P})
+    kinds = {str(i.name): str(i.kind) for i in g.get_editor_property("items")}
+    out["pickup_kinds"] = sorted({kinds.get(p[3], "?") for p in P})
+    took = []
+    for p in P[:6]:
+        if len(took) >= 2: break
+        ok_ = yield from take_pickup27(p)
+        if ok_: took.append(p[:7])
+    out["pickups_taken"] = took
+    F_ = [f for f in lines27(g.get_table_food27) if f[6] == "0" and int(f[7]) > 0]
+    out["food_found"] = len(F_); food = []
+    for f in F_[:6]:
+        if len(food) >= 1: break
+        ok_ = yield from take_food27(f)
+        if ok_: food.append(f[:6])
+    out["food_taken"] = food
+    # ---- her place: a free tile of a room of the tier 2 set, facing 37 degrees
+    S = g.get_section(T2); tiles = []
+    for ri in range(S.get_num_rooms()):
+        tiles = list(S.get_room_free_tiles(ri))
+        if len(tiles) >= 4: break
+    spot = tiles[len(tiles) // 2] if tiles else S.get_room_center(0)
+    put(spot, 37.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.0)
+    L0 = G["pawn"].get_actor_location(); out["her_saved"] = [round(L0.x), round(L0.y), round(L0.z)]
+    # ---- what stood, then the save
+    before = {"doors": {tuple(d[:3]): d for d in lines27(g.get_doors27)}, "map": {(m[0], m[1]): set(m[5].split(",")) - {""} for m in lines27(g.get_map_seen27)},
+              "pickups": [p for p in lines27(g.get_pickup_lines) if p[7] == "1"], "food": [f for f in lines27(g.get_table_food27) if f[6] == "1"]}
+    out["before"] = {"doors": len(before["doors"]), "doors_open": sum(1 for d in before["doors"].values() if float(d[3]) > 0.5),
+                     "map_sets": len(before["map"]), "seen_rects": sum(len(v) for v in before["map"].values()), "pickups_taken": len(before["pickups"]), "food_taken": len(before["food"])}
+    slot = f"save_test27_{tag}"
+    out["saved"] = g.save_game_now(slot, "test", f"Test 27 {tag}")
+    out["info"] = str(g.get_save_info(slot))
+    ld = yield from load27(slot); out["load"] = ld; g = G["gen"]; quiet(True)
+    # ---- the maps at once: every set seen before, its seen rooms (before any set is built for the comparison)
+    after_map = {(m[0], m[1]): (set(m[5].split(",")) - {""}, m[2]) for m in lines27(g.get_map_seen27)}
+    miss_map = [list(k) for k, v in before["map"].items() if v and not v <= after_map.get(k, (set(), "0"))[0]]
+    out["map"] = {"sets_before": len([1 for v in before["map"].values() if v]), "sets_missing_seen": miss_map[:8], "missing": len(miss_map),
+                  "unbuilt_shown": sum(1 for k, v in after_map.items() if v[1] == "0" and v[0])}
+    # ---- her place
+    L = G["pawn"].get_actor_location()
+    out["place"] = {"her_after": [round(L.x), round(L.y), round(L.z)], "off_cm": round(dist2(L, L0)), "dz_cm": round(L.z - L0.z), "state": ld.get("state", {}).get("place")}
+    # ---- the doors: every set that had doors built, compared door by door
+    for k in {(d[0], d[1]) for d in before["doors"].values()}:
+        S_ = I2(int(k[0]), int(k[1]))
+        if not g.is_section_generated(S_): g.generate_section_now(S_)
+        yield from built(S_, 20.0)
+    yield from wait(0.5)
+    after_doors = {tuple(d[:3]): d for d in lines27(g.get_doors27)}
+    bad = []
+    for k, d in before["doors"].items():
+        a = after_doors.get(k)
+        if not a: bad.append(list(k) + ["gone"]); continue
+        # (a door still swinging when she saved (its alpha between 0 and 1: one opened as she was put near it, a27a's four at 3 degrees) is
+        # laid where its swing ends: its target is compared, its angle only for a door at rest)
+        settled = float(d[4]) <= 0.001 or float(d[4]) >= 0.999
+        if (float(a[3]) > 0.5) != (float(d[3]) > 0.5) or (settled and abs(float(a[5]) - float(d[5])) > 3.0): bad.append(list(k) + [d[3], d[4], d[5], a[3], a[5]])
+    def open_in(doors, o): return float((doors.get((str(o[0]), str(o[1]), str(o[2]))) or ["", "", "", "0"])[3]) > 0.5
+    out["doors"] = {"compared": len(before["doors"]), "differ": len(bad), "first": bad[:6],
+                    "swinging_at_save": sum(1 for d in before["doors"].values() if 0.001 < float(d[4]) < 0.999),
+                    # (the doors the step opened that still stood open when she saved (a27a: 2 of 4 had shut again before the save, by the game's
+                    # own rules, not the save's): each open after the load)
+                    "opened_open_at_save": sum(1 for o in opened if open_in(before["doors"], o)),
+                    "opened_kept": sum(1 for o in opened if open_in(before["doors"], o) and open_in(after_doors, o))}
+    # ---- the things taken: still gone, by what and where
+    ap = lines27(g.get_pickup_lines); af = lines27(g.get_table_food27)
+    def same_pickup(b, a): return a[0] == b[0] and a[1] == b[1] and a[3] == b[3] and abs(float(a[4]) - float(b[4])) < 15 and abs(float(a[5]) - float(b[5])) < 15
+    def same_food(b, a): return a[0] == b[0] and a[1] == b[1] and abs(float(a[3]) - float(b[3])) < 15 and abs(float(a[4]) - float(b[4])) < 15
+    lost_p = [b[:7] for b in before["pickups"] if not any(same_pickup(b, a) and a[7] == "1" and a[8] == "0" for a in ap)]
+    lost_f = [b[:6] for b in before["food"] if not any(same_food(b, a) and a[6] == "1" and a[7] == "0" for a in af)]
+    out["taken"] = {"pickups_back": lost_p, "food_back": lost_f, "pickups_compared": len(before["pickups"]), "food_compared": len(before["food"])}
+    out["state_after"] = {l[0]: l[1:] for l in lines27(g.get_save27)}
+    shot(f"save27_{tag}", "1280x720"); yield from rwait(0.8)
+    conds = {"saved": bool(out["saved"]) and out["info"].count("|") >= 6, "reopened": bool(ld.get("reopened")),
+             "doors": out["doors"]["compared"] > 0 and out["doors"]["differ"] == 0 and out["doors"]["opened_kept"] == out["doors"]["opened_open_at_save"] > 0,
+             "map": out["map"]["sets_before"] > 0 and out["map"]["missing"] == 0,
+             "taken": out["taken"]["pickups_compared"] + out["taken"]["food_compared"] > 0 and not lost_p and not lost_f,
+             "place": out["place"]["off_cm"] < 120 and abs(out["place"]["dz_cm"]) < 150}
+    out["failed"] = [k for k, v in conds.items() if not v]
+    return out
+
+
+def step_save27():
+    """the list of 2026-12-11, PR 4: "saves keep the dungeon as it was". In the start set and tier 2's sets: doors opened from either side, rooms
+    seen, a table's weapon or shield and a prep table's food taken (no potion or scroll lies on a dungeon's table: the pickups' kinds are listed),
+    she in a tier 2 set; saved and loaded. Compared: every door's state and its leaf's angle measured on its pivot (each set built again), every
+    set's seen rooms on the maps as the level opens (the sets not built too), the things taken still gone by what and where, she within 1.2 m of
+    where she saved. Run first with rd.KeepDoors27, KeepMap27, KeepTaken27 and KeepPlace27 at 0 (what fails is the fault, recorded), then at 1"""
+    res = {}
+    try:
+        res["off"] = yield from save27_run(False, "off")
+        refresh()
+        res["on"] = yield from save27_run(True, "on")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        refresh()
+        for s in SWITCHES27: cvar24(s, 1)
+        try: quiet(False)
+        except Exception: pass
+    off = res.get("off", {}); on = res.get("on", {})
+    # (the fault: which of the four came back wrong with the rules of before; the taken things were kept by index before and may come back
+    # right in a kept dungeon whose sets are laid the same: said, not failed)
+    res["fault_shown"] = {k: (k in off.get("failed", [])) or "NOT SHOWN with the switch at 0" for k in ("doors", "map", "taken", "place")}
+    conds = {"no_error": "error" not in res, "on_all": bool(on) and not on.get("failed"),
+             "off_doors_fail": "doors" in off.get("failed", []), "off_map_fail": "map" in off.get("failed", []), "off_place_fail": "place" in off.get("failed", [])}
+    res["failed"] = [k for k, v in conds.items() if not v] + [f"on:{k}" for k in on.get("failed", [])]
+    step_result("save27", not res["failed"], **res)
+
+
+def step_cards27():
+    """the list of 2026-12-11, PR 4: "the cards say the tier". Two saves: one whose place holds a comma ("the wilds: Forest, 3 km from
+    Brokenspire"), one written with no tier (as a save made before it). The save's head has seven fields, the seventh her growth tier; the
+    Load page's card line and the Save page's drop-down say "(Warrior, Tier N)"; the card's three lines split by field: its name, the whole place,
+    its date with "(Warrior, Tier N)"; the old save's head reads tier 0 and its card the tier read from its game (1 or more); a picture"""
+    res = {}; place = "the wilds: Forest, 3 km from Brokenspire"
+    try:
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True)
+        tier = g.growth_tier(); res["growth_tier"] = tier
+        g.set_save_test27(place, False); res["saved_comma"] = g.save_game_now("save_test27_cards", "test", "Cards 27")
+        g.set_save_test27("", True); res["saved_old"] = g.save_game_now("save_test27_old", "test", "Old 27")
+        g.set_save_test27("", False); yield from rwait(1.2)
+        res["info_comma"] = str(g.get_save_info("save_test27_cards")); res["info_old"] = str(g.get_save_info("save_test27_old"))
+        res["tier_old_read"] = g.get_save_tier27("save_test27_old")
+        res["slots"] = [str(s) for s in g.get_save_slots() if "test27" in str(s)]
+        g.set_menu_open(True); yield from rwait(0.3)
+        ml = [str(x) for x in g.get_menu_lines()]
+        g.activate_menu_line(next(i for i, l in enumerate(ml) if l == "button|Load a game")); yield from rwait(0.4)
+        ll = [str(x) for x in g.get_menu_lines()]; cards = [str(x) for x in g.get_menu_cards27()]
+        res["load_lines"] = [l for l in ll if "27" in l]; res["load_cards"] = [x for x in cards if "27" in x]
+        shot("cards27_load", "1280x720"); yield from rwait(1.0)
+        g.set_menu_open(False); yield from rwait(0.3)
+        g.set_menu_open(True); yield from rwait(0.3)
+        ml = [str(x) for x in g.get_menu_lines()]
+        g.activate_menu_line(next(i for i, l in enumerate(ml) if l == "button|Save the game")); yield from rwait(0.3)
+        sl = [str(x) for x in g.get_menu_lines()]
+        g.activate_menu_line(next(i for i, l in enumerate(sl) if l.startswith("choice|Save over"))); yield from rwait(0.3)
+        res["over_lines"] = [str(x) for x in g.get_menu_lines() if "27" in str(x)]; res["over_cards"] = [str(x) for x in g.get_menu_cards27() if "27" in str(x)]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: G["gen"].set_save_test27("", False); G["gen"].set_menu_open(False)
+        except Exception: pass
+        quiet(False)
+    ic = res.get("info_comma", "").split("|"); io = res.get("info_old", "").split("|"); t = res.get("growth_tier", -1)
+    card = next((x.split("|") for x in res.get("load_cards", []) if x.startswith("Cards 27|")), [])
+    card_old = next((x.split("|") for x in res.get("load_cards", []) if x.startswith("Old 27|")), [])
+    conds = {"no_error": "error" not in res, "saved": bool(res.get("saved_comma")) and bool(res.get("saved_old")),
+             "head_tier": len(ic) == 7 and ic[2] == place and ic[6] == str(t) and t >= 1,
+             "line_tier": any("Cards 27" in l and f"(Warrior, Tier {t})" in l for l in res.get("load_lines", [])),
+             "card_split": len(card) == 3 and card[1] == place and card[2].endswith(f"(Warrior, Tier {t})"),
+             "over_tier": any(x.startswith("Cards 27|") and x.split("|")[1] == place and f"Tier {t}" in x for x in res.get("over_cards", [])),
+             "old_head_no_tier": len(io) == 7 and io[6] == "0",
+             "old_read": res.get("tier_old_read", 0) >= 1 and len(card_old) == 3 and f"Tier {res.get('tier_old_read')}" in card_old[2]}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("cards27", not res["failed"], **res)
+
+
+STEPS.update({"save27": step_save27, "cards27": step_cards27})
 
 
 def run():

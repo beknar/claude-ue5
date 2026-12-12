@@ -1082,7 +1082,7 @@ TArray<FString> ARDDungeonGenerator::GetPickupLines() const
 			{
 				const ARDSection::FPickup& P = S->Pickups[I];
 				Out.Add(FString::Printf(TEXT("%d|%d|%d|%s|%.0f|%.0f|%.0f|%d|%d"), KV.Key.X, KV.Key.Y, I, *P.Item.ToString(), P.At.X, P.At.Y, P.At.Z,
-					TakenPickups.Contains(FIntVector(KV.Key.X, KV.Key.Y, I)) ? 1 : 0, P.Mesh.IsValid() && P.Mesh->IsVisible() ? 1 : 0));
+					PickupTaken27(S, I) ? 1 : 0, P.Mesh.IsValid() && P.Mesh->IsVisible() ? 1 : 0));
 			}
 	return Out;
 }
@@ -1241,7 +1241,7 @@ FString ARDDungeonGenerator::DescribeSpecialNear(const FVector& From) const
 			{
 				if (bWeaponPickups)
 					for (int32 I = 0; I < S->Pickups.Num(); ++I)
-						if (!TakenPickups.Contains(FIntVector(S->Coord.X, S->Coord.Y, I)) && S->Pickups[I].Mesh.IsValid() && FVector::Dist2D(S->Pickups[I].At, From) < 200.f)
+						if (!PickupTaken27(S, I) && S->Pickups[I].Mesh.IsValid() && FVector::Dist2D(S->Pickups[I].At, From) < 200.f)
 							return FString::Printf(TEXT("take the %s"), *S->Pickups[I].Item.ToString().ToLower());
 				if (!bSpecialRooms) continue;
 				for (const ARDSection::FFixture& F : S->Fixtures)
@@ -1285,12 +1285,12 @@ FString ARDDungeonGenerator::UseSpecialNear(const FVector& From)
 				{
 					int32 Best = -1; float BestD = 200.f;
 					for (int32 I = 0; I < S->Pickups.Num(); ++I)
-						if (!TakenPickups.Contains(FIntVector(S->Coord.X, S->Coord.Y, I)) && S->Pickups[I].Mesh.IsValid())
+						if (!PickupTaken27(S, I) && S->Pickups[I].Mesh.IsValid())
 							if (const float D = FVector::Dist2D(S->Pickups[I].At, From); D < BestD) { BestD = D; Best = I; }
 					if (Best >= 0)
 					{
 						ARDSection::FPickup& P = S->Pickups[Best];
-						TakenPickups.Add(FIntVector(S->Coord.X, S->Coord.Y, Best)); ++PickupsTaken;
+						TakenPickups.Add(FIntVector(S->Coord.X, S->Coord.Y, Best)); TakePickup27(S, Best); ++PickupsTaken;          // (the list of 2026-12-11, PR 4: by its key too)
 						if (UStaticMeshComponent* M = P.Mesh.Get()) M->DestroyComponent();
 						Pc->AddItem(P.Item, 1);
 						Pc->ShowMessage(FString::Printf(TEXT("You take the %s from the table"), *P.Item.ToString().ToLower()));
@@ -1418,7 +1418,7 @@ void ARDSection::AddPickup(FName Item, const FVector& P, float Yaw)
 	FPickup Pk; Pk.Item = Item; Pk.At = P;
 	const int32 Index = Pickups.Num();
 	UStaticMesh* Mesh = Generator ? Generator->PickupMeshOf(Item) : nullptr;
-	if (Mesh && bBuildInteractive && !bCensus && !Generator->TakenPickups.Contains(FIntVector(Coord.X, Coord.Y, Index)))
+	if (Mesh && bBuildInteractive && !bCensus && !Generator->PickupTakenAt27(Coord, Index, P, Item))          // (the list of 2026-12-11, PR 4: by what and where, RDList27d.cpp)
 	{
 		// (laid flat: its longest side across the table, its thinnest up; on the table's top, where the decoration lay)
 		const FBox Bx = Mesh->GetBoundingBox();
