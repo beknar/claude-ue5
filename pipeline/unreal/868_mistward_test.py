@@ -11941,9 +11941,17 @@ def save27_run(on, tag):
     for k, d in before["doors"].items():
         a = after_doors.get(k)
         if not a: bad.append(list(k) + ["gone"]); continue
-        if (float(a[3]) > 0.5) != (float(d[3]) > 0.5) or abs(float(a[5]) - float(d[5])) > 3.0: bad.append(list(k) + [d[3], d[5], a[3], a[5]])
+        # (a door still swinging when she saved (its alpha between 0 and 1: one opened as she was put near it, a27a's four at 3 degrees) is
+        # laid where its swing ends: its target is compared, its angle only for a door at rest)
+        settled = float(d[4]) <= 0.001 or float(d[4]) >= 0.999
+        if (float(a[3]) > 0.5) != (float(d[3]) > 0.5) or (settled and abs(float(a[5]) - float(d[5])) > 3.0): bad.append(list(k) + [d[3], d[4], d[5], a[3], a[5]])
+    def open_in(doors, o): return float((doors.get((str(o[0]), str(o[1]), str(o[2]))) or ["", "", "", "0"])[3]) > 0.5
     out["doors"] = {"compared": len(before["doors"]), "differ": len(bad), "first": bad[:6],
-                    "opened_kept": sum(1 for o in opened if (after_doors.get((str(o[0]), str(o[1]), str(o[2]))) or ["", "", "", "0"])[3] not in ("0.00", "0"))}
+                    "swinging_at_save": sum(1 for d in before["doors"].values() if 0.001 < float(d[4]) < 0.999),
+                    # (the doors the step opened that still stood open when she saved (a27a: 2 of 4 had shut again before the save, by the game's
+                    # own rules, not the save's): each open after the load)
+                    "opened_open_at_save": sum(1 for o in opened if open_in(before["doors"], o)),
+                    "opened_kept": sum(1 for o in opened if open_in(before["doors"], o) and open_in(after_doors, o))}
     # ---- the things taken: still gone, by what and where
     ap = lines27(g.get_pickup_lines); af = lines27(g.get_table_food27)
     def same_pickup(b, a): return a[0] == b[0] and a[1] == b[1] and a[3] == b[3] and abs(float(a[4]) - float(b[4])) < 15 and abs(float(a[5]) - float(b[5])) < 15
@@ -11954,7 +11962,7 @@ def save27_run(on, tag):
     out["state_after"] = {l[0]: l[1:] for l in lines27(g.get_save27)}
     shot(f"save27_{tag}", "1280x720"); yield from rwait(0.8)
     conds = {"saved": bool(out["saved"]) and out["info"].count("|") >= 6, "reopened": bool(ld.get("reopened")),
-             "doors": out["doors"]["compared"] > 0 and out["doors"]["differ"] == 0 and out["doors"]["opened_kept"] == len(opened) and len(opened) > 0,
+             "doors": out["doors"]["compared"] > 0 and out["doors"]["differ"] == 0 and out["doors"]["opened_kept"] == out["doors"]["opened_open_at_save"] > 0,
              "map": out["map"]["sets_before"] > 0 and out["map"]["missing"] == 0,
              "taken": out["taken"]["pickups_compared"] + out["taken"]["food_compared"] > 0 and not lost_p and not lost_f,
              "place": out["place"]["off_cm"] < 120 and abs(out["place"]["dz_cm"]) < 150}
