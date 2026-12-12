@@ -6130,8 +6130,9 @@ public:
 	 *  <capx>|<y>|<z>|<shoved>|<held>|<walking>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetTower27() const;
 	/** tests: a plain townsperson near a point made to stand in the nearest lived-in building's doorway, its door opened; "ok|<person>|<midx>|
-	 *  <y>|<z>|<inx>|<iny>|<building>|<door>" or "none|<why>" */
-	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") FString PlaceFolkInDoor27(FVector Near);
+	 *  <y>|<z>|<inx>|<iny>|<building>|<door>" or "none|<why>". bFar (Closed Structures, rd.Far30 1): a building emptied to its far inside,
+	 *  the person 60 cm within its doorway up there (the far inside's way out) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") FString PlaceFolkInDoor27(FVector Near, bool bFar = false);
 	/** tests: tower person I held standing at a point of her floor (a walker's walk stopped, its idle played); false: none */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") bool HoldTowerFolk27(int32 I, FVector At, float Yaw);
 	/** tests: a walker sent through tower door Door (bNear: put first on the open floor two cells before it); the walker's index or -1 */

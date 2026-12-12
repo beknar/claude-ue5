@@ -25287,3 +25287,118 @@ def step_shove27():
 
 
 STEPS.update({"towerfolk27": step_towerfolk27, "towerdoors27": step_towerdoors27, "shove27": step_shove27})
+
+
+def step_shove27c():
+    """the list of 2026-12-11, PR 8, in Closed Structures (the user's "trapped inside a house by an NPC" may be in either mode): Brokenspire at
+    noon built Closed with rd.Far30 1 (rd.React24 0). A home entered by F at its door (she is up there, 20 km, inside its walls); a resident put
+    60 cm within its doorway up there (PlaceFolkInDoor27 bFar: the far inside's way out, its door opened), and she walking from 230 cm inside out
+    through the doorway. With rd.Shove27 0 she is held (not past where it stood in 3 s); with it on the person moved (a shove, not a pass through)
+    50 cm or more off her line, she past where it stood within 2 s of touching it, and down in the town outside the door after"""
+    res = {}; conds = {}; quiet(True)
+    g = G["gen"]; h_was = None
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    f0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Far30")
+    def her(): return G["pawn"].get_actor_location()
+    def is_up(): return her().z > UP30 * 0.5
+    def built():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5); refresh()
+    def enter(e):
+        # (F at its door from 150 cm outside, as far30's visit; true once she is in it, up there)
+        g = G["gen"]
+        yaw_in = math.degrees(math.atan2(-e["out"].y, -e["out"].x))
+        for _ in range(4):
+            put(V(e["door"].x + e["out"].x * 150.0, e["door"].y + e["out"].y * 150.0, 0), yaw=yaw_in); stop21(); yield from rwait(0.8)
+            if "enter" in str(g.describe_nearest(her())):
+                g.interact_nearest(her()); break
+        t1 = time.time()
+        while time.time() - t1 < 25 and (bstate17()["in"] != e["i"] or bstate17()["pending"] >= 0 or g.is_cover_up16()): yield from rwait(0.3)
+        yield from rwait(1.0)
+        return bstate17()["in"] == e["i"] and is_up()
+    def leave(e):
+        # (out by its door from inside if she is still in it)
+        g = G["gen"]
+        if bstate17()["in"] != e["i"]: return
+        put(V(e["door"].x - e["out"].x * 140.0, e["door"].y - e["out"].y * 140.0, 0), yaw=math.degrees(math.atan2(e["out"].y, e["out"].x)), z=UP30)
+        stop21(); yield from rwait(0.6); g.interact_nearest(her()); yield from rwait(1.5)
+    try:
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        refresh(); g = G["gen"]
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        h_was = g.get_town_hour()
+        con25("rd.Far30 1")
+        set_structures17(1); g.rebuild_town(G["gi"].get_editor_property("town_seed")); yield from rwait(3.0); yield from built(); refresh(); g = G["gen"]
+        g.set_town_hour(12.0); con25("rd.React24 0")
+        res["far"] = far30()
+        conds["far_on"] = res["far"]["on"] == 1
+        sq = place("square")
+        # (homes she can enter, nearest the square first; the one whose doorway the person is put in)
+        en = sorted(enterable17(), key=lambda e: dist2(e["door"], sq))
+        homes = [e for e in en if "home" in str(e["label"]).lower() or "house" in str(e["label"]).lower()] or en
+        rounds = {}
+        for tag, v in (("old", 0), ("new", 1)):
+            con25(f"rd.Shove27 {v}")
+            e = None; p = None
+            for cand in homes[:6]:
+                ok_in = yield from enter(cand)
+                if not ok_in:
+                    yield from leave(cand); continue
+                r = str(G["gen"].place_folk_in_door27(cand["door"], True)).split("|")
+                if r[0] == "ok" and int(r[7]) == cand["i"]:
+                    e = cand
+                    p = {"i": int(r[1]), "mid": V(float(r[2]), float(r[3]), float(r[4])), "in": V(float(r[5]), float(r[6]), 0), "bld": int(r[7]), "door": int(r[8])}
+                    break
+                yield from leave(cand)
+            if not p: rounds[tag] = {"none": True}; continue
+            g = G["gen"]
+            yield from wait(0.5)
+            s0 = shove27()
+            tf = g.get_townsfolk(p["i"])
+            p_up = tf.get_actor_location().z > UP30 * 0.5
+            # (from 230 cm inside the doorway's line out to 250 cm outside it: through the person)
+            line_mid = V(p["mid"].x - p["in"].x * 60.0, p["mid"].y - p["in"].y * 60.0, 0)
+            stand = V(line_mid.x + p["in"].x * 230, line_mid.y + p["in"].y * 230, 0); goal = V(line_mid.x - p["in"].x * 250, line_mid.y - p["in"].y * 250, 0)
+            w_ = yield from shove_walk27(stand, goal, p["mid"].z, lambda: tf.get_actor_location(), 3.0 if v == 0 else 4.0)
+            s1 = shove27()
+            w_.update({"person": p["i"], "bld": p["bld"], "label": e["label"], "person_up": p_up, "mid_z_km": round(p["mid"].z / 100000.0, 2),
+                       "shoves": s1.get("shoves", 0) - s0.get("shoves", 0), "passes": s1.get("passes", 0) - s0.get("passes", 0),
+                       "last": [{"who": x["who"], "secs": x["secs"], "tried": x["tried"]} for x in s1["last"][-2:]],
+                       "she_up_after": is_up(), "in_after": bstate17()["in"], "person_up_after": tf.get_actor_location().z > UP30 * 0.5})
+            rounds[tag] = w_
+            if v == 1:
+                G["pawn"].set_actor_hidden_in_game(True); shot("shove27c_door", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            yield from leave(e)
+        res["rounds"] = rounds
+        o, n = rounds.get("old", {}), rounds.get("new", {})
+        conds["person_up_in_doorway"] = bool(o) and not o.get("none") and o["person_up"] and bool(n) and not n.get("none") and n["person_up"]
+        conds["old_held"] = bool(o) and not o.get("none") and o["through_s"] is None
+        conds["new_shoved"] = bool(n) and not n.get("none") and n["shoves"] >= 1 and n["passes"] == 0 and n["off_line_cm"] >= 50
+        conds["new_through_in_2s"] = bool(n) and not n.get("none") and n["through_after_touch_s"] is not None and n["through_after_touch_s"] <= 2.0
+        conds["new_out_down"] = bool(n) and not n.get("none") and not n["she_up_after"] and n["in_after"] < 0
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.Shove27 1"); con25("rd.React24 1"); con25(f"rd.Far30 {f0}")
+        try: set_structures17(cv0)
+        except Exception: pass
+        try:
+            if h_was is not None: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("shove27c", not res["failed"], **res)
+
+
+STEPS.update({"shove27c": step_shove27c})

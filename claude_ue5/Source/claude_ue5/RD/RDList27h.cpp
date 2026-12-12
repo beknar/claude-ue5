@@ -441,7 +441,15 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 		}
 		else if (S.Who == 2)
 		{
-			if (AActor* A = S.Actor.Get()) A->SetActorLocation(FVector(P.X, P.Y, FMath::Lerp(S.A.Z, S.C.Z, T)), false, nullptr, ETeleportType::TeleportPhysics);
+			if (AActor* A = S.Actor.Get())
+			{
+				FVector Np(P.X, P.Y, FMath::Lerp(S.A.Z, S.C.Z, T));
+				// (Closed Structures, rd.Far30: up in a far inside and past its walls' line, it stands in the street under it, as it would by its own step)
+				if (const ARDTownsfolk* Tp = Cast<ARDTownsfolk>(A))
+					if (const ARDSection* Ss = Tp->Section.Get(); Ss && Ss->IsUp30(Np) && Ss->Far30BldAt(Np - FVector(0.0, 0.0, ARDSection::Far30Up), 20.f) < 0)
+						Np.Z -= ARDSection::Far30Up;
+				A->SetActorLocation(Np, false, nullptr, ETeleportType::TeleportPhysics);
+			}
 			else bGone = true;
 		}
 		else if (S.Who == 3)
@@ -484,7 +492,8 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
 	{
 		ARDTownsfolk* T = TownPeople[I].Get();
-		if (!T || T->IsHidden() || T->bInBed || T->bSleeping || T->IsFighting() || T->bWildDead14) continue;
+		// (one hidden by a rule of distance or of a building's inside still blocks her while its collision is on: it is shoved all the same)
+		if (!T || (T->IsHidden() && !T->GetActorEnableCollision()) || T->bInBed || T->bSleeping || T->IsFighting() || T->bWildDead14) continue;
 		const FVector L = T->GetActorLocation();
 		if (FMath::Abs(L.X - P.X) > 300.f || FMath::Abs(L.Y - P.Y) > 300.f) continue;
 		Consider(2, I, L - FVector(0.f, 0.f, T->HalfHeight), 34.f);
@@ -512,6 +521,12 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 	UPrimitiveComponent* OwnCap = Fk ? Fk->Cap27.Get() : Mb && Cw && Cw->Capsules.IsValidIndex(Mb->Capsule) ? Cw->Capsules[Mb->Capsule].Get() : Tf ? Cast<UPrimitiveComponent>(Tf->GetRootComponent()) : nullptr;
 	ARDSection* Sec = Tf ? Tf->Section.Get() : Mb && Cw ? Cw->Section.Get() : nullptr;
 	const bool bSeated = Fk && Fk->Kind == 1;
+	// (Closed Structures with rd.Far30: a building's inside is laid 20 km up over nothing; a spot up there outside its walls (out through its
+	// doorway) is the town's street under it, where the person stands once outside the walls (ARDTownsfolk's own rule))
+	const bool bFar = Sec && Sec->BldFar30 && Sec->IsUp30(BestFeet);
+	const FVector FarV(0.0, 0.0, ARDSection::Far30Up);
+	auto Outside = [&](const FVector& Q) -> bool { return bFar && Sec->Far30BldAt(Q - FarV, 20.f) < 0; };
+	auto Low = [&](const FVector& Q) -> FVector { return Outside(Q) ? Q - FarV : Q; };
 	FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDShove27), false);
 	Qp.AddIgnoredActor(Her);
 	if (Tf) Qp.AddIgnoredActor(Tf);
@@ -523,6 +538,16 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 		if (FVector::DistSquared2D(A, B) < 1.f) return true;
 		FHitResult H;
 		return !W->SweepSingleByChannel(H, A + Up, B + Up, FQuat::Identity, ECC_Pawn, Sh, Qp);
+	};
+	// (a leg that crosses a far inside's walls: swept up there to where it crosses, and in the town from there)
+	auto LegAny = [&](const FVector& A, const FVector& B) -> bool
+	{
+		const bool bOa = Outside(A), bOb = Outside(B);
+		if (bOa == bOb) return Leg(Low(A), Low(B));
+		float Tc = 1.f;
+		for (int32 K = 1; K <= 20; ++K) { Tc = K / 20.f; if (Outside(FMath::Lerp(A, B, Tc)) != bOa) break; }
+		const FVector X = FMath::Lerp(A, B, Tc);
+		return bOa ? (Leg(A - FarV, X - FarV) && Leg(X, B)) : (Leg(A, X) && Leg(X - FarV, B - FarV));
 	};
 	auto Ground = [&](const FVector& Q, float& OutZ) -> bool
 	{
@@ -573,13 +598,15 @@ void ARDDungeonGenerator::TickShove27(float Dt)
 		{
 			++Tried;
 			const FVector Q = BestFeet + Push * Cd.F + Rt * (Cd.Sd * Cd.Dl);
-			float Gz = Q.Z;
-			if (!Ground(Q, Gz) || !SpotOk(Q)) continue;
-			const FVector Qg(Q.X, Q.Y, Gz);
+			const FVector Ql = Low(Q);
+			float Gz = Ql.Z;
+			if (!Ground(Ql, Gz) || !SpotOk(Ql)) continue;
+			// (out through a far inside's doorway: eased at the inside's height, put down in the street as it crosses the walls' line (the shove's tick))
+			const FVector Qg(Q.X, Q.Y, Gz + (Outside(Q) ? FarV.Z : 0.0));
 			// (sideways first, then on; or on first, then sideways: a doorway's walls let only the second)
 			const FVector S1 = BestFeet + Rt * (Cd.Sd * Cd.Dl), S2 = BestFeet + Push * Cd.F;
-			if (Leg(BestFeet, S1) && Leg(S1, Q)) { Bm = FVector(S1.X, S1.Y, BestFeet.Z); C = Qg; bFound = true; break; }
-			if (Cd.F > 0.f && Leg(BestFeet, S2) && Leg(S2, Q)) { Bm = FVector(S2.X, S2.Y, BestFeet.Z); C = Qg; bFound = true; break; }
+			if (LegAny(BestFeet, S1) && LegAny(S1, Q)) { Bm = FVector(S1.X, S1.Y, BestFeet.Z); C = Qg; bFound = true; break; }
+			if (Cd.F > 0.f && LegAny(BestFeet, S2) && LegAny(S2, Q)) { Bm = FVector(S2.X, S2.Y, BestFeet.Z); C = Qg; bFound = true; break; }
 		}
 	}
 	const FVector Pp = P;
@@ -724,7 +751,7 @@ int32 ARDDungeonGenerator::SendTowerFolkThroughDoor27(int32 Door, bool bNear)
 	return Best;
 }
 
-FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near)
+FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near, bool bFar)
 {
 	UWorld* W = GetWorld();
 	ARDSection* S = nullptr; int32 Bi = -1; float BestD = 1e18f;
@@ -739,6 +766,7 @@ FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near)
 		{
 			const ARDSection::FTownBld& B = Sc->TownBlds[I];
 			if (B.State != 0 || B.bBoarded || B.Door < 0) continue;
+			if (bFar && !Sc->Empties30(I)) continue;
 			const float Dd = FVector::DistSquared2D(Sc->LocalToWorld(B.DoorTile), Near);
 			if (Dd < BestD) { BestD = Dd; S = Sc; Bi = I; }
 		}
@@ -750,6 +778,8 @@ FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near)
 	const FVector Ri = S->LocalToWorld(B.DoorTile), Ow = S->LocalToWorld(OutT);
 	FVector Mid = (Ri + Ow) * 0.5f;
 	const FVector InDir = (Ri - Ow).GetSafeNormal2D();
+	// (Closed Structures, rd.Far30: the far inside's way out, 60 cm in from the door's line (within its walls, so it stands up there), 20 km up)
+	if (bFar) Mid += InDir * 60.f + FVector(0.f, 0.f, ARDSection::Far30Up);
 	// (the doorway's floor by a trace down)
 	if (W)
 	{
@@ -763,7 +793,8 @@ FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near)
 	for (int32 I = 0; I < TownPeople.Num(); ++I)
 	{
 		ARDTownsfolk* T = TownPeople[I].Get();
-		if (!T || T->IsHidden() || T->bInBed || T->bSleeping || T->IsFighting() || T->bWildDead14 || T->bMilitia22 || T->Stall17 >= 0 || T->bWork24) continue;
+		// (up in a far inside the town's people are hidden from her by its isolation: any of them is taken)
+		if (!T || (T->IsHidden() && !bFar) || (bFar && T->Section.Get() != S) || T->bInBed || T->bSleeping || T->IsFighting() || T->bWildDead14 || T->bMilitia22 || T->Stall17 >= 0 || T->bWork24) continue;
 		const ERDTownRole Ro = T->TownRole;
 		if (Ro == ERDTownRole::Guard || Ro == ERDTownRole::Militia || Ro == ERDTownRole::Soldier || Ro == ERDTownRole::Child) continue;
 		const float Dd = FVector::DistSquared2D(T->GetActorLocation(), Mid) + (Ro == ERDTownRole::Townsfolk ? 0.f : 1e12f);
@@ -779,5 +810,6 @@ FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near)
 	Pick->SetActorRotation(FRotator(0.f, (-InDir).Rotation().Yaw, 0.f));
 	Pick->SetClip(false);
 	UE_LOG(LogRDList27h, Log, TEXT("RDSHOVE27 townsperson %d placed in building %d's doorway"), PickI, Bi);
+	if (bFar) Pick->SetActorHiddenInGame(false);
 	return FString::Printf(TEXT("ok|%d|%.0f|%.0f|%.0f|%.3f|%.3f|%d|%d"), PickI, Mid.X, Mid.Y, Mid.Z, InDir.X, InDir.Y, Bi, B.Door);
 }
