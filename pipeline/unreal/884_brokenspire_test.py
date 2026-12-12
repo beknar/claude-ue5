@@ -24923,3 +24923,93 @@ def step_wear26():
 
 
 STEPS.update({"wear26": step_wear26})
+
+# ================================================================================================ the list of 2026-12-11 (docs/improvements27.txt), PR 3: the clock in the tower level
+def step_clock27():
+    """the list of 2026-12-11, PR 3 (rd.DungeonClock27): "the time of day under the minimap in a dungeon level such as Heaven's towers".
+    Into a tower of Heaven by its door (tower24_in, at 11:00): with the switch at 0 (the old rule) the game instance's hour stands still
+    over 20 s of play in the tower level and nothing is written under its minimap; at 1 the line under the tactical minimap
+    (GetClockDrawn27) is "day N · HH:MM" of the game instance's hour, which starts at the tower's own hour (TowerViewHour24, the street's
+    when she went in) and runs 60 s of the town's day in 60 s of play (within 3 %); then out by the lobby's doors to the street, whose
+    hour (read in its first ticks) is the tower's last plus the street's own seconds since (within 0.05 h). A picture of the minimap.
+    It ends in Brokenspire (Heaven): run it after the other tower steps, or with them last"""
+    import re
+    res = {}; quiet(True)
+    try:
+        # (in the tower already (another tower step before it): out to the street first, so it goes in at a known hour)
+        if "heaven_tower" in G["w"].get_path_name():
+            d0 = tower24(); ex0 = d0["exit"]
+            put(V(ex0.x, ex0.y + 140, 0), yaw=-90.0, z=0); yield from wait(1.0)
+            yield from travel("brokenspire", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            res["went_out_first"] = G["w"].get_path_name().split(".")[-1]
+        door = yield from tower24_in()
+        res["level"] = G["w"].get_path_name().split(".")[-1]
+        if res["level"] != "heaven_tower": raise RuntimeError("not in the tower level")
+        g = G["gen"]; c = cb(); gi = G["gi"]
+        day_len = float(g.get_editor_property("day_length_seconds"))
+        speed = float(unreal.SystemLibrary.get_console_variable_float_value("rd.TimeSpeed"))
+        rate = speed * 24.0 / day_len
+        res["day_length"] = day_len; res["time_speed"] = speed; res["view_hour"] = round(float(gi.get_editor_property("tower_view_hour24")), 4)
+        def read():
+            return {"hour": round(float(gi.get_editor_property("town_hour")), 4), "day": int(gi.get_editor_property("town_day")),
+                    "gen_hour": round(float(G["gen"].get_town_hour()), 4), "drawn": str(cb().get_clock_drawn27()), "clock": str(cb().get_dungeon_clock27())}
+        def total(r): return r["day"] * 24.0 + r["hour"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.DungeonClock27 0"); yield from wait(0.5)
+        t0 = now(); a = read(); yield from wait(20.0); b = read()
+        res["old"] = {"a": a, "b": b, "game_s": round(now() - t0, 2)}
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.DungeonClock27 1"); yield from wait(1.0)
+        t0 = now(); a = read(); yield from wait(60.0); b = read(); el = now() - t0
+        shot("clock27_tower", "1280x720"); yield from rwait(1.2)
+        res["new"] = {"a": a, "b": b, "game_s": round(el, 2), "ran_h": round(total(b) - total(a), 4), "want_h": round(el * rate, 4)}
+        def parsed(r):
+            m_ = re.match(r"^day (\d+) · (\d\d):(\d\d)$", r["drawn"])
+            if not m_: return None
+            return {"day": int(m_.group(1)), "min": int(m_.group(2)) * 60 + int(m_.group(3)), "want_min": int(math.floor(r["hour"] * 60.0)), "want_day": r["day"]}
+        res["parsed"] = [parsed(a), parsed(b)]
+        # ---- out to the street: its hour follows the tower's
+        d = tower24(); ex = d["exit"]
+        put(V(ex.x, ex.y + 140, 0), yaw=-90.0, z=0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.0)
+        last = read()
+        G["travel_until"] = time.time() + 60
+        G["gen"].interact_nearest(G["pawn"].get_actor_location())
+        street = None; t1 = time.time()
+        while time.time() - t1 < 40:
+            yield
+            w = UES.get_game_world()
+            if w is not None and "brokenspire" in w.get_path_name():
+                refresh()
+                if G.get("gen"):
+                    street = {"hour": round(float(G["gi"].get_editor_property("town_hour")), 4), "day": int(G["gi"].get_editor_property("town_day")),
+                              "gen_hour": round(float(G["gen"].get_town_hour()), 4), "town_s": round(now(), 2)}
+                    break
+        refresh(); yield from wait(2.0)
+        res["street"] = {"last_in_tower": last, "first_read": street}
+        if street:
+            res["street"]["off_h"] = round(total(street) - (total(last) + street["town_s"] * rate), 4)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: unreal.SystemLibrary.execute_console_command(G["w"], "rd.DungeonClock27 1")
+        except Exception: pass
+        try: quiet(False)
+        except Exception: pass
+    o, n, st = res.get("old", {}), res.get("new", {}), res.get("street", {})
+    oa, ob, na, nb = o.get("a", {}), o.get("b", {}), n.get("a", {}), n.get("b", {})
+    res["fault_shown"] = o.get("game_s", 0) >= 19.0 and oa.get("hour") == ob.get("hour") and oa.get("day") == ob.get("day")
+    ps = [p for p in res.get("parsed", []) if p]
+    conds = {"no_error": "error" not in res,
+             "old_stood_still": res["fault_shown"],
+             "old_hidden": oa.get("drawn") == "" and ob.get("drawn") == "",
+             # (the tower's hour is the street's at the door: TowerViewHour24 and the time since (her few seconds in before the switch))
+             "starts_at_tower_hour": res.get("view_hour", -1) >= 0 and 0.0 <= na.get("hour", -9) - res["view_hour"] <= 0.08,
+             "drawn": bool(na.get("drawn")) and bool(nb.get("drawn")) and na.get("drawn") == na.get("clock") and nb.get("drawn") == nb.get("clock"),
+             "drawn_is_the_hour": len(ps) == 2 and all(p["day"] == p["want_day"] and abs(p["min"] - p["want_min"]) <= 1 for p in ps),
+             "level_hour_same": abs(nb.get("gen_hour", -9) - nb.get("hour", 9)) < 0.01,
+             "ran_at_town_rate": n.get("want_h", 0) > 0 and abs(n.get("ran_h", 0) - n["want_h"]) <= 0.03 * n["want_h"],
+             "street_follows": st.get("first_read") is not None and abs(st.get("off_h", 9)) <= 0.05}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("clock27", not res["failed"], **res)
+
+
+STEPS.update({"clock27": step_clock27})
