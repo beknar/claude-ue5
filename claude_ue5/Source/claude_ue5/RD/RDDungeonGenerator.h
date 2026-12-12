@@ -2848,6 +2848,34 @@ public:
 	/** each car kind's seated people's size (1: as they are): a car grown as far as the streets allow (x1.25, and a bay's length where its
 	 *  people keep 0.72), the rest of the fit by a smaller seated body, no less than 0.75 (954 heaven) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TMap<FName, float> CarBodyScale21;
+	// ---- the list of 2026-12-11, PR 5 (RDList27e.cpp; 976 cars, junk): Heaven's cars painted, junked vehicles, drivers to scale
+	/** a paintable kind's paint slots on its body mesh ("2,5"), keyed by the kind's piece ("Heaven.Car_1"; its grown ".D27" shares them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, FString> CarPaintSlots27;
+	/** each paint slot's material to paint over (a child of the pack's body material with its colour mask on), "<kind>#<slot>" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, TObjectPtr<UMaterialInterface>> CarPaintBase27;
+	/** the vector parameter the paint sets on that material, by kind */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, FName> CarPaintParam27;
+	/** the palette: colours (linear), their weights and names, in step */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FLinearColor> CarPalette27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<float> CarPaletteWeights27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FString> CarPaletteNames27;
+	/** a grown kind's seated people leant back by this many degrees about their hips (the hip this high over the seat, cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, float> CarRecline27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float CarHip27 = 15.f;
+	/** each kind's roof over the road at the driver's seat, as grown (cm; measured on the car's own triangles by 976 cars) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, float> CarRoof27;
+	/** the junked vehicles' pieces ("Heaven.Junk27_<n>") and how many a quarter of the town at most */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FName> JunkPieces27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") int32 JunkPerQuarter27 = 3;
+	/** tests: "paint|<cars>|<painted>|<colours>", "car|<moving 0 / parked 1>|<kind>|<colour>|<x>|<y>" (every moving and parked car) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetCarPaints27() const;
+	/** tests: every moving car painted one palette colour (-1: back to its own draw); the cars painted */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") int32 RepaintCars27(int32 Colour);
+	/** tests: "junk|<x>|<y>|<yaw>|<len>|<wid>|<piece>|<nearest road tile cm>|<quarter>", "junksum|<laid>|<tried>|<pieces>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetJunk27() const;
+	/** tests: "driver|<car>|<kind>|<world scale>|<def scale>|<mesh>|<head z over road>|<roof z over road>|<recline>|<bus>" for every moving car's
+	 *  driver (the head bone's height read in play; then its recline and 1 for the bus), "folk|<mesh>|<world scale>" for the town's walking people */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetDrivers27() const;
 	/** the list of 2026-12-01: the lift panel's lift (the home's lift index in the town section, or the tower's lift index) */
 	int32 LiftPanel21 = -1; bool bLiftPanelTower21 = false;
 	/** tests: two pictures of one view in base colour, the camera 0.5 cm apart: the pixels that change past Threshold (z-fighting flips
@@ -3176,6 +3204,46 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetHotel25() const;
 	/** tests: the doors made in play at once (every one opened, 1, or shut, 0; -1 back to the rule) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void SetDoors25g(int32 Force);
+	// ---- the list of 2026-12-11, PR 7: Heaven's hotel and the city's noise (RDList27g.cpp)
+	/** the heroes who open a guest room's lock by magic (a held cast that costs HotelCastMana27); those who break it are LockBreakers' and
+	 *  HotelBreakers27's, those who pick it LockPickers' (the wilds' lists) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FName> LockCasters27 = { FName(TEXT("Mage")), FName(TEXT("Warlock")), FName(TEXT("Summoner")) };
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FName> HotelBreakers27 = { FName(TEXT("MartialArtist")) };
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelCastMana27 = 15.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelCastSeconds27 = 2.f;
+	/** the hotel's people alarmed by a lock broken (heard within HotelHearCm27 on her storey) or broken or picked where they see her (a clear
+	 *  line within HotelSeeCm27, not while she is in stealth) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelHearCm27 = 1000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelSeeCm27 = 2000.f;
+	/** F before a locked guest room's door: what this hero can do / does (empty: no such door before her) */
+	FString HotelLockDescribe27(const FVector& From) const;
+	FString HotelLockInteract27(const FVector& From);
+	/** a pick or a cast going on: she stays by the lock for its time, then it opens */
+	void TickHotelLocks27();
+	int32 HotelAlarm27(const FVector& At, int32 Bld, bool bLoud, const FString& Label);
+	/** the city's sound's share on the storey she stands on (1: the ground floor, a roof, no building, the switch off): 0.5 the first floor
+	 *  up, 0.25 the second, Full from the third and on any storey of a tower (rd.HushUp27) */
+	float HushUp27(const FVector& Her, class ARDSection* S, float Full, int32* OutK = nullptr, int32* OutBld = nullptr) const;
+	/** tests: "switches27|...", "lock27|...", "pend27|...", "count27|...", "alarm27|..." */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetHotelLocks27() const;
+	/** tests: every guest room's lock made locked again for this session, a pick or a cast going on dropped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void ResetHotelLocks27();
+	/** tests: TownPeople[Index] set at From in plan (at its own height: a townsperson is held to its floor's) and walked by the town's path to
+	 *  To (ARDTownsfolk::ForceWalk25: the doors on its way opened as in play); ReleasePerson27 ends the walk */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") bool WalkPerson27(int32 Index, FVector From, FVector To);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void ReleasePerson27(int32 Index);
+	/** tests: "hushup27|<switch>|<storey>|<building>|<kind>|<storeys>|<storey's share>|<door's share>|<target>|<hush now>|<volume now>" where she
+	 *  stands, "hbld27|<bi>|<kind>|<storeys>|<state>|<cx>|<cy>|<door x>|<door y>|<door index>" each Heaven building of two storeys or more,
+	 *  "hstand27|<bi>|<storey>|<x>|<y>|<z>" a tile of a kept way on each planned storey */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetHushUp27() const;
+	FString HotelPendKey27; uint8 HotelPendKind27 = 0; float HotelPendUntil27 = -1.f, HotelPendBegan27 = -1.f;
+	FVector HotelPendAt27 = FVector::ZeroVector, HotelPendLock27 = FVector::ZeroVector;
+	TWeakObjectPtr<class UPointLightComponent> HotelGlow27;
+	int32 HotelBreaks27 = 0, HotelPicks27 = 0, HotelCasts27 = 0, HotelRefused27 = 0, HotelSlips27 = 0, HotelNoMana27 = 0, HotelAlarms27 = 0;
+	float HotelManaSpent27 = 0.f;
+	/** the last alarm: heard, seen, the people turned (their indices in TownPeople) */
+	int32 HotelHeard27 = 0, HotelSeen27 = 0;
+	TArray<int32> HotelAlarmed27;
 	/** for the tests: the marks and found ids the cave links made this session taken off again */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") int32 ForgetCaveLinkMarks16();
 	TArray<int32> CaveLinkMarked16;
@@ -6152,6 +6220,79 @@ public:
 	bool bTowerFolkLaid27 = false;
 	/** her capsule let go of the person she was passing through */
 	void EndPass27();
+
+	// ---- the list of 2026-12-11, PR 9 (RDList27i.cpp): the thatch's light seen from far away
+	/** rd.ThatchFar27 over the lights inside the thatched town buildings (the shell's style 2, not burned): 1 they cast their shadows as far as
+	 *  they are drawn, 2 they are drawn only within rd.ThatchHeldM27 of the camera unless it is in the building, 0 as before; from
+	 *  TickTownLod16 after its near rule (which leaves a light this one casts alone) */
+	void ThatchFar27(class ARDSection* S, const FVector& Cam, bool bLodOn);
+	struct FThatchLight27 { TWeakObjectPtr<class UPointLightComponent> L; int32 Bld = -1; bool bTorch = false, bShadow0 = false; float Draw0 = 0.f, Fade0 = 0.f; };
+	TArray<FThatchLight27> ThatchLights27;
+	TWeakObjectPtr<class ARDSection> ThatchFarFor27;
+	int32 ThatchFarSeen27 = -1, ThatchFarApplied27 = 0, ThatchFarBlds27 = 0, ThatchFarCasting27 = 0, ThatchFarHeld27 = 0;
+	/** tests: "thatchfar27|<rd.ThatchFar27>|<applied>|<thatched buildings with lights>|<their lights>|<torches among them>|<casting now>|<held
+	 *  (drawn only near)>", then a line a light "tl27|<bld>|<torch>|<x>|<y>|<z>|<distance from the camera cm>|<casting>|<draw distance>|<fade>|
+	 *  <visible>|<hidden in game>|<built to cast>" (Bld >= 0: that building's lights only, -1 all) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetThatchFar27(int32 Bld) const;
+	/** tests: whether a console variable exists (another PR's switch, such as rd.Quality27) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") bool HasConsoleVar27(const FString& Name) const;
+
+	// ---- the list of 2026-12-11, PR 4 (RDList27d.cpp): a save keeps the dungeon as it was (its doors, the maps of every set she had
+	// built, what was taken from its tables by what and where, her place), and the save cards say the tier
+public:
+	/** what the keep adds to a dungeon's (KeepDungeon22 / RestoreDungeon22): the doors of every set (built now, or kept from before),
+	 *  the sets whose maps she had, the table pickups taken by their keys */
+	void Keep27(struct FRDDungeonSave& D) const;
+	void RestoreKeep27(const struct FRDDungeonSave& D);
+	/** RestartPlay: a new run keeps none of it */
+	void ResetSave27();
+	/** a set built (after RecordSection): its doors laid as they were */
+	void OnSetBuilt27(class ARDSection* S);
+	/** a set unbuilt (ARDSection::Destroyed): its doors kept for when it is built again */
+	void NoteSetGone27(const class ARDSection* S);
+	/** every tick of a dungeon level (before the pause): the kept sets' maps planned from their seeds, her place after a load */
+	void Tick27d(float Dt);
+	/** a table pickup taken: by its key (set, place to 10 cm, item) with rd.KeepTaken27, its index without; a save made before keys
+	 *  were kept has its sets' indexes read until the set takes a key */
+	bool PickupTaken27(const class ARDSection* S, int32 Index) const;
+	bool PickupTakenAt27(FIntPoint Coord, int32 Index, const FVector& At, FName Item);
+	void TakePickup27(const class ARDSection* S, int32 Index);
+	static FString PickupKey27(FIntPoint Coord, const FVector& At, FName Item);
+	/** a save card's three lines from its menu line: "button|<label>|<name>|<place>|<date>|<hero>|<tier>" by field; an older line
+	 *  ("button|<label>") split as before */
+	static void MenuCardParts27(const FString& Line, FString& Name, FString& Where, FString& When);
+	/** a load or save-over line of a slot: "button|<what>: <place>, <date> (<hero>, Tier <n>)|<what>|<place>|<date>|<hero>|<tier>" */
+	FString SaveCardLine27(const FString& What, const FString& Slot, bool bNoneWord) const;
+	/** a save's tier: its own (Tier27), else read from its game's tiers (a save made before it), else 0 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") int32 GetSaveTier27(const FString& Slot) const;
+	/** tests: each menu line's card as drawn, "<name>|<where>|<when>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetMenuCards27() const;
+	/** tests: the next saves' place in words ("" the game's own) and a save written with no tier (as one made before it) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void SetSaveTest27(const FString& Place, bool bNoTier) { SavePlace27 = Place; bSaveNoTier27 = bNoTier; }
+	/** tests: every built set's doors, "<sx>|<sy>|<i>|<target>|<alpha>|<angle measured on its pivot>|<x>|<y>|<cell>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetDoors27() const;
+	/** tests: every set on the maps, "<sx>|<sy>|<built>|<rects>|<discovered>|<discovered rects, comma separated>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetMapSeen27() const;
+	/** tests: every built set's table food, "<sx>|<sy>|<i>|<x>|<y>|<z>|<taken>|<pieces drawn>|<items, comma separated>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetTableFood27() const;
+	/** tests: "maps|<planned>|<waiting>|<ms>", "place|<state>|<x>|<y>|<z>", "doors|<sets kept>|<doors laid>|<doors missed>",
+	 *  "taken|<pickup keys>|<sets read by index>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetSave27() const;
+	FString SavePlace27;
+	bool bSaveNoTier27 = false;
+	TSet<FString> TakenPickups27;
+	TSet<FIntPoint> LegacyPickupSets27;
+	struct FRDDoorKeep27 { int32 I = -1; FVector2D C = FVector2D::ZeroVector; float Target = 0.f; float Angle = 95.f; bool bMonster = false; };
+	TMap<FIntPoint, TArray<FRDDoorKeep27>> DoorsKeep27;
+	TArray<FIntPoint> MapPlan27;
+	int32 MapPlanned27 = 0, DoorsLaid27 = 0, DoorsMissed27 = 0;
+	double MapPlanMs27 = 0.0;
+	bool bPlacePending27 = false;
+	FVector PlaceAt27 = FVector::ZeroVector;
+	float PlaceYaw27 = 0.f, PlaceWait27 = 0.f;
+	FString PlaceState27 = TEXT("none");
+	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
+	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
@@ -6169,6 +6310,8 @@ void RDTorchMega26(class UPointLightComponent* L, bool bCasting);
 bool RDShove27On();
 bool RDTowerFolk27On();
 bool RDTowerDoors27On();
+/** the list of 2026-12-11, PR 9 (RDList27i.cpp): a light whose shadow rd.ThatchFar27 1 sets (rd.TownLod's near rule leaves it alone) */
+bool RDThatchFarOwns27(const class UPointLightComponent* L);
 
 /** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
 void RDGutterLook25(class UHierarchicalInstancedStaticMeshComponent* C);
@@ -6189,6 +6332,15 @@ bool RDAnimals25On();
 int32 RDAnimals25Shift();
 /** the list of 2026-12-05, PR 8: rd.Events24 */
 bool RDEvents24On();
+
+/** the list of 2026-12-11, PR 4's switches (RDList27d.cpp): rd.KeepDoors27, rd.KeepMap27, rd.KeepTaken27, rd.KeepPlace27; a table's food
+ *  taken (by its set's seed and its place in the set, to 10 cm, with rd.KeepTaken27; by its index without) and its key written */
+bool RDKeepDoors27On();
+bool RDKeepMap27On();
+bool RDKeepTaken27On();
+bool RDKeepPlace27On();
+bool RDFoodTaken27(class URDGameInstance* GI, int32 Seed, int32 Index, const FVector& Local);
+void RDFoodTake27(class URDGameInstance* GI, int32 Seed, const FVector& Local);
 
 /** the list of 2026-12-05's switches (RDList24a.cpp) */
 bool RDFade24On();

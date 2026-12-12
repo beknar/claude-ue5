@@ -970,7 +970,7 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 			const FString Info = GetSaveInfo(Slot);
 			TArray<FString> P; Info.ParseIntoArray(P, TEXT("|"), false);
 			const FString What = Id == TEXT("loadauto") ? FString(TEXT("Autosave")) : (P.Num() >= 6 && !P[5].IsEmpty() ? P[5] : FString(TEXT("Saved game")));
-			Out.Add(P.Num() >= 4 ? FString::Printf(TEXT("button|%s: %s, %s (%s)"), *What, *P[2], *P[0], *P[3]) : FString::Printf(TEXT("button|%s: none"), *What));
+			Out.Add(SaveCardLine27(What, Slot, true));          // (the list of 2026-12-11, PR 4: its fields apart, the tier after the hero)
 		}
 		else if (Id == TEXT("savename")) Out.Add(FString::Printf(TEXT("text|Name|%s"), *SaveNameText.Replace(TEXT("|"), TEXT(" "))));
 		else if (Id == TEXT("saveover"))
@@ -980,8 +980,7 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 		else if (Id.ToString().StartsWith(TEXT("over:")))
 		{
 			const FString Slot = Id.ToString().RightChop(5);
-			TArray<FString> P; GetSaveInfo(Slot).ParseIntoArray(P, TEXT("|"), false);
-			Out.Add(P.Num() >= 4 ? FString::Printf(TEXT("button|%s: %s, %s (%s)"), *SaveNameOf(Slot), *P[2], *P[0], *P[3]) : FString::Printf(TEXT("button|%s"), *SaveNameOf(Slot)));
+			Out.Add(SaveCardLine27(SaveNameOf(Slot), Slot, false));          // (the list of 2026-12-11, PR 4)
 		}
 		else if (Id == TEXT("savedo"))
 		{
@@ -1607,7 +1606,7 @@ void ARDDungeonGenerator::RestartPlay(int32 Seed)
 	// (the third list: the tables' weapons back, the fixtures full, the arenas and vaults as they were, the slashes not given)
 	for (const TWeakObjectPtr<ARDMonster>& M : ArenaMonsters) if (M.IsValid()) M->Destroy();
 	ArenaMonsters.Reset(); ArenaRoom = -1; ArenaWave = 0; ArenaWavesBeaten = 0;
-	TakenPickups.Reset(); PickupsTaken = 0; UsedFixtures.Reset(); ArenasWon.Reset(); VaultsOpened.Reset(); RoomUses.Reset(); SlashesGiven.Reset();
+	TakenPickups.Reset(); ResetSave27(); PickupsTaken = 0; UsedFixtures.Reset(); ArenasWon.Reset(); VaultsOpened.Reset(); RoomUses.Reset(); SlashesGiven.Reset();
 	SlashR.Initialize((int32)HashCombine((uint32)SessionSeed, 0x51A5u));
 	ItemsFound = 0; LastFound = NAME_None; LastFoundList.Reset();
 	// (the weapons she found are gone: hers are the hero's again)
@@ -1971,6 +1970,7 @@ void ARDDungeonGenerator::Tick(float Dt)
 	if (bTown || bTownLink) TickPerf16(UGameplayStatics::GetPlayerPawn(this, 0));
 	TickProfile25(Dt);          // (the list of 2026-12-07, PR 1: a profile of where she stands, asked by 884 perf25)
 	TickCover16(Dt);
+	if (bTownLink && !bTown && !bTower24) Tick27d(Dt);          // (the list of 2026-12-11, PR 4: the kept sets' maps, her place after a load)
 	if (bTower24) TickTower24(Dt);
 	TickAlienSky27(Dt);          // (the list of 2026-11-22's phase 27: the sky over the fortress's open tiers)
 	// (mistward: the frame rate, smoothed over about a second of frames, from the real time between frames)

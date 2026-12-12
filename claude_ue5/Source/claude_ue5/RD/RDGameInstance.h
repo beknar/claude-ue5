@@ -117,6 +117,12 @@ struct FRDDungeonSave
 	 *  open as she left, and each encounter's dead ("tier|boss|throne|final|sx|sy|room" -> one 0/1 a monster) */
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Tiers22;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FString, FString> EncDead22;
+	/** the list of 2026-12-11, PR 4 (RDList27d.cpp; a save made before it has none of them): every door of the sets she built, a set a line
+	 *  "<sx>|<sy>|<i>:<x>:<y>:<target>:<angle>:<by a monster>;..."; the sets whose maps she had (planned from their seeds as she comes back,
+	 *  their rooms seen shown at once); the table pickups taken, "<sx>|<sy>|<x>|<y>|<z>|<item>" (the place in 10 cm) */
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FString> Doors27;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntPoint> Built27;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FString> Pickups27;
 };
 
 /** a town of the wilderness she is not in: its seed, the containers she opened there, its guards she killed */
@@ -232,6 +238,9 @@ public:
 	/** the list of 2026-12-03 (item 9: "in the spires like The Broken Tower, their location isn't indicated on the map when you reach them"):
 	 *  the landmark towers she has reached, by their 6 km square (WildTowerSite13), drawn on the wilds' map and minimap */
 	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|List22") TArray<FIntPoint> TowersFound22;
+	/** the list of 2026-12-11, PR 7 (RDList27g.cpp): Heaven's hotel's guest room doors opened in this session ("<town>|<seed>|<building>|<storey>|
+	 *  <room>" -> 1 picked or opened by magic, 2 broken). Not saved: the town's save keeps no door */
+	TMap<FString, uint8> HotelLocks27;
 	/** phase 16: the caves' maps read ("<cave key>|<n>|<target place id>", -1 not yet found, -2 none), the contract beasts fled into a cave
 	 *  ("<id>|<cave key>|<kind>|<tier>|<hp>|<name>"), the travellers rescued ("<name>|<cave key>|<set>|<state>": 0 out, c<camp> settled,
 	 *  2 waiting for a town, 3 brought home), the mouths attuned, the towers' keys, the towers climbed and their chests opened */
@@ -341,6 +350,11 @@ public:
 	FVector LoadAt = FVector::ZeroVector;
 	float LoadYaw = 0.f;
 	bool bLoadPending = false;
+	/** the list of 2026-12-11, PR 4: a game loaded from a save made in a dungeon's level: she is put back where she saved once her set is
+	 *  built (RDList27d.cpp's Tick27d; not saved) */
+	bool bDungeonPlace27 = false;
+	FVector DungeonPlaceAt27 = FVector::ZeroVector;
+	float DungeonPlaceYaw27 = 0.f;
 	/** the final boss's showcase (a reel: -RDFinalShow [-RDShowGo=<file>] [-RDShowDone=<file>], RDAurorim.cpp): read once a game */
 	bool bFinalShowRead = false, bFinalShow = false, bFinalShowEntered = false;
 	FString FinalShowGo, FinalShowDone, FinalShowReady;

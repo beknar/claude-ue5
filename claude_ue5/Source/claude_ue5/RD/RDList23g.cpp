@@ -22,6 +22,7 @@
 #include "Engine/StaticMesh.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList23g, Log, All);
+bool RDHotelToilet27On();          // (the list of 2026-12-11, PR 7: RDList27g.cpp)
 
 static TAutoConsoleVariable<int32> CVarRDAptHouseholds23(TEXT("rd.AptHouseholds23"), 4,
 	TEXT("The list of 2026-12-03 (the second), PR 8: the households of a Heaven apartment building, one a ground-floor unit, at most this many (read as a town is built)"));
@@ -371,6 +372,13 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 	{
 		const float Lu0 = Kind == 0 ? 190.f : Kind == 1 ? 160.f : 125.f, Lv0 = Kind == 0 ? 245.f : Kind == 1 ? 230.f : 200.f;
 		static const TCHAR* KindName[3] = { TEXT("bath"), TEXT("closet"), TEXT("laundry") };
+		// (the list of 2026-12-11, PR 7 (rd.HotelToilet27, RDList27g.cpp): a hotel's bath takes its toilet first, the sink and the tub only where
+		// they then fit. Where no corner takes a toilet at the enclosure's size it is tried again larger (taken from its room: the enclosure is
+		// laid before the room's bed and desk), then as a small bath of a toilet and a sink)
+		FVector Toi27 = FVector::ZeroVector;
+		const bool bToilet27 = Kind == 0 && B.Kind == TK_Tavern && RDHotelToilet27On() && SizeOf(TEXT("Heaven.Toilet23"), Toi27);
+		static const float GrowU27[3] = { 0.f, 50.f, -60.f }, GrowV27[3] = { 0.f, 20.f, -75.f }, WayU27[3] = { 85.f, 45.f, 85.f };
+		for (int32 Pass27 = 0; Pass27 < (bToilet27 ? 3 : 1); ++Pass27)
 		for (const FIntPoint& T : FreeTiles())
 			for (const int32 Su : { 0, 1 })
 				for (const int32 Sv : { 2, 3 })
@@ -380,7 +388,7 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 					const float Gu = Cx.WidAt(Nu.X, Nu.Y) < 0 ? 24.f : 8.f, Gv = Cx.WidAt(Nv.X, Nv.Y) < 0 ? 24.f : 8.f;
 					const float S1 = Su == 0 ? 1.f : -1.f, S2 = Sv == 2 ? 1.f : -1.f;
 					const float Uf = Su == 0 ? T.X * M + Gu : (T.X + 1) * M - Gu, Vf = Sv == 2 ? T.Y * M + Gv : (T.Y + 1) * M - Gv;
-					const float Lu = FMath::Min(Lu0, M - Gu - 85.f), Lv = FMath::Min(Lv0, M - Gv - 12.f);
+					const float Lu = FMath::Min(Lu0 + GrowU27[Pass27], M - Gu - WayU27[Pass27]), Lv = FMath::Min(Lv0 + GrowV27[Pass27], M - Gv - 12.f);
 					auto Pt = [&](float E1, float E2) { return FVector2D(Uf + S1 * E1, Vf + S2 * E2); };
 					auto BoxE = [&](float A1, float A2, float B1, float B2) { const FVector2D P0 = Pt(A1, B1), P1 = Pt(A2, B2); return FBox2D(P0.ComponentMin(P1), P0.ComponentMax(P1)); };
 					const FBox2D Whole = BoxE(0.f, Lu + 8.f, 0.f, Lv + 8.f);
@@ -389,7 +397,45 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 					auto Th = [&](int32 Axis, float Sg) { return Axis == 1 ? (S1 * Sg > 0 ? 0.f : 180.f) : (S2 * Sg > 0 ? 90.f : -90.f); };
 					auto PutE = [&](FName Nm, float E1, float E2, int32 Axis, float Sg) -> bool { const FVector2D Q = Pt(E1, E2); return PutR(Nm, Q.X, Q.Y, Th(Axis, Sg)); };
 					int32 NFix = 0;
-					if (Kind == 0)
+					if (bToilet27)
+					{
+						// (the toilet where a layout puts it, the layouts in turn: beyond a tub along the second wall, beside a tub along the first, in the
+						// corner with no tub; the tub and the sink of that layout only after it, where they still fit)
+						FVector Tub = FVector::ZeroVector, Snk = FVector::ZeroVector;
+						const FVector Toi = Toi27;
+						const bool bTub = SizeOf(TEXT("Heaven.Bathtub23"), Tub), bSnk = SizeOf(TEXT("Heaven.Sink23"), Snk);
+						const bool bA = bTub && Pass27 < 2 && Tub.Y <= Lu - 6.f && Tub.X <= Lv - 120.f;
+						const bool bB = bTub && Pass27 < 2 && Tub.Y <= Lv - 50.f && Tub.X <= Lu - 60.f;
+						int32 Lay = -1;
+						if (bA && PutE(TEXT("Heaven.Toilet23"), 2.f + Toi.X * 0.5f, Tub.X + 14.f + Toi.Y * 0.5f, 1, 1.f)) Lay = 0;
+						else if (bB && PutE(TEXT("Heaven.Toilet23"), Tub.X + 10.f + Toi.Y * 0.5f, 2.f + Toi.X * 0.5f, 2, 1.f)) Lay = 1;
+						else if (PutE(TEXT("Heaven.Toilet23"), 2.f + Toi.X * 0.5f, 6.f + Toi.Y * 0.5f, 1, 1.f)) Lay = 2;
+						else if (PutE(TEXT("Heaven.Toilet23"), 6.f + Toi.Y * 0.5f, 2.f + Toi.X * 0.5f, 2, 1.f)) Lay = 3;
+						if (Lay < 0) continue;
+						++NFix;
+						bool bTubIn = false, bSnkIn = false;
+						if (Lay == 0)
+						{
+							bTubIn = PutE(TEXT("Heaven.Bathtub23"), 4.f + Tub.Y * 0.5f, 2.f + Tub.X * 0.5f, 2, 1.f);
+							const float E2s = Tub.X + 14.f + Toi.Y + 14.f;
+							bSnkIn = bSnk && (PutE(TEXT("Heaven.Sink23"), 2.f + Snk.X * 0.5f, E2s + Snk.Y * 0.5f, 1, 1.f) || PutE(TEXT("Heaven.Sink23"), Lu * 0.5f, Lv - 2.f - Snk.X * 0.5f, 2, -1.f));
+						}
+						else if (Lay == 1)
+						{
+							bTubIn = PutE(TEXT("Heaven.Bathtub23"), 2.f + Tub.X * 0.5f, 4.f + Tub.Y * 0.5f, 1, 1.f);
+							bSnkIn = bSnk && (PutE(TEXT("Heaven.Sink23"), 2.f + Snk.X * 0.5f, Tub.Y + 8.f + Snk.Y * 0.5f, 1, 1.f) || PutE(TEXT("Heaven.Sink23"), Lu * 0.5f + 20.f, Lv - 2.f - Snk.X * 0.5f, 2, -1.f));
+						}
+						else
+						{
+							// (the toilet in the corner: the sink beside it along the same wall, else across)
+							const float E2s = Lay == 2 ? 6.f + Toi.Y + 14.f : 2.f;
+							bSnkIn = bSnk && ((Lay == 2 && PutE(TEXT("Heaven.Sink23"), 2.f + Snk.X * 0.5f, E2s + Snk.Y * 0.5f, 1, 1.f))
+								|| PutE(TEXT("Heaven.Sink23"), Lu * 0.5f + 10.f, Lv - 2.f - Snk.X * 0.5f, 2, -1.f));
+						}
+						NFix += (bTubIn ? 1 : 0) + (bSnkIn ? 1 : 0);
+						Hm.Lines.Add(FString::Printf(TEXT("toilet27|%d|%d|%d|%d|%d|%d|%.0f|%.0f"), Cx.K, R, Pass27, Lay, bTubIn ? 1 : 0, bSnkIn ? 1 : 0, Lu, Lv));
+					}
+					else if (Kind == 0)
 					{
 						FVector Tub, Toi, Snk;
 						float E2 = 4.f;
@@ -678,7 +724,7 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 	case PR23_GuestRoom:
 	{
 		// (a private bath, the bed, a desk and its chair)
-		Enclose(0);
+		if (!Enclose(0) && RDHotelToilet27On()) UE_LOG(LogRDList23g, Warning, TEXT("RDTOILET27 building %d storey %d %s: no bath fits, not even a small one"), Cx.BI, Cx.K, *Rm.Name);
 		BedAt(false);
 		for (const FIntPoint& T : FreeTiles())
 		{

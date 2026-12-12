@@ -883,3 +883,59 @@ The user's list of 2026-12-11 (its plan `docs/improvements27_plan.md`), PR 8. Th
   - **The walker sent through a door:** in c27f none was found. `SendTowerFolkThroughDoor27` now tries every walker of the floor and says why it refuses (`GetSendWhy27`). In e27 the first door refused (its outer cell not the open floor). The next office door opened for the walker, shut behind it and opened again as it came out.
   - **The closet in `tower25_doors`:** it read 215 cm in c27f, its stand's own distance, so she never moved from it. A person stood 35 cm from that stand. The step now runs with the people off, and in e27 she walked to 39 cm from the point inside.
   - **The tower shove failed:** 2 shoves, 3 passes, and the held person not moved. The step now holds the floor's other people off her way, and records each shove's target and why each spot was refused. A shoved walker may stand on a room's cell, as the others may ([TODO.md](../../TODO.md)).
+
+## The list of 2026-12-11: the hotel and the city's noise (PR 7: `RD/RDList27g.cpp`)
+
+The user's list of 2026-12-11 (`docs/improvements27.txt`, its plan `docs/improvements27_plan.md`), PR 7. No stage: C++ only.
+
+- **A toilet in every hotel bathroom** (`rd.HotelToilet27`, laid when the town is built; RDList23g.cpp's `Enclose`):
+  - A hotel's bath enclosure takes its toilet first. The sink and the tub go in only where they still fit.
+  - If no corner of the room takes a toilet at the enclosure's size, it is tried again larger, taken from the room (the bath is laid before the bed and desk), then as a small bath of a toilet and a sink.
+  - Each bath writes a `toilet27` line in `GetHomes23`: its pass and its layout.
+- **Guest rooms locked for her** (`rd.HotelLocks27`): every guest room's door stays shut when she comes to it from the hallway. This covers the leaves made in play and the town's own doors on the ground floor. From inside the room it opens as before. F says how this hero opens it:
+  - **Breakers:** the heroes of `LockBreakers` and `HotelBreakers27` (the Warrior, the Martial Artist) kick it in. The lock is broken and the door stays open.
+  - **Pickers:** the heroes of `LockPickers` (the Rogue) pick it. She must stay within 120 cm of where she began, measured in 3D, for `WildPickSeconds14` (2 s).
+  - **Casters:** the heroes of `LockCasters27` (the Mage, the Warlock, the Summoner) open it by a held cast. It costs `HotelCastMana27` (15) after `HotelCastSeconds27` (2 s), and a small glow shows at the lock while it lasts. With too little mana, F says so and the door stays locked.
+  - Guests and staff still open the doors as they walk through.
+  - **The alarm:** the hotel's people on her storey hear a lock broken (within 10 m) or see one broken or picked (a clear line within 20 m, not while she is in stealth). They turn to her and cry "Thief!". A town's people cannot turn on her as the wilds' do.
+  - The doors opened stay open for the session (the game instance's `HotelLocks27`). The town's save keeps no door.
+- **The city's noise on the upper floors** (`rd.HushUp27`, RDList22d.cpp's `CityHushTarget22`): the city's sound is lowered by the storey she stands on, whatever the front door.
+  - 0.5 on the first floor up, 0.25 on the second, and `rd.CityHush22`'s 0.15 from the third floor and on any storey of a tower.
+  - The ground floor keeps the door's rule.
+  - In the tower level the city's loop does not play at all.
+- **Measured:**
+  - **Toilets** (`884 hotel27`, rounds b27f and d27e): the hotel's 16 guest rooms each a bath with a toilet and a sink.
+    - The old rule had laid the same 16 toilets in this town.
+    - With the switch on, every toilet went in at the enclosure's own size, in the corner. No tub fitted under either rule (0 of 16).
+  - **Locks** (`884 locks27`, round d27e):
+    - An upper storey's leaf stayed shut before her and opened under the old rule. Each of the six heroes opened it their way: broken, picked, or cast with the mana spent.
+    - A pick abandoned by going a storey down slipped.
+    - On a ground-floor guest room's door, a witness 4 m down the hallway was alarmed by the break (heard, and seen) and one 3 m off by the pick (seen). A guest walked through the locked door opened it after 3.2 s, and the lock stayed locked.
+  - **Hush** (`884 hush27`, round b27h): a home of 7 storeys, the hotel of 3 and an office block of 5.
+    - With the door open, the city's share read 1, 0.5, 0.25 and 0.15 by storey. With it shut, 0.15 on every storey.
+    - The old rule read 1 on the first floor up. The tower level's city volume read 0.
+- **Not seen in play:** by day the hotel's people all walk at the ground floor's height. A townsperson is held to the floor it was laid on, and the sleepers go to their beds without walking. A guest opening an upper storey's door is therefore never seen ([TODO.md](../../TODO.md)).
+
+## The list of 2026-12-11: the cars' colours, junked vehicles and drivers to scale
+
+The user's list of 2026-12-11 (`docs/improvements27.txt`, its plan `docs/improvements27_plan.md`), PR 5 (`RD/RDList27e.cpp`, `976 cars,junk`, `SourceArt/list27/cars27.json`):
+
+- **Colours** (`rd.CarPaint27`): every moving and parked civilian car (`Heaven.Car_1` to `_3`) painted one of twelve weighted colours (white, silver, grey, black, red, dark red, blue, navy, green, yellow, beige, brown) by its own hash, on the body's paint slots `976 cars` found by the pack's material names, through a child of the pack's body material with its colour mask on; a parked car in an instanced component of its kind and colour. The taxi, the police car and the bus keep their colours. Which parameter the paint sets is `rd.CarPaintParam27` (0 the kind's own, `CustomColor`; 2 `Base Color Multiplier`; 3 both): `884 cars27` pictures one painted car red and blue each way and records which shows (`paint_shows`).
+- **Junked vehicles** (`rd.Junk27`): the project's wrecks and junk cars (the vehicle gallery's four wrecks, Vehicles/VOL15_JunkCars, MERIDIAN VOL16's junk) as `Heaven.Junk27_<n>`, laid behind and beside the buildings and past the streets' ends, a few a quarter of the town by its seed, colliding, on open ground a tile clear of the streets and bays and off every door's front.
+- **Drivers to scale** (`rd.Drivers27`): the cars grown to their people up to x1.4 (`Heaven.Car_<k>.D27`), the seat lowered and the driver leant back about the hip before the body is made smaller (never under 0.92); the lay-bys three tiles and a lot's bays along the street (880 cm the longest car), decided with the streets' plan.
+- Not measured yet: `884 cars27,junk27,drivers27 -Light` were written without an editor; their numbers go here once run.
+
+Rebuild: C++ first; after `908` and `954 heaven`: `976 cars,junk`; then `869`.
+
+## The list of 2026-12-11: products that look like products
+
+The user's list of 2026-12-11, PR 6 (`RD/RDList27f.cpp`, `976 products`, `SourceArt/list27/products27.json`): Heaven's shop gondolas held merged boxes of flat colours (`946`'s `gondola21`); now they hold rows of goods with labels and pictures.
+
+- **The goods**: 48 made-up products, 16 a kind (grocery, pharmacy, hardware), each a box, a can or a bottle at its own size in cm, with a made-up brand. Their labels were painted by FLUX on the LAN's InvokeAI (`blender_numpy/products27_paint.py paint`) as flat printed sheets, two seeds each. Each picture was looked at on `products27_paint.py sheet`'s contact sheets for a real maker's name or mark (one refused: "Viagma"), and the seed taken is written in the json as `pick` / `reject`. `products27_paint.py atlas` crops each label off its backdrop into one 2048 atlas a kind (`T_HV_Prod27_<kind>`): a cell a product, its label over the cell's top 86 %, then a strip of its body colour and one of its cap colour. `blender_numpy/products27_meshes.py` models each product with its UVs on its cell, the label toward +X (`SourceArt/list27/products27_meshes.json` its measures): a box's front and back, a can's band, a bottle's body. One material a kind draws them all (`M_HV_Prod27`, `MI_HV_Prod27_<kind>`, under `/Game/RandomDungeon/Heaven/Products27`).
+- **The packs' goods among them**: the json's `packs` name 75 textured goods already in the project: the Gas Station's groceries, the soda cans and bottles, the school's pill bottles, the hospital's pills and bottles, the oddities' drug bottles, the bicycle shop's cans, sprays and bottles, the spray cans and a toolbox. Those that fit a shelf and the vertex budget (`pack_rules`) are laid on a shelf of their own: 9 to 20 goods a gondola.
+- **The gondolas**: three variants of each kind, `SM_HV_Gondola27_<kind>_<variant>_r<revision>` under Heaven's meshes. Each keeps `946`'s frame (90 x 120 x 170 cm, four shelves a side). A shelf is one of the kind's categories, its goods in groups of two to six facings with their labels at the shelf's edge facing its aisle, two rows deep where they fit, small boxes stacked two high, and a price tag under each group. 161 to 279 goods a gondola, 18,374 to 40,544 vertices, 6 or 7 sections, one box its collision; not Nanite. The pieces `Heaven.Gondola27_<kind>_<variant>` are `Heaven.Gondola21_<kind>`'s entry with the new mesh. `946`'s meshes and pieces are kept: a changed catalogue takes the json's next `revision`, never a mesh the level uses.
+- **Laid** (`rd.Products27`, 1; 0 lays `946`'s gondolas): each shop gondola takes a variant by its building, row and place (`RDGondolaPiece27`, in `ShopFurnish21` and the planned shops' `FurnishService23`). The square's modern stands of list 18 have `946`'s gondolas among their parts (the sporting goods kiosk h08 and one more design in `SourceArt/list18/stalls18.json`). These parts are pieces of their own, `Stall18.<design>.<n>`, so any piece on one of `946`'s three gondola meshes is laid with a `Gondola27` of its kind's mesh in its place (`RDGondolaSwap27` in `AddPiece`).
+- **Measured** (`884 products27`, round d27, `test_d27d.json`): Heaven built with the switch off and on where she stands. The same gondola of each kind was pictured from both aisles with the exposure held, and each good's front face read where it projects (20 % in from its edges). The grain (the step between pixels over the brightness) read 0.104 against 0.0038 for the grocery, 0.038 against 0.0015 for the pharmacy and 0.070 against 0.0048 for the hardware store, from 60 to 87 faces each. 101 gondolas in both builds, 98 of them in shops, and none of the other build's meshes in either.
+- **Not checked**: which way the pack goods' labels face (`976 products_lineup <dir>` pictures them; `pack_yaw` in the json turns them), the gondolas' cost in frames, and a packaged game ([TODO.md](../../TODO.md)).
+
+Rebuild: C++ first; the labels and meshes are ignored files, made again by `products27_paint.py paint`, `sheet` (look at it, `pick` / `reject` in the json), `atlas`, then `blender -b -P pipeline/blender_numpy/products27_meshes.py -- claude_ue5/SourceArt/list27/products27.json claude_ue5/SourceArt/list27/products27_meshes`; after `946 shops`: `976 products` (`check` lays out and measures without writing the level); then `869`.
