@@ -98,6 +98,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 		for (FTownLight16& Tl : TownLights16)
 		{
 			UPointLightComponent* L = Tl.L.Get(); if (!L || !Tl.bShadows) continue;
+			if (RDThatchFarOwns27(L)) continue;          // (the list of 2026-12-11, PR 9: a thatched building's light casting to its drawn distance, RDList27i.cpp)
 			const float D = FVector::Dist(L->GetComponentLocation(), Cam);
 			// (the list of 2026-12-07, PR 3: a forge light list 23 takes from shadows (RDList23e.cpp) stays without; one built to cast is known by
 			// its S1 tag, gathered while taken or not)
@@ -106,6 +107,8 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 			RDTorchMega26(L, bWant);          // (the list of 2026-12-09, PR 3: a casting torch out of MegaLights by rd.TorchMega26)
 			if (bWant) ++TownShadowing16;
 		}
+	// (the list of 2026-12-11, PR 9: rd.ThatchFar27 over the thatched buildings' lights, after the near rule: RDList27i.cpp)
+	ThatchFar27(S, Cam, bOn);
 	// ---- the people and animals
 	auto Band = [&](AActor* A)
 	{
