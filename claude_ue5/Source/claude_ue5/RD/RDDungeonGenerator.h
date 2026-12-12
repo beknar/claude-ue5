@@ -6099,6 +6099,22 @@ public:
 	double ThatchMatNext26 = 0.0;
 	bool bThatchTried26 = false;
 	FString ThatchMatState26;
+
+	// ---- the list of 2026-12-11, PR 9 (RDList27i.cpp): the thatch's light seen from far away
+	/** rd.ThatchFar27 over the lights inside the thatched town buildings (the shell's style 2, not burned): 1 they cast their shadows as far as
+	 *  they are drawn, 2 they are drawn only within rd.ThatchHeldM27 of the camera unless it is in the building, 0 as before; from
+	 *  TickTownLod16 after its near rule (which leaves a light this one casts alone) */
+	void ThatchFar27(class ARDSection* S, const FVector& Cam, bool bLodOn);
+	struct FThatchLight27 { TWeakObjectPtr<class UPointLightComponent> L; int32 Bld = -1; bool bTorch = false, bShadow0 = false; float Draw0 = 0.f, Fade0 = 0.f; };
+	TArray<FThatchLight27> ThatchLights27;
+	TWeakObjectPtr<class ARDSection> ThatchFarFor27;
+	int32 ThatchFarSeen27 = -1, ThatchFarApplied27 = 0, ThatchFarBlds27 = 0, ThatchFarCasting27 = 0, ThatchFarHeld27 = 0;
+	/** tests: "thatchfar27|<rd.ThatchFar27>|<applied>|<thatched buildings with lights>|<their lights>|<torches among them>|<casting now>|<held
+	 *  (drawn only near)>", then a line a light "tl27|<bld>|<torch>|<x>|<y>|<z>|<distance from the camera cm>|<casting>|<draw distance>|<fade>|
+	 *  <visible>|<hidden in game>|<built to cast>" (Bld >= 0: that building's lights only, -1 all) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") TArray<FString> GetThatchFar27(int32 Bld) const;
+	/** tests: whether a console variable exists (another PR's switch, such as rd.Quality27) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") bool HasConsoleVar27(const FString& Name) const;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
@@ -6111,6 +6127,8 @@ bool RDTorchFlickerHeld26(const class UPointLightComponent* L);
 int32 RDTorchStamp26();
 void RDTorchGather26(class UPointLightComponent* L, bool& bShadows);
 void RDTorchMega26(class UPointLightComponent* L, bool bCasting);
+/** the list of 2026-12-11, PR 9 (RDList27i.cpp): a light whose shadow rd.ThatchFar27 1 sets (rd.TownLod's near rule leaves it alone) */
+bool RDThatchFarOwns27(const class UPointLightComponent* L);
 
 /** the list of 2026-12-07, PR 11: the square's gutter's look (rd.Gutter25), from the clutter's laying (RDList24j.cpp) */
 void RDGutterLook25(class UHierarchicalInstancedStaticMeshComponent* C);

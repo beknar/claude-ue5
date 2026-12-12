@@ -23301,6 +23301,314 @@ def step_thatch26():
 STEPS["thatch26"] = step_thatch26
 
 
+# ================================================================================================ the list of 2026-12-11 (docs/improvements27_plan.md), PR 9: the thatch from far
+def thatch_far27(bi=-1):
+    """rd.ThatchFar27's lights (RDList27i.cpp GetThatchFar27): the head (the switch, what is applied, thatched buildings with lights, their
+    lights, torches, casting now, held) and each light of building bi (all with -1)"""
+    try: q = [str(x) for x in G["gen"].get_thatch_far27(bi)]
+    except Exception as e: return {"error": str(e)[:120], "head": {}, "lights": []}
+    h = q[0].split("|") if q else []
+    out = {"head": {k: int(v) for k, v in zip(("switch", "applied", "blds", "lights", "torches", "casting", "held"), h[1:])}, "lights": []}
+    for l in q[1:]:
+        p = l.split("|")
+        if len(p) < 13: continue
+        out["lights"].append({"bld": int(p[1]), "torch": p[2] == "1", "at": [float(p[3]), float(p[4]), float(p[5])], "dist": float(p[6]), "casting": p[7] == "1",
+                              "draw": float(p[8]), "fade": float(p[9]), "visible": p[10] == "1", "hidden": p[11] == "1", "built": p[12] == "1"})
+    return out
+
+
+def step_thatch27():
+    """the list of 2026-12-11 (PR 9): "a thatched house at night with light inside shows light through and shimmers only from far away; up
+    close it stops". Brokenspire built Immersive (rd.Structures17 0), at 22:00 in clear weather, the exposure held (r.EyeAdaptationQuality 0),
+    the people hidden (rd.Hide25 7). The building: a lived-in thatch building (style 2) with lights inside (GetThatchFar27), homes first,
+    with a stand on the street side of its door wall at each of 10, 20, 30 and 40 m (up to 8 m aside; not in a building; the line to the
+    wall's face clear: its first hit on the face or behind it). At each distance, for each rule of rd.ThatchFar27: "old" (0, the torches'
+    shadows within 18 m as now), "shadow45" (1: the building's lights casting as far as they are drawn, 45 m) and "held" (2: its light held
+    inside, drawn within 18 m only, the windows showing only what glows of itself), and with rd.Quality27 0 and 1 when that switch exists
+    (PR 1's; else the quality as it is), twice, interleaved: the leak (lit less dark, SetThatchLit26, the door shut) from short still pans on
+    the door wall's face beside the door torch ("wall", as thatch26's) and on the whole building's door side with its roof ("bld"), boxed
+    where each projects; list 23's slow pan (0.1 degree a frame, 30 frames after 15) lit and dark on the wall, its sparkle_hf; the building's
+    lights as rd.ThatchFar27 left them (casting, drawn distance) and its interior's state (rd.InteriorHide). The cost: frame rates at the
+    40 m stand, the people shown and the lit rule as it is, with 0, 1, 2 and 0 again (each quality).
+    The judge: the fault is shown when old's leak at 20, 30 or 40 m is over 1 grey level (on the wall or the building), or its lit pans
+    sparkle over 1.2 times its dark ones there with their spans apart; near_vs_far says how old's 10 m compares. A rule is shown to fix it
+    (at a quality) when at every far distance where old's leak showed, its leak is half old's or less with its worst under old's best, at
+    every far distance where old's sparkle showed, its sparkle is under 0.8 of old's, and at 10 m its leak is no more than old's + 0.5.
+    rd.ThatchFar27's default stays 0 until one is shown at every quality read: "recommend" names the one shown with the smaller cost, or NOT
+    SHOWN. failed: no error, a view at every distance, the pans read, each rule applied as read back (1: the building's lights within their
+    drawn distance casting; 2: the camera outside, every one drawn to rd.ThatchHeldM27; 0: none held or cast by the rule), the fault shown
+    (the user saw it), and a default other than 0 shown"""
+    g = G["gen"]; res = {"configs": {}, "cost": {}, "screen": []}; quiet(True); h0 = g.get_town_hour()
+    def cvi(n):
+        try: return unreal.SystemLibrary.get_console_variable_int_value(n)
+        except Exception: return None
+    def cvf(n):
+        try: return unreal.SystemLibrary.get_console_variable_float_value(n)
+        except Exception: return None
+    try: has_q = bool(g.has_console_var27("rd.Quality27"))
+    except Exception as e_: has_q = False; res["has_console_var27"] = str(e_)[:80]
+    d_far = cvi("rd.ThatchFar27"); d_q = cvi("rd.Quality27") if has_q else None
+    held_m = cvf("rd.ThatchHeldM27") or 1800.0
+    res["defaults"] = {"rd.ThatchFar27": d_far, "rd.Quality27": d_q if has_q else "absent", "rd.ThatchHeldM27": held_m,
+                       "rd.TorchShadow26": cvi("rd.TorchShadow26"), "rd.TorchMega26": cvi("rd.TorchMega26"), "rd.Thatch26": cvi("rd.Thatch26")}
+    eye0, hide0, st0, aa0 = cvi("r.EyeAdaptationQuality"), cvi("rd.Hide25"), cvi("rd.Structures17"), cvi("r.AntiAliasingMethod")
+    QUALS = (0, 1) if has_q else (None,)
+    MODES = (("old", 0), ("shadow45", 1), ("held", 2))
+    DISTS = (1000.0, 2000.0, 3000.0, 4000.0)
+    view = {}
+    def hud_shown(on):
+        try:
+            h_ = G["pc"].get_hud()
+            if h_: h_.set_editor_property("show_hud", on)
+        except Exception: pass
+    def hide():
+        G["pawn"].set_actor_hidden_in_game(True); hud_shown(False); cv25("DisableAllScreenMessages")
+    def built27():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            refresh(); S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5)
+        return round(time.time() - t0, 1)
+    def set_q(q):
+        if q is None: return
+        cv25(f"rd.Quality27 {q}"); yield from rwait(7.0)          # (PR 1 changes the groups at most once every 5 s)
+    def boxes(b):
+        """the door wall's face beside the door torch (thatch26's), the building's whole door side with its roof, and the patch's middle"""
+        a = math.radians(b["yaw"]); ca, sa = math.cos(a), math.sin(a); fx = b["hx"] + b["door_out"] + 1.0
+        def fp(y, z): return V(b["c"].x + ca * fx - sa * y, b["c"].y + sa * fx + ca * y, b["c"].z + z)
+        dx, dy = b["p0"].x - b["c"].x, b["p0"].y - b["c"].y
+        dc = -dx * sa + dy * ca + 175.0          # (the doorway's middle along the wall: the patch runs 175 to 65 cm aside of it)
+        wall = [fp(y, z) for y in (-b["hy"] + 20.0, dc - 65.0) for z in (20.0, 300.0)]
+        top = max(600.0, b["z1"] - b["c"].z + 300.0)
+        bld = [fp(y, z) for y in (-b["hy"], b["hy"]) for z in (0.0, top)]
+        pc = V((b["p0"].x + b["p1"].x) * 0.5, (b["p0"].y + b["p1"].y) * 0.5, (b["z0"] + b["z1"]) * 0.5)
+        return wall, bld, pc
+    def stand_at(b, S_, d, why):
+        wall, bld, pc = boxes(b)
+        nx, ny = b["n"]; tx, ty = -ny, nx
+        for lat in (0.0, -150.0, 150.0, -300.0, 300.0, -500.0, 500.0, -800.0, 800.0):
+            if abs(lat) > 0.25 * d + 100.0: continue          # (the wall seen at 30 degrees off its normal at most... about)
+            cam = V(pc.x + nx * d + tx * lat, pc.y + ny * d + ty * lat, b["c"].z + 170.0)
+            if S_.town_building_at(cam) >= 0: why["stand in a building"] = why.get("stand in a building", 0) + 1; continue
+            end = V(pc.x - nx * 150.0, pc.y - ny * 150.0, pc.z)
+            h = hit_of24(cam, end)
+            if not h: why["no hit"] = why.get("no hit", 0) + 1; continue
+            s = (h[3].x - pc.x) * nx + (h[3].y - pc.y) * ny
+            if s > 30.0: why["something before the wall"] = why.get("something before the wall", 0) + 1; continue
+            yaw = math.degrees(math.atan2(pc.y - cam.y, pc.x - cam.x))
+            wroi, broi = roi26(cam, yaw, wall), roi26(cam, yaw, bld)
+            if not wroi or not broi: why["off the screen or too small"] = why.get("off the screen or too small", 0) + 1; continue
+            return {"cam": cam, "yaw": yaw, "wroi": wroi, "broi": broi, "d": d, "lat": lat, "hit_s": round(s, 1)}
+        return None
+    def choose():
+        S_ = section(); W = bld_walls26(); TF = thatch_far27(-1)
+        nl = {}
+        for l in TF["lights"]: nl[l["bld"]] = nl.get(l["bld"], 0) + 1
+        th = [b for b in W if b["style"] == 2 and b["state"] == 0 and not b["boarded"] and nl.get(b["i"], 0) > 0]
+        th.sort(key=lambda b: (0 if b["kind"] == "home" else 1, -nl.get(b["i"], 0)))
+        res["thatch_buildings"] = sum(1 for b in W if b["style"] == 2); res["thatch_lit_buildings"] = len(th); res["far_head"] = TF["head"]
+        why = {}; best = None
+        for b in th[:16]:
+            st = {d: stand_at(b, S_, d, why) for d in DISTS}
+            n = sum(1 for v in st.values() if v)
+            res["screen"].append({"bld": b["i"], "kind": b["kind"], "lights": nl.get(b["i"], 0), "stands": [d for d in DISTS if st[d]]})
+            if best is None or n > best[0]: best = (n, b, st)
+            if n == len(DISTS): break
+        res["view_search"] = why
+        return best
+    def shut_door(b, cam):
+        di, dd = door_index25(b["door"])
+        if di < 0 or dd > 300.0: return None
+        ok_ = yield from set_door25(di, V(cam.x, cam.y, 0), False)
+        return ok_
+    def lit(bi, mode):
+        G["gen"].set_thatch_lit26(bi, mode); yield from rwait(1.2)
+        return str(G["gen"].get_thatch_lit26())
+    def interior(bi):
+        try:
+            for l in G["gen"].get_interior_lines16():
+                p = str(l).split("|")
+                if int(p[0]) == bi: return {"shown": p[1] == "1", "why": int(p[11])}
+        except Exception as e_: return {"error": str(e_)[:80]}
+        return None
+    def lights_state(bi, mode):
+        """the building's lights as the rule left them, and whether the rule's reading is right for its mode"""
+        tf = thatch_far27(bi); ls = tf["lights"]
+        if mode == 1: ok_ = bool(ls) and all(l["casting"] for l in ls if l["dist"] < l["draw"] - 300.0)
+        elif mode == 2: ok_ = bool(ls) and all(abs(l["draw"] - held_m) < 1.0 for l in ls)          # (every stand is outside the building)
+        else: ok_ = bool(ls) and not any(abs(l["draw"] - held_m) < 1.0 for l in ls) and not any(l["casting"] and not l["built"] for l in ls)
+        return {"head": tf["head"], "n": len(ls), "casting": sum(1 for l in ls if l["casting"]), "torches": sum(1 for l in ls if l["torch"]),
+                "draws": sorted(set(round(l["draw"]) for l in ls)), "hidden": sum(1 for l in ls if l["hidden"]), "ok": ok_}
+    def measure(name, b, v, rep, mode):
+        r = {"rep": rep, "d": v["d"]}; fails = []
+        yield from rwait(1.0)
+        r["door_shut"] = yield from shut_door(b, v["cam"])
+        hide()
+        r["lit_state"] = yield from lit(b["i"], 1)
+        a = yield from pan23(f"thatch27_{name}_lit", v["cam"], v["yaw"], 0.0, roi=v["wroi"], frames=4, warm=8, rate=0.2, save=False)
+        ab = yield from pan23(f"thatch27_{name}_litb", v["cam"], v["yaw"], 0.0, roi=v["broi"], frames=4, warm=4, rate=0.2, save=False)
+        r["lights"] = lights_state(b["i"], mode); r["interior"] = interior(b["i"])
+        c = yield from pan23(f"thatch27_{name}_{rep}_pan", v["cam"], v["yaw"], 0.0, roi=v["wroi"], frames=30, warm=15, rate=2.0, save=(rep == 0))
+        r["dark_state"] = yield from lit(b["i"], 0)
+        d_ = yield from pan23(f"thatch27_{name}_dark", v["cam"], v["yaw"], 0.0, roi=v["wroi"], frames=4, warm=8, rate=0.2, save=False)
+        db = yield from pan23(f"thatch27_{name}_darkb", v["cam"], v["yaw"], 0.0, roi=v["broi"], frames=4, warm=4, rate=0.2, save=False)
+        cd = yield from pan23(f"thatch27_{name}_{rep}_dpan", v["cam"], v["yaw"], 0.0, roi=v["wroi"], frames=30, warm=15, rate=2.0, save=False)
+        for x in (a, ab, c, d_, db, cd):
+            if "fail" in x: fails.append(x["fail"])
+        def df(p, q_): return round(p["luma"] - q_["luma"], 3) if p.get("luma") is not None and q_.get("luma") is not None else None
+        r["lit"], r["dark"] = a.get("luma"), d_.get("luma")
+        r["leak"], r["leak_bld"] = df(a, d_), df(ab, db)
+        r["sparkle_hf"], r["sparkle_dark"], r["blink"], r["fps"] = c.get("sparkle_hf"), cd.get("sparkle_hf"), c.get("blink"), c.get("fps")
+        r["fails"] = fails
+        G["gen"].set_thatch_lit26(-1, -1)
+        return r
+    def fps27(secs=6.0):
+        g_ = G["gen"]; yield from rwait(2.0); xs = []; t0 = time.time()
+        while time.time() - t0 < secs: yield from rwait(0.25); xs.append(g_.get_fps())
+        m = sum(xs) / len(xs) if xs else 0.0
+        lod = str(g_.get_town_lod16()).split("|")
+        return {"fps": round(m, 2), "ms": round(1000.0 / m, 2) if m > 0 else None, "shadowing": int(lod[3]) if len(lod) > 3 else None,
+                "far": thatch_far27(-1)["head"]}
+    try:
+        yield from in_brokenspire25(res); g = G["gen"]
+        cv25("rd.Structures17 0"); cv25("r.EyeAdaptationQuality 0"); cv25("rd.Hide25 7"); cv25("rd.ThatchFar27 0")
+        if st0 != 0:
+            tries = []
+            for k in range(4):
+                try: ok_ = bool(G["gen"].rebuild_here23())
+                except Exception as e_: ok_ = False; tries.append(str(e_)[:80])
+                tries.append(ok_); yield from rwait(3.0); refresh()
+                if ok_: break
+            res["rebuild"] = {"tries": tries, "secs": (yield from built27())}
+        G["gen"].set_town_hour(22.0); cv25("rd.Weather clear"); yield from rwait(4.0); hide()
+        best = choose()
+        if not best: res["view"] = "none found"
+        else:
+            n, b, st = best
+            view.update({"b": b, "st": st})
+            res["view"] = {"bld": b["i"], "kind": b["kind"], "wall_in": b["wall_in"], "wall_out": b["wall_out"], "stands_found": n,
+                           "stands": {str(int(d / 100)): ({"cam": [round(s["cam"].x), round(s["cam"].y), round(s["cam"].z)], "yaw": round(s["yaw"], 1), "lat": s["lat"],
+                                                           "wroi": s["wroi"], "broi": s["broi"], "hit_s": s["hit_s"]} if s else None) for d, s in st.items()}}
+            for q in QUALS:
+                yield from set_q(q)
+                for rep in range(2):
+                    order = MODES if rep % 2 == 0 else tuple(reversed(MODES))
+                    for d in DISTS:
+                        v = st.get(d)
+                        if not v: continue
+                        for name, m in order:
+                            cv25(f"rd.ThatchFar27 {m}"); yield from rwait(0.8)
+                            ck = f"{name}@{int(d / 100)}" + ("" if q is None else f"@q{q}")
+                            r = yield from measure(f"{name}_{int(d / 100)}_q{q}", b, v, rep, m)
+                            res["configs"].setdefault(ck, []).append(r)
+                cv25("rd.ThatchFar27 0")
+            # ---- the cost: at the farthest stand, the people shown and the lit rule as it is, 0, 1, 2 and 0 again
+            far = st.get(DISTS[-1]) or next((st[d] for d in reversed(DISTS) if st.get(d)), None)
+            if far:
+                G["gen"].set_thatch_lit26(-1, -1); cv25(f"rd.Hide25 {hide0 or 0}")
+                for q in QUALS:
+                    yield from set_q(q)
+                    put(V(far["cam"].x, far["cam"].y, 0), yaw=far["yaw"], z=far["cam"].z - 170.0); stop21(); hide()
+                    cost = {}
+                    for k, m in (("m0", 0), ("m1", 1), ("m2", 2), ("m0_again", 0)):
+                        cv25(f"rd.ThatchFar27 {m}"); cost[k] = yield from fps27()
+                    base = [cost[k]["ms"] for k in ("m0", "m0_again") if cost[k].get("ms")]
+                    b0 = sum(base) / len(base) if base else None
+                    for k in ("m1", "m2"):
+                        if b0 and cost[k].get("ms"): cost[k]["ms_more"] = round(cost[k]["ms"] - b0, 2)
+                    res["cost"]["q" + str(q)] = cost
+                cv25("rd.ThatchFar27 0")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].stop_pan23()
+        except Exception: pass
+        try: G["gen"].set_thatch_lit26(-1, -1)
+        except Exception: pass
+        cv25(f"rd.ThatchFar27 {d_far if d_far is not None else 0}")
+        if has_q and d_q is not None: cv25(f"rd.Quality27 {d_q}")
+        cv25(f"r.AntiAliasingMethod {aa0 if aa0 is not None else 4}")
+        cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
+        if st0 is not None: cv25(f"rd.Structures17 {st0}")
+        cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        try: G["gen"].set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        hud_shown(True); quiet(False)
+    # ---- the readings
+    C = res["configs"]
+    def vals(key, k): return [r[k] for r in C.get(key, []) if r.get(k) is not None]
+    def mean(xs): return round(sum(xs) / len(xs), 4) if xs else None
+    def span(xs): return [min(xs), max(xs)] if xs else None
+    summ = {n: {k: mean(vals(n, k)) for k in ("leak", "leak_bld", "sparkle_hf", "sparkle_dark", "lit", "blink", "fps")} for n in C}
+    for n in summ:
+        for k in ("leak", "leak_bld", "sparkle_hf", "sparkle_dark"): summ[n][k + "_span"] = span(vals(n, k))
+    res["summary"] = summ
+    FAR = [int(d / 100) for d in DISTS[1:]]
+    def key(name, dm, q): return f"{name}@{dm}" + ("" if q is None else f"@q{q}")
+    judge = {}
+    for q in QUALS:
+        jq = {"fault": {}, "fix": {}}
+        o_near = summ.get(key("old", 10, q), {})
+        for dm in FAR:
+            o = summ.get(key("old", dm, q))
+            if not o: continue
+            lk = [x for x in (o.get("leak"), o.get("leak_bld")) if x is not None]
+            sp_lit, sp_dark = vals(key("old", dm, q), "sparkle_hf"), vals(key("old", dm, q), "sparkle_dark")
+            sp = bool(sp_lit and sp_dark and o.get("sparkle_hf") and o.get("sparkle_dark") and o["sparkle_hf"] > 1.2 * o["sparkle_dark"] and min(sp_lit) > max(sp_dark))
+            jq["fault"][str(dm)] = {"leak": bool(lk) and max(lk) > 1.0, "leak_which": "bld" if (o.get("leak_bld") or 0) > (o.get("leak") or 0) else "wall", "sparkle": sp}
+        jq["near_vs_far"] = {"old_leak_10": o_near.get("leak"), "old_leak_bld_10": o_near.get("leak_bld"),
+                             "old_far": {str(dm): [summ.get(key("old", dm, q), {}).get("leak"), summ.get(key("old", dm, q), {}).get("leak_bld")] for dm in FAR}}
+        for name, m in MODES[1:]:
+            ok_leak, ok_sp, any_fault = True, True, False
+            for dm in FAR:
+                f = jq["fault"].get(str(dm)); o = summ.get(key("old", dm, q)); x = summ.get(key(name, dm, q))
+                if not f or not o or not x: ok_leak = ok_sp = False; continue
+                if f["leak"]:
+                    any_fault = True; w = "leak_bld" if f["leak_which"] == "bld" else "leak"
+                    xo, xx = vals(key("old", dm, q), w), vals(key(name, dm, q), w)
+                    if not (xo and xx and o.get(w) is not None and x.get(w) is not None and x[w] <= 0.5 * o[w] and max(xx) < min(xo)): ok_leak = False
+                if f["sparkle"]:
+                    any_fault = True
+                    if not (x.get("sparkle_hf") is not None and x["sparkle_hf"] < 0.8 * o["sparkle_hf"]): ok_sp = False
+            xn = summ.get(key(name, 10, q), {})
+            near_ok = xn.get("leak") is None or o_near.get("leak") is None or xn["leak"] <= o_near["leak"] + 0.5
+            jq["fix"][name] = {"shown": any_fault and ok_leak and ok_sp and near_ok, "leak_cut": ok_leak, "sparkle_cut": ok_sp, "near_ok": near_ok}
+        judge["q" + str(q)] = jq
+    res["judge"] = judge
+    fault_shown = any(f["leak"] or f["sparkle"] for jq in judge.values() for f in jq["fault"].values())
+    res["fault_shown"] = True if fault_shown else "NOT SHOWN: old's leak at 20 to 40 m was 1 grey level or less and its sparkle no more than 1.2 times the dark's"
+    shown = [name for name, m in MODES[1:] if judge and all(jq["fix"].get(name, {}).get("shown") for jq in judge.values())]
+    def cost_of(name):
+        xs = [c.get({"shadow45": "m1", "held": "m2"}[name], {}).get("ms_more") for c in res["cost"].values()]
+        xs = [x for x in xs if x is not None]
+        return sum(xs) / len(xs) if xs else 1e9
+    res["shown"] = shown or "NOT SHOWN: neither rule cut the far leak and sparkle at every quality read"
+    res["recommend"] = ({"shadow45": "rd.ThatchFar27 1", "held": "rd.ThatchFar27 2"}[min(shown, key=cost_of)] if shown else
+                        "NOT SHOWN: rd.ThatchFar27 stays 0")
+    def applied(name, m):
+        rs = [r for k, rs_ in C.items() if k.split("@")[0] == name for r in rs_]
+        return bool(rs) and all(r.get("lights", {}).get("ok") for r in rs)
+    d_name = {0: "old", 1: "shadow45", 2: "held"}.get(d_far or 0, "old")
+    conds = {"no_error": "error" not in res,
+             "thatch_view": isinstance(res.get("view"), dict),
+             "every_distance": isinstance(res.get("view"), dict) and res["view"].get("stands_found") == len(DISTS),
+             "pans_read": bool(C) and not any(r.get("fails") for rs in C.values() for r in rs),
+             "applied_old": applied("old", 0), "applied_shadow45": applied("shadow45", 1), "applied_held": applied("held", 2),
+             "fault_shown": fault_shown,
+             # (the old rule is the default until a candidate is shown; a default other than 0 must be shown)
+             "default_shown": (not d_far) or d_name in shown}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("thatch27", not res["failed"], **res)
+
+
+STEPS["thatch27"] = step_thatch27
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-09, PR 4: far people walk
 L26D = unreal.RDList26dLib
 
