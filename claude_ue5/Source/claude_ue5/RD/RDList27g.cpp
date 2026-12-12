@@ -343,7 +343,7 @@ int32 ARDDungeonGenerator::HotelAlarm27(const FVector& At, int32 Bld, bool bLoud
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	if (!Her || !S || !GetWorld()) return 0;
 	const FVector Hc = Her->GetActorLocation() + FVector(0.f, 0.f, 40.f);
-	const bool bHidden = PlayerCombat->IsStealthed();
+	const bool bStealth27 = PlayerCombat->IsStealthed();
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDHotelAlarm27), false, Her);
 	for (ARDTownsfolk* T : TownPeople) if (IsValid(T)) Q.AddIgnoredActor(T);
 	FString Who;
@@ -355,7 +355,7 @@ int32 ARDDungeonGenerator::HotelAlarm27(const FVector& At, int32 Bld, bool bLoud
 		if (FMath::Abs(P.Z - At.Z - 92.f) > 250.f) continue;
 		if (Bld >= 0 && S->TownBuildingAt(P) != Bld) continue;
 		const bool bHeard = bLoud && FVector::Dist(P, At + FVector(0.f, 0.f, 92.f)) <= HotelHearCm27;
-		const bool bSeen = !bHeard && !bHidden && FVector::Dist(P, Hc) <= HotelSeeCm27
+		const bool bSeen = !bHeard && !bStealth27 && FVector::Dist(P, Hc) <= HotelSeeCm27
 			&& !GetWorld()->LineTraceTestByChannel(P + FVector(0.f, 0.f, 70.f), Hc, ECC_Visibility, Q);
 		if (!bHeard && !bSeen) continue;
 		T->FaceToward(Her->GetActorLocation(), 10.f);
@@ -370,7 +370,7 @@ int32 ARDDungeonGenerator::HotelAlarm27(const FVector& At, int32 Bld, bool bLoud
 		PlayerCombat->ShowMessage(HotelAlarmed27.Num() == 1 ? FString::Printf(TEXT("%s:  \"Thief! Someone is breaking into %s!\""), *Who, *Label)
 			: FString::Printf(TEXT("%d people saw you at %s:  \"Thief! Call the guard!\""), HotelAlarmed27.Num(), *Label));
 	}
-	UE_LOG(LogRDList27g, Log, TEXT("RDALARM27 %s at (%.0f, %.0f, %.0f): %d heard, %d saw%s"), *Label, At.X, At.Y, At.Z, HotelHeard27, HotelSeen27, bHidden ? TEXT(" (she was hidden)") : TEXT(""));
+	UE_LOG(LogRDList27g, Log, TEXT("RDALARM27 %s at (%.0f, %.0f, %.0f): %d heard, %d saw%s"), *Label, At.X, At.Y, At.Z, HotelHeard27, HotelSeen27, bStealth27 ? TEXT(" (she was hidden)") : TEXT(""));
 	return HotelAlarmed27.Num();
 }
 
