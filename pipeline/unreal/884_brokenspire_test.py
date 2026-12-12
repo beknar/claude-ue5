@@ -25121,7 +25121,7 @@ def step_cars27():
     every moving and parked car of the three civilian kinds painted one of the palette's twelve colours by its own hash (RDList27e.cpp,
     976 cars), eight colours or more among them and none over 30 %; the taxi, the police car and the bus unpainted; the paint seen in a
     picture: the moving cars held still (rd.TrafficHold27), one painted body pictured by a camera of the test's own beside it and painted
-    red, then blue, its box where its bounds project: red's r-b 25 over blue's with the shipped parameter (rd.CarPaintParam27 0), Base Color
+    red, then blue, its box where its bounds project: red's r-b 25 over blue's with the shipped parameter (rd.CarPaintParam27's default, 2), Base Color
     Multiplier and both recorded beside it (paint_shows); a street picture of the parked cars"""
     g = G["gen"]; res = {}; quiet(True); ok = False
     try:
@@ -25225,7 +25225,7 @@ def step_cars27():
             if sl and ((sl["at"].x - c["at"].x) * across.x + (sl["at"].y - c["at"].y) * across.y) < 0: across = V(-across.x, -across.y, 0)
             look_at19(V(c["at"].x + across.x * 800 + w_.x * 900, c["at"].y + across.y * 800 + w_.y * 900, 0), c["at"], -12.0); yield from wait(2.0)
             res["street_shot"] = bool((yield from shot_file19("cars27_street")))
-        p0 = pics.get("0", {})
+        p0 = pics.get(str(mode0), {}); res["shipped_mode"] = mode0          # (round d27: the default is 2, Base Color Multiplier)
         conds = {"off_unpainted": res["off"]["painted"] == 0 and res["off"]["cars"] > 0,
                  "palette": res["on"]["palette"] >= 12,
                  "cars": len(civil) >= 20,
@@ -25235,7 +25235,7 @@ def step_cars27():
                  "max_share_30": res["max_share"] <= 0.30,
                  "taxi_police_bus_own": res["on"]["other_painted"] == 0,
                  "repainted": res.get("repainted_red_0", 0) > 0 and res.get("repainted_blue_0", 0) > 0,
-                 # (the shipped way, rd.CarPaintParam27 0: red's r-b on the same car 25 over blue's; the other ways are recorded in paint_shows)
+                 # (the shipped way, rd.CarPaintParam27's default: red's r-b on the same car 25 over blue's; the other ways are recorded in paint_shows)
                  "red_seen": (p0.get("red_over_blue") or -999.0) >= 25.0,
                  "street_shot": res.get("street_shot", False)}
         res["failed"] = [k for k, v in conds.items() if not v]
