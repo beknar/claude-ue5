@@ -31,8 +31,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDDrivers27(TEXT("rd.Drivers27"), 1,
 		TEXT("Heaven's cars grown to their people (976 cars) with three-tile bays (1), or list 21's cars and bays (0); taken when the town is planned again"));
 
-	TAutoConsoleVariable<int32> CVarRDCarPaintParam27(TEXT("rd.CarPaintParam27"), 0,
-		TEXT("Which of the car body's parameters the paint sets: 0 the kind's own from 976 cars (CustomColor), 1 CustomColor, 2 Base Color Multiplier (CustomColor white), 3 both; taken by the next paint (RepaintCars27 or a rebuild)"));
+	TAutoConsoleVariable<int32> CVarRDCarPaintParam27(TEXT("rd.CarPaintParam27"), 2,
+		TEXT("Which of the car body's parameters the paint sets: 2 (default) Base Color Multiplier (CustomColor white), 0 the kind's own from 976 cars (CustomColor), 1 CustomColor, 3 both; taken by the next paint (RepaintCars27 or a rebuild). Round d27 measured the same car red against blue: CustomColor 0.8 apart (no paint seen), Base Color Multiplier 93.3"));
 
 	TAutoConsoleVariable<int32> CVarRDTrafficHold27(TEXT("rd.TrafficHold27"), 0,
 		TEXT("Heaven's moving cars held where they stand (1: for a test's pictures), or driving (0)"));
