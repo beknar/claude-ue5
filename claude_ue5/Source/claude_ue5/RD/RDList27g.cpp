@@ -293,7 +293,8 @@ void ARDDungeonGenerator::TickHotelLocks27()
 		return;
 	}
 	const FString Room = RDL27g::Said(L.Label);
-	if (FVector::Dist2D(Her->GetActorLocation(), HotelPendAt27) > RDL27g::Slip)
+	// (measured in 3D: b27f's Rogue went a storey down, 0 cm off the lock in plan, and her pick went on and opened it from there)
+	if (FVector::Dist(Her->GetActorLocation(), HotelPendAt27) > RDL27g::Slip)
 	{
 		++HotelSlips27;
 		PlayerCombat->ShowMessage(HotelPendKind27 == 1 ? TEXT("The pick slips: stay by the lock to pick it") : TEXT("The spell fades: stay by the lock to open it"));
