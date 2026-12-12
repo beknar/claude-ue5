@@ -6135,8 +6135,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") FString PlaceFolkInDoor27(FVector Near, bool bFar = false);
 	/** tests: tower person I held standing at a point of her floor (a walker's walk stopped, its idle played); false: none */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") bool HoldTowerFolk27(int32 I, FVector At, float Yaw);
-	/** tests: a walker sent through tower door Door (bNear: put first on the open floor two cells before it); the walker's index or -1 */
+	/** tests: a walker sent through tower door Door (bNear: put first on the open floor two cells before it, from a room too); the walker's index
+	 *  or -1, why in GetSendWhy27 */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") int32 SendTowerFolkThroughDoor27(int32 Door, bool bNear);
+	/** tests: what the last SendTowerFolkThroughDoor27 did, or why it found no walker */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") FString GetSendWhy27() const { return SendWhy27; }
+	FString SendWhy27;
 	struct FShove27 { uint8 Who = 0; int32 Idx = -1, Id = 0; TWeakObjectPtr<AActor> Actor; FVector A = FVector::ZeroVector, B = FVector::ZeroVector, C = FVector::ZeroVector;
 		float T0 = 0.f, Secs = 0.5f; bool bDone = false; };
 	TArray<FShove27> Shoves27;

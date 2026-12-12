@@ -705,50 +705,84 @@ bool ARDDungeonGenerator::HoldTowerFolk27(int32 I, FVector At, float Yaw)
 int32 ARDDungeonGenerator::SendTowerFolkThroughDoor27(int32 Door, bool bNear)
 {
 	using namespace RDL27h;
-	if (!TowerDoorList25.IsValidIndex(Door)) return -1;
+	auto Fail = [&](const FString& Why) -> int32
+	{
+		SendWhy27 = TEXT("none|") + Why;
+		UE_LOG(LogRDList27h, Log, TEXT("RDTOWER27 no walker sent through door %d: %s"), Door, *Why);
+		return -1;
+	};
+	if (!TowerDoorList25.IsValidIndex(Door)) return Fail(FString::Printf(TEXT("no door %d of %d"), Door, TowerDoorList25.Num()));
 	const FTowerDoor25& D = TowerDoorList25[Door];
-	if (!TowerPlan24.IsValidIndex(D.Floor)) return -1;
+	if (!TowerPlan24.IsValidIndex(D.Floor)) return Fail(FString::Printf(TEXT("door's floor %d has no plan"), D.Floor));
+	if (!D.Pivot.IsValid()) return Fail(TEXT("door not laid"));
 	const int32 N = TowerCells24;
 	const TArray<int32>& Gp = TowerPlan24[D.Floor];
 	const float Z = D.Floor * TowerStoreyH24;
 	FIntPoint Ou, In; DoorCells27h(*this, D, Ou, In);
-	// (the walker nearest it, out on the open floor)
-	int32 Best = -1; float BestD = 1e18f;
+	if (!Walkable27h(Gp, TowerRooms24, N, Ou.X, Ou.Y))
+		return Fail(FString::Printf(TEXT("its outer cell %d,%d is not the open floor (plan %d)"), Ou.X, Ou.Y, Gp.IsValidIndex(Ou.Y * N + Ou.X) ? Gp[Ou.Y * N + Ou.X] : -99));
+	// (the walkers of its floor, nearest first; one in a room, held or shoved too when it is put before the door)
+	TArray<TPair<float, int32>> Cands;
+	int32 NFloor = 0, NWalk = 0, NRoom = 0;
 	for (int32 I = 0; I < TowerFolkNow25.Num(); ++I)
 	{
 		const FTowerFolk25& F = TowerFolkNow25[I];
-		if (F.Kind != 3 || F.Floor != D.Floor || F.bInRoom27 || !F.Body.IsValid()) continue;
-		const float Dd = FVector::DistSquared2D(F.At, D.Mid);
-		if (Dd < BestD) { BestD = Dd; Best = I; }
+		if (F.Floor != D.Floor) continue;
+		++NFloor;
+		if (F.Kind != 3 || !F.Body.IsValid()) continue;
+		++NWalk;
+		if (F.bInRoom27) { ++NRoom; if (!bNear) continue; }
+		Cands.Add(TPair<float, int32>(FVector::DistSquared2D(F.At, D.Mid), I));
 	}
-	if (Best < 0) return -1;
-	FTowerFolk25& F = TowerFolkNow25[Best];
-	Shoves27.RemoveAll([Best](const FShove27& S) { return S.Who == 1 && S.Idx == Best; });
-	F.bShoved27 = false; F.DoorGo27 = -1; F.bInRoom27 = false; F.bDoorOut27 = false;
+	if (Cands.Num() == 0)
+		return Fail(FString::Printf(TEXT("no walker free on floor %d (%d people here of %d laid on floor %d, %d walkers, %d in a room)"), D.Floor, NFloor, TowerFolkNow25.Num(),
+			TowerFolkFloor25, NWalk, NRoom));
+	Cands.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+	// (where a walker is put: two cells out from its outer cell, away from the room, or else an open cell two steps from it, or the outer cell)
+	FIntPoint St(-1, -1);
 	if (bNear)
 	{
-		// (two cells out from its outer cell, away from the room, or else any open cell two steps from it)
 		const FIntPoint Dd(FMath::RoundToInt(-D.In.X), FMath::RoundToInt(-D.In.Y));
-		FIntPoint St = Ou + Dd * 2;
-		if (!Walkable27h(Gp, TowerRooms24, N, St.X, St.Y))
+		St = Ou + Dd * 2;
+		const TArray<int32> PrevO = Reach27h(Gp, TowerRooms24, N, Ou);
+		if (!Walkable27h(Gp, TowerRooms24, N, St.X, St.Y) || !PrevO.IsValidIndex(St.Y * N + St.X) || PrevO[St.Y * N + St.X] == -2)
 		{
-			St = FIntPoint(-1, -1);
-			const TArray<int32> Prev = Reach27h(Gp, TowerRooms24, N, Ou);
-			for (int32 I = 0; I < N * N && St.X < 0; ++I)
+			St = Ou;
+			for (int32 I = 0; I < N * N; ++I)
 			{
 				const FIntPoint Cc(I % N, I / N);
-				if (Prev[I] != -2 && FMath::Abs(Cc.X - Ou.X) + FMath::Abs(Cc.Y - Ou.Y) == 2) St = Cc;
+				if (PrevO[I] != -2 && FMath::Abs(Cc.X - Ou.X) + FMath::Abs(Cc.Y - Ou.Y) == 2) { St = Cc; break; }
 			}
 		}
-		if (St.X >= 0) { F.At = TowerCell24(St.X, St.Y, Z); Place27h(*this, F); }
 	}
-	int32 MidI = -1;
-	TArray<FVector> Path = DoorWay27h(*this, D.Floor, CellOf27h(*this, F.At), Door, MidI);
-	if (Path.Num() == 0) return -1;
-	F.Path = MoveTemp(Path); F.PathI = 0; F.DoorMid27 = MidI; F.DoorGo27 = Door; F.bWalking = true; F.Held27 = 0.f; F.Pause = 0.f;
-	Play27h(*this, F, true);
-	UE_LOG(LogRDList27h, Log, TEXT("RDTOWER27 walker %d sent through door %d (%d points)"), Best, Door, F.Path.Num());
-	return Best;
+	int32 Tried = 0;
+	for (const TPair<float, int32>& Cd : Cands)
+	{
+		++Tried;
+		const int32 Best = Cd.Value;
+		FTowerFolk25& F = TowerFolkNow25[Best];
+		const FVector At0 = F.At;
+		if (bNear) F.At = TowerCell24(St.X, St.Y, Z);
+		int32 MidI = -1;
+		TArray<FVector> Path = DoorWay27h(*this, D.Floor, CellOf27h(*this, F.At), Door, MidI);
+		if (Path.Num() == 0 && bNear)
+		{
+			// (no way found over the open floor from where it stands: straight to the outer cell, the door's middle and in)
+			Path.Add(TowerCell24(Ou.X, Ou.Y, Z));
+			MidI = Path.Add(FVector(D.Mid.X, D.Mid.Y, Z));
+			Path.Add(FVector(D.Mid.X, D.Mid.Y, Z) + D.In * 130.f);
+		}
+		if (Path.Num() == 0) { F.At = At0; continue; }
+		Shoves27.RemoveAll([Best](const FShove27& S) { return S.Who == 1 && S.Idx == Best; });
+		F.bShoved27 = false; F.bInRoom27 = false; F.bDoorOut27 = false;
+		F.Path = MoveTemp(Path); F.PathI = 0; F.DoorMid27 = MidI; F.DoorGo27 = Door; F.bWalking = true; F.Held27 = 0.f; F.Pause = 0.f;
+		Place27h(*this, F);
+		Play27h(*this, F, true);
+		SendWhy27 = FString::Printf(TEXT("ok|%d|%d|%d|%d|%d|%d"), Best, F.Path.Num(), Tried, St.X, St.Y, NWalk);
+		UE_LOG(LogRDList27h, Log, TEXT("RDTOWER27 walker %d sent through door %d (%d points, %d tried)"), Best, Door, F.Path.Num(), Tried);
+		return Best;
+	}
+	return Fail(FString::Printf(TEXT("no way to it from any of %d walkers (outer cell %d,%d)"), Tried, Ou.X, Ou.Y));
 }
 
 FString ARDDungeonGenerator::PlaceFolkInDoor27(FVector Near, bool bFar)

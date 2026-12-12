@@ -20152,6 +20152,7 @@ def step_tower25_doors():
     try:
         door = yield from tower24_in(); g = G["gen"]
         con25("rd.TowerDoors27 0")          # (the list of 2026-12-11, PR 8: the doors of list 25, opened as she comes near; towerdoors27 the new)
+        con25("rd.TowerFolk27 0")           # (and its people without capsules, as list 25's: a person standing before a door held her (c27f's closet))
         sd = seed_for25(4) or seed_for25(0)          # (the Grid: many meeting rooms)
         yield from rebuild25(sd[0] if sd else 0); g = G["gen"]
         g.set_tower_doors25(-1)
@@ -20186,8 +20187,29 @@ def step_tower25_doors():
             G["pawn"].set_actor_hidden_in_game(True); shot(f"tower25_door_{x['kind']}_open", "1280x720"); yield from rwait(1.2)
             G["pawn"].set_actor_hidden_in_game(False)
             inner = V(x["mid"].x + x["in"].x * 75.0, x["mid"].y + x["in"].y * 75.0, 0)
+            # (where she stands before the walk, and the people near her and the doorway: walked_in_cm is her nearest to a point 75 cm inside,
+            # 215 cm her stand's own (140 + 75): she never moved)
+            h0 = G["pawn"].get_actor_location()
+            v["stand_off_cm"] = round(dist2(h0, stand))
+            try:
+                fk = tower25()["folk"]
+                v["folk_near_stand_cm"] = min([round(dist2(f["at"], stand)) for f in fk] or [None])
+                v["folk_near_door_cm"] = min([round(dist2(f["at"], x["mid"])) for f in fk] or [None])
+            except Exception as e2: v["folk_err"] = str(e2)
             best, zz = yield from walk20(inner, 6.0, 45.0)
             v["walked_in_cm"] = round(best); stop21()
+            if best >= 60:
+                # (what stands between her stand and the point inside: a capsule her size swept along it)
+                try:
+                    a_ = V(stand.x, stand.y, z + 95.0); b_ = V(inner.x, inner.y, z + 95.0)
+                    hh = unreal.SystemLibrary.capsule_trace_single(G["w"], a_, b_, 30.0, 60.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    tt = (hh.to_tuple() if hasattr(hh, "to_tuple") else hh) if hh else None
+                    if tt and tt[0]:
+                        v["blocked_by"] = {"at_cm": round(dist2(tt[4], stand)), "actor": str(tt[9].get_name()) if tt[9] else None,
+                                           "comp": str(tt[10].get_name()) if tt[10] else None}
+                    else: v["blocked_by"] = None
+                    v["her_end"] = [round(G["pawn"].get_actor_location().x), round(G["pawn"].get_actor_location().y)]
+                except Exception as e2: v["blocked_err"] = str(e2)
             if lift is not None: put(V(lift.x, lift.y, 0), z=z + H); stop21()
             yield from wait(3.5)
             s2 = door_now(x["i"]); v["shut_again"] = {"alpha": s2["alpha"], "leaf_off_cm": round(dist2(s2["leaf"], s2["mid"]))}
@@ -20212,7 +20234,7 @@ def step_tower25_doors():
     finally:
         try: G["gen"].set_tower_doors25(-1); G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
-        con25("rd.TowerDoors27 1")
+        con25("rd.TowerDoors27 1"); con25("rd.TowerFolk27 1")
         quiet(False)
     res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
     step_result("tower25_doors", not res["failed"], **res)
@@ -25167,9 +25189,18 @@ def step_towerdoors27():
         conds["f_shuts"] = s1 == "door opened" and s2 == "door shut" and door()["alpha"] < 0.01
         # ---- a walker sent through it
         away(); yield from wait(1.0)
-        w0 = door()["walkers"]
-        wi = g.send_tower_folk_through_door27(i, True)
-        res["walker"] = {"i": wi}
+        # (sent through this door; if no walker can be, through the next of the floor's doors, each refusal's reason kept)
+        tries = []; w0 = 0
+        for x2 in [x] + [y for y in ds if y["i"] != i]:
+            w0 = tower27()["doors"][x2["i"]]["walkers"]
+            wi = g.send_tower_folk_through_door27(x2["i"], True)
+            tries.append({"door": x2["i"], "kind": x2["kind"], "why": str(g.get_send_why27())})
+            if wi >= 0:
+                i = x2["i"]
+                break
+            yield from wait(0.2)
+            if len(tries) >= 6: break
+        res["walker"] = {"i": wi, "door": i, "tries": tries}
         if wi >= 0:
             t0 = now(); max_alpha = 0.0; in_at = None; shut_behind = False; out_again = False
             while now() - t0 < 20.0:
