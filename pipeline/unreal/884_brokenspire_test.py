@@ -24007,6 +24007,242 @@ def step_docks26():
 STEPS.update({"docks26": step_docks26})
 
 
+# ================================================================================================ the list of 2026-12-11, PR 2: Graymourne's docks solid
+def docks27_lines(S):
+    """RDList27b.cpp's GetDockSolid27: the summary, the kinds' table, every piece measured with its box (laid, or where it would be)"""
+    out = {"sum": {}, "kinds": {}, "box": []}
+    if not S: return out
+    for l in S.get_dock_solid27():
+        p = str(l).split("|")
+        if p[0] == "docksolid27" and len(p) > 13:
+            out["sum"] = {"on": p[1] == "1", "measured": int(p[2]), "boxed": int(p[3]), "bodies": int(p[4]), "bodies_boxed": int(p[5]), "low": int(p[6]),
+                          "water": int(p[7]), "overhead": int(p[8]), "flat": int(p[9]), "way": int(p[10]), "solid_clutter": int(p[11]), "ms": float(p[12]),
+                          "clutter": p[13] == "1", "why": p[14] if len(p) > 14 else ""}
+        elif p[0] == "kind27" and len(p) > 3: out["kinds"][(p[1], p[2])] = p[3]
+        elif p[0] == "dock27" and len(p) > 14:
+            out["box"].append({"src": p[1], "kind": p[2], "piece": p[3], "c": V(float(p[4]), float(p[5]), float(p[6])), "e": (float(p[7]), float(p[8]), float(p[9])),
+                               "yaw": float(p[10]), "boxed": p[11] == "1", "why": p[12], "ground": float(p[13]), "h": float(p[14])})
+    return out
+
+
+def docks27_local(b, P):
+    a = math.radians(b["yaw"]); dx, dy = P.x - b["c"].x, P.y - b["c"].y
+    return dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+
+
+def docks27_gap(b, P):
+    """P's distance (2D) to the box's footprint (0 over it)"""
+    lx, ly = docks27_local(b, P)
+    return math.hypot(max(abs(lx) - b["e"][0], 0.0), max(abs(ly) - b["e"][1], 0.0))
+
+
+def docks27_over(b, P):
+    """P over the box's footprint, its sides taken in a little (5 cm, less for a thin one)"""
+    lx, ly = docks27_local(b, P)
+    return abs(lx) < b["e"][0] - min(5.0, 0.3 * b["e"][0]) and abs(ly) < b["e"][1] - min(5.0, 0.3 * b["e"][1])
+
+
+def docks27_corners(b, step=25.0):
+    """the box's footprint sampled (its sides and inside every step cm or closer)"""
+    nx = max(1, int(math.ceil(2.0 * b["e"][0] / step))); ny = max(1, int(math.ceil(2.0 * b["e"][1] / step)))
+    a = math.radians(b["yaw"]); ca, sa = math.cos(a), math.sin(a); out = []
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            lx = -b["e"][0] + 2.0 * b["e"][0] * i / nx; ly = -b["e"][1] + 2.0 * b["e"][1] * j / ny
+            out.append(V(b["c"].x + lx * ca - ly * sa, b["c"].y + lx * sa + ly * ca, 0))
+    return out
+
+
+def docks27_walk_into(b, boxes, rad, sec_=3.0):
+    """she is put 90 cm beyond the box's footprint, from a way whose ground is the box's and on which her capsule meets nothing else first
+    (swept on Visibility: the docks' boxes ignore it, the rest of the town does not), and walks at its middle for sec_ s, pushed every frame:
+    whether her middle was ever over its footprint, how far from it she stood at the end (her capsule's side to the box)"""
+    w = G["w"]; reach = math.hypot(b["e"][0], b["e"][1]) + rad + 90.0
+    for k in range(8):
+        a = math.radians(b["yaw"] + 22.5 + k * 45.0)
+        s = V(b["c"].x + math.cos(a) * reach, b["c"].y + math.sin(a) * reach, 0)
+        gz = docks26_ground(V(s.x, s.y, b["ground"]))
+        if abs(gz - b["ground"]) > 40.0: continue          # (the water, a step, a roof)
+        if any(docks27_gap(o, s) < rad + 30.0 for o in boxes if o is not b): continue
+        d = V(b["c"].x - s.x, b["c"].y - s.y, 0); n = math.hypot(d.x, d.y) or 1.0; u = V(d.x / n, d.y / n, 0)
+        t = 0.0
+        while t < n and docks27_gap(b, V(s.x + u.x * t, s.y + u.y * t, 0)) > rad + 10.0: t += 5.0
+        e_ = V(s.x + u.x * t, s.y + u.y * t, gz + 95.0)
+        h = unreal.SystemLibrary.capsule_trace_single(w, V(s.x, s.y, gz + 95.0), e_, rad, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        hh = h.to_tuple() if h else None
+        if hh and hh[0]: continue
+        put(V(s.x, s.y, gz), yaw=math.degrees(math.atan2(u.y, u.x)), z=gz); stop21()
+        yield from rwait(0.4)
+        over = False; t0 = time.time()
+        while time.time() - t0 < sec_:
+            L_ = G["pawn"].get_actor_location(); over = over or docks27_over(b, L_)
+            dx, dy = b["c"].x - L_.x, b["c"].y - L_.y; dn = max(math.hypot(dx, dy), 1.0)
+            G["pawn"].add_movement_input(V(dx / dn, dy / dn, 0), 1.0); yield
+        L_ = G["pawn"].get_actor_location(); stop21()
+        gap = docks27_gap(b, L_) - rad
+        return {"kind": b["kind"], "piece": b["piece"], "at": [round(b["c"].x), round(b["c"].y)], "size": [round(2 * v) for v in b["e"]], "way_deg": round(math.degrees(a)) % 360,
+                "over": over, "gap_cm": round(gap), "held": (not over) and gap <= 40.0}
+    return {"kind": b["kind"], "piece": b["piece"], "at": [round(b["c"].x), round(b["c"].y)], "size": [round(2 * v) for v in b["e"]], "no_way": True, "held": None, "over": None}
+
+
+def step_docks27():
+    """the list of 2026-12-11, PR 2: "In graymourne, the player walks through the clutter and the bodies by the docks" (RD/RDList27b.cpp,
+    rd.DockSolid27): Graymourne at noon, its clutter laid again; the boxes made by themselves once the clutter is laid; every kind of
+    clutter26_docks.json and the port's no-collision pieces listed with their rule; with rd.DockSolid27 0 first (ApplyDockSolid27 again: no
+    box) she walks into up to twelve of the pieces within 30 m of the piers (the bodies first) and over their footprints; with it 1 every box
+    is a hidden component that blocks the Pawn channel and ignores the camera and Visibility, one a boxed piece; every body boxed or refused
+    on a way; every piece with no box low (her step, 45 cm), flat, in the water, over her head or refused on a way; no box's footprint on a
+    way (the doors' ways out, the piers' middles, the ramps' heads, gangplanks' landings and piers' roots, the quay's way: by their half
+    widths, measured here on the footprints); she walks into each body and each boxed piece within 30 m of the piers and is stopped within
+    40 cm of its box; she walks every pier from 3 m inland of its root to its tip and up every ramp from the water 3 m onto the quay, none of
+    them blocked"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    h_was = g.get_town_hour()
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 1 and st[1] == "Graymourne"):
+            yield from to_town("Graymourne")
+        refresh(); g = G["gen"]
+        res["world_wait"] = yield from crowd24_world(300.0)
+        cv("rd.Clutter26", 1); cv("rd.Docks26", 1); cv("rd.DockSolid27", 1)
+        g.set_town_hour(12.0)
+        res["open"] = bool(g.get_editor_property("port_water_open"))
+        res["timing"] = yield from docks26_rebuild()
+        S = section()
+        # ---- made by themselves once the clutter is laid (the layer's wait: the clutter's records still 1.5 s)
+        t0 = time.time(); A = docks27_lines(S)
+        while not A["sum"] and time.time() - t0 < 20.0:
+            yield from rwait(0.5); A = docks27_lines(S)
+        res["auto"] = {"s": round(time.time() - t0, 1), "sum": A["sum"]}
+        # ---- the kinds' table against the json's kinds and the port's pieces with no collision
+        J = json.load(open(os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "clutter26_docks.json"), encoding="utf-8"))
+        jk = [k["name"] for k in J["kinds"]]
+        res["kinds_unlisted"] = [k for k in jk if ("clutter", k) not in A["kinds"]]
+        res["port_unlisted"] = [p for p in ("Port.Body", "Port.Body2", "Port.Wreck", "Port.Net", "Port.FishRack2", "Port.FishRack3") if ("port", p) not in A["kinds"]]
+        rad = G["pawn"].get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_radius()
+        res["capsule_cm"] = round(rad, 1)
+        D = docks26_lines()
+        piers = D["pier"]
+        def near_piers(b): return any(clutter26_segdist(b["c"], p["root"], p["tip"]) - p["half"] <= 3000.0 for p in piers)
+        # ---- off first: no box, she walks over the footprints
+        cv("rd.DockSolid27", 0); res["off_boxed"] = S.apply_dock_solid27(); yield from rwait(0.5)
+        L0 = docks27_lines(S); res["off_sum"] = L0["sum"]
+        res["off_components"] = len(S.get_components_by_tag(unreal.BoxComponent, "RDDock27"))
+        would = [b for b in L0["box"] if b["why"] == "off" and near_piers(b)]
+        would.sort(key=lambda b: (b["kind"] != "body", b["src"], b["c"].x, b["c"].y))
+        offw = []
+        for b in would[:12]:
+            w_ = yield from docks27_walk_into(b, L0["box"], rad); offw.append(w_)
+        res["off_walks"] = offw
+        # ---- on: the boxes, their collision, their reasons
+        cv("rd.DockSolid27", 1); res["on_boxed"] = S.apply_dock_solid27(); yield from rwait(0.5)
+        L1 = docks27_lines(S); res["sum"] = L1["sum"]
+        comps = S.get_components_by_tag(unreal.BoxComponent, "RDDock27")
+        bad_col = []
+        for c in comps:
+            r_ = (c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN), c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA),
+                  c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY))
+            if r_[0] != unreal.CollisionResponseType.ECR_BLOCK or r_[1] != unreal.CollisionResponseType.ECR_IGNORE or r_[2] != unreal.CollisionResponseType.ECR_IGNORE \
+                    or not c.get_editor_property("hidden_in_game"):
+                bad_col.append([str(x).split(".")[-1] for x in r_])
+        res["components"] = len(comps); res["bad_collision"] = bad_col[:6]
+        boxed = [b for b in L1["box"] if b["boxed"]]; unboxed = [b for b in L1["box"] if not b["boxed"]]
+        by_why = {}
+        for b in unboxed: by_why[b["why"]] = by_why.get(b["why"], 0) + 1
+        res["unboxed_why"] = by_why
+        by_kind = {}
+        for b in boxed: by_kind[b["kind"]] = by_kind.get(b["kind"], 0) + 1
+        res["boxed_by_kind"] = dict(sorted(by_kind.items()))
+        bodies = [b for b in L1["box"] if b["kind"] == "body"]
+        res["bodies"] = {"spots": sum(1 for p_ in spots() if p_["kind"] == "body"), "measured": len(bodies), "boxed": sum(1 for b in bodies if b["boxed"]),
+                         "refused": [(b["why"], round(b["c"].x), round(b["c"].y)) for b in bodies if not b["boxed"]]}
+        WAYS = ("door", "pier", "landing", "quay")
+        res["bad_unboxed"] = [(b["kind"], b["piece"], b["why"], round(b["h"])) for b in unboxed if b["why"] not in ("low", "flat", "water", "overhead") + WAYS
+                              or (b["why"] == "low" and b["h"] > 45.0)][:8]
+        res["bad_boxed"] = [(b["kind"], b["piece"], round(b["h"])) for b in boxed if b["kind"] != "body" and b["h"] <= 45.0][:8]
+        # (no box's footprint on a way: measured here on each footprint against the lanes' cores and half widths)
+        lanes = [l for l in clutter26_lanes() if 2 <= l["kind"] <= 5]
+        on_way = []
+        for b in boxed:
+            r_ = math.hypot(b["e"][0], b["e"][1])
+            for l in lanes:
+                if clutter26_segdist(b["c"], l["a"], l["b"]) - r_ > l["half"]: continue
+                dmin = min(clutter26_segdist(P, l["a"], l["b"]) for P in docks27_corners(b))
+                if dmin < l["half"] - 1.0:
+                    on_way.append((b["kind"], b["piece"], l["kind"], round(b["c"].x), round(b["c"].y), round(dmin), round(l["half"]))); break
+        res["on_ways"] = on_way[:8]; res["on_ways_n"] = len(on_way)
+        # ---- she walks into each body and each boxed piece within 30 m of the piers
+        targets = [b for b in boxed if near_piers(b)]
+        targets.sort(key=lambda b: (b["kind"] != "body", b["src"], b["c"].x, b["c"].y))
+        res["targets"] = len(targets); cap = 60
+        onw = []
+        for b in targets[:cap]:
+            w_ = yield from docks27_walk_into(b, L1["box"], rad); onw.append(w_)
+        res["walks"] = onw; res["walks_capped"] = len(targets) > cap
+        walked = [w_ for w_ in onw if not w_.get("no_way")]
+        res["walks_held"] = sum(1 for w_ in walked if w_["held"]); res["walks_no_way"] = sum(1 for w_ in onw if w_.get("no_way"))
+        res["not_held"] = [w_ for w_ in walked if not w_["held"]][:8]
+        # ---- every pier end to end, every ramp from the water onto the quay
+        pw = []
+        for pr in piers:
+            u = V(pr["tip"].x - pr["root"].x, pr["tip"].y - pr["root"].y, 0); n = math.hypot(u.x, u.y) or 1.0; u = V(u.x / n, u.y / n, 0)
+            a = V(pr["root"].x - u.x * 300.0, pr["root"].y - u.y * 300.0, 0); b_ = V(pr["tip"].x - u.x * 150.0, pr["tip"].y - u.y * 150.0, 0)
+            w_ = yield from docks26_walk(a, b_, f"pier{pr['i']}"); pw.append(w_)
+        res["piers_walked"] = pw
+        rl = [str(l).split("|") for l in g.get_wild11_lines() if str(l).startswith("ramp|")]
+        ramps = [(V(float(p[1]), float(p[2]), float(p[3])), V(float(p[4]), float(p[5]), float(p[6]))) for p in rl]
+        rw = []
+        for i, (foot, top) in enumerate(ramps):
+            wd = V(foot.x - top.x, foot.y - top.y, 0); n = math.hypot(wd.x, wd.y) or 1.0; wd = V(wd.x / n, wd.y / n, 0)
+            put(V(foot.x + wd.x * 100.0, foot.y + wd.y * 100.0, foot.z), yaw=math.degrees(math.atan2(-wd.y, -wd.x)), z=foot.z); stop21()
+            yield from rwait(1.0)
+            goal = V(top.x - wd.x * 300.0, top.y - wd.y * 300.0, 0)
+            t0 = time.time(); best = 1e9; best_t = t0; stood = 0.0
+            while time.time() - t0 < 12.0:
+                L_ = G["pawn"].get_actor_location(); r_ = math.hypot(goal.x - L_.x, goal.y - L_.y)
+                if r_ < 80.0: break
+                if r_ < best - 20.0: best = r_; best_t = time.time()
+                stood = max(stood, time.time() - best_t)
+                if time.time() - best_t > 3.0: break
+                G["pawn"].add_movement_input(V(-wd.x, -wd.y, 0), 1.0); yield
+            L_ = G["pawn"].get_actor_location(); stop21()
+            past = (L_.x - top.x) * -wd.x + (L_.y - top.y) * -wd.y
+            rw.append({"ramp": i, "past_top_cm": round(past), "z": round(L_.z), "top_z": round(top.z), "stood_s": round(stood, 1),
+                       "ok": past >= 200.0 and L_.z > top.z + 40.0})
+        res["ramps_walked"] = rw
+        conds = {"on": res["sum"].get("on", False), "auto": bool(res["auto"]["sum"]) and res["auto"]["sum"].get("measured", 0) > 0,
+                 "kinds_listed": not res["kinds_unlisted"] and not res["port_unlisted"],
+                 "off_none": res["off_boxed"] == 0 and res["off_components"] == 0 and res["off_sum"].get("on") is False,
+                 "off_through": bool(offw) and sum(1 for w_ in offw if w_.get("over")) * 2 >= max(1, sum(1 for w_ in offw if not w_.get("no_way"))),
+                 "boxed": res["on_boxed"] > 0 and res["components"] == res["on_boxed"] == len(boxed),
+                 "collision": not bad_col,
+                 "bodies": res["bodies"]["measured"] > 0 and res["bodies"]["boxed"] > 0 and all(w in WAYS for w, _, _ in res["bodies"]["refused"]),
+                 "reasons": not res["bad_unboxed"] and not res["bad_boxed"],
+                 "off_ways": res["on_ways_n"] == 0,
+                 "walked_into": bool(walked) and res["walks_held"] == len(walked) and res["walks_no_way"] * 4 <= len(onw),
+                 "piers": bool(pw) and all(w_["ok"] for w_ in pw),
+                 "ramps": bool(rw) and all(w_["ok"] for w_ in rw)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            cv("rd.DockSolid27", 1)
+            S_ = section()
+            if S_: S_.apply_dock_solid27()
+            G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("docks27", ok and "error" not in res, **res)
+
+
+STEPS.update({"docks27": step_docks27})
+
+
 # ================================================================================================ the list of 2026-12-09, PR 7: the squares' vendors
 VENDORS26_TRADES = ("weaponsmith", "armourer", "shieldmaker", "jeweller", "potions", "food", "scribe", "bookseller", "herbalist", "tinker", "chandler", "enchanter")
 
