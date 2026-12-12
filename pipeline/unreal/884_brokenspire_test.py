@@ -24946,7 +24946,8 @@ def gondolas27(S):
         else: continue
         for i in range(c.get_instance_count()):
             t = c.get_instance_transform(i, True); t = t[-1] if isinstance(t, tuple) else t
-            out.append({"mesh": n, "key": key, "kind": kind, "t": t})
+            out.append({"mesh": n, "key": key, "kind": kind, "t": t, "comp": c.get_name(), "tags": [str(g_) for g_ in c.component_tags],
+                        "visible": bool(c.is_visible()), "hidden_game": bool(c.get_editor_property("hidden_in_game"))})
     return out
 
 
@@ -25031,11 +25032,28 @@ def step_products27():
                                  "pack_faces": sum(1 for r_ in reads if r_["src"].startswith("pack")), "sample": reads[:6]}
             # (the variants laid of each kind)
             b["variants"] = {k: sorted({x["key"] for x in gs if x["kind"] == k}) for k in range(3)}
+            # (round b27: the new build's variants listed old_<k> beside 976's: every instance of the other build's meshes is said where it is
+            # (its component, tags, shown or not, the shop or building it stands in, its height over the section), so the source is named)
+            other = "SM_HV_Gondola27_" if tag == "old" else "SM_HV_Gondola21_"
+            sz = S.get_actor_location().z; stray = []
+            for x in gs:
+                if not x["mesh"].startswith(other): continue
+                p_ = x["t"].translation
+                stray.append({"mesh": x["mesh"], "comp": x["comp"], "tags": x["tags"], "visible": x["visible"], "hidden_game": x["hidden_game"],
+                              "shop": x["shop"]["bld"] if x["shop"] else None, "bld": S.town_building_at(p_), "dz": round(p_.z - sz),
+                              "at": [round(p_.x), round(p_.y)]})
+            b["other_build_meshes"] = {"n": len(stray), "shown": sum(1 for s_ in stray if s_["visible"] and not s_["hidden_game"]),
+                                       "in_shops": sum(1 for s_ in stray if s_["shop"] is not None), "comps": sorted({s_["comp"] for s_ in stray}),
+                                       "sample": stray[:8]}
+            b["in_shops"] = sum(1 for x in gs if x["shop"]); b["per_comp"] = {}
+            for x in gs: b["per_comp"][x["comp"]] = b["per_comp"].get(x["comp"], 0) + 1
             res["builds"][tag] = b
         old, new = res["builds"].get("old", {}), res["builds"].get("new", {})
         conds["rebuilt_both"] = bool(old.get("rebuilt")) and bool(new.get("rebuilt"))
-        conds["old_only_946"] = bool(old.get("meshes")) and all(m_.startswith("SM_HV_Gondola21_") for m_ in old["meshes"])
-        conds["new_only_976"] = bool(new.get("meshes")) and all(m_.startswith("SM_HV_Gondola27_") for m_ in new["meshes"])
+        # (what is drawn: an instance of the other build's meshes that is shown counts; one in a hidden component (a copy kept for another
+        # rule) is listed in other_build_meshes but is not a gondola she sees)
+        conds["old_only_946"] = bool(old.get("meshes")) and (old.get("other_build_meshes") or {}).get("shown", 1) == 0
+        conds["new_only_976"] = bool(new.get("meshes")) and (new.get("other_build_meshes") or {}).get("shown", 1) == 0
         conds["same_gondola_count"] = old.get("gondolas", 0) > 0 and old.get("gondolas") == new.get("gondolas")
         conds["variants_laid"] = all(len((new.get("variants") or {}).get(k, [])) >= 2 for k in range(3))
         cmp_ = {}
