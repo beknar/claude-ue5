@@ -61,10 +61,17 @@ bool URDCombatComponent::TickQuickRT27(const APlayerController* PC, int32 Layout
 	if (!PC || !Generator || !Generator->bQuickSlots || !RDQuickRT27() || !RDQuickCursor24()) { QuickRtState27 = 0; return false; }
 	const bool bDown = RDL27cTriggerDown(PC);
 	const double Now = FPlatformTime::Seconds();
-	// (a hold broken off by a pause (the inventory, a panel, the menu) or an open map, whose frames this tick did not see: nothing done,
-	// the press waits to be let go)
-	if (QuickRtState27 != 0 && GFrameCounter > QuickRtFrame27 + 3) QuickRtState27 = bDown ? 2 : 0;
-	QuickRtFrame27 = GFrameCounter;
+	// (a hold broken off by a pause (the inventory, a panel, the menu: the paused time grew) or by play this tick did not see (an open
+	// map: the game's time ran on without it): nothing done, the press waits to be let go. Not by engine frames: a HighResShot taken
+	// during the hold counts frames of its own, and the first test's hold was dropped by them)
+	const UWorld* W27 = GetWorld();
+	const double GameT = W27 ? W27->GetTimeSeconds() : 0.0, PausedT = W27 ? W27->GetUnpausedTimeSeconds() - W27->GetTimeSeconds() : 0.0;
+	if (QuickRtState27 != 0 && (PausedT - QuickRtPausedT27 > 0.05 || GameT - QuickRtGameT27 > 0.5 || Generator->bMapOpen))
+	{
+		UE_LOG(LogRDList27c, Log, TEXT("RDQUICK27 RT hold broken off (paused %.2f s, %.2f s unseen, map %d)"), PausedT - QuickRtPausedT27, GameT - QuickRtGameT27, Generator->bMapOpen ? 1 : 0);
+		QuickRtState27 = bDown ? 2 : 0;
+	}
+	QuickRtGameT27 = GameT; QuickRtPausedT27 = PausedT;
 	if (QuickRtState27 == 0)
 	{
 		if (!PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger)) return false;

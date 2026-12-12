@@ -11825,6 +11825,13 @@ def rt_press27(c, sec, probe=None, shot_name=None):
     return out
 
 
+def put5_27(c, g, wname):
+    """the found weapon into slot 5 unless it is there (a weapon put into its own slot is taken off the bar: the first run's switch-1
+    inventory case and slot one's case began with it off)"""
+    if quick24_bar(c)[4] == wname: return True
+    return c.assign_quick_slot(4, quick24_windex(g, wname)[0])
+
+
 def choose27(c, slot=None):
     """the D-pad right (as the pad sends it) until the bar's cursor stands on slot (or, with None, on any slot but slot one); the slot"""
     for _ in range(24):
@@ -11871,7 +11878,7 @@ def step_quickrt27():
         inv = {}
         for v in (0, 1):
             cvar27("rd.QuickRT27", v)
-            inv[f"put{v}"] = c.assign_quick_slot(4, quick24_windex(g, wname)[0]); yield from rwait(0.2)
+            inv[f"put{v}"] = put5_27(c, g, wname); yield from rwait(0.2)
             before = bar(c)[4]
             c.set_inventory_open(True); yield from rwait(0.3)
             row = yield from inv_to27(c, f"weapon|{wname}|")
@@ -11887,7 +11894,7 @@ def step_quickrt27():
         res["inventory"] = inv
         # ---- the main screen: slot 5 chosen by the D-pad; the old rule first
         main = {}
-        main["put"] = c.assign_quick_slot(4, quick24_windex(g, wname)[0]); yield from press("One"); yield from rwait(0.4)
+        main["put"] = put5_27(c, g, wname); yield from press("One"); yield from rwait(0.4)
         cvar27("rd.QuickRT27", 0)
         main["old_chosen"] = yield from choose27(c, 4)
         a0 = c.attacks_made
@@ -11909,7 +11916,7 @@ def step_quickrt27():
         main["hold"] = h
         yield from rwait(1.0)
         # (slot one chosen (another weapon in her hands) and held: refused)
-        c.assign_quick_slot(4, quick24_windex(g, wname)[0]); yield from rwait(0.2)
+        main["put_again"] = put5_27(c, g, wname); yield from rwait(0.2)
         yield from press("Five"); yield from rwait(0.5)
         main["slot_one_chosen"] = yield from choose27(c, 0)
         q0 = c.quick_refusals22
