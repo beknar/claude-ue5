@@ -11911,7 +11911,8 @@ def step_quickrt27():
         yield from press("One"); yield from rwait(0.4)
         main["chosen2"] = yield from choose27(c, 4)
         a0, r0 = c.attacks_made, c.quick_rt_removed27
-        h = yield from rt_press27(c, 0.9, shot_name="quickrt27_fill")
+        # (held 1.2 s: the picture half way makes a long frame, and the hold must go on past it; the probe reads the hold and the count)
+        h = yield from rt_press27(c, 1.2, probe=lambda: [round(c.get_quick_rt_hold27(), 2), c.quick_rt_removed27 - r0], shot_name="quickrt27_fill")
         h.update({"bar5": bar(c)[4], "removed": c.quick_rt_removed27 - r0, "blows": c.attacks_made - a0, "said": str(c.message), "chosen_after": c.get_quick_chosen24()})
         main["hold"] = h
         yield from rwait(1.0)

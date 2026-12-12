@@ -61,17 +61,17 @@ bool URDCombatComponent::TickQuickRT27(const APlayerController* PC, int32 Layout
 	if (!PC || !Generator || !Generator->bQuickSlots || !RDQuickRT27() || !RDQuickCursor24()) { QuickRtState27 = 0; return false; }
 	const bool bDown = RDL27cTriggerDown(PC);
 	const double Now = FPlatformTime::Seconds();
-	// (a hold broken off by a pause (the inventory, a panel, the menu: the paused time grew) or by play this tick did not see (an open
-	// map: the game's time ran on without it): nothing done, the press waits to be let go. Not by engine frames: a HighResShot taken
-	// during the hold counts frames of its own, and the first test's hold was dropped by them)
+	// (a hold broken off by a pause (the inventory, a panel, the menu: the paused time grew) or by an open map: nothing done, the press
+	// waits to be let go. Not by engine frames nor by a long frame: a HighResShot taken during the hold counts frames of its own and
+	// makes one frame long, and the first test's hold was dropped by the one, the second's by the other (a gap in game time over 0.5 s))
 	const UWorld* W27 = GetWorld();
-	const double GameT = W27 ? W27->GetTimeSeconds() : 0.0, PausedT = W27 ? W27->GetUnpausedTimeSeconds() - W27->GetTimeSeconds() : 0.0;
-	if (QuickRtState27 != 0 && (PausedT - QuickRtPausedT27 > 0.05 || GameT - QuickRtGameT27 > 0.5 || Generator->bMapOpen))
+	const double PausedT = W27 ? W27->GetUnpausedTimeSeconds() - W27->GetTimeSeconds() : 0.0;
+	if (QuickRtState27 != 0 && (PausedT - QuickRtPausedT27 > 0.05 || Generator->bMapOpen))
 	{
-		UE_LOG(LogRDList27c, Log, TEXT("RDQUICK27 RT hold broken off (paused %.2f s, %.2f s unseen, map %d)"), PausedT - QuickRtPausedT27, GameT - QuickRtGameT27, Generator->bMapOpen ? 1 : 0);
+		UE_LOG(LogRDList27c, Log, TEXT("RDQUICK27 RT hold broken off (paused %.2f s, map %d)"), PausedT - QuickRtPausedT27, Generator->bMapOpen ? 1 : 0);
 		QuickRtState27 = bDown ? 2 : 0;
 	}
-	QuickRtGameT27 = GameT; QuickRtPausedT27 = PausedT;
+	QuickRtPausedT27 = PausedT;
 	if (QuickRtState27 == 0)
 	{
 		if (!PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger)) return false;

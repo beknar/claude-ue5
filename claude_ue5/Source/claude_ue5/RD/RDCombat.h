@@ -1113,7 +1113,7 @@ public:
 	double QuickRtAt27 = -1.0;
 	int32 QuickRtSlot27 = -1;
 	FName QuickRtEntry27;
-	double QuickRtGameT27 = 0.0, QuickRtPausedT27 = 0.0;
+	double QuickRtPausedT27 = 0.0;
 	/** how far the hold on the chosen slot is, 0 to 1 (0: none) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List27") float GetQuickRtHold27() const;
 	/** the slot the right trigger is held on, -1 none */
