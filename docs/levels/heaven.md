@@ -939,3 +939,10 @@ The user's list of 2026-12-11, PR 6 (`RD/RDList27f.cpp`, `976 products`, `Source
 - **Not checked**: which way the pack goods' labels face (`976 products_lineup <dir>` pictures them; `pack_yaw` in the json turns them), the gondolas' cost in frames, and a packaged game ([TODO.md](../../TODO.md)).
 
 Rebuild: C++ first; the labels and meshes are ignored files, made again by `products27_paint.py paint`, `sheet` (look at it, `pick` / `reject` in the json), `atlas`, then `blender -b -P pipeline/blender_numpy/products27_meshes.py -- claude_ue5/SourceArt/list27/products27.json claude_ue5/SourceArt/list27/products27_meshes`; after `946 shops`: `976 products` (`check` lays out and measures without writing the level); then `869`.
+
+## The list of 2026-12-11: the clock in the tower level
+
+The user's list of 2026-12-11, PR 3 (`RD/RDList27c.cpp`, `RDHUD.cpp`; no stage): "inside a dungeon area, like the towers of heaven, the time of day should still be shown underneath the mini map". The rule is every dungeon's ([mistward_castle.md](mistward_castle.md#the-list-of-2026-12-11-the-quick-bars-trigger-the-dungeons-clock-and-the-saves)); this is the tower level's part.
+
+- **The hour runs in the tower** (`rd.DungeonClock27`): the tower level's hour starts where the street's was at the door (`TowerViewHour24`) and runs on at the town's rate, so the street she walks out to follows it. The tower level has no tactical maps: its plain minimap writes "day N · HH:MM" under it on the right.
+- Measured (`884 clock27 -Light`, round e27b, from Brokenspire into a Heaven tower): with the switch at 0 no clock and the hour still; with it at 1 "day 1 · 11:03", then "day 1 · 11:27" 60 s later (0.4 hours at a day of 3600 s), from the street's 11.02 at the door; out in the street the hour read 11.4649 against the tower's last 11.4648.
