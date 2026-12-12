@@ -31,6 +31,9 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDDrivers27(TEXT("rd.Drivers27"), 1,
 		TEXT("Heaven's cars grown to their people (976 cars) with three-tile bays (1), or list 21's cars and bays (0); taken when the town is planned again"));
 
+	TAutoConsoleVariable<int32> CVarRDCarPaintParam27(TEXT("rd.CarPaintParam27"), 0,
+		TEXT("Which of the car body's parameters the paint sets: 0 the kind's own from 976 cars (CustomColor), 1 CustomColor, 2 Base Color Multiplier (CustomColor white), 3 both; taken by the next paint (RepaintCars27 or a rebuild)"));
+
 	TAutoConsoleVariable<int32> CVarRDTrafficHold27(TEXT("rd.TrafficHold27"), 0,
 		TEXT("Heaven's moving cars held where they stand (1: for a test's pictures), or driving (0)"));
 
@@ -145,15 +148,26 @@ int32 ARDSection::PickColour27(uint32 Hash) const
 UMaterialInterface* ARDSection::Paint27(FName Kind, int32 Slot, int32 Colour)
 {
 	if (!Generator || !Generator->CarPalette27.IsValidIndex(Colour)) return nullptr;
-	const FString Key = FString::Printf(TEXT("%s#%d#%d"), *Kind.ToString(), Slot, Colour);
+	const int32 Mode = FMath::Clamp(CVarRDCarPaintParam27.GetValueOnGameThread(), 0, 3);
+	const FString Key = FString::Printf(TEXT("%s#%d#%d#%d"), *Kind.ToString(), Slot, Colour, Mode);
 	if (const TWeakObjectPtr<UMaterialInstanceDynamic>* W = Paints27.Find(Key)) if (W->IsValid()) return W->Get();
 	const TObjectPtr<UMaterialInterface>* Base = Generator->CarPaintBase27.Find(FName(*FString::Printf(TEXT("%s#%d"), *Kind.ToString(), Slot)));
 	if (!Base || !*Base) return nullptr;
 	UMaterialInstanceDynamic* Mi = UMaterialInstanceDynamic::Create(*Base, this);
 	if (!Mi) return nullptr;
 	const FName* Prm = Generator->CarPaintParam27.Find(Kind);
-	// (the pack's car body: its colour mask tinted by CustomColor with "Use Color Mask" on and "Color From Array" off (976 cars))
-	Mi->SetVectorParameterValue(Prm ? *Prm : FName(TEXT("CustomColor")), Generator->CarPalette27[Colour]);
+	const FLinearColor C = Generator->CarPalette27[Colour];
+	static const FName CustomP(TEXT("CustomColor")), MultP(TEXT("Base Color Multiplier"));
+	// (the pack's car body: its colour mask tinted by CustomColor with "Use Color Mask" on and "Color From Array" off (976 cars); round c27
+	// read no tint, in a box that was not on the car, so cars27 pictures each way the paint can be set: the kind's own parameter, the
+	// Base Color Multiplier over the whole body texture (CustomColor white), and both)
+	switch (Mode)
+	{
+	case 1: Mi->SetVectorParameterValue(CustomP, C); break;
+	case 2: Mi->SetVectorParameterValue(CustomP, FLinearColor::White); Mi->SetVectorParameterValue(MultP, C); break;
+	case 3: Mi->SetVectorParameterValue(CustomP, C); Mi->SetVectorParameterValue(MultP, C); break;
+	default: Mi->SetVectorParameterValue(Prm ? *Prm : CustomP, C); break;
+	}
 	Paints27.Add(Key, Mi);
 	return Mi;
 }

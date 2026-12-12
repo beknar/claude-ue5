@@ -24962,8 +24962,9 @@ def step_cars27():
     """the list of 2026-12-11, PR 5: "the cars in heaven are all the same colour": rd.CarPaint27 0 first (the old rule: no car painted), then 1:
     every moving and parked car of the three civilian kinds painted one of the palette's twelve colours by its own hash (RDList27e.cpp,
     976 cars), eight colours or more among them and none over 30 %; the taxi, the police car and the bus unpainted; the paint seen in a
-    picture: the moving cars held still (time dilation) and painted red, then blue, the car's own box on the screen redder in the first
-    than in the second; a street picture of the parked cars"""
+    picture: the moving cars held still (rd.TrafficHold27), one painted body pictured by a camera of the test's own beside it and painted
+    red, then blue, its box where its bounds project: red's r-b 25 over blue's with the shipped parameter (rd.CarPaintParam27 0), Base Color
+    Multiplier and both recorded beside it (paint_shows); a street picture of the parked cars"""
     g = G["gen"]; res = {}; quiet(True); ok = False
     try:
         # ---- the old rule
@@ -24992,27 +24993,71 @@ def step_cars27():
         bodies = [b for b in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar")
                   if b.get_editor_property("static_mesh") and any(("SM_HV_Car_%d" % k) in b.get_editor_property("static_mesh").get_name() for k in (1, 2, 3))]
         res["bodies"] = len(bodies)
-        pics = {}
-        if bodies:
-            her = G["pawn"].get_actor_location()
-            b = min(bodies, key=lambda b_: dist2(b_.get_world_location(), her))
-            par = b.get_attach_parent(); at = par.get_world_location(); fw = par.get_forward_vector()
-            side = V(-fw.y, fw.x, 0)
-            stand = V(at.x + side.x * 750 + fw.x * 250, at.y + side.y * 750 + fw.y * 250, 0)
-            look_at19(stand, at, -10.0); yield from rwait(1.5)
-            for nm, col in (("red", red), ("blue", blue)):
-                res[f"repainted_{nm}"] = g.repaint_cars27(col); yield from rwait(1.0)
-                pth = yield from shot_file19(f"cars27_{nm}")
-                pr = project24(V(at.x, at.y, at.z + 80))
-                if pth and pr:
-                    bx = (max(0.0, pr[0] - 0.05), max(0.0, pr[1] - 0.05), min(1.0, pr[0] + 0.05), min(1.0, pr[1] + 0.05))
-                    rgb = png_rgb(pth, {"car": bx})["car"]
-                    r_, g_, b_ = rgb[0], rgb[1], rgb[2]
-                    pics[nm] = {"rgb": [round(r_, 1), round(g_, 1), round(b_, 1)], "r_minus_b": round(r_ - b_, 1), "box": [round(x, 3) for x in bx]}
-                else: pics[nm] = {"shot": bool(pth), "on_screen": bool(pr)}
-            g.repaint_cars27(-1)
-        hold27(False)
+        # (round c27d: the box was a fixed one round the car's pivot projected from her camera, and it lay on a wall over a grey car right
+        # before the camera, the same in both pictures. Now one body the paint reached (a dynamic material on it) is pictured by a camera of
+        # the test's own 6 m beside it with a clear line, its box where its bounds' corners project (the middle of the side, under the
+        # windows), red then blue on the same car, for each way the paint can be set: rd.CarPaintParam27 0 the kind's own (976's
+        # CustomColor), 2 Base Color Multiplier (CustomColor white), 3 both)
+        pics = {}; cam_on = False; mode0 = cvar_int27("rd.CarPaintParam27")
+        try:
+            if bodies:
+                res["repainted_red"] = g.repaint_cars27(red); yield from rwait(0.5)
+                def dyn27(b_):
+                    for i_ in range(b_.get_num_materials()):
+                        m_ = b_.get_material(i_)
+                        if m_ and isinstance(m_, unreal.MaterialInstanceDynamic): return True
+                    return False
+                painted_b = [b_ for b_ in bodies if dyn27(b_)]
+                res["bodies_painted"] = len(painted_b)
+                her = G["pawn"].get_actor_location()
+                pick = None
+                for b_ in sorted(painted_b, key=lambda b_: dist2(b_.get_world_location(), her))[:12]:
+                    o, e, _r = unreal.SystemLibrary.get_component_bounds(b_)
+                    par = b_.get_attach_parent() or b_; fw = par.get_forward_vector(); side = V(-fw.y, fw.x, 0)
+                    for sg in (1.0, -1.0):
+                        cam = V(o.x + side.x * sg * 600.0, o.y + side.y * sg * 600.0, o.z + 60.0)
+                        hit = trace25(cam, o, False)
+                        # (the cars have no collision: a hit is something else between the camera and the car)
+                        if hit is None or math.hypot(hit.x - o.x, hit.y - o.y) < max(e.x, e.y):
+                            pick = (b_, o, e, cam); break
+                    if pick: break
+                res["pick"] = bool(pick)
+                if pick:
+                    b_, o, e, cam = pick
+                    dv = V(o.x - cam.x, o.y - cam.y, o.z - cam.z)
+                    rot = unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(dv.z, math.hypot(dv.x, dv.y))), yaw=math.degrees(math.atan2(dv.y, dv.x)))
+                    put(V(cam.x - dv.x * 0.8, cam.y - dv.y * 0.8, 0), z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                    g.set_test_view23(cam, rot, True); cam_on = True
+                    yield from rwait(1.5)
+                    res["car"] = {"mesh": b_.get_editor_property("static_mesh").get_name(), "at": [round(o.x), round(o.y), round(o.z)],
+                                  "extent": [round(e.x), round(e.y), round(e.z)]}
+                    for mode in (0, 2, 3):
+                        unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CarPaintParam27 {mode}")
+                        pm = {}
+                        for nm, col in (("red", red), ("blue", blue)):
+                            res[f"repainted_{nm}_{mode}"] = g.repaint_cars27(col); yield from rwait(1.0)
+                            pth = yield from shot_file19(f"cars27_{mode}_{nm}")
+                            uv = [project24(V(o.x + sx * e.x, o.y + sy * e.y, o.z + sz * e.z)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+                            uv = [p_ for p_ in uv if p_]
+                            if pth and len(uv) == 8:
+                                u0, u1 = min(p_[0] for p_ in uv), max(p_[0] for p_ in uv); v0, v1 = min(p_[1] for p_ in uv), max(p_[1] for p_ in uv)
+                                W_, H_ = u1 - u0, v1 - v0
+                                bx = (max(0.0, u0 + 0.3 * W_), max(0.0, v0 + 0.45 * H_), min(1.0, u1 - 0.3 * W_), min(1.0, v0 + 0.7 * H_))
+                                rgb = png_rgb(pth, {"car": bx})["car"]
+                                pm[nm] = {"rgb": [round(rgb[0], 1), round(rgb[1], 1), round(rgb[2], 1)], "r_minus_b": round(rgb[0] - rgb[2], 1),
+                                          "box": [round(x, 3) for x in bx], "bounds_box": [round(x, 3) for x in (u0, v0, u1, v1)]}
+                            else: pm[nm] = {"shot": bool(pth), "corners_on_screen": len(uv)}
+                        if "r_minus_b" in pm.get("red", {}) and "r_minus_b" in pm.get("blue", {}):
+                            pm["red_over_blue"] = round(pm["red"]["r_minus_b"] - pm["blue"]["r_minus_b"], 1)
+                        pics[str(mode)] = pm
+        finally:
+            if cam_on: g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CarPaintParam27 {mode0}")
+            try: g.repaint_cars27(-1)
+            except Exception: pass
+            hold27(False)
         res["pictures"] = pics
+        res["paint_shows"] = {({"0": "kind's own", "2": "Base Color Multiplier", "3": "both"}[k]): v.get("red_over_blue") for k, v in pics.items()}
         # ---- a street of parked cars: the parked car with the most others within 20 m, pictured from across the street
         parked = [c for c in c1 if c["parked"]]
         if parked:
@@ -25022,7 +25067,7 @@ def step_cars27():
             if sl and ((sl["at"].x - c["at"].x) * across.x + (sl["at"].y - c["at"].y) * across.y) < 0: across = V(-across.x, -across.y, 0)
             look_at19(V(c["at"].x + across.x * 800 + w_.x * 900, c["at"].y + across.y * 800 + w_.y * 900, 0), c["at"], -12.0); yield from wait(2.0)
             res["street_shot"] = bool((yield from shot_file19("cars27_street")))
-        pr_, pb_ = pics.get("red", {}), pics.get("blue", {})
+        p0 = pics.get("0", {})
         conds = {"off_unpainted": res["off"]["painted"] == 0 and res["off"]["cars"] > 0,
                  "palette": res["on"]["palette"] >= 12,
                  "cars": len(civil) >= 20,
@@ -25031,8 +25076,9 @@ def step_cars27():
                  "colours_8": len(by) >= 8,
                  "max_share_30": res["max_share"] <= 0.30,
                  "taxi_police_bus_own": res["on"]["other_painted"] == 0,
-                 "repainted": res.get("repainted_red", 0) > 0 and res.get("repainted_blue", 0) > 0,
-                 "red_seen": "r_minus_b" in pr_ and "r_minus_b" in pb_ and pr_["r_minus_b"] - pb_["r_minus_b"] >= 25.0,
+                 "repainted": res.get("repainted_red_0", 0) > 0 and res.get("repainted_blue_0", 0) > 0,
+                 # (the shipped way, rd.CarPaintParam27 0: red's r-b on the same car 25 over blue's; the other ways are recorded in paint_shows)
+                 "red_seen": (p0.get("red_over_blue") or -999.0) >= 25.0,
                  "street_shot": res.get("street_shot", False)}
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
