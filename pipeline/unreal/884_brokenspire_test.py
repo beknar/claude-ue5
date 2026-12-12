@@ -4614,7 +4614,8 @@ def streets19():
         elif q[0] == "namesign": d["namesigns"].append({"at": V(float(q[1]), float(q[2]), 0), "names": q[3:5]})
         elif q[0] == "district": d["districts"].append({"at": V(float(q[1]), float(q[2]), 0), "words": q[3]})
         elif q[0] == "yard": d["yard"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "len": float(q[4]), "wid": float(q[5]), "lot": None})
-        elif q[0] == "car": d["cars"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "lot": q[4] == "1", "len": float(q[5]) if len(q) > 5 else 500.0, "wid": float(q[6]) if len(q) > 6 else 216.0})
+        elif q[0] == "car": d["cars"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "lot": q[4] == "1", "len": float(q[5]) if len(q) > 5 else 500.0, "wid": float(q[6]) if len(q) > 6 else 216.0,
+                                         "piece": q[7] if len(q) > 7 else "", "colour": int(q[8]) if len(q) > 8 else -1})
     return d
 
 
@@ -4981,8 +4982,10 @@ def step_heaven19_parking():
     finally:
         G["pawn"].set_actor_hidden_in_game(False)
     res["shots"] = shots
+    # (the list of 2026-12-11, PR 5: with the grown cars (rd.Drivers27, 976 cars) the bays are three tiles: 880 cm the longest)
+    res["bay_cap_cm"] = 880 if cvar_int27("rd.Drivers27") and any(".D27" in c.get("piece", "") for c in d["cars"]) else 580
     ok = h.get("parked", 0) >= 15 and h.get("lots", 0) >= 1 and res["lot_cars"] > 0 and res["laybys_cars"] > 0 and close == 0 and near == 0 \
-        and res["longest_parked_cm"] <= 580
+        and res["longest_parked_cm"] <= res["bay_cap_cm"]
     step_result("heaven19_parking", bool(ok), **res)
 
 
@@ -5369,7 +5372,7 @@ def step_heaven21_shops():
     # store's F said "closed23" late in the run))
     g.set_town_hour(12.0); yield from wait(1.0)
     sh = shops21()
-    gond = ism_instances("SM_HV_Gondola21_")
+    gond = ism_instances("SM_HV_Gondola2")          # (946's Gondola21_ and, under rd.Products27, 976's Gondola27_)
     cks = ism_instances("SM_HV_Checkout21")
     res["shops"] = len(sh); res["checkouts"] = len(cks)
     per = []
@@ -5402,7 +5405,7 @@ def step_heaven21_shops():
         x0, y0, x1, y1 = x["rect"]; ds = set()
         for c in isms(S):
             m = c.get_editor_property("static_mesh")
-            if not m or not m.get_name().startswith("SM_HV_Gondola21_"): continue
+            if not m or not m.get_name().startswith(("SM_HV_Gondola21_", "SM_HV_Gondola27_")): continue
             for i_ in range(c.get_instance_count()):
                 t = c.get_instance_transform(i_, True); t = t[-1] if isinstance(t, tuple) else t; p_ = t.translation
                 if not (x0 <= p_.x <= x1 and y0 <= p_.y <= y1): continue
@@ -24010,6 +24013,245 @@ def step_docks26():
 STEPS.update({"docks26": step_docks26})
 
 
+# ================================================================================================ the list of 2026-12-11, PR 2: Graymourne's docks solid
+def docks27_lines(S):
+    """RDList27b.cpp's GetDockSolid27: the summary, the kinds' table, every piece measured with its box (laid, or where it would be)"""
+    out = {"sum": {}, "kinds": {}, "box": []}
+    if not S: return out
+    for l in S.get_dock_solid27():
+        p = str(l).split("|")
+        if p[0] == "docksolid27" and len(p) > 13:
+            out["sum"] = {"on": p[1] == "1", "measured": int(p[2]), "boxed": int(p[3]), "bodies": int(p[4]), "bodies_boxed": int(p[5]), "low": int(p[6]),
+                          "water": int(p[7]), "overhead": int(p[8]), "flat": int(p[9]), "way": int(p[10]), "solid_clutter": int(p[11]), "ms": float(p[12]),
+                          "clutter": p[13] == "1", "why": p[14] if len(p) > 14 else ""}
+        elif p[0] == "kind27" and len(p) > 3: out["kinds"][(p[1], p[2])] = p[3]
+        elif p[0] == "dock27" and len(p) > 14:
+            out["box"].append({"src": p[1], "kind": p[2], "piece": p[3], "c": V(float(p[4]), float(p[5]), float(p[6])), "e": (float(p[7]), float(p[8]), float(p[9])),
+                               "yaw": float(p[10]), "boxed": p[11] == "1", "why": p[12], "ground": float(p[13]), "h": float(p[14])})
+    return out
+
+
+def docks27_local(b, P):
+    a = math.radians(b["yaw"]); dx, dy = P.x - b["c"].x, P.y - b["c"].y
+    return dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+
+
+def docks27_gap(b, P):
+    """P's distance (2D) to the box's footprint (0 over it)"""
+    lx, ly = docks27_local(b, P)
+    return math.hypot(max(abs(lx) - b["e"][0], 0.0), max(abs(ly) - b["e"][1], 0.0))
+
+
+def docks27_over(b, P):
+    """P over the box's footprint, its sides taken in a little (5 cm, less for a thin one)"""
+    lx, ly = docks27_local(b, P)
+    return abs(lx) < b["e"][0] - min(5.0, 0.3 * b["e"][0]) and abs(ly) < b["e"][1] - min(5.0, 0.3 * b["e"][1])
+
+
+def docks27_corners(b, step=25.0):
+    """the box's footprint sampled (its sides and inside every step cm or closer)"""
+    nx = max(1, int(math.ceil(2.0 * b["e"][0] / step))); ny = max(1, int(math.ceil(2.0 * b["e"][1] / step)))
+    a = math.radians(b["yaw"]); ca, sa = math.cos(a), math.sin(a); out = []
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            lx = -b["e"][0] + 2.0 * b["e"][0] * i / nx; ly = -b["e"][1] + 2.0 * b["e"][1] * j / ny
+            out.append(V(b["c"].x + lx * ca - ly * sa, b["c"].y + lx * sa + ly * ca, 0))
+    return out
+
+
+def docks27_walk_into(b, boxes, rad, sec_=3.0):
+    """she is put 90 cm beyond the box's footprint, from a way whose ground is the box's and on which her capsule meets nothing else first
+    (swept on Visibility: the docks' boxes ignore it, the rest of the town does not), and walks at its middle for sec_ s, pushed every frame:
+    whether her middle was ever over its footprint, how far from it she stood at the end (her capsule's side to the box)"""
+    w = G["w"]; reach = math.hypot(b["e"][0], b["e"][1]) + rad + 90.0
+    for k in range(8):
+        a = math.radians(b["yaw"] + 22.5 + k * 45.0)
+        s = V(b["c"].x + math.cos(a) * reach, b["c"].y + math.sin(a) * reach, 0)
+        gz = docks26_ground(V(s.x, s.y, b["ground"]))
+        if abs(gz - b["ground"]) > 40.0: continue          # (the water, a step, a roof)
+        if any(docks27_gap(o, s) < rad + 30.0 for o in boxes if o is not b): continue
+        d = V(b["c"].x - s.x, b["c"].y - s.y, 0); n = math.hypot(d.x, d.y) or 1.0; u = V(d.x / n, d.y / n, 0)
+        t = 0.0
+        while t < n and docks27_gap(b, V(s.x + u.x * t, s.y + u.y * t, 0)) > rad + 10.0: t += 5.0
+        e_ = V(s.x + u.x * t, s.y + u.y * t, gz + 95.0)
+        h = unreal.SystemLibrary.capsule_trace_single(w, V(s.x, s.y, gz + 95.0), e_, rad, 88.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        hh = h.to_tuple() if h else None
+        if hh and hh[0]: continue
+        put(V(s.x, s.y, gz), yaw=math.degrees(math.atan2(u.y, u.x)), z=gz); stop21()
+        yield from rwait(0.4)
+        over = False; t0 = time.time()
+        while time.time() - t0 < sec_:
+            L_ = G["pawn"].get_actor_location(); over = over or docks27_over(b, L_)
+            dx, dy = b["c"].x - L_.x, b["c"].y - L_.y; dn = max(math.hypot(dx, dy), 1.0)
+            G["pawn"].add_movement_input(V(dx / dn, dy / dn, 0), 1.0); yield
+        L_ = G["pawn"].get_actor_location(); stop21()
+        gap = docks27_gap(b, L_) - rad
+        return {"kind": b["kind"], "piece": b["piece"], "at": [round(b["c"].x), round(b["c"].y)], "size": [round(2 * v) for v in b["e"]], "way_deg": round(math.degrees(a)) % 360,
+                "over": over, "gap_cm": round(gap), "held": (not over) and gap <= 40.0}
+    return {"kind": b["kind"], "piece": b["piece"], "at": [round(b["c"].x), round(b["c"].y)], "size": [round(2 * v) for v in b["e"]], "no_way": True, "held": None, "over": None}
+
+
+def step_docks27():
+    """the list of 2026-12-11, PR 2: "In graymourne, the player walks through the clutter and the bodies by the docks" (RD/RDList27b.cpp,
+    rd.DockSolid27): Graymourne at noon, its clutter laid again; the boxes made by themselves once the clutter is laid; every kind of
+    clutter26_docks.json and the port's no-collision pieces listed with their rule; with rd.DockSolid27 0 first (ApplyDockSolid27 again: no
+    box) she walks into up to twelve of the pieces within 30 m of the piers (the bodies first) and over their footprints; with it 1 every box
+    is a hidden component that blocks the Pawn channel and ignores the camera and Visibility, one a boxed piece; every body boxed or refused
+    on a way; every piece with no box low (her step, 45 cm), flat, in the water, over her head or refused on a way; no box's footprint on a
+    way (the doors' ways out, the piers' middles, the ramps' heads, gangplanks' landings and piers' roots, the quay's way: by their half
+    widths, measured here on the footprints); she walks into each body and each boxed piece within 30 m of the piers and is stopped within
+    40 cm of its box; she walks every pier from 3 m inland of its root to its tip and up every ramp from the water 3 m onto the quay, none of
+    them blocked"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    h_was = g.get_town_hour()
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 1 and st[1] == "Graymourne"):
+            yield from to_town("Graymourne")
+        refresh(); g = G["gen"]
+        res["world_wait"] = yield from crowd24_world(300.0)
+        cv("rd.Clutter26", 1); cv("rd.Docks26", 1); cv("rd.DockSolid27", 1)
+        g.set_town_hour(12.0)
+        res["open"] = bool(g.get_editor_property("port_water_open"))
+        res["timing"] = yield from docks26_rebuild()
+        S = section()
+        # ---- made by themselves once the clutter is laid (the layer's wait: the clutter's records still 1.5 s)
+        t0 = time.time(); A = docks27_lines(S)
+        while not A["sum"] and time.time() - t0 < 20.0:
+            yield from rwait(0.5); A = docks27_lines(S)
+        res["auto"] = {"s": round(time.time() - t0, 1), "sum": A["sum"]}
+        # ---- the kinds' table against the json's kinds and the port's pieces with no collision
+        J = json.load(open(os.path.join(unreal.Paths.project_dir(), "SourceArt", "list26", "clutter26_docks.json"), encoding="utf-8"))
+        jk = [k["name"] for k in J["kinds"]]
+        res["kinds_unlisted"] = [k for k in jk if ("clutter", k) not in A["kinds"]]
+        res["port_unlisted"] = [p for p in ("Port.Body", "Port.Body2", "Port.Wreck", "Port.Net", "Port.FishRack2", "Port.FishRack3") if ("port", p) not in A["kinds"]]
+        rad = G["pawn"].get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_radius()
+        res["capsule_cm"] = round(rad, 1)
+        D = docks26_lines()
+        piers = D["pier"]
+        def near_piers(b): return any(clutter26_segdist(b["c"], p["root"], p["tip"]) - p["half"] <= 3000.0 for p in piers)
+        # ---- off first: no box, she walks over the footprints
+        cv("rd.DockSolid27", 0); res["off_boxed"] = S.apply_dock_solid27(); yield from rwait(0.5)
+        L0 = docks27_lines(S); res["off_sum"] = L0["sum"]
+        res["off_components"] = len(S.get_components_by_tag(unreal.BoxComponent, "RDDock27"))
+        would = [b for b in L0["box"] if b["why"] == "off" and near_piers(b)]
+        would.sort(key=lambda b: (b["kind"] != "body", b["src"], b["c"].x, b["c"].y))
+        offw = []
+        for b in would[:12]:
+            w_ = yield from docks27_walk_into(b, L0["box"], rad); offw.append(w_)
+        res["off_walks"] = offw
+        # ---- on: the boxes, their collision, their reasons
+        cv("rd.DockSolid27", 1); res["on_boxed"] = S.apply_dock_solid27(); yield from rwait(0.5)
+        L1 = docks27_lines(S); res["sum"] = L1["sum"]
+        comps = S.get_components_by_tag(unreal.BoxComponent, "RDDock27")
+        bad_col = []
+        for c in comps:
+            r_ = (c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN), c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA),
+                  c.get_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY))
+            if r_[0] != unreal.CollisionResponseType.ECR_BLOCK or r_[1] != unreal.CollisionResponseType.ECR_IGNORE or r_[2] != unreal.CollisionResponseType.ECR_IGNORE \
+                    or not c.get_editor_property("hidden_in_game"):
+                bad_col.append([str(x).split(".")[-1] for x in r_])
+        res["components"] = len(comps); res["bad_collision"] = bad_col[:6]
+        boxed = [b for b in L1["box"] if b["boxed"]]; unboxed = [b for b in L1["box"] if not b["boxed"]]
+        by_why = {}
+        for b in unboxed: by_why[b["why"]] = by_why.get(b["why"], 0) + 1
+        res["unboxed_why"] = by_why
+        by_kind = {}
+        for b in boxed: by_kind[b["kind"]] = by_kind.get(b["kind"], 0) + 1
+        res["boxed_by_kind"] = dict(sorted(by_kind.items()))
+        bodies = [b for b in L1["box"] if b["kind"] == "body"]
+        res["bodies"] = {"spots": sum(1 for p_ in spots() if p_["kind"] == "body"), "measured": len(bodies), "boxed": sum(1 for b in bodies if b["boxed"]),
+                         "refused": [(b["why"], round(b["c"].x), round(b["c"].y)) for b in bodies if not b["boxed"]]}
+        WAYS = ("door", "pier", "landing", "quay")
+        res["bad_unboxed"] = [(b["kind"], b["piece"], b["why"], round(b["h"])) for b in unboxed if b["why"] not in ("low", "flat", "water", "overhead") + WAYS
+                              or (b["why"] == "low" and b["h"] > 45.0)][:8]
+        # (a boxed piece taller than her step (its top over the ground, to a tenth of a cm: a27b's 45.3 read 45 rounded), and its box 1 m
+        # over the ground at least (a27b: a 46 cm box was climbed))
+        res["bad_boxed"] = [(b["kind"], b["piece"], round(b["h"], 1), round(b["c"].z + b["e"][2] - b["ground"])) for b in boxed
+                            if (b["kind"] != "body" and b["h"] <= 45.0) or b["c"].z + b["e"][2] - b["ground"] < 99.0][:8]
+        # (no box's footprint on a way: measured here on each footprint against the lanes' cores and half widths)
+        lanes = [l for l in clutter26_lanes() if 2 <= l["kind"] <= 5]
+        on_way = []
+        for b in boxed:
+            r_ = math.hypot(b["e"][0], b["e"][1])
+            for l in lanes:
+                if clutter26_segdist(b["c"], l["a"], l["b"]) - r_ > l["half"]: continue
+                dmin = min(clutter26_segdist(P, l["a"], l["b"]) for P in docks27_corners(b))
+                if dmin < l["half"] - 1.0:
+                    on_way.append((b["kind"], b["piece"], l["kind"], round(b["c"].x), round(b["c"].y), round(dmin), round(l["half"]))); break
+        res["on_ways"] = on_way[:8]; res["on_ways_n"] = len(on_way)
+        # ---- she walks into each body and each boxed piece within 30 m of the piers
+        targets = [b for b in boxed if near_piers(b)]
+        targets.sort(key=lambda b: (b["kind"] != "body", b["src"], b["c"].x, b["c"].y))
+        res["targets"] = len(targets); cap = 60
+        onw = []
+        for b in targets[:cap]:
+            w_ = yield from docks27_walk_into(b, L1["box"], rad); onw.append(w_)
+        res["walks"] = onw; res["walks_capped"] = len(targets) > cap
+        walked = [w_ for w_ in onw if not w_.get("no_way")]
+        res["walks_held"] = sum(1 for w_ in walked if w_["held"]); res["walks_no_way"] = sum(1 for w_ in onw if w_.get("no_way"))
+        res["not_held"] = [w_ for w_ in walked if not w_["held"]][:8]
+        # ---- every pier end to end, every ramp from the water onto the quay
+        pw = []
+        for pr in piers:
+            u = V(pr["tip"].x - pr["root"].x, pr["tip"].y - pr["root"].y, 0); n = math.hypot(u.x, u.y) or 1.0; u = V(u.x / n, u.y / n, 0)
+            a = V(pr["root"].x - u.x * 300.0, pr["root"].y - u.y * 300.0, 0); b_ = V(pr["tip"].x - u.x * 150.0, pr["tip"].y - u.y * 150.0, 0)
+            w_ = yield from docks26_walk(a, b_, f"pier{pr['i']}"); pw.append(w_)
+        res["piers_walked"] = pw
+        rl = [str(l).split("|") for l in g.get_wild11_lines() if str(l).startswith("ramp|")]
+        ramps = [(V(float(p[1]), float(p[2]), float(p[3])), V(float(p[4]), float(p[5]), float(p[6]))) for p in rl]
+        rw = []
+        for i, (foot, top) in enumerate(ramps):
+            wd = V(foot.x - top.x, foot.y - top.y, 0); n = math.hypot(wd.x, wd.y) or 1.0; wd = V(wd.x / n, wd.y / n, 0)
+            put(V(foot.x + wd.x * 100.0, foot.y + wd.y * 100.0, foot.z), yaw=math.degrees(math.atan2(-wd.y, -wd.x)), z=foot.z); stop21()
+            yield from rwait(1.0)
+            goal = V(top.x - wd.x * 300.0, top.y - wd.y * 300.0, 0)
+            t0 = time.time(); best = 1e9; best_t = t0; stood = 0.0
+            while time.time() - t0 < 12.0:
+                L_ = G["pawn"].get_actor_location(); r_ = math.hypot(goal.x - L_.x, goal.y - L_.y)
+                if r_ < 80.0: break
+                if r_ < best - 20.0: best = r_; best_t = time.time()
+                stood = max(stood, time.time() - best_t)
+                if time.time() - best_t > 3.0: break
+                G["pawn"].add_movement_input(V(-wd.x, -wd.y, 0), 1.0); yield
+            L_ = G["pawn"].get_actor_location(); stop21()
+            past = (L_.x - top.x) * -wd.x + (L_.y - top.y) * -wd.y
+            rw.append({"ramp": i, "past_top_cm": round(past), "z": round(L_.z), "top_z": round(top.z), "stood_s": round(stood, 1),
+                       "ok": past >= 200.0 and L_.z > top.z + 40.0})
+        res["ramps_walked"] = rw
+        conds = {"on": res["sum"].get("on", False), "auto": bool(res["auto"]["sum"]) and res["auto"]["sum"].get("measured", 0) > 0,
+                 "kinds_listed": not res["kinds_unlisted"] and not res["port_unlisted"],
+                 "off_none": res["off_boxed"] == 0 and res["off_components"] == 0 and res["off_sum"].get("on") is False,
+                 "off_through": bool(offw) and sum(1 for w_ in offw if w_.get("over")) * 2 >= max(1, sum(1 for w_ in offw if not w_.get("no_way"))),
+                 "boxed": res["on_boxed"] > 0 and res["components"] == res["on_boxed"] == len(boxed),
+                 "collision": not bad_col,
+                 "bodies": res["bodies"]["measured"] > 0 and res["bodies"]["boxed"] > 0 and all(w in WAYS for w, _, _ in res["bodies"]["refused"]),
+                 "reasons": not res["bad_unboxed"] and not res["bad_boxed"],
+                 "off_ways": res["on_ways_n"] == 0,
+                 "walked_into": bool(walked) and res["walks_held"] == len(walked) and res["walks_no_way"] * 4 <= len(onw),
+                 "piers": bool(pw) and all(w_["ok"] for w_ in pw),
+                 "ramps": bool(rw) and all(w_["ok"] for w_ in rw)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            cv("rd.DockSolid27", 1)
+            S_ = section()
+            if S_: S_.apply_dock_solid27()
+            G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("docks27", ok and "error" not in res, **res)
+
+
+STEPS.update({"docks27": step_docks27})
+
+
 # ================================================================================================ the list of 2026-12-09, PR 7: the squares' vendors
 VENDORS26_TRADES = ("weaponsmith", "armourer", "shieldmaker", "jeweller", "potions", "food", "scribe", "bookseller", "herbalist", "tinker", "chandler", "enchanter")
 
@@ -25330,3 +25572,872 @@ def step_hush27():
 
 
 STEPS.update({"hotel27": step_hotel27, "locks27": step_locks27, "hush27": step_hush27})
+
+
+# ================================================================================================ the list of 2026-12-11, PR 6: the products
+def layout27():
+    p_ = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "SourceArt", "list27", "products27_layout.json")
+    return json.load(open(p_, encoding="utf-8")) if os.path.exists(p_) else None
+
+
+def gondolas27(S):
+    """every gondola instance of the section: {mesh, key ("k_v" of 976's layout, or "old_<k>" for 946's), kind, t (its world transform)}"""
+    out = []
+    for c in isms(S):
+        m = c.get_editor_property("static_mesh")
+        if not m: continue
+        n = m.get_name()
+        if n.startswith("SM_HV_Gondola21_"): key = "old_" + n[len("SM_HV_Gondola21_"):]; kind = int(n[-1])
+        elif n.startswith("SM_HV_Gondola27_"): p_ = n.split("_"); key = f"{p_[3]}_{p_[4]}"; kind = int(p_[3])
+        else: continue
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, True); t = t[-1] if isinstance(t, tuple) else t
+            out.append({"mesh": n, "key": key, "kind": kind, "t": t, "comp": c.get_name(), "tags": [str(g_) for g_ in c.component_tags],
+                        "visible": bool(c.is_visible()), "hidden_game": bool(c.get_editor_property("hidden_in_game"))})
+    return out
+
+
+def step_products27():
+    """the list of 2026-12-11, PR 6: "the products in Heaven's shops should look like products, with labels and pictures": Heaven built
+    with 946's gondolas (rd.Products27 0) and with 976's (1) where she stands; in each build one gondola of each kind (grocery, pharmacy,
+    hardware) in a shop of that kind, the same one in both builds, pictured square on from each of its aisles at shelf height (the test's
+    own camera, the exposure held); every good's front face of 976's layout (or of 946's, laid out again by its own draws) boxed where it
+    projects, 20 % in from its edges, and its grain read (png_measure's step over its brightness): the painted labels' grain against the flat
+    colours'. Also: each build laid only its own gondolas and the same number of them; two variants or more of each kind laid; each
+    gondola's vertices within the budget; pictures"""
+    g = G["gen"]; res = {"builds": {}}; conds = {}; quiet(True)
+    ea0 = unreal.SystemLibrary.get_console_variable_int_value("r.EyeAdaptationQuality")
+    cam_on = False
+    LAY = layout27()
+    KIND_OF_SHOP = {}
+    try:
+        if LAY is None: raise RuntimeError("no SourceArt/list27/products27_layout.json (976 products first)")
+        S = yield from heaven16_in(); yield from wait(1.0)
+        g.set_town_hour(12.0); yield from wait(1.0)
+        chosen = {}          # (the gondola kind -> its place: the same gondola pictured in both builds)
+        for tag, v in (("old", 0), ("new", 1)):
+            con25(f"rd.Products27 {v}"); taken = False
+            for attempt in range(4):
+                refresh(); gg = G["gen"]
+                if gg and gg.rebuild_here23(): taken = True; break
+                yield from rwait(4.0)
+            yield from rwait(3.0); refresh(); yield from settle23(); refresh()
+            g = G["gen"]; S = section(); g.set_town_hour(12.0)
+            sh = shops21(); gs = gondolas27(S)
+            b = {"rebuilt": taken, "gondolas": len(gs), "meshes": sorted({x["mesh"] for x in gs}), "faces": {}, "pics": []}
+            for x in gs:
+                p_ = x["t"].translation
+                x["shop"] = next((s_ for s_ in sh if s_["rect"][0] <= p_.x <= s_["rect"][2] and s_["rect"][1] <= p_.y <= s_["rect"][3]), None)
+            for k in range(3):
+                cand = [x for x in gs if x["kind"] == k and x["shop"] and x["shop"]["kind"] >= 0]
+                if not cand: continue
+                if k not in chosen:
+                    # (a gondola of a row's middle: the one nearest its shop's middle, away from the walls)
+                    def mid_d(x):
+                        r_ = x["shop"]["rect"]; p_ = x["t"].translation
+                        return math.hypot(p_.x - (r_[0] + r_[2]) / 2, p_.y - (r_[1] + r_[3]) / 2)
+                    chosen[k] = min(cand, key=mid_d)["t"].translation
+                x = min(cand, key=lambda x_: dist2(x_["t"].translation, chosen[k]))
+                if dist2(x["t"].translation, chosen[k]) > 30.0: b["faces"][k] = {"error": "not the same gondola"}; continue
+                t = x["t"]
+                faces = (LAY["old"].get(str(k)) if x["key"].startswith("old_") else (LAY["gondolas"].get(x["key"]) or {}).get("faces")) or []
+                L = lambda lx, ly, lz: unreal.MathLibrary.transform_location(t, V(lx, ly, lz))
+                # (her, hidden, in the aisle before its +X side: not in the gondola's own collision)
+                put(L(175.0, 0.0, 0.0), z=t.translation.z); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                reads = []
+                for side in (1, -1):
+                    cam = L(side * 175.0, 0.0, 100.0)
+                    yaw = t.rotation.rotator().yaw + (180.0 if side > 0 else 0.0)
+                    g.set_test_view23(cam, unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); cam_on = True
+                    con25("r.EyeAdaptationQuality 0"); yield from rwait(3.0)
+                    boxes = {}
+                    for fi, f in enumerate(faces):
+                        sgn, y0, y1, z0, z1, xf, src = f
+                        if sgn != side: continue
+                        dy, dz = (y1 - y0) * 0.2, (z1 - z0) * 0.2
+                        pts = [project25(L(xf, yy, zz), half=(0.0, 0.0)) for yy in (y0 + dy, y1 - dy) for zz in (z0 + dz, z1 - dz)]
+                        if any(p_ is None for p_ in pts): continue
+                        u0, v0 = min(p_[0] for p_ in pts), min(p_[1] for p_ in pts)
+                        u1, v1 = max(p_[2] for p_ in pts), max(p_[3] for p_ in pts)
+                        if (u1 - u0) * 1280 < 6 or (v1 - v0) * 720 < 6: continue
+                        boxes[f"f{fi}"] = (u0, v0, u1, v1)
+                    pic = yield from shot_file19(f"products27_{tag}_{k}_{'a' if side > 0 else 'b'}")
+                    if pic:
+                        b["pics"].append(os.path.basename(pic))
+                        if boxes:
+                            m_ = png_measure(pic, boxes)
+                            for key_, (lum, stp) in m_.items():
+                                f = faces[int(key_[1:])]
+                                reads.append({"src": f[6], "lum": round(lum, 1), "grain": round(stp / max(lum, 1.0), 4)})
+                    con25(f"r.EyeAdaptationQuality {ea0}")
+                    g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False); cam_on = False
+                G["pawn"].set_actor_hidden_in_game(False)
+                gr = sorted(r_["grain"] for r_ in reads)
+                b["faces"][k] = {"mesh": x["mesh"], "shop": x["shop"]["bld"], "shop_kind": x["shop"]["kind"], "read": len(reads),
+                                 "median_grain": gr[len(gr) // 2] if gr else None, "dark": sum(1 for r_ in reads if r_["lum"] < 12),
+                                 "pack_faces": sum(1 for r_ in reads if r_["src"].startswith("pack")), "sample": reads[:6]}
+            # (the variants laid of each kind)
+            b["variants"] = {k: sorted({x["key"] for x in gs if x["kind"] == k}) for k in range(3)}
+            # (round b27: the new build's variants listed old_<k> beside 976's: every instance of the other build's meshes is said where it is
+            # (its component, tags, shown or not, the shop or building it stands in, its height over the section), so the source is named)
+            other = "SM_HV_Gondola27_" if tag == "old" else "SM_HV_Gondola21_"
+            sz = S.get_actor_location().z; stray = []
+            for x in gs:
+                if not x["mesh"].startswith(other): continue
+                p_ = x["t"].translation
+                stray.append({"mesh": x["mesh"], "comp": x["comp"], "tags": x["tags"], "visible": x["visible"], "hidden_game": x["hidden_game"],
+                              "shop": x["shop"]["bld"] if x["shop"] else None, "bld": S.town_building_at(p_), "dz": round(p_.z - sz),
+                              "at": [round(p_.x), round(p_.y)]})
+            b["other_build_meshes"] = {"n": len(stray), "shown": sum(1 for s_ in stray if s_["visible"] and not s_["hidden_game"]),
+                                       "in_shops": sum(1 for s_ in stray if s_["shop"] is not None), "comps": sorted({s_["comp"] for s_ in stray}),
+                                       "sample": stray[:8]}
+            b["in_shops"] = sum(1 for x in gs if x["shop"]); b["per_comp"] = {}
+            for x in gs: b["per_comp"][x["comp"]] = b["per_comp"].get(x["comp"], 0) + 1
+            res["builds"][tag] = b
+        old, new = res["builds"].get("old", {}), res["builds"].get("new", {})
+        conds["rebuilt_both"] = bool(old.get("rebuilt")) and bool(new.get("rebuilt"))
+        # (what is drawn: an instance of the other build's meshes that is shown counts; one in a hidden component (a copy kept for another
+        # rule) is listed in other_build_meshes but is not a gondola she sees)
+        conds["old_only_946"] = bool(old.get("meshes")) and (old.get("other_build_meshes") or {}).get("shown", 1) == 0
+        conds["new_only_976"] = bool(new.get("meshes")) and (new.get("other_build_meshes") or {}).get("shown", 1) == 0
+        conds["same_gondola_count"] = old.get("gondolas", 0) > 0 and old.get("gondolas") == new.get("gondolas")
+        conds["variants_laid"] = all(len((new.get("variants") or {}).get(k, [])) >= 2 for k in range(3))
+        cmp_ = {}
+        for k in range(3):
+            fo, fn = (old.get("faces") or {}).get(k) or {}, (new.get("faces") or {}).get(k) or {}
+            go, gn = fo.get("median_grain"), fn.get("median_grain")
+            cmp_[k] = [gn, go, fn.get("read"), fo.get("read")]
+            conds[f"kind{k}_faces_read"] = (fn.get("read") or 0) >= 8 and (fo.get("read") or 0) >= 8
+            conds[f"kind{k}_labels_textured"] = gn is not None and go is not None and gn >= 0.03 and gn >= 2.0 * go
+            conds[f"kind{k}_not_dark"] = (fn.get("read") or 0) > 0 and fn.get("dark", 0) <= fn["read"] * 0.2
+        res["grain_new_old_reads"] = cmp_
+        vs = {kv: e.get("verts") for kv, e in LAY["gondolas"].items()}
+        res["vertices"] = vs
+        conds["vertices_in_budget"] = bool(vs) and all(v_ is not None and v_ <= 100000 for v_ in vs.values())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.Products27 1"); con25(f"r.EyeAdaptationQuality {ea0}")
+        try:
+            if cam_on: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("products27", not res["failed"], **res)
+
+
+STEPS.update({"products27": step_products27})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-11, PR 5: Heaven's cars
+def cvar_int27(name):
+    try: return int(unreal.SystemLibrary.get_console_variable_int_value(name))
+    except Exception: return 1
+
+
+def hold27(on):
+    """the town's moving cars held where they stand (rd.TrafficHold27, RDList27e.cpp); round b27e held them by the world's time dilation
+    (0.0001, her, her controller and the camera manager at 10000) and both pictures drew the world black under the HUD"""
+    unreal.SystemLibrary.execute_console_command(G["w"], f"rd.TrafficHold27 {1 if on else 0}")
+
+
+def paints27():
+    """GetCarPaints27: (the head {cars, painted, colours}, every car {parked, piece, colour, at})"""
+    head = {"cars": 0, "painted": 0, "colours": 0}; cars = []
+    for l in G["gen"].get_car_paints27():
+        q = str(l).split("|")
+        if q[0] == "paint": head = {"cars": int(q[1]), "painted": int(q[2]), "colours": int(q[3])}
+        elif q[0] == "car": cars.append({"parked": q[1] == "1", "piece": q[2], "colour": int(q[3]), "at": V(float(q[4]), float(q[5]), 0)})
+    return head, cars
+
+
+def paints27_wait(sec=40.0):
+    """the paints once the traffic is made (it is made from the section's tick once the town is built)"""
+    t0 = time.time(); h, cs = paints27()
+    while time.time() - t0 < sec and not any(not c["parked"] for c in cs):
+        yield from rwait(1.0); h, cs = paints27()
+    return h, cs
+
+
+def step_cars27():
+    """the list of 2026-12-11, PR 5: "the cars in heaven are all the same colour": rd.CarPaint27 0 first (the old rule: no car painted), then 1:
+    every moving and parked car of the three civilian kinds painted one of the palette's twelve colours by its own hash (RDList27e.cpp,
+    976 cars), eight colours or more among them and none over 30 %; the taxi, the police car and the bus unpainted; the paint seen in a
+    picture: the moving cars held still (rd.TrafficHold27), one painted body pictured by a camera of the test's own beside it and painted
+    red, then blue, its box where its bounds project: red's r-b 25 over blue's with the shipped parameter (rd.CarPaintParam27's default, 2), Base Color
+    Multiplier and both recorded beside it (paint_shows); a street picture of the parked cars"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    try:
+        # ---- the old rule
+        yield from rebuilt24({"rd.CarPaint27": 0})
+        h0, c0 = yield from paints27_wait()
+        res["off"] = {"cars": h0["cars"], "painted": h0["painted"]}
+        # ---- painted
+        S = yield from rebuilt24({"rd.CarPaint27": 1}); g = G["gen"]
+        h1, c1 = yield from paints27_wait()
+        civil = [c for c in c1 if any(c["piece"].startswith(f"Heaven.Car_{k}") for k in (1, 2, 3))]
+        other = [c for c in c1 if c not in civil]
+        by = {}
+        for c in civil:
+            if c["colour"] >= 0: by[c["colour"]] = by.get(c["colour"], 0) + 1
+        n = sum(by.values())
+        names = [str(x) for x in g.get_editor_property("car_palette_names27")]
+        res["on"] = {"cars": h1["cars"], "painted": h1["painted"], "civil": len(civil), "moving": sum(1 for c in c1 if not c["parked"]),
+                     "parked": sum(1 for c in c1 if c["parked"]), "colours": len(by),
+                     "shares": {(names[k] if k < len(names) else str(k)): round(v / max(n, 1), 3) for k, v in sorted(by.items(), key=lambda kv: -kv[1])},
+                     "other_painted": sum(1 for c in other if c["colour"] >= 0), "palette": len(names)}
+        res["max_share"] = max((v / max(n, 1) for v in by.values()), default=1.0)
+        # ---- the paint seen: the moving cars held still, all red then all blue, the nearest painted one pictured from beside it
+        red = names.index("red") if "red" in names else 4
+        blue = names.index("blue") if "blue" in names else 6
+        hold27(True); yield from rwait(0.5)
+        bodies = [b for b in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar")
+                  if b.get_editor_property("static_mesh") and any(("SM_HV_Car_%d" % k) in b.get_editor_property("static_mesh").get_name() for k in (1, 2, 3))]
+        res["bodies"] = len(bodies)
+        # (round c27d: the box was a fixed one round the car's pivot projected from her camera, and it lay on a wall over a grey car right
+        # before the camera, the same in both pictures. Now one body the paint reached (a dynamic material on it) is pictured by a camera of
+        # the test's own 6 m beside it with a clear line, its box where its bounds' corners project (the middle of the side, under the
+        # windows), red then blue on the same car, for each way the paint can be set: rd.CarPaintParam27 0 the kind's own (976's
+        # CustomColor), 2 Base Color Multiplier (CustomColor white), 3 both)
+        pics = {}; cam_on = False; mode0 = cvar_int27("rd.CarPaintParam27")
+        try:
+            if bodies:
+                res["repainted_red"] = g.repaint_cars27(red); yield from rwait(0.5)
+                def dyn27(b_):
+                    for i_ in range(b_.get_num_materials()):
+                        m_ = b_.get_material(i_)
+                        if m_ and isinstance(m_, unreal.MaterialInstanceDynamic): return True
+                    return False
+                painted_b = [b_ for b_ in bodies if dyn27(b_)]
+                res["bodies_painted"] = len(painted_b)
+                her = G["pawn"].get_actor_location()
+                pick = None
+                for b_ in sorted(painted_b, key=lambda b_: dist2(b_.get_world_location(), her))[:12]:
+                    o, e, _r = unreal.SystemLibrary.get_component_bounds(b_)
+                    par = b_.get_attach_parent() or b_; fw = par.get_forward_vector(); side = V(-fw.y, fw.x, 0)
+                    for sg in (1.0, -1.0):
+                        cam = V(o.x + side.x * sg * 600.0, o.y + side.y * sg * 600.0, o.z + 60.0)
+                        hit = trace25(cam, o, False)
+                        # (the cars have no collision: a hit is something else between the camera and the car)
+                        if hit is None or math.hypot(hit.x - o.x, hit.y - o.y) < max(e.x, e.y):
+                            pick = (b_, o, e, cam); break
+                    if pick: break
+                res["pick"] = bool(pick)
+                if pick:
+                    b_, o, e, cam = pick
+                    dv = V(o.x - cam.x, o.y - cam.y, o.z - cam.z)
+                    rot = unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(dv.z, math.hypot(dv.x, dv.y))), yaw=math.degrees(math.atan2(dv.y, dv.x)))
+                    put(V(cam.x - dv.x * 0.8, cam.y - dv.y * 0.8, 0), z=0.0); stop21(); G["pawn"].set_actor_hidden_in_game(True)
+                    g.set_test_view23(cam, rot, True); cam_on = True
+                    yield from rwait(1.5)
+                    res["car"] = {"mesh": b_.get_editor_property("static_mesh").get_name(), "at": [round(o.x), round(o.y), round(o.z)],
+                                  "extent": [round(e.x), round(e.y), round(e.z)]}
+                    for mode in (0, 2, 3):
+                        unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CarPaintParam27 {mode}")
+                        pm = {}
+                        for nm, col in (("red", red), ("blue", blue)):
+                            res[f"repainted_{nm}_{mode}"] = g.repaint_cars27(col); yield from rwait(1.0)
+                            pth = yield from shot_file19(f"cars27_{mode}_{nm}")
+                            uv = [project24(V(o.x + sx * e.x, o.y + sy * e.y, o.z + sz * e.z)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+                            uv = [p_ for p_ in uv if p_]
+                            if pth and len(uv) == 8:
+                                u0, u1 = min(p_[0] for p_ in uv), max(p_[0] for p_ in uv); v0, v1 = min(p_[1] for p_ in uv), max(p_[1] for p_ in uv)
+                                W_, H_ = u1 - u0, v1 - v0
+                                bx = (max(0.0, u0 + 0.3 * W_), max(0.0, v0 + 0.45 * H_), min(1.0, u1 - 0.3 * W_), min(1.0, v0 + 0.7 * H_))
+                                rgb = png_rgb(pth, {"car": bx})["car"]
+                                pm[nm] = {"rgb": [round(rgb[0], 1), round(rgb[1], 1), round(rgb[2], 1)], "r_minus_b": round(rgb[0] - rgb[2], 1),
+                                          "box": [round(x, 3) for x in bx], "bounds_box": [round(x, 3) for x in (u0, v0, u1, v1)]}
+                            else: pm[nm] = {"shot": bool(pth), "corners_on_screen": len(uv)}
+                        if "r_minus_b" in pm.get("red", {}) and "r_minus_b" in pm.get("blue", {}):
+                            pm["red_over_blue"] = round(pm["red"]["r_minus_b"] - pm["blue"]["r_minus_b"], 1)
+                        pics[str(mode)] = pm
+        finally:
+            if cam_on: g.set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+            unreal.SystemLibrary.execute_console_command(G["w"], f"rd.CarPaintParam27 {mode0}")
+            try: g.repaint_cars27(-1)
+            except Exception: pass
+            hold27(False)
+        res["pictures"] = pics
+        res["paint_shows"] = {({"0": "kind's own", "2": "Base Color Multiplier", "3": "both"}[k]): v.get("red_over_blue") for k, v in pics.items()}
+        # ---- a street of parked cars: the parked car with the most others within 20 m, pictured from across the street
+        parked = [c for c in c1 if c["parked"]]
+        if parked:
+            c = max(parked, key=lambda c_: sum(1 for o in parked if dist2(o["at"], c_["at"]) < 2000))
+            d19 = streets19(); sl = min(d19["stoplines"], key=lambda x: dist2(x["at"], c["at"])) if d19["stoplines"] else None
+            w_ = sl["way"] if sl else V(1, 0, 0); across = V(-w_.y, w_.x, 0)
+            if sl and ((sl["at"].x - c["at"].x) * across.x + (sl["at"].y - c["at"].y) * across.y) < 0: across = V(-across.x, -across.y, 0)
+            look_at19(V(c["at"].x + across.x * 800 + w_.x * 900, c["at"].y + across.y * 800 + w_.y * 900, 0), c["at"], -12.0); yield from wait(2.0)
+            res["street_shot"] = bool((yield from shot_file19("cars27_street")))
+        p0 = pics.get(str(mode0), {}); res["shipped_mode"] = mode0          # (round d27: the default is 2, Base Color Multiplier)
+        conds = {"off_unpainted": res["off"]["painted"] == 0 and res["off"]["cars"] > 0,
+                 "palette": res["on"]["palette"] >= 12,
+                 "cars": len(civil) >= 20,
+                 "all_civil_painted": n == len(civil),
+                 "moving_and_parked": res["on"]["moving"] > 0 and res["on"]["parked"] > 0,
+                 "colours_8": len(by) >= 8,
+                 "max_share_30": res["max_share"] <= 0.30,
+                 "taxi_police_bus_own": res["on"]["other_painted"] == 0,
+                 "repainted": res.get("repainted_red_0", 0) > 0 and res.get("repainted_blue_0", 0) > 0,
+                 # (the shipped way, rd.CarPaintParam27's default: red's r-b on the same car 25 over blue's; the other ways are recorded in paint_shows)
+                 "red_seen": (p0.get("red_over_blue") or -999.0) >= 25.0,
+                 "street_shot": res.get("street_shot", False)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: hold27(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.CarPaint27 1")
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("cars27", ok and "error" not in res, **res)
+
+
+def junk27():
+    out = {"sum": None, "junk": []}
+    for l in G["gen"].get_junk27():
+        q = str(l).split("|")
+        if q[0] == "junksum": out["sum"] = {"laid": int(q[1]), "tried": int(q[2]), "pieces": int(q[3])}
+        elif q[0] == "junk": out["junk"].append({"at": V(float(q[1]), float(q[2]), 0), "yaw": float(q[3]), "len": float(q[4]), "wid": float(q[5]), "piece": q[6], "road_cm": float(q[7]), "quarter": int(q[8])})
+    return out
+
+
+def corners27(c, grow=0.0):
+    """a footprint's corners, edges' middles and middle"""
+    f = V(math.cos(math.radians(c["yaw"])), math.sin(math.radians(c["yaw"])), 0); s_ = V(-f.y, f.x, 0)
+    hl, hw = c["len"] / 2 + grow, c["wid"] / 2 + grow
+    return [V(c["at"].x + f.x * a * hl + s_.x * b * hw, c["at"].y + f.y * a * hl + s_.y * b * hw, 0) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+
+
+def inside27(p, c, grow=0.0):
+    f = V(math.cos(math.radians(c["yaw"])), math.sin(math.radians(c["yaw"])), 0)
+    dx, dy = p.x - c["at"].x, p.y - c["at"].y
+    return abs(dx * f.x + dy * f.y) < c["len"] / 2 + grow and abs(-dx * f.y + dy * f.x) < c["wid"] / 2 + grow
+
+
+def seg_dist27(p, a, b):
+    ab = V(b.x - a.x, b.y - a.y, 0); L2 = ab.x * ab.x + ab.y * ab.y
+    t = 0.0 if L2 < 1 else max(0.0, min(1.0, ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / L2))
+    return math.hypot(p.x - (a.x + ab.x * t), p.y - (a.y + ab.y * t))
+
+
+def step_junk27():
+    """the list of 2026-12-11, PR 5: "junked vehicles" in Heaven (RDList27e.cpp, 976 junk): rd.Junk27 0 first (none laid), then 1: a few a
+    quarter of the town, of several pieces; each one's footprint (its length and width turned by its yaw) clear of every lane's line by 2.5 m,
+    of every parked car's and yard thing's footprint, of the streets and bays by a tile (the town's own measure), off every door's front; its
+    instances drawn and colliding (a trace down onto it meets its own component; she walked at one stops at its side); pictures of two"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    try:
+        yield from rebuilt24({"rd.Junk27": 0})
+        j0 = junk27(); res["off"] = j0["sum"] or {"laid": 0}
+        S = yield from rebuilt24({"rd.Junk27": 1}); g = G["gen"]
+        J = junk27(); js = J["junk"]; res["sum"] = J["sum"]
+        res["junk"] = [{"at": (round(j["at"].x), round(j["at"].y)), "piece": j["piece"], "len": j["len"], "wid": j["wid"], "road_cm": j["road_cm"], "q": j["quarter"]} for j in js]
+        res["quarters"] = sorted(set(j["quarter"] for j in js)); res["pieces_used"] = sorted(set(j["piece"] for j in js))
+        # ---- against the lanes, the parked cars and the yard things, the doors
+        T = traffic23(); d19 = streets19()
+        res["lanes"] = len(T["lanes"])
+        near_lane = []
+        for j in js:
+            dmin = min((seg_dist27(p, ln["a"], ln["b"]) for p in corners27(j) for ln in T["lanes"]), default=1e9)
+            if dmin < 250: near_lane.append({"piece": j["piece"], "at": (round(j["at"].x), round(j["at"].y)), "cm": round(dmin)})
+        res["near_lane"] = near_lane
+        over = []
+        for j in js:
+            for c in d19["cars"] + d19["yard"]:
+                if dist2(j["at"], c["at"]) < 1200 and (any(inside27(p, c, 10) for p in corners27(j)) or any(inside27(p, j, 10) for p in corners27(c))):
+                    over.append({"piece": j["piece"], "with": c.get("piece") or "yard"})
+        res["over_parked"] = over
+        doors = [door_front(b, 150.0) for b in blds()]
+        res["at_doors"] = [j["piece"] for j in js if any(inside27(dr, j, 300) for dr in doors)]
+        res["road_tile_close"] = [j["piece"] for j in js if j["road_cm"] < 100]
+        # ---- drawn and colliding
+        meshes = {}
+        pcs = g.get_editor_property("pieces")
+        for j in js:
+            p = pcs.get(unreal.Name(j["piece"]))
+            if p and p.mesh: meshes[p.mesh.get_path_name()] = j["piece"]
+        inst = 0; col_ok = True
+        for c in isms(S):
+            m = c.get_editor_property("static_mesh")
+            if m and m.get_path_name() in meshes:
+                inst += c.get_instance_count()
+                if c.get_collision_enabled() == unreal.CollisionEnabled.NO_COLLISION: col_ok = False
+        res["instances"] = inst; res["colliding"] = col_ok
+        hits = 0
+        for j in js:
+            h = unreal.SystemLibrary.line_trace_single(G["w"], V(j["at"].x, j["at"].y, 600), V(j["at"].x, j["at"].y, -200),
+                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            t = h.to_tuple() if h else None
+            comp = None
+            if t and t[0]:
+                comp = next((x for x in t if isinstance(x, unreal.PrimitiveComponent)), None)
+            if comp and isinstance(comp, unreal.InstancedStaticMeshComponent) and comp.get_editor_property("static_mesh") and comp.get_editor_property("static_mesh").get_path_name() in meshes: hits += 1
+        res["traced_onto"] = hits
+        # ---- walked at: from 4 m out across its side, pushed at its middle for 3 s (every frame)
+        walked = None; shots = []
+        if js:
+            j = js[0]
+            f = V(math.cos(math.radians(j["yaw"])), math.sin(math.radians(j["yaw"])), 0); sd = V(-f.y, f.x, 0)
+            st = V(j["at"].x + sd.x * (j["wid"] / 2 + 400), j["at"].y + sd.y * (j["wid"] / 2 + 400), 0)
+            put(st, yaw=math.degrees(math.atan2(-sd.y, -sd.x)), z=0.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.5)
+            t0 = time.time()
+            while time.time() - t0 < 3.0:
+                G["pawn"].add_movement_input(V(-sd.x, -sd.y, 0), 1.0, False); yield
+            q = G["pawn"].get_actor_location()
+            off = abs((q.x - j["at"].x) * sd.x + (q.y - j["at"].y) * sd.y)
+            walked = {"stopped_cm_from_middle": round(off), "half_width": round(j["wid"] / 2)}
+            for i, j in enumerate(js[:2]):
+                f = V(math.cos(math.radians(j["yaw"])), math.sin(math.radians(j["yaw"])), 0); sd = V(-f.y, f.x, 0)
+                look_at19(V(j["at"].x + sd.x * 650 + f.x * 300, j["at"].y + sd.y * 650 + f.y * 300, 0), j["at"], -14.0); yield from wait(2.0)
+                shots.append(bool((yield from shot_file19(f"junk27_{i}"))))
+        res["walked"] = walked; res["shots"] = shots
+        pq = g.get_editor_property("junk_per_quarter27")
+        conds = {"off_none": res["off"].get("laid", 0) == 0,
+                 "laid": len(js) >= 4,
+                 "quarters": len(res["quarters"]) >= 3,
+                 "per_quarter": all(sum(1 for j in js if j["quarter"] == q_) <= pq for q_ in res["quarters"]),
+                 "pieces": len(res["pieces_used"]) >= 2,
+                 "clear_of_lanes": not near_lane,
+                 "clear_of_parked": not over,
+                 "clear_of_doors": not res["at_doors"],
+                 "tile_from_roads": not res["road_tile_close"],
+                 "instances": inst == len(js),
+                 "colliding": col_ok and hits >= max(1, len(js) // 2),
+                 "walked_stopped": walked is not None and walked["stopped_cm_from_middle"] >= walked["half_width"],
+                 "shots": len(shots) >= 1 and all(shots)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Junk27 1")
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("junk27", ok and "error" not in res, **res)
+
+
+def drivers27():
+    out = {"drivers": [], "folk": {}}
+    for l in G["gen"].get_drivers27():
+        q = str(l).split("|")
+        if q[0] == "driver":
+            out["drivers"].append({"car": int(q[1]), "kind": q[2], "scale": float(q[3]), "def_scale": float(q[4]), "mesh": q[5], "head": float(q[6]),
+                                   "roof": float(q[7]), "recline": float(q[8]), "bus": q[9] == "1"})
+        elif q[0] == "folk": out["folk"].setdefault(q[1], []).append(float(q[2]))
+    return out
+
+
+def step_drivers27():
+    """the list of 2026-12-11, PR 5: "the drivers are shrunk to fit their cars": rd.Drivers27 0 first (list 21's cars, its drivers' sizes
+    read), then 1 (976 cars' grown cars, RDList27e.cpp): every car's driver's head bone 8 cm or more under its kind's roof as grown (the
+    roof measured on the car's own triangles), each driver 0.92 of its own size or more and against the walking people of its own body
+    0.92 or more, larger than with the switch off; the grown cars parked in the three-tile bays (none longer than 880 cm, none on
+    another); the moving cars' lengths; pictures of two cars from beside"""
+    g = G["gen"]; res = {}; quiet(True); ok = False
+    try:
+        yield from rebuilt24({"rd.Drivers27": 0})
+        yield from paints27_wait()
+        D0 = drivers27(); d0 = [d for d in D0["drivers"] if not d["bus"]]
+        res["off"] = {"drivers": len(d0), "grown": sum(1 for d in d0 if d["kind"].endswith(".D27")),
+                      "body_mean": round(sum(d["scale"] / max(d["def_scale"], 1e-3) for d in d0) / max(len(d0), 1), 3)}
+        S = yield from rebuilt24({"rd.Drivers27": 1}); g = G["gen"]
+        yield from paints27_wait(); yield from wait(2.0)
+        D = drivers27(); ds = [d for d in D["drivers"] if not d["bus"]]
+        res["drivers"] = len(ds); res["grown"] = sum(1 for d in ds if d["kind"].endswith(".D27"))
+        for d in ds: d["body"] = d["scale"] / max(d["def_scale"], 1e-3)
+        res["body_mean"] = round(sum(d["body"] for d in ds) / max(len(ds), 1), 3); res["body_min"] = round(min((d["body"] for d in ds), default=0), 3)
+        res["heads_out"] = [{"car": d["car"], "kind": d["kind"], "head": d["head"], "roof": d["roof"]} for d in ds if d["roof"] <= 0 or d["head"] + 8.0 > d["roof"]][:8]
+        # (against the walking people of the same body)
+        vs = []
+        for d in ds:
+            fs = D["folk"].get(d["mesh"])
+            if fs: vs.append(d["scale"] / (sum(fs) / len(fs)))
+        res["vs_folk"] = {"n": len(vs), "min": round(min(vs), 3) if vs else None, "mean": round(sum(vs) / len(vs), 3) if vs else None}
+        res["reclined"] = sum(1 for d in ds if d["recline"] > 0)
+        T = traffic23(); res["longest_moving_cm"] = max((c["len"] for c in T["cars"] if not c["bus"]), default=0)
+        d19 = streets19(); pk = d19["cars"]
+        res["parked"] = len(pk); res["parked_grown"] = sum(1 for c in pk if c["piece"].endswith(".D27")); res["longest_parked_cm"] = max((c["len"] for c in pk), default=0)
+        close = 0
+        for i, a in enumerate(pk):
+            for b in pk[i + 1:]:
+                if dist2(a["at"], b["at"]) < 1000 and (any(inside27(p, b, 5) for p in corners27(a)) or any(inside27(p, a, 5) for p in corners27(b))): close += 1
+        res["parked_overlapping"] = close
+        res["lots"] = sum(1 for c in pk if c["lot"])
+        # ---- pictures of two moving cars held still
+        shots = []
+        hold27(True); yield from rwait(0.5)
+        bodies = [b for b in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar") if b.get_editor_property("static_mesh") and "Car_6" not in b.get_editor_property("static_mesh").get_name()]
+        her = G["pawn"].get_actor_location()
+        for i, b in enumerate(sorted(bodies, key=lambda b_: dist2(b_.get_world_location(), her))[:2]):
+            par = b.get_attach_parent(); at = par.get_world_location(); fw = par.get_forward_vector(); sd = V(-fw.y, fw.x, 0)
+            look_at19(V(at.x - sd.x * 480 + fw.x * 120, at.y - sd.y * 480 + fw.y * 120, 0), at, -6.0); yield from rwait(1.5)
+            shots.append(bool((yield from shot_file19(f"drivers27_{i}"))))
+        hold27(False)
+        res["shots"] = shots
+        conds = {"off_list21": res["off"]["grown"] == 0 and res["off"]["drivers"] > 0,
+                 "drivers": len(ds) >= 10,
+                 "grown": res["grown"] >= 0.9 * len(ds),
+                 "heads_in": not res["heads_out"],
+                 "body_092": res["body_min"] >= 0.915,
+                 "bigger_than_before": res["body_mean"] > res["off"]["body_mean"],
+                 "vs_folk": res["vs_folk"]["n"] > 0 and res["vs_folk"]["min"] >= 0.915,
+                 "moving_fit_bays": res["longest_moving_cm"] <= 880,
+                 "parked_grown": res["parked_grown"] > 0 and res["longest_parked_cm"] <= 880,
+                 "parked_apart": close == 0,
+                 "shots": len(shots) == 2 and all(shots)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: hold27(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Drivers27 1")
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("drivers27", ok and "error" not in res, **res)
+
+
+STEPS.update({"cars27": step_cars27, "junk27": step_junk27, "drivers27": step_drivers27})
+
+# ================================================================================================ the list of 2026-12-11 (docs/improvements27.txt), PR 3: the clock in the tower level
+def step_clock27():
+    """the list of 2026-12-11, PR 3 (rd.DungeonClock27): "the time of day under the minimap in a dungeon level such as Heaven's towers".
+    Into a tower of Heaven by its door (tower24_in, at 11:00): with the switch at 0 (the old rule) the game instance's hour stands still
+    over 20 s of play in the tower level and nothing is written under its minimap; at 1 the line under the tactical minimap
+    (GetClockDrawn27) is "day N · HH:MM" of the game instance's hour, which starts at the tower's own hour (TowerViewHour24, the street's
+    when she went in) and runs 60 s of the town's day in 60 s of play (within 3 %); then out by the lobby's doors to the street, whose
+    hour (read in its first ticks) is the tower's last plus the street's own seconds since (within 0.05 h). A picture of the minimap.
+    It ends in Brokenspire (Heaven): run it after the other tower steps, or with them last"""
+    import re
+    res = {}; quiet(True)
+    try:
+        # (in the tower already (another tower step before it): out to the street first, so it goes in at a known hour)
+        if "heaven_tower" in G["w"].get_path_name():
+            d0 = tower24(); ex0 = d0["exit"]
+            put(V(ex0.x, ex0.y + 140, 0), yaw=-90.0, z=0); yield from wait(1.0)
+            yield from travel("brokenspire", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location()))
+            res["went_out_first"] = G["w"].get_path_name().split(".")[-1]
+        door = yield from tower24_in()
+        res["level"] = G["w"].get_path_name().split(".")[-1]
+        if res["level"] != "heaven_tower": raise RuntimeError("not in the tower level")
+        g = G["gen"]; c = cb(); gi = G["gi"]
+        day_len = float(g.get_editor_property("day_length_seconds"))
+        speed = float(unreal.SystemLibrary.get_console_variable_float_value("rd.TimeSpeed"))
+        rate = speed * 24.0 / day_len
+        res["day_length"] = day_len; res["time_speed"] = speed; res["view_hour"] = round(float(gi.get_editor_property("tower_view_hour24")), 4)
+        def read():
+            return {"hour": round(float(gi.get_editor_property("town_hour")), 4), "day": int(gi.get_editor_property("town_day")),
+                    "gen_hour": round(float(G["gen"].get_town_hour()), 4), "drawn": str(cb().get_clock_drawn27()), "clock": str(cb().get_dungeon_clock27())}
+        def total(r): return r["day"] * 24.0 + r["hour"]
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.DungeonClock27 0"); yield from wait(0.5)
+        t0 = now(); a = read(); yield from wait(20.0); b = read()
+        res["old"] = {"a": a, "b": b, "game_s": round(now() - t0, 2)}
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.DungeonClock27 1"); yield from wait(1.0)
+        t0 = now(); a = read(); yield from wait(60.0); b = read(); el = now() - t0
+        shot("clock27_tower", "1280x720"); yield from rwait(1.2)
+        res["new"] = {"a": a, "b": b, "game_s": round(el, 2), "ran_h": round(total(b) - total(a), 4), "want_h": round(el * rate, 4)}
+        def parsed(r):
+            m_ = re.match(r"^day (\d+) · (\d\d):(\d\d)$", r["drawn"])
+            if not m_: return None
+            return {"day": int(m_.group(1)), "min": int(m_.group(2)) * 60 + int(m_.group(3)), "want_min": int(math.floor(r["hour"] * 60.0)), "want_day": r["day"]}
+        res["parsed"] = [parsed(a), parsed(b)]
+        # ---- out to the street: its hour follows the tower's
+        d = tower24(); ex = d["exit"]
+        put(V(ex.x, ex.y + 140, 0), yaw=-90.0, z=0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(1.0)
+        last = read()
+        G["travel_until"] = time.time() + 60
+        G["gen"].interact_nearest(G["pawn"].get_actor_location())
+        street = None; t1 = time.time()
+        while time.time() - t1 < 40:
+            yield
+            w = UES.get_game_world()
+            if w is not None and "brokenspire" in w.get_path_name():
+                refresh()
+                if G.get("gen"):
+                    street = {"hour": round(float(G["gi"].get_editor_property("town_hour")), 4), "day": int(G["gi"].get_editor_property("town_day")),
+                              "gen_hour": round(float(G["gen"].get_town_hour()), 4), "town_s": round(now(), 2)}
+                    break
+        refresh(); yield from wait(2.0)
+        res["street"] = {"last_in_tower": last, "first_read": street}
+        if street:
+            res["street"]["off_h"] = round(total(street) - (total(last) + street["town_s"] * rate), 4)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: unreal.SystemLibrary.execute_console_command(G["w"], "rd.DungeonClock27 1")
+        except Exception: pass
+        try: quiet(False)
+        except Exception: pass
+    o, n, st = res.get("old", {}), res.get("new", {}), res.get("street", {})
+    oa, ob, na, nb = o.get("a", {}), o.get("b", {}), n.get("a", {}), n.get("b", {})
+    res["fault_shown"] = o.get("game_s", 0) >= 19.0 and oa.get("hour") == ob.get("hour") and oa.get("day") == ob.get("day")
+    ps = [p for p in res.get("parsed", []) if p]
+    conds = {"no_error": "error" not in res,
+             "old_stood_still": res["fault_shown"],
+             "old_hidden": oa.get("drawn") == "" and ob.get("drawn") == "",
+             # (the tower's hour is the street's at the door: TowerViewHour24 and the time since (her few seconds in before the switch))
+             "starts_at_tower_hour": res.get("view_hour", -1) >= 0 and 0.0 <= na.get("hour", -9) - res["view_hour"] <= 0.08,
+             "drawn": bool(na.get("drawn")) and bool(nb.get("drawn")) and na.get("drawn") == na.get("clock") and nb.get("drawn") == nb.get("clock"),
+             "drawn_is_the_hour": len(ps) == 2 and all(p["day"] == p["want_day"] and abs(p["min"] - p["want_min"]) <= 1 for p in ps),
+             "level_hour_same": abs(nb.get("gen_hour", -9) - nb.get("hour", 9)) < 0.01,
+             "ran_at_town_rate": n.get("want_h", 0) > 0 and abs(n.get("ran_h", 0) - n["want_h"]) <= 0.03 * n["want_h"],
+             "street_follows": st.get("first_read") is not None and abs(st.get("off_h", 9)) <= 0.05}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("clock27", not res["failed"], **res)
+
+
+STEPS.update({"clock27": step_clock27})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-11, PR 1: the light lowered
+def q27_read():
+    """the rule's state (RD/RDList27a.cpp: URDQuality27Lib.get_quality27)"""
+    p = str(unreal.RDQuality27Lib.get_quality27()).split("|")
+    k = ["mode", "active", "why", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "since", "biome", "wanted", "cover", "gap",
+         "evals", "spread", "stepping"]
+    d = dict(zip(k, p[1:]))
+    for a in ("mode", "active", "gi", "refl", "shadow", "saved_gi", "saved_refl", "saved_shadow", "changes", "wanted", "cover", "evals", "stepping"):
+        if a in d: d[a] = int(d[a])
+    for a in ("since", "gap", "spread"):
+        if a in d: d[a] = float(d[a])
+    return d
+
+
+def q27_light():
+    """the engine's own variables the three groups set (as strings), by name"""
+    p = str(unreal.RDQuality27Lib.get_engine_light27()).split("|")[1:]
+    k = ["gi_downsample", "refl_downsample", "vsm_pages", "vsm_bias_dir", "radiosity_spacing", "mesh_sdfs", "hit_lighting", "fog_grid", "ssr", "vsm_rays_local"]
+    return dict(zip(k, p))
+
+
+def q27_changes():
+    out = []
+    for l in unreal.RDQuality27Lib.get_quality27_changes():
+        p = str(l).split("|")
+        if len(p) < 15: continue
+        out.append({"n": int(p[1]), "t": float(p[2]), "dir": p[3], "why": p[4], "from": p[5], "to": p[6], "set_ms": float(p[7]), "cover": int(p[8]),
+                    "before_max": float(p[9]), "before_mean": float(p[10]), "after_max": float(p[11]), "after_mean": float(p[12]), "after_n": int(p[13]), "done": int(p[14]),
+                    "step": int(p[15]) if len(p) > 15 else 0})
+    return out
+
+
+def q27_off(rc, sec=30.0):
+    """rd.Quality27 0: put back at the rule's first evaluation after it (a29c/a29d: the editor's frames took 1 to 4.6 s in the volcanoes,
+    and a 3 s wait read the rule before it had run once); the evaluations it took and the seconds"""
+    e0 = q27_read().get("evals", 0)
+    q27_cvar("rd.Quality27", 0)
+    d, rc["back_after_s"] = yield from q27_until(q27_epic, sec)
+    rc["back_after_evals"] = d.get("evals", 0) - e0
+    return d
+
+
+def q27_hitches(ch):
+    """each change taken whole (with the groups spread over frames, rd.QualitySpread27: its first group and the steps after it): the longest
+    frame in the 3 s after any of its groups, less the mean frame of the 2 s before its first (the editor's own slowness); judged only where
+    no frame of the 2 s before it took over 500 ms (round b27: the editor's frames took 3.4 s and 10.3 s before a change, and a 1 s limit
+    read over them judges the editor, not the change: NOT JUDGED); each group's call time (set_ms) kept"""
+    seqs = []
+    for c in ch:
+        if c.get("step") and seqs and seqs[-1]["dir"] == c["dir"]: seqs[-1]["parts"].append(c)
+        else: seqs.append({"dir": c["dir"], "parts": [c]})
+    out = []
+    for s in seqs:
+        f = s["parts"][0]; am = max(p["after_max"] for p in s["parts"])
+        judged = f["before_mean"] > 0 and f["before_max"] <= 500.0
+        out.append({"n": f["n"], "ns": [p["n"] for p in s["parts"]], "dir": s["dir"], "why": [p["why"] for p in s["parts"]],
+                    "set_ms": [p["set_ms"] for p in s["parts"]], "cover": f["cover"], "before_max": f["before_max"], "before_mean": f["before_mean"],
+                    "after_max": am, "excess_ms": round(am - f["before_mean"], 1) if f["before_mean"] > 0 else None, "judged": judged,
+                    "note": None if judged else "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"})
+    return out
+
+
+def q27_hitch_sum(ch, hs):
+    """the hitches summed up: every measure kept, the judged ones apart, each group's own call times"""
+    ex = [h["excess_ms"] for h in hs if h["excess_ms"] is not None]
+    jd = [h for h in hs if h["judged"] and h["excess_ms"] is not None]
+    by = {}
+    for c in ch:
+        gr = c["why"].rsplit("[", 1)[-1].rstrip("]") if "[" in c["why"] else "?"
+        by.setdefault(gr, []).append(round(c["set_ms"], 2))
+    out = {"worst_after_ms": max([c["after_max"] for c in ch] or [0.0]), "worst_before_ms": max([c["before_max"] for c in ch] or [0.0]),
+           "worst_set_ms": max([c["set_ms"] for c in ch] or [0.0]), "worst_excess_ms": max(ex or [0.0]),
+           "judged": len(jd), "not_judged": len(hs) - len(jd), "worst_judged_excess_ms": max([h["excess_ms"] for h in jd] or [0.0]),
+           "set_ms_by_groups": by}
+    if not jd:
+        out["note"] = ("NOT JUDGED: editor stalls (every change had a frame over 500 ms in the 2 s before it); the real hitch is the Shipping "
+                       "package's (perf_mistward.ps1: the q27change lines)")
+    return out
+
+
+def q27_until(cond, sec):
+    """until cond(state) or sec real seconds; the state and the seconds waited"""
+    t0 = time.time(); d = q27_read()
+    while time.time() - t0 < sec and not cond(d):
+        yield from rwait(0.25); d = q27_read()
+    return d, round(time.time() - t0, 2)
+
+
+def q27_cvar(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def q27_lowered(d): return d.get("active") == 1 and d.get("gi") == 2 and d.get("refl") == 2 and d.get("shadow") == 2
+def q27_epic(d): return d.get("active") == 0 and d.get("gi") == 3 and d.get("refl") == 3 and d.get("shadow") == 3
+
+
+def q27_place(name, rc, stand, yaw):
+    """at a city's stand: the rule lowers the groups (read with the engine's variables, a picture), the switch at 0 puts them back at once
+    (read, the same picture), at 1 again they are lowered again (within the gap)"""
+    put(stand, yaw=yaw); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw))
+    rc["cover_waited"] = yield from cover26_wait(60.0)
+    rc["in_walls"] = G["gen"].is_in_town_walls(G["pawn"].get_actor_location())
+    d, rc["lowered_after_s"] = yield from q27_until(q27_lowered, 30.0)
+    rc["on"] = d; rc["light_on"] = q27_light()
+    yield from rwait(2.0)          # (Lumen's caches settle after the change)
+    rc["shot_on"] = (yield from shot_file19(f"quality27_{name}_on")) is not None
+    d = yield from q27_off(rc)
+    rc["off"] = d; rc["light_off"] = q27_light()
+    yield from rwait(2.0)
+    rc["shot_off"] = (yield from shot_file19(f"quality27_{name}_off")) is not None
+    q27_cvar("rd.Quality27", 1)
+    d, rc["again_after_s"] = yield from q27_until(q27_lowered, 30.0)
+    rc["again"] = d
+
+
+def q27_portcullis_up():
+    """Brokenspire's portcullis raised by its lever (step_gate's way): a29c's walk out stopped at the gate, 0.9 m from its line"""
+    if section().is_portcullis_up(): return True
+    lv = [str(x).split("|") for x in section().get_town_improve_lines() if str(x).startswith("lever|")]
+    if not lv: return False
+    lp = V(float(lv[0][2]), float(lv[0][3]), 0); sq = place("square")
+    d = V(sq.x - lp.x, sq.y - lp.y, 0); n = math.hypot(d.x, d.y) or 1.0
+    put(V(lp.x + d.x / n * 100.0, lp.y + d.y / n * 100.0, 0)); yield from wait(0.3)
+    G["gen"].interact_nearest(G["pawn"].get_actor_location())
+    t0 = time.time()
+    while time.time() - t0 < 25.0 and not section().is_portcullis_up(): yield from rwait(0.5)
+    yield from rwait(3.0)          # (its rise played out)
+    return section().is_portcullis_up()
+
+
+def step_quality27():
+    """the list of 2026-12-11, PR 1: "lower lumen and shadows from epic to high in the cities" (RD/RDList27a.cpp, rd.Quality27): every group
+    at Epic first (sg.* set if the editor's were lower); in Brokenspire's square and in Heaven's the rule lowers Global Illumination,
+    Reflections and Shadows to High (within its gap) and only those, the engine's own Lumen and shadow variables follow (the screen probes'
+    and reflections' downsampling up, the virtual shadow maps' pages down), rd.Quality27 0 puts them back at once, 1 lowers them again; a
+    picture of each square both ways (judged by eye: what Lumen at High loses); she walks out of Brokenspire's gate 80 m and the groups are
+    put back; every change spaced by the gap unless the switch went off or the cover was up; the frames 2 s before and 3 s after each
+    change (a hitch: the longest frame after it)"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); ok = False
+    gs = unreal.SystemLibrary
+    was = {n: gs.get_console_variable_int_value(n) for n in ("sg.GlobalIlluminationQuality", "sg.ReflectionQuality", "sg.ShadowQuality", "sg.PostProcessQuality", "sg.TextureQuality")}
+    res["groups_before"] = was; forced = []
+    h_was = g.get_town_hour()
+    try:
+        q27_cvar("rd.Quality27", 0); yield from rwait(0.5)
+        for n in ("sg.GlobalIlluminationQuality", "sg.ReflectionQuality", "sg.ShadowQuality"):
+            if was[n] != 3: q27_cvar(n, 3); forced.append(n)
+        res["forced_epic"] = forced
+        unreal.RDQuality27Lib.clear_quality27_changes()
+        q27_cvar("rd.Quality27", 1)
+        others_before = {n: gs.get_console_variable_int_value(n) for n in ("sg.PostProcessQuality", "sg.TextureQuality", "sg.EffectsQuality", "sg.FoliageQuality", "sg.ViewDistanceQuality")}
+        for city in ("Brokenspire", "Heaven"):
+            rc = {}
+            st = str(g.get_wild_town_state()).split("|")
+            if not (len(st) > 3 and st[1] == city and st[2] == "0" and st[3] == "1"):
+                yield from to_town(city)
+            refresh(); g = G["gen"]; quiet(True)
+            g.set_town_hour(12.0)
+            sq = place("square")
+            gate = place("gate")
+            d = V(gate.x - sq.x, gate.y - sq.y, 0) if gate else V(1, 0, 0)
+            yaw = math.degrees(math.atan2(d.y, d.x))
+            yield from q27_place(city, rc, V(sq.x, sq.y, sq.z), yaw)
+            rc["others_after"] = {n: gs.get_console_variable_int_value(n) for n in others_before}
+            if city == "Brokenspire" and gate:
+                # (walked out of the gate: 6 m inside it, then 80 m out along the square's way to it)
+                n_ = math.hypot(d.x, d.y) or 1.0; u = V(d.x / n_, d.y / n_, 0)
+                rc["portcullis_up"] = yield from q27_portcullis_up()
+                put(V(gate.x - u.x * 600.0, gate.y - u.y * 600.0, gate.z), yaw=yaw)
+                yield from q27_until(q27_lowered, 30.0)
+                out = V(gate.x + u.x * 8000.0, gate.y + u.y * 8000.0, gate.z)
+                yield from walk_to(out, 60.0, 150.0)
+                at = G["pawn"].get_actor_location()
+                rc["walked_out"] = {"from_gate_m": round(dist2(at, gate) / 100.0, 1), "in_walls": g.is_in_town_walls(at),
+                                    "biome": str(g.get_wild_sample_at(at)).split("|")[2] if g.get_editor_property("wild") else "-"}
+                dd, rc["walked_out"]["back_after_s"] = yield from q27_until(q27_epic, 30.0)
+                rc["walked_out"]["state"] = dd
+                # (back in: lowered again)
+                put(V(sq.x, sq.y, sq.z), yaw=yaw)
+                dd, s_ = yield from q27_until(q27_lowered, 30.0)
+                rc["walked_in"] = {"state": dd, "after_s": s_}
+            res["cities"][city] = rc
+        yield from rwait(3.5)          # (the last change's 3 s after it)
+        ch = q27_changes(); res["changes"] = ch
+        gap = q27_read().get("gap", 5.0)
+        # (a spread change's next groups come a frame apart (rd.QualitySpread27 1): no gap before them)
+        res["gaps"] = [round(b["t"] - a["t"], 2) for a, b in zip(ch, ch[1:]) if not b["why"].startswith("rd.Quality27 0") and not b["cover"] and not b["step"]]
+        res["hitches"] = q27_hitches(ch)
+        res["hitch"] = q27_hitch_sum(ch, res["hitches"])
+        conds = {}
+        for city, rc in res["cities"].items():
+            on, off, again = rc.get("on", {}), rc.get("off", {}), rc.get("again", {})
+            lo, lf = rc.get("light_on", {}), rc.get("light_off", {})
+            def num_(x):
+                try: return float(x)
+                except Exception: return None
+            conds[f"{city}_in_walls"] = rc.get("in_walls") is True
+            conds[f"{city}_lowered"] = q27_lowered(on) and str(on.get("why", "")).startswith("city")
+            conds[f"{city}_saved_epic"] = on.get("saved_gi") == 3 and on.get("saved_refl") == 3 and on.get("saved_shadow") == 3
+            conds[f"{city}_off_back_at_once"] = q27_epic(off) and rc.get("back_after_evals", 99) <= 2
+            conds[f"{city}_on_again"] = q27_lowered(again)
+            conds[f"{city}_others_untouched"] = rc.get("others_after") == others_before
+            conds[f"{city}_lumen_gi_lower"] = (num_(lo.get("gi_downsample")) or 0) > (num_(lf.get("gi_downsample")) or 0)
+            conds[f"{city}_lumen_refl_lower"] = (num_(lo.get("refl_downsample")) or 0) > (num_(lf.get("refl_downsample")) or 0)
+            conds[f"{city}_vsm_lower"] = (num_(lo.get("vsm_pages")) or 1e9) < (num_(lf.get("vsm_pages")) or 0)
+            conds[f"{city}_shots"] = rc.get("shot_on") and rc.get("shot_off")
+        wo = res["cities"].get("Brokenspire", {}).get("walked_out")
+        conds["portcullis_up"] = res["cities"].get("Brokenspire", {}).get("portcullis_up") is True
+        conds["walked_out"] = bool(wo) and not wo["in_walls"] and wo["from_gate_m"] >= 40.0
+        conds["walked_out_put_back"] = bool(wo) and q27_epic(wo.get("state", {}))
+        conds["walked_in_lowered"] = q27_lowered(res["cities"].get("Brokenspire", {}).get("walked_in", {}).get("state", {}))
+        conds["gap_kept"] = all(x >= 0.95 * gap for x in res["gaps"])
+        conds["changes_logged"] = len(ch) >= 6 and all(c["done"] for c in ch)
+        # (by default one group a frame: every change out of the cover, the switch's off and a world's cleanup a single group, its steps marked)
+        conds["one_group_a_frame"] = any(c["step"] for c in ch) and all("+" not in c["why"] for c in ch if not c["cover"] and not c["why"].startswith(("rd.Quality27 0", "world cleanup", "exit")))
+        # (the hitch judged only where the editor's frames before the change were under 500 ms; each group's call itself under 1.5 s always)
+        # (round c27: the editor's GI call alone took 80 to 1580 ms and its frames stall by themselves for seconds; the hitch is recorded here
+        # and judged in the Shipping package (perf_mistward.ps1 -Quality27, its q27change lines), not in the editor)
+        res["hitch_editor_measures"] = {"no_long_hitch": all(h["excess_ms"] <= 1000.0 for h in res["hitches"] if h["judged"] and h["excess_ms"] is not None),
+                                        "set_ms_under_1500": all(c["set_ms"] < 1500.0 for c in ch),
+                                        "note": "NOT JUDGED in the editor: measured in the package (q27change lines)"}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.Quality27", 0)
+        yield from rwait(0.6)          # (the rule's tick puts back what it lowered before the forced groups are)
+        for n in forced: q27_cvar(n, was[n])
+        q27_cvar("rd.Quality27", 1)
+        try: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("quality27", ok and "error" not in res, **res)
+
+
+STEPS.update({"quality27": step_quality27})

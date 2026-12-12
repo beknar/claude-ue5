@@ -87,7 +87,8 @@ FTransform ARDSection::ShopFurnish21(int32 BI)
 			const float A = A0 + K * 125.f + ((A1 - A0) - (Slots - 1) * 125.f) * 0.5f;
 			const int32 Gk = Kind >= 0 ? GondolaOf17(Kind) : (Row + K) % 3;
 			const FVector Gp = Base + Across * A;
-			if (AddPiece(FName(*FString::Printf(TEXT("Heaven.Gondola21_%d"), Gk)), FTransform(FRotator(0, GyYaw, 0), Gp)))
+			extern FName RDGondolaPiece27(const ARDDungeonGenerator* G, int32 Kind, int32 Pick);          // (the list of 2026-12-11, PR 6: RDList27f.cpp)
+			if (AddPiece(RDGondolaPiece27(Generator, Gk, BI + Row * 2 + K), FTransform(FRotator(0, GyYaw, 0), Gp)))
 			{
 				++Gondolas;
 				MarkBlocked(Gp, GyYaw, FVector2D(90.f, 120.f));          // (tile paths keep off the shelves (PR #128's review))

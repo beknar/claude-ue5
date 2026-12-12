@@ -832,6 +832,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 		for (const int32 I : Br) BreakWeapon(I);
 	}
 	const float Now = GetWorld()->GetTimeSeconds();
+	TickDungeonClock27(Dt);          // (the list of 2026-12-11, PR 3: the day's hour runs below the towns too (RDList27c.cpp))
 	TickSounds(Dt, Now);
 	TickBolts(Dt);
 	TickSpells(Dt, Now);
@@ -870,6 +871,9 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 				// (the third list: the quick slots, the helmet, the block)
 				TickThirdListInput(PC);
 				TickBlocking(PC);
+				// (the list of 2026-12-11, PR 3: the right trigger held on the D-pad's chosen slot takes it off the bar; while the hold has
+				// its press, the trigger's old meaning (the old layout's attack and draw, the Martial Artist's dash) waits for its release)
+				const bool bRT27 = TickQuickRT27(PC, !Generator->bCasterControls ? 0 : Generator->bRogueControls ? 1 : 2);
 				if (Generator->bCasterControls) TickCasterInput(PC);      // (the magic levels' layout)
 				else
 				{
@@ -886,6 +890,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 						if (!bAtkKeys) bAbilityPressHeld = false;
 						bHeld24 = QuickChosenAttack24(PC, true) || bAbilityPressHeld;
 					}
+					if (bRT27) bHeld24 = true;
 					if ((bAtkKeys && !bHeld24) || (bDrawnSpell && PC->IsInputKeyDown(EKeys::E))) StartAttack();
 					else if (GetAlongsideSpell() >= 0 && ((!CanGuard2H24() && PC->IsInputKeyDown(EKeys::RightMouseButton)) || PC->IsInputKeyDown(EKeys::E) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top)
 						|| PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.5f)) StartSpell();
@@ -2270,7 +2275,8 @@ void URDCombatComponent::TickInventory(APlayerController* PC)
 				if (Pressed({ EKeys::Gamepad_FaceButton_Top }) || (bMouse && Pressed({ EKeys::RightMouseButton }))) Put(AssignSlot);
 				// (the list of 2026-12-05, PR 2: "there should be a way to remove items from the quick bar": Delete or Backspace, R3 on
 				// the pad (free in the inventory: X takes a weapon's slash off), take the chosen line off the bar)
-				if (RDQuickBar24() && Pressed({ EKeys::Delete, EKeys::BackSpace, EKeys::Gamepad_RightThumbstick }))
+				// (the list of 2026-12-11, PR 3: the right trigger too, on every hero's layout (rd.QuickRT27))
+				if (RDQuickBar24() && (Pressed({ EKeys::Delete, EKeys::BackSpace, EKeys::Gamepad_RightThumbstick }) || (RDQuickRT27() && Pressed({ EKeys::Gamepad_RightTrigger }))))
 					RemoveQuickEntry24(Wi >= 0 ? Generator->Weapons[Wi].Name : Ab);
 			}
 		}
@@ -2375,7 +2381,8 @@ void URDCombatComponent::TickCasterInput(const APlayerController* PC)
 		// (mistward6: Q or LB, her stealth)
 		if (MaxDexEnergy > 0.f && (PC->WasInputKeyJustPressed(EKeys::Q) || PC->WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder))) StartStealth();
 		// (the Martial Artist: V, the right mouse button or RT dashes forward into an attack)
-		if (Generator->DashClip && (PC->WasInputKeyJustPressed(EKeys::V) || PC->WasInputKeyJustPressed(EKeys::RightMouseButton) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger))) StartDash();
+		// (the list of 2026-12-11, PR 3: RT on a slot chosen by the D-pad is the hold's: a short one dashes as it is let go (TickQuickRT27))
+		if (Generator->DashClip && (PC->WasInputKeyJustPressed(EKeys::V) || PC->WasInputKeyJustPressed(EKeys::RightMouseButton) || (PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger) && !bQuickRtTook27))) StartDash();
 		// (an ability made ready on the quick bar (the D-pad): the attack button makes it instead of a blow)
 		// (the press that made it, still held, makes no blow until it is let go (the PR review's find))
 		const bool bAtkDown = PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder);

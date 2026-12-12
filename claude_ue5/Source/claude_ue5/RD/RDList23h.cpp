@@ -782,7 +782,8 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 					if (NSlots >= 5 && Q == NSlots / 2) continue;          // (a cross aisle half way along a long row)
 					const float V = A0 + Q * 125.f + ((A1 - A0) - (NSlots - 1) * 125.f) * 0.5f;
 					const int32 Gk = SKind >= 0 ? GondolaOf17(SKind) : (Row + Q) % 3;
-					if (PutL(FName(*FString::Printf(TEXT("Heaven.Gondola21_%d"), Gk)), U, V, 0.f)) ++Gondolas;
+					extern FName RDGondolaPiece27(const ARDDungeonGenerator* G, int32 Kind, int32 Pick);          // (the list of 2026-12-11, PR 6: RDList27f.cpp)
+					if (PutL(RDGondolaPiece27(Generator, Gk, BI + Row * 2 + Q), U, V, 0.f)) ++Gondolas;
 				}
 			}
 			// ---- the grocery's: dairy coolers along the back rooms' walls, produce along a side wall, a freezer, the deli counter
