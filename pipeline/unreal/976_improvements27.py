@@ -101,14 +101,30 @@ def paint(g, d):
             sw = [str(x) for x in MEL.get_static_switch_parameter_names(mi)]
             sc = [str(x) for x in MEL.get_scalar_parameter_names(mi)]
             vc = [str(x) for x in MEL.get_vector_parameter_names(mi)]
+            def sw_vals(m_):
+                out_ = {}
+                for n_ in sw:
+                    try: out_[n_] = bool(MEL.get_material_instance_static_switch_parameter_value(m_, n_))
+                    except Exception as e_: out_[n_] = f"? {str(e_)[:40]}"
+                return out_
+            sw_before = sw_vals(m)
             if "Use Color Mask" in sw: MEL.set_material_instance_static_switch_parameter_value(mi, "Use Color Mask", True)
             if "Color From Array" in sw: MEL.set_material_instance_static_switch_parameter_value(mi, "Color From Array", False)
             if "Color From Array" in sc: MEL.set_material_instance_scalar_parameter_value(mi, "Color From Array", 0.0)
             if "Color_Mask_Strength" in sc: MEL.set_material_instance_scalar_parameter_value(mi, "Color_Mask_Strength", 1.0)
             prm = next((q for q in prefs if q in vc), None)
+            # (round b27: the pack's body has no Color_Mask vector; its colour mask is tinted by CustomColor (cars27.json's paint_params))
+            if "Color_Mask_Strength" in sc: MEL.set_material_instance_scalar_parameter_value(mi, "Color_Mask_Strength", 1.0)
             MEL.update_material_instance(mi)
             EAL.save_loaded_asset(mi, only_if_is_dirty=False)
-            info[f"slot{i}"] = {"material": m.get_path_name().split(".")[0], "parents": parents(m), "switches": sw, "scalars": sc, "vectors": vc, "param": prm, "made": path}
+            try: tx = [str(x) for x in MEL.get_texture_parameter_names(mi)]
+            except Exception: tx = []
+            def vec(m_, n_):
+                try: c_ = MEL.get_material_instance_vector_parameter_value(m_, n_); return [round(c_.r, 3), round(c_.g, 3), round(c_.b, 3)]
+                except Exception: return None
+            info[f"slot{i}"] = {"material": m.get_path_name().split(".")[0], "parents": parents(m), "switches": sw, "scalars": sc, "vectors": vc, "textures": tx,
+                                "switches_before": sw_before, "switches_after": sw_vals(mi),
+                                "custom_color_before": vec(m, "CustomColor"), "base_color_constant": vec(m, "Base Color Constant"), "param": prm, "made": path}
             if not prm: REPORT.append(f"cars: {nm} slot {i}: none of {prefs} among its vectors {vc}: not painted"); continue
             used_param = used_param or prm
             base27[unreal.Name(f"{nm}#{i}")] = mi

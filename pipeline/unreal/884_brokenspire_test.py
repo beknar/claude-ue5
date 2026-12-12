@@ -25075,17 +25075,9 @@ def cvar_int27(name):
 
 
 def hold27(on):
-    """the town's traffic held still (the world's time dilation) while she, her controller and its camera keep real time (their own dilation
-    against it: a lagged camera would not settle on a picture's view otherwise)"""
-    d = 0.0001 if on else 1.0
-    GS.set_global_time_dilation(G["w"], d)
-    for a in (G["pawn"], G["pc"]):
-        try: a.set_editor_property("custom_time_dilation", 1.0 / d)
-        except Exception: pass
-    try:
-        cm = GS.get_player_camera_manager(G["w"], 0)
-        if cm: cm.set_editor_property("custom_time_dilation", 1.0 / d)
-    except Exception: pass
+    """the town's moving cars held where they stand (rd.TrafficHold27, RDList27e.cpp); round b27e held them by the world's time dilation
+    (0.0001, her, her controller and the camera manager at 10000) and both pictures drew the world black under the HUD"""
+    unreal.SystemLibrary.execute_console_command(G["w"], f"rd.TrafficHold27 {1 if on else 0}")
 
 
 def paints27():

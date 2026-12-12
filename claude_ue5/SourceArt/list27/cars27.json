@@ -15,7 +15,7 @@
   {"name": "brown", "rgb": [0.2, 0.11, 0.05], "weight": 2}
  ],
  "paint_kinds": ["Heaven.Car_1", "Heaven.Car_2", "Heaven.Car_3"],
- "paint_params": ["Color_Mask", "Paint Color", "PaintColor", "Body Color", "BodyColor", "Base Color", "BaseColor", "Color", "Tint"],
+ "paint_params": ["CustomColor", "Color_Mask", "Paint Color", "PaintColor", "Body Color", "BodyColor", "Base Color", "BaseColor", "Color", "Tint"],
  "drivers": {"max_scale": 1.4, "max_seat_drop_cm": 8.0, "max_recline_deg": 15.0, "hip_cm": 15.0, "min_body": 0.92, "bay_tiles": 3},
  "junk": {"max_pieces": 12, "per_quarter": 3, "per_group": 2, "longest_cm": [300, 720], "width_cm": [120, 270], "height_cm": [80, 270]}
 }
