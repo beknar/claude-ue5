@@ -20151,6 +20151,7 @@ def step_tower25_doors():
     res = {"doors": []}; conds = {}; quiet(True)
     try:
         door = yield from tower24_in(); g = G["gen"]
+        con25("rd.TowerDoors27 0")          # (the list of 2026-12-11, PR 8: the doors of list 25, opened as she comes near; towerdoors27 the new)
         sd = seed_for25(4) or seed_for25(0)          # (the Grid: many meeting rooms)
         yield from rebuild25(sd[0] if sd else 0); g = G["gen"]
         g.set_tower_doors25(-1)
@@ -20211,6 +20212,7 @@ def step_tower25_doors():
     finally:
         try: G["gen"].set_tower_doors25(-1); G["pawn"].set_actor_hidden_in_game(False)
         except Exception: pass
+        con25("rd.TowerDoors27 1")
         quiet(False)
     res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
     step_result("tower25_doors", not res["failed"], **res)
@@ -24923,3 +24925,365 @@ def step_wear26():
 
 
 STEPS.update({"wear26": step_wear26})
+
+
+# ================================================================================================ the list of 2026-12-11, PR 8 (RDList27h.cpp)
+def tower27():
+    """GetTower27: each tower door's state (hers, solid, the walkers and her F that opened it, its collision) and each tower person's (its door,
+    in its room, its visits, its capsule and where it stands, shoved, held, walking)"""
+    d = {"doors": {}, "folk": {}}
+    for l in G["gen"].get_tower27():
+        p = str(l).split("|")
+        try:
+            if p[0] == "door27":
+                d["doors"][int(p[1])] = {"her": p[2] == "1", "solid": p[3] == "1", "walkers": int(p[4]), "opens": int(p[5]), "alpha": float(p[6]), "col": p[7] == "1"}
+            elif p[0] == "folk27":
+                d["folk"][int(p[1])] = {"kind": int(p[2]), "door": int(p[3]), "in_room": p[4] == "1", "out": p[5] == "1", "visits": int(p[6]), "cap": p[7] == "1",
+                                        "cap_at": V(float(p[8]), float(p[9]), float(p[10])), "shoved": p[11] == "1", "held": float(p[12]), "walking": p[13] == "1"}
+        except (ValueError, IndexError):
+            d.setdefault("bad", []).append(str(l))
+    return d
+
+
+def shove27():
+    """GetShove27: the switch, the counts, the last shoves (who: 1 a tower person, 2 a townsperson, 3 a crowd member) and passes"""
+    d = {"last": [], "pass": []}
+    for l in G["gen"].get_shove27():
+        p = str(l).split("|")
+        try:
+            if p[0] == "shove27": d.update({"on": p[1] == "1", "delay": float(p[2]), "shoves": int(p[6]), "passes": int(p[7]), "moving": int(p[8]), "refused": int(p[9])})
+            elif p[0] == "last27": d["last"].append({"n": int(p[1]), "who": int(p[2]), "id": int(p[3]), "from": V(float(p[4]), float(p[5]), float(p[6])),
+                                                     "to": V(float(p[7]), float(p[8]), float(p[9])), "secs": float(p[10]), "tried": int(p[16])})
+            elif p[0] == "pass27": d["pass"].append({"who": int(p[1]), "id": int(p[2])})
+        except (ValueError, IndexError):
+            pass
+    return d
+
+
+def tower27_floor():
+    """in a tower of six floors or more (a seed of its designs) at 11:00, on an office floor (its reception, no datacentre; floor 1 or higher: the
+    walkers' floors) at its lift's door: (the tower, its storey, the floor or None, the lift's door, the plan)"""
+    yield from tower25_in()
+    con25("rd.TowerPeople25 1"); G["gi"].set_editor_property("tower_view_hour24", 11.0)
+    sd = None
+    for dz in (4, 3, 0, 1, 5, 2):
+        s_ = seed_for25(dz)
+        if s_ and s_[1] >= 6: sd = s_; break
+    yield from rebuild25(sd[0] if sd else 0)
+    t = tower24()["tower"]; H = t["storey"]; plan = tower_plan23(); lift = plan.get("lift")
+    floors = {}
+    for r in plan["rooms"].values(): floors.setdefault(r["floor"], []).append(r)
+    office = next((f for f, rs in sorted(floors.items()) if f >= 1 and any(r["role"] == "reception" for r in rs) and not any(r["kind"] == "datacentre" for r in rs)), None)
+    if office is not None and lift is not None:
+        put(V(lift.x, lift.y, 0), z=office * H); stop21(); yield from wait(2.5)
+    return t, H, office, lift, plan
+
+
+def cap_clear27(a, b, r=34.0, hh=60.0):
+    """a capsule swept from a to b on the visibility channel (the tower's boxes; people and door leaves are not seen by it) meets nothing"""
+    h = unreal.SystemLibrary.capsule_trace_single(G["w"], a, b, r, hh, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t_ = h.to_tuple() if h else None
+    return not (t_ and t_[0])
+
+
+def open_line27(plan, floor, z):
+    """a person's spot on the open floor (a point of a way from the lift's door, not a doorway's) with her way to it clear 2.2 m before it and
+    1.7 m past it, and 1.4 m clear on one side of it: its spot, her way, where she stands and walks to"""
+    zc = z + 100.0
+    for ri, pts in plan["routes"].items():
+        if plan["rooms"].get(ri, {}).get("floor") != floor: continue
+        for i in range(1, len(pts) - 2):
+            a, b = pts[i - 1], pts[i]
+            dx, dy = b.x - a.x, b.y - a.y; n = math.hypot(dx, dy)
+            if n < 50: continue
+            dx, dy = dx / n, dy / n
+            st = V(b.x - dx * 220, b.y - dy * 220, zc); far = V(b.x + dx * 170, b.y + dy * 170, zc); bz = V(b.x, b.y, zc)
+            if not cap_clear27(st, far): continue
+            for s in (1, -1):
+                if cap_clear27(bz, V(b.x - dy * s * 140, b.y + dx * s * 140, zc)):
+                    return {"at": V(b.x, b.y, 0), "dir": V(dx, dy, 0), "stand": V(st.x, st.y, 0), "goal": V(b.x + dx * 260, b.y + dy * 260, 0)}
+    return None
+
+
+def shove_walk27(stand, goal, z, who_at, secs=4.0):
+    """she put at stand facing goal and walking to it (her own movement) for up to secs: when she first touched the person (within 84 cm of it),
+    when she was past where it stood (70 cm beyond it along her way), how near she came to it, how far off her line it stands after and how far it
+    was moved"""
+    dx, dy = goal.x - stand.x, goal.y - stand.y; n = math.hypot(dx, dy) or 1.0; dx, dy = dx / n, dy / n
+    put(stand, yaw=math.degrees(math.atan2(dy, dx)), z=z); stop21(); yield from wait(0.6)
+    p0 = who_at(); along0 = (p0.x - stand.x) * dx + (p0.y - stand.y) * dy
+    t0 = now(); touch = None; through = None; min_d = 1e9
+    while now() - t0 < secs:
+        q = G["pawn"].get_actor_location(); p = who_at()
+        dd = dist2(q, p); min_d = min(min_d, dd)
+        if touch is None and dd < 84.0: touch = now() - t0
+        if through is None and (q.x - stand.x) * dx + (q.y - stand.y) * dy > along0 + 70.0: through = now() - t0
+        if through is not None and now() - t0 > through + 0.6: break
+        G["pawn"].add_movement_input(V(dx, dy, 0), 1.0, False); yield
+    stop21(); yield from wait(0.8)
+    p1 = who_at()
+    lat = abs((p1.x - stand.x) * dy - (p1.y - stand.y) * dx)
+    return {"touch_s": None if touch is None else round(touch, 2), "through_s": None if through is None else round(through, 2),
+            "through_after_touch_s": None if (touch is None or through is None) else round(through - touch, 2),
+            "min_cm": round(min_d), "off_line_cm": round(lat), "moved_cm": round(dist2(p0, p1)), "start_off_line_cm": round(abs((p0.x - stand.x) * dy - (p0.y - stand.y) * dx))}
+
+
+def step_towerfolk27():
+    """the list of 2026-12-11, PR 8: "the tower's people ... solid". In a tower of six floors or more, on an office floor at 11:00: with
+    rd.TowerFolk27 0 (as before) none has a capsule and she walks through a walker held on the open floor (rd.Shove27 0); with it on every person
+    has one, standing where it stands (its middle 92 cm over its feet, within 5 cm), she walking into the held walker never comes within 55 cm
+    of it; standing on the open floor 25 s while the others walk no walker came within 58 cm of her (they step round her,
+    or give up the way), they moved, and their walks went into a room through its door and out again (their visits). Ends in the tower level"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        t, H, office, lift, plan = yield from tower27_floor(); g = G["gen"]
+        res["floor"] = office
+        if office is None: raise RuntimeError("no office floor")
+        z = office * H
+        line = open_line27(plan, office, z)
+        res["line"] = None if not line else {"at": [round(line["at"].x), round(line["at"].y)], "dir": [round(line["dir"].x, 2), round(line["dir"].y, 2)]}
+        if not line: raise RuntimeError("no open line on the floor")
+        side_yaw = math.degrees(math.atan2(line["dir"].x, -line["dir"].y))
+        def walker():
+            return next((i for i, f in tower27()["folk"].items() if f["kind"] == 3), None)
+        # ---- as before: no capsules, she walks through a person
+        con25("rd.Shove27 0"); con25("rd.TowerFolk27 0"); yield from wait(1.5)
+        d0 = tower27()
+        res["old"] = {"folk": len(d0["folk"]), "with_cap": sum(1 for f in d0["folk"].values() if f["cap"])}
+        w = walker()
+        if w is not None:
+            g.hold_tower_folk27(w, line["at"], side_yaw); yield from wait(0.3)
+            f25 = lambda: next((x["at"] for x in tower25()["folk"] if x["i"] == w), V(0, 0, 0))
+            res["old"]["walk"] = yield from shove_walk27(line["stand"], line["goal"], z, f25, 3.0)
+        conds["old_no_capsules"] = res["old"]["folk"] > 0 and res["old"]["with_cap"] == 0
+        conds["old_walks_through"] = bool(res["old"].get("walk")) and res["old"]["walk"]["through_s"] is not None and res["old"]["walk"]["min_cm"] < 40
+        # ---- solid
+        con25("rd.TowerFolk27 1"); put(V(lift.x, lift.y, 0), z=z); stop21(); yield from wait(2.0)
+        d1 = tower27(); f25s = {x["i"]: x for x in tower25()["folk"]}
+        off = [i for i, f in d1["folk"].items() if i in f25s and (dist2(f["cap_at"], f25s[i]["at"]) > 5 or abs(f["cap_at"].z - f25s[i]["at"].z - 92) > 5)]
+        res["new"] = {"folk": len(d1["folk"]), "with_cap": sum(1 for f in d1["folk"].values() if f["cap"]), "cap_off": off[:8]}
+        conds["every_person_a_capsule"] = res["new"]["folk"] > 0 and res["new"]["with_cap"] == res["new"]["folk"]
+        conds["capsules_where_they_stand"] = not off
+        w = walker()
+        if w is not None:
+            g.hold_tower_folk27(w, line["at"], side_yaw); yield from wait(0.3)
+            fc = lambda: tower27()["folk"][w]["cap_at"]
+            res["new"]["walk"] = yield from shove_walk27(line["stand"], line["goal"], z, fc, 3.0)
+            g.hold_tower_folk27(w, V(lift.x, lift.y, 0), 0.0)          # (out of the way of the walk below, then free again)
+            put(V(lift.x, lift.y, 0), z=z); stop21()
+        wk = res["new"].get("walk") or {}
+        conds["solid_to_her"] = bool(wk) and wk["min_cm"] >= 55          # (never inside it; sliding round a round capsule is allowed)
+        # ---- she stands; the walkers walk round her
+        con25("rd.Shove27 1")
+        con25("rd.TowerFolk27 0"); yield from wait(0.5); con25("rd.TowerFolk27 1"); yield from wait(1.0)          # (laid again: every walker walks)
+        put(line["at"], yaw=side_yaw, z=z); stop21(); yield from wait(0.5)
+        her = G["pawn"].get_actor_location()
+        start = {i: f["cap_at"] for i, f in tower27()["folk"].items() if f["kind"] == 3}
+        near = 1e9; t0 = now(); moved = set(); visits = 0; held_max = 0.0; door_walks = set()
+        while now() - t0 < 25.0:
+            stop21()
+            for i, f in tower27()["folk"].items():
+                if f["kind"] != 3: continue
+                near = min(near, dist2(f["cap_at"], her)); held_max = max(held_max, f["held"])
+                if i in start and dist2(f["cap_at"], start[i]) >= 150: moved.add(i)
+                if f["door"] >= 0: door_walks.add(i)
+            yield from wait(0.1)
+        dF = tower27()
+        visits = sum(f["visits"] for f in dF["folk"].values())
+        res["round"] = {"walkers": len(start), "nearest_cm": round(near), "moved": len(moved), "visits": visits, "door_walks": len(door_walks), "held_max_s": round(held_max, 2),
+                        "doors_opened_by_walkers": sum(x["walkers"] for x in dF["doors"].values())}
+        conds["never_through_her"] = near >= 58
+        conds["walkers_walk"] = len(moved) >= 2
+        conds["rooms_visited"] = visits >= 1 and res["round"]["doors_opened_by_walkers"] >= 1
+        G["pawn"].set_actor_hidden_in_game(True); shot("towerfolk27", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.Shove27 1"); con25("rd.TowerFolk27 1")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("towerfolk27", not res["failed"], **res)
+
+
+def step_towerdoors27():
+    """the list of 2026-12-11, PR 8: "the tower's doors open only when someone goes through or she presses F". On an office floor at 11:00, a
+    room's door 5 m or more from the lift's door: with rd.TowerDoors27 0 (list 25's) it opens as she stands 1.4 m before it (the fault seen); with
+    it on it stays shut there (its leaf colliding) and she walking at it stays outside it; F opens it (said "door opened"), its leaf no longer
+    colliding, and she walks in; once she has gone from it, it begins to shut 2.6 to 3.8 s later and collides again; F at it opened and F again
+    shuts it; a walker sent through it (her at the lift) opens it, goes in and it shuts behind it. Ends in the tower level"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        t, H, office, lift, plan = yield from tower27_floor(); g = G["gen"]
+        if office is None: raise RuntimeError("no office floor")
+        z = office * H
+        ds = [x for x in tower25()["doors"] if x["floor"] == office and dist2(x["mid"], lift) >= 500]
+        ds.sort(key=lambda x: (x["kind"] != "office", x["glass"], -dist2(x["mid"], lift)))
+        if not ds: raise RuntimeError("no door 5 m from the lift")
+        x = ds[0]; i = x["i"]; mid = x["mid"]; inn = x["in"]; out = V(-inn.x, -inn.y, 0)
+        res["door"] = {"i": i, "kind": x["kind"], "glass": x["glass"], "mid": [round(mid.x), round(mid.y)]}
+        stand = V(mid.x + out.x * 140, mid.y + out.y * 140, 0); inner = V(mid.x + inn.x * 75, mid.y + inn.y * 75, 0)
+        face = math.degrees(math.atan2(inn.y, inn.x))
+        def door(): return tower27()["doors"][i]
+        def away():
+            put(V(lift.x, lift.y, 0), z=z); stop21()
+        # ---- as before: open as she comes near
+        con25("rd.TowerDoors27 0"); away(); yield from wait(3.0)
+        put(stand, yaw=face, z=z); stop21(); yield from wait(2.0)
+        res["old_near"] = door()
+        conds["old_opens_near"] = res["old_near"]["alpha"] > 0.99
+        away(); yield from wait(3.5)
+        # ---- near it, no F: shut and solid; she is held outside it
+        con25("rd.TowerDoors27 1"); yield from wait(1.0)
+        put(stand, yaw=face, z=z); stop21(); yield from wait(2.0)
+        res["near"] = door()
+        conds["stays_shut_near"] = res["near"]["alpha"] < 0.01 and res["near"]["col"]
+        yield from walk20(inner, 2.5, 30.0); stop21()
+        q = G["pawn"].get_actor_location(); res["held_outside_cm"] = round((q.x - mid.x) * inn.x + (q.y - mid.y) * inn.y)
+        conds["leaf_blocks_her"] = res["held_outside_cm"] <= -15 and door()["alpha"] < 0.01
+        G["pawn"].set_actor_hidden_in_game(True); shot("towerdoors27_shut", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        # ---- F opens it; she walks in; it shuts by itself 3 s after she has gone
+        put(stand, yaw=face, z=z); stop21(); yield from wait(0.5)
+        res["f_said"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.5)
+        res["f_open"] = door()
+        conds["f_opens"] = res["f_said"] == "door opened" and res["f_open"]["alpha"] > 0.99 and not res["f_open"]["col"]
+        best, zz = yield from walk20(inner, 4.0, 45.0); stop21()
+        res["walked_in_cm"] = best
+        conds["walks_in"] = best < 60
+        away(); t0 = now(); shut_at = None
+        while now() - t0 < 8.0:
+            if door()["alpha"] < 0.99: shut_at = now() - t0; break
+            yield
+        yield from wait(2.5)
+        res["shut_after_s"] = None if shut_at is None else round(shut_at, 2); res["shut"] = door()
+        conds["shuts_3s_after_her"] = shut_at is not None and 2.6 <= shut_at <= 3.8 and res["shut"]["alpha"] < 0.01 and res["shut"]["col"]
+        # ---- F again shuts the door she opened
+        put(stand, yaw=face, z=z); stop21(); yield from wait(0.5)
+        s1 = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.5)
+        s2 = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(1.5)
+        res["f_twice"] = [s1, s2, door()["alpha"]]
+        conds["f_shuts"] = s1 == "door opened" and s2 == "door shut" and door()["alpha"] < 0.01
+        # ---- a walker sent through it
+        away(); yield from wait(1.0)
+        w0 = door()["walkers"]
+        wi = g.send_tower_folk_through_door27(i, True)
+        res["walker"] = {"i": wi}
+        if wi >= 0:
+            t0 = now(); max_alpha = 0.0; in_at = None; shut_behind = False; out_again = False
+            while now() - t0 < 20.0:
+                dd = tower27(); f = dd["folk"].get(wi, {}); a = dd["doors"][i]["alpha"]
+                if in_at is None:
+                    max_alpha = max(max_alpha, a)
+                    if f.get("in_room"): in_at = now() - t0
+                elif f.get("in_room") and not f.get("out") and a < 0.01 and dd["doors"][i]["col"]: shut_behind = True
+                if shut_behind and dd["doors"][i]["walkers"] >= w0 + 2: out_again = True; break
+                yield from wait(0.1)
+            res["walker"].update({"max_alpha_going_in": round(max_alpha, 2), "in_s": None if in_at is None else round(in_at, 1), "shut_behind": shut_behind,
+                                  "opened_times": door()["walkers"] - w0, "out_again": out_again})
+        wk = res["walker"]
+        conds["walker_opens_it"] = wk.get("max_alpha_going_in", 0) > 0.99 and wk.get("in_s") is not None
+        conds["shuts_behind_walker"] = bool(wk.get("shut_behind"))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.TowerDoors27 1")
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("towerdoors27", not res["failed"], **res)
+
+
+def step_shove27():
+    """the list of 2026-12-11, PR 8: "people ... shoved out of her way". Brokenspire at noon, built Immersive (rd.React24 0: no step aside of
+    their own): a townsperson put in a house's doorway (PlaceFolkInDoor27, its door opened) and she walking from the street through the doorway;
+    then in a tower, on an office floor, a walker held on the open floor and she walking at it. Each first with rd.Shove27 0 (in the doorway she is held,
+    not through in 3 s; on the open floor she never comes within 55 cm of it and it is not moved), then with it on: the person moved (a shove, not a pass through) to 50 cm or more off her line, she past where it stood within
+    2 s of touching it. Ends in the tower level"""
+    res = {}; conds = {}; quiet(True)
+    g = G["gen"]; h_was = None
+    cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
+    try:
+        # ---- the townsperson in a doorway
+        if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        refresh(); g = G["gen"]
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        h_was = g.get_town_hour()
+        set_structures17(0); g.rebuild_town(G["gi"].get_editor_property("town_seed")); yield from rwait(2.5); refresh(); g = G["gen"]
+        g.set_town_hour(12.0); con25("rd.React24 0")
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from wait(1.5)
+        near = V(sq.x + 2500.0, sq.y, 0)
+        def in_door():
+            r = str(g.place_folk_in_door27(near)).split("|")
+            if r[0] != "ok": return None
+            return {"i": int(r[1]), "mid": V(float(r[2]), float(r[3]), float(r[4])), "in": V(float(r[5]), float(r[6]), 0), "bld": int(r[7]), "door": int(r[8])}
+        town = {}
+        for tag, v in (("old", 0), ("new", 1)):
+            con25(f"rd.Shove27 {v}")
+            p = in_door()
+            if not p: town["none"] = True; break
+            yield from wait(0.5)
+            s0 = shove27()
+            stand = V(p["mid"].x - p["in"].x * 230, p["mid"].y - p["in"].y * 230, 0); goal = V(p["mid"].x + p["in"].x * 200, p["mid"].y + p["in"].y * 200, 0)
+            tf = g.get_townsfolk(p["i"])
+            w_ = yield from shove_walk27(stand, goal, p["mid"].z, lambda: tf.get_actor_location(), 3.0 if v == 0 else 4.0)
+            s1 = shove27()
+            w_.update({"person": p["i"], "bld": p["bld"], "shoves": s1.get("shoves", 0) - s0.get("shoves", 0), "passes": s1.get("passes", 0) - s0.get("passes", 0),
+                       "last": [{"who": x["who"], "secs": x["secs"], "tried": x["tried"]} for x in s1["last"][-2:]]})
+            town[tag] = w_
+            if v == 1:
+                G["pawn"].set_actor_hidden_in_game(True); shot("shove27_door", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        res["town"] = town
+        o, n = town.get("old", {}), town.get("new", {})
+        conds["door_old_held"] = bool(o) and o["through_s"] is None
+        conds["door_shoved"] = bool(n) and n["shoves"] >= 1 and n["passes"] == 0 and n["off_line_cm"] >= 50
+        conds["door_through_in_2s"] = bool(n) and n["through_after_touch_s"] is not None and n["through_after_touch_s"] <= 2.0
+        con25("rd.React24 1")
+        # ---- a tower person on the open floor
+        t, H, office, lift, plan = yield from tower27_floor(); g = G["gen"]
+        if office is None: raise RuntimeError("no office floor")
+        z = office * H
+        line = open_line27(plan, office, z)
+        if not line: raise RuntimeError("no open line on the floor")
+        side_yaw = math.degrees(math.atan2(line["dir"].x, -line["dir"].y))
+        tw = {}
+        for tag, v in (("old", 0), ("new", 1)):
+            con25(f"rd.Shove27 {v}")
+            w = next((i for i, f in tower27()["folk"].items() if f["kind"] == 3), None)
+            if w is None: tw["none"] = True; break
+            g.hold_tower_folk27(w, line["at"], side_yaw); yield from wait(0.3)
+            s0 = shove27()
+            w_ = yield from shove_walk27(line["stand"], line["goal"], z, lambda: tower27()["folk"][w]["cap_at"], 3.0 if v == 0 else 4.0)
+            s1 = shove27()
+            w_.update({"person": w, "shoves": s1.get("shoves", 0) - s0.get("shoves", 0), "passes": s1.get("passes", 0) - s0.get("passes", 0),
+                       "last": [{"who": x["who"], "secs": x["secs"], "tried": x["tried"]} for x in s1["last"][-2:]]})
+            tw[tag] = w_
+            if v == 1:
+                G["pawn"].set_actor_hidden_in_game(True); shot("shove27_tower", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            put(V(lift.x, lift.y, 0), z=z); stop21(); yield from wait(0.5)
+        res["tower"] = tw
+        o, n = tw.get("old", {}), tw.get("new", {})
+        conds["tower_old_solid"] = bool(o) and o["min_cm"] >= 55 and o["moved_cm"] < 20          # (on the open floor she may slide round it; never into it)
+        conds["tower_shoved"] = bool(n) and n["shoves"] >= 1 and n["passes"] == 0 and n["off_line_cm"] >= 50
+        conds["tower_through_in_2s"] = bool(n) and n["through_after_touch_s"] is not None and n["through_after_touch_s"] <= 2.0
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.Shove27 1"); con25("rd.React24 1"); set_structures17(cv0)
+        try:
+            if h_was is not None and "heaven_tower" not in G["w"].get_path_name(): G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("shove27", not res["failed"], **res)
+
+
+STEPS.update({"towerfolk27": step_towerfolk27, "towerdoors27": step_towerdoors27, "shove27": step_shove27})
