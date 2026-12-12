@@ -1627,6 +1627,38 @@ public:
 	void HotelLines25(TArray<FString>& Out) const;
 	/** "hotel25|...", "housing25|...", "hway25|...", "kiosk25|...", "stop25|..." */
 	TArray<FString> Lines25g;
+	// ---- the list of 2026-12-11, PR 5 (RDList27e.cpp): Heaven's cars painted, junked vehicles, drivers to scale
+	/** the bays planned for the grown cars (rd.Drivers27 when the streets were planned): three-tile lay-bys, a lot's bays along the street */
+	bool bBays27 = false;
+	bool Drivers27() const;
+	int32 LayBy27() const { return bBays27 ? 3 : 2; }
+	/** the longest car a bay takes (cm) */
+	float BayCap27() const;
+	/** car kind K's piece: its grown one ("Heaven.Car_<K>.D27") with the grown bays, else the kind's own */
+	FName CarKind27(int32 K) const;
+	/** a bay of the grown plan: where it is, its axis (along the street), out across the pavement, its heading (its lane's), length and
+	 *  longest car, lot or lay-by, a car parked in it, its hash (19's), its run and lane's direction */
+	struct FParkBay27 { FVector At = FVector::ZeroVector, Av = FVector::ForwardVector, Out = FVector::RightVector; float Yaw = 0.f, Len = 0.f, Cap = 0.f; bool bLot = false, bTaken = false; uint32 Hash = 0; int32 Run = -1, Dir = 1; };
+	void ParkBays27(TArray<FParkBay27>& Out) const;
+	/** a parked car laid (painted by its hash with rd.CarPaint27, in components of their own); its colour, -1 unpainted */
+	int32 ParkCar27(FName Piece, const FVector& At, float Yaw, uint32 Hash);
+	/** a moving car's body painted by its hash; its colour, -1 unpainted (Force >= 0: that colour) */
+	int32 PaintCar27(class UStaticMeshComponent* Body, FName Piece, uint32 Hash, int32 Force = -1);
+	/** the palette's colour for a hash, -1 none */
+	int32 PickColour27(uint32 Hash) const;
+	/** a seated driver leant back about the hip by its kind's recline */
+	void Recline27(class USkeletalMeshComponent* Sk, FName Piece) const;
+	/** the junked vehicles laid in the back lots, yards and road ends (rd.Junk27; after the streets are built) */
+	void LayJunk27();
+	/** the traffic held where it stands (rd.TrafficHold27 1: the tests' pictures; the world's time dilation drew them black) */
+	bool TrafficHeld27() const;
+	TArray<FString> Junk27Lines;
+	/** every parked car: "<piece>|<colour>|<x>|<y>"; every moving car's piece and colour by its index in Cars23 */
+	TArray<FString> Parked27;
+	TMap<int32, FName> CarPiece27; TMap<int32, int32> CarColour27;
+	/** the paints made, by "<kind>#<slot>#<colour>" */
+	TMap<FString, TWeakObjectPtr<class UMaterialInstanceDynamic>> Paints27;
+	class UMaterialInterface* Paint27(FName Kind, int32 Slot, int32 Colour);
 private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();

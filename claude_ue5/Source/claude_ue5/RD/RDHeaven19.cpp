@@ -246,6 +246,7 @@ void ARDSection::HeavenStreets19Plan()
 	// the kerb (two tiles from a crossing's end): free stretches of three tiles or more whose next row is free too are lots, nose in;
 	// the rest lay-bys of two tiles along the street. Asphalt under them. No random draws: the plan's streams stay as they were)
 	ParkTiles19.Reset(); Parks19.Reset();
+	bBays27 = Drivers27();          // (the list of 2026-12-11, PR 5: the grown cars' bays, decided once with the plan)
 	if (!Generator->Piece(TEXT("Heaven.Mark"))) return;
 	HeavenRuns19();
 	int32 Lots = 0;
@@ -270,12 +271,16 @@ void ARDSection::HeavenStreets19Plan()
 					Parks19.Add(Pk); ++Lots;
 				}
 				else
-					for (int32 K = A; K + 1 < Q; K += 2)
+				{
+					// (the list of 2026-12-11, PR 5 (RDList27e.cpp, rd.Drivers27): three tiles a lay-by for the cars grown to their people; two before)
+					const int32 Lb = LayBy27();
+					for (int32 K = A; K + Lb - 1 < Q; K += Lb)
 					{
-						FPark19 Pk; Pk.Run = RuI; Pk.Side = Side; Pk.A = K; Pk.B = K + 2; Pk.bLot = false;
-						ParkTiles19.Add(Idx(Tile(K, Ck))); ParkTiles19.Add(Idx(Tile(K + 1, Ck)));
+						FPark19 Pk; Pk.Run = RuI; Pk.Side = Side; Pk.A = K; Pk.B = K + Lb; Pk.bLot = false;
+						for (int32 Kt = K; Kt < K + Lb; ++Kt) ParkTiles19.Add(Idx(Tile(Kt, Ck)));
 						Parks19.Add(Pk);
 					}
+				}
 				A = Q;
 			}
 		}
@@ -495,8 +500,38 @@ void ARDSection::HeavenStreets19Build()
 	TSet<FIntPoint> BayEnds;
 	TArray<FName> Kinds;
 	// (only what fits a 6 m bay: the traffic's bus (12.4 m) parked nose in stood half across the street (the first pictures))
-	for (int32 K = 1; K <= 6; ++K) { const FName Nk(*FString::Printf(TEXT("Heaven.Car_%d"), K)); if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Mesh && P->Size.X <= 2.f * M - 20.f) Kinds.Add(Nk); }
-	for (const FPark19& Pk : Parks19)
+	// (the list of 2026-12-11, PR 5 (RDList27e.cpp): the kinds grown to their people (rd.Drivers27), filtered by the widened bays' length; each
+	// parked car painted by its bay (rd.CarPaint27))
+	for (int32 K = 1; K <= 6; ++K) { const FName Nk = CarKind27(K); if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Mesh && P->Size.X <= BayCap27()) Kinds.Add(Nk); }
+	Parked27.Reset();
+	if (bBays27)
+	{
+		TArray<FParkBay27> Pb; ParkBays27(Pb);
+		for (const FPark19& Pk : Parks19) if (Pk.bLot) ++LotsN;
+		for (const FParkBay27& Bb : Pb)
+		{
+			// (a bay's end lines across it, one shared with the bay before it drawn once; a lot's across both its rows)
+			for (int32 E = 0; E < 2; ++E)
+			{
+				const FVector Lp = Bb.At + Bb.Av * (E == 0 ? -Bb.Len * 0.5f : Bb.Len * 0.5f) - (Bb.bLot ? FVector::ZeroVector : Bb.Out * 10.f);
+				const FIntPoint Key(FMath::RoundToInt(Lp.X / 10.f), FMath::RoundToInt(Lp.Y / 10.f));
+				if (BayEnds.Contains(Key)) continue;
+				BayEnds.Add(Key); Mark(Lp, Bb.Av, 12.f, Bb.bLot ? 560.f : 240.f);
+			}
+			++Bays;
+			if (!Bb.bTaken) continue;
+			TArray<FName> Fit;
+			for (const FName& Nk : Kinds) if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Size.X <= Bb.Cap) Fit.Add(Nk);
+			if (Fit.Num() == 0) continue;
+			const FName Nm = Fit[(Bb.Hash >> 8) % (uint32)Fit.Num()];
+			const FRDPiece* P = Generator->Piece(Nm);
+			const int32 Col = ParkCar27(Nm, Bb.At, Bb.Yaw, Bb.Hash);
+			MarkBlocked(Bb.At, Bb.Yaw, FVector2D(P->Size.X + 20.f, P->Size.Y + 20.f), true);
+			++Parked;
+			Streets19.Add(FString::Printf(TEXT("car|%.0f|%.0f|%.0f|%d|%.0f|%.0f|%s|%d"), Bb.At.X, Bb.At.Y, Bb.Yaw, Bb.bLot ? 1 : 0, P->Size.X, P->Size.Y, *Nm.ToString(), Col));
+		}
+	}
+	else for (const FPark19& Pk : Parks19)
 	{
 		const FRun19& Ru = Runs19[Pk.Run];
 		auto Tile = [&](int32 A, int32 C) { return Ru.bX ? FIntPoint(A, C) : FIntPoint(C, A); };
@@ -523,10 +558,10 @@ void ARDSection::HeavenStreets19Build()
 			{
 				const FName Nm = Kinds[(Hh >> 8) % (uint32)Kinds.Num()];
 				const FRDPiece* P = Generator->Piece(Nm);
-				AddPieceAt(Nm, C, Hd.Rotation().Yaw);
+				const int32 Col = ParkCar27(Nm, C, Hd.Rotation().Yaw, Hh);
 				MarkBlocked(C, Hd.Rotation().Yaw, FVector2D(P->Size.X + 20.f, P->Size.Y + 20.f), true);
 				++Parked;
-				Streets19.Add(FString::Printf(TEXT("car|%.0f|%.0f|%.0f|0|%.0f|%.0f"), C.X, C.Y, Hd.Rotation().Yaw, P->Size.X, P->Size.Y));
+				Streets19.Add(FString::Printf(TEXT("car|%.0f|%.0f|%.0f|0|%.0f|%.0f|%s|%d"), C.X, C.Y, Hd.Rotation().Yaw, P->Size.X, P->Size.Y, *Nm.ToString(), Col));
 			}
 		}
 		else
@@ -545,10 +580,10 @@ void ARDSection::HeavenStreets19Build()
 				if (!Kinds.Num() || Hh % 100u >= 67u) continue;
 				const FName Nm = Kinds[(Hh >> 8) % (uint32)Kinds.Num()];
 				const FRDPiece* P = Generator->Piece(Nm);
-				AddPieceAt(Nm, C, Out.Rotation().Yaw);
+				const int32 Col = ParkCar27(Nm, C, Out.Rotation().Yaw, Hh);
 				MarkBlocked(C, Out.Rotation().Yaw, FVector2D(P->Size.X + 20.f, P->Size.Y + 20.f), true);
 				++Parked;
-				Streets19.Add(FString::Printf(TEXT("car|%.0f|%.0f|%.0f|1|%.0f|%.0f"), C.X, C.Y, Out.Rotation().Yaw, P->Size.X, P->Size.Y));
+				Streets19.Add(FString::Printf(TEXT("car|%.0f|%.0f|%.0f|1|%.0f|%.0f|%s|%d"), C.X, C.Y, Out.Rotation().Yaw, P->Size.X, P->Size.Y, *Nm.ToString(), Col));
 			}
 		}
 	}

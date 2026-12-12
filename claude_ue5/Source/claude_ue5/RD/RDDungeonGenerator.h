@@ -2848,6 +2848,34 @@ public:
 	/** each car kind's seated people's size (1: as they are): a car grown as far as the streets allow (x1.25, and a bay's length where its
 	 *  people keep 0.72), the rest of the fit by a smaller seated body, no less than 0.75 (954 heaven) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List21") TMap<FName, float> CarBodyScale21;
+	// ---- the list of 2026-12-11, PR 5 (RDList27e.cpp; 976 cars, junk): Heaven's cars painted, junked vehicles, drivers to scale
+	/** a paintable kind's paint slots on its body mesh ("2,5"), keyed by the kind's piece ("Heaven.Car_1"; its grown ".D27" shares them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, FString> CarPaintSlots27;
+	/** each paint slot's material to paint over (a child of the pack's body material with its colour mask on), "<kind>#<slot>" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, TObjectPtr<UMaterialInterface>> CarPaintBase27;
+	/** the vector parameter the paint sets on that material, by kind */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, FName> CarPaintParam27;
+	/** the palette: colours (linear), their weights and names, in step */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FLinearColor> CarPalette27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<float> CarPaletteWeights27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FString> CarPaletteNames27;
+	/** a grown kind's seated people leant back by this many degrees about their hips (the hip this high over the seat, cm) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, float> CarRecline27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float CarHip27 = 15.f;
+	/** each kind's roof over the road at the driver's seat, as grown (cm; measured on the car's own triangles by 976 cars) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TMap<FName, float> CarRoof27;
+	/** the junked vehicles' pieces ("Heaven.Junk27_<n>") and how many a quarter of the town at most */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FName> JunkPieces27;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") int32 JunkPerQuarter27 = 3;
+	/** tests: "paint|<cars>|<painted>|<colours>", "car|<moving 0 / parked 1>|<kind>|<colour>|<x>|<y>" (every moving and parked car) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetCarPaints27() const;
+	/** tests: every moving car painted one palette colour (-1: back to its own draw); the cars painted */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") int32 RepaintCars27(int32 Colour);
+	/** tests: "junk|<x>|<y>|<yaw>|<len>|<wid>|<piece>|<nearest road tile cm>|<quarter>", "junksum|<laid>|<tried>|<pieces>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetJunk27() const;
+	/** tests: "driver|<car>|<kind>|<world scale>|<def scale>|<mesh>|<head z over road>|<roof z over road>|<recline>|<bus>" for every moving car's
+	 *  driver (the head bone's height read in play; then its recline and 1 for the bus), "folk|<mesh>|<world scale>" for the town's walking people */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetDrivers27() const;
 	/** the list of 2026-12-01: the lift panel's lift (the home's lift index in the town section, or the tower's lift index) */
 	int32 LiftPanel21 = -1; bool bLiftPanelTower21 = false;
 	/** tests: two pictures of one view in base colour, the camera 0.5 cm apart: the pixels that change past Threshold (z-fighting flips
