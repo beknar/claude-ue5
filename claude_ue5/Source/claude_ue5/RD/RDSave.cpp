@@ -77,12 +77,15 @@ bool ARDDungeonGenerator::SaveGameNow(const FString& Slot, const FString& Why, c
 		}
 	}
 	if (bTown) { GI->TownHour = TownHour; GI->TownDay = TownDay; }
+	if (!SavePlace27.IsEmpty()) Place = SavePlace27;          // (the list of 2026-12-11, PR 4: a test's place in words)
 	URDSaveGame* Sv = Cast<URDSaveGame>(UGameplayStatics::CreateSaveGameObject(URDSaveGame::StaticClass()));
 	Sv->SavedAt = FDateTime::Now();
 	Sv->Level = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
 	// (the list of 2026-11-26: inside a building's level, at its door's outside, facing out of it)
 	Sv->Hero = CurrentHero; Sv->At = SavePoint17(Her->GetActorLocation()); Sv->Yaw = SaveYaw17(Her->GetActorRotation().Yaw);
 	Sv->Why = Why; Sv->Place = Place; Sv->bInTown = bTown; Sv->Name = Name;
+	// (the list of 2026-12-11, PR 4: her tier for its card; made in a dungeon, her place there is put back after a load (RDList27d.cpp))
+	Sv->Tier27 = bSaveNoTier27 ? 0 : GrowthTier(); Sv->bDungeonAt27 = !bTown;
 	// (the list of 2026-11-16: the world it was made in; an older world's give-back still waiting (loaded in the castle, saved there)
 	// done first, so what is written is whole (PR #89's review))
 	if (GI->bOldWorld) GiveBackWildQuests14();
@@ -171,6 +174,9 @@ bool URDSaveGame::LoadAndOpen(UObject* Ctx, const FString& Slot)
 	// (put back where she was only in a town's level: the castle reads none of it, and a flag left set there moved her to
 	// the castle's coordinates out in the wilds once she came back)
 	GI->Arrive = Sv->bInTown ? TEXT("save") : FString(); GI->LoadAt = Sv->At; GI->LoadYaw = Sv->Yaw; GI->bLoadPending = Sv->bInTown;
+	// (the list of 2026-12-11, PR 4: made in a dungeon (a save that says so: one made before it does not), she is put back where she was
+	// once her set is built; rd.KeepPlace27 0 the dungeon's start, as before)
+	GI->bDungeonPlace27 = !Sv->bInTown && Sv->bDungeonAt27 && RDKeepPlace27On(); GI->DungeonPlaceAt27 = Sv->At; GI->DungeonPlaceYaw27 = Sv->Yaw;
 	// (the list of 2026-11-16's eleventh phase: a save of an older world (the continent at 300 km, its places' ids by its old frame):
 	// its wild state dropped; made in the wilds' level, she wakes in Brokenspire's square (TickTown with nothing to arrive by))
 	GI->bOldWorld = false;          // (a flag left from an earlier load is no business of this one: PR #89's review)
@@ -216,7 +222,8 @@ bool URDSaveGame::ReadHead(const FString& Slot, FString& OutInfo, FDateTime& Out
 		if (const URDSaveGame* Sv = Cast<URDSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot, 0)); Sv && Sv->Game.Num() > 0 && !Sv->Level.IsEmpty())
 		{
 			FString Lv = Sv->Level; int32 Sl; if (Lv.FindLastChar(TEXT('/'), Sl)) Lv = Lv.Mid(Sl + 1);
-			H.Info = FString::Printf(TEXT("%s|%s|%s|%s|%s|%s"), *Sv->SavedAt.ToString(TEXT("%Y-%m-%d %H:%M")), *Lv, *Sv->Place, *Sv->Hero.ToString(), *Sv->Why, *Sv->Name.Replace(TEXT("|"), TEXT(" ")));
+			// (the list of 2026-12-11, PR 4: her tier the seventh field, 0 in a save made before it; the place's own "|" never splits it)
+			H.Info = FString::Printf(TEXT("%s|%s|%s|%s|%s|%s|%d"), *Sv->SavedAt.ToString(TEXT("%Y-%m-%d %H:%M")), *Lv, *Sv->Place.Replace(TEXT("|"), TEXT(" ")), *Sv->Hero.ToString(), *Sv->Why, *Sv->Name.Replace(TEXT("|"), TEXT(" ")), Sv->Tier27);
 			H.SavedAt = Sv->SavedAt; H.bOk = true;
 		}
 	}
@@ -279,7 +286,7 @@ TArray<FString> ARDDungeonGenerator::GetSaveSlots() const
 		TArray<FString> P; URDSaveGame::Info(Slot).ParseIntoArray(P, TEXT("|"), false);
 		if (P.Num() < 4) continue;
 		const FString Nm = P.Num() >= 6 && !P[5].IsEmpty() ? P[5] : (Slot == TEXT("autosave") ? FString(TEXT("Autosave")) : FString(TEXT("Saved game")));
-		SaveSlotsCache.Add(FString::Printf(TEXT("%s|%s|%s|%s|%s"), *Slot, *Nm, *P[0], *P[2], *P[3]));
+		SaveSlotsCache.Add(FString::Printf(TEXT("%s|%s|%s|%s|%s|%d"), *Slot, *Nm, *P[0], *P[2], *P[3], GetSaveTier27(Slot)));          // (the list of 2026-12-11, PR 4: her tier)
 	}
 	return SaveSlotsCache;
 }

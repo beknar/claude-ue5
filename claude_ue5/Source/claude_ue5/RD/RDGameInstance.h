@@ -117,6 +117,12 @@ struct FRDDungeonSave
 	 *  open as she left, and each encounter's dead ("tier|boss|throne|final|sx|sy|room" -> one 0/1 a monster) */
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<int32> Tiers22;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FString, FString> EncDead22;
+	/** the list of 2026-12-11, PR 4 (RDList27d.cpp; a save made before it has none of them): every door of the sets she built, a set a line
+	 *  "<sx>|<sy>|<i>:<x>:<y>:<target>:<angle>:<by a monster>;..."; the sets whose maps she had (planned from their seeds as she comes back,
+	 *  their rooms seen shown at once); the table pickups taken, "<sx>|<sy>|<x>|<y>|<z>|<item>" (the place in 10 cm) */
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FString> Doors27;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FIntPoint> Built27;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FString> Pickups27;
 };
 
 /** a town of the wilderness she is not in: its seed, the containers she opened there, its guards she killed */
@@ -341,6 +347,11 @@ public:
 	FVector LoadAt = FVector::ZeroVector;
 	float LoadYaw = 0.f;
 	bool bLoadPending = false;
+	/** the list of 2026-12-11, PR 4: a game loaded from a save made in a dungeon's level: she is put back where she saved once her set is
+	 *  built (RDList27d.cpp's Tick27d; not saved) */
+	bool bDungeonPlace27 = false;
+	FVector DungeonPlaceAt27 = FVector::ZeroVector;
+	float DungeonPlaceYaw27 = 0.f;
 	/** the final boss's showcase (a reel: -RDFinalShow [-RDShowGo=<file>] [-RDShowDone=<file>], RDAurorim.cpp): read once a game */
 	bool bFinalShowRead = false, bFinalShow = false, bFinalShowEntered = false;
 	FString FinalShowGo, FinalShowDone, FinalShowReady;
