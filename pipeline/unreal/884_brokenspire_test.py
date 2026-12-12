@@ -20609,7 +20609,9 @@ def step_hotel25():
         bath_bad = [(e["k"], e["room"]) for e in baths if not any(x["kind"] == 2 and x["k"] == e["k"] and dist2(x["mid"], e["at"]) < 200 for x in doors)]
         res["baths"] = {"n": len(baths), "leaves": sum(1 for x in doors if x["kind"] == 2), "missing": bath_bad[:10]}
         conds["every_bath_a_door"] = bool(baths) and not bath_bad
-        # ---- leaves measured
+        # ---- leaves measured (the list of 2026-12-11, PR 7: the guest rooms locked for her (rd.HotelLocks27, locks27's own measure); these
+        # leaves are measured opening for her as they did before it)
+        con25("rd.HotelLocks27 0")
         g.set_doors25g(-1)
         picks = []
         for kind, upper in ((1, True), (1, False), (2, True), (2, False)):
@@ -20672,6 +20674,7 @@ def step_hotel25():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         try:
+            con25("rd.HotelLocks27 1")
             G["gen"].set_doors25g(-1); G["pawn"].set_actor_hidden_in_game(False)
             if h_was is not None: G["gen"].set_town_hour(12.0)
         except Exception: pass
@@ -25165,6 +25168,410 @@ def step_wear26():
 
 
 STEPS.update({"wear26": step_wear26})
+
+
+# ==================================================================================================== the list of 2026-12-11, PR 7
+# (RD/RDList27g.cpp: the hotel's toilets first, its guest rooms locked for her, the city's noise by storey)
+
+def rebuild27(res, tag):
+    """the town built again where she stands (plans23's rule: tried up to four times, she revived first if dead), settled, the hour noon"""
+    tries = []
+    for attempt in range(4):
+        refresh(); gg = G["gen"]; cbt = gg.get_player_combat() if gg else None
+        dead = bool(cbt and cbt.is_dead())
+        if dead: cbt.revive(False); yield from rwait(1.0); refresh(); gg = G["gen"]
+        okr = bool(gg and gg.rebuild_here23())
+        tries.append({"dead": dead, "taken": okr})
+        if okr: break
+        yield from rwait(4.0)
+    res[f"rebuilt_{tag}"] = tries[-1]["taken"]; res[f"rebuild_tries_{tag}"] = tries
+    yield from rwait(3.0); refresh()
+    res[f"settled_{tag}"] = yield from settle23(); G["gen"].set_town_hour(12.0); yield from rwait(4.0); refresh()
+    return tries[-1]["taken"]
+
+
+def toilets27(bi):
+    """the hotel bi's guest rooms (hotel25's hroom25) against what its baths were laid with (GetHomes23: piece, encl, toilet27): for each guest
+    room its storey, room, name, bath, toilet, tub, sink; the toilet-first lines"""
+    d = hotel25()
+    rooms = [r for r in d["rooms"] if r["bld"] == bi and r["role"] == "guestroom"]
+    lines = [str(l).split("|") for l in section().get_homes23(bi)]
+    def has(k, ra, name): return any(p[0] == "piece" and int(p[1]) == k and int(p[2]) == ra and p[3] == name for p in lines)
+    baths = {(int(p[1]), int(p[2])) for p in lines if p[0] == "encl" and p[3] == "bath"}
+    t27 = [{"k": int(p[1]), "room": int(p[2]), "pass": int(p[3]), "layout": int(p[4]), "tub": p[5] == "1", "sink": p[6] == "1", "lu": float(p[7]), "lv": float(p[8])}
+           for p in lines if p[0] == "toilet27"]
+    out = []
+    for r in rooms:
+        k, ra = r["k"], r["ra"]
+        out.append({"k": k, "room": ra, "name": r["name"], "bath": (k, ra) in baths, "toilet": has(k, ra, "Heaven.Toilet23"), "tub": has(k, ra, "Heaven.Bathtub23"),
+                    "sink": has(k, ra, "Heaven.Sink23")})
+    return out, t27
+
+
+def step_hotel27():
+    """the list of 2026-12-11, PR 7: "a toilet in every hotel bathroom": Heaven's town built again with rd.HotelToilet27 0 (the old rule: the tub
+    first) and with it 1, every guest room of the hotel counted each time: its bath enclosure, toilet, tub and sink (GetHomes23's pieces). With it
+    on every guest room has a bath and every bath its toilet (the toilet-first lines say which pass and layout took it: 0 the enclosure's own
+    size, 1 enlarged from its room, 2 a small bath); the old rule's count kept beside it (the guest rooms it left without a toilet)"""
+    res = {}; conds = {}; quiet(True)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); G["gen"].set_town_hour(12.0)
+        for v in (0, 1):
+            con25(f"rd.HotelToilet27 {v}")
+            taken = yield from rebuild27(res, f"t{v}")
+            if not taken: raise RuntimeError(f"the town was not built again with rd.HotelToilet27 {v}: " + json.dumps(res.get(f"rebuild_tries_t{v}")))
+            d = hotel25()
+            if not d["plans"]: raise RuntimeError("no planned hotel in Heaven")
+            bi = sorted(d["plans"])[0]
+            rooms, t27 = toilets27(bi)
+            res[f"rule{v}"] = {"hotel": bi, "guestrooms": len(rooms), "baths": sum(1 for r in rooms if r["bath"]), "toilets": sum(1 for r in rooms if r["toilet"]),
+                               "tubs": sum(1 for r in rooms if r["tub"]), "sinks": sum(1 for r in rooms if r["sink"]),
+                               "no_toilet": [(r["k"], r["name"], r["bath"]) for r in rooms if not r["toilet"]][:12],
+                               "no_bath": [(r["k"], r["name"]) for r in rooms if not r["bath"]][:12],
+                               "lines27": len(t27), "by_pass": {str(p_): sum(1 for t in t27 if t["pass"] == p_) for p_ in (0, 1, 2)},
+                               "by_layout": {str(l_): sum(1 for t in t27 if t["layout"] == l_) for l_ in (0, 1, 2, 3)}}
+        r0, r1 = res["rule0"], res["rule1"]
+        conds["old_rule_built"] = bool(res.get("rebuilt_t0")) and r0["lines27"] == 0
+        conds["hotel_has_guestrooms"] = r1["guestrooms"] > 0
+        conds["every_guestroom_a_bath"] = not r1["no_bath"]
+        conds["every_bath_a_toilet"] = r1["toilets"] == r1["guestrooms"] and not r1["no_toilet"]
+        conds["toilet_lines_every_bath"] = r1["lines27"] >= r1["baths"]
+        conds["not_fewer_baths_than_before"] = r1["baths"] >= r0["baths"]
+        res["old_rule_missing_toilets"] = r0["guestrooms"] - r0["toilets"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.HotelToilet27 1")
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("hotel27", not res["failed"], **res)
+
+
+def locks27():
+    """GetHotelLocks27: the switches, her hero's way, every guest room's lock (its key, building, storey, room, kind (25g a leaf made in play,
+    town the town's own door), state (0 locked, 1 opened, 2 broken), shut, openness, middle, way in, index), the pick or cast going on, the
+    counts and the last alarm"""
+    d = {"locks": [], "pend": None, "count": None, "alarm": None, "hero": None, "switches": None}
+    for l in G["gen"].get_hotel_locks27():
+        p = str(l).split("|"); k = p[0]
+        if k == "switches27": d["switches"] = [int(x) for x in p[1:]]
+        elif k == "hero27": d["hero"] = {"hero": p[1], "breaks": p[2] == "1", "picks": p[3] == "1", "casts": p[4] == "1", "cost": float(p[5]), "mana": float(p[6])}
+        elif k == "lock27":
+            d["locks"].append({"key": p[1], "bld": int(p[2]), "k": int(p[3]), "label": p[4], "kind": p[5], "state": int(p[6]), "shut": p[7] == "1", "alpha": float(p[8]),
+                               "mid": V(float(p[9]), float(p[10]), float(p[11])), "in": V(float(p[12]), float(p[13]), 0), "i": int(p[14])})
+        elif k == "pend27": d["pend"] = {"kind": int(p[1]), "key": p[2], "left": float(p[3]), "glow": p[4] == "1", "at": V(float(p[5]), float(p[6]), float(p[7]))}
+        elif k == "count27": d["count"] = dict(zip(("breaks", "picks", "casts", "refused", "slips", "nomana", "alarms", "mana_spent"), [float(x) for x in p[1:]]))
+        elif k == "alarm27": d["alarm"] = {"n": int(p[1]), "heard": int(p[2]), "seen": int(p[3]), "who": [int(x) for x in p[4].split(",") if x]}
+    return d
+
+
+def lock27_now(key):
+    return next((x for x in locks27()["locks"] if x["key"] == key), None)
+
+
+def step_locks27():
+    """the list of 2026-12-11, PR 7: "hotel rooms locked". Two of Heaven's hotel's guest room doors:
+    - an upper storey's (a leaf made in play): first the old rule (rd.HotelLocks27 0): it opens as she stands before it; then locked (1): it
+      stays shut with her 1.4 m before it on the hallway's side, and F says how this hero opens it. Each of the six heroes in turn, the lock made
+      locked again before each: the Warrior and the Martial Artist break it (F: break27; the lock broken, the door open and held open); the
+      Rogue picks it (F: pick27; she stays by it its time, then it is opened and swings open for her; a second pick left half way (she a storey
+      down) slips); the Mage, the Warlock and the Summoner open it by magic (F with no mana: nomana27 and still locked; with mana: cast27, the
+      glow lit while it lasts, the mana spent, then opened)
+    - a ground floor's (the town's own door), where the hotel's people stand by day (c27e: all three at the ground floor's height; a
+      townsperson is held to the floor it was laid on, and by day none walks the upper storeys): the Warrior and the Martial Artist break it
+      with a hotel person 4 m down the hallway (heard), the Rogue picks it with one 3 m off in sight (seen); a guest walked by the town's path
+      (WalkPerson27) from the hallway into the room opens the locked door as they go through, the lock still locked after
+    Each hero's record names its conditions ("conds") and the false ones ("failed")"""
+    res = {}; conds = {}; quiet(True); hero_was = None; walked = []
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0); g = G["gen"]; g.set_town_hour(12.0); yield from rwait(2.0)
+        hero_was = str(g.get_editor_property("current_hero"))
+        g.reset_hotel_locks27(); g.set_doors25g(-1)
+        L = locks27()
+        res["switches"] = L["switches"]; res["locks"] = {"n": len(L["locks"]), "made": sum(1 for x in L["locks"] if x["kind"] == "25g"),
+                                                         "town": sum(1 for x in L["locks"] if x["kind"] == "town"), "storeys": sorted({x["k"] for x in L["locks"]})}
+        conds["locks_found"] = len(L["locks"]) > 0
+        up = [x for x in L["locks"] if x["kind"] == "25g" and x["k"] >= 1]
+        if not up: raise RuntimeError("no guest room's leaf on an upper storey")
+        lk = up[0]; key = lk["key"]; bi = lk["bld"]
+        hotel_all = [f for f in folk() if S.town_building_at(f["at"]) == bi]
+        res["folk_z"] = [(f["i"], f["title"], round(f["at"].z)) for f in hotel_all][:12]
+        res["door"] = {"key": key, "label": lk["label"], "k": lk["k"], "bld": bi}
+
+        def frame(x):
+            """a door's hallway frame: its middle, way in, along the hallway, her stand 1.4 m before it, her yaw facing it"""
+            mid_, in_ = x["mid"], x["in"]
+            return mid_, in_, V(-in_.y, in_.x, 0), V(mid_.x - in_.x * 140.0, mid_.y - in_.y * 140.0, 0), math.degrees(math.atan2(in_.y, in_.x))
+        mid, inn, along, before, face = frame(lk)
+        def stand_before(x=None):
+            m_, i_, a_, b_, f_ = frame(x or lk)
+            put(b_, yaw=f_, z=m_.z); stop21()
+        def stand_away(x=None):
+            x = x or lk; m_, i_, a_, b_, f_ = frame(x)
+            put(b_, z=m_.z + (300.0 if x["k"] == 0 else -300.0)); stop21()
+        def person(i, x=None):
+            m_ = (x or lk)["mid"]
+            t_ = g.get_townsfolk(i)
+            if not t_: return None
+            p_ = t_.get_actor_location()
+            try: hid_ = bool(t_.get_editor_property("hidden"))
+            except Exception: hid_ = None
+            return {"i": i, "at": [round(p_.x), round(p_.y), round(p_.z)], "dz": round(p_.z - m_.z - 92.0), "hidden": hid_,
+                    "asleep": bool(t_.is_sleeping()), "in_bld": S.town_building_at(p_), "door_cm": round(dist2(p_, m_))}
+        def move_plan(i, x, y):
+            """a hotel person moved in plan to (x, y) at its own height (the height it is held to)"""
+            t_ = g.get_townsfolk(i); z_ = t_.get_actor_location().z
+            t_.set_actor_location(V(x, y, z_), False, True)
+        def finish(h, cs):
+            h["conds"] = cs; h["failed"] = [k_ for k_, v_ in cs.items() if not v_]; h["ok"] = not h["failed"]
+
+        # ---- the old rule: it opens for her
+        con25("rd.HotelLocks27 0"); stand_away(); yield from wait(3.0)
+        stand_before(); yield from wait(2.5)
+        o = lock27_now(key); res["old_rule"] = {"alpha": o["alpha"], "state": o["state"]}
+        conds["old_rule_opens"] = o["alpha"] > 0.99
+        # ---- locked: it stays shut
+        con25("rd.HotelLocks27 1"); stand_away(); yield from wait(3.0)
+        s0 = lock27_now(key)
+        stand_before(); yield from wait(3.0)
+        s1 = lock27_now(key)
+        res["locked"] = {"away_alpha": s0["alpha"], "before_alpha": s1["alpha"], "state": s1["state"], "said": str(g.describe_nearest(G["pawn"].get_actor_location()))}
+        conds["locked_stays_shut"] = s0["alpha"] < 0.01 and s1["alpha"] < 0.01 and s1["state"] == 0
+
+        # ---- each hero on the upper storey's leaf: the locks and the opening
+        heroes = {}
+        for hero in ("Warrior", "MartialArtist", "Rogue", "Mage", "Warlock", "Summoner"):
+            h = {}
+            g.reset_hotel_locks27(); stand_away(); yield from wait(2.5)
+            yield from as_hero(hero); g = G["gen"]; S = section(); refresh()
+            stand_before(); yield from wait(1.5)
+            L = locks27(); h["way"] = L["hero"]
+            h["said"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+            c = cb()
+            if hero in ("Warrior", "MartialArtist"):
+                h["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+                yield from wait(2.5)
+                x = lock27_now(key); h["state"] = x["state"]; h["alpha"] = x["alpha"]
+                stand_away(); yield from wait(3.0)
+                h["alpha_away"] = lock27_now(key)["alpha"]
+                finish(h, {"said_break": "break" in h["said"], "f_break27": h["f"] == "break27", "state_broken": h["state"] == 2, "open": h["alpha"] > 0.99,
+                           "held_open_away": h["alpha_away"] > 0.99})
+            elif hero == "Rogue":
+                h["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+                p0 = locks27()["pend"]; h["pend"] = {"kind": p0["kind"], "left": p0["left"]}
+                yield from wait(1.0); h["state_half"] = lock27_now(key)["state"]
+                yield from wait(2.0)
+                x = lock27_now(key); h["state"] = x["state"]
+                yield from wait(2.0); h["alpha"] = lock27_now(key)["alpha"]
+                # (a second pick left half way: she goes a storey down (0 cm off in plan: b27f's pick went on there, the slip measured in
+                # plan), it slips, the lock stays locked)
+                g.reset_hotel_locks27(); stand_away(); yield from wait(2.5); stand_before(); yield from wait(1.0)
+                n_slips = locks27()["count"]["slips"]
+                h["f2"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from wait(0.5)
+                stand_away(); yield from wait(3.0)
+                h["slipped"] = locks27()["count"]["slips"] > n_slips; h["state_slipped"] = lock27_now(key)["state"]
+                finish(h, {"said_pick": "pick" in h["said"], "f_pick27": h["f"] == "pick27", "pend_pick": h["pend"]["kind"] == 1, "locked_half_way": h["state_half"] == 0,
+                           "state_opened": h["state"] == 1, "open": h["alpha"] > 0.99,
+                           "f2_pick27": h["f2"] == "pick27", "slipped": h["slipped"], "locked_after_slip": h["state_slipped"] == 0})
+            else:
+                c.set_mana(0.0); yield from wait(0.2)
+                h["f_nomana"] = str(g.interact_nearest(G["pawn"].get_actor_location())); h["state_nomana"] = lock27_now(key)["state"]
+                c.set_mana(c.get_max_mana()); yield from wait(0.2); m0 = c.get_mana()
+                h["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+                yield from wait(0.5); p0 = locks27()["pend"]; h["glow"] = p0["glow"]; h["pend_kind"] = p0["kind"]
+                yield from wait(3.0)
+                x = lock27_now(key); h["state"] = x["state"]; h["mana_spent"] = round(m0 - c.get_mana(), 1); h["glow_after"] = locks27()["pend"]["glow"]
+                yield from wait(2.0); h["alpha"] = lock27_now(key)["alpha"]
+                cost = L["hero"]["cost"]
+                # (her mana comes back as she waits: what was spent is read against the cost less a margin)
+                finish(h, {"said_magic": "magic" in h["said"], "f_nomana27": h["f_nomana"] == "nomana27", "locked_no_mana": h["state_nomana"] == 0,
+                           "f_cast27": h["f"] == "cast27", "glow": bool(h["glow"]), "pend_cast": h["pend_kind"] == 2, "state_opened": h["state"] == 1,
+                           "mana_spent": h["mana_spent"] >= cost * 0.5 and locks27()["count"]["mana_spent"] >= cost, "glow_off_after": not h["glow_after"],
+                           "open": h["alpha"] > 0.99})
+            heroes[hero] = h
+            conds[f"hero_{hero}"] = h["ok"]
+        res["heroes"] = heroes
+
+        # ---- the ground floor's town door: the alarms and the guest, where the hotel's people stand
+        town = [x for x in locks27()["locks"] if x["kind"] == "town" and x["bld"] == bi]
+        res["town_doors"] = len(town)
+        conds["ground_lock_found"] = bool(town)
+        if town:
+            tl = town[0]; tkey = tl["key"]
+            tmid, tin, talong, tbefore, tface = frame(tl)
+            ground = [f for f in folk() if S.town_building_at(f["at"]) == bi and abs(f["at"].z - tmid.z - 92.0) < 150.0]
+            res["ground_door"] = {"key": tkey, "label": tl["label"], "door": tl["i"], "folk_on_storey": len(ground)}
+            conds["ground_folk_found"] = bool(ground)
+            def town_open(): return bool(S.is_target_open(True, tl["i"]))
+            def shut_town():
+                if town_open(): S.push_door(tl["i"], G["pawn"].get_actor_location())
+            alarms = {}
+            for hero, dist_along in (("Warrior", 400.0), ("MartialArtist", 400.0), ("Rogue", 300.0)):
+                a = {}
+                g.reset_hotel_locks27(); shut_town(); yield from wait(2.0)
+                yield from as_hero(hero); g = G["gen"]; S = section(); refresh()
+                stand_before(tl); yield from wait(1.0)
+                wi = ground[-1]["i"] if ground else None
+                if wi is not None: move_plan(wi, tbefore.x + talong.x * dist_along, tbefore.y + talong.y * dist_along)
+                yield from wait(0.5)
+                a["witness"] = person(wi, tl) if wi is not None else None
+                a["was_open"] = town_open()
+                a["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+                yield from wait(3.0 if hero == "Rogue" else 2.0)
+                a["alarm"] = locks27()["alarm"]; a["state"] = lock27_now(tkey)["state"]; a["open"] = town_open()
+                want_f = "pick27" if hero == "Rogue" else "break27"
+                cs = {"was_shut": not a["was_open"], f"f_{want_f}": a["f"] == want_f, "state": a["state"] == (1 if hero == "Rogue" else 2), "open": a["open"],
+                      "witness_placed": wi is not None,
+                      "witness_alarmed": wi is not None and a["alarm"]["n"] >= 1 and wi in a["alarm"]["who"]}
+                if hero != "Rogue": cs["witness_heard"] = a["alarm"]["heard"] >= 1
+                finish(a, cs)
+                alarms[hero] = a
+                conds[f"ground_{hero}"] = a["ok"]
+            res["ground_alarms"] = alarms
+            # (a guest walks through: from the hallway 2.5 m before the door into the room 1.5 m past it, by the town's path; the lock locked,
+            # she a storey up)
+            g.reset_hotel_locks27(); shut_town(); yield from wait(2.0)
+            stand_away(tl); yield from wait(1.0)
+            gv = {"was_open": town_open()}
+            if ground:
+                gi = ground[0]["i"]; walked.append(gi)
+                gv["title"] = ground[0]["title"]
+                gv["walk"] = bool(g.walk_person27(gi, V(tmid.x - tin.x * 250.0, tmid.y - tin.y * 250.0, tmid.z), V(tmid.x + tin.x * 150.0, tmid.y + tin.y * 150.0, tmid.z)))
+                opened = False; t0 = now()
+                while now() - t0 < 10.0:
+                    if town_open(): opened = True; break
+                    yield
+                gv["opened_s"] = round(now() - t0, 1) if opened else None
+                yield from wait(2.0)
+                gv["person"] = person(gi, tl); gv["state"] = lock27_now(tkey)["state"]
+                g.release_person27(gi)
+                finish(gv, {"was_shut": not gv["was_open"], "walk_started": gv["walk"], "door_opened": opened, "lock_still_locked": gv["state"] == 0})
+            else:
+                gv["why"] = "nobody of the hotel on the ground floor"
+                finish(gv, {"guest_found": False})
+            res["guest"] = gv
+            conds["guest_opens"] = gv["ok"]
+        res["counts"] = locks27()["count"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.HotelLocks27 1")
+        try:
+            G["gen"].reset_hotel_locks27()
+            for i_ in walked: G["gen"].release_person27(i_)
+        except Exception: pass
+        quiet(False)
+    try:
+        if hero_was: yield from as_hero(hero_was)
+    except Exception: pass
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("locks27", not res["failed"], **res)
+
+
+def hushup27():
+    """GetHushUp27: where she stands (her storey, building, its kind and storeys, the storey's share, the door's state, the target, the hush and
+    volume now, the Closed Structures building) and Heaven's buildings of two storeys or more with a stand point on each storey"""
+    d = {"here": None, "blds": {}, "stands": {}}
+    for l in G["gen"].get_hush_up27():
+        p = str(l).split("|"); k = p[0]
+        if k == "hushup27":
+            d["here"] = {"on": p[1] == "1", "k": int(p[2]), "bld": int(p[3]), "kind": p[4], "storeys": int(p[5]), "up": float(p[6]), "door": int(p[7]),
+                         "target": float(p[8]), "hush": float(p[9]), "vol": float(p[10]), "in17": int(p[11])}
+        elif k == "hbld27":
+            d["blds"][int(p[1])] = {"i": int(p[1]), "kind": p[2], "storeys": int(p[3]), "state": int(p[4]), "c": V(float(p[5]), float(p[6]), 0),
+                                    "door": V(float(p[7]), float(p[8]), 0), "di": int(p[9]), "planned": int(p[10])}
+        elif k == "hstand27": d["stands"][(int(p[1]), int(p[2]))] = V(float(p[3]), float(p[4]), float(p[5]))
+    return d
+
+
+def step_hush27():
+    """the list of 2026-12-11, PR 7: "the city's noise fading on upper floors whatever the front door": in Heaven by day (Immersive), in an
+    apartment building or home of three storeys or more, the hotel and an office block, she stands on each storey (a kept way's tile of its
+    plan), the building's own door open and then shut, the city's share read after it settles: the ground floor 1 with the door open and
+    rd.CityHush22's 0.15 shut (the door's rule, unchanged); the first floor up 0.5 open, the second 0.25, from the third 0.15, each 0.15 with the
+    door shut; with rd.HushUp27 0 (the old rule, first) the first floor up 1 with the door open. Last, in a tower (the tower level): the city's
+    loop silent there (its volume read). Run it last: it ends in the tower level"""
+    res = {}; conds = {}; quiet(True); g = G["gen"]
+    def door_to(S, di, want):
+        n_ = 0
+        while di >= 0 and S.is_target_open(True, di) != want and n_ < 4: S.push_door(di, G["pawn"].get_actor_location()); n_ += 1; yield from rwait(1.5)
+    try:
+        S = yield from heaven16_in(); yield from wait(1.0)
+        res["structures_was"] = yield from structures22(0); g = G["gen"]; S = section()
+        g.set_town_hour(12.0)
+        sq = place("square"); put(sq, yaw=0.0); yield from rwait(3.0)
+        res["street"] = {"hush": round(g.get_city_hush22(), 2), "vol": round(g.get_city_volume22(), 3)}
+        H = hushup27()
+        def pick(kind_ok, min_storeys):
+            c_ = [b for b in H["blds"].values() if kind_ok(b["kind"]) and b["storeys"] >= min_storeys and b["state"] == 0 and b["planned"] > 0 and b["di"] >= 0
+                  and all((b["i"], k) in H["stands"] for k in range(min(b["storeys"], 4)))]
+            return sorted(c_, key=lambda b: -b["storeys"])[0] if c_ else None
+        chosen = {"home": pick(lambda k: k == "home", 3) or pick(lambda k: k == "home", 2), "hotel": pick(lambda k: k == "tavern", 2),
+                  "office": pick(lambda k: k == "office block", 3)}
+        res["chosen"] = {n: (b["i"], b["storeys"]) if b else None for n, b in chosen.items()}
+        conds["home_found"] = chosen["home"] is not None
+        conds["hotel_found"] = chosen["hotel"] is not None
+        def expect(k, door_open):
+            if k == 0: return 1.0 if door_open else 0.15
+            if not door_open: return 0.15
+            return 0.5 if k == 1 else 0.25 if k == 2 else 0.15
+        def read_at(b, k, settle=3.5):
+            st = H["stands"][(b["i"], k)]
+            put(V(st.x, st.y, 0), z=st.z); stop21()
+            yield from rwait(settle)
+            return hushup27()["here"]
+        # ---- the old rule first: the first floor up, the door open, the city's share 1
+        b0 = chosen["home"] or chosen["hotel"]
+        if b0:
+            con25("rd.HushUp27 0")
+            yield from door_to(S, b0["di"], True)
+            h = yield from read_at(b0, 1)
+            res["old_rule"] = {"bld": b0["i"], "k": h["k"], "hush": h["hush"], "target": h["target"]}
+            conds["old_rule_upstairs_open_1"] = h["k"] == 1 and h["hush"] > 0.95
+            con25("rd.HushUp27 1")
+        bad = []; reads = {}
+        for name, b in chosen.items():
+            if not b: continue
+            rr = []
+            for door_open in (True, False):
+                yield from door_to(S, b["di"], door_open)
+                for k in range(min(b["storeys"], 4)):
+                    h = yield from read_at(b, k)
+                    want = expect(k, door_open)
+                    rr.append({"k": k, "door_open": door_open, "read_k": h["k"], "bld_here": h["bld"], "up": h["up"], "target": h["target"], "hush": h["hush"],
+                               "vol": h["vol"], "want": want})
+                    if h["k"] != k or h["bld"] != b["i"] or abs(h["hush"] - want) > 0.05: bad.append((name, k, door_open, h["k"], h["bld"], h["hush"], want))
+            yield from door_to(S, b["di"], False)
+            reads[name] = rr
+        res["reads"] = reads; res["bad"] = bad[:16]
+        conds["shares_by_storey"] = bool(reads) and not bad
+        up_vol = [r_["vol"] for rr in reads.values() for r_ in rr if r_["k"] >= 3 and r_["door_open"]]
+        res["upstairs_vol"] = up_vol[:6]
+        conds["volume_falls_upstairs"] = not up_vol or max(up_vol) < res["street"]["vol"] * 0.3 + 0.001
+        # ---- a tower: the city's loop silent in the tower level
+        put(sq, yaw=0.0); yield from rwait(1.0)
+        door = yield from tower25_in()
+        yield from rwait(4.0); refresh()
+        res["tower"] = {"level": G["w"].get_path_name().split(".")[-1], "vol": round(G["gen"].get_city_volume22(), 3), "hush": round(G["gen"].get_city_hush22(), 2),
+                        "here": hushup27()["here"]}
+        conds["tower_quiet"] = res["tower"]["vol"] <= res["street"]["vol"] * 0.15 + 0.001
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        con25("rd.HushUp27 1")
+        try:
+            if "structures_was" in res and "heaven_tower" not in G["w"].get_path_name() and G["gen"].get_structures17() != res["structures_was"]:
+                G["gen"].set_structures17(int(res["structures_was"]), False)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = [k for k, v in conds.items() if not v] + (["error"] if "error" in res else [])
+    step_result("hush27", not res["failed"], **res)
+
+
+STEPS.update({"hotel27": step_hotel27, "locks27": step_locks27, "hush27": step_hush27})
 
 
 # ================================================================================================ the list of 2026-12-11, PR 6: the products

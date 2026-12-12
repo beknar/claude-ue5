@@ -3196,6 +3196,46 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") TArray<FString> GetHotel25() const;
 	/** tests: the doors made in play at once (every one opened, 1, or shut, 0; -1 back to the rule) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List25") void SetDoors25g(int32 Force);
+	// ---- the list of 2026-12-11, PR 7: Heaven's hotel and the city's noise (RDList27g.cpp)
+	/** the heroes who open a guest room's lock by magic (a held cast that costs HotelCastMana27); those who break it are LockBreakers' and
+	 *  HotelBreakers27's, those who pick it LockPickers' (the wilds' lists) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FName> LockCasters27 = { FName(TEXT("Mage")), FName(TEXT("Warlock")), FName(TEXT("Summoner")) };
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") TArray<FName> HotelBreakers27 = { FName(TEXT("MartialArtist")) };
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelCastMana27 = 15.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelCastSeconds27 = 2.f;
+	/** the hotel's people alarmed by a lock broken (heard within HotelHearCm27 on her storey) or broken or picked where they see her (a clear
+	 *  line within HotelSeeCm27, not while she is in stealth) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelHearCm27 = 1000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List27") float HotelSeeCm27 = 2000.f;
+	/** F before a locked guest room's door: what this hero can do / does (empty: no such door before her) */
+	FString HotelLockDescribe27(const FVector& From) const;
+	FString HotelLockInteract27(const FVector& From);
+	/** a pick or a cast going on: she stays by the lock for its time, then it opens */
+	void TickHotelLocks27();
+	int32 HotelAlarm27(const FVector& At, int32 Bld, bool bLoud, const FString& Label);
+	/** the city's sound's share on the storey she stands on (1: the ground floor, a roof, no building, the switch off): 0.5 the first floor
+	 *  up, 0.25 the second, Full from the third and on any storey of a tower (rd.HushUp27) */
+	float HushUp27(const FVector& Her, class ARDSection* S, float Full, int32* OutK = nullptr, int32* OutBld = nullptr) const;
+	/** tests: "switches27|...", "lock27|...", "pend27|...", "count27|...", "alarm27|..." */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetHotelLocks27() const;
+	/** tests: every guest room's lock made locked again for this session, a pick or a cast going on dropped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void ResetHotelLocks27();
+	/** tests: TownPeople[Index] set at From in plan (at its own height: a townsperson is held to its floor's) and walked by the town's path to
+	 *  To (ARDTownsfolk::ForceWalk25: the doors on its way opened as in play); ReleasePerson27 ends the walk */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") bool WalkPerson27(int32 Index, FVector From, FVector To);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") void ReleasePerson27(int32 Index);
+	/** tests: "hushup27|<switch>|<storey>|<building>|<kind>|<storeys>|<storey's share>|<door's share>|<target>|<hush now>|<volume now>" where she
+	 *  stands, "hbld27|<bi>|<kind>|<storeys>|<state>|<cx>|<cy>|<door x>|<door y>|<door index>" each Heaven building of two storeys or more,
+	 *  "hstand27|<bi>|<storey>|<x>|<y>|<z>" a tile of a kept way on each planned storey */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetHushUp27() const;
+	FString HotelPendKey27; uint8 HotelPendKind27 = 0; float HotelPendUntil27 = -1.f, HotelPendBegan27 = -1.f;
+	FVector HotelPendAt27 = FVector::ZeroVector, HotelPendLock27 = FVector::ZeroVector;
+	TWeakObjectPtr<class UPointLightComponent> HotelGlow27;
+	int32 HotelBreaks27 = 0, HotelPicks27 = 0, HotelCasts27 = 0, HotelRefused27 = 0, HotelSlips27 = 0, HotelNoMana27 = 0, HotelAlarms27 = 0;
+	float HotelManaSpent27 = 0.f;
+	/** the last alarm: heard, seen, the people turned (their indices in TownPeople) */
+	int32 HotelHeard27 = 0, HotelSeen27 = 0;
+	TArray<int32> HotelAlarmed27;
 	/** for the tests: the marks and found ids the cave links made this session taken off again */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Cave16") int32 ForgetCaveLinkMarks16();
 	TArray<int32> CaveLinkMarked16;

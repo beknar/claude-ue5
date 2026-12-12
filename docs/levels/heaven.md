@@ -871,6 +871,38 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 - **The kiosks' clutter** (PR 7, `RD/RDClutter26Squares.cpp`, `rd.Vendors26`): round the square's twelve kiosks, cardboard boxes, a trolley, bins, bags, litter and a newspaper rack, behind and beside them, never in a kiosk's front, its queue or a shopper's way; no straw or mud. Measured (`884 vendors26h`, round z27b): 51 things, 9 of the 10 kiosks with room for two things or more cluttered, all six kinds laid; the layer laid in one go in 172 ms in the editor.
 - **Far walkers** (PR 4, `RD/RDList26d.cpp`, `rd.FarWalk26`): Heaven's crowd and wanderers walk past 30 m as Brokenspire's do. **NOT FIXED** here: `884 faranim26h` (round z27d) read 901 gliders under the old rule and 2 under the new, and 2 more in the cap's check: wanderers and a child 38 to 40 m off, walking their clip at rate 0.93 to 1.1, driven by the budget at rate 1, ticking, unpaused and drawn; their clip's own time moved on 2.47 s in the window, but their tick function was on in 1 of their 5 frames and no bone moved. An earlier round (w26c) read 852 to 0. The cause is not found ([TODO.md](../../TODO.md)).
 
+## The list of 2026-12-11: the hotel and the city's noise (PR 7: `RD/RDList27g.cpp`)
+
+The user's list of 2026-12-11 (`docs/improvements27.txt`, its plan `docs/improvements27_plan.md`), PR 7. No stage: C++ only.
+
+- **A toilet in every hotel bathroom** (`rd.HotelToilet27`, laid when the town is built; RDList23g.cpp's `Enclose`):
+  - A hotel's bath enclosure takes its toilet first. The sink and the tub go in only where they still fit.
+  - If no corner of the room takes a toilet at the enclosure's size, it is tried again larger, taken from the room (the bath is laid before the bed and desk), then as a small bath of a toilet and a sink.
+  - Each bath writes a `toilet27` line in `GetHomes23`: its pass and its layout.
+- **Guest rooms locked for her** (`rd.HotelLocks27`): every guest room's door stays shut when she comes to it from the hallway. This covers the leaves made in play and the town's own doors on the ground floor. From inside the room it opens as before. F says how this hero opens it:
+  - **Breakers:** the heroes of `LockBreakers` and `HotelBreakers27` (the Warrior, the Martial Artist) kick it in. The lock is broken and the door stays open.
+  - **Pickers:** the heroes of `LockPickers` (the Rogue) pick it. She must stay within 120 cm of where she began, measured in 3D, for `WildPickSeconds14` (2 s).
+  - **Casters:** the heroes of `LockCasters27` (the Mage, the Warlock, the Summoner) open it by a held cast. It costs `HotelCastMana27` (15) after `HotelCastSeconds27` (2 s), and a small glow shows at the lock while it lasts. With too little mana, F says so and the door stays locked.
+  - Guests and staff still open the doors as they walk through.
+  - **The alarm:** the hotel's people on her storey hear a lock broken (within 10 m) or see one broken or picked (a clear line within 20 m, not while she is in stealth). They turn to her and cry "Thief!". A town's people cannot turn on her as the wilds' do.
+  - The doors opened stay open for the session (the game instance's `HotelLocks27`). The town's save keeps no door.
+- **The city's noise on the upper floors** (`rd.HushUp27`, RDList22d.cpp's `CityHushTarget22`): the city's sound is lowered by the storey she stands on, whatever the front door.
+  - 0.5 on the first floor up, 0.25 on the second, and `rd.CityHush22`'s 0.15 from the third floor and on any storey of a tower.
+  - The ground floor keeps the door's rule.
+  - In the tower level the city's loop does not play at all.
+- **Measured:**
+  - **Toilets** (`884 hotel27`, rounds b27f and d27e): the hotel's 16 guest rooms each a bath with a toilet and a sink.
+    - The old rule had laid the same 16 toilets in this town.
+    - With the switch on, every toilet went in at the enclosure's own size, in the corner. No tub fitted under either rule (0 of 16).
+  - **Locks** (`884 locks27`, round d27e):
+    - An upper storey's leaf stayed shut before her and opened under the old rule. Each of the six heroes opened it their way: broken, picked, or cast with the mana spent.
+    - A pick abandoned by going a storey down slipped.
+    - On a ground-floor guest room's door, a witness 4 m down the hallway was alarmed by the break (heard, and seen) and one 3 m off by the pick (seen). A guest walked through the locked door opened it after 3.2 s, and the lock stayed locked.
+  - **Hush** (`884 hush27`, round b27h): a home of 7 storeys, the hotel of 3 and an office block of 5.
+    - With the door open, the city's share read 1, 0.5, 0.25 and 0.15 by storey. With it shut, 0.15 on every storey.
+    - The old rule read 1 on the first floor up. The tower level's city volume read 0.
+- **Not seen in play:** by day the hotel's people all walk at the ground floor's height. A townsperson is held to the floor it was laid on, and the sleepers go to their beds without walking. A guest opening an upper storey's door is therefore never seen ([TODO.md](../../TODO.md)).
+
 ## The list of 2026-12-11: the cars' colours, junked vehicles and drivers to scale
 
 The user's list of 2026-12-11 (`docs/improvements27.txt`, its plan `docs/improvements27_plan.md`), PR 5 (`RD/RDList27e.cpp`, `976 cars,junk`, `SourceArt/list27/cars27.json`):
