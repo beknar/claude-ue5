@@ -42,8 +42,11 @@ static TAutoConsoleVariable<float> CVarRDQualityMargin27(TEXT("rd.QualityMargin2
 static TAutoConsoleVariable<FString> CVarRDQualityBiomes27(TEXT("rd.QualityBiomes27"), TEXT("volcanoes,glacial,temperate autumn forests"),
 	TEXT("The list of 2026-12-11 (PR 1): the wilds' biomes (their names in the world's table, comma separated) where rd.Quality27 1 lowers the groups"));
 
-static TAutoConsoleVariable<float> CVarRDQualitySpread27(TEXT("rd.QualitySpread27"), 0.f,
-	TEXT("The list of 2026-12-11 (PR 1): 0 = the three groups changed together; more = one group at a time (the shadows, the reflections, then the global illumination), this many real seconds apart, each change recorded by itself (all together while the loading cover is up)"));
+// (round b27: the global illumination's group took 563 ms to set and the shadows' and reflections' under 1 ms each (888 quality27w's
+// one-at-a-time trial); one group a frame by default: the two cheap ones no longer wait on the dear one's frame, each change's own cost is
+// recorded, and the whole change takes two frames more)
+static TAutoConsoleVariable<int32> CVarRDQualitySpread27(TEXT("rd.QualitySpread27"), 1,
+	TEXT("The list of 2026-12-11 (PR 1): 0 = the three groups changed together; n = one group at a time (the shadows, the reflections, then the global illumination), n frames apart (1, the default: one a frame), each change recorded by itself (all together while the loading cover is up)"));
 
 int32 RDQuality27Mode() { return FMath::Clamp(CVarRDQuality27.GetValueOnGameThread(), 0, 2); }
 
@@ -61,6 +64,7 @@ namespace
 	struct FRDQ27Change
 	{
 		int32 N = 0; double T = 0.0; bool bDown = true; bool bCover = false; bool bDone = false; bool bCut = false;
+		bool bStep = false;          // (the next group of a change spread over frames, not a change of its own: no gap before it)
 		FString Why, From, To;
 		float SetMs = 0.f, BeforeMax = 0.f, BeforeMean = 0.f, AfterMax = 0.f, AfterMean = 0.f; int32 AfterN = 0;
 	};
@@ -76,8 +80,10 @@ namespace
 		TWeakObjectPtr<ARDDungeonGenerator> Gen;
 		double Start = -1.0, LastFrame = 0.0, LastEval = -1e9, LastChange = -1e9, LastFind = -1e9;
 		bool bCover = false;
-		bool bStepping = false;                     // (a spread change under way: the next group after rd.QualitySpread27, not the gap)
-		int32 Changes = 0, Evals = 0;
+		bool bStepping = false;                     // (a spread change under way: the next group after rd.QualitySpread27's frames, not the gap)
+		bool bStepDown = false;                     // (which way it goes: a turn the other way waits for the gap)
+		uint64 LastChangeFrame = 0;
+		int32 Changes = 0, Evals = 0, Taken = 0;    // (Taken: the last change -RDPerf wrote, RDQuality27TakeDone)
 		TArray<FRDQ27Frame> Frames;
 		TArray<FRDQ27Change> Log;
 	};
@@ -115,13 +121,14 @@ namespace
 		}
 	}
 
-	void RDQ27Record(bool bDown, const FString& Why, const FString& From, const FString& To, float SetMs)
+	void RDQ27Record(bool bDown, const FString& Why, const FString& From, const FString& To, float SetMs, bool bStep)
 	{
 		FRDQ27& S = GRDQ27;
 		FRDQ27Change C; C.N = ++S.Changes; C.T = RDQ27Now(); C.bDown = bDown; C.bCover = S.bCover; C.Why = Why; C.From = From; C.To = To; C.SetMs = SetMs;
+		C.bStep = bStep;
 		S.Log.Add(C);
 		if (S.Log.Num() > 32) S.Log.RemoveAt(0);
-		S.LastChange = C.T;
+		S.LastChange = C.T; S.LastChangeFrame = GFrameCounter;
 	}
 
 	/** set the groups to Q through the engine; a group that did not take (a higher priority holds its variable) set at that priority */
@@ -161,7 +168,8 @@ namespace
 			Which += Which.IsEmpty() ? RDQ27Short[I] : *(FString(TEXT("+")) + RDQ27Short[I]);
 		}
 		const bool bWas = S.bActive;
-		S.bActive = true; S.Why = Why; S.bStepping = bMore;
+		const bool bStep = S.bStepping && S.bStepDown;
+		S.bActive = true; S.Why = Why; S.bStepping = bMore; S.bStepDown = true;
 		if (!bAny)
 		{
 			if (!bWas) UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 %s: nothing at Epic to lower (gi refl shadow %s)"), *Why, *From);
@@ -170,9 +178,9 @@ namespace
 		RDQ27Apply(Q);
 		const FString To = RDQ27Text(Scalability::GetQualityLevels());
 		const float Ms = (float)((RDQ27Now() - T0) * 1000.0);
-		RDQ27Record(true, FString::Printf(TEXT("%s [%s]"), *Why, *Which), From, To, Ms);
-		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 lowered %s (%s, biome %s%s): gi refl shadow %s -> %s in %.2f ms%s"), *Which, *Why, *S.Biome, S.bCover ? TEXT(", under the loading cover") : TEXT(""),
-			*From, *To, Ms, bMore ? TEXT(" (the next group after rd.QualitySpread27)") : TEXT(""));
+		RDQ27Record(true, FString::Printf(TEXT("%s [%s]"), *Why, *Which), From, To, Ms, bStep);
+		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 lowered %s (%s, biome %s%s): gi refl shadow %s -> %s in %.2f ms (frame %llu)%s"), *Which, *Why, *S.Biome, S.bCover ? TEXT(", under the loading cover") : TEXT(""),
+			*From, *To, Ms, (unsigned long long)GFrameCounter, bMore ? TEXT(" (the next group after rd.QualitySpread27's frames)") : TEXT(""));
 	}
 
 	/** the groups put back: all at once, or (bOne) the next one alone; the rule lets go once none is left lowered */
@@ -180,6 +188,7 @@ namespace
 	{
 		FRDQ27& S = GRDQ27;
 		const bool bWas = S.bActive;
+		const bool bStep = S.bStepping && !S.bStepDown;
 		bool bSaved = false;
 		for (int32 I = 0; I < RDQ27Groups; ++I) bSaved |= S.Saved[I] >= 0;
 		auto LetGo = [&S]() { S.bActive = false; S.bStepping = false; S.Why = TEXT("none"); S.World.Reset(); };
@@ -200,13 +209,13 @@ namespace
 		}
 		bool bLeft = false;
 		for (int32 I = 0; I < RDQ27Groups; ++I) bLeft |= S.Saved[I] >= 0;
-		if (bLeft) S.bStepping = true; else LetGo();
+		if (bLeft) { S.bStepping = true; S.bStepDown = false; } else LetGo();
 		if (!bAny) { UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 let go (%s): the groups were changed since (%s), left as they are"), Why, *From); return; }
 		RDQ27Apply(Q);
 		const FString To = RDQ27Text(Scalability::GetQualityLevels());
 		const float Ms = (float)((RDQ27Now() - T0) * 1000.0);
-		RDQ27Record(false, FString::Printf(TEXT("%s [%s]"), Why, *Which), From, To, Ms);
-		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 put back %s (%s): gi refl shadow %s -> %s in %.2f ms"), *Which, Why, *From, *To, Ms);
+		RDQ27Record(false, FString::Printf(TEXT("%s [%s]"), Why, *Which), From, To, Ms, bStep);
+		UE_LOG(LogRDList27a, Log, TEXT("RDQUALITY27 put back %s (%s): gi refl shadow %s -> %s in %.2f ms (frame %llu)"), *Which, Why, *From, *To, Ms, (unsigned long long)GFrameCounter);
 	}
 
 	bool RDQ27IsWorst(const FRDWildWorld& W, int32 B, const TArray<FString>& Worst)
@@ -276,7 +285,9 @@ namespace
 		while (Drop < S.Frames.Num() && Now - S.Frames[Drop].T > 8.0) ++Drop;
 		if (Drop > 0) S.Frames.RemoveAt(0, Drop, EAllowShrinking::No);
 		for (FRDQ27Change& C : S.Log) RDQ27Measure(C, Now, false);
-		if (Now - S.LastEval < 0.25) return;
+		const int32 Spread = FMath::Max(0, CVarRDQualitySpread27.GetValueOnGameThread());
+		// (evaluated every 0.25 s; every frame while a change spread over frames is under way, so its next group is not held back)
+		if (!(S.bStepping && Spread > 0) && Now - S.LastEval < 0.25) return;
 		S.LastEval = Now; ++S.Evals;
 		const int32 Mode = RDQuality27Mode();
 		ARDDungeonGenerator* G = RDQ27Gen(W, Now);
@@ -285,9 +296,11 @@ namespace
 		const bool bWant = RDQ27Want(W, G, Mode, Why);
 		S.bWanted = bWant;
 		if (Mode == 0) { if (S.bActive) RDQ27Restore(TEXT("rd.Quality27 0")); return; }
-		const float Spread = FMath::Max(0.f, CVarRDQualitySpread27.GetValueOnGameThread());
-		const bool bOne = Spread > 0.f && !S.bCover;          // (under the cover all at once: it hides them)
-		const bool bGapOk = S.bCover || Now - S.LastChange >= (S.bStepping && bOne ? Spread : FMath::Max(0.f, CVarRDQualityGap27.GetValueOnGameThread()));
+		const bool bOne = Spread > 0 && !S.bCover;            // (under the cover all at once: it hides them)
+		// (the next group of a spread change goes after its frames; a change of its own, or a turn the other way, after the gap)
+		const bool bCont = S.bStepping && bOne && bWant == S.bStepDown;
+		const bool bGapOk = S.bCover || (bCont ? GFrameCounter - S.LastChangeFrame >= (uint64)Spread
+			: Now - S.LastChange >= FMath::Max(0.f, CVarRDQualityGap27.GetValueOnGameThread()));
 		if (bWant)
 		{
 			// (a group set back to Epic by someone while held lowered is lowered again, within the same gap)
@@ -303,6 +316,26 @@ namespace
 		}
 		else if (S.bActive && bGapOk) RDQ27Restore(TEXT("left"), bOne);
 	}
+}
+
+namespace
+{
+	FString RDQ27ChangeLine(const FRDQ27Change& C)
+	{
+		const FRDQ27& S = GRDQ27;
+		return FString::Printf(TEXT("%d|%.2f|%s|%s|%s|%s|%.2f|%d|%.1f|%.1f|%.1f|%.1f|%d|%d|%d"), C.N, S.Start >= 0.0 ? C.T - S.Start : 0.0, C.bDown ? TEXT("down") : TEXT("up"),
+			*C.Why.Replace(TEXT("|"), TEXT("/")), *C.From, *C.To, C.SetMs, C.bCover ? 1 : 0, C.BeforeMax, C.BeforeMean, C.AfterMax, C.AfterMean, C.AfterN,
+			C.bDone ? (C.bCut ? 2 : 1) : 0, C.bStep ? 1 : 0);
+	}
+}
+
+TArray<FString> RDQuality27TakeDone()
+{
+	FRDQ27& S = GRDQ27;
+	TArray<FString> Out;
+	for (const FRDQ27Change& C : S.Log)
+		if (C.bDone && C.N > S.Taken) { Out.Add(RDQ27ChangeLine(C)); S.Taken = C.N; }
+	return Out;
 }
 
 FString RDQuality27Line()
@@ -373,7 +406,7 @@ FString URDQuality27Lib::GetQuality27()
 	const FRDQ27& S = GRDQ27;
 	const Scalability::FQualityLevels Q = Scalability::GetQualityLevels();
 	const double Since = S.LastChange > -1e8 ? RDQ27Now() - S.LastChange : -1.0;
-	return FString::Printf(TEXT("quality27|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%.2f|%s|%d|%d|%.1f|%d|%.1f|%d"), RDQuality27Mode(), S.bActive ? 1 : 0, *S.Why.Replace(TEXT("|"), TEXT("/")),
+	return FString::Printf(TEXT("quality27|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%.2f|%s|%d|%d|%.1f|%d|%d|%d"), RDQuality27Mode(), S.bActive ? 1 : 0, *S.Why.Replace(TEXT("|"), TEXT("/")),
 		Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.ShadowQuality, S.Saved[0], S.Saved[1], S.Saved[2], S.Changes, Since,
 		*S.Biome.Replace(TEXT("|"), TEXT("/")), S.bWanted ? 1 : 0, S.bCover ? 1 : 0, CVarRDQualityGap27.GetValueOnGameThread(), S.Evals, CVarRDQualitySpread27.GetValueOnGameThread(), S.bStepping ? 1 : 0);
 }
@@ -397,12 +430,11 @@ TArray<FString> URDQuality27Lib::GetQuality27Changes()
 	TArray<FString> Out;
 	const FRDQ27& S = GRDQ27;
 	for (const FRDQ27Change& C : S.Log)
-		Out.Add(FString::Printf(TEXT("change|%d|%.2f|%s|%s|%s|%s|%.2f|%d|%.1f|%.1f|%.1f|%.1f|%d|%d"), C.N, S.Start >= 0.0 ? C.T - S.Start : 0.0, C.bDown ? TEXT("down") : TEXT("up"),
-			*C.Why.Replace(TEXT("|"), TEXT("/")), *C.From, *C.To, C.SetMs, C.bCover ? 1 : 0, C.BeforeMax, C.BeforeMean, C.AfterMax, C.AfterMean, C.AfterN, C.bDone ? (C.bCut ? 2 : 1) : 0));
+		Out.Add(TEXT("change|") + RDQ27ChangeLine(C));
 	return Out;
 }
 
 void URDQuality27Lib::ClearQuality27Changes()
 {
-	GRDQ27.Log.Reset();
+	GRDQ27.Log.Reset(); GRDQ27.Taken = GRDQ27.Changes;
 }

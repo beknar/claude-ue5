@@ -13,6 +13,9 @@
 
 /** -RDPerf's line for a place (RDList16.cpp): "<mode>|<active>|<why>|<gi>|<refl>|<shadow>" as it stands now */
 FString RDQuality27Line();
+/** -RDPerf's lines for the changes whose frames have been measured (3 s after each) and not yet written: "<n>|<t>|<down or up>|<why [groups]>|
+ *  <before>|<after>|<set ms>|<cover>|<before max ms>|<before mean>|<after max ms>|<after mean>|<after frames>|<done>|<step>" (as GetQuality27Changes) */
+TArray<FString> RDQuality27TakeDone();
 /** rd.Quality27 as it stands (0, 1 or 2) */
 int32 RDQuality27Mode();
 /** a save (or apply) of the game's user settings made with the player's own levels: the groups the rule holds lowered put back (and the
@@ -25,7 +28,7 @@ class CLAUDE_UE5_API URDQuality27Lib : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 public:
 	/** "quality27|<mode>|<active>|<why>|<gi>|<refl>|<shadow>|<saved gi>|<saved refl>|<saved shadow>|<changes>|<s since the last change>|
-	 *  <biome under her>|<wanted>|<cover up>|<gap s>|<evaluations so far>|<spread s>|<a spread change under way>": the groups as the engine reads them now (Scalability::GetQualityLevels), what the rule
+	 *  <biome under her>|<wanted>|<cover up>|<gap s>|<evaluations so far>|<spread frames>|<a spread change under way>": the groups as the engine reads them now (Scalability::GetQualityLevels), what the rule
 	 *  saved (-1: not lowered by it), why it holds them lowered (city, building, biome, everywhere, or none) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27")
 	static FString GetQuality27();
@@ -38,8 +41,9 @@ public:
 	static FString GetEngineLight27();
 
 	/** every change made since play started (the last 32): "change|<n>|<s since the first frame seen>|<down or up>|<why [the groups changed]>|<gi refl shadow before>|
-	 *  <after>|<set ms (the call itself)>|<cover up>|<before max ms>|<before mean ms>|<after max ms>|<after mean ms>|<after frames>|<done>":
-	 *  the frames' times 2 s before the change and 3 s after it (done 1 once the 3 s have passed, 2 cut short by the world's cleanup, 0 not yet) */
+	 *  <after>|<set ms (the call itself)>|<cover up>|<before max ms>|<before mean ms>|<after max ms>|<after mean ms>|<after frames>|<done>|<step>":
+	 *  the frames' times 2 s before the change and 3 s after it (done 1 once the 3 s have passed, 2 cut short by the world's cleanup, 0 not yet);
+	 *  step 1: the next group of a change spread over frames (rd.QualitySpread27), not a change of its own */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27")
 	static TArray<FString> GetQuality27Changes();
 

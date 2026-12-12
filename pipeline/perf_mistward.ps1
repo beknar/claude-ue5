@@ -29,6 +29,9 @@
 #   and the worst biomes, 2 everywhere); the run's perf25|run line says quality27=<n> and each place's q27| line the groups it was measured
 #   at. Two runs of one package with -PlacesFrom one places file and labels ending "q27off" / "q27on" (their files ..._q27off_<WxH>.txt,
 #   ..._q27on_<WxH>.txt), -NoDoc, then perf_doc.py <performance.md> "List 27: Lumen and shadows at High" <the four files>.
+#   Each change of the groups measured since the place before is a q27change| line after the place's q27| line ("q27change|<kind>|<name>|
+#   <hour>|<n>|<t>|<down/up>|<why [groups]>|<from>|<to>|<set ms>|<cover>|<before max ms>|<before mean>|<after max ms>|<after mean>|
+#   <after frames>|<done>|<step>"): the package's own hitch, printed below as each change's longest frame after it less the mean before it.
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
       [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
       [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1)
@@ -142,6 +145,12 @@ try {
             if ($Quality27 -ge 0) {
                 $q = @($lines | Where-Object { $_ -like "q27|*" })
                 "    quality27={0} (-RDQuality27): {1} places' q27 lines, {2} measured with the groups lowered" -f $Quality27, $q.Count, @($q | Where-Object { ($_ -split '\|')[5] -eq '1' }).Count
+                foreach ($c in @($lines | Where-Object { $_ -like "q27change|*" })) {
+                    $f = $c -split '\|'
+                    if ($f.Count -lt 19) { continue }
+                    "      change {0} at {1} ({2} {3}{4}{5}): call {6} ms, frames before max {7} mean {8} ms, after max {9} ms: hitch {10:N1} ms" -f $f[4], $f[2], $f[6], $f[7],
+                        $(if ($f[11] -eq '1') { ', under the cover' } else { '' }), $(if ($f[18] -eq '1') { ', a step' } else { '' }), $f[10], $f[12], $f[13], $f[14], ([double]$f[14] - [double]$f[13])
+                }
             }
             "    cpu25 lines: {0}, gpu25 lines: {1}, gpu25 pass lines: {2}" -f @($lines | Where-Object { $_ -like "cpu25|*" }).Count, @($lines | Where-Object { $_ -like "gpu25|*" }).Count, @($lines | Where-Object { $_ -match '^gpu25\|[^|]*\|[^|]*\|[^|]*\|(base_nanite|shadows|lumen)\|' }).Count
             if ($Trace) { "    traces: $traces"; Get-ChildItem $traces -Filter *.utrace -ErrorAction SilentlyContinue | ForEach-Object { "      {0} ({1:N0} MB)" -f $_.Name, ($_.Length / 1MB) } }

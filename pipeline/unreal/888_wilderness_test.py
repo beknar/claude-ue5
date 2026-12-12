@@ -11280,7 +11280,8 @@ def q27_changes():
         p = str(l).split("|")
         if len(p) < 15: continue
         out.append({"n": int(p[1]), "t": float(p[2]), "dir": p[3], "why": p[4], "from": p[5], "to": p[6], "set_ms": float(p[7]), "cover": int(p[8]),
-                    "before_max": float(p[9]), "before_mean": float(p[10]), "after_max": float(p[11]), "after_mean": float(p[12]), "after_n": int(p[13]), "done": int(p[14])})
+                    "before_max": float(p[9]), "before_mean": float(p[10]), "after_max": float(p[11]), "after_mean": float(p[12]), "after_n": int(p[13]), "done": int(p[14]),
+                    "step": int(p[15]) if len(p) > 15 else 0})
     return out
 
 
@@ -11295,11 +11296,40 @@ def q27_off(rc, sec=30.0):
 
 
 def q27_hitches(ch):
-    """each change's longest frame in the 3 s after it, less the mean frame of the 2 s before it (the editor's own slowness)"""
-    out = []
+    """each change taken whole (with the groups spread over frames, rd.QualitySpread27: its first group and the steps after it): the longest
+    frame in the 3 s after any of its groups, less the mean frame of the 2 s before its first (the editor's own slowness); judged only where
+    no frame of the 2 s before it took over 500 ms (round b27: the editor's frames took 3.4 s and 10.3 s before a change, and a 1 s limit
+    read over them judges the editor, not the change: NOT JUDGED); each group's call time (set_ms) kept"""
+    seqs = []
     for c in ch:
-        out.append({"n": c["n"], "dir": c["dir"], "why": c["why"], "set_ms": c["set_ms"], "after_max": c["after_max"], "before_mean": c["before_mean"],
-                    "excess_ms": round(c["after_max"] - c["before_mean"], 1) if c["before_mean"] > 0 else None})
+        if c.get("step") and seqs and seqs[-1]["dir"] == c["dir"]: seqs[-1]["parts"].append(c)
+        else: seqs.append({"dir": c["dir"], "parts": [c]})
+    out = []
+    for s in seqs:
+        f = s["parts"][0]; am = max(p["after_max"] for p in s["parts"])
+        judged = f["before_mean"] > 0 and f["before_max"] <= 500.0
+        out.append({"n": f["n"], "ns": [p["n"] for p in s["parts"]], "dir": s["dir"], "why": [p["why"] for p in s["parts"]],
+                    "set_ms": [p["set_ms"] for p in s["parts"]], "cover": f["cover"], "before_max": f["before_max"], "before_mean": f["before_mean"],
+                    "after_max": am, "excess_ms": round(am - f["before_mean"], 1) if f["before_mean"] > 0 else None, "judged": judged,
+                    "note": None if judged else "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"})
+    return out
+
+
+def q27_hitch_sum(ch, hs):
+    """the hitches summed up: every measure kept, the judged ones apart, each group's own call times"""
+    ex = [h["excess_ms"] for h in hs if h["excess_ms"] is not None]
+    jd = [h for h in hs if h["judged"] and h["excess_ms"] is not None]
+    by = {}
+    for c in ch:
+        gr = c["why"].rsplit("[", 1)[-1].rstrip("]") if "[" in c["why"] else "?"
+        by.setdefault(gr, []).append(round(c["set_ms"], 2))
+    out = {"worst_after_ms": max([c["after_max"] for c in ch] or [0.0]), "worst_before_ms": max([c["before_max"] for c in ch] or [0.0]),
+           "worst_set_ms": max([c["set_ms"] for c in ch] or [0.0]), "worst_excess_ms": max(ex or [0.0]),
+           "judged": len(jd), "not_judged": len(hs) - len(jd), "worst_judged_excess_ms": max([h["excess_ms"] for h in jd] or [0.0]),
+           "set_ms_by_groups": by}
+    if not jd:
+        out["note"] = ("NOT JUDGED: editor stalls (every change had a frame over 500 ms in the 2 s before it); the real hitch is the Shipping "
+                       "package's (perf_mistward.ps1: the q27change lines)")
     return out
 
 
@@ -11405,14 +11435,16 @@ def step_quality27w():
             rc["everywhere"], rc["everywhere_after_s"] = yield from q27_until(q27_lowered, 30.0)
             q27_cvar("rd.Quality27", 1)
             rc["one_again"], rc["one_after_s"] = yield from q27_until(q27_epic, 30.0)
-            # (the same place with the groups changed one at a time (rd.QualitySpread27 3): each group's own hitch, against all three at once above)
-            res["spread_from_n"] = (q27_changes() or [{"n": 0}])[-1]["n"] + 1
-            q27_cvar("rd.QualitySpread27", 3)
-            q27_cvar("rd.Quality27", 2)
-            rc["spread_down"], rc["spread_down_s"] = yield from q27_until(lambda d_: q27_lowered(d_) and d_.get("stepping") == 0, 60.0)
-            q27_cvar("rd.Quality27", 1)
-            rc["spread_up"], rc["spread_up_s"] = yield from q27_until(q27_epic, 60.0)
+            # (the same place with the three groups changed together (rd.QualitySpread27 0), against one a frame (the default, 1) above)
+            res["together_from_n"] = (q27_changes() or [{"n": 0}])[-1]["n"] + 1
             q27_cvar("rd.QualitySpread27", 0)
+            q27_cvar("rd.Quality27", 2)
+            rc["together_down"], rc["together_down_s"] = yield from q27_until(q27_lowered, 60.0)
+            q27_cvar("rd.Quality27", 1)
+            rc["together_up"], rc["together_up_s"] = yield from q27_until(q27_epic, 60.0)
+            yield from rwait(3.5)          # (the together trial's last change measured before the default is back)
+            q27_cvar("rd.QualitySpread27", 1)
+            res["together_to_n"] = (q27_changes() or [{"n": 0}])[-1]["n"]
         # ---- the other worst biomes
         for bn, mk in (("glacial", 160), ("temperate autumn forests", 80)):
             bp = find_biome_point(bn, mk)
@@ -11423,15 +11455,14 @@ def step_quality27w():
         yield from rwait(3.5)
         ch = q27_changes(); res["changes"] = ch
         gap = q27_read().get("gap", 5.0)
-        sn = res.get("spread_from_n", 10 ** 9)
-        ch0 = [c for c in ch if c["n"] < sn or c["why"].startswith("biome")]          # (the spread trial's own steps come 3 s apart)
-        res["gaps"] = [round(b_["t"] - a_["t"], 2) for a_, b_ in zip(ch0, ch0[1:]) if not b_["why"].startswith("rd.Quality27 0") and not b_["cover"]
-                       and not (a_["n"] >= sn and b_["n"] >= sn and b_["n"] - a_["n"] == 1 and not b_["why"].startswith("biome"))]
+        tn, tm = res.get("together_from_n", 10 ** 9), res.get("together_to_n", 10 ** 9)
+        in_t = lambda c_: tn <= c_["n"] <= tm
+        # (a spread change's next groups come a frame apart (rd.QualitySpread27 1): no gap before them)
+        res["gaps"] = [round(b_["t"] - a_["t"], 2) for a_, b_ in zip(ch, ch[1:]) if not b_["why"].startswith("rd.Quality27 0") and not b_["cover"] and not b_["step"]]
         res["hitches"] = q27_hitches(ch)
-        ex = [h["excess_ms"] for h in res["hitches"] if h["excess_ms"] is not None]
-        res["hitch"] = {"worst_after_ms": max([c["after_max"] for c in ch] or [0.0]), "worst_before_ms": max([c["before_max"] for c in ch] or [0.0]),
-                        "worst_set_ms": max([c["set_ms"] for c in ch] or [0.0]), "worst_excess_ms": max(ex or [0.0]),
-                        "all_at_once": [h for h in res["hitches"] if h["n"] < sn], "spread": [h for h in res["hitches"] if h["n"] >= sn]}
+        res["hitch"] = q27_hitch_sum(ch, res["hitches"])
+        res["hitch"]["one_a_frame"] = [h for h in res["hitches"] if not (tn <= h["n"] <= tm)]
+        res["hitch"]["together"] = [h for h in res["hitches"] if tn <= h["n"] <= tm]
 
         def num_(x):
             try: return float(x)
@@ -11455,22 +11486,27 @@ def step_quality27w():
         conds["plains_shot"] = bool(pl.get("shot"))
         conds["plains_everywhere"] = q27_lowered(pl.get("everywhere", {})) and pl.get("everywhere", {}).get("why") == "everywhere"
         conds["plains_one_back"] = q27_epic(pl.get("one_again", {}))
-        conds["spread_down"] = q27_lowered(pl.get("spread_down", {}))
-        conds["spread_up"] = q27_epic(pl.get("spread_up", {}))
-        conds["spread_one_at_a_time"] = len([h for h in res["hitch"]["spread"] if "[" in h["why"] and "+" not in h["why"]]) >= 6
+        conds["together_down"] = q27_lowered(pl.get("together_down", {}))
+        conds["together_up"] = q27_epic(pl.get("together_up", {}))
+        conds["together_all_three"] = len([c for c in ch if in_t(c) and "shadow+refl+gi" in c["why"]]) >= 2
+        # (by default one group a frame: every change out of the cover and the switch's off and out of the together trial a single group, its steps marked)
+        one_ = [c for c in ch if not in_t(c) and not c["cover"] and not c["why"].startswith(("rd.Quality27 0", "world cleanup", "exit"))]
+        conds["one_group_a_frame"] = len(one_) >= 6 and all("+" not in c["why"] for c in one_) and sum(1 for c in one_ if c["step"]) >= 4
         for bn in ("glacial", "temperate autumn forests"):
             rc = P.get(bn, {}); k = bn.replace(" ", "_")
             conds[f"{k}_lowered"] = rc.get("point_km") is not None and q27_lowered(rc.get("state", {})) and str(rc.get("state", {}).get("why", "")).startswith("biome")
         conds["gap_kept"] = all(x >= 0.95 * gap for x in res["gaps"])
         conds["changes_logged"] = len(ch) >= 6 and all(c["done"] for c in ch)
-        conds["no_long_hitch"] = res["hitch"]["worst_excess_ms"] <= 1000.0
+        # (the hitch judged only where the editor's frames before the change were under 500 ms; each group's call itself under 1.5 s always)
+        conds["no_long_hitch"] = all(h["excess_ms"] <= 1000.0 for h in res["hitches"] if h["judged"] and h["excess_ms"] is not None)
+        conds["set_ms_under_1500"] = all(c["set_ms"] < 1500.0 for c in ch)
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        q27_cvar("rd.QualitySpread27", 0); q27_cvar("rd.Quality27", 0)
+        q27_cvar("rd.QualitySpread27", 1); q27_cvar("rd.Quality27", 0)
         yield from rwait(0.6)          # (the rule's tick puts back what it lowered before the forced groups are)
         for n in forced: q27_cvar(n, was[n])
         q27_cvar("rd.Quality27", 1)

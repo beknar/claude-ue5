@@ -316,6 +316,9 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		if (Pl.Kind == TEXT("home")) RDPerf16Write(Perf16File, PerfHomeLine19(Pl.Name));          // (which home, and whether she stood in its level, isolated)
 		// (the list of 2026-12-11, PR 1: the light's groups as they stood over the measure, and whether rd.Quality27 held them lowered: RDList27a.cpp)
 		RDPerf16Write(Perf16File, FString::Printf(TEXT("q27|%s|%s|%.0f|%s"), *Pl.Kind, *Pl.Name, Pl.Hour, *RDQuality27Line()));
+		// (and every change of the groups measured since the last place: the call's own time and the frames round it, the real hitch in a package)
+		for (const FString& C : RDQuality27TakeDone())
+			RDPerf16Write(Perf16File, FString::Printf(TEXT("q27change|%s|%s|%.0f|%s"), *Pl.Kind, *Pl.Name, Pl.Hour, *C));
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 %s"), *L);
 		// (the list of 2026-12-07, PR 1: the cpu25 lines now; then, standing (not on a run), ProfileGPU's captures of the GPU's passes, after
 		// the measured frames so they take nothing from them)
