@@ -5793,6 +5793,31 @@ public:
 	/** how many the crowd wants at an hour (0 at night) */
 	int32 CrowdWant24(float Hour) const;
 	float CrowdHour24() const { return CrowdHourForce24 >= 0.f ? CrowdHourForce24 : TownHour; }
+	// ---- the square's people counted, capped and set (the user's of 2026-12-12: RDSquareNpcs.cpp; rd.SquareCount, rd.SquareNPCs, rd.SquareCap)
+	/** everyone in the square of the city she is in: "<city>|<total>|<crowd>|<shoppers>|<passers>|<children>|<wanderers>|<figures>|<keepers>|
+	 *  <workers>|<townsfolk>|<guards>|<cap>|<setting, -1 none>|<crowd wanted>" ("-|..." with no square) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Square") FString GetSquareNpcs() const;
+	/** rd.SquareNPCs: this city's square's people by day (n < 0: the Crowd line's again), kept in the game instance's counters.
+	 *  "ok|<what to say>" or "no|<what to say>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Square") FString SetSquareNpcs(int32 N);
+	/** a city's setting (-1: none) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Square") int32 GetSquareSetting(const FString& City) const;
+	/** rd.SquareCap (130) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Square") int32 SquareCap() const;
+	/** the city key of the square she is in ("Brokenspire" at home, else the town's name) */
+	FString SquareCity() const;
+	/** the crowd's want once the city's setting and the cap are applied (the crowd's pass, five times a second); it also moves
+	 *  SquareOthersShare and keeps the last reading */
+	int32 SquareCrowdWant(int32 Base, float Hour) const;
+	/** the share of their own number the square's shoppers and the town's wanderers keep (1: all): lowered while the square is over its
+	 *  setting or cap with the crowd already gone, raised again once there is room */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Square") float GetSquareOthersShare() const { return SquareOthersShare; }
+	mutable float SquareOthersShare = 1.f;
+	/** the square's total at the last pass (and every add since), and the cap: over it the crowd lets the excess go at once, and no
+	 *  shopper, passer or child is made while it is full */
+	mutable int32 SquareTotalLast = 0;
+	bool SquareOverCap() const { const int32 C = SquareCap(); return C > 0 && SquareTotalLast > C; }
+	bool SquareAtCap() const { const int32 C = SquareCap(); return C > 0 && SquareTotalLast >= C; }
 	/** tests: a line a member, "<i>|<look>|<state>|<band>|<dist cm>|<shadow>|<hidden>|<instanced>|<x>|<y>|<z>|<fade>|<ticking>|<tick interval>|<forced lod>|<on screen>|<capsule>|<pose>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetCrowdLines24() const;
 	/** tests: the members standing (fading ones too) */

@@ -1,0 +1,218 @@
+{
+ "tag": "sq3",
+ "plan": [
+  "square27"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "square27",
+   "ok": true,
+   "square": [
+    -1350,
+    -8100
+   ],
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 38,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 1.89,
+     "real_s": 1.89
+    },
+    "last": {
+     "gen_ticks": 47,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 2.29,
+     "real_s": 2.29
+    }
+   },
+   "high": {
+    "n": 22,
+    "median": 130,
+    "max": 132,
+    "min": 111,
+    "last": {
+     "city": "Brokenspire",
+     "total": 130,
+     "crowd": 58,
+     "shoppers": 27,
+     "passers": 1,
+     "children": 2,
+     "wanderers": 13,
+     "figures": 7,
+     "keepers": 12,
+     "workers": 8,
+     "townsfolk": 2,
+     "guards": 0,
+     "cap": 130,
+     "setting": -1,
+     "crowd_want": 58
+    }
+   },
+   "count_said": [
+    "rd.SquareCount: 130 people in Brokenspire's square (cap 130, the Crowd line's): crowd 58, shoppers 27, passers 1, children 2, wanderers 13, performers and others 7, keepers 12, workers 8, townsfolk 2, guards 0",
+    "rd.SquareCount: 130 people in Brokenspire's square (cap 130, the Crowd line's): crowd 58, shoppers 27, passers 1, children 2, wanderers 13, performers and others 7, keepers 12, workers 8, townsfolk 2, guards 0"
+   ],
+   "count_read": {
+    "city": "Brokenspire",
+    "total": 129,
+    "crowd": 58,
+    "shoppers": 28,
+    "passers": 1,
+    "children": 2,
+    "wanderers": 11,
+    "figures": 7,
+    "keepers": 12,
+    "workers": 8,
+    "townsfolk": 2,
+    "guards": 0,
+    "cap": 130,
+    "setting": -1,
+    "crowd_want": 58
+   },
+   "set200_said": [
+    "rd.SquareNPCs: Brokenspire's square set to 130 by day (the cap is 130)",
+    "rd.SquareNPCs: Brokenspire's square set to 130 by day (the cap is 130)"
+   ],
+   "set200_setting": 130,
+   "other_city_setting": -1,
+   "at130": {
+    "n": 23,
+    "median": 130,
+    "max": 131,
+    "min": 128,
+    "last": {
+     "city": "Brokenspire",
+     "total": 131,
+     "crowd": 49,
+     "shoppers": 26,
+     "passers": 2,
+     "children": 2,
+     "wanderers": 27,
+     "figures": 4,
+     "keepers": 12,
+     "workers": 7,
+     "townsfolk": 2,
+     "guards": 0,
+     "cap": 130,
+     "setting": 130,
+     "crowd_want": 49
+    }
+   },
+   "shot_130": true,
+   "at50": {
+    "n": 23,
+    "median": 50,
+    "max": 51,
+    "min": 49,
+    "last": {
+     "city": "Brokenspire",
+     "total": 50,
+     "crowd": 3,
+     "shoppers": 7,
+     "passers": 1,
+     "children": 0,
+     "wanderers": 11,
+     "figures": 6,
+     "keepers": 12,
+     "workers": 7,
+     "townsfolk": 3,
+     "guards": 0,
+     "cap": 130,
+     "setting": 50,
+     "crowd_want": 3
+    }
+   },
+   "cap60": {
+    "n": 26,
+    "median": 60,
+    "max": 60,
+    "min": 60,
+    "last": {
+     "city": "Brokenspire",
+     "total": 60,
+     "crowd": 28,
+     "shoppers": 0,
+     "passers": 0,
+     "children": 2,
+     "wanderers": 0,
+     "figures": 5,
+     "keepers": 12,
+     "workers": 8,
+     "townsfolk": 5,
+     "guards": 0,
+     "cap": 60,
+     "setting": -1,
+     "crowd_want": 28
+    }
+   },
+   "share_at_cap60": 0.15999998152256012,
+   "reset_high": {
+    "n": 24,
+    "median": 130,
+    "max": 132,
+    "min": 128,
+    "last": {
+     "city": "Brokenspire",
+     "total": 129,
+     "crowd": 58,
+     "shoppers": 18,
+     "passers": 1,
+     "children": 2,
+     "wanderers": 23,
+     "figures": 5,
+     "keepers": 12,
+     "workers": 7,
+     "townsfolk": 3,
+     "guards": 0,
+     "cap": 130,
+     "setting": -1,
+     "crowd_want": 58
+    }
+   },
+   "share_after": 1.0,
+   "reset_setting": -1,
+   "usage_said": [
+    "rd.SquareNPCs <0-130 | reset>: the people in this city's square by day",
+    "rd.SquareNPCs <0-130 | reset>: the people in this city's square by day"
+   ],
+   "fixed_floor": {
+    "at50": 28,
+    "cap60": 30
+   },
+   "checks": {
+    "no_error": true,
+    "count_said": true,
+    "count_kinds_add_up": true,
+    "high_under_cap": true,
+    "set200_taken_as_130": true,
+    "setting_this_city_only": true,
+    "at130_reached": true,
+    "at50": true,
+    "cap60": true,
+    "reset_back_to_high": true,
+    "reset": true,
+    "usage_said": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_sq3_square27_130.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

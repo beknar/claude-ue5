@@ -843,7 +843,7 @@ void ARDCrowd24::ShopPass24(float Now)
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S) return;
 	const int32 DayN = FMath::Max(G->CrowdWant24(12.f), 1);
-	const float Frac = FMath::Clamp((float)G->CrowdWant24(G->CrowdHour24()) / DayN, 0.f, 1.f);
+	const float Frac = FMath::Clamp((float)G->CrowdWant24(G->CrowdHour24()) / DayN, 0.f, 1.f) * G->GetSquareOthersShare();          // (the square's setting and cap: RDSquareNpcs.cpp)
 	const bool bShop = CVarRDShoppers24.GetValueOnGameThread() != 0;
 	const bool bCatch = Now - BornAt < 20.f;
 	// ---- the places again every 5 s for empty queues (a place of work or a performer laid since)
