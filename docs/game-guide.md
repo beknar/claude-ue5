@@ -282,6 +282,7 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.Tier <1-30, 0>` | her growth tier for testing (0: the game's own) |
 | `rd.RevealMap [off]` | the whole map shown |
 | `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her |
+| `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes |
 | `rd.WildRunSpeed <1, 5, 10, 15, 20, 30, 40>` | her running speed in the wilds |
 
 ## The heroes
