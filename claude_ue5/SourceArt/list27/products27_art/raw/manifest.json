@@ -1,0 +1,1250 @@
+[
+ {
+  "id": "g_oatcrisp",
+  "seed": 1163300197,
+  "index": 0,
+  "image": "4ec26e66-2086-4f69-9e37-b8a404aa432e.png",
+  "file": "g_oatcrisp_0.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a breakfast cereal box, a white bowl of golden oat flakes with milk and a spoon, warm orange and yellow sunrise background, the made-up brand name \"Sunvale\" printed large in bold letters at the top and the words \"Oat Crisps\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_oatcrisp",
+  "seed": 1163308116,
+  "index": 1,
+  "image": "cb1622f5-524e-4035-9ded-ef87883b3d71.png",
+  "file": "g_oatcrisp_1.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a breakfast cereal box, a white bowl of golden oat flakes with milk and a spoon, warm orange and yellow sunrise background, the made-up brand name \"Sunvale\" printed large in bold letters at the top and the words \"Oat Crisps\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_berryrings",
+  "seed": 1389707680,
+  "index": 0,
+  "image": "4a297e94-d87d-4e14-9e01-06595d5bcb80.png",
+  "file": "g_berryrings_0.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a breakfast cereal box, a bowl of pink cereal rings with blueberries and raspberries, purple background with white stars, the made-up brand name \"Berrowdale\" printed large in bold letters at the top and the words \"Berry Rings\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_berryrings",
+  "seed": 1389715599,
+  "index": 1,
+  "image": "3a5c3567-0da3-4c61-af26-e10a6baeb274.png",
+  "file": "g_berryrings_1.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a breakfast cereal box, a bowl of pink cereal rings with blueberries and raspberries, purple background with white stars, the made-up brand name \"Berrowdale\" printed large in bold letters at the top and the words \"Berry Rings\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_honeyflakes",
+  "seed": 424373152,
+  "index": 0,
+  "image": "baddc48c-173a-4689-9f22-668981713671.png",
+  "file": "g_honeyflakes_0.png",
+  "size": [
+   832,
+   1280
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a breakfast cereal box, crisp corn flakes with a honey dipper dripping honey, a honeycomb pattern, gold and cream colours, the made-up brand name \"Ambergold\" printed large in bold letters at the top and the words \"Honey Flakes\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_honeyflakes",
+  "seed": 424381071,
+  "index": 1,
+  "image": "5bc7dbd3-c647-45c0-b8a0-0d5786f5cc2e.png",
+  "file": "g_honeyflakes_1.png",
+  "size": [
+   832,
+   1280
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a breakfast cereal box, crisp corn flakes with a honey dipper dripping honey, a honeycomb pattern, gold and cream colours, the made-up brand name \"Ambergold\" printed large in bold letters at the top and the words \"Honey Flakes\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_spaghetti",
+  "seed": 239495070,
+  "index": 0,
+  "image": "db007c25-3f75-4684-a5e0-c746556043e7.png",
+  "file": "g_spaghetti_0.png",
+  "size": [
+   576,
+   1536
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a tall narrow pasta box, a plate of spaghetti with tomato sauce and basil, deep blue and white colours, a clear window strip showing dry pasta, the made-up brand name \"Casa Lumio\" printed large in bold letters at the top and the words \"Spaghetti\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_spaghetti",
+  "seed": 239502989,
+  "index": 1,
+  "image": "c481a890-0b38-4633-bb6a-c976336f6351.png",
+  "file": "g_spaghetti_1.png",
+  "size": [
+   576,
+   1536
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a tall narrow pasta box, a plate of spaghetti with tomato sauce and basil, deep blue and white colours, a clear window strip showing dry pasta, the made-up brand name \"Casa Lumio\" printed large in bold letters at the top and the words \"Spaghetti\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_rice",
+  "seed": 1799942992,
+  "index": 0,
+  "image": "21321fb1-a357-4717-bf6b-deeacfc2c295.png",
+  "file": "g_rice_0.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a rice box, a bowl of white rice with green paddy fields behind it, green and white colours, the made-up brand name \"Paddywell\" printed large in bold letters at the top and the words \"Long Grain Rice\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_rice",
+  "seed": 1799950911,
+  "index": 1,
+  "image": "6ca15321-1ead-484a-adad-0236d4e2a95f.png",
+  "file": "g_rice_1.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a rice box, a bowl of white rice with green paddy fields behind it, green and white colours, the made-up brand name \"Paddywell\" printed large in bold letters at the top and the words \"Long Grain Rice\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_tomatosoup",
+  "seed": 1704141581,
+  "index": 0,
+  "image": "7af9a10a-7f94-4401-9d5e-3a2051d23406.png",
+  "file": "g_tomatosoup_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a soup label, ripe red tomatoes and a steaming bowl of tomato soup, red and cream colours, the made-up brand name \"Redbarrow\" printed large in bold letters at the top and the words \"Tomato Soup\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_tomatosoup",
+  "seed": 1704149500,
+  "index": 1,
+  "image": "cbe562b5-2bdc-42e0-9ec5-4edd5123834f.png",
+  "file": "g_tomatosoup_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a soup label, ripe red tomatoes and a steaming bowl of tomato soup, red and cream colours, the made-up brand name \"Redbarrow\" printed large in bold letters at the top and the words \"Tomato Soup\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_beans",
+  "seed": 986248083,
+  "index": 0,
+  "image": "8271205a-a36b-42af-ab14-3f936942eee8.png",
+  "file": "g_beans_0.png",
+  "size": [
+   1152,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a label of baked beans in tomato sauce on a spoon, teal and orange colours, the made-up brand name \"Hearthside\" printed large in bold letters at the top and the words \"Baked Beans\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_beans",
+  "seed": 986256002,
+  "index": 1,
+  "image": "f5e52468-b646-4389-b8d7-5e5e528c60ed.png",
+  "file": "g_beans_1.png",
+  "size": [
+   1152,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a label of baked beans in tomato sauce on a spoon, teal and orange colours, the made-up brand name \"Hearthside\" printed large in bold letters at the top and the words \"Baked Beans\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_corn",
+  "seed": 1131103616,
+  "index": 0,
+  "image": "3d677b4d-d5d0-423d-b89f-a20eeb450ce5.png",
+  "file": "g_corn_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a label of golden sweet corn kernels and a fresh corn cob with green husks, green and yellow colours, the made-up brand name \"Goldmeadow\" printed large in bold letters at the top and the words \"Sweet Corn\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_corn",
+  "seed": 1131111535,
+  "index": 1,
+  "image": "d7b841aa-51be-49a9-8809-597a12b28407.png",
+  "file": "g_corn_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a label of golden sweet corn kernels and a fresh corn cob with green husks, green and yellow colours, the made-up brand name \"Goldmeadow\" printed large in bold letters at the top and the words \"Sweet Corn\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_coffee",
+  "seed": 148268933,
+  "index": 0,
+  "image": "d0f5460e-fcb8-4bf8-9fc6-d0b8b76b4932.png",
+  "file": "g_coffee_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a coffee label, roasted coffee beans and a steaming cup, dark brown and copper colours, the made-up brand name \"Duskroast\" printed large in bold letters at the top and the words \"Ground Coffee\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_coffee",
+  "seed": 148276852,
+  "index": 1,
+  "image": "370cf920-2524-4f09-9675-e04fa8f7d24d.png",
+  "file": "g_coffee_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a coffee label, roasted coffee beans and a steaming cup, dark brown and copper colours, the made-up brand name \"Duskroast\" printed large in bold letters at the top and the words \"Ground Coffee\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_water",
+  "seed": 330626288,
+  "index": 0,
+  "image": "2e45233d-9f17-4667-81b5-9fdfc0c7cf8e.png",
+  "file": "g_water_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a bottled water label, snowy mountains and a clear blue spring, light blue and white colours, the made-up brand name \"Clearfen\" printed large in bold letters at the top and the words \"Spring Water\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_water",
+  "seed": 330634207,
+  "index": 1,
+  "image": "4e4e6d9c-132b-4682-8e44-2ed6fe2b1c2f.png",
+  "file": "g_water_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a bottled water label, snowy mountains and a clear blue spring, light blue and white colours, the made-up brand name \"Clearfen\" printed large in bold letters at the top and the words \"Spring Water\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_lemonade",
+  "seed": 574474533,
+  "index": 0,
+  "image": "b78001a7-70a3-4141-9ba5-b67a6b1aa757.png",
+  "file": "g_lemonade_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a lemonade label, sliced lemons and mint leaves with bubbles, bright yellow and green colours, the made-up brand name \"Zestling\" printed large in bold letters at the top and the words \"Lemonade\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_lemonade",
+  "seed": 574482452,
+  "index": 1,
+  "image": "cfbf5c29-d63a-43bb-9da3-e04fdd01a482.png",
+  "file": "g_lemonade_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a lemonade label, sliced lemons and mint leaves with bubbles, bright yellow and green colours, the made-up brand name \"Zestling\" printed large in bold letters at the top and the words \"Lemonade\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_orangesoda",
+  "seed": 808383204,
+  "index": 0,
+  "image": "0bc12771-7376-4286-b833-be3302a9d076.png",
+  "file": "g_orangesoda_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, an orange soda label, juicy orange slices and fizzing bubbles, orange and white colours, the made-up brand name \"Fizzbrook\" printed large in bold letters at the top and the words \"Orange Soda\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_orangesoda",
+  "seed": 808391123,
+  "index": 1,
+  "image": "e9f0c507-c849-4409-b691-407a84c983d0.png",
+  "file": "g_orangesoda_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, an orange soda label, juicy orange slices and fizzing bubbles, orange and white colours, the made-up brand name \"Fizzbrook\" printed large in bold letters at the top and the words \"Orange Soda\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_crisps",
+  "seed": 290002494,
+  "index": 0,
+  "image": "71de2d7d-5780-4159-96d4-acceb7b6126a.png",
+  "file": "g_crisps_0.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a snack bag of potato crisps, a pile of golden potato chips and salt crystals, red and white colours, the made-up brand name \"Crunchwell\" printed large in bold letters at the top and the words \"Sea Salt Crisps\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_crisps",
+  "seed": 290010413,
+  "index": 1,
+  "image": "90705c53-16bf-425e-9f25-9ec026190463.png",
+  "file": "g_crisps_1.png",
+  "size": [
+   832,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a snack bag of potato crisps, a pile of golden potato chips and salt crystals, red and white colours, the made-up brand name \"Crunchwell\" printed large in bold letters at the top and the words \"Sea Salt Crisps\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_cookies",
+  "seed": 1882467595,
+  "index": 0,
+  "image": "9557f51c-c153-48fd-b5b0-045f1f2633f0.png",
+  "file": "g_cookies_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a cookie box, a stack of golden oat cookies with a glass of milk, warm brown and cream colours, the made-up brand name \"Nanna Pell's\" printed large in bold letters at the top and the words \"Oat Cookies\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_cookies",
+  "seed": 1882475514,
+  "index": 1,
+  "image": "f787459c-331a-48c2-bc12-45b3d7edb044.png",
+  "file": "g_cookies_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a cookie box, a stack of golden oat cookies with a glass of milk, warm brown and cream colours, the made-up brand name \"Nanna Pell's\" printed large in bold letters at the top and the words \"Oat Cookies\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_jam",
+  "seed": 1962625601,
+  "index": 0,
+  "image": "fff7f85c-ae92-48a1-9ce3-57af458894e4.png",
+  "file": "g_jam_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a jam label, fresh strawberries and strawberry jam on bread, red and white gingham border, the made-up brand name \"Briarhill\" printed large in bold letters at the top and the words \"Strawberry Jam\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_jam",
+  "seed": 1962633520,
+  "index": 1,
+  "image": "ca5c80ff-9411-4e35-9485-0149fdfd1e03.png",
+  "file": "g_jam_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a jam label, fresh strawberries and strawberry jam on bread, red and white gingham border, the made-up brand name \"Briarhill\" printed large in bold letters at the top and the words \"Strawberry Jam\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_honey",
+  "seed": 397966526,
+  "index": 0,
+  "image": "7444b145-7340-4a28-a84e-8034f7e0a3e0.png",
+  "file": "g_honey_0.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a honey label, a honeybee and honeycomb with wildflowers, amber and gold colours, the made-up brand name \"Wildcomb\" printed large in bold letters at the top and the words \"Honey\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "g_honey",
+  "seed": 397974445,
+  "index": 1,
+  "image": "c610db3c-2cb5-470b-8b2e-b77344f30c20.png",
+  "file": "g_honey_1.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a honey label, a honeybee and honeycomb with wildflowers, amber and gold colours, the made-up brand name \"Wildcomb\" printed large in bold letters at the top and the words \"Honey\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_painrelief",
+  "seed": 3163458,
+  "index": 0,
+  "image": "a7218215-3683-49e8-b96b-b1a2122f3bd4.png",
+  "file": "p_painrelief_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small white medicine box for pain relief tablets, a blue wave stripe, a picture of two white tablets, dosage boxes of small print, the made-up brand name \"Calmora\" printed large in bold letters at the top and the words \"Pain Relief Tablets\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_painrelief",
+  "seed": 3171377,
+  "index": 1,
+  "image": "f7760e23-e7cf-475c-b8f0-92b223d908c9.png",
+  "file": "p_painrelief_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small white medicine box for pain relief tablets, a blue wave stripe, a picture of two white tablets, dosage boxes of small print, the made-up brand name \"Calmora\" printed large in bold letters at the top and the words \"Pain Relief Tablets\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_coldflu",
+  "seed": 346763636,
+  "index": 0,
+  "image": "b0ff2ed1-6679-4185-943b-5483b7f9f8ef.png",
+  "file": "p_coldflu_0.png",
+  "size": [
+   1216,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small medicine box for cold and flu capsules, a crescent moon and stars, navy blue and silver colours, the made-up brand name \"Nightvale\" printed large in bold letters at the top and the words \"Cold and Flu\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_coldflu",
+  "seed": 346771555,
+  "index": 1,
+  "image": "b084d75b-a549-4a7c-a433-fe91f2f40c04.png",
+  "file": "p_coldflu_1.png",
+  "size": [
+   1216,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small medicine box for cold and flu capsules, a crescent moon and stars, navy blue and silver colours, the made-up brand name \"Nightvale\" printed large in bold letters at the top and the words \"Cold and Flu\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_allergy",
+  "seed": 1282517978,
+  "index": 0,
+  "image": "59e3e6e3-528d-48bf-baa5-b87527acf027.png",
+  "file": "p_allergy_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small medicine box for allergy tablets, green leaves and a dandelion seed head, green and white colours, the made-up brand name \"Pollenix\" printed large in bold letters at the top and the words \"Allergy Relief\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_allergy",
+  "seed": 1282525897,
+  "index": 1,
+  "image": "ddf0e700-80c0-4233-805e-3d91a99312c6.png",
+  "file": "p_allergy_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small medicine box for allergy tablets, green leaves and a dandelion seed head, green and white colours, the made-up brand name \"Pollenix\" printed large in bold letters at the top and the words \"Allergy Relief\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_antacid",
+  "seed": 1042991573,
+  "index": 0,
+  "image": "ec53c821-f97f-4a88-a968-b7a260fd3f02.png",
+  "file": "p_antacid_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small box of chewable antacid tablets, pink round chews and mint leaves, pink and white colours, the made-up brand name \"Settlewell\" printed large in bold letters at the top and the words \"Antacid Chews\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_antacid",
+  "seed": 1042999492,
+  "index": 1,
+  "image": "2e3ee950-13c7-49cf-81b7-ce056a5527cf.png",
+  "file": "p_antacid_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small box of chewable antacid tablets, pink round chews and mint leaves, pink and white colours, the made-up brand name \"Settlewell\" printed large in bold letters at the top and the words \"Antacid Chews\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_eyedrops",
+  "seed": 165063280,
+  "index": 0,
+  "image": "2c52f413-6810-4785-b4b1-9475ec7b52bc.png",
+  "file": "p_eyedrops_0.png",
+  "size": [
+   768,
+   1408
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a slim small box for eye drops, a water droplet over a calm blue eye shape, sky blue and white colours, the made-up brand name \"Brightlid\" printed large in bold letters at the top and the words \"Eye Drops\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_eyedrops",
+  "seed": 165071199,
+  "index": 1,
+  "image": "63adf975-b5a3-4271-8098-9b3cbe66f032.png",
+  "file": "p_eyedrops_1.png",
+  "size": [
+   768,
+   1408
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a slim small box for eye drops, a water droplet over a calm blue eye shape, sky blue and white colours, the made-up brand name \"Brightlid\" printed large in bold letters at the top and the words \"Eye Drops\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_vitc",
+  "seed": 370767751,
+  "index": 0,
+  "image": "bddcafa1-587a-4957-b316-672847c601df.png",
+  "file": "p_vitc_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a vitamin label, juicy orange halves and a sunburst, orange and white colours, the made-up brand name \"Citrella\" printed large in bold letters at the top and the words \"Vitamin C\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_vitc",
+  "seed": 370775670,
+  "index": 1,
+  "image": "0c285cee-6b55-4b3a-b585-259b1897fde9.png",
+  "file": "p_vitc_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a vitamin label, juicy orange halves and a sunburst, orange and white colours, the made-up brand name \"Citrella\" printed large in bold letters at the top and the words \"Vitamin C\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_multivit",
+  "seed": 1274505505,
+  "index": 0,
+  "image": "8d83172a-3800-4f23-9e9c-0d8eab7139f4.png",
+  "file": "p_multivit_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a multivitamin label, colourful round tablets and a green leaf, green and white colours, the made-up brand name \"Dailyspring\" printed large in bold letters at the top and the words \"Multivitamin\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_multivit",
+  "seed": 1274513424,
+  "index": 1,
+  "image": "e83f9cd9-c3a7-4ebe-b969-c742f50f4427.png",
+  "file": "p_multivit_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a multivitamin label, colourful round tablets and a green leaf, green and white colours, the made-up brand name \"Dailyspring\" printed large in bold letters at the top and the words \"Multivitamin\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_fishoil",
+  "seed": 778118447,
+  "index": 0,
+  "image": "cd0e7d67-fa4e-473b-81bd-e1c5eda0a026.png",
+  "file": "p_fishoil_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a label, golden oil capsules and ocean waves, deep blue and gold colours, the made-up brand name \"Seaglow\" printed large in bold letters at the top and the words \"Omega Oil Capsules\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_fishoil",
+  "seed": 778126366,
+  "index": 1,
+  "image": "617d7d3b-d754-408c-8638-424e758bf04f.png",
+  "file": "p_fishoil_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a label, golden oil capsules and ocean waves, deep blue and gold colours, the made-up brand name \"Seaglow\" printed large in bold letters at the top and the words \"Omega Oil Capsules\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_plasters",
+  "seed": 1542494042,
+  "index": 0,
+  "image": "4637bf7b-4e24-4447-9d58-ecd7724abd61.png",
+  "file": "p_plasters_0.png",
+  "size": [
+   896,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a box of adhesive bandage strips, a fan of beige bandage strips, beige and teal colours, the made-up brand name \"Patchwell\" printed large in bold letters at the top and the words \"Plasters\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_plasters",
+  "seed": 1542501961,
+  "index": 1,
+  "image": "e4d0cd01-6ab7-4040-b606-e4f6522168d0.png",
+  "file": "p_plasters_1.png",
+  "size": [
+   896,
+   1216
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a box of adhesive bandage strips, a fan of beige bandage strips, beige and teal colours, the made-up brand name \"Patchwell\" printed large in bold letters at the top and the words \"Plasters\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_gauze",
+  "seed": 510009436,
+  "index": 0,
+  "image": "961c9bc3-5d55-45e3-b586-329200560156.png",
+  "file": "p_gauze_0.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small box of gauze bandage, a white rolled bandage, white and soft blue colours, the made-up brand name \"Softwrap\" printed large in bold letters at the top and the words \"Gauze Roll\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_gauze",
+  "seed": 510017355,
+  "index": 1,
+  "image": "d77cd136-588e-473f-8d4d-9d3e191cdeb6.png",
+  "file": "p_gauze_1.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small box of gauze bandage, a white rolled bandage, white and soft blue colours, the made-up brand name \"Softwrap\" printed large in bold letters at the top and the words \"Gauze Roll\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_cough",
+  "seed": 182771982,
+  "index": 0,
+  "image": "41a37f58-4807-4b67-87cc-6e46965f605f.png",
+  "file": "p_cough_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a cough syrup label, purple elderberries and a measuring spoon, purple and white colours, the made-up brand name \"Hushberry\" printed large in bold letters at the top and the words \"Cough Syrup\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_cough",
+  "seed": 182779901,
+  "index": 1,
+  "image": "3c813088-1a99-42a5-91cb-94aeced28ba4.png",
+  "file": "p_cough_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a cough syrup label, purple elderberries and a measuring spoon, purple and white colours, the made-up brand name \"Hushberry\" printed large in bold letters at the top and the words \"Cough Syrup\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_mouthwash",
+  "seed": 108698756,
+  "index": 0,
+  "image": "ab635bd2-da9d-4f2c-a976-b7c37a910f68.png",
+  "file": "p_mouthwash_0.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a mouthwash label, fresh mint leaves and a sparkle, mint green and white colours, the made-up brand name \"Mintara\" printed large in bold letters at the top and the words \"Mouthwash\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_mouthwash",
+  "seed": 108706675,
+  "index": 1,
+  "image": "d660a397-1fdc-4dd4-b5f6-761d440d669f.png",
+  "file": "p_mouthwash_1.png",
+  "size": [
+   1152,
+   896
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a mouthwash label, fresh mint leaves and a sparkle, mint green and white colours, the made-up brand name \"Mintara\" printed large in bold letters at the top and the words \"Mouthwash\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_lotion",
+  "seed": 328139849,
+  "index": 0,
+  "image": "ee7778e0-a872-44e1-8841-5ac43351e8a6.png",
+  "file": "p_lotion_0.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a hand lotion label, pink rose petals and a drop of cream, soft pink and cream colours, the made-up brand name \"Silkdew\" printed large in bold letters at the top and the words \"Hand Lotion\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_lotion",
+  "seed": 328147768,
+  "index": 1,
+  "image": "a45021c9-08b2-4f49-a6ba-b110c1da5953.png",
+  "file": "p_lotion_1.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a hand lotion label, pink rose petals and a drop of cream, soft pink and cream colours, the made-up brand name \"Silkdew\" printed large in bold letters at the top and the words \"Hand Lotion\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_toothpaste",
+  "seed": 1738424691,
+  "index": 0,
+  "image": "360578d2-5b8c-4e4f-8641-dd6403d09ef0.png",
+  "file": "p_toothpaste_0.png",
+  "size": [
+   1536,
+   576
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a long thin toothpaste box, a white and blue striped swirl of toothpaste and a sparkle, white, blue and red colours, the made-up brand name \"Brightgleam\" printed large in bold letters at the top and the words \"Toothpaste\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_toothpaste",
+  "seed": 1738432610,
+  "index": 1,
+  "image": "574389a6-5ead-4c1d-94ce-d9d68e373feb.png",
+  "file": "p_toothpaste_1.png",
+  "size": [
+   1536,
+   576
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a long thin toothpaste box, a white and blue striped swirl of toothpaste and a sparkle, white, blue and red colours, the made-up brand name \"Brightgleam\" printed large in bold letters at the top and the words \"Toothpaste\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_shampoo",
+  "seed": 621568834,
+  "index": 0,
+  "image": "9c612b8a-bc70-420d-9850-d036279808df.png",
+  "file": "p_shampoo_0.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a shampoo label, green leaves with rain drops, teal and white colours, the made-up brand name \"Rainleaf\" printed large in bold letters at the top and the words \"Shampoo\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_shampoo",
+  "seed": 621576753,
+  "index": 1,
+  "image": "8bf31edb-6e73-4e23-b8a2-ec7f4e3525f7.png",
+  "file": "p_shampoo_1.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a shampoo label, green leaves with rain drops, teal and white colours, the made-up brand name \"Rainleaf\" printed large in bold letters at the top and the words \"Shampoo\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_suncream",
+  "seed": 134500318,
+  "index": 0,
+  "image": "c06a2ec4-549e-492c-8fd8-d93a965942a7.png",
+  "file": "p_suncream_0.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a sun cream label, a bright sun over a beach and palm leaves, yellow and orange colours, the made-up brand name \"Solace\" printed large in bold letters at the top and the words \"Sun Cream\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "p_suncream",
+  "seed": 134508237,
+  "index": 1,
+  "image": "a148c7e0-8d34-4456-a0b7-612069f4a376.png",
+  "file": "p_suncream_1.png",
+  "size": [
+   1088,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a sun cream label, a bright sun over a beach and palm leaves, yellow and orange colours, the made-up brand name \"Solace\" printed large in bold letters at the top and the words \"Sun Cream\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_paintwhite",
+  "seed": 66001986,
+  "index": 0,
+  "image": "6db53cd0-d768-4ad0-ac59-3cb6fa39a844.png",
+  "file": "h_paintwhite_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a paint label, a wide white brush stroke over a pale grey room, white, grey and charcoal colours, the made-up brand name \"Wallmere\" printed large in bold letters at the top and the words \"Interior White\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_paintwhite",
+  "seed": 66009905,
+  "index": 1,
+  "image": "44bc8c4c-d079-4450-b75e-77faa7f3864f.png",
+  "file": "h_paintwhite_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a paint label, a wide white brush stroke over a pale grey room, white, grey and charcoal colours, the made-up brand name \"Wallmere\" printed large in bold letters at the top and the words \"Interior White\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_paintblue",
+  "seed": 983387167,
+  "index": 0,
+  "image": "57305728-fb5f-4b6f-b396-7e92952a9670.png",
+  "file": "h_paintblue_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a paint label, a wide deep blue brush stroke and a colour swatch, blue and white colours, the made-up brand name \"Wallmere\" printed large in bold letters at the top and the words \"Harbour Blue\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_paintblue",
+  "seed": 983395086,
+  "index": 1,
+  "image": "39017edf-1928-4c11-8c4c-c046de35096c.png",
+  "file": "h_paintblue_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a paint label, a wide deep blue brush stroke and a colour swatch, blue and white colours, the made-up brand name \"Wallmere\" printed large in bold letters at the top and the words \"Harbour Blue\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_varnish",
+  "seed": 422768633,
+  "index": 0,
+  "image": "58878109-6ed1-437d-9dab-da27edd91b2e.png",
+  "file": "h_varnish_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a wood varnish label, a glossy oak plank and an acorn, brown and gold colours, the made-up brand name \"Oakshield\" printed large in bold letters at the top and the words \"Wood Varnish\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_varnish",
+  "seed": 422776552,
+  "index": 1,
+  "image": "4832679d-9960-484f-b0c7-7d7224e309a3.png",
+  "file": "h_varnish_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a wood varnish label, a glossy oak plank and an acorn, brown and gold colours, the made-up brand name \"Oakshield\" printed large in bold letters at the top and the words \"Wood Varnish\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_screws",
+  "seed": 1187848608,
+  "index": 0,
+  "image": "5425a9e3-5656-4fbb-bd74-97f684378dd6.png",
+  "file": "h_screws_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small cardboard box of wood screws, a row of silver screws drawn to size, yellow and black colours, the made-up brand name \"Tightgrip\" printed large in bold letters at the top and the words \"Wood Screws\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_screws",
+  "seed": 1187856527,
+  "index": 1,
+  "image": "bb2fbf8c-7950-4bcb-b0fa-4d01f958434c.png",
+  "file": "h_screws_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small cardboard box of wood screws, a row of silver screws drawn to size, yellow and black colours, the made-up brand name \"Tightgrip\" printed large in bold letters at the top and the words \"Wood Screws\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_nails",
+  "seed": 976734742,
+  "index": 0,
+  "image": "c75fa78a-9446-4931-95a4-598292b1961f.png",
+  "file": "h_nails_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small cardboard box of steel nails, a fan of nails and a hammer head, red and grey colours, the made-up brand name \"Ironpeak\" printed large in bold letters at the top and the words \"Steel Nails\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_nails",
+  "seed": 976742661,
+  "index": 1,
+  "image": "00445321-491c-4229-84ca-ee8d603e85e1.png",
+  "file": "h_nails_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small cardboard box of steel nails, a fan of nails and a hammer head, red and grey colours, the made-up brand name \"Ironpeak\" printed large in bold letters at the top and the words \"Steel Nails\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_bolts",
+  "seed": 466094742,
+  "index": 0,
+  "image": "3684010f-e3cb-4b4e-89dc-3c89c7d2b232.png",
+  "file": "h_bolts_0.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small cardboard box of hex bolts and nuts, steel bolts drawn in a row, slate blue and silver colours, the made-up brand name \"Boltmark\" printed large in bold letters at the top and the words \"Hex Bolts\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_bolts",
+  "seed": 466102661,
+  "index": 1,
+  "image": "cb860c31-c8eb-4ae0-b0c2-a597818d911a.png",
+  "file": "h_bolts_1.png",
+  "size": [
+   1280,
+   832
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small cardboard box of hex bolts and nuts, steel bolts drawn in a row, slate blue and silver colours, the made-up brand name \"Boltmark\" printed large in bold letters at the top and the words \"Hex Bolts\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_sprayred",
+  "seed": 860454833,
+  "index": 0,
+  "image": "f8d64380-5af5-4aad-9b74-61a92125e44e.png",
+  "file": "h_sprayred_0.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a spray paint label, a red paint splash and a spray mist, red and black colours, the made-up brand name \"Flashcoat\" printed large in bold letters at the top and the words \"Spray Paint Red\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_sprayred",
+  "seed": 860462752,
+  "index": 1,
+  "image": "113c4388-3b18-4273-a047-4984cca9eeab.png",
+  "file": "h_sprayred_1.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a spray paint label, a red paint splash and a spray mist, red and black colours, the made-up brand name \"Flashcoat\" printed large in bold letters at the top and the words \"Spray Paint Red\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_sprayblack",
+  "seed": 1932445877,
+  "index": 0,
+  "image": "9b78af11-0d46-4539-ba7c-ab8f8e766658.png",
+  "file": "h_sprayblack_0.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a spray paint label, a black paint splash with silver highlights, black and silver colours, the made-up brand name \"Flashcoat\" printed large in bold letters at the top and the words \"Spray Paint Matt Black\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_sprayblack",
+  "seed": 1932453796,
+  "index": 1,
+  "image": "1b503145-1f36-40d7-bbd4-cd8cbb82f92b.png",
+  "file": "h_sprayblack_1.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a spray paint label, a black paint splash with silver highlights, black and silver colours, the made-up brand name \"Flashcoat\" printed large in bold letters at the top and the words \"Spray Paint Matt Black\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_oil",
+  "seed": 1337894373,
+  "index": 0,
+  "image": "836f3387-399f-4a92-8977-21158efab100.png",
+  "file": "h_oil_0.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a lubricating oil label, gears and an oil drop, forest green and silver colours, the made-up brand name \"Slickrun\" printed large in bold letters at the top and the words \"Multi Use Oil\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_oil",
+  "seed": 1337902292,
+  "index": 1,
+  "image": "b0ae0ec6-0486-49f0-a3b7-e27d89830fd7.png",
+  "file": "h_oil_1.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a lubricating oil label, gears and an oil drop, forest green and silver colours, the made-up brand name \"Slickrun\" printed large in bold letters at the top and the words \"Multi Use Oil\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_hammer",
+  "seed": 1552340652,
+  "index": 0,
+  "image": "7a6d3b80-0546-41f6-b9a8-1605271acd45.png",
+  "file": "h_hammer_0.png",
+  "size": [
+   704,
+   1472
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a tall cardboard backing card for a claw hammer, a steel claw hammer with a wooden handle drawn full length, charcoal and orange colours, the made-up brand name \"Forgehand\" printed large in bold letters at the top and the words \"Claw Hammer\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_hammer",
+  "seed": 1552348571,
+  "index": 1,
+  "image": "c3270a03-4c2e-4257-a897-73cbd90db4fd.png",
+  "file": "h_hammer_1.png",
+  "size": [
+   704,
+   1472
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a tall cardboard backing card for a claw hammer, a steel claw hammer with a wooden handle drawn full length, charcoal and orange colours, the made-up brand name \"Forgehand\" printed large in bold letters at the top and the words \"Claw Hammer\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_screwdrivers",
+  "seed": 1636219935,
+  "index": 0,
+  "image": "9a1358ab-53f4-42c7-b3a1-f9377f5512e8.png",
+  "file": "h_screwdrivers_0.png",
+  "size": [
+   896,
+   1152
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a screwdriver set box, six screwdrivers with orange handles in a row, orange and dark grey colours, the made-up brand name \"Turnwise\" printed large in bold letters at the top and the words \"Screwdriver Set\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_screwdrivers",
+  "seed": 1636227854,
+  "index": 1,
+  "image": "29c33aa1-08a9-4681-aae4-e4015e53a2a6.png",
+  "file": "h_screwdrivers_1.png",
+  "size": [
+   896,
+   1152
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a screwdriver set box, six screwdrivers with orange handles in a row, orange and dark grey colours, the made-up brand name \"Turnwise\" printed large in bold letters at the top and the words \"Screwdriver Set\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_tapemeasure",
+  "seed": 276197282,
+  "index": 0,
+  "image": "409e8d17-5d8b-459a-a139-67d0ab7c5c50.png",
+  "file": "h_tapemeasure_0.png",
+  "size": [
+   896,
+   1152
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small box for a tape measure, a teal tape measure with its blade pulled out, teal and white colours, the made-up brand name \"Linewise\" printed large in bold letters at the top and the words \"Tape Measure\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_tapemeasure",
+  "seed": 276205201,
+  "index": 1,
+  "image": "60cb0055-3d6e-48fe-95f3-dbbfc454217a.png",
+  "file": "h_tapemeasure_1.png",
+  "size": [
+   896,
+   1152
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small box for a tape measure, a teal tape measure with its blade pulled out, teal and white colours, the made-up brand name \"Linewise\" printed large in bold letters at the top and the words \"Tape Measure\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_ducttape",
+  "seed": 1530770078,
+  "index": 0,
+  "image": "e06e6c9a-1f24-49e5-8c22-4a1822930f7b.png",
+  "file": "h_ducttape_0.png",
+  "size": [
+   1536,
+   576
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a duct tape roll's paper label band, silver tape strips crossing, silver and blue colours, the made-up brand name \"Tackwell\" printed large in bold letters at the top and the words \"Duct Tape\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_ducttape",
+  "seed": 1530777997,
+  "index": 1,
+  "image": "42b7c4f3-163c-4298-a510-e55669f0f038.png",
+  "file": "h_ducttape_1.png",
+  "size": [
+   1536,
+   576
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a long flat printed paper label strip: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a duct tape roll's paper label band, silver tape strips crossing, silver and blue colours, the made-up brand name \"Tackwell\" printed large in bold letters at the top and the words \"Duct Tape\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_glue",
+  "seed": 1737134356,
+  "index": 0,
+  "image": "55caf468-63af-4fc5-a288-21441f24dae8.png",
+  "file": "h_glue_0.png",
+  "size": [
+   1152,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a wood glue label, two wooden boards joined and a glue drop, cream and orange colours, the made-up brand name \"Joinwell\" printed large in bold letters at the top and the words \"Wood Glue\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_glue",
+  "seed": 1737142275,
+  "index": 1,
+  "image": "ed402ac4-efac-47b9-a8da-6350390029d7.png",
+  "file": "h_glue_1.png",
+  "size": [
+   1152,
+   960
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper label: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a wood glue label, two wooden boards joined and a glue drop, cream and orange colours, the made-up brand name \"Joinwell\" printed large in bold letters at the top and the words \"Wood Glue\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_bulbs",
+  "seed": 955517114,
+  "index": 0,
+  "image": "42a60e3b-2355-49d6-be13-a85ffdcbfdbe.png",
+  "file": "h_bulbs_0.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small light bulb box, a glowing light bulb with light rays, white and lime green colours, the made-up brand name \"Glowmere\" printed large in bold letters at the top and the words \"LED Bulbs\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_bulbs",
+  "seed": 955525033,
+  "index": 1,
+  "image": "dda65d19-8c99-4b74-928d-3f5ac1cb5dcd.png",
+  "file": "h_bulbs_1.png",
+  "size": [
+   768,
+   1344
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a small light bulb box, a glowing light bulb with light rays, white and lime green colours, the made-up brand name \"Glowmere\" printed large in bold letters at the top and the words \"LED Bulbs\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_batteries",
+  "seed": 699102813,
+  "index": 0,
+  "image": "4fe25996-964e-4d83-a686-2eb59a8f2118.png",
+  "file": "h_batteries_0.png",
+  "size": [
+   832,
+   1280
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a battery blister card, four purple and silver batteries in a row with a lightning bolt, purple and silver colours, the made-up brand name \"Voltwell\" printed large in bold letters at the top and the words \"AA Batteries\" under it, a small round orange price sticker near one corner"
+ },
+ {
+  "id": "h_batteries",
+  "seed": 699110732,
+  "index": 1,
+  "image": "9f539296-9284-4052-8b33-866b3a417679.png",
+  "file": "h_batteries_1.png",
+  "size": [
+   832,
+   1280
+  ],
+  "model": "FLUX.1 Krea dev (quantized)",
+  "prompt": "a scan of a flat printed paper sheet: 2D packaging graphic design artwork filling the entire frame edge to edge, seen straight on, flat vector illustration and print, crisp, bright colours, a battery blister card, four purple and silver batteries in a row with a lightning bolt, purple and silver colours, the made-up brand name \"Voltwell\" printed large in bold letters at the top and the words \"AA Batteries\" under it, a small round orange price sticker near one corner"
+ }
+]

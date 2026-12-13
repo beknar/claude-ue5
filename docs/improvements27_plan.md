@@ -37,7 +37,9 @@ The plan follows the lists before it:
 
 The PRs are ordered by what touches what. PRs that change the same files go one after the other.
 
-### PR 1: the light lowered where it costs most (no stage; C++ `RDList27a.cpp`)
+### PR 1: the light lowered where it costs most (no stage; C++ `RDList27a.cpp`): merged, #245
+**Done** (rounds d27b, d27c): inside every city's walls and in the biomes under 35 fps at 4K in "After list 26" (the volcanoes, the glacial land, the temperate autumn forests: `rd.QualityBiomes27`, and 75 m round them) the GI, Reflections and Shadows groups go to High, one group a frame (`rd.QualitySpread27` 1), and back on leaving; the Options page never saves the rule's High. Brokenspire lowered 6.05 s after she came in (the rule's 5 s gap) and put back when she walked out through the gate. The hitch is real: the GI group's call took 80 to 1580 ms in the editor, whose frames also stall by themselves for seconds, so the editor records it without judging it; the package's `q27change` lines measure it (PR 10).
+
 Its tests are `884 quality27 -Light` and `888 quality27w -Light`.
 
 - **What is lowered:** the scalability groups the user names, from Epic (3) to High (2): Global Illumination (Lumen's GI), Reflections (Lumen's reflections) and Shadows (the virtual shadow maps' resolution and filtering). Only a group at Epic is lowered; a lower setting is left alone. The other groups are untouched.
@@ -46,7 +48,9 @@ Its tests are `884 quality27 -Light` and `888 quality27w -Light`.
 - **The test:** reads the groups and the engine's own Lumen and shadow settings in Brokenspire, in Heaven, in a volcano biome and in an ordinary biome, with the switch at 0 and 1, and walks her out of the town to see them put back. Pictures of each place both ways (judged by eye: what Lumen at High loses).
 - **The measure:** in PR 10, the same package run with `-RDQuality27=0` and `1` at both resolutions (`perf_mistward.ps1`), written to `docs/performance.md` as "List 27: Lumen and shadows at High", each place's two runs side by side.
 
-### PR 2: Graymourne's docks solid (C++ `RDList27b.cpp`; `976 port` if a collider is made as an asset)
+### PR 2: Graymourne's docks solid (C++ `RDList27b.cpp`; `976 port` if a collider is made as an asset): merged, #246
+**Done** (round b27b): every dock clutter piece and body boxed at 1 m or more (137 of 415 pieces), she held at 60 of 60 targets; with the switch off she walked into all 12 bodies tried. Two bodies on a gangplank's landing are left without boxes (`TODO.md`).
+
 Its test is `884 docks27 -Light`.
 
 - **The bodies:** each `Port.Body` and `Port.Body2` gets a hidden box over its lying body (read from its mesh's bounds through its Adjust), blocking her and the monsters, not the camera.
@@ -54,7 +58,9 @@ Its test is `884 docks27 -Light`.
 - **Nothing is blocked that a way needs:** a box that would block a pier's way, a doorway, a ramp or a mooring's walk is left out and logged; the harbour's edge push (`884 port`) is run again.
 - **The test:** walks her into each body and into each tall piece within 30 m of the piers and wants her stopped within 40 cm of its box; walks every pier end to end and up every ramp and wants none of them blocked. `rd.DockSolid27 0` shows her walking through first.
 
-### PR 3: the quick bar's trigger and the dungeons' clock (no stage; C++ `RDList27c.cpp`, `RDCombat.cpp`, `RDHUD.cpp`)
+### PR 3: the quick bar's trigger and the dungeons' clock (no stage; C++ `RDList27c.cpp`, `RDCombat.cpp`, `RDHUD.cpp`): merged, #247
+**Done** (rounds d27a, e27b): held RT takes the hovered line off the bar in the inventory and the D-pad's chosen entry on the main screen (a tap still chooses); the hold is broken only by a pause or an open map (the test's own screenshot frame broke the first rule). The clock runs in every dungeon level and is drawn under the minimap, the tower level's plain one too; its dot was ANSI mojibake until written as `\u00B7` (older HUD lines still have the literal dot: `TODO.md`).
+
 Its tests are `868 quickrt27,clock27`, `884 clock27 -Light` (the tower level).
 
 - **In the inventory, the right trigger takes the chosen entry off the quick bar** (as R3 does now), on every hero's layout. The hints say "RT off the bar".
@@ -62,7 +68,9 @@ Its tests are `868 quickrt27,clock27`, `884 clock27 -Light` (the tower level).
 - **The clock under every dungeon's minimap:** "day N · HH:MM" under the tactical minimap, from the same hour the town and wilds show. The hour runs in a dungeon at the town's rate, so the hour she comes back to is the one the clock showed (it stood still before). The tower level shows its own hour (`TowerViewHour24`), which the street's day follows. `rd.DungeonClock27 0` keeps the clock stopped and hidden.
 - **The test:** removes an entry by RT in the inventory and by a held RT on the main screen; a short press still attacks (the Warrior) and dashes (the Martial Artist). The clock is read in the castle, a dungeon of each city and the tower level, and again after 60 s of play.
 
-### PR 4: saves keep the dungeon as it was, and the cards say the tier (no stage; C++ `RDList27d.cpp`, `RDList22.cpp`, `RDSave.cpp`, `RDMenuDraw20.cpp`)
+### PR 4: saves keep the dungeon as it was, and the cards say the tier (no stage; C++ `RDList27d.cpp`, `RDList22.cpp`, `RDSave.cpp`, `RDMenuDraw20.cpp`): merged, #248
+**Done** (rounds b27a, a27a): a loaded save keeps the doors' states, the rooms seen of tier 2 and up and the table items taken; the load page's cards say the tier (`868 save27,cards27`). The taken items' fault was NOT SHOWN with the switch at 0 (`TODO.md`).
+
 Its tests are `868 save27,cards27`.
 
 - **Doors:** every door's state in each built set (open, shut, broken, its angle) is kept with the dungeon (`FRDDungeonSave`) and laid again as it was.
@@ -72,21 +80,27 @@ Its tests are `868 save27,cards27`.
 - **The cards:** each save keeps the hero's tier (her growth tier, `GrowthTier()`), and its card says "Tier 7" after the hero's name. A save made before this has its tier read from its own game data where it can be, or says none. The card's line is split by field, not at the first comma.
 - `rd.KeepDoors27 0`, `rd.KeepMap27 0` and `rd.KeepTaken27 0` keep the old rules.
 
-### PR 5: Heaven's cars: colours, junked vehicles, drivers to scale (stage `976 cars,junk`; C++ `RDList27e.cpp`, `RDHeaven23.cpp`)
+### PR 5: Heaven's cars: colours, junked vehicles, drivers to scale (stage `976 cars,junk`; C++ `RDList27e.cpp`, `RDHeaven23.cpp`): merged, #249
+**Done** (rounds b27e, d27d, e27a, p27a): 97 civil cars painted from 12 colours (white the largest share, 24 %); the paint is the body's Base Color Multiplier (`rd.CarPaintParam27` 2): pictured red then blue on the same car, CustomColor read 0.8 apart (nothing seen), Base Color Multiplier 93 to 98. Ten junked vehicles from the packs already in the project (`Heaven.Junk27_<n>`, boxes added); no new pack was downloaded. The drivers grown or seated to their cars' roofs. `976` writes its measures to `cars27_measured.json`.
+
 Its tests are `884 cars27,junk27,drivers27 -Light`.
 
 - **Colours:** each car kind's paint is found on its merged mesh (the material slots of its body, by the pack's material names), and a dynamic paint is given to each car from a palette of twelve (white, silver, grey, black, red, dark red, blue, navy, green, yellow, beige, brown), drawn by the car's id, weighted as real streets are (white, black, grey and silver the most). The taxi, the police car and the bus keep their own. `976 cars` writes the paint slots and palette to `SourceArt/list27/cars27.json`. The test counts the colours of the moving and parked cars (at least eight, none above 30 %) and pictures a street.
 - **Junked vehicles:** the four wrecks in the project (Volstok_District's burnt hatchback and saloon, MERIDIAN's stripped coupe and estate), and any more the Fab vault cache holds: its packs are listed read-only for wrecked, burnt, rusted, abandoned or junk vehicles, and the ones already imported are used. One that would need a download is listed in the report for the user to fetch; nothing is downloaded. They are laid as `Heaven.Junk27_<n>` in Heaven's back lots, yards and the ends of alleys (a few per district, by the town's seed), on their footprint, with collision, never on a road, a lane or a parking bay. The test counts them and checks every footprint against the roads and bays.
 - **The drivers to scale:** the seated people are drawn at full size (1.0), and the car grows to fit them: up to x1.4, with the bays widened for the larger cars (the parked kinds filtered by their grown length). Where a car still cannot hold a full-size driver, its seat is lowered and the body reclined a little before it is shrunk, never below 0.92. `cars27.json` gives each kind's car and body scale. The test reads every driver's and passenger's head against the car's roof (the measure `954` made) and wants none through it, and compares the drivers' size with the pedestrians'.
 
-### PR 6: Heaven's products that look like products (stage `976 products`; `heaven_kit.py`)
+### PR 6: Heaven's products that look like products (stage `976 products`; `heaven_kit.py`): merged, #250
+**Done** (round d27d): 48 made-up goods with painted labels (each looked at for a maker's mark), the packs' goods by size, nine gondolas in 946's frame; every shop's gondola and list 18's stand parts (`RDGondolaSwap27`) take them. Their labels' grain against the flat colours' 0.104 / 0.0038, 0.038 / 0.0015, 0.070 / 0.0048. Not checked: the pack goods' label facing; the cost beyond the package's (`TODO.md`).
+
 Its test is `884 products27 -Light`.
 
 - **First the packs:** the project's and the Fab vault's packs are searched (read-only) for shop goods: boxes, bottles, cans, jars, bags, pharmacy packets, tools. The Gas_Station pack's shelf goods are already in the project. Goods with their own textures are used first, sorted by shop kind (grocery, pharmacy, hardware).
 - **Where no pack has them:** label pictures are painted for the goods' boxes, bottles and packets (cereal, pasta, canned food, drinks, snacks; medicine, vitamins, bandages; paint, screws, tool boxes), each a made-up product (a made-up name, a picture of its contents, a price tag), on the LAN image server, then checked one by one: no real maker's name or mark (the rule of 2026-11-22). They go on the goods' boxes as an atlas, a product a face.
 - **The shelves:** `gondola21()` lays them in rows by kind, facing the aisle, with the shop kinds' shares as now. The test pictures each shop's aisle and reads the goods' faces' detail (texture against flat colour) where they project.
 
-### PR 7: Heaven's hotel and the city's noise (C++ `RDList27g.cpp`, `RDList25g.cpp`, `RDList23g.cpp`, `RDList22d.cpp`)
+### PR 7: Heaven's hotel and the city's noise (C++ `RDList27g.cpp`, `RDList25g.cpp`, `RDList23g.cpp`, `RDList22d.cpp`): merged, #251
+**Done** (rounds b27f, b27h, d27e): the hotel's bathrooms take a toilet first; its guest rooms locked: the Warrior and Martial Artist kick the door open (heard and seen), the Rogue picks it (it slips if she leaves, measured in 3D), the casters open it for mana; the city's sound eased on upper storeys. The tested town already had all 16 toilets under the old rule; nobody walks an upper storey's hallway in play, so a guest opening an upper-storey door is not seen (the test measures the ground floor's; `TODO.md`).
+
 Its tests are `884 hotel27,locks27,hush27 -Light`.
 
 - **A toilet in every hotel bathroom:** the toilet is laid first; the sink and the bath only where they then fit. A bathroom too small for a toilet is made larger from its room before the room is furnished. The test counts every guest room's bathroom and its toilet.
@@ -98,7 +112,9 @@ Its tests are `884 hotel27,locks27,hush27 -Light`.
   Guests and staff still open them as they walk through. A door opened stays openable; the hotel's people who see a door broken or picked are alarmed as in the wilds. `rd.HotelLocks27 0` leaves them open.
 - **The noise fades upstairs:** the city's sound is lowered by the storey she stands on, whatever the front door: 0.5 on the first floor up, 0.25 on the second, the full hush (0.15) from the third, and in the towers. The ground floor keeps the door rule. The test reads the sound's volume on each storey of a home, the hotel and a tower with the door open and shut.
 
-### PR 8: people solid, and shoved out of her way (C++ `RDList27h.cpp`, `RDList25f.cpp`, `RDList25d.cpp`)
+### PR 8: people solid, and shoved out of her way (C++ `RDList27h.cpp`, `RDList25f.cpp`, `RDList25d.cpp`): merged, #253
+**Done** (rounds b27g, e27b, f27): the tower's people solid and pushed aside, its doors opened only by a person walking through or her F, shut by themselves; a person in her way in a doorway or corridor shoved to a free spot (84 to 98 cm, she through 0.9 s after touching), or passed through where none is free (`TODO.md`).
+
 Its tests are `884 towerfolk27,towerdoors27,shove27 -Light`.
 
 - **The towers' people are solid:** each gets a capsule that blocks her (not the camera), moved with them; their walks sweep and step round what blocks them as the town's people do.
@@ -106,13 +122,16 @@ Its tests are `884 towerfolk27,towerdoors27,shove27 -Light`.
 - **The towers' doors:** they no longer open as she passes. They open when a tower person walks through, or when she opens them with F (her door then shuts by itself 3 s after she is through, as now). The doors' leaves block her when shut.
 - **The test:** walks her into a standing tower person and a townsperson in a house's doorway and wants each moved off her line and her through within 2 s; walks her past a tower door without F and wants it shut; then F, and it opens; a tower person walks through it and it opens and shuts. `rd.Shove27 0` and `rd.TowerDoors27 0` show the old rules first.
 
-### PR 9: the thatch's light seen from far away (C++ `RDList27i.cpp`, `RDList26c.cpp`, `RDList16d.cpp`)
+### PR 9: the thatch's light seen from far away (C++ `RDList27i.cpp`, `RDList26c.cpp`, `RDList16d.cpp`): merged, #252
+**Done** (rounds a27e, p27a): the leak through the thatch walls at 20, 30 and 40 m shown and cut by both rules, the near view kept; `rd.ThatchFar27` 1 (the lights' shadows as far as they are drawn) is the default. The editor could not tell the two rules' costs apart (74.4 to 74.9 ms at one quality; the other's readings swung 22 to 73 ms on one rule); the sparkle was not shown as a fault.
+
 Its test is `884 thatch27 -Light`.
 
 - **First, what is seen:** at night, with lights inside, a thatched house is pictured and panned from 10, 20, 30 and 40 m, with the torches' shadows near only (as now) and drawn to 45 m. The leak (the light on the wall's outside) and the shimmer (the slow pan's sparkle, list 23's measure) are read at each distance. With PR 1 the shadows are at High: the test runs with `rd.Quality27` on and off.
 - **The likely fix, by the code:** in a thatched building, the torch and the lights inside cast their shadow as far as they are drawn (45 m), or their light is held inside: an interior light seen from outside past 18 m is drawn as the windows' glow only (`rd.InteriorHide`'s own rule). The cost is measured with and without. The fix is the one shown to work; NOT SHOWN is written if none is. `rd.ThatchFar27 0` keeps the old rule.
 
-### PR 10: the package and the cost (no stage: `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list27`)
+### PR 10: the package and the cost (no stage: `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list27`): merged, #254
+**Done:** `869`, the full cook (0 errors) and the Shipping package in `builds\list27` (37.8 GB): its 28 runs all ok with no crash report, the wilds' 45-minute walk at 12,086 MB at most; the Development package in `builds\list27_dev`. `perf_mistward.ps1` with list 24's crowd places, Shipping and Development, 4K and 1080p, `-Quality27 1` and `0` (eight runs, 116 to 125 minutes a pair): `docs/performance.md`'s "List 27: Lumen and shadows at High" (Shipping and Development, with Lumen's and the shadows' passes), "After list 27" and "What list 27 changed". At noon in a city Lumen takes 4.4 ms instead of 9.1 to 9.6 and the shadows 3.9 instead of 6.3 to 6.5; the squares at noon run 9 to 22 % faster, the glacial land and the autumn forests 18 to 24 %; the volcanoes do not gain (bound elsewhere). The raw lines are `SourceArt/perf16/perf_LIST27_*.txt`.
 - `869` first (the new meshes' usages), then the full cook, the package's runs, and a Development package for the GPU's passes.
 - `perf_mistward.ps1` with list 25's places in the same package with `-RDQuality27=0` and `1`, Shipping and Development, 4K and 1080p: `docs/performance.md`'s "List 27: Lumen and shadows at High" (each place's two runs side by side, its frame, Lumen's and the shadows' passes) and "After list 27" against "After list 26".
 - The docs: the levels' documents (Heaven, Graymourne, the castle), `TODO.md`, `CLAUDE.md`'s stage line, `docs/capabilities.md`, the rules files' lessons.
