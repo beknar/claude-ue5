@@ -16875,6 +16875,130 @@ def step_crowd24_city(city):
 
 STEPS.update({"crowd24": step_crowd24, "crowd24c": lambda: step_crowd24_city("Graymourne"), "crowd24h": lambda: step_crowd24_city("Heaven")})
 
+
+# ------------------------------------------------------------------------------------------------ the user's of 2026-12-12: the square's people counted, capped, set
+SQN_FIELDS = ("city", "total", "crowd", "shoppers", "passers", "children", "wanderers", "figures", "keepers", "workers", "townsfolk", "guards", "cap", "setting", "crowd_want")
+
+
+def sqn_read():
+    p = str(G["gen"].get_square_npcs()).split("|")
+    if len(p) < len(SQN_FIELDS): return {"raw": "|".join(p)}
+    return {k: (p[i] if i == 0 else int(p[i])) for i, k in enumerate(SQN_FIELDS)}
+
+
+def sqn_watch(sec, every=0.5):
+    """the square's people read every half second: the totals, their median and most, and the last reading"""
+    tot = []; last = {}
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        yield from rwait(every)
+        last = sqn_read(); tot.append(last.get("total", -1))
+    s = sorted(tot)
+    return {"n": len(tot), "median": s[len(s) // 2] if s else None, "max": max(tot) if tot else None, "min": min(tot) if tot else None, "last": last}
+
+
+def sqn_log_lines(prefix, since_bytes):
+    """the editor log's lines starting with the console's answer, written after since_bytes"""
+    lp = os.path.join(unreal.Paths.project_log_dir(), "claude_ue5.log")
+    try:
+        with open(lp, "rb") as fh:
+            fh.seek(since_bytes); data = fh.read().decode("utf-8", "replace")
+    except Exception as e_: return [f"(log not read: {e_})"]
+    return [ln[ln.index(prefix):] for ln in data.splitlines() if prefix in ln][-6:]
+
+
+def sqn_log_size():
+    try: return os.path.getsize(os.path.join(unreal.Paths.project_log_dir(), "claude_ue5.log"))
+    except Exception: return 0
+
+
+def step_square27():
+    """the user's of 2026-12-12: "create a console command to count the current number of all NPCs in the town square. cap the maximum number
+    of NPCs in the town square to 130. create a console command to set the number of NPCs in the town square of that city": Brokenspire's
+    square at noon. rd.SquareCount answers with the total and its kinds; the Crowd line at High holds under the cap; rd.SquareNPCs 200 is
+    taken as 130 and the square comes to it (never over it), rd.SquareNPCs 50 brings it down to 50 (or to the others alone, if they are
+    more), the setting is this city's only, rd.SquareCap 60 holds the High crowd under 60, rd.SquareNPCs reset gives the Crowd line back;
+    a picture at 130"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    def cmd(c):
+        unreal.SystemLibrary.execute_console_command(G["w"], c)
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        sq = place("square"); res["square"] = [round(sq.x), round(sq.y)] if sq else None
+        g.force_crowd_hour24(12.0); g.set_town_hour(12.0); crowd24_cvar("rd.Crowd24", 1); crowd24_cvar("rd.CrowdStep24", 0.3)
+        cmd("rd.SquareCap 130"); cmd("rd.SquareNPCs reset")
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        # ---- the Crowd line at High (80 of the crowd and the square's others): under the cap
+        g.set_crowd_setting24(2, False); g.rebuild_crowd24()
+        yield from rwait(15.0)
+        res["high"] = yield from sqn_watch(15.0)
+        # ---- rd.SquareCount at the console: its answer in the log
+        b0 = sqn_log_size(); cmd("rd.SquareCount"); yield from rwait(1.0)
+        res["count_said"] = sqn_log_lines("rd.SquareCount:", b0)
+        res["count_read"] = sqn_read()
+        # ---- rd.SquareNPCs 200: taken as 130 (the cap), reached and held
+        b0 = sqn_log_size(); cmd("rd.SquareNPCs 200"); yield from rwait(1.0)
+        res["set200_said"] = sqn_log_lines("rd.SquareNPCs:", b0)
+        res["set200_setting"] = g.get_square_setting("Brokenspire")
+        res["other_city_setting"] = g.get_square_setting("Graymourne")
+        yield from rwait(20.0)
+        res["at130"] = yield from sqn_watch(20.0)
+        look_at19(V(sq.x - 1200.0, sq.y, 0), V(sq.x + 1000.0, sq.y, 0), -8.0); G["pawn"].set_actor_hidden_in_game(False); stop21(); yield from rwait(2.0)
+        shot_ = yield from shot_file19("square27_130"); res["shot_130"] = bool(shot_)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        # ---- rd.SquareNPCs 50
+        cmd("rd.SquareNPCs 50"); yield from rwait(40.0)
+        res["at50"] = yield from sqn_watch(15.0)
+        # ---- the cap set lower holds the Crowd line's High crowd under it
+        cmd("rd.SquareNPCs reset"); cmd("rd.SquareCap 60"); g.rebuild_crowd24(); yield from rwait(40.0)
+        res["cap60"] = yield from sqn_watch(15.0)
+        res["share_at_cap60"] = g.get_square_others_share()
+        cmd("rd.SquareCap 130"); yield from rwait(40.0)
+        res["reset_high"] = yield from sqn_watch(15.0)
+        res["share_after"] = g.get_square_others_share()
+        res["reset_setting"] = g.get_square_setting("Brokenspire")
+        b0 = sqn_log_size(); cmd("rd.SquareNPCs"); yield from rwait(0.5)
+        res["usage_said"] = sqn_log_lines("rd.SquareNPCs", b0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        cmd("rd.SquareCap 130"); cmd("rd.SquareNPCs reset")
+        crowd24_cvar("rd.Crowd24", 1); crowd24_cvar("rd.CrowdStep24", 1.5)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        quiet(False)
+    hi = res.get("high", {}); a130 = res.get("at130", {}); a50 = res.get("at50", {}); c60 = res.get("cap60", {})
+    # (never thinned: the keepers, workers, performers and others, passing townsfolk and guards: the floor a setting or cap can reach)
+    def fixed(r): return sum(r.get("last", {}).get(k, 0) for k in ("figures", "keepers", "workers", "townsfolk", "guards")) if r.get("last") else 0
+    others50 = fixed(a50); others60 = fixed(c60); res["fixed_floor"] = {"at50": others50, "cap60": others60}
+    # (a shopper or passer who comes in is over by one until the crowd's next step lets one go: the most may be 2 over, the median not)
+    checks = {
+        "no_error": "error" not in res,
+        "count_said": any("people in Brokenspire's square" in s for s in res.get("count_said", [])),
+        "count_kinds_add_up": (lambda r: r.get("total") == sum(r.get(k, 0) for k in SQN_FIELDS[2:12]))(res.get("count_read", {})),
+        "high_under_cap": hi.get("median") is not None and hi["median"] <= 130 and hi["max"] <= 132,
+        "set200_taken_as_130": res.get("set200_setting") == 130 and any("the cap is 130" in s for s in res.get("set200_said", [])),
+        "setting_this_city_only": res.get("other_city_setting") == -1,
+        "at130_reached": a130.get("median") is not None and 125 <= a130["median"] <= 130 and a130["max"] <= 132,
+        "at50": a50.get("median") is not None and abs(a50["median"] - max(50, others50)) <= 3,
+        "cap60": c60.get("median") is not None and c60["median"] <= max(60, others60) and c60["max"] <= max(60, others60) + 2,
+        "reset_back_to_high": res.get("reset_high", {}).get("median", 0) >= 110 and res.get("share_after", 0) > 0.9,
+        "reset": res.get("reset_setting") == -1,
+        "usage_said": any("<0-130 | reset>" in s for s in res.get("usage_said", [])),
+    }
+    res["checks"] = checks; res["failed"] = [k for k, v in checks.items() if not v]
+    step_result("square27", all(checks.values()), **res)
+
+
+STEPS.update({"square27": step_square27})
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 9: work in sight
 W24_DO = {"DrawWater", "Scrub", "Chop", "Write", "Beg", "Sweep", "Talk"}
 

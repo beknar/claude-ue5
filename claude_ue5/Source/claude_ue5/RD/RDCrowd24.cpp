@@ -115,6 +115,13 @@ int32 ARDCrowd24::AddMember(float Now, bool bEdge, uint8 Kind, const FVector* At
 {
 	ARDDungeonGenerator* G = Gen.Get(); ARDSection* S = Section.Get();
 	if (!G || !S || Looks.Num() == 0) return -1;
+	// (the square full: no shopper, passer or child made; the crowd's own want is held under the cap and the wanderers' by their share,
+	// RDSquareNpcs.cpp; each one made counts at once, so several made in one pass cannot pass the cap)
+	if (Kind != 0 && Kind != 7)          // (7: the wanderers, RDWanderKind25)
+	{
+		if (G->SquareAtCap()) return -1;
+		++G->SquareTotalLast;
+	}
 	FRDCrowdMember24 M;
 	M.Id = Made; M.Kind = Kind;
 	// (its look by the cities' weights; PR 7: a passer's the one asked for)
@@ -517,14 +524,14 @@ void ARDCrowd24::Pass(float Now)
 	ARDDungeonGenerator* G = Gen.Get();
 	if (!G) return;
 	++Passes;
-	Want = G->CrowdWant24(G->CrowdHour24());
+	Want = G->SquareCrowdWant(G->CrowdWant24(G->CrowdHour24()), G->CrowdHour24());          // (the city's setting and the square's cap: RDSquareNpcs.cpp)
 	int32 Live = 0; for (const FRDCrowdMember24& M : Members) if (M.FadeDir >= 0 && M.Kind == 0) ++Live;          // (PR 7's shoppers and passers are besides)
 	// (a load by day: the hour's number in a few seconds, where they stand, until it is first reached (or 30 s); after that one at a time,
 	// at the edges, each leaver fading where it stands)
 	if (!bFilled && (Live >= Want || Now - BornAt > 30.f)) bFilled = true;
 	const bool bCatchUp = !bFilled;
 	const float Step = bCatchUp ? 0.12f : FMath::Max(CVarRDCrowdStep24.GetValueOnGameThread(), 0.05f);
-	if (Now >= ChangeAt && !bDormant)
+	if ((Now >= ChangeAt || (Live > Want && G->SquareOverCap())) && !bDormant)          // (over the square's cap: at once, not at the step's time)
 	{
 		if (Live < Want)
 		{
@@ -534,11 +541,14 @@ void ARDCrowd24::Pass(float Now)
 		}
 		else if (Live > Want)
 		{
-			// (one goes where it stands: the one a hash of the moment picks)
+			// (one goes where it stands: the one a hash of the moment picks; over the square's cap the whole excess at once: RDSquareNpcs.cpp)
+			const int32 NGo = G->SquareOverCap() ? Live - Want : 1;
+			for (int32 Go = 0; Go < NGo; ++Go)
+			{
 			TArray<int32> C; for (int32 I = 0; I < Members.Num(); ++I) if (Members[I].FadeDir >= 0 && Members[I].Kind == 0) C.Add(I);
 			if (C.Num() > 0)
 			{
-				FRDCrowdMember24& M = Members[C[HashCombine(TownSeed, (uint32)(Now * 10.f)) % C.Num()]];
+				FRDCrowdMember24& M = Members[C[HashCombine(TownSeed, (uint32)(Now * 10.f) + (uint32)Go * 7919u) % C.Num()]];
 				M.FadeDir = -1;
 				if (M.State == 0) { M.State = 3; M.Line.Reset(); SetClip(M, 0); }
 				if (M.bHidden || M.bInst || bCatchUp) M.Fade = 0.f;          // (unseen: gone at once)
@@ -548,6 +558,7 @@ void ARDCrowd24::Pass(float Now)
 					M.bFadeMats = RDFadeBody24(G->FadeMasters24, M.Body, Ps, M.Fade) > 0;
 					if (!M.bFadeMats) M.Fade = 0.f;
 				}
+			}
 			}
 			ChangeAt = Now + Step;
 		}

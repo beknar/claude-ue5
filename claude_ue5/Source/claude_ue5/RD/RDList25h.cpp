@@ -862,7 +862,7 @@ void ARDCrowd24::WanderPass25(float Now)
 	WanderScale25 = (float)FMath::Max(Ch == 0 ? Cc.X : Ch == 1 ? Cc.Y : Cc.Z, 0) / (float)FMath::Max(Cc.Y, 1);
 	TArray<int32> Live; Live.Init(0, WanderWays25.Num());
 	int32 WantAll = 0, LiveAll = 0;
-	for (FRDWanderWay25& W : WanderWays25) { W.Want = W.Lanes.Num() > 0 ? FMath::RoundToInt(W.Base * WanderScale25 * Day) : 0; WantAll += W.Want; }
+	for (FRDWanderWay25& W : WanderWays25) { W.Want = W.Lanes.Num() > 0 ? FMath::RoundToInt(W.Base * WanderScale25 * Day * G->GetSquareOthersShare()) : 0; WantAll += W.Want; }
 	for (const FRDCrowdMember24& M : Members) if (M.Kind == RDWanderKind25 && M.FadeDir >= 0 && Live.IsValidIndex(M.Way25)) { ++Live[M.Way25]; ++LiveAll; }
 	WanderWant25 = WantAll; WanderLive25 = LiveAll;
 	if (!bWanderFilled25 && (LiveAll >= WantAll || Now - WanderBorn25 > 30.f)) bWanderFilled25 = true;
