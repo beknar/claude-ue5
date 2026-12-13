@@ -11519,3 +11519,90 @@ def step_quality27w():
 
 
 STEPS["quality27w"] = step_quality27w
+
+
+def gb_run(words):
+    """rd.GoToBiome <words> through the console, as typed; the command's answer split ("ok"/"no", the rest)"""
+    unreal.SystemLibrary.execute_console_command(G["w"], ("rd.GoToBiome " + words).strip())
+    r = str(G["gen"].get_last_go_to_biome())
+    return r.split("|")
+
+
+def step_gotobiome():
+    """the user's of 2026-12-12: rd.GoToBiome <name> (RD/RDGoToBiome.cpp): with no name and with a name it does not know it lists every
+    biome's name; with a part of a name held by one biome it takes that biome, held by several it names them; for four biomes it puts
+    her (the map's teleport) on dry ground she can stand on, of that biome where she stands, 1.5 km clear of every town, the chunks made
+    round her, a picture there; none of the biome nearer (36 rays from where she started, a sample every 1 km, dry and clear of the towns,
+    2.5 km short of the distance it reports: the search's rings are 2 km apart); asked again where she stands, it moves her under 0.5 km"""
+    g = G["gen"]; res = {"biomes": {}}; quiet(True); ok = False
+    try:
+        yield from wait_ready(90)
+        names = [n.strip() for n in str(g.get_biome_names()).split(",") if n.strip()]
+        res["names"] = len(names)
+        r0 = gb_run(""); res["empty"] = "|".join(r0)[:300]
+        r1 = gb_run("nosuchland"); res["unknown"] = "|".join(r1)[:300]
+        rp = gb_run("autumn"); res["part_autumn"] = "|".join(rp)[:200]
+        rt = gb_run("temperate"); res["part_temperate"] = "|".join(rt)[:300]
+        towns_ = towns()
+        def clear_of_towns(x, y): return all(math.hypot(x - t["x"], y - t["y"]) >= 1500.0 for t in towns_.values())
+        for bn in ("glacial", "volcanoes", "plains", "coastal regions"):
+            rc = res["biomes"].setdefault(bn, {})
+            at0 = G["pawn"].get_actor_location(); x0, y0 = at0.x / 100.0, at0.y / 100.0
+            rc["from_m"] = [round(x0), round(y0)]
+            t0 = time.time(); r = gb_run(bn); rc["answer"] = "|".join(r); rc["call_s"] = round(time.time() - t0, 2)
+            if r[0] != "ok": continue
+            px, py, km = float(r[2]), float(r[3]), float(r[4])
+            yield from wait_chunks(30, 50)
+            rc["cover_waited"] = yield from wait_cover16(40)
+            yield from rwait(1.0)
+            at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0
+            rc["at_m"] = [round(x), round(y)]; rc["off_answer_m"] = round(math.hypot(x - px, y - py), 1)
+            rc["moved_km"] = round(math.hypot(x - x0, y - y0) / 1000.0, 2); rc["km"] = km
+            sm = sample(x, y); rc["biome_here"] = sm["biome"]; rc["water"] = sm["water"]
+            rc["rise_3m"] = round(max(abs(sample(x + 3 * math.cos(a), y + 3 * math.sin(a))["h"] - sm["h"]) for a in [k * math.pi / 4 for k in range(8)]), 2)
+            rc["clear_of_towns"] = clear_of_towns(x, y)
+            # (the ground she stands on, traced down past her capsule: the model's h is in its own frame, 86.65 m off the world's z here)
+            gh = unreal.SystemLibrary.line_trace_single(G["w"], unreal.Vector(at.x, at.y, at.z + 50.0), unreal.Vector(at.x, at.y, at.z - 5000.0), unreal.TraceTypeQuery.ECC_VISIBILITY,
+                                                       False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            gt = gh.to_tuple() if gh else None
+            rc["z_over_ground_m"] = round((at.z - gt[4].z) / 100.0, 2) if gt and gt[0] else None
+            nearer = []
+            lim = km * 1000.0 - 2500.0
+            for k in range(36):
+                a = k * math.pi / 18.0; d = 1000.0
+                while d < lim:
+                    qx, qy = x0 + d * math.cos(a), y0 + d * math.sin(a)
+                    q = sample(qx, qy)
+                    if q["biome"] == bn and float(q["water"]) == 0 and clear_of_towns(qx, qy): nearer.append([round(qx), round(qy), round(d)]); break
+                    d += 1000.0
+            rc["nearer"] = nearer[:5]
+            rc["shot"] = (yield from shot_wait13("gotobiome_" + bn.replace(" ", "_"))) is not None
+            r2 = gb_run(bn); rc["again"] = "|".join(r2)
+            yield from wait_chunks(20, 50); yield from wait_cover16(30)
+            rc["again_km"] = float(r2[4]) if r2[0] == "ok" else None
+        conds = {"names_listed": len(names) >= 10,
+                 "empty_lists_all": r0[0] == "no" and all(n in "|".join(r0) for n in names),
+                 "unknown_says_so": r1[0] == "no" and "no biome named nosuchland" in "|".join(r1) and all(n in "|".join(r1) for n in names),
+                 "part_one_taken": rp[0] == "ok" and rp[1] == "temperate autumn forests",
+                 "part_many_named": (rt[0] == "no" and "could be" in "|".join(rt)) or (rt[0] == "ok" and sum(1 for n in names if "temperate" in n) == 1)}
+        for bn, rc in res["biomes"].items():
+            k = bn.replace(" ", "_")
+            conds[f"{k}_put"] = rc.get("answer", "").startswith("ok") and rc.get("off_answer_m", 999) < 5.0
+            conds[f"{k}_biome"] = rc.get("biome_here") == bn
+            conds[f"{k}_dry_flat"] = rc.get("water") == 0 and rc.get("rise_3m", 99) <= 3.5 and -1.0 < rc.get("z_over_ground_m", -99) < 3.0
+            conds[f"{k}_clear_of_towns"] = bool(rc.get("clear_of_towns"))
+            conds[f"{k}_none_nearer"] = rc.get("nearer") == []
+            conds[f"{k}_shot"] = bool(rc.get("shot"))
+            conds[f"{k}_again_here"] = rc.get("again_km") is not None and rc["again_km"] < 0.5
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("gotobiome", ok and "error" not in res, **res)
+
+
+STEPS["gotobiome"] = step_gotobiome

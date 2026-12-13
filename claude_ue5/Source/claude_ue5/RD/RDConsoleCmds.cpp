@@ -13,6 +13,8 @@
 //   (rd.WildRunSpeed applies within the towns' walls too: RDWild8.cpp)
 // The list of 2026-11-12 (docs/improvements12.txt):
 //   rd.MapTeleport [off]  a click on the big map teleports her there once the map is revealed (RDList12.cpp)
+// The user's of 2026-12-12:
+//   rd.GoToBiome <name>   to the nearest dry, walkable point of that biome from her (RDGoToBiome.cpp)
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"

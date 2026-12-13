@@ -284,6 +284,15 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List11") int32 GetWildKnownPlaceCount() const { TArray<FRDWildPlace> P; WildKnownPlaces(P); return P.Num(); }
 	/** rd.GoToPoi <number | name>: to a place of the listing (a town by fast travel) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List11") bool ConsoleGoToPlace(const FString& What);
+	/** rd.GoToBiome <name>: to the nearest dry, walkable point of that biome from her, put down as the map's teleport does
+	 *  (WildPutDownNear; RDGoToBiome.cpp). "ok|<biome>|<x m>|<y m>|<km from her>|<tries>" or "no|<what to say>" (an unknown name
+	 *  lists the biomes' names) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") FString ConsoleGoToBiome(const FString& Name);
+	/** the biomes' names, as rd.GoToBiome takes them, joined by ", " */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") FString GetBiomeNames() const;
+	/** rd.GoToBiome's last result (as ConsoleGoToBiome returns it), for the tests that run the console's command */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") FString GetLastGoToBiome() const { return LastGoToBiome; }
+	FString LastGoToBiome;
 	/** rd.RevealMap: the whole map drawn as seen (the wilds' fog, the dungeons' tactical maps); rd.RevealMap off: as she has
 	 *  seen it. What she has seen is not changed (nor saved) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List11") void SetMapRevealAll(bool bAll);

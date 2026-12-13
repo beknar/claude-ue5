@@ -1,0 +1,131 @@
+{
+ "tag": "gb2",
+ "plan": [
+  "gotobiome"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "gotobiome",
+   "ok": true,
+   "biomes": {
+    "glacial": {
+     "from_m": [
+      12698,
+      -33698
+     ],
+     "answer": "ok|glacial|51248|-29833|38.74|1",
+     "call_s": 1.38,
+     "cover_waited": 0.09,
+     "at_m": [
+      51248,
+      -29833
+     ],
+     "off_answer_m": 0.5,
+     "moved_km": 38.74,
+     "km": 38.74,
+     "biome_here": "glacial",
+     "water": 0.0,
+     "rise_3m": 0.54,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.85,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|glacial|51248|-29833|0.00|1",
+     "again_km": 0.0
+    },
+    "volcanoes": {
+     "from_m": [
+      51248,
+      -29833
+     ],
+     "answer": "ok|volcanoes|61659|-53056|25.45|1",
+     "call_s": 1.06,
+     "cover_waited": 7.19,
+     "at_m": [
+      61659,
+      -53056
+     ],
+     "off_answer_m": 0.2,
+     "moved_km": 25.45,
+     "km": 25.45,
+     "biome_here": "volcanoes",
+     "water": 0.0,
+     "rise_3m": 0.87,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.86,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|volcanoes|61659|-53056|0.00|1",
+     "again_km": 0.0
+    },
+    "plains": {
+     "from_m": [
+      61659,
+      -53056
+     ],
+     "answer": "ok|plains|31391|-22443|43.05|1",
+     "call_s": 1.02,
+     "cover_waited": 1.59,
+     "at_m": [
+      31391,
+      -22443
+     ],
+     "off_answer_m": 0.5,
+     "moved_km": 43.05,
+     "km": 43.05,
+     "biome_here": "plains",
+     "water": 0.0,
+     "rise_3m": 0.31,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.85,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|plains|31391|-22443|0.00|1",
+     "again_km": 0.0
+    },
+    "coastal regions": {
+     "from_m": [
+      31391,
+      -22443
+     ],
+     "answer": "ok|coastal regions|23302|-54179|32.75|1",
+     "call_s": 1.25,
+     "cover_waited": 7.5,
+     "at_m": [
+      23302,
+      -54179
+     ],
+     "off_answer_m": 0.3,
+     "moved_km": 32.75,
+     "km": 32.75,
+     "biome_here": "coastal regions",
+     "water": 0.0,
+     "rise_3m": 0.98,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.87,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|coastal regions|23302|-54179|0.00|1",
+     "again_km": 0.0
+    }
+   },
+   "names": 29,
+   "empty": "no|rd.GoToBiome <name>: grasslands, meadows, farms, savannahs, hills, mountains, tundras, plains, pine forests, temperate autumn forests, marshes, wetlands, mountains and peaks, volcanoes, coastal regions, arctic regions, canyons, mesas, canyon networks, cold steppes, highland moorland, boreal pine ",
+   "unknown": "no|rd.GoToBiome: no biome named nosuchland. The biomes: grasslands, meadows, farms, savannahs, hills, mountains, tundras, plains, pine forests, temperate autumn forests, marshes, wetlands, mountains and peaks, volcanoes, coastal regions, arctic regions, canyons, mesas, canyon networks, cold steppes,",
+   "part_autumn": "ok|temperate autumn forests|12698|-33698|36.00|1",
+   "part_temperate": "no|rd.GoToBiome: temperate could be temperate autumn forests, temperate aspen",
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "wd_gb2_gotobiome_glacial.png",
+  "wd_gb2_gotobiome_volcanoes.png",
+  "wd_gb2_gotobiome_plains.png",
+  "wd_gb2_gotobiome_coastal_regions.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
