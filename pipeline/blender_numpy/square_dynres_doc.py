@@ -2,11 +2,17 @@
 A/B lines (RD/RDSquareFps.cpp with -RDSquareMapAB and -RDSquareMapShares; pipeline/square_fps.ps1 -AB keeps them in
 claude_ue5/SourceArt/perf16/squarefps_<label>.txt) and its pictures (-RDSquareMapShots), and writes the report.
 
-    python square_dynres_doc.py <out.md> <pictures out dir> <file> [<file> ...] [--shots <dir>] [--limit 30]
+    python square_dynres_doc.py <out.md> <pictures out dir> <file> [<file> ...] [--extra <file>]... [--shots <dir>] [--limit 30]
+
+--shots is a run's pictures folder, or the folder above several runs' (claude_ue5/Saved/squaredynres: each run's pictures in the folder of
+its label, the data file's name less "squarefps_").
 
 Each way of each point is read under several modes in turn: "off" (the rule off: the static share), "on" (rd.SquareDynRes 1, the engine's
 controller under its budget) and "s<n>" (rd.SquareDynRes 2 with rd.SquareDynResFix <n>: the rule's least and most pinned to n %). Each
-way is read off, on, off by default (-RDSquareMapModes) and the two "off" readings averaged, so a drift in the session falls on both sides. A point's frame rate is its worst way, as in square_fps_doc.py; the
+way is read in the order of -RDSquareMapModes; since PR 2 the default is "on,away": "away" is the rule parked (rd.SquareDynResAway 1),
+which draws the static share exactly as off does, and with no "off" readings in the files the report takes it as the baseline ("off");
+the A/B's own "off" switches the engine's dynamic resolution off, and the GPU is slow for up to 30 s after (two "off" readings of a way
+are averaged when there are). A point's frame rate is its worst way, as in square_fps_doc.py; the
 gains are paired: each way's "on" against its own "off". The pictures: for each city and way one crop at 100 % of the same place in every
 mode, side by side, and the mean gradient magnitude of the luminance (a sharpness figure: lower is softer) of the whole picture and the
 crop. Needs numpy and Pillow."""
@@ -20,6 +26,7 @@ def parse(files):
     pts = {}                                                              # (city, hour) -> (x, y) -> in square
     dynout = []; shots = []; info = []; step = None
     for fn in files:
+        seqn = 0
         for ln in open(fn, encoding="utf-8", errors="replace"):
             p = ln.rstrip("\n").split("|")
             if len(p) < 2 or p[0] != "sqmap": continue
@@ -34,14 +41,18 @@ def parse(files):
                 c = (p[2], p[3]); x, y = round(float(p[5]), 1), round(float(p[6]), 1)
                 row = {"mode": p[8], "fps": float(p[9]), "p95": float(p[10]), "game": float(p[11]), "draw": float(p[12]), "gpu": float(p[13]),
                        "frames": int(p[14]), "status": p[15], "dmean": float(p[16]), "dmin": float(p[17]), "n10": float(p[18]),
-                       "insq": int(p[19]), "order": int(p[20]), "met": int(p[21]) if len(p) > 21 else 1}
+                       "insq": int(p[19]), "order": int(p[20]), "met": int(p[21]) if len(p) > 21 else 1,
+                       "file": os.path.basename(fn), "seq": seqn}
+                seqn += 1
                 ab[c][(x, y, int(p[7]))].append(row)
                 pts.setdefault(c, {})[(x, y)] = row["insq"]
             elif k == "dynout" and len(p) >= 8:
                 dynout.append({"city": p[2], "hour": p[3], "x": float(p[4]), "y": float(p[5]), "status": p[6], "drawn": float(p[7]),
                                "holds": int(p[8]) if len(p) > 8 else -1, "parked": int(p[9]) if len(p) > 9 else -1})
             elif k == "shot" and len(p) >= 8:
-                shots.append({"city": p[2], "hour": p[3], "yaw": int(p[4]), "mode": p[5], "file": p[6], "drawn": float(p[7])})
+                src = os.path.splitext(os.path.basename(fn))[0]
+                src = src[len("squarefps_"):] if src.startswith("squarefps_") else src
+                shots.append({"city": p[2], "hour": p[3], "yaw": int(p[4]), "mode": p[5], "file": p[6], "drawn": float(p[7]), "src": src})
     return info, ab, pts, dynout, shots, step
 
 
@@ -92,20 +103,26 @@ def sharpness(a):
 
 def crops_for(shots, shot_dir, out_dir, limit_px=360):
     """one picture a city and way: the same crop at 100 % in every mode, side by side; returns rows of sharpness figures"""
-    rows = []
+    rows = []; plain = []
     groups = collections.defaultdict(dict)
-    for s in shots: groups[(s["city"], s["hour"], s["yaw"])][s["mode"]] = s
+    # (a run's pictures are its own: the full map's are at the square's middle, a share run's at a slow point, and both can name the same
+    #  city, hour and way; with --shots a parent folder, a run's pictures are in its label's folder under it)
+    many = len({s["src"] for s in shots}) > 1
+    for s in shots: groups[(s["src"], s["city"], s["hour"], s["yaw"])][s["mode"]] = s
     try: font = ImageFont.truetype("arial.ttf", 22)
     except OSError: font = ImageFont.load_default()
-    for (city, hour, yaw), by in sorted(groups.items()):
+    for (src, city, hour, yaw), by in sorted(groups.items()):
         modes = mode_order(by.keys())
         imgs = {}
         for m in modes:
             fn = by[m]["file"]
-            path = fn if os.path.isabs(fn) and os.path.exists(fn) else os.path.join(shot_dir or "", os.path.basename(fn))
+            path = fn if os.path.isabs(fn) and os.path.exists(fn) else os.path.join(shot_dir or "", src, os.path.basename(fn))
+            if not os.path.exists(path): path = os.path.join(shot_dir or "", os.path.basename(fn))
             if not os.path.exists(path): continue
             imgs[m] = np.asarray(Image.open(path).convert("RGB"))
         if "off" not in imgs: continue
+        if sharpness(imgs["off"]) < 0.5:   # (a plain picture: the camera against a wall or inside a piece; nothing to read softness on)
+            plain.append(f"{city} {hour} {yaw}" + (f" ({src})" if many else "")); continue
         h, w = imgs["off"].shape[:2]
         # (the crop: the busiest square of the off picture by its gradient, so it holds detail (a roof's edge, a stall's goods), among the
         #  squares that stayed the same: the square's people walk between the pictures, and a body come into one mode's crop read as that
@@ -136,7 +153,7 @@ def crops_for(shots, shot_dir, out_dir, limit_px=360):
             a = imgs[m]
             if a.shape[:2] != (h, w): continue
             cr = a[cy:cy + limit_px, cx:cx + limit_px]
-            rows.append({"city": city, "hour": hour, "yaw": yaw, "mode": m, "drawn": by[m]["drawn"], "sharp_all": sharpness(a), "sharp_crop": sharpness(cr),
+            rows.append({"src": src, "city": city, "hour": hour, "yaw": yaw, "mode": m, "drawn": by[m]["drawn"], "sharp_all": sharpness(a), "sharp_crop": sharpness(cr),
                          "crop_moved": 0.0 if m == "off" else crop_dv.get(m, -1.0)})
             t = Image.fromarray(cr); d = ImageDraw.Draw(t)
             label = f"{m}" + (f" ({by[m]['drawn'] * 100:.0f} %)" if by[m]["drawn"] > 0 else "")
@@ -145,30 +162,37 @@ def crops_for(shots, shot_dir, out_dir, limit_px=360):
         if not tiles: continue
         sheet = Image.new("RGB", (limit_px * len(tiles) + 4 * (len(tiles) - 1), limit_px), (0, 0, 0))
         for i, t in enumerate(tiles): sheet.paste(t, (i * (limit_px + 4), 0))
-        name = f"{city.replace(' ', '_').lower()}_{hour}_{yaw}.jpg"
+        name = f"{city.replace(' ', '_').lower()}_{hour}_{yaw}" + (f"_{src}" if many else "") + ".jpg"
         sheet.save(os.path.join(out_dir, name), quality=90)
         for r in rows:
-            if r["city"] == city and r["hour"] == hour and r["yaw"] == yaw: r["picture"] = name
-    return rows
+            if r["src"] == src and r["city"] == city and r["hour"] == hour and r["yaw"] == yaw: r["picture"] = name
+    return rows, plain
 
 
 def main(argv):
     if len(argv) < 3: print(__doc__); return 2
     out_md, pic_dir = argv[0], argv[1]
-    files = []; shot_dir = None; limit = 30.0; i = 2
+    files = []; extra = []; shot_dir = None; limit = 30.0; i = 2
     while i < len(argv):
         a = argv[i]
         if a == "--shots": shot_dir = argv[i + 1]; i += 2
+        elif a == "--extra": extra.append(argv[i + 1]); i += 2
         elif a == "--limit": limit = float(argv[i + 1]); i += 2
         else: files.append(a); i += 1
     info, ab, pts, dynout, shots, step = parse(files)
+    # (--extra: a run at a few points only (the fixed shares at a slow point a city): its pictures and its own table, its readings kept out
+    #  of the maps' tables, where a point it read again would be averaged in)
+    ab2 = {}
+    if extra:
+        info2, ab2, _p2, dynout2, shots2, _s2 = parse(extra)
+        info += info2; dynout += dynout2; shots += shots2
     step = step or 12.0
     # (the A/B's default modes are "on,away" since PR 2: switching the rule off slowed the GPU for up to 30 s and spoiled the readings after
     #  it, and the parked rule draws the static share as off does. With no "off" reading in the files the parked one is the baseline, named
     #  "off" in the tables below and said so)
-    parked_base = not any(r["mode"] == "off" for c in ab.values() for rs in c.values() for r in rs)
+    parked_base = not any(r["mode"] == "off" for a in (ab, ab2) for c in a.values() for rs in c.values() for r in rs)
     if parked_base:
-        for c in ab.values():
+        for c in list(ab.values()) + list(ab2.values()):
             for rs in c.values():
                 for r in rs:
                     if r["mode"] == "away": r["mode"] = "off"
@@ -194,6 +218,8 @@ def main(argv):
         L += ["## Runs", "", "| file | resolution | GPU | when | quality | screen % | groups |", "|---|---|---|---|---|---|---|"]
         for fn, p in info: L.append("| " + " | ".join([fn] + [x.replace("|", "/") for x in p[:6]]) + " |")
         L.append("")
+    summary_at = len(L)   # (the short summary goes here once everything below is known)
+    summ = collections.defaultdict(dict)   # city -> mode -> (points, at the limit+, median, area under)
     # ---- per city
     L += ["## By city", "", f"Points at {fmt(limit, 0)} fps or more, the area under {fmt(limit, 0)}, and the frame rates (a point's worst way).", ""]
     lim = fmt(limit, 0)
@@ -218,6 +244,7 @@ def main(argv):
             dl = [r["dmin"] for rs in pp.values() for r in rs if r["dmin"] > 0]
             gp = [r["gpu"] for rs in pp.values() for r in rs]
             mt = [r["met"] for rs in pp.values() for r in rs]
+            summ[c[0]][m] = (len(worst), len(worst) - under, float(np.median(worst)), under * step * step)
             L.append(f"| {c[0]} | {c[1]} | {m} | {len(worst)} | {100.0 * (len(worst) - under) / len(worst):.0f} % | {under * step * step:.0f} | "
                      f"{fmt(float(np.mean(worst)))} | {fmt(float(np.median(worst)))} | {fmt(min(worst))} | "
                      f"{fmt(float(np.mean(dm)) * 100 if dm else None, 0)} % | {fmt(min(dl) * 100 if dl else None, 0)} % | {fmt(float(np.mean(gp)))} | "
@@ -247,6 +274,54 @@ def main(argv):
                      f"{fmt(float(np.mean([g['off_spread'] for g in gs])))} | {fmt(float(np.mean([g['gpu_off'] for g in gs])))} | "
                      f"{fmt(float(np.mean([g['gpu_on'] for g in gs])))} |")
         L.append("")
+    # ---- the fixed shares at a few points
+    if ab2:
+        L += ["## The fixed shares at a slow point", "",
+              "One of each city's slowest points read again in a game of its own, in every mode: the frame rate of its worst way and the mean "
+              "of its four, the share drawn and the GPU's time. These readings are not in the tables above.", "",
+              "| city | hour | point (m) | mode | worst way fps | mean of ways | drawn mean | GPU ms |", "|---|---|---|---|---|---|---|---|"]
+        for c in sorted(ab2):
+            wm = {k: way_means(v) for k, v in ab2[c].items()}
+            for xy in sorted({(k[0], k[1]) for k in wm}):
+                ks = [k for k in wm if (k[0], k[1]) == xy]
+                for m in mode_order({m for k in ks for m in wm[k]}):
+                    rs = [wm[k][m] for k in ks if m in wm[k]]
+                    dm = [r["dmean"] for r in rs if r["dmean"] > 0]
+                    L.append(f"| {c[0]} | {c[1]} | {xy[0]:.0f}, {xy[1]:.0f} | {m} | {fmt(min(r['fps'] for r in rs))} | "
+                             f"{fmt(float(np.mean([r['fps'] for r in rs])))} | {fmt(float(np.mean(dm)) * 100 if dm else None, 0)} % | "
+                             f"{fmt(float(np.mean([r['gpu'] for r in rs])))} |")
+        L.append("")
+    # ---- the switch before a reading: a reading's GPU time against its way's parked one, by the mode read just before it in its game
+    allrows = sorted([r for a in (ab, ab2) for c in a.values() for rs in c.values() for r in rs], key=lambda r: (r["file"], r["seq"]))
+    base_gpu = {}
+    for a in (ab, ab2):
+        for c, ways in a.items():
+            for k, rs in ways.items():
+                for r in rs:
+                    if r["mode"] == "off": base_gpu[(r["file"], c, k)] = r["gpu"]
+    trans = collections.Counter(); trans_slow = collections.Counter(); prev = None
+    keyof = {}
+    for a in (ab, ab2):
+        for c, ways in a.items():
+            for k, rs in ways.items():
+                for r in rs: keyof[id(r)] = (r["file"], c, k)
+    for r in allrows:
+        pm = prev["mode"] if prev is not None and prev["file"] == r["file"] else "-"
+        if r["mode"] != "off":
+            b = base_gpu.get(keyof[id(r)])
+            trans[(pm, r["mode"])] += 1
+            if b and r["gpu"] > 1.25 * b: trans_slow[(pm, r["mode"])] += 1
+        prev = r
+    if trans:
+        L += ["## Slow spells after a switch", "",
+              "Each reading's GPU time against its own way's parked reading, by the mode read just before it in the same game (a reading "
+              "over 1.25 times the parked one at a share no larger is a slow spell, not the share's cost). The fixed shares change the rule's "
+              "most share (the size the engine keeps its targets at): from 50 to 42 % and from a way's 35 % back to the next way's \"on\" "
+              "at 50 %. In play the rule's most share is always the static one, on or parked.", "",
+              "| before | reading | readings | GPU over 1.25 x parked |", "|---|---|---|---|"]
+        for (a_, b_), n in sorted(trans.items(), key=lambda kv: (-kv[1], kv[0])):
+            L.append(f"| {'parked' if a_ == 'off' else a_} | {b_} | {n} | {trans_slow[(a_, b_)]} |")
+        L.append("")
     # ---- outside the band
     if dynout:
         L += ["## Outside the band", "", "After each city's points she is put on open ground 40 m beyond the band with `rd.SquareDynRes 1`.", "",
@@ -256,8 +331,11 @@ def main(argv):
             L.append(f"| {o['city']} | {o['hour']} | {o['x']:.0f} | {o['y']:.0f} | {o['status']} | {dr} | {o['holds'] if o['holds'] >= 0 else '-'} | {o['parked'] if o['parked'] >= 0 else '-'} |")
         L.append("")
     # ---- pictures
+    softer = None
     if shots:
-        rows = crops_for(shots, shot_dir, pic_dir)
+        rows, plain = crops_for(shots, shot_dir, pic_dir)
+        if plain:
+            L += ["Left out, their parked picture plain (under 0.5: the camera against a wall or inside a piece): " + ", ".join(plain) + ".", ""]
         if rows:
             L += ["## How much softer", "",
                   "Pictures at the square's middle point, the HUD off, each mode after its settle; each strip is the same 360 px crop at 100 % "
@@ -267,27 +345,57 @@ def main(argv):
                   "\"crop moved\" is how much the crop changed between the modes at 1/16 size (grey levels; under 4 is still).", "",
                   "| city | way | mode | drawn | sharpness, whole | to off | sharpness, crop | to off | crop moved |",
                   "|---|---|---|---|---|---|---|---|---|"]
-            base = {(r["city"], r["hour"], r["yaw"]): r for r in rows if r["mode"] == "off"}
+            many = len({r["src"] for r in rows}) > 1
+            key = lambda r: (r["src"], r["city"], r["hour"], r["yaw"])
+            base = {key(r): r for r in rows if r["mode"] == "off"}
             for r in rows:
-                b = base.get((r["city"], r["hour"], r["yaw"]))
-                L.append(f"| {r['city']} {r['hour']} | {r['yaw']} | {r['mode']} | {fmt(r['drawn'] * 100, 0)} % | {fmt(r['sharp_all'], 2)} | "
-                         f"{fmt(r['sharp_all'] / b['sharp_all'], 2) if b else '-'} | {fmt(r['sharp_crop'], 2)} | {fmt(r['sharp_crop'] / b['sharp_crop'], 2) if b else '-'} | {fmt(r.get('crop_moved'), 1)} |")
+                b = base.get(key(r))
+                # (a ratio to a base of no detail is no ratio: a picture whose crop fell back to its middle can be a plain sky)
+                ra = fmt(r['sharp_all'] / b['sharp_all'], 2) if b and b['sharp_all'] > 0.5 else '-'
+                rc = fmt(r['sharp_crop'] / b['sharp_crop'], 2) if b and b['sharp_crop'] > 0.5 else '-'
+                L.append(f"| {r['city']} {r['hour']}" + (f" ({r['src']})" if many else "") + f" | {r['yaw']} | {r['mode']} | {fmt(r['drawn'] * 100, 0)} % | {fmt(r['sharp_all'], 2)} | "
+                         f"{ra} | {fmt(r['sharp_crop'], 2)} | {rc} | {fmt(r.get('crop_moved'), 1)} |")
             L.append("")
             # (the summary: each mode's crops against off's where the crop stayed still (under 4 grey levels); "s50" draws what off draws,
             #  so its spread is what one crop's ratio moves by with nothing changed: a softening smaller than that is not shown)
             L += ["Each mode's crops against \"off\", the crops that stayed still only. \"s50\" draws the same share as \"off\": its "
                   "ratios' spread is the pictures' own noise, and a mode within it is not shown softer.", "",
                   "| mode | crops still | of | mean crop to off | least | most |", "|---|---|---|---|---|---|"]
+            mode_ratios = {}
             for m in mode_order({r["mode"] for r in rows if r["mode"] != "off"}):
                 rs = [r for r in rows if r["mode"] == m]
-                ok = [r["sharp_crop"] / base[(r["city"], r["hour"], r["yaw"])]["sharp_crop"] for r in rs
-                      if (r["city"], r["hour"], r["yaw"]) in base and 0.0 <= r.get("crop_moved", -1) < 4.0]
+                ok = [r["sharp_crop"] / base[key(r)]["sharp_crop"] for r in rs
+                      if key(r) in base and base[key(r)]["sharp_crop"] > 0.5
+                      and 0.0 <= r.get("crop_moved", -1) < 4.0]
+                if ok: mode_ratios[m] = ok
                 L.append(f"| {m} | {len(ok)} | {len(rs)} | {fmt(float(np.mean(ok)), 2) if ok else '-'} | "
                          f"{fmt(min(ok), 2) if ok else '-'} | {fmt(max(ok), 2) if ok else '-'} |")
             L.append("")
+            if "on" in mode_ratios and "s50" in mode_ratios:
+                o_, s_ = mode_ratios["on"], mode_ratios["s50"]
+                softer = (float(np.mean(o_)), min(o_), max(o_), len(o_), float(np.mean(s_)), min(s_), max(s_))
             rel = os.path.relpath(pic_dir, os.path.dirname(os.path.abspath(out_md))).replace("\\", "/")
             for name in sorted({r["picture"] for r in rows if "picture" in r}):
                 L += [f"![{name}]({rel}/{name})", ""]
+    # ---- the short summary, at the top
+    S = []
+    if summ and all("on" in v and "off" in v for v in summ.values()):
+        S += ["## In short", ""]
+        for city, v in sorted(summ.items()):
+            o, n = v["off"], v["on"]
+            S.append(f"- **{city}**: points at {lim} fps or more {100.0 * o[1] / o[0]:.0f} % -> {100.0 * n[1] / n[0]:.0f} %, the median "
+                     f"{fmt(o[2])} -> {fmt(n[2])} fps, the area under {lim} {o[3]:.0f} -> {n[3]:.0f} sq m.")
+        ta = sum(v["off"][3] for v in summ.values()); tb = sum(v["on"][3] for v in summ.values())
+        S.append(f"- **All six together**: the area under {lim} {ta:.0f} -> {tb:.0f} sq m ({100.0 * (ta - tb) / max(ta, 1):.0f} % less).")
+        if softer:
+            S.append(f"- **How much softer**: the pictures' still crops at {softer[0]:.2f} of the parked rule's sharpness on average "
+                     f"({softer[1]:.2f} to {softer[2]:.2f}, {softer[3]} crops); the same share drawn twice (s50) reads {softer[4]:.2f} "
+                     f"({softer[5]:.2f} to {softer[6]:.2f}), the pictures' own noise. In the strips below the roofs' shingles, the "
+                     "cobbles and the needles on the ground lose their finest edges. Where the rule sits at its 35 % it can read softer "
+                     "than the fixed 35 % (Kethrys Spire's slow point, way 90: the needles blurred): the controller's share moves from "
+                     "frame to frame under TSR, which these pictures do not measure apart.")
+        S.append("")
+    L[summary_at:summary_at] = S
     open(out_md, "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
     print(f"wrote {out_md}: {sum(len(v) for v in ab.values())} ways, {len(dynout)} outside readings, {len(shots)} pictures")
     return 0

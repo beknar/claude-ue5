@@ -1,0 +1,41 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-14 05:11|-1|0|brokenspire|res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 0,1,0,0.0,4,TSR, the engine's own
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|square|Brokenspire|12|1387|-9508|85|90.0
+perf|square|Brokenspire|12|22.9|50.7|64.6|33.56|43.23|20.68|35.36|345|14|-95|farms|0
+q27|square|Brokenspire|12|1|1|city Brokenspire|2|2|2
+q27change|square|Brokenspire|12|1|20.16|down|city Brokenspire [shadow+refl+gi]|3 3 3|2 2 2|128.65|1|19496.0|19496.0|1032.7|109.5|19|1|0
+place|street|Brokenspire|12|1350|-17850|85|90.0
+perf|street|Brokenspire|12|23.6|48.1|51.2|34.79|41.61|14.80|37.01|355|14|-178|farms|0
+q27|street|Brokenspire|12|1|1|city Brokenspire|2|2|2
+place|home|Brokenspire|12|2600|-2550|85|0.0
+perf|home|Brokenspire|12|29.8|38.3|41.3|25.94|33.28|13.25|30.05|448|26|-26|farms|0
+home|Brokenspire|21|0|0|0.00
+q27|home|Brokenspire|12|1|1|city Brokenspire|2|2|2
+place|biome|plains|12|69619|-796204|-1949|0.0
+perf|biome|plains|12|28.8|37.1|38.1|10.73|34.74|9.44|33.20|432|696|-7962|plains|0
+q27|biome|plains|12|1|0|none|3|3|3
+q27change|biome|plains|12|2|151.18|up|left [shadow]|2 2 2|2 2 3|0.35|0|3767.7|3767.7|489.3|55.2|54|1|0
+q27change|biome|plains|12|3|151.67|up|left [refl]|2 2 3|2 3 3|0.17|0|3767.7|2128.5|297.5|43.7|68|1|1
+q27change|biome|plains|12|4|151.94|up|left [gi]|2 3 3|3 3 3|195.44|0|3767.7|1446.5|297.5|42.5|75|1|1
+place|biome|pine forests|12|3123970|-1691953|7641|-67.5
+perf|biome|pine forests|12|27.7|38.1|38.9|6.98|36.13|7.36|34.60|416|31240|-16920|pine forests|0
+q27|biome|pine forests|12|1|0|none|3|3|3
+place|biome|volcanoes|12|6163992|-5545911|73238|157.5
+perf|biome|volcanoes|12|18.0|59.2|63.2|55.52|49.59|11.66|21.14|300|61640|-55459|volcanoes|0
+q27|biome|volcanoes|12|1|1|biome volcanoes|2|2|2
+q27change|biome|volcanoes|12|5|239.64|down|biome volcanoes [shadow]|3 3 3|3 3 2|0.34|0|2734.6|2734.6|1239.7|130.4|23|1|0
+q27change|biome|volcanoes|12|6|239.76|down|biome volcanoes [refl]|3 3 2|3 2 2|0.14|0|2734.6|1428.8|1239.7|124.6|24|1|1
+q27change|biome|volcanoes|12|7|239.92|down|biome volcanoes [gi]|3 2 2|2 2 2|75.69|0|2734.6|980.1|1239.7|122.9|24|1|1
+perf|done
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-14 05:16|-1|0|mistward_castle|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 0,1,0,0.0,4,TSR, the engine's own
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|hall|mistward_castle|12|0|0|86|22.5
+perf|hall|mistward_castle|12|42.0|25.3|26.0|7.92|23.80|8.61|22.28|631|0|0|-|0
+q27|hall|mistward_castle|12|1|0|none|2|2|2
+perf|done
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-14 05:17|-1|0|heaven_fortress|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 0,1,0,0.0,4,TSR, the engine's own
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|hall|heaven_fortress|12|0|0|85|22.5
+perf|hall|heaven_fortress|12|43.5|24.3|24.8|4.00|22.97|6.98|21.61|653|0|0|-|0
+q27|hall|heaven_fortress|12|1|0|none|2|2|2
+perf|done

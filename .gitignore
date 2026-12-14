@@ -121,6 +121,8 @@ renders/
 !docs/images/guide/*.jpg
 # the town squares' frame-rate heat maps (docs/square_fps.md, drawn by square_fps_doc.py: no game pictures; allowed by the user 2026-12-13)
 !docs/images/square_fps/*.png
+# the squares' softness strips (docs/square_dynres.md, cut by square_dynres_doc.py: crops of the game's own pictures, as the stills above)
+!docs/images/square_dynres/*.jpg
 
 # --- Archives ---
 *.zip

@@ -32,9 +32,13 @@
 #   Each change of the groups measured since the place before is a q27change| line after the place's q27| line ("q27change|<kind>|<name>|
 #   <hour>|<n>|<t>|<down/up>|<why [groups]>|<from>|<to>|<set ms>|<cover>|<before max ms>|<before mean>|<after max ms>|<after mean>|
 #   <after frames>|<done>|<step>"): the package's own hitch, printed below as each change's longest frame after it less the mean before it.
+# The user's of 2026-12-13 (docs/square_dynres_plan.md, PR 3): -SquareDynRes <0|1|2> runs the game with rd.SquareDynRes at that value
+#   (-RDSquareDynRes: dynamic resolution near the squares); -Halls keeps the castle's and the fortress's first halls with -Only (which
+#   measures the wilds' places alone otherwise): a Development package's log says where the rule held (RDSQUAREDYNRES lines).
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
       [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
-      [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1)
+      [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1,
+      [int]$SquareDynRes = -1, [switch]$Halls)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $refTag = "BEFORE_LIST16_changes"
@@ -44,7 +48,7 @@ $shipping = Test-Path (Join-Path $Out "Windows\claude_ue5\Binaries\Win64\claude_
 "package at $Out : $(if ($shipping) { 'Shipping (no GPU passes, no trace)' } else { 'not Shipping (Development or Test)' })"
 if ($Trace -and $shipping) { "-Trace needs a Development package (a Shipping build has no trace): package_mistward.ps1 -Config Development -Out <dir>"; exit 1 }
 if ($Trace) { $WildsOnly = $true; if (-not $Only) { $Only = "square:Brokenspire:12,square:Heaven:12,square:Graymourne:12" } }
-if ($Only) { $WildsOnly = $true }
+if ($Only -and -not $Halls) { $WildsOnly = $true }
 if ($PlacesFrom) {
     if (-not [IO.Path]::IsPathRooted($PlacesFrom)) { $PlacesFrom = Join-Path (Get-Location).Path $PlacesFrom }
     if (-not (Test-Path $PlacesFrom)) { "no places file at $PlacesFrom"; exit 1 }
@@ -104,6 +108,7 @@ try {
         if ($Crowd -ge 0) { $mode = @($mode) + @("-RDCrowd=$Crowd") }
         # (the list of 2026-12-11, PR 1: the light lowered where it costs most, or not)
         if ($Quality27 -ge 0) { $mode = @($mode) + @("-RDQuality27=$Quality27") }
+        if ($SquareDynRes -ge 0) { $mode = @($mode) + @("-RDSquareDynRes=$SquareDynRes") }
         # (the list of 2026-12-07, PR 1: who is drawn, which places, the profile's switches, the trace's folder)
         if ($Hide) { $mode = @($mode) + @("-RDHide25=$($Hide -replace '\s', '')") }
         if ($Only) { $mode = @($mode) + @("-RDPerfOnly=$($Only -replace '\s', '')") }

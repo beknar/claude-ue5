@@ -17113,7 +17113,8 @@ def sdr_settle(want_phase=None, sec=6.0):
 
 def step_dynres27():
     """the user's of 2026-12-13 ("yes, build it and measure it": dynamic resolution on near a city's square only, with TSR; RD/RDSquareDynRes.cpp,
-    docs/square_dynres_plan.md): Brokenspire at noon. Off by default (Disabled in the square). rd.SquareDynRes 1: on in the square, its bound
+    docs/square_dynres_plan.md): Brokenspire at noon. On by default since PR 3 (rd.SquareDynRes 1, docs/square_dynres.md); 0 at the step's
+    start: Disabled in the square. rd.SquareDynRes 1: on in the square, its bound
     the engine's static share (r.ScreenPercentage 60 at the console's priority: 60), the values it set; a budget of 5 ms: the engine's fraction
     falls below the bound (to the least, not under it) and the GPU's time at the same spot is lower; the band's edge from the square's side
     (on 1 m inside the band, held 3 m past it by the margin, parked 10 m past it after its ease, and not on again 3 m past it from outside); a
@@ -17146,7 +17147,7 @@ def step_dynres27():
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         res["world_wait"] = yield from crowd24_world(300.0)
         cmd("rd.SquareDynRes 0"); yield from rwait(1.0)
-        # ---- 1: off by default (the switch read before the step set it)
+        # ---- 1: on by default (the switch read before the step set it: PR 3), and off with it at 0
         res["off"] = yield from sdr_settle()
         # ---- non-default values at the console's priority, to be put back as they were
         cmd("r.DynamicRes.FrameTimeBudget 40"); cmd("r.DynamicRes.MinScreenPercentage 45")
@@ -17280,7 +17281,8 @@ def step_dynres27():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        cmd("rd.SquareDynRes 0"); cmd("rd.SquareDynResBudget 33.3"); cmd("rd.SquareDynResProbe 0"); cmd("rd.SquareDynResPark 1"); cmd("rd.SquareDynResAway 0")
+        # (the switch back as the step found it: 1 by default since PR 3)
+        cmd(f"rd.SquareDynRes {res.get('default_mode', 1)}"); cmd("rd.SquareDynResBudget 33.3"); cmd("rd.SquareDynResProbe 0"); cmd("rd.SquareDynResPark 1"); cmd("rd.SquareDynResAway 0")
         cmd(f"r.ScreenPercentage {sp0:g}")
         for n, v in zip(SDR_VARS, vars0): cmd(f"{n} {v:g}")
         cmd(f"r.Editor.Viewport.OverridePIEScreenPercentage {ov0}")
@@ -17311,7 +17313,8 @@ def step_dynres27():
         and res["gpu_ab"][i + 1]["gpu_ms"] < res["gpu_ab"][i]["gpu_ms"] for i in (0, 2)) and min(a["gpu_ms"] for a in res["gpu_ab"]) > 0
     checks = {
         "no_error": "error" not in res,
-        "default_off": res.get("default_mode") == 0 and res.get("off", {}).get("holds") == 0 and res.get("off", {}).get("status") != "Enabled",
+        "default_on": res.get("default_mode") == 1,
+        "off_at_0": res.get("off", {}).get("holds") == 0 and res.get("off", {}).get("status") != "Enabled",
         "tsr": on.get("tsr") == 1,
         "on_in_square": on.get("phase") == 2 and on.get("status") == "Enabled" and on.get("dist_m", -1.0) == 0.0,
         "bound_is_static_share": on.get("static_share", 0) > 0 and abs(on.get("max_pct", 0) - on.get("static_share", -1)) < 0.05
