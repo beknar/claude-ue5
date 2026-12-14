@@ -182,7 +182,16 @@ Common rules for every PR:
 
 ### PR 2: the scatter's local rules (C++ `RDList28a.cpp`, `RDWildChunk.cpp`, `RDWild.h`; `887 data`)
 
-Written (branch `l28-scatter`): `RD/RDList28a.cpp`, `FRDWildLayer28` on `FRDWildFoliage`, `layers28.json`, `wild_layers28.py` (called by `887 data`), `977 layers`, `888 layers28`, `RDWildProbe -Layers28` (its heights and slopes from the world's own `Height`, not the `-Heights` grid). Not yet built or run; the Done line waits for the test.
+Written (branch `l28-scatter`): `RD/RDList28a.cpp`, `FRDWildLayer28` on `FRDWildFoliage`, `layers28.json`, `wild_layers28.py` (called by `887 data`), `977 layers`, `888 layers28`, `RDWildProbe -Layers28` (its heights and slopes from the world's own `Height`, not the `-Heights` grid).
+
+Done (2026-12-14, `test_a28c.json`): every check passes. The noise of a rule kept 0 plants where it read 0 and all where it read 1
+(541 expected, 538 laid); the height and slope bands left nothing over their tops; the scale and colour are coherent between
+neighbours (a tint's difference 0.017 within 1.5 m against 0.152 at random); the cull and far form took their distances. Two
+faults found on the way: the test ruled the mesh in the place's biome only, and a third of the grass read there was a
+neighbouring biome's (a28a); and the rule's fields were salted by the biome, so a mesh's patches broke at every border (a28b):
+they are salted by the mesh alone now (`FEntry::Field`), the scatter's draws still by the biome.
+Not measured: that the switch at 0 lays exactly `main`'s plants (the step compares the switch at 0 with itself at the start
+and end; PR #263's review read the path as identical). The rules' own cost is asserted on the plants' step and the job.
 
 Its tests are `888 layers28 -Light` and the offline `RDWildProbe -Layers28` (each rule's statistics over a 2 km square
 per biome, against the ground's own slope and height from `-Heights`, not the rule's own numbers).
@@ -206,6 +215,10 @@ per biome, against the ground's own slope and height from `-Heights`, not the ru
 ### PR 3: the scatter's neighbourhood rules (C++ `RDList28a.cpp`; `887 data`)
 
 Its tests are `888 layers28b -Light` and `RDWildProbe -Layers28`.
+
+Written (branch `l28-neigh`, on `l28-scatter`): `FRDWScatter28` and `RDWildCurve28`, `RDWildPathDist28`, `RDWildTrailDist28` (PR 5's hook) in `RD/RDList28a.cpp`'s second part, the rules' fields after PR 2's on `FRDWildLayer28`, an entry with one decided over a margin in `RDWildComputeChunk`, `layers28.json`'s rules and `tests_b`, `wild_layers28.py`'s groups, `888 layers28b`, the probe's `neigh|` and `order|` lines.
+
+Done (2026-12-14, `test_b28i.json`; `888 layers28` still passes, `test_a28g.json`): each rule tested alone on its mesh in every biome. Hollows kept 93 % and rises 26 % (their median scale 0.68); within 5.5 m of water 100 % kept, past 10.5 m 17 %; within 5.7 m of a tree 100 % (another chunk's trees too: 4 of 4), past 6.3 m 22 %; no grass within 1.7 m of a road's bed (22 before); no two flowers nearer than 6 m, none across a chunk's edge (9 pairs before); a field's edge band kept 100 %, outside it 19 %. The rules' making: the frame's 36 against 42 ms cleared (the places' step), the worker's 109 against 74 ms. Found and fixed: the least distance thinned each biome's entry alone (two biomes' flowers 2.8 m apart under a 4 m rule, b28c): the mesh's entries of every biome are thinned together, a pair at the larger of its two distances; the trees a chunk counted were its own biomes' and a 16 m sampling of its margin's, another set for each chunk (PR #264's review): every biome's now; **whole cells**: each foliage entry filled `floor(chunk / spacing)` cells from a chunk's -X / -Y corner, so the far sides held none of it (12.65 m for the forests' Big_3 and Medium pines, 17.6 m for two bushes, 37.9 m for the fallen pines: lanes every 250 m); with `rd.WildLayers28` on the spacing is stretched so whole cells fill the chunk (`RDWildCells28`: the two pines within 10 m of a chunk's far sides 17 against 16 at its near sides, 0 against 16 with the switch at 0; an entry's count changes by its rounding, these pines 167 against 135). The order test only shows each chunk is a function of the world (it cannot fail by a margin): the margin is judged by the least distance across edges and the trees near another chunk's. The probe's offline lines were not run.
 
 - **The rules:**
   - **hollows and rises:** the ground's curvature from `BareHeight` at offsets (the town hole's sink left out), so
@@ -442,8 +455,10 @@ No stage. `869`, the full cook, then `package_mistward.ps1 -Test` into `builds\l
 One editor at a time: the writers write and build nothing in the editor. The integration branch is built, staged and
 tested in the main tree between merges.
 
-**The stages' order** for the wilds after this list: `887 data` (with `layers28.json`), `920 meadows`, `926 scenery`,
-`977 <parts>`, `944 nanite_wild` for any new mesh, then `869`.
+**The stages' order** for the wilds after this list: `887 data` writes the places' piece table (`wild_pieces`) anew, wiping
+what `916`, `924`, `926` and `951` added to it (r2b: `926 scenery` stopped on `s12_mud#`, a `924` piece). After `887 data`:
+`916 houses`, `920 meadows`, `924 ruins,lairs,sites`, `926 scenery`, `927 collide fix`, `951 tents`, then `977 <parts>`,
+`944 nanite_wild` for any new mesh, then `869`. A rule change alone needs only `977 layers`.
 
 ## The review
 

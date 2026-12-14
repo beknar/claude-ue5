@@ -270,7 +270,8 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	}
 	// (the list of 2026-12-14's PR 2, -Layers28[=<biome>,<biome>...]: the scatter's rules (the level's layers28 rules on its biome table)
 	// measured on a 2 km square of each biome (-Layers28Half=, 1000 m), the plants' footprints taken from their meshes as the game does,
-	// into layers28.txt)
+	// into layers28.txt; PR 3: an entry with a neighbourhood rule's statistics ("neigh|" lines: the curvature, the water, the trees, the paths,
+	// the least distance, the edge, each measured by the world's own functions) and the chunks made again in the reverse order ("order|"))
 	if (FParse::Param(*Params, TEXT("Layers28")) || FCString::Strifind(*Params, TEXT("-Layers28=")))
 	{
 		FString Which = TEXT("meadows,grasslands,plains,savannahs,pine forests");

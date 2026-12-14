@@ -14,7 +14,7 @@
 
 namespace
 {
-	FORCEINLINE float RDL28bSmooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
+	FORCEINLINE float RDL28wSmooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
 }
 
 float FRDWildWorld::SwaleDrain28(int32 B, double X, double Y) const
@@ -32,8 +32,8 @@ float FRDWildWorld::SwaleDrain28(int32 B, double X, double Y) const
 		const double L = FMath::Max(100.0, (double)Bi.DrainLenM);
 		const double Wx = X + 0.35 * L * Fbm(X, Y, 1.0 / (2.2 * L), 2, Seed + 145u), Wy = Y + 0.35 * L * Fbm(X, Y, 1.0 / (2.2 * L), 2, Seed + 146u);
 		const float Ln = FMath::Abs(Perlin(Wx / L, Wy / L, Seed + 147u));
-		const float Prof = 1.f - RDL28bSmooth(0.f, FMath::Max(0.01f, Bi.DrainW), Ln);
-		if (Prof > 0.f) H -= Bi.DrainM * Prof * RDL28bSmooth(-0.35f, 0.f, Fbm(X, Y, 1.0 / (3.0 * L), 2, Seed + 148u));
+		const float Prof = 1.f - RDL28wSmooth(0.f, FMath::Max(0.01f, Bi.DrainW), Ln);
+		if (Prof > 0.f) H -= Bi.DrainM * Prof * RDL28wSmooth(-0.35f, 0.f, Fbm(X, Y, 1.0 / (3.0 * L), 2, Seed + 148u));
 	}
 	return H;
 }

@@ -1,4 +1,4 @@
-"""The list of 2026-12-14's PR 2 (docs/improvements28_plan.md; C++ RD/RDList28a.cpp): the scatter's local rules of
+"""The list of 2026-12-14's PRs 2 and 3 (docs/improvements28_plan.md; C++ RD/RDList28a.cpp): the scatter's rules of
 SourceArt/wilderness/layers28.json put on the generator's WildBiomes, each biome's own copy of a foliage entry
 (FRDWildFoliage.Layer28, Python `layer28`). Shared by 887 data (at its end), 977 layers (after 920 meadows and 926 scenery,
 which add entries) and 888 layers28 (its test rules, on the play world's generator). Not a stage: imported.
@@ -15,6 +15,16 @@ The json: {"rules": {key: rule}, "tests": {name: {key: rule}}}; keys starting wi
           "color":  {"scale_m", "amount"}                             a shift -amount..amount in custom data 0 (PR 14 reads it)
           "cull_m": m                                                 its own cull distance
           "far":    {"cull_m" (40 at most), "share"}                  a far form: share of it culled at cull_m
+        PR 3's, which look round the plant (decided with a margin round the chunk, the same in any order the chunks are made):
+          "curve":  {"radius_m", "depth_m", "amount", "sign", "rise_scale"}  hollows (sign 1) or rises (-1) favoured by the curvature of
+                                                                      the bare ground (BareHeight radius_m each way less its own,
+                                                                      full at depth_m); the scale times rise_scale on a full rise
+          "water":  {"dist_m", "soft_m", "near", "far"}              kept `near` within dist_m of water, `far` past dist_m + soft_m
+          "trees":  {"dist_m", "soft_m", "near", "far"}              the same by the trees round it (every biome's, as laid)
+          "paths":  {"dist_m", "soft_m"}                             none within dist_m of a road's or track's bed, all past + soft_m
+          "least_m": m (16 at most)                                  none of the entry's plants nearer each other
+          "edge":   {"biome", "lo", "hi", "soft", "near", "far"}     kept `near` in the band lo..hi of the field's weight (or the
+                                                                      biome's own blend weight with "biome": true), `far` outside
 apply() resets every entry's rule first, so running it twice gives the same table; it writes the whole array back and reads it
 from the generator again (890's wind wrote copies and nothing swayed for nine days: wilderness.md)."""
 import json, os
@@ -30,7 +40,14 @@ GROUPS = {          # json group -> {json field: (struct property, type)}; "use"
     "scale": ("use_scale", {"scale_m": "scale_noise_m", "min": "scale_mul_min", "max": "scale_mul_max"}),
     "color": ("use_color", {"scale_m": "color_noise_m", "amount": "color_amount"}),
     "far": (None, {"cull_m": "far_cull_m", "share": "far_share"}),
+    "curve": ("use_curve", {"radius_m": "curve_radius_m", "depth_m": "curve_depth_m", "amount": "curve_amount", "sign": "curve_sign", "rise_scale": "curve_rise_scale"}),
+    "water": ("use_water", {"dist_m": "water_dist_m", "soft_m": "water_soft_m", "near": "water_near", "far": "water_far"}),
+    "trees": ("use_trees", {"dist_m": "tree_dist_m", "soft_m": "tree_soft_m", "near": "tree_near", "far": "tree_far"}),
+    "paths": ("use_paths", {"dist_m": "path_dist_m", "soft_m": "path_soft_m"}),
+    "edge": ("use_edge", {"biome": "edge_biome", "lo": "edge_lo", "hi": "edge_hi", "soft": "edge_soft", "near": "edge_near", "far": "edge_far"}),
 }
+SCALARS = {"cull_m": "cull_m", "least_m": "least_m"}          # plain numbers (no group)
+BOOLS = {"edge_biome"}
 
 
 def load(path=None):
@@ -56,15 +73,16 @@ def make_layer(rule, L=None):
     L = L if L is not None else unreal.RDWildLayer28()
     for k, v in rule.items():
         if k.startswith("_"): continue
-        if k == "cull_m":
-            L.set_editor_property("cull_m", float(v)); continue
+        if k in SCALARS:
+            if k == "least_m" and float(v) > 16.0: raise ValueError("layers28: a least distance is 16 m at most")
+            L.set_editor_property(SCALARS[k], float(v)); continue
         if k not in GROUPS: raise ValueError(f"layers28: unknown rule {k!r}")
         use, fields = GROUPS[k]
         for fk, fv in v.items():
             if fk.startswith("_"): continue
             if fk not in fields: raise ValueError(f"layers28: unknown field {k}.{fk}")
             if k == "far" and fk == "cull_m" and float(fv) > 40.0: raise ValueError("layers28: a far form's cull is 40 m at most")
-            L.set_editor_property(fields[fk], float(fv))
+            L.set_editor_property(fields[fk], bool(fv) if fields[fk] in BOOLS else float(fv))
         if use: L.set_editor_property(use, True)
     return L
 
@@ -72,7 +90,13 @@ def make_layer(rule, L=None):
 def layer_any(L):
     return (L.get_editor_property("use_noise") or L.get_editor_property("use_height") or L.get_editor_property("use_slope")
             or L.get_editor_property("use_scale") or L.get_editor_property("use_color") or L.get_editor_property("cull_m") > 0
-            or (L.get_editor_property("far_cull_m") > 0 and L.get_editor_property("far_share") > 0))
+            or (L.get_editor_property("far_cull_m") > 0 and L.get_editor_property("far_share") > 0) or layer_neigh(L))
+
+
+def layer_neigh(L):
+    """PR 3's: a rule that looks round the plant (RDList28a.cpp's RDL28Neigh)"""
+    return (L.get_editor_property("use_curve") or L.get_editor_property("use_water") or L.get_editor_property("use_trees")
+            or L.get_editor_property("use_paths") or L.get_editor_property("least_m") > 0 or L.get_editor_property("use_edge"))
 
 
 def apply(g, rules, report=None, strict=True):

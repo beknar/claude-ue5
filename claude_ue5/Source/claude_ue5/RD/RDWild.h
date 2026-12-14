@@ -66,6 +66,47 @@ struct FRDWildLayer28
 	 *  culled at FarCullM (up to 40 m), the rest at the near cull, so past the near cull it stands at FarShare of its density */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FarCullM = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FarShare = 0.f;
+	// ---- PR 3, the neighbourhood rules: each looks past the plant's own point, by the world's functions and the candidates of a margin
+	// round the chunk (RDList28a.cpp's FRDWScatter28), so a chunk's edge has no seam whatever order the chunks are made in
+	/** hollows and rises: the ground's curvature (the mean of BareHeight CurveRadiusM each way less its own, m; > 0 a hollow), full at
+	 *  CurveDepthM; CurveSign 1 favours the hollows, -1 the rises: the other side keeps 1 - CurveAmount (the flat 1 - CurveAmount / 2);
+	 *  its scale times CurveRiseScale on a full rise (shorter grass on the rises) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseCurve = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveRadiusM = 6.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveDepthM = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveAmount = 0.8f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveSign = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveRiseScale = 1.f;
+	/** near water (the world's water on its 4 m lattice, up to 25 m): WaterNear kept within WaterDistM, eased over WaterSoftM to
+	 *  WaterFar beyond */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseWater = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WaterDistM = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WaterSoftM = 5.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WaterNear = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WaterFar = 0.3f;
+	/** near trees (the trees of every biome round it, up to 30 m, decided as their own chunks decide them): the same way; ignored on a
+	 *  tree */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseTrees = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TreeDistM = 6.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TreeSoftM = 3.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TreeNear = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TreeFar = 0.3f;
+	/** off paths: none within PathDistM of a road's or track's line (PR 5's trails join), thinning to the whole over PathSoftM */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUsePaths = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PathDistM = 4.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PathSoftM = 4.f;
+	/** least distance between the mesh's plants (m, 16 at most; 0 none): of two within it (the larger of their entries' distances, every
+	 *  biome's entry of the mesh together) the one of the higher hash stays */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LeastM = 0.f;
+	/** edges of fields (the sample's Field, which falls off at a field's edge) or of the biome's patch (bEdgeBiome: its blend weight):
+	 *  EdgeNear kept in the band [EdgeLo, EdgeHi] (eased over EdgeSoft), EdgeFar outside it */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseEdge = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bEdgeBiome = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeLo = 0.02f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeHi = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeSoft = 0.05f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeNear = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeFar = 0.3f;
 };
 
 /** a kind of plant, rock or prop a biome scatters */
