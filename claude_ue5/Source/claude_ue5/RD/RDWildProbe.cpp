@@ -52,7 +52,26 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	W.bPortSea = Gen->bPortWaterOpen && !FParse::Param(*Params, TEXT("NoPortSea"));   // (the level's own world: the port's open sea, the list of 2026-11-11; -NoPortSea: as before it)
 	W.ChannelRules = Gen->WildChannelRules;
 	W.bTerraces15 = Gen->bVillageTerraces15; W.bTerraceGroundOff = FParse::Param(*Params, TEXT("NoTerraces"));          // (the list of 2026-11-20; -NoTerraces: as before it)          // (the list of 2026-11-14: the dry channels cut into the land, as the game's)
-	W.Init(Seed, Gen->WildBiomes);
+	// (the list of 2026-12-14, PR 4; -NoWorld28: the world as it was before it (WorldVersion 6), from the same level: the jungles' template
+	// taken off the table's end (every rule of the PR keys on it), the meadows' and savannahs' relief and the savannahs' dry riverbeds
+	// as they were, every region's new relief fields at their defaults; to diff the places and seams against)
+	TArray<FRDWildBiome> Table = Gen->WildBiomes;
+	if (FParse::Param(*Params, TEXT("NoWorld28")))
+	{
+		const int32 Jb = Table.IndexOfByPredicate([](const FRDWildBiome& B) { return B.Name == TEXT("jungles"); });
+		if (Jb >= 0 && Jb != Table.Num() - 1) UE_LOG(LogRDWildProbe, Warning, TEXT("RDWILDPROBE the jungles are not the table's last (%d of %d): the world before is not the old one"), Jb, Table.Num());
+		if (Jb >= 0) Table.RemoveAt(Jb);
+		for (FRDWildBiome& B : Table)
+		{
+			B.SwaleM = 420.f; B.ReliefFlat = 0.f; B.LocalFlat = 0.f; B.DrainM = 0.f;
+			if (B.Name == TEXT("meadows")) { B.Base = 90.f; B.Amp = 26.f; B.Swale = 0.f; }
+			if (B.Name == TEXT("savannahs")) { B.Base = 220.f; B.Amp = 40.f; B.Swale = 3.f; }
+		}
+		for (FString& R : W.ChannelRules)
+			if (R.StartsWith(TEXT("biomes=savannahs;")) && R.Contains(TEXT("name=dry riverbed"))) R = TEXT("biomes=savannahs;n=2;len=900-2200;w=14-24;d=1.4-2.4;wall=0.3;turn=9;name=dry riverbed");
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE -NoWorld28: the world before the list of 2026-12-14's PR 4 (%d biomes)"), Table.Num());
+	}
+	W.Init(Seed, Table);
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE the world made: seed %u, %d biomes, %d towns, %d roads, %d channels, %d crossroads, %.2f s"), Seed, W.Biomes.Num(), W.Towns.Num(), W.Roads.Num(), W.Channels.Num(), W.Crossroads.Num(), W.InitSeconds);
 	for (const FVector2D& Q : W.Crossroads) UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE crossroads at (%.0f, %.0f)"), Q.X, Q.Y);
 
@@ -139,6 +158,98 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		FString Hs; for (int32 Q = 0; Q < 16; ++Q) Hs += FString::Printf(TEXT(" %d"), GRDW15SlotHist[Q]); UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE slots buildable 0..15:%s"), *Hs); }
 	}
 
+	// (the list of 2026-12-14, PR 4; -Biomes28: the regions' cells by biome (count, share of the land's cells, the nearest to
+	// Brokenspire), every jungle cell, and for each biome of -SlopeBiomes= (meadows,savannahs,jungles,grasslands) the walked ground's
+	// slopes (Height, 4 m apart, central differences) over -SlopeSquares= (12) squares of 1 km round its cells' sites (the region's
+	// middles, the cells drawn by a hash; none within 3 km of a town): a histogram by 5 degrees where the biome's weight is 0.9 or more
+	// ("pure") and 0.5 or more ("dom"); with the drainage lines' depth (DrainDepth28) over the same squares. Into biomes28.txt)
+	if (FParse::Param(*Params, TEXT("Biomes28")))
+	{
+		FString Txt, SlopeList = TEXT("meadows,savannahs,jungles,grasslands");
+		int32 Squares = 12; FParse::Value(*Params, TEXT("SlopeSquares="), Squares); FParse::Value(*Params, TEXT("SlopeBiomes="), SlopeList, false);
+		FVector2D Home = FVector2D::ZeroVector; for (const FRDWildTown& T : W.Towns) if (T.Style == 0) { Home = T.Site; break; }
+		TArray<int32> Count; Count.SetNumZeroed(W.Biomes.Num()); int32 Land = 0;
+		TArray<double> Near; Near.Init(1e12, W.Biomes.Num());
+		const int32* Jb = W.BiomeIndex.Find(TEXT("jungles"));
+		for (int32 K = 0; K < W.CellBiome.Num(); ++K)
+		{
+			const FVector2D& S = W.CellSite[K];
+			if (W.Continent(S.X, S.Y) < 0.f) continue;
+			++Land;
+			const int32 Bk = W.CellBiome[K];
+			if (!Count.IsValidIndex(Bk)) continue;
+			++Count[Bk]; Near[Bk] = FMath::Min(Near[Bk], FVector2D::Distance(S, Home));
+			if (Jb && Bk == *Jb) Txt += FString::Printf(TEXT("jungle|%d|%d|%.0f|%.0f|%.1f\n"), K / W.CellsY, K % W.CellsY, S.X, S.Y, FVector2D::Distance(S, Home) / 1000.0);
+		}
+		for (int32 Bk = 0; Bk < W.Biomes.Num(); ++Bk)
+		{
+			Txt += FString::Printf(TEXT("cells|%s|%d|%.4f|%.1f\n"), *W.Biomes[Bk].Name, Count[Bk], Land > 0 ? (float)Count[Bk] / Land : 0.f, Count[Bk] > 0 ? Near[Bk] / 1000.0 : -1.0);
+			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE cells %s %d (%.1f %% of %d land cells), nearest %.1f km from Brokenspire"), *W.Biomes[Bk].Name, Count[Bk], Land > 0 ? 100.f * Count[Bk] / Land : 0.f, Land, Count[Bk] > 0 ? Near[Bk] / 1000.0 : -1.0);
+		}
+		TArray<FString> Names; SlopeList.ParseIntoArray(Names, TEXT(","), true);
+		for (FString& Bn : Names)
+		{
+			Bn.TrimStartAndEndInline();
+			const int32* Bi = W.BiomeIndex.Find(Bn);
+			if (!Bi) { UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE slope %s: no such biome"), *Bn); continue; }
+			TArray<TPair<uint32, FVector2D>> Sites;
+			for (int32 K = 0; K < W.CellBiome.Num(); ++K)
+			{
+				if (W.CellBiome[K] != *Bi) continue;
+				const FVector2D& S = W.CellSite[K];
+				double Dt; W.NearestTown(S.X, S.Y, Dt);
+				if (Dt < 3000.0 || W.Continent(S.X, S.Y) < 0.05f) continue;
+				Sites.Add(TPair<uint32, FVector2D>(FRDWildWorld::Hash(K, 28, Seed + 2804u), S));
+			}
+			Sites.Sort([](const TPair<uint32, FVector2D>& A, const TPair<uint32, FVector2D>& B) { return A.Key < B.Key; });
+			if (Sites.Num() > Squares) Sites.SetNum(Squares);
+			const double Sq = 4.0; const int32 Ng = 251;          // (1 km at 4 m)
+			TArray<int64> HistP, HistD; HistP.SetNumZeroed(8); HistD.SetNumZeroed(8);
+			TArray<float> AllP; float MaxP = 0.f, MaxD = 0.f; int64 Steep = 0, NDom = 0;
+			int64 DrainN = 0, DrainIn = 0; double DrainSum = 0.0; float DrainMax = 0.f;
+			for (const TPair<uint32, FVector2D>& St : Sites)
+			{
+				const double Ox = St.Value.X - Sq * (Ng - 1) * 0.5, Oy = St.Value.Y - Sq * (Ng - 1) * 0.5;
+				TArray<float> Hg, Wg, Dg; Hg.SetNumZeroed(Ng * Ng); Wg.SetNumZeroed(Ng * Ng); Dg.SetNumZeroed(Ng * Ng);
+				ParallelFor(Ng, [&](int32 I)
+				{
+					for (int32 J = 0; J < Ng; ++J)
+					{
+						const double Px = Ox + I * Sq, Py = Oy + J * Sq;
+						Hg[I * Ng + J] = W.Height(Px, Py);
+						int32 Bb[4]; float Ww[4]; FVector2D Ss[4];
+						const int32 M = W.Blend(Px, Py, Bb, Ww, Ss);
+						float Wb = 0.f; for (int32 Q = 0; Q < M; ++Q) if (Bb[Q] == *Bi) Wb += Ww[Q];
+						Wg[I * Ng + J] = Wb;
+						Dg[I * Ng + J] = W.DrainDepth28(Px, Py);
+					}
+				});
+				for (int32 I = 1; I + 1 < Ng; ++I)
+					for (int32 J = 1; J + 1 < Ng; ++J)
+					{
+						const int32 K = I * Ng + J;
+						const float Wb = Wg[K];
+						if (Wb < 0.5f) continue;
+						const float Dx = (Hg[K + Ng] - Hg[K - Ng]) / (2.f * Sq), Dy = (Hg[K + 1] - Hg[K - 1]) / (2.f * Sq);
+						const float Deg = FMath::RadiansToDegrees(FMath::Atan(FMath::Sqrt(Dx * Dx + Dy * Dy)));
+						const int32 Bin = FMath::Clamp(FMath::FloorToInt(Deg / 5.f), 0, 7);
+						++HistD[Bin]; ++NDom; MaxD = FMath::Max(MaxD, Deg); if (Deg > 25.f) ++Steep;
+						if (Wb >= 0.9f) { ++HistP[Bin]; AllP.Add(Deg); MaxP = FMath::Max(MaxP, Deg); }
+						++DrainN; if (Dg[K] > 0.3f) { ++DrainIn; DrainSum += Dg[K]; } DrainMax = FMath::Max(DrainMax, Dg[K]);
+					}
+			}
+			AllP.Sort();
+			auto Pct = [&](float P) { return AllP.Num() ? AllP[FMath::Clamp((int32)(P * AllP.Num()), 0, AllP.Num() - 1)] : -1.f; };
+			auto Hist = [](const TArray<int64>& H) { int64 T = 0; for (int64 X : H) T += X; FString S; for (int32 Q = 0; Q < 8; ++Q) S += FString::Printf(TEXT("|%.2f"), T > 0 ? 100.0 * H[Q] / T : 0.0); return S; };
+			Txt += FString::Printf(TEXT("slope|%s|squares %d|pure %d|p50 %.1f|p90 %.1f|p99 %.1f|max %.1f%s\n"), *Bn, Sites.Num(), AllP.Num(), Pct(0.5f), Pct(0.9f), Pct(0.99f), MaxP, *Hist(HistP));
+			Txt += FString::Printf(TEXT("slopedom|%s|n %lld|over25 %.3f|max %.1f%s\n"), *Bn, NDom, NDom > 0 ? 100.0 * Steep / NDom : 0.0, MaxD, *Hist(HistD));
+			Txt += FString::Printf(TEXT("drain|%s|n %lld|deeper than 0.3 m %.2f %%|mean there %.2f m|max %.2f m\n"), *Bn, DrainN, DrainN > 0 ? 100.0 * DrainIn / DrainN : 0.0, DrainIn > 0 ? DrainSum / DrainIn : 0.0, DrainMax);
+			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE slope %s (%d squares): pure p50 %.1f p90 %.1f p99 %.1f max %.1f deg; where it rules, %.3f %% over 25 deg (max %.1f); drainage lines deeper than 0.3 m on %.2f %% (max %.2f m)"),
+				*Bn, Sites.Num(), Pct(0.5f), Pct(0.9f), Pct(0.99f), MaxP, NDom > 0 ? 100.0 * Steep / NDom : 0.0, MaxD, DrainN > 0 ? 100.0 * DrainIn / DrainN : 0.0, DrainMax);
+		}
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("biomes28.txt")));
+	}
+
 	// (the points: what each is made of)
 	if (!Points.IsEmpty())
 	{
@@ -167,7 +278,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		FParse::Value(*Params, TEXT("Layers28="), Which, false);
 		double Lh = 1000.0; FParse::Value(*Params, TEXT("Layers28Half="), Lh);
 		TArray<FString> Want; Which.ParseIntoArray(Want, TEXT(","));
-		TArray<FRDWildBiome> Bs = Gen->WildBiomes;
+		TArray<FRDWildBiome> Bs = Table;          // (the table W was made from: -NoWorld28's world before PR 4 too)
 		for (FRDWildBiome& Bm : Bs) for (FRDWildFoliage& Fo : Bm.Foliage)
 			if (Fo.Mesh) { const FBoxSphereBounds Bd = Fo.Mesh->GetBounds(); Fo.Radius18 = FMath::Max(Bd.BoxExtent.X, Bd.BoxExtent.Y); Fo.Height18 = 2.f * Bd.BoxExtent.Z; }
 		// (the chunks' own world: its foliage with the footprints; the ground is the same as W's)

@@ -171,6 +171,9 @@ void FRDWildWorld::AssignBiomes()
 	CellBiome.SetNumZeroed(CellsX * CellsY);
 	CellSite.SetNum(CellsX * CellsY);
 	auto B = [this](const TCHAR* N) { return Biome(N); };
+	// (the list of 2026-12-14, PR 4: the jungles take the hottest, wettest warm cells, the meadows' and grasslands' of the hot band
+	// (T over 0.72, M over 0.55 and under the wetlands' 0.78); only when the table has the template (Biome() would give the first))
+	const int32* JungleBi = BiomeIndex.Find(TEXT("jungles"));
 	for (int32 I = 0; I < CellsX; ++I)
 		for (int32 J = 0; J < CellsY; ++J)
 		{
@@ -218,7 +221,7 @@ void FRDWildWorld::AssignBiomes()
 			else
 			{
 				if (M > 0.78f) Bi = B(TEXT("wetlands"));
-				else if (M > 0.55f) Bi = Rn < 0.5f ? B(TEXT("meadows")) : B(TEXT("grasslands"));
+				else if (M > 0.55f) Bi = JungleBi ? *JungleBi : (Rn < 0.5f ? B(TEXT("meadows")) : B(TEXT("grasslands")));
 				else if (M > 0.38f) Bi = Rn < 0.5f ? B(TEXT("plains")) : B(TEXT("savannahs"));
 				else Bi = Rn < 0.6f ? B(TEXT("savannahs")) : (Rn < 0.8f ? B(TEXT("mesas")) : B(TEXT("canyons")));
 			}
@@ -257,6 +260,10 @@ void FRDWildWorld::AssignBiomes()
 					const FString& N = Biomes[CellBiome[Kn]].Name;
 					if (N.Contains(TEXT("mountain")) || N == TEXT("glacial") || N.Contains(TEXT("volcan")) || N.Contains(TEXT("caldera")) || N.Contains(TEXT("canyon")) || N == TEXT("mesas"))
 						CellBiome[Kn] = ((Di + Dj) & 1) ? B(TEXT("grasslands")) : B(TEXT("meadows"));
+					// (the list of 2026-12-14, PR 4: no jungle next door either: the cell is what it was before, its own draw's meadows or
+					// grasslands, so Brokenspire's surroundings are unchanged)
+					else if (JungleBi && CellBiome[Kn] == *JungleBi)
+						CellBiome[Kn] = Rand01(I + Di, J + Dj, Seed + 53u) < 0.5f ? B(TEXT("meadows")) : B(TEXT("grasslands"));
 				}
 	}
 	// every template somewhere: one missing is given to the land cell nearest Brokenspire whose climate suits it best
@@ -269,7 +276,8 @@ void FRDWildWorld::AssignBiomes()
 		{ TEXT("mountains and peaks"), 0.4f, 0.5f, 0.75f }, { TEXT("volcanoes"), 0.6f, 0.4f, 0.5f }, { TEXT("coastal regions"), 0.6f, 0.6f, 0.2f }, { TEXT("arctic regions"), 0.02f, 0.5f, 0.3f },
 		{ TEXT("canyons"), 0.85f, 0.3f, 0.56f }, { TEXT("mesas"), 0.85f, 0.25f, 0.55f }, { TEXT("canyon networks"), 0.85f, 0.3f, 0.57f }, { TEXT("cold steppes"), 0.25f, 0.28f, 0.3f },
 		{ TEXT("highland moorland"), 0.45f, 0.62f, 0.56f }, { TEXT("boreal pine forest"), 0.28f, 0.55f, 0.3f }, { TEXT("temperate aspen"), 0.48f, 0.55f, 0.3f }, { TEXT("volcanic tundra"), 0.2f, 0.4f, 0.4f },
-		{ TEXT("geothermal caldera"), 0.3f, 0.5f, 0.45f }, { TEXT("glacial"), 0.1f, 0.6f, 0.65f }, { TEXT("taigas"), 0.15f, 0.65f, 0.3f }, { TEXT("rocky coastal"), 0.3f, 0.5f, 0.5f } };
+		{ TEXT("geothermal caldera"), 0.3f, 0.5f, 0.45f }, { TEXT("glacial"), 0.1f, 0.6f, 0.65f }, { TEXT("taigas"), 0.15f, 0.65f, 0.3f }, { TEXT("rocky coastal"), 0.3f, 0.5f, 0.5f },
+		{ TEXT("jungles"), 0.85f, 0.65f, 0.3f } };          // (the list of 2026-12-14, PR 4: last, so every earlier one is given as before)
 	for (const FProto& P : Protos)
 	{
 		const int32* Bi = BiomeIndex.Find(P.N);
@@ -283,6 +291,15 @@ void FRDWildWorld::AssignBiomes()
 			if (bCoast ? (C < 0.f || C > 0.075f) : C < 0.1f) continue;
 			bool bTown = false; for (const FRDWildTown& T : Towns) if (FVector2D::Distance(T.Site, S) < CellM * 1.6) bTown = true;
 			if (bTown) continue;
+			// (the list of 2026-12-14, PR 4's review: the jungles' fallback cell never in Brokenspire's 3 x 3 either: a neighbour's site can
+			// stand 1.85 cells from the town's, past the 1.6 above)
+			if (FCString::Strcmp(P.N, TEXT("jungles")) == 0)
+			{
+				bool bHome28 = false;
+				for (const FRDWildTown& Tw28 : Towns)
+					if (Tw28.Style == 0 && FMath::Abs(K / CellsY - FMath::FloorToInt((Tw28.Site.X - Xs) / CellM)) <= 1 && FMath::Abs(K % CellsY - FMath::FloorToInt((Tw28.Site.Y - Yw) / CellM)) <= 1) bHome28 = true;
+				if (bHome28) continue;
+			}
 			float T, M; Climate(S.X, S.Y, T, M);
 			const float Sc = FMath::Square(T - P.T) * 4.f + FMath::Square(M - P.M) * 2.f + (float)(FVector2D::Distance(S, FVector2D::ZeroVector) / (400000.0 * WorldK()));
 			// (a cell that is the only one of its own kind is kept)
@@ -450,7 +467,8 @@ float FRDWildWorld::LandHeight(double X, double Y, bool bDetail, int32* OutB, in
 		H += W[Q] * ShapeHeight(Bi[Q], X, Y, Si[Q], bDetail);
 		// (the list of 2026-11-14: a biome's swales, low rises some 400 m apart, so a crest hides what lies beyond it ("rolling swales
 		// that hide what's over the next rise"), weighed as its shape is: no seam where it meets another)
-		if (Biomes[Bi[Q]].Swale > 0.f) H += W[Q] * Biomes[Bi[Q]].Swale * Fbm(X, Y, 1.0 / 420.0, 2, Seed + 141u);
+		// (the list of 2026-12-14, PR 4: and its drainage lines; one function with Sample's (RDList28b.cpp))
+		H += W[Q] * SwaleDrain28(Bi[Q], X, Y);
 		if (Biomes[Bi[Q]].Shape == ERDWShape::RockyCoast) Rocky += W[Q];
 		if (Bi[Q] == FarmsBiome) Farm += W[Q];
 	}
@@ -639,12 +657,16 @@ float FRDWildWorld::LandRelief(double X, double Y, bool bDetail, const int32* Bi
 {
 	// low ridges and hollows over every region but the flattest (marshes, beaches, the farms' fields), scaled by how rugged
 	// the regions there are
-	float Flat = 0.f;
+	float Flat = 0.f, LocalFlat = 0.f;
 	for (int32 Q = 0; Q < N; ++Q)
 	{
 		const int32 Sh = Biomes[Bi[Q]].Shape;
 		if (Sh == ERDWShape::Marsh || Sh == ERDWShape::Coastal) Flat += W[Q];
 		else if (Sh == ERDWShape::Plains) Flat += W[Q] * 0.55f;
+		// (the list of 2026-12-14, PR 4: a region's own flattening of the large relief and of the local, weighed as its shape is: the
+		// meadows softer, the savannahs flatter; 0 in every other region, the land there as it was)
+		Flat += W[Q] * Biomes[Bi[Q]].ReliefFlat;
+		LocalFlat += W[Q] * Biomes[Bi[Q]].LocalFlat;
 	}
 	const float K = 1.f - 0.85f * FMath::Clamp(Flat, 0.f, 1.f);
 	const float R1 = (Ridged(X, Y, 1.0 / 3800.0, bDetail ? 4 : 3, Seed + 131u) - 0.32f) * 46.f;
@@ -656,7 +678,7 @@ float FRDWildWorld::LandRelief(double X, double Y, bool bDetail, const int32* Bi
 	// flattest (marsh, beach) keep a little of it, a farm's fields most of it)
 	// (measured by 888's ground7: the first try (7.5 m at 420 m, 4.2 at 240, 0.55 at 26) left a plain's 300 m within 2 m and
 	// its swells under half a metre; the second (11 m, 6 m, K2 1 - 0.45 Flat) a plain's 300 m within 1.8 m, a farm's 3.7)
-	const float K2 = 1.f - 0.3f * FMath::Clamp(Flat, 0.f, 1.f);
+	const float K2 = (1.f - 0.3f * FMath::Clamp(Flat, 0.f, 1.f)) * (1.f - FMath::Clamp(LocalFlat, 0.f, 1.f));
 	const float L1 = Fbm(X, Y, 1.0 / 420.0, 3, Seed + 134u) * 20.f;
 	const float L2 = (Ridged(X, Y, 1.0 / 240.0, 2, Seed + 135u) - 0.35f) * 8.5f;
 	const float L4 = (Ridged(X, Y, 1.0 / 95.0, 2, Seed + 137u) - 0.4f) * 2.2f;
@@ -948,7 +970,7 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 		const FRDWildBiome& B = Biomes[Bi[Q]];
 		const float Wq = W[Q];
 		H += Wq * ShapeHeight(Bi[Q], X, Y, Si[Q], bDetail);
-		if (B.Swale > 0.f) H += Wq * B.Swale * Fbm(X, Y, 1.0 / 420.0, 2, Seed + 141u);          // (as LandHeight: the swales)
+		H += Wq * SwaleDrain28(Bi[Q], X, Y);          // (as LandHeight: the swales and drainage lines)
 		if (B.Shape == ERDWShape::Canyon || B.Shape == ERDWShape::CanyonNet || B.Shape == ERDWShape::Mesa) Strata += Wq;
 		if (B.Shape == ERDWShape::RockyCoast) Rocky += Wq;
 		if (B.Shape == ERDWShape::Marsh) Marsh += Wq;
@@ -1185,6 +1207,16 @@ void FRDWildWorld::MakeRivers()
 		if (Rand01(K, 7, Seed + 91u) > 0.55f) continue;
 		Sources.Add(S + FVector2D((Rand01(K, 8, Seed + 92u) - 0.5) * 6000.0, (Rand01(K, 9, Seed + 93u) - 0.5) * 6000.0) * WorldK());
 	}
+	// (the list of 2026-12-14, PR 4: the jungles' streams, after every other source so the rivers before them keep their numbers and
+	// courses (each river's draws are by its source's number); a jungle cell is wet by its climate)
+	if (const int32* Jb = BiomeIndex.Find(TEXT("jungles")))
+		for (int32 K = 0; K < CellBiome.Num(); ++K)
+		{
+			if (CellBiome[K] != *Jb) continue;
+			const FVector2D S = CellSite[K];
+			if (Continent(S.X, S.Y) < 0.1f || Rand01(K, 7, Seed + 2801u) > 0.6f) continue;
+			Sources.Add(S + FVector2D((Rand01(K, 8, Seed + 2802u) - 0.5) * 6000.0, (Rand01(K, 9, Seed + 2803u) - 0.5) * 6000.0) * WorldK());
+		}
 	const double Step = 300.0;
 	for (int32 Si = 0; Si < Sources.Num() && Rivers.Num() < 60; ++Si)
 	{
@@ -1262,7 +1294,8 @@ void FRDWildWorld::MakeLakes()
 	for (int32 K = 0; K < CellBiome.Num(); ++K)
 	{
 		const FString& N = Biomes[CellBiome[K]].Name;
-		const bool bLow = N == TEXT("plains") || N == TEXT("grasslands") || N == TEXT("meadows") || N.Contains(TEXT("forest")) || N == TEXT("tundras") || N == TEXT("taigas") || N == TEXT("highland moorland") || N == TEXT("wetlands") || N == TEXT("temperate aspen") || N == TEXT("glacial");
+		const bool bLow = N == TEXT("plains") || N == TEXT("grasslands") || N == TEXT("meadows") || N.Contains(TEXT("forest")) || N == TEXT("tundras") || N == TEXT("taigas") || N == TEXT("highland moorland") || N == TEXT("wetlands") || N == TEXT("temperate aspen") || N == TEXT("glacial")
+			|| N == TEXT("jungles");          // (the list of 2026-12-14, PR 4: the cells it took were meadows and grasslands, low: their lakes kept)
 		if (!bLow) continue;
 		const FVector2D S = CellSite[K];
 		float T, M; Climate(S.X, S.Y, T, M);
@@ -1852,8 +1885,10 @@ void FRDWildWorld::PlacesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 	float Wt[8] = { 0.f, 1.f, 1.2f, 1.f, 1.f, 0.7f, 0.6f, 0.8f };          // (no village: the villages have their own draw above)
 	const bool bOpen = Bn == TEXT("plains") || Bn == TEXT("grasslands") || Bn == TEXT("meadows") || Bn == TEXT("farms") || Bn == TEXT("coastal regions") || Bn == TEXT("savannahs");
 	const bool bHigh = Bn.Contains(TEXT("mountain")) || Bn == TEXT("hills") || Bn == TEXT("mesas") || Bn.Contains(TEXT("canyon")) || Bn == TEXT("rocky coastal") || Bn == TEXT("glacial");
-	const bool bWild = Bn.Contains(TEXT("forest")) || Bn == TEXT("taigas") || Bn == TEXT("marshes") || Bn == TEXT("wetlands") || Bn.Contains(TEXT("volcan")) || Bn == TEXT("geothermal caldera");
+	// (the list of 2026-12-14, PR 4: the jungles wild ground, their lost ruins more often)
+	const bool bWild = Bn.Contains(TEXT("forest")) || Bn == TEXT("taigas") || Bn == TEXT("marshes") || Bn == TEXT("wetlands") || Bn.Contains(TEXT("volcan")) || Bn == TEXT("geothermal caldera") || Bn == TEXT("jungles");
 	if (bOpen) { Wt[2] = 2.f; Wt[6] = 0.1f; }
+	if (Bn == TEXT("jungles")) { Wt[4] = 1.8f; Wt[2] = 0.5f; }
 	if (bHigh) { Wt[6] = 2.5f; Wt[7] = 1.4f; Wt[2] = 0.4f; Wt[4] = 1.4f; }
 	if (bWild) { Wt[7] = 2.f; Wt[3] = 1.6f; Wt[1] = 1.4f; }
 	if (Bn == TEXT("highland moorland") || Bn == TEXT("tundras") || Bn == TEXT("cold steppes")) Wt[5] = 2.2f;

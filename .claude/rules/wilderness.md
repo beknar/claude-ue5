@@ -591,3 +591,13 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   "too few near another chunk"; read each entry's spacing against the chunk (`RDWildCells28` stretches it with the rules on).
 - **A test of agreement between chunks must be able to fail**: two orders of making gave the same instances even with the margin's
   code taken out (each chunk is a function of the world). Judge the margin by pairs across an edge, measured.
+
+## The list of 2026-12-14 (PR 4: the jungles, the relief, `RD/RDList28b.cpp`, `888 world28`)
+
+- **A biome is appended, never inserted**: `887 data` lays the biomes in the json's order and every cell, river and place keeps a biome's index; a biome put among the others would renumber every one after it. `FRDWildWorld::Biome(Name)` returns 0 (the first biome) for a name the table lacks: a rule for a new biome asks `BiomeIndex.Find` and keeps the old choice when it is missing.
+- **A new feature added after the old ones keeps the old ones' draws**: the jungles' streams are sources appended after every other river's and their hashes salted apart (`Seed + 2801u`...), so the rivers of before keep their sources and numbers; the lakes take the jungles where they took the meadows. Their courses do not all stay: `MakeRivers` traces them over `LandHeight`, and the meadows', savannahs' and jungles' new relief turns a river through them (PR #265's review); the save's version is why that is no fault. **A version bump clears every list kept by the old world's ids**: `DropOldWorld` had not been told of lists 16 and 22 (the attuned mouths, the towers' keys and climbs, the caves' maps, contracts and rescued, the towers found): a mouth attuned in the old world was found again every tick.
+- **Relief by region goes in both heights**: the swales and drainage lines are one function (`SwaleDrain28`) called by `LandHeight` and `Sample`; one of them alone is a seam between her feet and the drawn ground.
+- **Measure the world before against the world after in one probe**: `RDWildProbe -NoWorld28` takes the jungles out and puts the meadows' and savannahs' relief and the savannahs' channel rule back as they were (the jungles must be the table's last biome).
+- **`890 fauna` writes the wild animals anew**: the herds' farm animals (`926 fauna`) and the Tripo hare (`915 level`) went with it,
+  and `926 scenery` stopped on a herd that was no wild animal. A biome's animals come from `887 data` too; after `890 fauna` run
+  `926 fauna`, `915 level`, `933 level` (the horse `915` sets) and `929 animals` (the pens `915` sets).

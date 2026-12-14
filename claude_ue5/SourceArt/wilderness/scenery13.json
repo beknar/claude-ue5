@@ -7,7 +7,7 @@
  ],
  "channels": [
   "biomes=grasslands;n=3;len=600-1600;w=8-14;d=2.2-3.6;wall=0.55;turn=12;name=arroyo",
-  "biomes=savannahs;n=2;len=900-2200;w=14-24;d=1.4-2.4;wall=0.3;turn=9;name=dry riverbed",
+  "biomes=savannahs;n=3;len=1500-3600;w=14-26;d=1.2-2.2;wall=0.3;turn=7;name=dry riverbed",
   "biomes=farms;n=4;len=300-900;w=1.6-2.2;d=0.8-1.1;wall=0.7;turn=1.5;name=irrigation ditch",
   "biomes=burned plain;n=3;len=400-1200;w=6-9;d=0.4-0.7;wall=0.2;turn=2;name=fire break",
   "biomes=temperate autumn forests;n=3;len=500-1400;w=4-6;d=2.8-4.2;wall=0.85;turn=4;name=holloway",
@@ -704,7 +704,8 @@
     "meadows",
     "grasslands",
     "temperate autumn forests",
-    "hills"
+    "hills",
+    "jungles"
    ],
    "weight": 1.0,
    "need_water": "river",
@@ -1531,7 +1532,8 @@
    "biomes": [
     "pine forests",
     "boreal pine forest",
-    "temperate aspen"
+    "temperate aspen",
+    "jungles"
    ],
    "weight": 1.0,
    "herd": "Deer:5;r=10",
@@ -1619,7 +1621,8 @@
    "biomes": [
     "pine forests",
     "temperate autumn forests",
-    "boreal pine forest"
+    "boreal pine forest",
+    "jungles"
    ],
    "weight": 1.0,
    "uses": [
@@ -1939,7 +1942,8 @@
    "biomes": [
     "temperate autumn forests",
     "temperate aspen",
-    "pine forests"
+    "pine forests",
+    "jungles"
    ],
    "weight": 1.0,
    "uses": [
@@ -1956,7 +1960,8 @@
    "text": "an old-growth giant whose hollow trunk is big enough to shelter in",
    "biomes": [
     "temperate autumn forests",
-    "pine forests"
+    "pine forests",
+    "jungles"
    ],
    "weight": 1.0,
    "uses": [
@@ -1973,7 +1978,8 @@
    "text": "mossy stone walls running through the woods from forgotten fields",
    "biomes": [
     "temperate autumn forests",
-    "temperate aspen"
+    "temperate aspen",
+    "jungles"
    ],
    "weight": 1.0,
    "uses": [
@@ -2036,7 +2042,8 @@
    "biomes": [
     "temperate autumn forests",
     "temperate aspen",
-    "pine forests"
+    "pine forests",
+    "jungles"
    ],
    "weight": 1.0,
    "place": "low",
@@ -2191,7 +2198,8 @@
     "boreal pine forest",
     "taigas",
     "temperate autumn forests",
-    "temperate aspen"
+    "temperate aspen",
+    "jungles"
    ],
    "weight": 1.0,
    "uses": [
@@ -5384,7 +5392,8 @@
  "cold_seconds": 90.0,
  "mud_biomes": [
   "marshes",
-  "wetlands"
+  "wetlands",
+  "jungles"
  ],
  "mud_slow": 0.15,
  "fog_biomes": [
@@ -5392,7 +5401,8 @@
   "marshes",
   "wetlands",
   "coastal regions",
-  "rocky coastal"
+  "rocky coastal",
+  "jungles"
  ],
  "landmark": {
   "biomes": [

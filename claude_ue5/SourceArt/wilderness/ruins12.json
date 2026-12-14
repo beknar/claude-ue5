@@ -94,7 +94,7 @@
              "L=scatter;p=r12_gravestone#;n=9;r=24;r0=14;h=1.1;yaw=rand",
              "L=scatter;p=r12_rubble#;n=3;r=12;h=0.8;yaw=rand",
              "L=at;box=Chest;x=10;yaw=fixed"]},
-  {"name": "forestcity", "title": "Forest-swallowed city", "text": "walls of a city the forest took back, roots prying the stones apart", "biomes": ["temperate autumn forests", "pine forests", "boreal pine forest", "taigas", "temperate aspen", "marshes"], "weight": 1.2, "guards": 2,
+  {"name": "forestcity", "title": "Forest-swallowed city", "text": "walls of a city the forest took back, roots prying the stones apart", "biomes": ["temperate autumn forests", "pine forests", "boreal pine forest", "taigas", "temperate aspen", "marshes", "jungles"], "weight": 1.2, "guards": 2,
    "loot": "Seraph Feather|1|2|0.6;Small Healing Potion|1|2|0.7;Copper Ingot|1|2|0.6",
    "parts": ["L=scatter;p=r12_jwall#;n=7;r=17;r0=4;h=3-4.2;yaw=rand",
              "L=scatter;p=r12_jblock#;n=4;r=14;h=2-3;yaw=rand",

@@ -1,7 +1,7 @@
 {
   "_": "rewards that last (the list of 2026-11-20's twelfth phase, idea 4; 938_rewards15.py). collectibles: a find to each kind of region (items of weight 0 on every map, copies of a crafting material's), their biomes and glow; trade_n of a kind at a temple buy 10 hit points, 10 mana or an Angel Token. treasure: the share of ruins with a loose map, the buried chest's things and gold. place_items: each kind of structure's named ring (weight 0 on every map: a copy of the strongest ring of its kind times 'times'), in its first chest she opens",
   "collectibles": [
-    {"name": "Amber Shard", "biomes": ["pine forests", "temperate autumn forests", "boreal pine forest", "temperate aspen", "taigas"], "color": [1.0, 0.6, 0.15]},
+    {"name": "Amber Shard", "biomes": ["pine forests", "temperate autumn forests", "boreal pine forest", "temperate aspen", "taigas", "jungles"], "color": [1.0, 0.6, 0.15]},
     {"name": "Bog Pearl", "biomes": ["marshes", "wetlands", "coastal regions", "rocky coastal"], "color": [0.85, 0.95, 1.0]},
     {"name": "Obsidian Flake", "biomes": ["volcanoes", "volcanic tundra", "geothermal caldera", "burned plain"], "color": [0.6, 0.25, 0.9]},
     {"name": "Frost Rune", "biomes": ["mountains", "mountains and peaks", "glacial", "arctic regions", "tundras"], "color": [0.4, 0.8, 1.0]},

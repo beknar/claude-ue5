@@ -89,7 +89,8 @@ bool ARDDungeonGenerator::SaveGameNow(const FString& Slot, const FString& Why, c
 	// (the list of 2026-11-16: the world it was made in; an older world's give-back still waiting (loaded in the castle, saved there)
 	// done first, so what is written is whole (PR #89's review))
 	if (GI->bOldWorld) GiveBackWildQuests14();
-	Sv->WorldVer = URDSaveGame::WorldVersion;
+	// (the list of 2026-12-14, PR 4: a test's older world's save (SetSaveWorldVersion28), else the world's own)
+	Sv->WorldVer = SaveWorldVersion28 > 0 ? SaveWorldVersion28 : URDSaveGame::WorldVersion;
 	RDSerializeGame(GI, Sv->Game, false);
 	// (the game goes on as it was)
 	GI->HerPiles = Piles; GI->TownLooted = Looted; GI->GuardsDead = Guards; GI->TownStore = Store; GI->CurrentTown = Current;
@@ -201,6 +202,9 @@ void URDSaveGame::DropOldWorld(URDGameInstance* GI, int32 FromVersion)
 	for (const TPair<FString, int32>& C : GI->Counters) if (C.Key.StartsWith(TEXT("wq12:")) || C.Key.StartsWith(TEXT("wild:"))) Gone.Add(C.Key);
 	for (const FString& K : Gone) GI->Counters.Remove(K);
 	// (a way back from a city's dungeon to the old city's gate: home to Brokenspire instead)
+	// (the list of 2026-12-14, PR 4's review: the caves' and towers' state of lists 16 and 22, kept by the old world's places and cells: an
+	// attuned mouth's id was put back into WildFound every tick (RDCave16h.cpp), and the towers and caves stand elsewhere now)
+	GI->CaveMouthsAttuned16.Reset(); GI->TowerKeys16.Reset(); GI->TowersClimbed16.Reset(); GI->CaveMaps16.Reset(); GI->RescuedTravellers16.Reset(); GI->ContractsInCave16.Reset(); GI->TowersFound22.Reset();
 	GI->ReturnAt = FVector::ZeroVector; GI->ReturnTown.Reset(); GI->ForgetTower24();          // (a load in the tower builds it from its default seed (PR #131's review))
 	GI->bOldWorld = true;
 	UE_LOG(LogRDSave, Log, TEXT("RDSAVE a save of the world's version %d (now %d): its wild state dropped (%d counters)"), FromVersion, WorldVersion, Gone.Num());

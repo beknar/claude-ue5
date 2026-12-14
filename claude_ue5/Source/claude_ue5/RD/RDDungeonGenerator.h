@@ -293,6 +293,16 @@ public:
 	/** rd.GoToBiome's last result (as ConsoleGoToBiome returns it), for the tests that run the console's command */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") FString GetLastGoToBiome() const { return LastGoToBiome; }
 	FString LastGoToBiome;
+	/** the list of 2026-12-14, PR 4 (RDList28b.cpp), for 888 world28: the wilds' version a save is written with now
+	 *  (URDSaveGame::WorldVersion); a slot's own (-1: none, or not a save); a save written with another version (0: the world's own,
+	 *  as always): an older world's save made for the test */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") int32 GetWorldVersion28() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 GetSlotWorldVersion28(const FString& Slot) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") void SetSaveWorldVersion28(int32 Version) { SaveWorldVersion28 = Version; }
+	int32 SaveWorldVersion28 = 0;
+	/** "<biome>|<cells>|<share of land cells>|<nearest cell's site x m>|<y m>|<km from Brokenspire>" for every biome of the world's
+	 *  table, and the weather's weights where she stands with the jungle's rule ("weights|<w0>|<w1>|..."): the world's model read in play */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetBiomeCells28() const;
 	/** rd.RevealMap: the whole map drawn as seen (the wilds' fog, the dungeons' tactical maps); rd.RevealMap off: as she has
 	 *  seen it. What she has seen is not changed (nor saved) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List11") void SetMapRevealAll(bool bAll);
@@ -1786,6 +1796,9 @@ public:
 	/** the weathers' turn's weights where she is (the regions' own: the cold lands' whiteout, the dry lands' dust, the moors' fog) */
 	void WeatherWeights(bool bDry, bool bWhiteLand, bool bDustLand, bool bMoorLand, float* Wt) const;
 	bool SkyMoorLand = false, SkyDryLand = false, SkyWhiteLand = false, SkyDustLand = false;
+	/** the list of 2026-12-14, PR 4: in the jungles the rain and the storms come 1.6 times as often (WeatherWeights reads it; set in
+	 *  TickSky7 before the pick) */
+	bool SkyWetLand28 = false;
 	/** the turn's next weather from a hash (TickSky7; CountWeatherPicksHere runs it for the test) */
 	int32 PickWeather(uint32 H, int32 Current, bool bDry, bool bWhiteLand, bool bDustLand, bool bMoorLand) const;
 	/** (the fourth phase's test) "clear:412|fair:...": N turns of the weather's own pick where she stands, how often each came */

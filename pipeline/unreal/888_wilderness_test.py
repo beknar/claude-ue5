@@ -12420,3 +12420,141 @@ def step_layers28b():
 
 
 STEPS["layers28b"] = step_layers28b
+
+# ================================================================================================ the list of 2026-12-14, PR 4: the world's one change
+def step_world28():
+    """the list of 2026-12-14, PR 4 (RDList28b.cpp, RDWildWorld.cpp, RDSave.cpp; docs/improvements28_plan.md): the jungles in the world
+    (cells of their own, none beside Brokenspire's); rd.GoToBiome jungles puts her in one, the jungles where she stands, the ground drawn
+    under her (traced down at 32 points within 40 m: every ground hit within 1 m of the world's model, none missing), no seam in the model
+    round her (2 m steps along 8 rays of 80 m), the jungles' rain and storms (the weather's weights there), a picture; a save made now is
+    written with the world's version 7 and loads where she stood; a save written as version 6 (an older world's) loads as list 14's did:
+    in Brokenspire's walls by its square, her found places only Brokenspire, her gold and things as they were, and she is told"""
+    g = G["gen"]; res = {}; ok = False; quiet(True); snap = saves_snapshot()
+    try:
+        yield from wait_ready(90)
+        res["version"] = g.get_world_version28()
+        lines = [str(x) for x in g.get_biome_cells28()]
+        cells = {}
+        for l in lines:
+            p = l.split("|")
+            if p[0] in ("home", "jungle", "weights"): continue
+            cells[p[0]] = {"cells": int(p[1]), "share": float(p[2]), "km": float(p[5])}
+        res["jungle_cells"] = cells.get("jungles", {})
+        home = next((l.split("|") for l in lines if l.startswith("home|")), None)
+        jcells = [l.split("|") for l in lines if l.startswith("jungle|")]
+        res["home_cell"] = [int(home[1]), int(home[2])] if home else None
+        res["jungles_next_door"] = [[int(c[1]), int(c[2])] for c in jcells if home and max(abs(int(c[1]) - int(home[1])), abs(int(c[2]) - int(home[2]))) <= 1]
+        res["biome_count"] = len(cells)
+        # (to the nearest jungle)
+        r = gb_run("jungles"); res["goto"] = "|".join(r)
+        if r[0] == "ok":
+            yield from wait_chunks(30, 50); res["cover_waited"] = yield from wait_cover16(40); yield from rwait(2.0)
+            at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0
+            res["at_m"] = [round(x), round(y)]; res["km"] = float(r[4])
+            sm = sample(x, y); res["biome_here"] = sm["biome"]; res["water_here"] = sm["water"]
+            # (the ground drawn: traced down from 3 m over the model at 32 points within 40 m; a hit on a piece (a static mesh: a trunk, a rock)
+            # is left out, a hit on the ground must be within 1 m of the model's drawn height there (its triangles), and a trace meeting nothing is a hole)
+            gr = {"ground": 0, "pieces": 0, "holes": [], "off": []}
+            for k in range(32):
+                a = (k + 0.5 * (k // 16)) * math.pi / 8.0; d = 6.0 + 11.0 * (k % 4)
+                qx, qy = x + d * math.cos(a), y + d * math.sin(a)
+                q = sample(qx, qy)
+                if q["water"]: continue
+                hit = unreal.SystemLibrary.line_trace_single(G["w"], V(qx * 100.0, qy * 100.0, q["z"] + 300.0), V(qx * 100.0, qy * 100.0, q["z"] - 1000.0),
+                                                             unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                ht = hit.to_tuple() if hit else None
+                if not ht or not ht[0]: gr["holes"].append([round(qx), round(qy)]); continue
+                if isinstance(ht[10], unreal.StaticMeshComponent): gr["pieces"] += 1; continue
+                gr["ground"] += 1
+                dz = (ht[4].z - q["z"]) / 100.0
+                if abs(dz) > 1.0: gr["off"].append([round(qx), round(qy), round(dz, 2)])
+            res["ground"] = gr
+            # (no seam in the model: the largest 2 m step along 8 rays of 80 m, and the seams' rule (wild_seams.py: a step over 6 m and 4
+            # times the larger of the steps beside it))
+            big = 0.0; seams = []
+            for k in range(8):
+                a = k * math.pi / 4.0
+                hs = [sample(x + d * math.cos(a), y + d * math.sin(a))["h"] for d in [2.0 * i for i in range(41)]]
+                st = [abs(hs[i + 1] - hs[i]) for i in range(40)]
+                big = max(big, max(st))
+                for i in range(1, 39):
+                    if st[i] > 6.0 and st[i] > 4.0 * max(st[i - 1], st[i + 1]): seams.append([k, i])
+            res["largest_step_2m"] = round(big, 2); res["seams"] = seams
+            # (the weather's weights where she stands: the jungles' rain and storms 1.6 times)
+            yield from rwait(1.5)
+            wl = next((l for l in [str(x_) for x_ in g.get_biome_cells28()] if l.startswith("weights|")), "")
+            res["weights"] = wl
+            res["shot"] = (yield from shot_wait13("world28_jungle")) is not None
+            # (a save made now: the world's version, and loaded it puts her back here)
+            gi = GS.get_game_instance(G["w"])
+            res["saved7"] = g.save_game_now("save_world28", "test", "World 28")
+            res["slot7"] = g.get_slot_world_version28("save_world28")
+            # (PR #265's review: the old save carries the caves' and towers' lists too (an attuned mouth, a tower found), so the drop can fail)
+            stale = {"cave_mouths_attuned16": [unreal.IntPoint(123, 456)], "towers_found22": [unreal.IntPoint(7, 9)], "tower_keys16": [unreal.IntPoint(7, 9)]}
+            kept_ = {k_: list(gi.get_editor_property(k_)) for k_ in stale}
+            for k_, v_ in stale.items(): gi.set_editor_property(k_, v_)
+            g.set_save_world_version28(6)
+            try: res["saved6"] = g.save_game_now("save_world28_old", "test", "World 28 old")
+            finally:
+                g.set_save_world_version28(0)
+                for k_, v_ in kept_.items(): gi.set_editor_property(k_, v_)
+            res["slot6"] = g.get_slot_world_version28("save_world28_old")
+            gold0 = g.get_gold(); things0 = sorted(str(t_) for t_ in cb().get_all_inventory_lines())
+            res["load7"] = g.load_game_from("save_world28"); yield from until_loaded13(); g = G["gen"]
+            yield from wait_ready(90); yield from wait_chunks(30, 50); yield from rwait(2.0)
+            p7 = G["pawn"].get_actor_location(); res["back7_off_m"] = round(math.hypot(p7.x / 100.0 - x, p7.y / 100.0 - y), 1)
+            res["back7_biome"] = sample(p7.x / 100.0, p7.y / 100.0)["biome"]
+            # (the older world's save)
+            res["load6"] = g.load_game_from("save_world28_old"); yield from until_loaded13(); g = G["gen"]
+            yield from wait_ready(90); yield from wait_chunks(30, 50); yield from rwait(3.0)
+            gi = GS.get_game_instance(G["w"])
+            p6 = G["pawn"].get_actor_location()
+            T = towns(); b = T.get("Brokenspire", {"x": 0.0, "y": 0.0})
+            res["old_from_brokenspire_m"] = round(math.hypot(p6.x / 100.0 - b["x"], p6.y / 100.0 - b["y"]), 1)
+            ts_ = town_state(); res["old_town"] = {"name": ts_.get("name"), "in_walls": ts_.get("in_walls")}
+            res["old_found"] = [int(f_) for f_ in gi.get_editor_property("wild_found")]
+            res["old_stale"] = {k_: len(gi.get_editor_property(k_)) for k_ in ("cave_mouths_attuned16", "towers_found22", "tower_keys16")}
+            res["old_gold_same"] = g.get_gold() == gold0
+            things1 = sorted(str(t_) for t_ in cb().get_all_inventory_lines())
+            res["old_things_same"] = things1 == things0; res["old_things"] = [len(things0), len(things1)]
+            t0 = time.time(); msgs = []
+            while time.time() - t0 < 8.0:
+                msgs = [str(m_) for m_ in cb().get_message_log()] if cb() else []
+                if any("changed" in m_ for m_ in msgs): break
+                yield from rwait(0.5)
+            res["told"] = [m_ for m_ in msgs if "changed" in m_][:1]
+        wp = res.get("weights", "").split("|")
+        wv = [float(v_) for v_ in wp[2:]] if len(wp) > 6 else []
+        gr = res.get("ground", {})
+        conds = {"version_7": res["version"] == 7,
+                 "jungles_in_world": res["jungle_cells"].get("cells", 0) >= 1,
+                 "none_beside_brokenspire": res["home_cell"] is not None and not res["jungles_next_door"],
+                 "goto_ok": res["goto"].startswith("ok|jungles"),
+                 "jungles_here": res.get("biome_here") == "jungles" and res.get("water_here") == 0,
+                 "ground_drawn": gr.get("ground", 0) >= 16 and not gr.get("holes") and not gr.get("off"),
+                 "no_seam": not res.get("seams") and res.get("largest_step_2m", 99) < 3.0,
+                 "wet_weather": len(wp) > 1 and wp[1] == "wet 1" and len(wv) >= 6 and (abs(wv[4] - 2.4) < 0.01 or abs(wv[4] - 0.48) < 0.01),
+                 "shot": bool(res.get("shot")),
+                 "save_writes_7": bool(res.get("saved7")) and res.get("slot7") == 7,
+                 "save_as_6": bool(res.get("saved6")) and res.get("slot6") == 6,
+                 "save7_loads_here": bool(res.get("load7")) and res.get("back7_off_m", 999) < 30.0 and res.get("back7_biome") == "jungles",
+                 "save6_at_brokenspire": bool(res.get("load6")) and res.get("old_town", {}).get("name") == "Brokenspire" and res.get("old_town", {}).get("in_walls") == 1 and res.get("old_from_brokenspire_m", 999) < 120.0,
+                 "save6_found_dropped": res.get("old_found") == [TOWN_ID],
+                 "save6_caves_dropped": bool(res.get("old_stale")) and not any(res["old_stale"].values()),
+                 "save6_carries": bool(res.get("old_gold_same")) and bool(res.get("old_things_same")),
+                 "save6_told": bool(res.get("told"))}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_save_world_version28(0)
+        except Exception: pass
+        res["saves_restored"] = saves_restore(snap)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("world28", ok and "error" not in res, **res)
+
+
+STEPS["world28"] = step_world28

@@ -519,9 +519,10 @@ def clip_speed(clip):
 def fauna():
     g = open_map(MAP)
     WL = "/Game/Wildlands/Creatures/"
-    TEMPERATE = ["grasslands", "meadows", "hills", "plains", "temperate autumn forests", "temperate aspen", "pine forests", "boreal pine forest", "taigas", "highland moorland", "coastal regions", "wetlands", "farms"]
+    # (the list of 2026-12-14, PR 4: "jungles" in the deer's, squirrels' and insects' lists; 887 data adds it to a level made before)
+    TEMPERATE = ["grasslands", "meadows", "hills", "plains", "temperate autumn forests", "temperate aspen", "pine forests", "boreal pine forest", "taigas", "highland moorland", "coastal regions", "wetlands", "farms", "jungles"]
     COLD = ["tundras", "taigas", "boreal pine forest", "cold steppes", "arctic regions", "mountains", "mountains and peaks", "glacial", "hills", "volcanic tundra"]
-    FOREST = ["temperate autumn forests", "temperate aspen", "pine forests", "boreal pine forest", "taigas", "meadows"]
+    FOREST = ["temperate autumn forests", "temperate aspen", "pine forests", "boreal pine forest", "taigas", "meadows", "jungles"]
     OPEN = ["grasslands", "meadows", "farms", "plains", "savannahs", "cold steppes", "tundras", "highland moorland", "coastal regions", "mesas"]
     out = []
     def kind(name, mesh, idle, eat, walk, run, biomes, per_km2, walk_v, run_v, flee=(100.0, 300.0), half=60.0, scale=1.0):
@@ -558,10 +559,10 @@ def fauna():
         if not s: REPORT.append("swarms: MISSING " + path); return
         S = unreal.RDWildSwarm(); S.name = name; S.system = s; S.biomes = biomes; S.day = day; S.night = night
         S.layer = layer; S.height = height; S.scale = scale; S.count = count; S.coast = coast; sw.append(S)
-    FLOWERS = ["meadows", "grasslands", "farms", "plains", "temperate aspen", "temperate autumn forests", "coastal regions", "highland moorland", "town"]
+    FLOWERS = ["meadows", "grasslands", "farms", "plains", "temperate aspen", "temperate autumn forests", "coastal regions", "highland moorland", "jungles", "town"]
     swarm("Butterflies", "/Game/Wildlands/VFX/FX/NS_Butterfly_01", FLOWERS, True, False, 0, 0.8, 1.0, 3)
-    swarm("Fireflies", "/Game/Wildlands/VFX/FX/NS_Fireflies", ["meadows", "wetlands", "marshes", "temperate autumn forests", "temperate aspen", "pine forests", "grasslands", "town"], False, True, 0, 1.0, 1.0, 3)
-    swarm("Flies", "/Game/Volstok_District/VFX/NS_Flies_01a", ["marshes", "wetlands", "savannahs", "farms", "town"], True, True, 0, 0.6, 1.0, 2)
+    swarm("Fireflies", "/Game/Wildlands/VFX/FX/NS_Fireflies", ["meadows", "wetlands", "marshes", "temperate autumn forests", "temperate aspen", "pine forests", "grasslands", "jungles", "town"], False, True, 0, 1.0, 1.0, 3)
+    swarm("Flies", "/Game/Volstok_District/VFX/NS_Flies_01a", ["marshes", "wetlands", "savannahs", "farms", "jungles", "town"], True, True, 0, 0.6, 1.0, 2)
     swarm("Bird flock", "/Game/Medieval_Lake_Village/VFX/NS_BirdFlock", ["*"], True, False, 1, 45.0, 1.0, 2)
     swarm("Crows", "/Game/Volstok_District/VFX/NS_Flying_Birds_01a", ["farms", "grasslands", "plains", "hills", "town", "temperate autumn forests", "tundras", "moor", "highland moorland"], True, False, 1, 30.0, 1.0, 1)
     swarm("Gulls", "/Game/Wildlands/VFX/FX/NS_SeagullFlock", ["*"], True, False, 1, 25.0, 1.0, 2, coast=1)
