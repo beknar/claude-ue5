@@ -1,0 +1,14 @@
+{
+  "name": "beknar-ue5",
+  "owner": {
+    "name": "beknar"
+  },
+  "plugins": [
+    {
+      "name": "ue5-game-workflow",
+      "source": "./plugins/ue5-game-workflow",
+      "description": "claude-ue5's workflows as skills, and hooks that enforce its written rules"
+    }
+  ],
+  "description": "Workflows and guard hooks for the claude-ue5 Unreal Engine 5 project"
+}

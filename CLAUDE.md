@@ -49,6 +49,10 @@ Guidance for Claude Code in this repository. See README.md for what the project 
 - **Level 5's tables from data:** the level 5 tables in `docs/levels/random_dungeonmagic_level5.md` (heroes, armour, weapons, loot, recipes, spells, rings, breakdown, monsters) are written by `pipeline/blender_numpy/rdm5_tables_doc.py`; re-run it after changing `heroes.json`, `summoner_hero.json`, `armour.json`, `loot_table.json` or `weapons_table.json` (and `857` / `855` for the game).
 - **Never run two editors on the project.** After the crash a relaunch was checked with `-match "NODE"`, which (case-insensitive) matched ue_exec's `no remote nodes found`; a second editor was started, and remote commands went to either one: stages landed in one, play started in the other, batches shot nothing or the previous batch. Check `Get-Process UnrealEditor` before launching and test ue_exec's ping with `-cmatch "^NODE"`.
 
+## The plugin (`plugins/ue5-game-workflow`)
+
+The workflows above as skills (`improvement-list-to-prs`, `editor-session`, `level-test`, `package-and-measure`, `ui-art`, `sound-by-measurement`) and hooks that enforce the rules (one editor, no desktop screenshots, a source-only `git add`, no BOM in a `.py`), from the repository's own marketplace (`.claude-plugin/marketplace.json`): `claude plugin marketplace add .`, `claude plugin install ue5-game-workflow@beknar-ue5`. Its README says what each does.
+
 ## Area notes (`.claude/rules/`)
 
 Each area's lessons are in a rules file that loads when a file of that area is read or edited. Running a script from the shell does not load it: **read the area's file before working there.**
