@@ -89,7 +89,7 @@ TArray<FString> ARDDungeonGenerator::GetBiomeCells28() const
 	for (int32 B = 0; B < W.Biomes.Num(); ++B)
 		Out.Add(FString::Printf(TEXT("%s|%d|%.4f|%.0f|%.0f|%.1f"), *W.Biomes[B].Name, Count[B], Land > 0 ? (float)Count[B] / Land : 0.f, NearAt[B].X, NearAt[B].Y, Count[B] > 0 ? Near[B] / 1000.0 : -1.0));
 	// (Brokenspire's cell and every jungle cell, "home|<i>|<j>" and "jungle|<i>|<j>|<site x m>|<y m>": none may be its neighbour)
-	Out.Add(FString::Printf(TEXT("home|%d|%d"), FMath::FloorToInt((Home.X - W.Xs) / W.CellM), FMath::FloorToInt((Home.Y - W.Yw) / W.CellM)));
+	Out.Add(FString::Printf(TEXT("home|%d|%d"), (int32)FMath::FloorToInt((Home.X - W.Xs) / W.CellM), (int32)FMath::FloorToInt((Home.Y - W.Yw) / W.CellM)));
 	if (const int32* Jb = W.BiomeIndex.Find(TEXT("jungles")))
 		for (int32 K = 0; K < W.CellBiome.Num(); ++K)
 			if (W.CellBiome[K] == *Jb) Out.Add(FString::Printf(TEXT("jungle|%d|%d|%.0f|%.0f"), K / W.CellsY, K % W.CellsY, W.CellSite[K].X, W.CellSite[K].Y));
