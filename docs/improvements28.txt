@@ -1,0 +1,67 @@
+
+for the farm biomes, depending on the crop, use PCG for crop scattering (use spline or grid points with noise and density falloff at edges).  use this for Crop rows or patches with slight irregularity.
+	Separate PCG or Foliage pass for woodpiles, hay, and tool clusters near buildings and field edges.
+	Landscape material layers for tilled soil vs. grass vs. dirt paths.
+	Animal troughs, manure piles, worn dirt paths between fields
+	Edge vegetation (weeds, flowers) breaking hard boundaries
+	Occasional broken fences or leaning posts
+	Decals for wheel tracks and worn gate areas.
+	Blueprint clusters for “farmyard groups” (cart + tools + woodpile) that you place and vary.
+
+for the grassland biomes:
+	Landscape Grass Types + PCG for grass and flowers with height/slope filters to achieve Mixed grass heights and flower patches
+	PCG rock scatter with density noise and exclusion near paths to achieve Scattered rocks and small stone outcrops
+	Sparse bush and small tree PCG graphs to achieve Occasional low bushes, animal trails, or wind-swept areas
+	Distant tree clusters or lone trees
+	Decals or material layers for dirt tracks and animal paths.
+	Keep overall density low so the open feeling remains; concentrate detail near landmarks or water.
+
+for forest biomes:
+	these need High natural clutter. The ground should feel messy and layered.
+	use Multi-layer PCG:
+		Trees (with slope and density controls)
+		Undergrowth (ferns, bushes) with higher density in shade or near trees
+		Debris (logs, stumps, rocks, sticks)
+	Landscape material with leaf-litter and dirt layers blended by height or noise.
+	Decals for leaf piles and dirt paths.
+	Nanite meshes for detailed logs and rocks.
+	Use blocking volumes or splines in PCG to carve clearings and paths.
+
+for jungle biomes:
+	these need Extreme density and vertical layering. The organic chaos is the point.
+	Multiple overlapping PCG graphs for different vegetation layers.
+	Heavy use of Nanite vegetation and Pivot Painter / wind systems for movement.
+	Landscape layers for wet soil, mud, and leaf litter.
+	Decals and material functions for wetness, moss, and water stains.
+	Niagara for mist, insects, and light shafts.
+	Density filters that increase near water and decrease on steep slopes or paths.
+
+for meadow biomes:
+	Sculpt or import a heightmap with soft, rolling forms. Tools like Gaea, World Machine, or UE’s own Landscape tools work well. Keep slopes mostly gentle (under ~25–30°) so grass can cover almost everything.
+	Create layers for:
+	Base grass (with color variation)
+	Dirt / worn paths
+	Rock on steeper slopes (if any)
+	Optional wet or shorter grass in hollows
+	Use slope and height blending plus noise so the material itself isn’t perfectly uniform.
+	Grass: High-density scatter with height/scale noise. Use Landscape Grass Types or PCG grass meshes; vary height by slope and noise
+	Wildflowers: Medium-density, clustered.  Noise or distance-based clustering; higher density in hollows
+	Rocks & small shrubs: Low density.  Prefer slopes or random noise; exclude from paths
+	Tree clusters: Very sparse.  Place manually or with low-density PCG + exclusion zones
+	Paths: Spline or density mask.  Reduce or remove grass/flowers along the path; add dirt decals or material layer
+	Additional organic touches:
+		Decals or material layers for worn paths and animal tracks.
+		Nanite meshes for detailed rocks or low bushes so they hold up at distance.
+		Wind (Pivot Painter or simple grass wind) so the meadow moves.
+		Runtime Virtual Textures if you need grass or debris to blend cleanly onto the landscape.
+		Occasional Blueprint clusters (a small rock + bush group) for focal points.
+
+for savannah biomes:
+	Keep the landscape relatively flat to gently rolling. Avoid steep slopes. Use heightmaps or sculpt soft undulations, shallow drainage lines, and occasional low rises. Dry riverbeds or seasonal water courses work well as natural features.
+	Grass: High / near-continuous.  Use tall grass meshes or Landscape Grass Types; strong height and color variation; wind
+	Trees (acacia-style): Very low / widely spaced.  Minimum distance rules so they don’t cluster too tightly; prefer flatter areas; Nanite meshes
+	Shrubs & rocks: Sparse.  Low density, often near trees or along trails
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

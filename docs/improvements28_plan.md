@@ -1,0 +1,480 @@
+# The list of 2026-12-14: plan (`docs/improvements28.txt`)
+
+The list asks how six kinds of biome are dressed, each in its own way:
+
+- **Farms:** crop rows and patches that are not quite regular. Woodpiles, hay and tool clusters by the buildings and the
+  fields' edges. The ground's tilled soil, grass and dirt paths. Troughs, manure piles, worn paths between the fields.
+  Weeds and flowers along the fields' edges. Broken fences and leaning posts. Wheel tracks and worn gate areas.
+  Farmyard groups (cart, tools, woodpile) placed and varied.
+- **Grasslands:** grass and flowers by height and slope. Rocks and small outcrops scattered by noise, kept off the
+  paths. Few low bushes, animal trails, wind-swept places. Distant tree clusters and lone trees. Dirt tracks.
+  Detail low overall, gathered near landmarks and water.
+- **Forests:** the ground messy and layered. Trees by slope and density. Undergrowth thicker in shade and near trees.
+  Debris (logs, stumps, rocks, sticks). Leaf litter and dirt on the ground, leaf piles. Nanite logs and rocks.
+  Clearings and paths carved out.
+- **Jungles:** extreme density in layers. Vegetation moving in the wind. Wet soil, mud and leaf litter. Moss,
+  wetness and water stains. Mist, insects and light shafts. Thicker near water, thinner on steep slopes and paths.
+- **Meadows:** soft rolling ground (slopes mostly under 25 to 30 degrees). Base grass with colour variation, worn
+  paths, rock on the steeper slopes, wetter or shorter grass in hollows. Grass high and dense, wildflowers clustered
+  and thickest in hollows, rocks and shrubs few, tree clusters very sparse. Paths cleared of grass. Wind. Grass
+  blending into the ground. A rock and bush group here and there.
+- **Savannahs:** flat to gently rolling ground, shallow drainage lines, dry riverbeds. Tall grass nearly everywhere,
+  varied in height and colour, in the wind. Acacias far apart on the flatter ground. Shrubs and rocks near the trees
+  and trails.
+
+The plan follows the lists before it:
+
+- **Work:** a PR a piece. Each is written in a worktree of its own (`E:\code\claude-ue5-l28<x>`) when PRs can be
+  written side by side, tested on an integration branch in the main tree (`l28-int`, one editor at a time), then
+  merged by itself.
+- **Code:** C++ in `RD/RDList28*.cpp`. The stage is `977_improvements28.py <part>`. Blender scripts, if any, are
+  `pipeline/blender_numpy/*28*.py`. The rules are data in `SourceArt/wilderness/layers28.json` (read by `887 data`);
+  `biomes.json` takes only the jungle.
+- **Tests:** `888 ... -Light` steps, each listing its false conditions by name (`failed`). Every rule is first shown
+  off with its switch (`rd.<Name>28 0` puts back the rule before), and measured where the biome is. Offline, the
+  world's model is measured with `-run=RDWildProbe` (no play needed).
+- **The cost:** the wilds' frame rate in the dressed biomes before and after, in the Shipping package at 4K
+  (`perf_mistward.ps1 -Only biome:<name>`), in `docs/performance.md` as "List 28: the biomes dressed".
+
+## How the list was read
+
+The list is written for a hand-made Unreal map: a Landscape, its layers and Grass Types, PCG graphs over it,
+blueprints placed by hand, a heightmap made in Gaea or World Machine. The wilds are none of those. They are a 150 km
+continent made from one seed as she comes to it, in 250 m chunks of procedural mesh made on worker threads. Each item
+is read as the thing it asks for, made the way the wilds are made:
+
+- **"Landscape material layers"** are layers of the wilds' ground material (`M_RD_WildGround`, `887 materials`),
+  weighted per vertex by the world's model, as rock, snow, sand, mud, road and the fields already are.
+- **"Landscape Grass Types" and "PCG graphs" for the plants** become rules on each foliage entry of the chunks'
+  scatter (`RDWildComputeChunk`): density noise, height and slope filters, falloff at edges, exclusion round paths,
+  more near water or trees, a least distance between neighbours. The scatter is already a PCG-like graph in C++
+  (points on a jittered grid, filtered, kept by weight), run on worker threads.
+- **PCG itself** is used twice:
+  - Offline, in the editor, to make the farmyard groups' and the rock-and-bush groups' designs (PRs 9 and 10). A PCG graph
+    lays each design's pieces with its noise and distance rules, and the stage saves the results as data the game
+    lays.
+  - At run time, behind `rd.WildPcg28`, as one graph per layer that the game runs on a chunk with the same rules
+    (PR 15), measured against the C++ scatter. List 26 measured PCG at run time for the towns' clutter: 56 s for 12
+    kinds and frames up to 2.7 s, against 2.7 s and 186 ms in C++ (`rd.ClutterPcg26` 0, "NOT FAST"). The wilds lay
+    their plants as she walks, so the frame gate is stricter here. If the graphs miss it, they stay off and the plan
+    says NOT FAST.
+- **"Blueprint clusters"** are designs of pieces laid as one group by the game (the scenery's and the farmsteads'
+  way). A Blueprint per group would be an actor per group, which the wilds avoid (`WildFarmInstance`: one instanced
+  component per mesh).
+- **"Decals"** are decal components laid by the game round her (none are laid in the wilds today).
+- **"Sculpt or import a heightmap" (meadows) and "keep the landscape flat to gently rolling" (savannahs)** become
+  those biomes' relief in the world's model (`shape`, `base`, `amp`, `swale`), measured offline by `RDWildProbe`'s
+  slope histogram. No external tool is used: the world is made from its seed.
+- **"Runtime Virtual Textures if you need grass to blend onto the landscape"** is tried (PR 14), after a per-instance colour. It is kept only if it
+  shows the grass meeting the ground better at a cost the frame rate allows.
+- **"Nanite meshes", "Pivot Painter / wind systems"**: the wilds' meshes are Nanite since list 16 (`944
+  nanite_wild`). New meshes get the same. Wind is the trees' and tall grass's own sway material (PR 8). Pivot Painter
+  is used only where a pack's tree carries its data.
+- **Jungle:** no biome of the 29 is a jungle. A new biome, `jungles`, is added to the world (PR 4) and dressed (PR 13). The world's model
+  changes, so saves are handled as list 14's continent change was.
+- **Which biomes:**
+  - farms: `farms`;
+  - grassland: `grasslands` and `plains`;
+  - forest: `pine forests`, `boreal pine forest`, `taigas`, `temperate autumn forests` and `temperate aspen`;
+  - jungle: the new `jungles`;
+  - meadow: `meadows`;
+  - savannah: `savannahs`.
+
+  The other 19 biomes are unchanged.
+
+## What the code does now (read before the plan was written)
+
+1. **The biomes** are 29 templates in `SourceArt/wilderness/biomes.json` (no jungle). `887 data`
+   (`887_wilderness.py:364-424`) writes them into the generator's `WildBiomes` (`FRDWildBiome`, `RDWild.h:89-118`).
+   Each foliage entry is `[mesh, kind, per hectare, height m, flags, {crop, step}]`
+   (`FRDWildFoliage`, `RDWild.h:27-64`):
+   - kinds: tree, bush, grass, flower, reed, rock, ice, crop, log, litter;
+   - flags: `c` collision, `a` align to the slope, `n` near only, `k` clumped, `w` by water, `W` on water,
+     `s<deg>` steepest slope.
+
+   `list7` multiplies the densities by kind. Cull distances come from the kind (`887`'s `CULL`): trees 110 m, rocks
+   60, bushes 25, grass 6, flowers 5.
+2. **The regions** are 4 km cells, each given a biome by climate (`FRDWildWorld::Climate`: colder northward, wetter
+   near the coasts) and relief (`AssignBiomes`, `RDWildWorld.cpp:167-295`). Every template is put somewhere, at the
+   cell nearest Brokenspire whose climate suits it (`Protos`). Region borders blend over 3 to 6 km (`Blend`).
+3. **The scatter** (`RDWildComputeChunk`, `RDWildChunk.cpp:251-350`) runs per biome present and per foliage entry, on
+   a jittered grid spaced `100 / sqrt(density)` m. A point is kept by:
+   - its biome's blend weight, times the canopy (forests' trees only), the clump noise (1/60 m) and the grove field
+     (the meadows' trees);
+   - not on a road, a terrace or snow, nor in a scenery clearing;
+   - fields: crops only in them, other plants out;
+   - farmstead yards: grass and flowers only;
+   - the water rules, the slope limit, and the town's hole.
+
+   Its height is the drawn triangle's (`rd.Scrub18`). Plants within 140 m are laid again near her (`SetWildNear`).
+   There is no rule by height, noise density, slope preference, distance to trees or paths, or least distance to
+   neighbours.
+4. **The ground** (`M_RD_WildGround`, `887_wilderness.py:127-222`) takes:
+   - its colour from the vertex colour (the biome's two colours mixed by noise, forests darker, rock and snow
+     tinted);
+   - lava in the colour's alpha;
+   - rock and snow (UV1), sand and mud (UV2), the road and the fields or cobbles (UV3);
+   - the field's angle and crop (UV0, read only where a field is).
+
+   The detail textures are lerped in a chain by brightness. The crop rows are drawn by a Custom node. All four UV
+   channels are taken. Two places are free: UV0 off the fields, and the colour's alpha outside the volcanic biomes.
+5. **Paths:** the world has roads (smoothed, between towns) and tracks (`MakeTracks`: 1.5 to 4 km branches with
+   crossroads). There are no footpaths, animal trails or worn ways between fields.
+6. **Farms:**
+   - The great fields (420 m) are open fields, crofts, pastures and yards (`FarmAt`), with ridges added to the
+     ground.
+   - Crops are planted in straight rows on the world's grid (`RDWildChunk.cpp:351` on).
+   - The farmsteads (`RDWildFarm.cpp`, `RDWildFarm11.cpp`: 60 designs from `farm_designs.json`) lay house, barn,
+     pens, garden, well and woodpile, with hay in the barns and woodpiles in the sheds.
+   - The table's farm pieces are farmhouse, barn, paddock, trough, woodpile, scarecrow, fence and hay.
+   - There are no manure piles, broken fences, edge weeds or wheel tracks.
+7. **Meadows** (`meadows11.json`, `920 meadows`): groves (trees 120 a hectare clustered), bushes, 17 kinds of debris
+   (stumps, logs, branches, leaf piles), and the blown leaves. `920` edits `WildBiomes` in place, so it runs after
+   `887 data`.
+8. **Scenery** (`scenery13.json`, `RDWildScenery13.cpp`): one kind per 600 m cell, laid by the layout language
+   (`inst=`, `L=patch|mist|clear|mound`, `fx=`).
+9. **Decals in the wilds:** none (`UDecalComponent` only in `RDBlood.cpp`, the caves and list 26's clutter).
+   List 26's decal materials (`M_D26_*`: mud, wet, moss, contact) and its masks exist.
+10. **Wind** (`890 wind`): `MPC_RD_Wind`'s `Strength`, and `SimpleGrassWind` on copies of Hive Sherwood's grass,
+    bush and flower materials (`*_Wind`), weighted by height. Trees do not move. No Pivot Painter data is used.
+11. **Nanite:** `944 nanite_wild` makes every wild foliage mesh Nanite and voxelises plants (`r.Nanite.Foliage`).
+    Materials that move get a 200 cm displacement bound. `869` saves the usages.
+12. **Effects in the wilds:** swarms (butterflies, fireflies, flies, birds: `RDWildLife.cpp`), the blown leaves
+    (`RDWild11.cpp`), hot-spring steam, fires, and the scenery's bursts. Mist is the world's fog thickened by
+    scenery (`L=mist`).
+13. **PCG** is enabled (`claude_ue5.uproject`). List 26's custom nodes run on the game thread and are not cacheable.
+    Its runtime graphs are behind `rd.ClutterPcg26` (0: NOT FAST).
+14. **Tests:** `888_wilderness_test.py` steps (`STEPS[...]`). `scrub18` toggles a switch per biome, lays the chunks
+    again and reads the instances. `RDWildProbe` writes the world's grids offline (`-Heights`, `-Places`,
+    `col.bin`).
+15. **Tropical packs in the project:** `TropicalBiome`, `Tropcial_Island_Biome`, `Jungle_Ruins_Kit`,
+    `PureNature_AsianValley`, `AsianRiceTerrace` (plants and ground). Their meshes are chosen in PR 13 by pictures, as
+    the scenery's were (a contact sheet, judged by eye).
+
+## The plan's PRs
+
+The PRs are ordered by what touches what (the review's order, below):
+
+- the scatter's rules first (PRs 2 and 3), since every biome uses them;
+- then the one change to the world's model (PR 4), so every later test, picture and frame rate is taken on the
+  world as it will stay;
+- then the shared means: trails, ground layers, decals, wind (PRs 5 to 8);
+- then the biomes (PRs 9 to 13), the colour blend (PR 14), PCG at run time (PR 15) and the package (PR 16).
+
+Common rules for every PR:
+
+- **Rules are data in `SourceArt/wilderness/layers28.json`**, keyed by biome and mesh (`"<biome>|<mesh>"`), not in
+  `biomes.json`'s shared lines: one line of `biomes.json` serves up to twelve biomes, so a rule written there "for
+  meadows" would change the forests too. `887 data` applies `layers28.json` to the biome's own copy of the entry.
+- **New foliage entries are appended**, never inserted, and the scatter's hash is salted with the entry's mesh name
+  (its own stable id) instead of its index, behind the switch: with `rd.WildLayers28 0` every plant is where it was.
+- **Each switch is read once per chunk job** (copied into the job's inputs), so a toggle while chunks are being made
+  never mixes two rules in one chunk.
+- **Neighbourhood rules are world functions**: anything that looks past a point (curvature, water, trees, paths, least
+  distance) is computed from the world's own functions (`Height`, `Sample`, `BareHeight`, the places) and from the
+  candidates in a margin round the chunk, never from the chunk's own arrays alone, so a chunk's edge has no seam. Each
+  test lays the same chunks in two orders and compares.
+- **The frame rate's floor**: a biome dressed must keep 90 % of its frame rate before the list at 4K in the Shipping
+  package (`perf_mistward.ps1 -Only biome:<name>`, the "before" taken from `builds\squarefps` at the plan's start).
+  Where it misses, its densities and cull distances are cut until it holds, and the report says what was cut.
+
+### PR 1: this plan (docs only)
+
+### PR 2: the scatter's local rules (C++ `RDList28a.cpp`, `RDWildChunk.cpp`, `RDWild.h`; `887 data`)
+
+Its tests are `888 layers28 -Light` and the offline `RDWildProbe -Layers28` (each rule's statistics over a 2 km square
+per biome, against the ground's own slope and height from `-Heights`, not the rule's own numbers).
+
+- **The rules** on an entry (each optional, inert when absent):
+  - **density noise:** its scale in m, contrast, threshold, a second octave;
+  - **height band and slope band:** world height in m, slope in degrees, with soft edges, preferring a band, not only
+    cutting at a limit;
+  - **scale and colour variation by noise** (the colour through the instance's custom data);
+  - **a cull distance of its own**, and a **far form** for the tall grasses: grass and flowers cull at 5 to 6 m today,
+    so past 10 m every meadow and savannah is bare ground whatever its density. A tall grass may carry a far cull (up
+    to 40 m) at a thinned density beyond the near one, its cost measured.
+- **The stable hash** and **layers28.json** (above).
+- **Switch:** `rd.WildLayers28` (0: the rules are ignored and the hash is the index's, so the wilds are as before).
+- **The test:** in a meadow, a forest and a savannah, rules from a test table turned on one at a time; each rule's
+  statistic read on the laid instances against the ground measured independently (the slopes and heights from
+  traces); with the switch at 0 every instance's transform equals the build before.
+- **The measure:** the chunk's making time (`GetWildBuildStats`) with and without in one session, within list 16's
+  budget (a streamed chunk 12 to 16 ms).
+
+### PR 3: the scatter's neighbourhood rules (C++ `RDList28a.cpp`; `887 data`)
+
+Its tests are `888 layers28b -Light` and `RDWildProbe -Layers28`.
+
+- **The rules:**
+  - **hollows and rises:** the ground's curvature from `BareHeight` at offsets (the town hole's sink left out), so
+    flowers gather in hollows and grass is shorter on rises;
+  - **near water:** more (or less) within a distance of water, by the world's water function;
+  - **near trees:** more (or less) within a distance of a tree, the trees found among the candidates of a margin round
+    the chunk (the neighbour chunk's trees too);
+  - **off paths:** none within a distance of a road or track (trails join in PR 5), thinning to the edge;
+  - **least distance:** a priority thinning (the candidate with the highest hash within the distance wins), over the
+    candidates of a margin, so it holds across the chunks' edges whatever order they are made in;
+  - **edges of fields and patches:** more (weeds, flowers) or fewer within a band of a field's edge.
+- **Switch:** `rd.WildLayers28` (as PR 2).
+- **The test:** each rule's statistic against the ground (density in hollows against rises by the probe's
+  curvature, near water against far, nearest-neighbour distances with none under the least distance across a chunk's
+  edge, none within a path's distance); the same chunks laid in two orders give the same instances.
+
+### PR 4: the world's one change (C++ `RDList28b.cpp`, `RDWildWorld.cpp`, `RDSave.cpp`; `887 data`, `biomes.json`)
+
+Its tests are `888 world28,world,towns,map,travel -Light` and `RDWildProbe` with `wild_seams.py`.
+
+- **The jungle's regions:** `jungles` appended to `biomes.json` (with its relief, rolling with ponds and streams,
+  colours and climate, hot as `climate15`'s hot regions), taking the hottest and wettest of the warm cells
+  (temperature over 0.72, moisture over 0.55: cells that are meadows and grasslands now), and a `Protos` entry so
+  every world has one. Its plants here are a forest's stand-ins; PR 13 dresses it.
+- **The meadows' relief** softer (`shape`, `amp`, `swale`): slopes mostly under 25 degrees.
+- **The savannahs' relief** flatter and gently rolling, with shallow drainage lines (the swales deepened and
+  lengthened) and dry riverbeds (list 13's dry channels where the climate is dry).
+- **Every table keyed by a biome's name** gets the jungle: the weather and storms, `landmarks15`, `climate15`, the
+  points of interest, `tents18`, `sites12`, `giants18`, the music and the maps' colours.
+- **One version:** the save's `WorldVersion` goes from 6 to 7. A save made before loads as list 14's do: at
+  Brokenspire, with what she carries.
+- **Switch:** none (the world is the seed's); `rd.Jungle28 0` lays the jungle's plants and effects not (PR 13).
+- **The test:** offline, the jungle's cells in the world, the meadows' and savannahs' slope histograms, the drainage
+  lines' depth, the seams round the changed regions (`wild_seams.py`) and the places' diff against the world before;
+  in play, `rd.GoToBiome jungles`, then `world`, `towns`, `map` and `travel` again.
+
+### PR 5: trails (C++ `RDList28c.cpp`, `RDWildWorld.cpp`)
+
+Its tests are `888 trails28 -Light` and `RDWildProbe -Trails28`.
+
+- **Trails** as world functions made per 4 km cell when first asked and cached (as `PlacesIn`), never all at Init:
+  - footpaths between each farmstead and its fields, and between the fields' gates;
+  - animal trails in grasslands, meadows, savannahs and jungles, meandering between water and cover;
+  - forest paths through the five forest biomes, with a clearing where two meet.
+
+  They are 0.8 to 1.6 m wide, add nothing to the ground's height, keep off fields, yards, terraces, palisades and
+  ruins, and are not drawn on the maps.
+- **Drawn as ribbons**, not vertex weights: a 1.2 m trail on the ground's 2 m grid would be a 4 m blob near and gone
+  far (the roads' lesson of list 7). Each trail near her is a strip of quads laid on the drawn triangles (as the
+  scenery's `L=patch` skins), in a worn-earth material, faded at its ends, laid within 120 m.
+- **Plants and trails:** every entry keeps off a trail by PR 3's path rule.
+- **Switch:** `rd.Trails28` (0: none).
+- **The test:** offline, the trails' share of each biome and none across a field; in play, she stands on a trail in
+  each biome, the plants within its width are counted (with the switch at 0 they are there), and the contrast across
+  the trail is read in a picture from above.
+
+### PR 6: the ground's new layers (C++ `RDList28d.cpp`, `RDWildChunk.cpp`, `RDWildGroundVertex`; `887 materials`)
+
+Its test is `888 ground28 -Light`.
+
+- **The layers:** leaf litter (forests and jungles, by the canopy), tilled soil (a field's own ground between its rows
+  and fallow fields), wet soil and moss (jungles and the banks of water), each a detail texture of the packs chosen by
+  pictures, lerped into the chain.
+- **The encoding** is chosen in this PR by a measure: the colour's alpha is 8-bit and lava's, and UV0 inside a field
+  carries its angle and crop, so a triangle across a field's edge would mix them. Candidates: the vertex tangent's
+  free components (the ground draws no tangent-space detail), a second ground section, or the weights computed in the
+  material from what the vertex already carries. Whatever is chosen goes through `RDWildGroundVertex`, which the far
+  land (`RDSkyFar.cpp`) and the landforms (`RDWildRuin12.cpp`) also call.
+- **Switch:** `rd.Ground28` (0: the new layers at 0).
+- **The test:** a picture across each layer's edge with the switch at 0 and 1, the contrast read where the layer is;
+  a field's edge pictured from above (no band of garbage crops).
+
+### PR 7: decals in the wilds (C++ `RDList28e.cpp`; `977 decals`)
+
+Its test is `888 decals28 -Light`.
+
+- **What:** decal kinds as data (`layers28.json`'s `decals`): a material, sizes, a density, where it goes (a trail, a
+  road's edge, a farmyard's gate, under a trough, under trees, by water, in hollows) and its biomes. Laid near her only
+  (within 60 m, at most 160 at once), pooled, by the world's seed, faded at their far distance. The instanced plants,
+  rocks and characters do not receive them (`bReceivesDecals` off on the wilds' instanced components).
+- **The materials** (`977 decals`): wheel tracks, worn ground, leaf piles, dirt paths, animal tracks, moss, water
+  stains, wet patches, from Medieval Lake Village's dirt, track, puddle and erosion decals, Rivervale's mud road and
+  list 26's masks, with Substrate's translucent blend.
+- **Switch:** `rd.WildDecals28` (0: none).
+- **The test:** the log read for the decal materials' compile (a failed one draws pale squares); each kind pictured
+  on and off where it lies; the cap held; the same marks at the same places after she leaves and comes back; the GPU's
+  time with and without.
+
+### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
+
+Its test is `888 wind28 -Light`.
+
+- **What:** the trees' materials of the dressed biomes copied with a sway (the trunk bending by height, the leaves
+  fluttering), the tall grasses' and jungle plants' with a stronger, gustier sway, all driven by `MPC_RD_Wind`; a pack
+  tree with pivot data (Wildlands' and Hive Sherwood's `MF_InstancePivotPoint`) uses it.
+- **Its cost:** world position offset on Nanite foliage redraws the virtual shadow map's pages every frame, so the
+  instanced components get a WPO disable distance and their shadow invalidation set; whether voxelised plants take
+  the offset in 5.9 is checked in a picture.
+- **Switch:** `977 wind` / `977 wind_off` swap the copies; `rd.WildWind28` scales the sway (0: still) and its distance.
+- **The test:** written back and read from the level; two pictures 0.5 s apart in a light wind and a storm, the
+  moving pixels counted on the trees with the switch at 0 and 1; the frame rate with and without in one place.
+
+### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
+
+Its test is `888 farms28 -Light`.
+
+- **Crops by layout** (data per crop): `rows` (cabbages, corn, beans: rows with a little noise off the line, gaps
+  where the noise is low), `broadcast` (wheat, barley, oats: dense and even, no rows), `patches` (pumpkins and
+  sprawling crops); all thinning toward a field's edge. The rules follow the fields wherever they are (a village's
+  crofts too), not the farms' biome.
+- **The fields' edges:** weeds, wildflowers and tall grass in a band (PR 3's edge rule).
+- **The farmyard groups:** 24 designs made offline in the editor by a PCG graph (`977 farmyard`: cart, tools,
+  woodpile, hay, sacks, trough, laid by the graph's noise and spacing rules), saved to `layers28.json`, laid by the
+  game at a farmstead's yard edge and at field gates by the farm's seed, one group of instances.
+- **Troughs and manure piles** by the pens and barns; **broken fences and leaning posts** (some of a pasture's fence
+  sections tilted, broken or missing, by a hash).
+- **The ground:** tilled soil (PR 6), footpaths (PR 5), wheel-track and worn-gate decals (PR 7).
+- **Switch:** `rd.Farms28` (0: the farms of before).
+- **The test:** in Brokenspire's farms, each thing counted where it should be (the edges' plants in their band, the
+  groups in yards and at gates, every piece on the ground, none on a trail or in a field's rows, the doors and paths
+  walkable); the rows' deviation from their line with the switch at 0 and 1; the broadcast crops' cover in a picture;
+  pictures from the yard and from 40 m.
+
+### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
+
+Its test is `888 grass28,meadow28 -Light`.
+
+- **Grasslands and plains:** grass at two or three heights by slope and noise, shorter and leaning with the wind on
+  rises; flowers in patches; rocks and outcrops (three to seven rocks) scattered by noise off the trails; sparse low
+  bushes; lone trees and clusters sparse with a far cull; animal trails and dirt-track decals. The detail gathers near
+  water and near the landmarks, whose sites are made pure world functions here (the worker cannot read the
+  generator's).
+- **Meadows:** the grass's colour varied by noise; shorter, lusher grass in hollows; wildflowers clustered in hollows;
+  rocks and shrubs few, on the steeper slopes (each biome its own rock-slope start: the rock layer begins at 31
+  degrees, above every meadow slope after PR 4); groves very sparse; paths cleared; rock-and-bush groups (offline PCG
+  designs as the farmyard's) here and there.
+- **Switch:** `rd.Meadows28`, `rd.Grass28` (0: as before).
+- **The test:** the rules' statistics per biome against the ground; the lone trees pictured from 1 km; the ground's
+  cover by grass read in base-colour pictures at 5, 20 and 60 m; the detail near water against far.
+
+### PR 11: the forests (C++ `RDList28i.cpp`; `977 forests`)
+
+Its test is `888 forest28 -Light`.
+
+- **What, for the five forest biomes:** trees by slope and density (fewer on steep slopes, denser in valleys);
+  undergrowth denser in the trees' shade and near them; debris (Wildlands' fallen trees, branches, stumps, cut wood,
+  Foliage Meshingun's and Rivervale's leaves, rocks) by noise, lying along the slope; leaf litter (PR 6) by the
+  canopy; leaf-pile and path decals (PR 7); clearings where forest paths meet and round the noise's lows, with grass;
+  the forest paths (PR 5). New logs and rocks are Nanite (`944`'s rule).
+- **Switch:** `rd.Forests28` (0: as before).
+- **The test:** the undergrowth's density by distance to the nearest tree; the debris's count and bottoms on the
+  ground; a capsule swept along a path and across a clearing; the frame rate with and without; pictures.
+
+### PR 12: the savannahs (C++ `RDList28j.cpp`; `977 savannah`)
+
+Its test is `888 savannah28 -Light`.
+
+- **What:** the tall grass near-continuous (its far form, PR 2), varied in height and colour, swaying (PR 8);
+  acacias by a least distance on the flatter ground; shrubs and rocks sparse near the trees and animal trails.
+- **Switch:** `rd.Savannah28` (0: as before).
+- **The test:** the acacias' nearest-neighbour distances and slopes; the ground's cover by grass in base-colour
+  pictures at 5, 20 and 60 m; the shrubs' and rocks' distance to trees and trails against a random scatter's;
+  pictures.
+
+### PR 13: the jungle dressed (C++ `RDList28k.cpp`; `977 jungle`)
+
+Its test is `888 jungle28 -Light`.
+
+- **The vegetation** from the tropical packs, chosen by a contact sheet: canopy trees and palms (Tropical Island's and
+  Jungle Ruins' palms and trees, the Asian Valley's bamboo and osmanthus), an understorey (bonnetia, big bushes), ferns
+  and broadleaf plants (Jungle Ruins' twenty plants, the Cyrtomium ferns, Tropical Island's plants), vines where they
+  exist (Old Windmill's ivy groups, Forest Village's ropes as lianas only if they read so), ground cover. Density
+  extreme, rising near water, falling on steep slopes and trails; its cost measured and its near-only and cull
+  distances set from the measure.
+- **Moss and wetness on things:** a material function (moss on the faces turned up, wet darkening and lower roughness)
+  on copies of the jungle's rocks', logs' and trunks' materials.
+- **The ground and effects:** wet soil, mud and litter (PR 6); moss, wetness and water-stain decals (PR 7); mist low
+  near her (ElvenWatchtower's or Frozen Norse's `NS_Mist01`, screened), insects (Wildlands' fireflies and butterflies,
+  Volstok's flies, in the swarms' table), light shafts under the canopy by day (Wildlands' god-ray mesh or
+  `NS_LightRayFX_01`, screened by day and night); the plants swaying (PR 8).
+- **Switch:** `rd.Jungle28` (0: its forest stand-ins of PR 4).
+- **The test:** its layers' counts per hectare; density near water against slopes; the effects live near her; the
+  frame rate against the forests; pictures by day and night.
+
+### PR 14: the grass's colour from the ground (C++ `RDList28l.cpp`; `977 blend`)
+
+Its test is `888 blend28 -Light`.
+
+- **First, per instance:** each grass and flower instance takes the ground's colour at its root through its custom
+  data (the world's own colour function, on the worker), and its material blends its lower part toward it. Exact and
+  nearly free.
+- **Then RVT, as the comparison:** a runtime virtual texture following her (moved by whole texels), the ground drawn
+  into it and the grass reading it at the root; kept only if it beats the per-instance colour in the pictures at a
+  cost under 1 ms; otherwise NOT SHOWN, `rd.WildRvt28` 0.
+- **Switch:** `rd.Blend28` (0: as before).
+- **The test:** the colour step between the ground and the grass's roots in pictures with each and neither; the
+  frame rate and video memory in one place.
+
+### PR 15: PCG at run time (C++ `RDList28m.cpp`; `977 pcg`)
+
+Its test is `888 pcg28 -Light` and the package's gate run.
+
+- **A real attempt**, not list 26's game-thread nodes: custom nodes that are thread-safe and cacheable, sampling the
+  world's model (there is no Landscape for PCG's samplers), the graphs generated at run time on a grid of 250 m cells
+  round her (the chunks' grid), the spawner writing the chunk's instanced components, GPU execution where 5.9's PCG
+  allows it. One graph per layer kind, made by the stage from `layers28.json`. `rd.WildPcg28 1` runs them instead of
+  the C++ scatter.
+- **The gate**, in the Development package as list 26's: the frames while she walks through the dressed biomes with
+  each path; the instances' statistics compared (PCG's random streams differ, so the rules' statistics, not the
+  instances). If the graphs' worst frame or chunk time miss the C++ path's by more than the gate (50 ms worst frame,
+  the chunk within list 16's budget), `rd.WildPcg28` stays 0 and the plan says NOT FAST.
+
+### PR 16: the Shipping package and the measures
+
+No stage. `869`, the full cook, then `package_mistward.ps1 -Test` into `builds\list28`.
+
+- `perf_mistward.ps1 -Only biome:<the dressed biomes>` at 4K, before (`builds\squarefps`, taken at the plan's start)
+  and after, into `docs/performance.md` as "List 28: the biomes dressed", each against its floor.
+- `docs/improvements28_report.md`: what each PR did and showed, pictures of each biome before and after
+  (`docs/images/list28/`, the game's own frames), what is NOT SHOWN or NOT FAST, and what was cut to keep a floor.
+
+## The order
+
+1. PR 1, the plan.
+2. PRs 2 and 3, one after the other: every later PR uses their rules.
+3. PR 4, the world's change, so every later test runs on the world as it stays.
+4. PRs 5 to 8 written side by side (the world's paths; the ground's material and vertex; a decal file; the wind's
+   materials), merged in that order.
+5. PRs 9 to 13 written side by side once PRs 5 to 8 are merged, each with its own biomes' keys in `layers28.json`,
+   merged one after another.
+6. PRs 14 and 15 written side by side, merged in that order.
+7. PR 16.
+
+One editor at a time: the writers write and build nothing in the editor. The integration branch is built, staged and
+tested in the main tree between merges.
+
+**The stages' order** for the wilds after this list: `887 data` (with `layers28.json`), `920 meadows`, `926 scenery`,
+`977 <parts>`, `944 nanite_wild` for any new mesh, then `869`.
+
+## The review
+
+A reviewer read the plan against the list, the wilds' code and their rules. What changed:
+
+- **Shared lines:** the rules moved to `layers28.json` by biome and mesh; new entries are appended; the hash is
+  salted with the mesh's name behind the switch (an index's change would have moved every later plant).
+- **Too big:** the layer rules split into local (PR 2) and neighbourhood (PR 3); trails (PR 5) apart from the ground's
+  layers (PR 6); the jungle's world change (PR 4) apart from its dressing (PR 13).
+- **The world's change first and once:** the jungle's cells, the meadows' and savannahs' relief and the drainage
+  lines are one PR with one version (PR 4), before the biomes' PRs, whose tests would otherwise run on a world that
+  then changes. The tables keyed by biome name get the jungle in it.
+- **Chunk edges:** every rule that looks past a point uses world functions and a margin of candidates; the least
+  distance is a priority thinning; tests lay chunks in two orders.
+- **Trails** are ribbons, not vertex weights, and are made per cell, lazily.
+- **The ground's channels:** the encoding is chosen by measure in PR 6 (the colour's alpha is 8-bit and lava's, UV0
+  inside fields mixes at their edges).
+- **Wind's cost on Nanite** (the shadow pages) is handled with a disable distance and measured.
+- **Decals:** the plants do not receive them; the compile is read from the log; each kind pictured on and off.
+- **RVT:** the per-instance colour is tried first (PR 14).
+- **Items read weakly before:** crops by layout (rows, broadcast, patches) following the fields wherever they are;
+  a far form for the tall grasses (grass culled at 6 m left every meadow bare past 10 m); moss and wetness on the
+  jungle's rocks, logs and trunks; a rock-slope start per biome; the landmarks as world functions; grass leaning on
+  wind-swept rises.
+- **Tests that read stand-ins:** cover is read in pictures, trails by their contrast, lone trees by a picture from
+  1 km, decals on and off, rules against the ground's own slope and curvature, PCG by statistics; each biome has a
+  frame-rate floor.
+- **Readings kept as written, with their reasons:**
+  - **PCG:** the list says to use PCG about ten times. The wilds have no Landscape for PCG to sample, and list 26
+    measured PCG at run time 20 times slower than the same rules in C++. So the rules are the scatter's in C++ and
+    PCG is used where it fits (the offline designs), with a real attempt at run time (PR 15) kept only if it passes
+    the gate.
+  - **The jungle** is a new biome, as the list names it: the world changes, and the wilds' state of a save made
+    before is let go (she loads at Brokenspire with what she carries), as list 14 did.
+  - **Which biomes:** the cold steppes and highland moorland are left as they are (the list's grassland is a
+    temperate one; they keep their own looks).
