@@ -4464,6 +4464,33 @@ public:
 	 *  asked, 2 waiting to trim) and the last frame's threads (stat unit's) tell a long frame's cause); bReset clears the maxima */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") FString GetWildBuildStats(bool bReset = false);
 	void SetWildNear(ARDWildChunk* C, bool bNear);
+	// ---- the list of 2026-12-14's PR 7 (RDList28e.cpp, rd.WildDecals28): decals on the wilds' ground round her
+	/** 977 decals: the kinds (SourceArt/wilderness/layers28.json's "decals") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List28") TArray<FRDWildDecal28> WildDecals28;
+	/** the decals laid (a pool: hidden when let go, laid again elsewhere) */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UDecalComponent>> WildDecalPool28;
+	TSharedPtr<struct FRDWDecals28, ESPMode::ThreadSafe> WildDecals28State;
+	/** each frame from TickWild: the cells round her asked of the workers, the nearest within the reach laid (rd.WildDecals28Max at most),
+	 *  the far ones let go, the near chunks' and characters' primitives made not to take decals */
+	void TickWildDecals28(float Dt, const FVector2D& AtM);
+	/** every decal let go and hidden (the switch off, a refresh) */
+	void ReleaseWildDecals28();
+	/** the kinds read again from WildDecals28, the cells' cache emptied and every decal let go; the kinds */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildDecals28();
+	/** tests: "<switch>|<kinds>|<laid>|<cap>|<reach m>|<pool>|<cells cached>|<cells in flight>|<only>|<wanted in reach>|<refused: town>|
+	 *  <clear>|<surface>|<waiting>|<receivers turned off>|<cell ms max>|<cells computed>|<version>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildDecals28Info() const;
+	/** tests: each kind "<name>|<at>|<material path or ->|<its domain the deferred decal 0/1>|<biomes>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28Kinds() const;
+	/** tests: each decal laid within MaxM of her: "<kind>|<x>|<y>|<z>|<nx>|<ny>|<nz>|<size cm>|<length cm>|<depth cm>|<dir yaw deg>|<key>|
+	 *  <visible 0/1>|<fade screen size>|<material>" (world cm) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28Lines(float MaxM) const;
+	/** tests: a kind's places within RadiusM (at most 400 m) of a point (m), worked out here and now as the workers would: "<x m>|<y m>|<z cm>|
+	 *  <size m>|<distance m>|<key>", nearest first, MaxN at most */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> FindWildDecals28(const FString& Kind, float Xm, float Ym, float RadiusM, int32 MaxN);
+	/** tests: what can take a decal within MaxM of her: "<chunk primitives>|<of them not the ground taking decals>|<characters' primitives>|
+	 *  <of them taking decals>|<names of up to 8 that take them>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildDecals28Receivers(float MaxM) const;
 	void RevealWild(const FVector2D& AtM, float RadiusM);
 	bool IsWildRevealed(double Xm, double Ym) const;
 	/** the ground's z (cm) under a world point in the wilderness (the town's 0 inside a loaded town) */

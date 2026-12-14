@@ -272,6 +272,48 @@ struct FRDWildPlace
 	UPROPERTY(BlueprintReadOnly) int32 Scenery = -1;
 };
 
+/** the list of 2026-12-14's PR 7 (RDList28e.cpp, rd.WildDecals28; SourceArt/wilderness/layers28.json's "decals", written by 977 decals): a
+ *  kind of decal laid on the wilds' ground round her. Its places are a pure function of the world's seed and the kind's name (32 m cells,
+ *  each candidate hashed by its cell, the kind and its number), so the same marks lie at the same places at every visit */
+USTRUCT(BlueprintType)
+struct FRDWildDecal28
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Name;
+	/** a deferred decal's material (977 decals: a pack's own instance when its domain is the deferred decal and it compiles, else ours) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UMaterialInterface> Material = nullptr;
+	/** where: "road" (along a dirt road's line), "road_edge" (along a major road's shoulders), "gate" (a farmstead's gate: where its own
+	 *  way leaves its yard), "trees" (under a canopy or in a grove), "water" (dry ground near water), "hollow" (a hollow of the ground),
+	 *  "field_edge" (a field's headland), "trail" (PR 5's trails: RDWildTrailDist28), "any" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString At = TEXT("any");
+	/** the biomes' names it is laid in (a point's biome is its sample's first); empty: every biome */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Biomes;
+	/** an area kind's candidates a hectare (before its placement's test) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PerHa = 10.f;
+	/** a line kind's candidates a 100 m of line ("road", "road_edge"); a gate's decals a farmstead */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PerLine = 3.f;
+	/** its size across (m, drawn between the two by its hash); its length is Size x Aspect */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SizeMinM = 1.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SizeMaxM = 3.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Aspect = 1.f;
+	/** the box's least depth along the ground's normal (m; deeper where the ground under it is not flat, up to 2.5 m) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DepthM = 0.6f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopeMaxDeg = 30.f;
+	/** a line kind's distance across its line (m: "road" up to this either side of the middle, "road_edge" this far out on one side); a
+	 *  gate's spread round the gate */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float OffsetM = 0.f;
+	/** a line kind's turn off its line's way (degrees, either side); an area kind's turn is any */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float YawJitterDeg = 8.f;
+	/** the placement's number: "trees" the least canopy or grove (0-1), "water" the farthest water (m), "hollow" the least depth (m, the
+	 *  curvature over 6 m), "field_edge" the most field weight (a headland's), "trail" the farthest from a trail (m), "gate" the yard's
+	 *  radius (m) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Param = 0.f;
+	/** "water" the nearest water (m: none on the water's own edge), "hollow" the curvature's radius (m; 0: 6) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Param2 = 0.f;
+	/** clumped by a noise of this scale (m; 0: none): a candidate is kept by 0.5 + n x 1.5 (n the world's Perlin) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseScaleM = 0.f;
+};
+
 /** the shapes of ground a biome can have */
 namespace ERDWShape
 {
