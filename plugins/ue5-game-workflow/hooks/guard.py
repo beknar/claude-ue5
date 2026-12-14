@@ -4,18 +4,21 @@
         - refuses to launch UnrealEditor.exe while an UnrealEditor process runs (two editors on one project sent
           remote commands to either one: CLAUDE.md, "Never run two editors on the project");
         - refuses full-desktop screenshots (one exposed private windows: CLAUDE.md's Safety);
-        - refuses `git add` of Content/, .uasset / .umap, media, archives, Saved/ Intermediate/ builds/ renders/,
-          the DLSS plugin, and `git add -A` / `.` / `--all` (the public repository is source only; the gallery
-          pictures under docs/images/ are allowed).
-    python guard.py post   PostToolUse on Write / Edit: warns when a .py file starts with a UTF-8 BOM (the editor's
-        Python rejects it).
+        - refuses `git add` / `git stage` of Content/, .uasset / .umap, media, archives, Saved/ Intermediate/ builds/
+          renders/, the DLSS plugin, and `git add -A` / `.` / `--all` (the public repository is source only; the
+          pictures under docs/images/ and `ai models/*.glb` are allowed).
+    python guard.py post   PostToolUse on Write / Edit (the file written) and on Bash / PowerShell (every .py the
+        command names): warns when a .py file starts with a UTF-8 BOM (the editor's Python rejects it; Windows
+        PowerShell's `Set-Content -Encoding utf8` writes one).
 
+The command is cut into its simple commands (outside quotes, at ; & | and newlines, line continuations joined) and each
+is judged on its own: a `git add` inside a commit message or a word inside a search pattern is not an action.
+Known limit: a launch through a variable (`$e = '...UnrealEditor.exe'; Start-Process $e`) is not seen.
 Any error inside the guard lets the call through (exit 0): a broken guard must not stop the work.
 """
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
 
@@ -27,6 +30,7 @@ NEVER_DIRS = ("content/", "saved/", "intermediate/", "deriveddatacache/", "build
               "plugins/dlss/", "plugins/streamlinengxcommon/", "old models/")
 ALLOWED_MEDIA_PREFIX = ("docs/images/",)
 ALLOWED_GLB_PREFIX = ("ai models/",)
+EVERYTHING = {".", "./", ".\\", "*", ":/", ":", "-A", "--all", "--no-ignore-removal"}
 
 
 def deny(reason):
@@ -44,19 +48,60 @@ def editor_running():
         return False
 
 
-LAUNCH = re.compile(r"(start-process|\bstart\b|invoke-item|&)\s*[^;\n|]*unrealeditor\.exe"
-                    r"|unrealeditor\.exe[\"']?\s+[\"']?[^\s;|]*\.uproject", re.I)
-SCREENSHOT = re.compile(r"copyfromscreen|primaryscreen|virtualscreen|imagegrab\.grab|pyautogui\.screenshot"
-                        r"|\bmss\s*\(|savescreenshot|screencapture|snippingtool|screensketch|printwindow", re.I)
-GIT_ADD = re.compile(r"\bgit(?:\s+-C\s+(?:\"[^\"]*\"|'[^']*'|\S+))?\s+add\b([^;&|\n]*)", re.I)
+def segments(cmd):
+    """The simple commands of a shell line: split at ; & | and newlines outside quotes; here-strings dropped."""
+    cmd = re.sub(r"@'.*?\n'@", "''", cmd, flags=re.S)
+    cmd = re.sub(r'@".*?\n"@', '""', cmd, flags=re.S)
+    cmd = re.sub(r"`\r?\n", " ", cmd)
+    cmd = re.sub(r"\\\r?\n", " ", cmd)
+    out, cur, q, i = [], [], None, 0
+    while i < len(cmd):
+        c = cmd[i]
+        if q:
+            cur.append(c)
+            if c == q:
+                q = None
+        elif c in "'\"":
+            q = c
+            cur.append(c)
+        elif c in ";|\n\r":
+            out.append("".join(cur)); cur = []
+        elif c == "&" and i + 1 < len(cmd) and cmd[i + 1] == "&":
+            out.append("".join(cur)); cur = []; i += 1
+        else:
+            cur.append(c)
+        i += 1
+    out.append("".join(cur))
+    return [s.strip() for s in out if s.strip()]
 
 
-def bad_path(p):
-    q = p.strip().strip("\"'").replace("\\", "/")
+def tokens(s):
+    return [m.group(0) for m in re.finditer(r"\"[^\"]*\"|'[^']*'|\S+", s)]
+
+
+def unq(t):
+    return t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "'\"" else t
+
+
+GIT = re.compile(r"^git(?:\s+(?:-[Cc]\s+(?:\"[^\"]*\"|'[^']*'|\S+)|--\S+))*\s+(add|stage)\b(.*)$", re.I | re.S)
+
+
+def repo_rel(p, base, root):
+    """The path as the repository sees it (forward slashes, from its root) when it lies inside it."""
+    q = unq(p).replace("\\", "/")
+    try:
+        a = os.path.normpath(os.path.join(base, q))
+        if root and os.path.normcase(a).startswith(os.path.normcase(os.path.normpath(root)) + os.sep):
+            return os.path.relpath(a, root).replace("\\", "/")
+    except Exception:
+        pass
     while q.startswith("./"):
         q = q[2:]
+    return q
+
+
+def bad_path(q):
     low = q.lower()
-    # paths may be given from the repository root or from inside claude_ue5/
     rel = low[len("claude_ue5/"):] if low.startswith("claude_ue5/") else low
     for d in NEVER_DIRS:
         if rel.startswith(d) or ("/" + d) in ("/" + rel):
@@ -73,55 +118,89 @@ def bad_path(p):
     return None
 
 
-def check_git_add(cmd):
-    for m in GIT_ADD.finditer(cmd):
-        args = m.group(1)
-        try:
-            toks = shlex.split(args, posix=False)
-        except ValueError:
-            toks = args.split()
-        paths = []
-        for t in toks:
-            if t in ("-A", "--all", "--no-ignore-removal"):
-                return "git add -A / --all stages everything: add specific files"
-            if t.startswith("-"):
+def check_git_add(seg, cwd):
+    m = GIT.match(seg)
+    if not m:
+        return None
+    pre = seg[:m.start(1)]
+    base = cwd
+    c = re.search(r"\s-C\s+(\"[^\"]*\"|'[^']*'|\S+)", pre)
+    if c:
+        base = os.path.join(cwd, unq(c.group(1)))
+    try:
+        root = subprocess.run(["git", "-C", base, "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                              timeout=10).stdout.strip()
+    except Exception:
+        root = ""
+    after_dd = False
+    for t in tokens(m.group(2)):
+        u = unq(t)
+        if not after_dd:
+            if u == "--":
+                after_dd = True
                 continue
-            if t.strip("\"'") in (".", "*", ":/", "./"):
-                return "git add . stages everything: add specific files"
-            paths.append(t)
-        for p in paths:
-            why = bad_path(p)
-            if why:
-                return why
+            if u in EVERYTHING or (re.match(r"^-[A-Za-z]+$", u) and "A" in u):
+                return "`git add -A` / `.` / `--all` stages everything: add specific files"
+            if u.startswith("-"):
+                continue
+        elif u in EVERYTHING:
+            return "`git add -- .` stages everything: add specific files"
+        why = bad_path(repo_rel(u, base, root))
+        if why:
+            return why
     return None
+
+
+LAUNCH = re.compile(r"^(?:start-process(?:\s+-filepath)?|start|invoke-item|&|\.)?\s*[\"']?[^\"'\s]*unrealeditor\.exe[\"']?(?:\s|$)",
+                    re.I)
+SCREENSHOT = re.compile(r"\.copyfromscreen\s*\(|imagegrab\.grab\s*\(|pyautogui\.screenshot\s*\(|\bmss\s*\(\s*\)\s*\.\s*(?:grab|shot)"
+                        r"|^(?:nircmd(?:\.exe)?\s+savescreenshot|screencapture\b|snippingtool\b)", re.I)
 
 
 def pre(data):
     cmd = (data.get("tool_input") or {}).get("command") or ""
     if not cmd:
         return
-    if SCREENSHOT.search(cmd):
-        deny("Full-desktop screenshots are refused (one exposed private windows). Use the editor viewport's "
-             "HighResShot, Movie Render Queue frames or a SceneCapture2D (pipeline/unreal/capture.py).")
-    if LAUNCH.search(cmd) and "unrealeditor-cmd" not in cmd.lower() and editor_running():
-        deny("An UnrealEditor process is already running: never run two editors on the project. Check "
-             "`Get-Process UnrealEditor`, quit it through ue_exec (quit_editor) or use the editor-session skill's "
-             "restart script.")
-    why = check_git_add(cmd)
-    if why:
-        deny("Refused by the source-only rule: " + why + ". See CLAUDE.md's Git section.")
+    cwd = data.get("cwd") or os.getcwd()
+    for seg in segments(cmd):
+        if SCREENSHOT.search(seg):
+            deny("Full-desktop screenshots are refused (one exposed private windows). Use the editor viewport's "
+                 "HighResShot, Movie Render Queue frames or a SceneCapture2D (pipeline/unreal/capture.py).")
+        if LAUNCH.search(seg) and editor_running():
+            deny("An UnrealEditor process is already running: never run two editors on the project. Check "
+                 "`Get-Process UnrealEditor`, quit it through ue_exec (quit_editor), or use the editor-session "
+                 "skill's editor.ps1 restart.")
+        why = check_git_add(seg, cwd)
+        if why:
+            deny("Refused by the source-only rule: " + why + ". See CLAUDE.md's Git section.")
+
+
+def bom_paths(data):
+    ti = data.get("tool_input") or {}
+    if data.get("tool_name") in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+        p = ti.get("file_path") or ti.get("path") or ""
+        return [p] if p else []
+    cmd = ti.get("command") or ""
+    cwd = data.get("cwd") or os.getcwd()
+    found = []
+    for m in re.finditer(r"\"([^\"]+\.py)\"|'([^']+\.py)'|([^\s\"'(),;=]+\.py)\b", cmd):
+        p = next(g for g in m.groups() if g)
+        found.append(p if os.path.isabs(p) else os.path.join(cwd, p))
+    return found
 
 
 def post(data):
-    ti = data.get("tool_input") or {}
-    path = ti.get("file_path") or ti.get("path") or ""
-    if not path.lower().endswith(".py") or not os.path.isfile(path):
-        return
-    with open(path, "rb") as f:
-        head = f.read(3)
-    if head == b"\xef\xbb\xbf":
-        sys.stderr.write(f"{path} starts with a UTF-8 BOM: the editor's Python rejects it. Write it again without "
-                         "the BOM (UTF-8 without BOM).\n")
+    bad = []
+    for p in bom_paths(data):
+        if not p.lower().endswith(".py") or not os.path.isfile(p):
+            continue
+        with open(p, "rb") as f:
+            if f.read(3) == b"\xef\xbb\xbf":
+                bad.append(p)
+    if bad:
+        sys.stderr.write("These .py files start with a UTF-8 BOM, which the editor's Python rejects: " + ", ".join(bad) +
+                         ". Write them again as UTF-8 without a BOM ([IO.File]::WriteAllText(path, text, "
+                         "(New-Object Text.UTF8Encoding $false)) in PowerShell).\n")
         sys.exit(2)
 
 
@@ -140,4 +219,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit as e:
+        sys.exit(e.code if e.code in (0, 2) else 0)
+    except BaseException:
+        sys.exit(0)

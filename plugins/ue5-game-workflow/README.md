@@ -23,9 +23,14 @@ down. It is made for claude-ue5. Its scripts and paths assume this repository's 
   - refuses `git add` of `Content/`, `.uasset` / `.umap`, media, models, archives, `Saved/`, `Intermediate/`,
     `builds/`, `renders/` or the DLSS plugin, and refuses `git add -A` / `.`. The `docs/images/` pictures and
     `ai models/*.glb` are allowed.
-- **PostToolUse, Write and Edit:** warns when a `.py` file starts with a UTF-8 BOM.
+- **PostToolUse, Write, Edit, Bash and PowerShell:** warns when a `.py` file written (or named by the command) starts with a UTF-8 BOM.
 
-A guard that fails for any reason lets the call through.
+Each command is cut into its simple commands outside quotes (at `;`, `&&`, `|`, newlines, with line continuations
+joined), and each one is judged on its own. A `git add` inside a commit message, or a word in a search pattern, is not
+refused. The known limit: a launch through a variable (`$e = '...UnrealEditor.exe'; Start-Process $e`) is not seen.
+A guard that fails for any reason lets the call through. The hooks rely on Claude Code substituting
+`${CLAUDE_PLUGIN_ROOT}` (Git Bash runs them on this machine). With a missing script, Python exits 2, and a PreToolUse
+exit 2 would refuse every command.
 
 ## Install
 

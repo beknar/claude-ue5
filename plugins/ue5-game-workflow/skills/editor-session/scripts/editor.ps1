@@ -33,6 +33,7 @@ public class RDZen { [DllImport("user32.dll")] public static extern IntPtr FindW
     $w = [RDZen]::FindWindow($null, "Wait for ZenServer?")
     if ($w -eq [IntPtr]::Zero) { return $false }
     $b = [RDZen]::FindWindowEx($w, [IntPtr]::Zero, "Button", $Answer)
+    if ($b -eq [IntPtr]::Zero) { return $false }
     [void][RDZen]::SendMessage($b, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
     return $true
 }
@@ -42,22 +43,23 @@ function Quit-Editor {
         & $py $exec -c "import unreal; unreal.SystemLibrary.quit_editor()" 2>&1 | Out-Null
         $t = 0; while ((Get-Editors).Count -and $t -lt 60) { Start-Sleep 5; $t += 5 }
     }
-    if ((Get-Editors).Count) { "EDITOR STILL RUNNING (not stopped by force: stop it yourself if it hangs)"; return $false }
-    "editor closed"; return $true
+    if ((Get-Editors).Count) { Write-Host "EDITOR STILL RUNNING (not stopped by force: stop it yourself if it hangs)"; return $false }
+    Write-Host "editor closed"; return $true
 }
 
 function Launch-Editor {
-    if ((Get-Editors).Count) { "AN EDITOR IS RUNNING: not launching"; return $false }
+    if ((Get-Editors).Count) { Write-Host "AN EDITOR IS RUNNING: not launching"; return $false }
     Start-Process $Engine "`"$uproject`""
     $t = 0
     while ($t -lt $WaitSeconds) {
         Start-Sleep 15; $t += 15
-        if (Answer-Zen "No") { "the ZenServer dialog answered No at $t s" }
-        if (Test-Node) { "up after $t s"; break }
+        if (Answer-Zen "No") { Write-Host "the ZenServer dialog answered No at $t s" }
+        if (Test-Node) { Write-Host "up after $t s"; break }
     }
     Start-Sleep 30
-    "editors: " + (Get-Editors).Count
-    return ((Get-Editors).Count -eq 1)
+    $n = (Get-Editors).Count; $up = Test-Node
+    Write-Host ("editors: $n, node: $up")
+    return ($n -eq 1 -and $up)
 }
 
 switch ($Action) {
@@ -78,3 +80,4 @@ switch ($Action) {
     }
     "gc" { & $py $exec -c "import unreal; unreal.SystemLibrary.execute_console_command(None, 'obj gc'); print('obj gc done')" }
 }
+exit 0

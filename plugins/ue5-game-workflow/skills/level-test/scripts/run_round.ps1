@@ -13,6 +13,7 @@ param([string]$Tag = "round", [Parameter(Mandatory = $true)][string]$Out, [strin
 if (-not $Repo) { $Repo = (git rev-parse --show-toplevel 2>$null); if (-not $Repo) { $Repo = (Get-Location).Path } }
 $Repo = (Resolve-Path $Repo).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
+$Out = (Resolve-Path $Out).Path
 $ed = Join-Path $PSScriptRoot "..\..\editor-session\scripts\editor.ps1"
 $py = if ($env:UE_PY) { $env:UE_PY } else { "python" }
 Set-Location $Repo
@@ -22,7 +23,10 @@ if (-not $NoBuild) {
     & $ed build -Repo $Repo *> "$Out\$($Tag)_build.txt"
     if ($LASTEXITCODE -ne 0) { Finish "build failed (see $($Tag)_build.txt)" }
 } else {
-    if (-not (Get-Process UnrealEditor -ErrorAction SilentlyContinue)) { & $ed launch -Repo $Repo *> "$Out\$($Tag)_launch.txt" }
+    if (-not (Get-Process UnrealEditor -ErrorAction SilentlyContinue)) {
+        & $ed launch -Repo $Repo *> "$Out\$($Tag)_launch.txt"
+        if ($LASTEXITCODE -ne 0) { Finish "the editor did not launch (see $($Tag)_launch.txt)" }
+    }
 }
 $i = 0
 foreach ($st in ($Stages -split ';' | Where-Object { $_ })) {
@@ -30,6 +34,7 @@ foreach ($st in ($Stages -split ';' | Where-Object { $_ })) {
     $i++
     $al = @($ar -split ' ' | Where-Object { $_ })
     & $py pipeline\blender_numpy\ue_exec.py "pipeline\unreal\$sc" @al *> "$Out\$($Tag)_stage$i.txt"
+    if ($LASTEXITCODE -ne 0) { Finish "stage $i ($st) failed (see $($Tag)_stage$i.txt)" }
 }
 foreach ($r in ($Runs -split ';' | Where-Object { $_ })) {
     $k, $steps, $t = $r -split '\|'
