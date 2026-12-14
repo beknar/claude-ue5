@@ -6,6 +6,7 @@
 #include "Async/Future.h"
 #include "RD/RDWild.h"
 #include "ProceduralMeshComponent.h"
+#include "Templates/UniquePtr.h"
 
 /** the list of 2026-12-14's PR 2 (RDList28a.cpp): the scatter's rules as a job reads them, made on the game thread from the generator's
  *  WildBiomes (each entry's Layer28 and its stable salt) and never changed after: a job holds the table it was given, so a change while
@@ -19,10 +20,15 @@ struct FRDWLayers28
 		 *  an entry appended or split moves no other entry's plants */
 		uint32 Salt = 0;
 		bool bAny = false;
+		/** (PR 3) a neighbourhood rule: the entry is scattered by FRDWScatter28 */
+		bool bNeigh = false;
 	};
 	TArray<TArray<FEntry>> By;          // [biome][entry], as WildBiomes
 	int32 Rules = 0;                    // entries with a rule
 	int32 Version = 0;
+	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
+	int32 Neigh = 0;
+	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
 };
 /** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift */
 struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f; };
@@ -84,7 +90,36 @@ struct FRDWChunkData
 	 *  was given; 0 (or no table): every plant where it was before the list */
 	int32 Layers28 = 0;
 	TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> Rules28;
+	/** (PR 3, RDList28a.cpp) the neighbourhood rules' work in this job: candidates decided (own and the margin's), the margin's alone,
+	 *  those thinned by a least distance, world samples taken beyond the chunk's own, and its time (ms) */
+	int32 Neigh28Cands = 0, Neigh28Margin = 0, Neigh28Thinned = 0, Neigh28Samples = 0;
+	double Neigh28Ms = 0.0;
 };
+
+/** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
+struct FRDWScatter28Own { bool bKeep = false; FRDWLayer28Eval E; };
+/** (PR 3, RDList28a.cpp) the neighbourhood rules for one chunk's job, on its worker: each candidate decided by the world's functions as
+ *  the chunk owning it decides it (its sample at its nearest 2 m vertex, its slope from the vertices round it, the clump, the grove, the
+ *  clearings, the local rules), over a margin round the chunk where a rule looks past it (a least distance, the trees near), so no chunk's
+ *  edge is a seam whatever order the chunks are made in. Made only when the job's table has a neighbourhood rule */
+class FRDWScatter28
+{
+public:
+	FRDWScatter28(const FRDWildWorld& InW, FRDWChunkData& InD, const TArray<FRDWSample>& InS, const TArray<FVector4>& InClears, const TArray<int32>& InPresent);
+	~FRDWScatter28();
+	/** the chunk's own cells of an entry (Gi * Ng + Gj): false when the entry has no neighbourhood rule (the chunk's own loop decides) */
+	bool Own(int32 Bi, int32 Fi, TArray<FRDWScatter28Own>& Out);
+	struct FImpl;
+private:
+	TUniquePtr<FImpl> P;
+};
+/** (PR 3) the ground's curvature at a point: the mean of BareHeight RadiusM north, south, east and west less its own (m; > 0 a hollow) */
+float RDWildCurve28(const FRDWildWorld& W, double X, double Y, float RadiusM);
+/** (PR 3) the distance from a point to the nearest road's or track's bed (its line less its half width: a major road 4.9 m, a track
+ *  2.2 m), and PR 5's trails' (RDWildTrailDist28); MaxM when none is nearer */
+float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM);
+/** (PR 3) the hook for PR 5's trails: their distance from a point (MaxM: none yet) */
+float RDWildTrailDist28(const FRDWildWorld& W, double X, double Y, float MaxM);
 
 /** what the worker threads hand back, and the world's making (shared: the tasks outlive nothing they point at) */
 struct FRDWStream

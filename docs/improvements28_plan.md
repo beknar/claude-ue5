@@ -207,6 +207,8 @@ per biome, against the ground's own slope and height from `-Heights`, not the ru
 
 Its tests are `888 layers28b -Light` and `RDWildProbe -Layers28`.
 
+Written (branch `l28-neigh`, on `l28-scatter`): `FRDWScatter28` and `RDWildCurve28`, `RDWildPathDist28`, `RDWildTrailDist28` (PR 5's hook) in `RD/RDList28a.cpp`'s second part, the rules' fields after PR 2's on `FRDWildLayer28`, an entry with one decided over a margin in `RDWildComputeChunk`, `layers28.json`'s rules and `tests_b`, `wild_layers28.py`'s groups, `888 layers28b`, the probe's `neigh|` and `order|` lines. Not yet built or run; the Done line waits for the test.
+
 - **The rules:**
   - **hollows and rises:** the ground's curvature from `BareHeight` at offsets (the town hole's sink left out), so
     flowers gather in hollows and grass is shorter on rises;

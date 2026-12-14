@@ -5,17 +5,28 @@
       "_why": "a meadow's grass in drifts, thinner between them, tall and short by patches, its green shifting",
       "noise": {"scale_m": 35, "contrast": 1.6, "threshold": -0.3, "octave2": 0.5},
       "scale": {"scale_m": 25, "min": 0.8, "max": 1.2},
-      "color": {"scale_m": 30, "amount": 0.15}
+      "color": {"scale_m": 30, "amount": 0.15},
+      "curve": {"_why": "PR 3: shorter on the rises", "radius_m": 8, "depth_m": 0.3, "amount": 0.0, "sign": 1, "rise_scale": 0.75}
     },
-    "meadows|SM_flower_01": {"_why": "each flower in patches of its own (each entry's own salt: the patches of the four kinds apart)", "noise": {"scale_m": 18, "contrast": 2.5, "threshold": 0.1}},
-    "meadows|SM_flower_02": {"noise": {"scale_m": 18, "contrast": 2.5, "threshold": 0.1}},
-    "meadows|SM_flower_03": {"noise": {"scale_m": 22, "contrast": 2.5, "threshold": 0.15}},
-    "meadows|SM_flower_04": {"noise": {"scale_m": 22, "contrast": 2.5, "threshold": 0.15}},
-    "meadows|SM_GorseBushFlowerSmall_01": {"_why": "the gorse on the gentler ground", "slope": {"min_deg": 0, "max_deg": 18, "soft_deg": 6, "prefer": 0.7}},
+    "meadows|SM_flower_01": {"_why": "each flower in patches of its own (each entry's own salt: the patches of the four kinds apart); PR 3: gathered in the hollows", "noise": {"scale_m": 18, "contrast": 2.5, "threshold": 0.1}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.6, "sign": 1}},
+    "meadows|SM_flower_02": {"noise": {"scale_m": 18, "contrast": 2.5, "threshold": 0.1}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.6, "sign": 1}},
+    "meadows|SM_flower_03": {"noise": {"scale_m": 22, "contrast": 2.5, "threshold": 0.15}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.6, "sign": 1}},
+    "meadows|SM_flower_04": {"noise": {"scale_m": 22, "contrast": 2.5, "threshold": 0.15}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.6, "sign": 1}},
+    "meadows|SM_GorseBushFlowerSmall_01": {
+      "_why": "the gorse on the gentler ground; PR 3: round the beeches, never two touching",
+      "slope": {"min_deg": 0, "max_deg": 18, "soft_deg": 6, "prefer": 0.7},
+      "trees": {"dist_m": 8, "soft_m": 4, "near": 1, "far": 0.35},
+      "least_m": 5
+    },
     "grasslands,plains|SM_Grass_2": {
       "noise": {"scale_m": 40, "contrast": 1.4, "threshold": -0.35, "octave2": 0.5},
-      "scale": {"scale_m": 30, "min": 0.85, "max": 1.2}
+      "scale": {"scale_m": 30, "min": 0.85, "max": 1.2},
+      "paths": {"_why": "PR 3: the grass thinning to the roads' and tracks' edges", "dist_m": 0.6, "soft_m": 2.5}
     },
+    "grasslands|SM_GorseBushSmall_01": {"_why": "PR 3: the scrub apart and off the tracks", "least_m": 6, "paths": {"dist_m": 3, "soft_m": 3}},
+    "pine forests|SM_Bush_Pine": {"_why": "PR 3: the forest's bushes apart", "least_m": 4},
+    "wetlands|SM_Grass_2": {"_why": "PR 3: the grass thickest by the pools", "water": {"dist_m": 12, "soft_m": 6, "near": 1, "far": 0.55}},
+    "farms|SM_Grass_2": {"_why": "PR 3: the field margins grassier than the open ground", "edge": {"lo": 0.02, "hi": 0.3, "soft": 0.05, "near": 1, "far": 0.5}},
     "grasslands|SM_Grass_3": {"_why": "the second grass where the first is thin", "noise": {"scale_m": 40, "contrast": 1.6, "threshold": 0.05}},
     "plains|SM_FieldGrass_01a": {"noise": {"scale_m": 50, "contrast": 1.5, "threshold": -0.1}},
     "savannahs|SM_DryGrassMid_v1": {
@@ -24,9 +35,10 @@
       "slope": {"min_deg": 0, "max_deg": 28, "soft_deg": 6, "prefer": 0.6}
     },
     "savannahs|SM_Grass_Dry_Tall_01a": {
-      "_why": "the tall dry grass seen past its 6 m cull: a third of it to 30 m",
+      "_why": "the tall dry grass seen past its 6 m cull: a third of it to 30 m; PR 3: thickest in the acacias' shade",
       "noise": {"scale_m": 25, "contrast": 2.0, "threshold": 0.0},
-      "far": {"cull_m": 30, "share": 0.35}
+      "far": {"cull_m": 30, "share": 0.35},
+      "trees": {"dist_m": 6, "soft_m": 3, "near": 1, "far": 0.4}
     },
     "savannahs|SM_DryGrassLarge_v1": {"far": {"cull_m": 30, "share": 0.3}, "scale": {"scale_m": 30, "min": 0.85, "max": 1.2}},
     "savannahs|SM_GorseBushSmall_01": {"_why": "the scrub seen to 40 m (25 before)", "cull_m": 40},
@@ -47,5 +59,14 @@
     "color": {"place": "meadows", "mesh": "SM_Grass_2", "rule": {"color": {"scale_m": 20, "amount": 0.3}}},
     "cull": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "rule": {"cull_m": 12}},
     "far": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "rule": {"far": {"cull_m": 30, "share": 0.4}}}
+  },
+  "_tests_b": "PR 3's, for 888 layers28b: each on its own with every other rule cleared. 'find' picks the place's point: 'water' 15 m off a pool, 'road' on a road's or track's bed, 'corner' a chunk's corner (the 50 m round it in four chunks); a curve's from_spread takes its depth from the place's measured curvatures (their 75th percentile); r_m the instances' radius round it (50 m when none)",
+  "tests_b": {
+    "curve": {"place": "meadows", "mesh": "SM_Grass_2", "find": "corner", "r_m": 40, "rule": {"curve": {"from_spread": true, "radius_m": 6, "amount": 0.8, "sign": 1, "rise_scale": 0.6}}},
+    "water": {"place": "wetlands", "mesh": "SM_Grass_2", "find": "water", "rule": {"water": {"dist_m": 8, "soft_m": 0, "near": 1, "far": 0.2}}},
+    "trees": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "find": "corner", "r_m": 110, "rule": {"trees": {"dist_m": 6, "soft_m": 0, "near": 1, "far": 0.15}}},
+    "paths": {"place": "grasslands", "mesh": "SM_Grass_2", "find": "road", "r_m": 30, "rule": {"paths": {"dist_m": 3, "soft_m": 2}}},
+    "least": {"place": "meadows", "mesh": "SM_flower_01", "find": "corner", "r_m": 80, "rule": {"least_m": 4}},
+    "edge": {"place": "farms", "mesh": "SM_Grass_2", "find": "corner", "rule": {"edge": {"lo": 0.02, "hi": 0.3, "soft": 0, "near": 1, "far": 0.15}}}
   }
 }
