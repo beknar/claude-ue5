@@ -12204,7 +12204,7 @@ def step_layers28b():
       edge:   the field's weight at each instance (the world's sample) and the distance to a field (weight 0.5 or more, a 2 m grid): B keeps
               95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A
               within 5 m of a field twice the share it keeps past 20 m or more;
-    whole cells: a pine forest's SM_Pine_Big_3_ within 10 m of each chunk's far sides 0.6 of those within 10 m of its near sides or more with
+    whole cells: a pine forest's SM_Pine_Big_3_ and SM_Pine_Medium_1_ within 10 m of each chunk's far sides 0.6 of those within 10 m of its near sides or more with
     the switch at 1, 0.15 or fewer at 0 (the bare lanes it had);
     then the level's rules with the least test's on: the chunks round a meadow's chunk corner made coming from 400 m east and, every
     chunk dropped, from 400 m west: the same instances (every mesh) both times; and the chunks' making with every rule cleared and with
@@ -12345,7 +12345,7 @@ def step_layers28b():
                 conds["edge_in_kept"] = (rt["kept_in"] or 0) >= 0.95
                 conds["edge_out_thinned"] = rt["kept_out"] is not None and 0.05 <= rt["kept_out"] <= 0.3
                 conds["edge_by_fields"] = rt["kept_by_field"] is not None and rt["kept_off_field"] is not None and rt["kept_by_field"] >= 2.0 * rt["kept_off_field"]
-        # (whole cells: a pine forest's SM_Pine_Big_3_ (18.26 m apart: 13 cells, 12.65 m of a chunk's far sides bare) within 10 m of each chunk's far sides (+X, +Y) against its near sides (-X, -Y), the rules
+        # (whole cells: a pine forest's SM_Pine_Big_3_ and SM_Pine_Medium_1_ (18.26 m apart: 13 cells, 12.65 m of a chunk's far sides bare) within 10 m of each chunk's far sides (+X, +Y) against its near sides (-X, -Y), the rules
         #  cleared, with the switch at 1 and at 0: at 0 the far sides are bare (lanes every 250 m), at 1 as many as the near sides)
         cpp = l28b_find("pine forests", "corner")
         if cpp:
@@ -12353,7 +12353,7 @@ def step_layers28b():
             for sw in (1, 0):
                 q27_cvar("rd.WildLayers28", sw); g.wild_drop_all()
                 yield from l28_put(cpp)
-                ln = l28_lines("SM_Pine_Big_3_", cpp, 120.0)
+                ln = dict(l28_lines("SM_Pine_Big_3_", cpp, 120.0)); ln.update(l28_lines("SM_Pine_Medium_1_", cpp, 120.0))
                 c = L28B_CHUNK_CM; near = far = 0
                 for v in ln.values():
                     for u in (v["x"] % c, v["y"] % c):
