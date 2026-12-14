@@ -146,8 +146,8 @@ FString ARDDungeonGenerator::GetNpcsNear(FVector At, float RadiusCm) const
 FString ARDDungeonGenerator::NpcDensityHud() const
 {
 	if (CVarRDNpcDensityShow.GetValueOnGameThread() == 0) { NpcDensLine.Reset(); return NpcDensLine; }
-	const float Now = (float)FPlatformTime::Seconds();
-	if (Now - NpcDensAt < 0.5f && !NpcDensLine.IsEmpty()) return NpcDensLine;
+	const double Now = FPlatformTime::Seconds();
+	if (Now - NpcDensAt < 0.5 && !NpcDensLine.IsEmpty()) return NpcDensLine;
 	NpcDensAt = Now;
 	const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!P) { NpcDensLine.Reset(); return NpcDensLine; }
@@ -289,7 +289,11 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		Face(0.f);
 		R.Stage = 4; R.T = 0.f;
 	};
-	if (bTown) SetTownHour(Hour);
+	// (the hour held: set again only once the clock has moved 3 minutes of the day (7.5 s), so the sun, sky light and fog go to the
+	//  render thread four times a second as in play (TickDayNight), not every measured frame (PR #257's review: SetTownHour every tick))
+	// (-RDSquareMapHourTick: the hour set every tick, as the maps of 2026-12-13 were measured; for a comparison of the two)
+	static const bool bHourTick = FParse::Param(FCommandLine::Get(), TEXT("RDSquareMapHourTick"));
+	if (bTown && (bHourTick || FMath::Abs(TownHour - Hour) > 0.05f)) SetTownHour(Hour);
 	switch (R.Stage)
 	{
 	case 0:
@@ -321,6 +325,8 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 	{
 		// (the city settled round her in its square: the crowd filled, the streaming done)
 		if (R.T < R.CitySettleS) return;
+		// (PR #257's review: the section looked up anew each tick can be gone or building again after the settle: wait for it again)
+		if (!S || S->IsBuilding()) { R.Stage = 1; R.T = 0.f; R.Ready = 0.f; return; }
 		const float TS = TileSize;
 		const int32 Step = FMath::Max(1, FMath::RoundToInt32(R.StepM * 100.f / TS)), Ring = FMath::CeilToInt32(R.RingM * 100.f / TS);
 		const FIntRect Sq = S->TownSquare;

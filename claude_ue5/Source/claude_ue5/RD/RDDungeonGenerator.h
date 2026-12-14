@@ -1099,7 +1099,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|SquareFps") FString GetNpcDensityHud() const { return NpcDensityHud(); }
 	/** the frame rate shown: the level's switch, or rd.NpcDensityShow */
 	bool ShowFpsNow() const;
-	mutable float NpcDensAt = -10.f;
+	mutable double NpcDensAt = -10.0;          // (PR #257's review: a float of FPlatformTime::Seconds() (2^24 s and up on Windows) steps by 2 s)
 	mutable FString NpcDensLine;
 	/** the list of 2026-12-07, PR 1 (RDList25a.cpp): the profile beside each -RDPerf place: "cpu25|..." (the threads, the cores, the town's
 	 *  systems on the game thread) and "gpu25|..." (the GPU's passes from ProfileGPU's captures where the build has them, draw calls,

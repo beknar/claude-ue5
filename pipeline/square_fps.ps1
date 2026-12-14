@@ -4,12 +4,15 @@
 # lines in claude_ue5\SourceArt\perf16\squarefps_<label>.txt. Then pipeline/blender_numpy/square_fps_doc.py reads the kept files.
 # Args: -Out <package directory> -Label <name> [-Cities "Brokenspire,Heaven"] [-Hours "12,0"] [-Step 6] [-Ring 12] [-Settle 1]
 #   [-Measure 2.5] [-Recheck <file of "<city>|<hour>|<x m>|<y m>" lines>] [-Res 3840x2160] [-HoursLimit 12] [-PlayerSettings] (the
-#   player's saved settings instead of the game's defaults)
+#   player's saved settings instead of the game's defaults) [-HourTick] (the hour set every frame, as the maps of 2026-12-13 were
+#   measured; PR #257's review set it only when the clock has moved: the same 12 points read 25.6, 23.4 with the fix, then 22.5 fps, the
+#   machine slowing through the three games (squarefps_ab_*.txt): no difference the runs can show)
+# Compare readings only from games run close together: that afternoon the same points read 28.2 in the morning's games and 20 to 25 later.
 # The player's saves and settings are kept and put back, as perf_mistward.ps1 does (it shares its kept folder's way).
 # Run three cities a game at most: the six-city run of 2026-12-13 read Kethrys Spire, its fifth city four hours in, at 9 fps against 26 in a
 # fresh game (the GPU 99 % busy at 98 W against 159 W fresh, its memory full): square_fps_doc.py's --drop leaves such a city's lines out.
 param([string]$Out = "", [string]$Label = "run", [string]$Cities = "", [string]$Hours = "12", [double]$Step = 6, [double]$Ring = 12,
-      [double]$Settle = 1, [double]$Measure = 2.5, [string]$Recheck = "", [string]$Res = "", [double]$HoursLimit = 12, [switch]$PlayerSettings)
+      [double]$Settle = 1, [double]$Measure = 2.5, [string]$Recheck = "", [string]$Res = "", [double]$HoursLimit = 12, [switch]$PlayerSettings, [switch]$HourTick)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\squarefps" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $exe = "$Out\Windows\claude_ue5.exe"
@@ -52,6 +55,7 @@ try {
     $a = @("-RDStartHero=Warrior", "-RDSquareMap=`"$file`"", "-ResX=$w", "-ResY=$h", "-fullscreen", "-nosound",
            "-RDSquareMapHours=$Hours", "-RDSquareMapStep=$Step", "-RDSquareMapRing=$Ring", "-RDSquareMapSettle=$Settle", "-RDSquareMapMeasure=$Measure")
     if (-not $PlayerSettings) { $a += "-RDUpscaler=0" }
+    if ($HourTick) { $a += "-RDSquareMapHourTick" }
     if ($Cities) { $a += "-RDSquareMapCities=`"$Cities`"" }
     if ($Recheck) { if (-not [IO.Path]::IsPathRooted($Recheck)) { $Recheck = Join-Path (Get-Location).Path $Recheck }; $a += "-RDSquareMapRecheck=`"$Recheck`"" }
     $t0 = Get-Date
