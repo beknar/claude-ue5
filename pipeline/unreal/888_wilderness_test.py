@@ -12497,3 +12497,243 @@ def step_world28():
 
 
 STEPS["world28"] = step_world28
+
+
+
+# ================================================================================================ the list of 2026-12-14, PR 8
+W28_GRID = (48, 27)          # (the pictures' cells for the plants' mask: 20 px at 960 x 540)
+
+
+def w28_info():
+    p = str(G["gen"].get_wild_wind28_info()).split("|")
+    k = ["switch", "dist_m", "shadow", "mats", "packs", "comps", "comps_on", "wind", "sway28", "packs_now"]
+    out = dict(zip(k, p))
+    for a in ("switch", "wind", "sway28"):
+        if a in out: out[a] = float(out[a])
+    for a in ("dist_m", "shadow", "mats", "packs", "comps", "comps_on"):
+        if a in out: out[a] = int(out[a])
+    return out
+
+
+def w28_lines(max_m=60.0):
+    out = []
+    for ln in G["gen"].get_wild_wind28_lines(max_m):
+        p = str(ln).split("|")
+        if len(p) >= 6: out.append({"mesh": p[0], "mats": p[1].split(","), "on": p[2] == "1", "dist_cm": int(p[3]), "shadow": p[4], "n": int(p[5])})
+    return out
+
+
+def w28_cvar(name, v):
+    unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+
+
+def w28_plants(cam, yaw, max_m=60.0, grass_m=30.0):
+    """the swaying plants' instances (components tagged rdw_wind28, shown) before the camera, within 75 degrees of its way: [(base, top,
+    tree)] world cm (a tree: 3 m or more as laid; the grasses within grass_m)"""
+    out = []; r = max_m * 100.0
+    box = unreal.Box(min=V(cam.x - r, cam.y - r, cam.z - 30000.0), max=V(cam.x + r, cam.y + r, cam.z + 30000.0))
+    fx, fy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    for c in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for hm in c.get_components_by_class(unreal.InstancedStaticMeshComponent):
+            if not hm.component_has_tag("rdw_wind28") or not hm.is_visible(): continue
+            sm = hm.static_mesh
+            if not sm: continue
+            hz = max(1.0, sm.get_bounding_box().max.z)
+            for i in hm.get_instances_overlapping_box(box, True) or []:
+                t = hm.get_instance_transform(i, True); t = t[1] if isinstance(t, tuple) else t
+                if not t: continue
+                q = t.translation; dx, dy = q.x - cam.x, q.y - cam.y; d = math.hypot(dx, dy)
+                h = hz * t.scale3d.z; tree = h >= 300.0
+                if d < 300.0 or d > (r if tree else grass_m * 100.0): continue
+                if (dx * fx + dy * fy) / d < math.cos(math.radians(75.0)): continue
+                out.append((V(q.x, q.y, q.z), V(q.x, q.y, q.z + h), tree))
+    return out
+
+
+def w28_mask(plants):
+    """the picture's cells each plant covers (its base to its top projected, as wide as a third of its height on the screen, at least a
+    cell): (tree cells, grass cells)"""
+    nx, ny = W28_GRID
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    trees, grass = set(), set()
+    def proj(p):
+        pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], p, False)
+        ok_, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+        return (sp.x / max(vs.x, 1.0), sp.y / max(vs.y, 1.0)) if ok_ and sp is not None else None
+    for base, top, tree in plants:
+        a, b = proj(base), proj(top)
+        if not a or not b: continue
+        hw = max(1.0 / nx, abs(b[1] - a[1]) * 0.33 * (vs.y / max(vs.x, 1.0)))
+        for k in range(9):
+            u = a[0] + (b[0] - a[0]) * k / 8.0; v = a[1] + (b[1] - a[1]) * k / 8.0
+            if tree and k < 2: continue          # (a tree's foot: the trunk's lowest fifth bends least, and the grass grows there)
+            for cx in range(int((u - hw) * nx), int((u + hw) * nx) + 1):
+                cy = int(v * ny)
+                if 0 <= cx < nx and 0 <= cy < ny: (trees if tree else grass).add((cx, cy))
+    return trees, grass - trees
+
+
+def w28_pair(name, gap=0.5, res="960x540"):
+    """two pictures gap seconds apart (the second asked gap s after the first), each waited for on disk: their paths, or None"""
+    fs = [os.path.join(SHOTS, f"wd_{TAG}_{name}_{k}.png") for k in "ab"]
+    for f in fs:
+        if os.path.exists(f): os.remove(f)
+    shot(f"{name}_a", res); yield from rwait(gap); shot(f"{name}_b", res)
+    t0 = time.time(); last = {}
+    while time.time() - t0 < 20.0:
+        yield from rwait(0.4)
+        done = True
+        for f in fs:
+            n = os.path.getsize(f) if os.path.exists(f) else 0
+            if n == 0 or last.get(f) != n: done = False
+            last[f] = n
+        if done: return fs
+    return None
+
+
+def w28_moving(pa, pb, trees, grass, thr=6.0):
+    """the share of pixels whose luma changed by more than thr between two pictures, in the trees' cells, the grasses' and the rest"""
+    nx, ny = W28_GRID
+    A = list(kit().lumas(pa, (0.0, 0.0, 1.0, 1.0), 2)); B = list(kit().lumas(pb, (0.0, 0.0, 1.0, 1.0), 2))
+    if not A or len(A) != len(B): return None
+    cnt = {"tree": [0, 0], "grass": [0, 0], "other": [0, 0]}
+    for (u, v, la), (_u, _v, lb) in zip(A, B):
+        c = (min(nx - 1, int(u * nx)), min(ny - 1, int(v * ny)))
+        k = "tree" if c in trees else "grass" if c in grass else "other"
+        cnt[k][1] += 1
+        if abs(la - lb) > thr: cnt[k][0] += 1
+    return {k: (round(a / b, 4) if b else None) for k, (a, b) in cnt.items()}
+
+
+def step_wind28():
+    """the list of 2026-12-14's PR 8 (977 wind, RD/RDList28f.cpp, SourceArt/wilderness/wind28.json): the wind in the trees and tall grasses.
+    What the level holds (the play world's generator, loaded from the saved level): its swaying materials and the packs' collections it
+    drives. In a pine forest and a savannah (find_biome_point) at noon, her body and the HUD hidden, the camera turned where the most
+    swaying plants stand and held still: the swaying components within 60 m (their materials, the offset on, its disable distance, the
+    shadow rule); then in a light wind (rd.Weather fair) and in a storm (rd.Weather storm), with rd.WildWind28 1 and 0, three pairs of
+    pictures 0.5 s apart: the share of pixels that moved (luma over 6) in the cells the trees cover, the grasses' and the rest (each plant
+    projected from its foot to its top), a pair whose rest moved more than 30 % (a flash of lightning) left out, the median of the others;
+    the frame rate with the sway on, off and on again in the storm (frames3w), and with rd.WildWindShadow28 0 (the shadows redrawn every
+    frame), recorded and not judged. Whether 5.9's voxelised foliage takes the offset is answered by the trees' cells in the forest (its
+    trees voxelised, their meshes' Nanite settings read). Ok: the level's swaying materials and every listed biome's components there; at 1
+    every swaying component's offset on with the distance set (rd.WildWindDist28) and the rule rigid, at 0 every one off and Sway28 0; in
+    the storm the plants' cells moved at 1 at least twice as much as at 0 and 1 % more; in the light wind more at 1 than at 0; at 1 the
+    storm more than the light wind; the packs driven harder in the storm than in the light wind"""
+    g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); w = G["w"]
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    rn = _shared("rd_nanite")
+    try:
+        yield from wait_ready(90)
+        res["level"] = {"mats": len(g.get_editor_property("wild_wind_mats28")), "packs": [x.get_name() for x in g.get_editor_property("wild_wind_pack_mpcs28")],
+                        "pack_params": [str(x) for x in g.get_editor_property("wild_wind_pack_params28")],
+                        "mats_names": sorted(x.get_name() for x in g.get_editor_property("wild_wind_mats28") if x)[:80]}
+        g.set_town_hour(12.0)
+        for bn in ("pine forests", "savannahs"):
+            pl = {}; res["places"][bn] = pl
+            pt = find_biome_point(bn)
+            if not pt: pl["error"] = "not found"; continue
+            pl["at_m"] = [round(pt[0]), round(pt[1])]
+            w28_cvar("rd.WildWind28", 1); w28_cvar("rd.WildWindShadow28", 1)
+            yield from l28_put(pt)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            # (the way with the most swaying plants 8 to 50 m before the camera)
+            best = (-1, 0.0)
+            for yaw in range(0, 360, 30):
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6.0, yaw=float(yaw))); yield from rwait(0.3)
+                cam = G["pc"].player_camera_manager.get_camera_location()
+                n = sum(1 for b_, t_, tr in w28_plants(cam, yaw, 50.0, 20.0) if 800.0 <= math.hypot(b_.x - cam.x, b_.y - cam.y))
+                if n > best[0]: best = (n, float(yaw))
+            yaw = best[1]; pl["yaw"] = yaw; pl["plants_ahead"] = best[0]
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6.0, yaw=yaw)); yield from rwait(2.0)
+            cam = G["pc"].player_camera_manager.get_camera_location()
+            plants = w28_plants(cam, yaw)
+            trees, grass = w28_mask(plants)
+            pl["mask_cells"] = {"tree": len(trees), "grass": len(grass), "plants": len(plants), "trees": sum(1 for p_ in plants if p_[2])}
+            lines = w28_lines(60.0)
+            pl["components"] = len(lines)
+            pl["meshes"] = sorted({f"{l_['mesh']}: {','.join(l_['mats'])}" for l_ in lines})[:40]
+            # (the trees' meshes voxelised or not (5.9's voxel foliage and the offset))
+            vox = {}
+            for c in GS.get_all_actors_of_class(w, unreal.RDWildChunk):
+                for hm in c.get_components_by_class(unreal.InstancedStaticMeshComponent):
+                    sm = hm.static_mesh
+                    if sm and hm.component_has_tag("rdw_wind28") and sm.get_bounding_box().max.z >= 300.0 and sm.get_name() not in vox:
+                        try: vox[sm.get_name()] = bool(rn.is_voxel(sm))
+                        except Exception: vox[sm.get_name()] = None
+            pl["tree_meshes_voxel"] = vox
+            for wname in ("fair", "storm"):
+                w28_cvar("rd.Weather", wname); yield from rwait(5.0)
+                for sw in (1, 0):
+                    w28_cvar("rd.WildWind28", sw); yield from rwait(2.5)
+                    r = {"info": w28_info(), "lines": None, "pairs": []}
+                    ls = w28_lines(60.0)
+                    r["lines"] = {"n": len(ls), "on": sum(1 for l_ in ls if l_["on"]), "dist_cm": sorted({l_["dist_cm"] for l_ in ls}), "shadow": sorted({l_["shadow"] for l_ in ls})}
+                    for k in range(3):
+                        fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
+                        if not fs: r["pairs"].append(None); continue
+                        r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
+                        yield from rwait(0.6)
+                    good = [p_ for p_ in r["pairs"] if p_ and (p_.get("other") or 0.0) <= 0.30]
+                    r["flashes"] = sum(1 for p_ in r["pairs"] if p_) - len(good)
+                    if not good: good = [p_ for p_ in r["pairs"] if p_]          # (every pair past the limit: the rain's own share; all of them)
+                    for part in ("tree", "grass", "other"):
+                        v_ = sorted(p_[part] for p_ in good if p_.get(part) is not None)
+                        r[part] = v_[len(v_) // 2] if v_ else None
+                    pl[f"{wname}_{sw}"] = r
+                if wname == "storm":
+                    # (the frame rate here, settled: on, off, on again; then on with the shadows redrawn every frame)
+                    fr = {}
+                    for nm_, sw, sh in (("on", 1, 1), ("off", 0, 1), ("on2", 1, 1), ("on_shadow_auto", 1, 0)):
+                        w28_cvar("rd.WildWind28", sw); w28_cvar("rd.WildWindShadow28", sh); yield from rwait(3.0)
+                        fr[nm_] = yield from frames3w(4.0)
+                    w28_cvar("rd.WildWindShadow28", 1)
+                    pl["fps"] = fr
+            w28_cvar("rd.WildWind28", 1)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        # (judged)
+        conds = {"level_materials": res["level"]["mats"] > 0}
+        for bn, pl in res["places"].items():
+            b_ = bn.replace(" ", "_")
+            f1, f0, s1, s0 = pl.get("fair_1", {}), pl.get("fair_0", {}), pl.get("storm_1", {}), pl.get("storm_0", {})
+            def plant_share(r_):
+                v_ = [x for x in (r_.get("tree"), r_.get("grass")) if x is not None]
+                return max(v_) if v_ else None
+            conds[f"{b_}_components"] = pl.get("components", 0) > 0 and pl.get("mask_cells", {}).get("plants", 0) > 0
+            conds[f"{b_}_on_at_1"] = bool(s1) and s1["lines"]["n"] > 0 and s1["lines"]["on"] == s1["lines"]["n"] and s1["info"]["comps_on"] == s1["info"]["comps"] \
+                and s1["lines"]["dist_cm"] == [s1["info"]["dist_m"] * 100] and s1["lines"]["shadow"] == ["rigid"]
+            conds[f"{b_}_off_at_0"] = bool(s0) and s0["lines"]["on"] == 0 and s0["info"]["comps_on"] == 0 and abs(s0["info"]["sway28"]) < 1e-4
+            ps1, ps0, pf1, pf0 = plant_share(s1), plant_share(s0), plant_share(f1), plant_share(f0)
+            pl["plant_moving"] = {"storm_1": ps1, "storm_0": ps0, "fair_1": pf1, "fair_0": pf0}
+            conds[f"{b_}_storm_sways"] = ps1 is not None and ps0 is not None and ps1 >= 2.0 * ps0 and ps1 >= ps0 + 0.01
+            conds[f"{b_}_light_sways"] = pf1 is not None and pf0 is not None and pf1 > pf0
+            conds[f"{b_}_storm_more"] = ps1 is not None and pf1 is not None and ps1 > pf1
+            # (the packs: driven harder in the storm; none to drive is no failure)
+            def pack_vals(r_):
+                out = []
+                for x in str(r_.get("info", {}).get("packs_now", "")).split(";"):
+                    if "=" in x:
+                        try: out.append(float(x.split("=")[1].split("(")[0]))
+                        except ValueError: pass
+                return out
+            pv_s, pv_f = pack_vals(s1), pack_vals(f1)
+            pl["packs_storm_fair"] = [pv_s, pv_f]
+            if pv_s and pv_f: conds[f"{b_}_packs_driven"] = all(a > b for a, b in zip(pv_s, pv_f))
+            # (the voxel answer: the trees' cells in the storm)
+            tr1, tr0 = s1.get("tree"), s0.get("tree")
+            pl["voxel_trees_move"] = (tr1 > max(2.0 * (tr0 or 0.0), (tr0 or 0.0) + 0.01)) if (tr1 is not None and any(pl.get("tree_meshes_voxel", {}).values())) else None
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            w28_cvar("rd.WildWind28", 1); w28_cvar("rd.WildWindShadow28", 1); w28_cvar("rd.Weather", "auto")
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["gen"].set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("wind28", ok and "error" not in res, **res)
+
+
+STEPS["wind28"] = step_wind28

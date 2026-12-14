@@ -384,6 +384,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 				Hm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				if (F.bCollision) Hm->ComponentTags.Add(TEXT("rdw_col"));
 				for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) Hm->SetMaterial(Sl, F.Materials[Sl]);
+				WildWindComp28(Hm);          // (the list of 2026-12-14, PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
 				Hm->RegisterComponent();
 				C->Foliage.Add(Hm);
 			}
@@ -519,6 +520,7 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 			H->SetCastShadow(false);
 			H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
+			WildWindComp28(H);          // (the list of 2026-12-14, PR 8: RDList28f.cpp)
 			H->RegisterComponent();
 			C->NearFoliage.Add(H);
 		}

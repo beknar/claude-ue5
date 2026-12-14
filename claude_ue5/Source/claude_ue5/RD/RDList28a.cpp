@@ -177,6 +177,7 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (In.bFar28) H->ComponentTags.Add(TEXT("rdw_far28"));
 	if (bTint) H->SetNumCustomDataFloats(1);
 	for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
+	WildWindComp28(H);          // (PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
 	H->RegisterComponent();
 	(bNearSet ? C->NearFoliage : C->Foliage).Add(H);
 	return H;
