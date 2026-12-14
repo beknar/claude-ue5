@@ -280,6 +280,16 @@ Its test is `888 ground28 -Light`.
 - **The test:** a picture across each layer's edge with the switch at 0 and 1, the contrast read where the layer is;
   a field's edge pictured from above (no band of garbage crops).
 
+Written (branch `l28-ground`, on `l28-base`): `RD/RDList28d.cpp` (`rd.Ground28`, the weights, the fresh water's lattice,
+`RDWildGround28Dilate`, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
+`RDWildGroundVertex`, `FRDWSample::Jungle28`, the jobs stamped in `AskWildChunk`, `WildPutHer` and `AskWildRegrid16`, `887 materials`'
+ground (the three layers, the rows' soil share), `888 ground28`. The encoding chosen: the tangent is not free (the ground's normal is
+the packs' normal maps, in tangent space) and a second section doubles the ground's draws, so each layer is the negative side of a
+channel an old layer holds (litter `UV1.u` under the rock's, wet `UV1.v` under the snow's, tilled `UV2.v` under the mud's), as the
+cobbles are `UV3.v`'s; a new layer gives way to its old one at 0.3, so a crossing passes through 0 and every weight interpolates
+cleanly. The textures: Hive Sherwood's `T_ForestFloor`, Wildlands' `T_Soil`, PureNature Asian Valley's `T_MudWet`, chosen by name,
+not yet by pictures. Not yet built or run; the Done line waits for the test.
+
 ### PR 7: decals in the wilds (C++ `RDList28e.cpp`; `977 decals`)
 
 Its test is `888 decals28 -Light`.

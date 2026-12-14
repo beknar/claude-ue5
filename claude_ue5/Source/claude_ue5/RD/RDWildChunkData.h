@@ -94,6 +94,12 @@ struct FRDWChunkData
 	 *  those thinned by a least distance, world samples taken beyond the chunk's own, and its time (ms) */
 	int32 Neigh28Cands = 0, Neigh28Margin = 0, Neigh28Thinned = 0, Neigh28Samples = 0;
 	double Neigh28Ms = 0.0;
+	/** (PR 6, RDList28d.cpp) rd.Ground28 as the job was asked (StampWildGround28, on the game thread): 0 (a job nobody stamped too: the
+	 *  probe's) the ground's vertices as before the list; 1 the new layers and the field rows' crop carried to a field's edge. The world
+	 *  samples the layers took beyond the chunk's own (the fresh water's lattice in its margin) and their time (ms) */
+	int32 Ground28 = 0;
+	int32 Ground28Samples = 0;
+	double Ground28Ms = 0.0;
 };
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
@@ -129,6 +135,16 @@ struct FRDWStream
 };
 
 void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D);
+/** (PR 6, RDList28d.cpp) rd.Ground28 (1 by default; 0: the ground's new layers at 0 and the field rows as before) */
+int32 RDWildGround28Switch();
+/** (PR 6) the new layers at a point from the world's functions: its sample, the distance to the nearest fresh water (m: a lake, a river,
+ *  a pond, a marsh pool; FreshM capped at the search's reach) */
+FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, float FreshM);
+/** (PR 6) every vertex's layers of a chunk's 2 m grid (Nv x Nv, its samples S with their border of one), on its worker */
+void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDWSample>& S, TArray<FRDWGroundLayers28>& Out);
+/** (PR 6) the drawn grid's (M x M) field rows' way and crop (UV0) given to each vertex outside a field (UV3's V 0) from its heaviest
+ *  field neighbour across a triangle's edge: a triangle at a field's edge no longer interpolates the crop toward 0 */
+void RDWildGround28Dilate(TArray<FVector2D>& U0, const TArray<FVector2D>& U3, int32 M);
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out);

@@ -951,7 +951,7 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 	int32 Bi[4]; float W[4]; FVector2D Si[4];
 	const int32 N = Blend(X, Y, Bi, W, Si);
 	float H = 0.f, Rocky = 0.f;
-	FLinearColor Col(0, 0, 0, 0); float Rock = 0.f, Snow = 0.f, Sand = 0.f, Mud = 0.f, Canopy = 0.f, Lava = 0.f, Farm = 0.f, Marsh = 0.f;
+	FLinearColor Col(0, 0, 0, 0); float Rock = 0.f, Snow = 0.f, Sand = 0.f, Mud = 0.f, Canopy = 0.f, Lava = 0.f, Farm = 0.f, Marsh = 0.f, Jungle = 0.f;
 	const float Nc = FMath::Clamp(0.5f + 0.38f * Fbm(X, Y, 1.0 / 380.0, bDetail ? 3 : 2, Seed + 81u) + 0.35f * Fbm(X, Y, 1.0 / 3200.0, 3, Seed + 86u), 0.f, 1.f);
 	const float Macro = 0.86f + 0.28f * (0.5f + 0.5f * Fbm(X, Y, 1.0 / 9000.0, 3, Seed + 87u));
 	FLinearColor RockCol(0, 0, 0, 0);
@@ -971,6 +971,7 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 		Rock += B.Layers.X * Wq; Snow += FMath::Max(B.Snow, (float)B.Layers.Y) * Wq; Sand += B.Layers.Z * Wq; Mud += B.Layers.W * Wq;
 		Canopy += B.Canopy * Wq;
 		if (B.Name == TEXT("farms")) Farm += Wq;
+		if (Bi[Q] == JunglesBiome28) Jungle += Wq;          // (the list of 2026-12-14's PR 6: the ground's moss)
 		if (B.Shape == ERDWShape::Volcano)
 		{
 			// lava down the cone's gullies near its top; dark basalt below
@@ -1005,6 +1006,7 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 		RockCol = FMath::Lerp(RockCol, Band, FMath::Clamp(Strata, 0.f, 1.f) * 0.85f);
 	}
 	O.Biome = N > 0 ? Bi[0] : 0; O.Biome2 = N > 1 ? Bi[1] : O.Biome; O.W1 = N > 0 ? W[0] : 1.f;
+	O.Jungle28 = FMath::Clamp(Jungle, 0.f, 1.f);
 	// the coast (as LandHeight)
 	const float C = Continent(X, Y);
 	if (C >= 0.f) { const float Kc = FMath::Lerp(0.05f, 0.007f, FMath::Clamp(Rocky, 0.f, 1.f)); H = 1.f + (H - 1.f) * RDWSmooth(0.f, Kc, C); }
@@ -1507,6 +1509,7 @@ void FRDWildWorld::Init(uint32 InSeed, const TArray<FRDWildBiome>& InBiomes)
 	for (int32 I = 0; I < Biomes.Num(); ++I) BiomeIndex.Add(Biomes[I].Name, I);
 	if (Biomes.Num() == 0) { FRDWildBiome B; B.Name = TEXT("grasslands"); Biomes.Add(B); BiomeIndex.Add(B.Name, 0); }
 	{ const int32* Fi = BiomeIndex.Find(TEXT("farms")); FarmsBiome = Fi ? *Fi : -1; }
+	{ const int32* Ji = BiomeIndex.Find(TEXT("jungles")); JunglesBiome28 = Ji ? *Ji : -1; }
 	// (the farms' crops' weights as running sums, for each field's draw; the ground's rows hold at most RDWMaxCrops crops)
 	CropCum.Reset();
 	if (Biomes.IsValidIndex(FarmsBiome))
