@@ -586,5 +586,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A rule between plants is a rule between the mesh's entries**: the least distance thinned each biome's entry alone, and where two
   biomes blend both laid the flower 2.8 m apart under a 4 m rule. A rule that compares plants with each other gathers the mesh's
   entries of every biome (by `Field`), whatever the chunk holds.
-- **A test of a margin needs plants at the margin**: none of 262 ferns near a tree stood near another chunk's (each mesh fills whole
-  cells from a chunk's -X / -Y corner). Count what a check has to judge, and say NOT JUDGED with too few.
+- **A scatter of whole cells from a corner leaves the far sides bare**: `floor(chunk / spacing)` cells from a chunk's -X / -Y corner
+  left up to a spacing on its +X / +Y sides empty of that entry (the forests' pines, 12.65 m every 250 m). It hid as a test's
+  "too few near another chunk"; read each entry's spacing against the chunk (`RDWildCells28` stretches it with the rules on).
+- **A test of agreement between chunks must be able to fail**: two orders of making gave the same instances even with the margin's
+  code taken out (each chunk is a function of the world). Judge the margin by pairs across an edge, measured.

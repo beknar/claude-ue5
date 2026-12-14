@@ -1,5 +1,5 @@
 {
- "tag": "b28f",
+ "tag": "b28i",
  "plan": [
   "layers28b"
  ],
@@ -22,19 +22,19 @@
        "amount": 0.8,
        "sign": 1,
        "rise_scale": 0.6,
-       "depth_m": 0.1704
+       "depth_m": 0.1737
       }
      },
      "rules_set": 7,
-     "n_a": 728,
-     "n_b": 512,
+     "n_a": 844,
+     "n_b": 591,
      "b_not_in_a": 0,
-     "depth_m": 0.1704,
-     "kept_hollow": 0.9433,
-     "n_hollow": 335,
-     "kept_rise": 0.2366,
-     "n_rise": 131,
-     "scale_rise_median": 0.7345,
+     "depth_m": 0.1737,
+     "kept_hollow": 0.934,
+     "n_hollow": 379,
+     "kept_rise": 0.2606,
+     "n_rise": 142,
+     "scale_rise_median": 0.6798,
      "scale_hollow_median": 1.0
     },
     "water": {
@@ -53,14 +53,14 @@
       }
      },
      "rules_set": 7,
-     "n_a": 168,
-     "n_b": 85,
+     "n_a": 178,
+     "n_b": 92,
      "b_not_in_a": 0,
      "wet_points": 2136,
      "kept_near": 1.0,
-     "n_near": 44,
-     "kept_far": 0.1558,
-     "n_far": 77
+     "n_near": 56,
+     "kept_far": 0.1711,
+     "n_far": 76
     },
     "trees": {
      "place": "pine forests",
@@ -78,17 +78,16 @@
       }
      },
      "rules_set": 7,
-     "n_a": 498,
-     "n_b": 312,
+     "n_a": 521,
+     "n_b": 355,
      "b_not_in_a": 0,
-     "trees_read": 511,
+     "trees_read": 564,
      "kept_near_own": 1.0,
-     "n_near_own": 262,
-     "kept_near_other": null,
-     "n_near_other": 0,
-     "kept_far": 0.1538,
-     "n_far": 195,
-     "other_chunk": "NOT JUDGED: too few near another chunk's tree"
+     "n_near_own": 287,
+     "kept_near_other": 1.0,
+     "n_near_other": 4,
+     "kept_far": 0.2158,
+     "n_far": 190
     },
     "paths": {
      "place": "grasslands",
@@ -104,15 +103,15 @@
       }
      },
      "rules_set": 7,
-     "n_a": 407,
-     "n_b": 338,
+     "n_a": 393,
+     "n_b": 320,
      "b_not_in_a": 0,
      "bed_points": 308,
-     "a_within": 17,
+     "a_within": 22,
      "b_within": 0,
      "b_nearest_m": 3.93,
-     "kept_soft": 0.2,
-     "n_soft": 15
+     "kept_soft": 0.1667,
+     "n_soft": 12
     },
     "least": {
      "place": "meadows",
@@ -126,11 +125,11 @@
      },
      "rules_set": 2,
      "n_a": 333,
-     "n_b": 226,
+     "n_b": 223,
      "b_not_in_a": 0,
-     "a_close": 135,
-     "a_across": 8,
-     "a_nearest": 0.42716975548298347,
+     "a_close": 139,
+     "a_across": 9,
+     "a_nearest": 0.6988919802095485,
      "b_close": 0,
      "b_across": 0,
      "b_nearest": 6.02165508809656,
@@ -158,37 +157,51 @@
       }
      },
      "rules_set": 7,
-     "n_a": 457,
-     "n_b": 126,
+     "n_a": 472,
+     "n_b": 140,
      "b_not_in_a": 0,
-     "kept_in": 0.9811,
-     "n_in": 53,
-     "kept_out": 0.1601,
-     "n_out": 381,
-     "kept_by_field": 0.6667,
-     "n_by_field": 42,
-     "kept_off_field": 0.2582,
-     "n_off_field": 244
+     "kept_in": 1.0,
+     "n_in": 47,
+     "kept_out": 0.1878,
+     "n_out": 394,
+     "kept_by_field": 0.717,
+     "n_by_field": 53,
+     "kept_off_field": 0.276,
+     "n_off_field": 250
     }
    },
    "info_level": "1|1|22|260|13;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve;meadows|SM_flower_01|noise,curve;meadows|SM_flower_02|noise,curve;meadows|SM_flower_03|noise,curve;meadows|SM_flower_04|noise,curve;meadows|SM_GorseBushFlowerSmall_01|slope,trees,least;farms|SM_Grass_2|edge;savannahs|SM_DryGrassMid_v1|noise,slope,scale;savannahs|SM_Grass_Dry_Tall_01a|noise,far,trees;savannahs|SM_GorseBushSmall_01|cull;savannahs|SM_DryGrassLarge_v1|scale,far;plains|SM_Grass_2|noise,scale,paths;plains|SM_FieldGrass_01a|noise;pine forests|SM_Pine_Big_1_|scale;pine forests|SM_Bush_Pine|least;pine forests|SM_EagleFern_01|noise,slope,scale;pine forests|SM_MossClump_01|slope;pine forests|SM_EagleFern_01|noise,slope,scale;wetlands|SM_Grass_2|water",
+   "cells": {
+    "1": {
+     "n": 167,
+     "near_sides": 16,
+     "far_sides": 17,
+     "far_per_near": 1.062
+    },
+    "0": {
+     "n": 135,
+     "near_sides": 16,
+     "far_sides": 0,
+     "far_per_near": 0.0
+    }
+   },
    "order_rules": 22,
    "order_n": [
-    1156,
-    1156
+    1290,
+    1290
    ],
    "order_same": true,
    "build_cleared": {
     "streamed": 24,
-    "frame_build_ms_max": 39.1,
-    "chunk_ms_max": 39.1,
-    "compute_ms": 77.3
+    "frame_build_ms_max": 42.0,
+    "chunk_ms_max": 41.9,
+    "compute_ms": 73.7
    },
    "build_level": {
     "streamed": 24,
-    "frame_build_ms_max": 31.6,
-    "chunk_ms_max": 31.6,
-    "compute_ms": 104.4
+    "frame_build_ms_max": 36.0,
+    "chunk_ms_max": 36.0,
+    "compute_ms": 108.8
    },
    "failed": []
   }

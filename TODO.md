@@ -16,7 +16,7 @@ Built and compiled, but no test has run it yet:
 
 ## The list of 2026-12-14 ([docs/improvements28.txt](docs/improvements28.txt), its plan [docs/improvements28_plan.md](docs/improvements28_plan.md))
 
-- **A strip along a chunk's +X / +Y edges may be bare of a mesh** (seen by PR 3's `888 layers28b`, b28e: in a pine forest 262 ferns stood within 6 m of their own chunk's trees and none within 6 m of another chunk's). Each foliage entry fills `floor(chunk / spacing)` whole cells from the chunk's -X / -Y corner (`RDWildComputeChunk`, `FRDWScatter28::Gather`), so up to one spacing on the far sides holds none. Not measured: how wide it is for each entry, and whether it shows from her height. The trees rule's margin (another chunk's trees) is judged by the order test there, not by plants near another chunk's tree.
+- **Whole cells change the wilds' plants with `rd.WildLayers28` on** (PR 3, `RDWildCells28`): an entry's spacing is stretched so its cells fill the chunk, so its count moves by its rounding (the forests' Big_3 and Medium pines +24 % round the test's corner, the bare lanes on the far sides filled). Not judged from her height: whether the change in density reads in any biome.
 - **The switch at 0 against `main`'s plants**: `888 layers28` compares the switch at 0 with itself at the start and end; nothing compares it with a build of `main` (PR #263's review read the path as identical). `RDWildProbe -Layers28`'s `digestA` from both builds would.
 
 ## Dynamic resolution near the squares (the user's of 2026-12-13, its plan [docs/square_dynres_plan.md](docs/square_dynres_plan.md), the report [docs/square_dynres.md](docs/square_dynres.md))

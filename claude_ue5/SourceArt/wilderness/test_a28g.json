@@ -1,5 +1,5 @@
 {
- "tag": "a28f",
+ "tag": "a28g",
  "plan": [
   "layers28"
  ],
@@ -49,39 +49,39 @@
       }
      },
      "rules_set": 7,
-     "n_a": 1201,
-     "n_b": 538,
+     "n_a": 1249,
+     "n_b": 537,
      "b_not_in_a": 0,
-     "a_not_in_b": 663,
-     "noise_asked": 1201,
-     "a_noise_zero_share": 0.399,
-     "a_noise_one_share": 0.311,
+     "a_not_in_b": 712,
+     "noise_asked": 1249,
+     "a_noise_zero_share": 0.408,
+     "a_noise_one_share": 0.294,
      "b_at_zero": 0,
      "b_kept_of_one": 1.0,
-     "b_expected": 541.2,
-     "b_sigma": 7.7
+     "b_expected": 548.2,
+     "b_sigma": 7.8
     },
     "height": {
      "place": "meadows",
      "mesh": "SM_Grass_2",
      "rule": {
       "height": {
-       "min_m": 33.978,
-       "max_m": 133.978,
+       "min_m": 33.898,
+       "max_m": 133.898,
        "soft_m": 0,
        "prefer": 1
       }
      },
      "rules_set": 7,
-     "n_a": 1201,
-     "n_b": 600,
+     "n_a": 1249,
+     "n_b": 623,
      "b_not_in_a": 0,
-     "a_not_in_b": 601,
-     "median_h": 133.98,
-     "b_measured": 600,
+     "a_not_in_b": 626,
+     "median_h": 133.9,
+     "b_measured": 623,
      "b_over_share": 0.0,
-     "a_over_share": 0.4629,
-     "b_per_a_under": 0.998
+     "a_over_share": 0.4675,
+     "b_per_a_under": 1.0
     },
     "color": {
      "place": "meadows",
@@ -93,19 +93,19 @@
       }
      },
      "rules_set": 7,
-     "n_a": 1201,
-     "n_b": 1201,
+     "n_a": 1249,
+     "n_b": 1249,
      "b_not_in_a": 0,
      "a_not_in_b": 0,
-     "b_tinted": 1201,
+     "b_tinted": 1249,
      "a_tinted": 0,
      "tint_min": -0.3,
      "tint_max": 0.3,
-     "tint_p10": -0.189,
-     "tint_p90": 0.157,
-     "tint_near_diff": 0.016928059071729958,
-     "tint_random_diff": 0.15232345000000003,
-     "pairs": 474,
+     "tint_p10": -0.1888,
+     "tint_p90": 0.155,
+     "tint_near_diff": 0.017255747126436773,
+     "tint_random_diff": 0.14998829999999996,
+     "pairs": 522,
      "amount": 0.3
     },
     "slope": {
@@ -113,21 +113,21 @@
      "mesh": "SM_EagleFern_01",
      "rule": {
       "slope": {
-       "min_deg": -83.391,
-       "max_deg": 6.609,
+       "min_deg": -82.89,
+       "max_deg": 7.11,
        "soft_deg": 0,
        "prefer": 1
       }
      },
      "rules_set": 7,
-     "n_a": 121,
-     "n_b": 65,
+     "n_a": 110,
+     "n_b": 54,
      "b_not_in_a": 0,
      "a_not_in_b": 56,
-     "median_slope": 6.61,
-     "b_measured": 62,
+     "median_slope": 7.11,
+     "b_measured": 51,
      "b_over_share": 0.0,
-     "a_over_share": 0.1966
+     "a_over_share": 0.2115
     },
     "scale": {
      "place": "savannahs",
@@ -140,17 +140,17 @@
       }
      },
      "rules_set": 1,
-     "n_a": 519,
-     "n_b": 519,
+     "n_a": 523,
+     "n_b": 523,
      "b_not_in_a": 0,
      "a_not_in_b": 0,
-     "ratio_min": 0.5,
+     "ratio_min": 0.4999,
      "ratio_max": 1.5,
-     "ratio_p10": 0.6752,
-     "ratio_p90": 1.2907,
-     "ratio_near_diff": 0.03709641805500038,
-     "ratio_random_diff": 0.26232296938408806,
-     "pairs": 51,
+     "ratio_p10": 0.653,
+     "ratio_p90": 1.2803,
+     "ratio_near_diff": 0.036490356950070274,
+     "ratio_random_diff": 0.2718858266215806,
+     "pairs": 44,
      "ratio_off_rule": 0,
      "ratio_checked": 400
     },
@@ -161,8 +161,8 @@
       "cull_m": 12
      },
      "rules_set": 1,
-     "n_a": 519,
-     "n_b": 519,
+     "n_a": 523,
+     "n_b": 523,
      "b_not_in_a": 0,
      "a_not_in_b": 0,
      "b_culls": [
@@ -182,11 +182,11 @@
       }
      },
      "rules_set": 1,
-     "n_a": 519,
-     "n_b": 519,
+     "n_a": 523,
+     "n_b": 523,
      "b_not_in_a": 0,
      "a_not_in_b": 0,
-     "far_share": 0.4277,
+     "far_share": 0.4054,
      "far_culls": [
       3000
      ],
@@ -202,33 +202,33 @@
    "info_restored": "0|14|22|260|13;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve;meadows|SM_flower_01|noise,curve;meadows|SM_flower_02|noise,curve;meadows|SM_flower_03|noise,curve;meadows|SM_flower_04|noise,curv",
    "build_0": {
     "streamed": 24,
-    "step_ms_max": 22.4,
-    "frame_build_ms_max": 26.1,
-    "chunk_ms_max": 25.2,
+    "step_ms_max": 23.5,
+    "frame_build_ms_max": 27.2,
+    "chunk_ms_max": 26.2,
     "parts": {
-     "ground": 1.3,
-     "collision": 1.5,
+     "ground": 1.6,
+     "collision": 1.6,
      "water": 0.0,
      "wade": 0.0,
      "plants": 0.1,
-     "places": 22.4
+     "places": 23.5
     },
-    "compute_ms": 105.4
+    "compute_ms": 106.2
    },
    "build_1": {
     "streamed": 24,
-    "step_ms_max": 20.5,
-    "frame_build_ms_max": 24.0,
-    "chunk_ms_max": 22.9,
+    "step_ms_max": 22.6,
+    "frame_build_ms_max": 26.3,
+    "chunk_ms_max": 25.2,
     "parts": {
-     "ground": 1.2,
-     "collision": 1.5,
+     "ground": 1.5,
+     "collision": 1.7,
      "water": 0.0,
      "wade": 0.0,
-     "plants": 0.3,
-     "places": 20.5
+     "plants": 0.7,
+     "places": 22.6
     },
-    "compute_ms": 105.6
+    "compute_ms": 134.0
    },
    "failed": []
   }
