@@ -36,6 +36,17 @@ struct FRDWLayers28
 /** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift */
 struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f; };
 FRDWLayer28Eval RDWildLayer28Eval(const FRDWildLayer28& L, uint32 Salt, double Xm, double Ym, float Hm, float SlopeDeg);
+
+/** a foliage entry's cells in a chunk of Cm metres: their spacing Sp (m) and Ng a side. bWhole (rd.WildLayers28 on, as the job was
+ *  asked): the spacing stretched so whole cells fill the chunk; off, as before: from the chunk's -X / -Y corner, up to one spacing on its
+ *  far sides held none (lanes 10 to 13 m wide without the forests' pines every 250 m, found by PR #264's tests) */
+inline void RDWildCells28(double Cm, float Density, bool bWhole, double& Sp, int32& Ng)
+{
+	Sp = 100.0 / FMath::Sqrt(Density);
+	if (!bWhole) { Ng = FMath::Max(1, FMath::FloorToInt(Cm / Sp)); return; }
+	Ng = FMath::Max(1, FMath::RoundToInt(Cm / Sp));
+	Sp = Cm / Ng;
+}
 /** the table from a biome list (game thread: it reads the meshes' paths) */
 TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0);
 /** rd.WildLayers28 (1 by default; 0: the rules ignored and the scatter's hash the entry's index, the wilds as before the list) */

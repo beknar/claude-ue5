@@ -52,7 +52,8 @@ void ARDDungeonGenerator::DropWildChunksNear(const FVector2D& AtM, double HalfM)
 	for (auto It = WildChunks.CreateIterator(); It; ++It)
 	{
 		const double X0 = It->Key.X * Cm, Y0 = It->Key.Y * Cm;
-		if (X0 > AtM.X + HalfM + 5.0 || X0 + Cm < AtM.X - HalfM - 5.0 || Y0 > AtM.Y + HalfM + 5.0 || Y0 + Cm < AtM.Y - HalfM - 5.0) continue;
+		// (6 m: the hole's own band (RDWildComputeChunk); at 5 a chunk whose edge stood in the last metre kept its plants beside a remade one)
+		if (X0 > AtM.X + HalfM + 6.0 || X0 + Cm < AtM.X - HalfM - 6.0 || Y0 > AtM.Y + HalfM + 6.0 || Y0 + Cm < AtM.Y - HalfM - 6.0) continue;
 		if (It->Value) It->Value->Destroy();
 		WildKept.Remove(It->Key); It.RemoveCurrent(); ++WildDropped;
 	}

@@ -95,7 +95,8 @@ struct FRDWildLayer28
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUsePaths = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PathDistM = 4.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PathSoftM = 4.f;
-	/** least distance between the entry's plants (m, 30 at most; 0 none): of two within it the one of the higher hash stays */
+	/** least distance between the mesh's plants (m, 16 at most; 0 none): of two within it (the larger of their entries' distances, every
+	 *  biome's entry of the mesh together) the one of the higher hash stays */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LeastM = 0.f;
 	/** edges of fields (the sample's Field, which falls off at a field's edge) or of the biome's patch (bEdgeBiome: its blend weight):
 	 *  EdgeNear kept in the band [EdgeLo, EdgeHi] (eased over EdgeSoft), EdgeFar outside it */

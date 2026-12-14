@@ -190,6 +190,8 @@ neighbours (a tint's difference 0.017 within 1.5 m against 0.152 at random); the
 faults found on the way: the test ruled the mesh in the place's biome only, and a third of the grass read there was a
 neighbouring biome's (a28a); and the rule's fields were salted by the biome, so a mesh's patches broke at every border (a28b):
 they are salted by the mesh alone now (`FEntry::Field`), the scatter's draws still by the biome.
+Not measured: that the switch at 0 lays exactly `main`'s plants (the step compares the switch at 0 with itself at the start
+and end; PR #263's review read the path as identical). The rules' own cost is asserted on the plants' step and the job.
 
 Its tests are `888 layers28 -Light` and the offline `RDWildProbe -Layers28` (each rule's statistics over a 2 km square
 per biome, against the ground's own slope and height from `-Heights`, not the rule's own numbers).
@@ -214,7 +216,9 @@ per biome, against the ground's own slope and height from `-Heights`, not the ru
 
 Its tests are `888 layers28b -Light` and `RDWildProbe -Layers28`.
 
-Written (branch `l28-neigh`, on `l28-scatter`): `FRDWScatter28` and `RDWildCurve28`, `RDWildPathDist28`, `RDWildTrailDist28` (PR 5's hook) in `RD/RDList28a.cpp`'s second part, the rules' fields after PR 2's on `FRDWildLayer28`, an entry with one decided over a margin in `RDWildComputeChunk`, `layers28.json`'s rules and `tests_b`, `wild_layers28.py`'s groups, `888 layers28b`, the probe's `neigh|` and `order|` lines. Not yet built or run; the Done line waits for the test.
+Written (branch `l28-neigh`, on `l28-scatter`): `FRDWScatter28` and `RDWildCurve28`, `RDWildPathDist28`, `RDWildTrailDist28` (PR 5's hook) in `RD/RDList28a.cpp`'s second part, the rules' fields after PR 2's on `FRDWildLayer28`, an entry with one decided over a margin in `RDWildComputeChunk`, `layers28.json`'s rules and `tests_b`, `wild_layers28.py`'s groups, `888 layers28b`, the probe's `neigh|` and `order|` lines.
+
+Done (2026-12-14, `test_b28i.json`; `888 layers28` still passes, `test_a28g.json`): each rule tested alone on its mesh in every biome. Hollows kept 93 % and rises 26 % (their median scale 0.68); within 5.5 m of water 100 % kept, past 10.5 m 17 %; within 5.7 m of a tree 100 % (another chunk's trees too: 4 of 4), past 6.3 m 22 %; no grass within 1.7 m of a road's bed (22 before); no two flowers nearer than 6 m, none across a chunk's edge (9 pairs before); a field's edge band kept 100 %, outside it 19 %. The rules' making: the frame's 36 against 42 ms cleared (the places' step), the worker's 109 against 74 ms. Found and fixed: the least distance thinned each biome's entry alone (two biomes' flowers 2.8 m apart under a 4 m rule, b28c): the mesh's entries of every biome are thinned together, a pair at the larger of its two distances; the trees a chunk counted were its own biomes' and a 16 m sampling of its margin's, another set for each chunk (PR #264's review): every biome's now; **whole cells**: each foliage entry filled `floor(chunk / spacing)` cells from a chunk's -X / -Y corner, so the far sides held none of it (12.65 m for the forests' Big_3 and Medium pines, 17.6 m for two bushes, 37.9 m for the fallen pines: lanes every 250 m); with `rd.WildLayers28` on the spacing is stretched so whole cells fill the chunk (`RDWildCells28`: the two pines within 10 m of a chunk's far sides 17 against 16 at its near sides, 0 against 16 with the switch at 0; an entry's count changes by its rounding, these pines 167 against 135). The order test only shows each chunk is a function of the world (it cannot fail by a margin): the margin is judged by the least distance across edges and the trees near another chunk's. The probe's offline lines were not run.
 
 - **The rules:**
   - **hollows and rises:** the ground's curvature from `BareHeight` at offsets (the town hole's sink left out), so
@@ -234,6 +238,8 @@ Written (branch `l28-neigh`, on `l28-scatter`): `FRDWScatter28` and `RDWildCurve
 ### PR 4: the world's one change (C++ `RDList28b.cpp`, `RDWildWorld.cpp`, `RDSave.cpp`; `887 data`, `biomes.json`)
 
 Its tests are `888 world28,world,towns,map,travel -Light` and `RDWildProbe` with `wild_seams.py`.
+
+Done (2026-12-14, `test_w28a.json`; the probe's `biomes28.txt` against `-NoWorld28`): `888 world28,world,towns,map,travel` pass; `888 layers28,layers28b` pass on the new world. The jungles: 2 cells (0.6 % of the land's 316 round the probe), 25.7 km from Brokenspire at the nearest, none next to its cell; `rd.GoToBiome jungles` stood her there, the ground whole (largest 2 m step 0.44 m, no seam). The meadows' slopes p50 4.8 to 3.5 degrees, p90 10.8 to 8.3 (over 25 degrees 0.24 % before and after: their steepest are other biomes' edges); the savannahs' p50 5.4 to 3.1, p90 9.7 to 5.8, steepest 32 to 18, and drainage lines deeper than 0.3 m on 11.8 % of them (none before; the deepest 1.6 m). Seams in a 24 km square round the jungle: 6849 against 6848 before (`wild_seams.py`: the cliffs that were there). A save of version 6 loads at Brokenspire with her gold and things, told why; version 7 loads where it was saved. Stages run: `887 data,level`, `916 houses`, `912`, `920 meadows,events`, `924 ruins,lairs,sites`, `926 fauna,scenery`, `936`, `938 data`, `943 data`, `951 tents`, `927 collide fix`, `977 layers`, `945 items`. Not `890 fauna`: it writes the wild animals anew (the herds, the Tripo hare) and `887 data` already gives the jungles theirs; run after it, `926 fauna`, `915 level`, `933 level` and `929 animals` put them back.
 
 - **The jungle's regions:** `jungles` appended to `biomes.json` (with its relief, rolling with ponds and streams,
   colours and climate, hot as `climate15`'s hot regions), taking the hottest and wettest of the warm cells
