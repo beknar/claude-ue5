@@ -225,6 +225,8 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 		SetWildNear(C, FMath::Sqrt(Ex * Ex + Ey * Ey) < WildNearM);
 	}
 	TickWildLod16(FVector2D(Xm, Ym));          // (the list of 2026-11-22: each chunk's step and collision by its distance)
+	TickWildTrails28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 5: the trails' ribbons on the chunks near her)
+	TickWildDecals28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 7: the decals on the ground round her (RDList28e.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
 	if (WildLookTimer <= 0.f)
@@ -274,6 +276,7 @@ void ARDDungeonGenerator::AskWildChunk(FIntPoint C)
 	}
 	WildTownHole(*D);
 	StampWildJob28(*D);          // (the list of 2026-12-14: rd.WildLayers28 and the rules' table, read once for the job)
+	StampWildGround28(*D);       // (PR 6: rd.Ground28, the ground's new layers)
 	WildInFlight.Add(C);
 	TSharedPtr<FRDWildWorld, ESPMode::ThreadSafe> W = Wild;
 	TSharedPtr<FRDWStream, ESPMode::ThreadSafe> St = WildStream;
@@ -382,6 +385,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 				Hm->SetCullDistances(FMath::RoundToInt(F.CullDistance * 0.85f), FMath::RoundToInt(F.CullDistance));
 				Hm->SetCastShadow(F.Kind != TEXT("grass") && F.Kind != TEXT("flower") && F.Kind != TEXT("reed"));
 				Hm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Hm->bReceivesDecals = false;          // (the list of 2026-12-14, PR 7 (RDList28e.cpp): only the ground takes the wilds' decals)
 				if (F.bCollision) Hm->ComponentTags.Add(TEXT("rdw_col"));
 				for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) Hm->SetMaterial(Sl, F.Materials[Sl]);
 				WildWindComp28(Hm);          // (the list of 2026-12-14, PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
@@ -519,6 +523,7 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 			H->SetCullDistances(FMath::RoundToInt(F.CullDistance * 0.8f), FMath::RoundToInt(F.CullDistance));
 			H->SetCastShadow(false);
 			H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			H->bReceivesDecals = false;          // (the list of 2026-12-14, PR 7 (RDList28e.cpp): only the ground takes the wilds' decals)
 			for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
 			WildWindComp28(H);          // (the list of 2026-12-14, PR 8: RDList28f.cpp)
 			H->RegisterComponent();
@@ -759,6 +764,7 @@ bool ARDDungeonGenerator::WildPutHer(float Xm, float Ym)
 			D->Coord = C; D->ChunkM = WildChunkM; D->StepM = WildStepM; D->bSyncCollision = true; D->bPutOn = true; D->Ticket = ++WildTicket;
 			WildTownHole(*D);
 			StampWildJob28(*D);
+			StampWildGround28(*D);
 			RDWildComputeChunk(*Wild, *D);
 			BuildWildChunk(D);
 		}

@@ -182,7 +182,14 @@ Common rules for every PR:
 
 ### PR 2: the scatter's local rules (C++ `RDList28a.cpp`, `RDWildChunk.cpp`, `RDWild.h`; `887 data`)
 
-Written (branch `l28-scatter`): `RD/RDList28a.cpp`, `FRDWildLayer28` on `FRDWildFoliage`, `layers28.json`, `wild_layers28.py` (called by `887 data`), `977 layers`, `888 layers28`, `RDWildProbe -Layers28` (its heights and slopes from the world's own `Height`, not the `-Heights` grid). Not yet built or run; the Done line waits for the test.
+Written (branch `l28-scatter`): `RD/RDList28a.cpp`, `FRDWildLayer28` on `FRDWildFoliage`, `layers28.json`, `wild_layers28.py` (called by `887 data`), `977 layers`, `888 layers28`, `RDWildProbe -Layers28` (its heights and slopes from the world's own `Height`, not the `-Heights` grid).
+
+Done (2026-12-14, `test_a28c.json`): every check passes. The noise of a rule kept 0 plants where it read 0 and all where it read 1
+(541 expected, 538 laid); the height and slope bands left nothing over their tops; the scale and colour are coherent between
+neighbours (a tint's difference 0.017 within 1.5 m against 0.152 at random); the cull and far form took their distances. Two
+faults found on the way: the test ruled the mesh in the place's biome only, and a third of the grass read there was a
+neighbouring biome's (a28a); and the rule's fields were salted by the biome, so a mesh's patches broke at every border (a28b):
+they are salted by the mesh alone now (`FEntry::Field`), the scatter's draws still by the biome.
 
 Its tests are `888 layers28 -Light` and the offline `RDWildProbe -Layers28` (each rule's statistics over a 2 km square
 per biome, against the ground's own slope and height from `-Heights`, not the rule's own numbers).
@@ -248,6 +255,8 @@ Its tests are `888 world28,world,towns,map,travel -Light` and `RDWildProbe` with
 
 Its tests are `888 trails28 -Light` and `RDWildProbe -Trails28`.
 
+Written (branch `l28-trails`, on `l28-base`): `RD/RDList28c.cpp` (the trails per great field and per 4 km cell behind locks, `FRDWildWorld::TrailsIn28`, `RDWildTrailDist28` and `RDWildTrailSegs28` for the scatter's path rule, the ribbons and their pool, the test hooks, `RDWildTrails28Probe`), `rd.Trails28` stamped on each chunk job (`FRDWChunkData::Trails28`), the clearings for the woody entries in `FRDWScatter28`'s path rule, `layers28.json`'s trail rules, `977 trails` (`M_RD_WildTrail28`, `WildTrailMaterial28`), `888 trails28`, `RDWildProbe -Trails28`. The clearings stand where three or more forest paths meet (a node where two meet is a bend of one path). Not yet built or run; the Done line waits for the test.
+
 - **Trails** as world functions made per 4 km cell when first asked and cached (as `PlacesIn`), never all at Init:
   - footpaths between each farmstead and its fields, and between the fields' gates;
   - animal trails in grasslands, meadows, savannahs and jungles, meandering between water and cover;
@@ -280,6 +289,16 @@ Its test is `888 ground28 -Light`.
 - **The test:** a picture across each layer's edge with the switch at 0 and 1, the contrast read where the layer is;
   a field's edge pictured from above (no band of garbage crops).
 
+Written (branch `l28-ground`, on `l28-base`): `RD/RDList28d.cpp` (`rd.Ground28`, the weights, the fresh water's lattice,
+`RDWildGround28Dilate`, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
+`RDWildGroundVertex`, `FRDWSample::Jungle28`, the jobs stamped in `AskWildChunk`, `WildPutHer` and `AskWildRegrid16`, `887 materials`'
+ground (the three layers, the rows' soil share), `888 ground28`. The encoding chosen: the tangent is not free (the ground's normal is
+the packs' normal maps, in tangent space) and a second section doubles the ground's draws, so each layer is the negative side of a
+channel an old layer holds (litter `UV1.u` under the rock's, wet `UV1.v` under the snow's, tilled `UV2.v` under the mud's), as the
+cobbles are `UV3.v`'s; a new layer gives way to its old one at 0.3, so a crossing passes through 0 and every weight interpolates
+cleanly. The textures: Hive Sherwood's `T_ForestFloor`, Wildlands' `T_Soil`, PureNature Asian Valley's `T_MudWet`, chosen by name,
+not yet by pictures. Not yet built or run; the Done line waits for the test.
+
 ### PR 7: decals in the wilds (C++ `RDList28e.cpp`; `977 decals`)
 
 Its test is `888 decals28 -Light`.
@@ -295,6 +314,14 @@ Its test is `888 decals28 -Light`.
 - **The test:** the log read for the decal materials' compile (a failed one draws pale squares); each kind pictured
   on and off where it lies; the cap held; the same marks at the same places after she leaves and comes back; the GPU's
   time with and without.
+
+Written (branch `l28-decals`, on `l28-base`): `RD/RDList28e.cpp`, `FRDWildDecal28` and the generator's `WildDecals28`, the
+`bReceivesDecals` off on the wilds' instanced components where they are made (`RDWildGame.cpp`, `RDList28a.cpp`'s
+`WildInstComp28`) and the rest swept, `layers28.json`'s `decal_looks` and `decals` (ten kinds of eight looks), `wild_decals28.py`,
+`977 decals`, `888 decals28`. The placements are a road's line (the dirt roads), a major road's shoulder, a farmstead's gate,
+under trees, by water, in hollows, a field's headland, PR 5's trails and anywhere; "under a trough" is not one (the troughs
+are laid in play by the farmsteads' designs, not by the world's model, so no place for them is a function of the seed).
+Not yet built or run; the Done line waits for the test.
 
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
@@ -461,8 +488,10 @@ No stage. `869`, the full cook, then `package_mistward.ps1 -Test` into `builds\l
 One editor at a time: the writers write and build nothing in the editor. The integration branch is built, staged and
 tested in the main tree between merges.
 
-**The stages' order** for the wilds after this list: `887 data` (with `layers28.json`), `920 meadows`, `926 scenery`,
-`977 <parts>`, `944 nanite_wild` for any new mesh, then `869`.
+**The stages' order** for the wilds after this list: `887 data` writes the places' piece table (`wild_pieces`) anew, wiping
+what `916`, `924`, `926` and `951` added to it (r2b: `926 scenery` stopped on `s12_mud#`, a `924` piece). After `887 data`:
+`916 houses`, `920 meadows`, `924 ruins,lairs,sites`, `926 scenery`, `927 collide fix`, `951 tents`, then `977 <parts>`,
+`944 nanite_wild` for any new mesh, then `869`. A rule change alone needs only `977 layers`.
 
 ## The review
 

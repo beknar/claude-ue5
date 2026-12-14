@@ -2,7 +2,9 @@
 brokenspire level (play stopped). Parts (argv, default "materials,data,level"):
   materials  /Game/RandomDungeon/Wild/M_RD_WildGround (the terrain chunks' ground: the world's colour from above in the
              vertex colour, its layers (rock, snow / sand, mud) in UV1 / UV2 carried by Hive Sherwood's, AlienPlanet's
-             textures' detail; lava glowing from the vertex alpha), M_RD_WildWater with MI_RD_WildSea / MI_RD_WildSpring
+             textures' detail; lava glowing from the vertex alpha; since the list of 2026-12-14's PR 6 (RD/RDList28d.cpp,
+             rd.Ground28) leaf litter, wet soil and moss, tilled soil on the negative sides of UV1's U, UV1's V and UV2's V:
+             run it before playing a build with PR 6, whose vertices an older material would read as negative rock), M_RD_WildWater with MI_RD_WildSea / MI_RD_WildSpring
              (depth in the vertex colour's red, a panning normal; since 2026-11-12 the normal bent by the ripples round her that
              the game writes into MPC_RD_Water, RD/RDSwim.cpp), M_RD_WildLava
   data       the generator's WildBiomes from SourceArt/wilderness/biomes.json (each plant and rock scaled to the height the
@@ -141,7 +143,15 @@ def materials():
     # (the road's own layer since the list of 2026-11-04: "the road outside brokenspire is ... not visible in the wilderness":
     # it was 80 % of the mud. UV3's U, the lake village's soil road)
     uv3 = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=3)
-    rock = b.mask(uv1, "", r=True); snow = b.mask(uv1, "", g=True); sand = b.mask(uv2, "", r=True); mud = b.mask(uv2, "", g=True); road = b.mask(uv3, "", r=True)
+    rock_s = b.mask(uv1, "", r=True); snow_s = b.mask(uv1, "", g=True); sand = b.mask(uv2, "", r=True); mud_s = b.mask(uv2, "", g=True); road = b.mask(uv3, "", r=True)
+    # (the list of 2026-12-14's PR 6, RD/RDList28d.cpp: three new layers on the negative side of an old layer's channel, as the cobbles
+    # below: the rock max(UV1.u, 0) and the leaf litter max(-UV1.u, 0), the snow max(UV1.v, 0) and the wet soil and moss max(-UV1.v, 0),
+    # the mud max(UV2.v, 0) and the tilled soil max(-UV2.v, 0). With rd.Ground28 0 every channel is 0 or more and the ground is as before)
+    def pos_(e):
+        m_ = b.n(unreal.MaterialExpressionMax, -1250); b.c(e, "", m_, "A"); m_.set_editor_property("const_b", 0.0); return m_
+    def neg_(e):
+        n_ = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(e, "", n_, "A"); n_.set_editor_property("const_b", -1.0); return pos_(n_)
+    rock = pos_(rock_s); litter = neg_(rock_s); snow = pos_(snow_s); wet = neg_(snow_s); mud = pos_(mud_s); tilled0 = neg_(mud_s)
     # (the list of 2026-11-16's fourteenth phase: a major road's cobbles are UV3's V below 0 (a field's weight is never there): the
     # cobbles max(-V, 0), the field max(V, 0))
     uv3v = b.mask(uv3, "", g=True)
@@ -149,17 +159,55 @@ def materials():
     cobble = b.n(unreal.MaterialExpressionMax, -1250); b.c(negv, "", cobble, "A"); cobble.set_editor_property("const_b", 0.0)
     fieldw = b.n(unreal.MaterialExpressionMax, -1250); b.c(uv3v, "", fieldw, "A"); fieldw.set_editor_property("const_b", 0.0)
     uvc = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(uv0, "", uvc, "A"); uvc.set_editor_property("const_b", 2.0)
+    # (the list of 2026-11-07: a farm field's rows at every pixel. The chunk gives each vertex its field's way (UV0's U, of half a
+    # turn) and crop (UV0's V x 16 since the list of 2026-11-08b's thirteen crops; x 8 before) and the field's weight (UV3's V); a row's leaves over a share of it (the crop's cover), the
+    # soil between, both against the field's average colour that the vertex colour already holds; faded out where a row comes
+    # under about three pixels (fwidth) so that far fields do not shimmer. The crops' colours and spacing from biomes.json. Since the list
+    # of 2026-12-14's PR 6 a float4: its alpha the share of the ground that is the rows' soil (1 off a field and on a fallow one), where
+    # the tilled soil's texture lies)
+    farms = next((x for x in json.load(open(JSON, encoding="utf-8"))["biomes"] if x["name"] == "farms"), {})
+    lin = lambda c: ", ".join(f"{(v / 255.0) ** 2.2:.4f}" for v in c)
+    # (the chunk packs the crop as (crop + 0.5) / 16 (FRDWildWorld::MaxCrops): a 17th would read as no crop at all)
+    assert len(farms.get("crops", [])) <= 16, f"{len(farms['crops'])} crops in biomes.json's farms: the ground's rows hold 16 (FRDWildWorld::MaxCrops)"
+    cases = "".join(f"{'else ' if i else ''}if (k == {i}) {{ rowm = {float(c.get('row', 1.0)):.3f}; cover = {float(c.get('cover', 0.5)):.3f}; soil = float3({lin(c['soil'])}); leaf = float3({lin(c['leaf'])}); }}\n"
+                    for i, c in enumerate(farms.get("crops", [])))
+    rows = b.n(unreal.MaterialExpressionCustom, -100)
+    rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float4(1, 1, 1, 1);\nint k = (int)floor(F.y * 16.0);\n"
+                             "float rowm = 1.0; float cover = 0.5; float3 soil = float3(0.1, 0.07, 0.04); float3 leaf = float3(0.07, 0.13, 0.03);\n" + cases +
+                             "float ang = F.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
+                             "float fw = max(fwidth(ph), 1e-5);\nfloat d = abs(frac(ph) - 0.5) * 2.0;\nfloat s = max(0.12, fw * 1.5);\n"
+                             "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
+                             "float3 avg = lerp(soil, leaf, cover);\nfloat3 rc = lerp(soil, leaf, band);\n"
+                             "float sh = lerp(1.0 - cover, 1.0 - band, aa);\nsh = lerp(1.0, sh, saturate(wt / 0.05));\n"
+                             "return float4(lerp(float3(1, 1, 1), rc / max(avg, 0.005), wt * aa), sh);")
+    rows.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    ins = []
+    for nm in ("P", "F", "Wt"):
+        ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
+    rows.set_editor_property("inputs", ins)
+    uvf = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=0)
+    fw_ = fieldw
+    b.c(wpos, "", rows, "P"); b.c(uvf, "", rows, "F"); b.c(fw_, "", rows, "Wt")
+    rows_rgb = b.mask(rows, "", r=True, g=True, b=True); soil_sh = b.mask(rows, "", a=True)
+    tilled = b.mul(tilled0, soil_sh, x=-1150)
     ML = "/Game/Medieval_Lake_Village/Textures/"
     L = {"grass": (S + "T_Grass_BC", S + "T_Grass_N", uv0), "rock": (S + "T_RockyCliff_A_basecolor", S + "T_RockyCliff_A_normal", uv0b),
          "sand": (S + "T_Sand_basecolor", S + "T_Sand_normal", uv0), "mud": (S + "T_Mud_BC", S + "T_Mud_N", uv0),
          "road": (ML + "T_SoilRoad_BC", ML + "T_SoilRoad_N", uv0),
          "cobble": ("/Game/FantasyCastle/Texture/T_Cobblestone_BC", "/Game/FantasyCastle/Texture/T_Cobblestone_N", uvc),
-         "snow": ("/Game/AlienPlanet/Textures/Snow/T_Snow_B", "/Game/AlienPlanet/Textures/Snow/T_Snow_N", uv0)}
+         "snow": ("/Game/AlienPlanet/Textures/Snow/T_Snow_B", "/Game/AlienPlanet/Textures/Snow/T_Snow_N", uv0),
+         # (PR 6: a forest floor of leaves, a field's soil, wet mud)
+         "litter": (S + "T_ForestFloor_BC", S + "T_ForestFloor_N", uv0),
+         "tilled": ("/Game/Wildlands/TEXTURE/Landscape/Soil/T_Soil_BaseColor", "/Game/Wildlands/TEXTURE/Landscape/Soil/T_Soil_Normal", uv0),
+         "wet": ("/Game/PureNature_AsianValley/Textures/Surfaces/T_MudWet_a", "/Game/PureNature_AsianValley/Textures/Surfaces/T_MudWet_n", uv0)}
     T = {k: (b.tex(bc, u), b.tex(nm, u)) for k, (bc, nm, u) in L.items()}
     def chain(i):
         e = b.lerp(T["grass"][i], T["rock"][i], rock)
+        e = b.lerp(e, T["litter"][i], litter)
         e = b.lerp(e, T["sand"][i], sand)
         e = b.lerp(e, T["mud"][i], mud)
+        e = b.lerp(e, T["tilled"][i], tilled)
+        e = b.lerp(e, T["wet"][i], wet)
         e = b.lerp(e, T["road"][i], road)
         e = b.lerp(e, T["cobble"][i], cobble)
         return b.lerp(e, T["snow"][i], snow)
@@ -171,7 +219,9 @@ def materials():
         s = b.tex(bc, u); s.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_MIP_LEVEL); s.set_editor_property("const_mip_value", 12)
         avg[k] = s
     def chain_avg():
-        e = b.lerp(avg["grass"], avg["rock"], rock); e = b.lerp(e, avg["sand"], sand); e = b.lerp(e, avg["mud"], mud); e = b.lerp(e, avg["road"], road); e = b.lerp(e, avg["cobble"], cobble); return b.lerp(e, avg["snow"], snow)
+        e = b.lerp(avg["grass"], avg["rock"], rock); e = b.lerp(e, avg["litter"], litter); e = b.lerp(e, avg["sand"], sand); e = b.lerp(e, avg["mud"], mud)
+        e = b.lerp(e, avg["tilled"], tilled); e = b.lerp(e, avg["wet"], wet)
+        e = b.lerp(e, avg["road"], road); e = b.lerp(e, avg["cobble"], cobble); return b.lerp(e, avg["snow"], snow)
     da = chain_avg()
     lum = b.n(unreal.MaterialExpressionDotProduct, -200); b.c(det, "", lum, "A"); b.c(b.const3((0.30, 0.59, 0.11)), "", lum, "B")
     lua = b.n(unreal.MaterialExpressionDotProduct, -200); b.c(da, "", lua, "A"); b.c(b.const3((0.30, 0.59, 0.11)), "", lua, "B")
@@ -187,36 +237,15 @@ def materials():
     vc = b.n(unreal.MaterialExpressionVertexColor, -600)
     tint = b.mask(vc, "", r=True, g=True, b=True)
     base = b.mul(tint, dl, x=150)
-    # (the list of 2026-11-07: a farm field's rows at every pixel. The chunk gives each vertex its field's way (UV0's U, of half a
-    # turn) and crop (UV0's V x 16 since the list of 2026-11-08b's thirteen crops; x 8 before) and the field's weight (UV3's V); a row's leaves over a share of it (the crop's cover), the
-    # soil between, both against the field's average colour that the vertex colour already holds; faded out where a row comes
-    # under about three pixels (fwidth) so that far fields do not shimmer. The crops' colours and spacing from biomes.json)
-    farms = next((x for x in json.load(open(JSON, encoding="utf-8"))["biomes"] if x["name"] == "farms"), {})
-    lin = lambda c: ", ".join(f"{(v / 255.0) ** 2.2:.4f}" for v in c)
-    # (the chunk packs the crop as (crop + 0.5) / 16 (FRDWildWorld::MaxCrops): a 17th would read as no crop at all)
-    assert len(farms.get("crops", [])) <= 16, f"{len(farms['crops'])} crops in biomes.json's farms: the ground's rows hold 16 (FRDWildWorld::MaxCrops)"
-    cases = "".join(f"{'else ' if i else ''}if (k == {i}) {{ rowm = {float(c.get('row', 1.0)):.3f}; cover = {float(c.get('cover', 0.5)):.3f}; soil = float3({lin(c['soil'])}); leaf = float3({lin(c['leaf'])}); }}\n"
-                    for i, c in enumerate(farms.get("crops", [])))
-    rows = b.n(unreal.MaterialExpressionCustom, -100)
-    rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float3(1, 1, 1);\nint k = (int)floor(F.y * 16.0);\n"
-                             "float rowm = 1.0; float cover = 0.5; float3 soil = float3(0.1, 0.07, 0.04); float3 leaf = float3(0.07, 0.13, 0.03);\n" + cases +
-                             "float ang = F.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
-                             "float fw = max(fwidth(ph), 1e-5);\nfloat d = abs(frac(ph) - 0.5) * 2.0;\nfloat s = max(0.12, fw * 1.5);\n"
-                             "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
-                             "float3 avg = lerp(soil, leaf, cover);\nfloat3 rc = lerp(soil, leaf, band);\nreturn lerp(float3(1, 1, 1), rc / max(avg, 0.005), wt * aa);")
-    rows.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    ins = []
-    for nm in ("P", "F", "Wt"):
-        ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
-    rows.set_editor_property("inputs", ins)
-    uvf = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=0)
-    fw_ = fieldw
-    b.c(wpos, "", rows, "P"); b.c(uvf, "", rows, "F"); b.c(fw_, "", rows, "Wt")
-    base = b.mul(base, rows, x=200)
+    base = b.mul(base, rows_rgb, x=200)
     b.out(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
     b.out(chain(1), "", unreal.MaterialProperty.MP_NORMAL)
     rough = b.lerp(b.const(0.92), b.const(0.55), snow, x=150)
     rough2 = b.lerp(rough, b.const(0.45), mud, x=200)
+    # (PR 6: dry leaves and turned soil matte, the wet soil and moss glossier)
+    rough2 = b.lerp(rough2, b.const(0.86), litter, x=220)
+    rough2 = b.lerp(rough2, b.const(0.96), tilled, x=240)
+    rough2 = b.lerp(rough2, b.const(0.38), wet, x=260)
     b.out(rough2, "", unreal.MaterialProperty.MP_ROUGHNESS)
     em = b.mul(b.const3((9.0, 2.2, 0.4)), vc, bp="A", x=150)
     b.out(em, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)

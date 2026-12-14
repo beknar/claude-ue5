@@ -4490,6 +4490,33 @@ public:
 	 *  asked, 2 waiting to trim) and the last frame's threads (stat unit's) tell a long frame's cause); bReset clears the maxima */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") FString GetWildBuildStats(bool bReset = false);
 	void SetWildNear(ARDWildChunk* C, bool bNear);
+	// ---- the list of 2026-12-14's PR 7 (RDList28e.cpp, rd.WildDecals28): decals on the wilds' ground round her
+	/** 977 decals: the kinds (SourceArt/wilderness/layers28.json's "decals") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List28") TArray<FRDWildDecal28> WildDecals28;
+	/** the decals laid (a pool: hidden when let go, laid again elsewhere) */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UDecalComponent>> WildDecalPool28;
+	TSharedPtr<struct FRDWDecals28, ESPMode::ThreadSafe> WildDecals28State;
+	/** each frame from TickWild: the cells round her asked of the workers, the nearest within the reach laid (rd.WildDecals28Max at most),
+	 *  the far ones let go, the near chunks' and characters' primitives made not to take decals */
+	void TickWildDecals28(float Dt, const FVector2D& AtM);
+	/** every decal let go and hidden (the switch off, a refresh) */
+	void ReleaseWildDecals28();
+	/** the kinds read again from WildDecals28, the cells' cache emptied and every decal let go; the kinds */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildDecals28();
+	/** tests: "<switch>|<kinds>|<laid>|<cap>|<reach m>|<pool>|<cells cached>|<cells in flight>|<only>|<wanted in reach>|<refused: town>|
+	 *  <clear>|<surface>|<waiting>|<receivers turned off>|<cell ms max>|<cells computed>|<version>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildDecals28Info() const;
+	/** tests: each kind "<name>|<at>|<material path or ->|<its domain the deferred decal 0/1>|<biomes>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28Kinds() const;
+	/** tests: each decal laid within MaxM of her: "<kind>|<x>|<y>|<z>|<nx>|<ny>|<nz>|<size cm>|<length cm>|<depth cm>|<dir yaw deg>|<key>|
+	 *  <visible 0/1>|<fade screen size>|<material>" (world cm) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28Lines(float MaxM) const;
+	/** tests: a kind's places within RadiusM (at most 400 m) of a point (m), worked out here and now as the workers would: "<x m>|<y m>|<z cm>|
+	 *  <size m>|<distance m>|<key>", nearest first, MaxN at most */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> FindWildDecals28(const FString& Kind, float Xm, float Ym, float RadiusM, int32 MaxN);
+	/** tests: what can take a decal within MaxM of her: "<chunk primitives>|<of them not the ground taking decals>|<characters' primitives>|
+	 *  <of them taking decals>|<names of up to 8 that take them>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildDecals28Receivers(float MaxM) const;
 	void RevealWild(const FVector2D& AtM, float RadiusM);
 	bool IsWildRevealed(double Xm, double Ym) const;
 	/** the ground's z (cm) under a world point in the wilderness (the town's 0 inside a loaded town) */
@@ -5755,6 +5782,43 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayer28At(const FString& Biome, const FString& Mesh, float Xm, float Ym) const;
 	/** tests: every instance of a mesh (by name) on the wild chunks within MaxM of her: "<x>|<y>|<z>|<scale>|<tint or ->|<end cull cm>|<far 0/1>|<near set 0/1>" (cm) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLayers28Lines(const FString& Mesh, float MaxM) const;
+	// ---- the list of 2026-12-14's PR 5 (RDList28c.cpp, rd.Trails28): the trails drawn as ribbons on the drawn ground near her
+	/** the trails' worn earth (977 trails: M_RD_WildTrail28) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> WildTrailMaterial28 = nullptr;
+	/** the ribbons' components, kept and used again as chunks come and go (none attached to a chunk) */
+	UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> WildTrailPool28;
+	UPROPERTY(Transient) TObjectPtr<AActor> WildTrailCam28 = nullptr;
+	TSharedPtr<struct FRDWTrailsRt28, ESPMode::ThreadSafe> WildTrailsRt28;
+	void TickWildTrails28(float Dt, const FVector2D& Her);
+	void ReleaseWildTrails28();
+	/** tests: "<switch>|<ribbons shown>|<triangles>|<jobs in flight>|<built>|<longest build ms>|<longest apply ms>|<material>|<trail sets cached>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrails28Info() const;
+	/** tests: every trail with a point within Rm of (Xm, Ym): "<kind>|<half width m>|<id>|<fade a>|<fade b>|<x>,<y>;<x>,<y>;..." (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildTrails28Near(float Xm, float Ym, float Rm) const;
+	/** tests: a trail's point in a biome (its weight 0.6 or more there, dry, 12 m from the trail's ends and 25 m from another trail) nearest
+	 *  (Xm, Ym) within MaxKm (Kind -1 any): "ok|<x>|<y>|<kind>|<half width>|<dir x>|<dir y>|<id>" or "none|<why>" (game thread: it makes the
+	 *  cells it asks for) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildTrail28(const FString& Biome, float Xm, float Ym, float MaxKm, int32 Kind = -1);
+	/** tests: the ribbons' vertices within Rm of (Xm, Ym) against the drawn ground under each (its chunk's triangles): "<vertices>|<min dz cm>|
+	 *  <max dz cm>|<under 0>|<over 10 cm>|<triangles facing down>|<ribbons>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
+	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
+	// ---- the list of 2026-12-14's PR 6 (RDList28d.cpp, rd.Ground28): the ground's new layers (leaf litter, wet soil and moss, tilled soil)
+	/** a chunk job's ground switch, read once as it is asked (AskWildChunk, WildPutHer, AskWildRegrid16) */
+	void StampWildGround28(struct FRDWChunkData& D);
+	/** tests: the layers at a world point (m) as a chunk's worker computes them: "<switch>|<litter>|<wet>|<tilled>|<fresh water m>|<jungle>|
+	 *  <canopy>|<field>|<field stage>|<crop>|<water kind>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGround28At(float Xm, float Ym) const;
+	/** tests: a layer's edge (0 litter, 1 wet, 2 tilled) nearest a point within RadiusM, on a 4 m grid: a dry, gentle point on the layer (itself 0.6 or
+	 *  more, its four 4 m neighbours 0.5) and one off it (0.05 or less, its neighbours 0.1) 8 to 30 m from it:
+	 *  "1|<on x>|<on y>|<off x>|<off y>|<on>|<off>|<points>" (m), or "0|<points>|<most>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildGround28(int32 Layer, float Xm, float Ym, float RadiusM) const;
+	/** tests: the drawn ground of the wild chunks within MaxM of her read from their meshes: "<chunks>|<vertices>|<litter v>|<wet v>|
+	 *  <tilled v>|<field edge triangles>|<band triangles>|<between triangles>|<most litter>|<most wet>|<most tilled>|<rock v>|<snow v>|<mud v>"
+	 *  (a new layer's vertex: 0.05 or more of it; an old layer's (rock, snow, mud): 0.3 or more, where a new one gives way wholly; a band triangle: a point inside it, where the rows are drawn (its field weight over 0.001),
+	 *  reads a crop none of its field vertices has; between: the same where its field vertices have two crops) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGround28Mesh(float MaxM) const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;

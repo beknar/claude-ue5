@@ -11898,7 +11898,10 @@ def step_layers28():
                 a = A[t["mesh"]]
                 hs = [v["h"] for v in a.values() if v.get("h") is not None]; sls = [v["sl"] for v in a.values() if v.get("sl") is not None]
                 med_h = statistics.median(hs) if hs else 0.0; med_sl = statistics.median(sls) if sls else 0.0
-                rule = l28_resolve(t["rule"], med_h, med_sl); key = f"{bn}|{t['mesh']}"
+                # (the rule on the mesh in every biome: a neighbouring biome's blend lays the same mesh at the place, and with the
+                # rule on the place's biome alone a third of the instances read were another biome's, unruled: a28a)
+                allb = ",".join(B.get_editor_property("name") for B in g.get_editor_property("wild_biomes"))
+                rule = l28_resolve(t["rule"], med_h, med_sl); key = f"{allb}|{t['mesh']}"
                 resolved.setdefault(key, {}).update(rule)
                 rt["rule"] = rule; rt["rules_set"] = l28_rules(g, {key: rule})
                 yield from l28_put(pt)
@@ -12498,6 +12501,597 @@ def step_world28():
 
 STEPS["world28"] = step_world28
 
+
+# ================================================================================================ the list of 2026-12-14, PR 5
+T28_BIOMES = [("farms", 0), ("grasslands", 1), ("plains", 1), ("meadows", 1), ("savannahs", 1), ("jungles", 1), ("pine forests", 2),
+              ("boreal pine forest", 2), ("taigas", 2), ("temperate autumn forests", 2), ("temperate aspen", 2)]
+
+
+def t28_seg(px, py, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]; l2 = dx * dx + dy * dy
+    u = 0.0 if l2 < 1e-9 else max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / l2))
+    return math.hypot(px - a[0] - u * dx, py - a[1] - u * dy)
+
+
+def t28_trail(tid, pt):
+    """the trail of that id near the point (GetWildTrails28Near): (kind, half width, its points in m), or None"""
+    for ln in G["gen"].get_wild_trails28_near(pt[0], pt[1], 60.0):
+        q = str(ln).split("|")
+        if q[0] == "clearing" or len(q) < 6 or q[2] != str(tid): continue
+        pts = [tuple(float(v) for v in s.split(",")) for s in q[5].split(";") if "," in s]
+        return int(q[0]), float(q[1]), pts
+    return None
+
+
+def t28_on(lines, pts, half, pt, along_m=12.0):
+    """the instances standing on the trail (within its half width of its line) within along_m of the point: their count by mesh"""
+    by = {}
+    for (mesh, _, _), v in lines.items():
+        x, y = v["x"] / 100.0, v["y"] / 100.0
+        if math.hypot(x - pt[0], y - pt[1]) > along_m: continue
+        if min(t28_seg(x, y, pts[i], pts[i + 1]) for i in range(len(pts) - 1)) <= half: by[mesh.split("/")[-1].split(".")[0]] = by.get(mesh.split("/")[-1].split(".")[0], 0) + 1
+    return by
+
+
+def t28_box(wpts):
+    """the screen box (fractions) over world points (cm): the bounding box of their projections, None when one is off screen"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    xs, ys = [], []
+    for w_ in wpts:
+        pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], w_, False)
+        okp, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+        if not okp or vs.x <= 0: return None
+        xs.append(sp.x / vs.x); ys.append(sp.y / vs.y)
+    b = (min(xs), min(ys), max(xs), max(ys))
+    if b[0] < 0.0 or b[1] < 0.0 or b[2] > 1.0 or b[3] > 1.0 or b[2] - b[0] < 0.004 or b[3] - b[1] < 0.004: return None
+    return b
+
+
+def t28_contrast(fp, pt, d, half, z_cm, side_m, len_m):
+    """the luma on the trail against beside it in a picture from above: a box over the trail's middle third across (len_m along it) and
+    one each side side_m past its edge; (on, sides' mean, |on - sides| / sides)"""
+    nx, ny = -d[1], d[0]
+    def quad(cx, cy, w_):
+        return [V((cx + a_ * d[0] * len_m + b_ * nx * w_) * 100.0, (cy + a_ * d[1] * len_m + b_ * ny * w_) * 100.0, z_cm) for a_ in (-0.5, 0.5) for b_ in (-1, 1)]
+    on_b = t28_box(quad(pt[0], pt[1], half / 3.0))
+    sides = [t28_box(quad(pt[0] + s_ * nx * (half + side_m), pt[1] + s_ * ny * (half + side_m), half / 3.0)) for s_ in (-1, 1)]
+    if not fp or not on_b or None in sides: return None
+    on = png_stats(fp, on_b)[0]; sd = sum(png_stats(fp, b_)[0] for b_ in sides) / 2.0
+    return {"on": round(on, 1), "sides": round(sd, 1), "c": round(abs(on - sd) / max(sd, 1.0), 4), "boxes": [[round(v_, 3) for v_ in on_b]] + [[round(v_, 3) for v_ in b_] for b_ in sides]}
+
+
+def t28_ribbons_settle(pt, sec=25.0):
+    """the ribbons near her laid: no job in flight and the chunk under her carrying one (or sec gone)"""
+    t0 = time.time(); info = ""
+    while time.time() - t0 < sec:
+        info = str(G["gen"].get_wild_trails28_info()); q = info.split("|")
+        rb = str(G["gen"].get_wild_trail_ribbons28(pt[0], pt[1], 20.0)).split("|")
+        if len(q) > 3 and q[3] == "0" and len(rb) > 6 and int(rb[6]) > 0: break
+        yield from rwait(0.5)
+    yield from rwait(1.0)
+    return info
+
+
+def step_trails28():
+    """the list of 2026-12-14, PR 5 (RD/RDList28c.cpp, rd.Trails28, 977 trails, layers28.json's trail rules): in each trail biome
+    (trails28=<biome>+<biome> some; the biomes' names with _ for spaces) a trail of its kind (a farmstead's footpath in the farms, an
+    animal trail in the open biomes, a forest path in the forests) found near a point of it (FindWildTrail28: 12 m from its ends, no
+    other trail or road near) and she put on it. With rd.Trails28 1: the plants standing on it (within its half width of its line,
+    within 12 m) counted, its ribbon's vertices against the drawn ground under them (GetWildTrailRibbons28: none under it, none over
+    10 cm, no triangle facing down), and two pictures from straight above (3 m and 40 m, her body hidden, the trail up the picture) read
+    across it (the luma on it against beside it). Then rd.Trails28 0, the chunks made again: the same count and pictures. Ok: in every
+    biome a trail found, fewer plants on it with the switch (a quarter or less where there were 4 or more), the ribbons on the ground,
+    a contrast across it at 3 m greater with the switch than without, and in most biomes at 40 m too"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True)
+    want = G.get("look_only") or [b for b, _ in T28_BIOMES]
+    kinds = dict(T28_BIOMES)
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Trails28", 1); q27_cvar("rd.WildLayers28", 1)
+        res["info0"] = str(g.get_wild_trails28_info())
+        for bn in want:
+            r = {}; res["biomes"][bn] = r
+            p0 = find_biome_point(bn)
+            if not p0: r["found"] = "no point of the biome"; continue
+            t0 = time.time()
+            f = str(g.find_wild_trail28(bn, p0[0], p0[1], 40.0, kinds.get(bn, -1))).split("|")
+            r["find_s"] = round(time.time() - t0, 1); r["find"] = "|".join(f)
+            if f[0] != "ok": continue
+            pt = (float(f[1]), float(f[2])); d = (float(f[5]), float(f[6])); tid = f[7]
+            r["kind"] = int(f[3]); r["half"] = float(f[4])
+            tr = t28_trail(tid, pt)
+            if not tr: r["trail"] = "not read back"; continue
+            r["points"] = len(tr[2])
+            yaw = math.degrees(math.atan2(d[1], d[0]))
+            for sw in (1, 0):
+                q27_cvar("rd.Trails28", sw)
+                G["l28_pt"] = pt
+                yield from l28_put(pt)
+                g.set_town_hour(12.0); g.set_weather(1, True)
+                if sw: r["info"] = yield from t28_ribbons_settle(pt)
+                else: yield from rwait(2.0)
+                lines = l28_lines("", pt, 14.0)
+                on = t28_on(lines, tr[2], tr[1], pt)
+                r[f"plants_{sw}"] = sum(on.values()); r[f"plants_{sw}_by"] = on; r[f"lines_{sw}"] = len(lines)
+                if sw: r["ribbons"] = str(g.get_wild_trail_ribbons28(pt[0], pt[1], 30.0))
+                sz = sample(*pt)["z"]
+                G["pawn"].set_actor_hidden_in_game(True)
+                try:
+                    for up, side, ln in ((3.0, 0.8, 1.2), (40.0, 3.0, 8.0)):
+                        # (straight down, the picture's top toward the trail's way: the trail runs up the picture, its sides left and right)
+                        g.view_from_above28(pt[0], pt[1], up, yaw); yield from rwait(2.5)
+                        fp = yield from shot_wait13(f"trails28_{bn.replace(' ', '_')}_{int(up)}m_{sw}")
+                        r[f"c{int(up)}_{sw}"] = t28_contrast(fp, pt, d, tr[1], sz, side, ln)
+                finally:
+                    g.view_from_above28(0.0, 0.0, 0.0, 0.0)
+                    G["pawn"].set_actor_hidden_in_game(False)
+            rb = r.get("ribbons", "").split("|")
+            c3 = [r.get("c3_1"), r.get("c3_0")]; c40 = [r.get("c40_1"), r.get("c40_0")]
+            n1, n0 = r.get("plants_1", 0), r.get("plants_0", 0)
+            r["conds"] = {"fewer_plants": n1 < n0 and (n0 < 4 or n1 <= 0.25 * n0),
+                          "ribbons_laid": len(rb) > 6 and int(rb[0]) > 0,
+                          "none_buried": len(rb) > 6 and int(rb[3]) == 0,
+                          "none_high": len(rb) > 6 and int(rb[4]) == 0,
+                          "none_down": len(rb) > 6 and int(rb[5]) == 0,
+                          "contrast_3m": None not in c3 and c3[0]["c"] > c3[1]["c"]}
+            r["contrast_40m"] = None not in c40 and c40[0]["c"] > c40[1]["c"]
+            r["failed"] = [k for k, v_ in r["conds"].items() if not v_]
+        found = [b for b in want if res["biomes"].get(b, {}).get("find", "").startswith("ok")]
+        res["found"] = found
+        n40 = sum(1 for b in found if res["biomes"][b].get("contrast_40m"))
+        conds = {"every_biome_a_trail": len(found) == len(want),
+                 "every_biome_passes": all(not res["biomes"][b].get("failed") for b in found),
+                 "contrast_40m_most": n40 * 2 >= len(found) and bool(found)}
+        res["info1"] = str(g.get_wild_trails28_info())
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Trails28", 1); G["gen"].view_from_above28(0.0, 0.0, 0.0, 0.0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("trails28", ok and "error" not in res, **res)
+
+
+STEPS["trails28"] = step_trails28
+
+
+# ---- the list of 2026-12-14's PR 6 (RD/RDList28d.cpp, rd.Ground28): the ground's new layers
+G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v"]
+G28_AT = ["switch", "litter", "wet", "tilled", "fresh_m", "jungle", "canopy", "field", "stage", "crop", "water"]
+G28_LAYER = {"litter": 0, "wet_bank": 1, "wet_jungle": 1, "tilled": 2}
+G28_BOX = (0.3, 0.3, 0.7, 0.7)          # (the picture's middle straight down: about 3 m of ground round her feet)
+
+
+def g28_mesh(r_m):
+    p = str(G["gen"].get_wild_ground28_mesh(r_m)).split("|")
+    return {a: (float(b) if "." in b else int(b)) for a, b in zip(G28_KEYS, p)} if len(p) >= len(G28_KEYS) else {}
+
+
+def g28_at(x, y):
+    p = str(G["gen"].get_wild_ground28_at(x, y)).split("|")
+    return {a: (float(b) if "." in b else int(b)) for a, b in zip(G28_AT, p)} if len(p) >= len(G28_AT) else {}
+
+
+def g28_plants(show):
+    """every instanced plant and rock of the wild chunks shown or hidden (the ground's own pictures see the ground)"""
+    n = 0
+    for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for c in ch.get_components_by_class(unreal.InstancedStaticMeshComponent):
+            c.set_visibility(show, False); n += 1
+    return n
+
+
+def g28_down(name, basecolor):
+    """a picture straight down over her (her body and the HUD hidden), of the base colour buffer or lit; its path or None"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(0.8)
+    if basecolor: cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
+    try:
+        fp = yield from shot_wait13(name, "960x960")
+    finally:
+        if basecolor: cmd("ShowFlag.VisualizeBuffer 0")
+    return fp
+
+
+def step_ground28():
+    """the list of 2026-12-14's PR 6 (RD/RDList28d.cpp, rd.Ground28, 887 materials' ground): leaf litter under a forest's canopy, wet soil
+    and moss on a lake's bank and in a jungle, tilled soil in a field. For each, FindWildGround28 finds an edge of the layer near a place of
+    its own (a temperate autumn forest, a lake's shore, the jungles by rd.GoToBiome, the farms): a point on it (0.6 or more) and one off it
+    (0.05 or less) 8 to 30 m apart. With rd.Ground28 0, then 1, the chunks made again and she put on each point: what the drawn ground's
+    vertices carry within 12 m (GetWildGround28Mesh), a picture straight down of the base colour buffer with the plants, her body and the HUD
+    hidden (its middle's luma), and a lit picture from the point on toward the point off (for the eye). Ok:
+      on the layer: with the switch 1 the vertices there carry it (25 % of them 0.05 or more), with 0 none; the base colour's middle
+                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change);
+      off the layer: the vertices carry none of it either way, the picture changes under 1.5;
+      the field's edge: over 150 m round it, with the switch 0 a band of other crops in the field's edge triangles (the probe sees the
+                    fault: one or more), with 1 none (the band where two fields of other crops share a triangle is counted apart);
+      no old layer lost: the vertices with 0.3 or more of rock, snow or mud within 12 m (where a new layer gives way to it wholly) with
+                    the switch 1 as many as with 0.
+    The workers' compute ms (GetWildState) is recorded both ways. The switch, the hour, the weather and her place are put back"""
+    g = G["gen"]; res = {"cases": {}}; ok = False; quiet(True)
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Ground28")
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    hud = G["pc"].get_hud()
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        # ---- the places: each layer's start, then its edge
+        starts = {"litter": clear_spot("temperate autumn forests") or clear_spot("pine forests"), "tilled": clear_spot("farms")}
+        fw = yield from find_water13(2, 1.0, 40.0)
+        starts["wet_bank"] = (fw[0], fw[1]) if fw else None
+        r = gb_run("jungles"); res["jungle_goto"] = "|".join(r)
+        if r[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40)
+            at = G["pawn"].get_actor_location(); starts["wet_jungle"] = (at.x / 100.0, at.y / 100.0)
+        edges = {}
+        for case, st in starts.items():
+            rc = res["cases"].setdefault(case, {"start": [round(st[0]), round(st[1])] if st else None})
+            if not st: continue
+            p = str(g.find_wild_ground28(G28_LAYER[case], st[0], st[1], 320.0)).split("|")
+            rc["find"] = "|".join(p)
+            if p[0] == "1":
+                edges[case] = ((float(p[1]), float(p[2])), (float(p[3]), float(p[4])))
+                rc["on"] = [float(p[1]), float(p[2])]; rc["off"] = [float(p[3]), float(p[4])]
+            yield
+        # ---- each switch: the chunks made again at each point, the vertices read, the pictures
+        shots = {}
+        for sw in (0, 1):
+            q27_cvar("rd.Ground28", sw)
+            for case, (on, off) in edges.items():
+                rc = res["cases"][case]
+                yield from l28_put(on)
+                rc[f"compute_ms_{sw}"] = state().get("compute_ms")
+                for spot, pt in (("on", on), ("off", off)):
+                    if spot == "off": ground_put(*pt); yield from rwait(1.5)
+                    rc[f"{spot}_at_{sw}"] = g28_at(*pt)
+                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0)
+                    G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
+                    try:
+                        shots[(case, spot, sw)] = yield from g28_down(f"g28_{case}_{spot}_{sw}_base", True)
+                        if spot == "on": yield from g28_down(f"g28_{case}_{spot}_{sw}_lit", False)
+                    finally:
+                        g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+                # (the edge for the eye: from the point on toward the point off, the plants shown)
+                ground_put(*on); yield from rwait(1.0)
+                yaw = math.degrees(math.atan2(off[1] - on[1], off[0] - on[0]))
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-22.0, yaw=yaw)); yield from rwait(1.2)
+                yield from shot_wait13(f"g28_{case}_edge_{sw}")
+                if case == "tilled":
+                    # (the field's edge from above and its triangles over 150 m: the band of other crops)
+                    mx, my = (on[0] + off[0]) / 2.0, (on[1] + off[1]) / 2.0
+                    ground_put(mx, my); yield from rwait(1.0)
+                    rc[f"field_mesh_{sw}"] = g28_mesh(150.0)
+                    G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+                    try: yield from g28_down(f"g28_field_edge_{sw}", False)
+                    finally: G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        # ---- the measures
+        kt = kit(); conds = {}
+        for case, (on, off) in edges.items():
+            rc = res["cases"][case]; lk = {"litter": "litter_v", "wet_bank": "wet_v", "wet_jungle": "wet_v", "tilled": "tilled_v"}[case]
+            for spot in ("on", "off"):
+                a, b = shots.get((case, spot, 0)), shots.get((case, spot, 1))
+                if a and b:
+                    rc[f"{spot}_diff"] = kt.luma_diff(a, b)
+                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, G28_BOX)], [round(v, 1) for v in png_stats(b, G28_BOX)]]
+            m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {})
+            o0, o1 = rc.get("off_mesh_0", {}), rc.get("off_mesh_1", {})
+            conds[f"{case}_carried"] = m1.get("verts", 0) > 0 and m1.get(lk, 0) >= 0.25 * m1["verts"] and m0.get(lk, 1) == 0
+            conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.05 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
+            conds[f"{case}_seen"] = rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99)
+            conds[f"{case}_off_same"] = rc.get("off_diff", 99) < 1.5
+            conds[f"{case}_old_kept"] = all(m1.get(k, 0) >= m0.get(k, 0) for k in ("rock_v", "snow_v", "mud_v")) if m0 and m1 else False
+        for case in G28_LAYER:
+            conds[f"{case}_found"] = case in edges
+        tc = res["cases"].get("tilled", {})
+        f0, f1 = tc.get("field_mesh_0", {}), tc.get("field_mesh_1", {})
+        conds["band_seen_0"] = f0.get("band", 0) >= 1
+        conds["band_gone_1"] = bool(f1) and f1.get("band", 1) == 0 and f1.get("edge_tris", 0) > 0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.Ground28", sw0)
+        try:
+            unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
+            g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("ground28", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["ground28"] = step_ground28
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 7: decals
+import wild_decals28
+importlib.reload(wild_decals28)
+D28_KEYS = ["on", "kinds", "laid", "cap", "reach", "pool", "cells", "in_flight", "only", "wanted", "ref_town", "ref_clear", "ref_surface",
+            "waiting", "receivers_off", "cell_ms_max", "cells_done", "version"]
+
+
+def d28_info():
+    out = {}
+    for a, b in zip(D28_KEYS, str(G["gen"].get_wild_decals28_info()).split("|")):
+        try: out[a] = float(b) if "." in b else int(b)
+        except ValueError: out[a] = b
+    return out
+
+
+def d28_lines(r_m=200.0):
+    """the decals laid within r_m of her (RDList28e.cpp's GetWildDecals28Lines; world cm)"""
+    out = []
+    for ln in G["gen"].get_wild_decals28_lines(r_m):
+        p = str(ln).split("|")
+        if len(p) < 15: continue
+        out.append({"kind": p[0], "x": float(p[1]), "y": float(p[2]), "z": float(p[3]), "n": [float(p[4]), float(p[5]), float(p[6])],
+                    "size": float(p[7]), "len": float(p[8]), "depth": float(p[9]), "yaw": float(p[10]), "key": p[11], "vis": p[12] == "1",
+                    "fade": float(p[13]), "mat": p[14]})
+    return out
+
+
+def d28_settle(sec=25.0):
+    """the cells round her worked out and their decals laid: none in flight, none waiting for its chunk, the count still for 1.5 s"""
+    t0 = time.time(); last = None; calm = 0; i = {}
+    while time.time() - t0 < sec:
+        i = d28_info()
+        key = (i.get("laid"), i.get("in_flight"), i.get("waiting"), i.get("cells"))
+        calm = calm + 1 if (key == last and i.get("in_flight") == 0 and i.get("waiting", 0) == 0) else 0
+        last = key
+        if calm >= 6: break
+        yield from rwait(0.25)
+    return i
+
+
+def d28_find(kind, origins, r_m=250.0):
+    """a kind's place (FindWildDecals28: worked out as the workers would) round the first origin that has one, 600 m clear of the towns
+    (their sections refuse decals): (x m, y m, size m, key, origin) or None"""
+    ts = [(t["x"], t["y"]) for t in towns().values()]
+    for (x, y) in origins:
+        for ln in G["gen"].find_wild_decals28(kind, x, y, r_m, 40):
+            p = str(ln).split("|"); sx, sy = float(p[0]), float(p[1])
+            if all(math.hypot(sx - a, sy - b) > 600.0 for a, b in ts): return (sx, sy, float(p[3]), p[5], [round(x), round(y)])
+    return None
+
+
+def d28_stand(sx, sy, d=9.0):
+    """where she stands to look at a place: d m off it, on dry, gentle ground (four ways tried), and the yaw that faces it"""
+    best = None
+    for a in (180.0, 0.0, 90.0, 270.0, 135.0, 225.0, 45.0, 315.0):
+        x, y = sx + d * math.cos(math.radians(a)), sy + d * math.sin(math.radians(a))
+        s = sample(x, y)
+        if s["water"] or s["road"] > 0.5: continue
+        dz = abs(s["h"] - sample(sx, sy)["h"])
+        if best is None or dz < best[2]: best = (x, y, dz, (a + 180.0) % 360.0)
+        if dz < 1.5: break
+    return best
+
+
+def d28_box(l):
+    """the decal's footprint's box on the screen (pixels of a 1280 x 720 picture): its four corners on its plane projected"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return None
+    yw = math.radians(l["yaw"]); u = (math.cos(yw), math.sin(yw)); v = (-u[1], u[0])
+    xs, ys = [], []
+    for su in (-0.5, 0.5):
+        for sv in (-0.5, 0.5):
+            pw = V(l["x"] + u[0] * l["len"] * su + v[0] * l["size"] * sv, l["y"] + u[1] * l["len"] * su + v[1] * l["size"] * sv, l["z"])
+            pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], pw, False)
+            ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+            if not ok_ or sp is None: return None
+            xs.append(sp.x * 1280.0 / vs.x); ys.append(sp.y * 720.0 / vs.y)
+    b = (max(0, int(min(xs)) - 4), max(0, int(min(ys)) - 4), min(1280, int(max(xs)) + 4), min(720, int(max(ys)) + 4))
+    return b if b[2] - b[0] >= 6 and b[3] - b[1] >= 6 else None
+
+
+def d28_changed(on_p, off_p, box):
+    """the share of pixels whose luma changed by more than 6 between the two pictures inside the box, and in the band round it (the box
+    grown by its own size each way, the box left out: grass in the wind and TSR change pixels everywhere)"""
+    x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
+    ox0, oy0, ox1, oy1 = max(0, x0 - w), max(0, y0 - h), min(1280, x1 + w), min(720, y1 + h)
+    a = kit().pixels(on_p, (ox0, oy0, ox1, oy1)); b = kit().pixels(off_p, (ox0, oy0, ox1, oy1))
+    ni = ci = no = co = 0
+    for j in range(min(len(a), len(b))):
+        ra, rb = a[j], b[j]; yy = oy0 + j
+        for i in range(min(len(ra), len(rb))):
+            xx = ox0 + i; ch = abs(ra[i] - rb[i]) > 6.0
+            if x0 <= xx < x1 and y0 <= yy < y1: ni += 1; ci += ch
+            else: no += 1; co += ch
+    return round(ci / max(ni, 1), 4), round(co / max(no, 1), 4), ni
+
+
+def d28_gpu(sec=4.0):
+    """the GPU's frame (RHIGetGPUFrameCycles, as the square map reads it) over sec of real time: its median (ms)"""
+    vals = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        yield
+        try: v = float(unreal.RDSquareDynResLib.get_gpu_ms())
+        except Exception: v = 0.0
+        if v > 0: vals.append(v)
+    vals.sort()
+    return round(vals[len(vals) // 2], 3) if vals else 0.0
+
+
+def d28_log_failures(names):
+    """the editor log's 'Failed to compile' lines naming a decal material, after the last 'RDDECALS28 final compile of <name>' line for it
+    (977 decals writes it before the compile; earlier lines are of a half-built graph)"""
+    try:
+        with open(wild_decals28.log_path(), "rb") as f: txt = f.read().decode("utf-8", "replace")
+    except OSError: return {"log": "unread"}
+    lines = txt.splitlines(); out = {}
+    for n in names:
+        start = 0
+        for i, ln in enumerate(lines):
+            if f"RDDECALS28 final compile of {n} " in ln: start = i
+        out[n] = [ln.strip()[:200] for ln in lines[start:] if "Failed to compile" in ln and n in ln][:3]
+    return out
+
+
+def step_decals28():
+    """the list of 2026-12-14's PR 7 (RD/RDList28e.cpp, rd.WildDecals28, layers28.json's "decals", 977 decals): decals in the wilds.
+    The kinds on the generator, each with a material whose base is a deferred decal, and no "Failed to compile" in the log naming one
+    after its compile. For each kind: its nearest place round Brokenspire (the road kinds and the gate) or in a point of its biomes
+    (FindWildDecals28, the workers' own rule), she put 9 m off it facing it, only that kind laid (rd.WildDecals28Only), the decal laid at
+    that place found; her body hidden, a picture with the decals and one with rd.WildDecals28 0: the pixels changed inside the decal's
+    projected box against the band round it (inside 4 % or more, and 2.5 times the band's share and 0.5 % more). A trail kind with no
+    place anywhere is not judged (PR 5 lays the trails). Then at the first area kind's place, every kind: the cap (rd.WildDecals28Density
+    8: more wanted than the cap, the cap laid, the pool no larger); each laid there faded by its size on the screen (a FadeScreenSize), its
+    box 2.5 m deep at most and turned to the ground's normal; the same decals at the same places after she went 200 m off and came
+    back (their keys, places within 1 cm and heights within 2 cm, within 40 m of her; none of them laid while she was away); the near
+    chunks' primitives but the ground and the characters near her taking no decals; the GPU's frame with, without and with the decals
+    (the same place, settled): recorded, the cost under 2 ms. The switches, the weather and the hour are put back"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True); ok = False
+    hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); q27_cvar("rd.Weather", "clear")
+        q27_cvar("rd.WildDecals28", 1); q27_cvar("rd.WildDecals28Only", "all"); q27_cvar("rd.WildDecals28Density", 1)
+        kinds = []
+        for ln in g.get_wild_decals28_kinds():
+            p = str(ln).split("|")
+            if len(p) >= 5: kinds.append({"name": p[0], "at": p[1], "mat": p[2], "decal": p[3] == "1", "biomes": [b for b in p[4].split(",") if b]})
+        res["kinds_list"] = kinds
+        mats = sorted({k["mat"].rsplit("/", 1)[-1].split(".")[0] for k in kinds if k["mat"] != "-"})
+        res["log_failures"] = d28_log_failures(mats)
+        ring = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r in (1200.0, 2500.0, 4000.0) for a in range(0, 360, 45)]
+        bpts = {}
+        first_area = None
+        for k in kinds:
+            rk = res["kinds"].setdefault(k["name"], {"at": k["at"]})
+            if k["at"] in ("road", "road_edge", "gate") or not k["biomes"]: origins = list(ring)
+            else:
+                origins = []
+                for bn in k["biomes"][:3]:
+                    if bn not in bpts: bpts[bn] = find_biome_point(bn)
+                    if bpts[bn]: origins.append(bpts[bn])
+                origins += ring[:8]
+            f = d28_find(k["name"], origins)
+            rk["found"] = f
+            if not f: continue
+            sx, sy = f[0], f[1]
+            st = d28_stand(sx, sy)
+            if not st: rk["stand"] = None; continue
+            q27_cvar("rd.WildDecals28Only", k["name"])
+            yield from l28_put((st[0], st[1]))
+            G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=st[3]), True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=st[3]))
+            rk["settled"] = yield from d28_settle()
+            near = [l for l in d28_lines(30.0) if l["kind"] == k["name"]]
+            mine = min(near, key=lambda l: math.hypot(l["x"] / 100.0 - sx, l["y"] / 100.0 - sy)) if near else None
+            rk["laid_n"] = len(near); rk["laid_other_kinds"] = sum(1 for l in d28_lines(80.0) if l["kind"] != k["name"])
+            rk["decal"] = mine
+            rk["off_m"] = round(math.hypot(mine["x"] / 100.0 - sx, mine["y"] / 100.0 - sy), 2) if mine else None
+            if not mine or rk["off_m"] > 1.5: continue
+            G["pawn"].set_actor_hidden_in_game(True)
+            try:
+                yield from rwait(1.5)
+                box = d28_box(mine); rk["box"] = box
+                p_on = yield from shot_wait13(f"decals28_{k['name']}_on")
+                q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                rk["laid_when_off"] = d28_info().get("laid")
+                p_off = yield from shot_wait13(f"decals28_{k['name']}_off")
+                q27_cvar("rd.WildDecals28", 1)
+            finally:
+                G["pawn"].set_actor_hidden_in_game(False)
+            if box and p_on and p_off:
+                rk["inside"], rk["band"], rk["inside_px"] = d28_changed(p_on, p_off, box)
+            if first_area is None and k["at"] not in ("road", "road_edge", "gate", "trail"): first_area = (st[0], st[1], k["name"])
+        q27_cvar("rd.WildDecals28Only", "all")
+        # ---- every kind at the first area kind's place: the cap, the same marks after 200 m, the receivers, the GPU's frame
+        if first_area:
+            pt = (first_area[0], first_area[1]); res["place"] = {"at_m": [round(pt[0]), round(pt[1])], "kind": first_area[2]}
+            yield from l28_put(pt)
+            a = yield from d28_settle(); res["place"]["info"] = a
+            within = lambda ls, r: {l["key"]: l for l in ls if math.hypot(l["x"] / 100.0 - pt[0], l["y"] / 100.0 - pt[1]) <= r}
+            A = d28_lines(80.0); first, first45 = within(A, 35.0), within(A, 45.0)
+            res["place"]["laid_35m"] = len(first)
+            res["place"]["fade_min"] = min([l["fade"] for l in A] or [0.0]); res["place"]["depth_max_cm"] = max([l["depth"] for l in A] or [0.0])
+            res["place"]["normal_z_min"] = round(min([l["n"][2] for l in A] or [0.0]), 3)
+            res["place"]["by_kind"] = {n_: sum(1 for l in A if l["kind"] == n_) for n_ in sorted({l["kind"] for l in A})}
+            res["receivers"] = str(g.get_wild_decals28_receivers(60.0)).split("|")
+            away = (pt[0] + 200.0, pt[1])
+            yield from l28_put(away)
+            yield from d28_settle()
+            res["away_info"] = d28_info()
+            res["away_still_laid"] = sum(1 for l in d28_lines(400.0) if l["key"] in first)
+            yield from l28_put(pt)
+            yield from d28_settle()
+            res["back_info"] = d28_info()
+            B = d28_lines(80.0); back, back45 = within(B, 35.0), within(B, 45.0)
+            common = set(first) & set(back45)
+            # (within 35 m one visit, within 45 m the other: her place after a put differs by centimetres, a decal on the edge is not lost)
+            res["revisit"] = {"first": len(first), "back": len(back), "common": len(common),
+                              "first_not_back": len(set(first) - set(back45)), "back_not_first": len(set(back) - set(first45)),
+                              "moved_cm": round(max([math.hypot(first[k_]["x"] - back[k_]["x"], first[k_]["y"] - back[k_]["y"]) for k_ in common] or [0.0]), 2),
+                              "dz_cm": round(max([abs(first[k_]["z"] - back[k_]["z"]) for k_ in common] or [0.0]), 2),
+                              "computed_again": res["back_info"].get("cells_done", 0) > res["away_info"].get("cells_done", 0)}
+            # (the cap: eight times the candidates)
+            q27_cvar("rd.WildDecals28Density", 8)
+            res["cap_info"] = yield from d28_settle(40.0)
+            q27_cvar("rd.WildDecals28Density", 1)
+            yield from d28_settle()
+            # (the GPU's frame: with, without, with; the place and the view held)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
+            g1 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+            g0 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 1); yield from d28_settle()
+            g2 = yield from d28_gpu()
+            res["gpu_ms"] = {"on": g1, "off": g0, "on_again": g2, "laid": d28_info().get("laid"), "cost": round((g1 + g2) / 2.0 - g0, 3)}
+        # ---- judged
+        conds = {"kinds_on_generator": len(kinds) >= 8,
+                 "every_kind_a_decal_material": all(k["mat"] != "-" and k["decal"] for k in kinds),
+                 "no_compile_failure": isinstance(res["log_failures"], dict) and "log" not in res["log_failures"] and not any(res["log_failures"].values())}
+        for k in kinds:
+            rk = res["kinds"].get(k["name"], {}); n = k["name"]
+            if not rk.get("found") and k["at"] == "trail":
+                rk["judged"] = "NOT JUDGED: no trail found (PR 5 lays them)"; continue
+            conds[f"{n}_found"] = bool(rk.get("found"))
+            conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= 1.5
+            conds[f"{n}_only_its_kind"] = rk.get("laid_other_kinds", 1) == 0
+            conds[f"{n}_off_none"] = rk.get("laid_when_off", 1) == 0
+            conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 2.5 * rk.get("band", 1) + 0.005
+        conds["area_place"] = first_area is not None
+        if first_area:
+            ci = res.get("cap_info", {}); rv = res.get("revisit", {}); rc = res.get("receivers", [])
+            conds["cap_held"] = ci.get("wanted", 0) > ci.get("cap", 0) and ci.get("laid") == ci.get("cap") and ci.get("pool", 999) <= ci.get("cap", 0)
+            conds["laid_before"] = rv.get("first", 0) >= 5
+            # (each faded by its size on the screen, its box no deeper than 2.5 m, turned to ground under 45 degrees)
+            pl = res.get("place", {})
+            conds["faded_far"] = pl.get("fade_min", 0) > 0
+            conds["boxes_shallow_and_turned"] = 0 < pl.get("depth_max_cm", 0) <= 250.5 and pl.get("normal_z_min", 0) >= 0.7
+            conds["gone_away"] = res.get("away_still_laid", 1) == 0
+            conds["same_marks_back"] = rv.get("first", 0) > 0 and rv.get("first_not_back", 1) == 0 and rv.get("back_not_first", 1) == 0 and rv.get("moved_cm", 99) <= 1.0 and rv.get("dz_cm", 99) <= 2.0
+            conds["cells_worked_out_again"] = bool(rv.get("computed_again"))
+            conds["only_ground_takes"] = len(rc) >= 4 and int(rc[0]) > 0 and int(rc[1]) == 0 and int(rc[3]) == 0
+            gm = res.get("gpu_ms", {})
+            conds["gpu_measured"] = gm.get("on", 0) > 0 and gm.get("off", 0) > 0 and gm.get("on_again", 0) > 0
+            conds["gpu_cost_under_2ms"] = gm.get("cost", 99) < 2.0
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.WildDecals28", 1); q27_cvar("rd.WildDecals28Only", "all"); q27_cvar("rd.WildDecals28Density", 1)
+        q27_cvar("rd.Weather", "auto")
+        try: g.set_town_hour(hour0)
+        except Exception: pass
+        G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("decals28", ok and "error" not in res, **res)
+
+
+STEPS["decals28"] = step_decals28
 
 
 # ================================================================================================ the list of 2026-12-14, PR 8

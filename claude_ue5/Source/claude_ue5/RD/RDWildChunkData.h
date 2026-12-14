@@ -19,6 +19,9 @@ struct FRDWLayers28
 		/** the entry's own hash salt: its biome's name, its mesh's path and which of that mesh's entries in the biome it is (0 the first), so
 		 *  an entry appended or split moves no other entry's plants */
 		uint32 Salt = 0;
+		/** the salt of the rule's fields (its noise, scale and colour): its mesh's path alone, so a mesh's patches run on across a biome's
+		 *  border instead of breaking there (a28b: by the biome's salt, a third of the meadows' grass was the next biome's, patched apart) */
+		uint32 Field = 0;
 		bool bAny = false;
 		/** (PR 3) a neighbourhood rule: the entry is scattered by FRDWScatter28 */
 		bool bNeigh = false;
@@ -94,6 +97,14 @@ struct FRDWChunkData
 	 *  those thinned by a least distance, world samples taken beyond the chunk's own, and its time (ms) */
 	int32 Neigh28Cands = 0, Neigh28Margin = 0, Neigh28Thinned = 0, Neigh28Samples = 0;
 	double Neigh28Ms = 0.0;
+	/** (PR 5, RDList28c.cpp) rd.Trails28 as the job was asked (read once, on the game thread): 0 the scatter's path rule sees no trail */
+	int32 Trails28 = 0;
+	/** (PR 6, RDList28d.cpp) rd.Ground28 as the job was asked (StampWildGround28, on the game thread): 0 (a job nobody stamped too: the
+	 *  probe's) the ground's vertices as before the list; 1 the new layers and the field rows' crop carried to a field's edge. The world
+	 *  samples the layers took beyond the chunk's own (the fresh water's lattice in its margin) and their time (ms) */
+	int32 Ground28 = 0;
+	int32 Ground28Samples = 0;
+	double Ground28Ms = 0.0;
 };
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
@@ -118,8 +129,13 @@ float RDWildCurve28(const FRDWildWorld& W, double X, double Y, float RadiusM);
 /** (PR 3) the distance from a point to the nearest road's or track's bed (its line less its half width: a major road 4.9 m, a track
  *  2.2 m), and PR 5's trails' (RDWildTrailDist28); MaxM when none is nearer */
 float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM);
-/** (PR 3) the hook for PR 5's trails: their distance from a point (MaxM: none yet) */
+/** (PR 5, RDList28c.cpp) the trails' distance from a point: from the nearest trail's edge (its line less its half width), MaxM when none
+ *  is nearer; a pure function of the world (the trails made per cell when first asked) */
 float RDWildTrailDist28(const FRDWildWorld& W, double X, double Y, float MaxM);
+/** (PR 5) the trails' segments over a box (world m: x0, y0, x1, y1), their half widths, and the forest paths' clearings (x, y, radius m) */
+void RDWildTrailSegs28(const FRDWildWorld& W, const FBox2D& Box, TArray<FVector4>& OutSegs, TArray<double>& OutHalf, TArray<FVector>& OutClear);
+/** (PR 5) rd.Trails28 (1 by default; 0: no trail drawn, the scatter's trail distance off) */
+int32 RDWildTrails28Switch();
 
 /** what the worker threads hand back, and the world's making (shared: the tasks outlive nothing they point at) */
 struct FRDWStream
@@ -129,6 +145,19 @@ struct FRDWStream
 };
 
 void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D);
+/** (PR 6, RDList28d.cpp) rd.Ground28 (1 by default; 0: the ground's new layers at 0 and the field rows as before) */
+int32 RDWildGround28Switch();
+/** (PR 6) the new layers at a point from the world's functions: its sample, the distance to the nearest fresh water (m: a lake, a river,
+ *  a pond, a marsh pool; FreshM capped at the search's reach) */
+FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, float FreshM);
+/** (PR 6) every vertex's layers of a chunk's 2 m grid (Nv x Nv, its samples S with their border of one), on its worker */
+void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDWSample>& S, TArray<FRDWGroundLayers28>& Out);
+/** (PR 6) the drawn grid's (M x M) field rows' way and crop (UV0) given to each vertex outside a field (UV3's V 0) from its heaviest
+ *  field neighbour across a triangle's edge: a triangle at a field's edge no longer interpolates the crop toward 0 */
+void RDWildGround28Dilate(TArray<FVector2D>& U0, const TArray<FVector2D>& U3, int32 M);
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out);
+/** RDWildProbe's -Trails28 (RDList28c.cpp): each trail biome's square (Half m round the region's site nearest (X, Y)): its trails by kind,
+ *  their share of the biome's ground, and what they cross (fields, roads, water, terraces, yards: each should be 0), as lines into Out */
+bool RDWildTrails28Probe(const FRDWildWorld& W, const TArray<FString>& Want, double X, double Y, double Half, FString& Out);
