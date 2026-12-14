@@ -14,6 +14,13 @@
 //  - put back: when she leaves, the switch turned off, DLSS chosen, on world cleanup and before exit; only a value still as the rule set it
 //    (one the player or the console changed since is theirs).
 //  - each change logged (RDSQUAREDYNRES) with the frames' times round it (2 s before, 3 s after).
+//  - parked (PR 2, rd.SquareDynResPark 1): the engine's dynamic resolution switched from Enabled to Disabled made the GPU's next 3 to 10 s
+//    slow (52 to 190 ms a frame at 4K, in 16 ways of 16 at Ashenreach's square, even from a share already back at the static one: the A/B's
+//    s50 then off), while a fixed share with it left Enabled read as off did (s50 against off: 24.8 to 29.0 fps against 23 to 28.7). So
+//    when she leaves the band the rule eases back and stays Enabled, its least and most both the static share and its budget out of reach
+//    (nothing scales: the other budgets the engine drives with it neither); it lets go for real only where nobody sees the slow frames:
+//    under the loading cover (another town, the wilds' travel, a dungeon's way in), at world cleanup and exit; and when the switch goes to
+//    0, DLSS is chosen or TSR stops. rd.SquareDynResPark 0: PR 1's let go at once.
 #include "RD/RDSquareDynRes.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
@@ -56,6 +63,18 @@ static TAutoConsoleVariable<float> CVarRDSquareDynResEase(TEXT("rd.SquareDynResE
 static TAutoConsoleVariable<float> CVarRDSquareDynResGap(TEXT("rd.SquareDynResGap"), 2.f,
 	TEXT("rd.SquareDynRes: the least real time in seconds between two changes (turning the switch off puts the values back at once)"));
 
+static TAutoConsoleVariable<float> CVarRDSquareDynResFix(TEXT("rd.SquareDynResFix"), 0.f,
+	TEXT("rd.SquareDynRes: a share in % (1-100) pins the rule's least and most to it while it holds (never over the static share), for the square map's fixed shares (-RDSquareMapShares); 0: the rule's own range"));
+
+static TAutoConsoleVariable<int32> CVarRDSquareDynResPark(TEXT("rd.SquareDynResPark"), 1,
+	TEXT("rd.SquareDynRes: 1 when she leaves, the rule eases back and stays parked at the static share (Enabled, nothing scaled) until a loading cover, world cleanup or exit hides the switch off (disabling it slowed the GPU for 3 to 10 s); 0 lets go at once (PR 1's rule)"));
+static TAutoConsoleVariable<int32> CVarRDSquareDynResParkHow(TEXT("rd.SquareDynResParkHow"), 0,
+	TEXT("rd.SquareDynRes parked: 0 its least and most both the static share; 1 held as the ease leaves it (its least the rule's, its budget out of reach)"));
+static TAutoConsoleVariable<int32> CVarRDSquareDynResUnparkReset(TEXT("rd.SquareDynResUnparkReset"), 0,
+	TEXT("rd.SquareDynRes: 1 the engine's history of frames forgotten when it comes on again from parked (as from off: then the GPU was slow for seconds, 2 to 81 frames over 80 ms in the 8 s after, at Ashenreach's square in the package); 0 kept (none)"));
+static TAutoConsoleVariable<int32> CVarRDSquareDynResAway(TEXT("rd.SquareDynResAway"), 0,
+	TEXT("rd.SquareDynRes: 1 the rule takes her as out of every band wherever she stands (for measuring the leaving in place: the square map's 'away' modes); 0 by her place"));
+
 static TAutoConsoleVariable<int32> CVarRDSquareDynResProbe(TEXT("rd.SquareDynResProbe"), 0,
 	TEXT("rd.SquareDynRes: 1 reads what is drawn (the main view's drawn share) even while rd.SquareDynRes is 0 (the tests' and the square map's off readings); it is read whenever rd.SquareDynRes is not 0"));
 
@@ -68,12 +87,14 @@ namespace
 		TEXT("r.DynamicRes.MaxScreenPercentage"), TEXT("r.DynamicRes.FrameTimeBudget") };
 
 	struct FRDSdrFrame { double T = 0.0; float Ms = 0.f; };
-	struct FRDSdrChange { int32 N = 0; double T = 0.0; bool bOn = false; bool bDone = false; FString Why; float BeforeMean = 0.f, AfterMean = 0.f, AfterMax = 0.f; };
+	struct FRDSdrChange { int32 N = 0; double T = 0.0; bool bOn = false; bool bDone = false; FString Why; float BeforeMean = 0.f, AfterMean = 0.f, AfterMax = 0.f;
+		float LateMean = 0.f; int32 Slow = 0; };   // (PR 2: 3 to 8 s after, and the frames over 80 ms in the 8 s after: the switch's slow spells last 3 to 10 s)
 
 	// (the rule's phases: off; armed (the least, the bound and the budget set, OperationMode not yet: the engine's bound is read from
 	// MaxScreenPercentage a frame behind, so the mode waits two frames, or its first frame could be sized at 100 %: the plan's review);
 	// on; easing (she left: the budget raised so the engine climbs back toward the static share before the switch, not one jump))
-	enum ERDSdrPhase { SdrOff, SdrArmed, SdrOn, SdrEasing };
+	// parked (PR 2): she left, it eased back and stays Enabled at the static share until a cover hides the switch off
+	enum ERDSdrPhase { SdrOff, SdrArmed, SdrOn, SdrEasing, SdrParked };
 
 	struct FRDSdr
 	{
@@ -191,17 +212,20 @@ namespace
 	void RDSdrMeasure(FRDSdrChange& C, double Now, bool bFinal)
 	{
 		if (C.bDone) return;
-		double Bs = 0.0, As = 0.0; int32 Bn = 0, An = 0; float Am = 0.f;
+		double Bs = 0.0, As = 0.0, Ls = 0.0; int32 Bn = 0, An = 0, Ln = 0, Sl = 0; float Am = 0.f;
 		for (const FRDSdrFrame& F : GRDSdr.Frames)
 		{
 			if (F.T >= C.T - 2.0 && F.T < C.T) { Bs += F.Ms; ++Bn; }
 			else if (F.T >= C.T && F.T <= C.T + 3.0) { As += F.Ms; ++An; Am = FMath::Max(Am, F.Ms); }
+			else if (F.T > C.T + 3.0 && F.T <= C.T + 8.0) { Ls += F.Ms; ++Ln; }
+			if (F.T >= C.T && F.T <= C.T + 8.0 && F.Ms > 80.f) ++Sl;
 		}
 		C.BeforeMean = Bn ? (float)(Bs / Bn) : 0.f; C.AfterMean = An ? (float)(As / An) : 0.f; C.AfterMax = Am;
-		if (Now - C.T < 3.0 && !bFinal) return;
+		C.LateMean = Ln ? (float)(Ls / Ln) : 0.f; C.Slow = Sl;
+		if (Now - C.T < 8.0 && !bFinal) return;
 		C.bDone = true;
-		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES change %d (%s, %s): frames 2 s before mean %.1f ms; 3 s after mean %.1f max %.1f ms (%d frames)%s"),
-			C.N, C.bOn ? TEXT("on") : TEXT("off"), *C.Why, C.BeforeMean, C.AfterMean, C.AfterMax, An, Now - C.T < 3.0 ? TEXT(" (cut short)") : TEXT(""));
+		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES change %d (%s, %s): frames 2 s before mean %.1f ms; 3 s after mean %.1f max %.1f ms (%d frames); 3 to 8 s after mean %.1f ms; %d frames over 80 ms in 8 s%s"),
+			C.N, C.bOn ? TEXT("on") : TEXT("off"), *C.Why, C.BeforeMean, C.AfterMean, C.AfterMax, An, C.LateMean, C.Slow, Now - C.T < 8.0 ? TEXT(" (cut short)") : TEXT(""));
 	}
 
 	void RDSdrRecord(bool bOn, const FString& Why)
@@ -220,12 +244,25 @@ namespace
 		return T;
 	}
 
-	/** the values the rule wants (bMode: OperationMode too; the others first, the mode two frames later) */
-	void RDSdrSetValues(float Share, bool bMode, float BudgetOverride = -1.f)
+	/** the least and most share the rule asks for: its least up to the static share, or rd.SquareDynResFix's one share for both */
+	void RDSdrRange(float Share, float& Min, float& Max)
+	{
+		Max = FMath::Clamp(Share, 1.f, 100.f);
+		const float Fix = CVarRDSquareDynResFix.GetValueOnGameThread();
+		if (Fix > 0.f) { Max = FMath::Clamp(Fix, 1.f, Max); Min = Max; return; }
+		Min = FMath::Clamp(CVarRDSquareDynResMin.GetValueOnGameThread(), 1.f, Max);
+	}
+
+	/** the budget while parked or easing back: out of the engine's reach, so nothing it drives is scaled */
+	constexpr float RDSdrIdleBudget = 1000.f;
+
+	/** the values the rule wants (bMode: OperationMode too; the others first, the mode two frames later; bPark: the least and most both the
+	 *  static share) */
+	void RDSdrSetValues(float Share, bool bMode, float BudgetOverride = -1.f, bool bPark = false)
 	{
 		FRDSdr& S = GRDSdr;
-		const float Max = FMath::Clamp(Share, 1.f, 100.f);
-		const float Min = FMath::Clamp(CVarRDSquareDynResMin.GetValueOnGameThread(), 1.f, Max);
+		float Min = 0.f, Max = 0.f; RDSdrRange(Share, Min, Max);
+		if (bPark) { Max = FMath::Clamp(Share, 1.f, 100.f); if (CVarRDSquareDynResParkHow.GetValueOnGameThread() == 0) Min = Max; }
 		const float Budget = BudgetOverride > 0.f ? BudgetOverride : FMath::Max(1.f, CVarRDSquareDynResBudget.GetValueOnGameThread());
 		const float Want[SdrVars] = { 2.f, Min, Max, Budget };
 		for (int32 I = 0; I < SdrVars; ++I)
@@ -251,12 +288,12 @@ namespace
 	}
 
 	/** on: OperationMode 2, the engine's history of frames forgotten (it kept the last visit's, drawn at another share) */
-	void RDSdrOn(float Share)
+	void RDSdrOn(float Share, bool bReset = true)
 	{
 		FRDSdr& S = GRDSdr;
 		const FString From = RDSdrValues();
 		RDSdrSetValues(Share, true);
-		if (GEngine && GEngine->GetDynamicResolutionState()) GEngine->GetDynamicResolutionState()->ResetHistory();
+		if (bReset && GEngine && GEngine->GetDynamicResolutionState()) GEngine->GetDynamicResolutionState()->ResetHistory();
 		S.Phase = SdrOn; S.OnFrame = GFrameCounter; S.BoundSaid = 0; S.Least = -1.f;
 		GRDSdrD.OnMax = GRDSdrD.OnLeast = GRDSdrD.OnFirst = -1.f; GRDSdrD.OnN = 0; GRDSdrD.Said = 0;
 		RDSdrRecord(true, S.Why);
@@ -285,6 +322,43 @@ namespace
 		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES off (%s): mode min max budget %s -> %s (frame %llu)%s%s"), Why, *From, *To, (unsigned long long)GFrameCounter,
 			Kept.IsEmpty() ? TEXT("") : TEXT("; changed since, left as they are:"), *Kept);
 	}
+
+	/** parked: Enabled kept, the least and most the static share, the budget out of reach (she left; the switch off waits for a cover) */
+	void RDSdrPark(const TCHAR* Why, float Share)
+	{
+		FRDSdr& S = GRDSdr;
+		const FString From = RDSdrValues();
+		RDSdrSetValues(Share, true, RDSdrIdleBudget, true);
+		S.Phase = SdrParked; S.Why = FString::Printf(TEXT("parked (%s)"), Why);
+		GRDSdrD.OffFrame = GFrameCounter; GRDSdrD.OffMax = GRDSdrD.OffLeast = -1.f;
+		RDSdrRecord(false, FString::Printf(TEXT("%s, parked"), Why));
+		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES parked (%s): mode min max budget %s -> %s (frame %llu)"), Why, *From, *RDSdrValues(), (unsigned long long)GFrameCounter);
+	}
+
+	/** while it holds (on or parked): the values set again where they moved; one the player or the console changed is the one put back later
+	 *  (PR #258's review), one that only moved with the window's size or a switch is still the rule's own */
+	void RDSdrKeep(float Share, bool bPark)
+	{
+		FRDSdr& S = GRDSdr;
+		float Min = 0.f, Max = 0.f; RDSdrRange(Share, Min, Max);
+		if (bPark) { Max = FMath::Clamp(Share, 1.f, 100.f); if (CVarRDSquareDynResParkHow.GetValueOnGameThread() == 0) Min = Max; }
+		const float Budget = bPark ? RDSdrIdleBudget : FMath::Max(1.f, CVarRDSquareDynResBudget.GetValueOnGameThread());
+		if (RDSdrSame(RDSdrGet(SdrMode), 2.f) && RDSdrSame(RDSdrGet(SdrMin), Min) && RDSdrSame(RDSdrGet(SdrMax), Max) && RDSdrSame(RDSdrGet(SdrBudget), Budget)) return;
+		const FString From = RDSdrValues();
+		for (int32 I = 0; I < SdrVars; ++I)
+		{
+			const float Cur = RDSdrGet(I);
+			if (S.Set[I] >= 0.f && !RDSdrSame(Cur, S.Set[I]))
+			{
+				UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES %s set to %.1f while it holds: kept to put back (was %.1f)"), RDSdrName[I], Cur, S.Saved[I]);
+				S.Saved[I] = Cur;
+			}
+		}
+		RDSdrSetValues(Share, true, bPark ? RDSdrIdleBudget : -1.f, bPark);
+		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES held values set again: %s -> %s"), *From, *RDSdrValues());
+	}
+
+	bool RDSdrParkOn() { return CVarRDSquareDynResPark.GetValueOnGameThread() != 0; }
 
 	ARDDungeonGenerator* RDSdrGen(UWorld* W, double Now)
 	{
@@ -326,14 +400,18 @@ namespace
 			return false;
 		}
 		S.bSaidDlss = false;
+		// (under the loading cover the rule lets go whatever the mode: asked first, or 2 would arm and let go again every look)
+		if (G && G->IsCoverUp16()) return false;
 		if (Mode >= 2) { Why = TEXT("everywhere"); return true; }
-		if (!G || G->bMenuDryRun || G->InBuilding17 >= 0) return false;
+		if (!G || G->bMenuDryRun || G->InBuilding17 >= 0 || G->IsCoverUp16()) return false;
+		if (CVarRDSquareDynResAway.GetValueOnGameThread() != 0) return false;
 		const APawn* Her = UGameplayStatics::GetPlayerPawn(W, 0);
 		if (!Her) return false;
 		S.DistM = RDSdrDistance(G, Her->GetActorLocation());
 		if (S.DistM < 0.0) return false;
 		const double Band = FMath::Max(0.f, CVarRDSquareDynResBand.GetValueOnGameThread());
-		const double Hold = Band + (S.bActive ? FMath::Max(0.f, CVarRDSquareDynResMargin.GetValueOnGameThread()) : 0.f);
+		// (the margin only while it holds: parked it keeps its values but she comes back on at the band's own line (PR 2's review))
+		const double Hold = Band + ((S.bActive && S.Phase != SdrParked) ? FMath::Max(0.f, CVarRDSquareDynResMargin.GetValueOnGameThread()) : 0.f);
 		if (S.DistM > Hold) return false;
 		Why = FString::Printf(TEXT("square of %s%s"), *G->TownName, S.DistM > Band ? TEXT(" (margin)") : TEXT(""));
 		return true;
@@ -347,7 +425,7 @@ namespace
 		if (S.LastFrame > 0.0) { FRDSdrFrame F; F.T = Now; F.Ms = (float)((Now - S.LastFrame) * 1000.0); S.Frames.Add(F); }
 		S.LastFrame = Now;
 		int32 Drop = 0;
-		while (Drop < S.Frames.Num() && Now - S.Frames[Drop].T > 8.0) ++Drop;
+		while (Drop < S.Frames.Num() && Now - S.Frames[Drop].T > 12.0) ++Drop;
 		if (Drop > 0) S.Frames.RemoveAt(0, Drop, EAllowShrinking::No);
 		for (FRDSdrChange& C : S.Log) RDSdrMeasure(C, Now, false);
 		const int32 Mode = RDSquareDynResMode();
@@ -381,7 +459,7 @@ namespace
 							(long long)R.Frame - (long long)S.OnFrame, R.W, R.H, R.OW, R.OH, F, RDSdrStaticShare() / 100.f);
 					}
 				}
-				else if (S.Phase == SdrOff && R.Frame >= D.OffFrame + 4)
+				else if ((S.Phase == SdrOff || S.Phase == SdrParked) && R.Frame >= D.OffFrame + 4)
 				{
 					D.OffMax = FMath::Max(D.OffMax, F);
 					D.OffLeast = D.OffLeast < 0.f ? F : FMath::Min(D.OffLeast, F);
@@ -422,9 +500,17 @@ namespace
 		S.bWanted = bWant;
 		const float Gap = FMath::Max(0.f, CVarRDSquareDynResGap.GetValueOnGameThread());
 		if (Mode == 0) { if (S.bActive) RDSdrTurnOff(TEXT("rd.SquareDynRes 0")); return; }
-		// (another city than the one it took hold for: let go at once, whatever the gap; the new square takes hold again after the gap)
-		if (S.bActive && Mode == 1 && G && G->TownName != S.Town) { RDSdrTurnOff(TEXT("town changed")); return; }
+		// (a loading cover up: the switch off and its slow frames are hidden under it; a parked rule always lets go here)
+		if (S.bActive && G && G->IsCoverUp16()) { RDSdrTurnOff(TEXT("under the loading cover")); return; }
 		const float Share = RDSdrStaticShare();
+		// (another city than the one it took hold for: let go of the square at once, whatever the gap, parked if it was on (a travel raises the
+		//  cover, which lets go for real); the new square takes hold again after the gap)
+		if (S.bActive && Mode == 1 && G && G->TownName != S.Town)
+		{
+			if (S.Phase == SdrParked) S.Town = G->TownName;
+			else if ((S.Phase == SdrOn || S.Phase == SdrEasing) && RDSdrParkOn() && Share > 0.f) { RDSdrPark(TEXT("town changed"), Share); S.Town = G->TownName; return; }
+			else { RDSdrTurnOff(TEXT("town changed")); return; }
+		}
 		switch (S.Phase)
 		{
 		case SdrOff:
@@ -438,38 +524,21 @@ namespace
 			{
 				// (held: the bound follows the window's size, the least and the budget their switches; a value set back by someone is set again)
 				S.Why = Why;
-				if (Share > 0.f)
-				{
-					const FString From = RDSdrValues();
-					const float Max = FMath::Clamp(Share, 1.f, 100.f);
-					const float Min = FMath::Clamp(CVarRDSquareDynResMin.GetValueOnGameThread(), 1.f, Max);
-					const float Budget = FMath::Max(1.f, CVarRDSquareDynResBudget.GetValueOnGameThread());
-					if (!RDSdrSame(RDSdrGet(SdrMode), 2.f) || !RDSdrSame(RDSdrGet(SdrMin), Min) || !RDSdrSame(RDSdrGet(SdrMax), Max) || !RDSdrSame(RDSdrGet(SdrBudget), Budget))
-					{
-						// (a value the player changed while it holds is the one put back when she leaves, not the one found before: PR #258's
-						//  review; a value that only moved with the window's size or a switch is still the rule's own)
-						for (int32 I = 0; I < SdrVars; ++I)
-						{
-							const float Cur = RDSdrGet(I);
-							if (S.Set[I] >= 0.f && !RDSdrSame(Cur, S.Set[I]))
-							{
-								UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES %s set to %.1f while it holds: kept to put back (was %.1f)"), RDSdrName[I], Cur, S.Saved[I]);
-								S.Saved[I] = Cur;
-							}
-						}
-						RDSdrSetValues(Share, true);
-						UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES held values set again: %s -> %s"), *From, *RDSdrValues());
-					}
-				}
+				if (Share > 0.f) RDSdrKeep(Share, false);
 				return;
 			}
 			if (Now - S.LastChange < Gap) return;
 			{
 				// (she left: the budget raised for rd.SquareDynResEase s, so the engine climbs back toward the static share first)
 				const float Ease = FMath::Max(0.f, CVarRDSquareDynResEase.GetValueOnGameThread());
-				if (Ease <= 0.f || Share <= 0.f) { RDSdrTurnOff(TEXT("left")); return; }
-				RDSdrSetValues(Share, true, 1000.f);
+				if (Ease <= 0.f || Share <= 0.f)
+				{
+					if (RDSdrParkOn() && Share > 0.f) RDSdrPark(TEXT("left"), Share); else RDSdrTurnOff(TEXT("left"));
+					return;
+				}
+				RDSdrSetValues(Share, true, RDSdrIdleBudget);
 				S.Phase = SdrEasing; S.EaseStart = Now;
+				RDSdrRecord(false, TEXT("left, easing"));
 				UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES easing back for %.1f s: %s"), Ease, *RDSdrValues());
 			}
 			return;
@@ -480,7 +549,23 @@ namespace
 				UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES back while easing (%s): %s"), *Why, *RDSdrValues());
 				return;
 			}
-			if (Now - S.EaseStart >= FMath::Max(0.f, CVarRDSquareDynResEase.GetValueOnGameThread())) RDSdrTurnOff(TEXT("left"));
+			if (Now - S.EaseStart >= FMath::Max(0.f, CVarRDSquareDynResEase.GetValueOnGameThread()))
+			{
+				if (RDSdrParkOn() && Share > 0.f) RDSdrPark(TEXT("left"), Share); else RDSdrTurnOff(TEXT("left"));
+			}
+			return;
+		case SdrParked:
+			// (back in a band: on again from here, no arming (the mode is already 2 and its bound the static share), after the gap; parked
+			//  with the switch turned to 0 here lets go (rd.SquareDynResPark 0: PR 1's rule from now on))
+			if (!RDSdrParkOn()) { RDSdrTurnOff(TEXT("rd.SquareDynResPark 0")); return; }
+			if (bWant && Share > 0.f && Now - S.LastChange >= Gap)
+			{
+				S.Why = Why; S.World = W;
+				S.Town = G ? G->TownName : FString();
+				RDSdrOn(Share, CVarRDSquareDynResUnparkReset.GetValueOnGameThread() != 0);
+				return;
+			}
+			if (Share > 0.f) RDSdrKeep(Share, true);
 			return;
 		default: return;
 		}
@@ -499,6 +584,14 @@ namespace
 		}
 	}
 }
+
+float RDSquareDynResDrawnLast() { return GRDSdrD.Last; }
+
+bool RDSquareDynResHolds() { return GRDSdr.bActive && GRDSdr.Phase != SdrParked; }
+
+bool RDSquareDynResParked() { return GRDSdr.bActive && GRDSdr.Phase == SdrParked; }
+
+bool RDSquareDynResActive() { return GRDSdr.bActive; }
 
 FString RDSquareDynResEngine()
 {
@@ -526,6 +619,20 @@ static FDelayedAutoRegisterHelper GRDSdrRegister(EDelayedRegisterRunPhase::EndOf
 	{
 		CVarRDSquareDynRes.AsVariable()->Set(FMath::Clamp(M, 0, 2), ECVF_SetByCommandline);
 		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES -RDSquareDynRes=%d"), M);
+	}
+	// (-RDSquareDynResVars=<name>=<value>,...: rd.SquareDynRes<name> set as from the command line, for the package's measures)
+	FString Vars;
+	if (FParse::Value(FCommandLine::Get(), TEXT("RDSquareDynResVars="), Vars, false))
+	{
+		TArray<FString> Items; Vars.ParseIntoArray(Items, TEXT(","), true);
+		for (const FString& It : Items)
+		{
+			FString K, V;
+			if (!It.Split(TEXT("="), &K, &V)) continue;
+			IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(*(TEXT("rd.SquareDynRes") + K.TrimStartAndEnd()));
+			if (C) C->Set(*V.TrimStartAndEnd(), ECVF_SetByCommandline);
+			UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES -RDSquareDynResVars: rd.SquareDynRes%s=%s%s"), *K, *V, C ? TEXT("") : TEXT(" (no such variable)"));
+		}
 	}
 	FWorldDelegates::OnWorldPostActorTick.AddStatic(&RDSdrTick);
 	// (a paused world ticks no actors and broadcasts no post actor tick: the Escape menu, the inventory and the panels pause the game.
@@ -566,8 +673,8 @@ TArray<FString> URDSquareDynResLib::GetSquareDynResChanges()
 {
 	TArray<FString> Out;
 	for (const FRDSdrChange& C : GRDSdr.Log)
-		Out.Add(FString::Printf(TEXT("change|%d|%s|%s|%.1f|%.1f|%.1f|%d"), C.N, C.bOn ? TEXT("on") : TEXT("off"), *C.Why.Replace(TEXT("|"), TEXT("/")),
-			C.BeforeMean, C.AfterMean, C.AfterMax, C.bDone ? 1 : 0));
+		Out.Add(FString::Printf(TEXT("change|%d|%s|%s|%.1f|%.1f|%.1f|%d|%.1f|%d"), C.N, C.bOn ? TEXT("on") : TEXT("off"), *C.Why.Replace(TEXT("|"), TEXT("/")),
+			C.BeforeMean, C.AfterMean, C.AfterMax, C.bDone ? 1 : 0, C.LateMean, C.Slow));
 	return Out;
 }
 

@@ -12086,9 +12086,13 @@ def step_dynres27d():
     gs = unreal.SystemLibrary
     was_mode = gs.get_console_variable_int_value("rd.SquareDynRes")
     was_ovr = gs.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage")
+    # (parking (rd.SquareDynResPark 1) holds the engine Enabled at the static share after a let-go: this step measures the let-go to off,
+    #  so parking is off for it and put back after)
+    was_park = gs.get_console_variable_int_value("rd.SquareDynResPark")
     up0 = None
     try:
         c = yield from restart("Warrior"); yield from rwait(0.5)
+        cvar27("rd.SquareDynResPark", 0)
         kill_all_near(G["pawn"].get_actor_location(), 5000)
         # (the rule holds with TSR only: an upscaler saved in the settings (DLSS) is set to TSR for the step and put back after)
         up0 = int(str(G["gen"].get_upscaler31()).split("|")[0]); res["upscaler_found"] = up0
@@ -12116,6 +12120,7 @@ def step_dynres27d():
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
         cvar27("rd.SquareDynRes", was_mode)
+        cvar27("rd.SquareDynResPark", was_park)
         cvar27("r.Editor.Viewport.OverridePIEScreenPercentage", was_ovr)
         if up0: G["gen"].set_upscaler31(up0)
         quiet(False)
