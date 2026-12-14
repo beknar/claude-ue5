@@ -176,15 +176,15 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			const FVector2D& S = W.CellSite[K];
 			if (W.Continent(S.X, S.Y) < 0.f) continue;
 			++Land;
-			const int32 B = W.CellBiome[K];
-			if (!Count.IsValidIndex(B)) continue;
-			++Count[B]; Near[B] = FMath::Min(Near[B], FVector2D::Distance(S, Home));
-			if (Jb && B == *Jb) Txt += FString::Printf(TEXT("jungle|%d|%d|%.0f|%.0f|%.1f\n"), K / W.CellsY, K % W.CellsY, S.X, S.Y, FVector2D::Distance(S, Home) / 1000.0);
+			const int32 Bk = W.CellBiome[K];
+			if (!Count.IsValidIndex(Bk)) continue;
+			++Count[Bk]; Near[Bk] = FMath::Min(Near[Bk], FVector2D::Distance(S, Home));
+			if (Jb && Bk == *Jb) Txt += FString::Printf(TEXT("jungle|%d|%d|%.0f|%.0f|%.1f\n"), K / W.CellsY, K % W.CellsY, S.X, S.Y, FVector2D::Distance(S, Home) / 1000.0);
 		}
-		for (int32 B = 0; B < W.Biomes.Num(); ++B)
+		for (int32 Bk = 0; Bk < W.Biomes.Num(); ++Bk)
 		{
-			Txt += FString::Printf(TEXT("cells|%s|%d|%.4f|%.1f\n"), *W.Biomes[B].Name, Count[B], Land > 0 ? (float)Count[B] / Land : 0.f, Count[B] > 0 ? Near[B] / 1000.0 : -1.0);
-			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE cells %s %d (%.1f %% of %d land cells), nearest %.1f km from Brokenspire"), *W.Biomes[B].Name, Count[B], Land > 0 ? 100.f * Count[B] / Land : 0.f, Land, Count[B] > 0 ? Near[B] / 1000.0 : -1.0);
+			Txt += FString::Printf(TEXT("cells|%s|%d|%.4f|%.1f\n"), *W.Biomes[Bk].Name, Count[Bk], Land > 0 ? (float)Count[Bk] / Land : 0.f, Count[Bk] > 0 ? Near[Bk] / 1000.0 : -1.0);
+			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE cells %s %d (%.1f %% of %d land cells), nearest %.1f km from Brokenspire"), *W.Biomes[Bk].Name, Count[Bk], Land > 0 ? 100.f * Count[Bk] / Land : 0.f, Land, Count[Bk] > 0 ? Near[Bk] / 1000.0 : -1.0);
 		}
 		TArray<FString> Names; SlopeList.ParseIntoArray(Names, TEXT(","), true);
 		for (FString& Bn : Names)
