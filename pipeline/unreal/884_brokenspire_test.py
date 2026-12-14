@@ -17079,6 +17079,265 @@ def step_density27():
 
 STEPS.update({"density27": step_density27})
 
+
+# ------------------------------------------------------------------------------------------------ the user's of 2026-12-13: dynamic resolution in the squares
+SDR_FIELDS = ("tag", "mode", "holds", "why", "status", "fraction", "bound", "op_mode", "min_pct", "max_pct", "budget_ms", "saved_mode", "saved_min",
+              "saved_max", "saved_budget", "changes", "dist_m", "static_share", "tsr", "evals", "least", "wanted", "phase",
+              "drawn", "drawn_on_max", "drawn_on_least", "drawn_on_first", "drawn_on_n", "drawn_off_max", "drawn_off_least")
+SDR_VARS = ("r.DynamicRes.OperationMode", "r.DynamicRes.MinScreenPercentage", "r.DynamicRes.MaxScreenPercentage", "r.DynamicRes.FrameTimeBudget")
+
+
+def sdr():
+    p = str(unreal.RDSquareDynResLib.get_square_dyn_res()).split("|")
+    out = {}
+    for i, k in enumerate(SDR_FIELDS):
+        if i >= len(p): break
+        v = p[i]
+        try: out[k] = int(v) if k in ("mode", "holds", "changes", "tsr", "evals", "wanted", "phase", "drawn_on_n") else float(v) if k not in ("tag", "why", "status") else v
+        except ValueError: out[k] = v
+    return out
+
+
+def sdr_vars():
+    return [round(unreal.SystemLibrary.get_console_variable_float_value(n), 2) for n in SDR_VARS]
+
+
+def sdr_settle(want_phase=None, sec=6.0):
+    """the rule's state after at least three of its evaluations (four a second), or once it reads the phase wanted"""
+    e0 = sdr().get("evals", 0); t0 = time.time(); s = sdr()
+    while time.time() - t0 < sec:
+        yield from rwait(0.25); s = sdr()
+        if s.get("evals", 0) - e0 >= 3 and (want_phase is None or s.get("phase") == want_phase): break
+    return s
+
+
+def step_dynres27():
+    """the user's of 2026-12-13 ("yes, build it and measure it": dynamic resolution on near a city's square only, with TSR; RD/RDSquareDynRes.cpp,
+    docs/square_dynres_plan.md): Brokenspire at noon. Off by default (Disabled in the square). rd.SquareDynRes 1: on in the square, its bound
+    the engine's static share (r.ScreenPercentage 60 at the console's priority: 60), the values it set; a budget of 5 ms: the engine's fraction
+    falls below the bound (to the least, not under it) and the GPU's time at the same spot is lower; the band's edge from the square's side
+    (on 1 m inside the band, held 3 m past it by the margin, off 10 m past it after its ease, and not on again 3 m past it from outside); a
+    street 40 m beyond: Disabled and every value put back as it was (non-default ones set at the console's priority before); the player's
+    OperationMode set back to 0 while held: set again; DLSS chosen while on: off at once (where DLSS runs); rd.SquareDynRes 0: off at once;
+    rd.GoTo to another city while on: off. Pictures of the square at the bound and at the least."""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour()
+    def cmd(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    vars0 = sdr_vars(); res["vars_before"] = vars0
+    ov0 = unreal.SystemLibrary.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage")
+    sp0 = unreal.SystemLibrary.get_console_variable_float_value("r.ScreenPercentage")
+    up0 = upscaler31()
+    # (the switch as the game starts it, read before the step sets it: PR #258's review)
+    res["default_mode"] = unreal.SystemLibrary.get_console_variable_int_value("rd.SquareDynRes")
+    try:
+        # (play in the editor takes its share from the editor's settings unless this is off: the rule's bound is the game's own rule)
+        cmd("r.Editor.Viewport.OverridePIEScreenPercentage 0")
+        cmd("rd.SquareDynResProbe 1")   # (what is drawn read with the rule off too)
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        if up0.get("choice", 0) != 0: g.set_upscaler31(0)
+        sq = place("square"); res["square"] = [round(sq.x), round(sq.y)] if sq else None
+        g.force_crowd_hour24(12.0); g.set_town_hour(12.0)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        cmd("rd.SquareDynRes 0"); yield from rwait(1.0)
+        # ---- 1: off by default (the switch read before the step set it)
+        res["off"] = yield from sdr_settle()
+        # ---- non-default values at the console's priority, to be put back as they were
+        cmd("r.DynamicRes.FrameTimeBudget 40"); cmd("r.DynamicRes.MinScreenPercentage 45")
+        vars_set = sdr_vars(); res["vars_console"] = vars_set
+        # ---- 2: on in the square
+        cmd("rd.SquareDynRes 1")
+        res["on"] = yield from sdr_settle(2, 8.0)
+        res["vars_on"] = sdr_vars()
+        yield from rwait(2.0)
+        res["on_later"] = sdr()
+        # ---- a bound that is not 100 %: r.ScreenPercentage 60 at the console's priority (the static rule's manual mode)
+        cmd("r.ScreenPercentage 60")
+        res["on_sp60"] = yield from sdr_settle(2, 4.0)
+        yield from rwait(1.0); res["on_sp60"] = sdr(); res["vars_sp60"] = sdr_vars()
+        cmd(f"r.ScreenPercentage {sp0:g}"); yield from rwait(1.5)
+        # ---- 3: a budget no frame meets: the fraction falls (to the least), the GPU's time at the spot lower
+        look = (V(sq.x - 600.0, sq.y, 0), V(sq.x + 1500.0, sq.y, 0))
+        look_at19(look[0], look[1], -6.0); stop21(); yield from rwait(3.0)
+        def gpu_mean(sec):
+            xs = []; t0 = time.time()
+            while time.time() - t0 < sec:
+                yield
+                v = unreal.RDSquareDynResLib.get_gpu_ms()
+                if v > 0: xs.append(v)
+            return round(sum(xs) / len(xs), 2) if xs else -1.0
+        # (the editor's frames are 100 ms and more: with its 33.3 ms budget the controller sits at its least from the start, so a budget
+        # of 5 ms lowers nothing further (sdr2). The GPU's time is read with the rule off (the static share drawn) and on at a 5 ms budget
+        # (the least), off, on, off, on in turn; the share at the console's 100 % so the two differ 8 times in pixels)
+        cmd("r.ScreenPercentage 100"); yield from rwait(1.5)
+        res["at_bound"] = sdr()
+        shot_ = yield from shot_file19("dynres27_bound"); res["shot_bound"] = bool(shot_)
+        cmd("rd.SquareDynResBudget 5")
+        ab = []
+        for i, on_ in enumerate((False, True, False, True)):
+            cmd(f"rd.SquareDynRes {1 if on_ else 0}")
+            if on_: s0 = yield from sdr_settle(2, 10.0)
+            else: s0 = yield from sdr_settle(0, 6.0)
+            unreal.RDSquareDynResLib.reset_square_dyn_res_least()
+            yield from rwait(2.5)
+            gm = yield from gpu_mean(3.0)
+            s1 = sdr()
+            ab.append({"on": on_, "gpu_ms": gm, "phase": s1.get("phase"), "drawn": s1.get("drawn"), "static_share": s1.get("static_share"),
+                       "drawn_on_least": s1.get("drawn_on_least")})
+            if on_ and i == 1:
+                res["low"] = s1
+                shot_ = yield from shot_file19("dynres27_least"); res["shot_least"] = bool(shot_)
+        res["gpu_ab"] = ab
+        cmd("rd.SquareDynResBudget 33.3"); cmd(f"r.ScreenPercentage {sp0:g}")
+        cmd("rd.SquareDynRes 1")
+        res["back_to_budget"] = yield from sdr_settle(2, 10.0)
+        # ---- the player's OperationMode set back while it holds: set again
+        cmd("r.DynamicRes.OperationMode 0"); yield from rwait(1.5)
+        res["player_mode0"] = sdr()
+        # ---- the player's own budget set while it holds: set again while it holds, and the one put back when it lets go (PR #258's review)
+        # (put back to the budget the step set at the console, not the one before the step: the rule keeps the player's value and the later
+        #  checks compare with the console's)
+        b0 = vars_set[3] if vars_set and len(vars_set) > 3 else 33.3
+        cmd("r.DynamicRes.FrameTimeBudget 20"); yield from rwait(1.5)
+        res["player_budget_held"] = sdr_vars()
+        cmd("rd.SquareDynRes 0"); yield from rwait(0.6)
+        res["player_budget_after"] = sdr_vars()
+        cmd(f"r.DynamicRes.FrameTimeBudget {b0:g}"); cmd("rd.SquareDynRes 1")
+        res["player_budget_back_on"] = yield from sdr_settle(2, 8.0)
+        # ---- 4: the band's edge, from the square's side, along +X
+        put(V(sq.x + 6000.0, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(1.0)
+        far = yield from sdr_settle()
+        res["probe_60m"] = far
+        # (the square's half width along +X from the rule's own distance: 60 m out reads 60 - half)
+        half = 6000.0 - far.get("dist_m", 0.0) * 100.0 if far.get("dist_m", -1.0) > 0 else None
+        res["half_x_m"] = round(half / 100.0, 2) if half else None
+        edge = {}
+        if half:
+            band = unreal.SystemLibrary.get_console_variable_float_value("rd.SquareDynResBand") * 100.0
+            # (back in first, on again; then out in steps)
+            for name, off_cm, ph in (("in_11", band - 100.0, 2), ("margin_15", band + 300.0, None), ("out_22", band + 1000.0, 0)):
+                put(V(sq.x + half + off_cm, sq.y, 0), yaw=0.0, z=0.0); stop21()
+                s = yield from sdr_settle(ph, 8.0)
+                if name == "margin_15": yield from rwait(3.0); s = sdr()
+                if name == "out_22": yield from rwait(3.0); s = sdr()
+                edge[name] = s
+            put(V(sq.x + half + band + 300.0, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(3.0)
+            edge["margin_15_from_outside"] = sdr()
+            # ---- 5: a street 40 m beyond the band: off, the values put back
+            put(V(sq.x + half + band + 4000.0, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(4.0)
+            edge["street_40"] = sdr(); edge["vars_street"] = sdr_vars()
+        res["edge"] = edge
+        # ---- 6: DLSS chosen while it holds (where DLSS runs)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["on_again"] = yield from sdr_settle(2, 8.0)
+        if up0.get("supported"):
+            g.set_upscaler31(4); yield from rwait(1.5)
+            res["dlss"] = sdr()
+            g.set_upscaler31(0); yield from rwait(1.0)
+            res["dlss_back_tsr"] = yield from sdr_settle(2, 8.0)
+        else:
+            res["dlss"] = "NOT RUN: DLSS is not supported here"
+        # ---- 7a: paused (the Escape menu, the inventory): rd.SquareDynRes 0 lets go all the same (PR #258's review)
+        res["paused_before"] = yield from sdr_settle(2, 8.0)
+        unreal.GameplayStatics.set_game_paused(G["w"], True)
+        try:
+            cmd("rd.SquareDynRes 0"); yield from rwait(0.8)
+            res["paused_off"] = sdr(); res["paused_vars"] = sdr_vars()
+            res["paused_was"] = bool(unreal.GameplayStatics.is_game_paused(G["w"]))
+        finally:
+            unreal.GameplayStatics.set_game_paused(G["w"], False)
+        cmd("rd.SquareDynRes 1")
+        res["paused_back_on"] = yield from sdr_settle(2, 8.0)
+        # ---- 7: rd.SquareDynRes 0 while it holds: off at once
+        cmd("rd.SquareDynRes 0"); yield from rwait(0.6)
+        res["switch_off"] = sdr(); res["vars_switch_off"] = sdr_vars()
+        # ---- 8: rd.GoTo to another city while it holds: off
+        cmd("rd.SquareDynRes 1")
+        res["on_before_goto"] = yield from sdr_settle(2, 8.0)
+        cmd("rd.GoTo velmorrath"); yield from rwait(6.0); refresh()
+        res["after_goto"] = yield from sdr_settle(None, 6.0)
+        res["vars_after_goto"] = sdr_vars()
+        res["changes"] = [str(c) for c in unreal.RDSquareDynResLib.get_square_dyn_res_changes()]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        cmd("rd.SquareDynRes 0"); cmd("rd.SquareDynResBudget 33.3"); cmd("rd.SquareDynResProbe 0")
+        cmd(f"r.ScreenPercentage {sp0:g}")
+        for n, v in zip(SDR_VARS, vars0): cmd(f"{n} {v:g}")
+        cmd(f"r.Editor.Viewport.OverridePIEScreenPercentage {ov0}")
+        try:
+            G["gen"].set_upscaler31(up0.get("choice", 0))   # (always: a raise between its DLSS and TSR would leave DLSS saved)
+        except Exception: pass
+        try:
+            refresh(); G["gen"].force_crowd_hour24(-1.0); G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    # (back to Brokenspire for the steps after: rd.GoTo left her in Vel Morrath)
+    try:
+        refresh()
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] != "Brokenspire": yield from to_town("Brokenspire")
+    except Exception as e_: res["back_home"] = str(e_)
+    on, ed = res.get("on", {}), res.get("edge", {})
+    lo, bd = res.get("low", {}), res.get("at_bound", {})
+    vc = res.get("vars_console") or [0, 0, 0, 0]
+    def same_vars(v): return v is not None and len(v) == 4 and all(abs(a - b) < 0.01 for a, b in zip(v, vc))
+    checks = {
+        "no_error": "error" not in res,
+        "default_off": res.get("default_mode") == 0 and res.get("off", {}).get("holds") == 0 and res.get("off", {}).get("status") != "Enabled",
+        "tsr": on.get("tsr") == 1,
+        "on_in_square": on.get("phase") == 2 and on.get("status") == "Enabled" and on.get("dist_m", -1.0) == 0.0,
+        "bound_is_static_share": on.get("static_share", 0) > 0 and abs(on.get("max_pct", 0) - on.get("static_share", -1)) < 0.05
+            and abs(res.get("on_later", {}).get("bound", 0) * 100.0 - on.get("static_share", -1)) < 0.6,
+        "bound_follows_sp60": abs(res.get("on_sp60", {}).get("static_share", 0) - 60.0) < 0.6 and abs(res.get("on_sp60", {}).get("max_pct", 0) - 60.0) < 0.6,
+        "set_values": res.get("vars_on", [0])[0] == 2.0 and abs(res.get("vars_on", [0, 0, 0, 0])[3] - 33.3) < 0.05,
+        # (what is drawn, read on the render thread: the engine's own fraction is an estimate a frame behind)
+        "never_over_share": on.get("drawn_on_n", 0) > 0 and on.get("drawn_on_max", 9) <= on.get("static_share", 0) / 100.0 + 0.005
+            and res.get("on_again", {}).get("drawn_on_max", 9) <= res.get("on_again", {}).get("static_share", 0) / 100.0 + 0.005,
+        "first_frame_not_over": 0 < on.get("drawn_on_first", -1) <= on.get("static_share", 0) / 100.0 + 0.005,
+        "lowers": lo.get("drawn_on_least", -1) > 0 and lo.get("drawn_on_least", 1) < lo.get("static_share", 0) / 100.0 * 0.9,
+        "not_under_least": lo.get("drawn_on_least", 0) >= lo.get("min_pct", 100) / 100.0 - 0.02,
+        "off_draws_static": ed.get("street_40", {}).get("drawn_off_max", -1) > 0
+            and abs(ed.get("street_40", {}).get("drawn_off_max", 0) - ed.get("street_40", {}).get("static_share", 0) / 100.0) < 0.01
+            and abs(ed.get("street_40", {}).get("drawn_off_least", 0) - ed.get("street_40", {}).get("static_share", 0) / 100.0) < 0.01,
+        # (every reading on lower than every reading off, each drawn as the rule says: on at most 0.9 of the static share, off at it)
+        # (paired, each on against the off read just before it: the editor's GPU time drifts by 2.4 times between its own off readings
+        #  in one run (63 and 153 ms, sdr6), so one on against every off read the drift, not the rule)
+        "gpu_lower": len(res.get("gpu_ab", [])) == 4 and all(not res["gpu_ab"][i]["on"] and res["gpu_ab"][i + 1]["on"]
+            and res["gpu_ab"][i + 1]["gpu_ms"] < res["gpu_ab"][i]["gpu_ms"] for i in (0, 2))
+            and min(a["gpu_ms"] for a in res["gpu_ab"]) > 0,
+        "ab_drawn": len(res.get("gpu_ab", [])) == 4
+            and all((a["drawn"] <= a["static_share"] / 100.0 * 0.9) if a["on"] else (abs(a["drawn"] - a["static_share"] / 100.0) < 0.01) for a in res["gpu_ab"]),
+        "player_mode_set_again": res.get("player_mode0", {}).get("op_mode") == 2.0,
+        "player_budget_set_again": bool(res.get("player_budget_held")) and abs(res["player_budget_held"][3] - 20.0) > 0.5,
+        "player_budget_put_back": bool(res.get("player_budget_after")) and abs(res["player_budget_after"][3] - 20.0) < 0.05,
+        "paused_off_at_once": res.get("paused_was") is True and res.get("paused_off", {}).get("holds") == 0 and (res.get("paused_vars") or [None])[0] == (vars0 or [None])[0],
+        "edge_in": ed.get("in_11", {}).get("phase") == 2,
+        "edge_margin_holds": ed.get("margin_15", {}).get("phase") in (2, 3) and ed.get("margin_15", {}).get("holds") == 1,
+        "edge_out_off": ed.get("out_22", {}).get("phase") == 0 and ed.get("out_22", {}).get("status") != "Enabled",
+        "margin_not_from_outside": ed.get("margin_15_from_outside", {}).get("holds") == 0,
+        "street_off": ed.get("street_40", {}).get("holds") == 0 and ed.get("street_40", {}).get("status") != "Enabled",
+        "street_put_back": same_vars(ed.get("vars_street")),
+        "dlss_off": (not up0.get("supported")) or (res.get("dlss", {}).get("holds") == 0 and res.get("dlss_back_tsr", {}).get("phase") == 2),
+        "switch_off_at_once": res.get("switch_off", {}).get("holds") == 0 and same_vars(res.get("vars_switch_off")),
+        # (another city: the hold let go ("town changed", or "left" if her place changed first), and then off with the values put back, or
+        # on again for that city's own square: PR 1's review)
+        "goto_off": res.get("on_before_goto", {}).get("phase") == 2
+            and any(c.split("|")[2] == "off" and ("town changed" in c or "|left|" in c or "world cleanup" in c) for c in res.get("changes", [])[-3:])
+            and ((res.get("after_goto", {}).get("holds") == 0 and same_vars(res.get("vars_after_goto")))
+                 or "Vel Morrath" in str(res.get("after_goto", {}).get("why", ""))),
+    }
+    res["checks"] = checks; res["failed"] = [k for k, v in checks.items() if not v]
+    step_result("dynres27", all(checks.values()), **res)
+
+
+STEPS.update({"dynres27": step_dynres27})
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 9: work in sight
 W24_DO = {"DrawWater", "Scrub", "Chop", "Write", "Beg", "Sweep", "Talk"}
 
