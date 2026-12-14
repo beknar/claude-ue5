@@ -225,6 +225,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 		SetWildNear(C, FMath::Sqrt(Ex * Ex + Ey * Ey) < WildNearM);
 	}
 	TickWildLod16(FVector2D(Xm, Ym));          // (the list of 2026-11-22: each chunk's step and collision by its distance)
+	TickWildTrails28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 5: the trails' ribbons on the chunks near her)
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
 	if (WildLookTimer <= 0.f)

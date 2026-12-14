@@ -248,6 +248,8 @@ Its tests are `888 world28,world,towns,map,travel -Light` and `RDWildProbe` with
 
 Its tests are `888 trails28 -Light` and `RDWildProbe -Trails28`.
 
+Written (branch `l28-trails`, on `l28-base`): `RD/RDList28c.cpp` (the trails per great field and per 4 km cell behind locks, `FRDWildWorld::TrailsIn28`, `RDWildTrailDist28` and `RDWildTrailSegs28` for the scatter's path rule, the ribbons and their pool, the test hooks, `RDWildTrails28Probe`), `rd.Trails28` stamped on each chunk job (`FRDWChunkData::Trails28`), the clearings for the woody entries in `FRDWScatter28`'s path rule, `layers28.json`'s trail rules, `977 trails` (`M_RD_WildTrail28`, `WildTrailMaterial28`), `888 trails28`, `RDWildProbe -Trails28`. The clearings stand where three or more forest paths meet (a node where two meet is a bend of one path). Not yet built or run; the Done line waits for the test.
+
 - **Trails** as world functions made per 4 km cell when first asked and cached (as `PlacesIn`), never all at Init:
   - footpaths between each farmstead and its fields, and between the fields' gates;
   - animal trails in grasslands, meadows, savannahs and jungles, meandering between water and cover;
