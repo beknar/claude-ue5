@@ -130,7 +130,7 @@ def trail_material(temporal=True):
     mac = tex("/Engine/EngineMaterials/T_Default_MacroVariation", mu, x=-1100)
     uv0 = n(unreal.MaterialExpressionTextureCoordinate, -1100, coordinate_index=0)
     u = n(unreal.MaterialExpressionComponentMask, -1000, r=True, g=False, b=False, a=False); c(uv0, "", u, "")
-    va = n(unreal.MaterialExpressionComponentMask, -800, r=False, g=False, b=False, a=True); c(vc, "", va, "")
+    # (the vertex colour's first output is its RGB in 5.9: the alpha is its own output "A", a mask of the first fails to compile)
     dp = n(unreal.MaterialExpressionPixelDepth, -800)
     cu = n(unreal.MaterialExpressionCustom, -300)
     cu.set_editor_property("code", TRAIL_HLSL.replace("TEMPORAL", "float2(View.StateFrameIndexMod8 * 7.0, View.StateFrameIndexMod8 * 13.0)" if temporal else "float2(0.0, 0.0)"))
@@ -139,7 +139,7 @@ def trail_material(temporal=True):
     for nm_ in ("A", "U", "N", "Dp"):
         ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm_); ins.append(ci)
     cu.set_editor_property("inputs", ins)
-    c(va, "", cu, "A"); c(u, "", cu, "U"); c(mac, "R", cu, "N"); c(dp, "", cu, "Dp")
+    c(vc, "A", cu, "A"); c(u, "", cu, "U"); c(mac, "R", cu, "N"); c(dp, "", cu, "Dp")
     MEL.connect_material_property(cu, "", unreal.MaterialProperty.MP_OPACITY_MASK)
     m.set_editor_property("opacity_mask_clip_value", 0.0)
     MEL.recompile_material(m); eal.save_loaded_asset(m)
