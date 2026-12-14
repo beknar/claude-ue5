@@ -598,3 +598,6 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A new feature added after the old ones keeps the old ones' draws**: the jungles' streams are sources appended after every other river's and their hashes salted apart (`Seed + 2801u`...), so the rivers of before keep their numbers and courses; the lakes take the jungles where they took the meadows.
 - **Relief by region goes in both heights**: the swales and drainage lines are one function (`SwaleDrain28`) called by `LandHeight` and `Sample`; one of them alone is a seam between her feet and the drawn ground.
 - **Measure the world before against the world after in one probe**: `RDWildProbe -NoWorld28` takes the jungles out and puts the meadows' and savannahs' relief and the savannahs' channel rule back as they were (the jungles must be the table's last biome).
+- **`890 fauna` writes the wild animals anew**: the herds' farm animals (`926 fauna`) and the Tripo hare (`915 level`) went with it,
+  and `926 scenery` stopped on a herd that was no wild animal. A biome's animals come from `887 data` too; after `890 fauna` run
+  `926 fauna`, `915 level`, `933 level` (the horse `915` sets) and `929 animals` (the pens `915` sets).
