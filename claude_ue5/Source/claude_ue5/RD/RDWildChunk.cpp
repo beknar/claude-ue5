@@ -326,8 +326,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		{
 			const FRDWildFoliage& F = B.Foliage[Fi];
 			if (F.Density <= 0.f || F.Crop >= 0) continue;          // (a field crop goes in its rows: below)
-			const double Sp = 100.0 / FMath::Sqrt(F.Density);
-			const int32 Ng = FMath::Max(1, FMath::FloorToInt(Cm / Sp));
+			double Sp; int32 Ng; RDWildCells28(Cm, F.Density, D.Layers28 != 0, Sp, Ng);
 			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
 			const bool bTree = F.Kind == TEXT("tree");
 			const bool bCrop = F.Kind == TEXT("crop");

@@ -5751,6 +5751,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
 	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
+
 	// ---- the list of 2026-12-14's PR 6 (RDList28d.cpp, rd.Ground28): the ground's new layers (leaf litter, wet soil and moss, tilled soil)
 	/** a chunk job's ground switch, read once as it is asked (AskWildChunk, WildPutHer, AskWildRegrid16) */
 	void StampWildGround28(struct FRDWChunkData& D);
