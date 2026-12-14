@@ -4433,6 +4433,8 @@ public:
 		int32 InstAt = 0;
 		double Ms = 0.0;
 		TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> ByMesh;
+		/** (the list of 2026-12-14: the components of entries with their own cull, a far form or a colour, by mesh and variant) */
+		TMap<TPair<UStaticMesh*, int32>, UHierarchicalInstancedStaticMeshComponent*> ByVariant28;
 	};
 	TArray<FWildBuild> WildBuilding;
 	/** one step of a chunk's making; true when it is whole */
@@ -5693,6 +5695,26 @@ public:
 	 *  its footprint, by mesh */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") FString GetWildFoliageGaps18(float MaxM, float MinSlopeDeg) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List16") FString GetWildMoversOffGround16() const;
+	// ---- the list of 2026-12-14's PR 2 (RDList28a.cpp, rd.WildLayers28): the scatter's local rules (FRDWildLayer28 on each entry)
+	/** the rules' table the chunk jobs are given (made from WildBiomes when first asked, and again by RefreshWildLayers28) */
+	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28Snap;
+	int32 WildLayers28Version = 0;
+	/** a chunk job's switch and rules, read once as it is asked (AskWildChunk, WildPutHer) */
+	void StampWildJob28(struct FRDWChunkData& D);
+	/** the component an entry's own-cull, far-form or coloured instances go on (one per mesh and variant in a chunk) and their adding (the
+	 *  houses' rooms' clears in the near set, a palisade's bare ground), the colour into custom data float 0 */
+	UHierarchicalInstancedStaticMeshComponent* WildInstComp28(ARDWildChunk* C, const FRDWildFoliage& F, const struct FRDWChunkData& D, int32 K, bool bNearSet, TMap<TPair<UStaticMesh*, int32>, UHierarchicalInstancedStaticMeshComponent*>& Cache);
+	int32 AddWildInsts28(ARDWildChunk* C, UHierarchicalInstancedStaticMeshComponent* H, const struct FRDWChunkData& D, int32 K, int32 From, int32 N, bool bClears);
+	/** the rules' table made again from WildBiomes (a test that wrote rules into WildBiomes in play; 887 / 977 write them in the level): the
+	 *  chunks asked after it take it; the entries with a rule */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildLayers28();
+	/** tests: "<switch>|<table version>|<entries with a rule>|<entries>" then ";<biome>|<mesh>|<rules>" for each entry with a rule */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayers28Info() const;
+	/** tests: an entry's rule (the biome's first entry of that mesh, by its name or path) at a world point (m), the ground's height and slope
+	 *  from the world's model: "<found>|<keep>|<noise>|<height>|<slope>|<scale>|<tint>|<h m>|<slope deg>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayer28At(const FString& Biome, const FString& Mesh, float Xm, float Ym) const;
+	/** tests: every instance of a mesh (by name) on the wild chunks within MaxM of her: "<x>|<y>|<z>|<scale>|<tint or ->|<end cull cm>|<far 0/1>|<near set 0/1>" (cm) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLayers28Lines(const FString& Mesh, float MaxM) const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;

@@ -84,6 +84,7 @@ void ARDDungeonGenerator::StartWild()
 	// (the list of 2026-11-27: each plant's footprint for the chunks' slope rule, RDList18.cpp)
 	for (FRDWildBiome& Bm : Biomes) for (FRDWildFoliage& Fo : Bm.Foliage)
 		if (Fo.Mesh) { const FBoxSphereBounds Bd = Fo.Mesh->GetBounds(); Fo.Radius18 = FMath::Max(Bd.BoxExtent.X, Bd.BoxExtent.Y); Fo.Height18 = 2.f * Bd.BoxExtent.Z; }
+	RefreshWildLayers28();          // (the list of 2026-12-14: the scatter's rules' table, RDList28a.cpp)
 	const TArray<FRDWildPoiKind> Pois = WildPoiKinds; const float Fill = WildPoiFill;
 	const bool bPortSea = bPortWaterOpen;
 	const bool bTerr15 = bVillageTerraces15;          // (the list of 2026-11-20: the villages' terraces)          // (the list of 2026-11-11: Graymourne's harbour open to the sea)
@@ -272,6 +273,7 @@ void ARDDungeonGenerator::AskWildChunk(FIntPoint C)
 		D->DrawEvery = WildDrawEveryFor16(Nm, 0); D->bCollision = WildCollisionFor16(Nm, false);
 	}
 	WildTownHole(*D);
+	StampWildJob28(*D);          // (the list of 2026-12-14: rd.WildLayers28 and the rules' table, read once for the job)
 	WildInFlight.Add(C);
 	TSharedPtr<FRDWildWorld, ESPMode::ThreadSafe> W = Wild;
 	TSharedPtr<FRDWStream, ESPMode::ThreadSafe> St = WildStream;
@@ -366,27 +368,35 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 			FRDWChunkData::FInst& In = D->Inst[B.Inst];
 			if (In.bNear || In.X.Num() == 0 || !Wild->Biomes.IsValidIndex(In.Biome) || !WildBiomes.IsValidIndex(In.Biome) || !WildBiomes[In.Biome].Foliage.IsValidIndex(In.Foliage) || !WildBiomes[In.Biome].Foliage[In.Foliage].Mesh) { ++B.Inst; B.InstAt = 0; continue; }
 			const FRDWildFoliage& F = WildBiomes[In.Biome].Foliage[In.Foliage];
-			UHierarchicalInstancedStaticMeshComponent*& H = B.ByMesh.FindOrAdd(F.Mesh);
-			if (!H)
+			// (the list of 2026-12-14: an entry's own cull, far form or colour on a component of its own (RDList28a.cpp))
+			const bool bOwn28 = In.Own28();
+			UHierarchicalInstancedStaticMeshComponent* H = bOwn28 ? WildInstComp28(C, F, *D, B.Inst, false, B.ByVariant28) : nullptr;
+			if (!bOwn28)
 			{
-				H = NewObject<UHierarchicalInstancedStaticMeshComponent>(C);
-				H->SetStaticMesh(F.Mesh);
-				H->SetupAttachment(C->Ground);
-				H->SetCullDistances(FMath::RoundToInt(F.CullDistance * 0.85f), FMath::RoundToInt(F.CullDistance));
-				H->SetCastShadow(F.Kind != TEXT("grass") && F.Kind != TEXT("flower") && F.Kind != TEXT("reed"));
-				H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				if (F.bCollision) H->ComponentTags.Add(TEXT("rdw_col"));
-				for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
-				H->RegisterComponent();
-				C->Foliage.Add(H);
+			UHierarchicalInstancedStaticMeshComponent*& Hm = B.ByMesh.FindOrAdd(F.Mesh);
+			if (!Hm)
+			{
+				Hm = NewObject<UHierarchicalInstancedStaticMeshComponent>(C);
+				Hm->SetStaticMesh(F.Mesh);
+				Hm->SetupAttachment(C->Ground);
+				Hm->SetCullDistances(FMath::RoundToInt(F.CullDistance * 0.85f), FMath::RoundToInt(F.CullDistance));
+				Hm->SetCastShadow(F.Kind != TEXT("grass") && F.Kind != TEXT("flower") && F.Kind != TEXT("reed"));
+				Hm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				if (F.bCollision) Hm->ComponentTags.Add(TEXT("rdw_col"));
+				for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) Hm->SetMaterial(Sl, F.Materials[Sl]);
+				Hm->RegisterComponent();
+				C->Foliage.Add(Hm);
+			}
+			H = Hm;
 			}
 			// (a part of RDWInstStep from where the last stopped (B.InstAt): the rest is not moved down each part (PR #25's review:
 			// RemoveAt(0, N) shifted a big entry's every remaining instance at each step))
 			const int32 N = FMath::Min(In.X.Num() - B.InstAt, RDWInstStep);
 			int32 Added = N;
+			if (bOwn28) Added = AddWildInsts28(C, H, *D, B.Inst, B.InstAt, N, false);
 			// (the list of 2026-12-03's review: a village palisade's ring and its gates' ways kept bare in every chunk they reach, laid before
 			// or after the village's own (RDList22f.cpp))
-			if (PalisadeOverChunk22(C))
+			else if (PalisadeOverChunk22(C))
 			{
 				TArray<FTransform> Kept22(In.X.GetData() + B.InstAt, N);
 				FilterPalisadePlants22(C, Kept22);
@@ -398,7 +408,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 			C->Instances += Added;
 			if (F.Kind == TEXT("tree")) C->Trees += Added;
 			B.InstAt += N;
-			if (B.InstAt >= In.X.Num()) { In.X.Empty(); ++B.Inst; B.InstAt = 0; }
+			if (B.InstAt >= In.X.Num()) { In.X.Empty(); In.Tint28.Empty(); ++B.Inst; B.InstAt = 0; }
 			break;
 		}
 		if (B.Inst >= D->Inst.Num()) B.Step = 5;
@@ -485,11 +495,20 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 	const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe>* K = WildKept.Find(C->Coord);
 	if (!K || !K->IsValid()) return;
 	TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> ByMesh;
-	for (const FRDWChunkData::FInst& In : (*K)->Inst)
+	TMap<TPair<UStaticMesh*, int32>, UHierarchicalInstancedStaticMeshComponent*> ByVariant28;
+	for (int32 Ki = 0; Ki < (*K)->Inst.Num(); ++Ki)
 	{
+		const FRDWChunkData::FInst& In = (*K)->Inst[Ki];
 		if (!WildBiomes.IsValidIndex(In.Biome)) continue;
 		const FRDWildFoliage& F = WildBiomes[In.Biome].Foliage[In.Foliage];
 		if (!F.Mesh) continue;
+		// (the list of 2026-12-14: an entry's own cull, far form or colour on a component of its own (RDList28a.cpp))
+		if (In.Own28())
+		{
+			UHierarchicalInstancedStaticMeshComponent* H28 = WildInstComp28(C, F, **K, Ki, true, ByVariant28);
+			if (H28) AddWildInsts28(C, H28, **K, Ki, 0, In.X.Num(), true);
+			continue;
+		}
 		UHierarchicalInstancedStaticMeshComponent*& H = ByMesh.FindOrAdd(F.Mesh);
 		if (!H)
 		{
@@ -737,6 +756,7 @@ bool ARDDungeonGenerator::WildPutHer(float Xm, float Ym)
 			TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe> D = MakeShared<FRDWChunkData, ESPMode::ThreadSafe>();
 			D->Coord = C; D->ChunkM = WildChunkM; D->StepM = WildStepM; D->bSyncCollision = true; D->bPutOn = true; D->Ticket = ++WildTicket;
 			WildTownHole(*D);
+			StampWildJob28(*D);
 			RDWildComputeChunk(*Wild, *D);
 			BuildWildChunk(D);
 		}

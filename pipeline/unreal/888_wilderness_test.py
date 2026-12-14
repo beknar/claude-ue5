@@ -11731,3 +11731,321 @@ def step_dynres27w():
 
 
 STEPS["dynres27w"] = step_dynres27w
+
+
+
+# ================================================================================================ the list of 2026-12-14, PR 2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import importlib, statistics, random
+import wild_layers28
+importlib.reload(wild_layers28)          # (ue_exec keeps a module imported between runs)
+L28_R = 50.0          # (the instances read within this of the place's point, m: well inside the near chunks' 140 m)
+
+
+def l28_settle(sec=50):
+    """the chunks round her asked, computed and made (every step of every chunk's making, its plants too), then a second for the near set"""
+    t0 = time.time(); calm = 0
+    while time.time() - t0 < sec:
+        s = state()
+        busy = s.get("in_flight", 1) != 0 or build_stats(False)["building"] != 0 or s.get("chunks", 0) < 30
+        calm = 0 if busy else calm + 1
+        if calm >= 20: break
+        yield
+    yield from rwait(1.0)
+
+
+def l28_put(pt):
+    g = G["gen"]; g.wild_drop_all(); g.wild_put_her(pt[0], pt[1])
+    yield from l28_settle(); ground_put(*pt); yield from rwait(1.0)
+
+
+def l28_lines(mesh, pt, r_m=L28_R):
+    """every instance of the mesh (every mesh: "") within r_m of the point: {(mesh, x, y): {...}} (world cm as the game wrote them)"""
+    out = {}; dup = 0
+    for ln in G["gen"].get_wild_layers28_lines(mesh, r_m + 300.0):
+        p = str(ln).split("|")
+        if len(p) < 10: continue
+        if math.hypot(float(p[1]) / 100.0 - pt[0], float(p[2]) / 100.0 - pt[1]) > r_m: continue
+        k = (p[0], p[1], p[2])
+        if k in out: dup += 1; continue
+        out[k] = {"x": float(p[1]), "y": float(p[2]), "z": float(p[3]), "s": float(p[4]), "yaw": float(p[5]), "tint": None if p[6] == "-" else float(p[6]),
+                  "cull": int(p[7]), "far": int(p[8]), "near": int(p[9]), "line": "|".join(p[:6])}
+    G["l28_dup"] = G.get("l28_dup", 0) + dup
+    return out
+
+
+def l28_ground(x_cm, y_cm, z_cm):
+    """the drawn ground's z under a point, traced (a hit on an instanced plant, a tree's trunk or a rock, is no ground: None)"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], V(x_cm, y_cm, z_cm + 400.0), V(x_cm, y_cm, z_cm - 800.0), unreal.TraceTypeQuery.ECC_VISIBILITY,
+                                                 False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    if not t or not t[0] or isinstance(t[10], unreal.InstancedStaticMeshComponent): return None
+    return t[4].z
+
+
+def l28_measure(lines, every=1):
+    """each instance's ground measured on its own: its height (m above the sea, the world's frame) and its slope (degrees, from the
+    ground traced 1 m each way), into the line's "h" and "sl"; None where a trace met no ground"""
+    s0 = sample(*G["l28_pt"]); base_h = s0["h"] - s0["z"] / 100.0
+    for i, v in enumerate(lines.values()):
+        if i % every: continue
+        z = l28_ground(v["x"], v["y"], v["z"])
+        v["h"] = None if z is None else z / 100.0 + base_h
+        zs = [l28_ground(v["x"] + dx, v["y"] + dy, v["z"]) for dx, dy in ((100, 0), (-100, 0), (0, 100), (0, -100))]
+        if None in zs: v["sl"] = None; continue
+        gx, gy = (zs[0] - zs[1]) / 200.0, (zs[2] - zs[3]) / 200.0
+        v["sl"] = math.degrees(math.atan(math.hypot(gx, gy)))
+
+
+def l28_rules(g, rules):
+    wild_layers28.apply(g, rules, None, strict=True); return g.refresh_wild_layers28()
+
+
+def l28_restore(g, saved):
+    """every entry's rule put back as the step found it (the whole array written back), the jobs' table made again"""
+    bios = list(g.get_editor_property("wild_biomes"))
+    for bi, B in enumerate(bios):
+        fol = list(B.get_editor_property("foliage"))
+        for fi, F in enumerate(fol):
+            if bi < len(saved) and fi < len(saved[bi]): F.set_editor_property("layer28", saved[bi][fi]); fol[fi] = F
+        B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios); g.refresh_wild_layers28()
+
+
+def l28_resolve(rule, med_h=None, med_sl=None):
+    """a test rule's from_median bands made absolute (the place's median ground height, its median slope)"""
+    r = json.loads(json.dumps(rule))
+    for grp, lo, hi, med in (("height", "min_m", "max_m", med_h), ("slope", "min_deg", "max_deg", med_sl)):
+        if grp in r and r[grp].pop("from_median", False):
+            r[grp][lo] = round(med + r[grp].get(lo, 0.0), 3); r[grp][hi] = round(med + r[grp].get(hi, 0.0), 3)
+    return r
+
+
+def l28_pct(vals, q):
+    v = sorted(vals)
+    return v[min(len(v) - 1, max(0, int(q * (len(v) - 1))))] if v else None
+
+
+def l28_coherent(pts):
+    """a value's likeness between neighbours (pairs within 1.5 m) against pairs drawn at random: the mean differences (near, random)"""
+    cell = {}
+    for x, y, v in pts: cell.setdefault((int(x // 150), int(y // 150)), []).append((x, y, v))
+    near = []
+    for (cx, cy), lst in cell.items():
+        for x, y, v in lst:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for x2, y2, v2 in cell.get((cx + dx, cy + dy), []):
+                        if (x2, y2) > (x, y) and math.hypot(x2 - x, y2 - y) < 150.0: near.append(abs(v2 - v))
+    rnd = random.Random(28); far = [abs(rnd.choice(pts)[2] - rnd.choice(pts)[2]) for _ in range(2000)] if len(pts) > 2 else []
+    return (sum(near) / len(near) if near else None, sum(far) / len(far) if far else None, len(near))
+
+
+def step_layers28():
+    """the list of 2026-12-14's PR 2 (RD/RDList28a.cpp, rd.WildLayers28, SourceArt/wilderness/layers28.json): the scatter's local rules.
+    In a meadow, a pine forest and a savannah (find_biome_point): first, with rd.WildLayers28 0 and the level's rules as they are, every
+    instance within 50 m of the place (all meshes: place, scale, yaw). Then with the switch 1, each test of layers28.json's "tests" on its
+    own: the chunks made with every rule cleared (A) and with the test's rule alone (B), the test's mesh read within 50 m both times, each
+    instance's ground measured on its own (traced: its height above the sea and its slope 1 m each way). Ok:
+      every rule: B's instances are among A's (a rule only takes away), and for scale, colour, cull and far the same instances;
+      noise:  B keeps none where the rule's noise gives 0, every one where it gives 1, and as many as the rule's shares add up to (4 sigma);
+      height: the band's top the place's median traced height: B has under 2 % above it (+0.2 m), A had 30 % or more, B about A's below;
+      slope:  the band's top the median traced slope: B has under 5 % over it (+4 degrees, the rule reads the 2 m grid), A had 15 % or more;
+      scale:  B's scale over A's from 0.5 to 1.5, spread (p10 under 0.8, p90 over 1.2), neighbours alike (pairs within 1.5 m differ half
+              as much as random pairs or less), as the rule's own value at each point;
+      color:  every B instance has its shift in custom data, within the amount, spread both ways, neighbours alike; A none;
+      cull:   every B instance's component culls at 12 m, A's at the entry's own;
+      far:    B's far form 40 % (6 %) of A's instances, on components culled at 30 m, the rest at the entry's own;
+    then the switch 0 with every test rule on: every place's instances as at the start (rules ignored, the index's hash); the chunks'
+    making with the switch 0 and 1 (the level's rules) in the savannah: GetWildBuildStats and the workers' compute_ms, the frame's
+    making within list 16's budget (16 ms, or 1.2 times the switch 0's). The level's rules and the switch are put back"""
+    g = G["gen"]; res = {"places": {}, "tests": {}}; quiet(True); ok = False
+    T = wild_layers28.load(); tests = T.get("tests", {})
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
+    saved = [[F.get_editor_property("layer28") for F in B.get_editor_property("foliage")] for B in g.get_editor_property("wild_biomes")]
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    resolved = {}
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0)
+        res["info_level"] = str(g.get_wild_layers28_info())[:1500]
+        places = []
+        for t in tests.values():
+            if t["place"] not in places: places.append(t["place"])
+        pts = {}
+        for bn in places:
+            pt = find_biome_point(bn)
+            res["places"][bn] = {"at_m": [round(pt[0]), round(pt[1])] if pt else None}
+            if pt: pts[bn] = pt
+        # (the start: rd.WildLayers28 0, the level's rules as they are)
+        q27_cvar("rd.WildLayers28", 0); g.refresh_wild_layers28()
+        for bn, pt in pts.items():
+            G["l28_pt"] = pt
+            yield from l28_put(pt)
+            res["places"][bn]["off0_start"] = sorted(v["line"] for v in l28_lines("", pt).values())
+        # (each test: A with every rule cleared, B with its rule alone, the switch 1)
+        q27_cvar("rd.WildLayers28", 1)
+        for bn, pt in pts.items():
+            G["l28_pt"] = pt
+            mine = {n: t for n, t in tests.items() if t["place"] == bn}
+            meshes = sorted({t["mesh"] for t in mine.values()})
+            l28_rules(g, {})
+            yield from l28_put(pt)
+            A = {m: l28_lines(m, pt) for m in meshes}
+            for m in meshes: l28_measure(A[m])
+            for name, t in mine.items():
+                rt = res["tests"].setdefault(name, {"place": bn, "mesh": t["mesh"]})
+                a = A[t["mesh"]]
+                hs = [v["h"] for v in a.values() if v.get("h") is not None]; sls = [v["sl"] for v in a.values() if v.get("sl") is not None]
+                med_h = statistics.median(hs) if hs else 0.0; med_sl = statistics.median(sls) if sls else 0.0
+                # (the rule on the mesh in every biome: a neighbouring biome's blend lays the same mesh at the place, and with the
+                # rule on the place's biome alone a third of the instances read were another biome's, unruled: a28a)
+                allb = ",".join(B.get_editor_property("name") for B in g.get_editor_property("wild_biomes"))
+                rule = l28_resolve(t["rule"], med_h, med_sl); key = f"{allb}|{t['mesh']}"
+                resolved.setdefault(key, {}).update(rule)
+                rt["rule"] = rule; rt["rules_set"] = l28_rules(g, {key: rule})
+                yield from l28_put(pt)
+                b = l28_lines(t["mesh"], pt)
+                rt["n_a"] = len(a); rt["n_b"] = len(b)
+                rt["b_not_in_a"] = sum(1 for k in b if k not in a)
+                rt["a_not_in_b"] = sum(1 for k in a if k not in b)
+                if "noise" in rule:
+                    ks = {k: str(g.get_wild_layer28_at(bn, t["mesh"], v["x"] / 100.0, v["y"] / 100.0)).split("|") for k, v in a.items()}
+                    kv = {k: float(p[1]) for k, p in ks.items() if p[0] == "1"}
+                    rt["noise_asked"] = len(kv)
+                    zero = [k for k, v in kv.items() if v < 1e-3]; one = [k for k, v in kv.items() if v > 0.999]
+                    rt["a_noise_zero_share"] = round(len(zero) / max(1, len(kv)), 3); rt["a_noise_one_share"] = round(len(one) / max(1, len(kv)), 3)
+                    rt["b_at_zero"] = sum(1 for k in zero if k in b); rt["b_kept_of_one"] = round(sum(1 for k in one if k in b) / max(1, len(one)), 4)
+                    ex = sum(kv.values()); var = sum(v * (1 - v) for v in kv.values())
+                    rt["b_expected"] = round(ex, 1); rt["b_sigma"] = round(math.sqrt(var), 1)
+                if "height" in rule:
+                    l28_measure(b)
+                    top = rule["height"]["max_m"] + 0.2
+                    hb = [v["h"] for v in b.values() if v.get("h") is not None]
+                    rt["median_h"] = round(med_h, 2); rt["b_measured"] = len(hb)
+                    rt["b_over_share"] = round(sum(1 for h in hb if h > top) / max(1, len(hb)), 4)
+                    rt["a_over_share"] = round(sum(1 for h in hs if h > top) / max(1, len(hs)), 4)
+                    rt["b_per_a_under"] = round(len(b) / max(1, sum(1 for h in hs if h <= rule["height"]["max_m"])), 3)
+                if "slope" in rule:
+                    l28_measure(b)
+                    top = rule["slope"]["max_deg"] + 4.0
+                    sb = [v["sl"] for v in b.values() if v.get("sl") is not None]
+                    rt["median_slope"] = round(med_sl, 2); rt["b_measured"] = len(sb)
+                    rt["b_over_share"] = round(sum(1 for s in sb if s > top) / max(1, len(sb)), 4)
+                    rt["a_over_share"] = round(sum(1 for s in sls if s > top) / max(1, len(sls)), 4)
+                if "scale" in rule:
+                    r_ = [(a[k]["x"], a[k]["y"], b[k]["s"] / a[k]["s"]) for k in b if k in a and a[k]["s"] > 0]
+                    rs = [x[2] for x in r_]
+                    rt["ratio_min"] = round(min(rs), 4) if rs else None; rt["ratio_max"] = round(max(rs), 4) if rs else None
+                    rt["ratio_p10"] = round(l28_pct(rs, 0.1), 4) if rs else None; rt["ratio_p90"] = round(l28_pct(rs, 0.9), 4) if rs else None
+                    nr, rr, npairs = l28_coherent(r_); rt["ratio_near_diff"] = nr; rt["ratio_random_diff"] = rr; rt["pairs"] = npairs
+                    sub = list(r_)[:400]; bad = 0
+                    for x, y, rv in sub:
+                        p = str(g.get_wild_layer28_at(bn, t["mesh"], x / 100.0, y / 100.0)).split("|")
+                        if p[0] != "1" or abs(float(p[5]) - rv) > 0.01: bad += 1
+                    rt["ratio_off_rule"] = bad; rt["ratio_checked"] = len(sub)
+                if "color" in rule:
+                    amt = rule["color"]["amount"]
+                    tb = [(v["x"], v["y"], v["tint"]) for v in b.values() if v["tint"] is not None]
+                    ts = [x[2] for x in tb]
+                    rt["b_tinted"] = len(tb); rt["a_tinted"] = sum(1 for v in a.values() if v["tint"] is not None)
+                    rt["tint_min"] = round(min(ts), 4) if ts else None; rt["tint_max"] = round(max(ts), 4) if ts else None
+                    rt["tint_p10"] = round(l28_pct(ts, 0.1), 4) if ts else None; rt["tint_p90"] = round(l28_pct(ts, 0.9), 4) if ts else None
+                    nr, rr, npairs = l28_coherent(tb); rt["tint_near_diff"] = nr; rt["tint_random_diff"] = rr; rt["pairs"] = npairs
+                    rt["amount"] = amt
+                if "cull_m" in rule:
+                    rt["b_culls"] = sorted({v["cull"] for v in b.values()}); rt["a_culls"] = sorted({v["cull"] for v in a.values()})
+                if "far" in rule:
+                    fb = [v for v in b.values() if v["far"]]
+                    rt["far_share"] = round(len(fb) / max(1, len(b)), 4)
+                    rt["far_culls"] = sorted({v["cull"] for v in fb}); rt["rest_culls"] = sorted({v["cull"] for v in b.values() if not v["far"]})
+                    rt["a_culls"] = sorted({v["cull"] for v in a.values()})
+        # (the switch 0 with every test rule on: the start's instances)
+        l28_rules(g, resolved)
+        q27_cvar("rd.WildLayers28", 0)
+        for bn, pt in pts.items():
+            G["l28_pt"] = pt
+            yield from l28_put(pt)
+            now_ = sorted(v["line"] for v in l28_lines("", pt).values())
+            rp = res["places"][bn]; st = rp.pop("off0_start")
+            rp["off0_n"] = len(st); rp["off0_end_n"] = len(now_); rp["off0_same"] = now_ == st
+            if now_ != st:
+                ss, sn = set(st), set(now_)
+                rp["off0_only_start"] = sorted(ss - sn)[:8]; rp["off0_only_end"] = sorted(sn - ss)[:8]
+        # (the chunks' making, the level's rules, the switch 0 then 1, in the savannah (or the last place))
+        l28_restore(g, saved)
+        res["info_restored"] = str(g.get_wild_layers28_info())[:300]
+        tp = pts.get("savannahs") or (list(pts.values())[-1] if pts else None)
+        if tp:
+            G["l28_pt"] = tp
+            for mode in (0, 1):
+                q27_cvar("rd.WildLayers28", mode)
+                yield from l28_put(tp)
+                build_stats(True)
+                # (the streamed chunks: put 600 m off and back, the chunks there made as she comes)
+                G["gen"].wild_put_her(tp[0] + 700.0, tp[1]); yield from l28_settle()
+                bs = build_stats(False); st_ = state()
+                res[f"build_{mode}"] = {"streamed": bs["streamed"], "step_ms_max": bs["step_ms_max"], "frame_build_ms_max": bs["frame_build_ms_max"],
+                                        "chunk_ms_max": bs["chunk_ms_max"], "parts": bs["parts"], "compute_ms": st_.get("compute_ms")}
+        # (the conditions)
+        conds = {"level_has_rules": int(res["info_level"].split("|")[2]) > 0 if res["info_level"].count("|") >= 3 else False,
+                 "places_found": len(pts) == len(places), "no_duplicates": G.get("l28_dup", 0) == 0}
+        for bn, rp in res["places"].items():
+            k = bn.split(" ")[0]
+            conds[f"{k}_off_same"] = bool(rp.get("off0_same")) and rp.get("off0_n", 0) > 50
+        for name, rt in res["tests"].items():
+            conds[f"{name}_subset"] = rt.get("b_not_in_a", 1) == 0 and rt.get("n_a", 0) >= 80
+            rule = rt.get("rule", {})
+            if any(x in rule for x in ("scale", "color", "cull_m", "far")): conds[f"{name}_same_points"] = rt.get("a_not_in_b", 1) == 0 and rt.get("n_b") == rt.get("n_a")
+            if "noise" in rule:
+                conds["noise_zero_none"] = rt.get("b_at_zero", 1) <= max(1, int(0.01 * rt.get("n_b", 0))) and rt.get("a_noise_zero_share", 0) >= 0.15
+                conds["noise_one_kept"] = rt.get("b_kept_of_one", 0) >= 0.98
+                conds["noise_count"] = abs(rt.get("n_b", 0) - rt.get("b_expected", -1e9)) <= 4.0 * rt.get("b_sigma", 0) + 5.0
+            if "height" in rule:
+                conds["height_b_in_band"] = rt.get("b_over_share", 1) <= 0.02 and rt.get("b_measured", 0) >= 30
+                conds["height_a_over"] = rt.get("a_over_share", 0) >= 0.3
+                conds["height_b_count"] = 0.85 <= rt.get("b_per_a_under", 0) <= 1.15
+            if "slope" in rule:
+                conds["slope_b_in_band"] = rt.get("b_over_share", 1) <= 0.05 and rt.get("b_measured", 0) >= 30
+                conds["slope_a_over"] = rt.get("a_over_share", 0) >= 0.15
+            if "scale" in rule:
+                conds["scale_range"] = rt.get("ratio_min") is not None and rt["ratio_min"] >= 0.499 and rt["ratio_max"] <= 1.501
+                conds["scale_spread"] = rt.get("ratio_p10") is not None and rt["ratio_p10"] < 0.8 and rt["ratio_p90"] > 1.2
+                conds["scale_coherent"] = rt.get("ratio_near_diff") is not None and rt["ratio_near_diff"] <= 0.5 * rt["ratio_random_diff"]
+                conds["scale_as_rule"] = rt.get("ratio_off_rule", 1) == 0 and rt.get("ratio_checked", 0) > 50
+            if "color" in rule:
+                amt = rt.get("amount", 0)
+                conds["color_all"] = rt.get("b_tinted") == rt.get("n_b") and rt.get("a_tinted") == 0
+                conds["color_range"] = rt.get("tint_min") is not None and rt["tint_min"] >= -amt - 1e-3 and rt["tint_max"] <= amt + 1e-3
+                conds["color_spread"] = rt.get("tint_p10") is not None and rt["tint_p10"] < -0.25 * amt and rt["tint_p90"] > 0.25 * amt
+                conds["color_coherent"] = rt.get("tint_near_diff") is not None and rt["tint_near_diff"] <= 0.5 * rt["tint_random_diff"]
+            if "cull_m" in rule:
+                conds["cull_own"] = rt.get("b_culls") == [int(round(rule["cull_m"] * 100))] and len(rt.get("a_culls", [])) == 1 and rt["a_culls"] != rt["b_culls"]
+            if "far" in rule:
+                conds["far_share"] = abs(rt.get("far_share", 0) - rule["far"]["share"]) <= 0.06
+                conds["far_cull"] = rt.get("far_culls") == [int(round(rule["far"]["cull_m"] * 100))] and rt.get("rest_culls") == rt.get("a_culls")
+        b0, b1 = res.get("build_0", {}), res.get("build_1", {})
+        conds["build_measured"] = b0.get("streamed", 0) > 0 and b1.get("streamed", 0) > 0
+        conds["build_within_budget"] = b1.get("frame_build_ms_max", 99) <= max(16.0, 1.2 * b0.get("frame_build_ms_max", 0))
+        # (PR #263's review: the frame's maximum is the places' step; the rules' own cost is the plants' step and the worker's job)
+        conds["plants_within_budget"] = b1.get("parts", {}).get("plants", 99) <= max(1.0, 1.2 * b0.get("parts", {}).get("plants", 0))
+        conds["compute_within_budget"] = b1.get("compute_ms", 999) <= 1.25 * b0.get("compute_ms", 0) + 10.0
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            l28_restore(g, saved)
+            q27_cvar("rd.WildLayers28", sw0)
+            g.set_town_hour(hour0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception as e2:
+            res["restore_error"] = str(e2)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("layers28", ok and "error" not in res and "restore_error" not in res, **res)
+
+
+STEPS["layers28"] = step_layers28

@@ -22,6 +22,52 @@ class UHierarchicalInstancedStaticMeshComponent;
 class ARDDungeonGenerator;
 class ARDMonster;
 
+/** the list of 2026-12-14's PR 2 (RDList28a.cpp, rd.WildLayers28; SourceArt/wilderness/layers28.json, keyed "<biome>|<mesh>", written by
+ *  887 data and 977 layers onto the biome's own copy of an entry): the scatter's local rules on one foliage entry, each inert unless its
+ *  bUse... is set (CullM and FarCullM inert at 0). A rule multiplies the point's chance to be kept (never adds a point), so with rules the
+ *  instances are a subset of the same entry's without them (the same salted hash). PR 3's neighbourhood rules come after these fields */
+USTRUCT(BlueprintType)
+struct FRDWildLayer28
+{
+	GENERATED_BODY()
+	/** density by noise: kept by 0.5 + (n - NoiseThreshold) * NoiseContrast (clamped 0-1), n Perlin at 1 / NoiseScaleM with a second
+	 *  octave at about twice the frequency weighted NoiseOctave2 (n the world's Perlin, about -1 to 1, most of it within 0.6 of 0) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseNoise = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseScaleM = 40.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseContrast = 2.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseThreshold = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseOctave2 = 0.f;
+	/** a band of the ground's height (metres above the sea), eased over HeightSoftM past each edge; HeightPrefer 1 grows only in it, 0.5
+	 *  half as many outside it, 0 everywhere alike */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseHeight = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HeightMinM = -1000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HeightMaxM = 10000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HeightSoftM = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HeightPrefer = 1.f;
+	/** a band of the ground's slope (degrees, the 2 m grid's, as SlopeMax reads it), the same way */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseSlope = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopeMinDeg = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopeMaxDeg = 90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopeSoftDeg = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopePrefer = 1.f;
+	/** its scale times ScaleMulMin to ScaleMulMax by a noise at 1 / ScaleNoiseM (neighbours alike: patches of tall and short) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseScale = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ScaleNoiseM = 30.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ScaleMulMin = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ScaleMulMax = 1.f;
+	/** a colour shift of -ColorAmount to ColorAmount by a noise at 1 / ColorNoiseM, in each instance's custom data float 0 (no wild material
+	 *  reads it yet: PR 14's) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseColor = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ColorNoiseM = 30.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ColorAmount = 0.f;
+	/** its own cull distance (m; 0 the entry's CullDistance): its instances on a component of their own */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CullM = 0.f;
+	/** a far form (the tall grasses: 5 to 6 m of cull left every meadow bare past 10 m): FarShare of its instances on a component of their own
+	 *  culled at FarCullM (up to 40 m), the rest at the near cull, so past the near cull it stands at FarShare of its density */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FarCullM = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FarShare = 0.f;
+};
+
 /** a kind of plant, rock or prop a biome scatters */
 USTRUCT(BlueprintType)
 struct FRDWildFoliage
@@ -58,6 +104,8 @@ struct FRDWildFoliage
 	 *  world's grove pattern (FRDWildWorld::Grove: clusters, strips, clearings) decides where it grows (0 everywhere alike, 1 only
 	 *  in the groves) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Grove = 0.f;
+	/** the list of 2026-12-14 (RDList28a.cpp): the scatter's rules on this biome's copy of the entry (layers28.json) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer28;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;
