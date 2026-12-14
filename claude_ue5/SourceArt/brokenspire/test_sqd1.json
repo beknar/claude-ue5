@@ -1,0 +1,197 @@
+{
+ "tag": "sqd1",
+ "plan": [
+  "density27"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "density27",
+   "ok": true,
+   "square": [
+    -6600,
+    -1350
+   ],
+   "world_wait": {
+    "ok": true,
+    "s": 4.3,
+    "held": {
+     "not ticking": 3
+    },
+    "first": {
+     "gen_ticks": 84,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 5.54,
+     "real_s": 8.89
+    },
+    "last": {
+     "gen_ticks": 102,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 8.81,
+     "real_s": 12.88
+    }
+   },
+   "by_radius": {
+    "5": {
+     "total": 14,
+     "crowd": 10,
+     "shoppers": 2,
+     "passers": 0,
+     "children": 1,
+     "wanderers": 1,
+     "figures": 0,
+     "keepers": 0,
+     "workers": 0,
+     "townsfolk": 0,
+     "guards": 0,
+     "others": 0,
+     "radius_m": 5.0,
+     "area_m2": 78.5,
+     "per100": 17.83
+    },
+    "10": {
+     "total": 35,
+     "crowd": 24,
+     "shoppers": 5,
+     "passers": 0,
+     "children": 1,
+     "wanderers": 1,
+     "figures": 0,
+     "keepers": 0,
+     "workers": 3,
+     "townsfolk": 1,
+     "guards": 0,
+     "others": 0,
+     "radius_m": 10.0,
+     "area_m2": 314.2,
+     "per100": 11.14
+    },
+    "20": {
+     "total": 85,
+     "crowd": 36,
+     "shoppers": 20,
+     "passers": 0,
+     "children": 3,
+     "wanderers": 3,
+     "figures": 3,
+     "keepers": 10,
+     "workers": 7,
+     "townsfolk": 3,
+     "guards": 0,
+     "others": 0,
+     "radius_m": 20.0,
+     "area_m2": 1256.6,
+     "per100": 6.76
+    },
+    "40": {
+     "total": 136,
+     "crowd": 60,
+     "shoppers": 33,
+     "passers": 0,
+     "children": 3,
+     "wanderers": 8,
+     "figures": 5,
+     "keepers": 12,
+     "workers": 8,
+     "townsfolk": 7,
+     "guards": 0,
+     "others": 0,
+     "radius_m": 40.0,
+     "area_m2": 5026.5,
+     "per100": 2.71
+    },
+    "80": {
+     "total": 163,
+     "crowd": 60,
+     "shoppers": 33,
+     "passers": 0,
+     "children": 3,
+     "wanderers": 16,
+     "figures": 5,
+     "keepers": 12,
+     "workers": 11,
+     "townsfolk": 23,
+     "guards": 0,
+     "others": 0,
+     "radius_m": 80.0,
+     "area_m2": 20106.2,
+     "per100": 0.81
+    }
+   },
+   "square_count": {
+    "city": "Brokenspire",
+    "total": 128,
+    "crowd": 60,
+    "shoppers": 33,
+    "passers": 0,
+    "children": 3,
+    "wanderers": 3,
+    "figures": 5,
+    "keepers": 12,
+    "workers": 8,
+    "townsfolk": 4,
+    "guards": 0,
+    "cap": 130,
+    "setting": -1,
+    "crowd_want": 60
+   },
+   "round_square_200m": {
+    "total": 211,
+    "crowd": 60,
+    "shoppers": 33,
+    "passers": 0,
+    "children": 3,
+    "wanderers": 55,
+    "figures": 5,
+    "keepers": 12,
+    "workers": 11,
+    "townsfolk": 32,
+    "guards": 0,
+    "others": 0,
+    "radius_m": 200.0,
+    "area_m2": 125663.7,
+    "per100": 0.17
+   },
+   "said15": [
+    "rd.NpcDensity: 62 NPCs within 15.0 m of her (706.9 sq m): 8.77 per 100 sq m (crowd 31, shoppers 14, children 2, wanderers 2, performers and others 1, keepers 3, workers 7, townsfolk 2); 10 fps",
+    "rd.NpcDensity: 62 NPCs within 15.0 m of her (706.9 sq m): 8.77 per 100 sq m (crowd 31, shoppers 14, children 2, wanderers 2, performers and others 1, keepers 3, workers 7, townsfolk 2); 10 fps"
+   ],
+   "radius_kept": 15.0,
+   "usage_said": [
+    "rd.NpcDensity [radius m]: the NPCs within the radius of her (1-200 m; rd.NpcDensityRadius keeps it)"
+   ],
+   "hud_on": "53 NPCs within 15.0 m  ·  7.50 per 100 sq m",
+   "shot_hud": true,
+   "hud_off": "",
+   "checks": {
+    "no_error": true,
+    "kinds_add_up": true,
+    "area_and_density": true,
+    "never_fewer_farther": true,
+    "someone_near_at_noon": true,
+    "square_within_200m": true,
+    "said15": true,
+    "radius_kept": true,
+    "usage_said": true,
+    "hud_on": true,
+    "hud_off": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "shots": [
+  "bs_sqd1_density27_hud.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

@@ -1968,13 +1968,14 @@ void ARDDungeonGenerator::Tick(float Dt)
 	if (bOpeningMenu) return;
 	// (the list of 2026-11-22: -RDPerf, the frame rate in every city and biome, and the castle's and a dungeon's first hall)
 	if (bTown || bTownLink) TickPerf16(UGameplayStatics::GetPlayerPawn(this, 0));
+	if (bTown) TickSquareMap(UGameplayStatics::GetPlayerPawn(this, 0));          // (the user's of 2026-12-13: -RDSquareMap, RDSquareFps.cpp)
 	TickProfile25(Dt);          // (the list of 2026-12-07, PR 1: a profile of where she stands, asked by 884 perf25)
 	TickCover16(Dt);
 	if (bTownLink && !bTown && !bTower24) Tick27d(Dt);          // (the list of 2026-12-11, PR 4: the kept sets' maps, her place after a load)
 	if (bTower24) TickTower24(Dt);
 	TickAlienSky27(Dt);          // (the list of 2026-11-22's phase 27: the sky over the fortress's open tiers)
 	// (mistward: the frame rate, smoothed over about a second of frames, from the real time between frames)
-	if (bShowFps)
+	if (ShowFpsNow())
 	{
 		const float Real = (float)FApp::GetDeltaTime();
 		if (Real > 1e-5f) FpsSmoothed = FpsSmoothed <= 0.f ? 1.f / Real : FMath::Lerp(FpsSmoothed, 1.f / Real, FMath::Clamp(Real * 2.f, 0.02f, 1.f));

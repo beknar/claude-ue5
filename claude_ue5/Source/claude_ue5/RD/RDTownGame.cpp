@@ -777,7 +777,11 @@ void ARDDungeonGenerator::BeginTownPlay()
 		int32 Want = StartSeed;
 		if (GI)
 		{
-			if (GI->TownSeed == 0) GI->TownSeed = URDGameInstance::IsPerfRun16() ? URDGameInstance::PerfSeed16 : bTownNewSeed && FixedSessionSeed == 0 ? (int32)(FDateTime::Now().GetTicks() % 2000000000) + 1 : StartSeed;
+			// (the user's of 2026-12-13: a square map's run (-RDSquareMap=) takes the measuring runs' Brokenspire too: with a town from the clock
+			//  every game, its first pass and its recheck had measured two towns, the square 70 m apart; the wild cities' plans do not follow it)
+			FString RDSqm;
+			const bool bFixedTown = URDGameInstance::IsPerfRun16() || (FParse::Value(FCommandLine::Get(), TEXT("RDSquareMap="), RDSqm) && !RDSqm.IsEmpty());
+			if (GI->TownSeed == 0) GI->TownSeed = bFixedTown ? URDGameInstance::PerfSeed16 : bTownNewSeed && FixedSessionSeed == 0 ? (int32)(FDateTime::Now().GetTicks() % 2000000000) + 1 : StartSeed;
 			Want = GI->TownSeed;
 			for (const int32 K : GI->TownLooted) LootedContainers.Add(FIntVector(0, 0, K));
 			for (const int32 T : GI->CastleTiers) TiersOpened.AddUnique(T);

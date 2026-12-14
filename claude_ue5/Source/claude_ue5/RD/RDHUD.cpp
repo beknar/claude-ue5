@@ -577,7 +577,7 @@ void ARDHUD::DrawCombat(float Sc)
 		const float Ext = UI.Has(TEXT("panel_wide")) ? 20.f * Sc : 0.f;
 		const float In = Ext > 0.f ? 16.f * Sc : 0.f, Dn = Ext > 0.f ? 6.f * Sc : 0.f;      // (level 4: clear of the board's frame and corner ornaments)
 		const float Mg = 24.f * Sc + Ext, Pd = 14.f * Sc, Lh = 23.f * Sc, K = Sc * 1.05f;
-		const float FpsRoom = Gen->bShowFps ? 46.f * Sc : 0.f;           // (mistward: the frame rate above it)
+		const float FpsRoom = Gen->ShowFpsNow() ? 46.f * Sc : 0.f;           // (mistward: the frame rate above it)
 		TArray<FString> Keys, Whats;
 		float Kw = 0.f, Ww = 0.f, Tw, Th;
 		for (const FString& S : Lines)
@@ -609,7 +609,7 @@ void ARDHUD::DrawCombat(float Sc)
 		}
 	}
 	// ---- mistward: the frame rate, in the upper left over the controls
-	if (Gen->bShowFps)
+	if (Gen->ShowFpsNow())
 	{
 		const float Mg = 24.f * Sc + (UI.Has(TEXT("panel_wide")) ? 20.f * Sc : 0.f);
 		// (the user's of 2026-10-27: plain to see: larger, bright, on a dark plate with a frame)
@@ -622,6 +622,16 @@ void ARDHUD::DrawCombat(float Sc)
 		const FLinearColor Fc = Gen->FpsSmoothed >= 50.f ? FLinearColor(0.55f, 1.f, 0.6f) : Gen->FpsSmoothed >= 30.f ? FLinearColor(1.f, 0.85f, 0.35f) : FLinearColor(1.f, 0.4f, 0.3f);
 		UI.Text(F, Fc, Mg + 12.f * Sc, Mg, Small, K, ERDType::Label);
 		FpsBox = FBox2D(F0, F1);
+		// (the user's of 2026-12-13: rd.NpcDensityShow, the NPCs round her on a plate beside the frame rate (RDSquareFps.cpp))
+		const FString Dn = Gen->NpcDensityHud();
+		if (!Dn.IsEmpty())
+		{
+			float Tw1, Th1; UI.TextSize(Dn, Tw1, Th1, Small, K, ERDType::Label);
+			const FVector2D D0(F1.X + 12.f * Sc, F0.Y), D1(D0.X + Tw1 + 24.f * Sc, F1.Y);
+			Box(D0, D1, FLinearColor(0.01f, 0.01f, 0.015f, 0.85f));
+			Frame(D0, D1, FLinearColor(0.75f, 0.65f, 0.45f, 0.9f), 1.5f * Sc);
+			UI.Text(Dn, FLinearColor(0.86f, 0.9f, 1.f), D0.X + 12.f * Sc, Mg, Small, K, ERDType::Label);
+		}
 	}
 	// ---- mistward: the Rogue disarming a trap: how far she has got
 	if (Gen->GetDisarmProgress() >= 0.f)

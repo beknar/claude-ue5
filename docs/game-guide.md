@@ -286,6 +286,9 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
 | `rd.SquareCap <n>` | the most people in any town square (130; 0: no cap) |
+| `rd.NpcDensity [radius m]` | counts the people within the radius of her (10 m unless given; a number given is kept), by kind, with the density a 100 sq m and the frame rate |
+| `rd.NpcDensityRadius <m>` | the radius `rd.NpcDensity` and its plate use (1 to 200 m) |
+| `rd.NpcDensityShow 1` | the density round her on a plate beside the frame rate, twice a second (0: off) |
 | `rd.WildRunSpeed <1, 5, 10, 15, 20, 30, 40>` | her running speed in the wilds |
 
 ## The heroes
