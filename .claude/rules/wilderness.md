@@ -583,3 +583,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   grass at the test's place was laid by the neighbouring biome's entry. A test rules the mesh in every biome.
 - **A pattern salted by the biome breaks at the biome's border**: a noise that thins a mesh in patches follows the mesh alone
   (`FEntry::Field`); only the scatter's own draws are salted by the biome.
+- **A rule between plants is a rule between the mesh's entries**: the least distance thinned each biome's entry alone, and where two
+  biomes blend both laid the flower 2.8 m apart under a 4 m rule. A rule that compares plants with each other gathers the mesh's
+  entries of every biome (by `Field`), whatever the chunk holds.
+- **A test of a margin needs plants at the margin**: none of 262 ferns near a tree stood near another chunk's (each mesh fills whole
+  cells from a chunk's -X / -Y corner). Count what a check has to judge, and say NOT JUDGED with too few.

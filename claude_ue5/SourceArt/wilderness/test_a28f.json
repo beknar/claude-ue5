@@ -1,5 +1,5 @@
 {
- "tag": "a28c",
+ "tag": "a28f",
  "plan": [
   "layers28"
  ],
@@ -198,37 +198,37 @@
      ]
     }
    },
-   "info_level": "1|1|18|260;grasslands|SM_Grass_2|noise,scale;grasslands|SM_Grass_3|noise;meadows|SM_Grass_2|noise,scale,color;meadows|SM_flower_01|noise;meadows|SM_flower_02|noise;meadows|SM_flower_03|noise;meadows|SM_flower_04|noise;meadows|SM_GorseBushFlowerSmall_01|slope;savannahs|SM_DryGrassMid_v1|noise,slope,scale;savannahs|SM_Grass_Dry_Tall_01a|noise,far;savannahs|SM_GorseBushSmall_01|cull;savannahs|SM_DryGrassLarge_v1|scale,far;plains|SM_Grass_2|noise,scale;plains|SM_FieldGrass_01a|noise;pine forests|SM_Pine_Big_1_|scale;pine forests|SM_EagleFern_01|noise,slope,scale;pine forests|SM_MossClump_01|slope;pine forests|SM_EagleFern_01|noise,slope,scale",
-   "info_restored": "0|14|18|260;grasslands|SM_Grass_2|noise,scale;grasslands|SM_Grass_3|noise;meadows|SM_Grass_2|noise,scale,color;meadows|SM_flower_01|noise;meadows|SM_flower_02|noise;meadows|SM_flower_03|noise;meadows|SM_flower_04|noise;meadows|SM_GorseBushFlowerSmall_01|slope;savannahs|SM_DryGrassMid_v1|noise,slope,",
+   "info_level": "1|1|22|260|13;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve;meadows|SM_flower_01|noise,curve;meadows|SM_flower_02|noise,curve;meadows|SM_flower_03|noise,curve;meadows|SM_flower_04|noise,curve;meadows|SM_GorseBushFlowerSmall_01|slope,trees,least;farms|SM_Grass_2|edge;savannahs|SM_DryGrassMid_v1|noise,slope,scale;savannahs|SM_Grass_Dry_Tall_01a|noise,far,trees;savannahs|SM_GorseBushSmall_01|cull;savannahs|SM_DryGrassLarge_v1|scale,far;plains|SM_Grass_2|noise,scale,paths;plains|SM_FieldGrass_01a|noise;pine forests|SM_Pine_Big_1_|scale;pine forests|SM_Bush_Pine|least;pine forests|SM_EagleFern_01|noise,slope,scale;pine forests|SM_MossClump_01|slope;pine forests|SM_EagleFern_01|noise,slope,scale;wetlands|SM_Grass_2|water",
+   "info_restored": "0|14|22|260|13;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve;meadows|SM_flower_01|noise,curve;meadows|SM_flower_02|noise,curve;meadows|SM_flower_03|noise,curve;meadows|SM_flower_04|noise,curv",
    "build_0": {
     "streamed": 24,
-    "step_ms_max": 23.2,
-    "frame_build_ms_max": 27.4,
-    "chunk_ms_max": 26.5,
+    "step_ms_max": 22.4,
+    "frame_build_ms_max": 26.1,
+    "chunk_ms_max": 25.2,
     "parts": {
-     "ground": 1.2,
-     "collision": 2.0,
+     "ground": 1.3,
+     "collision": 1.5,
      "water": 0.0,
      "wade": 0.0,
-     "plants": 0.3,
-     "places": 23.2
+     "plants": 0.1,
+     "places": 22.4
     },
-    "compute_ms": 104.9
+    "compute_ms": 105.4
    },
    "build_1": {
     "streamed": 24,
-    "step_ms_max": 21.7,
-    "frame_build_ms_max": 25.2,
-    "chunk_ms_max": 24.5,
+    "step_ms_max": 20.5,
+    "frame_build_ms_max": 24.0,
+    "chunk_ms_max": 22.9,
     "parts": {
-     "ground": 1.3,
-     "collision": 2.2,
+     "ground": 1.2,
+     "collision": 1.5,
      "water": 0.0,
      "wade": 0.0,
-     "plants": 0.2,
-     "places": 21.7
+     "plants": 0.3,
+     "places": 20.5
     },
-    "compute_ms": 102.7
+    "compute_ms": 105.6
    },
    "failed": []
   }
