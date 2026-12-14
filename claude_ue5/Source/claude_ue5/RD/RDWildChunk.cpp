@@ -303,11 +303,18 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
 			const bool bTree = F.Kind == TEXT("tree");
 			const bool bCrop = F.Kind == TEXT("crop");
+			// (the list of 2026-12-14's PR 2 (RDList28a.cpp): with rd.WildLayers28 on as the job was asked, the entry's own salt (its biome, mesh
+			// and which of that mesh's entries) instead of its index, and its rules; off, nothing below differs from before)
+			const FRDWLayers28::FEntry* L28 = (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->By.IsValidIndex(Bi) && D.Rules28->By[Bi].IsValidIndex(Fi)) ? &D.Rules28->By[Bi][Fi] : nullptr;
+			const FRDWildLayer28* R28 = L28 && L28->bAny ? &L28->L : nullptr;
+			FRDWChunkData::FInst Far28; Far28.Biome = Bi; Far28.Foliage = Fi; Far28.bNear = F.bNearOnly; Far28.bFar28 = true;
+			if (R28) { Ins.Cull28 = FMath::Max(0.f, R28->CullM) * 100.f; Far28.Cull28 = FMath::Clamp(R28->FarCullM, 0.f, 40.f) * 100.f; }
+			const bool bFar28 = R28 && Far28.Cull28 > 0.f && R28->FarShare > 0.f;
 			for (int32 Gi = 0; Gi < Ng; ++Gi)
 				for (int32 Gj = 0; Gj < Ng; ++Gj)
 				{
 					const int32 Wx = D.Coord.X * Ng + Gi, Wy = D.Coord.Y * Ng + Gj;
-					const uint32 Hs = (uint32)(Bi * 131 + Fi * 7919);
+					const uint32 Hs = L28 ? L28->Salt : (uint32)(Bi * 131 + Fi * 7919);
 					const double Lx = (Gi + FRDWildWorld::Rand01(Wx, Wy, Hs + 1u)) * Sp, Ly = (Gj + FRDWildWorld::Rand01(Wx, Wy, Hs + 2u)) * Sp;
 					int32 I, J; Nearest(Lx, Ly, I, J);
 					const FRDWSample& Q = Sat(I, J);
@@ -329,6 +336,18 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					else if (F.NearWater > 0.f && !Wet[I * Nv + J]) continue;
 					if (FineSlope[I * Nv + J] > F.SlopeMax) continue;
 					if (D.bTownHole && FMath::Abs(X0 + Lx - D.TownAt.X) < D.TownHalfM + 6.0 && FMath::Abs(Y0 + Ly - D.TownAt.Y) < D.TownHalfM + 6.0) continue;
+					// (the list of 2026-12-14: the entry's rules at the point, the ground's height from its quad's corners (as the plant's own
+					// below) and the slope SlopeMax reads; a rule only takes away)
+					FRDWLayer28Eval E28;
+					if (R28)
+					{
+						const int32 Ia = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), Ja = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
+						const float Ax = (float)(Lx / St - Ia), Ay = (float)(Ly / St - Ja);
+						const float Za = FMath::Lerp(FMath::Lerp(Zat(Ia, Ja), Zat(Ia + 1, Ja), Ax), FMath::Lerp(Zat(Ia, Ja + 1), Zat(Ia + 1, Ja + 1), Ax), Ay);
+						E28 = RDWildLayer28Eval(*R28, L28->Salt, X0 + Lx, Y0 + Ly, W.FromZ(Za), FineSlope[I * Nv + J]);
+						Wb *= E28.Keep;
+						if (Wb <= 0.f) continue;
+					}
 					if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					// (its height: the ground's, from the quad's corners)
 					const int32 I0 = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), J0 = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
@@ -339,13 +358,19 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						Zc = Fx + Fy <= 1.f ? Zat(I0, J0) + (Zat(I0 + 1, J0) - Zat(I0, J0)) * Fx + (Zat(I0, J0 + 1) - Zat(I0, J0)) * Fy
 							: Zat(I0 + 1, J0 + 1) + (Zat(I0, J0 + 1) - Zat(I0 + 1, J0 + 1)) * (1.f - Fx) + (Zat(I0 + 1, J0) - Zat(I0 + 1, J0 + 1)) * (1.f - Fy);
 					if (F.NearWater < 0.f) Zc = W.ToZ(Q.Water) + 3.f;
-					const float Sc = FMath::Lerp(F.ScaleMin, F.ScaleMax, FRDWildWorld::Rand01(Wx, Wy, Hs + 5u));
+					float Sc = FMath::Lerp(F.ScaleMin, F.ScaleMax, FRDWildWorld::Rand01(Wx, Wy, Hs + 5u));
+					if (R28) Sc *= E28.Scale;          // (the list of 2026-12-14: patches of tall and short)
 					const float Yaw = FRDWildWorld::Rand01(Wx, Wy, Hs + 6u) * 360.f;
 					FQuat Rq = FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
 					if (F.bAlign || RDScrub18Align(F)) Rq = FQuat::FindBetweenNormals(FVector::UpVector, FineN[I * Nv + J]) * Rq;
-					Ins.X.Add(FTransform(Rq, FVector(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, FineN[I * Nv + J])), FVector(Sc)));
+					const FTransform Xf(Rq, FVector(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, FineN[I * Nv + J])), FVector(Sc));
+					// (the list of 2026-12-14: a far form's share on its own component, culled farther; the colour's shift beside each)
+					FRDWChunkData::FInst& To = bFar28 && FRDWildWorld::Rand01(Wx, Wy, Hs + 8u) < R28->FarShare ? Far28 : Ins;
+					To.X.Add(Xf);
+					if (R28 && R28->bUseColor) To.Tint28.Add(E28.Tint);
 				}
 			if (Ins.X.Num() > 0) D.Inst.Add(MoveTemp(Ins));
+			if (Far28.X.Num() > 0) D.Inst.Add(MoveTemp(Far28));
 		}
 	}
 	// ---- the list of 2026-11-07: "the farm terrain should have regular lines of crops, like corn, cabbages, potatoes,
@@ -366,7 +391,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 				FFieldIn& Fd = Fields.FindOrAdd(Q.FieldCell);
 				Fd.Crop = Q.FieldCrop; Fd.Ang = Q.FieldAng; Fd.Stage = Q.FieldStage; Fd.Box += FVector2D(I * St, J * St);
 			}
-		TMap<int32, FRDWChunkData::FInst> ByKind;
+		TMap<int32, FRDWChunkData::FInst> ByKind, ByKindFar28;
 		for (const auto& Kv : Fields)
 		{
 			const FFieldIn& Fd = Kv.Value;
@@ -419,14 +444,28 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					const int32 I0 = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), J0 = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
 					const float Fx = (float)(Lx / St - I0), Fy = (float)(Ly / St - J0);
 					const float Zc = FMath::Lerp(FMath::Lerp(Zat(I0, J0), Zat(I0 + 1, J0), Fx), FMath::Lerp(Zat(I0, J0 + 1), Zat(I0 + 1, J0 + 1), Fx), Fy);
-					const float Sc = FMath::Lerp(F.ScaleMin, F.ScaleMax, FRDWildWorld::Rand01(Rn, Sn, Hs + 6u)) * (Fd.Stage == 1 ? 0.35f : 1.f);          // (a sprouting field's plants a third of a ripe one's, the list of 2026-11-14)
+					// (the list of 2026-12-14: a crop entry's rules too (its rows' own hash is the field's, kept); PR 9 lays the crops by layout)
+					const FRDWLayers28::FEntry* L28 = (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->By.IsValidIndex(Bi) && D.Rules28->By[Bi].IsValidIndex(Fi)) ? &D.Rules28->By[Bi][Fi] : nullptr;
+					const FRDWildLayer28* R28 = L28 && L28->bAny ? &L28->L : nullptr;
+					FRDWLayer28Eval E28;
+					if (R28)
+					{
+						E28 = RDWildLayer28Eval(*R28, L28->Salt, Wx, Wy, W.FromZ(Zc), FineSlope[I * Nv + J]);
+						if (FRDWildWorld::Rand01(Rn, Sn, Hs + 9u) >= E28.Keep) continue;
+					}
+					float Sc = FMath::Lerp(F.ScaleMin, F.ScaleMax, FRDWildWorld::Rand01(Rn, Sn, Hs + 6u)) * (Fd.Stage == 1 ? 0.35f : 1.f);          // (a sprouting field's plants a third of a ripe one's, the list of 2026-11-14)
+					if (R28) Sc *= E28.Scale;
 					const float Yaw = FRDWildWorld::Rand01(Rn, Sn, Hs + 7u) * 360.f;
-					FRDWChunkData::FInst& Ins = ByKind.FindOrAdd(Fi);
+					const bool bFarC = R28 && R28->FarCullM > 0.f && R28->FarShare > 0.f && FRDWildWorld::Rand01(Rn, Sn, Hs + 8u) < R28->FarShare;
+					FRDWChunkData::FInst& Ins = (bFarC ? ByKindFar28 : ByKind).FindOrAdd(Fi);
 					Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
+					if (R28) { Ins.bFar28 = bFarC; Ins.Cull28 = bFarC ? FMath::Clamp(R28->FarCullM, 0.f, 40.f) * 100.f : FMath::Max(0.f, R28->CullM) * 100.f; }
 					Ins.X.Add(FTransform(FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw)), FVector(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc), FVector(Sc)));
+					if (R28 && R28->bUseColor) Ins.Tint28.Add(E28.Tint);
 				}
 		}
 		for (auto& Kv : ByKind) if (Kv.Value.X.Num() > 0) D.Inst.Add(MoveTemp(Kv.Value));
+		for (auto& Kv : ByKindFar28) if (Kv.Value.X.Num() > 0) D.Inst.Add(MoveTemp(Kv.Value));
 	}
 	// ---- the places whose middle is in it
 	{
