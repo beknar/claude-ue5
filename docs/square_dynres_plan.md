@@ -151,6 +151,23 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
 - **The editor's saved upscaler is DLSS** (`GameUserSettings.ini`'s `Upscaler=4`): the wilds' first run read `tsr` 0 everywhere and the
   rule rightly never took hold, even set to everywhere. Every step of the rule chooses TSR for itself and puts the saved choice back
   after, as `884 dynres27` already did.
+- **PR #258's review**:
+  - **A paused game ticks no actors**, and the rule's evaluation ran on the world's post actor tick, which a paused world never broadcasts
+    (the Escape menu, the inventory and the panels pause). `rd.SquareDynRes 0` or DLSS switched on at the console while paused waited for
+    the game to go on. The world's tick start is broadcast while paused: there the rule lets go at once if TSR stops or the switch goes
+    to 0 (`884`'s `paused_off_at_once`).
+  - **A value the player set while it held was lost**: the rule set its own back every 0.25 s and, letting go, put back the value from
+    before it took hold. A value found changed while it holds is now the one put back (`player_budget_put_back`).
+  - **The default was read after the step set it**, and the first dynamic frame was read in the frame the mode was set (the engine reads
+    the mode at the next frame's start, so that frame is always at the static share): the default is read before anything is set, and
+    the first frame counted is the one after.
+  - **The upscaler was put back only if it had not been TSR**: a raise between the DLSS check and TSR would have left DLSS saved. It is
+    put back always.
+  - **The editor's GPU time drifts more than the rule saves**: in one run the two "off" readings were 63 and 153 ms, the "on" ones 53
+    and 77 ms. Each "on" against every "off" failed on the drift; `gpu_lower` compares each "on" with the "off" read just before it
+    (all three runs pass). The editor's numbers show the share falls and what it buys roughly; the package's A/B (PR 3) measures it.
+  - **The fix's own test set the wrong value back**: the player's-budget sub-step put back the budget from before the step (33.3), not
+    the console's 40 the step had set, and the rule (rightly) kept 33.3 as the player's: three later checks read it.
 
 ## Order and what runs side by side
 

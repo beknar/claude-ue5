@@ -366,7 +366,9 @@ namespace
 				if (R.OW <= 0) continue;
 				const float F = (float)R.W / (float)R.OW;
 				D.Last = F;
-				if ((S.Phase == SdrOn || S.Phase == SdrEasing) && R.Frame >= S.OnFrame)
+				// (the engine reads the mode at the next frame's start: the frame it was set in is drawn at the static share, so the first
+				//  frame that can be dynamic is the one after it: PR #258's review)
+				if ((S.Phase == SdrOn || S.Phase == SdrEasing) && R.Frame > S.OnFrame)
 				{
 					if (D.OnN == 0) D.OnFirst = F;
 					++D.OnN;
@@ -444,6 +446,17 @@ namespace
 					const float Budget = FMath::Max(1.f, CVarRDSquareDynResBudget.GetValueOnGameThread());
 					if (!RDSdrSame(RDSdrGet(SdrMode), 2.f) || !RDSdrSame(RDSdrGet(SdrMin), Min) || !RDSdrSame(RDSdrGet(SdrMax), Max) || !RDSdrSame(RDSdrGet(SdrBudget), Budget))
 					{
+						// (a value the player changed while it holds is the one put back when she leaves, not the one found before: PR #258's
+						//  review; a value that only moved with the window's size or a switch is still the rule's own)
+						for (int32 I = 0; I < SdrVars; ++I)
+						{
+							const float Cur = RDSdrGet(I);
+							if (S.Set[I] >= 0.f && !RDSdrSame(Cur, S.Set[I]))
+							{
+								UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES %s set to %.1f while it holds: kept to put back (was %.1f)"), RDSdrName[I], Cur, S.Saved[I]);
+								S.Saved[I] = Cur;
+							}
+						}
 						RDSdrSetValues(Share, true);
 						UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES held values set again: %s -> %s"), *From, *RDSdrValues());
 					}
@@ -515,6 +528,17 @@ static FDelayedAutoRegisterHelper GRDSdrRegister(EDelayedRegisterRunPhase::EndOf
 		UE_LOG(LogRDSquareDynRes, Log, TEXT("RDSQUAREDYNRES -RDSquareDynRes=%d"), M);
 	}
 	FWorldDelegates::OnWorldPostActorTick.AddStatic(&RDSdrTick);
+	// (a paused world ticks no actors and broadcasts no post actor tick: the Escape menu, the inventory and the panels pause the game.
+	//  Its tick start is broadcast all the same: there the rule lets go at once if TSR stops (DLSS switched on at the console) or the
+	//  switch goes to 0: PR #258's review)
+	FWorldDelegates::OnWorldTickStart.AddLambda([](UWorld* W, ELevelTick, float)
+	{
+		if (!W || !W->IsGameWorld() || !W->IsPaused()) return;
+		FRDSdr& S = GRDSdr;
+		if (!S.bActive || (S.World.IsValid() && S.World.Get() != W)) return;
+		if (!RDSdrTsr()) RDSquareDynResStopNow(TEXT("not TSR while paused"));
+		else if (RDSquareDynResMode() == 0) RDSquareDynResStopNow(TEXT("rd.SquareDynRes 0 while paused"));
+	});
 	FWorldDelegates::OnWorldCleanup.AddLambda([](UWorld* W, bool, bool)
 	{
 		FRDSdr& S = GRDSdr;
