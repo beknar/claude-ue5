@@ -89,7 +89,8 @@ bool ARDDungeonGenerator::SaveGameNow(const FString& Slot, const FString& Why, c
 	// (the list of 2026-11-16: the world it was made in; an older world's give-back still waiting (loaded in the castle, saved there)
 	// done first, so what is written is whole (PR #89's review))
 	if (GI->bOldWorld) GiveBackWildQuests14();
-	Sv->WorldVer = URDSaveGame::WorldVersion;
+	// (the list of 2026-12-14, PR 4: a test's older world's save (SetSaveWorldVersion28), else the world's own)
+	Sv->WorldVer = SaveWorldVersion28 > 0 ? SaveWorldVersion28 : URDSaveGame::WorldVersion;
 	RDSerializeGame(GI, Sv->Game, false);
 	// (the game goes on as it was)
 	GI->HerPiles = Piles; GI->TownLooted = Looted; GI->GuardsDead = Guards; GI->TownStore = Store; GI->CurrentTown = Current;

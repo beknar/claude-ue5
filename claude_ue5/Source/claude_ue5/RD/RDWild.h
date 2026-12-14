@@ -110,6 +110,16 @@ struct FRDWildBiome
 	/** the list of 2026-11-14 ("rolling swales that hide what's over the next rise"; "gentle verticality: small rises and dips control
 	 *  what the player can see"): low rises a few hundred metres apart over its shape, metres high (0 none) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Swale = 0.f;
+	/** the list of 2026-12-14, PR 4 (the defaults are the land as it was): the swales' spacing (m); how much of the land's large relief
+	 *  (LandRelief's ridges and hollows of kilometres) it flattens, as a plain flattens 0.55 of it (0-1, added to the shape's own);
+	 *  how much of the local relief (its rises of 30 to 420 m) it takes off (0-1); its drainage lines, shallow dry beds along the zero
+	 *  lines of a warped noise, broken: DrainM their depth (m, 0 none), DrainLenM their spacing, DrainW their width (of the noise) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SwaleM = 420.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ReliefFlat = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LocalFlat = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DrainM = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DrainLenM = 1100.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DrainW = 0.09f;
 	/** the ground's layers for the terrain material (0-1 each): rock, snow, sand, mud; the rest is grass or soil */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector4 Layers = FVector4(0, 0, 0, 0);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDWildFoliage> Foliage;
@@ -547,6 +557,13 @@ public:
 private:
 	float ShapeHeight(int32 B, double X, double Y, const FVector2D& Site, bool bDetail) const;
 	float LandRelief(double X, double Y, bool bDetail, const int32* Bi, const float* W, int32 N) const;
+	/** the list of 2026-12-14, PR 4 (RDList28b.cpp): a biome's swales and drainage lines at a point (m, unweighted), one function for
+	 *  LandHeight (walked) and Sample (drawn); 0 for a biome with neither */
+	float SwaleDrain28(int32 B, double X, double Y) const;
+public:
+	/** the drainage lines' depth alone at a point (m, the regions' weights applied): RDWildProbe's measure */
+	float DrainDepth28(double X, double Y) const;
+private:
 	float LandHeight(double X, double Y, bool bDetail, int32* OutB = nullptr, int32* OutB2 = nullptr, float* OutW = nullptr, float* OutC = nullptr, float* OutFarm = nullptr) const;
 	void AssignBiomes();
 	void PlaceTowns();

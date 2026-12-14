@@ -573,3 +573,10 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A part's scale multiplies the piece's own**: the waystation's house part at `s=0.8` on the wild houses' own 0.8 was 0.64, under `FitWildHouse`'s 0.75, so it had no door, floor or inside. Grown back to 0.8, the parts round it stood in it: measure each part's box against the house's on the laid site.
 - **Never lay a zero or NaN scale or place** (`RDLaySane23` in `LayWildPiece`, `LayRuinPiece`, `LayWildParts`, `FitWildHouse`, the palisades): Lumen asserts on it.
 - **A wild kill needs a key of its own range**: the cave mouths' guards are `(14 << 40)` + the tower's square x 4 + n in `WildKilled`, so a save keeps them dead.
+
+## The list of 2026-12-14 (PR 4: the jungles, the relief, `RD/RDList28b.cpp`, `888 world28`)
+
+- **A biome is appended, never inserted**: `887 data` lays the biomes in the json's order and every cell, river and place keeps a biome's index; a biome put among the others would renumber every one after it. `FRDWildWorld::Biome(Name)` returns 0 (the first biome) for a name the table lacks: a rule for a new biome asks `BiomeIndex.Find` and keeps the old choice when it is missing.
+- **A new feature added after the old ones keeps the old ones' draws**: the jungles' streams are sources appended after every other river's and their hashes salted apart (`Seed + 2801u`...), so the rivers of before keep their numbers and courses; the lakes take the jungles where they took the meadows.
+- **Relief by region goes in both heights**: the swales and drainage lines are one function (`SwaleDrain28`) called by `LandHeight` and `Sample`; one of them alone is a seam between her feet and the drawn ground.
+- **Measure the world before against the world after in one probe**: `RDWildProbe -NoWorld28` takes the jungles out and puts the meadows' and savannahs' relief and the savannahs' channel rule back as they were (the jungles must be the table's last biome).

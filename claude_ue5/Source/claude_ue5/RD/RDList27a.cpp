@@ -39,7 +39,7 @@ static TAutoConsoleVariable<float> CVarRDQualityGap27(TEXT("rd.QualityGap27"), 5
 	TEXT("The list of 2026-12-11 (PR 1): the least time (real seconds) between two changes of rd.Quality27's rule (none while the loading cover is up; turning the switch off puts them back at once)"));
 static TAutoConsoleVariable<float> CVarRDQualityMargin27(TEXT("rd.QualityMargin27"), 75.f,
 	TEXT("The list of 2026-12-11 (PR 1): metres round her within which a worst biome still holds the groups lowered once lowered for it (the border's margin)"));
-static TAutoConsoleVariable<FString> CVarRDQualityBiomes27(TEXT("rd.QualityBiomes27"), TEXT("volcanoes,glacial,temperate autumn forests"),
+static TAutoConsoleVariable<FString> CVarRDQualityBiomes27(TEXT("rd.QualityBiomes27"), TEXT("volcanoes,glacial,temperate autumn forests,jungles"),          // (jungles: the list of 2026-12-14, PR 4, a closed broadleaf forest's stand-ins: judged, not measured)
 	TEXT("The list of 2026-12-11 (PR 1): the wilds' biomes (their names in the world's table, comma separated) where rd.Quality27 1 lowers the groups"));
 
 // (round b27: the global illumination's group took 563 ms to set and the shadows' and reflections' under 1 ms each (888 quality27w's

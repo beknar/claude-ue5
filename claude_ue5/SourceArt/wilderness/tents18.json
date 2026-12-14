@@ -122,7 +122,8 @@
     "burned plain",
     "geothermal caldera",
     "taigas",
-    "rocky coastal"
+    "rocky coastal",
+    "jungles"
    ],
    "weight": 1.0,
    "pile": [
@@ -169,7 +170,8 @@
     "volcanic tundra",
     "burned plain",
     "taigas",
-    "rocky coastal"
+    "rocky coastal",
+    "jungles"
    ],
    "weight": 1.0,
    "pile": [
@@ -307,7 +309,8 @@
     "burned plain",
     "geothermal caldera",
     "taigas",
-    "rocky coastal"
+    "rocky coastal",
+    "jungles"
    ],
    "weight": 1.0,
    "pile": [
@@ -444,7 +447,8 @@
     "taigas",
     "marshes",
     "wetlands",
-    "highland moorland"
+    "highland moorland",
+    "jungles"
    ],
    "weight": 1.0,
    "pile": [
@@ -492,7 +496,8 @@
     "burned plain",
     "geothermal caldera",
     "taigas",
-    "rocky coastal"
+    "rocky coastal",
+    "jungles"
    ],
    "weight": 1.0,
    "pile": [
@@ -568,7 +573,8 @@
     "burned plain",
     "geothermal caldera",
     "taigas",
-    "rocky coastal"
+    "rocky coastal",
+    "jungles"
    ],
    "weight": 1.0,
    "pile": [

@@ -23,5 +23,5 @@
   ["/Game/BoneTemple/Meshes/SM_TreeDead_Branch11","litter",0.8,0.8,1.3,"an",0.6,4]
  ],
  "leaves": {"fx": "/Game/Medieval_Fantasy_Village/Fx/Flying_leaves/NS_leaves", "_fx": "chosen by 888 meadows11's screening (2026-11-12, wd_w11b_leaves11_*): the only one whose leaves read blowing across the view; FXS_Leaves left a few dark specks, NS_flying_leaves red petals", "candidates": ["/Game/Flower_meadows/FX/NS_flying_leaves", "/Game/Medieval_Fantasy_Village/Fx/Flying_leaves/NS_leaves", "/Game/Old_Windmill/Fx/Flying_leaves/NS_leaves", "/Game/PureNature_Meadows/Fx/FXS_Leaves", "/Game/Medieval_Lake_Village/VFX/NS_FallenLeaves", "/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Falling_Leaves_01a"],
-            "biomes": ["meadows", "grasslands", "farms", "plains", "hills", "temperate autumn forests", "temperate aspen"], "ahead": 700, "scale": 1.0}
+            "biomes": ["meadows", "grasslands", "farms", "plains", "hills", "temperate autumn forests", "temperate aspen", "jungles"], "ahead": 700, "scale": 1.0}
 }

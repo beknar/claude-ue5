@@ -379,6 +379,11 @@ def data():
         B.set_editor_property("snow", float(b.get("snow", 0))); B.set_editor_property("canopy", float(b.get("canopy", 0)))
         B.set_editor_property("ponds", float(b.get("ponds", 0))); B.set_editor_property("steam", float(b.get("steam", 0)))
         B.set_editor_property("swale", float(b.get("swale", 0)))          # (the list of 2026-11-14: low rises that hide what lies beyond)
+        # (the list of 2026-12-14, PR 4: the relief by region; the defaults are the land as it was (RDWild.h's FRDWildBiome))
+        B.set_editor_property("swale_m", float(b.get("swale_m", 420.0)))
+        B.set_editor_property("relief_flat", float(b.get("relief_flat", 0.0))); B.set_editor_property("local_flat", float(b.get("local_flat", 0.0)))
+        B.set_editor_property("drain_m", float(b.get("drain", 0.0))); B.set_editor_property("drain_len_m", float(b.get("drain_len", 1100.0)))
+        B.set_editor_property("drain_w", float(b.get("drain_w", 0.09)))
         Ly = b.get("layers", [0, 0, 0, 0]); B.set_editor_property("layers", unreal.Vector4(*[float(x) for x in Ly]))
         # (the list of 2026-11-07: a farm's fields' crops (898): their soil and leaves seen from afar, their rows' spacing)
         crops = []
@@ -422,6 +427,19 @@ def data():
         B.set_editor_property("foliage", fol)
         out.append(B)
     g.set_editor_property("wild_biomes", out)
+    # (the list of 2026-12-14, PR 4: the jungles' animals and swarms until PR 13 gives them their own: the forest's deer and squirrels,
+    # the butterflies, fireflies and flies (890 fauna's lists name them too); added where missing, so 890 need not run again)
+    J28 = {"wild_fauna": ("Deer", "Squirrel"), "wild_swarms": ("Butterflies", "Fireflies", "Flies")}
+    if any(b["name"] == "jungles" for b in J["biomes"]):
+        added = []
+        for prop, names in J28.items():
+            rows = list(g.get_editor_property(prop))
+            for r in rows:
+                bs = list(r.get_editor_property("biomes"))
+                if str(r.get_editor_property("name")) in names and "jungles" not in bs:
+                    r.set_editor_property("biomes", bs + ["jungles"]); added.append(str(r.get_editor_property("name")))
+            g.set_editor_property(prop, rows)
+        REPORT.append("jungles' animals and swarms: " + (", ".join(added) if added else "already there"))
     pieces = {}; scales = {}
     for kind, paths in J["pieces"].items():
         if kind.startswith("_"): continue          # (a note, not a kind)

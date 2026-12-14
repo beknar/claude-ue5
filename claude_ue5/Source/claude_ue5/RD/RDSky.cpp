@@ -184,7 +184,9 @@ void ARDDungeonGenerator::WeatherWeights(bool bDry, bool bWhiteLand, bool bDustL
 	// (the weathers' turn: how often each comes where she is; the cold makes rain snow (TickSky7); the fourth phase's moors: fog
 	// three times as often)
 	// (1.95: three times as likely as 0.6 elsewhere, the other weathers' weights unchanged (PR #68's review: 1.8 was 2.77 times))
-	const float W[NumRotationWeathers] = { 2.f, 3.f, 2.5f, 1.5f, bDry ? 0.3f : 1.5f, bDry ? 0.15f : 0.6f, 0.f, bMoorLand ? 1.95f : 0.6f,
+	// (the list of 2026-12-14, PR 4: the jungles' rain and storms 1.6 times as often (SkyWetLand28, set where she stands))
+	const float Wet = SkyWetLand28 ? 1.6f : 1.f;
+	const float W[NumRotationWeathers] = { 2.f, 3.f, 2.5f, 1.5f, (bDry ? 0.3f : 1.5f) * Wet, (bDry ? 0.15f : 0.6f) * Wet, 0.f, bMoorLand ? 1.95f : 0.6f,
 		bWhiteLand && bSkyCold ? 0.9f : 0.f, bDustLand && !bSkyCold ? 0.9f : 0.f };
 	for (int32 K = 0; K < NumRotationWeathers; ++K) Wt[K] = W[K];
 }
@@ -231,7 +233,7 @@ void ARDDungeonGenerator::TickSky7(float Dt, APlayerController* PC)
 	const APawn* Her = PC ? PC->GetPawn() : nullptr;
 	const FVector L = Her ? Her->GetActorLocation() : FVector::ZeroVector;
 	bool bDry = false, bWhiteLand = false, bDustLand = false, bMoorLand = false;
-	bSkyCold = false;
+	bSkyCold = false; SkyWetLand28 = false;
 	if (bWild && IsWildReady() && Her)
 	{
 		FRDWSample S; Wild->Sample(L.X / 100.0, L.Y / 100.0, S, false);
@@ -245,6 +247,7 @@ void ARDDungeonGenerator::TickSky7(float Dt, APlayerController* PC)
 		// (the fourth phase: "rolling mist that wipes out landmarks and gets people lost": the moors' fog comes three times as often)
 		// (the tenth phase: "sound and fog": a list, the marshes' and the coasts' too (WildFogBiomes; the moors' alone when it is empty))
 		bMoorLand = WildFogBiomes.Num() > 0 ? WildFogBiomes.Contains(Bn) : Bn == TEXT("highland moorland");
+		SkyWetLand28 = Bn == TEXT("jungles");          // (the list of 2026-12-14, PR 4)
 	}
 	SkyMoorLand = bMoorLand; SkyDryLand = bDry; SkyWhiteLand = bWhiteLand; SkyDustLand = bDustLand;
 	// ---- the next weather, when its time comes
