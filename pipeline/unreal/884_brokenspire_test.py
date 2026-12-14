@@ -16999,6 +16999,86 @@ def step_square27():
 
 STEPS.update({"square27": step_square27})
 
+
+# ------------------------------------------------------------------------------------------------ the user's of 2026-12-13: the NPCs' density round her
+ND_FIELDS = ("total", "crowd", "shoppers", "passers", "children", "wanderers", "figures", "keepers", "workers", "townsfolk", "guards", "others",
+             "radius_m", "area_m2", "per100")
+
+
+def nd_read(at, radius_cm):
+    p = str(G["gen"].get_npcs_near(at, float(radius_cm))).split("|")
+    if len(p) < len(ND_FIELDS): return {"raw": "|".join(p)}
+    return {k: (float(p[i]) if i >= 12 else int(p[i])) for i, k in enumerate(ND_FIELDS)}
+
+
+def step_density27():
+    """the user's of 2026-12-13: "i need to determine the density of NPCs wherever i happen to be standing in a configurable area":
+    Brokenspire's square at noon. GetNpcsNear's kinds add up to its total, its area is the circle's and its density the total over it; a
+    larger radius never counts fewer; 200 m round the square's middle holds the square's own people; rd.NpcDensity 15 answers in the log
+    and keeps 15 m; rd.NpcDensityShow 1 puts the line on the HUD (beside the frame rate), 0 takes it off; a picture with it shown"""
+    g = G["gen"]; res = {}; quiet(True)
+    h_was = g.get_town_hour()
+    def cmd(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            try: yield from to_town("Brokenspire")
+            except Exception as e_: res["to_brokenspire"] = str(e_)
+        refresh(); g = G["gen"]
+        sq = place("square"); res["square"] = [round(sq.x), round(sq.y)] if sq else None
+        g.force_crowd_hour24(12.0); g.set_town_hour(12.0)
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        yield from rwait(20.0)
+        her = G["pawn"].get_actor_location()
+        res["by_radius"] = {}
+        for r in (5, 10, 20, 40, 80):
+            res["by_radius"][r] = nd_read(her, r * 100.0)
+        res["square_count"] = sqn_read()
+        res["round_square_200m"] = nd_read(V(sq.x, sq.y, her.z), 20000.0)
+        b0 = sqn_log_size(); cmd("rd.NpcDensity 15"); yield from rwait(1.0)
+        res["said15"] = sqn_log_lines("rd.NpcDensity:", b0)
+        res["radius_kept"] = unreal.SystemLibrary.get_console_variable_float_value("rd.NpcDensityRadius")
+        b0 = sqn_log_size(); cmd("rd.NpcDensity x"); yield from rwait(0.5)
+        res["usage_said"] = sqn_log_lines("rd.NpcDensity [radius m]", b0)
+        cmd("rd.NpcDensityShow 1"); yield from rwait(1.5)
+        res["hud_on"] = str(g.get_npc_density_hud())
+        look_at19(V(sq.x - 800.0, sq.y, 0), V(sq.x + 1000.0, sq.y, 0), -8.0); G["pawn"].set_actor_hidden_in_game(False); stop21(); yield from rwait(2.0)
+        shot_ = yield from shot_file19("density27_hud"); res["shot_hud"] = bool(shot_)
+        cmd("rd.NpcDensityShow 0"); yield from rwait(1.0)
+        res["hud_off"] = str(g.get_npc_density_hud())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        cmd("rd.NpcDensityShow 0"); cmd("rd.NpcDensityRadius 10")
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    br = res.get("by_radius", {})
+    tots = [br.get(r, {}).get("total", -1) for r in (5, 10, 20, 40, 80)]
+    def adds(d): return d.get("total") == sum(d.get(k, 0) for k in ND_FIELDS[1:12])
+    def area_ok(d, r): return abs(d.get("area_m2", 0) - math.pi * r * r) < 0.2 and abs(d.get("per100", -1) - d.get("total", 0) / (math.pi * r * r) * 100.0) < 0.01
+    sqc = res.get("square_count", {}); r200 = res.get("round_square_200m", {})
+    checks = {
+        "no_error": "error" not in res,
+        "kinds_add_up": all(adds(br.get(r, {})) for r in (5, 10, 20, 40, 80)),
+        "area_and_density": all(area_ok(br.get(r, {}), r) for r in (5, 10, 20, 40, 80)),
+        "never_fewer_farther": all(a <= b for a, b in zip(tots, tots[1:])) and tots[0] >= 0,
+        "someone_near_at_noon": tots[2] > 0,
+        "square_within_200m": sqc.get("total", 0) > 0 and r200.get("total", 0) >= sqc.get("total", 0) - 3,
+        "said15": any("within 15.0 m of her" in s for s in res.get("said15", [])),
+        "radius_kept": abs(res.get("radius_kept", 0) - 15.0) < 0.01,
+        "usage_said": len(res.get("usage_said", [])) > 0,
+        "hud_on": "NPCs within 15.0 m" in res.get("hud_on", ""),
+        "hud_off": res.get("hud_off", "x") == "",
+    }
+    res["checks"] = checks; res["failed"] = [k for k, v in checks.items() if not v]
+    step_result("density27", all(checks.values()), **res)
+
+
+STEPS.update({"density27": step_density27})
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-05, PR 9: work in sight
 W24_DO = {"DrawWater", "Scrub", "Chop", "Write", "Beg", "Sweep", "Talk"}
 

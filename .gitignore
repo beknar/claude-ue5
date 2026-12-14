@@ -119,6 +119,8 @@ renders/
 !docs/images/objects/*.jpg
 # the player's guide's pictures (docs/game-guide.md / .html): the game's own pictures from its tests and menu
 !docs/images/guide/*.jpg
+# the town squares' frame-rate heat maps (docs/square_fps.md, drawn by square_fps_doc.py: no game pictures; allowed by the user 2026-12-13)
+!docs/images/square_fps/*.png
 
 # --- Archives ---
 *.zip

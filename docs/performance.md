@@ -8394,3 +8394,32 @@ The squares in each run at this resolution (the runs' builds, crowd settings and
 - **The volcanoes** are lowered too and do not gain (21 FPS either way): their GPU takes 18 to 20 ms of a 48 ms frame. They are bound elsewhere (the game thread or the drawing thread), and lowering the light cannot help there.
 - **Against list 26** (each package's run at High): the squares at noon +16 to +26 % (Shipping) and +10 to +16 % (Development), homes +7 to +17 %, streets at noon +9 to +14 %, the worst biomes +10 to +13 %, midnight +3 to +7 %; the other 52 biomes and the dungeons' first halls 0 to +1 %. The 4K Shipping square of Heaven read +85 %: list 26's run had a hitch there (18.3 FPS against 28.9 at 1080p). Midnight's gain is not PR 1's (Epic and High read alike at midnight in one package): it is the rest of list 27's changes or the runs' spread.
 - **What the other PRs cost** (the docks' boxes, the products, the shove, the thatch's far shadows): no place lost more than 6 % against list 26 (Heaven's street at noon, -5 to -6 % at 1080p in both packages, and a gain at 4K in both).
+
+## Town squares under 30 fps (4K, TSR; the user's of 2026-12-13)
+
+Each city's square and the 12 m round it mapped point by point, every 6 m, four ways a point, at noon, full screen at 3840 x 2160 with the
+game's defaults (TSR, the default quality and crowd) in the Shipping package (`-RDSquareMap`, `pipeline/square_fps.ps1`). The points,
+the maps, the regions and their NPCs are in `docs/square_fps.md`; the raw lines in `SourceArt/perf16/squarefps_noon_4k*.txt`.
+
+| City | Points | Under 30 | Under 25 | Under 20 | Slowest | Median | NPCs a 100 sq m within 10 m (under 25 / the rest) |
+|---|---|---|---|---|---|---|---|
+| Ashenreach | 125 | 4464 sq m (all but 1) | 3024 sq m | 360 sq m | 16.4 | 23.6 | 3.19 / 2.96 |
+| Brokenspire | 130 | 4644 sq m (all but 1) | 4068 sq m | 0 | 21.6 | 23.9 | 2.97 / 0.77 |
+| Graymourne | 125 | 4500 sq m (all) | 4212 sq m | 144 sq m | 19.6 | 22.2 | 3.16 / 0.68 |
+| Heaven | 123 | 4392 sq m (all but 1) | 144 sq m | 0 | 24.6 | 26.7 | 4.70 / 3.14 |
+| Kethrys Spire | 123 | 4356 sq m (all but 2) | 3816 sq m | 0 | 20.5 | 23.6 | 2.99 / 2.43 |
+| Vel Morrath | 129 | 4608 sq m (all but 1) | 2880 sq m | 0 | 22.7 | 24.6 | 2.81 / 3.36 |
+
+- **At 4K with TSR no square reaches 30**: 749 of 755 points are under it at their slowest way. Each square's middle point (the mean of its four
+  ways) is within about a frame of list 16's 4K TSR `-RDPerf` square at noon: Brokenspire 25.4 against 26.3, Ashenreach 26.5 / 25.4,
+  Graymourne 26.5 / 25.7, Kethrys Spire 25.5 / 24.5. Every `-RDPerf` run since 2026-12-08 is DLSS Ultra Performance
+  (its info line "draws 33 %"), so this section is the only 4K TSR reading after lists 24 to 27.
+- **The GPU sets the rate**: r squared 0.96 to 0.98 with the GPU's time in every city, 0.01 to 0.12 with the NPCs within 10 or 20 m. The
+  NPCs drawn in the view go with it more (0.38 to 0.72), along with the stands and buildings a view into the square takes in; hidden
+  outright, the crowd was worth 13 % at Brokenspire's square (the list 25 profile above).
+- **Where it is under 20**: Ashenreach's is a 6 m strip along the square's west edge (17 to 19 facing north and west, the same in two
+  games within a fps); Graymourne's four points read 19.6 to 19.9.
+- **What the runs taught** (`docs/square_fps.md`'s "How it was measured"): a game maps three cities at most (the fifth city of a 4-hour
+  game read 9 fps against 26 in a fresh one); the GPU has slow spells of seconds to minutes, so the points near a threshold or under 20
+  were measured in a second game (averaged within 5 fps, the faster beyond); Brokenspire is drawn anew each game and is mapped in
+  `-RDPerf`'s town (seed 16016).

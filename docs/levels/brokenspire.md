@@ -703,6 +703,13 @@ The list's other changes reach every town: a keeper spoken to turns back to its 
 - **Set per city**: `rd.SquareNPCs <0-130>` sets the people in the city she is in by day (a higher number is taken as the cap); the morning and evening follow the crowd's own hours. `rd.SquareNPCs reset` gives the Crowd line back. The setting is kept in the game instance's counters (`squarenpcs:<city>`) and saved with the game.
 - Measured (`884 square27`, round sq3): High 130 (most 132, a person walking in before the next pass); set 200 -> 130, held at 128 to 131; set 50, held at 49 to 51; the cap at 60, held at 60 (the others' share 0.16); reset, High again at 130; Graymourne's setting untouched by Brokenspire's.
 
+### The NPCs' density where she stands (the user's of 2026-12-13: `RD/RDSquareFps.cpp`, `884 density27`)
+
+- **`rd.NpcDensity [radius m]`** counts every person within the radius of her (in plan, within 30 m up or down): the square's crowd, shoppers, passers, children, wanderers and figures, the keepers, workers, townsfolk and guards, and any other townsperson shown (Heaven's pedestrians, village and farm folk, travellers, the tower's people); it says the circle's area, the density a 100 sq m and the frame rate, in the console, the log and her message line. A number given is kept in `rd.NpcDensityRadius` (10 m, 1 to 200).
+- **`rd.NpcDensityShow 1`** draws the same on a plate beside the frame rate (shown with it), twice a second.
+- **The squares mapped**: `-RDSquareMap=<file>` in the packaged game walks each city's square and 12 m round it every 6 m, four ways a point, with the NPCs near and on screen; `pipeline/square_fps.ps1` runs it at the desktop's own size with the game's defaults, `blender_numpy/square_fps_doc.py` writes `docs/square_fps.md` (the plan: `docs/square_fps_plan.md`).
+- Measured (`884 density27`, round sqd1, Brokenspire's square middle at noon at Medium): 14 within 5 m (17.8 a 100 sq m), 35 within 10 m (11.1), 85 within 20 m (6.8), 136 within 40 m (2.7), 163 within 80 m (0.8); the square's own count 128, 211 within 200 m; `rd.NpcDensity 15` said 62 within 15 m (8.77 a 100 sq m) and kept 15 m.
+
 ### Shoppers and passers-by (PR 7: `963 shop,clips_shop`, `RD/RDList24g.cpp`)
 
 - **Shoppers** queue up to three at each of the twelve stands, facing the keeper, the first haggling (Talk, a raised call over its head), and leave holding a basket or a sack (a paper bag in Heaven). A queue runs out from the counter, bent where the straight line is blocked, else beside the stand clear of the main road. `rd.Shoppers24`.

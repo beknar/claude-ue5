@@ -1085,6 +1085,22 @@ public:
 	FVector Perf16From = FVector::ZeroVector, Perf16Last = FVector::ZeroVector, Perf16SecPos = FVector::ZeroVector;
 	float Perf16SecT = 0.f, Perf16Turned = -10.f;
 	FString Perf16Broken;
+	/** the user's of 2026-12-13 (RDSquareFps.cpp): -RDSquareMap=<file>: each city's square and a band round it measured point by point
+	 *  (every 6 m, four ways each), with the NPCs near each point and on screen; then the game quits */
+	void TickSquareMap(APawn* P);
+	/** the NPCs within RadiusCm of a point (in plan, 30 m up or down): "<total>|<crowd>|<shoppers>|<passers>|<children>|<wanderers>|<figures>|
+	 *  <keepers>|<workers>|<townsfolk>|<guards>|<others>|<radius m>|<area m2>|<per 100 m2>" (rd.NpcDensity) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|SquareFps") FString GetNpcsNear(FVector At, float RadiusCm) const;
+	/** every NPC the counts know, once: its place, its kind (0 crowd, 1 shopper, 2 passer, 3 child, 4 wanderer, 5 figure, 6 keeper,
+	 *  7 worker, 8 townsfolk, 9 guard, 10 other), its body (null: none) */
+	void ForEachNpc(TFunctionRef<void(const FVector&, int32, const UPrimitiveComponent*)> F) const;
+	/** rd.NpcDensityShow's line for the HUD ("" off), made at most twice a second */
+	FString NpcDensityHud() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|SquareFps") FString GetNpcDensityHud() const { return NpcDensityHud(); }
+	/** the frame rate shown: the level's switch, or rd.NpcDensityShow */
+	bool ShowFpsNow() const;
+	mutable float NpcDensAt = -10.f;
+	mutable FString NpcDensLine;
 	/** the list of 2026-12-07, PR 1 (RDList25a.cpp): the profile beside each -RDPerf place: "cpu25|..." (the threads, the cores, the town's
 	 *  systems on the game thread) and "gpu25|..." (the GPU's passes from ProfileGPU's captures where the build has them, draw calls,
 	 *  primitives, skeletal meshes drawn) lines; -RDTrace25=<dir> an Unreal Insights trace of each place's measure; -RDNoProfile25 none */
