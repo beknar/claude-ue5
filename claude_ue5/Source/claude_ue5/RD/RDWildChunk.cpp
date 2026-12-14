@@ -289,6 +289,13 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		}
 		return false;
 	};
+	// (the list of 2026-12-14's PR 3 (RDList28a.cpp): the neighbourhood rules' state for this job, made when its table has one)
+	TUniquePtr<FRDWScatter28> N28;
+	if (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->Neigh > 0)
+	{
+		TArray<int32> Pr; Present.GetKeys(Pr);
+		N28 = MakeUnique<FRDWScatter28>(W, D, S, Clears, Pr);
+	}
 	for (const auto& Kv : Present)
 	{
 		const int32 Bi = Kv.Key;
@@ -298,8 +305,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		{
 			const FRDWildFoliage& F = B.Foliage[Fi];
 			if (F.Density <= 0.f || F.Crop >= 0) continue;          // (a field crop goes in its rows: below)
-			const double Sp = 100.0 / FMath::Sqrt(F.Density);
-			const int32 Ng = FMath::Max(1, FMath::FloorToInt(Cm / Sp));
+			double Sp; int32 Ng; RDWildCells28(Cm, F.Density, D.Layers28 != 0, Sp, Ng);
 			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
 			const bool bTree = F.Kind == TEXT("tree");
 			const bool bCrop = F.Kind == TEXT("crop");
@@ -310,6 +316,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			FRDWChunkData::FInst Far28; Far28.Biome = Bi; Far28.Foliage = Fi; Far28.bNear = F.bNearOnly; Far28.bFar28 = true;
 			if (R28) { Ins.Cull28 = FMath::Max(0.f, R28->CullM) * 100.f; Far28.Cull28 = FMath::Clamp(R28->FarCullM, 0.f, 40.f) * 100.f; }
 			const bool bFar28 = R28 && Far28.Cull28 > 0.f && R28->FarShare > 0.f;
+			// (PR 3: an entry with a neighbourhood rule decided over the chunk and a margin round it, as each chunk decides its own)
+			TArray<FRDWScatter28Own> Own28;
+			const bool bN28 = N28.IsValid() && L28 && L28->bNeigh && N28->Own(Bi, Fi, Own28);
 			for (int32 Gi = 0; Gi < Ng; ++Gi)
 				for (int32 Gj = 0; Gj < Ng; ++Gj)
 				{
@@ -318,37 +327,45 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					const double Lx = (Gi + FRDWildWorld::Rand01(Wx, Wy, Hs + 1u)) * Sp, Ly = (Gj + FRDWildWorld::Rand01(Wx, Wy, Hs + 2u)) * Sp;
 					int32 I, J; Nearest(Lx, Ly, I, J);
 					const FRDWSample& Q = Sat(I, J);
-					float Wb = Q.Biome == Bi ? Q.W1 : (Q.Biome2 == Bi ? 1.f - Q.W1 : 0.f);
-					if (Wb <= 0.f) continue;
-					// (a forest's trees follow its canopy; an open biome's few trees stand anywhere: its canopy is 0, and the
-					// factor took every one of them, the savannah's acacias too)
-					if (bTree && B.Canopy > 0.05f) Wb *= FMath::Clamp(Q.Canopy / B.Canopy, 0.f, 1.2f);
-					if (F.Clump > 0.f) Wb *= RDWCSmooth(-0.1f, 0.35f, FRDWildWorld::Fbm(X0 + Lx, Y0 + Ly, 1.0 / 60.0, 2, Hs + 3u)) * F.Clump + (1.f - F.Clump);
-					// (the list of 2026-11-11: a meadow's trees in clusters and strips, its clearings bare)
-					if (F.Grove > 0.f) Wb *= FMath::Lerp(1.f, W.Grove(X0 + Lx, Y0 + Ly), FMath::Clamp(F.Grove, 0.f, 1.f));
-					if (Q.Road > 0.15f || Q.Terrace > 0.f || (Q.Snow > 0.85f && !bTree && F.Kind != TEXT("rock") && F.Kind != TEXT("ice"))) continue;
-					if (Clears.Num() > 0 && InClear(X0 + Lx, Y0 + Ly)) continue;
-					if (bCrop ? Q.Field < 0.5f : (Q.Field > 0.3f && F.Kind != TEXT("rock"))) continue;
-					// (a farmstead's yard: its grass only (its house, barn and paddock stand there))
-					if (Q.FarmKind == 4 && F.Kind != TEXT("grass") && F.Kind != TEXT("flower")) continue;
-					if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) continue; }
-					else if (Q.WaterKind) continue;
-					else if (F.NearWater > 0.f && !Wet[I * Nv + J]) continue;
-					if (FineSlope[I * Nv + J] > F.SlopeMax) continue;
-					if (D.bTownHole && FMath::Abs(X0 + Lx - D.TownAt.X) < D.TownHalfM + 6.0 && FMath::Abs(Y0 + Ly - D.TownAt.Y) < D.TownHalfM + 6.0) continue;
-					// (the list of 2026-12-14: the entry's rules at the point, the ground's height from its quad's corners (as the plant's own
-					// below) and the slope SlopeMax reads; a rule only takes away)
 					FRDWLayer28Eval E28;
-					if (R28)
+					if (bN28)
 					{
-						const int32 Ia = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), Ja = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
-						const float Ax = (float)(Lx / St - Ia), Ay = (float)(Ly / St - Ja);
-						const float Za = FMath::Lerp(FMath::Lerp(Zat(Ia, Ja), Zat(Ia + 1, Ja), Ax), FMath::Lerp(Zat(Ia, Ja + 1), Zat(Ia + 1, Ja + 1), Ax), Ay);
-						E28 = RDWildLayer28Eval(*R28, L28->Field, X0 + Lx, Y0 + Ly, W.FromZ(Za), FineSlope[I * Nv + J]);
-						Wb *= E28.Keep;
-						if (Wb <= 0.f) continue;
+						if (!Own28.IsValidIndex(Gi * Ng + Gj) || !Own28[Gi * Ng + Gj].bKeep) continue;
+						E28 = Own28[Gi * Ng + Gj].E;
 					}
-					if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
+					else
+					{
+						float Wb = Q.Biome == Bi ? Q.W1 : (Q.Biome2 == Bi ? 1.f - Q.W1 : 0.f);
+						if (Wb <= 0.f) continue;
+						// (a forest's trees follow its canopy; an open biome's few trees stand anywhere: its canopy is 0, and the
+						// factor took every one of them, the savannah's acacias too)
+						if (bTree && B.Canopy > 0.05f) Wb *= FMath::Clamp(Q.Canopy / B.Canopy, 0.f, 1.2f);
+						if (F.Clump > 0.f) Wb *= RDWCSmooth(-0.1f, 0.35f, FRDWildWorld::Fbm(X0 + Lx, Y0 + Ly, 1.0 / 60.0, 2, Hs + 3u)) * F.Clump + (1.f - F.Clump);
+						// (the list of 2026-11-11: a meadow's trees in clusters and strips, its clearings bare)
+						if (F.Grove > 0.f) Wb *= FMath::Lerp(1.f, W.Grove(X0 + Lx, Y0 + Ly), FMath::Clamp(F.Grove, 0.f, 1.f));
+						if (Q.Road > 0.15f || Q.Terrace > 0.f || (Q.Snow > 0.85f && !bTree && F.Kind != TEXT("rock") && F.Kind != TEXT("ice"))) continue;
+						if (Clears.Num() > 0 && InClear(X0 + Lx, Y0 + Ly)) continue;
+						if (bCrop ? Q.Field < 0.5f : (Q.Field > 0.3f && F.Kind != TEXT("rock"))) continue;
+						// (a farmstead's yard: its grass only (its house, barn and paddock stand there))
+						if (Q.FarmKind == 4 && F.Kind != TEXT("grass") && F.Kind != TEXT("flower")) continue;
+						if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) continue; }
+						else if (Q.WaterKind) continue;
+						else if (F.NearWater > 0.f && !Wet[I * Nv + J]) continue;
+						if (FineSlope[I * Nv + J] > F.SlopeMax) continue;
+						if (D.bTownHole && FMath::Abs(X0 + Lx - D.TownAt.X) < D.TownHalfM + 6.0 && FMath::Abs(Y0 + Ly - D.TownAt.Y) < D.TownHalfM + 6.0) continue;
+						// (the list of 2026-12-14: the entry's rules at the point, the ground's height from its quad's corners (as the plant's own
+						// below) and the slope SlopeMax reads; a rule only takes away)
+						if (R28)
+						{
+							const int32 Ia = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), Ja = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
+							const float Ax = (float)(Lx / St - Ia), Ay = (float)(Ly / St - Ja);
+							const float Za = FMath::Lerp(FMath::Lerp(Zat(Ia, Ja), Zat(Ia + 1, Ja), Ax), FMath::Lerp(Zat(Ia, Ja + 1), Zat(Ia + 1, Ja + 1), Ax), Ay);
+							E28 = RDWildLayer28Eval(*R28, L28->Field, X0 + Lx, Y0 + Ly, W.FromZ(Za), FineSlope[I * Nv + J]);
+							Wb *= E28.Keep;
+							if (Wb <= 0.f) continue;
+						}
+						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
+					}
 					// (its height: the ground's, from the quad's corners)
 					const int32 I0 = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), J0 = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
 					const float Fx = (float)(Lx / St - I0), Fy = (float)(Ly / St - J0);
