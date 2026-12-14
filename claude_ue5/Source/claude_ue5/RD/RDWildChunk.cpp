@@ -382,7 +382,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 							const int32 Ia = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), Ja = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
 							const float Ax = (float)(Lx / St - Ia), Ay = (float)(Ly / St - Ja);
 							const float Za = FMath::Lerp(FMath::Lerp(Zat(Ia, Ja), Zat(Ia + 1, Ja), Ax), FMath::Lerp(Zat(Ia, Ja + 1), Zat(Ia + 1, Ja + 1), Ax), Ay);
-							E28 = RDWildLayer28Eval(*R28, L28->Salt, X0 + Lx, Y0 + Ly, W.FromZ(Za), FineSlope[I * Nv + J]);
+							E28 = RDWildLayer28Eval(*R28, L28->Field, X0 + Lx, Y0 + Ly, W.FromZ(Za), FineSlope[I * Nv + J]);
 							Wb *= E28.Keep;
 							if (Wb <= 0.f) continue;
 						}
@@ -489,7 +489,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					FRDWLayer28Eval E28;
 					if (R28)
 					{
-						E28 = RDWildLayer28Eval(*R28, L28->Salt, Wx, Wy, W.FromZ(Zc), FineSlope[I * Nv + J]);
+						E28 = RDWildLayer28Eval(*R28, L28->Field, Wx, Wy, W.FromZ(Zc), FineSlope[I * Nv + J]);
 						if (FRDWildWorld::Rand01(Rn, Sn, Hs + 9u) >= E28.Keep) continue;
 					}
 					float Sc = FMath::Lerp(F.ScaleMin, F.ScaleMax, FRDWildWorld::Rand01(Rn, Sn, Hs + 6u)) * (Fd.Stage == 1 ? 0.35f : 1.f);          // (a sprouting field's plants a third of a ripe one's, the list of 2026-11-14)

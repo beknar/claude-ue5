@@ -294,6 +294,27 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE layers28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("layers28.txt")));
 	}
+	// (the list of 2026-12-14's PR 5, -Trails28[=<biome>,<biome>...]: the trails (RDList28c.cpp) on a square of each biome (-Trails28Half=,
+	// 1500 m) round its region's site nearest the point: their kinds and lengths, their share of the biome's ground, and what they cross
+	// (fields, roads, water, terraces, yards: each should be 0), into trails28.txt; the world given the places, structures, scenery and
+	// points of interest as the game's StartWild gives them (the trails keep off them))
+	if (FParse::Param(*Params, TEXT("Trails28")) || FCString::Strifind(*Params, TEXT("-Trails28=")))
+	{
+		FString Which = TEXT("farms,grasslands,plains,meadows,savannahs,jungles,pine forests,boreal pine forest,taigas,temperate autumn forests,temperate aspen");
+		FParse::Value(*Params, TEXT("Trails28="), Which, false);
+		double Th = 1500.0; FParse::Value(*Params, TEXT("Trails28Half="), Th);
+		TArray<FString> Want; Which.ParseIntoArray(Want, TEXT(","));
+		FRDWildWorld W5;
+		W5.bPortSea = W.bPortSea; W5.ChannelRules = W.ChannelRules; W5.bTerraces15 = W.bTerraces15; W5.bTerraceGroundOff = W.bTerraceGroundOff;
+		W5.PoiKinds = Gen->WildPoiKinds; W5.PoiFill = Gen->WildPoiFill; W5.SiteKinds = Gen->WildSiteKinds; W5.SiteFill = Gen->WildSiteFill;
+		W5.SceneryKinds = Gen->WildSceneryKinds; W5.SceneryFill = Gen->WildSceneryFill;
+		W5.Init(Seed, Table);
+		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
+		const double T1 = FPlatformTime::Seconds();
+		RDWildTrails28Probe(W5, Want, X, Y, Th, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE trails28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("trails28.txt")));
+	}
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE written to %s: %s"), *Out, bOk ? TEXT("ok") : TEXT("FAILED"));
 	return bOk ? 0 : 1;
 }
