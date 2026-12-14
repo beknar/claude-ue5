@@ -773,14 +773,14 @@ struct FRDWScatter28::FImpl
 						SegHalf.Add(W.Roads[Ri].bTrack ? RDL28bTrackHalfM : RDL28bMajorHalfM);
 					}
 		}
-		const FVector2D P(X, Y);
+		const FVector2D Pt(X, Y);
 		double Best = MaxM;
 		for (int32 K = 0; K < Segs.Num(); ++K)
 		{
 			const FVector4& Sg = Segs[K];
 			const double Rr = Best + SegHalf[K];
 			if (X < FMath::Min(Sg.X, Sg.Z) - Rr || X > FMath::Max(Sg.X, Sg.Z) + Rr || Y < FMath::Min(Sg.Y, Sg.W) - Rr || Y > FMath::Max(Sg.Y, Sg.W) + Rr) continue;
-			Best = FMath::Min(Best, FMath::Max(0.0, RDL28bSegDist(P, FVector2D(Sg.X, Sg.Y), FVector2D(Sg.Z, Sg.W)) - SegHalf[K]));
+			Best = FMath::Min(Best, FMath::Max(0.0, RDL28bSegDist(Pt, FVector2D(Sg.X, Sg.Y), FVector2D(Sg.Z, Sg.W)) - SegHalf[K]));
 		}
 		return FMath::Min((float)Best, RDWildTrailDist28(W, X, Y, MaxM));
 	}
