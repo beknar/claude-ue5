@@ -12043,3 +12043,326 @@ def step_layers28():
 
 
 STEPS["layers28"] = step_layers28
+
+
+# ================================================================================================ the list of 2026-12-14, PR 3
+L28B_CHUNK_CM = 25000.0          # (a chunk's side, cm: the generator's WildChunkM)
+
+
+def l28b_chunk(x_cm, y_cm):
+    return (int(math.floor(x_cm / L28B_CHUNK_CM)), int(math.floor(y_cm / L28B_CHUNK_CM)))
+
+
+def l28b_find(bn, how):
+    """the test's point in the biome: "corner" the chunk corner nearest its point that is still the biome, "water" 15 m off a pool (not
+    the sea, not a hot spring) on dry ground, "road" on a road's or track's bed; None when none is found"""
+    pt = find_biome_point(bn)
+    if not pt: return None
+    if how == "corner":
+        c = L28B_CHUNK_CM / 100.0
+        for dx, dy in ((0, 0), (c, 0), (0, c), (-c, 0), (0, -c), (c, c), (-c, -c)):
+            q = (round(pt[0] / c) * c + dx, round(pt[1] / c) * c + dy)
+            s = sample(*q)
+            if s["biome"] == bn and not s["water"] and s["road"] < 0.1: return q
+        return None
+    want = (lambda s: 2 <= int(s["water"]) <= 5) if how == "water" else (lambda s: s["road"] > 0.6 and s["biome"] == bn)
+    for rk in range(0, 3000, 40):
+        na = max(1, int(2 * math.pi * rk / 40.0))
+        for ai in range(na):
+            a = 2 * math.pi * ai / na
+            q = (pt[0] + rk * math.cos(a), pt[1] + rk * math.sin(a))
+            s = sample(*q)
+            if not want(s): continue
+            if how == "road": return q
+            for dist in (15.0, 20.0, 25.0):
+                for k in range(8):
+                    b = 2 * math.pi * k / 8
+                    w = (q[0] + dist * math.cos(b), q[1] + dist * math.sin(b))
+                    sw = sample(*w)
+                    if not sw["water"] and sw["biome"] == bn and sw["road"] < 0.1: return w
+    return None
+
+
+def l28b_grid(pt, half_m, step_m, fn):
+    """fn(sample) on a grid of the world's samples round the point: the points where it holds (metres)"""
+    out = []
+    n = int(half_m / step_m)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            q = (pt[0] + i * step_m, pt[1] + j * step_m)
+            if fn(sample(*q)): out.append(q)
+    return out
+
+
+def l28b_nearest(pts, x_m, y_m, cell=8.0, grid=None):
+    """the distance from (x, y) to the nearest of the points (metres; 1e9 none), by a hash of cells"""
+    if grid is None:
+        grid = {}
+        for q in pts: grid.setdefault((int(q[0] // cell), int(q[1] // cell)), []).append(q)
+    best = 1e9; cx, cy = int(x_m // cell), int(y_m // cell)
+    for rr in range(0, 8):
+        if rr * cell - cell > best: break
+        for i in range(cx - rr, cx + rr + 1):
+            for j in range(cy - rr, cy + rr + 1):
+                if max(abs(i - cx), abs(j - cy)) != rr: continue
+                for q in grid.get((i, j), ()):
+                    best = min(best, math.hypot(q[0] - x_m, q[1] - y_m))
+    return best
+
+
+def l28b_hash(pts, cell=8.0):
+    g = {}
+    for q in pts: g.setdefault((int(q[0] // cell), int(q[1] // cell)), []).append(q)
+    return g
+
+
+def l28b_ground(x_cm, y_cm, z_cm):
+    """the drawn ground's z under a point, traced 50 m either way of z_cm (an instanced plant, a tree or a rock, is no ground: None)"""
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], V(x_cm, y_cm, z_cm + 5000.0), V(x_cm, y_cm, z_cm - 5000.0), unreal.TraceTypeQuery.ECC_VISIBILITY,
+                                                 False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    if not t or not t[0] or isinstance(t[10], unreal.InstancedStaticMeshComponent): return None
+    return t[4].z
+
+
+def l28b_heights(pt, half_m, step_m=2.0):
+    """the drawn ground traced on a grid round the point: {(i, j): z cm} (None where a trace met a plant or nothing)"""
+    s0 = sample(*pt); out = {}
+    n = int(half_m / step_m)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            x, y = (pt[0] + i * step_m) * 100.0, (pt[1] + j * step_m) * 100.0
+            out[(i, j)] = l28b_ground(x, y, s0["z"])
+    return out
+
+
+def l28b_curve(hts, pt, step_m, x_m, y_m, r_m):
+    """the curvature of the traced ground at a point (m; > 0 a hollow): the mean of the heights r_m each way less its own, bilinear on
+    the traced grid"""
+    def h(xm, ym):
+        fx, fy = (xm - pt[0]) / step_m, (ym - pt[1]) / step_m
+        i, j = int(math.floor(fx)), int(math.floor(fy)); ax, ay = fx - i, fy - j
+        c = [hts.get((i, j)), hts.get((i + 1, j)), hts.get((i, j + 1)), hts.get((i + 1, j + 1))]
+        if None in c: return None
+        return ((c[0] * (1 - ax) + c[1] * ax) * (1 - ay) + (c[2] * (1 - ax) + c[3] * ax) * ay) / 100.0
+    v = [h(x_m, y_m), h(x_m + r_m, y_m), h(x_m - r_m, y_m), h(x_m, y_m + r_m), h(x_m, y_m - r_m)]
+    if None in v: return None
+    return 0.25 * sum(v[1:]) - v[0]
+
+
+def l28b_kept(a, b, keys):
+    """of A's instances among keys, the share B kept (None with none)"""
+    n = sum(1 for k in keys if k in a)
+    return (round(sum(1 for k in keys if k in b) / n, 4) if n else None), n
+
+
+def l28b_tree_meshes(g):
+    return sorted({F.get_editor_property("mesh").get_name() for B in g.get_editor_property("wild_biomes") for F in B.get_editor_property("foliage")
+                   if F.get_editor_property("kind") == "tree" and F.get_editor_property("mesh")})
+
+
+def step_layers28b():
+    """the list of 2026-12-14's PR 3 (RD/RDList28a.cpp, rd.WildLayers28, SourceArt/wilderness/layers28.json's "tests_b"): the scatter's
+    neighbourhood rules. Each test on its own, the switch 1: the chunks made with every rule cleared (A) and with the test's rule alone (B),
+    the test's mesh read round the test's point (layers28.json's find), each rule's statistic against the ground measured apart from the
+    rule's own lattices. Ok:
+      every rule: B's instances are among A's (a rule only takes away, or scales);
+      curve:  the drawn ground traced on a 2 m grid, each instance's curvature from it (6 m each way); the rule's depth the 75th percentile
+              of A's |curvature|; B keeps of A's hollows (over half the depth) 1.6 times the share it keeps of its rises (under minus half)
+              or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
+      water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
+      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within 5.7 m of a tree of its own
+              chunk and 95 % within 5.7 m of another chunk's tree (the margin's), 5 to 30 % past 6.3 m (the rule 6 m, 0.15);
+      paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
+              less its half width), A had 15 or more there;
+      least:  no two of B nearer than 4 m (to 2 cm), across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
+      edge:   the field's weight at each instance (the world's sample) and the distance to a field (weight 0.5 or more, a 2 m grid): B keeps
+              95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A within 8 m of a field
+              twice the share it keeps past 20 m or more;
+    then the level's rules with the least test's on: the chunks round a meadow's chunk corner made coming from 400 m east and, every
+    chunk dropped, from 400 m west: the same instances (every mesh) both times; and the chunks' making with every rule cleared and with
+    the level's rules in the meadow (GetWildBuildStats, compute_ms): the frame's making within list 16's budget (16 ms, or 1.2 times the
+    cleared's). The level's rules and the switch are put back"""
+    g = G["gen"]; res = {"tests": {}}; quiet(True); ok = False
+    T = wild_layers28.load(); tests = T.get("tests_b", {})
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
+    saved = [[F.get_editor_property("layer28") for F in B.get_editor_property("foliage")] for B in g.get_editor_property("wild_biomes")]
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    conds = {}
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0)
+        q27_cvar("rd.WildLayers28", 1)
+        res["info_level"] = str(g.get_wild_layers28_info())[:1500]
+        conds["level_has_neigh"] = len(res["info_level"].split(";")[0].split("|")) > 4 and int(res["info_level"].split(";")[0].split("|")[4]) > 0
+        trees_m = l28b_tree_meshes(g)
+        for name, t in tests.items():
+            rt = res["tests"].setdefault(name, {"place": t["place"], "mesh": t["mesh"]})
+            pt = l28b_find(t["place"], t.get("find", "corner"))
+            rt["at_m"] = [round(pt[0], 1), round(pt[1], 1)] if pt else None
+            if not pt: conds[f"{name}_place"] = False; continue
+            G["l28_pt"] = pt; r_m = float(t.get("r_m", L28_R)); key = f"{t['place']}|{t['mesh']}"
+            l28_rules(g, {})
+            yield from l28_put(pt)
+            a = l28_lines(t["mesh"], pt, r_m)
+            rule = json.loads(json.dumps(t["rule"]))
+            ctx = {}
+            if name == "curve":
+                rr = rule["curve"]["radius_m"]
+                hts = l28b_heights(pt, r_m + rr + 4.0); ctx["hts"] = hts
+                for v in a.values(): v["c"] = l28b_curve(hts, pt, 2.0, v["x"] / 100.0, v["y"] / 100.0, rr)
+                cs = sorted(abs(v["c"]) for v in a.values() if v.get("c") is not None)
+                if rule["curve"].pop("from_spread", False): rule["curve"]["depth_m"] = round(max(0.03, l28_pct(cs, 0.75) or 0.03), 4)
+            if name == "trees":
+                ta = []
+                for m in trees_m: ta += [(v["x"] / 100.0, v["y"] / 100.0) for v in l28_lines(m, pt, r_m + 30.0).values()]
+                ctx["trees"] = ta
+            rt["rule"] = rule; rt["rules_set"] = l28_rules(g, {key: rule})
+            yield from l28_put(pt)
+            b = l28_lines(t["mesh"], pt, r_m)
+            rt["n_a"] = len(a); rt["n_b"] = len(b)
+            rt["b_not_in_a"] = sum(1 for k in b if k not in a)
+            conds[f"{name}_subset"] = rt["b_not_in_a"] == 0 and rt["n_a"] >= 60
+            if name == "curve":
+                d = rule["curve"]["depth_m"]; rt["depth_m"] = d
+                hol = [k for k, v in a.items() if v.get("c") is not None and v["c"] > d / 2]
+                ris = [k for k, v in a.items() if v.get("c") is not None and v["c"] < -d / 2]
+                rt["kept_hollow"], rt["n_hollow"] = l28b_kept(a, b, hol)
+                rt["kept_rise"], rt["n_rise"] = l28b_kept(a, b, ris)
+                sr = [b[k]["s"] / a[k]["s"] for k in ris if k in b and a[k]["s"] > 0]
+                sh = [b[k]["s"] / a[k]["s"] for k in hol if k in b and a[k]["s"] > 0]
+                rt["scale_rise_median"] = round(statistics.median(sr), 4) if sr else None
+                rt["scale_hollow_median"] = round(statistics.median(sh), 4) if sh else None
+                kh, kr = rt["kept_hollow"] or 0.0, rt["kept_rise"]
+                conds["curve_measured"] = rt["n_hollow"] >= 30 and rt["n_rise"] >= 30
+                conds["curve_hollows"] = kh >= 0.7 and kr is not None and kh >= 1.6 * kr
+                conds["curve_rise_shorter"] = rt["scale_rise_median"] is not None and rt["scale_rise_median"] <= 0.9
+                conds["curve_hollow_same"] = rt["scale_hollow_median"] is not None and rt["scale_hollow_median"] >= 0.97
+            if name == "water":
+                wet = l28b_grid(pt, r_m + 12.0, 2.0, lambda s: int(s["water"]) != 0); gw = l28b_hash(wet)
+                rt["wet_points"] = len(wet)
+                dist = {k: l28b_nearest(wet, v["x"] / 100.0, v["y"] / 100.0, grid=gw) for k, v in a.items()}
+                dm = rule["water"]["dist_m"]
+                rt["kept_near"], rt["n_near"] = l28b_kept(a, b, [k for k, x in dist.items() if x <= dm - 2.5])
+                rt["kept_far"], rt["n_far"] = l28b_kept(a, b, [k for k, x in dist.items() if x > dm + 2.5])
+                conds["water_measured"] = rt["n_near"] >= 30 and rt["n_far"] >= 30
+                conds["water_near_kept"] = (rt["kept_near"] or 0) >= 0.97
+                conds["water_far_thinned"] = rt["kept_far"] is not None and 0.05 <= rt["kept_far"] <= 0.35
+            if name == "trees":
+                ta = ctx["trees"]; gt = l28b_hash(ta); dm = rule["trees"]["dist_m"]
+                rt["trees_read"] = len(ta)
+                own, other, far = [], [], []
+                for k, v in a.items():
+                    x, y = v["x"] / 100.0, v["y"] / 100.0
+                    dd = l28b_nearest(ta, x, y, grid=gt)
+                    if dd <= dm - 0.3:
+                        tq = min(ta, key=lambda q: math.hypot(q[0] - x, q[1] - y))
+                        (own if l28b_chunk(tq[0] * 100.0, tq[1] * 100.0) == l28b_chunk(v["x"], v["y"]) else other).append(k)
+                    elif dd > dm + 0.3: far.append(k)
+                rt["kept_near_own"], rt["n_near_own"] = l28b_kept(a, b, own)
+                rt["kept_near_other"], rt["n_near_other"] = l28b_kept(a, b, other)
+                rt["kept_far"], rt["n_far"] = l28b_kept(a, b, far)
+                conds["trees_measured"] = rt["n_near_own"] >= 20 and rt["n_far"] >= 30 and rt["n_near_other"] >= 3
+                conds["trees_near_kept"] = (rt["kept_near_own"] or 0) >= 0.97
+                conds["trees_other_chunk_kept"] = (rt["kept_near_other"] or 0) >= 0.95
+                conds["trees_far_thinned"] = rt["kept_far"] is not None and 0.05 <= rt["kept_far"] <= 0.3
+            if name == "paths":
+                bed = l28b_grid(pt, r_m + 5.0, 1.0, lambda s: s["road"] > 0.5); gb = l28b_hash(bed)
+                rt["bed_points"] = len(bed)
+                lim = rule["paths"]["dist_m"] - 1.3
+                da = {k: l28b_nearest(bed, v["x"] / 100.0, v["y"] / 100.0, grid=gb) for k, v in a.items()}
+                rt["a_within"] = sum(1 for x in da.values() if x < lim)
+                rt["b_within"] = sum(1 for k in b if da.get(k, 1e9) < lim)
+                rt["b_nearest_m"] = round(min((da.get(k, 1e9) for k in b), default=1e9), 2)
+                sb = [k for k, x in da.items() if rule["paths"]["dist_m"] + 0.5 <= x <= rule["paths"]["dist_m"] + rule["paths"]["soft_m"] - 0.5]
+                rt["kept_soft"], rt["n_soft"] = l28b_kept(a, b, sb)
+                conds["paths_measured"] = rt["bed_points"] > 20 and rt["a_within"] >= 15
+                conds["paths_none_within"] = rt["b_within"] == 0
+            if name == "least":
+                lm = rule["least_m"]
+                def pairs(dct):
+                    pts = [(v["x"] / 100.0, v["y"] / 100.0, l28b_chunk(v["x"], v["y"])) for v in dct.values()]
+                    gg = {}
+                    for q in pts: gg.setdefault((int(q[0] // lm), int(q[1] // lm)), []).append(q)
+                    close = across = 0; nn = 1e9
+                    for q in pts:
+                        for i in (-1, 0, 1):
+                            for j in (-1, 0, 1):
+                                for o in gg.get((int(q[0] // lm) + i, int(q[1] // lm) + j), ()):
+                                    if o is q or (o[0], o[1]) <= (q[0], q[1]): continue
+                                    dd = math.hypot(o[0] - q[0], o[1] - q[1]); nn = min(nn, dd)
+                                    if dd < lm: close += 1; across += o[2] != q[2]
+                    return close, across, nn
+                rt["a_close"], rt["a_across"], rt["a_nearest"] = pairs(a)
+                rt["b_close"], rt["b_across"], rt["b_nearest"] = pairs(b)
+                rt["chunks"] = sorted({str(l28b_chunk(v["x"], v["y"])) for v in b.values()})
+                conds["least_measured"] = rt["a_across"] >= 3 and len(rt["chunks"]) >= 2
+                conds["least_none_closer"] = rt["b_nearest"] >= lm - 0.02 and rt["b_close"] == 0
+                conds["least_across_edges"] = rt["b_across"] == 0
+                conds["least_count"] = rt["n_b"] >= 0.25 * rt["n_a"]
+            if name == "edge":
+                lo, hi = rule["edge"]["lo"], rule["edge"]["hi"]
+                fv = {k: sample(v["x"] / 100.0, v["y"] / 100.0)["field"] for k, v in a.items()}
+                rt["kept_in"], rt["n_in"] = l28b_kept(a, b, [k for k, x in fv.items() if lo + 0.04 <= x <= hi - 0.04])
+                rt["kept_out"], rt["n_out"] = l28b_kept(a, b, [k for k, x in fv.items() if x < 0.005 or x > hi + 0.04])
+                fields = l28b_grid(pt, r_m + 22.0, 2.0, lambda s: s["field"] >= 0.5); gf = l28b_hash(fields)
+                df = {k: l28b_nearest(fields, v["x"] / 100.0, v["y"] / 100.0, grid=gf) for k, v in a.items()}
+                rt["kept_by_field"], rt["n_by_field"] = l28b_kept(a, b, [k for k, x in df.items() if x <= 8.0])
+                rt["kept_off_field"], rt["n_off_field"] = l28b_kept(a, b, [k for k, x in df.items() if x > 20.0])
+                conds["edge_measured"] = rt["n_in"] >= 30 and rt["n_out"] >= 30
+                conds["edge_in_kept"] = (rt["kept_in"] or 0) >= 0.95
+                conds["edge_out_thinned"] = rt["kept_out"] is not None and 0.05 <= rt["kept_out"] <= 0.3
+                conds["edge_by_fields"] = rt["kept_by_field"] is not None and rt["kept_off_field"] is not None and rt["kept_by_field"] >= 2.0 * rt["kept_off_field"]
+        # (two orders: the level's rules with the least test's on, a meadow's chunk corner reached from the east and, all dropped, from the west)
+        lt = tests.get("least")
+        cp = l28b_find("meadows", "corner")
+        if cp and lt:
+            l28_restore(g, saved)
+            level = {k: r for k, r in T["rules"].items() if not k.startswith("_")}
+            level[f"{lt['place']}|{lt['mesh']}"] = dict(level.get(f"{lt['place']}|{lt['mesh']}", {}), **lt["rule"])
+            res["order_rules"] = l28_rules(g, level)
+            G["l28_pt"] = cp; seen = []
+            for dx in (400.0, -400.0):
+                g.wild_drop_all(); g.wild_put_her(cp[0] + dx, cp[1]); yield from l28_settle()
+                g.wild_put_her(cp[0], cp[1]); yield from l28_settle(); ground_put(*cp); yield from rwait(1.0)
+                seen.append(sorted(v["line"] for v in l28_lines("", cp).values()))
+            res["order_n"] = [len(x) for x in seen]
+            res["order_same"] = seen[0] == seen[1]
+            if not res["order_same"]:
+                s0, s1 = set(seen[0]), set(seen[1])
+                res["order_only_east"] = sorted(s0 - s1)[:8]; res["order_only_west"] = sorted(s1 - s0)[:8]
+            conds["order_same"] = res["order_same"] and min(res["order_n"]) > 100
+            # (the making's cost: every rule cleared, then the level's, in the meadow)
+            for mode, rules in (("cleared", {}), ("level", None)):
+                if rules is None: l28_restore(g, saved)
+                else: l28_rules(g, rules)
+                yield from l28_put(cp)
+                build_stats(True)
+                g.wild_put_her(cp[0] + 700.0, cp[1]); yield from l28_settle()
+                bs = build_stats(False); st_ = state()
+                res[f"build_{mode}"] = {"streamed": bs["streamed"], "frame_build_ms_max": bs["frame_build_ms_max"], "chunk_ms_max": bs["chunk_ms_max"], "compute_ms": st_.get("compute_ms")}
+            b0, b1 = res["build_cleared"], res["build_level"]
+            conds["build_measured"] = b0["streamed"] > 0 and b1["streamed"] > 0
+            conds["build_within_budget"] = b1["frame_build_ms_max"] <= max(16.0, 1.2 * b0["frame_build_ms_max"])
+        else:
+            conds["order_place"] = False
+        conds["no_duplicates"] = G.get("l28_dup", 0) == 0
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            l28_restore(g, saved)
+            q27_cvar("rd.WildLayers28", sw0)
+            g.set_town_hour(hour0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception as e2:
+            res["restore_error"] = str(e2)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("layers28b", ok and "error" not in res and "restore_error" not in res, **res)
+
+
+STEPS["layers28b"] = step_layers28b

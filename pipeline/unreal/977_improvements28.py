@@ -5,7 +5,9 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              the tall grasses' far form), through wild_layers28.py, then the level saved. 887 data puts them too; run this after
              887 data, 920 meadows and 926 scenery (the order of the plan: 887 data, 920 meadows, 926 scenery, 977, 944 nanite_wild,
              869), so the entries they add are ruled as well. Every key must name an entry. In play rd.WildLayers28 0 ignores them
-             (and the scatter's hash is the entry's index again: the wilds as before the list); its test is 888 layers28 -Light
+             (and the scatter's hash is the entry's index again: the wilds as before the list); its test is 888 layers28 -Light.
+             (PR 3) The same json's neighbourhood rules too (hollows and rises, water, trees, paths, a least distance, the edges of
+             fields: RDList28a.cpp, decided over a margin round each chunk); their test is 888 layers28b -Light
 Args: [parts] e.g.  python ue_exec.py 977_improvements28.py layers"""
 import os, sys, gc
 import unreal
@@ -35,7 +37,8 @@ def layers():
     for B in g.get_editor_property("wild_biomes"):
         k = sum(1 for F in B.get_editor_property("foliage") if wild_layers28.layer_any(F.get_editor_property("layer28")))
         if k: by[B.get_editor_property("name")] = k
-    REPORT.append(f"layers: {n} entries ruled, by biome {by}")
+    nb = sum(1 for B in g.get_editor_property("wild_biomes") for F in B.get_editor_property("foliage") if wild_layers28.layer_neigh(F.get_editor_property("layer28")))
+    REPORT.append(f"layers: {n} entries ruled ({nb} with a neighbourhood rule), by biome {by}")
 
 
 for part in PARTS:

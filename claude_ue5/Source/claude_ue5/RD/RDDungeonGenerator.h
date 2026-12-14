@@ -5708,7 +5708,8 @@ public:
 	/** the rules' table made again from WildBiomes (a test that wrote rules into WildBiomes in play; 887 / 977 write them in the level): the
 	 *  chunks asked after it take it; the entries with a rule */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildLayers28();
-	/** tests: "<switch>|<table version>|<entries with a rule>|<entries>" then ";<biome>|<mesh>|<rules>" for each entry with a rule */
+	/** tests: "<switch>|<table version>|<entries with a rule>|<entries>|<entries with a neighbourhood rule (PR 3)>" then ";<biome>|<mesh>|<rules>"
+	 *  for each entry with a rule */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayers28Info() const;
 	/** tests: an entry's rule (the biome's first entry of that mesh, by its name or path) at a world point (m), the ground's height and slope
 	 *  from the world's model: "<found>|<keep>|<noise>|<height>|<slope>|<scale>|<tint>|<h m>|<slope deg>" */
