@@ -18,6 +18,9 @@ struct FRDWLayers28
 		/** the entry's own hash salt: its biome's name, its mesh's path and which of that mesh's entries in the biome it is (0 the first), so
 		 *  an entry appended or split moves no other entry's plants */
 		uint32 Salt = 0;
+		/** the salt of the rule's fields (its noise, scale and colour): its mesh's path alone, so a mesh's patches run on across a biome's
+		 *  border instead of breaking there (a28b: by the biome's salt, a third of the meadows' grass was the next biome's, patched apart) */
+		uint32 Field = 0;
 		bool bAny = false;
 	};
 	TArray<TArray<FEntry>> By;          // [biome][entry], as WildBiomes
