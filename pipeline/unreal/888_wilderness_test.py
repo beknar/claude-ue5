@@ -12193,14 +12193,14 @@ def step_layers28b():
               of A's |curvature|; B keeps of A's hollows (over half the depth) 1.6 times the share it keeps of its rises (under minus half)
               or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
       water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
-      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within 2.7 m of a tree of its own
-              chunk and 95 % within 2.7 m of another chunk's tree (the margin's), 5 to 30 % past 3.3 m (the rule 3 m, 0.15; the pine forests' fern);
+      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within the rule's distance less 0.3 m of a tree of its own
+              chunk and 95 % within it of another chunk's tree (the margin's), 5 to 30 % past it plus 0.3 m (the rule 4 m, 0.15; the pine forests' fern);
       paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
               less its half width), A had 15 or more there;
-      least:  no two of B nearer than 4 m (to 2 cm), across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
+      least:  no two of B nearer than 4 m (to 2 cm), the mesh's entries of every biome together, across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
       edge:   the field's weight at each instance (the world's sample) and the distance to a field (weight 0.5 or more, a 2 m grid): B keeps
-              95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A within 8 m of a field
-              twice the share it keeps past 20 m or more;
+              95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A
+              within 5 m of a field twice the share it keeps past 20 m or more;
     then the level's rules with the least test's on: the chunks round a meadow's chunk corner made coming from 400 m east and, every
     chunk dropped, from 400 m west: the same instances (every mesh) both times; and the chunks' making with every rule cleared and with
     the level's rules in the meadow (GetWildBuildStats, compute_ms): the frame's making within list 16's budget (16 ms, or 1.2 times the
@@ -12331,7 +12331,7 @@ def step_layers28b():
                 rt["kept_out"], rt["n_out"] = l28b_kept(a, b, [k for k, x in fv.items() if x < 0.005 or x > hi + 0.04])
                 fields = l28b_grid(pt, r_m + 22.0, 2.0, lambda s: s["field"] >= 0.5); gf = l28b_hash(fields)
                 df = {k: l28b_nearest(fields, v["x"] / 100.0, v["y"] / 100.0, grid=gf) for k, v in a.items()}
-                rt["kept_by_field"], rt["n_by_field"] = l28b_kept(a, b, [k for k, x in df.items() if x <= 8.0])
+                rt["kept_by_field"], rt["n_by_field"] = l28b_kept(a, b, [k for k, x in df.items() if x <= 5.0])
                 rt["kept_off_field"], rt["n_off_field"] = l28b_kept(a, b, [k for k, x in df.items() if x > 20.0])
                 conds["edge_measured"] = rt["n_in"] >= 30 and rt["n_out"] >= 30
                 conds["edge_in_kept"] = (rt["kept_in"] or 0) >= 0.95

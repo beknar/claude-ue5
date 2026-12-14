@@ -652,7 +652,7 @@ struct FRDWScatter28::FImpl
 	bool bTrees = false; TArray<FVector2D> Trees; TMap<FIntPoint, TArray<int32>> TreeCells;
 
 	struct FFlags { bool bTree = false, bRock = false, bIce = false, bGrassy = false; };
-	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; FRDWLayer28Eval E; };
+	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; bool bMine = true; FRDWLayer28Eval E; };
 
 	FImpl(const FRDWildWorld& InW, FRDWChunkData& InD, const TArray<FRDWSample>& InS, const TArray<FVector4>& InClears)
 		: W(InW), D(InD), S(InS), Clears(InClears) {}
@@ -1044,10 +1044,24 @@ bool FRDWScatter28::Own(int32 Bi, int32 Fi, TArray<FRDWScatter28Own>& Out)
 	const FBox2D Bx(FVector2D(I.X0 - Least, I.Y0 - Least), FVector2D(I.X0 + I.Cm + Least, I.Y0 + I.Cm + Least));
 	TArray<FImpl::FCand> Cs;
 	I.Gather(Bi, Fi, Bx, true, Cs);
+	const int32 NMine = Cs.Num();
+	// (the same mesh's other entries with a least distance thin it too: where two biomes blend, both lay their flowers, and thinned each
+	//  on its own they stood 2.8 m apart under a 4 m rule (b28c). The entries are the mesh's in every biome, whatever the chunk holds.)
+	if (Least > 0.f && I.T)
+		for (int32 Bj = 0; Bj < I.T->By.Num(); ++Bj)
+			for (int32 Fj = 0; Fj < I.T->By[Bj].Num(); ++Fj)
+			{
+				if (Bj == Bi && Fj == Fi) continue;
+				const FRDWLayers28::FEntry* O = I.EntryOf(Bj, Fj);
+				if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Field != L28->Field || !I.W.Biomes.IsValidIndex(Bj) || !I.W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
+				const int32 N0 = Cs.Num();
+				I.Gather(Bj, Fj, Bx, true, Cs);
+				for (int32 K = N0; K < Cs.Num(); ++K) Cs[K].bMine = false;
+			}
 	TArray<bool> Keep;
-	I.D.Neigh28Thinned += I.Thin(Cs, Least, [](const FImpl::FCand& C) { return C.bOwn; }, Keep);
+	I.D.Neigh28Thinned += I.Thin(Cs, Least, [](const FImpl::FCand& C) { return C.bOwn && C.bMine; }, Keep);
 	I.D.Neigh28Cands += Cs.Num();
-	for (int32 K = 0; K < Cs.Num(); ++K)
+	for (int32 K = 0; K < NMine; ++K)
 	{
 		if (!Cs[K].bOwn) { ++I.D.Neigh28Margin; continue; }
 		if (!Keep[K] || !Out.IsValidIndex(Cs[K].Cell)) continue;
