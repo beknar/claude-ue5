@@ -1,0 +1,48 @@
+# A round of editor work for claude-ue5: optionally build the C++ module (editor closed), relaunch, run stages, then test
+# runs, each in a freshly restarted editor (play sessions hold GPU and committed memory), and write one summary line each.
+#
+#   run_round.ps1 -Tag a28 -Out <dir> [-NoBuild] -Stages "887_wilderness.py|data;975_clutter26.py|level" `
+#                 -Runs "888|scrub18,lod16|a28w;884|town|a28t;868|fountain26|a28m;868c|cave16|a28c;868s|menu25|a28s"
+#
+# A run is "<kind>|<steps>|<tag>": 884 (brokenspire -Light), 888 (the wilds -Light), 868 (mistward_castle), 868c (caves),
+# 868s (mistward_castle_select). Each run's output is <Out>\<tag>.txt; <Out>\<Tag>_summary.txt gets its last line;
+# <Out>\<Tag>_done.txt is written at the end ("done", or why it stopped). The records are
+# claude_ue5\SourceArt\<area>\test_<tag>.json: read their `failed` lists.
+param([string]$Tag = "round", [Parameter(Mandatory = $true)][string]$Out, [string]$Stages = "", [string]$Runs = "",
+      [switch]$NoBuild, [string]$Repo = "", [int]$Max884 = 9000, [int]$Max888 = 7200, [int]$Max868 = 3600)
+if (-not $Repo) { $Repo = (git rev-parse --show-toplevel 2>$null); if (-not $Repo) { $Repo = (Get-Location).Path } }
+$Repo = (Resolve-Path $Repo).Path
+New-Item -ItemType Directory -Force $Out | Out-Null
+$ed = Join-Path $PSScriptRoot "..\..\editor-session\scripts\editor.ps1"
+$py = if ($env:UE_PY) { $env:UE_PY } else { "python" }
+Set-Location $Repo
+function Finish([string]$why) { $why | Out-File -Encoding ascii "$Out\$($Tag)_done.txt"; exit $(if ($why -eq "done") { 0 } else { 1 }) }
+
+if (-not $NoBuild) {
+    & $ed build -Repo $Repo *> "$Out\$($Tag)_build.txt"
+    if ($LASTEXITCODE -ne 0) { Finish "build failed (see $($Tag)_build.txt)" }
+} else {
+    if (-not (Get-Process UnrealEditor -ErrorAction SilentlyContinue)) { & $ed launch -Repo $Repo *> "$Out\$($Tag)_launch.txt" }
+}
+$i = 0
+foreach ($st in ($Stages -split ';' | Where-Object { $_ })) {
+    $sc, $ar = $st -split '\|', 2
+    $i++
+    $al = @($ar -split ' ' | Where-Object { $_ })
+    & $py pipeline\blender_numpy\ue_exec.py "pipeline\unreal\$sc" @al *> "$Out\$($Tag)_stage$i.txt"
+}
+foreach ($r in ($Runs -split ';' | Where-Object { $_ })) {
+    $k, $steps, $t = $r -split '\|'
+    & $ed restart -Repo $Repo *> "$Out\$($Tag)_relaunch_$t.txt"
+    if ($LASTEXITCODE -ne 0) { Finish "the editor did not restart before $t" }
+    Set-Location $Repo
+    switch ($k) {
+        '884' { & .\pipeline\unreal\884_brokenspire_test.ps1 $steps $t $Max884 -Light *> "$Out\$t.txt" }
+        '888' { & .\pipeline\unreal\888_wilderness_test.ps1 $steps $t $Max888 -Light *> "$Out\$t.txt" }
+        '868c' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t 5400 caves *> "$Out\$t.txt" }
+        '868s' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle_select *> "$Out\$t.txt" }
+        default { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle *> "$Out\$t.txt" }
+    }
+    "$t : " + (Get-Content "$Out\$t.txt" -Tail 1) | Out-File -Append -Encoding ascii "$Out\$($Tag)_summary.txt"
+}
+Finish "done"

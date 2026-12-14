@@ -1,0 +1,21 @@
+{
+  "description": "claude-ue5's written rules enforced: one editor, no desktop screenshots, a source-only git add, .py without a BOM",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" pre", "timeout": 30 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" post", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

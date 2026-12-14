@@ -1,0 +1,16 @@
+{
+  "name": "ue5-game-workflow",
+  "version": "1.0.0",
+  "description": "This repository's workflows as skills (an improvement list to PRs, the editor session, level tests, the package and its measures, generated UI art, sounds chosen by measurement) and hooks that enforce its written rules.",
+  "author": {
+    "name": "beknar"
+  },
+  "repository": "https://github.com/beknar/claude-ue5",
+  "keywords": [
+    "unreal-engine",
+    "ue5",
+    "workflow",
+    "testing",
+    "packaging"
+  ]
+}
