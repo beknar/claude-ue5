@@ -400,6 +400,8 @@ namespace
 			return false;
 		}
 		S.bSaidDlss = false;
+		// (under the loading cover the rule lets go whatever the mode: asked first, or 2 would arm and let go again every look)
+		if (G && G->IsCoverUp16()) return false;
 		if (Mode >= 2) { Why = TEXT("everywhere"); return true; }
 		if (!G || G->bMenuDryRun || G->InBuilding17 >= 0 || G->IsCoverUp16()) return false;
 		if (CVarRDSquareDynResAway.GetValueOnGameThread() != 0) return false;

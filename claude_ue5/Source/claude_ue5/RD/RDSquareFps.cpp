@@ -700,7 +700,7 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		});
 		if (++R.Pi >= R.Pts.Num())
 		{
-			if (R.bAB && !R.OutAt.IsZero()) { RDSqfApplyMode(TEXT("on")); PutAt(R.SquareMid); Face(0.f); R.OutSq = 0; R.Stage = 7; R.T = 0.f; return; }
+			if (R.bAB && !R.OutAt.IsZero()) { RDSqfApplyMode(TEXT("on")); PutAt(R.SquareMid + FVector(0, 0, Half + 20.f)); Face(0.f); R.OutSq = 0; R.Stage = 7; R.T = 0.f; return; }
 			if (R.bAB) RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|dynout|%s|%.0f|-1|-1|none|-1|-1|-1"), *City, Hour));
 			NextJob(nullptr);
 			return;
