@@ -967,7 +967,7 @@ struct FRDWScatter28::FImpl
 
 	/** an entry's candidates over the box grown by the mesh's largest least distance, then (with a least distance) the same mesh's other
 	 *  entries' in every biome with one, marked not bMine; the largest least distance of them (0 none). Extra grows the box besides. */
-	float GatherGroup(int32 Bi, int32 Fi, const FBox2D& Box, double Extra, bool bTreeRule, TArray<FCand>& Cs)
+	float GatherGroup(int32 Bi, int32 Fi, const FBox2D& Area, double Extra, bool bTreeRule, TArray<FCand>& Cs)
 	{
 		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
 		const float Own = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
@@ -982,7 +982,7 @@ struct FRDWScatter28::FImpl
 					if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Field != L28->Field || !W.Biomes.IsValidIndex(Bj) || !W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
 					Others.Add(FIntPoint(Bj, Fj)); Lg = FMath::Max(Lg, FMath::Clamp(O->L.LeastM, 0.f, 16.f));
 				}
-		const FBox2D Bx(Box.Min - FVector2D(Lg + Extra), Box.Max + FVector2D(Lg + Extra));
+		const FBox2D Bx(Area.Min - FVector2D(Lg + Extra), Area.Max + FVector2D(Lg + Extra));
 		Gather(Bi, Fi, Bx, bTreeRule, Cs);
 		for (const FIntPoint& O : Others)
 		{
