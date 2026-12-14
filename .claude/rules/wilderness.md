@@ -574,6 +574,16 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **Never lay a zero or NaN scale or place** (`RDLaySane23` in `LayWildPiece`, `LayRuinPiece`, `LayWildParts`, `FitWildHouse`, the palisades): Lumen asserts on it.
 - **A wild kill needs a key of its own range**: the cave mouths' guards are `(14 << 40)` + the tower's square x 4 + n in `WildKilled`, so a save keeps them dead.
 
+## The list of 2026-12-14 (list 28: `977`, `RD/RDList28*.cpp`, `888 layers28`)
+
+- **`887 data` writes the places' piece table anew**: `wild_pieces` loses every piece `916`, `924`, `926` and `951` added, and the next
+  of them stops (`926 scenery` on `s12_mud#`). Run them again after it in their order (the plan's "stages' order"); a change of the
+  scatter's rules alone is `977 layers`.
+- **A rule on a mesh in one biome reads the next biome's plants as its failures**: the biomes blend, and a third of the meadows'
+  grass at the test's place was laid by the neighbouring biome's entry. A test rules the mesh in every biome.
+- **A pattern salted by the biome breaks at the biome's border**: a noise that thins a mesh in patches follows the mesh alone
+  (`FEntry::Field`); only the scatter's own draws are salted by the biome.
+
 ## The list of 2026-12-14 (PR 4: the jungles, the relief, `RD/RDList28b.cpp`, `888 world28`)
 
 - **A biome is appended, never inserted**: `887 data` lays the biomes in the json's order and every cell, river and place keeps a biome's index; a biome put among the others would renumber every one after it. `FRDWildWorld::Biome(Name)` returns 0 (the first biome) for a name the table lacks: a rule for a new biome asks `BiomeIndex.Find` and keeps the old choice when it is missing.
