@@ -7,7 +7,8 @@ brokenspire level (play stopped). Parts (argv, default "materials,data,level"):
              the game writes into MPC_RD_Water, RD/RDSwim.cpp), M_RD_WildLava
   data       the generator's WildBiomes from SourceArt/wilderness/biomes.json (each plant and rock scaled to the height the
              table gives it, from its mesh's bounds; a missing mesh is reported and left out), WildPieces / WildPieceScale (the
-             places' props), the fire and steam effects
+             places' props), the fire and steam effects; at its end the scatter's rules of SourceArt/wilderness/layers28.json
+             (wild_layers28.py, the list of 2026-12-14; 977 layers puts them again after 920 and 926)
   symbols    the map's symbols (blender_numpy/wild_symbols.py writes SourceArt/wilderness/symbols/wmap_*.png) into UIArt
   level      bWild on, the 4 km far-ground plane taken out (the terrain is the ground now; hidden, she still ran on it), the level saved
   trees      the aspen, birch and acacia made in Blender (blender_numpy/wild_trees.py) imported, their bark and leaf materials
@@ -422,6 +423,12 @@ def data():
         B.set_editor_property("foliage", fol)
         out.append(B)
     g.set_editor_property("wild_biomes", out)
+    # (the list of 2026-12-14's PR 2: the scatter's local rules of layers28.json on each biome's own entries; 977 layers puts them
+    # again after 920 meadows and 926 scenery, whose entries come later)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import importlib, wild_layers28
+    importlib.reload(wild_layers28)
+    wild_layers28.apply(g, wild_layers28.load()["rules"], REPORT, strict=False)
     pieces = {}; scales = {}
     for kind, paths in J["pieces"].items():
         if kind.startswith("_"): continue          # (a note, not a kind)

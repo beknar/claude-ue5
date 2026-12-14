@@ -182,6 +182,8 @@ Common rules for every PR:
 
 ### PR 2: the scatter's local rules (C++ `RDList28a.cpp`, `RDWildChunk.cpp`, `RDWild.h`; `887 data`)
 
+Written (branch `l28-scatter`): `RD/RDList28a.cpp`, `FRDWildLayer28` on `FRDWildFoliage`, `layers28.json`, `wild_layers28.py` (called by `887 data`), `977 layers`, `888 layers28`, `RDWildProbe -Layers28` (its heights and slopes from the world's own `Height`, not the `-Heights` grid). Not yet built or run; the Done line waits for the test.
+
 Its tests are `888 layers28 -Light` and the offline `RDWildProbe -Layers28` (each rule's statistics over a 2 km square
 per biome, against the ground's own slope and height from `-Heights`, not the rule's own numbers).
 

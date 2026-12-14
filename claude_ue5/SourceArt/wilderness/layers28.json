@@ -1,0 +1,51 @@
+{
+  "_doc": "The list of 2026-12-14's PR 2 (docs/improvements28_plan.md; C++ RD/RDList28a.cpp; pipeline/unreal/wild_layers28.py, which describes every field): the wilds' scatter's local rules, on each biome's own copy of a foliage entry. A key is '<biome>[,<biome>...]|<mesh>' (the mesh by its name or its package path); a key names every entry of those biomes with that mesh. Put by 887 data and 977 layers; rd.WildLayers28 0 ignores them. 'tests' are the rules 888 layers28 switches on one at a time (a height with from_median is metres from the place's median ground, resolved by the test).",
+  "rules": {
+    "meadows|SM_Grass_2": {
+      "_why": "a meadow's grass in drifts, thinner between them, tall and short by patches, its green shifting",
+      "noise": {"scale_m": 35, "contrast": 1.6, "threshold": -0.3, "octave2": 0.5},
+      "scale": {"scale_m": 25, "min": 0.8, "max": 1.2},
+      "color": {"scale_m": 30, "amount": 0.15}
+    },
+    "meadows|SM_flower_01": {"_why": "each flower in patches of its own (each entry's own salt: the patches of the four kinds apart)", "noise": {"scale_m": 18, "contrast": 2.5, "threshold": 0.1}},
+    "meadows|SM_flower_02": {"noise": {"scale_m": 18, "contrast": 2.5, "threshold": 0.1}},
+    "meadows|SM_flower_03": {"noise": {"scale_m": 22, "contrast": 2.5, "threshold": 0.15}},
+    "meadows|SM_flower_04": {"noise": {"scale_m": 22, "contrast": 2.5, "threshold": 0.15}},
+    "meadows|SM_GorseBushFlowerSmall_01": {"_why": "the gorse on the gentler ground", "slope": {"min_deg": 0, "max_deg": 18, "soft_deg": 6, "prefer": 0.7}},
+    "grasslands,plains|SM_Grass_2": {
+      "noise": {"scale_m": 40, "contrast": 1.4, "threshold": -0.35, "octave2": 0.5},
+      "scale": {"scale_m": 30, "min": 0.85, "max": 1.2}
+    },
+    "grasslands|SM_Grass_3": {"_why": "the second grass where the first is thin", "noise": {"scale_m": 40, "contrast": 1.6, "threshold": 0.05}},
+    "plains|SM_FieldGrass_01a": {"noise": {"scale_m": 50, "contrast": 1.5, "threshold": -0.1}},
+    "savannahs|SM_DryGrassMid_v1": {
+      "noise": {"scale_m": 45, "contrast": 1.5, "threshold": -0.25, "octave2": 0.4},
+      "scale": {"scale_m": 35, "min": 0.8, "max": 1.25},
+      "slope": {"min_deg": 0, "max_deg": 28, "soft_deg": 6, "prefer": 0.6}
+    },
+    "savannahs|SM_Grass_Dry_Tall_01a": {
+      "_why": "the tall dry grass seen past its 6 m cull: a third of it to 30 m",
+      "noise": {"scale_m": 25, "contrast": 2.0, "threshold": 0.0},
+      "far": {"cull_m": 30, "share": 0.35}
+    },
+    "savannahs|SM_DryGrassLarge_v1": {"far": {"cull_m": 30, "share": 0.3}, "scale": {"scale_m": 30, "min": 0.85, "max": 1.2}},
+    "savannahs|SM_GorseBushSmall_01": {"_why": "the scrub seen to 40 m (25 before)", "cull_m": 40},
+    "pine forests|SM_EagleFern_01": {
+      "_why": "the bracken in drifts on the flatter forest floor",
+      "noise": {"scale_m": 20, "contrast": 2.0, "threshold": -0.1},
+      "slope": {"min_deg": 0, "max_deg": 22, "soft_deg": 8, "prefer": 0.6},
+      "scale": {"scale_m": 15, "min": 0.8, "max": 1.25}
+    },
+    "pine forests|SM_MossClump_01": {"_why": "the moss on the steeper banks", "slope": {"min_deg": 10, "max_deg": 90, "soft_deg": 6, "prefer": 0.5}},
+    "pine forests|SM_Pine_Big_1_": {"scale": {"scale_m": 60, "min": 0.88, "max": 1.15}}
+  },
+  "tests": {
+    "noise": {"place": "meadows", "mesh": "SM_Grass_2", "rule": {"noise": {"scale_m": 20, "contrast": 4.0, "threshold": 0.0}}},
+    "height": {"place": "meadows", "mesh": "SM_Grass_2", "rule": {"height": {"from_median": true, "min_m": -100, "max_m": 0, "soft_m": 0, "prefer": 1}}},
+    "slope": {"place": "pine forests", "mesh": "SM_EagleFern_01", "rule": {"slope": {"from_median": true, "min_deg": -90, "max_deg": 0, "soft_deg": 0, "prefer": 1}}},
+    "scale": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "rule": {"scale": {"scale_m": 15, "min": 0.5, "max": 1.5}}},
+    "color": {"place": "meadows", "mesh": "SM_Grass_2", "rule": {"color": {"scale_m": 20, "amount": 0.3}}},
+    "cull": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "rule": {"cull_m": 12}},
+    "far": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "rule": {"far": {"cull_m": 30, "share": 0.4}}}
+  }
+}

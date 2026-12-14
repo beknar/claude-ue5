@@ -2,6 +2,7 @@
 #include "RD/RDWildProbe.h"
 #include "RD/RDWild.h"
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDWildChunkData.h"
 #include "Engine/World.h"
 #include "Engine/Level.h"
 #include "UObject/Package.h"
@@ -155,6 +156,31 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			Txt += TEXT("\n");
 		}
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("points.txt")));
+	}
+	// (the list of 2026-12-14's PR 2, -Layers28[=<biome>,<biome>...]: the scatter's rules (the level's layers28 rules on its biome table)
+	// measured on a 2 km square of each biome (-Layers28Half=, 1000 m), the plants' footprints taken from their meshes as the game does,
+	// into layers28.txt)
+	if (FParse::Param(*Params, TEXT("Layers28")) || FCString::Strifind(*Params, TEXT("-Layers28=")))
+	{
+		FString Which = TEXT("meadows,grasslands,plains,savannahs,pine forests");
+		FParse::Value(*Params, TEXT("Layers28="), Which, false);
+		double Lh = 1000.0; FParse::Value(*Params, TEXT("Layers28Half="), Lh);
+		TArray<FString> Want; Which.ParseIntoArray(Want, TEXT(","));
+		TArray<FRDWildBiome> Bs = Gen->WildBiomes;
+		for (FRDWildBiome& Bm : Bs) for (FRDWildFoliage& Fo : Bm.Foliage)
+			if (Fo.Mesh) { const FBoxSphereBounds Bd = Fo.Mesh->GetBounds(); Fo.Radius18 = FMath::Max(Bd.BoxExtent.X, Bd.BoxExtent.Y); Fo.Height18 = 2.f * Bd.BoxExtent.Z; }
+		// (the chunks' own world: its foliage with the footprints; the ground is the same as W's)
+		FRDWildWorld W28;
+		W28.bPortSea = W.bPortSea; W28.ChannelRules = W.ChannelRules; W28.bTerraces15 = W.bTerraces15; W28.bTerraceGroundOff = W.bTerraceGroundOff;
+		// (the places, structures and scenery as the game's StartWild gives them: their clears take plants away)
+		W28.PoiKinds = Gen->WildPoiKinds; W28.PoiFill = Gen->WildPoiFill; W28.SiteKinds = Gen->WildSiteKinds; W28.SiteFill = Gen->WildSiteFill;
+		W28.SceneryKinds = Gen->WildSceneryKinds; W28.SceneryFill = Gen->WildSceneryFill;
+		W28.Init(Seed, Bs);
+		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
+		const double T1 = FPlatformTime::Seconds();
+		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE layers28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("layers28.txt")));
 	}
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE written to %s: %s"), *Out, bOk ? TEXT("ok") : TEXT("FAILED"));
 	return bOk ? 0 : 1;
