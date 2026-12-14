@@ -9015,10 +9015,17 @@ def run():
     o = G.get("gen"); R["windows_hidden"] = str(o.slate_clear_view()) if o else None
     # (every dungeon's way open for the steps that go down (the list of 2026-11-08b's keys); keys9 shuts them for itself)
     if o: o.debug_all_dungeon_keys(True)
+    # (PR #260's review: rd.SquareDynRes is 1 by default since docs/square_dynres_plan.md's PR 3; the older steps were measured at the
+    #  static share, so every step but the dynres steps runs with it at 0, those with the value the run found: the build's default)
+    try: G["sdr0"] = unreal.SystemLibrary.get_console_variable_int_value("rd.SquareDynRes")
+    except Exception: G["sdr0"] = 1
+    R["square_dyn_res_found"] = G["sdr0"]
     for s in PLAN:
         try:
             refresh()
             s, _at, G["arg"] = s.partition("@")
+            try: unreal.SystemLibrary.execute_console_command(G["w"], f"rd.SquareDynRes {G.get('sdr0', 1) if s.startswith('dynres') else 0}")
+            except Exception: pass
             yield from STEPS[s]()
         except Exception as e:
             import traceback
@@ -9028,6 +9035,8 @@ def run():
         yield from rwait(0.3)
 def finish(err=None):
     unreal.unregister_slate_post_tick_callback(G["h"])
+    try: unreal.SystemLibrary.execute_console_command(None, f"rd.SquareDynRes {G.get('sdr0', 1)}")   # (put back as the run found it)
+    except Exception: pass
     R["error"] = err
     try: R["saves_put_back"] = saves_restore(G.get("saves"))
     except Exception as e: R["saves_put_back"] = str(e)

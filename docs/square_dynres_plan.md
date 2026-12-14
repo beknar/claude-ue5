@@ -277,6 +277,7 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
   frames (the 3 s after it 175 ms a frame on average, one of 1.87 s): not told apart from the load.
 - **The tests on the new default** (the editor built with it): `884 dynres27 -Light` (`sdr10`) every check, among them `default_on`;
   `888 dynres27w -Light` (`sdrw10`) and `868 dynres27d` (`sdrd10`) passed.
+- **PR #260's review**: the default on reaches every older editor step in a square (the shimmer and thatch pans, the crowd's pictures, the density counts), measured at the static share: 884 and 888 run every step but the dynres ones with the switch at 0, those with the value the run found, and put it back after (884 clock27,dynres27, sdr11: found 1, default_on after clock27's 0). square_fps.ps1's help said the rule was off by default: a plain map run takes the game's default now, -DynRes 0 the earlier maps' setting.
 
 ## Order and what runs side by side
 
