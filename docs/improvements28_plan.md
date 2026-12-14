@@ -190,6 +190,8 @@ neighbours (a tint's difference 0.017 within 1.5 m against 0.152 at random); the
 faults found on the way: the test ruled the mesh in the place's biome only, and a third of the grass read there was a
 neighbouring biome's (a28a); and the rule's fields were salted by the biome, so a mesh's patches broke at every border (a28b):
 they are salted by the mesh alone now (`FEntry::Field`), the scatter's draws still by the biome.
+Not measured: that the switch at 0 lays exactly `main`'s plants (the step compares the switch at 0 with itself at the start
+and end; PR #263's review read the path as identical). The rules' own cost is asserted on the plants' step and the job.
 
 Its tests are `888 layers28 -Light` and the offline `RDWildProbe -Layers28` (each rule's statistics over a 2 km square
 per biome, against the ground's own slope and height from `-Heights`, not the rule's own numbers).
