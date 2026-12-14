@@ -12194,10 +12194,10 @@ def step_layers28b():
               or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
       water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
       trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within the rule's distance less 0.3 m of a tree of its own
-              chunk and 95 % within it of another chunk's tree (the margin's), 5 to 30 % past it plus 0.3 m (the rule 4 m, 0.15; the pine forests' fern);
+              chunk and 95 % within it of another chunk's tree (the margin's), 5 to 30 % past it plus 0.3 m (the rule 6 m, 0.15; the pine forests' fern);
       paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
               less its half width), A had 15 or more there;
-      least:  no two of B nearer than 4 m (to 2 cm), the mesh's entries of every biome together, across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
+      least:  no two of B nearer than 6 m (to 2 cm), the mesh's entries of every biome together, across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
       edge:   the field's weight at each instance (the world's sample) and the distance to a field (weight 0.5 or more, a 2 m grid): B keeps
               95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A
               within 5 m of a field twice the share it keeps past 20 m or more;
