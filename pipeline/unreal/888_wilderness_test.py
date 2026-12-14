@@ -12027,6 +12027,9 @@ def step_layers28():
         b0, b1 = res.get("build_0", {}), res.get("build_1", {})
         conds["build_measured"] = b0.get("streamed", 0) > 0 and b1.get("streamed", 0) > 0
         conds["build_within_budget"] = b1.get("frame_build_ms_max", 99) <= max(16.0, 1.2 * b0.get("frame_build_ms_max", 0))
+        # (PR #263's review: the frame's maximum is the places' step; the rules' own cost is the plants' step and the worker's job)
+        conds["plants_within_budget"] = b1.get("parts", {}).get("plants", 99) <= max(1.0, 1.2 * b0.get("parts", {}).get("plants", 0))
+        conds["compute_within_budget"] = b1.get("compute_ms", 999) <= 1.25 * b0.get("compute_ms", 0) + 10.0
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
@@ -12067,6 +12070,25 @@ def l28b_find(bn, how):
             q = (round(pt[0] / c) * c + dx, round(pt[1] / c) * c + dy)
             s = sample(*q)
             if s["biome"] == bn and not s["water"] and s["road"] < 0.1: return q
+        return None
+    if how == "field":
+        # (a point 10 m off a field's edge: fields within 8 m of the test's instances and ground 20 m past them (b28b's corner had none))
+        for rk in range(0, 3000, 40):
+            na = max(1, int(2 * math.pi * rk / 40.0))
+            for ai in range(na):
+                a = 2 * math.pi * ai / na
+                q = (pt[0] + rk * math.cos(a), pt[1] + rk * math.sin(a))
+                s = sample(*q)
+                if s["field"] < 0.5 or s["biome"] != bn: continue
+                for k in range(8):
+                    b = 2 * math.pi * k / 8
+                    for dist in range(2, 40, 2):
+                        w = (q[0] + dist * math.cos(b), q[1] + dist * math.sin(b))
+                        if sample(*w)["field"] < 0.05:
+                            w = (q[0] + (dist + 10) * math.cos(b), q[1] + (dist + 10) * math.sin(b))
+                            sw = sample(*w)
+                            if sw["field"] < 0.05 and not sw["water"] and sw["road"] < 0.1: return w
+                            break
         return None
     want = (lambda s: 2 <= int(s["water"]) <= 5) if how == "water" else (lambda s: s["road"] > 0.6 and s["biome"] == bn)
     for rk in range(0, 3000, 40):
@@ -12166,7 +12188,7 @@ def l28b_tree_meshes(g):
 
 def step_layers28b():
     """the list of 2026-12-14's PR 3 (RD/RDList28a.cpp, rd.WildLayers28, SourceArt/wilderness/layers28.json's "tests_b"): the scatter's
-    neighbourhood rules. Each test on its own, the switch 1: the chunks made with every rule cleared (A) and with the test's rule alone (B),
+    neighbourhood rules (each test's rule on its mesh in every biome: the biomes blend). Each test on its own, the switch 1: the chunks made with every rule cleared (A) and with the test's rule alone (B),
     the test's mesh read round the test's point (layers28.json's find), each rule's statistic against the ground measured apart from the
     rule's own lattices. Ok:
       every rule: B's instances are among A's (a rule only takes away, or scales);
@@ -12174,14 +12196,16 @@ def step_layers28b():
               of A's |curvature|; B keeps of A's hollows (over half the depth) 1.6 times the share it keeps of its rises (under minus half)
               or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
       water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
-      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within 5.7 m of a tree of its own
-              chunk and 95 % within 5.7 m of another chunk's tree (the margin's), 5 to 30 % past 6.3 m (the rule 6 m, 0.15);
+      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within the rule's distance less 0.3 m of a tree of its own
+              chunk and 95 % within it of another chunk's tree (the margin's), 5 to 30 % past it plus 0.3 m (the rule 6 m, 0.15; the pine forests' fern);
       paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
               less its half width), A had 15 or more there;
-      least:  no two of B nearer than 4 m (to 2 cm), across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
+      least:  no two of B nearer than 6 m (to 2 cm), the mesh's entries of every biome together, across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
       edge:   the field's weight at each instance (the world's sample) and the distance to a field (weight 0.5 or more, a 2 m grid): B keeps
-              95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A within 8 m of a field
-              twice the share it keeps past 20 m or more;
+              95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A
+              within 5 m of a field twice the share it keeps past 20 m or more;
+    whole cells: a pine forest's SM_Pine_Big_3_ and SM_Pine_Medium_1_ within 10 m of each chunk's far sides 0.6 of those within 10 m of its near sides or more with
+    the switch at 1, 0.15 or fewer at 0 (the bare lanes it had);
     then the level's rules with the least test's on: the chunks round a meadow's chunk corner made coming from 400 m east and, every
     chunk dropped, from 400 m west: the same instances (every mesh) both times; and the chunks' making with every rule cleared and with
     the level's rules in the meadow (GetWildBuildStats, compute_ms): the frame's making within list 16's budget (16 ms, or 1.2 times the
@@ -12204,7 +12228,9 @@ def step_layers28b():
             pt = l28b_find(t["place"], t.get("find", "corner"))
             rt["at_m"] = [round(pt[0], 1), round(pt[1], 1)] if pt else None
             if not pt: conds[f"{name}_place"] = False; continue
-            G["l28_pt"] = pt; r_m = float(t.get("r_m", L28_R)); key = f"{t['place']}|{t['mesh']}"
+            # (the rule on the mesh in every biome: the biomes blend and a neighbour's entry of the same mesh is laid there too (b28b))
+            allb = ",".join(B.get_editor_property("name") for B in g.get_editor_property("wild_biomes"))
+            G["l28_pt"] = pt; r_m = float(t.get("r_m", L28_R)); key = f"{allb}|{t['mesh']}"
             l28_rules(g, {})
             yield from l28_put(pt)
             a = l28_lines(t["mesh"], pt, r_m)
@@ -12265,6 +12291,9 @@ def step_layers28b():
                 rt["kept_near_own"], rt["n_near_own"] = l28b_kept(a, b, own)
                 rt["kept_near_other"], rt["n_near_other"] = l28b_kept(a, b, other)
                 rt["kept_far"], rt["n_far"] = l28b_kept(a, b, far)
+                # (b28e: 262 ferns near their own chunk's trees, 0 near another's: the cells left a strip on a chunk's far sides bare; with
+                #  whole cells (RDWildCells28) they are there, and the margin's trees are judged here: the order test cannot fail, each
+                #  chunk's making being a function of the world alone (PR #264's review))
                 conds["trees_measured"] = rt["n_near_own"] >= 20 and rt["n_far"] >= 30 and rt["n_near_other"] >= 3
                 conds["trees_near_kept"] = (rt["kept_near_own"] or 0) >= 0.97
                 conds["trees_other_chunk_kept"] = (rt["kept_near_other"] or 0) >= 0.95
@@ -12310,12 +12339,34 @@ def step_layers28b():
                 rt["kept_out"], rt["n_out"] = l28b_kept(a, b, [k for k, x in fv.items() if x < 0.005 or x > hi + 0.04])
                 fields = l28b_grid(pt, r_m + 22.0, 2.0, lambda s: s["field"] >= 0.5); gf = l28b_hash(fields)
                 df = {k: l28b_nearest(fields, v["x"] / 100.0, v["y"] / 100.0, grid=gf) for k, v in a.items()}
-                rt["kept_by_field"], rt["n_by_field"] = l28b_kept(a, b, [k for k, x in df.items() if x <= 8.0])
+                rt["kept_by_field"], rt["n_by_field"] = l28b_kept(a, b, [k for k, x in df.items() if x <= 5.0])
                 rt["kept_off_field"], rt["n_off_field"] = l28b_kept(a, b, [k for k, x in df.items() if x > 20.0])
                 conds["edge_measured"] = rt["n_in"] >= 30 and rt["n_out"] >= 30
                 conds["edge_in_kept"] = (rt["kept_in"] or 0) >= 0.95
                 conds["edge_out_thinned"] = rt["kept_out"] is not None and 0.05 <= rt["kept_out"] <= 0.3
                 conds["edge_by_fields"] = rt["kept_by_field"] is not None and rt["kept_off_field"] is not None and rt["kept_by_field"] >= 2.0 * rt["kept_off_field"]
+        # (whole cells: a pine forest's SM_Pine_Big_3_ and SM_Pine_Medium_1_ (18.26 m apart: 13 cells, 12.65 m of a chunk's far sides bare) within 10 m of each chunk's far sides (+X, +Y) against its near sides (-X, -Y), the rules
+        #  cleared, with the switch at 1 and at 0: at 0 the far sides are bare (lanes every 250 m), at 1 as many as the near sides)
+        cpp = l28b_find("pine forests", "corner")
+        if cpp:
+            l28_rules(g, {}); G["l28_pt"] = cpp; cw = {}
+            for sw in (1, 0):
+                q27_cvar("rd.WildLayers28", sw); g.wild_drop_all()
+                yield from l28_put(cpp)
+                ln = dict(l28_lines("SM_Pine_Big_3_", cpp, 120.0)); ln.update(l28_lines("SM_Pine_Medium_1_", cpp, 120.0))
+                c = L28B_CHUNK_CM; near = far = 0
+                for v in ln.values():
+                    for u in (v["x"] % c, v["y"] % c):
+                        if u < 1000.0: near += 1
+                        elif u > c - 1000.0: far += 1
+                cw[sw] = {"n": len(ln), "near_sides": near, "far_sides": far, "far_per_near": round(far / near, 3) if near else None}
+            q27_cvar("rd.WildLayers28", 1); g.wild_drop_all()
+            res["cells"] = cw
+            conds["cells_measured"] = cw[1]["near_sides"] >= 10 and cw[0]["near_sides"] >= 10
+            conds["cells_far_sides"] = (cw[1]["far_per_near"] or 0) >= 0.6
+            conds["cells_fault_seen_off"] = (cw[0]["far_per_near"] if cw[0]["far_per_near"] is not None else 1) <= 0.15
+        else:
+            conds["cells_place"] = False
         # (two orders: the level's rules with the least test's on, a meadow's chunk corner reached from the east and, all dropped, from the west)
         lt = tests.get("least")
         cp = l28b_find("meadows", "corner")
@@ -12369,7 +12420,6 @@ def step_layers28b():
 
 
 STEPS["layers28b"] = step_layers28b
-
 
 # ================================================================================================ the list of 2026-12-14, PR 4: the world's one change
 def step_world28():
@@ -12658,6 +12708,7 @@ def step_trails28():
 
 
 STEPS["trails28"] = step_trails28
+
 
 
 # ---- the list of 2026-12-14's PR 6 (RD/RDList28d.cpp, rd.Ground28): the ground's new layers

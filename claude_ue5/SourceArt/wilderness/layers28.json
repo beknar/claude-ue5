@@ -110,10 +110,10 @@
   "tests_b": {
     "curve": {"place": "meadows", "mesh": "SM_Grass_2", "find": "corner", "r_m": 40, "rule": {"curve": {"from_spread": true, "radius_m": 6, "amount": 0.8, "sign": 1, "rise_scale": 0.6}}},
     "water": {"place": "wetlands", "mesh": "SM_Grass_2", "find": "water", "rule": {"water": {"dist_m": 8, "soft_m": 0, "near": 1, "far": 0.2}}},
-    "trees": {"place": "savannahs", "mesh": "SM_DryGrassMid_v1", "find": "corner", "r_m": 110, "rule": {"trees": {"dist_m": 6, "soft_m": 0, "near": 1, "far": 0.15}}},
+    "trees": {"place": "pine forests", "mesh": "SM_EagleFern_01", "find": "corner", "r_m": 120, "rule": {"trees": {"dist_m": 6, "soft_m": 0, "near": 1, "far": 0.15}}},
     "paths": {"place": "grasslands", "mesh": "SM_Grass_2", "find": "road", "r_m": 30, "rule": {"paths": {"dist_m": 3, "soft_m": 2}}},
-    "least": {"place": "meadows", "mesh": "SM_flower_01", "find": "corner", "r_m": 80, "rule": {"least_m": 4}},
-    "edge": {"place": "farms", "mesh": "SM_Grass_2", "find": "corner", "rule": {"edge": {"lo": 0.02, "hi": 0.3, "soft": 0, "near": 1, "far": 0.15}}}
+    "least": {"place": "meadows", "mesh": "SM_flower_01", "find": "corner", "r_m": 120, "rule": {"least_m": 6}},
+    "edge": {"place": "farms", "mesh": "SM_Grass_2", "find": "field", "r_m": 40, "rule": {"edge": {"lo": 0.02, "hi": 0.3, "soft": 0, "near": 1, "far": 0.15}}}
   },
   "_decals": "PR 7's (C++ RD/RDList28e.cpp; pipeline/unreal/wild_decals28.py, written by 977 decals onto the generator's WildDecals28; rd.WildDecals28 0 none): the wilds' decals. 'decal_looks' are the eight looks, each a material made or taken by the stage: the first of 'pack' that exists, is a deferred decal and compiles (its pixel instructions and the log after its compile), else ours from 'own' (M_W28_<look> under /Game/RandomDungeon/Wild28/Decals: the mask's channel times a soft disc times 'opacity' the opacity, the colour texture times 'tint' the base colour, the normal, 'rough' the roughness; Substrate's translucent decal blend), else 'd26' (list 26's own). 'decals' are the kinds: 'look', 'at' the placement (road, road_edge, gate, trees, water, hollow, field_edge, trail, any: RDList28e.cpp's head says what each asks), 'biomes' (none: every biome), 'per_ha' an area kind's candidates a hectare, 'per_line' a line kind's a 100 m (a gate's a farmstead), 'size' its width across [least, most] m, 'aspect' its length over its width, 'depth' the box's least depth (m), 'slope_max' (degrees), 'offset' across its line (m), 'yaw_jitter' (degrees), 'param' and 'param2' the placement's numbers, 'noise_m' a clumping noise's scale (m; 0 none)",
   "decal_looks": {

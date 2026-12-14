@@ -583,6 +583,14 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   grass at the test's place was laid by the neighbouring biome's entry. A test rules the mesh in every biome.
 - **A pattern salted by the biome breaks at the biome's border**: a noise that thins a mesh in patches follows the mesh alone
   (`FEntry::Field`); only the scatter's own draws are salted by the biome.
+- **A rule between plants is a rule between the mesh's entries**: the least distance thinned each biome's entry alone, and where two
+  biomes blend both laid the flower 2.8 m apart under a 4 m rule. A rule that compares plants with each other gathers the mesh's
+  entries of every biome (by `Field`), whatever the chunk holds.
+- **A scatter of whole cells from a corner leaves the far sides bare**: `floor(chunk / spacing)` cells from a chunk's -X / -Y corner
+  left up to a spacing on its +X / +Y sides empty of that entry (the forests' pines, 12.65 m every 250 m). It hid as a test's
+  "too few near another chunk"; read each entry's spacing against the chunk (`RDWildCells28` stretches it with the rules on).
+- **A test of agreement between chunks must be able to fail**: two orders of making gave the same instances even with the margin's
+  code taken out (each chunk is a function of the world). Judge the margin by pairs across an edge, measured.
 
 ## The list of 2026-12-14 (PR 4: the jungles, the relief, `RD/RDList28b.cpp`, `888 world28`)
 
@@ -590,3 +598,6 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A new feature added after the old ones keeps the old ones' draws**: the jungles' streams are sources appended after every other river's and their hashes salted apart (`Seed + 2801u`...), so the rivers of before keep their numbers and courses; the lakes take the jungles where they took the meadows.
 - **Relief by region goes in both heights**: the swales and drainage lines are one function (`SwaleDrain28`) called by `LandHeight` and `Sample`; one of them alone is a seam between her feet and the drawn ground.
 - **Measure the world before against the world after in one probe**: `RDWildProbe -NoWorld28` takes the jungles out and puts the meadows' and savannahs' relief and the savannahs' channel rule back as they were (the jungles must be the table's last biome).
+- **`890 fauna` writes the wild animals anew**: the herds' farm animals (`926 fauna`) and the Tripo hare (`915 level`) went with it,
+  and `926 scenery` stopped on a herd that was no wild animal. A biome's animals come from `887 data` too; after `890 fauna` run
+  `926 fauna`, `915 level`, `933 level` (the horse `915` sets) and `929 animals` (the pens `915` sets).

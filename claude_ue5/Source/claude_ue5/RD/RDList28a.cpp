@@ -565,7 +565,7 @@ bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biom
 // world's water within 10 m (the chunk's own mask is dilated inside the chunk). Nothing here reads a UObject or a console variable.
 namespace
 {
-	float RDL28nSmooth(float A, float B, float X)
+	float RDL28bSmooth(float A, float B, float X)
 	{
 		if (B <= A) return X >= B ? 1.f : 0.f;
 		const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f);
@@ -573,15 +573,15 @@ namespace
 	}
 
 	/** RDWildChunk.cpp's own smoothstep (the clump's), the same float arithmetic */
-	FORCEINLINE float RDL28nChunkSmooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
+	FORCEINLINE float RDL28bChunkSmooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
 
 	/** a band's share: 1 inside [Lo, Hi], eased to 0 over Soft past each edge */
-	float RDL28nBand(float V, float Lo, float Hi, float Soft)
+	float RDL28bBand(float V, float Lo, float Hi, float Soft)
 	{
-		return Soft > 0.f ? RDL28nSmooth(Lo - Soft, Lo, V) * (1.f - RDL28nSmooth(Hi, Hi + Soft, V)) : (V >= Lo && V <= Hi ? 1.f : 0.f);
+		return Soft > 0.f ? RDL28bSmooth(Lo - Soft, Lo, V) * (1.f - RDL28bSmooth(Hi, Hi + Soft, V)) : (V >= Lo && V <= Hi ? 1.f : 0.f);
 	}
 
-	double RDL28nSegDist(const FVector2D& P, const FVector2D& A, const FVector2D& B)
+	double RDL28bSegDist(const FVector2D& P, const FVector2D& A, const FVector2D& B)
 	{
 		const FVector2D Ab = B - A;
 		const double L2 = Ab.SizeSquared();
@@ -590,7 +590,7 @@ namespace
 	}
 
 	/** a road's bed from its line: a major road's shoulder ends 4.3 to 4.9 m out, a track's 1.7 to 2.6 m (RDWildWorld.cpp's Feature) */
-	constexpr double RDL28nMajorHalfM = 4.9, RDL28nTrackHalfM = 2.2;
+	constexpr double RDL28bMajorHalfM = 4.9, RDL28bTrackHalfM = 2.2;
 }
 
 float RDWildCurve28(const FRDWildWorld& W, double X, double Y, float RadiusM)
@@ -604,7 +604,7 @@ float RDWildCurve28(const FRDWildWorld& W, double X, double Y, float RadiusM)
 
 float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM)
 {
-	const double R = FMath::Max(0.0, (double)MaxM) + RDL28nMajorHalfM;
+	const double R = FMath::Max(0.0, (double)MaxM) + RDL28bMajorHalfM;
 	const FVector2D P(X, Y);
 	double Best = MaxM;
 	const int32 I0 = FMath::FloorToInt((X - R) / W.HashM), I1 = FMath::FloorToInt((X + R) / W.HashM);
@@ -617,8 +617,8 @@ float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM)
 				if ((V >> 31) == 0) continue;
 				const int32 Ri = (V >> 16) & 0x7FFF, Sg = V & 0xFFFF;
 				if (!W.Roads.IsValidIndex(Ri) || !W.Roads[Ri].P.IsValidIndex(Sg + 1)) continue;
-				const double Hw = W.Roads[Ri].bTrack ? RDL28nTrackHalfM : RDL28nMajorHalfM;
-				Best = FMath::Min(Best, FMath::Max(0.0, RDL28nSegDist(P, W.Roads[Ri].P[Sg], W.Roads[Ri].P[Sg + 1]) - Hw));
+				const double Hw = W.Roads[Ri].bTrack ? RDL28bTrackHalfM : RDL28bMajorHalfM;
+				Best = FMath::Min(Best, FMath::Max(0.0, RDL28bSegDist(P, W.Roads[Ri].P[Sg], W.Roads[Ri].P[Sg + 1]) - Hw));
 			}
 	return FMath::Min((float)Best, RDWildTrailDist28(W, X, Y, MaxM));
 }
@@ -652,7 +652,7 @@ struct FRDWScatter28::FImpl
 	bool bTrees = false; TArray<FVector2D> Trees; TMap<FIntPoint, TArray<int32>> TreeCells;
 
 	struct FFlags { bool bTree = false, bRock = false, bIce = false, bGrassy = false, bWoody = false; };
-	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; FRDWLayer28Eval E; };
+	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; bool bMine = true; float Lm = 0.f; FRDWLayer28Eval E; };
 
 	FImpl(const FRDWildWorld& InW, FRDWChunkData& InD, const TArray<FRDWSample>& InS, const TArray<FVector4>& InClears)
 		: W(InW), D(InD), S(InS), Clears(InClears) {}
@@ -753,7 +753,7 @@ struct FRDWScatter28::FImpl
 		if (!bSegs)
 		{
 			bSegs = true;
-			const double Pm = (T ? T->MaxPathM : 0.0) + RDL28nMajorHalfM + 2.0;
+			const double Pm = (T ? T->MaxPathM : 0.0) + RDL28bMajorHalfM + 2.0;
 			const FBox2D Sb(Box.Min - FVector2D(Pm), Box.Max + FVector2D(Pm));
 			TSet<uint32> Seen;
 			const int32 I0 = FMath::FloorToInt(Sb.Min.X / W.HashM), I1 = FMath::FloorToInt(Sb.Max.X / W.HashM);
@@ -770,21 +770,21 @@ struct FRDWScatter28::FImpl
 						const FVector2D& A = W.Roads[Ri].P[Sg]; const FVector2D& B = W.Roads[Ri].P[Sg + 1];
 						if (FMath::Max(A.X, B.X) < Sb.Min.X || FMath::Min(A.X, B.X) > Sb.Max.X || FMath::Max(A.Y, B.Y) < Sb.Min.Y || FMath::Min(A.Y, B.Y) > Sb.Max.Y) continue;
 						Segs.Add(FVector4(A.X, A.Y, B.X, B.Y));
-						SegHalf.Add(W.Roads[Ri].bTrack ? RDL28nTrackHalfM : RDL28nMajorHalfM);
+						SegHalf.Add(W.Roads[Ri].bTrack ? RDL28bTrackHalfM : RDL28bMajorHalfM);
 					}
 			// (PR 5: the trails' segments over the same box, each its own half width; none with rd.Trails28 0 as the job was asked)
 			if (D.Trails28 != 0) RDWildTrailSegs28(W, Sb, Segs, SegHalf, TrailClear);
 		}
-		const FVector2D P(X, Y);
+		const FVector2D Pt(X, Y);
 		double Best = MaxM;
 		for (int32 K = 0; K < Segs.Num(); ++K)
 		{
 			const FVector4& Sg = Segs[K];
 			const double Rr = Best + SegHalf[K];
 			if (X < FMath::Min(Sg.X, Sg.Z) - Rr || X > FMath::Max(Sg.X, Sg.Z) + Rr || Y < FMath::Min(Sg.Y, Sg.W) - Rr || Y > FMath::Max(Sg.Y, Sg.W) + Rr) continue;
-			Best = FMath::Min(Best, FMath::Max(0.0, RDL28nSegDist(P, FVector2D(Sg.X, Sg.Y), FVector2D(Sg.Z, Sg.W)) - SegHalf[K]));
+			Best = FMath::Min(Best, FMath::Max(0.0, RDL28bSegDist(Pt, FVector2D(Sg.X, Sg.Y), FVector2D(Sg.Z, Sg.W)) - SegHalf[K]));
 		}
-		if (bWoody) for (const FVector& Cl : TrailClear) Best = FMath::Min(Best, FMath::Max(0.0, FVector2D::Distance(P, FVector2D(Cl.X, Cl.Y)) - Cl.Z));
+		if (bWoody) for (const FVector& Cl : TrailClear) Best = FMath::Min(Best, FMath::Max(0.0, FVector2D::Distance(Pt, FVector2D(Cl.X, Cl.Y)) - Cl.Z));
 		return (float)Best;
 	}
 
@@ -833,7 +833,7 @@ struct FRDWScatter28::FImpl
 		if (Wb <= 0.f) return false;
 		const float Wbiome = Wb;
 		if (Fl.bTree && B.Canopy > 0.05f) Wb *= FMath::Clamp(Q.Canopy / B.Canopy, 0.f, 1.2f);
-		if (F.Clump > 0.f) Wb *= RDL28nChunkSmooth(-0.1f, 0.35f, FRDWildWorld::Fbm(Xc0 + Lx, Yc0 + Ly, 1.0 / 60.0, 2, Hs + 3u)) * F.Clump + (1.f - F.Clump);
+		if (F.Clump > 0.f) Wb *= RDL28bChunkSmooth(-0.1f, 0.35f, FRDWildWorld::Fbm(Xc0 + Lx, Yc0 + Ly, 1.0 / 60.0, 2, Hs + 3u)) * F.Clump + (1.f - F.Clump);
 		if (F.Grove > 0.f) Wb *= FMath::Lerp(1.f, W.Grove(Xc0 + Lx, Yc0 + Ly), FMath::Clamp(F.Grove, 0.f, 1.f));
 		if (Q.Road > 0.15f || Q.Terrace > 0.f || (Q.Snow > 0.85f && !Fl.bTree && !Fl.bRock && !Fl.bIce)) return false;
 		if (Clears.Num() > 0 && InClear(Xc0 + Lx, Yc0 + Ly)) return false;
@@ -868,23 +868,23 @@ struct FRDWScatter28::FImpl
 			if (L.bUseEdge)
 			{
 				const float V = L.bEdgeBiome ? Wbiome : Q.Field;
-				Fn *= FMath::Lerp(FMath::Clamp(L.EdgeFar, 0.f, 1.f), FMath::Clamp(L.EdgeNear, 0.f, 1.f), RDL28nBand(V, L.EdgeLo, L.EdgeHi, FMath::Max(0.f, L.EdgeSoft)));
+				Fn *= FMath::Lerp(FMath::Clamp(L.EdgeFar, 0.f, 1.f), FMath::Clamp(L.EdgeNear, 0.f, 1.f), RDL28bBand(V, L.EdgeLo, L.EdgeHi, FMath::Max(0.f, L.EdgeSoft)));
 			}
 			if (L.bUsePaths && Fn * Wb >= Dr)
 			{
 				const float Pd = FMath::Max(0.f, L.PathDistM), Ps = FMath::Max(0.f, L.PathSoftM);
-				Fn *= RDL28nSmooth(Pd, Pd + Ps, PathDist(X, Y, FMath::Min(30.f, Pd + Ps + 1.f), Fl.bWoody));
+				Fn *= RDL28bSmooth(Pd, Pd + Ps, PathDist(X, Y, FMath::Min(30.f, Pd + Ps + 1.f), Fl.bWoody));
 			}
 			if (L.bUseWater && Fn * Wb >= Dr)
 			{
 				const float Wd = FMath::Max(0.f, L.WaterDistM), Ws = FMath::Max(0.f, L.WaterSoftM);
-				const float Near = 1.f - RDL28nSmooth(Wd, Wd + Ws, WaterDist(X, Y, FMath::Min(30.f, Wd + Ws)));
+				const float Near = 1.f - RDL28bSmooth(Wd, Wd + Ws, WaterDist(X, Y, FMath::Min(30.f, Wd + Ws)));
 				Fn *= FMath::Lerp(FMath::Clamp(L.WaterFar, 0.f, 1.f), FMath::Clamp(L.WaterNear, 0.f, 1.f), Near);
 			}
 			if (L.bUseTrees && bTreeRule && !Fl.bTree && Fn * Wb >= Dr)
 			{
 				const float Td = FMath::Max(0.f, L.TreeDistM), Ts = FMath::Max(0.f, L.TreeSoftM);
-				const float Near = 1.f - RDL28nSmooth(Td, Td + Ts, TreeDist(X, Y, FMath::Min(30.f, Td + Ts)));
+				const float Near = 1.f - RDL28bSmooth(Td, Td + Ts, TreeDist(X, Y, FMath::Min(30.f, Td + Ts)));
 				Fn *= FMath::Lerp(FMath::Clamp(L.TreeFar, 0.f, 1.f), FMath::Clamp(L.TreeNear, 0.f, 1.f), Near);
 			}
 			if (L.bUseCurve && Fn * Wb >= Dr)
@@ -900,6 +900,7 @@ struct FRDWScatter28::FImpl
 		}
 		Out.X = Xc0 + Lx; Out.Y = Yc0 + Ly; Out.Wx = Wx; Out.Wy = Wy; Out.E = E;
 		Out.Pri = FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28B1u);
+		Out.Lm = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
 		Out.bOwn = Cx == D.Coord.X && Cy == D.Coord.Y;
 		Out.Cell = Gi * Ng + Gj;
 		return true;
@@ -910,8 +911,7 @@ struct FRDWScatter28::FImpl
 	{
 		const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 		if (F.Density <= 0.f || F.Crop >= 0) return;
-		const double Sp = 100.0 / FMath::Sqrt(F.Density);
-		const int32 Ng = FMath::Max(1, FMath::FloorToInt(Cm / Sp));
+		double Sp; int32 Ng; RDWildCells28(Cm, F.Density, true, Sp, Ng);        // (made only with rd.WildLayers28 on: whole cells)
 		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
 		const FFlags Fl = FlagsOf(F);
 		// (a box ending on a chunk's edge takes none of the next chunk's cells)
@@ -935,7 +935,9 @@ struct FRDWScatter28::FImpl
 			}
 	}
 
-	/** the least distance: a candidate stays unless another within LeastM has the higher priority (ties by its cell); Keep for each */
+	/** the least distance: a candidate stays unless another within the larger of their two entries' distances (LeastM the largest, the
+	 *  cells' size) has the higher priority (ties by its cell); Keep for each. The larger of the two, so a pair is judged alike from
+	 *  either entry's chunk (PR #264's review: at each entry's own, two entries of 6 and 4 m kept a pair 5 m apart) */
 	int32 Thin(const TArray<FCand>& Cs, float LeastM, TFunctionRef<bool(const FCand&)> Ask, TArray<bool>& Keep)
 	{
 		Keep.Init(true, Cs.Num());
@@ -958,12 +960,41 @@ struct FRDWScatter28::FImpl
 						{
 							if (O == K) continue;
 							const FCand& Bc = Cs[O];
-							if (FMath::Square(Bc.X - A.X) + FMath::Square(Bc.Y - A.Y) >= L2) continue;
+							const double Lp = FMath::Max(A.Lm, Bc.Lm) > 0.f ? (double)FMath::Max(A.Lm, Bc.Lm) : (double)LeastM;
+							if (FMath::Square(Bc.X - A.X) + FMath::Square(Bc.Y - A.Y) >= FMath::Min(L2, Lp * Lp)) continue;
 							if (Bc.Pri > A.Pri || (Bc.Pri == A.Pri && (Bc.Wx > A.Wx || (Bc.Wx == A.Wx && Bc.Wy > A.Wy)))) { bBeaten = true; break; }
 						}
 			if (bBeaten) { Keep[K] = false; ++Out; }
 		}
 		return Out;
+	}
+
+	/** an entry's candidates over the box grown by the mesh's largest least distance, then (with a least distance) the same mesh's other
+	 *  entries' in every biome with one, marked not bMine; the largest least distance of them (0 none). Extra grows the box besides. */
+	float GatherGroup(int32 Bi, int32 Fi, const FBox2D& Area, double Extra, bool bTreeRule, TArray<FCand>& Cs)
+	{
+		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
+		const float Own = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
+		float Lg = Own;
+		TArray<FIntPoint> Others;
+		if (Own > 0.f && T)
+			for (int32 Bj = 0; Bj < T->By.Num(); ++Bj)
+				for (int32 Fj = 0; Fj < T->By[Bj].Num(); ++Fj)
+				{
+					if (Bj == Bi && Fj == Fi) continue;
+					const FRDWLayers28::FEntry* O = EntryOf(Bj, Fj);
+					if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Field != L28->Field || !W.Biomes.IsValidIndex(Bj) || !W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
+					Others.Add(FIntPoint(Bj, Fj)); Lg = FMath::Max(Lg, FMath::Clamp(O->L.LeastM, 0.f, 16.f));
+				}
+		const FBox2D Bx(Area.Min - FVector2D(Lg + Extra), Area.Max + FVector2D(Lg + Extra));
+		Gather(Bi, Fi, Bx, bTreeRule, Cs);
+		for (const FIntPoint& O : Others)
+		{
+			const int32 N0 = Cs.Num();
+			Gather(O.X, O.Y, Bx, bTreeRule, Cs);
+			for (int32 K = N0; K < Cs.Num(); ++K) Cs[K].bMine = false;
+		}
+		return Lg;
 	}
 
 	/** the trees as their chunks lay them, over the box less the least distances' margin (every tree of every biome there) */
@@ -972,33 +1003,22 @@ struct FRDWScatter28::FImpl
 		bTrees = true;
 		const double Mt = MLeast + MTree;
 		const FBox2D Tb(FVector2D(X0 - Mt, Y0 - Mt), FVector2D(X0 + Cm + Mt, Y0 + Cm + Mt));
-		// (the biomes: the chunk's own and every one with a weight on the margin, read every 16 m)
-		TSet<int32> Bs; Bs.Append(Present);
-		for (double X = Tb.Min.X; X <= Tb.Max.X; X += 16.0)
-			for (double Y = Tb.Min.Y; Y <= Tb.Max.Y; Y += 16.0)
-			{
-				if (X > X0 + 16.0 && X < X0 + Cm - 16.0 && Y > Y0 + 16.0 && Y < Y0 + Cm - 16.0) continue;
-				int32 Idx[4] = { -1, -1, -1, -1 }; float Wt[4] = { 0, 0, 0, 0 }; FVector2D Site[4];
-				const int32 Nn = W.Blend(X, Y, Idx, Wt, Site);
-				for (int32 K = 0; K < Nn && K < 4; ++K) if (Wt[K] > 0.f && Idx[K] >= 0) Bs.Add(Idx[K]);
-			}
-		for (const int32 Bi : Bs)
+		// (every biome's trees: a biome with no weight at a candidate is refused there by Decide. The chunk's own biomes and the margin's
+		//  read every 16 m from the chunk's corner were another set for each chunk, and a tree one chunk counted the next missed (PR #264))
+		for (int32 Bi = 0; Bi < W.Biomes.Num(); ++Bi)
 		{
-			if (!W.Biomes.IsValidIndex(Bi)) continue;
 			for (int32 Fi = 0; Fi < W.Biomes[Bi].Foliage.Num(); ++Fi)
 			{
 				const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 				if (F.Kind != TEXT("tree") || F.Density <= 0.f || F.Crop >= 0) continue;
-				const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
-				const float Lt = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
 				TArray<FCand> Cs;
-				Gather(Bi, Fi, FBox2D(Tb.Min - FVector2D(Lt), Tb.Max + FVector2D(Lt)), false, Cs);
+				const float Lt = GatherGroup(Bi, Fi, FBox2D(Tb.Min, Tb.Max), 0.0, false, Cs);
 				D.Neigh28Cands += Cs.Num();
 				TArray<bool> Keep;
-				Thin(Cs, Lt, [&](const FCand& C) { return Tb.IsInside(FVector2D(C.X, C.Y)); }, Keep);
+				Thin(Cs, Lt, [&](const FCand& C) { return C.bMine && Tb.IsInside(FVector2D(C.X, C.Y)); }, Keep);
 				for (int32 K = 0; K < Cs.Num(); ++K)
 				{
-					if (!Keep[K] || !Tb.IsInside(FVector2D(Cs[K].X, Cs[K].Y))) continue;
+					if (!Cs[K].bMine || !Keep[K] || !Tb.IsInside(FVector2D(Cs[K].X, Cs[K].Y))) continue;
 					const int32 N = Trees.Add(FVector2D(Cs[K].X, Cs[K].Y));
 					TreeCells.FindOrAdd(FIntPoint(FMath::FloorToInt(Cs[K].X / 8.0), FMath::FloorToInt(Cs[K].Y / 8.0))).Add(N);
 				}
@@ -1041,17 +1061,17 @@ bool FRDWScatter28::Own(int32 Bi, int32 Fi, TArray<FRDWScatter28Own>& Out)
 	if (!L28 || !L28->bNeigh || !I.W.Biomes.IsValidIndex(Bi) || !I.W.Biomes[Bi].Foliage.IsValidIndex(Fi)) return false;
 	const double T0 = FPlatformTime::Seconds();
 	const FRDWildFoliage& F = I.W.Biomes[Bi].Foliage[Fi];
-	const double Sp = 100.0 / FMath::Sqrt(F.Density);
-	const int32 Ng = FMath::Max(1, FMath::FloorToInt(I.Cm / Sp));
+	double Sp; int32 Ng; RDWildCells28(I.Cm, F.Density, true, Sp, Ng);
 	Out.Reset(); Out.SetNum(Ng * Ng);
-	const float Least = FMath::Clamp(L28->L.LeastM, 0.f, 16.f);
-	const FBox2D Bx(FVector2D(I.X0 - Least, I.Y0 - Least), FVector2D(I.X0 + I.Cm + Least, I.Y0 + I.Cm + Least));
+	// (the same mesh's other entries with a least distance thin it too: where two biomes blend, both lay their flowers, and thinned each
+	//  on its own they stood 2.8 m apart under a 4 m rule (b28c). The entries are the mesh's in every biome, whatever the chunk holds.)
 	TArray<FImpl::FCand> Cs;
-	I.Gather(Bi, Fi, Bx, true, Cs);
+	const float Least = I.GatherGroup(Bi, Fi, FBox2D(FVector2D(I.X0, I.Y0), FVector2D(I.X0 + I.Cm, I.Y0 + I.Cm)), 0.0, true, Cs);
+	int32 NMine = 0; while (NMine < Cs.Num() && Cs[NMine].bMine) ++NMine;
 	TArray<bool> Keep;
-	I.D.Neigh28Thinned += I.Thin(Cs, Least, [](const FImpl::FCand& C) { return C.bOwn; }, Keep);
+	I.D.Neigh28Thinned += I.Thin(Cs, Least, [](const FImpl::FCand& C) { return C.bOwn && C.bMine; }, Keep);
 	I.D.Neigh28Cands += Cs.Num();
-	for (int32 K = 0; K < Cs.Num(); ++K)
+	for (int32 K = 0; K < NMine; ++K)
 	{
 		if (!Cs[K].bOwn) { ++I.D.Neigh28Margin; continue; }
 		if (!Keep[K] || !Out.IsValidIndex(Cs[K].Cell)) continue;
