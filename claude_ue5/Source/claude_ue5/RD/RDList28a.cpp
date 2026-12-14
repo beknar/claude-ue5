@@ -652,7 +652,7 @@ struct FRDWScatter28::FImpl
 	bool bTrees = false; TArray<FVector2D> Trees; TMap<FIntPoint, TArray<int32>> TreeCells;
 
 	struct FFlags { bool bTree = false, bRock = false, bIce = false, bGrassy = false; };
-	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; bool bMine = true; FRDWLayer28Eval E; };
+	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; bool bMine = true; float Lm = 0.f; FRDWLayer28Eval E; };
 
 	FImpl(const FRDWildWorld& InW, FRDWChunkData& InD, const TArray<FRDWSample>& InS, const TArray<FVector4>& InClears)
 		: W(InW), D(InD), S(InS), Clears(InClears) {}
@@ -896,6 +896,7 @@ struct FRDWScatter28::FImpl
 		}
 		Out.X = Xc0 + Lx; Out.Y = Yc0 + Ly; Out.Wx = Wx; Out.Wy = Wy; Out.E = E;
 		Out.Pri = FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28B1u);
+		Out.Lm = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
 		Out.bOwn = Cx == D.Coord.X && Cy == D.Coord.Y;
 		Out.Cell = Gi * Ng + Gj;
 		return true;
@@ -906,8 +907,7 @@ struct FRDWScatter28::FImpl
 	{
 		const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 		if (F.Density <= 0.f || F.Crop >= 0) return;
-		const double Sp = 100.0 / FMath::Sqrt(F.Density);
-		const int32 Ng = FMath::Max(1, FMath::FloorToInt(Cm / Sp));
+		double Sp; int32 Ng; RDWildCells28(Cm, F.Density, true, Sp, Ng);        // (made only with rd.WildLayers28 on: whole cells)
 		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
 		const FFlags Fl = FlagsOf(F);
 		// (a box ending on a chunk's edge takes none of the next chunk's cells)
@@ -931,7 +931,9 @@ struct FRDWScatter28::FImpl
 			}
 	}
 
-	/** the least distance: a candidate stays unless another within LeastM has the higher priority (ties by its cell); Keep for each */
+	/** the least distance: a candidate stays unless another within the larger of their two entries' distances (LeastM the largest, the
+	 *  cells' size) has the higher priority (ties by its cell); Keep for each. The larger of the two, so a pair is judged alike from
+	 *  either entry's chunk (PR #264's review: at each entry's own, two entries of 6 and 4 m kept a pair 5 m apart) */
 	int32 Thin(const TArray<FCand>& Cs, float LeastM, TFunctionRef<bool(const FCand&)> Ask, TArray<bool>& Keep)
 	{
 		Keep.Init(true, Cs.Num());
@@ -954,12 +956,41 @@ struct FRDWScatter28::FImpl
 						{
 							if (O == K) continue;
 							const FCand& Bc = Cs[O];
-							if (FMath::Square(Bc.X - A.X) + FMath::Square(Bc.Y - A.Y) >= L2) continue;
+							const double Lp = FMath::Max(A.Lm, Bc.Lm) > 0.f ? (double)FMath::Max(A.Lm, Bc.Lm) : (double)LeastM;
+							if (FMath::Square(Bc.X - A.X) + FMath::Square(Bc.Y - A.Y) >= FMath::Min(L2, Lp * Lp)) continue;
 							if (Bc.Pri > A.Pri || (Bc.Pri == A.Pri && (Bc.Wx > A.Wx || (Bc.Wx == A.Wx && Bc.Wy > A.Wy)))) { bBeaten = true; break; }
 						}
 			if (bBeaten) { Keep[K] = false; ++Out; }
 		}
 		return Out;
+	}
+
+	/** an entry's candidates over the box grown by the mesh's largest least distance, then (with a least distance) the same mesh's other
+	 *  entries' in every biome with one, marked not bMine; the largest least distance of them (0 none). Extra grows the box besides. */
+	float GatherGroup(int32 Bi, int32 Fi, const FBox2D& Box, double Extra, bool bTreeRule, TArray<FCand>& Cs)
+	{
+		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
+		const float Own = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
+		float Lg = Own;
+		TArray<FIntPoint> Others;
+		if (Own > 0.f && T)
+			for (int32 Bj = 0; Bj < T->By.Num(); ++Bj)
+				for (int32 Fj = 0; Fj < T->By[Bj].Num(); ++Fj)
+				{
+					if (Bj == Bi && Fj == Fi) continue;
+					const FRDWLayers28::FEntry* O = EntryOf(Bj, Fj);
+					if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Field != L28->Field || !W.Biomes.IsValidIndex(Bj) || !W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
+					Others.Add(FIntPoint(Bj, Fj)); Lg = FMath::Max(Lg, FMath::Clamp(O->L.LeastM, 0.f, 16.f));
+				}
+		const FBox2D Bx(Box.Min - FVector2D(Lg + Extra), Box.Max + FVector2D(Lg + Extra));
+		Gather(Bi, Fi, Bx, bTreeRule, Cs);
+		for (const FIntPoint& O : Others)
+		{
+			const int32 N0 = Cs.Num();
+			Gather(O.X, O.Y, Bx, bTreeRule, Cs);
+			for (int32 K = N0; K < Cs.Num(); ++K) Cs[K].bMine = false;
+		}
+		return Lg;
 	}
 
 	/** the trees as their chunks lay them, over the box less the least distances' margin (every tree of every biome there) */
@@ -968,33 +999,22 @@ struct FRDWScatter28::FImpl
 		bTrees = true;
 		const double Mt = MLeast + MTree;
 		const FBox2D Tb(FVector2D(X0 - Mt, Y0 - Mt), FVector2D(X0 + Cm + Mt, Y0 + Cm + Mt));
-		// (the biomes: the chunk's own and every one with a weight on the margin, read every 16 m)
-		TSet<int32> Bs; Bs.Append(Present);
-		for (double X = Tb.Min.X; X <= Tb.Max.X; X += 16.0)
-			for (double Y = Tb.Min.Y; Y <= Tb.Max.Y; Y += 16.0)
-			{
-				if (X > X0 + 16.0 && X < X0 + Cm - 16.0 && Y > Y0 + 16.0 && Y < Y0 + Cm - 16.0) continue;
-				int32 Idx[4] = { -1, -1, -1, -1 }; float Wt[4] = { 0, 0, 0, 0 }; FVector2D Site[4];
-				const int32 Nn = W.Blend(X, Y, Idx, Wt, Site);
-				for (int32 K = 0; K < Nn && K < 4; ++K) if (Wt[K] > 0.f && Idx[K] >= 0) Bs.Add(Idx[K]);
-			}
-		for (const int32 Bi : Bs)
+		// (every biome's trees: a biome with no weight at a candidate is refused there by Decide. The chunk's own biomes and the margin's
+		//  read every 16 m from the chunk's corner were another set for each chunk, and a tree one chunk counted the next missed (PR #264))
+		for (int32 Bi = 0; Bi < W.Biomes.Num(); ++Bi)
 		{
-			if (!W.Biomes.IsValidIndex(Bi)) continue;
 			for (int32 Fi = 0; Fi < W.Biomes[Bi].Foliage.Num(); ++Fi)
 			{
 				const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 				if (F.Kind != TEXT("tree") || F.Density <= 0.f || F.Crop >= 0) continue;
-				const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
-				const float Lt = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
 				TArray<FCand> Cs;
-				Gather(Bi, Fi, FBox2D(Tb.Min - FVector2D(Lt), Tb.Max + FVector2D(Lt)), false, Cs);
+				const float Lt = GatherGroup(Bi, Fi, FBox2D(Tb.Min, Tb.Max), 0.0, false, Cs);
 				D.Neigh28Cands += Cs.Num();
 				TArray<bool> Keep;
-				Thin(Cs, Lt, [&](const FCand& C) { return Tb.IsInside(FVector2D(C.X, C.Y)); }, Keep);
+				Thin(Cs, Lt, [&](const FCand& C) { return C.bMine && Tb.IsInside(FVector2D(C.X, C.Y)); }, Keep);
 				for (int32 K = 0; K < Cs.Num(); ++K)
 				{
-					if (!Keep[K] || !Tb.IsInside(FVector2D(Cs[K].X, Cs[K].Y))) continue;
+					if (!Cs[K].bMine || !Keep[K] || !Tb.IsInside(FVector2D(Cs[K].X, Cs[K].Y))) continue;
 					const int32 N = Trees.Add(FVector2D(Cs[K].X, Cs[K].Y));
 					TreeCells.FindOrAdd(FIntPoint(FMath::FloorToInt(Cs[K].X / 8.0), FMath::FloorToInt(Cs[K].Y / 8.0))).Add(N);
 				}
@@ -1037,27 +1057,13 @@ bool FRDWScatter28::Own(int32 Bi, int32 Fi, TArray<FRDWScatter28Own>& Out)
 	if (!L28 || !L28->bNeigh || !I.W.Biomes.IsValidIndex(Bi) || !I.W.Biomes[Bi].Foliage.IsValidIndex(Fi)) return false;
 	const double T0 = FPlatformTime::Seconds();
 	const FRDWildFoliage& F = I.W.Biomes[Bi].Foliage[Fi];
-	const double Sp = 100.0 / FMath::Sqrt(F.Density);
-	const int32 Ng = FMath::Max(1, FMath::FloorToInt(I.Cm / Sp));
+	double Sp; int32 Ng; RDWildCells28(I.Cm, F.Density, true, Sp, Ng);
 	Out.Reset(); Out.SetNum(Ng * Ng);
-	const float Least = FMath::Clamp(L28->L.LeastM, 0.f, 16.f);
-	const FBox2D Bx(FVector2D(I.X0 - Least, I.Y0 - Least), FVector2D(I.X0 + I.Cm + Least, I.Y0 + I.Cm + Least));
-	TArray<FImpl::FCand> Cs;
-	I.Gather(Bi, Fi, Bx, true, Cs);
-	const int32 NMine = Cs.Num();
 	// (the same mesh's other entries with a least distance thin it too: where two biomes blend, both lay their flowers, and thinned each
 	//  on its own they stood 2.8 m apart under a 4 m rule (b28c). The entries are the mesh's in every biome, whatever the chunk holds.)
-	if (Least > 0.f && I.T)
-		for (int32 Bj = 0; Bj < I.T->By.Num(); ++Bj)
-			for (int32 Fj = 0; Fj < I.T->By[Bj].Num(); ++Fj)
-			{
-				if (Bj == Bi && Fj == Fi) continue;
-				const FRDWLayers28::FEntry* O = I.EntryOf(Bj, Fj);
-				if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Field != L28->Field || !I.W.Biomes.IsValidIndex(Bj) || !I.W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
-				const int32 N0 = Cs.Num();
-				I.Gather(Bj, Fj, Bx, true, Cs);
-				for (int32 K = N0; K < Cs.Num(); ++K) Cs[K].bMine = false;
-			}
+	TArray<FImpl::FCand> Cs;
+	const float Least = I.GatherGroup(Bi, Fi, FBox2D(FVector2D(I.X0, I.Y0), FVector2D(I.X0 + I.Cm, I.Y0 + I.Cm)), 0.0, true, Cs);
+	int32 NMine = 0; while (NMine < Cs.Num() && Cs[NMine].bMine) ++NMine;
 	TArray<bool> Keep;
 	I.D.Neigh28Thinned += I.Thin(Cs, Least, [](const FImpl::FCand& C) { return C.bOwn && C.bMine; }, Keep);
 	I.D.Neigh28Cands += Cs.Num();

@@ -12197,13 +12197,15 @@ def step_layers28b():
               or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
       water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
       trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within the rule's distance less 0.3 m of a tree of its own
-              chunk and 95 % within it of another chunk's tree (the margin's; NOT JUDGED with under 3 there: the order test stands for it), 5 to 30 % past it plus 0.3 m (the rule 6 m, 0.15; the pine forests' fern);
+              chunk and 95 % within it of another chunk's tree (the margin's), 5 to 30 % past it plus 0.3 m (the rule 6 m, 0.15; the pine forests' fern);
       paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
               less its half width), A had 15 or more there;
       least:  no two of B nearer than 6 m (to 2 cm), the mesh's entries of every biome together, across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
       edge:   the field's weight at each instance (the world's sample) and the distance to a field (weight 0.5 or more, a 2 m grid): B keeps
               95 % of A in the band's inside (0.06 to 0.26), 5 to 30 % outside it (under 0.005 or over 0.34), and of A
               within 5 m of a field twice the share it keeps past 20 m or more;
+    whole cells: a pine forest's big pines within 10 m of each chunk's far sides 0.6 of those within 10 m of its near sides or more with
+    the switch at 1, 0.15 or fewer at 0 (the bare lanes it had);
     then the level's rules with the least test's on: the chunks round a meadow's chunk corner made coming from 400 m east and, every
     chunk dropped, from 400 m west: the same instances (every mesh) both times; and the chunks' making with every rule cleared and with
     the level's rules in the meadow (GetWildBuildStats, compute_ms): the frame's making within list 16's budget (16 ms, or 1.2 times the
@@ -12289,12 +12291,12 @@ def step_layers28b():
                 rt["kept_near_own"], rt["n_near_own"] = l28b_kept(a, b, own)
                 rt["kept_near_other"], rt["n_near_other"] = l28b_kept(a, b, other)
                 rt["kept_far"], rt["n_far"] = l28b_kept(a, b, far)
-                conds["trees_measured"] = rt["n_near_own"] >= 20 and rt["n_far"] >= 30
+                # (b28e: 262 ferns near their own chunk's trees, 0 near another's: the cells left a strip on a chunk's far sides bare; with
+                #  whole cells (RDWildCells28) they are there, and the margin's trees are judged here: the order test cannot fail, each
+                #  chunk's making being a function of the world alone (PR #264's review))
+                conds["trees_measured"] = rt["n_near_own"] >= 20 and rt["n_far"] >= 30 and rt["n_near_other"] >= 3
                 conds["trees_near_kept"] = (rt["kept_near_own"] or 0) >= 0.97
-                # (b28e: 262 ferns near their own chunk's trees, 0 near another's: each mesh fills whole cells of its spacing, so a strip
-                #  along a chunk's +X / +Y edge can be empty of either. The margin's trees are judged by the two orders' sameness then.)
-                if rt["n_near_other"] >= 3: conds["trees_other_chunk_kept"] = (rt["kept_near_other"] or 0) >= 0.95
-                else: rt["other_chunk"] = "NOT JUDGED: too few near another chunk's tree"
+                conds["trees_other_chunk_kept"] = (rt["kept_near_other"] or 0) >= 0.95
                 conds["trees_far_thinned"] = rt["kept_far"] is not None and 0.05 <= rt["kept_far"] <= 0.3
             if name == "paths":
                 bed = l28b_grid(pt, r_m + 5.0, 1.0, lambda s: s["road"] > 0.5); gb = l28b_hash(bed)
@@ -12343,6 +12345,28 @@ def step_layers28b():
                 conds["edge_in_kept"] = (rt["kept_in"] or 0) >= 0.95
                 conds["edge_out_thinned"] = rt["kept_out"] is not None and 0.05 <= rt["kept_out"] <= 0.3
                 conds["edge_by_fields"] = rt["kept_by_field"] is not None and rt["kept_off_field"] is not None and rt["kept_by_field"] >= 2.0 * rt["kept_off_field"]
+        # (whole cells: a pine forest's big pines within 10 m of each chunk's far sides (+X, +Y) against its near sides (-X, -Y), the rules
+        #  cleared, with the switch at 1 and at 0: at 0 the far sides are bare (lanes every 250 m), at 1 as many as the near sides)
+        cpp = l28b_find("pine forests", "corner")
+        if cpp:
+            l28_rules(g, {}); G["l28_pt"] = cpp; cw = {}
+            for sw in (1, 0):
+                q27_cvar("rd.WildLayers28", sw); g.wild_drop_all()
+                yield from l28_put(cpp)
+                ln = l28_lines("SM_Pine_Big_1_", cpp, 120.0)
+                c = L28B_CHUNK_CM; near = far = 0
+                for v in ln.values():
+                    for u in (v["x"] % c, v["y"] % c):
+                        if u < 1000.0: near += 1
+                        elif u > c - 1000.0: far += 1
+                cw[sw] = {"n": len(ln), "near_sides": near, "far_sides": far, "far_per_near": round(far / near, 3) if near else None}
+            q27_cvar("rd.WildLayers28", 1); g.wild_drop_all()
+            res["cells"] = cw
+            conds["cells_measured"] = cw[1]["near_sides"] >= 10 and cw[0]["near_sides"] >= 10
+            conds["cells_far_sides"] = (cw[1]["far_per_near"] or 0) >= 0.6
+            conds["cells_fault_seen_off"] = (cw[0]["far_per_near"] if cw[0]["far_per_near"] is not None else 1) <= 0.15
+        else:
+            conds["cells_place"] = False
         # (two orders: the level's rules with the least test's on, a meadow's chunk corner reached from the east and, all dropped, from the west)
         lt = tests.get("least")
         cp = l28b_find("meadows", "corner")
