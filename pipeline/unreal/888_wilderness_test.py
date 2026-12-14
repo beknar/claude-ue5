@@ -12068,6 +12068,25 @@ def l28b_find(bn, how):
             s = sample(*q)
             if s["biome"] == bn and not s["water"] and s["road"] < 0.1: return q
         return None
+    if how == "field":
+        # (a point 10 m off a field's edge: fields within 8 m of the test's instances and ground 20 m past them (b28b's corner had none))
+        for rk in range(0, 3000, 40):
+            na = max(1, int(2 * math.pi * rk / 40.0))
+            for ai in range(na):
+                a = 2 * math.pi * ai / na
+                q = (pt[0] + rk * math.cos(a), pt[1] + rk * math.sin(a))
+                s = sample(*q)
+                if s["field"] < 0.5 or s["biome"] != bn: continue
+                for k in range(8):
+                    b = 2 * math.pi * k / 8
+                    for dist in range(2, 40, 2):
+                        w = (q[0] + dist * math.cos(b), q[1] + dist * math.sin(b))
+                        if sample(*w)["field"] < 0.05:
+                            w = (q[0] + (dist + 10) * math.cos(b), q[1] + (dist + 10) * math.sin(b))
+                            sw = sample(*w)
+                            if sw["field"] < 0.05 and not sw["water"] and sw["road"] < 0.1: return w
+                            break
+        return None
     want = (lambda s: 2 <= int(s["water"]) <= 5) if how == "water" else (lambda s: s["road"] > 0.6 and s["biome"] == bn)
     for rk in range(0, 3000, 40):
         na = max(1, int(2 * math.pi * rk / 40.0))
@@ -12166,7 +12185,7 @@ def l28b_tree_meshes(g):
 
 def step_layers28b():
     """the list of 2026-12-14's PR 3 (RD/RDList28a.cpp, rd.WildLayers28, SourceArt/wilderness/layers28.json's "tests_b"): the scatter's
-    neighbourhood rules. Each test on its own, the switch 1: the chunks made with every rule cleared (A) and with the test's rule alone (B),
+    neighbourhood rules (each test's rule on its mesh in every biome: the biomes blend). Each test on its own, the switch 1: the chunks made with every rule cleared (A) and with the test's rule alone (B),
     the test's mesh read round the test's point (layers28.json's find), each rule's statistic against the ground measured apart from the
     rule's own lattices. Ok:
       every rule: B's instances are among A's (a rule only takes away, or scales);
@@ -12174,8 +12193,8 @@ def step_layers28b():
               of A's |curvature|; B keeps of A's hollows (over half the depth) 1.6 times the share it keeps of its rises (under minus half)
               or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
       water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
-      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within 5.7 m of a tree of its own
-              chunk and 95 % within 5.7 m of another chunk's tree (the margin's), 5 to 30 % past 6.3 m (the rule 6 m, 0.15);
+      trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within 2.7 m of a tree of its own
+              chunk and 95 % within 2.7 m of another chunk's tree (the margin's), 5 to 30 % past 3.3 m (the rule 3 m, 0.15; the pine forests' fern);
       paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
               less its half width), A had 15 or more there;
       least:  no two of B nearer than 4 m (to 2 cm), across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
@@ -12204,7 +12223,9 @@ def step_layers28b():
             pt = l28b_find(t["place"], t.get("find", "corner"))
             rt["at_m"] = [round(pt[0], 1), round(pt[1], 1)] if pt else None
             if not pt: conds[f"{name}_place"] = False; continue
-            G["l28_pt"] = pt; r_m = float(t.get("r_m", L28_R)); key = f"{t['place']}|{t['mesh']}"
+            # (the rule on the mesh in every biome: the biomes blend and a neighbour's entry of the same mesh is laid there too (b28b))
+            allb = ",".join(B.get_editor_property("name") for B in g.get_editor_property("wild_biomes"))
+            G["l28_pt"] = pt; r_m = float(t.get("r_m", L28_R)); key = f"{allb}|{t['mesh']}"
             l28_rules(g, {})
             yield from l28_put(pt)
             a = l28_lines(t["mesh"], pt, r_m)
