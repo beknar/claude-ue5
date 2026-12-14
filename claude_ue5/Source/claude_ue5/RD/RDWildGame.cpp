@@ -225,6 +225,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 		SetWildNear(C, FMath::Sqrt(Ex * Ex + Ey * Ey) < WildNearM);
 	}
 	TickWildLod16(FVector2D(Xm, Ym));          // (the list of 2026-11-22: each chunk's step and collision by its distance)
+	TickWildTrails28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 5: the trails' ribbons on the chunks near her)
 	TickWildDecals28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 7: the decals on the ground round her (RDList28e.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
@@ -275,6 +276,7 @@ void ARDDungeonGenerator::AskWildChunk(FIntPoint C)
 	}
 	WildTownHole(*D);
 	StampWildJob28(*D);          // (the list of 2026-12-14: rd.WildLayers28 and the rules' table, read once for the job)
+	StampWildGround28(*D);       // (PR 6: rd.Ground28, the ground's new layers)
 	WildInFlight.Add(C);
 	TSharedPtr<FRDWildWorld, ESPMode::ThreadSafe> W = Wild;
 	TSharedPtr<FRDWStream, ESPMode::ThreadSafe> St = WildStream;
@@ -760,6 +762,7 @@ bool ARDDungeonGenerator::WildPutHer(float Xm, float Ym)
 			D->Coord = C; D->ChunkM = WildChunkM; D->StepM = WildStepM; D->bSyncCollision = true; D->bPutOn = true; D->Ticket = ++WildTicket;
 			WildTownHole(*D);
 			StampWildJob28(*D);
+			StampWildGround28(*D);
 			RDWildComputeChunk(*Wild, *D);
 			BuildWildChunk(D);
 		}

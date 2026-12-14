@@ -120,6 +120,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 			const int32 Occ = Seen.FindOrAdd(Mk)++;
 			FRDWLayers28::FEntry& E = Es[Fi];
 			E.Salt = HashCombine(HashCombine(Bh, FCrc::StrCrc32(*Mk)), (uint32)Occ * 0x9E3779B9u + 0x28u);
+			E.Field = HashCombine(FCrc::StrCrc32(*Mk), 0x28F1E1Du);
 			E.L = F.Layer28;
 			E.bAny = RDL28Any(F.Layer28);
 			if (E.bAny) ++T->Rules;
@@ -142,6 +143,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 
 void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 {
+	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	if (D.Layers28 == 0) return;
 	if (!WildLayers28Snap.IsValid()) RefreshWildLayers28();
@@ -240,7 +242,7 @@ FString ARDDungeonGenerator::GetWildLayer28At(const FString& Biome, const FStrin
 			const float H = W.Height(Xm, Ym);
 			const float Gx = (W.Height(Xm + 2.0, Ym) - W.Height(Xm - 2.0, Ym)) / 4.f, Gy = (W.Height(Xm, Ym + 2.0) - W.Height(Xm, Ym - 2.0)) / 4.f;
 			const float Sl = FMath::RadiansToDegrees(FMath::Atan(FMath::Sqrt(Gx * Gx + Gy * Gy)));
-			const FRDWLayer28Eval R = RDWildLayer28Eval(E.L, E.Salt, Xm, Ym, H, Sl);
+			const FRDWLayer28Eval R = RDWildLayer28Eval(E.L, E.Field, Xm, Ym, H, Sl);
 			return FString::Printf(TEXT("1|%.4f|%.4f|%.4f|%.4f|%.4f|%.4f|%.2f|%.2f"), R.Keep, R.Noise, R.Height, R.Slope, R.Scale, R.Tint, H, Sl);
 		}
 	}
@@ -598,11 +600,7 @@ float RDWildCurve28(const FRDWildWorld& W, double X, double Y, float RadiusM)
 	return 0.25f * (W.BareHeight(X + R, Y) + W.BareHeight(X - R, Y) + W.BareHeight(X, Y + R) + W.BareHeight(X, Y - R)) - C;
 }
 
-float RDWildTrailDist28(const FRDWildWorld& W, double X, double Y, float MaxM)
-{
-	// (PR 5 lays the trails: their distance joins the roads' here; until then there are none)
-	return MaxM;
-}
+// (RDWildTrailDist28: PR 5's trails, RDList28c.cpp)
 
 float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM)
 {
@@ -646,12 +644,14 @@ struct FRDWScatter28::FImpl
 	/** the curvature's lattices, by radius (cm): BareHeight at its nodes (radius / 2 apart), the curvature at its nodes */
 	struct FCurveLat { double Step = 3.0; TMap<FIntPoint, float> H, C; };
 	TMap<int32, FCurveLat> Curves;
-	/** the roads' segments over the box, and their half widths */
+	/** the roads' segments over the box, and their half widths; PR 5's trails' (with rd.Trails28 as the job was asked) and the forest paths'
+	 *  clearings (x, y, radius) */
 	bool bSegs = false; TArray<FVector4> Segs; TArray<double> SegHalf;
+	TArray<FVector> TrailClear;
 	/** the trees round the chunk, as their own chunks lay them, in 8 m cells */
 	bool bTrees = false; TArray<FVector2D> Trees; TMap<FIntPoint, TArray<int32>> TreeCells;
 
-	struct FFlags { bool bTree = false, bRock = false, bIce = false, bGrassy = false; };
+	struct FFlags { bool bTree = false, bRock = false, bIce = false, bGrassy = false, bWoody = false; };
 	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; FRDWLayer28Eval E; };
 
 	FImpl(const FRDWildWorld& InW, FRDWChunkData& InD, const TArray<FRDWSample>& InS, const TArray<FVector4>& InClears)
@@ -747,8 +747,8 @@ struct FRDWScatter28::FImpl
 		return FMath::Lerp(FMath::Lerp(Cn(I, J), Cn(I + 1, J), Ax), FMath::Lerp(Cn(I, J + 1), Cn(I + 1, J + 1), Ax), Ay);
 	}
 
-	// ---- the roads and tracks: the distance from their beds (and PR 5's trails)
-	float PathDist(double X, double Y, float MaxM)
+	// ---- the roads and tracks: the distance from their beds (and PR 5's trails; bWoody: the forest paths' clearings too)
+	float PathDist(double X, double Y, float MaxM, bool bWoody = false)
 	{
 		if (!bSegs)
 		{
@@ -772,6 +772,8 @@ struct FRDWScatter28::FImpl
 						Segs.Add(FVector4(A.X, A.Y, B.X, B.Y));
 						SegHalf.Add(W.Roads[Ri].bTrack ? RDL28nTrackHalfM : RDL28nMajorHalfM);
 					}
+			// (PR 5: the trails' segments over the same box, each its own half width; none with rd.Trails28 0 as the job was asked)
+			if (D.Trails28 != 0) RDWildTrailSegs28(W, Sb, Segs, SegHalf, TrailClear);
 		}
 		const FVector2D P(X, Y);
 		double Best = MaxM;
@@ -782,7 +784,8 @@ struct FRDWScatter28::FImpl
 			if (X < FMath::Min(Sg.X, Sg.Z) - Rr || X > FMath::Max(Sg.X, Sg.Z) + Rr || Y < FMath::Min(Sg.Y, Sg.W) - Rr || Y > FMath::Max(Sg.Y, Sg.W) + Rr) continue;
 			Best = FMath::Min(Best, FMath::Max(0.0, RDL28nSegDist(P, FVector2D(Sg.X, Sg.Y), FVector2D(Sg.Z, Sg.W)) - SegHalf[K]));
 		}
-		return FMath::Min((float)Best, RDWildTrailDist28(W, X, Y, MaxM));
+		if (bWoody) for (const FVector& Cl : TrailClear) Best = FMath::Min(Best, FMath::Max(0.0, FVector2D::Distance(P, FVector2D(Cl.X, Cl.Y)) - Cl.Z));
+		return (float)Best;
 	}
 
 	// ---- the trees near
@@ -803,6 +806,7 @@ struct FRDWScatter28::FImpl
 		FFlags Fl;
 		Fl.bTree = F.Kind == TEXT("tree"); Fl.bRock = F.Kind == TEXT("rock"); Fl.bIce = F.Kind == TEXT("ice");
 		Fl.bGrassy = F.Kind == TEXT("grass") || F.Kind == TEXT("flower");
+		Fl.bWoody = Fl.bTree || F.Kind == TEXT("bush") || F.Kind == TEXT("log");          // (PR 5: kept out of the forest paths' clearings too)
 		return Fl;
 	}
 
@@ -849,7 +853,7 @@ struct FRDWScatter28::FImpl
 			const int32 Iw = Cx * Steps + Ia, Jw = Cy * Steps + Ja;
 			const float Ax = (float)(Lx / St - Ia), Ay = (float)(Ly / St - Ja);
 			const float Za = FMath::Lerp(FMath::Lerp(Zv(Iw, Jw), Zv(Iw + 1, Jw), Ax), FMath::Lerp(Zv(Iw, Jw + 1), Zv(Iw + 1, Jw + 1), Ax), Ay);
-			E = RDWildLayer28Eval(*R28, L28->Salt, Xc0 + Lx, Yc0 + Ly, W.FromZ(Za), Sl);
+			E = RDWildLayer28Eval(*R28, L28->Field, Xc0 + Lx, Yc0 + Ly, W.FromZ(Za), Sl);
 			Wb *= E.Keep;
 			if (Wb <= 0.f) return false;
 		}
@@ -869,7 +873,7 @@ struct FRDWScatter28::FImpl
 			if (L.bUsePaths && Fn * Wb >= Dr)
 			{
 				const float Pd = FMath::Max(0.f, L.PathDistM), Ps = FMath::Max(0.f, L.PathSoftM);
-				Fn *= RDL28nSmooth(Pd, Pd + Ps, PathDist(X, Y, FMath::Min(30.f, Pd + Ps + 1.f)));
+				Fn *= RDL28nSmooth(Pd, Pd + Ps, PathDist(X, Y, FMath::Min(30.f, Pd + Ps + 1.f), Fl.bWoody));
 			}
 			if (L.bUseWater && Fn * Wb >= Dr)
 			{

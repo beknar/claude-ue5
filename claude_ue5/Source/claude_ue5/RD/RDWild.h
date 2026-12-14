@@ -348,6 +348,9 @@ struct FRDWSample
 	float Chan = 0.f; int32 ChanKind = -1;
 	// (the list of 2026-11-20's seventh phase: a village's terrace there: 1 on its level ground, falling to 0 over its edge's band)
 	float Terrace = 0.f;
+	// (the list of 2026-12-14's PR 6: the jungles biome's share of the blend there (every region of it summed, as FarmWeight sums the
+	// farms'): the ground's wet soil and moss, RDList28d.cpp)
+	float Jungle28 = 0.f;
 };
 
 /** the list of 2026-11-20 (item 26, "cut flat ledges into the hillsides"): a village's level ground: a house's or its square's
@@ -367,9 +370,16 @@ struct FRDWGroundVertex
 	FVector2D UV0, UV1, UV2, UV3;
 	float Slope = 0.f;          // degrees from level
 };
+/** the list of 2026-12-14's PR 6 (RDList28d.cpp): the ground's three new layers at a vertex (0-1): leaf litter under the forests' and
+ *  jungles' canopy, wet soil and moss (the jungles, the banks of fresh water), tilled soil (a field's ground between its rows, a fallow
+ *  field). RDWildGroundVertex carries each as the negative side of a channel an old layer holds on its positive side: the litter UV1's U
+ *  (the rock's), the wet UV1's V (the snow's), the tilled UV2's V (the mud's); a new layer gives way to that old one where it is 0.3 or
+ *  more, so a channel crossing from one to the other passes through 0 and every weight interpolates cleanly across a triangle */
+struct FRDWGroundLayers28 { float Litter = 0.f, Wet = 0.f, Tilled = 0.f; };
 /** the sample's ground vertex at a normal: rock where it is steep, the snow sliding off the steepest; with ForestShare the colour
- *  goes toward Forest by the canopy first (the far land, which grows no crowns) */
-CLAUDE_UE5_API FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, const FLinearColor& Forest = FLinearColor::Black, float ForestShare = 0.f);
+ *  goes toward Forest by the canopy first (the far land, which grows no crowns); with Layers28 (the chunks with rd.Ground28 1) the
+ *  new layers (none given: every channel as before the list of 2026-12-14, the far land's and the landforms' too) */
+CLAUDE_UE5_API FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, const FLinearColor& Forest = FLinearColor::Black, float ForestShare = 0.f, const FRDWGroundLayers28* Layers28 = nullptr);
 
 /** the farms' layout at a point (the list of 2026-11-08b: "make the farms in the wilderness look more like medieval farms, with
  *  different sizes of farms, from the croft to the strip"): the farms are great fields (a warped Voronoi about 420 m across),
@@ -396,6 +406,9 @@ struct FRDWFarm
 	uint8 Stage = 0;
 };
 
+struct FRDWTrailSet28;          // (the list of 2026-12-14, PR 5: RDList28c.cpp)
+struct FRDWTrailCache28;
+
 /** the world's model (see the file's head) */
 class CLAUDE_UE5_API FRDWildWorld
 {
@@ -415,6 +428,7 @@ public:
 	TArray<FRDWildBiome> Biomes;     // the table (names, shapes, colours; meshes are read on the game thread only)
 	TMap<FString, int32> BiomeIndex;
 	int32 FarmsBiome = -1;           // the farms' (its fields' crops), -1 none
+	int32 JunglesBiome28 = -1;       // (the list of 2026-12-14's PR 6) the jungles' (FRDWSample::Jungle28), -1 none
 	TArray<float> CropCum;           // the farms' crops' weights as running sums (Init)
 	/** the most crops the ground's rows can tell apart: the chunk packs a field's crop in UV0's v as (crop + 0.5) / MaxCrops and
 	 *  887's ground material reads floor(v x MaxCrops) (887 and Init check the farms' table against it) */
@@ -584,6 +598,13 @@ public:
 	 *  the layers of the list of 2026-11-20's tenth phase stand clear of all of them (PR #102's review) */
 	bool ClearOfPlaces15(const FVector2D& S, double R, bool bLookouts) const;
 	struct FLookoutCache { FCriticalSection Lock; TMap<FIntPoint, FRDWildPlace> Cells; };
+	/** the list of 2026-12-14, PR 5 (RDList28c.cpp): the trails (a farmstead's footpaths to its plots' gates, the animal trails between
+	 *  cover and water, the forest paths and their clearings), no height of their own and on no map: each farmstead's made when first asked
+	 *  (its great field's cell), the others per TrailCellM28 cell, kept behind locks (never at Init: Init empties them); any thread */
+	void TrailsIn28(const FBox2D& B, TArray<TSharedPtr<const struct FRDWTrailSet28>>& Out) const;
+	static constexpr double TrailCellM28 = 4000.0;
+	TSharedPtr<struct FRDWTrailCache28> TrailCache28;
+	static TSharedPtr<struct FRDWTrailCache28> NewTrailCache28();
 	TSharedPtr<FLookoutCache> LookoutCache = MakeShared<FLookoutCache>();
 	/** the list of 2026-11-20's sixteenth phase (RDList15o.cpp): a waystone beside the major road nearest each region's cell's middle, 12 m
 	 *  off it, 1.5 km from a town and 80 m from every other place; places of kind "waystone", ids WaystoneIdBase + (cell x << 10 | cell y),
