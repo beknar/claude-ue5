@@ -11606,3 +11606,114 @@ def step_gotobiome():
 
 
 STEPS["gotobiome"] = step_gotobiome
+
+
+SDRW_FIELDS = ("tag", "mode", "holds", "why", "status", "fraction", "bound", "op_mode", "min_pct", "max_pct", "budget_ms", "saved_mode", "saved_min",
+               "saved_max", "saved_budget", "changes", "dist_m", "static_share", "tsr", "evals", "least", "wanted", "phase",
+               "drawn", "drawn_on_max", "drawn_on_least", "drawn_on_first", "drawn_on_n", "drawn_off_max", "drawn_off_least")
+SDRW_VARS = ("r.DynamicRes.OperationMode", "r.DynamicRes.MinScreenPercentage", "r.DynamicRes.MaxScreenPercentage", "r.DynamicRes.FrameTimeBudget")
+
+
+def sdrw():
+    p = str(unreal.RDSquareDynResLib.get_square_dyn_res()).split("|")
+    out = {}
+    for i, k in enumerate(SDRW_FIELDS):
+        if i >= len(p): break
+        v = p[i]
+        try: out[k] = int(v) if k in ("mode", "holds", "changes", "tsr", "evals", "wanted", "phase", "drawn_on_n") else float(v) if k not in ("tag", "why", "status") else v
+        except ValueError: out[k] = v
+    return out
+
+
+def sdrw_vars():
+    return [round(unreal.SystemLibrary.get_console_variable_float_value(n), 2) for n in SDRW_VARS]
+
+
+def sdrw_hold(sec):
+    """the rule's state over sec s of real time (at least 8 of its evaluations): whether it ever held, the engine's status each read"""
+    e0 = sdrw().get("evals", 0); t0 = time.time(); held = 0; stats = set(); s = sdrw()
+    while time.time() - t0 < sec or s.get("evals", 0) - e0 < 8:
+        yield from rwait(0.25); s = sdrw()
+        held = max(held, s.get("holds", 0), 1 if s.get("phase", 0) != 0 else 0); stats.add(s.get("status"))
+        if time.time() - t0 > sec + 30: break
+    s["held_any"] = held; s["statuses"] = sorted(str(x) for x in stats); s["evals_seen"] = s.get("evals", 0) - e0
+    return s
+
+
+def step_dynres27w():
+    """the user's of 2026-12-13 (docs/square_dynres_plan.md, RD/RDSquareDynRes.cpp): dynamic resolution near a city's square only. In the wilds
+    with rd.SquareDynRes 1 the rule never holds (8 evaluations at least, in the plains and a forest, far from every town), the engine's dynamic
+    resolution stays Disabled, its four variables are the ones found, and what is drawn is the static share (the drawn main view against
+    the share, within 1 %); rd.SquareDynRes 2 (everywhere, for measuring) turns it on there, so the rule can act in this place, and 1 lets go
+    again with the values put back; the switch is put back as found"""
+    g = G["gen"]; res = {"places": {}}; quiet(True); ok = False
+    gs = unreal.SystemLibrary
+    was_mode = gs.get_console_variable_int_value("rd.SquareDynRes")
+    was_ovr = gs.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage")
+    up0 = None
+    try:
+        yield from wait_ready(90)
+        # (the rule holds with TSR only: an upscaler saved in the settings (DLSS) is set to TSR for the step and put back after)
+        up0 = int(str(G["gen"].get_upscaler31()).split("|")[0]); res["upscaler_found"] = up0
+        if up0 != 0: G["gen"].set_upscaler31(0); yield from rwait(1.5)
+        q27_cvar("r.Editor.Viewport.OverridePIEScreenPercentage", 0)
+        q27_cvar("rd.SquareDynRes", 0); yield from rwait(1.0)
+        res["vars_found"] = sdrw_vars()
+        q27_cvar("rd.SquareDynRes", 1)
+        towns_ = towns()
+        for bn in ("plains", "pine forests"):
+            pt = find_biome_point(bn, 80)
+            rc = res["places"].setdefault(bn, {"point_km": [round(pt[0] / 1000, 1), round(pt[1] / 1000, 1)] if pt else None})
+            if not pt: continue
+            yield from q27_put(pt[0], pt[1], rc)
+            at = G["pawn"].get_actor_location()
+            rc["nearest_town_km"] = round(min(math.hypot(at.x / 100.0 - t["x"], at.y / 100.0 - t["y"]) for t in towns_.values()) / 1000.0, 2)
+            s = yield from sdrw_hold(6.0)
+            rc["state"] = s; rc["vars"] = sdrw_vars()
+            # (the rule can act here: everywhere on, then near the squares only again)
+            if bn == "plains":
+                q27_cvar("rd.SquareDynRes", 2)
+                t0 = time.time(); s2 = sdrw()
+                while time.time() - t0 < 20.0 and s2.get("phase") != 2: yield from rwait(0.25); s2 = sdrw()
+                yield from rwait(1.5); s2 = sdrw(); rc["everywhere"] = s2; rc["everywhere_vars"] = sdrw_vars()
+                q27_cvar("rd.SquareDynRes", 1)
+                t0 = time.time(); s3 = sdrw()
+                while time.time() - t0 < 20.0 and s3.get("phase") != 0: yield from rwait(0.25); s3 = sdrw()
+                yield from rwait(1.0); rc["back"] = sdrw(); rc["back_vars"] = sdrw_vars()
+                # (what is drawn once it let go: read anew from 4 frames after it)
+                s4 = yield from sdrw_hold(3.0); rc["after"] = s4
+        conds = {}
+        vf = res["vars_found"]
+        for bn, rc in res["places"].items():
+            k = bn.split(" ")[0]
+            s = rc.get("state", {})
+            conds[f"{k}_found"] = rc.get("point_km") is not None and rc.get("biome_here") == bn
+            conds[f"{k}_far_from_towns"] = rc.get("nearest_town_km", 0) >= 1.5
+            conds[f"{k}_never_held"] = s.get("held_any", 1) == 0 and s.get("evals_seen", 0) >= 8 and s.get("dist_m", 0) < 0
+            conds[f"{k}_engine_disabled"] = s.get("statuses") == ["Disabled"]
+            conds[f"{k}_vars_untouched"] = rc.get("vars") == vf
+            ss = s.get("static_share", 0) / 100.0
+            conds[f"{k}_draws_static"] = ss > 0 and s.get("drawn", -1) > 0 and abs(s.get("drawn", 0) - ss) < 0.01
+            if "everywhere" in rc:
+                e = rc["everywhere"]
+                conds["everywhere_on"] = e.get("phase") == 2 and e.get("holds") == 1 and e.get("status") == "Enabled" and rc["everywhere_vars"][0] == 2.0
+                conds["everywhere_not_over_share"] = 0 < e.get("drawn_on_max", 9) <= e.get("static_share", 0) / 100.0 + 0.005
+                b = rc.get("back", {})
+                conds["back_off"] = b.get("phase") == 0 and b.get("holds") == 0 and rc.get("back_vars") == vf
+                a = rc.get("after", {})
+                conds["back_draws_static"] = abs(a.get("drawn", 0) - a.get("static_share", 0) / 100.0) < 0.01
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"] and len(res["places"]) == 2
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.SquareDynRes", was_mode)
+        q27_cvar("r.Editor.Viewport.OverridePIEScreenPercentage", was_ovr)
+        if up0: G["gen"].set_upscaler31(up0)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("dynres27w", ok and "error" not in res, **res)
+
+
+STEPS["dynres27w"] = step_dynres27w

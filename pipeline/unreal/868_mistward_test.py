@@ -12056,6 +12056,87 @@ def step_clock27():
 STEPS.update({"quickrt27": step_quickrt27, "clock27": step_clock27})
 
 
+SDRD_FIELDS = ("tag", "mode", "holds", "why", "status", "fraction", "bound", "op_mode", "min_pct", "max_pct", "budget_ms", "saved_mode", "saved_min",
+               "saved_max", "saved_budget", "changes", "dist_m", "static_share", "tsr", "evals", "least", "wanted", "phase",
+               "drawn", "drawn_on_max", "drawn_on_least", "drawn_on_first", "drawn_on_n", "drawn_off_max", "drawn_off_least")
+SDRD_VARS = ("r.DynamicRes.OperationMode", "r.DynamicRes.MinScreenPercentage", "r.DynamicRes.MaxScreenPercentage", "r.DynamicRes.FrameTimeBudget")
+
+
+def sdrd():
+    p = str(unreal.RDSquareDynResLib.get_square_dyn_res()).split("|")
+    out = {}
+    for i, k in enumerate(SDRD_FIELDS):
+        if i >= len(p): break
+        v = p[i]
+        try: out[k] = int(v) if k in ("mode", "holds", "changes", "tsr", "evals", "wanted", "phase", "drawn_on_n") else float(v) if k not in ("tag", "why", "status") else v
+        except ValueError: out[k] = v
+    return out
+
+
+def sdrd_vars():
+    return [round(unreal.SystemLibrary.get_console_variable_float_value(n), 2) for n in SDRD_VARS]
+
+
+def step_dynres27d():
+    """the user's of 2026-12-13 (docs/square_dynres_plan.md, RD/RDSquareDynRes.cpp): dynamic resolution near a city's square only. In a dungeon
+    level (the castle; a city's dungeon with -lv <its level>) with rd.SquareDynRes 1 the rule never holds over 8 evaluations at least (no
+    square: its distance -1), the engine's dynamic resolution stays Disabled, its four variables are the ones found and what is drawn is the
+    static share (within 1 %); rd.SquareDynRes 2 turns it on here (the rule can act in this level) and 1 lets go with the values put back"""
+    res = {"level": G["w"].get_path_name().split(".")[-1]}; quiet(True)
+    gs = unreal.SystemLibrary
+    was_mode = gs.get_console_variable_int_value("rd.SquareDynRes")
+    was_ovr = gs.get_console_variable_int_value("r.Editor.Viewport.OverridePIEScreenPercentage")
+    up0 = None
+    try:
+        c = yield from restart("Warrior"); yield from rwait(0.5)
+        kill_all_near(G["pawn"].get_actor_location(), 5000)
+        # (the rule holds with TSR only: an upscaler saved in the settings (DLSS) is set to TSR for the step and put back after)
+        up0 = int(str(G["gen"].get_upscaler31()).split("|")[0]); res["upscaler_found"] = up0
+        if up0 != 0: G["gen"].set_upscaler31(0); yield from rwait(1.5)
+        cvar27("r.Editor.Viewport.OverridePIEScreenPercentage", 0)
+        cvar27("rd.SquareDynRes", 0); yield from rwait(1.0)
+        res["vars_found"] = sdrd_vars()
+        cvar27("rd.SquareDynRes", 1)
+        e0 = sdrd().get("evals", 0); t0 = time.time(); held = 0; stats = set(); s = sdrd()
+        while (time.time() - t0 < 6.0 or s.get("evals", 0) - e0 < 8) and time.time() - t0 < 40.0:
+            yield from rwait(0.25); s = sdrd()
+            held = max(held, s.get("holds", 0), 1 if s.get("phase", 0) != 0 else 0); stats.add(str(s.get("status")))
+        res["state"] = s; res["held_any"] = held; res["statuses"] = sorted(stats); res["evals_seen"] = s.get("evals", 0) - e0
+        res["vars"] = sdrd_vars()
+        cvar27("rd.SquareDynRes", 2)
+        t0 = time.time(); e = sdrd()
+        while time.time() - t0 < 20.0 and e.get("phase") != 2: yield from rwait(0.25); e = sdrd()
+        yield from rwait(1.5); res["everywhere"] = sdrd(); res["everywhere_vars"] = sdrd_vars()
+        cvar27("rd.SquareDynRes", 1)
+        t0 = time.time(); b = sdrd()
+        while time.time() - t0 < 20.0 and b.get("phase") != 0: yield from rwait(0.25); b = sdrd()
+        yield from rwait(2.0); res["back"] = sdrd(); res["back_vars"] = sdrd_vars()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cvar27("rd.SquareDynRes", was_mode)
+        cvar27("r.Editor.Viewport.OverridePIEScreenPercentage", was_ovr)
+        if up0: G["gen"].set_upscaler31(up0)
+        quiet(False)
+    s = res.get("state", {}); e = res.get("everywhere", {}); b = res.get("back", {}); vf = res.get("vars_found")
+    ss = s.get("static_share", 0) / 100.0
+    conds = {"no_error": "error" not in res,
+             "never_held": res.get("held_any", 1) == 0 and res.get("evals_seen", 0) >= 8 and s.get("dist_m", 0) < 0,
+             "engine_disabled": res.get("statuses") == ["Disabled"],
+             "vars_untouched": res.get("vars") == vf,
+             "draws_static": ss > 0 and s.get("drawn", -1) > 0 and abs(s.get("drawn", 0) - ss) < 0.01,
+             "everywhere_on": e.get("phase") == 2 and e.get("holds") == 1 and e.get("status") == "Enabled" and res.get("everywhere_vars", [0])[0] == 2.0,
+             "everywhere_not_over_share": 0 < e.get("drawn_on_max", 9) <= e.get("static_share", 0) / 100.0 + 0.005,
+             "back_off": b.get("phase") == 0 and b.get("holds") == 0 and res.get("back_vars") == vf,
+             "back_draws_static": abs(b.get("drawn", 0) - b.get("static_share", 0) / 100.0) < 0.01}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("dynres27d", not res["failed"], **res)
+
+
+STEPS.update({"dynres27d": step_dynres27d})
+
+
 # ================================================================================================ the list of 2026-12-11 (docs/improvements27.txt), PR 4: saves
 SWITCHES27 = ("rd.KeepDoors27", "rd.KeepMap27", "rd.KeepTaken27", "rd.KeepPlace27")
 def lines27(fn): return [str(l).split("|") for l in fn()]

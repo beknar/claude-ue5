@@ -9,6 +9,7 @@
 //   Applied by every level's generator and the hero menu as they begin.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
+#include "RD/RDSquareDynRes.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
@@ -93,6 +94,8 @@ void ARDDungeonGenerator::ApplyUpscaler31(int32 Mode, bool bKeep)
 	RDUps31Choice = M;
 	if (bKeep && GConfig) { GConfig->SetInt(TEXT("RandomDungeon.Options"), TEXT("Upscaler"), M, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
 	const bool bDlss = M > 0 && DlssSupported31();
+	// (the square's dynamic resolution is TSR's: let go before DLSS draws a frame at its share, or NGX asserts (RDSquareDynRes.cpp))
+	if (bDlss) RDSquareDynResStopNow(TEXT("DLSS chosen"));
 	RDUps31Set(TEXT("r.NGX.DLSS.Enable"), bDlss ? 1.f : 0.f);
 	RDUps31Set(TEXT("r.ScreenPercentage"), bDlss ? RDUps31Share[M] : 0.f);
 }
