@@ -120,6 +120,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 			const int32 Occ = Seen.FindOrAdd(Mk)++;
 			FRDWLayers28::FEntry& E = Es[Fi];
 			E.Salt = HashCombine(HashCombine(Bh, FCrc::StrCrc32(*Mk)), (uint32)Occ * 0x9E3779B9u + 0x28u);
+			E.Field = HashCombine(FCrc::StrCrc32(*Mk), 0x28F1E1Du);
 			E.L = F.Layer28;
 			E.bAny = RDL28Any(F.Layer28);
 			if (E.bAny) ++T->Rules;
@@ -239,7 +240,7 @@ FString ARDDungeonGenerator::GetWildLayer28At(const FString& Biome, const FStrin
 			const float H = W.Height(Xm, Ym);
 			const float Gx = (W.Height(Xm + 2.0, Ym) - W.Height(Xm - 2.0, Ym)) / 4.f, Gy = (W.Height(Xm, Ym + 2.0) - W.Height(Xm, Ym - 2.0)) / 4.f;
 			const float Sl = FMath::RadiansToDegrees(FMath::Atan(FMath::Sqrt(Gx * Gx + Gy * Gy)));
-			const FRDWLayer28Eval R = RDWildLayer28Eval(E.L, E.Salt, Xm, Ym, H, Sl);
+			const FRDWLayer28Eval R = RDWildLayer28Eval(E.L, E.Field, Xm, Ym, H, Sl);
 			return FString::Printf(TEXT("1|%.4f|%.4f|%.4f|%.4f|%.4f|%.4f|%.2f|%.2f"), R.Keep, R.Noise, R.Height, R.Slope, R.Scale, R.Tint, H, Sl);
 		}
 	}
@@ -848,7 +849,7 @@ struct FRDWScatter28::FImpl
 			const int32 Iw = Cx * Steps + Ia, Jw = Cy * Steps + Ja;
 			const float Ax = (float)(Lx / St - Ia), Ay = (float)(Ly / St - Ja);
 			const float Za = FMath::Lerp(FMath::Lerp(Zv(Iw, Jw), Zv(Iw + 1, Jw), Ax), FMath::Lerp(Zv(Iw, Jw + 1), Zv(Iw + 1, Jw + 1), Ax), Ay);
-			E = RDWildLayer28Eval(*R28, L28->Salt, Xc0 + Lx, Yc0 + Ly, W.FromZ(Za), Sl);
+			E = RDWildLayer28Eval(*R28, L28->Field, Xc0 + Lx, Yc0 + Ly, W.FromZ(Za), Sl);
 			Wb *= E.Keep;
 			if (Wb <= 0.f) return false;
 		}

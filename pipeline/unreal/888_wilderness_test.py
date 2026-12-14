@@ -11898,7 +11898,10 @@ def step_layers28():
                 a = A[t["mesh"]]
                 hs = [v["h"] for v in a.values() if v.get("h") is not None]; sls = [v["sl"] for v in a.values() if v.get("sl") is not None]
                 med_h = statistics.median(hs) if hs else 0.0; med_sl = statistics.median(sls) if sls else 0.0
-                rule = l28_resolve(t["rule"], med_h, med_sl); key = f"{bn}|{t['mesh']}"
+                # (the rule on the mesh in every biome: a neighbouring biome's blend lays the same mesh at the place, and with the
+                # rule on the place's biome alone a third of the instances read were another biome's, unruled: a28a)
+                allb = ",".join(B.get_editor_property("name") for B in g.get_editor_property("wild_biomes"))
+                rule = l28_resolve(t["rule"], med_h, med_sl); key = f"{allb}|{t['mesh']}"
                 resolved.setdefault(key, {}).update(rule)
                 rt["rule"] = rule; rt["rules_set"] = l28_rules(g, {key: rule})
                 yield from l28_put(pt)
