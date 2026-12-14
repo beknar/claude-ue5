@@ -12027,6 +12027,9 @@ def step_layers28():
         b0, b1 = res.get("build_0", {}), res.get("build_1", {})
         conds["build_measured"] = b0.get("streamed", 0) > 0 and b1.get("streamed", 0) > 0
         conds["build_within_budget"] = b1.get("frame_build_ms_max", 99) <= max(16.0, 1.2 * b0.get("frame_build_ms_max", 0))
+        # (PR #263's review: the frame's maximum is the places' step; the rules' own cost is the plants' step and the worker's job)
+        conds["plants_within_budget"] = b1.get("parts", {}).get("plants", 99) <= max(1.0, 1.2 * b0.get("parts", {}).get("plants", 0))
+        conds["compute_within_budget"] = b1.get("compute_ms", 999) <= 1.25 * b0.get("compute_ms", 0) + 10.0
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
