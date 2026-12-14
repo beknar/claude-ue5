@@ -12194,7 +12194,7 @@ def step_layers28b():
               or more, 70 % of the hollows or more; on the rises B's scale is 0.9 of A's or less (median), on the hollows 0.97 or more;
       water:  the world's water sampled on a 2 m grid; B keeps 97 % of A within 5.5 m of it, 5 to 35 % past 10.5 m (the rule 8 m, 0.2);
       trees:  the trees read as laid (every tree mesh, round the point and 30 m past); B keeps 97 % of A within the rule's distance less 0.3 m of a tree of its own
-              chunk and 95 % within it of another chunk's tree (the margin's), 5 to 30 % past it plus 0.3 m (the rule 6 m, 0.15; the pine forests' fern);
+              chunk and 95 % within it of another chunk's tree (the margin's; NOT JUDGED with under 3 there: the order test stands for it), 5 to 30 % past it plus 0.3 m (the rule 6 m, 0.15; the pine forests' fern);
       paths:  the roads' beds sampled on a 1 m grid (road over 0.5); none of B within 1.7 m of a bed (the rule 3 m from the bed's line
               less its half width), A had 15 or more there;
       least:  no two of B nearer than 6 m (to 2 cm), the mesh's entries of every biome together, across a chunk's edge none either where A had 3 pairs or more, B a quarter of A or more;
@@ -12286,9 +12286,12 @@ def step_layers28b():
                 rt["kept_near_own"], rt["n_near_own"] = l28b_kept(a, b, own)
                 rt["kept_near_other"], rt["n_near_other"] = l28b_kept(a, b, other)
                 rt["kept_far"], rt["n_far"] = l28b_kept(a, b, far)
-                conds["trees_measured"] = rt["n_near_own"] >= 20 and rt["n_far"] >= 30 and rt["n_near_other"] >= 3
+                conds["trees_measured"] = rt["n_near_own"] >= 20 and rt["n_far"] >= 30
                 conds["trees_near_kept"] = (rt["kept_near_own"] or 0) >= 0.97
-                conds["trees_other_chunk_kept"] = (rt["kept_near_other"] or 0) >= 0.95
+                # (b28e: 262 ferns near their own chunk's trees, 0 near another's: each mesh fills whole cells of its spacing, so a strip
+                #  along a chunk's +X / +Y edge can be empty of either. The margin's trees are judged by the two orders' sameness then.)
+                if rt["n_near_other"] >= 3: conds["trees_other_chunk_kept"] = (rt["kept_near_other"] or 0) >= 0.95
+                else: rt["other_chunk"] = "NOT JUDGED: too few near another chunk's tree"
                 conds["trees_far_thinned"] = rt["kept_far"] is not None and 0.05 <= rt["kept_far"] <= 0.3
             if name == "paths":
                 bed = l28b_grid(pt, r_m + 5.0, 1.0, lambda s: s["road"] > 0.5); gb = l28b_hash(bed)
