@@ -48,8 +48,10 @@
 #include <atomic>
 DEFINE_LOG_CATEGORY_STATIC(LogRDSquareDynRes, Log, All);
 
-static TAutoConsoleVariable<int32> CVarRDSquareDynRes(TEXT("rd.SquareDynRes"), 0,
-	TEXT("The user's of 2026-12-13: the engine's dynamic resolution, bounded by TSR's share today, on near a city's square: 0 never, 1 within rd.SquareDynResBand of a square, 2 everywhere (for measuring); TSR only; -RDSquareDynRes=<n> on the command line"));
+// (on by default since PR 3: the Shipping package's A/B at 4K, every city's square at noon, docs/square_dynres.md: the points at 30 fps or
+//  more from 0 to 12 % to 18 to 100 %, the medians 3.7 to 5.1 fps higher, the pictures' sharpness 0.85 of the static share's)
+static TAutoConsoleVariable<int32> CVarRDSquareDynRes(TEXT("rd.SquareDynRes"), 1,
+	TEXT("The user's of 2026-12-13: the engine's dynamic resolution, bounded by TSR's share today, on near a city's square: 0 never, 1 within rd.SquareDynResBand of a square (the default), 2 everywhere (for measuring); TSR only; -RDSquareDynRes=<n> on the command line"));
 static TAutoConsoleVariable<float> CVarRDSquareDynResBand(TEXT("rd.SquareDynResBand"), 12.f,
 	TEXT("rd.SquareDynRes: metres round a city's square (its rectangle in plan) within which the rule holds (12: the square map's ring)"));
 static TAutoConsoleVariable<float> CVarRDSquareDynResMargin(TEXT("rd.SquareDynResMargin"), 6.f,

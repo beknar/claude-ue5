@@ -8423,3 +8423,34 @@ the maps, the regions and their NPCs are in `docs/square_fps.md`; the raw lines 
   game read 9 fps against 26 in a fresh one); the GPU has slow spells of seconds to minutes, so the points near a threshold or under 20
   were measured in a second game (averaged within 5 fps, the faster beyond); Brokenspire is drawn anew each game and is mapped in
   `-RDPerf`'s town (seed 16016).
+
+## Dynamic resolution near the squares (4K, TSR; the user's of 2026-12-13, PR 3)
+
+`rd.SquareDynRes` 1, on by default since PR 3 of `docs/square_dynres_plan.md`: within 12 m of a city's square the engine's dynamic
+resolution draws between 35 % and the static share (50 % at 4K) under a 33.3 ms budget; elsewhere the static share as before. Measured
+in the Shipping package at 3840 x 2160 with the game's defaults at noon, every point of every square (12 m apart, four ways), the rule on
+against the rule parked (Enabled at the static share, which draws as off does) a few seconds apart at the same way. The report is
+`docs/square_dynres.md`; the lines `SourceArt/perf16/squarefps_dynres_full1.txt`, `_full2.txt` and the fixed shares' `_shots_*.txt`.
+
+| City | Points | At 30+ parked | At 30+ on | Median parked | Median on | Under 30 parked | Under 30 on | Drawn on (mean) |
+|---|---|---|---|---|---|---|---|---|
+| Ashenreach | 34 | 0 % | 56 % | 25.6 | 30.7 | 4896 sq m | 2160 sq m | 42 % |
+| Brokenspire | 36 | 8 % | 69 % | 25.8 | 30.6 | 4752 sq m | 1584 sq m | 42 % |
+| Graymourne | 35 | 0 % | 23 % | 24.2 | 29.0 | 5040 sq m | 3888 sq m | 40 % |
+| Heaven | 34 | 12 % | 100 % | 27.7 | 31.6 | 4320 sq m | 0 | 45 % |
+| Kethrys Spire | 34 | 6 % | 18 % | 24.8 | 28.5 | 4608 sq m | 4032 sq m | 41 % |
+| Vel Morrath | 35 | 3 % | 74 % | 25.9 | 30.6 | 4896 sq m | 1296 sq m | 42 % |
+
+- **The squares**: the area under 30 fps falls from 28512 to 12960 sq m (55 %); way by way the rule is faster in 727 of 831 ways (mean
+  +1.5 to +3.5 fps a city, the GPU 1.7 to 4.6 ms a frame less). Graymourne and Kethrys Spire stay mostly under 30: the rule stops at its
+  35 % floor there, and the fixed 35 % at their slowest points read 26.6 fps.
+- **How much softer**: the pictures' still crops at 0.85 of the static share's sharpness (the mean gradient of the luminance, 45 crops;
+  the same share drawn twice reads 0.97 to 1.23 of itself). Strips side by side in the report.
+- **Everywhere else**: 40 m beyond each square's band the rule reads parked, drawn at the static share (12 readings of 12). A Development
+  package's `-RDPerf` run (Brokenspire's square, street and home, the plains, pine forests and volcanoes, the castle's and fortress's
+  first halls) logged the rule on in the square only, parked from the street on, and nothing at all in the two dungeons.
+- **Every `-RDPerf` run after this one** draws the squares with the rule on unless run with `perf_mistward.ps1 -SquareDynRes 0`; the
+  earlier squares' readings (including the TSR map above) are the static share's.
+- **A switch of the most share is a slow spell**: the A/B's fixed shares change the rule's most share (50 to 42 %, 35 back to 50), and
+  4 readings in 28 after each read the GPU at 1.3 to 2.9 times the parked one; play's own switch (parked to on and back, the most share
+  always the static one) read none in 829.

@@ -10,7 +10,7 @@
 # The dynamic resolution near the squares (docs/square_dynres_plan.md): -AB measures each way in turn with rd.SquareDynRes off, on, off
 #   (-Modes "on,away": the rule on, then parked, which draws as off; "off" switches it off, and the GPU is slow for up to 30 s after), -Shares "50,42,35" adds fixed shares, -Shots keeps a picture of each way and mode from the square's middle in
 #   claude_ue5\Saved\squaredynres\<label> (ignored; square_dynres_doc.py crops them for the docs), -ABSettle 3 the settle of a mode, -OffWait 12 the seconds "off" waits after the rule let go (the switch off's slow frames; "away" and "awayoff" modes measure leaving in place),
-#   -SdrVars "ParkHow=1,UnparkReset=0" sets rd.SquareDynRes<name> variables from the command line; -DynRes 1 starts the game with the rule on (its default is off) for an ordinary map run.
+#   -SdrVars "ParkHow=1,UnparkReset=0" sets rd.SquareDynRes<name> variables from the command line; -DynRes <n> starts the game with rd.SquareDynRes <n> for an ordinary map run: without it the game's default, on (1) since the plan's PR 3; -DynRes 0 for a map comparable with docs/square_fps.md's earlier TSR maps (made with the rule off).
 # Compare readings only from games run close together: that afternoon the same points read 28.2 in the morning's games and 20 to 25 later.
 # The player's saves and settings are kept and put back, as perf_mistward.ps1 does (it shares its kept folder's way).
 # Run three cities a game at most: the six-city run of 2026-12-13 read Kethrys Spire, its fifth city four hours in, at 9 fps against 26 in a

@@ -1,0 +1,3616 @@
+sqmap|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-14 04:14|-1|0|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 0,1,0,0.0,4,TSR, the engine's own ab on,away,s50,s42,s35 settle 3.0 offwait 12.0 shots|step 6.0 ring 12.0 settle 1.0 measure 2.5 frames 60
+sqmap|wait|0|0|the wilds|town Brokenspire placed 1 loading 0 travel 0 inflight 0 building 0
+sqmap|chg|0|0|0|change|1|on|square of Brokenspire|57.3|31.4|56.6|1|31.8|0
+sqmap|square|Brokenspire|12|-9.00|-102.00|36.00|-60.00|3.00
+sqmap|count|Brokenspire|12|Brokenspire|130|56|33|1|2|11|5|12|7|3|0|130|-1|56
+sqmap|tile|Brokenspire|12|-19.50|-112.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-109.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-106.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-103.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-70.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-67.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-64.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-61.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-58.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|-19.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-19.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|-16.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|-16.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-16.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|-13.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-109.50|2|0
+sqmap|tile|Brokenspire|12|-13.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|-13.50|-58.50|2|0
+sqmap|tile|Brokenspire|12|-13.50|-55.50|2|0
+sqmap|tile|Brokenspire|12|-13.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-13.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|-10.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|-10.50|-58.50|2|0
+sqmap|tile|Brokenspire|12|-10.50|-55.50|2|0
+sqmap|tile|Brokenspire|12|-10.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-10.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|-7.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|-7.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|-7.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|-7.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|-7.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|-7.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-88.50|2|1
+sqmap|tile|Brokenspire|12|-7.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|-7.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|-7.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|-7.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-7.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|-4.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|-4.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|-4.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|-4.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|-4.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-94.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|-4.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|-4.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|-4.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-4.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|-1.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|-1.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|-1.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|-1.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|-1.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|-1.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|-1.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-85.50|2|1
+sqmap|tile|Brokenspire|12|-1.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-73.50|2|1
+sqmap|tile|Brokenspire|12|-1.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|-1.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|-1.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|-1.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|-1.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|-1.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|-1.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|1.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|1.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|1.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|1.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|1.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|1.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|1.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|1.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|1.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|1.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|1.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|1.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|1.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|4.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-97.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-88.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-64.50|2|1
+sqmap|tile|Brokenspire|12|4.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|4.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|4.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|7.50|-97.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|7.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|7.50|-82.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-79.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|7.50|-73.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-64.50|2|1
+sqmap|tile|Brokenspire|12|7.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|7.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|7.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-94.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|10.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|10.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-94.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|13.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|13.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-94.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|16.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|16.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-97.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-76.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-64.50|2|1
+sqmap|tile|Brokenspire|12|19.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|19.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|19.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-97.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-76.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-64.50|2|1
+sqmap|tile|Brokenspire|12|22.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|22.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|22.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|22.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|25.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|25.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|25.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|25.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|25.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|25.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|25.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|25.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|25.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|25.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|25.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|25.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|25.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|28.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|28.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|28.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|28.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|28.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-94.50|2|1
+sqmap|tile|Brokenspire|12|28.50|-91.50|2|1
+sqmap|tile|Brokenspire|12|28.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-85.50|2|1
+sqmap|tile|Brokenspire|12|28.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-73.50|2|1
+sqmap|tile|Brokenspire|12|28.50|-70.50|2|1
+sqmap|tile|Brokenspire|12|28.50|-67.50|2|1
+sqmap|tile|Brokenspire|12|28.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|28.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|28.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|28.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|28.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|31.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|31.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|31.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|31.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|31.50|-100.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-94.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-73.50|2|1
+sqmap|tile|Brokenspire|12|31.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|31.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|31.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|31.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|31.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|34.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|34.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|34.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|34.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|34.50|-100.50|2|1
+sqmap|tile|Brokenspire|12|34.50|-97.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-94.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-91.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-88.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-85.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-82.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-79.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-76.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-73.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-70.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-67.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-64.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-61.50|0|1
+sqmap|tile|Brokenspire|12|34.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|34.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|34.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|34.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|37.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|37.50|-52.50|1|0
+sqmap|tile|Brokenspire|12|37.50|-49.50|1|0
+sqmap|tile|Brokenspire|12|40.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|40.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|43.50|-49.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-112.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-109.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-106.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-103.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-100.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-97.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-94.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-91.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-88.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-85.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-82.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-79.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-76.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-73.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-70.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-67.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-64.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-61.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-58.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-55.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-52.50|0|0
+sqmap|tile|Brokenspire|12|46.50|-49.50|0|0
+sqmap|job|Brokenspire|12|0
+sqmap|jobskip|Brokenspire|12|no points
+sqmap|wait|1|1|the city|town Ashenreach placed 1 loading 0 travel 0 inflight 8 building 0
+sqmap|chg|0|0|0|change|2|off|under the loading cover|4392.3|1775.9|1775.9|1|70.4|5
+sqmap|chg|0|0|0|change|3|on|square of Ashenreach|47.7|30.9|55.6|1|31.4|0
+sqmap|square|Ashenreach|12|34994.00|-81.00|35039.00|-39.00|3.00
+sqmap|count|Ashenreach|12|Ashenreach|130|60|27|1|3|8|5|12|7|7|0|130|-1|60
+sqmap|tile|Ashenreach|12|34983.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-76.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-73.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-70.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-67.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-64.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-61.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|34983.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-88.50|2|0
+sqmap|tile|Ashenreach|12|34986.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-76.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-73.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-70.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-67.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-64.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-61.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|34986.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-76.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-73.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-70.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-67.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-64.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-61.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|34989.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-76.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-73.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-70.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-67.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-64.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-61.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|34992.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-79.50|2|1
+sqmap|tile|Ashenreach|12|34995.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|34995.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-46.50|0|1
+sqmap|tile|Ashenreach|12|34995.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|34995.50|-40.50|2|1
+sqmap|tile|Ashenreach|12|34995.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|34995.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-79.50|2|1
+sqmap|tile|Ashenreach|12|34998.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|34998.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-46.50|0|1
+sqmap|tile|Ashenreach|12|34998.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|34998.50|-40.50|2|1
+sqmap|tile|Ashenreach|12|34998.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|34998.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35001.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35001.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35001.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35001.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35001.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35001.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35001.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-76.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35004.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35004.50|-67.50|2|1
+sqmap|tile|Ashenreach|12|35004.50|-64.50|2|1
+sqmap|tile|Ashenreach|12|35004.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35004.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35004.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35004.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35004.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35007.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35007.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35007.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35007.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35007.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-52.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|35007.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35007.50|-37.50|2|0
+sqmap|tile|Ashenreach|12|35007.50|-34.50|2|0
+sqmap|tile|Ashenreach|12|35007.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35007.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35010.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35010.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35010.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35010.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35010.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35010.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35010.50|-64.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-61.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-58.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35010.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35010.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|35010.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35010.50|-37.50|2|0
+sqmap|tile|Ashenreach|12|35010.50|-34.50|2|0
+sqmap|tile|Ashenreach|12|35010.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35010.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-76.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-46.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35013.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-34.50|2|0
+sqmap|tile|Ashenreach|12|35013.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35013.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-76.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-46.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35016.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35016.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-76.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-46.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35019.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-34.50|2|0
+sqmap|tile|Ashenreach|12|35019.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35019.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35022.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35022.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35022.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35022.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35022.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35022.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35022.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35022.50|-61.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-58.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-55.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35022.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-40.50|2|1
+sqmap|tile|Ashenreach|12|35022.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35022.50|-34.50|2|0
+sqmap|tile|Ashenreach|12|35022.50|-31.50|2|0
+sqmap|tile|Ashenreach|12|35022.50|-28.50|2|0
+sqmap|tile|Ashenreach|12|35025.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35025.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35025.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35025.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35025.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35025.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35025.50|-64.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35025.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35025.50|-55.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35025.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-40.50|2|1
+sqmap|tile|Ashenreach|12|35025.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35025.50|-34.50|2|0
+sqmap|tile|Ashenreach|12|35025.50|-31.50|2|0
+sqmap|tile|Ashenreach|12|35025.50|-28.50|2|0
+sqmap|tile|Ashenreach|12|35028.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35028.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35028.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35028.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35028.50|-79.50|2|1
+sqmap|tile|Ashenreach|12|35028.50|-76.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35028.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35028.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-64.50|2|1
+sqmap|tile|Ashenreach|12|35028.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35028.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35028.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35028.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35028.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35028.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35028.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35031.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35031.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35031.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35031.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35031.50|-79.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-76.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-73.50|2|1
+sqmap|tile|Ashenreach|12|35031.50|-70.50|2|1
+sqmap|tile|Ashenreach|12|35031.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-64.50|2|1
+sqmap|tile|Ashenreach|12|35031.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-49.50|2|1
+sqmap|tile|Ashenreach|12|35031.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35031.50|-43.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-40.50|0|1
+sqmap|tile|Ashenreach|12|35031.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35031.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35031.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35031.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35034.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35034.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35034.50|-85.50|2|0
+sqmap|tile|Ashenreach|12|35034.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35034.50|-79.50|2|1
+sqmap|tile|Ashenreach|12|35034.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35034.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-46.50|0|1
+sqmap|tile|Ashenreach|12|35034.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|35034.50|-40.50|2|1
+sqmap|tile|Ashenreach|12|35034.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35034.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35034.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35034.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35037.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35037.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35037.50|-85.50|2|0
+sqmap|tile|Ashenreach|12|35037.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35037.50|-79.50|2|1
+sqmap|tile|Ashenreach|12|35037.50|-76.50|2|1
+sqmap|tile|Ashenreach|12|35037.50|-73.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-70.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-67.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-64.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-61.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-58.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-55.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-52.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-49.50|0|1
+sqmap|tile|Ashenreach|12|35037.50|-46.50|2|1
+sqmap|tile|Ashenreach|12|35037.50|-43.50|2|1
+sqmap|tile|Ashenreach|12|35037.50|-40.50|2|1
+sqmap|tile|Ashenreach|12|35037.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35037.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35037.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35037.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35040.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35040.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-76.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-73.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-70.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-67.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-64.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-61.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35040.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35043.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35043.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-76.50|1|0
+sqmap|tile|Ashenreach|12|35043.50|-73.50|1|0
+sqmap|tile|Ashenreach|12|35043.50|-70.50|1|0
+sqmap|tile|Ashenreach|12|35043.50|-67.50|1|0
+sqmap|tile|Ashenreach|12|35043.50|-64.50|2|0
+sqmap|tile|Ashenreach|12|35043.50|-61.50|2|0
+sqmap|tile|Ashenreach|12|35043.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35043.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-91.50|1|0
+sqmap|tile|Ashenreach|12|35046.50|-88.50|1|0
+sqmap|tile|Ashenreach|12|35046.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-76.50|1|0
+sqmap|tile|Ashenreach|12|35046.50|-73.50|1|0
+sqmap|tile|Ashenreach|12|35046.50|-70.50|1|0
+sqmap|tile|Ashenreach|12|35046.50|-67.50|1|0
+sqmap|tile|Ashenreach|12|35046.50|-64.50|2|0
+sqmap|tile|Ashenreach|12|35046.50|-61.50|2|0
+sqmap|tile|Ashenreach|12|35046.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35046.50|-28.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-91.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-88.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-85.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-82.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-79.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-76.50|1|0
+sqmap|tile|Ashenreach|12|35049.50|-73.50|1|0
+sqmap|tile|Ashenreach|12|35049.50|-70.50|1|0
+sqmap|tile|Ashenreach|12|35049.50|-67.50|1|0
+sqmap|tile|Ashenreach|12|35049.50|-64.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-61.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-58.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-55.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-52.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-49.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-46.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-43.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-40.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-37.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-34.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-31.50|0|0
+sqmap|tile|Ashenreach|12|35049.50|-28.50|0|0
+sqmap|skip|Ashenreach|12|35031.50|-91.50|no open ground within a tile
+sqmap|skip|Ashenreach|12|35037.50|-91.50|no open ground within a tile
+sqmap|skip|Ashenreach|12|35043.50|-91.50|no open ground within a tile
+sqmap|skip|Ashenreach|12|35049.50|-73.50|no open ground within a tile
+sqmap|job|Ashenreach|12|1
+sqmap|shot|Ashenreach|12|0|on|ashenreach_12_0_on.png|0.3500
+sqmap|shot|Ashenreach|12|0|away|ashenreach_12_0_away.png|0.5000
+sqmap|shot|Ashenreach|12|0|s50|ashenreach_12_0_s50.png|0.5000
+sqmap|chg|0|0|0|change|4|off|left, easing|100.0|38.4|86.5|1|51.5|2
+sqmap|chg|0|0|0|change|5|off|left, parked|67.5|39.4|51.7|1|54.2|1
+sqmap|shot|Ashenreach|12|0|s42|ashenreach_12_0_s42.png|0.4201
+sqmap|chg|0|0|0|change|6|on|everywhere|105.6|38.5|47.4|1|111.6|31
+sqmap|shot|Ashenreach|12|0|s35|ashenreach_12_0_s35.png|0.3500
+sqmap|shot|Ashenreach|12|90|on|ashenreach_12_90_on.png|0.3500
+sqmap|shot|Ashenreach|12|90|away|ashenreach_12_90_away.png|0.5000
+sqmap|shot|Ashenreach|12|90|s50|ashenreach_12_90_s50.png|0.5000
+sqmap|chg|0|0|0|change|7|off|left, easing|145.5|62.5|79.0|1|58.8|3
+sqmap|chg|0|0|0|change|8|off|left, parked|100.2|68.8|86.1|1|48.7|3
+sqmap|shot|Ashenreach|12|90|s42|ashenreach_12_90_s42.png|0.4201
+sqmap|chg|0|0|0|change|9|on|everywhere|170.9|34.5|43.2|1|61.3|2
+sqmap|shot|Ashenreach|12|90|s35|ashenreach_12_90_s35.png|0.3500
+sqmap|shot|Ashenreach|12|180|on|ashenreach_12_180_on.png|0.3500
+sqmap|shot|Ashenreach|12|180|away|ashenreach_12_180_away.png|0.5000
+sqmap|shot|Ashenreach|12|180|s50|ashenreach_12_180_s50.png|0.5000
+sqmap|chg|0|0|0|change|10|off|left, easing|106.3|37.2|64.8|1|43.1|1
+sqmap|chg|0|0|0|change|11|off|left, parked|65.7|35.7|64.8|1|45.5|1
+sqmap|shot|Ashenreach|12|180|s42|ashenreach_12_180_s42.png|0.4201
+sqmap|chg|0|0|0|change|12|on|everywhere|74.8|33.5|40.1|1|52.1|2
+sqmap|shot|Ashenreach|12|180|s35|ashenreach_12_180_s35.png|0.3500
+sqmap|shot|Ashenreach|12|270|on|ashenreach_12_270_on.png|0.3500
+sqmap|shot|Ashenreach|12|270|away|ashenreach_12_270_away.png|0.5000
+sqmap|shot|Ashenreach|12|270|s50|ashenreach_12_270_s50.png|0.5000
+sqmap|chg|0|0|0|change|13|off|left, easing|92.0|37.9|43.7|1|49.7|1
+sqmap|chg|0|0|0|change|14|off|left, parked|66.7|38.8|45.4|1|52.3|1
+sqmap|shot|Ashenreach|12|270|s42|ashenreach_12_270_s42.png|0.4201
+sqmap|chg|0|0|0|change|15|on|everywhere|88.0|38.4|44.5|1|54.9|2
+sqmap|shot|Ashenreach|12|270|s35|ashenreach_12_270_s35.png|0.3500
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|0|on|29.71|36.07|14.36|7.00|31.99|75|Enabled|0.3500|0.3500|8.5|0|0|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|0|away|24.78|43.27|14.34|6.80|38.79|63|Enabled|0.5000|0.5000|8.5|0|1|1|0
+sqmap|chg|0|0|2|change|16|off|left, easing|33.8|40.0|48.5|1|40.2|0
+sqmap|chg|0|0|2|change|17|off|left, parked|38.6|40.1|45.1|1|40.2|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|0|s50|24.70|43.78|14.26|7.15|38.89|62|Enabled|0.5000|0.5000|7.5|0|2|1|0
+sqmap|chg|0|0|3|change|18|on|everywhere|40.4|40.0|46.1|1|41.9|1
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|0|s42|27.05|39.36|14.22|7.01|35.22|68|Enabled|0.4201|0.4201|9.0|0|3|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|0|s35|29.15|37.21|13.45|6.95|32.74|73|Enabled|0.3500|0.3500|9.0|0|4|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|90|on|22.92|50.85|13.56|7.00|39.08|60|Enabled|0.3532|0.3500|8.0|0|0|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|90|away|30.83|34.97|12.16|6.62|30.80|78|Enabled|0.5000|0.5000|8.0|0|1|1|0
+sqmap|chg|0|1|2|change|19|off|left, easing|40.1|32.1|38.1|1|32.5|0
+sqmap|chg|0|1|2|change|20|off|left, parked|30.9|32.4|39.7|1|32.5|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|90|s50|30.58|35.11|12.16|6.60|31.10|77|Enabled|0.5000|0.5000|8.5|0|2|1|0
+sqmap|chg|0|1|3|change|21|on|everywhere|32.5|32.5|39.2|1|40.7|2
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|90|s42|34.66|31.36|12.34|7.19|27.00|87|Enabled|0.4201|0.4201|9.0|0|3|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|90|s35|38.98|28.50|12.26|6.85|23.99|98|Enabled|0.3500|0.3500|9.5|0|4|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|180|on|31.79|34.54|13.40|7.58|29.20|80|Enabled|0.4268|0.4268|8.0|0|0|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|180|away|29.83|37.58|14.31|8.07|31.88|75|Enabled|0.5000|0.5000|10.0|0|1|1|0
+sqmap|chg|0|2|2|change|22|off|left, easing|31.6|33.5|50.1|1|33.5|0
+sqmap|chg|0|2|2|change|23|off|left, parked|33.7|33.4|50.8|1|33.6|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|180|s50|30.01|37.22|13.95|7.66|31.68|76|Enabled|0.5000|0.5000|8.5|0|2|1|0
+sqmap|chg|0|2|3|change|24|on|everywhere|33.4|33.5|53.8|1|34.0|1
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|180|s42|33.24|32.71|13.63|7.78|28.27|84|Enabled|0.4201|0.4201|8.0|0|3|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|180|s35|33.85|33.22|14.49|8.45|27.88|85|Enabled|0.3500|0.3500|8.0|0|4|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|270|on|31.05|35.57|17.64|9.39|30.16|78|Enabled|0.3500|0.3500|6.0|0|0|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|270|away|25.35|43.28|18.62|9.01|37.63|64|Enabled|0.5000|0.5000|7.0|0|1|1|0
+sqmap|chg|0|3|2|change|25|off|left, easing|32.1|39.2|49.7|1|39.4|1
+sqmap|chg|0|3|2|change|26|off|left, parked|37.5|39.3|49.7|1|39.6|1
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|270|s50|24.96|43.59|17.12|8.30|38.30|63|Enabled|0.5000|0.5000|7.0|0|2|1|0
+sqmap|chg|0|3|3|change|27|on|everywhere|39.8|39.5|51.6|1|49.1|3
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|270|s42|19.08|62.19|20.27|8.94|50.44|60|Enabled|0.4201|0.4201|7.0|0|3|1|0
+sqmap|ab|Ashenreach|12|0|34992.50|-46.50|270|s35|30.28|36.00|17.18|8.75|31.27|76|Enabled|0.3500|0.3500|8.0|0|4|1|0
+sqmap|near|Ashenreach|12|0|8|5|0|0|0|0|1|1|0|1|0|0|10.0|314.2|2.55
+sqmap|npc|Ashenreach|12|0|35014.30|-89.49|4
+sqmap|npc|Ashenreach|12|0|35015.29|-67.50|4
+sqmap|npc|Ashenreach|12|0|35014.30|-89.88|4
+sqmap|npc|Ashenreach|12|0|35020.85|-70.89|0
+sqmap|npc|Ashenreach|12|0|35000.06|-67.19|0
+sqmap|npc|Ashenreach|12|0|35014.41|-52.53|3
+sqmap|npc|Ashenreach|12|0|34966.11|-60.70|4
+sqmap|npc|Ashenreach|12|0|35035.36|-65.70|0
+sqmap|npc|Ashenreach|12|0|35014.30|-91.31|4
+sqmap|npc|Ashenreach|12|0|35013.89|-53.11|4
+sqmap|npc|Ashenreach|12|0|35018.70|-137.69|4
+sqmap|npc|Ashenreach|12|0|34983.70|-56.30|4
+sqmap|npc|Ashenreach|12|0|35018.70|-105.09|4
+sqmap|npc|Ashenreach|12|0|34998.39|-45.97|0
+sqmap|npc|Ashenreach|12|0|35019.59|-71.53|0
+sqmap|npc|Ashenreach|12|0|35010.26|-67.29|0
+sqmap|npc|Ashenreach|12|0|35013.49|-57.20|0
+sqmap|npc|Ashenreach|12|0|35090.98|-58.50|4
+sqmap|npc|Ashenreach|12|0|35018.70|-106.52|4
+sqmap|npc|Ashenreach|12|0|35020.85|-71.04|0
+sqmap|npc|Ashenreach|12|0|34954.28|-57.40|4
+sqmap|npc|Ashenreach|12|0|35001.65|-64.25|0
+sqmap|npc|Ashenreach|12|0|35020.85|-70.07|0
+sqmap|npc|Ashenreach|12|0|35018.70|-90.25|4
+sqmap|npc|Ashenreach|12|0|35007.96|-65.68|0
+sqmap|npc|Ashenreach|12|0|35008.85|-55.50|4
+sqmap|npc|Ashenreach|12|0|35020.62|-70.92|0
+sqmap|npc|Ashenreach|12|0|34999.57|-68.29|0
+sqmap|npc|Ashenreach|12|0|35034.70|-67.50|0
+sqmap|npc|Ashenreach|12|0|35014.45|-52.52|3
+sqmap|npc|Ashenreach|12|0|35020.85|-69.82|0
+sqmap|npc|Ashenreach|12|0|34998.29|-46.74|0
+sqmap|npc|Ashenreach|12|0|35034.87|-66.54|0
+sqmap|npc|Ashenreach|12|0|35012.42|-62.67|0
+sqmap|npc|Ashenreach|12|0|35007.71|-64.74|0
+sqmap|npc|Ashenreach|12|0|35032.22|-39.78|0
+sqmap|npc|Ashenreach|12|0|35018.60|-60.41|0
+sqmap|npc|Ashenreach|12|0|35034.87|-68.46|0
+sqmap|npc|Ashenreach|12|0|34996.68|-49.04|0
+sqmap|npc|Ashenreach|12|0|35005.12|-57.78|0
+sqmap|npc|Ashenreach|12|0|35012.22|-79.58|0
+sqmap|npc|Ashenreach|12|0|35008.52|-66.48|0
+sqmap|npc|Ashenreach|12|0|35034.26|-67.50|0
+sqmap|npc|Ashenreach|12|0|35032.42|-60.46|0
+sqmap|npc|Ashenreach|12|0|35004.59|-60.57|0
+sqmap|npc|Ashenreach|12|0|34997.48|-48.48|0
+sqmap|npc|Ashenreach|12|0|35001.96|-53.68|0
+sqmap|npc|Ashenreach|12|0|35020.85|-70.24|0
+sqmap|npc|Ashenreach|12|0|34940.02|-57.40|4
+sqmap|npc|Ashenreach|12|0|35034.10|-67.48|0
+sqmap|npc|Ashenreach|12|0|35020.85|-49.71|0
+sqmap|npc|Ashenreach|12|0|35012.97|-54.04|0
+sqmap|npc|Ashenreach|12|0|35011.22|-67.20|0
+sqmap|npc|Ashenreach|12|0|35003.32|-55.04|0
+sqmap|npc|Ashenreach|12|0|34977.24|-57.40|4
+sqmap|npc|Ashenreach|12|0|35013.85|-55.85|4
+sqmap|npc|Ashenreach|12|0|35005.22|-55.20|0
+sqmap|npc|Ashenreach|12|0|35019.11|-62.85|4
+sqmap|npc|Ashenreach|12|0|35086.62|-59.60|4
+sqmap|npc|Ashenreach|12|0|34995.74|-49.29|0
+sqmap|npc|Ashenreach|12|0|35036.71|-61.59|0
+sqmap|npc|Ashenreach|12|0|35001.71|-52.74|0
+sqmap|npc|Ashenreach|12|0|35021.97|-66.17|0
+sqmap|npc|Ashenreach|12|0|35093.27|-56.30|4
+sqmap|npc|Ashenreach|12|0|35018.56|-61.71|4
+sqmap|npc|Ashenreach|12|0|35018.70|-98.85|4
+sqmap|npc|Ashenreach|12|0|35014.30|-134.60|4
+sqmap|npc|Ashenreach|12|0|35004.43|-61.47|4
+sqmap|npc|Ashenreach|12|0|35014.30|-91.30|4
+sqmap|npc|Ashenreach|12|0|35034.50|-63.57|0
+sqmap|npc|Ashenreach|12|0|35056.75|-57.40|4
+sqmap|npc|Ashenreach|12|0|35007.77|-59.34|0
+sqmap|npc|Ashenreach|12|0|35018.66|-76.97|0
+sqmap|npc|Ashenreach|12|0|35019.03|-62.14|0
+sqmap|npc|Ashenreach|12|0|35019.64|-65.86|0
+sqmap|npc|Ashenreach|12|0|35004.26|-55.29|0
+sqmap|npc|Ashenreach|12|0|35015.15|-51.11|1
+sqmap|npc|Ashenreach|12|0|35018.52|-52.39|1
+sqmap|npc|Ashenreach|12|0|35014.30|-102.52|4
+sqmap|npc|Ashenreach|12|0|35018.57|-52.42|1
+sqmap|npc|Ashenreach|12|0|35018.53|-52.90|1
+sqmap|npc|Ashenreach|12|0|35018.59|-52.36|1
+sqmap|npc|Ashenreach|12|0|35014.41|-56.11|1
+sqmap|npc|Ashenreach|12|0|35018.52|-54.85|1
+sqmap|npc|Ashenreach|12|0|35014.46|-52.50|1
+sqmap|npc|Ashenreach|12|0|35000.30|-57.90|1
+sqmap|npc|Ashenreach|12|0|35018.56|-52.50|1
+sqmap|npc|Ashenreach|12|0|35018.54|-59.54|1
+sqmap|npc|Ashenreach|12|0|35014.53|-58.31|2
+sqmap|npc|Ashenreach|12|0|35019.57|-61.46|1
+sqmap|npc|Ashenreach|12|0|35018.57|-58.45|1
+sqmap|npc|Ashenreach|12|0|35019.15|-52.59|4
+sqmap|npc|Ashenreach|12|0|35014.44|-58.31|1
+sqmap|npc|Ashenreach|12|0|35019.11|-66.60|1
+sqmap|npc|Ashenreach|12|0|35018.57|-57.27|1
+sqmap|npc|Ashenreach|12|0|35035.36|-69.30|0
+sqmap|npc|Ashenreach|12|0|35004.39|-60.17|0
+sqmap|npc|Ashenreach|12|0|35014.47|-52.52|1
+sqmap|npc|Ashenreach|12|0|35011.62|-78.98|1
+sqmap|npc|Ashenreach|12|0|35014.43|-61.53|2
+sqmap|npc|Ashenreach|12|0|35005.00|-75.40|1
+sqmap|npc|Ashenreach|12|0|35018.70|-135.10|4
+sqmap|npc|Ashenreach|12|0|34958.87|-60.70|4
+sqmap|npc|Ashenreach|12|0|35008.80|-78.20|1
+sqmap|npc|Ashenreach|12|0|35019.72|-68.55|1
+sqmap|npc|Ashenreach|12|0|35020.85|-75.26|0
+sqmap|npc|Ashenreach|12|0|35018.51|-55.50|1
+sqmap|npc|Ashenreach|12|0|35018.81|-71.81|0
+sqmap|npc|Ashenreach|12|0|35018.70|-103.35|4
+sqmap|npc|Ashenreach|12|0|35002.52|-54.48|0
+sqmap|npc|Ashenreach|12|0|35018.77|-54.04|4
+sqmap|npc|Ashenreach|12|0|35008.00|-78.20|1
+sqmap|npc|Ashenreach|12|0|35012.05|-71.45|1
+sqmap|npc|Ashenreach|12|0|35036.10|-69.92|0
+sqmap|npc|Ashenreach|12|0|35018.53|-53.58|2
+sqmap|npc|Ashenreach|12|0|35019.82|-73.17|1
+sqmap|npc|Ashenreach|12|0|35019.95|-71.43|0
+sqmap|npc|Ashenreach|12|0|35028.50|-40.50|0
+sqmap|npc|Ashenreach|12|0|35011.58|-52.57|1
+sqmap|npc|Ashenreach|12|0|35014.30|-112.85|4
+sqmap|npc|Ashenreach|12|0|35023.21|-67.50|0
+sqmap|npc|Ashenreach|12|0|35009.24|-40.50|0
+sqmap|npc|Ashenreach|12|0|35008.69|-40.50|1
+sqmap|npc|Ashenreach|12|0|34995.50|-46.50|5
+sqmap|npc|Ashenreach|12|0|35037.50|-67.50|5
+sqmap|npc|Ashenreach|12|0|35004.50|-52.50|5
+sqmap|npc|Ashenreach|12|0|35001.23|-76.80|5
+sqmap|npc|Ashenreach|12|0|35046.95|-34.50|8
+sqmap|npc|Ashenreach|12|0|35019.60|-76.78|8
+sqmap|npc|Ashenreach|12|0|35019.50|-25.80|8
+sqmap|npc|Ashenreach|12|0|35013.50|-25.80|8
+sqmap|npc|Ashenreach|12|0|35012.70|-32.30|8
+sqmap|npc|Ashenreach|12|0|35022.80|-37.40|8
+sqmap|npc|Ashenreach|12|0|35018.60|-37.40|8
+sqmap|npc|Ashenreach|12|0|35014.40|-37.40|8
+sqmap|npc|Ashenreach|12|0|35007.50|-40.50|8
+sqmap|npc|Ashenreach|12|0|35030.00|-38.60|8
+sqmap|npc|Ashenreach|12|0|34999.52|-43.02|8
+sqmap|npc|Ashenreach|12|0|35035.36|-42.70|8
+sqmap|npc|Ashenreach|12|0|35005.30|-70.60|8
+sqmap|npc|Ashenreach|12|0|35027.70|-74.40|8
+sqmap|npc|Ashenreach|12|0|35094.51|-69.74|8
+sqmap|npc|Ashenreach|12|0|35055.40|-79.50|8
+sqmap|npc|Ashenreach|12|0|35022.42|-100.86|8
+sqmap|npc|Ashenreach|12|0|35025.30|-43.10|8
+sqmap|npc|Ashenreach|12|0|35022.50|-99.59|8
+sqmap|npc|Ashenreach|12|0|35013.47|-121.15|8
+sqmap|npc|Ashenreach|12|0|35025.00|-75.00|6
+sqmap|npc|Ashenreach|12|0|35012.00|-75.00|6
+sqmap|npc|Ashenreach|12|0|35021.00|-45.00|6
+sqmap|npc|Ashenreach|12|0|35008.00|-45.00|6
+sqmap|npc|Ashenreach|12|0|35025.00|-70.50|6
+sqmap|npc|Ashenreach|12|0|35008.00|-70.50|6
+sqmap|npc|Ashenreach|12|0|35025.00|-49.50|6
+sqmap|npc|Ashenreach|12|0|35008.00|-49.50|6
+sqmap|npc|Ashenreach|12|0|35032.00|-72.50|6
+sqmap|npc|Ashenreach|12|0|35001.00|-72.50|6
+sqmap|npc|Ashenreach|12|0|35032.00|-47.50|6
+sqmap|npc|Ashenreach|12|0|35001.00|-47.50|6
+sqmap|npc|Ashenreach|12|0|35008.30|-52.92|7
+sqmap|npc|Ashenreach|12|0|35008.30|-52.08|7
+sqmap|npc|Ashenreach|12|0|35011.68|-60.43|7
+sqmap|npc|Ashenreach|12|0|35006.09|-64.05|7
+sqmap|npc|Ashenreach|12|0|35087.26|-25.50|7
+sqmap|npc|Ashenreach|12|0|35014.56|-25.25|7
+sqmap|npc|Ashenreach|12|0|35013.56|-73.10|7
+sqmap|npc|Ashenreach|12|0|35015.86|-52.30|7
+sqmap|npc|Ashenreach|12|0|35030.93|-63.93|7
+sqmap|npc|Ashenreach|12|0|35026.12|-63.74|7
+sqmap|npc|Ashenreach|12|0|35010.50|-136.50|7
+sqmap|dynout|Ashenreach|12|35091.50|-64.50|Enabled|0.5000|0|1
+sqmap|jobdone|Ashenreach|12|245
+sqmap|chg|0|0|0|change|28|off|left, easing|34.0|53.5|175.3|1|50.2|2
+sqmap|wait|2|1|the city|town Graymourne placed 1 loading 0 travel 0 inflight 8 building 0
+sqmap|chg|0|0|0|change|29|off|left, parked|50.6|50.6|61.6|1|2693.4|2
+sqmap|chg|0|0|0|change|30|off|under the loading cover|4618.0|272.7|1649.0|1|76.9|24
+sqmap|chg|0|0|0|change|31|on|square of Graymourne|72.9|45.7|302.5|1|31.3|5
+sqmap|square|Graymourne|12|98993.00|-24.00|99035.00|21.00|3.00
+sqmap|count|Graymourne|12|Graymourne|124|60|27|1|3|8|4|12|8|1|0|130|-1|60
+sqmap|tile|Graymourne|12|98982.50|-34.50|0|0
+sqmap|tile|Graymourne|12|98982.50|-31.50|0|0
+sqmap|tile|Graymourne|12|98982.50|-28.50|0|0
+sqmap|tile|Graymourne|12|98982.50|-25.50|1|0
+sqmap|tile|Graymourne|12|98982.50|-22.50|1|0
+sqmap|tile|Graymourne|12|98982.50|-19.50|1|0
+sqmap|tile|Graymourne|12|98982.50|-16.50|1|0
+sqmap|tile|Graymourne|12|98982.50|-13.50|1|0
+sqmap|tile|Graymourne|12|98982.50|-10.50|0|0
+sqmap|tile|Graymourne|12|98982.50|-7.50|0|0
+sqmap|tile|Graymourne|12|98982.50|-4.50|0|0
+sqmap|tile|Graymourne|12|98982.50|-1.50|0|0
+sqmap|tile|Graymourne|12|98982.50|1.50|0|0
+sqmap|tile|Graymourne|12|98982.50|4.50|0|0
+sqmap|tile|Graymourne|12|98982.50|7.50|0|0
+sqmap|tile|Graymourne|12|98982.50|10.50|0|0
+sqmap|tile|Graymourne|12|98982.50|13.50|0|0
+sqmap|tile|Graymourne|12|98982.50|16.50|0|0
+sqmap|tile|Graymourne|12|98982.50|19.50|0|0
+sqmap|tile|Graymourne|12|98982.50|22.50|0|0
+sqmap|tile|Graymourne|12|98982.50|25.50|0|0
+sqmap|tile|Graymourne|12|98982.50|28.50|0|0
+sqmap|tile|Graymourne|12|98982.50|31.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-34.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-31.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-28.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-25.50|1|0
+sqmap|tile|Graymourne|12|98985.50|-22.50|1|0
+sqmap|tile|Graymourne|12|98985.50|-19.50|1|0
+sqmap|tile|Graymourne|12|98985.50|-16.50|1|0
+sqmap|tile|Graymourne|12|98985.50|-13.50|1|0
+sqmap|tile|Graymourne|12|98985.50|-10.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-7.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-4.50|0|0
+sqmap|tile|Graymourne|12|98985.50|-1.50|0|0
+sqmap|tile|Graymourne|12|98985.50|1.50|0|0
+sqmap|tile|Graymourne|12|98985.50|4.50|0|0
+sqmap|tile|Graymourne|12|98985.50|7.50|0|0
+sqmap|tile|Graymourne|12|98985.50|10.50|0|0
+sqmap|tile|Graymourne|12|98985.50|13.50|0|0
+sqmap|tile|Graymourne|12|98985.50|16.50|0|0
+sqmap|tile|Graymourne|12|98985.50|19.50|0|0
+sqmap|tile|Graymourne|12|98985.50|22.50|0|0
+sqmap|tile|Graymourne|12|98985.50|25.50|0|0
+sqmap|tile|Graymourne|12|98985.50|28.50|0|0
+sqmap|tile|Graymourne|12|98985.50|31.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-34.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-31.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-28.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-25.50|1|0
+sqmap|tile|Graymourne|12|98988.50|-22.50|1|0
+sqmap|tile|Graymourne|12|98988.50|-19.50|1|0
+sqmap|tile|Graymourne|12|98988.50|-16.50|1|0
+sqmap|tile|Graymourne|12|98988.50|-13.50|1|0
+sqmap|tile|Graymourne|12|98988.50|-10.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-7.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-4.50|0|0
+sqmap|tile|Graymourne|12|98988.50|-1.50|0|0
+sqmap|tile|Graymourne|12|98988.50|1.50|0|0
+sqmap|tile|Graymourne|12|98988.50|4.50|0|0
+sqmap|tile|Graymourne|12|98988.50|7.50|0|0
+sqmap|tile|Graymourne|12|98988.50|10.50|0|0
+sqmap|tile|Graymourne|12|98988.50|13.50|0|0
+sqmap|tile|Graymourne|12|98988.50|16.50|0|0
+sqmap|tile|Graymourne|12|98988.50|19.50|0|0
+sqmap|tile|Graymourne|12|98988.50|22.50|0|0
+sqmap|tile|Graymourne|12|98988.50|25.50|1|0
+sqmap|tile|Graymourne|12|98988.50|28.50|1|0
+sqmap|tile|Graymourne|12|98988.50|31.50|1|0
+sqmap|tile|Graymourne|12|98991.50|-34.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-31.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-28.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-25.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-22.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-19.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-16.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-13.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-10.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-7.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-4.50|0|0
+sqmap|tile|Graymourne|12|98991.50|-1.50|0|0
+sqmap|tile|Graymourne|12|98991.50|1.50|0|0
+sqmap|tile|Graymourne|12|98991.50|4.50|0|0
+sqmap|tile|Graymourne|12|98991.50|7.50|0|0
+sqmap|tile|Graymourne|12|98991.50|10.50|0|0
+sqmap|tile|Graymourne|12|98991.50|13.50|0|0
+sqmap|tile|Graymourne|12|98991.50|16.50|0|0
+sqmap|tile|Graymourne|12|98991.50|19.50|0|0
+sqmap|tile|Graymourne|12|98991.50|22.50|0|0
+sqmap|tile|Graymourne|12|98991.50|25.50|1|0
+sqmap|tile|Graymourne|12|98991.50|28.50|1|0
+sqmap|tile|Graymourne|12|98991.50|31.50|1|0
+sqmap|tile|Graymourne|12|98994.50|-34.50|0|0
+sqmap|tile|Graymourne|12|98994.50|-31.50|0|0
+sqmap|tile|Graymourne|12|98994.50|-28.50|0|0
+sqmap|tile|Graymourne|12|98994.50|-25.50|0|0
+sqmap|tile|Graymourne|12|98994.50|-22.50|0|1
+sqmap|tile|Graymourne|12|98994.50|-19.50|0|1
+sqmap|tile|Graymourne|12|98994.50|-16.50|0|1
+sqmap|tile|Graymourne|12|98994.50|-13.50|2|1
+sqmap|tile|Graymourne|12|98994.50|-10.50|0|1
+sqmap|tile|Graymourne|12|98994.50|-7.50|0|1
+sqmap|tile|Graymourne|12|98994.50|-4.50|0|1
+sqmap|tile|Graymourne|12|98994.50|-1.50|0|1
+sqmap|tile|Graymourne|12|98994.50|1.50|0|1
+sqmap|tile|Graymourne|12|98994.50|4.50|0|1
+sqmap|tile|Graymourne|12|98994.50|7.50|0|1
+sqmap|tile|Graymourne|12|98994.50|10.50|2|1
+sqmap|tile|Graymourne|12|98994.50|13.50|0|1
+sqmap|tile|Graymourne|12|98994.50|16.50|0|1
+sqmap|tile|Graymourne|12|98994.50|19.50|0|1
+sqmap|tile|Graymourne|12|98994.50|22.50|0|0
+sqmap|tile|Graymourne|12|98994.50|25.50|1|0
+sqmap|tile|Graymourne|12|98994.50|28.50|1|0
+sqmap|tile|Graymourne|12|98994.50|31.50|1|0
+sqmap|tile|Graymourne|12|98997.50|-34.50|2|0
+sqmap|tile|Graymourne|12|98997.50|-31.50|2|0
+sqmap|tile|Graymourne|12|98997.50|-28.50|0|0
+sqmap|tile|Graymourne|12|98997.50|-25.50|0|0
+sqmap|tile|Graymourne|12|98997.50|-22.50|0|1
+sqmap|tile|Graymourne|12|98997.50|-19.50|0|1
+sqmap|tile|Graymourne|12|98997.50|-16.50|0|1
+sqmap|tile|Graymourne|12|98997.50|-13.50|0|1
+sqmap|tile|Graymourne|12|98997.50|-10.50|2|1
+sqmap|tile|Graymourne|12|98997.50|-7.50|2|1
+sqmap|tile|Graymourne|12|98997.50|-4.50|0|1
+sqmap|tile|Graymourne|12|98997.50|-1.50|0|1
+sqmap|tile|Graymourne|12|98997.50|1.50|0|1
+sqmap|tile|Graymourne|12|98997.50|4.50|2|1
+sqmap|tile|Graymourne|12|98997.50|7.50|2|1
+sqmap|tile|Graymourne|12|98997.50|10.50|0|1
+sqmap|tile|Graymourne|12|98997.50|13.50|0|1
+sqmap|tile|Graymourne|12|98997.50|16.50|0|1
+sqmap|tile|Graymourne|12|98997.50|19.50|0|1
+sqmap|tile|Graymourne|12|98997.50|22.50|0|0
+sqmap|tile|Graymourne|12|98997.50|25.50|1|0
+sqmap|tile|Graymourne|12|98997.50|28.50|1|0
+sqmap|tile|Graymourne|12|98997.50|31.50|1|0
+sqmap|tile|Graymourne|12|99000.50|-34.50|2|0
+sqmap|tile|Graymourne|12|99000.50|-31.50|2|0
+sqmap|tile|Graymourne|12|99000.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99000.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99000.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99000.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99000.50|-16.50|2|1
+sqmap|tile|Graymourne|12|99000.50|-13.50|2|1
+sqmap|tile|Graymourne|12|99000.50|-10.50|2|1
+sqmap|tile|Graymourne|12|99000.50|-7.50|2|1
+sqmap|tile|Graymourne|12|99000.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99000.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99000.50|1.50|0|1
+sqmap|tile|Graymourne|12|99000.50|4.50|2|1
+sqmap|tile|Graymourne|12|99000.50|7.50|2|1
+sqmap|tile|Graymourne|12|99000.50|10.50|2|1
+sqmap|tile|Graymourne|12|99000.50|13.50|2|1
+sqmap|tile|Graymourne|12|99000.50|16.50|0|1
+sqmap|tile|Graymourne|12|99000.50|19.50|0|1
+sqmap|tile|Graymourne|12|99000.50|22.50|0|0
+sqmap|tile|Graymourne|12|99000.50|25.50|1|0
+sqmap|tile|Graymourne|12|99000.50|28.50|1|0
+sqmap|tile|Graymourne|12|99000.50|31.50|1|0
+sqmap|tile|Graymourne|12|99003.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99003.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99003.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99003.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99003.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99003.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99003.50|-16.50|2|1
+sqmap|tile|Graymourne|12|99003.50|-13.50|2|1
+sqmap|tile|Graymourne|12|99003.50|-10.50|2|1
+sqmap|tile|Graymourne|12|99003.50|-7.50|2|1
+sqmap|tile|Graymourne|12|99003.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99003.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99003.50|1.50|0|1
+sqmap|tile|Graymourne|12|99003.50|4.50|2|1
+sqmap|tile|Graymourne|12|99003.50|7.50|2|1
+sqmap|tile|Graymourne|12|99003.50|10.50|2|1
+sqmap|tile|Graymourne|12|99003.50|13.50|2|1
+sqmap|tile|Graymourne|12|99003.50|16.50|0|1
+sqmap|tile|Graymourne|12|99003.50|19.50|0|1
+sqmap|tile|Graymourne|12|99003.50|22.50|0|0
+sqmap|tile|Graymourne|12|99003.50|25.50|0|0
+sqmap|tile|Graymourne|12|99003.50|28.50|0|0
+sqmap|tile|Graymourne|12|99003.50|31.50|0|0
+sqmap|tile|Graymourne|12|99006.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99006.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99006.50|-28.50|2|0
+sqmap|tile|Graymourne|12|99006.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99006.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-10.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-7.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99006.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99006.50|1.50|0|1
+sqmap|tile|Graymourne|12|99006.50|4.50|2|1
+sqmap|tile|Graymourne|12|99006.50|7.50|2|1
+sqmap|tile|Graymourne|12|99006.50|10.50|2|1
+sqmap|tile|Graymourne|12|99006.50|13.50|2|1
+sqmap|tile|Graymourne|12|99006.50|16.50|2|1
+sqmap|tile|Graymourne|12|99006.50|19.50|0|1
+sqmap|tile|Graymourne|12|99006.50|22.50|0|0
+sqmap|tile|Graymourne|12|99006.50|25.50|0|0
+sqmap|tile|Graymourne|12|99006.50|28.50|0|0
+sqmap|tile|Graymourne|12|99006.50|31.50|0|0
+sqmap|tile|Graymourne|12|99009.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99009.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99009.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99009.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99009.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-10.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-7.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99009.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99009.50|1.50|0|1
+sqmap|tile|Graymourne|12|99009.50|4.50|0|1
+sqmap|tile|Graymourne|12|99009.50|7.50|0|1
+sqmap|tile|Graymourne|12|99009.50|10.50|2|1
+sqmap|tile|Graymourne|12|99009.50|13.50|2|1
+sqmap|tile|Graymourne|12|99009.50|16.50|0|1
+sqmap|tile|Graymourne|12|99009.50|19.50|0|1
+sqmap|tile|Graymourne|12|99009.50|22.50|0|0
+sqmap|tile|Graymourne|12|99009.50|25.50|0|0
+sqmap|tile|Graymourne|12|99009.50|28.50|0|0
+sqmap|tile|Graymourne|12|99009.50|31.50|0|0
+sqmap|tile|Graymourne|12|99012.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99012.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99012.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99012.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99012.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-10.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-7.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99012.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99012.50|1.50|0|1
+sqmap|tile|Graymourne|12|99012.50|4.50|2|1
+sqmap|tile|Graymourne|12|99012.50|7.50|0|1
+sqmap|tile|Graymourne|12|99012.50|10.50|0|1
+sqmap|tile|Graymourne|12|99012.50|13.50|0|1
+sqmap|tile|Graymourne|12|99012.50|16.50|0|1
+sqmap|tile|Graymourne|12|99012.50|19.50|0|1
+sqmap|tile|Graymourne|12|99012.50|22.50|0|0
+sqmap|tile|Graymourne|12|99012.50|25.50|0|0
+sqmap|tile|Graymourne|12|99012.50|28.50|0|0
+sqmap|tile|Graymourne|12|99012.50|31.50|0|0
+sqmap|tile|Graymourne|12|99015.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99015.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99015.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99015.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99015.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-10.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-7.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99015.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99015.50|1.50|0|1
+sqmap|tile|Graymourne|12|99015.50|4.50|2|1
+sqmap|tile|Graymourne|12|99015.50|7.50|0|1
+sqmap|tile|Graymourne|12|99015.50|10.50|0|1
+sqmap|tile|Graymourne|12|99015.50|13.50|0|1
+sqmap|tile|Graymourne|12|99015.50|16.50|0|1
+sqmap|tile|Graymourne|12|99015.50|19.50|0|1
+sqmap|tile|Graymourne|12|99015.50|22.50|0|0
+sqmap|tile|Graymourne|12|99015.50|25.50|0|0
+sqmap|tile|Graymourne|12|99015.50|28.50|0|0
+sqmap|tile|Graymourne|12|99015.50|31.50|0|0
+sqmap|tile|Graymourne|12|99018.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99018.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99018.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99018.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99018.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99018.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99018.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99018.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99018.50|-10.50|2|1
+sqmap|tile|Graymourne|12|99018.50|-7.50|2|1
+sqmap|tile|Graymourne|12|99018.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99018.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99018.50|1.50|0|1
+sqmap|tile|Graymourne|12|99018.50|4.50|0|1
+sqmap|tile|Graymourne|12|99018.50|7.50|0|1
+sqmap|tile|Graymourne|12|99018.50|10.50|0|1
+sqmap|tile|Graymourne|12|99018.50|13.50|0|1
+sqmap|tile|Graymourne|12|99018.50|16.50|0|1
+sqmap|tile|Graymourne|12|99018.50|19.50|0|1
+sqmap|tile|Graymourne|12|99018.50|22.50|0|0
+sqmap|tile|Graymourne|12|99018.50|25.50|0|0
+sqmap|tile|Graymourne|12|99018.50|28.50|0|0
+sqmap|tile|Graymourne|12|99018.50|31.50|0|0
+sqmap|tile|Graymourne|12|99021.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99021.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99021.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99021.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99021.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-10.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-7.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99021.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99021.50|1.50|0|1
+sqmap|tile|Graymourne|12|99021.50|4.50|0|1
+sqmap|tile|Graymourne|12|99021.50|7.50|0|1
+sqmap|tile|Graymourne|12|99021.50|10.50|2|1
+sqmap|tile|Graymourne|12|99021.50|13.50|0|1
+sqmap|tile|Graymourne|12|99021.50|16.50|0|1
+sqmap|tile|Graymourne|12|99021.50|19.50|0|1
+sqmap|tile|Graymourne|12|99021.50|22.50|0|0
+sqmap|tile|Graymourne|12|99021.50|25.50|0|0
+sqmap|tile|Graymourne|12|99021.50|28.50|0|0
+sqmap|tile|Graymourne|12|99021.50|31.50|0|0
+sqmap|tile|Graymourne|12|99024.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99024.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99024.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99024.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99024.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99024.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99024.50|-16.50|2|1
+sqmap|tile|Graymourne|12|99024.50|-13.50|2|1
+sqmap|tile|Graymourne|12|99024.50|-10.50|2|1
+sqmap|tile|Graymourne|12|99024.50|-7.50|2|1
+sqmap|tile|Graymourne|12|99024.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99024.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99024.50|1.50|0|1
+sqmap|tile|Graymourne|12|99024.50|4.50|2|1
+sqmap|tile|Graymourne|12|99024.50|7.50|2|1
+sqmap|tile|Graymourne|12|99024.50|10.50|2|1
+sqmap|tile|Graymourne|12|99024.50|13.50|2|1
+sqmap|tile|Graymourne|12|99024.50|16.50|0|1
+sqmap|tile|Graymourne|12|99024.50|19.50|0|1
+sqmap|tile|Graymourne|12|99024.50|22.50|0|0
+sqmap|tile|Graymourne|12|99024.50|25.50|0|0
+sqmap|tile|Graymourne|12|99024.50|28.50|0|0
+sqmap|tile|Graymourne|12|99024.50|31.50|0|0
+sqmap|tile|Graymourne|12|99027.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99027.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99027.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99027.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99027.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99027.50|-19.50|2|1
+sqmap|tile|Graymourne|12|99027.50|-16.50|2|1
+sqmap|tile|Graymourne|12|99027.50|-13.50|2|1
+sqmap|tile|Graymourne|12|99027.50|-10.50|2|1
+sqmap|tile|Graymourne|12|99027.50|-7.50|2|1
+sqmap|tile|Graymourne|12|99027.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99027.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99027.50|1.50|0|1
+sqmap|tile|Graymourne|12|99027.50|4.50|2|1
+sqmap|tile|Graymourne|12|99027.50|7.50|2|1
+sqmap|tile|Graymourne|12|99027.50|10.50|2|1
+sqmap|tile|Graymourne|12|99027.50|13.50|2|1
+sqmap|tile|Graymourne|12|99027.50|16.50|0|1
+sqmap|tile|Graymourne|12|99027.50|19.50|0|1
+sqmap|tile|Graymourne|12|99027.50|22.50|0|0
+sqmap|tile|Graymourne|12|99027.50|25.50|0|0
+sqmap|tile|Graymourne|12|99027.50|28.50|1|0
+sqmap|tile|Graymourne|12|99027.50|31.50|1|0
+sqmap|tile|Graymourne|12|99030.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99030.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99030.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99030.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99030.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99030.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99030.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99030.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99030.50|-10.50|2|1
+sqmap|tile|Graymourne|12|99030.50|-7.50|2|1
+sqmap|tile|Graymourne|12|99030.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99030.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99030.50|1.50|0|1
+sqmap|tile|Graymourne|12|99030.50|4.50|2|1
+sqmap|tile|Graymourne|12|99030.50|7.50|2|1
+sqmap|tile|Graymourne|12|99030.50|10.50|0|1
+sqmap|tile|Graymourne|12|99030.50|13.50|0|1
+sqmap|tile|Graymourne|12|99030.50|16.50|0|1
+sqmap|tile|Graymourne|12|99030.50|19.50|0|1
+sqmap|tile|Graymourne|12|99030.50|22.50|2|0
+sqmap|tile|Graymourne|12|99030.50|25.50|2|0
+sqmap|tile|Graymourne|12|99030.50|28.50|1|0
+sqmap|tile|Graymourne|12|99030.50|31.50|1|0
+sqmap|tile|Graymourne|12|99033.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99033.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99033.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99033.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99033.50|-22.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-19.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-16.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-13.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-10.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-7.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-4.50|0|1
+sqmap|tile|Graymourne|12|99033.50|-1.50|0|1
+sqmap|tile|Graymourne|12|99033.50|1.50|0|1
+sqmap|tile|Graymourne|12|99033.50|4.50|0|1
+sqmap|tile|Graymourne|12|99033.50|7.50|0|1
+sqmap|tile|Graymourne|12|99033.50|10.50|0|1
+sqmap|tile|Graymourne|12|99033.50|13.50|0|1
+sqmap|tile|Graymourne|12|99033.50|16.50|0|1
+sqmap|tile|Graymourne|12|99033.50|19.50|0|1
+sqmap|tile|Graymourne|12|99033.50|22.50|2|0
+sqmap|tile|Graymourne|12|99033.50|25.50|2|0
+sqmap|tile|Graymourne|12|99033.50|28.50|1|0
+sqmap|tile|Graymourne|12|99033.50|31.50|1|0
+sqmap|tile|Graymourne|12|99036.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-22.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-19.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-16.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-13.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-10.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-7.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-4.50|0|0
+sqmap|tile|Graymourne|12|99036.50|-1.50|0|0
+sqmap|tile|Graymourne|12|99036.50|1.50|0|0
+sqmap|tile|Graymourne|12|99036.50|4.50|0|0
+sqmap|tile|Graymourne|12|99036.50|7.50|0|0
+sqmap|tile|Graymourne|12|99036.50|10.50|0|0
+sqmap|tile|Graymourne|12|99036.50|13.50|0|0
+sqmap|tile|Graymourne|12|99036.50|16.50|0|0
+sqmap|tile|Graymourne|12|99036.50|19.50|0|0
+sqmap|tile|Graymourne|12|99036.50|22.50|0|0
+sqmap|tile|Graymourne|12|99036.50|25.50|0|0
+sqmap|tile|Graymourne|12|99036.50|28.50|1|0
+sqmap|tile|Graymourne|12|99036.50|31.50|1|0
+sqmap|tile|Graymourne|12|99039.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-22.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-19.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-16.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-13.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-10.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-7.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-4.50|0|0
+sqmap|tile|Graymourne|12|99039.50|-1.50|0|0
+sqmap|tile|Graymourne|12|99039.50|1.50|0|0
+sqmap|tile|Graymourne|12|99039.50|4.50|0|0
+sqmap|tile|Graymourne|12|99039.50|7.50|0|0
+sqmap|tile|Graymourne|12|99039.50|10.50|0|0
+sqmap|tile|Graymourne|12|99039.50|13.50|0|0
+sqmap|tile|Graymourne|12|99039.50|16.50|0|0
+sqmap|tile|Graymourne|12|99039.50|19.50|0|0
+sqmap|tile|Graymourne|12|99039.50|22.50|0|0
+sqmap|tile|Graymourne|12|99039.50|25.50|0|0
+sqmap|tile|Graymourne|12|99039.50|28.50|1|0
+sqmap|tile|Graymourne|12|99039.50|31.50|1|0
+sqmap|tile|Graymourne|12|99042.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-22.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-19.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-16.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-13.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-10.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-7.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-4.50|0|0
+sqmap|tile|Graymourne|12|99042.50|-1.50|0|0
+sqmap|tile|Graymourne|12|99042.50|1.50|0|0
+sqmap|tile|Graymourne|12|99042.50|4.50|0|0
+sqmap|tile|Graymourne|12|99042.50|7.50|0|0
+sqmap|tile|Graymourne|12|99042.50|10.50|0|0
+sqmap|tile|Graymourne|12|99042.50|13.50|0|0
+sqmap|tile|Graymourne|12|99042.50|16.50|0|0
+sqmap|tile|Graymourne|12|99042.50|19.50|0|0
+sqmap|tile|Graymourne|12|99042.50|22.50|0|0
+sqmap|tile|Graymourne|12|99042.50|25.50|0|0
+sqmap|tile|Graymourne|12|99042.50|28.50|1|0
+sqmap|tile|Graymourne|12|99042.50|31.50|1|0
+sqmap|tile|Graymourne|12|99045.50|-34.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-31.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-28.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-25.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-22.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-19.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-16.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-13.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-10.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-7.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-4.50|0|0
+sqmap|tile|Graymourne|12|99045.50|-1.50|0|0
+sqmap|tile|Graymourne|12|99045.50|1.50|0|0
+sqmap|tile|Graymourne|12|99045.50|4.50|0|0
+sqmap|tile|Graymourne|12|99045.50|7.50|0|0
+sqmap|tile|Graymourne|12|99045.50|10.50|0|0
+sqmap|tile|Graymourne|12|99045.50|13.50|0|0
+sqmap|tile|Graymourne|12|99045.50|16.50|0|0
+sqmap|tile|Graymourne|12|99045.50|19.50|0|0
+sqmap|tile|Graymourne|12|99045.50|22.50|0|0
+sqmap|tile|Graymourne|12|99045.50|25.50|0|0
+sqmap|tile|Graymourne|12|99045.50|28.50|1|0
+sqmap|tile|Graymourne|12|99045.50|31.50|1|0
+sqmap|skip|Graymourne|12|98982.50|-22.50|no open ground within a tile
+sqmap|skip|Graymourne|12|98982.50|-16.50|no open ground within a tile
+sqmap|skip|Graymourne|12|98994.50|31.50|no open ground within a tile
+sqmap|skip|Graymourne|12|99030.50|31.50|no open ground within a tile
+sqmap|skip|Graymourne|12|99036.50|31.50|no open ground within a tile
+sqmap|skip|Graymourne|12|99042.50|31.50|no open ground within a tile
+sqmap|job|Graymourne|12|0
+sqmap|jobskip|Graymourne|12|no points
+sqmap|wait|3|1|the city|town Vel Morrath placed 1 loading 0 travel 0 inflight 8 building 0
+sqmap|chg|0|0|0|change|32|off|under the loading cover|6300.1|175.8|1802.4|1|73.5|13
+sqmap|chg|0|0|0|change|33|on|square of Vel Morrath|91.0|93.4|653.7|1|36.6|13
+sqmap|square|Vel Morrath|12|27470.00|37542.00|27515.00|37584.00|3.00
+sqmap|count|Vel Morrath|12|Vel Morrath|130|58|28|1|2|8|6|12|6|9|0|130|-1|60
+sqmap|tile|Vel Morrath|12|27459.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37576.50|2|0
+sqmap|tile|Vel Morrath|12|27459.50|37579.50|2|0
+sqmap|tile|Vel Morrath|12|27459.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27459.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37576.50|2|0
+sqmap|tile|Vel Morrath|12|27462.50|37579.50|2|0
+sqmap|tile|Vel Morrath|12|27462.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27462.50|37588.50|1|0
+sqmap|tile|Vel Morrath|12|27462.50|37591.50|1|0
+sqmap|tile|Vel Morrath|12|27462.50|37594.50|1|0
+sqmap|tile|Vel Morrath|12|27465.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37576.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37579.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27465.50|37588.50|1|0
+sqmap|tile|Vel Morrath|12|27465.50|37591.50|1|0
+sqmap|tile|Vel Morrath|12|27465.50|37594.50|1|0
+sqmap|tile|Vel Morrath|12|27468.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37576.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37579.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27468.50|37588.50|1|0
+sqmap|tile|Vel Morrath|12|27468.50|37591.50|1|0
+sqmap|tile|Vel Morrath|12|27468.50|37594.50|1|0
+sqmap|tile|Vel Morrath|12|27471.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27471.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27471.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27471.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27471.50|37543.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37570.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27471.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37582.50|2|1
+sqmap|tile|Vel Morrath|12|27471.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27471.50|37588.50|1|0
+sqmap|tile|Vel Morrath|12|27471.50|37591.50|1|0
+sqmap|tile|Vel Morrath|12|27471.50|37594.50|1|0
+sqmap|tile|Vel Morrath|12|27474.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27474.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27474.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27474.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27474.50|37543.50|2|1
+sqmap|tile|Vel Morrath|12|27474.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27474.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27474.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27474.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27474.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27474.50|37582.50|2|1
+sqmap|tile|Vel Morrath|12|27474.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27474.50|37588.50|1|0
+sqmap|tile|Vel Morrath|12|27474.50|37591.50|1|0
+sqmap|tile|Vel Morrath|12|27474.50|37594.50|1|0
+sqmap|tile|Vel Morrath|12|27477.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27477.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27477.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37567.50|2|1
+sqmap|tile|Vel Morrath|12|27477.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27477.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27477.50|37579.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27477.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27477.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37531.50|2|0
+sqmap|tile|Vel Morrath|12|27480.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27480.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27480.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37567.50|2|1
+sqmap|tile|Vel Morrath|12|27480.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27480.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27480.50|37579.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27480.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27480.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37531.50|2|0
+sqmap|tile|Vel Morrath|12|27483.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27483.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37555.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37558.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27483.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27483.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27483.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27483.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37582.50|2|1
+sqmap|tile|Vel Morrath|12|27483.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27483.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27486.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27486.50|37558.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27486.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27486.50|37567.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27486.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27486.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27486.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27486.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37579.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27489.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27489.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37579.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27492.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27492.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27495.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27495.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37579.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27495.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27495.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27498.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27498.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27498.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27498.50|37570.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27498.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27498.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27498.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37531.50|2|0
+sqmap|tile|Vel Morrath|12|27501.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27501.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27501.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27501.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27501.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27501.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27501.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27501.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27501.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37531.50|2|0
+sqmap|tile|Vel Morrath|12|27504.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27504.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27504.50|37555.50|2|1
+sqmap|tile|Vel Morrath|12|27504.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27504.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27504.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27504.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27504.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27504.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37543.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37546.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37549.50|2|1
+sqmap|tile|Vel Morrath|12|27507.50|37552.50|2|1
+sqmap|tile|Vel Morrath|12|27507.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37561.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37564.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37573.50|2|1
+sqmap|tile|Vel Morrath|12|27507.50|37576.50|2|1
+sqmap|tile|Vel Morrath|12|27507.50|37579.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37582.50|0|1
+sqmap|tile|Vel Morrath|12|27507.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27507.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37543.50|2|1
+sqmap|tile|Vel Morrath|12|27510.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27510.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27510.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27510.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27510.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27510.50|37582.50|2|1
+sqmap|tile|Vel Morrath|12|27510.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27510.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37543.50|2|1
+sqmap|tile|Vel Morrath|12|27513.50|37546.50|2|1
+sqmap|tile|Vel Morrath|12|27513.50|37549.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37552.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37555.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37558.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37561.50|2|1
+sqmap|tile|Vel Morrath|12|27513.50|37564.50|2|1
+sqmap|tile|Vel Morrath|12|27513.50|37567.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37570.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37573.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37576.50|0|1
+sqmap|tile|Vel Morrath|12|27513.50|37579.50|2|1
+sqmap|tile|Vel Morrath|12|27513.50|37582.50|2|1
+sqmap|tile|Vel Morrath|12|27513.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27513.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37576.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37579.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27516.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37576.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37579.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27519.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37576.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37579.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27522.50|37594.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37531.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37534.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37537.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37540.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37543.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37546.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37549.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37552.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37555.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37558.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37561.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37564.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37567.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37570.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37573.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37576.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37579.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37582.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37585.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37588.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37591.50|0|0
+sqmap|tile|Vel Morrath|12|27525.50|37594.50|0|0
+sqmap|skip|Vel Morrath|12|27465.50|37591.50|no open ground within a tile
+sqmap|skip|Vel Morrath|12|27471.50|37591.50|no open ground within a tile
+sqmap|skip|Vel Morrath|12|27483.50|37549.50|no room for her
+sqmap|job|Vel Morrath|12|0
+sqmap|jobskip|Vel Morrath|12|no points
+sqmap|wait|4|1|the city|town Kethrys Spire placed 1 loading 0 travel 0 inflight 8 building 0
+sqmap|chg|0|0|0|change|34|off|under the loading cover|6908.2|103.3|968.4|1|36.7|7
+sqmap|chg|0|0|0|change|35|on|square of Kethrys Spire|46.6|31.6|56.4|1|32.8|0
+sqmap|square|Kethrys Spire|12|76279.00|-35069.00|76324.00|-35027.00|3.00
+sqmap|count|Kethrys Spire|12|Kethrys Spire|126|60|26|1|3|7|4|12|7|6|0|130|-1|60
+sqmap|tile|Kethrys Spire|12|76268.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35019.50|2|0
+sqmap|tile|Kethrys Spire|12|76268.50|-35016.50|2|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76271.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76274.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76277.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35067.50|2|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35037.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76280.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76280.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35067.50|2|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35058.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76283.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76283.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35052.50|2|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76286.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76286.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76289.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76289.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35064.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35031.50|2|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76292.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76292.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35064.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35049.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35046.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35031.50|2|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76295.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76295.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35058.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35037.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76298.50|-35025.50|2|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35022.50|2|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76298.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35058.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35037.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76301.50|-35025.50|2|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35022.50|2|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76301.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35058.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35037.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76304.50|-35025.50|2|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35022.50|2|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76304.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35064.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35052.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35043.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35031.50|2|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76307.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76307.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35067.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35064.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35052.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35043.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35031.50|2|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76310.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76310.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35052.50|2|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76313.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76313.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35067.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35061.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35052.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35040.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35037.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35034.50|2|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35028.50|0|1
+sqmap|tile|Kethrys Spire|12|76316.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76316.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35067.50|2|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35058.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35055.50|2|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35037.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76319.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76319.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35067.50|2|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35064.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35061.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35058.50|2|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35055.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35052.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35049.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35046.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35043.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35040.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35037.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35034.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35031.50|0|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35028.50|2|1
+sqmap|tile|Kethrys Spire|12|76322.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76322.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35079.50|1|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35076.50|1|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35073.50|1|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76325.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76328.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35037.50|2|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76331.50|-35016.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35079.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35076.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35073.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35070.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35067.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35064.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35061.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35058.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35055.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35052.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35049.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35046.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35043.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35040.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35037.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35034.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35031.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35028.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35025.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35022.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35019.50|0|0
+sqmap|tile|Kethrys Spire|12|76334.50|-35016.50|0|0
+sqmap|skip|Kethrys Spire|12|76274.50|-35079.50|no open ground within a tile
+sqmap|skip|Kethrys Spire|12|76280.50|-35079.50|no open ground within a tile
+sqmap|skip|Kethrys Spire|12|76286.50|-35079.50|no open ground within a tile
+sqmap|skip|Kethrys Spire|12|76316.50|-35079.50|no open ground within a tile
+sqmap|skip|Kethrys Spire|12|76322.50|-35079.50|no open ground within a tile
+sqmap|job|Kethrys Spire|12|0
+sqmap|jobskip|Kethrys Spire|12|no points
+sqmap|wait|5|1|the city|town Heaven placed 1 loading 0 travel 0 inflight 4 building 11
+sqmap|chg|0|0|0|change|36|off|under the loading cover|3556.6|74.8|1068.1|1|53.5|4
+sqmap|chg|0|0|0|change|37|on|square of Heaven|96.6|46.9|244.7|1|30.6|1
+sqmap|square|Heaven|12|57125.27|-55528.12|57170.27|-55486.12|3.00
+sqmap|count|Heaven|12|Heaven|131|38|25|1|2|34|3|12|4|12|0|130|-1|38
+sqmap|tile|Heaven|12|57114.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57114.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57114.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57114.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55526.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55523.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55520.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55511.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55499.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57114.77|-55478.62|2|0
+sqmap|tile|Heaven|12|57114.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57117.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57117.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57117.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55526.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55523.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55520.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55511.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55499.62|2|0
+sqmap|tile|Heaven|12|57117.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57117.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57120.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57120.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57120.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55526.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55523.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55520.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55511.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55499.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57120.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57123.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57123.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57123.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55526.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55523.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55520.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55511.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55499.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57123.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57126.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57126.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57126.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57126.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57126.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57126.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57126.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57126.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57126.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57129.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57129.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57129.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57129.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57129.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57129.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57129.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57129.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57129.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57132.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57132.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55499.62|2|1
+sqmap|tile|Heaven|12|57132.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57132.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57132.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57132.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57132.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57135.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57135.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57135.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57135.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57135.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57135.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57138.77|-55523.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57138.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57138.77|-55508.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55505.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57138.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57138.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55490.62|2|1
+sqmap|tile|Heaven|12|57138.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57138.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57138.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55532.62|2|0
+sqmap|tile|Heaven|12|57141.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57141.77|-55523.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57141.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57141.77|-55508.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55505.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57141.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57141.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55490.62|2|1
+sqmap|tile|Heaven|12|57141.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57141.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57141.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55532.62|2|0
+sqmap|tile|Heaven|12|57144.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55508.62|2|1
+sqmap|tile|Heaven|12|57144.77|-55505.62|2|1
+sqmap|tile|Heaven|12|57144.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57144.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57144.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57147.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57147.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57150.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57150.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55523.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55502.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55490.62|2|1
+sqmap|tile|Heaven|12|57153.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57153.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57153.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55523.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55502.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55490.62|2|1
+sqmap|tile|Heaven|12|57156.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57156.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57156.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57159.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57159.77|-55514.62|2|1
+sqmap|tile|Heaven|12|57159.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57159.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57159.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57159.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57159.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55520.62|2|1
+sqmap|tile|Heaven|12|57162.77|-55517.62|2|1
+sqmap|tile|Heaven|12|57162.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55499.62|2|1
+sqmap|tile|Heaven|12|57162.77|-55496.62|2|1
+sqmap|tile|Heaven|12|57162.77|-55493.62|2|1
+sqmap|tile|Heaven|12|57162.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57162.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57162.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57165.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57165.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55532.62|2|0
+sqmap|tile|Heaven|12|57168.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55526.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55523.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55520.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55517.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55514.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55511.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55508.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55505.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55502.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55499.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55496.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55493.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55490.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55487.62|0|1
+sqmap|tile|Heaven|12|57168.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57168.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55526.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55523.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55520.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55511.62|2|0
+sqmap|tile|Heaven|12|57171.77|-55508.62|2|0
+sqmap|tile|Heaven|12|57171.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55499.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57171.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55538.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55535.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55532.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55529.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55526.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55523.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55520.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55511.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55499.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57174.77|-55478.62|2|0
+sqmap|tile|Heaven|12|57174.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55529.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55526.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55523.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55520.62|1|0
+sqmap|tile|Heaven|12|57177.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55511.62|2|0
+sqmap|tile|Heaven|12|57177.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55499.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57177.77|-55478.62|2|0
+sqmap|tile|Heaven|12|57177.77|-55475.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55538.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55535.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55532.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55529.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55526.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55523.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55520.62|1|0
+sqmap|tile|Heaven|12|57180.77|-55517.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55514.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55511.62|2|0
+sqmap|tile|Heaven|12|57180.77|-55508.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55505.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55502.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55499.62|2|0
+sqmap|tile|Heaven|12|57180.77|-55496.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55493.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55490.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55487.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55484.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55481.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55478.62|0|0
+sqmap|tile|Heaven|12|57180.77|-55475.62|0|0
+sqmap|skip|Heaven|12|57114.77|-55538.62|no open ground within a tile
+sqmap|skip|Heaven|12|57120.77|-55538.62|no open ground within a tile
+sqmap|skip|Heaven|12|57126.77|-55538.62|no open ground within a tile
+sqmap|skip|Heaven|12|57180.77|-55538.62|no open ground within a tile
+sqmap|skip|Heaven|12|57180.77|-55532.62|no open ground within a tile
+sqmap|skip|Heaven|12|57180.77|-55526.62|no open ground within a tile
+sqmap|job|Heaven|12|1
+sqmap|shot|Heaven|12|0|on|heaven_12_0_on.png|0.5000
+sqmap|shot|Heaven|12|0|away|heaven_12_0_away.png|0.5000
+sqmap|shot|Heaven|12|0|s50|heaven_12_0_s50.png|0.5000
+sqmap|chg|0|0|0|change|38|off|left, easing|83.7|29.5|39.2|1|38.7|1
+sqmap|chg|0|0|0|change|39|off|left, parked|51.4|29.9|36.4|1|41.1|1
+sqmap|shot|Heaven|12|0|s42|heaven_12_0_s42.png|0.4201
+sqmap|chg|0|0|0|change|40|on|everywhere|69.9|29.8|36.1|1|56.5|2
+sqmap|shot|Heaven|12|0|s35|heaven_12_0_s35.png|0.3500
+sqmap|shot|Heaven|12|90|on|heaven_12_90_on.png|0.3581
+sqmap|shot|Heaven|12|90|away|heaven_12_90_away.png|0.5000
+sqmap|shot|Heaven|12|90|s50|heaven_12_90_s50.png|0.5000
+sqmap|chg|0|0|0|change|41|off|left, easing|81.1|34.7|50.4|1|39.3|1
+sqmap|chg|0|0|0|change|42|off|left, parked|59.3|32.6|50.4|1|41.1|1
+sqmap|shot|Heaven|12|90|s42|heaven_12_90_s42.png|0.4201
+sqmap|chg|0|0|0|change|43|on|everywhere|77.3|29.4|35.7|1|37.4|2
+sqmap|shot|Heaven|12|90|s35|heaven_12_90_s35.png|0.3500
+sqmap|shot|Heaven|12|180|on|heaven_12_180_on.png|0.4750
+sqmap|shot|Heaven|12|180|away|heaven_12_180_away.png|0.5000
+sqmap|shot|Heaven|12|180|s50|heaven_12_180_s50.png|0.5000
+sqmap|chg|0|0|0|change|44|off|left, easing|69.7|31.1|36.0|1|40.0|1
+sqmap|chg|0|0|0|change|45|off|left, parked|52.4|31.5|35.5|1|42.4|1
+sqmap|shot|Heaven|12|180|s42|heaven_12_180_s42.png|0.4201
+sqmap|chg|0|0|0|change|46|on|everywhere|71.8|31.0|40.2|1|41.8|2
+sqmap|shot|Heaven|12|180|s35|heaven_12_180_s35.png|0.3500
+sqmap|shot|Heaven|12|270|on|heaven_12_270_on.png|0.3500
+sqmap|shot|Heaven|12|270|away|heaven_12_270_away.png|0.5000
+sqmap|shot|Heaven|12|270|s50|heaven_12_270_s50.png|0.5000
+sqmap|chg|0|0|0|change|47|off|left, easing|91.6|35.9|46.7|1|48.1|1
+sqmap|chg|0|0|0|change|48|off|left, parked|61.0|37.3|45.0|1|51.0|1
+sqmap|shot|Heaven|12|270|s42|heaven_12_270_s42.png|0.4201
+sqmap|chg|0|0|0|change|49|on|everywhere|87.9|37.0|48.7|1|47.9|2
+sqmap|shot|Heaven|12|270|s35|heaven_12_270_s35.png|0.3500
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|0|on|32.69|33.51|8.65|6.18|28.91|82|Enabled|0.4979|0.4833|11.5|0|0|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|0|away|32.31|33.73|8.65|5.93|29.46|81|Enabled|0.5000|0.5000|10.5|0|1|1|0
+sqmap|chg|0|0|2|change|50|off|left, easing|30.5|30.8|35.4|1|31.1|0
+sqmap|chg|0|0|2|change|51|off|left, parked|30.5|31.3|37.9|1|31.0|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|0|s50|31.97|34.36|8.65|6.05|29.79|80|Enabled|0.5000|0.5000|8.5|0|2|1|0
+sqmap|chg|0|0|3|change|52|on|everywhere|30.9|31.1|36.8|1|39.2|2
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|0|s42|26.31|52.47|8.69|6.07|36.38|66|Enabled|0.4201|0.4201|9.0|0|3|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|0|s35|37.89|36.11|8.31|6.07|24.71|95|Enabled|0.3500|0.3500|10.0|0|4|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|90|on|33.30|32.27|8.11|6.01|28.32|84|Enabled|0.4932|0.4578|9.0|0|0|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|90|away|33.19|32.91|8.18|5.88|28.47|84|Enabled|0.5000|0.5000|9.5|0|1|1|0
+sqmap|chg|0|1|2|change|53|off|left, easing|30.2|30.4|35.7|1|30.3|0
+sqmap|chg|0|1|2|change|54|off|left, parked|30.3|30.7|36.7|1|30.1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|90|s50|32.78|33.03|8.08|5.82|28.80|82|Enabled|0.5000|0.5000|9.5|0|2|1|0
+sqmap|chg|0|1|3|change|55|on|everywhere|30.0|30.1|37.9|1|29.7|1
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|90|s42|35.77|30.58|8.00|6.14|26.17|90|Enabled|0.4201|0.4201|9.0|0|3|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|90|s35|37.36|37.11|8.73|6.62|24.58|94|Enabled|0.3500|0.3500|10.5|0|4|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|180|on|31.60|35.48|8.16|6.54|29.94|80|Enabled|0.4734|0.4734|9.0|0|0|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|180|away|29.96|39.17|7.74|6.15|31.49|75|Enabled|0.5000|0.5000|10.0|0|1|1|0
+sqmap|chg|0|2|2|change|56|off|left, easing|32.0|32.4|44.8|1|33.0|0
+sqmap|chg|0|2|2|change|57|off|left, parked|32.6|32.2|36.9|1|33.1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|180|s50|31.13|35.79|7.65|5.94|30.43|78|Enabled|0.5000|0.5000|9.0|0|2|1|0
+sqmap|chg|0|2|3|change|58|on|everywhere|33.2|32.8|38.2|1|31.8|1
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|180|s42|34.63|31.87|7.76|6.03|27.14|87|Enabled|0.4201|0.4201|7.5|0|3|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|180|s35|38.11|28.86|7.68|6.17|24.44|96|Enabled|0.3500|0.3500|10.0|0|4|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|270|on|30.97|35.66|10.60|6.04|30.67|78|Enabled|0.3500|0.3500|8.5|0|0|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|270|away|26.03|41.81|10.77|5.96|36.89|66|Enabled|0.5000|0.5000|8.0|0|1|1|0
+sqmap|chg|0|3|2|change|59|off|left, easing|32.2|38.0|49.0|1|39.6|0
+sqmap|chg|0|3|2|change|60|off|left, parked|36.3|40.1|61.8|1|38.6|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|270|s50|25.76|42.38|11.02|6.25|37.24|65|Enabled|0.5000|0.5000|10.0|0|2|1|0
+sqmap|chg|0|3|3|change|61|on|everywhere|38.2|39.0|46.9|1|38.2|1
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|270|s42|28.15|38.62|10.91|6.06|33.94|71|Enabled|0.4201|0.4201|10.5|0|3|1|0
+sqmap|ab|Heaven|12|0|57144.77|-55478.62|270|s35|31.15|35.25|11.39|6.63|30.46|78|Enabled|0.3500|0.3500|10.5|0|4|1|0
+sqmap|near|Heaven|12|0|8|0|1|0|0|1|0|0|0|6|0|0|10.0|314.2|2.55
+sqmap|npc|Heaven|12|0|57151.85|-55505.62|3
+sqmap|npc|Heaven|12|0|57146.15|-55525.24|3
+sqmap|npc|Heaven|12|0|57133.63|-55513.42|0
+sqmap|npc|Heaven|12|0|57145.40|-55515.22|0
+sqmap|npc|Heaven|12|0|57160.96|-55526.15|0
+sqmap|npc|Heaven|12|0|57128.17|-55494.19|0
+sqmap|npc|Heaven|12|0|57140.43|-55512.14|0
+sqmap|npc|Heaven|12|0|57146.88|-55494.98|0
+sqmap|npc|Heaven|12|0|57165.41|-55493.85|0
+sqmap|npc|Heaven|12|0|57143.42|-55517.40|0
+sqmap|npc|Heaven|12|0|57166.43|-55503.16|0
+sqmap|npc|Heaven|12|0|57128.92|-55498.42|0
+sqmap|npc|Heaven|12|0|57129.57|-55496.62|0
+sqmap|npc|Heaven|12|0|57129.40|-55495.66|0
+sqmap|npc|Heaven|12|0|57126.77|-55511.01|0
+sqmap|npc|Heaven|12|0|57130.58|-55487.62|0
+sqmap|npc|Heaven|12|0|57133.63|-55509.82|0
+sqmap|npc|Heaven|12|0|57161.75|-55525.60|0
+sqmap|npc|Heaven|12|0|57124.46|-55452.74|4
+sqmap|npc|Heaven|12|0|57146.97|-55492.01|0
+sqmap|npc|Heaven|12|0|57142.69|-55513.52|0
+sqmap|npc|Heaven|12|0|57152.12|-55517.06|0
+sqmap|npc|Heaven|12|0|57129.40|-55497.57|0
+sqmap|npc|Heaven|12|0|57162.31|-55524.80|0
+sqmap|npc|Heaven|12|0|57127.79|-55515.77|0
+sqmap|npc|Heaven|12|0|57144.01|-55487.62|4
+sqmap|npc|Heaven|12|0|57124.43|-55433.23|4
+sqmap|npc|Heaven|12|0|57143.42|-55521.87|0
+sqmap|npc|Heaven|12|0|57129.12|-55487.62|4
+sqmap|npc|Heaven|12|0|57128.92|-55494.82|0
+sqmap|npc|Heaven|12|0|57152.12|-55496.70|0
+sqmap|npc|Heaven|12|0|57133.14|-55512.57|0
+sqmap|npc|Heaven|12|0|57125.72|-55473.96|4
+sqmap|npc|Heaven|12|0|57123.90|-55450.28|4
+sqmap|npc|Heaven|12|0|57126.64|-55485.89|4
+sqmap|npc|Heaven|12|0|57126.77|-55513.34|0
+sqmap|npc|Heaven|12|0|57162.56|-55523.86|0
+sqmap|npc|Heaven|12|0|57150.77|-55498.01|0
+sqmap|npc|Heaven|12|0|57152.12|-55522.32|0
+sqmap|npc|Heaven|12|0|57124.47|-55457.18|4
+sqmap|npc|Heaven|12|0|57155.25|-55538.43|4
+sqmap|npc|Heaven|12|0|57124.87|-55461.55|4
+sqmap|npc|Heaven|12|0|57186.21|-55514.62|4
+sqmap|npc|Heaven|12|0|57160.02|-55526.41|0
+sqmap|npc|Heaven|12|0|57126.77|-55503.73|1
+sqmap|npc|Heaven|12|0|57155.26|-55532.93|4
+sqmap|npc|Heaven|12|0|57123.28|-55431.84|4
+sqmap|npc|Heaven|12|0|57188.20|-55514.62|4
+sqmap|npc|Heaven|12|0|57144.87|-55522.47|0
+sqmap|npc|Heaven|12|0|57153.90|-55531.55|4
+sqmap|npc|Heaven|12|0|57162.48|-55522.89|0
+sqmap|npc|Heaven|12|0|57126.77|-55511.82|1
+sqmap|npc|Heaven|12|0|57154.17|-55529.82|4
+sqmap|npc|Heaven|12|0|57144.20|-55523.76|0
+sqmap|npc|Heaven|12|0|57154.11|-55529.33|4
+sqmap|npc|Heaven|12|0|57165.26|-55510.66|0
+sqmap|npc|Heaven|12|0|57165.77|-55523.62|4
+sqmap|npc|Heaven|12|0|57155.64|-55542.02|4
+sqmap|npc|Heaven|12|0|57155.94|-55543.84|4
+sqmap|npc|Heaven|12|0|57155.37|-55533.82|4
+sqmap|npc|Heaven|12|0|57149.28|-55512.23|0
+sqmap|npc|Heaven|12|0|57155.26|-55538.53|4
+sqmap|npc|Heaven|12|0|57143.69|-55523.10|0
+sqmap|npc|Heaven|12|0|57147.29|-55490.13|1
+sqmap|npc|Heaven|12|0|57157.47|-55550.62|4
+sqmap|npc|Heaven|12|0|57154.82|-55537.11|4
+sqmap|npc|Heaven|12|0|57150.67|-55508.92|1
+sqmap|npc|Heaven|12|0|57129.77|-55502.35|0
+sqmap|npc|Heaven|12|0|57187.20|-55515.32|4
+sqmap|npc|Heaven|12|0|57134.65|-55506.70|0
+sqmap|npc|Heaven|12|0|57143.00|-55526.62|1
+sqmap|npc|Heaven|12|0|57135.47|-55522.52|1
+sqmap|npc|Heaven|12|0|57156.77|-55550.62|4
+sqmap|npc|Heaven|12|0|57189.60|-55515.32|4
+sqmap|npc|Heaven|12|0|57156.63|-55549.46|4
+sqmap|npc|Heaven|12|0|57150.77|-55504.59|0
+sqmap|npc|Heaven|12|0|57156.02|-55544.59|4
+sqmap|npc|Heaven|12|0|57148.12|-55523.31|1
+sqmap|npc|Heaven|12|0|57153.76|-55530.75|4
+sqmap|npc|Heaven|12|0|57147.20|-55519.99|0
+sqmap|npc|Heaven|12|0|57155.85|-55543.22|4
+sqmap|npc|Heaven|12|0|57143.42|-55522.81|0
+sqmap|npc|Heaven|12|0|57155.93|-55543.75|4
+sqmap|npc|Heaven|12|0|57156.69|-55508.70|1
+sqmap|npc|Heaven|12|0|57154.51|-55532.52|4
+sqmap|npc|Heaven|12|0|57144.77|-55526.62|0
+sqmap|npc|Heaven|12|0|57154.47|-55532.16|4
+sqmap|npc|Heaven|12|0|57142.84|-55487.62|1
+sqmap|npc|Heaven|12|0|57154.93|-55530.28|4
+sqmap|npc|Heaven|12|0|57132.97|-55511.62|0
+sqmap|npc|Heaven|12|0|57157.36|-55509.42|1
+sqmap|npc|Heaven|12|0|57154.18|-55533.23|4
+sqmap|npc|Heaven|12|0|57142.44|-55514.39|0
+sqmap|npc|Heaven|12|0|57143.32|-55493.07|1
+sqmap|npc|Heaven|12|0|57154.93|-55530.25|4
+sqmap|npc|Heaven|12|0|57154.08|-55529.06|4
+sqmap|npc|Heaven|12|0|57149.94|-55502.29|0
+sqmap|npc|Heaven|12|0|57135.47|-55491.92|1
+sqmap|npc|Heaven|12|0|57155.33|-55533.44|4
+sqmap|npc|Heaven|12|0|57164.04|-55510.55|0
+sqmap|npc|Heaven|12|0|57124.45|-55444.72|4
+sqmap|npc|Heaven|12|0|57165.09|-55526.62|4
+sqmap|npc|Heaven|12|0|57133.14|-55510.66|0
+sqmap|npc|Heaven|12|0|57183.09|-55514.62|4
+sqmap|npc|Heaven|12|0|57130.13|-55526.62|0
+sqmap|npc|Heaven|12|0|57124.00|-55451.57|4
+sqmap|npc|Heaven|12|0|57183.36|-55513.92|4
+sqmap|npc|Heaven|12|0|57150.77|-55489.17|0
+sqmap|npc|Heaven|12|0|57152.22|-55521.17|1
+sqmap|npc|Heaven|12|0|57154.96|-55537.94|4
+sqmap|npc|Heaven|12|0|57149.10|-55515.58|0
+sqmap|npc|Heaven|12|0|57152.22|-55495.67|1
+sqmap|npc|Heaven|12|0|57124.04|-55446.89|4
+sqmap|npc|Heaven|12|0|57158.09|-55505.62|0
+sqmap|npc|Heaven|12|0|57187.37|-55513.92|4
+sqmap|npc|Heaven|12|0|57143.32|-55497.57|1
+sqmap|npc|Heaven|12|0|57185.86|-55515.32|4
+sqmap|npc|Heaven|12|0|57149.99|-55514.60|0
+sqmap|npc|Heaven|12|0|57166.51|-55522.96|1
+sqmap|npc|Heaven|12|0|57154.03|-55532.34|4
+sqmap|npc|Heaven|12|0|57160.07|-55491.72|1
+sqmap|npc|Heaven|12|0|57152.12|-55496.64|0
+sqmap|npc|Heaven|12|0|57155.32|-55533.35|4
+sqmap|npc|Heaven|12|0|57144.12|-55493.07|1
+sqmap|npc|Heaven|12|0|57150.19|-55515.79|0
+sqmap|npc|Heaven|12|0|57124.32|-55452.50|4
+sqmap|npc|Heaven|12|0|57143.32|-55523.07|1
+sqmap|npc|Heaven|12|0|57138.19|-55526.62|2
+sqmap|npc|Heaven|12|0|57128.23|-55498.43|0
+sqmap|npc|Heaven|12|0|57148.49|-55488.19|1
+sqmap|npc|Heaven|12|0|57168.28|-55514.29|4
+sqmap|npc|Heaven|12|0|57148.06|-55516.76|1
+sqmap|npc|Heaven|12|0|57143.42|-55497.30|0
+sqmap|npc|Heaven|12|0|57169.05|-55520.60|0
+sqmap|npc|Heaven|12|0|57139.67|-55487.62|1
+sqmap|npc|Heaven|12|0|57127.34|-55486.29|4
+sqmap|npc|Heaven|12|0|57144.92|-55493.07|1
+sqmap|npc|Heaven|12|0|57147.56|-55526.62|4
+sqmap|npc|Heaven|12|0|57147.93|-55498.65|1
+sqmap|npc|Heaven|12|0|57145.81|-55489.69|1
+sqmap|npc|Heaven|12|0|57158.49|-55509.04|1
+sqmap|npc|Heaven|12|0|57149.12|-55523.05|1
+sqmap|npc|Heaven|12|0|57127.62|-55498.37|0
+sqmap|npc|Heaven|12|0|57131.95|-55488.44|1
+sqmap|npc|Heaven|12|0|57168.18|-55505.62|0
+sqmap|npc|Heaven|12|0|57159.77|-55523.62|5
+sqmap|npc|Heaven|12|0|57126.77|-55496.62|5
+sqmap|npc|Heaven|12|0|57135.77|-55511.62|5
+sqmap|npc|Heaven|12|0|57143.57|-55515.72|8
+sqmap|npc|Heaven|12|0|57143.57|-55520.22|8
+sqmap|npc|Heaven|12|0|57150.77|-55472.92|8
+sqmap|npc|Heaven|12|0|57144.77|-55472.92|8
+sqmap|npc|Heaven|12|0|57143.97|-55479.42|8
+sqmap|npc|Heaven|12|0|57152.97|-55477.42|8
+sqmap|npc|Heaven|12|0|57152.97|-55474.42|8
+sqmap|npc|Heaven|12|0|57142.57|-55474.42|8
+sqmap|npc|Heaven|12|0|57151.54|-55503.13|8
+sqmap|npc|Heaven|12|0|57170.48|-55520.58|8
+sqmap|npc|Heaven|12|0|57144.78|-55529.25|8
+sqmap|npc|Heaven|12|0|57141.86|-55511.31|8
+sqmap|npc|Heaven|12|0|57144.75|-55523.28|8
+sqmap|npc|Heaven|12|0|57114.84|-55521.06|8
+sqmap|npc|Heaven|12|0|57083.41|-55481.68|8
+sqmap|npc|Heaven|12|0|57171.74|-55475.91|8
+sqmap|npc|Heaven|12|0|57207.68|-55501.45|8
+sqmap|npc|Heaven|12|0|57110.40|-55484.39|8
+sqmap|npc|Heaven|12|0|57123.77|-55475.89|8
+sqmap|npc|Heaven|12|0|57156.27|-55522.12|6
+sqmap|npc|Heaven|12|0|57139.27|-55522.12|6
+sqmap|npc|Heaven|12|0|57156.27|-55492.12|6
+sqmap|npc|Heaven|12|0|57139.27|-55492.12|6
+sqmap|npc|Heaven|12|0|57156.27|-55517.62|6
+sqmap|npc|Heaven|12|0|57139.27|-55517.62|6
+sqmap|npc|Heaven|12|0|57156.27|-55496.62|6
+sqmap|npc|Heaven|12|0|57139.27|-55496.62|6
+sqmap|npc|Heaven|12|0|57163.27|-55519.62|6
+sqmap|npc|Heaven|12|0|57132.27|-55519.62|6
+sqmap|npc|Heaven|12|0|57163.27|-55494.62|6
+sqmap|npc|Heaven|12|0|57132.27|-55494.62|6
+sqmap|npc|Heaven|12|0|57160.35|-55515.31|7
+sqmap|npc|Heaven|12|0|57163.67|-55553.47|7
+sqmap|npc|Heaven|12|0|57153.77|-55514.62|7
+sqmap|npc|Heaven|12|0|57141.77|-55500.42|7
+sqmap|npc|Heaven|12|0|57163.78|-55498.18|7
+sqmap|npc|Heaven|12|0|57145.97|-55529.93|7
+sqmap|npc|Heaven|12|0|57123.55|-55553.62|8
+sqmap|npc|Heaven|12|0|57150.77|-55503.27|8
+sqmap|npc|Heaven|12|0|57123.77|-55439.06|8
+sqmap|npc|Heaven|12|0|57171.77|-55474.86|8
+sqmap|npc|Heaven|12|0|57138.35|-55487.62|8
+sqmap|npc|Heaven|12|0|57216.77|-55545.88|8
+sqmap|npc|Heaven|12|0|57174.77|-55485.65|8
+sqmap|npc|Heaven|12|0|57137.61|-55487.62|8
+sqmap|npc|Heaven|12|0|57213.92|-55536.97|8
+sqmap|npc|Heaven|12|0|57147.77|-55506.03|8
+sqmap|npc|Heaven|12|0|57108.32|-55514.62|8
+sqmap|npc|Heaven|12|0|57133.00|-55490.62|8
+sqmap|npc|Heaven|12|0|57123.77|-55492.33|8
+sqmap|npc|Heaven|12|0|57156.78|-55487.62|8
+sqmap|npc|Heaven|12|0|57174.77|-55484.96|8
+sqmap|npc|Heaven|12|0|57145.37|-55529.62|8
+sqmap|npc|Heaven|12|0|57162.26|-55526.62|8
+sqmap|npc|Heaven|12|0|57150.71|-55529.62|8
+sqmap|npc|Heaven|12|0|57124.76|-55553.62|8
+sqmap|npc|Heaven|12|0|57165.82|-55468.61|8
+sqmap|npc|Heaven|12|0|57126.73|-55434.07|9
+sqmap|npc|Heaven|12|0|57158.08|-55428.58|9
+sqmap|npc|Heaven|12|0|57169.94|-55429.30|9
+sqmap|npc|Heaven|12|0|57125.60|-55431.81|9
+sqmap|dynout|Heaven|12|57222.77|-55514.62|Enabled|0.5000|0|1
+sqmap|jobdone|Heaven|12|240
+sqmap|done

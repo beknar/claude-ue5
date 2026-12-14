@@ -247,6 +247,38 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
   measure (`square_fps.ps1 -AB`). Two checks of the frames drawn read the reading taken as the rule came on, before a slow editor had
   drawn one (`sdr8`: none drawn, the second after 10, all at 35 %): they read `on_later`, whose counts run from the same start.
 
+## Found in PR 3: the full A/B and the decision
+
+- **The full A/B** (`dynres_full1`: Ashenreach, Brokenspire, Graymourne; `dynres_full2`: Heaven, Kethrys Spire, Vel Morrath; 2026-12-14,
+  the Shipping package of PR 2's merge, 4K, the game's defaults, noon, every 12 m, four ways, "on" then parked at each way; 1.6 hours a
+  game): 831 ways, the rule faster in 727 (mean +1.5 to +3.5 fps a city, the GPU 1.7 to 4.6 ms a frame less). The points at 30 fps or
+  more: Ashenreach 0 -> 56 %, Brokenspire 8 -> 69, Graymourne 0 -> 23, Heaven 12 -> 100, Kethrys Spire 6 -> 18, Vel Morrath 3 -> 74; the
+  medians 3.7 to 5.1 fps higher; the area under 30 over the six from 28512 to 12960 sq m. 40 m beyond each band: parked, drawn at 50 %
+  (6 of 6, and 6 of 6 in the share runs).
+- **The fixed shares at each city's slowest point** (`dynres_shots_a`, `_b`, with `_bs2`): the share runs' first re-check file had
+  points from a 6 m map; on the run's 12 m grid Graymourne's matched nothing, and the run skipped the city (`jobskip`). The second file
+  took each city's slowest parked point from the full maps and passed `-Step 12`.
+- **A change of the most share is a slow spell**: in those runs 4 of 28 readings after s50 -> s42 and 4 of 25 after a way's s35 -> the next
+  way's on read the GPU at 1.3 to 2.9 times parked at a smaller share (Graymourne facing 270: on at 35 % 101 ms against parked 35 ms); after
+  every other switch none (parked -> on: 0 of 829). The fixed shares move the most share the engine keeps its targets at; play never does
+  (on and parked keep the static share). This is also PR 2's "s42 slower than s50": s42 always came straight after s50. The report counts
+  every reading by the switch before it ("Slow spells after a switch").
+- **How much softer** (`docs/square_dynres.md`, 47 strips): the still crops at 0.85 of parked (0.66 to 1.14, 45 crops); s50 against
+  parked, the same share twice, 1.03 (0.97 to 1.23). Roofs, cobbles and the ground's needles lose their finest edges. At Kethrys Spire's
+  slow point the rule at 35 % pictured softer than the fixed 35 %: the controller's moving share is not measured apart (`TODO.md`).
+  Heaven's middle facing 180 pictured black (the camera in a piece): left out and said so.
+- **The decision: `rd.SquareDynRes` 1 by default.** Every city's squares gain (the plan's measure: the share of points at 30 and the
+  median), and the softness is the 15 % above with no artefact beyond it in the strips. `884 dynres27`'s first check is the default on
+  (`default_on`) and the switch at 0 off (`off_at_0`); its `finally` puts the switch back as it found it.
+- **The wilds and the dungeons in the package** (a Development package from the same cook, `builds\squaredev`, `perf_mistward.ps1
+  -Only ... -Halls`, the default rule): the log says armed and on (1344 x 756 drawn) in Brokenspire's square, eased and parked on the way
+  to the street, parked through the street, the home, the plains, the pine forests and the volcanoes, let go at the world's cleanup; the
+  castle's and the fortress's halls have no `RDSQUAREDYNRES` line at all. The first on came 11 s after the town loaded, among its own first
+  frames (the 3 s after it 175 ms a frame on average, one of 1.87 s): not told apart from the load.
+- **The tests on the new default** (the editor built with it): `884 dynres27 -Light` (`sdr10`) every check, among them `default_on`;
+  `888 dynres27w -Light` (`sdrw10`) and `868 dynres27d` (`sdrd10`) passed.
+- **PR #260's review**: the default on reaches every older editor step in a square (the shimmer and thatch pans, the crowd's pictures, the density counts), measured at the static share: 884 and 888 run every step but the dynres ones with the switch at 0, those with the value the run found, and put it back after (884 clock27,dynres27, sdr11: found 1, default_on after clock27's 0). square_fps.ps1's help said the rule was off by default: a plain map run takes the game's default now, -DynRes 0 the earlier maps' setting.
+
 ## Order and what runs side by side
 
 1. This plan, reviewed by an agent that has not seen my reasoning; its findings folded in.
