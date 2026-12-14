@@ -63,16 +63,20 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
 
 ## The measuring tools (PR 2)
 
-- **The square map's A/B** (`RD/RDSquareFps.cpp`): `-RDSquareMapAB` measures each way twice, the rule off and on (`rd.SquareDynRes` 0 / 1),
-  in alternating order (way 0 off first, way 1 on first, ...), each after its own settle (`-RDSquareMapABSettle`, 2.5 s: 16 frames of the
-  rule's history and a change period at 20 fps). Lines `sqmap|ab|<city>|<hour>|<point>|<x m>|<y m>|<yaw>|<off|on>|<fps>|<p95 ms>|
-  <game ms>|<draw ms>|<gpu ms>|<frames>|<status>|<fraction mean>|<fraction min>|<npc 10 m>|<in the square>|<order>` (the old parser reads
+- **The square map's A/B** (`RD/RDSquareFps.cpp`): `-RDSquareMapAB` measures each way in each of `-RDSquareMapModes` (off, on, off by
+  default: `rd.SquareDynRes` 0 / 1 / 0; the two offs averaged, so a drift over the way falls on both sides), each once the rule holds (or
+  has let go) and its own settle after (`-RDSquareMapABSettle`, 3 s: 16 frames of the rule's history and a change period at 20 fps). Lines `sqmap|ab|<city>|<hour>|<point>|<x m>|<y m>|<yaw>|<off|on>|<fps>|<p95 ms>|
+  <game ms>|<draw ms>|<gpu ms>|<frames>|<status>|<fraction mean>|<fraction min>|<npc 10 m>|<in the square>|<order>` (the mode's place in
+  the way's list) (the old parser reads
   `pt` lines only and passes them by). `-RDSquareMapStep=12` gives 144 m² a point (about 35 a city).
 - **Outside the band**: after each city's points she is put on open ground 40 m beyond the band, settled, and `sqmap|dynout|<city>|<hour>|
-  <x m>|<y m>|<status>|<fraction>` is written: the rule must read Disabled there in the packaged game.
+  <x m>|<y m>|<status>|<fraction>|<holds>|<parked>` is written: the rule must read parked there in the packaged game (Disabled before
+  PR 2's fix: see below), drawn at the static share.
 - **Pictures**: `-RDSquareMapShots=<dir>`: at the square's middle point, each of the four ways, one picture off and one on (after the on
-  settle, the fraction at its mean), `FScreenshotRequest` into `<dir>/<city>_<yaw>_<off|on>.png`; a Shipping game takes them.
-- **Drivers**: `pipeline/square_fps.ps1 -AB [-Shots <dir>] [-DynRes <n>]` (and its `-Step`), its lines kept as before in
+  settle, the fraction at its mean), `FScreenshotRequest` into `<dir>/<city>_<hour>_<yaw>_<mode>.png` (every mode once, the fixed shares
+  too); a Shipping game takes them.
+- **Drivers**: `pipeline/square_fps.ps1 -AB [-Modes off,on,off] [-Shares 50,42,35] [-Shots] [-ABSettle 3] [-DynRes <n>]` (and its
+  `-Step`; the pictures go to `claude_ue5\Saved\squaredynres\<label>`, ignored), its lines kept as before in
   `SourceArt/perf16/squarefps_<label>.txt`.
 - **The report**: `pipeline/blender_numpy/square_dynres_doc.py` reads the A/B lines (with `square_fps_doc.py`'s `parse` for the rest)
   and writes `docs/square_dynres.md`: per city the fps off and on (mean, median, slowest), the area under 30 off and on (144 m² a point),
@@ -84,8 +88,8 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
 
 - The A/B run on the Shipping package (`builds\squarefps`, its exe built after PR 2's merge), 4K, the game's defaults (TSR, quality Epic,
   list 27's lowering on), noon, all six cities, three a game (as the square maps), with pictures.
-- The rule's other places in the package: the `dynout` lines (Disabled outside every square); a short `-RDPerf` run of the wilds and a
-  dungeon with `-RDSquareDynRes=1` whose log (a Development copy) has no `RDSQUAREDYNRES on`.
+- The rule's other places in the package: the `dynout` lines (parked outside every square, drawn at the static share); a short `-RDPerf`
+  run of the wilds and a dungeon with `-RDSquareDynRes=1` whose log (a Development copy) has no `RDSQUAREDYNRES on`.
 - The decision, by the measures: `rd.SquareDynRes` 1 by default if the squares gain (the share of points reaching 30, the median's
   rise) and the pictures show the softness as acceptable; else 0, kept as a switch, and said so with the numbers. The user's question
   ("how much softer the square looks") is answered with the crops and the sharpness figures in the report either way.
@@ -110,7 +114,8 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
   toward the static share before the switch, instead of one jump from about 35 % to 50 %.
 - **Measure the fixed shares first** (taken, PR 2): TSR, the post-processing and much of Lumen's and the shadows' cost run at the 4K
   output, so 35 % may give far less than the 1.8 times the slowest points need. The square map also measures fixed shares
-  (`-RDSquareMapShares=50,42,35`: `r.ScreenPercentage` set with the rule off), and the first package run is that, at the slowest
+  (`-RDSquareMapShares=50,42,35`; built as `rd.SquareDynResFix` <n> with `rd.SquareDynRes` 2, the rule's least and most pinned to n %,
+  so the render targets are the rule's own and `r.ScreenPercentage`, the player's, is not touched), and the first package run is that, at the slowest
   points (`-Recheck`), before the full A/B.
 - **The A/B per way** (taken): after a turn the first costly frames can drop the controller to its floor, from which it climbs; each way
   is settled once, then measured off, on, off (the two offs averaged, the order kept), each reading after its own settle, and the
@@ -168,6 +173,79 @@ A new file `RD/RDSquareDynRes.cpp` on `RD/RDList27a.cpp`'s pattern (an engine se
     (all three runs pass). The editor's numbers show the share falls and what it buys roughly; the package's A/B (PR 3) measures it.
   - **The fix's own test set the wrong value back**: the player's-budget sub-step put back the budget from before the step (33.3), not
     the console's 40 the step had set, and the rule (rightly) kept 33.3 as the player's: three later checks read it.
+
+## Found in PR 2's first package runs: switching it off is a slow spell
+
+- **Run 1** (`dynres_slow_a`, the 15 slowest points with off, on, off, s50, s42, s35) read Ashenreach off 10.8, on 27.8, s50 24.4 fps and
+  Graymourne off 5.7, on 9.7, s50 14.2: the fixed 50 % (the static share itself, drawn exactly as off) was more than twice as fast as off.
+  The "off" readings were wrong, not the rule.
+- **Two diagnostic runs at Ashenreach's two slowest points** (`dynres_diag_offs`: off seven times with one on among them; `dynres_diag_s50`:
+  off, off, on, s50, s50, s50, off, off): the offs before any on agree (about 25 fps); the off read right after the rule had held was the
+  slowest of its way in 8 ways of 8 (5.1 to 19.4 fps, the GPU at up to 172 ms a frame); s50 after on read as off did; and the off after
+  s50 was as slow, the next off recovered. **Switching the engine's dynamic resolution from Enabled to Disabled makes the GPU's next 3 to
+  10 s slow**, even from a share already back at the static one; going back to the static share with it still Enabled costs nothing.
+- **`dynres_hitch_before`** (the rule as PR 1 left it, off, on, off, on, off with no settle): every off after an on read 6 to 22 fps
+  against 24 to 30 before (p95 to 320 ms). PR 1's rule switches it off 1.5 s after she leaves the band: **in play that is a hitch of
+  several seconds at every walk out of a square**.
+- **The fix, parked** (`rd.SquareDynResPark` 1, the default): leaving the band, the rule eases back as before and then stays Enabled with
+  its least and most both the static share and its budget out of reach (1000 ms, so nothing the engine drives with it scales): drawn
+  exactly as off. It lets go for real only where the slow seconds are not seen: under the loading cover (another town, the wilds' travel,
+  a dungeon's way in, a respawn), at world cleanup and exit; and at once, seen or not, when `rd.SquareDynRes` goes to 0, DLSS is chosen or
+  TSR stops (DLSS asserts on a dynamic share). A change of town without a cover parks too. Paused is not a cover (the Escape menu would
+  show the slow frames). Back in a band from parked it is on again at once (no arming: the mode is already 2 and the bound the static
+  share). `rd.SquareDynResPark 0` is PR 1's rule.
+- **Measured by the switches themselves** (`dynres_hitch_after2`, every change's frames 2 s before and 8 s after: `sqmap|chg` lines;
+  Ashenreach's two slowest points, four ways each): leaving parked (the ease's start and the park) 0 to 1 frames over 80 ms in the 8 s
+  after; leaving switched off (PR 1's) 3 to 77, the worst frame 645 ms; **coming back on from parked 2 to 81** (the worst 828 ms), while
+  coming on after a full switch off had none. What differed: the engine's history of frames forgotten (`ResetHistory`, the plan's
+  review's) while dynamic resolution was already Enabled. Three variants in the package (`dynres_unpark_*`, 24 returns each): the
+  history kept, 0 to 3 slow frames a return; the park held as the ease leaves it (its least the rule's) with the history forgotten, 2
+  to 69 (the stall again); both, 0 to 1. **Coming back from parked keeps the history** (`rd.SquareDynResUnparkReset 0`, the default;
+  from off it is still forgotten, as the review asked), and the park stays pinned at the static share (`rd.SquareDynResParkHow 0`: drawn
+  exactly as off). `-RDSquareDynResVars=<name>=<value>,...` (`square_fps.ps1 -SdrVars`) sets the rule's variables in a package.
+- **The A/B's "off" waits** `-RDSquareMapOffWait` (12 s) after the rule last had values, so an off reading is the game without the rule,
+  not the switch's slow seconds. New modes measure the leaving in place: "away" (`rd.SquareDynResAway 1`: the rule takes her as out of
+  every band, eases and parks) and "awayoff" (the same with `rd.SquareDynResPark 0`: PR 1's switch off); the `dynout` line says parked.
+- **The 15 slowest points, first pass** (`dynres_slow15a`, `_b`, modes off, on, away, off and the shares 50, 42, 35): the A/B's own
+  "off" (`rd.SquareDynRes 0`) is the switch that slows the GPU, and its spell can outlast the 12 s wait by 20 s: at Graymourne facing 270
+  "off" read 8.3 fps, s50 3.0, s42 4.7, s35 22.2; each way began with that switch (s35 to off: 17 to 66 frames over 80 ms). Its readings
+  measured the switch, not the rule. The A/B's modes are "on,away" now (the shares after them): the rule is never Disabled between
+  readings (only by the cover of a city's travel, before its first way), and the baseline is the parked rule, which draws the static
+  share as off does (0.50 in every reading). Brokenspire's two points were from a town measured before its seed was fixed (`noon_4k`'s
+  square at 45, -27; the fixed town's at -9, -102): the fixed town's two slowest are taken instead (19.5, -61.5 and 16.5, -94.5).
+- **The 15 slowest points, second pass** (`dynres_slow15c`, `_d`, 2026-12-14: the 15 points, four ways each, the modes on, away and
+  the shares 50, 42, 35; 60 readings a mode):
+
+  | mode | mean fps | mean p95 | least | drawn |
+  |---|---|---|---|---|
+  | parked (as off) | 28.3 | 41 ms | 15.2 | 0.50 |
+  | the rule on | 30.6 | 38 ms | 12.7 | 0.36 to 0.45 |
+  | s50 | 28.1 | 41 ms | 12.5 | 0.50 |
+  | s42 | 27.5 | 49 ms | 7.2 | 0.42 |
+  | s35 | 33.4 | 36 ms | 23.8 | 0.35 |
+
+  The parked rule reads as the fixed static share (28.3 against 28.1): the baseline draws as off. The rule lowers the share only as far
+  as its 33.3 ms budget asks and holds about 30 fps (30.6; each city 26.3 to 32.2, +1.5 to +3.3 over parked); the fixed 35 % gives
+  more (+5.1) at the softest picture everywhere. The fixed 42 % read slower than 50 % in every city but Brokenspire's equal (its least
+  7.2 in Heaven): not explained by these lines (read straight after s50, from the same rule held at another share), left for PR 3's
+  run to show again or not. The switches themselves: easing 0.8 frames over 80 ms in the 8 s after (64), parking 0.5, a share changed
+  in place 2.9; a city's first on, straight after the loading cover's switch off, 1 to 26.
+- **The pictures** (`dynres_shots_bs`, `_bs2`, Brokenspire's square, four ways, each mode): the first run's strips compared other
+  places: she was pushed about 10 m by the square's people while a mode settled (its frame rates were of other views too), and bodies
+  walked through the crop (0.18 of off at 42 %, 0.74 at 35 %). Now she is put back before a reading or a picture when more than 50 cm
+  off her point (`sqmap|moved|...`, up to 3 times; 26 in the second run; the `ab` line's last field the cm she moved during the reading),
+  and the report's crop is the busiest square of the whole picture that stayed the same in the most modes (each mode's picture
+  against off's at 1/16 size, under 4 grey levels), a mode whose crop did not (a body before the camera, the boom against a stall's
+  tarp: 3 of 16) marked and left out. The second run's still crops: on 0.92 of off (0.86 to 0.96), s42 0.99, s35 0.87 (0.69 to 1.09),
+  and s50, which draws what off draws, 1.00 to 1.23: one crop moves by up to a fifth with nothing changed, so the full run's many
+  ways are read as means. In the strips a slate roof reads the same at 42 % and softer, with streaks, at 35 %.
+- **`884 dynres27`**: 10 m past the band and in the street 40 m beyond it reads parked (Enabled, the static share's least and most, the
+  budget 1000, drawn at the static share); `rd.SquareDynResPark 0` there lets go and puts every value back; parked again, back in the
+  square it is on; `rd.GoTo` lets go under the cover with the values put back. Run `sdr9` (2026-12-13) passed every check but one, and
+  that one is a record now: the GPU's time with the rule against without (`gpu_lower_editor`), which the editor read at 40 to 290 ms for
+  the same view from one reading to the next (four runs, `sdr6` to `sdr9`; a pair failed either way); the saving is the package's to
+  measure (`square_fps.ps1 -AB`). Two checks of the frames drawn read the reading taken as the rule came on, before a slow editor had
+  drawn one (`sdr8`: none drawn, the second after 10, all at 35 %): they read `on_later`, whose counts run from the same start.
 
 ## Order and what runs side by side
 

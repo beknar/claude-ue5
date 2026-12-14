@@ -17,6 +17,29 @@
 //   <GetNpcsNear's line at 10 m>", "sqmap|npc|<city>|<hour>|<point>|<x m>|<y m>|<kind>" (every NPC within 80 m of the square's middle, once a
 //   point), "sqmap|skip|<city>|<hour>|<x m>|<y m>|<why>", "sqmap|count|<city>|<hour>|<GetSquareNpcs>", "sqmap|jobdone|<city>|<hour>|<seconds>",
 //   "sqmap|done".
+//   The dynamic resolution near the squares (docs/square_dynres_plan.md, PR 2; RD/RDSquareDynRes.cpp):
+//   -RDSquareMapAB               each way measured in turn in each of -RDSquareMapModes (on,away: PR 2 measured that switching the rule
+//                                off (Disabled) slows the GPU for up to 30 s, so "off" between readings spoils the next ones, and a parked
+//                                rule draws as off): "off" rd.SquareDynRes 0, "on" 1 (the
+//                                rule near the square), "s<N>" a fixed N % (rd.SquareDynRes 2 with rd.SquareDynResFix N); -RDSquareMapShares=
+//                                50,42,35 adds s50, s42, s35; "away" the rule on with rd.SquareDynResAway 1 (as if she had left the band where
+//                                she stands: it eases back and parks), "awayoff" the same with rd.SquareDynResPark 0 (PR 1's let go at once).
+//                                Each mode waits for the rule to hold (or let go, or park), then -RDSquareMapABSettle (3 s); "off" waits
+//                                besides until the rule has had no values for -RDSquareMapOffWait s (12: switched off, the engine's next
+//                                seconds are slow, and they are the switch's, not the game's without the rule).
+//                                What is drawn is read every frame (rd.SquareDynResProbe 1). Lines "sqmap|ab|<city>|<hour>|<point>|<x m>|<y m>|
+//                                <yaw>|<mode>|<fps>|<p95 ms>|<game ms>|<draw ms>|<gpu ms>|<frames>|<engine status>|<drawn mean>|<drawn least>|
+//                                <npc 10 m>|<in the square 0/1>|<order of the mode at the way>|<met 0/1: the mode held (or let go) as its
+//                                reading began and still did at its end; 0 after 8 s without it, measured all the same>|<cm she moved during the reading>" instead
+//                                of "pt"; moved more than 50 cm off her point while a mode settled (the square's people push her), she is put
+//                                back before the reading or picture, up to 3 times: "sqmap|moved|<city>|<hour>|<point>|<yaw>|<mode>|<cm>|<n>";
+//                                a fixed share over the static share is drawn at the static share (the drawn columns say so); after a city's points, 40 m past
+//                                the band with the rule on: "sqmap|dynout|<city>|<hour>|<x m>|<y m>|<engine status>|<drawn>|<holds 0/1>|
+//                                <parked 0/1>". Each of the rule's changes once measured: "sqmap|chg|<point>|<way>|<mode's order>|change|
+//                                <n>|<on or off>|<why>|<2 s before: mean ms>|<3 s after: mean ms>|<max ms>|1|<3 to 8 s after: mean ms>|
+//                                <frames over 80 ms in the 8 s after>" (the point, way and mode as it is written, a few seconds after the change).
+//   -RDSquareMapShots=<dir>      at the square's middle, each way and each mode, a picture (the HUD off): "<dir>/<city>_<hour>_<yaw>_<mode>.png",
+//                                "sqmap|shot|<city>|<hour>|<yaw>|<mode>|<file>|<drawn>".
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDSection.h"
@@ -42,6 +65,9 @@
 #include "Scalability.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
+#include "UnrealClient.h"
+#include "Misc/Paths.h"
+#include "RD/RDSquareDynRes.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDSquareFps, Log, All);
 
 namespace
@@ -58,6 +84,30 @@ namespace
 	float RDSqfRadiusCm() { return FMath::Clamp(CVarRDNpcDensityRadius.GetValueOnGameThread(), 1.f, 200.f) * 100.f; }
 
 	FString RDSqfSqueeze(const FString& S) { return S.Replace(TEXT(" "), TEXT("")).ToLower(); }
+
+	void RDSqfSetVar(const TCHAR* Name, float V)
+	{
+		if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(Name)) C->Set(V, ECVF_SetByConsole);
+	}
+
+	/** a mode of the A/B: "off", "on", "s<N>", "away", "awayoff" */
+	void RDSqfApplyMode(const FString& M)
+	{
+		const bool bAway = M == TEXT("away") || M == TEXT("awayoff");
+		RDSqfSetVar(TEXT("rd.SquareDynResAway"), bAway ? 1.f : 0.f);
+		RDSqfSetVar(TEXT("rd.SquareDynResPark"), M == TEXT("awayoff") ? 0.f : 1.f);
+		if (M == TEXT("on") || bAway) { RDSqfSetVar(TEXT("rd.SquareDynResFix"), 0.f); RDSqfSetVar(TEXT("rd.SquareDynRes"), 1.f); }
+		else if (M.StartsWith(TEXT("s"))) { RDSqfSetVar(TEXT("rd.SquareDynResFix"), FCString::Atof(*M.Mid(1))); RDSqfSetVar(TEXT("rd.SquareDynRes"), 2.f); }
+		else { RDSqfSetVar(TEXT("rd.SquareDynRes"), 0.f); RDSqfSetVar(TEXT("rd.SquareDynResFix"), 0.f); }
+	}
+
+	/** the mode's want met: the rule holds for "on" and "s<N>", is parked for "away", has let go for "off" and "awayoff" */
+	bool RDSqfModeMet(const FString& M)
+	{
+		if (M == TEXT("away")) return RDSquareDynResParked();
+		if (M == TEXT("off") || M == TEXT("awayoff")) return !RDSquareDynResActive();
+		return RDSquareDynResHolds();
+	}
 
 	void RDSqfWrite(const FString& File, const FString& Line)
 	{
@@ -87,7 +137,24 @@ namespace
 		double Game = 0.0, Draw = 0.0, Gpu = 0.0;
 		double N10 = 0.0, N20 = 0.0, NScreen = 0.0, NDrawn = 0.0; int32 NSamples = 0;
 		FVector Placed = FVector::ZeroVector; double MovedMax = 0.0;
+		int32 RePuts = 0; float RePutWait = 0.f;   // (she was moved off her point by the time a reading or picture was due: put back, up to 3 times)
 		FVector SquareMid = FVector::ZeroVector;
+		// (the A/B of the dynamic resolution near the squares)
+		bool bAB = false;
+		TArray<FString> Modes;          // (each way measured in each, in this order)
+		int32 Mi = 0;
+		float ABSettleS = 3.f, HeldT = 0.f, OffWaitS = 12.f;
+		int32 ChgSaid = 0; double ChgAt = 0.0;   // (the rule's last change written as a "chg" line, and when they were last read)
+		int32 OutSq = 0;                  // (the dynout reading: 0 waiting for the rule to hold in the square, 1 out past the band)
+		double LastActive = -1e9;          // (the real time the rule last had the engine's values: "off" is measured OffWaitS after it)
+		bool bHeld = false;          // (the mode's want met: the settle counts from then)
+		bool bMetStart = false;          // (the want was met, not timed out, when the settle began)
+		double DrawnSum = 0.0; float DrawnMin = -1.f; int32 DrawnN = 0;
+		FString ShotsDir;
+		TArray<FString> ShotModes;          // (the modes once each, for the pictures)
+		int32 Si = 0;          // (the picture: way * modes + mode)
+		bool bShotAsked = false;
+		FVector OutAt = FVector::ZeroVector;
 	};
 	FRDSqfRun GRDSqf;
 }
@@ -198,6 +265,41 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 			R.bRecheck = true;
 			UE_LOG(LogRDSquareFps, Log, TEXT("RDSQUAREMAP %d points to measure again from %s"), R.Recheck.Num(), *Re);
 		}
+		// (the A/B: the modes, the shares, the pictures)
+		{
+			FString ModeS = TEXT("on,away"), Shares;
+			R.bAB = FParse::Param(FCommandLine::Get(), TEXT("RDSquareMapAB"));
+			FParse::Value(FCommandLine::Get(), TEXT("RDSquareMapModes="), ModeS, false);
+			FParse::Value(FCommandLine::Get(), TEXT("RDSquareMapABSettle="), R.ABSettleS);
+			FParse::Value(FCommandLine::Get(), TEXT("RDSquareMapOffWait="), R.OffWaitS);
+			FParse::Value(FCommandLine::Get(), TEXT("RDSquareMapShots="), R.ShotsDir, false);
+			if (FParse::Value(FCommandLine::Get(), TEXT("RDSquareMapShares="), Shares, false) && !Shares.IsEmpty()) R.bAB = true;
+			if (!R.ShotsDir.IsEmpty()) R.bAB = true;
+			if (R.bAB)
+			{
+				ModeS.ParseIntoArray(R.Modes, TEXT(","), true);
+				for (FString& M : R.Modes) M.TrimStartAndEndInline();          // (" on" read as "off" and labelled " on": PR 2's review)
+				R.Modes.RemoveAll([](const FString& M) { return M.IsEmpty(); });
+				TArray<FString> Sh; Shares.ParseIntoArray(Sh, TEXT(","), true);
+				for (const FString& S1 : Sh) R.Modes.Add(TEXT("s") + S1.TrimStartAndEnd());
+				if (R.Modes.Num() == 0) R.Modes.Add(TEXT("off"));
+				// ("away" and "awayoff" measure the rule leaving where she stands: only a rule that holds can leave. Each comes after "on"
+				//  (inserted where it does not, and said so); after an "off" "away" was never met and "awayoff" met at once: PR 2's review)
+				for (int32 I = 0; I < R.Modes.Num(); ++I)
+				{
+					if ((R.Modes[I] == TEXT("away") || R.Modes[I] == TEXT("awayoff")) && (I == 0 || R.Modes[I - 1] != TEXT("on")))
+					{
+						R.Modes.Insert(TEXT("on"), I);
+						UE_LOG(LogRDSquareFps, Log, TEXT("RDSQUAREMAP mode %s needs the rule holding before it: 'on' put before it"), *R.Modes[I + 1]);
+						++I;
+					}
+				}
+				for (const FString& M : R.Modes) R.ShotModes.AddUnique(M);
+				RDSqfSetVar(TEXT("rd.SquareDynResProbe"), 1.f);
+				RDSqfApplyMode(R.Modes[0]);
+				if (!R.ShotsDir.IsEmpty()) IFileManager::Get().MakeDirectory(*R.ShotsDir, true);
+			}
+		}
 		if (IConsoleVariable* Vs = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"))) Vs->Set(0, ECVF_SetByCode);
 		if (IConsoleVariable* Mf = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"))) Mf->Set(0, ECVF_SetByCode);
 		if (GEngine) GEngine->SetMaxFPS(0.f);
@@ -205,7 +307,9 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		const IConsoleVariable* Sp = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 		const FString Groups = FString::Printf(TEXT("res%.0f view%d aa%d shadow%d gi%d refl%d pp%d tex%d fx%d foliage%d shading%d"), Q.ResolutionQuality, Q.ViewDistanceQuality,
 			Q.AntiAliasingQuality, Q.ShadowQuality, Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.PostProcessQuality, Q.TextureQuality, Q.EffectsQuality, Q.FoliageQuality, Q.ShadingQuality)
-			+ TEXT(" upscaler ") + ARDDungeonGenerator::UpscalerState31().Replace(TEXT("|"), TEXT(","));
+			+ TEXT(" upscaler ") + ARDDungeonGenerator::UpscalerState31().Replace(TEXT("|"), TEXT(","))
+			+ (R.bAB ? TEXT(" ab ") + FString::Join(R.Modes, TEXT(",")) + FString::Printf(TEXT(" settle %.1f offwait %.1f"), R.ABSettleS, R.OffWaitS) : FString())
+			+ (R.ShotsDir.IsEmpty() ? FString() : FString(TEXT(" shots")));
 		RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|info|%dx%d|%s|%s|%d|%.0f|%s|step %.1f ring %.1f settle %.1f measure %.1f frames %d"), GSystemResolution.ResX, GSystemResolution.ResY,
 			*GRHIAdapterName, *FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M")), Q.GetSingleQualityLevel(), Sp ? Sp->GetFloat() : -1.f, *Groups,
 			R.StepM, R.RingM, R.SettleS, R.MeasureS, R.MinFrames));
@@ -215,6 +319,21 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 	if (R.File.IsEmpty() || !P || !GetWorld()) return;
 	const float Dt = FApp::GetDeltaTime();
 	R.T += Dt;
+	if (RDSquareDynResActive()) R.LastActive = FPlatformTime::Seconds();
+	// (the rule's changes once measured (8 s after each): the frames round each switch, the hitch a player meets walking in and out)
+	if (R.bAB && FPlatformTime::Seconds() - R.ChgAt > 1.0)
+	{
+		R.ChgAt = FPlatformTime::Seconds();
+		for (const FString& C : URDSquareDynResLib::GetSquareDynResChanges())
+		{
+			TArray<FString> F; C.ParseIntoArray(F, TEXT("|"), false);
+			if (F.Num() < 8 || F[7] != TEXT("1")) continue;
+			const int32 N = FCString::Atoi(*F[1]);
+			if (N <= R.ChgSaid) continue;
+			R.ChgSaid = N;
+			RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|chg|%d|%d|%d|%s"), R.Pi, R.Yi, R.Mi, *C));
+		}
+	}
 	// (what it waits for, every 30 s of real time while it waits before a point: a stall shows in its own file)
 	auto Waiting = [&](const TCHAR* Why)
 	{
@@ -245,7 +364,8 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 	{
 		if (Why) RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|jobskip|%s|%.0f|%s"), *City, Hour, Why));
 		else RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|jobdone|%s|%.0f|%.0f"), *City, Hour, FPlatformTime::Seconds() - R.JobStart));
-		++R.Job; R.Stage = 0; R.T = 0.f; R.Ready = 0.f; R.Pts.Reset(); R.Pi = 0; R.Yi = 0;
+		++R.Job; R.Stage = 0; R.T = 0.f; R.Ready = 0.f; R.Pts.Reset(); R.Pi = 0; R.Yi = 0; R.Mi = 0; R.Si = 0; R.bHeld = false; R.bShotAsked = false;
+		if (R.bAB) RDSqfApplyMode(R.Modes[0]);
 	};
 	ACharacter* Ch = Cast<ACharacter>(P);
 	const float Half = Ch && Ch->GetCapsuleComponent() ? Ch->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
@@ -260,6 +380,19 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		P->SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
 		if (Ch) Ch->GetCharacterMovement()->StopMovementImmediately();
 		R.Placed = At; R.MovedMax = 0.0;
+	};
+	// (before a reading or a picture: moved more than 50 cm off her point while the mode settled (the square's people and carts push her),
+	//  she is put back and the camera given 1 s; said in a "moved" line. True when she was put back and the caller waits)
+	auto PutBack = [&](const TCHAR* What, int32 Yaw) -> bool
+	{
+		const double Mv = FVector::Dist2D(P->GetActorLocation(), R.Placed);
+		if (Mv <= 50.0 || R.RePuts >= 3) return false;
+		++R.RePuts;
+		RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|moved|%s|%.0f|%d|%d|%s|%.0f|%d"), *City, Hour, R.Pi, Yaw, What, Mv, R.RePuts));
+		const FVector At = R.Placed;
+		PutAt(At); Face((float)Yaw);
+		R.RePutWait = 1.f; R.T = 0.f;
+		return true;
 	};
 	// (the NPCs near her now and on her screen: one sample of the four counts)
 	auto Sample = [&]()
@@ -284,10 +417,27 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 	};
 	auto StartPoint = [&]()
 	{
-		R.Yi = 0; R.N10 = R.N20 = R.NScreen = R.NDrawn = 0.0; R.NSamples = 0;
+		R.Yi = 0; R.Mi = 0; R.bHeld = false; R.N10 = R.N20 = R.NScreen = R.NDrawn = 0.0; R.NSamples = 0;
+		if (R.bAB) RDSqfApplyMode(R.Modes[0]);
 		PutAt(R.Pts[R.Pi].At);
 		Face(0.f);
 		R.Stage = 4; R.T = 0.f;
+	};
+	// (the A/B: the mode's want met (the rule holding, or let go), then its settle; true when it is time to measure. A mode not met in 8 s
+	//  (the rule's 2 s gap and its arming are 2.1 s: a point past the rule's band, TSR not drawing) is measured all the same and its line
+	//  says so (bMetStart, written as the line's "met" with whether it still held at the end): PR 2's review)
+	auto ModeSettled = [&](const FString& M, float SettleS) -> bool
+	{
+		// ("off" after the rule had values: its slow seconds after the switch off are the switch's, not the game's without the rule)
+		if (M == TEXT("off") && FPlatformTime::Seconds() - R.LastActive < R.OffWaitS) return false;
+		if (!R.bHeld)
+		{
+			const bool bMet = RDSqfModeMet(M);
+			if (!bMet && R.T < 8.f) return false;
+			R.bHeld = true; R.HeldT = 0.f; R.bMetStart = bMet;
+		}
+		R.HeldT += Dt;
+		return R.HeldT >= SettleS;
 	};
 	// (the hour held: set again only once the clock has moved 3 minutes of the day (7.5 s), so the sun, sky light and fog go to the
 	//  render thread four times a second as in play (TickDayNight), not every measured frame (PR #257's review: SetTownHour every tick))
@@ -388,17 +538,105 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|job|%s|%.0f|%d"), *City, Hour, R.Pts.Num()));
 		UE_LOG(LogRDSquareFps, Log, TEXT("RDSQUAREMAP %s at %.0f: %d points"), *City, Hour, R.Pts.Num());
 		if (R.Pts.Num() == 0) { NextJob(TEXT("no points")); return; }
+		// (the A/B: a spot 40 m past the band, along each way out of the square in turn, on open ground with room for her)
+		R.OutAt = FVector::ZeroVector;
+		if (R.bAB)
+		{
+			const FIntPoint Mid((Sq.Min.X + Sq.Max.X) / 2, (Sq.Min.Y + Sq.Max.Y) / 2);
+			const int32 Past = FMath::CeilToInt32((R.RingM + 40.f) * 100.f / TS);
+			const FIntPoint Dirs[4] = { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) };
+			for (int32 D = 0; D < 4 && R.OutAt.IsZero(); ++D)
+			{
+				const FIntPoint Edge(Dirs[D].X > 0 ? Sq.Max.X - 1 : Dirs[D].X < 0 ? Sq.Min.X : Mid.X, Dirs[D].Y > 0 ? Sq.Max.Y - 1 : Dirs[D].Y < 0 ? Sq.Min.Y : Mid.Y);
+				for (int32 K = 0; K <= 4 && R.OutAt.IsZero(); ++K)
+					for (int32 Side = -3; Side <= 3 && R.OutAt.IsZero(); ++Side)
+					{
+						const FIntPoint T = Edge + Dirs[D] * (Past + K) + FIntPoint(Dirs[D].Y, Dirs[D].X) * Side;
+						if (T.X < 0 || T.Y < 0 || T.X >= SectionTiles || T.Y >= SectionTiles || Kind(T) != 0) continue;
+						const FVector W = S->LocalToWorld(T);
+						FHitResult H;
+						if (!GetWorld()->LineTraceSingleByChannel(H, W + FVector(0, 0, 250.f), W - FVector(0, 0, 1500.f), ECC_Pawn, Qp)) continue;
+						const FVector At = H.ImpactPoint + FVector(0, 0, Half + 5.f);
+						if (GetWorld()->OverlapBlockingTestByChannel(At, FQuat::Identity, ECC_Pawn, Cap, Qp)) continue;
+						R.OutAt = At;
+					}
+			}
+		}
 		R.Pi = 0;
+		if (!R.ShotsDir.IsEmpty())
+		{
+			// (the pictures from the point nearest the square's middle)
+			int32 Best = 0;
+			for (int32 I = 1; I < R.Pts.Num(); ++I)
+				if (FVector::DistSquared2D(R.Pts[I].At, R.SquareMid) < FVector::DistSquared2D(R.Pts[Best].At, R.SquareMid)) Best = I;
+			R.Placed = R.Pts[Best].At;
+			R.Si = 0; R.bHeld = false; R.bShotAsked = false;
+			RDSqfApplyMode(R.ShotModes[0]); PutAt(R.Pts[Best].At); Face(0.f);
+			R.Stage = 6; R.T = 0.f;
+			return;
+		}
 		StartPoint();
+		return;
+	}
+	case 6:
+	{
+		// (the pictures: each way, each mode once)
+		const int32 Nm = R.ShotModes.Num();
+		if (R.Si >= 4 * Nm) { StartPoint(); return; }
+		const FString M = R.ShotModes[R.Si % Nm];
+		const int32 Yaw = (R.Si / Nm) * 90;
+		if (!R.bShotAsked)
+		{
+			if (!ModeSettled(M, R.ABSettleS)) return;
+			if (R.T < R.RePutWait) return;
+			if (PutBack(*M, Yaw)) return;
+			R.RePuts = 0; R.RePutWait = 0.f;
+			const FString Shot = FPaths::Combine(R.ShotsDir, FString::Printf(TEXT("%s_%.0f_%d_%s.png"), *RDSqfSqueeze(City), Hour, Yaw, *M));
+			FScreenshotRequest::RequestScreenshot(Shot, false, false);
+			RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|shot|%s|%.0f|%d|%s|%s|%.4f"), *City, Hour, Yaw, *M, *FPaths::GetCleanFilename(Shot), RDSquareDynResDrawnLast()));
+			R.bShotAsked = true; R.T = 0.f;
+			return;
+		}
+		if (R.T < 1.f) return;          // (the picture is taken at the next frame's end: nothing moved until then)
+		++R.Si; R.bShotAsked = false; R.bHeld = false; R.T = 0.f;
+		if (R.Si < 4 * Nm)
+		{
+			RDSqfApplyMode(R.ShotModes[R.Si % Nm]);
+			PutAt(R.Placed); Face((R.Si / Nm) * 90.f);
+		}
+		return;
+	}
+	case 7:
+	{
+		// (the rule on at the square's middle first, then 40 m past the band: it must not hold there and parks (rd.SquareDynResPark 1);
+		//  put out there with the rule off it would never have held, and the parked column would say nothing: PR 2's review)
+		if (R.OutSq == 0)
+		{
+			if (!RDSquareDynResHolds() && R.T < 10.f) return;
+			R.OutSq = 1; PutAt(R.OutAt); Face(0.f); R.T = 0.f;
+			return;
+		}
+		if (R.T < 4.f || (!RDSquareDynResParked() && RDSquareDynResActive() && R.T < 14.f)) return;
+		R.OutSq = 0;
+		const FString Eng = RDSquareDynResEngine();
+		RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|dynout|%s|%.0f|%.2f|%.2f|%s|%.4f|%d|%d"), *City, Hour, R.OutAt.X / 100.0, R.OutAt.Y / 100.0,
+			*Eng.Left(Eng.Find(TEXT("|"))), RDSquareDynResDrawnLast(), RDSquareDynResHolds() ? 1 : 0, RDSquareDynResParked() ? 1 : 0));
+		RDSqfApplyMode(R.Modes[0]);
+		NextJob(nullptr);
 		return;
 	}
 	case 4:
 	{
 		// (a way's settle: the view turned, its streaming and the camera's lag over; then the NPCs counted once, before the measure)
 		R.MovedMax = FMath::Max(R.MovedMax, FVector::Dist2D(P->GetActorLocation(), R.Placed));
-		if (R.T < R.SettleS) return;
+		if (R.bAB) { if (!ModeSettled(R.Modes[R.Mi], FMath::Max(R.SettleS, R.ABSettleS))) return; }
+		else if (R.T < R.SettleS) return;
+		if (R.T < R.RePutWait) return;
+		if (R.bAB && PutBack(*R.Modes[R.Mi], R.Yi * 90)) return;
+		R.RePuts = 0; R.RePutWait = 0.f;
+		if (R.bAB) R.MovedMax = 0.0;   // (an A/B line's last field: how far she moved during the reading itself; a map's "pt" line keeps the settle too, as before)
 		Sample();
-		R.Frames.Reset(); R.Game = R.Draw = R.Gpu = 0.0;
+		R.Frames.Reset(); R.Game = R.Draw = R.Gpu = 0.0; R.DrawnSum = 0.0; R.DrawnMin = -1.f; R.DrawnN = 0;
 		R.Stage = 5; R.T = 0.f;
 		return;
 	}
@@ -408,6 +646,11 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		R.Frames.Add(Dt);
 		R.Game += FPlatformTime::ToMilliseconds(GGameThreadTime); R.Draw += FPlatformTime::ToMilliseconds(GRenderThreadTime);
 		R.Gpu += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0));
+		if (R.bAB)
+		{
+			const float Dn = RDSquareDynResDrawnLast();
+			if (Dn > 0.f) { R.DrawnSum += Dn; R.DrawnMin = R.DrawnMin < 0.f ? Dn : FMath::Min(R.DrawnMin, Dn); ++R.DrawnN; }
+		}
 		const int32 N = R.Frames.Num();
 		if (R.T < 8.f && (R.T < R.MeasureS || N < R.MinFrames)) return;
 		Sample();          // (and once after: the counts are the mean of the two)
@@ -416,10 +659,30 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 		const float P95 = 1000.f * Sorted[FMath::Clamp(FMath::FloorToInt(N * 0.95f), 0, N - 1)];
 		const FRDSqfPoint& Pt = R.Pts[R.Pi];
 		const float Ns = FMath::Max(1, R.NSamples);
-		RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|pt|%s|%.0f|%d|%.2f|%.2f|%d|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%.1f|%.1f|%.1f|%.1f|%d|%.0f"), *City, Hour, R.Pi,
-			Pt.At.X / 100.0, Pt.At.Y / 100.0, R.Yi * 90, N / FMath::Max(Sum, 1e-6), P95, R.Game / N, R.Draw / N, R.Gpu / N, N,
-			R.N10 / Ns, R.N20 / Ns, R.NScreen / Ns, R.NDrawn / Ns, Pt.bInSquare ? 1 : 0, R.MovedMax));
+		if (R.bAB)
+		{
+			const FString Eng = RDSquareDynResEngine();
+			RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|ab|%s|%.0f|%d|%.2f|%.2f|%d|%s|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%s|%.4f|%.4f|%.1f|%d|%d|%d|%.0f"), *City, Hour, R.Pi,
+				Pt.At.X / 100.0, Pt.At.Y / 100.0, R.Yi * 90, *R.Modes[R.Mi], N / FMath::Max(Sum, 1e-6), P95, R.Game / N, R.Draw / N, R.Gpu / N, N,
+				*Eng.Left(Eng.Find(TEXT("|"))), R.DrawnN > 0 ? R.DrawnSum / R.DrawnN : -1.0, R.DrawnMin, R.N10 / Ns, Pt.bInSquare ? 1 : 0, R.Mi,
+				R.bMetStart && RDSqfModeMet(R.Modes[R.Mi]) ? 1 : 0, R.MovedMax));
+		}
+		else
+			RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|pt|%s|%.0f|%d|%.2f|%.2f|%d|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%.1f|%.1f|%.1f|%.1f|%d|%.0f"), *City, Hour, R.Pi,
+				Pt.At.X / 100.0, Pt.At.Y / 100.0, R.Yi * 90, N / FMath::Max(Sum, 1e-6), P95, R.Game / N, R.Draw / N, R.Gpu / N, N,
+				R.N10 / Ns, R.N20 / Ns, R.NScreen / Ns, R.NDrawn / Ns, Pt.bInSquare ? 1 : 0, R.MovedMax));
 		R.N10 = R.N20 = R.NScreen = R.NDrawn = 0.0; R.NSamples = 0;
+		// (the A/B: the same way in the next mode)
+		if (R.bAB && ++R.Mi < R.Modes.Num())
+		{
+			RDSqfApplyMode(R.Modes[R.Mi]);
+			PutAt(Pt.At); Face(R.Yi * 90.f);
+			R.bHeld = false; R.Stage = 4; R.T = 0.f;
+			return;
+		}
+		R.Mi = 0;
+		if (R.bAB && R.Modes.Num() > 1) RDSqfApplyMode(R.Modes[0]);
+		R.bHeld = false;
 		if (++R.Yi < 4)
 		{
 			// (the next way: put back where the point is, if anyone pushed her)
@@ -435,7 +698,13 @@ void ARDDungeonGenerator::TickSquareMap(APawn* P)
 			if (FVector::DistSquared2D(At, R.SquareMid) > 8000.0 * 8000.0 || FMath::Abs(At.Z - R.SquareMid.Z) >= RDSqfZ) return;
 			RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|npc|%s|%.0f|%d|%.2f|%.2f|%d"), *City, Hour, R.Pi, At.X / 100.0, At.Y / 100.0, K));
 		});
-		if (++R.Pi >= R.Pts.Num()) { NextJob(nullptr); return; }
+		if (++R.Pi >= R.Pts.Num())
+		{
+			if (R.bAB && !R.OutAt.IsZero()) { RDSqfApplyMode(TEXT("on")); PutAt(R.SquareMid); Face(0.f); R.OutSq = 0; R.Stage = 7; R.T = 0.f; return; }
+			if (R.bAB) RDSqfWrite(R.File, FString::Printf(TEXT("sqmap|dynout|%s|%.0f|-1|-1|none|-1|-1|-1"), *City, Hour));
+			NextJob(nullptr);
+			return;
+		}
 		StartPoint();
 		return;
 	}

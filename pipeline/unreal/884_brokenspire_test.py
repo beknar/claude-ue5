@@ -17116,10 +17116,12 @@ def step_dynres27():
     docs/square_dynres_plan.md): Brokenspire at noon. Off by default (Disabled in the square). rd.SquareDynRes 1: on in the square, its bound
     the engine's static share (r.ScreenPercentage 60 at the console's priority: 60), the values it set; a budget of 5 ms: the engine's fraction
     falls below the bound (to the least, not under it) and the GPU's time at the same spot is lower; the band's edge from the square's side
-    (on 1 m inside the band, held 3 m past it by the margin, off 10 m past it after its ease, and not on again 3 m past it from outside); a
-    street 40 m beyond: Disabled and every value put back as it was (non-default ones set at the console's priority before); the player's
+    (on 1 m inside the band, held 3 m past it by the margin, parked 10 m past it after its ease, and not on again 3 m past it from outside); a
+    street 40 m beyond: parked (PR 2: Enabled, its least and most the static share, its budget out of reach: switched off there the GPU was
+    slow for seconds), drawn at the static share; rd.SquareDynResPark 0 there: Disabled and every value put back as it was (non-default ones
+    set at the console's priority before); back in the square from parked: on again; the player's
     OperationMode set back to 0 while held: set again; DLSS chosen while on: off at once (where DLSS runs); rd.SquareDynRes 0: off at once;
-    rd.GoTo to another city while on: off. Pictures of the square at the bound and at the least."""
+    rd.GoTo to another city while on: off under the loading cover, the values put back. Pictures of the square at the bound and at the least."""
     g = G["gen"]; res = {}; quiet(True)
     h_was = g.get_town_hour()
     def cmd(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
@@ -17219,7 +17221,7 @@ def step_dynres27():
         if half:
             band = unreal.SystemLibrary.get_console_variable_float_value("rd.SquareDynResBand") * 100.0
             # (back in first, on again; then out in steps)
-            for name, off_cm, ph in (("in_11", band - 100.0, 2), ("margin_15", band + 300.0, None), ("out_22", band + 1000.0, 0)):
+            for name, off_cm, ph in (("in_11", band - 100.0, 2), ("margin_15", band + 300.0, None), ("out_22", band + 1000.0, 4)):
                 put(V(sq.x + half + off_cm, sq.y, 0), yaw=0.0, z=0.0); stop21()
                 s = yield from sdr_settle(ph, 8.0)
                 if name == "margin_15": yield from rwait(3.0); s = sdr()
@@ -17227,11 +17229,23 @@ def step_dynres27():
                 edge[name] = s
             put(V(sq.x + half + band + 300.0, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(3.0)
             edge["margin_15_from_outside"] = sdr()
-            # ---- 5: a street 40 m beyond the band: off, the values put back
+            # ---- 5: a street 40 m beyond the band: parked (Enabled at the static share), drawn at the static share; with
+            #      rd.SquareDynResPark 0 there: off at once, the values put back; then parked again from the square
             put(V(sq.x + half + band + 4000.0, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(4.0)
             edge["street_40"] = sdr(); edge["vars_street"] = sdr_vars()
+            cmd("rd.SquareDynResPark 0"); yield from rwait(1.0)
+            edge["park0"] = sdr(); edge["vars_park0"] = sdr_vars()
+            cmd("rd.SquareDynResPark 1")
         res["edge"] = edge
-        # ---- 6: DLSS chosen while it holds (where DLSS runs)
+        # ---- 6: DLSS chosen while it holds (where DLSS runs); first on in the square (rd.SquareDynResPark 0 had let go), out to the
+        #      street to park, then back in the square: on again from parked (PR 2's review: from off it measured nothing of parking)
+        if half:
+            put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+            res["on_before_park"] = yield from sdr_settle(2, 8.0)
+            put(V(sq.x + half + band + 4000.0, sq.y, 0), yaw=0.0, z=0.0); stop21()
+            res["parked_again"] = yield from sdr_settle(4, 12.0)
+            yield from rwait(2.5)   # (past the gap, so coming back is on at once)
+            res["changes_before_back"] = len(unreal.RDSquareDynResLib.get_square_dyn_res_changes())
         put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
         res["on_again"] = yield from sdr_settle(2, 8.0)
         if up0.get("supported"):
@@ -17266,7 +17280,7 @@ def step_dynres27():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        cmd("rd.SquareDynRes 0"); cmd("rd.SquareDynResBudget 33.3"); cmd("rd.SquareDynResProbe 0")
+        cmd("rd.SquareDynRes 0"); cmd("rd.SquareDynResBudget 33.3"); cmd("rd.SquareDynResProbe 0"); cmd("rd.SquareDynResPark 1"); cmd("rd.SquareDynResAway 0")
         cmd(f"r.ScreenPercentage {sp0:g}")
         for n, v in zip(SDR_VARS, vars0): cmd(f"{n} {v:g}")
         cmd(f"r.Editor.Viewport.OverridePIEScreenPercentage {ov0}")
@@ -17285,8 +17299,16 @@ def step_dynres27():
     except Exception as e_: res["back_home"] = str(e_)
     on, ed = res.get("on", {}), res.get("edge", {})
     lo, bd = res.get("low", {}), res.get("at_bound", {})
+    ol = res.get("on_later", {})
     vc = res.get("vars_console") or [0, 0, 0, 0]
     def same_vars(v): return v is not None and len(v) == 4 and all(abs(a - b) < 0.01 for a, b in zip(v, vc))
+    def parked_vars(v, s):   # (Enabled, the least and most the static share, the budget out of reach)
+        sh = s.get("static_share", -1)
+        return v is not None and len(v) == 4 and v[0] == 2.0 and abs(v[1] - sh) < 0.6 and abs(v[2] - sh) < 0.6 and v[3] >= 999.0
+    # (the GPU's time with and without, kept as a record: in the editor the same view read 40 to 290 ms from one reading to the next
+    #  (sdr6 to sdr9), and a pair failed either way; the saving is measured in the package, square_fps.ps1 -AB)
+    res["gpu_lower_editor"] = len(res.get("gpu_ab", [])) == 4 and all(not res["gpu_ab"][i]["on"] and res["gpu_ab"][i + 1]["on"]
+        and res["gpu_ab"][i + 1]["gpu_ms"] < res["gpu_ab"][i]["gpu_ms"] for i in (0, 2)) and min(a["gpu_ms"] for a in res["gpu_ab"]) > 0
     checks = {
         "no_error": "error" not in res,
         "default_off": res.get("default_mode") == 0 and res.get("off", {}).get("holds") == 0 and res.get("off", {}).get("status") != "Enabled",
@@ -17297,9 +17319,10 @@ def step_dynres27():
         "bound_follows_sp60": abs(res.get("on_sp60", {}).get("static_share", 0) - 60.0) < 0.6 and abs(res.get("on_sp60", {}).get("max_pct", 0) - 60.0) < 0.6,
         "set_values": res.get("vars_on", [0])[0] == 2.0 and abs(res.get("vars_on", [0, 0, 0, 0])[3] - 33.3) < 0.05,
         # (what is drawn, read on the render thread: the engine's own fraction is an estimate a frame behind)
-        "never_over_share": on.get("drawn_on_n", 0) > 0 and on.get("drawn_on_max", 9) <= on.get("static_share", 0) / 100.0 + 0.005
+        # (read from on_later: the drawn frames are counted from the rule's coming on, and a slow editor may have drawn none by "on": sdr8)
+        "never_over_share": ol.get("drawn_on_n", 0) > 0 and ol.get("drawn_on_max", 9) <= ol.get("static_share", 0) / 100.0 + 0.005
             and res.get("on_again", {}).get("drawn_on_max", 9) <= res.get("on_again", {}).get("static_share", 0) / 100.0 + 0.005,
-        "first_frame_not_over": 0 < on.get("drawn_on_first", -1) <= on.get("static_share", 0) / 100.0 + 0.005,
+        "first_frame_not_over": 0 < ol.get("drawn_on_first", -1) <= ol.get("static_share", 0) / 100.0 + 0.005,
         "lowers": lo.get("drawn_on_least", -1) > 0 and lo.get("drawn_on_least", 1) < lo.get("static_share", 0) / 100.0 * 0.9,
         "not_under_least": lo.get("drawn_on_least", 0) >= lo.get("min_pct", 100) / 100.0 - 0.02,
         "off_draws_static": ed.get("street_40", {}).get("drawn_off_max", -1) > 0
@@ -17308,9 +17331,6 @@ def step_dynres27():
         # (every reading on lower than every reading off, each drawn as the rule says: on at most 0.9 of the static share, off at it)
         # (paired, each on against the off read just before it: the editor's GPU time drifts by 2.4 times between its own off readings
         #  in one run (63 and 153 ms, sdr6), so one on against every off read the drift, not the rule)
-        "gpu_lower": len(res.get("gpu_ab", [])) == 4 and all(not res["gpu_ab"][i]["on"] and res["gpu_ab"][i + 1]["on"]
-            and res["gpu_ab"][i + 1]["gpu_ms"] < res["gpu_ab"][i]["gpu_ms"] for i in (0, 2))
-            and min(a["gpu_ms"] for a in res["gpu_ab"]) > 0,
         "ab_drawn": len(res.get("gpu_ab", [])) == 4
             and all((a["drawn"] <= a["static_share"] / 100.0 * 0.9) if a["on"] else (abs(a["drawn"] - a["static_share"] / 100.0) < 0.01) for a in res["gpu_ab"]),
         "player_mode_set_again": res.get("player_mode0", {}).get("op_mode") == 2.0,
@@ -17319,16 +17339,20 @@ def step_dynres27():
         "paused_off_at_once": res.get("paused_was") is True and res.get("paused_off", {}).get("holds") == 0 and (res.get("paused_vars") or [None])[0] == (vars0 or [None])[0],
         "edge_in": ed.get("in_11", {}).get("phase") == 2,
         "edge_margin_holds": ed.get("margin_15", {}).get("phase") in (2, 3) and ed.get("margin_15", {}).get("holds") == 1,
-        "edge_out_off": ed.get("out_22", {}).get("phase") == 0 and ed.get("out_22", {}).get("status") != "Enabled",
-        "margin_not_from_outside": ed.get("margin_15_from_outside", {}).get("holds") == 0,
-        "street_off": ed.get("street_40", {}).get("holds") == 0 and ed.get("street_40", {}).get("status") != "Enabled",
-        "street_put_back": same_vars(ed.get("vars_street")),
+        # (PR 2: out of the band it parks, Enabled at the static share, instead of switching off: the switch off slowed the GPU for seconds)
+        "edge_out_parked": ed.get("out_22", {}).get("phase") == 4 and ed.get("out_22", {}).get("status") == "Enabled",
+        "margin_not_from_outside": ed.get("margin_15_from_outside", {}).get("phase") == 4,
+        "street_parked": ed.get("street_40", {}).get("phase") == 4 and ed.get("street_40", {}).get("status") == "Enabled"
+            and parked_vars(ed.get("vars_street"), ed.get("street_40", {})),
+        "park0_off_put_back": ed.get("park0", {}).get("holds") == 0 and ed.get("park0", {}).get("phase") == 0 and same_vars(ed.get("vars_park0")),
+        "parked_again": res.get("on_before_park", {}).get("phase") == 2 and res.get("parked_again", {}).get("phase") == 4,
+        "on_from_parked": res.get("on_again", {}).get("phase") == 2 and res.get("on_again", {}).get("status") == "Enabled",
         "dlss_off": (not up0.get("supported")) or (res.get("dlss", {}).get("holds") == 0 and res.get("dlss_back_tsr", {}).get("phase") == 2),
         "switch_off_at_once": res.get("switch_off", {}).get("holds") == 0 and same_vars(res.get("vars_switch_off")),
-        # (another city: the hold let go ("town changed", or "left" if her place changed first), and then off with the values put back, or
-        # on again for that city's own square: PR 1's review)
+        # (another city: let go under the travel's loading cover (or "town changed" / "left" / at world cleanup), and then off with the values
+        # put back, or on again for that city's own square: PR 1's review)
         "goto_off": res.get("on_before_goto", {}).get("phase") == 2
-            and any(c.split("|")[2] == "off" and ("town changed" in c or "|left|" in c or "world cleanup" in c) for c in res.get("changes", [])[-3:])
+            and any(c.split("|")[2] == "off" and ("loading cover" in c or "town changed" in c or "|left|" in c or "world cleanup" in c) for c in res.get("changes", [])[-3:])
             and ((res.get("after_goto", {}).get("holds") == 0 and same_vars(res.get("vars_after_goto")))
                  or "Vel Morrath" in str(res.get("after_goto", {}).get("why", ""))),
     }

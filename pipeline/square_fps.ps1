@@ -7,12 +7,17 @@
 #   player's saved settings instead of the game's defaults) [-HourTick] (the hour set every frame, as the maps of 2026-12-13 were
 #   measured; PR #257's review set it only when the clock has moved: the same 12 points read 25.6, 23.4 with the fix, then 22.5 fps, the
 #   machine slowing through the three games (squarefps_ab_*.txt): no difference the runs can show)
+# The dynamic resolution near the squares (docs/square_dynres_plan.md): -AB measures each way in turn with rd.SquareDynRes off, on, off
+#   (-Modes "on,away": the rule on, then parked, which draws as off; "off" switches it off, and the GPU is slow for up to 30 s after), -Shares "50,42,35" adds fixed shares, -Shots keeps a picture of each way and mode from the square's middle in
+#   claude_ue5\Saved\squaredynres\<label> (ignored; square_dynres_doc.py crops them for the docs), -ABSettle 3 the settle of a mode, -OffWait 12 the seconds "off" waits after the rule let go (the switch off's slow frames; "away" and "awayoff" modes measure leaving in place),
+#   -SdrVars "ParkHow=1,UnparkReset=0" sets rd.SquareDynRes<name> variables from the command line; -DynRes 1 starts the game with the rule on (its default is off) for an ordinary map run.
 # Compare readings only from games run close together: that afternoon the same points read 28.2 in the morning's games and 20 to 25 later.
 # The player's saves and settings are kept and put back, as perf_mistward.ps1 does (it shares its kept folder's way).
 # Run three cities a game at most: the six-city run of 2026-12-13 read Kethrys Spire, its fifth city four hours in, at 9 fps against 26 in a
 # fresh game (the GPU 99 % busy at 98 W against 159 W fresh, its memory full): square_fps_doc.py's --drop leaves such a city's lines out.
 param([string]$Out = "", [string]$Label = "run", [string]$Cities = "", [string]$Hours = "12", [double]$Step = 6, [double]$Ring = 12,
-      [double]$Settle = 1, [double]$Measure = 2.5, [string]$Recheck = "", [string]$Res = "", [double]$HoursLimit = 12, [switch]$PlayerSettings, [switch]$HourTick)
+      [double]$Settle = 1, [double]$Measure = 2.5, [string]$Recheck = "", [string]$Res = "", [double]$HoursLimit = 12, [switch]$PlayerSettings, [switch]$HourTick,
+      [switch]$AB, [string]$Modes = "", [string]$Shares = "", [switch]$Shots, [double]$ABSettle = 3, [double]$OffWait = 12, [int]$DynRes = -1, [string]$SdrVars = "")
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\squarefps" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $exe = "$Out\Windows\claude_ue5.exe"
@@ -56,6 +61,12 @@ try {
            "-RDSquareMapHours=$Hours", "-RDSquareMapStep=$Step", "-RDSquareMapRing=$Ring", "-RDSquareMapSettle=$Settle", "-RDSquareMapMeasure=$Measure")
     if (-not $PlayerSettings) { $a += "-RDUpscaler=0" }
     if ($HourTick) { $a += "-RDSquareMapHourTick" }
+    if ($AB) { $a += "-RDSquareMapAB"; $a += "-RDSquareMapABSettle=$ABSettle"; $a += "-RDSquareMapOffWait=$OffWait" }
+    if ($Modes) { $a += "-RDSquareMapModes=$Modes" }
+    if ($Shares) { $a += "-RDSquareMapShares=$Shares" }
+    if ($Shots) { $shotDir = Join-Path $repo "claude_ue5\Saved\squaredynres\$tag"; New-Item -ItemType Directory -Force $shotDir | Out-Null; $a += "-RDSquareMapShots=`"$shotDir`"" }
+    if ($DynRes -ge 0) { $a += "-RDSquareDynRes=$DynRes" }
+    if ($SdrVars) { $a += "-RDSquareDynResVars=$SdrVars" }
     if ($Cities) { $a += "-RDSquareMapCities=`"$Cities`"" }
     if ($Recheck) { if (-not [IO.Path]::IsPathRooted($Recheck)) { $Recheck = Join-Path (Get-Location).Path $Recheck }; $a += "-RDSquareMapRecheck=`"$Recheck`"" }
     $t0 = Get-Date
