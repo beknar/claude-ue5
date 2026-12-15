@@ -384,14 +384,14 @@ int32 ARDDungeonGenerator::RefreshWildFarms28()
 			if (F.Num() < 2) continue;
 			const FString Path = F[0].TrimStartAndEnd();
 			const float Wt = FCString::Atof(*F[1]);
-			const FString Role = F.Num() > 2 ? F[2].TrimStartAndEnd() : FString(TEXT("weed"));
+			const FString RoleS = F.Num() > 2 ? F[2].TrimStartAndEnd() : FString(TEXT("weed"));
 			bool bFound = false;
 			for (int32 Fi = 0; Fi < B.Foliage.Num(); ++Fi)
 			{
 				const FRDWildFoliage& Fo = B.Foliage[Fi];
 				if (!Fo.Mesh || Fo.Density > 0.f || Fo.Crop >= 0 || Fo.Mesh->GetPackage()->GetName() != Path) continue;
 				FRDWFarms28::FEdge E; E.Foliage = Fi; E.Weight = FMath::Max(0.f, Wt);
-				E.Role = Role == TEXT("flower") ? 1 : Role == TEXT("tall") ? 2 : 0;
+				E.Role = RoleS == TEXT("flower") ? 1 : RoleS == TEXT("tall") ? 2 : 0;
 				T->Edge.Add(E); T->EdgeWsum += E.Weight; Y->EdgeMeshes.Add(Fo.Mesh);
 				bFound = true;
 				break;
@@ -774,13 +774,13 @@ FString ARDDungeonGenerator::GetWildFarms28Info() const
 	const FRDWFarms28* T = WildFarms28Snap.Get();
 	const FRDFarmyard28Set* Y = WildFarmyard28Set.Get();
 	int32 NLay = 0; if (T) for (const FRDWFarms28::FCrop& Cr : T->Crops) NLay += Cr.Layout > 0 ? 1 : 0;
-	int32 St[4] = { 0, 0, 0, 0 }; int32 Pieces = 0;
+	int32 St[4] = { 0, 0, 0, 0 }; int32 NPieces = 0;
 	TSet<int32> Live; for (const FRDWildFarmRec& F : WildFarms) if (F.Chunk.IsValid()) Live.Add(F.Id);
-	for (const FRDFarmPiece28& Fp : WildFarmPieces28) { if (!Live.Contains(Fp.Farm)) continue; ++Pieces; if (Fp.Use == TEXT("fence")) St[FMath::Min<int32>(Fp.State, 3)]++; }
+	for (const FRDFarmPiece28& Fp : WildFarmPieces28) { if (!Live.Contains(Fp.Farm)) continue; ++NPieces; if (Fp.Use == TEXT("fence")) St[FMath::Min<int32>(Fp.State, 3)]++; }
 	FString Why;
 	for (const auto& Kv : WildFarms28Why) Why += FString::Printf(TEXT("%s%s:%d"), Why.IsEmpty() ? TEXT("") : TEXT(","), *Kv.Key.ToString(), Kv.Value);
 	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|why=%s"), RDWildFarms28Switch(), NLay, T ? T->Edge.Num() : -1,
-		Y ? Y->ByUse[0].Num() : -1, Y ? Y->ByUse[1].Num() : -1, Y ? Y->ByUse[2].Num() : -1, Y ? Y->ByUse[3].Num() : -1, WildFarmMeshes28.Num(), Pieces,
+		Y ? Y->ByUse[0].Num() : -1, Y ? Y->ByUse[1].Num() : -1, Y ? Y->ByUse[2].Num() : -1, Y ? Y->ByUse[3].Num() : -1, WildFarmMeshes28.Num(), NPieces,
 		WildFarms28Groups[0], WildFarms28Groups[1], WildFarms28Groups[2], WildFarms28Groups[3], WildFarms28Refused, St[0], St[1], St[2], St[3], WildFarms28Version, *Why);
 }
 
