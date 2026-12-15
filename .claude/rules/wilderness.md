@@ -635,3 +635,18 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   at mud over 0.1 refused every forest and jungle. Refuse where the new layer gives way (0.3).
 - **`rd.GoToBiome <biome>` is not the biome alone**: for the jungles it lands where their share of the blend is 0 (at most 0.76
   within 6 km). A test of a biome's look finds its point by the share.
+
+## The list of 2026-12-14 (PR 7: decals in the wilds, `RD/RDList28e.cpp`, `wild_decals28.py`, `888 decals28`)
+
+- **A marker line is no log entry of the thing it names**: "RDDECALS28 final compile of <name> (a 'Failed to compile' after this
+  line is real)" names the material and holds "Failed to compile": a reader of failures by name took every look's own marker as its
+  failure and refused all of them. Leave the marker out of what is read.
+- **A material's blend mode before its domain**: set to the deferred decal domain while still opaque, a new material compiles once
+  and logs "Failed to compile" (the domain takes only the translucent blends) though its final compile passes.
+- **Judge a decal on the base colour straight down over it, by blocks**: from her camera 9 m off, a decal is a strip near the top
+  of the picture and the grass in the wind changes the band round it as much. On the base colour per pixel, the same picture taken
+  twice changed in 20 to 40 % of the pixels (the ground's fine texture moves by a pixel); the means of 16-pixel blocks changed in
+  none, and every decal in 8 to 32 % of them.
+- **A keep-off padded by a decal's size refuses what stands beside it**: a farmstead's gate is by its yard buildings, and every gate
+  decal padded by its own size stood on a floor. Pad by what the decal would draw on: only the ground takes them.
+- **A cap test must reach the cap**: eight times the candidates wanted 51 against 160; the test lowers the cap instead.

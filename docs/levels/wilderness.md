@@ -1273,4 +1273,12 @@ Its seventh PR lays decals on the wilds' ground near her (C++ `RD/RDList28e.cpp`
 - **Only the ground takes them**: the wilds' instanced plants, rocks and props are made with `bReceivesDecals` off, and once a second the near chunks' other primitives and the characters near her are swept the same way.
 - **The materials** (`977 decals`, `pipeline/unreal/wild_decals28.py`): each look a pack's own deferred decal instance where it is one and compiles (Medieval Lake Village's dirt, tracks, puddle and erosion decals, Rivervale's mud road, BefourStudios' moss), else ours (`M_W28_<look>` under `/Game/RandomDungeon/Wild28/Decals`, made from the packs' textures as list 26's town decals, Substrate's translucent blend), else list 26's. The stage writes "RDDECALS28 final compile of <name>" before each compile and refuses a material the log then says failed (a failed decal draws pale squares).
 - **Switches**: `rd.WildDecals28` (0: none), `rd.WildDecals28Only <kind>` (one kind; `all` every kind), `rd.WildDecals28Density` (the candidates' multiplier, for the cap's test), `rd.WildDecals28Surface` (0: laid at the sampled height, not traced), `rd.WildDecals28Receivers` (0: no sweep).
-- **Its test** `888 decals28 -Light`: the kinds' materials deferred decals and none failed in the log; each kind found where the workers would put it, she 9 m off it, only it laid, a picture with and without, the pixels changed in its projected box against the band round it; the cap held at eight times the candidates; the same decals at the same places after she went 200 m off and came back; nothing but the ground taking them; the GPU's frame with, without and with them.
+- **Its test** `888 decals28 -Light`:
+  - **The materials:** each kind's is a deferred decal, and none failed in the log after its compile (the marker line before each compile is not counted).
+  - **Each kind found:** found where the workers would put it (a gate's nearest decal within its 5 m spread), with only it laid.
+  - **Each kind seen:** a lit picture from 9 m off it, for the eye. The judged one is straight down from over it, on the base colour under TSR with the plants, her body and the HUD hidden: its 16-pixel blocks' mean luma with the decals on and off, against the same picture taken twice.
+  - **The cap:** held at 24 with eight times the candidates.
+  - **The same decals:** at the same places after she went 200 m off and came back.
+  - **Only the ground takes them.**
+  - **The GPU's frame:** with, without and with them again.
+  - **Measured** (`test_d28f.json`): every kind laid and seen, 8 to 32 % of its blocks changed against none for the picture taken twice. The cap held at 24 of 51 wanted. The same 5 decals came back after 200 m. The GPU's cost was within its noise.

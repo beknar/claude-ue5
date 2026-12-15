@@ -1,0 +1,1111 @@
+{
+ "tag": "d28f",
+ "plan": [
+  "decals28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "decals28",
+   "ok": true,
+   "kinds": {
+    "wheel_tracks": {
+     "at": "road",
+     "found": [
+      2557.89,
+      -46.8,
+      2.54,
+      "11994236385217664499",
+      [
+       2500,
+       0
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 3,
+      "cap": 160,
+      "reach": 60,
+      "pool": 3,
+      "cells": 21,
+      "in_flight": 0,
+      "only": 0,
+      "wanted": 3,
+      "ref_town": 0,
+      "ref_clear": 0,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 226,
+      "cell_ms_max": 1.51,
+      "cells_done": 21,
+      "version": 1
+     },
+     "laid_n": 2,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "wheel_tracks",
+      "x": 255788.7,
+      "y": -4679.6,
+      "z": -393.6,
+      "n": [
+       -0.0511,
+       -0.0285,
+       0.9983
+      ],
+      "size": 253.7,
+      "len": 659.6,
+      "depth": 60.0,
+      "yaw": -145.44,
+      "key": "11994236385217664499",
+      "vis": true,
+      "fade": 0.029316,
+      "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Tracks_01.MI_Decal_Dirt_Tracks_01"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      408,
+      88,
+      774,
+      172
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.3976,
+     "lit_band": 0.2698,
+     "lit_inside_px": 30744,
+     "kept_on_put": true,
+     "bc_box": [
+      123,
+      0,
+      1040,
+      720
+     ],
+     "px_inside": 0.1858,
+     "px_band": 0.0472,
+     "inside_px": 660240,
+     "px_noise": 0.2151,
+     "inside": 0.1774,
+     "blocks": 2565,
+     "noise": 0.0
+    },
+    "dirt_path": {
+     "at": "road_edge",
+     "found": [
+      167.94,
+      -1082.96,
+      2.1,
+      "14901196429902667932",
+      [
+       0,
+       -1200
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 5,
+      "cap": 160,
+      "reach": 60,
+      "pool": 5,
+      "cells": 18,
+      "in_flight": 0,
+      "only": 1,
+      "wanted": 5,
+      "ref_town": 0,
+      "ref_clear": 0,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 499,
+      "cell_ms_max": 1.51,
+      "cells_done": 41,
+      "version": 1
+     },
+     "laid_n": 3,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "dirt_path",
+      "x": 16793.7,
+      "y": -108295.7,
+      "z": -1584.7,
+      "n": [
+       -0.0313,
+       -0.0173,
+       0.9994
+      ],
+      "size": 210.0,
+      "len": 377.9,
+      "depth": 60.0,
+      "yaw": -52.94,
+      "key": "14901196429902667932",
+      "vis": true,
+      "fade": 0.016797,
+      "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_04.MI_Decal_Dirt_04"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      490,
+      71,
+      754,
+      111
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.342,
+     "lit_band": 0.2177,
+     "lit_inside_px": 10560,
+     "kept_on_put": true,
+     "bc_box": [
+      248,
+      124,
+      923,
+      720
+     ],
+     "px_inside": 0.3959,
+     "px_band": 0.1956,
+     "inside_px": 402300,
+     "px_noise": 0.1693,
+     "inside": 0.2214,
+     "blocks": 1554,
+     "noise": 0.0
+    },
+    "worn_gate": {
+     "at": "gate",
+     "found": [
+      1049.29,
+      -147.26,
+      3.08,
+      "8567314635964105765",
+      [
+       1200,
+       0
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 2,
+      "cap": 160,
+      "reach": 60,
+      "pool": 6,
+      "cells": 21,
+      "in_flight": 0,
+      "only": 2,
+      "wanted": 2,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 853,
+      "cell_ms_max": 1.52,
+      "cells_done": 64,
+      "version": 1
+     },
+     "laid_n": 2,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "worn_gate",
+      "x": 105124.9,
+      "y": -15019.3,
+      "z": -2126.6,
+      "n": [
+       -0.0162,
+       0.0456,
+       0.9988
+      ],
+      "size": 376.7,
+      "len": 489.7,
+      "depth": 60.0,
+      "yaw": -63.19,
+      "key": "8567314637633070285",
+      "vis": true,
+      "fade": 0.021766,
+      "mat": "/Game/Rivervale/Material/MI/MI_MudRoad_Decal.MI_MudRoad_Decal"
+     },
+     "off_m": 3.53,
+     "near_m": 5.0,
+     "box": [
+      228,
+      37,
+      650,
+      78
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.0,
+     "lit_band": 0.0066,
+     "lit_inside_px": 17302,
+     "kept_on_put": true,
+     "bc_box": [
+      107,
+      0,
+      1061,
+      720
+     ],
+     "px_inside": 0.2124,
+     "px_band": 0.0947,
+     "inside_px": 686880,
+     "px_noise": 0.2209,
+     "inside": 0.1458,
+     "blocks": 2655,
+     "noise": 0.0
+    },
+    "leaf_piles": {
+     "at": "trees",
+     "found": [
+      11280.62,
+      -38357.36,
+      1.62,
+      "10711715711746415716",
+      [
+       11203,
+       -38399
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 4,
+      "cap": 160,
+      "reach": 60,
+      "pool": 6,
+      "cells": 21,
+      "in_flight": 0,
+      "only": 3,
+      "wanted": 4,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 1269,
+      "cell_ms_max": 1.52,
+      "cells_done": 86,
+      "version": 1
+     },
+     "laid_n": 3,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "leaf_piles",
+      "x": 1128062.0,
+      "y": -3835736.1,
+      "z": 10035.5,
+      "n": [
+       0.0472,
+       0.0527,
+       0.9975
+      ],
+      "size": 162.3,
+      "len": 162.3,
+      "depth": 50.0,
+      "yaw": -173.17,
+      "key": "10711715711746415716",
+      "vis": true,
+      "fade": 0.007214,
+      "mat": "/Game/RandomDungeon/Wild28/Decals/M_W28_LeafPile.M_W28_LeafPile"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      562,
+      180,
+      672,
+      216
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.472,
+     "lit_band": 0.241,
+     "lit_inside_px": 3960,
+     "kept_on_put": true,
+     "bc_box": [
+      440,
+      288,
+      729,
+      576
+     ],
+     "px_inside": 0.1332,
+     "px_band": 0.0225,
+     "inside_px": 83232,
+     "px_noise": 0.0598,
+     "inside": 0.0802,
+     "blocks": 324,
+     "noise": 0.0
+    },
+    "moss": {
+     "at": "trees",
+     "found": [
+      31545.86,
+      -17340.1,
+      1.61,
+      "9135295158654153219",
+      [
+       31547,
+       -17343
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 18,
+      "cap": 160,
+      "reach": 60,
+      "pool": 18,
+      "cells": 19,
+      "in_flight": 0,
+      "only": 4,
+      "wanted": 18,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 1584,
+      "cell_ms_max": 1.7,
+      "cells_done": 106,
+      "version": 1
+     },
+     "laid_n": 3,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "moss",
+      "x": 3154585.8,
+      "y": -1734009.9,
+      "z": 6850.8,
+      "n": [
+       -0.0564,
+       0.0135,
+       0.9983
+      ],
+      "size": 160.8,
+      "len": 160.8,
+      "depth": 50.0,
+      "yaw": -69.19,
+      "key": "9135295158654153219",
+      "vis": true,
+      "fade": 0.007147,
+      "mat": "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/Decals/MI_DecalMoss01.MI_DecalMoss01"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      553,
+      129,
+      682,
+      162
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.3178,
+     "lit_band": 0.2478,
+     "lit_inside_px": 4257,
+     "kept_on_put": true,
+     "bc_box": [
+      419,
+      267,
+      750,
+      597
+     ],
+     "px_inside": 0.2753,
+     "px_band": 0.0453,
+     "inside_px": 109230,
+     "px_noise": 0.287,
+     "inside": 0.2475,
+     "blocks": 400,
+     "noise": 0.0
+    },
+    "animal_tracks": {
+     "at": "trail",
+     "found": [
+      1081.97,
+      -92.23,
+      1.65,
+      "7912615495283932911",
+      [
+       1200,
+       0
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 3,
+      "cap": 160,
+      "reach": 60,
+      "pool": 18,
+      "cells": 19,
+      "in_flight": 0,
+      "only": 5,
+      "wanted": 3,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 1891,
+      "cell_ms_max": 1.7,
+      "cells_done": 125,
+      "version": 1
+     },
+     "laid_n": 3,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "animal_tracks",
+      "x": 108197.2,
+      "y": -9222.7,
+      "z": -2027.1,
+      "n": [
+       0.0858,
+       -0.1088,
+       0.9903
+      ],
+      "size": 164.9,
+      "len": 263.9,
+      "depth": 50.0,
+      "yaw": -68.11,
+      "key": "7912615495283932911",
+      "vis": true,
+      "fade": 0.011728,
+      "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Prints_01.MI_Decal_Dirt_Prints_01"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      530,
+      183,
+      707,
+      231
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.6315,
+     "lit_band": 0.5564,
+     "lit_inside_px": 8496,
+     "kept_on_put": true,
+     "bc_box": [
+      342,
+      234,
+      827,
+      632
+     ],
+     "px_inside": 0.4147,
+     "px_band": 0.3609,
+     "inside_px": 193030,
+     "px_noise": 0.1182,
+     "inside": 0.2264,
+     "blocks": 720,
+     "noise": 0.0
+    },
+    "animal_tracks_water": {
+     "at": "water",
+     "found": [
+      1840.43,
+      -1749.67,
+      1.61,
+      "4214653894275522914",
+      [
+       1768,
+       -1768
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 4,
+      "cap": 160,
+      "reach": 60,
+      "pool": 18,
+      "cells": 21,
+      "in_flight": 0,
+      "only": 6,
+      "wanted": 4,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 2308,
+      "cell_ms_max": 1.7,
+      "cells_done": 146,
+      "version": 1
+     },
+     "laid_n": 3,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "animal_tracks_water",
+      "x": 184043.1,
+      "y": -174967.4,
+      "z": -1930.4,
+      "n": [
+       0.2828,
+       0.0102,
+       0.9591
+      ],
+      "size": 161.1,
+      "len": 257.7,
+      "depth": 50.0,
+      "yaw": -174.91,
+      "key": "4214653894275522914",
+      "vis": true,
+      "fade": 0.011454,
+      "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Prints_01.MI_Decal_Dirt_Prints_01"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      534,
+      158,
+      697,
+      192
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.5229,
+     "lit_band": 0.4449,
+     "lit_inside_px": 5542,
+     "kept_on_put": true,
+     "bc_box": [
+      438,
+      219,
+      731,
+      646
+     ],
+     "px_inside": 0.4611,
+     "px_band": 0.2348,
+     "inside_px": 125111,
+     "px_noise": 0.0842,
+     "inside": 0.3205,
+     "blocks": 468,
+     "noise": 0.0
+    },
+    "water_stains": {
+     "at": "water",
+     "found": [
+      1843.73,
+      -1782.48,
+      2.42,
+      "5009609779248116764",
+      [
+       1768,
+       -1768
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 1,
+      "cap": 160,
+      "reach": 60,
+      "pool": 18,
+      "cells": 26,
+      "in_flight": 0,
+      "only": 7,
+      "wanted": 1,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 2806,
+      "cell_ms_max": 1.7,
+      "cells_done": 151,
+      "version": 1
+     },
+     "laid_n": 1,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "water_stains",
+      "x": 184372.5,
+      "y": -178248.2,
+      "z": -1984.4,
+      "n": [
+       0.2528,
+       0.0116,
+       0.9674
+      ],
+      "size": 242.5,
+      "len": 363.7,
+      "depth": 60.0,
+      "yaw": -136.22,
+      "key": "5009609779248116764",
+      "vis": true,
+      "fade": 0.016164,
+      "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Erosion_Channel_02_Water.MI_Decal_Erosion_Channel_02_Water"
+     },
+     "off_m": 0.01,
+     "near_m": 1.5,
+     "box": [
+      498,
+      144,
+      748,
+      212
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.4678,
+     "lit_band": 0.372,
+     "lit_inside_px": 17000,
+     "kept_on_put": true,
+     "bc_box": [
+      249,
+      98,
+      920,
+      720
+     ],
+     "px_inside": 0.1846,
+     "px_band": 0.0046,
+     "inside_px": 417362,
+     "px_noise": 0.0915,
+     "inside": 0.1791,
+     "blocks": 1558,
+     "noise": 0.0
+    },
+    "wet_patch": {
+     "at": "hollow",
+     "found": [
+      4012.55,
+      -9.29,
+      2.17,
+      "15608893603693943619",
+      [
+       4000,
+       0
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 3,
+      "cap": 160,
+      "reach": 60,
+      "pool": 18,
+      "cells": 21,
+      "in_flight": 0,
+      "only": 8,
+      "wanted": 3,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 3346,
+      "cell_ms_max": 1.7,
+      "cells_done": 172,
+      "version": 1
+     },
+     "laid_n": 1,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "wet_patch",
+      "x": 401254.5,
+      "y": -928.6,
+      "z": 5974.8,
+      "n": [
+       -0.2371,
+       -0.1745,
+       0.9557
+      ],
+      "size": 216.6,
+      "len": 281.6,
+      "depth": 60.0,
+      "yaw": 139.9,
+      "key": "15608893603693943619",
+      "vis": true,
+      "fade": 0.012517,
+      "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Puddle_02.MI_Decal_Dirt_Puddle_02"
+     },
+     "off_m": 0.01,
+     "near_m": 1.5,
+     "box": [
+      510,
+      94,
+      727,
+      137
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.4325,
+     "lit_band": 0.0557,
+     "lit_inside_px": 9331,
+     "kept_on_put": true,
+     "bc_box": [
+      312,
+      155,
+      859,
+      712
+     ],
+     "px_inside": 0.4877,
+     "px_band": 0.3307,
+     "inside_px": 304679,
+     "px_noise": 0.0,
+     "inside": 0.2526,
+     "blocks": 1156,
+     "noise": 0.0
+    },
+    "field_headland": {
+     "at": "field_edge",
+     "found": [
+      704.62,
+      1914.64,
+      1.52,
+      "2653494683420390324",
+      [
+       684,
+       1879
+      ]
+     ],
+     "settled": {
+      "on": 1,
+      "kinds": 10,
+      "laid": 2,
+      "cap": 160,
+      "reach": 60,
+      "pool": 18,
+      "cells": 20,
+      "in_flight": 0,
+      "only": 9,
+      "wanted": 2,
+      "ref_town": 0,
+      "ref_clear": 2,
+      "ref_surface": 0,
+      "waiting": 0,
+      "receivers_off": 3803,
+      "cell_ms_max": 1.7,
+      "cells_done": 192,
+      "version": 1
+     },
+     "laid_n": 1,
+     "laid_other_kinds": 0,
+     "decal": {
+      "kind": "field_headland",
+      "x": 70461.8,
+      "y": 191463.8,
+      "z": 921.1,
+      "n": [
+       -0.1736,
+       0.024,
+       0.9845
+      ],
+      "size": 152.1,
+      "len": 213.0,
+      "depth": 50.0,
+      "yaw": 7.41,
+      "key": "2653494683420390324",
+      "vis": true,
+      "fade": 0.009466,
+      "mat": "/Game/Rivervale/Material/MI/MI_MudRoad_Decal.MI_MudRoad_Decal"
+     },
+     "off_m": 0.0,
+     "near_m": 1.5,
+     "box": [
+      555,
+      80,
+      673,
+      107
+     ],
+     "laid_when_off": 0,
+     "lit_inside": 0.5656,
+     "lit_band": 0.5554,
+     "lit_inside_px": 3186,
+     "kept_on_put": true,
+     "bc_box": [
+      442,
+      250,
+      727,
+      615
+     ],
+     "px_inside": 0.3176,
+     "px_band": 0.2122,
+     "inside_px": 104025,
+     "px_noise": 0.1017,
+     "inside": 0.2032,
+     "blocks": 374,
+     "noise": 0.0
+    }
+   },
+   "kinds_list": [
+    {
+     "name": "wheel_tracks",
+     "at": "road",
+     "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Tracks_01.MI_Decal_Dirt_Tracks_01",
+     "decal": true,
+     "biomes": []
+    },
+    {
+     "name": "dirt_path",
+     "at": "road_edge",
+     "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_04.MI_Decal_Dirt_04",
+     "decal": true,
+     "biomes": []
+    },
+    {
+     "name": "worn_gate",
+     "at": "gate",
+     "mat": "/Game/Rivervale/Material/MI/MI_MudRoad_Decal.MI_MudRoad_Decal",
+     "decal": true,
+     "biomes": []
+    },
+    {
+     "name": "leaf_piles",
+     "at": "trees",
+     "mat": "/Game/RandomDungeon/Wild28/Decals/M_W28_LeafPile.M_W28_LeafPile",
+     "decal": true,
+     "biomes": [
+      "temperate autumn forests",
+      "temperate aspen",
+      "jungles",
+      "meadows",
+      "grasslands",
+      "hills",
+      "farms",
+      "plains"
+     ]
+    },
+    {
+     "name": "moss",
+     "at": "trees",
+     "mat": "/Game/BefourStudios/RiversideEuropeanVillage/Materials/MaterialInstances/Decals/MI_DecalMoss01.MI_DecalMoss01",
+     "decal": true,
+     "biomes": [
+      "pine forests",
+      "boreal pine forest",
+      "taigas",
+      "temperate aspen",
+      "marshes",
+      "wetlands",
+      "jungles",
+      "highland moorland"
+     ]
+    },
+    {
+     "name": "animal_tracks",
+     "at": "trail",
+     "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Prints_01.MI_Decal_Dirt_Prints_01",
+     "decal": true,
+     "biomes": []
+    },
+    {
+     "name": "animal_tracks_water",
+     "at": "water",
+     "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Prints_01.MI_Decal_Dirt_Prints_01",
+     "decal": true,
+     "biomes": []
+    },
+    {
+     "name": "water_stains",
+     "at": "water",
+     "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Erosion_Channel_02_Water.MI_Decal_Erosion_Channel_02_Water",
+     "decal": true,
+     "biomes": []
+    },
+    {
+     "name": "wet_patch",
+     "at": "hollow",
+     "mat": "/Game/Medieval_Lake_Village/Materials/MI_Decal_Dirt_Puddle_02.MI_Decal_Dirt_Puddle_02",
+     "decal": true,
+     "biomes": [
+      "grasslands",
+      "meadows",
+      "farms",
+      "plains",
+      "marshes",
+      "wetlands",
+      "temperate autumn forests",
+      "temperate aspen",
+      "pine forests",
+      "coastal regions",
+      "hills",
+      "highland moorland",
+      "jungles",
+      "taigas",
+      "boreal pine forest"
+     ]
+    },
+    {
+     "name": "field_headland",
+     "at": "field_edge",
+     "mat": "/Game/Rivervale/Material/MI/MI_MudRoad_Decal.MI_MudRoad_Decal",
+     "decal": true,
+     "biomes": [
+      "farms"
+     ]
+    }
+   ],
+   "log_failures": {
+    "MI_DecalMoss01": [],
+    "MI_Decal_Dirt_04": [],
+    "MI_Decal_Dirt_Prints_01": [],
+    "MI_Decal_Dirt_Puddle_02": [],
+    "MI_Decal_Dirt_Tracks_01": [],
+    "MI_Decal_Erosion_Channel_02_Water": [],
+    "MI_MudRoad_Decal": [],
+    "M_W28_LeafPile": []
+   },
+   "place": {
+    "at_m": [
+     11272,
+     -38357
+    ],
+    "kind": "leaf_piles",
+    "info": {
+     "on": 1,
+     "kinds": 10,
+     "laid": 6,
+     "cap": 160,
+     "reach": 60,
+     "pool": 18,
+     "cells": 21,
+     "in_flight": 0,
+     "only": -1,
+     "wanted": 6,
+     "ref_town": 0,
+     "ref_clear": 2,
+     "ref_surface": 0,
+     "waiting": 0,
+     "receivers_off": 4145,
+     "cell_ms_max": 1.81,
+     "cells_done": 213,
+     "version": 1
+    },
+    "laid_35m": 5,
+    "fade_min": 0.005145,
+    "depth_max_cm": 60.0,
+    "normal_z_min": 0.994,
+    "by_kind": {
+     "leaf_piles": 4,
+     "wet_patch": 2
+    }
+   },
+   "receivers": [
+    "152",
+    "0",
+    "15",
+    "0",
+    ""
+   ],
+   "away_info": {
+    "on": 1,
+    "kinds": 10,
+    "laid": 6,
+    "cap": 160,
+    "reach": 60,
+    "pool": 18,
+    "cells": 21,
+    "in_flight": 0,
+    "only": -1,
+    "wanted": 6,
+    "ref_town": 0,
+    "ref_clear": 2,
+    "ref_surface": 0,
+    "waiting": 0,
+    "receivers_off": 4248,
+    "cell_ms_max": 1.81,
+    "cells_done": 234,
+    "version": 1
+   },
+   "away_still_laid": 0,
+   "back_info": {
+    "on": 1,
+    "kinds": 10,
+    "laid": 6,
+    "cap": 160,
+    "reach": 60,
+    "pool": 18,
+    "cells": 21,
+    "in_flight": 0,
+    "only": -1,
+    "wanted": 6,
+    "ref_town": 0,
+    "ref_clear": 2,
+    "ref_surface": 0,
+    "waiting": 0,
+    "receivers_off": 4424,
+    "cell_ms_max": 1.81,
+    "cells_done": 255,
+    "version": 1
+   },
+   "revisit": {
+    "first": 5,
+    "back": 5,
+    "common": 5,
+    "first_not_back": 0,
+    "back_not_first": 0,
+    "moved_cm": 0.0,
+    "dz_cm": 0.0,
+    "computed_again": true
+   },
+   "cap_info": {
+    "on": 1,
+    "kinds": 10,
+    "laid": 24,
+    "cap": 24,
+    "reach": 60,
+    "pool": 24,
+    "cells": 21,
+    "in_flight": 0,
+    "only": -1,
+    "wanted": 51,
+    "ref_town": 0,
+    "ref_clear": 2,
+    "ref_surface": 0,
+    "waiting": 0,
+    "receivers_off": 4424,
+    "cell_ms_max": 6.37,
+    "cells_done": 276,
+    "version": 2
+   },
+   "gpu_ms": {
+    "on": 16.408,
+    "off": 16.486,
+    "on_again": 16.395,
+    "laid": 6,
+    "cost": -0.085
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_d28f_decals28_wheel_tracks_on.png",
+  "wd_d28f_decals28_wheel_tracks_off.png",
+  "wd_d28f_decals28_wheel_tracks_bc_on.png",
+  "wd_d28f_decals28_wheel_tracks_bc_on2.png",
+  "wd_d28f_decals28_wheel_tracks_bc_off.png",
+  "wd_d28f_decals28_dirt_path_on.png",
+  "wd_d28f_decals28_dirt_path_off.png",
+  "wd_d28f_decals28_dirt_path_bc_on.png",
+  "wd_d28f_decals28_dirt_path_bc_on2.png",
+  "wd_d28f_decals28_dirt_path_bc_off.png",
+  "wd_d28f_decals28_worn_gate_on.png",
+  "wd_d28f_decals28_worn_gate_off.png",
+  "wd_d28f_decals28_worn_gate_bc_on.png",
+  "wd_d28f_decals28_worn_gate_bc_on2.png",
+  "wd_d28f_decals28_worn_gate_bc_off.png",
+  "wd_d28f_decals28_leaf_piles_on.png",
+  "wd_d28f_decals28_leaf_piles_off.png",
+  "wd_d28f_decals28_leaf_piles_bc_on.png",
+  "wd_d28f_decals28_leaf_piles_bc_on2.png",
+  "wd_d28f_decals28_leaf_piles_bc_off.png",
+  "wd_d28f_decals28_moss_on.png",
+  "wd_d28f_decals28_moss_off.png",
+  "wd_d28f_decals28_moss_bc_on.png",
+  "wd_d28f_decals28_moss_bc_on2.png",
+  "wd_d28f_decals28_moss_bc_off.png",
+  "wd_d28f_decals28_animal_tracks_on.png",
+  "wd_d28f_decals28_animal_tracks_off.png",
+  "wd_d28f_decals28_animal_tracks_bc_on.png",
+  "wd_d28f_decals28_animal_tracks_bc_on2.png",
+  "wd_d28f_decals28_animal_tracks_bc_off.png",
+  "wd_d28f_decals28_animal_tracks_water_on.png",
+  "wd_d28f_decals28_animal_tracks_water_off.png",
+  "wd_d28f_decals28_animal_tracks_water_bc_on.png",
+  "wd_d28f_decals28_animal_tracks_water_bc_on2.png",
+  "wd_d28f_decals28_animal_tracks_water_bc_off.png",
+  "wd_d28f_decals28_water_stains_on.png",
+  "wd_d28f_decals28_water_stains_off.png",
+  "wd_d28f_decals28_water_stains_bc_on.png",
+  "wd_d28f_decals28_water_stains_bc_on2.png",
+  "wd_d28f_decals28_water_stains_bc_off.png",
+  "wd_d28f_decals28_wet_patch_on.png",
+  "wd_d28f_decals28_wet_patch_off.png",
+  "wd_d28f_decals28_wet_patch_bc_on.png",
+  "wd_d28f_decals28_wet_patch_bc_on2.png",
+  "wd_d28f_decals28_wet_patch_bc_off.png",
+  "wd_d28f_decals28_field_headland_on.png",
+  "wd_d28f_decals28_field_headland_off.png",
+  "wd_d28f_decals28_field_headland_bc_on.png",
+  "wd_d28f_decals28_field_headland_bc_on2.png",
+  "wd_d28f_decals28_field_headland_bc_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
