@@ -71,6 +71,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			if (R.StartsWith(TEXT("biomes=savannahs;")) && R.Contains(TEXT("name=dry riverbed"))) R = TEXT("biomes=savannahs;n=2;len=900-2200;w=14-24;d=1.4-2.4;wall=0.3;turn=9;name=dry riverbed");
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE -NoWorld28: the world before the list of 2026-12-14's PR 4 (%d biomes)"), Table.Num());
 	}
+	RDWildLandmarks28Set(W, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);          // (the list of 2026-12-14, PR 10: the landmarks' sites the world's own)
 	W.Init(Seed, Table);
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE the world made: seed %u, %d biomes, %d towns, %d roads, %d channels, %d crossroads, %.2f s"), Seed, W.Biomes.Num(), W.Towns.Num(), W.Roads.Num(), W.Channels.Num(), W.Crossroads.Num(), W.InitSeconds);
 	for (const FVector2D& Q : W.Crossroads) UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE crossroads at (%.0f, %.0f)"), Q.X, Q.Y);
@@ -287,6 +288,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		// (the places, structures and scenery as the game's StartWild gives them: their clears take plants away)
 		W28.PoiKinds = Gen->WildPoiKinds; W28.PoiFill = Gen->WildPoiFill; W28.SiteKinds = Gen->WildSiteKinds; W28.SiteFill = Gen->WildSiteFill;
 		W28.SceneryKinds = Gen->WildSceneryKinds; W28.SceneryFill = Gen->WildSceneryFill;
+		W28.LandmarkBiomes28 = W.LandmarkBiomes28; W28.RegionLmBiomes28 = W.RegionLmBiomes28;          // (PR 10)
 		W28.Init(Seed, Bs);
 		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
 		const double T1 = FPlatformTime::Seconds();
@@ -294,7 +296,10 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		// paths statistic with them; without it none, as before PR 5)
 		const int32 Tr28 = FParse::Param(*Params, TEXT("Layers28Trails")) ? 1 : 0;
 		Txt += FString::Printf(TEXT("trails28|%d\n"), Tr28);
-		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt, Tr28);
+		// (PR 10: -Layers28Gates=<n>, rd.Grass28 bit 1 and rd.Meadows28 bit 2: C made with those switches on and their groups)
+		int32 Gt28 = 0; FParse::Value(*Params, TEXT("Layers28Gates="), Gt28);
+		Txt += FString::Printf(TEXT("gates28|%d\n"), Gt28);
+		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt, Tr28, (uint32)Gt28, &Gen->WildGroups28);
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE layers28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("layers28.txt")));
 	}
@@ -312,6 +317,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		W5.bPortSea = W.bPortSea; W5.ChannelRules = W.ChannelRules; W5.bTerraces15 = W.bTerraces15; W5.bTerraceGroundOff = W.bTerraceGroundOff;
 		W5.PoiKinds = Gen->WildPoiKinds; W5.PoiFill = Gen->WildPoiFill; W5.SiteKinds = Gen->WildSiteKinds; W5.SiteFill = Gen->WildSiteFill;
 		W5.SceneryKinds = Gen->WildSceneryKinds; W5.SceneryFill = Gen->WildSceneryFill;
+		W5.LandmarkBiomes28 = W.LandmarkBiomes28; W5.RegionLmBiomes28 = W.RegionLmBiomes28;          // (PR 10)
 		W5.Init(Seed, Table);
 		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
 		const double T1 = FPlatformTime::Seconds();
@@ -348,6 +354,53 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE jungle28: off is PR 4's %s, %.1f s"), bSame ? TEXT("yes") : TEXT("NO"), FPlatformTime::Seconds() - T1);
 		bOk &= bSame;
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("jungle28.txt")));
+	}
+	// (the list of 2026-12-14's PR 12, -Savannah28: the savannahs (RDList28j.cpp) on a square of the biome (-Savannah28Half=, 600 m) round its
+	// first point from (X, Y): rd.Savannah28 0 against the table without PR 12 (the same instances), 1 against 1 in the reverse order, the
+	// acacias' spacing and ground, the shrubs' and rocks' distance to the trees and trails against a random scatter's, into savannah28.txt;
+	// the plants' footprints and the places, structures and scenery as the game's StartWild gives them, the trails as rd.Trails28 1's)
+	if (FParse::Param(*Params, TEXT("Savannah28")))
+	{
+		double Sh = 600.0; FParse::Value(*Params, TEXT("Savannah28Half="), Sh);
+		TArray<FRDWildBiome> Bs = Table;
+		for (FRDWildBiome& Bm : Bs) for (FRDWildFoliage& Fo : Bm.Foliage)
+			if (Fo.Mesh) { const FBoxSphereBounds Bd = Fo.Mesh->GetBounds(); Fo.Radius18 = FMath::Max(Bd.BoxExtent.X, Bd.BoxExtent.Y); Fo.Height18 = 2.f * Bd.BoxExtent.Z; }
+		const TArray<FRDWildBiome> Bs0 = RDWildSavannah28Strip(Bs);
+		FRDWildWorld Ws, Ws0;
+		for (FRDWildWorld* Wp : { &Ws, &Ws0 })
+		{
+			Wp->bPortSea = W.bPortSea; Wp->ChannelRules = W.ChannelRules; Wp->bTerraces15 = W.bTerraces15; Wp->bTerraceGroundOff = W.bTerraceGroundOff;
+			Wp->PoiKinds = Gen->WildPoiKinds; Wp->PoiFill = Gen->WildPoiFill; Wp->SiteKinds = Gen->WildSiteKinds; Wp->SiteFill = Gen->WildSiteFill;
+			Wp->SceneryKinds = Gen->WildSceneryKinds; Wp->SceneryFill = Gen->WildSceneryFill;
+		}
+		Ws.Init(Seed, Bs); Ws0.Init(Seed, Bs0);
+		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
+		const double T1 = FPlatformTime::Seconds();
+		bOk &= RDWildSavannah28Probe(Ws, Ws0, Bs, Bs0, X, Y, Sh, Gen->WildChunkM, Gen->WildStepM, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE savannah28: %.1f s"), FPlatformTime::Seconds() - T1);
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("savannah28.txt")));
+	}
+	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
+	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)
+	{
+		FString Fs;
+		if (FParse::Value(*Params, TEXT("Ground28Find="), Fs, false))
+		{
+			FRDWildWorld W6;
+			W6.bPortSea = W.bPortSea; W6.ChannelRules = W.ChannelRules; W6.bTerraces15 = W.bTerraces15; W6.bTerraceGroundOff = W.bTerraceGroundOff;
+			W6.PoiKinds = Gen->WildPoiKinds; W6.PoiFill = Gen->WildPoiFill; W6.SiteKinds = Gen->WildSiteKinds; W6.SiteFill = Gen->WildSiteFill;
+			W6.SceneryKinds = Gen->WildSceneryKinds; W6.SceneryFill = Gen->WildSceneryFill;
+			W6.Init(Seed, Table);
+			FString Txt = FString::Printf(TEXT("seed|%u\n"), Seed);
+			TArray<FString> Asks; Fs.ParseIntoArray(Asks, TEXT(";"));
+			for (const FString& A : Asks)
+			{
+				TArray<FString> P; A.ParseIntoArray(P, TEXT(","));
+				if (P.Num() < 3) continue;
+				RDWildGround28FindProbe(W6, FCString::Atoi(*P[0]), FCString::Atod(*P[1]), FCString::Atod(*P[2]), 320.0, Txt);
+			}
+			bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("ground28find.txt")));
+		}
 	}
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE written to %s: %s"), *Out, bOk ? TEXT("ok") : TEXT("FAILED"));
 	return bOk ? 0 : 1;

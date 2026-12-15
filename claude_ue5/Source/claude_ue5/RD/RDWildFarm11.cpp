@@ -705,7 +705,14 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 		TSet<int32> Alive;
 		for (const FRDWildFarmRec& F : WildFarms) if (F.Chunk.IsValid() && F.Id != P.Id) Alive.Add(F.Id);
 		WildFarmBldLines.RemoveAll([&](const FString& L) { TArray<FString> F; L.ParseIntoArray(F, TEXT("|")); return F.Num() < 2 || !Alive.Contains(FCString::Atoi(*F[1])); });
+		WildFarmPieces28.RemoveAll([&](const FRDFarmPiece28& F) { return !Alive.Contains(F.Farm); });          // (PR 9's records, as the lines)
 	}
+	// (the list of 2026-12-14's PR 9 (RDList28g.cpp): rd.Farms28 read once for the farm; its fences counted as laid, its layout gathered;
+	// nothing of it draws from R, so with the switch 0 every draw and piece is as before)
+	const bool bF28 = WildFarms28On();
+	if (bF28 && !WildFarmyard28Set.IsValid()) RefreshWildFarms28();
+	int32 Fence28N = 0;
+	FRDFarmLayout28 L28;
 	FRDWildFarmRec Rec; Rec.Id = P.Id; Rec.Name = P.Name; Rec.At = P.At; Rec.Yaw = P.Yaw; Rec.Chunk = C; Rec.Design = Design;
 	Rec.Door0 = C->Doors.Num(); Rec.House0 = C->Houses.Num(); Rec.Clear0 = C->Clears.Num();
 	auto Keep = [&](UActorComponent* X) { if (X) Rec.Comps.Add(X); };
@@ -753,12 +760,46 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 		const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)) - (bAlongY ? 90.f : 0.f);
 		const FVector Sc3 = bAlongY ? FVector(Sc, Sc * Stretch, Sc) : FVector(Sc * Stretch, Sc, Sc);
 		const FQuat Q = FRotator(0.f, Yaw, 0.f).Quaternion();
+		const int32 Fn = Fence28N++;
+		// (PR 9: each piece recorded for the tests, whole or not (with rd.Farms28 0 every piece whole, laid as before))
+		auto Record28 = [&](UInstancedStaticMeshComponent* Is, uint8 State, const FVector& AtW)
+		{
+			FRDFarmPiece28 Fp; Fp.Farm = P.Id; Fp.Use = FName(TEXT("fence")); Fp.Design = M->GetFName();
+			Fp.Comp = Is; Fp.Index = Is ? Is->GetInstanceCount() - 1 : -1; Fp.State = State; Fp.At = AtW; Fp.RadiusM = (float)(Piece_ / 200.0);
+			WildFarmPieces28.Add(MoveTemp(Fp));
+		};
 		for (int32 K = 0; K < N; ++K)
 		{
 			const FVector2D Cp = Wa + Dir * ((K + 0.5) * Len / N / 100.0);
 			const float Z = WildGroundZ(FVector(Cp.X * 100.0, Cp.Y * 100.0, 0.0));
 			const FVector Off = Q.RotateVector(FVector(Mid.X, Mid.Y, 0.0) * Sc3) + FVector(0.0, 0.0, Bx.Min.Z * Sc3.Z);
-			Comp(M, FTransform(Q, FVector(Cp.X * 100.0, Cp.Y * 100.0, Z - 8.f * Sc) - Off - O, Sc3), true);
+			const FVector AtW(Cp.X * 100.0, Cp.Y * 100.0, Z);
+			float Lean = 0.f;
+			const int32 St28 = bF28 ? WildFence28(P.Id, Fn, K, ScMul < 0.95f, Lean) : 0;
+			if (St28 == 0)
+			{
+				// (as Comp lays it, the same sums in the same order: the chunk's corner taken off and added back, the batch of its mesh)
+				const FTransform T0(Q, FVector(Cp.X * 100.0, Cp.Y * 100.0, Z - 8.f * Sc) - Off - O, Sc3);
+				Record28(WildFarmInstance(C, Rec, M, FTransform(T0.GetRotation(), T0.GetTranslation() + O, T0.GetScale3D()), true, nullptr), 0, AtW);
+				continue;
+			}
+			if (St28 == 3) { Record28(nullptr, 3, AtW); continue; }          // (a section gone: its gap)
+			// (leaning or fallen: turned about the line along its foot (its box's bottom middle), that line kept on the ground; a fallen one
+			// lies beside its line on the lower of the ground there and where its top falls, lifted by half its depth, with no collision)
+			const FVector Ax(Dir.X, Dir.Y, 0.0);
+			const FQuat Q2 = FQuat(Ax, FMath::DegreesToRadians(Lean)) * Q;
+			const FVector Foot = Q2.RotateVector(FVector(Mid.X, Mid.Y, Bx.Min.Z) * Sc3);
+			FVector Target(Cp.X * 100.0, Cp.Y * 100.0, Z - 8.f * Sc);
+			if (St28 == 2)
+			{
+				const FVector Up = Q2.RotateVector(FVector::UpVector);
+				const double Hh = Ext.Z * Sc3.Z * 0.5;
+				const float Zf = WildGroundZ(FVector(Target.X + Up.X * Hh, Target.Y + Up.Y * Hh, 0.0));
+				const double Depth = (bAlongY ? Ext.X * Sc3.X : Ext.Y * Sc3.Y);
+				Target.Z = FMath::Min(Z, Zf) + Depth * 0.5 * FMath::Abs(FMath::Sin(FMath::DegreesToRadians(Lean))) - 2.0;
+			}
+			UInstancedStaticMeshComponent* Is = WildFarmInstance(C, Rec, M, FTransform(Q2, Target - Foot, Sc3), St28 == 1, nullptr);
+			Record28(Is, (uint8)St28, AtW);
 		}
 	};
 	// (the side of a rectangle that faces the farm's middle: its gate's; 0 -U, 1 +U, 2 -V, 3 +V)
@@ -848,6 +889,8 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 			const float Hx = FMath::Clamp(Pt.Nx, 2, 6) * TileSize * 0.5f / 100.f, Dy = RDWF11DoorY(Pt.Kind, Pt.Ny, TileSize) / 100.f;
 			const FVector2D Fw(FMath::Cos(FMath::DegreesToRadians(Pt.Yaw)), FMath::Sin(FMath::DegreesToRadians(Pt.Yaw))), Sd(-Fw.Y, Fw.X);
 			const FVector2D Door = FVector2D(Pt.U, Pt.V) + Fw * (Hx + 1.8f) + Sd * Dy;
+			// (PR 9: its footprint, kind and door for the troughs, manure and groups)
+			L28.Blds.Add(FVector4(Pt.U, Pt.V, Hx, FMath::Clamp(Pt.Ny, 2, 6) * TileSize * 0.5f / 100.f)); L28.BldYaw.Add(Pt.Yaw); L28.BldKind.Add(Pt.Kind); L28.Doors.Add(Door);
 			if (K == TEXT("house") && HouseDoor.X > 1e8f)
 			{
 				HouseDoor = Door;
@@ -863,6 +906,14 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 		{
 			UStaticMesh* M = Pick(TEXT("paddock"), TEXT("fence"));
 			const TArray<TPair<FString, int32>> Ak = RDWF11Animals(Pt.Animals);
+			// (PR 9: the pen for its trough and manure: a round one's half v < 0, its gate facing the middle; a double one's side + 4:
+			// a gate in each half's side, at U -/+ Hu/2 (PR #270's review: recorded at the middle, the real gates 3 m from it))
+			{
+				const int32 G28 = GateSide(Pt.U, Pt.V);
+				const bool bDouble28 = Pt.Shape == 1 && Ak.Num() >= 2;
+				L28.Pens.Add(FVector4(Pt.U, Pt.V, Pt.Hu, Pt.Shape == 2 ? -1.f : Pt.Hv));
+				L28.PenGate.Add(Pt.Shape == 2 ? -1 : bDouble28 ? 4 + (G28 < 2 ? 2 + (Pt.V > 0.f ? 0 : 1) : G28) : G28);
+			}
 			if (Pt.Shape == 2)
 			{
 				// (round: the animals in the square inside it)
@@ -904,6 +955,7 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 			// (a low fence round beds of the town's crops (Town.CropN), its harvest by the gate (F))
 			UStaticMesh* M = Pick(TEXT("paddock"), TEXT("fence"));
 			const int32 G = GateSide(Pt.U, Pt.V);
+			L28.Pens.Add(FVector4(Pt.U, Pt.V, Pt.Hu, Pt.Hv)); L28.PenGate.Add(-2 - G);          // (PR 9: a garden, no trough; its gate's side)
 			PenRect(Pt.U, Pt.V, Pt.Hu, Pt.Hv, 1.4f, G, 0xF, M, 0.7f);
 			TArray<int32> Crops;
 			for (const TCHAR Ch : Pt.Variant) if (Ch >= TEXT('1') && Ch <= TEXT('6')) Crops.AddUnique(Ch - TEXT('1'));
@@ -949,9 +1001,13 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 			// (a yard thing: the wild pieces of its name)
 			const FString Or = K == TEXT("trough") ? FString(TEXT("hay")) : K == TEXT("woodpile") ? FString(TEXT("log")) : FString();
 			const float Sink = K == TEXT("scarecrow") ? 15.f : K == TEXT("woodpile") ? 3.f : K == TEXT("trough") || K == TEXT("hay") ? 5.f : 10.f;
+			L28.Things.Add(FVector(Pt.U, Pt.V, K == TEXT("cart") ? 2.6f : 1.6f));          // (PR 9: kept clear of the groups)
 			if (PutMesh(Pick(K, Or), Pt.U, Pt.V, Pt.Yaw, Sink) && K == TEXT("well")) WellAt = FVector2D(Pt.U, Pt.V);
 		}
 	}
+	// (PR 9, RDList28g.cpp: the troughs and manure by the pens and barns, the farmyard groups at the yard's edge and the field gates; their
+	// clears among the farm's own)
+	if (bF28) LayWildFarm28(C, P, Rec, L28);
 	Rec.Door1 = C->Doors.Num(); Rec.House1 = C->Houses.Num(); Rec.Clear1 = C->Clears.Num();
 	// ---- the family (the old layout's): the farmer at a sown plot's edge, the farmwife at the first pen's gate, a farmhand before
 	// the barn's door, a child by the well (or the house's door)

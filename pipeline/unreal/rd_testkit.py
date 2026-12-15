@@ -6,8 +6,8 @@ import time
 import zlib
 
 
-def lumas(path, box=(0.0, 0.0, 1.0, 1.0), every=2):
-    """(x share, y share, luma) of every <every>th row and every 4th pixel of the box (shares of the width and height) of a PNG"""
+def lumas(path, box=(0.0, 0.0, 1.0, 1.0), every=2, col_every=4):
+    """(x share, y share, luma) of every <every>th row and every <col_every>th pixel of the box (shares of the width and height) of a PNG"""
     data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
     while pos + 8 <= len(data):
         ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
@@ -29,7 +29,7 @@ def lumas(path, box=(0.0, 0.0, 1.0, 1.0), every=2):
                 line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         prev = line
         if y0 <= y < y1 and y % every == 0:
-            for x in range(x0, x1, 4):
+            for x in range(x0, x1, col_every):
                 o = x * bpp
                 yield ((x - x0) / max(x1 - x0, 1), (y - y0) / max(y1 - y0, 1), 0.2126 * line[o] + 0.7152 * line[o + 1] + 0.0722 * line[o + 2])
 
@@ -107,6 +107,30 @@ def shifted_diff(a, b, reach=3, margin=6, hole=0):
             d = s / max(n, 1)
             if best is None or d < best[0]: best = (d, dx, dy)
     return best
+
+
+def grain(path, box=(0.0, 0.0, 1.0, 1.0)):
+    """a picture's grain in a box (fractions of its size): the mean absolute difference of each pixel's luma from its 5 x 5 neighbourhood's
+    mean. A texture changed under the same colour (the ground's layers keep the world's hue and change only the detail) changes it where
+    the box's mean luma hardly moves (the list of 2026-12-14's PR 6: a field's tilled soil 0.107 of it, its mean luma 0.4)"""
+    # (the editor's Python has no Pillow: the box's every pixel by lumas' own decoder, every row and column, then a summed-area table)
+    rows = {}
+    for fx, fy, l_ in lumas(path, box, 1, 1):
+        rows.setdefault(fy, []).append(l_)
+    g = [rows[k] for k in sorted(rows)]
+    h, w = len(g), min((len(r) for r in g), default=0)
+    if h < 5 or w < 5: return 0.0
+    S = [[0.0] * (w + 1) for _ in range(h + 1)]
+    for y in range(h):
+        acc = 0.0; ry = g[y]; Sy = S[y + 1]; Sp = S[y]
+        for x in range(w):
+            acc += ry[x]; Sy[x + 1] = Sp[x + 1] + acc
+    tot = 0.0; n = 0
+    for y in range(2, h - 2):
+        for x in range(2, w - 2):
+            m = (S[y + 3][x + 3] - S[y - 2][x + 3] - S[y + 3][x - 2] + S[y - 2][x - 2]) / 25.0
+            tot += abs(g[y][x] - m); n += 1
+    return tot / max(1, n)
 
 
 def grid(path, box=(0.0, 0.0, 1.0, 1.0), nx=8, ny=6, every=2):

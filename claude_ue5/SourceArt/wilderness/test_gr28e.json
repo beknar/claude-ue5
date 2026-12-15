@@ -1,0 +1,726 @@
+{
+ "tag": "gr28e",
+ "plan": [
+  "grass28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "grass28",
+   "ok": true,
+   "places": {
+    "grasslands": {
+     "at": [
+      4000,
+      0
+     ],
+     "info_0": {
+      "grass": 0,
+      "meadows": 1,
+      "layers": 1,
+      "gates": 2,
+      "groups": 1,
+      "appended": 40,
+      "laid": 12,
+      "landmark": 0,
+      "kinds": {
+       "rock_bush": [
+        "1",
+        "12",
+        "4"
+       ]
+      }
+     },
+     "n_0": 1888,
+     "only_0": 0,
+     "compute_ms_0": 127.7,
+     "sites_0": 0,
+     "cover_0": {
+      "boxes": {
+       "5": [
+        0.1,
+        0.389,
+        0.9,
+        0.449
+       ],
+       "20": [
+        0.1,
+        0.169,
+        0.9,
+        0.229
+       ],
+       "60": [
+        0.1,
+        0.12,
+        0.9,
+        0.18
+       ]
+      },
+      "settle": [
+       0.008
+      ],
+      "cover_5": 0.126,
+      "cover_20": 0.143,
+      "cover_60": 0.207
+     },
+     "info_1": {
+      "grass": 1,
+      "meadows": 1,
+      "layers": 1,
+      "gates": 3,
+      "groups": 4,
+      "appended": 40,
+      "laid": 40,
+      "landmark": 6,
+      "kinds": {
+       "outcrop": [
+        "2",
+        "16",
+        "3"
+       ],
+       "lone_tree": [
+        "2",
+        "3",
+        "1"
+       ],
+       "tree_cluster": [
+        "2",
+        "10",
+        "6"
+       ],
+       "rock_bush": [
+        "1",
+        "12",
+        "4"
+       ]
+      }
+     },
+     "n_1": 2751,
+     "only_1": 1176,
+     "compute_ms_1": 183.0,
+     "outcrop_sizes": [
+      6,
+      6,
+      4,
+      6,
+      4,
+      4,
+      3,
+      4,
+      7,
+      5,
+      7,
+      7,
+      5,
+      6,
+      4
+     ],
+     "sites": {
+      "outcrop": 15,
+      "lone_tree": 0,
+      "tree_cluster": 0
+     },
+     "members_planned": 78,
+     "members_found": 78,
+     "sites_sample": [
+      {
+       "kind": "outcrop",
+       "x": 3616.01,
+       "y": -95.52,
+       "planned": 6,
+       "found": 6,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3680.96,
+       "y": -454.22,
+       "planned": 6,
+       "found": 6,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3696.13,
+       "y": -31.19,
+       "planned": 4,
+       "found": 4,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3818.67,
+       "y": -665.64,
+       "planned": 6,
+       "found": 6,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3838.58,
+       "y": -361.52,
+       "planned": 4,
+       "found": 4,
+       "path": 30.0,
+       "water": 22.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3906.42,
+       "y": 296.83,
+       "planned": 4,
+       "found": 4,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3951.26,
+       "y": -113.84,
+       "planned": 3,
+       "found": 3,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3972.12,
+       "y": 397.78,
+       "planned": 4,
+       "found": 4,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 3952.73,
+       "y": 437.73,
+       "planned": 7,
+       "found": 7,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 4028.98,
+       "y": -368.0,
+       "planned": 5,
+       "found": 5,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 4030.7,
+       "y": 294.93,
+       "planned": 7,
+       "found": 7,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": 4032.6,
+       "y": 534.15,
+       "planned": 7,
+       "found": 7,
+       "path": 30.0,
+       "water": 41.0
+      }
+     ],
+     "cover_1": {
+      "boxes": {
+       "5": [
+        0.1,
+        0.389,
+        0.9,
+        0.449
+       ],
+       "20": [
+        0.1,
+        0.169,
+        0.9,
+        0.229
+       ],
+       "60": [
+        0.1,
+        0.12,
+        0.9,
+        0.18
+       ]
+      },
+      "settle": [
+       0.009
+      ],
+      "cover_5": 0.127,
+      "cover_20": 0.106,
+      "cover_60": 0.127
+     },
+     "plain_n": 1,
+     "heights": {
+      "ground_rise": 0.975,
+      "short_rise": 1.0,
+      "short_n": 300,
+      "ground_flat": 0.038,
+      "tall_flat": 0.143,
+      "tall_n": 21
+     },
+     "lean": {
+      "n_lean": 165,
+      "lean_ok": 155,
+      "n_rest": 285,
+      "rest_ok": 285,
+      "cos_mean": 1.0,
+      "scale_ok": 155
+     },
+     "flowers": {
+      "n_1": 53,
+      "disp_1": 2.895,
+      "disp_0": 0.88
+     }
+    },
+    "plains": {
+     "at": [
+      -2052,
+      -5638
+     ],
+     "info_0": {
+      "grass": 0,
+      "meadows": 1,
+      "layers": 1,
+      "gates": 2,
+      "groups": 1,
+      "appended": 40,
+      "laid": 12,
+      "landmark": 0,
+      "kinds": {
+       "rock_bush": [
+        "1",
+        "12",
+        "4"
+       ]
+      }
+     },
+     "n_0": 1765,
+     "only_0": 0,
+     "compute_ms_0": 95.9,
+     "sites_0": 0,
+     "cover_0": {
+      "boxes": {
+       "5": [
+        0.1,
+        0.458,
+        0.9,
+        0.518
+       ],
+       "20": [
+        0.1,
+        0.283,
+        0.9,
+        0.343
+       ],
+       "60": [
+        0.1,
+        0.191,
+        0.9,
+        0.251
+       ]
+      },
+      "settle": [
+       0.006
+      ],
+      "cover_5": 0.101,
+      "cover_20": 0.113,
+      "cover_60": 0.123
+     },
+     "info_1": {
+      "grass": 1,
+      "meadows": 1,
+      "layers": 1,
+      "gates": 3,
+      "groups": 4,
+      "appended": 40,
+      "laid": 40,
+      "landmark": 6,
+      "kinds": {
+       "outcrop": [
+        "2",
+        "16",
+        "3"
+       ],
+       "lone_tree": [
+        "2",
+        "3",
+        "1"
+       ],
+       "tree_cluster": [
+        "2",
+        "10",
+        "6"
+       ],
+       "rock_bush": [
+        "1",
+        "12",
+        "4"
+       ]
+      }
+     },
+     "n_1": 2470,
+     "only_1": 892,
+     "compute_ms_1": 136.3,
+     "outcrop_sizes": [
+      5,
+      7,
+      6,
+      4,
+      7,
+      6,
+      5,
+      6,
+      7,
+      3,
+      3,
+      4,
+      7,
+      5,
+      6,
+      4,
+      4,
+      6,
+      5,
+      5,
+      6,
+      4,
+      3,
+      5,
+      6
+     ],
+     "sites": {
+      "outcrop": 25,
+      "lone_tree": 5,
+      "tree_cluster": 0
+     },
+     "members_planned": 134,
+     "members_found": 134,
+     "sites_sample": [
+      {
+       "kind": "outcrop",
+       "x": -2627.32,
+       "y": -5991.66,
+       "planned": 5,
+       "found": 5,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2600.54,
+       "y": -5581.2,
+       "planned": 7,
+       "found": 7,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2550.65,
+       "y": -6121.8,
+       "planned": 6,
+       "found": 6,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2568.42,
+       "y": -5637.35,
+       "planned": 4,
+       "found": 4,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2545.2,
+       "y": -5516.75,
+       "planned": 7,
+       "found": 7,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2507.31,
+       "y": -5891.23,
+       "planned": 6,
+       "found": 6,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2434.05,
+       "y": -5265.58,
+       "planned": 5,
+       "found": 5,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2280.99,
+       "y": -6148.56,
+       "planned": 6,
+       "found": 6,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2264.28,
+       "y": -5207.86,
+       "planned": 7,
+       "found": 7,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2283.01,
+       "y": -5094.96,
+       "planned": 3,
+       "found": 3,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2194.85,
+       "y": -6244.86,
+       "planned": 3,
+       "found": 3,
+       "path": 30.0,
+       "water": 41.0
+      },
+      {
+       "kind": "outcrop",
+       "x": -2215.85,
+       "y": -5823.34,
+       "planned": 4,
+       "found": 4,
+       "path": 30.0,
+       "water": 41.0
+      }
+     ],
+     "cover_1": {
+      "boxes": {
+       "5": [
+        0.1,
+        0.458,
+        0.9,
+        0.518
+       ],
+       "20": [
+        0.1,
+        0.283,
+        0.9,
+        0.343
+       ],
+       "60": [
+        0.1,
+        0.191,
+        0.9,
+        0.251
+       ]
+      },
+      "settle": [
+       0.004
+      ],
+      "cover_5": 0.098,
+      "cover_20": 0.119,
+      "cover_60": 0.095
+     },
+     "plain_n": 0,
+     "heights": {
+      "ground_rise": 0.707,
+      "short_rise": 0.857,
+      "short_n": 300,
+      "ground_flat": 0.341,
+      "tall_flat": 0.474,
+      "tall_n": 135
+     },
+     "lean": {
+      "n_lean": 103,
+      "lean_ok": 103,
+      "n_rest": 365,
+      "rest_ok": 365,
+      "cos_mean": 1.0,
+      "scale_ok": 103
+     },
+     "flowers": {
+      "n_1": 46,
+      "disp_1": 2.208,
+      "disp_0": 0.847
+     }
+    }
+   },
+   "only_meshes": [
+    "SM_Birch2",
+    "SM_CommonYellow",
+    "SM_Elm2",
+    "SM_GrassMeadows2",
+    "SM_Lupin1",
+    "SM_Oak1",
+    "SM_Oak3",
+    "SM_Stone5",
+    "SM_Stone5b"
+   ],
+   "plain_meshes": 142,
+   "landmarks": {
+    "n": 4,
+    "disagree": []
+   },
+   "sites_total": 45,
+   "water": {
+    "at": [
+     3864,
+     -398
+    ],
+    "grid_near": 204,
+    "grid_far": 212,
+    "near_0": 7,
+    "far_0": 14,
+    "ratio_0": 0.52,
+    "near_1": 111,
+    "far_1": 31,
+    "ratio_1": 3.72,
+    "lupins": 112,
+    "lupins_far": 0
+   },
+   "landmark": {
+    "at": [
+     4177,
+     -1450
+    ],
+    "daisies_0": 0,
+    "daisies_1": 367,
+    "daisy_lm_max": 149.7
+   },
+   "tree": {
+    "at": [
+     -2033,
+     -6254
+    ],
+    "mesh": "SM_Oak1",
+    "stand": [
+     -2670,
+     -5618
+    ],
+    "screen_0": [
+     [
+      639.7509155273438,
+      365.580810546875
+     ],
+     [
+      639.750732421875,
+      356.33258056640625
+     ],
+     [
+      1280.0,
+      724.0
+     ]
+    ],
+    "hidden_comps": 1,
+    "screen_1": [
+     [
+      639.7509155273438,
+      365.580810546875
+     ],
+     [
+      639.750732421875,
+      356.33258056640625
+     ],
+     [
+      1280.0,
+      724.0
+     ]
+    ],
+    "inst": {
+     "0": [],
+     "1": [
+      "SM_Oak1|-203334.2|-625445.4|-1135.6|1.1753|0.0000|0.0000|1.0000|110000"
+     ]
+    },
+    "box_px": [
+     635,
+     352,
+     644,
+     365
+    ],
+    "box_diff": 6.29,
+    "side_diff": 2.58,
+    "box_floor": 0.0
+   },
+   "failed": [],
+   "conds": {
+    "landmarks_agree": true,
+    "grasslands_members_laid": true,
+    "grasslands_off_paths": true,
+    "grasslands_off_none": true,
+    "grasslands_on_some": true,
+    "grasslands_plain_same": true,
+    "grasslands_short_on_rises": true,
+    "grasslands_tall_on_flats": true,
+    "grasslands_lean": true,
+    "grasslands_flower_patches": true,
+    "plains_members_laid": true,
+    "plains_off_paths": true,
+    "plains_off_none": true,
+    "plains_on_some": true,
+    "plains_plain_same": true,
+    "plains_short_on_rises": true,
+    "plains_tall_on_flats": true,
+    "plains_lean": true,
+    "plains_flower_patches": true,
+    "outcrops_found": true,
+    "trees_found": true,
+    "outcrop_sizes": true,
+    "water_found": true,
+    "water_detail": true,
+    "lupins_by_water": true,
+    "landmark_detail": true,
+    "grasslands_cover": true,
+    "plains_cover": true,
+    "tree_laid_1": true,
+    "tree_absent_0": true,
+    "tree_seen_1km": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_gr28e_m28_grasslands_0_shown.png",
+  "wd_gr28e_m28_grasslands_0_shown0.png",
+  "wd_gr28e_m28_grasslands_0_bare.png",
+  "wd_gr28e_m28_grasslands_1_shown.png",
+  "wd_gr28e_m28_grasslands_1_shown0.png",
+  "wd_gr28e_m28_grasslands_1_bare.png",
+  "wd_gr28e_m28_plains_0_shown.png",
+  "wd_gr28e_m28_plains_0_shown0.png",
+  "wd_gr28e_m28_plains_0_bare.png",
+  "wd_gr28e_m28_plains_1_shown.png",
+  "wd_gr28e_m28_plains_1_shown0.png",
+  "wd_gr28e_m28_plains_1_bare.png",
+  "wd_gr28e_m28_tree_1.png",
+  "wd_gr28e_m28_tree_hid.png",
+  "wd_gr28e_m28_tree_1b.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
