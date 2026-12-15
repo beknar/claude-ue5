@@ -574,7 +574,7 @@ design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `l
 feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
 `RefreshWildFarms28`. `888 farms28`.
 
-Done (`test_f28g`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
+Done (`test_f28g`, its record since replaced by `test_f28h`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
 and changed:
 
 - **A broadcast crop still showed rows** (f28a): the ground's painted furrows stood under it. The ground's `rows` node now
@@ -604,6 +604,22 @@ The three farmsteads laid 13 to 17 pieces each (2 yard groups each, 0 to 2 gate 
 edge plants stood in the band. One of the three yard pictures is half a building's wall: the stand rule takes the side walls
 as open.
 
+PR #270's review found these, fixed and measured again (`test_f28h`, every condition passed):
+
+- **A double pen's gates**: it recorded one gate at its middle, the end of its middle fence, and the real gates (each half's
+  side) stood 3 m from it unguarded; both are kept clear now.
+- **The furrows' MPC is one for every chunk**: after a flip of `rd.Farms28` in play the chunks made before it kept the other
+  layouts under it. A flip makes the chunks standing again at once (`ApplyWildFarmsSwitch28`, from the sky's tick), those
+  round her before the next frame without moving her.
+- **A field gate is a footpath's end at a sown plot**: a path cut by a blocked sample is faded too; 12 such ends were refused
+  at the first farm ("end not at a plot").
+- **A group across a chunk's edge** stood in the neighbour's plants, laid before or after it: a group is kept whole inside its
+  farm's chunk (24 refused "chunk edge" at the first farm; every farm still laid its two yard groups).
+- **The fields' draws take the world's seed**; the rows' wander read 0.0456 m with it (0.0083 off), the broadcast's coherence
+  0.06, the plants under 0.75 of their field's weight 0.072.
+- **The test**: the ground under a piece read on a 5 x 5 grid (it is laid on a 3 x 3 one), the footprint's corners checked
+  against trails, fields, roads, water and crops, the switch and the weather put back as found.
+
 ### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
 
 Its test is `888 grass28,meadow28 -Light`.
@@ -630,7 +646,23 @@ moved into the world, `FRDWildWorld::TowerSite28`, `RegionLandmark28`, `Landmark
 trees, and four groups), `layers28.json`'s `gated28`, `wild_layers28.py`'s gated rules, `977 meadows`, `888 grass28` and
 `888 meadow28`. The designs of the groups are drawn offline by the stage in Python (seeded, roles at a least distance),
 not by a PCG graph. The animal trails and dirt-track decals of the grasslands are PR 5's trails and PR 7's decals (the
-wheel tracks and animal tracks in every biome); this PR adds none. Not yet built or run; the Done line waits for the test.
+wheel tracks and animal tracks in every biome); this PR adds none.
+
+Done (`test_gr28e`, `test_m28e`, every condition passed, after five rounds). The grasslands' short grass stood on the rises
+and slopes at 1.0 (the ground 0.975), the plains' at 0.857 (0.707); the tall grass on the flats and hollows at 0.143 (0.038)
+and 0.474 (0.341). The lean matched the rule on 258 of 268 plants and left 650 of 650 still off the rises; the flowers'
+dispersion rose from 0.85-0.88 to 2.2-2.9, the meadow's wildflowers' to 4.4; every group member was found laid (311);
+the detail by the water 3.7 times as dense near it; 367 daisies at a landmark. The first rounds found:
+
+- **A flat mat laid to a height**: `SM_CommonYellow` is 5 cm high and a metre across; laid to 0.35 m, it stood as discs 7 m
+  across. The ground flowers are laid at about their own size (0.06 and 0.1 m).
+- **A curvature rule deeper than the ground's**: the plains' rises and hollows are 1 to 5 cm at 8 m; at a depth of 0.35 m
+  every point read flat and the tall grass's share on the flats was the ground's (0.352 against 0.341). At 6 cm it is 0.474.
+- **The test's pictures were not still**: with the anti-aliasing's jitter two pictures alike differed in 10 to 45 % of a
+  band's pixels, and the meadow's cover read 0.31 with the switch 0 (0.084 still). The cover was read over a box 90 pixels
+  wide, one tuft at 5 m (0.41, then 0.03 with the switch 1). The cover now reads a band across the picture with
+  anti-aliasing off and the sway still, and the plains' and meadows' cover is unchanged by the switches: their green is
+  mostly the ground's own, and the short grass on the rises shows little in the pictures.
 
 ### PR 11: the forests (C++ `RDList28i.cpp`; `977 forests`)
 

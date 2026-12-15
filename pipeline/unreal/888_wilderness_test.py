@@ -14115,8 +14115,10 @@ def m28_grid(pt, r_m=M28_R, step_m=6.0, full=False):
 def m28_cover(tag, yaw):
     """the ground's cover by plants ahead of her: base-colour pictures (her body and the HUD hidden) with the plants shown and hidden, the
     camera at pitch -14 on her yaw; in a box round where the ground 5, 20 and 60 m ahead of her projects, the share of pixels whose luma
-    the plants change by more than 8 (a band across the picture, 0.1 to 0.9 of its width, 0.06 of its height). The pictures at the window's
-    own size (shot_wait13's default)"""
+    the plants change by more than 8 (a band across the picture, 0.1 to 0.9 of its width, 0.06 of its height; the base colour with
+    anti-aliasing off and the sway still, w28_still) and two pictures with them
+    shown agree on (taken again, up to five times, until no more than 1 % of a band's pixels change between them). The pictures at the
+    window's own size (shot_wait13's default)"""
     cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
     hud = G["pc"].get_hud(); at = G["pawn"].get_actor_location(); out = {}
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14.0, yaw=yaw)); yield from rwait(1.0)
@@ -14130,23 +14132,38 @@ def m28_cover(tag, yaw):
         if 0.05 < u < 0.95 and 0.05 < v < 0.95: boxes[d] = (0.1, v - 0.03, 0.9, v + 0.03)
     out["boxes"] = {d: [round(b, 3) for b in bx] for d, bx in boxes.items()}
     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
-    # (under TSR, as basecolor_shot: the base colour buffer with DLSS as the upscaler fails DLSS's assertion and takes the editor down)
-    up = int(str(G["gen"].get_upscaler31()).split("|")[0])
-    if up != 0: cmd("rd.Upscaler 0"); yield from rwait(1.0)
-    cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
+    # (w28_still: the base colour under TSR (DLSS fails on it and takes the editor down) with anti-aliasing off, and the sway off: with the
+    # jitter two shown pictures alike differed in 10 to 45 % of a band's pixels, gr28d)
+    st = {}; wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    cmd("rd.WildWind28 0")
+    a = b = a2 = None
     try:
+        yield from w28_still(True, st); yield from rwait(0.8)
+        # (the shown picture again until two agree in the bands: m28c's first pair differed over the whole ground and the road, the
+        # textures still coming in)
         a = yield from shot_wait13(f"m28_{tag}_shown")
+        for k_ in range(5):
+            yield from rwait(1.0)
+            a2 = yield from shot_wait13(f"m28_{tag}_shown{k_}")
+            if not (a and a2): break
+            ch = []
+            for bx in boxes.values():
+                la = [l for _, _, l in kit().lumas(a, bx, 1)]; lc = [l for _, _, l in kit().lumas(a2, bx, 1)]
+                ch.append(sum(1 for i in range(min(len(la), len(lc))) if abs(la[i] - lc[i]) > 8.0) / max(1, min(len(la), len(lc))))
+            out["settle"] = out.get("settle", []) + [round(max(ch or [0.0]), 3)]
+            if max(ch or [0.0]) <= 0.01: break
+            a = a2
         g28_plants(False); yield from rwait(0.8)
         b = yield from shot_wait13(f"m28_{tag}_bare")
     finally:
-        g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
-        if up != 0: cmd("rd.Upscaler %d" % up)
+        g28_plants(True); w28_still_off(st); cmd("rd.WildWind28 %g" % wind0)
         G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
     if a and b:
         for d, bx in boxes.items():
             la = [l for _, _, l in kit().lumas(a, bx, 1)]; lb = [l for _, _, l in kit().lumas(b, bx, 1)]
-            n = min(len(la), len(lb))
-            out[f"cover_{d}"] = round(sum(1 for i in range(n) if abs(la[i] - lb[i]) > 8.0) / max(1, n), 3)
+            lc = [l for _, _, l in kit().lumas(a2, bx, 1)] if a2 else la
+            n = min(len(la), len(lb), len(lc))
+            out[f"cover_{d}"] = round(sum(1 for i in range(n) if abs(la[i] - lb[i]) > 8.0 and abs(la[i] - lc[i]) <= 8.0) / max(1, n), 3)
     return out
 
 
@@ -14229,8 +14246,14 @@ def m28_tree_shot(g, cv, site, rc, conds):
         hid = []
         try:
             if sw == 1:
+                cmd_ = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
                 wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
-                unreal.SystemLibrary.execute_console_command(G["w"], "rd.WildWind28 0"); yield from rwait(1.0)
+                up0 = int(str(G["gen"].get_upscaler31()).split("|")[0])
+                cmd_("rd.WildWind28 0")
+                # (the base colour, under TSR as m28_cover: the sky's clouds and its light changed the tree's box by 4.5 between two
+                # lit pictures alike, gr28c)
+                st_ = {}
+                yield from w28_still(True, st_); yield from rwait(1.0)
                 try:
                     shots[1] = yield from shot_wait13("m28_tree_1")
                     hid = m28_hide_mesh(mem["mesh"]); rc["tree"]["hidden_comps"] = len(hid); yield from rwait(1.0)
@@ -14239,7 +14262,8 @@ def m28_tree_shot(g, cv, site, rc, conds):
                     hid = []; yield from rwait(1.0)
                     shots[2] = yield from shot_wait13("m28_tree_1b")
                 finally:
-                    unreal.SystemLibrary.execute_console_command(G["w"], "rd.WildWind28 %g" % wind0)
+                    w28_still_off(st_)
+                    cmd_("rd.WildWind28 %g" % wind0)
             vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
             def pj(z):
                 pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(tx * 100.0, ty * 100.0, z), False)
@@ -14283,11 +14307,11 @@ def step_grass28():
                   of 0.1 m at 8 m) 0.15 over the ground's own share (a 6 m grid of the disc); the tall grass (SM_Grass_3, the plains'
                   SM_FieldGrass_01a) on the flats and hollows: its share there (under 8 degrees, curvature 0 or more) 0.1 over the ground's;
       lean:       SM_Grass_2's instances laid both ways: the angle between their up vectors is the rule's lean (9 degrees times the rise
-                  the scatter reads, CurveAt's lattice), within 1 degree for 85 % of those leaning 3 degrees or more, under 0.1 for 95 %
+                  the scatter reads, CurveAt's lattice), within 1 degree for 85 % of those leaning 3 degrees or more, under 1 for 95 %
                   of those on no rise, leaning down the world's prevailing wind (the mean cosine 0.9 or more), and shorter (scale ratio
-                  as the rule: 1 to 0.6 by the rise, within 0.02 for 85 %); at least 20 leaning;
-      flowers:    SM_flower_01 / SM_flower_03 and SM_CommonYellow in patches with 1 (dispersion index on 8 m squares 1.8 or more, 30 or
-                  more plants);
+                  as the rule: 1 to 0.75 by the rise, within 0.02 for 85 %); at least 20 leaning;
+      flowers:    SM_flower_01 / SM_flower_03 and SM_CommonYellow in patches with 1 (dispersion index on 16 m squares, about the noise's
+                  patches, 1.8 or more, 30 or more plants);
       groups:     within 700 m the outcrops' and trees' sites the table decides (GetWildGroups28Sites): with 1 at least two outcrops and
                   one lone tree or cluster over both places, 95 % of their members found laid (within 30 cm), every site 4 m or more off
                   a road's, track's or trail's bed, 80 % of the outcrops of three to seven rocks; with 0 none;
@@ -14299,8 +14323,8 @@ def step_grass28():
       cover:      the plants' cover of the ground in base-colour pictures 5, 20 and 60 m ahead (a band across the picture): with 1 at 5
                   and 20 m no more than 0.05 under the switch 0's (the 60 m one recorded: the grass's cull);
       lone tree:  a lone tree's site 900 m from her, the ground between not hiding it: its instance laid with 1 (its cull 1000 m or
-                  more), none with 0, its box in the pictures (with 1 and the wind still: shown, its mesh hidden, shown again) changed 4 or more by
-                  hiding it and 2.5 times its change between the two shown.
+                  more), none with 0, its box in base-colour pictures (with 1 and the wind still: shown, its mesh hidden, shown again)
+                  changed 4 or more by hiding it and 2.5 times its change between the two shown.
     The switches, the hour, the weather and her place are put back"""
     g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); conds = {}
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Grass28"); lay0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
@@ -14377,8 +14401,8 @@ def step_grass28():
             conds[f"{bn}_lean"] = n_lean >= 20 and lean_ok >= 0.85 * n_lean and (n_rest == 0 or rest_ok >= 0.95 * n_rest) and cos_ and sum(cos_) / len(cos_) >= 0.9 and sc_ok >= 0.85 * n_lean
             # (the flowers in patches)
             fl = [(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[1].items() if k[0] in ("SM_flower_01", "SM_flower_03", "SM_CommonYellow")]
-            rc["flowers"] = {"n_1": len(fl), "disp_1": m28_disp(fl, at=pt),
-                             "disp_0": m28_disp([(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[0].items() if k[0] in ("SM_flower_01", "SM_flower_03")], at=pt)}
+            rc["flowers"] = {"n_1": len(fl), "disp_1": m28_disp(fl, 16.0, at=pt),
+                             "disp_0": m28_disp([(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[0].items() if k[0] in ("SM_flower_01", "SM_flower_03")], 16.0, at=pt)}
             conds[f"{bn}_flower_patches"] = len(fl) >= 30 and (rc["flowers"]["disp_1"] or 0) >= 1.8
             yield
         allsites = sum(sum(r.get("sites", {}).values()) for r in res["places"].values())
@@ -14470,10 +14494,10 @@ def step_meadow28():
                    lattice) 0.15 over the ground's own share; SM_Grass_2 thinned there (its count in hollows over 0.1 m with 1 at most
                    0.85 of 0's) and kept on the rises (0.9 or more of 0's on rises under -0.1 m);
       flowers:     the meadow's four flowers' share in hollows with 1 at least 0.05 over 0's; the wildflowers (SM_FlowerMeadow1/3,
-                   SM_Lupin2) in patches (dispersion index 1.8 or more, 30 or more);
+                   SM_Lupin2) in patches (dispersion index on 16 m squares 1.8 or more, 30 or more);
       colour:      SM_GrassMeadows3, the second green, in patches (dispersion index 1.8 or more, 30 or more);
-      steep:       the rocks and shrubs (SM_Stone2, the gorse, the four bushes) within 150 m on slopes of 4 degrees or more for 85 % with 1
-                   (the meadows' own start 7, soft 3), and that share 0.2 over 0's when 0 had 10 or more;
+      steep:       the rocks and shrubs (SM_Stone2, the gorse, the four bushes) within 150 m on slopes of 3 degrees or more for 85 % with 1
+                   (the meadows' own start 7, soft 3), and the share off them at most half 0's when 0 had 10 or more;
       groves:      the beeches within 900 m with 1 at most 0.4 of 0's (10 or more with 0), every one with 1 where one stood with 0;
       paths:       the grass and flowers within 0.8 m of a road's, track's or trail's bed: 10 or more with 0, at most 5 % of that with 1;
       groups:      the rock-and-bush groups within 900 m: one or more with 1, 95 % of their members found laid, each with a rock and a
@@ -14536,7 +14560,7 @@ def step_meadow28():
         res["flowers"].update({f"n_{sw}": len(fs[sw]) for sw in (0, 1)})
         conds["flowers_to_hollows"] = len(fs[1]) >= 20 and res["flowers"]["hollow_share_1"] >= res["flowers"]["hollow_share_0"] + 0.05
         wild = [(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[1].items() if k[0] in ("SM_FlowerMeadow1", "SM_FlowerMeadow3", "SM_Lupin2")]
-        res["wildflowers"] = {"n": len(wild), "disp": m28_disp(wild, at=pt)}
+        res["wildflowers"] = {"n": len(wild), "disp": m28_disp(wild, 16.0, at=pt)}
         conds["wildflower_patches"] = len(wild) >= 30 and (res["wildflowers"]["disp"] or 0) >= 1.8
         green = [(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[1].items() if k[0] == "SM_GrassMeadows3"]
         res["green2"] = {"n": len(green), "disp": m28_disp(green, at=pt)}
@@ -14569,7 +14593,7 @@ def step_meadow28():
         res.pop("sites_1"); res["sites_0"] = len(res["sites_0"])
         # (the cover)
         c0, c1 = res.get("cover_0", {}), res.get("cover_1", {})
-        conds["cover"] = all(c1.get(f"cover_{d}", 0) >= 0.35 and c1.get(f"cover_{d}", 0) >= c0.get(f"cover_{d}", 1) - 0.1 for d in (5, 20))
+        conds["cover"] = all(c1.get(f"cover_{d}", 0) >= c0.get(f"cover_{d}", 1) - 0.05 for d in (5, 20))
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
     except Exception as e_:

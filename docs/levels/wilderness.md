@@ -1344,3 +1344,25 @@ Its tenth PR dresses the grasslands, the plains and the meadows (C++ `RD/RDList2
 - **The landmarks are the world's**: the open lands' broken towers (one a 6 km square) and the regions' landmarks (two a region's cell) are worked out by the world (`FRDWildWorld::TowerSite28`, `RegionLandmark28`, `LandmarksIn28`, cached behind a lock) from the generator's `WildLandmarkBiomes` and `RegionLandmarkLines15` given before its `Init`, so a chunk's worker reads them; the generator's `WildTowerSite13` and `RegionLandmarkOf15` ask the same functions. A rule may keep its plants near them (`landmark`: `near` within its distance, `far` past the soft band), drawn per point after its other rules.
 - **The groups laid whole** (`WildGroups28`): a grassland's outcrops of three to seven rocks, lone trees, clusters of three to six trees, a meadow's rock-and-bush groups. Their designs are drawn offline by `977 meadows` (seeded by the group's name, written to `SourceArt/wilderness/groups28_designs.json`), not by a PCG graph. A group's sites are one at most a cell of its own grid (70 to 320 m), each decided by the world's functions at the site alone (a draw, the biome's weight, a noise, a band of slope, off water, roads, fields, terraces, channels, towns, places and the paths' beds by its reach, the chance raised near water and the landmarks); the chunk holding the site lays every member, wherever it reaches, so any order of chunks lays the same. Each member stands on the drawn ground's own triangle (the 2 m grid's), off water and roads and out of the scenery's clearings, aligned to the ground when its entry is. The members are the appended entries with density 0, so the scatter never lays them alone; a tree of a group is no tree to PR 3's tree rule.
 - **Its tests** `888 grass28 -Light` and `888 meadow28 -Light`: at a grassland's, a plains' and a meadow's point with the switch 0, then 1, every instance within 60 m read. The switch's own meshes none with 0 and some with 1, the meshes no switch touches the same both ways; the short and tall grasses' shares on rises, slopes, flats and hollows against the ground's own; the lean measured on the same plants both ways (the angle between their up vectors against the rule at the scatter's curvature lattice, and downwind); the flowers' and second green's patches (a dispersion index); the groups' sites as the table decides them and their members found laid; the detail by water against far by the dry ground's share; the daisies at a landmark and the world's landmark sites against the generator's; the beeches within 900 m; the grass and flowers by the paths; the ground's cover in base-colour pictures 5, 20 and 60 m ahead; a lone tree pictured from 900 m.
+  - **The pictures**: on the base colour under TSR with anti-aliasing off and the sway still (`w28_still`), the shown picture taken
+    again until two agree (no more than 1 % of a band's pixels changed); the cover read over a band across the picture at each
+    distance, the pixels the plants change and the two shown pictures do not. The lone tree's box pictured shown, its mesh hidden and
+    shown again, its change against the change between the two shown.
+  - **Measured** (`test_gr28e.json`, `test_m28e.json`; with the switch at 0, then 1):
+
+    | | Grasslands | Plains | Meadows |
+    |---|---|---|---|
+    | Short grass on the rises and slopes (the ground's share) | 1.0 (0.975) | 0.857 (0.707) | |
+    | Tall grass on the flats and hollows (the ground's share) | 0.143 (0.038) | 0.474 (0.341) | |
+    | Lush grass in the hollows (the ground's share) | | | 0.632 (0.47) |
+    | Leaning as the rule, within 1 degree / still where no rise | 155 of 165 / 285 of 285 | 103 of 103 / 365 of 365 | |
+    | Flowers' patches (dispersion on 16 m squares, with 0) | 2.90 (0.88) | 2.21 (0.85) | wildflowers 4.42, second green 2.61 |
+    | Groups (sites, members laid) | 15 outcrops, 78 of 78 | 25 outcrops and 5 lone trees, 134 of 134 | 17 rock-and-bush, 99 of 99 |
+    | Cover at 5 / 20 m | 0.126 / 0.143, then 0.127 / 0.106 | 0.101 / 0.113, then 0.098 / 0.119 | 0.084 / 0.084, then 0.087 / 0.088 |
+
+    By the water the detail stood 3.7 times as dense within 15 m as past 30 m (0.52 with the switch 0), 112 lupins and none past 22 m;
+    at a landmark 367 daisies with 1, none with 0, the farthest 150 m off. The meadow's steep-ground rocks and shrubs went from 0.70 to
+    0.885 on slopes of 3 degrees or more, its beeches within 900 m from 2514 to 480 (none new), the plants by its paths from 11 to 0.
+    The lone tree's box changed 6.3 when its mesh was hidden and 0 between the two pictures with it shown. The meadow's chunk took
+    229 ms to compute against 188, its instances within 60 m 2421 against 2026. Not seen: the short grass on the rises is the
+    ground's own green, and the pictures show little of it; the cover is the switch 0's within 0.04, nowhere more.
