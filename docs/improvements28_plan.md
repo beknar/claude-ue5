@@ -574,7 +574,7 @@ design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `l
 feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
 `RefreshWildFarms28`. `888 farms28`.
 
-Done (`test_f28g`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
+Done (`test_f28g`, its record since replaced by `test_f28h`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
 and changed:
 
 - **A broadcast crop still showed rows** (f28a): the ground's painted furrows stood under it. The ground's `rows` node now
