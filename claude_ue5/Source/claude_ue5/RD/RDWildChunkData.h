@@ -163,6 +163,11 @@ int32 RDWildGround28Switch();
 FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, float FreshM);
 /** (PR 6) every vertex's layers of a chunk's 2 m grid (Nv x Nv, its samples S with their border of one), on its worker */
 void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDWSample>& S, TArray<FRDWGroundLayers28>& Out);
+/** (PR 6's test, RDList28d.cpp) a layer's edge near a point ("1|on x|on y|off x|off y|on|off|cells" or "0|..."), a point well on it, and
+ *  RDWildProbe's -Ground28Find: both, with why the points off it were refused and the jungles' share round the point */
+FString RDWildGround28Find(const FRDWildWorld& W, int32 Layer, double X, double Y, double RadiusM);
+FString RDWildGround28FindOn(const FRDWildWorld& W, int32 Layer, double X, double Y);
+void RDWildGround28FindProbe(const FRDWildWorld& W, int32 Layer, double X, double Y, double RadiusM, FString& Out);
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28);
