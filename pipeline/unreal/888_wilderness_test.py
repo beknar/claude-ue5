@@ -13513,19 +13513,21 @@ def step_wind28():
                     r["lines"] = {"n": len(ls), "on": sum(1 for l_ in ls if l_["on"]), "dist_cm": sorted({l_["dist_cm"] for l_ in ls}), "shadow": sorted({l_["shadow"] for l_ in ls})}
                     yield from w28_still(True, still)
                     try:
-                        for k in range(3):
+                        # (eight pairs, their mean: three caught the sway at a few phases and the storm read less than the light wind in
+                        # both places (w28c))
+                        for k in range(8):
                             fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
                             if not fs: r["pairs"].append(None); continue
                             r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
                             yield from rwait(0.6)
                     finally:
                         yield from w28_still(False, still)
-                    good = [p_ for p_ in r["pairs"] if p_ and (p_.get("other") or 0.0) <= 0.30]
-                    r["flashes"] = sum(1 for p_ in r["pairs"] if p_) - len(good)
-                    if not good: good = [p_ for p_ in r["pairs"] if p_]          # (every pair past the limit: the rain's own share; all of them)
+                    # (the base colour has no lightning: no pair is left out (w28c: the pines' own sway past the mask moved the rest over
+                    # the old 30 % and two of three storm pairs were dropped as flashes))
+                    good = [p_ for p_ in r["pairs"] if p_]
                     for part in ("tree", "grass", "other"):
-                        v_ = sorted(p_[part] for p_ in good if p_.get(part) is not None)
-                        r[part] = v_[len(v_) // 2] if v_ else None
+                        v_ = [p_[part] for p_ in good if p_.get(part) is not None]
+                        r[part] = round(sum(v_) / len(v_), 4) if v_ else None
                     pl[f"{wname}_{sw}"] = r
                 if wname == "storm":
                     # (the frame rate here, settled: on, off, on again; then on with the shadows redrawn every frame)
