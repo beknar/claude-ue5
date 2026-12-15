@@ -13757,7 +13757,8 @@ def m28_grid(pt, r_m=M28_R, step_m=6.0, full=False):
 def m28_cover(tag, yaw):
     """the ground's cover by plants ahead of her: base-colour pictures (her body and the HUD hidden) with the plants shown and hidden, the
     camera at pitch -14 on her yaw; in a box round where the ground 5, 20 and 60 m ahead of her projects, the share of pixels whose luma
-    the plants change by more than 8 (a band across the picture, 0.1 to 0.9 of its width, 0.06 of its height) and two pictures with them
+    the plants change by more than 8 (a band across the picture, 0.1 to 0.9 of its width, 0.06 of its height; the base colour with
+    anti-aliasing off and the sway still, w28_still) and two pictures with them
     shown agree on (taken again, up to five times, until no more than 1 % of a band's pixels change between them). The pictures at the
     window's own size (shot_wait13's default)"""
     cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
@@ -13773,12 +13774,13 @@ def m28_cover(tag, yaw):
         if 0.05 < u < 0.95 and 0.05 < v < 0.95: boxes[d] = (0.1, v - 0.03, 0.9, v + 0.03)
     out["boxes"] = {d: [round(b, 3) for b in bx] for d, bx in boxes.items()}
     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
-    # (under TSR, as basecolor_shot: the base colour buffer with DLSS as the upscaler fails DLSS's assertion and takes the editor down)
-    up = int(str(G["gen"].get_upscaler31()).split("|")[0])
-    if up != 0: cmd("rd.Upscaler 0"); yield from rwait(1.0)
-    cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
+    # (w28_still: the base colour under TSR (DLSS fails on it and takes the editor down) with anti-aliasing off, and the sway off: with the
+    # jitter two shown pictures alike differed in 10 to 45 % of a band's pixels, gr28d)
+    st = {}; wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    cmd("rd.WildWind28 0")
     a = b = a2 = None
     try:
+        yield from w28_still(True, st); yield from rwait(0.8)
         # (the shown picture again until two agree in the bands: m28c's first pair differed over the whole ground and the road, the
         # textures still coming in)
         a = yield from shot_wait13(f"m28_{tag}_shown")
@@ -13796,8 +13798,7 @@ def m28_cover(tag, yaw):
         g28_plants(False); yield from rwait(0.8)
         b = yield from shot_wait13(f"m28_{tag}_bare")
     finally:
-        g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
-        if up != 0: cmd("rd.Upscaler %d" % up)
+        g28_plants(True); w28_still_off(st); cmd("rd.WildWind28 %g" % wind0)
         G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
     if a and b:
         for d, bx in boxes.items():
@@ -13893,8 +13894,8 @@ def m28_tree_shot(g, cv, site, rc, conds):
                 cmd_("rd.WildWind28 0")
                 # (the base colour, under TSR as m28_cover: the sky's clouds and its light changed the tree's box by 4.5 between two
                 # lit pictures alike, gr28c)
-                if up0 != 0: cmd_("rd.Upscaler 0")
-                cmd_("r.BufferVisualizationTarget BaseColor"); cmd_("ShowFlag.VisualizeBuffer 1"); yield from rwait(1.5)
+                st_ = {}
+                yield from w28_still(True, st_); yield from rwait(1.0)
                 try:
                     shots[1] = yield from shot_wait13("m28_tree_1")
                     hid = m28_hide_mesh(mem["mesh"]); rc["tree"]["hidden_comps"] = len(hid); yield from rwait(1.0)
@@ -13903,8 +13904,7 @@ def m28_tree_shot(g, cv, site, rc, conds):
                     hid = []; yield from rwait(1.0)
                     shots[2] = yield from shot_wait13("m28_tree_1b")
                 finally:
-                    cmd_("ShowFlag.VisualizeBuffer 0")
-                    if up0 != 0: cmd_("rd.Upscaler %d" % up0)
+                    w28_still_off(st_)
                     cmd_("rd.WildWind28 %g" % wind0)
             vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
             def pj(z):
