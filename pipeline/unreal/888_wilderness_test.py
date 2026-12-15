@@ -13784,13 +13784,19 @@ def f28_px_per_m(x_m, y_m, z_cm, ang):
     return math.hypot((out[1].x - out[0].x) / vs.x * 1280.0, (out[1].y - out[0].y) / vs.y * 720.0)
 
 
-def f28_open(x_cm, y_cm):
-    """nothing over a spot and 80 cm round it within 15 m (no roof, no wall's top): a stand point for a picture under the sky"""
+def f28_open(x_cm, y_cm, to_cm=None):
+    """a stand point for a picture in the open: walls within 7 m on no more than 4 of 8 ways round it at her chest (the farmhouses' roofs
+    have no collision: a trace up from inside one met nothing, and f28f's yard picture was still a room), and, given a point, a clear line
+    from her eye to it"""
     z = g_ground_z28(x_cm, y_cm)
-    for dx, dy in ((0, 0), (80, 0), (-80, 0), (0, 80), (0, -80)):
-        h = unreal.SystemLibrary.line_trace_single(G["w"], V(x_cm + dx, y_cm + dy, z + 150.0), V(x_cm + dx, y_cm + dy, z + 1500.0),
-                                                   unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
-        if h and h.to_tuple()[0]: return False
+    hit = lambda a, b: (lambda h: bool(h) and bool(h.to_tuple()[0]))(unreal.SystemLibrary.line_trace_single(
+        G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True))
+    walls = sum(1 for k in range(8) if hit(V(x_cm, y_cm, z + 130.0), V(x_cm + 700.0 * math.cos(k * math.pi / 4.0), y_cm + 700.0 * math.sin(k * math.pi / 4.0), z + 130.0)))
+    if walls > 4: return False
+    if to_cm is not None and hit(V(x_cm, y_cm, z + 160.0), V(to_cm[0], to_cm[1], g_ground_z28(*to_cm) + 100.0)): return False
+    if to_cm is not None:          # (and the camera's place 4 m behind her, the boom's way, clear to her eye)
+        dx, dy = to_cm[0] - x_cm, to_cm[1] - y_cm; dn = math.hypot(dx, dy) or 1.0
+        if hit(V(x_cm, y_cm, z + 160.0), V(x_cm - dx / dn * 400.0, y_cm - dy / dn * 400.0, z + 250.0)): return False
     return True
 
 
@@ -13978,7 +13984,7 @@ def step_farms28():
                         hit_ = None
                         for da in (0, 35, -35, 70, -70, 110, -110, 180):
                             a_ = a0 + math.radians(da); cx_, cy_ = tx - math.cos(a_) * dd, ty - math.sin(a_) * dd
-                            if f28_open(cx_ * 100.0, cy_ * 100.0): hit_ = (cx_, cy_, math.degrees(a_)); break
+                            if f28_open(cx_ * 100.0, cy_ * 100.0, (tx * 100.0, ty * 100.0)): hit_ = (cx_, cy_, math.degrees(a_)); break
                         if hit_: sx, sy, yaw_ = hit_; break
                     r[f"yard_stand_open_{sw}"] = bool(hit_)
                     st_at = V(sx * 100.0, sy * 100.0, 0)
