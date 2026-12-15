@@ -552,8 +552,8 @@ Its test is `888 farms28 -Light`.
 Written (branch `l28-farms`, on `l28-base9`): `RD/RDList28g.cpp` (`rd.Farms28`, read with the farms' tables into each chunk's
 job by `StampWildFarms28` beside the other switches; 0 or no tables, the old rows untouched). The crops (`RDWildFarms28Chunk`,
 in place of the old field pass when on): each field's crop by `farms28.json`'s layout: `rows` (peas, beans, corn, potatoes,
-cabbages, sunflowers: the rows of before, each a little off its line by a noise along it (at most 12 cm), gaps where another
-noise along the row is low), `broadcast` (wheat, barley, oats, rye, flax, hemp: a jittered grid on the world's axes as dense as
+cabbages, sunflowers: the rows of before, each a little off its line by a noise along it (at most 40 cm), gaps where another
+noise along the row is below -0.3), `broadcast` (wheat, barley, oats, rye, flax, hemp: a jittered grid on the world's axes as dense as
 the rows were), `patches` (pumpkins: clusters under a noise, bare soil between); every layout thinning toward the field's edge
 by the field's weight without its furrows (0.45 to 0.9); all on the world's grids and the world's functions, so no chunk's edge
 shows. The edges (the same pass): weeds, wildflowers and tall grasses on the world's 0.8 m jittered grid where a field's weight
@@ -572,7 +572,36 @@ The designs were not made by a PCG graph: `977 farmyard` makes them in Python by
 items set beside it at their kinds' gaps along a direction with a spread, no two footprints meeting; seeded by the
 design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `layers28.json` (the brief: this
 feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
-`RefreshWildFarms28`. `888 farms28`. Not yet built or run; the Done line waits for the test.
+`RefreshWildFarms28`. `888 farms28`.
+
+Done (`test_f28g`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
+and changed:
+
+- **A broadcast crop still showed rows** (f28a): the ground's painted furrows stood under it. The ground's `rows` node now
+  reads `MPC_RD_Farms28` (`Broad0`..`Broad3`, a flag a crop, made by `887 materials`), set by the game from the crops'
+  layouts (`ApplyWildFarmsMpc28`, logged "the ground's furrows: 6 broadcast crops without"). The picture straight down over
+  flax: the columns' repeat at the rows' spacing 0.93 with the switch off, 0.07 on.
+- **Every n-th plant hides a row's wander** (f28a, f28b): the test samples whole 30 m squares (ordered by a CRC) and smooths
+  each row over 5 m; 10 m squares were shorter than the wander's own scale.
+- **The wander and gaps were too faint to see**: at 12 cm the rows' deviation read 0.0083 off and 0.0135 on; the wander is 40 cm
+  at most (0.0285 on, 5.6 % of the spacing at most) and the gaps below -0.3 (2.9 against 1.1).
+- **Two meadow flowers lay as discs** (f28e's pictures): the Pure Nature `CommonYellow` and `CommonBlue` are 5 cm ground
+  flowers 50 cm across scaled to 45 cm; they were taken out. Every edge plant is scaled to its height with its width capped
+  (35 cm a flower, 1.2 m otherwise, `width_m` in the json: the daisy and poppy patches keep 0.9 and 1.0 m).
+- **The yard's picture stood inside a farmhouse**: the farmhouses' roofs have no collision, so a trace up met nothing. The
+  stand point is one with walls on no more than 4 of 8 ways within 7 m and a clear line to the group and to the camera's
+  place.
+
+| Measure | Off | On |
+|---|---|---|
+| Rows' wander (smoothed deviation over spacing) | 0.0083 | 0.0285 |
+| Gaps in rows | 1.1 | 2.9 |
+| Broadcast crops keeping to rows (coherence) | 0.98 | 0.05 |
+| Plants under 0.75 of their field's weight | 0.18 | 0.08 |
+
+The three farmsteads laid 13 to 17 pieces each (2 yard groups each, 0 to 2 gate groups, 1 or 2 troughs, a manure heap); 2193
+edge plants stood in the band. One of the three yard pictures is half a building's wall: the stand rule takes the side walls
+as open.
 
 ### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
 
