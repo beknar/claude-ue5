@@ -12489,9 +12489,15 @@ def step_world28():
             gi = GS.get_game_instance(G["w"])
             res["saved7"] = g.save_game_now("save_world28", "test", "World 28")
             res["slot7"] = g.get_slot_world_version28("save_world28")
+            # (PR #265's review: the old save carries the caves' and towers' lists too (an attuned mouth, a tower found), so the drop can fail)
+            stale = {"cave_mouths_attuned16": [unreal.IntPoint(123, 456)], "towers_found22": [unreal.IntPoint(7, 9)], "tower_keys16": [unreal.IntPoint(7, 9)]}
+            kept_ = {k_: list(gi.get_editor_property(k_)) for k_ in stale}
+            for k_, v_ in stale.items(): gi.set_editor_property(k_, v_)
             g.set_save_world_version28(6)
             try: res["saved6"] = g.save_game_now("save_world28_old", "test", "World 28 old")
-            finally: g.set_save_world_version28(0)
+            finally:
+                g.set_save_world_version28(0)
+                for k_, v_ in kept_.items(): gi.set_editor_property(k_, v_)
             res["slot6"] = g.get_slot_world_version28("save_world28_old")
             gold0 = g.get_gold(); things0 = sorted(str(t_) for t_ in cb().get_all_inventory_lines())
             res["load7"] = g.load_game_from("save_world28"); yield from until_loaded13(); g = G["gen"]
@@ -12507,6 +12513,7 @@ def step_world28():
             res["old_from_brokenspire_m"] = round(math.hypot(p6.x / 100.0 - b["x"], p6.y / 100.0 - b["y"]), 1)
             ts_ = town_state(); res["old_town"] = {"name": ts_.get("name"), "in_walls": ts_.get("in_walls")}
             res["old_found"] = [int(f_) for f_ in gi.get_editor_property("wild_found")]
+            res["old_stale"] = {k_: len(gi.get_editor_property(k_)) for k_ in ("cave_mouths_attuned16", "towers_found22", "tower_keys16")}
             res["old_gold_same"] = g.get_gold() == gold0
             things1 = sorted(str(t_) for t_ in cb().get_all_inventory_lines())
             res["old_things_same"] = things1 == things0; res["old_things"] = [len(things0), len(things1)]
@@ -12533,6 +12540,7 @@ def step_world28():
                  "save7_loads_here": bool(res.get("load7")) and res.get("back7_off_m", 999) < 30.0 and res.get("back7_biome") == "jungles",
                  "save6_at_brokenspire": bool(res.get("load6")) and res.get("old_town", {}).get("name") == "Brokenspire" and res.get("old_town", {}).get("in_walls") == 1 and res.get("old_from_brokenspire_m", 999) < 120.0,
                  "save6_found_dropped": res.get("old_found") == [TOWN_ID],
+                 "save6_caves_dropped": bool(res.get("old_stale")) and not any(res["old_stale"].values()),
                  "save6_carries": bool(res.get("old_gold_same")) and bool(res.get("old_things_same")),
                  "save6_told": bool(res.get("told"))}
         res["failed"] = [k for k, v_ in conds.items() if not v_]
