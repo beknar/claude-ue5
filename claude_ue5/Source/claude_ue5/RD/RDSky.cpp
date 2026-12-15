@@ -435,6 +435,8 @@ void ARDDungeonGenerator::ApplySky7()
 		DayFog->SetStartDistance(FMath::Lerp(DayFogStart, FMath::Min(PortFogStart, DayFogStart), PortFog * Out19));
 	}
 	if (WindCollection) UKismetMaterialLibrary::SetScalarParameterValue(this, WindCollection, TEXT("Strength"), Wind);
+	// (the list of 2026-12-14, PR 8: the same wind onto the trees' and tall grasses' sway, the packs' own wind and the switches (RDList28f.cpp))
+	ApplyWildWind28(Wind);
 	// (the rain's and the wind's sounds: loops, not placed)
 	auto Loop = [&](TObjectPtr<UAudioComponent>& A, const TCHAR* Key, float Vol)
 	{

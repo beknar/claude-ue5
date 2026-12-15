@@ -347,6 +347,23 @@ Its test is `888 wind28 -Light`.
 - **The test:** written back and read from the level; two pictures 0.5 s apart in a light wind and a storm, the
   moving pixels counted on the trees with the switch at 0 and 1; the frame rate with and without in one place.
 
+Written (branch `l28-wind`, on `l28-base`): `977 wind` / `wind_off` from `SourceArt/wilderness/wind28.json` (the eleven
+biomes, the profiles, the packs' collections by name); a material whose base reads a pack's own wind collection
+(`MPC_GlobalFoliage_01` through `MF_Wind_01`: Wildlands' pines and bushes, the scanned beech and fern; `MPC_Wind`: the
+tropical palms' fronds, the jungle kit's plants) is left and its collection driven from the sky's wind (its intensity's
+default x wind / 0.3, at most x 3); every other base is copied with our offset (a Custom node: bent by the height over the
+pivot to the 1.5 by profile, gust fronts travelling downwind, the leaves fluttering; on a material-attributes master
+through a Set Material Attributes node, `URDWind28::SetAttributesWpo28`, which Python cannot make) and its instances
+copied level by level onto the copy. A mesh with a driven slot keeps its other slots (a palm's bark stays with its
+fronds). `MPC_RD_Wind` gains `Sway28` and `Dir28` (the high clouds' way); `890 wind` now keeps them and Strength's id.
+C++ `RD/RDList28f.cpp`: `WildWindComp28` on every plant component of the chunks before it is registered (tag
+`rdw_wind28`, `SetWorldPositionOffsetDisableDistance` by `rd.WildWindDist28` 80 m, `ShadowCacheInvalidationBehavior`
+Rigid by `rd.WildWindShadow28` 1), `ApplyWildWind28` from `ApplySky7` (`Sway28`, `Dir28`, the packs' intensities and
+the switches onto the chunks made). The voxelised foliage: 5.9's `NaniteVertexFactory.ush` sends a voxel cluster's
+points through the same offset as a triangle's (`DeformLocalNaniteVoxelVertex`, then `TransformNaniteVerts` with WPO),
+so they should sway; the test's trees' cells in the pine forest answer it. Not yet built or run; the Done line waits
+for the test.
+
 ### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
 
 Its test is `888 farms28 -Light`.
