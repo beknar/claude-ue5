@@ -13181,7 +13181,30 @@ def step_decals28():
             finally:
                 G["pawn"].set_actor_hidden_in_game(False)
             if box and p_on and p_off:
-                rk["inside"], rk["band"], rk["inside_px"] = d28_changed(p_on, p_off, box)
+                # (the lit pictures from 9 m, for the eye: the decal a strip near the top of the picture, and the grass in the wind and the
+                # upscaler changing the band round it as much as the decal (d28b: inside 0.41 to 0.61, the band 0.22 to 0.57))
+                rk["lit_inside"], rk["lit_band"], rk["lit_inside_px"] = d28_changed(p_on, p_off, box)
+            # ---- judged on the base colour straight down from over the decal (888's ground28 pictures): she on its middle, her body, the
+            # HUD and the wilds' plants hidden, under TSR; the decal against itself again (its noise), then off
+            yield from l28_put((mine["x"] / 100.0, mine["y"] / 100.0)); yield from d28_settle()
+            mine2 = [l for l in d28_lines(30.0) if l["key"] == mine["key"]]
+            rk["kept_on_put"] = bool(mine2)
+            if mine2:
+                mine = mine2[0]
+                hud = G["pc"].get_hud(); G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
+                try:
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(1.0)
+                    bbox = d28_box(mine); rk["bc_box"] = bbox
+                    b_on = yield from g28_down(f"decals28_{k['name']}_bc_on", True)
+                    b_on2 = yield from g28_down(f"decals28_{k['name']}_bc_on2", True)
+                    q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                    b_off = yield from g28_down(f"decals28_{k['name']}_bc_off", True)
+                    q27_cvar("rd.WildDecals28", 1); yield from rwait(1.0)
+                finally:
+                    g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+                if bbox and b_on and b_on2 and b_off:
+                    rk["inside"], rk["band"], rk["inside_px"] = d28_changed(b_on, b_off, bbox)
+                    rk["noise"] = d28_changed(b_on, b_on2, bbox)[0]
             if first_area is None and k["at"] not in ("road", "road_edge", "gate", "trail"): first_area = (st[0], st[1], k["name"])
         q27_cvar("rd.WildDecals28Only", "all")
         # ---- every kind at the first area kind's place: the cap, the same marks after 200 m, the receivers, the GPU's frame
@@ -13212,10 +13235,13 @@ def step_decals28():
                               "moved_cm": round(max([math.hypot(first[k_]["x"] - back[k_]["x"], first[k_]["y"] - back[k_]["y"]) for k_ in common] or [0.0]), 2),
                               "dz_cm": round(max([abs(first[k_]["z"] - back[k_]["z"]) for k_ in common] or [0.0]), 2),
                               "computed_again": res["back_info"].get("cells_done", 0) > res["away_info"].get("cells_done", 0)}
-            # (the cap: eight times the candidates)
-            q27_cvar("rd.WildDecals28Density", 8)
-            res["cap_info"] = yield from d28_settle(40.0)
-            q27_cvar("rd.WildDecals28Density", 1)
+            # (the cap: eight times the candidates against a cap of 24 (at 160 eight times wanted 51 there, d28b: never reached))
+            cap0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildDecals28Max")
+            q27_cvar("rd.WildDecals28Max", 24); q27_cvar("rd.WildDecals28Density", 8)
+            try:
+                res["cap_info"] = yield from d28_settle(40.0)
+            finally:
+                q27_cvar("rd.WildDecals28Density", 1); q27_cvar("rd.WildDecals28Max", cap0)
             yield from d28_settle()
             # (the GPU's frame: with, without, with; the place and the view held)
             G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
@@ -13235,7 +13261,9 @@ def step_decals28():
             conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= 1.5
             conds[f"{n}_only_its_kind"] = rk.get("laid_other_kinds", 1) == 0
             conds[f"{n}_off_none"] = rk.get("laid_when_off", 1) == 0
-            conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 2.5 * rk.get("band", 1) + 0.005
+            # (the base colour inside the decal's box changed against the decal pictured twice: 4 % of its pixels or more, three times its
+            # noise and 1 % more)
+            conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 3.0 * rk.get("noise", 1) + 0.01
         conds["area_place"] = first_area is not None
         if first_area:
             ci = res.get("cap_info", {}); rv = res.get("revisit", {}); rc = res.get("receivers", [])
