@@ -13900,8 +13900,8 @@ STEPS["savannah28"] = step_savannah28
 # ================================================================================================ the list of 2026-12-14, PR 11
 # (RD/RDList28i.cpp, rd.Forests28, 977 forests, SourceArt/wilderness/forests28.json: the forests)
 FO28_R = 40.0           # (the undergrowth and the debris read within this of the place, m)
-FO28_TREE_R = 70.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
-FO28_UNDER_R = 60.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked))
+FO28_TREE_R = 80.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
+FO28_UNDER_R = 80.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked; fo28b: 60 m 13))
 FO28_BANDS = [(0.0, 3.0), (3.0, 6.0), (6.0, 10.0), (10.0, 1e9)]
 
 
