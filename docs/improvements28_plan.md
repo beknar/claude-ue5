@@ -717,7 +717,7 @@ Its test is `888 savannah28 -Light`.
   pictures at 5, 20 and 60 m; the shrubs' and rocks' distance to trees and trails against a random scatter's;
   pictures.
 
-Written (branch `l28-savannah`, on `l28-base9`): `977 savannah` from `SourceArt/wilderness/savannah28.json`: its seven
+Written (branch `l28-savannah`, on `l28-base9`): `977 savannah` from `SourceArt/wilderness/savannah28.json`: its eight
 entries (two tall wild grasses in clumps and a low clump, the steppes' short dry grass, two shrubs, a second small rock
 and a plains boulder, each mesh chosen by its path and checked to exist) appended
 last to the savannahs' table as savannah-only entries (`bSavannahOnly28`, laid only with `rd.Savannah28` 1, so no other

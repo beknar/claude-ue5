@@ -1327,7 +1327,7 @@ Measured (`test_sv28d.json`, a savannah's heart at (-10.1, -35.7) km whose groun
 | The tall grass's heights (largest over smallest), colour spread | 1.52, 0 | 2.11, 0.45 |
 | The ground covered 5, 20 and 60 m ahead | 2 %, 3 %, 5 % | 13 %, 55 %, 67 % |
 
-The appended tall grasses sway (`977 wind`). Where the ground lies under the acacias' 6 degrees there is nothing flatter for them to choose, and the test asks only that they stand no steeper than without the rule.
+The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over the acacias' 6 degrees there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
 
 ## The list of 2026-12-14: the forests (PR 11)
 
