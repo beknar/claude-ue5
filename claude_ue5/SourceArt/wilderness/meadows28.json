@@ -3,8 +3,8 @@
   "entries": {
     "grasslands": [
       ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows2", "grass", 1600, 0.45, "an", {"gate": "Grass28", "_why": "the short grass of the rises (its rule: rises only, leaning down the wind)"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow", "flower", 300, 0.06, "nk", {"gate": "Grass28", "_why": "yellow flowers in patches of their own: a 5 cm mat a metre across, laid at about its own size (at 0.35 m it lay as a disc 7 m across)"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin1", "flower", 60, 0.7, "nk", {"gate": "Grass28", "_why": "the detail by the water: lupins within 12 m of it only"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow", "flower", 1100, 0.06, "nk", {"gate": "Grass28", "_why": "yellow flowers in patches of their own: a 5 cm mat a metre across, laid at about its own size (at 0.35 m it lay as a disc 7 m across)"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin1", "flower", 400, 0.7, "nk", {"gate": "Grass28", "_why": "the detail by the water: lupins within 12 m of it only"}],
       ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Daisy", "flower", 140, 0.1, "n", {"gate": "Grass28", "_why": "the detail at the landmarks: daisies within 120 m of a landmark only"}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone5b", "rock", 2.5, 0.5, "ac", {"gate": "Grass28", "_why": "small stones at the landmarks only"}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone1", "rock", 0, 1.2, "ac", {"gate": "Grass28", "group": 1}],
@@ -19,8 +19,8 @@
     ],
     "plains": [
       ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows2", "grass", 1500, 0.45, "an", {"gate": "Grass28", "_why": "the short grass of the rises"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow", "flower", 250, 0.06, "nk", {"gate": "Grass28"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin1", "flower", 60, 0.7, "nk", {"gate": "Grass28"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow", "flower", 1000, 0.06, "nk", {"gate": "Grass28"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin1", "flower", 400, 0.7, "nk", {"gate": "Grass28"}],
       ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Daisy", "flower", 140, 0.1, "n", {"gate": "Grass28"}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone5b", "rock", 2.5, 0.5, "ac", {"gate": "Grass28"}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone1", "rock", 0, 1.2, "ac", {"gate": "Grass28", "group": 1}],
@@ -36,9 +36,9 @@
     "meadows": [
       ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows1", "grass", 700, 0.4, "an", {"gate": "Meadows28", "_why": "the hollows' short lush grass"}],
       ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows3", "grass", 800, 0.5, "an", {"gate": "Meadows28", "_why": "a second grass in patches of its own: the meadow's colour varied by noise (the colour's custom data is read by no material yet)"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_FlowerMeadow1", "flower", 280, 0.5, "nk", {"gate": "Meadows28", "_why": "wildflowers clustered in the hollows"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_FlowerMeadow3", "flower", 280, 0.5, "nk", {"gate": "Meadows28"}],
-      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin2", "flower", 150, 0.7, "nk", {"gate": "Meadows28"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_FlowerMeadow1", "flower", 700, 0.5, "nk", {"gate": "Meadows28", "_why": "wildflowers clustered in the hollows"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_FlowerMeadow3", "flower", 700, 0.5, "nk", {"gate": "Meadows28"}],
+      ["/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin2", "flower", 400, 0.7, "nk", {"gate": "Meadows28"}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone2", "rock", 1.5, 0.6, "ac", {"gate": "Meadows28", "_why": "a few rocks on the steeper slopes (the meadows' own rock-slope start, layers28.json)"}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone1", "rock", 0, 1.0, "ac", {"gate": "Meadows28", "group": 1}],
       ["/Game/PureNature_Meadows/Models/Rocks/Meshes/SM_Stone3", "rock", 0, 1.2, "ac", {"gate": "Meadows28", "group": 1}],

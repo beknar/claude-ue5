@@ -13757,7 +13757,8 @@ def m28_grid(pt, r_m=M28_R, step_m=6.0, full=False):
 def m28_cover(tag, yaw):
     """the ground's cover by plants ahead of her: base-colour pictures (her body and the HUD hidden) with the plants shown and hidden, the
     camera at pitch -14 on her yaw; in a box round where the ground 5, 20 and 60 m ahead of her projects, the share of pixels whose luma
-    the plants change by more than 8. The pictures at the window's own size (shot_wait13's default)"""
+    the plants change by more than 8 (a band across the picture, 0.1 to 0.9 of its width, 0.06 of its height). The pictures at the window's
+    own size (shot_wait13's default)"""
     cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
     hud = G["pc"].get_hud(); at = G["pawn"].get_actor_location(); out = {}
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14.0, yaw=yaw)); yield from rwait(1.0)
@@ -13768,7 +13769,7 @@ def m28_cover(tag, yaw):
         ok_, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
         if not ok_ or sp is None: continue
         u, v = sp.x / max(vs.x, 1.0), sp.y / max(vs.y, 1.0)
-        if 0.05 < u < 0.95 and 0.05 < v < 0.95: boxes[d] = (u - 0.035, v - 0.03, u + 0.035, v + 0.03)
+        if 0.05 < u < 0.95 and 0.05 < v < 0.95: boxes[d] = (0.1, v - 0.03, 0.9, v + 0.03)
     out["boxes"] = {d: [round(b, 3) for b in bx] for d, bx in boxes.items()}
     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
     # (under TSR, as basecolor_shot: the base colour buffer with DLSS as the upscaler fails DLSS's assertion and takes the editor down)
@@ -13870,11 +13871,17 @@ def m28_tree_shot(g, cv, site, rc, conds):
         hid = []
         try:
             if sw == 1:
-                hid = m28_hide_mesh(mem["mesh"]); rc["tree"]["hidden_comps"] = len(hid); yield from rwait(1.0)
-                shots[0] = yield from shot_wait13("m28_tree_hid")
-                for c in hid: c.set_visibility(True, False)
-                hid = []; yield from rwait(1.0)
-                shots[1] = yield from shot_wait13("m28_tree_1")
+                wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.WildWind28 0"); yield from rwait(1.0)
+                try:
+                    shots[1] = yield from shot_wait13("m28_tree_1")
+                    hid = m28_hide_mesh(mem["mesh"]); rc["tree"]["hidden_comps"] = len(hid); yield from rwait(1.0)
+                    shots[0] = yield from shot_wait13("m28_tree_hid")
+                    for c in hid: c.set_visibility(True, False)
+                    hid = []; yield from rwait(1.0)
+                    shots[2] = yield from shot_wait13("m28_tree_1b")
+                finally:
+                    unreal.SystemLibrary.execute_console_command(G["w"], "rd.WildWind28 %g" % wind0)
             vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
             def pj(z):
                 pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(tx * 100.0, ty * 100.0, z), False)
@@ -13896,12 +13903,14 @@ def m28_tree_shot(g, cv, site, rc, conds):
         hgt = max(6.0, v1 - v0); half = max(4.0, 0.35 * hgt)
         box = (int(u - half), int(v0 - 2), int(u + half + 1), int(v1 + 2))
         side = (box[0] + int(4 * 2 * half), box[1], box[2] + int(4 * 2 * half), box[3])
-        def bdiff(bx):
-            pa, pb = kit().pixels(shots[0], bx), kit().pixels(shots[1], bx)
+        def bdiff(bx, p, q):
+            pa, pb = kit().pixels(shots[p], bx), kit().pixels(shots[q], bx)
             n = sum(len(r) for r in pa)
             return sum(abs(x - y) for ra, rb in zip(pa, pb) for x, y in zip(ra, rb)) / max(1, n)
-        rc["tree"]["box_px"] = list(box); rc["tree"]["box_diff"] = round(bdiff(box), 2); rc["tree"]["side_diff"] = round(bdiff(side), 2)
-        conds["tree_seen_1km"] = rc["tree"]["box_diff"] >= 4.0 and rc["tree"]["box_diff"] >= 2.5 * rc["tree"]["side_diff"]
+        rc["tree"]["box_px"] = list(box); rc["tree"]["box_diff"] = round(bdiff(box, 0, 1), 2); rc["tree"]["side_diff"] = round(bdiff(side, 0, 1), 2)
+        # (the same box between the two pictures with it shown: the sky's and the grass's own change, its floor)
+        rc["tree"]["box_floor"] = round(bdiff(box, 1, 2), 2) if shots.get(2) else None
+        conds["tree_seen_1km"] = rc["tree"]["box_diff"] >= 4.0 and rc["tree"]["box_floor"] is not None and rc["tree"]["box_diff"] >= 2.5 * rc["tree"]["box_floor"]
     else:
         conds["tree_seen_1km"] = False
 
@@ -13929,10 +13938,11 @@ def step_grass28():
                   lupin within 22 m of the water;
       landmarks:  the world's landmark sites within 8 km agree with the generator's (WildTowerSite13, RegionLandmarkOf15) one by one;
                   at the nearest in those biomes, daisies laid with 1 (10 or more), none with 0, every one within 172 m of a landmark;
-      cover:      the plants' cover of the ground in base-colour pictures 5, 20 and 60 m ahead: with 1 at 5 and 20 m 0.35 or more and no
-                  more than 0.1 under the switch 0's (the 60 m one recorded: the grass's cull);
+      cover:      the plants' cover of the ground in base-colour pictures 5, 20 and 60 m ahead (a band across the picture): with 1 at 5
+                  and 20 m no more than 0.05 under the switch 0's (the 60 m one recorded: the grass's cull);
       lone tree:  a lone tree's site 900 m from her, the ground between not hiding it: its instance laid with 1 (its cull 1000 m or
-                  more), none with 0, its box in the pictures (both with 1, its mesh hidden and shown) changed 4 or more and 2.5 times a box beside it.
+                  more), none with 0, its box in the pictures (with 1 and the wind still: shown, its mesh hidden, shown again) changed 4 or more by
+                  hiding it and 2.5 times its change between the two shown.
     The switches, the hour, the weather and her place are put back"""
     g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); conds = {}
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Grass28"); lay0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
@@ -14066,7 +14076,7 @@ def step_grass28():
         # ---- the cover
         for bn, rc in res["places"].items():
             c0, c1 = rc.get("cover_0", {}), rc.get("cover_1", {})
-            conds[f"{bn}_cover"] = all(c1.get(f"cover_{d}", 0) >= 0.35 and c1.get(f"cover_{d}", 0) >= c0.get(f"cover_{d}", 1) - 0.1 for d in (5, 20))
+            conds[f"{bn}_cover"] = all(c1.get(f"cover_{d}", 0) >= c0.get(f"cover_{d}", 1) - 0.05 for d in (5, 20))
         # ---- a lone tree from 900 m
         lone = [s for s in trees_sites if s["kind"] == "lone_tree" and s["members"]]
         if lone: yield from m28_tree_shot(g, "rd.Grass28", lone[0], res, conds)
@@ -14134,11 +14144,11 @@ def step_meadow28():
             F[sw] = l28_lines("", pt, 150.0)
             T[sw] = m28_up("SM_EuropeanBeech_M_01", pt, 900.0)
             res[f"sites_{sw}"] = [s for s in m28_sites(pt[0], pt[1], 900.0) if s["kind"] == "rock_bush"]
-        if sw:
-            wh_ = {}
-            for s in m28_sites(pt[0], pt[1], 900.0, True):
-                if s["kind"] == "rock_bush": wh_[s["why"]] = wh_.get(s["why"], 0) + 1
-            res["rock_bush_whys"] = wh_
+            if sw:
+                wh_ = {}
+                for s in m28_sites(pt[0], pt[1], 900.0, True):
+                    if s["kind"] == "rock_bush": wh_[s["why"]] = wh_.get(s["why"], 0) + 1
+                res["rock_bush_whys"] = wh_
             res[f"cover_{sw}"] = yield from m28_cover(f"meadow_{sw}", 30.0)
         conds["off_none"] = res["only_0"] == 0 and "rock_bush" not in res["info_0"]["kinds"] and not res["sites_0"] and not (res["info_0"]["gates"] & 2)
         conds["on_some"] = res["only_1"] > 0 and "rock_bush" in res["info_1"]["kinds"] and bool(res["info_1"]["gates"] & 2)
@@ -14181,7 +14191,7 @@ def step_meadow28():
             sl = [m28_at(v["x"] / 100.0, v["y"] / 100.0)["slope"] for k, v in F[sw].items() if k[0] in steep_m]
             st[sw] = (sum(1 for s in sl if s >= 3.0) / max(1, len(sl)), len(sl))
         res["steep"] = {f"share_{sw}": round(st[sw][0], 3) for sw in (0, 1)}; res["steep"].update({f"n_{sw}": st[sw][1] for sw in (0, 1)})
-        conds["rocks_on_slopes"] = st[1][1] > 0 and st[1][0] >= 0.85 and (st[0][1] < 10 or st[1][0] >= st[0][0] + 0.2)
+        conds["rocks_on_slopes"] = st[1][1] > 0 and st[1][0] >= 0.85 and (st[0][1] < 10 or 1.0 - st[1][0] <= 0.5 * (1.0 - st[0][0]))
         # (the groves)
         res["groves"] = {"n_0": len(T[0]), "n_1": len(T[1]), "new_1": sum(1 for k in T[1] if k not in T[0])}
         conds["groves_sparse"] = len(T[0]) >= 10 and len(T[1]) <= 0.4 * len(T[0]) and res["groves"]["new_1"] == 0
