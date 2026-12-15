@@ -616,3 +616,22 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **`890 fauna` writes the wild animals anew**: the herds' farm animals (`926 fauna`) and the Tripo hare (`915 level`) went with it,
   and `926 scenery` stopped on a herd that was no wild animal. A biome's animals come from `887 data` too; after `890 fauna` run
   `926 fauna`, `915 level`, `933 level` (the horse `915` sets) and `929 animals` (the pens `915` sets).
+
+## The list of 2026-12-14 (PR 6: the ground's new layers, `RD/RDList28d.cpp`, `888 ground28`)
+
+- **Pictures under DLSS take the editor down**: a `HighResShot` at another size than the window's and the base colour buffer's view
+  (`ShowFlag.VisualizeBuffer 1`) each failed the DLSS plugin's assertion (its screen percentage method not `TemporalUpscale`). The
+  user's choice is DLSS Performance (`Upscaler=4`): take such pictures under TSR by `rd.Upscaler 0` (for the session, never kept;
+  `SetUpscaler31` writes the user's setting) and set the found mode back (`888`'s `basecolor_shot`).
+- **A layer that keeps the world's hue is seen in its grain, not its brightness**: the ground material takes a texture's detail
+  against its own average and the colour from the vertex; the tilled soil moved a field's base colour 0.5 and its grain 10.6 %.
+- **Weights carried by the vertices are interpolated by the triangle**: a value meant per field (its crop) read between two
+  vertices is a third value. Write it times its weight and divide by the weight the pixel reads: a vertex off the field adds
+  nothing. Copying a neighbour's value fails at a vertex that touches two fields.
+- **A layer following a biome's blend has no edge**: the canopy and the jungles' share change over hundreds of metres, so a
+  layer's edges near her are roads, fields and water, under 8 m wide in a forest. A finder of edges says why it refused
+  (`RDWildProbe -Ground28Find`): the offline probe answered in two minutes what three rounds in play had not.
+- **A biome's own layer share is not a layer over a point**: the forests' mud is 0.1 and the jungles' 0.2; a picture spot refused
+  at mud over 0.1 refused every forest and jungle. Refuse where the new layer gives way (0.3).
+- **`rd.GoToBiome <biome>` is not the biome alone**: for the jungles it lands where their share of the blend is 0 (at most 0.76
+  within 6 km). A test of a biome's look finds its point by the share.
