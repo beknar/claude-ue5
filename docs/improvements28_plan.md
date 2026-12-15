@@ -451,8 +451,37 @@ C++ `RD/RDList28f.cpp`: `WildWindComp28` on every plant component of the chunks 
 Rigid by `rd.WildWindShadow28` 1), `ApplyWildWind28` from `ApplySky7` (`Sway28`, `Dir28`, the packs' intensities and
 the switches onto the chunks made). The voxelised foliage: 5.9's `NaniteVertexFactory.ush` sends a voxel cluster's
 points through the same offset as a triangle's (`DeformLocalNaniteVoxelVertex`, then `TransformNaniteVerts` with WPO),
-so they should sway; the test's trees' cells in the pine forest answer it. Not yet built or run; the Done line waits
-for the test.
+so they should sway; the test's trees' cells in the pine forest answer it.
+
+Done (2026-12-15, `test_w28d.json`): every check passes.
+- **The level:** 61 swaying materials and four pack collections driven.
+- **What moves:** in both places every swaying component within 60 m has its offset on at 80 m and its shadows cached (Rigid) at 1,
+  and every one is off at 0.
+- **The pine forest:**
+
+  | Share of cells moved | Light wind | Storm |
+  |---|---|---|
+  | Trees | 34 % | 55 % |
+  | Grasses | 17 % | 33 % |
+  | Either, sway off | 0 | 0 |
+
+  Its trees are voxelised (5.9's Nanite foliage) and sway: the voxel clusters take the offset.
+- **The savannah's grasses:** 2.1 % in a light wind and 3.6 % in a storm, against 0.04 % off.
+- **The packs:** their collections are driven 3.5 to 4.5 times harder in the storm than in the light wind.
+- **The frame rate:** read with the sway on, off and on again; recorded, not judged. In the forest 54.2 / 53.9 / 55.9, and 57.4 with
+  the shadows redrawn. In the savannah 54.4 / 56.2 / 55.4.
+
+The rounds before it changed two things:
+- **The pack's own fade-out:** Wildlands' `M_Foliage_01` fades its wind out at "Wind Distance" ("Set Distance in meters to fade out
+  wind"). Its pines' needles set it to 9.4 m and their bark to 0, so the pines stood still past 9 m with their collection driven
+  (w28b). `977 wind` now lays an instance of ours over a driven slot whose fade is nearer than `wind28.json`'s `pack_fade` (80 m),
+  needles and bark alike (`MI28F_<name>_<crc>`).
+- **The pictures:**
+  - Lit, per pixel, 20 to 29 % of the plants' cells changed between two pictures with the sway off, as much as with it on: TSR's
+    jitter, the clouds' light and the rain (w28a).
+  - On the base colour with anti-aliasing off, a still plant changes no pixel (0 to 0.04 %).
+  - The flash rule for lightning was dropped there: it had thrown out the storm's moving pairs. Eight pairs, their mean: three caught
+    the sway at a few phases and read the storm under the light wind.
 
 ### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
 

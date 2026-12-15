@@ -655,3 +655,16 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   in the world: every primitive whose bounds meet a laid decal's box.
 - **A feature that reads another's output sits behind that one's switch too**: the trails' decals were laid with `rd.Trails28` 0.
 - **Merged roads keep both lines**: anything laid per road (signs, decals) takes a point on an earlier road's line as that road's.
+
+## The list of 2026-12-14 (PR 8: wind in the trees and tall grasses, `RD/RDList28f.cpp`, `977 wind`, `888 wind28`)
+
+- **A pack that is driven can still be still**: Wildlands' foliage master fades its own wind out at "Wind Distance" (meters), and the
+  pack's pines set it to 9.4 m, their bark to 0. Driving its collection moved nothing past 9 m. Read a driven material's own limits (a
+  parameter's description in the function says what it does: `AssetExportTask` writes a material function as text).
+- **Motion is measured where nothing else moves**: lit, per pixel, TSR's jitter, the clouds' light and the rain changed 20 to 29 % of
+  the plants' cells with the sway off. On the base colour with `r.AntiAliasingMethod 0` (and `rd.Upscaler 0` for the session) a still
+  plant changes no pixel. Put both back in a `finally` with no `yield`.
+- **A filter written for one kind of picture throws out the signal in another**: the lightning rule (the rest over 30 %) dropped the
+  storm's moving pairs on the base colour, where there is no lightning and the swaying crowns spill past their mask.
+- **A sway is sampled at many phases**: three pairs 0.5 s apart read the storm under the light wind in both places; eight pairs'
+  mean read it 1.6 times over.
