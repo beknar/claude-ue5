@@ -13602,10 +13602,11 @@ def step_wind28():
             pl["plant_moving"] = {"storm_1": ps1, "storm_0": ps0, "fair_1": pf1, "fair_0": pf0}
             conds[f"{b_}_storm_sways"] = ps1 is not None and ps0 is not None and ps1 >= 2.0 * ps0 and ps1 >= ps0 + 0.01
             conds[f"{b_}_light_sways"] = pf1 is not None and pf0 is not None and pf1 >= 2.0 * pf0 + 0.005
-            # (our copies and the driven packs judged apart where 20 cells or more of each stand (the review: either alone passed the place))
+            # (our copies and the rest (the packs' own wind) judged apart where 8 cells or more of each stand (the review: either alone passed
+            # the place); the pine forests are the packs' pines, the savannahs' acacias and tall grass ours in 9 cells of w28e's view)
             mc = pl.get("mask_cells", {})
             for part in ("ours", "driven"):
-                if mc.get(part, 0) < 20: continue
+                if mc.get(part, 0) < 8: continue
                 a1, a0 = s1.get(part), s0.get(part)
                 ok_ = a1 is not None and a0 is not None and a1 >= 2.0 * a0 and a1 >= a0 + 0.005
                 conds[f"{b_}_{part}_sway"] = ok_
