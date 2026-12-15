@@ -12765,6 +12765,7 @@ G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "ba
 G28_AT = ["switch", "litter", "wet", "tilled", "fresh_m", "jungle", "canopy", "field", "stage", "crop", "water"]
 G28_LAYER = {"litter": 0, "wet_bank": 1, "wet_jungle": 1, "tilled": 2}
 G28_BOX = (0.3, 0.3, 0.7, 0.7)          # (the picture's middle straight down: about 3 m of ground round her feet)
+G28_BOX_NEAR = (0.43, 0.42, 0.57, 0.58)          # (its very middle, about 1.5 m: a point off a layer beside it)
 
 
 def g28_mesh(r_m):
@@ -12786,16 +12787,28 @@ def g28_plants(show):
     return n
 
 
+def basecolor_shot(name):
+    """a picture of the base colour buffer, under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
+    screen percentage method not TemporalUpscale) and took the editor down (r6b). rd.Upscaler sets the upscaler for the session without
+    keeping it (the Options page's choice in GameUserSettings.ini untouched), and the one found is set back. Its path or None"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    up = int(str(G["gen"].get_upscaler31()).split("|")[0])
+    if up != 0: cmd("rd.Upscaler 0"); yield from rwait(1.0)
+    cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
+    try:
+        # (the window's own shape: a 960 x 960 HighResShot under DLSS failed the same assertion (r6a))
+        fp = yield from shot_wait13(name)
+    finally:
+        cmd("ShowFlag.VisualizeBuffer 0")
+        if up != 0: cmd("rd.Upscaler %d" % up)
+    return fp
+
+
 def g28_down(name, basecolor):
     """a picture straight down over her (her body and the HUD hidden), of the base colour buffer or lit; its path or None"""
-    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(0.8)
-    if basecolor: cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
-    try:
-        fp = yield from shot_wait13(name, "960x960")
-    finally:
-        if basecolor: cmd("ShowFlag.VisualizeBuffer 0")
-    return fp
+    if basecolor: return (yield from basecolor_shot(name))
+    return (yield from shot_wait13(name))
 
 
 def step_ground28():
@@ -12806,8 +12819,9 @@ def step_ground28():
     vertices carry within 12 m (GetWildGround28Mesh), a picture straight down of the base colour buffer with the plants, her body and the HUD
     hidden (its middle's luma), and a lit picture from the point on toward the point off (for the eye). Ok:
       on the layer: with the switch 1 the vertices there carry it (25 % of them 0.05 or more), with 0 none; the base colour's middle
-                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change);
-      off the layer: the vertices carry none of it either way, the picture changes under 1.5;
+                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change; or its grain by 6 % or
+                    more, 3 times the off point's and 1 % more: a layer keeps the world's hue and changes the texture's detail);
+      off the layer: the vertices within 4 m carry none of it either way, the picture changes under 1.5;
       the field's edge: over 150 m round it, with the switch 0 a band of other crops in the field's edge triangles (the probe sees the
                     fault: one or more), with 1 none (the band where two fields of other crops share a triangle is counted apart);
       no old layer lost: the vertices with 0.3 or more of rock, snow or mud within 12 m (where a new layer gives way to it wholly) with
@@ -12817,8 +12831,13 @@ def step_ground28():
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Ground28")
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     hud = G["pc"].get_hud()
+    # (the base colour buffer is drawn only under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
+    # screen percentage method not TemporalUpscale) and took the editor down twice. rd.Upscaler sets it for the session without keeping
+    # it; the choice found is set back in the finally)
+    up0 = int(str(g.get_upscaler31()).split("|")[0]); res["upscaler0"] = up0
     try:
         yield from wait_ready(90)
+        if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler 0"); yield from rwait(2.0)
         g.set_town_hour(12.0); g.set_weather(1, True)
         # ---- the places: each layer's start, then its edge
         starts = {"litter": clear_spot("temperate autumn forests") or clear_spot("pine forests"), "tilled": clear_spot("farms")}
@@ -12832,11 +12851,21 @@ def step_ground28():
         for case, st in starts.items():
             rc = res["cases"].setdefault(case, {"start": [round(st[0]), round(st[1])] if st else None})
             if not st: continue
+            if case == "wet_jungle":
+                # (the jungles' moss lies everywhere in them (0.35 or more, in patches): no edge, a point well on it; its "seen" against the
+                # other cases' off points' change, the pictures' own noise)
+                p = str(g.find_wild_ground28_on(1, st[0], st[1])).split("|")
+                rc["find"] = "|".join(p)
+                if p[0] == "1":
+                    edges[case] = ((float(p[1]), float(p[2])), None); rc["on"] = [float(p[1]), float(p[2])]
+                yield
+                continue
             p = str(g.find_wild_ground28(G28_LAYER[case], st[0], st[1], 320.0)).split("|")
             rc["find"] = "|".join(p)
             if p[0] == "1":
                 edges[case] = ((float(p[1]), float(p[2])), (float(p[3]), float(p[4])))
                 rc["on"] = [float(p[1]), float(p[2])]; rc["off"] = [float(p[3]), float(p[4])]
+                rc["off_ring"] = int(p[8]) if len(p) > 8 else 4
             yield
         # ---- each switch: the chunks made again at each point, the vertices read, the pictures
         shots = {}
@@ -12847,18 +12876,21 @@ def step_ground28():
                 yield from l28_put(on)
                 rc[f"compute_ms_{sw}"] = state().get("compute_ms")
                 for spot, pt in (("on", on), ("off", off)):
+                    if pt is None: continue
                     if spot == "off": ground_put(*pt); yield from rwait(1.5)
                     rc[f"{spot}_at_{sw}"] = g28_at(*pt)
-                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0)
+                    # (off the layer: the vertices round her feet, as the picture's box sees; 12 m round a point 8 m off the field
+                    # took the field's own vertices (r6c: 27 of 116))
+                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0 if spot == "on" else 4.0)
                     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
                     try:
                         shots[(case, spot, sw)] = yield from g28_down(f"g28_{case}_{spot}_{sw}_base", True)
                         if spot == "on": yield from g28_down(f"g28_{case}_{spot}_{sw}_lit", False)
                     finally:
                         g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
-                # (the edge for the eye: from the point on toward the point off, the plants shown)
+                # (the edge for the eye: from the point on toward the point off, the plants shown (with no point off, to the east))
                 ground_put(*on); yield from rwait(1.0)
-                yaw = math.degrees(math.atan2(off[1] - on[1], off[0] - on[0]))
+                yaw = math.degrees(math.atan2(off[1] - on[1], off[0] - on[0])) if off else 0.0
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-22.0, yaw=yaw)); yield from rwait(1.2)
                 yield from shot_wait13(f"g28_{case}_edge_{sw}")
                 if case == "tilled":
@@ -12871,19 +12903,43 @@ def step_ground28():
                     finally: G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
         # ---- the measures
         kt = kit(); conds = {}
+        noise = {"diff": 0.0, "grain_rel": 0.0}
         for case, (on, off) in edges.items():
             rc = res["cases"][case]; lk = {"litter": "litter_v", "wet_bank": "wet_v", "wet_jungle": "wet_v", "tilled": "tilled_v"}[case]
             for spot in ("on", "off"):
                 a, b = shots.get((case, spot, 0)), shots.get((case, spot, 1))
                 if a and b:
-                    rc[f"{spot}_diff"] = kt.luma_diff(a, b)
-                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, G28_BOX)], [round(v, 1) for v in png_stats(b, G28_BOX)]]
+                    # (a point off with two neighbours off lies beside the layer: its picture's middle only, about a metre and a half)
+                    bx = G28_BOX_NEAR if spot == "off" and rc.get("off_ring", 4) < 4 else G28_BOX
+                    rc[f"{spot}_box"] = list(bx)
+                    rc[f"{spot}_diff"] = kt.luma_diff(a, b) if bx == G28_BOX else round(abs(png_stats(a, bx)[0] - png_stats(b, bx)[0]), 2)
+                    g0_, g1_ = kt.grain(a, bx), kt.grain(b, bx)
+                    rc[f"{spot}_grain"] = [round(g0_, 3), round(g1_, 3)]; rc[f"{spot}_grain_rel"] = round(abs(g1_ - g0_) / max(g0_, 0.5), 4)
+                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, bx)], [round(v, 1) for v in png_stats(b, bx)]]
             m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {})
             o0, o1 = rc.get("off_mesh_0", {}), rc.get("off_mesh_1", {})
             conds[f"{case}_carried"] = m1.get("verts", 0) > 0 and m1.get(lk, 0) >= 0.25 * m1["verts"] and m0.get(lk, 1) == 0
-            conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.05 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
-            conds[f"{case}_seen"] = rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99)
+            if off is None: continue
+            noise["diff"] = max(noise["diff"], rc.get("off_diff", 0)); noise["grain_rel"] = max(noise["grain_rel"], rc.get("off_grain_rel", 0))
+            # (15 % of the vertices within 4 m: a point off the layer is 0.05 or less with two neighbours 4 m off at 0.1 or less, so a
+            # vertex 3 m off can carry a little (r6e: 1 of 13 at a bank's point off))
+            # (a point with two neighbours off: the weight at the point itself 0.05 or less, at most half the vertices within 4 m)
+            near_ = rc.get("off_ring", 4) < 4
+            at1 = rc.get("off_at_1", {}).get({"litter_v": "litter", "wet_v": "wet", "tilled_v": "tilled"}[lk], 1.0)
+            conds[f"{case}_off_clear"] = (o1.get(lk, 1) <= (0.5 if near_ else 0.15) * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
+                                          and (at1 <= 0.05 or not near_))
+            # (seen by the brightness, or by the grain: a layer keeps the world's hue and changes the texture's detail (r6c: the tilled
+            # soil's luma 0.44, its grain 0.107 against the off point's 0.001))
+            conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99))
+                                     or (rc.get("on_grain_rel", 0) >= 0.06 and rc.get("on_grain_rel", 0) >= 3.0 * rc.get("off_grain_rel", 99) + 0.01))
             conds[f"{case}_off_same"] = rc.get("off_diff", 99) < 1.5
+            conds[f"{case}_old_kept"] = all(m1.get(k, 0) >= m0.get(k, 0) for k in ("rock_v", "snow_v", "mud_v")) if m0 and m1 else False
+        for case, (on, off) in edges.items():
+            if off is not None: continue
+            # (a case with no point off: its change against the most the other cases' points off changed)
+            rc = res["cases"][case]; m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {}); rc["noise"] = noise
+            conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * max(noise["diff"], 0.3))
+                                     or (rc.get("on_grain_rel", 0) >= 0.06 and rc.get("on_grain_rel", 0) >= 3.0 * noise["grain_rel"] + 0.01))
             conds[f"{case}_old_kept"] = all(m1.get(k, 0) >= m0.get(k, 0) for k in ("rock_v", "snow_v", "mud_v")) if m0 and m1 else False
         for case in G28_LAYER:
             conds[f"{case}_found"] = case in edges
@@ -12900,6 +12956,7 @@ def step_ground28():
         q27_cvar("rd.Ground28", sw0)
         try:
             unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
+            if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler %d" % up0)
             g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
             g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)

@@ -319,6 +319,28 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE trails28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("trails28.txt")));
 	}
+	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
+	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)
+	{
+		FString Fs;
+		if (FParse::Value(*Params, TEXT("Ground28Find="), Fs, false))
+		{
+			FRDWildWorld W6;
+			W6.bPortSea = W.bPortSea; W6.ChannelRules = W.ChannelRules; W6.bTerraces15 = W.bTerraces15; W6.bTerraceGroundOff = W.bTerraceGroundOff;
+			W6.PoiKinds = Gen->WildPoiKinds; W6.PoiFill = Gen->WildPoiFill; W6.SiteKinds = Gen->WildSiteKinds; W6.SiteFill = Gen->WildSiteFill;
+			W6.SceneryKinds = Gen->WildSceneryKinds; W6.SceneryFill = Gen->WildSceneryFill;
+			W6.Init(Seed, Table);
+			FString Txt = FString::Printf(TEXT("seed|%u\n"), Seed);
+			TArray<FString> Asks; Fs.ParseIntoArray(Asks, TEXT(";"));
+			for (const FString& A : Asks)
+			{
+				TArray<FString> P; A.ParseIntoArray(P, TEXT(","));
+				if (P.Num() < 3) continue;
+				RDWildGround28FindProbe(W6, FCString::Atoi(*P[0]), FCString::Atod(*P[1]), FCString::Atod(*P[2]), 320.0, Txt);
+			}
+			bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("ground28find.txt")));
+		}
+	}
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE written to %s: %s"), *Out, bOk ? TEXT("ok") : TEXT("FAILED"));
 	return bOk ? 0 : 1;
 }
