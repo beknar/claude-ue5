@@ -423,6 +423,17 @@ PR #268's review found these, fixed before the merge:
 - **The GPU's cost is measured near the cap:** 30 times the candidates. It was measured with 6 decals laid.
 - **The cap check:** it no longer asks for the pool's size, which never shrinks.
 
+Measured again with the fixes (`test_d28j.json`): every check passes.
+- **The materials:** all ten compiled, with 0 errors read from the renderer.
+- **Only the ground takes them:** no other primitive in the world takes a laid decal.
+- **Trail decals:** with the trails off, none; with them back on, 3.
+- **The GPU's cost:** 0.03 ms with 160 laid.
+- **Seen:** 8 to 32 % of the blocks changed, against none for the same picture taken twice.
+
+Two runs on the way (d28g, d28i) ended on UE 5.9's Lumen mesh-card OBB assertion (`TODO.md`). Both came after the sweep began
+touching the generator's own primitives, the 400 km sky domes among them. Those over 2 km across are left alone now, and the next run
+passed. One run is no proof that this was the cause.
+
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
 Its test is `888 wind28 -Light`.
