@@ -104,7 +104,7 @@ FRDWildLayer28 RDWildForest28Merge(const FRDWildLayer28& Base, const FRDWildLaye
 	if (Over.bUseColor) { L.bUseColor = true; L.ColorNoiseM = Over.ColorNoiseM; L.ColorAmount = Over.ColorAmount; }
 	if (Over.CullM > 0.f) L.CullM = Over.CullM;
 	if (Over.FarCullM > 0.f && Over.FarShare > 0.f) { L.FarCullM = Over.FarCullM; L.FarShare = Over.FarShare; }
-	if (Over.bUseCurve) { L.bUseCurve = true; L.CurveRadiusM = Over.CurveRadiusM; L.CurveDepthM = Over.CurveDepthM; L.CurveAmount = Over.CurveAmount; L.CurveSign = Over.CurveSign; L.CurveRiseScale = Over.CurveRiseScale; }
+	if (Over.bUseCurve) { L.bUseCurve = true; L.CurveRadiusM = Over.CurveRadiusM; L.CurveDepthM = Over.CurveDepthM; L.CurveAmount = Over.CurveAmount; L.CurveSign = Over.CurveSign; L.CurveLeanDeg = Over.CurveLeanDeg; L.CurveRiseScale = Over.CurveRiseScale; }
 	if (Over.bUseWater) { L.bUseWater = true; L.WaterDistM = Over.WaterDistM; L.WaterSoftM = Over.WaterSoftM; L.WaterNear = Over.WaterNear; L.WaterFar = Over.WaterFar; }
 	if (Over.bUseTrees) { L.bUseTrees = true; L.TreeDistM = Over.TreeDistM; L.TreeSoftM = Over.TreeSoftM; L.TreeNear = Over.TreeNear; L.TreeFar = Over.TreeFar; }
 	if (Over.bUsePaths) { L.bUsePaths = true; L.PathDistM = Over.PathDistM; L.PathSoftM = Over.PathSoftM; }
@@ -269,7 +269,8 @@ FString ARDDungeonGenerator::GetWildForest28Debris(float MaxM) const
 		if (A.Mid.Num() == 0) continue;
 		const int32 N = A.Mid.Num();
 		const float P10 = RDL28iPct(A.Mid, 0.1f), P50 = RDL28iPct(A.Mid, 0.5f), P90 = RDL28iPct(A.Mid, 0.9f);
-		Out.Add(FString::Printf(TEXT("%s|%d|%.1f|%.1f|%.1f|%d|%.1f|%.1f|%d"), *Kv.Key, N, P10, P50, P90, A.InBand, RDL28iPct(A.Hi, 0.9f), RDL28iPct(A.Lo, 0.1f), A.OnTrail));
+		// (PR #272's review: the instances whose corners were measured (all inside its chunk) last; 0 is no measure at all)
+		Out.Add(FString::Printf(TEXT("%s|%d|%.1f|%.1f|%.1f|%d|%.1f|%.1f|%d|%d"), *Kv.Key, N, P10, P50, P90, A.InBand, RDL28iPct(A.Hi, 0.9f), RDL28iPct(A.Lo, 0.1f), A.OnTrail, A.Hi.Num()));
 	}
 	UE_LOG(LogRDList28i, Verbose, TEXT("RDL28i debris within %.0f m: %d meshes"), MaxM, Out.Num());
 	return FString::Join(Out, TEXT(";"));

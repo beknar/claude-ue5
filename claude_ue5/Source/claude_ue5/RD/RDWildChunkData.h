@@ -40,6 +40,9 @@ struct FRDWLayers28
 	/** (PR 11) the forests' table (made with bForests28) and its entries with a forest rule */
 	bool bForests = false;
 	int32 Forest = 0;
+	/** (PR 11, PR #272's review) the farthest any debris keeps off a trail (m: its reach at its largest scale and its kind's 1.2 m, plus
+	 *  the soft band's 1 m): the chunk gathers the trails this far round it, so a log rooted by its edge sees a trail past it */
+	float MaxDebrisKeepM = 0.f;
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
@@ -288,7 +291,7 @@ void RDWildGround28FindProbe(const FRDWildWorld& W, int32 Layer, double X, doubl
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28,
-	uint32 Gates28 = 0, const TArray<FRDWildGroup28>* Groups28 = nullptr);
+	uint32 Gates28 = 0, const TArray<FRDWildGroup28>* Groups28 = nullptr, bool bForests28 = false);
 /** RDWildProbe's -Trails28 (RDList28c.cpp): each trail biome's square (Half m round the region's site nearest (X, Y)): its trails by kind,
  *  their share of the biome's ground, and what they cross (fields, roads, water, terraces, yards: each should be 0), as lines into Out */
 bool RDWildTrails28Probe(const FRDWildWorld& W, const TArray<FString>& Want, double X, double Y, double Half, FString& Out);
