@@ -595,6 +595,11 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A rule given only to some entries misses the plants of the others**: the trails' path rule was on the trail biomes' entries, and a
   boreal path still had the cold steppes' bearberry and the moorland's heather on it, blended in from next door. What a new feature
   keeps clear, it keeps clear of every entry (a default by kind in the chunk for the entries with no rule of their own).
+- **A rule written in shared data runs whatever the feature's switch**: the trails' keep-off as `layers28.json` path rules also
+  thinned those entries along every road and track with `rd.Trails28` 0, and made them neighbourhood entries. A feature's own rule
+  sits behind its own switch (the chunk's keep-off by kind), so the switch off is the world as before.
+- **An A/B of a switch that changes two things measures neither**: the trail's contrast with `rd.Trails28` 1 against 0 could pass on
+  the plants taken away with the ribbon drawn invisible. The ribbon is pictured hidden alone (`rd.TrailRibbons28` 0) as well.
 - **A picture's measure reads the HUD too, and one measure misses a look**: the side boxes of the trail's pictures took in the HUD's
   panels and read darker than the middle with no trail at all; with the HUD hidden, brightness alone read 0.05 across a trail plain in
   the picture and up to 0.45 across grass with none. The trail is grey where grass is green and smooth where a forest floor is mottled:
