@@ -373,6 +373,67 @@ Its test is `888 decals28 -Light`.
   on and off where it lies; the cap held; the same marks at the same places after she leaves and comes back; the GPU's
   time with and without.
 
+Written (branch `l28-decals`, on `l28-base`): `RD/RDList28e.cpp`, `FRDWildDecal28` and the generator's `WildDecals28`, the
+`bReceivesDecals` off on the wilds' instanced components where they are made (`RDWildGame.cpp`, `RDList28a.cpp`'s
+`WildInstComp28`) and the rest swept, `layers28.json`'s `decal_looks` and `decals` (ten kinds of eight looks), `wild_decals28.py`,
+`977 decals`, `888 decals28`. The placements are a road's line (the dirt roads), a major road's shoulder, a farmstead's gate,
+under trees, by water, in hollows, a field's headland, PR 5's trails and anywhere; "under a trough" is not one (the troughs
+are laid in play by the farmsteads' designs, not by the world's model, so no place for them is a function of the seed).
+
+Done (2026-12-15, `test_d28f.json`): every check passes.
+- **The materials:** all ten kinds have one, and none failed in the log. Six are the packs' own decals (Medieval Lake Village's dirt,
+  prints, puddle and erosion, Rivervale's mud road, Riverside European Village's moss); the leaf piles use our own `M_W28_LeafPile`.
+- **Each kind is laid and seen:** each was laid where the workers put it. Pictured straight down on the base colour with the decals
+  on and off, 8 % (the leaf piles) to 32 % (the tracks by water) of its box's 16-pixel blocks changed; the same picture taken twice
+  changed none.
+- **The cap held:** at a cap of 24, 51 were wanted, 24 were laid and the pool stayed at 24.
+- **The same marks came back:** after she went 200 m off and returned, the same 5 decals were laid within 35 m, moved 0 cm.
+- **Only the ground takes them:** 15 primitives were swept besides the instanced plants.
+- **The cost:** the GPU's frame with, without and with the decals again cost -0.1 ms (0.6 ms in the run before), within its noise.
+
+The rounds before it changed four things:
+- **The compile check counted its own marker line as a failure.** The line names the material and says "Failed to compile", so
+  every look was refused, the packs' and list 26's town decals among them (r7a).
+- **Our own materials set the blend mode before the decal domain.** The other order compiled once as an opaque decal and logged a
+  failure.
+- **A gate's decal is refused only with its middle on a floor.** Padded by its own size, every gate decal stood on a yard building's
+  floor (4 of 4). Only the ground takes decals, so an edge over a floor draws nothing there.
+- **The picture test was rebuilt:**
+  - From 9 m with her camera, a decal was a strip near the top of the picture, and the grass in the wind changed the band round it
+    as much as the decal.
+  - Per pixel, the base colour of a picture taken twice changed in 20 to 40 % of its pixels: the ground's fine texture moves by a
+    pixel.
+  - Its blocks' means do not move, so the decal is now judged by them. The cap is tested at 24: eight times the candidates wanted
+    51 there, short of 160.
+
+PR #268's review found these, fixed before the merge:
+- **Trail decals and `rd.Trails28`:** with the trails off, decals were still laid along trails nobody drew. The switch is now part of
+  the kinds' version, so flipping it works the cells out again. The test turns it off on a trail's decal and counts none.
+- **Merged major roads:** both roads keep a line where they were merged, so the shoulders' decals came twice as dense there. A slot
+  whose road point lies within 1 m of an earlier road's line now belongs to that road, as the signs already treated it.
+- **The receivers sweep missed some things:** the road signs' own actors, the generator's waystones, posts, landmarks and lookouts,
+  and a farm's or ruin's parts standing past their chunk's square. All of these are swept now. The test's own measure also changed:
+  it used to count only what the sweep visits, so it could not see a miss. It now reads every primitive in the world whose bounds meet
+  a laid decal's box.
+- **A pack instance's broken base passed the material check:** the stage now recompiles the base after the marker line. The test also
+  reads each material's compile errors from the renderer, not only the log.
+- **The town's square:** it now refuses decals on every tick, not once at laying. A town that loads after its decals (a teleport
+  beside it, a respawn) took them over its streets.
+- **Farms not laid yet:** a chunk whose farmstead is still queued waits, so its floors' clears are there before its decals are laid.
+- **The GPU's cost is measured near the cap:** 30 times the candidates. It was measured with 6 decals laid.
+- **The cap check:** it no longer asks for the pool's size, which never shrinks.
+
+Measured again with the fixes (`test_d28j.json`): every check passes.
+- **The materials:** all ten compiled, with 0 errors read from the renderer.
+- **Only the ground takes them:** no other primitive in the world takes a laid decal.
+- **Trail decals:** with the trails off, none; with them back on, 3.
+- **The GPU's cost:** 0.03 ms with 160 laid.
+- **Seen:** 8 to 32 % of the blocks changed, against none for the same picture taken twice.
+
+Two runs on the way (d28g, d28i) ended on UE 5.9's Lumen mesh-card OBB assertion (`TODO.md`). Both came after the sweep began
+touching the generator's own primitives, the 400 km sky domes among them. Those over 2 km across are left alone now, and the next run
+passed. One run is no proof that this was the cause.
+
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
 Its test is `888 wind28 -Light`.

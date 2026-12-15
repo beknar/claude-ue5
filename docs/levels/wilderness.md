@@ -1262,3 +1262,23 @@ Its sixth PR gives the wilds' ground three more layers beside the rock, snow, sa
     - Over 150 m of a field's edge there is a band of other crops with the switch 0 (the probe sees the fault) and none with 1.
   - **Measured** (`test_g28g.json`): the brightness changed by 6.5 on the litter, 4.9 on the bank's moss and 9.7 on the jungle's, and the grain by 21 %, 73 % and 78 %. The tilled soil changed the grain by 10.6 % (0.1 % at its point off). No point off changed by more than 0.4. The band went from 2269 triangles to 0.
   - **Offline:** `-run=RDWildProbe -Ground28Find=<layer>,<x>,<y>[;...]` (`ground28find.txt`) runs the finder at each point, prints why each point off was refused, and gives the jungles' share around it.
+
+## The list of 2026-12-14: decals in the wilds (PR 7)
+
+Its seventh PR lays decals on the wilds' ground near her (C++ `RD/RDList28e.cpp`; `977 decals`; the kinds in `SourceArt/wilderness/layers28.json`'s `decals`, their materials in its `decal_looks`).
+
+- **The kinds** (data: a look, a placement, biomes, a density a hectare or a line's spacing, a size range, an aspect, a depth, the steepest slope, an offset): wheel tracks along the dirt roads, dirt at the major roads' shoulders, worn ground at each farmstead's gate (the farm road's first point), leaves and moss under trees (the canopy), animal tracks and water stains by water, wet patches in hollows (the bare ground's curvature), worn headlands at the fields' edges, and animal tracks on PR 5's trails (`RDWildTrailDist28`: none until PR 5 is merged).
+- **By the world's seed**: the world is cut into 32 m cells; each cell's decals are a pure function of the seed, the kinds and the world's own functions (`Sample`, `RoadsIn`, `FarmsteadsIn`, `BareHeight`), worked out on the thread pool, a few cells a job, the nearest first, and kept while she is within 110 m. The places a town's, village's, structure's or farmstead's own ground keeps clear take none.
+- **Laid near her**: the nearest 160 within 60 m (`rd.WildDecals28Max`, `rd.WildDecals28Reach`) from a pool of decal components; a decal waits for its chunk to be built at full detail and is laid on the chunk's own ground (traced on its collision; one whose ground is off by more than half its depth is refused), its box turned to the ground's normal over its length and as deep as the ground's own unevenness under it needs (2.5 m at most). None inside a loaded town's section or a chunk's clearings. Each fades by its size on the screen to nothing at `rd.WildDecals28FadeM` (60 m).
+- **Only the ground takes them**: the wilds' instanced plants, rocks and props are made with `bReceivesDecals` off, and once a second the near chunks' other primitives and the characters near her are swept the same way.
+- **The materials** (`977 decals`, `pipeline/unreal/wild_decals28.py`): each look a pack's own deferred decal instance where it is one and compiles (Medieval Lake Village's dirt, tracks, puddle and erosion decals, Rivervale's mud road, BefourStudios' moss), else ours (`M_W28_<look>` under `/Game/RandomDungeon/Wild28/Decals`, made from the packs' textures as list 26's town decals, Substrate's translucent blend), else list 26's. The stage writes "RDDECALS28 final compile of <name>" before each compile and refuses a material the log then says failed (a failed decal draws pale squares).
+- **Switches**: `rd.WildDecals28` (0: none), `rd.WildDecals28Only <kind>` (one kind; `all` every kind), `rd.WildDecals28Density` (the candidates' multiplier, for the cap's test), `rd.WildDecals28Surface` (0: laid at the sampled height, not traced), `rd.WildDecals28Receivers` (0: no sweep).
+- **Its test** `888 decals28 -Light`:
+  - **The materials:** each kind's is a deferred decal, and none failed in the log after its compile (the marker line before each compile is not counted).
+  - **Each kind found:** found where the workers would put it (a gate's nearest decal within its 5 m spread), with only it laid.
+  - **Each kind seen:** a lit picture from 9 m off it, for the eye. The judged one is straight down from over it, on the base colour under TSR with the plants, her body and the HUD hidden: its 16-pixel blocks' mean luma with the decals on and off, against the same picture taken twice.
+  - **The cap:** held at 24 with eight times the candidates.
+  - **The same decals:** at the same places after she went 200 m off and came back.
+  - **Only the ground takes them.**
+  - **The GPU's frame:** with, without and with them again.
+  - **Measured** (`test_d28f.json`): every kind laid and seen, 8 to 32 % of its blocks changed against none for the picture taken twice. The cap held at 24 of 51 wanted. The same 5 decals came back after 200 m. The GPU's cost was within its noise.

@@ -174,6 +174,7 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	H->SetCullDistances(FMath::RoundToInt(End * (bNearSet ? 0.8f : 0.85f)), FMath::RoundToInt(End));
 	H->SetCastShadow(!bNearSet && F.Kind != TEXT("grass") && F.Kind != TEXT("flower") && F.Kind != TEXT("reed"));
 	H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	H->bReceivesDecals = false;          // (PR 7, RDList28e.cpp: only the ground takes the wilds' decals)
 	if (F.bCollision && !bNearSet) H->ComponentTags.Add(TEXT("rdw_col"));
 	H->ComponentTags.Add(TEXT("rdw_l28"));
 	if (In.bFar28) H->ComponentTags.Add(TEXT("rdw_far28"));

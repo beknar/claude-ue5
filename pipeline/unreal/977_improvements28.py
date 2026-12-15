@@ -14,17 +14,24 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              trail's ends faded), its edges (UV0's U, -1 to 1 across) ragged by a noise and the whole faded out from 100 to 125 m), put on
              the generator's WildTrailMaterial28 and the level saved. The trails themselves are the world's (RDList28c.cpp); their path
              rules are layers28.json's (run `layers` too). Its test is 888 trails28 -Light
-Args: [parts] e.g.  python ue_exec.py 977_improvements28.py layers,trails"""
+  decals     (PR 7) the wilds' decals of the same json's "decal_looks" and "decals" through wild_decals28.py: each look's material (a
+             pack's own deferred decal when it is one and compiles, else ours, M_W28_<look> under /Game/RandomDungeon/Wild28/Decals,
+             else list 26's), the kinds (placement, biomes, density, size) on the generator's WildDecals28, then the level saved. Add
+             "rebuild" (977 decals rebuild) to make our materials again. Assets only; no 869. In play rd.WildDecals28 0 lays none
+             (RDList28e.cpp); its test is 888 decals28 -Light
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals"""
 import os, sys, gc
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import importlib, wild_layers28
+import importlib, wild_layers28, wild_decals28
 importlib.reload(wild_layers28)          # (ue_exec keeps a module imported between runs)
+importlib.reload(wild_decals28)
 
 MAP = "/Game/RandomDungeon/Maps/brokenspire"
 D = "/Game/RandomDungeon/Wild"
 PARTS = [p.strip() for p in (sys.argv[1] if len(sys.argv) > 1 else "layers").split(",") if p.strip()]
+REBUILD = len(sys.argv) > 2 and sys.argv[2] == "rebuild"
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 eal = unreal.EditorAssetLibrary; MEL = unreal.MaterialEditingLibrary; at = unreal.AssetToolsHelpers.get_asset_tools()
@@ -163,9 +170,19 @@ def trails():
     REPORT.append(f"trails: WildTrailMaterial28 {got.get_path_name()}")
 
 
+def decals():
+    g = generator()
+    n = wild_decals28.apply(g, REPORT, rebuild=REBUILD)
+    g.modify(); les.save_current_level()
+    # (read from the level as saved: each kind's material and placement)
+    REPORT.append("decals: saved: " + ", ".join(f"{d.get_editor_property('name')}={d.get_editor_property('at')}:{'yes' if d.get_editor_property('material') else 'NO MATERIAL'}"
+                                         for d in g.get_editor_property("wild_decals28")) + f" ({n})")
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
+    elif part == "decals": decals()
     else: raise RuntimeError(f"977: unknown part {part!r}")
 
 print("977 " + " | ".join(REPORT))

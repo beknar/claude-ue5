@@ -12987,3 +12987,365 @@ def step_ground28():
 
 
 STEPS["ground28"] = step_ground28
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 7: decals
+import wild_decals28
+importlib.reload(wild_decals28)
+D28_KEYS = ["on", "kinds", "laid", "cap", "reach", "pool", "cells", "in_flight", "only", "wanted", "ref_town", "ref_clear", "ref_surface",
+            "waiting", "receivers_off", "cell_ms_max", "cells_done", "version"]
+
+
+def d28_info():
+    out = {}
+    for a, b in zip(D28_KEYS, str(G["gen"].get_wild_decals28_info()).split("|")):
+        try: out[a] = float(b) if "." in b else int(b)
+        except ValueError: out[a] = b
+    return out
+
+
+def d28_lines(r_m=200.0):
+    """the decals laid within r_m of her (RDList28e.cpp's GetWildDecals28Lines; world cm)"""
+    out = []
+    for ln in G["gen"].get_wild_decals28_lines(r_m):
+        p = str(ln).split("|")
+        if len(p) < 15: continue
+        out.append({"kind": p[0], "x": float(p[1]), "y": float(p[2]), "z": float(p[3]), "n": [float(p[4]), float(p[5]), float(p[6])],
+                    "size": float(p[7]), "len": float(p[8]), "depth": float(p[9]), "yaw": float(p[10]), "key": p[11], "vis": p[12] == "1",
+                    "fade": float(p[13]), "mat": p[14]})
+    return out
+
+
+def d28_settle(sec=25.0):
+    """the cells round her worked out and their decals laid: none in flight, none waiting for its chunk, the count still for 1.5 s"""
+    t0 = time.time(); last = None; calm = 0; i = {}
+    while time.time() - t0 < sec:
+        i = d28_info()
+        key = (i.get("laid"), i.get("in_flight"), i.get("waiting"), i.get("cells"))
+        calm = calm + 1 if (key == last and i.get("in_flight") == 0 and i.get("waiting", 0) == 0) else 0
+        last = key
+        if calm >= 6: break
+        yield from rwait(0.25)
+    return i
+
+
+def d28_find(kind, origins, r_m=250.0):
+    """a kind's place (FindWildDecals28: worked out as the workers would) round the first origin that has one, 600 m clear of the towns
+    (their sections refuse decals): (x m, y m, size m, key, origin) or None"""
+    ts = [(t["x"], t["y"]) for t in towns().values()]
+    for (x, y) in origins:
+        for ln in G["gen"].find_wild_decals28(kind, x, y, r_m, 40):
+            p = str(ln).split("|"); sx, sy = float(p[0]), float(p[1])
+            if all(math.hypot(sx - a, sy - b) > 600.0 for a, b in ts): return (sx, sy, float(p[3]), p[5], [round(x), round(y)])
+    return None
+
+
+def d28_stand(sx, sy, d=9.0):
+    """where she stands to look at a place: d m off it, on dry, gentle ground (four ways tried), and the yaw that faces it"""
+    best = None
+    for a in (180.0, 0.0, 90.0, 270.0, 135.0, 225.0, 45.0, 315.0):
+        x, y = sx + d * math.cos(math.radians(a)), sy + d * math.sin(math.radians(a))
+        s = sample(x, y)
+        if s["water"] or s["road"] > 0.5: continue
+        dz = abs(s["h"] - sample(sx, sy)["h"])
+        if best is None or dz < best[2]: best = (x, y, dz, (a + 180.0) % 360.0)
+        if dz < 1.5: break
+    return best
+
+
+def d28_box(l):
+    """the decal's footprint's box on the screen (pixels of a 1280 x 720 picture): its four corners on its plane projected"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return None
+    yw = math.radians(l["yaw"]); u = (math.cos(yw), math.sin(yw)); v = (-u[1], u[0])
+    xs, ys = [], []
+    for su in (-0.5, 0.5):
+        for sv in (-0.5, 0.5):
+            pw = V(l["x"] + u[0] * l["len"] * su + v[0] * l["size"] * sv, l["y"] + u[1] * l["len"] * su + v[1] * l["size"] * sv, l["z"])
+            pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], pw, False)
+            ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+            if not ok_ or sp is None: return None
+            xs.append(sp.x * 1280.0 / vs.x); ys.append(sp.y * 720.0 / vs.y)
+    b = (max(0, int(min(xs)) - 4), max(0, int(min(ys)) - 4), min(1280, int(max(xs)) + 4), min(720, int(max(ys)) + 4))
+    return b if b[2] - b[0] >= 6 and b[3] - b[1] >= 6 else None
+
+
+def d28_changed(on_p, off_p, box):
+    """the share of pixels whose luma changed by more than 6 between the two pictures inside the box, and in the band round it (the box
+    grown by its own size each way, the box left out: grass in the wind and TSR change pixels everywhere)"""
+    x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
+    ox0, oy0, ox1, oy1 = max(0, x0 - w), max(0, y0 - h), min(1280, x1 + w), min(720, y1 + h)
+    a = kit().pixels(on_p, (ox0, oy0, ox1, oy1)); b = kit().pixels(off_p, (ox0, oy0, ox1, oy1))
+    ni = ci = no = co = 0
+    for j in range(min(len(a), len(b))):
+        ra, rb = a[j], b[j]; yy = oy0 + j
+        for i in range(min(len(ra), len(rb))):
+            xx = ox0 + i; ch = abs(ra[i] - rb[i]) > 6.0
+            if x0 <= xx < x1 and y0 <= yy < y1: ni += 1; ci += ch
+            else: no += 1; co += ch
+    return round(ci / max(ni, 1), 4), round(co / max(no, 1), 4), ni
+
+
+def d28_blocks(on_p, off_p, box, blk=16, thr=8.0):
+    """the share of the box's 16-pixel blocks whose mean luma changed by more than 8 between the two pictures: the ground's fine texture
+    moves by a pixel between two pictures of the same view (d28e: 20 to 40 % of the pixels of a decal pictured twice changed by more
+    than 6), its blocks' means do not"""
+    x0, y0, x1, y1 = box
+    a = kit().pixels(on_p, box); b = kit().pixels(off_p, box)
+    h = min(len(a), len(b)); w = min(len(a[0]), len(b[0])) if h else 0
+    n = ch = 0
+    for by in range(0, h - blk + 1, blk):
+        for bx in range(0, w - blk + 1, blk):
+            sa = sb = 0.0
+            for j in range(by, by + blk):
+                ra, rb = a[j], b[j]
+                for i in range(bx, bx + blk): sa += ra[i]; sb += rb[i]
+            n += 1; ch += abs(sa - sb) / (blk * blk) > thr
+    return round(ch / max(n, 1), 4), n
+
+
+def d28_gpu(sec=4.0):
+    """the GPU's frame (RHIGetGPUFrameCycles, as the square map reads it) over sec of real time: its median (ms)"""
+    vals = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        yield
+        try: v = float(unreal.RDSquareDynResLib.get_gpu_ms())
+        except Exception: v = 0.0
+        if v > 0: vals.append(v)
+    vals.sort()
+    return round(vals[len(vals) // 2], 3) if vals else 0.0
+
+
+def d28_log_failures(names):
+    """the editor log's 'Failed to compile' lines naming a decal material, after the last 'RDDECALS28 final compile of <name>' line for it
+    (977 decals writes it before the compile; earlier lines are of a half-built graph)"""
+    try:
+        with open(wild_decals28.log_path(), "rb") as f: txt = f.read().decode("utf-8", "replace")
+    except OSError: return {"log": "unread"}
+    lines = txt.splitlines(); out = {}
+    for n in names:
+        start = 0
+        for i, ln in enumerate(lines):
+            if f"RDDECALS28 final compile of {n} " in ln: start = i
+        # (the marker line itself names the material and says "Failed to compile": not a failure (r7a))
+        out[n] = [ln.strip()[:200] for ln in lines[start:] if "Failed to compile" in ln and n in ln and "RDDECALS28" not in ln][:3]
+    return out
+
+
+def step_decals28():
+    """the list of 2026-12-14's PR 7 (RD/RDList28e.cpp, rd.WildDecals28, layers28.json's "decals", 977 decals): decals in the wilds.
+    The kinds on the generator, each with a material whose base is a deferred decal, and no "Failed to compile" in the log naming one
+    after its compile. For each kind: its nearest place round Brokenspire (the road kinds and the gate) or in a point of its biomes
+    (FindWildDecals28, the workers' own rule), she put 9 m off it facing it, only that kind laid (rd.WildDecals28Only), the decal laid at
+    that place found; her body hidden, a picture with the decals and one with rd.WildDecals28 0: the pixels changed inside the decal's
+    projected box against the band round it (inside 4 % or more, and 2.5 times the band's share and 0.5 % more). A trail kind with no
+    place anywhere is not judged (PR 5 lays the trails). Then at the first area kind's place, every kind: the cap (rd.WildDecals28Density
+    8: more wanted than the cap, the cap laid, the pool no larger); each laid there faded by its size on the screen (a FadeScreenSize), its
+    box 2.5 m deep at most and turned to the ground's normal; the same decals at the same places after she went 200 m off and came
+    back (their keys, places within 1 cm and heights within 2 cm, within 40 m of her; none of them laid while she was away); the near
+    chunks' primitives but the ground and the characters near her taking no decals; the GPU's frame with, without and with the decals
+    (the same place, settled): recorded, the cost under 2 ms. The switches, the weather and the hour are put back"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True); ok = False
+    hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); q27_cvar("rd.Weather", "clear")
+        q27_cvar("rd.WildDecals28", 1); q27_cvar("rd.WildDecals28Only", "all"); q27_cvar("rd.WildDecals28Density", 1)
+        kinds = []
+        for ln in g.get_wild_decals28_kinds():
+            p = str(ln).split("|")
+            if len(p) >= 5: kinds.append({"name": p[0], "at": p[1], "mat": p[2], "decal": p[3] == "1", "biomes": [b for b in p[4].split(",") if b]})
+        res["kinds_list"] = kinds
+        mats = sorted({k["mat"].rsplit("/", 1)[-1].split(".")[0] for k in kinds if k["mat"] != "-"})
+        res["log_failures"] = d28_log_failures(mats)
+        res["mat_errors"] = [str(s_) for s_ in g.get_wild_decals28_mat_errors()]
+        ring = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r in (1200.0, 2500.0, 4000.0) for a in range(0, 360, 45)]
+        bpts = {}
+        first_area = None
+        for k in kinds:
+            rk = res["kinds"].setdefault(k["name"], {"at": k["at"]})
+            if k["at"] in ("road", "road_edge", "gate") or not k["biomes"]: origins = list(ring)
+            else:
+                origins = []
+                for bn in k["biomes"][:3]:
+                    if bn not in bpts: bpts[bn] = find_biome_point(bn)
+                    if bpts[bn]: origins.append(bpts[bn])
+                origins += ring[:8]
+            f = d28_find(k["name"], origins)
+            rk["found"] = f
+            if not f: continue
+            sx, sy = f[0], f[1]
+            st = d28_stand(sx, sy)
+            if not st: rk["stand"] = None; continue
+            q27_cvar("rd.WildDecals28Only", k["name"])
+            yield from l28_put((st[0], st[1]))
+            G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=st[3]), True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=st[3]))
+            rk["settled"] = yield from d28_settle()
+            near = [l for l in d28_lines(30.0) if l["kind"] == k["name"]]
+            mine = min(near, key=lambda l: math.hypot(l["x"] / 100.0 - sx, l["y"] / 100.0 - sy)) if near else None
+            rk["laid_n"] = len(near); rk["laid_other_kinds"] = sum(1 for l in d28_lines(80.0) if l["kind"] != k["name"])
+            rk["decal"] = mine
+            rk["off_m"] = round(math.hypot(mine["x"] / 100.0 - sx, mine["y"] / 100.0 - sy), 2) if mine else None
+            # (a gate's decals are spread round it and the one the finder names can stand on a yard building's floor (refused by its
+            # middle): the nearest laid within the spread, 5 m (d28e: 3.5 m))
+            rk["near_m"] = 5.0 if k["at"] == "gate" else 1.5
+            if not mine or rk["off_m"] > rk["near_m"]: continue
+            G["pawn"].set_actor_hidden_in_game(True)
+            try:
+                yield from rwait(1.5)
+                box = d28_box(mine); rk["box"] = box
+                p_on = yield from shot_wait13(f"decals28_{k['name']}_on")
+                q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                rk["laid_when_off"] = d28_info().get("laid")
+                p_off = yield from shot_wait13(f"decals28_{k['name']}_off")
+                q27_cvar("rd.WildDecals28", 1)
+            finally:
+                G["pawn"].set_actor_hidden_in_game(False)
+            if box and p_on and p_off:
+                # (the lit pictures from 9 m, for the eye: the decal a strip near the top of the picture, and the grass in the wind and the
+                # upscaler changing the band round it as much as the decal (d28b: inside 0.41 to 0.61, the band 0.22 to 0.57))
+                rk["lit_inside"], rk["lit_band"], rk["lit_inside_px"] = d28_changed(p_on, p_off, box)
+            # ---- judged on the base colour straight down from over the decal (888's ground28 pictures): she on its middle, her body, the
+            # HUD and the wilds' plants hidden, under TSR; the decal against itself again (its noise), then off
+            yield from l28_put((mine["x"] / 100.0, mine["y"] / 100.0)); yield from d28_settle()
+            mine2 = [l for l in d28_lines(30.0) if l["key"] == mine["key"]]
+            rk["kept_on_put"] = bool(mine2)
+            if mine2:
+                mine = mine2[0]
+                hud = G["pc"].get_hud(); G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
+                try:
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(1.0)
+                    bbox = d28_box(mine); rk["bc_box"] = bbox
+                    b_on = yield from g28_down(f"decals28_{k['name']}_bc_on", True)
+                    b_on2 = yield from g28_down(f"decals28_{k['name']}_bc_on2", True)
+                    q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                    b_off = yield from g28_down(f"decals28_{k['name']}_bc_off", True)
+                    q27_cvar("rd.WildDecals28", 1); yield from rwait(1.0)
+                finally:
+                    g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+                # (with rd.Trails28 0 no trail is drawn and none takes a decal (PR #268's review))
+                if k["at"] == "trail":
+                    q27_cvar("rd.Trails28", 0)
+                    try:
+                        yield from d28_settle()
+                        rk["laid_trails_off"] = sum(1 for l in d28_lines(60.0) if l["kind"] == k["name"])
+                    finally:
+                        q27_cvar("rd.Trails28", 1)
+                    yield from d28_settle()
+                    rk["laid_trails_on_again"] = sum(1 for l in d28_lines(60.0) if l["kind"] == k["name"])
+                if bbox and b_on and b_on2 and b_off:
+                    rk["px_inside"], rk["px_band"], rk["inside_px"] = d28_changed(b_on, b_off, bbox)
+                    rk["px_noise"] = d28_changed(b_on, b_on2, bbox)[0]
+                    rk["inside"], rk["blocks"] = d28_blocks(b_on, b_off, bbox)
+                    rk["noise"] = d28_blocks(b_on, b_on2, bbox)[0]
+            if first_area is None and k["at"] not in ("road", "road_edge", "gate", "trail"): first_area = (st[0], st[1], k["name"])
+        q27_cvar("rd.WildDecals28Only", "all")
+        # ---- every kind at the first area kind's place: the cap, the same marks after 200 m, the receivers, the GPU's frame
+        if first_area:
+            pt = (first_area[0], first_area[1]); res["place"] = {"at_m": [round(pt[0]), round(pt[1])], "kind": first_area[2]}
+            yield from l28_put(pt)
+            a = yield from d28_settle(); res["place"]["info"] = a
+            within = lambda ls, r: {l["key"]: l for l in ls if math.hypot(l["x"] / 100.0 - pt[0], l["y"] / 100.0 - pt[1]) <= r}
+            A = d28_lines(80.0); first, first45 = within(A, 35.0), within(A, 45.0)
+            res["place"]["laid_35m"] = len(first)
+            res["place"]["fade_min"] = min([l["fade"] for l in A] or [0.0]); res["place"]["depth_max_cm"] = max([l["depth"] for l in A] or [0.0])
+            res["place"]["normal_z_min"] = round(min([l["n"][2] for l in A] or [0.0]), 3)
+            res["place"]["by_kind"] = {n_: sum(1 for l in A if l["kind"] == n_) for n_ in sorted({l["kind"] for l in A})}
+            res["receivers"] = str(g.get_wild_decals28_receivers(60.0)).split("|")
+            # (every primitive in the world whose bounds meet a laid decal's box and takes decals: the thing itself, not the set the sweep
+            # visits (PR #268's review: the signposts and the generator's posts were never swept))
+            yield from rwait(1.5)
+            tk = [str(s_) for s_ in g.get_wild_decals28_takers()]
+            res["takers"] = {"n": len(tk), "first": tk[:12]}
+            away = (pt[0] + 200.0, pt[1])
+            yield from l28_put(away)
+            yield from d28_settle()
+            res["away_info"] = d28_info()
+            res["away_still_laid"] = sum(1 for l in d28_lines(400.0) if l["key"] in first)
+            yield from l28_put(pt)
+            yield from d28_settle()
+            res["back_info"] = d28_info()
+            B = d28_lines(80.0); back, back45 = within(B, 35.0), within(B, 45.0)
+            common = set(first) & set(back45)
+            # (within 35 m one visit, within 45 m the other: her place after a put differs by centimetres, a decal on the edge is not lost)
+            res["revisit"] = {"first": len(first), "back": len(back), "common": len(common),
+                              "first_not_back": len(set(first) - set(back45)), "back_not_first": len(set(back) - set(first45)),
+                              "moved_cm": round(max([math.hypot(first[k_]["x"] - back[k_]["x"], first[k_]["y"] - back[k_]["y"]) for k_ in common] or [0.0]), 2),
+                              "dz_cm": round(max([abs(first[k_]["z"] - back[k_]["z"]) for k_ in common] or [0.0]), 2),
+                              "computed_again": res["back_info"].get("cells_done", 0) > res["away_info"].get("cells_done", 0)}
+            # (the cap: eight times the candidates against a cap of 24 (at 160 eight times wanted 51 there, d28b: never reached))
+            cap0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildDecals28Max")
+            q27_cvar("rd.WildDecals28Max", 24); q27_cvar("rd.WildDecals28Density", 8)
+            try:
+                res["cap_info"] = yield from d28_settle(40.0)
+            finally:
+                q27_cvar("rd.WildDecals28Density", 1); q27_cvar("rd.WildDecals28Max", cap0)
+            yield from d28_settle()
+            # (the GPU's frame: with, without, with; the place and the view held)
+            # (near the cap: at the place's density 6 were laid (d28f), so the candidates times 30 (PR #268's review))
+            q27_cvar("rd.WildDecals28Density", 30)
+            try:
+                yield from d28_settle(40.0)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
+                laid_g = d28_info().get("laid")
+                g1 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                g0 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 1); yield from d28_settle()
+                g2 = yield from d28_gpu()
+            finally:
+                q27_cvar("rd.WildDecals28Density", 1)
+            yield from d28_settle()
+            res["gpu_ms"] = {"on": g1, "off": g0, "on_again": g2, "laid": laid_g, "cost": round((g1 + g2) / 2.0 - g0, 3)}
+        # ---- judged
+        conds = {"kinds_on_generator": len(kinds) >= 8,
+                 "every_kind_a_decal_material": all(k["mat"] != "-" and k["decal"] for k in kinds),
+                 "no_compile_failure": isinstance(res["log_failures"], dict) and "log" not in res["log_failures"] and not any(res["log_failures"].values()),
+                 # (the renderer's own errors for each kind's material, its base's included: the log may not hold its compile)
+                 "materials_compiled": bool(res.get("mat_errors")) and all(e_.split("|")[2] == "0" and e_.split("|")[3] == "1" for e_ in res["mat_errors"])}
+        for k in kinds:
+            rk = res["kinds"].get(k["name"], {}); n = k["name"]
+            if not rk.get("found") and k["at"] == "trail":
+                rk["judged"] = "NOT JUDGED: no trail found (PR 5 lays them)"; continue
+            conds[f"{n}_found"] = bool(rk.get("found"))
+            conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= rk.get("near_m", 1.5)
+            conds[f"{n}_only_its_kind"] = rk.get("laid_other_kinds", 1) == 0
+            conds[f"{n}_off_none"] = rk.get("laid_when_off", 1) == 0
+            if k["at"] == "trail" and rk.get("kept_on_put"):
+                conds[f"{n}_none_trails_off"] = rk.get("laid_trails_off", 1) == 0 and rk.get("laid_trails_on_again", 0) > 0
+            # (the base colour inside the decal's box changed against the decal pictured twice: 4 % of its 16-pixel blocks or more, three
+            # times its noise and 1 % more)
+            conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 3.0 * rk.get("noise", 1) + 0.01
+        conds["area_place"] = first_area is not None
+        if first_area:
+            ci = res.get("cap_info", {}); rv = res.get("revisit", {}); rc = res.get("receivers", [])
+            # (the pool never shrinks: the laid count against the cap, not the pool's size (PR #268's review))
+            conds["cap_held"] = ci.get("wanted", 0) > ci.get("cap", 0) and ci.get("laid") == ci.get("cap")
+            conds["laid_before"] = rv.get("first", 0) >= 5
+            # (each faded by its size on the screen, its box no deeper than 2.5 m, turned to ground under 45 degrees)
+            pl = res.get("place", {})
+            conds["faded_far"] = pl.get("fade_min", 0) > 0
+            conds["boxes_shallow_and_turned"] = 0 < pl.get("depth_max_cm", 0) <= 250.5 and pl.get("normal_z_min", 0) >= 0.7
+            conds["gone_away"] = res.get("away_still_laid", 1) == 0
+            conds["same_marks_back"] = rv.get("first", 0) > 0 and rv.get("first_not_back", 1) == 0 and rv.get("back_not_first", 1) == 0 and rv.get("moved_cm", 99) <= 1.0 and rv.get("dz_cm", 99) <= 2.0
+            conds["cells_worked_out_again"] = bool(rv.get("computed_again"))
+            conds["only_ground_takes"] = len(rc) >= 4 and int(rc[0]) > 0 and int(rc[1]) == 0 and int(rc[3]) == 0 and res.get("takers", {}).get("n", 1) == 0
+            gm = res.get("gpu_ms", {})
+            conds["gpu_measured"] = gm.get("on", 0) > 0 and gm.get("off", 0) > 0 and gm.get("on_again", 0) > 0
+            conds["gpu_cost_under_2ms"] = gm.get("cost", 99) < 2.0 and (gm.get("laid") or 0) >= 40
+        res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.WildDecals28", 1); q27_cvar("rd.WildDecals28Only", "all"); q27_cvar("rd.WildDecals28Density", 1)
+        q27_cvar("rd.Weather", "auto")
+        try: g.set_town_hour(hour0)
+        except Exception: pass
+        G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("decals28", ok and "error" not in res, **res)
+
+
+STEPS["decals28"] = step_decals28
