@@ -49,7 +49,10 @@ def log_failures(since, names):
         with open(log_path(), "rb") as f:
             f.seek(since); txt = f.read().decode("utf-8", "replace")
     except OSError: return []
-    return [ln.strip()[:240] for ln in txt.splitlines() if "Failed to compile" in ln and any(n and n in ln for n in names)]
+    # (the marker line names the material and says "Failed to compile" itself: every look was refused by it (r7a), the pack's and
+    # list 26's that compile in the towns among them)
+    return [ln.strip()[:240] for ln in txt.splitlines()
+            if "Failed to compile" in ln and "RDDECALS28" not in ln and any(n and n in ln for n in names)]
 
 
 def folder(p):
@@ -100,7 +103,10 @@ def checked(m, why):
     if b: names.add(b.get_name())
     at = log_size()
     unreal.log(f"RDDECALS28 final compile of {m.get_name()} (a 'Failed to compile' after this line is real)")
+    # (an instance compiles nothing of its own: its base is compiled again after the marker, so a base that fails is read in the log
+    # (PR #268's review: a pack's broken base, failed when it loaded before the marker, passed))
     if isinstance(m, unreal.Material): MEL.recompile_material(m)
+    elif isinstance(b, unreal.Material): MEL.recompile_material(b)
     n = MEL.get_statistics(m).num_pixel_shader_instructions
     fails = log_failures(at, names)
     if n <= 0 or fails: return False, f"{why}: did not compile ({n} pixel instructions, {len(fails)} failures in the log)"
@@ -119,8 +125,10 @@ def own_material(look, spec, rebuild):
         MEL.delete_all_material_expressions(m)
     else:
         m = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, DIR, unreal.Material, unreal.MaterialFactoryNew())
-    m.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
+    # (the blend mode first: set after the domain, the material compiled once as an opaque decal and logged a failure (r7a), though its
+    # final compile passed)
     m.set_editor_property("blend_mode", getattr(unreal.BlendMode, "BLEND_TRANSLUCENT_GREY_TRANSMITTANCE", unreal.BlendMode.BLEND_TRANSLUCENT))
+    m.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
     try: m.set_editor_property("material_decal_response", unreal.MaterialDecalResponse.MDR_COLOR_NORMAL_ROUGHNESS)
     except Exception as e_: unreal.log_warning(f"RDDECALS28 {name}: response not set ({str(e_)[:60]})")
     ms = mnode(m, unreal.MaterialExpressionTextureSample, -900, 200, texture=mask, sampler_type=sampler_type(mask))

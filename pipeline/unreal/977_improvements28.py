@@ -38,6 +38,20 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              distance past which it stands still, rd.WildWindShadow28 the shadows' rule; its test is 888 wind28 -Light
   wind_off   (PR 8) every entry 977 wind changed given its materials back from wind28_before.json, the generator's WildWindMats28 and
              the packs' collections emptied (the copies are left on disk), the level saved
+  farms      (PR 9) the farms' rules of SourceArt/wilderness/farms28.json (kept apart from layers28.json): each field crop's layout
+             (rows, broadcast, patches) and its density on the generator's WildFarmCrops28 (every name must be a crop of the farms
+             biome), the numbers on WildFarmParams28 (the rows' noise and gaps, the broadcast's jitter, the patches, the thinning toward
+             a field's edge, the edges' band, the fences' wear, the groups' counts), and the fields' edges' weeds, wildflowers and tall
+             grasses: each mesh checked, measured and appended to the farms biome as an entry with no density (the scatter passes it by;
+             RDList28g.cpp alone lays it; the entries of a run before taken out first, their materials kept for the same mesh), listed on
+             WildFarmEdge28; the level saved. Run it after 887 data, 920 meadows, 926 scenery and 977 layers (887 data writes the
+             biomes anew: run this again after it), before 977 wind (which sways its tall grasses), 944 nanite_wild and 869
+  farmyard   (PR 9) the farmyard groups: every piece of farms28.json's "pieces" checked and measured (its box), scaled to its kind's
+             size, laid down (a tool) or flat (a loose wheel), and the designs of its "designs" made by their rules (the anchor at the
+             middle, each item set beside a piece already laid at its kind's gap, the group growing along a direction of its own with a
+             spread about it, no two footprints meeting: Python's random seeded by the design's name, so the same every run), written to
+             SourceArt/wilderness/farmyard28.json and put on the generator's WildFarmMeshes28 and WildFarmyard28; the level saved. Then
+             869 (the packs' meshes new to the wilds). In play rd.Farms28 0 gives the farms as before; the test is 888 farms28 -Light
   meadows    (PR 10) the grasslands', plains' and meadows' entries and groups of SourceArt/wilderness/meadows28.json: every mesh it names
              checked first (one missing: nothing is written); the entries an earlier run appended (FRDWildFoliage.bGateOnly28) taken
              off, the json's appended after every other entry of their biome (as 887 data makes one: its height by the mesh's own, the
@@ -50,7 +64,7 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              same rules), then 977 wind (the new plants' sway), 944 nanite_wild and 869 (meshes new to the wilds' lists). In play
              rd.Grass28 and rd.Meadows28 (RDList28h.cpp; 0: the wilds as before; rd.WildLayers28 0 lays none of it); its tests are
              888 grass28,meadow28 -Light
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py meadows"""
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off"""
 import os, sys, gc, json, zlib, math, random
 import unreal
 
@@ -414,13 +428,13 @@ def base_copy(base, mpc, cfg):
     bp = base.get_path_name()
     if bp in BASES: return BASES[bp]
     dst = f"{W28}/M28W_{base.get_name()}_{crc(bp)}"
-    c = None
+    c = None; made = False
     try:
         if EAL.does_asset_exist(dst):
             c = unreal.load_asset(dst); STATS["bases_kept"] += 1
         else:
             if not bp.startswith("/Game/"): raise RuntimeError("not the project's")
-            c = EAL.duplicate_asset(pkg(base), dst)
+            c = EAL.duplicate_asset(pkg(base), dst); made = True
             sway_graph(c, mpc, cfg)
             STATS["bases_made"] += 1
         c.set_editor_property("used_with_instanced_static_meshes", True)
@@ -430,7 +444,12 @@ def base_copy(base, mpc, cfg):
         if errs: STATS["errors"].append(f"{c.get_name()}: {list(errs)[:3]}")
         EAL.save_loaded_asset(c, only_if_is_dirty=False)
     except Exception as e:
-        STATS["errors"].append(f"{base.get_name()}: {e}"); c = None
+        STATS["errors"].append(f"{base.get_name()}: {e}")
+        # (a copy whose sway failed half made is deleted: a rerun would find it and keep a base with no sway (PR #269's review))
+        if made and EAL.does_asset_exist(dst):
+            try: EAL.delete_asset(dst)
+            except Exception as e2: STATS["errors"].append(f"{dst}: not deleted ({e2})")
+        c = None
     BASES[bp] = c
     return c
 
@@ -492,6 +511,35 @@ def set_params(c, src, p, cfg):
     EAL.save_loaded_asset(c, only_if_is_dirty=False)
 
 
+FADED = {}
+
+
+def faded(src, cfg):
+    """a driven slot whose instance fades the pack's wind out nearer than wind28.json's pack_fade: an instance of ours over it with the
+    distance raised (w28b: the pines' wind faded out at 9.4 m, their bark's at 0); else the slot as it is"""
+    want = cfg.get("pack_fade") or {}
+    if not want or not isinstance(src, unreal.MaterialInstance): return src
+    key = src.get_path_name()
+    if key in FADED: return FADED[key]
+    b = src.get_base_material()
+    have = {str(n) for n in MEL.get_scalar_parameter_names(b)} if b else set()
+    low = {}
+    for pn, v in want.items():
+        if pn not in have: continue
+        cur = MEL.get_material_instance_scalar_parameter_value(src, pn)
+        if cur < float(v): low[pn] = (cur, float(v))
+    if not low: FADED[key] = src; return src
+    nm = f"MI28F_{src.get_name()}_{crc(key)}"; dst = f"{W28}/{nm}"
+    c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(nm, W28, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if c.get_editor_property("parent") != src: MEL.set_material_instance_parent(c, src)
+    for pn, (cur, v) in low.items(): MEL.set_material_instance_scalar_parameter_value(c, pn, v)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    STATS["instances"] += 1
+    REPORT.append(f"wind: {src.get_name()} faded nearer: " + ", ".join(f"{pn} {cur:g} -> {v:g}" for pn, (cur, v) in low.items()))
+    FADED[key] = c
+    return c
+
+
 def swaying_set(g):
     """every material of the wilds' plants that moves its vertices, as the entries lay them (an entry's own, else its mesh's)"""
     out = {}
@@ -510,7 +558,8 @@ def wind():
     cfg = json.load(open(WIND_JSON, encoding="utf-8"))
     if REBUILD:
         wind_off()
-        if EAL.does_directory_exist(W28): EAL.delete_directory(W28)
+        if EAL.does_directory_exist(W28) and not EAL.delete_directory(W28):
+            raise RuntimeError(f"977 wind rebuild: {W28} not deleted (an asset in use?): the old copies would stay")
         REPORT.append("wind: rebuild: the copies taken off and deleted")
     g = generator()
     mpc = ensure_mpc(g)
@@ -558,6 +607,7 @@ def wind():
             if kinds[bp][0] == "driven": driven.update(kinds[bp][1])
         new = []
         for s, k in zip(srcs, cls):
+            if k == "driven": new.append(faded(s, cfg)); continue
             if k != "copy" or "driven" in cls: new.append(s); continue
             bn_ = base_copy(s.get_base_material(), mpc, cfg)
             c = top_instance(s, bn_, PROF_TAG[p]) if bn_ else None
@@ -566,11 +616,21 @@ def wind():
         new_of[(bi, fi)] = (new, srcs, key, p, cls)
     # (written back: each entry into its biome's list, each list into the biome, the biomes into the generator (a struct read out of
     # a list is a copy: 890's wind wrote nothing back until the list of 2026-11-11))
-    by_prof, n_set = {}, 0
+    by_prof, n_set, n_back = {}, 0, 0
     for bi, B in enumerate(bios):
         fol = list(B.get_editor_property("foliage")); ch = False
         for fi, F in enumerate(fol):
-            if (bi, fi) not in new_of: continue
+            if (bi, fi) not in new_of:
+                # (a mesh dropped from the sway (a biome taken off the list, tall_cm raised) keeps our copies unless they are taken off
+                # here: its recorded materials, or none (its mesh's own) (PR #269's review))
+                cur = [x for x in F.get_editor_property("materials") if x]
+                if any(x.get_path_name().startswith(W28 + "/") for x in cur):
+                    mm = F.get_editor_property("mesh")
+                    key = f"{str(B.get_editor_property('name'))}|{fi}|{pkg(mm) if mm else '-'}"
+                    rec = before["entries"].get(key, [])
+                    F.set_editor_property("materials", [unreal.load_asset(p_) if p_ else None for p_ in rec])
+                    fol[fi] = F; ch = True; n_back += 1
+                continue
             new, srcs, key, p, cls = new_of[(bi, fi)]
             rec = before["entries"].get(key, [])
             if all(a == b_ for a, b_ in zip(new, srcs)):
@@ -601,7 +661,7 @@ def wind():
     sw = swaying_set(g)
     g.set_editor_property("wild_wind_mats28", sw)
     g.modify(); les.save_current_level()
-    REPORT.append(f"wind: {len(prof)} meshes sway ({sorted(set(prof.values()))}), {n_set} entries given copies {by_prof}, "
+    REPORT.append(f"wind: {len(prof)} meshes sway ({sorted(set(prof.values()))}), {n_set} entries given copies {by_prof}, {n_back} given back, "
                   f"{STATS['bases_made']} bases made and {STATS['bases_kept']} kept, {STATS['instances']} instances; driven: "
                   + "; ".join(f"{p_.rsplit('/', 1)[-1]} {l_}" for p_, l_ in zip([x.get_path_name() for x in mpcs], lines))
                   + f"; {len(sw)} swaying materials")
@@ -812,12 +872,230 @@ def meadows():
     REPORT.append(f"meadows: {took} earlier entries taken off, {added} appended; {got} groups ({gd}); {n} entries ruled; by biome {bk}")
 
 
+# ================================================================================================ PR 9: the farms
+FARMS_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "farms28.json")
+FARMYARD_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "farmyard28.json")
+EDGE_CULL = {"grass": 6000.0, "flower": 5000.0}          # (887's CULL for the kinds; a tall grass 7000)
+
+
+def load_farms28():
+    with open(FARMS_JSON, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def farms_biome(g):
+    bios = list(g.get_editor_property("wild_biomes"))
+    for bi, B in enumerate(bios):
+        if str(B.get_editor_property("name")) == "farms": return bios, bi
+    raise RuntimeError("977 farms: no farms biome on the generator (run 887 data)")
+
+
+def mesh_height28(m):
+    bb = m.get_bounding_box()
+    return max(1.0, bb.max.z - bb.min.z)
+
+
+def farms():
+    """the crops' layouts, the numbers and the edges' plants (see the head)"""
+    g = generator()
+    J = load_farms28()
+    bios, bi = farms_biome(g)
+    B = bios[bi]
+    crop_names = [str(c.get_editor_property("name")) for c in B.get_editor_property("crops")]
+    lines = []
+    for c in J["crops"]:
+        if c["crop"] not in crop_names: raise RuntimeError(f"977 farms: {c['crop']!r} is no crop of the farms biome ({crop_names})")
+        if c["layout"] not in ("rows", "broadcast", "patches"): raise RuntimeError(f"977 farms: {c['crop']}'s layout {c['layout']!r}")
+        lines.append(f"{c['crop']}|{c['layout']}|{float(c.get('density', 1.0)):.3f}")
+    params = [f"{k}={float(v):g}" for k, v in J["params"].items()]
+    # (the edges' plants: every mesh checked first; the entries of a run before (no density, no crop, a mesh of the json or of the last
+    # run's list) taken out, their materials kept by mesh (977 wind's sway), the new ones appended)
+    missing = [e["path"] for e in J["edge"] if not (lambda m: m and isinstance(m, unreal.StaticMesh))(unreal.load_asset(e["path"]))]
+    if missing: raise RuntimeError("977 farms: missing edge meshes " + "; ".join(missing))
+    old_paths = {e["path"] for e in J["edge"]} | {str(x).split("|")[0] for x in g.get_editor_property("wild_farm_edge28")}
+    fol = list(B.get_editor_property("foliage"))
+    kept_mats, keep = {}, []
+    for F in fol:
+        m = F.get_editor_property("mesh")
+        if m and F.get_editor_property("density") <= 0 and F.get_editor_property("crop") < 0 and pkg(m) in old_paths:
+            kept_mats[pkg(m)] = list(F.get_editor_property("materials")); continue
+        keep.append(F)
+    removed = len(fol) - len(keep)
+    edge_lines, took = [], []
+    for e in J["edge"]:
+        m = unreal.load_asset(e["path"])
+        h = mesh_height28(m)
+        # (scaled to its height, but never wider than a plant of its role: the meadows' 5 cm ground flowers scaled to 45 cm lay as flat
+        # discs 50 cm across in f28e's pictures, read as puddles; they were taken out, and the width keeps any other from it)
+        bb = m.get_bounding_box(); wd = max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, 1.0)
+        wcap = float(e.get("width_m", 0.35 if e["role"] == "flower" else 1.2)) * 100.0
+        sc = min(float(e["height_m"]) * 100.0 / h, wcap / wd)
+        F = unreal.RDWildFoliage()
+        F.set_editor_property("mesh", m); F.set_editor_property("kind", e["kind"]); F.set_editor_property("density", 0.0)
+        F.set_editor_property("scale_min", sc * 0.8); F.set_editor_property("scale_max", sc * 1.2)
+        F.set_editor_property("slope_max", 35.0); F.set_editor_property("sink", 3.0 / sc)
+        F.set_editor_property("cull_distance", 7000.0 if e["role"] == "tall" else EDGE_CULL.get(e["kind"], 6000.0))
+        F.set_editor_property("collision", False); F.set_editor_property("align", False); F.set_editor_property("near_only", True)
+        F.set_editor_property("clump", 0.0); F.set_editor_property("near_water", 0.0); F.set_editor_property("crop", -1)
+        if e["path"] in kept_mats: F.set_editor_property("materials", kept_mats[e["path"]])
+        keep.append(F)
+        edge_lines.append(f"{e['path']}|{float(e['weight']):g}|{e['role']}")
+        took.append(f"{e['path'].rsplit('/', 1)[-1]} ({e['role']}, {h:.0f} cm high {wd:.0f} cm wide -> x{sc:.2f}: {h * sc / 100.0:.2f} m, {wd * sc / 100.0:.2f} m wide)")
+    B.set_editor_property("foliage", keep); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    g.set_editor_property("wild_farm_crops28", lines)
+    g.set_editor_property("wild_farm_params28", params)
+    g.set_editor_property("wild_farm_edge28", edge_lines)
+    g.modify(); les.save_current_level()
+    # (read back from the level as saved)
+    bios2, bi2 = farms_biome(g)
+    n_edge = sum(1 for F in bios2[bi2].get_editor_property("foliage")
+                 if F.get_editor_property("density") <= 0 and F.get_editor_property("crop") < 0 and F.get_editor_property("mesh") and pkg(F.get_editor_property("mesh")) in {e["path"] for e in J["edge"]})
+    REPORT.append(f"farms: {len(lines)} crops' layouts ({', '.join(l.split('|')[0] + ' ' + l.split('|')[1] for l in lines)}), {len(params)} numbers, "
+                  f"{n_edge} edge entries in the farms biome ({removed} of a run before taken out, {len(kept_mats)} kept their materials): " + "; ".join(took))
+
+
+# (UE's FRotator as a matrix: the rows are the turned X, Y and Z axes (FRotationMatrix))
+def rot_rows(pitch, yaw, roll):
+    p, y, r = math.radians(pitch), math.radians(yaw), math.radians(roll)
+    SP, CP, SY, CY, SR, CR = math.sin(p), math.cos(p), math.sin(y), math.cos(y), math.sin(r), math.cos(r)
+    return ((CP * CY, CP * SY, SP), (SR * SP * CY - CR * SY, SR * SP * SY + CR * CY, -SR * CP), (-(CR * SP * CY + SR * SY), CY * SR - CR * SP * SY, CR * CP))
+
+
+def turn(v, M):
+    return tuple(v[0] * M[0][i] + v[1] * M[1][i] + v[2] * M[2][i] for i in range(3))
+
+
+def box_after(mn, mx, sc, pitch, yaw, roll):
+    """the mesh's box corners scaled, then turned: their box (cm)"""
+    M = rot_rows(pitch, yaw, roll)
+    cs = [turn(((mx[0] if k & 1 else mn[0]) * sc[0], (mx[1] if k & 2 else mn[1]) * sc[1], (mx[2] if k & 4 else mn[2]) * sc[2]), M) for k in range(8)]
+    return [min(c[i] for c in cs) for i in range(3)], [max(c[i] for c in cs) for i in range(3)]
+
+
+def obb_corners(o):
+    a = math.radians(o["yaw_extra"]); ca, sa = math.cos(a), math.sin(a)
+    return [(o["cx"] + ca * dx - sa * dy, o["cy"] + sa * dx + ca * dy) for dx, dy in ((o["hx"], o["hy"]), (-o["hx"], o["hy"]), (-o["hx"], -o["hy"]), (o["hx"], -o["hy"]))]
+
+
+def obb_apart(a, b, gap):
+    """two footprints (turned rectangles, m) at least gap apart along some axis (the separating axes of both)"""
+    ca, cb = obb_corners(a), obb_corners(b)
+    for o in (a, b):
+        t = math.radians(o["yaw_extra"])
+        for ax in ((math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))):
+            pa = [p[0] * ax[0] + p[1] * ax[1] for p in ca]; pb = [p[0] * ax[0] + p[1] * ax[1] for p in cb]
+            if max(pa) + gap <= min(pb) or max(pb) + gap <= min(pa): return True
+    return False
+
+
+def farmyard():
+    """the farmyard groups' designs made by farms28.json's rules (see the head)"""
+    g = generator()
+    J = load_farms28()
+    meshes, mesh_ix, kinds, missing, took = [], {}, {}, [], []
+    for kind, K in J["pieces"].items():
+        lst = []
+        for c in K["meshes"]:
+            m = unreal.load_asset(c["path"])
+            if not m or not isinstance(m, unreal.StaticMesh): missing.append(f"{kind}: {c['path']}"); continue
+            bb = m.get_bounding_box()
+            mn, mx = (bb.min.x, bb.min.y, bb.min.z), (bb.max.x, bb.max.y, bb.max.z)
+            if c["path"] not in mesh_ix: mesh_ix[c["path"]] = len(meshes); meshes.append(m)
+            lst.append({"path": c["path"], "ix": mesh_ix[c["path"]], "min": mn, "max": mx})
+            took.append(f"{kind}: {c['path'].rsplit('/', 1)[-1]} {mx[0] - mn[0]:.0f}x{mx[1] - mn[1]:.0f}x{mx[2] - mn[2]:.0f} cm")
+        kinds[kind] = lst
+    if missing: raise RuntimeError("977 farmyard: missing " + "; ".join(missing))
+
+    def piece(kind, rng):
+        K = J["pieces"][kind]; c = rng.choice(kinds[kind])
+        mn, mx = c["min"], c["max"]
+        ext = [mx[i] - mn[i] for i in range(3)]
+        pitch = roll = 0.0
+        if K.get("lie") and ext[2] >= max(ext[0], ext[1]): pitch = 90.0          # (its longest side up: laid along X)
+        if K.get("flat"):
+            thin = ext.index(min(ext))
+            if thin == 0: pitch = 90.0
+            elif thin == 1: roll = 90.0
+        a, b = box_after(mn, mx, (1, 1, 1), pitch, 0.0, roll)
+        e = [b[i] - a[i] for i in range(3)]
+        base_yaw = 90.0 if e[1] > e[0] and K["measure"] != "box" else 0.0          # (its long side along X)
+        f = rng.uniform(*K["size_m"])
+        if K["measure"] == "box":
+            bm = K["box_m"]; sc = tuple(bm[i] * 100.0 * f / max(1.0, ext[i]) for i in range(3))
+        else:
+            s = f * 100.0 / max(1.0, max(e[0], e[1]) if K["measure"] == "length" else e[2]); sc = (s, s, s)
+        a, b = box_after(mn, mx, sc, pitch, base_yaw, roll)
+        return {"kind": kind, "ix": c["ix"], "pitch": pitch, "roll": roll, "base_yaw": base_yaw, "sc": sc, "collide": bool(K.get("collide")),
+                "ox": (a[0] + b[0]) / 200.0, "oy": (a[1] + b[1]) / 200.0, "hx": (b[0] - a[0]) / 200.0, "hy": (b[1] - a[1]) / 200.0, "yaw_extra": 0.0}
+
+    def at(o, px, py):
+        """its pivot at (px, py): its footprint's middle"""
+        t = math.radians(o["yaw_extra"])
+        o["px"], o["py"] = px, py
+        o["cx"], o["cy"] = px + math.cos(t) * o["ox"] - math.sin(t) * o["oy"], py + math.sin(t) * o["ox"] + math.cos(t) * o["oy"]
+
+    designs, lines = [], []
+    for spec in J["designs"]:
+        rng = random.Random(zlib.crc32(spec["name"].encode("utf-8")))
+        parts = []
+        A = piece(spec["anchor"], rng)
+        A["yaw_extra"] = 0.0 if spec["use"] in ("trough", "manure") else rng.uniform(-12.0, 12.0)
+        at(A, 0.0, 0.0); parts.append(A)
+        d0 = rng.uniform(0.0, 360.0)
+        for kind, lo, hi in spec["items"]:
+            K = J["pieces"][kind]
+            for _ in range(rng.randint(lo, hi)):
+                o = piece(kind, rng)
+                ok = False
+                for attempt in range(80):
+                    h = parts[0] if attempt < 30 else rng.choice(parts)
+                    ang = math.radians(d0 + rng.gauss(0.0, max(5.0, float(spec.get("spread", 60)))))
+                    gap = rng.uniform(*K["gap"])
+                    o["yaw_extra"] = (h["yaw_extra"] + rng.uniform(-15.0, 15.0) + rng.choice((0.0, 0.0, 90.0))) if K["yaw"] == "align" else rng.uniform(0.0, 360.0)
+                    # (walked out from its host along the way until it meets nothing nearer than its gap)
+                    d = 0.0
+                    while d < 8.0:
+                        cx, cy = h["cx"] + math.cos(ang) * d, h["cy"] + math.sin(ang) * d
+                        t = math.radians(o["yaw_extra"])
+                        at(o, cx - (math.cos(t) * o["ox"] - math.sin(t) * o["oy"]), cy - (math.sin(t) * o["ox"] + math.cos(t) * o["oy"]))
+                        if all(obb_apart(o, q, gap) for q in parts): ok = True; break
+                        d += 0.05
+                    if ok: break
+                if ok: parts.append(o)
+        # (the group's middle at the middle of its footprints' box; its radius to the farthest corner)
+        cs = [c for q in parts for c in obb_corners(q)]
+        mx_, my_ = (min(c[0] for c in cs) + max(c[0] for c in cs)) / 2.0, (min(c[1] for c in cs) + max(c[1] for c in cs)) / 2.0
+        for q in parts: at(q, q["px"] - mx_, q["py"] - my_)
+        rad = max(math.hypot(c[0] - mx_, c[1] - my_) for c in cs)
+        segs = [f"{q['ix']},{q['px']:.3f},{q['py']:.3f},{q['base_yaw'] + q['yaw_extra']:.1f},{q['pitch']:.1f},{q['roll']:.1f},"
+                f"{q['sc'][0]:.4f},{q['sc'][1]:.4f},{q['sc'][2]:.4f},{1 if q['collide'] else 0}" for q in parts]
+        lines.append(f"{spec['name']}|{spec['use']}|{rad:.2f}|" + ";".join(segs))
+        designs.append({"name": spec["name"], "use": spec["use"], "radius_m": round(rad, 2), "kinds": [q["kind"] for q in parts], "line": lines[-1]})
+    uses = {u: sum(1 for d in designs if d["use"] == u) for u in ("yard", "gate", "trough", "manure")}
+    if uses["yard"] + uses["gate"] != 24: REPORT.append(f"farmyard: WARNING {uses['yard'] + uses['gate']} yard and gate designs, not 24")
+    out = {"_about": "Written by 977_improvements28.py farmyard from farms28.json's pieces and designs (the list of 2026-12-14, PR 9): each design's line "
+                     "as the generator's WildFarmyard28 holds it, <name>|<use>|<radius m>|<mesh>,<x m>,<y m>,<yaw>,<pitch>,<roll>,<sx>,<sy>,<sz>,<collide>;... "
+                     "(mesh: an index into meshes). Made, not hand formatted: run the stage again to change it.",
+           "meshes": [pkg(m) for m in meshes], "designs": designs}
+    with open(FARMYARD_JSON, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(out, f, indent=1)
+        f.write("\n")
+    g.set_editor_property("wild_farm_meshes28", meshes)
+    g.set_editor_property("wild_farmyard28", lines)
+    g.modify(); les.save_current_level()
+    REPORT.append(f"farmyard: {len(designs)} designs {uses}, {len(meshes)} meshes: " + "; ".join(took)
+                  + " | designs: " + "; ".join(f"{d['name']} r{d['radius_m']} {'+'.join(d['kinds'])}" for d in designs))
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
     elif part == "decals": decals()
     elif part == "wind": wind()
     elif part == "wind_off": wind_off()
+    elif part == "farms": farms()
+    elif part == "farmyard": farmyard()
     elif part == "meadows": meadows()
     elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")

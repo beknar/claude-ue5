@@ -1,0 +1,768 @@
+{
+ "tag": "g28h",
+ "plan": [
+  "ground28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "ground28",
+   "ok": true,
+   "cases": {
+    "litter": {
+     "start": [
+      13327,
+      -38638
+     ],
+     "find": "1|13356.0|-38828.0|13356.0|-38856.0|0.6261|0.0000|25921|2",
+     "on": [
+      13356.0,
+      -38828.0
+     ],
+     "off": [
+      13356.0,
+      -38856.0
+     ],
+     "off_ring": 2,
+     "compute_ms_0": 148.5,
+     "on_at_0": {
+      "switch": 0,
+      "litter": 0.6261,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.524,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "on_mesh_0": {
+      "chunks": 1,
+      "verts": 113,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "off_at_0": {
+      "switch": 0,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "off_mesh_0": {
+      "chunks": 1,
+      "verts": 13,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "compute_ms_1": 169.5,
+     "on_at_1": {
+      "switch": 1,
+      "litter": 0.6261,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.524,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "on_mesh_1": {
+      "chunks": 1,
+      "verts": 113,
+      "litter_v": 113,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.7052,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "off_at_1": {
+      "switch": 1,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "off_mesh_1": {
+      "chunks": 1,
+      "verts": 13,
+      "litter_v": 5,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.6421,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "on_box": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "on_diff": 6.58,
+     "on_grain": [
+      9.677,
+      7.615
+     ],
+     "on_grain_rel": 0.2131,
+     "on_stats": [
+      [
+       103.0,
+       17.2
+      ],
+      [
+       96.2,
+       12.9
+      ]
+     ],
+     "off_box": [
+      0.43,
+      0.42,
+      0.57,
+      0.58
+     ],
+     "off_diff": 0.28,
+     "off_grain": [
+      4.827,
+      4.827
+     ],
+     "off_grain_rel": 0.0,
+     "off_stats": [
+      [
+       117.8,
+       31.5
+      ],
+      [
+       118.1,
+       31.3
+      ]
+     ]
+    },
+    "tilled": {
+     "start": [
+      1500,
+      -1200
+     ],
+     "find": "1|1500.0|-1200.0|1488.0|-1192.0|1.0000|0.0000|25921|4",
+     "on": [
+      1500.0,
+      -1200.0
+     ],
+     "off": [
+      1488.0,
+      -1192.0
+     ],
+     "off_ring": 4,
+     "compute_ms_0": 155.4,
+     "on_at_0": {
+      "switch": 0,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 1.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 1.0,
+      "stage": 1,
+      "crop": 1,
+      "water": 0
+     },
+     "on_mesh_0": {
+      "chunks": 2,
+      "verts": 152,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 35,
+      "band": 34,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "off_at_0": {
+      "switch": 0,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "off_mesh_0": {
+      "chunks": 1,
+      "verts": 13,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "field_mesh_0": {
+      "chunks": 4,
+      "verts": 18534,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 2358,
+      "band": 2269,
+      "between": 2,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "compute_ms_1": 150.0,
+     "on_at_1": {
+      "switch": 1,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 1.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 1.0,
+      "stage": 1,
+      "crop": 1,
+      "water": 0
+     },
+     "on_mesh_1": {
+      "chunks": 2,
+      "verts": 152,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 143,
+      "edge_tris": 35,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 1.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "off_at_1": {
+      "switch": 1,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "off_mesh_1": {
+      "chunks": 1,
+      "verts": 13,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "field_mesh_1": {
+      "chunks": 4,
+      "verts": 18534,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 4574,
+      "edge_tris": 2358,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 1.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "on_box": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "on_diff": 0.52,
+     "on_grain": [
+      11.28,
+      10.099
+     ],
+     "on_grain_rel": 0.1047,
+     "on_stats": [
+      [
+       115.3,
+       26.9
+      ],
+      [
+       115.7,
+       26.1
+      ]
+     ],
+     "off_box": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "off_diff": 0.16,
+     "off_grain": [
+      11.147,
+      11.126
+     ],
+     "off_grain_rel": 0.0019,
+     "off_stats": [
+      [
+       113.9,
+       20.0
+      ],
+      [
+       114.0,
+       20.0
+      ]
+     ]
+    },
+    "wet_bank": {
+     "start": [
+      -101,
+      -4799
+     ],
+     "find": "1|-284.0|-4704.0|-292.0|-4700.0|0.8211|0.0000|25921|4",
+     "on": [
+      -284.0,
+      -4704.0
+     ],
+     "off": [
+      -292.0,
+      -4700.0
+     ],
+     "off_ring": 4,
+     "compute_ms_0": 135.2,
+     "on_at_0": {
+      "switch": 0,
+      "litter": 0.0,
+      "wet": 0.8211,
+      "tilled": 0.0,
+      "fresh_m": 4.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "on_mesh_0": {
+      "chunks": 1,
+      "verts": 113,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "off_at_0": {
+      "switch": 0,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "off_mesh_0": {
+      "chunks": 1,
+      "verts": 13,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "compute_ms_1": 152.0,
+     "on_at_1": {
+      "switch": 1,
+      "litter": 0.0,
+      "wet": 0.8211,
+      "tilled": 0.0,
+      "fresh_m": 4.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "on_mesh_1": {
+      "chunks": 1,
+      "verts": 113,
+      "litter_v": 0,
+      "wet_v": 93,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.9495,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "off_at_1": {
+      "switch": 1,
+      "litter": 0.0,
+      "wet": 0.0,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.0,
+      "canopy": 0.0,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "off_mesh_1": {
+      "chunks": 1,
+      "verts": 13,
+      "litter_v": 0,
+      "wet_v": 1,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0605,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "on_box": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "on_diff": 4.9,
+     "on_grain": [
+      5.899,
+      1.572
+     ],
+     "on_grain_rel": 0.7335,
+     "on_stats": [
+      [
+       100.0,
+       20.2
+      ],
+      [
+       94.9,
+       10.4
+      ]
+     ],
+     "off_box": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "off_diff": 0.46,
+     "off_grain": [
+      11.637,
+      11.609
+     ],
+     "off_grain_rel": 0.0024,
+     "off_stats": [
+      [
+       119.4,
+       20.6
+      ],
+      [
+       119.4,
+       20.6
+      ]
+     ]
+    },
+    "wet_jungle": {
+     "start": [
+      -13724,
+      17143
+     ],
+     "find": "1|-14384.0|19204.0|0.7808",
+     "on": [
+      -14384.0,
+      19204.0
+     ],
+     "compute_ms_0": 98.8,
+     "on_at_0": {
+      "switch": 0,
+      "litter": 0.542,
+      "wet": 0.7808,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.6638,
+      "canopy": 0.5053,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "on_mesh_0": {
+      "chunks": 1,
+      "verts": 113,
+      "litter_v": 0,
+      "wet_v": 0,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.0,
+      "most_wet": 0.0,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "compute_ms_1": 96.9,
+     "on_at_1": {
+      "switch": 1,
+      "litter": 0.542,
+      "wet": 0.7808,
+      "tilled": 0.0,
+      "fresh_m": 10.0,
+      "jungle": 0.6638,
+      "canopy": 0.5053,
+      "field": 0.0,
+      "stage": 0,
+      "crop": -1,
+      "water": 0
+     },
+     "on_mesh_1": {
+      "chunks": 1,
+      "verts": 113,
+      "litter_v": 113,
+      "wet_v": 113,
+      "tilled_v": 0,
+      "edge_tris": 0,
+      "band": 0,
+      "between": 0,
+      "most_litter": 0.6082,
+      "most_wet": 0.7835,
+      "most_tilled": 0.0,
+      "rock_v": 0,
+      "snow_v": 0,
+      "mud_v": 0,
+      "cob3_v": 0,
+      "cob2_v": 0,
+      "cob_field_tris": 0
+     },
+     "on_box": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "on_diff": 10.05,
+     "on_grain": [
+      8.555,
+      1.628
+     ],
+     "on_grain_rel": 0.8097,
+     "on_stats": [
+      [
+       93.7,
+       15.3
+      ],
+      [
+       83.6,
+       4.6
+      ]
+     ],
+     "noise": {
+      "diff": 0.46,
+      "grain_rel": 0.0024
+     }
+    }
+   },
+   "upscaler0": 4,
+   "jungle_goto": "ok|jungles|-13724|17143|22.00|1",
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_g28h_g28_litter_on_0_base.png",
+  "wd_g28h_g28_litter_on_0_lit.png",
+  "wd_g28h_g28_litter_off_0_base.png",
+  "wd_g28h_g28_litter_edge_0.png",
+  "wd_g28h_g28_tilled_on_0_base.png",
+  "wd_g28h_g28_tilled_on_0_lit.png",
+  "wd_g28h_g28_tilled_off_0_base.png",
+  "wd_g28h_g28_tilled_edge_0.png",
+  "wd_g28h_g28_field_edge_0.png",
+  "wd_g28h_g28_wet_bank_on_0_base.png",
+  "wd_g28h_g28_wet_bank_on_0_lit.png",
+  "wd_g28h_g28_wet_bank_off_0_base.png",
+  "wd_g28h_g28_wet_bank_edge_0.png",
+  "wd_g28h_g28_wet_jungle_on_0_base.png",
+  "wd_g28h_g28_wet_jungle_on_0_lit.png",
+  "wd_g28h_g28_wet_jungle_edge_0.png",
+  "wd_g28h_g28_litter_on_1_base.png",
+  "wd_g28h_g28_litter_on_1_lit.png",
+  "wd_g28h_g28_litter_off_1_base.png",
+  "wd_g28h_g28_litter_edge_1.png",
+  "wd_g28h_g28_tilled_on_1_base.png",
+  "wd_g28h_g28_tilled_on_1_lit.png",
+  "wd_g28h_g28_tilled_off_1_base.png",
+  "wd_g28h_g28_tilled_edge_1.png",
+  "wd_g28h_g28_field_edge_1.png",
+  "wd_g28h_g28_wet_bank_on_1_base.png",
+  "wd_g28h_g28_wet_bank_on_1_lit.png",
+  "wd_g28h_g28_wet_bank_off_1_base.png",
+  "wd_g28h_g28_wet_bank_edge_1.png",
+  "wd_g28h_g28_wet_jungle_on_1_base.png",
+  "wd_g28h_g28_wet_jungle_on_1_lit.png",
+  "wd_g28h_g28_wet_jungle_edge_1.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

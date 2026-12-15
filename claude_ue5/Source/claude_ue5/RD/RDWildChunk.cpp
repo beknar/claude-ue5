@@ -66,14 +66,37 @@ FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, cons
 	// field rows, their way (0-1 of half a turn) and their crop (/ 8); UV3's V their weight)
 	// (the crop / 16: thirteen crops since the list of 2026-11-08b (887's ground material reads floor(v x 16)))
 	G.UV0 = FVector2D(Q.FieldAng / PI, Q.FieldCrop >= 0 ? (Q.FieldCrop + 0.5) / double(FRDWildWorld::MaxCrops) : 0.0);
-	G.UV1 = FVector2D(Rk - Lt, Sn - Wt);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
+	// (the list of 2026-12-14's PR 6: the rows' way and crop times the field's weight (UV3's V), the crop negative to say so, the material
+	// dividing both by the weight it reads: within a triangle the way and crop it reads are its field vertices' own (a vertex off every
+	// field gives none), where interpolating the plain values toward a vertex off the field read the crops between them (a band of other
+	// crops along every field's edge) and turned the rows. A copy of a neighbour's (r6c) left 210 triangles of 2269: a vertex between two
+	// fields touches both)
+	if (Layers28)
+	{
+		const float Fw = Q.Cobble > 0.01f ? 0.f : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f);
+		G.UV0 = Fw > 0.f ? FVector2D(G.UV0.X * Fw, -G.UV0.Y * Fw) : FVector2D(0.0, 0.0);
+	}
+	// (one side of a channel a vertex: the stronger of the old layer and the new one, the other 0 there (PR #267's review: their
+	// difference had taken a taiga bank's snow of 0.25 to 0.18 and a wet farm's mud to nothing); across a triangle the channel still
+	// passes through 0 between them)
+	auto Side28 = [](float Old, float New) { return New > Old ? -New : Old; };
+	G.UV1 = Layers28 ? FVector2D(Side28(Rk, Lt), Side28(Sn, Wt)) : FVector2D(Rk, Sn);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
 	// (the list of 2026-11-04: "the road outside brokenspire is visible on the map, but it is indistinguishable and not
 	// visible in the wilderness": it was 80 % of the mud layer, 3 m wide, on a 2 m grid. It has a layer of its own now: a
 	// trodden earth road, darker in its wheel ruts)
-	G.UV2 = FVector2D(Q.Sand, Q.Mud - Tl);          // (the mud max(V, 0), the tilled soil max(-V, 0))
+	G.UV2 = FVector2D(Q.Sand, Layers28 ? Side28(Q.Mud, Tl) : Q.Mud);          // (the mud max(V, 0), the tilled soil max(-V, 0))
 	// (the fourteenth phase: a major road's cobbles as UV3's V below 0: a field never lies on a road (its weight there is 0), and the
 	// procedural mesh has four UV channels, all taken; 887's ground material reads max(V, 0) the field, max(-V, 0) the cobbles)
 	G.UV3 = FVector2D(Q.Road, Q.Cobble > 0.01f ? -Q.Cobble : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f));
+	// (the list of 2026-12-14's PR 6, PR #267's review: with the rows' way and crop divided by the field's weight, a cobble vertex's
+	// -Cobble in the same channel lowered the weight a field's pixel read beside a major road, and the crop and way came out too large
+	// (another crop, or none). With the layers the cobbles go to the sand's channel's negative side (the sand 0 where they lie: a paved
+	// road shows no sand) and UV3's V is the field's weight alone; 887's ground material reads the cobbles from both)
+	if (Layers28 && Q.Cobble > 0.01f)
+	{
+		G.UV2.X = -Q.Cobble;
+		G.UV3.Y = 0.0;
+	}
 	return G;
 }
 
@@ -93,8 +116,6 @@ void RDWildDrawGround16(FRDWChunkData& D, int32 Nv)
 		V.Add(At); N.Add(D.N[K]); U0.Add(D.UV0[K]); U1.Add(D.UV1[K]); U2.Add(D.UV2[K]); U3.Add(D.UV3[K]); C.Add(D.C[K]); Tg.Add(D.Tan[K]);
 	};
 	for (int32 A = 0; A < M; ++A) for (int32 B = 0; B < M; ++B) { const int32 K = Ix[A] * Nv + Ix[B]; Copy(K, D.V[K]); }
-	// (the list of 2026-12-14's PR 6: the field rows' crop carried to the vertices just outside a field, before the skirts copy them)
-	if (D.Ground28 != 0) RDWildGround28Dilate(U0, U3, M);
 	T.Reserve((M - 1) * (M - 1) * 6 + Sk * 6);
 	for (int32 A = 0; A + 1 < M; ++A)
 		for (int32 B = 0; B + 1 < M; ++B)
@@ -470,7 +491,15 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	// pumpkins": each field in the chunk planted in rows along its own way, RowM apart, a plant every StepM along a row (the
 	// crop's kinds mixed by their Density), on the world's grid of rows so that a field goes on across the chunks' edges; a
 	// plant where the field is whole (Field 0.5 or more: its hedgerow left bare), off roads, water and steep ground
-	if (W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
+	// (the list of 2026-12-14's PR 9 (RDList28g.cpp): with rd.Farms28 1 as the job was asked, each crop laid by its layout (rows with a
+	// noise and gaps, broadcast, patches), thinning toward its field's edge, and the edges' weeds, wildflowers and tall grass; 0, the rows
+	// below as before)
+	if (D.Farms28 != 0 && D.FarmRules28.IsValid() && D.FarmRules28->Crops.Num() > 0 && W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
+	{
+		const FRDWFarmCtx28 Fx{ S, Z, FineSlope, Nv, Nb, St, X0, Y0, Cm, Trail28Edge, InClear };
+		RDWildFarms28Chunk(W, D, Fx);
+	}
+	else if (W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
 	{
 		const int32 Bi = W.FarmsBiome;
 		const FRDWildBiome& B = W.Biomes[Bi];

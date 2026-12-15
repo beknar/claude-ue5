@@ -155,6 +155,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 {
 	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
+	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	if (D.Layers28 == 0) return;
 	// (PR 10, RDList28h.cpp: rd.Grass28 and rd.Meadows28 as they are now: a table made with others is made again)

@@ -1,0 +1,1140 @@
+{
+ "tag": "w28f",
+ "plan": [
+  "wind28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "wind28",
+   "ok": true,
+   "places": {
+    "pine forests": {
+     "at_m": [
+      31547,
+      -17343
+     ],
+     "yaw": 150.0,
+     "plants_ahead": 41,
+     "mask_cells": {
+      "tree": 965,
+      "grass": 23,
+      "plants": 72,
+      "trees": 51,
+      "ours": 0,
+      "driven": 988,
+      "ours_plants": 1
+     },
+     "components": 35,
+     "meshes": [
+      "SM_Bush01: MI_Trunk05,MI_RiverBush01",
+      "SM_Bush02: MI_Trunk05,MI_Leaves11",
+      "SM_Bush_Pine: MI_BARK,MI_bush",
+      "SM_EagleFern_01: MI_EagleFern_Atlas_01",
+      "SM_FieldGrass_01a: MI_Field_Grass_NN_01a",
+      "SM_Pine_Big_1_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Big_2_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Big_3_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_Pine_Fallen: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_Pine_Medium_1_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_Tree06: MI_Leaves05_W28t_6d7b,MI_Trunk11_W28t_5975,MI_Leaves02_W28t_fe80",
+      "SM_bush: MI_desert_bush2",
+      "SM_flower_03: MI_flowers"
+     ],
+     "tree_meshes_voxel": {
+      "SM_Pine_Big_1_": true,
+      "SM_Pine_Big_2_": true,
+      "SM_Pine_Big_3_": true,
+      "SM_Pine_Medium_1_": true,
+      "SM_Tree06": true
+     },
+     "fair_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 622,
+       "comps_on": 622,
+       "wind": 0.202,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.067(default 0.100);MPC_Wind:Wind_intensity=0.007(default 0.010);MPC_Wind:Wind_intensity=0.007(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.067(default 0.100)"
+      },
+      "lines": {
+       "n": 35,
+       "on": 35,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.4004,
+        "grass": 0.2452,
+        "other": 0.3464,
+        "ours": null,
+        "driven": 0.3968
+       },
+       {
+        "tree": 0.3552,
+        "grass": 0.1965,
+        "other": 0.2835,
+        "ours": null,
+        "driven": 0.3515
+       },
+       {
+        "tree": 0.3865,
+        "grass": 0.2322,
+        "other": 0.3023,
+        "ours": null,
+        "driven": 0.383
+       },
+       {
+        "tree": 0.3209,
+        "grass": 0.1974,
+        "other": 0.2657,
+        "ours": null,
+        "driven": 0.318
+       },
+       {
+        "tree": 0.3328,
+        "grass": 0.2487,
+        "other": 0.3222,
+        "ours": null,
+        "driven": 0.3309
+       },
+       {
+        "tree": 0.3704,
+        "grass": 0.2313,
+        "other": 0.3249,
+        "ours": null,
+        "driven": 0.3672
+       },
+       {
+        "tree": 0.3056,
+        "grass": 0.2539,
+        "other": 0.3146,
+        "ours": null,
+        "driven": 0.3044
+       },
+       {
+        "tree": 0.3435,
+        "grass": 0.2165,
+        "other": 0.3283,
+        "ours": null,
+        "driven": 0.3405
+       }
+      ],
+      "tree": 0.3519,
+      "grass": 0.2277,
+      "other": 0.311,
+      "ours": null,
+      "driven": 0.349
+     },
+     "fair_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 622,
+       "comps_on": 0,
+       "wind": 0.178,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 35,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       }
+      ],
+      "tree": 0.0,
+      "grass": 0.0,
+      "other": 0.0,
+      "ours": null,
+      "driven": 0.0
+     },
+     "storm_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 622,
+       "comps_on": 622,
+       "wind": 0.761,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.254(default 0.100);MPC_Wind:Wind_intensity=0.025(default 0.010);MPC_Wind:Wind_intensity=0.025(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.254(default 0.100)"
+      },
+      "lines": {
+       "n": 35,
+       "on": 35,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.5158,
+        "grass": 0.4209,
+        "other": 0.4729,
+        "ours": null,
+        "driven": 0.5136
+       },
+       {
+        "tree": 0.4852,
+        "grass": 0.5,
+        "other": 0.4677,
+        "ours": null,
+        "driven": 0.4855
+       },
+       {
+        "tree": 0.5151,
+        "grass": 0.3757,
+        "other": 0.4742,
+        "ours": null,
+        "driven": 0.5118
+       },
+       {
+        "tree": 0.5258,
+        "grass": 0.3357,
+        "other": 0.474,
+        "ours": null,
+        "driven": 0.5214
+       },
+       {
+        "tree": 0.387,
+        "grass": 0.2139,
+        "other": 0.2866,
+        "ours": null,
+        "driven": 0.3829
+       },
+       {
+        "tree": 0.4896,
+        "grass": 0.4313,
+        "other": 0.4523,
+        "ours": null,
+        "driven": 0.4883
+       },
+       {
+        "tree": 0.5109,
+        "grass": 0.4383,
+        "other": 0.4892,
+        "ours": null,
+        "driven": 0.5092
+       },
+       {
+        "tree": 0.5849,
+        "grass": 0.4122,
+        "other": 0.5425,
+        "ours": null,
+        "driven": 0.5809
+       }
+      ],
+      "tree": 0.5018,
+      "grass": 0.391,
+      "other": 0.4574,
+      "ours": null,
+      "driven": 0.4992
+     },
+     "storm_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 622,
+       "comps_on": 0,
+       "wind": 0.813,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 35,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       }
+      ],
+      "tree": 0.0,
+      "grass": 0.0,
+      "other": 0.0,
+      "ours": null,
+      "driven": 0.0
+     },
+     "fps": {
+      "on": {
+       "fps": 56.0,
+       "p95_ms": 19.9,
+       "fps_all": [
+        55.2,
+        56.0,
+        57.1
+       ],
+       "rereads": 0
+      },
+      "off": {
+       "fps": 57.4,
+       "p95_ms": 19.5,
+       "fps_all": [
+        57.4,
+        57.4,
+        58.2
+       ],
+       "rereads": 0
+      },
+      "on2": {
+       "fps": 57.7,
+       "p95_ms": 19.7,
+       "fps_all": [
+        56.9,
+        57.7,
+        57.7
+       ],
+       "rereads": 0
+      },
+      "on_shadow_auto": {
+       "fps": 57.1,
+       "p95_ms": 20.2,
+       "fps_all": [
+        53.9,
+        57.1,
+        57.9
+       ],
+       "rereads": 0
+      }
+     },
+     "plant_moving": {
+      "storm_1": 0.5018,
+      "storm_0": 0.0,
+      "fair_1": 0.3519,
+      "fair_0": 0.0
+     },
+     "packs_storm_fair": [
+      [
+       0.254,
+       0.025,
+       0.025,
+       0.254
+      ],
+      [
+       0.067,
+       0.007,
+       0.007,
+       0.067
+      ]
+     ],
+     "voxel_trees_move": true
+    },
+    "savannahs": {
+     "at_m": [
+      -8000,
+      -13856
+     ],
+     "yaw": 0.0,
+     "plants_ahead": 49,
+     "mask_cells": {
+      "tree": 0,
+      "grass": 175,
+      "plants": 118,
+      "trees": 1,
+      "ours": 9,
+      "driven": 131,
+      "ours_plants": 13
+     },
+     "components": 20,
+     "meshes": [
+      "SM_DryGrassLarge_v1: MI_DryGrass_v1_W28g_dd8d",
+      "SM_DryGrassMid_v1: MI_DryGrass_v1",
+      "SM_DryGrassSmall_v1: MI_DryGrass_v1",
+      "SM_GorseBushSmall_01: MI_Gorse",
+      "SM_Grass_Dry_Tall_01a: MI_Grass_Dry_Tall_01a_W28g_d586",
+      "SM_Wild_Acacia_A: MI_RD_WildAcaciaBark_W28t_3c0b,MI_RD_WildAcaciaLeaves_W28t_63f5",
+      "SM_Wild_Acacia_B: MI_RD_WildAcaciaBark_W28t_3c0b,MI_RD_WildAcaciaLeaves_W28t_63f5"
+     ],
+     "tree_meshes_voxel": {
+      "SM_Wild_Acacia_A": true,
+      "SM_Wild_Acacia_B": true
+     },
+     "fair_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 280,
+       "comps_on": 280,
+       "wind": 0.169,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.056(default 0.100);MPC_Wind:Wind_intensity=0.006(default 0.010);MPC_Wind:Wind_intensity=0.006(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.056(default 0.100)"
+      },
+      "lines": {
+       "n": 20,
+       "on": 20,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": null,
+        "grass": 0.0163,
+        "other": 0.0033,
+        "ours": 0.0711,
+        "driven": 0.0085
+       },
+       {
+        "tree": null,
+        "grass": 0.0025,
+        "other": 0.0001,
+        "ours": 0.0089,
+        "driven": 0.0014
+       },
+       {
+        "tree": null,
+        "grass": 0.0405,
+        "other": 0.0081,
+        "ours": 0.0733,
+        "driven": 0.0307
+       },
+       {
+        "tree": null,
+        "grass": 0.0032,
+        "other": 0.0002,
+        "ours": 0.0133,
+        "driven": 0.0015
+       },
+       {
+        "tree": null,
+        "grass": 0.037,
+        "other": 0.0073,
+        "ours": 0.0822,
+        "driven": 0.0301
+       },
+       {
+        "tree": null,
+        "grass": 0.0031,
+        "other": 0.0003,
+        "ours": 0.0022,
+        "driven": 0.0026
+       },
+       {
+        "tree": null,
+        "grass": 0.0035,
+        "other": 0.0003,
+        "ours": 0.0089,
+        "driven": 0.0027
+       },
+       {
+        "tree": null,
+        "grass": 0.0299,
+        "other": 0.0054,
+        "ours": 0.1133,
+        "driven": 0.0224
+       }
+      ],
+      "tree": null,
+      "grass": 0.017,
+      "other": 0.0031,
+      "ours": 0.0467,
+      "driven": 0.0125
+     },
+     "fair_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 280,
+       "comps_on": 0,
+       "wind": 0.185,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 20,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": null,
+        "grass": 0.0006,
+        "other": 0.0001,
+        "ours": 0.0,
+        "driven": 0.0008
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0016,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0021
+       },
+       {
+        "tree": null,
+        "grass": 0.0003,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0005
+       },
+       {
+        "tree": null,
+        "grass": 0.0019,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0026
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0007,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0009
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       }
+      ],
+      "tree": null,
+      "grass": 0.0006,
+      "other": 0.0,
+      "ours": 0.0,
+      "driven": 0.0009
+     },
+     "storm_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 280,
+       "comps_on": 280,
+       "wind": 0.876,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.292(default 0.100);MPC_Wind:Wind_intensity=0.029(default 0.010);MPC_Wind:Wind_intensity=0.029(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.292(default 0.100)"
+      },
+      "lines": {
+       "n": 20,
+       "on": 20,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": null,
+        "grass": 0.0531,
+        "other": 0.0074,
+        "ours": 0.2244,
+        "driven": 0.0371
+       },
+       {
+        "tree": null,
+        "grass": 0.0475,
+        "other": 0.0101,
+        "ours": 0.1822,
+        "driven": 0.0351
+       },
+       {
+        "tree": null,
+        "grass": 0.0047,
+        "other": 0.0004,
+        "ours": 0.0267,
+        "driven": 0.0018
+       },
+       {
+        "tree": null,
+        "grass": 0.0499,
+        "other": 0.0107,
+        "ours": 0.1756,
+        "driven": 0.0331
+       },
+       {
+        "tree": null,
+        "grass": 0.0099,
+        "other": 0.0004,
+        "ours": 0.0578,
+        "driven": 0.0043
+       },
+       {
+        "tree": null,
+        "grass": 0.0369,
+        "other": 0.0066,
+        "ours": 0.2133,
+        "driven": 0.0174
+       },
+       {
+        "tree": null,
+        "grass": 0.0033,
+        "other": 0.0002,
+        "ours": 0.0178,
+        "driven": 0.0005
+       },
+       {
+        "tree": null,
+        "grass": 0.0403,
+        "other": 0.0081,
+        "ours": 0.14,
+        "driven": 0.0255
+       }
+      ],
+      "tree": null,
+      "grass": 0.0307,
+      "other": 0.0055,
+      "ours": 0.1297,
+      "driven": 0.0193
+     },
+     "storm_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 74,
+       "packs": 4,
+       "comps": 280,
+       "comps_on": 0,
+       "wind": 0.557,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 20,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": null,
+        "grass": 0.0019,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0026
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0022,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": null,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0022,
+        "driven": 0.0
+       }
+      ],
+      "tree": null,
+      "grass": 0.0003,
+      "other": 0.0,
+      "ours": 0.0006,
+      "driven": 0.0003
+     },
+     "fps": {
+      "on": {
+       "fps": 54.2,
+       "p95_ms": 21.3,
+       "fps_all": [
+        52.2,
+        54.2,
+        55.0
+       ],
+       "rereads": 0
+      },
+      "off": {
+       "fps": 52.6,
+       "p95_ms": 21.9,
+       "fps_all": [
+        52.4,
+        52.6,
+        53.3
+       ],
+       "rereads": 0
+      },
+      "on2": {
+       "fps": 55.6,
+       "p95_ms": 20.3,
+       "fps_all": [
+        54.2,
+        55.6,
+        55.7
+       ],
+       "rereads": 0
+      },
+      "on_shadow_auto": {
+       "fps": 56.0,
+       "p95_ms": 20.3,
+       "fps_all": [
+        51.6,
+        56.0,
+        56.3
+       ],
+       "rereads": 0
+      }
+     },
+     "plant_moving": {
+      "storm_1": 0.0307,
+      "storm_0": 0.0003,
+      "fair_1": 0.017,
+      "fair_0": 0.0006
+     },
+     "packs_storm_fair": [
+      [
+       0.292,
+       0.029,
+       0.029,
+       0.292
+      ],
+      [
+       0.056,
+       0.006,
+       0.006,
+       0.056
+      ]
+     ],
+     "voxel_trees_move": null
+    }
+   },
+   "level": {
+    "mats": 74,
+    "packs": [
+     "MPC_GlobalFoliage_01",
+     "MPC_Wind",
+     "MPC_Wind",
+     "MPC_GlobalFoliage_01"
+    ],
+    "pack_params": [
+     "Global Wind Intensity|0.1000|-",
+     "Wind_intensity|0.0100|Wind_Direction",
+     "Wind_intensity|0.0100|Wind_Direction",
+     "Global Wind Intensity|0.1000|-"
+    ],
+    "mats_names": [
+     "MI28F_MI_BARK_89f9",
+     "MI28F_MI_BARK_Snow_810a",
+     "MI28F_MI_BARK_old_Snow_3bfe",
+     "MI28F_MI_PINE_FOLIAGE_59e0",
+     "MI28F_MI_PINE_FOLIAGE_Snow_7623",
+     "MI28W_M_Foliage_Master_02_g_dabb",
+     "MI_BARK",
+     "MI_BARK_Snow",
+     "MI_BARK_old",
+     "MI_BARK_old_Snow",
+     "MI_BK_Barley",
+     "MI_BK_CommonBlue",
+     "MI_BK_CommonYellow",
+     "MI_BK_Daisy",
+     "MI_BK_GrassMeadowShrub_W28g_0196",
+     "MI_BK_GrassMeadow_W28g_d2d9",
+     "MI_Bark_Autumn01_W28t_1bb1",
+     "MI_Bark_Autumn02_W28t_9769",
+     "MI_Bearberry_Atlas",
+     "MI_BushBranch01_W28t_e6f9",
+     "MI_BushBranch02_W28t_ecc7",
+     "MI_BushBranch03_W28t_1712",
+     "MI_BushBranch04_W28t_fefa",
+     "MI_Cabbage",
+     "MI_Clasters_Grass_varient_W28g_c744",
+     "MI_Cyrtomium_W28p_117c",
+     "MI_DryGrass_v1",
+     "MI_DryGrass_v1_W28g_dd8d",
+     "MI_EagleFern_Atlas_01",
+     "MI_EuropeanBeech_Atlas_01",
+     "MI_EuropeanBeech_Bark_01",
+     "MI_EuropeanBeech_Detail_01",
+     "MI_Field_Grass_NN_01a",
+     "MI_FoliageAtlas",
+     "MI_Foliage_Bush_Grass",
+     "MI_Foliage_Bush_Grass3",
+     "MI_Gorse",
+     "MI_Grass_Dry_Tall_01a",
+     "MI_Grass_Dry_Tall_01a_W28g_d586",
+     "MI_HeatherFlower_01",
+     "MI_Heather_01",
+     "MI_Ivy_Atlas_Bearbery",
+     "MI_Leaves02_W28t_fe80",
+     "MI_Leaves05_W28t_6d7b",
+     "MI_Leaves10",
+     "MI_Leaves11",
+     "MI_NestTree01_W28t_b5c8",
+     "MI_PINE_FOLIAGE_Snow",
+     "MI_Pebbles",
+     "MI_Plant_Beach_Grass_01b",
+     "MI_Poppy",
+     "MI_RD_WildAcaciaBark_W28t_3c0b",
+     "MI_RD_WildAcaciaLeaves_W28t_63f5",
+     "MI_RD_WildAspenBark_W28t_e258",
+     "MI_RD_WildAspenLeaves_W28t_e201",
+     "MI_RD_WildBirchBark_W28t_db11",
+     "MI_RD_WildBirchLeaves_W28t_2cac",
+     "MI_RiverBush01",
+     "MI_Trees",
+     "MI_Trunk01_W28t_b1b1",
+     "MI_Trunk05",
+     "MI_Trunk07",
+     "MI_Trunk08_W28t_3384",
+     "MI_Trunk11_W28t_5975",
+     "MI_Twig_01",
+     "MI_WheatGrassSet",
+     "MI_bush",
+     "MI_desert_bush2",
+     "MI_flowers",
+     "MI_flowers_02",
+     "MI_palm_tree",
+     "MI_plant",
+     "MI_snow_blobs",
+     "M_Grass"
+    ]
+   },
+   "parts_judged": [
+    "pine forests:driven",
+    "savannahs:ours",
+    "savannahs:driven"
+   ],
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_w28f_wind28_pine_forests_fair_1_0_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_0_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_1_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_1_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_2_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_2_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_3_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_3_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_4_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_4_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_5_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_5_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_6_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_6_b.png",
+  "wd_w28f_wind28_pine_forests_fair_1_7_a.png",
+  "wd_w28f_wind28_pine_forests_fair_1_7_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_0_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_0_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_1_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_1_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_2_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_2_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_3_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_3_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_4_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_4_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_5_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_5_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_6_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_6_b.png",
+  "wd_w28f_wind28_pine_forests_fair_0_7_a.png",
+  "wd_w28f_wind28_pine_forests_fair_0_7_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_0_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_0_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_1_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_1_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_2_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_2_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_3_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_3_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_4_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_4_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_5_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_5_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_6_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_6_b.png",
+  "wd_w28f_wind28_pine_forests_storm_1_7_a.png",
+  "wd_w28f_wind28_pine_forests_storm_1_7_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_0_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_0_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_1_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_1_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_2_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_2_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_3_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_3_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_4_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_4_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_5_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_5_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_6_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_6_b.png",
+  "wd_w28f_wind28_pine_forests_storm_0_7_a.png",
+  "wd_w28f_wind28_pine_forests_storm_0_7_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_0_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_0_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_1_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_1_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_2_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_2_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_3_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_3_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_4_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_4_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_5_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_5_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_6_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_6_b.png",
+  "wd_w28f_wind28_savannahs_fair_1_7_a.png",
+  "wd_w28f_wind28_savannahs_fair_1_7_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_0_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_0_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_1_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_1_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_2_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_2_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_3_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_3_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_4_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_4_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_5_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_5_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_6_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_6_b.png",
+  "wd_w28f_wind28_savannahs_fair_0_7_a.png",
+  "wd_w28f_wind28_savannahs_fair_0_7_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_0_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_0_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_1_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_1_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_2_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_2_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_3_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_3_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_4_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_4_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_5_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_5_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_6_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_6_b.png",
+  "wd_w28f_wind28_savannahs_storm_1_7_a.png",
+  "wd_w28f_wind28_savannahs_storm_1_7_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_0_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_0_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_1_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_1_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_2_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_2_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_3_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_3_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_4_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_4_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_5_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_5_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_6_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_6_b.png",
+  "wd_w28f_wind28_savannahs_storm_0_7_a.png",
+  "wd_w28f_wind28_savannahs_storm_0_7_b.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
