@@ -655,3 +655,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   in the world: every primitive whose bounds meet a laid decal's box.
 - **A feature that reads another's output sits behind that one's switch too**: the trails' decals were laid with `rd.Trails28` 0.
 - **Merged roads keep both lines**: anything laid per road (signs, decals) takes a point on an earlier road's line as that road's.
+- **Leave a primitive the size of the world alone**: the sweep that turned decals off on the generator's own primitives near her
+  took in the sky domes (400 km), and two of four runs then ended on Lumen's mesh-card OBB assertion. With anything over 2 km across
+  left out, the next run passed. A test's world scan skips them too (no thing on the ground).
+- **`UMaterialInterface::GetMaterialResource(ERHIFeatureLevel)` is final and returns NULL**: ask by the shader platform
+  (`GMaxRHIShaderPlatform`), which the material and the instance override.
