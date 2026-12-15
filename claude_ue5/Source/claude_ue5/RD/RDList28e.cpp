@@ -896,7 +896,8 @@ TArray<FString> ARDDungeonGenerator::GetWildDecals28MatErrors() const
 	{
 		const UMaterialInterface* M = D.Material;
 		if (!M) { Out.Add(FString::Printf(TEXT("%s|-|-1|no material"), *D.Name.ToString())); continue; }
-		const FMaterialResource* Rs = M->GetMaterialResource(GMaxRHIFeatureLevel);
+		// (by the shader platform: the feature level overload is final on UMaterialInterface and gives NULL (d28h))
+		const FMaterialResource* Rs = M->GetMaterialResource(GMaxRHIShaderPlatform);
 		int32 Ne = -1; FString First;
 #if WITH_EDITOR
 		if (Rs) { const TArray<FString>& E = Rs->GetCompileErrors(); Ne = E.Num(); if (Ne > 0) First = E[0].Left(160); }
