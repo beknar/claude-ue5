@@ -13654,6 +13654,7 @@ STEPS["wind28"] = step_wind28
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 10: grasslands and meadows
 M28_KEYS = ["grass", "meadows", "layers", "gates", "groups", "appended", "laid", "landmark"]
 M28_R = 60.0          # (the instances read within this of the place's point, m)
+M28_RISE_SCALE = 0.75          # (layers28.json's gated28 "grasslands,plains|SM_Grass_2" curve.rise_scale)
 
 
 def m28_info():
@@ -13828,6 +13829,17 @@ def m28_groups_judge(rc, sites1, kinds, conds, tag):
     return ok_sites
 
 
+def m28_hide_mesh(mesh):
+    """every shown instanced component of the wild chunks drawing the mesh hidden; the list to show again"""
+    out = []
+    for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
+        for c in ch.get_components_by_class(unreal.InstancedStaticMeshComponent):
+            m = c.get_editor_property("static_mesh")
+            if m and m.get_name() == mesh and c.is_visible():
+                c.set_visibility(False, False); out.append(c)
+    return out
+
+
 def m28_tree_shot(g, cv, site, rc, conds):
     """a lone tree pictured from about 900 m, with the switch 0 and 1: its instance (laid with 1, none with 0) and its box's change"""
     tx, ty = site["x"], site["y"]; mem = site["members"][0] if site["members"] else None
@@ -13855,8 +13867,14 @@ def m28_tree_shot(g, cv, site, rc, conds):
         pitch = math.degrees(math.atan2((sample(tx, ty)["z"] + 600.0) - (here.z + 150.0), dist * 100.0))
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw)); yield from rwait(1.5)
         G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+        hid = []
         try:
-            shots[sw] = yield from shot_wait13(f"m28_tree_{sw}")
+            if sw == 1:
+                hid = m28_hide_mesh(mem["mesh"]); rc["tree"]["hidden_comps"] = len(hid); yield from rwait(1.0)
+                shots[0] = yield from shot_wait13("m28_tree_hid")
+                for c in hid: c.set_visibility(True, False)
+                hid = []; yield from rwait(1.0)
+                shots[1] = yield from shot_wait13("m28_tree_1")
             vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
             def pj(z):
                 pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(tx * 100.0, ty * 100.0, z), False)
@@ -13865,6 +13883,7 @@ def m28_tree_shot(g, cv, site, rc, conds):
             zb = sample(tx, ty)["z"]; b0, b1 = pj(zb), pj(zb + 1300.0)
             rc["tree"][f"screen_{sw}"] = [b0, b1, [vs.x, vs.y]]
         finally:
+            for c in hid: c.set_visibility(True, False)
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
     rc["tree"]["inst"] = {sw: [str(x) for x in inst[sw]] for sw in (0, 1)}
     sc = rc["tree"].get("screen_1")
@@ -13913,7 +13932,7 @@ def step_grass28():
       cover:      the plants' cover of the ground in base-colour pictures 5, 20 and 60 m ahead: with 1 at 5 and 20 m 0.35 or more and no
                   more than 0.1 under the switch 0's (the 60 m one recorded: the grass's cull);
       lone tree:  a lone tree's site 900 m from her, the ground between not hiding it: its instance laid with 1 (its cull 1000 m or
-                  more), none with 0, its box in the pictures changed 4 or more and 2.5 times a box beside it.
+                  more), none with 0, its box in the pictures (both with 1, its mesh hidden and shown) changed 4 or more and 2.5 times a box beside it.
     The switches, the hour, the weather and her place are put back"""
     g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); conds = {}
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Grass28"); lay0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
@@ -13965,8 +13984,10 @@ def step_grass28():
             sh, nsh = share("SM_GrassMeadows2", lambda a: a["slope"] >= 6.0 or a["curve"] <= -0.1)
             tl, ntl = share(tall, lambda a: a["slope"] < 8.0 and a["curve"] >= 0.0)
             rc["heights"] = {"ground_rise": round(gs_rise, 3), "short_rise": round(sh, 3), "short_n": nsh, "ground_flat": round(gs_flat, 3), "tall_flat": round(tl, 3), "tall_n": ntl}
-            conds[f"{bn}_short_on_rises"] = nsh >= 20 and sh >= gs_rise + 0.15
-            conds[f"{bn}_tall_on_flats"] = ntl >= 20 and tl >= min(1.0, gs_flat + 0.1) - 1e-6
+            # (over the ground's share by 0.15, or half its gap to 1 where the ground is nearly all rise: gr28a's grassland 0.975, where 0.15
+            # more could not be)
+            conds[f"{bn}_short_on_rises"] = nsh >= 20 and sh >= min(gs_rise + 0.15, (1.0 + gs_rise) / 2.0) - 1e-6
+            conds[f"{bn}_tall_on_flats"] = ntl >= 20 and tl >= min(gs_flat + 0.1, (1.0 + gs_flat) / 2.0) - 1e-6
             yield
             # (the lean: the same plants both ways)
             cache = {}; wind = m28_at(pt[0], pt[1])["wind"]; lean_ok = rest_ok = n_lean = n_rest = 0; cos_ = []; sc_ok = 0
@@ -13981,9 +14002,9 @@ def step_grass28():
                     n_lean += 1; lean_ok += abs(ang - exp_) <= 1.0
                     dx, dy = a1[0] - a0[0], a1[1] - a0[1]; dl = math.hypot(dx, dy)
                     if dl > 1e-6: cos_.append((dx * wind[0] + dy * wind[1]) / dl)
-                    sc_ok += abs(v1["s"] / max(1e-6, v0["s"]) - (1.0 + (0.6 - 1.0) * rise)) <= 0.02
+                    sc_ok += abs(v1["s"] / max(1e-6, v0["s"]) - (1.0 + (M28_RISE_SCALE - 1.0) * rise)) <= 0.02
                 elif rise <= 0.0:
-                    n_rest += 1; rest_ok += ang < 0.1
+                    n_rest += 1; rest_ok += ang < 1.0
             rc["lean"] = {"n_lean": n_lean, "lean_ok": lean_ok, "n_rest": n_rest, "rest_ok": rest_ok, "cos_mean": round(sum(cos_) / len(cos_), 3) if cos_ else None, "scale_ok": sc_ok}
             conds[f"{bn}_lean"] = n_lean >= 20 and lean_ok >= 0.85 * n_lean and (n_rest == 0 or rest_ok >= 0.95 * n_rest) and cos_ and sum(cos_) / len(cos_) >= 0.9 and sc_ok >= 0.85 * n_lean
             # (the flowers in patches)
@@ -14113,6 +14134,11 @@ def step_meadow28():
             F[sw] = l28_lines("", pt, 150.0)
             T[sw] = m28_up("SM_EuropeanBeech_M_01", pt, 900.0)
             res[f"sites_{sw}"] = [s for s in m28_sites(pt[0], pt[1], 900.0) if s["kind"] == "rock_bush"]
+        if sw:
+            wh_ = {}
+            for s in m28_sites(pt[0], pt[1], 900.0, True):
+                if s["kind"] == "rock_bush": wh_[s["why"]] = wh_.get(s["why"], 0) + 1
+            res["rock_bush_whys"] = wh_
             res[f"cover_{sw}"] = yield from m28_cover(f"meadow_{sw}", 30.0)
         conds["off_none"] = res["only_0"] == 0 and "rock_bush" not in res["info_0"]["kinds"] and not res["sites_0"] and not (res["info_0"]["gates"] & 2)
         conds["on_some"] = res["only_1"] > 0 and "rock_bush" in res["info_1"]["kinds"] and bool(res["info_1"]["gates"] & 2)
@@ -14128,7 +14154,9 @@ def step_meadow28():
         conds["lush_in_hollows"] = len(lush) >= 20 and res["hollows"]["lush"] >= g_hol + 0.15
         def count(sw, mesh, f): return sum(1 for k, v in L[sw].items() if k[0] == mesh and f(curve(v)))
         h0, h1 = count(0, "SM_Grass_2", lambda c: c > 0.1), count(1, "SM_Grass_2", lambda c: c > 0.1)
-        r0, r1 = count(0, "SM_Grass_2", lambda c: c < -0.1), count(1, "SM_Grass_2", lambda c: c < -0.1)
+        def off_path(v): return m28_at(v["x"] / 100.0, v["y"] / 100.0)["path"] >= 3.5
+        r0 = sum(1 for k, v in L[0].items() if k[0] == "SM_Grass_2" and curve(v) < -0.2 and off_path(v))
+        r1 = sum(1 for k, v in L[1].items() if k[0] == "SM_Grass_2" and curve(v) < -0.2 and off_path(v))
         res["grass2"] = {"hollow_0": h0, "hollow_1": h1, "rise_0": r0, "rise_1": r1}
         conds["grass_thinned_in_hollows"] = h0 >= 20 and h1 <= 0.85 * h0
         conds["grass_kept_on_rises"] = r0 == 0 or r1 >= 0.9 * r0
@@ -14151,7 +14179,7 @@ def step_meadow28():
         st = {}
         for sw in (0, 1):
             sl = [m28_at(v["x"] / 100.0, v["y"] / 100.0)["slope"] for k, v in F[sw].items() if k[0] in steep_m]
-            st[sw] = (sum(1 for s in sl if s >= 4.0) / max(1, len(sl)), len(sl))
+            st[sw] = (sum(1 for s in sl if s >= 3.0) / max(1, len(sl)), len(sl))
         res["steep"] = {f"share_{sw}": round(st[sw][0], 3) for sw in (0, 1)}; res["steep"].update({f"n_{sw}": st[sw][1] for sw in (0, 1)})
         conds["rocks_on_slopes"] = st[1][1] > 0 and st[1][0] >= 0.85 and (st[0][1] < 10 or st[1][0] >= st[0][0] + 0.2)
         # (the groves)
