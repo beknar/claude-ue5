@@ -1254,8 +1254,6 @@ Its sixth PR gives the wilds' ground three more layers beside the rock, snow, sa
 - **The field's edge**: a vertex just outside a field kept the rows' way and crop at 0, so a triangle across the edge interpolated the crop's number down to 0 and the rows drew every crop below it in a band along the edge. On the drawn grid each vertex outside a field takes the way and crop of its heaviest field neighbour across a triangle's edge (`RDWildGround28Dilate`, before the skirts copy the border): a triangle at a field's edge holds one crop. Where two fields of other crops share a triangle (a coarse chunk's 8 m) the band between them stays; the test counts those apart.
 - **Switch**: `rd.Ground28` (1 by default; 0 the ground as before), read once as a chunk's job is asked, its ground drawn again at another level of detail too. `887 materials` must run before a build with this PR is played: the material before it reads a negative rock, snow or mud as such.
 - **Its test**: `888 ground28 -Light`: an edge of each layer found near a place of its own (a temperate autumn forest, a lake's shore, the jungles, the farms) by `FindWildGround28`, a point on it and one off it; with the switch 0 and 1, the chunks made again: the vertices within 12 m carry the layer on it and none off it (`GetWildGround28Mesh`), a picture straight down of the base colour buffer with the plants, her body and the HUD hidden changes on it and not off it, and the old layers at 0.3 or more are as many; the field's edge over 150 m: a band of other crops with the switch 0 (the probe sees the fault), none with 1.
-<<<<<<< HEAD
-=======
 
 ## The list of 2026-12-14: decals in the wilds (PR 7)
 
@@ -1268,9 +1266,6 @@ Its seventh PR lays decals on the wilds' ground near her (C++ `RD/RDList28e.cpp`
 - **The materials** (`977 decals`, `pipeline/unreal/wild_decals28.py`): each look a pack's own deferred decal instance where it is one and compiles (Medieval Lake Village's dirt, tracks, puddle and erosion decals, Rivervale's mud road, BefourStudios' moss), else ours (`M_W28_<look>` under `/Game/RandomDungeon/Wild28/Decals`, made from the packs' textures as list 26's town decals, Substrate's translucent blend), else list 26's. The stage writes "RDDECALS28 final compile of <name>" before each compile and refuses a material the log then says failed (a failed decal draws pale squares).
 - **Switches**: `rd.WildDecals28` (0: none), `rd.WildDecals28Only <kind>` (one kind; `all` every kind), `rd.WildDecals28Density` (the candidates' multiplier, for the cap's test), `rd.WildDecals28Surface` (0: laid at the sampled height, not traced), `rd.WildDecals28Receivers` (0: no sweep).
 - **Its test** `888 decals28 -Light`: the kinds' materials deferred decals and none failed in the log; each kind found where the workers would put it, she 9 m off it, only it laid, a picture with and without, the pixels changed in its projected box against the band round it; the cap held at eight times the candidates; the same decals at the same places after she went 200 m off and came back; nothing but the ground taking them; the GPU's frame with, without and with them.
-<<<<<<< HEAD
->>>>>>> l28-decals
-=======
 
 ## The list of 2026-12-14: the wind in the trees and tall grasses (PR 8)
 
@@ -1283,4 +1278,3 @@ Its eighth PR sets the dressed biomes' trees and tall grasses moving with the sk
 - **Its cost**: a moving material redraws its virtual shadow map pages every frame and evaluates its offset in every view. Each chunk component carrying a swaying material is tagged `rdw_wind28` as it is made (`WildWindComp28`, before it is registered): its offset is off past `rd.WildWindDist28` (80 m; 0 never) and its shadow kept in the cache (`rd.WildWindShadow28` 1: Rigid, the shadow does not follow the sway; 0 the engine's Auto). `rd.WildWind28` scales the sway (0: every swaying component's offset off and the packs' intensity 0; changes reach the chunks already made).
 - **The voxelised plants**: 5.9's Nanite vertex factory sends a voxel cluster's points through the same world position offset as a triangle's, so the voxelised trees should sway; the test's pictures of the pine forest's trees answer it.
 - **Its test**: `888 wind28 -Light` (the level's swaying materials and packs; in a pine forest and a savannah at noon, her body and the HUD hidden and the camera held where the most swaying plants stand: the components within 60 m, then in a light wind and a storm with the switch at 1 and 0, three pairs of pictures 0.5 s apart, the moved pixels counted in the cells each plant covers on the screen (trees and grasses apart); the frame rate with the sway on, off, on again and with the shadows redrawn, recorded).
->>>>>>> l28-wind
