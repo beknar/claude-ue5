@@ -107,6 +107,18 @@ struct FRDWildLayer28
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeSoft = 0.05f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeNear = 1.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float EdgeFar = 0.3f;
+	// ---- PR 12 (RDList28j.cpp, rd.Savannah28): the savannahs' shrubs and rocks near the trees and the animal trails, the acacias apart
+	/** near trails (PR 5's trails only, not the roads: their lines less their half widths, up to 30 m; none with rd.Trails28 0 as the job was
+	 *  asked): NearTrailNear kept within NearTrailDistM, eased over NearTrailSoftM to NearTrailFar beyond. With bUseTrees too, the nearer of
+	 *  the two counts and the tree rule's TreeNear and TreeFar are the factor's (near a tree or a trail, not both needed) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseNearTrails = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NearTrailDistM = 4.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NearTrailSoftM = 4.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NearTrailNear = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NearTrailFar = 0.3f;
+	/** the least distance taken across every entry with the same group's name instead of the mesh's alone ("" the mesh's: two acacias of
+	 *  two meshes stood 2 m apart under a least distance of each) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString LeastGroup;
 };
 
 /** a kind of plant, rock or prop a biome scatters */
@@ -147,6 +159,12 @@ struct FRDWildFoliage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Grove = 0.f;
 	/** the list of 2026-12-14 (RDList28a.cpp): the scatter's rules on this biome's copy of the entry (layers28.json) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer28;
+	/** the list of 2026-12-14's PR 12 (RDList28j.cpp, rd.Savannah28; SourceArt/wilderness/savannah28.json, written by 977 savannah): an entry
+	 *  appended for the savannahs, laid only with rd.Savannah28 on (bSavannahOnly28; off, as if it were not there), and the rule taken
+	 *  instead of Layer28 with rd.Savannah28 on (bSavannahRule28, SavannahLayer28); off, Layer28 as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSavannahOnly28 = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSavannahRule28 = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 SavannahLayer28;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;

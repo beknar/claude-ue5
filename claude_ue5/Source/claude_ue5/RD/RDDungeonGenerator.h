@@ -5765,6 +5765,16 @@ public:
 	/** the rules' table the chunk jobs are given (made from WildBiomes when first asked, and again by RefreshWildLayers28) */
 	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28Snap;
 	int32 WildLayers28Version = 0;
+	// ---- the list of 2026-12-14's PR 12 (RDList28j.cpp, rd.Savannah28): the savannahs
+	/** rd.Savannah28's table (the savannah-only entries ruled, each entry's SavannahLayer28 where it has one), made beside WildLayers28Snap */
+	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildSavannah28Snap;
+	/** tests: "<switch>|<table version>|<savannah-only entries>|<entries with a savannah rule>|<rules in rd.Savannah28's table>|<neighbourhood
+	 *  rules in it>|<rules in the table before>" then ";<biome>|<mesh>|<only 0/1>|<rule 0/1>|<its rules in rd.Savannah28's table>" for each
+	 *  entry with either */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildSavannah28Info() const;
+	/** tests: the view from a camera UpM over the world's ground at (Xm, Ym), turned to Yaw and pitched PitchDeg (down < 0); UpM 0 gives her
+	 *  view back (ViewFromAbove28's camera) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewSavannah28(float Xm, float Ym, float UpM, float Yaw, float PitchDeg);
 	/** a chunk job's switch and rules, read once as it is asked (AskWildChunk, WildPutHer) */
 	void StampWildJob28(struct FRDWChunkData& D);
 	/** the component an entry's own-cull, far-form or coloured instances go on (one per mesh and variant in a chunk) and their adding (the

@@ -25,6 +25,8 @@ struct FRDWLayers28
 		bool bAny = false;
 		/** (PR 3) a neighbourhood rule: the entry is scattered by FRDWScatter28 */
 		bool bNeigh = false;
+		/** (PR 12, RDList28j.cpp) the entries thinned together by a least distance: the mesh's Field, or its rule's LeastGroup's own */
+		uint32 Group = 0;
 	};
 	TArray<TArray<FEntry>> By;          // [biome][entry], as WildBiomes
 	int32 Rules = 0;                    // entries with a rule
@@ -32,6 +34,9 @@ struct FRDWLayers28
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
+	/** (PR 12) the widest near-trails rule (m, capped at 30), and whether the table is rd.Savannah28's (the savannahs' entries and rules) */
+	float MaxTrailM = 0.f;
+	bool bSavannah28 = false;
 };
 /** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift */
 struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f; };
@@ -47,8 +52,11 @@ inline void RDWildCells28(double Cm, float Density, bool bWhole, double& Sp, int
 	Ng = FMath::Max(1, FMath::RoundToInt(Cm / Sp));
 	Sp = Cm / Ng;
 }
-/** the table from a biome list (game thread: it reads the meshes' paths) */
-TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0);
+/** the table from a biome list (game thread: it reads the meshes' paths); bSavannah28 (PR 12): rd.Savannah28's table, each entry's
+ *  SavannahLayer28 where it has one and the savannah-only entries ruled; without it those entries have no rule (they are not laid) */
+TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, bool bSavannah28 = false);
+/** (PR 12, RDList28j.cpp) rd.Savannah28 (1 by default; 0: the savannahs as before PR 12: no savannah-only entry laid, every rule Layer28) */
+int32 RDWildSavannah28Switch();
 /** rd.WildLayers28 (1 by default; 0: the rules ignored and the scatter's hash the entry's index, the wilds as before the list) */
 int32 RDWildLayers28Switch();
 
@@ -116,6 +124,9 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 12, RDList28j.cpp) rd.Savannah28 as the job was asked (StampWildJob28; 0 with rd.WildLayers28 0): 0 (a job nobody stamped too)
+	 *  no savannah-only entry laid and the table Layer28's; 1 the savannahs' entries laid and Rules28 rd.Savannah28's table */
+	int32 Savannah28 = 0;
 };
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
@@ -172,3 +183,10 @@ bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biom
 /** RDWildProbe's -Trails28 (RDList28c.cpp): each trail biome's square (Half m round the region's site nearest (X, Y)): its trails by kind,
  *  their share of the biome's ground, and what they cross (fields, roads, water, terraces, yards: each should be 0), as lines into Out */
 bool RDWildTrails28Probe(const FRDWildWorld& W, const TArray<FString>& Want, double X, double Y, double Half, FString& Out);
+/** RDWildProbe's -Savannah28 (RDList28j.cpp): a savannah square (Half m round its first point from (X, Y)) computed with rd.Savannah28 0 on the
+ *  level's table and on the table without PR 12's entries and rules (the same instances: "off|"), with 1 and with 1 in the reverse order
+ *  ("order|"), and the acacias' spacing and ground, the shrubs' and rocks' distance to the trees and trails against a random scatter's, the
+ *  grasses' count and spread, as lines into Out. W0 is the world made from the table without PR 12's entries */
+bool RDWildSavannah28Probe(const FRDWildWorld& W, const FRDWildWorld& W0, const TArray<FRDWildBiome>& Biomes, const TArray<FRDWildBiome>& Biomes0, double X, double Y, double Half, double ChunkM, double StepM, FString& Out);
+/** (PR 12) a biome table without PR 12: the savannah-only entries taken out and every SavannahLayer28 left unused (the level before 977 savannah) */
+TArray<FRDWildBiome> RDWildSavannah28Strip(const TArray<FRDWildBiome>& Biomes);
