@@ -127,6 +127,21 @@ def water_ripples():
     return mpc
 
 
+def farms_mpc():
+    """MPC_RD_Farms28: Broad0..Broad3, one float a crop of the farms biome (16 at most): 1 where the crop is sown broadcast and the list of
+    2026-12-14's farms are on (rd.Farms28), so the ground paints no furrows under it; the game sets them (RD/RDList28g.cpp)"""
+    p = f"{D}/MPC_RD_Farms28"
+    if not eal.does_asset_exist(p):
+        at.create_asset("MPC_RD_Farms28", D, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    mpc = unreal.load_asset(p)
+    vs = []
+    for nm in ("Broad0", "Broad1", "Broad2", "Broad3"):
+        v = unreal.CollectionVectorParameter(); v.set_editor_property("parameter_name", nm); v.set_editor_property("default_value", unreal.LinearColor(0, 0, 0, 0)); vs.append(v)
+    mpc.set_editor_property("vector_parameters", vs)
+    eal.save_loaded_asset(mpc, only_if_is_dirty=False)
+    return mpc
+
+
 def materials():
     if not eal.does_directory_exist(D): eal.make_directory(D)
     S = "/Game/Hive_Sherwood/Textures/"
@@ -180,23 +195,31 @@ def materials():
     rows = b.n(unreal.MaterialExpressionCustom, -100)
     # (the list of 2026-12-14's PR 6: with rd.Ground28 the chunk writes the way and crop times the field's weight, the crop negative:
     # divided by the weight read here, a triangle at a field's edge reads its field vertices' own way and crop, no band of others)
+    # (the list of 2026-12-14's PR 9: a crop sown broadcast paints no furrows while the game says so (MPC_RD_Farms28's Broad0..3, a float a
+    # crop): its band is its cover, the rows' colour the field's average)
     rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float4(1, 1, 1, 1);\n"
-                             "float2 Fd = F.y < 0.0 ? float2(F.x, -F.y) / max(Wt, 1e-4) : F;\nint k = (int)floor(Fd.y * 16.0);\n"
+                             "float2 Fd = F.y < 0.0 ? float2(F.x, -F.y) / max(Wt, 1e-4) : F;\nint k = clamp((int)floor(Fd.y * 16.0), 0, 15);\n"
+                             "float4 Bq = k < 4 ? B0 : (k < 8 ? B1 : (k < 12 ? B2 : B3));\nint kj = k - (k / 4) * 4;\n"
+                             "float br = saturate(kj == 0 ? Bq.x : (kj == 1 ? Bq.y : (kj == 2 ? Bq.z : Bq.w)));\n"
                              "float rowm = 1.0; float cover = 0.5; float3 soil = float3(0.1, 0.07, 0.04); float3 leaf = float3(0.07, 0.13, 0.03);\n" + cases +
                              "float ang = Fd.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
                              "float fw = max(fwidth(ph), 1e-5);\nfloat d = abs(frac(ph) - 0.5) * 2.0;\nfloat s = max(0.12, fw * 1.5);\n"
-                             "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
+                             "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nband = lerp(band, cover, br);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
                              "float3 avg = lerp(soil, leaf, cover);\nfloat3 rc = lerp(soil, leaf, band);\n"
                              "float sh = lerp(1.0 - cover, 1.0 - band, aa);\nsh = lerp(1.0, sh, saturate(wt / 0.05));\n"
                              "return float4(lerp(float3(1, 1, 1), rc / max(avg, 0.005), wt * aa), sh);")
     rows.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     ins = []
-    for nm in ("P", "F", "Wt"):
+    for nm in ("P", "F", "Wt", "B0", "B1", "B2", "B3"):
         ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
     rows.set_editor_property("inputs", ins)
     uvf = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=0)
     fw_ = fieldw
     b.c(wpos, "", rows, "P"); b.c(uvf, "", rows, "F"); b.c(fw_, "", rows, "Wt")
+    fmpc = farms_mpc()
+    for i in range(4):
+        cp = b.n(unreal.MaterialExpressionCollectionParameter, -400, collection=fmpc, parameter_name=f"Broad{i}")
+        b.c(cp, "", rows, f"B{i}")
     rows_rgb = b.mask(rows, "", r=True, g=True, b=True); soil_sh = b.mask(rows, "", a=True)
     tilled = b.mul(tilled0, soil_sh, x=-1150)
     ML = "/Game/Medieval_Lake_Village/Textures/"

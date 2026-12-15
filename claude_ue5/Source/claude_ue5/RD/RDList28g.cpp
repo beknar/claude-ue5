@@ -25,6 +25,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Kismet/KismetMaterialLibrary.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList28g, Log, All);
 
 namespace
@@ -336,9 +338,30 @@ bool ARDDungeonGenerator::WildFarms28On() const
 void ARDDungeonGenerator::StampWildFarms28(FRDWChunkData& D)
 {
 	D.Farms28 = RDWildFarms28Switch();
+	if (D.Farms28 != 0 && !WildFarms28Snap.IsValid()) RefreshWildFarms28();
+	ApplyWildFarmsMpc28();
 	if (D.Farms28 == 0) return;
-	if (!WildFarms28Snap.IsValid()) RefreshWildFarms28();
 	D.FarmRules28 = WildFarms28Snap;
+}
+
+void ARDDungeonGenerator::ApplyWildFarmsMpc28()
+{
+	// (the ground paints a field's furrows from its crop; a crop sown broadcast has none: MPC_RD_Farms28's Broad0..3 hold 1 for each such
+	// crop of the farms biome while the farms are on. Set when the switch or the table changes, here as each chunk's job is stamped)
+	const bool bOn = WildFarms28On() && WildFarms28Snap.IsValid();
+	const int32 Key = bOn ? WildFarms28Snap->Version * 2 + 1 : 0;
+	if (Key == WildFarmsMpcKey28) return;
+	WildFarmsMpcKey28 = Key;
+	UMaterialParameterCollection* Mpc = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/RandomDungeon/Wild/MPC_RD_Farms28.MPC_RD_Farms28"));
+	if (!Mpc) { UE_LOG(LogRDList28g, Warning, TEXT("RDFARMS28 no MPC_RD_Farms28 (887 materials): the broadcast crops keep the ground's furrows")); return; }
+	float Br[16] = {};
+	int32 NBr = 0;
+	if (bOn)
+		for (int32 I = 0; I < WildFarms28Snap->Crops.Num() && I < 16; ++I)
+			if (WildFarms28Snap->Crops[I].Layout == 2) { Br[I] = 1.f; ++NBr; }
+	for (int32 Q = 0; Q < 4; ++Q)
+		UKismetMaterialLibrary::SetVectorParameterValue(this, Mpc, FName(*FString::Printf(TEXT("Broad%d"), Q)), FLinearColor(Br[Q * 4], Br[Q * 4 + 1], Br[Q * 4 + 2], Br[Q * 4 + 3]));
+	UE_LOG(LogRDList28g, Log, TEXT("RDFARMS28 the ground's furrows: %d broadcast crops without (rd.Farms28 %d)"), NBr, RDWildFarms28Switch());
 }
 
 int32 ARDDungeonGenerator::RefreshWildFarms28()

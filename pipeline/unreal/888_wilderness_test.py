@@ -11736,7 +11736,7 @@ STEPS["dynres27w"] = step_dynres27w
 
 # ================================================================================================ the list of 2026-12-14, PR 2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import importlib, statistics, random
+import importlib, statistics, random, zlib
 import wild_layers28
 importlib.reload(wild_layers28)          # (ue_exec keeps a module imported between runs)
 L28_R = 50.0          # (the instances read within this of the place's point, m: well inside the near chunks' 140 m)
@@ -13683,15 +13683,16 @@ def f28_off_trail(x, y, trails):
     return best
 
 
-def f28_rows(lines, crop_m, info_of):
-    """each field's plants in its rows' frame: {cell: {"crop", "layout", "row", "step", "ang", "pts": [(u, v)]}} (m)"""
+def f28_rows(lines, crop_m, info_of, sq_m=0.0):
+    """each field's plants in its rows' frame: {cell: {"crop", "layout", "row", "step", "ang", "pts": [(u, v)]}} (m); with sq_m, each
+    field's part in each sq_m square apart (its key the cell's and the square's)"""
     fields = {}
     for (mesh, _, _), v in lines.items():
         if mesh not in crop_m: continue
         x, y = v["x"] / 100.0, v["y"] / 100.0
         c = info_of(x, y)
         if not c or c["name"] == "-" or c["row"] <= 0: continue
-        k = (int(c["cellx"]), int(c["celly"]))
+        k = (int(c["cellx"]), int(c["celly"])) + ((int(math.floor(x / sq_m)), int(math.floor(y / sq_m))) if sq_m > 0 else ())
         f = fields.setdefault(k, {"crop": c["name"], "layout": int(c["layout"]), "row": c["row"], "step": c["step"], "ang": c["ang"], "pts": [], "own": []})
         d = (math.cos(f["ang"]), math.sin(f["ang"])); a = (-d[1], d[0])
         f["pts"].append((x * d[0] + y * d[1], x * a[0] + y * a[1])); f["own"].append(c["own"])
@@ -13828,17 +13829,22 @@ def step_farms28():
                     kk = (round(x, 2), round(y, 2))
                     if kk not in cache: cache[kk] = f28_crop(x, y)
                     return cache[kk]
-                # ---- the crops (a sample of 900 plants at most read through GetWildFarmCrop28)
+                # ---- the crops (about 1500 plants read through GetWildFarmCrop28: whole 10 m squares, in an order by a hash of the square,
+                # so each row keeps its neighbours (every n-th plant left too few within 2.5 m to read a wander); the same squares at 0 and 1)
                 crops = {kk: v for kk, v in lines.items() if kk[0] in crop_m}
-                step_ = max(1, len(crops) // 900)
-                sub = dict(list(crops.items())[::step_])
-                fields = f28_rows(sub, crop_m, info_of)
+                sqs = {}
+                for kk, v in crops.items(): sqs.setdefault((int(math.floor(v["x"] / 1000.0)), int(math.floor(v["y"] / 1000.0))), []).append(kk)
+                sub = {}
+                for sq in sorted(sqs, key=lambda s_: zlib.crc32(f"{s_[0]},{s_[1]}".encode())):
+                    if len(sub) >= 1500: break
+                    for kk in sqs[sq]: sub[kk] = crops[kk]
+                fields = f28_rows(sub, crop_m, info_of, 10.0)
                 st = {}
                 for ck, fd in fields.items():
                     if len(fd["pts"]) < 25: continue
                     s_ = f28_row_stats(fd); s_.update({"crop": fd["crop"], "layout": fd["layout"], "row": fd["row"], "step": fd["step"],
                                                       "thin_share": round(sum(1 for o in fd["own"] if o < 0.75) / len(fd["own"]), 3)})
-                    st[f"{ck[0]},{ck[1]}"] = s_
+                    st[",".join(str(x_) for x_ in ck)] = s_
                 r[f"fields_{sw}"] = st; r[f"crops_{sw}"] = len(crops)
                 # ---- the edges
                 edges = {kk: v for kk, v in lines.items() if kk[0] in edge_m}

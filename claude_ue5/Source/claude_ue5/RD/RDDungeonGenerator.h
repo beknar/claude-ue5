@@ -5848,6 +5848,9 @@ public:
 	int32 WildFarms28Version = 0;
 	/** a chunk job's farms switch and table, read once as it is asked (from StampWildJob28) */
 	void StampWildFarms28(struct FRDWChunkData& D);
+	/** MPC_RD_Farms28's Broad0..3 (the ground's furrows left out under a broadcast crop) from the crops' layouts and rd.Farms28, when either changed */
+	void ApplyWildFarmsMpc28();
+	int32 WildFarmsMpcKey28 = -1;
 	/** the farms' tables made again from the properties above (a test that changed them; 977 writes them in the level); the crops' layouts */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildFarms28();
 	/** a farmstead's layout in its own frame (m), gathered as its parts are laid, for its troughs, manure and groups: its pens and gardens
