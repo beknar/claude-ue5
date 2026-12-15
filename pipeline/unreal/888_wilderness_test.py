@@ -13655,6 +13655,7 @@ STEPS["wind28"] = step_wind28
 # (RD/RDList28i.cpp, rd.Forests28, 977 forests, SourceArt/wilderness/forests28.json: the forests)
 FO28_R = 40.0           # (the undergrowth and the debris read within this of the place, m)
 FO28_TREE_R = 70.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
+FO28_UNDER_R = 60.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked))
 FO28_BANDS = [(0.0, 3.0), (3.0, 6.0), (6.0, 10.0), (10.0, 1e9)]
 
 
@@ -13893,7 +13894,7 @@ def step_forest28():
                 q["debris_added"] = sum(1 for (m, _, _) in near40 if m in debris_added)
                 q["debris_by"] = {m: sum(1 for (m2, _, _) in near40 if m2 == m) for m in sorted(debris_all)}
                 q["open_grass"] = sum(1 for (m, _, _) in near40 if m in opengrass)
-                q["under_bands"] = fo28_under(trees, und, pt)
+                q["under_bands"] = fo28_under(trees, und, pt, FO28_UNDER_R)
                 q["trees_ground"] = fo28_trees(trees, pt)
                 q["debris_ground"] = fo28_debris(FO28_R)
                 q["fps"] = yield from frames3w(3.0)
@@ -13926,8 +13927,17 @@ def step_forest28():
                 path = fo28_along(tr[2], p2) if tr else [(p2[0] + d[0] * s_, p2[1] + d[1] * s_) for s_ in range(-12, 13)]
                 r["path_points"] = len(path)
                 r["path_sweep"] = fo28_sweep(path)
-                ctl = [(x - d[1] * 15.0, y + d[0] * 15.0) for (x, y) in path]
-                r["control_sweep"] = fo28_sweep(ctl)
+                # (the control: the same sweep through the trunks of the five trees nearest the trail's point, 3 m each side; fo28a's
+                # line 15 m beside the trail crossed none (a 24 m line 70 cm wide meets 0.6 trunks at the forests' density))
+                lt = l28_lines("", p2, 20.0)
+                tn = sorted(((v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lt.items() if m in tree_meshes),
+                            key=lambda t_: math.hypot(t_[0] - p2[0], t_[1] - p2[1]))[:5]
+                cs = {"segments": 0, "hits": {}, "blocked": 0, "trees": len(tn)}
+                for (tx, ty) in tn:
+                    one = fo28_sweep([(tx - 3.0, ty), (tx + 3.0, ty)])
+                    cs["segments"] += one["segments"]; cs["blocked"] += one["blocked"]
+                    for k_, v_ in one["hits"].items(): cs["hits"][k_] = cs["hits"].get(k_, 0) + v_
+                r["control_sweep"] = cs
                 dg = fo28_debris(FO28_R)
                 r["path_debris_on_trail"] = sum(v["on_trail"] for v in dg.values())
                 r["path_debris_n"] = sum(v["n"] for v in dg.values())
