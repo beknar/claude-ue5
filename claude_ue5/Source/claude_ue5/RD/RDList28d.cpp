@@ -182,7 +182,65 @@ FString ARDDungeonGenerator::GetWildGround28At(float Xm, float Ym) const
 
 namespace
 {
-	FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM);
+	FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM, bool bOnOnly = false);
+
+	/** the coarse pass: 12 m, the plain samples, no water distance, out to 1.5 km; the cells at MinOn or more (with one at OffMax or less
+	 *  within 36 m when OffMax >= 0), the nearest first, a few cells apart */
+	TArray<FVector2D> RDL28dCoarse(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, float MinOn, float OffMax, int32 Most, int32& Found)
+	{
+		constexpr double Gm = 12.0, Far = 1500.0;
+		const int32 N = FMath::CeilToInt(Far / Gm), Side = 2 * N + 1;
+		TArray<float> Cv; Cv.SetNumUninitialized(Side * Side);
+		for (int32 I = 0; I < Side; ++I)
+			for (int32 J = 0; J < Side; ++J)
+			{
+				const double X = Xm + (I - N) * Gm, Y = Ym + (J - N) * Gm;
+				FRDWSample Q; W.Sample(X, Y, Q, false);
+				Cv[I * Side + J] = Q.WaterKind != 0 ? -1.f : RDL28dPick(RDWildGround28Weights(W, Q, X, Y, 99.f), Layer);
+			}
+		TArray<FIntPoint> Cand;
+		for (int32 I = 3; I < Side - 3; ++I)
+			for (int32 J = 3; J < Side - 3; ++J)
+			{
+				if (Cv[I * Side + J] < MinOn) continue;
+				bool bOff = OffMax < 0.f;
+				for (int32 Di = -3; Di <= 3 && !bOff; ++Di)
+					for (int32 Dj = -3; Dj <= 3 && !bOff; ++Dj)
+					{
+						const float V = Cv[(I + Di) * Side + J + Dj];
+						bOff = V >= 0.f && V <= OffMax;
+					}
+				if (bOff) Cand.Add(FIntPoint(I, J));
+			}
+		Found = Cand.Num();
+		Cand.Sort([N](const FIntPoint& A, const FIntPoint& B) { return FMath::Square(A.X - N) + FMath::Square(A.Y - N) < FMath::Square(B.X - N) + FMath::Square(B.Y - N); });
+		TArray<FIntPoint> Kept; TArray<FVector2D> Out;
+		for (const FIntPoint& C : Cand)
+		{
+			if (Kept.Num() >= Most) break;
+			bool bNear = false;
+			for (const FIntPoint& P : Kept) bNear = bNear || (FMath::Abs(P.X - C.X) <= 6 && FMath::Abs(P.Y - C.Y) <= 6);
+			if (bNear) continue;
+			Kept.Add(C); Out.Add(FVector2D(Xm + (C.X - N) * Gm, Ym + (C.Y - N) * Gm));
+		}
+		return Out;
+	}
+}
+
+FString ARDDungeonGenerator::FindWildGround28On(int32 Layer, float Xm, float Ym) const
+{
+	if (!Wild.IsValid() || !IsWildReady()) return TEXT("0|0|0");
+	const FRDWildWorld& W = *Wild;
+	Layer = FMath::Clamp(Layer, 0, 2);
+	const FString Near = RDL28dFindNear(W, Layer, Xm, Ym, 120.0, true);
+	if (Near.StartsWith(TEXT("1|"))) return Near;
+	int32 Found = 0;
+	for (const FVector2D& C : RDL28dCoarse(W, Layer, Xm, Ym, 0.75f, -1.f, 8, Found))
+	{
+		const FString S = RDL28dFindNear(W, Layer, C.X, C.Y, 60.0, true);
+		if (S.StartsWith(TEXT("1|"))) return S;
+	}
+	return Near + FString::Printf(TEXT("|coarse %d"), Found);
 }
 
 FString ARDDungeonGenerator::FindWildGround28(int32 Layer, float Xm, float Ym, float RadiusM) const
@@ -193,49 +251,20 @@ FString ARDDungeonGenerator::FindWildGround28(int32 Layer, float Xm, float Ym, f
 	const FString Near = RDL28dFindNear(W, Layer, Xm, Ym, RadiusM);
 	if (Near.StartsWith(TEXT("1|"))) return Near;
 	// (r6c: across a biome's blend the canopy and the jungles' share change over hundreds of metres, and a layer that follows them never
-	// falls from 0.6 to 0.05 within 30 m: its edges are a road's, a field's or the water's. A coarse pass (12 m, the plain samples, no
-	// water distance) out to 1.5 km finds where the layer is high with none 36 m off, the nearest first, and the near search runs there)
-	constexpr double Gm = 12.0, Far = 1500.0;
-	const int32 N = FMath::CeilToInt(Far / Gm), Side = 2 * N + 1;
-	TArray<float> Cv; Cv.SetNumUninitialized(Side * Side);
-	for (int32 I = 0; I < Side; ++I)
-		for (int32 J = 0; J < Side; ++J)
-		{
-			const double X = Xm + (I - N) * Gm, Y = Ym + (J - N) * Gm;
-			FRDWSample Q; W.Sample(X, Y, Q, false);
-			Cv[I * Side + J] = Q.WaterKind != 0 ? -1.f : RDL28dPick(RDWildGround28Weights(W, Q, X, Y, 99.f), Layer);
-		}
-	TArray<FIntPoint> Cand;
-	for (int32 I = 3; I < Side - 3; ++I)
-		for (int32 J = 3; J < Side - 3; ++J)
-		{
-			if (Cv[I * Side + J] < 0.7f) continue;
-			bool bOff = false;
-			for (int32 Di = -3; Di <= 3 && !bOff; ++Di)
-				for (int32 Dj = -3; Dj <= 3 && !bOff; ++Dj)
-				{
-					const float V = Cv[(I + Di) * Side + J + Dj];
-					bOff = V >= 0.f && V <= 0.03f;
-				}
-			if (bOff) Cand.Add(FIntPoint(I, J));
-		}
-	Cand.Sort([N](const FIntPoint& A, const FIntPoint& B) { return FMath::Square(A.X - N) + FMath::Square(A.Y - N) < FMath::Square(B.X - N) + FMath::Square(B.Y - N); });
-	for (int32 K = 0, Tried = 0; K < Cand.Num() && Tried < 8; ++K)
+	// falls from 0.6 to 0.05 within 30 m: its edges are a road's, a field's or the water's. A coarse pass out to 1.5 km finds where the
+	// layer is high with none 36 m off, the nearest first, and the near search runs there)
+	int32 Found = 0;
+	for (const FVector2D& C : RDL28dCoarse(W, Layer, Xm, Ym, 0.7f, 0.03f, 8, Found))
 	{
-		// (candidates a few cells apart: the next is not the same place again)
-		bool bNear = false;
-		for (int32 P = 0; P < K && !bNear; ++P) bNear = FMath::Abs(Cand[P].X - Cand[K].X) <= 6 && FMath::Abs(Cand[P].Y - Cand[K].Y) <= 6;
-		if (bNear) continue;
-		++Tried;
-		const FString S = RDL28dFindNear(W, Layer, Xm + (Cand[K].X - N) * Gm, Ym + (Cand[K].Y - N) * Gm, 80.0);
+		const FString S = RDL28dFindNear(W, Layer, C.X, C.Y, 80.0);
 		if (S.StartsWith(TEXT("1|"))) return S;
 	}
-	return Near + FString::Printf(TEXT("|coarse %d"), Cand.Num());
+	return Near + FString::Printf(TEXT("|coarse %d"), Found);
 }
 
 namespace
 {
-FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM)
+FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM, bool bOnOnly)
 {
 	const double R = FMath::Clamp(RadiusM, 20.0, 800.0);
 	const int32 N = FMath::CeilToInt(R / RDL28dLatM), Side = 2 * N + 1;
@@ -261,13 +290,14 @@ FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym,
 			Most = FMath::Max(Most, Wv[I * Side + J]);
 		}
 	// (a fair place for a picture: dry, gentle (under 20 degrees to each 4 m neighbour on land: a bank's drop into its water is no rock
-	// face), no snow, mud or old layer over it; a point off the layer may be a road's (the road is drawn over every new layer alike: r6c
+	// face), no snow or old layer over it (a biome's own share of mud is the forests' 0.1 and the jungles' 0.2, under the 0.3 a new layer
+	// gives way at: r6d refused every forest's and jungle's point at 0.1); a point off the layer may be a road's (the road is drawn over every new layer alike: r6c
 	// found a forest's litter and a jungle's moss edged by nothing else within reach))
 	auto Fair = [&](int32 I, int32 J, bool bOff) -> bool
 	{
 		if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) return false;
 		const FRDWSample& Q = Qs[I * Side + J];
-		if (Q.WaterKind != 0 || Q.Rock > 0.1f || Q.Snow > 0.1f || Q.Mud > 0.1f || Q.Lava > 0.f || (!bOff && Q.Road > 0.05f)) return false;
+		if (Q.WaterKind != 0 || Q.Rock > 0.1f || Q.Snow > 0.1f || Q.Mud > 0.25f || Q.Lava > 0.f || (!bOff && Q.Road > 0.05f)) return false;
 		for (const int32* O : RDL28dFour)
 		{
 			const FRDWSample& Qn = Qs[(I + O[0]) * Side + J + O[1]];
@@ -293,6 +323,14 @@ FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym,
 		for (int32 J = 1; J < Side - 1; ++J)
 			if (Wv[I * Side + J] >= 0.6f && Ring(I, J, 0.5f, 1.f, 3) && Fair(I, J, false)) On.Add(FIntPoint(I, J));
 	On.Sort([N](const FIntPoint& A, const FIntPoint& B) { return FMath::Square(A.X - N) + FMath::Square(A.Y - N) < FMath::Square(B.X - N) + FMath::Square(B.Y - N); });
+	if (bOnOnly)
+	{
+		// (a point well on it: all four neighbours on)
+		for (const FIntPoint& P : On)
+			if (Ring(P.X, P.Y, 0.5f, 1.f, 4))
+				return FString::Printf(TEXT("1|%.1f|%.1f|%.4f"), (Lc - N + P.X) * RDL28dLatM, (Mc - N + P.Y) * RDL28dLatM, Wv[P.X * Side + P.Y]);
+		return FString::Printf(TEXT("0|%d|%.4f|on %d"), Side * Side, Most, On.Num());
+	}
 	const int32 Reach = FMath::CeilToInt(30.0 / RDL28dLatM);
 	for (const FIntPoint& P : On)
 	{
@@ -311,7 +349,7 @@ FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym,
 		return FString::Printf(TEXT("1|%.1f|%.1f|%.1f|%.1f|%.4f|%.4f|%d"), (Lc - N + P.X) * RDL28dLatM, (Mc - N + P.Y) * RDL28dLatM, (Lc - N + Bo.X) * RDL28dLatM, (Mc - N + Bo.Y) * RDL28dLatM,
 			Wv[P.X * Side + P.Y], Wv[Bo.X * Side + Bo.Y], Side * Side);
 	}
-	return FString::Printf(TEXT("0|%d|%.4f"), Side * Side, Most);
+	return FString::Printf(TEXT("0|%d|%.4f|on %d"), Side * Side, Most, On.Num());
 }
 }
 
