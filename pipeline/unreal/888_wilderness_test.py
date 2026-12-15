@@ -12765,6 +12765,7 @@ G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "ba
 G28_AT = ["switch", "litter", "wet", "tilled", "fresh_m", "jungle", "canopy", "field", "stage", "crop", "water"]
 G28_LAYER = {"litter": 0, "wet_bank": 1, "wet_jungle": 1, "tilled": 2}
 G28_BOX = (0.3, 0.3, 0.7, 0.7)          # (the picture's middle straight down: about 3 m of ground round her feet)
+G28_BOX_NEAR = (0.43, 0.42, 0.57, 0.58)          # (its very middle, about 1.5 m: a point off a layer beside it)
 
 
 def g28_mesh(r_m):
@@ -12864,6 +12865,7 @@ def step_ground28():
             if p[0] == "1":
                 edges[case] = ((float(p[1]), float(p[2])), (float(p[3]), float(p[4])))
                 rc["on"] = [float(p[1]), float(p[2])]; rc["off"] = [float(p[3]), float(p[4])]
+                rc["off_ring"] = int(p[8]) if len(p) > 8 else 4
             yield
         # ---- each switch: the chunks made again at each point, the vertices read, the pictures
         shots = {}
@@ -12907,10 +12909,13 @@ def step_ground28():
             for spot in ("on", "off"):
                 a, b = shots.get((case, spot, 0)), shots.get((case, spot, 1))
                 if a and b:
-                    rc[f"{spot}_diff"] = kt.luma_diff(a, b)
-                    g0_, g1_ = kt.grain(a, G28_BOX), kt.grain(b, G28_BOX)
+                    # (a point off with two neighbours off lies beside the layer: its picture's middle only, about a metre and a half)
+                    bx = G28_BOX_NEAR if spot == "off" and rc.get("off_ring", 4) < 4 else G28_BOX
+                    rc[f"{spot}_box"] = list(bx)
+                    rc[f"{spot}_diff"] = kt.luma_diff(a, b) if bx == G28_BOX else round(abs(png_stats(a, bx)[0] - png_stats(b, bx)[0]), 2)
+                    g0_, g1_ = kt.grain(a, bx), kt.grain(b, bx)
                     rc[f"{spot}_grain"] = [round(g0_, 3), round(g1_, 3)]; rc[f"{spot}_grain_rel"] = round(abs(g1_ - g0_) / max(g0_, 0.5), 4)
-                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, G28_BOX)], [round(v, 1) for v in png_stats(b, G28_BOX)]]
+                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, bx)], [round(v, 1) for v in png_stats(b, bx)]]
             m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {})
             o0, o1 = rc.get("off_mesh_0", {}), rc.get("off_mesh_1", {})
             conds[f"{case}_carried"] = m1.get("verts", 0) > 0 and m1.get(lk, 0) >= 0.25 * m1["verts"] and m0.get(lk, 1) == 0
@@ -12918,7 +12923,11 @@ def step_ground28():
             noise["diff"] = max(noise["diff"], rc.get("off_diff", 0)); noise["grain_rel"] = max(noise["grain_rel"], rc.get("off_grain_rel", 0))
             # (15 % of the vertices within 4 m: a point off the layer is 0.05 or less with two neighbours 4 m off at 0.1 or less, so a
             # vertex 3 m off can carry a little (r6e: 1 of 13 at a bank's point off))
-            conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.15 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
+            # (a point with two neighbours off: the weight at the point itself 0.05 or less, at most half the vertices within 4 m)
+            near_ = rc.get("off_ring", 4) < 4
+            at1 = rc.get("off_at_1", {}).get({"litter_v": "litter", "wet_v": "wet", "tilled_v": "tilled"}[lk], 1.0)
+            conds[f"{case}_off_clear"] = (o1.get(lk, 1) <= (0.5 if near_ else 0.15) * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
+                                          and (at1 <= 0.05 or not near_))
             # (seen by the brightness, or by the grain: a layer keeps the world's hue and changes the texture's detail (r6c: the tilled
             # soil's luma 0.44, its grain 0.107 against the off point's 0.001))
             conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99))

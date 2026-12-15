@@ -365,25 +365,28 @@ FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym,
 		return FString::Printf(TEXT("0|%d|%.4f|on %d"), Side * Side, Most, On.Num());
 	}
 	const int32 Reach = FMath::CeilToInt(30.0 / RDL28dLatM);
-	for (const FIntPoint& P : On)
-	{
-		double BestD = 1e9; FIntPoint Bo(-1, -1);
-		for (int32 Di = -Reach; Di <= Reach; ++Di)
-			for (int32 Dj = -Reach; Dj <= Reach; ++Dj)
-			{
-				const double Dm = FMath::Sqrt((double)(Di * Di + Dj * Dj)) * RDL28dLatM;
-				if (Dm < 8.0 || Dm > 30.0 || Dm >= BestD) continue;
-				const int32 I = P.X + Di, J = P.Y + Dj;
-				if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) continue;
-				// (two of its four neighbours off too: a forest's litter is edged by roads and tracks under 8 m wide, and every point off
-				// it near the forest's start failed a ring of four (268 of 270, the probe's -Ground28Find))
-				if (Wv[I * Side + J] > 0.05f || !Ring(I, J, 0.f, 0.1f, 2) || !Fair(I, J, true)) continue;
-				BestD = Dm; Bo = FIntPoint(I, J);
-			}
-		if (Bo.X < 0) continue;
-		return FString::Printf(TEXT("1|%.1f|%.1f|%.1f|%.1f|%.4f|%.4f|%d"), (Lc - N + P.X) * RDL28dLatM, (Mc - N + P.Y) * RDL28dLatM, (Lc - N + Bo.X) * RDL28dLatM, (Mc - N + Bo.Y) * RDL28dLatM,
-			Wv[P.X * Side + P.Y], Wv[Bo.X * Side + Bo.Y], Side * Side);
-	}
+	// (a point off it with all four neighbours off first; failing that, two: a forest's litter is edged by roads and tracks under 8 m
+	// wide, and every point off it near the forest's start failed a ring of four (268 of 270, the probe's -Ground28Find). The ring is the
+	// answer's last field: a point of two lies beside the layer (r6f: 5 of its 13 vertices within 4 m carried some), and the test judges
+	// it nearer its middle)
+	for (const int32 Need : { 4, 2 })
+		for (const FIntPoint& P : On)
+		{
+			double BestD = 1e9; FIntPoint Bo(-1, -1);
+			for (int32 Di = -Reach; Di <= Reach; ++Di)
+				for (int32 Dj = -Reach; Dj <= Reach; ++Dj)
+				{
+					const double Dm = FMath::Sqrt((double)(Di * Di + Dj * Dj)) * RDL28dLatM;
+					if (Dm < 8.0 || Dm > 30.0 || Dm >= BestD) continue;
+					const int32 I = P.X + Di, J = P.Y + Dj;
+					if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) continue;
+					if (Wv[I * Side + J] > 0.05f || !Ring(I, J, 0.f, 0.1f, Need) || !Fair(I, J, true)) continue;
+					BestD = Dm; Bo = FIntPoint(I, J);
+				}
+			if (Bo.X < 0) continue;
+			return FString::Printf(TEXT("1|%.1f|%.1f|%.1f|%.1f|%.4f|%.4f|%d|%d"), (Lc - N + P.X) * RDL28dLatM, (Mc - N + P.Y) * RDL28dLatM, (Lc - N + Bo.X) * RDL28dLatM, (Mc - N + Bo.Y) * RDL28dLatM,
+				Wv[P.X * Side + P.Y], Wv[Bo.X * Side + Bo.Y], Side * Side, Need);
+		}
 	if (Why)
 	{
 		// (why the points off it were refused: the counts of the cells 0.05 or less, then each test's refusals in turn)
