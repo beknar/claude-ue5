@@ -574,7 +574,7 @@ design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `l
 feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
 `RefreshWildFarms28`. `888 farms28`.
 
-Done (`test_f28g`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
+Done (`test_f28g`, its record since replaced by `test_f28h`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
 and changed:
 
 - **A broadcast crop still showed rows** (f28a): the ground's painted furrows stood under it. The ground's `rows` node now
@@ -603,6 +603,22 @@ and changed:
 The three farmsteads laid 13 to 17 pieces each (2 yard groups each, 0 to 2 gate groups, 1 or 2 troughs, a manure heap); 2193
 edge plants stood in the band. One of the three yard pictures is half a building's wall: the stand rule takes the side walls
 as open.
+
+PR #270's review found these, fixed and measured again (`test_f28h`, every condition passed):
+
+- **A double pen's gates**: it recorded one gate at its middle, the end of its middle fence, and the real gates (each half's
+  side) stood 3 m from it unguarded; both are kept clear now.
+- **The furrows' MPC is one for every chunk**: after a flip of `rd.Farms28` in play the chunks made before it kept the other
+  layouts under it. A flip makes the chunks standing again at once (`ApplyWildFarmsSwitch28`, from the sky's tick), those
+  round her before the next frame without moving her.
+- **A field gate is a footpath's end at a sown plot**: a path cut by a blocked sample is faded too; 12 such ends were refused
+  at the first farm ("end not at a plot").
+- **A group across a chunk's edge** stood in the neighbour's plants, laid before or after it: a group is kept whole inside its
+  farm's chunk (24 refused "chunk edge" at the first farm; every farm still laid its two yard groups).
+- **The fields' draws take the world's seed**; the rows' wander read 0.0456 m with it (0.0083 off), the broadcast's coherence
+  0.06, the plants under 0.75 of their field's weight 0.072.
+- **The test**: the ground under a piece read on a 5 x 5 grid (it is laid on a 3 x 3 one), the footprint's corners checked
+  against trails, fields, roads, water and crops, the switch and the weather put back as found.
 
 ### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
 
