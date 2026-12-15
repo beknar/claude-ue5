@@ -493,6 +493,35 @@ def set_params(c, src, p, cfg):
     EAL.save_loaded_asset(c, only_if_is_dirty=False)
 
 
+FADED = {}
+
+
+def faded(src, cfg):
+    """a driven slot whose instance fades the pack's wind out nearer than wind28.json's pack_fade: an instance of ours over it with the
+    distance raised (w28b: the pines' wind faded out at 9.4 m, their bark's at 0); else the slot as it is"""
+    want = cfg.get("pack_fade") or {}
+    if not want or not isinstance(src, unreal.MaterialInstance): return src
+    key = src.get_path_name()
+    if key in FADED: return FADED[key]
+    b = src.get_base_material()
+    have = {str(n) for n in MEL.get_scalar_parameter_names(b)} if b else set()
+    low = {}
+    for pn, v in want.items():
+        if pn not in have: continue
+        cur = MEL.get_material_instance_scalar_parameter_value(src, pn)
+        if cur < float(v): low[pn] = (cur, float(v))
+    if not low: FADED[key] = src; return src
+    nm = f"MI28F_{src.get_name()}_{crc(key)}"; dst = f"{W28}/{nm}"
+    c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(nm, W28, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if c.get_editor_property("parent") != src: MEL.set_material_instance_parent(c, src)
+    for pn, (cur, v) in low.items(): MEL.set_material_instance_scalar_parameter_value(c, pn, v)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    STATS["instances"] += 1
+    REPORT.append(f"wind: {src.get_name()} faded nearer: " + ", ".join(f"{pn} {cur:g} -> {v:g}" for pn, (cur, v) in low.items()))
+    FADED[key] = c
+    return c
+
+
 def swaying_set(g):
     """every material of the wilds' plants that moves its vertices, as the entries lay them (an entry's own, else its mesh's)"""
     out = {}
@@ -559,6 +588,7 @@ def wind():
             if kinds[bp][0] == "driven": driven.update(kinds[bp][1])
         new = []
         for s, k in zip(srcs, cls):
+            if k == "driven": new.append(faded(s, cfg)); continue
             if k != "copy" or "driven" in cls: new.append(s); continue
             bn_ = base_copy(s.get_base_material(), mpc, cfg)
             c = top_instance(s, bn_, PROF_TAG[p]) if bn_ else None

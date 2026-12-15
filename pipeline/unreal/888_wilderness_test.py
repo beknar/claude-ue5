@@ -12761,10 +12761,12 @@ STEPS["trails28"] = step_trails28
 
 
 # ---- the list of 2026-12-14's PR 6 (RD/RDList28d.cpp, rd.Ground28): the ground's new layers
-G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v"]
+G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v",
+            "cob3_v", "cob2_v", "cob_field_tris"]
 G28_AT = ["switch", "litter", "wet", "tilled", "fresh_m", "jungle", "canopy", "field", "stage", "crop", "water"]
 G28_LAYER = {"litter": 0, "wet_bank": 1, "wet_jungle": 1, "tilled": 2}
 G28_BOX = (0.3, 0.3, 0.7, 0.7)          # (the picture's middle straight down: about 3 m of ground round her feet)
+G28_BOX_NEAR = (0.43, 0.42, 0.57, 0.58)          # (its very middle, about 1.5 m: a point off a layer beside it)
 
 
 def g28_mesh(r_m):
@@ -12777,25 +12779,50 @@ def g28_at(x, y):
     return {a: (float(b) if "." in b else int(b)) for a, b in zip(G28_AT, p)} if len(p) >= len(G28_AT) else {}
 
 
+G28_HID = []
+
+
 def g28_plants(show):
-    """every instanced plant and rock of the wild chunks shown or hidden (the ground's own pictures see the ground)"""
+    """every instanced plant and rock of the wild chunks hidden (the ground's own pictures see the ground), or those it hid shown again:
+    a component the game had hidden (a sprung scarecrow's) is left hidden (PR #267's review)"""
     n = 0
+    if show:
+        for c in G28_HID:
+            try:
+                c.set_visibility(True, False); n += 1
+            except Exception:
+                pass
+        G28_HID.clear()
+        return n
     for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
         for c in ch.get_components_by_class(unreal.InstancedStaticMeshComponent):
-            c.set_visibility(show, False); n += 1
+            if c.is_visible():
+                c.set_visibility(False, False); G28_HID.append(c); n += 1
     return n
+
+
+def basecolor_shot(name):
+    """a picture of the base colour buffer, under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
+    screen percentage method not TemporalUpscale) and took the editor down (r6b). rd.Upscaler sets the upscaler for the session without
+    keeping it (the Options page's choice in GameUserSettings.ini untouched), and the one found is set back. Its path or None"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    up = int(str(G["gen"].get_upscaler31()).split("|")[0])
+    if up != 0: cmd("rd.Upscaler 0"); yield from rwait(1.0)
+    cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
+    try:
+        # (the window's own shape: a 960 x 960 HighResShot under DLSS failed the same assertion (r6a))
+        fp = yield from shot_wait13(name)
+    finally:
+        cmd("ShowFlag.VisualizeBuffer 0")
+        if up != 0: cmd("rd.Upscaler %d" % up)
+    return fp
 
 
 def g28_down(name, basecolor):
     """a picture straight down over her (her body and the HUD hidden), of the base colour buffer or lit; its path or None"""
-    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(0.8)
-    if basecolor: cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
-    try:
-        fp = yield from shot_wait13(name, "960x960")
-    finally:
-        if basecolor: cmd("ShowFlag.VisualizeBuffer 0")
-    return fp
+    if basecolor: return (yield from basecolor_shot(name))
+    return (yield from shot_wait13(name))
 
 
 def step_ground28():
@@ -12806,8 +12833,9 @@ def step_ground28():
     vertices carry within 12 m (GetWildGround28Mesh), a picture straight down of the base colour buffer with the plants, her body and the HUD
     hidden (its middle's luma), and a lit picture from the point on toward the point off (for the eye). Ok:
       on the layer: with the switch 1 the vertices there carry it (25 % of them 0.05 or more), with 0 none; the base colour's middle
-                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change);
-      off the layer: the vertices carry none of it either way, the picture changes under 1.5;
+                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change; or its grain by 6 % or
+                    more, 3 times the off point's and 1 % more: a layer keeps the world's hue and changes the texture's detail);
+      off the layer: the vertices within 4 m carry none of it either way, the picture changes under 1.5;
       the field's edge: over 150 m round it, with the switch 0 a band of other crops in the field's edge triangles (the probe sees the
                     fault: one or more), with 1 none (the band where two fields of other crops share a triangle is counted apart);
       no old layer lost: the vertices with 0.3 or more of rock, snow or mud within 12 m (where a new layer gives way to it wholly) with
@@ -12816,9 +12844,15 @@ def step_ground28():
     g = G["gen"]; res = {"cases": {}}; ok = False; quiet(True)
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Ground28")
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
     hud = G["pc"].get_hud()
+    # (the base colour buffer is drawn only under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
+    # screen percentage method not TemporalUpscale) and took the editor down twice. rd.Upscaler sets it for the session without keeping
+    # it; the choice found is set back in the finally)
+    up0 = int(str(g.get_upscaler31()).split("|")[0]); res["upscaler0"] = up0
     try:
         yield from wait_ready(90)
+        if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler 0"); yield from rwait(2.0)
         g.set_town_hour(12.0); g.set_weather(1, True)
         # ---- the places: each layer's start, then its edge
         starts = {"litter": clear_spot("temperate autumn forests") or clear_spot("pine forests"), "tilled": clear_spot("farms")}
@@ -12832,11 +12866,21 @@ def step_ground28():
         for case, st in starts.items():
             rc = res["cases"].setdefault(case, {"start": [round(st[0]), round(st[1])] if st else None})
             if not st: continue
+            if case == "wet_jungle":
+                # (the jungles' moss lies everywhere in them (0.35 or more, in patches): no edge, a point well on it; its "seen" against the
+                # other cases' off points' change, the pictures' own noise)
+                p = str(g.find_wild_ground28_on(1, st[0], st[1])).split("|")
+                rc["find"] = "|".join(p)
+                if p[0] == "1":
+                    edges[case] = ((float(p[1]), float(p[2])), None); rc["on"] = [float(p[1]), float(p[2])]
+                yield
+                continue
             p = str(g.find_wild_ground28(G28_LAYER[case], st[0], st[1], 320.0)).split("|")
             rc["find"] = "|".join(p)
             if p[0] == "1":
                 edges[case] = ((float(p[1]), float(p[2])), (float(p[3]), float(p[4])))
                 rc["on"] = [float(p[1]), float(p[2])]; rc["off"] = [float(p[3]), float(p[4])]
+                rc["off_ring"] = int(p[8]) if len(p) > 8 else 4
             yield
         # ---- each switch: the chunks made again at each point, the vertices read, the pictures
         shots = {}
@@ -12847,18 +12891,21 @@ def step_ground28():
                 yield from l28_put(on)
                 rc[f"compute_ms_{sw}"] = state().get("compute_ms")
                 for spot, pt in (("on", on), ("off", off)):
+                    if pt is None: continue
                     if spot == "off": ground_put(*pt); yield from rwait(1.5)
                     rc[f"{spot}_at_{sw}"] = g28_at(*pt)
-                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0)
+                    # (off the layer: the vertices round her feet, as the picture's box sees; 12 m round a point 8 m off the field
+                    # took the field's own vertices (r6c: 27 of 116))
+                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0 if spot == "on" else 4.0)
                     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
                     try:
                         shots[(case, spot, sw)] = yield from g28_down(f"g28_{case}_{spot}_{sw}_base", True)
                         if spot == "on": yield from g28_down(f"g28_{case}_{spot}_{sw}_lit", False)
                     finally:
                         g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
-                # (the edge for the eye: from the point on toward the point off, the plants shown)
+                # (the edge for the eye: from the point on toward the point off, the plants shown (with no point off, to the east))
                 ground_put(*on); yield from rwait(1.0)
-                yaw = math.degrees(math.atan2(off[1] - on[1], off[0] - on[0]))
+                yaw = math.degrees(math.atan2(off[1] - on[1], off[0] - on[0])) if off else 0.0
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-22.0, yaw=yaw)); yield from rwait(1.2)
                 yield from shot_wait13(f"g28_{case}_edge_{sw}")
                 if case == "tilled":
@@ -12871,19 +12918,43 @@ def step_ground28():
                     finally: G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
         # ---- the measures
         kt = kit(); conds = {}
+        noise = {"diff": 0.0, "grain_rel": 0.0}
         for case, (on, off) in edges.items():
             rc = res["cases"][case]; lk = {"litter": "litter_v", "wet_bank": "wet_v", "wet_jungle": "wet_v", "tilled": "tilled_v"}[case]
             for spot in ("on", "off"):
                 a, b = shots.get((case, spot, 0)), shots.get((case, spot, 1))
                 if a and b:
-                    rc[f"{spot}_diff"] = kt.luma_diff(a, b)
-                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, G28_BOX)], [round(v, 1) for v in png_stats(b, G28_BOX)]]
+                    # (a point off with two neighbours off lies beside the layer: its picture's middle only, about a metre and a half)
+                    bx = G28_BOX_NEAR if spot == "off" and rc.get("off_ring", 4) < 4 else G28_BOX
+                    rc[f"{spot}_box"] = list(bx)
+                    rc[f"{spot}_diff"] = kt.luma_diff(a, b) if bx == G28_BOX else round(abs(png_stats(a, bx)[0] - png_stats(b, bx)[0]), 2)
+                    g0_, g1_ = kt.grain(a, bx), kt.grain(b, bx)
+                    rc[f"{spot}_grain"] = [round(g0_, 3), round(g1_, 3)]; rc[f"{spot}_grain_rel"] = round(abs(g1_ - g0_) / max(g0_, 0.5), 4)
+                    rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, bx)], [round(v, 1) for v in png_stats(b, bx)]]
             m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {})
             o0, o1 = rc.get("off_mesh_0", {}), rc.get("off_mesh_1", {})
             conds[f"{case}_carried"] = m1.get("verts", 0) > 0 and m1.get(lk, 0) >= 0.25 * m1["verts"] and m0.get(lk, 1) == 0
-            conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.05 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
-            conds[f"{case}_seen"] = rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99)
+            if off is None: continue
+            noise["diff"] = max(noise["diff"], rc.get("off_diff", 0)); noise["grain_rel"] = max(noise["grain_rel"], rc.get("off_grain_rel", 0))
+            # (15 % of the vertices within 4 m: a point off the layer is 0.05 or less with two neighbours 4 m off at 0.1 or less, so a
+            # vertex 3 m off can carry a little (r6e: 1 of 13 at a bank's point off))
+            # (a point with two neighbours off: the weight at the point itself 0.05 or less, at most half the vertices within 4 m)
+            near_ = rc.get("off_ring", 4) < 4
+            at1 = rc.get("off_at_1", {}).get({"litter_v": "litter", "wet_v": "wet", "tilled_v": "tilled"}[lk], 1.0)
+            conds[f"{case}_off_clear"] = (o1.get(lk, 1) <= (0.5 if near_ else 0.15) * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
+                                          and (at1 <= 0.05 or not near_))
+            # (seen by the brightness, or by the grain: a layer keeps the world's hue and changes the texture's detail (r6c: the tilled
+            # soil's luma 0.44, its grain 0.107 against the off point's 0.001))
+            conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99))
+                                     or (rc.get("on_grain_rel", 0) >= 0.06 and rc.get("on_grain_rel", 0) >= 3.0 * rc.get("off_grain_rel", 99) + 0.01))
             conds[f"{case}_off_same"] = rc.get("off_diff", 99) < 1.5
+            conds[f"{case}_old_kept"] = all(m1.get(k, 0) >= m0.get(k, 0) for k in ("rock_v", "snow_v", "mud_v")) if m0 and m1 else False
+        for case, (on, off) in edges.items():
+            if off is not None: continue
+            # (a case with no point off: its change against the most the other cases' points off changed)
+            rc = res["cases"][case]; m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {}); rc["noise"] = noise
+            conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * max(noise["diff"], 0.3))
+                                     or (rc.get("on_grain_rel", 0) >= 0.06 and rc.get("on_grain_rel", 0) >= 3.0 * noise["grain_rel"] + 0.01))
             conds[f"{case}_old_kept"] = all(m1.get(k, 0) >= m0.get(k, 0) for k in ("rock_v", "snow_v", "mud_v")) if m0 and m1 else False
         for case in G28_LAYER:
             conds[f"{case}_found"] = case in edges
@@ -12891,6 +12962,9 @@ def step_ground28():
         f0, f1 = tc.get("field_mesh_0", {}), tc.get("field_mesh_1", {})
         conds["band_seen_0"] = f0.get("band", 0) >= 1
         conds["band_gone_1"] = bool(f1) and f1.get("band", 1) == 0 and f1.get("edge_tris", 0) > 0
+        # (PR #267's review: with the switch the cobbles are in the sand's channel, none in UV3's V, and no field triangle meets a cobble
+        # vertex's negative weight; with 0 they are where they were)
+        conds["cobbles_moved_1"] = bool(f1) and f1.get("cob3_v", 1) == 0 and f1.get("cob_field_tris", 1) == 0 and (f0 or {}).get("cob2_v", 1) == 0
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
     except Exception as e_:
@@ -12900,8 +12974,10 @@ def step_ground28():
         q27_cvar("rd.Ground28", sw0)
         try:
             unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
+            if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler %d" % up0)
             g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
-            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.BufferVisualizationTarget FinalImage")
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception: pass
         quiet(False)
@@ -13010,6 +13086,24 @@ def d28_changed(on_p, off_p, box):
     return round(ci / max(ni, 1), 4), round(co / max(no, 1), 4), ni
 
 
+def d28_blocks(on_p, off_p, box, blk=16, thr=8.0):
+    """the share of the box's 16-pixel blocks whose mean luma changed by more than 8 between the two pictures: the ground's fine texture
+    moves by a pixel between two pictures of the same view (d28e: 20 to 40 % of the pixels of a decal pictured twice changed by more
+    than 6), its blocks' means do not"""
+    x0, y0, x1, y1 = box
+    a = kit().pixels(on_p, box); b = kit().pixels(off_p, box)
+    h = min(len(a), len(b)); w = min(len(a[0]), len(b[0])) if h else 0
+    n = ch = 0
+    for by in range(0, h - blk + 1, blk):
+        for bx in range(0, w - blk + 1, blk):
+            sa = sb = 0.0
+            for j in range(by, by + blk):
+                ra, rb = a[j], b[j]
+                for i in range(bx, bx + blk): sa += ra[i]; sb += rb[i]
+            n += 1; ch += abs(sa - sb) / (blk * blk) > thr
+    return round(ch / max(n, 1), 4), n
+
+
 def d28_gpu(sec=4.0):
     """the GPU's frame (RHIGetGPUFrameCycles, as the square map reads it) over sec of real time: its median (ms)"""
     vals = []; t0 = time.time()
@@ -13033,7 +13127,8 @@ def d28_log_failures(names):
         start = 0
         for i, ln in enumerate(lines):
             if f"RDDECALS28 final compile of {n} " in ln: start = i
-        out[n] = [ln.strip()[:200] for ln in lines[start:] if "Failed to compile" in ln and n in ln][:3]
+        # (the marker line itself names the material and says "Failed to compile": not a failure (r7a))
+        out[n] = [ln.strip()[:200] for ln in lines[start:] if "Failed to compile" in ln and n in ln and "RDDECALS28" not in ln][:3]
     return out
 
 
@@ -13063,6 +13158,7 @@ def step_decals28():
         res["kinds_list"] = kinds
         mats = sorted({k["mat"].rsplit("/", 1)[-1].split(".")[0] for k in kinds if k["mat"] != "-"})
         res["log_failures"] = d28_log_failures(mats)
+        res["mat_errors"] = [str(s_) for s_ in g.get_wild_decals28_mat_errors()]
         ring = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r in (1200.0, 2500.0, 4000.0) for a in range(0, 360, 45)]
         bpts = {}
         first_area = None
@@ -13091,7 +13187,10 @@ def step_decals28():
             rk["laid_n"] = len(near); rk["laid_other_kinds"] = sum(1 for l in d28_lines(80.0) if l["kind"] != k["name"])
             rk["decal"] = mine
             rk["off_m"] = round(math.hypot(mine["x"] / 100.0 - sx, mine["y"] / 100.0 - sy), 2) if mine else None
-            if not mine or rk["off_m"] > 1.5: continue
+            # (a gate's decals are spread round it and the one the finder names can stand on a yard building's floor (refused by its
+            # middle): the nearest laid within the spread, 5 m (d28e: 3.5 m))
+            rk["near_m"] = 5.0 if k["at"] == "gate" else 1.5
+            if not mine or rk["off_m"] > rk["near_m"]: continue
             G["pawn"].set_actor_hidden_in_game(True)
             try:
                 yield from rwait(1.5)
@@ -13104,7 +13203,42 @@ def step_decals28():
             finally:
                 G["pawn"].set_actor_hidden_in_game(False)
             if box and p_on and p_off:
-                rk["inside"], rk["band"], rk["inside_px"] = d28_changed(p_on, p_off, box)
+                # (the lit pictures from 9 m, for the eye: the decal a strip near the top of the picture, and the grass in the wind and the
+                # upscaler changing the band round it as much as the decal (d28b: inside 0.41 to 0.61, the band 0.22 to 0.57))
+                rk["lit_inside"], rk["lit_band"], rk["lit_inside_px"] = d28_changed(p_on, p_off, box)
+            # ---- judged on the base colour straight down from over the decal (888's ground28 pictures): she on its middle, her body, the
+            # HUD and the wilds' plants hidden, under TSR; the decal against itself again (its noise), then off
+            yield from l28_put((mine["x"] / 100.0, mine["y"] / 100.0)); yield from d28_settle()
+            mine2 = [l for l in d28_lines(30.0) if l["key"] == mine["key"]]
+            rk["kept_on_put"] = bool(mine2)
+            if mine2:
+                mine = mine2[0]
+                hud = G["pc"].get_hud(); G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
+                try:
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(1.0)
+                    bbox = d28_box(mine); rk["bc_box"] = bbox
+                    b_on = yield from g28_down(f"decals28_{k['name']}_bc_on", True)
+                    b_on2 = yield from g28_down(f"decals28_{k['name']}_bc_on2", True)
+                    q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                    b_off = yield from g28_down(f"decals28_{k['name']}_bc_off", True)
+                    q27_cvar("rd.WildDecals28", 1); yield from rwait(1.0)
+                finally:
+                    g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+                # (with rd.Trails28 0 no trail is drawn and none takes a decal (PR #268's review))
+                if k["at"] == "trail":
+                    q27_cvar("rd.Trails28", 0)
+                    try:
+                        yield from d28_settle()
+                        rk["laid_trails_off"] = sum(1 for l in d28_lines(60.0) if l["kind"] == k["name"])
+                    finally:
+                        q27_cvar("rd.Trails28", 1)
+                    yield from d28_settle()
+                    rk["laid_trails_on_again"] = sum(1 for l in d28_lines(60.0) if l["kind"] == k["name"])
+                if bbox and b_on and b_on2 and b_off:
+                    rk["px_inside"], rk["px_band"], rk["inside_px"] = d28_changed(b_on, b_off, bbox)
+                    rk["px_noise"] = d28_changed(b_on, b_on2, bbox)[0]
+                    rk["inside"], rk["blocks"] = d28_blocks(b_on, b_off, bbox)
+                    rk["noise"] = d28_blocks(b_on, b_on2, bbox)[0]
             if first_area is None and k["at"] not in ("road", "road_edge", "gate", "trail"): first_area = (st[0], st[1], k["name"])
         q27_cvar("rd.WildDecals28Only", "all")
         # ---- every kind at the first area kind's place: the cap, the same marks after 200 m, the receivers, the GPU's frame
@@ -13119,6 +13253,11 @@ def step_decals28():
             res["place"]["normal_z_min"] = round(min([l["n"][2] for l in A] or [0.0]), 3)
             res["place"]["by_kind"] = {n_: sum(1 for l in A if l["kind"] == n_) for n_ in sorted({l["kind"] for l in A})}
             res["receivers"] = str(g.get_wild_decals28_receivers(60.0)).split("|")
+            # (every primitive in the world whose bounds meet a laid decal's box and takes decals: the thing itself, not the set the sweep
+            # visits (PR #268's review: the signposts and the generator's posts were never swept))
+            yield from rwait(1.5)
+            tk = [str(s_) for s_ in g.get_wild_decals28_takers()]
+            res["takers"] = {"n": len(tk), "first": tk[:12]}
             away = (pt[0] + 200.0, pt[1])
             yield from l28_put(away)
             yield from d28_settle()
@@ -13135,34 +13274,52 @@ def step_decals28():
                               "moved_cm": round(max([math.hypot(first[k_]["x"] - back[k_]["x"], first[k_]["y"] - back[k_]["y"]) for k_ in common] or [0.0]), 2),
                               "dz_cm": round(max([abs(first[k_]["z"] - back[k_]["z"]) for k_ in common] or [0.0]), 2),
                               "computed_again": res["back_info"].get("cells_done", 0) > res["away_info"].get("cells_done", 0)}
-            # (the cap: eight times the candidates)
-            q27_cvar("rd.WildDecals28Density", 8)
-            res["cap_info"] = yield from d28_settle(40.0)
-            q27_cvar("rd.WildDecals28Density", 1)
+            # (the cap: eight times the candidates against a cap of 24 (at 160 eight times wanted 51 there, d28b: never reached))
+            cap0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildDecals28Max")
+            q27_cvar("rd.WildDecals28Max", 24); q27_cvar("rd.WildDecals28Density", 8)
+            try:
+                res["cap_info"] = yield from d28_settle(40.0)
+            finally:
+                q27_cvar("rd.WildDecals28Density", 1); q27_cvar("rd.WildDecals28Max", cap0)
             yield from d28_settle()
             # (the GPU's frame: with, without, with; the place and the view held)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
-            g1 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
-            g0 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 1); yield from d28_settle()
-            g2 = yield from d28_gpu()
-            res["gpu_ms"] = {"on": g1, "off": g0, "on_again": g2, "laid": d28_info().get("laid"), "cost": round((g1 + g2) / 2.0 - g0, 3)}
+            # (near the cap: at the place's density 6 were laid (d28f), so the candidates times 30 (PR #268's review))
+            q27_cvar("rd.WildDecals28Density", 30)
+            try:
+                yield from d28_settle(40.0)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
+                laid_g = d28_info().get("laid")
+                g1 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                g0 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 1); yield from d28_settle()
+                g2 = yield from d28_gpu()
+            finally:
+                q27_cvar("rd.WildDecals28Density", 1)
+            yield from d28_settle()
+            res["gpu_ms"] = {"on": g1, "off": g0, "on_again": g2, "laid": laid_g, "cost": round((g1 + g2) / 2.0 - g0, 3)}
         # ---- judged
         conds = {"kinds_on_generator": len(kinds) >= 8,
                  "every_kind_a_decal_material": all(k["mat"] != "-" and k["decal"] for k in kinds),
-                 "no_compile_failure": isinstance(res["log_failures"], dict) and "log" not in res["log_failures"] and not any(res["log_failures"].values())}
+                 "no_compile_failure": isinstance(res["log_failures"], dict) and "log" not in res["log_failures"] and not any(res["log_failures"].values()),
+                 # (the renderer's own errors for each kind's material, its base's included: the log may not hold its compile)
+                 "materials_compiled": bool(res.get("mat_errors")) and all(e_.split("|")[2] == "0" and e_.split("|")[3] == "1" for e_ in res["mat_errors"])}
         for k in kinds:
             rk = res["kinds"].get(k["name"], {}); n = k["name"]
             if not rk.get("found") and k["at"] == "trail":
                 rk["judged"] = "NOT JUDGED: no trail found (PR 5 lays them)"; continue
             conds[f"{n}_found"] = bool(rk.get("found"))
-            conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= 1.5
+            conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= rk.get("near_m", 1.5)
             conds[f"{n}_only_its_kind"] = rk.get("laid_other_kinds", 1) == 0
             conds[f"{n}_off_none"] = rk.get("laid_when_off", 1) == 0
-            conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 2.5 * rk.get("band", 1) + 0.005
+            if k["at"] == "trail" and rk.get("kept_on_put"):
+                conds[f"{n}_none_trails_off"] = rk.get("laid_trails_off", 1) == 0 and rk.get("laid_trails_on_again", 0) > 0
+            # (the base colour inside the decal's box changed against the decal pictured twice: 4 % of its 16-pixel blocks or more, three
+            # times its noise and 1 % more)
+            conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 3.0 * rk.get("noise", 1) + 0.01
         conds["area_place"] = first_area is not None
         if first_area:
             ci = res.get("cap_info", {}); rv = res.get("revisit", {}); rc = res.get("receivers", [])
-            conds["cap_held"] = ci.get("wanted", 0) > ci.get("cap", 0) and ci.get("laid") == ci.get("cap") and ci.get("pool", 999) <= ci.get("cap", 0)
+            # (the pool never shrinks: the laid count against the cap, not the pool's size (PR #268's review))
+            conds["cap_held"] = ci.get("wanted", 0) > ci.get("cap", 0) and ci.get("laid") == ci.get("cap")
             conds["laid_before"] = rv.get("first", 0) >= 5
             # (each faded by its size on the screen, its box no deeper than 2.5 m, turned to ground under 45 degrees)
             pl = res.get("place", {})
@@ -13171,10 +13328,10 @@ def step_decals28():
             conds["gone_away"] = res.get("away_still_laid", 1) == 0
             conds["same_marks_back"] = rv.get("first", 0) > 0 and rv.get("first_not_back", 1) == 0 and rv.get("back_not_first", 1) == 0 and rv.get("moved_cm", 99) <= 1.0 and rv.get("dz_cm", 99) <= 2.0
             conds["cells_worked_out_again"] = bool(rv.get("computed_again"))
-            conds["only_ground_takes"] = len(rc) >= 4 and int(rc[0]) > 0 and int(rc[1]) == 0 and int(rc[3]) == 0
+            conds["only_ground_takes"] = len(rc) >= 4 and int(rc[0]) > 0 and int(rc[1]) == 0 and int(rc[3]) == 0 and res.get("takers", {}).get("n", 1) == 0
             gm = res.get("gpu_ms", {})
             conds["gpu_measured"] = gm.get("on", 0) > 0 and gm.get("off", 0) > 0 and gm.get("on_again", 0) > 0
-            conds["gpu_cost_under_2ms"] = gm.get("cost", 99) < 2.0
+            conds["gpu_cost_under_2ms"] = gm.get("cost", 99) < 2.0 and (gm.get("laid") or 0) >= 40
         res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
@@ -13285,6 +13442,26 @@ def w28_pair(name, gap=0.5, res="960x540"):
     return None
 
 
+def w28_still(on, st):
+    """the pairs' pictures without anything that moves but the plants (w28a: per pixel 20 to 29 % of the plants' cells changed with the
+    sway off as on: TSR's jitter, the clouds' light, the rain): the base colour buffer under TSR (rd.Upscaler 0 for the session; DLSS
+    fails on VisualizeBuffer, r6b), anti-aliasing off (no jitter: a still thing draws the same pixels, G25a's rule). st keeps what was
+    set, to put back"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    if on:
+        st["up"] = int(str(G["gen"].get_upscaler31()).split("|")[0])
+        st["aa"] = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+        if st["up"] != 0: cmd("rd.Upscaler 0")
+        cmd("r.AntiAliasingMethod 0"); cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1")
+        yield from rwait(1.0)
+    else:
+        cmd("ShowFlag.VisualizeBuffer 0"); cmd("r.BufferVisualizationTarget FinalImage")
+        if "aa" in st: cmd("r.AntiAliasingMethod %d" % st.pop("aa"))
+        up = st.pop("up", 0)
+        if up: cmd("rd.Upscaler %d" % up)
+        yield from rwait(0.5)
+
+
 def w28_moving(pa, pb, trees, grass, thr=6.0):
     """the share of pixels whose luma changed by more than thr between two pictures, in the trees' cells, the grasses' and the rest"""
     nx, ny = W28_GRID
@@ -13316,6 +13493,7 @@ def step_wind28():
     g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); w = G["w"]
     hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
     rn = _shared("rd_nanite")
+    still = {}
     try:
         yield from wait_ready(90)
         res["level"] = {"mats": len(g.get_editor_property("wild_wind_mats28")), "packs": [x.get_name() for x in g.get_editor_property("wild_wind_pack_mpcs28")],
@@ -13362,17 +13540,23 @@ def step_wind28():
                     r = {"info": w28_info(), "lines": None, "pairs": []}
                     ls = w28_lines(60.0)
                     r["lines"] = {"n": len(ls), "on": sum(1 for l_ in ls if l_["on"]), "dist_cm": sorted({l_["dist_cm"] for l_ in ls}), "shadow": sorted({l_["shadow"] for l_ in ls})}
-                    for k in range(3):
-                        fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
-                        if not fs: r["pairs"].append(None); continue
-                        r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
-                        yield from rwait(0.6)
-                    good = [p_ for p_ in r["pairs"] if p_ and (p_.get("other") or 0.0) <= 0.30]
-                    r["flashes"] = sum(1 for p_ in r["pairs"] if p_) - len(good)
-                    if not good: good = [p_ for p_ in r["pairs"] if p_]          # (every pair past the limit: the rain's own share; all of them)
+                    yield from w28_still(True, still)
+                    try:
+                        # (eight pairs, their mean: three caught the sway at a few phases and the storm read less than the light wind in
+                        # both places (w28c))
+                        for k in range(8):
+                            fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
+                            if not fs: r["pairs"].append(None); continue
+                            r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
+                            yield from rwait(0.6)
+                    finally:
+                        yield from w28_still(False, still)
+                    # (the base colour has no lightning: no pair is left out (w28c: the pines' own sway past the mask moved the rest over
+                    # the old 30 % and two of three storm pairs were dropped as flashes))
+                    good = [p_ for p_ in r["pairs"] if p_]
                     for part in ("tree", "grass", "other"):
-                        v_ = sorted(p_[part] for p_ in good if p_.get(part) is not None)
-                        r[part] = v_[len(v_) // 2] if v_ else None
+                        v_ = [p_[part] for p_ in good if p_.get(part) is not None]
+                        r[part] = round(sum(v_) / len(v_), 4) if v_ else None
                     pl[f"{wname}_{sw}"] = r
                 if wname == "storm":
                     # (the frame rate here, settled: on, off, on again; then on with the shadows redrawn every frame)
@@ -13424,6 +13608,11 @@ def step_wind28():
         try:
             w28_cvar("rd.WildWind28", 1); w28_cvar("rd.WildWindShadow28", 1); w28_cvar("rd.Weather", "auto")
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["gen"].set_town_hour(hour0)
+            # (the pictures' settings, if a pair stopped half way: no yield here)
+            cmd_ = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+            cmd_("ShowFlag.VisualizeBuffer 0"); cmd_("r.BufferVisualizationTarget FinalImage")
+            if "aa" in still: cmd_("r.AntiAliasingMethod %d" % still.pop("aa"))
+            if still.get("up"): cmd_("rd.Upscaler %d" % still.pop("up"))
         except Exception: pass
         quiet(False)
     res.setdefault("failed", [])
