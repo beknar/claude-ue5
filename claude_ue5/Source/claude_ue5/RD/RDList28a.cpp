@@ -151,6 +151,8 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 				E.bOpen = E.OpenIn < 1.f || E.OpenOut < 1.f;
 				E.bDebris = Fo.bDebris; E.DebrisYaw = Fo.DebrisYawDeg; E.DebrisJitter = FMath::Clamp(Fo.DebrisJitterDeg, 0.f, 180.f); E.DebrisSink = Fo.DebrisSink;
 				E.DebrisReach = FMath::Clamp(Fo.DebrisReach, 0.f, 2000.f);
+				if (E.bDebris)
+					T->MaxDebrisKeepM = FMath::Max(T->MaxDebrisKeepM, 2.2f + E.DebrisReach / 100.f * F.ScaleMax * (E.L.bUseScale ? FMath::Max(1.f, E.L.ScaleMulMax) : 1.f));
 			}
 			if (!E.L.LeastGroup.IsEmpty()) E.Group = HashCombine(FCrc::StrCrc32(*E.L.LeastGroup.ToLower()), 0x28A91u);          // (PR 12)
 			E.bAny = RDL28Any(E.L);
@@ -480,13 +482,13 @@ static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>
 // whether C is within B (by place), the share of each in its height and slope bands (against the world's own Height and a slope from it
 // 2 m each way), its scale's spread and colour's spread, and the three runs' times; a digest of A for comparing builds.
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28,
-	uint32 Gates28, const TArray<FRDWildGroup28>* Groups28)
+	uint32 Gates28, const TArray<FRDWildGroup28>* Groups28, bool bForests28)
 {
 	TArray<FRDWildBiome> Bare = Biomes;
 	for (FRDWildBiome& B : Bare) for (FRDWildFoliage& F : B.Foliage) F.Layer28 = FRDWildLayer28();
 	// (PR 10: C with the switches asked (-Layers28Gates=, 0 none) and their groups, so its order| digest covers them too)
-	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> TB = RDWildLayers28Build(Bare, 1), TC = RDWildLayers28Build(Biomes, 2, Gates28, Groups28);
-	Out += FString::Printf(TEXT("layers28|rules %d|switches %u|groups %d\n"), TC->Rules, Gates28, TC->Groups.Num());
+	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> TB = RDWildLayers28Build(Bare, 1), TC = RDWildLayers28Build(Biomes, 2, Gates28, Groups28, bForests28);          // (PR 11's review: -Layers28Forests, the forests' table)
+	Out += FString::Printf(TEXT("layers28|rules %d|switches %u|groups %d|forests %d\n"), TC->Rules, Gates28, TC->Groups.Num(), TC->Forest);
 	for (const FString& Bn : Want)
 	{
 		const int32 Bi = Biomes.IndexOfByPredicate([&](const FRDWildBiome& B) { return B.Name.Equals(Bn, ESearchCase::IgnoreCase); });

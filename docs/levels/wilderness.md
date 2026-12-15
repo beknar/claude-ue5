@@ -1332,7 +1332,20 @@ Its eleventh PR dresses the five forests, the pine forests, the boreal pine fore
   - the frame rate;
   - pictures at eye level and from 30 m.
 
-  In the first forest, the switch at 1 with every forest rule cleared must lay what the switch at 0 laid. A capsule of her size is swept 12 m along a forest path, 15 m beside it as a control, and across a noise clearing; the clearing's trees and grass are counted where it is open. Not yet built or run.
+  In the first forest, the switch at 1 with every forest rule cleared must lay what the switch at 0 laid. A capsule of her size is swept 12 m along a forest path, through the five trunks nearest it as a control, and across a noise clearing; the clearing's trees and grass are counted where it is open.
+- **Measured** (`test_fo28c.json`; the switch at 1 against 0):
+
+  | | Pine forests | Temperate autumn forests |
+  |---|---|---|
+  | Trees in hollows against rises (per ground) | 2.69 (1.10) | 2.16 (0.70) |
+  | Trees on steep against gentle ground | 0.43 (1.05) | no steep ground |
+  | Undergrowth near the trees against far, within 80 m | 3.13 (0.92) | 2.64 (1.07) |
+  | Debris within 40 m | 23, bottoms 1 to 32 cm in | 34, bottoms 1 to 6 cm in |
+  | Path and clearing swept | clear; the control met 5 of 5 trunks | clear; 2 of 2 |
+  | Clearing | 103 m, no tree, 181 patches of grass | 37 m, no tree, 169 |
+  | Frames a second | 50.0 (51.4) | 44.7 (43.9) |
+
+  With every forest rule cleared and the switch at 1, the same 280 instances as at 0.
 
 ## The list of 2026-12-14: the farms (PR 9)
 
