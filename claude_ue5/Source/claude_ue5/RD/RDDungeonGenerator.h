@@ -5850,6 +5850,9 @@ public:
 	void StampWildFarms28(struct FRDWChunkData& D);
 	/** MPC_RD_Farms28's Broad0..3 (the ground's furrows left out under a broadcast crop) from the crops' layouts and rd.Farms28, when either changed */
 	void ApplyWildFarmsMpc28();
+	/** (PR #270's review) a flip of rd.Farms28 seen (called with the sky): the chunks standing made again; -1 none seen yet */
+	void ApplyWildFarmsSwitch28();
+	int32 WildFarmsSeen28 = -1;
 	int32 WildFarmsMpcKey28 = -1;
 	/** the farms' tables made again from the properties above (a test that changed them; 977 writes them in the level); the crops' layouts */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildFarms28();
