@@ -13857,16 +13857,17 @@ def step_farms28():
                     kk = (round(x, 2), round(y, 2))
                     if kk not in cache: cache[kk] = f28_crop(x, y)
                     return cache[kk]
-                # ---- the crops (about 1500 plants read through GetWildFarmCrop28: whole 10 m squares, in an order by a hash of the square,
-                # so each row keeps its neighbours (every n-th plant left too few within 2.5 m to read a wander); the same squares at 0 and 1)
+                # ---- the crops (about 3000 plants read through GetWildFarmCrop28: whole 30 m squares, in an order by a hash of the square,
+                # so each row keeps its neighbours (every n-th plant left too few within 2.5 m to read a wander) and is three times the
+                # wander's 9 m scale long (in 10 m squares each row's own mean took the wander in: 1.3 cm read); the same squares at 0 and 1)
                 crops = {kk: v for kk, v in lines.items() if kk[0] in crop_m}
                 sqs = {}
-                for kk, v in crops.items(): sqs.setdefault((int(math.floor(v["x"] / 1000.0)), int(math.floor(v["y"] / 1000.0))), []).append(kk)
+                for kk, v in crops.items(): sqs.setdefault((int(math.floor(v["x"] / 3000.0)), int(math.floor(v["y"] / 3000.0))), []).append(kk)
                 sub = {}
                 for sq in sorted(sqs, key=lambda s_: zlib.crc32(f"{s_[0]},{s_[1]}".encode())):
-                    if len(sub) >= 1500: break
+                    if len(sub) >= 3000: break
                     for kk in sqs[sq]: sub[kk] = crops[kk]
-                fields = f28_rows(sub, crop_m, info_of, 10.0)
+                fields = f28_rows(sub, crop_m, info_of, 30.0)
                 st = {}
                 for ck, fd in fields.items():
                     if len(fd["pts"]) < 25: continue
