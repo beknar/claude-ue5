@@ -13851,7 +13851,7 @@ def step_forest28():
     its boxes' bottoms against the drawn ground under them (GetWildForest28Debris); the frame rate there (frames3w); pictures at eye level
     and from 30 m above. In the first forest, rd.Forests28 1 with every entry's forest rule cleared in play: its instances must be those of
     rd.Forests28 0 (the switch is the whole feature). Then a forest path found (FindWildTrail28 kind 2) and a capsule of her size swept
-    12 m along it either way, the debris on any trail's bed counted, and a control sweep 15 m beside it through the forest; and a clearing of
+    12 m along it either way, the debris on any trail's bed counted, and a control sweep through the five trunks nearest the path; and a clearing of
     the noise found (FindWildForest28Clearing): its trees and grass counted where it is open and a capsule swept across it.
     Ok: the forests' table has its rules and appended entries; in each forest the undergrowth within 3 m of a tree 1.5 times as dense as
     past 6 m at 1, and that ratio 1.25 times the one at 0; the appended debris 8 or more within 40 m at 1 and none at 0 (nor the
@@ -13924,7 +13924,7 @@ def step_forest28():
                     fo28_forest_put(g, saved)
                 first = False
             q27_cvar("rd.Forests28", 1)
-            # (a forest path: swept along, the debris on any trail's bed, a control 15 m beside it)
+            # (a forest path: swept along, the debris on any trail's bed, a control through the nearest trunks)
             f = str(g.find_wild_trail28(bn, pt[0], pt[1], 40.0, 2)).split("|")
             r["path_find"] = "|".join(f)
             if f[0] == "ok":
