@@ -335,6 +335,28 @@ changed four things:
 by the ring alone. It also found that `rd.GoToBiome jungles` lands where the jungles' share is 0: their share is at most 0.76, 3.7 km
 on (`TODO.md`).
 
+The review (PR #267) found three faults, and all three are fixed:
+- **A field beside a major road read the wrong crop.** A cobble vertex's `-Cobble` in UV3's V lowered the field weight that the
+  material divides by, so the crop and the rows' way came out too large. With the switch on, the cobbles are now `UV2.u` below 0 (the
+  sand 0 where they lie), and UV3's V is the field's weight alone. The test now reads the weight the way the GPU interpolates it, and
+  counts each cobble channel.
+- **A new layer was subtracted from an old one below 0.3.** A taiga bank's snow of 0.25 fell to 0.18, and a wet farm's mud to nothing.
+  A vertex now carries the stronger of the two.
+- **The test did not put things back as it found them.** It now restores the weather and shows again only the plants it hid.
+
+`test_g28h.json`, the review's fixes, run on PR 7's branch with this one merged in, passes every check:
+- the litter changed by 6.6 and its grain by 21 %;
+- the bank changed by 4.9 and 73 %;
+- the jungle changed by 10.1 and 81 %;
+- the tilled grain changed by 10.5 %;
+- off the layer, no change exceeded 0.5;
+- the band went from 2269 to 0;
+- no cobble vertex was left in the field's channel.
+
+Not changed:
+- the wet layer under fresh water's edge, a wet bed;
+- the landforms' rims, which take no new layer, in a litter-tinted forest.
+
 ### PR 7: decals in the wilds (C++ `RDList28e.cpp`; `977 decals`)
 
 Its test is `888 decals28 -Light`.
