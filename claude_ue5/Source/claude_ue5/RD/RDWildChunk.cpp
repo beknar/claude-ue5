@@ -66,6 +66,16 @@ FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, cons
 	// field rows, their way (0-1 of half a turn) and their crop (/ 8); UV3's V their weight)
 	// (the crop / 16: thirteen crops since the list of 2026-11-08b (887's ground material reads floor(v x 16)))
 	G.UV0 = FVector2D(Q.FieldAng / PI, Q.FieldCrop >= 0 ? (Q.FieldCrop + 0.5) / double(FRDWildWorld::MaxCrops) : 0.0);
+	// (the list of 2026-12-14's PR 6: the rows' way and crop times the field's weight (UV3's V), the crop negative to say so, the material
+	// dividing both by the weight it reads: within a triangle the way and crop it reads are its field vertices' own (a vertex off every
+	// field gives none), where interpolating the plain values toward a vertex off the field read the crops between them (a band of other
+	// crops along every field's edge) and turned the rows. A copy of a neighbour's (r6c) left 210 triangles of 2269: a vertex between two
+	// fields touches both)
+	if (Layers28)
+	{
+		const float Fw = Q.Cobble > 0.01f ? 0.f : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f);
+		G.UV0 = Fw > 0.f ? FVector2D(G.UV0.X * Fw, -G.UV0.Y * Fw) : FVector2D(0.0, 0.0);
+	}
 	G.UV1 = FVector2D(Rk - Lt, Sn - Wt);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
 	// (the list of 2026-11-04: "the road outside brokenspire is visible on the map, but it is indistinguishable and not
 	// visible in the wilderness": it was 80 % of the mud layer, 3 m wide, on a 2 m grid. It has a layer of its own now: a
@@ -93,8 +103,6 @@ void RDWildDrawGround16(FRDWChunkData& D, int32 Nv)
 		V.Add(At); N.Add(D.N[K]); U0.Add(D.UV0[K]); U1.Add(D.UV1[K]); U2.Add(D.UV2[K]); U3.Add(D.UV3[K]); C.Add(D.C[K]); Tg.Add(D.Tan[K]);
 	};
 	for (int32 A = 0; A < M; ++A) for (int32 B = 0; B < M; ++B) { const int32 K = Ix[A] * Nv + Ix[B]; Copy(K, D.V[K]); }
-	// (the list of 2026-12-14's PR 6: the field rows' crop carried to the vertices just outside a field, before the skirts copy them)
-	if (D.Ground28 != 0) RDWildGround28Dilate(U0, U3, M);
 	T.Reserve((M - 1) * (M - 1) * 6 + Sk * 6);
 	for (int32 A = 0; A + 1 < M; ++A)
 		for (int32 B = 0; B + 1 < M; ++B)

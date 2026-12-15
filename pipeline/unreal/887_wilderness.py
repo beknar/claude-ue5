@@ -172,9 +172,12 @@ def materials():
     cases = "".join(f"{'else ' if i else ''}if (k == {i}) {{ rowm = {float(c.get('row', 1.0)):.3f}; cover = {float(c.get('cover', 0.5)):.3f}; soil = float3({lin(c['soil'])}); leaf = float3({lin(c['leaf'])}); }}\n"
                     for i, c in enumerate(farms.get("crops", [])))
     rows = b.n(unreal.MaterialExpressionCustom, -100)
-    rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float4(1, 1, 1, 1);\nint k = (int)floor(F.y * 16.0);\n"
+    # (the list of 2026-12-14's PR 6: with rd.Ground28 the chunk writes the way and crop times the field's weight, the crop negative:
+    # divided by the weight read here, a triangle at a field's edge reads its field vertices' own way and crop, no band of others)
+    rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float4(1, 1, 1, 1);\n"
+                             "float2 Fd = F.y < 0.0 ? float2(F.x, -F.y) / max(Wt, 1e-4) : F;\nint k = (int)floor(Fd.y * 16.0);\n"
                              "float rowm = 1.0; float cover = 0.5; float3 soil = float3(0.1, 0.07, 0.04); float3 leaf = float3(0.07, 0.13, 0.03);\n" + cases +
-                             "float ang = F.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
+                             "float ang = Fd.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
                              "float fw = max(fwidth(ph), 1e-5);\nfloat d = abs(frac(ph) - 0.5) * 2.0;\nfloat s = max(0.12, fw * 1.5);\n"
                              "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
                              "float3 avg = lerp(soil, leaf, cover);\nfloat3 rc = lerp(soil, leaf, band);\n"

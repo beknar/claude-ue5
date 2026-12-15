@@ -5815,6 +5815,9 @@ public:
 	 *  more, its four 4 m neighbours 0.5) and one off it (0.05 or less, its neighbours 0.1) 8 to 30 m from it:
 	 *  "1|<on x>|<on y>|<off x>|<off y>|<on>|<off>|<points>" (m), or "0|<points>|<most>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildGround28(int32 Layer, float Xm, float Ym, float RadiusM) const;
+	/** (PR 6's test) the nearest fair point well on a layer (0.6 or more, its four 4 m neighbours 0.5 or more) within 1.5 km: "1|x|y|weight"
+	 *  or "0|...". The jungles' moss lies everywhere in them (0.35 or more), so it has no edge to find */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildGround28On(int32 Layer, float Xm, float Ym) const;
 	/** tests: the drawn ground of the wild chunks within MaxM of her read from their meshes: "<chunks>|<vertices>|<litter v>|<wet v>|
 	 *  <tilled v>|<field edge triangles>|<band triangles>|<between triangles>|<most litter>|<most wet>|<most tilled>|<rock v>|<snow v>|<mud v>"
 	 *  (a new layer's vertex: 0.05 or more of it; an old layer's (rock, snow, mud): 0.3 or more, where a new one gives way wholly; a band triangle: a point inside it, where the rows are drawn (its field weight over 0.001),
