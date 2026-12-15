@@ -446,6 +446,48 @@ Its test is `888 jungle28 -Light`.
 - **The test:** its layers' counts per hectare; density near water against slopes; the effects live near her; the
   frame rate against the forests; pictures by day and night.
 
+Written (branch `l28-jungle`, on `l28-base9`): `977 jungle` from `SourceArt/wilderness/jungle28.json`, every asset it
+names checked first. It appends 56 entries to the jungles' foliage (`FRDWildFoliage::Jungle28` 1, their layer in
+`JungleLayer28`), built as `887 data` builds a row:
+- canopy: Jungle Ruins' three trees and two palms, Tropical Island's palms 3 and 4 and its two trees, the Asian Valley's
+  bamboo 4 and 7;
+- understorey: bonnetia 1 and 3, osmanthus 2, the two big bushes;
+- ferns and broadleaf plants: Jungle Ruins' plants 2-4 and 6-10, Tropical Island's plants 2-4, Volstok's large fern and
+  three Dicranopteris, the Cyrtomium 3 and dark 1-2;
+- vines: Old Windmill's four ivy groups and Volstok's two ivies, by the trees;
+- ground cover: money plant, creeping jenny, the tropical grass bunches, lily turf, and lotus on the water;
+- rocks: five, Jungle Ruins' and TropicalBiome's;
+- logs: Wildlands' cut trunk and the beech stump.
+
+PR 4's eight forest stand-ins are marked `Jungle28` 2, and its six `_tropical` entries stay on both sides. The rocks',
+logs' and trunks' materials are copied (`M28J_*`) with `MF_RD_JungleMoss28` between their base colour and roughness and
+their inputs: moss on the faces turned up, broken by a world-position noise, and the foot darker and smoother up to
+70 cm over the pivot.
+
+The jungle's rules (thickest within 10 m of water, thinning from 14-20 degrees, off the trails' and roads' beds, the
+vines by the trees) are layers28 rules in the same json. `wild_layers28.load` merges them, and a strict apply passes over
+them until the dressing is there. The stage also writes the jungle's own swarms (`FRDWildSwarm::Jungle28` 1:
+butterflies, fireflies and flies, more and lower, in place of every biome's rows there), the mist (ElvenWatchtower's
+`NS_Mist01`), the shafts (Wildlands' `SM_FX_Godrays` in `MI_FX_Godrays`) and their numbers.
+
+It runs after `887 data`, `890`, `920 meadows` and `926 scenery`, and before `977 layers` and `977 wind`; then
+`944 nanite_wild` and `869`. `977 jungle_sheet <dir>` pictures each mesh alone.
+
+C++ `RD/RDList28k.cpp`:
+- `rd.Jungle28` (1) is stamped into `FRDWChunkData::Jungle28` by `StampWildJob28`. The chunk's loop and PR 3's
+  candidates and trees lay one side or the other (`RDWildJungle28Lays`); unstamped jobs (the probe's) are PR 4's.
+- `rd.Jungle28Density` thins the dressing by a draw of its own, to measure its cost.
+- The mist (`rd.Jungle28Mist`) lies low on 26 m cells within 70 m where the jungles' share is high, likelier at night and
+  by water.
+- The shafts (`rd.Jungle28Shafts`) stand on 18 m cells under a closed canopy, by day and out of rain, leaning to the sun.
+- The mist and the jungle's swarms are asked to compile at play's start.
+- `GetWildJungle28Info`, `GetWildJungle28Fx`, `GetWildJungle28Counts` and `FindWildJungle28` serve the test.
+- `RDWildProbe -Jungle28` compares the switch's 0 with a world of the table without the PR (`off_is_pr4|`), and counts
+  the layers a hectare by the ground's classes.
+
+The culls (bushes 70-200 m, ground cover near only) are first values, measured by the test's frame rates at full and
+half density. Not yet built or run; the Done line waits for the test.
+
 ### PR 14: the grass's colour from the ground (C++ `RDList28l.cpp`; `977 blend`)
 
 Its test is `888 blend28 -Light`.

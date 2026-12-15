@@ -26,12 +26,16 @@ The json: {"rules": {key: rule}, "tests": {name: {key: rule}}}; keys starting wi
           "edge":   {"biome", "lo", "hi", "soft", "near", "far"}     kept `near` in the band lo..hi of the field's weight (or the
                                                                       biome's own blend weight with "biome": true), `far` outside
 apply() resets every entry's rule first, so running it twice gives the same table; it writes the whole array back and reads it
-from the generator again (890's wind wrote copies and nothing swayed for nine days: wilderness.md)."""
+from the generator again (890's wind wrote copies and nothing swayed for nine days: wilderness.md).
+The list of 2026-12-14's PR 13: load() with no path merges SourceArt/wilderness/jungle28.json's "rules" (the jungle's dressing's,
+keyed by its own meshes' paths) after layers28.json's, so every apply keeps them; their keys are listed in "_optional": they name
+entries only once 977 jungle has appended the dressing, so a strict apply (977 layers) passes over them while none is there."""
 import json, os
 import unreal
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "layers28.json")
+JUNGLE_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "jungle28.json")          # (PR 13)
 
 GROUPS = {          # json group -> {json field: (struct property, type)}; "use" the group's switch
     "noise": ("use_noise", {"scale_m": "noise_scale_m", "contrast": "noise_contrast", "threshold": "noise_threshold", "octave2": "noise_octave2"}),
@@ -52,7 +56,16 @@ BOOLS = {"edge_biome"}
 
 def load(path=None):
     with open(path or JSON, encoding="utf-8") as f:
-        return json.load(f)
+        d = json.load(f)
+    # (PR 13: the jungle's dressing's rules after the table's own; optional to a strict apply)
+    if path is None and os.path.exists(JUNGLE_JSON):
+        with open(JUNGLE_JSON, encoding="utf-8") as f:
+            jr = {k: v for k, v in json.load(f).get("rules", {}).items() if not k.startswith("_")}
+        for k in jr:
+            if k in d.get("rules", {}): raise ValueError(f"layers28: {k!r} is in both layers28.json and jungle28.json")
+        d.setdefault("rules", {}).update(jr)
+        d["_optional"] = sorted(jr)
+    return d
 
 
 def _mesh_is(mesh, want):
@@ -99,9 +112,10 @@ def layer_neigh(L):
             or L.get_editor_property("use_paths") or L.get_editor_property("least_m") > 0 or L.get_editor_property("use_edge"))
 
 
-def apply(g, rules, report=None, strict=True):
+def apply(g, rules, report=None, strict=True, optional=()):
     """every entry's rule reset, then each key's rule on the entries it names; the array written back whole and read again.
-    Returns the number of entries with a rule. strict: a key that names no entry is an error"""
+    Returns the number of entries with a rule. strict: a key that names no entry is an error, unless it is one of optional (PR 13:
+    load()'s "_optional", the jungle's dressing's keys before 977 jungle appends it)"""
     biomes = list(g.get_editor_property("wild_biomes"))
     keys = [(k, split_key(k), r) for k, r in rules.items() if not k.startswith("_")]
     hits = {k: 0 for k, _, _ in keys}
@@ -127,5 +141,6 @@ def apply(g, rules, report=None, strict=True):
     if report is not None: report.append(msg)
     unreal.log(msg)
     if got != want: raise RuntimeError(f"layers28: {want} rules set, {got} read back from the generator")
-    if strict and unmatched: raise RuntimeError(f"layers28: keys naming no entry: {unmatched}")
+    must = [k for k in unmatched if k not in set(optional)]
+    if strict and must: raise RuntimeError(f"layers28: keys naming no entry: {must}")
     return got

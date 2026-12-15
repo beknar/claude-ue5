@@ -319,6 +319,36 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE trails28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("trails28.txt")));
 	}
+	// (the list of 2026-12-14's PR 13, -Jungle28: the jungle dressed (RDList28k.cpp) on a square round a jungle point nearest the point
+	// (-Jungle28Half=, 500 m): its chunks with rd.Jungle28 0 against a world of the table without the PR (each with rd.WildLayers28 0 and
+	// 1: "off_is_pr4|layers0 1|layers1 1" or the switch's 0 is not PR 4's jungle), and with 1 the dressing's layers a hectare by the
+	// ground's classes (near water, steep (-Jungle28Steep=, 25 degrees), the rest), into jungle28.txt; FAILED when 0 is not PR 4's)
+	if (FParse::Param(*Params, TEXT("Jungle28")))
+	{
+		double Jh = 500.0; FParse::Value(*Params, TEXT("Jungle28Half="), Jh);
+		float Steep = 25.f; FParse::Value(*Params, TEXT("Jungle28Steep="), Steep);
+		TArray<FRDWildBiome> Bs = Table;
+		for (FRDWildBiome& Bm : Bs) for (FRDWildFoliage& Fo : Bm.Foliage)
+			if (Fo.Mesh) { const FBoxSphereBounds Bd = Fo.Mesh->GetBounds(); Fo.Radius18 = FMath::Max(Bd.BoxExtent.X, Bd.BoxExtent.Y); Fo.Height18 = 2.f * Bd.BoxExtent.Z; }
+		TArray<FRDWildBiome> Bo = Bs;
+		int32 Nd = 0, Ns = 0;
+		RDWildJungle28OldTable(Bo, Nd, Ns);
+		FRDWildWorld Wn, Wo;
+		for (FRDWildWorld* Wp : { &Wn, &Wo })
+		{
+			Wp->bPortSea = W.bPortSea; Wp->ChannelRules = W.ChannelRules; Wp->bTerraces15 = W.bTerraces15; Wp->bTerraceGroundOff = W.bTerraceGroundOff;
+			Wp->PoiKinds = Gen->WildPoiKinds; Wp->PoiFill = Gen->WildPoiFill; Wp->SiteKinds = Gen->WildSiteKinds; Wp->SiteFill = Gen->WildSiteFill;
+			Wp->SceneryKinds = Gen->WildSceneryKinds; Wp->SceneryFill = Gen->WildSceneryFill;
+		}
+		Wn.Init(Seed, Bs);
+		Wo.Init(Seed, Bo);
+		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\ntable|%d dressed|%d stand-ins\n"), Seed, *Map, Nd, Ns);
+		const double T1 = FPlatformTime::Seconds();
+		const bool bSame = RDWildJungle28Probe(Wn, Wo, X, Y, Jh, Gen->WildChunkM, Gen->WildStepM, Steep, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE jungle28: off is PR 4's %s, %.1f s"), bSame ? TEXT("yes") : TEXT("NO"), FPlatformTime::Seconds() - T1);
+		bOk &= bSame;
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("jungle28.txt")));
+	}
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE written to %s: %s"), *Out, bOk ? TEXT("ok") : TEXT("FAILED"));
 	return bOk ? 0 : 1;
 }

@@ -350,6 +350,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		{
 			const FRDWildFoliage& F = B.Foliage[Fi];
 			if (F.Density <= 0.f || F.Crop >= 0) continue;          // (a field crop goes in its rows: below)
+			if (!RDWildJungle28Lays(F, D.Jungle28)) continue;       // (the list of 2026-12-14's PR 13: the jungle's dressing or PR 4's stand-ins, by rd.Jungle28 as the job was asked)
 			double Sp; int32 Ng; RDWildCells28(Cm, F.Density, D.Layers28 != 0, Sp, Ng);
 			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
 			const bool bTree = F.Kind == TEXT("tree");
@@ -418,6 +419,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						}
 						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					}
+					if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) continue;          // (PR 13: rd.Jungle28Density, the dressing's cost measured)
 					if (bTr28)
 					{
 						// (none within its distance of the edge, thinning to none taken past the soft band: a draw of the point's own)

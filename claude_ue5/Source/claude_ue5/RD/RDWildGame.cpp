@@ -227,6 +227,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildLod16(FVector2D(Xm, Ym));          // (the list of 2026-11-22: each chunk's step and collision by its distance)
 	TickWildTrails28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 5: the trails' ribbons on the chunks near her)
 	TickWildDecals28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 7: the decals on the ground round her (RDList28e.cpp))
+	TickWildJungle28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 13: the jungle's mist and light shafts round her (RDList28k.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
 	if (WildLookTimer <= 0.f)

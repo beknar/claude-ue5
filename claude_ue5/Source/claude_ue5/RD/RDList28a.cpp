@@ -144,6 +144,8 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 {
 	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
+	D.Jungle28 = RDWildJungle28Switch();          // (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job, whatever the layers' switch)
+	D.Jungle28Density = RDWildJungle28Density();
 	D.Layers28 = RDWildLayers28Switch();
 	if (D.Layers28 == 0) return;
 	if (!WildLayers28Snap.IsValid()) RefreshWildLayers28();
@@ -900,6 +902,7 @@ struct FRDWScatter28::FImpl
 			Wb *= Fn;
 			if (Wb <= 0.f || Dr > Wb) return false;
 		}
+		if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) return false;          // (PR 13: as the chunk's own loop thins it)
 		Out.X = Xc0 + Lx; Out.Y = Yc0 + Ly; Out.Wx = Wx; Out.Wy = Wy; Out.E = E;
 		Out.Pri = FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28B1u);
 		Out.Lm = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
@@ -913,6 +916,7 @@ struct FRDWScatter28::FImpl
 	{
 		const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 		if (F.Density <= 0.f || F.Crop >= 0) return;
+		if (!RDWildJungle28Lays(F, D.Jungle28)) return;          // (PR 13: an entry the job does not lay is no neighbour either)
 		double Sp; int32 Ng; RDWildCells28(Cm, F.Density, true, Sp, Ng);        // (made only with rd.WildLayers28 on: whole cells)
 		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
 		const FFlags Fl = FlagsOf(F);
@@ -1012,7 +1016,7 @@ struct FRDWScatter28::FImpl
 			for (int32 Fi = 0; Fi < W.Biomes[Bi].Foliage.Num(); ++Fi)
 			{
 				const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
-				if (F.Kind != TEXT("tree") || F.Density <= 0.f || F.Crop >= 0) continue;
+				if (F.Kind != TEXT("tree") || F.Density <= 0.f || F.Crop >= 0 || !RDWildJungle28Lays(F, D.Jungle28)) continue;
 				TArray<FCand> Cs;
 				const float Lt = GatherGroup(Bi, Fi, FBox2D(Tb.Min, Tb.Max), 0.0, false, Cs);
 				D.Neigh28Cands += Cs.Num();

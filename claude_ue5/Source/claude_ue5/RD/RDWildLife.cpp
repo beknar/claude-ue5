@@ -10,6 +10,7 @@
 //     metres up by day; dropped when far or out of their hour or place.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
+#include "RD/RDWildChunkData.h"          // (RDWildJungle28Switch: the list of 2026-12-14's PR 13)
 #include "RD/RDSection.h"
 #include "RD/RDGameInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -326,6 +327,8 @@ void ARDDungeonGenerator::TickWildLife(float Dt, const FVector& Her)
 			const FRDWildSwarm& Sw = WildSwarms[Si.Def];
 			const float Far = Sw.Layer == 1 ? 40000.f : 8000.f;
 			bKeep = FVector::Dist2D(Si.At, Her) < Far && (bDay ? Sw.bDay : Sw.bNight) && (!bInTown || RDWLInTownOk(Sw));
+			// (the list of 2026-12-14's PR 13: a jungle's own swarm only with rd.Jungle28 on)
+			if (Sw.Jungle28 == 1 && RDWildJungle28Switch() == 0) bKeep = false;
 			// (no birds in rain, snow or fog)
 			if (Sw.Layer == 1 && bSky7 && (SkyRain > 0.3f || SkyFog > 0.6f)) bKeep = false;
 		}
@@ -335,6 +338,9 @@ void ARDDungeonGenerator::TickWildLife(float Dt, const FVector& Her)
 	{
 		const FRDWildSwarm& Sw = WildSwarms[K];
 		if (!Sw.System || !(bDay ? Sw.bDay : Sw.bNight)) continue;
+		// (the list of 2026-12-14's PR 13: a jungle's own swarm only with rd.Jungle28 on; off, every row as before, its draws untouched)
+		const bool bJ28 = RDWildJungle28Switch() != 0;
+		if (Sw.Jungle28 == 1 && !bJ28) continue;
 		if (Sw.Layer == 1 && bSky7 && (SkyRain > 0.3f || SkyFog > 0.6f)) continue;
 		int32 Have = 0; for (const FRDSwarmInst& Si : SwarmInsts) if (Si.Def == K) ++Have;
 		if (Have >= Sw.Count) continue;
@@ -349,6 +355,8 @@ void ARDDungeonGenerator::TickWildLife(float Dt, const FVector& Her)
 			FRDWSample S; Wild->Sample(P.X / 100.0, P.Y / 100.0, S, false);
 			const FString Bn = Wild->BiomeName(S.Biome);
 			if (!bBird && !(Sw.Biomes.Contains(Bn) || Sw.Biomes.Contains(TEXT("*")))) continue;
+			// (PR 13: with the switch on the jungle's insects are its own rows; the rows of every biome give way there)
+			if (!bBird && bJ28 && Sw.Jungle28 == 0 && Bn == TEXT("jungles") && WildSwarms.ContainsByPredicate([](const FRDWildSwarm& O) { return O.Jungle28 == 1 && O.System; })) continue;
 			if (bBird && !(Sw.Biomes.Contains(Bn) || Sw.Biomes.Contains(TEXT("*")) || (bInTown && Sw.Biomes.Contains(TEXT("town"))))) continue;
 			if (Sw.Coast != 2)
 			{

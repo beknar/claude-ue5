@@ -1278,3 +1278,40 @@ Its eighth PR sets the dressed biomes' trees and tall grasses moving with the sk
 - **Its cost**: a moving material redraws its virtual shadow map pages every frame and evaluates its offset in every view. Each chunk component carrying a swaying material is tagged `rdw_wind28` as it is made (`WildWindComp28`, before it is registered): its offset is off past `rd.WildWindDist28` (80 m; 0 never) and its shadow kept in the cache (`rd.WildWindShadow28` 1: Rigid, the shadow does not follow the sway; 0 the engine's Auto). `rd.WildWind28` scales the sway (0: every swaying component's offset off and the packs' intensity 0; changes reach the chunks already made).
 - **The voxelised plants**: 5.9's Nanite vertex factory sends a voxel cluster's points through the same world position offset as a triangle's, so the voxelised trees should sway; the test's pictures of the pine forest's trees answer it.
 - **Its test**: `888 wind28 -Light` (the level's swaying materials and packs; in a pine forest and a savannah at noon, her body and the HUD hidden and the camera held where the most swaying plants stand: the components within 60 m, then in a light wind and a storm with the switch at 1 and 0, three pairs of pictures 0.5 s apart, the moved pixels counted in the cells each plant covers on the screen (trees and grasses apart); the frame rate with the sway on, off, on again and with the shadows redrawn, recorded).
+
+## The list of 2026-12-14: the jungle dressed (PR 13)
+
+Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as stand-ins (`977 jungle`, `SourceArt/wilderness/jungle28.json`; C++ `RD/RDList28k.cpp`). Everything is behind `rd.Jungle28` (1); at 0 the jungles are exactly as PR 4 left them.
+
+- **The plants** (56 entries, appended to the jungles' foliage and marked `FRDWildFoliage::Jungle28` 1, each with its layer in `JungleLayer28`):
+  - the canopy: Jungle Ruins' three trees and two palms, Tropical Island's palms 3 and 4 and its two broadleaf trees, the Asian Valley's bamboo 4 and 7;
+  - the understorey: bonnetia, osmanthus and the Asian Valley's two big bushes;
+  - ferns and broadleaf plants: eight of Jungle Ruins' plants, three of Tropical Island's, Volstok's large fern and Dicranopteris, and the Cyrtomium;
+  - vines by the trees: Old Windmill's ivy groups and Volstok's ivies;
+  - ground cover: money plant, creeping jenny, grass bunches, lily turf, and lotus on the ponds;
+  - mossy rocks and stumps.
+
+  They are built as `887 data` builds a `biomes.json` row, with list 7's density and size by kind. The bushes have culls of their own (70 to 200 m), and the ground cover is near only.
+- **The stand-ins:** PR 4's eight forest entries (the beeches, the lake village's two trees, the bracken, the moss clump, Hive's grass, the beech log) are marked `Jungle28` 2 and are laid only with the switch off. PR 4's six tropical entries are laid either way.
+- **The switch is read once per chunk:** a chunk's job reads `rd.Jungle28` when it is asked (`StampWildJob28`: `FRDWChunkData::Jungle28`). The chunk's scatter, PR 3's neighbourhood candidates and its trees then lay one side or the other (`RDWildJungle28Lays`). A change reaches the chunks asked after it (`rd.Wild drop`, or a walk). `rd.Jungle28Density` (1) keeps a share of the dressing by a draw of its own, so the same plants stay at every density: it is the cost's measure.
+- **Where they grow:** layers28 rules in the same json, on the dressing's own meshes and never on PR 4's (the stage refuses a rule that reaches one).
+  - Ferns, ground cover and understorey are at full density within 10 m of water, and at 0.45 of it past 20 m.
+  - They thin from 14 to 28 degrees (0.15 of themselves on the steep ground).
+  - They keep off the roads' and trails' beds.
+  - The canopy leans to the flats and the water, and the bamboo grows by the water.
+  - The vines grow within 3 to 6 m of a tree.
+
+  `wild_layers28.load` merges these rules into layers28.json's, so `887 data`, `977 layers` and `977 jungle` all put them, and a strict apply passes over them until the dressing is there.
+- **Moss and wet feet:** the rocks', logs' and broadleaf trunks' materials are copied under `/Game/RandomDungeon/Wild/Jungle28` (`M28J_*`, their instance chains copied onto them) with `MF_RD_JungleMoss28` between their base colour and roughness and their inputs. It adds green moss on the faces turned up (the vertex normal eased from 0.3 to 0.85), broken by a world-position noise, and makes the foot darker and smoother up to 70 cm over the pivot (`J28Moss`, `J28Wet`, `J28WetH`, `J28MossColor`). A tree's leaves (masked or two-sided) are left alone, and so is a material-attributes master.
+- **The mist:** ElvenWatchtower's `NS_Mist01` (FrozenNorse's draws dark smoke). It is laid 30 cm over the ground or the water at a spot a 26 m cell, within 70 m of her, where the jungles' share is 0.55 or more: a cell's chance is 0.3 by day and 0.7 at night, and 0.3 more within 12 m of fresh water. The nearest 14 are drawn from a pool of components laid again as she moves.
+- **The light shafts:** Wildlands' god-ray mesh in its `MI_FX_Godrays`, 16 m tall. There is one spot an 18 m cell within 50 m of her, a cell in three, where the canopy is closed (0.55) and the jungles' share is 0.6. They are laid by day only (`DayLight` 0.45), not in rain, and leaned toward the sun; at most 10.
+- **The insects:** the swarms' table's jungle rows (`FRDWildSwarm::Jungle28` 1): butterflies by day, fireflies at night and flies always, more of them and lower. With the switch on they take the place of every biome's rows in the jungles; with it off they are never laid, and the other rows draw as before. The mist and the jungle's swarms are asked to compile at play's start: a pack's effect shows nothing while it compiles.
+- **By the world's seed:** every plant, mist and shaft is a function of the seed and its cell. None stands inside a town's walls.
+- **Switches:** `rd.Jungle28` (0: PR 4's jungle), `rd.Jungle28Density`, `rd.Jungle28Mist`, `rd.Jungle28Shafts`.
+- **Measured offline:** `RDWildProbe -Jungle28` (`-Jungle28Half=`, `-Jungle28Steep=`) computes a jungle square's chunks with the switch at 0 against a world made from the table without the PR (layers on and off). If they differ, the run is FAILED: the switch's 0 is not PR 4's jungle. With the switch at 1 it counts the layers a hectare, near water, on the steep ground and on the rest, into `jungle28.txt`.
+- **Its test:** `888 jungle28 -Light` runs at a jungle point with water and steep ground near (`FindWildJungle28`).
+  - With the switch at 1 and 0, by day and at night in fair weather, her body and the HUD hidden, it reads each layer's plants a hectare against the ground's classes (`GetWildJungle28Counts`), the mist, shafts and jungle swarms live, a picture, and the frame rate.
+  - The mist and the shafts are each screened by day, aimed at, with and without.
+  - It also reads the frame rate at half density and in a pine forest.
+  - The limits are `jungle28.json`'s `tests`: each layer at least a share of its table's density; the water layers 1.5 times denser by water than on the steep ground; mist and shafts by day, more mist at night, no shafts at night; nothing of the dressing at 0; the frame rate at least 0.6 of the forest's.
+- **Choosing by pictures:** `977 jungle_sheet <dir>` pictures each of the dressing's and the stand-ins' meshes alone (a contact sheet).

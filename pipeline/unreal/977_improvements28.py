@@ -38,7 +38,22 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              distance past which it stands still, rd.WildWindShadow28 the shadows' rule; its test is 888 wind28 -Light
   wind_off   (PR 8) every entry 977 wind changed given its materials back from wind28_before.json, the generator's WildWindMats28 and
              the packs' collections emptied (the copies are left on disk), the level saved
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off"""
+  jungle     (PR 13) the jungle dressed from SourceArt/wilderness/jungle28.json (every asset it names checked first: the stage stops on
+             one missing): its entries (the canopy's trees, palms and bamboo, the understorey, ferns and broadleaf plants, vines, ground
+             cover, rocks and logs, chosen by jungle_sheet's pictures) built as 887 data builds a biomes.json row and appended to the
+             jungles' foliage (FRDWildFoliage.Jungle28 1, its layer in JungleLayer28; the previous run's taken out first, every other
+             entry left where it is), PR 4's forest stand-ins marked (Jungle28 2; its _tropical entries stay on both sides); the rocks',
+             logs' and trunks' materials copied under /Game/RandomDungeon/Wild/Jungle28 with MF_RD_JungleMoss28 between their base
+             colour and roughness and their inputs (moss on the faces turned up, the foot wet: darker and smoother); the rules (density
+             by water, slope, paths and trees: the json's "rules", merged into layers28.json's by wild_layers28.load) put again on every
+             biome; the jungle's own swarms (FRDWildSwarm.Jungle28 1); the mist's system, the shafts' mesh and material and their
+             numbers (JungleMist28, JungleShaftMesh28, JungleShaftMaterial28, JungleFx28); the level saved, loaded again and read back.
+             Run it after 887 data (which writes WildBiomes anew, the dressing with it), 890 (which writes WildSwarms anew), 920
+             meadows and 926 scenery, and before 977 layers and 977 wind; then 944 nanite_wild and 869. In play rd.Jungle28 0 lays
+             PR 4's jungle (RDList28k.cpp); its test is 888 jungle28 -Light, its offline measure RDWildProbe -Jungle28
+  jungle_sheet (PR 13) `977 jungle_sheet <dir>`: each of the dressing's and the stand-ins' meshes pictured alone (a SceneCapture2D 5 km
+             over the level's origin) into <dir> as <layer>_<mesh>.png, with index.txt; nothing saved
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py jungle   |   977_improvements28.py jungle_sheet D:/scratch/j28"""
 import os, sys, gc, json, zlib
 import unreal
 
@@ -66,7 +81,8 @@ def generator():
 
 def layers():
     g = generator()
-    n = wild_layers28.apply(g, wild_layers28.load()["rules"], REPORT, strict=True)
+    d = wild_layers28.load()
+    n = wild_layers28.apply(g, d["rules"], REPORT, strict=True, optional=d.get("_optional", []))
     g.modify(); les.save_current_level()
     # (read from the level as saved: the rules per biome)
     by = {}
@@ -635,12 +651,328 @@ def wind_off():
     REPORT.append(f"wind_off: {n} entries given their materials back ({lost} with no record: the mesh's own), the swaying set and the packs emptied")
 
 
+# ================================================================================================ PR 13: the jungle dressed
+JUNGLE_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "jungle28.json")
+BIOMES_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "biomes.json")
+J28_CULL = {"tree": 110000, "ice": 110000, "rock": 60000, "bush": 25000, "log": 20000, "grass": 6000, "flower": 5000, "reed": 9000, "crop": 7000}   # (887's)
+J28_MAC = "/Engine/EngineMaterials/T_Default_MacroVariation"
+# (the moss and the wet foot: N the vertex normal (world), H the height over the pivot (cm), Mac the macro variation's noise; the
+# numbers baked in from jungle28.json's "moss"; Moss, Wet and WetH the function's parameters J28Moss, J28Wet, J28WetH)
+J28_MOSS_C = """float up = smoothstep(UPS, UPE, N.z);
+float m = saturate(up * Moss * saturate(Mac * 1.6 - 0.2));
+float w = saturate(Wet) * (1.0 - smoothstep(0.0, max(WetH, 1.0), H));
+float3 c = lerp(BC.rgb, MC.rgb * (0.7 + 0.6 * Mac), m);
+return c * lerp(1.0, DARK, w);"""
+J28_MOSS_R = """float up = smoothstep(UPS, UPE, N.z);
+float m = saturate(up * Moss * saturate(Mac * 1.6 - 0.2));
+float w = saturate(Wet) * (1.0 - smoothstep(0.0, max(WetH, 1.0), H));
+float r = lerp(R, MOSSR, m);
+return lerp(r, r * WETR, w);"""
+
+
+def j28_data():
+    return json.load(open(JUNGLE_JSON, encoding="utf-8"))
+
+
+def j28_check(J):
+    """every asset the json names, loaded (the stage stops on a missing one: its name says what to fix)"""
+    miss = []
+    def need(p_, cls):
+        a = unreal.load_asset(p_) if EAL.does_asset_exist(p_) else None
+        if not a or not isinstance(a, cls): miss.append(p_); return None
+        return a
+    for e in J["entries"]: need(e["path"], unreal.StaticMesh)
+    for p_ in J["standins"]: need(p_, unreal.StaticMesh)
+    for s_ in J["swarms"]: need(s_["system"], unreal.NiagaraSystem)
+    need(J["shaft"]["mesh"], unreal.StaticMesh)
+    need(J28_MAC, unreal.Texture)
+    mist = next((p_ for p_ in J["mist"]["systems"] if EAL.does_asset_exist(p_) and isinstance(unreal.load_asset(p_), unreal.NiagaraSystem)), None)
+    if not mist: miss.append(" or ".join(J["mist"]["systems"]))
+    mat = next((p_ for p_ in J["shaft"]["materials"] if EAL.does_asset_exist(p_) and isinstance(unreal.load_asset(p_), unreal.MaterialInterface)), None)
+    if not mat: miss.append(" or ".join(J["shaft"]["materials"]))
+    if miss: raise RuntimeError("977 jungle: missing assets: " + "; ".join(miss))
+    REPORT.append(f"jungle: {len(J['entries'])} entries, {len(J['standins'])} stand-ins, {len(J['swarms'])} swarms, the mist {mist}, "
+                  f"the shaft {J['shaft']['mesh'].rsplit('/', 1)[-1]} in {mat.rsplit('/', 1)[-1]}: every asset found")
+    return mist, mat
+
+
+def j28_node(f, cls, x, y, **props):
+    e = MEL.create_material_expression_in_function(f, cls, x, y)
+    for k, v in props.items(): e.set_editor_property(k, v)
+    return e
+
+
+def j28_link(a, out, b, inp):
+    assert MEL.connect_material_expressions(a, out, b, inp), ("connect", a.get_name(), out, b.get_name(), inp)
+
+
+def j28_moss_function(J):
+    """MF_RD_JungleMoss28: BaseColor and Roughness in and out, moss on the faces turned up and the foot wet (made once, its graph made
+    again in place: the copies call it)"""
+    M = J["moss"]; folder = J["folder"]; name = M["function"]; path = f"{folder}/{name}"
+    if not EAL.does_directory_exist(folder): EAL.make_directory(folder)
+    if EAL.does_asset_exist(path):
+        f = unreal.load_asset(path); MEL.delete_all_material_expressions_in_function(f)
+    else: f = at.create_asset(name, folder, unreal.MaterialFunction, unreal.MaterialFunctionFactoryNew())
+    FI = unreal.FunctionInputType
+    def fin(nm, kind, y, pv):
+        i = j28_node(f, unreal.MaterialExpressionFunctionInput, -1600, y, input_name=nm, input_type=kind)
+        i.set_editor_property("use_preview_value_as_default", True)
+        i.set_editor_property("preview_value", unreal.Vector4f(pv, pv, pv, 1.0))
+        return i
+    bc = fin("BaseColor", FI.FUNCTION_INPUT_VECTOR3, -300, 0.5)
+    ro = fin("Roughness", FI.FUNCTION_INPUT_SCALAR, 500, 0.5)
+    nrm = j28_node(f, unreal.MaterialExpressionVertexNormalWS, -1600, -150)
+    wp = j28_node(f, unreal.MaterialExpressionWorldPosition, -1600, 0)
+    op = j28_node(f, unreal.MaterialExpressionObjectPositionWS, -1600, 100)
+    sub = j28_node(f, unreal.MaterialExpressionSubtract, -1400, 50); j28_link(wp, "", sub, "A"); j28_link(op, "", sub, "B")
+    hz = j28_node(f, unreal.MaterialExpressionComponentMask, -1250, 50, r=False, g=False, b=True, a=False); j28_link(sub, "", hz, "")
+    wxy = j28_node(f, unreal.MaterialExpressionComponentMask, -1400, 200, r=True, g=True, b=False, a=False); j28_link(wp, "", wxy, "")
+    uv = j28_node(f, unreal.MaterialExpressionDivide, -1250, 200, const_b=float(M["noise_cm"])); j28_link(wxy, "", uv, "A")
+    tex = unreal.load_asset(J28_MAC)
+    mac = j28_node(f, unreal.MaterialExpressionTextureSample, -1100, 200, texture=tex, sampler_type=sampler_type(tex))
+    j28_link(uv, "", mac, "UVs")
+    pm = j28_node(f, unreal.MaterialExpressionScalarParameter, -1100, 350, parameter_name="J28Moss", default_value=float(M["amount"]))
+    pw = j28_node(f, unreal.MaterialExpressionScalarParameter, -1100, 420, parameter_name="J28Wet", default_value=float(M["wet"]))
+    ph = j28_node(f, unreal.MaterialExpressionScalarParameter, -1100, 490, parameter_name="J28WetH", default_value=float(M["wet_height_cm"]))
+    c = M["color"]
+    pc = j28_node(f, unreal.MaterialExpressionVectorParameter, -1100, 560, parameter_name="J28MossColor", default_value=unreal.LinearColor(c[0], c[1], c[2], 1.0))
+    for e_ in (pm, pw, ph, pc):
+        try: e_.set_editor_property("group", "Jungle28")
+        except Exception: pass
+    def custom(code, ins, x, y, kind):
+        cu = j28_node(f, unreal.MaterialExpressionCustom, x, y)
+        cu.set_editor_property("code", code.replace("UPS", f"{float(M['up_start']):.4f}").replace("UPE", f"{float(M['up_end']):.4f}")
+                               .replace("DARK", f"{float(M['wet_darken']):.4f}").replace("MOSSR", f"{float(M['moss_rough']):.4f}").replace("WETR", f"{float(M['wet_rough']):.4f}"))
+        cu.set_editor_property("output_type", kind)
+        cu.set_editor_property("description", "JungleMoss28")
+        lst = []
+        for nm, _src, _o in ins:
+            ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); lst.append(ci)
+        cu.set_editor_property("inputs", lst)
+        for nm, src, o in ins: j28_link(src, o, cu, nm)
+        return cu
+    common = [("N", nrm, ""), ("H", hz, ""), ("Mac", mac, "R"), ("Moss", pm, ""), ("Wet", pw, ""), ("WetH", ph, "")]
+    cc = custom(J28_MOSS_C, [("BC", bc, ""), ("MC", pc, "")] + common, -700, -200, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    cr = custom(J28_MOSS_R, [("R", ro, "")] + common, -700, 400, unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    o1 = j28_node(f, unreal.MaterialExpressionFunctionOutput, -300, -200, output_name="BaseColor"); j28_link(cc, "", o1, "")
+    o2 = j28_node(f, unreal.MaterialExpressionFunctionOutput, -300, 400, output_name="Roughness"); j28_link(cr, "", o2, "")
+    MEL.update_material_function(f, None)
+    EAL.save_loaded_asset(f, False)
+    REPORT.append(f"jungle: {name} made")
+    return f
+
+
+J28_MEMO = {}
+
+
+def j28_copy(mi, mf, folder):
+    """a material and its parents copied onto a copy of its base with MF_RD_JungleMoss28 between its base colour and roughness and their
+    inputs; made once, never deleted (the level's entries point at them); (copy, how)"""
+    key = mi.get_path_name()
+    if key in J28_MEMO: return J28_MEMO[key]
+    out = (None, "not a constant instance chain")
+    if isinstance(mi, unreal.Material):
+        dst = f"{folder}/M28J_{mi.get_name()[:48]}_{crc(mi.get_path_name())}"
+        if EAL.does_asset_exist(dst): out = (unreal.load_asset(dst), "kept")
+        elif mi.get_editor_property("use_material_attributes"): out = (None, "a material-attributes master: not mossed")
+        elif not mi.get_path_name().startswith("/Game/"): out = (None, "not the project's")
+        else:
+            m = EAL.duplicate_asset(pkg(mi), dst)
+            MP = unreal.MaterialProperty
+            bcn = MEL.get_material_property_input_node(m, MP.MP_BASE_COLOR)
+            if not bcn:
+                out = (None, "no base colour input (a Substrate material?)")
+                EAL.delete_asset(dst)
+            else:
+                bco = MEL.get_material_property_input_node_output_name(m, MP.MP_BASE_COLOR)
+                call = MEL.create_material_expression(m, unreal.MaterialExpressionMaterialFunctionCall, -300, -200)
+                call.set_material_function(mf)
+                j28_link(bcn, bco, call, "BaseColor")
+                rn = MEL.get_material_property_input_node(m, MP.MP_ROUGHNESS)
+                if rn: j28_link(rn, MEL.get_material_property_input_node_output_name(m, MP.MP_ROUGHNESS), call, "Roughness")
+                assert MEL.connect_material_property(call, "BaseColor", MP.MP_BASE_COLOR), ("base colour", dst)
+                assert MEL.connect_material_property(call, "Roughness", MP.MP_ROUGHNESS), ("roughness", dst)
+                m.set_editor_property("used_with_instanced_static_meshes", True)
+                errs = MEL.recompile_material(m) or []
+                EAL.save_loaded_asset(m, False)
+                out = (m, "made" + (f" (errors {list(errs)[:2]})" if errs else ""))
+    elif isinstance(mi, unreal.MaterialInstanceConstant):
+        par = mi.get_editor_property("parent")
+        pc, how = j28_copy(par, mf, folder) if par else (None, "no parent")
+        if pc:
+            dst = f"{folder}/{mi.get_name()[:48]}_J28_{crc(mi.get_path_name())}"
+            c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else EAL.duplicate_asset(pkg(mi), dst)
+            if c.get_editor_property("parent") != pc: MEL.set_material_instance_parent(c, pc)
+            MEL.update_material_instance(c); EAL.save_loaded_asset(c, False)
+            out = (c, how)
+        else: out = (None, how)
+    J28_MEMO[key] = out
+    return out
+
+
+def j28_entry(e, dens, scale, mats):
+    """an entry as 887 data builds a biomes.json row ([path, kind, per_ha, height_m, flags]), marked the dressing's"""
+    m = unreal.load_asset(e["path"]); kind = e["kind"]; hm = float(e["height_m"]); flags = e["flags"]
+    bb = m.get_bounding_box(); sc = hm * 100.0 / max(1.0, bb.max.z - bb.min.z)
+    F = unreal.RDWildFoliage()
+    F.set_editor_property("mesh", m); F.set_editor_property("kind", kind)
+    F.set_editor_property("density", float(e["per_ha"]) * float(dens.get(kind, 1.0)))
+    lo, hi = scale.get(kind, [0.8, 1.2])
+    F.set_editor_property("scale_min", sc * lo); F.set_editor_property("scale_max", sc * hi)
+    s_ = 30.0
+    if "s" in flags:
+        i = flags.index("s"); s_ = float("".join(ch for ch in flags[i + 1:] if ch.isdigit()) or 30)
+    elif kind in ("grass", "flower", "reed", "crop"): s_ = 38.0
+    elif kind == "tree": s_ = 32.0
+    elif kind in ("rock", "ice"): s_ = 55.0
+    F.set_editor_property("slope_max", s_)
+    F.set_editor_property("sink", {"tree": 20.0, "rock": hm * 100 * 0.2, "ice": hm * 100 * 0.25, "log": 8.0}.get(kind, 3.0) / sc)
+    cull = float(J28_CULL.get(kind, 30000) if not (kind == "rock" and hm < 1.5) else 20000)
+    if "cull_m" in e: cull = float(e["cull_m"]) * 100.0
+    F.set_editor_property("cull_distance", cull)
+    F.set_editor_property("collision", "c" in flags); F.set_editor_property("align", "a" in flags)
+    F.set_editor_property("near_only", "n" in flags); F.set_editor_property("clump", 0.8 if "k" in flags else 0.0)
+    F.set_editor_property("near_water", -1.0 if "W" in flags else (1.0 if "w" in flags else 0.0))
+    if mats: F.set_editor_property("materials", mats)
+    F.set_editor_property("jungle28", 1); F.set_editor_property("jungle_layer28", e["layer"])
+    return F
+
+
+def jungle():
+    J = j28_data()
+    mist, shaft_mat = j28_check(J)
+    g = generator()
+    B7 = json.load(open(BIOMES_JSON, encoding="utf-8"))
+    L7 = B7.get("list7", {}); dens = L7.get("density", {}); scale = L7.get("scale", {})
+    # (PR 4's jungles: every row a stand-in or one of its _tropical, which stay on both sides)
+    jrow = next((b for b in B7["biomes"] if b["name"] == "jungles"), None)
+    if not jrow: raise RuntimeError("977 jungle: biomes.json has no jungles (PR 4)")
+    pr4 = [f_[0] for f_ in jrow.get("foliage", [])]; trop = set(jrow.get("_tropical", [])); stand = set(J["standins"])
+    odd = [p_ for p_ in pr4 if p_ not in trop and p_ not in stand]
+    if odd: REPORT.append(f"jungle: PR 4's rows neither stand-in nor tropical (kept on both sides): {odd}")
+    clash = [e["path"] for e in J["entries"] if e["path"] in set(pr4)]
+    if clash: raise RuntimeError(f"977 jungle: the dressing reuses PR 4's meshes (their rules would reach PR 4's entries): {clash}")
+    # (the moss: the rocks', logs' and trunks' materials copied with MF_RD_JungleMoss28; a tree's leaves left as they are)
+    mf = j28_moss_function(J)
+    mats_of, how_all = {}, {}
+    for e in J["entries"]:
+        if not e.get("moss"): continue
+        m = unreal.load_asset(e["path"]); out = []
+        for s_ in mesh_slots(m):
+            if not s_ or (e["kind"] == "tree" and leafy(s_)): out.append(None); continue
+            c, how = j28_copy(s_, mf, J["folder"]); out.append(c)
+            how_all[s_.get_path_name().rsplit("/", 1)[-1]] = how
+        if any(out): mats_of[e["path"]] = out
+    REPORT.append(f"jungle: moss on {len(mats_of)} meshes: " + ", ".join(f"{k} {v}" for k, v in sorted(how_all.items())))
+    # (the jungles' list: the dressing made again and appended; the stand-ins marked; every other entry as it was)
+    bios = list(g.get_editor_property("wild_biomes"))
+    bi = next((i for i, B in enumerate(bios) if str(B.get_editor_property("name")) == "jungles"), None)
+    if bi is None: raise RuntimeError("977 jungle: the generator has no jungles (887 data first)")
+    B = bios[bi]
+    fol = [F for F in B.get_editor_property("foliage") if F.get_editor_property("jungle28") != 1]
+    n_stand, n_trop = 0, 0
+    for i, F in enumerate(fol):
+        m = F.get_editor_property("mesh"); mp = pkg(m) if m else ""
+        side = 2 if mp in stand else 0
+        n_stand += side == 2; n_trop += mp in trop
+        F.set_editor_property("jungle28", side); fol[i] = F
+    if n_stand != len(stand): REPORT.append(f"jungle: {n_stand} stand-in entries found of {len(stand)} listed")
+    first = len(fol)
+    for e in J["entries"]:
+        fol.append(j28_entry(e, dens, scale, mats_of.get(e["path"], [])))
+    B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    # (the rules: layers28.json's and the dressing's, the dressing's keys naming only its own entries)
+    d = wild_layers28.load()
+    wild_layers28.apply(g, d["rules"], REPORT, strict=True)
+    jkeys = list(d.get("_optional", []))
+    for F in g.get_editor_property("wild_biomes")[bi].get_editor_property("foliage"):
+        if F.get_editor_property("jungle28") != 1 and wild_layers28.layer_any(F.get_editor_property("layer28")):
+            m = F.get_editor_property("mesh")
+            if any(wild_layers28._mesh_is(m, wild_layers28.split_key(k)[1]) for k in jkeys):
+                raise RuntimeError(f"977 jungle: a dressing rule reached {pkg(m)}, not the dressing's")
+    # (the jungle's own swarms, its earlier rows taken out first)
+    rows = [S for S in g.get_editor_property("wild_swarms") if S.get_editor_property("jungle28") != 1]
+    for s_ in J["swarms"]:
+        S = unreal.RDWildSwarm(); S.name = s_["name"]; S.system = unreal.load_asset(s_["system"]); S.biomes = ["jungles"]
+        S.day = bool(s_["day"]); S.night = bool(s_["night"]); S.layer = int(s_["layer"]); S.height = float(s_["height"])
+        S.scale = float(s_["scale"]); S.count = int(s_["count"]); S.coast = 2
+        S.set_editor_property("jungle28", 1); rows.append(S)
+    g.set_editor_property("wild_swarms", rows)
+    # (the mist, the shafts and their numbers)
+    g.set_editor_property("jungle_mist28", unreal.load_asset(mist))
+    g.set_editor_property("jungle_shaft_mesh28", unreal.load_asset(J["shaft"]["mesh"]))
+    g.set_editor_property("jungle_shaft_material28", unreal.load_asset(shaft_mat))
+    g.set_editor_property("jungle_fx28", [f"{k}={v}" for k, v in J["effects"].items() if not k.startswith("_")])
+    g.modify(); les.save_current_level()
+    REPORT.append(f"jungle: {len(J['entries'])} entries appended at {first}, {n_stand} stand-ins, {n_trop} tropical kept; {len(J['swarms'])} swarms")
+    # (read back from the level as saved)
+    try: les.load_level(MAP)
+    except Exception as e: REPORT.append(f"jungle: the level not loaded again ({e}): read from the open one")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    Bj = next(B_ for B_ in g.get_editor_property("wild_biomes") if str(B_.get_editor_property("name")) == "jungles")
+    side = {0: 0, 1: 0, 2: 0}; lay = {}; ruled = 0; mossed = 0
+    for F in Bj.get_editor_property("foliage"):
+        j = F.get_editor_property("jungle28"); side[j] = side.get(j, 0) + 1
+        if j == 1:
+            ly = str(F.get_editor_property("jungle_layer28")); lay[ly] = lay.get(ly, 0) + 1
+            ruled += bool(wild_layers28.layer_any(F.get_editor_property("layer28")))
+            mossed += any(x and x.get_path_name().startswith(J["folder"] + "/") for x in F.get_editor_property("materials"))
+    sw = sum(1 for S in g.get_editor_property("wild_swarms") if S.get_editor_property("jungle28") == 1)
+    REPORT.append(f"jungle: read back: sides {side} (0 both, 1 the dressing, 2 the stand-ins), layers {lay}, {ruled} ruled, {mossed} mossed; "
+                  f"{sw} jungle swarms; mist {g.get_editor_property('jungle_mist28')}, shaft {g.get_editor_property('jungle_shaft_mesh28')}, "
+                  f"{len(g.get_editor_property('jungle_fx28'))} numbers")
+    if side.get(1, 0) != len(J["entries"]) or sw != len(J["swarms"]) or not g.get_editor_property("jungle_mist28"):
+        raise RuntimeError("977 jungle: the level read back other than written")
+
+
+def jungle_sheet(out_dir):
+    """each of the dressing's and the stand-ins' meshes pictured alone (a SceneCapture2D, as capture.py), 5 km over the level's origin,
+    into out_dir as <layer>_<mesh>.png: the contact sheet the plan chooses by"""
+    J = j28_data()
+    os.makedirs(out_dir, exist_ok=True)
+    world = ues.get_editor_world()
+    rt = unreal.RenderingLibrary.create_render_target2d(world, 768, 768, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
+    made = []
+    for e in J["entries"] + [{"layer": "standin", "path": p_} for p_ in J["standins"]]:
+        m = unreal.load_asset(e["path"])
+        if not m: REPORT.append(f"jungle_sheet: MISSING {e['path']}"); continue
+        at0 = unreal.Vector(0.0, 0.0, 500000.0)
+        a = eas.spawn_actor_from_class(unreal.StaticMeshActor, at0)
+        cap = None
+        try:
+            a.static_mesh_component.set_static_mesh(m)
+            b = m.get_bounds(); r = max(50.0, b.sphere_radius)
+            c = unreal.Vector(at0.x + b.origin.x, at0.y + b.origin.y, at0.z + b.origin.z)
+            d_ = r * 2.4
+            cp = unreal.Vector(c.x - d_ * 0.7, c.y - d_ * 0.7, c.z + d_ * 0.35)
+            cap = eas.spawn_actor_from_class(unreal.SceneCapture2D, cp, unreal.Rotator(roll=0, pitch=-15, yaw=45))
+            comp = cap.capture_component2d
+            comp.texture_target = rt
+            comp.capture_source = unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR
+            comp.fov_angle = 50.0
+            comp.capture_every_frame = False; comp.capture_on_movement = False
+            for _ in range(3): comp.capture_scene()
+            fn = f"{e['layer']}_{m.get_name()}.png"
+            unreal.RenderingLibrary.export_render_target(world, rt, out_dir, fn)
+            made.append(fn)
+        finally:
+            if cap: eas.destroy_actor(cap)
+            eas.destroy_actor(a)
+    with open(os.path.join(out_dir, "index.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(made) + "\n")
+    REPORT.append(f"jungle_sheet: {len(made)} pictures in {out_dir}")
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
     elif part == "decals": decals()
     elif part == "wind": wind()
     elif part == "wind_off": wind_off()
+    elif part == "jungle": jungle()
+    elif part == "jungle_sheet": jungle_sheet(sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "renders", "jungle28_sheet"))
     elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")
 

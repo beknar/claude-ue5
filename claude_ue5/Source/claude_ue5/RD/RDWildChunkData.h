@@ -116,7 +116,32 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 13, RDList28k.cpp) rd.Jungle28 as the job was asked (StampWildJob28, on the game thread): 0 (a job nobody stamped too: the
+	 *  probe's) PR 4's jungle, its stand-ins laid and the dressing not; 1 the dressing laid and the stand-ins not (FRDWildFoliage::Jungle28) */
+	int32 Jungle28 = 0;
+	/** (PR 13) rd.Jungle28Density as the job was asked: the dressing's plants kept by a draw of their own (1 all of them; the cost's measure) */
+	float Jungle28Density = 1.f;
 };
+
+/** (PR 13) whether a job with that rd.Jungle28 lays the entry: an entry of either side always, the dressing (1) only on, the stand-ins
+ *  (2) only off. Every pass that scatters or counts the scattered (the chunk's loop, the neighbourhood's candidates and its trees) asks it */
+inline bool RDWildJungle28Lays(const FRDWildFoliage& F, int32 Jungle28)
+{
+	return F.Jungle28 == 0 || (F.Jungle28 == 1) == (Jungle28 != 0);
+}
+/** (PR 13) rd.Jungle28 (1 by default; 0: the jungles as PR 4 left them: its stand-ins, no mist, shafts or jungle insects) */
+int32 RDWildJungle28Switch();
+/** (PR 13) rd.Jungle28Density (1; 0.05 to 1): the share of the dressing's plants laid */
+float RDWildJungle28Density();
+/** (PR 13, RDWildProbe's -Jungle28) the table without the PR: its dressing taken out, its stand-ins plain entries */
+void RDWildJungle28OldTable(TArray<FRDWildBiome>& Table, int32& Dressed, int32& Standins);
+/** (PR 13, RDWildProbe's -Jungle28) the jungle's chunks with the switch at 0 against the table without the PR, and at 1 its layers counted */
+bool RDWildJungle28Probe(const FRDWildWorld& W, const FRDWildWorld& Wold, double X, double Y, double Half, double ChunkM, double StepM, float SteepDeg, FString& Out);
+/** (PR 13) a dressing's plant thinned by rd.Jungle28Density (its own draw at its cell, so the same plants stay at every density over it) */
+inline bool RDWildJungle28Thinned(const FRDWildFoliage& F, float Density, int32 Wx, int32 Wy, uint32 Hs)
+{
+	return F.Jungle28 == 1 && Density < 1.f && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2813u) > Density;
+}
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
 struct FRDWScatter28Own { bool bKeep = false; FRDWLayer28Eval E; };
