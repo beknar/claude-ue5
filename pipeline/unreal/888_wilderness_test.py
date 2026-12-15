@@ -13431,3 +13431,241 @@ def step_wind28():
 
 
 STEPS["wind28"] = step_wind28
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 12: the savannahs
+S28 = json.load(open(os.path.join(SA, "wilderness", "savannah28.json"), encoding="utf-8"))
+
+
+def s28_table(g):
+    """the savannahs' entries as the play world's generator holds them: {mesh name: (kind, savannah-only)}, every biome's tree meshes"""
+    sav, trees = {}, set()
+    for B in g.get_editor_property("wild_biomes"):
+        bn = str(B.get_editor_property("name")).lower()
+        for F in B.get_editor_property("foliage"):
+            m = F.get_editor_property("mesh")
+            if not m: continue
+            k = str(F.get_editor_property("kind"))
+            if k == "tree": trees.add(m.get_name())
+            if bn == "savannahs": sav[m.get_name()] = (k, bool(F.get_editor_property("savannah_only28")))
+    return sav, trees
+
+
+def s28_slope(x, y):
+    """the world's slope at a point (degrees), from its height 2 m each way (no trace: a tree's trunk is no ground)"""
+    hx = sample(x + 2.0, y)["h"] - sample(x - 2.0, y)["h"]; hy = sample(x, y + 2.0)["h"] - sample(x, y - 2.0)["h"]
+    return math.degrees(math.atan(math.hypot(hx / 4.0, hy / 4.0)))
+
+
+def s28_cover(fp_plants, fp_bare, boxes, thr):
+    """each box's share of pixels the plants changed (luma over thr) between the base colour with the plants and without: {name: share}"""
+    A = list(kit().lumas(fp_plants, (0.0, 0.0, 1.0, 1.0), 2)); B = list(kit().lumas(fp_bare, (0.0, 0.0, 1.0, 1.0), 2))
+    if not A or len(A) != len(B): return None
+    cnt = {k: [0, 0] for k in boxes}
+    for (u, v, la), (_u, _v, lb) in zip(A, B):
+        for k, b in boxes.items():
+            if b and b[0] <= u < b[2] and b[1] <= v < b[3]:
+                cnt[k][1] += 1
+                if abs(la - lb) > thr: cnt[k][0] += 1
+    return {k: (round(a / n, 4) if n else None) for k, (a, n) in cnt.items()}
+
+
+def step_savannah28():
+    """the list of 2026-12-14's PR 12 (977 savannah, RD/RDList28j.cpp, rd.Savannah28, SourceArt/wilderness/savannah28.json): the savannahs'
+    grass near-continuous, varied in height and colour and swaying, the acacias spaced and on the flatter ground, the shrubs and rocks
+    sparse near the trees and the animal trails. A savannah's animal trail (FindWildTrail28, kind 1) is the place; with rd.Savannah28 0,
+    then 1, the chunks made again round her there and read (GetWildLayers28Lines):
+      the acacias within 220 m (both meshes, on savannah ground): each one's nearest acacia, the pairs nearer than 15.5 m, their ground's
+        slope (the world's height 2 m each way) against the savannah ground's at random points of the same disc;
+      the shrubs and rocks within 220 m: the distance to the nearer of a tree (any) and a trail's edge (GetWildTrails28Near), its median
+        against random savannah points' in the same disc;
+      the grasses within 60 m: their count, each mesh's scale spread (p90 / p10) and colour (custom data 0: its share and p90 - p10);
+      the swaying components within 60 m (GetWildWind28Lines): the savannahs' tall grasses among them;
+      the ground's cover: a camera 1.7 m over the ground 8 m off the trail, looking away from it 12 degrees down (ViewSavannah28), the base
+        colour buffer (under TSR: the buffer view under DLSS took the editor down) with the plants and with every wild plant hidden; the
+        share of pixels the plants changed (luma over savannah28.json's cover_px) in a box over the ground 5, 20 and 60 m ahead;
+      lit pictures at that eye and from 40 m up, for the eye (not judged).
+    Ok: the table holds the json's entries (savannah-only) and its rules; with 1 no two acacias nearer than 15.5 m and with 0 one pair at
+    least (the fault seen: a random scatter's); with 1 the acacias' mean slope no more than with 0 and than the ground's (0.25 degrees
+    allowed); with 1 the shrubs' and the rocks' median distance 0.6 of the random points' or less and 0.15 under the same ratio with 0;
+    with 1 the grasses 1.3 times as many as with 0, the tall grass (01a) scaled 1.6 times from p10 to p90 and tinted (95 % carry a tint,
+    spread 0.15 or more), the appended tall grasses swaying (when the level has 977 wind's materials); the cover at 5 and 20 m with 1 at
+    least 1.15 times with 0 and at 20 m 0.5 or more, at 60 m not 0.05 under it (the grass's cull is 60 m: little either way). The switch,
+    the upscaler, the hour, the view, her body and the HUD put back"""
+    g = G["gen"]; res = {}; ok = False; quiet(True)
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Savannah28")
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud()
+    up0 = int(str(g.get_upscaler31()).split("|")[0]); res["upscaler0"] = up0
+    tc = S28["test"]; thr = float(tc["cover_px"]); eye = float(tc["eye_m"]); pitch = float(tc["pitch_deg"])
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    try:
+        yield from wait_ready(90)
+        if up0 != 0: cmd("rd.Upscaler 0"); yield from rwait(2.0)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        # ---- the table
+        info = str(g.get_wild_savannah28_info()).split(";"); res["info"] = info[0]; res["info_entries"] = info[1:]
+        sav, tree_meshes = s28_table(g)
+        want = {e["mesh"].split("/")[-1] for e in S28["entries"]}
+        res["table_only"] = sorted(n for n, (k, o) in sav.items() if o)
+        ruled = {k.split("|")[1] for k in S28["rules"] if not k.startswith("_")}
+        res["table_ruled"] = sorted({ln.split("|")[1] for ln in info[1:] if ln.split("|")[3] == "1"})
+        acacia_m = {n for n, (k, o) in sav.items() if k == "tree"}
+        shrub_m = {n for n, (k, o) in sav.items() if k == "bush"}; rock_m = {n for n, (k, o) in sav.items() if k == "rock"}
+        grass_m = {n for n, (k, o) in sav.items() if k == "grass"}
+        # ---- the place: a savannah's animal trail
+        p0 = find_biome_point("savannahs")
+        if not p0: raise RuntimeError("no savannah found")
+        f = str(g.find_wild_trail28("savannahs", p0[0], p0[1], 40.0, 1)).split("|"); res["find"] = "|".join(f)
+        if f[0] != "ok": raise RuntimeError("no savannah animal trail found")
+        pt = (float(f[1]), float(f[2])); d = (float(f[5]), float(f[6])); res["at_m"] = [round(pt[0]), round(pt[1])]
+        nx_, ny_ = -d[1], d[0]          # (across the trail)
+        gp = (pt[0] + nx_ * 8.0, pt[1] + ny_ * 8.0); gyaw = math.degrees(math.atan2(ny_, nx_))
+        R_ = float(tc["acacia_r_m"]); rnd = random.Random(1228)
+        # (the random points of the disc on savannah ground, and their slopes: the same for both switches)
+        rpts = []
+        for _ in range(900):
+            a_ = rnd.random() * 2.0 * math.pi; r_ = R_ * math.sqrt(rnd.random())
+            x_, y_ = pt[0] + r_ * math.cos(a_), pt[1] + r_ * math.sin(a_)
+            s_ = sample(x_, y_)
+            if s_["biome"] == "savannahs" and not s_["water"] and s_["road"] < 0.15: rpts.append((x_, y_))
+            if len(rpts) % 50 == 0: yield
+        res["random_points"] = len(rpts)
+        ground_sl = [s28_slope(x_, y_) for x_, y_ in rpts[:300]]
+        res["ground_slope"] = {"mean": round(sum(ground_sl) / max(1, len(ground_sl)), 3), "p90": round(l28_pct(ground_sl, 0.9) or 0.0, 3)}
+        sw_res = {}
+        for sw in (0, 1):
+            q27_cvar("rd.Savannah28", sw)
+            r = {}; sw_res[sw] = r
+            yield from l28_put(pt)
+            G["l28_pt"] = pt
+            r["info"] = str(g.get_wild_savannah28_info()).split(";")[0]
+            lines = l28_lines("", pt, R_ + 30.0)
+            # (the trees, any; the trails near)
+            trees = [(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items() if m in tree_meshes]
+            trails = []
+            for ln in g.get_wild_trails28_near(pt[0], pt[1], R_ + 40.0):
+                q = str(ln).split("|")
+                if q[0] == "clearing" or len(q) < 6: continue
+                trails.append((float(q[1]), [tuple(float(v_) for v_ in s.split(",")) for s in q[5].split(";") if "," in s]))
+            r["trees"] = len(trees); r["trails"] = len(trails)
+            def near_of(x_, y_):
+                dt = min([math.hypot(x_ - a_, y_ - b_) for a_, b_ in trees] or [999.0])
+                for half, pts in trails:
+                    for i in range(len(pts) - 1): dt = min(dt, max(0.0, t28_seg(x_, y_, pts[i], pts[i + 1]) - half))
+                return dt
+            # ---- the acacias
+            ac = [(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items() if m in acacia_m and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= R_]
+            ac = [p_ for p_ in ac if sample(*p_)["biome"] == "savannahs"]
+            nn, pairs = [], []
+            for i, (x_, y_) in enumerate(ac):
+                ds = [math.hypot(x_ - a_, y_ - b_) for j, (a_, b_) in enumerate(ac) if j != i]
+                if ds: nn.append(min(ds))
+                pairs += [round(math.hypot(x_ - a_, y_ - b_), 2) for j, (a_, b_) in enumerate(ac) if j > i and math.hypot(x_ - a_, y_ - b_) < 15.5]
+            sl = [s28_slope(x_, y_) for x_, y_ in ac]
+            r["acacias"] = {"n": len(ac), "nn_min": round(min(nn), 2) if nn else None, "nn_p10": round(l28_pct(nn, 0.1) or 0.0, 2), "nn_median": round(l28_pct(nn, 0.5) or 0.0, 2),
+                            "pairs_under_15_5": len(pairs), "pairs": sorted(pairs)[:20],
+                            "slope_mean": round(sum(sl) / len(sl), 3) if sl else None, "slope_p90": round(l28_pct(sl, 0.9) or 0.0, 3)}
+            yield
+            # ---- the shrubs and rocks against random points
+            rnd_d = [near_of(x_, y_) for x_, y_ in rpts]
+            r["random_median"] = round(l28_pct(rnd_d, 0.5) or 0.0, 2)
+            for kind, ms in (("shrubs", shrub_m), ("rocks", rock_m)):
+                ds = [near_of(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items()
+                      if m in ms and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= R_]
+                md = l28_pct(ds, 0.5)
+                r[kind] = {"n": len(ds), "median": round(md, 2) if md is not None else None,
+                           "ratio": round(md / r["random_median"], 3) if md is not None and r["random_median"] > 0 else None,
+                           "by_mesh": {m: sum(1 for (m2, _, _) in lines if m2 == m) for m in sorted(ms)}}
+            yield
+            # ---- the grasses within the near radius
+            gr = {k: v for k, v in lines.items() if k[0] in grass_m and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= float(tc["r_m"])}
+            r["grass_n"] = len(gr); r["grass"] = {}
+            for m in sorted(grass_m):
+                vs = [v for k, v in gr.items() if k[0] == m]
+                ss = [v["s"] for v in vs]; ts = [v["tint"] for v in vs if v["tint"] is not None]
+                p10, p90 = l28_pct(ss, 0.1), l28_pct(ss, 0.9)
+                r["grass"][m] = {"n": len(vs), "far": sum(1 for v in vs if v["far"]), "scale_ratio": round(p90 / p10, 3) if p10 else None,
+                                 "tinted": round(len(ts) / len(vs), 3) if vs else None,
+                                 "tint_spread": round(l28_pct(ts, 0.9) - l28_pct(ts, 0.1), 4) if len(ts) > 4 else None}
+            # ---- the swaying
+            wl = w28_lines(60.0)
+            r["wind"] = sorted({f"{l_['mesh']}:{int(l_['on'])}" for l_ in wl})
+            # ---- the ground's cover: the base colour with and without the plants
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            if not g.view_savannah28(gp[0], gp[1], eye, gyaw, pitch): raise RuntimeError("ViewSavannah28 refused")
+            yield from rwait(2.0)
+            fx, fy = math.cos(math.radians(gyaw)), math.sin(math.radians(gyaw))
+            boxes = {}
+            for dm in tc["cover_at_m"]:
+                half_w = max(1.0, dm * 0.12); half_l = max(1.0, dm * 0.1)
+                corners = []
+                for a_ in (-half_l, half_l):
+                    for b_ in (-half_w, half_w):
+                        x_ = gp[0] + fx * (dm + a_) - fy * b_; y_ = gp[1] + fy * (dm + a_) + fx * b_
+                        corners.append(V(x_ * 100.0, y_ * 100.0, sample(x_, y_)["z"]))
+                boxes[f"{dm}m"] = t28_box(corners)
+            r["boxes"] = {k: ([round(v_, 3) for v_ in b] if b else None) for k, b in boxes.items()}
+            cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(1.0)
+            try:
+                fp1 = yield from shot_wait13(f"s28_base_plants_{sw}")
+                g28_plants(False); yield from rwait(1.2)
+                fp0 = yield from shot_wait13(f"s28_base_bare_{sw}")
+            finally:
+                g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
+            r["cover"] = s28_cover(fp1, fp0, boxes, thr) if fp1 and fp0 else None
+            yield from rwait(1.0)
+            yield from shot_wait13(f"s28_eye_{sw}")
+            g.view_savannah28(pt[0], pt[1], 40.0, gyaw, -55.0); yield from rwait(2.5)
+            yield from shot_wait13(f"s28_above_{sw}")
+            g.view_savannah28(0.0, 0.0, 0.0, 0.0, 0.0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        res["off"], res["on"] = sw_res.get(0, {}), sw_res.get(1, {})
+        # ---- judged
+        r0, r1 = res["off"], res["on"]
+        a0, a1 = r0.get("acacias", {}), r1.get("acacias", {})
+        c0, c1 = r0.get("cover") or {}, r1.get("cover") or {}
+        conds = {"table_entries": want <= set(res["table_only"]), "table_rules": ruled <= set(res["table_ruled"]),
+                 "acacias_found": a1.get("n", 0) >= 5 and a0.get("n", 0) >= 5,
+                 "acacias_spaced_1": a1.get("n", 0) >= 5 and a1.get("pairs_under_15_5", 1) == 0,
+                 "acacias_fault_seen_0": a0.get("pairs_under_15_5", 0) >= 1,
+                 "acacias_flatter_1": a1.get("slope_mean") is not None and a0.get("slope_mean") is not None
+                 and a1["slope_mean"] <= a0["slope_mean"] + 0.25 and a1["slope_mean"] <= res["ground_slope"]["mean"] + 0.25}
+        for kind in ("shrubs", "rocks"):
+            k0, k1 = r0.get(kind, {}), r1.get(kind, {})
+            conds[f"{kind}_near_1"] = k1.get("n", 0) >= 5 and k1.get("ratio") is not None and k1["ratio"] <= 0.6 \
+                and k0.get("ratio") is not None and k1["ratio"] <= k0["ratio"] - 0.15
+        conds["grass_more_1"] = r1.get("grass_n", 0) >= 1.3 * max(1, r0.get("grass_n", 0))
+        t1 = r1.get("grass", {}).get("SM_Grass_Dry_Tall_01a", {})
+        conds["grass_heights_1"] = (t1.get("scale_ratio") or 0.0) >= 1.6
+        conds["grass_colour_1"] = (t1.get("tinted") or 0.0) >= 0.95 and (t1.get("tint_spread") or 0.0) >= 0.15
+        res["wind_mats"] = w28_info().get("mats", 0)
+        if res["wind_mats"] > 0:
+            sway = {s.split(":")[0] for s in r1.get("wind", []) if s.endswith(":1")}
+            laid = {m for m in ("SM_Grass_Dry_Tall_01b", "SM_Grass_Dry_Tall_01c") if r1.get("grass", {}).get(m, {}).get("n", 0) > 0}
+            res["sway_laid"] = sorted(laid); conds["tall_grass_sways_1"] = bool(laid) and laid <= sway
+        for k_ in ("5m", "20m"):
+            conds[f"cover_{k_}"] = c1.get(k_) is not None and c0.get(k_) is not None and c1[k_] >= 1.15 * c0[k_] and c1[k_] > c0[k_]
+        conds["cover_20m_half"] = (c1.get("20m") or 0.0) >= 0.5
+        conds["cover_60m_kept"] = c1.get("60m") is not None and c0.get("60m") is not None and c1["60m"] >= c0["60m"] - 0.05
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.Savannah28", sw0)
+        try:
+            cmd("ShowFlag.VisualizeBuffer 0")
+            if up0 != 0: cmd("rd.Upscaler %d" % up0)
+            g.view_savannah28(0.0, 0.0, 0.0, 0.0, 0.0)
+            g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("savannah28", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["savannah28"] = step_savannah28

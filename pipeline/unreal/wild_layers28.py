@@ -25,6 +25,10 @@ The json: {"rules": {key: rule}, "tests": {name: {key: rule}}}; keys starting wi
           "least_m": m (16 at most)                                  none of the entry's plants nearer each other
           "edge":   {"biome", "lo", "hi", "soft", "near", "far"}     kept `near` in the band lo..hi of the field's weight (or the
                                                                       biome's own blend weight with "biome": true), `far` outside
+        PR 12's (RDList28j.cpp; savannah28.json's rules use them, on the entries' savannah_layer28):
+          "near_trails": {"dist_m", "soft_m", "near", "far"}          the same by PR 5's trails alone (with "trees" too: the nearer
+                                                                      of a tree and a trail, the trees' near and far)
+          "least_group": name                                        the least distance taken across every entry of that group
 apply() resets every entry's rule first, so running it twice gives the same table; it writes the whole array back and reads it
 from the generator again (890's wind wrote copies and nothing swayed for nine days: wilderness.md)."""
 import json, os
@@ -45,8 +49,10 @@ GROUPS = {          # json group -> {json field: (struct property, type)}; "use"
     "trees": ("use_trees", {"dist_m": "tree_dist_m", "soft_m": "tree_soft_m", "near": "tree_near", "far": "tree_far"}),
     "paths": ("use_paths", {"dist_m": "path_dist_m", "soft_m": "path_soft_m"}),
     "edge": ("use_edge", {"biome": "edge_biome", "lo": "edge_lo", "hi": "edge_hi", "soft": "edge_soft", "near": "edge_near", "far": "edge_far"}),
+    "near_trails": ("use_near_trails", {"dist_m": "near_trail_dist_m", "soft_m": "near_trail_soft_m", "near": "near_trail_near", "far": "near_trail_far"}),
 }
 SCALARS = {"cull_m": "cull_m", "least_m": "least_m"}          # plain numbers (no group)
+STRINGS = {"least_group": "least_group"}          # (PR 12) plain strings
 BOOLS = {"edge_biome"}
 
 
@@ -76,6 +82,8 @@ def make_layer(rule, L=None):
         if k in SCALARS:
             if k == "least_m" and float(v) > 16.0: raise ValueError("layers28: a least distance is 16 m at most")
             L.set_editor_property(SCALARS[k], float(v)); continue
+        if k in STRINGS:
+            L.set_editor_property(STRINGS[k], str(v)); continue
         if k not in GROUPS: raise ValueError(f"layers28: unknown rule {k!r}")
         use, fields = GROUPS[k]
         for fk, fv in v.items():
@@ -96,7 +104,8 @@ def layer_any(L):
 def layer_neigh(L):
     """PR 3's: a rule that looks round the plant (RDList28a.cpp's RDL28Neigh)"""
     return (L.get_editor_property("use_curve") or L.get_editor_property("use_water") or L.get_editor_property("use_trees")
-            or L.get_editor_property("use_paths") or L.get_editor_property("least_m") > 0 or L.get_editor_property("use_edge"))
+            or L.get_editor_property("use_paths") or L.get_editor_property("least_m") > 0 or L.get_editor_property("use_edge")
+            or L.get_editor_property("use_near_trails"))
 
 
 def apply(g, rules, report=None, strict=True):
