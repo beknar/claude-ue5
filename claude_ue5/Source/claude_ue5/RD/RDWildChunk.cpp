@@ -370,6 +370,10 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		const double Mr = D.Rules28->MaxLandmarkM + 1.0;
 		W.LandmarksIn28(FBox2D(FVector2D(X0 - Mr, Y0 - Mr), FVector2D(X0 + Cm + Mr, Y0 + Cm + Mr)), Lm28);
 	}
+	// (the list of 2026-12-14's PR 15 (RDList28m.cpp): with rd.WildPcg28 1 as the job was asked, what the scatter reads kept for the
+	// chunk's PCG graphs; the entries they cover are passed by below)
+	if (D.Pcg28 != 0 && D.Pcg28Cover.IsValid() && D.Pcg28Cover->Covered > 0)
+		RDWildPcg28Field(W, D, S, Z, Nb, FineN, FineSlope, Wet, Clears, Tr28Segs, Tr28Half, Tr28Clear, Lm28, Present);
 	for (const auto& Kv : Present)
 	{
 		const int32 Bi = Kv.Key;
@@ -389,6 +393,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			// entries (their own 0) take theirs)
 			const float Dn28 = L28 ? L28->Density : F.Density;
 			if (Dn28 <= 0.f || F.Crop >= 0) continue;          // (a field crop goes in its rows: below)
+			if (RDWildPcg28Covers(D, Bi, Fi) && D.Pcg28Field.IsValid()) { ++D.Pcg28Skipped; continue; }          // (PR 15: laid by its kind's PCG graph, RDList28m.cpp)
 			double Sp; int32 Ng; RDWildCells28(Cm, Dn28, D.Layers28 != 0, Sp, Ng);
 			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
 			const bool bTree = F.Kind == TEXT("tree");

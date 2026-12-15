@@ -15484,3 +15484,140 @@ def step_farms28():
 
 
 STEPS["farms28"] = step_farms28
+
+
+# ================================================================================================ the list of 2026-12-14's PR 15: PCG at run time
+P28_STATS = ("switch", "queued", "generating", "laying", "done", "dropped", "fallbacks", "cached", "points", "laid", "cands", "chunk_ms_max",
+             "chunk_ms_mean", "points_ms_max", "points_ms_mean", "slice_ms_max", "frame_lay_ms_max", "skipped", "jobs", "slices", "cache_on",
+             "chunk_lay_ms_max", "last_fallback")
+P28_BIOMES = ("grasslands", "pine forests")
+P28_R = 50.0          # (the plants counted within this of the place, m: inside the near chunks)
+
+
+def p28_stats(reset=False):
+    p = str(G["gen"].get_wild_pcg28_stats(reset)).split("|", len(P28_STATS) - 1)
+    out = {}
+    for k, v in zip(P28_STATS, p):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def p28_counts(pt, r_m=P28_R):
+    """GetWildPcg28Counts: the kinds' meshes' plants within r_m (either way): n, a hectare, the slope bands' and the height quarters' shares,
+    the least and the mean nearest distance, the mean scale"""
+    res = {"meshes": {}}
+    for ln in G["gen"].get_wild_pcg28_counts(pt[0], pt[1], r_m):
+        p = str(ln).split("|")
+        if p[0] == "area": res["area"] = {"ha": float(p[1]), "h_min": float(p[2]), "h_max": float(p[3])}
+        elif p[0] == "others": res["others"] = int(p[1])
+        elif p[0] == "mesh" and len(p) >= 16:
+            res["meshes"][p[1]] = {"kind": p[2], "n": int(p[3]), "per_ha": float(p[4]), "slope": [float(x) for x in p[5:9]],
+                                   "height": [float(x) for x in p[9:13]], "least_m": float(p[13]), "nn_m": float(p[14]), "scale": float(p[15])}
+    res["n"] = sum(m["n"] for m in res["meshes"].values())
+    return res
+
+
+def p28_drain(sec=90):
+    """the chunks' graphs done (nothing queued, generating or laying), the chunks made"""
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        s = p28_stats()
+        if s.get("queued", 1) == 0 and s.get("generating", 1) == 0 and s.get("laying", 1) == 0 and state().get("in_flight", 1) == 0 and build_stats(False)["building"] == 0: return True
+        yield
+    return False
+
+
+def step_pcg28():
+    """the list of 2026-12-14's PR 15 (977 pcg, RD/RDList28m.cpp): PCG at run time. What the level holds (GetWildPcg28Info: the kinds with a
+    graph, the entries the graphs lay, those left to the C++ scatter by a neighbourhood rule or debris); then at a point of each of two
+    biomes (grasslands, pine forests) with rd.WildPcg28 0 and 1 at the same place (the chunks dropped and made again each time): the kinds'
+    plants within 50 m counted mesh by mesh (GetWildPcg28Counts: n, the shares in four slope bands and the ground's four height quarters, the
+    least and mean nearest distances, the mean scale), the graphs' numbers (GetWildPcg28Stats: chunks done, fallbacks, the chunk's time from
+    its graph's start to its last plant, the points node's time, the laying a frame), then a set line flown east at 50 m/s for 15 s (the
+    frames' times by the test's tick, as build7's). Ok: the level has kinds and covered entries; at 1 the graphs laid plants, none fell back;
+    each biome's plants at 1 within 10 % of 0's, each mesh of 20 plants or more within 15 % and its band shares within 0.05, its least
+    distance within 15 % or 0.3 m and its mean nearest within 10 %. Recorded, not judged: FAST or NOT FAST (the graphs' worst frame no
+    worse than 50 ms or the C++ path's, their laying a frame within the wilds' budget), the plan's gate being the package's
+    (-RDWildPcg28Gate). rd.WildPcg28 put back to 0 in every case"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True)
+    try:
+        yield from wait_ready(90)
+        info = str(g.get_wild_pcg28_info()).split("|")
+        res["info"] = {"switch": int(info[0]), "kinds": info[1], "graphs": int(info[2]), "covered": int(info[3]), "left_to_cpp": int(info[4]), "max": int(info[5])}
+        res["budget_ms"] = g.get_editor_property("wild_build_budget_ms")
+        if res["info"]["graphs"] == 0: raise RuntimeError("no kind has a graph: run 977 pcg first")
+        for bn in P28_BIOMES:
+            pt = find_biome_point(bn, 80)
+            if not pt: res["biomes"][bn] = {"missing": True}; continue
+            bd = {"at_m": [round(pt[0]), round(pt[1])], "sides": {}}; res["biomes"][bn] = bd
+            for sw in (0, 1):
+                sd = {}; bd["sides"][sw] = sd
+                q27_cvar("rd.WildPcg28", sw)
+                p28_stats(True)
+                yield from l28_put(pt)
+                sd["drained"] = yield from p28_drain(90)
+                yield from rwait(1.0)
+                sd["counts"] = p28_counts(pt)
+                sd["stats_put"] = p28_stats(True)
+                # (the set line: 15 s east at 50 m/s, 12.5 m every 0.25 s, hovering; the frames by the test's tick)
+                build_stats(True); fly(True); G["rec"] = []
+                for k in range(60):
+                    hover_at(pt[0] + k * 12.5, pt[1]); yield from rwait(0.25)
+                yield from p28_drain(30)
+                rec = G.pop("rec", []); fly(False)
+                dts = sorted(d * 1000.0 for d, _ in rec)
+                sd["walk"] = {"frames": len(dts), "frame_ms_p50": round(dts[len(dts) // 2], 1) if dts else None,
+                              "frame_ms_p99": round(dts[min(len(dts) - 1, int(len(dts) * 0.99))], 1) if dts else None,
+                              "frame_ms_max": round(dts[-1], 1) if dts else None, "over_50ms": sum(1 for d in dts if d > 50.0),
+                              "build": build_stats(False), "pcg": p28_stats(True)}
+        # (judged)
+        conds = {"level_kinds": res["info"]["graphs"] > 0 and res["info"]["covered"] > 0}
+        fast = True; why_slow = []
+        for bn, bd in res["biomes"].items():
+            if bd.get("missing"): conds[f"{bn}_found"] = False; continue
+            s0, s1 = bd["sides"].get(0, {}), bd["sides"].get(1, {})
+            c0, c1 = s0.get("counts", {}), s1.get("counts", {})
+            n0, n1 = c0.get("n", 0), c1.get("n", 0)
+            bd["rel"] = round(abs(n1 - n0) / n0, 4) if n0 else None
+            conds[f"{bn}_plants"] = n0 > 0 and bd["rel"] is not None and bd["rel"] <= 0.10
+            st1 = [s1.get("stats_put", {}), s1.get("walk", {}).get("pcg", {})]
+            conds[f"{bn}_graphs_laid"] = sum(x.get("laid", 0) for x in st1) > 0 and sum(x.get("done", 0) for x in st1) > 0
+            conds[f"{bn}_no_fallback"] = sum(x.get("fallbacks", 0) for x in st1) == 0
+            conds[f"{bn}_drained"] = bool(s0.get("drained")) and bool(s1.get("drained"))
+            bad = {}
+            for mn, m0 in c0.get("meshes", {}).items():
+                m1 = c1.get("meshes", {}).get(mn)
+                if m0["n"] < 20: continue
+                if not m1: bad[mn] = "none with 1"; continue
+                why = []
+                if abs(m1["n"] - m0["n"]) > 0.15 * m0["n"]: why.append(f"n {m1['n']} against {m0['n']}")
+                for nm in ("slope", "height"):
+                    d_ = max(abs(a - b) for a, b in zip(m0[nm], m1[nm]))
+                    if d_ > 0.05: why.append(f"{nm} shares off by {d_:.3f}")
+                if m0["least_m"] > 0 and abs(m1["least_m"] - m0["least_m"]) > max(0.3, 0.15 * m0["least_m"]): why.append(f"least {m1['least_m']} against {m0['least_m']}")
+                if m0["nn_m"] > 0 and abs(m1["nn_m"] - m0["nn_m"]) > 0.10 * m0["nn_m"]: why.append(f"nearest {m1['nn_m']} against {m0['nn_m']}")
+                if why: bad[mn] = "; ".join(why)
+            bd["meshes_off"] = bad
+            conds[f"{bn}_rules"] = not bad
+            w0, w1 = s0.get("walk", {}), s1.get("walk", {})
+            lim = max(50.0, w0.get("frame_ms_max") or 0.0)
+            lay = max(x.get("frame_lay_ms_max", 0.0) for x in st1)
+            if (w1.get("frame_ms_max") or 0.0) > lim: fast = False; why_slow.append(f"{bn}: worst frame {w1.get('frame_ms_max')} ms against {lim}")
+            if lay > float(res["budget_ms"]): fast = False; why_slow.append(f"{bn}: laying {lay:.2f} ms a frame against {res['budget_ms']}")
+        res["speed"] = "FAST" if fast else "NOT FAST"; res["why_slow"] = why_slow
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.WildPcg28", 0); fly(False); G.pop("rec", None)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("pcg28", ok and "error" not in res, **res)
+
+
+STEPS["pcg28"] = step_pcg28

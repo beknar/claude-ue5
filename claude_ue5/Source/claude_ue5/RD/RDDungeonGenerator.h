@@ -5920,6 +5920,36 @@ public:
 	 *  6 % of its ground or more and SteepDeg slopes on 6 % or more: "ok|<x>|<y>|<near water share>|<steep share>", or "best|..." / "none" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildJungle28(float Xm, float Ym, float MaxKm, float SteepDeg) const;
 
+	// ---- the list of 2026-12-14's PR 15 (RDList28m.cpp, 977 pcg, rd.WildPcg28): PCG at run time. The entries of the layer kinds that have a
+	// graph laid by it instead of the C++ scatter (rd.WildPcg28 1; 0 the default: the scatter), a UPCGComponent a kind on each chunk
+	/** 977 pcg: the layer kinds the graphs lay ("grass", "flower", ...), and each one's graph (PCG_W28_<kind>), in the same order */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildPcgKinds28;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<TObjectPtr<class UPCGGraph>> WildPcgGraphs28;
+	/** the jobs (a chunk's kind each: queued, generating or laying) */
+	TArray<TSharedPtr<struct FRDWPcgJob28, ESPMode::ThreadSafe>> WildPcgJobs28;
+	/** the cover the jobs are stamped with, made again when the rules' table or the graphs change */
+	TSharedPtr<const struct FRDWPcgCover28, ESPMode::ThreadSafe> WildPcgCover28;
+	/** a chunk job's rd.WildPcg28 and cover, read once as it is asked (StampWildJob28) */
+	void StampWildPcg28(struct FRDWChunkData& D);
+	/** a made chunk's covered kinds queued for their graphs (StepWildBuild's last step); its field moved to the jobs */
+	void StartWildPcg28(ARDWildChunk* C, const TSharedPtr<struct FRDWChunkData, ESPMode::ThreadSafe>& D);
+	/** each frame from TickWild: the jobs started (up to rd.WildPcg28Max at once), watched (rd.WildPcg28Timeout), their fallbacks laid;
+	 *  the command line's -RDWildPcg28=<n> and the package's -RDWildPcg28Gate */
+	void TickWildPcg28(float Dt);
+	/** a job's plants laid into its chunk for up to BudgetMs (the spawner's and the fallback's one way); true once all are laid */
+	bool LayWildPcg28(struct FRDWPcgJob28& J, double BudgetMs);
+	void TickWildPcg28Gate();
+	/** tests: "<switch>|<queued>|<generating>|<laying>|<done>|<dropped>|<fallbacks>|<cached>|<points>|<laid>|<candidates>|<chunk ms worst>|
+	 *  <chunk ms mean>|<points ms worst>|<points ms mean>|<slice ms worst>|<laying a frame ms worst>|<skipped by the scatter>|<jobs>|<slices>|
+	 *  <pcg.Cache.Runtime.Enabled>|<laying a chunk ms worst>|<last fallback>" (the chunk's ms: from its graph's start to its last plant laid; bReset clears the counts) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildPcg28Stats(bool bReset = false);
+	/** tests: the covered kinds' plants within Rm of (Xm, Ym) as laid (either way): "area|<ha>|<ground min m>|<ground max m>", then
+	 *  "mesh|<mesh>|<kind>|<n>|<per ha>|<slope 0-8>|<8-16>|<16-24>|<24+>|<height quarter 1>|<2>|<3>|<4>|<least m>|<nearest mean m>|<scale mean>"
+	 *  (the shares of its plants; the height quarters of the ground's range there) and "others|<n>" (every other plant) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildPcg28Counts(float Xm, float Ym, float Rm) const;
+	/** tests: "<switch>|<kinds>|<graphs set>|<entries covered>|<entries left to the scatter by a neighbourhood rule or debris>|<max at once>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildPcg28Info();
+
 	// ---- the list of 2026-12-14's PR 9 (RDList28g.cpp, rd.Farms28): the farms (crops by layout, the fields' edges, the farmyard groups,
 	// troughs and manure piles, broken fences and leaning posts)
 	/** 977 farms: each crop's layout, "<crop name>|<before|rows|broadcast|patches>|<density>" */
