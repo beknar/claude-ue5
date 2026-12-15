@@ -464,6 +464,7 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 	// (round r12d: the 40 highest (0.96) were all dry and flat; 300 are judged, the highest share with both kinds of ground first)
 	if (Cands.Num() > 300) Cands.SetNum(300);
 	double Best = -1.0; FString BestS = TEXT("none|no jungle point");
+	float OkShare = -1.f; FString OkS;
 	int32 Tried = 0;
 	// (round r12e: the 300 highest were dry and flat at their own point; a jungle's water is a river or a lake between them. Each
 	// candidate's 500 m square is read on a 50 m grid for water, and the round is judged 45 m from each wet point found (up to four),
@@ -515,11 +516,18 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 		if (Land == 0) continue;
 		const double Fn = (double)Near / Land, Fs = (double)Steep / Land;
 		const FString Line = FString::Printf(TEXT("%.1f|%.1f|%.3f|%.3f|%d|%.3f"), X, Y, Fn, Fs, Tried, Cd.Share);
-		if (Fn >= 0.06 && Fs >= 0.06) return TEXT("ok|") + Line;
+		// (round r15a: the first with both kinds of ground at 0.06 of the land stood at a share of 0.72 and its steep ground was
+		// 0.026 ha of the test's 0.05: both 0.12 of the land, the first at a share of 0.85 or more taken, else the highest share)
+		if (Fn >= 0.12 && Fs >= 0.12)
+		{
+			if (Cd.Share >= 0.85f) return TEXT("ok|") + Line;
+			if (Cd.Share > OkShare) { OkShare = Cd.Share; OkS = TEXT("ok|") + Line; }
+		}
 		// (the best: both kinds of ground first, then either, then the share)
 		const double Score = 4.0 * FMath::Min(Fn, Fs) + FMath::Max(Fn, Fs) + 0.5 * Cd.Share;
 		if (Score > Best) { Best = Score; BestS = TEXT("best|") + Line; }
 	}
+	if (!OkS.IsEmpty()) return OkS;
 	if (Best < 0.0 && TopShare > 0.0) return FString::Printf(TEXT("none|%.1f|%.1f|top share %.3f"), TopAt.X, TopAt.Y, TopShare);
 	return BestS;
 }
