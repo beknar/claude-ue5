@@ -494,6 +494,19 @@ The rounds before it changed two things:
   - The flash rule for lightning was dropped there: it had thrown out the storm's moving pairs. Eight pairs, their mean: three caught
     the sway at a few phases and read the storm under the light wind.
 
+PR #269's review found these, fixed before the merge:
+- **The test passed on either kind of sway alone:** it now judges our copies' cells and the driven packs' cells apart. Each must move
+  in the storm at least twice as much as with the switch off, and each must be measured in at least one place. The light wind must
+  read twice the still case plus 0.5 %. A place with no driven pack fails instead of being skipped.
+- **A mesh dropped from the sway kept our copies:** for example a biome taken off the list. `977 wind` now gives such an entry its
+  recorded materials back.
+- **A half-made copy stayed:** a copy whose sway failed half way is deleted, and a rebuild that cannot delete the folder stops.
+- **The test's clean-up:**
+  - The anti-aliasing and buffer settings are put back in a `finally` with no `yield`.
+  - The switches and the camera are put back as they were found.
+- **`wind28_before.json` is committed.** A later `890` puts its own sway back on some grasses: run `977 wind` again after it.
+- **Two limits went to `TODO.md`:** the scenery's own acacias and pines, and the town's plants on the same packs' collections.
+
 ### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
 
 Its test is `888 farms28 -Light`.
